@@ -78,14 +78,14 @@
     if (lenis) lenis.stop();
     var counter = { v: 0 };
     var tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.to('.loader__mask', { y: 0, duration: 1.1 })
-      .to('.loader__base span', { y: 0, duration: 1 }, '-=.7')
-      .to(counter, { v: 100, duration: 1.4, ease: 'power2.inOut', onUpdate: function () {
+    tl.to('.loader__mask', { y: 0, duration: .8 })
+      .to('.loader__base span', { y: 0, duration: .7 }, '-=.5')
+      .to(counter, { v: 100, duration: 1, ease: 'power2.inOut', onUpdate: function () {
         $('#loaderCount').textContent = Math.round(counter.v);
         $('#loaderBar').style.transform = 'scaleX(' + counter.v / 100 + ')';
       } }, 0)
-      .to('.loader__inner', { y: -40, opacity: 0, duration: .6, ease: 'power3.in' }, '+=.1')
-      .to(loader, { yPercent: -100, duration: 1, ease: 'expo.inOut', onComplete: done }, '-=.2')
+      .to('.loader__inner', { y: -40, opacity: 0, duration: .45, ease: 'power3.in' }, '+=.1')
+      .to(loader, { yPercent: -100, duration: .8, ease: 'expo.inOut', onComplete: done }, '-=.2')
       .fromTo('.hero__img', { scale: 1.35 }, { scale: 1.15, duration: 2.2, ease: 'expo.out' }, '-=.8')
       .fromTo('[data-hero-panel]', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.3, ease: 'expo.inOut' }, '-=2')
       .from('.hero__title .line > span', { yPercent: 110, duration: 1.2, stagger: .1 }, '-=.7')
