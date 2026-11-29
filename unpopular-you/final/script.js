@@ -59,7 +59,7 @@
       desc: "A silky, low-foam cleanser with amino acids, colloidal oatmeal, rice ferment, bifida ferment, aloe vera and bamboo extract that melts away sunscreen, makeup and the day while leaving your moisture barrier exactly where it should be. Nothing harsh, nothing stripping — just clean, soft, comfortable skin.",
       how: ["Massage a small amount onto damp skin for 30–60 seconds.", "Rinse with lukewarm water and pat dry.", "Follow with Glow Ritual Rice Essence Toner. AM + PM."],
       cut: V2("cut-cleanser.png"), cutBox: V2("cut-cleanser-box.png"), life: [IMG("cleanser-editorial.jpg"), V2("apply-1.jpg"), IMG("cleanser-2.jpg")], video: A + "video/cleanser-real-life.mp4", poster: IMG("poster-cleanser-real-life.jpg") },
-    toner: { id: "toner", step: "02", sn: "Prep", name: "Glow Ritual Rice Essence Toner", short: "Glow Ritual Toner", sub: "A lightweight rice essence toner that preps and hydrates for a natural glow.", price: 36, size: "150 ml / 5.07 fl oz", rating: 4.9, reviews: 4, tint: "#EADDD2", c: ["glow", "barrier"], concern: "Dull, dehydrated skin", sig: "Rice ferment + ginseng",
+    toner: { id: "toner", step: "02", sn: "Prep", name: "Glow Ritual Rice Essence Toner", short: "Glow Ritual Toner", sub: "A lightweight rice essence toner that preps and hydrates for a natural glow.", price: 32, size: "150 ml / 5.07 fl oz", rating: 4.9, reviews: 4, tint: "#EADDD2", c: ["glow", "barrier"], concern: "Dull, dehydrated skin", sig: "Rice ferment + ginseng",
       ing: [["Rice ferment filtrate", "Korean-inspired", "Softens and brightens the look of skin for a natural, lit-from-within glow."], ["Ginseng", "Korean-inspired", "Revives tired, stressed-looking skin."], ["Triple ceramides", "Barrier", "NP, AP and EOP replenish the lipids your barrier is made of."], ["Peptide complex", "Support", "Helps skin look smoother and more resilient."], ["2% Niacinamide", "Tone", "Evens the look of tone and supports the barrier."]],
       ticks: ["Preps skin and boosts natural glow", "Made for melanin-rich skin", "Hydrating, never stripping", "Rice ferment, ginseng + 2% niacinamide"],
       desc: "A hydration bath for sensitive skin. Fermented rice, ginseng and 2% niacinamide layered with triple ceramides and peptides, so skin is prepped, plumped and glowing before your serum. Selected for the limited-edition Blissim Glow Up Beauty Box.",
@@ -77,9 +77,9 @@
       desc: "The step that seals it all in. A cushiony water cream with colloidal oatmeal, Jamaican moringa and soursop leaf, and a triple ceramide complex — hydrating without heaviness, calming without clogging.",
       how: ["Warm a pea-sized amount between fingertips.", "Press over face and neck as your last step.", "Use AM (before SPF) and PM."],
       cut: V2("cut-moisturizer.png"), life: [IMG("moisturizer-3.jpg"), V2("apply-3.jpg"), IMG("handbag-editorial-hero.jpg")], video: A + "video/moisturizer-real-life.mp4", poster: IMG("poster-moisturizer-real-life.jpg") },
-    "core-four": { id: "core-four", step: "01–04", sn: "Full routine", name: "The Core Four Routine", short: "The Core Four", sub: "The complete barrier-first routine: cleanse, prep, correct and seal.", price: 126, compare: 148, size: "4 full-size products", rating: 4.9, reviews: 12, badge: "Save $22", tint: "#F8E3E6", c: ["spots", "sensitive", "glow", "barrier"], concern: "Dark spots + a stronger barrier", sig: "Everything, in order", wide: true,
+    "core-four": { id: "core-four", step: "01–04", sn: "Full routine", name: "The Core Four Routine", short: "The Core Four", sub: "The complete barrier-first routine: cleanse, prep, correct and seal.", price: 126, compare: 144, size: "4 full-size products", rating: 4.9, reviews: 12, badge: "Save $18", tint: "#F8E3E6", c: ["spots", "sensitive", "glow", "barrier"], concern: "Dark spots + a stronger barrier", sig: "Everything, in order", wide: true,
       ing: [["Rice ferment + ginseng", "Korean-inspired", "Glow and softness, from the toner."], ["Tranexamic acid + niacinamide", "Targeted", "Dark-spot correction, from the serum."], ["Soursop + moringa leaf", "Jamaican botanical", "Comfort and nourishment, from the moisturizer."], ["Triple ceramides", "Barrier", "In the toner and moisturizer to seal it all in."]],
-      ticks: ["Targets the look of dark spots", "Made for melanin-rich skin", "Barrier-first, gentle on sensitive skin", "All 4 full-size steps — save $22"],
+      ticks: ["Targets the look of dark spots", "Made for melanin-rich skin", "Barrier-first, gentle on sensitive skin", "All 4 full-size steps — save $18"],
       desc: "Everything you need to target the look of dark spots and strengthen your barrier, in the order it's meant to be used. Four full-size, fragrance-free formulas combining Jamaican botanicals with Korean-inspired gentleness.",
       how: ["01 Cleanse — Maroon Silk Cleanser.", "02 Prep — Glow Ritual Rice Essence Toner.", "03 Correct — Rooted Radiance Serum.", "04 Seal — Soothing Barrier Moisturizer, then SPF in the AM."],
       cut: V2("cut-lineup.png"), life: [IMG("morning-ritual-hero.jpg"), IMG("ritual-pouch.jpg"), IMG("travel-flatlay.jpg")], video: A + "video/core-four-real-life.mp4", poster: IMG("poster-core-four-real-life.jpg"), bundle: ["cleanser", "toner", "serum", "moisturizer"] },
@@ -131,7 +131,7 @@
         <a class="logo" href="./" aria-label="Unpopular You home">${LOGO}</a>
         <nav class="nav__links" aria-label="Main">
           <a href="shop/" ${page === "shop" ? 'aria-current="page"' : ""}>Shop all</a>
-          <a href="${url("core-four")}" ${page === "product" && /core-four/.test(location.search) ? 'aria-current="page"' : ""}>Bundles <em>Save $22</em></a>
+          <a href="${url("core-four")}" ${page === "product" && /core-four/.test(location.search) ? 'aria-current="page"' : ""}>Bundles <em>Save $18</em></a>
           <a href="about/" ${page === "about" ? 'aria-current="page"' : ""}>Our story</a>
           <button data-quiz>Skin quiz</button>
         </nav>
@@ -159,7 +159,7 @@
           <div><h3>Help</h3><ul><li><a href="#" onclick="return false">Shipping</a></li><li><a href="#" onclick="return false">Returns</a></li><li><a href="#" onclick="return false">Contact</a></li><li><a href="#" onclick="return false">Track order</a></li></ul></div>
         </div>
         <div class="ft__mark" aria-hidden="true">${LOGO}</div>
-        <div class="ft__bot"><span>© 2026 Unpopular You · Nurse-founded · Made for melanin-rich skin</span><span>Cruelty-free · Fragrance-free · Made in the USA</span></div>
+        <div class="ft__bot"><span>© 2026 Unpopular You · Nurse-founded · Made for melanin-rich skin</span><span>Cruelty-free · Fragrance-free · Barrier first</span></div>
       </div></footer>
 
       <div class="ovl" data-close></div>
@@ -169,7 +169,7 @@
         <div class="mnu__b">
           <nav class="mnu__big" aria-label="Menu">
             <a href="shop/">Shop <span class="it">all</span><small>4 products</small></a>
-            <a href="${url("core-four")}">Bundles<small>Save $22</small></a>
+            <a href="${url("core-four")}">Bundles<small>Save $18</small></a>
             <a href="about/">Our <span class="it">story</span></a>
             <a href="#" data-quiz>Skin <span class="it">quiz</span><small>60 sec</small></a>
           </nav>
@@ -287,7 +287,7 @@
     const tot = cart.total(), left = Math.max(0, FREE - tot);
     $("#cShip").innerHTML = `<p>${left > 0 ? `You're <strong>${money(left)}</strong> away from free shipping` : `<strong>You've unlocked free shipping</strong>`}</p><div class="bar"><span style="width:${Math.min(100, (tot / FREE) * 100)}%"></span></div>`;
     const steps = cart.steps().length, hasBundle = cart.items.some((i) => P[i.id].bundle);
-    const nudge = hasBundle || steps === 4 ? "" : steps === 0 ? "" : `<div class="nudge">${I.sp.replace("<svg", '<svg style="width:16px;height:16px;fill:var(--guava);flex:none"')}<span>Add all four steps and get <b>the Core Four price — save $22</b></span></div>`;
+    const nudge = hasBundle || steps === 4 ? "" : steps === 0 ? "" : `<div class="nudge">${I.sp.replace("<svg", '<svg style="width:16px;height:16px;fill:var(--guava);flex:none"')}<span>Add all four steps and get <b>the Core Four price — save $18</b></span></div>`;
     if (!n) {
       body.innerHTML = `<div class="empty"><h3 class="m">Your bag is empty</h3><p>Not sure where to start? Our 60-second quiz builds your routine.</p><button class="btn btn--ink" data-quiz><span class="bt">Take the skin quiz ${I.arr}</span></button></div>${upsell()}`;
       $("#cFoot").innerHTML = ""; return;
@@ -387,7 +387,7 @@
     r.addEventListener("mousemove", (e) => { if (!down) return; const d = e.pageX - sx; if (Math.abs(d) > 4) moved = true; r.scrollLeft = sl - d; });
     r.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
   }
-  const vals = () => ["Barrier First", "Cruelty-free", "Fragrance-free", "Made in the USA", "Sensitive-skin friendly", "Nurse-founded"].map((v) => `<span>${v}${I.sp}</span>`).join("");
+  const vals = () => ["Barrier First", "Cruelty-free", "Fragrance-free", "Sensitive-skin friendly", "Nurse-founded"].map((v) => `<span>${v}${I.sp}</span>`).join("");
 
   function card(id, o = {}) {
     const p = P[id];
@@ -486,7 +486,7 @@
       <p class="lede">${why}</p>
       <div class="qres__list">${list.map((id) => { const p = P[id]; return `<div class="qres__item ${id === hero ? "is-hero" : ""}"><span class="pi" style="background:${p.tint}"><img src="${p.cut}" alt=""></span><div><span class="step"><b>${p.step}</b>${p.sn}</span>${id === hero ? ' <span class="tag" style="box-shadow:none;background:var(--cream)">Your hero step</span>' : ""}<strong>${p.name}</strong><small>${p.sub}</small></div><span>${money(p.price)}</span></div>`; }).join("")}</div>
       <p class="small mut" style="margin:0 0 14px">Tip: ${tip}</p>
-      <div class="qres__tot"><strong>${money(price)}</strong>${minimal ? "" : `<s class="mut">${money(sum)}</s><span class="tag" style="background:var(--rose);box-shadow:none">Core Four · save $22</span>`}</div>
+      <div class="qres__tot"><strong>${money(price)}</strong>${minimal ? "" : `<s class="mut">${money(sum)}</s><span class="tag" style="background:var(--rose);box-shadow:none">Core Four · save $18</span>`}</div>
       ${quiz.email ? `<p class="small" style="margin:0 0 14px">Your 20% code: <span class="code">GLOW20</span></p>` : ""}
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn--ink" id="qAdd" data-mag><span class="bt">Add my routine to bag ${I.arr}</span></button><button class="ulink" id="qRestart">Retake quiz</button></div>`;
     $("#qAdd").onclick = () => { if (minimal) list.forEach((id) => cart.add(id, 1)); else cart.add("core-four", 1); closeAll(true); setTimeout(() => open("cart"), 350); };
@@ -592,7 +592,7 @@
     g.innerHTML = R4.map(cardF).join("") + `
       <article class="featf" data-c="${b.c.join(" ")}" data-price="${b.price}" data-step="05" data-r>
         <a class="featf__m" href="${url("core-four")}"><img src="${b.cut}" alt="The Core Four routine — all four products" loading="lazy"></a>
-        <div class="featf__b"><p class="kicker"><i></i>Bundle · best value</p><h2>The Core <span class="it">Four</span></h2>${stars(b.rating, b.reviews)}<p class="mut small" style="margin:0">All four steps in one routine — cleanse, prep, correct and seal.</p><div class="featf__steps">${R4.map((id) => `<span class="step"><b>${P[id].step}</b>${P[id].sn}</span>`).join("")}</div><div class="featf__pr"><strong>${money(b.price)}</strong><s>${money(b.compare)}</s><span class="tag">Save $22</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--ink btn--sm" data-add="core-four"><span class="bt">Add to bag</span></button><a class="btn btn--line btn--sm" href="${url("core-four")}"><span class="bt">Details</span></a></div></div>
+        <div class="featf__b"><p class="kicker"><i></i>Bundle · best value</p><h2>The Core <span class="it">Four</span></h2>${stars(b.rating, b.reviews)}<p class="mut small" style="margin:0">All four steps in one routine — cleanse, prep, correct and seal.</p><div class="featf__steps">${R4.map((id) => `<span class="step"><b>${P[id].step}</b>${P[id].sn}</span>`).join("")}</div><div class="featf__pr"><strong>${money(b.price)}</strong><s>${money(b.compare)}</s><span class="tag">Save $18</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--ink btn--sm" data-add="core-four"><span class="bt">Add to bag</span></button><a class="btn btn--line btn--sm" href="${url("core-four")}"><span class="bt">Details</span></a></div></div>
       </article>`;
     const chips = $$(".tools .chip");
     const filt = (k) => {
@@ -620,7 +620,7 @@
     // gallery: main image + compact thumbnails
     const media = [{ t: "cut", s: p.cut }].concat(p.life.map((s) => ({ t: "img", s }))).concat(p.video ? [{ t: "vid", s: p.video, po: p.poster }] : p.cutBox ? [{ t: "box", s: p.cutBox }] : []);
     const isCut = (m) => m.t === "cut" || m.t === "box";
-    $("#gMain").innerHTML = `<div class="gm__track">${media.map((m, k) => `<div class="gm__s ${isCut(m) ? "gm__s--cut" : ""}" style="${isCut(m) ? `background:${p.tint}` : ""}">${m.t === "vid" ? `<video src="${m.s}" poster="${m.po}" muted playsinline loop preload="none"></video>` : `<img class="${isCut(m) ? "cut" + (p.wide && m.t === "cut" ? " wide" : "") : ""}" src="${m.s}" alt="${k ? "" : p.name}" ${k ? 'loading="lazy"' : 'fetchpriority="high"'}>`}</div>`).join("")}</div><span class="gal__tags"><span class="step"><b>${p.step}</b>${p.sn}</span>${isB ? '<span class="tag">Save $22</span>' : ""}</span><span class="gm__count" id="gmCount">1 / ${media.length}</span>`;
+    $("#gMain").innerHTML = `<div class="gm__track">${media.map((m, k) => `<div class="gm__s ${isCut(m) ? "gm__s--cut" : ""}" style="${isCut(m) ? `background:${p.tint}` : ""}">${m.t === "vid" ? `<video src="${m.s}" poster="${m.po}" muted playsinline loop preload="none"></video>` : `<img class="${isCut(m) ? "cut" + (p.wide && m.t === "cut" ? " wide" : "") : ""}" src="${m.s}" alt="${k ? "" : p.name}" ${k ? 'loading="lazy"' : 'fetchpriority="high"'}>`}</div>`).join("")}</div><span class="gal__tags"><span class="step"><b>${p.step}</b>${p.sn}</span>${isB ? '<span class="tag">Save $18</span>' : ""}</span><span class="gm__count" id="gmCount">1 / ${media.length}</span>`;
     $("#gThumbs").innerHTML = media.map((m, k) => `<button class="${k ? "" : "on"}" aria-label="View image ${k + 1}" style="${isCut(m) ? `background:${p.tint}` : ""}"><img class="${isCut(m) ? "c" : ""}" src="${m.t === "vid" ? m.po : m.s}" alt="" loading="lazy">${m.t === "vid" ? `<span class="tplay">${I.play}</span>` : ""}</button>`).join("");
     const tr = $(".gm__track"); let gi = 0;
     const go = (n) => { gi = (n + media.length) % media.length; tr.style.transform = `translateX(${-gi * 100}%)`; $$("#gThumbs button").forEach((b, k) => b.classList.toggle("on", k === gi)); $("#gmCount").textContent = `${gi + 1} / ${media.length}`; const v = $("video", tr); if (v) { media[gi].t === "vid" ? v.play().catch(() => {}) : v.pause(); } };
@@ -636,13 +636,13 @@
       <ul class="ticks">${p.ticks.map((t) => `<li>${I.tick}<span>${t}</span></li>`).join("")}</ul>
       ${isB ? "" : `<div class="opts" role="radiogroup" aria-label="Purchase option">
         <label class="opt"><input type="radio" name="o" value="one" checked><span><strong>${p.short}</strong><small>Just this step</small></span><span class="opt__pr">${money(p.price)}</span></label>
-        <label class="opt"><span class="opt__flag">Best value · save $22</span><input type="radio" name="o" value="bundle"><span><strong>Get all four — The Core Four</strong><small>Includes this ${p.sn.toLowerCase()} step · free shipping</small></span><span class="opt__pr"><s>$148</s>$126</span></label>
+        <label class="opt"><span class="opt__flag">Best value · save $18</span><input type="radio" name="o" value="bundle"><span><strong>Get all four — The Core Four</strong><small>Includes this ${p.sn.toLowerCase()} step · free shipping</small></span><span class="opt__pr"><s>$144</s>$126</span></label>
       </div>`}
       <div class="buy__row"><span class="qty"><button id="qm" aria-label="Decrease">−</button><span id="qv">1</span><button id="qp" aria-label="Increase">+</button></span><button class="btn btn--ink" id="atc" data-add="${p.id}"><span class="bt">Add to bag · <span id="atcP">${money(p.price)}</span></span></button></div>
       <div class="micro"><span>${I.truck}Free US shipping over $${FREE}</span><span>${I.lock}Secure checkout</span></div>
       <div class="pay" style="margin-top:-6px">${pay()}</div>
       <div class="offer"><p><strong>New here?</strong> Sign up with your email and get 20% off your first order.</p><button data-signup>Get my code</button></div>
-      <div class="vals vals--slim" aria-label="Brand values"><span>Barrier first</span><span>Cruelty-free</span><span>Fragrance-free</span><span>Made in the USA</span></div>
+      <div class="vals vals--slim" aria-label="Brand values"><span>Barrier first</span><span>Cruelty-free</span><span>Rooted in Jamaica</span><span>Korean skin science</span><span>Fragrance-free</span></div>
       <div data-single class="buy__accs">
         ${accH("Description", `<p>${p.desc}</p>`, true)}
         ${accH("How to use", `<ol class="howto">${p.how.map((h) => `<li>${h}</li>`).join("")}</ol>`)}
@@ -678,7 +678,7 @@
 
     // complete the routine (V3)
     $("#ctr").innerHTML = R4.map((rid) => { const r = P[rid], cur = rid === p.id; return `<div class="ctr3 ${cur ? "is-cur" : ""}" data-r><a class="ctr3__m" href="${url(rid)}" style="background:${r.tint}"><img src="${r.cut}" alt="${r.name}" loading="lazy"></a><span class="step"><b>${r.step}</b>${r.sn}</span><strong><a href="${url(rid)}">${r.name}</a></strong><div class="ctr3__r"><span>${money(r.price)}</span>${cur ? '<span class="tag">You\'re here</span>' : isB ? "" : `<button class="plus" data-add="${rid}" aria-label="Add ${r.name}">+</button>`}</div></div>`; }).join("");
-    $("#ctrCta").innerHTML = isB ? `<p><b>All four steps are included</b> — each one designed to layer with the next.</p><button class="btn btn--rose" data-add="core-four"><span class="bt">Add the Core Four · $126</span></button>` : `<p><b>Get all four for $126</b> — save $22.</p><button class="btn btn--rose" data-add="core-four"><span class="bt">Get the Core Four</span></button>`;
+    $("#ctrCta").innerHTML = isB ? `<p><b>All four steps are included</b> — each one designed to layer with the next.</p><button class="btn btn--rose" data-add="core-four"><span class="bt">Add the Core Four · $126</span></button>` : `<p><b>Get all four for $126</b> — save $18.</p><button class="btn btn--rose" data-add="core-four"><span class="bt">Get the Core Four</span></button>`;
 
     // FAQ (homepage style)
     const f = [[`Is ${isB ? "the routine" : "it"} suitable for sensitive skin?`, "Yes — every formula is fragrance-free and built barrier-first. Patch test for 24 hours before starting anything new."], p.id === "serum" || isB ? ["Will it help with dark spots and hyperpigmentation?", "That's who it's for. Tranexamic acid and niacinamide target the look of dark spots gently, without the irritation that can cause more pigmentation on melanin-rich skin. Wear SPF daily."] : ["Where does it fit in my routine?", `It's step ${p.step} — ${p.sn}. ${p.how[p.how.length - 1]}`], ["How and when should I use it?", p.how.join(" ")], ["How long before I see results?", "Most people notice softer, more comfortable skin within the first week. Changes in the look of dark spots take consistent use over several weeks. Results vary."], ["Can I use it with the rest of the routine?", "Yes — the four steps layer in order: 01 Cleanse, 02 Prep, 03 Correct, 04 Seal."], ["Is it safe during pregnancy or breastfeeding?", "Please check with your doctor or midwife before using any new skincare while pregnant or breastfeeding."]];
@@ -698,6 +698,16 @@
   /* ================= ABOUT ================= */
   function about() {}
 
+  /* values bar: slow continuous scroll (static for reduced motion) */
+  function runVals() {
+    $$(".vals").forEach((v) => {
+      if (v.querySelector(".vals__t")) return;
+      const items = v.innerHTML;
+      v.classList.add("vals--run");
+      v.innerHTML = `<div class="vals__t"><div class="vals__g">${items}${items}</div><div class="vals__g" aria-hidden="true">${items}${items}</div></div>`;
+    });
+  }
+
   /* ================= MOTION (light) ================= */
   function motion() {
     const els = $$("[data-r]");
@@ -715,6 +725,7 @@
   if (page === "home") home();
   if (page === "shop") shop();
   if (page === "product") pdp();
+  runVals();
   acc();
   motion();
   header();
