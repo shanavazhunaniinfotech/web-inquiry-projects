@@ -1,4 +1,4 @@
-/* Paré Parfums — homepage interactions (vanilla JS) */
+/* Paré Parfums — Version 2 interactions (vanilla JS) */
 (() => {
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -361,32 +361,29 @@
   }
   si.addEventListener('input', renderSearch); renderSearch();
   sr.addEventListener('click', e => { const a = e.target.closest('[data-sres]'); if (!a) return; e.preventDefault(); close(); const id = a.dataset.sres; setTimeout(() => id === 'duo' ? $('#duo').scrollIntoView({ behavior: 'smooth' }) : openQV(id), 300); });
-})();
 
-/* ---------------- V2: scroll-lit manifesto words ---------------- */
-(() => {
-  const el = document.querySelector('[data-words]');
-  if (!el) return;
-  [...el.childNodes].forEach(n => {
-    if (n.nodeType === 3) {
-      const frag = document.createDocumentFragment();
-      n.textContent.split(/(\s+)/).forEach(t => {
-        if (!t) return;
-        if (/^\s+$/.test(t)) frag.appendChild(document.createTextNode(t));
-        else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; frag.appendChild(s); }
-      });
-      n.replaceWith(frag);
-    } else if (n.nodeType === 1) n.classList.add('w');
-  });
-  const words = [...el.querySelectorAll('.w')].filter(w => w.parentElement === el);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { words.forEach(w => w.classList.add('on')); return; }
-  const run = () => {
-    const r = el.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight * .82 - r.top) / (r.height + innerHeight * .3)));
-    const n = Math.round(p * words.length * 1.15);
-    words.forEach((w, i) => w.classList.toggle('on', i < n));
+  /* ---------------- V2: announcement rotator ---------------- */
+  const msgs = $$('.announce__msgs p'); let mi = 0, mt;
+  const showMsg = d => {
+    const cur = msgs[mi]; mi = (mi + d + msgs.length) % msgs.length; const nxt = msgs[mi];
+    cur.classList.remove('is-on'); cur.classList.add('is-out'); nxt.classList.remove('is-out'); nxt.classList.add('is-on');
+    setTimeout(() => cur.classList.remove('is-out'), 700);
+    clearInterval(mt); mt = setInterval(() => showMsg(1), 4200);
   };
-  addEventListener('scroll', () => requestAnimationFrame(run), { passive: true }); run();
+  if (msgs.length) { mt = setInterval(() => showMsg(1), 4200); $$('[data-ann]').forEach(b => b.addEventListener('click', () => showMsg(+b.dataset.ann))); }
+
+  /* ---------------- V2: duo gallery ---------------- */
+  const duoMain = $('[data-duo-main]');
+  $$('[data-duo-img]').forEach(b => b.addEventListener('click', () => {
+    $$('[data-duo-img]').forEach(x => x.classList.toggle('is-on', x === b));
+    duoMain.style.animation = 'none'; void duoMain.offsetWidth; duoMain.style.animation = '';
+    duoMain.src = b.dataset.duoImg; duoMain.classList.toggle('is-box', !!b.dataset.box);
+  }));
+
+  /* ---------------- V2: reviews show more ---------------- */
+  const rvMore = $('[data-rv-more]');
+  rvMore && rvMore.addEventListener('click', () => {
+    const w = $('[data-rv-wall]'); const open = w.classList.toggle('is-open');
+    $('span', rvMore).textContent = open ? 'Show fewer reviews' : 'Show more reviews';
+  });
 })();
-/* ---------------- V2: process step glow ---------------- */
-document.querySelectorAll('.step').forEach(t => t.addEventListener('pointermove', e => { const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left + 20) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
