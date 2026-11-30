@@ -13,22 +13,23 @@
 
   /* ---------------- data ---------------- */
   const FIN = {
-    oak:    { name: 'Natural Oak',    k: 1,    note: 'FSC solid oak, matt oil', tag: 'Standard' },
-    walnut: { name: 'Smoked Walnut',  k: 1.15, note: 'American walnut veneer', tag: '+15%' },
-    fabric: { name: 'Wool Felt',      k: 1.05, note: 'Acoustic wool upholstery', tag: '+5%' },
-    powder: { name: 'Graphite Powder-coat', k: 0.95, note: 'Steel, textured RAL 7024', tag: '−5%' }
+    oak:    { name: 'Natural Oak',    k: 1,    note: 'FSC solid oak, matt oil', tag: 'Standard', code: 'F-01' },
+    walnut: { name: 'Smoked Walnut',  k: 1.15, note: 'American walnut veneer', tag: '+15%', code: 'F-02' },
+    fabric: { name: 'Wool Felt',      k: 1.05, note: 'Acoustic wool upholstery', tag: '+5%', code: 'F-03' },
+    powder: { name: 'Graphite Powder-coat', k: 0.95, note: 'Steel, textured RAL 7024', tag: '−5%', code: 'F-04' }
   };
   const CAT = {
-    desk:   { name: 'Linea Desk',          code: 'D-01', w: 160, h: 80,  price: 690,  sub: 'Single workstation, cable tray' },
-    bench:  { name: 'Twin Bench',          code: 'D-02', w: 160, h: 160, price: 1290, sub: 'Two seats, centre screen' },
-    chair:  { name: 'Orbit Task Chair',    code: 'C-01', w: 62,  h: 62,  price: 420,  sub: 'Synchro tilt, 5 caster base' },
-    table:  { name: 'Plank Meeting Table', code: 'T-01', w: 280, h: 120, price: 2150, sub: 'Seats 8, power box' },
-    lounge: { name: 'Hush Lounge Chair',   code: 'L-01', w: 86,  h: 86,  price: 780,  sub: 'Low back, wide arms' },
-    sofa:   { name: 'Field Sofa',          code: 'L-02', w: 210, h: 90,  price: 1890, sub: 'Three seat, modular' },
-    store:  { name: 'Grid Storage',        code: 'S-01', w: 120, h: 45,  price: 540,  sub: 'Lockable, 3 doors' },
-    booth:  { name: 'Quiet Booth',         code: 'B-01', w: 120, h: 120, price: 3900, sub: '1 person, 32 dB reduction' },
-    plant:  { name: 'Planter Ø50',         code: 'P-01', w: 50,  h: 50,  price: 160,  sub: 'Powder-coat pot, live plant' }
+    desk:   { name: 'Trestle Desk',          code: 'D-01', w: 160, h: 80,  price: 890,  sub: 'Solid trestle frame, shown with side chair', img: 'desk',   ar: 720 / 699 },
+    bench:  { name: 'Fluted Executive Desk', code: 'D-02', w: 220, h: 90,  price: 2450, sub: 'Fluted modesty panel, cable drop',          img: 'fluted', ar: 637 / 258 },
+    chair:  { name: 'Mesh Task Chair',       code: 'C-01', w: 62,  h: 62,  price: 420,  sub: 'Synchro tilt, lumbar pad, 5 casters',        img: 'chair',  ar: 458 / 720 },
+    table:  { name: 'Plank Meeting Table',   code: 'T-01', w: 200, h: 90,  price: 2150, sub: 'Seats 6, shown with shell chairs',           img: 'table',  ar: 466 / 392 },
+    lounge: { name: 'Soft Lounge Chair',     code: 'L-01', w: 86,  h: 86,  price: 780,  sub: 'Wool upholstery, shown with side table',     img: 'lounge', ar: 567 / 348, iw: 150 },
+    sofa:   { name: 'Field Sofa',            code: 'L-02', w: 210, h: 90,  price: 1890, sub: 'Three seat, solid oak plinth',               img: 'sofa',   ar: 720 / 288 },
+    store:  { name: 'Fluted Credenza',       code: 'S-01', w: 180, h: 45,  price: 1340, sub: 'Push-latch doors, oak top',                  img: 'store',  ar: 625 / 585 },
+    booth:  { name: 'Quiet Booth',           code: 'B-01', w: 120, h: 120, price: 3900, sub: '1 person, 32 dB reduction',                  img: 'booth',  ar: 503 / 720 },
+    plant:  { name: 'Planter Ø50',           code: 'P-01', w: 50,  h: 50,  price: 160,  sub: 'Ceramic pot, live plant',                    img: 'plant',  ar: 372 / 720 }
   };
+  const photo = (k, cls = '') => CAT[k] ? `<img class="cut ${cls}" src="img/p-${CAT[k].img}.webp" alt="${CAT[k].name}" loading="lazy" decoding="async" draggable="false">` : '';
   const ACC = {
     arm:    { name: 'Dual Monitor Arm', code: 'A-01', price: 140, sub: 'Gas spring, clamp', w: 90, h: 40, fits: ['desk', 'bench'] },
     spine:  { name: 'Cable Spine',      code: 'A-02', price: 65,  sub: 'Floor-to-desk', w: 30, h: 70, fits: ['desk', 'bench', 'table'] },
@@ -99,6 +100,15 @@
         return `<path class="pc" d="M${-hw} ${-hh} H${hw} V${hh} H${hw - 56} V${-hh + 56} H${-hw} Z"/>
           <path class="thin" d="M${-hw} ${-hh + 16} H${hw - 16} V${hh}"/>
           <rect class="ink-f" x="-30" y="${-hh + 26}" width="60" height="5" rx="2"/>`;
+      case 'counter':
+        return `<rect class="pc" x="${-hw}" y="${-hh}" width="${w}" height="${h}" rx="3"/>
+          <rect class="ink-f" x="${-hw}" y="${-hh}" width="${w}" height="10" rx="2"/>
+          <line class="thin" x1="${-hw + 10}" y1="${hh - 10}" x2="${hw - 10}" y2="${hh - 10}"/>`;
+      case 'slats': {
+        let sl = ''; const n = Math.floor(w / 26);
+        for (let i = 0; i < n; i++) sl += `<rect class="pc" x="${-hw + i * 26}" y="${-hh}" width="14" height="${h}"/>`;
+        return sl;
+      }
       case 'coffee':
         return `<circle class="pc" r="${w / 2}"/><circle class="thin" r="${w / 2 - 8}"/>`;
       /* accessories (icons only) */
@@ -138,7 +148,7 @@
 
   /* ---------------- material switching ---------------- */
   const root = document.documentElement;
-  const matSvg = (k, w = 30, h = 30) => `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><rect width="${w}" height="${h}" fill="url(#m-${k})"/></svg>`;
+  const matSvg = k => `<img class="macro" src="img/mat-${k}.jpg" alt="" loading="lazy" decoding="async">`;
   function setMat(k, fromUser) {
     if (!FIN[k]) return;
     mat = k; store.set('sd-mat', k);
@@ -174,12 +184,8 @@
     Object.entries(FIN).forEach(([k, f]) => {
       const b = document.createElement('button');
       b.className = 'mat-card rv'; b.dataset.matBtn = k; b.setAttribute('role', 'radio');
-      b.innerHTML = `<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="#f6f6f3"/><rect width="320" height="200" fill="url(#grid-50)" opacity=".7"/>
-        <rect x="0" y="0" width="64" height="200" fill="url(#m-${k})"/><line x1="64" y1="0" x2="64" y2="200" stroke="#1f2021"/>
-        <g transform="translate(192 100)">${draw('table', 170, 72)}
-        ${[-50, 0, 50].map(x => `<g transform="translate(${x} -58) rotate(180) scale(.8)">${draw('chair', 62, 62)}</g><g transform="translate(${x} 58) scale(.8)">${draw('chair', 62, 62)}</g>`).join('')}</g></svg>
+      b.innerHTML = `<span class="mc-ph"><img src="img/mat-${k}.jpg" alt="${f.name} close-up" loading="lazy" decoding="async"><i class="mono">${f.code} · MACRO ×4</i></span>
         <div class="mc-b"><span>${f.note}</span><b>${f.name}</b><em>${f.tag}</em></div>`;
-      b.querySelectorAll('.pc').forEach(p => { p.style.fill = `url(#m-${k})`; });
       b.addEventListener('click', () => setMat(k, true));
       cards.append(b);
     });
@@ -187,7 +193,7 @@
     Object.entries(FIN).forEach(([k, f]) => {
       const b = document.createElement('button');
       b.dataset.matBtn = k; b.setAttribute('role', 'radio');
-      b.innerHTML = matSvg(k, 60, 28) + `<span>${f.name.split(' ').slice(-1)[0]}</span>`;
+      b.innerHTML = matSvg(k) + `<span>${f.name.split(' ').slice(-1)[0]}</span>`;
       b.addEventListener('click', () => setMat(k, true));
       dsw.append(b);
     });
@@ -199,9 +205,9 @@
   /* ---------------- main floor plan ---------------- */
   const plan = $('#fplan');
   const ZONES = [
-    { name: 'RECEPTION', sub: '42 m² · arrival', floor: [0, 900, 700, 600], label: [40, 975],
-      items: [['reception', 470, 1100, 0, 320, 150], ['chair', 470, 1010, 180], ['lounge', 110, 1250, 90], ['lounge', 110, 1380, 90],
-        ['coffee', 230, 1315, 0, 80, 80], ['plant', 640, 1430, 0], ['store', 600, 945, 180, 160, 45], ['plant', 60, 1450, 0]],
+    { name: 'RECEPTION', sub: '42 m² · arrival', floor: [0, 900, 700, 600], label: [320, 1262],
+      items: [['slats', 360, 935, 0, 560, 34], ['counter', 360, 1095, 0, 320, 90], ['chair', 300, 1010, 180], ['chair', 420, 1010, 180],
+        ['plant', 600, 1040, 0], ['lounge', 110, 1250, 90], ['lounge', 110, 1380, 90], ['coffee', 230, 1315, 0, 80, 80], ['plant', 640, 1440, 0]],
       dims: [[0, 1600, 700, 1600, '7.00 m', 'h'], [-90, 900, -90, 1500, '6.00 m', 'v']] },
     { name: 'OPEN-PLAN DESKS', sub: '153 m² · 22 seats', floor: [0, 0, 1700, 900], label: [40, 70],
       items: (() => {
@@ -219,7 +225,7 @@
       items: (() => {
         const a = [['table', 2050, 400, 90, 400, 140]];
         [255, 355, 455, 555].forEach(y => { a.push(['chair', 1942, y, 90]); a.push(['chair', 2158, y, -90]); });
-        a.push(['chair', 2050, 165, 180], ['chair', 2050, 635, 0], ['store', 2370, 400, 90, 220, 45], ['plant', 1770, 740, 0], ['plant', 2340, 740, 0]);
+        a.push(['screen', 2050, 30, 0, 220, 16], ['chair', 2050, 165, 180], ['chair', 2050, 635, 0], ['store', 2370, 400, 90, 220, 45], ['plant', 1770, 740, 0], ['plant', 2340, 740, 0]);
         return a;
       })(),
       dims: [[2495, 0, 2495, 800, '8.00 m', 'v'], [1700, -95, 2400, -95, '7.00 m', 'h']] },
@@ -229,7 +235,22 @@
       dims: [[2495, 800, 2495, 1500, '7.00 m', 'v'], [1700, 1600, 2400, 1600, '7.00 m', 'h']] }
   ];
   // value of each zone (for build meter)
-  const zoneVal = z => z.items.reduce((s, it) => s + (CAT[it[0]] ? CAT[it[0]].price : it[0] === 'reception' ? 2600 : it[0] === 'coffee' ? 210 : it[0] === 'lamp' ? 120 : 0), 0);
+  const PLANP = { bench: 1290, counter: 2600, slats: 1400, screen: 0, coffee: 210, lamp: 120 };
+  const zoneVal = z => z.items.reduce((s, it) => s + (PLANP[it[0]] || (CAT[it[0]] ? CAT[it[0]].price : 0)), 0);
+  const ROOMS = [
+    { img: 'reception', alt: 'Reception with a backlit stone counter, timber slat walls and planting', cap: 'Reception', note: 'Arrival counter · timber slats · planting' },
+    { img: 'openplan', alt: 'Bright open-plan office with long rows of desks and task chairs', cap: 'Open-plan desks', note: 'Bench rows · task seating · daylight' },
+    { img: 'boardroom', alt: 'Boardroom with a long wooden table, leather chairs and wall screens', cap: 'Boardroom', note: 'Plank table · 10 seats · AV wall' },
+    { img: 'nook', alt: 'Quiet lounge with soft armchairs, a sofa, floor lamp and plants', cap: 'Quiet nook', note: 'Lounge pair · sofa · soft light' }
+  ];
+  // viewBox focused on each zone (same aspect as the full sheet)
+  const FULL_VB = [-170, -170, 2740, 1860];
+  const zoneVB = z => {
+    const [fx, fy, fw, fh] = z.floor; const pad = 150, ar = FULL_VB[2] / FULL_VB[3];
+    let w = fw + pad * 2, h = fh + pad * 2;
+    if (w / h > ar) h = w / ar; else w = h * ar;
+    return [fx + fw / 2 - w / 2, fy + fh / 2 - h / 2, w, h].map(Math.round).join(' ');
+  };
   const zoneCount = z => z.items.length;
 
   function el(tag, attrs, parent) {
@@ -302,6 +323,17 @@
       const dg = el('g', { class: 'dims' }, g);
       z.dims.forEach(d => dim(dg, ...d));
     });
+    // photographed rooms (one per zone) sit in a layer over the drawing
+    const stage = $('#rooms');
+    stage.innerHTML = ROOMS.map((r, i) => `<figure class="room" data-z="${i}">
+        <img src="img/room-${r.img}.jpg" alt="${r.alt}" loading="${i ? 'lazy' : 'eager'}" decoding="async">
+        <figcaption><span class="mono">0${i + 1} / 04 · As built</span><b>${r.cap}</b><small class="mono">${r.note}</small></figcaption>
+      </figure>`).join('');
+    // mini-map: the concept plan stays visible while a room photo is up
+    const mm = $('#minimap');
+    mm.innerHTML = `<svg viewBox="-40 -40 2480 1580" aria-hidden="true"><rect x="0" y="0" width="2400" height="1500" class="mm-shell"/>
+      ${ZONES.map((z, i) => `<rect class="mm-z" data-z="${i}" x="${z.floor[0] + 20}" y="${z.floor[1] + 20}" width="${z.floor[2] - 40}" height="${z.floor[3] - 40}"/>`).join('')}</svg>
+      <span class="mono">Concept plan</span>`;
   }
 
   let buildStep = 0;
@@ -312,7 +344,15 @@
     buildStep = s;
     $$('#steps li').forEach((li, i) => { li.classList.toggle('on', i === s); li.classList.toggle('done', i < s); });
     $('#bCount').textContent = stepCnt[s];
+    $$('#minimap .mm-z').forEach((r, i) => { r.classList.toggle('on', i === s - 1); r.classList.toggle('done', i < s - 1); });
     updateBuildValue();
+  }
+  let photoMode = false;
+  function setMode(p) {
+    if (p === photoMode) return;
+    photoMode = p;
+    const m = $('#bMode'); if (m) m.innerHTML = p ? '<i class="dot"></i>Photographed room' : 'Concept layer · 1:50';
+    $('.plan-paper').classList.toggle('is-photo', p);
   }
   function updateBuildValue() {
     const v = $('#bValue'); if (v) v.textContent = eur(stepVal[buildStep] * FIN[mat].k);
@@ -321,36 +361,65 @@
   function animatePlan() {
     const showAll = () => {
       $$('.wall-draw, .dline', plan).forEach(p => { p.style.strokeDasharray = 'none'; });
+      $('.plan-paper').classList.add('static');
       setStep(4);
     };
     if (!hasGsap || reduce) { showAll(); return; }
     gsap.registerPlugin(ScrollTrigger);
     gsap.set('.wall-draw, .dline', { strokeDasharray: 1, strokeDashoffset: 1 });
+    gsap.set('.room', { autoAlpha: 0 });
+    gsap.set('.room img', { scale: 1.1 });
+    gsap.set('#minimap', { autoAlpha: 0, y: 10 });
     const tl = gsap.timeline({ defaults: { ease: 'none' } });
     tl.to('.wall-draw', { strokeDashoffset: 0, duration: 1.2, stagger: .12 })
       .from('#fplan .deco > *', { opacity: 0, duration: .4, stagger: .02 }, '-=.4');
-    tl.addLabel('s0');
     const labels = [0];
+    const photoSpans = [];
     ZONES.forEach((z, i) => {
       const sel = `.zone[data-z="${i}"]`;
-      tl.addLabel('z' + i, '+=.25');
+      const L = 'z' + i;
+      tl.addLabel(L, '+=.2');
       labels.push(tl.duration());
-      tl.from(`.zfloor[data-z="${i}"]`, { opacity: 0, duration: .3 }, 'z' + i)
-        .from(`${sel} .zl`, { opacity: 0, y: 20, duration: .3 }, 'z' + i)
-        .from(`${sel} .pw`, { opacity: 0, scale: 1.6, transformOrigin: '50% 50%', ease: 'back.out(2.4)', duration: .45, stagger: { each: .025, from: 'random' } }, 'z' + i + '+=.1')
+      // leave the previous room photo, return to the drawing, pan to this zone
+      if (i > 0) {
+        tl.to(`.room[data-z="${i - 1}"]`, { autoAlpha: 0, duration: .45 }, L)
+          .to('#fplan', { opacity: 1, duration: .45 }, L)
+          .to('#minimap', { autoAlpha: 0, y: 10, duration: .3 }, L);
+      }
+      tl.to('#fplan', { attr: { viewBox: zoneVB(z) }, duration: .7, ease: 'power2.inOut' }, L + (i > 0 ? '+=.2' : ''));
+      tl.from(`.zfloor[data-z="${i}"]`, { opacity: 0, duration: .3 }, '-=.2')
+        .from(`${sel} .zl`, { opacity: 0, y: 20, duration: .3 }, '<')
+        .from(`${sel} .pw`, { opacity: 0, scale: 1.6, transformOrigin: '50% 50%', ease: 'back.out(2.4)', duration: .45, stagger: { each: .02, from: 'random' } }, '<+=.1')
         .to(`${sel} .dline`, { strokeDashoffset: 0, duration: .45 }, '-=.15')
         .from(`${sel} .dext, ${sel} .dtick`, { opacity: 0, duration: .2 }, '<')
-        .from(`${sel} .dtg`, { opacity: 0, scale: .6, transformOrigin: '50% 50%', duration: .25, ease: 'back.out(3)' }, '-=.15');
+        .from(`${sel} .dtg`, { opacity: 0, scale: .6, transformOrigin: '50% 50%', duration: .25, ease: 'back.out(3)' }, '-=.15')
+        .to({}, { duration: .35 });
+      // crossfade the line drawing into the photographed room with the same layout
+      const ps = tl.duration();
+      tl.to(`.room[data-z="${i}"]`, { autoAlpha: 1, duration: .7, ease: 'power1.inOut' }, ps)
+        .to(`.room[data-z="${i}"] img`, { scale: 1, duration: 1.6, ease: 'power1.out' }, ps)
+        .to('#fplan', { opacity: 0, duration: .7, ease: 'power1.inOut' }, ps)
+        .to('#minimap', { autoAlpha: 1, y: 0, duration: .4 }, ps + .3)
+        .fromTo(`.room[data-z="${i}"] figcaption`, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .4 }, ps + .35)
+        .to({}, { duration: .9 });
+      photoSpans.push([ps + .35, tl.duration()]);
     });
-    tl.to({}, { duration: .5 });
+    // finale: back to the whole furnished plan
+    tl.addLabel('end', '+=.1')
+      .to('.room[data-z="3"]', { autoAlpha: 0, duration: .45 }, 'end')
+      .to('#fplan', { opacity: 1, duration: .45 }, 'end')
+      .to('#minimap', { autoAlpha: 0, duration: .3 }, 'end')
+      .to('#fplan', { attr: { viewBox: FULL_VB.join(' ') }, duration: .8, ease: 'power2.inOut' }, 'end+=.15')
+      .to({}, { duration: .6 });
     const total = tl.duration();
     ScrollTrigger.create({
-      trigger: '.build', start: 'top top', end: () => '+=' + Math.round(innerHeight * 3.6),
+      trigger: '.build', start: 'top top', end: () => '+=' + Math.round(innerHeight * 6),
       pin: '.build-pin', scrub: .7, animation: tl, anticipatePin: 1,
       onUpdate: self => {
         const t = self.progress * total;
         let s = 0; labels.forEach((l, i) => { if (t >= l - .05 && i > 0) s = i; });
         if (s !== buildStep) setStep(s);
+        setMode(photoSpans.some(([a, b]) => t >= a && t <= b));
       }
     });
     // clickable steps
@@ -359,7 +428,7 @@
       li.addEventListener('click', () => {
         const st = ScrollTrigger.getAll().find(s => s.pin && s.trigger === $('.build'));
         if (!st) return;
-        const p = i === 0 ? 0.02 : Math.min(1, (labels[i] + 1.3) / total);
+        const p = i === 0 ? 0.02 : Math.min(1, (photoSpans[i - 1][0] + .4) / total);
         window.scrollTo({ top: st.start + (st.end - st.start) * p, behavior: 'smooth' });
       });
     });
@@ -370,11 +439,11 @@
     const wrap = $('#schedRows'); if (!wrap) return;
     wrap.innerHTML = Object.entries(CAT).map(([k, c]) => `
       <div class="tr" role="row">
-        <span class="ic" role="cell">${pieceIcon(k)}</span>
+        <span class="ic" role="cell">${photo(k)}</span>
         <span class="code" role="cell">${c.code}</span>
         <span class="nm" role="cell"><b>${c.name}</b><small>${c.sub}</small></span>
         <span class="fp" role="cell">${c.w} × ${c.h} cm</span>
-        <span class="fn" role="cell"><i style="background:${{ oak: '#dcc196', walnut: '#6e4b33', fabric: '#a3a6a3', powder: '#3a3c3e' }[mat]}"></i>${FIN[mat].name}</span>
+        <span class="fn" role="cell"><i style="background:url(img/mat-${mat}.jpg) center/cover"></i>${FIN[mat].name}</span>
         <span class="pr" role="cell">${eur(unit(k))}</span>
         <span class="ad" role="cell"><button class="add" data-add="${k}" aria-label="Add ${c.name} to quote">+ Add</button></span>
       </div>`).join('');
@@ -403,14 +472,28 @@
     const p = pl.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
     return p.matrixTransform(pl.getScreenCTM().inverse());
   }
-  function place(it) { it.el.setAttribute('transform', `translate(${it.x} ${it.y}) rotate(${it.rot})`); }
+  // each piece = its true footprint on the grid + a photographed cut-out standing in it
+  function place(it) {
+    const c = CAT[it.type], [fw, fh] = footprint(it);
+    const iw = c.iw || c.w, ih = iw / c.ar;
+    it.el.setAttribute('transform', `translate(${it.x} ${it.y})`);
+    const fp = it.el.querySelector('.fp');
+    fp.setAttribute('x', -fw / 2); fp.setAttribute('y', -fh / 2); fp.setAttribute('width', fw); fp.setAttribute('height', fh);
+    const sh = it.el.querySelector('.sh');
+    sh.setAttribute('cy', fh / 2 - 3); sh.setAttribute('rx', iw * .42); sh.setAttribute('ry', Math.max(6, iw * .06));
+    const im = it.el.querySelector('image');
+    im.setAttribute('x', -iw / 2); im.setAttribute('y', fh / 2 - ih); im.setAttribute('width', iw); im.setAttribute('height', ih);
+  }
+  function zsort() {
+    items.slice().sort((a, b) => (a.y + footprint(a)[1] / 2) - (b.y + footprint(b)[1] / 2)).forEach(i => plItems.append(i.el));
+  }
   function addItem(type, x, y, rot = 0, silent) {
     const it = { id: ++uid, type, x: snap(x), y: snap(y), rot };
     clampIt(it);
     const c = CAT[type];
     const g = el('g', { class: 'pl-item pop', 'data-id': it.id, tabindex: 0, role: 'button', 'aria-label': c.name }, plItems);
-    g.innerHTML = draw(type, c.w, c.h) + `<rect class="selbox" x="${-c.w / 2 - 5}" y="${-c.h / 2 - 5}" width="${c.w + 10}" height="${c.h + 10}"/>`;
-    it.el = g; items.push(it); place(it);
+    g.innerHTML = `<rect class="fp"/><ellipse class="sh" cx="0"/><image href="img/p-${c.img}.webp" preserveAspectRatio="xMidYMax meet"/>`;
+    it.el = g; items.push(it); place(it); zsort();
     if (!silent) { select(it); flashRow(type); }
     updateTally(); hint();
     return it;
@@ -425,7 +508,7 @@
     it.el.remove(); items = items.filter(i => i !== it);
     select(null); updateTally(); hint();
   }
-  function rotateItem(it) { if (!it) return; it.rot = (it.rot + 90) % 360; clampIt(it); place(it); checkClash(); }
+  function rotateItem(it) { if (!it) return; it.rot = (it.rot + 90) % 360; clampIt(it); place(it); zsort(); checkClash(); }
   function checkClash() {
     const box = it => { const [w, h] = footprint(it); return [it.x - w / 2, it.y - h / 2, it.x + w / 2, it.y + h / 2]; };
     items.forEach(i => i.el.classList.remove('clash'));
@@ -465,7 +548,7 @@
       const c = CAT[k];
       const b = document.createElement('button');
       b.className = 'pal'; b.type = 'button'; b.dataset.k = k;
-      b.innerHTML = `${pieceIcon(k)}<span><b>${c.name}</b><small>${c.w}×${c.h} · ${eur(unit(k))}</small></span>`;
+      b.innerHTML = `<span class="pal-ph">${photo(k)}</span><span><b>${c.name}</b><small>${c.w}×${c.h} · ${eur(unit(k))}</small></span>`;
       tray.append(b);
     });
     // palette drag
@@ -482,8 +565,10 @@
         const c = CAT[pd.k];
         const sc = pl.getBoundingClientRect().width / 920;
         const g = document.createElement('div'); g.className = 'ghost';
-        g.style.width = c.w * sc + 12 + 'px'; g.style.height = c.h * sc + 12 + 'px';
-        g.innerHTML = pieceIcon(pd.k);
+        const iw = (c.iw || c.w) * sc;
+        g.style.width = iw + 'px'; g.style.height = iw / c.ar + 'px';
+        g.style.transform = `translate(-50%, calc(-100% + ${c.h * sc / 2}px))`;
+        g.innerHTML = photo(pd.k);
         document.body.append(g); pd.ghost = g;
       }
       if (pd.ghost) { pd.ghost.style.left = e.clientX + 'px'; pd.ghost.style.top = e.clientY + 'px'; }
@@ -528,7 +613,7 @@
       mv.it.x = snap(p.x - mv.dx); mv.it.y = snap(p.y - mv.dy);
       clampIt(mv.it); place(mv.it); checkClash();
     });
-    const endMv = () => { if (mv) { mv.it.el.classList.remove('drag'); mv = null; } };
+    const endMv = () => { if (mv) { mv.it.el.classList.remove('drag'); mv = null; zsort(); } };
     pl.addEventListener('pointerup', endMv);
     pl.addEventListener('pointercancel', endMv);
     pl.addEventListener('dblclick', e => { const g = e.target.closest('.pl-item'); if (g) rotateItem(items.find(i => i.el === g)); });
@@ -563,9 +648,9 @@
     $('#tQuote').addEventListener('click', () => { if (planToCart()) { openCart(); showStep(2); } });
 
     // starter layout
-    addItem('desk', 200, 140, 0, true); addItem('chair', 200, 212, 0, true);
-    addItem('desk', 380, 140, 0, true); addItem('chair', 380, 212, 0, true);
-    addItem('lounge', 640, 380, 270, true); addItem('plant', 750, 450, 0, true);
+    addItem('desk', 160, 150, 0, true); addItem('desk', 360, 150, 0, true);
+    addItem('chair', 520, 170, 0, true); addItem('sofa', 250, 420, 0, true);
+    addItem('lounge', 600, 400, 0, true); addItem('plant', 750, 440, 0, true);
     select(null);
     items.forEach(i => i.el.classList.remove('pop'));
   }
@@ -590,7 +675,7 @@
     lines.innerHTML = cart.map(l => {
       const d = item(l.k);
       return `<li class="dr-line">
-        <span class="th-ic">${pieceIcon(l.k)}</span>
+        <span class="th-ic">${isPiece(l.k) ? photo(l.k) : pieceIcon(l.k)}</span>
         <div class="nm"><b>${d.name}</b><small>${d.code} · ${isPiece(l.k) ? FIN[mat].name : d.sub}</small>
           <div class="ctl"><div class="qty"><button data-q="-1" data-k="${l.k}" aria-label="Decrease">−</button><span>${l.q}</span><button data-q="1" data-k="${l.k}" aria-label="Increase">+</button></div>
           <button class="rm" data-rm="${l.k}">Remove</button></div></div>

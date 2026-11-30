@@ -15,21 +15,17 @@
 <!-- Shared finish patterns (plan-view hatches) -->
 <svg class="defs" aria-hidden="true" focusable="false">
   <defs>
-    <pattern id="m-oak" patternUnits="userSpaceOnUse" width="24" height="24" patternTransform="rotate(8)">
-      <rect width="24" height="24" fill="#dcc196"/>
-      <path d="M0 5 Q6 3 12 5 T24 5 M0 13 Q6 11 12 14 T24 13 M0 20 Q8 19 14 21 T24 20" fill="none" stroke="#c2a06c" stroke-width="1.3"/>
+    <pattern id="m-oak" patternUnits="userSpaceOnUse" width="240" height="120">
+      <image href="img/mat-oak.jpg" width="240" height="120" preserveAspectRatio="xMidYMid slice"/>
     </pattern>
-    <pattern id="m-walnut" patternUnits="userSpaceOnUse" width="24" height="24" patternTransform="rotate(8)">
-      <rect width="24" height="24" fill="#6e4b33"/>
-      <path d="M0 4 Q6 2 12 5 T24 4 M0 12 Q6 10 12 13 T24 12 M0 19 Q8 18 14 21 T24 19" fill="none" stroke="#523523" stroke-width="1.4"/>
+    <pattern id="m-walnut" patternUnits="userSpaceOnUse" width="180" height="160">
+      <image href="img/mat-walnut.jpg" width="180" height="160" preserveAspectRatio="xMidYMid slice"/>
     </pattern>
-    <pattern id="m-fabric" patternUnits="userSpaceOnUse" width="8" height="8">
-      <rect width="8" height="8" fill="#a3a6a3"/>
-      <path d="M0 0 L8 8 M8 0 L0 8" stroke="#8b8e8b" stroke-width=".9"/>
+    <pattern id="m-fabric" patternUnits="userSpaceOnUse" width="160" height="140">
+      <image href="img/mat-fabric.jpg" width="160" height="140" preserveAspectRatio="xMidYMid slice"/>
     </pattern>
-    <pattern id="m-powder" patternUnits="userSpaceOnUse" width="10" height="10">
-      <rect width="10" height="10" fill="#3a3c3e"/>
-      <circle cx="2" cy="3" r=".7" fill="#55585b"/><circle cx="7" cy="7" r=".6" fill="#4b4e51"/><circle cx="8" cy="2" r=".5" fill="#2c2e30"/>
+    <pattern id="m-powder" patternUnits="userSpaceOnUse" width="160" height="140">
+      <image href="img/mat-powder.jpg" width="160" height="140" preserveAspectRatio="xMidYMid slice"/>
     </pattern>
     <pattern id="grid-50" patternUnits="userSpaceOnUse" width="50" height="50">
       <path d="M50 0 H0 V50" fill="none" stroke="#d6d6d2" stroke-width="1"/>
@@ -76,7 +72,16 @@
       <svg viewBox="0 0 1000 40" preserveAspectRatio="none"><line class="hd-line" x1="6" y1="20" x2="994" y2="20"/><line class="hd-t" x1="0" y1="30" x2="12" y2="10"/><line class="hd-t" x1="988" y1="30" x2="1000" y2="10"/><line class="hd-e" x1="6" y1="0" x2="6" y2="40"/><line class="hd-e" x1="994" y1="0" x2="994" y2="40"/></svg>
       <span class="mono">2400 cm</span>
     </div>
-    <h1 class="hero-h">Every desk,<br><em>drawn</em> to scale.</h1>
+    <div class="hero-main">
+      <h1 class="hero-h">Every desk,<br><em>drawn</em> to scale.</h1>
+      <figure class="hero-vid">
+        <video autoplay muted loop playsinline preload="metadata" poster="img/hero-poster.jpg" aria-label="Slow pan across a finished, furnished office">
+          <source src="img/hero-office.mp4" type="video/mp4">
+        </video>
+        <figcaption class="mono"><span>As built</span><span>Open plan · 1 : 1</span></figcaption>
+        <i class="vc tl"></i><i class="vc tr"></i><i class="vc bl"></i><i class="vc br"></i>
+      </figure>
+    </div>
     <div class="hero-row">
       <p class="hero-p">We don't sell you a catalogue — we draw your office. Reception, open-plan desks, boardroom and quiet nook, planned to the centimetre and finished in the material you choose.</p>
       <div class="hero-cta">
@@ -101,7 +106,7 @@
     <div class="wrap build-in">
       <aside class="build-side">
         <p class="eyebrow mono"><span class="tag">DWG 02</span> Live floor plan</p>
-        <h2 class="h2">An empty shell, furnished as you scroll.</h2>
+        <h2 class="h2">Drawn first. Then photographed.</h2>
         <ol class="steps" id="steps">
           <li class="on" data-s="0"><span class="mono">00</span><div><b>The shell</b><small>360 m² · 24.0 × 15.0 m</small></div></li>
           <li data-s="1"><span class="mono">01</span><div><b>Reception</b><small>Arrival counter, lounge, planter</small></div></li>
@@ -115,8 +120,12 @@
         </div>
       </aside>
       <div class="plan-paper">
-        <div class="paper-head mono"><span>GROUND FLOOR — GENERAL ARRANGEMENT</span><span id="bFinish">FINISH: NATURAL OAK</span></div>
+        <div class="paper-head mono"><span>GROUND FLOOR — GENERAL ARRANGEMENT</span><span id="bMode">Concept layer · 1:50</span><span id="bFinish">FINISH: NATURAL OAK</span></div>
+        <div class="plan-stage">
+        <div class="rooms" id="rooms"></div>
+        <div class="minimap" id="minimap"></div>
         <svg id="fplan" class="plan" viewBox="-170 -170 2740 1860" role="img" aria-label="Floor plan of a 360 square metre office with reception, open-plan desks, boardroom and quiet nook"></svg>
+        </div>
       </div>
     </div>
   </div>
@@ -128,7 +137,7 @@
     <div class="sec-head">
       <p class="eyebrow mono"><span class="tag">SPEC 03</span> Finishes</p>
       <h2 class="h2">One strip. <em>Every</em> piece changes.</h2>
-      <p class="lede">Pick a finish and the whole drawing re-specs at once — desks, tables, storage, seating. The same strip follows you down the page.</p>
+      <p class="lede">Shot close, under raking light. Pick a finish and every drawn piece and every price re-specs at once — the same strip follows you down the page.</p>
     </div>
     <div class="mat-cards" id="matCards"></div>
   </div>
