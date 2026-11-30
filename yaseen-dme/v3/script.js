@@ -18,18 +18,21 @@
     bed: ['pill--teal', 'Often included with bed']
   };
   var P = {
-    'grab-bars': { why: 'Steady hold by tub and toilet', name: 'Grab bars, installed', icon: 'e-bar', room: 'bathroom', price: 79, unit: ' installed', cover: 'self', desc: 'Sturdy wall bars by the tub and toilet for steady footing.', pairs: ['bath-mat', 'handheld-shower', 'night-lights'] },
+    'grab-bars': { img: 'img/product-grabbar.jpg', photo: true, why: 'Steady hold by tub and toilet', name: 'Grab bars, installed', icon: 'e-bar', room: 'bathroom', price: 79, unit: ' installed', cover: 'self', desc: 'Sturdy wall bars by the tub and toilet for steady footing.', pairs: ['bath-mat', 'handheld-shower', 'night-lights'] },
     'shower-chair': { why: 'Sit safely while you wash', name: 'Shower chair or transfer bench', icon: 'e-chair', room: 'bathroom', price: 59, cover: 'self', desc: 'Sit safely while you wash. The bench lets you slide in without stepping over the tub.', pairs: ['handheld-shower', 'bath-mat', 'grab-bars'] },
     'toilet-seat': { why: 'Easier to sit and stand', name: 'Raised toilet seat with arms', icon: 'e-toilet', room: 'bathroom', price: 49, cover: 'self', desc: 'Adds height and arm rests so sitting and standing take less effort.', pairs: ['commode', 'grab-bars', 'night-lights'] },
-    'hospital-bed': { why: 'Adjustable rest and recovery', name: 'Semi-electric hospital bed', icon: 'e-bed', room: 'bedroom', price: 129, unit: '/mo rental', cover: 'yes', desc: 'Raise the head and knees at the touch of a button. Easier to rest, read and get up.', pairs: ['mattress', 'overbed-table', 'commode'] },
+    'hospital-bed': { img: 'img/product-bed.jpg', photo: true, why: 'Adjustable rest and recovery', name: 'Semi-electric hospital bed', icon: 'e-bed', room: 'bedroom', price: 129, unit: '/mo rental', cover: 'yes', desc: 'Raise the head and knees at the touch of a button. Easier to rest, read and get up.', pairs: ['mattress', 'overbed-table', 'commode'] },
     'bed-rails': { why: 'Safer getting in and out', name: 'Bed rails', icon: 'e-rail', room: 'bedroom', price: 69, cover: 'bed', desc: 'Helps prevent rolling out of bed and gives a firm handle to push up on.', pairs: ['night-lights', 'mattress'] },
     'overbed-table': { why: 'Meals and reading in bed', name: 'Over-bed table', icon: 'e-table', room: 'bedroom', price: 89, cover: 'self', desc: 'Rolls over the bed for meals, medicine and reading. Height adjusts.', pairs: ['reacher', 'night-lights'] },
     'lift-chair': { why: 'Helps you stand up', name: 'Power lift chair', icon: 'e-lift', room: 'living', price: 699, cover: 'part', desc: 'A comfortable recliner that gently tilts forward to help you stand.', pairs: ['reacher', 'cushion'] },
-    'rollator': { why: 'Walk with a seat to rest', name: 'Rollator walker with seat', icon: 'e-walker', room: 'living', price: 99, cover: 'yes', desc: 'Four wheels, hand brakes and a seat for resting whenever you need it.', pairs: ['cane', 'reacher'] },
+    'rollator': { img: 'img/product-rollator.jpg', why: 'Walk with a seat to rest', name: 'Rollator walker with seat', icon: 'e-walker', room: 'living', price: 99, cover: 'yes', desc: 'Four wheels, hand brakes and a seat for resting whenever you need it.', pairs: ['cane', 'reacher'] },
     'wheelchair': { why: 'Get around with ease', name: 'Lightweight wheelchair', icon: 'e-wheel', room: 'living', price: 49, unit: '/mo rental', cover: 'yes', desc: 'Folds for the car. Fitted to your height at delivery.', pairs: ['cushion', 'ramp'] },
-    'stairlift': { why: 'Ride the stairs safely', name: 'Stairlift', icon: 'e-stairlift', room: 'stairs', price: 2900, unit: ' installed', cover: 'self', desc: 'A seat that rides smoothly up and down your stairs. Most installs take one visit.', pairs: ['handrail', 'night-lights'] },
+    'stairlift': { img: 'img/product-stairlift.jpg', photo: true, why: 'Ride the stairs safely', name: 'Stairlift', icon: 'e-stairlift', room: 'stairs', price: 2900, unit: ' installed', cover: 'self', desc: 'A seat that rides smoothly up and down your stairs. Most installs take one visit.', pairs: ['handrail', 'night-lights'] },
     'handrail': { why: 'Support on both sides', name: 'Second stair handrail', icon: 'e-handrail', room: 'stairs', price: 149, unit: ' installed', cover: 'self', desc: 'A rail on both sides so either hand has support, going up or down.', pairs: ['night-lights', 'ramp'] },
     'ramp': { why: 'No bump at the door', name: 'Threshold ramp', icon: 'e-ramp', room: 'stairs', price: 79, cover: 'self', desc: 'Smooths the bump at the front door for walkers, wheelchairs and tired feet.', pairs: ['handrail', 'night-lights'] },
+    'trapeze': { why: 'Pull yourself up with ease', name: 'Trapeze bar (patient helper)', icon: 'e-bed', room: 'bedroom', price: 119, cover: 'yes', desc: 'An overhead handle that makes it easier to sit up and change position in bed.', pairs: ['bed-rails', 'mattress'] },
+    'walking-aid': { why: 'Steady support, hands-free stand', name: 'Wheeled walking aid', icon: 'e-cane', room: 'living', price: 89, cover: 'self', desc: 'A tall, stable handle on a wheeled base. More support than a cane, lighter than a walker.', pairs: ['rollator', 'night-lights'] },
+    'rollator-transport': { img: 'img/product-transport.jpg', why: 'Walk, then ride when tired', name: '2-in-1 rollator and transport chair', icon: 'e-walker', room: 'living', price: 449, cover: 'yes', desc: 'Walk with it as a rollator, then flip the seat and be pushed like a wheelchair.', pairs: ['cushion', 'reacher'] },
     /* add-on only */
     'bath-mat': { name: 'Non-slip bath mat', icon: 'e-mat', room: 'bathroom', price: 19, cover: 'self', why: 'Less slipping on wet floors', addon: true },
     'handheld-shower': { name: 'Handheld shower head', icon: 'e-shower', room: 'bathroom', price: 35, cover: 'self', why: 'Wash seated, no reaching', addon: true },
@@ -41,12 +44,21 @@
     'cane': { name: 'Adjustable cane', icon: 'e-cane', room: 'living', price: 29, cover: 'yes', why: 'Light support for short trips', addon: true }
   };
   var ROOMS = {
-    bathroom: { title: 'Bathroom', intro: 'Wet floors and low seats make the bathroom the most common place for falls at home. A few small changes help a lot.', items: ['grab-bars', 'shower-chair', 'toilet-seat'] },
-    bedroom: { title: 'Bedroom', intro: 'Rest well and get in and out of bed safely, for recovery after a hospital stay or for everyday comfort.', items: ['hospital-bed', 'bed-rails', 'overbed-table'] },
-    living: { title: 'Living room', intro: 'Move around the house with confidence, and stand up from your chair without straining.', items: ['lift-chair', 'rollator', 'wheelchair'] },
-    stairs: { title: 'Stairs & entry', intro: 'Keep using your whole home. Safer stairs and an easier front door.', items: ['stairlift', 'handrail', 'ramp'] }
+    bathroom: { title: 'Bathroom', img: 'img/room-bathroom.jpg', alt: 'A bright walk-in shower bathroom with a grab bar inside the shower, a long grab bar on the wall and a handheld shower.',
+      intro: 'Wet floors and low seats make the bathroom the most common place for falls at home. A few small changes help a lot.',
+      spots: [{ id: 'grab-bars', x: 87, y: 63 }, { id: 'handheld-shower', x: 43, y: 43 }, { id: 'shower-chair', x: 29, y: 73, fit: true }, { id: 'toilet-seat', x: 79, y: 91, fit: true }] },
+    bedroom: { title: 'Bedroom', img: 'img/room-bedroom.jpg', alt: 'An adjustable hospital bed with side rails, an overhead trapeze bar and a bedside cabinet.',
+      intro: 'Rest well and get in and out of bed safely, for recovery after a hospital stay or for everyday comfort.',
+      spots: [{ id: 'hospital-bed', x: 63, y: 46 }, { id: 'bed-rails', x: 44, y: 58 }, { id: 'trapeze', x: 50, y: 24 }, { id: 'overbed-table', x: 20, y: 50, fit: true }] },
+    living: { title: 'Living spaces', img: 'img/room-living.jpg', alt: 'An older woman standing steady in her bright hallway with a wheeled walking aid.',
+      intro: 'Move around the house with confidence, from the hallway to your favorite chair.',
+      spots: [{ id: 'walking-aid', x: 48, y: 62 }, { id: 'rollator', x: 71, y: 86, fit: true }, { id: 'night-lights', x: 89, y: 62, fit: true }] },
+    stairs: { title: 'Stairs', img: 'img/room-stairs.jpg', alt: 'A stairlift folded at the bottom of a curved staircase with an iron railing and wooden handrail.',
+      intro: 'Keep using your whole home. A stairlift, a second handrail and better lighting make the stairs safer.',
+      spots: [{ id: 'stairlift', x: 73, y: 50 }, { id: 'handrail', x: 50, y: 21 }, { id: 'night-lights', x: 15, y: 77, fit: true }] }
   };
-  var ROOM_LABEL = { bathroom: 'Bathroom', bedroom: 'Bedroom', living: 'Living room', stairs: 'Stairs & entry', 'any room': 'Any room' };
+  var PRODUCTS = ['hospital-bed', 'grab-bars', 'rollator', 'rollator-transport', 'stairlift'];
+  var ROOM_LABEL = { bathroom: 'Bathroom', bedroom: 'Bedroom', living: 'Living spaces', stairs: 'Stairs', 'any room': 'Any room' };
   var FREE_AT = 99;
 
   function money(n) { return '$' + n.toLocaleString('en-US'); }
@@ -69,71 +81,116 @@
   cBtn.addEventListener('click', function () { setContrast(cBtn.getAttribute('aria-pressed') !== 'true'); });
   setContrast(doc.dataset.contrast === 'more');
 
-  /* ---------- house explorer ---------- */
-  var house = $('#house');
+  /* ---------- room explorer: photos + hotspots ---------- */
   var panel = $('#roomPanel');
   var tabs = $$('.room-tab');
-  var svgRooms = $$('.room', house);
-  var current = null;
+  var stageImg = $('#stageImg'), spotsEl = $('#hotspots'), card = $('#spotCard'), frame = $('#stageFrame');
+  var current = 'bathroom', openSpot = null;
 
-  function renderStart() {
-    panel.innerHTML = '<div class="fade panel-start">' +
-      '<h3>Where would you like to start?</h3>' +
-      '<p class="room-panel__intro">Every home is different. Pick the room that worries you most and we’ll show you what can help.</p>' +
-      '<ol><li>Choose a room in the drawing or above it.</li><li>Read what each item does.</li><li>Add anything useful to your list. No payment, we check your coverage first.</li></ol>' +
-      '<button type="button" class="btn btn--navy btn--lg" data-go="bathroom">Start with the bathroom</button></div>';
-  }
-
-  function renderRoom(key) {
-    var r = ROOMS[key];
-    var html = '<div class="fade"><p class="eyebrow">' + r.items.length + ' helpful items</p><h3>' + esc(r.title) + '</h3><p class="room-panel__intro">' + esc(r.intro) + '</p><ul class="eq-list" role="list">';
-    r.items.forEach(function (id, i) {
-      var p = P[id], c = COVER[p.cover], inList = !!cart[id];
-      html += '<li class="eq-card" data-hi="' + id + '"><span class="eq-card__num" aria-hidden="true">' + (i + 1) + '</span>' +
-        '<div class="eq-card__body"><h4><span class="sr-only">Item ' + (i + 1) + ': </span>' + esc(p.name) + '</h4><p>' + esc(p.desc) + '</p>' +
-        '<div class="eq-card__meta"><span class="price">' + priceLabel(p) + '</span><span class="pill ' + c[0] + '">' + c[1] + '</span></div>' +
-        '<button type="button" class="btn btn--outline add-btn" data-add="' + id + '" aria-pressed="' + inList + '">' + addLabel(inList, p.name) + '</button></div></li>';
-    });
-    html += '</ul></div>';
-    panel.innerHTML = html;
-  }
   function addLabel(inList, name) {
     return inList
       ? '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> On my list<span class="sr-only">: ' + esc(name) + '</span>'
       : '<svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> Add to my list<span class="sr-only">: ' + esc(name) + '</span>';
   }
+  function spotLabel(s, i) { return (s.fit ? '+' : String(i + 1)); }
 
-  function selectRoom(key, fromUser) {
-    current = key;
-    house.classList.toggle('has-active', !!key);
-    svgRooms.forEach(function (g) {
-      var on = g.dataset.room === key;
-      g.classList.toggle('is-active', on); g.setAttribute('aria-pressed', String(on));
-    });
-    tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.room === key)); });
-    if (key) renderRoom(key); else renderStart();
-    if (fromUser && key && window.innerWidth < 1080) {
-      var top = house.getBoundingClientRect().top;
-      if (top < 0 || top > window.innerHeight * .5) house.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+  function renderRoom(key) {
+    var r = ROOMS[key];
+    /* photo */
+    function swap() {
+      stageImg.src = r.img; stageImg.alt = r.alt;
+      spotsEl.innerHTML = r.spots.map(function (s, i) {
+        var p = P[s.id];
+        return '<button type="button" class="spot' + (s.fit ? ' spot--fit' : '') + '" style="left:' + s.x + '%;top:' + s.y + '%;animation-delay:' + (i * 90) + 'ms" data-spot="' + i + '" aria-expanded="false" aria-controls="spotCard">' +
+          '<span class="spot__dot" aria-hidden="true">' + spotLabel(s, i) + '</span><span class="sr-only">' + esc(p.name) + (s.fit ? ', would fit here' : ', shown in the photo') + '</span></button>';
+      }).join('');
     }
-  }
-  tabs.forEach(function (t) { t.addEventListener('click', function () { selectRoom(t.dataset.room === current ? null : t.dataset.room, true); }); });
-  svgRooms.forEach(function (g) {
-    g.addEventListener('click', function () { selectRoom(g.dataset.room, false); });
-    g.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRoom(g.dataset.room, false); }
+    closeCard(false);
+    if (stageImg.getAttribute('src') === r.img || reduceMotion.matches) swap();
+    else {
+      stageImg.classList.add('is-fading');
+      var pre = new Image();
+      pre.onload = pre.onerror = function () { setTimeout(function () { swap(); stageImg.classList.remove('is-fading'); }, 250); };
+      pre.src = r.img;
+    }
+    /* side panel list */
+    var html = '<div class="fade"><p class="eyebrow">' + r.spots.length + ' helpful items</p><h3>' + esc(r.title) + '</h3><p class="room-panel__intro">' + esc(r.intro) + '</p><ul class="room-list" role="list">';
+    r.spots.forEach(function (s, i) {
+      var p = P[s.id];
+      html += '<li><button type="button" class="room-item' + (s.fit ? ' room-item--fit' : '') + '" data-spot="' + i + '" aria-expanded="false" aria-controls="spotCard">' +
+        '<span class="room-item__num" aria-hidden="true">' + spotLabel(s, i) + '</span>' +
+        '<span><strong>' + esc(p.name) + '</strong><small>' + (s.fit ? 'Would fit here' : 'In the photo') + ' · ' + esc(p.why) + '</small></span>' +
+        '<span class="price">' + priceLabel(p) + '</span></button></li>';
     });
+    html += '</ul><p class="room-panel__note">Prices are sample self-pay starting prices. We check your coverage before anything is delivered.</p></div>';
+    panel.innerHTML = html;
+  }
+
+  function cardHTML(s) {
+    var p = P[s.id], c = COVER[p.cover], inList = !!cart[s.id];
+    var img = p.img ? '<div class="spot-card__img' + (p.photo ? ' spot-card__img--photo' : '') + '"><img src="' + p.img + '" alt="" loading="lazy"></div>'
+      : '<div class="spot-card__img spot-card__img--icon"><svg class="ic" aria-hidden="true"><use href="#' + p.icon + '"/></svg></div>';
+    return '<div class="spot-card__body"><div class="spot-card__head">' + img + '<div><span class="spot-card__badge">' + (s.fit ? 'Would fit here' : 'In this photo') + '</span>' +
+      '<h3 id="spotTitle" tabindex="-1">' + esc(p.name) + '</h3><span class="price">' + priceLabel(p) + '</span></div></div>' +
+      '<p>' + esc(p.desc) + '</p><div class="eq-card__meta"><span class="pill ' + c[0] + '">' + c[1] + '</span></div>' +
+      '<button type="button" class="btn btn--coral add-btn" data-add="' + s.id + '" aria-pressed="' + inList + '">' + addLabel(inList, p.name) + '</button></div>' +
+      '<button type="button" class="spot-card__close" data-close-spot aria-label="Close ' + esc(p.name) + ' details"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>';
+  }
+
+  function openCard(i, from) {
+    var s = ROOMS[current].spots[i];
+    openSpot = { i: i, from: from };
+    card.innerHTML = cardHTML(s);
+    card.hidden = false;
+    $$('[data-spot]').forEach(function (b) { b.setAttribute('aria-expanded', String(+b.dataset.spot === i)); });
+    /* position next to the dot on wide screens */
+    if (window.innerWidth > 760) {
+      var fw = frame.clientWidth, fh = frame.clientHeight, cw = card.offsetWidth, ch = card.offsetHeight;
+      var x = s.x / 100 * fw, y = s.y / 100 * fh;
+      var left = s.x > 50 ? x - cw - 36 : x + 36;
+      var top = Math.max(16, Math.min(y - ch / 2, fh - ch - 16));
+      card.style.left = Math.max(16, Math.min(left, fw - cw - 16)) + 'px';
+      card.style.top = top + 'px';
+    } else { card.style.left = card.style.top = ''; }
+    var h = $('#spotTitle'); if (h) h.focus({ preventScroll: window.innerWidth > 760 });
+    if (window.innerWidth <= 760) card.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
+  }
+  function closeCard(restore) {
+    if (card.hidden) return;
+    card.hidden = true;
+    $$('[data-spot]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    if (restore !== false && openSpot && openSpot.from && document.body.contains(openSpot.from)) openSpot.from.focus();
+    openSpot = null;
+  }
+
+  function selectRoom(key) {
+    if (!ROOMS[key]) return;
+    current = key;
+    tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.room === key)); });
+    renderRoom(key);
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { selectRoom(t.dataset.room); }); });
+  document.addEventListener('click', function (e) {
+    var sp = e.target.closest('[data-spot]');
+    if (sp) {
+      var i = +sp.dataset.spot;
+      if (openSpot && openSpot.i === i) closeCard(); else openCard(i, sp);
+      return;
+    }
+    if (e.target.closest('[data-close-spot]')) { closeCard(); return; }
+    if (!card.hidden && !e.target.closest('#spotCard') && !e.target.closest('#cart') && window.innerWidth > 760) closeCard(false);
   });
-  panel.addEventListener('click', function (e) {
-    var go = e.target.closest('[data-go]');
-    if (go) selectRoom(go.dataset.go, true);
-  });
-  /* hovering a card emphasises its drawing */
-  function hi(id, on) { var el = house.querySelector('.eq[data-item="' + id + '"]'); if (el) el.classList.toggle('is-hi', on); }
-  panel.addEventListener('mouseover', function (e) { var c = e.target.closest('[data-hi]'); if (c) hi(c.dataset.hi, true); });
-  panel.addEventListener('mouseout', function (e) { var c = e.target.closest('[data-hi]'); if (c) hi(c.dataset.hi, false); });
-  panel.addEventListener('focusin', function (e) { var c = e.target.closest('[data-hi]'); if (c) hi(c.dataset.hi, true); });
-  panel.addEventListener('focusout', function (e) { var c = e.target.closest('[data-hi]'); if (c) hi(c.dataset.hi, false); });
+  card.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCard(); });
+  window.addEventListener('resize', function () { if (openSpot) openCard(openSpot.i, openSpot.from); });
+
+  /* ---------- products on white ---------- */
+  $('#productGrid').innerHTML = PRODUCTS.map(function (id) {
+    var p = P[id], c = COVER[p.cover];
+    return '<li class="product reveal"><div class="product__img"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy" width="800" height="800"></div>' +
+      '<div class="product__body"><h3>' + esc(p.name) + '</h3><p>' + esc(p.why) + '</p>' +
+      '<div class="eq-card__meta"><span class="price">' + priceLabel(p) + '</span><span class="pill ' + c[0] + '">' + c[1] + '</span></div>' +
+      '<button type="button" class="btn btn--outline add-btn" data-add="' + id + '" aria-pressed="false">' + addLabel(false, p.name) + '</button></div></li>';
+  }).join('');
 
   /* ---------- stepper ---------- */
   var steps = $$('.step-btn'), panels = $$('.step-panel');
@@ -215,7 +272,7 @@
     }).join('');
 
     /* sync add buttons in panel */
-    $$('[data-add]', panel).forEach(function (b) {
+    $$('[data-add]').forEach(function (b) {
       var on = !!cart[b.dataset.add];
       b.setAttribute('aria-pressed', String(on)); b.innerHTML = addLabel(on, P[b.dataset.add].name);
     });
@@ -223,8 +280,8 @@
 
   function add(id, silent) { cart[id] = (cart[id] || 0) + 1; renderCart(); if (!silent) toast(P[id].name + ' added to your list'); }
 
-  panel.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-add]'); if (!b) return;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-add]'); if (!b || b.closest('#cart')) return;
     var id = b.dataset.add;
     if (cart[id]) { openCart(b); return; }
     add(id, true); openCart(b);
@@ -316,6 +373,6 @@
     reveals.forEach(function (r) { r.classList.add('is-in'); });
   }
 
-  selectRoom(null);
+  selectRoom('bathroom');
   renderCart();
 })();
