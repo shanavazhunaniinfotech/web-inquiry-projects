@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Game Creative — The Vanity Table</title>
+  <meta name="description" content="A Game Creative: skin-first colour, soft pigments and a three-step ritual. Welcome to The Vanity Table.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SVG defs: pigment textures -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="pigment" x="-10%" y="-20%" width="120%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+      <feComponentTransfer in="g" result="g2"><feFuncA type="table" tableValues="0 0.22"/></feComponentTransfer>
+      <feComposite in="g2" in2="SourceGraphic" operator="in" result="grain"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="grain"/></feMerge>
+    </filter>
+    <filter id="smudge"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.06" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+  </defs>
+</svg>
+
+<!-- Brush cursor + pigment trail -->
+<canvas id="trail" aria-hidden="true"></canvas>
+<div class="brush" id="brush" aria-hidden="true">
+  <svg viewBox="0 0 60 180" width="34" height="102">
+    <defs>
+      <linearGradient id="bristle" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="var(--brush-tip, #c98b92)"/>
+        <stop offset=".45" stop-color="#e9c9bd"/>
+        <stop offset="1" stop-color="#f6e8da"/>
+      </linearGradient>
+      <linearGradient id="ferrule" x1="0" x2="1">
+        <stop offset="0" stop-color="#b99a6e"/><stop offset=".45" stop-color="#f7e6c4"/><stop offset="1" stop-color="#a7865a"/>
+      </linearGradient>
+    </defs>
+    <path d="M30 2 C14 14 10 34 12 52 L48 52 C50 34 46 14 30 2Z" fill="url(#bristle)"/>
+    <rect x="13" y="50" width="34" height="24" rx="4" fill="url(#ferrule)"/>
+    <path d="M17 74 L43 74 L36 176 Q30 180 24 176Z" fill="#4a2e2a"/>
+  </svg>
+</div>
+
+<!-- Header -->
+<header class="nav" id="nav">
+  <a class="logo" href="./" aria-label="A Game Creative home">
+    <span class="logo-mark">A<i>g</i></span>
+    <span class="logo-word">A Game <em>Creative</em></span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#shop">Shop</a>
+    <a href="#shade">Shade Match</a>
+    <a href="#ritual">Ritual</a>
+    <a href="#love">Love Notes</a>
+  </nav>
+  <div class="nav-actions">
+    <a class="nav-link-sm" href="#club">Vanity Club</a>
+    <button class="bag-btn" id="bagBtn" aria-label="Open bag">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span>Bag</span><b class="bag-count" id="bagCount">0</b>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- HERO: the compact -->
+<section class="hero" id="hero">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="hero-inner">
+    <p class="eyebrow hero-eyebrow">A Game Creative · Est. 2026 · Skin-first colour</p>
+    <h1 class="hero-title"><span class="ht-line">The Vanity</span><span class="ht-line"><em>Table</em></span></h1>
+
+    <div class="compact-stage">
+      <div class="compact" id="compact">
+        <div class="compact-base">
+          <div class="mirror">
+            <div class="mirror-sheen"></div>
+            <div class="statement" id="statement">
+              <p class="eyebrow">Our promise</p>
+              <h2>Makeup that looks like <em>you,</em> on your best day.</h2>
+              <p>Buildable pigments, skin-loving formulas and shades matched to real undertones. Nothing to hide, everything to enhance.</p>
+              <a href="#shop" class="btn btn-dark">Explore the table</a>
+            </div>
+          </div>
+        </div>
+        <div class="compact-lid" id="lid">
+          <div class="lid-front">
+            <div class="lid-emboss">A<i>g</i></div>
+            <span class="lid-ring"></span>
+          </div>
+          <div class="lid-back"><div class="lid-powder"></div></div>
+        </div>
+      </div>
+      <div class="compact-shadow"></div>
+    </div>
+
+    <p class="scroll-hint"><span></span>Scroll to open</p>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Cruelty free</span><i>✦</i><span>Skin-first pigments</span><i>✦</i><span>42 undertone-matched shades</span><i>✦</i><span>Refillable compacts</span><i>✦</i><span>Free shipping over $75</span><i>✦</i>
+    <span>Cruelty free</span><i>✦</i><span>Skin-first pigments</span><i>✦</i><span>42 undertone-matched shades</span><i>✦</i><span>Refillable compacts</span><i>✦</i><span>Free shipping over $75</span><i>✦</i>
+  </div>
+</div>
+
+<!-- SHOP: swatch smears -->
+<section class="section shop" id="shop" data-pigment="#a9737f">
+  <svg class="lipstroke ls-1" viewBox="0 0 1400 220" preserveAspectRatio="none" aria-hidden="true">
+    <path pathLength="1" d="M-40 160 C 220 40, 420 200, 700 110 S 1180 30, 1460 120" />
+  </svg>
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">01 · The swatches</p>
+      <h2 class="h2">Swiped, smudged, <em>adored.</em></h2>
+      <p class="lede">Every product starts as a swatch on the back of a hand. Hover to warm the pigment, tap to add it to your bag.</p>
+    </div>
+    <div class="filters" role="tablist" aria-label="Filter products">
+      <button class="chip is-on" data-filter="all">All</button>
+      <button class="chip" data-filter="lip">Lips</button>
+      <button class="chip" data-filter="cheek">Cheeks</button>
+      <button class="chip" data-filter="skin">Skin</button>
+    </div>
+    <div class="swatch-grid" id="swatchGrid"><!-- built in JS --></div>
+  </div>
+</section>
+
+<!-- SHADE MATCH -->
+<section class="section shade" id="shade" data-pigment="#c99a7d">
+  <div class="blob b4"></div>
+  <svg class="lipstroke ls-2" viewBox="0 0 1400 220" preserveAspectRatio="none" aria-hidden="true">
+    <path pathLength="1" d="M1460 60 C 1160 180, 900 20, 640 130 S 160 200, -60 80" />
+  </svg>
+  <div class="wrap shade-grid">
+    <div class="shade-copy">
+      <p class="eyebrow">02 · Find your match</p>
+      <h2 class="h2">Drag the line. <em>Meet your shade.</em></h2>
+      <p class="lede">Left is bare skin. Right is our Skin Veil Tint in your matched shade. Pick your depth, then slide to see it melt in.</p>
+
+      <div class="tone-picker" role="radiogroup" aria-label="Choose your skin depth" id="tonePicker"></div>
+
+      <div class="match-card" id="matchCard">
+        <div class="match-swatch" id="matchSwatch"></div>
+        <div>
+          <p class="match-label">Your match</p>
+          <p class="match-name" id="matchName">Skin Veil Tint · 03 Sand</p>
+          <p class="match-under" id="matchUnder">Neutral-warm undertone</p>
+        </div>
+        <button class="btn btn-dark btn-sm" id="matchAdd">Add · $38</button>
+      </div>
+    </div>
+
+    <div class="wipe" id="wipe">
+      <div class="wipe-layer wipe-bare" id="faceBare"></div>
+      <div class="wipe-layer wipe-match" id="faceMatch"></div>
+      <span class="wipe-tag tag-l">Bare</span>
+      <span class="wipe-tag tag-r">Matched</span>
+      <div class="wipe-handle" id="wipeHandle"><span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span></div>
+      <input class="wipe-range" id="wipeRange" type="range" min="0" max="100" value="50" aria-label="Compare bare skin and matched shade">
+    </div>
+  </div>
+</section>
+
+<!-- RITUAL -->
+<section class="section ritual" id="ritual" data-pigment="#d9b98a">
+  <svg class="lipstroke ls-3" viewBox="0 0 1400 220" preserveAspectRatio="none" aria-hidden="true">
+    <path pathLength="1" d="M-60 120 C 260 200, 520 30, 820 120 S 1240 200, 1460 70" />
+  </svg>
+  <div class="wrap">
+    <div class="section-head center">
+      <p class="eyebrow">03 · The ritual</p>
+      <h2 class="h2">Three steps. <em>Five minutes.</em> All day.</h2>
+      <p class="lede">Press and hold each step to apply it. Watch the skin canvas build, layer by layer.</p>
+    </div>
+
+    <div class="ritual-grid">
+      <div class="canvas-wrap">
+        <div class="skin-canvas" id="skinCanvas">
+          <div class="layer l0"></div>
+          <div class="layer l1"></div>
+          <div class="layer l2"></div>
+          <div class="layer l3"></div>
+          <div class="sparkles" id="sparkles"></div>
+        </div>
+        <div class="canvas-meta"><span id="canvasLabel">Bare canvas</span><span id="canvasPct">0 / 3</span></div>
+      </div>
+
+      <ol class="steps" id="steps">
+        <li class="step is-active" data-step="1">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <h3>Prep <em>— Dew Primer Milk</em></h3>
+            <p>Two pumps, pressed in with palms. Hydrates, grips pigment and leaves a glass-skin sheen.</p>
+            <button class="hold" data-step="1"><span class="hold-fill"></span><span class="hold-txt">Press &amp; hold to apply</span></button>
+          </div>
+        </li>
+        <li class="step" data-step="2">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <h3>Perfect <em>— Skin Veil Tint</em></h3>
+            <p>Tap from the centre outward with fingertips. Sheer to medium, never mask-like.</p>
+            <button class="hold" data-step="2" disabled><span class="hold-fill"></span><span class="hold-txt">Press &amp; hold to apply</span></button>
+          </div>
+        </li>
+        <li class="step" data-step="3">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <h3>Set <em>— Soft Focus Veil</em></h3>
+            <p>One sweep with the brush through the T-zone. Blurs, sets and adds a champagne glow.</p>
+            <button class="hold" data-step="3" disabled><span class="hold-fill"></span><span class="hold-txt">Press &amp; hold to apply</span></button>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="ritual-cta" id="ritualCta">
+      <p><strong>The Ritual Set</strong> · all three steps, refillable compact &amp; brush · <s>$124</s> <b>$98</b></p>
+      <button class="btn btn-dark" id="ritualAdd">Add the Ritual Set</button>
+    </div>
+  </div>
+</section>
+
+<!-- LOVE NOTES -->
+<section class="section love" id="love" data-pigment="#e7b4b0">
+  <div class="blob b5"></div>
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">04 · Love notes</p>
+      <h2 class="h2">Left on the <em>vanity mirror.</em></h2>
+    </div>
+    <div class="notes">
+      <figure class="note n1"><blockquote>“The tint matched me on the first try. I've never said that about a base, ever.”</blockquote><figcaption>Priya R. · 06 Caramel</figcaption><span class="stars">★★★★★</span></figure>
+      <figure class="note n2"><blockquote>“Fig lip pigment is the my-lips-but-better shade I've been chasing for years.”</blockquote><figcaption>Mele T. · Velvet Lip, Fig</figcaption><span class="stars">★★★★★</span></figure>
+      <figure class="note n3"><blockquote>“Five minute ritual, glowy until 9pm. The compact is too pretty to keep in a bag.”</blockquote><figcaption>Jess K. · Ritual Set</figcaption><span class="stars">★★★★★</span></figure>
+      <figure class="note n4"><blockquote>“Finally a brand that gets deep skin. The Espresso match is perfect.”</blockquote><figcaption>Ama O. · 07 Espresso</figcaption><span class="stars">★★★★★</span></figure>
+    </div>
+    <div class="stats">
+      <div><b data-count="4.9">0</b><span>average from 3,200+ reviews</span></div>
+      <div><b data-count="42">0</b><span>undertone-matched shades</span></div>
+      <div><b data-count="92" data-suffix="%">0</b><span>found their match first try</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CLUB -->
+<section class="section club" id="club" data-pigment="#a9737f">
+  <div class="wrap club-card">
+    <div class="blob b6"></div>
+    <div class="club-copy">
+      <p class="eyebrow">The Vanity Club</p>
+      <h2 class="h2">First dibs on new shades, <em>plus 15% off.</em></h2>
+      <p class="lede">Monthly swatch notes, shade drops and the occasional love letter. No spam, just pigment.</p>
+    </div>
+    <form class="club-form" id="clubForm">
+      <label class="sr" for="email">Email</label>
+      <input id="email" type="email" required placeholder="your@email.com">
+      <button class="btn btn-dark" type="submit">Join the club</button>
+      <p class="club-ok" id="clubOk" hidden>You're on the list. Check your inbox for 15% off ✦</p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-grid">
+    <div>
+      <a class="logo" href="./"><span class="logo-mark">A<i>g</i></span><span class="logo-word">A Game <em>Creative</em></span></a>
+      <p class="foot-note">Skin-first colour, made to be swatched. Cruelty free, refillable, kind to all skin.</p>
+    </div>
+    <div><h4>Shop</h4><a href="#shop">Lips</a><a href="#shop">Cheeks</a><a href="#shop">Skin</a><a href="#ritual">Ritual Set</a></div>
+    <div><h4>Help</h4><a href="#shade">Shade Match</a><a href="#club">Shipping</a><a href="#club">Returns</a><a href="#club">Contact</a></div>
+    <div><h4>Follow</h4><a href="#love">Instagram</a><a href="#love">TikTok</a><a href="#love">Pinterest</a></div>
+  </div>
+  <div class="wrap foot-base"><span>© 2026 A Game Creative</span><span>Design concept · The Vanity Table</span></div>
+</footer>
+
+<!-- SIDE CART -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<aside class="cart" id="cart" aria-label="Your bag" aria-hidden="true">
+  <div class="cart-head">
+    <div><p class="eyebrow">Your vanity bag</p><h3 id="cartTitle">0 items</h3></div>
+    <button class="cart-close" id="cartClose" aria-label="Close bag">✕</button>
+  </div>
+
+  <div class="cart-progress">
+    <p id="progressMsg">You're <b>$75.00</b> away from free shipping</p>
+    <div class="bar"><span id="progressBar"></span><i class="tick t1" title="Free shipping"></i><i class="tick t2" title="Free brush"></i></div>
+    <div class="bar-labels"><span>Free shipping · $75</span><span>Free Kabuki brush · $120</span></div>
+  </div>
+
+  <div class="cart-body">
+    <ul class="cart-items" id="cartItems"></ul>
+    <div class="cart-empty" id="cartEmpty">
+      <div class="empty-compact"></div>
+      <p>Your bag is as clean as a fresh mirror.</p>
+      <button class="btn btn-dark btn-sm" data-close>Start swatching</button>
+    </div>
+
+    <div class="upsell">
+      <div class="upsell-head"><h4>Complete the look</h4><div><button class="arr" id="upPrev" aria-label="Previous">‹</button><button class="arr" id="upNext" aria-label="Next">›</button></div></div>
+      <div class="upsell-rail" id="upsellRail"></div>
+    </div>
+
+    <label class="gift">
+      <input type="checkbox" id="giftWrap">
+      <span class="gift-box"></span>
+      <span><b>Gift wrap it</b> · ribbon, tissue &amp; handwritten note · $5</span>
+    </label>
+  </div>
+
+  <div class="cart-foot">
+    <div class="row"><span>Subtotal</span><b id="subtotal">$0.00</b></div>
+    <div class="row muted"><span>Shipping</span><span id="shipping">Calculated at checkout</span></div>
+    <button class="btn btn-dark btn-block" id="checkoutBtn">Checkout · <span id="checkoutTotal">$0.00</span></button>
+    <div class="express"><button>Apple Pay</button><button>G Pay</button><button>Afterpay</button></div>
+    <p class="secure">Secure checkout · 30-day happy-skin returns</p>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
