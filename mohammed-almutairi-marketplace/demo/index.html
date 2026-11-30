@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mahalli – Subscription Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{if(localStorage.getItem('mahalli_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch(e){}</script>
+<style>
+  body { background: #0f1118; color: #e8e9ef; }
+  .dm-top { display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-bottom: 1px solid rgba(255,255,255,.08); position: sticky; top: 0; background: rgba(15,17,24,.94); backdrop-filter: blur(12px); z-index: 50; }
+  .dm-top .brand { color: #fff; }
+  .dm-top .brand small { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; background: rgba(255,255,255,.1); padding: 3px 7px; border-radius: 6px; }
+  .dm-top .r { margin-inline-start: auto; display: flex; gap: 8px; align-items: center; }
+  .dm-top .lang-btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.2); }
+  .dm-top a.back { font-size: 13px; font-weight: 650; color: #b9bccb; display: inline-flex; gap: 6px; align-items: center; }
+  .dm-top a.back svg { width: 16px; height: 16px; }
+  .dm-intro { padding: 75px 24px 28px; max-width: 1480px; margin: 0 auto; }
+  .dm-intro .eyebrow { color: #3ddc97; }
+  .dm-intro h1 { font-size: clamp(28px, 3.6vw, 46px); letter-spacing: -.035em; margin: 12px 0 10px; color: #fff; max-width: 900px; }
+  .dm-intro h1 em { font-family: var(--serif); font-weight: 400; color: var(--accent); }
+  .dm-intro p { color: #9ea2b3; max-width: 760px; font-size: 16px; }
+  .dm { display: grid; grid-template-columns: 400px 1fr; gap: 22px; max-width: 1480px; margin: 0 auto; padding: 0 24px 75px; align-items: start; }
+  .panel { background: #171a24; border: 1px solid rgba(255,255,255,.08); border-radius: 22px; padding: 20px; position: sticky; top: 82px; }
+  .who { display: flex; gap: 12px; align-items: center; }
+  .who i { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-weight: 800; font-style: normal; flex: none; }
+  .who b { color: #fff; display: block; font-size: 16px; }
+  .who select { margin-inline-start: auto; height: 34px; border-radius: 10px; background: #232736; color: #fff; border: 1px solid rgba(255,255,255,.12); padding: 0 8px; font-size: 13px; max-width: 150px; }
+  .state { margin: 16px 0; padding: 16px; border-radius: 16px; background: #1f2330; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .state span { font-size: 12px; color: #8d91a3; display: block; }
+  .state b { color: #fff; font-size: 14.5px; }
+  .state .big { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; }
+  .state .dot { width: 12px; height: 12px; border-radius: 50%; background: #3ddc97; box-shadow: 0 0 0 5px rgba(61,220,151,.18); }
+  .state .dot.off { background: #ff6b5e; box-shadow: 0 0 0 5px rgba(255,107,94,.18); }
+  .state .dot.warn { background: var(--accent); box-shadow: 0 0 0 5px rgba(232,161,58,.2); }
+  .state .big b { font-size: 18px; }
+  .steps { display: grid; gap: 8px; }
+  .step { display: flex; gap: 12px; align-items: center; width: 100%; text-align: start; padding: 12px 14px; border-radius: 14px; background: #232736; color: #e8e9ef; border: 1px solid transparent; transition: background .2s, border-color .2s, transform .15s; }
+  .step:hover { background: #2a2f40; border-color: rgba(255,255,255,.12); }
+  .step:active { transform: scale(.99); }
+  .step em { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.08); display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; flex: none; }
+  .step b { display: block; font-size: 14px; color: #fff; }
+  .step small { color: #9ea2b3; font-size: 12.5px; }
+  .step.go em { background: #ff6b5e; color: #fff; } .step.pay em { background: #3ddc97; color: #0f1118; } .step.rem em { background: var(--accent); color: #0f1118; }
+  .ovr-row { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-size: 13px; color: #9ea2b3; }
+  .ovr-row select { flex: 1; height: 38px; border-radius: 10px; background: #232736; color: #fff; border: 1px solid rgba(255,255,255,.12); padding: 0 10px; font-weight: 600; }
+  .reset { margin-top: 14px; font-size: 12.5px; color: #8d91a3; text-decoration: underline; }
+  .checks { margin-top: 16px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 14px; display: grid; gap: 8px; }
+  .checks h6 { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #6f7487; margin-bottom: 2px; }
+  .chk { display: flex; gap: 10px; align-items: center; font-size: 13.5px; }
+  .chk svg { width: 16px; height: 16px; flex: none; }
+  .chk .v { margin-inline-start: auto; font-weight: 700; font-size: 12.5px; padding: 3px 8px; border-radius: 99px; }
+  .chk .v.y { background: rgba(61,220,151,.15); color: #3ddc97; } .chk .v.n { background: rgba(255,107,94,.15); color: #ff8a80; } .chk .v.i { background: rgba(255,255,255,.08); color: #d6d8e0; }
+  .chk.flash { animation: flash 1.2s var(--ease); }
+  @keyframes flash { 0%, 100% { background: transparent; } 30% { background: rgba(232,161,58,.18); } }
+  .stage { min-width: 0; }
+  .ptabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .ptabs button { height: 38px; padding: 0 14px; border-radius: 99px; background: #1f2330; color: #b9bccb; font-weight: 650; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.08); }
+  .ptabs button.on { background: #fff; color: var(--ink); }
+  .ptabs small { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+  .browser { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 80px -20px rgba(0,0,0,.6); }
+  .bar { height: 42px; background: #e9e7e2; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #d0ccc4; display: block; }
+  .bar .url { flex: 1; height: 28px; border-radius: 8px; background: #fff; color: #6a6f7e; font-size: 12.5px; display: flex; align-items: center; padding: 0 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bar a { font-size: 12.5px; font-weight: 700; color: var(--brand); white-space: nowrap; }
+  .browser iframe { display: block; width: 100%; height: 720px; border: 0; background: #fff; }
+  .log { margin-top: 16px; background: #171a24; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 16px 18px; }
+  .log h6 { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: #6f7487; margin-bottom: 8px; }
+  .log div { display: flex; gap: 12px; font-size: 13px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.05); color: #d6d8e0; animation: pop .35s var(--ease); }
+  .log div:last-child { border: 0; }
+  .log time { color: #6f7487; flex: none; width: 54px; font-variant-numeric: tabular-nums; }
+  .log b { color: #fff; }
+  @media (max-width: 1100px) { .dm { grid-template-columns: 1fr; } .panel { position: static; } .browser iframe { height: 600px; } }
+  @media (max-width: 760px) { .dm-intro { padding: 40px 16px 20px; } .dm { padding: 0 16px 75px; } .dm-top { padding: 12px 16px; } .dm-top a.back span { display: none; } .browser iframe { height: 560px; } }
+</style>
+</head>
+<body data-root="../" data-screen="demo" data-cart="off" data-noreload="1">
+<header class="dm-top">
+  <a class="brand" href="../"><span class="brand-mark" data-ar="م">m</span><span data-ar="محلي">Mahalli</span> <small data-ar="عرض مباشر">Live demo</small></a>
+  <div class="r"><span id="langSlot"></span><a class="back" href="../"><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg><span data-ar="العودة للنظرة العامة">Back to overview</span></a></div>
+</header>
+
+<section class="dm-intro">
+  <span class="eyebrow" data-ar="الاشتراك الشهري للتجار">Monthly vendor subscription</span>
+  <h1 data-ar="شاهد ماذا يحدث عندما <em>ينتهي الاشتراك</em> ثم يُجدَّد">See what happens when a subscription <em>expires</em>, then gets renewed</h1>
+  <p data-ar="استخدم الأزرار على اليسار. الصفحات على اليمين هي الموقع الفعلي للنموذج وتتحدث مباشرة: البوتيك، البحث، رابط المنتج، لوحة التاجر، وصفحة المنتجات في Shopify.">Use the buttons on the left. The pages on the right are the real prototype screens and update live: the boutique, search, a direct product link, the vendor dashboard, and the products list in Shopify.</p>
+</section>
+
+<div class="dm">
+  <aside class="panel">
+    <div class="who" id="who"></div>
+    <div class="state" id="state"></div>
+    <div class="steps">
+      <button class="step rem" data-act="remind"><em>1</em><span><b data-ar="إرسال تذكير قبل الانتهاء">Send a renewal reminder</b><small data-ar="رسالة SMS تلقائية قبل الانتهاء">Automatic SMS before expiry</small></span></button>
+      <button class="step go" data-act="expire"><em>2</em><span><b data-ar="ترك الاشتراك ينتهي">Let the subscription expire</b><small data-ar="البوتيك والمنتجات تختفي تلقائياً">Boutique and products disappear automatically</small></span></button>
+      <button class="step pay" data-act="renew"><em>3</em><span><b data-ar="التاجر يجدد أونلاين">Vendor renews online</b><small data-ar="دفع عبر Tap من لوحة التاجر">Pays with Tap from their dashboard</small></span></button>
+    </div>
+    <div class="ovr-row"><span data-ar="تجاوز من الإدارة">Admin override</span><select id="ovr"></select></div>
+    <div class="checks" id="checks"></div>
+    <button class="reset" id="reset" data-ar="إعادة ضبط العرض">Reset the demo</button>
+  </aside>
+
+  <div class="stage">
+    <div class="ptabs" id="ptabs"></div>
+    <div class="browser"><div class="bar"><i></i><i></i><i></i><span class="url" id="url"></span><a id="openNew" target="_blank" data-ar="فتح في تبويب جديد">Open in new tab ↗</a></div><iframe id="frame" title="Preview"></iframe></div>
+    <div class="log" id="log"><h6 data-ar="ما حدث في النظام">What the system did</h6></div>
+  </div>
+</div>
+
+<script src="../assets/data.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  $('langSlot').innerHTML = langBtn();
+  let VID = new URLSearchParams(location.search).get('v') || 'dar-al-oud';
+  if (!vendorById(VID)) VID = 'dar-al-oud';
+  const firstProduct = () => PRODUCTS.find(p => p.vendor === VID);
+  const searchWord = { 'dar-al-oud': 'oud', 'bayt-studio': 'sofa', 'gadget-corner': 'headphones', 'noor-atelier': 'backpack', 'qahwa-house': 'coffee' };
+  const PAGES = () => [
+    { k: 'boutique', role: L('Customer', 'العميل'), t: L('Boutique page', 'صفحة البوتيك'), path: `boutique/?v=${VID}` },
+    { k: 'search', role: L('Customer', 'العميل'), t: L('Search', 'البحث'), path: `shop/?q=${encodeURIComponent(AR ? firstProduct().ar.split(' ')[0] : searchWord[VID])}` },
+    { k: 'product', role: L('Customer', 'العميل'), t: L('Direct product link', 'رابط منتج مباشر'), path: `product/?id=${firstProduct().id}` },
+    { k: 'vendor', role: L('Vendor', 'التاجر'), t: L('Vendor dashboard', 'لوحة التاجر'), path: `vendor-dashboard/?v=${VID}&tab=subscription` },
+    { k: 'shopify', role: L('Admin', 'الإدارة'), t: L('Shopify products', 'منتجات Shopify'), path: 'admin/?view=products' }
+  ];
+  let page = 'boutique';
+  const logs = [];
+  const now = () => { const d = new Date(); return d.toTimeString().slice(0, 5); };
+  function log(html) { logs.unshift(`<div><time>${now()}</time><span>${html}</span></div>`); $('log').innerHTML = `<h6>${L('What the system did', 'ما حدث في النظام')}</h6>` + logs.slice(0, 8).join(''); }
+
+  function drawPanel(flash) {
+    const v = vendorById(VID), st = subState(VID), s = sub(VID), d = daysLeft(VID);
+    const live = st.live, nProd = PRODUCTS.filter(p => p.vendor === VID).length;
+    $('who').innerHTML = `<i style="background:${v.color}">${initials(v)}</i><div><b>${nm(v)}</b><span class="muted" style="font-size:13px;color:#9ea2b3">${nm(catById(v.cat))}</span></div><select id="vsel">${VENDORS.map(x => `<option value="${x.id}" ${x.id === VID ? 'selected' : ''}>${nm(x)}</option>`).join('')}</select>`;
+    $('state').innerHTML = `<div class="big"><span class="dot ${live ? (st.key === 'due' ? 'warn' : '') : 'off'}"></span><b>${live ? L('Boutique live', 'البوتيك متاح') : L('Boutique hidden', 'البوتيك مخفي')}</b><span class="tag ${st.tone}" style="margin-inline-start:auto">${st.label}</span></div>
+      <div><span>${d < 0 ? L('Expired on', 'انتهى في') : L('Paid until', 'مدفوع حتى')}</span><b>${fmtDate(s.paidUntil)}</b></div>
+      <div><span>${L('Today (demo date)', 'اليوم (تاريخ العرض)')}</span><b>${fmtDate(DEMO_TODAY)}</b></div>
+      <div><span>${L('Monthly fee', 'الرسوم الشهرية')}</span><b>${money(settings().fee)}</b></div>
+      <div><span>${L('Renewal', 'التجديد')}</span><b>${s.auto ? L('Auto (card)', 'تلقائي (بطاقة)') : L('Manual (KNET)', 'يدوي (كي نت)')}</b></div>`;
+    $('ovr').innerHTML = [['', L('Automatic (by payment)', 'تلقائي (حسب الدفع)')], ['on', L('Force active', 'تفعيل يدوي')], ['off', L('Force inactive', 'إيقاف يدوي')]].map(o => `<option value="${o[0]}" ${(s.override || '') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('');
+    const c = (ok, label, yes, no, neutral) => `<div class="chk${flash ? ' flash' : ''}">${ok ? I.check : I.x}<span>${label}</span><span class="v ${neutral ? 'i' : ok ? 'y' : 'n'}">${ok ? yes : no}</span></div>`;
+    $('checks').innerHTML = `<h6>${L('Right now', 'الآن')}</h6>` +
+      c(live, L('Boutique page', 'صفحة البوتيك'), L('Visible', 'ظاهرة'), L('Hidden', 'مخفية')) +
+      c(live, L('Products in search & categories', 'المنتجات في البحث والفئات'), `${nProd} ${L('shown', 'ظاهر')}`, `0 ${L('shown', 'ظاهر')}`) +
+      c(live, L('Direct product links', 'روابط المنتجات المباشرة'), L('Work', 'تعمل'), L('Unavailable', 'غير متاحة')) +
+      c(true, L('Vendor can log in to dashboard', 'التاجر يدخل للوحته'), L('Yes', 'نعم'), '') +
+      c(true, L('Stock, sales & earnings kept', 'المخزون والمبيعات والأرباح محفوظة'), L('Yes', 'نعم'), '') +
+      c(true, L('Existing customer orders', 'طلبات العملاء الحالية'), L('Unaffected', 'لا تتأثر'), '', true);
+    $('vsel').onchange = e => { VID = e.target.value; history.replaceState(null, '', '?v=' + VID); drawTabs(); drawPanel(); load(page); };
+  }
+  function drawTabs() {
+    $('ptabs').innerHTML = PAGES().map(p => `<button data-p="${p.k}" class="${p.k === page ? 'on' : ''}"><small>${p.role}</small>${p.t}</button>`).join('');
+  }
+  function load(k) {
+    page = k; const p = PAGES().find(x => x.k === k);
+    $('frame').src = '../' + p.path;
+    $('url').textContent = 'mahalli.com/' + p.path.replace('admin/?view=products', 'admin/products').replace(/vendor-dashboard\/\?v=[a-z-]+&tab=subscription/, 'vendor/subscription');
+    $('openNew').href = '../' + p.path;
+    drawTabs();
+  }
+  const reloadFrame = () => { try { $('frame').contentWindow.location.reload(); } catch (e) { load(page); } };
+
+  document.addEventListener('click', e => {
+    const p = e.target.closest('[data-p]'); if (p) load(p.dataset.p);
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    const v = vendorById(VID), nProd = PRODUCTS.filter(x => x.vendor === VID).length;
+    if (a.dataset.act === 'remind') {
+      const d = daysLeft(VID);
+      smsBanner(d < 0 ? L(`Your Mahalli subscription has expired and your boutique is hidden. Renew in your dashboard to go live again.`, `انتهى اشتراكك في محلي وتم إخفاء البوتيك. جدد من لوحتك لتعود فوراً.`) : L(`Hi ${v.name}, your Mahalli subscription renews on ${fmtDate(sub(VID).paidUntil)}. Renew in your dashboard to stay live.`, `مرحباً ${nm(v)}، يتجدد اشتراكك في محلي بتاريخ ${fmtDate(sub(VID).paidUntil)}. جدد من لوحتك ليبقى البوتيك متاحاً.`), L('Mahalli', 'محلي'), L(`SMS to ${v.phone}`, `SMS إلى ${v.phone}`));
+      log(L(`Reminder SMS sent to <b>${v.name}</b> (${settings().reminders.join(', ')} days before expiry, automatically)`, `أُرسل تذكير SMS إلى <b>${nm(v)}</b> (تلقائياً قبل ${settings().reminders.join('، ')} أيام)`));
+    }
+    if (a.dataset.act === 'expire') {
+      expireSub(VID); saveSub(VID, { override: null });
+      log(L(`Subscription for <b>${v.name}</b> expired → boutique unpublished, <b>${nProd} products set to Draft</b>. Nothing deleted.`, `انتهى اشتراك <b>${nm(v)}</b> ← أُخفي البوتيك و<b>${nProd} منتجات</b> أصبحت مسودة. لم يُحذف شيء.`));
+      if (page === 'vendor' && VID !== 'dar-al-oud') {}
+      drawPanel(true); reloadFrame(); toast(L('Subscription expired. Boutique hidden.', 'انتهى الاشتراك. تم إخفاء البوتيك.'), I.eyeoff);
+    }
+    if (a.dataset.act === 'renew') {
+      renewSub(VID, 'KNET'); saveSub(VID, { override: null });
+      log(L(`<b>${v.name}</b> paid ${money(settings().fee)} by KNET (Tap) → paid until ${fmtDate(sub(VID).paidUntil)}, boutique and ${nProd} products <b>live again</b>`, `دفع <b>${nm(v)}</b> ${money(settings().fee)} عبر كي نت (Tap) ← مدفوع حتى ${fmtDate(sub(VID).paidUntil)}، والبوتيك و${nProd} منتجات <b>متاحة من جديد</b>`));
+      drawPanel(true); reloadFrame(); toast(L('Payment received. Boutique is live again.', 'تم الدفع. البوتيك متاح من جديد.'));
+    }
+  });
+  $('ovr').onchange = e => {
+    const v = vendorById(VID); saveSub(VID, { override: e.target.value || null });
+    log(L(`Admin set <b>${v.name}</b> to <b>${e.target.selectedOptions[0].text}</b>`, `غيّرت الإدارة حالة <b>${nm(v)}</b> إلى <b>${e.target.selectedOptions[0].text}</b>`));
+    drawPanel(true); reloadFrame();
+  };
+  $('reset').onclick = () => { store.del('subs'); store.del('subPays'); store.del('payouts'); logs.length = 0; $('log').innerHTML = `<h6>${L('What the system did', 'ما حدث في النظام')}</h6>`; drawPanel(); reloadFrame(); toast(L('Demo reset', 'تمت إعادة الضبط')); };
+  drawTabs(); drawPanel(); load(page);
+  log(L('Demo ready. Start with step 1, or jump to step 2.', 'العرض جاهز. ابدأ بالخطوة ١ أو انتقل للخطوة ٢.'));
+</script>
+</body>
+</html>

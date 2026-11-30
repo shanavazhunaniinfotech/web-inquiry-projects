@@ -4,211 +4,210 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Souqna Admin – Marketplace Control Panel</title>
+<title>Mahalli – Admin (Shopify)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css">
 <style>
-  .dash-side { background: #0b0d14; }
-  .app-card { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; padding: 18px; border: 1px solid var(--line); border-radius: 16px; margin-bottom: 12px; background: #fff; }
-  .app-card .lg { width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 17px; }
-  .app-card small { display: block; color: var(--muted); font-size: 13px; }
-  .app-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .app-actions { display: flex; gap: 8px; }
-  .docs { display: flex; gap: 6px; flex-wrap: wrap; }
-  .empty-q { text-align: center; padding: 40px 10px; color: var(--muted); }
-  .rate { width: 64px; height: 34px; text-align: center; border: 1.5px solid var(--line-2); border-radius: 9px; font-weight: 700; }
-  .comm-big { display: flex; align-items: baseline; gap: 10px; margin: 10px 0; }
-  .comm-big b { font-size: 46px; letter-spacing: -.04em; }
-  .slider { width: 100%; accent-color: var(--brand); }
-  .calc { background: var(--bg); border-radius: 14px; padding: 16px; display: grid; gap: 8px; font-size: 14px; margin-top: 16px; }
-  .calc div { display: flex; justify-content: space-between; }
-  .calc div:last-child { font-weight: 800; border-top: 1px solid var(--line-2); padding-top: 8px; }
-  .integ { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .integ > div { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; gap: 10px; align-content: start; }
-  .integ .top { display: flex; justify-content: space-between; align-items: center; }
-  .integ .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 15px; }
-  .integ p { color: var(--muted); font-size: 13.5px; }
-  .integ small { font-size: 12px; font-weight: 700; color: var(--brand); }
-  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
-  .flow div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; font-size: 13px; position: relative; }
-  .flow b { display: block; font-size: 14px; margin-bottom: 2px; }
-  .flow div:not(:last-child)::after { content: "→"; position: absolute; right: -12px; top: 50%; transform: translateY(-50%); color: var(--faint); font-weight: 700; z-index: 1; }
-  .vendor-mini { display: flex; gap: 10px; align-items: center; font-weight: 650; }
-  .vendor-mini i { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; color: #fff; font-style: normal; font-weight: 800; font-size: 12px; }
-  .vendor-mini small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
-  @media (max-width: 1180px) { .integ { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 760px) {
-    .integ, .flow { grid-template-columns: 1fr; }
-    .flow div::after { display: none; }
-    .app-card { grid-template-columns: auto 1fr; }
-    .app-actions { grid-column: 1 / -1; } .app-actions .btn { flex: 1; }
-    .dash-top h1 { font-size: 18px; } .card { padding: 16px; } .tbl-wrap { margin: 0 -16px; padding: 0 16px; }
-    .dash-top .sub { display: none; }
+  body { background: #f1f1f1; }
+  .sa-top { height: 56px; background: #1a1a1a; color: #e3e3e3; display: flex; align-items: center; gap: 16px; padding: 0 16px; position: sticky; top: 0; z-index: 40; }
+  .sa-top .logo { display: flex; align-items: center; gap: 8px; font-weight: 750; font-size: 14px; color: #fff; }
+  .sa-top .logo i { width: 10px; height: 10px; border-radius: 50%; background: #8a8a8a; }
+  .sa-search { flex: 1; max-width: 520px; margin: 0 auto; height: 34px; border-radius: 10px; background: #303030; display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #9a9a9a; font-size: 13px; }
+  .sa-search svg { width: 16px; height: 16px; }
+  .sa-store { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+  .sa-store i { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); color: #fff; display: grid; place-items: center; font-style: normal; font-family: var(--serif); font-size: 17px; font-style: italic; }
+  .sa { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 56px); }
+  .sa-side { background: #ebebeb; padding: 12px 10px; position: sticky; top: 56px; height: calc(100vh - 56px); overflow: auto; }
+  .sa-nav { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; font-size: 13.5px; font-weight: 600; color: #303030; width: 100%; text-align: left; }
+  .sa-nav svg { width: 18px; height: 18px; color: #4a4a4a; }
+  .sa-nav:hover { background: #e0e0e0; }
+  .sa-nav.on { background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.06); }
+  .sa-sub { padding-left: 38px; font-weight: 550; font-size: 13px; color: #4a4a4a; }
+  .sa-label { font-size: 12px; font-weight: 700; color: #616161; padding: 16px 10px 6px; }
+  .sa-app i.ap { width: 18px; height: 18px; border-radius: 5px; background: var(--brand); color: #fff; display: grid; place-items: center; font-style: normal; font-family: var(--serif); font-style: italic; font-size: 13px; }
+  .sa-main { padding: 22px 28px 120px; min-width: 0; }
+  .sa-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .sa-head h1 { font-size: 20px; font-weight: 750; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+  .sa-head h1 i { width: 28px; height: 28px; border-radius: 8px; background: var(--brand); color: #fff; display: grid; place-items: center; font-style: normal; font-family: var(--serif); font-style: italic; font-size: 18px; }
+  .sa-head .r { margin-left: auto; display: flex; gap: 8px; }
+  .sa-note { display: flex; gap: 10px; align-items: flex-start; background: #eaf4ff; color: #0a4b8c; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; margin-bottom: 16px; }
+  .sa-note svg { width: 18px; height: 18px; margin-top: 1px; }
+  .tabs { display: flex; gap: 4px; background: #fff; border-radius: 12px; padding: 4px; margin-bottom: 16px; overflow-x: auto; box-shadow: 0 1px 0 rgba(0,0,0,.06); scrollbar-width: none; }
+  .tabs button { height: 34px; padding: 0 14px; border-radius: 9px; font-size: 13.5px; font-weight: 650; color: #4a4a4a; white-space: nowrap; }
+  .tabs button.on { background: #1a1a1a; color: #fff; }
+  .tabs button b { font-size: 11px; background: var(--accent); color: var(--ink); padding: 1px 6px; border-radius: 99px; margin-left: 4px; }
+  .sa .card { border-color: #e3e3e3; box-shadow: 0 1px 0 rgba(0,0,0,.05); border-radius: 14px; }
+  .sa .kpi { border-color: #e3e3e3; border-radius: 14px; }
+  .sa .tbl td, .sa .tbl th { padding: 11px 10px; }
+  .vcell { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+  .vcell i { width: 32px; height: 32px; border-radius: 9px; color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 12px; flex: none; }
+  .vcell small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
+  .ovr { height: 32px; border-radius: 8px; border: 1.5px solid var(--line-2); background: #fff; padding: 0 8px; font-size: 13px; font-weight: 600; }
+  .perm { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); font-size: 13.5px; }
+  .perm > div { padding: 10px 8px; border-bottom: 1px solid var(--line); display: flex; align-items: center; }
+  .perm > div.h { font-weight: 700; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .perm .y { color: var(--ok); } .perm .n { color: #c4c4c4; }
+  .perm svg { width: 18px; height: 18px; }
+  .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .money-in { display: flex; align-items: center; border: 1.5px solid var(--line-2); border-radius: 12px; overflow: hidden; height: 48px; background: #fff; }
+  .money-in span { padding: 0 12px; background: var(--bg); height: 100%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--muted); }
+  .money-in input { border: 0; outline: 0; flex: 1; padding: 0 12px; font-size: 16px; font-weight: 700; min-width: 0; }
+  .demo-link { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 700; color: var(--brand); }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sa-bnav { display: none; }
+  @media (max-width: 960px) {
+    .sa { grid-template-columns: 1fr; } .sa-side { display: none; } .sa-main { padding: 16px 14px 120px; }
+    .sa-search { display: none; } .sa-top { justify-content: space-between; }
+    .set-grid { grid-template-columns: 1fr; }
+    .perm { grid-template-columns: minmax(0, 1fr) repeat(4, 46px); font-size: 12px; }
+    .perm > div { padding: 8px 4px; } .perm > div.h { font-size: 10px; letter-spacing: 0; }
+    .set-grid > * { min-width: 0; }
   }
 </style>
 </head>
-<body data-root="../" data-screen="admin" data-cart="off" class="has-bnav">
-<div class="dash">
-  <aside class="dash-side">
-    <a class="brand" href="../store/"><span class="brand-mark">S</span><span>Souqna</span> <small>Admin</small></a>
-    <div id="sideNav"></div>
-    <div class="dash-side-foot"><a class="dnav" href="../store/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>View marketplace</a></div>
-  </aside>
-  <div class="dash-main">
-    <header class="dash-top"><div><h1 id="pTitle">Marketplace overview</h1><div class="sub">Shopify store: souqna.myshopify.com · all vendors</div></div><div class="dash-top-r"><span class="tag ok">Shopify connected</span><span class="avatar" style="background:var(--brand);color:#fff">MA</span></div></header>
-    <div class="dash-body">
-
-      <section class="dpanel on" id="p-overview">
-        <div class="kpis">
-          <div class="kpi"><span>Marketplace sales (GMV, 30d)</span><b>SAR 234,390</b><small>▲ 21%</small></div>
-          <div class="kpi"><span>Commission earned</span><b>SAR 28,127</b><small>▲ 19%</small></div>
-          <div class="kpi"><span>Active vendors</span><b id="kVend">5</b><small id="kPend">3 pending approval</small></div>
-          <div class="kpi"><span>Orders (30d)</span><b>1,284</b><small>▲ 9%</small></div>
-        </div>
-        <div class="dgrid">
-          <div class="card"><div class="card-head"><div><h3>Sales by vendor</h3><p>Last 30 days</p></div><button class="btn btn-ghost btn-sm" data-goto="vendors">Manage vendors</button></div><div class="list" id="byVendor"></div></div>
-          <div class="card"><div class="card-head"><h3>Needs your attention</h3></div><div class="list">
-            <div class="list-row"><span class="grow"><b id="attPend">3 vendor applications</b><small>Waiting for approval</small></span><button class="btn btn-primary btn-sm" data-goto="approvals">Review</button></div>
-            <div class="list-row"><span class="grow"><b>SAR 41,880 in payouts due</b><small>5 vendors · Sunday</small></span><button class="btn btn-ghost btn-sm" data-goto="commission">Open</button></div>
-            <div class="list-row"><span class="grow"><b>2 products flagged</b><small>Missing images / pricing check</small></span><button class="btn btn-ghost btn-sm" data-goto="products">Check</button></div>
-            <div class="list-row"><span class="grow"><b>1 late shipment</b><small>Thread & Co · order #SQ-1033</small></span><button class="btn btn-ghost btn-sm" data-goto="orders">View</button></div>
-          </div></div>
-        </div>
-        <div class="card"><div class="card-head"><div><h3>How an order flows through the system</h3><p>One Shopify checkout, then each vendor sees and fulfils only their part.</p></div></div>
-          <div class="flow"><div><b>1. Customer pays once</b>Shopify checkout, all vendors</div><div><b>2. Order split</b>By vendor, automatically</div><div><b>3. Vendors fulfil</b>From their dashboards</div><div><b>4. Payouts</b>Sale − commission, weekly</div></div></div>
-      </section>
-
-      <section class="dpanel" id="p-approvals">
-        <div class="card"><div class="card-head"><div><h3>Vendor applications</h3><p>New vendors from the registration form. Approving sends an SMS + email and puts their storefront live.</p></div></div><div id="appList"></div></div>
-      </section>
-
-      <section class="dpanel" id="p-vendors">
-        <div class="card"><div class="card-head"><div><h3>Vendors</h3><p>Set a custom commission per vendor or suspend a store.</p></div><button class="btn btn-ghost btn-sm" data-toast="Invite link copied">Invite vendor</button></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Vendor</th><th>Products</th><th>Sales (30d)</th><th>Rating</th><th>Commission</th><th>Active</th></tr></thead><tbody id="vendRows"></tbody></table></div></div>
-      </section>
-
-      <section class="dpanel" id="p-products">
-        <div class="card"><div class="card-head"><div><h3>All products</h3><p>Every vendor's listings in one place. Approve, hide or feature.</p></div><div class="seg" id="prodSeg"><button class="on" data-pf="all">All</button><button data-pf="flag">Flagged 2</button><button data-pf="feat">Featured</button></div></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Vendor</th><th>Price</th><th>Stock</th><th>Status</th><th>Featured</th></tr></thead><tbody id="prodRows"></tbody></table></div></div>
-      </section>
-
-      <section class="dpanel" id="p-orders">
-        <div class="card"><div class="card-head"><div><h3>All orders</h3><p>Marketplace view: each order and its vendor shipments.</p></div><button class="btn btn-ghost btn-sm" data-toast="Orders exported (CSV)">Export</button></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Order</th><th>Customer</th><th>Vendors</th><th>Total</th><th>Commission</th><th>Status</th></tr></thead><tbody id="ordRows"></tbody></table></div></div>
-      </section>
-
-      <section class="dpanel" id="p-commission">
-        <div class="dgrid">
-          <div class="card"><div class="card-head"><div><h3>Payouts due · Sunday 29 Nov</h3><p>Delivered orders only, after commission & returns.</p></div><button class="btn btn-primary btn-sm" id="payAll">Pay all vendors</button></div>
-            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Vendor</th><th>Gross</th><th>Commission</th><th>Net payout</th><th></th></tr></thead><tbody id="payRows"></tbody></table></div></div>
-          <div class="card"><div class="card-head"><div><h3>Default commission</h3><p>Applies to vendors without a custom rate.</p></div></div>
-            <div class="comm-big"><b id="commVal">12%</b><span class="muted">per item sold</span></div>
-            <input type="range" class="slider" id="comm" min="5" max="25" value="12">
-            <div class="calc" id="calc"></div>
-            <div class="field" style="margin-top:16px"><label>Payout schedule</label><select class="input select"><option>Weekly (Sunday)</option><option>Every 2 weeks</option><option>Monthly</option></select></div>
-            <button class="btn btn-dark btn-block" style="margin-top:14px" data-toast="Commission settings saved">Save settings</button></div>
-        </div>
-      </section>
-
-      <section class="dpanel" id="p-integrations">
-        <div class="integ" id="integ"></div>
-      </section>
-    </div>
-  </div>
+<body data-root="../" data-screen="admin" data-cart="off" data-noreload="1">
+<header class="sa-top">
+  <span class="logo"><i></i>Shopify admin</span>
+  <div class="sa-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</div>
+  <span class="sa-store"><i>m</i>Mahalli</span>
+</header>
+<div class="sa">
+  <aside class="sa-side" id="side"></aside>
+  <main class="sa-main" id="main"></main>
 </div>
-<nav class="dash-bnav" id="bnav"></nav>
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+
+<script>window.FORCE_LANG = 'en';</script>
 <script src="../assets/data.js"></script>
 <script src="../assets/app.js"></script>
 <script>
+  /* The admin is in English: this is the team's internal tool inside Shopify admin. */
   const $ = id => document.getElementById(id);
-  const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-  const NAV = [
-    ['overview', 'Overview', ic('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z"/>')],
-    ['approvals', 'Vendor approvals', ic('<path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/>')],
-    ['vendors', 'Vendors', I.store],
-    ['products', 'Products', I.grid],
-    ['orders', 'Orders', I.bag],
-    ['commission', 'Commission & payouts', ic('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>')],
-    ['integrations', 'Apps & integrations', ic('<path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5"/>')]
-  ];
-  let APPS = [
-    { name: 'Oud & Amber House', cat: 'Beauty & Fragrance', city: 'Riyadh', color: '#e8a13a', when: 'Just now', phone: true, docs: ['CR', 'ID', 'VAT', 'IBAN'] },
-    { name: 'Palm Weave Studio', cat: 'Home & Living', city: 'Al Ahsa', color: '#3f5f4a', when: '3 h ago', phone: true, docs: ['CR', 'ID', 'IBAN'] },
-    { name: 'Kicks Lab', cat: 'Fashion', city: 'Jeddah', color: '#2b3a67', when: 'Yesterday', phone: true, docs: ['ID', 'IBAN'], missing: 'CR missing' }
-  ];
-  const vendors = VENDORS.map(v => ({ ...v, rate: v.id === 'volt-supply' ? 8 : v.id === 'bean-republic' ? 10 : 12, on: true }));
-  const prods = PRODUCTS.map((p, i) => ({ ...p, flag: i === 4 || i === 16, feat: p.badge === 'Bestseller' }));
-
-  $('sideNav').innerHTML = NAV.map((n, i) => `<button class="dnav${i ? '' : ' on'}" data-goto="${n[0]}">${n[2]}${n[1]}${n[0] === 'approvals' ? '<span class="tag" id="appBadge">3</span>' : ''}</button>`).join('');
-  $('bnav').innerHTML = NAV.filter(n => n[0] !== 'products' && n[0] !== 'orders').map((n, i) => `<button class="${i ? '' : 'on'}" data-goto="${n[0]}">${n[2]}${{ overview: 'Home', approvals: 'Approvals', vendors: 'Vendors', commission: 'Payouts', integrations: 'Apps' }[n[0]]}</button>`).join('');
-  function goto(k) {
-    document.querySelectorAll('.dpanel').forEach(p => p.classList.toggle('on', p.id === 'p-' + k));
-    document.querySelectorAll('#sideNav [data-goto], #bnav [data-goto]').forEach(b => b.classList.toggle('on', b.dataset.goto === k));
-    $('pTitle').textContent = k === 'overview' ? 'Marketplace overview' : NAV.find(n => n[0] === k)[1]; window.scrollTo(0, 0); history.replaceState(null, '', '#' + k);
-  }
-  document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) goto(g.dataset.goto); const t = e.target.closest('[data-toast]'); if (t) toast(t.dataset.toast); });
-
-  const total = vendors.reduce((a, v) => a + v.sales, 0);
-  $('byVendor').innerHTML = [...vendors].sort((a, b) => b.sales - a.sales).map(v => `<div class="list-row"><div class="vendor-mini grow"><i style="background:${v.color}">${v.name[0]}</i><span>${v.name}<small>${v.cat}</small></span></div><div style="flex:1;max-width:180px;height:8px;background:var(--bg-2);border-radius:9px;overflow:hidden"><div style="height:100%;width:${v.sales / total * 100 * 2.2}%;background:var(--brand);border-radius:9px"></div></div><b style="min-width:100px;text-align:right">${money(v.sales)}</b></div>`).join('');
-
-  function drawApps() {
-    $('appList').innerHTML = APPS.length ? APPS.map((a, i) => `<div class="app-card"><span class="lg" style="background:${a.color}">${a.name.split(/\s+/).filter(w => /\w/.test(w)).map(w => w[0]).join('').slice(0, 2)}</span>
-      <div><b>${a.name}</b><small>${a.cat} · ${a.city} · applied ${a.when}</small><div class="app-meta"><span class="tag ok">✓ Phone verified (OTP)</span>${a.docs.map(d => `<span class="tag">${d}</span>`).join('')}${a.missing ? `<span class="tag bad">${a.missing}</span>` : ''}</div></div>
-      <div class="app-actions"><button class="btn btn-ghost btn-sm" data-rej="${i}">${a.missing ? 'Request docs' : 'Reject'}</button><button class="btn btn-primary btn-sm" data-app="${i}">Approve</button></div></div>`).join('') : `<div class="empty-q"><b style="color:var(--ink);font-size:17px">All caught up</b><p>No vendor applications waiting.</p></div>`;
-    $('appBadge').textContent = APPS.length; $('appBadge').style.display = APPS.length ? '' : 'none';
-    $('kPend').textContent = `${APPS.length} pending approval`; $('attPend').textContent = `${APPS.length} vendor application${APPS.length !== 1 ? 's' : ''}`;
-  }
-  $('appList').onclick = e => {
-    const a = e.target.closest('[data-app]'), r = e.target.closest('[data-rej]');
-    if (a) { const v = APPS[+a.dataset.app]; APPS.splice(+a.dataset.app, 1); vendors.push({ id: 'n' + Date.now(), name: v.name, cat: v.cat, color: v.color, products: 0, sales: 0, rating: 0, rate: 12, on: true }); $('kVend').textContent = vendors.length; toast(`${v.name} approved. SMS sent, storefront is live`); drawApps(); drawVendors(); }
-    if (r) { const v = APPS[+r.dataset.rej]; APPS.splice(+r.dataset.rej, 1); toast(v.missing ? `Document request sent to ${v.name}` : `${v.name} rejected with a note`, I.info); drawApps(); }
+  const sv = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const SI = {
+    home: sv('<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z"/>'), orders: sv('<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/>'), products: sv('<path d="M4 8l8-4 8 4-8 4-8-4Z"/><path d="M4 8v8l8 4 8-4V8"/>'),
+    customers: sv('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'), analytics: sv('<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>'), settings: sv('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>')
   };
-  function drawVendors() {
-    $('vendRows').innerHTML = vendors.map((v, i) => `<tr><td><div class="vendor-mini"><i style="background:${v.color}">${v.name[0]}</i><span>${v.name}<small>${v.cat}</small></span></div></td><td>${v.products}</td><td><b>${money(v.sales)}</b></td><td>${v.rating ? stars(v.rating) : '<span class="tag info">New</span>'}</td><td><input class="rate" value="${v.rate}%" data-rate="${i}"></td><td><label class="switch"><input type="checkbox" ${v.on ? 'checked' : ''} data-von="${i}"><span></span></label></td></tr>`).join('');
+  const TABS = [['vendors', 'Vendors'], ['subscriptions', 'Subscriptions'], ['earnings', 'Commissions & balances'], ['payouts', 'Payouts'], ['inquiries', 'Vendor inquiries'], ['settings', 'Settings & staff']];
+  let view = new URLSearchParams(location.search).get('view') || 'app';
+  let tab = new URLSearchParams(location.search).get('tab') || 'vendors';
+  if (!TABS.find(t => t[0] === tab)) tab = 'vendors';
+
+  function side() {
+    const nav = (k, label, icon, sub) => `<button class="sa-nav${sub ? ' sa-sub' : ''}${view === k ? ' on' : ''}" data-view="${k}">${sub ? '' : icon}${label}</button>`;
+    $('side').innerHTML = nav('home', 'Home', SI.home) + nav('orders', 'Orders', SI.orders) + nav('products', 'Products', SI.products) + nav('inventory', 'Inventory', '', 1) + nav('customers', 'Customers', SI.customers) + nav('analytics', 'Analytics', SI.analytics) +
+      `<div class="sa-label">Apps</div><button class="sa-nav sa-app${view === 'app' ? ' on' : ''}" data-view="app"><i class="ap">m</i>Mahalli Vendors</button>` +
+      `${TABS.map(t => `<button class="sa-nav sa-sub${view === 'app' && tab === t[0] ? ' on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('')}` +
+      `<div class="sa-label">Prototype</div><a class="sa-nav" href="../demo/">${I.info} Live subscription demo</a><a class="sa-nav" href="../">${I.left} Back to overview</a>`;
   }
-  $('vendRows').addEventListener('change', e => {
-    if (e.target.dataset.von !== undefined) { const v = vendors[e.target.dataset.von]; v.on = e.target.checked; toast(v.on ? `${v.name} reactivated` : `${v.name} suspended. Storefront hidden`, v.on ? I.check : I.info); }
-    if (e.target.dataset.rate !== undefined) { const v = vendors[e.target.dataset.rate]; v.rate = parseFloat(e.target.value) || 12; e.target.value = v.rate + '%'; toast(`${v.name} commission set to ${v.rate}%`); drawPay(); }
+
+  const vrow = v => `<div class="vcell"><i style="background:${v.color}">${initials(v)}</i><span>${v.name}<small>${v.ar} · ${v.area}</small></span></div>`;
+  const tag = st => `<span class="tag ${st.tone}">${st.label}</span>`;
+
+  const APP = {
+    vendors: () => `
+      <div class="kpis"><div class="kpi"><span>Vendors</span><b>${VENDORS.length}</b></div><div class="kpi"><span>Live boutiques</span><b>${liveVendors().length}</b></div><div class="kpi"><span>Monthly subscriptions</span><b class="num">${money(liveVendors().length * settings().fee)}</b></div><div class="kpi"><span>Commission (Nov)</span><b class="num">${money(VENDORS.reduce((a, v) => a + finance(v.id).commission, 0))}</b></div></div>
+      <div class="card"><div class="card-head"><div><h3>Vendor accounts</h3><p>Created by your team after the agreement is signed. The mobile number is what the vendor logs in with.</p></div><button class="btn btn-dark btn-sm" data-modal="addVendor">${I.plus} Add vendor</button></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Boutique</th><th>Login mobile</th><th>Products</th><th>Units in stock</th><th>Subscription</th><th>Boutique live</th></tr></thead><tbody>
+      ${VENDORS.map(v => { const st = subState(v.id), ps = PRODUCTS.filter(p => p.vendor === v.id); return `<tr><td>${vrow(v)}</td><td dir="ltr">${v.phone}</td><td>${ps.length}</td><td>${ps.reduce((a, p) => a + p.stock, 0)}</td><td>${tag(st)}</td><td><label class="switch" title="Turn the boutique on or off by hand"><input type="checkbox" data-live="${v.id}" ${st.live ? 'checked' : ''}><span></span></label></td></tr>`; }).join('')}
+      </tbody></table></div></div>`,
+    subscriptions: () => { const s = allSubs(); return `
+      <div class="sa-note">${I.info}<span>Every night (and right after each payment) the app checks each boutique. If the subscription has run out, it unpublishes the boutique and its products from the Online Store. When Tap confirms a payment, it publishes them again. Use “Override” to force a boutique on or off.</span></div>
+      <div class="card"><div class="card-head"><div><h3>Subscriptions</h3><p>${money(settings().fee)} / month · reminders ${settings().reminders.join(', ')} days before</p></div><a class="demo-link" href="../demo/">Try it in the live demo ${I.arrow}</a></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Boutique</th><th>Status</th><th>Paid until</th><th>Days left</th><th>Renewal</th><th>Override</th><th></th></tr></thead><tbody>
+      ${VENDORS.map(v => { const st = subState(v.id), d = daysLeft(v.id); return `<tr><td>${vrow(v)}</td><td>${tag(st)}</td><td class="num">${fmtDate(s[v.id].paidUntil)}</td><td class="num" style="${d < 0 ? 'color:var(--rose);font-weight:700' : d <= 7 ? 'color:var(--warn);font-weight:700' : ''}">${d < 0 ? `${-d} overdue` : d + 1}</td><td>${s[v.id].auto ? `Auto · card •••• ${s[v.id].last4}` : 'Manual (KNET)'}</td>
+        <td><select class="ovr" data-ovr="${v.id}"><option value="" ${!s[v.id].override ? 'selected' : ''}>Automatic</option><option value="on" ${s[v.id].override === 'on' ? 'selected' : ''}>Force active</option><option value="off" ${s[v.id].override === 'off' ? 'selected' : ''}>Force inactive</option></select></td>
+        <td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-markpaid="${v.id}">Record payment</button> <button class="btn btn-ghost btn-sm" data-remind="${v.id}">Send reminder</button></td></tr>`; }).join('')}
+      </tbody></table></div></div>`; },
+    earnings: () => `
+      <div class="sa-note">${I.info}<span>Calculated automatically from Shopify orders: discounts, refunds and cancellations are taken off before the ${settings().commission}% commission. Only people with Finance access can see this tab.</span></div>
+      <div class="card"><div class="card-head"><div><h3>November 2026</h3><p>Commission and what each vendor is owed</p></div><button class="btn btn-ghost btn-sm" id="csv">Export CSV</button></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Boutique</th><th>Gross sales</th><th>Discounts</th><th>Refunds</th><th>Cancelled</th><th>Net sales</th><th>Commission</th><th>Vendor earnings</th><th>Paid out</th><th>Outstanding</th><th></th></tr></thead><tbody>
+      ${VENDORS.map(v => { const f = finance(v.id); return `<tr><td>${vrow(v)}</td><td class="num">${money(f.gross)}</td><td class="num">− ${money(f.discounts)}</td><td class="num">− ${money(f.refunds)}</td><td class="num">− ${money(f.cancelled)}</td><td class="num">${money(f.net)}</td><td class="num"><b>${money(f.commission)}</b></td><td class="num">${money(f.earnings)}</td><td class="num">${money(f.paid)}</td><td class="num"><b style="color:var(--brand-2)">${money(f.outstanding)}</b></td><td><button class="btn btn-dark btn-sm" data-payout="${v.id}">Record payout</button></td></tr>`; }).join('')}
+      </tbody></table></div></div>`,
+    payouts: () => { const extra = store.get('payouts', []); const rows = [...extra.map(p => ({ ...p, tag: 'new' })), ...VENDORS.map(v => ({ vid: v.id, date: '2026-11-15', amount: FIN[v.id].paidOut, ref: 'NBK-TRF-88' + (213 + VENDORS.indexOf(v)), by: 'Huda (Finance)' }))]; return `
+      <div class="card"><div class="card-head"><div><h3>Payouts</h3><p>Bank transfers are made outside Shopify, then recorded here so the vendor sees them in their dashboard.</p></div><button class="btn btn-dark btn-sm" data-payout="">${I.plus} Record payout</button></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Boutique</th><th>Amount</th><th>Bank reference</th><th>Recorded by</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${fmtDate(r.date)} ${r.tag ? '<span class="tag info">New</span>' : ''}</td><td>${vrow(vendorById(r.vid))}</td><td class="num"><b>${money(r.amount)}</b></td><td dir="ltr">${r.ref}</td><td>${r.by || 'You'}</td></tr>`).join('')}
+      </tbody></table></div></div>`; },
+    inquiries: () => { const list = [...store.get('inquiries', []).map(x => ({ ...x, isNew: 1 })), { name: 'Abdulaziz Al-Enezi', brand: 'Sadu Home', phone: '+965 9900 1122', cat: 'Home & Living', count: '10–30', date: '2026-11-27' }, { name: 'Lulwa Al-Rashed', brand: 'Lulwa Sweets', phone: '+965 6012 3344', cat: 'Coffee', count: '1–10', date: '2026-11-24' }]; return `
+      <div class="card"><div class="card-head"><div><h3>Vendor inquiries</h3><p>From the “Become a Vendor” form. Your team reviews, signs the agreement, then creates the account.</p></div><a class="demo-link" href="../become-a-vendor/">Open the form ${I.arrow}</a></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Brand</th><th>Contact</th><th>Category</th><th>Products</th><th>Stage</th><th></th></tr></thead><tbody>
+      ${list.map((x, i) => `<tr><td>${fmtDate(x.date)} ${x.isNew ? '<span class="tag info">New</span>' : ''}</td><td><b>${x.brand}</b></td><td>${x.name}<br><small class="muted" dir="ltr">${x.phone}</small></td><td>${x.cat}</td><td>${x.count}</td><td><select class="ovr"><option>New</option><option ${i === list.length - 1 ? 'selected' : ''}>Reviewing products</option><option>Agreement sent</option><option>Account created</option><option>Declined</option></select></td><td><button class="btn btn-ghost btn-sm" data-modal="addVendor">Create account</button></td></tr>`).join('')}
+      </tbody></table></div></div>`; },
+    settings: () => { const st = settings(); return `
+      <div class="set-grid">
+        <div class="card"><div class="card-head"><div><h3>Fees</h3><p>Change them any time. New values apply to the next renewal and to new sales.</p></div></div>
+          <div style="display:grid;gap:14px"><div class="field"><label>Monthly subscription per vendor</label><div class="money-in"><span>KWD</span><input id="sFee" type="number" step="1" value="${st.fee}"></div></div>
+          <div class="field"><label>Commission on sales</label><div class="money-in"><span>%</span><input id="sCom" type="number" step="0.5" value="${st.commission}"></div></div>
+          <div class="field"><label>Reminder SMS (days before expiry)</label><input class="input" id="sRem" value="${st.reminders.join(', ')}"></div>
+          <button class="btn btn-primary" id="saveSet">Save settings</button></div></div>
+        <div class="card"><div class="card-head"><div><h3>Staff access</h3><p>Uses Shopify staff permissions plus app-level roles for financial data.</p></div></div>
+          <div class="perm"><div class="h">Role</div><div class="h">Orders</div><div class="h">Stock</div><div class="h">Finance</div><div class="h">Vendors</div>
+          ${[['Owner', 1, 1, 1, 1], ['Finance', 1, 0, 1, 0], ['Warehouse', 1, 1, 0, 0], ['Customer service', 1, 0, 0, 0], ['Vendor support', 0, 0, 0, 1]].map(r => `<div><b>${r[0]}</b></div>${r.slice(1).map(x => `<div class="${x ? 'y' : 'n'}">${x ? I.check : I.x}</div>`).join('')}`).join('')}</div></div>
+      </div>`; }
+  };
+
+  /* Shopify's own screens (shown simply, to make clear the team keeps using them) */
+  const SHOP = {
+    home: () => `<div class="sa-head"><h1>Home</h1></div><div class="kpis"><div class="kpi"><span>Sales today</span><b class="num">${money(642.75)}</b></div><div class="kpi"><span>Orders to pack</span><b>14</b></div><div class="kpi"><span>Out for delivery</span><b>9</b></div><div class="kpi"><span>Returns to inspect</span><b>2</b></div></div><div class="sa-note">${I.info}<span>Orders, packing, delivery, refunds and returns all stay in Shopify’s built-in screens. The Mahalli app only adds what Shopify doesn’t do: vendors, subscriptions, commissions and payouts.</span></div><button class="btn btn-dark" data-view="app">Open Mahalli Vendors app</button>`,
+    orders: () => `<div class="sa-head"><h1>Orders</h1><span class="tag">Shopify built-in</span></div><div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Boutiques</th><th>Total</th><th>Payment</th><th>Fulfillment</th></tr></thead><tbody>
+      ${[['#MH-2041', 'Dana A.', ['dar-al-oud', 'qahwa-house'], 52.75, 'Paid · KNET', 'Unfulfilled', 'warn'], ['#MH-2040', 'Yousef K.', ['gadget-corner'], 74.5, 'Paid · Visa', 'Packed', 'info'], ['#MH-2039', 'Fatma A.', ['dar-al-oud', 'bayt-studio'], 40.25, 'Paid · Apple Pay', 'Out for delivery', 'info'], ['#MH-2038', 'Haya M.', ['noor-atelier'], 32, 'Paid · KNET', 'Delivered', 'ok'], ['#MH-2027', 'Khaled T.', ['dar-al-oud'], 38.5, 'Refunded', 'Returned', 'bad']].map(o => `<tr><td><b>${o[0]}</b></td><td>${fmtDate(DEMO_TODAY)}</td><td>${o[1]}</td><td>${o[2].map(id => vendorById(id).name).join(', ')}</td><td class="num">${money(o[3])}</td><td>${o[4]}</td><td><span class="tag ${o[6]}">${o[5]}</span></td></tr>`).join('')}</tbody></table></div></div>`,
+    products: () => `<div class="sa-head"><h1>Products</h1><span class="tag">Shopify built-in</span></div><div class="sa-note">${I.info}<span>Each product has a “Vendor” field linking it to a boutique. Status switches to <b>Draft</b> automatically when the boutique’s subscription lapses, and back to <b>Active</b> on payment.</span></div><div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Status</th><th>Inventory</th><th>Vendor</th><th>Price</th></tr></thead><tbody>
+      ${PRODUCTS.map(p => `<tr><td><div class="tprod"><img src="${IMG(p.img, 90, 90)}" alt=""><span>${p.name}</span></div></td><td>${isLive(p.vendor) ? '<span class="tag ok">Active</span>' : '<span class="tag">Draft</span>'}</td><td>${p.stock} in stock</td><td>${vendorById(p.vendor).name}</td><td class="num">${money(p.price)}</td></tr>`).join('')}</tbody></table></div></div>`,
+    inventory: () => `<div class="sa-head"><h1>Inventory</h1><span class="tag">Shopify built-in</span><div class="r"><button class="btn btn-dark btn-sm" id="recv">Receive stock (transfer)</button></div></div><div class="sa-note">${I.info}<span>When a vendor drops off stock, your warehouse team creates a Shopify transfer, checks the items, and receives them. Stock goes up only after it has been verified.</span></div><div class="card"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Vendor</th><th>Location</th><th>Available</th><th>Incoming</th></tr></thead><tbody>
+      ${PRODUCTS.map((p, i) => `<tr><td><div class="tprod"><img src="${IMG(p.img, 90, 90)}" alt=""><span>${p.name}</span></div></td><td>${vendorById(p.vendor).name}</td><td>Shuwaikh warehouse</td><td><b>${p.stock}</b></td><td>${i % 5 === 2 ? '<span class="tag info">+30 arriving Tue</span>' : '—'}</td></tr>`).join('')}</tbody></table></div></div>`,
+    customers: () => `<div class="sa-head"><h1>Customers</h1><span class="tag">Shopify built-in</span></div><div class="card"><p class="muted">Shopify’s standard customer list. Vendors never see customer details.</p></div>`,
+    analytics: () => `<div class="sa-head"><h1>Analytics</h1><span class="tag">Shopify built-in</span></div><div class="card"><p class="muted">Shopify’s reports, filterable by vendor. The Mahalli app adds commission and payout reports.</p></div>`
+  };
+
+  function render() {
+    side();
+    if (view !== 'app') { $('main').innerHTML = SHOP[view](); }
+    else $('main').innerHTML = `<div class="sa-head"><h1><i>m</i>Mahalli Vendors</h1><span class="tag info">Custom app inside Shopify admin</span></div>
+      <div class="tabs">${TABS.map(t => `<button class="${tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${t[1]}${t[0] === 'inquiries' && store.get('inquiries', []).length ? `<b>${store.get('inquiries', []).length}</b>` : ''}${t[0] === 'subscriptions' && VENDORS.some(v => !isLive(v.id)) ? '<b>!</b>' : ''}</button>`).join('')}</div>
+      ${APP[tab]()}`;
+    history.replaceState(null, '', `?view=${view}${view === 'app' ? '&tab=' + tab : ''}`);
+    const ss = $('saveSet'); if (ss) ss.onclick = () => { store.set('settings', { fee: +$('sFee').value || 30, commission: +$('sCom').value || 10, reminders: $('sRem').value.split(',').map(x => +x.trim()).filter(Boolean) }); toast('Settings saved. Vendor dashboards now use the new values.'); render(); };
+    const rc = $('recv'); if (rc) rc.onclick = () => toast('Transfer created: 30 × Royal Oud from Dar Al Oud');
+    const cv = $('csv'); if (cv) cv.onclick = () => toast('CSV exported');
+  }
+
+  function modal(html) { $('modalBox').innerHTML = html; $('modal').classList.add('open'); }
+  function closeModal() { $('modal').classList.remove('open'); }
+  function payoutModal(vid) {
+    const v = vid || VENDORS[0].id, f = finance(v);
+    modal(`<div class="modal-head"><h3>Record a payout</h3><button class="icon-btn" data-close>${I.x}</button></div>
+      <div style="display:grid;gap:12px"><div class="field"><label>Boutique</label><select class="input select" id="pV">${VENDORS.map(x => `<option value="${x.id}" ${x.id === v ? 'selected' : ''}>${x.name} · owed ${money(finance(x.id).outstanding)}</option>`).join('')}</select></div>
+      <div class="field"><label>Amount transferred</label><div class="money-in"><span>KWD</span><input id="pA" type="number" step="0.001" value="${f.outstanding.toFixed(3)}"></div></div>
+      <div class="field"><label>Bank transfer reference</label><input class="input" id="pR" value="NBK-TRF-89102"></div>
+      <button class="btn btn-primary" id="pSave">Save payout</button><p class="muted" style="font-size:12.5px">The vendor sees this straight away in their dashboard under Earnings & payouts.</p></div>`);
+    $('pV').onchange = e => { $('pA').value = finance(e.target.value).outstanding.toFixed(3); };
+    $('pSave').onclick = () => { const list = store.get('payouts', []); list.unshift({ vid: $('pV').value, amount: +$('pA').value, ref: $('pR').value, date: DEMO_TODAY, by: 'You' }); store.set('payouts', list); closeModal(); toast('Payout recorded'); tab = 'payouts'; render(); };
+  }
+
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const vw = t.closest('[data-view]'); if (vw) { view = vw.dataset.view; render(); return; }
+    const tb = t.closest('[data-tab]'); if (tb) { view = 'app'; tab = tb.dataset.tab; render(); return; }
+    if (t.closest('[data-close]') || t.id === 'modal') closeModal();
+    const mp = t.closest('[data-markpaid]'); if (mp) { renewSub(mp.dataset.markpaid, 'Manual'); toast(`${vendorById(mp.dataset.markpaid).name}: payment recorded, boutique active`); render(); }
+    const rm = t.closest('[data-remind]'); if (rm) { const v = vendorById(rm.dataset.remind), d = daysLeft(v.id); smsBanner(d < 0 ? `Your Mahalli subscription has expired, so your boutique is hidden. Renew now to go live again: mahalli.com/renew` : `Reminder: your Mahalli subscription renews in ${d + 1} day(s). Renew here: mahalli.com/renew`, 'Mahalli', `SMS to ${v.name} · ${v.phone}`); }
+    const po = t.closest('[data-payout]'); if (po) payoutModal(po.dataset.payout);
+    const md = t.closest('[data-modal="addVendor"]'); if (md) modal(`<div class="modal-head"><h3>Add vendor</h3><button class="icon-btn" data-close>${I.x}</button></div>
+      <div class="form-grid"><div class="field"><label>Boutique name (English)</label><input class="input" value="Sadu Home"></div><div class="field"><label>Boutique name (Arabic)</label><input class="input" value="سدو هوم" dir="rtl"></div>
+      <div class="field"><label>Login mobile</label><input class="input" value="+965 9900 1122" dir="ltr"></div><div class="field"><label>Category</label><select class="input select">${CATEGORIES.map(c => `<option>${c.name}</option>`).join('')}</select></div>
+      <div class="field"><label>Commission</label><div class="money-in"><span>%</span><input value="${settings().commission}"></div></div><div class="field"><label>Bank IBAN</label><input class="input" value="KW81 NBOK 0000 0000 0000 0000 0000" dir="ltr"></div>
+      <div class="field full"><label class="check"><input type="checkbox" checked> Approved. Boutique goes live after first subscription payment</label></div></div>
+      <button class="btn btn-primary btn-block" style="margin-top:16px" data-close onclick="toast('Vendor account created. Login SMS sent to +965 9900 1122')">Create vendor account</button>`);
   });
-  let pf = 'all';
-  function drawProds() {
-    $('prodRows').innerHTML = prods.filter(p => pf === 'all' || (pf === 'flag' ? p.flag : p.feat)).map(p => { const v = vendorById(p.vendor); const i = prods.indexOf(p); return `<tr><td><div class="tprod"><img src="${IMG(p.img, 90, 90)}" alt=""><span>${p.name}</span></div></td><td>${v.name}</td><td>${money(p.price)}</td><td>${p.stock}</td><td>${p.flag ? `<button class="btn btn-ghost btn-sm" data-unflag="${i}">⚑ Flagged · resolve</button>` : '<span class="tag ok">Live</span>'}</td><td><label class="switch"><input type="checkbox" ${p.feat ? 'checked' : ''} data-feat="${i}"><span></span></label></td></tr>`; }).join('');
-  }
-  $('prodSeg').onclick = e => { const b = e.target.closest('[data-pf]'); if (!b) return; pf = b.dataset.pf; $('prodSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawProds(); };
-  $('prodRows').addEventListener('change', e => { if (e.target.dataset.feat !== undefined) { const p = prods[e.target.dataset.feat]; p.feat = e.target.checked; toast(p.feat ? `${p.name} featured on the homepage` : 'Removed from featured'); } });
-  $('prodRows').addEventListener('click', e => { const b = e.target.closest('[data-unflag]'); if (b) { prods[b.dataset.unflag].flag = false; toast('Flag resolved, product is live'); drawProds(); } });
-
-  const ORD = [['SQ-1061', 'Reem A.', ['nook-grain'], 258, 'Paid'], ['SQ-1060', 'Ali M.', ['volt-supply', 'thread-co'], 1448, 'Paid'], ['SQ-1058', 'Sara M.', ['rawda-beauty', 'bean-republic', 'nook-grain'], 703, 'Partially shipped'], ['SQ-1042', 'Faisal A.', ['volt-supply', 'rawda-beauty', 'bean-republic'], 1327, 'Partially shipped'], ['SQ-1033', 'Hind Q.', ['thread-co'], 389, 'Late'], ['SQ-1031', 'Nasser B.', ['nook-grain'], 840, 'Delivered']];
-  const last = store.get('lastOrder', null);
-  if (last) ORD.unshift(['SQ-' + last.no, 'Faisal A.', last.vendors, last.total, 'Paid']);
-  $('ordRows').innerHTML = ORD.map(o => `<tr><td><b>#${o[0]}</b></td><td>${o[1]}</td><td><div style="display:flex;gap:4px">${o[2].map(id => { const v = vendorById(id); return `<span class="tag" style="background:${v.color};color:#fff" title="${v.name}">${v.name.split(' ')[0]}</span>`; }).join('')}</div></td><td><b>${money(o[3])}</b></td><td>${money(o[3] * .12)}</td><td><span class="tag ${{ Paid: 'info', 'Partially shipped': 'warn', Late: 'bad', Delivered: 'ok' }[o[4]]}">${o[4]}</span></td></tr>`).join('');
-
-  const paid = new Set();
-  function drawPay() {
-    $('payRows').innerHTML = vendors.filter(v => v.sales).map((v, i) => { const g = Math.round(v.sales * .2); return `<tr><td><div class="vendor-mini"><i style="background:${v.color}">${v.name[0]}</i><span>${v.name}<small>${v.rate}% rate</small></span></div></td><td>${money(g)}</td><td style="color:var(--rose)">− ${money(g * v.rate / 100)}</td><td><b>${money(g * (1 - v.rate / 100))}</b></td><td>${paid.has(v.name) ? '<span class="tag ok">Paid</span>' : `<button class="btn btn-ghost btn-sm" data-pay="${v.name}">Pay</button>`}</td></tr>`; }).join('');
-  }
-  $('payRows').onclick = e => { const b = e.target.closest('[data-pay]'); if (b) { paid.add(b.dataset.pay); toast(`Payout sent to ${b.dataset.pay}`); drawPay(); } };
-  $('payAll').onclick = () => { vendors.forEach(v => paid.add(v.name)); toast('All payouts sent via bank transfer'); drawPay(); };
-  function calc() { const r = +$('comm').value; $('commVal').textContent = r + '%'; $('calc').innerHTML = `<div><span>Example sale</span><b>SAR 1,000</b></div><div><span>Marketplace keeps (${r}%)</span><b>SAR ${r * 10}</b></div><div><span>Vendor receives</span><b>SAR ${1000 - r * 10}</b></div>`; }
-  $('comm').oninput = calc; calc();
-
-  const INT = [
-    ['Shopify', '#5e8e3e', 'S', 'Products, checkout, orders, customers', true, 'Core platform'],
-    ['Multi-vendor engine', '#12141d', 'MV', 'Vendor accounts, order splitting, commissions (marketplace app or custom Shopify app)', true, 'Core'],
-    ['SMS gateway', '#e8a13a', 'SMS', 'OTP login codes & order alerts (e.g. Unifonic, Msegat, Twilio)', true, 'OTP + notifications'],
-    ['Payment gateway', '#2f6fde', '₤', 'mada, Apple Pay, cards (Shopify Payments, HyperPay, Tap or PayTabs)', true, 'Checkout'],
-    ['Buy now, pay later', '#3bffc1', 't', 'tabby / Tamara instalments at checkout', false, 'Optional'],
-    ['Shipping & tracking', '#d9534a', '🚚', 'SMSA / Aramex labels and live tracking per vendor', false, 'Phase 2'],
-    ['Email marketing', '#7a5a3a', '✉', 'Klaviyo / Shopify Email flows', false, 'Phase 2'],
-    ['Analytics', '#0e6b5a', '◔', 'GA4, Meta & TikTok pixels', true, 'Tracking'],
-    ['Custom API', '#2a2e3b', '{ }', 'Webhooks & API for ERP, accounting or a mobile app later', false, 'On request']
-  ];
-  $('integ').innerHTML = INT.map((x, i) => `<div><div class="top"><span class="ic" style="background:${x[1]};${x[1] === '#3bffc1' ? 'color:#111' : ''}">${x[2]}</span><label class="switch"><input type="checkbox" ${x[4] ? 'checked' : ''} data-int="${i}"><span></span></label></div><b>${x[0]}</b><p>${x[3]}</p><small>${x[5]}</small></div>`).join('');
-  $('integ').addEventListener('change', e => { const x = INT[e.target.dataset.int]; toast(`${x[0]} ${e.target.checked ? 'connected' : 'disconnected'}`); });
-
-  drawApps(); drawVendors(); drawProds(); drawPay();
-  const h = location.hash.slice(1); if (NAV.some(n => n[0] === h)) goto(h);
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.ovr) { saveSub(t.dataset.ovr, { override: t.value || null }); toast(`${vendorById(t.dataset.ovr).name}: ${t.value === 'on' ? 'forced active' : t.value === 'off' ? 'forced inactive, products set to Draft' : 'back to automatic'}`); render(); }
+    if (t.dataset.live) { const id = t.dataset.live; const st = subState(id); const want = t.checked; saveSub(id, { override: want === (daysLeft(id) >= 0 && sub(id).approved) ? null : (want ? 'on' : 'off') }); toast(`${vendorById(id).name} is now ${want ? 'live' : 'hidden'} on Mahalli`); render(); }
+  });
+  render();
 </script>
 </body>
 </html>

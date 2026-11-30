@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Souqna Prototype – Mobile & Tablet Preview</title>
+<title>Mahalli – Mobile Preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css">
 <style>
   body { background: #0d0f16; color: #e8e9ef; overflow: hidden; }
@@ -63,12 +63,12 @@
   }
 </style>
 </head>
-<body data-root="../" data-screen="mobile" data-cart="off">
+<body data-root="../" data-screen="mobile" data-cart="off" data-noreload="1">
 <div class="m-select"><select id="mSel" aria-label="Choose screen"></select><a id="mDesk" href="../">Desktop</a></div>
 <div class="mv">
   <aside class="mv-side">
-    <a class="brand" href="../"><span class="brand-mark">S</span><span>Souqna</span> <small>Mobile</small></a>
-    <p>Every screen of the prototype, running live on a phone or tablet. Tap and scroll inside the device.</p>
+    <a class="brand" href="../"><span class="brand-mark">m</span><span>Mahalli</span> <small>Mobile</small></a>
+    <p>Every screen of the prototype, running live on a phone or tablet. Tap and scroll inside the device.</p><div style="display:flex;gap:6px;margin:-6px 0 16px"><button class="lang-btn" data-lang="en" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.2)">English</button><button class="lang-btn" data-lang="ar" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.2)">عربي + RTL</button></div>
     <div id="list"></div>
   </aside>
   <main class="mv-stage" id="stage">
@@ -79,12 +79,13 @@
   </main>
   <aside class="mv-notes" id="notes"></aside>
 </div>
+<script>window.FORCE_LANG = 'en';</script>
 <script src="../assets/data.js"></script>
 <script src="../assets/app.js"></script>
 <script>
   const $ = id => document.getElementById(id);
   const list = SCREENS.filter(s => s.key !== 'hub');
-  const roles = ['Customer', 'Vendor', 'Admin'];
+  const roles = ['Customer', 'Vendor', 'Mahalli team', 'Live demo'];
   let cur = new URLSearchParams(location.search).get('s'); if (!list.find(s => s.key === cur)) cur = 'store';
   let dev = new URLSearchParams(location.search).get('d') === 'tablet' ? 'tablet' : 'phone';
   if (dev === 'tablet') document.querySelectorAll('[data-dev]').forEach(x => x.classList.toggle('on', x.dataset.dev === 'tablet'));
@@ -94,7 +95,7 @@
     const i = list.indexOf(s);
     $('notes').innerHTML = `<span class="role">${s.role} · screen ${i + 1} of ${list.length}</span><h2>${s.title}</h2><p>What this screen covers from your brief:</p>
       <ul>${s.notes.map(n => `<li>${I.check}<span>${n}</span></li>`).join('')}</ul>
-      <div class="tip"><b>Mobile-first details:</b> ${s.role === 'Customer' ? 'bottom tab bar, full-width search, swipeable rows, bottom-sheet filters and a slide-up cart.' : s.role === 'Vendor' ? 'thumb-friendly bottom navigation, large OTP inputs with SMS autofill, scrollable tables.' : 'bottom navigation for the key admin areas; approvals and payouts work one-handed.'}</div>
+      <div class="tip"><b>Mobile-first details:</b> ${s.role === 'Customer' ? 'bottom tab bar with a language switch, full-width search, bottom-sheet filters and a slide-up cart.' : s.role === 'Vendor' ? 'thumb-friendly bottom navigation, large OTP inputs with SMS autofill, scrollable tables.' : 'stacked layout that works one-handed.'}</div>
       <a class="btn btn-light btn-block" href="../${s.path}">Open desktop version</a>
       <div class="navbtns"><button data-step="-1" ${i ? '' : 'disabled style="opacity:.3"'}>← Previous</button><button data-step="1" ${i < list.length - 1 ? '' : 'disabled style="opacity:.3"'}>Next →</button></div>`;
   }

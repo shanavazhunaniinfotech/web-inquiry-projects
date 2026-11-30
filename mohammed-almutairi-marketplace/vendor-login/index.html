@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Souqna Vendor Portal – SMS OTP Login</title>
+<title>Mahalli – Vendor Login</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css">
+<script>try{if(localStorage.getItem('mahalli_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch(e){}</script>
 <style>
   body { background: #fff; }
   .vl { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 100vh; }
   .vl-art { background: var(--ink); color: #fff; padding: 48px 56px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-  .vl-art::before { content: ""; position: absolute; width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(circle, rgba(14,107,90,.6), transparent 62%); left: -200px; bottom: -260px; }
-  .vl-art::after { content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(232,161,58,.25), transparent 62%); right: -120px; top: -100px; }
+  .vl-art::before { content: ""; position: absolute; width: 640px; height: 640px; border-radius: 50%; background: radial-gradient(circle, rgba(14,107,90,.6), transparent 62%); inset-inline-start: -200px; bottom: -260px; }
+  .vl-art::after { content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%; background: radial-gradient(circle, rgba(232,161,58,.25), transparent 62%); inset-inline-end: -120px; top: -100px; }
   .vl-art > * { position: relative; z-index: 1; }
   .vl-art h2 { font-size: clamp(32px, 3.6vw, 50px); letter-spacing: -.04em; line-height: 1.05; margin: auto 0 18px; max-width: 520px; }
   .vl-art h2 em { font-family: var(--serif); font-weight: 400; color: var(--accent); }
@@ -38,7 +39,7 @@
   .vl-box > .vl-step > p { color: var(--muted); margin: 8px 0 26px; }
   .phone-in { display: flex; border: 1.5px solid var(--line-2); border-radius: 14px; overflow: hidden; height: 56px; transition: border-color .2s, box-shadow .2s; }
   .phone-in:focus-within { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(14,107,90,.12); }
-  .phone-in select { border: 0; background: var(--bg); padding: 0 12px; font-weight: 650; outline: 0; border-right: 1.5px solid var(--line-2); }
+  .phone-in select { border: 0; background: var(--bg); padding: 0 12px; font-weight: 650; outline: 0; border-inline-end: 1.5px solid var(--line-2); }
   .phone-in input { border: 0; outline: 0; flex: 1; padding: 0 14px; font-size: 17px; letter-spacing: .04em; min-width: 0; }
   .hint { font-size: 12.5px; color: var(--muted); margin: 10px 0 20px; }
   .sec-notes { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
@@ -54,6 +55,8 @@
   @keyframes load { to { width: 100%; } }
   .reg { margin-top: 26px; font-size: 14px; color: var(--muted); text-align: center; }
   .reg a { color: var(--brand); font-weight: 700; }
+  .vl-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+  .vl-top .back { margin: 0; }
   @media (max-width: 960px) {
     .vl { grid-template-columns: 1fr; }
     .vl-art { padding: 22px 20px 28px; }
@@ -69,50 +72,50 @@
 <body data-root="../" data-screen="vendor-login" data-cart="off">
 <div class="vl">
   <aside class="vl-art">
-    <a class="brand" href="../store/"><span class="brand-mark">S</span><span>Souqna</span> <small>Vendor portal</small></a>
-    <h2>Your store, orders and payouts. <em>One code away.</em></h2>
-    <p>No passwords to remember or leak. Vendors sign in with a one-time code sent by SMS to their registered mobile number.</p>
+    <a class="brand" href="../store/"><span class="brand-mark" data-ar="م">m</span><span data-ar="محلي">Mahalli</span> <small data-ar="بوابة التجار">Vendor portal</small></a>
+    <h2 data-ar="مبيعاتك وأرباحك واشتراكك. <em>على بعد رمز واحد.</em>">Your sales, earnings and subscription. <em>One code away.</em></h2>
+    <p data-ar="بدون كلمات مرور. يدخل التاجر برمز لمرة واحدة يصله عبر SMS على رقم جواله المسجل.">No passwords to remember or leak. Vendors sign in with a one-time code sent by SMS to their registered mobile number.</p>
     <div class="mini-dash" aria-hidden="true">
-      <div class="row"><div class="k"><span>Today's sales</span><b>SAR 4,820</b><small>+18%</small></div><div class="k"><span>New orders</span><b>12</b><small>+4</small></div><div class="k"><span>Next payout</span><b>SAR 9,140</b><small>Fri</small></div></div>
+      <div class="row"><div class="k"><span data-ar="مبيعات اليوم">Today’s sales</span><b id="m1"></b><small>+18%</small></div><div class="k"><span data-ar="صافي الأرباح">Net earnings</span><b id="m2"></b><small data-ar="هذا الشهر">this month</small></div><div class="k"><span data-ar="الرصيد المستحق">Balance due</span><b id="m3"></b><small data-ar="التحويل القادم">next payout</small></div></div>
       <div class="mini-bars"><i style="height:40%"></i><i style="height:55%"></i><i style="height:35%"></i><i style="height:70%"></i><i style="height:60%"></i><i style="height:85%"></i><i style="height:100%"></i></div>
     </div>
   </aside>
   <main class="vl-form">
     <div class="vl-box">
-      <a class="back" href="../store/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>Back to marketplace</a>
+      <div class="vl-top"><a class="back" href="../store/"><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg><span data-ar="العودة للمتجر">Back to Mahalli</span></a><button class="lang-btn" id="langB"></button></div>
 
       <form class="vl-step on" id="s1">
         <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
-        <h1>Vendor login</h1>
-        <p>Enter the mobile number linked to your store. We'll text you a 6-digit code.</p>
-        <label class="field"><span style="font-size:13px;font-weight:650">Mobile number</span>
-          <div class="phone-in"><select id="cc" aria-label="Country code"><option>🇸🇦 +966</option><option>🇦🇪 +971</option><option>🇰🇼 +965</option><option>🇶🇦 +974</option><option>🇧🇭 +973</option><option>🇴🇲 +968</option></select><input id="phone" inputmode="tel" placeholder="5X XXX XXXX" value="55 123 4547" required></div></label>
-        <p class="hint">Demo: any number works. The SMS will appear at the top of the screen.</p>
-        <button class="btn btn-primary btn-block" style="height:54px" type="submit" id="sendBtn">Send login code</button>
+        <h1 data-ar="دخول التجار">Vendor login</h1>
+        <p data-ar="أدخل رقم الجوال المسجل لدى محلي. سنرسل لك رمزاً من ٦ أرقام.">Enter the mobile number registered with Mahalli. We’ll text you a 6-digit code.</p>
+        <label class="field"><span style="font-size:13px;font-weight:650" data-ar="رقم الجوال">Mobile number</span>
+          <div class="phone-in" dir="ltr"><select id="cc" aria-label="Country code"><option>🇰🇼 +965</option></select><input id="phone" inputmode="tel" placeholder="XXXX XXXX" value="5544 4471" required></div></label>
+        <p class="hint" data-ar="للتجربة: أي رقم يعمل. ستظهر رسالة SMS أعلى الشاشة.">Demo: any number works. The SMS will appear at the top of the screen.</p>
+        <button class="btn btn-primary btn-block" style="height:54px" type="submit" id="sendBtn" data-ar="أرسل رمز الدخول">Send login code</button>
         <div class="sec-notes">
-          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Codes expire after 5 minutes and work once.</div>
-          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3Z"/></svg>3 attempts per code, with rate limiting against abuse.</div>
-          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Trusted devices stay signed in for 30 days.</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-ar="الرمز صالح ٥ دقائق ولمرة واحدة.">Codes expire after 5 minutes and work once.</span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3Z"/></svg><span data-ar="٣ محاولات لكل رمز، مع حماية من إساءة الاستخدام.">3 attempts per code, with rate limiting against abuse.</span></div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span data-ar="فقط الأرقام التي أضافها فريق محلي يمكنها الدخول.">Only numbers added by the Mahalli team can sign in.</span></div>
         </div>
       </form>
 
       <div class="vl-step" id="s2">
         <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
-        <h1>Enter your code</h1>
-        <p>We sent a 6-digit code by SMS. Tap the message at the top to autofill, or type it in.</p>
-        <div class="sent-to"><span>Sent to <b id="sentTo"></b></span><button type="button" id="changeNo">Change</button></div>
+        <h1 data-ar="أدخل الرمز">Enter your code</h1>
+        <p data-ar="أرسلنا رمزاً من ٦ أرقام. اضغط على الرسالة في الأعلى للتعبئة التلقائية أو اكتبه.">We sent a 6-digit code by SMS. Tap the message at the top to autofill, or type it in.</p>
+        <div class="sent-to"><span><span data-ar="أُرسل إلى">Sent to</span> <b id="sentTo" dir="ltr"></b></span><button type="button" id="changeNo" data-ar="تغيير">Change</button></div>
         <div id="otpBox"></div>
-        <label class="check" style="margin-top:18px"><input type="checkbox" checked> Trust this device for 30 days</label>
+        <label class="check" style="margin-top:18px"><input type="checkbox" checked> <span data-ar="تذكر هذا الجهاز لمدة ٣٠ يوماً">Trust this device for 30 days</span></label>
       </div>
 
       <div class="vl-step success" id="s3">
         <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
-        <h1>Welcome back, Nook & Grain</h1>
-        <p style="color:var(--muted);margin-top:8px">Opening your vendor dashboard…</p>
+        <h1 data-ar="أهلاً بعودتك، دار العود">Welcome back, Dar Al Oud</h1>
+        <p style="color:var(--muted);margin-top:8px" data-ar="جارٍ فتح لوحتك…">Opening your dashboard…</p>
         <div class="loader"><i></i></div>
       </div>
 
-      <p class="reg">New to Souqna? <a href="../sell/">Register as a vendor</a></p>
+      <p class="reg"><span data-ar="لست تاجراً لدى محلي بعد؟">Not a Mahalli vendor yet?</span> <a href="../become-a-vendor/" data-ar="أرسل طلب انضمام">Send us an inquiry</a></p>
     </div>
   </main>
 </div>
@@ -120,17 +123,19 @@
 <script src="../assets/app.js"></script>
 <script>
   const $ = id => document.getElementById(id);
+  $('langB').dataset.lang = AR ? 'en' : 'ar'; $('langB').textContent = AR ? 'English' : 'عربي';
+  const F = finance('dar-al-oud'); $('m1').textContent = money(84.25); $('m2').textContent = money(F.earnings); $('m3').textContent = money(F.outstanding);
   const show = id => document.querySelectorAll('.vl-step').forEach(s => s.classList.toggle('on', s.id === id));
   $('s1').onsubmit = e => {
     e.preventDefault();
     const num = $('phone').value.replace(/\s/g, '');
-    if (num.length < 7) { toast('Please enter a valid mobile number', I.info); return; }
-    $('sendBtn').innerHTML = '<span style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite"></span> Sending code…';
+    if (num.length < 8) { toast(L('Please enter an 8-digit Kuwaiti number', 'أدخل رقماً كويتياً من ٨ أرقام'), I.info); return; }
+    $('sendBtn').innerHTML = `<span style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite"></span> ${L('Sending code…', 'جارٍ الإرسال…')}`;
     setTimeout(() => {
-      $('sentTo').textContent = $('cc').value.split(' ')[1] + ' ' + $('phone').value.replace(/\d(?=\d{2})/g, '•');
+      $('sentTo').textContent = '+965 ' + $('phone').value.replace(/\d(?=\d{2})/g, '•');
       show('s2');
       mountOTP($('otpBox'), { onSuccess: () => { show('s3'); store.set('vendorAuth', true); setTimeout(() => location.href = '../vendor-dashboard/', 1700); } });
-      $('sendBtn').textContent = 'Send login code';
+      $('sendBtn').textContent = L('Send login code', 'أرسل رمز الدخول');
     }, 900);
   };
   $('changeNo').onclick = () => show('s1');

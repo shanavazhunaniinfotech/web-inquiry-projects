@@ -4,50 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Souqna – Checkout</title>
+<title>Mahalli – Checkout</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css">
+<script>try{if(localStorage.getItem('mahalli_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch(e){}</script>
 <style>
   body { background: #fff; }
   .co-head { border-bottom: 1px solid var(--line); }
-  .co-head .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .co-head .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 12px; }
   .co-head .secure { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); font-weight: 600; }
   .co-head .secure svg { width: 18px; height: 18px; color: var(--ok); }
+  .co-head-r { display: flex; gap: 14px; align-items: center; }
   .co { display: grid; grid-template-columns: 1fr 460px; min-height: calc(100vh - 72px); }
-  .co-main { padding: 40px 56px 75px max(28px, calc((100vw - 1280px) / 2 + 28px)); }
-  .co-side { background: var(--bg); border-left: 1px solid var(--line); padding: 40px max(28px, calc((100vw - 1280px) / 2 + 28px)) 75px 40px; }
+  .co-main { padding-block: 40px 75px; padding-inline: max(28px, calc((100vw - 1280px) / 2 + 28px)) 56px; }
+  .co-side { background: var(--bg); border-inline-start: 1px solid var(--line); padding-block: 40px 75px; padding-inline: 40px max(28px, calc((100vw - 1280px) / 2 + 28px)); }
   .co-side-in { position: sticky; top: 24px; }
   .steps { display: flex; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 26px; flex-wrap: wrap; }
   .steps b { color: var(--ink); }
-  .express { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .express { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .express button { height: 50px; border-radius: 12px; font-weight: 800; font-size: 15px; }
-  .ex-apple { background: #000; color: #fff; } .ex-tabby { background: #3bffc1; } .ex-mada { background: #fff; border: 1.5px solid var(--line-2) !important; color: #1b3e8f; }
+  .ex-apple { background: #000; color: #fff; } .ex-knet { background: #fff; border: 1.5px solid var(--line-2) !important; color: #0b4ea2; letter-spacing: .04em; }
   .or { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 12.5px; margin: 22px 0; }
   .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   .co-sec { margin-bottom: 30px; }
-  .co-sec h2 { font-size: 19px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: baseline; }
-  .co-sec h2 a { font-size: 13px; color: var(--brand); font-weight: 600; }
-  .ship-v { border: 1.5px solid var(--line-2); border-radius: 14px; overflow: hidden; margin-bottom: 10px; }
-  .ship-v header { padding: 10px 14px; background: var(--bg); font-size: 13px; font-weight: 650; display: flex; gap: 8px; align-items: center; }
-  .ship-v header i { width: 22px; height: 22px; border-radius: 6px; color: #fff; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 800; }
-  .ship-opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); cursor: pointer; font-size: 14px; }
+  .co-sec h2 { font-size: 19px; margin-bottom: 14px; }
+  .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .ship-box { border: 1.5px solid var(--line-2); border-radius: 14px; overflow: hidden; }
+  .ship-box header { padding: 12px 14px; background: var(--bg); font-size: 13px; font-weight: 650; display: flex; gap: 8px; align-items: center; }
+  .ship-box header svg { width: 18px; height: 18px; color: var(--brand); }
+  .ship-opt { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-top: 1px solid var(--line); cursor: pointer; font-size: 14px; }
   .ship-opt input { accent-color: var(--brand); width: 18px; height: 18px; }
   .ship-opt span { flex: 1; } .ship-opt small { display: block; color: var(--muted); font-size: 12.5px; }
   .pay { border: 1.5px solid var(--line-2); border-radius: 14px; overflow: hidden; }
   .pay label { display: flex; align-items: center; gap: 12px; padding: 15px 16px; border-bottom: 1px solid var(--line); cursor: pointer; font-weight: 600; font-size: 14.5px; }
-  .pay label:last-of-type { border-bottom: 0; }
   .pay label input { accent-color: var(--brand); width: 18px; height: 18px; }
-  .pay-detail .form-grid { gap: 12px; }
-  .pay .logos { margin-left: auto; display: flex; gap: 5px; }
+  .pay .logos { margin-inline-start: auto; display: flex; gap: 5px; }
   .pay .logos span { font-size: 10.5px; font-weight: 800; padding: 4px 7px; border-radius: 5px; background: var(--bg-2); }
   .pay-detail { padding: 16px; background: var(--bg); display: none; border-bottom: 1px solid var(--line); }
+  .pay-detail:last-child { border-bottom: 0; }
   .pay-detail.on { display: grid; gap: 12px; }
   .pay-detail p { font-size: 13.5px; color: var(--muted); }
+  .tap-by { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  .tap-by b { color: var(--ink); background: var(--bg-2); padding: 3px 8px; border-radius: 6px; font-size: 11.5px; }
   .co-item { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 8px 0; }
   .co-item .im { position: relative; }
   .co-item img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); }
-  .co-item .im b { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); color: #fff; font-size: 11.5px; display: grid; place-items: center; }
+  .co-item .im b { position: absolute; top: -7px; inset-inline-end: -7px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); color: #fff; font-size: 11.5px; display: grid; place-items: center; }
   .co-item span { font-size: 14px; font-weight: 600; line-height: 1.3; }
   .co-item small { display: block; color: var(--muted); font-weight: 500; font-size: 12.5px; }
   .co-vgroup { padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -56,7 +59,8 @@
   .disc .input { height: 46px; }
   .tot-row { display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0; }
   .tot-row.big { font-size: 20px; font-weight: 800; padding-top: 14px; margin-top: 8px; border-top: 1px solid var(--line-2); }
-  .tot-row.big small { font-size: 12px; color: var(--muted); font-weight: 500; margin-right: 6px; }
+  .one-del { display: flex; gap: 10px; align-items: center; background: var(--brand-soft); color: var(--brand-2); padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-top: 14px; }
+  .one-del svg { width: 20px; height: 20px; }
   .demo-note { font-size: 12.5px; background: var(--accent-soft); padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; }
   .done { max-width: 720px; margin: 0 auto; padding: 75px 28px; text-align: center; display: none; }
   .done.on { display: block; animation: pop .5s var(--ease); }
@@ -65,116 +69,139 @@
   .done h1 { font-size: 38px; letter-spacing: -.035em; }
   .done h1 em { font-family: var(--serif); font-weight: 400; color: var(--brand); }
   .done > p { color: var(--muted); margin: 10px 0 28px; }
-  .shipments { display: grid; gap: 12px; text-align: left; margin-bottom: 28px; }
-  .shipment { border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; }
-  .shipment i { width: 40px; height: 40px; border-radius: 12px; color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 800; }
-  .shipment div { flex: 1; } .shipment small { color: var(--muted); display: block; font-size: 13px; }
+  .track { border: 1px solid var(--line); border-radius: 20px; padding: 20px; text-align: start; margin-bottom: 18px; }
+  .track-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  .track-steps div { font-size: 12.5px; color: var(--muted); display: grid; gap: 8px; }
+  .track-steps i { height: 5px; border-radius: 5px; background: var(--bg-2); display: block; }
+  .track-steps .on { color: var(--ink); font-weight: 650; } .track-steps .on i { background: var(--brand); }
+  .receipt { display: grid; gap: 6px; text-align: start; border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; margin-bottom: 26px; font-size: 14px; }
+  .receipt div { display: flex; justify-content: space-between; gap: 10px; } .receipt span { color: var(--muted); }
   .done-ctas { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .mob-sum { display: none; }
+  .redirect { position: fixed; inset: 0; z-index: 400; background: rgba(255,255,255,.96); display: none; place-items: center; text-align: center; }
+  .redirect.on { display: grid; }
+  .redirect .spin { width: 46px; height: 46px; border-radius: 50%; border: 4px solid var(--bg-2); border-top-color: #0b4ea2; animation: spin .8s linear infinite; margin: 0 auto 18px; }
+  .redirect b { font-size: 18px; display: block; } .redirect small { color: var(--muted); }
   @media (max-width: 960px) {
     .co { grid-template-columns: 1fr; }
     .co-main { padding: 24px 16px 75px; order: 2; }
-    .co-side { order: 1; padding: 0 16px; border-left: 0; border-bottom: 1px solid var(--line); }
+    .co-side { order: 1; padding: 0 16px; border-inline-start: 0; border-bottom: 1px solid var(--line); }
     .co-side-in { position: static; display: none; padding-bottom: 20px; }
     .co-side-in.open { display: block; }
     .mob-sum { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 16px 0; font-weight: 650; color: var(--brand); font-size: 14px; }
     .mob-sum b { color: var(--ink); font-size: 17px; }
-    .express { grid-template-columns: 1fr; }
+    .co-head .secure span { display: none; }
   }
+  @media (max-width: 760px) { .form-grid.three { grid-template-columns: 1fr 1fr; } .track-steps div { font-size: 11px; } }
 </style>
 </head>
 <body data-root="../" data-screen="checkout" data-cart="off">
-<header class="co-head"><div class="wrap"><a class="brand" href="../store/"><span class="brand-mark">S</span><span>Souqna</span></a><span class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure Shopify checkout</span></div></header>
+<header class="co-head"><div class="wrap"><a class="brand" href="../store/"><span class="brand-mark" data-ar="م">m</span><span data-ar="محلي">Mahalli</span></a><div class="co-head-r"><span class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-ar="دفع آمن عبر Shopify و Tap">Secure checkout · Shopify + Tap</span></span><button class="lang-btn" data-lang="ar" id="langB">عربي</button></div></div></header>
 
 <div class="co" id="coWrap">
   <main class="co-main">
-    <div class="steps"><a href="../store/">Cart</a><span>›</span><b>Information & payment</b><span>›</span><span>Confirmation</span></div>
-    <p class="muted" style="font-size:13px;margin-bottom:10px">Express checkout</p>
-    <div class="express"><button class="ex-apple" data-pay-express> Pay</button><button class="ex-mada" data-pay-express>mada Pay</button><button class="ex-tabby" data-pay-express>tabby</button></div>
-    <div class="or">or pay another way</div>
+    <div class="steps"><a href="../store/" data-ar="السلة">Cart</a><span>›</span><b data-ar="البيانات والدفع">Details & payment</b><span>›</span><span data-ar="التأكيد">Confirmation</span></div>
+    <p class="muted" style="font-size:13px;margin-bottom:10px" data-ar="دفع سريع">Express checkout</p>
+    <div class="express"><button class="ex-apple" data-pay-express="apple">Apple Pay</button><button class="ex-knet" data-pay-express="knet">KNET</button></div>
+    <div class="or" data-ar="أو أكمل بياناتك">or fill in your details</div>
     <form id="coForm">
-      <div class="co-sec"><h2>Contact <a href="../account/">Sign in</a></h2>
-        <div class="form-grid"><div class="field full"><input class="input" type="email" placeholder="Email" value="faisal@example.com" required></div><div class="field full"><input class="input" placeholder="Mobile (for SMS delivery updates)" value="+966 55 123 4567"></div>
-        <label class="check full"><input type="checkbox" checked> Send me order and tracking updates by SMS</label></div></div>
-      <div class="co-sec"><h2>Delivery address</h2>
-        <div class="form-grid"><div class="field"><input class="input" placeholder="First name" value="Faisal"></div><div class="field"><input class="input" placeholder="Last name" value="Al-Harbi"></div>
-          <div class="field full"><input class="input" placeholder="Address" value="King Fahd Road, Al Olaya"></div>
-          <div class="field"><select class="input select"><option>Riyadh</option><option>Jeddah</option><option>Dammam</option><option>Khobar</option></select></div><div class="field"><input class="input" placeholder="Postal code" value="12214"></div></div></div>
-      <div class="co-sec"><h2>Delivery method</h2><p class="muted" style="font-size:13.5px;margin:-6px 0 12px">Your order ships from each vendor separately. Choose a speed per shipment.</p><div id="shipOpts"></div></div>
-      <div class="co-sec"><h2>Payment</h2><p class="muted" style="font-size:13.5px;margin:-6px 0 12px">All transactions are secure and encrypted.</p>
+      <div class="co-sec"><h2 data-ar="التواصل">Contact</h2>
+        <div class="form-grid"><div class="field"><input class="input" placeholder="Mobile" data-ar-ph="رقم الجوال" value="+965 9988 7766" dir="ltr"></div><div class="field"><input class="input" type="email" placeholder="Email (optional)" data-ar-ph="البريد الإلكتروني (اختياري)" value="dana@example.com"></div>
+        <label class="check full"><input type="checkbox" checked> <span data-ar="أرسل لي تحديثات الطلب والتوصيل عبر SMS">Send me order and delivery updates by SMS</span></label></div></div>
+      <div class="co-sec"><h2 data-ar="عنوان التوصيل">Delivery address</h2>
+        <div class="form-grid"><div class="field"><input class="input" placeholder="First name" data-ar-ph="الاسم الأول" value="Dana"></div><div class="field"><input class="input" placeholder="Last name" data-ar-ph="اسم العائلة" value="Al-Sabah"></div>
+          <div class="field full"><select class="input select" id="area"></select></div></div>
+        <div class="form-grid three" style="margin-top:14px"><input class="input" placeholder="Block" data-ar-ph="القطعة" value="7"><input class="input" placeholder="Street" data-ar-ph="الشارع" value="Salem Al Mubarak St"><input class="input" placeholder="House / building" data-ar-ph="المنزل / المبنى" value="14"></div>
+        <div class="form-grid" style="margin-top:14px"><input class="input" placeholder="Avenue (optional)" data-ar-ph="الجادة (اختياري)"><input class="input" placeholder="Floor / apartment (optional)" data-ar-ph="الدور / الشقة (اختياري)"></div></div>
+      <div class="co-sec"><h2 data-ar="طريقة التوصيل">Delivery</h2><div class="ship-box"><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg><span id="shipHead"></span></header><div id="shipOpts"></div></div></div>
+      <div class="co-sec"><h2 data-ar="الدفع">Payment</h2>
         <div class="pay" id="pay">
-          <label><input type="radio" name="pay" value="card" checked> Credit / debit card<span class="logos"><span>VISA</span><span>MC</span><span>mada</span></span></label>
-          <div class="pay-detail on" data-pd="card"><input class="input" placeholder="Card number" value="4242 4242 4242 4242"><div class="form-grid"><input class="input" placeholder="MM / YY" value="12 / 28"><input class="input" placeholder="CVC" value="123"></div><input class="input" placeholder="Name on card" value="Faisal Al-Harbi"></div>
-          <label><input type="radio" name="pay" value="apple"> Apple Pay<span class="logos"><span> Pay</span></span></label>
-          <div class="pay-detail" data-pd="apple"><p>You'll confirm with Face ID after clicking “Pay now”.</p></div>
-          <label><input type="radio" name="pay" value="tabby"> Pay in 4 with tabby<span class="logos"><span>tabby</span></span></label>
-          <div class="pay-detail" data-pd="tabby"><p>4 interest-free payments. No fees.</p></div>
-          <label><input type="radio" name="pay" value="cod"> Cash on delivery</label>
-          <div class="pay-detail" data-pd="cod"><p>Pay the courier when each vendor's parcel arrives. SAR 10 COD fee.</p></div>
+          <label><input type="radio" name="pay" value="knet" checked> KNET<span class="logos"><span>KNET</span></span></label>
+          <div class="pay-detail on" data-pd="knet"><p data-ar="ستنتقل إلى صفحة KNET الآمنة لإتمام الدفع، ثم تعود إلى محلي تلقائياً.">You’ll go to the secure KNET page to pay, then come straight back to Mahalli.</p></div>
+          <label><input type="radio" name="pay" value="card"> <span data-ar="بطاقة ائتمان / خصم">Credit / debit card</span><span class="logos"><span>VISA</span><span>MC</span></span></label>
+          <div class="pay-detail" data-pd="card"><input class="input" placeholder="Card number" data-ar-ph="رقم البطاقة" value="4242 4242 4242 4242" dir="ltr"><div class="form-grid"><input class="input" placeholder="MM / YY" value="12 / 28" dir="ltr"><input class="input" placeholder="CVV" value="123" dir="ltr"></div></div>
+          <label><input type="radio" name="pay" value="apple"> Apple Pay<span class="logos"><span>Apple Pay</span></span></label>
+          <div class="pay-detail" data-pd="apple"><p data-ar="ستؤكد الدفع عبر Face ID بعد الضغط على «ادفع الآن».">You’ll confirm with Face ID after tapping “Pay now”.</p></div>
         </div>
-        <p class="muted" style="font-size:12.5px;margin-top:10px">Payment methods are set up in Shopify Payments or your chosen gateway (e.g. HyperPay, Tap, PayTabs, Checkout.com).</p></div>
-      <button class="btn btn-primary btn-block" style="height:56px;font-size:16px" type="submit" id="payBtn">Pay now</button>
+        <div class="tap-by"><b>Tap</b><span data-ar="الدفع عبر Tap Payments داخل صفحة الدفع في Shopify. جميع العمليات مشفّرة.">Payments by Tap Payments inside Shopify checkout. All transactions are encrypted.</span></div></div>
+      <button class="btn btn-primary btn-block" style="height:56px;font-size:16px" type="submit" id="payBtn"></button>
     </form>
   </main>
   <aside class="co-side">
-    <button class="mob-sum" id="mobSum" type="button"><span>Show order summary ▾</span><b id="mobTot"></b></button>
+    <button class="mob-sum" id="mobSum" type="button"><span data-ar="عرض ملخص الطلب ▾">Show order summary ▾</span><b id="mobTot"></b></button>
     <div class="co-side-in" id="sideIn"></div>
   </aside>
 </div>
 
 <section class="done" id="done"></section>
+<div class="redirect" id="redirect"><div><div class="spin"></div><b id="redirTitle"></b><small id="redirSub"></small></div></div>
 
 <script src="../assets/data.js"></script>
 <script src="../assets/app.js"></script>
 <script>
   const $ = id => document.getElementById(id);
+  $('langB').dataset.lang = AR ? 'en' : 'ar'; $('langB').textContent = AR ? 'English' : 'عربي';
+  const AREAS = [['Salmiya', 'السالمية'], ['Hawally', 'حولي'], ['Jabriya', 'الجابرية'], ['Kuwait City', 'مدينة الكويت'], ['Mishref', 'مشرف'], ['Surra', 'السرة'], ['Fintas', 'الفنطاس'], ['Jahra', 'الجهراء']];
+  $('area').innerHTML = `<option value="">${L('Area', 'المنطقة')}</option>` + AREAS.map((a, i) => `<option ${i ? '' : 'selected'}>${L(a[0], a[1])}</option>`).join('');
   let demo = false;
-  if (!Cart.items.length) { Cart.items = [{ id: 'over-ear', qty: 1 }, { id: 'glow-serum', qty: 2 }, { id: 'single-origin', qty: 1 }]; Cart.save(); demo = true; }
-  const ship = {};
-  function groups() { const g = {}; Cart.items.forEach(i => { const p = productById(i.id); (g[p.vendor] = g[p.vendor] || []).push({ ...i, p }); }); return g; }
-  function draw() {
-    const g = groups(); const sub = Cart.subtotal();
-    $('shipOpts').innerHTML = Object.keys(g).map(vid => { const v = vendorById(vid); ship[vid] = ship[vid] || 'std'; const vsub = g[vid].reduce((a, l) => a + l.p.price * l.qty, 0);
-      return `<div class="ship-v"><header><i style="background:${v.color}">${v.name[0]}</i>Shipment from ${v.name} · ${g[vid].reduce((a, l) => a + l.qty, 0)} item(s)</header>
-        <label class="ship-opt"><input type="radio" name="s-${vid}" value="std" ${ship[vid] === 'std' ? 'checked' : ''} data-ship="${vid}"><span>Standard<small>2–4 business days</small></span><b>${sub >= FREE_SHIP ? 'Free' : 'SAR 19'}</b></label>
-        <label class="ship-opt"><input type="radio" name="s-${vid}" value="exp" ${ship[vid] === 'exp' ? 'checked' : ''} data-ship="${vid}"><span>Express<small>Next day in ${v.city}</small></span><b>SAR 35</b></label></div>`; }).join('');
-    const shipCost = Object.keys(g).reduce((a, vid) => a + (ship[vid] === 'exp' ? 35 : sub >= FREE_SHIP ? 0 : 19), 0);
-    const disc = window._disc ? Math.round(sub * .1) : 0;
-    const total = sub + shipCost - disc;
-    $('mobTot').textContent = money(total);
-    $('sideIn').innerHTML = (demo ? `<div class="demo-note">Demo: sample items from 3 vendors were added so you can see a multi-vendor order.</div>` : '') +
-      Object.entries(g).map(([vid, ls]) => `<div class="co-vgroup"><h6>${vendorById(vid).name}</h6>${ls.map(l => `<div class="co-item"><div class="im"><img src="${IMG(l.p.img, 140, 140)}" alt=""><b>${l.qty}</b></div><span>${l.p.name}<small>Sold by ${vendorById(vid).name}</small></span><b>${money(l.p.price * l.qty)}</b></div>`).join('')}</div>`).join('') +
-      `<div class="disc"><input class="input" id="code" placeholder="Discount code (try WELCOME10)"><button class="btn btn-ghost" id="applyCode" type="button">Apply</button></div>
-      <div class="tot-row"><span>Subtotal · ${Cart.count()} items</span><b>${money(sub)}</b></div>
-      ${disc ? `<div class="tot-row" style="color:var(--ok)"><span>WELCOME10</span><b>− ${money(disc)}</b></div>` : ''}
-      <div class="tot-row"><span>Delivery · ${Object.keys(g).length} shipments</span><b>${shipCost ? money(shipCost) : 'Free'}</b></div>
-      <div class="tot-row big"><span>Total</span><span><small>SAR · incl. ${money(total * .15 / 1.15)} VAT</small>${money(total)}</span></div>`;
-    $('payBtn').textContent = `Pay now · ${money(total)}`;
-    $('applyCode').onclick = () => { if ($('code').value.trim().toUpperCase() === 'WELCOME10') { window._disc = true; toast('Discount applied: 10% off'); draw(); } else toast('Try the code WELCOME10', I.info); };
-    return total;
+  if (!Cart.live().length) { Cart.items = ['royal-oud', 'single-origin', 'stone-mug'].filter(id => isLive(productById(id).vendor)).map((id, i) => ({ id, qty: i === 1 ? 2 : 1 })); if (!Cart.items.length) Cart.items = [{ id: liveProducts()[0].id, qty: 1 }]; Cart.save(); demo = true; }
+  let ship = 'std', disc = false;
+  function groups() { const g = {}; Cart.live().forEach(i => { const p = productById(i.id); (g[p.vendor] = g[p.vendor] || []).push({ ...i, p }); }); return g; }
+  function totals() {
+    const sub = Cart.subtotal();
+    const shipCost = ship === 'exp' ? 2.5 : sub >= FREE_SHIP ? 0 : DELIVERY;
+    const d = disc ? Math.round(sub * 10) / 100 : 0;
+    return { sub, shipCost, d, total: sub + shipCost - d };
   }
-  draw();
+  function draw() {
+    const g = groups(), t = totals(), n = Object.keys(g).length;
+    $('shipHead').textContent = L(`One delivery from the Mahalli warehouse · ${n} boutique${n > 1 ? 's' : ''}`, `توصيلة واحدة من مستودع محلي · ${n} بوتيك`);
+    $('shipOpts').innerHTML = `
+      <label class="ship-opt"><input type="radio" name="ship" value="std" ${ship === 'std' ? 'checked' : ''}><span>${L('Next day', 'اليوم التالي')}<small>${L('Delivered tomorrow, 9am–9pm', 'التوصيل غداً من ٩ص إلى ٩م')}</small></span><b>${t.sub >= FREE_SHIP ? L('Free', 'مجاني') : money(DELIVERY)}</b></label>
+      <label class="ship-opt"><input type="radio" name="ship" value="exp" ${ship === 'exp' ? 'checked' : ''}><span>${L('Same day', 'نفس اليوم')}<small>${L('Order before 2pm', 'للطلبات قبل ٢ ظهراً')}</small></span><b>${money(2.5)}</b></label>`;
+    $('sideIn').innerHTML = `${demo ? `<div class="demo-note">${L('Sample items were added so you can try the checkout.', 'أضفنا منتجات تجريبية لتجربة الدفع.')}</div>` : ''}
+      ${Object.entries(g).map(([vid, ls]) => `<div class="co-vgroup"><h6>${L('From', 'من')} ${nm(vendorById(vid))}</h6>${ls.map(l => `<div class="co-item"><div class="im"><img src="${IMG(l.p.img, 140, 140)}" alt=""><b>${l.qty}</b></div><span>${nm(l.p)}</span><b>${money(l.p.price * l.qty)}</b></div>`).join('')}</div>`).join('')}
+      <div class="disc"><input class="input" id="code" placeholder="${L('Discount code (try MAHALLI10)', 'كود الخصم (جرّب MAHALLI10)')}" value="${disc ? 'MAHALLI10' : ''}"><button class="btn btn-ghost" type="button" id="applyCode">${L('Apply', 'تطبيق')}</button></div>
+      <div class="tot-row"><span>${L('Subtotal', 'المجموع الفرعي')}</span><b>${money(t.sub)}</b></div>
+      ${t.d ? `<div class="tot-row" style="color:var(--ok)"><span>${L('Discount MAHALLI10', 'خصم MAHALLI10')}</span><b>− ${money(t.d)}</b></div>` : ''}
+      <div class="tot-row"><span>${L('Delivery', 'التوصيل')}</span><b>${t.shipCost ? money(t.shipCost) : L('Free', 'مجاني')}</b></div>
+      <div class="tot-row big"><span>${L('Total', 'الإجمالي')}</span><span>${money(t.total)}</span></div>
+      <div class="one-del">${I.truck}<span>${L('Everything is packed together and delivered in one parcel.', 'يُغلّف كل شيء معاً ويُوصّل في شحنة واحدة.')}</span></div>`;
+    $('mobTot').textContent = money(t.total);
+    $('payBtn').innerHTML = `${I.lock} ${L('Pay now', 'ادفع الآن')} · ${money(t.total)}`;
+    $('applyCode').onclick = () => { if ($('code').value.trim().toUpperCase() === 'MAHALLI10') { disc = true; toast(L('10% discount applied', 'تم تطبيق خصم ١٠٪')); } else toast(L('Code not recognised', 'الكود غير صحيح'), I.info); draw(); };
+  }
   document.addEventListener('change', e => {
-    if (e.target.dataset.ship) { ship[e.target.dataset.ship] = e.target.value; draw(); }
-    if (e.target.name === 'pay') document.querySelectorAll('.pay-detail').forEach(d => d.classList.toggle('on', d.dataset.pd === e.target.value));
+    if (e.target.name === 'ship') { ship = e.target.value; draw(); }
+    if (e.target.name === 'pay') document.querySelectorAll('[data-pd]').forEach(d => d.classList.toggle('on', d.dataset.pd === e.target.value));
   });
   $('mobSum').onclick = () => $('sideIn').classList.toggle('open');
-  function placeOrder() {
-    const g = groups(), total = draw(), no = 1000 + Math.floor(Math.random() * 8999);
-    $('payBtn').innerHTML = '<span style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite"></span> Processing…';
-    setTimeout(() => {
-      store.set('lastOrder', { no, total, date: new Date().toISOString(), lines: Cart.items, vendors: Object.keys(g) });
+  function finish(method) {
+    const g = groups(), t = totals();
+    const m = method || document.querySelector('[name=pay]:checked').value;
+    const mName = { knet: 'KNET', card: 'Visa •••• 4242', apple: 'Apple Pay' }[m];
+    const go = () => {
+      $('redirect').classList.remove('on');
       $('coWrap').style.display = 'none';
-      $('done').innerHTML = `<div class="ok">${I.check}</div><span class="eyebrow">Order #SQ-${no} confirmed</span><h1 style="margin-top:10px">Thank you, <em>Faisal!</em></h1>
-        <p>We've charged ${money(total)} once. Your order was split into ${Object.keys(g).length} shipments and each vendor has been notified in their dashboard.</p>
-        <div class="shipments">${Object.keys(g).map((vid, i) => { const v = vendorById(vid); return `<div class="shipment"><i style="background:${v.color}">${v.name[0]}</i><div><b>${v.name}</b><small>${g[vid].map(l => l.p.name).join(', ')}</small></div><span class="tag ${i ? 'warn' : 'info'}">${i ? 'Awaiting vendor' : 'Accepted'}</span></div>`; }).join('')}</div>
-        <div class="done-ctas"><a class="btn btn-dark" href="../account/">Track my order</a><a class="btn btn-ghost" href="../store/">Continue shopping</a><a class="btn btn-ghost" href="../vendor-dashboard/">See it in the vendor dashboard</a></div>`;
       $('done').classList.add('on');
-      Cart.items = []; Cart.save(); window.scrollTo(0, 0);
-    }, 1300);
+      $('done').innerHTML = `<div class="ok">${I.check}</div><h1>${L('Thank you, Dana. <em>Order confirmed.</em>', 'شكراً دانة. <em>تم تأكيد طلبك.</em>')}</h1>
+        <p>${L(`Order <b>#MH-2041</b> · ${money(t.total)} paid with ${mName}. We’ve sent the details by SMS.`, `الطلب <b>#MH-2041</b> · تم دفع ${money(t.total)} عبر ${mName}. أرسلنا التفاصيل عبر SMS.`)}</p>
+        <div class="track"><b>${ship === 'exp' ? L('Arriving today', 'يصل اليوم') : L('Arriving tomorrow', 'يصل غداً')} · ${L(AREAS[0][0], AREAS[0][1])}</b><div class="muted" style="font-size:13.5px">${L(`One delivery with items from ${Object.keys(g).length} boutique(s), packed at the Mahalli warehouse.`, `توصيلة واحدة تضم منتجات من ${Object.keys(g).length} بوتيك، مغلفة في مستودع محلي.`)}</div>
+          <div class="track-steps"><div class="on"><i></i>${L('Confirmed', 'تم التأكيد')}</div><div><i></i>${L('Packing', 'التغليف')}</div><div><i></i>${L('Out for delivery', 'في الطريق')}</div><div><i></i>${L('Delivered', 'تم التوصيل')}</div></div></div>
+        <div class="receipt"><div><span>${L('Payment', 'الدفع')}</span><b>${mName} · Tap</b></div><div><span>${L('Tap reference', 'مرجع Tap')}</span><b dir="ltr">chg_TS0412K2041</b></div><div><span>${L('Items', 'المنتجات')}</span><b>${Cart.count()}</b></div></div>
+        <div class="done-ctas"><a class="btn btn-dark" href="../store/">${L('Continue shopping', 'متابعة التسوق')}</a><a class="btn btn-ghost" href="../vendor-dashboard/">${L('See it in the vendor dashboard', 'شاهده في لوحة التاجر')}</a></div>`;
+      window.scrollTo(0, 0);
+      Cart.items = []; Cart.save();
+    };
+    if (m === 'knet') {
+      $('redirTitle').textContent = L('Taking you to KNET…', 'جارٍ التحويل إلى KNET…');
+      $('redirSub').textContent = L('Secure payment page by Tap Payments', 'صفحة دفع آمنة من Tap Payments');
+      $('redirect').classList.add('on'); setTimeout(go, 1500);
+    } else go();
   }
-  $('coForm').onsubmit = e => { e.preventDefault(); placeOrder(); };
-  document.querySelectorAll('[data-pay-express]').forEach(b => b.onclick = placeOrder);
+  $('coForm').onsubmit = e => { e.preventDefault(); finish(); };
+  document.querySelectorAll('[data-pay-express]').forEach(b => b.onclick = () => finish(b.dataset.payExpress));
+  draw();
 </script>
 </body>
 </html>

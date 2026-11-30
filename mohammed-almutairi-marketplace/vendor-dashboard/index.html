@@ -4,231 +4,291 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Souqna Vendor Dashboard – Nook & Grain</title>
+<title>Mahalli – Vendor Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css">
+<script>try{if(localStorage.getItem('mahalli_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch(e){}</script>
 <style>
-  .alert { display: flex; gap: 12px; align-items: center; padding: 14px 18px; border-radius: 14px; background: var(--accent-soft); font-size: 14px; margin-bottom: 20px; flex-wrap: wrap; }
-  .alert b { font-weight: 700; } .alert .btn { margin-left: auto; }
-  .otp-chip { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 650; color: #137a50; background: #e1f4ea; padding: 5px 10px; border-radius: 99px; }
-  .otp-chip svg { width: 14px; height: 14px; }
-  .stock-ctl { display: inline-flex; align-items: center; gap: 4px; }
-  .stock-ctl button { width: 30px; height: 30px; border-radius: 8px; border: 1.5px solid var(--line-2); font-weight: 700; }
-  .stock-ctl input { width: 56px; height: 30px; text-align: center; border: 1.5px solid var(--line-2); border-radius: 8px; font-weight: 700; }
-  .ord-items { display: flex; gap: -6px; }
-  .ord-items img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; border: 2px solid #fff; margin-left: -8px; }
-  .ord-items img:first-child { margin-left: 0; }
-  .earn-break { display: grid; gap: 0; }
-  .earn-break div { display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
-  .earn-break div:last-child { border: 0; font-weight: 800; font-size: 16px; }
+  .sub-banner { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 16px; font-size: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+  .sub-banner .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+  .sub-banner .ic svg { width: 20px; height: 20px; }
+  .sub-banner .tx { flex: 1; min-width: 220px; }
+  .sub-banner b { display: block; font-size: 15px; }
+  .sub-banner.warn { background: var(--accent-soft); } .sub-banner.warn .ic { background: #f6dcae; color: #8a560b; }
+  .sub-banner.bad { background: #fbe4e2; } .sub-banner.bad .ic { background: #f4c3be; color: #9b2c24; }
+  .sub-banner.ok { background: var(--brand-soft); } .sub-banner.ok .ic { background: #c5e6db; color: var(--brand-2); }
+  .ro-note { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); background: var(--bg); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
+  .ro-note svg { width: 16px; height: 16px; color: var(--brand); }
+  .earn-break { display: grid; }
+  .earn-break div { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .earn-break div.neg b { color: var(--rose); }
+  .earn-break div.tot { font-weight: 800; font-size: 16px; border-bottom: 0; }
+  .earn-break div.due { background: var(--brand-soft); border-radius: 12px; padding: 12px 14px; border: 0; margin-top: 6px; font-weight: 800; color: var(--brand-2); }
   .payout-card { background: var(--ink); color: #fff; border-radius: var(--r); padding: 22px; position: relative; overflow: hidden; }
-  .payout-card::after { content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(14,107,90,.7), transparent 65%); right: -80px; top: -90px; }
+  .payout-card::after { content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(14,107,90,.7), transparent 65%); inset-inline-end: -80px; top: -90px; }
   .payout-card > * { position: relative; z-index: 1; }
   .payout-card span { color: #b9bccb; font-size: 13px; }
-  .payout-card b { display: block; font-size: 34px; letter-spacing: -.03em; margin: 6px 0; }
-  .sf-prev { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); }
-  .sf-prev .bn { height: 110px; background-size: cover; background-position: center; }
-  .sf-prev .bd { padding: 0 18px 18px; }
-  .sf-prev .lg { width: 58px; height: 58px; border-radius: 16px; margin-top: -29px; border: 4px solid #fff; display: grid; place-items: center; color: #fff; font-weight: 800; }
+  .payout-card b { display: block; font-size: 32px; letter-spacing: -.03em; margin: 6px 0; }
+  .payout-card small { color: #b9bccb; font-size: 12.5px; }
+  .sub-hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .sub-card { border-radius: var(--r); padding: 24px; background: var(--card); border: 1px solid var(--line); }
+  .sub-card h2 { font-size: 26px; letter-spacing: -.02em; margin: 10px 0 6px; }
+  .sub-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0 20px; }
+  .sub-meta div { background: var(--bg); border-radius: 12px; padding: 12px; }
+  .sub-meta span { font-size: 12px; color: var(--muted); display: block; }
+  .sub-meta b { font-size: 15px; }
+  .meter { height: 8px; border-radius: 9px; background: var(--bg-2); overflow: hidden; margin-top: 6px; }
+  .meter i { display: block; height: 100%; border-radius: 9px; background: var(--brand); }
+  .keeps { display: grid; gap: 10px; }
+  .keeps div { display: flex; gap: 10px; font-size: 14px; align-items: flex-start; }
+  .keeps svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+  .keeps .y svg { color: var(--ok); } .keeps .n svg { color: var(--rose); }
+  .pm { display: grid; gap: 10px; margin: 16px 0; }
+  .pm label { display: flex; gap: 12px; align-items: center; border: 1.5px solid var(--line-2); border-radius: 14px; padding: 14px; cursor: pointer; font-size: 14px; }
+  .pm label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+  .pm input { accent-color: var(--brand); width: 18px; height: 18px; }
+  .pm span { flex: 1; } .pm small { display: block; color: var(--muted); font-size: 12.5px; }
+  .pm em { font-style: normal; font-size: 11px; font-weight: 800; background: var(--bg-2); padding: 4px 7px; border-radius: 6px; }
+  .pay-sum { background: var(--bg); border-radius: 14px; padding: 14px 16px; display: grid; gap: 6px; font-size: 14px; }
+  .pay-sum div { display: flex; justify-content: space-between; }
+  .renew-ok { text-align: center; padding: 10px 0; }
+  .renew-ok .ok { width: 74px; height: 74px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; margin: 0 auto 14px; }
+  .renew-ok .ok svg { width: 34px; height: 34px; }
+  .sup-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 20px; }
+  .sup-opt { display: flex; gap: 12px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; }
+  .sup-opt .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); }
+  .sup-opt .ic svg { width: 19px; height: 19px; }
+  .sup-opt small { display: block; color: var(--muted); font-size: 12.5px; }
   .mob-top-btn { display: none; }
-  @media (max-width: 960px) { .mob-top-btn { display: inline-flex; } .dash-top .sub { display: none; } .otp-chip span { display: none; } }
-  @media (max-width: 760px) { .dash-top h1 { font-size: 18px; } .card { padding: 16px; } .tbl-wrap { margin: 0 -16px; padding: 0 16px; } }
+  .dash-side .lang-btn { margin: 0 8px 10px; }
+  .num { font-variant-numeric: tabular-nums; }
+  @media (max-width: 1180px) { .sub-hero { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .mob-top-btn { display: inline-flex; } .dash-top .sub { display: none; } .sup-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .dash-top h1 { font-size: 18px; } .card { padding: 16px; } .tbl-wrap { margin: 0 -16px; padding: 0 16px; } .sub-meta { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body data-root="../" data-screen="vendor-dashboard" data-cart="off" class="has-bnav">
 <div class="dash">
   <aside class="dash-side">
-    <a class="brand" href="../store/"><span class="brand-mark">S</span><span>Souqna</span> <small>Vendor</small></a>
-    <div class="dash-store"><i style="background:#7a5a3a">NG</i><div><b>Nook & Grain</b><small>Store live</small></div></div>
-    <div id="sideNav"></div>
-    <div class="dash-side-foot"><a class="dnav" href="../vendor/?v=nook-grain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>View my storefront</a><a class="dnav" href="../vendor-login/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Sign out</a></div>
+    <a class="brand" href="../store/"><span class="brand-mark" data-ar="م">m</span><span data-ar="محلي">Mahalli</span> <small data-ar="تاجر">Vendor</small></a>
+    <div class="dash-store" id="dashStore"></div>
+    <nav id="sideNav"></nav>
+    <div class="dash-side-foot"><span id="sideLang"></span><a class="dnav" id="viewB" href="../boutique/?v=dar-al-oud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg><span data-ar="عرض البوتيك">View my boutique</span></a><a class="dnav" href="../vendor-login/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span data-ar="تسجيل الخروج">Sign out</span></a></div>
   </aside>
   <div class="dash-main">
     <header class="dash-top">
-      <div><h1 id="pTitle">Overview</h1><div class="sub">Welcome back, Hana · Thursday, 26 Nov</div></div>
-      <div class="dash-top-r"><span class="otp-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Signed in with SMS OTP</span></span><a class="btn btn-ghost btn-sm mob-top-btn" href="../vendor/?v=nook-grain">Store</a><span class="avatar">H</span></div>
+      <div><h1 id="pTitle"></h1><div class="sub" id="pSub"></div></div>
+      <div class="dash-top-r">
+        <button class="lang-btn mob-top-btn" id="mobLang"></button>
+        <button class="btn btn-ghost btn-sm" data-goto="support" id="helpBtn"></button>
+        <span class="avatar" id="av"></span>
+      </div>
     </header>
-    <div class="dash-body">
-
-      <section class="dpanel on" id="p-overview">
-        <div class="alert"><span>⚠️</span><span><b>2 products are low on stock</b> and 3 new orders need accepting.</span><button class="btn btn-dark btn-sm" data-goto="orders">Review orders</button></div>
-        <div class="kpis">
-          <div class="kpi"><span>Sales (30 days)</span><b>SAR 48,210</b><small>▲ 18.4% vs last month</small></div>
-          <div class="kpi"><span>Orders</span><b>126</b><small>▲ 12 this week</small></div>
-          <div class="kpi"><span>Store visits</span><b>9,842</b><small>▲ 6.1%</small></div>
-          <div class="kpi"><span>Conversion</span><b>3.2%</b><small class="down">▼ 0.2 pts</small></div>
-        </div>
-        <div class="dgrid">
-          <div class="card"><div class="card-head"><div><h3>Sales</h3><p id="chartSub">Last 7 days · SAR</p></div><div class="seg" id="rangeSeg"><button class="on" data-r="7">7 days</button><button data-r="12">12 months</button></div></div><div class="bars" id="bars"></div></div>
-          <div class="card"><div class="card-head"><h3>Top products</h3></div><div class="list" id="topList"></div></div>
-        </div>
-        <div class="dgrid-2">
-          <div class="card"><div class="card-head"><h3>Recent orders</h3><button class="btn btn-ghost btn-sm" data-goto="orders">All orders</button></div><div class="list" id="recent"></div></div>
-          <div class="card"><div class="card-head"><h3>Notifications</h3></div><div class="list">
-            <div class="list-row"><span class="grow">SMS me when a new order arrives<small>Sent to +966 •• ••• 4547</small></span><label class="switch"><input type="checkbox" checked><span></span></label></div>
-            <div class="list-row"><span class="grow">Low stock alerts<small>When stock drops below 5</small></span><label class="switch"><input type="checkbox" checked><span></span></label></div>
-            <div class="list-row"><span class="grow">Payout confirmations<small>Email + SMS</small></span><label class="switch"><input type="checkbox" checked><span></span></label></div>
-            <div class="list-row"><span class="grow">Customer messages<small>Reply within 24h to keep your rating</small></span><label class="switch"><input type="checkbox"><span></span></label></div>
-          </div></div>
-        </div>
-      </section>
-
-      <section class="dpanel" id="p-products">
-        <div class="card"><div class="card-head"><div><h3>Products</h3><p>Listed on your storefront and in marketplace search. Synced to Shopify.</p></div><button class="btn btn-primary btn-sm" id="addProd">+ Add product</button></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Sales</th><th>Visible</th><th></th></tr></thead><tbody id="prodRows"></tbody></table></div></div>
-      </section>
-
-      <section class="dpanel" id="p-inventory">
-        <div class="kpis"><div class="kpi"><span>SKUs</span><b id="invSku">6</b></div><div class="kpi"><span>Units in stock</span><b id="invUnits"></b></div><div class="kpi"><span>Low stock</span><b id="invLow" style="color:var(--warn)"></b></div><div class="kpi"><span>Out of stock</span><b>0</b></div></div>
-        <div class="card"><div class="card-head"><div><h3>Inventory</h3><p>Adjust stock. Changes update the storefront instantly.</p></div><button class="btn btn-dark btn-sm" data-toast="Inventory saved and synced">Save changes</button></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>SKU</th><th>Status</th><th>In stock</th></tr></thead><tbody id="invRows"></tbody></table></div></div>
-      </section>
-
-      <section class="dpanel" id="p-orders">
-        <div class="card"><div class="card-head"><div><h3>Orders</h3><p>Only the items customers bought from your store. Shopify handles payment.</p></div><div class="seg" id="ordSeg"></div></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody id="ordRows"></tbody></table></div></div>
-      </section>
-
-      <section class="dpanel" id="p-earnings">
-        <div class="dgrid">
-          <div class="card"><div class="card-head"><div><h3>Payout history</h3><p>Weekly payouts to Al Rajhi Bank •••• 7519</p></div><button class="btn btn-ghost btn-sm" data-toast="Statement downloaded (CSV)">Download statement</button></div>
-            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Period</th><th>Gross sales</th><th>Commission (12%)</th><th>Net payout</th><th>Status</th></tr></thead><tbody id="payRows"></tbody></table></div></div>
-          <div style="display:grid;gap:20px;align-content:start">
-            <div class="payout-card"><span>Next payout · Sunday 29 Nov</span><b>SAR 9,140</b><span>From 23 delivered orders</span></div>
-            <div class="card"><div class="card-head"><h3>How an order pays out</h3></div><div class="earn-break"><div><span>Order #SQ-1042 (your items)</span><b>SAR 3,490</b></div><div><span>Marketplace commission 12%</span><b style="color:var(--rose)">− SAR 419</b></div><div><span>Payment processing (paid by marketplace)</span><b>SAR 0</b></div><div><span>Your payout</span><b>SAR 3,071</b></div></div></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="dpanel" id="p-storefront">
-        <div class="dgrid">
-          <div class="card"><div class="card-head"><div><h3>Storefront settings</h3><p>Customise how your store looks to customers.</p></div></div>
-            <div class="form-grid"><div class="field full"><label>Store name</label><input class="input" value="Nook & Grain"></div><div class="field full"><label>Tagline</label><input class="input" id="sfTag" value="Slow-made furniture and ceramics for calm homes."></div>
-              <div class="field"><label>Store URL</label><input class="input" value="souqna.com/vendors/nook-grain"></div><div class="field"><label>Ships from</label><input class="input" value="Riyadh"></div>
-              <div class="field full"><label>Banner image</label><div class="dropzone"><b>Replace banner</b> · recommended 1800 × 500</div></div>
-              <div class="field full"><label>Return policy</label><textarea class="input">14-day returns on unused items. Large furniture collected by our team.</textarea></div></div>
-            <button class="btn btn-primary" style="margin-top:16px" data-toast="Storefront updated">Save storefront</button></div>
-          <div class="card"><div class="card-head"><h3>Preview</h3><a class="btn btn-ghost btn-sm" href="../vendor/?v=nook-grain">Open live</a></div>
-            <div class="sf-prev"><div class="bn" style="background-image:url(https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=800&q=70&auto=format&fit=crop)"></div><div class="bd"><div class="lg" style="background:#7a5a3a">NG</div><b style="display:block;margin-top:10px">Nook & Grain</b><p class="muted" id="sfPrevTag" style="font-size:13px">Slow-made furniture and ceramics for calm homes.</p></div></div></div>
-        </div>
-      </section>
-    </div>
+    <div class="dash-body" id="body"></div>
   </div>
 </div>
 <nav class="dash-bnav" id="bnav"></nav>
 
-<div class="modal" id="modal"><div class="modal-box">
-  <div class="modal-head"><h3 id="mTitle">Add product</h3><button class="icon-btn" data-close-modal>✕</button></div>
-  <form id="mForm"><div class="form-grid">
-    <div class="field full"><label>Product title</label><input class="input" id="mName" value="Linen Cushion Cover, Sand" required></div>
-    <div class="field"><label>Price (SAR)</label><input class="input" id="mPrice" type="number" value="129" required></div>
-    <div class="field"><label>Compare-at price</label><input class="input" type="number" placeholder="Optional"></div>
-    <div class="field"><label>Stock</label><input class="input" id="mStock" type="number" value="40"></div>
-    <div class="field"><label>Category</label><select class="input select"><option>Home & Living</option></select></div>
-    <div class="field full"><label>Images</label><div class="dropzone"><b>Upload images</b> or drag & drop · up to 8</div></div>
-    <div class="field full"><label>Description</label><textarea class="input">Stonewashed linen cover with hidden zip. 50 × 50 cm.</textarea></div>
-  </div><div class="wnav" style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px"><button type="button" class="btn btn-ghost" data-close-modal>Cancel</button><button class="btn btn-primary" type="submit" id="mSubmit">Publish product</button></div></form>
-</div></div>
+<div class="modal" id="renewModal"><div class="modal-box" id="renewBox"></div></div>
 
 <script src="../assets/data.js"></script>
 <script src="../assets/app.js"></script>
 <script>
+  const VID = (vendorById(new URLSearchParams(location.search).get('v')) || vendorById('dar-al-oud')).id;
+  const v = vendorById(VID);
   const $ = id => document.getElementById(id);
+  const ic = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z"/></svg>',
+    box: I.box,
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg>',
+    wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 14.5h2"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>',
+    alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4M12 17h.01"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/></svg>'
+  };
   const NAV = [
-    ['overview', 'Overview', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z"/></svg>'],
-    ['products', 'Products', I.grid],
-    ['inventory', 'Inventory', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>'],
-    ['orders', 'Orders', I.bag],
-    ['earnings', 'Earnings & payouts', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>'],
-    ['storefront', 'Storefront', I.store]
+    ['overview', L('Overview', 'نظرة عامة'), ic.home],
+    ['products', L('Products & stock', 'المنتجات والمخزون'), ic.box],
+    ['sales', L('Sales', 'المبيعات'), ic.chart],
+    ['payouts', L('Earnings & payouts', 'الأرباح والتحويلات'), ic.wallet],
+    ['subscription', L('Subscription', 'الاشتراك'), ic.cal],
+    ['support', L('Vendor support', 'دعم التجار'), ic.help]
   ];
-  const mine = PRODUCTS.filter(p => p.vendor === 'nook-grain').map((p, i) => ({ ...p, sales: [64, 41, 88, 37, 210, 96][i], on: true }));
-  const ORDERS = [
-    ['SQ-1061', 'Reem A.', ['stone-mug', 'cup-set'], 'New', '12 min ago'], ['SQ-1059', 'Majed K.', ['oak-stool'], 'New', '48 min ago'], ['SQ-1057', 'Lama S.', ['shell-chair', 'stone-mug'], 'New', '2 h ago'],
-    ['SQ-1052', 'Turki F.', ['terracotta-sofa'], 'Processing', 'Yesterday'], ['SQ-1048', 'Dana H.', ['cup-set'], 'Shipped', '24 Nov'], ['SQ-1042', 'Faisal A.', ['velvet-sofa'], 'Shipped', '23 Nov'],
-    ['SQ-1031', 'Nasser B.', ['oak-stool', 'oak-stool'], 'Delivered', '20 Nov'], ['SQ-1027', 'Hessa M.', ['stone-mug'], 'Delivered', '19 Nov']
-  ].map(o => ({ no: o[0], cust: o[1], items: o[2], status: o[3], when: o[4], total: o[2].reduce((a, id) => a + productById(id).price, 0) }));
-  const ST = { New: 'warn', Processing: 'info', Shipped: 'dark', Delivered: 'ok' };
 
-  $('sideNav').innerHTML = NAV.map((n, i) => `<button class="dnav${i ? '' : ' on'}" data-goto="${n[0]}">${n[2]}${n[1]}${n[0] === 'orders' ? '<span class="tag" id="newBadge">3</span>' : ''}</button>`).join('');
-  $('bnav').innerHTML = NAV.slice(0, 5).map((n, i) => `<button class="${i ? '' : 'on'}" data-goto="${n[0]}">${n[2]}${n[1].split(' ')[0]}</button>`).join('');
-  function goto(k) {
-    document.querySelectorAll('.dpanel').forEach(p => p.classList.toggle('on', p.id === 'p-' + k));
-    document.querySelectorAll('[data-goto]').forEach(b => { if (b.closest('#sideNav, #bnav')) b.classList.toggle('on', b.dataset.goto === k); });
-    $('pTitle').textContent = NAV.find(n => n[0] === k)[1]; window.scrollTo(0, 0);
-    history.replaceState(null, '', '#' + k);
+  /* ----- Numbers (all derived from the same data so they add up) ----- */
+  const st = settings();
+  const items = PRODUCTS.filter(p => p.vendor === VID);
+  const F = finance(VID);
+  const { gross, discounts, refunds, cancelled, commission, earnings } = F, netSales = F.net, paidOut = F.paid, outstanding = F.outstanding;
+  const SERIES = {
+    day: { labels: AR ? ['سبت', 'أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'] : ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'], vals: [96.4, 121.75, 88.9, 140.2, 112.6, 168.3, 84.25] },
+    week: { labels: ['W40', 'W41', 'W42', 'W43', 'W44', 'W45', 'W46', 'W47'], vals: [640, 702, 588, 811, 760, 905, 842, 812.4] },
+    month: { labels: AR ? ['يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر'] : ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'], vals: [2140, 2388, 2610, 2902, 3120, gross] }
+  };
+  const ORDERS = [
+    ['MH-2041', 0, 'royal-oud', 1, 'delivered'], ['MH-2039', 0, 'glow-serum', 2, 'delivered'], ['MH-2036', 1, 'ritual-set', 1, 'delivered'],
+    ['MH-2031', 1, 'musk-lotion', 3, 'delivered'], ['MH-2027', 2, 'royal-oud', 1, 'refunded'], ['MH-2022', 3, 'glow-serum', 1, 'delivered'],
+    ['MH-2019', 3, 'royal-oud', 2, 'delivered'], ['MH-2014', 4, 'glow-serum', 1, 'cancelled'], ['MH-2010', 5, 'ritual-set', 2, 'delivered'], ['MH-2004', 6, 'musk-lotion', 1, 'delivered']
+  ];
+  const PAYOUTS = [
+    ...store.get('payouts', []).filter(p => p.vid === VID).map(p => ({ date: p.date, period: L('Manual payout', 'تحويل يدوي'), amount: p.amount, ref: p.ref })),
+    { date: '2026-11-15', period: L('1–14 Nov', '١–١٤ نوفمبر'), amount: FIN[VID].paidOut, ref: 'NBK-TRF-88213' },
+    { date: '2026-10-31', period: L('16–31 Oct', '١٦–٣١ أكتوبر'), amount: 1402.15, ref: 'NBK-TRF-87106' },
+    { date: '2026-10-15', period: L('1–15 Oct', '١–١٥ أكتوبر'), amount: 1318.9, ref: 'NBK-TRF-86011' },
+    { date: '2026-09-30', period: L('16–30 Sep', '١٦–٣٠ سبتمبر'), amount: 1244.6, ref: 'NBK-TRF-84873' }
+  ];
+
+  const S = subState(VID);
+  const s = sub(VID);
+  const dl = daysLeft(VID);
+  const stTxt = { delivered: [L('Delivered', 'تم التوصيل'), 'ok'], refunded: [L('Refunded', 'مسترد'), 'bad'], cancelled: [L('Cancelled', 'ملغي'), 'dark'] };
+
+  function banner() {
+    if (S.key === 'expired') return `<div class="sub-banner bad"><span class="ic">${I.eyeoff}</span><div class="tx"><b>${L(`Your subscription expired on ${fmtDate(s.paidUntil)}`, `انتهى اشتراكك في ${fmtDate(s.paidUntil)}`)}</b>${L('Your boutique and products are hidden from Mahalli. Your stock, sales and earnings are safe. Renew to go live again straight away.', 'البوتيك ومنتجاتك مخفية من محلي. مخزونك ومبيعاتك وأرباحك محفوظة. جدد الآن لتعود فوراً.')}</div><button class="btn btn-primary btn-sm" data-renew>${L('Renew now', 'جدد الآن')} · ${money(st.fee)}</button></div>`;
+    if (S.key === 'forced-off') return `<div class="sub-banner bad"><span class="ic">${I.eyeoff}</span><div class="tx"><b>${L('Your boutique has been paused by Mahalli', 'تم إيقاف البوتيك مؤقتاً من محلي')}</b>${L('Please contact vendor support. Your data is safe.', 'تواصل مع دعم التجار. بياناتك محفوظة.')}</div><button class="btn btn-dark btn-sm" data-goto="support">${L('Contact support', 'تواصل مع الدعم')}</button></div>`;
+    if (S.key === 'due') return `<div class="sub-banner warn"><span class="ic">${ic.alert}</span><div class="tx"><b>${L(`Your subscription renews in ${dl} day${dl === 1 ? '' : 's'} (${fmtDate(s.paidUntil)})`, `يتجدد اشتراكك خلال ${dl} ${dl === 1 ? 'يوم' : 'أيام'} (${fmtDate(s.paidUntil)})`)}</b>${s.auto ? L(`We’ll charge your card ending ${s.last4} automatically.`, `سنخصم تلقائياً من بطاقتك المنتهية بـ ${s.last4}.`) : L('Renew now to keep your boutique live without a break.', 'جدد الآن ليبقى البوتيك متاحاً دون انقطاع.')}</div>${s.auto ? '' : `<button class="btn btn-dark btn-sm" data-renew>${L('Renew now', 'جدد الآن')}</button>`}</div>`;
+    return '';
+  }
+  const bars = k => { const d = SERIES[k], mx = Math.max(...d.vals); return `<div class="bars">${d.vals.map((x, i) => `<div class="${i === d.vals.length - 1 ? '' : ''}" title="${money(x)}"><i style="height:${Math.max(6, x / mx * 100)}%"></i><span>${d.labels[i]}</span></div>`).join('')}</div>`; };
+  const statusOf = p => !S.live ? `<span class="tag bad">${L('Hidden', 'مخفي')}</span>` : p.stock < 15 ? `<span class="tag warn">${L('Low stock', 'مخزون منخفض')}</span>` : `<span class="tag ok">${L('Live', 'معروض')}</span>`;
+  const breakdown = () => `<div class="earn-break">
+      <div><span>${L('Gross sales', 'إجمالي المبيعات')}</span><b class="num">${money(gross)}</b></div>
+      <div class="neg"><span>${L('Discounts', 'الخصومات')}</span><b class="num">− ${money(discounts)}</b></div>
+      <div class="neg"><span>${L('Refunds', 'المبالغ المستردة')}</span><b class="num">− ${money(refunds)}</b></div>
+      <div class="neg"><span>${L('Cancellations', 'الإلغاءات')}</span><b class="num">− ${money(cancelled)}</b></div>
+      <div><span>${L('Net sales', 'صافي المبيعات')}</span><b class="num">${money(netSales)}</b></div>
+      <div class="neg"><span>${L(`Mahalli commission (${st.commission}%)`, `عمولة محلي (${st.commission}٪)`)}</span><b class="num">− ${money(commission)}</b></div>
+      <div class="tot"><span>${L('Your earnings', 'أرباحك')}</span><b class="num">${money(earnings)}</b></div>
+      <div><span>${L('Already paid out', 'تم تحويله')}</span><b class="num">− ${money(paidOut)}</b></div>
+      <div class="due"><span>${L('Outstanding balance', 'الرصيد المستحق')}</span><b class="num">${money(outstanding)}</b></div></div>`;
+
+  const PANELS = {
+    overview: () => `${banner()}
+      <div class="kpis">
+        <div class="kpi"><span>${L('Today', 'اليوم')}</span><b class="num">${money(84.25)}</b><small>+12% ${L('vs yesterday', 'عن أمس')}</small></div>
+        <div class="kpi"><span>${L('This week', 'هذا الأسبوع')}</span><b class="num">${money(812.4)}</b><small>+4%</small></div>
+        <div class="kpi"><span>${L('This month', 'هذا الشهر')}</span><b class="num">${money(gross)}</b><small>+10%</small></div>
+        <div class="kpi"><span>${L('Outstanding balance', 'الرصيد المستحق')}</span><b class="num">${money(outstanding)}</b><small style="color:var(--muted)">${L('Next payout 30 Nov', 'التحويل القادم ٣٠ نوفمبر')}</small></div>
+      </div>
+      <div class="dgrid">
+        <div class="card"><div class="card-head"><div><h3>${L('Sales', 'المبيعات')}</h3><p>${L('Net of discounts, before commission', 'بعد الخصومات وقبل العمولة')}</p></div><div class="seg" id="seg"><button class="on" data-k="day">${L('Daily', 'يومي')}</button><button data-k="week">${L('Weekly', 'أسبوعي')}</button><button data-k="month">${L('Monthly', 'شهري')}</button></div></div><div id="chart">${bars('day')}</div></div>
+        <div class="card"><div class="card-head"><div><h3>${L('November earnings', 'أرباح نوفمبر')}</h3><p>${L('Calculated automatically from Shopify orders', 'تُحسب تلقائياً من طلبات Shopify')}</p></div></div>${breakdown()}</div>
+      </div>
+      <div class="dgrid-2">
+        <div class="card"><div class="card-head"><h3>${L('Top products this month', 'الأكثر مبيعاً هذا الشهر')}</h3><button class="btn btn-ghost btn-sm" data-goto="products">${L('All products', 'كل المنتجات')}</button></div>
+          <div class="list">${[...items].sort((a, b) => b.sold * b.price - a.sold * a.price).map(p => `<div class="list-row"><img src="${IMG(p.img, 90, 90)}" alt="" style="width:44px;height:44px;border-radius:10px;object-fit:cover"><div class="grow"><b>${nm(p)}</b><small>${p.sold} ${L('sold', 'مباع')} · ${p.stock} ${L('left in warehouse', 'متبقي في المستودع')}</small></div><b class="num">${money(p.sold * p.price)}</b></div>`).join('')}</div></div>
+        <div class="card"><div class="card-head"><h3>${L('Subscription', 'الاشتراك')}</h3><span class="tag ${S.tone}">${S.label}</span></div>
+          <div class="list"><div class="list-row"><div class="grow">${L('Plan', 'الخطة')}<small>${L('Monthly boutique subscription', 'اشتراك شهري للبوتيك')}</small></div><b>${money(st.fee)}</b></div>
+          <div class="list-row"><div class="grow">${S.key === 'expired' ? L('Expired on', 'انتهى في') : L('Renewal date', 'تاريخ التجديد')}</div><b>${fmtDate(s.paidUntil)}</b></div>
+          <div class="list-row"><div class="grow">${L('Payment', 'الدفع')}</div><b>${s.auto ? L(`Auto-renew · card •••• ${s.last4}`, `تجديد تلقائي · بطاقة •••• ${s.last4}`) : L('Manual (KNET or card)', 'يدوي (كي نت أو بطاقة)')}</b></div></div>
+          <button class="btn btn-dark btn-block" style="margin-top:14px" data-goto="subscription">${L('Manage subscription', 'إدارة الاشتراك')}</button></div>
+      </div>`,
+    products: () => `${banner()}<div class="ro-note">${I.lock}<span>${L('Products and stock are managed by the Mahalli team. Need to restock or change a price? <a href="#" data-goto="support" style="color:var(--brand);font-weight:700">Contact vendor support</a>.', 'يدير فريق محلي المنتجات والمخزون. تحتاج إعادة تعبئة أو تغيير سعر؟ <a href="#" data-goto="support" style="color:var(--brand);font-weight:700">تواصل مع دعم التجار</a>.')}</span></div>
+      <div class="kpis"><div class="kpi"><span>${L('Listed products', 'المنتجات المعروضة')}</span><b>${items.length}</b></div><div class="kpi"><span>${L('Units in our warehouse', 'الوحدات في المستودع')}</span><b>${items.reduce((a, p) => a + p.stock, 0)}</b></div><div class="kpi"><span>${L('Sold this month', 'مباع هذا الشهر')}</span><b>${items.reduce((a, p) => a + p.sold, 0)}</b></div><div class="kpi"><span>${L('Sold all time', 'مباع منذ البداية')}</span><b>${items.reduce((a, p) => a + p.sold * 6, 0)}</b></div></div>
+      <div class="card"><div class="card-head"><h3>${L('Your products', 'منتجاتك')}</h3><p>${L('Live view of Shopify inventory', 'عرض مباشر لمخزون Shopify')}</p></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${L('Product', 'المنتج')}</th><th>${L('Price', 'السعر')}</th><th>${L('Available', 'المتوفر')}</th><th>${L('Sold (month)', 'المباع (شهر)')}</th><th>${L('Sold (all time)', 'المباع (الكل)')}</th><th>${L('Status', 'الحالة')}</th></tr></thead><tbody>
+        ${items.map(p => `<tr><td><div class="tprod"><img src="${IMG(p.img, 90, 90)}" alt=""><span>${nm(p)}<small>SKU ${initials(v)}-${p.id.slice(0, 4).toUpperCase()}</small></span></div></td><td class="num">${money(p.price)}</td><td class="num"><b>${p.stock}</b></td><td class="num">${p.sold}</td><td class="num">${p.sold * 6}</td><td>${statusOf(p)}</td></tr>`).join('')}</tbody></table></div></div>`,
+    sales: () => `${banner()}<div class="kpis"><div class="kpi"><span>${L('Today', 'اليوم')}</span><b class="num">${money(84.25)}</b></div><div class="kpi"><span>${L('This week', 'هذا الأسبوع')}</span><b class="num">${money(812.4)}</b></div><div class="kpi"><span>${L('This month', 'هذا الشهر')}</span><b class="num">${money(gross)}</b></div><div class="kpi"><span>${L('Total revenue (all time)', 'إجمالي الإيرادات')}</span><b class="num">${money(18402.6)}</b></div></div>
+      <div class="card" style="margin-bottom:20px"><div class="card-head"><h3>${L('Sales trend', 'اتجاه المبيعات')}</h3><div class="seg" id="seg"><button data-k="day">${L('Daily', 'يومي')}</button><button data-k="week">${L('Weekly', 'أسبوعي')}</button><button class="on" data-k="month">${L('Monthly', 'شهري')}</button></div></div><div id="chart">${bars('month')}</div></div>
+      <div class="card"><div class="card-head"><div><h3>${L('Recent sales', 'آخر المبيعات')}</h3><p>${L('Customer details stay private. Mahalli handles delivery.', 'بيانات العملاء خاصة. محلي يتولى التوصيل.')}</p></div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${L('Order', 'الطلب')}</th><th>${L('Date', 'التاريخ')}</th><th>${L('Product', 'المنتج')}</th><th>${L('Qty', 'الكمية')}</th><th>${L('Sale', 'البيع')}</th><th>${L('Commission', 'العمولة')}</th><th>${L('Your earnings', 'أرباحك')}</th><th>${L('Status', 'الحالة')}</th></tr></thead><tbody>
+        ${ORDERS.map(o => { const p = productById(o[2]), amt = p.price * o[3], ok = o[4] === 'delivered', c = ok ? amt * st.commission / 100 : 0; return `<tr><td><b>#${o[0]}</b></td><td>${fmtDate(addDays(DEMO_TODAY, -o[1]))}</td><td>${nm(p)}</td><td>${o[3]}</td><td class="num">${money(amt)}</td><td class="num">${ok ? '− ' + money(c) : '—'}</td><td class="num"><b>${ok ? money(amt - c) : money(0)}</b></td><td><span class="tag ${stTxt[o[4]][1]}">${stTxt[o[4]][0]}</span></td></tr>`; }).join('')}</tbody></table></div></div>`,
+    payouts: () => `${banner()}<div class="dgrid">
+        <div class="card"><div class="card-head"><div><h3>${L('How your balance is calculated', 'كيف يُحسب رصيدك')}</h3><p>${L('November 2026 · discounts, refunds and cancellations are deducted automatically', 'نوفمبر ٢٠٢٦ · تُخصم الخصومات والمستردات والإلغاءات تلقائياً')}</p></div></div>${breakdown()}</div>
+        <div style="display:grid;gap:20px;align-content:start">
+          <div class="payout-card"><span>${L('Pending payout', 'تحويل قيد الانتظار')}</span><b class="num">${money(outstanding)}</b><small>${L('Bank transfer to NBK •••• 2210 · expected 30 Nov', 'تحويل بنكي إلى NBK •••• 2210 · متوقع ٣٠ نوفمبر')}</small></div>
+          <div class="card"><div class="card-head"><h3>${L('Payout details', 'بيانات التحويل')}</h3></div><div class="list"><div class="list-row"><div class="grow">${L('Bank', 'البنك')}</div><b>NBK</b></div><div class="list-row"><div class="grow">IBAN</div><b dir="ltr">KW81 NBOK •••• 2210</b></div><div class="list-row"><div class="grow">${L('Schedule', 'الجدول')}</div><b>${L('Twice a month', 'مرتان شهرياً')}</b></div></div></div>
+        </div></div>
+      <div class="card"><div class="card-head"><h3>${L('Previous payouts', 'التحويلات السابقة')}</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${L('Date', 'التاريخ')}</th><th>${L('Period', 'الفترة')}</th><th>${L('Amount', 'المبلغ')}</th><th>${L('Method', 'الطريقة')}</th><th>${L('Reference', 'المرجع')}</th><th>${L('Status', 'الحالة')}</th></tr></thead><tbody>
+        <tr><td>${fmtDate('2026-11-30')}</td><td>${L('15–30 Nov', '١٥–٣٠ نوفمبر')}</td><td class="num"><b>${money(outstanding)}</b></td><td>${L('Bank transfer', 'تحويل بنكي')}</td><td>—</td><td><span class="tag warn">${L('Pending', 'قيد الانتظار')}</span></td></tr>
+        ${PAYOUTS.map(p => `<tr><td>${fmtDate(p.date)}</td><td>${p.period}</td><td class="num"><b>${money(p.amount)}</b></td><td>${L('Bank transfer', 'تحويل بنكي')}</td><td dir="ltr">${p.ref}</td><td><span class="tag ok">${L('Paid', 'تم التحويل')}</span></td></tr>`).join('')}</tbody></table></div></div>`,
+    subscription: () => { const pays = [...store.get('subPays', []).filter(x => x.vid === VID), { date: '2026-11-03', amount: st.fee, method: 'KNET', until: '2026-12-03' }, { date: '2026-10-03', amount: st.fee, method: 'KNET', until: '2026-11-03' }, { date: '2026-09-03', amount: st.fee, method: 'Visa', until: '2026-10-03' }];
+      const pct = S.key === 'expired' ? 0 : Math.max(4, Math.min(100, dl / 30 * 100));
+      return `${banner()}<div class="sub-hero">
+        <div class="sub-card"><span class="tag ${S.tone}">${S.label}</span>
+          <h2>${L('Monthly boutique subscription', 'الاشتراك الشهري للبوتيك')}</h2>
+          <p class="muted">${L(`${money(st.fee)} per month. Keeps your boutique and products available for purchase on Mahalli.`, `${money(st.fee)} شهرياً. يبقي البوتيك ومنتجاتك متاحة للشراء على محلي.`)}</p>
+          <div class="sub-meta"><div><span>${S.key === 'expired' ? L('Expired on', 'انتهى في') : L('Paid until', 'مدفوع حتى')}</span><b>${fmtDate(s.paidUntil)}</b></div><div><span>${L('Days left', 'الأيام المتبقية')}</span><b>${Math.max(0, dl + 1)}</b><div class="meter"><i style="width:${pct}%;${S.key === 'expired' ? 'background:var(--rose)' : dl <= 7 ? 'background:var(--warn)' : ''}"></i></div></div><div><span>${L('Auto-renew', 'التجديد التلقائي')}</span><b>${s.auto ? L(`On · card •••• ${s.last4}`, `مفعّل · بطاقة •••• ${s.last4}`) : L('Off', 'غير مفعّل')}</b></div></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-renew>${S.key === 'expired' ? L('Renew and go live', 'جدد وفعّل البوتيك') : L('Renew now', 'جدد الآن')} · ${money(st.fee)}</button>${s.auto ? `<button class="btn btn-ghost" id="autoOff">${L('Turn off auto-renew', 'إيقاف التجديد التلقائي')}</button>` : ''}</div>
+        </div>
+        <div class="sub-card"><h3 style="font-size:16px;margin-bottom:14px">${L('If a subscription expires', 'إذا انتهى الاشتراك')}</h3><div class="keeps">
+          <div class="n">${I.x}<span>${L('Boutique and products are hidden from the site, search and direct links', 'يُخفى البوتيك والمنتجات من الموقع والبحث والروابط المباشرة')}</span></div>
+          <div class="y">${I.check}<span>${L('You can still log in and see stock, sales and earnings', 'يمكنك الدخول ومتابعة المخزون والمبيعات والأرباح')}</span></div>
+          <div class="y">${I.check}<span>${L('Nothing is deleted. Existing customer orders are not affected', 'لا يُحذف شيء. والطلبات الحالية لا تتأثر')}</span></div>
+          <div class="y">${I.check}<span>${L('Pay and everything goes live again automatically', 'ادفع ويعود كل شيء تلقائياً')}</span></div>
+          <div class="y">${I.check}<span>${L(`Reminders by SMS ${st.reminders.join(', ')} days before`, `تذكير عبر SMS قبل ${st.reminders.join('، ')} أيام`)}</span></div></div></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>${L('Subscription payments', 'مدفوعات الاشتراك')}</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>${L('Date', 'التاريخ')}</th><th>${L('Amount', 'المبلغ')}</th><th>${L('Method', 'الطريقة')}</th><th>${L('Covers until', 'يغطي حتى')}</th><th>${L('Receipt', 'الإيصال')}</th></tr></thead><tbody>
+        ${pays.map(p => `<tr><td>${fmtDate(p.date)}</td><td class="num"><b>${money(p.amount)}</b></td><td>${p.method === 'card' ? 'Visa •••• 4242' : p.method} · Tap</td><td>${fmtDate(p.until)}</td><td><span class="tag ok">${L('Paid', 'مدفوع')}</span></td></tr>`).join('')}</tbody></table></div></div>`; },
+    support: () => `${banner()}<div class="sup-grid">
+      <div><div class="card"><div class="card-head"><h3>${L('Talk to vendor support', 'تواصل مع دعم التجار')}</h3></div>
+        <div class="sup-opt"><span class="ic">${ic.phone}</span><div><b>${L('Call us', 'اتصل بنا')}</b><small dir="ltr">+965 2200 0000 · ${L('Sun–Thu, 9am–6pm', 'الأحد–الخميس ٩ص–٦م')}</small></div></div>
+        <div class="sup-opt"><span class="ic">${ic.chat}</span><div><b>${L('Chat', 'محادثة')}</b><small>${L('Average reply in 15 minutes', 'متوسط الرد ١٥ دقيقة')}</small></div></div>
+        <div class="sup-opt"><span class="ic">${ic.box}</span><div><b>${L('Book a stock drop-off', 'احجز موعد تسليم بضاعة')}</b><small>${L('Mahalli warehouse, Shuwaikh Industrial', 'مستودع محلي، الشويخ الصناعية')}</small></div></div></div></div>
+      <div class="card"><div class="card-head"><h3>${L('Send a request', 'أرسل طلباً')}</h3></div><form id="supForm" style="display:grid;gap:12px">
+        <select class="input select" id="supTopic"><option>${L('Restock a product', 'إعادة تعبئة منتج')}</option><option>${L('Change a price', 'تغيير سعر')}</option><option>${L('Add a new product', 'إضافة منتج جديد')}</option><option>${L('Question about a payout', 'سؤال عن تحويل')}</option><option>${L('Subscription', 'الاشتراك')}</option><option>${L('Something else', 'أمر آخر')}</option></select>
+        <textarea class="input" placeholder="${L('How can we help?', 'كيف نساعدك؟')}">${L(`We have 30 more units of ${items[0].name} ready. Can we drop them off on Tuesday?`, `لدينا ٣٠ قطعة إضافية من ${items[0].ar} جاهزة. هل يمكن تسليمها يوم الثلاثاء؟`)}</textarea>
+        <button class="btn btn-primary" type="submit">${L('Send to support', 'إرسال للدعم')}</button></form>
+        <div class="list" style="margin-top:16px" id="tickets"><div class="list-row"><div class="grow"><b>${L('Price change for Ritual Set', 'تغيير سعر طقم الهدايا')}</b><small>#SUP-114 · ${fmtDate('2026-11-21')}</small></div><span class="tag ok">${L('Done', 'تم')}</span></div></div></div>
+      </div>`
+  };
+
+  /* ----- Shell ----- */
+  $('dashStore').innerHTML = `<i style="background:${v.color}">${initials(v)}</i><div><b>${nm(v)}</b><small style="${S.live ? '' : '--c:var(--rose)'}">${S.live ? L('Boutique live', 'البوتيك متاح') : L('Boutique hidden', 'البوتيك مخفي')}</small></div>`;
+  if (!S.live) { const st2 = document.createElement('style'); st2.textContent = '.dash-store small::before{background:var(--rose)!important}'; document.head.appendChild(st2); }
+  $('sideNav').innerHTML = NAV.map(n => `<button class="dnav" data-goto="${n[0]}">${n[2]}<span>${n[1]}</span>${n[0] === 'subscription' && S.key !== 'active' && S.key !== 'forced-on' ? `<span class="tag" style="${S.live ? '' : 'background:var(--rose);color:#fff'}">!</span>` : ''}</button>`).join('');
+  $('bnav').innerHTML = NAV.slice(0, 5).map(n => `<button data-goto="${n[0]}">${n[2]}<span>${n[1].split(' ')[0]}</span></button>`).join('');
+  $('sideLang').innerHTML = langBtn();
+  $('mobLang').dataset.lang = AR ? 'en' : 'ar'; $('mobLang').textContent = AR ? 'EN' : 'ع';
+  $('av').textContent = initials(v); $('viewB').href = '../boutique/?v=' + VID;
+  $('helpBtn').innerHTML = `${ic.help} ${L('Support', 'الدعم')}`;
+  if (!S.live) $('viewB').style.opacity = .5;
+
+  let cur;
+  function go(k) {
+    cur = k; const n = NAV.find(x => x[0] === k);
+    $('pTitle').textContent = n[1];
+    $('pSub').textContent = k === 'overview' ? L(`Hello ${v.name} team · ${fmtDate(DEMO_TODAY)}`, `أهلاً فريق ${v.ar} · ${fmtDate(DEMO_TODAY)}`) : L('View only · managed by Mahalli', 'للعرض فقط · يديره فريق محلي');
+    $('body').innerHTML = `<div class="dpanel on">${PANELS[k]()}</div>`;
+    document.querySelectorAll('[data-goto]').forEach(b => b.classList.toggle('on', b.dataset.goto === k && (b.classList.contains('dnav') || b.closest('#bnav'))));
+    history.replaceState(null, '', '?' + (VID !== 'dar-al-oud' ? 'v=' + VID + '&' : '') + 'tab=' + k);
+    window.scrollTo(0, 0);
+    const seg = $('seg'); if (seg) seg.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('chart').innerHTML = bars(b.dataset.k); };
+    const sf = $('supForm'); if (sf) sf.onsubmit = e => { e.preventDefault(); $('tickets').insertAdjacentHTML('afterbegin', `<div class="list-row"><div class="grow"><b>${$('supTopic').value}</b><small>#SUP-121 · ${fmtDate(DEMO_TODAY)}</small></div><span class="tag warn">${L('Open', 'مفتوح')}</span></div>`); toast(L('Sent. Vendor support will reply soon.', 'تم الإرسال. سيرد فريق الدعم قريباً.')); };
+    const ao = $('autoOff'); if (ao) ao.onclick = () => { saveSub(VID, { auto: null }); location.reload(); };
   }
   document.addEventListener('click', e => {
-    const g = e.target.closest('[data-goto]'); if (g) goto(g.dataset.goto);
-    const t = e.target.closest('[data-toast]'); if (t) toast(t.dataset.toast);
-    if (e.target.closest('[data-close-modal]') || e.target.id === 'modal') $('modal').classList.remove('open');
+    const g = e.target.closest('[data-goto]'); if (g) { e.preventDefault(); go(g.dataset.goto); }
+    if (e.target.closest('[data-renew]')) openRenew();
+    if (e.target.closest('[data-close-modal]') || e.target.id === 'renewModal') $('renewModal').classList.remove('open');
   });
 
-  // Overview chart
-  function bars(r) {
-    const d = r === 7 ? [['Fri', 4.1], ['Sat', 6.2], ['Sun', 3.4], ['Mon', 5.1], ['Tue', 7.4], ['Wed', 6.6], ['Thu', 8.9]] : [['Dec', 22], ['Jan', 25], ['Feb', 21], ['Mar', 28], ['Apr', 30], ['May', 27], ['Jun', 33], ['Jul', 31], ['Aug', 36], ['Sep', 38], ['Oct', 41], ['Nov', 48]];
-    const max = Math.max(...d.map(x => x[1]));
-    $('bars').innerHTML = d.map((x, i) => `<div class="${i === d.length - 1 ? '' : ''}" title="SAR ${x[1]}k"><small style="font-weight:700;color:var(--ink)">${x[1]}k</small><i style="height:0"></i><span>${x[0]}</span></div>`).join('');
-    requestAnimationFrame(() => $('bars').querySelectorAll('i').forEach((el, i) => el.style.height = (d[i][1] / max * 150) + 'px'));
-    $('chartSub').textContent = r === 7 ? 'Last 7 days · SAR thousands' : 'Last 12 months · SAR thousands';
+  /* ----- Renew with Tap ----- */
+  function openRenew() {
+    const from = S.key === 'expired' ? DEMO_TODAY : addDays(s.paidUntil, 1), to = addDays(S.key === 'expired' ? addDays(DEMO_TODAY, -1) : s.paidUntil, 30);
+    $('renewBox').innerHTML = `<div class="modal-head"><h3>${L('Renew subscription', 'تجديد الاشتراك')}</h3><button class="icon-btn" data-close-modal>${I.x}</button></div>
+      <div class="pay-sum"><div><span>${L('Monthly boutique subscription', 'الاشتراك الشهري للبوتيك')}</span><b>${money(st.fee)}</b></div><div class="muted" style="font-size:13px"><span>${L('Covers', 'يغطي')} ${fmtDate(from)} – ${fmtDate(to)}</span></div></div>
+      <div class="pm">
+        <label><input type="radio" name="pm" value="knet" checked><span>KNET<small>${L('Pay once. We’ll remind you before next month.', 'دفعة واحدة. سنذكرك قبل الشهر القادم.')}</small></span><em>KNET</em></label>
+        <label><input type="radio" name="pm" value="card"><span>${L('Card with auto-renew', 'بطاقة مع تجديد تلقائي')}<small>${L('Charged automatically every month. Cancel any time.', 'يُخصم تلقائياً كل شهر. يمكنك الإلغاء في أي وقت.')}</small></span><em>VISA · MC</em></label>
+      </div>
+      <button class="btn btn-primary btn-block" style="height:52px" id="payRenew">${I.lock} ${L('Pay', 'ادفع')} ${money(st.fee)}</button>
+      <p class="muted" style="font-size:12.5px;margin-top:10px;text-align:center">${L('Secure payment by Tap Payments to Mahalli’s business account.', 'دفع آمن عبر Tap Payments إلى حساب محلي التجاري.')}</p>`;
+    $('renewModal').classList.add('open');
+    $('payRenew').onclick = () => {
+      const m = document.querySelector('[name=pm]:checked').value;
+      $('payRenew').innerHTML = `<span style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite"></span> ${m === 'knet' ? L('Waiting for KNET…', 'بانتظار KNET…') : L('Processing…', 'جارٍ المعالجة…')}`;
+      setTimeout(() => {
+        renewSub(VID, m === 'card' ? 'card' : 'KNET');
+        $('renewBox').innerHTML = `<div class="renew-ok"><div class="ok">${I.check}</div><h3 style="font-size:22px">${L('Payment received', 'تم استلام الدفعة')}</h3><p class="muted" style="margin:8px 0 18px">${L(`Your subscription is active until ${fmtDate(sub(VID).paidUntil)}. ${S.live ? '' : 'Your boutique and products are live again.'}`, `اشتراكك فعّال حتى ${fmtDate(sub(VID).paidUntil)}. ${S.live ? '' : 'البوتيك ومنتجاتك متاحة الآن من جديد.'}`)}</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-dark" onclick="location.reload()">${L('Back to dashboard', 'العودة للوحة')}</button><a class="btn btn-ghost" href="../boutique/?v=${VID}">${L('View my boutique', 'عرض البوتيك')}</a></div></div>`;
+      }, 1300);
+    };
   }
-  $('rangeSeg').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; $('rangeSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); bars(+b.dataset.r); };
-  bars(7);
-  $('topList').innerHTML = [...mine].sort((a, b) => b.sales * b.price - a.sales * a.price).slice(0, 4).map(p => `<div class="list-row"><div class="tprod grow"><img src="${IMG(p.img, 90, 90)}" alt=""><span>${p.name}<small>${p.sales} sold</small></span></div><b>${money(p.sales * p.price)}</b></div>`).join('');
 
-  function drawRecent() { $('recent').innerHTML = ORDERS.slice(0, 4).map(o => `<div class="list-row"><span class="grow"><b>#${o.no}</b> · ${o.cust}<small>${o.items.length} item(s) · ${o.when}</small></span><b>${money(o.total)}</b><span class="tag ${ST[o.status]}">${o.status}</span></div>`).join(''); }
-
-  // Products
-  function drawProducts() {
-    $('prodRows').innerHTML = mine.map((p, i) => `<tr><td><div class="tprod"><img src="${p.img.startsWith('http') ? p.img : IMG(p.img, 90, 90)}" alt=""><span>${p.name}<small>${p.cat}</small></span></div></td><td><b>${money(p.price)}</b></td><td>${p.stock < 10 ? `<span class="tag warn">${p.stock} left</span>` : p.stock}</td><td>${p.sales}</td><td><label class="switch"><input type="checkbox" ${p.on ? 'checked' : ''} data-vis="${i}"><span></span></label></td><td><button class="btn btn-ghost btn-sm" data-edit="${i}">Edit</button></td></tr>`).join('');
-  }
-  $('prodRows').addEventListener('change', e => { const i = e.target.dataset.vis; if (i !== undefined) { mine[i].on = e.target.checked; toast(e.target.checked ? `${mine[i].name} is visible` : `${mine[i].name} hidden from storefront`); } });
-  let editing = null;
-  $('prodRows').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (!b) return; editing = +b.dataset.edit; const p = mine[editing]; $('mTitle').textContent = 'Edit product'; $('mName').value = p.name; $('mPrice').value = p.price; $('mStock').value = p.stock; $('mSubmit').textContent = 'Save changes'; $('modal').classList.add('open'); });
-  $('addProd').onclick = () => { editing = null; $('mTitle').textContent = 'Add product'; $('mName').value = 'Linen Cushion Cover, Sand'; $('mPrice').value = 129; $('mStock').value = 40; $('mSubmit').textContent = 'Publish product'; $('modal').classList.add('open'); };
-  $('mForm').onsubmit = e => {
-    e.preventDefault();
-    const d = { name: $('mName').value, price: +$('mPrice').value, stock: +$('mStock').value };
-    if (editing === null) { mine.unshift({ id: 'new' + Date.now(), cat: 'Home & Living', img: '1513694203232-719a280e022f', sales: 0, on: true, ...d }); toast('Product published to your storefront'); }
-    else { Object.assign(mine[editing], d); toast('Product updated'); }
-    $('modal').classList.remove('open'); drawProducts(); drawInv();
-  };
-
-  // Inventory
-  function drawInv() {
-    $('invRows').innerHTML = mine.map((p, i) => `<tr><td><div class="tprod"><img src="${IMG(p.img, 90, 90)}" alt=""><span>${p.name}</span></div></td><td class="muted">NG-${String(i + 101)}</td><td>${p.stock === 0 ? '<span class="tag bad">Out of stock</span>' : p.stock < 10 ? '<span class="tag warn">Low stock</span>' : '<span class="tag ok">In stock</span>'}</td><td><div class="stock-ctl"><button data-inv="${i}" data-d="-1">−</button><input value="${p.stock}" data-invset="${i}"><button data-inv="${i}" data-d="1">+</button></div></td></tr>`).join('');
-    $('invSku').textContent = mine.length; $('invUnits').textContent = mine.reduce((a, p) => a + p.stock, 0); $('invLow').textContent = mine.filter(p => p.stock < 10).length;
-  }
-  $('invRows').addEventListener('click', e => { const b = e.target.closest('[data-inv]'); if (!b) return; const p = mine[b.dataset.inv]; p.stock = Math.max(0, p.stock + +b.dataset.d); drawInv(); drawProducts(); });
-  $('invRows').addEventListener('change', e => { const i = e.target.dataset.invset; if (i !== undefined) { mine[i].stock = Math.max(0, parseInt(e.target.value) || 0); drawInv(); drawProducts(); } });
-
-  // Orders
-  let ordF = 'All';
-  function drawOrders() {
-    const counts = s => ORDERS.filter(o => s === 'All' || o.status === s).length;
-    $('ordSeg').innerHTML = ['All', 'New', 'Processing', 'Shipped', 'Delivered'].map(s => `<button class="${s === ordF ? 'on' : ''}" data-of="${s}">${s} ${counts(s)}</button>`).join('');
-    const act = { New: ['Accept order', 'btn-primary'], Processing: ['Mark as shipped', 'btn-dark'], Shipped: ['Mark delivered', 'btn-ghost'], Delivered: ['View', 'btn-ghost'] };
-    $('ordRows').innerHTML = ORDERS.filter(o => ordF === 'All' || o.status === ordF).map(o => `<tr><td><b>#${o.no}</b><br><small class="muted">${o.when}</small></td><td>${o.cust}</td><td><div class="ord-items">${o.items.map(id => `<img src="${IMG(productById(id).img, 80, 80)}" alt="" title="${productById(id).name}">`).join('')}</div></td><td><b>${money(o.total)}</b></td><td><span class="tag ${ST[o.status]}">${o.status}</span></td><td><button class="btn ${act[o.status][1]} btn-sm" data-ord="${o.no}">${act[o.status][0]}</button></td></tr>`).join('');
-    const n = ORDERS.filter(o => o.status === 'New').length; $('newBadge').textContent = n; $('newBadge').style.display = n ? '' : 'none';
-    drawRecent();
-  }
-  $('ordSeg').onclick = e => { const b = e.target.closest('[data-of]'); if (b) { ordF = b.dataset.of; drawOrders(); } };
-  $('ordRows').onclick = e => {
-    const b = e.target.closest('[data-ord]'); if (!b) return; const o = ORDERS.find(x => x.no === b.dataset.ord);
-    const next = { New: 'Processing', Processing: 'Shipped', Shipped: 'Delivered' }[o.status];
-    if (!next) { toast(`Order #${o.no}: ${o.items.map(id => productById(id).name).join(', ')}`, I.info); return; }
-    o.status = next;
-    toast({ Processing: `Order #${o.no} accepted. Customer notified by SMS`, Shipped: `Tracking added. ${o.cust} gets an SMS with the link`, Delivered: `Order #${o.no} delivered. Added to next payout` }[next]);
-    drawOrders();
-  };
-
-  // Earnings
-  $('payRows').innerHTML = [['16–22 Nov', 10840, 'Paid'], ['9–15 Nov', 12130, 'Paid'], ['2–8 Nov', 9620, 'Paid'], ['26 Oct – 1 Nov', 11410, 'Paid']].map(r => `<tr><td>${r[0]}</td><td>${money(r[1])}</td><td style="color:var(--rose)">− ${money(r[1] * .12)}</td><td><b>${money(r[1] * .88)}</b></td><td><span class="tag ok">${r[2]}</span></td></tr>`).join('');
-  $('sfTag').oninput = e => $('sfPrevTag').textContent = e.target.value;
-
-  drawProducts(); drawInv(); drawOrders();
-  const h = location.hash.slice(1); if (NAV.some(n => n[0] === h)) goto(h);
+  const t0 = new URLSearchParams(location.search).get('tab');
+  go(NAV.find(n => n[0] === t0) ? t0 : 'overview');
+  if (new URLSearchParams(location.search).get('renew')) openRenew();
 </script>
 </body>
 </html>
