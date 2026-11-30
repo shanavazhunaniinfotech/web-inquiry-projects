@@ -53,7 +53,7 @@
   const imgFor = p => {
     if (p.f === 'netting') { const ni = NET.find(r => Math.abs(r[0] - num(p.s)) < .01); return ni ? NETGAL[ni[1]][0] : 'ns-poly300-0'; }
     if (p.f === 'spline') return p.k === '15 lb roll' ? 'p-spline-15lb' : p.k === '100ft' ? 'cut-spline-coil' : 'p-spline-reel';
-    if (p.f === 'flat') return p.k === '1000ft' || p.k === '500ft' ? 'cut-flat-1000' : 'cut-flat-spline';
+    if (p.f === 'flat') { const z = num(p.s) > .3 ? '315' : '290'; return p.k === '1000ft' ? 'p-fl290-1000' : p.k === '100ft' ? 'p-fl' + z + '-100' : p.k === '250ft' && z === '315' ? 'p-fl315-250' : 'p-fl' + z + '-500'; }
     return ({ pet: 'cut-green-tape', dots: 'cut-green-dots', glass: 'cut-glass-cloth', paper: 'cut-paper-tape', spiral: 'cut-spiral-wrap', smooth: 'cut-smooth-spline', tool: 'cut-roller-tool', bugseal: 'cut-bug-seal', clips: 'cut-screen-clips', spring: 'cut-tender-spring' })[p.f];
   };
 
@@ -117,7 +117,15 @@
     paper: { '0.5"': 'FPTLP50054', '1"': 'FPTLP100054', '1.5"': 'FPTLP150054', '2"': 'FPTLP200054', '3"': 'FPTLP300054' },
     dots: { '1"': 'FGD10005K', '1.5"': 'FGD15002K', '2"': 'FGD20001K', '3"': 'FGD30005H', '4"': 'FGD4000250H', '5"': 'FGD5000100H', '6"': 'FGD6000100H' }
   };
-  const partNo = (fam, s) => fam === 'netting' ? ((netInfo(s) || [])[1] || '') : ((PN[fam] || {})[s] || '');
+  /* serrated spline (client sheet, black): 100 ft P10B…, 500 ft P50B…, 15 lb P2215B…; approx. feet per 15 lb roll */
+  const SPL_FT = {'0.120': 2530, '0.125': 2530, '0.130': 2350, '0.135': 2100, '0.140': 1830, '0.150': 1650, '0.155': 1600, '0.165': 1400, '0.170': 1300, '0.175': 1125, '0.180': 1100, '0.185': 1040, '0.190': 990, '0.195': 915, '0.200': 900, '0.210': 840, '0.215': 800, '0.220': 730, '0.225': 690, '0.230': 660, '0.240': 600, '0.250': 580, '0.260': 550, '0.270': 500};
+  const SPL_NO500 = ['0.200', '0.210', '0.215', '0.220', '0.225', '0.230', '0.240', '0.250', '0.260', '0.270'];
+  const splKey = s => { const n = num(s); return n ? n.toFixed(3) : ''; };
+  const splPart = (s, k) => { const d = splKey(s), c = d === '0.125' ? '120' : d.slice(2); if (!SPL_FT[d]) return '';
+    return k === '100ft' ? 'P10B' + c : k === '500ft' && !SPL_NO500.includes(d) ? 'P50B' + c : k === '15 lb roll' ? 'P2215B' + c : ''; };
+  const splFt = s => SPL_FT[splKey(s)] || 0;
+  const SPL_PROF = ['0.110', '0.115', '0.125', '0.130', '0.135', '0.140', '0.145', '0.150', '0.155', '0.160', '0.170', '0.175', '0.180', '0.185', '0.190', '0.195', '0.200', '0.205', '0.210', '0.215', '0.220', '0.225', '0.230', '0.235', '0.240', '0.245', '0.250'];
+  const partNo = (fam, s, k) => fam === 'netting' ? ((netInfo(s) || [])[1] || '') : fam === 'spline' ? splPart(s, k) : ((PN[fam] || {})[s] || '');
   
   const netInfo = s => NET.find(r => Math.abs(r[0] - num(s)) < .01);
   const ftLen = ft => UNIT === 'mm' ? Math.round(ft * 0.3048) + ' m' : ft.toLocaleString() + ' ft';
@@ -180,17 +188,17 @@
       d: 'Flexible polyethylene spiral wrap that protects and organises hoses, wires and cable bundles. Individual lines can exit the wrap wherever you need.',
       spec: [['Material', 'Polyethylene (PE)'], ['Colours', 'Black, Yellow'], ['Sizes', '3/4", 1.1", 2"'], ['Lengths', '25, 50 & 100 ft']],
       uses: ['Hydraulic hoses', 'Cable management', 'Automotive', 'Construction', 'Electronics'] },
-    spline: { n: 'Round Retainer Screen Spline', line: 'screen', imgs: ['p-spline-15lb', 'p-spline-reel', 'cut-spline-coil', 'app-screened-porch'], lbl: 'Diameter',
+    spline: { n: 'Round Retainer Screen Spline', line: 'screen', imgs: ['p-spline-15lb', 'p-spline-reel', 'cut-spline-coil', 'p-spline-spool', 'p-spline-combined', 'app-screened-porch'], lbl: 'Diameter',
       d: 'Serrated black vinyl spline that locks screen mesh into window and door frames. UV-resistant and crack-resistant, in more sizes than big-box stores carry.',
-      spec: [['Material', 'Vinyl'], ['Profile', 'Round, serrated'], ['Colour', 'Black'], ['Sizes', '.105" to .250"'], ['Lengths', '100 ft, 250 ft, 15 lb roll']],
+      spec: [['Material', 'Vinyl, hollow core'], ['Profile', 'Round, serrated'], ['For', 'Aluminum & fiberglass screening'], ['Colour', 'Black'], ['Sizes', '.105" to .250"'], ['Lengths', '100 ft, 250 ft, 15 lb roll (approx. 500–2,530 ft by size)']],
       uses: ['Window screens', 'Door screens', 'Patio & porch', 'Contractors'] },
-    flat: { n: 'Flat Screen Spline', line: 'screen', imgs: ['cut-flat-spline', 'cut-flat-1000', 'app-pool-enclosure'], lbl: 'Width',
+    flat: { n: 'Flat Screen Spline', line: 'screen', imgs: ['p-fl290-main', 'p-fl290-1000', 'p-fl290-500', 'p-fl290-100', 'p-fl290-detail', 'p-fl-howto', 'app-pool-enclosure'], lbl: 'Width',
       d: 'Flat-profile vinyl spline for frames with shallow grooves, such as pool cages and patio enclosures, where round spline won’t sit securely.',
       spec: [['Material', 'Vinyl'], ['Profile', 'Flat'], ['Colour', 'Black'], ['Widths', '.290", .315"'], ['Lengths', '100 – 1,000 ft']],
       uses: ['Pool cages', 'Patio enclosures', 'Lanais'] },
     smooth: { n: 'Smooth Screen Spline', line: 'screen', imgs: ['cut-smooth-spline'], lbl: 'Diameter',
       d: 'Smooth gray vinyl spline for frames that call for a non-serrated profile.', spec: [['Material', 'Vinyl'], ['Colour', 'Gray'], ['Sizes', '.090", .110"'], ['Length', '100 ft']], uses: ['Window screens', 'Door screens'] },
-    tool: { n: 'Screen Roller Tool', line: 'screen', imgs: ['cut-roller-tool', 'app-installer'], d: 'Convex and concave steel-bearing wheels on a hardwood handle — the one tool every screen job needs.', spec: [['Wheels', 'Steel, convex & concave'], ['Handle', 'Hardwood']], uses: ['Screen installs', 'Screen repair'] },
+    tool: { n: 'Screen Roller Tool', line: 'screen', imgs: ['p-rl-1', 'p-rl-2', 'p-rl-dim1', 'p-rl-dim2', 'p-rl-use', 'cut-roller-tool'], d: 'Convex and concave steel-bearing wheels on a hardwood handle — the one tool every screen job needs.', spec: [['Wheels', 'Steel, convex 0.04" & concave 0.099"'], ['Overall length', '8.75"'], ['Handle', 'Hardwood']], uses: ['Screen installs', 'Screen repair'] },
     bugseal: { n: 'Bug Seal', line: 'screen', imgs: ['cut-bug-seal', 'cut-bug-seal-2'], d: 'Adjustable vinyl bug seals for screen doors, 8 ft long. Choose 0.340" press fit-in for sliding screen doors, or 0.440" black vinyl. Trim to fit and press in.', spec: [['Sizes', '0.340" press fit-in · 0.440" black vinyl'], ['Length', '8 ft'], ['Material', 'Vinyl']], uses: ['Sliding screen doors'] },
     clips: { n: 'Window Screen Clips', line: 'screen', imgs: ['cut-screen-clips'], d: '7/16" diecast zinc clips that hold screen frames securely in the window. 100 per pack.', spec: [['Size', '7/16"'], ['Material', 'Diecast zinc'], ['Pack', '100 clips']], uses: ['Window screens'] },
     spring: { n: 'Heavy-Duty Tender Spring Kit', line: 'auto', imgs: ['cut-tender-spring'], d: '25" heavy-duty tracker tender spring kit for semi-trucks and trailers.', spec: [['Length', '25"'], ['Use', 'Semi-truck & trailer']], uses: ['Trucks', 'Trailers'] }
@@ -263,7 +271,7 @@
     const q = shipQuote();
     const res = !q ? '' : q.quote ? `<p class="se__q">${icon('chat')}<span>Alaska and Hawaii need a shipping quote. <button class="bulk__a" data-quote="Shipping quote" data-note="Ship to ${esc(SHIP.st)} ${esc(SHIP.zip)}">Request a shipping quote</button></span></p>`
       : `<div class="se__r" role="radiogroup" aria-label="Shipping options">
-          <label><input type="radio" name="shipopt" value="reg" ${SHIP.opt !== 'exp' ? 'checked' : ''}><span><b>Free Regular Shipping</b><small>8–10 days</small></span><b>$0.00</b></label>
+          <label><input type="radio" name="shipopt" value="reg" ${SHIP.opt !== 'exp' ? 'checked' : ''}><span><b>Free Regular Shipping</b><small>5–8 days</small></span><b>$0.00</b></label>
           ${q.exp ? `<label><input type="radio" name="shipopt" value="exp" ${SHIP.opt === 'exp' ? 'checked' : ''}><span><b>Expedited Shipping</b><small>2–4 days · Zone ${q.z} · approx. ${Math.max(.1, q.w).toFixed(1)} lb</small></span><b>${money(q.exp)}</b></label>`
           : `<p class="se__q">${icon('chat')}<span>Over 30 lb: <button class="bulk__a" data-quote="Expedited shipping quote" data-note="Ship to ${esc(SHIP.st)} ${esc(SHIP.zip)}">get an Expedited quote</button></span></p>`}
         </div>`;
@@ -292,7 +300,7 @@
     // shipping bar
     const left = Math.max(0, FREE_SHIP - sub), pct = FREE_SHIP ? Math.min(100, sub / FREE_SHIP * 100) : 100;
     $('#shipBar').innerHTML = FREE_SHIP ? `<p>${icon('truck')}<span>${left > 0 ? `You're <b>${money(left)}</b> away from <b>FREE shipping</b>` : `<b>You've unlocked FREE shipping!</b>`}</span></p><div class="sb__t" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>`
-      : `<p>${icon('truck')}<span><b>FREE Regular Shipping</b> on every order (8–10 days)</span>${n ? `<button class="sb__l" data-ship-toggle>Need it faster?</button>` : ''}</p>`;
+      : `<p>${icon('truck')}<span><b>FREE Regular Shipping</b> on every order (5–8 days)</span>${n ? `<button class="sb__l" data-ship-toggle>Need it faster?</button>` : ''}</p>`;
     $('#shipBar').classList.toggle('is-done', left <= 0);
     // items
     const ups = upsells();
@@ -466,7 +474,7 @@
   /* ================= Init + shared API for page scripts ================= */
   const hooks = [];
   function renderAll() { renderCart(); hooks.forEach(f => f()); if (ps.classList.contains('is-open')) runSearch(); }
-  const FPS = window.FPS = { B, PN, partNo, NETGAL, shipBox, shipCost, $, $$, esc, money, icon, im, fine, fmtSize, fmtLen, fmtYd, unitWord, CAT, BY, num, short, TAPE_F, singles, famAll, minP, imgFor, ILL, visual,
+  const FPS = window.FPS = { B, PN, partNo, splFt, SPL_PROF, NETGAL, shipBox, shipCost, $, $$, esc, money, icon, im, fine, fmtSize, fmtLen, fmtYd, unitWord, CAT, BY, num, short, TAPE_F, singles, famAll, minP, imgFor, ILL, visual,
     MASK, MK, NET, netInfo, ftLen, tapeItems, dotsCount, LINES, LINE_ORDER, INDS, ut, toast, addToCart, openQuote, cardItems, slug, CATS, FAMINFO, PRODUCTS, PBY, purl, pItems, pFrom,
     get cart() { return cart; }, setCart(c) { cart = c; save(); renderCart(); }, onUnit(f) { hooks.push(f); }, onTape: null, onLine: null };
   Object.defineProperty(FPS, 'UNIT', { get: () => UNIT });
