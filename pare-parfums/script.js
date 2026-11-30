@@ -1,254 +1,391 @@
-(function () {
-  'use strict';
-  var $ = function (s, c) { return (c || document).querySelector(s); };
-  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var inr = function (n) { return '₹' + n.toLocaleString('en-IN'); };
+/* Paré Parfums — homepage interactions (vanilla JS) */
+(() => {
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const inr = n => '₹' + n.toLocaleString('en-IN');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- Products ---------- */
-  var P = {
-    lueur:   { name: 'Lueur',  sub: 'Eau de Parfum · 100 ml', price: 3450, img: 'images/lueur-main.jpg' },
-    ombre:   { name: 'Ombre',  sub: 'Eau de Parfum · 100 ml', price: 3650, img: 'images/ombre-main.jpg' },
-    duo:     { name: 'The Paré Duo', sub: 'Lueur + Ombre · 2 × 100 ml', price: 6290, img: 'images/hero-duo.jpg' },
-    tlueur:  { name: 'Lueur Travel', sub: 'Travel spray · 10 ml', price: 690, img: 'images/lueur-closeup.jpg' },
-    tombre:  { name: 'Ombre Travel', sub: 'Travel spray · 10 ml', price: 690, img: 'images/ombre-lifestyle.jpg' },
-    disc:    { name: 'Discovery Set', sub: 'Lueur & Ombre · 2 × 10 ml', price: 1190, img: 'images/lueur-notes.jpg' }
+  /* ---------------- data ---------------- */
+  const P = {
+    lueur: {
+      id: 'lueur', name: 'Lueur', no: 'No. 01', price: 3450, rating: '4.9 · 214 reviews', size: '100 ml · Eau de Parfum',
+      tag: 'The glow just before golden hour', family: 'Floral · Fruity',
+      img: 'images/lueur-main.jpg', gallery: ['images/lueur-main.jpg', 'images/lueur-notes.jpg', 'images/lueur-silk.jpg', 'images/lueur-closeup.jpg', 'images/lueur-box.jpg'],
+      desc: 'A luminous floral that opens with a sparkle of pink grapefruit and blackcurrant, softens into rose and orange blossom, then settles as clean, warm skin.',
+      notes: {
+        Top: [['n-citrus', 'Pink Grapefruit', 'Bright, juicy, sparkling'], ['n-berry', 'Blackcurrant', 'Tart, green, playful']],
+        Heart: [['n-rose', 'Rose', 'Soft petals, dewy'], ['n-blossom', 'Orange Blossom', 'Sunny, honeyed white floral']],
+        Base: [['n-musk', 'White Musk', 'Clean skin, cashmere'], ['n-wood', 'Sandalwood', 'Creamy, quietly warm']]
+      },
+      meters: [['Longevity', '8–10 h', .82], ['Projection', 'Moderate', .6], ['Best for', 'Day · Spring/Summer', .7]]
+    },
+    ombre: {
+      id: 'ombre', name: 'Ombre', no: 'No. 02', price: 3450, rating: '4.8 · 167 reviews', size: '100 ml · Eau de Parfum',
+      tag: 'The hush that follows the light', family: 'Woody · Smoky',
+      img: 'images/ombre-main.jpg', gallery: ['images/ombre-main.jpg', 'images/ombre-lifestyle.jpg', 'images/ombre-box.jpg'],
+      desc: 'A smoky, woody amber. Black pepper and bergamot crackle at first, vetiver and soft incense drift through the heart, and amber with tonka keeps it warm until morning.',
+      notes: {
+        Top: [['n-pepper', 'Black Pepper', 'Crisp, spiced, magnetic'], ['n-berg', 'Bergamot', 'Bitter-bright citrus']],
+        Heart: [['n-grass', 'Vetiver', 'Earthy, rooted, dry'], ['n-smoke', 'Incense', 'Soft smoke, temple-calm']],
+        Base: [['n-amber', 'Amber', 'Resinous, glowing'], ['n-bean', 'Tonka Bean', 'Warm almond and vanilla']]
+      },
+      meters: [['Longevity', '10–12 h', .92], ['Projection', 'Moderate–strong', .76], ['Best for', 'Night · Autumn/Winter', .7]]
+    },
+    duo: {
+      id: 'duo', name: 'The Paré Duo', no: 'Gift set', price: 5990, compare: 6900, size: 'Lueur + Ombre · 2 × 100 ml',
+      img: 'images/lueur-box.jpg'
+    },
+    vials: { id: 'vials', name: 'Discovery Vials', price: 690, size: '2 × 5 ml · Lueur & Ombre', img: 'images/ombre-box.jpg' },
+    wrap: { id: 'wrap', name: 'Signature Gift Wrap', price: 150, size: 'Linen ribbon + wax seal', img: 'images/lueur-box.jpg' }
   };
-  var UPSELLS = [
-    { id: 'disc', tag: 'Try both', note: 'Both scents, 10 ml each', was: 1380 },
-    { id: 'tlueur', tag: 'Pocket size', note: 'Lueur on the go' },
-    { id: 'tombre', tag: 'Pocket size', note: 'Ombre for the night' },
-    { id: 'duo', tag: 'Save ₹810', note: 'Both full bottles', was: 7100 },
-    { id: 'lueur', tag: 'Bestseller', note: 'The glow · 100 ml' },
-    { id: 'ombre', tag: 'New', note: 'The shadow · 100 ml' }
-  ];
-  var GOAL = 4000, WRAP = 149;
+  const REWARD = 5000;
 
-  /* ---------- Marquees: fill + duplicate for a seamless loop ---------- */
-  $$('.marquee').forEach(function (m) {
-    var track = $('.marquee__track', m);
-    var items = Array.prototype.slice.call(track.children);
-    var guard = 0;
-    while (track.scrollWidth < window.innerWidth * 1.2 && guard++ < 8) {
-      items.forEach(function (it) { track.appendChild(it.cloneNode(true)); });
-    }
-    Array.prototype.slice.call(track.children).forEach(function (it) {
-      var c = it.cloneNode(true); c.setAttribute('aria-hidden', 'true'); track.appendChild(c);
-    });
-    track.style.setProperty('--dur', (track.scrollWidth / 2 / (+m.dataset.speed || 40)) + 's');
+  /* ---------------- loader ---------------- */
+  const ready = () => { document.body.classList.remove('is-loading'); setTimeout(() => document.body.classList.add('is-ready'), 250); };
+  window.addEventListener('load', () => setTimeout(ready, reduce ? 0 : 900));
+  setTimeout(ready, 3500); // fallback
+
+  /* ---------------- marquees: clone tracks ---------------- */
+  $$('.marquee').forEach(m => {
+    const t = $('.marquee__track', m);
+    m.style.setProperty('--dur', (m.dataset.speed || 40) + 's');
+    t.style.setProperty('--dur', (m.dataset.speed || 40) + 's');
+    for (let i = 0; i < 2; i++) { const c = t.cloneNode(true); c.setAttribute('aria-hidden', 'true'); m.appendChild(c); }
   });
 
-  /* ---------- Reviews ---------- */
-  var REVIEWS = [
-    ['Ananya S.', 'Mumbai', 'lueur', 'It smells like fresh laundry and roses in the sun. I get compliments every single time I wear it to work.'],
-    ['Rohan M.', 'Bengaluru', 'ombre', 'Warm, smoky-sweet and so classy. Lasted through a whole wedding night — easily 10 hours.'],
-    ['Ishita K.', 'Delhi', 'lueur', 'Finally a perfume that feels expensive without being loud. The bottle looks stunning on my dresser.'],
-    ['Karan P.', 'Pune', 'ombre', 'The tonka and sandalwood dry-down is addictive. My partner keeps stealing it.'],
-    ['Meera J.', 'Ahmedabad', 'lueur', 'Light, elegant and lasts longer than my international perfumes. The packaging felt like a gift.'],
-    ['Aditya R.', 'Hyderabad', 'ombre', 'Bought the duo. Lueur for office, Ombre for evenings — perfect combination.']
-  ];
-  var rTrack = $('.reviews__track');
-  var star5 = new Array(6).join('<svg><use href="#i-star"/></svg>');
-  var rHTML = REVIEWS.map(function (r) {
-    return '<article class="rcard"><div class="rcard__top"><div class="stars sm">' + star5 + '</div>' +
-      '<span class="rcard__prod' + (r[2] === 'ombre' ? ' rcard__prod--o' : '') + '">' + P[r[2]].name + '</span></div>' +
-      '<q>' + r[3] + '</q>' +
-      '<div class="rcard__who"><span class="rcard__av">' + r[0][0] + '</span><div><b>' + r[0] + ' <svg><use href="#i-verified"/></svg></b><small>Verified buyer · ' + r[1] + '</small></div></div></article>';
-  }).join('');
-  rTrack.innerHTML = rHTML + rHTML.replace(/<article class="rcard"/g, '<article class="rcard" aria-hidden="true"');
+  /* ---------------- header ---------------- */
+  const header = $('#header');
+  let lastY = 0;
+  const onScroll = () => {
+    const y = scrollY;
+    header.classList.toggle('is-solid', y > 40);
+    header.classList.toggle('is-hidden', y > 500 && y > lastY && !document.body.classList.contains('is-locked'));
+    lastY = y;
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  /* ---------- Header state + parallax ---------- */
-  var header = $('#header');
-  var para = $$('[data-parallax]');
-  var ticking = false;
-  function onScroll() {
-    header.classList.toggle('is-scrolled', window.scrollY > 10);
-    para.forEach(function (el) {
-      var r = el.parentElement.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) return;
-      el.style.translate = '0 ' + ((r.top + r.height / 2 - window.innerHeight / 2) * -0.08) + 'px';
-    });
-    ticking = false;
-  }
-  window.addEventListener('scroll', function () { if (!ticking) { requestAnimationFrame(onScroll); ticking = true; } }, { passive: true });
-  onScroll();
-
-  /* ---------- Reveal + counters ---------- */
+  /* ---------------- reveal + counters ---------------- */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('is-in');
+    $$('[data-count-to]', e.target).forEach(countUp);
+    if (e.target.matches('[data-count-to]')) countUp(e.target);
+    io.unobserve(e.target);
+  }), { threshold: .14, rootMargin: '0px 0px -40px 0px' });
+  $$('.reveal').forEach(el => io.observe(el));
   function countUp(el) {
-    var end = +el.dataset.count, suf = el.dataset.suffix || '', t0 = null;
-    function step(t) {
-      if (!t0) t0 = t;
-      var p = Math.min((t - t0) / 1600, 1), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(end * e) + suf;
-      if (p < 1) requestAnimationFrame(step);
-    }
+    if (el.dataset.done) return; el.dataset.done = 1;
+    const to = +el.dataset.countTo, t0 = performance.now(), d = 1600;
+    const step = t => { const p = Math.min(1, (t - t0) / d); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (ents) {
-      ents.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        e.target.classList.add('in');
-        $$('[data-count]', e.target).forEach(countUp);
-        io.unobserve(e.target);
+
+  /* ---------------- rotating word ---------------- */
+  const rot = $$('.rotator__inner > span');
+  if (rot.length) {
+    let ri = 0;
+    setInterval(() => {
+      const cur = rot[ri]; ri = (ri + 1) % rot.length; const nxt = rot[ri];
+      cur.classList.remove('is-on'); cur.classList.add('is-out');
+      nxt.classList.remove('is-out'); nxt.classList.add('is-on');
+      setTimeout(() => cur.classList.remove('is-out'), 900);
+    }, 2400);
+  }
+
+  /* ---------------- parallax ---------------- */
+  const px = $$('[data-parallax]');
+  if (!reduce && px.length) {
+    const run = () => {
+      px.forEach(img => {
+        const r = img.parentElement.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) return;
+        const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+        img.style.transform = `translateY(${(-8 + p * -10).toFixed(2)}%)`;
       });
-    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
-    $$('.reveal').forEach(function (el) { io.observe(el); });
-  } else {
-    $$('.reveal').forEach(function (el) { el.classList.add('in'); });
+    };
+    addEventListener('scroll', () => requestAnimationFrame(run), { passive: true }); run();
   }
 
-  /* ---------- Rotating word ---------- */
-  var words = $$('.rotator__word'), wi = 0;
-  setInterval(function () {
-    var cur = words[wi]; wi = (wi + 1) % words.length; var nxt = words[wi];
-    cur.classList.remove('is-in'); cur.classList.add('is-out');
-    nxt.classList.remove('is-out'); nxt.classList.add('is-in');
-    setTimeout(function () { cur.classList.remove('is-out'); }, 800);
-  }, 2400);
-
-  /* ---------- Tabs ---------- */
-  var pill = $('.tabs__pill');
-  function setTab(id) {
-    $$('.tab').forEach(function (t) {
-      var on = t.dataset.tab === id;
-      t.classList.toggle('is-active', on);
-      if (on) { pill.style.width = t.offsetWidth + 'px'; pill.style.transform = 'translateX(' + (t.offsetLeft - 6) + 'px)'; }
+  /* ---------------- cursor + magnetic ---------------- */
+  const cur = $('.cursor');
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) {
+    let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
+    addEventListener('mousemove', e => { x = e.clientX; y = e.clientY; cur.classList.add('is-live'); });
+    (function loop() { cx += (x - cx) * .2; cy += (y - cy) * .2; cur.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
+    document.addEventListener('mouseover', e => cur.classList.toggle('is-hover', !!e.target.closest('a,button,input,label,summary,.compare')));
+    $$('.magnetic').forEach(b => {
+      b.addEventListener('mousemove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; });
+      b.addEventListener('mouseleave', () => b.style.transform = '');
     });
-    $$('.notes__panel').forEach(function (p) { p.classList.toggle('is-active', p.dataset.panel === id); });
-  }
-  $$('.tab').forEach(function (t) { t.addEventListener('click', function () { setTab(t.dataset.tab); }); });
-  $$('[data-tab-link]').forEach(function (a) { a.addEventListener('click', function () { setTab(a.dataset.tabLink); }); });
-  window.addEventListener('load', function () { setTab($('.tab.is-active').dataset.tab); });
-  window.addEventListener('resize', function () { setTab($('.tab.is-active').dataset.tab); });
-  setTab('lueur');
+    const tilt = $('[data-tilt]');
+    if (tilt) {
+      tilt.addEventListener('mousemove', e => { const r = tilt.getBoundingClientRect(); const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5; tilt.style.transform = `rotateY(${dx * 8}deg) rotateX(${-dy * 8}deg)`; });
+      tilt.addEventListener('mouseleave', () => tilt.style.transform = '');
+      tilt.style.transition = 'transform .6s cubic-bezier(.22,1,.36,1)';
+    }
+  } else cur && cur.remove();
 
-  /* ---------- Quiz ---------- */
-  var qs = $$('.quiz__q'), score = 0, qi = 0;
-  var bar = $('[data-quiz-bar]'), stepEl = $('[data-quiz-step]'), res = $('[data-quiz-result]');
-  var RES = {
-    lueur: 'Bright, airy and effortlessly elegant — your scent is the morning glow. Fresh grapefruit, soft rose and clean musk.',
-    ombre: 'Warm, magnetic and unforgettable — your scent is the evening shadow. Tonka, amber and creamy sandalwood.'
-  };
-  function showQ(i) {
-    qs.forEach(function (q, k) { q.classList.toggle('is-active', k === i); });
-    bar.style.width = ((i + 1) / 3 * 100) + '%'; stepEl.textContent = i + 1;
-  }
-  $$('.quiz__opts button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      if (b.dataset.v === 'l') score++;
-      qi++;
-      if (qi < qs.length) { showQ(qi); return; }
-      var id = score >= 2 ? 'lueur' : 'ombre';
-      qs.forEach(function (q) { q.classList.remove('is-active'); });
-      $('[data-r-img]').src = P[id].img;
-      $('[data-r-name]').textContent = P[id].name;
-      $('[data-r-copy]').textContent = RES[id];
-      $('[data-r-btn]').textContent = 'Add ' + P[id].name + ' · ' + inr(P[id].price);
-      $('[data-r-add]').dataset.add = id;
-      res.classList.add('is-active');
-      bar.style.width = '100%'; stepEl.textContent = 3;
-    });
-  });
-  $('[data-quiz-restart]').addEventListener('click', function () {
-    score = 0; qi = 0; res.classList.remove('is-active'); showQ(0);
-  });
-
-  /* ---------- Newsletter ---------- */
-  $('[data-news]').addEventListener('submit', function (e) {
-    e.preventDefault(); this.style.display = 'none'; $('[data-news-ok]').classList.add('show');
-  });
-
-  /* ---------- Mobile menu ---------- */
-  var mnav = $('#mnav');
-  $$('[data-open-menu]').forEach(function (b) { b.addEventListener('click', function () { mnav.classList.add('is-open'); mnav.setAttribute('aria-hidden', 'false'); }); });
-  $$('[data-close-menu]').forEach(function (b) { b.addEventListener('click', function () { mnav.classList.remove('is-open'); mnav.setAttribute('aria-hidden', 'true'); }); });
-
-  /* ---------- Cart ---------- */
-  var cart = [], wrap = false;
-  try { var saved = JSON.parse(localStorage.getItem('pare-cart') || 'null'); if (saved) { cart = saved.items || []; wrap = !!saved.wrap; } } catch (e) {}
-  function save() { try { localStorage.setItem('pare-cart', JSON.stringify({ items: cart, wrap: wrap })); } catch (e) {} }
-
-  var cartEl = $('#cart'), overlay = $('[data-overlay]');
-  function openCart() { cartEl.classList.add('is-open'); overlay.classList.add('is-open'); cartEl.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
-  function closeCart() { cartEl.classList.remove('is-open'); overlay.classList.remove('is-open'); cartEl.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
-  $$('[data-open-cart]').forEach(function (b) { b.addEventListener('click', openCart); });
-  $$('[data-close-cart]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      closeCart();
-      if (b.dataset.goto) { var t = $(b.dataset.goto); if (t) t.scrollIntoView({ behavior: 'smooth' }); }
-    });
-  });
-  overlay.addEventListener('click', closeCart);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeCart(); mnav.classList.remove('is-open'); } });
-
-  function add(id) {
-    var it = cart.filter(function (c) { return c.id === id; })[0];
-    if (it) it.q++; else cart.push({ id: id, q: 1 });
-    save(); render(true);
-  }
-  function setQ(id, d) {
-    cart = cart.map(function (c) { if (c.id === id) c.q += d; return c; }).filter(function (c) { return c.q > 0; });
-    save(); render();
+  /* ---------------- compare slider ---------------- */
+  const cmp = $('[data-compare]');
+  if (cmp) {
+    const range = $('.compare__range', cmp);
+    const set = v => { cmp.style.setProperty('--pos', v + '%'); cmp.classList.toggle('a-low', v < 30); cmp.classList.toggle('b-low', v > 70); };
+    range.addEventListener('input', () => set(+range.value));
+    // gentle intro sweep when in view
+    const cio = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || reduce) return; cio.disconnect();
+      const t0 = performance.now();
+      const step = t => { const p = Math.min(1, (t - t0) / 2200); const v = 50 + Math.sin(p * Math.PI * 2) * 18 * (1 - p); range.value = v; set(v); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }, { threshold: .5 });
+    cio.observe(cmp);
   }
 
-  var toastT;
-  function toast(msg) {
-    var t = $('[data-toast]'); $('[data-toast-text]').textContent = msg; t.classList.add('show');
-    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  /* ---------------- notes tabs ---------------- */
+  let current = 'lueur';
+  const pill = $('.tabs__pill');
+  const tabs = $$('.tab');
+  function placePill() { const on = $('.tab.is-on'); if (!on || !pill) return; pill.style.width = on.offsetWidth + 'px'; pill.style.transform = `translateX(${on.offsetLeft - 5}px)`; }
+  function renderNotes(id) {
+    const p = P[id]; current = id;
+    $('[data-desc]').textContent = p.desc;
+    $('[data-nf-name]').textContent = p.name;
+    $('[data-nf-family]').textContent = p.family;
+    $('[data-cur-name]').textContent = p.name;
+    $$('.nv').forEach(img => img.classList.toggle('is-on', img.classList.contains('nv--' + id)));
+    let d = 0;
+    $('[data-pyramid]').innerHTML = Object.entries(p.notes).map(([tier, list], ti) => `
+      <div class="tier"><div class="tier__label"><b>${tier}</b>${['First 15 min', 'Hours 1–4', 'All day'][ti]}</div>
+      <div class="tier__notes">${list.map(([ic, n, s]) => `<div class="note" style="animation-delay:${(d++) * 70}ms"><svg><use href="#${ic}"/></svg><span><b>${n}</b><small>${s}</small></span></div>`).join('')}</div></div>`).join('');
+    $('[data-meters]').innerHTML = p.meters.map(([l, v, n]) => `<div class="meter"><span>${l}<b>${v}</b></span><i style="--v:0" data-v="${n}"></i></div>`).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => $$('[data-v]').forEach(i => i.style.setProperty('--v', i.dataset.v))));
   }
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => { x.classList.toggle('is-on', x === t); x.setAttribute('aria-selected', x === t); });
+    placePill(); renderNotes(t.dataset.tab);
+  }));
+  renderNotes('lueur');
+  addEventListener('load', placePill); addEventListener('resize', placePill); setTimeout(placePill, 100);
+  document.fonts && document.fonts.ready.then(placePill);
+  $('[data-add-current]').addEventListener('click', () => addToCart(current));
+  $('[data-quickview-current]').addEventListener('click', () => openQV(current));
 
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-add]');
-    if (!b) return;
-    var id = b.dataset.add; if (!P[id]) return;
-    add(id);
-    if (b.classList.contains('ucard__add')) { toast(P[id].name + ' added'); }
-    else { openCart(); }
+  /* ---------------- quiz ---------------- */
+  const Q = [
+    { q: 'When do you feel most like yourself?', o: [['i-sun', 'Morning light', 'Coffee, open windows, a full day ahead', 'lueur'], ['i-moon', 'After dark', 'Dinners, candles, slow conversations', 'ombre']] },
+    { q: 'Pick a fabric to live in.', o: [['n-musk', 'Crisp white linen', 'Light, airy and effortless', 'lueur'], ['n-amber', 'Soft cashmere', 'Warm, enveloping, close', 'ombre']] },
+    { q: 'Which would you rather breathe in?', o: [['n-rose', 'Petals & fruit', 'Rose, grapefruit, blossom', 'lueur'], ['n-smoke', 'Woods & smoke', 'Vetiver, incense, amber', 'ombre']] }
+  ];
+  const stage = $('[data-q-stage]'), bar = $('[data-q-bar]'), stepEl = $('[data-q-step]'), back = $('[data-q-back]');
+  let qi = 0, ans = [];
+  function renderQ() {
+    if (qi >= Q.length) return renderResult();
+    const q = Q[qi];
+    stepEl.textContent = `Question ${qi + 1} of ${Q.length}`;
+    bar.style.width = ((qi + 1) / Q.length * 100) + '%';
+    back.hidden = qi === 0;
+    stage.innerHTML = `<div class="qstep"><h3>${q.q}</h3><div class="qopts">${q.o.map(([ic, b, s, v]) =>
+      `<button class="qopt" data-v="${v}"><span class="qopt__ic"><svg class="${ic.startsWith('n-') ? 'big' : ''}"><use href="#${ic}"/></svg></span><span><b>${b}</b><small>${s}</small></span><svg><use href="#i-arrow"/></svg></button>`).join('')}</div></div>`;
+    $$('.qopt', stage).forEach(b => b.addEventListener('click', () => { ans[qi] = b.dataset.v; qi++; renderQ(); }));
+  }
+  function renderResult() {
+    const l = ans.filter(a => a === 'lueur').length;
+    const id = l === 3 ? 'lueur' : l === 0 ? 'ombre' : (l >= 2 ? 'lueur' : 'ombre');
+    const split = l !== 0 && l !== 3;
+    const p = P[id], pct = split ? 78 : 96;
+    stepEl.textContent = 'Your match';
+    bar.style.width = '100%';
+    back.hidden = true;
+    stage.innerHTML = `<div class="qstep qres">
+      <div class="qres__img"><img src="${id === 'ombre' ? 'images/ombre-lifestyle.jpg' : 'images/lueur-silk.jpg'}" alt="${p.name}"></div>
+      <div><span class="qres__kicker">You are</span><h3>${p.name}</h3><p>${p.tag}. ${p.family}.</p>
+      <span class="qres__match"><svg><use href="#i-spark"/></svg>${pct}% match${split ? ' — you have a side of both' : ''}</span>
+      <p style="margin-top:12px;font-size:13.5px">Use code <b style="color:var(--brass-2);font-weight:500">MATCH10</b> at checkout for 10% off.</p></div>
+      <div class="qres__buy">
+        <button class="btn btn--dark" data-qadd="${id}"><svg><use href="#i-bag"/></svg><span>Add ${p.name} — ${inr(p.price)}</span></button>
+        ${split ? `<button class="btn btn--ghost" style="color:var(--linen)" data-qadd="duo"><span>Or get the Duo</span></button>` : ''}
+        <button class="qres__restart" data-qrestart>Retake</button>
+      </div></div>`;
+    $$('[data-qadd]', stage).forEach(b => b.addEventListener('click', () => addToCart(b.dataset.qadd)));
+    $('[data-qrestart]', stage).addEventListener('click', () => { qi = 0; ans = []; renderQ(); });
+  }
+  back.addEventListener('click', () => { if (qi > 0) { qi--; renderQ(); } });
+  renderQ();
+
+  /* ---------------- overlay / drawers ---------------- */
+  const overlay = $('[data-overlay]');
+  let openEl = null;
+  function open(el) {
+    if (openEl && openEl !== el) close(true);
+    openEl = el; el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false');
+    overlay.classList.add('is-on'); document.body.classList.add('is-locked');
+    header.classList.remove('is-hidden');
+    setTimeout(() => { const f = $('input[type=search]', el) || $('[data-close]', el); f && f.focus({ preventScroll: true }); }, 350);
+  }
+  function close(silent) {
+    if (!openEl) return;
+    openEl.classList.remove('is-open'); openEl.setAttribute('aria-hidden', 'true'); openEl = null;
+    if (silent !== true) { overlay.classList.remove('is-on'); document.body.classList.remove('is-locked'); }
+  }
+  overlay.addEventListener('click', close);
+  addEventListener('keydown', e => e.key === 'Escape' && close());
+  $$('[data-open]').forEach(b => b.addEventListener('click', () => open($('#' + b.dataset.open))));
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-close]');
+    if (!c) return;
+    close();
+    if (c.dataset.goto) { e.preventDefault(); setTimeout(() => $(c.dataset.goto).scrollIntoView({ behavior: 'smooth' }), 300); }
   });
 
-  function render(bump) {
-    var list = $('[data-cart-list]');
-    var count = 0, sub = 0;
-    list.innerHTML = cart.map(function (c) {
-      var p = P[c.id]; count += c.q; sub += p.price * c.q;
-      return '<li class="citem"><img src="' + p.img + '" alt="">' +
-        '<div><h4>' + p.name + '</h4><small>' + p.sub + '</small>' +
-        '<div class="qty"><button aria-label="Decrease" data-q="' + c.id + '" data-d="-1"><svg><use href="#i-minus"/></svg></button><span>' + c.q + '</span>' +
-        '<button aria-label="Increase" data-q="' + c.id + '" data-d="1"><svg><use href="#i-plus"/></svg></button></div></div>' +
-        '<div class="citem__r"><span class="citem__price">' + inr(p.price * c.q) + '</span><button class="citem__rm" data-q="' + c.id + '" data-d="-999">Remove</button></div></li>';
-    }).join('');
-    if (wrap && cart.length) sub += WRAP;
+  /* ---------------- cart ---------------- */
+  let cart = [];
+  try { cart = JSON.parse(localStorage.getItem('pare-cart') || '[]').filter(i => P[i.id]); } catch (e) { cart = []; }
+  const save = () => { try { localStorage.setItem('pare-cart', JSON.stringify(cart)); } catch (e) { } };
+  const cartEl = $('#cart');
 
-    $('[data-cart-empty]').classList.toggle('show', !cart.length);
-    $('[data-cart-items]').textContent = count + (count === 1 ? ' item' : ' items');
+  function addToCart(id, qty = 1, silent) {
+    const line = cart.find(i => i.id === id);
+    line ? line.qty += qty : cart.push({ id, qty });
+    save(); renderCart();
+    const btn = $('.cart-btn'); btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
+    if (!silent) { if ($('#qv').classList.contains('is-open')) close(true); open(cartEl); }
+  }
+  function priceOf(i) { const p = P[i.id]; return i.id === 'lueur' || i.id === 'ombre' ? p.price : p.price; }
+  function renderCart() {
+    const n = cart.reduce((s, i) => s + i.qty, 0);
+    const sub = cart.reduce((s, i) => s + priceOf(i) * i.qty, 0);
+    $$('[data-count]').forEach(c => { c.textContent = n; c.classList.toggle('has', n > 0); });
+    $('[data-count-text]').textContent = `(${n})`;
     $('[data-subtotal]').textContent = inr(sub);
-    var cc = $('[data-cart-count]'); cc.textContent = count; cc.classList.toggle('has', count > 0);
-    if (bump) { cc.classList.remove('bump'); void cc.offsetWidth; cc.classList.add('bump'); }
+    $('[data-subtotal2]').textContent = inr(sub);
+    cartEl.classList.toggle('has-items', n > 0);
+    $('[data-checkout]').disabled = n === 0;
+    $('[data-checkout]').style.opacity = n ? 1 : .5;
 
-    var left = GOAL - sub, pct = Math.min(sub / GOAL * 100, 100);
-    $('[data-goal-bar]').style.width = pct + '%';
-    $('[data-goal-gift]').classList.toggle('done', left <= 0);
-    $('[data-goal-text]').innerHTML = left > 0
-      ? 'Add <b>' + inr(left) + '</b> more to unlock a free 10 ml travel spray'
-      : '<b>You\'ve unlocked</b> a complimentary 10 ml travel spray ✦';
+    const hasDuo = cart.some(i => i.id === 'duo');
+    const left = REWARD - sub, done = left <= 0 || hasDuo;
+    $('[data-reward-bar]').style.width = Math.min(100, sub / REWARD * 100) + '%';
+    if (hasDuo) $('[data-reward-bar]').style.width = '100%';
+    $('.cart__reward').classList.toggle('is-done', done);
+    $('[data-step2]').classList.toggle('is-on', done);
+    $('[data-reward-text]').innerHTML = done
+      ? 'You\'ve unlocked a <b>free 10 ml travel atomiser</b> — it\'s in your bag.'
+      : `You're <b>${inr(left)}</b> away from a free 10 ml travel atomiser`;
 
-    // upsells: hide what's already in the bag
-    var inBag = cart.map(function (c) { return c.id; });
-    $('[data-upsell]').innerHTML = UPSELLS.filter(function (u) { return inBag.indexOf(u.id) < 0; }).slice(0, 4).map(function (u) {
-      var p = P[u.id];
-      return '<div class="ucard"><div class="ucard__img"><img src="' + p.img + '" alt="" loading="lazy"><span class="ucard__tag">' + u.tag + '</span></div>' +
-        '<h5>' + p.name + '</h5><p>' + u.note + '</p>' +
-        '<div class="ucard__row"><span><b>' + inr(p.price) + '</b>' + (u.was ? '<s>' + inr(u.was) + '</s>' : '') + '</span>' +
-        '<button class="ucard__add" data-add="' + u.id + '" aria-label="Add ' + p.name + '"><svg><use href="#i-plus"/></svg></button></div></div>';
+    $('[data-items]').innerHTML = cart.map(i => {
+      const p = P[i.id];
+      return `<div class="citem"><div class="citem__img"><img src="${p.img}" alt="${p.name}"></div>
+        <div><div class="citem__row"><div><h4>${p.name}</h4><small>${p.size}</small></div><span class="citem__price">${inr(priceOf(i) * i.qty)}</span></div>
+        <div class="citem__ctrl"><div class="qty"><button data-dec="${i.id}" aria-label="Decrease"><svg><use href="#i-minus"/></svg></button><span>${i.qty}</span><button data-inc="${i.id}" aria-label="Increase"><svg><use href="#i-plus"/></svg></button></div>
+        <button class="citem__rm" data-rm="${i.id}">Remove</button></div></div></div>`;
+    }).join('') + (done && n ? `<div class="citem"><div class="citem__img" style="display:grid;place-items:center;color:var(--brass)"><svg style="width:30px;height:30px"><use href="#i-gift"/></svg></div><div><div class="citem__row"><div><h4>Travel Atomiser</h4><small>10 ml · your choice of scent</small></div><span class="citem__price">Free</span></div></div></div>` : '');
+
+    // upsells: suggest what's not in the bag
+    const inBag = new Set(cart.map(i => i.id));
+    const ups = [];
+    if (!inBag.has('duo')) {
+      if (inBag.has('lueur') && !inBag.has('ombre')) ups.push(['ombre', 'Complete the pair with Ombre', 'Its evening counterpart']);
+      else if (inBag.has('ombre') && !inBag.has('lueur')) ups.push(['lueur', 'Complete the pair with Lueur', 'Its daytime counterpart']);
+      else if (!inBag.has('lueur') && !inBag.has('ombre')) ups.push(['duo', 'The Paré Duo', 'Both scents · save ₹910']);
+    }
+    if (!inBag.has('vials')) ups.push(['vials', 'Discovery Vials', '2 × 5 ml — for your handbag']);
+    if (!inBag.has('wrap')) ups.push(['wrap', 'Signature Gift Wrap', 'Linen ribbon & wax seal']);
+    $('[data-upsells]').innerHTML = ups.slice(0, 3).map(([id, t, s]) => {
+      const p = P[id];
+      return `<div class="ucard"><div class="ucard__img"><img src="${id === 'ombre' ? 'images/ombre-lifestyle.jpg' : p.img}" alt=""></div>
+        <div><b>${t}</b><small>${s}</small><div class="ucard__price">${inr(p.price)}${p.compare ? `<s>${inr(p.compare)}</s>` : ''}</div></div>
+        <button class="ucard__add" data-up="${id}" aria-label="Add ${p.name}"><svg><use href="#i-plus"/></svg></button></div>`;
     }).join('');
+    $('.upsell').style.display = ups.length ? '' : 'none';
   }
-  $('[data-cart-list]').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-q]'); if (b) setQ(b.dataset.q, +b.dataset.d);
+  cartEl.addEventListener('click', e => {
+    const t = e.target.closest('[data-inc],[data-dec],[data-rm],[data-up]');
+    if (!t) return;
+    if (t.dataset.up) return addToCart(t.dataset.up, 1, true), toast(t.dataset.up);
+    const id = t.dataset.inc || t.dataset.dec || t.dataset.rm;
+    const line = cart.find(i => i.id === id); if (!line) return;
+    if (t.dataset.inc) line.qty++;
+    if (t.dataset.dec) line.qty--;
+    if (t.dataset.rm || line.qty < 1) cart = cart.filter(i => i !== line);
+    save(); renderCart();
   });
-  var gw = $('[data-giftwrap]'); gw.checked = wrap;
-  gw.addEventListener('change', function () { wrap = gw.checked; save(); render(); });
-  var rail = $('[data-upsell]');
-  $('[data-up-next]').addEventListener('click', function () { rail.scrollBy({ left: 180, behavior: 'smooth' }); });
-  $('[data-up-prev]').addEventListener('click', function () { rail.scrollBy({ left: -180, behavior: 'smooth' }); });
-  render();
+  const gn = $('[data-giftnote]'), gm = $('[data-giftmsg]');
+  gn.addEventListener('change', () => { gm.hidden = !gn.checked; if (gn.checked) gm.focus(); });
+  $('[data-checkout]').addEventListener('click', () => toastMsg('Checkout opens Shopify\'s secure checkout in the live store'));
+  document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) addToCart(b.dataset.add); });
+  renderCart();
+
+  /* ---------------- toast ---------------- */
+  const toastEl = $('[data-toast]'); let tt;
+  function toast(id) { const p = P[id]; toastEl.innerHTML = `<img src="${p.img}" alt=""><span><b style="font-weight:500">${p.name}</b> added to your bag</span>`; show(); }
+  function toastMsg(m) { toastEl.innerHTML = `<span style="padding-left:8px">${m}</span>`; show(); }
+  function show() { toastEl.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('is-on'), 2600); }
+
+  /* ---------------- wishlist ---------------- */
+  $$('.pcard__wish').forEach(b => b.addEventListener('click', () => { b.classList.toggle('is-on'); toastMsg(b.classList.contains('is-on') ? 'Saved to your wishlist' : 'Removed from wishlist'); }));
+
+  /* ---------------- quick view ---------------- */
+  const qv = $('#qv'); let qvId = 'lueur', qvQty = 1;
+  function openQV(id) {
+    const p = P[id]; qvId = id; qvQty = 1;
+    $('[data-qv-no]').textContent = p.no;
+    $('[data-qv-name]').textContent = p.name;
+    $('[data-qv-tag]').textContent = p.tag;
+    $('[data-qv-price]').textContent = inr(p.price) + ' · 100 ml';
+    $('[data-qv-rating]').textContent = p.rating;
+    $('[data-qv-desc]').textContent = p.desc;
+    $('[data-qv-qty]').textContent = 1;
+    $('[data-qv-notes]').innerHTML = Object.entries(p.notes).map(([t, l]) => `<div><span>${t}</span>${l.map(n => n[1]).join(' · ')}</div>`).join('');
+    const main = $('[data-qv-main]'); main.src = p.gallery[0]; main.alt = p.name;
+    $('[data-qv-thumbs]').innerHTML = p.gallery.map((g, i) => `<button class="${i ? '' : 'is-on'}" data-g="${g}" aria-label="View image ${i + 1}"><img src="${g}" alt=""></button>`).join('');
+    open(qv);
+  }
+  $('[data-qv-thumbs]').addEventListener('click', e => {
+    const b = e.target.closest('[data-g]'); if (!b) return;
+    $$('[data-qv-thumbs] button').forEach(x => x.classList.toggle('is-on', x === b));
+    const m = $('[data-qv-main]'); m.style.animation = 'none'; void m.offsetWidth; m.style.animation = ''; m.src = b.dataset.g;
+  });
+  $('[data-qv-minus]').addEventListener('click', () => { qvQty = Math.max(1, qvQty - 1); $('[data-qv-qty]').textContent = qvQty; });
+  $('[data-qv-plus]').addEventListener('click', () => { qvQty++; $('[data-qv-qty]').textContent = qvQty; });
+  $('[data-qv-add]').addEventListener('click', () => addToCart(qvId, qvQty));
+  document.addEventListener('click', e => { const b = e.target.closest('[data-quickview]'); if (b) openQV(b.dataset.quickview); });
+
+  /* ---------------- reviews ---------------- */
+  const track = $('[data-rtrack]');
+  $$('[data-rev]').forEach(b => b.addEventListener('click', () => track.scrollBy({ left: +b.dataset.rev * (track.querySelector('.rcard:not(.is-hidden)')?.offsetWidth + 20 || 400), behavior: 'smooth' })));
+  $$('[data-filter]').forEach(b => b.addEventListener('click', () => {
+    $$('[data-filter]').forEach(x => x.classList.toggle('is-on', x === b));
+    $$('.rcard', track).forEach(c => c.classList.toggle('is-hidden', b.dataset.filter !== 'all' && c.dataset.scent !== b.dataset.filter));
+    track.scrollTo({ left: 0, behavior: 'smooth' });
+  }));
+  // drag to scroll (desktop)
+  let down = false, sx = 0, sl = 0, moved = false;
+  track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = track.scrollLeft; });
+  addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) { moved = true; track.classList.add('is-drag'); } track.scrollLeft = sl - dx; });
+  addEventListener('pointerup', () => { down = false; track.classList.remove('is-drag'); });
+  track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+  /* ---------------- FAQ: one open at a time ---------------- */
+  $$('.acc details').forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('.acc details').forEach(o => o !== d && (o.open = false)); }));
+
+  /* ---------------- newsletter ---------------- */
+  const nf = $('[data-news]');
+  nf.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('input', nf).value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { nf.classList.remove('is-err'); void nf.offsetWidth; nf.classList.add('is-err'); return; }
+    nf.hidden = true; $('[data-news-ok]').hidden = false;
+  });
+
+  /* ---------------- search ---------------- */
+  const si = $('[data-search-input]'), sr = $('[data-search-results]');
+  const idx = ['lueur', 'ombre', 'duo'].map(id => ({ id, p: P[id], text: (P[id].name + ' ' + (P[id].family || '') + ' ' + (P[id].notes ? Object.values(P[id].notes).flat().map(n => n[1]).join(' ') : 'gift set lueur ombre')).toLowerCase() }));
+  function renderSearch() {
+    const q = si.value.trim().toLowerCase();
+    const res = q ? idx.filter(r => r.text.includes(q)) : idx;
+    sr.innerHTML = res.length ? res.map(({ id, p }) => `<a href="#collection" class="sres" data-sres="${id}"><img src="${id === 'ombre' ? 'images/ombre-lifestyle.jpg' : p.img}" alt=""><span><b>${p.name}</b><small>${p.family || p.size} · ${inr(p.price)}</small></span></a>`).join('')
+      : `<p class="search__hint">Nothing for “${si.value}”. Try rose, vetiver or amber.</p>`;
+  }
+  si.addEventListener('input', renderSearch); renderSearch();
+  sr.addEventListener('click', e => { const a = e.target.closest('[data-sres]'); if (!a) return; e.preventDefault(); close(); const id = a.dataset.sres; setTimeout(() => id === 'duo' ? $('#duo').scrollIntoView({ behavior: 'smooth' }) : openQV(id), 300); });
 })();
