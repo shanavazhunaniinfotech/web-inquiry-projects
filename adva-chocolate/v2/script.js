@@ -24,7 +24,6 @@
   const PRODUCTS = {
     activate: { name: 'Activate', img: '../assets/focus.webp', sub: 49.5, once: 55, mode: '☀ The morning mode', desc: 'Four discs for the way you move: Focus, Drive, Glow and Genius. 80g per disc, one for each moment of your morning.', items: [['Focus', 'before work'], ['Drive', 'pre-activity'], ['Glow', 'with breakfast'], ['Genius', 'any time']], gallery: ['focus', 'drive', 'glow', 'genius'] },
     restore: { name: 'Restore', img: '../assets/calm.webp', sub: 49.5, once: 55, mode: '☾ The evening mode', desc: 'Four discs for the way you recover: Reset, Balance, Calm and Paan. 80g per disc, one for each moment of your evening.', items: [['Reset', 'end of day'], ['Balance', 'daily'], ['Calm', 'evening'], ['Paan', 'after dinner']], gallery: ['balance', 'calm', 'paan'] },
-    pair: { name: 'The pair', img: '../assets/disc.webp', cut: true, once: 110, onceOnly: true },
   };
 
   /* ================= LOADER ================= */
@@ -222,7 +221,7 @@
     const R = {
       activate: ['Activate', 'Your mornings carry the most weight. Focus before work, Drive before training, Glow with breakfast, Genius any time.', '../assets/focus.webp'],
       restore: ['Restore', 'Your evenings need the care. Reset after work, Balance daily, Paan after dinner, Calm before bed.', '../assets/calm.webp'],
-      pair: ['The pair', 'You want the whole day covered: Activate for the morning, Restore for the evening. All eight formulas.', '../assets/glow.webp'],
+      pair: ['Both boxes', 'You want the whole day covered: Activate for your mornings, Restore for your evenings.', '../assets/glow.webp'],
     };
     finder.addEventListener('click', e => {
       const b = e.target.closest('.finder__opts button');
@@ -230,17 +229,17 @@
         ans[i] = b.dataset.v;
         if (i < 2) return show(i + 1);
         const a = ans.slice(0, 2).filter(v => v === 'a').length, r = ans.slice(0, 2).filter(v => v === 'r').length;
-        key = ans[0] === 'b' || ans[2] === 'gift' || a === r ? 'pair' : a > r ? 'activate' : 'restore';
+        key = ans[0] === 'b' || a === r ? 'pair' : a > r ? 'activate' : 'restore';
         let txt = R[key][1];
         if (ans[2] === 'family') txt += ' Little Genius (in Activate) is made for children aged 4 and up.';
-        if (ans[2] === 'gift') txt += ' Add a personal film to the delivery.';
+        if (ans[2] === 'gift') txt += ' Tick "This is a gift" in your bag to add a personal film.';
         $('[data-result-title]', finder).textContent = R[key][0];
         $('[data-result-text]', finder).textContent = txt;
         $('[data-result-img]', finder).src = R[key][2];
-        $('[data-result-add] span', finder).textContent = key === 'pair' ? 'Add the pair · $110' : `Add ${R[key][0]} · $49.50`;
+        $('[data-result-add] span', finder).textContent = key === 'pair' ? 'Add both boxes · $49.50 each' : `Add ${R[key][0]} · $49.50`;
         return show(3);
       }
-      if (e.target.closest('[data-result-add]')) addToCart(key);
+      if (e.target.closest('[data-result-add]')) { if (key === 'pair') { addToCart('activate', 'sub'); addToCart('restore', 'sub'); } else addToCart(key); }
       if (e.target.closest('[data-finder-restart]')) { ans = []; show(0); }
     });
   })();
@@ -272,13 +271,12 @@
   function upsells() {
     if (!cart.length) return [];
     const ids = cart.map(l => l.id);
-    const A = ids.includes('activate') || ids.includes('pair'), R = ids.includes('restore') || ids.includes('pair');
+    const A = ids.includes('activate'), R = ids.includes('restore');
     const out = [];
     if (A && !R) out.push({ id: 'restore', tag: 'Complete your day', title: 'Add Restore', text: 'The evening half: Reset, Balance, Calm, Paan.' });
     if (R && !A) out.push({ id: 'activate', tag: 'Complete your day', title: 'Add Activate', text: 'The morning half: Focus, Drive, Glow, Genius.' });
     const once = cart.find(l => l.plan === 'once' && !PRODUCTS[l.id].onceOnly);
     if (once) out.push({ swap: once.id, tag: 'Save 10%', title: `Subscribe to ${PRODUCTS[once.id].name}`, text: 'Save $5.50 every month. Cancel anytime.' });
-    if (!ids.includes('pair')) out.push({ id: 'pair', tag: 'Gift', title: 'Gift the pair', text: 'All eight formulas, with a personal film.' });
     return out.slice(0, 3);
   }
   function render() {
@@ -303,7 +301,7 @@
     const saved = cart.filter(l => l.plan === 'sub' && !PRODUCTS[l.id].onceOnly).reduce((s, l) => s + 5.5 * l.qty, 0);
     const sv = $('[data-savings]'); sv.hidden = !saved; sv.textContent = `You're saving $${saved.toFixed(2)} a month with subscription.`;
     const ids = cart.map(l => l.id);
-    const m = ids.includes('activate') || ids.includes('pair'), e = ids.includes('restore') || ids.includes('pair');
+    const m = ids.includes('activate'), e = ids.includes('restore');
     $('.cart__sun').classList.toggle('is-on', m); $('.cart__moon').classList.toggle('is-on', e);
     $('[data-goal-bar]').style.width = (m && e ? 100 : m || e ? 50 : 0) + '%';
     $('[data-goal-text]').innerHTML = m && e ? '<b>Your whole day is covered.</b>' : m ? 'Mornings sorted. <b>Add Restore</b> for evenings.' : e ? 'Evenings sorted. <b>Add Activate</b> for mornings.' : 'Add a box to start your day.';
@@ -315,7 +313,7 @@
     else if (d.dec) { cart[d.dec].qty--; if (cart[d.dec].qty < 1) cart.splice(d.dec, 1); }
     else if (d.rm) cart.splice(d.rm, 1);
     else if (d.swap) { const l = cart[d.swap]; l.plan = l.plan === 'sub' ? 'once' : 'sub'; const k = cart.findIndex((x, i) => i !== +d.swap && x.id === l.id && x.plan === l.plan); if (k > -1) { cart[k].qty += l.qty; cart.splice(d.swap, 1); } }
-    else if (d.upAdd) return addToCart(d.upAdd, d.upAdd === 'pair' ? 'once' : 'sub');
+    else if (d.upAdd) return addToCart(d.upAdd, 'sub');
     else if (d.upSwap) { const l = cart.find(x => x.id === d.upSwap && x.plan === 'once'); if (l) l.plan = 'sub'; const s = cart.filter(x => x.id === d.upSwap && x.plan === 'sub'); if (s.length > 1) { s[0].qty += s[1].qty; cart.splice(cart.indexOf(s[1]), 1); } }
     else return;
     save(); render();
@@ -366,7 +364,7 @@
     ['Hero — the product is the star', 'A real-time 3D model of the ADVÀ disc, built to its ripple shape and lit in gold, sits beside the brand line. The main button shows "from $49.50" so price is never a surprise; the second button catches visitors who aren\'t ready yet.'],
     ['Manifesto — why it\'s different', 'Their own line "chocolate, not medicine" lights up word by word as the disc grows behind it. It answers the first objection to functional food (taste) before we ask for the sale.'],
     ['Two boxes — second on the page', 'Only 2 launch products, so they come early. Subscribe is pre-selected with the saving shown (higher lifetime value). Hover fans the 4 packs; click opens a quick view, so nobody has to leave the page to see what\'s inside.'],
-    ['The day — pinned scroll story', 'The 8 formulas become one day: a sun moves across the arc from 07:30 to 22:00, the light and the disc\'s rim colour change, and each step has its own "Add" button for the right box. Education and conversion in the same moment.'],
+    ['Inside the boxes — pinned scroll story', 'The 8 discs inside the two boxes become one day: a sun moves across the arc from 07:30 to 22:00, the light and the disc\'s rim colour change, and each step has its own "Add" button for the right box. Education and conversion in the same moment.'],
     ['3-tap formula finder', 'For undecided visitors, the biggest drop-off for a new brand. No email gate. It ends in one product and an add-to-bag button.'],
     ['Ritual — the 3D disc breaks', 'A disc is a new format, so we teach it. On scroll the 3D disc snaps a ⅓ piece (one serving, as printed on the pack), lifts it, then melts it as a 4-minute timer runs down.'],
     ['Science — editorial index', 'Light cream section to reset the eye. Each key botanical links to the research already cited on their site; hover previews the pack it\'s in.'],
@@ -376,7 +374,7 @@
     ['Closer + newsletter', 'One clear final call to action, then email capture in their own "never a sale" voice.'],
   ];
   $('[data-notes-list]').innerHTML = NOTES.map(n => `<li><b>${n[0]}</b>${n[1]}</li>`).join('') +
-    '<li><b>Side cart with upsells</b>A sun → moon "complete your day" bar and one-tap upsells (the other box, switch to subscribe, gift the pair). Every upsell is a real ADVÀ product.</li>' +
+    '<li><b>Side cart with upsells</b>A sun → moon "complete your day" bar and one-tap upsells (the other box, or switch to subscribe and save 10%). Only the two launch boxes are ever sold.</li>' +
     '<li><b>Mobile</b>Sticky "Shop" bar appears after the hero and hides over the boxes. All pinned scenes re-lay out for portrait.</li>' +
     '<li><b>Motion</b>Lenis smooth scroll, GSAP scroll reveals, velocity ticker bands, magnetic buttons and a custom cursor — the motion from the reference sites, in a dark luxury tone.</li>';
   $$('[data-note]').forEach(s => { const p = document.createElement('span'); p.className = 'note-pin'; p.textContent = s.dataset.note; s.appendChild(p); });
