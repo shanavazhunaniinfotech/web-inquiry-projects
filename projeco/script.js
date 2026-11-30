@@ -141,6 +141,19 @@
   }
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
+
+  /* ---------------- Footer: open status + back to top ---------------- */
+  (function () {
+    const st = $('#openStatus'); if (st) {
+      const now = new Date(Date.now() + (new Date().getTimezoneOffset() + 240) * 60000); // Dubai time (UTC+4)
+      const d = now.getDay(), h = now.getHours() + now.getMinutes() / 60;
+      const open = d !== 0 && h >= 9 && h < 18;
+      st.classList.toggle('is-open', open);
+      st.querySelector('span').textContent = open ? 'Open now · until 18:00' : 'Closed · opens ' + (d === 6 && h >= 18 || d === 0 ? 'Monday' : (h >= 18 ? 'tomorrow' : 'today')) + ' 9:00';
+    }
+    const tt = $('#toTop'); if (tt) tt.addEventListener('click', () => (window.__lenis ? window.__lenis.scrollTo(0, { duration: 1.8 }) : scrollTo({ top: 0, behavior: 'smooth' })));
+  })();
+
   /* ---------------- Hero grid + rotator ---------------- */
   const g = $('.gridlines');
   if (g) {
@@ -168,7 +181,7 @@
       .from('.hero__eyebrow, .hero__sub, .hero__ctas', { y: 30, opacity: 0, duration: 1, stagger: .1 }, .6)
       .from('.intent', { x: 60, opacity: 0, duration: 1.2 }, .8)
       .from('.intent__chip', { y: 20, opacity: 0, stagger: .06, duration: .8 }, 1)
-      .from('.nav', { y: -30, opacity: 0, duration: 1 }, .5);
+      .from('.nav', { opacity: 0, duration: 1.2, ease: 'power2.out' }, .5);
   }
   const loader = $('#loader');
   if (hasGSAP && !reduce) {
@@ -273,6 +286,10 @@
   gsap.from('.direct li', { y: 30, opacity: 0, stagger: .08, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: '.direct', start: 'top 90%' } });
   gsap.from('.ba', { clipPath: 'inset(15% 10% 15% 10% round 24px)', duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.ba', start: 'top 80%' } });
 
+  gsap.from('.ft2__h .ln>span', { yPercent: 110, duration: 1.3, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: '.ft2', start: 'top 75%' } });
+  gsap.from('.ft2__orb', { scale: .4, rotate: -90, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.ft2', start: 'top 70%' } });
+  gsap.from('.ft2__card', { y: 50, opacity: 0, stagger: .08, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.ft2__cards', start: 'top 90%' } });
+  gsap.fromTo('.ft2__word img', { yPercent: 40 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.ft2__word', start: 'top bottom', end: 'bottom bottom', scrub: true } });
   initBA(); initQuiz(); initStack(); initTrades(); initShowcase(); initForm();
   addEventListener('load', () => ScrollTrigger.refresh());
 
