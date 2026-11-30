@@ -309,7 +309,8 @@
     return ok;
   }
 
-  $('#heroForm').addEventListener('submit', function (e) {
+  var heroForm = $('#heroForm');
+  if (heroForm) heroForm.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!validate(this)) return;
     var cf = $('#contactForm');
