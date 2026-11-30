@@ -2,6 +2,7 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const money = n => '$' + n.toFixed(2);
+  const px = (id, w = 1200) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const hasGsap = typeof gsap !== 'undefined';
@@ -16,292 +17,262 @@
     gsap.ticker.lagSmoothing(0);
   }
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
-    const id = a.getAttribute('href');
-    if (id.length < 2) return;
+    const id = a.getAttribute('href'); if (id.length < 2) return;
     const t = $(id); if (!t) return;
     e.preventDefault();
-    lenis ? lenis.scrollTo(t, { offset: -20 }) : t.scrollIntoView({ behavior: 'smooth' });
+    lenis ? lenis.scrollTo(t, { offset: 0 }) : t.scrollIntoView({ behavior: 'smooth' });
   }));
 
-  /* ---------- Nav hide on scroll ---------- */
+  /* ---------- Nav ---------- */
   const nav = $('#nav'); let lastY = 0;
-  addEventListener('scroll', () => {
+  const onScroll = () => {
     const y = scrollY;
-    nav.classList.toggle('is-hidden', y > lastY && y > 400 && !document.body.classList.contains('cart-open'));
+    nav.classList.toggle('is-solid', y > innerHeight * 0.8);
+    nav.classList.toggle('is-hidden', y > lastY && y > innerHeight && !document.body.classList.contains('cart-open'));
     lastY = y;
-  }, { passive: true });
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // keep the hero video playing (some browsers pause muted autoplay until interaction)
+  const vid = $('#heroVideo');
+  if (vid) { vid.playbackRate = 1; const p = vid.play(); if (p && p.catch) p.catch(() => {}); if (reduce) vid.pause(); }
 
   /* ---------- Data ---------- */
   const PRODUCTS = [
-    { id: 'velvet-lip', cat: 'lip', badge: 'Bestseller', name: 'Velvet Lip', em: 'Pigment', price: 28,
-      desc: 'Blurred-matte lip colour that feels like a balm. One swipe, full pigment.',
-      shades: [['Fig', '#8e4e5c'], ['Rosewood', '#b0636b'], ['Peony', '#d48b8f'], ['Cocoa Kiss', '#6b3f36']] },
-    { id: 'glass-gloss', cat: 'lip', name: 'Glass Gloss', em: 'Balm', price: 24,
-      desc: 'Cushiony shine with a whisper of tint. Never sticky, always glassy.',
-      shades: [['Blush', '#e7a9a6'], ['Mauve', '#a9737f'], ['Champagne', '#e9cba3']] },
-    { id: 'cheek-dew', cat: 'cheek', badge: 'New', name: 'Cheek Dew', em: 'Balm', price: 32,
-      desc: 'A sheer, melt-in flush that looks like you just walked in from the cold.',
-      shades: [['Peony', '#e59a9a'], ['Apricot', '#e8a27e'], ['Berry', '#a7506a']] },
-    { id: 'lumiere', cat: 'cheek', name: 'Lumière', em: 'Highlighter', price: 34,
-      desc: 'Finely milled light that sits on skin, not in texture. Champagne-born.',
-      shades: [['Champagne', '#ead2a8'], ['Rose Gold', '#e2b09c'], ['Bronze', '#b98257']] },
-    { id: 'skin-veil', cat: 'skin', badge: '42 shades', name: 'Skin Veil', em: 'Tint', price: 38,
-      desc: 'Second-skin coverage that evens and glows. Find your shade below.',
-      shades: [['03 Sand', '#d9aa88'], ['05 Caramel', '#a86f4a'], ['07 Espresso', '#5a3826'], ['01 Porcelain', '#f2d6c9']] },
-    { id: 'soft-focus', cat: 'skin', name: 'Soft Focus', em: 'Veil', price: 30,
-      desc: 'Weightless setting powder that blurs pores and leaves a satin finish.',
-      shades: [['Translucent', '#f1e2d3'], ['Warm', '#e3c4a8'], ['Deep', '#a5765a']] }
+    { id: 'velvet-lip', cat: 'lip', img: 7256136, tint: '#e9b7b1', badge: 'Bestseller', name: 'Velvet Lip', em: 'Pigment', price: 28,
+      desc: 'Blurred-matte colour that feels like a balm.', shades: [['Fig', '#8e4e5c'], ['Rosewood', '#b0636b'], ['Peony', '#d48b8f'], ['Cocoa Kiss', '#6b3f36']] },
+    { id: 'glass-gloss', cat: 'lip', img: 7256145, tint: '#f4d3cf', name: 'Glass Gloss', em: 'Balm', price: 24,
+      desc: 'Cushiony shine with a whisper of tint.', shades: [['Blush', '#e7a9a6'], ['Mauve', '#a9737f'], ['Champagne', '#e9cba3']] },
+    { id: 'cheek-dew', cat: 'cheek', img: 2417855, tint: '#e9b7b1', badge: 'New', name: 'Cheek Dew', em: 'Balm', price: 32,
+      desc: 'A sheer, melt-in flush, like you just came in from the cold.', shades: [['Peony', '#e59a9a'], ['Apricot', '#e8a27e'], ['Berry', '#a7506a']] },
+    { id: 'lumiere', cat: 'cheek', img: 7256135, tint: '#f3e6d3', name: 'Lumière', em: 'Highlighter', price: 34,
+      desc: 'Finely milled light that sits on skin, not in texture.', shades: [['Champagne', '#ead2a8'], ['Rose Gold', '#e2b09c'], ['Bronze', '#b98257']] },
+    { id: 'skin-veil', cat: 'skin', img: 7256102, tint: '#d9b98a', badge: '42 shades', name: 'Skin Veil', em: 'Tint', price: 38,
+      desc: 'Second-skin coverage that evens and glows.', shades: [['03', '#d9aa88'], ['05', '#a86f4a'], ['06', '#5a3826'], ['01', '#f2d6c9']] },
+    { id: 'soft-focus', cat: 'skin', img: 7256133, tint: '#a9737f', name: 'Soft Focus', em: 'Veil', price: 30,
+      desc: 'Weightless powder that blurs and leaves a satin finish.', shades: [['Translucent', '#f1e2d3'], ['Warm', '#e3c4a8'], ['Deep', '#a5765a']] }
   ];
   const UPSELLS = [
-    { id: 'kabuki', name: 'Kabuki Blending Brush', price: 22, color: '#d9b98a', shade: 'Vegan bristle' },
-    { id: 'liner', name: 'Precision Lip Liner', price: 18, color: '#8e4e5c', shade: 'Fig' },
-    { id: 'mini-gloss', name: 'Mini Glass Gloss', price: 14, color: '#e7a9a6', shade: 'Blush' },
-    { id: 'primer', name: 'Dew Primer Milk', price: 36, color: '#f3e6d3', shade: '50 ml' },
-    { id: 'mist', name: 'Rose Setting Mist', price: 26, color: '#f4d3cf', shade: '100 ml' },
-    { id: 'refill', name: 'Compact Refill Pan', price: 20, color: '#e3c4a8', shade: 'Any shade' }
+    { id: 'kabuki', name: 'Kabuki Blending Brush', price: 22, img: 7256086, color: '#d9b98a', shade: 'Vegan bristle' },
+    { id: 'primer', name: 'Dew Primer Milk', price: 36, img: 12449960, color: '#f3e6d3', shade: '50 ml' },
+    { id: 'liner', name: 'Precision Lip Liner', price: 18, img: 7256136, color: '#8e4e5c', shade: 'Fig' },
+    { id: 'mini-gloss', name: 'Mini Glass Gloss', price: 14, img: 7256145, color: '#e7a9a6', shade: 'Blush' },
+    { id: 'mist', name: 'Rose Setting Mist', price: 26, img: 4938508, color: '#f4d3cf', shade: '100 ml' },
+    { id: 'refill', name: 'Blush Refill Pan', price: 20, img: 7256074, color: '#e59a9a', shade: 'Any shade' }
   ];
-  const TONES = [
-    { n: '01 Porcelain', bare: '#f2d6c9', match: '#f3dacb', under: 'Cool-neutral undertone' },
-    { n: '02 Ivory', bare: '#e9c4ab', match: '#ebc9b0', under: 'Neutral undertone' },
-    { n: '03 Sand', bare: '#d9aa88', match: '#dcb08f', under: 'Neutral-warm undertone' },
-    { n: '04 Honey', bare: '#c48e64', match: '#c8956b', under: 'Golden undertone' },
-    { n: '05 Caramel', bare: '#a86f4a', match: '#ad7752', under: 'Warm undertone' },
-    { n: '06 Mocha', bare: '#7f5136', match: '#86593d', under: 'Warm-red undertone' },
-    { n: '07 Espresso', bare: '#5a3826', match: '#62402c', under: 'Deep neutral undertone' }
+  // Six models. Coordinates are % of the source photo: focus point, cheeks, lips, highlight.
+  const MODELS = [
+    { id: 10210771, ar: 600 / 900, n: '01 Fair', under: 'Cool-pink undertone', hex: '#f1d5c6', focus: [40, 42],
+      cheeks: [[25, 49], [53, 48]], bw: 15, lip: [38, 55], lw: 13, hi: [[27, 43], [54, 42]], hw: 12, bo: .45 },
+    { id: 10658350, ar: 600 / 752, n: '02 Light', under: 'Neutral undertone', hex: '#e8c3aa', focus: [45, 45],
+      cheeks: [[56, 53]], bw: 24, lip: [45, 61], lw: 16, hi: [[58, 45]], hw: 20, bo: .45 },
+    { id: 16153366, ar: 600 / 900, n: '03 Light-Medium', under: 'Warm-neutral undertone', hex: '#d7a785', focus: [49, 42],
+      cheeks: [[33, 47], [66, 47]], bw: 16, lip: [50, 52], lw: 15, hi: [[34, 41], [65, 41]], hw: 13, bo: .45 },
+    { id: 10209448, ar: 600 / 840, n: '04 Tan', under: 'Golden undertone', hex: '#c08d66', focus: [55, 33],
+      cheeks: [[46, 34], [66, 34]], bw: 10, lip: [56, 39], lw: 9, hi: [[47, 30], [65, 30]], hw: 8, bo: .5 },
+    { id: 25293894, ar: 600 / 900, n: '05 Deep', under: 'Warm-red undertone', hex: '#7d4e33', focus: [72, 42],
+      cheeks: [[70, 45], [90, 44]], bw: 11, lip: [79, 50], lw: 10, hi: [[71, 40], [89, 39]], hw: 9, bo: .55, deep: true },
+    { id: 33170458, ar: 600 / 750, n: '06 Very Deep', under: 'Deep neutral undertone', hex: '#55331f', focus: [50, 38],
+      cheeks: [[36, 41], [65, 41]], bw: 13, lip: [50, 48], lw: 12, hi: [[37, 35], [64, 35]], hw: 11, bo: .55, deep: true }
   ];
+  const RITUAL = { id: 3373716, ar: 600 / 899, focus: [42, 55], cheeks: [[60, 62]], bw: 42, lip: [27, 86], lw: 44, hi: [[63, 47]], hw: 38, bo: .42 };
 
-  /* ---------- Colour utils ---------- */
-  const shadeHex = (hex, amt) => {
-    const n = parseInt(hex.slice(1), 16);
-    let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    const f = v => Math.max(0, Math.min(255, Math.round(amt < 0 ? v * (1 + amt) : v + (255 - v) * amt)));
-    return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join('');
-  };
-  const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
-
-  /* ---------- Smear SVGs ---------- */
-  let uid = 0;
-  function smearSVG(cat, color) {
-    const id = 'g' + (uid++);
-    const hi = shadeHex(color, .35), lo = shadeHex(color, -.25);
-    const grad = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${color}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
-      <radialGradient id="${id}r"><stop offset="0" stop-color="${color}" stop-opacity=".95"/><stop offset=".6" stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs>`;
-    let shape;
-    if (cat === 'lip') {
-      shape = `<path d="M28 138 C 36 84, 120 58, 206 66 C 258 71, 288 88, 280 108 C 272 128, 226 118, 176 128 C 122 138, 66 166, 38 156 C 30 152, 26 146, 28 138Z" fill="url(#${id})" filter="url(#pigment)"/>
-        <path d="M60 128 C 110 98, 180 86, 250 92" stroke="${hi}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55" filter="url(#smudge)"/>
-        <path d="M70 142 C 120 124, 170 116, 230 112" stroke="${lo}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".4" filter="url(#smudge)"/>`;
-    } else if (cat === 'cheek') {
-      shape = `<ellipse cx="150" cy="100" rx="120" ry="70" fill="url(#${id}r)" filter="url(#pigment)"/>
-        <path d="M58 110 C 100 60, 200 56, 246 96" stroke="${hi}" stroke-width="18" fill="none" stroke-linecap="round" opacity=".5" filter="url(#smudge)"/>`;
+  /* ---------- Retouch engine ---------- */
+  const at = (p) => `left:${p[0]}%;top:${p[1]}%`;
+  function lookHTML(m, mode, src) {
+    const img = src || px(m.id, 1400);
+    let h = `<div class="look ${mode}${m.deep ? ' deep' : ''}"><div class="look-inner" data-ar="${m.ar}" data-fx="${m.focus[0]}" data-fy="${m.focus[1]}">`;
+    if (mode === 'bare') {
+      h += `<img class="bare" src="${img}" alt="" draggable="false">`;
     } else {
-      shape = `<path d="M22 120 C 70 80, 150 70, 230 78 C 270 82, 292 96, 284 110 C 250 108, 200 116, 150 126 C 100 136, 56 150, 30 140 Z" fill="url(#${id})" filter="url(#pigment)" opacity=".95"/>
-        <path d="M30 140 C 90 132, 180 118, 280 112" stroke="${color}" stroke-width="22" stroke-linecap="round" fill="none" opacity=".35" filter="url(#smudge)"/>`;
+      h += `<img class="base" src="${img}" alt="" draggable="false"><img class="soft" src="${img}" alt="" draggable="false"><div class="warm"></div>`;
+      h += `<div class="glow" style="--gx:${m.focus[0]}%;--gy:${m.focus[1]}%"></div>`;
+      m.cheeks.forEach(c => h += `<span class="blush" style="${at(c)};--bw:${m.bw}%;--bo:${m.bo}"></span>`);
+      if (m.lip) h += `<span class="lip" style="${at(m.lip)};width:${m.lw}%"></span>`;
+      if (mode === 'set') m.hi.forEach(c => h += `<span class="hi" style="${at(c)};width:${m.hw}%"></span>`);
     }
-    return `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet">${grad}<g class="smear-shape">${shape}</g>
-      <ellipse class="gloss" cx="190" cy="80" rx="46" ry="9" fill="#fff" opacity="0" filter="url(#smudge)"/></svg>`;
+    return h + '</div></div>';
   }
+  // size a source-aspect box to "cover" its container, centred on the photo's focus point
+  function fit(inner) {
+    const box = inner.parentElement.getBoundingClientRect();
+    if (!box.width) return;
+    const ar = +inner.dataset.ar, fx = inner.dataset.fx / 100, fy = inner.dataset.fy / 100;
+    let w = box.width, h = w / ar;
+    if (h < box.height) { h = box.height; w = h * ar; }
+    const left = Math.min(0, Math.max(box.width - w, box.width / 2 - w * fx));
+    const top = Math.min(0, Math.max(box.height - h, box.height / 2 - h * fy));
+    Object.assign(inner.style, { width: w + 'px', height: h + 'px', left: left + 'px', top: top + 'px' });
+  }
+  const fitAll = () => $$('.look-inner').forEach(fit);
+  addEventListener('resize', fitAll);
 
-  /* ---------- Build product cards ---------- */
-  const grid = $('#swatchGrid');
+  /* ---------- Products ---------- */
+  const grid = $('#productGrid');
   grid.innerHTML = PRODUCTS.map((p, i) => `
-    <article class="swatch-card rv" data-cat="${p.cat}" data-i="${i}" data-pigment="${p.shades[0][1]}">
-      <div class="smear">${p.badge ? `<span class="badge">${p.badge}</span>` : ''}<div class="smear-art">${smearSVG(p.cat, p.shades[0][1])}</div></div>
-      <p class="sw-cat">${p.cat === 'lip' ? 'Lips' : p.cat === 'cheek' ? 'Cheeks' : 'Skin'}</p>
-      <h3 class="sw-name">${p.name} <em>${p.em}</em></h3>
-      <p class="sw-desc">${p.desc}</p>
-      <div class="shades" role="radiogroup" aria-label="${p.name} shades">
-        ${p.shades.map((s, j) => `<button class="${j ? '' : 'on'}" style="background:${s[1]}" data-j="${j}" aria-label="${s[0]}" title="${s[0]}"></button>`).join('')}
+    <article class="product" data-cat="${p.cat}" data-i="${i}" data-pigment="${p.shades[0][1]}" style="--tint:${p.tint}">
+      <img class="p-img" src="${px(p.img, 1000)}" alt="${p.name} ${p.em}" loading="lazy">
+      ${p.badge ? `<span class="p-badge">${p.badge}</span>` : ''}
+      <div class="p-body">
+        <p class="p-cat">${p.cat === 'lip' ? 'Lips' : p.cat === 'cheek' ? 'Cheeks' : 'Base'} · $${p.price}</p>
+        <h3 class="p-name">${p.name} <em>${p.em}</em></h3>
+        <p class="p-desc">${p.desc}</p>
+        <div class="p-row">
+          <div class="shades" role="radiogroup" aria-label="${p.name} shades">
+            ${p.shades.map((s, j) => `<button class="${j ? '' : 'on'}" style="background:${s[1]}" data-j="${j}" aria-label="${s[0]}" title="${s[0]}"></button>`).join('')}
+          </div>
+          <button class="p-add" data-add>Add · <span class="sh-name">${p.shades[0][0]}</span></button>
+        </div>
       </div>
-      <div class="sw-foot"><span class="price">$${p.price}</span><button class="add-btn" data-add="${i}">Add <span class="sh-name">· ${p.shades[0][0]}</span></button></div>
     </article>`).join('');
 
   grid.addEventListener('click', e => {
-    const card = e.target.closest('.swatch-card'); if (!card) return;
+    const card = e.target.closest('.product'); if (!card) return;
     const p = PRODUCTS[+card.dataset.i];
     const dot = e.target.closest('.shades button');
     if (dot) {
-      $$('.shades button', card).forEach(b => b.classList.remove('on'));
-      dot.classList.add('on');
+      $$('.shades button', card).forEach(b => b.classList.toggle('on', b === dot));
       const s = p.shades[+dot.dataset.j];
-      card.dataset.pigment = s[1];
-      const art = $('.smear-art', card);
-      art.innerHTML = smearSVG(p.cat, s[1]);
-      card.classList.remove('in'); void art.offsetWidth;
-      requestAnimationFrame(() => card.classList.add('in'));
-      $('.sh-name', card).textContent = '· ' + s[0];
+      card.dataset.pigment = s[1]; card.style.setProperty('--tint', s[1]);
+      $('.sh-name', card).textContent = s[0];
       return;
     }
-    if (e.target.closest('.add-btn')) {
-      const j = +($('.shades .on', card)?.dataset.j || 0);
-      const s = p.shades[j];
-      addToCart({ id: p.id + '-' + j, name: `${p.name} ${p.em}`, shade: s[0], color: s[1], price: p.price }, e);
+    if (e.target.closest('[data-add]')) {
+      const j = +($('.shades .on', card)?.dataset.j || 0), s = p.shades[j];
+      addToCart({ id: p.id + '-' + j, name: `${p.name} ${p.em}`, shade: s[0], color: s[1], price: p.price, img: p.img }, e);
     }
   });
-
   $$('.filters .chip').forEach(c => c.addEventListener('click', () => {
     $$('.filters .chip').forEach(x => x.classList.toggle('is-on', x === c));
     const f = c.dataset.filter;
-    $$('.swatch-card').forEach(card => {
+    $$('.product').forEach(card => {
       const show = f === 'all' || card.dataset.cat === f;
       card.classList.toggle('is-hidden', !show);
-      if (show && hasGsap) gsap.fromTo(card, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6, ease: 'power3.out' });
+      if (show && hasGsap) gsap.fromTo(card, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .7, ease: 'power3.out', clearProps: 'transform' });
     });
     if (hasGsap) ScrollTrigger.refresh();
   }));
 
-  // smear reveal when in view
-  const io = new IntersectionObserver(es => es.forEach(en => {
-    if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-  }), { threshold: .35 });
-  $$('.swatch-card').forEach(c => io.observe(c));
-
-  /* ---------- Face (shade wipe) ---------- */
-  function faceSVG(variant, skin) {
-    const dark = shadeHex(skin, -.22), darker = shadeHex(skin, -.38), light = shadeHex(skin, .25);
-    const f = 'f' + variant;
-    const bare = variant === 'bare';
-    const bg = bare ? '#efd9cf' : '#f6e2d8';
-    const marks = bare ? `
-      <g filter="url(#${f}b)">
-        <ellipse cx="148" cy="282" rx="30" ry="20" fill="#c2574c" opacity=".26"/>
-        <ellipse cx="256" cy="276" rx="24" ry="16" fill="#c2574c" opacity=".22"/>
-        <ellipse cx="200" cy="292" rx="14" ry="10" fill="#c2574c" opacity=".2"/>
-        <path d="M138 244 Q160 258 182 246" stroke="${darker}" stroke-width="12" fill="none" opacity=".35"/>
-        <path d="M218 246 Q240 258 262 244" stroke="${darker}" stroke-width="12" fill="none" opacity=".35"/>
-        <ellipse cx="200" cy="168" rx="40" ry="14" fill="#fff" opacity=".18"/>
-      </g>
-      <circle cx="245" cy="300" r="3" fill="#a24a40" opacity=".45"/><circle cx="160" cy="180" r="2.5" fill="#a24a40" opacity=".4"/><circle cx="178" cy="330" r="2.2" fill="#a24a40" opacity=".35"/>`
-      : `
-      <g filter="url(#${f}b)">
-        <ellipse cx="146" cy="280" rx="34" ry="22" fill="#e48b8d" opacity=".38"/>
-        <ellipse cx="256" cy="276" rx="32" ry="20" fill="#e48b8d" opacity=".34"/>
-        <ellipse cx="152" cy="252" rx="22" ry="8" fill="#fff4e4" opacity=".55"/>
-        <ellipse cx="250" cy="250" rx="22" ry="8" fill="#fff4e4" opacity=".55"/>
-        <ellipse cx="200" cy="262" rx="5" ry="22" fill="#fff4e4" opacity=".5"/>
-        <ellipse cx="200" cy="165" rx="34" ry="10" fill="#fff4e4" opacity=".35"/>
-      </g>`;
-    const lip = bare ? shadeHex(skin, -.3) : '#a65464';
-    return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs><filter id="${f}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${bare ? 6 : 9}"/></filter>
-      <radialGradient id="${f}g" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="${bare ? skin : light}"/><stop offset=".55" stop-color="${skin}"/><stop offset="1" stop-color="${dark}"/></radialGradient></defs>
-      <rect width="400" height="500" fill="${bg}"/>
-      <circle cx="${bare ? 70 : 330}" cy="90" r="90" fill="${bare ? '#e6c3b6' : '#f1cfc4'}" opacity=".7"/>
-      <path d="M90 240 C 70 120, 150 44, 210 46 C 300 50, 342 130, 322 250 C 314 330, 342 420, 362 500 L 40 500 C 64 420, 96 330, 90 240Z" fill="#3a2420"/>
-      <path d="M50 500 C 70 446, 136 428, 168 422 L 232 422 C 266 428, 330 446, 350 500Z" fill="url(#${f}g)"/>
-      <path d="M166 330 L 234 330 L 242 436 C 218 452, 182 452, 158 436 Z" fill="${skin}"/>
-      <ellipse cx="200" cy="350" rx="44" ry="18" fill="${darker}" opacity=".35" filter="url(#${f}b)"/>
-      <ellipse cx="104" cy="250" rx="14" ry="26" fill="${dark}"/><ellipse cx="296" cy="250" rx="14" ry="26" fill="${dark}"/>
-      <path d="M200 96 C 266 96, 300 152, 296 226 C 292 300, 250 360, 200 362 C 150 360, 108 300, 104 226 C 100 152, 134 96, 200 96Z" fill="url(#${f}g)"/>
-      ${marks}
-      <path d="M104 214 C 98 120, 160 80, 216 82 C 272 86, 306 132, 300 196 C 282 146, 244 120, 194 126 C 152 132, 122 162, 104 214Z" fill="#3a2420"/>
-      <path d="M136 210 Q 158 198 182 206" stroke="#3a2420" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <path d="M218 206 Q 242 198 264 210" stroke="#3a2420" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <path d="M140 234 Q 160 248 180 234" stroke="#2d1b19" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <path d="M220 234 Q 240 248 260 234" stroke="#2d1b19" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      <path d="M146 240 l-4 7 M156 244 l-2 8 M166 244 l0 8 M234 244 l0 8 M244 244 l2 8 M254 240 l4 7" stroke="#2d1b19" stroke-width="2" stroke-linecap="round"/>
-      <path d="M201 238 Q 197 270 189 282 Q 200 290 212 282" stroke="${darker}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
-      <path d="M168 316 Q 184 302 200 310 Q 216 302 232 316 Q 216 336 200 337 Q 184 336 168 316Z" fill="${lip}"/>
-      <path d="M170 316 Q 200 322 230 316" stroke="${shadeHex(lip, -.35)}" stroke-width="1.6" fill="none"/>
-      ${bare ? '' : '<ellipse cx="208" cy="326" rx="9" ry="3" fill="#fff" opacity=".55"/>'}
-    </svg>`;
+  /* ---------- Shade Match ---------- */
+  const modelsEl = $('#models'), before = $('#cmpBefore'), after = $('#cmpAfter');
+  modelsEl.innerHTML = MODELS.map((m, i) => `<button class="model" role="radio" aria-checked="false" data-m="${i}" aria-label="${m.n}"><img src="${px(m.id, 300)}" alt="" loading="lazy"><span>${m.n.split(' ')[0]}</span></button>`).join('');
+  let current = -1;
+  function setModel(i) {
+    if (i === current) return; current = i;
+    const m = MODELS[i];
+    const swap = () => {
+      before.innerHTML = lookHTML(m, 'bare');
+      after.innerHTML = lookHTML(m, 'tint');
+      fitAll();
+      $('#cmpShade').textContent = m.n;
+      $('#cmpUnder').textContent = m.under;
+      $('#tagAfter').textContent = 'After · Skin Veil ' + m.n.split(' ')[0];
+      $('#matchName').textContent = 'Skin Veil Tint · ' + m.n;
+      $('#matchDot').style.background = `radial-gradient(circle at 35% 30%, ${m.hex}, ${m.hex} 60%, rgba(0,0,0,.25))`;
+      $('#shade').dataset.pigment = m.hex;
+    };
+    $$('.model', modelsEl).forEach(b => b.setAttribute('aria-checked', +b.dataset.m === i));
+    if (hasGsap && !reduce && before.innerHTML) {
+      gsap.to('#compare .cmp-layer', { opacity: 0, duration: .25, onComplete: () => { swap(); gsap.to('#compare .cmp-layer', { opacity: 1, duration: .5 }); } });
+    } else swap();
   }
-  const faceBare = $('#faceBare'), faceMatch = $('#faceMatch');
-  const tonePicker = $('#tonePicker');
-  let tone = 2;
-  tonePicker.innerHTML = TONES.map((t, i) => `<button class="tone" role="radio" aria-checked="${i === tone}" data-t="${i}"><span style="background:${t.bare}"></span>${t.n.split(' ')[0]}</button>`).join('');
-  function setTone(i) {
-    tone = i; const t = TONES[i];
-    faceBare.innerHTML = faceSVG('bare', t.bare);
-    faceMatch.innerHTML = faceSVG('match', t.match);
-    $$('.tone', tonePicker).forEach(b => b.setAttribute('aria-checked', +b.dataset.t === i));
-    $('#matchName').textContent = 'Skin Veil Tint · ' + t.n;
-    $('#matchUnder').textContent = t.under;
-    $('#matchSwatch').style.background = `linear-gradient(135deg, ${shadeHex(t.match, .2)}, ${t.match} 55%, ${shadeHex(t.match, -.2)})`;
-    $('#shade').dataset.pigment = t.match;
-  }
-  tonePicker.addEventListener('click', e => { const b = e.target.closest('.tone'); if (b) setTone(+b.dataset.t); });
-  setTone(tone);
+  modelsEl.addEventListener('click', e => { const b = e.target.closest('.model'); if (b) setModel(+b.dataset.m); });
+  setModel(2);
   $('#matchAdd').addEventListener('click', e => {
-    const t = TONES[tone];
-    addToCart({ id: 'skin-veil-t' + tone, name: 'Skin Veil Tint', shade: t.n, color: t.match, price: 38 }, e);
+    const m = MODELS[current];
+    addToCart({ id: 'skin-veil-m' + current, name: 'Skin Veil Tint', shade: m.n, color: m.hex, price: 38, img: 7256102 }, e);
   });
-  const wipeRange = $('#wipeRange'), wipeHandle = $('#wipeHandle');
-  const setWipe = v => { faceMatch.style.clipPath = `inset(0 0 0 ${v}%)`; wipeHandle.style.left = v + '%'; };
-  wipeRange.addEventListener('input', () => setWipe(+wipeRange.value));
-  setWipe(50);
-  // intro nudge
+  const range = $('#cmpRange'), handle = $('#cmpHandle');
+  const setCmp = v => { after.style.clipPath = `inset(0 0 0 ${v}%)`; handle.style.left = v + '%'; };
+  range.addEventListener('input', () => setCmp(+range.value));
+  setCmp(50);
   if (hasGsap && !reduce) {
-    const o = { v: 50 };
-    gsap.timeline({ scrollTrigger: { trigger: '#wipe', start: 'top 70%', once: true } })
-      .to(o, { v: 22, duration: 1, ease: 'power2.inOut', onUpdate: () => { setWipe(o.v); wipeRange.value = o.v; } })
-      .to(o, { v: 72, duration: 1.2, ease: 'power2.inOut', onUpdate: () => { setWipe(o.v); wipeRange.value = o.v; } })
-      .to(o, { v: 50, duration: .8, ease: 'power2.out', onUpdate: () => { setWipe(o.v); wipeRange.value = o.v; } });
+    const o = { v: 50 }, upd = () => { setCmp(o.v); range.value = o.v; };
+    gsap.timeline({ scrollTrigger: { trigger: '#compare', start: 'top 65%', once: true } })
+      .to(o, { v: 18, duration: 1.1, ease: 'power2.inOut', onUpdate: upd })
+      .to(o, { v: 80, duration: 1.4, ease: 'power2.inOut', onUpdate: upd })
+      .to(o, { v: 50, duration: .9, ease: 'power2.out', onUpdate: upd });
   }
 
-  /* ---------- Ritual: press & hold ---------- */
-  const canvas = $('#skinCanvas');
-  const labels = ['Bare canvas', 'Prepped · dewy', 'Perfected · even', 'Set · soft-focus glow'];
+  /* ---------- Ritual: press & hold dissolve ---------- */
+  const rSrc = px(RITUAL.id, 1400);
+  $('.r-bare').innerHTML = lookHTML(RITUAL, 'bare', rSrc);
+  $('.r-tint').innerHTML = lookHTML(RITUAL, 'tint', rSrc);
+  $('.r-set').innerHTML = lookHTML(RITUAL, 'set', rSrc);
+  const layers = [$('.r-bare'), $('.r-bare'), $('.r-tint'), $('.r-set')]; // index = step being applied -> target layer
+  const steps = ['Prep', 'Tint', 'Set'];
+  const bigs = ['Bare skin.', 'Prepped & dewy.', 'Tinted, even.', 'Set. Soft-focus.'];
+  const bars = $$('.r-progress i');
+  const holdBtn = $('#holdBtn'), holdTxt = $('#holdTxt');
   let done = 0;
-  function applyStep(n) {
-    if (n !== done + 1) return;
-    done = n;
-    canvas.className = 'skin-canvas s' + n;
-    $('#canvasLabel').textContent = labels[n];
-    $('#canvasPct').textContent = n + ' / 3';
-    $$('.step').forEach(s => {
-      const k = +s.dataset.step;
-      s.classList.toggle('is-done', k <= n);
-      s.classList.toggle('is-active', k === n + 1);
-      const b = $('.hold', s); b.disabled = k !== n + 1;
-    });
-    burst(n);
-    if (n === 3) { $('#ritualCta').classList.add('unlocked'); toast('Ritual complete ✦ the full set is unlocked'); }
+  // step 1 (prep) has no colour, so give the bare layer a dewy sheen as it's applied
+  const prepSheen = document.createElement('div');
+  prepSheen.className = 'r-layer prep-sheen';
+  prepSheen.style.cssText = 'background:radial-gradient(ellipse at 60% 45%,rgba(255,240,225,.38),transparent 55%);mix-blend-mode:screen;z-index:1;transition:none';
+  $('#ritualStage').insertBefore(prepSheen, $('.r-over'));
+  function preview(p) {
+    const next = done + 1;
+    if (next === 1) prepSheen.style.opacity = p;
+    if (next === 2) $('.r-tint').style.opacity = p;
+    if (next === 3) $('.r-set').style.opacity = p;
+    if (bars[done]) bars[done].style.setProperty('--p', p);
   }
-  function burst(n) {
-    const sp = $('#sparkles');
-    const count = n === 3 ? 28 : 14;
-    for (let i = 0; i < count; i++) {
-      const el = document.createElement('i');
-      el.style.left = (20 + Math.random() * 60) + '%';
-      el.style.top = (20 + Math.random() * 60) + '%';
-      const s = 3 + Math.random() * 9; el.style.width = el.style.height = s + 'px';
-      sp.appendChild(el);
-      if (hasGsap) gsap.fromTo(el, { scale: 0, opacity: 1 }, { scale: 1.6, opacity: 0, x: (Math.random() - .5) * 120, y: (Math.random() - .5) * 120, duration: 1.2 + Math.random(), ease: 'power2.out', onComplete: () => el.remove() });
-      else setTimeout(() => el.remove(), 1200);
+  function applyStep() {
+    done++;
+    preview(1);
+    $$('.step').forEach(s => { const k = +s.dataset.step; s.classList.toggle('is-done', k <= done); s.classList.toggle('is-active', k === done + 1); });
+    $('#rStep').textContent = `Step ${done} · ${steps[done - 1]}`;
+    $('#rBig').textContent = bigs[done];
+    if (hasGsap) gsap.fromTo('#rBig', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'expo.out' });
+    if (done < 3) holdTxt.textContent = 'Press & hold · ' + steps[done];
+    else {
+      holdTxt.textContent = 'Ritual complete';
+      holdBtn.disabled = true; $('#ritualReset').hidden = false;
+      $('#ritualCta').classList.add('unlocked');
+      toast('Ritual complete. The full set is unlocked.');
     }
   }
-  $$('.hold').forEach(btn => {
-    let raf = 0, start = 0, p = 0, holding = false;
-    const DUR = 900;
+  function resetRitual() {
+    done = 0; prepSheen.style.opacity = 0; $('.r-tint').style.opacity = 0; $('.r-set').style.opacity = 0;
+    bars.forEach(b => b.style.setProperty('--p', 0));
+    $$('.step').forEach(s => { s.classList.remove('is-done'); s.classList.toggle('is-active', s.dataset.step === '1'); });
+    $('#rStep').textContent = 'Step 0 · Bare'; $('#rBig').textContent = bigs[0];
+    holdBtn.disabled = false; holdTxt.textContent = 'Press & hold · Prep'; $('#ritualReset').hidden = true;
+  }
+  $$('.r-tint, .r-set').forEach(l => { l.style.transition = 'none'; l.classList.add('is-on'); l.style.opacity = 0; });
+  prepSheen.style.opacity = 0;
+  (() => {
+    let raf = 0, last = 0, p = 0, holding = false;
+    const DUR = 1300;
     const tick = t => {
-      if (!start) start = t;
-      p = holding ? Math.min(1, p + (t - start) / DUR) : Math.max(0, p - (t - start) / 400);
-      start = t;
-      btn.style.setProperty('--p', p);
-      if (p >= 1) { holding = false; btn.style.setProperty('--p', 0); p = 0; applyStep(+btn.dataset.step); return; }
+      const dt = last ? t - last : 16; last = t;
+      p = holding ? Math.min(1, p + dt / DUR) : Math.max(0, p - dt / 500);
+      holdBtn.style.setProperty('--p', p); preview(p);
+      if (p >= 1) { holding = false; p = 0; holdBtn.style.setProperty('--p', 0); applyStep(); return; }
       if (holding || p > 0) raf = requestAnimationFrame(tick);
     };
-    const down = e => { if (btn.disabled) return; e.preventDefault(); holding = true; start = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); $('#brush').classList.add('is-press'); };
-    const up = () => { if (!holding) return; holding = false; start = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); $('#brush').classList.remove('is-press'); };
-    btn.addEventListener('pointerdown', down);
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, up));
-    btn.addEventListener('contextmenu', e => e.preventDefault());
-    btn.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); applyStep(+btn.dataset.step); } });
-  });
-  $('#ritualAdd').addEventListener('click', e => addToCart({ id: 'ritual-set', name: 'The Ritual Set', shade: 'Primer · Tint · Veil + brush', color: '#d9b98a', price: 98 }, e));
+    const start = () => { cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(tick); };
+    holdBtn.addEventListener('pointerdown', e => { if (holdBtn.disabled) return; e.preventDefault(); holding = true; start(); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => holdBtn.addEventListener(ev, () => { if (holding) { holding = false; start(); } }));
+    holdBtn.addEventListener('contextmenu', e => e.preventDefault());
+    holdBtn.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !holdBtn.disabled) { e.preventDefault(); holding = true; start(); } });
+    holdBtn.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') { holding = false; start(); } });
+  })();
+  $('#ritualReset').addEventListener('click', resetRitual);
+  $('#ritualAdd').addEventListener('click', e => addToCart({ id: 'ritual-set', name: 'The Ritual Set', shade: 'Primer · Tint · Veil + brush', color: '#d9b98a', price: 98, img: 7256102 }, e));
+  requestAnimationFrame(fitAll);
+  addEventListener('load', fitAll);
 
   /* ---------- Cart ---------- */
   let cart = { items: [], gift: false };
-  try { const s = JSON.parse(localStorage.getItem('agc-cart') || 'null'); if (s && Array.isArray(s.items)) cart = s; } catch (e) {}
-  const save = () => { try { localStorage.setItem('agc-cart', JSON.stringify(cart)); } catch (e) {} };
+  try { const s = JSON.parse(localStorage.getItem('agc-cart-v2') || 'null'); if (s && Array.isArray(s.items)) cart = s; } catch (e) {}
+  const save = () => { try { localStorage.setItem('agc-cart-v2', JSON.stringify(cart)); } catch (e) {} };
   const cartEl = $('#cart'), overlay = $('#cartOverlay');
   const FREE_SHIP = 75, FREE_GIFT = 120;
-
   function openCart() {
     cartEl.classList.add('on'); overlay.classList.add('on'); cartEl.setAttribute('aria-hidden', 'false');
     document.body.classList.add('cart-open'); lenis && lenis.stop();
-    if (hasGsap) gsap.fromTo('.ci, .up', { opacity: 0, x: 30 }, { opacity: 1, x: 0, stagger: .05, duration: .6, delay: .2, ease: 'power3.out' });
+    if (hasGsap) gsap.fromTo('.ci, .up', { opacity: 0, x: 30 }, { opacity: 1, x: 0, stagger: .05, duration: .6, delay: .25, ease: 'power3.out' });
   }
   function closeCart() {
     cartEl.classList.remove('on'); overlay.classList.remove('on'); cartEl.setAttribute('aria-hidden', 'true');
@@ -311,21 +282,21 @@
   $('#cartClose').addEventListener('click', closeCart);
   overlay.addEventListener('click', closeCart);
   addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
-  cartEl.addEventListener('click', e => { if (e.target.closest('[data-close]')) { closeCart(); } });
+  cartEl.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeCart(); });
 
   function addToCart(item, ev) {
     const ex = cart.items.find(i => i.id === item.id);
     ex ? ex.qty++ : cart.items.push({ ...item, qty: 1 });
-    save(); render();
-    flyDot(item.color, ev);
+    save(); render(); flyDot(item.color, ev);
     const c = $('#bagCount'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
     setTimeout(openCart, 380);
   }
   function flyDot(color, ev) {
     if (!ev || !hasGsap || reduce) return;
+    nav.classList.remove('is-hidden');
     const b = $('#bagBtn').getBoundingClientRect();
     const d = document.createElement('div');
-    Object.assign(d.style, { position: 'fixed', left: ev.clientX + 'px', top: ev.clientY + 'px', width: '22px', height: '22px', margin: '-11px', borderRadius: '50%', background: color, zIndex: 160, pointerEvents: 'none', boxShadow: 'inset 0 -3px 6px rgba(0,0,0,.2)' });
+    Object.assign(d.style, { position: 'fixed', left: ev.clientX + 'px', top: ev.clientY + 'px', width: '20px', height: '20px', margin: '-10px', borderRadius: '50%', background: color, zIndex: 160, pointerEvents: 'none', boxShadow: '0 0 0 2px #fff' });
     document.body.appendChild(d);
     gsap.to(d, { left: b.left + b.width / 2, top: b.top + b.height / 2, scale: .4, duration: .6, ease: 'power2.in', onComplete: () => d.remove() });
   }
@@ -338,30 +309,26 @@
     $('#cartEmpty').classList.toggle('on', !items.length);
     $('#cartItems').innerHTML = items.map(i => `
       <li class="ci" data-id="${i.id}">
-        <div class="ci-sw" style="background:linear-gradient(135deg, ${shadeHex(i.color, .25)}, ${i.color} 55%, ${shadeHex(i.color, -.2)})"></div>
-        <div><p class="ci-name">${i.name}</p><p class="ci-shade">${i.shade}</p>
+        <img class="ci-img" src="${px(i.img || 7256133, 200)}" alt="">
+        <div><p class="ci-name">${i.name}</p><p class="ci-shade"><i style="background:${i.color}"></i>${i.shade}</p>
           <div class="qty"><button data-q="-1" aria-label="Decrease">−</button><span>${i.qty}</span><button data-q="1" aria-label="Increase">+</button></div></div>
         <div class="ci-right"><p class="ci-price">${money(i.price * i.qty)}</p><button class="ci-rm" data-rm>Remove</button></div>
       </li>`).join('');
-    // progress
-    const pct = Math.min(1, sub / FREE_GIFT);
-    $('#progressBar').style.width = pct * 100 + '%';
+    $('#progressBar').style.width = Math.min(1, sub / FREE_GIFT) * 100 + '%';
     $('.tick.t1').classList.toggle('hit', sub >= FREE_SHIP);
     $('.tick.t2').classList.toggle('hit', sub >= FREE_GIFT);
-    $('#progressMsg').innerHTML = sub >= FREE_GIFT ? '✦ <b>Free shipping + a free Kabuki brush</b> are yours'
-      : sub >= FREE_SHIP ? `Free shipping unlocked! Add <b>${money(FREE_GIFT - sub)}</b> for a free Kabuki brush`
+    $('#progressMsg').innerHTML = sub >= FREE_GIFT ? '<b>Free shipping + a free Kabuki brush</b> are yours'
+      : sub >= FREE_SHIP ? `Free shipping unlocked. Add <b>${money(FREE_GIFT - sub)}</b> for a free Kabuki brush`
       : `You're <b>${money(FREE_SHIP - sub)}</b> away from free shipping`;
     const gift = cart.gift && items.length ? 5 : 0;
     $('#giftWrap').checked = cart.gift;
     $('#subtotal').textContent = money(sub + gift);
     $('#shipping').textContent = !items.length ? 'Calculated at checkout' : sub >= FREE_SHIP ? 'Free' : '$8.00';
     $('#checkoutTotal').textContent = money(sub + gift + (items.length && sub < FREE_SHIP ? 8 : 0));
-    // upsells
     const inCart = new Set(items.map(i => i.id));
-    const ups = UPSELLS.filter(u => !inCart.has('up-' + u.id));
-    $('#upsellRail').innerHTML = ups.map(u => `
-      <div class="up"><div class="up-sw" style="background:linear-gradient(135deg, ${shadeHex(u.color, .3)}, ${u.color} 55%, ${shadeHex(u.color, -.25)})"></div>
-      <b>${u.name}</b><small>${u.shade} · $${u.price}</small><button data-up="${u.id}">+ Add</button></div>`).join('');
+    $('#upsellRail').innerHTML = UPSELLS.filter(u => !inCart.has('up-' + u.id)).map(u => `
+      <div class="up"><div class="up-img"><img src="${px(u.img, 400)}" alt="${u.name}" loading="lazy"><button data-up="${u.id}">+ Add · $${u.price}</button></div>
+      <b>${u.name}</b><small>${u.shade}</small></div>`).join('');
   }
   $('#cartItems').addEventListener('click', e => {
     const li = e.target.closest('.ci'); if (!li) return;
@@ -374,122 +341,97 @@
   $('#upsellRail').addEventListener('click', e => {
     const b = e.target.closest('[data-up]'); if (!b) return;
     const u = UPSELLS.find(x => x.id === b.dataset.up);
-    cart.items.push({ id: 'up-' + u.id, name: u.name, shade: u.shade, color: u.color, price: u.price, qty: 1 });
-    save(); render(); toast(u.name + ' added ✦');
+    cart.items.push({ id: 'up-' + u.id, name: u.name, shade: u.shade, color: u.color, price: u.price, img: u.img, qty: 1 });
+    save(); render(); toast(u.name + ' added');
   });
-  $('#upPrev').addEventListener('click', () => $('#upsellRail').scrollBy({ left: -162, behavior: 'smooth' }));
-  $('#upNext').addEventListener('click', () => $('#upsellRail').scrollBy({ left: 162, behavior: 'smooth' }));
+  $('#upPrev').addEventListener('click', () => $('#upsellRail').scrollBy({ left: -168, behavior: 'smooth' }));
+  $('#upNext').addEventListener('click', () => $('#upsellRail').scrollBy({ left: 168, behavior: 'smooth' }));
   $('#giftWrap').addEventListener('change', e => { cart.gift = e.target.checked; save(); render(); });
-  $('#checkoutBtn').addEventListener('click', () => toast(cart.items.length ? 'Demo checkout · this is a design concept' : 'Your bag is empty, add a swatch first'));
+  $('#checkoutBtn').addEventListener('click', () => toast(cart.items.length ? 'Demo checkout · design concept' : 'Your bag is empty, add a shade first'));
   $$('.express button').forEach(b => b.addEventListener('click', () => toast('Express pay · demo only')));
   render();
 
-  /* ---------- Toast ---------- */
   let tt;
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
-
-  /* ---------- Club form ---------- */
   $('#clubForm').addEventListener('submit', e => { e.preventDefault(); $('#clubOk').hidden = false; e.target.reset(); });
 
-  /* ---------- Brush cursor + pigment trail ---------- */
+  /* ---------- Cursor + soft pigment trail ---------- */
   if (finePointer && !reduce) {
-    document.documentElement.classList.add('has-brush');
-    const brush = $('#brush');
+    document.documentElement.classList.add('has-cursor');
+    const cur = $('#cursor'), label = $('#cursorLabel');
     const cv = $('#trail'), ctx = cv.getContext('2d');
-    let W, H, dpr = Math.min(devicePixelRatio || 1, 1.5);
+    let W, H; const dpr = Math.min(devicePixelRatio || 1, 1.5);
     const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     size(); addEventListener('resize', size);
-    let x = -100, y = -100, px = null, py = null, color = [169, 115, 127], moving = 0;
-    const qx = hasGsap ? gsap.quickTo(brush, 'x', { duration: .18, ease: 'power3.out' }) : v => brush.style.left = v + 'px';
-    const qy = hasGsap ? gsap.quickTo(brush, 'y', { duration: .18, ease: 'power3.out' }) : v => brush.style.top = v + 'px';
+    let x = -100, y = -100, pxp = null, pyp = null, color = [169, 115, 127], moving = 0, onDark = false;
+    const qx = hasGsap ? gsap.quickTo(cur, 'x', { duration: .2, ease: 'power3.out' }) : v => cur.style.left = v + 'px';
+    const qy = hasGsap ? gsap.quickTo(cur, 'y', { duration: .2, ease: 'power3.out' }) : v => cur.style.top = v + 'px';
+    const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
     addEventListener('pointermove', e => {
-      x = e.clientX; y = e.clientY; qx(x); qy(y); moving = 30;
-      const el = e.target.closest ? e.target.closest('[data-pigment]') : null;
-      const hex = el ? el.dataset.pigment : '#a9737f';
-      color = rgb(hex);
-      document.documentElement.style.setProperty('--brush-tip', hex);
-      brush.classList.toggle('is-hover', !!(e.target.closest && e.target.closest('a,button,input,label,.tone')));
+      x = e.clientX; y = e.clientY; qx(x); qy(y); moving = 24;
+      const t = e.target;
+      const pig = t.closest && t.closest('[data-pigment]');
+      const hex = pig ? pig.dataset.pigment : '#a9737f';
+      color = hexRgb(hex); cur.style.setProperty('--pig', hex);
+      onDark = !!(t.closest && t.closest('.hero, .shade, .club, .footer'));
+      const lab = t.closest && t.closest('.compare') ? 'Drag' : t.closest && t.closest('.hold') ? 'Hold' : '';
+      label.textContent = lab;
+      cur.classList.toggle('is-label', !!lab);
+      cur.classList.toggle('is-hover', !lab && !!(t.closest && t.closest('a,button,input,label,.model')));
     }, { passive: true });
-    addEventListener('pointerdown', () => brush.classList.add('is-press'));
-    addEventListener('pointerup', () => brush.classList.remove('is-press'));
-    document.addEventListener('mouseleave', () => { px = py = null; brush.style.opacity = 0; });
-    document.addEventListener('mouseenter', () => { brush.style.opacity = ''; });
-    function dab(cx, cy, r) {
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-      const [R, G, B] = color;
-      g.addColorStop(0, `rgba(${R},${G},${B},.16)`);
-      g.addColorStop(.6, `rgba(${R},${G},${B},.07)`);
-      g.addColorStop(1, `rgba(${R},${G},${B},0)`);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-    }
+    document.addEventListener('mouseleave', () => { pxp = null; cur.style.opacity = 0; });
+    document.addEventListener('mouseenter', () => { cur.style.opacity = ''; });
     (function loop() {
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0,0,0,.045)'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(0,0,0,.05)'; ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'source-over';
-      if (moving > 0 && x > 0) {
-        if (px === null) { px = x; py = y; }
-        const dx = x - px, dy = y - py, dist = Math.hypot(dx, dy);
-        const steps = Math.max(1, Math.floor(dist / 5));
-        const r = Math.max(14, Math.min(34, 34 - dist * .15));
-        for (let i = 0; i < steps; i++) dab(px + dx * i / steps + (Math.random() - .5) * 3, py + dy * i / steps + (Math.random() - .5) * 3, r);
-        px = x; py = y; moving--;
-      } else { px = null; }
+      if (moving > 0 && !onDark) {
+        if (pxp === null) { pxp = x; pyp = y; }
+        const dx = x - pxp, dy = y - pyp, dist = Math.hypot(dx, dy), n = Math.max(1, Math.floor(dist / 6));
+        const r = Math.max(10, Math.min(26, 26 - dist * .12)), [R, G, B] = color;
+        for (let i = 0; i < n; i++) {
+          const cx = pxp + dx * i / n, cy = pyp + dy * i / n;
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+          g.addColorStop(0, `rgba(${R},${G},${B},.1)`); g.addColorStop(1, `rgba(${R},${G},${B},0)`);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        }
+        pxp = x; pyp = y; moving--;
+      } else pxp = null;
       requestAnimationFrame(loop);
     })();
   }
 
-  /* ---------- Scroll animations ---------- */
+  /* ---------- Motion ---------- */
   if (!hasGsap || reduce) {
-    $('#statement').style.opacity = 1; $('#statement').style.transform = 'none';
-    $('#lid').style.transform = 'rotateX(172deg)';
-    $$('.rv').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
-    $$('.lipstroke path').forEach(p => p.style.strokeDashoffset = 0);
     $$('[data-count]').forEach(el => el.textContent = el.dataset.count + (el.dataset.suffix || ''));
     return;
   }
+  gsap.from('.hero-title .line > span', { yPercent: 105, duration: 1.5, stagger: .12, ease: 'expo.out', delay: .2 });
+  gsap.from('.hero .eyebrow, .hero-sub, .hero-ctas, .hero-foot', { opacity: 0, y: 24, duration: 1.2, stagger: .1, delay: .6, ease: 'expo.out' });
+  gsap.to('.hero-video', { scale: 1.18, yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.hero-content', { y: -80, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 20%', scrub: true } });
 
-  // Hero intro
-  gsap.from('.ht-line', { yPercent: 110, opacity: 0, duration: 1.4, stagger: .12, ease: 'expo.out', delay: .15 });
-  gsap.from('.compact-stage', { y: 120, rotate: -8, opacity: 0, duration: 1.6, ease: 'expo.out', delay: .35 });
-  gsap.from('.hero-eyebrow, .scroll-hint', { opacity: 0, y: 20, duration: 1, delay: .8, stagger: .1 });
+  $$('.band-img').forEach(img => gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
 
-  // Compact opens on scroll
-  const heroTl = gsap.timeline({
-    scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=140%', scrub: 1, pin: true, anticipatePin: 1 }
-  });
-  heroTl
-    .to('.scroll-hint', { opacity: 0, duration: .1 }, 0)
-    .to('.hero-title', { y: -120, opacity: 0, scale: .9, duration: .45, ease: 'power2.in' }, 0)
-    .to('.hero-eyebrow', { opacity: 0, duration: .2 }, 0)
-    .to('.compact-stage', { y: () => innerWidth < 760 ? '-14vh' : '-22vh', scale: () => innerWidth < 760 ? 1.12 : 1.22, duration: 1, ease: 'power2.inOut' }, 0)
-    .to('#lid', { rotateX: 172, duration: .9, ease: 'power2.inOut' }, .1)
-    .to('.mirror-sheen', { xPercent: 140, duration: .7, ease: 'none' }, .45)
-    .to('#statement', { opacity: 1, scale: 1, duration: .45, ease: 'power2.out' }, .6)
-    .to('.b1', { x: '8vw', y: '-6vh', duration: 1 }, 0)
-    .to('.b2', { x: '-6vw', y: '8vh', duration: 1 }, 0);
-
-  // lipstick strokes
-  $$('.lipstroke path').forEach(p => {
-    gsap.to(p, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: p.closest('section'), start: 'top 90%', end: 'top 15%', scrub: 1 } });
+  // product images: subtle zoom-out reveal
+  $$('.product, .panel').forEach(el => {
+    const img = $('img', el);
+    gsap.fromTo(el, { clipPath: 'inset(12% 0 0 0)', opacity: 0 }, { clipPath: 'inset(0% 0 0 0)', opacity: 1, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+    gsap.fromTo(img, { scale: 1.2 }, { scale: 1, duration: 1.8, ease: 'expo.out', clearProps: 'transform', scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
 
-  // reveals
-  $$('.section-head, .filters, .shade-copy, .wipe, .canvas-wrap, .steps, .ritual-cta, .notes, .stats > div, .club-card').forEach(el => el.classList.add('rv'));
+  $$('.head-row, .shade-head, .ritual-copy, .love-head, .note, .stats > div, .club-inner, .band-content, .shade-side').forEach(el => el.classList.add('rv'));
   ScrollTrigger.batch('.rv', {
     start: 'top 88%', once: true,
-    onEnter: els => gsap.to(els, { opacity: 1, y: 0, duration: 1.1, stagger: .08, ease: 'expo.out', overwrite: true, onComplete: () => els.forEach(el => { el.classList.toggle('rv', false); gsap.set(el, { clearProps: 'transform,opacity' }); }) })
+    onEnter: els => gsap.to(els, { opacity: 1, y: 0, duration: 1.2, stagger: .08, ease: 'expo.out', overwrite: true, onComplete: () => els.forEach(el => { el.classList.toggle('rv', false); gsap.set(el, { clearProps: 'transform,opacity' }); }) })
   });
-  $$('.note').forEach((n, i) => gsap.to(n, { y: i % 2 ? -30 : 20, ease: 'none', scrollTrigger: { trigger: '.notes', start: 'top bottom', end: 'bottom top', scrub: 1 } }));
+  gsap.fromTo('#compare', { clipPath: 'inset(8% 8% 8% 8% round 6px)' }, { clipPath: 'inset(0% 0% 0% 0% round 6px)', ease: 'none', scrollTrigger: { trigger: '#compare', start: 'top 95%', end: 'top 35%', scrub: true } });
+  gsap.fromTo('#ritualStage', { clipPath: 'inset(10% 6% 10% 6%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '#ritualStage', start: 'top 95%', end: 'top 35%', scrub: true } });
 
-  // counters
   $$('[data-count]').forEach(el => {
     const target = +el.dataset.count, dec = String(target).includes('.') ? 1 : 0, o = { v: 0 };
     ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () =>
       gsap.to(o, { v: target, duration: 1.8, ease: 'power3.out', onUpdate: () => el.textContent = o.v.toFixed(dec) + (el.dataset.suffix || '') }) });
   });
-
-  // floating blobs parallax
-  $$('.section .blob').forEach(b => gsap.to(b, { yPercent: -30, ease: 'none', scrollTrigger: { trigger: b.parentElement, start: 'top bottom', end: 'bottom top', scrub: 1 } }));
-
   addEventListener('load', () => ScrollTrigger.refresh());
 })();
