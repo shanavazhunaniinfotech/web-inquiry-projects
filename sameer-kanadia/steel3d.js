@@ -214,3 +214,5 @@ try {
 } catch (err) {
   console.warn('3D disabled:', err.message);
 }
+
+export { model, stage, mouse, THREE };
