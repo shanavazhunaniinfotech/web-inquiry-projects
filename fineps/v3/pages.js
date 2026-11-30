@@ -63,11 +63,17 @@
     const st = { h: null, q: 1, v: '', img: 0 };
     const pick0 = items.find(x => x.a && (/^1"$/.test(x.s) || x.s === '0.185' || x.s === '2.00–2.50"')) || items.find(x => x.a) || items[0];
     if (pick0) { st.h = pick0.h; st.v = (pick0.v || [])[0] || ''; }
-    const imgs0 = p.soon ? [] : (fi.imgs || [p.img]);
-    if (pick0 && /^(spline|flat)$/.test(p.fam)) { const gi = imgs0.indexOf(imgFor(pick0)); if (gi > -1) st.img = gi; }
-    if (pick0 && p.fam === 'netting' && netInfo(pick0.s)) { const gi = imgs0.indexOf(FPS.NETIMG[netInfo(pick0.s)[2]]); if (gi > -1) st.img = gi; }
+    if (pick0) st.img = 0;
     const desc = (m && m.d) || fi.d || `${p.n} for ${C.n.toLowerCase()} work. Tell us the size and quantity you need and we'll send availability and pricing — usually within one business day.`;
-    const imgs = p.soon ? [] : (fi.imgs || [p.img]);
+    const galFor = x => {
+      if (p.soon) return [];
+      if (p.fam === 'netting' && x && netInfo(x.s)) return FPS.NETGAL[netInfo(x.s)[1]] || fi.imgs;
+      const g = (fi.imgs || [p.img]).slice();
+      if (p.fam === 'spline' && x && Math.abs(num(x.s) - .175) < .001) g.splice(1, 0, 'p-spline-175-profile');
+      return g;
+    };
+    const mainFor = x => { const g = galFor(x), i = /^(spline|flat)$/.test(p.fam) ? g.indexOf(imgFor(x)) : -1; return i > -1 ? i : 0; };
+    let imgs = [];
     const related = PRODUCTS.filter(x => x.line === p.line && x.id !== p.id).sort((a, b) => a.soon - b.soon).slice(0, 4);
     $('#pg').innerHTML = `<section class="sec sec--pd"><div class="w">${crumbs([[C.n, C.page.includes('shop/') ? B + 'shop/' : C.page], [p.n]])}<div class="pd" id="pd"></div></div></section>
       <section class="sec sec--soft"><div class="w pdx" id="pdx"></div></section>
@@ -75,6 +81,7 @@
     function sel() { return BY[st.h]; }
     function render() {
       const x = sel();
+      imgs = galFor(x); if (st.img >= imgs.length) st.img = 0;
       const gal = p.soon ? `<div class="gal"><div class="gal__m gal__m--ill">${ILL[p.ill]}</div></div>`
         : `<div class="gal"><div class="gal__m${/^(p|app|n)-/.test(imgs[st.img] || imgs[0]) ? ' gal__m--ph' : ''}"><img src="${im(imgs[st.img] || imgs[0])}" alt="${esc(p.n)}"></div>${imgs.length > 1 ? `<div class="gal__t">${imgs.map((g, i) => `<button class="${i === st.img ? 'is-on' : ''}${/^(p|app|n)-/.test(g) ? ' ph' : ''}" data-g="${i}" aria-label="Image ${i + 1}"><img src="${im(g)}" alt=""></button>`).join('')}</div>` : ''}</div>`;
       let buy;
@@ -92,7 +99,9 @@
         const colRow = x.v && x.v.length > 1 ? `<div class="opt"><span class="fld__l">Colour</span><div class="chips">${x.v.map(c => `<button class="ch" data-v="${esc(c)}" aria-pressed="${c === st.v}">${c}</button>`).join('')}</div></div>` : '';
         const thick = p.id === 'pet' ? `<div class="opt"><span class="fld__l">Thickness</span><div class="chips"><button class="ch" aria-pressed="true">2 mil</button><button class="ch" data-quote="${esc(p.n)} — 1 mil" data-vis="${p.img}" data-note="1 mil — available on request">1 mil <small>· request</small></button><button class="ch" data-quote="${esc(p.n)} — 5 mil" data-vis="${p.img}" data-note="5 mil — available on request">5 mil <small>· request</small></button></div></div>` : '';
         const ni = p.fam === 'netting' && netInfo(x.s);
+        const selTxt = [x.s && fmtSize(x.s), p.fam === 'netting' && ni ? ni[2] + ' · ' + ftLen(ni[3]) + ' roll' : '', x.k && x.k !== 'Single roll' ? fmtLen(x.k) : p.line === 'masking' ? 'single roll' : '', st.v].filter(Boolean).join(' · ');
         buy = `${thick}${sizeSel}${lenRow}${colRow}${ni ? `<span class="pc__len">${icon('ruler')}${ftLen(ni[3])} roll · ${ni[2]} · Part no. ${ni[1]}</span>` : FPS.partNo(p.fam, x.s) || (m && m.yd) ? `<span class="pc__len">${icon('ruler')}${[m && m.yd ? m.yd + ' yd (' + ({ pet: 66, glass: 30, paper: 50 }[m.id] || Math.round(m.yd * 0.9144)) + ' m) roll' : '', p.fam === 'dots' ? dotsCount(x) : '', FPS.partNo(p.fam, x.s) ? 'Part no. ' + FPS.partNo(p.fam, x.s) : ''].filter(Boolean).join(' · ')}</span>` : ''}
+          ${selTxt ? `<p class="pd__sel">${icon('check')}<span>You selected: <b>${selTxt}</b></span></p>` : ''}
           <div class="price"><b>${money(x.p)}</b><small>${ni ? 'per ' + ftLen(ni[3]) + ' roll' : p.line === 'masking' || p.fam === 'dots' ? 'per roll' : x.k && x.k !== 'Single roll' ? 'per ' + fmtLen(x.k) : 'each'}</small>${x.a ? `<span class="stk"><i></i>In stock</span>` : `<span class="stk stk--o"><i></i>Out of stock</span>`}</div>
           <div class="buy__row"><div class="fld"><span class="fld__l">Quantity</span><div class="qty"><button type="button" data-st="-1" aria-label="Less">${icon('minus')}</button><input id="pdQ" type="number" min="1" value="${st.q}" aria-label="Quantity"><button type="button" data-st="1" aria-label="More">${icon('plus')}</button></div></div>
           ${x.a ? `<button class="bt bt--green bt--lg" data-add="${x.h}" data-qty="${st.q}" data-variant="${esc(st.v)}">${icon('cart')}Add to cart · ${money(x.p * st.q)}</button>` : `<button class="bt bt--dark bt--lg" data-quote="${esc(p.n)}" data-size="${esc(fmtSize(x.s))}" data-vis="${imgFor(x)}" data-note="Out of stock — we'll confirm availability">${icon('chat')}Contact us for this size</button>`}</div>`;
@@ -113,15 +122,16 @@
     }
     $('#pg').addEventListener('click', e => {
       const g = e.target.closest('[data-g]'); if (g) { st.img = +g.dataset.g; render(); return; }
-      const k = e.target.closest('.pd [data-k]'); if (k) { const x = sel(), n = items.find(i => i.s === x.s && i.k === k.dataset.k); if (n) { st.h = n.h; const gi = imgs.indexOf(imgFor(n)); if (gi > -1) st.img = gi; render(); } return; }
+      const k = e.target.closest('.pd [data-k]'); if (k) { const x = sel(), n = items.find(i => i.s === x.s && i.k === k.dataset.k); if (n) { st.h = n.h; st.img = mainFor(n); render(); } return; }
       const v = e.target.closest('.pd [data-v]'); if (v) { st.v = v.dataset.v; render(); return; }
       const s = e.target.closest('.pd [data-st]'); if (s) { st.q = Math.max(1, st.q + +s.dataset.st); render(); }
     });
     $('#pg').addEventListener('change', e => {
-      if (e.target.id === 'pdS') { const x = sel(); const n = items.find(i => i.s === e.target.value && i.k === x.k && i.a) || items.find(i => i.s === e.target.value && i.a) || items.find(i => i.s === e.target.value); st.h = n.h; st.v = (n.v || [])[0] || ''; if (p.fam === 'netting' && netInfo(n.s)) { const gi = imgs.indexOf(FPS.NETIMG[netInfo(n.s)[2]]); if (gi > -1) st.img = gi; } render(); }
+      if (e.target.id === 'pdS') { const x = sel(); const n = items.find(i => i.s === e.target.value && i.k === x.k && i.a) || items.find(i => i.s === e.target.value && i.a) || items.find(i => i.s === e.target.value); st.h = n.h; st.v = (n.v || [])[0] || ''; st.img = mainFor(n); render(); }
       if (e.target.id === 'pdO') { st.h = e.target.value; render(); }
       if (e.target.id === 'pdQ') { st.q = Math.max(1, +e.target.value | 0 || 1); render(); }
     });
+    if (pick0) st.img = mainFor(pick0);
     render(); FPS.onUnit(render);
   }
 
@@ -165,7 +175,7 @@
       const c = FPS.cart;
       const sub = c.reduce((a, i) => a + BY[i.h].p * i.q, 0);
       $('#pg').innerHTML = `<section class="phd phd--s"><div class="w">${crumbs([['Cart']])}<h1>Your cart</h1></div></section><section class="sec sec--top"><div class="w">${c.length ? `<div class="cp"><div class="cp__l"><table class="tbl cp__t"><thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th></tr></thead><tbody>${c.map((i, x) => { const p = BY[i.h]; return `<tr><td><div class="cp__p"><img src="${im(imgFor(p))}" alt=""><span><b>${short(p)}</b><small>${[p.s && fmtSize(p.s), i.v, p.k && p.k !== 'Single roll' ? fmtLen(p.k) : 'Single roll'].filter(Boolean).join(' · ')}</small><button class="ci__rm" data-rm="${x}">Remove</button></span></div></td><td>${money(p.p)}</td><td><div class="qty"><button data-cq="-1" data-i="${x}" aria-label="Decrease">${icon('minus')}</button><span style="min-width:30px;text-align:center;font-weight:700">${i.q}</span><button data-cq="1" data-i="${x}" aria-label="Increase">${icon('plus')}</button></div></td><td><b>${money(p.p * i.q)}</b></td></tr>`; }).join('')}</tbody></table>${bulkBox()}</div>
-        <aside class="cp__s"><h2>Order summary</h2><div class="cp__r"><span>Subtotal</span><b>${money(sub)}</b></div><div class="cp__r"><span>Shipping</span><span>Calculated at checkout</span></div><p class="cp__n">${icon('truck')}Free Regular Shipping (8–10 days) on eligible orders</p><button class="bt bt--dark bt--lg bt--block" id="checkout2">${icon('lock')}Secure checkout</button><a class="bt bt--line bt--block" href="${B}shop/">Continue shopping</a><ul class="pay"><li>VISA</li><li>Mastercard</li><li>AMEX</li><li>Discover</li><li>Apple Pay</li><li>G Pay</li><li>Shop Pay</li></ul></aside></div>`
+        <aside class="cp__s"><h2>Order summary</h2><div class="cp__r"><span>Subtotal</span><b>${money(sub)}</b></div><div class="cp__r"><span>Shipping</span><span>${FPS.shipCost() ? money(FPS.shipCost()) + ' Expedited' : '<b class="g">FREE</b> Regular'}</span></div><div class="se cp__se"><p class="se__h">${icon('truck')}Estimate shipping</p>${FPS.shipBox()}</div><div class="cp__r cp__tot"><span>Estimated total</span><b>${money(sub + FPS.shipCost())}</b></div><p class="cp__tx">Taxes calculated at checkout.</p><button class="bt bt--dark bt--lg bt--block" id="checkout2">${icon('lock')}Secure checkout</button><a class="bt bt--line bt--block" href="${B}shop/">Continue shopping</a><ul class="pay"><li>VISA</li><li>Mastercard</li><li>AMEX</li><li>Discover</li><li>Apple Pay</li><li>G Pay</li><li>Shop Pay</li></ul></aside></div>`
         : `<div class="empty">${icon('cart')}<h2>Your cart is empty</h2><p>Start with our most popular masking tape.</p><div class="hero__cta" style="justify-content:center"><a class="bt bt--dark bt--lg" href="${B}masking-tapes/">Shop masking tapes</a><a class="bt bt--line bt--lg" href="${B}shop/">Shop all products</a></div></div>`}</div></section>`;
     }
     $('#pg').addEventListener('click', e => {

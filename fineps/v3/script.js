@@ -48,10 +48,11 @@
   const singles = f => CAT.filter(p => p.f === f && p.s && (TAPE_F.includes(f) ? p.k === 'Single roll' : p.k !== 'Case'));
   const famAll = f => CAT.filter(p => p.f === f);
   const minP = list => list.length ? Math.min(...list.map(p => p.p)) : 0;
-  const NETIMG = { Orange: 'n-netting-orange', Blue: 'cut-netting-blue', Yellow: 'cut-netting-yellow', Green: 'n-netting-green', White: 'n-netting-white', Red: 'cut-netting-red', Black: 'n-netting-black', Gray: 'cut-netting-gray', Brown: 'cut-netting-brown' };
+  const ns = (p, n) => Array.from({ length: n }, (_, i) => 'ns-' + p + '-' + i);
+  const NETGAL = { Poly32: ns('poly32', 5), Poly50: ns('poly50', 7), Poly100: ns('poly100', 7), Poly200: ['n-netting-green', ...ns('poly200', 2)], Poly250: ns('poly250', 3), Poly300: ns('poly300', 3), Poly350: ns('poly350', 3), Poly400: ns('poly400', 3), Poly450: ns('poly450', 3), Poly500: ns('poly500', 1) };
   const imgFor = p => {
-    if (p.f === 'netting') { const t = p.t.toLowerCase(); for (const c of ['red', 'orange', 'blue', 'yellow', 'gray', 'brown', 'green', 'white', 'black']) if (t.includes(c)) return NETIMG[c[0].toUpperCase() + c.slice(1)]; const s = num(p.s); const ni = NET.find(r => Math.abs(r[0] - s) < .01); return ni ? NETIMG[ni[2]] : 'cut-netting-red'; }
-    if (p.f === 'spline') return p.k === '15 lb roll' ? 'cut-spline-15lb' : p.k === '100ft' ? 'cut-spline-coil' : 'cut-round-spline';
+    if (p.f === 'netting') { const ni = NET.find(r => Math.abs(r[0] - num(p.s)) < .01); return ni ? NETGAL[ni[1]][0] : 'ns-poly300-0'; }
+    if (p.f === 'spline') return p.k === '15 lb roll' ? 'p-spline-15lb' : p.k === '100ft' ? 'cut-spline-coil' : 'p-spline-reel';
     if (p.f === 'flat') return p.k === '1000ft' || p.k === '500ft' ? 'cut-flat-1000' : 'cut-flat-spline';
     return ({ pet: 'cut-green-tape', dots: 'cut-green-dots', glass: 'cut-glass-cloth', paper: 'cut-paper-tape', spiral: 'cut-spiral-wrap', smooth: 'cut-smooth-spline', tool: 'cut-roller-tool', bugseal: 'cut-bug-seal', clips: 'cut-screen-clips', spring: 'cut-tender-spring' })[p.f];
   };
@@ -171,7 +172,7 @@
       d: 'Pre-cut green polyester discs with silicone adhesive. They keep powder coat, Cerakote and paint off holes, nuts, mating surfaces and grounding points — no trimming needed.',
       spec: [['Material', 'High-temperature polyester film, silicone adhesive'], ['Colour', 'Green'], ['Temperature', 'Up to 392°F (200°C)+ bake cycles'], ['Dots per roll', '1" × 5,000 · 1.5" × 2,000 · 2" × 1,000 · 3" × 500 · 4" × 250 · 5" & 6" × 100'], ['Sold as', 'Single roll']],
       uses: ['Holes & studs', 'Nuts & threads', 'Grounding points', 'Mating surfaces'] },
-    netting: { n: 'PE Protective Netting', line: 'protect', imgs: ['n-netting-green', 'n-netting-orange', 'cut-netting-blue', 'cut-netting-yellow', 'n-netting-white', 'cut-netting-red', 'n-netting-black', 'cut-netting-gray', 'cut-netting-brown', 'app-green-netting', 'app-valve-netting', 'app-pump-netting', 'app-white-netting', 'app-red-netting'], lbl: 'Stretch range',
+    netting: { n: 'PE Protective Netting', line: 'protect', imgs: ['n-netting-green', 'ns-poly200-0', 'ns-poly200-1'], lbl: 'Stretch range',
       d: 'Expandable polyethylene mesh that slides over parts to stop scratches, scuffs and metal-on-metal contact. Open mesh keeps parts visible and lets air through. Colour-coded by size, sold by the full roll.',
       spec: [['Material', 'Polyethylene (PE)'], ['Type', 'Expandable open-mesh sleeve'], ['Sizes', '10 stretch ranges, 0.25" to 5.50"'], ['Roll length', '300 – 1,500 ft by size'], ['Reusable', 'Yes']],
       uses: ['Machined parts', 'Threaded components', 'Shafts & fasteners', 'Tooling', 'Warehouse & packing lines'] },
@@ -179,7 +180,7 @@
       d: 'Flexible polyethylene spiral wrap that protects and organises hoses, wires and cable bundles. Individual lines can exit the wrap wherever you need.',
       spec: [['Material', 'Polyethylene (PE)'], ['Colours', 'Black, Yellow'], ['Sizes', '3/4", 1.1", 2"'], ['Lengths', '25, 50 & 100 ft']],
       uses: ['Hydraulic hoses', 'Cable management', 'Automotive', 'Construction', 'Electronics'] },
-    spline: { n: 'Round Retainer Screen Spline', line: 'screen', imgs: ['cut-round-spline', 'cut-spline-15lb', 'cut-spline-coil', 'app-screened-porch'], lbl: 'Diameter',
+    spline: { n: 'Round Retainer Screen Spline', line: 'screen', imgs: ['p-spline-15lb', 'p-spline-reel', 'cut-spline-coil', 'app-screened-porch'], lbl: 'Diameter',
       d: 'Serrated black vinyl spline that locks screen mesh into window and door frames. UV-resistant and crack-resistant, in more sizes than big-box stores carry.',
       spec: [['Material', 'Vinyl'], ['Profile', 'Round, serrated'], ['Colour', 'Black'], ['Sizes', '.105" to .250"'], ['Lengths', '100 ft, 250 ft, 15 lb roll']],
       uses: ['Window screens', 'Door screens', 'Patio & porch', 'Contractors'] },
@@ -233,8 +234,50 @@
     const c = $('#cartCount'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
     if (!$('#cart').classList.contains('is-open')) openCart();
   }
-  /* free-shipping goal: set to 0 to show "free shipping" on every order */
-  const FREE_SHIP = 50;
+  /* Regular shipping is free on every order (Nick's terms), so no minimum */
+  const FREE_SHIP = 0;
+  /* ---- shipping estimate: Nick's zones and Expedited table; weights are estimates until Shopify product weights are set ---- */
+  const STATES = [['AL', 'Alabama'], ['AK', 'Alaska'], ['AZ', 'Arizona'], ['AR', 'Arkansas'], ['CA', 'California'], ['CO', 'Colorado'], ['CT', 'Connecticut'], ['DE', 'Delaware'], ['DC', 'Washington, DC'], ['FL', 'Florida'], ['GA', 'Georgia'], ['HI', 'Hawaii'], ['ID', 'Idaho'], ['IL', 'Illinois'], ['IN', 'Indiana'], ['IA', 'Iowa'], ['KS', 'Kansas'], ['KY', 'Kentucky'], ['LA', 'Louisiana'], ['ME', 'Maine'], ['MD', 'Maryland'], ['MA', 'Massachusetts'], ['MI', 'Michigan'], ['MN', 'Minnesota'], ['MS', 'Mississippi'], ['MO', 'Missouri'], ['MT', 'Montana'], ['NE', 'Nebraska'], ['NV', 'Nevada'], ['NH', 'New Hampshire'], ['NJ', 'New Jersey'], ['NM', 'New Mexico'], ['NY', 'New York'], ['NC', 'North Carolina'], ['ND', 'North Dakota'], ['OH', 'Ohio'], ['OK', 'Oklahoma'], ['OR', 'Oregon'], ['PA', 'Pennsylvania'], ['RI', 'Rhode Island'], ['SC', 'South Carolina'], ['SD', 'South Dakota'], ['TN', 'Tennessee'], ['TX', 'Texas'], ['UT', 'Utah'], ['VT', 'Vermont'], ['VA', 'Virginia'], ['WA', 'Washington'], ['WV', 'West Virginia'], ['WI', 'Wisconsin'], ['WY', 'Wyoming']];
+  const Z1 = ['CA', 'AZ', 'NV'], Z2 = ['OR', 'WA', 'ID', 'UT', 'MT', 'WY', 'CO', 'NM', 'TX', 'OK', 'KS', 'NE', 'SD', 'ND', 'MN', 'IA', 'MO', 'AR', 'LA'];
+  const EXP = [[2, 14.99, 29.99, 34.99], [5, 19.99, 37.99, 44.99], [10, 27.99, 49.99, 59.99], [15, 34.99, 69.99, 84.99], [20, 44.99, 84.99, 99.99], [30, 59.99, 99.99, 119.99]];
+  const zoneOf = st => (st === 'AK' || st === 'HI') ? 0 : Z1.includes(st) ? 1 : Z2.includes(st) ? 2 : 3;
+  const LEN_W = { '15 lb roll': 16, '1000ft': 7, '500ft': 4, '250ft': 2.2, '100ft': .9 };
+  const wOf = p => { const w = num(p.s) || 1;
+    if (['pet', 'glass', 'paper'].includes(p.f)) return .25 + w * .3;
+    if (p.f === 'dots') return .6 + w * .1;
+    if (p.f === 'netting') return 8;
+    if (LEN_W[p.k]) return LEN_W[p.k];
+    return ({ spiral: 1.5, smooth: .9, tool: .5, bugseal: .6, clips: 1.2, spring: 1 })[p.f] || 1; };
+  let SHIP = { st: '', zip: '', opt: 'reg', open: false };
+  try { SHIP = Object.assign(SHIP, JSON.parse(localStorage.getItem('fineps-ship') || '{}')); } catch (e) {}
+  const saveShip = () => { try { localStorage.setItem('fineps-ship', JSON.stringify(SHIP)); } catch (e) {} };
+  function shipQuote() {
+    if (!SHIP.st) return null;
+    const z = zoneOf(SHIP.st), w = cart.reduce((a, i) => a + wOf(BY[i.h]) * i.q, 0);
+    if (!z) return { z, w, quote: true };
+    const row = EXP.find(x => w <= x[0]);
+    return { z, w, exp: row ? row[z] : null };
+  }
+  function shipCost() { const q = shipQuote(); return q && SHIP.opt === 'exp' && q.exp ? q.exp : 0; }
+  function shipBox() {
+    const q = shipQuote();
+    const res = !q ? '' : q.quote ? `<p class="se__q">${icon('chat')}<span>Alaska and Hawaii need a shipping quote. <button class="bulk__a" data-quote="Shipping quote" data-note="Ship to ${esc(SHIP.st)} ${esc(SHIP.zip)}">Request a shipping quote</button></span></p>`
+      : `<div class="se__r" role="radiogroup" aria-label="Shipping options">
+          <label><input type="radio" name="shipopt" value="reg" ${SHIP.opt !== 'exp' ? 'checked' : ''}><span><b>Free Regular Shipping</b><small>8–10 days</small></span><b>$0.00</b></label>
+          ${q.exp ? `<label><input type="radio" name="shipopt" value="exp" ${SHIP.opt === 'exp' ? 'checked' : ''}><span><b>Expedited Shipping</b><small>2–4 days · Zone ${q.z} · approx. ${Math.max(.1, q.w).toFixed(1)} lb</small></span><b>${money(q.exp)}</b></label>`
+          : `<p class="se__q">${icon('chat')}<span>Over 30 lb: <button class="bulk__a" data-quote="Expedited shipping quote" data-note="Ship to ${esc(SHIP.st)} ${esc(SHIP.zip)}">get an Expedited quote</button></span></p>`}
+        </div>`;
+    return `<div class="se__f"><label class="sr" for="seSt">State</label><span class="sel"><select class="se__st" aria-label="State"><option value="">State</option>${STATES.map(([c, n]) => `<option value="${c}" ${c === SHIP.st ? 'selected' : ''}>${n}</option>`).join('')}</select></span><input class="se__zip" inputmode="numeric" maxlength="5" placeholder="ZIP code" aria-label="ZIP code" value="${esc(SHIP.zip)}"><button type="button" class="bt bt--dark bt--sm" data-ship-go>Calculate</button></div>${res}`;
+  }
+  document.addEventListener('click', e => {
+    const go = e.target.closest('[data-ship-go]');
+    if (go) { const box = go.closest('.se'); const st = $('.se__st', box).value, zip = $('.se__zip', box).value.trim();
+      if (!st) { toast('Please choose your state'); return; }
+      if (zip && !/^\d{5}$/.test(zip)) { toast('Please enter a 5-digit ZIP code'); return; }
+      SHIP.st = st; SHIP.zip = zip; SHIP.open = true; saveShip(); renderAll(); return; }
+    if (e.target.closest('[data-ship-toggle]')) { SHIP.open = !SHIP.open; saveShip(); renderCart(); if (SHIP.open) setTimeout(() => { const s = $('#shipEst .se__st'); s && s.focus(); }, 50); }
+  });
+  document.addEventListener('change', e => { if (e.target.name === 'shipopt') { SHIP.opt = e.target.value; saveShip(); renderAll(); } });
   const UPSELL = { pet: ['dots', 'glass', 'paper'], glass: ['pet', 'dots', 'paper'], paper: ['pet', 'dots', 'glass'], dots: ['pet', 'glass', 'paper'], netting: ['spiral', 'pet', 'dots'], spiral: ['netting', 'pet'], spline: ['tool', 'clips', 'bugseal'], flat: ['tool', 'clips', 'bugseal'], smooth: ['tool', 'clips', 'bugseal'], tool: ['spline', 'clips'], clips: ['spline', 'tool'], bugseal: ['spline', 'tool'], spring: ['pet', 'dots'] };
   const pickOf = f => { const l = singles(f).filter(p => p.a); return l.find(p => p.s === '1"') || l.sort((a, b) => a.p - b.p)[0]; };
   const prodOf = f => PRODUCTS.find(p => p.fam === f);
@@ -248,7 +291,8 @@
     $('#cartCount').textContent = n; $('#cartN').textContent = n ? `(${n})` : '';
     // shipping bar
     const left = Math.max(0, FREE_SHIP - sub), pct = FREE_SHIP ? Math.min(100, sub / FREE_SHIP * 100) : 100;
-    $('#shipBar').innerHTML = `<p>${icon('truck')}<span>${left > 0 ? `You're <b>${money(left)}</b> away from <b>FREE shipping</b>` : `<b>You've unlocked FREE shipping!</b>`}</span></p><div class="sb__t" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>`;
+    $('#shipBar').innerHTML = FREE_SHIP ? `<p>${icon('truck')}<span>${left > 0 ? `You're <b>${money(left)}</b> away from <b>FREE shipping</b>` : `<b>You've unlocked FREE shipping!</b>`}</span></p><div class="sb__t" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>`
+      : `<p>${icon('truck')}<span><b>FREE Regular Shipping</b> on every order (8–10 days)</span>${n ? `<button class="sb__l" data-ship-toggle>Need it faster?</button>` : ''}</p>`;
     $('#shipBar').classList.toggle('is-done', left <= 0);
     // items
     const ups = upsells();
@@ -260,9 +304,11 @@
         <div class="ci__row"><div class="qty"><button data-q="-1" data-i="${x}" aria-label="Decrease">${icon('minus')}</button><span>${i.q}</span><button data-q="1" data-i="${x}" aria-label="Increase">${icon('plus')}</button></div><button class="ci__rm" data-rm="${x}">Remove</button></div></div><div class="ci__p">${money(p.p * i.q)}${i.q > 1 ? `<small>${money(p.p)} each</small>` : ''}</div></div>`;
     }).join('') + (n >= 10 ? `<div class="ci__bulk">${icon('chat')}<span><b>Ordering ${n}+ rolls?</b> You may qualify for bulk pricing. <button class="bulk__a" data-quote="Bulk order from cart" data-note="${n} items in cart">Get a quote</button></span></div>` : '') + upHtml
       : `<div class="ce">${icon('cart')}<p><b>Your cart is empty</b></p><p>Masking tape sold by the single roll, at a flat price.</p><div class="ce__b"><a class="bt bt--dark bt--sm" href="${B}masking-tapes/">Shop masking tapes</a><a class="bt bt--line bt--sm" href="${B}shop/">Shop all</a></div></div>` + upHtml;
-    $('#cartSub').textContent = money(sub); $('#cartSub2').textContent = money(sub);
+    const sc = shipCost(), q = shipQuote();
+    $('#cartSub').textContent = money(sub); $('#cartSub2').textContent = money(sub + sc);
+    $('#shipEst').hidden = !SHIP.open || !n; if (SHIP.open && n) $('#shipEst').innerHTML = shipBox();
     $('#cartNi').textContent = n ? `(${n} item${n > 1 ? 's' : ''})` : '';
-    $('#cartShip').innerHTML = left <= 0 ? '<b class="g">FREE</b>' : 'calculated at checkout';
+    $('#cartShip').innerHTML = (sc ? `<b>${money(sc)}</b> Expedited` : `<b class="g">FREE</b> Regular`) + (q ? ` to ${SHIP.st}` : '') + ` · <button class="sb__l" data-ship-toggle>${SHIP.open ? 'Hide' : q ? 'Change' : 'Estimate'}</button>`;
     $('#cartFoot').classList.toggle('is-empty', !cart.length);
   }
   $('#cartItems').addEventListener('click', e => {
@@ -420,7 +466,7 @@
   /* ================= Init + shared API for page scripts ================= */
   const hooks = [];
   function renderAll() { renderCart(); hooks.forEach(f => f()); if (ps.classList.contains('is-open')) runSearch(); }
-  const FPS = window.FPS = { B, PN, partNo, NETIMG, $, $$, esc, money, icon, im, fine, fmtSize, fmtLen, fmtYd, unitWord, CAT, BY, num, short, TAPE_F, singles, famAll, minP, imgFor, ILL, visual,
+  const FPS = window.FPS = { B, PN, partNo, NETGAL, shipBox, shipCost, $, $$, esc, money, icon, im, fine, fmtSize, fmtLen, fmtYd, unitWord, CAT, BY, num, short, TAPE_F, singles, famAll, minP, imgFor, ILL, visual,
     MASK, MK, NET, netInfo, ftLen, tapeItems, dotsCount, LINES, LINE_ORDER, INDS, ut, toast, addToCart, openQuote, cardItems, slug, CATS, FAMINFO, PRODUCTS, PBY, purl, pItems, pFrom,
     get cart() { return cart; }, setCart(c) { cart = c; save(); renderCart(); }, onUnit(f) { hooks.push(f); }, onTape: null, onLine: null };
   Object.defineProperty(FPS, 'UNIT', { get: () => UNIT });
