@@ -51,7 +51,7 @@
         navLinks.forEach(function (a) { a.classList.toggle('is-current', a.getAttribute('href') === '#' + en.target.id); });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    ['statement', 'triage', 'proceedings', 'terms', 'questions'].forEach(function (id) { var s = document.getElementById(id); if (s) secIO.observe(s); });
+    ['statement', 'triage', 'proceedings', 'terms', 'counsel', 'questions'].forEach(function (id) { var s = document.getElementById(id); if (s) secIO.observe(s); });
   }
 
   /* =========================================================
@@ -59,6 +59,7 @@
      ========================================================= */
   var FILES = {
     contracts: {
+      img: '1455390582262-044cdead277a',
       ref: 'A·01', title: 'Contracts &amp; Commercial', status: 'Most requested',
       lead: 'We read it line by line, mark what matters, and tell you plainly what to sign, change or refuse.',
       instructions: ['Supplier, client and service agreements', 'Terms &amp; conditions, NDAs', 'Agency, distribution and licensing', 'Renegotiating or exiting a contract'],
@@ -67,6 +68,7 @@
       fee: 'Fixed fee per review'
     },
     corporate: {
+      img: '1462826303086-329426d1aef5',
       ref: 'A·02', title: 'Corporate &amp; Company', status: 'Formation to exit',
       lead: 'From the first shareholder agreement to the last share transfer, set up so it still makes sense in ten years.',
       instructions: ['Company formation and structure', 'Shareholder and partnership agreements', 'Investment rounds and share transfers', 'Restructuring and director duties'],
@@ -75,6 +77,7 @@
       fee: 'Fixed fee per transaction stage'
     },
     employment: {
+      img: '1551135049-8a33b5883817',
       ref: 'A·03', title: 'Employment', status: 'Employers &amp; employees',
       lead: 'Employment problems are personal and time-sensitive. We act quickly, quietly and with a clear sense of the deadlines.',
       instructions: ['Contracts, handbooks and policies', 'Dismissals and settlement agreements', 'Disciplinary and grievance matters', 'Restrictive covenants and departures'],
@@ -83,6 +86,7 @@
       fee: 'Fixed fee or capped hourly'
     },
     disputes: {
+      img: '1505664063603-28e48ca204eb',
       ref: 'A·04', title: 'Disputes &amp; Recovery', status: 'Resolve before you litigate',
       lead: 'Most disputes end with a well-written letter, not a hearing. We start there, and escalate only when it pays.',
       instructions: ['Unpaid invoices and debt recovery', 'Breach of contract claims', 'Letters before action and responses', 'Mediation and settlement'],
@@ -91,6 +95,7 @@
       fee: 'Fixed fee per stage'
     },
     property: {
+      img: '1560520653-9e0e4c89eb11',
       ref: 'A·05', title: 'Property &amp; Leases', status: 'Commercial &amp; private',
       lead: 'Leases and purchases are long commitments written in short sentences. We make sure you know what they mean.',
       instructions: ['Commercial and residential leases', 'Purchase and sale contracts', 'Landlord and tenant disputes', 'Service charges and break clauses'],
@@ -99,6 +104,7 @@
       fee: 'Fixed fee per document'
     },
     compliance: {
+      img: '1586281380349-632531db7ed4',
       ref: 'A·06', title: 'Regulatory &amp; Data', status: 'Clear, proportionate',
       lead: 'Compliance should fit the size of your business. We give you what you need, not a binder you will never open.',
       instructions: ['Data protection and privacy notices', 'Responding to regulator enquiries', 'Data subject access requests', 'Internal policies and training'],
@@ -119,6 +125,7 @@
     var f = FILES[k];
     var li = function (arr) { return arr.map(function (x) { return '<li>' + x + '</li>'; }).join(''); };
     return '' +
+      '<div class="folder__photo" aria-hidden="true" style="background-image:url(https://images.unsplash.com/photo-' + f.img + '?auto=format&fit=crop&w=1100&q=60)"></div>' +
       '<header class="folder__head">' +
         '<span class="folder__ref">Practice file ' + f.ref + '</span>' +
         '<h3 class="folder__title">' + f.title + '</h3>' +
@@ -172,6 +179,9 @@
   }
 
   folder.innerHTML = folderHTML(current);
+  addEventListener('load', function () {
+    Object.keys(FILES).forEach(function (k) { var i = new Image(); i.src = 'https://images.unsplash.com/photo-' + FILES[k].img + '?auto=format&fit=crop&w=1100&q=60'; });
+  });
   sits.forEach(function (b) { b.addEventListener('click', function () { openFile(b.dataset.file); }); });
   tabs.forEach(function (t, i) {
     t.addEventListener('click', function () { openFile(t.dataset.file); });
@@ -236,10 +246,15 @@
         io.unobserve(el);
       });
     }, { threshold: .4 });
-    $$('.draw:not(.hero__emblem), .count').forEach(function (el) { io.observe(el); });
+    $$('.draw, .count').forEach(function (el) { io.observe(el); });
+    var photoIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); photoIO.unobserve(en.target); } });
+    }, { threshold: .12, rootMargin: '0px 0px -5% 0px' });
+    $$('.photo').forEach(function (el) { if (!el.closest('.hero')) photoIO.observe(el); });
   } else {
     $$('.draw').forEach(function (el) { el.classList.add('is-drawn'); });
     $$('.count').forEach(function (el) { el.textContent = el.dataset.to; });
+    $$('.photo').forEach(function (el) { el.classList.add('is-in'); });
   }
 
   /* =========================================================
@@ -253,6 +268,7 @@
     steps.forEach(function (s) { s.classList.add('is-inked'); });
     if (lineFill) lineFill.style.setProperty('--p', 1);
     $$('.draw').forEach(function (el) { el.classList.add('is-drawn'); });
+    $$('.photo').forEach(function (el) { el.classList.add('is-in'); });
   }
 
   function initMotion() {
@@ -263,11 +279,13 @@
     /* Hero: lines settle, then the redaction is lifted, then the stamp lands */
     var heroRedact = $('.redact--hero');
     var tl = g.timeline({ delay: .15 });
-    tl.from('.hero__title .line', { yPercent: 18, opacity: 0, duration: 1, ease: 'power3.out', stagger: .09 })
-      .from('.hero__meta, .hero__foot, .docket', { opacity: 0, y: 12, duration: .8, ease: 'power2.out', stagger: .08 }, '-=.6')
-      .add(function () { $('.hero__emblem').classList.add('is-drawn'); }, '-=.8')
-      .fromTo(heroRedact, { '--r': '100%' }, { '--r': '0%', duration: 1.15, ease: 'power2.inOut', onComplete: function () { heroRedact.classList.add('is-clear'); } }, '+=.1')
-      .fromTo('.stamp--received', { scale: 1.7, opacity: 0 }, { scale: 1, opacity: .85, duration: .4, ease: 'power4.in' }, '-=.2');
+    tl.add(function () { $$('.hero .photo').forEach(function (p) { p.classList.add('is-in'); }); })
+      .from('.hero__title .line', { yPercent: 18, opacity: 0, duration: 1, ease: 'power3.out', stagger: .09 }, .1)
+      .from('.hero__meta, .hero__lede, .hero__actions, .docket', { opacity: 0, y: 12, duration: .8, ease: 'power2.out', stagger: .08 }, '-=.6')
+      .from('.hero__inset', { opacity: 0, y: 24, duration: 1, ease: 'power3.out' }, '-=.7')
+      .from('.hero__cap', { opacity: 0, duration: .9, ease: 'power2.out' }, '-=.6')
+      .fromTo(heroRedact, { '--r': '100%' }, { '--r': '0%', duration: 1.15, ease: 'power2.inOut', onComplete: function () { heroRedact.classList.add('is-clear'); } }, '-=.4')
+      .fromTo('.stamp--received', { scale: 1.7, opacity: 0 }, { scale: 1, opacity: .9, duration: .4, ease: 'power4.in' }, '-=.2');
 
     /* Body redactions wipe away with scroll */
     $$('.redact').forEach(function (r) {
@@ -304,7 +322,7 @@
     }
 
     /* Gentle entrance for section heads */
-    $$('.sec__head, .exhibit, .clause, .ledger').forEach(function (el) {
+    $$('.sec__head, .exhibit, .clause, .ledger, .person').forEach(function (el) {
       g.from(el, { opacity: 0, y: 18, duration: .9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
 
