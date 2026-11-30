@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>The Can Foundry | Custom Aluminium Cans, Made Not Picked</title>
+  <meta name="description" content="Forge, fill, dress and seal your own custom aluminium can in four physical stations. No swatches, no sliders. Just metal, liquid, laser and a lid.">
+  <meta property="og:title" content="The Can Foundry | Make the can. Don't pick it.">
+  <meta property="og:description" content="Forge it from a flat disc, pour your colour in, laser-etch it, crack the tab. Custom aluminium cans from six to sixty thousand.">
+  <meta name="theme-color" content="#08080a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@300;400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+
+<header class="top" id="top">
+  <a class="logo" href="#foundry" aria-label="The Can Foundry, back to the line">
+    <span class="logo__mark" aria-hidden="true"><i></i></span>
+    <span class="logo__word">The Can<br>Foundry</span>
+  </a>
+  <div class="top__status" aria-hidden="true"><span class="dot"></span><span>LINE 01 · LIVE</span><span class="top__clock" id="clock">00:00:00</span></div>
+  <div class="top__act">
+    <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/></svg>
+    </button>
+    <button class="cart-btn" id="cartBtn" type="button" aria-label="Open your order">
+      <span>Order</span><b id="cartCount">0</b>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== THE FOUNDRY ===================== -->
+  <section class="foundry" id="foundry" data-stage="idle" aria-label="The Can Foundry: make your can in four stations">
+    <canvas id="gl" class="gl" aria-hidden="true"></canvas>
+    <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+    <div class="sweep" id="sweep" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- Fill: taps -->
+    <div class="taps" id="taps" aria-hidden="true"></div>
+
+    <!-- Dress: laser rail -->
+    <div class="laser-rail" id="laserRail" aria-hidden="true">
+      <div class="laser-rail__track"></div>
+      <div class="laser-head" id="laserHead"><span class="laser-head__body"></span><span class="laser-head__nozzle"></span></div>
+    </div>
+
+    <div class="hud">
+      <div class="hud__copy">
+        <p class="eyebrow" id="hudEyebrow"><span>Alexandra Zonaras</span> · Custom aluminium cans</p>
+        <h1 class="hud__title" id="hudTitle">Make the can.<br><em>Don't pick it.</em></h1>
+        <p class="hud__line" id="hudLine">No swatches. No sliders. A flat disc of raw aluminium is waiting on the press. Forge it, fill it, dress it and seal it with your own hands.</p>
+      </div>
+
+      <ol class="rail" id="rail" aria-label="Stations">
+        <li data-s="forge"><b>01</b><span>Forge</span></li>
+        <li data-s="fill"><b>02</b><span>Fill</span></li>
+        <li data-s="dress"><b>03</b><span>Dress</span></li>
+        <li data-s="seal"><b>04</b><span>Seal</span></li>
+      </ol>
+
+      <div class="readout" id="readout" aria-live="polite"></div>
+
+      <div class="gauge" id="gauge" aria-hidden="true"><span class="gauge__fill" id="gaugeFill"></span><span class="gauge__max">FILL LINE</span><span class="gauge__v" id="gaugeV">0 ml</span></div>
+
+      <!-- Docks: one per stage -->
+      <div class="dock" id="dock">
+        <div class="dock__panel" data-for="idle forge">
+          <button class="press" id="pressBtn" type="button">
+            <span class="press__ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="p" id="pressArc" cx="50" cy="50" r="46"/></svg></span>
+            <span class="press__cap" aria-hidden="true"></span>
+            <span class="press__txt"><b id="pressLabel">Hold to press</b><small id="pressSub">320 t deep-draw</small></span>
+          </button>
+          <div class="finishes" id="finishes" hidden>
+            <p class="dock__label">Strike a finish on the metal</p>
+            <div class="finishes__row">
+              <button type="button" class="key" data-finish="brushed"><span class="key__face"></span><b>Brushed</b><small>Satin grain</small></button>
+              <button type="button" class="key" data-finish="anodized"><span class="key__face"></span><b>Anodized</b><small>Dyed oxide</small></button>
+              <button type="button" class="key" data-finish="matte"><span class="key__face"></span><b>Matte</b><small>Bead-blast</small></button>
+              <button type="button" class="key" data-finish="holographic"><span class="key__face"></span><b>Holographic</b><small>Thin-film</small></button>
+            </div>
+            <button class="go" type="button" data-go="fill" disabled>Send to the taps <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+
+        <div class="dock__panel" data-for="fill">
+          <p class="dock__hint"><span class="kbd">Drag</span> the can under a tap · <span class="kbd">Hold</span> to pour · <span class="kbd">Shake</span> while pouring for fizz</p>
+          <button class="go" type="button" data-go="lock" disabled>Lock the colour into the metal <span aria-hidden="true">→</span></button>
+        </div>
+
+        <div class="dock__panel" data-for="dress">
+          <div class="heads" role="group" aria-label="Laser heads">
+            <button type="button" class="head is-on" data-tool="free"><i aria-hidden="true">✳</i><b>Freehand</b><small>click + drag on metal</small></button>
+            <button type="button" class="head" data-tool="text"><i aria-hidden="true">Aa</i><b>Burn a word</b><small>type, then click the can</small></button>
+            <button type="button" class="head" data-tool="band"><i aria-hidden="true">≈</i><b>Pattern band</b><small id="bandNext">next: chevron</small></button>
+          </div>
+          <label class="stencil" id="stencil" hidden><span>Stencil plate</span><input id="stencilInput" type="text" maxlength="16" placeholder="TYPE A WORD" autocomplete="off" spellcheck="false"></label>
+          <button class="go" type="button" data-go="seal">Send to the seamer <span aria-hidden="true">→</span></button>
+        </div>
+
+        <div class="dock__panel" data-for="seal">
+          <button class="press press--seam" id="seamBtn" type="button">
+            <span class="press__ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="p" id="seamArc" cx="50" cy="50" r="46"/></svg></span>
+            <span class="press__cap" aria-hidden="true"></span>
+            <span class="press__txt"><b id="seamLabel">Hold to seam</b><small id="seamSub">double-seam crimp</small></span>
+          </button>
+          <button class="go go--tab" id="tabBtn" type="button" hidden>Crack the tab <span aria-hidden="true">↯</span></button>
+        </div>
+
+        <div class="dock__panel" data-for="done">
+          <div class="done-row">
+            <button class="go" type="button" id="orderRun">Put this six-pack on order <span aria-hidden="true">→</span></button>
+            <button class="ghost" type="button" id="shareBtn">Share the turntable</button>
+            <button class="ghost" type="button" id="posterBtn">Save poster</button>
+            <button class="ghost ghost--dim" type="button" id="againBtn">Forge another ↺</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dress: sticker sheet -->
+    <aside class="sheet" id="sheet" aria-label="Sticker sheet">
+      <p class="sheet__t">Sticker sheet <span>peel · slap</span></p>
+      <div class="sheet__grid" id="sheetGrid"></div>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="shared-banner" id="sharedBanner" hidden>Someone forged this can for you. <button type="button" id="ownBtn">Forge your own →</button></div>
+    <noscript><p class="noscript">The Can Foundry needs JavaScript and WebGL to run the line.</p></noscript>
+  </section>
+
+  <!-- ===================== STATIONS ===================== -->
+  <section class="sec stations" id="stations">
+    <div class="wrap">
+      <header class="sec__head">
+        <p class="eyebrow">How the line runs</p>
+        <h2>Four stations.<br>One can that's <em>actually yours.</em></h2>
+        <p class="sec__lede">Every order goes through the same four stations you just played with, only with 320 tonnes of real press, food-grade liners and a seamer that runs 1,800 cans a minute.</p>
+      </header>
+      <div class="st-grid">
+        <article class="st">
+          <span class="st__n">01</span>
+          <h3>Forge</h3>
+          <p>A 0.27&nbsp;mm aluminium disc is cupped, drawn and ironed into a seamless body. Then the finish goes on: brushed, anodized, matte or holographic.</p>
+          <dl><div><dt>Alloy</dt><dd>3104-H19</dd></div><div><dt>Wall</dt><dd>0.097 mm</dd></div></dl>
+        </article>
+        <article class="st">
+          <span class="st__n">02</span>
+          <h3>Fill</h3>
+          <p>Your drink sets the palette. We read it, take the colour and carbonation, and build the print around them so the outside matches what's inside.</p>
+          <dl><div><dt>Liner</dt><dd>BPA-NI</dd></div><div><dt>CO₂</dt><dd>up to 4.2 vol</dd></div></dl>
+        </article>
+        <article class="st">
+          <span class="st__n">03</span>
+          <h3>Dress</h3>
+          <p>Fibre-laser etching cuts through the print to bare metal for text, numbering and patterns. Die-cut stickers and shrink sleeves handle short runs.</p>
+          <dl><div><dt>Laser</dt><dd>50 W fibre</dd></div><div><dt>Print</dt><dd>7-colour dry offset</dd></div></dl>
+        </article>
+        <article class="st">
+          <span class="st__n">04</span>
+          <h3>Seal</h3>
+          <p>A double-seam crimps the lid onto the neck. Stay-on tab, your colour on the tab if you want it, then onto the line and into six-packs.</p>
+          <dl><div><dt>Ends</dt><dd>202 / 200 CDL</dd></div><div><dt>Packs</dt><dd>4 · 6 · 24</dd></div></dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RAW SILVER SPEC ===================== -->
+  <section class="sec silver" id="specs">
+    <div class="wrap silver__in">
+      <div class="silver__copy">
+        <p class="eyebrow eyebrow--ink">Raw silver</p>
+        <h2>Six bodies.<br>Infinitely recyclable.</h2>
+        <p>Aluminium goes from the recycling bin back onto a shelf in about 60 days, as many times as you like. Pick the body that suits your drink. We'll match the press, the liner and the end.</p>
+        <ul class="facts">
+          <li><b>68%</b><span>recycled content<br>in every body</span></li>
+          <li><b>6</b><span>can to start<br>(sample six)</span></li>
+          <li><b>12</b><span>working days<br>short-run lead time</span></li>
+        </ul>
+      </div>
+      <div class="lineup" aria-label="Can sizes">
+        <figure style="--h:.56"><div class="mini"></div><figcaption><b>250</b>Slim</figcaption></figure>
+        <figure style="--h:.66"><div class="mini mini--w"></div><figcaption><b>330</b>Standard</figcaption></figure>
+        <figure style="--h:.78"><div class="mini"></div><figcaption><b>355</b>Sleek</figcaption></figure>
+        <figure style="--h:.72"><div class="mini mini--w"></div><figcaption><b>375</b>Craft</figcaption></figure>
+        <figure style="--h:.86"><div class="mini mini--w"></div><figcaption><b>440</b>Tall</figcaption></figure>
+        <figure style="--h:1"><div class="mini mini--w"></div><figcaption><b>500</b>King</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__in">
+      <span>Brushed</span><i>✳</i><span>Anodized</span><i>✳</i><span>Matte</span><i>✳</i><span>Holographic</span><i>✳</i><span>Laser-etched</span><i>✳</i><span>Double-seamed</span><i>✳</i>
+      <span>Brushed</span><i>✳</i><span>Anodized</span><i>✳</i><span>Matte</span><i>✳</i><span>Holographic</span><i>✳</i><span>Laser-etched</span><i>✳</i><span>Double-seamed</span><i>✳</i>
+    </div>
+  </div>
+
+  <!-- ===================== RUNS ===================== -->
+  <section class="sec runs" id="runs">
+    <div class="wrap">
+      <header class="sec__head sec__head--row">
+        <div>
+          <p class="eyebrow">Book the line</p>
+          <h2>From one six-pack<br>to a <em>full pallet.</em></h2>
+        </div>
+        <p class="sec__lede">Every run includes a digital proof, a press check video and free re-orders of your plates for 12 months. Prices are in AUD and exclude the drink.</p>
+      </header>
+      <div class="run-grid">
+        <article class="run">
+          <p class="run__tag">For launches &amp; gifts</p>
+          <h3>Sample Six</h3>
+          <p class="run__price"><b>$89</b><span>/ six-pack</span></p>
+          <ul><li>6 cans, any finish</li><li>Laser text + stickers</li><li>Gift carrier included</li><li>Ships in 5 days</li></ul>
+          <button class="run__btn" type="button" data-add="sample">Add Sample Six</button>
+        </article>
+        <article class="run run--hot">
+          <p class="run__tag">Most booked</p>
+          <h3>Short Run</h3>
+          <p class="run__price"><b>$1,450</b><span>/ 500 cans</span></p>
+          <ul><li>500 cans, digital print</li><li>Etched batch numbers</li><li>Colour matched to your drink</li><li>12 working days</li></ul>
+          <button class="run__btn" type="button" data-add="short">Add Short Run</button>
+        </article>
+        <article class="run">
+          <p class="run__tag">For brands on shelf</p>
+          <h3>Full Line</h3>
+          <p class="run__price"><b>$8,900</b><span>/ 5,000 cans</span></p>
+          <ul><li>7-colour dry offset</li><li>All four finishes</li><li>Coloured tabs &amp; ends</li><li>Dedicated line slot</li></ul>
+          <button class="run__btn" type="button" data-add="full">Add Full Line</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PROOF ===================== -->
+  <section class="sec proof" id="proof">
+    <div class="wrap">
+      <header class="sec__head">
+        <p class="eyebrow">Off the line</p>
+        <h2>What the cans<br>did <em>next.</em></h2>
+      </header>
+      <div class="quotes">
+        <figure class="q">
+          <span class="q__swatch" style="--c:#3fe0ff"></span>
+          <blockquote>"We poured our tonic in and the can came out the exact blue of the bottle. Our stockists thought we'd hired an agency."</blockquote>
+          <figcaption><b>Glacier Tonic Co.</b><span>Short Run · Anodized · 500 cans</span></figcaption>
+        </figure>
+        <figure class="q">
+          <span class="q__swatch" style="--c:#ff5a1f"></span>
+          <blockquote>"Etched every guest's name into a holographic can for our launch. Nobody threw one away. People took them home."</blockquote>
+          <figcaption><b>Studio Ferro</b><span>Sample Six × 40 · Holographic</span></figcaption>
+        </figure>
+        <figure class="q">
+          <span class="q__swatch" style="--c:#d7ff1f"></span>
+          <blockquote>"Proof on Monday, press video on Wednesday, pallet on the dock nine days later. That's the whole review."</blockquote>
+          <figcaption><b>Low Tide Seltzer</b><span>Full Line · Brushed · 20,000 cans</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FAQ ===================== -->
+  <section class="sec faq" id="faq">
+    <div class="wrap faq__in">
+      <header class="sec__head">
+        <p class="eyebrow">Shop floor questions</p>
+        <h2>Before you<br>book the press.</h2>
+      </header>
+      <div class="faq__list">
+        <details open><summary>Do you fill the cans too?</summary><p>We can fill and seal at our partner co-packer, or ship empty, lid-separate cans to your brewery or kitchen. Every run in the foundry above ends sealed, but real orders are your call.</p></details>
+        <details><summary>Can I send my own artwork instead?</summary><p>Yes. Drop us an AI, PDF or PNG and we'll fit it to the body and check bleed, seam and safe zone. The foundry is the fun way in, not the only way.</p></details>
+        <details><summary>What is the smallest order?</summary><p>Six cans. Sample Six is digitally printed and laser-dressed in-house. From 500 cans you get colour-matched digital print, from 5,000 full dry offset.</p></details>
+        <details><summary>Is the holographic finish recyclable?</summary><p>It's a thin-film coating a few hundred nanometres thick. It burns off in the remelt, so the can recycles exactly like a plain one.</p></details>
+        <details><summary>How long until I have cans?</summary><p>Sample Six ships in 5 working days. Short Run takes 12 working days after proof approval. Full Line is booked into a line slot, usually 3 to 4 weeks.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CTA ===================== -->
+  <section class="sec cta" id="cta">
+    <div class="wrap cta__in">
+      <p class="eyebrow">The disc is back on the press</p>
+      <h2>Strike your<br><em>first disc.</em></h2>
+      <a class="go go--big" href="#foundry">Back to the foundry <span aria-hidden="true">↑</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span class="logo__word">The Can Foundry</span>
+    <span>Custom aluminium cans · Sample Six to Full Line</span>
+    <span>© 2026 · Concept home page</span>
+  </div>
+</footer>
+
+<!-- ===================== SIDE CART ===================== -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="cart" id="cart" aria-label="Your order" aria-hidden="true">
+  <header class="cart__head">
+    <div><p class="eyebrow">Your line booking</p><h2>Order <span id="cartHeadCount">(0)</span></h2></div>
+    <button class="icon-btn" type="button" id="cartClose" aria-label="Close order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="cart__ship">
+    <p id="shipMsg">Add <b>$1,500</b> for free freight</p>
+    <div class="ship-bar"><span id="shipFill"></span><i class="ship-can" aria-hidden="true"></i></div>
+  </div>
+  <div class="cart__body">
+    <ul class="cart__items" id="cartItems"></ul>
+    <div class="cart__empty" id="cartEmpty">
+      <div class="empty-can" aria-hidden="true"></div>
+      <p>The line is empty.</p>
+      <a href="#foundry" class="ghost" id="emptyGo">Forge a can first</a>
+    </div>
+    <section class="ups">
+      <p class="ups__t">Pairs well with your run</p>
+      <div class="ups__rail" id="upsRail"></div>
+    </section>
+  </div>
+  <footer class="cart__foot">
+    <div class="cart__row"><span>Subtotal</span><b id="cartSub">$0</b></div>
+    <div class="cart__row cart__row--dim"><span>Freight</span><span id="cartShip">Calculated at proof</span></div>
+    <button class="go go--full" type="button" id="checkoutBtn">Approve proof &amp; checkout <span aria-hidden="true">→</span></button>
+    <p class="cart__fine">Nothing is charged until you approve your digital proof.</p>
+  </footer>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="module" src="script.js"></script>
+</body>
+</html>
