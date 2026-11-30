@@ -129,8 +129,16 @@
   const cmp = $('[data-compare]');
   if (cmp) {
     const range = $('.compare__range', cmp);
-    const set = v => { cmp.style.setProperty('--pos', v + '%'); cmp.classList.toggle('a-low', v < 30); cmp.classList.toggle('b-low', v > 70); };
-    range.addEventListener('input', () => set(+range.value));
+    const timeEl = $('[data-time]', cmp);
+    const fmt = h => { const hh = Math.floor(h) % 24, mm = Math.round((h % 1) * 60 / 15) * 15 % 60; const ap = hh >= 12 ? 'PM' : 'AM'; return `${(hh % 12) || 12}:${String(mm).padStart(2, '0')} ${ap}`; };
+    const set = v => {
+      cmp.style.setProperty('--pos', v + '%');
+      cmp.classList.toggle('a-low', v < 30); cmp.classList.toggle('b-low', v > 70);
+      cmp.classList.toggle('is-night', v < 50);
+      timeEl.textContent = fmt(8 + (100 - v) / 100 * 16); // 8 AM (all Lueur) -> midnight (all Ombre)
+    };
+    set(50);
+    range.addEventListener('input', () => { cmp.classList.add('is-used'); set(+range.value); });
     // gentle intro sweep when in view
     const cio = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting || reduce) return; cio.disconnect();
@@ -153,13 +161,25 @@
     $('[data-nf-family]').textContent = p.family;
     $('[data-cur-name]').textContent = p.name;
     $$('.nv').forEach(img => img.classList.toggle('is-on', img.classList.contains('nv--' + id)));
+    $('[data-ring-text]').textContent = id === 'lueur' ? 'LUEUR ✦ FLORAL ✦ FRUITY ✦ LUMINOUS ✦ ' : 'OMBRE ✦ WOODY ✦ SMOKY ✦ ENVELOPING ✦ ';
+    $('[data-ring-ic] use').setAttribute('href', id === 'lueur' ? '#i-sun' : '#i-moon');
+    $('[data-hotspots]').innerHTML = HS[id].map(([x, y, n], k) => `<button class="hs" style="--x:${x}%;--y:${y}%;animation-delay:${400 + k * 120}ms" data-note="${n}" aria-label="${n}"><i></i><span>${n}</span></button>`).join('');
     let d = 0;
     $('[data-pyramid]').innerHTML = Object.entries(p.notes).map(([tier, list], ti) => `
       <div class="tier"><div class="tier__label"><b>${tier}</b>${['First 15 min', 'Hours 1–4', 'All day'][ti]}</div>
-      <div class="tier__notes">${list.map(([ic, n, s]) => `<div class="note" style="animation-delay:${(d++) * 70}ms"><svg><use href="#${ic}"/></svg><span><b>${n}</b><small>${s}</small></span></div>`).join('')}</div></div>`).join('');
+      <div class="tier__notes">${list.map(([ic, n, s]) => `<div class="note" data-n="${n}" style="animation-delay:${(d++) * 70}ms"><svg><use href="#${ic}"/></svg><span><b>${n}</b><small>${s}</small></span></div>`).join('')}</div></div>`).join('');
     $('[data-meters]').innerHTML = p.meters.map(([l, v, n]) => `<div class="meter"><span>${l}<b>${v}</b></span><i style="--v:0" data-v="${n}"></i></div>`).join('');
     requestAnimationFrame(() => requestAnimationFrame(() => $$('[data-v]').forEach(i => i.style.setProperty('--v', i.dataset.v))));
   }
+  const HS = {
+    lueur: [[78, 70, 'Pink Grapefruit'], [16, 79, 'Blackcurrant'], [74, 81, 'Rose'], [29, 77, 'Orange Blossom'], [50, 58, 'White Musk'], [50, 92, 'Sandalwood']],
+    ombre: [[30, 66, 'Black Pepper'], [56, 30, 'Bergamot'], [72, 70, 'Vetiver'], [50, 14, 'Incense'], [50, 52, 'Amber'], [36, 86, 'Tonka Bean']]
+  };
+  const hsWrap = $('[data-hotspots]');
+  const hl = n => $$('.note').forEach(c => c.classList.toggle('is-hl', c.dataset.n === n));
+  hsWrap.addEventListener('mouseover', e => { const h = e.target.closest('.hs'); hl(h ? h.dataset.note : null); });
+  hsWrap.addEventListener('mouseleave', () => hl(null));
+  hsWrap.addEventListener('click', e => { const h = e.target.closest('.hs'); if (!h) return; const on = !h.classList.contains('is-on'); $$('.hs').forEach(x => x.classList.toggle('is-on', x === h && on)); hl(on ? h.dataset.note : null); });
   tabs.forEach(t => t.addEventListener('click', () => {
     tabs.forEach(x => { x.classList.toggle('is-on', x === t); x.setAttribute('aria-selected', x === t); });
     placePill(); renderNotes(t.dataset.tab);
@@ -169,48 +189,6 @@
   document.fonts && document.fonts.ready.then(placePill);
   $('[data-add-current]').addEventListener('click', () => addToCart(current));
   $('[data-quickview-current]').addEventListener('click', () => openQV(current));
-
-  /* ---------------- quiz ---------------- */
-  const Q = [
-    { q: 'When do you feel most like yourself?', o: [['i-sun', 'Morning light', 'Coffee, open windows, a full day ahead', 'lueur'], ['i-moon', 'After dark', 'Dinners, candles, slow conversations', 'ombre']] },
-    { q: 'Pick a fabric to live in.', o: [['n-musk', 'Crisp white linen', 'Light, airy and effortless', 'lueur'], ['n-amber', 'Soft cashmere', 'Warm, enveloping, close', 'ombre']] },
-    { q: 'Which would you rather breathe in?', o: [['n-rose', 'Petals & fruit', 'Rose, grapefruit, blossom', 'lueur'], ['n-smoke', 'Woods & smoke', 'Vetiver, incense, amber', 'ombre']] }
-  ];
-  const stage = $('[data-q-stage]'), bar = $('[data-q-bar]'), stepEl = $('[data-q-step]'), back = $('[data-q-back]');
-  let qi = 0, ans = [];
-  function renderQ() {
-    if (qi >= Q.length) return renderResult();
-    const q = Q[qi];
-    stepEl.textContent = `Question ${qi + 1} of ${Q.length}`;
-    bar.style.width = ((qi + 1) / Q.length * 100) + '%';
-    back.hidden = qi === 0;
-    stage.innerHTML = `<div class="qstep"><h3>${q.q}</h3><div class="qopts">${q.o.map(([ic, b, s, v]) =>
-      `<button class="qopt" data-v="${v}"><span class="qopt__ic"><svg class="${ic.startsWith('n-') ? 'big' : ''}"><use href="#${ic}"/></svg></span><span><b>${b}</b><small>${s}</small></span><svg><use href="#i-arrow"/></svg></button>`).join('')}</div></div>`;
-    $$('.qopt', stage).forEach(b => b.addEventListener('click', () => { ans[qi] = b.dataset.v; qi++; renderQ(); }));
-  }
-  function renderResult() {
-    const l = ans.filter(a => a === 'lueur').length;
-    const id = l === 3 ? 'lueur' : l === 0 ? 'ombre' : (l >= 2 ? 'lueur' : 'ombre');
-    const split = l !== 0 && l !== 3;
-    const p = P[id], pct = split ? 78 : 96;
-    stepEl.textContent = 'Your match';
-    bar.style.width = '100%';
-    back.hidden = true;
-    stage.innerHTML = `<div class="qstep qres">
-      <div class="qres__img"><img src="${id === 'ombre' ? 'images/ombre-lifestyle.jpg' : 'images/lueur-silk.jpg'}" alt="${p.name}"></div>
-      <div><span class="qres__kicker">You are</span><h3>${p.name}</h3><p>${p.tag}. ${p.family}.</p>
-      <span class="qres__match"><svg><use href="#i-spark"/></svg>${pct}% match${split ? ' — you have a side of both' : ''}</span>
-      <p style="margin-top:12px;font-size:13.5px">Use code <b style="color:var(--brass-2);font-weight:500">MATCH10</b> at checkout for 10% off.</p></div>
-      <div class="qres__buy">
-        <button class="btn btn--dark" data-qadd="${id}"><svg><use href="#i-bag"/></svg><span>Add ${p.name} — ${inr(p.price)}</span></button>
-        ${split ? `<button class="btn btn--ghost" style="color:var(--linen)" data-qadd="duo"><span>Or get the Duo</span></button>` : ''}
-        <button class="qres__restart" data-qrestart>Retake</button>
-      </div></div>`;
-    $$('[data-qadd]', stage).forEach(b => b.addEventListener('click', () => addToCart(b.dataset.qadd)));
-    $('[data-qrestart]', stage).addEventListener('click', () => { qi = 0; ans = []; renderQ(); });
-  }
-  back.addEventListener('click', () => { if (qi > 0) { qi--; renderQ(); } });
-  renderQ();
 
   /* ---------------- overlay / drawers ---------------- */
   const overlay = $('[data-overlay]');
@@ -350,20 +328,15 @@
   $('[data-qv-add]').addEventListener('click', () => addToCart(qvId, qvQty));
   document.addEventListener('click', e => { const b = e.target.closest('[data-quickview]'); if (b) openQV(b.dataset.quickview); });
 
-  /* ---------------- reviews ---------------- */
-  const track = $('[data-rtrack]');
-  $$('[data-rev]').forEach(b => b.addEventListener('click', () => track.scrollBy({ left: +b.dataset.rev * (track.querySelector('.rcard:not(.is-hidden)')?.offsetWidth + 20 || 400), behavior: 'smooth' })));
-  $$('[data-filter]').forEach(b => b.addEventListener('click', () => {
-    $$('[data-filter]').forEach(x => x.classList.toggle('is-on', x === b));
-    $$('.rcard', track).forEach(c => c.classList.toggle('is-hidden', b.dataset.filter !== 'all' && c.dataset.scent !== b.dataset.filter));
-    track.scrollTo({ left: 0, behavior: 'smooth' });
+  /* ---------------- bento tile glow ---------------- */
+  $$('.tile').forEach(t => t.addEventListener('pointermove', e => { const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
+
+  /* ---------------- duo wrap choice ---------------- */
+  $$('[data-wrap]').forEach(b => b.addEventListener('click', () => {
+    $$('[data-wrap]').forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', x === b); });
+    P.duo.size = 'Lueur + Ombre · ' + b.dataset.wrap + ' wrap';
+    toastMsg(b.dataset.wrap + ' wrap selected');
   }));
-  // drag to scroll (desktop)
-  let down = false, sx = 0, sl = 0, moved = false;
-  track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = track.scrollLeft; });
-  addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) { moved = true; track.classList.add('is-drag'); } track.scrollLeft = sl - dx; });
-  addEventListener('pointerup', () => { down = false; track.classList.remove('is-drag'); });
-  track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
 
   /* ---------------- FAQ: one open at a time ---------------- */
   $$('.acc details').forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('.acc details').forEach(o => o !== d && (o.open = false)); }));
