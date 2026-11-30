@@ -10,7 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;600;800;900&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/hero.webp">
 <link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 
@@ -54,6 +56,7 @@
 <!-- ============ HERO — EXPLODED TUB ============ -->
 <section class="explode" id="explode" aria-label="IGNITE ingredient breakdown">
   <div class="ex-stage" id="exStage">
+    <div class="ex-photo" id="exPhoto" aria-hidden="true"><img src="img/hero.webp" alt="" fetchpriority="high"></div>
     <div class="ex-grid" aria-hidden="true"></div>
     <div class="ex-cross ex-cross--tl" aria-hidden="true"></div>
     <div class="ex-cross ex-cross--tr" aria-hidden="true"></div>
@@ -63,7 +66,7 @@
     <div class="ex-copy" id="exCopy">
       <p class="eyebrow"><span class="dot"></span>Specimen 01 — IGNITE / Pre-Performance</p>
       <h1 class="ex-title">Every dose<br>on the label.<br><em>Nothing</em> hidden.</h1>
-      <p class="ex-lead">Research-informed doses, fully disclosed. Scroll to take the tub apart — ingredient by ingredient, milligram by milligram.</p>
+      <p class="ex-lead">Research-informed doses, fully disclosed, built for the last rep. Scroll to take the tub apart — ingredient by ingredient, milligram by milligram.</p>
       <div class="ex-ctas">
         <a class="btn btn--lime" href="#shop">Shop the lab</a>
         <a class="btn btn--ghost" href="#stack">Build your stack</a>
@@ -71,11 +74,7 @@
     </div>
 
     <div class="tub" id="heroTub" aria-hidden="true">
-      <div class="tub__lid" id="tubLid"></div>
-      <div class="tub__body" id="tubBody"></div>
-      <div class="tub__scoop" id="tubScoop">
-        <svg viewBox="0 0 120 60"><path d="M8 18 Q8 50 40 50 Q70 50 72 18 Z" fill="#C6FF1A"/><ellipse cx="40" cy="18" rx="32" ry="7" fill="#9fd400"/><rect x="70" y="14" width="46" height="9" rx="4.5" fill="#C6FF1A"/></svg>
-      </div>
+      <div class="tub__fallback"><div class="tub__lid" id="tubLid"></div><div class="tub__body" id="tubBody"></div></div>
       <div class="tub__shadow"></div>
     </div>
 
@@ -92,7 +91,8 @@
 
     <div class="ex-end" id="exEnd">
       <p class="eyebrow">Fully decoded</p>
-      <p class="ex-end__big"><b class="count" data-to="6">0</b> actives · <b>12,250</b> mg · <b>0</b> blends</p>
+      <p class="ex-end__big"><b class="count" data-to="6">0</b> actives · <b>13,130</b> mg · <b>0</b> blends</p>
+      <p class="ex-end__more">+ Beta-Alanine 3,200 mg &amp; Sodium 250 mg — full label below</p>
       <button class="btn btn--lime" data-add="ignite">Add IGNITE — $49</button>
     </div>
 
@@ -111,7 +111,8 @@
   </div>
   <div class="panes" id="panes">
     <article class="pane pane--sleep" tabindex="0" data-goal="sleep">
-      <div class="pane__bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <img class="pane__img" src="img/goal-sleep.webp" alt="Woman asleep in a dim bedroom beside a bedside lamp" loading="lazy">
+      <div class="pane__shade" aria-hidden="true"></div>
       <header class="pane__top"><span>01</span><span>Night / Wind-down</span></header>
       <div class="pane__body">
         <h3 class="pane__word">Sleep</h3>
@@ -124,12 +125,13 @@
             <li><b>480 mg</b> Tart Cherry Extract</li>
           </ul>
           <p class="pane__claim">Helps support relaxation and a calm wind-down routine.* Stimulant-free.</p>
-          <div class="pane__cta"><button class="btn btn--dark" data-add="nightshift">Add — $44</button><a href="#shop" class="link">View label</a></div>
+          <div class="pane__cta"><button class="btn btn--light" data-add="nightshift">Add — $44</button><a href="#shop" class="link">View label</a></div>
         </div>
       </div>
     </article>
     <article class="pane pane--strength" tabindex="0" data-goal="strength">
-      <div class="pane__bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <img class="pane__img" src="img/goal-strength.webp" alt="Athlete curling a barbell in a dark gym" loading="lazy">
+      <div class="pane__shade" aria-hidden="true"></div>
       <header class="pane__top"><span>02</span><span>Train / Output</span></header>
       <div class="pane__body">
         <h3 class="pane__word">Strength</h3>
@@ -142,12 +144,13 @@
             <li><b>200 mg</b> Caffeine</li>
           </ul>
           <p class="pane__claim">Creatine supports strength and power output during repeated high-intensity exercise.*</p>
-          <div class="pane__cta"><button class="btn btn--dark" data-add="ignite">Add IGNITE — $49</button><a href="#shop" class="link">View label</a></div>
+          <div class="pane__cta"><button class="btn btn--lime" data-add="ignite">Add IGNITE — $49</button><a href="#shop" class="link">View label</a></div>
         </div>
       </div>
     </article>
     <article class="pane pane--focus" tabindex="0" data-goal="focus">
-      <div class="pane__bg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <img class="pane__img" src="img/goal-focus.webp" alt="Woman working late on a laptop under a desk lamp" loading="lazy">
+      <div class="pane__shade" aria-hidden="true"></div>
       <header class="pane__top"><span>03</span><span>Think / Deep work</span></header>
       <div class="pane__body">
         <h3 class="pane__word">Focus</h3>
@@ -160,12 +163,13 @@
             <li><b>200 mg</b> L-Theanine</li>
           </ul>
           <p class="pane__claim">Helps support attention and mental clarity during demanding tasks.*</p>
-          <div class="pane__cta"><button class="btn btn--dark" data-add="clearhead">Add — $46</button><a href="#shop" class="link">View label</a></div>
+          <div class="pane__cta"><button class="btn btn--light" data-add="clearhead">Add — $46</button><a href="#shop" class="link">View label</a></div>
         </div>
       </div>
     </article>
     <article class="pane pane--recovery" tabindex="0" data-goal="recovery">
-      <div class="pane__bg" aria-hidden="true"><i></i><i></i><i></i></div>
+      <img class="pane__img" src="img/goal-recovery.webp" alt="Athlete resting on a gym bench between sets" loading="lazy">
+      <div class="pane__shade" aria-hidden="true"></div>
       <header class="pane__top"><span>04</span><span>Refuel / Restore</span></header>
       <div class="pane__body">
         <h3 class="pane__word">Recovery</h3>
@@ -243,6 +247,19 @@
         <h2 class="h2">Fill the organizer.<br>See the routine.</h2>
       </div>
       <p class="section-head__lead">Drag a formula into any day — or tap a formula, then tap a compartment. We total every milligram for the week and flag timing you may want to rethink.</p>
+    </div>
+
+    <div class="ritual">
+      <figure class="ritual__photo">
+        <img src="img/organizer.webp" alt="A weekly pill organizer filled with capsules" loading="lazy">
+        <figcaption><span class="dot"></span>Your week, one compartment at a time</figcaption>
+        <div class="ritual__tubs" id="ritualTubs" aria-hidden="true"></div>
+      </figure>
+      <div class="ritual__copy">
+        <p class="ritual__k">The ritual</p>
+        <p class="ritual__t">Scoop, sort, repeat.</p>
+        <p class="ritual__s">Powders by the scoop, capsules by the day. Plan it below and we'll total every milligram.</p>
+      </div>
     </div>
 
     <div class="sb">
@@ -448,5 +465,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="script.js"></script>
+<script type="module" src="render3d.js"></script>
 </body>
 </html>

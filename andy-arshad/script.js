@@ -10,7 +10,7 @@
   /* ---------------- Data ---------------- */
   const PRODUCTS = [
     { id: "ignite", name: "IGNITE", type: "Pre-Performance", goal: "strength", c: "#C6FF1A", k: "#0A0A0B", price: 49, servings: 30, caffeine: 200, serving: "1 scoop (15.2 g)", slot: "AM",
-      actives: [["L-Citrulline", 6000], ["Beta-Alanine", 3200], ["Betaine Anhydrous", 2500], ["Sodium", 250], ["Caffeine", 200], ["L-Theanine", 100]],
+      actives: [["L-Citrulline", 6000], ["Beta-Alanine", 3200], ["Creatine Monohydrate", 3000], ["Tart Cherry Extract", 480], ["Sodium", 250], ["Caffeine", 200]],
       other: "Citric acid, natural flavors, malic acid, silica, sucralose, beet root powder (color)." },
     { id: "formula01", name: "FORMULA 01", type: "Creatine Monohydrate", goal: "strength", c: "#F5F5F0", k: "#0A0A0B", price: 34, servings: 60, caffeine: 0, serving: "1 scoop (5 g)", slot: "AM",
       actives: [["Creatine Monohydrate", 5000]], other: "None. Unflavored — one ingredient." },
@@ -43,12 +43,11 @@
   };
 
   const HERO = [
-    { n: "L-Citrulline", d: 6000, cat: "Amino acid", p: "Helps support nitric oxide production and training pump.*", orb: "white" },
-    { n: "Beta-Alanine", d: 3200, cat: "Amino acid", p: "Supports muscular endurance in high-intensity sets.* Tingle is normal.", orb: "lime" },
-    { n: "Betaine", d: 2500, cat: "Nutrient", p: "May help support power output and training volume.*", orb: "cream" },
-    { n: "Caffeine", d: 200, cat: "Stimulant", p: "Helps increase alertness and perceived energy.*", orb: "violet" },
-    { n: "L-Theanine", d: 100, cat: "Amino acid", p: "Paired with caffeine for smoother, steadier focus.*", orb: "green" },
-    { n: "Sodium", d: 250, cat: "Electrolyte", p: "Helps replace electrolytes lost in sweat.*", orb: "crystal" },
+    { n: "Creatine Monohydrate", d: 3000, u: "mg", cat: "Performance", p: "Supports strength and power output in repeated high-intensity exercise.*", img: "ing-creatine", alt: "Close-up of white crystalline powder" },
+    { n: "Tart Cherry Extract", d: 480, u: "mg", cat: "Botanical", p: "Montmorency cherry polyphenols that may help support post-training recovery.*", img: "ing-cherry", alt: "Tart cherries on stems" },
+    { n: "L-Citrulline", d: 6000, u: "mg", cat: "Amino acid", p: "First identified in watermelon. Helps support blood flow and the training pump.*", img: "ing-melon", alt: "Watermelon wedge" },
+    { n: "Caffeine", d: 200, u: "mg", cat: "Stimulant", p: "Helps increase alertness and perceived energy.*", img: "ing-coffee", alt: "Roasted coffee beans" },
+    { n: "Cold Water", d: 400, u: "ml", cat: "Mix", p: "One scoop into 400 ml. 250 mg sodium helps replace electrolytes lost in sweat.*", img: "ing-water", alt: "Water splashing in a glass" },
   ];
 
   /* ---------------- Tub SVG ---------------- */
@@ -83,6 +82,11 @@
       </g>
       <g class="mouth"><ellipse cx="150" cy="24" rx="136" ry="21" fill="#050506" stroke="#2c2d31" stroke-width="2"/><ellipse cx="150" cy="31" rx="112" ry="13" fill="${p.c === "#2A2B30" ? "#C6FF1A" : p.c}" opacity=".9"/></g>`;
     return { lid, body };
+  }
+  const SNAP = {};
+  function tubVis(p) {
+    if (SNAP[p.id]) return `<img class="tubimg" src="${SNAP[p.id]}" alt="${p.name} ${p.type || ""} tub">`;
+    return tubSVG(p);
   }
   function tubSVG(p) {
     if (p.id === "shaker") return `<svg viewBox="0 0 160 300"><path d="M30 60 L130 60 L118 286 Q80 298 42 286 Z" fill="#141518" stroke="#C6FF1A" stroke-opacity=".5"/><rect x="24" y="22" width="112" height="42" rx="10" fill="#C6FF1A"/><rect x="62" y="4" width="36" height="22" rx="6" fill="#9fd400"/>${[110, 150, 190, 230].map((y) => `<line x1="40" x2="62" y1="${y}" y2="${y}" stroke="#C6FF1A" stroke-width="2"/>`).join("")}<text x="80" y="268" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="22" fill="#C6FF1A">ARSHAD</text></svg>`;
@@ -128,7 +132,7 @@
     return `<article class="pcard" data-goal="${p.goal}" style="--c:${p.c === "#2A2B30" ? "#C6FF1A" : p.c};--k:${p.c === "#2A2B30" ? "#0A0A0B" : p.k};--glow:${glow}" tabindex="0">
       <div class="pcard__inner">
         <div class="pcard__face pcard__front">
-          <div class="pcard__vis"><span class="pcard__tag">${p.goal}</span><span class="pcard__badge">${p.servings} servings</span>${tubSVG(p)}</div>
+          <div class="pcard__vis"><span class="pcard__tag">${p.goal}</span><span class="pcard__badge">${p.servings} servings</span><span class="pcard__slot" data-id="${p.id}">${tubSVG(p)}</span></div>
           <div class="pcard__info">
             <div class="pcard__row"><h3 class="pcard__name">${p.name}</h3><span class="pcard__price">$${p.price}</span></div>
             <p class="pcard__type">${p.type}${p.caffeine ? ` · ${p.caffeine} mg caffeine` : " · Stimulant-free"}</p>
@@ -212,7 +216,7 @@
       const unit = sub && !p.extra ? p.price * 0.85 : p.price;
       const glow = hexA(p.c === "#2A2B30" ? "#C6FF1A" : p.c, 0.35);
       return `<li class="citem" style="--glow:${glow}">
-        <div class="citem__img">${tubSVG(p)}</div>
+        <div class="citem__img">${tubVis(p)}</div>
         <div><p class="citem__name">${p.name}</p><p class="citem__type">${p.type}${sub && !p.extra ? " · every 30 days" : ""}</p>
           <div class="qty"><button data-q="-1" data-id="${id}" aria-label="Decrease">−</button><span>${qty}</span><button data-q="1" data-id="${id}" aria-label="Increase">+</button></div></div>
         <div class="citem__right"><span class="citem__price">${sub && !p.extra ? `<s>$${(p.price * qty).toFixed(0)}</s>` : ""}${money(unit * qty)}</span><button class="citem__rm" data-rm="${id}">Remove</button></div>
@@ -242,7 +246,7 @@
       const p = byId(id);
       const c = p.c === "#2A2B30" ? "#C6FF1A" : p.c;
       return `<div class="ucard" style="--c:${c};--glow:${hexA(c, 0.3)}">
-        <div class="ucard__vis">${tubSVG(p)}</div>
+        <div class="ucard__vis">${tubVis(p)}</div>
         <span class="ucard__why">${why}</span>
         <p class="ucard__name">${p.name}</p>
         <p class="ucard__meta">${p.actives ? fmt(p.actives[0][1]) + " mg " + p.actives[0][0].replace(/ \(.+\)/, "") : p.type}</p>
@@ -428,9 +432,29 @@
   $("#tubBody").innerHTML = `<svg viewBox="0 0 300 340">${ht.body}</svg>`;
   const ingsEl = $("#ings");
   ingsEl.innerHTML = HERO.map((g, i) => `<div class="ing ${i < 3 ? "ing--l" : "ing--r"}" data-i="${i}">
-    <span class="orb orb--${g.orb}"></span>
-    <div class="ing-card"><small>0${i + 1} / ${g.cat}</small><h4>${g.n}</h4><p class="dose"><span class="hc">0</span><small>mg</small></p><p>${g.p}</p></div>
+    <span class="ing-photo"><img src="img/${g.img}.webp" alt="${g.alt}"></span>
+    <div class="ing-card"><small>0${i + 1} / ${g.cat}</small><h4>${g.n}</h4><p class="dose"><span class="hc">0</span><small>${g.u}</small></p><p>${g.p}</p></div>
   </div>`).join("");
+
+  /* ---------------- 3D renders ---------------- */
+  const heroState = { lidY: 0, lidX: 0, lidRot: 0, lidTilt: 0, spin: 0 };
+  let r3dStarted = false;
+  async function start3D() {
+    if (r3dStarted || !window.Arshad3D) return;
+    r3dStarted = true;
+    try {
+      await window.Arshad3D.hero($("#heroTub"), PRODUCTS[0], heroState);
+      for (const p of PRODUCTS) {
+        SNAP[p.id] = await window.Arshad3D.snap(p);
+        const slot = $(`.pcard__slot[data-id="${p.id}"]`);
+        if (slot) slot.innerHTML = tubVis(p);
+      }
+      $("#ritualTubs").innerHTML = ["ignite", "nightshift", "formula01"].map((id) => `<img src="${SNAP[id]}" alt="">`).join("");
+      renderCart();
+    } catch (e) { console.warn("3D render unavailable", e); }
+  }
+  window.addEventListener("arshad3d", start3D);
+  start3D();
 
   if (!window.gsap || !window.ScrollTrigger) {
     document.documentElement.classList.add("no-gsap");
@@ -453,8 +477,8 @@
   const stage = $("#exStage");
   const mobile = () => window.innerWidth < 761;
   // target positions, fractions of stage size relative to tub centre
-  const DESK = [[-0.36, -0.27], [-0.4, 0.0], [-0.36, 0.27], [0.36, -0.27], [0.4, 0.0], [0.36, 0.27]];
-  const MOB = [[-0.245, -0.1], [-0.245, 0.065], [-0.245, 0.23], [0.245, -0.1], [0.245, 0.065], [0.245, 0.23]];
+  const DESK = [[-1, -0.28], [-1, 0.0], [-1, 0.28], [1, -0.2], [1, 0.12]];
+  const MOB = [[-0.245, -0.1], [-0.245, 0.04], [-0.245, 0.18], [0.245, -0.1], [0.245, 0.04]];
   const ings = $$(".ing");
   gsap.set(ings, { xPercent: -50, yPercent: -50 });
 
@@ -472,30 +496,29 @@
     },
   });
   // tub location at the start (desktop: right of copy) and during explode (centre)
-  const startX = () => (mobile() ? 0 : Math.min(window.innerWidth * 0.22, 330));
-  const startY = () => (mobile() ? stage.clientHeight * 0.22 : 0);
   const tub = $("#heroTub");
-  gsap.set(tub, { x: startX, y: startY, scale: () => (mobile() ? 0.62 : 1) });
-  ings.forEach((el) => gsap.set(el, { x: startX, y: startY }));
+  gsap.set(tub, { x: 0, y: () => (mobile() ? stage.clientHeight * 0.12 : stage.clientHeight * 0.06), scale: () => (mobile() ? 0.62 : 0.9), autoAlpha: 0 });
 
   tl.to("#exScroll", { autoAlpha: 0, duration: 0.1 }, 0)
-    .to("#exCopy", { autoAlpha: 0, y: -60, duration: 0.35 }, 0)
-    .to(tub, { x: 0, y: () => (mobile() ? -stage.clientHeight * 0.34 : stage.clientHeight * 0.02), scale: () => (mobile() ? 0.42 : 0.9), duration: 0.5 }, 0.05)
-    .to("#tubLid", { y: () => (mobile() ? -90 : -150), rotation: -14, x: -30, duration: 0.45, ease: "power3.out" }, 0.4)
-    .to("#tubBody .mouth", { opacity: 1, duration: 0.1 }, 0.4)
-    .to("#tubScoop", { opacity: 1, y: -210, x: 80, rotation: 24, duration: 0.45, ease: "power3.out" }, 0.48);
+    .to("#exCopy", { autoAlpha: 0, y: -60, duration: 0.3 }, 0)
+    .to("#exPhoto", { scale: 1.12, autoAlpha: 0.08, duration: 0.5, ease: "power1.in" }, 0)
+    .to(tub, { autoAlpha: 1, duration: 0.25 }, 0.12)
+    .to(tub, { y: () => (mobile() ? -stage.clientHeight * 0.3 : stage.clientHeight * 0.02), scale: () => (mobile() ? 0.5 : 1), duration: 0.45 }, 0.12)
+    .to(heroState, { spin: Math.PI * 2, duration: 1.1, ease: "power2.inOut" }, 0.15)
+    .to(heroState, { lidY: 1.5, lidX: -0.35, lidRot: 0.28, lidTilt: 0.5, duration: 0.45, ease: "power3.out" }, 0.45)
+    .to("#tubLid", { y: -150, rotation: -14, x: -30, duration: 0.45, ease: "power3.out" }, 0.45);
 
   ings.forEach((el, i) => {
-    const at = 0.6 + i * 0.16;
+    const at = 0.62 + i * 0.18;
     const card = $(".ing-card", el);
     tl.fromTo(el,
-      { x: 0, y: () => (mobile() ? -stage.clientHeight * 0.3 : -stage.clientHeight * 0.06), scale: 0.2, opacity: 0 },
-      { x: () => (mobile() ? MOB[i][0] * stage.clientWidth : Math.sign(DESK[i][0]) * (stage.clientWidth / 2 - el.offsetWidth / 2 - (i % 3 === 1 ? 40 : 90))), y: () => (mobile() ? MOB[i][1] * stage.clientHeight : DESK[i][1] * stage.clientHeight), scale: 1, opacity: 1, duration: 0.55, ease: "power3.out" }, at)
+      { x: 0, y: () => (mobile() ? -stage.clientHeight * 0.36 : -stage.clientHeight * 0.12), scale: 0.15, opacity: 0, rotation: i % 2 ? 25 : -25 },
+      { x: () => (mobile() ? MOB[i][0] * stage.clientWidth : DESK[i][0] * (stage.clientWidth / 2 - el.offsetWidth / 2 - (i === 1 ? 40 : 90))), y: () => (mobile() ? MOB[i][1] * stage.clientHeight : DESK[i][1] * stage.clientHeight), scale: 1, opacity: 1, rotation: 0, duration: 0.55, ease: "power3.out" }, at)
       .fromTo(card, { autoAlpha: 0, x: i < 3 ? -16 : 16 }, { autoAlpha: 1, x: 0, duration: 0.3 }, at + 0.25);
     const proxy = { v: 0 }; const hc = $(".hc", el);
     tl.to(proxy, { v: HERO[i].d, duration: 0.5, ease: "none", onUpdate: () => (hc.textContent = fmt(proxy.v)) }, at + 0.2);
   });
-  tl.to(tub, { scale: () => (mobile() ? 0.4 : 0.82), duration: 0.4 }, 1.4)
+  tl.to(tub, { y: () => (mobile() ? -stage.clientHeight * 0.32 : -stage.clientHeight * 0.07), scale: () => (mobile() ? 0.46 : 0.82), duration: 0.4 }, 1.4)
     .fromTo("#exEnd", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 1.7)
     .to({}, { duration: 0.35 });
 
@@ -507,7 +530,7 @@
 
 
   // section reveals
-  gsap.utils.toArray(".section-head, .step, .review, .num, .pcard, .sb > *").forEach((el) => {
+  gsap.utils.toArray(".section-head, .step, .review, .num, .pcard, .sb > *, .ritual").forEach((el) => {
     gsap.from(el, { y: 40, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%" } });
   });
 
