@@ -16,182 +16,35 @@
   var INK = '#16141A', PAPER = '#F3EEE3', BUTTER = '#F8E08E';
 
   /* ---------------------------------------------------------
-     Garment drawings (flat collage cut-outs, 200x200)
+     Product catalogue: real product photography on clean backgrounds.
+     pos/zoom frame each shot inside a square studio tile.
      --------------------------------------------------------- */
-  function body(d, fill) {
-    return '<path d="' + d + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>';
-  }
-  function line(d, c, w, op, dash) {
-    return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 2.5) + '" opacity="' + (op == null ? 1 : op) + '" stroke-linecap="round" stroke-linejoin="round"' + (dash ? ' stroke-dasharray="5 5"' : '') + '/>';
-  }
-  function shade(d) {
-    return '<path d="' + d + '" fill="rgba(22,20,26,.22)" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>';
-  }
-  function patch(d, fill) {
-    return '<path d="' + d + '" fill="' + fill + '" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>';
-  }
-  function dot(x, y, r, c) {
-    return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 3.4) + '" fill="' + (c || PAPER) + '" stroke="' + INK + '" stroke-width="1.6"/>';
-  }
-
-  var SHAPES = {
-    tee: function (f, l) {
-      return body('M62 28 L86 20 Q100 34 114 20 L138 28 L174 56 L156 82 L142 72 L142 176 L58 176 L58 72 L44 82 L26 56 Z', f) +
-        line('M86 20 Q100 42 114 20', INK, 3.5) + line('M62 166 L138 166', l, 2, .7, true) +
-        line('M58 72 L66 112', l, 2, .3) + line('M142 72 L134 112', l, 2, .3);
-    },
-    cami: function (f, l) {
-      return line('M74 66 L84 14', INK, 4) + line('M126 66 L116 14', INK, 4) +
-        body('M68 62 Q100 76 132 62 L144 176 Q100 186 56 176 Z', f) +
-        line('M72 72 Q100 86 128 72', l, 2, .6, true) + line('M100 90 L98 170', l, 2, .2);
-    },
-    shirt: function (f, l) {
-      var s = body('M64 26 L88 18 L100 34 L112 18 L136 26 L168 52 L184 150 L162 156 L146 84 L146 180 L54 180 L54 84 L38 156 L16 150 L32 52 Z', f) +
-        patch('M88 18 L100 34 L82 46 Z', PAPER) + patch('M112 18 L100 34 L118 46 Z', PAPER) +
-        line('M100 34 L100 180', l, 2.5) + line('M20 140 L41 146', l, 2.5) + line('M180 140 L159 146', l, 2.5);
-      [56, 82, 108, 134, 160].forEach(function (y) { s += dot(106, y, 3.2); });
-      return s;
-    },
-    crop: function (f, l) {
-      var s = body('M66 40 L88 30 Q100 42 112 30 L134 40 L166 66 L180 140 L160 146 L146 94 L144 132 L56 132 L54 94 L40 146 L20 140 L34 66 Z', f) +
-        line('M88 30 Q100 48 112 30', INK, 3.5);
-      for (var x = 62; x <= 138; x += 8) s += line('M' + x + ' 121 L' + x + ' 131', l, 2, .55);
-      return s + line('M22 128 L42 134', l, 2.5) + line('M178 128 L158 134', l, 2.5);
-    },
-    corset: function (f, l) {
-      return line('M68 54 L80 16', INK, 4) + line('M132 54 L120 16', INK, 4) +
-        body('M60 54 Q80 44 100 54 Q120 44 140 54 L134 150 L100 162 L66 150 Z', f) +
-        line('M80 54 L82 154', l, 2, .4) + line('M120 54 L118 154', l, 2, .4) +
-        line('M94 64 L106 74 L94 84 L106 94 L94 104 L106 114 L94 124 L106 134', PAPER, 2.5) +
-        line('M94 64 L106 64', PAPER, 2.5);
-    },
-    turtle: function (f, l) {
-      return body('M64 34 L84 28 L84 12 L116 12 L116 28 L136 34 L168 60 L182 154 L160 158 L146 88 L146 180 L54 180 L54 88 L40 158 L18 154 L32 60 Z', f) +
-        line('M84 19 L116 19', l, 2, .6) + line('M84 25 L116 25', l, 2, .6) +
-        line('M54 88 L62 130', l, 2, .3) + line('M146 88 L138 130', l, 2, .3) + line('M58 170 L142 170', l, 2, .5, true);
-    },
-    wide: function (f, l) {
-      return body('M56 18 L144 18 L152 44 L172 186 L112 186 L100 74 L88 186 L28 186 L48 44 Z', f) +
-        line('M53 32 L147 32', l, 2.5) + line('M100 32 L100 72', l, 2.5) +
-        line('M74 46 L60 184', l, 2, .35) + line('M126 46 L140 184', l, 2, .35) +
-        line('M70 18 L70 32', l, 3) + line('M130 18 L130 32', l, 3);
-    },
-    mini: function (f, l) {
-      return body('M62 46 L138 46 L162 146 Q100 156 38 146 Z', f) +
-        line('M60 58 L140 58', INK, 3) + line('M100 58 L100 96', INK, 2.5) + dot(100, 52, 3) +
-        line('M44 136 Q100 146 156 136', INK, 2, .6, true);
-    },
-    pleat: function (f, l) {
-      var s = body('M68 22 L132 22 L172 178 Q100 190 28 178 Z', f) + line('M66 36 L134 36', l, 3);
-      [[80, 50], [92, 80], [108, 120], [120, 150]].forEach(function (p) { s += line('M' + p[0] + ' 36 L' + p[1] + ' 182', l, 2, .45); });
-      return s;
-    },
-    cargo: function (f, l) {
-      return body('M58 16 L142 16 L148 186 L108 186 L100 70 L92 186 L52 186 Z', f) +
-        line('M57 30 L143 30', l, 2.5) + line('M100 30 L100 68', l, 2.5) +
-        patch('M58 100 L88 100 L88 136 L58 136 Z', 'rgba(22,20,26,.2)') + line('M58 108 L88 108', l, 2) +
-        patch('M112 100 L142 100 L142 136 L112 136 Z', 'rgba(22,20,26,.2)') + line('M112 108 L142 108', l, 2) +
-        line('M54 176 L92 176', l, 2, .5, true) + line('M108 176 L146 176', l, 2, .5, true);
-    },
-    shorts: function (f, l) {
-      return body('M54 48 L146 48 L158 144 L108 150 L100 102 L92 150 L42 144 Z', f) +
-        line('M53 62 L147 62', INK, 3) + line('M100 62 L100 100', INK, 2.5) +
-        line('M45 130 L94 136', INK, 2.5) + line('M155 130 L106 136', INK, 2.5);
-    },
-    flare: function (f, l) {
-      return body('M64 16 L136 16 L140 112 L170 188 L110 188 L100 72 L90 188 L30 188 L60 112 Z', f) +
-        line('M63 30 L137 30', l, 2.5) + line('M66 32 Q72 52 88 56', BUTTER, 2.2, .9, true) + line('M134 32 Q128 52 112 56', BUTTER, 2.2, .9, true) +
-        line('M100 30 L100 70', BUTTER, 2.2, .9, true) + line('M34 180 L88 180', BUTTER, 2, .8, true) + line('M112 180 L166 180', BUTTER, 2, .8, true);
-    },
-    blazer: function (f, l) {
-      return body('M62 22 L86 16 L100 74 L114 16 L138 22 L170 50 L186 168 L164 172 L150 84 L150 186 L50 186 L50 84 L36 172 L14 168 L30 50 Z', f) +
-        patch('M86 16 L100 74 L114 16 Z', PAPER) +
-        shade('M86 16 L76 58 L92 62 L100 74 Z') + shade('M114 16 L124 58 L108 62 L100 74 Z') +
-        line('M100 74 L100 186', INK, 2.5) + dot(104, 112, 3.4, INK) + dot(104, 136, 3.4, INK) +
-        line('M60 146 L88 146', INK, 3) + line('M112 146 L140 146', INK, 3) + line('M118 64 L138 61', INK, 2.5);
-    },
-    denim: function (f, l) {
-      return body('M62 24 L86 18 L100 30 L114 18 L138 24 L170 52 L184 150 L162 154 L148 88 L146 150 L54 150 L52 88 L38 154 L16 150 L30 52 Z', f) +
-        shade('M86 18 L100 30 L114 18 L122 32 L100 46 L78 32 Z') +
-        line('M54 70 Q100 82 146 70', BUTTER, 2.4, .95, true) +
-        patch('M62 84 L90 84 L90 110 L62 110 Z', 'rgba(255,255,255,.08)') + line('M62 92 L90 92', BUTTER, 2, .9, true) +
-        patch('M110 84 L138 84 L138 110 L110 110 Z', 'rgba(255,255,255,.08)') + line('M110 92 L138 92', BUTTER, 2, .9, true) +
-        line('M100 46 L100 150', INK, 2.5) + line('M54 134 L146 134', BUTTER, 2.2, .95, true) +
-        dot(106, 62, 3.2, BUTTER) + dot(106, 96, 3.2, BUTTER) + dot(106, 124, 3.2, BUTTER);
-    },
-    trench: function (f, l) {
-      return body('M62 20 L86 14 L100 40 L114 14 L138 20 L168 48 L182 160 L160 164 L148 84 L156 190 L44 190 L52 84 L40 164 L18 160 L32 48 Z', f) +
-        shade('M86 14 L78 46 L94 52 L100 40 Z') + shade('M114 14 L122 46 L106 52 L100 40 Z') +
-        line('M100 40 L106 190', INK, 2.5) +
-        patch('M50 104 L150 104 L151 118 L49 118 Z', '#D9B54A') + patch('M92 102 L108 102 L108 120 L92 120 Z', 'none') +
-        dot(86, 66, 3.4, INK) + dot(114, 66, 3.4, INK) + dot(86, 88, 3.4, INK) + dot(114, 88, 3.4, INK) +
-        line('M36 60 L60 50', INK, 3) + line('M164 60 L140 50', INK, 3);
-    },
-    cardigan: function (f, l) {
-      var s = body('M64 26 L88 20 L100 80 L112 20 L136 26 L166 54 L180 160 L160 164 L146 90 L146 176 L54 176 L54 90 L40 164 L20 160 L34 54 Z', f) +
-        patch('M88 20 L100 80 L112 20 Z', PAPER) + line('M100 80 L100 176', INK, 2.5);
-      [98, 122, 146].forEach(function (y) { s += dot(105, y, 4, PAPER); });
-      for (var x = 60; x <= 140; x += 8) s += line('M' + x + ' 166 L' + x + ' 175', INK, 2, .5);
-      return s + line('M23 150 L42 154', INK, 3) + line('M177 150 L158 154', INK, 3);
-    },
-    bomber: function (f, l) {
-      return body('M60 30 L84 22 Q100 32 116 22 L140 30 L172 60 L184 140 L164 150 L150 96 L150 150 L50 150 L50 96 L36 150 L16 140 L28 60 Z', f) +
-        line('M84 23 Q100 38 116 23', INK, 7) + line('M84 23 Q100 38 116 23', BUTTER, 2.5) +
-        patch('M50 140 L150 140 L150 158 L50 158 Z', INK) + line('M50 146 L150 146', BUTTER, 2) + line('M50 152 L150 152', BUTTER, 2) +
-        line('M100 34 L100 140', INK, 2.5) + line('M64 104 L74 124', INK, 3) + line('M136 104 L126 124', INK, 3) +
-        patch('M16 140 L36 150 L34 160 L12 150 Z', INK) + patch('M184 140 L164 150 L166 160 L188 150 Z', INK);
-    },
-    vest: function (f, l) {
-      var s = body('M66 20 L88 14 L100 58 L112 14 L134 20 Q132 50 150 64 L150 176 L50 176 L50 64 Q68 50 66 20 Z', f) +
-        line('M100 58 L100 176', l, 2.5);
-      for (var y = 82; y <= 162; y += 20) s += line('M52 ' + y + ' L148 ' + y, l, 1.8, .45, true);
-      return s + patch('M96 54 L104 54 L104 66 L96 66 Z', BUTTER);
-    }
-  };
-
-  /* ---------------------------------------------------------
-     Product catalogue
-     --------------------------------------------------------- */
+  function pexels(id, w) { return 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=' + w; }
   var PRODUCTS = [
-    { id: 't1', name: 'Scrawl Stripe Tee', type: 'top', shape: 'tee', fill: 'url(#p-stripe-tomato)', bg: 'sky', price: 48, vibe: 'loud', best: true },
-    { id: 't2', name: 'Cream Slip Cami', type: 'top', shape: 'cami', fill: PAPER, bg: 'pink', price: 42, vibe: 'soft' },
-    { id: 't3', name: 'Cobalt Poplin Shirt', type: 'top', shape: 'shirt', fill: '#1E40D8', bg: 'butter', price: 78, vibe: 'sharp', dark: true },
-    { id: 't4', name: 'Ransom Gingham Crop', type: 'top', shape: 'crop', fill: 'url(#p-gingham-cobalt)', bg: 'pink', price: 64, vibe: 'soft' },
-    { id: 't5', name: 'Lace-Up Tomato Corset', type: 'top', shape: 'corset', fill: '#EE4B2B', bg: 'butter', price: 72, vibe: 'loud', best: true },
-    { id: 't6', name: 'Ink Rib Turtleneck', type: 'top', shape: 'turtle', fill: '#2A2730', bg: 'butter', price: 58, vibe: 'sharp', dark: true },
-    { id: 'b1', name: 'Wide Margin Trouser', type: 'bottom', shape: 'wide', fill: '#2A2730', bg: 'sky', price: 96, vibe: 'sharp', dark: true, best: true },
-    { id: 'b2', name: 'Cut-Line Gingham Mini', type: 'bottom', shape: 'mini', fill: 'url(#p-gingham-tomato)', bg: 'sky', price: 58, vibe: 'loud', best: true },
-    { id: 'b3', name: 'Paper Pleat Midi', type: 'bottom', shape: 'pleat', fill: '#F8E08E', bg: 'paper', price: 88, vibe: 'soft', best: true },
-    { id: 'b4', name: 'Glue-Stick Cargo', type: 'bottom', shape: 'cargo', fill: '#1E40D8', bg: 'butter', price: 92, vibe: 'loud', dark: true },
-    { id: 'b5', name: 'Margin Stripe Short', type: 'bottom', shape: 'shorts', fill: 'url(#p-stripe-cobalt)', bg: 'butter', price: 52, vibe: 'soft' },
-    { id: 'b6', name: 'Spine Flare Jean', type: 'bottom', shape: 'flare', fill: 'url(#p-denim)', bg: 'butter', price: 98, vibe: 'sharp', dark: true },
-    { id: 'l1', name: 'Editor Check Blazer', type: 'layer', shape: 'blazer', fill: 'url(#p-check-ink)', bg: 'pink', price: 148, vibe: 'sharp', best: true },
-    { id: 'l2', name: 'Staple Denim Jacket', type: 'layer', shape: 'denim', fill: 'url(#p-denim)', bg: 'butter', price: 118, vibe: 'loud', dark: true, best: true },
-    { id: 'l3', name: 'First Draft Trench', type: 'layer', shape: 'trench', fill: '#EFCF63', bg: 'sky', price: 168, vibe: 'soft' },
-    { id: 'l4', name: 'Doodle Dot Cardigan', type: 'layer', shape: 'cardigan', fill: 'url(#p-dots-tomato)', bg: 'sky', price: 84, vibe: 'soft' },
-    { id: 'l5', name: 'Riot Bomber', type: 'layer', shape: 'bomber', fill: '#EE4B2B', bg: 'butter', price: 132, vibe: 'loud', best: true },
-    { id: 'l6', name: 'Ink Quilted Gilet', type: 'layer', shape: 'vest', fill: '#2A2730', bg: 'butter', price: 76, vibe: 'sharp', dark: true }
+    { id: 't1', name: 'Studio White Tee', type: 'top', ph: 11671964, pos: '50% 75%', zoom: 1.3, price: 38, vibe: 'soft', best: true },
+    { id: 't2', name: 'Clementine Boxy Tee', type: 'top', ph: 8148577, pos: '42% 58%', zoom: 1.15, price: 42, vibe: 'loud', best: true },
+    { id: 't3', name: 'Ink Heavyweight Tee', type: 'top', ph: 8532616, pos: '50% 55%', zoom: 1.05, price: 44, vibe: 'sharp' },
+    { id: 't4', name: 'Blush Drop-Shoulder Tee', type: 'top', ph: 9558761, pos: '58% 55%', zoom: 1.25, price: 48, vibe: 'soft' },
+    { id: 't5', name: 'Crisp Poplin Shirt', type: 'top', ph: 28576622, pos: '40% 60%', zoom: 1.1, price: 78, vibe: 'sharp', best: true },
+    { id: 'b1', name: 'Faded Cut-Off Short', type: 'bottom', ph: 4554337, pos: '50% 50%', zoom: 1, price: 58, vibe: 'loud', best: true },
+    { id: 'b2', name: 'Everyday Straight Jean', type: 'bottom', ph: 17630811, pos: '50% 50%', zoom: 1.35, price: 92, vibe: 'soft' },
+    { id: 'b3', name: 'Check Wrap Mini', type: 'bottom', ph: 4120181, pos: '50% 90%', zoom: 1.9, price: 68, vibe: 'loud', best: true },
+    { id: 'b4', name: 'Cloud Wide Trouser', type: 'bottom', ph: 19317139, pos: '52% 74%', zoom: 1.9, price: 96, vibe: 'sharp', best: true },
+    { id: 'b5', name: 'Paper Poplin Short', type: 'bottom', ph: 20356179, pos: '50% 92%', zoom: 1.45, price: 64, vibe: 'soft' },
+    { id: 'l1', name: 'Staple Denim Jacket', type: 'layer', ph: 16428589, pos: '50% 42%', zoom: 1.25, price: 118, vibe: 'loud', best: true },
+    { id: 'l2', name: 'Editor Check Waistcoat', type: 'layer', ph: 5380086, pos: '50% 48%', zoom: 1.1, price: 96, vibe: 'sharp' },
+    { id: 'l3', name: 'Ink Leather Biker', type: 'layer', ph: 6044127, pos: '50% 50%', zoom: 1.5, price: 168, vibe: 'sharp', best: true },
+    { id: 'l4', name: 'Sage Studio Hoodie', type: 'layer', ph: 9594679, pos: '66% 45%', zoom: 1.45, price: 84, vibe: 'soft' },
+    { id: 'l5', name: 'Cream Pinstripe Blazer', type: 'layer', ph: 7778886, pos: '50% 45%', zoom: 1.05, price: 148, vibe: 'soft' }
   ];
   var BY_ID = {};
   PRODUCTS.forEach(function (p) { BY_ID[p.id] = p; });
   var TYPE_LABEL = { top: 'Top', bottom: 'Bottom', layer: 'Layer' };
 
-  function garmentSVG(p, label) {
-    var inner = SHAPES[p.shape](p.fill, p.dark ? PAPER : INK);
-    var a11y = label ? 'role="img" aria-label="' + p.name + '"' : 'aria-hidden="true" focusable="false"';
-    return '<svg viewBox="0 0 200 200" ' + a11y + '>' + inner + '</svg>';
+  function photo(p, w, eager) {
+    return '<span class="ph"><img src="' + pexels(p.ph, w) + '" alt="' + p.name + '"' + (eager ? '' : ' loading="lazy"') +
+      ' style="object-position:' + p.pos + ';transform-origin:' + p.pos + ';transform:scale(' + p.zoom + ')"></span>';
   }
-  function stickerHTML(p, r) {
-    return '<div class="sticker" data-garment="' + p.id + '" style="--r:' + (r || 0) + 'deg">' + garmentSVG(p, true) + '</div>';
-  }
-  function mountStickers(root) {
-    $$('[data-garment]', root).forEach(function (el) {
-      if (el.querySelector('svg')) return;
-      var p = BY_ID[el.getAttribute('data-garment')];
-      if (p) el.innerHTML = garmentSVG(p, true);
-    });
-  }
-  mountStickers(document);
 
   /* ---------------------------------------------------------
      Torn paper: clip-paths, section edges, cart edge
@@ -238,13 +91,14 @@
   $$('[data-ransom]').forEach(function (el) {
     var txt = el.getAttribute('data-ransom'), html = '', k = 0;
     el.setAttribute('aria-label', txt);
+    html += '<span class="rw">';
     txt.split('').forEach(function (ch) {
-      if (ch === ' ') { html += '<span class="sp" aria-hidden="true"></span>'; return; }
+      if (ch === ' ') { html += '</span><span class="sp" aria-hidden="true"></span><span class="rw">'; return; }
       var st = RANSOM[(k * 7 + Math.floor(Math.random() * 3)) % RANSOM.length];
       html += '<span class="rl" aria-hidden="true" style="' + st + ';transform:rotate(' + rand(-7, 7).toFixed(1) + 'deg) translateY(' + rand(-4, 4).toFixed(1) + 'px);font-size:' + rand(.9, 1.15).toFixed(2) + 'em">' + ch + '</span>';
       k++;
     });
-    el.innerHTML = html;
+    el.innerHTML = html + '</span>';
   });
 
   /* ---------------------------------------------------------
@@ -367,7 +221,7 @@
     list.innerHTML = cart.map(function (l) {
       var p = BY_ID[l.id];
       return '<li class="c-item">' +
-        '<div class="c-thumb bg-' + p.bg + '" style="background:' + bgColor(p.bg) + '">' + stickerHTML(p, -4) + '</div>' +
+        '<div class="c-thumb">' + photo(p, 200) + '</div>' +
         '<div><p class="c-name">' + p.name + '</p><p class="c-meta">' + TYPE_LABEL[p.type] + ' · one size fits most</p>' +
         '<div class="qty"><button type="button" data-dec="' + p.id + '" aria-label="Decrease quantity of ' + p.name + '">−</button><span>' + l.qty + '</span><button type="button" data-inc="' + p.id + '" aria-label="Increase quantity of ' + p.name + '">+</button></div></div>' +
         '<div class="c-right"><span class="c-price">' + money(p.price * l.qty) + '</span><button class="c-remove" type="button" data-remove="' + p.id + '">Remove</button></div>' +
@@ -389,9 +243,6 @@
     $('[data-ship-fill]').style.width = Math.min(100, t.total / FREE_SHIP * 100) + '%';
     renderUpsell();
   }
-  function bgColor(bg) {
-    return { butter: '#F8E08E', pink: '#F6CBBE', sky: '#C9D4FA', paper: '#E9E1D0' }[bg] || '#E9E1D0';
-  }
   function renderUpsell() {
     var inCart = {}, have = { top: 0, bottom: 0, layer: 0 };
     cart.forEach(function (l) { inCart[l.id] = 1; have[BY_ID[l.id].type] += l.qty; });
@@ -402,7 +253,7 @@
       return am - bm || (b.best ? 1 : 0) - (a.best ? 1 : 0);
     });
     $('[data-upsell]').innerHTML = pool.slice(0, 6).map(function (p) {
-      return '<div class="u-card"><div class="u-art" style="background:' + bgColor(p.bg) + '">' + stickerHTML(p, -5) + '</div>' +
+      return '<div class="u-card"><div class="u-art">' + photo(p, 300) + '</div>' +
         '<p class="u-name">' + p.name + '</p><div class="u-row"><b>' + money(p.price) + '</b><button class="u-add" type="button" data-upadd="' + p.id + '" aria-label="Add ' + p.name + ' to bag">+</button></div></div>';
     }).join('');
   }
@@ -427,7 +278,7 @@
     grid.innerHTML = list.map(function (p, i) {
       var r = [-2, 1.5, -1, 2.2][i % 4];
       return '<article class="p-card enter" style="--r:' + r + 'deg;animation-delay:' + (i * 60) + 'ms">' +
-        '<div class="p-paper" data-torn><div class="p-art bg-' + p.bg + '" style="background:' + bgColor(p.bg) + '">' + stickerHTML(p, [-8, 6, -4, 9][i % 4]) + '</div>' +
+        '<div class="p-paper" data-torn><div class="p-art">' + photo(p, 600) + '</div>' +
         '<div class="p-info"><h3>' + p.name + '</h3><p class="p-meta">' + TYPE_LABEL[p.type] + ' · ' + p.vibe + '</p>' +
         '<div class="p-row"><b>' + money(p.price) + '</b><button class="add-btn" type="button" data-add="' + p.id + '">Add +</button></div></div></div>' +
         '<span class="tape t-top"></span>' + (p.best && i % 3 === 0 ? '<span class="p-badge">Most clipped</span>' : '') +
@@ -463,15 +314,14 @@
     var strip = $('[data-strip]', el), html = '';
     for (var r = 0; r < REPEAT; r++) {
       items.forEach(function (p, i) {
-        html += '<div class="reel-item" style="background:' + bgColor(p.bg) + '"' + (r === 1 ? '' : ' aria-hidden="true"') + '>' +
-          '<div class="sticker" style="--r:' + ((i % 2 ? 1 : -1) * (3 + i)) + 'deg">' + garmentSVG(p, false) + '</div>' +
+        html += '<div class="reel-item"' + (r === 1 ? '' : ' aria-hidden="true"') + '>' + photo(p, 520, true) +
           '<span class="r-tag">' + p.name + '</span></div>';
       });
     }
     strip.innerHTML = html;
     return { el: el, type: type, items: items, strip: strip, idx: 0, pos: 0, locked: false, lockBtn: $('[data-lock]', el) };
   });
-  var N = 6;
+  var N = reels[0].items.length;
   function reelH(reel) { return reel.strip.firstElementChild.offsetHeight; }
   function setPos(reel, pos) {
     reel.pos = pos;
@@ -556,7 +406,7 @@
     if (fromSpin) { nameEl.classList.remove('flash'); void nameEl.offsetWidth; nameEl.classList.add('flash'); }
     $('[data-pulls]').textContent = pulls + 1;
     $('[data-receipt-items]').innerHTML = look.map(function (p) {
-      return '<li><span class="mini" style="background:' + bgColor(p.bg) + '">' + garmentSVG(p, false) + '</span><span>' + p.name + '<small>' + TYPE_LABEL[p.type] + ' · ' + p.vibe + '</small></span><span>' + money(p.price) + '</span></li>';
+      return '<li><span class="mini">' + photo(p, 120) + '</span><span>' + p.name + '<small>' + TYPE_LABEL[p.type] + ' · ' + p.vibe + '</small></span><span>' + money(p.price) + '</span></li>';
     }).join('');
     var total = look.reduce(function (s, p) { return s + p.price; }, 0);
     $('[data-look-total]').textContent = money(total);
@@ -571,7 +421,7 @@
     $('[data-history]').innerHTML = history.map(function (h, i) {
       var items = h.map(function (ix, r) { return reels[r].items[ix]; });
       return '<button class="hist" type="button" data-hist="' + i + '" aria-label="Restore look: ' + items.map(function (p) { return p.name; }).join(', ') + '">' +
-        items.map(function (p) { return garmentSVG(p, false); }).join('') + '</button>';
+        items.map(function (p) { return photo(p, 120); }).join('') + '</button>';
     }).join('');
   }
   updateReceipt(false);
@@ -716,6 +566,28 @@
   });
   if (mq.addEventListener) mq.addEventListener('change', function () { side = k === 0 ? 'right' : 'left'; renderBook(); });
   renderBook();
+
+  /* ---------------------------------------------------------
+     Behind-the-seams video: plays muted only while on screen
+     --------------------------------------------------------- */
+  (function () {
+    var v = $('[data-bts]'), btn = $('[data-bts-toggle]'); if (!v) return;
+    var userPaused = reduceMotion;
+    function sync() { btn.classList.toggle('paused', v.paused); btn.setAttribute('aria-label', v.paused ? 'Play video' : 'Pause video'); }
+    v.addEventListener('play', sync); v.addEventListener('pause', sync);
+    btn.addEventListener('click', function () {
+      if (v.paused) { userPaused = false; v.play().catch(function () {}); } else { userPaused = true; v.pause(); }
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        en.forEach(function (e) {
+          if (e.isIntersecting && !userPaused) v.play().catch(function () {});
+          else if (!e.isIntersecting) v.pause();
+        });
+      }, { threshold: .35 }).observe(v);
+    }
+    sync();
+  })();
 
   /* ---------------------------------------------------------
      Menu, search, newsletter
