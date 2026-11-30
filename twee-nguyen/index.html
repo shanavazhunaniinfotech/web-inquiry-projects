@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Twee Nguyen Coffee — Vietnamese-grown specialty, roasted to order</title>
+  <meta name="description" content="Specialty coffee grown in Vietnam's highlands and roasted to order. Pick your roast, explore the flavour wheel, and fill your cup.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Work+Sans:wght@300;400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-roast="2">
+
+<!-- Hand-drawn SVG filter, shared -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/>
+    </filter>
+    <filter id="rough-strong" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5"/>
+    </filter>
+  </defs>
+</svg>
+
+<!-- ========== Fixed cup rail: the whole page is one cup ========== -->
+<aside class="cup-rail" aria-hidden="true">
+  <div class="rail-steam">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="rail-glass">
+    <div class="rail-liquid" id="railLiquid">
+      <div class="rail-crema"></div>
+    </div>
+    <i class="tick" style="--t:25%"></i>
+    <i class="tick" style="--t:50%"></i>
+    <i class="tick" style="--t:75%"></i>
+  </div>
+  <div class="rail-readout">
+    <b id="railPct">0%</b>
+    <small id="railLayer">Aroma</small>
+  </div>
+</aside>
+
+<!-- ========== Header ========== -->
+<header class="nav" id="nav">
+  <a href="#top" class="brand" aria-label="Twee Nguyen Coffee home">
+    <svg viewBox="0 0 40 40" class="brand-mark" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 7c-6 5-6 21 0 26M20 7c6 5 6 21 0 26" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    <span>Twee Nguyen<em>Coffee</em></span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#origin">Origin</a>
+    <a href="#roast">Roast</a>
+    <a href="#taste">Taste</a>
+    <a href="#shop">Shop</a>
+    <a href="#brew">Brew</a>
+  </nav>
+  <div class="nav-right">
+    <div class="mini-roast" title="Current roast">
+      <span class="mini-dot"></span><span id="miniRoast">Medium-light</span>
+    </div>
+    <button class="cart-btn" id="cartOpen" aria-label="Open cart">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ========== HERO · Above the rim (aroma) ========== -->
+  <section class="hero layer layer-aroma" data-layer="Aroma">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span>Grown in Vietnam · Roasted to order</p>
+        <h1 class="hero-title">
+          <span class="line"><span>Every page</span></span>
+          <span class="line"><span>is a <em>slow pour.</em></span></span>
+        </h1>
+        <p class="lead">Single-farm arabica and fine robusta from Vietnam’s highlands — Đà Lạt, Sơn La, Buôn Ma Thuột — roasted the week you order. Scroll, and we’ll fill your cup as we go.</p>
+        <div class="hero-ctas">
+          <a href="#origin" class="btn btn-primary">Trace the origin
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </a>
+          <a href="#shop" class="btn btn-ghost">Shop the beans</a>
+        </div>
+        <ul class="hero-proof">
+          <li><b>4</b><span>partner farms</span></li>
+          <li><b>1,500 m</b><span>highest lot</span></li>
+          <li><b>72 h</b><span>roast → door</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-cup-wrap">
+        <div class="steam" aria-hidden="true">
+          <svg viewBox="0 0 60 160"><path d="M30 155c-14-20 14-32 0-52s14-32 0-52-6-30 0-48"/></svg>
+          <svg viewBox="0 0 60 160"><path d="M30 155c-14-20 14-32 0-52s14-32 0-52-6-30 0-48"/></svg>
+          <svg viewBox="0 0 60 160"><path d="M30 155c-14-20 14-32 0-52s14-32 0-52-6-30 0-48"/></svg>
+          <svg viewBox="0 0 60 160"><path d="M30 155c-14-20 14-32 0-52s14-32 0-52-6-30 0-48"/></svg>
+        </div>
+        <svg class="hero-cup" viewBox="0 0 420 380" role="img" aria-label="A ceramic cup filling with coffee as you scroll">
+          <defs>
+            <clipPath id="cupClip"><path d="M60 70h260c0 0-4 150-30 210-18 40-52 56-100 56s-82-16-100-56C64 220 60 70 60 70Z"/></clipPath>
+            <linearGradient id="liqGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="liq-top"/>
+              <stop offset="1" class="liq-bot"/>
+            </linearGradient>
+          </defs>
+          <!-- saucer -->
+          <ellipse cx="190" cy="346" rx="178" ry="24" class="saucer"/>
+          <ellipse cx="190" cy="340" rx="132" ry="13" class="saucer-in"/>
+          <!-- handle -->
+          <path d="M316 118c58-8 76 30 62 64-12 30-44 44-78 46" class="cup-handle-line" fill="none"/>
+          <path d="M316 118c58-8 76 30 62 64-12 30-44 44-78 46" class="cup-handle" fill="none"/>
+          <!-- body -->
+          <path d="M60 70h260c0 0-4 150-30 210-18 40-52 56-100 56s-82-16-100-56C64 220 60 70 60 70Z" class="cup-body"/>
+          <g clip-path="url(#cupClip)">
+            <g id="heroLiquid" transform="translate(0 270)">
+              <rect x="0" y="12" width="420" height="320" fill="url(#liqGrad)"/>
+              <path class="wave wave-a" d="M0 14 Q 35 2 70 14 T 140 14 T 210 14 T 280 14 T 350 14 T 420 14 T 490 14 T 560 14 V 40 H 0Z"/>
+              <path class="wave wave-b" d="M0 14 Q 35 26 70 14 T 140 14 T 210 14 T 280 14 T 350 14 T 420 14 T 490 14 T 560 14 V 40 H 0Z"/>
+            </g>
+          </g>
+          <!-- rim -->
+          <ellipse cx="190" cy="70" rx="130" ry="16" class="cup-rim"/>
+          <path d="M60 70h260c0 0-4 150-30 210-18 40-52 56-100 56s-82-16-100-56C64 220 60 70 60 70Z" class="cup-outline" fill="none"/>
+          <!-- hand-drawn label on cup -->
+          <text x="190" y="210" text-anchor="middle" class="cup-word">twee</text>
+        </svg>
+        <p class="hand hero-note">↑ fills with every scroll</p>
+      </div>
+    </div>
+    <div class="layer-tag wrap"><span>Layer 00</span> Above the rim — aroma</div>
+  </section>
+
+  <!-- wave surface: entering the crema -->
+  <div class="surface surface-crema" aria-hidden="true">
+    <svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40 C 180 10 360 70 540 40 S 900 10 1080 40 S 1300 70 1440 40 V80 H0Z"/></svg>
+  </div>
+
+  <!-- ========== ORIGIN · Crema (lead story) ========== -->
+  <section class="origin layer layer-crema" id="origin" data-layer="Crema">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="dot"></span>Layer 01 · Crema — The origin</p>
+        <h2>Not imported. <em>Grown at home.</em></h2>
+        <p class="lead">Vietnam is the world’s second-largest coffee grower — and most of it leaves as anonymous commodity. We buy whole lots from four highland farms, pay above the specialty floor, and name every grower on the bag.</p>
+      </div>
+
+      <div class="origin-grid">
+        <div class="map-wrap">
+          <svg class="vn-map" viewBox="-40 -10 420 640" role="img" aria-label="Hand-drawn map of Vietnam with our four farm regions">
+            <!-- paper sea hatch -->
+            <g class="sea-hatch" filter="url(#rough)">
+              <path d="M300 120c20 6 40 2 60 8M290 160c24 6 44 0 66 8M320 220c18 4 30 0 44 6M340 520c14 6 24 2 36 8M60 600c20 4 34 0 52 6M-20 420c18 4 30 0 46 6"/>
+            </g>
+            <!-- country outline -->
+            <path class="vn-land" filter="url(#rough)" d="M24 48 L44 34 L60 32 L80 40 L100 32 L132 28 L152 12 L180 26 L200 28 L212 48 L236 64 L260 82 L236 96 L220 108 L204 132 L184 148 L176 164 L168 188 L188 208 L200 224 L224 256 L248 280 L268 300 L292 332 L300 360 L308 384 L312 428 L308 472 L292 492 L264 508 L228 528 L208 548 L192 564 L180 572 L148 600 L132 600 L134 560 L120 528 L144 508 L180 496 L196 476 L220 468 L240 452 L244 408 L240 360 L244 328 L228 304 L204 284 L188 260 L172 240 L140 204 L116 188 L100 172 L120 152 L104 144 L68 120 L56 104 L48 80 L36 68 L24 48Z"/>
+            <path class="vn-outline draw" filter="url(#rough)" d="M24 48 L44 34 L60 32 L80 40 L100 32 L132 28 L152 12 L180 26 L200 28 L212 48 L236 64 L260 82 L236 96 L220 108 L204 132 L184 148 L176 164 L168 188 L188 208 L200 224 L224 256 L248 280 L268 300 L292 332 L300 360 L308 384 L312 428 L308 472 L292 492 L264 508 L228 528 L208 548 L192 564 L180 572 L148 600 L132 600 L134 560 L120 528 L144 508 L180 496 L196 476 L220 468 L240 452 L244 408 L240 360 L244 328 L228 304 L204 284 L188 260 L172 240 L140 204 L116 188 L100 172 L120 152 L104 144 L68 120 L56 104 L48 80 L36 68 L24 48Z"/>
+            <!-- rivers -->
+            <g class="river draw" filter="url(#rough)">
+              <path d="M56 40 L92 56 L124 76 L152 96 L172 112 L196 128"/>
+              <path d="M136 504 L156 528 L176 548 L196 560"/>
+              <path d="M144 512 L164 540 L184 564"/>
+            </g>
+            <!-- mountains (hand-drawn chevrons) -->
+            <g class="mount" filter="url(#rough)">
+              <path d="M64 70l8-12 8 12M78 74l7-10 7 10M86 104l8-12 8 12M110 84l7-10 7 10"/>
+              <path d="M214 330l8-12 8 12M228 352l7-10 7 10M216 392l8-12 8 12M232 410l6-9 6 9M260 404l8-12 8 12M270 454l7-10 7 10M250 470l6-9 6 9"/>
+              <path d="M196 248l7-10 7 10M180 232l6-9 6 9"/>
+            </g>
+            <!-- journey route: farms → roastery -->
+            <path class="route draw-dash" d="M96 91 C 150 160 190 210 209 279 S 250 380 262 437 S 290 460 282 470 S 230 500 206 513"/>
+            <!-- compass -->
+            <g class="compass" transform="translate(-6 520)" filter="url(#rough)">
+              <circle r="22" />
+              <path d="M0 -30 L5 0 L0 30 L-5 0Z"/>
+              <text y="-36" text-anchor="middle">N</text>
+            </g>
+            <!-- city dots -->
+            <g class="city">
+              <circle cx="174" cy="103" r="3"/><text x="182" y="107">Hà Nội</text>
+            </g>
+            <!-- farm pins -->
+            <g class="pin" data-farm="0" transform="translate(96 91)" tabindex="0" role="button" aria-label="Sơn La">
+              <circle class="pin-pulse" r="16"/><circle class="pin-dot" r="7"/><text class="pin-label" x="-12" y="-16" text-anchor="end">Sơn La</text>
+            </g>
+            <g class="pin" data-farm="1" transform="translate(209 279)" tabindex="0" role="button" aria-label="Khe Sanh">
+              <circle class="pin-pulse" r="16"/><circle class="pin-dot" r="7"/><text class="pin-label" x="-14" y="4" text-anchor="end">Khe Sanh</text>
+            </g>
+            <g class="pin" data-farm="2" transform="translate(262 437)" tabindex="0" role="button" aria-label="Buôn Ma Thuột">
+              <circle class="pin-pulse" r="16"/><circle class="pin-dot" r="7"/><text class="pin-label" x="-14" y="-6" text-anchor="end">Buôn Ma Thuột</text>
+            </g>
+            <g class="pin is-active" data-farm="3" transform="translate(282 470)" tabindex="0" role="button" aria-label="Đà Lạt, Cầu Đất">
+              <circle class="pin-pulse" r="16"/><circle class="pin-dot" r="7"/><text class="pin-label" x="16" y="10">Đà Lạt</text>
+            </g>
+            <g class="roastery" transform="translate(206 513)">
+              <rect x="-6" y="-6" width="12" height="12" transform="rotate(45)"/>
+              <text x="-12" y="22" text-anchor="end">our roastery · Sài Gòn</text>
+            </g>
+            <text class="map-scribble" x="268" y="250" transform="rotate(-8 268 250)">Central Highlands</text>
+            <text class="map-scribble sm" x="300" y="560">South China Sea ~</text>
+          </svg>
+        </div>
+
+        <article class="farm-card" id="farmCard" aria-live="polite">
+          <div class="farm-top">
+            <span class="farm-index" id="farmIndex">04 / 04</span>
+            <span class="farm-coords" id="farmCoords">11.85° N · 108.55° E</span>
+          </div>
+          <h3 id="farmName">Đà Lạt · Cầu Đất</h3>
+          <p class="farm-grower" id="farmGrower">Grown by the K’Ho family co-op</p>
+          <p id="farmStory">Cool, misty ridges above the old French tea estates. Bourbon and Typica trees under pine shade ripen slowly — which is where the jasmine comes from.</p>
+          <dl class="farm-stats">
+            <div><dt>Altitude</dt><dd id="farmAlt">1,500 m</dd></div>
+            <div><dt>Variety</dt><dd id="farmVar">Bourbon, Typica</dd></div>
+            <div><dt>Process</dt><dd id="farmProc">Washed</dd></div>
+            <div><dt>Harvest</dt><dd id="farmHarv">Nov – Feb</dd></div>
+          </dl>
+          <div class="farm-notes" id="farmNotes"><span>Jasmine</span><span>White peach</span><span>Cane sugar</span></div>
+          <div class="farm-foot">
+            <div class="farm-tabs" role="tablist" aria-label="Farms">
+              <button data-farm="0">Sơn La</button>
+              <button data-farm="1">Khe Sanh</button>
+              <button data-farm="2">Buôn Ma Thuột</button>
+              <button data-farm="3" class="is-active">Đà Lạt</button>
+            </div>
+            <button class="btn btn-small btn-primary" id="farmBuy">Taste this lot</button>
+          </div>
+        </article>
+      </div>
+
+      <ol class="journey">
+        <li><span class="hand">01</span><b>Picked ripe</b><p>Red cherries only, hand-sorted twice on the farm.</p></li>
+        <li><span class="hand">02</span><b>Paid fairly</b><p>We publish what each grower earns per kilo — every lot.</p></li>
+        <li><span class="hand">03</span><b>Roasted in Sài Gòn</b><p>Small batches, profiled per lot, the week you order.</p></li>
+        <li><span class="hand">04</span><b>At your door</b><p>Shipped within 72 hours of leaving the drum.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="surface surface-body" aria-hidden="true">
+    <svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40 C 200 70 380 10 600 40 S 980 70 1200 36 S 1380 20 1440 40 V80 H0Z"/></svg>
+  </div>
+
+  <!-- ========== ROAST + TASTE · Body ========== -->
+  <section class="roast layer layer-body" id="roast" data-layer="Body">
+    <div class="wrap">
+      <div class="section-head center">
+        <p class="eyebrow"><span class="dot"></span>Layer 02 · Body — The roast</p>
+        <h2>Slide the roast. <em>Watch the whole page warm.</em></h2>
+        <p class="lead">Lighter roasts keep the farm in the cup — bright, floral, fruit-forward. Go darker and sugars caramelise into cocoa and toast. Try it: this page roasts with you.</p>
+      </div>
+
+      <div class="roast-console">
+        <div class="bean-stage" aria-hidden="true">
+          <svg viewBox="0 0 120 160" class="bean"><ellipse cx="60" cy="80" rx="46" ry="66" class="bean-shell"/><path d="M60 18c-18 24 18 46 0 62s18 40 0 62" class="bean-crease"/></svg>
+          <div class="bean-glow"></div>
+        </div>
+        <div class="roast-ui">
+          <div class="roast-readout">
+            <span class="roast-num" id="roastNum">02</span>
+            <div>
+              <h3 id="roastName">Medium-light</h3>
+              <p id="roastDesc">Sweet, balanced, still lively. Our house default for filter.</p>
+            </div>
+          </div>
+          <label class="sr-only" for="roastSlider">Roast level</label>
+          <input type="range" min="0" max="100" value="25" id="roastSlider" class="roast-slider" aria-valuetext="Medium-light">
+          <div class="roast-scale">
+            <button data-stop="0">Light</button>
+            <button data-stop="25">Med-light</button>
+            <button data-stop="50">Medium</button>
+            <button data-stop="75">Med-dark</button>
+            <button data-stop="100">Espresso</button>
+          </div>
+          <div class="roast-meters">
+            <div><span>Acidity</span><i><b id="mAcid"></b></i></div>
+            <div><span>Sweetness</span><i><b id="mSweet"></b></i></div>
+            <div><span>Body</span><i><b id="mBody"></b></i></div>
+            <div><span>Bitterness</span><i><b id="mBitter"></b></i></div>
+          </div>
+          <p class="roast-temp"><span id="roastTemp">205°C</span> drop temperature · <span id="roastBrew">Best as pour-over</span></p>
+        </div>
+      </div>
+
+      <!-- Flavor wheel -->
+      <div class="taste" id="taste">
+        <div class="wheel-wrap">
+          <svg class="wheel" id="wheel" viewBox="-210 -210 420 420" role="img" aria-label="Flavour wheel: hover a segment to reveal tasting notes"></svg>
+          <div class="wheel-center" id="wheelCenter">
+            <small id="wcCat">Hover the wheel</small>
+            <strong id="wcNote">Flavour</strong>
+            <span id="wcDesc">Each slice is a note we taste on the cupping table.</span>
+          </div>
+        </div>
+        <div class="taste-side">
+          <p class="eyebrow"><span class="dot"></span>The tasting wheel</p>
+          <h3>What’s in your cup <em>right now</em></h3>
+          <p>Notes glow when your chosen roast brings them forward. Hover any slice to see which of our lots carries it.</p>
+          <div class="taste-list" id="tasteList">
+            <div class="taste-empty">Hover a note to see matching coffees.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SHOP · Body (label cards) ========== -->
+  <section class="shop layer layer-body-2" id="shop" data-layer="Body">
+    <div class="wrap">
+      <div class="section-head split">
+        <div>
+          <p class="eyebrow"><span class="dot"></span>Layer 02 · Body — The beans</p>
+          <h2>Four lots. <em>Every label tells you where.</em></h2>
+        </div>
+        <p class="lead">250 g bags, whole bean or ground for your brewer. Move your cursor over a label — they’re printed on kraft with letterpress ink, and they catch the light like it.</p>
+      </div>
+
+      <div class="labels" id="labels"></div>
+
+      <div class="pack-strip">
+        <article class="pack tilt">
+          <div class="pack-art pack-phin" aria-hidden="true">
+            <svg viewBox="0 0 160 160"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" filter="url(#rough)"><path d="M48 52h64l-6 50H54z"/><path d="M36 102h88"/><ellipse cx="80" cy="52" rx="34" ry="7"/><path d="M58 40h44"/><path d="M80 30v10"/><path d="M56 112c0 22 48 22 48 0" /><path d="M60 116l40 0"/></g></svg>
+          </div>
+          <div><span class="tag">Brew gear</span><h4>Stainless phin filter</h4><p>The Vietnamese way: one cup, four minutes, no paper.</p><div class="pack-row"><b>$14</b><button class="btn btn-small btn-primary" data-add="phin">Add</button></div></div>
+        </article>
+        <article class="pack tilt">
+          <div class="pack-art pack-flight" aria-hidden="true">
+            <svg viewBox="0 0 160 160"><g fill="none" stroke="currentColor" stroke-width="3" filter="url(#rough)"><rect x="22" y="56" width="26" height="62" rx="3"/><rect x="54" y="48" width="26" height="70" rx="3"/><rect x="86" y="56" width="26" height="62" rx="3"/><rect x="118" y="48" width="26" height="70" rx="3"/><path d="M26 74h18M58 66h18M90 74h18M122 66h18"/></g></svg>
+          </div>
+          <div><span class="tag">Gift-ready</span><h4>Tasting flight · 4 × 50 g</h4><p>One of every lot, plus a hand-drawn cupping card.</p><div class="pack-row"><b>$24</b><button class="btn btn-small btn-primary" data-add="flight">Add</button></div></div>
+        </article>
+        <article class="pack tilt">
+          <div class="pack-art pack-sub" aria-hidden="true">
+            <svg viewBox="0 0 160 160"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" filter="url(#rough)"><path d="M40 60a44 44 0 0 1 80 0"/><path d="M120 60l4-16M120 60l-16-2"/><path d="M120 100a44 44 0 0 1-80 0"/><path d="M40 100l-4 16M40 100l16 2"/><circle cx="80" cy="80" r="14"/></g></svg>
+          </div>
+          <div><span class="tag">Save 15%</span><h4>The Refill subscription</h4><p>Fresh roast every 2, 3 or 4 weeks. Skip or pause anytime.</p><div class="pack-row"><b>from $16</b><a class="btn btn-small btn-ghost" href="#refill">Set it up</a></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="surface surface-bottom" aria-hidden="true">
+    <svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 44 C 240 14 420 66 720 40 S 1200 14 1440 44 V80 H0Z"/></svg>
+  </div>
+
+  <!-- ========== BREW + REFILL · Bottom (grounds) ========== -->
+  <section class="brew layer layer-bottom" id="brew" data-layer="Bottom">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="dot"></span>Layer 03 · The bottom — Brew it</p>
+        <h2>Cà phê sữa đá, <em>the four-minute ritual.</em></h2>
+      </div>
+      <div class="brew-grid">
+        <ol class="brew-steps">
+          <li>
+            <span class="step-num">1</span>
+            <div><h4>Condensed milk first</h4><p>Two spoons in the glass. It sits at the bottom — that’s the point.</p></div>
+            <span class="step-time">0:00</span>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div><h4>Bloom the grounds</h4><p>20 g medium-fine in the phin, 30 ml at 94°C. Wait thirty seconds.</p></div>
+            <span class="step-time">0:30</span>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div><h4>Fill and drip</h4><p>Top up, cap it, and let it fall drop by drop. Too fast? Press the screen.</p></div>
+            <span class="step-time">4:00</span>
+          </li>
+          <li>
+            <span class="step-num">4</span>
+            <div><h4>Stir over ice</h4><p>Swirl the two layers together and pour over a full glass of ice.</p></div>
+            <span class="step-time">4:30</span>
+          </li>
+        </ol>
+        <div class="phin-visual" aria-hidden="true">
+          <svg viewBox="0 0 260 360">
+            <g class="phin-draw" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough)">
+              <path d="M70 70h120l-10 70H80z"/>
+              <ellipse cx="130" cy="70" rx="64" ry="12"/>
+              <path d="M50 140h160"/>
+              <path d="M92 52h76M130 36v16"/>
+              <path d="M78 160h104l-10 170c0 12-84 12-84 0z"/>
+            </g>
+            <g clip-path="url(#glassClip)">
+              <rect class="glass-coffee" x="70" y="250" width="120" height="90"/>
+              <rect class="glass-milk" x="70" y="300" width="120" height="40"/>
+            </g>
+            <clipPath id="glassClip"><path d="M80 162h100l-10 168c0 10-80 10-80 0z"/></clipPath>
+            <circle class="drip" cx="130" cy="150" r="3.4"/>
+            <circle class="drip d2" cx="130" cy="150" r="3"/>
+            <g class="ice" fill="none" filter="url(#rough)"><rect x="96" y="230" width="22" height="22" rx="4" transform="rotate(12 107 241)"/><rect x="134" y="216" width="22" height="22" rx="4" transform="rotate(-10 145 227)"/></g>
+          </svg>
+          <p class="hand">drip… drip… drip…</p>
+        </div>
+      </div>
+
+      <!-- Refill -->
+      <div class="refill" id="refill">
+        <div class="refill-copy">
+          <p class="eyebrow"><span class="dot"></span>Never hit the bottom</p>
+          <h3>Refill — fresh roast on <em>your</em> rhythm.</h3>
+          <ul class="ticks">
+            <li>15% off every bag, free shipping always</li>
+            <li>Rotating micro-lots before they hit the shop</li>
+            <li>Skip, swap or pause in two taps</li>
+          </ul>
+        </div>
+        <div class="refill-form">
+          <div class="seg" role="radiogroup" aria-label="Delivery frequency">
+            <button role="radio" aria-checked="false" data-weeks="2">Every 2 wks</button>
+            <button role="radio" aria-checked="true" class="is-on" data-weeks="3">Every 3 wks</button>
+            <button role="radio" aria-checked="false" data-weeks="4">Every 4 wks</button>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Bags per delivery">
+            <button role="radio" aria-checked="true" class="is-on" data-bags="1">1 bag</button>
+            <button role="radio" aria-checked="false" data-bags="2">2 bags</button>
+            <button role="radio" aria-checked="false" data-bags="3">3 bags</button>
+          </div>
+          <div class="refill-price">
+            <div><s id="refillWas">$22.00</s><b id="refillNow">$18.70</b><small>per delivery</small></div>
+            <button class="btn btn-primary" id="refillAdd">Start my Refill</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews -->
+      <div class="reviews">
+        <figure><blockquote>“The Đà Lạt lot tastes like jasmine tea. I didn’t know Vietnamese coffee could be this delicate.”</blockquote><figcaption>— Mai L., Melbourne</figcaption></figure>
+        <figure><blockquote>“The fine robusta through a phin with condensed milk… dangerous. Now on Refill every 2 weeks.”</blockquote><figcaption>— Daniel R., London</figcaption></figure>
+        <figure><blockquote>“Love that the bag names the farmer and what they were paid. Feels honest.”</blockquote><figcaption>— Priya S., Toronto</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer layer layer-grounds" data-layer="Grounds">
+    <div class="wrap">
+      <div class="foot-top">
+        <div>
+          <p class="foot-big">You’ve reached <em>the grounds.</em></p>
+          <p class="hand">…time for another cup?</p>
+        </div>
+        <form class="news" onsubmit="event.preventDefault(); this.querySelector('button').textContent='You’re on the list ✓';">
+          <label for="newsEmail">Harvest letters — first pick of new lots</label>
+          <div><input id="newsEmail" type="email" required placeholder="you@email.com"><button class="btn btn-primary" type="submit">Join</button></div>
+        </form>
+      </div>
+      <div class="foot-cols">
+        <div><h5>Shop</h5><a href="#shop">All coffee</a><a href="#shop">Brew gear</a><a href="#refill">Refill</a></div>
+        <div><h5>Origin</h5><a href="#origin">Our farms</a><a href="#origin">Price transparency</a><a href="#brew">Brew guides</a></div>
+        <div><h5>Help</h5><a href="#top">Shipping</a><a href="#top">Wholesale</a><a href="#top">Contact</a></div>
+      </div>
+      <div class="foot-base"><span>© 2026 Twee Nguyen Coffee · Grown in Vietnam, roasted in Sài Gòn</span><a href="#top">Back to the rim ↑</a></div>
+    </div>
+  </footer>
+</main>
+
+<!-- ========== Side cart ========== -->
+<div class="cart-scrim" id="cartScrim"></div>
+<aside class="cart" id="cart" aria-label="Your cart" aria-hidden="true">
+  <header class="cart-head">
+    <div>
+      <h3>Your cup</h3>
+      <small id="cartSub">Roasted to order this week</small>
+    </div>
+    <button class="cart-x" id="cartClose" aria-label="Close cart">✕</button>
+  </header>
+  <div class="ship-meter">
+    <p id="shipMsg">You’re <b>$50.00</b> from free shipping</p>
+    <div class="ship-cup">
+      <div class="ship-track"><div class="ship-fill" id="shipFill"></div></div>
+      <div class="ship-marks"><span>$0</span><span>$50 · free shipping</span><span>$75 · free phin</span></div>
+    </div>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-upsell">
+    <p class="up-title">Pairs well with your cup</p>
+    <div class="up-rail" id="upRail"></div>
+  </div>
+  <footer class="cart-foot">
+    <label class="gift"><input type="checkbox" id="giftWrap"> Add hand-stamped gift wrap <b>+$4</b></label>
+    <div class="cart-total"><span>Subtotal</span><b id="cartTotal">$0.00</b></div>
+    <button class="btn btn-primary btn-block" id="checkout">Checkout securely</button>
+    <p class="cart-note">Roasted within 72 h of order · Free returns on unopened bags</p>
+  </footer>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
