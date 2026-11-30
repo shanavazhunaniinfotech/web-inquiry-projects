@@ -9,22 +9,37 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+
+<!-- ============ LOADER ============ -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__panel loader__panel--a"></div>
+  <div class="loader__panel loader__panel--b"></div>
+  <div class="loader__in">
+    <span class="loader__brand">Casa Adorah</span>
+    <span class="loader__clock" id="ldClock">00:00</span>
+    <span class="loader__sub">A day in Nairobi is starting</span>
+  </div>
+</div>
+
+<!-- custom cursor (pointer devices only) -->
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__ring"><b id="cursorTxt"></b></span><span class="cursor__dot"></span></div>
 
 <!-- ============ HEADER ============ -->
 <header class="hdr" id="hdr">
   <a class="logo" href="#top" aria-label="Casa Adorah, back to start">Casa&nbsp;Adorah</a>
   <div class="dayline" aria-hidden="true">
-    <span class="dayline__t">06:00</span>
+    <span class="dayline__now" id="dayNow">06:30 · Good morning</span>
     <div class="dayline__track"><i class="dayline__fill" id="dayFill"></i><b class="dayline__sun" id="daySun"></b></div>
     <span class="dayline__t">22:00</span>
   </div>
   <nav class="hnav" aria-label="Shop">
-    <a href="https://casaadorah.com/collections" target="_blank" rel="noopener">Women</a>
-    <a href="https://casaadorah.com/collections" target="_blank" rel="noopener">Men</a>
-    <a href="https://casaadorah.com/collections" target="_blank" rel="noopener">Plus Size</a>
-    <a href="https://casaadorah.com/collections/sale" target="_blank" rel="noopener" class="hnav__sale">Sale</a>
+    <a href="https://casaadorah.com/collections" target="_blank" rel="noopener" data-hover="Women">Women</a>
+    <a href="https://casaadorah.com/collections" target="_blank" rel="noopener" data-hover="Men">Men</a>
+    <a href="https://casaadorah.com/collections" target="_blank" rel="noopener" data-hover="Plus Size">Plus Size</a>
+    <a href="https://casaadorah.com/collections/sale" target="_blank" rel="noopener" class="hnav__sale" data-hover="Sale">Sale</a>
   </nav>
   <div class="hdr__clock" title="Time in Nairobi"><span>Nairobi</span><strong id="nboClock">--:--</strong></div>
   <button class="bagbtn" id="bagBtn" aria-label="Open bag">
@@ -35,263 +50,280 @@
 
 <main id="top">
 
-<!-- ============ THE DAY (horizontal story) ============ -->
-<section class="day" id="day" aria-label="A Day in Nairobi">
-  <div class="track" id="track">
+<!-- ============ HERO ============ -->
+<section class="sec hero" data-chapter="06:30" data-label="Good morning" data-cursor="Scroll">
+  <div class="hero__grid">
+    <div class="hero__text">
+      <p class="eyebrow reveal">Casa Adorah · Women &amp; Men · Nairobi</p>
+      <h1 class="hero__title">
+        <span class="ln"><span>A Day</span></span>
+        <span class="ln ln--2"><span><em>in</em> Nairobi</span></span>
+      </h1>
+      <p class="hero__lede reveal">Trouser suits for the commute, dresses for the lunch that runs long, palazzo sets for the evening. Follow one day across the city and shop every look along the way.</p>
+      <ol class="hero__chapters reveal">
+        <li><a href="#am"><b>07:40</b><span>Commute</span></a></li>
+        <li><a href="#noon"><b>13:00</b><span>Lunch</span></a></li>
+        <li><a href="#pm"><b>19:30</b><span>Evening</span></a></li>
+      </ol>
+    </div>
+    <div class="hero__stage" data-tilt>
+      <div class="hero__block layer" style="--d:-0.6"></div>
+      <div class="hero__sun layer" style="--d:1.2"></div>
+      <figure class="hero__photo layer" style="--d:0.5">
+        <div class="hero__photoIn"><img src="img/hero-palazzo.webp" alt="Model in the Merlot leaf-print palazzo set from Casa Adorah" width="760" height="1024"></div>
+        <button class="hero__tag" data-p="palazzo-set-7">Palazzo Set · <b>KSh 15,500</b><i aria-hidden="true">+</i></button>
+      </figure>
+      <div class="hero__circle layer" style="--d:-1.4"></div>
+      <div class="hero__stamp layer" style="--d:-0.9" aria-hidden="true">06:30</div>
+    </div>
+  </div>
+  <div class="scrollcue" aria-hidden="true"><span>Scroll to start the day</span><i></i></div>
+  <svg class="skyline skyline--hero" data-seed="11" data-tone="ink" aria-hidden="true"></svg>
+</section>
 
-    <!-- 00 · INTRO -->
-    <article class="panel intro" data-chapter="06:30" data-label="Good morning">
-      <div class="inner">
-        <div class="intro__block" data-px="-6"></div>
-        <div class="intro__sun" data-px="10" aria-hidden="true"></div>
-        <figure class="intro__photo" data-px="4">
-          <img src="img/hero-palazzo.webp" alt="Model in the Merlot leaf-print palazzo set from Casa Adorah" width="760" height="1024">
-          <figcaption>Palazzo Set · KSh 15,500</figcaption>
-        </figure>
-        <div class="intro__circle" data-px="-12" aria-hidden="true"></div>
-        <h1 class="intro__title">
-          <span class="ln"><span>A Day</span></span>
-          <span class="ln"><span><em>in</em> Nairobi</span></span>
-        </h1>
-        <div class="intro__copy">
-          <p class="eyebrow">Casa Adorah · Women &amp; Men · Nairobi</p>
-          <p>Trouser suits for the commute, dresses for the lunch that runs long, palazzo sets for the evening. Follow one day across the city and shop every look along the way.</p>
-          <div class="intro__cta">
-            <span class="hint">Scroll to start the day <i aria-hidden="true">→</i></span>
-          </div>
-        </div>
-        <svg class="skyline" data-seed="11" data-tone="ink" aria-hidden="true"></svg>
-      </div>
-    </article>
-
-    <!-- 01 · MORNING COMMUTE -->
-    <article class="panel time time--am" data-chapter="07:40" data-label="Morning commute">
-      <div class="inner">
-        <div class="stage">
-          <div class="block block--terra a" data-px="-5"></div>
-          <div class="block block--jac b" data-px="8"></div>
-          <div class="sunball" data-px="14" aria-hidden="true"></div>
-          <div class="stamp" data-px="-14" aria-hidden="true">07:40</div>
-          <svg class="skyline" data-seed="3" data-tone="cream" aria-hidden="true"></svg>
-          <div class="model" data-slide>
-            <img src="img/m-morning.webp" alt="Model in an emerald trouser suit with chain detail" width="355" height="932">
-            <button class="hot" style="left:46%;top:24%" data-p="trouser-suit-4" aria-label="Quick buy: Trouser Suit"><i></i></button>
-            <button class="hot" style="left:80%;top:44%" data-p="sling-bag-2" data-pair="Pair it with" aria-label="Quick buy: Sling Bag"><i></i></button>
-          </div>
-          <figure class="frame f1" data-px="16">
-            <img src="img/city-westlands.webp" alt="Morning traffic and matatus at Westlands stage, Nairobi" loading="lazy" width="820" height="615">
-            <figcaption>Westlands stage · 07:12</figcaption>
-          </figure>
-          <figure class="frame f2" data-px="-10">
-            <img src="img/city-cbd.webp" alt="Tree-lined pavement in Nairobi CBD" loading="lazy" width="820" height="1093">
-            <figcaption>CBD walk · 07:31</figcaption>
-          </figure>
-        </div>
-        <div class="copy">
-          <p class="eyebrow"><b>07:40</b> Morning commute</p>
-          <h2>Matatu at seven.<br>Boardroom by eight.</h2>
-          <p>An emerald trouser suit with a sharp lapel and gold chain detail. It still looks pressed after Waiyaki Way.</p>
-          <ul class="look">
-            <li><button data-p="trouser-suit-4">Trouser Suit <span>KSh 13,000</span></button></li>
-            <li><button data-p="sling-bag-2">Sling Bag <span>KSh 6,000</span></button></li>
-          </ul>
-          <button class="btn" data-look="trouser-suit-4,sling-bag-2">Shop the morning look</button>
+<!-- ============ 07:40 MORNING ============ -->
+<section class="sec chapter chapter--am" id="am" data-chapter="07:40" data-label="Morning commute">
+  <div class="chapter__grid">
+    <div class="stage" data-tilt>
+      <div class="block block--terra a layer" style="--d:-0.4"></div>
+      <div class="block block--jac b layer" style="--d:0.7"></div>
+      <div class="sunball layer" style="--d:1.4" aria-hidden="true"></div>
+      <div class="stamp layer" style="--d:-1" aria-hidden="true">07:40</div>
+      <svg class="skyline" data-seed="3" data-tone="cream" aria-hidden="true"></svg>
+      <div class="model layer" style="--d:0.9">
+        <div class="model__in">
+          <img src="img/m-morning.webp" alt="Model in an emerald trouser suit with chain detail" width="355" height="932">
+          <button class="hot" style="left:46%;top:24%" data-p="trouser-suit-4" aria-label="Quick buy: Trouser Suit"><i></i></button>
+          <button class="hot hot--l" style="left:80%;top:44%" data-p="sling-bag-2" data-pair="Pair it with" aria-label="Quick buy: Sling Bag"><i></i></button>
         </div>
       </div>
-    </article>
-
-    <!-- 02 · STATEMENT -->
-    <article class="panel statement" data-chapter="09:00" data-label="Dressed for the day">
-      <div class="inner">
-        <p class="eyebrow">Live beautifully · Shop confidently</p>
-        <h2 class="big">
-          <span class="w tex tex--print" data-px="-6">Dressed</span>
-          <span class="w" data-px="5"><em>for the</em></span>
-          <span class="w tex tex--leaf" data-px="-3">day.</span>
-        </h2>
-        <p class="statement__sub">From the first matatu to the last dinner reservation, everything here is in stock and priced in KSh. What you see online is what you'll receive.</p>
-        <div class="badge" aria-hidden="true">
-          <svg viewBox="0 0 120 120"><defs><path id="bc" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs><text><textPath href="#bc">Casa Adorah ✦ Nairobi ✦ Women ✦ Men ✦</textPath></text></svg>
-          <span>KSh</span>
-        </div>
-      </div>
-    </article>
-
-    <!-- 03 · EDIT: SUITS + DRESSES + BLAZERS -->
-    <article class="panel edit" data-chapter="10:30" data-label="The edit">
-      <div class="inner">
-        <div class="cat cat--blush">
-          <div class="cat__head"><p class="eyebrow">For her &amp; for him</p><h3>Suits</h3><p class="cat__from">Trouser suits, skirt suits &amp; three-pieces · from KSh 10,000</p></div>
-          <div class="cat__fig">
-            <img class="c1" data-rise="1" src="img/c-suit-w.webp" alt="Monochrome swirl trouser suit" loading="lazy">
-            <img class="c2" data-rise="2" src="img/c-suit-m.webp" alt="Navy three-piece men's suit" loading="lazy">
-          </div>
-          <ul class="chips"><li><button data-p="trouser-suit-8">Trouser Suit · KSh 10,000</button></li><li><button data-p="suits-men-2">Suits Men · KSh 15,000</button></li></ul>
-        </div>
-        <div class="cat cat--lilac">
-          <div class="cat__head"><p class="eyebrow">Midi, maxi, mermaid</p><h3>Dresses</h3><p class="cat__from">Ninety-plus styles in store · from KSh 4,500</p></div>
-          <div class="cat__fig">
-            <img class="c1" data-rise="1" src="img/c-dress-blue.webp" alt="Rose layered maxi dress" loading="lazy">
-            <img class="c2" data-rise="2" src="img/c-dress-pink.webp" alt="Merlot peplum maxi dress" loading="lazy">
-          </div>
-          <ul class="chips"><li><button data-p="dress-151">Dress · KSh 10,500</button></li><li><button data-p="dress-159">Dress · KSh 15,500</button></li></ul>
-        </div>
-        <div class="cat cat--sand">
-          <div class="cat__head"><p class="eyebrow">Layer on, layer off</p><h3>Blazers</h3><p class="cat__from">Shawl-collar colour · KSh 5,800</p></div>
-          <div class="cat__fig">
-            <img class="c1" data-rise="1" src="img/c-blazer.webp" alt="Teal shawl blazer" loading="lazy">
-            <img class="c2" data-rise="2" src="img/c-blazer-pink.webp" alt="Fuchsia shawl blazer" loading="lazy">
-          </div>
-          <ul class="chips"><li><button data-p="blazers-1">Teal · KSh 5,800</button></li><li><button data-p="blazers">Fuchsia · KSh 5,800</button></li></ul>
-        </div>
-      </div>
-    </article>
-
-    <!-- 04 · LUNCH -->
-    <article class="panel time time--noon" data-chapter="13:00" data-label="Lunch in town">
-      <div class="inner">
-        <div class="copy">
-          <p class="eyebrow"><b>13:00</b> Lunch in town</p>
-          <h2>The lunch that<br>runs a little long.</h2>
-          <p>A tangerine-swirl midi with a soft drape and a skirt that moves. Throw the fuchsia blazer over it for the walk back to the office.</p>
-          <ul class="look">
-            <li><button data-p="dress-153">Dress <span>KSh 5,500</span></button></li>
-            <li><button data-p="blazers">Blazer <span>KSh 5,800</span></button></li>
-          </ul>
-          <button class="btn" data-look="dress-153,blazers">Shop the lunch look</button>
-        </div>
-        <div class="stage">
-          <div class="block block--jac a" data-px="-5"></div>
-          <div class="block block--ochre b" data-px="9"></div>
-          <div class="stamp" data-px="-14" aria-hidden="true">13:00</div>
-          <svg class="skyline" data-seed="7" data-tone="cream" aria-hidden="true"></svg>
-          <div class="model" data-slide>
-            <img src="img/m-lunch.webp" alt="Model in a tangerine swirl-print midi dress" width="549" height="1018">
-            <button class="hot" style="left:52%;top:46%" data-p="dress-153" aria-label="Quick buy: Dress"><i></i></button>
-            <button class="hot" style="left:38%;top:24%" data-p="blazers" data-pair="Layer it with" aria-label="Quick buy: Blazer"><i></i></button>
-          </div>
-          <figure class="frame f1" data-px="15">
-            <img src="img/city-cjs.webp" alt="CJ's restaurant on a Nairobi street at midday" loading="lazy" width="820" height="1093">
-            <figcaption>Koinange St · 13:05</figcaption>
-          </figure>
-          <figure class="frame f2" data-px="-9">
-            <img src="img/city-tommboya.webp" alt="Fish and chips shopfront on Tom Mboya Street" loading="lazy" width="820" height="820">
-            <figcaption>Tom Mboya St · 13:20</figcaption>
-          </figure>
-        </div>
-      </div>
-    </article>
-
-    <!-- 05 · SALE TICKER -->
-    <article class="panel sale" data-chapter="15:00" data-label="Sale">
-      <div class="inner">
-        <div class="sale__word" aria-hidden="true">Sale</div>
-        <div class="sale__cols" id="saleCols" aria-hidden="true"></div>
-        <div class="sale__copy">
-          <p class="eyebrow">Afternoon break</p>
-          <h2>Sale now on.<br><em>While sizes last.</em></h2>
-          <a class="btn btn--light" href="https://casaadorah.com/collections/sale" target="_blank" rel="noopener">Shop the sale</a>
-        </div>
-      </div>
-    </article>
-
-    <!-- 06 · EDIT: PALAZZO + PLUS + ESSENTIALS -->
-    <article class="panel edit edit--2" data-chapter="16:30" data-label="After hours edit">
-      <div class="inner">
-        <div class="cat cat--peach">
-          <div class="cat__head"><p class="eyebrow">Two pieces, one decision</p><h3>Palazzo Sets</h3><p class="cat__from">Wide legs, long kimono jackets · KSh 15,500</p></div>
-          <div class="cat__fig">
-            <img class="c1" data-rise="1" src="img/c-palazzo.webp" alt="Onyx kimono palazzo set" loading="lazy">
-            <img class="c2" data-rise="2" src="img/c-palazzo-red.webp" alt="Merlot leaf-print palazzo set" loading="lazy">
-          </div>
-          <ul class="chips"><li><button data-p="palazzo-set-4">Onyx · KSh 15,500</button></li><li><button data-p="palazzo-set-7">Merlot leaf · KSh 15,500</button></li></ul>
-        </div>
-        <div class="cat cat--rose">
-          <div class="cat__head"><p class="eyebrow">Sizes 42 to 48 and up</p><h3>Plus Size</h3><p class="cat__from">Women's &amp; men's plus ranges, cut to fit</p></div>
-          <div class="cat__fig">
-            <img class="c1" data-rise="1" src="img/c-palazzo-green.webp" alt="Emerald brocade palazzo set, sizes 42 to 48" loading="lazy">
-            <img class="c2" data-rise="2" src="img/c-dress-plus.webp" alt="Midnight tiered dress, sizes 42 to 46" loading="lazy">
-          </div>
-          <ul class="chips"><li><button data-p="palazzo-set-6">Palazzo Set · 42–48</button></li><li><button data-p="dress-155">Dress · 42–46</button></li></ul>
-        </div>
-        <div class="cat cat--sage">
-          <div class="cat__head"><p class="eyebrow">The small things</p><h3>Essentials</h3><p class="cat__from">Socks, bags &amp; layers · from KSh 450</p></div>
-          <div class="cat__fig cat__fig--ess">
-            <img class="e1" data-rise="1" src="img/p-bag-tan.webp" alt="Caramel quilted sling bag" loading="lazy">
-            <img class="e2" data-rise="2" src="img/p-socks.webp" alt="Printed everyday socks" loading="lazy">
-            <img class="e3" data-rise="3" src="img/c-poncho.webp" alt="Wine knit poncho" loading="lazy">
-          </div>
-          <ul class="chips"><li><button data-p="men-socks">Socks · KSh 450</button></li><li><button data-p="sling-bag-2">Sling Bag · KSh 6,000</button></li><li><button data-p="ponchos-4">Poncho · KSh 3,500</button></li></ul>
-        </div>
-      </div>
-    </article>
-
-    <!-- 07 · EVENING -->
-    <article class="panel time time--pm" data-chapter="19:30" data-label="Evening out">
-      <div class="inner">
-        <div class="stage">
-          <div class="block block--plum a" data-px="-5"></div>
-          <div class="block block--terra b" data-px="9"></div>
-          <div class="moon" data-px="14" aria-hidden="true"></div>
-          <div class="stamp" data-px="-14" aria-hidden="true">19:30</div>
-          <svg class="skyline" data-seed="19" data-tone="cream" aria-hidden="true"></svg>
-          <div class="model" data-slide>
-            <img src="img/m-evening.webp" alt="Model in a black lace mermaid dress" width="429" height="999">
-            <button class="hot" style="left:50%;top:40%" data-p="dress-161" aria-label="Quick buy: Dress"><i></i></button>
-            <button class="hot" style="left:70%;top:17%" data-p="ponchos-4" data-pair="For the cool walk home" aria-label="Quick buy: Poncho"><i></i></button>
-          </div>
-          <figure class="frame f1" data-px="15">
-            <img src="img/city-dusk.webp" alt="Nairobi skyline lit up at dusk" loading="lazy" width="820" height="512">
-            <figcaption>City lights · 19:14</figcaption>
-          </figure>
-          <figure class="frame f2" data-px="-9">
-            <img src="img/city-night.webp" alt="Trust Mansions and towers at night, Nairobi" loading="lazy" width="820" height="1093">
-            <figcaption>Downtown · 21:02</figcaption>
-          </figure>
-        </div>
-        <div class="copy">
-          <p class="eyebrow"><b>19:30</b> Evening out</p>
-          <h2>Dinner, then<br>one more stop.</h2>
-          <p>Black lace over nude lining, a ruffle down the front and a mermaid hem. Nairobi nights cool down fast, so bring the knit poncho.</p>
-          <ul class="look">
-            <li><button data-p="dress-161">Dress <span>KSh 12,500</span></button></li>
-            <li><button data-p="ponchos-4">Poncho <span>KSh 3,500</span></button></li>
-          </ul>
-          <button class="btn btn--light" data-look="dress-161,ponchos-4">Shop the evening look</button>
-        </div>
-      </div>
-    </article>
-
-    <!-- 08 · FINALE / SHOP -->
-    <article class="panel finale" data-chapter="21:30" data-label="Visit the shop">
-      <div class="inner">
-        <div class="stamp stamp--ghost" data-px="-10" aria-hidden="true">Shop 18</div>
-        <div class="finale__copy">
-          <p class="eyebrow">Tomorrow, try it on in person</p>
-          <h2>Embassy House Annex,<br><em>Shop No. 18.</em></h2>
-          <p>Shop online with delivery to your door, collect your order at a Casa Adorah House, or come in and try the collection on. Call ahead to check a size is in store.</p>
-          <div class="finale__btns">
-            <a class="btn btn--light" href="tel:+254181631799">Call +254 181 631 799</a>
-            <a class="btn btn--ghost" href="https://www.instagram.com/casaadorah" target="_blank" rel="noopener">@casaadorah</a>
-          </div>
-        </div>
-        <ul class="services">
-          <li><b>01</b><span>Delivery to your doorstep</span></li>
-          <li><b>02</b><span>Collect at a Casa Adorah House</span></li>
-          <li><b>03</b><span>Try selected pieces in store</span></li>
-        </ul>
-        <svg class="skyline" data-seed="29" data-tone="cream" aria-hidden="true"></svg>
-      </div>
-    </article>
-
+      <figure class="frame f1 layer" style="--d:1.8" data-cursor="Westlands">
+        <img src="img/city-westlands.webp" alt="Morning traffic and matatus at Westlands stage, Nairobi" loading="lazy" width="820" height="615">
+        <figcaption>Westlands stage · 07:12</figcaption>
+      </figure>
+      <figure class="frame f2 layer" style="--d:2.4" data-cursor="CBD">
+        <img src="img/city-cbd.webp" alt="Tree-lined pavement in Nairobi CBD" loading="lazy" width="820" height="1093">
+        <figcaption>CBD walk · 07:31</figcaption>
+      </figure>
+    </div>
+    <div class="copy">
+      <p class="eyebrow reveal"><b>07:40</b> Morning commute</p>
+      <h2 class="split">Matatu at seven. Boardroom by eight.</h2>
+      <p class="reveal">An emerald trouser suit with a sharp lapel and gold chain detail. It still looks pressed after Waiyaki Way.</p>
+      <ul class="look">
+        <li><button data-p="trouser-suit-4"><span class="look__n">01</span>Trouser Suit <span class="look__p">KSh 13,000</span></button></li>
+        <li><button data-p="sling-bag-2"><span class="look__n">02</span>Sling Bag <span class="look__p">KSh 6,000</span></button></li>
+      </ul>
+      <button class="btn magnet reveal" data-look="trouser-suit-4,sling-bag-2"><span>Shop the morning look</span><i aria-hidden="true">→</i></button>
+    </div>
   </div>
 </section>
 
-<!-- ============ PROMISE (vertical) ============ -->
-<section class="promise">
+<!-- ============ STATEMENT ============ -->
+<section class="sec statement" data-chapter="09:00" data-label="Dressed for the day">
+  <p class="eyebrow reveal">Live beautifully · Shop confidently</p>
+  <h2 class="big" aria-label="Dressed for the day.">
+    <span class="w w1 tex tex--print">Dressed</span>
+    <span class="w w2"><em>for the</em></span>
+    <span class="w w3 tex tex--leaf">day.</span>
+  </h2>
+  <p class="statement__sub reveal">From the first matatu to the last dinner reservation, everything here is in stock and priced in KSh. What you see online is what you'll receive.</p>
+  <div class="badge" aria-hidden="true">
+    <svg viewBox="0 0 120 120"><defs><path id="bc" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs><text><textPath href="#bc">Casa Adorah ✦ Nairobi ✦ Women ✦ Men ✦</textPath></text></svg>
+    <span>KSh</span>
+  </div>
+  <img class="statement__float sf1" src="img/c-blazer-pink.webp" alt="" aria-hidden="true" loading="lazy">
+  <img class="statement__float sf2" src="img/p-bag-tan.webp" alt="" aria-hidden="true" loading="lazy">
+</section>
+
+<!-- ============ THE EDIT 1 ============ -->
+<section class="sec edit" data-chapter="10:30" data-label="The edit">
+  <div class="edit__head">
+    <p class="eyebrow reveal"><b>10:30</b> The edit</p>
+    <h2 class="split">Pieces that work the whole day.</h2>
+  </div>
+  <div class="cats">
+    <article class="cat cat--blush" data-cursor="View">
+      <div class="cat__head"><p class="eyebrow">For her &amp; for him</p><h3>Suits</h3><p class="cat__from">Trouser suits, skirt suits &amp; three-pieces · from KSh 10,000</p></div>
+      <div class="cat__fig">
+        <img class="c1" src="img/c-suit-w.webp" alt="Monochrome swirl trouser suit" loading="lazy">
+        <img class="c2" src="img/c-suit-m.webp" alt="Navy three-piece men's suit" loading="lazy">
+      </div>
+      <ul class="chips"><li><button data-p="trouser-suit-8">Trouser Suit · KSh 10,000</button></li><li><button data-p="suits-men-2">Suits Men · KSh 15,000</button></li></ul>
+      <span class="cat__num">01</span>
+    </article>
+    <article class="cat cat--lilac" data-cursor="View">
+      <div class="cat__head"><p class="eyebrow">Midi, maxi, mermaid</p><h3>Dresses</h3><p class="cat__from">Ninety-plus styles in store · from KSh 4,500</p></div>
+      <div class="cat__fig">
+        <img class="c1" src="img/c-dress-blue.webp" alt="Rose layered maxi dress" loading="lazy">
+        <img class="c2" src="img/c-dress-pink.webp" alt="Merlot peplum maxi dress" loading="lazy">
+      </div>
+      <ul class="chips"><li><button data-p="dress-151">Dress · KSh 10,500</button></li><li><button data-p="dress-159">Dress · KSh 15,500</button></li></ul>
+      <span class="cat__num">02</span>
+    </article>
+    <article class="cat cat--sand" data-cursor="View">
+      <div class="cat__head"><p class="eyebrow">Layer on, layer off</p><h3>Blazers</h3><p class="cat__from">Shawl-collar colour · KSh 5,800</p></div>
+      <div class="cat__fig">
+        <img class="c1" src="img/c-blazer.webp" alt="Teal shawl blazer" loading="lazy">
+        <img class="c2" src="img/c-blazer-pink.webp" alt="Fuchsia shawl blazer" loading="lazy">
+      </div>
+      <ul class="chips"><li><button data-p="blazers-1">Teal · KSh 5,800</button></li><li><button data-p="blazers">Fuchsia · KSh 5,800</button></li></ul>
+      <span class="cat__num">03</span>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 13:00 LUNCH ============ -->
+<section class="sec chapter chapter--noon" id="noon" data-chapter="13:00" data-label="Lunch in town">
+  <div class="chapter__grid">
+    <div class="copy">
+      <p class="eyebrow reveal"><b>13:00</b> Lunch in town</p>
+      <h2 class="split">The lunch that runs a little long.</h2>
+      <p class="reveal">A tangerine-swirl midi with a soft drape and a skirt that moves. Throw the fuchsia blazer over it for the walk back to the office.</p>
+      <ul class="look">
+        <li><button data-p="dress-153"><span class="look__n">01</span>Dress <span class="look__p">KSh 5,500</span></button></li>
+        <li><button data-p="blazers"><span class="look__n">02</span>Blazer <span class="look__p">KSh 5,800</span></button></li>
+      </ul>
+      <button class="btn magnet reveal" data-look="dress-153,blazers"><span>Shop the lunch look</span><i aria-hidden="true">→</i></button>
+    </div>
+    <div class="stage" data-tilt>
+      <div class="block block--jac a layer" style="--d:-0.4"></div>
+      <div class="block block--ochre b layer" style="--d:0.7"></div>
+      <div class="stamp layer" style="--d:-1" aria-hidden="true">13:00</div>
+      <svg class="skyline" data-seed="7" data-tone="cream" aria-hidden="true"></svg>
+      <div class="model layer" style="--d:0.9">
+        <div class="model__in">
+          <img src="img/m-lunch.webp" alt="Model in a tangerine swirl-print midi dress" width="549" height="1018">
+          <button class="hot" style="left:52%;top:46%" data-p="dress-153" aria-label="Quick buy: Dress"><i></i></button>
+          <button class="hot hot--l" style="left:38%;top:24%" data-p="blazers" data-pair="Layer it with" aria-label="Quick buy: Blazer"><i></i></button>
+        </div>
+      </div>
+      <figure class="frame f1 layer" style="--d:1.8" data-cursor="Koinange St">
+        <img src="img/city-cjs.webp" alt="CJ's restaurant on a Nairobi street at midday" loading="lazy" width="820" height="1093">
+        <figcaption>Koinange St · 13:05</figcaption>
+      </figure>
+      <figure class="frame f2 layer" style="--d:2.4" data-cursor="Tom Mboya">
+        <img src="img/city-tommboya.webp" alt="Fish and chips shopfront on Tom Mboya Street" loading="lazy" width="820" height="820">
+        <figcaption>Tom Mboya St · 13:20</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SALE TICKER ============ -->
+<section class="sec sale" data-chapter="15:00" data-label="Afternoon sale">
+  <div class="marquee marquee--big" data-dir="-1"><div class="marquee__run"><span>Sale now on</span><i>✦</i><span class="o">While sizes last</span><i>✦</i><span>Sale now on</span><i>✦</i><span class="o">While sizes last</span><i>✦</i></div></div>
+  <div class="marquee marquee--items" data-dir="1"><div class="marquee__run" id="saleItems"></div></div>
+  <div class="sale__cta">
+    <p class="eyebrow reveal"><b>15:00</b> Afternoon break</p>
+    <a class="btn btn--light magnet" href="https://casaadorah.com/collections/sale" target="_blank" rel="noopener"><span>Shop the sale</span><i aria-hidden="true">↗</i></a>
+  </div>
+</section>
+
+<!-- ============ THE EDIT 2 ============ -->
+<section class="sec edit edit--2" data-chapter="16:30" data-label="After hours edit">
+  <div class="edit__head">
+    <p class="eyebrow reveal"><b>16:30</b> After hours</p>
+    <h2 class="split">Sets, sizes and the small things.</h2>
+  </div>
+  <div class="cats">
+    <article class="cat cat--peach" data-cursor="View">
+      <div class="cat__head"><p class="eyebrow">Two pieces, one decision</p><h3>Palazzo Sets</h3><p class="cat__from">Wide legs, long kimono jackets · KSh 15,500</p></div>
+      <div class="cat__fig">
+        <img class="c1" src="img/c-palazzo.webp" alt="Onyx kimono palazzo set" loading="lazy">
+        <img class="c2" src="img/c-palazzo-red.webp" alt="Merlot leaf-print palazzo set" loading="lazy">
+      </div>
+      <ul class="chips"><li><button data-p="palazzo-set-4">Onyx · KSh 15,500</button></li><li><button data-p="palazzo-set-7">Merlot leaf · KSh 15,500</button></li></ul>
+      <span class="cat__num">04</span>
+    </article>
+    <article class="cat cat--rose" data-cursor="View">
+      <div class="cat__head"><p class="eyebrow">Sizes 42 to 48 and up</p><h3>Plus Size</h3><p class="cat__from">Women's &amp; men's plus ranges, cut to fit</p></div>
+      <div class="cat__fig">
+        <img class="c1" src="img/c-palazzo-green.webp" alt="Emerald brocade palazzo set, sizes 42 to 48" loading="lazy">
+        <img class="c2" src="img/c-dress-plus.webp" alt="Midnight tiered dress, sizes 42 to 46" loading="lazy">
+      </div>
+      <ul class="chips"><li><button data-p="palazzo-set-6">Palazzo Set · 42–48</button></li><li><button data-p="dress-155">Dress · 42–46</button></li></ul>
+      <span class="cat__num">05</span>
+    </article>
+    <article class="cat cat--sage" data-cursor="View">
+      <div class="cat__head"><p class="eyebrow">The small things</p><h3>Essentials</h3><p class="cat__from">Socks, bags &amp; layers · from KSh 450</p></div>
+      <div class="cat__fig cat__fig--ess">
+        <img class="e1" src="img/p-bag-tan.webp" alt="Caramel quilted sling bag" loading="lazy">
+        <img class="e2" src="img/p-socks.webp" alt="Printed everyday socks" loading="lazy">
+        <img class="e3" src="img/c-poncho.webp" alt="Wine knit poncho" loading="lazy">
+      </div>
+      <ul class="chips"><li><button data-p="men-socks">Socks · KSh 450</button></li><li><button data-p="sling-bag-2">Sling Bag · KSh 6,000</button></li><li><button data-p="ponchos-4">Poncho · KSh 3,500</button></li></ul>
+      <span class="cat__num">06</span>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 19:30 EVENING ============ -->
+<section class="sec chapter chapter--pm" id="pm" data-chapter="19:30" data-label="Evening out">
+  <div class="stars" aria-hidden="true"></div>
+  <div class="chapter__grid">
+    <div class="stage" data-tilt>
+      <div class="block block--plum a layer" style="--d:-0.4"></div>
+      <div class="block block--terra b layer" style="--d:0.7"></div>
+      <div class="moon layer" style="--d:1.4" aria-hidden="true"></div>
+      <div class="stamp layer" style="--d:-1" aria-hidden="true">19:30</div>
+      <svg class="skyline" data-seed="19" data-tone="cream" aria-hidden="true"></svg>
+      <div class="model layer" style="--d:0.9">
+        <div class="model__in">
+          <img src="img/m-evening.webp" alt="Model in a black lace mermaid dress" width="429" height="999">
+          <button class="hot" style="left:50%;top:40%" data-p="dress-161" aria-label="Quick buy: Dress"><i></i></button>
+          <button class="hot hot--l" style="left:70%;top:17%" data-p="ponchos-4" data-pair="For the cool walk home" aria-label="Quick buy: Poncho"><i></i></button>
+        </div>
+      </div>
+      <figure class="frame f1 layer" style="--d:1.8" data-cursor="Dusk">
+        <img src="img/city-dusk.webp" alt="Nairobi skyline lit up at dusk" loading="lazy" width="820" height="512">
+        <figcaption>City lights · 19:14</figcaption>
+      </figure>
+      <figure class="frame f2 layer" style="--d:2.4" data-cursor="Downtown">
+        <img src="img/city-night.webp" alt="Trust Mansions and towers at night, Nairobi" loading="lazy" width="820" height="1093">
+        <figcaption>Downtown · 21:02</figcaption>
+      </figure>
+    </div>
+    <div class="copy">
+      <p class="eyebrow reveal"><b>19:30</b> Evening out</p>
+      <h2 class="split">Dinner, then one more stop.</h2>
+      <p class="reveal">Black lace over nude lining, a ruffle down the front and a mermaid hem. Nairobi nights cool down fast, so bring the knit poncho.</p>
+      <ul class="look">
+        <li><button data-p="dress-161"><span class="look__n">01</span>Dress <span class="look__p">KSh 12,500</span></button></li>
+        <li><button data-p="ponchos-4"><span class="look__n">02</span>Poncho <span class="look__p">KSh 3,500</span></button></li>
+      </ul>
+      <button class="btn btn--light magnet reveal" data-look="dress-161,ponchos-4"><span>Shop the evening look</span><i aria-hidden="true">→</i></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINALE / SHOP ============ -->
+<section class="sec finale" id="visit" data-chapter="21:30" data-label="Visit the shop">
+  <div class="finale__stamp" aria-hidden="true">Shop 18</div>
+  <div class="finale__grid">
+    <div class="finale__copy">
+      <p class="eyebrow reveal">Tomorrow, try it on in person</p>
+      <h2 class="split">Embassy House Annex, <em>Shop No. 18.</em></h2>
+      <p class="reveal">Shop online with delivery to your door, collect your order at a Casa Adorah House, or come in and try the collection on. Call ahead to check a size is in store.</p>
+      <div class="finale__btns reveal">
+        <a class="btn btn--light magnet" href="tel:+254181631799"><span>Call +254 181 631 799</span><i aria-hidden="true">→</i></a>
+        <a class="btn btn--ghost magnet" href="https://www.instagram.com/casaadorah" target="_blank" rel="noopener"><span>@casaadorah</span><i aria-hidden="true">↗</i></a>
+      </div>
+    </div>
+    <ul class="services">
+      <li><b>01</b><span>Delivery to your doorstep</span><i aria-hidden="true">→</i></li>
+      <li><b>02</b><span>Collect at a Casa Adorah House</span><i aria-hidden="true">→</i></li>
+      <li><b>03</b><span>Try selected pieces in store</span><i aria-hidden="true">→</i></li>
+    </ul>
+  </div>
+  <svg class="skyline skyline--finale" data-seed="29" data-tone="cream" aria-hidden="true"></svg>
+</section>
+
+<!-- ============ PROMISE ============ -->
+<section class="sec promise">
   <div class="wrap">
-    <p class="eyebrow">The Casa promise</p>
-    <h2>What you see online<br>is what you'll <em>receive.</em></h2>
+    <p class="eyebrow reveal">The Casa promise</p>
+    <h2 class="split">What you see online is what you'll <em>receive.</em></h2>
     <div class="pillars">
       <div class="pillar"><span>01</span><h3>Trust</h3><p>Real photos and honest prices in KSh, with no surprises at checkout.</p></div>
       <div class="pillar"><span>02</span><h3>Quality</h3><p>Fabrics and finishes chosen to last more than one season.</p></div>
@@ -364,7 +396,7 @@
     </div>
     <button class="cart__x" id="cartClose" aria-label="Close bag">×</button>
   </div>
-  <div class="cart__clock"><span id="cartMoment">07:40 · Morning commute</span><span>Shop closes tonight, your bag doesn't.</span></div>
+  <div class="cart__clock"><span id="cartMoment">06:30 · Good morning</span><span>Shop closes tonight, your bag doesn't.</span></div>
   <ul class="cart__items" id="cartItems"></ul>
   <div class="cart__empty" id="cartEmpty">
     <p class="cart__emptyT">Your bag is empty.</p>
@@ -377,7 +409,7 @@
   <div class="cart__foot">
     <div class="cart__row"><span>Subtotal</span><strong id="cartSub">KSh 0</strong></div>
     <p class="cart__note">Delivery to your door or collection at a Casa Adorah House is chosen at checkout.</p>
-    <a class="btn cart__go" id="cartGo" href="https://casaadorah.com/cart" target="_blank" rel="noopener">Checkout securely</a>
+    <a class="btn cart__go" id="cartGo" href="https://casaadorah.com/cart" target="_blank" rel="noopener"><span>Checkout securely</span><i aria-hidden="true">→</i></a>
     <a class="cart__call" href="tel:+254181631799">Or call the shop: +254 181 631 799</a>
   </div>
 </aside>
@@ -387,6 +419,7 @@
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
