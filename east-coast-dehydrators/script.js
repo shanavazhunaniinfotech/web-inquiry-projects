@@ -220,5 +220,122 @@
     cart = []; render();
   });
 
+  /* ---------- Who we work with: expanding panels ---------- */
+  var panels = $$('.panel');
+  function activate(p) {
+    panels.forEach(function (x) { var on = x === p; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); });
+  }
+  panels.forEach(function (p) {
+    p.addEventListener('click', function () { activate(p); });
+    p.addEventListener('focus', function () { activate(p); });
+    p.addEventListener('mouseenter', function () { if (window.matchMedia('(hover: hover) and (min-width: 901px)').matches) activate(p); });
+    p.addEventListener('keydown', function (e) {
+      var i = panels.indexOf(p);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); panels[(i + 1) % panels.length].focus(); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); panels[(i - 1 + panels.length) % panels.length].focus(); }
+    });
+  });
+
+  /* ---------- Science: fresh vs dried toggle ---------- */
+  var meter = $('.sci-meter');
+  if (meter) {
+    var STATES = {
+      fresh: { pct: '~90%', life: 'Days', store: 'Refrigerated', ship: 'Heavy' },
+      dried: { pct: '<10%', life: 'Months', store: 'Pantry-stable', ship: 'Up to 90% lighter' }
+    };
+    var setSci = function (k) {
+      meter.dataset.state = k;
+      meter.closest('.sci-visual').classList.toggle('is-dried', k === 'dried');
+      $$('[data-sci]', meter).forEach(function (b) { b.classList.toggle('is-on', b.dataset.sci === k); });
+      $('#sciPct').textContent = STATES[k].pct;
+      $('#sciLife').textContent = STATES[k].life;
+      $('#sciStore').textContent = STATES[k].store;
+      $('#sciShip').textContent = STATES[k].ship;
+    };
+    $$('[data-sci]', meter).forEach(function (b) { b.addEventListener('click', function () { setSci(b.dataset.sci); auto = false; }); });
+    // Auto-play the transformation once when it scrolls into view
+    var auto = true;
+    new IntersectionObserver(function (en, obs) {
+      if (en[0].isIntersecting) { obs.disconnect(); setTimeout(function () { if (auto) setSci('dried'); }, 1200); }
+    }, { threshold: 0.6 }).observe(meter);
+  }
+
+  /* ---------- Reviews slider: drag, arrows, progress ---------- */
+  var track = $('#reviewsTrack');
+  if (track) {
+    var bar = $('#reviewsBar'), prevB = $('[data-rnav="-1"]'), nextB = $('[data-rnav="1"]');
+    var cursor = $('.drag-cursor');
+    var syncBar = function () {
+      var max = track.scrollWidth - track.clientWidth;
+      var ratio = track.clientWidth / track.scrollWidth;
+      var p = max > 0 ? track.scrollLeft / max : 0;
+      bar.style.width = (ratio * 100) + '%';
+      bar.style.transform = 'translateX(' + (p * (1 / ratio - 1) * 100) + '%)';
+      prevB.disabled = track.scrollLeft < 5;
+      nextB.disabled = track.scrollLeft > max - 5;
+    };
+    track.addEventListener('scroll', syncBar, { passive: true });
+    window.addEventListener('resize', syncBar);
+    syncBar();
+
+    var step = function () { var c = $('.rcard', track); return c ? c.offsetWidth + 22 : 400; };
+    $$('[data-rnav]').forEach(function (b) {
+      b.addEventListener('click', function () { track.scrollBy({ left: step() * +b.dataset.rnav, behavior: 'smooth' }); });
+    });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') track.scrollBy({ left: step(), behavior: 'smooth' });
+      if (e.key === 'ArrowLeft') track.scrollBy({ left: -step(), behavior: 'smooth' });
+    });
+
+    var dragging = false, moved = false, startX = 0, startL = 0, lastX = 0, vel = 0, raf;
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse') return; // touch uses native scrolling
+      dragging = true; moved = false; startX = lastX = e.clientX; startL = track.scrollLeft; vel = 0;
+      cancelAnimationFrame(raf);
+      track.classList.add('is-dragging'); cursor.classList.add('down');
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (cursor) { cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px'; }
+      if (!dragging) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      vel = e.clientX - lastX; lastX = e.clientX;
+      track.scrollLeft = startL - dx;
+    });
+    window.addEventListener('pointerup', function () {
+      if (!dragging) return;
+      dragging = false; cursor.classList.remove('down');
+      // momentum, then let scroll-snap settle
+      var v = vel * 1.6;
+      (function glide() {
+        if (Math.abs(v) < 0.6) { track.classList.remove('is-dragging'); return; }
+        track.scrollLeft -= v; v *= 0.92; raf = requestAnimationFrame(glide);
+      })();
+    });
+    track.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+    track.addEventListener('mouseenter', function () { cursor.classList.add('show'); });
+    track.addEventListener('mouseleave', function () { cursor.classList.remove('show'); });
+  }
+
+  /* ---------- All reviews modal ---------- */
+  var modal = $('#reviewsModal');
+  if (modal && track) {
+    $('#rmodalGrid').innerHTML = $$('.rcard', track).map(function (c) { return c.outerHTML; }).join('');
+    var openM = function () { modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('modal-open'); setTimeout(function () { $('.cart__close', modal).focus(); }, 300); };
+    var closeM = function () { modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('modal-open'); };
+    $$('[data-open-reviews]').forEach(function (b) { b.addEventListener('click', openM); });
+    $$('[data-close-reviews]', modal).forEach(function (b) { b.addEventListener('click', closeM); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeM(); });
+  }
+
+  /* ---------- Footer newsletter (prototype) ---------- */
+  var news = $('#newsForm');
+  if (news) news.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = news.email;
+    if (!/^\S+@\S+\.\S+$/.test(f.value)) { f.focus(); news.style.borderColor = '#e5753a'; return; }
+    news.classList.add('done'); f.value = '✓ You’re on the list'; f.disabled = true; news.style.borderColor = '';
+  });
+
   $('#year').textContent = new Date().getFullYear();
 })();
