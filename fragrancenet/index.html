@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FragranceNet — Designer Fragrance, Told in Scent</title>
+<meta name="description" content="Homepage concept for FragranceNet: four cinematic scent chapters, a note-orb Fragrance Finder and authentic designer fragrance at up to 80% off.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="mist" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- Announcement -->
+<div class="announce">
+  <div class="announce__track">
+    <span>100% authentic designer fragrance</span><i>✦</i>
+    <span>Up to 80% off retail, every day</span><i>✦</i>
+    <span>Free U.S. shipping on orders over $59</span><i>✦</i>
+    <span>Holiday gift sets now in</span><i>✦</i>
+    <span>100% authentic designer fragrance</span><i>✦</i>
+    <span>Up to 80% off retail, every day</span><i>✦</i>
+    <span>Free U.S. shipping on orders over $59</span><i>✦</i>
+    <span>Holiday gift sets now in</span><i>✦</i>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="hdr" id="hdr">
+  <a href="#top" class="logo" aria-label="FragranceNet home">Fragrance<em>Net</em></a>
+  <nav class="nav" aria-label="Main">
+    <a href="#finder">Finder</a>
+    <a href="#ch-citrus">Chapters</a>
+    <a href="#brands">Brands</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#gifts">Gift sets</a>
+  </nav>
+  <div class="hdr__tools">
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <input type="search" placeholder="Search 1,500+ brands" aria-label="Search fragrances">
+    </label>
+    <button class="icon-btn" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+    <button class="icon-btn cart-btn" id="cartBtn" aria-label="Open cart">
+      <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 13H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <b class="cart-count" id="cartCount">0</b>
+    </button>
+    <button class="icon-btn burger" id="burger" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO: Fragrance Finder -->
+<section class="finder" id="finder">
+  <div class="finder__glow" aria-hidden="true"></div>
+  <div class="finder__intro">
+    <p class="eyebrow"><span class="dot"></span>The Fragrance Finder</p>
+    <h1 class="display">Find your signature<br><em>by scent alone.</em></h1>
+    <p class="lede">Tap the notes that pull you in. We'll search thousands of authentic designer bottles, at up to 80% off retail, and pour out your match.</p>
+    <div class="steps" id="steps" aria-label="Quiz progress">
+      <span class="on">01 Notes</span><span>02 Moment</span><span>03 For</span><span>04 Match</span>
+    </div>
+  </div>
+
+  <div class="orbit" id="orbit" aria-live="polite">
+    <div class="orbit__q" id="orbitQ">Which notes pull you in? <small>Choose up to three</small></div>
+    <div class="orbs" id="orbs"></div>
+    <div class="orbit__actions">
+      <button class="btn btn--ghost" id="qBack" hidden>Back</button>
+      <button class="btn btn--gold" id="qNext" disabled>Continue <span>→</span></button>
+    </div>
+    <div class="result" id="result" hidden></div>
+  </div>
+
+  <a class="scroll-cue" href="#ch-citrus"><span>Or wander the four chapters</span><i></i></a>
+</section>
+
+<!-- Trust bar -->
+<section class="trust" aria-label="Why FragranceNet">
+  <div class="trust__item"><b>100%</b><span>Authentic, sourced direct</span></div>
+  <div class="trust__item"><b>80%</b><span>Off retail, up to, every day</span></div>
+  <div class="trust__item"><b>$59</b><span>Free U.S. shipping threshold</span></div>
+  <div class="trust__item"><b>1,500+</b><span>Designer &amp; niche houses</span></div>
+</section>
+
+<!-- CHAPTERS -->
+<div id="chapters"></div>
+
+<!-- BRAND DRUM -->
+<section class="brands sec" id="brands">
+  <div class="brands__copy">
+    <p class="eyebrow"><span class="dot"></span>The House Drum</p>
+    <h2 class="display">Every great house,<br><em>one turn away.</em></h2>
+    <p class="lede">Spin through the maisons. Drag it, tap a name or use the arrows; the house facing you opens its best sellers.</p>
+    <div class="drum-ctrl">
+      <button class="round-btn" id="drumUp" aria-label="Previous brand">↑</button>
+      <button class="round-btn" id="drumDown" aria-label="Next brand">↓</button>
+      <span class="drum-idx" id="drumIdx">01 / 10</span>
+    </div>
+  </div>
+  <div class="drum-stage" id="drumStage">
+    <div class="drum" id="drum"></div>
+    <div class="drum-lens" aria-hidden="true"></div>
+  </div>
+  <div class="brand-panel" id="brandPanel"></div>
+</section>
+
+<!-- GIFT SETS -->
+<section class="gifts sec" id="gifts">
+  <div class="sec-head">
+    <p class="eyebrow"><span class="dot"></span>Gifting season</p>
+    <h2 class="display">Sets that arrive<br><em>already wrapped in wonder.</em></h2>
+  </div>
+  <div class="gift-grid" id="giftGrid"></div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews sec" id="reviews">
+  <div class="sec-head sec-head--center">
+    <p class="eyebrow"><span class="dot"></span>Overheard at the vanity</p>
+    <h2 class="display">Notes from <em>our noses.</em></h2>
+    <div class="rating"><span class="stars">★★★★★</span><b>4.8</b><span>average across verified orders</span></div>
+  </div>
+  <div class="bubble-field" id="bubbleField"></div>
+  <p class="concept-note">Sample reviews shown for design concept. Live site pulls verified reviews.</p>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="club sec">
+  <div class="club__card">
+    <div class="club__bottle" id="clubBottle"></div>
+    <div>
+      <p class="eyebrow"><span class="dot"></span>The Scent Letter</p>
+      <h2 class="display">An extra 15% off<br><em>your first bottle.</em></h2>
+      <p class="lede">Weekly drops, restocks and the occasional rare find, before anyone else smells it.</p>
+      <form class="club__form" id="clubForm">
+        <input type="email" required placeholder="Your email address" aria-label="Email address">
+        <button class="btn btn--gold" type="submit">Join</button>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="ftr">
+  <div class="ftr__top">
+    <a href="#top" class="logo logo--lg">Fragrance<em>Net</em></a>
+    <div class="ftr__cols">
+      <div><h4>Shop</h4><a href="#">Women</a><a href="#">Men</a><a href="#">Niche</a><a href="#">Gift sets</a><a href="#">Skincare</a></div>
+      <div><h4>Help</h4><a href="#">Track order</a><a href="#">Shipping</a><a href="#">Returns</a><a href="#">Authenticity</a></div>
+      <div><h4>Company</h4><a href="#">About</a><a href="#">Rewards</a><a href="#">Affiliates</a><a href="#">Contact</a></div>
+    </div>
+  </div>
+  <div class="ftr__bottom">
+    <span>© 2026 FragranceNet, Inc. · Homepage design concept</span>
+    <span class="pay"><i>VISA</i><i>MC</i><i>AMEX</i><i>PayPal</i><i>Apple Pay</i></span>
+  </div>
+</footer>
+
+<!-- SIDE CART -->
+<div class="scrim" id="scrim"></div>
+<aside class="cart" id="cart" aria-label="Shopping cart" aria-hidden="true">
+  <div class="cart__head">
+    <div>
+      <p class="eyebrow"><span class="dot"></span>Your vanity</p>
+      <h3><span id="cartItemsLabel">0 bottles</span></h3>
+    </div>
+    <button class="icon-btn" id="cartClose" aria-label="Close cart"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="ship">
+    <p id="shipMsg">Add <b>$59.00</b> for free shipping</p>
+    <div class="ship__bar"><i id="shipBar"></i><span class="ship__drop" id="shipDrop"></span></div>
+    <div class="ship__tiers"><span>Free shipping · $59</span><span>Free gift sample · $99</span></div>
+  </div>
+  <div class="cart__body" id="cartBody"></div>
+  <div class="upsell">
+    <div class="upsell__head"><h4>Complete the ritual</h4><div><button class="mini-arrow" data-up="-1" aria-label="Previous">‹</button><button class="mini-arrow" data-up="1" aria-label="Next">›</button></div></div>
+    <div class="upsell__rail" id="upsellRail"></div>
+  </div>
+  <div class="cart__foot">
+    <label class="wrap-opt"><input type="checkbox" id="giftWrap"><span>Add signature gift wrap <b>+$4.99</b></span></label>
+    <div class="totals">
+      <div><span>Retail value</span><s id="retailTotal">$0.00</s></div>
+      <div class="save"><span>You save</span><b id="saveTotal">$0.00</b></div>
+      <div class="grand"><span>Subtotal</span><b id="subTotal">$0.00</b></div>
+    </div>
+    <button class="btn btn--gold btn--block" id="checkoutBtn">Checkout securely <span>→</span></button>
+    <div class="express"><span>Apple Pay</span><span>PayPal</span><span>Shop Pay</span></div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="#finder">Fragrance Finder</a><a href="#ch-citrus">Citrus</a><a href="#ch-oud">Oud &amp; Amber</a><a href="#ch-floral">Floral</a><a href="#ch-fresh">Fresh &amp; Clean</a><a href="#brands">Brands</a><a href="#reviews">Reviews</a>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
