@@ -128,7 +128,7 @@
     else if (t.dataset.remove) setQty(t.dataset.remove, 0);
     else if (t.dataset.ups) { t.classList.add("is-added"); t.textContent = "Added ✓"; setTimeout(function () { add(t.dataset.ups); toast("Added to your routine"); }, 350); }
     else if (t.hasAttribute("data-upgrade-btn")) { add("ninety"); toast("Upgraded — you’re saving 48%"); }
-    else if (t.hasAttribute("data-quick-add")) add(t.dataset.quickAdd);
+    else if (t.hasAttribute("data-quick-add")) { add(t.dataset.quickAdd); if (t.hasAttribute("data-open-cart")) openCart(); }
   });
 
   /* ---------------- Open / close cart ---------------- */
@@ -186,37 +186,118 @@
   });
   $$("[data-mobile-nav] a").forEach(function (a) { a.addEventListener("click", function () { header.classList.remove("menu-open"); menuBtn.setAttribute("aria-expanded", "false"); }); });
 
-  /* ---------------- Reviews slider ---------------- */
-  var slider = $("[data-slider]");
-  if (slider) {
-    var track = $("[data-track]", slider), slides = track.children, dots = $("[data-dots]", slider), i = 0, timer;
-    for (var k = 0; k < slides.length; k++) {
-      var b = document.createElement("button"); b.setAttribute("aria-label", "Review " + (k + 1));
-      (function (n) { b.addEventListener("click", function () { go(n); }); })(k);
-      dots.appendChild(b);
+
+  /* ---------------- Formula explorer ---------------- */
+  var LAB = [
+    { role: "Nitric oxide pathway · 1", name: "Beetroot Extract 10:1", stat: "3,500", unit: "mg", label: "whole-beetroot equivalent",
+      desc: "A concentrated 10:1 extract delivering natural dietary nitrates — the equivalent of 3,500mg of whole beetroot in every serving.",
+      facts: ["350mg extract per serving", "10:1 concentration", "Natural dietary nitrates"] },
+    { role: "Nitric oxide pathway · 2", name: "L-Citrulline", stat: "800", unit: "mg", label: "per daily serving",
+      desc: "A popular amino acid in performance-focused formulas — included at a meaningful 800mg, not a token sprinkle for the label.",
+      facts: ["800mg per serving", "Works alongside L-Arginine", "Stimulant free"] },
+    { role: "Nitric oxide pathway · 3", name: "L-Arginine", stat: "800", unit: "mg", label: "per daily serving",
+      desc: "Paired with L-Citrulline so the two amino acids work as a team — the third route in our triple nitric-oxide stack.",
+      facts: ["800mg per serving", "Completes the triple NO stack", "In a plant-based capsule"] },
+    { role: "Energy · active forms", name: "Vitamin B6 & B12", stat: "2000", unit: "% NRV", label: "B12 as methylcobalamin",
+      desc: "Pyridoxal-5'-phosphate and methylcobalamin — the active forms your body can use. Both contribute to normal energy-yielding metabolism and the reduction of tiredness and fatigue.*",
+      facts: ["B6 · 5mg · 357% NRV", "B12 · 50µg · 2000% NRV", "Verified UK health claims"] },
+    { role: "Absorption", name: "Black Pepper Extract", stat: "95", unit: "%", label: "standardised piperine",
+      desc: "A premium black pepper extract standardised to 95% piperine — included to help your body absorb the formula. Most supplements skip this step.",
+      facts: ["5mg per serving", "95% piperine", "Helps absorption"] }
+  ];
+  var lab = $("[data-lab]");
+  if (lab) {
+    var li = 0, labTimer, labInView = false;
+    var tabs = $$(".lab__tabs button", lab), detail = $(".lab__detail", lab);
+    var showLab = function (n, user) {
+      li = (n + LAB.length) % LAB.length;
+      var d = LAB[li];
+      tabs.forEach(function (b, k) { b.classList.toggle("is-active", k === li); b.setAttribute("aria-selected", k === li); });
+      $("[data-lab-role]").textContent = d.role;
+      $("[data-lab-name]").textContent = d.name;
+      $("[data-lab-desc]").textContent = d.desc;
+      $("[data-lab-facts]").innerHTML = d.facts.map(function (f) { return "<li>" + f + "</li>"; }).join("");
+      $("[data-lab-stat]").innerHTML = d.stat + "<small>" + d.unit + "</small>";
+      $("[data-lab-statlabel]").textContent = d.label;
+      $("[data-lab-idx]").textContent = "0" + (li + 1);
+      $("[data-lab-ring]").style.strokeDashoffset = 100 - (li + 1) * 20;
+      detail.classList.remove("lab__swap"); void detail.offsetWidth; detail.classList.add("lab__swap");
+      if (user) lab.classList.add("is-paused");
+      clearTimeout(labTimer);
+      if (!lab.classList.contains("is-paused") && labInView) labTimer = setTimeout(function () { showLab(li + 1); }, 6000);
+    };
+    tabs.forEach(function (b, k) { b.addEventListener("click", function () { showLab(k, true); }); });
+    $("[data-lab-prev]").addEventListener("click", function () { showLab(li - 1, true); });
+    $("[data-lab-next]").addEventListener("click", function () { showLab(li + 1, true); });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) {
+        labInView = en[0].isIntersecting;
+        if (labInView) showLab(li); else clearTimeout(labTimer);
+      }, { threshold: 0.35 }).observe(lab);
     }
-    function go(n) {
-      i = (n + slides.length) % slides.length;
-      track.style.transform = "translateX(-" + i * 100 + "%)";
-      $$("button", dots).forEach(function (d, j) { d.classList.toggle("is-active", j === i); });
-      clearInterval(timer); timer = setInterval(function () { go(i + 1); }, 6500);
-    }
-    $("[data-prev]", slider).addEventListener("click", function () { go(i - 1); });
-    $("[data-next]", slider).addEventListener("click", function () { go(i + 1); });
-    var sx = 0;
-    track.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
-    track.addEventListener("touchend", function (e) { var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); });
-    go(0);
   }
+
+  /* ---------------- Journey dial ---------------- */
+  var jr = $("[data-journey]");
+  if (jr) {
+    var PH = [
+      { max: 10, title: "The Foundation", text: "Your body starts receiving the active forms of B6 and B12 it needs to support normal energy metabolism. Most men notice mornings feeling a little easier.*",
+        list: ["Energy metabolism supported from day one", "Tiredness and fatigue start to reduce*", "One simple daily habit established"] },
+      { max: 45, title: "Building Momentum", text: "With consistent use, Beetroot, L-Citrulline and L-Arginine are supporting your body’s own nitric oxide pathways. Many men find stamina and recovery start to feel different.*",
+        list: ["Nitric oxide pathways being supported", "Your routine feels established", "Recovery may start to feel different*"] },
+      { max: 90, title: "The TROFILAB Effect", text: "This is where it clicks. Consistent energy. Real vitality. Feeling like yourself again — every single day.*",
+        list: ["Sustained energy all day*", "Vitality in every area of life", "Confidence that comes from within"] }
+    ];
+    var range = $("[data-jr-range]"), dayEl = $("[data-jr-day]"), ring = $("[data-jr-ring]");
+    var phaseBtns = $$("[data-jr-go]"), panel = $("[data-jr-panel]"), curPh = -1, anim;
+    var setDay = function (d) {
+      d = Math.max(1, Math.min(90, Math.round(d)));
+      range.value = d;
+      range.style.setProperty("--p", ((d - 1) / 89 * 100) + "%");
+      dayEl.textContent = d < 10 ? "0" + d : d;
+      ring.style.strokeDashoffset = 100 - d / 90 * 100;
+      var p = d <= PH[0].max ? 0 : d <= PH[1].max ? 1 : 2;
+      if (p !== curPh) {
+        curPh = p;
+        phaseBtns.forEach(function (b, k) { b.classList.toggle("is-active", k === p); });
+        $("[data-jr-title]").textContent = PH[p].title;
+        $("[data-jr-text]").textContent = PH[p].text;
+        $("[data-jr-list]").innerHTML = PH[p].list.map(function (x) { return "<li>" + x + "</li>"; }).join("");
+        panel.classList.remove("lab__swap"); void panel.offsetWidth; panel.classList.add("lab__swap");
+      }
+    };
+    var animateTo = function (target) {
+      cancelAnimationFrame(anim);
+      var from = +range.value, t0 = null;
+      var step = function (ts) {
+        if (!t0) t0 = ts;
+        var k = Math.min(1, (ts - t0) / 700), e = 1 - Math.pow(1 - k, 3);
+        setDay(from + (target - from) * e);
+        if (k < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    };
+    range.addEventListener("input", function () { cancelAnimationFrame(anim); setDay(+range.value); });
+    phaseBtns.forEach(function (b) { b.addEventListener("click", function () { animateTo(+b.dataset.jrGo); }); });
+    setDay(1);
+    if ("IntersectionObserver" in window) {
+      var jio = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { animateTo(7); jio.disconnect(); } }, { threshold: 0.4 });
+      jio.observe(jr);
+    } else setDay(7);
+  }
+
+  /* ---------------- Back to top ---------------- */
+  var topBtn = $("[data-top]");
+  if (topBtn) topBtn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); });
 
   /* ---------------- Reveal on scroll ---------------- */
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
     }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    $$(".reveal, .timeline").forEach(function (el, n) { el.style.transitionDelay = (n % 4) * 70 + "ms"; io.observe(el); });
+    $$(".reveal").forEach(function (el, n) { el.style.transitionDelay = (n % 4) * 70 + "ms"; io.observe(el); });
   } else {
-    $$(".reveal, .timeline").forEach(function (el) { el.classList.add("is-in"); });
+    $$(".reveal").forEach(function (el) { el.classList.add("is-in"); });
   }
 
   /* ---------------- Newsletter ---------------- */
