@@ -570,7 +570,7 @@
     }
   }
   function initFin() {
-    var sec = $("#finance"); if (!sec) return;
+    var sec = $("#finance"); if (!sec || !$("[data-fin-tabs]")) return;
     sec.addEventListener("click", function (e) {
       var b = e.target.closest("[data-ftab]"); if (b) { fIdx = +b.getAttribute("data-ftab"); renderFin(); return; }
       var m = e.target.closest("[data-cm]"); if (m) { calcM = +m.getAttribute("data-cm"); renderCalc(); }
@@ -578,6 +578,19 @@
     var r = $("[data-calc-sum]");
     setRangeFill(r);
     r.addEventListener("input", function () { calcSum = +r.value; setRangeFill(r); renderCalc(); });
+  }
+
+  /* V2: three payment option cards */
+  function renderFinCards() {
+    var box = $("[data-fin-cards]"); if (!box) return;
+    var t = T[lang];
+    box.innerHTML = FIN.map(function (f) {
+      var c = L(f);
+      return '<article class="fcard"><div class="fcard__img" style="background:' + (f.ibg || "#1d2552") + '"><img src="' + f.img + '" alt="' + c.t + '" loading="lazy"></div>' +
+        '<div class="fcard__body"><div class="fcard__top"><span class="fcard__logo" style="background:' + f.bg + '">' + f.logo + "</span><small>" + c.s + "</small></div><h3>" + c.t + "</h3><p>" + c.d + "</p>" +
+        '<p class="fdocs__lbl">' + t.docs + '</p><div class="fdocs">' + c.docs.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" +
+        '<button class="btn btn--ink btn--block" data-open-modal><span>' + t.fin + '</span><svg class="ic"><use href="#i-arrow"/></svg></button></div></article>';
+    }).join("");
   }
 
   /* =======================================================
@@ -719,10 +732,12 @@
       if (fqCat !== "all" && o.f.c !== fqCat) return false;
       return !q || (c.q + " " + c.a + " " + (c.l || []).join(" ")).toLowerCase().indexOf(q) > -1;
     });
-    list.innerHTML = items.map(function (o, k) {
+    var html = items.map(function (o, k) {
       var c = L(o.f), open = o.i === fqOpen || (q && k === 0);
       return '<div class="fq' + (open ? " is-open" : "") + '"><button class="fq__q" data-fq="' + o.i + '" aria-expanded="' + open + '"><span class="fq__n">' + (k + 1 < 10 ? "0" : "") + (k + 1) + "</span><span>" + hl(c.q) + '</span><span class="fq__ic"><svg class="ic"><use href="#i-plus"/></svg></span></button><div class="fq__a"><div><p>' + hl(c.a) + "</p>" + (c.l ? "<ul>" + c.l.map(function (x) { return "<li>" + hl(x) + "</li>"; }).join("") + "</ul>" : "") + "</div></div></div>";
-    }).join("");
+    });
+    var hf = Math.ceil(html.length / 2);
+    list.innerHTML = html.length ? '<div class="fqcol">' + html.slice(0, hf).join("") + '</div><div class="fqcol">' + html.slice(hf).join("") + "</div>" : "";
     $("[data-faq-none]").hidden = items.length > 0;
   }
   function initFaq() {
@@ -1014,7 +1029,7 @@
      INIT
      ======================================================= */
   function renderAll() {
-    renderCfg(); renderCart(); renderKit(); renderProcList(); renderProcPanel(); renderCase(); renderFin(); renderReviews(); renderFaq(); renderBlog(); renderOpen();
+    renderCfg(); renderCart(); renderKit(); renderProcList(); renderProcPanel(); renderCase(); renderFin(); renderFinCards(); renderReviews(); renderFaq(); renderBlog(); renderOpen();
   }
   initCfg(); initProc(); initCase(); initFin(); initKit(); initReviews(); initFaq();
   var qs = (location.search.match(/[?&]lang=(en|uk|ua)/) || [])[1];
