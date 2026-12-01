@@ -213,6 +213,11 @@
     ...LINES.hooks.range.map(([n, ill]) => ({ id: slug(n), n, line: 'hooks', soon: true, ill })),
     ...['spline', 'flat', 'smooth', 'tool', 'bugseal', 'clips', 'spring'].map(f => ({ id: f, fam: f }))
   ].map(p => { const fi = FAMINFO[p.fam] || {}; return Object.assign({ n: fi.n, line: fi.line, img: fi.imgs && fi.imgs[0] }, p); });
+  /* products with their own photos (from Nick) */
+  const PEXTRA = {
+    'custom-cut-sleeves': { img: 'p-cut-sleeves-1', imgs: ['p-cut-sleeves-1', 'p-cut-sleeves-2'], d: 'Poly netting sleeves pre-cut to the length you need, ready to slide straight over your parts. No cutting on your line. Tell us the stretch range, cut length and quantity, and we\'ll quote.' }
+  };
+  PRODUCTS.forEach(p => { if (PEXTRA[p.id]) Object.assign(p, PEXTRA[p.id]); });
   const PBY = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
   const purl = id => B + 'product/?id=' + id;
   const pItems = p => p.soon || !p.fam ? [] : (['pet', 'glass', 'paper', 'dots'].includes(p.fam) ? singles(p.fam) : famAll(p.fam).filter(x => x.k !== 'Case')).sort((a, b) => num(a.s) - num(b.s));

@@ -17,7 +17,7 @@
     const badge = p.soon ? '<span class="req-b">On request</span>' : inStock ? '<span class="gc__in">In stock</span>' : '<span class="req-b">Contact us</span>';
     return `<article class="gc" data-soon="${p.soon ? 1 : 0}"><a class="gc__m" href="${purl(p.id)}">${badge}${visual(p)}</a><div class="gc__b"><small>${lineName(p.line)}</small><h3><a href="${purl(p.id)}">${p.n}</a></h3>
       <p>${p.soon ? (p.opts ? p.opts + ' · ' : '') + 'Sizes in inches or mm on request' : (sizes.length > 1 ? sizes.length + ' sizes' : items.length > 1 ? items.length + ' options' : 'Single item') + (p.line === 'masking' ? ' · single roll' : '')}</p>
-      <div class="gc__f"><b>${p.soon ? 'Quote' : (sizes.length > 1 || items.length > 1 ? '<small>from</small> ' : '') + money(pFrom(p))}</b>${p.soon ? `<button class="add add--q" data-quote="${esc(p.n)}" data-vis="${p.ill}" data-note="${esc(lineName(p.line))} · available on request">Request</button>` : `<a class="add" href="${purl(p.id)}">Choose size</a>`}</div></div></article>`;
+      <div class="gc__f"><b>${p.soon ? 'Quote' : (sizes.length > 1 || items.length > 1 ? '<small>from</small> ' : '') + money(pFrom(p))}</b>${p.soon ? `<button class="add add--q" data-quote="${esc(p.n)}" data-vis="${p.img || p.ill}" data-note="${esc(lineName(p.line))} · available on request">Request</button>` : `<a class="add" href="${purl(p.id)}">Choose size</a>`}</div></div></article>`;
   }
   const grid = list => `<div class="gg">${list.map(gcard).join('')}</div>`;
 
@@ -64,8 +64,9 @@
     const pick0 = items.find(x => x.a && (/^1"$/.test(x.s) || x.s === '0.185' || x.s === '2.00–2.50"')) || items.find(x => x.a) || items[0];
     if (pick0) { st.h = pick0.h; st.v = (pick0.v || [])[0] || ''; }
     if (pick0) st.img = 0;
-    const desc = (m && m.d) || fi.d || `${p.n} for ${C.n.toLowerCase()} work. Tell us the size and quantity you need and we'll send availability and pricing — usually within one business day.`;
+    const desc = p.d || (m && m.d) || fi.d || `${p.n} for ${C.n.toLowerCase()} work. Tell us the size and quantity you need and we'll send availability and pricing — usually within one business day.`;
     const galFor = x => {
+      if (p.imgs) return p.imgs;
       if (p.soon) return [];
       if (p.fam === 'netting' && x && netInfo(x.s)) return FPS.NETGAL[netInfo(x.s)[1]] || fi.imgs;
       const g = (fi.imgs || [p.img]).slice();
@@ -83,13 +84,13 @@
     function render() {
       const x = sel();
       imgs = galFor(x); if (st.img >= imgs.length) st.img = 0;
-      const gal = p.soon ? `<div class="gal"><div class="gal__m gal__m--ill">${ILL[p.ill]}</div></div>`
+      const gal = p.soon && !imgs.length ? `<div class="gal"><div class="gal__m gal__m--ill">${ILL[p.ill]}</div></div>`
         : `<div class="gal"><div class="gal__m${/^(p|app|n)-/.test(imgs[st.img] || imgs[0]) ? ' gal__m--ph' : ''}"><img src="${im(imgs[st.img] || imgs[0])}" alt="${esc(p.n)}"></div>${imgs.length > 1 ? `<div class="gal__t">${imgs.map((g, i) => `<button class="${i === st.img ? 'is-on' : ''}${/^(p|app|n)-/.test(g) ? ' ph' : ''}" data-g="${i}" aria-label="Image ${i + 1}"><img src="${im(g)}" alt=""></button>`).join('')}</div>` : ''}</div>`;
       let buy;
       if (p.soon || !x) {
         buy = `<div class="req"><b>Request this product</b><p>Tell us the size and quantity — we'll reply with availability and pricing.</p>
           <div class="fld"><span class="fld__l">Size you need ${ut()}</span><div class="req__f"><input id="reqW" placeholder="${FPS.UNIT === 'mm' ? 'e.g. 25 mm' : 'e.g. 1 inch'}" aria-label="Size you need"><input id="reqQ" placeholder="Quantity" aria-label="Quantity" style="max-width:140px"></div></div>
-          <button class="bt bt--dark bt--lg bt--block" id="reqBtn" data-quote="${esc(p.n)}" data-vis="${p.ill || p.img}" data-note="${esc(C.n)} · available on request">Request a quote ${icon('arrow')}</button></div>`;
+          <button class="bt bt--dark bt--lg bt--block" id="reqBtn" data-quote="${esc(p.n)}" data-vis="${p.img || p.ill}" data-note="${esc(C.n)} · available on request">Request a quote ${icon('arrow')}</button></div>`;
       } else {
         const sizes = [...new Set(items.map(i => i.s).filter(Boolean))].sort((a, b) => num(a) - num(b));
         const lens = [...new Set(items.filter(i => i.s === x.s).map(i => i.k).filter(Boolean))];
