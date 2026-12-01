@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Regional Map Pages | Design Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink: #16110c; --paper: #f8f3ec; --line: rgba(22, 17, 12, .12); --mute: #6d665c; --cta: #f47524; --desert: #c2662d; --valley: #2c7cc0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 "Inter Tight", system-ui, sans-serif; }
+    .wrap { width: min(1000px, 100% - 32px); margin: 0 auto; }
+    .mono { font-family: "JetBrains Mono", monospace; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
+    header { background: var(--ink); color: #fff; padding: 64px 0 72px; }
+    header .mono { color: #e9a64c; }
+    h1 { font-family: Fraunces, serif; font-weight: 500; font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1.02; letter-spacing: -.03em; margin: 14px 0 18px; }
+    h1 em, h2 em { color: var(--cta); }
+    header p { color: rgba(255, 255, 255, .72); max-width: 62ch; margin: 0 0 28px; font-size: 1.08rem; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 99px; font-weight: 600; text-decoration: none; color: #fff; }
+    .btn--d { background: var(--desert); }
+    .btn--v { background: var(--valley); }
+    main { padding: 60px 0 90px; }
+    h2 { font-family: Fraunces, serif; font-weight: 500; font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.08; letter-spacing: -.02em; margin: 70px 0 20px; }
+    h2:first-child { margin-top: 0; }
+    .heard { display: grid; gap: 12px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
+    .row > div { padding: 20px 22px; }
+    .row > div:first-child { background: #f1e9dd; }
+    .row .mono { display: block; margin-bottom: 6px; color: var(--mute); }
+    .row > div:last-child .mono { color: var(--cta); }
+    .row q { font-family: Fraunces, serif; font-style: italic; font-size: 1.08rem; }
+    .row p { margin: 0; }
+    ol.sec { list-style: none; padding: 0; margin: 0; counter-reset: s; border-top: 1px solid var(--line); }
+    ol.sec li { counter-increment: s; display: grid; grid-template-columns: 56px 1fr; gap: 6px 18px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+    ol.sec li::before { content: counter(s, decimal-leading-zero); grid-row: span 2; font-family: Fraunces, serif; font-size: 2rem; line-height: 1; color: var(--cta); }
+    ol.sec h3 { margin: 0; font-family: Fraunces, serif; font-weight: 600; font-size: 1.3rem; }
+    ol.sec p { margin: 0; color: var(--mute); }
+    ol.sec b { color: var(--ink); }
+    .note { background: #fff; border-left: 4px solid var(--cta); padding: 18px 22px; border-radius: 10px; }
+    ul.list { padding-left: 20px; color: var(--mute); }
+    ul.list li { margin-bottom: 8px; }
+    ul.list b { color: var(--ink); }
+    code { background: #fff; border: 1px solid var(--line); padding: 2px 6px; border-radius: 6px; font-size: .88em; }
+    footer { text-align: center; padding: 30px 0 50px; color: var(--mute); font-size: .9rem; }
+    @media (max-width: 700px) { .row { grid-template-columns: 1fr; } ol.sec li { grid-template-columns: 1fr; } ol.sec li::before { grid-row: auto; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <span class="mono">Silicon Maps · Regional map page template · Design notes</span>
+      <h1>One template. <em>Every map gets its own page.</em></h1>
+      <p>Based on our call: every regional map is its own product with its own buyers, and nearly all visitors arrive from Silicon Maps' email invitations. So each map gets a dedicated page that talks only about that region, with one shared design that's quick to roll out to every region.</p>
+      <div class="links">
+        <a class="btn btn--d" href="../silicon-desert/">Silicon Desert page →</a>
+        <a class="btn btn--v" href="../silicon-valley/">Silicon Valley page →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h2>What you told us, <em>and what we changed</em></h2>
+    <div class="heard">
+      <div class="row"><div><span class="mono">You said</span><q>Each one needs its own website and web page that focuses on just that.</q></div><div><span class="mono">We built</span><p>A regional page template. Silicon Desert talks only about Arizona (its map, companies, photos, testimonials and participants), and Silicon Valley only about Silicon Valley. Same look, different content, region colors and skyline.</p></div></div>
+      <div class="row"><div><span class="mono">You said</span><q>Nobody searches for my product… we send tens of thousands of emails.</q></div><div><span class="mono">We built</span><p>Pages designed for email traffic. Add <code>?co=Company Name</code> to the link in each invitation and the page greets them by name and shows <b>their company on the poster's imprint</b> from the first second.</p></div></div>
+      <div class="row"><div><span class="mono">You said</span><q>The map rotating… those are the custom imprints… I want to continue with that.</q></div><div><span class="mono">We built</span><p>The hero poster rotates through real sponsor imprints (Amkor, Molex, NXP, NASA, Wacom, LINTEC…) on the actual 2027 poster, plus a "see your company on the poster" preview where they type their own name.</p></div></div>
+      <div class="row"><div><span class="mono">You said</span><q>If you mouse over any of the logos, it brings up information on that company.</q></div><div><span class="mono">We built</span><p>A new interactive map using <b>your existing hotspot data</b> (69 on Silicon Desert, 123 on Silicon Valley). Click any logo for its details. It works on phones, which the current plugin doesn't handle well.</p></div></div>
+      <div class="row"><div><span class="mono">You said</span><q>The expanded profile… we want Sanmina to pay extra for this… I want to go back to it.</q></div><div><span class="mono">We built</span><p>Expanded Profiles rebuilt as a modern pop-up (Sanmina, Zollner, Supermicro, ITOCHU, Vobile…) with ad space, contact details, links, photos and video, and a section that sells it as the reason to choose Gold or Platinum.</p></div></div>
+      <div class="row"><div><span class="mono">You said</span><q>I would like this to be able to zoom in… your magnifying glass bubble would probably do just fine.</q></div><div><span class="mono">We built</span><p>Zoom up to 7×, drag to move, pinch on phones, a "fit" button, and the magnifier bubble. Zooming loads the full-resolution map, so logos stay sharp.</p></div></div>
+      <div class="row"><div><span class="mono">You said</span><q>The engineers and inventors… it brings up a bio… then a video.</q></div><div><span class="mono">We built</span><p>The 16 tech pioneers on the Silicon Valley map (Hewlett, Packard, Jobs, Ellison…) are marked in purple and open their bio and video.</p></div></div>
+      <div class="row"><div><span class="mono">You said</span><q>Something on that page that maybe had jobs, news… about Arizona.</q></div><div><span class="mono">We built</span><p>A "tech pulse" section: regional news, jobs at companies on the map, and the events where the map is handed out. It gives sponsors a reason to come back during the year.</p></div></div>
+      <div class="row"><div><span class="mono">You said</span><q>Fancy things are nice, but they don't necessarily move the needle.</q></div><div><span class="mono">We built</span><p>Effects only where they sell: the rotating imprint, the zoom and the profiles. No loading screen and no decorative scroll animation. Every section ends in "Put my company on the map".</p></div></div>
+      <div class="row"><div><span class="mono">You said</span><q>We're shipping 2027… we'll be starting to sell the 2028 ones in January.</q></div><div><span class="mono">We built</span><p>The page sells the <b>2028 edition</b> with an "early list" (no payment) for first pick of locations, and shows the 2 and 3-year savings (10% and 20%) from your packages page.</p></div></div>
+      <div class="row"><div><span class="mono">You said</span><q>I want to be able to make some changes myself… change wording or an image.</q></div><div><span class="mono">We built</span><p>All region content is data: name, colors, poster, hotspots, testimonials, participants, numbers. In Webflow this becomes a <b>Regions CMS collection</b> with one template page, so adding a region or switching to 2028 is a form, not code.</p></div></div>
+    </div>
+
+    <h2>Page order <em>and why</em></h2>
+    <ol class="sec">
+      <li><h3>Edition bar + region header</h3><p>"The 2027 map is out now, 2028 reservations open in January." The header always names the region (Silicon Desert · Arizona) and keeps the phone number and main button in view.</p></li>
+      <li><h3>Personal greeting (from the email link)</h3><p>"Prepared for Acme Semiconductor." The visitor immediately knows the page is about them. This is the biggest win for email traffic.</p></li>
+      <li><h3>Hero: "Put your company on Arizona's high-tech map."</h3><p>The real 2027 poster with the rotating imprints (or their own name), a zoom lens, and the region's key numbers. Two actions: reserve, or explore the map.</p></li>
+      <li><h3>Who's on it (marquee)</h3><p>The biggest names on that region's map. For a regional buyer, being next to Intel, Honeywell or ASU is the reason to buy.</p></li>
+      <li><h3>Why be on the map</h3><p>Your four benefits (Print, Digital, Promotional, Branding), with region photos and that region's real numbers.</p></li>
+      <li><h3>Interactive map</h3><p>Proof that the online map works and is visited, and a live demo of what basic listings and Expanded Profiles look like.</p></li>
+      <li><h3>See your company on the poster</h3><p>They type their name and see their imprint. Visitors who picture themselves on the product are far more likely to buy, and it explains the custom imprint without paragraphs.</p></li>
+      <li><h3>Expanded Profile</h3><p>Sells the upgrade you want to bring back, with a "live example" button, right before pricing.</p></li>
+      <li><h3>2028 packages</h3><p>Your four packages, with Gold marked "Most chosen", the multi-year savings, add-ons and a live total. "Reserve my spot" requires no payment.</p></li>
+      <li><h3>Testimonials for that region</h3><p>Silicon Desert leads with the Arizona Chamber of Commerce; Silicon Valley with CIENA and Spectra-Physics.</p></li>
+      <li><h3>Searchable participant list</h3><p>"Your neighbors, competitors and customers are already here." Prospects look for competitors; finding them is a strong reason to join.</p></li>
+      <li><h3>Tech pulse, poster shop, FAQ, final form</h3><p>A reason to return, a small $25 option, your real FAQ, and a media-kit request that's pre-filled with their company.</p></li>
+    </ol>
+
+    <h2>How the email link works</h2>
+    <div class="note">In each invitation, link to <code>…/silicon-desert/?co=Acme%20Semiconductor</code>. Most email tools can insert the company name automatically (a "merge field"). The page then greets them, shows their company on the poster's imprint, and pre-fills the forms. Try it: <a href="../silicon-desert/?co=Acme%20Semiconductor">Silicon Desert for "Acme Semiconductor"</a>.</div>
+
+    <h2>To confirm with you</h2>
+    <ul class="list">
+      <li><b>Numbers per map:</b> the Silicon Desert page uses 70+ companies, 20,000+ copies and an 85%+ display rate (from the current page). Your packages page also mentions 45,000 and 75,000 prints, so please confirm.</li>
+      <li><b>Prices:</b> are the four packages the same on every regional map?</li>
+      <li><b>Tech pulse:</b> which news sources you'd like to use, and whether you'd like to pick the jobs manually.</li>
+      <li><b>Imprints:</b> more Silicon Desert imprint images would make the rotation richer (we found Wacom Quartz and LINTEC).</li>
+      <li><b>Hotspot data:</b> a few hotspots on the current site point to the wrong company (for example the "TMC" area links to siliconmaps.com). We'd clean these up during the rebuild.</li>
+      <li><b>Home page:</b> siliconmaps.com would become a short directory that sends visitors to each regional page.</li>
+    </ul>
+  </main>
+  <footer>Silicon Maps regional page concept · <a href="../silicon-desert/">Silicon Desert</a> · <a href="../silicon-valley/">Silicon Valley</a></footer>
+</body>
+</html>

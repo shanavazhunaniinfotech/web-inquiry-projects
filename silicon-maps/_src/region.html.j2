@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en" data-region="{{ r.key }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ r.name }} Map &amp; Calendar | Put Your Company on {{ r.state_possessive }} High-Tech Map | Silicon Maps</title>
+  <meta name="description" content="{{ r.meta }}">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="{{ r.theme.ink }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="../images/{{ r.poster_small }}">
+  <link rel="stylesheet" href="../region/region.css">
+  <style>
+    :root {
+      --region: {{ r.theme.region }};
+      --region-2: {{ r.theme.region2 }};
+      --region-soft: {{ r.theme.soft }};
+      --ink: {{ r.theme.ink }};
+      --ink-2: {{ r.theme.ink2 }};
+      --paper: {{ r.theme.paper }};
+      --paper-2: {{ r.theme.paper2 }};
+      --glow: {{ r.theme.glow }};
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- Edition bar -->
+  <div class="ann" role="region" aria-label="Edition news">
+    <span class="ann__dot" aria-hidden="true"></span>
+    <p><b>The 2027 {{ r.name }} map is out now.</b> <span class="hide-sm">Reservations for the 2028 edition open in January, and early sign-ups get first pick of locations.</span></p>
+    <a href="#packages">Join the early list →</a>
+  </div>
+
+  <!-- Header -->
+  <header class="nav" id="nav">
+    <div class="nav__in">
+      <a href="#top" class="nav__brand" aria-label="Silicon Maps, {{ r.name }}, back to top">
+        <img src="../images/logo-light.png" class="nav__logo nav__logo--light" alt="Silicon Maps" width="250" height="48">
+        <img src="../images/logo-dark.png" class="nav__logo nav__logo--dark" alt="" width="250" height="48">
+        <span class="nav__region"><i aria-hidden="true"></i>{{ r.name }}<small>{{ r.state }}</small></span>
+      </a>
+      <nav class="nav__links" aria-label="Main">
+        <a href="#why">Why be on it</a>
+        <a href="#explore">Interactive map</a>
+        <a href="#poster">Your poster</a>
+        <a href="#packages">Packages</a>
+        <a href="#participants">Who's on it</a>
+      </nav>
+      <div class="nav__right">
+        <a class="nav__tel" href="tel:+19253141130"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>925-314-1130</span></a>
+        <a href="#packages" class="btn btn--cta btn--sm">Put my company on the map</a>
+        <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i></button>
+      </div>
+    </div>
+  </header>
+  <div class="sheet" id="sheet" aria-hidden="true">
+    <a href="#why">Why be on it</a><a href="#explore">Interactive map</a><a href="#poster">Your poster</a><a href="#packages">Packages</a><a href="#participants">Who's on it</a><a href="#contact">Contact</a>
+    <a href="#packages" class="btn btn--cta btn--lg btn--block">Put my company on the map</a>
+    <a href="tel:+19253141130" class="sheet__tel">Call Mike: 925-314-1130, ext. 11</a>
+  </div>
+
+  <main id="main">
+    <!-- Personal greeting (shown when the email link carries ?co=Company) -->
+    <div class="hello" id="hello" hidden>
+      <div class="wrap hello__in">
+        <span class="hello__tag">Prepared for</span>
+        <b id="helloCo">Your company</b>
+        <span class="hello__txt hide-sm">See your company on the {{ r.name }} map below.</span>
+        <a href="#poster" class="hello__go">Preview my poster ↓</a>
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__sky" aria-hidden="true">
+        <svg class="hero__ridge" viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="{{ r.ridge }}"/></svg>
+      </div>
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <p class="kicker"><span class="mono">{{ r.coords }}</span><span class="kicker__sep"></span>The {{ r.name }} Map &amp; Calendar</p>
+          <h1 class="hero__title" id="hero-title">{{ r.h1 | safe }}</h1>
+          <p class="hero__sub">{{ r.hero_sub | safe }}</p>
+          <div class="hero__ctas">
+            <a href="#packages" class="btn btn--cta btn--xl">Put my company on the map <span aria-hidden="true">→</span></a>
+            <a href="#explore" class="btn btn--ghost btn--xl"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2"/></svg>Explore the interactive map</a>
+          </div>
+          <dl class="hero__facts">
+            {% for f in r.hero_facts %}<div><dt>{{ f[1] }}</dt><dd>{{ f[0] }}</dd></div>{% endfor %}
+          </dl>
+        </div>
+
+        <div class="hero__art">
+          <figure class="poster" id="heroPoster" data-full="../images/{{ r.poster_full }}">
+            <div class="poster__frame">
+              <div class="poster__img">
+              <img src="../images/{{ r.poster_small }}" alt="The 2027 {{ r.name }} Map &amp; Calendar poster: an aerial illustration of {{ r.state }} with the logos of its technology companies, a custom imprint panel and a 12-month calendar" width="900" height="1305" id="heroImg" fetchpriority="high">
+              <div class="imprint" id="heroImprint" style="{{ r.imprint_box }}" aria-hidden="true">
+                {% for im in r.imprints %}<img class="imprint__slide{% if loop.first %} is-on{% endif %}" src="../images/r/{{ im[0] }}" alt="" data-name="{{ im[1] }}">{% endfor %}
+                <div class="imprint__slide imprint__slide--you"><b class="js-co">Your Company</b><small>Your message · your website · 365 days a year</small></div>
+              </div>
+              </div>
+              <div class="lens" id="lens" aria-hidden="true"></div>
+            </div>
+            <figcaption class="poster__cap">
+              <span class="poster__dot"></span><span id="imprintCap">Custom imprint: <b>{{ r.imprints[0][1] }}</b></span>
+            </figcaption>
+          </figure>
+          <div class="hero__badge" aria-hidden="true"><b>24″ × 36″</b><span>poster · 12-month calendar</span></div>
+          <p class="hero__hint hide-touch">Move over the poster to zoom in</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Participants marquee -->
+    <section class="peers" aria-label="Companies on the {{ r.name }} map">
+      <p class="peers__label"><b>{{ r.count_label }}</b> are on the 2027 {{ r.name }} map, including</p>
+      <div class="peers__track" aria-hidden="true">
+        {% for _ in range(2) %}<div class="peers__row">{% for p in r.marquee %}<span>{{ p }}</span>{% endfor %}</div>{% endfor %}
+      </div>
+      <p class="sr-only">Participants include {{ r.marquee[:8] | join(', ') }}.</p>
+    </section>
+
+    <!-- WHY -->
+    <section class="why" id="why" aria-labelledby="why-title">
+      <div class="wrap">
+        <div class="head head--split">
+          <div>
+            <p class="eyebrow">Why be on the map</p>
+            <h2 class="h2" id="why-title">{{ r.why_title | safe }}</h2>
+          </div>
+          <p class="lead">{{ r.why_lead }}</p>
+        </div>
+        <div class="why__grid">
+          <article class="vcard vcard--feature rv">
+            <div class="vcard__img"><img src="../images/{{ r.why_img }}" alt="{{ r.why_img_alt }}" loading="lazy"></div>
+            <div class="vcard__body">
+              <span class="vcard__n">Print</span>
+              <h3>On office walls all year</h3>
+              <p>{{ r.why_print }}</p>
+            </div>
+          </article>
+          <article class="vcard rv"><span class="vcard__n">Digital</span><h3>Your logo, linked online</h3><p>Every logo on the interactive map links to your website. Upgrade to an Expanded Profile and it opens a full company page with your story, photos, video and careers.</p><a href="#explore" class="vcard__link">Try the interactive map →</a></article>
+          <article class="vcard rv"><span class="vcard__n">Promotional</span><h3>A gift people keep</h3><p>Your custom-imprinted posters make a high-quality gift for customers, employees and stakeholders, displayed for an entire year.</p><a href="#poster" class="vcard__link">See your poster →</a></article>
+          <article class="vcard rv"><span class="vcard__n">Branding</span><h3>A tool for every team</h3><p>Marketing, sales, communications and HR all use the map: at trade shows, in client visits, in recruiting and in the lobby.</p></article>
+        </div>
+        <div class="nums">
+          {% for n in r.numbers %}<div class="num rv"><b>{% if n.count %}<span data-count="{{ n.count }}">{{ n.show }}</span>{{ n.suffix }}{% else %}{{ n.show }}{% endif %}</b><span>{{ n.label }}</span></div>{% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE MAP -->
+    <section class="explore" id="explore" aria-labelledby="explore-title">
+      <div class="wrap">
+        <div class="head head--split head--light">
+          <div>
+            <p class="eyebrow eyebrow--light">The interactive map</p>
+            <h2 class="h2 h2--light" id="explore-title">Zoom in. Click a logo. <em>Meet the company.</em></h2>
+          </div>
+          <p class="lead lead--light">Every company on the printed map also lives online. Visitors zoom into the map, click a logo and land on that company's details, or a full Expanded Profile.</p>
+        </div>
+        <div class="xmap">
+          <div class="xmap__stage" id="xStage" tabindex="0" aria-label="Interactive {{ r.name }} map. Use the zoom buttons or drag to move around. Logos are clickable.">
+            <div class="xmap__layer" id="xLayer">
+              <img src="../images/{{ r.map_small }}" data-full="../images/{{ r.map_full }}" alt="Interactive {{ r.name }} map" id="xImg" width="1766" height="2560" draggable="false">
+              <div class="xmap__spots" id="xSpots"></div>
+            </div>
+            <div class="xlens" id="xLens" aria-hidden="true"></div>
+            <div class="xtip" id="xTip" role="dialog" aria-live="polite" hidden></div>
+            <div class="xmap__ctrl" role="group" aria-label="Map controls">
+              <button type="button" id="zIn" aria-label="Zoom in">+</button>
+              <button type="button" id="zOut" aria-label="Zoom out">−</button>
+              <button type="button" id="zFit" aria-label="Fit the whole map"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+              <button type="button" id="zLens" aria-pressed="false" aria-label="Magnifier"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2"/></svg></button>
+            </div>
+            <p class="xmap__hint" id="xHint">Drag to move · scroll buttons to zoom · click any logo</p>
+          </div>
+          <aside class="xside">
+            <label class="xsearch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5 5" stroke="currentColor" stroke-width="2"/></svg><input id="xFind" type="search" placeholder="Find a company on the map" autocomplete="off"><span class="sr-only">Find a company</span></label>
+            <div class="xlegend">
+              <span><i class="lg lg--basic"></i>Logo + website</span>
+              <span><i class="lg lg--exp"></i>Expanded Profile</span>
+              {% if r.has_people %}<span><i class="lg lg--person"></i>Tech pioneer</span>{% endif %}
+            </div>
+            <ul class="xlist" id="xList"></ul>
+            <div class="xupsell">
+              <b>Want your logo to open a full company page?</b>
+              <p>That's the Expanded Profile, included in Gold and Platinum.</p>
+              <a href="#profile" class="btn btn--cta btn--sm">See what's included</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- YOUR POSTER -->
+    <section class="poster-sec" id="poster" aria-labelledby="poster-title">
+      <div class="wrap poster-sec__grid">
+        <div class="poster-sec__copy">
+          <p class="eyebrow">Your custom imprint</p>
+          <h2 class="h2" id="poster-title">See your company on the poster.</h2>
+          <p class="lead">From Silver up, you receive posters with your own 3″ × 12″ color imprint across the bottom: your logo, message and contact details, above a 12-month calendar. Type your company name to preview it.</p>
+          <form class="maker" id="maker" onsubmit="return false">
+            <label>Company name<input id="mkCo" maxlength="40" placeholder="e.g. Acme Semiconductor" autocomplete="organization"></label>
+            <label>Tagline or website<input id="mkTag" maxlength="70" placeholder="e.g. Powering {{ r.state_possessive }} chips · acme.com"></label>
+          </form>
+          <ul class="ticks">
+            <li>50 large custom-imprinted posters with Silver</li>
+            <li>Plus 50 mini posters with Gold and Platinum</li>
+            <li>Our art team designs your imprint, and you approve a proof</li>
+            <li>Delivered in November, in time for year-end gifts</li>
+          </ul>
+          <a href="#packages" class="btn btn--cta btn--lg">Put my company on the map →</a>
+        </div>
+        <div class="poster-sec__art">
+          <div class="mock" id="mock">
+            <div class="mock__crop">
+              <div class="mock__img">
+                <img src="../images/{{ r.poster_small }}" alt="" width="900" height="1305" loading="lazy">
+                <div class="imprint imprint--maker" style="{{ r.imprint_box }}"><div class="imprint__slide imprint__slide--you is-on"><b id="mkOutCo" class="js-co">Your Company</b><small id="mkOutTag">Your message · your website · 365 days a year</small></div></div>
+              </div>
+            </div>
+            <span class="mock__label">Your imprint, printed on every one of your posters</span>
+          </div>
+          <div class="realimp">
+            <p class="realimp__h">Real imprints from {{ r.name }} sponsors</p>
+            <div class="realimp__row">{% for im in r.imprints %}<figure><img src="../images/r/{{ im[0] }}" alt="Custom imprint for {{ im[1] }}" loading="lazy"><figcaption>{{ im[1] }}</figcaption></figure>{% endfor %}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPANDED PROFILE -->
+    <section class="profile" id="profile" aria-labelledby="profile-title">
+      <div class="wrap profile__grid">
+        <div class="profile__demo rv" aria-hidden="true">
+          <div class="pdemo">
+            <div class="pdemo__left">
+              <img src="../images/r/{{ r.demo.adspace }}" alt="">
+              <b>{{ r.demo.name }}</b>
+              <span>{{ r.demo.address | join(' · ') }}</span>
+              <span>{{ r.demo.phone }}</span>
+              <ul>{% for l in r.demo.links[:4] %}<li>{{ l.t }}</li>{% endfor %}</ul>
+              <em>Visit website</em>
+            </div>
+            <div class="pdemo__right">
+              <p>{{ r.demo.about[:260] }}…</p>
+              <div class="pdemo__gal">{% for p in r.demo.photos[:3] %}<img src="../images/r/{{ p }}" alt="">{% else %}<div></div><div></div><div></div>{% endfor %}</div>
+              <div class="pdemo__vid"><span>▶</span>Company video</div>
+            </div>
+            <span class="pin pin--1">Close-up of your ad space</span>
+            <span class="pin pin--2">Contact details &amp; links</span>
+            <span class="pin pin--3">Company story</span>
+            <span class="pin pin--4">Product photos &amp; video</span>
+          </div>
+        </div>
+        <div class="profile__copy">
+          <p class="eyebrow">Expanded Profile</p>
+          <h2 class="h2" id="profile-title">Turn your logo into a company page.</h2>
+          <p class="lead">When someone clicks your logo on the interactive map, an Expanded Profile opens with everything they need to contact you, hire with you or buy from you.</p>
+          <ul class="ticks">
+            <li>Close-up of your ad space on the map, with logo, URL and building</li>
+            <li>Company summary, contact information and social links</li>
+            <li>Important links: About Us, Careers, Investor Relations, Products</li>
+            <li>Photos of products and office locations, plus your company video</li>
+          </ul>
+          <div class="profile__price"><b>Included in Gold &amp; Platinum</b><span>or add a Corporate Sponsor listing for +$450</span></div>
+          <div class="profile__ctas">
+            <button class="btn btn--ink btn--lg" type="button" data-open-spot="{{ r.demo.key }}">Open a live example</button>
+            <a href="#packages" class="btn btn--line btn--lg">Compare packages</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PACKAGES -->
+    <section class="packages" id="packages" aria-labelledby="pk-title">
+      <div class="wrap">
+        <div class="head head--center">
+          <p class="eyebrow">2028 {{ r.name }} edition</p>
+          <h2 class="h2" id="pk-title">Choose your place on the 2028 map.</h2>
+          <p class="lead">Reservations open in January. Join the early list now for first pick of locations, with no payment until we confirm your spot.</p>
+          <div class="years" role="radiogroup" aria-label="Commitment">
+            <label><input type="radio" name="yrs" value="1" checked><span>1 year</span></label>
+            <label><input type="radio" name="yrs" value="2"><span>2 years <em>save 10%</em></span></label>
+            <label><input type="radio" name="yrs" value="3"><span>3 years <em>save 20%</em></span></label>
+          </div>
+        </div>
+        <div class="pk">
+          <div class="tiers" role="radiogroup" aria-label="Package">
+            {% for t in packages %}
+            <label class="tier{% if t.hero %} tier--hero{% endif %}">
+              <input type="radio" name="tier" value="{{ t.key }}" data-price="{{ t.price }}" data-name="{{ t.name }}"{% if t.hero %} checked{% endif %}>
+              {% if t.hero %}<span class="tier__badge">Most chosen</span>{% endif %}
+              <span class="tier__name">{{ t.name }}</span>
+              <span class="tier__price"><b class="js-tp" data-base="{{ t.price }}">${{ '{:,}'.format(t.price) }}</b><small>/year</small></span>
+              <span class="tier__lead">{{ t.lead }}</span>
+              <ul>{% for li in t['items'] %}<li>{{ li }}</li>{% endfor %}</ul>
+              <span class="tier__pick" aria-hidden="true"></span>
+            </label>
+            {% endfor %}
+          </div>
+          <aside class="receipt" aria-live="polite">
+            <span class="receipt__k">Your 2028 placement</span>
+            <dl class="receipt__lines" id="rLines"></dl>
+            <div class="addons">
+              <label class="addon"><input type="checkbox" id="adMaps" data-price="395"><span><b>+50 additional large maps</b><em>+$395</em></span></label>
+              <label class="addon"><input type="checkbox" id="adSponsor" data-price="450"><span><b>Corporate Sponsor listing</b><em>+$450</em></span></label>
+              <label class="addon"><input type="checkbox" id="adSetup" data-price="250" checked><span><b>New client / imprint setup (one-time)</b><em>+$250</em></span></label>
+            </div>
+            <div class="receipt__total"><span>First year</span><b id="sumTotal">$3,745</b></div>
+            <p class="receipt__day" id="sumNote">About <b>$10.26 a day</b> to be on {{ r.state_possessive }} tech walls all year</p>
+            <button class="btn btn--cta btn--lg btn--block" id="reserveBtn" type="button">Reserve my spot for 2028 →</button>
+            <ul class="receipt__trust"><li>No payment today</li><li>Proof before print</li><li>Invoice, PO or card</li></ul>
+          </aside>
+        </div>
+        <a class="semicon" href="#contact" data-interest="SEMICON West Sponsor">
+          <img src="../images/d-semicon.png" alt="" width="40" height="40" loading="lazy">
+          <span><b>Exhibiting at SEMICON West?</b> The $4,995 sponsorship adds 500+ custom-imprinted posters handed out from our booth, plus social and website promotion.</span>
+          <i aria-hidden="true">→</i>
+        </a>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="voices" aria-labelledby="voices-title">
+      <div class="wrap">
+        <p class="eyebrow eyebrow--light" id="voices-title">What sponsors say</p>
+        <div class="voices__grid">
+          <figure class="vq vq--lead rv">
+            <blockquote>{{ r.quotes[0].q | safe }}</blockquote>
+            <figcaption><b>{{ r.quotes[0].who }}</b><span>{{ r.quotes[0].org }}</span></figcaption>
+          </figure>
+          <div class="voices__side">
+            {% for q in r.quotes[1:] %}
+            <figure class="vq rv"><blockquote>{{ q.q | safe }}</blockquote><figcaption><b>{{ q.who }}</b><span>{{ q.org }}</span></figcaption></figure>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARTICIPANTS -->
+    <section class="dir" id="participants" aria-labelledby="dir-title">
+      <div class="wrap">
+        <div class="head head--split">
+          <div>
+            <p class="eyebrow">Who's on the map</p>
+            <h2 class="h2" id="dir-title">Your neighbors, competitors and customers are already here.</h2>
+          </div>
+          <label class="dsearch"><input id="dFind" type="search" placeholder="Search {{ r.participants | length }} participants" autocomplete="off"><span class="sr-only">Search participants</span></label>
+        </div>
+        {% if r.sponsors %}
+        <div class="sponsors"><span class="sponsors__k">Corporate sponsors</span>{% for s in r.sponsors %}<span>{{ s }}</span>{% endfor %}</div>
+        {% endif %}
+        <ul class="dlist" id="dList">{% for p in r.participants %}<li>{{ p }}</li>{% endfor %}</ul>
+        <p class="dnone" id="dNone" hidden>Not on the map yet? <a href="#packages">Reserve a spot for 2028 →</a></p>
+        <div class="dir__cta">
+          <p><b>Don't see your company?</b> Spaces are limited on every map, and locations go first come, first served.</p>
+          <a href="#packages" class="btn btn--cta">Put my company on the map</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGION PULSE -->
+    <section class="pulse" aria-labelledby="pulse-title">
+      <div class="wrap">
+        <div class="head head--split">
+          <div>
+            <p class="eyebrow">{{ r.pulse_title }}</p>
+            <h2 class="h2" id="pulse-title">A reason to come back to the page all year.</h2>
+          </div>
+          <p class="lead">Regional tech news, jobs at companies on the map and upcoming events, so the page keeps working after the poster ships. <span class="soon">Live feeds in the full build</span></p>
+        </div>
+        <div class="pulse__grid">
+          <div class="pcol">
+            <h3>News</h3>
+            {% for n in r.news %}<article class="pitem pitem--ph"><span class="pitem__k">{{ n[0] }}</span><b>{{ n[1] }}</b><small>From your chosen news feed</small></article>{% endfor %}
+          </div>
+          <div class="pcol">
+            <h3>Hiring on the map</h3>
+            {% for j in r.jobs %}<a class="pitem" href="https://{{ j[1] }}" target="_blank" rel="noopener"><span class="pitem__k">{{ j[2] }}</span><b>{{ j[0] }}</b><small>Careers →</small></a>{% endfor %}
+          </div>
+          <div class="pcol">
+            <h3>Where the map is handed out</h3>
+            <div class="events">{% for e in events %}<img src="../images/r/ev/{{ e[0] }}" alt="{{ e[1] }}" title="{{ e[1] }}" loading="lazy">{% endfor %}</div>
+            <div class="pulse__photos">{% for p in r.photos[:2] %}<figure><img src="../images/{{ p[0] }}" alt="{{ p[1] }}" loading="lazy"><figcaption>{{ p[1] }}</figcaption></figure>{% endfor %}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUY -->
+    <section class="buy" aria-labelledby="buy-title">
+      <div class="wrap buy__in">
+        <img src="../images/{{ r.buy_img }}" alt="" width="345" height="495" loading="lazy">
+        <div>
+          <p class="eyebrow">Just want the poster?</p>
+          <h2 class="h3" id="buy-title">The 2027 {{ r.name }} Map &amp; Calendar, ${{ r.buy_price }}</h2>
+          <p>{{ r.buy_text }}</p>
+        </div>
+        <div class="buy__ctas">
+          <button class="btn btn--ink" type="button" id="buyBtn">Buy the poster</button>
+          <a href="#" class="btn btn--line" id="previewBtn">2028 preview</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" aria-labelledby="faq-title">
+      <div class="wrap faq__grid">
+        <div>
+          <p class="eyebrow">Questions</p>
+          <h2 class="h2" id="faq-title">Before you reserve.</h2>
+          <a class="person" href="tel:+19253141130"><span class="person__av">MD</span><span><b>Talk to Mike Desrosiers</b><small>925-314-1130, ext. 11 · sales@siliconmaps.com</small></span></a>
+        </div>
+        <div class="acc">
+          <details open><summary>Who sees the {{ r.name }} map?</summary><p>{{ r.faq_who }}</p></details>
+          <details><summary>When are the posters delivered?</summary><p>Calendars are delivered in November, in time to hand them out as year-end gifts.</p></details>
+          <details><summary>How do I submit my logo?</summary><p>For a high-quality print we need your logo in vector format (EPS or AI), plus an optional high-resolution photo of your building. Our art department sends you a proof to approve.</p></details>
+          <details><summary>What does the setup fee include?</summary><p>The art and setup for your custom imprint. It only applies to new clients, or existing clients changing their imprint.</p></details>
+          <details><summary>Can I add multiple logos, or appear on several maps?</summary><p>Yes. We offer discounts for multiple logos and for appearing on more than one regional map. Pricing depends on quantity.</p></details>
+          <details><summary>Can we pay by invoice or purchase order?</summary><p>Yes. Reserve now and we'll send an invoice, or pay by card.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL -->
+    <section class="final" id="contact" aria-labelledby="final-title">
+      <div class="wrap final__grid">
+        <div>
+          <p class="eyebrow eyebrow--light">{{ r.name }} 2028</p>
+          <h2 class="h2 h2--light" id="final-title">{{ r.final_title | safe }}</h2>
+          <p class="lead lead--light">Tell us about your company and we'll send the 2028 media kit, current availability and placement options for the {{ r.name }} map, usually the same day.</p>
+          <div class="final__contact"><a href="tel:+19253141130">925-314-1130, ext. 11</a><a href="mailto:sales@siliconmaps.com">sales@siliconmaps.com</a></div>
+        </div>
+        <form class="form" id="leadForm" novalidate>
+          <div class="form__row">
+            <label>Full name<input name="name" required autocomplete="name"></label>
+            <label>Work email<input name="email" type="email" required autocomplete="email"></label>
+          </div>
+          <label>Company<input name="company" required autocomplete="organization" class="js-co-input"></label>
+          <label>I'm interested in<select id="leadInterest" name="interest"><option>Putting my company on the map</option><option>Gold Package with Expanded Profile</option><option>Corporate Sponsor listing</option><option>SEMICON West Sponsor</option><option>Buying posters</option><option>Something else</option></select></label>
+          <button class="btn btn--cta btn--lg btn--block" type="submit">Send me the 2028 media kit →</button>
+          <p class="form__fine">We reply within 1 business day. No spam, ever.</p>
+          <div class="form__ok" hidden><span class="okc">✓</span><b>Thank you. Your media kit is on its way.</b><p>Mike will follow up with availability on the 2028 {{ r.name }} map.</p></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__grid">
+      <div class="foot__brand">
+        <img src="../images/logo-light.png" alt="Silicon Maps, We Put Your Business on the Map!" width="250" height="48" loading="lazy">
+        <p>Publisher of the {{ r.name }} Map &amp; Calendar and iconic industry maps of the world's high-tech and life-science regions.</p>
+      </div>
+      <div><h4>{{ r.name }}</h4><a href="#why">Why be on the map</a><a href="#explore">Interactive map</a><a href="#poster">Custom imprint</a><a href="#packages">2028 packages</a><a href="#participants">Participants</a></div>
+      <div><h4>Contact</h4><a href="tel:+19253141130">925-314-1130, ext. 11</a><a href="mailto:sales@siliconmaps.com">sales@siliconmaps.com</a><span>2950 Buskirk Ave, Suite 300</span><span>Walnut Creek, CA 94597</span></div>
+      <div><h4>Other regional maps</h4>{% for o in r.others %}{% if o[1] %}<a href="{{ o[1] }}">{{ o[0] }}</a>{% else %}<span>{{ o[0] }}</span>{% endif %}{% endfor %}<span class="foot__muted">and 15+ more regions</span></div>
+    </div>
+    <div class="wrap foot__bar"><span>© 2026 Silicon Maps, Inc.</span><span>{{ r.name }} · region page concept</span><a href="../region-strategy/">Design notes →</a></div>
+  </footer>
+
+  <div class="sticky" id="sticky">
+    <span><small>2028 {{ r.name }} map</small><b>From $1,995/yr</b></span>
+    <a href="#packages" class="btn btn--cta btn--sm">Put my company on the map</a>
+  </div>
+
+  <!-- Profile modal -->
+  <div class="modal" id="pModal" aria-hidden="true">
+    <div class="modal__scrim" data-close></div>
+    <div class="modal__box modal__box--wide" role="dialog" aria-modal="true" aria-labelledby="pmName">
+      <button class="x" data-close aria-label="Close">×</button>
+      <div id="pBody"></div>
+    </div>
+  </div>
+
+  <!-- Reserve modal -->
+  <div class="modal" id="rModal" aria-hidden="true">
+    <div class="modal__scrim" data-close></div>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+      <button class="x" data-close aria-label="Close">×</button>
+      <div class="rm__form">
+        <span class="rm__k">Early list · no payment today</span>
+        <h3 id="rmTitle">Hold my spot on the 2028 {{ r.name }} map</h3>
+        <p class="rm__sum" id="rmSum"></p>
+        <form id="reserveForm" class="form form--plain" novalidate>
+          <label>Full name<input name="name" required autocomplete="name"></label>
+          <label>Work email<input name="email" type="email" required autocomplete="email"></label>
+          <label>Company<input name="company" required autocomplete="organization" class="js-co-input"></label>
+          <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>
+          <button class="btn btn--cta btn--lg btn--block" type="submit">Request my spot →</button>
+        </form>
+      </div>
+      <div class="rm__ok" hidden><span class="okc">✓</span><h3>You're on the early list.</h3><p>When 2028 reservations open in January, we'll contact you first with location options and a proof. Have your vector logo (.AI / .EPS) and a building photo ready.</p><button class="btn btn--ink" type="button" data-close>Done</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>window.REGION = {{ js | safe }};</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="../region/region.js"></script>
+</body>
+</html>
