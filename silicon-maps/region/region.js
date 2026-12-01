@@ -139,7 +139,8 @@
     hideTip();
     animateTo(ns, W / 2 - cx, H / 2 - cy, function () { showTip(i); if (open) openSpot(i); });
   }
-  if (ximg.complete) fit(); else ximg.addEventListener("load", fit);
+  fit();
+  if (!ximg.complete) ximg.addEventListener("load", function () { if (S.s === 1 && tip.hidden) fit(); }, { once: true });
   window.addEventListener("resize", function () { var s = S.s; fit(); if (s > 1) zoomAt(s, stage.clientWidth / 2, stage.clientHeight / 2); });
 
   // pointer pan / pinch / click
@@ -381,5 +382,5 @@
     sticky.classList.toggle("show", past && !avoid && !sheet.classList.contains("open"));
   }
   onScroll();
-  window.addEventListener("load", function () { if (ST) ST.refresh(); fit(); });
+  window.addEventListener("load", function () { if (ST) ST.refresh(); if (S.s === 1 && tip.hidden) fit(); });
 })();
