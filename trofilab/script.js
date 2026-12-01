@@ -1,0 +1,231 @@
+(function () {
+  "use strict";
+
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var gbp = function (n) { return "£" + n.toFixed(2); };
+
+  /* ---------------- Catalogue ---------------- */
+  var P = {
+    starter: { title: "Nitric Oxide Plus — The Starter", meta: "1 tub · 30-day supply", price: 34.99, was: 34.99, tier: 1, img: "images/bottle.webp", kind: "bundle" },
+    sixty:   { title: "Nitric Oxide Plus — 60 Days", meta: "2 tubs · £22.50 per tub", price: 44.99, was: 69.98, tier: 2, img: "images/bottle.webp", kind: "bundle", gift: "+ Free 60-Day Momentum Plan" },
+    ninety:  { title: "Nitric Oxide Plus — Full Effect 90 Days", meta: "3 tubs · £18.33 per tub", price: 54.99, was: 104.97, tier: 3, img: "images/bottle.webp", kind: "bundle", gift: "+ Free 90-Day Performance Blueprint" },
+    plan90:  { title: "90-Day Performance Blueprint", meta: "Digital plan · instant download", blurb: "3 structured stages, daily wins & check-ins", price: 12.0, was: 12.0, img: "images/plan-90.webp", kind: "plan", cover: true },
+    plan60:  { title: "60-Day Momentum Plan", meta: "Digital plan · instant download", blurb: "Better daily habits + action checklists", price: 12.0, was: 12.0, img: "images/plan-60.webp", kind: "plan", cover: true },
+    extra:   { title: "Nitric Oxide Plus — Extra tub", meta: "1 tub · for a partner or gym bag", blurb: "Share the routine — one more 30-day tub", price: 34.99, was: 34.99, img: "images/review-bottle.webp", kind: "extra", cover: true }
+  };
+
+  var cart = [];
+  try { cart = JSON.parse(localStorage.getItem("trofilab-cart") || "[]"); } catch (e) { cart = []; }
+  cart = cart.filter(function (l) { return P[l.id]; });
+
+  var save = function () { try { localStorage.setItem("trofilab-cart", JSON.stringify(cart)); } catch (e) {} };
+  var find = function (id) { for (var i = 0; i < cart.length; i++) if (cart[i].id === id) return cart[i]; return null; };
+  var bestTier = function () { var t = 0; cart.forEach(function (l) { if (P[l.id].tier) t = Math.max(t, P[l.id].tier); }); return t; };
+
+  function add(id, qty) {
+    var p = P[id];
+    if (p.kind === "bundle") {
+      // Only one bundle at a time — choosing a new bundle replaces the old one.
+      cart = cart.filter(function (l) { return P[l.id].kind !== "bundle" || l.id === id; });
+    }
+    var line = find(id);
+    if (line) line.qty += qty || 1; else cart.push({ id: id, qty: qty || 1 });
+    save(); render(); bump();
+  }
+  function setQty(id, q) {
+    var line = find(id); if (!line) return;
+    line.qty = q;
+    if (q <= 0) cart = cart.filter(function (l) { return l.id !== id; });
+    save(); render();
+  }
+
+  /* ---------------- Cart rendering ---------------- */
+  var els = {
+    items: $("[data-cart-items]"), empty: $("[data-cart-empty]"), sub: $("[data-subtotal]"),
+    saveRow: $("[data-saving-row]"), saving: $("[data-saving]"), count: $("[data-cart-count]"),
+    label: $("[data-cart-items-label]"), ptext: $("[data-progress-text]"), pbar: $("[data-progress-bar]"),
+    upgrade: $("[data-upgrade]"), upText: $("[data-upgrade-text]"), upBtn: $("[data-upgrade-btn]"), ups: $("[data-upsells]")
+  };
+
+  function render() {
+    var count = 0, sub = 0, was = 0;
+    els.items.innerHTML = cart.map(function (l) {
+      var p = P[l.id];
+      count += l.qty; sub += p.price * l.qty; was += p.was * l.qty;
+      return '<li class="item">' +
+        '<div class="item__img"><img src="' + p.img + '" alt="" class="' + (p.cover ? "cover" : "") + '"></div>' +
+        '<div><div class="item__title">' + p.title + '</div><div class="item__meta">' + p.meta + '</div>' +
+        '<div class="qty"><button aria-label="Decrease" data-dec="' + l.id + '">−</button><span>' + l.qty + '</span><button aria-label="Increase" data-inc="' + l.id + '">+</button></div></div>' +
+        '<div class="item__right"><b>' + gbp(p.price * l.qty) + '</b>' + (p.was > p.price ? '<s>' + gbp(p.was * l.qty) + '</s>' : "") +
+        '<button class="item__remove" data-remove="' + l.id + '">Remove</button></div></li>';
+    }).join("");
+
+    // Free digital plan included with 60/90-day bundles
+    var tierNow = bestTier();
+    if (tierNow >= 2) {
+      var gp = tierNow === 3 ? P.plan90 : P.plan60;
+      was += gp.price;
+      els.items.innerHTML += '<li class="item item--free">' +
+        '<div class="item__img"><img src="' + gp.img + '" alt="" class="cover"></div>' +
+        '<div><div class="item__title">' + gp.title + '</div><div class="item__meta">Free gift · instant download</div></div>' +
+        '<div class="item__right"><b>FREE</b><s>' + gbp(gp.price) + '</s></div></li>';
+    }
+
+    els.empty.style.display = cart.length ? "none" : "";
+    els.sub.textContent = gbp(sub);
+    els.saveRow.hidden = was - sub < 0.01;
+    els.saving.textContent = gbp(was - sub);
+    els.count.textContent = count;
+    els.label.textContent = count ? "(" + count + ")" : "";
+
+    // Progress toward best value
+    var t = bestTier();
+    var msgs = [
+      "Choose a bundle to unlock a <b>free digital plan</b> and up to <b>48% off</b>.",
+      "Upgrade to 60 days to unlock a <b>free Momentum Plan</b> and save 36%.",
+      "Nice — <b>free plan unlocked</b>. Go 90 days to save <b>48%</b>.",
+      "🎉 You’ve unlocked <b>48% off</b> + the <b>free 90-Day Blueprint</b>."
+    ];
+    els.ptext.innerHTML = msgs[t];
+    els.pbar.style.width = [4, 33, 66, 100][t] + "%";
+
+    // Upgrade offer
+    if (t === 1 || t === 2) {
+      var cur = t === 1 ? "starter" : "sixty";
+      var diff = P.ninety.price - P[cur].price;
+      els.upText.innerHTML = t === 1
+        ? "Get <b>2 extra tubs</b> + the free Blueprint for just <b>" + gbp(diff) + " more</b>."
+        : "Add a <b>3rd tub</b> + the Blueprint for just <b>" + gbp(diff) + "</b> — save 48%.";
+      els.upBtn.dataset.from = cur;
+      els.upgrade.hidden = false;
+    } else {
+      els.upgrade.hidden = true;
+    }
+
+    // Upsells — hide what's in the cart or already included free
+    var hide = {};
+    cart.forEach(function (l) { hide[l.id] = true; });
+    if (t === 3) hide.plan90 = true;
+    if (t === 2) hide.plan60 = true;
+    var list = ["plan90", "plan60", "extra"].filter(function (id) { return !hide[id]; });
+    if (!cart.length) list = ["plan90", "plan60"];
+    els.ups.parentNode.style.display = list.length ? "" : "none";
+    els.ups.innerHTML = list.map(function (id) {
+      var p = P[id];
+      return '<div class="ups"><img src="' + p.img + '" alt="" loading="lazy"><div><b>' + p.title + '</b><small>' + p.blurb + '</small>' +
+        '<div class="ups__row"><span>' + gbp(p.price) + '</span><button class="ups__add" data-ups="' + id + '">Add</button></div></div></div>';
+    }).join("");
+  }
+
+  function bump() { els.count.classList.remove("bump"); void els.count.offsetWidth; els.count.classList.add("bump"); }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-inc],[data-dec],[data-remove],[data-ups],[data-upgrade-btn],[data-quick-add]");
+    if (!t) return;
+    if (t.dataset.inc) { var l = find(t.dataset.inc); setQty(t.dataset.inc, l.qty + 1); }
+    else if (t.dataset.dec) { var d = find(t.dataset.dec); setQty(t.dataset.dec, d.qty - 1); }
+    else if (t.dataset.remove) setQty(t.dataset.remove, 0);
+    else if (t.dataset.ups) { t.classList.add("is-added"); t.textContent = "Added ✓"; setTimeout(function () { add(t.dataset.ups); toast("Added to your routine"); }, 350); }
+    else if (t.hasAttribute("data-upgrade-btn")) { add("ninety"); toast("Upgraded — you’re saving 48%"); }
+    else if (t.hasAttribute("data-quick-add")) add(t.dataset.quickAdd);
+  });
+
+  /* ---------------- Open / close cart ---------------- */
+  var cartEl = $("[data-cart]");
+  function openCart() { document.body.classList.add("cart-open"); cartEl.setAttribute("aria-hidden", "false"); setTimeout(function () { var b = $("[data-cart-close].icon-btn"); b && b.focus(); }, 300); }
+  function closeCart() { document.body.classList.remove("cart-open"); cartEl.setAttribute("aria-hidden", "true"); }
+  $$("[data-cart-open]").forEach(function (b) { b.addEventListener("click", openCart); });
+  $$("[data-cart-close]").forEach(function (b) { b.addEventListener("click", closeCart); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeCart(); });
+
+  $("[data-checkout]").addEventListener("click", function () {
+    toast(cart.length ? "Prototype — checkout connects to Shopify on launch" : "Your cart is empty");
+  });
+
+  /* ---------------- Bundle selector ---------------- */
+  var ctaPrice = $("[data-cta-price]");
+  $$('input[name="bundle"]').forEach(function (r) {
+    r.addEventListener("change", function () { ctaPrice.textContent = gbp(P[r.value].price); });
+  });
+  $("[data-add-bundle]").addEventListener("click", function () {
+    var v = $('input[name="bundle"]:checked').value;
+    add(v); openCart();
+  });
+
+  /* ---------------- Gallery ---------------- */
+  var main = $("[data-gallery-main]");
+  $$(".gallery__thumbs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      $$(".gallery__thumbs button").forEach(function (x) { x.classList.remove("is-active"); });
+      b.classList.add("is-active");
+      main.style.opacity = 0;
+      setTimeout(function () {
+        main.src = b.dataset.src;
+        main.classList.toggle("is-cover", b.dataset.src.indexOf("bottle") === -1);
+        main.style.opacity = 1;
+      }, 180);
+    });
+  });
+
+  /* ---------------- Header / menu / buy bar ---------------- */
+  var header = $("#header"), buybar = $("[data-buybar]"), shop = $("#shop");
+  function onScroll() {
+    var y = window.scrollY;
+    header.classList.toggle("is-scrolled", y > 10);
+    var r = shop.getBoundingClientRect();
+    var inShop = r.top < window.innerHeight && r.bottom > 0;
+    buybar.classList.toggle("is-on", y > 700 && !inShop);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  var menuBtn = $("[data-menu-toggle]");
+  menuBtn.addEventListener("click", function () {
+    var open = header.classList.toggle("menu-open");
+    menuBtn.setAttribute("aria-expanded", open);
+  });
+  $$("[data-mobile-nav] a").forEach(function (a) { a.addEventListener("click", function () { header.classList.remove("menu-open"); menuBtn.setAttribute("aria-expanded", "false"); }); });
+
+  /* ---------------- Reviews slider ---------------- */
+  var slider = $("[data-slider]");
+  if (slider) {
+    var track = $("[data-track]", slider), slides = track.children, dots = $("[data-dots]", slider), i = 0, timer;
+    for (var k = 0; k < slides.length; k++) {
+      var b = document.createElement("button"); b.setAttribute("aria-label", "Review " + (k + 1));
+      (function (n) { b.addEventListener("click", function () { go(n); }); })(k);
+      dots.appendChild(b);
+    }
+    function go(n) {
+      i = (n + slides.length) % slides.length;
+      track.style.transform = "translateX(-" + i * 100 + "%)";
+      $$("button", dots).forEach(function (d, j) { d.classList.toggle("is-active", j === i); });
+      clearInterval(timer); timer = setInterval(function () { go(i + 1); }, 6500);
+    }
+    $("[data-prev]", slider).addEventListener("click", function () { go(i - 1); });
+    $("[data-next]", slider).addEventListener("click", function () { go(i + 1); });
+    var sx = 0;
+    track.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    track.addEventListener("touchend", function (e) { var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); });
+    go(0);
+  }
+
+  /* ---------------- Reveal on scroll ---------------- */
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    $$(".reveal, .timeline").forEach(function (el, n) { el.style.transitionDelay = (n % 4) * 70 + "ms"; io.observe(el); });
+  } else {
+    $$(".reveal, .timeline").forEach(function (el) { el.classList.add("is-in"); });
+  }
+
+  /* ---------------- Newsletter ---------------- */
+  var news = $("[data-news]");
+  news.addEventListener("submit", function (e) { e.preventDefault(); news.reset(); $("[data-news-msg]").hidden = false; });
+
+  /* ---------------- Toast ---------------- */
+  var toastEl = $("[data-toast]"), tt;
+  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add("is-on"); clearTimeout(tt); tt = setTimeout(function () { toastEl.classList.remove("is-on"); }, 2600); }
+
+  render();
+})();
