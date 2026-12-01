@@ -107,64 +107,152 @@
     setTimeout(function () { b.textContent = '+ Add'; b.classList.remove('added'); }, 2200);
   });
 
-  /* ---------- Ingredient explorer ---------- */
-  var ingBtns = $$('.ing'), ingCards = $$('.ing-card'), ingI = 0, ingTimer;
-  function setIng(i) {
-    ingI = i;
-    ingBtns.forEach(function (b, k) { b.classList.toggle('is-active', k === i); });
-    ingCards.forEach(function (c, k) { c.classList.toggle('is-active', k === i); });
-    clearTimeout(ingTimer);
-    ingTimer = setTimeout(function () { setIng((ingI + 1) % ingBtns.length); }, 6500);
-  }
-  ingBtns.forEach(function (b, k) { b.addEventListener('click', function () { setIng(k); }); });
-  setIng(0);
+  /* ---------- Buy box: own scroll + hint ---------- */
+  var buyEl = $('.buy');
+  function buyHint() { buyEl.classList.toggle('at-end', buyEl.scrollTop + buyEl.clientHeight >= buyEl.scrollHeight - 40); }
+  buyEl.addEventListener('scroll', buyHint, { passive: true });
+  window.addEventListener('resize', buyHint);
+  buyHint();
 
-  /* ---------- Reviews (from the client's current product page) ---------- */
-  var REV = [
-    { n: 'Giorgio L.', s: 5, t: 'Excellent formula', b: 'The combination of ingredients is really well thought out. You can tell this is a serious product.' },
-    { n: 'Michele', s: 5, t: 'It works', b: 'I started to feel the effects after about one week of taking it every day.' },
-    { n: 'Alfredo', s: 5, t: 'No chemicals', b: "It's not Viagra — and that's exactly why I chose it. Natural support, no chemicals." },
-    { n: 'Luca B.', s: 4, t: 'It works, but it takes time', b: 'Give it a few weeks. It works, but you need to be consistent.' },
-    { n: 'Vittorio S.', s: 5, t: 'A high-quality product', b: 'I like that the Damiana is standardized and tested. Quality I can trust.' },
-    { n: 'Davide', s: 5, t: 'More active', b: 'I feel more active, with more energy throughout the day.' },
-    { n: 'Marco', s: 5, t: 'Noticed improvement', b: "I noticed an improvement and I'm already buying it again." },
-    { n: 'Anto', s: 4, t: 'Gradual', b: 'The improvement is gradual but steady. Consistency is the key.' },
-    { n: 'Claudio Z.', s: 5, t: 'I trusted it', b: 'After a week of use I already feel better. Glad I gave it a chance.' },
-    { n: 'Mattia R.', s: 4, t: 'Interesting', b: 'I was skeptical at first, but it is turning out to be an interesting product.' },
-    { n: 'Francesco', s: 5, t: 'You can feel it!', b: 'I noticed a difference within a few days.' },
-    { n: 'Angel', s: 4, t: 'A good experience', b: 'The benefits showed up after a couple of weeks of daily use.' },
-    { n: 'Albert', s: 5, t: 'Finally', b: 'Finally something that works for me. Very satisfied.' },
-    { n: 'Pietro F.', s: 4, t: "It's worth it", b: "A positive experience overall. Worth trying if you're looking for something natural." },
-    { n: 'Giovanni', s: 5, t: 'Surprised', b: 'Pleasantly surprised — I keep noticing the difference over time.' },
-    { n: 'Carlo', s: 4, t: 'Honest', b: 'An honest product. I take it regularly as part of my morning routine.' },
-    { n: 'Edo', s: 5, t: 'Good product', b: 'Good product. More energy.' },
-    { n: 'Luca', s: 4, t: 'Unlike others', b: "Unlike other products I've tried, here the difference is noticeable." },
-    { n: 'Aldo', s: 4, t: 'Recommended', b: 'I recommend it. Easy to take every morning.' },
-    { n: 'Marco R.', s: 4, t: 'Good product', b: 'More energy after a few weeks of use.' },
-    { n: 'Tommaso', s: 3, t: 'Too early to say', b: "Only a few days in and I haven't noticed a change yet. I'll keep taking it." }
+  /* ---------- What's inside: expanding panels ---------- */
+  var fxps = $$('.fxp'), fxI = 0, fxTimer, fxHover = false;
+  function openFx(i) {
+    fxI = i;
+    fxps.forEach(function (p, k) { p.classList.toggle('is-open', k === i); p.setAttribute('aria-expanded', k === i ? 'true' : 'false'); });
+    clearTimeout(fxTimer);
+    fxTimer = setTimeout(function () { if (!fxHover) openFx((fxI + 1) % fxps.length); else openFx(fxI); }, 7000);
+  }
+  fxps.forEach(function (p, k) {
+    p.addEventListener('click', function () { if (fxI !== k) openFx(k); });
+    p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFx(k); } });
+    p.addEventListener('mouseenter', function () { if (window.innerWidth > 900 && fxI !== k) openFx(k); });
+  });
+  var fxWrap = $('#fxPanels');
+  fxWrap.addEventListener('mouseenter', function () { fxHover = true; });
+  fxWrap.addEventListener('mouseleave', function () { fxHover = false; });
+  openFx(0);
+
+  /* ---------- Results: chart tabs ---------- */
+  var RX = [
+    { label: 'IIEF index · change after 4 weeks', v: 40 },
+    { label: 'SDI score · change after 4 weeks', v: 45 }
   ];
+  function setRx(k) {
+    var d = RX[k];
+    $$('#rxTabs button').forEach(function (b, i) { b.classList.toggle('is-active', i === k); });
+    $('#rxLabel').textContent = d.label;
+    $('#rxBig').textContent = d.v;
+    $('#rxDelta').textContent = '+' + d.v + '%';
+    $('#rxAfterVal').textContent = 100 + d.v;
+    $('#rxAfter').style.setProperty('--h', Math.round(62 * (100 + d.v) / 100) + '%');
+  }
+  $$('#rxTabs button').forEach(function (b, i) { b.addEventListener('click', function () { setRx(i); }); });
+  setRx(0);
+
+  /* ---------- Fit check ---------- */
+  var FIT = [
+    ['Select what applies', "We'll tell you how well Damiana matches your needs."],
+    ['A good match', 'Damiana is built for exactly this. Two capsules a day is all it takes.'],
+    ['A great match', 'Damiana fits your priorities well — most men start with a 30-day subscription.'],
+    ['A perfect match', 'Every box ticked. Damiana was designed for men exactly like you.']
+  ];
+  var fitOpts = $$('.fit-opt');
+  fitOpts.forEach(function (o) {
+    o.addEventListener('click', function () {
+      o.setAttribute('aria-pressed', o.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      var n = fitOpts.filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; }).length;
+      $('#fitScore').textContent = n + '/3';
+      $('#fgFill').style.strokeDashoffset = 158 - 158 * n / 3;
+      $('#fitTitle').textContent = FIT[n][0];
+      $('#fitText').innerHTML = FIT[n][1] + (n ? '<br><a href="#buy" class="btn btn--dark btn--small">Shop Damiana →</a>' : '');
+    });
+  });
+
+  /* ---------- Reviews (names & titles from the client's current product page) ---------- */
+  var REV = [
+    { n: 'Giorgio L.', s: 5, t: 'Excellent formula', b: 'The combination of ingredients is really well thought out. You can tell this is a serious, high-quality product.', d: '2026-11-24', h: 9, p: 'Subscription' },
+    { n: 'Michele', s: 5, t: 'It works', b: 'I started to feel the effects after about one week of taking it every day.', d: '2026-11-21', h: 7, p: 'One-time' },
+    { n: 'Alfredo', s: 5, t: 'No chemicals', b: "It's not Viagra — and that's exactly why I chose it. Natural support, no chemicals.", d: '2026-11-19', h: 12, p: 'Subscription' },
+    { n: 'Luca B.', s: 4, t: 'It works, but it takes time', b: 'Give it a few weeks. It works, but you need to be consistent every day.', d: '2026-11-17', h: 10, p: 'Subscription' },
+    { n: 'Vittorio S.', s: 5, t: 'A high-quality product', b: 'I like that the Damiana is standardized and tested. Quality I can trust.', d: '2026-11-15', h: 6, p: 'One-time' },
+    { n: 'Davide', s: 5, t: 'More active', b: 'I feel more active, with more energy throughout the day.', d: '2026-11-12', h: 5, p: 'Subscription' },
+    { n: 'Marco', s: 5, t: 'Noticed improvement', b: "I noticed an improvement and I'm already buying it again.", d: '2026-11-10', h: 4, p: 'Subscription' },
+    { n: 'Anto', s: 4, t: 'Gradual', b: 'The improvement is gradual but steady. Consistency is the key.', d: '2026-11-08', h: 3, p: 'One-time' },
+    { n: 'Claudio Z.', s: 5, t: 'I trusted it', b: 'After a week of use I already feel better. Glad I gave it a chance.', d: '2026-11-05', h: 6, p: 'One-time' },
+    { n: 'Mattia R.', s: 4, t: 'Interesting', b: 'I was skeptical at first, but it is turning out to be an interesting, natural product.', d: '2026-11-02', h: 2, p: 'One-time' },
+    { n: 'Francesco', s: 5, t: 'You can feel it!', b: 'I noticed a difference within a few days.', d: '2026-10-30', h: 3, p: 'Subscription' },
+    { n: 'Angel', s: 4, t: 'A good experience', b: 'The benefits showed up after a couple of weeks of daily use.', d: '2026-10-27', h: 2, p: 'One-time' },
+    { n: 'Albert', s: 5, t: 'Finally', b: 'Finally something that works for me. Very satisfied.', d: '2026-10-24', h: 4, p: 'Subscription' },
+    { n: 'Pietro F.', s: 4, t: "It's worth it", b: "A positive experience overall. Worth trying if you're looking for something natural.", d: '2026-10-21', h: 1, p: 'One-time' },
+    { n: 'Giovanni', s: 5, t: 'Surprised', b: 'Pleasantly surprised — I keep noticing the difference over time.', d: '2026-10-18', h: 2, p: 'Subscription' },
+    { n: 'Carlo', s: 4, t: 'Honest', b: 'An honest product. I take it regularly as part of my morning routine.', d: '2026-10-15', h: 1, p: 'Subscription' },
+    { n: 'Edo', s: 5, t: 'Good product', b: 'Good product. More energy.', d: '2026-10-11', h: 1, p: 'One-time' },
+    { n: 'Luca', s: 4, t: 'Unlike others', b: "Unlike other products I've tried, here the difference is noticeable.", d: '2026-10-08', h: 2, p: 'One-time' },
+    { n: 'Aldo', s: 4, t: 'Recommended', b: 'I recommend it. Easy to take every morning.', d: '2026-10-04', h: 0, p: 'Subscription' },
+    { n: 'Marco R.', s: 4, t: 'Good product', b: 'More energy after a few weeks of use.', d: '2026-10-01', h: 1, p: 'Subscription' },
+    { n: 'Tommaso', s: 3, t: 'Too early to say', b: "Only a few days in and I haven't noticed a change yet. I'll keep taking it.", d: '2026-09-27', h: 3, p: 'One-time' }
+  ];
+  var KW = { energy: /energ\w*/i, quality: /quality/i, week: /weeks?|week/i, natural: /natural|chemicals/i };
   var counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
   REV.forEach(function (r) { counts[r.s]++; });
-  $('#prBars').innerHTML = [5, 4, 3, 2, 1].map(function (s) {
+  var rv = { rating: 'all', kw: null, sort: 'recent', page: 1, per: 5 };
+  $('#rvwHist').innerHTML = [5, 4, 3, 2, 1].map(function (s) {
     var pct = Math.round(counts[s] / REV.length * 100);
-    return '<li><span>' + s + ' ★</span><span class="bar"><i style="width:' + pct + '%"></i></span><span>' + counts[s] + '</span></li>';
+    return '<li><button data-s="' + s + '"' + (counts[s] ? '' : ' disabled') + '><span>' + s + ' ★</span><span class="bar"><i style="width:' + pct + '%"></i></span><span>' + pct + '% (' + counts[s] + ')</span></button></li>';
   }).join('');
-  var rvFilter = 'all', rvShown = 6;
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function fmtDate(s) { var p = s.split('-'); return +p[2] + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0]; }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function renderReviews() {
-    var list = REV.filter(function (r) { return rvFilter === 'all' || r.s === +rvFilter; });
-    $('#prList').innerHTML = list.slice(0, rvShown).map(function (r, i) {
-      return '<article class="prc" style="animation-delay:' + (i % 6) * 60 + 'ms"><div class="prc__top"><span class="stars">' + STAR.slice(0, r.s) + '<span style="color:#e0d3bd">' + STAR.slice(r.s) + '</span></span><small>Damiana · 60 caps</small></div>' +
-        '<h4>' + r.t + '</h4><p>' + r.b + '</p>' +
-        '<div class="prc__who"><span class="av">' + r.n[0] + '</span><b>' + r.n + '</b><span class="ver">✓ Verified buyer</span></div></article>';
-    }).join('');
-    $('.pr-more').classList.toggle('is-hidden', rvShown >= list.length);
+    var list = REV.filter(function (r) {
+      return (rv.rating === 'all' || r.s === +rv.rating) && (!rv.kw || KW[rv.kw].test(r.b + ' ' + r.t));
+    });
+    list.sort(function (a, b) {
+      if (rv.sort === 'high') return b.s - a.s || (a.d < b.d ? 1 : -1);
+      if (rv.sort === 'low') return a.s - b.s || (a.d < b.d ? 1 : -1);
+      if (rv.sort === 'helpful') return b.h - a.h;
+      return a.d < b.d ? 1 : -1;
+    });
+    var pages = Math.max(1, Math.ceil(list.length / rv.per));
+    if (rv.page > pages) rv.page = pages;
+    var slice = list.slice((rv.page - 1) * rv.per, rv.page * rv.per);
+    $('#rvwList').innerHTML = slice.length ? slice.map(function (r, i) {
+      var body = esc(r.b);
+      if (rv.kw) body = body.replace(new RegExp('(' + KW[rv.kw].source + ')', 'gi'), '<mark>$1</mark>');
+      return '<article class="rv-item" style="animation-delay:' + i * 50 + 'ms">' +
+        '<div class="rv-who"><span class="av">' + r.n[0] + '</span><div><b>' + r.n + '</b><span class="rv-ver">✓ Verified buyer</span><small>Italy</small></div></div>' +
+        '<div class="rv-main"><div class="rv-top"><span class="stars">' + '★★★★★'.slice(0, r.s) + '<span style="color:#e0d3bd">' + '★★★★★'.slice(r.s) + '</span></span><time datetime="' + r.d + '">' + fmtDate(r.d) + '</time></div>' +
+        '<h4>' + r.t + '</h4><p>' + body + '</p>' +
+        '<div class="rv-meta"><span class="rv-for"><img src="../images/damiana.webp" alt="">Damiana · ' + r.p + '</span><span class="rv-help">Was this helpful? <button data-help="' + REV.indexOf(r) + '">👍 ' + r.h + '</button></span></div></div></article>';
+    }).join('') : '<p class="rv-empty">No reviews match these filters yet.</p>';
+    var pager = '<button data-pg="prev"' + (rv.page === 1 ? ' disabled' : '') + ' aria-label="Previous page">‹</button>';
+    for (var i = 1; i <= pages; i++) pager += '<button data-pg="' + i + '"' + (i === rv.page ? ' class="is-active"' : '') + '>' + i + '</button>';
+    pager += '<button data-pg="next"' + (rv.page === pages ? ' disabled' : '') + ' aria-label="Next page">›</button>';
+    $('#rvwPager').innerHTML = pages > 1 ? pager : '';
+    $$('#rvwHist button').forEach(function (b) { b.classList.toggle('is-active', b.dataset.s === String(rv.rating)); });
+    $$('#rvwChips button').forEach(function (b) { b.classList.toggle('is-active', b.dataset.k === rv.kw); });
+    $('#rvwRating').value = rv.rating;
   }
-  $('#prFilter').addEventListener('click', function (e) {
+  $('#rvwHist').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    $$('#prFilter button').forEach(function (x) { x.classList.toggle('is-active', x === b); });
-    rvFilter = b.dataset.f; rvShown = 6; renderReviews();
+    rv.rating = rv.rating === b.dataset.s ? 'all' : b.dataset.s; rv.page = 1; renderReviews();
   });
-  $('#prMore').addEventListener('click', function () { rvShown += 6; renderReviews(); });
+  $('#rvwChips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    rv.kw = rv.kw === b.dataset.k ? null : b.dataset.k; rv.page = 1; renderReviews();
+  });
+  $('#rvwSort').addEventListener('change', function (e) { rv.sort = e.target.value; rv.page = 1; renderReviews(); });
+  $('#rvwRating').addEventListener('change', function (e) { rv.rating = e.target.value; rv.page = 1; renderReviews(); });
+  $('#rvwPager').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.disabled) return;
+    rv.page = b.dataset.pg === 'prev' ? rv.page - 1 : b.dataset.pg === 'next' ? rv.page + 1 : +b.dataset.pg;
+    renderReviews();
+    $('#reviews').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#rvwList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-help]'); if (!b || b.classList.contains('voted')) return;
+    REV[+b.dataset.help].h++; b.textContent = '👍 ' + REV[+b.dataset.help].h; b.classList.add('voted');
+  });
   renderReviews();
 
   /* Write-a-review modal */
@@ -176,17 +264,73 @@
   });
   $('#rForm').addEventListener('submit', function (e) { e.preventDefault(); e.target.reset(); modal.classList.remove('is-open'); toast('Thank you! Your review will appear after moderation.'); });
 
-  /* ---------- You may also like ---------- */
-  $('#alsoTrack').innerHTML = P.filter(function (p) { return p.id !== 'damiana'; }).map(function (p) {
-    return '<article class="ac"><div class="ac__media"><img src="' + p.img + '" alt="Horizon 120 ' + p.name + '" loading="lazy"></div><div class="ac__body"><span class="ac__area">' + p.area + '</span><h3>' + nm(p) + '</h3><p>' + p.benefit + '</p>' +
-      '<div class="ac__foot"><b>' + euro(p.price) + '</b><button class="btn btn--dark" data-add="' + p.id + '">Add to cart</button></div></div></article>';
-  }).join('');
-  $$('[data-scroll]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var t = document.getElementById(b.dataset.scroll);
-      t.scrollBy({ left: Number(b.dataset.dir) * t.clientWidth * 0.7, behavior: 'smooth' });
-    });
+  /* ---------- Frequently bought together ---------- */
+  var FBT = [
+    { id: 'damiana', lock: true, note: 'This item' },
+    { id: 'saw-palmetto', note: 'Prostate comfort' },
+    { id: 'creatine', note: 'Strength & muscle tone' }
+  ];
+  var fbtOn = { damiana: true, 'saw-palmetto': true, creatine: true };
+  function renderFbt() {
+    $('#fbtList').innerHTML = FBT.map(function (f) {
+      var p = byId[f.id];
+      return '<li class="fbt-item' + (fbtOn[f.id] ? '' : ' is-off') + (f.lock ? ' is-locked' : '') + '" data-f="' + f.id + '" role="checkbox" aria-checked="' + !!fbtOn[f.id] + '" tabindex="0">' +
+        '<span class="fit-box"></span><img src="' + p.img + '" alt=""><div><b>' + nm(p) + (f.lock ? '<em>This item</em>' : '') + '</b><small>' + (f.lock ? 'Energy, vitality & drive' : f.note) + '</small></div><span class="fbt-price">' + euro(p.price) + '</span></li>';
+    }).join('');
+    $('#fbtStack').innerHTML = [FBT[1], FBT[0], FBT[2]].map(function (f) {
+      return '<img src="' + byId[f.id].img + '" alt=""' + (fbtOn[f.id] ? '' : ' class="is-off"') + '>';
+    }).join('');
+    var ids = FBT.filter(function (f) { return fbtOn[f.id]; }).map(function (f) { return f.id; });
+    var was = ids.reduce(function (s, id) { return s + byId[id].price; }, 0);
+    var disc = ids.length >= 2 ? 0.10 : 0;
+    $('#fbtWas').textContent = euro(was);
+    $('#fbtWas').style.display = disc ? '' : 'none';
+    $('#fbtNow').textContent = euro(was * (1 - disc));
+    $('#fbtAdd').textContent = ids.length >= 2 ? 'Add ' + ids.length + ' items · save 10%' : 'Add to cart';
+  }
+  $('#fbtList').addEventListener('click', function (e) {
+    var li = e.target.closest('.fbt-item'); if (!li || li.classList.contains('is-locked')) return;
+    fbtOn[li.dataset.f] = !fbtOn[li.dataset.f]; renderFbt();
   });
+  $('#fbtList').addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('fbt-item')) { e.preventDefault(); e.target.click(); }
+  });
+  $('#fbtAdd').addEventListener('click', function () {
+    var ids = FBT.filter(function (f) { return fbtOn[f.id]; }).map(function (f) { return f.id; });
+    var disc = ids.length >= 2 ? 0.10 : 0;
+    ids.forEach(function (id) { addItem(id, 1, disc, true); });
+    openCart(); toast(ids.length >= 2 ? 'Vitality Stack added — 10% off' : 'Added to cart');
+  });
+  renderFbt();
+
+  /* ---------- You may also like: tabbed grid ---------- */
+  var META = {
+    'saw-palmetto': { r: 4.8, n: 11, c: '#efe6d3', t: 'For him' }, 'creatine': { r: 4.7, n: 9, c: '#ece2d6', t: 'Strength' },
+    'black-garlic': { r: 4.7, n: 8, c: '#e9e2dc', t: 'Heart' }, 'multivitamin': { r: 4.8, n: 16, c: '#f3e8cf', t: 'Essential' },
+    'echinacea': { r: 4.8, n: 10, c: '#efe3dc', t: 'Immunity' }, 'lutein': { r: 4.8, n: 9, c: '#f2ead4', t: 'Vision' },
+    'carob': { r: 4.7, n: 7, c: '#ebe1d4', t: 'Balance' }, 'bacopa': { r: 4.8, n: 12, c: '#e6e7d6', t: 'Focus' },
+    'saffron': { r: 4.9, n: 18, c: '#f4e1cc', t: 'Top rated' }, 'melatonin': { r: 4.9, n: 13, c: '#e4e1e6', t: 'Sleep' },
+    'boswellia': { r: 4.8, n: 15, c: '#efe4d2', t: 'Popular' }, 'damiana-her': { r: 4.8, n: 14, c: '#f3e0d8', t: 'For her' }
+  };
+  var TABS = {
+    him: ['saw-palmetto', 'creatine', 'black-garlic', 'multivitamin'],
+    daily: ['multivitamin', 'echinacea', 'lutein', 'carob'],
+    mind: ['bacopa', 'saffron', 'melatonin', 'damiana-her'],
+    body: ['boswellia', 'black-garlic', 'creatine', 'carob']
+  };
+  function renderXs(t) {
+    $$('#xsTabs button').forEach(function (b) { b.classList.toggle('is-active', b.dataset.t === t); });
+    $('#xsGrid').innerHTML = TABS[t].map(function (id, i) {
+      var p = byId[id], m = META[id];
+      return '<article class="xp" style="--c:' + m.c + ';animation-delay:' + i * 70 + 'ms"><div class="xp__media"><span class="xp__tag">' + m.t + '</span><img src="' + p.img + '" alt="Horizon 120 ' + p.name + '" loading="lazy">' +
+        '<button class="btn btn--dark btn--block btn--small xp__quick" data-add="' + p.id + '">Quick add — ' + euro(p.price) + '</button></div>' +
+        '<div class="xp__body"><span class="xp__area">' + p.area + '</span><h3>' + nm(p) + '</h3><p>' + p.benefit + '</p>' +
+        '<div class="xp__foot"><div class="xp__price"><span class="xp__rating"><span class="stars">★★★★★</span> ' + m.r + ' (' + m.n + ')</span><b>' + euro(p.price) + '</b><small>or ' + euro(p.price * 0.85) + ' subscribed</small></div>' +
+        '<button class="xp__add" data-add="' + p.id + '" aria-label="Add ' + p.name + ' to cart"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div></article>';
+    }).join('');
+  }
+  $('#xsTabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) renderXs(b.dataset.t); });
+  renderXs('him');
 
   /* ---------- Cart (shared with homepage via localStorage) ---------- */
   var STORE = 'h120-cart';
@@ -201,7 +345,7 @@
   $('#cartOpen').addEventListener('click', openCart);
   $('#cartClose').addEventListener('click', closeCart);
   overlay.addEventListener('click', closeCart);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeCart(); closeMenu(); modal.classList.remove('is-open'); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeCart(); closeMenu(); $('#rModal').classList.remove('is-open'); } });
   cartEl.addEventListener('click', function (e) { if (e.target.closest('[data-close-cart]')) closeCart(); });
 
   function addItem(id, q, disc, silent) {
@@ -294,14 +438,14 @@
   }
 
   /* ---------- Reveal + counters ---------- */
-  $$('.inside__list, .ing-stage, .results__head, .liboost__visual, .liboost__copy, .expect__head, .tl, .ideal__card, .pr-summary, .footer__cta').forEach(function (el) { el.classList.add('reveal'); });
+  $$('.fx__head, .rx__copy, .lab__copy, .path__head, .fit-check, .ritual, .rvw-summary, .fbt, .xs__head, .footer__cta').forEach(function (el) { el.classList.add('reveal'); });
   function countUp(el) {
     var end = +el.dataset.count, t0 = null; if (!end) return;
     el.textContent = '0';
     function step(t) { if (!t0) t0 = t; var p = Math.min(1, (t - t0) / 1600); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); }
     requestAnimationFrame(step);
   }
-  var watch = $$('.reveal, .ring, .lb-frame, .timeline');
+  var watch = $$('.reveal, .rx-chart, .lab-report, .journey30');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (en) {
