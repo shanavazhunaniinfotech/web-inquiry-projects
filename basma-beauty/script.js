@@ -1,19 +1,21 @@
-/* ==========================================================
-   BASMA Beauty — CRO concept
-   Shared JS: catalog, side cart, shade matcher, CRO notes,
-   product page, review-page calculator.
-   ========================================================== */
+/* =====================================================================
+   BASMA — "Shade Atelier" CRO concept · v2
+   Catalog, shade spectrum, premium side cart, matcher, product page,
+   motion (GSAP + Lenis), design notes, review calculator.
+   ===================================================================== */
 (function () {
   "use strict";
-  document.documentElement.classList.add("js");
-
+  var root = document.documentElement;
   var BASE = document.body.getAttribute("data-base") || "";
   var IMG = BASE + "images/";
-  var FREE_SHIP = 60;
-  var SHIP_COST = 8;
+  var CUT = IMG + "cut/";
+  var FREE_SHIP = 60, SHIP = 8;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hasGsap = !!(window.gsap && window.ScrollTrigger) && !reduce;
+  if (hasGsap) { root.classList.add("js-motion"); gsap.registerPlugin(ScrollTrigger); }
 
-  /* ---------- Real shade data (from basmabeauty.com) ---------- */
-  var SHADE_RAW = [
+  /* ---------- data (from basmabeauty.com) ---------- */
+  var RAW = [
     ["040", "#fce9de", "Fair with neutral undertones"], ["039", "#fce5d9", "Fair with cool pink undertones"],
     ["038", "#fbe2cb", "Fair with warm-neutral undertones"], ["037", "#f4d4b2", "Fair with warm yellow undertones"],
     ["036", "#fbe3c7", "Fair with warm undertones"], ["035", "#eed4b9", "Light with neutral-olive undertones"],
@@ -36,511 +38,493 @@
     ["002", "#6c3c1f", "Rich with cool undertones"], ["001", "#5d3417", "Rich with neutral undertones"],
     ["0.5", "#372825", "Rich with neutral undertones"], ["000", "#221812", "Rich with neutral undertones"]
   ];
-  var SOLD_OUT = { "018": 1, "012": 1, "008": 1, "006": 1, "003": 1, "001": 1 };
-  var SHADES = SHADE_RAW.map(function (s) {
-    return { code: s[0], hex: s[1], desc: s[2], depth: s[2].split(" with ")[0], out: !!SOLD_OUT[s[0]] };
-  });
+  var OUT = { "018": 1, "012": 1, "008": 1, "006": 1, "003": 1, "001": 1 };
+  var SH = RAW.map(function (s) { return { code: s[0], hex: s[1], desc: s[2], depth: s[2].split(" with ")[0], out: !!OUT[s[0]] }; });
+  // spectrum order: light → deep by luminance so the ribbon reads as a gradient
+  function lum(h) { var r = parseInt(h.substr(1, 2), 16), g = parseInt(h.substr(3, 2), 16), b = parseInt(h.substr(5, 2), 16); return 0.299 * r + 0.587 * g + 0.114 * b; }
+  var SPEC = SH.slice().sort(function (a, b) { return lum(b.hex) - lum(a.hex); });
   var DEPTHS = ["Fair", "Light", "Light-medium", "Medium", "Medium-tan", "Tan", "Deep", "Rich"];
-
-  function shadeImg(code) { return IMG + "fs-" + code + ".webp"; }
-  function findShade(code) { for (var i = 0; i < SHADES.length; i++) if (SHADES[i].code === code) return SHADES[i]; return null; }
-
-  /* ---------- Catalog ---------- */
-  var P = {
-    foundation: { name: "The Foundation Stick", price: 40, img: function (v) { return shadeImg(v || "022"); }, rating: "4.8", reviews: 2312,
-      variants: SHADES.map(function (s) { return { v: s.code, hex: s.hex, out: s.out, label: s.code }; }), url: BASE + "product/" },
-    blush: { name: "The Cream Blush", price: 28, rating: "4.8", reviews: 603, img: function (v) { return IMG + "blush-" + slug(v || "Bubble Gum Pink") + ".webp"; },
-      variants: [["Bubble Gum Pink", "#ff8ebb"], ["Mauve", "#ab5f66"], ["Pink Yet Coral", "#f45a66"], ["Peach", "#ef5b4f"], ["Fuchsia", "#f5166f"], ["Cherry Red", "#c90017"], ["Burnt Orange", "#e13b16"]].map(vv) },
-    liner: { name: "The Lip Lock Liner", price: 22, rating: "4.9", reviews: 20, img: function (v) { return IMG + "liner-" + slug(v || "Shade 01") + ".webp"; },
-      variants: [["Shade 01", "#b56a62"], ["Shade 02", "#a4514b"], ["Shade 03", "#8c4a40"], ["Shade 04", "#6c3a33"]].map(vv) },
-    lipstick: { name: "The Ultra-Hydrating Liquid Lipstick", short: "Liquid Lipstick", price: 26, rating: "4.8", reviews: 485, img: function (v) { return IMG + "lip-" + slug(v || "Nude") + ".webp"; },
-      variants: [["Nude", "#c98b7b"], ["Mauve", "#a8606a"], ["Raspberry", "#a3234a"], ["Brown", "#7a4434"]].map(vv) },
-    bronzer: { name: "The Bronzer", price: 32, rating: "4.8", reviews: 0, img: function (v) { return IMG + "bronzer-" + slug(v || "Tan") + ".webp"; },
-      variants: [["Light", "#c99674"], ["Tan", "#b37c59"], ["Medium", "#a06b4b"], ["Deep", "#7d4e35"]].map(vv) },
-    brush: { name: "The Complexion Brush", price: 36, img: function () { return IMG + "p-brush.webp"; } },
-    buff: { name: "The Sculpt + Buff Brush", price: 40, img: function () { return IMG + "p-sculpt-buff-brush.webp"; } },
-    everyday: { name: "The Everyday Set", price: 75, compare: 88, img: function () { return IMG + "p-everyday-set.webp"; }, note: "Foundation Stick + Cream Blush + Lip Lock Liner" },
-    fullface: { name: "The Full Face Set", price: 98, img: function () { return IMG + "p-full-face-set.webp"; } },
-    everything: { name: "The Everything Set", price: 112, img: function () { return IMG + "p-everything-set.webp"; } },
-    lipset: { name: "The Lip Set", price: 40, img: function () { return IMG + "p-lip-set.webp"; } },
-    mini: { name: "The Cream Blush Mini – Cherry Red", price: 15, img: function () { return IMG + "p-mini-blush-cherry-red.webp"; } }
-  };
-  function vv(a) { return { v: a[0], hex: a[1], label: a[0] }; }
+  function shade(c) { for (var i = 0; i < SH.length; i++) if (SH[i].code === c) return SH[i]; return null; }
+  function stickImg(c) { return CUT + "fs-" + c + ".webp"; }
+  function mix(hex, w) { var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16); r = Math.round(r + (255 - r) * w); g = Math.round(g + (255 - g) * w); b = Math.round(b + (255 - b) * w); return "rgb(" + r + "," + g + "," + b + ")"; }
   function slug(s) { return String(s).toLowerCase().replace(/\s+/g, "-"); }
-  function money(n) { return "$" + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0); }
-  function money2(n) { return "$" + n.toFixed(2); }
+  function vv(a) { return { v: a[0], hex: a[1] }; }
+
+  var P = {
+    foundation: { name: "The Foundation Stick", short: "Foundation Stick", price: 40, rating: "4.8", tint: "#fbe6d6", img: function (v) { return stickImg(v || "022"); }, variants: SH.map(function (s) { return { v: s.code, hex: s.hex, out: s.out }; }) },
+    blush: { name: "The Cream Blush", short: "Cream Blush", price: 28, rating: "4.8", tint: "#ffe1e6", img: function (v) { return CUT + "blush-" + slug(v || "Pink Yet Coral") + ".webp"; }, variants: [["Bubble Gum Pink", "#ff8ebb"], ["Mauve", "#ab5f66"], ["Pink Yet Coral", "#f45a66"], ["Peach", "#ef5b4f"], ["Fuchsia", "#f5166f"], ["Cherry Red", "#c90017"], ["Burnt Orange", "#e13b16"]].map(vv) },
+    liner: { name: "The Lip Lock Liner", short: "Lip Lock Liner", price: 22, rating: "4.9", tint: "#f6e2dc", img: function (v) { return CUT + "liner-" + slug(v || "Shade 01") + ".webp"; }, variants: [["Shade 01", "#b56a62"], ["Shade 02", "#a4514b"], ["Shade 03", "#8c4a40"], ["Shade 04", "#6c3a33"]].map(vv) },
+    lipstick: { name: "The Ultra-Hydrating Liquid Lipstick", short: "Liquid Lipstick", price: 26, rating: "4.8", tint: "#f3e0e3", img: function (v) { return CUT + "lip-" + slug(v || "Nude") + ".webp"; }, variants: [["Nude", "#c98b7b"], ["Mauve", "#a8606a"], ["Raspberry", "#a3234a"], ["Brown", "#7a4434"]].map(vv) },
+    bronzer: { name: "The Bronzer", short: "Bronzer", price: 32, tint: "#f1dfcf", img: function (v) { return CUT + "bronzer-" + slug(v || "Tan") + ".webp"; }, variants: [["Light", "#c99674"], ["Tan", "#b37c59"], ["Medium", "#a06b4b"], ["Deep", "#7d4e35"]].map(vv) },
+    brush: { name: "The Complexion Brush", short: "Complexion Brush", price: 36, tint: "#efe5db", img: function () { return CUT + "p-brush.webp"; } },
+    buff: { name: "The Sculpt + Buff Brush", short: "Sculpt + Buff Brush", price: 40, tint: "#efe5db", img: function () { return CUT + "p-sculpt-buff-brush.webp"; } },
+    everyday: { name: "The Everyday Set", short: "Everyday Set", price: 75, compare: 88, tint: "#ffd3ea", note: "Foundation + Cream Blush + Liner", img: function () { return CUT + "p-everyday-set.webp"; } },
+    fullface: { name: "The Full Face Set", short: "Full Face Set", price: 98, tint: "#ffd3ea", img: function () { return CUT + "p-full-face-set.webp"; } },
+    everything: { name: "The Everything Set", short: "Everything Set", price: 112, tint: "#ffd3ea", img: function () { return CUT + "p-everything-set.webp"; } },
+    lipset: { name: "The Lip Set", short: "Lip Set", price: 40, tint: "#f3e0e3", img: function () { return CUT + "p-lip-set.webp"; } },
+    mini: { name: "Cream Blush Mini – Cherry Red", price: 15, img: function () { return CUT + "p-mini-blush-cherry-red.webp"; } }
+  };
+  var PAIRS = { foundation: ["brush", "blush", "bronzer", "liner"], blush: ["liner", "foundation", "lipstick", "bronzer"], liner: ["lipstick", "blush", "foundation"], lipstick: ["liner", "blush", "foundation"], bronzer: ["buff", "blush", "foundation"], brush: ["foundation", "blush"], buff: ["bronzer", "foundation"], everyday: ["brush", "bronzer", "lipstick"], fullface: ["brush", "lipstick"], everything: ["lipstick"], lipset: ["blush", "foundation"] };
   function hexOf(id, v) { var p = P[id]; if (!p || !p.variants) return null; for (var i = 0; i < p.variants.length; i++) if (p.variants[i].v === v) return p.variants[i].hex; return null; }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function money(n) { return "$" + (n % 1 ? n.toFixed(2) : n); }
+  function m2(n) { return "$" + n.toFixed(2); }
 
-  /* ---------- Complements (what pairs with what) ---------- */
-  var PAIRS = {
-    foundation: ["brush", "blush", "bronzer", "liner"],
-    blush: ["liner", "foundation", "lipstick", "bronzer"],
-    liner: ["lipstick", "blush", "foundation"],
-    lipstick: ["liner", "blush", "foundation"],
-    bronzer: ["buff", "blush", "foundation"],
-    brush: ["foundation", "blush"],
-    buff: ["bronzer", "foundation"],
-    everyday: ["brush", "bronzer", "lipstick"],
-    fullface: ["brush", "lipstick"],
-    everything: ["lipstick"],
-    lipset: ["blush", "foundation"]
-  };
+  /* ---------- live shade (drives CSS vars everywhere) ---------- */
+  function setShadeVars(code) { var s = shade(code); if (!s) return; root.style.setProperty("--shade", s.hex); root.style.setProperty("--shade-soft", mix(s.hex, 0.62)); }
 
-  /* ---------- Delivery estimate (3–6 business days, US) ---------- */
-  function addBiz(d, n) { var x = new Date(d); while (n > 0) { x.setDate(x.getDate() + 1); var w = x.getDay(); if (w !== 0 && w !== 6) n--; } return x; }
+  /* ---------- delivery ---------- */
+  function addBiz(d, n) { var x = new Date(d); while (n > 0) { x.setDate(x.getDate() + 1); var w = x.getDay(); if (w && w !== 6) n--; } return x; }
   function fmt(d) { return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
-  function eta() { var now = new Date(); return fmt(addBiz(now, 3)) + " – " + fmt(addBiz(now, 6)); }
-  function cutoff() {
-    var now = new Date(); var c = new Date(now); c.setHours(14, 0, 0, 0);
-    if (now > c || now.getDay() === 0 || now.getDay() === 6) return null;
-    var m = Math.round((c - now) / 60000); return Math.floor(m / 60) + "h " + (m % 60) + "m";
-  }
-  document.querySelectorAll("[data-eta]").forEach(function (el) { el.textContent = eta(); });
-  document.querySelectorAll("[data-cutoff]").forEach(function (el) {
-    var c = cutoff(); el.textContent = c ? "Order in the next " + c + " and it ships today." : "Orders placed now ship next business day.";
-  });
+  function eta() { var n = new Date(); return fmt(addBiz(n, 3)) + " – " + fmt(addBiz(n, 6)); }
+  $$("[data-eta]").forEach(function (e) { e.textContent = eta(); });
+  $$("[data-cutoff]").forEach(function (e) { var n = new Date(), c = new Date(n); c.setHours(14, 0, 0, 0); if (n < c && n.getDay() && n.getDay() !== 6) { var m = Math.round((c - n) / 60000); e.textContent = "Order within " + Math.floor(m / 60) + "h " + (m % 60) + "m and it ships today."; } else e.textContent = "Ships next business day."; });
 
-  /* ---------- Storage (per-viewer convenience only) ---------- */
-  var store = {
-    get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  };
+  var store = { get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
-  /* ==========================================================
-     CART
-     ========================================================== */
-  var cart = store.get("basma-cart", []);
-  var cartEl = document.querySelector(".cart");
-  function saveCart() { store.set("basma-cart", cart); }
-  function count() { return cart.reduce(function (a, l) { return a + l.qty; }, 0); }
-  function subtotal() { return cart.reduce(function (a, l) { return a + P[l.id].price * l.qty; }, 0); }
-
-  function addToCart(id, v, qty, opts) {
-    qty = qty || 1; var key = id + "|" + (v || "");
-    var ex = cart.filter(function (l) { return l.key === key; })[0];
-    if (ex) ex.qty += qty; else cart.push({ key: key, id: id, v: v || "", qty: qty });
-    saveCart(); renderCart();
-    var c = document.querySelectorAll(".cart-count");
-    c.forEach(function (el) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); });
-    if (!opts || !opts.silent) openCart();
-  }
-  window.basmaAdd = addToCart;
-
-  function openCart() { if (!cartEl) return; cartEl.classList.add("open"); cartEl.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; var x = cartEl.querySelector(".cart__x"); if (x) setTimeout(function () { x.focus(); }, 300); }
-  function closeCart() { if (!cartEl) return; cartEl.classList.remove("open"); cartEl.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; }
-
-  function upsellCandidates(gap) {
-    var inCart = {}; cart.forEach(function (l) { inCart[l.id] = 1; });
-    var order = [];
-    cart.forEach(function (l) { (PAIRS[l.id] || []).forEach(function (p) { if (order.indexOf(p) < 0) order.push(p); }); });
-    ["liner", "blush", "lipstick", "brush", "bronzer", "foundation"].forEach(function (p) { if (order.indexOf(p) < 0) order.push(p); });
-    order = order.filter(function (p) { return !inCart[p] && !(inCart.everyday && (p === "foundation" || p === "blush" || p === "liner")); });
-    if (gap > 0) {
-      // the item that closes the free-shipping gap for the least money goes first
-      var closers = order.filter(function (p) { return P[p].price >= gap; }).sort(function (a, b) { return P[a].price - P[b].price; });
-      if (closers.length) { order.splice(order.indexOf(closers[0]), 1); order.unshift(closers[0]); }
-    }
-    return order.slice(0, 4);
-  }
-
-  function lineHTML(l) {
-    var p = P[l.id], hex = hexOf(l.id, l.v);
-    return '<div class="line" data-key="' + l.key + '">' +
-      '<img src="' + p.img(l.v) + '" alt="" width="84" height="84" loading="lazy">' +
-      '<div><div class="line__t">' + p.name + '</div>' +
-      (l.v ? '<div class="line__v">' + (hex ? '<i style="background:' + hex + '"></i>' : "") + "Shade " + l.v.replace("Shade ", "") + (l.id === "foundation" && findShade(l.v) ? " · " + findShade(l.v).desc.split(" with ")[0] : "") + "</div>" : (p.note ? '<div class="line__v">' + p.note + "</div>" : "")) +
-      '<div class="line__ctrl"><div class="mini-qty"><button type="button" data-q="-1" aria-label="Decrease">−</button><span>' + l.qty + '</span><button type="button" data-q="1" aria-label="Increase">+</button></div><button type="button" class="line__rm">Remove</button></div></div>' +
-      '<div class="line__p">' + money(p.price * l.qty) + (p.compare ? "<s>" + money(p.compare * l.qty) + "</s>" : "") + "</div></div>";
-  }
-
-  function renderCart() {
-    document.querySelectorAll(".cart-count").forEach(function (el) { var n = count(); el.textContent = n; el.classList.toggle("has", n > 0); });
-    if (!cartEl) return;
-    var body = cartEl.querySelector(".cart__body"), foot = cartEl.querySelector(".cart__foot");
-    var n = count(), sub = subtotal(), gap = Math.max(0, FREE_SHIP - sub);
-    cartEl.querySelector(".cart__n").textContent = n;
-    var ship = cartEl.querySelector(".cart__ship");
-    if (!n) {
-      ship.style.display = "none"; foot.style.display = "none";
-      body.innerHTML = '<div class="cart__empty"><h4>Your bag is empty</h4><p class="muted">Start with the product 2,312 reviewers rate 4.8★.</p></div>' + upsellHTML(["foundation", "blush", "liner", "everyday"], 0, "Best sellers");
-      bindUpsell(body); return;
-    }
-    ship.style.display = ""; foot.style.display = "";
-    ship.querySelector("p").innerHTML = gap > 0 ? "You’re <b>" + money(gap) + "</b> away from <b>free US shipping</b>" : "🎉 You’ve unlocked <b>free US shipping</b>";
-    ship.querySelector(".meter i").style.width = Math.min(100, (sub / FREE_SHIP) * 100) + "%";
-
-    var html = cart.map(lineHTML).join("");
-    html += '<div class="line line--gift"><img src="' + P.mini.img() + '" alt="" width="84" height="84" loading="lazy"><div><div class="line__t">' + P.mini.name + '</div><div class="line__v">Free gift with every order</div></div><div class="line__p">FREE<s>$15</s></div></div>';
-
-    var has = {}; cart.forEach(function (l) { has[l.id] = l; });
-    if (has.foundation && has.blush && !has.everyday) {
-      html += '<div class="cart__swap"><img src="' + P.everyday.img() + '" alt="" loading="lazy"><div><b>Make it The Everyday Set</b><p>Foundation + Cream Blush + Lip Lock Liner for $75 ($88 value). You’d get the liner too.</p><button type="button" data-swap>Upgrade for ' + money(Math.max(0, 75 - (P.foundation.price + P.blush.price))) + " more</button></div></div>";
-    }
-    html += upsellHTML(upsellCandidates(gap), gap, gap > 0 ? "Complete your routine" : "Pairs well with your bag");
-    body.innerHTML = html;
-
-    foot.querySelector("[data-sub]").textContent = money2(sub);
-    var sh = foot.querySelector("[data-ship]");
-    if (gap > 0) { sh.textContent = money2(SHIP_COST); sh.className = ""; } else { sh.textContent = "FREE"; sh.className = "free"; }
-    foot.querySelector("[data-total]").textContent = money2(sub + (gap > 0 ? SHIP_COST : 0));
-    foot.querySelector("[data-checkout]").textContent = "Checkout · " + money2(sub + (gap > 0 ? SHIP_COST : 0));
-    var ap = foot.querySelector("[data-afterpay]"); if (ap) ap.textContent = money2((sub + (gap > 0 ? SHIP_COST : 0)) / 4);
-
-    body.querySelectorAll(".line[data-key]").forEach(function (row) {
-      var key = row.getAttribute("data-key");
-      row.querySelectorAll("[data-q]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var l = cart.filter(function (x) { return x.key === key; })[0]; if (!l) return;
-          l.qty += +b.getAttribute("data-q"); if (l.qty < 1) cart = cart.filter(function (x) { return x !== l; });
-          saveCart(); renderCart();
-        });
-      });
-      row.querySelector(".line__rm").addEventListener("click", function () { cart = cart.filter(function (x) { return x.key !== key; }); saveCart(); renderCart(); });
-    });
-    var sw = body.querySelector("[data-swap]");
-    if (sw) sw.addEventListener("click", function () {
-      var f = has.foundation.v;
-      cart = cart.filter(function (l) { return !((l.id === "foundation" && l.v === f) || l.id === "blush" && l === has.blush); });
-      cart.push({ key: "everyday|" + f, id: "everyday", v: "", qty: 1 });
-      saveCart(); renderCart(); toast("Swapped to The Everyday Set — you saved $13");
-    });
-    bindUpsell(body);
-  }
-
-  function upsellHTML(ids, gap, title) {
-    if (!ids.length) return "";
-    return '<div class="upsell"><h4>' + title + "</h4><p>" + (gap > 0 ? "Add one of these and shipping is on us." : "Picked to go with what’s in your bag.") + '</p><div class="upsell__rail">' +
-      ids.map(function (id) {
-        var p = P[id], fit = gap > 0 && p.price >= gap;
-        var sel = p.variants ? '<select aria-label="Shade for ' + p.name + '">' + p.variants.filter(function (x) { return !x.out; }).map(function (x) { return "<option>" + x.v + "</option>"; }).join("") + "</select>" : "";
-        if (id === "foundation") sel = '<select aria-label="Shade">' + SHADES.filter(function (s) { return !s.out; }).map(function (s) { return "<option" + (s.code === "022" ? " selected" : "") + ">" + s.code + "</option>"; }).join("") + "</select>";
-        return '<div class="ucard" data-id="' + id + '"><img src="' + p.img() + '" alt="" width="72" height="72" loading="lazy"><div>' + (fit ? '<span class="ucard__fit">Unlocks free shipping</span>' : "") + "<b>" + (p.short || p.name) + "</b><small>" + money(p.price) + (p.reviews ? " · ★ " + p.rating : "") + '</small><div class="ucard__row">' + sel + '<button type="button">+ Add</button></div></div></div>';
-      }).join("") + "</div></div>";
-  }
-  function bindUpsell(root) {
-    root.querySelectorAll(".ucard").forEach(function (c) {
-      c.querySelector("button").addEventListener("click", function () {
-        var s = c.querySelector("select"); addToCart(c.getAttribute("data-id"), s ? s.value : "", 1, { silent: true });
-        toast(P[c.getAttribute("data-id")].name + " added");
-      });
-    });
-  }
-
-  if (cartEl) {
-    cartEl.querySelector(".cart__bg").addEventListener("click", closeCart);
-    cartEl.querySelector(".cart__x").addEventListener("click", closeCart);
-    var ct = cartEl.querySelector(".code-toggle");
-    if (ct) ct.addEventListener("click", function () { cartEl.querySelector(".code-row").classList.toggle("open"); });
-    var cr = cartEl.querySelector(".code-row button");
-    if (cr) cr.addEventListener("click", function () { toast("Codes apply at checkout in the live store"); });
-    cartEl.querySelectorAll("[data-checkout], .cart__express .xbtn").forEach(function (b) { b.addEventListener("click", function () { openModal("checkout-modal"); }); });
-  }
-  document.querySelectorAll("[data-open-cart]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); openCart(); }); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeCart(); closeModals(); closeMenu(); hidePop(); } });
-  renderCart();
-
-  /* ---------- Toast ---------- */
+  /* ---------- toast ---------- */
   var toastEl;
   function toast(msg) {
     if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl); }
-    toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(toastEl._t);
+    toastEl.innerHTML = "<i>✓</i>" + msg; toastEl.classList.add("show"); clearTimeout(toastEl._t);
     toastEl._t = setTimeout(function () { toastEl.classList.remove("show"); }, 2400);
   }
 
-  /* ---------- Modals ---------- */
+  /* =====================================================================
+     CART
+     ===================================================================== */
+  var cart = store.get("basma-cart-v2", []);
+  var cartEl = $(".cart"), inline = cartEl && cartEl.classList.contains("cart--inline");
+  if (inline && !cart.length) cart = [{ key: "foundation|022", id: "foundation", v: "022", qty: 1 }];
+  function save() { store.set("basma-cart-v2", cart); }
+  function count() { return cart.reduce(function (a, l) { return a + l.qty; }, 0); }
+  function sub() { return cart.reduce(function (a, l) { return a + P[l.id].price * l.qty; }, 0); }
+  function add(id, v, q, opt) {
+    q = q || 1; var key = id + "|" + (v || ""), ex = cart.filter(function (l) { return l.key === key; })[0];
+    if (ex) ex.qty += q; else cart.push({ key: key, id: id, v: v || "", qty: q });
+    save(); render();
+    $$(".bag-n").forEach(function (e) { e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); });
+    if (!opt || !opt.silent) openCart(); else if (opt.toast !== false) toast((P[id].short || P[id].name) + (v ? " · " + v : "") + " added");
+  }
+  function openCart() { if (!cartEl || inline) return; cartEl.classList.add("open"); cartEl.setAttribute("aria-hidden", "false"); if (window.__lenis) window.__lenis.stop(); document.body.style.overflow = "hidden"; var x = $(".cart__x", cartEl); if (x) setTimeout(function () { x.focus({ preventScroll: true }); }, 350); }
+  function closeCart() { if (!cartEl || inline) return; cartEl.classList.remove("open"); cartEl.setAttribute("aria-hidden", "true"); if (window.__lenis) window.__lenis.start(); document.body.style.overflow = ""; }
+  function candidates(gap) {
+    var has = {}; cart.forEach(function (l) { has[l.id] = 1; });
+    var order = [];
+    cart.forEach(function (l) { (PAIRS[l.id] || []).forEach(function (p) { if (order.indexOf(p) < 0) order.push(p); }); });
+    ["liner", "blush", "lipstick", "brush", "bronzer", "foundation"].forEach(function (p) { if (order.indexOf(p) < 0) order.push(p); });
+    order = order.filter(function (p) { return !has[p] && !(has.everyday && /foundation|blush|liner/.test(p)); });
+    if (gap > 0) { var c = order.filter(function (p) { return P[p].price >= gap; }).sort(function (a, b) { return P[a].price - P[b].price; }); if (c.length) { order.splice(order.indexOf(c[0]), 1); order.unshift(c[0]); } }
+    return order.slice(0, 4);
+  }
+  function selFor(id) {
+    var p = P[id]; if (!p.variants) return "";
+    var opts = p.variants.filter(function (x) { return !x.out; }).map(function (x) { return "<option" + (id === "foundation" && x.v === "022" ? " selected" : "") + ">" + x.v + "</option>"; }).join("");
+    return '<select aria-label="Shade for ' + p.name + '">' + opts + "</select>";
+  }
+  function upsHTML(ids, gap, title) {
+    if (!ids.length) return "";
+    return '<div class="ups"><div class="ups__h"><h4>' + title + "</h4><span>" + (gap > 0 ? "Any one unlocks free shipping" : "Picked for your bag") + '</span></div><div class="ups__rail">' + ids.map(function (id) {
+      var p = P[id], fit = gap > 0 && p.price >= gap;
+      return '<div class="uc" data-id="' + id + '" style="--tint:' + (p.tint || "#f6efe8") + '"><div class="uc__s">' + (fit ? '<span class="uc__fit">Free shipping</span>' : "") + '<img src="' + p.img() + '" alt="" loading="lazy"></div><div class="uc__b"><b>' + (p.short || p.name) + "</b><small>" + money(p.price) + (p.rating ? " · ★ " + p.rating : "") + '</small><div class="uc__row">' + selFor(id) + '<button type="button">+ Add</button></div></div></div>';
+    }).join("") + "</div></div>";
+  }
+  function render() {
+    $$(".bag-n").forEach(function (e) { e.textContent = count(); });
+    if (!cartEl) return;
+    var body = $(".cart__b", cartEl), foot = $(".cart__f", cartEl), rw = $(".reward", cartEl);
+    var n = count(), s = sub(), gap = Math.max(0, FREE_SHIP - s);
+    $(".cart__n", cartEl).textContent = n;
+    if (!n) {
+      rw.style.display = "none"; foot.style.display = "none";
+      body.innerHTML = '<div class="cart__empty"><h4>Your bag is empty</h4><p>Start with the stick 2,312 reviewers rate 4.8★.</p></div>' + upsHTML(["foundation", "blush", "liner", "everyday"], 0, "Best sellers");
+      bindUps(body); return;
+    }
+    rw.style.display = ""; foot.style.display = "";
+    $("p", rw).innerHTML = gap > 0 ? "Free gift unlocked ✓ &nbsp;Add <b>" + money(gap) + "</b> for <b>free US shipping</b>" : "🎉 Free gift <b>+</b> free US shipping unlocked";
+    $(".track__fill", rw).style.width = Math.min(100, (s / FREE_SHIP) * 100) + "%";
+    $(".ms.last", rw).classList.toggle("hit", gap <= 0);
+
+    var html = cart.map(function (l) {
+      var p = P[l.id], hx = hexOf(l.id, l.v), sd = l.id === "foundation" ? shade(l.v) : null;
+      return '<div class="li" data-key="' + l.key + '"><div class="li__img" style="--lt:' + (hx ? mix(hx, 0.45) : "#fff") + '"><img src="' + p.img(l.v) + '" alt="" loading="lazy"></div><div><div class="li__t">' + p.name + '</div><div class="li__v">' +
+        (l.v ? (hx ? '<span class="dot" style="background:' + hx + '"></span>' : "") + (l.id === "foundation" ? "Shade " : "") + l.v + (sd ? " · " + sd.depth : "") : (p.note || "")) +
+        '</div><div class="li__c"><div class="mq"><button type="button" data-q="-1" aria-label="Decrease">−</button><span>' + l.qty + '</span><button type="button" data-q="1" aria-label="Increase">+</button></div><button type="button" class="li__rm">Remove</button></div></div><div class="li__p">' + money(p.price * l.qty) + (p.compare ? "<s>" + money(p.compare * l.qty) + "</s>" : "") + "</div></div>";
+    }).join("");
+    html += '<div class="li li--gift"><div class="li__img"><img src="' + P.mini.img() + '" alt="" loading="lazy"></div><div><div class="li__t">' + P.mini.name + '</div><div class="li__v">Free gift with every order</div></div><div class="li__p">FREE<s>$15</s></div></div>';
+    var has = {}; cart.forEach(function (l) { has[l.id] = l; });
+    if (has.foundation && has.blush && !has.everyday) {
+      var extra = Math.max(0, 75 - (P.foundation.price + P.blush.price));
+      html += '<div class="upg"><img src="' + P.everyday.img() + '" alt=""><div><b>Make it The Everyday Set</b><p>Foundation + Cream Blush + Lip Lock Liner for $75 ($88 value).</p><button type="button" data-swap>Add the liner for ' + money(extra) + " more</button></div></div>";
+    }
+    html += upsHTML(candidates(gap), gap, gap > 0 ? "Complete the look" : "Pairs beautifully");
+    body.innerHTML = html;
+
+    var ship = gap > 0 ? SHIP : 0, tot = s + ship;
+    $("[data-sub]", foot).textContent = m2(s);
+    var shEl = $("[data-ship]", foot); shEl.textContent = ship ? m2(ship) : "FREE"; shEl.className = ship ? "" : "free";
+    $("[data-total]", foot).textContent = m2(tot);
+    $("[data-go]", foot).innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg> Checkout · ' + m2(tot);
+    var ap = $("[data-ap4]", foot); if (ap) ap.textContent = m2(tot / 4);
+
+    $$(".li[data-key]", body).forEach(function (row) {
+      var key = row.getAttribute("data-key");
+      $$("[data-q]", row).forEach(function (b) { b.addEventListener("click", function () { var l = cart.filter(function (x) { return x.key === key; })[0]; if (!l) return; l.qty += +b.getAttribute("data-q"); if (l.qty < 1) cart = cart.filter(function (x) { return x !== l; }); save(); render(); }); });
+      $(".li__rm", row).addEventListener("click", function () { var gone = cart.filter(function (x) { return x.key === key; })[0]; cart = cart.filter(function (x) { return x.key !== key; }); save(); render(); if (gone) toast((P[gone.id].short || P[gone.id].name) + " removed"); });
+    });
+    var sw = $("[data-swap]", body);
+    if (sw) sw.addEventListener("click", function () {
+      var f = has.foundation, b = has.blush;
+      f.qty -= 1; b.qty -= 1; cart = cart.filter(function (l) { return l.qty > 0; });
+      cart.push({ key: "everyday|", id: "everyday", v: "", qty: 1 }); save(); render(); toast("Upgraded to The Everyday Set — $13 saved");
+    });
+    bindUps(body);
+  }
+  function bindUps(r) { $$(".uc", r).forEach(function (c) { $("button", c).addEventListener("click", function () { var s = $("select", c); add(c.getAttribute("data-id"), s ? s.value : "", 1, { silent: true }); }); }); }
+  if (cartEl) {
+    var bg = $(".cart__bg", cartEl); if (bg) bg.addEventListener("click", closeCart);
+    var xb = $(".cart__x", cartEl); if (xb) xb.addEventListener("click", function () { if (inline) toast("In the live store this closes the bag"); else closeCart(); });
+    $(".code-t", cartEl).addEventListener("click", function () { $(".code-r", cartEl).classList.toggle("open"); });
+    $(".code-r button", cartEl).addEventListener("click", function () { toast("Codes apply at Shopify checkout"); });
+    $$("[data-go], .cart__x3 .xb", cartEl).forEach(function (b) { b.addEventListener("click", function () { openModal("co-modal"); }); });
+  }
+  $$("[data-open-cart]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); openCart(); }); });
+  $$("[data-add]").forEach(function (b) { b.addEventListener("click", function () { add(b.getAttribute("data-add"), b.getAttribute("data-v") || "", 1, b.hasAttribute("data-silent") ? { silent: true } : null); }); });
+  $$("[data-reset]").forEach(function (b) { b.addEventListener("click", function () { cart = []; save(); render(); toast("Bag emptied"); }); });
+  render();
+
+  /* ---------- modals / menu ---------- */
   function openModal(id) { var m = document.getElementById(id); if (!m) return; m.classList.add("open"); m.setAttribute("aria-hidden", "false"); }
-  function closeModals() { document.querySelectorAll(".modal.open").forEach(function (m) { m.classList.remove("open"); m.setAttribute("aria-hidden", "true"); }); }
-  document.querySelectorAll(".modal").forEach(function (m) {
-    m.querySelectorAll(".modal__bg, .modal__x, [data-close]").forEach(function (b) { b.addEventListener("click", closeModals); });
-  });
-  document.querySelectorAll("[data-modal]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); openModal(b.getAttribute("data-modal")); }); });
-
-  /* ---------- Mobile menu ---------- */
-  var mnav = document.querySelector(".mnav");
+  function closeModals() { $$(".modal.open").forEach(function (m) { m.classList.remove("open"); m.setAttribute("aria-hidden", "true"); }); }
+  $$(".modal").forEach(function (m) { $$(".modal__bg, .modal__x, [data-close]", m).forEach(function (b) { b.addEventListener("click", closeModals); }); });
+  $$("[data-modal]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); openModal(b.getAttribute("data-modal")); }); });
+  var mnav = $(".mnav");
   function closeMenu() { if (mnav) mnav.classList.remove("open"); }
-  document.querySelectorAll(".menu-btn").forEach(function (b) { b.addEventListener("click", function () { mnav.classList.add("open"); }); });
-  if (mnav) mnav.querySelectorAll(".mnav__bg, .mnav__x, a").forEach(function (b) { b.addEventListener("click", closeMenu); });
+  $$(".menu-btn").forEach(function (b) { b.addEventListener("click", function () { mnav.classList.add("open"); }); });
+  if (mnav) $$(".mnav__bg, .mnav__x, a", mnav).forEach(function (b) { b.addEventListener("click", closeMenu); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeCart(); closeModals(); closeMenu(); hidePop(); } });
 
-  /* ---------- Reveal ---------- */
-  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { rootMargin: "0px 0px -8% 0px" }) : null;
-  document.querySelectorAll(".reveal").forEach(function (el) { if (io) io.observe(el); else el.classList.add("in"); });
+  /* ---------- header ---------- */
+  var hdr = $(".hdr"), lastY = 0;
+  if (hdr) window.addEventListener("scroll", function () {
+    var y = window.scrollY; hdr.classList.toggle("scrolled", y > 20);
+    hdr.classList.toggle("hide", y > 500 && y > lastY + 4); if (y < lastY - 4) hdr.classList.remove("hide"); lastY = y;
+  }, { passive: true });
 
-  /* ==========================================================
-     QUICK-ADD PRODUCT CARDS
-     ========================================================== */
-  document.querySelectorAll(".pcard[data-id]").forEach(function (card) {
-    var id = card.getAttribute("data-id"), p = P[id], chosen = card.getAttribute("data-default") || "";
-    var lbl = card.querySelector(".pcard__shade"), img = card.querySelector(".pcard__media img:not(.alt)");
-    card.querySelectorAll(".sw[data-v]").forEach(function (b) {
+  /* =====================================================================
+     QUICK-ADD CARDS
+     ===================================================================== */
+  $$(".pc[data-id]").forEach(function (card) {
+    var id = card.getAttribute("data-id"), p = P[id], v = card.getAttribute("data-default") || "";
+    var lbl = $(".pc__shade", card), img = $(".cut", card), btn = $(".pc__add .btn", card);
+    $$(".sw[data-v]", card).forEach(function (b) {
       b.addEventListener("click", function () {
-        chosen = b.getAttribute("data-v");
-        card.querySelectorAll(".sw[data-v]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        if (lbl) lbl.textContent = "Shade: " + chosen + (id === "foundation" ? " · " + findShade(chosen).desc : "");
-        if (img) img.src = p.img(chosen);
+        v = b.getAttribute("data-v"); $$(".sw[data-v]", card).forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+        if (lbl) lbl.textContent = id === "foundation" ? v + " · " + shade(v).desc : v;
+        if (img) img.src = p.img(v);
       });
     });
-    var qa = card.querySelector(".quick-add");
-    if (qa) qa.addEventListener("click", function () { addToCart(id, chosen); });
-  });
-  document.querySelectorAll("[data-add]").forEach(function (b) {
-    b.addEventListener("click", function () { addToCart(b.getAttribute("data-add"), b.getAttribute("data-v") || ""); });
+    if (btn) btn.addEventListener("click", function () { add(id, v); });
   });
 
-  /* ==========================================================
-     SHADE MATCHER (3 questions → real BASMA shade)
-     ========================================================== */
-  function depthHex(d) { var g = SHADES.filter(function (s) { return s.depth === d; }); return g[Math.floor(g.length / 2)].hex; }
+  /* =====================================================================
+     HERO SHADE SPECTRUM (home)
+     ===================================================================== */
+  var spec = $("[data-spectrum]");
+  var heroShade = "022";
+  if (spec) (function () {
+    var bar = $(".spectrum__bar", spec), tip = $(".spectrum__tip", spec);
+    bar.innerHTML = SPEC.map(function (s) { return '<button type="button" class="' + (s.out ? "out" : "") + '" style="background:' + s.hex + '" data-code="' + s.code + '" aria-label="Shade ' + s.code + ", " + s.desc + (s.out ? ", sold out" : "") + '"></button>'; }).join("") + '<span class="spectrum__tip">022</span>';
+    tip = $(".spectrum__tip", bar);
+    var stick = $("[data-stick]"), code = $("[data-stick-code]"), auto = true, timer;
+    var cardCode = $("[data-hs-code]"), cardDesc = $("[data-hs-desc]"), buy = $("[data-hs-buy]"), mb = $(".mbar");
+    // preload sticks
+    SPEC.forEach(function (s) { var i = new Image(); i.src = stickImg(s.code); });
+    function pick(c, user) {
+      var s = shade(c); if (!s) return; heroShade = c;
+      $$("button", bar).forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-code") === c); });
+      // final position (the chosen chip grows to flex 3.6) so the tip lands where the chip ends up
+      var i = SPEC.findIndex(function (x) { return x.code === c; }), tot = SPEC.length - 1 + 3.6, W = bar.clientWidth;
+      tip.style.left = ((i + 1.8) / tot * W) + "px"; tip.textContent = s.code + (s.out ? " · sold out" : "");
+      if (stick) stick.src = stickImg(c);
+      if (code) code.textContent = c;
+      if (cardCode) cardCode.textContent = "Shade " + c;
+      if (cardDesc) cardDesc.textContent = s.desc;
+      setShadeVars(c);
+      if (buy) buy.innerHTML = s.out ? "Notify me · " + c : "Add " + c + " to bag · $40" + ' <span class="ar">→</span>';
+      if (mb) { $(".mbar__t b", mb).textContent = "Shade " + c + " · $40"; $(".mbar__t span", mb).textContent = s.desc; }
+      if (user) { auto = false; clearInterval(timer); }
+    }
+    window.__heroPick = pick;
+    var dragging = false;
+    function at(x) { var r = bar.getBoundingClientRect(), k = Math.max(0, Math.min(0.9999, (x - r.left) / r.width)); return SPEC[Math.floor(k * SPEC.length)].code; }
+    bar.addEventListener("pointerdown", function (e) { dragging = true; bar.setPointerCapture(e.pointerId); pick(at(e.clientX), true); });
+    bar.addEventListener("pointermove", function (e) { if (dragging) { var c = at(e.clientX); if (c !== heroShade) pick(c, true); } });
+    bar.addEventListener("pointerup", function () { dragging = false; });
+    bar.addEventListener("keydown", function (e) { var i = SPEC.findIndex(function (s) { return s.code === heroShade; }); if (e.key === "ArrowRight") { pick(SPEC[Math.min(SPEC.length - 1, i + 1)].code, true); e.preventDefault(); } if (e.key === "ArrowLeft") { pick(SPEC[Math.max(0, i - 1)].code, true); e.preventDefault(); } });
+    // gentle auto-demo through a few shades until the shopper interacts
+    var demo = ["022", "036", "015", "005", "000", "027", "009", "022"], di = 0;
+    if (!reduce) timer = setInterval(function () { if (!auto) return; di = (di + 1) % demo.length; pick(demo[di]); }, 2200);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { if (!es[0].isIntersecting) { auto = false; clearInterval(timer); } }).observe(spec);
+    window.addEventListener("resize", function () { pick(heroShade); });
+    if (buy) buy.addEventListener("click", function () { var s = shade(heroShade); if (s.out) { toast("We’ll email you when " + s.code + " is back"); return; } add("foundation", heroShade); });
+    if (mb) $(".btn", mb).addEventListener("click", function (e) { e.preventDefault(); var s = shade(heroShade); if (s.out) { toast("We’ll email you when " + s.code + " is back"); return; } add("foundation", heroShade); });
+    pick("022");
+  })();
+  // sticky mobile bar on home: shows after hero, hides at matcher
+  var mbar = $(".mbar"), heroEl = $(".hero"), matchEl = $("#match");
+  if (mbar && heroEl && "IntersectionObserver" in window) {
+    var st = { h: true, m: false }; function up() { mbar.classList.toggle("show", !st.h && !st.m); }
+    new IntersectionObserver(function (es) { st.h = es[0].isIntersecting; up(); }).observe(heroEl);
+    if (matchEl) new IntersectionObserver(function (es) { st.m = es[0].isIntersecting; up(); }, { threshold: 0.1 }).observe(matchEl);
+  }
+
+  /* =====================================================================
+     MATCHER
+     ===================================================================== */
+  function depthHex(d) { var g = SH.filter(function (s) { return s.depth === d; }); return g[Math.floor(g.length / 2)].hex; }
   function score(s, tone) {
-    var t = s.desc.toLowerCase(), w = /warm|golden|yellow|olive|peach/.test(t), c = /cool|pink|red/.test(t), n = /neutral/.test(t);
-    var sc = 0;
-    if (tone === "warm") sc = (w ? 2 : 0) + (n ? 1 : 0) - (c ? 1 : 0);
-    if (tone === "cool") sc = (c ? 2 : 0) + (n ? 1 : 0) - (w && !c ? 1 : 0);
+    var t = s.desc.toLowerCase(), w = /warm|golden|yellow|olive|peach/.test(t), c = /cool|pink|red/.test(t), n = /neutral/.test(t), sc = 0;
+    if (tone === "warm") sc = (w ? 2 : 0) + (n ? 1 : 0) - (c ? 1 : 0) + (/warm/.test(t) ? 1 : 0);
+    if (tone === "cool") sc = (c ? 2 : 0) + (n ? 1 : 0) - (w && !c ? 1 : 0) + (/cool/.test(t) ? 1 : 0);
     if (tone === "neutral") sc = (n ? 2 : 0) + (/very neutral/.test(t) ? 1 : 0) + ((w || c) && n ? 0.5 : 0);
     if (tone === "olive") sc = (/olive/.test(t) ? 3 : 0) + (n ? 1 : 0) + (w ? 0.5 : 0);
-    if (tone === "warm" && /warm/.test(t)) sc += 1;
-    if (tone === "cool" && /cool/.test(t)) sc += 1;
     return sc + (s.out ? -5 : 0);
   }
-  function matchShades(depth, tone) {
-    var g = SHADES.filter(function (s) { return s.depth === depth; });
-    return g.slice().sort(function (a, b) { return score(b, tone) - score(a, tone); });
-  }
-
-  function buildQuiz(root) {
-    var mode = root.getAttribute("data-quiz"); // "home" | "pdp"
-    var st = { depth: null, veins: null, sun: null };
-    root.innerHTML =
-      '<div class="quiz__progress" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>' +
-      '<div class="quiz__step active" data-s="1"><p class="small muted">Question 1 of 3</p><p class="quiz__q">Which looks closest to your skin in daylight?</p><div class="quiz__opts quiz__opts--4">' +
-      DEPTHS.map(function (d) { return '<button type="button" class="qopt qopt--col" data-depth="' + d + '"><span class="dot" style="background:' + depthHex(d) + '"></span>' + d + "</button>"; }).join("") + "</div></div>" +
-      '<div class="quiz__step" data-s="2"><p class="small muted">Question 2 of 3</p><p class="quiz__q">Look at the veins on your inner wrist. They look…</p><div class="quiz__opts">' +
-      '<button type="button" class="qopt" data-veins="warm"><span class="dot" style="background:#5f8a5a"></span><span>Greenish<br><small>Usually warm</small></span></button>' +
-      '<button type="button" class="qopt" data-veins="cool"><span class="dot" style="background:#5b5fa8"></span><span>Blue or purple<br><small>Usually cool</small></span></button>' +
-      '<button type="button" class="qopt" data-veins="neutral"><span class="dot" style="background:linear-gradient(90deg,#5f8a5a 50%,#5b5fa8 50%)"></span><span>A mix / hard to tell<br><small>Usually neutral</small></span></button>' +
-      '<button type="button" class="qopt" data-veins="olive"><span class="dot" style="background:#8a8a4e"></span><span>Skin looks a bit green-grey<br><small>Usually olive</small></span></button>' +
-      '</div><button type="button" class="quiz__back" data-back="1">← Back</button></div>' +
-      '<div class="quiz__step" data-s="3"><p class="small muted">Question 3 of 3</p><p class="quiz__q">Which looks better on you?</p><div class="quiz__opts">' +
-      '<button type="button" class="qopt" data-sun="warm"><span class="dot" style="background:linear-gradient(135deg,#f6d77a,#b8892c)"></span>Gold jewelry</button>' +
-      '<button type="button" class="qopt" data-sun="cool"><span class="dot" style="background:linear-gradient(135deg,#f2f2f2,#9aa0a6)"></span>Silver jewelry</button>' +
-      '<button type="button" class="qopt" data-sun="neutral"><span class="dot" style="background:linear-gradient(135deg,#f6d77a 50%,#c8ccd0 50%)"></span>Both look good</button>' +
-      '<button type="button" class="qopt" data-sun="skip"><span class="dot" style="background:#eee"></span>Not sure</button>' +
-      '</div><button type="button" class="quiz__back" data-back="2">← Back</button></div>' +
-      '<div class="quiz__step" data-s="4" aria-live="polite"></div>';
-
-    var steps = root.querySelectorAll(".quiz__step"), bars = root.querySelectorAll(".quiz__progress i");
+  function buildQuiz(el) {
+    var mode = el.getAttribute("data-quiz"), st = {};
+    el.innerHTML = '<div class="quiz__bar" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>' +
+      '<div class="qs active" data-s="1"><span class="qs__n">01 / 03 · Depth</span><p class="qs__q">Which looks closest to your skin in daylight?</p><div class="opts opts--4">' +
+      DEPTHS.map(function (d) { return '<button type="button" class="opt opt--col" data-depth="' + d + '"><span class="sdot" style="background:' + depthHex(d) + '"></span>' + d + "</button>"; }).join("") + "</div></div>" +
+      '<div class="qs" data-s="2"><span class="qs__n">02 / 03 · Undertone</span><p class="qs__q">The veins on your inner wrist look…</p><div class="opts">' +
+      '<button type="button" class="opt" data-veins="warm"><span class="sdot" style="background:#5f8a5a"></span><span>Greenish<small>Usually warm</small></span></button>' +
+      '<button type="button" class="opt" data-veins="cool"><span class="sdot" style="background:#5b5fa8"></span><span>Blue or purple<small>Usually cool</small></span></button>' +
+      '<button type="button" class="opt" data-veins="neutral"><span class="sdot" style="background:linear-gradient(90deg,#5f8a5a 50%,#5b5fa8 50%)"></span><span>A mix<small>Usually neutral</small></span></button>' +
+      '<button type="button" class="opt" data-veins="olive"><span class="sdot" style="background:#8a8a4e"></span><span>Skin looks green-grey<small>Usually olive</small></span></button>' +
+      '</div><button type="button" class="qback" data-back="1">← Back</button></div>' +
+      '<div class="qs" data-s="3"><span class="qs__n">03 / 03 · Check</span><p class="qs__q">Which jewelry flatters you more?</p><div class="opts">' +
+      '<button type="button" class="opt" data-sun="warm"><span class="sdot" style="background:linear-gradient(135deg,#f6d77a,#b8892c)"></span>Gold</button>' +
+      '<button type="button" class="opt" data-sun="cool"><span class="sdot" style="background:linear-gradient(135deg,#f2f2f2,#9aa0a6)"></span>Silver</button>' +
+      '<button type="button" class="opt" data-sun="neutral"><span class="sdot" style="background:linear-gradient(135deg,#f6d77a 50%,#c8ccd0 50%)"></span>Both</button>' +
+      '<button type="button" class="opt" data-sun="skip"><span class="sdot" style="background:rgba(255,255,255,.3)"></span>Not sure</button>' +
+      '</div><button type="button" class="qback" data-back="2">← Back</button></div><div class="qs" data-s="4" aria-live="polite"></div>';
+    var steps = $$(".qs", el), bars = $$(".quiz__bar i", el);
     function go(n) { steps.forEach(function (s) { s.classList.toggle("active", +s.getAttribute("data-s") === n); }); bars.forEach(function (b, i) { b.classList.toggle("on", i < n); }); }
-    root.querySelectorAll("[data-depth]").forEach(function (b) { b.addEventListener("click", function () { st.depth = b.getAttribute("data-depth"); mark(b); setTimeout(function () { go(2); }, 180); }); });
-    root.querySelectorAll("[data-veins]").forEach(function (b) { b.addEventListener("click", function () { st.veins = b.getAttribute("data-veins"); mark(b); setTimeout(function () { go(3); }, 180); }); });
-    root.querySelectorAll("[data-sun]").forEach(function (b) { b.addEventListener("click", function () { st.sun = b.getAttribute("data-sun"); mark(b); setTimeout(result, 180); }); });
-    root.querySelectorAll("[data-back]").forEach(function (b) { b.addEventListener("click", function () { go(+b.getAttribute("data-back")); }); });
-    function mark(b) { b.parentNode.querySelectorAll(".qopt").forEach(function (x) { x.classList.toggle("sel", x === b); }); }
-
+    function mark(b) { $$(".opt", b.parentNode).forEach(function (x) { x.classList.toggle("sel", x === b); }); }
+    $$("[data-depth]", el).forEach(function (b) { b.addEventListener("click", function () { st.d = b.getAttribute("data-depth"); mark(b); setTimeout(function () { go(2); }, 200); }); });
+    $$("[data-veins]", el).forEach(function (b) { b.addEventListener("click", function () { st.v = b.getAttribute("data-veins"); mark(b); setTimeout(function () { go(3); }, 200); }); });
+    $$("[data-sun]", el).forEach(function (b) { b.addEventListener("click", function () { st.s = b.getAttribute("data-sun"); mark(b); setTimeout(result, 200); }); });
+    $$("[data-back]", el).forEach(function (b) { b.addEventListener("click", function () { go(+b.getAttribute("data-back")); }); });
     function result() {
-      var tone = st.veins;
-      if (st.sun !== "skip" && st.sun !== st.veins && tone !== "olive") tone = st.sun === "neutral" || st.veins === "neutral" ? "neutral" : st.veins;
-      var list = matchShades(st.depth, tone), best = list[0], alts = list.slice(1, 3);
-      var box = root.querySelector('[data-s="4"]');
-      box.innerHTML = '<p class="small muted">Your BASMA match</p>' +
-        '<div class="result"><img src="' + shadeImg(best.code) + '" alt="Foundation Stick shade ' + best.code + '"><div><h4>Shade ' + best.code + "</h4><p>" + best.desc + '</p><div class="alts">Also try: ' +
-        alts.map(function (a) { return '<button type="button" class="sw" style="background:' + a.hex + '" data-alt="' + a.code + '" title="' + a.code + " · " + a.desc + '" aria-label="Shade ' + a.code + '"></button><span>' + a.code + "</span>"; }).join("") + "</div></div></div>" +
-        '<button type="button" class="btn btn--block btn--lg" data-take="' + best.code + '">' + (mode === "pdp" ? "Select shade " + best.code : "Add shade " + best.code + " to bag — $40") + ' <span class="arrow">→</span></button>' +
-        '<div class="guarantee-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span><b>Shade Match Guarantee™.</b> If it isn’t right, BASMA helps you land it — or refunds you.</span></div>' +
-        '<button type="button" class="quiz__back" data-restart>↺ Start over</button>';
+      var tone = st.v; if (st.s !== "skip" && st.s !== st.v && tone !== "olive") tone = (st.s === "neutral" || st.v === "neutral") ? "neutral" : st.v;
+      var list = SH.filter(function (s) { return s.depth === st.d; }).sort(function (a, b) { return score(b, tone) - score(a, tone); });
+      var best = list[0], alts = list.slice(1, 3), box = $('[data-s="4"]', el);
+      box.innerHTML = '<span class="qs__n">Your BASMA match</span><div class="res"><div class="res__img" style="--rs:' + best.hex + '"><img src="' + stickImg(best.code) + '" alt=""></div><div><h4>Shade ' + best.code + "</h4><p>" + best.desc + '</p><div class="alts">Also try ' + alts.map(function (a) { return '<button type="button" class="sw" style="background:' + a.hex + '" data-alt="' + a.code + '" aria-label="Shade ' + a.code + '"></button>' + a.code; }).join(" ") + "</div></div></div>" +
+        '<button type="button" class="btn btn--pink btn--block" data-take></button>' +
+        '<div class="guar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span><b>Shade Match Guarantee™.</b> If it isn’t right, BASMA helps you land it, or refunds you.</span></div><button type="button" class="qback" data-restart>↺ Start over</button>';
       go(4);
-      var take = box.querySelector("[data-take]");
-      function setTake(code) { take.setAttribute("data-take", code); take.innerHTML = (mode === "pdp" ? "Select shade " + code : "Add shade " + code + " to bag — $40") + ' <span class="arrow">→</span>'; box.querySelector(".result img").src = shadeImg(code); box.querySelector(".result h4").textContent = "Shade " + code; box.querySelector(".result p").textContent = findShade(code).desc; }
-      box.querySelectorAll("[data-alt]").forEach(function (b) { b.addEventListener("click", function () { setTake(b.getAttribute("data-alt")); }); });
-      take.addEventListener("click", function () {
-        var code = take.getAttribute("data-take");
-        if (mode === "pdp" && window.basmaSelectShade) { window.basmaSelectShade(code, true); closeModals(); toast("Shade " + code + " selected"); }
-        else addToCart("foundation", code);
-      });
-      box.querySelector("[data-restart]").addEventListener("click", function () { root.querySelectorAll(".qopt").forEach(function (x) { x.classList.remove("sel"); }); go(1); });
+      var take = $("[data-take]", box);
+      function set(c) { var s = shade(c); take.setAttribute("data-c", c); take.innerHTML = (mode === "pdp" ? "Select shade " + c : "Add shade " + c + " · $40") + ' <span class="ar">→</span>'; $(".res__img", box).style.setProperty("--rs", s.hex); $(".res__img img", box).src = stickImg(c); $("h4", box).textContent = "Shade " + c; $(".res p", box).textContent = s.desc; setShadeVars(c); var art = $("[data-match-img]"); if (art) art.src = stickImg(c); var mb = $("[data-match-code]"); if (mb) mb.textContent = c; }
+      set(best.code);
+      $$("[data-alt]", box).forEach(function (b) { b.addEventListener("click", function () { set(b.getAttribute("data-alt")); }); });
+      take.addEventListener("click", function () { var c = take.getAttribute("data-c"); if (mode === "pdp" && window.__pdpPick) { window.__pdpPick(c, true); closeModals(); toast("Shade " + c + " selected"); } else { if (window.__heroPick) window.__heroPick(c, true); add("foundation", c); } });
+      $("[data-restart]", box).addEventListener("click", function () { $$(".opt", el).forEach(function (x) { x.classList.remove("sel"); }); go(1); });
     }
   }
-  document.querySelectorAll("[data-quiz]").forEach(buildQuiz);
+  $$("[data-quiz]").forEach(buildQuiz);
 
-  /* ---------- Before / after ---------- */
-  document.querySelectorAll(".ba").forEach(function (ba) {
-    var r = ba.querySelector("input"), after = ba.querySelector(".ba__after"), h = ba.querySelector(".ba__handle");
-    function set(v) { after.style.clipPath = "inset(0 0 0 " + v + "%)"; h.style.left = v + "%"; }
-    r.addEventListener("input", function () { set(r.value); }); set(r.value);
-  });
+  /* ---------- before / after ---------- */
+  $$(".ba").forEach(function (ba) { var r = $("input", ba), a = $(".ba__r", ba), h = $(".ba__h", ba); function set(v) { a.style.clipPath = "inset(0 0 0 " + v + "%)"; h.style.left = v + "%"; } r.addEventListener("input", function () { set(r.value); }); set(r.value); });
 
-  /* ---------- Sticky mobile CTA (home) ---------- */
-  var mcta = document.querySelector(".mcta"), heroEl = document.querySelector(".hero");
-  if (mcta && heroEl && "IntersectionObserver" in window) {
-    var vis = { hero: true, finder: false };
-    var finderEl = document.getElementById("finder");
-    function upd() { mcta.classList.toggle("show", !vis.hero && !vis.finder); }
-    new IntersectionObserver(function (es) { vis.hero = es[0].isIntersecting; upd(); }).observe(heroEl);
-    if (finderEl) new IntersectionObserver(function (es) { vis.finder = es[0].isIntersecting; upd(); }, { threshold: 0.15 }).observe(finderEl);
-  }
-
-  /* ==========================================================
+  /* =====================================================================
      PRODUCT PAGE
-     ========================================================== */
-  var pdp = document.querySelector("[data-pdp]");
+     ===================================================================== */
+  var pdp = $("[data-pdp]");
   if (pdp) (function () {
-    var cur = findShade("022"), filter = "All";
-    var grid = pdp.querySelector(".shade-grid"), chips = pdp.querySelector(".depth-chips");
-    var selDot = pdp.querySelector(".big-dot"), selCode = pdp.querySelector("[data-sel-code]"), selDesc = pdp.querySelector("[data-sel-desc]");
-    var atc = pdp.querySelector("[data-atc]"), qtyIn = pdp.querySelector(".qty input"), addon = pdp.querySelector("#addon-brush");
-    var track = document.querySelector(".gallery__track"), slides = track ? track.children : [], idx = 0;
-    var thumbs = document.querySelectorAll(".gallery__thumbs button"), dots = document.querySelectorAll(".gallery__dots i");
-    var sb = document.querySelector(".stickybar");
-
+    var cur = shade("022"), grid = $(".sgrid", pdp), chips = $(".depths", pdp), ms = $(".mini-spec", pdp);
+    var atc = $("[data-atc]", pdp), qty = $(".qty input", pdp), addon = $("#addon-brush");
+    var track = $(".gal__track"), slides = track ? track.children : [], idx = 0, thumbs = $$(".gal__thumbs button"), dots = $$(".gal__dots i"), gcode = $(".gal__code"), sb = $(".sbar");
     chips.innerHTML = ["All"].concat(DEPTHS).map(function (d) { return '<button type="button" aria-pressed="' + (d === "All") + '">' + d + "</button>"; }).join("");
-    grid.innerHTML = SHADES.map(function (s) { return '<button type="button" class="shade' + (s.out ? " out" : "") + '" style="background:' + s.hex + '" data-code="' + s.code + '" aria-pressed="false" aria-label="Shade ' + s.code + ", " + s.desc + (s.out ? ", sold out" : "") + '" title="' + s.code + " · " + s.desc + (s.out ? " (sold out)" : "") + '"></button>'; }).join("");
-
-    chips.querySelectorAll("button").forEach(function (b) {
-      b.addEventListener("click", function () {
-        filter = b.textContent; chips.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
-        grid.querySelectorAll(".shade").forEach(function (s) { var d = findShade(s.getAttribute("data-code")).depth; s.hidden = !(filter === "All" || d === filter); });
-      });
+    grid.innerHTML = SPEC.map(function (s) { return '<button type="button" class="sh' + (s.out ? " out" : "") + '" style="background:' + s.hex + '" data-code="' + s.code + '" aria-pressed="false" aria-label="Shade ' + s.code + ", " + s.desc + (s.out ? ", sold out" : "") + '" title="' + s.code + " · " + s.desc + '"></button>'; }).join("");
+    ms.innerHTML = SPEC.map(function (s) { return '<button type="button" style="background:' + s.hex + '" data-code="' + s.code + '" aria-label="Shade ' + s.code + '" tabindex="-1"></button>'; }).join("");
+    $$("button", chips).forEach(function (b) { b.addEventListener("click", function () { var f = b.textContent; $$("button", chips).forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); $$(".sh", grid).forEach(function (s) { s.hidden = !(f === "All" || shade(s.getAttribute("data-code")).depth === f); }); }); });
+    $$(".sh, .mini-spec button", pdp).forEach(function (b) {
+      b.addEventListener("click", function () { pick(b.getAttribute("data-code")); });
+      b.addEventListener("mouseenter", function () { var s = shade(b.getAttribute("data-code")); $(".picker__tip", pdp).textContent = s.code + " · " + s.desc + (s.out ? " (sold out)" : ""); });
     });
-    grid.querySelectorAll(".shade").forEach(function (b) {
-      b.addEventListener("click", function () { select(b.getAttribute("data-code")); });
-      b.addEventListener("mouseenter", function () { var s = findShade(b.getAttribute("data-code")); pdp.querySelector(".shade-tip").textContent = s.code + " · " + s.desc + (s.out ? " — sold out" : ""); });
-      b.addEventListener("mouseleave", function () { pdp.querySelector(".shade-tip").textContent = "Hover or tap a shade to see its undertone."; });
-    });
-
-    function select(code, scroll) {
-      cur = findShade(code);
-      grid.querySelectorAll(".shade").forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-code") === code); });
-      selDot.style.background = cur.hex; selCode.textContent = "Shade " + cur.code; selDesc.textContent = cur.desc;
-      if (slides[0]) slides[0].querySelector("img").src = shadeImg(code);
-      if (thumbs[0]) thumbs[0].querySelector("img").src = shadeImg(code);
-      update(); goSlide(0);
-      if (sb) { sb.querySelector("[data-sb-dot]").style.background = cur.hex; sb.querySelector("[data-sb-shade]").textContent = "Shade " + cur.code; sb.querySelector("img").src = shadeImg(code); }
-      if (scroll) pdp.querySelector(".shade-box").scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    window.basmaSelectShade = select;
-    function total() { return (P.foundation.price * (+qtyIn.value || 1)) + (addon && addon.checked ? P.brush.price : 0); }
-    function update() {
+    function total() { return P.foundation.price * (+qty.value || 1) + (addon && addon.checked ? P.brush.price : 0); }
+    function upd() {
       var t = total();
-      if (cur.out) { atc.innerHTML = "Notify me when " + cur.code + " is back"; atc.classList.add("btn--ink"); }
-      else { atc.innerHTML = "Add to bag · " + money(t) + ' <span class="arrow">→</span>'; atc.classList.remove("btn--ink"); }
-      pdp.querySelector("[data-ap]").textContent = money2(t / 4);
-      var gap = FREE_SHIP - t;
-      pdp.querySelector("[data-ship-msg]").innerHTML = gap > 0 ? "<b>$8 flat US shipping</b>, or <b>free over $60</b> — add " + money(gap) + " more to unlock it." : "<b>Free US shipping</b> on this order.";
-      if (sb) { var sbb = sb.querySelector("button"); sbb.textContent = cur.out ? "Notify me" : "Add · " + money(t); }
+      atc.innerHTML = cur.out ? "Notify me when " + cur.code + " is back" : "Add to bag · " + money(t) + ' <span class="ar">→</span>';
+      $("[data-ap]", pdp).textContent = m2(t / 4);
+      var gap = FREE_SHIP - t; $("[data-shipmsg]", pdp).innerHTML = gap > 0 ? "<b>$8 flat US shipping</b> · free over $60. Add " + money(gap) + " more to unlock it." : "<b>Free US shipping</b> on this order.";
+      if (sb) $(".btn", sb).innerHTML = cur.out ? "Notify me" : "Add · " + money(t);
     }
-    pdp.querySelectorAll(".qty button").forEach(function (b) { b.addEventListener("click", function () { qtyIn.value = Math.max(1, Math.min(9, (+qtyIn.value || 1) + +b.getAttribute("data-d"))); update(); }); });
-    qtyIn.addEventListener("change", function () { qtyIn.value = Math.max(1, Math.min(9, +qtyIn.value || 1)); update(); });
-    if (addon) addon.addEventListener("change", update);
-    function doAdd() {
-      if (cur.out) { toast("We’ll email you when shade " + cur.code + " is back"); return; }
-      addToCart("foundation", cur.code, +qtyIn.value || 1, { silent: true });
-      if (addon && addon.checked) addToCart("brush", "", 1, { silent: true });
-      openCart();
+    function pick(c, scroll) {
+      cur = shade(c); setShadeVars(c);
+      $$(".sh", grid).forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-code") === c); });
+      $$("button", ms).forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-code") === c); });
+      $("[data-sel-code]", pdp).textContent = "Shade " + c; $("[data-sel-desc]", pdp).textContent = cur.desc + (cur.out ? " · sold out" : "");
+      if (slides[0]) $("img", slides[0]).src = stickImg(c);
+      if (thumbs[0]) $("img", thumbs[0]).src = stickImg(c);
+      if (gcode) gcode.textContent = c;
+      if (sb) { $(".sbar__img img", sb).src = stickImg(c); $("[data-sb]", sb).textContent = "Shade " + c + " · " + cur.depth; }
+      upd(); go(0);
+      if (scroll) $(".picker", pdp).scrollIntoView({ behavior: "smooth", block: "center" });
     }
+    window.__pdpPick = pick;
+    $$(".qty button", pdp).forEach(function (b) { b.addEventListener("click", function () { qty.value = Math.max(1, Math.min(9, (+qty.value || 1) + +b.getAttribute("data-d"))); upd(); }); });
+    qty.addEventListener("change", function () { qty.value = Math.max(1, Math.min(9, +qty.value || 1)); upd(); });
+    if (addon) addon.addEventListener("change", upd);
+    function doAdd() { if (cur.out) { toast("We’ll email you when " + cur.code + " is back"); return; } add("foundation", cur.code, +qty.value || 1, { silent: true, toast: false }); if (addon && addon.checked) add("brush", "", 1, { silent: true, toast: false }); openCart(); }
     atc.addEventListener("click", doAdd);
-    pdp.querySelectorAll(".express .xbtn").forEach(function (b) { b.addEventListener("click", function () { openModal("checkout-modal"); }); });
-    if (sb) sb.querySelector("button").addEventListener("click", doAdd);
-
-    /* gallery */
-    function goSlide(i) {
+    if (sb) $(".btn", sb).addEventListener("click", doAdd);
+    $$(".xpay .xb", pdp).forEach(function (b) { b.addEventListener("click", function () { openModal("co-modal"); }); });
+    function go(i) {
       if (!track) return; idx = (i + slides.length) % slides.length; track.style.transform = "translateX(" + (-idx * 100) + "%)";
       thumbs.forEach(function (t, k) { t.setAttribute("aria-current", k === idx); }); dots.forEach(function (d, k) { d.classList.toggle("on", k === idx); });
+      if (gcode) gcode.style.opacity = idx === 0 ? 1 : 0;
     }
-    thumbs.forEach(function (t, k) { t.addEventListener("click", function () { goSlide(k); }); });
-    document.querySelectorAll("[data-gal]").forEach(function (b) { b.addEventListener("click", function () { goSlide(idx + +b.getAttribute("data-gal")); }); });
-    if (track) {
-      var x0 = null, y0 = null;
-      track.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-      track.addEventListener("touchend", function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) goSlide(idx + (dx < 0 ? 1 : -1)); x0 = null; }, { passive: true });
-    }
-    /* sticky add-to-bag when the main button is off screen */
-    if (sb && "IntersectionObserver" in window) {
-      var seen = false;
-      new IntersectionObserver(function (es) { if (es[0].isIntersecting) seen = true; sb.classList.toggle("show", seen && !es[0].isIntersecting && es[0].boundingClientRect.top < 0); }).observe(atc);
-    }
-    /* review filters */
-    var rvb = document.querySelectorAll(".rv-filters button");
-    rvb.forEach(function (b) {
-      b.addEventListener("click", function () {
-        var f = b.getAttribute("data-f"); rvb.forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
-        document.querySelectorAll(".rv-list .rv").forEach(function (r) { r.hidden = !(f === "all" || (r.getAttribute("data-tags") || "").indexOf(f) > -1); });
-      });
-    });
-    document.querySelectorAll("[data-pick-shade]").forEach(function (b) { b.addEventListener("click", function () { select(b.getAttribute("data-pick-shade"), true); }); });
-    select("022");
+    thumbs.forEach(function (t, k) { t.addEventListener("click", function () { go(k); }); });
+    $$("[data-gal]").forEach(function (b) { b.addEventListener("click", function () { go(idx + +b.getAttribute("data-gal")); }); });
+    if (track) { var x0 = null, y0; track.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true }); track.addEventListener("touchend", function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(idx + (dx < 0 ? 1 : -1)); x0 = null; }, { passive: true }); }
+    if (sb) { var sbu = function () { sb.classList.toggle("show", atc.getBoundingClientRect().bottom < 0); }; window.addEventListener("scroll", sbu, { passive: true }); sbu(); }
+    var rb = $$(".rv-f button"); rb.forEach(function (b) { b.addEventListener("click", function () { var f = b.getAttribute("data-f"); rb.forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); $$(".rv-grid .rcard").forEach(function (r) { r.hidden = !(f === "all" || (r.getAttribute("data-tags") || "").indexOf(f) > -1); }); if (window.ScrollTrigger) ScrollTrigger.refresh(); }); });
+    $$("[data-pick]").forEach(function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-pick"), true); }); });
+    pick("022");
   })();
 
-  /* ==========================================================
-     CRO NOTES LAYER — numbered pins explaining each decision
-     ========================================================== */
-  var notes = document.querySelectorAll("[data-cro]"), pop, popFor = null;
+  /* =====================================================================
+     DESIGN NOTES
+     ===================================================================== */
+  var notes = $$("[data-cro]"), pop, popFor = null;
   function hidePop() { if (pop) pop.classList.remove("show"); popFor = null; }
   if (notes.length) {
-    var tg = document.querySelector(".cro-toggle");
+    var tg = $(".notes-t");
     notes.forEach(function (el, i) {
-      var pin = document.createElement("button"); pin.type = "button"; pin.className = "cro-pin"; pin.textContent = i + 1;
-      pin.setAttribute("aria-label", "Why this is here: " + el.getAttribute("data-cro-title"));
+      var pin = document.createElement("button"); pin.type = "button"; pin.className = "pin"; pin.textContent = i + 1;
+      pin.setAttribute("aria-label", "Design note " + (i + 1) + ": " + el.getAttribute("data-cro-title"));
       if (getComputedStyle(el).position === "static") el.style.position = "relative";
       el.appendChild(pin);
       pin.addEventListener("click", function (e) {
         e.stopPropagation(); e.preventDefault();
-        if (!pop) { pop = document.createElement("div"); pop.className = "cro-pop"; pop.setAttribute("role", "dialog"); document.body.appendChild(pop); }
-        if (popFor === pin) { hidePop(); return; }
-        popFor = pin;
-        pop.innerHTML = '<button type="button" aria-label="Close">×</button><small>Design note ' + (i + 1) + "</small><h5>" + el.getAttribute("data-cro-title") + "</h5><p>" + el.getAttribute("data-cro") + "</p>" + (el.getAttribute("data-cro-fix") ? '<div class="fixes">Fixes: ' + el.getAttribute("data-cro-fix") + "</div>" : "");
-        pop.querySelector("button").addEventListener("click", hidePop);
-        var r = pin.getBoundingClientRect(), w = Math.min(340, window.innerWidth - 32);
-        var left = Math.max(16, Math.min(window.innerWidth - w - 16, r.left + r.width / 2 - w / 2));
-        pop.style.left = left + "px"; pop.style.top = "0px"; pop.classList.add("show");
-        var h = pop.offsetHeight, top = r.bottom + 10; if (top + h > window.innerHeight - 10) top = Math.max(10, r.top - h - 10);
-        pop.style.top = top + "px";
+        if (!pop) { pop = document.createElement("div"); pop.className = "pop"; pop.setAttribute("role", "dialog"); document.body.appendChild(pop); }
+        if (popFor === pin) { hidePop(); return; } popFor = pin;
+        pop.innerHTML = '<button type="button" aria-label="Close">×</button><small>Design note ' + (i + 1) + "</small><h5>" + el.getAttribute("data-cro-title") + "</h5><p>" + el.getAttribute("data-cro") + "</p>" + (el.getAttribute("data-cro-fix") ? '<div class="fx">Fixes: ' + el.getAttribute("data-cro-fix") + "</div>" : "");
+        $("button", pop).addEventListener("click", hidePop);
+        var r = pin.getBoundingClientRect(), w = Math.min(360, innerWidth - 32), l = Math.max(16, Math.min(innerWidth - w - 16, r.left + r.width / 2 - w / 2));
+        pop.style.left = l + "px"; pop.style.top = "0px"; pop.classList.add("show");
+        var h = pop.offsetHeight, t = r.bottom + 10; if (t + h > innerHeight - 10) t = Math.max(10, r.top - h - 10); pop.style.top = t + "px";
       });
     });
     document.addEventListener("click", function (e) { if (pop && !pop.contains(e.target)) hidePop(); });
     window.addEventListener("scroll", hidePop, { passive: true });
-    var on = store.get("basma-cro", true);
-    function setOn(v) { document.documentElement.classList.toggle("cro-on", v); if (tg) tg.setAttribute("aria-pressed", v); store.set("basma-cro", v); if (!v) hidePop(); }
-    setOn(new URLSearchParams(location.search).get("notes") === "off" ? false : on);
-    if (tg) tg.addEventListener("click", function () { setOn(!document.documentElement.classList.contains("cro-on")); });
+    function setOn(v) { root.classList.toggle("notes-on", v); if (tg) tg.setAttribute("aria-pressed", v); store.set("basma-notes", v); if (!v) hidePop(); }
+    setOn(new URLSearchParams(location.search).get("notes") === "off" ? false : store.get("basma-notes", true));
+    if (tg) tg.addEventListener("click", function () { setOn(!root.classList.contains("notes-on")); });
   }
 
-  /* ==========================================================
-     REVIEW PAGE — funnel + what-if calculator
-     ========================================================== */
-  var calc = document.querySelector("[data-calc]");
+  /* =====================================================================
+     REVIEW PAGE — calculator + funnel
+     ===================================================================== */
+  var calc = $("[data-calc]");
   if (calc) (function () {
-    var f = function (n) { return calc.querySelector('[name="' + n + '"]'); };
-    var ATC = 0.0803, C2C_NOW = 0.5895, CO_NOW = 0.4788;
+    function f(n) { return $('[name="' + n + '"]', calc); }
     function run() {
       var s = +f("sessions").value || 0, aov = +f("aov").value || 0, c2c = +f("c2c").value / 100, co = +f("co").value / 100;
-      calc.querySelector('[for="c2c"] output').textContent = (c2c * 100).toFixed(0) + "%";
-      calc.querySelector('[for="co"] output').textContent = (co * 100).toFixed(0) + "%";
-      var now = s * ATC * (1 - C2C_NOW) * (1 - CO_NOW), next = s * ATC * (1 - c2c) * (1 - co);
-      var lift = now ? (next / now - 1) * 100 : 0;
-      calc.querySelector("[data-o-lift]").textContent = (lift >= 0 ? "+" : "") + lift.toFixed(0) + "%";
-      calc.querySelector("[data-o-now]").textContent = Math.round(now).toLocaleString("en-US");
-      calc.querySelector("[data-o-next]").textContent = Math.round(next).toLocaleString("en-US");
-      calc.querySelector("[data-o-extra]").textContent = "+" + Math.round(next - now).toLocaleString("en-US");
-      calc.querySelector("[data-o-rev]").textContent = "+$" + Math.round((next - now) * aov).toLocaleString("en-US");
-      calc.querySelector("[data-o-cr]").textContent = ((now / s) * 100 || 0).toFixed(2) + "% → " + ((next / s) * 100 || 0).toFixed(2) + "%";
+      $('[for="c2c"] output', calc).textContent = Math.round(c2c * 100) + "%"; $('[for="co"] output', calc).textContent = Math.round(co * 100) + "%";
+      var now = s * 0.0803 * (1 - 0.5895) * (1 - 0.4788), nx = s * 0.0803 * (1 - c2c) * (1 - co), lift = now ? (nx / now - 1) * 100 : 0;
+      $("[data-o-lift]", calc).textContent = (lift >= 0 ? "+" : "") + lift.toFixed(0) + "%";
+      $("[data-o-now]", calc).textContent = Math.round(now).toLocaleString("en-US");
+      $("[data-o-next]", calc).textContent = Math.round(nx).toLocaleString("en-US");
+      $("[data-o-extra]", calc).textContent = "+" + Math.round(nx - now).toLocaleString("en-US");
+      $("[data-o-rev]", calc).textContent = "+$" + Math.round((nx - now) * aov).toLocaleString("en-US");
+      $("[data-o-cr]", calc).textContent = (s ? (now / s * 100).toFixed(2) : "0") + "% → " + (s ? (nx / s * 100).toFixed(2) : "0") + "%";
     }
-    calc.querySelectorAll("input").forEach(function (i) { i.addEventListener("input", run); }); run();
+    $$("input", calc).forEach(function (i) { i.addEventListener("input", run); }); run();
   })();
 
-  /* funnel bars animate in */
-  var fn = document.querySelector(".funnel");
-  if (fn && "IntersectionObserver" in window) {
-    var bars = fn.querySelectorAll(".fstep__bar i");
-    bars.forEach(function (b) { b.style.transform = "scaleX(0)"; b.style.transition = "transform 1.4s cubic-bezier(.22,1,.36,1)"; });
-    new IntersectionObserver(function (es, o) {
-      if (!es[0].isIntersecting) return; o.disconnect();
-      bars.forEach(function (b, i) { setTimeout(function () { b.style.transform = "scaleX(1)"; }, 200 + i * 220); });
-    }, { threshold: 0.3 }).observe(fn);
-  }
-  /* count-up numbers */
-  document.querySelectorAll("[data-count]").forEach(function (el) {
-    var end = parseFloat(el.getAttribute("data-count")), dec = (el.getAttribute("data-count").split(".")[1] || "").length, suf = el.getAttribute("data-suffix") || "", pre = el.getAttribute("data-prefix") || "";
-    function play() { var t0 = performance.now(); (function tick(t) { var k = Math.min(1, (t - t0) / 1300), e = 1 - Math.pow(1 - k, 3); el.textContent = pre + (end * e).toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + suf; if (k < 1) requestAnimationFrame(tick); })(t0); }
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { o.disconnect(); play(); } }, { threshold: 0.5 }).observe(el); else el.textContent = pre + end + suf;
+  /* =====================================================================
+     MOTION
+     ===================================================================== */
+  // count-up
+  $$("[data-count]").forEach(function (el) {
+    var end = parseFloat(el.getAttribute("data-count")), dec = (el.getAttribute("data-count").split(".")[1] || "").length, suf = el.getAttribute("data-suffix") || "";
+    function play() { var t0 = performance.now(); (function tick(t) { var k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3); el.textContent = (end * e).toFixed(dec) + suf; if (k < 1) requestAnimationFrame(tick); })(t0); }
+    if (reduce || !("IntersectionObserver" in window)) { el.textContent = end + suf; return; }
+    new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { o.disconnect(); play(); } }, { threshold: 0.4 }).observe(el);
   });
+  // founder quote lights up word by word
+  $$("[data-quote]").forEach(function (q) {
+    q.innerHTML = q.textContent.trim().split(/\s+/).map(function (w) { return '<span class="qw">' + w + "</span>"; }).join(" ");
+    var ws = $$(".qw", q);
+    if (hasGsap) ScrollTrigger.create({ trigger: q, start: "top 85%", end: "bottom 45%", scrub: true, onUpdate: function (s) { var n = Math.round(s.progress * ws.length); ws.forEach(function (w, i) { w.classList.toggle("lit", i < n); }); } });
+    else ws.forEach(function (w) { w.classList.add("lit"); });
+  });
+  // funnel
+  var fn = $(".funnel");
+  if (fn && hasGsap) gsap.from($$(".fs__b i", fn), { scaleX: 0, duration: 1.6, ease: "expo.out", stagger: 0.2, scrollTrigger: { trigger: fn, start: "top 80%" } });
+
+  if (hasGsap) {
+    // smooth scroll
+    if (window.Lenis && matchMedia("(pointer: fine)").matches) {
+      var lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+      window.__lenis = lenis; lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(function (t) { lenis.raf(t * 1000); }); gsap.ticker.lagSmoothing(0);
+      $$('a[href^="#"]').forEach(function (a) { a.addEventListener("click", function (e) { var id = a.getAttribute("href"); if (id.length > 1 && $(id)) { e.preventDefault(); lenis.scrollTo(id, { offset: -70, duration: 1.4 }); } }); });
+    }
+    // split words
+    $$("[data-split]").forEach(function (el) {
+      var walk = function (node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+          if (n.nodeType === 3 && n.textContent.trim()) {
+            var frag = document.createDocumentFragment();
+            n.textContent.split(/(\s+)/).forEach(function (part) { if (!part) return; if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(" ")); return; } var w = document.createElement("span"); w.className = "w"; var i = document.createElement("span"); i.textContent = part; w.appendChild(i); frag.appendChild(w); });
+            n.parentNode.replaceChild(frag, n);
+          } else if (n.nodeType === 1 && !n.classList.contains("pill-img")) walk(n);
+        });
+      };
+      walk(el); el.classList.add("split");
+      gsap.set($$(".w > span", el), { y: 0, yPercent: 105 });
+      gsap.to($$(".w > span", el), { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.045, delay: el.hasAttribute("data-split-now") ? 0.15 : 0, scrollTrigger: el.hasAttribute("data-split-now") ? null : { trigger: el, start: "top 88%" }, onComplete: function () { el.classList.add("done"); } });
+    });
+    // reveals
+    ScrollTrigger.batch(".rv", { start: "top 90%", onEnter: function (b) { gsap.to(b, { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, overwrite: true }); } });
+    $$(".rv-img").forEach(function (el) { gsap.to(el, { clipPath: "inset(0% 0% 0% 0% round 30px)", duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 85%" } }); });
+    // parallax
+    $$("[data-par]").forEach(function (el) { var k = parseFloat(el.getAttribute("data-par")); gsap.fromTo(el, { yPercent: -k * 50 }, { yPercent: k * 50, ease: "none", scrollTrigger: { trigger: el.parentNode, start: "top bottom", end: "bottom top", scrub: true } }); });
+    // hero entrance
+    var stickWrap = $(".stick");
+    if (stickWrap) { gsap.from(stickWrap, { y: 120, rotate: -8, opacity: 0, duration: 1.6, ease: "expo.out", delay: 0.2 }); gsap.to(stickWrap, { y: -14, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.8 }); gsap.from(".hero__side > *", { y: 40, opacity: 0, duration: 1.2, ease: "expo.out", stagger: 0.1, delay: 0.45 }); gsap.from(".spectrum", { y: 50, opacity: 0, duration: 1.2, ease: "expo.out", delay: 0.6 }); }
+    // horizontal real-skin rail (desktop)
+    var skin = $("[data-hscroll]");
+    if (skin && matchMedia("(min-width: 961px)").matches) {
+      var tr = $(".skin__track", skin);
+      gsap.to(tr, { x: function () { return -(tr.scrollWidth - innerWidth); }, ease: "none", scrollTrigger: { trigger: skin, start: "top top", end: function () { return "+=" + (tr.scrollWidth - innerWidth); }, pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1, refreshPriority: 10 } });
+      ScrollTrigger.sort(); ScrollTrigger.refresh();
+    } else if (skin) { skin.style.overflowX = "auto"; skin.style.scrollSnapType = "x mandatory"; $$(".face", skin).forEach(function (f) { f.style.scrollSnapAlign = "center"; }); }
+    // tilt on product cards (desktop)
+    if (matchMedia("(pointer: fine)").matches) $$(".pc__stage, .set__stage").forEach(function (el) {
+      var img = $(".cut, img", el); if (!img) return;
+      el.addEventListener("mousemove", function (e) { var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; gsap.to(img, { rotateY: x * 16, rotateX: -y * 12, x: x * 14, duration: 0.8, ease: "expo.out", transformPerspective: 700 }); });
+      el.addEventListener("mouseleave", function () { gsap.to(img, { rotateY: 0, rotateX: 0, x: 0, duration: 1, ease: "expo.out" }); });
+    });
+    window.addEventListener("load", function () { ScrollTrigger.refresh(); });
+  } else {
+    $$("[data-hscroll]").forEach(function (s) { s.style.overflowX = "auto"; });
+  }
+
+  // magnetic buttons + cursor (desktop)
+  if (matchMedia("(pointer: fine)").matches && !reduce) {
+    $$("[data-mag]").forEach(function (b) {
+      b.addEventListener("mousemove", function (e) { var r = b.getBoundingClientRect(); b.style.transform = "translate(" + ((e.clientX - r.left - r.width / 2) * 0.22) + "px," + ((e.clientY - r.top - r.height / 2) * 0.3) + "px)"; });
+      b.addEventListener("mouseleave", function () { b.style.transform = ""; });
+    });
+    var cur = document.createElement("div"); cur.className = "cursor"; cur.innerHTML = "<span></span>"; document.body.appendChild(cur);
+    var cx = 0, cy = 0, tx = 0, ty = 0;
+    window.addEventListener("mousemove", function (e) { tx = e.clientX; ty = e.clientY; cur.classList.add("on"); var t = e.target.closest ? e.target.closest("[data-cursor]") : null; cur.classList.toggle("big", !!t); $("span", cur).textContent = t ? t.getAttribute("data-cursor") : ""; }, { passive: true });
+    document.addEventListener("mouseleave", function () { cur.classList.remove("on"); });
+    (function loop() { cx += (tx - cx) * 0.2; cy += (ty - cy) * 0.2; cur.style.transform = "translate(" + cx + "px," + cy + "px)"; requestAnimationFrame(loop); })();
+  }
 })();
