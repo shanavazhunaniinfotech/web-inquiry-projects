@@ -136,6 +136,7 @@
       cmp.classList.toggle('a-low', v < 30); cmp.classList.toggle('b-low', v > 70);
       cmp.classList.toggle('is-night', v < 50);
       timeEl.textContent = fmt(8 + (100 - v) / 100 * 16); // 8 AM (all Lueur) -> midnight (all Ombre)
+      onCmp(v);
     };
     set(50);
     range.addEventListener('input', () => { cmp.classList.add('is-used'); set(+range.value); });
@@ -386,4 +387,29 @@
     const w = $('[data-rv-wall]'); const open = w.classList.toggle('is-open');
     $('span', rvMore).textContent = open ? 'Show fewer reviews' : 'Show more reviews';
   });
+
+  /* ---------------- V2: day → night sky, sun arc, phase ---------------- */
+  function onCmp(v) {
+    const sec = document.querySelector('[data-duality]'); if (!sec) return;
+    const n = (100 - v) / 100;                       // 0 = morning (all Lueur) … 1 = midnight (all Ombre)
+    sec.style.setProperty('--n', n.toFixed(3));
+    sec.classList.toggle('is-dark', n > .62);
+    const a = Math.PI * (1 - n), x = 110 + 100 * Math.cos(a), y = 112 - 100 * Math.sin(a);
+    const dot = document.querySelector('[data-sun]'), glow = document.querySelector('[data-sun-glow]'), prog = document.querySelector('[data-sun-prog]');
+    if (dot) { dot.setAttribute('cx', x.toFixed(1)); dot.setAttribute('cy', y.toFixed(1)); glow.setAttribute('cx', x.toFixed(1)); glow.setAttribute('cy', y.toFixed(1)); prog.style.strokeDashoffset = (100 - n * 100).toFixed(1); }
+    const ph = document.querySelector('[data-phase]');
+    if (ph) ph.textContent = n < .3 ? 'Morning light' : n < .55 ? 'Golden hour' : n < .8 ? 'Dusk' : 'Night';
+  }
+
+  /* ---------------- V2: collection filter ---------------- */
+  const cbtns = $$('[data-cfilter]');
+  cbtns.forEach(b => b.addEventListener('click', () => {
+    cbtns.forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-selected', x === b); });
+    const f = b.dataset.cfilter;
+    $$('[data-pgrid] .pcard').forEach(c => {
+      const show = f === 'all' || c.dataset.cat === f;
+      c.classList.toggle('is-hidden', !show);
+      c.classList.remove('is-shown'); if (show) { void c.offsetWidth; c.classList.add('is-shown'); }
+    });
+  }));
 })();
