@@ -77,7 +77,6 @@
   $('#mnavAreas').innerHTML = P.map(function (p) {
     return '<a href="#areas" data-goal="' + p.id + '">' + p.area + '</a>';
   }).join('');
-  var mf = $('.mega__feature'); if (mf) mf.setAttribute('data-goal', 'damiana');
 
   /* ---------- Shop by goal ---------- */
   var goalGrid = $('#goalGrid');
@@ -102,6 +101,7 @@
       $('#gpDesc').textContent = p.desc;
       $('#gpChips').innerHTML = p.chips.map(function (c) { return '<span>' + c + '</span>'; }).join('');
       $('#gpPrice').textContent = euro(p.price);
+      $('#gpDiscover').href = p.id === 'damiana' ? 'damiana.html' : '#quality';
       $('#gpSub').textContent = 'or ' + euro(p.price * 0.85) + ' with Subscribe & Save';
       $('#gpPairs').innerHTML = PAIRS[p.id].slice(0, 2).map(function (r) {
         var q = byId[r]; return '<button data-goal="' + q.id + '"><img src="' + q.img + '" alt="">' + nm(q) + '</button>';
