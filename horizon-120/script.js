@@ -101,7 +101,7 @@
       $('#gpDesc').textContent = p.desc;
       $('#gpChips').innerHTML = p.chips.map(function (c) { return '<span>' + c + '</span>'; }).join('');
       $('#gpPrice').textContent = euro(p.price);
-      $('#gpDiscover').href = p.id === 'damiana' ? 'damiana.html' : '#quality';
+      $('#gpDiscover').href = p.id === 'damiana' ? 'damiana/' : '#quality';
       $('#gpSub').textContent = 'or ' + euro(p.price * 0.85) + ' with Subscribe & Save';
       $('#gpPairs').innerHTML = PAIRS[p.id].slice(0, 2).map(function (r) {
         var q = byId[r]; return '<button data-goal="' + q.id + '"><img src="' + q.img + '" alt="">' + nm(q) + '</button>';

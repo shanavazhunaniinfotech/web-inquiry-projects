@@ -2,19 +2,19 @@
   'use strict';
 
   var P = [
-    { id: 'damiana', name: 'Damiana', area: 'Male vitality', price: 32, img: 'images/damiana.webp', benefit: 'Energy, vitality & natural drive', url: 'damiana.html' },
-    { id: 'saw-palmetto', name: 'Saw Palmetto', area: 'Prostate', price: 34, img: 'images/saw-palmetto.webp', benefit: 'Prostate & urinary comfort' },
-    { id: 'creatine', name: 'Creatine', area: 'Muscles & strength', price: 24, img: 'images/creatine.webp', benefit: 'Maintains strength & muscle tone' },
-    { id: 'multivitamin', name: 'Multivitamin', area: 'Essential integration', price: 54, img: 'images/multivitamin.webp', benefit: 'Everyday energy & cellular vitality' },
-    { id: 'black-garlic', name: 'Black Garlic', area: 'Heart', price: 39, img: 'images/black-garlic.webp', benefit: 'Heart & circulation support' },
-    { id: 'bacopa', name: 'Bacopa', area: 'Memory & focus', price: 59, img: 'images/bacopa.webp', benefit: 'Memory & concentration' },
-    { id: 'saffron', name: 'Saffron', area: 'Mood', price: 42, img: 'images/saffron.webp', benefit: 'Mental well-being & balanced mood' },
-    { id: 'boswellia', name: 'Boswellia', area: 'Joints', price: 44, img: 'images/boswellia.webp', benefit: 'Flexible, comfortable joints' },
-    { id: 'melatonin', name: 'Melatonin + Valerian + Magnesium', short: 'Sleep Formula', area: 'Sleep', price: 29, img: 'images/melatonin.webp', benefit: 'Fall asleep faster, wake refreshed' },
-    { id: 'echinacea', name: 'Echinacea', area: 'Immune system', price: 30, img: 'images/echinacea.webp', benefit: 'Natural immune defences' },
-    { id: 'lutein', name: 'Lutein + Zeaxanthin', area: 'Vision', price: 37, img: 'images/lutein.webp', benefit: 'Supports healthy vision' },
-    { id: 'carob', name: 'Carob', area: 'Blood sugar', price: 35, img: 'images/carob.webp', benefit: 'Healthy glucose balance' },
-    { id: 'damiana-her', name: 'Damiana for Her', area: 'Female vitality', price: 32, img: 'images/damiana-her.webp', benefit: 'Balance, energy & feminine vitality' }
+    { id: 'damiana', name: 'Damiana', area: 'Male vitality', price: 32, img: '../images/damiana.webp', benefit: 'Energy, vitality & natural drive', url: './' },
+    { id: 'saw-palmetto', name: 'Saw Palmetto', area: 'Prostate', price: 34, img: '../images/saw-palmetto.webp', benefit: 'Prostate & urinary comfort' },
+    { id: 'creatine', name: 'Creatine', area: 'Muscles & strength', price: 24, img: '../images/creatine.webp', benefit: 'Maintains strength & muscle tone' },
+    { id: 'multivitamin', name: 'Multivitamin', area: 'Essential integration', price: 54, img: '../images/multivitamin.webp', benefit: 'Everyday energy & cellular vitality' },
+    { id: 'black-garlic', name: 'Black Garlic', area: 'Heart', price: 39, img: '../images/black-garlic.webp', benefit: 'Heart & circulation support' },
+    { id: 'bacopa', name: 'Bacopa', area: 'Memory & focus', price: 59, img: '../images/bacopa.webp', benefit: 'Memory & concentration' },
+    { id: 'saffron', name: 'Saffron', area: 'Mood', price: 42, img: '../images/saffron.webp', benefit: 'Mental well-being & balanced mood' },
+    { id: 'boswellia', name: 'Boswellia', area: 'Joints', price: 44, img: '../images/boswellia.webp', benefit: 'Flexible, comfortable joints' },
+    { id: 'melatonin', name: 'Melatonin + Valerian + Magnesium', short: 'Sleep Formula', area: 'Sleep', price: 29, img: '../images/melatonin.webp', benefit: 'Fall asleep faster, wake refreshed' },
+    { id: 'echinacea', name: 'Echinacea', area: 'Immune system', price: 30, img: '../images/echinacea.webp', benefit: 'Natural immune defences' },
+    { id: 'lutein', name: 'Lutein + Zeaxanthin', area: 'Vision', price: 37, img: '../images/lutein.webp', benefit: 'Supports healthy vision' },
+    { id: 'carob', name: 'Carob', area: 'Blood sugar', price: 35, img: '../images/carob.webp', benefit: 'Healthy glucose balance' },
+    { id: 'damiana-her', name: 'Damiana for Her', area: 'Female vitality', price: 32, img: '../images/damiana-her.webp', benefit: 'Balance, energy & feminine vitality' }
   ];
   var byId = {};
   P.forEach(function (p) { byId[p.id] = p; });
@@ -29,10 +29,10 @@
   /* ---------- Header (always solid on product page) ---------- */
   $('#header').classList.add('is-solid');
   $('#megaList').innerHTML = P.map(function (p) {
-    return '<a href="' + (p.url || 'index.html#areas') + '"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg></i>' + p.area + '</a>';
+    return '<a href="' + (p.url || '../#areas') + '"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg></i>' + p.area + '</a>';
   }).join('');
-  $('#mnavAreas').innerHTML = P.map(function (p) { return '<a href="' + (p.url || 'index.html#areas') + '">' + p.area + '</a>'; }).join('');
-  var mf = $('.mega__feature'); if (mf) mf.href = 'damiana.html';
+  $('#mnavAreas').innerHTML = P.map(function (p) { return '<a href="' + (p.url || '../#areas') + '">' + p.area + '</a>'; }).join('');
+  var mf = $('.mega__feature'); if (mf) mf.href = './';
 
   var ann = $$('#announceTrack p'), ai = 0;
   setInterval(function () {
