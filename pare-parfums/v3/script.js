@@ -43,6 +43,7 @@
   };
   $$('[data-scent]').forEach(b => b.addEventListener('click', () => renderScent(b.dataset.scent)));
   $('[data-add-scent]').addEventListener('click', () => add(scent));
+  $('[data-quickview-scent]').addEventListener('click', () => { const b = document.createElement('button'); b.dataset.quickview = scent; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); });
   renderScent('lueur');
 
   /* ---------- drawers ---------- */
