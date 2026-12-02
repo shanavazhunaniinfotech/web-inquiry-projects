@@ -37,7 +37,7 @@
       </div>
       <div class="pc__body">
         <span class="pc__rate"><span class="stars">★★★★★</span>${p.rate} (${p.rev.toLocaleString()})</span>
-        <h3 class="pc__title"><a href="#shop">${p.name}</a></h3>
+        <h3 class="pc__title"><a href="product.html">${p.name}</a></h3>
         <span class="pc__opts">${p.opts}</span>
         <div class="pc__price">${money(p.price)} <s>${money(p.was)}</s><span class="save">Save ${off}%</span></div>
         <span class="pc__more">Personalize <span>&rarr;</span></span>
@@ -48,6 +48,7 @@
     const list = (tab === 'all' ? P : P.filter(p => p.cats.includes(tab))).slice(0, 8);
     grid.innerHTML = list.map(card).join('');
   }
+  if (grid) {
   renderGrid();
   $('#tabs').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -58,8 +59,10 @@
     const w = e.target.closest('.pc__wish');
     if (w) { w.classList.toggle('on'); toast(w.classList.contains('on') ? '♡ Saved to your wishlist' : 'Removed from wishlist'); }
   });
+  }
 
   /* ---------------- hero personalizer ---------------- */
+  if ($('#pzInput')) {
   const pzInput = $('#pzInput'), pzText = $('#pzText'), pzSvg = $('.pz__svg');
   const finishNames = { gold: '18k Yellow Gold', rose: 'Rose Gold', silver: 'Polished Silver' };
   const pz = { font: 'f-script', finish: 'gold', shape: 'bar' };
@@ -105,9 +108,11 @@
     const shapeName = { bar: 'Bar', heart: 'Heart', circle: 'Circle' }[pz.shape];
     addToCart('knot', [['Style', shapeName], ['Engraving', pzInput.value || '(blank)'], ['Font', fontName], ['Finish', finishNames[pz.finish]]]);
   });
+  }
 
   /* ---------------- quick personalize modal ---------------- */
   const qp = $('#qp'); let qpId = null;
+  const closeQP = () => { if (qp) { qp.classList.remove('is-on'); qp.setAttribute('aria-hidden', 'true'); } };
   function openQP(id) {
     const p = byId(id); qpId = id;
     $('#qpImg').src = U(p.img, 900, 900); $('#qpImg').alt = p.name;
@@ -121,7 +126,7 @@
     qp.classList.add('is-on'); qp.setAttribute('aria-hidden', 'false');
     setTimeout(() => $('#qpInput').focus(), 300);
   }
-  const closeQP = () => { qp.classList.remove('is-on'); qp.setAttribute('aria-hidden', 'true'); };
+  if (qp) {
   $('#qpInput').addEventListener('input', e => { $('#qpOverlay').textContent = e.target.value; });
   $('#qpAdd').addEventListener('click', () => {
     const v = $('#qpInput').value.trim();
@@ -131,8 +136,9 @@
     const c = $('#qpCard').value; if (c) lines.push(['Card', c.split(' –')[0]]);
     closeQP(); addToCart(qpId, lines);
   });
+  }
   document.addEventListener('click', e => {
-    const q = e.target.closest('[data-qp]'); if (q) openQP(q.dataset.qp);
+    const q = e.target.closest('[data-qp]'); if (q && qp) openQP(q.dataset.qp);
     if (e.target.closest('[data-close-qp]')) closeQP();
   });
 
@@ -227,6 +233,7 @@
   renderCart();
 
   /* ---------------- gift finder ---------------- */
+  if ($('#finderRes')) {
   const ans = [];
   const qs = $$('.fq');
   function showQ(n) {
@@ -253,9 +260,11 @@
     showQ(3);
   }
   $('#finderReset').addEventListener('click', () => { ans.length = 0; $$('.fq .chips button').forEach(b => b.classList.remove('is-on')); showQ(0); });
+  }
 
   /* ---------------- hero extras ---------------- */
   /* hero slider */
+  if ($('.hs__slide')) {
   const hs = $('#hero'), slides = $$('.hs__slide'), dots = $$('.hs__nav button');
   const DUR = 7000; let cur = 0, timer;
   hs.style.setProperty('--dur', DUR / 1000 + 's');
@@ -283,7 +292,7 @@
     ['Sarah from Columbus, OH', 'made a Pet Portrait Ornament', 'orn', '11 minutes ago'],
   ];
   let si = 0; const sold = $('#sold');
-  setInterval(() => {
+  if (sold) setInterval(() => {
     sold.classList.add('out');
     setTimeout(() => {
       si = (si + 1) % sales.length; const [w, what, id, t] = sales[si];
@@ -292,6 +301,7 @@
       sold.classList.remove('out');
     }, 450);
   }, 5200);
+  }
 
   /* ---------------- countdown ---------------- */
   const deadline = new Date('2026-12-15T23:59:59');
@@ -315,6 +325,7 @@
   const hdr = $('#hdr'), sticky = $('#stickyCta'), heroEl = $('#hero');
   addEventListener('scroll', () => {
     hdr.classList.toggle('is-scrolled', scrollY > 10);
+    if (!sticky || !heroEl) return;
     const past = scrollY > heroEl.offsetHeight * 0.85;
     const nearEnd = innerHeight + scrollY > document.body.scrollHeight - 500;
     sticky.classList.toggle('is-on', past && !nearEnd);
@@ -343,9 +354,12 @@
   });
 
   /* ---------------- newsletter ---------------- */
-  $('#newsForm').addEventListener('submit', e => { e.preventDefault(); e.target.reset(); toast('🎉 Welcome! Your code AYS10 is on its way'); });
+  if ($('#newsForm')) $('#newsForm').addEventListener('submit', e => { e.preventDefault(); e.target.reset(); toast('🎉 Welcome! Your code AYS10 is on its way'); });
 
   /* ---------------- toast ---------------- */
   let tt;
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 2400); }
+
+  /* shared API for other pages (product.html) */
+  window.AYS = { P, byId, U, money, addToCart, openCart, toast };
 })();
