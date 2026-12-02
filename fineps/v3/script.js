@@ -42,6 +42,8 @@
   };
   CAT.forEach(p => { if (RENAME[p.h]) p.t = RENAME[p.h]; });
   const BY = Object.fromEntries(CAT.map(p => [p.h, p]));
+  /* Nick's shipping weights (lb per unit), from his product sheet */
+  const WEIGHT = {"green-pet-tape-1-inch-x-72-yard-single-roll": 1.0, "green-pet-tape-2-inch-x-72-yard-single-roll": 1.3, "green-pet-tape-3-inch-x-72-yard-single-roll": 1.5, "green-pet-tape-4-x-72-yard-single-roll-copy": 2.0, "green-pet-tape-5-inch-x-72-yard-single-roll": 2.5, "green-pet-tape-6-inch-x-72-yard-single-roll": 3.0, "glass-cloth-tape-1-5-inch-x-32-yard-single-roll": 0.9, "glass-cloth-tape-2-inch-x-32-yard-single-roll": 1.3, "glass-cloth-tape-3-inch-x-32-yard-single-roll": 1.5, "glass-cloth-tape-4-inch-x-32-yard-single-roll": 2.0, "glass-cloth-tape-5-inch-x-32-yard-single-roll": 2.5, "glass-cloth-tape-6-inch-x-32-yard-single-roll": 3.0, "low-temperature-paper-masking-tape": 0.5, "low-temperature-paper-masking-tape-1-inch-x-54-yard-single-roll": 0.9, "low-temperature-paper-masking-tape-1-5-inch-x-54-yard-single-roll": 1.3, "low-temperature-paper-masking-tape-2-inch-x-54-yard-single-roll": 1.5, "low-temperature-paper-masking-tape-3-inch-x-54-yard-single-roll": 2.0, "mesh-protective-sleeves-1x4-to-1x2-inch": 20.0, "protective-netting-0-500-to-1-inch-diameter-sleeve": 22.0, "mesh-protective-sleeves-1-to-2-inch": 23.0, "poly200green-net": 24.0, "poly250white-net": 20.0, "poly300red-net": 28.0, "poly350black-net": 20.0, "poly400gray-net": 25.0, "poly450brown-net": 20.0, "poly500orange-net": 20.0, "0-105-inch-window-screen-spline": 17.0, "0-110-inch-window-screen-spline": 17.0, "0-120-inch-window-screen-spline": 17.0, "0-125-inch-round-screen-spline-100ft-black": 0.8, "0-125-inch-window-screen-spline": 17.0, "0-125-inch-window-screen-spline-250ft": 2.2, "0-130-inch-window-screen-spline-100ft-black": 0.95, "0-130-inch-window-screen-spline": 17.0, "0-135-inch-window-screen-spline": 17.0, "0-135-inch-window-screen-spline-250ft": 2.4, "0-140-inch-round-screen-spline-15lb-black": 17.0, "0-140-inch-window-screen-spline-250ft": 2.5, "0-145-inch-round-screen-spline-100ft-black": 1.0, "0-145-inch-window-screen-spline": 17.0, "0-145-window-screen-spline-250ft-roll-black": 3.0, "0-150-inch-round-screen-spline-100ft-black": 1.1, "0-150-inch-window-screen-spline": 17.0, "0-150-inch-window-screen-spline-250ft": 3.3, "0-155-inch-screen-spline-15lb-roll": 17.0, "0-155-inch-window-screen-spline-250ft": 3.4, "0-160-inch-window-screen-spline": 17.0, "0-165-inch-round-screen-spline-100ft-black": 1.5, "0-165-diameter-serrated-screen-retainer-spline-bulk-roll": 17.0, "0-165-inch-window-screen-spline-250ft": 4.1, "0-170-inch-window-screen-spline": 17.0, "0-175-inch-round-screen-spline-100ft-black": 1.6, "0-175-inch-window-screen-spline": 17.0, "0-175-inch-round-screen-spline-250ft-black": 4.5, "0-180-inch-round-screen-spline-100ft-black": 1.7, "0-180-inch-window-screen-spline": 17.0, "0-185-inch-screen-retainer-spline-black-100ft": 2.0, "0-185-inch-window-screen-spline": 17.0, "0-185-inch-window-screen-spline-250ft-roll": 4.8, "0-190-screen-spline-15lb-roll-round-retainer-spline-black": 17.0, "0-195-inch-window-screen-spline": 17.0, "0-200-screen-spline-round-retainer-15lb-roll": 17.0, "0-205-inch-window-screen-spline": 17.0, "0-210-inch-window-screen-spline": 17.0, "0-215-inch-window-screen-spline": 17.0, "0-220-inch-window-screen-spline": 17.0, "0-225-inch-window-screen-spline": 17.0, "0-230-inch-screen-spline": 17.0, "0-235-inch-screen-spline": 17.0, "0-240-inch-window-screen-spline": 17.0, "0-245-inch-window-screen-spline": 17.0, "0-250-inch-screen-spline-15lb-black-roll": 17.0, "0-290-inch-flat-screen-spline-1000ft": 16.0, "flat-screen-spline-0-290-100ft-flat-retainer-spline": 1.5, "0-290-inch-flat-screen-spline-250ft": 3.6, "0-290-inch-flat-screen-spline-500ft": 6.7, "0-315-inch-flat-screen-spline-1000ft": 17.0, "0-315-inch-flat-screen-spline-100ft-black": 2.0, "0-315-inch-flat-screen-spline-250ft": 4.6, "0-315-inch-flat-screen-spline-500ft": 8.1, "0-090-inch-gray-smooth-screen-spline-100ft": 0.7, "0-110-inch-smooth-vinyl-screen-spline-gray-100ft": 0.8, "screen-roller-tool-door-window-screen-installation-repair": 0.5, "96-inch-adjustable-bug-seal-press-fit-door-seal": 0.7, "96-inch-adjustable-vinyl-bug-strip-black-screen-door-seal": 0.9, "7-16-inch-window-screen-clips-diecast-zinc-fasteners": 3.0};
   const num = s => { if (!s) return 999; const m = String(s).match(/\d+\/\d+|\d*\.?\d+/); return m ? frac(m[0]) : 999; };
   const short = p => p.t.replace(/\s*[|–-]\s*(Flexible Polyethylene.*|Durable.*|Easy.*)$/i, '').replace(/\s+/g, ' ');
   const TAPE_F = ['pet', 'dots', 'glass', 'paper'];
@@ -76,7 +78,7 @@
   /* ---------- extra illustrations ---------- */
   const hook = d => `<svg class="ill" viewBox="0 0 120 120" aria-hidden="true"><path d="${d}" fill="none" stroke="#6F7A81" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   Object.assign(ILL, {
-    blue: roll('#2F6FE0', '#2254AE'), red: roll('#D64A33', '#AE3522'), clear: roll('#E6F0F4', '#C7D6DD'), sand: roll('#F4F4F0', '#D9D9D2'), ptfe: roll('#EDEDE8', '#CFCFC7'), copper: roll('#D2894A', '#A9692F'),
+    blue: roll('#2F6FE0', '#2254AE'), pblue: roll('#4F8FE0', '#3570BF'), porange: roll('#F28A2E', '#C96B16'), red: roll('#D64A33', '#AE3522'), clear: roll('#E6F0F4', '#C7D6DD'), sand: roll('#F4F4F0', '#D9D9D2'), ptfe: roll('#EDEDE8', '#CFCFC7'), copper: roll('#D2894A', '#A9692F'),
     disc: `<svg class="ill" viewBox="0 0 120 120" aria-hidden="true"><g fill="#4CB24F"><circle cx="40" cy="44" r="18"/><circle cx="82" cy="44" r="14" opacity=".8"/><circle cx="58" cy="82" r="16" opacity=".9"/></g></svg>`,
     donut: `<svg class="ill" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#4CB24F" stroke-width="12"><circle cx="42" cy="46" r="18"/><circle cx="80" cy="78" r="16" opacity=".8"/></g></svg>`,
     square: `<svg class="ill" viewBox="0 0 120 120" aria-hidden="true"><g fill="#4CB24F"><rect x="20" y="24" width="38" height="38" rx="5"/><rect x="66" y="30" width="34" height="22" rx="5" opacity=".8"/><rect x="40" y="70" width="44" height="26" rx="5" opacity=".9"/></g></svg>`,
@@ -98,8 +100,10 @@
       d: 'Woven fiberglass cloth with silicone adhesive for extreme-heat masking. Flame-retardant, tough at high temperature and resistant to abrasion and solvents. Also used to insulate motors, coils and transformers.' },
     { id: 'paper', n: 'Paper Masking Tape', s: 'Paper', fam: 'paper', img: 'cut-paper-tape', temp: 'Up to 176°F (80°C)', tnote: 'For painting and room-temperature curing — not for oven cures.', adh: 'Water-based', yd: 54, best: 'General painting, room-temp curing',
       d: 'Easy-tear crepe paper masking tape with a water-based adhesive. Conforms to curves, holds well and removes cleanly. Great for painting, auto refinish and general finishing.' },
-    { id: 'polyimide', n: 'Polyimide Tape', s: 'Polyimide', ill: 'polyimide', soon: true, opts: '1, 2, 3 & 5 mil' },
-    { id: 'blue', n: 'Blue Polyester Tape', s: 'Blue Polyester', ill: 'blue', soon: true, opts: '1, 2 & 5 mil' },
+    { id: 'paper-blue', n: 'Blue Low-Temp Paper Masking Tape', s: 'Blue Paper', ill: 'pblue', soon: true, yd: 54, isNew: true, d: 'Blue crepe paper masking tape for painting and room-temperature curing. Easy to see on the part and removes cleanly. 54 yd (50 m) rolls.' },
+    { id: 'paper-orange', n: 'Orange Low-Temp Paper Masking Tape', s: 'Orange Paper', ill: 'porange', soon: true, yd: 54, isNew: true, d: 'Orange crepe paper masking tape for painting and room-temperature curing. High-visibility colour, removes cleanly. 54 yd (50 m) rolls.' },
+    { id: 'polyimide', n: 'Gold Polyimide Tape', s: 'Polyimide', ill: 'polyimide', soon: true, yd: 72, isNew: true, opts: '1, 2, 3 & 5 mil', d: 'Gold polyimide (Kapton-type) film tape for very high heat, electronics masking and insulation. 72 yd (66 m) rolls.' },
+    { id: 'blue', n: 'Blue Polyester Tape', s: 'Blue Polyester', ill: 'blue', soon: true, yd: 72, isNew: true, opts: '1, 2 & 5 mil', d: 'Blue polyester (PET) masking tape with silicone adhesive for high-temperature masking in powder coating and plating. 72 yd (66 m) rolls.' },
     { id: 'hpaper', n: 'High-Temp Paper Masking Tape', s: 'High-Temp Paper', ill: 'hpaper', soon: true },
     { id: 'vinyl', n: 'Yellow Plating Vinyl Tape', s: 'Plating Vinyl', ill: 'vinyl', soon: true },
     { id: 'red', n: 'Red High-Tack Polyester Tape', s: 'Red High-Tack', ill: 'red', soon: true },
@@ -123,7 +127,8 @@
   const splKey = s => { const n = num(s); return n ? n.toFixed(3) : ''; };
   const splPart = (s, k) => { const d = splKey(s), c = d === '0.125' ? '120' : d.slice(2); if (!SPL_FT[d]) return '';
     return k === '100ft' ? 'P10B' + c : k === '500ft' && !SPL_NO500.includes(d) ? 'P50B' + c : k === '15 lb roll' ? 'P2215B' + c : ''; };
-  const splFt = s => SPL_FT[splKey(s)] || 0;
+  const SPL_FT_X = { '0.105': 2730, '0.110': 2630, '0.145': 1730, '0.160': 1500, '0.205': 870, '0.235': 620, '0.245': 590 };
+  const splFt = s => SPL_FT[splKey(s)] || SPL_FT_X[splKey(s)] || 0;
   const SPL_PROF = ['0.110', '0.115', '0.125', '0.130', '0.135', '0.140', '0.145', '0.150', '0.155', '0.160', '0.170', '0.175', '0.180', '0.185', '0.190', '0.195', '0.200', '0.205', '0.210', '0.215', '0.220', '0.225', '0.230', '0.235', '0.240', '0.245', '0.250'];
   const partNo = (fam, s, k) => fam === 'netting' ? ((netInfo(s) || [])[1] || '') : fam === 'spline' ? splPart(s, k) : ((PN[fam] || {})[s] || '');
   
@@ -136,7 +141,7 @@
   const LINES = {
     diecut: { n: 'Die-Cut Dots & Shapes', short: 'Die-Cuts', d: 'Masking dots, discs, donuts & custom shapes', img: 'cut-dots-hero',
       cards: [{ t: 'Green Masking Dots', sub: 'Pre-cut polyester discs · up to 400°F', fam: 'dots', lbl: { s: 'Dot diameter' }, badge: 'In stock' }],
-      range: [['Green Discs', 'disc'], ['Green Donuts (Washer Dots)', 'donut'], ['Squares & Rectangles', 'square'], ['Discs with Pull Tab', 'pulldisc'], ['Polyimide Discs', 'disc'], ['Plating & Anodizing Discs', 'disc'], ['Custom Die-Cut Shapes', 'diecut']] },
+      range: [['High-Temp Paper Discs', 'disc'], ['Green Discs', 'disc'], ['Green Donuts (Washer Dots)', 'donut'], ['Squares & Rectangles', 'square'], ['Discs with Pull Tab', 'pulldisc'], ['Polyimide Discs', 'disc'], ['Plating & Anodizing Discs', 'disc'], ['Custom Die-Cut Shapes', 'diecut']] },
     protect: { n: 'Netting & Spiral Wrap', short: 'Netting & Wrap', d: 'PE netting, sleeves & hose wrap', img: 'cut-netting-red',
       cards: [
         { t: 'PE Protective Netting', sub: '10 stretch ranges · colour-coded rolls', fam: 'netting', lbl: { s: 'Stretch range' }, def: '2.00–2.50"', badge: 'Full roll' },
@@ -178,7 +183,7 @@
       uses: ['Painting', 'Auto refinish', 'Appliances', 'Interior finishing'] },
     dots: { n: 'Green Masking Dots', line: 'diecut', imgs: ['p-dots-1', 'p-dots-2', 'cut-dots-hero', 'cut-green-dots'], lbl: 'Dot diameter',
       d: 'Pre-cut green polyester discs with silicone adhesive. They keep powder coat, Cerakote and paint off holes, nuts, mating surfaces and grounding points — no trimming needed.',
-      spec: [['Material', 'High-temperature polyester film, silicone adhesive'], ['Colour', 'Green'], ['Temperature', 'Up to 392°F (200°C)+ bake cycles'], ['Dots per roll', '1" × 5,000 · 1.5" × 2,000 · 2" × 1,000 · 3" × 500 · 4" × 250 · 5" & 6" × 100'], ['Sold as', 'Single roll']],
+      spec: [['Material', 'High-temperature polyester film, silicone adhesive'], ['Colour', 'Green'], ['Temperature', 'Up to 392°F (200°C)+ bake cycles'], ['Dots per roll', '1" × 5,000 · 1.5" × 2,000 · 2" × 1,000 · 3" × 500 · 4" × 250 · 5" to 10.25" × 100'], ['Sold as', 'Single roll']],
       uses: ['Holes & studs', 'Nuts & threads', 'Grounding points', 'Mating surfaces'] },
     netting: { n: 'PE Protective Netting', line: 'protect', imgs: ['n-netting-green', 'ns-poly200-0', 'ns-poly200-1'], lbl: 'Stretch range',
       d: 'Expandable polyethylene mesh that slides over parts to stop scratches, scuffs and metal-on-metal contact. Open mesh keeps parts visible and lets air through. Colour-coded by size, sold by the full roll.',
@@ -218,6 +223,15 @@
     'custom-cut-sleeves': { img: 'p-cut-sleeves-1', imgs: ['p-cut-sleeves-1', 'p-cut-sleeves-2'], d: 'Poly netting sleeves pre-cut to the length you need, ready to slide straight over your parts. No cutting on your line. Tell us the stretch range, cut length and quantity, and we\'ll quote.' }
   };
   PRODUCTS.forEach(p => { if (PEXTRA[p.id]) Object.assign(p, PEXTRA[p.id]); });
+  const COMING = {"pet": [["1.5\"", "FGPT150072", 24], ["5.5\"", "FGPT550072", 6], ["7.5\"", "FGPT750072", 5], ["10.25\"", "FGPT102572", 3]], "dots": [["5.5\"", "FGD5500100H", 10, 100], ["7\"", "FGD7000100H", 6, 100], ["7.5\"", "FGD7500100H", 11, 100], ["8.25\"", "FGD8250100H", 11, 100], ["10.25\"", "FGD10250100H", 9, 100]], "blue": [["0.75\"", "FBPT75072", 15], ["1\"", "FBPT10072", 15]], "polyimide": [["0.75\"", "FGPMT75072", 12], ["1\"", "FGPMT10072", 10]], "paper-blue": [["1\"", "FPTLTB100054", 14], ["1.5\"", "FPTLTB150054", 8], ["2\"", "FPTLTB200054", 6]], "paper-orange": [["1\"", "FPTLTO100054", 14], ["1.5\"", "FPTLTO150054", 8], ["2\"", "FPTLTO200054", 6]], "high-temp-paper-discs": [["4\"", "FHTPD400025H", 5, 250], ["5.5\"", "FHTPD5500100H", 5, 100], ["7\"", "FHTPD7000100H", 5, 100], ["7.5\"", "FHTPD7500100H", 5, 100], ["8.25\"", "FHTPD8250100H", 5, 100], ["10.25\"", "FHTPD10250100H", 5, 100]]};
+  const COMING_NAME = { pet: 'Green PET Tape', dots: 'Green Dots', blue: 'Blue PET Tape', polyimide: 'Gold Polyimide Tape', 'paper-blue': 'Blue Low-Temp Paper Tape', 'paper-orange': 'Orange Low-Temp Paper Tape', 'high-temp-paper-discs': 'High-Temp Paper Discs' };
+  const comingFor = p => (COMING[p.id] || []).map(([s, pn, way, dots]) => {
+    const h = 'new-' + pn.toLowerCase();
+    if (!BY[h]) BY[h] = { h, t: `${COMING_NAME[p.id]} ${s}` + (dots ? ` x ${dots.toLocaleString()} Dots` : ''), f: p.fam || p.id, p: null, s, k: dots ? 'Single roll' : 'Single roll', a: false, v: [], pn, way, coming: true };
+    return BY[h]; });
+  /* live stock from Nick's sheet: in stock if quantity > 0; otherwise show "arriving soon" when more is on the way */
+  const STOCK = {"FGCT100032": [0, 36], "FGCT150032": [25, 0], "FGCT200032": [0, 24], "FGCT300032": [20, 24], "FGCT400032": [12, 12], "FGCT500032": [15, 0], "FGCT600032": [12, 0], "FGPT50072": [54, 0], "FGPT100072": [150, 48], "FGPT200072": [159, 24], "FGPT300072": [8, 24], "FGPT400072": [0, 12], "FGPT500072": [22, 0], "FGPT600072": [28, 0], "FGD10005K": [10, 0], "FGD15002K": [10, 0], "FGD20001K": [10, 0], "FGD30005H": [10, 0], "FGD4000250H": [7, 10], "FGD5000100H": [10, 0], "FGD6000100H": [2, 5], "FPTLP50054": [72, 0], "FPTLP100054": [69, 48], "FPTLP150054": [44, 0], "FPTLP200054": [11, 14], "FPTLP300054": [36, 0]};
+  CAT.forEach(i => { if (i.k !== 'Single roll') return; const pn = (PN[i.f] || {})[i.s]; if (pn && STOCK[pn]) { i.a = STOCK[pn][0] > 0; i.way = STOCK[pn][1]; } });
   const PBY = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
   const purl = id => B + 'product/?id=' + id;
   const pItems = p => p.soon || !p.fam ? [] : (['pet', 'glass', 'paper', 'dots'].includes(p.fam) ? singles(p.fam) : famAll(p.fam).filter(x => x.k !== 'Case')).sort((a, b) => num(a.s) - num(b.s));
@@ -247,15 +261,15 @@
     const c = $('#cartCount'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
     if (!$('#cart').classList.contains('is-open')) openCart();
   }
-  /* Regular shipping is free on every order (Nick's terms), so no minimum */
-  const FREE_SHIP = 0;
+  /* shipping settings */
+  const FREE_SHIP = 50; /* free Standard shipping on orders of $50+ (Nick's updated terms) */
   /* ---- shipping estimate: Nick's zones and Expedited table; weights are estimates until Shopify product weights are set ---- */
   const STATES = [['AL', 'Alabama'], ['AK', 'Alaska'], ['AZ', 'Arizona'], ['AR', 'Arkansas'], ['CA', 'California'], ['CO', 'Colorado'], ['CT', 'Connecticut'], ['DE', 'Delaware'], ['DC', 'Washington, DC'], ['FL', 'Florida'], ['GA', 'Georgia'], ['HI', 'Hawaii'], ['ID', 'Idaho'], ['IL', 'Illinois'], ['IN', 'Indiana'], ['IA', 'Iowa'], ['KS', 'Kansas'], ['KY', 'Kentucky'], ['LA', 'Louisiana'], ['ME', 'Maine'], ['MD', 'Maryland'], ['MA', 'Massachusetts'], ['MI', 'Michigan'], ['MN', 'Minnesota'], ['MS', 'Mississippi'], ['MO', 'Missouri'], ['MT', 'Montana'], ['NE', 'Nebraska'], ['NV', 'Nevada'], ['NH', 'New Hampshire'], ['NJ', 'New Jersey'], ['NM', 'New Mexico'], ['NY', 'New York'], ['NC', 'North Carolina'], ['ND', 'North Dakota'], ['OH', 'Ohio'], ['OK', 'Oklahoma'], ['OR', 'Oregon'], ['PA', 'Pennsylvania'], ['RI', 'Rhode Island'], ['SC', 'South Carolina'], ['SD', 'South Dakota'], ['TN', 'Tennessee'], ['TX', 'Texas'], ['UT', 'Utah'], ['VT', 'Vermont'], ['VA', 'Virginia'], ['WA', 'Washington'], ['WV', 'West Virginia'], ['WI', 'Wisconsin'], ['WY', 'Wyoming']];
   const Z1 = ['CA', 'AZ', 'NV'], Z2 = ['OR', 'WA', 'ID', 'UT', 'MT', 'WY', 'CO', 'NM', 'TX', 'OK', 'KS', 'NE', 'SD', 'ND', 'MN', 'IA', 'MO', 'AR', 'LA'];
   const EXP = [[2, 14.99, 29.99, 34.99], [5, 19.99, 37.99, 44.99], [10, 27.99, 49.99, 59.99], [15, 34.99, 69.99, 84.99], [20, 44.99, 84.99, 99.99], [30, 59.99, 99.99, 119.99]];
   const zoneOf = st => (st === 'AK' || st === 'HI') ? 0 : Z1.includes(st) ? 1 : Z2.includes(st) ? 2 : 3;
   const LEN_W = { '15 lb roll': 16, '1000ft': 7, '500ft': 4, '250ft': 2.2, '100ft': .9 };
-  const wOf = p => { const w = num(p.s) || 1;
+  const wOf = p => { if (WEIGHT[p.h]) return WEIGHT[p.h]; const w = num(p.s) || 1;
     if (['pet', 'glass', 'paper'].includes(p.f)) return .25 + w * .3;
     if (p.f === 'dots') return .6 + w * .1;
     if (p.f === 'netting') return 8;
@@ -271,12 +285,13 @@
     const row = EXP.find(x => w <= x[0]);
     return { z, w, exp: row ? row[z] : null };
   }
+  const subT = () => cart.reduce((a, i) => a + (BY[i.h].p || 0) * i.q, 0);
   function shipCost() { const q = shipQuote(); return q && SHIP.opt === 'exp' && q.exp ? q.exp : 0; }
   function shipBox() {
     const q = shipQuote();
     const res = !q ? '' : q.quote ? `<p class="se__q">${icon('chat')}<span>Alaska and Hawaii need a shipping quote. <button class="bulk__a" data-quote="Shipping quote" data-note="Ship to ${esc(SHIP.st)} ${esc(SHIP.zip)}">Request a shipping quote</button></span></p>`
       : `<div class="se__r" role="radiogroup" aria-label="Shipping options">
-          <label><input type="radio" name="shipopt" value="reg" ${SHIP.opt !== 'exp' ? 'checked' : ''}><span><b>Free Regular Shipping</b><small>5–8 days</small></span><b>$0.00</b></label>
+          <label><input type="radio" name="shipopt" value="reg" ${SHIP.opt !== 'exp' ? 'checked' : ''}><span><b>${subT() >= FREE_SHIP ? 'Free Standard Shipping' : 'Standard Shipping'}</b><small>5–8 business days</small></span><b>${subT() >= FREE_SHIP ? '$0.00' : '<small>At checkout</small>'}</b></label>
           ${q.exp ? `<label><input type="radio" name="shipopt" value="exp" ${SHIP.opt === 'exp' ? 'checked' : ''}><span><b>Expedited Shipping</b><small>2–4 days · Zone ${q.z} · approx. ${Math.max(.1, q.w).toFixed(1)} lb</small></span><b>${money(q.exp)}</b></label>`
           : `<p class="se__q">${icon('chat')}<span>Over 30 lb: <button class="bulk__a" data-quote="Expedited shipping quote" data-note="Ship to ${esc(SHIP.st)} ${esc(SHIP.zip)}">get an Expedited quote</button></span></p>`}
         </div>`;
@@ -304,8 +319,8 @@
     $('#cartCount').textContent = n; $('#cartN').textContent = n ? `(${n})` : '';
     // shipping bar
     const left = Math.max(0, FREE_SHIP - sub), pct = FREE_SHIP ? Math.min(100, sub / FREE_SHIP * 100) : 100;
-    $('#shipBar').innerHTML = FREE_SHIP ? `<p>${icon('truck')}<span>${left > 0 ? `You're <b>${money(left)}</b> away from <b>FREE shipping</b>` : `<b>You've unlocked FREE shipping!</b>`}</span></p><div class="sb__t" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>`
-      : `<p>${icon('truck')}<span><b>FREE Regular Shipping</b> on every order (5–8 days)</span>${n ? `<button class="sb__l" data-ship-toggle>Need it faster?</button>` : ''}</p>`;
+    $('#shipBar').innerHTML = FREE_SHIP ? `<p>${icon('truck')}<span>${left > 0 ? `You're <b>${money(left)}</b> away from <b>FREE Standard Shipping</b>` : `<b>You've unlocked FREE Standard Shipping!</b> <small>5–8 business days</small>`}</span></p><div class="sb__t" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>`
+      : '';
     $('#shipBar').classList.toggle('is-done', left <= 0);
     // items
     const ups = upsells();
@@ -321,7 +336,7 @@
     $('#cartSub').textContent = money(sub); $('#cartSub2').textContent = money(sub + sc);
     $('#shipEst').hidden = !SHIP.open || !n; if (SHIP.open && n) $('#shipEst').innerHTML = shipBox();
     $('#cartNi').textContent = n ? `(${n} item${n > 1 ? 's' : ''})` : '';
-    $('#cartShip').innerHTML = (sc ? `<b>${money(sc)}</b> Expedited` : `<b class="g">FREE</b> Regular`) + (q ? ` to ${SHIP.st}` : '') + ` · <button class="sb__l" data-ship-toggle>${SHIP.open ? 'Hide' : q ? 'Change' : 'Estimate'}</button>`;
+    $('#cartShip').innerHTML = (sc ? `<b>${money(sc)}</b> Expedited` : sub >= FREE_SHIP ? `<b class="g">FREE</b> Standard` : `Standard, calculated at checkout`) + (q ? ` to ${SHIP.st}` : '') + ` · <button class="sb__l" data-ship-toggle>${SHIP.open ? 'Hide' : q ? 'Change' : 'Estimate'}</button>`;
     $('#cartFoot').classList.toggle('is-empty', !cart.length);
   }
   $('#cartItems').addEventListener('click', e => {
@@ -479,7 +494,7 @@
   /* ================= Init + shared API for page scripts ================= */
   const hooks = [];
   function renderAll() { renderCart(); hooks.forEach(f => f()); if (ps.classList.contains('is-open')) runSearch(); }
-  const FPS = window.FPS = { B, PN, partNo, splFt, SPL_PROF, NETGAL, shipBox, shipCost, $, $$, esc, money, icon, im, fine, fmtSize, fmtLen, fmtYd, unitWord, CAT, BY, num, short, TAPE_F, singles, famAll, minP, imgFor, ILL, visual,
+  const FPS = window.FPS = { B, PN, comingFor, partNo, splFt, SPL_PROF, NETGAL, shipBox, shipCost, $, $$, esc, money, icon, im, fine, fmtSize, fmtLen, fmtYd, unitWord, CAT, BY, num, short, TAPE_F, singles, famAll, minP, imgFor, ILL, visual,
     MASK, MK, NET, netInfo, ftLen, tapeItems, dotsCount, LINES, LINE_ORDER, INDS, ut, toast, addToCart, openQuote, cardItems, slug, CATS, FAMINFO, PRODUCTS, PBY, purl, pItems, pFrom,
     get cart() { return cart; }, setCart(c) { cart = c; save(); renderCart(); }, onUnit(f) { hooks.push(f); }, onTape: null, onLine: null };
   Object.defineProperty(FPS, 'UNIT', { get: () => UNIT });
