@@ -128,7 +128,7 @@ if (G && ST && !RM) {
   $$('.split').forEach(el => { if (el.closest('.hero')) return; G.from(el.querySelectorAll('.w>span'), { yPercent: 115, duration: 1.2, ease: 'expo.out', stagger: .045, scrollTrigger: { trigger: el, start: 'top 86%' } }); });
 
   // batch reveals
-  const R = $$('.svc__card,.num,.gauge-card,.units,.sliders,.bmi-grid .lead,.cmp,.prod,.help,.acc details,.final__ctas,.final__s,.foot__top,.score,.sec-head--row>.lead,.app__stage');
+  const R = $$('.ws,.why__proof li,.svc__card,.num,.gauge-card,.units,.sliders,.bmi-grid .lead,.cmp,.prod,.help,.acc details,.final__ctas,.final__s,.foot__top,.score,.sec-head--row>.lead,.app__stage');
   G.set(R, { opacity: 0, y: 50 });
   ST.batch(R, { start: 'top 90%', onEnter: b => G.to(b, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: .09, overwrite: true }) });
 
@@ -143,9 +143,6 @@ if (G && ST && !RM) {
     const track = $('#howTrack');
     const dist = () => track.scrollWidth - innerWidth + 40;
     G.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '.how', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 } });
-    // stacking cards
-    const cards = $$('.card');
-    cards.forEach((c, i) => { if (i === cards.length - 1) return; G.to(c, { scale: .93, filter: 'brightness(.85)', ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 120px', scrub: true } }); });
     // app tilt
     G.fromTo('#appUi', { rotateX: 18, scale: .94 }, { rotateX: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.app__stage', start: 'top 90%', end: 'top 25%', scrub: 1 } });
     G.from('.callout', { opacity: 0, scale: .8, stagger: .15, duration: .8, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.app__stage', start: 'top 45%' } });
@@ -239,6 +236,52 @@ const qm = $('#qmodal');
 function openQuiz(svc) { mq.set(svc); qm.hidden = false; requestAnimationFrame(() => qm.classList.add('is-on')); lockScroll(true); setTimeout(() => qm.querySelector('.x').focus(), 80); }
 function closeQuiz() { if (qm.hidden) return; qm.classList.remove('is-on'); setTimeout(() => { qm.hidden = true; }, 350); if (!$('#cart').classList.contains('is-on')) lockScroll(false); }
 qm.addEventListener('click', e => { if (e.target === qm) closeQuiz(); });
+
+/* ---------- WHY feature switcher ---------- */
+(function why() {
+  const ws = $('#ws'); if (!ws) return;
+  const items = $$('.ws__item', ws), panels = $$('.ws__p', ws), stage = $('.ws__stage', ws), num = $('#wsNum');
+  let cur = 0, timers = [];
+  if (RM) ws.classList.add('is-static');
+  function scramble() {
+    timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];
+    const dds = $$('#wp2 [data-scr]'), CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#*';
+    dds.forEach(dd => { if (!dd.dataset.mask) dd.dataset.mask = dd.textContent; dd.textContent = dd.dataset.mask; });
+    if (RM) return;
+    timers.push(setTimeout(() => dds.forEach((dd, k) => {
+      const target = dd.dataset.scr; let f = 0;
+      const iv = setInterval(() => {
+        f++; const n = Math.floor(f / 2);
+        dd.textContent = target.split('').map((c, i) => i < n ? c : c === ' ' ? ' ' : CH[Math.floor(Math.random() * CH.length)]).join('');
+        if (n >= target.length) { clearInterval(iv); timers.push(setTimeout(() => { dd.textContent = dd.dataset.mask; }, 1800)); }
+      }, 28 + k * 6);
+      timers.push(iv);
+    }), 1300));
+  }
+  function set(i, user) {
+    cur = (i + items.length) % items.length;
+    items.forEach((b, k) => { const on = k === cur; b.classList.toggle('is-on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+    panels.forEach((p, k) => p.classList.toggle('is-on', k === cur));
+    stage.dataset.p = cur; num.textContent = String(cur + 1).padStart(2, '0');
+    if (cur === 2) scramble();
+    if (user) ws.classList.add('is-static');
+  }
+  items.forEach((b, k) => {
+    b.addEventListener('click', () => set(k, true));
+    b.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); set(cur + 1, true); items[cur].focus(); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); set(cur - 1, true); items[cur].focus(); }
+    });
+    b.querySelector('.ws__bar i').addEventListener('animationend', () => { if (!ws.classList.contains('is-static')) set(cur + 1); });
+  });
+  if (FINE) { ws.addEventListener('pointerenter', () => ws.classList.add('is-paused')); ws.addEventListener('pointerleave', () => ws.classList.remove('is-paused')); }
+  ws.classList.add('is-paused');
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { if (!ws.matches(':hover')) ws.classList.remove('is-paused'); }
+    else ws.classList.add('is-paused');
+  }), { threshold: .35 }).observe(ws);
+  set(0);
+})();
 
 /* ---------- BMI ---------- */
 const hR = $('#hR'), wR = $('#wR'); let unit = 'metric';

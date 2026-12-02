@@ -248,31 +248,109 @@
   </div>
 </section>
 
-<!-- ============ WHY (stacking cards) ============ -->
-<section class="sec why" id="why" data-note="Stacked cards deal with the four biggest worries one at a time: is it legitimate, is it safe, is my data private, will I be left alone after the first order? Each card answers one worry, with a small UI detail as proof.">
+<!-- ============ WHY (feature switcher) ============ -->
+<section class="sec why" id="why" data-note="An interactive switcher deals with the four biggest worries (is it legitimate, is it safe, is my data private, will I be left alone after the first order?) one at a time. Each answer comes with visual proof. Auto-advancing keeps passive scrollers engaged, and clicking gives control to people who are comparing providers.">
+  <div class="why__glow" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="sec-head sec-head--l">
-      <p class="eyebrow eyebrow--l">Why Russell's Medical</p>
-      <h2 class="h2 split">Healthcare that feels <em>human,</em> with a pharmacy you can trust.</h2>
+    <div class="why__head">
+      <div>
+        <p class="eyebrow eyebrow--l">Why Russell's Medical</p>
+        <h2 class="h2 split">Healthcare that feels <em>human.</em></h2>
+      </div>
+      <p class="why__lead">Four promises behind every order, from your first question to your hundredth delivery.</p>
     </div>
-    <div class="stack">
-      <article class="card" style="--i:0">
-        <div class="card__txt"><span class="card__n">01</span><h3>Specialists, not chatbots</h3><p>Every treatment decision is made by a qualified UK clinician. Medicinal cannabis is only ever prescribed by doctors on the GMC Specialist Register.</p></div>
-        <div class="card__ui"><div class="doc"><span class="av av--xl">AM</span><div><b>Specialist consultant</b><small>Partner clinic · GMC Specialist Register</small><div class="doc__tags"><span>Pain medicine</span><span>Neurology</span></div></div></div></div>
-      </article>
-      <article class="card card--sand" style="--i:1">
-        <div class="card__txt"><span class="card__n">02</span><h3>Checked twice, every time</h3><p>A pharmacist does the clinical check, then a second team member does the accuracy check. Controlled drugs are logged in an electronic register.</p></div>
-        <div class="card__ui"><div class="seal"><svg viewBox="0 0 120 120"><defs><path id="cp" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><text><textPath href="#cp">PHARMACIST CHECKED · ACCURACY CHECKED · </textPath></text></svg><b>2×</b></div></div>
-      </article>
-      <article class="card card--mint" style="--i:2">
-        <div class="card__txt"><span class="card__n">03</span><h3>Private by design</h3><p>Encrypted, stored in the UK and only seen by your care team. Plain packaging, and nothing on your bank statement that says more than it needs to.</p></div>
-        <div class="card__ui"><div class="lockui"><div class="lockui__ic"></div><div class="lockui__rows"><span></span><span></span><span></span></div><small>AES-256 · UK data centres</small></div></div>
-      </article>
-      <article class="card card--night" style="--i:3">
-        <div class="card__txt"><span class="card__n">04</span><h3>Care that continues</h3><p>Regular check-ins, progress tracking and a care team you can message any time. Pause or change your plan in a couple of taps.</p></div>
-        <div class="card__ui"><div class="chat"><p class="me">I've lost 6kg since starting 🎉</p><p class="them">That's brilliant progress. Let's review your plan on Tuesday.</p><span class="typing"><i></i><i></i><i></i></span></div></div>
-      </article>
+
+    <div class="ws" id="ws">
+      <ol class="ws__list" role="tablist" aria-label="Why choose us">
+        <li><button class="ws__item is-on" role="tab" aria-selected="true" aria-controls="wp0" data-ws="0">
+          <span class="ws__n">01</span><span class="ws__t">Specialists, not chatbots</span><span class="ws__ic" aria-hidden="true">→</span>
+          <span class="ws__d"><span>Every treatment decision is made by a qualified UK clinician. Medicinal cannabis is only ever prescribed by doctors on the GMC Specialist Register.</span></span>
+          <span class="ws__bar" aria-hidden="true"><i></i></span></button></li>
+        <li><button class="ws__item" role="tab" aria-selected="false" aria-controls="wp1" data-ws="1">
+          <span class="ws__n">02</span><span class="ws__t">Checked twice, every time</span><span class="ws__ic" aria-hidden="true">→</span>
+          <span class="ws__d"><span>A pharmacist does the clinical check, then a second team member does the accuracy check. Controlled drugs are logged in an electronic register.</span></span>
+          <span class="ws__bar" aria-hidden="true"><i></i></span></button></li>
+        <li><button class="ws__item" role="tab" aria-selected="false" aria-controls="wp2" data-ws="2">
+          <span class="ws__n">03</span><span class="ws__t">Private by design</span><span class="ws__ic" aria-hidden="true">→</span>
+          <span class="ws__d"><span>Your records are encrypted, stored in the UK and only seen by your care team. Orders arrive in plain, unbranded packaging.</span></span>
+          <span class="ws__bar" aria-hidden="true"><i></i></span></button></li>
+        <li><button class="ws__item" role="tab" aria-selected="false" aria-controls="wp3" data-ws="3">
+          <span class="ws__n">04</span><span class="ws__t">Care that continues</span><span class="ws__ic" aria-hidden="true">→</span>
+          <span class="ws__d"><span>Regular check-ins, progress tracking and a care team you can message any time. Pause or change your plan in a couple of taps.</span></span>
+          <span class="ws__bar" aria-hidden="true"><i></i></span></button></li>
+      </ol>
+
+      <div class="ws__stage" aria-live="polite">
+        <div class="ws__orb" aria-hidden="true"></div>
+        <span class="ws__count" aria-hidden="true"><b id="wsNum">01</b>/04</span>
+
+        <!-- 0 specialists -->
+        <div class="ws__p is-on" id="wp0" role="tabpanel">
+          <div class="dcard a-in" style="--d:0">
+            <div class="dcard__top"><span class="dcard__av"><i>AM</i></span><div><b>Specialist consultant</b><small>Partner clinic · Pain medicine</small></div><span class="vbadge">✓ Verified</span></div>
+            <ul class="dcard__creds">
+              <li class="a-in" style="--d:1"><i class="ck"></i>GMC Specialist Register</li>
+              <li class="a-in" style="--d:2"><i class="ck"></i>Partner clinic CQC registered <span class="tbc">TBC</span></li>
+              <li class="a-in" style="--d:3"><i class="ck"></i>12+ years in pain medicine &amp; neurology <span class="tbc">e.g.</span></li>
+            </ul>
+            <p class="dcard__lbl">Next available video consultations</p>
+            <div class="slots a-in" style="--d:4"><span>Tue · 10:30</span><span class="on">Tue · 14:00</span><span>Wed · 09:15</span></div>
+          </div>
+          <div class="wchip wchip--1 a-in" style="--d:5"><b>0</b> chatbots or AI prescribers</div>
+        </div>
+
+        <!-- 1 checked twice -->
+        <div class="ws__p" id="wp1" role="tabpanel">
+          <div class="tl a-in" style="--d:0">
+            <p class="tl__h"><span>Order RM-10430</span><span class="tl__ok">Released ✓</span></p>
+            <ol>
+              <li class="a-in" style="--d:1"><span class="tl__dot">✓</span><div><b>Prescription validated</b><small>Signature, prescriber &amp; limits checked</small></div><time>09:02</time></li>
+              <li class="a-in" style="--d:2"><span class="tl__dot">✓</span><div><b>Clinical check</b><small><span class="mini-av">SP</span> Pharmacist</small></div><time>09:14</time></li>
+              <li class="a-in" style="--d:3"><span class="tl__dot">✓</span><div><b>Accuracy check</b><small><span class="mini-av mini-av--g">AK</span> A different team member</small></div><time>09:31</time></li>
+              <li class="a-in" style="--d:4"><span class="tl__dot">✓</span><div><b>Controlled drug register updated</b><small>Electronic, auditable, permanent</small></div><time>09:31</time></li>
+            </ol>
+          </div>
+          <div class="seal2 a-in" style="--d:5" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="cp2" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><text><textPath href="#cp2">CHECKED · CHECKED AGAIN · RELEASED · </textPath></text></svg><b>2×</b></div>
+        </div>
+
+        <!-- 2 privacy -->
+        <div class="ws__p" id="wp2" role="tabpanel">
+          <div class="vault a-in" style="--d:0">
+            <div class="vault__lock"><span></span></div>
+            <p class="vault__lbl">Patient record · encrypted</p>
+            <dl class="vault__rows">
+              <div class="a-in" style="--d:1"><dt>Name</dt><dd data-scr="Alex Morgan">A••• M•••••</dd></div>
+              <div class="a-in" style="--d:2"><dt>Date of birth</dt><dd data-scr="12/04/1988">••/••/19••</dd></div>
+              <div class="a-in" style="--d:3"><dt>Condition</dt><dd data-scr="Visible to care team only">••••••••••••</dd></div>
+            </dl>
+            <div class="vault__tags a-in" style="--d:4"><span>AES-256</span><span>UK data centres</span><span>UK GDPR</span></div>
+          </div>
+          <div class="parcel a-in" style="--d:5" aria-hidden="true"><div class="parcel__box"><i></i></div><div><b>What your postie sees</b><small>A plain box. No logo, no clues.</small></div></div>
+        </div>
+
+        <!-- 3 continuing care -->
+        <div class="ws__p" id="wp3" role="tabpanel">
+          <div class="cc a-in" style="--d:0">
+            <div class="cc__head"><span class="mini-av mini-av--g">RH</span><div><b>Your care team</b><small><i class="dot-on"></i>Usually replies within a day</small></div></div>
+            <div class="cc__chat">
+              <p class="me a-in" style="--d:1">Down 6kg since I started 🎉</p>
+              <p class="them a-in" style="--d:2">That's brilliant progress, Alex. Let's review your plan on Tuesday.</p>
+              <p class="me a-in" style="--d:3">Perfect, see you then!</p>
+            </div>
+          </div>
+          <div class="spark a-in" style="--d:4" aria-hidden="true"><small>12-week progress</small><b>−6.4 kg</b>
+            <svg viewBox="0 0 200 60"><path class="spark__l" d="M0 10 C30 14 50 20 80 28 S130 42 160 48 S190 54 200 55" fill="none" stroke="#9FE0C8" stroke-width="3" stroke-linecap="round"/><circle cx="200" cy="55" r="4" fill="#9FE0C8"/></svg>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <ul class="why__proof">
+      <li><b>GPhC</b><span>Registered pharmacy <span class="tbc">TBC</span></span></li>
+      <li><b>CQC</b><span>Registered partner clinic <span class="tbc">TBC</span></span></li>
+      <li><b>ICO</b><span>Registered data controller <span class="tbc">TBC</span></span></li>
+      <li><b>UK</b><span>Clinicians, pharmacy &amp; data</span></li>
+    </ul>
   </div>
 </section>
 
