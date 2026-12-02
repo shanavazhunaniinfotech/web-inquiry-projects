@@ -5,12 +5,14 @@
   const usd = n => '$' + n.toLocaleString('en-US');
 
   /* prices are placeholders to confirm with the client */
+  const R = document.documentElement.dataset.root || '';   // '' on the homepage, '../' on product pages
+  const I = R + '../images/';
   const P = {
-    lueur: { name: 'Lueur', price: 145, size: 'Eau de Parfum · 100 ml', img: '../images/lueur-main.jpg', url: 'lueur.html' },
-    ombre: { name: 'Ombre', price: 145, size: 'Eau de Parfum · 100 ml', img: '../images/ombre-main.jpg', url: 'ombre.html' },
-    set: { name: 'The Set', price: 260, size: 'Lueur & Ombre · 2 × 100 ml', img: '../images/duo-pair.jpg', url: 'index.html#set' },
-    discovery: { name: 'Discovery Set', price: 28, size: '2 × 5 ml · Lueur & Ombre', img: '../images/lueur-box.jpg' },
-    wrap: { name: 'Gift Wrapping', price: 8, size: 'Linen ribbon & card', img: '../images/ombre-box.jpg' }
+    lueur: { name: 'Lueur', price: 145, size: 'Eau de Parfum · 100 ml', img: I + 'lueur-main.jpg', url: R + 'lueur/' },
+    ombre: { name: 'Ombre', price: 145, size: 'Eau de Parfum · 100 ml', img: I + 'ombre-main.jpg', url: R + 'ombre/' },
+    set: { name: 'The Set', price: 260, size: 'Lueur & Ombre · 2 × 100 ml', img: I + 'duo-pair.jpg', url: (R || './') + '#set' },
+    discovery: { name: 'Discovery Set', price: 28, size: '2 × 5 ml · Lueur & Ombre', img: I + 'lueur-box.jpg' },
+    wrap: { name: 'Gift Wrapping', price: 8, size: 'Linen ribbon & card', img: I + 'ombre-box.jpg' }
   };
   const FREE_SHIP = 75;
 
