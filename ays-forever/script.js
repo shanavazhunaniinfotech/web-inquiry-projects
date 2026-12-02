@@ -255,8 +255,27 @@
   $('#finderReset').addEventListener('click', () => { ans.length = 0; $$('.fq .chips button').forEach(b => b.classList.remove('is-on')); showQ(0); });
 
   /* ---------------- hero extras ---------------- */
-  requestAnimationFrame(() => setTimeout(() => $('#hero').classList.add('loaded'), 120));
-  $('#heroRail').innerHTML = ['knot', 'daughter', 'cuban', 'orn'].map(byId).map(p => `<a href="#shop" class="hr"><img src="${U(p.img, 120, 120)}" alt=""><span><b>${p.name}</b><em><strong>${money(p.price)}</strong><s>${money(p.was)}</s></em></span></a>`).join('');
+  /* hero slider */
+  const hs = $('#hero'), slides = $$('.hs__slide'), dots = $$('.hs__nav button');
+  const DUR = 7000; let cur = 0, timer;
+  hs.style.setProperty('--dur', DUR / 1000 + 's');
+  function go(n) {
+    cur = (n + slides.length) % slides.length;
+    slides.forEach((sl, k) => { sl.classList.toggle('is-on', k === cur); sl.setAttribute('aria-hidden', k !== cur); });
+    dots.forEach((d, k) => { d.classList.remove('is-on'); if (k === cur) { void d.offsetWidth; d.classList.add('is-on'); } });
+    restart();
+  }
+  function restart() { clearTimeout(timer); if (!hs.classList.contains('paused')) timer = setTimeout(() => go(cur + 1), DUR); }
+  dots.forEach(d => d.addEventListener('click', () => go(+d.dataset.go)));
+  // pause on hover (desktop) so people can read and click
+  hs.addEventListener('mouseenter', () => { hs.classList.add('paused'); clearTimeout(timer); });
+  hs.addEventListener('mouseleave', () => { hs.classList.remove('paused'); go(cur); });
+  // swipe on touch
+  let tx = null;
+  hs.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  hs.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); tx = null; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else restart(); });
+  go(0);
   const sales = [
     ['Emma from Austin, TX', 'personalized a Heart Pendant', 'heart', '2 minutes ago'],
     ['James from Denver, CO', 'engraved a Cuban Link Bracelet', 'cuban', '5 minutes ago'],
@@ -287,8 +306,10 @@
   tick(); setInterval(tick, 1000);
 
   /* ---------------- announcement rotation ---------------- */
-  const msgs = $$('.announce__msg'); let ai = 0;
-  setInterval(() => { msgs[ai].classList.remove('is-on'); ai = (ai + 1) % msgs.length; msgs[ai].classList.add('is-on'); }, 4200);
+  const msgs = $$('.announce__msg'); let ai = 0, at;
+  const ann = n => { msgs[ai].classList.remove('is-on'); ai = (n + msgs.length) % msgs.length; msgs[ai].classList.add('is-on'); clearInterval(at); at = setInterval(() => ann(ai + 1), 4500); };
+  $$('[data-ann]').forEach(b => b.addEventListener('click', () => ann(ai + +b.dataset.ann)));
+  ann(0);
 
   /* ---------------- header / drawer / search ---------------- */
   const hdr = $('#hdr'), sticky = $('#stickyCta'), heroEl = $('#hero');
