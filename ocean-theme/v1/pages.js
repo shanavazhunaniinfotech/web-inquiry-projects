@@ -418,13 +418,17 @@
       var st = U.variantState(fp, fsel.metal, fsel.size);
       $('[data-fp-media]', fpEl).innerHTML = U.galleryHTML(fp, 'fp');
       U.bindGallery($('[data-fp-media]', fpEl), fp);
+      var stock = fp.stock && fp.stock <= 12 ? 'Only ' + fp.stock + ' left' : 'In stock, ready to ship';
       $('[data-fp-info]', fpEl).innerHTML =
-        '<p class="eyebrow">Featured piece</p><h2 class="h2 fp__title">' + esc(fp.title) + '</h2>' +
-        (fp.rating && fp.reviews ? '<p class="fp__rating"><span class="stars" aria-hidden="true">★</span> ' + fp.rating.toFixed(1) + ' out of 5 (' + fp.reviews + ' ratings)</p>' : '') +
-        '<p class="fp__price" aria-live="polite">' + U.priceHTML(fp) + '</p><p class="fp__desc">' + esc(fp.desc) + '</p>' +
+        '<div class="fp__head"><p class="eyebrow">Featured piece</p>' + (st === 'available' ? '<span class="fp__badge">' + stock + '</span>' : '') + '</div>' +
+        '<h2 class="h2 fp__title">' + esc(fp.title) + '</h2>' +
+        '<div class="fp__price-row"><p class="fp__price" aria-live="polite">' + U.priceHTML(fp) + '</p>' +
+        (fp.rating && fp.reviews ? '<p class="fp__rating"><span class="stars" aria-hidden="true">★</span> ' + fp.rating.toFixed(1) + ' · ' + fp.reviews + ' reviews</p>' : '') + '</div>' +
+        '<p class="fp__desc">' + esc(fp.desc) + '</p>' +
         U.optionHTML(fp, fsel, 'fp') +
         (st === 'available' ? '<button class="btn btn--primary btn--lg btn--block" data-fp-add>Add to bag · <span data-money="' + fp.price + '">' + money(fp.price) + '</span></button>' : '<button class="btn btn--primary btn--lg btn--block" disabled>Sold out</button>') +
-        '<a class="link-arrow" href="' + R + 'product/?id=' + fp.id + '">View full details <span aria-hidden="true">→</span></a>';
+        '<ul class="fp__perks"><li><strong>Free shipping</strong>On orders over <span data-money="100">' + money(100) + '</span></li><li><strong>60-day returns</strong>Free resizing too</li><li><strong>Recycled 14k gold</strong>Hallmarked 585</li></ul>' +
+        '<div class="fp__links"><span class="fp__ship">Order today, ships in 2 working days</span><a class="link-arrow" href="' + R + 'product/?id=' + fp.id + '">View full details <span aria-hidden="true">→</span></a></div>';
       U.bindOptions($('[data-fp-info]', fpEl), fp, fsel, fpRender);
       on($('[data-fp-add]', fpEl), 'click', function () { U.addToCart(fp.id, 1, { metal: fsel.metal, size: fsel.size }); });
     };
