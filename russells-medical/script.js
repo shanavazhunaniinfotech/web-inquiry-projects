@@ -2,48 +2,6 @@
 (() => {
 'use strict';
 
-/* ============================================================
-   EDIT PRICING HERE — all figures in GBP, excl. VAT
-============================================================ */
-const COST = [
-  { group: 'Core platform', note: 'always included', items: [
-    { n: 'Discovery, compliance mapping & architecture', d: 'Workshops with your superintendent, signed-off spec, data model', lo: 3000, hi: 4500 },
-    { n: 'UX/UI design', d: 'Patient site, account, pharmacy, clinician & admin screens', lo: 4500, hi: 6500 },
-    { n: 'Patient website, accounts & dashboard', d: 'Registration, orders, prescriptions, documents, messages', lo: 6000, hi: 8500 },
-    { n: 'Patient CRM, ID & SMS/email verification', d: 'AgeChecked / LexisNexis, blacklist, central patient record', lo: 3500, hi: 5000 },
-    { n: 'Clinical assessment engine', d: 'Conditional questions, traffic light, blockers, limits, GP & medication lookup, BMI', lo: 5500, hi: 8000 },
-    { n: 'Prescription workflow', d: 'Two-level review, e-prescription register, digital signature, validation', lo: 5500, hi: 8000 },
-    { n: 'Controlled drug register & stock', d: 'Running balances, auto-deduction, bulk stock, import/export', lo: 4500, hi: 6500 },
-    { n: 'Orders, payments, dispensing & courier', d: 'Basket, gateway, refunds, labels & printing, courier booking', lo: 5000, hi: 7000 },
-    { n: 'Admin, roles, audit log & messaging centre', d: 'Role-based permissions, notifications, follow-ups', lo: 4000, hi: 6000 },
-    { n: 'QA, security testing & launch', d: 'Automated tests, pen test, UAT with your team', lo: 3000, hi: 4500 },
-  ]},
-  { group: 'Service modules', note: 'recommended', items: [
-    { n: 'Weight-management clinical module', d: 'Extended profiles, BMI/BP, tracking, treatment records, flags, medical cards, files', lo: 6000, hi: 9000, opt: true, on: true },
-    { n: 'Video consultation integration', d: 'Wisebee (or similar), white-labelled, linked to patient record', lo: 2000, hi: 3500, opt: true, on: true },
-  ]},
-  { group: 'Optional growth modules', note: 'switch on / off', items: [
-    { n: 'Subscriptions & recurring payments', d: 'Scheduling, pause, cancel, renewal, linked to clinical review', lo: 3000, hi: 4500, opt: true, on: true },
-    { n: 'Reporting & business intelligence', d: 'Sales, VAT, profit, refunds, stock, prescription activity', lo: 3000, hi: 4500, opt: true, on: true },
-    { n: 'Refer-a-friend programme', d: 'Links, tracking, conversion, rewards, fraud detection', lo: 2500, hi: 3500, opt: true, on: true },
-    { n: 'Loyalty & store credit', d: 'Earn, redeem, admin adjustments, lifetime totals', lo: 2000, hi: 3000, opt: true, on: true },
-    { n: 'PMR integration (Titan / RxWeb)', d: 'Only if you keep a PMR, subject to the vendor providing API access', lo: 3000, hi: 6000, opt: true, on: false },
-  ]},
-];
-
-const GANTT = [
-  { n: 'Discovery & compliance mapping', s: 0, l: 3, c: 'd', gate: 3 },
-  { n: 'UX/UI design', s: 2, l: 4, c: 'b', gate: 6 },
-  { n: 'Core platform', d: 'accounts, CRM, ID, roles, admin', s: 5, l: 8 },
-  { n: 'Clinical engine & prescriptions', s: 8, l: 7 },
-  { n: 'Pharmacy ops', d: 'CD register, stock, dispensing, courier', s: 11, l: 7 },
-  { n: 'Testing & UAT: cannabis', s: 17, l: 3, c: 'c', gate: 19, ms: { w: 20, t: 'Cannabis live' } },
-  { n: 'Weight management + video', s: 18, l: 6 },
-  { n: 'Subscriptions, referrals, loyalty, BI', s: 20, l: 5, c: 'b' },
-  { n: 'Final UAT & launch', s: 24, l: 3, c: 'c', gate: 26, ms: { w: 27, t: 'Full platform' } },
-];
-const WEEKS = 28;
-
 /* ============================================================ helpers */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -58,43 +16,6 @@ function toast(msg) {
 function modal(html) { $('#modalBody').innerHTML = html; $('#modal').hidden = false; $('.modal__x').focus(); }
 function closeModal() { $('#modal').hidden = true; }
 const today = () => new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
-
-/* ============================================================ PROPOSAL */
-function renderGantt() {
-  const el = $('#gantt'); if (!el) return;
-  const pct = w => (w / WEEKS * 100) + '%';
-  let h = '';
-  GANTT.forEach((r, i) => {
-    h += `<div class="g-row"><div class="g-row__lbl">${r.n}${r.d ? `<small>${r.d}</small>` : ''}</div><div class="g-track">
-      <i class="g-bar ${r.c ? 'g-bar--' + r.c : ''}" style="left:${pct(r.s)};width:${pct(r.l)};animation-delay:${i * 70}ms"></i>
-      ${r.gate != null ? `<span class="g-gate" style="left:${pct(r.gate)}" title="Superintendent sign-off">◆</span>` : ''}
-      ${r.ms ? `<span class="g-ms" style="left:${pct(r.ms.w)}">${r.ms.t}</span>` : ''}
-    </div></div>`;
-  });
-  let ax = '';
-  for (let w = 0; w <= WEEKS; w += 4) ax += `<span style="left:${pct(w)}">wk ${w}</span>`;
-  h += `<div class="g-axis"><span></span><div class="g-axis__t">${ax}</div></div>`;
-  el.innerHTML = h;
-}
-
-function renderCost() {
-  const el = $('#costTables'); if (!el) return;
-  el.innerHTML = COST.map((g, gi) => `<div class="cost__group"><h3><span>${g.group}</span><span>${g.note}</span></h3>${
-    g.items.map((it, ii) => `<div class="c-line ${it.opt && !it.on ? 'is-off' : ''}">
-      <div class="c-toggle">${it.opt ? `<label class="sw"><input type="checkbox" data-cost="${gi}-${ii}" ${it.on ? 'checked' : ''} aria-label="Include ${esc(it.n)}"><i></i></label>` : ''}
-      <div class="c-line__n">${it.n}<small>${it.d}</small></div></div>
-      <div class="c-line__p">${gbp(it.lo)} – ${gbp(it.hi)}</div></div>`).join('')
-  }</div>`).join('');
-  updateCost();
-}
-function updateCost() {
-  let lo = 0, hi = 0, off = 0;
-  COST.forEach(g => g.items.forEach(it => { if (!it.opt || it.on) { lo += it.lo; hi += it.hi; } else off++; }));
-  const txt = `${gbp(lo)} – ${gbp(hi)}`;
-  $('#costTotal').textContent = txt;
-  $('#glanceCost').textContent = txt + ' (indicative)';
-  $('#costNote').textContent = `Excl. VAT and third-party licences.${off ? ` ${off} optional module${off > 1 ? 's' : ''} switched off.` : ' All modules included.'}`;
-}
 
 /* ============================================================ TABS */
 function setTab(tab, role) {
@@ -645,15 +566,12 @@ document.addEventListener('change', e => {
   if (t.dataset.sel) { S.ans[t.dataset.sel] = t.value; refreshAssessment(); }
   if (t.dataset.cdp !== undefined) { S.cdProd = t.value; renderApp(); }
   if (t.dataset.credit !== undefined) { S.useCredit = t.checked; renderCart(); }
-  if (t.dataset.cost) { const [g, i] = t.dataset.cost.split('-').map(Number); COST[g].items[i].on = t.checked; t.closest('.c-line').classList.toggle('is-off', !t.checked); updateCost(); }
 });
 $('#scrim').addEventListener('click', cartClose);
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); cartClose(); } });
 
 /* ============================================================ INIT */
-renderGantt();
-renderCost();
 renderCart();
 if (location.hash === '#prototype') setTab('proto');
 })();
