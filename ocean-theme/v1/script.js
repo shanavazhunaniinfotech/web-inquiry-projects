@@ -262,7 +262,7 @@
     } else if (p.metals.length === 1) {
       h += '<div class="card__opt"><span class="card__swatches"><i style="--sw:' + D.METALS[p.metals[0]].hex + '"></i></span><span class="card__metal-name">' + D.METALS[p.metals[0]].label.replace('14k ', '') + '</span></div>';
     }
-    if (p.sizes.length > 1) {
+    if (p.sizes.length > 1 || (p.sizes.length === 1 && !p.giftWrap)) {
       var lab = p.type === 'Rings' || p.type === 'Earrings' && !/ct$/.test(p.sizes[0]) ? 'Size' : /cm$/.test(p.sizes[0]) ? 'Length' : /ct$/.test(p.sizes[0]) ? 'Carat' : p.giftCard ? 'Amount' : 'Option';
       h += '<div class="card__sizes" role="radiogroup" aria-label="' + lab + ' for ' + esc(p.title) + '"><span class="card__sizes-lab">' + lab + '</span>' + p.sizes.map(function (s) {
         var st = variantState(p, sel.metal, s), on = s === sel.size;
@@ -741,7 +741,7 @@
     var activeTab = 'all';
     var renderGrid = function () {
       var list = D.PRODUCTS.filter(function (p) {
-        if (p.hidden) return false;
+        if (p.hidden || isSoldOut(p) || !p.photo) return false; /* home shows only buyable pieces with full details */
         if (activeTab === 'all') return true;
         if (activeTab === 'new') return p.tags.indexOf('new') > -1;
         return p.type.toLowerCase() === activeTab;
