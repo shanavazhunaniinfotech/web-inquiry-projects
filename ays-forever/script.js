@@ -37,7 +37,7 @@
       </div>
       <div class="pc__body">
         <span class="pc__rate"><span class="stars">★★★★★</span>${p.rate} (${p.rev.toLocaleString()})</span>
-        <h3 class="pc__title"><a href="product/index.html">${p.name}</a></h3>
+        <h3 class="pc__title"><a href="../product/index.html">${p.name}</a></h3>
         <span class="pc__opts">${p.opts}</span>
         <div class="pc__price">${money(p.price)} <s>${money(p.was)}</s><span class="save">Save ${off}%</span></div>
         <span class="pc__more">Personalize <span>&rarr;</span></span>
