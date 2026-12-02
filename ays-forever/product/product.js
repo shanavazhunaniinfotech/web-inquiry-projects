@@ -298,7 +298,7 @@
   $('#relGrid').innerHTML = ['heart', 'name', 'daughter', 'birth'].map(byId).map((p, i) => {
     const off = Math.round((1 - p.price / p.was) * 100);
     return `<article class="pc" style="animation-delay:${i * 60}ms"><div class="pc__media">${p.badge ? `<span class="pc__badge">${p.badge}</span>` : ''}<button class="pc__wish" aria-label="Save to wishlist">${heart}</button><img src="${U(p.img)}" alt="${p.name}" loading="lazy">${p.alt ? `<img class="alt" src="${U(p.alt)}" alt="" loading="lazy">` : ''}</div>
-      <div class="pc__body"><span class="pc__rate"><span class="stars">★★★★★</span>${p.rate} (${p.rev.toLocaleString()})</span><h3 class="pc__title"><a href="product.html">${p.name}</a></h3><span class="pc__opts">${p.opts}</span><div class="pc__price">${money(p.price)} <s>${money(p.was)}</s><span class="save">Save ${off}%</span></div><span class="pc__more">Personalize <span>&rarr;</span></span></div></article>`;
+      <div class="pc__body"><span class="pc__rate"><span class="stars">★★★★★</span>${p.rate} (${p.rev.toLocaleString()})</span><h3 class="pc__title"><a href="index.html">${p.name}</a></h3><span class="pc__opts">${p.opts}</span><div class="pc__price">${money(p.price)} <s>${money(p.was)}</s><span class="save">Save ${off}%</span></div><span class="pc__more">Personalize <span>&rarr;</span></span></div></article>`;
   }).join('');
   $('#relGrid').addEventListener('click', e => { const w = e.target.closest('.pc__wish'); if (w) { w.classList.toggle('on'); toast(w.classList.contains('on') ? '♡ Saved to your wishlist' : 'Removed from wishlist'); } });
 
