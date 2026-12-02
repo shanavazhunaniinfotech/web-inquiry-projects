@@ -16,11 +16,13 @@
   originals.forEach(function (li) {
     var c = li.cloneNode(true);
     c.setAttribute('aria-hidden', 'true');
+    c.classList.remove('reveal'); c.classList.add('is-in'); c.style.transitionDelay = '';
     c.querySelectorAll('a, button').forEach(function (el) { el.setAttribute('tabindex', '-1'); });
     c.querySelectorAll('img').forEach(function (im) { im.removeAttribute('loading'); });
     track.appendChild(c);
   });
   track.classList.add('is-looping');
+  setTimeout(function () { originals.forEach(function (li) { li.classList.add('is-in'); }); }, 1200);
 
   function setWidth() { return track.children[originals.length].offsetLeft - track.children[0].offsetLeft; }
   var SW = setWidth();
