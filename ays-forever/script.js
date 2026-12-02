@@ -34,14 +34,13 @@
         <img src="${U(p.img)}" alt="${p.name}" loading="lazy">
         ${p.alt ? `<img class="alt" src="${U(p.alt)}" alt="" loading="lazy">` : ''}
         ${p.overlay ? `<span class="pc__overlay" style="left:34%;top:46%;font-size:34px;transform:translate(-50%,-50%)">${p.overlay}</span>` : ''}
-        <div class="pc__quick"><button class="btn btn--dark" data-qp="${p.id}">Personalize &amp; add</button></div>
       </div>
       <div class="pc__body">
         <span class="pc__rate"><span class="stars">★★★★★</span>${p.rate} (${p.rev.toLocaleString()})</span>
-        <h3 class="pc__title">${p.name}</h3>
+        <h3 class="pc__title"><a href="#shop">${p.name}</a></h3>
         <span class="pc__opts">${p.opts}</span>
         <div class="pc__price">${money(p.price)} <s>${money(p.was)}</s><span class="save">Save ${off}%</span></div>
-        <button class="btn btn--dark pc__mbtn" data-qp="${p.id}">Personalize</button>
+        <span class="pc__more">Personalize <span>&rarr;</span></span>
       </div>
     </article>`;
   }
@@ -63,12 +62,24 @@
   /* ---------------- hero personalizer ---------------- */
   const pzInput = $('#pzInput'), pzText = $('#pzText'), pzSvg = $('.pz__svg');
   const finishNames = { gold: '18k Yellow Gold', rose: 'Rose Gold', silver: 'Polished Silver' };
-  const pz = { font: 'f-script', finish: 'gold' };
+  const pz = { font: 'f-script', finish: 'gold', shape: 'bar' };
+  const shapeFit = { bar: { w: 160, y: 116, k: 1 }, heart: { w: 96, y: 114, k: .78 }, circle: { w: 74, y: 120, k: .7 } };
   function fitText() {
-    const len = pzText.textContent.length;
-    const base = pz.font === 'f-script' ? 38 : pz.font === 'f-serif' ? 32 : 28;
-    pzText.style.fontSize = Math.max(16, Math.min(base, base * 8 / Math.max(len, 1))) + 'px';
+    const len = Math.max(pzText.textContent.length, 1);
+    const base = (pz.font === 'f-script' ? 38 : pz.font === 'f-serif' ? 32 : 26) * shapeFit[pz.shape].k;
+    const perChar = pz.font === 'f-caps' ? .82 : pz.font === 'f-serif' ? .5 : .45;
+    const fs = Math.max(11, Math.min(base, shapeFit[pz.shape].w / (len * perChar)));
+    pzText.style.fontSize = fs + 'px';
+    pzText.setAttribute('y', shapeFit[pz.shape].y);
   }
+  $('#pzShape').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $$('#pzShape button').forEach(x => x.classList.toggle('is-on', x === b));
+    pz.shape = b.dataset.shape;
+    $$('.pz__svg .shape').forEach(g => g.style.display = g.dataset.shape === pz.shape ? '' : 'none');
+    fitText();
+  });
+  fitText();
   pzInput.addEventListener('input', () => {
     pzText.textContent = pzInput.value || 'Your name';
     $('#pzCount').textContent = `${pzInput.value.length}/12`;
@@ -91,7 +102,8 @@
   });
   $('#pzAdd').addEventListener('click', () => {
     const fontName = { 'f-script': 'Script', 'f-serif': 'Classic', 'f-caps': 'Caps' }[pz.font];
-    addToCart('knot', [['Engraving', pzInput.value || '(blank)'], ['Font', fontName], ['Finish', finishNames[pz.finish]]]);
+    const shapeName = { bar: 'Bar', heart: 'Heart', circle: 'Circle' }[pz.shape];
+    addToCart('knot', [['Style', shapeName], ['Engraving', pzInput.value || '(blank)'], ['Font', fontName], ['Finish', finishNames[pz.finish]]]);
   });
 
   /* ---------------- quick personalize modal ---------------- */
@@ -242,19 +254,25 @@
   }
   $('#finderReset').addEventListener('click', () => { ans.length = 0; $$('.fq .chips button').forEach(b => b.classList.remove('is-on')); showQ(0); });
 
-  /* ---------------- unboxing hotspots ---------------- */
-  const hots = [
-    ['Luxury gift box', 'Soft-touch box with a satin interior. Upgrade to the LED-lit box for the real “wow” moment.'],
-    ['Your engraved piece', 'Hand-finished in 14k or 18k gold, rose gold or polished steel. Tarnish-resistant for everyday wear.'],
-    ['Keepsake message card', 'Your words, printed beautifully on a card they will keep long after the holidays.'],
+  /* ---------------- hero extras ---------------- */
+  requestAnimationFrame(() => setTimeout(() => $('#hero').classList.add('loaded'), 120));
+  $('#heroRail').innerHTML = ['knot', 'daughter', 'cuban', 'orn'].map(byId).map(p => `<a href="#shop" class="hr"><img src="${U(p.img, 120, 120)}" alt=""><span><b>${p.name}</b><em><strong>${money(p.price)}</strong><s>${money(p.was)}</s></em></span></a>`).join('');
+  const sales = [
+    ['Emma from Austin, TX', 'personalized a Heart Pendant', 'heart', '2 minutes ago'],
+    ['James from Denver, CO', 'engraved a Cuban Link Bracelet', 'cuban', '5 minutes ago'],
+    ['Olivia from Tampa, FL', 'personalized a Love Knot', 'knot', '8 minutes ago'],
+    ['Sarah from Columbus, OH', 'made a Pet Portrait Ornament', 'orn', '11 minutes ago'],
   ];
-  const pop = $('#hotPop');
-  $$('.hot').forEach(h => h.addEventListener('click', () => {
-    $$('.hot').forEach(x => x.classList.toggle('is-on', x === h));
-    pop.classList.add('swap');
-    setTimeout(() => { const [t, d] = hots[+h.dataset.hot]; pop.innerHTML = `<b>${t}</b><p>${d}</p>`; pop.classList.remove('swap'); }, 200);
-  }));
-  $('.hot').classList.add('is-on');
+  let si = 0; const sold = $('#sold');
+  setInterval(() => {
+    sold.classList.add('out');
+    setTimeout(() => {
+      si = (si + 1) % sales.length; const [w, what, id, t] = sales[si];
+      $('#soldWho').textContent = w; $('#soldWhat').textContent = what; $('#soldWhen').textContent = t;
+      $('#soldImg').src = U(byId(id).img, 100, 100);
+      sold.classList.remove('out');
+    }, 450);
+  }, 5200);
 
   /* ---------------- countdown ---------------- */
   const deadline = new Date('2026-12-15T23:59:59');
