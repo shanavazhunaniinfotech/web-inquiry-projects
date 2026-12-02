@@ -144,14 +144,25 @@
   var ICON_3D = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   function primaryImg(p, w, h) { return D.img(p.photo, w, h, p.fp); }
   /* Media order mirrors a merchant's media list: main image, then video / 3D, then detail shots of mixed aspect ratios */
+  /* Gallery: the main shot, any video / 3D, then HD detail views of the same photo so every
+     product has at least 7 images. All images share one 4:5 shape so the grid fits cleanly. */
   function mediaList(p) {
     var list = [];
-    if (p.photo) list.push({ type: 'image', ratio: 0.8, src: function (w) { return D.img(p.photo, w, Math.round(w * 1.25), p.fp); }, alt: p.title });
-    (p.media || []).forEach(function (m) { list.push(m); });
-    if (p.photo) {
-      if (p.detail[0]) list.push({ type: 'image', ratio: 1.333, src: function (w) { return D.img(p.photo, w, Math.round(w * 0.75), p.detail[0]); }, alt: p.title + ', close-up' });
-      if (p.detail[1]) list.push({ type: 'image', ratio: 1, src: function (w) { return D.img(p.photo, w, w, p.detail[1]); }, alt: p.title + ', detail' });
-    }
+    if (!p.photo) { (p.media || []).forEach(function (m) { list.push(m); }); return list; }
+    var cl = function (v) { return Math.max(0.12, Math.min(0.88, v)); };
+    var f = p.fp || [0.5, 0.5, 1.2], z = f[2] || 1.2;
+    var views = [{ fp: f, alt: p.title }];
+    (p.detail || []).forEach(function (d, i) { views.push({ fp: d, alt: p.title + (i ? ', detail' : ', close-up') }); });
+    [[-0.12, -0.08, 1.6, 'upper detail'], [0.12, 0.1, 1.6, 'side detail'], [0, 0, 1.35, 'in focus'], [0, 0.14, 2, 'finish and texture'], [-0.1, 0.12, 2.2, 'texture close-up'], [0.1, -0.12, 2.2, 'setting close-up']].forEach(function (o) {
+      views.push({ fp: [cl(f[0] + o[0]), cl(f[1] + o[1]), +(z * o[2]).toFixed(2)], alt: p.title + ', ' + o[3] });
+    });
+    var media = p.media || [], target = 7;
+    if ((target + media.length) % 2 === 0) target = 8;
+    views = views.slice(0, target);
+    views.forEach(function (v, i) {
+      list.push({ type: 'image', ratio: 0.8, src: function (w) { return D.img(p.photo, w, Math.round(w * 1.25), v.fp); }, alt: v.alt });
+      if (i === 0) media.forEach(function (m) { list.push(m); });
+    });
     return list;
   }
   function mediaThumb(p, m, w) {
@@ -451,7 +462,7 @@
     var metalRow = '<fieldset class="opt"><legend class="opt__label">Metal: <strong>' + D.METALS[sel.metal].label + '</strong></legend><div class="opt__row">' +
       p.metals.map(function (m) { return '<label class="swatch"><input type="radio" name="' + ns + '-metal" value="' + m + '"' + (m === sel.metal ? ' checked' : '') + '><span style="--sw:' + D.METALS[m].hex + '"></span><span class="visually-hidden">' + D.METALS[m].label + '</span></label>'; }).join('') + '</div></fieldset>';
     var sizeLabel = p.type === 'Rings' ? 'Ring size' : (p.type === 'Necklaces' ? 'Length' : 'Size');
-    var sizeRow = '<fieldset class="opt"><legend class="opt__label">' + sizeLabel + ': <strong>' + sel.size + '</strong>' + (p.type === 'Rings' ? ' <a class="opt__guide" href="' + R + 'page/#size-guide">Size guide</a>' : '') + '</legend><div class="opt__row">' +
+    var sizeRow = '<fieldset class="opt"><legend class="opt__label">' + sizeLabel + ': <strong>' + sel.size + '</strong>' + (p.type === 'Rings' || /cm$/.test(p.sizes[0]) ? ' <a class="opt__guide" href="' + R + 'page/#size-guide" data-size-guide="' + (p.type === 'Rings' ? 'rings' : 'chains') + '">Size guide</a>' : '') + '</legend><div class="opt__row">' +
       p.sizes.map(function (s) {
         var st = variantState(p, sel.metal, s);
         return '<label class="pill' + (st !== 'available' ? ' is-out' : '') + '"><input type="radio" name="' + ns + '-size" value="' + s + '"' + (s === sel.size ? ' checked' : '') + '><span>' + s + (st === 'soldout' ? '<span class="visually-hidden"> (sold out)</span>' : st === 'unavailable' ? '<span class="visually-hidden"> (unavailable)</span>' : '') + '</span></label>';

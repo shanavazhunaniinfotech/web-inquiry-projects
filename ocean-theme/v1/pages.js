@@ -66,7 +66,7 @@
      ========================================================= */
   function Facets(root, baseList, opts) {
     opts = opts || {};
-    var state = { avail: [], type: [], metal: [], stone: [], min: 0, max: 0, sort: root.dataset.defaultSort || 'featured', page: 1 };
+    var state = { avail: [], type: [], metal: [], size: [], stone: [], rating: [], sale: [], tag: [], vendor: [], min: 0, max: 0, sort: root.dataset.defaultSort || 'featured', page: 1 };
     var PER = 9;
     var all = baseList.filter(function (p) { return !p.hidden; });
     var priceMax = Math.ceil(Math.max.apply(null, all.map(function (p) { return p.price; }).concat([100])) / 50) * 50;
@@ -76,7 +76,12 @@
       { key: 'price', label: 'Price' },
       { key: 'type', label: 'Product type', values: function () { return ['Rings', 'Necklaces', 'Earrings', 'Bracelets'].map(function (t) { return [t, t]; }); }, test: function (p, v) { return p.type === v; } },
       { key: 'metal', label: 'Metal', swatch: true, values: function () { return Object.keys(D.METALS).map(function (k) { return [k, D.METALS[k].label]; }); }, test: function (p, v) { return p.metals.indexOf(v) > -1; } },
-      { key: 'stone', label: 'Stone', values: function () { return ['Diamond', 'Pearl', 'Sapphire', 'Amethyst', 'Morganite', 'Topaz', 'Crystal', 'None'].map(function (s) { return [s, s === 'None' ? 'No stone' : s]; }); }, test: function (p, v) { return p.stone === v; } }
+      { key: 'size', label: 'Size', chips: true, values: function () { var seen = {}, out = []; all.forEach(function (p) { if (p.giftCard) return; p.sizes.forEach(function (z) { if (!seen[z]) { seen[z] = 1; out.push([z, z]); } }); }); var rank = function (z) { var n = parseFloat(z); return isNaN(n) ? 999 : (/cm/.test(z) ? 100 + n : /ct/.test(z) ? 200 + n : n); }; return out.sort(function (a, b) { return rank(a[0]) - rank(b[0]); }); }, test: function (p, v) { return p.sizes.indexOf(v) > -1; } },
+      { key: 'stone', label: 'Stone', values: function () { return ['Diamond', 'Pearl', 'Sapphire', 'Amethyst', 'Morganite', 'Topaz', 'Crystal', 'None'].map(function (s) { return [s, s === 'None' ? 'No stone' : s]; }); }, test: function (p, v) { return p.stone === v; } },
+      { key: 'rating', label: 'Customer rating', values: function () { return [['4.5', '4.5 ★ & up'], ['4', '4 ★ & up']]; }, test: function (p, v) { return (p.rating || 0) >= +v; } },
+      { key: 'sale', label: 'Offers', values: function () { return [['sale', 'On sale'], ['free-engraving', 'Free engraving']]; }, test: function (p, v) { return v === 'sale' ? !!p.compare : p.type === 'Rings' || p.type === 'Necklaces'; } },
+      { key: 'tag', label: 'Collection', values: function () { return [['new', 'New arrivals'], ['bridal', 'Bridal'], ['gifts', 'Gifts'], ['best', 'Best sellers']]; }, test: function (p, v) { return v === 'best' ? (p.reviews || 0) >= 30 : p.tags.indexOf(v) > -1; } },
+      { key: 'vendor', label: 'Brand', values: function () { return [['studio', 'Lagoon Studio'], ['bridal', 'Lagoon Bridal']]; }, test: function (p, v) { return (p.tags.indexOf('bridal') > -1 ? 'bridal' : 'studio') === v; } }
     ];
     var grid = $('[data-results]', root), countEl = $$('[data-count-results]', root), chips = $('[data-active]', root);
     var side = $('[data-filters]', root), empty = $('[data-empty]', root), pager = $('[data-pager]', root);
@@ -108,6 +113,12 @@
             '<p class="fgroup__note">The highest price is ' + money(priceMax) + '</p></div></details>';
         }
         var vals = g.values(), sel = state[g.key];
+        if (g.chips) {
+          return '<details class="fgroup"><summary>' + g.label + (sel.length ? ' <span class="fgroup__n">' + sel.length + '</span>' : '') + '</summary><div class="fgroup__body"><ul class="fsizes">' + vals.map(function (v) {
+            var n = all.filter(function (p) { return passes(p, g.key) && g.test(p, v[0]); }).length, checked = sel.indexOf(v[0]) > -1, dis = !n && !checked, id = 'f-' + g.key + '-' + String(v[0]).replace(/\W/g, '');
+            return '<li><input class="visually-hidden" type="checkbox" id="' + id + '" value="' + esc(v[0]) + '" data-group="' + g.key + '"' + (checked ? ' checked' : '') + (dis ? ' disabled' : '') + '><label class="fchip' + (dis ? ' is-disabled' : '') + '" for="' + id + '">' + esc(v[1]) + '</label></li>';
+          }).join('') + '</ul></div></details>';
+        }
         var items = vals.map(function (v) {
           var n = all.filter(function (p) { return passes(p, g.key) && g.test(p, v[0]); }).length;
           var checked = sel.indexOf(v[0]) > -1, dis = !n && !checked;
@@ -138,8 +149,6 @@
       function paint() {
         grid.removeAttribute('aria-busy');
         var cards = slice.map(U.cardHTML);
-        var filtered = state.avail.length || state.type.length || state.metal.length || state.stone.length || state.min > 0 || state.max < priceMax;
-        if (opts.story && state.page === 1 && !filtered && cards.length > 5) cards.splice(3, 0, opts.story);
         grid.innerHTML = cards.join('');
         empty.hidden = list.length > 0; grid.hidden = !list.length;
         pager.innerHTML = pages > 1 ? '<button class="pager__btn" data-page="' + (state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + ' aria-label="Previous page">‹</button>' +
@@ -167,7 +176,7 @@
     on(root, 'click', function (e) {
       var rm = e.target.closest('[data-remove-filter]');
       if (rm) { var g = rm.dataset.removeFilter; if (g === 'price') { state.min = 0; state.max = priceMax; } else state[g].splice(state[g].indexOf(rm.dataset.value), 1); update(); return; }
-      if (e.target.closest('[data-clear-all]')) { state.avail = []; state.type = []; state.metal = []; state.stone = []; state.min = 0; state.max = priceMax; state.page = 1; update(); return; }
+      if (e.target.closest('[data-clear-all]')) { GROUPS.forEach(function (g) { if (g.key !== 'price') state[g.key] = []; }); state.min = 0; state.max = priceMax; state.page = 1; update(); return; }
       var pg = e.target.closest('[data-page]'); if (pg && !pg.disabled) { state.page = +pg.dataset.page; renderGrid(true); root.scrollIntoView({ behavior: U.reduceMotion ? 'auto' : 'smooth' }); return; }
       var tg = e.target.closest('[data-filter-toggle]');
       if (tg) {
@@ -201,20 +210,36 @@
     var imgId = col.image || (base.filter(function (p) { return p.photo; })[0] || {}).photo;
     if (imgId) hero.innerHTML = '<img src="' + D.img(imgId, 1200, 700) + '" alt="" width="1200" height="700">'; else hero.hidden = true;
     $$('[data-col-nav] a').forEach(function (a) { if (a.dataset.handle === handle) a.setAttribute('aria-current', 'page'); });
+    /* header extras: live stats + photo chips for sibling collections */
+    var live = base.filter(function (x) { return !x.hidden; });
+    var minP = live.length ? Math.min.apply(null, live.map(function (x) { return x.price; })) : 0;
+    var copy = $('.chero__copy');
+    if (copy && live.length) {
+      var meta = document.createElement('ul'); meta.className = 'chero__meta';
+      meta.innerHTML = '<li><strong>' + live.length + '</strong> pieces</li><li>From <strong data-money="' + minP + '">' + money(minP) + '</strong></li><li><strong>Free</strong> resizing</li><li>Ships in <strong>2 days</strong></li>';
+      copy.insertBefore(meta, $('[data-col-nav]'));
+    }
+    $$('[data-col-nav] a').forEach(function (a) {
+      var c = D.COLLECTIONS.filter(function (x) { return x.handle === a.dataset.handle; })[0];
+      var ps = c && c.match ? D.PRODUCTS.filter(function (x) { return !x.hidden && c.match(x); }) : D.PRODUCTS.filter(function (x) { return !x.hidden; });
+      var id = (c && c.image) || (ps.filter(function (x) { return x.photo; })[0] || {}).photo;
+      if (id && !a.querySelector('img')) a.insertAdjacentHTML('afterbegin', '<img src="' + D.img(id, 96, 96) + '" alt="" width="32" height="32" loading="lazy">');
+    });
     if (!base.length) {
       $('[data-facets]').hidden = true; $('[data-col-empty]').hidden = false;
-    } else Facets($('[data-facets]'), base, { story: imgId ? '<li class="story-tile"><a href="' + R + 'page/"><span class="story-tile__img"><img src="' + D.img(col.image || imgId, 900, 700) + '" alt="" width="450" height="350" loading="lazy"></span><span class="story-tile__body"><span class="story-tile__eyebrow">From the workshop</span><span class="story-tile__title">Cast, set and hallmarked by hand</span><span class="story-tile__text">Every piece in ' + esc(col.title.toLowerCase()) + ' is solid recycled 14k gold, stamped 585.</span><span class="story-tile__link">Read our story →</span></span></a></li>' : '' });
+    } else Facets($('[data-facets]'), base, {});
   }
 
   /* ---------- Collection list ---------- */
   if (is('list-collections')) {
     var listEl = $('[data-collection-list]');
-    listEl.innerHTML = D.COLLECTIONS.map(function (c, i) {
+    listEl.innerHTML = D.COLLECTIONS.filter(function (c) { var n = c.match ? D.PRODUCTS.filter(function (p) { return !p.hidden && c.match(p); }).length : 1; return n > 0; }).map(function (c, i) {
       var prods = c.match ? D.PRODUCTS.filter(function (p) { return !p.hidden && c.match(p); }) : D.PRODUCTS.filter(function (p) { return !p.hidden; });
       var imgId = c.image || (prods.filter(function (p) { return p.photo; })[0] || {}).photo;
       return '<li class="ccard' + (i === 0 ? ' ccard--wide' : '') + (imgId ? '' : ' ccard--noimg') + '"><a href="' + R + 'collection/?c=' + c.handle + '">' +
         '<div class="ccard__media">' + (imgId ? '<img src="' + D.img(imgId, 900, 1000) + '" alt="" width="450" height="500"' + (i < 2 ? ' fetchpriority="high"' : ' loading="lazy"') + '>' : '<span class="ccard__mono" aria-hidden="true">' + c.title.charAt(0) + '</span>') + '</div>' +
-        '<div class="ccard__body"><h2>' + esc(c.title) + '</h2><p>' + prods.length + ' product' + (prods.length === 1 ? '' : 's') + '</p><span class="ccard__arrow" aria-hidden="true">→</span></div></a></li>';
+        '<div class="ccard__body"><div><h2>' + esc(c.title) + '</h2><p>' + prods.length + ' piece' + (prods.length === 1 ? '' : 's') + (prods.length ? ' · from <span data-money="' + Math.min.apply(null, prods.map(function (x) { return x.price; })) + '">' + money(Math.min.apply(null, prods.map(function (x) { return x.price; }))) + '</span>' : '') + '</p></div>' +
+        '<span class="ccard__thumbs" aria-hidden="true">' + prods.filter(function (x) { return x.photo; }).slice(0, 3).map(function (x) { return '<img src="' + D.img(x.photo, 80, 80, x.fp) + '" alt="" width="34" height="34" loading="lazy">'; }).join('') + '</span><span class="ccard__arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></a></li>';
     }).join('');
   }
 
@@ -270,7 +295,7 @@
     else if (!list.length) galHTML = '<div class="pg__placeholder">' + U.PLACEHOLDER + '<p>Image coming soon</p></div>';
     else galHTML = '<ul class="pg__track" data-track>' + list.map(function (m, i) {
       var cls = 'pg__item pg__item--' + i + ' pg__item--' + m.type + (m.ratio > 1.1 ? ' is-wide' : m.ratio === 1 ? ' is-square' : '');
-      var inner = m.type === 'image' ? '<button class="pg__zoom" data-zoom="' + images.indexOf(m) + '" aria-label="Open image ' + (images.indexOf(m) + 1) + ' of ' + images.length + ' in full screen">' + U.mediaHTML(p, m, i) + '</button>' : U.mediaHTML(p, m, i);
+      var inner = m.type === 'image' ? '<button class="pg__zoom" data-zoom="' + images.indexOf(m) + '" aria-label="Open image ' + (images.indexOf(m) + 1) + ' of ' + images.length + ' in full screen">' + U.mediaHTML(p, m, i, { w: 1400 }) + '</button>' : U.mediaHTML(p, m, i, { w: 1400 });
       return '<li class="' + cls + '">' + inner + '</li>';
     }).join('') + '</ul><p class="pg__counter" aria-hidden="true"><span data-pg-n>1</span> / ' + list.length + '</p>';
     var ts = trueSize(p);
@@ -306,6 +331,12 @@
       var msg = U.isSoldOut(p) ? 'This piece is sold out in every size.' : (st === 'soldout' ? what + ' is sold out.' : what + ' isn’t made.');
       return '<div class="pnotice" role="status"><p><strong>' + msg + '</strong> ' + (U.isSoldOut(p) ? 'We’re making more.' : 'Choose another option above.') + '</p></div>';
     }
+    function deliveryLine() {
+      var d = new Date(), add = 0, n = 0; while (n < 4) { add++; var t = new Date(d.getTime() + add * 864e5); if (t.getDay() % 6) n++; }
+      var when = new Date(d.getTime() + add * 864e5).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      var h = 14 - d.getHours(), cut = h > 0 ? 'Order in the next <strong>' + h + 'h</strong> for' : 'Order now for';
+      return '<p class="pinfo__eta"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7" cy="18" r="1.6" fill="currentColor"/><circle cx="17" cy="18" r="1.6" fill="currentColor"/></svg><span>' + cut + ' delivery by <strong>' + when + '</strong></span></p>';
+    }
     function renderInfo() {
       var st = U.variantState(p, sel.metal, sel.size), unit = unitNow();
       var gift = p.giftCard ? '<div class="giftto"><label class="fcheck" for="gift-send"><input type="checkbox" id="gift-send"' + (sel.gift ? ' checked' : '') + '><span class="fcheck__box" aria-hidden="true">' + CHECK + '</span><span class="fcheck__label">Send it to someone as a gift</span></label>' +
@@ -320,13 +351,14 @@
         '<h1 class="pinfo__title">' + esc(p.title) + '</h1>' +
         (p.rating && p.reviews ? '<p class="pinfo__rating"><span class="stars" aria-hidden="true">★★★★★</span> ' + p.rating.toFixed(1) + ' out of 5 <span>(' + p.reviews + ' ratings)</span></p>' : '') +
         '<div class="pinfo__price" aria-live="polite" aria-atomic="true">' + priceBlock() + '</div>' +
+        (p.giftCard ? '' : '<ul class="pinfo__hl"><li>Recycled 14k gold</li><li>Free engraving</li><li>Ships in 2 days</li></ul>') +
         (p.unitPer ? '<p class="pinfo__unit">Unit price ' + U.unitPrice(p) + '</p>' : '') +
         (p.giftCard ? '<p class="pinfo__tax">Delivered by email. No shipping needed.</p>' : '<p class="pinfo__tax">Tax included. <a href="' + R + 'page/#shipping">Shipping</a> calculated at checkout.</p>') +
         (p.giftCard ? '' : '<p class="pinfo__instal">Pay in 4 interest-free instalments of <strong>' + money(unit / 4) + '</strong> <span class="nowrap">with <span class="shop-pay-mark">shop<b>Pay</b></span></span></p>') +
         '<form class="pinfo__form" data-pform novalidate>' +
           U.optionHTML(p, sel, 'p') + planPicker(p, sel) + gift +
           (p.giftCard || U.isSoldOut(p) ? '' : '<div class="field field--engrave"><label for="engrave">Free engraving <span class="muted">(optional)</span></label><input id="engrave" name="properties[Engraving]" maxlength="12" placeholder="Up to 12 characters" autocomplete="off" value="' + esc(sel.engraving || '') + '"><span class="field__count" data-eng-count>' + (sel.engraving || '').length + '/12</span></div>') +
-          notice(st) +
+          notice(st) + (st === 'available' && !p.giftCard ? deliveryLine() : '') +
           '<div class="pinfo__buy">' +
             '<div class="qty qty--lg" role="group" aria-label="Quantity"><button type="button" aria-label="Decrease quantity" data-pq="-1"' + (st !== 'available' ? ' disabled' : '') + '>−</button><input type="number" min="1" value="' + sel.qty + '" aria-label="Quantity" data-pq-input' + (st !== 'available' ? ' disabled' : '') + '><button type="button" aria-label="Increase quantity" data-pq="1"' + (st !== 'available' ? ' disabled' : '') + '>+</button></div>' +
             (st === 'available' ? '<button type="submit" class="btn btn--primary btn--lg pinfo__atc" data-atc>Add to bag · <span data-money="' + unit * sel.qty + '">' + money(unit * sel.qty) + '</span></button>' : '<button type="button" class="btn btn--primary btn--lg pinfo__atc" disabled data-atc>' + (st === 'soldout' ? 'Sold out' : 'Unavailable') + '</button>') +
@@ -399,6 +431,33 @@
       }, { threshold: 0 }).observe($('[data-atc-anchor]'));
     }
     renderInfo();
+
+    /* Two theme sections any store can use: "Product highlights" (image + 4 quality points) and
+       "Details in focus" (3-4 product images with captions). Content comes from the product, with
+       per-type defaults; a merchant would fill these from metafields in the theme editor. */
+    var extra = $('[data-p-extra]');
+    if (extra && p.photo) {
+      var ml = U.mediaList(p).filter(function (m) { return m.type === 'image'; });
+      var PTS = {
+        Rings: [['Comfort-fit band', 'Rounded inside edge that sits easily all day.'], ['Secure setting', 'Stones held by four hand-set claws, checked twice.'], ['Free resizing', 'Change your size within 60 days at no cost.'], ['Hallmarked 585', 'Assayed and stamped as solid 14k gold.']],
+        Necklaces: [['Adjustable fit', 'Two lengths in one with an extra jump ring.'], ['Strong clasp', 'Spring-ring clasp tested to 5 kg.'], ['Tangle-resistant', 'Flat links that lie neatly against the skin.'], ['Hallmarked 585', 'Assayed and stamped as solid 14k gold.']],
+        Earrings: [['Light to wear', 'Hollow-formed so they feel weightless.'], ['Hypoallergenic', 'Nickel-free posts for sensitive ears.'], ['Secure backs', 'Screw or click backs that stay put.'], ['Hallmarked 585', 'Assayed and stamped as solid 14k gold.']],
+        Bracelets: [['Easy clasp', 'Fasten it one-handed in seconds.'], ['Made to stack', 'Slim profile that pairs with other pieces.'], ['Everyday strong', 'Soldered links that won’t pull apart.'], ['Hallmarked 585', 'Assayed and stamped as solid 14k gold.']]
+      };
+      var pts = p.highlights || PTS[p.type] || PTS.Rings;
+      var ICONS = ['M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4', 'M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z', 'M5 12l4 4 10-10', 'M6 3h12l3 6-9 12L3 9z M3 9h18'];
+      var CAP = [['Hand-finished', 'Polished by hand to a mirror shine.'], ['Close-up', 'Every edge and setting checked under a loupe.'], ['True colour', 'Shot in daylight, no filters.'], ['Made to last', 'Solid recycled gold, not plated.']];
+      extra.innerHTML =
+        '<section class="section phl" data-section="Product highlights"><div class="container phl__grid">' +
+          '<figure class="phl__media"><img src="' + ml[Math.min(2, ml.length - 1)].src(1200) + '" alt="' + esc(p.title) + ', close-up" width="1200" height="1500" loading="lazy"><figcaption class="phl__tag"><strong>' + (p.rating ? p.rating.toFixed(1) + '★' : 'New') + '</strong><span>' + (p.reviews ? p.reviews + ' reviews' : 'Just launched') + '</span></figcaption></figure>' +
+          '<div class="phl__copy"><p class="eyebrow">Why you’ll love it</p><h2 class="h2">Made well,<br>worn daily.</h2><p class="lead">' + esc(p.desc) + '</p>' +
+          '<ul class="phl__list">' + pts.map(function (x, i) { return '<li><span class="phl__ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="' + ICONS[i % 4] + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>' + esc(x[0]) + '</strong><span>' + esc(x[1]) + '</span></div></li>'; }).join('') + '</ul></div>' +
+        '</div></section>' +
+        '<section class="section pfocus" data-section="Details in focus"><div class="container"><div class="section-head"><div><p class="eyebrow">Details in focus</p><h2 class="h2">Look closer.</h2></div><p class="muted section-head__side">Real photos of ' + esc(p.title) + ', up close. Tap any image to zoom.</p></div>' +
+          '<ul class="pfocus__grid">' + ml.slice(1, 5).map(function (m, i) { return '<li class="pfocus__item"><button type="button" class="pfocus__img" data-zoom="' + (i + 1) + '" aria-label="Zoom: ' + esc(CAP[i][0]) + '"><img src="' + m.src(900) + '" alt="' + esc(m.alt) + '" width="900" height="1125" loading="lazy"></button><h3>' + CAP[i][0] + '</h3><p>' + CAP[i][1] + '</p></li>'; }).join('') + '</ul>' +
+        '</div></section>';
+      on(extra, 'click', function (e) { var z = e.target.closest('[data-zoom]'); if (z) { showLb(+z.dataset.zoom); U.openLayer(lb, '[data-close-modal]'); } });
+    }
 
     var recs = D.PRODUCTS.filter(function (x) { return x.id !== p.id && !x.hidden && x.type === p.type; }).concat(D.PRODUCTS.filter(function (x) { return x.id !== p.id && !x.hidden && x.type !== p.type; })).slice(0, 4);
     $('[data-recs]').innerHTML = recs.map(U.cardHTML).join('');
