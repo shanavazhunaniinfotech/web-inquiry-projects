@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoring Engine Demo — Cognitive Wealth™</title>
+<meta name="description" content="A working demo of the Cognitive Wealth Grade 4 scoring and workbook-routing engine.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1112">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="lab">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="tb">
+  <div class="wrap tb__in">
+    <a class="logo" href="../index.html" aria-label="Cognitive Wealth home page design"><span class="logo__mark" aria-hidden="true"></span><span class="logo__word">Cognitive Wealth<sup>™</sup></span></a>
+    <span class="tb__tag">Scoring engine demo</span>
+    <nav class="tb__nav" aria-label="Concept pages">
+      <a href="../index.html">Home page</a>
+      <a class="btn btn--light btn--sm" id="toResults" href="../results/index.html">Parent results page <i aria-hidden="true">→</i></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="lhero dark" data-note="intro">
+  <div class="wrap lhero__in">
+    <div>
+      <p class="kicker kicker--light">Working demo · Grade 4 · synthetic questions</p>
+      <h1 class="lhero__h">The scoring engine, <em>running live.</em></h1>
+      <p class="lhero__p">Click any question to mark it <b class="k k--c">correct</b>, <b class="k k--w">wrong</b> or <b class="k k--b">blank</b>. Scores, skill bands, the workbook ranking and the Data &amp; Money (W04) rule all recalculate instantly, exactly as your developer handbook describes. On the live platform, this runs on the server against your approved answer key.</p>
+    </div>
+    <ul class="lhero__stats" aria-label="Engine facts">
+      <li><b>40</b><span>questions</span></li>
+      <li><b>4</b><span>skill areas</span></li>
+      <li><b id="passN">–</b><span>test groups passing</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="lab__sec">
+  <div class="wrap lab__grid">
+
+    <!-- ============ INPUT ============ -->
+    <div class="lp lp--in" data-note="answers">
+      <div class="lp__hd">
+        <h2>1 · Answers</h2>
+        <p class="lp__sub" id="tally">–</p>
+      </div>
+
+      <label class="fld"><span>Child's first name</span><input id="name" value="Maya" maxlength="20" autocomplete="off"></label>
+
+      <div class="presets" role="group" aria-label="Load a test case">
+        <button type="button" data-preset="sample" class="on">Handbook sample</button>
+        <button type="button" data-preset="perfect">Perfect</button>
+        <button type="button" data-preset="one">1 key D&amp;M miss</button>
+        <button type="button" data-preset="two">2 key D&amp;M misses</button>
+        <button type="button" data-preset="cross">Cross-domain</button>
+        <button type="button" data-preset="blank">All blank</button>
+        <button type="button" data-preset="random">Random</button>
+      </div>
+
+      <ul class="legend" aria-label="Legend">
+        <li><i class="q q--correct"></i>Correct</li><li><i class="q q--wrong"></i>Wrong</li><li><i class="q q--blank"></i>Blank</li><li><i class="q q--des"></i>Key Data &amp; Money item</li>
+      </ul>
+
+      <div id="grid" class="grid"></div>
+
+      <div class="insp" id="insp" aria-live="polite"><span class="insp__hint">Hover or focus a question to see its mapping.</span></div>
+    </div>
+
+    <!-- ============ OUTPUT ============ -->
+    <div class="out" aria-live="polite">
+      <div class="lp" data-note="scores">
+        <div class="lp__hd"><h2>2 · Scores &amp; bands</h2><p class="lp__sub">Exact ratios · shown to 1 decimal, half-up</p></div>
+        <div class="ov">
+          <div class="ov__ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" class="ov__v" id="ovRing"/></svg>
+            <div><b id="ovPct">–</b><small>%</small><span id="ovCnt">–</span></div>
+          </div>
+          <p class="ov__line" id="ovLine"></p>
+        </div>
+        <ul class="doms" id="doms"></ul>
+        <p class="bandkey"><span class="bk bk--strength">80–100% relative strength</span><span class="bk bk--practice">60–&lt;80% practice suggested</span><span class="bk bk--priority">&lt;60% priority review</span></p>
+      </div>
+
+      <div class="lp w04" id="w04" data-note="w04">
+        <div class="w04__ic" aria-hidden="true">$</div>
+        <div>
+          <h3>Data &amp; Money rule (W04)</h3>
+          <p id="w04Txt"></p>
+        </div>
+        <span class="w04__lvl" id="w04Lvl"></span>
+      </div>
+
+      <div class="lp" data-note="routes">
+        <div class="lp__hd"><h2>3 · Ranked workbooks &amp; lessons</h2><p class="lp__sub">Routed by each question's own mapping, never by the domain</p></div>
+        <ol class="wbs" id="wbs"></ol>
+      </div>
+
+      <div class="lp lp--rec">
+        <div class="rec__hd">
+          <h2>4 · Stored result record</h2>
+          <a class="btn btn--dark btn--sm" id="toResults2" href="../results/index.html">See what the parent sees <i aria-hidden="true">→</i></a>
+        </div>
+        <details class="json"><summary>Show the JSON saved for this attempt</summary><pre id="json"></pre></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tests" id="tests" data-note="tests">
+  <div class="wrap">
+    <div class="head head--row">
+      <div><p class="kicker">Quality checks</p><h2 class="h2">Every handbook case, <em>tested automatically.</em></h2></div>
+      <div class="tests__act"><p class="lead">These are the test cases from your handbook (slides 12–14), plus edge cases: exact band boundaries, invalid answers and repeat submits.</p><button class="btn btn--dark" id="rerun" type="button">Run all tests again</button></div>
+    </div>
+    <div class="tgrid" id="tgrid"></div>
+  </div>
+</section>
+
+<section class="prod">
+  <div class="wrap prod__in">
+    <div><p class="kicker kicker--light">How it works on the real site</p><h2 class="h2">Same logic. <em>Server-side and versioned.</em></h2></div>
+    <ul class="prod__list">
+      <li><b>Answer keys never reach the browser.</b> Grading happens in a custom WordPress plugin on the server.</li>
+      <li><b>Every result is frozen.</b> Each attempt saves the key, map and rule versions, so old reports never change.</li>
+      <li><b>Content is data, not code.</b> Your academic team imports questions and lesson maps from a spreadsheet, with validation that blocks mistakes. Grades 5 and 6 plug in the same way.</li>
+      <li><b>Approved fixtures before launch.</b> These same tests run against your real approved key, and the founder signs off on the ranking rules.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="lfoot"><div class="wrap">Concept demo for Cognitive Wealth™ · synthetic questions, illustrative lesson titles and placeholder data · ranking rules marked “pending approval” in the handbook</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="notes-tg" id="notesTg" aria-pressed="false" title="Show why each part is designed this way"><span class="notes-tg__dot"></span><span>Notes</span></button>
+
+<script src="../engine.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
