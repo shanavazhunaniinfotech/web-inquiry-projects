@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoring Lab — Cognitive Wealth™ (Design V2)</title>
+<meta name="description" content="A working demo of the Cognitive Wealth Grade 4 scoring and workbook-routing engine.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FAF8F4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="lb">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="nav__bar">
+    <a class="brand" href="../index.html" aria-label="Cognitive Wealth home page (design V2)"><span class="brand__mk" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="brand__w">Cognitive Wealth<sup>™</sup></span></a>
+    <span class="lb-tag"><i></i>Scoring lab · live</span>
+    <div class="nav__act">
+      <a class="nav__in lb-hide-m" href="../index.html">Home page</a>
+      <a class="btn btn--ink btn--sm" id="toResults" href="../results/index.html"><span>Parent results</span><i class="btn__ar" aria-hidden="true">→</i></a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<section class="lb-hero" data-note="intro">
+  <div class="wrap lb-hero__in">
+    <div class="lb-hero__copy">
+      <p class="eb">Working demo · Grade 4 · synthetic questions</p>
+      <h1 class="lb-hero__h"><span class="ln"><span>The scoring engine,</span></span><span class="ln"><span><em>running live.</em></span></span></h1>
+      <p class="lb-hero__p">Tap any question to mark it <b class="kc kc--c">correct</b>, <b class="kc kc--w">wrong</b> or <b class="kc kc--b">blank</b>. Scores, skill bands, the workbook ranking and the Data &amp; Money (W04) rule all recalculate instantly, exactly as your developer handbook describes. On the live platform this runs on the server against your approved answer key.</p>
+    </div>
+    <div class="lb-stat" aria-label="Engine facts">
+      <div class="lb-stat__big"><span class="lb-stat__k">Handbook tests</span><b id="passN">–</b><span class="lb-stat__s">passing right now</span><span class="lb-stat__sh" aria-hidden="true"></span></div>
+      <ul><li><b>40</b><span>questions</span></li><li><b>4</b><span>skill areas</span></li><li><b>4</b><span>workbooks</span></li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="lb-main">
+  <div class="wrap lb-grid">
+
+    <!-- INPUT -->
+    <div class="lb-in" data-note="answers">
+      <div class="lb-card">
+        <div class="lb-card__hd"><span class="lb-step">01</span><div><h2>Answers</h2><p id="tally">–</p></div></div>
+        <label class="lb-fld"><span>Child's first name</span><input id="name" value="Maya" maxlength="20" autocomplete="off"></label>
+        <div class="lb-pre" role="group" aria-label="Load a test case">
+          <button type="button" data-preset="sample" class="on">Handbook sample</button>
+          <button type="button" data-preset="perfect">Perfect</button>
+          <button type="button" data-preset="one">1 key D&amp;M miss</button>
+          <button type="button" data-preset="two">2 key D&amp;M misses</button>
+          <button type="button" data-preset="cross">Cross-domain</button>
+          <button type="button" data-preset="blank">All blank</button>
+          <button type="button" data-preset="random">Random ↻</button>
+        </div>
+        <ul class="lb-leg" aria-label="Legend"><li><i class="t t--c"></i>Correct</li><li><i class="t t--w"></i>Wrong</li><li><i class="t t--b"></i>Blank</li><li><i class="t t--s"></i>Key D&amp;M item</li><li><i class="t t--x"></i>Cross-domain</li></ul>
+        <div id="grid" class="lb-doms"></div>
+        <div class="lb-insp" id="insp" aria-live="polite"><span class="lb-insp__h">Hover or focus a question to see its mapping.</span></div>
+      </div>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="lb-out" aria-live="polite">
+      <div class="lb-card lb-score" data-note="scores">
+        <div class="lb-card__hd"><span class="lb-step">02</span><div><h2>Scores &amp; bands</h2><p>Exact ratios · shown to 1 decimal, half-up</p></div></div>
+        <div class="lb-score__b">
+          <div class="lb-ov">
+            <div class="wheel" id="wheel"><i class="wq wq--n"></i><i class="wq wq--o"></i><i class="wq wq--g"></i><i class="wq wq--d"></i><b><span id="ovPct">–</span><small>%</small></b></div>
+            <p class="lb-ov__c" id="ovCnt">–</p>
+          </div>
+          <ul class="lb-dm" id="doms"></ul>
+        </div>
+        <p class="lb-ovl" id="ovLine"></p>
+        <p class="lb-key"><span class="bd bd--ok">80–100% strength</span><span class="bd bd--pr">60–&lt;80% practice</span><span class="bd bd--hi">&lt;60% priority</span></p>
+      </div>
+
+      <div class="lb-w04" id="w04" data-note="w04">
+        <span class="lb-w04__i" aria-hidden="true">$</span>
+        <div><div class="lb-w04__t"><h3>Data &amp; Money rule (W04)</h3><span class="lb-w04__l" id="w04Lvl"></span></div><p id="w04Txt"></p></div>
+      </div>
+
+      <div class="lb-card" data-note="routes">
+        <div class="lb-card__hd"><span class="lb-step">03</span><div><h2>Ranked workbooks &amp; lessons</h2><p>Routed by each question's own mapping, never by the domain</p></div></div>
+        <ol class="lb-wbs" id="wbs"></ol>
+      </div>
+
+      <div class="lb-card lb-rec">
+        <div class="lb-card__hd"><span class="lb-step">04</span><div><h2>Stored result record</h2><p>Frozen with key, map and rule versions</p></div>
+          <a class="btn btn--lime btn--sm lb-rec__b" id="toResults2" href="../results/index.html"><span>See what the parent sees</span><i class="btn__ar" aria-hidden="true">→</i></a></div>
+        <details class="lb-json"><summary>Show the JSON saved for this attempt</summary><pre id="json"></pre></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lb-tests" id="tests" data-note="tests">
+  <div class="wrap">
+    <div class="hd hd--row">
+      <div><p class="eb">Quality checks</p><h2 class="h2">Every handbook case, <em>tested automatically.</em></h2></div>
+      <div class="lb-tests__a"><p class="lead">The test cases from your handbook (slides 12–14), plus edge cases: exact band boundaries, invalid answers and repeat submits.</p><button class="btn btn--ink" id="rerun" type="button"><span>Run all tests again</span><i class="btn__ar" aria-hidden="true">↻</i></button></div>
+    </div>
+    <div class="lb-tgrid" id="tgrid"></div>
+  </div>
+</section>
+
+<section class="lb-prod">
+  <div class="lb-prod__box">
+    <span class="fs fs--1" aria-hidden="true"></span><span class="fs fs--2" aria-hidden="true"></span>
+    <div class="wrap lb-prod__in">
+      <div><p class="eb eb--l">How it works on the real site</p><h2 class="h2">Same logic. <em>Server-side and versioned.</em></h2></div>
+      <ol class="lb-prod__l">
+        <li><b>Answer keys never reach the browser.</b> Grading happens in a custom WordPress plugin on the server.</li>
+        <li><b>Every result is frozen.</b> Each attempt saves the key, map and rule versions, so old reports never change.</li>
+        <li><b>Content is data, not code.</b> Your academic team imports questions and lesson maps from a spreadsheet, with validation that blocks mistakes. Grades 5 and 6 plug in the same way.</li>
+        <li><b>Approved fixtures before launch.</b> These same tests run against your real approved key, and the founder signs off on the ranking rules.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="lb-foot"><div class="wrap">Concept demo for Cognitive Wealth™ · synthetic questions, illustrative lesson titles and placeholder data · ranking rules marked “pending approval” in the handbook</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="dock">
+  <a class="dock__v" href="../../demo/index.html" title="Compare with design version 1">V2 · <u>see V1</u></a>
+  <button class="dock__n" id="notesTg" aria-pressed="false" title="Show notes for each part"><span></span>Notes</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="../../engine.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
