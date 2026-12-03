@@ -361,7 +361,7 @@
     const cur = $('.cursor'), dot = $('.cursor__dot'), ring = $('.cursor__ring');
     const dx = gsap.quickTo(dot, 'x', { duration: .1 }), dy = gsap.quickTo(dot, 'y', { duration: .1 });
     const rx = gsap.quickTo(ring, 'x', { duration: .45, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: .45, ease: 'power3' });
-    addEventListener('mousemove', e => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); });
+    addEventListener('mousemove', e => { cur.classList.add('on'); dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); });
     document.addEventListener('mouseover', e => {
       const t = e.target;
       cur.classList.toggle('is-cta', !!t.closest('[data-cursor]'));
