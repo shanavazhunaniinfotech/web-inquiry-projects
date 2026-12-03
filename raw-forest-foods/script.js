@@ -33,7 +33,7 @@
       <div class="pcard__media">${p.badge ? `<span class="pcard__badge pcard__badge--${p.badge[1]}">${p.badge[0]}</span>` : ''}
         <img src="img/${p.img}.webp" alt="${full(id)}" loading="lazy" width="800" height="800"></div>
       <p class="pcard__line">${p.line}</p>
-      <h3 class="pcard__name">${p.name}</h3>
+      <h3 class="pcard__name">${id === 'manna-powder' ? `<a href="product/">${p.name}</a>` : p.name}</h3>
       <p class="pcard__benefit">${p.benefit}</p>
       <p class="pcard__rate"><span class="stars">${stars(p.rate)}</span> ${p.rate.toFixed(2)} <span>(${p.n})</span></p>
       <div class="pcard__opts">${sizes}
