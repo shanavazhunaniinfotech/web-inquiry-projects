@@ -22,13 +22,6 @@
   const header = $('#header');
   addEventListener('scroll', () => header.classList.toggle('is-scrolled', scrollY > 10), { passive: true });
 
-  /* carousel */
-  const track = $('[data-track]'), bar = $('[data-bar]');
-  const step = () => (track.firstElementChild.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0));
-  $$('[data-car]').forEach(b => b.addEventListener('click', () => track.scrollBy({ left: +b.dataset.car * step(), behavior: 'smooth' })));
-  const syncBar = () => { const max = track.scrollWidth - track.clientWidth; const p = max > 0 ? track.scrollLeft / max : 0; bar.style.transform = `translateX(${p * (100 / 36 - 1) * 100}%)`; };
-  track.addEventListener('scroll', syncBar, { passive: true }); syncBar();
-
   /* drawers */
   const overlay = $('[data-overlay]'); let openEl = null;
   const open = el => { if (openEl) openEl.classList.remove('is-open'); openEl = el; el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false'); overlay.classList.add('is-on'); document.body.classList.add('is-locked'); };
