@@ -249,15 +249,18 @@
   }
   qRender();
 
-  /* ---------- expanding grade panels ---------- */
-  const xps = $$('.xp__p');
-  const openXp = p => xps.forEach(x => x.classList.toggle('is-open', x === p));
-  xps.forEach(p => {
-    p.addEventListener('click', () => openXp(p));
-    p.addEventListener('focus', () => openXp(p));
-    if (fine) p.addEventListener('mouseenter', () => openXp(p));
-    p.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === p) openXp(p); });
-  });
+  /* ---------- before/after compare ---------- */
+  const cmp = $('#cmp');
+  if (cmp) {
+    const rng = $('.cmp__range', cmp);
+    const setX = v => cmp.style.setProperty('--x', v + '%');
+    rng.addEventListener('input', () => setX(rng.value));
+    const tabs = $$('.cmp__tabs button');
+    const syncTabs = v => tabs.forEach(t => t.classList.toggle('on', (+t.dataset.x === 100) === (v >= 50)));
+    cmp._set = v => { rng.value = v; setX(v); };
+    tabs.forEach(t => t.addEventListener('click', () => { cmp._touched = true; cmp._set(+t.dataset.x); syncTabs(+t.dataset.x); }));
+    cmp._tabs = syncTabs;
+  }
 
   /* ---------- header ---------- */
   const hdr = $('#hdr'), burger = $('#burger'), mnav = $('#mnav'); let lastY = 0;
@@ -288,22 +291,22 @@
   /* ---------- CRO notes ---------- */
   const NOTES = {
     hero: ['Hero — the conversion engine', `<ul>
-      <li><strong>Headline is the handbook's own copy</strong>, set big and editorial — it names the two questions every parent has.</li>
+      <li><strong>Two-line headline + three-line subtitle.</strong> The headline names the parent's first question (where does my child stand?); the subtitle answers the second (what to practice next) and says what the test is: free, untimed, 40 questions. Short lines are easier to scan in the first 3 seconds.</li>
       <li><strong>Grade picker = micro-commitment.</strong> Picking a grade is an easy first “yes”; the button then personalizes (“Start the free Grade 5 assessment”).</li>
       <li><strong>Objections answered under the button:</strong> free results, untimed, no credit card.</li>
       <li><strong>Show the outcome, not a stock photo:</strong> floating 3D cards preview the question screen and the results parents will get. They follow the mouse for depth.</li>
       <li>The animated field of math symbols makes the brand feel premium and memorable without distracting from the CTA.</li></ul>`],
-    story: ['Problem — scroll-told', 'The words light up as you scroll, so visitors actually read the problem. Naming the frustration (“needs improvement — in what?”) makes parents feel understood before we sell anything. The crossed-out pills end on the solution.'],
+    story: ['Problem — before / after slider', 'Parents drag (or watch it auto-demo) between a vague report card and a clear skill-by-skill result. Seeing the difference beats reading about it. Below, three photo cards turn each pain (one letter grade, random worksheets, slipping confidence) into the matching benefit, so parents feel understood before we sell anything. Photos are Unsplash placeholders.'],
     try: ['Interactive sample — the strongest converter on the page', 'Instead of describing the assessment, we let parents <i>try</i> it: 3 sample questions, the real UI (one per screen, Back/Next, no mid-test feedback), then a mini result by skill area with a recommendation. Once someone has invested 60 seconds, starting the full free test is a much smaller step. The result card’s CTA goes straight back to the grade picker.'],
     how: ['How it works — pinned horizontal story', 'A cinematic, scroll-driven walkthrough of the 3 steps (horizontal on desktop, stacked on mobile). Each step answers a fear: control of data, no time pressure, instant results. Step 3 ends with a CTA.'],
     report: ['Bento grid — “what you get”', 'A modern bento layout shows every part of the free results and the $49.99 plan at a glance. Badges mark Free vs. $49.99, so the upgrade value is clear without a hard sell. The Data & Money tile explains the W04 rule — proof the advice is specific.'],
-    grades: ['Grade selector — expanding panels', 'Hover (or tap) to expand a grade. It feels playful and premium, and each panel ends in a grade-specific CTA that pre-selects that grade in the hero picker. Only approved grades should go live; Grade 5/6 content is pending.'],
+    grades: ['Assessments — grade cards', 'One clear card per grade with a photo, age guide, the same 3 facts (40 questions, 4 skill areas, no timers), real topics and its own CTA, which pre-selects that grade in the hero picker. A “Not sure which grade?” helper removes the most common reason to hesitate. On mobile the cards swipe. Only approved grades should go live; Grade 5/6 content is pending.'],
     offer: ['Pricing — free first, upgrade second', 'Free leads so nobody feels pushed. The $49.99 card is visually dominant, anchored against the 4-workbook price, with a grade switch so parents buy the right package. No fake urgency (per the handbook). <i>Individual workbook price ($14.99) is a placeholder until confirmed.</i>'],
     shop: ['Workbook shelf', '3D book covers in the student colors make digital products feel tangible and giftable. Grade tabs keep choice simple. The bundle bar and the side cart’s smart upgrade (“$20.01 more for all four + the report”) lift average order value.'],
-    approach: ['Manifesto — stacking cards', 'The brand’s philosophy is a real differentiator against speed-drill apps. Big, stacking statement cards make it memorable and build emotional trust right before the final ask.'],
+    approach: ['Our approach — principles with proof', 'The philosophy is a real difference from speed-drill apps. A warm photo collage and quote build emotional trust; each principle has a tiny visual (a fraction bar, a crossed-out timer, an encouraging message) so parents get it in one glance. This sits right before the final ask.'],
     dash: ['Parent dashboard', 'Shows the long-term value of a free account — multiple children, history, retakes, downloads — encouraging sign-ups and repeat use.'],
     faq: ['Trust + FAQ', 'Privacy and payment reassurance first (parents are cautious with children’s data), then the questions parents actually ask: cost, time, “is it official?”, what’s in the package, delivery, retakes, data.'],
-    final: ['Final CTA', 'A big, calm closing statement with the same grade picker, so no one has to scroll back up. On mobile, a sticky “Start free assessment” bar appears after the hero and hides here — always one tap away, no pop-ups.']
+    final: ['Final CTA', 'A big, calm two-line closing statement with the same grade picker, so no one has to scroll back up. Two soft photos add warmth on large screens. On mobile, a sticky “Start free assessment” bar appears after the hero and hides here, so it is always one tap away with no pop-ups.']
   };
   $$('[data-note]').forEach(sec => { const n = NOTES[sec.dataset.note]; if (!n) return; const d = document.createElement('div'); d.className = 'cro'; d.innerHTML = `<b>Why this section · ${n[0]}</b>${n[1]}`; sec.prepend(d); });
   const notesTg = $('#notesTg');
@@ -365,7 +368,7 @@
     document.addEventListener('mouseover', e => {
       const t = e.target;
       cur.classList.toggle('is-cta', !!t.closest('[data-cursor]'));
-      cur.classList.toggle('is-link', !t.closest('[data-cursor]') && !!t.closest('a,button,label,summary,.xp__p'));
+      cur.classList.toggle('is-link', !t.closest('[data-cursor]') && !!t.closest('a,button,label,summary,.gc'));
     });
     $$('.magnetic').forEach(b => {
       b.addEventListener('mousemove', e => { const r = b.getBoundingClientRect(); gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * .2, y: (e.clientY - r.top - r.height / 2) * .35, duration: .4, ease: 'power3.out' }); });
@@ -433,10 +436,24 @@
     gsap.from($$('.wi', h), { yPercent: 115, rotate: 4, duration: 1.1, ease: 'power4.out', stagger: .04, scrollTrigger: { trigger: h, start: 'top 86%' } });
   });
 
-  // story highlight
-  const st = $('#storyTxt'); splitWords(st, 'w');
-  gsap.to($$('.w', st), { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: st, start: 'top 78%', end: 'bottom 42%', scrub: true } });
-  gsap.from('.story__pills span', { y: 20, opacity: 0, stagger: .08, duration: .7, ease: 'power3.out', scrollTrigger: { trigger: '.story__pills', start: 'top 90%' } });
+  // compare: gentle auto-demo once in view, then hand control to the user
+  if (cmp) {
+    const o = { v: 50 };
+    let touched = false;
+    $('.cmp__range', cmp).addEventListener('pointerdown', () => { touched = true; gsap.killTweensOf(o); }, { once: true });
+    const phone = matchMedia('(max-width: 600px)').matches;
+    if (phone) { cmp._set(100); cmp._tabs(100); }
+    ScrollTrigger.create({ trigger: cmp, start: 'top 70%', once: true, onEnter: () => {
+      if (touched || cmp._touched) return;
+      if (phone) return void setTimeout(() => { if (!cmp._touched) { cmp._set(0); cmp._tabs(0); } }, 1600);
+      gsap.timeline({ onUpdate: () => !touched && cmp._set(Math.round(o.v)) })
+        .to(o, { v: 78, duration: 1.1, ease: 'power2.inOut' })
+        .to(o, { v: 24, duration: 1.4, ease: 'power2.inOut' })
+        .to(o, { v: 50, duration: 1, ease: 'power2.inOut' });
+    } });
+    gsap.from('.cmp__card--after .bars i', { scaleX: 0, duration: 1.2, stagger: .1, ease: 'power3.out', scrollTrigger: { trigger: cmp, start: 'top 70%' } });
+  }
+  gsap.from('.pain__ar', { y: -12, opacity: 0, duration: .6, stagger: .12, ease: 'back.out(2)', scrollTrigger: { trigger: '.pains', start: 'top 80%' } });
 
   // reveals
   ScrollTrigger.batch('.reveal', { start: 'top 88%', once: true, onEnter: b => gsap.to(b, { opacity: 1, y: 0, duration: 1, stagger: .1, ease: 'power3.out' }) });
@@ -461,15 +478,18 @@
   gsap.from('.bars--lg i', { scaleX: 0, duration: 1.2, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.tile--bars', start: 'top 80%' } });
   gsap.from('.rank li', { x: 30, opacity: 0, duration: .7, stagger: .1, ease: 'power3.out', scrollTrigger: { trigger: '.tile--rank', start: 'top 80%' } });
 
-  // grades panels in
-  gsap.from('.xp__p', { y: 60, opacity: 0, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.xp', start: 'top 82%' } });
-
-  // manifesto stacking: earlier cards scale back as next arrives
-  const scs = $$('.sc');
-  scs.forEach((c, i) => {
-    if (i === scs.length - 1) return;
-    gsap.to(c, { scale: .92, filter: 'brightness(.45)', ease: 'none', scrollTrigger: { trigger: scs[i + 1], start: 'top bottom', end: 'top 150px', scrub: true } });
+  // approach collage parallax + principle visuals
+  mm.add('(min-width: 921px)', () => {
+    gsap.to('.ph--2', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.mani', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.to('.ph--3', { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '.mani', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.to('.fph--l', { y: -60, rotate: -4, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.to('.fph--r', { y: 60, rotate: 3, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top bottom', end: 'bottom top', scrub: true } });
   });
+  gsap.from('.ph', { clipPath: 'inset(100% 0 0 0)', duration: 1.4, stagger: .15, ease: 'expo.out', scrollTrigger: { trigger: '.mani__vis', start: 'top 80%' } });
+  gsap.from('.mani__q', { y: 40, opacity: 0, duration: 1, delay: .5, ease: 'power3.out', scrollTrigger: { trigger: '.mani__vis', start: 'top 80%' } });
+  gsap.from('.frac i.on', { scaleX: 0, transformOrigin: 'left', duration: .5, stagger: .15, ease: 'power2.out', scrollTrigger: { trigger: '.prs', start: 'top 80%' } });
+  gsap.from('.clock b', { scaleX: 0, duration: .6, delay: .4, ease: 'power2.out', scrollTrigger: { trigger: '.prs', start: 'top 80%' } });
+  gsap.from('.bub', { scale: .6, opacity: 0, transformOrigin: 'left bottom', duration: .7, delay: .7, ease: 'back.out(2)', scrollTrigger: { trigger: '.prs', start: 'top 80%' } });
 
   // dashboard
   const ln = $('.dui__chart .lnp');
