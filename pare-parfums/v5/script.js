@@ -81,4 +81,20 @@
   /* toast */
   const t = $('[data-toast]'); let tt;
   function toast(m) { t.textContent = m; t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 2400); }
+
+  /* Kind Words: left / right arrows */
+  const q = $('[data-quotes]');
+  if (q) {
+    const figs = [...q.children], cnt = $('[data-rv-count]'), prev = $('[data-rv="-1"]'), next = $('[data-rv="1"]');
+    const perView = () => Math.max(1, Math.round(q.clientWidth / figs[0].getBoundingClientRect().width));
+    const sync = () => {
+      const w = figs[0].getBoundingClientRect().width + parseFloat(getComputedStyle(q).columnGap || 0);
+      const first = Math.round(q.scrollLeft / w), pv = perView();
+      cnt.textContent = pv > 1 ? `${first + 1}–${Math.min(first + pv, figs.length)} of ${figs.length}` : `${first + 1} of ${figs.length}`;
+      prev.disabled = q.scrollLeft < 4; next.disabled = q.scrollLeft > q.scrollWidth - q.clientWidth - 4;
+    };
+    $$('[data-rv]').forEach(b => b.addEventListener('click', () => q.scrollBy({ left: +b.dataset.rv * q.clientWidth, behavior: 'smooth' })));
+    q.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    addEventListener('resize', sync); sync();
+  }
 })();
