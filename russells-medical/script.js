@@ -146,6 +146,7 @@ function evaluate() {
 
 /* ============================================================ APP RENDER */
 function renderApp() {
+  if (!document.getElementById('appMain')) return;
   $$('.role').forEach(b => b.classList.toggle('is-on', b.dataset.role === S.role));
   const m = $('#appMain');
   m.innerHTML = ({ patient: vPatient, pharmacy: vPharmacy, clinician: vClinician, admin: vAdmin })[S.role]();
