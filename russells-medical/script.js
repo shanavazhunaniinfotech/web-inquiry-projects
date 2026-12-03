@@ -574,5 +574,5 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal
 
 /* ============================================================ INIT */
 renderCart();
-if (location.hash === '#prototype') setTab('proto');
+if (location.hash === '#prototype') history.replaceState(null, '', location.pathname);
 })();
