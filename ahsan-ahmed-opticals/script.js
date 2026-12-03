@@ -1,12 +1,12 @@
-/* Ahsan Ahmed Opticals — homepage behaviour
+/* Eyecare For You — homepage behaviour
    Everything the client must confirm lives in CONFIG. Empty values fall back safely. */
 const CONFIG = {
   area: { en: 'Dubai', ar: 'دبي' },                 // TBC: e.g. "Al Karama, Dubai"
-  address: { en: 'Ahsan Ahmed Opticals, Dubai', ar: 'أحسن أحمد للبصريات، دبي' }, // TBC
+  address: { en: 'Eyecare For You (EFY) Optical Centre, Dubai', ar: 'آي كير فور يو (EFY) مركز البصريات، دبي' }, // TBC
   phone: '',             // TBC, international format e.g. +9714XXXXXXX
   phoneDisplay: { en: 'Number TBC', ar: 'الرقم بانتظار التأكيد' },
   whatsapp: '',          // TBC, digits only e.g. 9715XXXXXXXX
-  mapsQuery: 'Ahsan Ahmed Opticals Dubai',
+  mapsQuery: 'Eyecare For You Optical Centre Dubai',
   gbpUrl: '',            // TBC: Google Business Profile link
   social: { instagram: '', facebook: '', tiktok: '' }, // TBC
   // SAMPLE hours (0 = Sunday). Replace with the store's confirmed hours.
@@ -14,10 +14,10 @@ const CONFIG = {
 };
 
 const META = {
-  en: { title: 'Optician in Dubai | Eye Tests, Glasses and Contact Lenses | Ahsan Ahmed Opticals',
-        desc: "Ahsan Ahmed Opticals, Dubai: comprehensive eye tests by a qualified optometrist, curated prescription frames, contact lenses, kids' eyewear and sunglasses. Book an eye test or message us on WhatsApp." },
-  ar: { title: 'أخصائي بصريات في دبي | فحص النظر والنظارات والعدسات اللاصقة | أحسن أحمد للبصريات',
-        desc: 'أحسن أحمد للبصريات في دبي: فحص نظر شامل مع أخصائي بصريات مؤهَّل، وإطارات طبية مختارة، وعدسات لاصقة، ونظارات أطفال ونظارات شمسية. احجز فحص النظر أو راسلنا عبر واتساب.' }
+  en: { title: 'Optician in Dubai | Eye Tests, Glasses and Contact Lenses | Eyecare For You (EFY)',
+        desc: "Eyecare For You (EFY) Optical Centre, Dubai: comprehensive eye tests by a qualified optometrist, curated prescription frames, contact lenses, kids' eyewear and sunglasses. Book an eye test or message us on WhatsApp." },
+  ar: { title: 'أخصائي بصريات في دبي | فحص النظر والنظارات والعدسات اللاصقة | آي كير فور يو (EFY)',
+        desc: 'آي كير فور يو (EFY) مركز البصريات في دبي: فحص نظر شامل مع أخصائي بصريات مؤهَّل، وإطارات طبية مختارة، وعدسات لاصقة، ونظارات أطفال ونظارات شمسية. احجز فحص النظر أو راسلنا عبر واتساب.' }
 };
 
 const DAYS = {
@@ -33,11 +33,11 @@ const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
 /* ---------- links ---------- */
 const waText = {
-  en: { base: "Hello Ahsan Ahmed Opticals, I'd like to ask about", repair: 'Hello, I have glasses that need a repair or adjustment.' },
-  ar: { base: 'مرحباً أحسن أحمد للبصريات، أود الاستفسار عن', repair: 'مرحباً، لدي نظارة تحتاج إلى تصليح أو ضبط.' }
+  en: { base: "Hello Eyecare For You, I'd like to ask about", repair: 'Hello, I have glasses that need a repair or adjustment.' },
+  ar: { base: 'مرحباً آي كير فور يو، أود الاستفسار عن', repair: 'مرحباً، لدي نظارة تحتاج إلى تصليح أو ضبط.' }
 };
 function waLink(text) {
-  const t = encodeURIComponent(text || (lang() === 'ar' ? 'مرحباً أحسن أحمد للبصريات' : 'Hello Ahsan Ahmed Opticals'));
+  const t = encodeURIComponent(text || (lang() === 'ar' ? 'مرحباً آي كير فور يو' : 'Hello Eyecare For You (EFY)'));
   return CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${t}` : `https://wa.me/?text=${t}`;
 }
 const dirLink = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(CONFIG.mapsQuery)}`;
@@ -145,7 +145,7 @@ function renderFrames() {
         <div class="fr__ctas"><a class="btn btn--gold" href="#book" data-service="Frames">${tryTxt}</a><a class="btn btn--ghost" href="${waLink(msg)}" target="_blank" rel="noopener">${askTxt}</a></div>
       </div></li>`;
   }).join('');
-  parallaxItems = $$('.fr__svg');
+  parallaxItems = $$('.fr__svg, [data-par]');
 }
 function initFilter() {
   $$('.chip').forEach(c => c.addEventListener('click', () => {
@@ -169,7 +169,8 @@ function parallax() {
     const r = el.parentElement.getBoundingClientRect();
     if (r.bottom < 0 || r.top > vh) return;
     const off = ((r.top + r.height / 2) - vh / 2) / vh; // -0.5..0.5
-    el.style.setProperty('--py', `${(off * -18).toFixed(1)}px`);
+    const big = el.hasAttribute('data-par');
+    el.style.setProperty('--py', `${(off * (big ? -30 : -18)).toFixed(1)}px`);
   });
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(parallax); } }, { passive: true });
@@ -264,6 +265,7 @@ function applyLang(l, push) {
   if (push) { const u = new URL(location.href); l === 'ar' ? u.searchParams.set('lang', 'ar') : u.searchParams.delete('lang'); history.replaceState(null, '', u); }
   $('[data-lang-toggle]').setAttribute('aria-label', l === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
   wireLinks(); renderHours(); renderFrames(); parallax();
+  if (push) dispatchEvent(new Event('resize'));
 }
 
 /* ---------- header / menu / motion toggle ---------- */
@@ -290,6 +292,67 @@ initUI(); initFilter(); initLens(); initForm();
 applyLang(lang(), false);
 initReveal();
 setInterval(renderHours, 60000);
-// focus-pull: the page arrives soft and sharpens once fonts are ready
-const sharpen = () => requestAnimationFrame(() => root.classList.add('is-loaded') || document.body.classList.add('is-loaded'));
-(document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]) : Promise.resolve()).then(() => setTimeout(sharpen, 80));
+/* ---------- hero lens: follows the pointer on desktop, drifts slowly on touch ---------- */
+function initHeroLens() {
+  const hero = $('.hero'); if (!hero) return null;
+  let tx = null, ty = null, cx = null, cy = null, raf = null, t0 = performance.now(), visible = true;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const home = () => {
+    hero.style.removeProperty('--lx'); hero.style.removeProperty('--ly');
+    const cs = getComputedStyle(hero);
+    return [parseFloat(cs.getPropertyValue('--lx')) / 100 * hero.clientWidth, parseFloat(cs.getPropertyValue('--ly')) / 100 * hero.clientHeight];
+  };
+  let base = home();
+  const apply = (x, y) => { hero.style.setProperty('--lx', x.toFixed(1) + 'px'); hero.style.setProperty('--ly', y.toFixed(1) + 'px'); };
+  const loop = now => {
+    raf = null;
+    if (reduced()) { home(); return; }
+    if (tx === null) {
+      const t = (now - t0) / 1000;
+      const x = base[0] + Math.sin(t * .35) * hero.clientWidth * .07;
+      const y = base[1] + Math.sin(t * .5) * hero.clientHeight * .045;
+      cx = cx === null ? x : cx + (x - cx) * .06; cy = cy === null ? y : cy + (y - cy) * .06;
+    } else { cx += (tx - cx) * .12; cy += (ty - cy) * .12; }
+    apply(cx, cy);
+    if (visible) raf = requestAnimationFrame(loop);
+  };
+  const kick = () => { if (!raf && visible) raf = requestAnimationFrame(loop); };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick(); }).observe(hero);
+  if (fine) {
+    hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; kick(); });
+    hero.addEventListener('pointerleave', () => { tx = ty = null; t0 = performance.now(); });
+  }
+  addEventListener('resize', () => { base = home(); cx = cy = null; kick(); });
+  return () => { base = home(); kick(); };
+}
+function openLens() {
+  const hero = $('.hero'); if (!hero) return;
+  if (reduced()) { hero.style.setProperty('--open', 1); return; }
+  let t0 = null;
+  const step = ts => {
+    t0 = t0 ?? ts; const p = Math.min((ts - t0) / 1100, 1), e = 1 - Math.pow(1 - p, 3);
+    hero.style.setProperty('--open', e.toFixed(3)); if (p < 1) requestAnimationFrame(step);
+  };
+  hero.style.setProperty('--open', 0); requestAnimationFrame(step);
+}
+const startLens = initHeroLens();
+
+/* ---------- splash (a few seconds) → focus-pull into the page ---------- */
+const splash = $('.splash');
+const sharpen = () => requestAnimationFrame(() => { root.classList.add('is-loaded'); openLens(); if (startLens) startLens(); });
+function endSplash() {
+  if (!splash || splash.classList.contains('splash--out')) return;
+  splash.classList.add('splash--out');
+  setTimeout(sharpen, 250);
+  setTimeout(() => { splash.hidden = true; }, 900);
+}
+if (splash) {
+  $('.hero').style.setProperty('--open', 0);
+  splash.addEventListener('click', endSplash);
+  addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') endSplash(); }, { once: true });
+  const minTime = reduced() ? 700 : 2400;
+  Promise.all([
+    new Promise(r => setTimeout(r, minTime)),
+    Promise.race([new Promise(r => addEventListener('load', r, { once: true })), new Promise(r => setTimeout(r, 4500))])
+  ]).then(endSplash);
+} else sharpen();
