@@ -98,3 +98,18 @@
   const t = $('[data-toast]'); let tt;
   function toast(m) { t.textContent = m; t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 2400); }
 })();
+
+/* hero slideshow: auto-advance every 5s, never pauses */
+(() => {
+  const slides = [...document.querySelectorAll('.hero__slide')], dots = [...document.querySelectorAll('.hero__dot')];
+  if (slides.length < 2) return;
+  let i = 0, t;
+  const go = n => {
+    slides[i].classList.remove('is-on'); dots[i].classList.remove('is-on');
+    i = (n + slides.length) % slides.length;
+    slides[i].classList.add('is-on'); void dots[i].offsetWidth; dots[i].classList.add('is-on');
+    clearInterval(t); t = setInterval(() => go(i + 1), 5000);
+  };
+  dots.forEach((d, n) => d.addEventListener('click', () => go(n)));
+  t = setInterval(() => go(i + 1), 5000);
+})();
