@@ -92,16 +92,85 @@ REGIONS = {
  ),
 }
 
+# ---------- v2 additions (Mike's Dec 4 feedback) ----------
+import sys
+sys.path.insert(0, HERE)
+from directory import T, ALIASES, EXTRA, INDUSTRIES
+LOGOS = json.load(open(os.path.join(HERE, 'logos.json')))
+MARQUEE = {
+  'sd': ['Intel', 'Qualcomm', 'Honeywell', 'Arizona State University', 'Microchip Technology', 'ASML', 'Avnet', 'Lockheed Martin', 'Accenture',
+         'General Dynamics', 'Amazon', 'RTX', 'Entegris', 'Materion', 'Wacom Quartz', 'LINTEC of America', 'Arrow Electronics', 'Air Liquide',
+         'IBM', 'FUJIFILM', 'Isola', 'HonorHealth', 'Arizona Commerce Authority', 'ASM', 'Benchmark Electronics', 'Prototron Circuits', 'UA Tech Park', 'Axway'],
+  'sv': ['Google', 'Apple', 'NVIDIA', 'Intel', 'AMD', 'Microsoft', 'Meta', 'Cisco', 'Applied Materials', 'KLA', 'Adobe', 'Cadence', 'Workday',
+         'Seagate', 'Netflix', 'eBay', 'ASUS', 'Avnet', 'FUJIFILM', 'Fujitsu', 'Dropbox', 'Yahoo', 'Coherent', 'Amkor Technology', 'SMTC', 'Denka',
+         'Guzik', 'ISE Labs', 'Alpha & Omega Semiconductor', 'ITOCHU Techno-Solutions America'],
+}
+LINKEDIN = {'company': 'https://www.linkedin.com/company/silicon-maps-inc-',
+            'sd': 'https://www.linkedin.com/showcase/silicon-desert-map/', 'sv': 'https://www.linkedin.com/showcase/silicon-valley-map/'}
+SKIP_DIR = {'LinkedIn', 'Silicon Desert on LinkedIn', 'Silicon Valley on LinkedIn'}
+
+def norm(s): return re.sub(r'[^a-z0-9]', '', s.lower())
+
+def directory(key, sp, participants):
+    comp = {}
+    for i, s in enumerate(sp):
+        n = s.get('name')
+        if not n or s.get('kind') == 'person' or n in SKIP_DIR: continue
+        c = comp.setdefault(n, dict(name=n, url=s.get('url', ''), domain=s.get('domain', ''), logo=LOGOS.get(key, {}).get(n), spot=i, profile=False))
+        if s.get('kind') == 'expanded': c['profile'] = True; c['spot'] = i
+    names = {norm(n): n for n in comp}
+    for p in participants:
+        n = ALIASES.get(p, p)
+        k = norm(n)
+        hit = names.get(k) or next((names[x] for x in names if len(k) > 3 and len(x) > 3 and (k.startswith(x) or x.startswith(k))), None)
+        if hit or n in SKIP_DIR: continue
+        comp[n] = dict(name=n, url='', domain='', logo=None, spot=None, profile=False); names[k] = n
+    out = []
+    for c in comp.values():
+        ind, kw = T.get(c['name']) or EXTRA.get(c['name']) or ('', '')
+        c['ind'] = ind; c['tags'] = [t.strip() for t in kw.split(',') if t.strip()][:4]
+        out.append(c)
+    out.sort(key=lambda c: (not c['profile'], c['logo'] is None, c['name'].lower()))
+    used = [i for i in INDUSTRIES if any(c['ind'] == i for c in out)]
+    return out, used
+
+REGIONS['silicon-desert'].update(
+    title_sub="Arizona's technology community, on one map. The 2027 edition is hanging in offices, lobbies and boardrooms across the state and beyond, seen every day for a full year.",
+    reach=[('20,000+', 'copies printed and distributed every year'), ('85%+', 'of posters are displayed on office walls'), ('365', 'days on the wall: a full-year calendar'), ('Millions', 'of views every year, in print and online')],
+    reach_lead="A Silicon Desert poster isn't seen once and thrown away. It hangs in executive offices, reception areas, conference rooms and work areas for a whole year. Every day, everyone who walks past sees every company on it.",
+    learn=[('Explainer', "Who's who in Arizona's semiconductor supply chain", 'From fabs to materials, equipment and packaging: how the companies on the map work together.'),
+           ('Guide', 'Reading the Silicon Desert map', 'How companies are placed, what the regions show, and how to find suppliers near you.'),
+           ('Careers', 'Arizona tech careers and training', 'Programs at Arizona State University, the University of Arizona and community colleges.')],
+    news_from=['Intel', 'Microchip Technology', 'ASML', 'Honeywell'],
+    dir_examples='“lithography”, “PCB”, “aerospace”, “healthcare”',
+)
+REGIONS['silicon-valley'].update(
+    title_sub="The industry's who's who since 1989. The 2027 edition is hanging in offices, lobbies and boardrooms around the world, seen every day for a full year.",
+    reach=[('75,000+', 'prints published and distributed every year'), ('92', 'countries reached through trade shows and mailings'), ('95%', 'of posters are displayed on office walls'), ('Millions', 'of views every year, in print, in airports and online')],
+    reach_lead="A Silicon Valley poster isn't seen once and thrown away. It hangs in executive offices, lobbies, boardrooms and labs for a whole year, and on backlit displays at SFO and San José airports. Every day, everyone who walks past sees every company on it.",
+    learn=[('Explainer', 'How a chip goes from design to wafer to product', 'Follow the path through companies on the map: design software, equipment, fabs and packaging.'),
+           ('History', 'The pioneers on the map', 'Hewlett, Packard, Shockley, Jobs and more: the people behind the valley, with bios and videos on the interactive map.'),
+           ('Guide', 'Finding partners in Silicon Valley', 'Use the directory to search suppliers and partners by industry, product or capability.')],
+    news_from=['NVIDIA', 'Applied Materials', 'Sanmina', 'Supermicro'],
+    dir_examples='“GPUs”, “EDA”, “PCB”, “cloud”, “lasers”',
+)
+
 env = Environment(loader=FileSystemLoader(HERE), autoescape=False)
 tpl = env.get_template('region.html.j2')
 for folder, r in REGIONS.items():
     sp = spots(r['key'])
+    key = r['key']
+    r['marquee_logos'] = [(n, LOGOS[key][n]) for n in MARQUEE[key] if n in LOGOS[key]]
+    r['linkedin'] = LINKEDIN[key]; r['linkedin_co'] = LINKEDIN['company']
+    dirl, inds = directory(key, sp, r['participants'])
+    r['dir_count'] = len(dirl); r['industries'] = inds
+    r['news_logos'] = [(n, LOGOS[key].get(n), next((c['url'] for c in dirl if c['name'] == n), '')) for n in r['news_from']]
     di = next(i for i, x in enumerate(sp) if x.get('name') == r['demo_name'] and x.get('kind') == 'expanded')
     if r['demo_photos']: sp[di]['photos'] = r['demo_photos']
     demo = dict(sp[di]); demo['key'] = di
     r['demo'] = demo
     js = dict(key=r['key'], name=r['name'], spots=sp, mapFull='../images/' + r['map_full'], posterFull='../images/' + r['poster_full'],
-              imprints=[i[1] for i in r['imprints']], hasPeople=r['has_people'])
+              imprints=[i[1] for i in r['imprints']], hasPeople=r['has_people'], dir=dirl, logos=LOGOS[key])
     os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
     html = tpl.render(r=r, packages=PACKAGES, events=EVENTS, js=json.dumps(js, ensure_ascii=False).replace('</', '<\\/'))
     open(os.path.join(ROOT, folder, 'index.html'), 'w').write(html)

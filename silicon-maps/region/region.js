@@ -1,61 +1,72 @@
-/* Silicon Maps: regional map page template */
+/* Silicon Maps: regional map page template (v2: map first, three paths, fewer moving parts) */
 (function () {
   "use strict";
-  var R = window.REGION || { spots: [] };
+  var R = window.REGION || { spots: [], dir: [], logos: {} };
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var G = window.gsap, ST = window.ScrollTrigger, hasG = !!(G && ST);
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   var IMG = "../images/r/";
   var money = function (n) { return "$" + Math.round(n).toLocaleString("en-US"); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var norm = function (s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); };
   document.documentElement.classList.add("js");
-  if (hasG) G.registerPlugin(ST);
 
   var toastT;
   function toast(m) { var t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove("show"); }, 2800); }
 
-  /* ================= Personalization from email links (?co=Acme&name=Jane) ================= */
+  /* ================= Personalization (?co=Company&logo=URL&tag=Text) ================= */
   var qs = new URLSearchParams(location.search);
   var CO = (qs.get("co") || qs.get("company") || "").trim().slice(0, 40);
-  var NAME = (qs.get("name") || "").trim().slice(0, 40);
-  function setCompany(v) {
-    var show = v || "Your Company";
-    $$(".js-co").forEach(function (e) { e.textContent = show; });
+  var TAG = (qs.get("tag") || "").trim().slice(0, 80);
+  var LOGO = "";
+  var qLogo = (qs.get("logo") || "").trim();
+  if (/^https?:\/\//i.test(qLogo) || /^\.\.\/images\//.test(qLogo)) LOGO = qLogo;
+  if (!LOGO && CO) { // company already in Silicon Maps' data: use its real logo from the map
+    var k = norm(CO), hit = Object.keys(R.logos || {}).filter(function (n) { var m = norm(n); return m === k || (k.length > 3 && (m.indexOf(k) === 0 || k.indexOf(m) === 0)); })[0];
+    if (hit) LOGO = "../images/" + R.logos[hit];
   }
+  function paint(co, tag, logo) {
+    $$(".js-co").forEach(function (e) { e.textContent = co || "Your Company"; });
+    $$(".js-tag").forEach(function (e) { e.textContent = tag || "Your message · your website"; });
+    $$(".js-co-logo").forEach(function (im) {
+      if (logo) { im.src = logo; im.hidden = false; } else { im.hidden = true; im.removeAttribute("src"); }
+      im.parentNode.classList.toggle("has-logo", !!logo);
+    });
+  }
+  var state = { co: CO, tag: TAG, logo: LOGO };
+  paint(state.co, state.tag, state.logo);
   if (CO) {
     $("#hello").hidden = false; $("#helloCo").textContent = CO;
     $$(".js-co-input").forEach(function (i) { i.value = CO; });
     $("#mkCo").value = CO;
-    $$('input[name="name"]').forEach(function (i) { if (NAME) i.value = NAME; });
+    if (TAG) $("#mkTag").value = TAG;
   }
-  setCompany(CO);
 
   /* ================= Nav ================= */
   var nav = $("#nav"), hero = $(".hero");
-  function onScroll() {
-    var hb = hero.getBoundingClientRect().bottom;
-    nav.classList.toggle("is-light", hb < 70);
-    stickyCheck();
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
+  function onScroll() { nav.classList.toggle("is-light", hero.getBoundingClientRect().bottom < 70); }
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
   var burger = $("#burger"), sheet = $("#sheet");
   function setSheet(open) { sheet.classList.toggle("open", open); sheet.setAttribute("aria-hidden", !open); burger.setAttribute("aria-expanded", open); }
   burger.addEventListener("click", function () { setSheet(!sheet.classList.contains("open")); });
-  sheet.addEventListener("click", function (e) { if (e.target.closest("a")) setSheet(false); });
+  sheet.addEventListener("click", function (e) { if (e.target.closest("a, button")) setSheet(false); });
 
-  /* ================= Hero: imprint rotation + lens ================= */
+  /* ================= Hero: sponsor imprints (poster + large view), lens ================= */
   (function heroPoster() {
-    var slides = $$("#heroImprint .imprint__slide"), cap = $("#imprintCap"), i = 0;
-    var names = (R.imprints || []).concat(["you"]);
+    var small = $$("#heroImprint .imprint__slide"), big = $$("#impBig .impbig__slide"), nameEl = $("#impName");
+    var names = (R.imprints || []).concat(["you"]), i = 0;
     function show(k) {
-      slides.forEach(function (s, j) { s.classList.toggle("is-on", j === k); });
-      var n = names[k];
-      cap.innerHTML = n === "you" ? "Your custom imprint: <b>" + esc(CO || "your company here") + "</b>" : "Custom imprint: <b>" + esc(n) + "</b>";
+      small.forEach(function (s, j) { s.classList.toggle("is-on", j === k); });
+      big.forEach(function (s, j) { s.classList.toggle("is-on", j === k); });
+      nameEl.textContent = names[k] === "you" ? (state.co ? state.co + " (your company)" : "Your company could be next") : names[k];
     }
-    if (CO) { i = slides.length - 1; show(i); }
-    if (!reduce && slides.length > 1) setInterval(function () { i = (i + 1) % slides.length; show(i); }, CO ? 3200 : 2600);
+    // personalized visitors see their own imprint every other slide
+    var seq = [], you = names.length - 1;
+    for (var n = 0; n < you; n++) { if (CO) seq.push(you); seq.push(n); }
+    if (!CO) seq.push(you);
+    var p = 0; show(seq[0]);
+    if (!reduce && seq.length > 1) setInterval(function () { p = (p + 1) % seq.length; show(seq[p]); }, 3600);
 
     var poster = $("#heroPoster"), frame = $(".poster__frame", poster), img = $("#heroImg"), lens = $("#lens"), loaded = false;
     if (!fine) return;
@@ -73,22 +84,11 @@
     });
   })();
 
-  /* ================= Motion ================= */
-  if (hasG && !reduce) {
-    G.from(".hero__copy > *", { y: 26, opacity: 0, duration: .9, stagger: .08, ease: "power3.out" });
-    G.from(".hero__art", { y: 40, opacity: 0, duration: 1.1, delay: .2, ease: "power3.out" });
-    ST.batch(".rv", { start: "top 90%", onEnter: function (els) { G.to(els, { opacity: 1, y: 0, duration: .9, stagger: .08, ease: "power3.out", overwrite: true }); } });
-    $$("[data-count]").forEach(function (el) {
-      var end = +el.dataset.count, o = { v: 0 };
-      el.textContent = "0";
-      ST.create({ trigger: el, start: "top 92%", once: true, onEnter: function () { G.to(o, { v: end, duration: 1.8, ease: "power2.out", onUpdate: function () { el.textContent = Math.round(o.v).toLocaleString("en-US"); } }); } });
-    });
-  } else $$(".rv").forEach(function (e) { e.style.opacity = 1; e.style.transform = "none"; });
-
   /* ================= Interactive map ================= */
   var stage = $("#xStage"), layer = $("#xLayer"), ximg = $("#xImg"), spotsEl = $("#xSpots"), tip = $("#xTip"), xlens = $("#xLens");
   var S = { s: 1, tx: 0, ty: 0, baseW: 0, baseH: 0 }, fullLoaded = false, activeIdx = -1;
-  var AR = 2560 / 1766;
+  var AR = 2560 / 1766, zoomEl = $("#xZoom");
+  var IND = {}; (R.dir || []).forEach(function (c) { IND[c.name] = (c.ind + " " + c.tags.join(" ")).toLowerCase(); });
   R.spots.forEach(function (sp, i) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "spot spot--" + (sp.kind === "expanded" ? "exp" : sp.kind === "person" ? "person" : "basic");
@@ -118,11 +118,12 @@
   function apply() {
     clamp();
     layer.style.transform = "translate(" + S.tx + "px," + S.ty + "px) scale(" + S.s + ")";
+    zoomEl.textContent = Math.round(S.s * 100) + "%";
     if (!fullLoaded && S.s > 1.5) { fullLoaded = true; var hi = new Image(); hi.onload = function () { ximg.src = hi.src; }; hi.src = R.mapFull; }
     if (!tip.hidden && activeIdx > -1) placeTip(activeIdx);
   }
   function zoomAt(f, cx, cy) {
-    var ns = Math.max(1, Math.min(7, S.s * f)), k = ns / S.s;
+    var ns = Math.max(1, Math.min(12, S.s * f)), k = ns / S.s;
     S.tx = cx - (cx - S.tx) * k; S.ty = cy - (cy - S.ty) * k; S.s = ns; apply();
   }
   function animateTo(ns, tx, ty, done) {
@@ -134,7 +135,7 @@
     })(t0);
   }
   function focusSpot(i, open) {
-    var sp = R.spots[i], W = stage.clientWidth, H = stage.clientHeight, ns = Math.max(S.s, 3.2);
+    var sp = R.spots[i], W = stage.clientWidth, H = stage.clientHeight, ns = Math.max(S.s, 4);
     var cx = (sp.x + sp.w / 2) / 100 * S.baseW * ns, cy = (sp.y + sp.h / 2) / 100 * S.baseH * ns;
     hideTip();
     animateTo(ns, W / 2 - cx, H / 2 - cy, function () { showTip(i); if (open) openSpot(i); });
@@ -255,9 +256,9 @@
   list.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; focusSpot(+b.dataset.i); if (window.innerWidth <= 1100) stage.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); });
   $("#xFind").addEventListener("input", function () {
     var q = this.value.trim().toLowerCase(), xm = $(".xmap");
-    $$("li", list).forEach(function (li) { li.hidden = q && li.textContent.toLowerCase().indexOf(q) < 0; });
+    $$("li", list).forEach(function (li) { var n = li.firstChild.dataset.name; li.hidden = q && (n + " " + (IND[n] || "")).toLowerCase().indexOf(q) < 0; });
     xm.classList.toggle("find-on", !!q);
-    spotBtns.forEach(function (b, k) { b.classList.toggle("is-match", !!q && R.spots[k].name.toLowerCase().indexOf(q) > -1); });
+    spotBtns.forEach(function (b, k) { var n = R.spots[k].name; b.classList.toggle("is-match", !!q && (n + " " + (IND[n] || "")).toLowerCase().indexOf(q) > -1); });
   });
 
   /* ================= Profile modal ================= */
@@ -293,27 +294,37 @@
   document.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) closeModals(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeModals(); hideTip(); setSheet(false); } });
 
-  /* ================= Poster maker ================= */
-  var mkCo = $("#mkCo"), mkTag = $("#mkTag"), outTag = $("#mkOutTag"), heroYouTag = $("#heroImprint .imprint__slide--you small");
+  /* ================= Poster preview (logo upload / name / tagline) ================= */
+  var mkCo = $("#mkCo"), mkTag = $("#mkTag"), mkLogo = $("#mkLogo"), upURL = null;
   function updMaker() {
-    var c = mkCo.value.trim(), t = mkTag.value.trim();
-    setCompany(c || CO);
-    var tg = t || "Your message · your website · 365 days a year";
-    outTag.textContent = tg; if (heroYouTag) heroYouTag.textContent = tg;
-    $$(".js-co-input").forEach(function (i) { if (!i.dataset.touched) i.value = c || CO; });
+    state.co = mkCo.value.trim() || CO; state.tag = mkTag.value.trim() || TAG;
+    paint(state.co, state.tag, state.logo);
+    $$(".js-co-input").forEach(function (i) { if (!i.dataset.touched) i.value = state.co; });
   }
-  mkCo.addEventListener("input", updMaker); mkTag.addEventListener("input", updMaker);
+  mkCo.addEventListener("input", function () {
+    if (!upURL) { // auto-use the company's real logo if it is already on the map
+      var k = norm(mkCo.value), hit = k.length > 2 && Object.keys(R.logos || {}).filter(function (n) { return norm(n) === k; })[0];
+      state.logo = hit ? "../images/" + R.logos[hit] : (mkCo.value.trim() ? "" : LOGO);
+    }
+    updMaker();
+  });
+  mkTag.addEventListener("input", updMaker);
+  mkLogo.addEventListener("change", function () {
+    var f = mkLogo.files && mkLogo.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { toast("Please choose an image file"); return; }
+    if (upURL) URL.revokeObjectURL(upURL);
+    upURL = URL.createObjectURL(f); state.logo = upURL; updMaker();
+    $(".maker__drop b").textContent = "Logo added: " + f.name.slice(0, 28);
+  });
   $$(".js-co-input").forEach(function (i) { i.addEventListener("input", function () { i.dataset.touched = 1; }); });
-  updMaker();
 
   /* ================= Packages ================= */
   var DISC = { 1: 0, 2: .10, 3: .20 }, adMaps = $("#adMaps");
   function st() {
     var t = $("input[name=tier]:checked"), y = +$("input[name=yrs]:checked").value, d = DISC[y], per = +t.dataset.price * (1 - d), adds = [], total = per;
-    $$(".addons input").forEach(function (c) { if (c.checked && !c.disabled) { total += +c.dataset.price; adds.push([c.closest(".addon").querySelector("b").textContent, +c.dataset.price]); } });
-    return { tier: t.dataset.name, key: t.value, base: +t.dataset.price, per: per, years: y, d: d, adds: adds, total: total };
+    $$(".addons input").forEach(function (c) { if (c.checked && !c.disabled) { total += +c.dataset.price; adds.push(c.closest(".addon").querySelector("b").textContent); } });
+    return { tier: t.dataset.name, key: t.value, per: per, years: y, d: d, adds: adds, total: total };
   }
-  var lastTotal = null;
   function upd() {
     var s = st(), basic = s.key === "basic";
     adMaps.disabled = basic; if (basic) adMaps.checked = false; adMaps.closest(".addon").classList.toggle("disabled", basic);
@@ -322,23 +333,23 @@
     var L = "<div><dt>Map</dt><dd>" + esc(R.name) + " 2028</dd></div><div><dt>" + esc(s.tier) + "</dt><dd>" + money(s.per) + "/yr</dd></div>";
     if (s.years > 1) L += "<div><dt>" + s.years + "-year commitment</dt><dd>save " + Math.round(s.d * 100) + "%</dd></div>";
     $("#rLines").innerHTML = L;
-    var el = $("#sumTotal");
-    if (hasG && !reduce && lastTotal !== null && lastTotal !== s.total) { var o = { v: lastTotal }; G.to(o, { v: s.total, duration: .5, ease: "power2.out", onUpdate: function () { el.textContent = money(o.v); } }); }
-    else el.textContent = money(s.total);
-    lastTotal = s.total;
-    $("#sumNote").innerHTML = s.years > 1 ? "Then <b>" + money(s.per) + "/yr</b> for years 2" + (s.years === 3 ? "–3" : "") + ", locked in" : "About <b>" + money2(s.total / 365) + " a day</b> to be on the wall all year";
+    $("#sumTotal").textContent = money(s.total);
+    $("#sumNote").innerHTML = s.years > 1 ? "Then <b>" + money(s.per) + "/yr</b> " + (s.years === 3 ? "in years 2 and 3" : "in year 2") + ", price locked in" : "About <b>$" + (s.total / 365).toFixed(2) + " a day</b> for a full year on the wall";
   }
-  function money2(n) { return "$" + n.toFixed(2); }
   $$("input[name=tier], input[name=yrs], .addons input").forEach(function (i) { i.addEventListener("change", upd); });
   upd();
 
+  function openModal(m, focusSel) {
+    lastFocus = document.activeElement;
+    m.classList.add("open"); m.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
+    setTimeout(function () { var f = focusSel && $$(focusSel, m).filter(function (i) { return !i.value; })[0]; (f || $(".x", m)).focus(); }, 80);
+  }
   var rModal = $("#rModal");
   $("#reserveBtn").addEventListener("click", function () {
-    var s = st(); lastFocus = document.activeElement;
-    $("#rmSum").textContent = s.tier + " · " + money(s.total) + " first year" + (s.years > 1 ? " · " + s.years + "-year commitment (save " + Math.round(s.d * 100) + "%)" : "") + (s.adds.length ? " · incl. " + s.adds.map(function (a) { return a[0]; }).join(", ") : "");
+    var s = st();
+    $("#rmSum").textContent = s.tier + " · " + money(s.total) + " first year" + (s.years > 1 ? " · " + s.years + "-year commitment (save " + Math.round(s.d * 100) + "%)" : "") + (s.adds.length ? " · incl. " + s.adds.join(", ") : "");
     $(".rm__form", rModal).hidden = false; $(".rm__ok", rModal).hidden = true;
-    rModal.classList.add("open"); rModal.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
-    setTimeout(function () { var f = $$("#reserveForm input").filter(function (i) { return !i.value; })[0]; (f || $("#reserveForm button")).focus(); }, 80);
+    openModal(rModal, "#reserveForm input");
   });
   function valid(form) {
     var ok = true;
@@ -349,38 +360,65 @@
   $("#leadForm").addEventListener("submit", function (e) { e.preventDefault(); if (!valid(this)) return; $(".form__ok", this).hidden = false; });
   $$("[data-interest]").forEach(function (a) { a.addEventListener("click", function () { var s = $("#leadInterest"); $$("option", s).forEach(function (o) { if (o.textContent === a.dataset.interest) s.value = o.value; }); }); });
 
-  /* ================= Directory ================= */
-  var dItems = $$("#dList li"), dNone = $("#dNone"), dList = $("#dList"), dMore = null;
-  dItems.forEach(function (li) { li.dataset.t = li.textContent; });
-  if (dItems.length > 40) {
-    dList.classList.add("collapsed");
-    dMore = document.createElement("button"); dMore.type = "button"; dMore.className = "btn btn--line dmore";
-    dMore.textContent = "Show all " + dItems.length + " participants";
-    dMore.addEventListener("click", function () { dList.classList.remove("collapsed"); dMore.hidden = true; if (ST) ST.refresh(); });
-    dList.after(dMore);
-  }
-  $("#dFind").addEventListener("input", function () {
-    var q = this.value.trim().toLowerCase(), n = 0;
-    if (q && dMore) { dList.classList.remove("collapsed"); dMore.hidden = true; }
-    dItems.forEach(function (li) {
-      var t = li.dataset.t, i = t.toLowerCase().indexOf(q), m = !q || i > -1;
-      li.classList.toggle("hide", !m); if (m) n++;
-      li.innerHTML = q && i > -1 ? esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length)) : esc(t);
-    });
-    dNone.hidden = n > 0;
+  /* ================= Schedule a call ================= */
+  var sModal = $("#sModal"), sDays = $("#sDays"), sTimes = $("#sTimes"), pick = { d: null, t: null };
+  (function buildDays() {
+    var d = new Date(), out = [], names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    while (out.length < 5) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) out.push(names[d.getDay()] + "|" + mon[d.getMonth()] + " " + d.getDate()); }
+    sDays.innerHTML = out.map(function (x, i) { var p = x.split("|"); return '<button type="button" class="slot" role="radio" aria-checked="false" data-v="' + p[0] + ", " + p[1] + '">' + p[0] + "<small>" + p[1] + "</small></button>"; }).join("");
+    sTimes.innerHTML = ["9:00 am", "10:30 am", "1:00 pm", "2:30 pm", "4:00 pm"].map(function (t) { return '<button type="button" class="slot" role="radio" aria-checked="false" data-v="' + t + '">' + t + "</button>"; }).join("");
+  })();
+  function choose(wrap, key, e) { var b = e.target.closest(".slot"); if (!b) return; $$(".slot", wrap).forEach(function (x) { x.setAttribute("aria-checked", x === b); }); pick[key] = b.dataset.v; }
+  sDays.addEventListener("click", function (e) { choose(sDays, "d", e); });
+  sTimes.addEventListener("click", function (e) { choose(sTimes, "t", e); });
+  $$("[data-schedule]").forEach(function (b) { b.addEventListener("click", function () { $(".sm__form", sModal).hidden = false; $(".sm__ok", sModal).hidden = true; openModal(sModal); }); });
+  $("#scheduleForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!pick.d || !pick.t) { toast("Please pick a day and a time"); return; }
+    if (!valid(this)) return;
+    $("#sOkTxt").textContent = pick.d + " at " + pick.t + " Pacific Time. A calendar invite is on its way to " + this.email.value + ".";
+    $(".sm__form", sModal).hidden = true; $(".sm__ok", sModal).hidden = false;
   });
 
-  /* ================= Buy / preview ================= */
-  $("#buyBtn").addEventListener("click", function () { toast("Prototype: this adds the 2027 " + R.name + " poster to the cart"); });
-  $("#previewBtn").addEventListener("click", function (e) { e.preventDefault(); toast("The 2028 " + R.name + " preview will be posted here in January"); });
-
-  /* ================= Sticky ================= */
-  var sticky = $("#sticky");
-  function stickyCheck() {
-    var vh = window.innerHeight, past = hero.getBoundingClientRect().bottom < 0;
-    var avoid = ["#packages", "#contact", "#explore"].some(function (s) { var r = $(s).getBoundingClientRect(); return r.top < vh * .75 && r.bottom > vh * .25; });
-    sticky.classList.toggle("show", past && !avoid && !sheet.classList.contains("open"));
+  /* ================= Company directory ================= */
+  var D = R.dir || [], dGrid = $("#dGrid"), dFind = $("#dFind"), dCount = $("#dCount"), dNone = $("#dNone"), dMore = $("#dMore"), ind = "", limit = 12;
+  function hl(text, q) { if (!q) return esc(text); var i = text.toLowerCase().indexOf(q); return i < 0 ? esc(text) : esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length)); }
+  function initials(n) { return n.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); }
+  function renderDir() {
+    var q = dFind.value.trim().toLowerCase();
+    var res = D.filter(function (c) {
+      if (ind && c.ind !== ind) return false;
+      if (!q) return true;
+      return (c.name + " " + c.ind + " " + c.tags.join(" ")).toLowerCase().indexOf(q) > -1;
+    });
+    var shown = (q || ind) ? res : res.slice(0, limit);
+    dGrid.innerHTML = shown.map(function (c) {
+      return '<article class="dc' + (c.profile ? " dc--pro" : "") + '">' +
+        '<div class="dc__top">' + (c.logo ? '<img class="dc__logo" src="../images/' + c.logo + '" alt="" loading="lazy">' : '<span class="dc__ini" aria-hidden="true">' + esc(initials(c.name)) + "</span>") +
+        '<div><div class="dc__name">' + hl(c.name, q) + "</div>" + (c.ind ? '<span class="dc__ind">' + esc(c.ind) + "</span>" : "") + "</div></div>" +
+        (c.tags.length ? '<div class="dc__tags">' + c.tags.map(function (t) { return "<span>" + hl(t, q) + "</span>"; }).join("") + "</div>" : "") +
+        '<div class="dc__row">' + (c.profile ? '<span class="dc__badge">Expanded Profile</span><button class="btn btn--cta btn--sm" type="button" data-prof="' + c.spot + '">View profile</button>'
+          : c.spot !== null && c.spot !== undefined ? '<button class="btn btn--line btn--sm" type="button" data-onmap="' + c.spot + '">Show on map</button>' + (c.url ? '<a class="btn btn--line btn--sm" href="' + esc(c.url) + '" target="_blank" rel="noopener">Website ↗</a>' : "")
+          : '<span class="dc__badge" style="color:var(--mute)">On the map</span>') + "</div></article>";
+    }).join("");
+    dCount.textContent = res.length + (res.length === 1 ? " company" : " companies");
+    dNone.hidden = res.length > 0;
+    dMore.parentNode.hidden = !!(q || ind) || res.length <= limit;
+    dMore.textContent = "Show all " + res.length + " companies";
   }
-  onScroll();
-  window.addEventListener("load", function () { if (ST) ST.refresh(); if (S.s === 1 && tip.hidden) fit(); });
+  dFind.addEventListener("input", renderDir);
+  $("#dChips").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    ind = b.dataset.ind; $$("#dChips button").forEach(function (x) { x.classList.toggle("is-on", x === b); }); renderDir();
+  });
+  dMore.addEventListener("click", function () { limit = 9999; renderDir(); });
+  dGrid.addEventListener("click", function (e) {
+    var p = e.target.closest("[data-prof]"); if (p) { openSpot(+p.dataset.prof); return; }
+    var m = e.target.closest("[data-onmap]"); if (m) { $("#explore").scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); setTimeout(function () { focusSpot(+m.dataset.onmap); }, reduce ? 0 : 650); }
+  });
+  renderDir();
+
+  /* ================= Buy / preview ================= */
+  $$("[data-buy]").forEach(function (b) { b.addEventListener("click", function () { toast("Prototype: “" + b.dataset.buy + "” would be added to the cart"); }); });
+  $("#previewBtn").addEventListener("click", function (e) { e.preventDefault(); toast("The 2028 " + R.name + " preview will be posted here in January"); });
 })();
