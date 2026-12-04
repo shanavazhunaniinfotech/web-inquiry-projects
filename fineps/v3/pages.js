@@ -23,8 +23,19 @@
   const grid = list => `<div class="gg">${list.map(gcard).join('')}</div>`;
 
   /* ---------- collection pages ---------- */
+  const tapeRow = p => {
+    const m = MK[p.id] || {}, it = pItems(p), cm = FPS.comingFor(p), inStock = !p.soon && it.length;
+    const widths = (inStock ? it : cm).map(i => fmtSize(i.s));
+    const sizes = widths.length ? `${widths.length} ${widths.length > 1 ? 'widths' : 'width'}${cm.length && !inStock ? ' coming' : ''}: ${widths.length > 4 ? widths[0] + ' – ' + widths[widths.length - 1] : widths.join(', ')}` : (p.opts ? p.opts : 'Widths in inches or mm on request');
+    const price = inStock ? `<small>Starting at</small><b>${money(pFrom(p))}</b><small>per roll</small>` : cm.length ? `<b class="tr__s">Arriving soon</b><small>Price coming soon</small>` : `<b class="tr__s">On request</b><small>We'll quote quickly</small>`;
+    return `<article class="tr"><a class="tr__m" href="${purl(p.id)}">${visual(p)}</a><div class="tr__b">${m.pfx ? `<small class="tr__pn">Part number: ${m.pfx}</small>` : ''}<h3><a href="${purl(p.id)}">${p.n}</a>${p.isNew || cm.length ? ' <span class="new">New</span>' : ''}</h3><p>${m.d || p.d || 'Available on request. Tell us the width and quantity and we\'ll send availability and pricing.'}</p>
+      <ul class="tr__k">${m.temp ? `<li>${icon('thermo')}${m.temp}</li>` : ''}<li>${icon('ruler')}${sizes}</li>${m.yd ? `<li>${icon('box')}${m.yd} yd rolls</li>` : ''}</ul></div>
+      <div class="tr__p">${price}${inStock ? `<a class="bt bt--green bt--sm" href="${purl(p.id)}">Choose width</a>` : `<a class="bt bt--line bt--sm" href="${purl(p.id)}">${cm.length ? 'See sizes' : 'Details'}</a><button class="tl" data-quote="${esc(p.n)}" data-vis="${p.img || p.ill}">Request a quote</button>`}</div></article>`;
+  };
+  const TAPE_GROUPS = [['Polyester Tapes', ['pet', 'blue', 'red'], 'polyester'], ['Paper Masking Tapes', ['paper', 'paper-blue', 'paper-orange', 'hpaper']], ['Glass Cloth Tape', ['glass']], ['Polyimide Tape', ['polyimide']], ['Specialty Tapes', ['vinyl', 'clear', 'sand', 'ptfe', 'copper']]];
   function collection() {
-    const C = CATS[key], list = PRODUCTS.filter(p => p.line === key);
+    const C = CATS[key], list = key === 'polyester' ? ['pet', 'blue', 'red'].map(i => PBY[i]) : PRODUCTS.filter(p => p.line === key);
+    if (key === 'masking' || key === 'polyester') return tapeCollection(C, list);
     const hasStock = list.some(p => !p.soon), hasReq = list.some(p => p.soon);
     let filter = 'all';
     const tapeTable = key !== 'masking' ? '' : `<details class="cmp"><summary><span>${icon('grid')}Compare masking tapes</span><small>Temperature, adhesive, roll length and widths side by side</small>${icon('chev', 'ic chev')}</summary><div class="cmp__wrap"><table class="cmp__t" id="cmpT"></table></div></details>`;
@@ -41,6 +52,27 @@
     if (cf) cf.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; $$('button', cf).forEach(x => x.setAttribute('aria-selected', x === b)); $('#cg').innerHTML = grid(list.filter(p => filter === 'all' || String(+!!p.soon) === filter)); });
     const cmp = () => { const t = $('#cmpT'); if (!t) return; t.innerHTML = `<thead><tr><th>Tape</th><th>Temperature</th><th>Best for</th><th>Adhesive</th><th>Roll length</th><th>Widths (${FPS.UNIT === 'mm' ? 'mm' : 'in'})</th><th>From</th></tr></thead><tbody>` + list.map(p => { const m = MK[p.id], it = pItems(p); return `<tr><td><a href="${purl(p.id)}">${visual(p)}${p.n}</a></td>${m.soon ? '<td colspan="5" class="m">On request</td>' : `<td>${m.temp}</td><td>${m.best || ''}</td><td>${m.adh}</td><td>${fmtYd(m.yd)}</td><td>${it.map(x => fmtSize(x.s).replace(' mm', '')).join(', ')}</td>`}<td>${m.soon ? `<button class="tl" data-quote="${esc(p.n)}">Quote</button>` : '<b>' + money(pFrom(p)) + '</b>'}</td></tr>`; }).join('') + '</tbody>'; };
     cmp(); FPS.onUnit(cmp);
+  }
+
+  function tapeCollection(C, list) {
+    const poly = key === 'polyester';
+    let sort = 'pos';
+    const sorted = () => sort === 'pos' ? list : list.slice().sort((a, b) => sort === 'name' ? a.n.localeCompare(b.n) : (pFrom(a) || 1e9) - (pFrom(b) || 1e9));
+    const body = () => poly ? `<div class="trl">${sorted().map(tapeRow).join('')}</div>`
+      : TAPE_GROUPS.map(([h, ids, sub]) => `<div class="trg"><div class="grp__h"><h2>${h}</h2>${sub ? `<a class="tl" href="${CATS[sub].page}">View ${h.toLowerCase()} page ${icon('arrow')}</a>` : ''}</div><div class="trl">${ids.map(i => tapeRow(PBY[i])).join('')}</div></div>`).join('');
+    $('#pg').innerHTML = `<section class="phd"><div class="w">${crumbs(poly ? [[CATS.masking.n, CATS.masking.page], [C.n]] : [[C.n]])}<div class="phd__g"><div><h1>${C.n}</h1><p>${C.d}</p><p class="phd__n">${list.length} products</p></div><div class="phd__v"><img src="${im(C.img)}" alt=""></div></div></div></section>
+      <section class="sec sec--top"><div class="w">
+        <div class="trbar">${poly ? '' : `<nav class="trnav" aria-label="Tape types">${TAPE_GROUPS.map(([h, , sub]) => `<a href="${sub ? CATS[sub].page : '#' + slug(h)}">${h}</a>`).join('')}</nav>`}${poly ? `<span>${list.length} items</span><label class="trsort">Sort by <span class="sel"><select id="trSort"><option value="pos">Position</option><option value="name">Product name</option><option value="price">Price</option></select></span></label>` : ''}</div>
+        <div id="trBody">${body()}</div>
+        ${poly ? '' : `<details class="cmp"><summary><span>${icon('grid')}Compare masking tapes</span><small>Temperature, adhesive, roll length and widths side by side</small>${icon('chev', 'ic chev')}</summary><div class="cmp__wrap"><table class="cmp__t" id="cmpT"></table></div></details>`}
+        ${bulkBox(C.n)}
+      </div></section>
+      <section class="sec sec--soft"><div class="w"><div class="sh"><div><p class="ey">Keep shopping</p><h2 class="h2">Other categories</h2></div><a class="tl" href="${B}shop/">Shop all products ${icon('arrow')}</a></div>
+      <div class="oc">${ORDER.filter(k => k !== 'masking').map(k => `<a class="oc__i" href="${CATS[k].page}"><span>${CATS[k].img ? `<img src="${im(CATS[k].img)}" alt="">` : ILL[CATS[k].ill]}</span><b>${CATS[k].n}</b>${icon('arrow')}</a>`).join('')}</div></div></section>`;
+    $$('.trg').forEach((g, i) => g.id = slug(TAPE_GROUPS[i][0]));
+    const so = $('#trSort'); if (so) so.addEventListener('change', () => { sort = so.value; $('#trBody').innerHTML = body(); });
+    const cmp = () => { const t = $('#cmpT'); if (!t) return; t.innerHTML = `<thead><tr><th>Tape</th><th>Temperature</th><th>Best for</th><th>Adhesive</th><th>Roll length</th><th>Widths (${FPS.UNIT === 'mm' ? 'mm' : 'in'})</th><th>From</th></tr></thead><tbody>` + list.map(p => { const m = MK[p.id], it = pItems(p), cm = FPS.comingFor(p); return `<tr><td><a href="${purl(p.id)}">${visual(p)}${p.n}</a></td>${m.temp ? `<td>${m.temp}</td><td>${m.best || ''}</td><td>${m.adh || ''}</td><td>${m.yd ? fmtYd(m.yd) : ''}</td><td>${(it.length ? it : cm).map(x => fmtSize(x.s).replace(' mm', '')).join(', ') || '—'}</td>` : '<td colspan="5" class="m">On request</td>'}<td>${it.length ? '<b>' + money(pFrom(p)) + '</b>' : cm.length ? 'Arriving soon' : `<button class="tl" data-quote="${esc(p.n)}">Quote</button>`}</td></tr>`; }).join('') + '</tbody>'; };
+    cmp(); FPS.onUnit(() => { cmp(); $('#trBody').innerHTML = body(); });
   }
 
   /* ---------- shop all ---------- */
@@ -111,14 +143,15 @@
           <div class="buy__row"><div class="fld"><span class="fld__l">Quantity</span><div class="qty"><button type="button" data-st="-1" aria-label="Less">${icon('minus')}</button><input id="pdQ" type="number" min="1" value="${st.q}" aria-label="Quantity"><button type="button" data-st="1" aria-label="More">${icon('plus')}</button></div></div>
           ${x.a ? `<button class="bt bt--green bt--lg" data-add="${x.h}" data-qty="${st.q}" data-variant="${esc(st.v)}">${icon('cart')}Add to cart · ${money(x.p * st.q)}</button>` : `<button class="bt bt--dark bt--lg" data-quote="${esc(p.n)}" data-size="${esc(fmtSize(x.s))}" data-vis="${imgFor(x)}" data-note="Out of stock — we'll confirm availability">${icon('chat')}Contact us for this size</button>`}</div>`}`;
       }
-      const temp = m && !m.soon ? `<div class="tempx">${icon('thermo')}<span><b>Temperature range: ${m.temp}</b><small>${m.tnote}</small></span></div>` : '';
+      const tm = m && m.temp ? m : p.temp ? p : null;
+      const temp = tm ? `<div class="tempx">${icon('thermo')}<span><b>Temperature range: ${tm.temp}</b><small>${tm.tnote || ''}</small></span></div>` : '';
       $('#pd').innerHTML = `${gal}<div class="pd__i">${p.soon ? '<span class="req-b">Available on request</span>' : p.isNew ? '<span class="new">New</span>' : ''}<p class="pd__k">${C.n}</p><h1>${p.n}</h1><p class="pd__d">${desc}</p>${temp}
         <div class="pd__buy">${buy}</div>
         <ul class="pd__ok"><li>${icon('truck')}Ships to all 50 states</li><li>${icon('return')}30-day returns</li><li>${icon('lock')}Secure checkout</li></ul>
         ${bulkBox(p.n)}</div>`;
       // details below
-      const spec = fi.spec || (p.opts ? [['Thickness options', p.opts]] : []);
-      const uses = fi.uses || (m && m.uses) || [];
+      const spec = p.spec || fi.spec || (p.opts ? [['Thickness options', p.opts]] : []);
+      const uses = p.uses || fi.uses || (m && m.uses) || [];
       const chart = items.length > 1 ? `<div class="pdx__c"><div class="pdx__h"><h2>Sizes &amp; prices</h2>${items.some(i => i.s) ? ut() : ''}</div><div class="tw"><table class="tbl"><thead><tr><th>${fi.lbl || 'Size'}</th>${items.some(i => i.k && i.k !== 'Single roll') || p.fam === 'netting' ? '<th>Roll / length</th>' : ''}${p.fam === 'netting' ? '<th>Colour</th><th>Part no.</th>' : ''}${p.fam === 'dots' || p.id === 'high-temp-paper-discs' ? '<th>Per roll</th>' : ''}${items.some(i => pnOf(i)) ? '<th>Part no.</th>' : ''}<th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${items.map(i => { const n2 = p.fam === 'netting' && netInfo(i.s); return `<tr><td><b>${i.s ? fmtSize(i.s) : short(i)}</b></td>${items.some(j => j.k && j.k !== 'Single roll') || p.fam === 'netting' ? `<td>${n2 ? ftLen(n2[3]) : fmtLen(i.k) + (i.k === '15 lb roll' && FPS.splFt(i.s) ? ' · ≈' + FPS.splFt(i.s).toLocaleString() + ' ft' : '')}</td>` : ''}${p.fam === 'netting' ? `<td>${n2 ? n2[2] : ''}</td><td>${n2 ? n2[1] : ''}</td>` : ''}${p.fam === 'dots' || p.id === 'high-temp-paper-discs' ? `<td>${dotsCount(i).replace(' / roll', '')}</td>` : ''}${items.some(j => pnOf(j)) ? `<td>${pnOf(i) || '—'}</td>` : ''}<td>${i.coming ? '<span class="m">Coming soon</span>' : money(i.p)}</td><td>${i.a ? '<span class="stk"><i></i>In stock</span>' : `<span class="stk stk--o"><i></i>${i.coming ? 'Arriving soon' : i.way ? 'Out · arriving' : 'Out'}</span>`}</td><td>${i.a ? `<button class="add" data-add="${i.h}" data-variant="${esc((i.v || [])[0] || '')}">${icon('plus')}Add</button>` : `<button class="add add--q" data-quote="${esc(p.n)}" data-size="${esc(fmtSize(i.s))}">Contact</button>`}</td></tr>`; }).join('')}</tbody></table></div></div>` : '';
       $('#pdx').innerHTML = `<div class="pdx__g"><div class="pdx__c"><h2>Specifications</h2>${spec.length ? `<table class="tbl tbl--spec"><tbody>${spec.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>` : '<p>Specifications available on request — we\'ll send the data sheet with your quote.</p>'}</div>
         <div class="pdx__c"><h2>Common uses</h2>${uses.length ? `<ul class="uses2">${uses.map(u => `<li>${icon('check')}${u}</li>`).join('')}</ul>` : '<p>Tell us your application and we\'ll confirm this is the right product.</p>'}<h2 style="margin-top:28px">Shipping &amp; returns</h2><p>Free Standard Shipping (5–8 business days) on orders of $50 or more, or Expedited (2–4 days) priced by zone and order weight. Returns within 30 days with an RGA number (custom items can't be returned). <a class="tl" href="${B}help/#shipping">Details</a></p></div></div>${chart}`;
