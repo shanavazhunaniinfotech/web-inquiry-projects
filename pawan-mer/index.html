@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Watch Finder · We Are Watches</title>
+  <meta name="description" content="Feature demo for We Are Watches: a watch discovery finder with filters and compare, that switches from recommendations to a shop later.">
+  <meta name="theme-color" content="#12100f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="p1">
+  <div class="phasebar" role="group" aria-label="Choose phase">
+    <span class="phasebar__k">FEATURE DEMO</span>
+    <div class="switch">
+      <button type="button" data-phase="1" aria-pressed="true">Phase 1 · Discover<small>now</small></button>
+      <button type="button" data-phase="2" aria-pressed="false">Phase 2 · Shop<small>later</small></button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="wrap">
+      <p class="brand">WE ARE WATCHES</p>
+      <h1>Find the watch that <em>fits your wrist, and your budget.</em></h1>
+      <p class="lede" id="lede">Filter by budget in rupees, movement, size and style. Compare up to three side by side, and watch our review before you decide.</p>
+      <div class="explain">
+        <p class="p1only"><b>Phase 1, today:</b> a discovery platform. Every watch has its review video and a "Check price" button. Those can be partner links, so the site can earn before you sell anything.</p>
+        <p class="p2only"><b>Phase 2, later:</b> the same pages become a shop. "Check price" turns into "Add to bag". Nothing is rebuilt, because every watch is already a Shopify product.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="finder" aria-label="Watch finder">
+      <aside class="filters" id="filters">
+        <div class="fhead"><b>Filters</b><button type="button" class="link" id="reset">Clear all</button></div>
+        <fieldset><legend>Budget</legend><div class="chips" data-key="budget"></div></fieldset>
+        <fieldset><legend>Movement</legend><div class="chips" data-key="move"></div></fieldset>
+        <fieldset><legend>Style</legend><div class="chips" data-key="style"></div></fieldset>
+        <fieldset><legend>Case size <output id="sizeOut">up to 46 mm</output></legend><input type="range" id="size" min="34" max="46" step="1" value="46" aria-label="Maximum case size in millimetres"></fieldset>
+        <button type="button" class="btn done" id="doneFilters">Show watches</button>
+        <p class="fnote">Each filter is a Shopify product field (metafield), so you add a watch once and it appears in the right filters automatically.</p>
+      </aside>
+
+      <div class="results">
+        <div class="rbar">
+          <p id="count" aria-live="polite"></p>
+          <label class="sort">Sort <select id="sort"><option value="pick">Our picks first</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="size">Case size</option></select></label>
+          <button type="button" class="btn btn--ghost mobile-filters" id="openFilters">Filters</button>
+        </div>
+        <div class="grid" id="grid"></div>
+        <p class="empty" id="empty" hidden>No watches match. Try a bigger budget or clear a filter.</p>
+      </div>
+    </section>
+
+    <section class="how">
+      <h2>How this works on Shopify</h2>
+      <div class="how__grid">
+        <article><b>Theme:</b> Shopify's free Dawn theme is the base. The look, the finder, the compare and the review panel are custom-built on top, so it doesn't look like a template.</article>
+        <article><b>Watches:</b> each watch is a product with fields for price, movement, size and style. In Phase 1 they're simply "not for sale".</article>
+        <article><b>Videos:</b> paste a YouTube link into a watch, and its review appears on that watch's page and in the finder.</article>
+        <article><b>Phase 2:</b> turn on selling for the watches you stock. Prices, bag and checkout appear on the pages that already rank on Google.</article>
+      </div>
+    </section>
+  </main>
+
+  <div class="tray" id="tray" hidden>
+    <div class="wrap tray__in">
+      <div class="tray__list" id="trayList"></div>
+      <button type="button" class="btn" id="compareBtn">Compare</button>
+      <button type="button" class="link" id="trayClear">Clear</button>
+    </div>
+  </div>
+
+  <dialog id="cmp" aria-labelledby="cmpTitle">
+    <div class="dlg">
+      <div class="dlg__head"><h3 id="cmpTitle">Side by side</h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+      <div class="cmpwrap"><table id="cmpTable"></table></div>
+    </div>
+  </dialog>
+
+  <dialog id="vid" aria-labelledby="vidTitle">
+    <div class="dlg dlg--vid">
+      <div class="dlg__head"><h3 id="vidTitle"></h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+      <div class="vidbox"><span>▶</span><p>Your YouTube review of this watch plays here.<br><small>Paste the video link into the watch in Shopify and it shows up automatically.</small></p></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <footer class="wrap foot">Feature demo made for Pawan by Riyaz Lohiya · December 2026 · Watches and prices are illustrative samples, not live prices · Dials are drawn illustrations, not brand photos</footer>
+  <script src="script.js"></script>
+</body>
+</html>

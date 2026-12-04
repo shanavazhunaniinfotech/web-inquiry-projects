@@ -28,57 +28,11 @@
   burger.addEventListener('click', function () { setMenu(mobileNav.hidden); });
   $$('a', mobileNav).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
 
-  /* ---------- Reveal on scroll ---------- */
+  /* ---------- Reveal on scroll (maps to Wix entrance animations) ---------- */
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
   }, { threshold: 0.15 });
   $$('.reveal').forEach(function (el, i) { el.style.transitionDelay = ((i % 4) * 80) + 'ms'; io.observe(el); });
-
-  /* ---------- Count-up ---------- */
-  var countIO = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      var el = e.target, end = +el.dataset.count, start = null;
-      (function tick(t) {
-        if (!start) start = t;
-        var p = Math.min((t - start) / 1400, 1);
-        el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(tick);
-      })(performance.now());
-      countIO.unobserve(el);
-    });
-  }, { threshold: 0.6 });
-  $$('[data-count]').forEach(function (el) { countIO.observe(el); });
-
-  /* ---------- Services: preview image follows hovered row ---------- */
-  var preview = $('#svcPreview');
-  if (preview) {
-    $$('.svc-row[data-img]').forEach(function (row) {
-      row.addEventListener('mouseenter', function () {
-        var src = row.dataset.img;
-        if (preview.getAttribute('src') === src) return;
-        preview.classList.add('swap');
-        setTimeout(function () { preview.src = src; preview.classList.remove('swap'); }, 220);
-      });
-    });
-  }
-
-  /* ---------- Capacity planner ---------- */
-  var range = $('#lbs');
-  if (range) {
-    var LBS_PER_TRAY = 17.5, TRAYS_PER_CYCLE = 24 * 40, CYCLES_PER_DAY = 3;
-    var update = function () {
-      var lbs = +range.value, trays = Math.ceil(lbs / LBS_PER_TRAY);
-      var cycles = Math.max(1, Math.ceil(trays / TRAYS_PER_CYCLE)), days = Math.ceil(cycles / CYCLES_PER_DAY);
-      $('#lbsOut').textContent = lbs.toLocaleString() + ' lbs';
-      $('#rTrays').textContent = trays.toLocaleString();
-      $('#rCycles').textContent = cycles;
-      $('#rReady').textContent = days <= 1 ? 'Next day' : 'In ' + days + ' days';
-      range.style.setProperty('--p', ((lbs - range.min) / (range.max - range.min) * 100) + '%');
-    };
-    range.addEventListener('input', update);
-    update();
-  }
 
   /* ---------- Partners tabs ---------- */
   var tabs = $$('.tab'), panes = $$('.pane'), inkBar = $('.tabs__ink');
@@ -104,40 +58,6 @@
     initInk();
   }
 
-  /* ---------- Science: fresh vs dried compare slider ---------- */
-  var compare = $('#compare'), meter = $('.meter');
-  if (compare && meter) {
-    var cr = $('.compare__range', compare);
-    var FRESH = { life: 'Days', store: 'Refrigerated', ship: 'Heavy' };
-    var DRIED = { life: 'Months', store: 'Pantry-stable', ship: 'Up to 90% lighter' };
-    var setPos = function (pos) {
-      compare.style.setProperty('--pos', pos + '%');
-      cr.value = pos;
-      var water = Math.round(Math.min(90, Math.max(10, pos))); // handle right = fresh (~90% water), left = dried (<10%)
-      meter.style.setProperty('--water', water);
-      $('#sciPct').textContent = water <= 12 ? '<10%' : '~' + water + '%';
-      var dried = pos < 50, s = dried ? DRIED : FRESH;
-      meter.dataset.state = dried ? 'dried' : 'fresh';
-      $('#sciLife').textContent = s.life;
-      $('#sciStore').textContent = s.store;
-      $('#sciShip').textContent = s.ship;
-    };
-    var animTo = function (target, ms) {
-      var from = +cr.value, t0 = null;
-      (function step(t) {
-        if (!t0) t0 = t;
-        var p = Math.min((t - t0) / ms, 1), e = 1 - Math.pow(1 - p, 3);
-        setPos(from + (target - from) * e);
-        if (p < 1 && !compare.dataset.touched) requestAnimationFrame(step);
-      })(performance.now());
-    };
-    cr.addEventListener('input', function () { compare.dataset.touched = '1'; setPos(+cr.value); });
-    setPos(92);
-    new IntersectionObserver(function (en, obs) {
-      if (en[0].isIntersecting) { obs.disconnect(); setTimeout(function () { if (!compare.dataset.touched) animTo(8, 1800); }, 700); }
-    }, { threshold: 0.5 }).observe(compare);
-  }
-
   /* ---------- Quote builder (side cart) ---------- */
   var SERVICES = {
     dehydration: { name: 'Commercial air-drying', note: 'Dried to your exact moisture spec', img: IMG + 'facility-tunnel.jpg', pairs: ['vacuum', 'milling', 'slicing'] },
@@ -149,7 +69,7 @@
     retail:      { name: 'Retail bagging & labeling', note: 'Weighed, bagged & labeled', img: IMG + 'currants.jpg', pairs: ['pallet', 'vacuum'] },
     pallet:      { name: 'Boxing & palletizing', note: 'Wrapped and ready to ship', img: IMG + 'facility-dryer.jpg', pairs: ['retail', 'vacuum'] }
   };
-  var ORDER = Object.keys(SERVICES), GOAL = 3, cart = [];
+  var ORDER = Object.keys(SERVICES), cart = [];
   try { cart = JSON.parse(localStorage.getItem('ecd-quote-v2') || '[]').filter(function (k) { return SERVICES[k]; }); } catch (e) { cart = []; }
 
   var itemsEl = $('#cartItems'), emptyEl = $('#cartEmpty'), upsellEl = $('#upsellList'), upsellWrap = $('#cartUpsell');
@@ -188,12 +108,6 @@
       return '<div class="upsell__card"><img src="' + s.img + '" alt=""><div><b>' + s.name + '</b><span>' + s.note + '</span>' +
         '<button data-add="' + k + '">+ Add</button></div></div>';
     }).join('');
-
-    var left = Math.max(0, GOAL - cart.length);
-    $('#progressText').innerHTML = left
-      ? 'Add <b>' + left + ' more</b> service' + (left > 1 ? 's' : '') + ' for a complete <b>seed-to-sale plan</b>'
-      : '✓ You’ve built a complete <b>seed-to-sale plan</b>';
-    $('#progressFill').style.width = Math.min(100, cart.length / GOAL * 100) + '%';
 
     $$('[data-add]').forEach(function (b) {
       if (b.closest('.cart')) return;
@@ -239,7 +153,7 @@
   /* ---------- Reviews slider ---------- */
   var track = $('#reviewsTrack');
   if (track) {
-    var bar = $('#reviewsBar'), prevB = $('[data-rnav="-1"]'), nextB = $('[data-rnav="1"]'), cursor = $('.drag-cursor');
+    var bar = $('#reviewsBar'), prevB = $('[data-rnav="-1"]'), nextB = $('[data-rnav="1"]');
     var syncBar = function () {
       var max = track.scrollWidth - track.clientWidth, ratio = track.clientWidth / track.scrollWidth;
       var p = max > 0 ? track.scrollLeft / max : 0;
@@ -259,32 +173,19 @@
       if (e.key === 'ArrowLeft') track.scrollBy({ left: -step(), behavior: 'smooth' });
     });
 
-    var dragging = false, moved = false, startX = 0, startL = 0, lastX = 0, vel = 0, raf;
+    var dragging = false, moved = false, startX = 0, startL = 0;
     track.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse') return;
-      dragging = true; moved = false; startX = lastX = e.clientX; startL = track.scrollLeft; vel = 0;
-      cancelAnimationFrame(raf); track.classList.add('is-dragging'); cursor.classList.add('down');
+      dragging = true; moved = false; startX = e.clientX; startL = track.scrollLeft; track.classList.add('is-dragging');
     });
     window.addEventListener('pointermove', function (e) {
-      cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px';
       if (!dragging) return;
       var dx = e.clientX - startX;
       if (Math.abs(dx) > 4) moved = true;
-      vel = e.clientX - lastX; lastX = e.clientX;
       track.scrollLeft = startL - dx;
     });
-    window.addEventListener('pointerup', function () {
-      if (!dragging) return;
-      dragging = false; cursor.classList.remove('down');
-      var v = vel * 1.6;
-      (function glide() {
-        if (Math.abs(v) < 0.6) { track.classList.remove('is-dragging'); return; }
-        track.scrollLeft -= v; v *= 0.92; raf = requestAnimationFrame(glide);
-      })();
-    });
+    window.addEventListener('pointerup', function () { if (dragging) { dragging = false; track.classList.remove('is-dragging'); } });
     track.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
-    track.addEventListener('mouseenter', function () { cursor.classList.add('show'); });
-    track.addEventListener('mouseleave', function () { cursor.classList.remove('show'); });
   }
 
   /* ---------- All reviews modal ---------- */
@@ -327,15 +228,6 @@
     if (!validate(this)) return;
     $('.form-success', this).hidden = false;
     cart = []; render();
-  });
-
-  var news = $('#newsForm');
-  news.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var f = news.email;
-    if (!/^\S+@\S+\.\S+$/.test(f.value)) { f.focus(); news.style.borderColor = '#f2b233'; return; }
-    news.classList.add('done'); f.value = '✓ You’re on the list'; f.disabled = true; news.style.borderColor = '';
-    $('button', news).disabled = true;
   });
 
   $('#year').textContent = new Date().getFullYear();

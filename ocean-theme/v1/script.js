@@ -144,14 +144,25 @@
   var ICON_3D = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   function primaryImg(p, w, h) { return D.img(p.photo, w, h, p.fp); }
   /* Media order mirrors a merchant's media list: main image, then video / 3D, then detail shots of mixed aspect ratios */
+  /* Gallery: the main shot, any video / 3D, then HD detail views of the same photo so every
+     product has at least 7 images. All images share one 4:5 shape so the grid fits cleanly. */
   function mediaList(p) {
     var list = [];
-    if (p.photo) list.push({ type: 'image', ratio: 0.8, src: function (w) { return D.img(p.photo, w, Math.round(w * 1.25), p.fp); }, alt: p.title });
-    (p.media || []).forEach(function (m) { list.push(m); });
-    if (p.photo) {
-      if (p.detail[0]) list.push({ type: 'image', ratio: 1.333, src: function (w) { return D.img(p.photo, w, Math.round(w * 0.75), p.detail[0]); }, alt: p.title + ', close-up' });
-      if (p.detail[1]) list.push({ type: 'image', ratio: 1, src: function (w) { return D.img(p.photo, w, w, p.detail[1]); }, alt: p.title + ', detail' });
-    }
+    if (!p.photo) { (p.media || []).forEach(function (m) { list.push(m); }); return list; }
+    var cl = function (v) { return Math.max(0.12, Math.min(0.88, v)); };
+    var f = p.fp || [0.5, 0.5, 1.2], z = f[2] || 1.2;
+    var views = [{ fp: f, alt: p.title }];
+    (p.detail || []).forEach(function (d, i) { views.push({ fp: d, alt: p.title + (i ? ', detail' : ', close-up') }); });
+    [[-0.12, -0.08, 1.6, 'upper detail'], [0.12, 0.1, 1.6, 'side detail'], [0, 0, 1.35, 'in focus'], [0, 0.14, 2, 'finish and texture'], [-0.1, 0.12, 2.2, 'texture close-up'], [0.1, -0.12, 2.2, 'setting close-up']].forEach(function (o) {
+      views.push({ fp: [cl(f[0] + o[0]), cl(f[1] + o[1]), +(z * o[2]).toFixed(2)], alt: p.title + ', ' + o[3] });
+    });
+    var media = p.media || [], target = 7;
+    if ((target + media.length) % 2 === 0) target = 8;
+    views = views.slice(0, target);
+    views.forEach(function (v, i) {
+      list.push({ type: 'image', ratio: 0.8, src: function (w) { return D.img(p.photo, w, Math.round(w * 1.25), v.fp); }, alt: v.alt });
+      if (i === 0) media.forEach(function (m) { list.push(m); });
+    });
     return list;
   }
   function mediaThumb(p, m, w) {
@@ -231,27 +242,98 @@
       ? '<span class="visually-hidden">Sale price</span><strong class="is-sale" data-money="' + p.price + '">' + money(p.price) + '</strong><span class="visually-hidden">Regular price</span><s data-money="' + p.compare + '">' + money(p.compare) + '</s>'
       : '<strong data-money="' + p.price + '">' + money(p.price) + '</strong>';
   }
-  /* Card idea: a jeweller's loupe. Hovering the image with a mouse shows a 2.5x round magnifier of the piece. */
+  /* Card v2 (2027): pick metal and size on the card, the photo follows the metal, and a full-width
+     "Add to bag" adds that exact variant and opens the cart drawer. Quick view and the loupe stay. */
+  var METAL_TINT = {
+    'yellow>white': 'saturate(.12) brightness(1.07) contrast(1.02)', 'yellow>rose': 'hue-rotate(-14deg) saturate(1.25)',
+    'white>yellow': 'sepia(.5) saturate(1.55) hue-rotate(-6deg) brightness(1.02)', 'white>rose': 'sepia(.4) saturate(1.45) hue-rotate(-28deg)',
+    'rose>yellow': 'hue-rotate(12deg) saturate(1.1)', 'rose>white': 'saturate(.12) brightness(1.06)'
+  };
+  function metalImg(p, metal, w, h) {
+    var mp = p.metalPhotos && p.metalPhotos[metal];
+    return mp ? D.img(mp, w, h, p.fp) : primaryImg(p, w, h);
+  }
+  function metalFilter(p, metal) {
+    if (p.metalPhotos && p.metalPhotos[metal]) return 'none';
+    return metal === p.metals[0] ? 'none' : (METAL_TINT[p.metals[0] + '>' + metal] || 'none');
+  }
+  function sizeLabel(s) { return s.charAt(0) === '$' ? money(+s.slice(1)) : s; }
+  function cardSel(p) {
+    var metal = p.metals[0];
+    var size = p.sizes.filter(function (s) { return variantState(p, metal, s) === 'available'; })[0] || p.sizes[0];
+    return { metal: metal, size: size };
+  }
+  function cardOptsHTML(p, sel) {
+    var h = '';
+    if (p.metals.length > 1) {
+      h += '<div class="card__opt"><div class="card__swatches card__swatches--pick" role="radiogroup" aria-label="Metal for ' + esc(p.title) + '">' + p.metals.map(function (m) {
+        var on = m === sel.metal;
+        return '<button type="button" class="cswatch' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-card-metal="' + m + '" style="--sw:' + D.METALS[m].hex + '" aria-label="' + D.METALS[m].label + '" title="' + D.METALS[m].label + '"></button>';
+      }).join('') + '</div><span class="card__metal-name" data-card-metal-name>' + D.METALS[sel.metal].label.replace('14k ', '') + '</span></div>';
+    } else if (p.metals.length === 1) {
+      h += '<div class="card__opt"><span class="card__swatches"><i style="--sw:' + D.METALS[p.metals[0]].hex + '"></i></span><span class="card__metal-name">' + D.METALS[p.metals[0]].label.replace('14k ', '') + '</span></div>';
+    }
+    if (p.sizes.length > 1 || (p.sizes.length === 1 && !p.giftWrap)) {
+      var lab = p.type === 'Rings' || p.type === 'Earrings' && !/ct$/.test(p.sizes[0]) ? 'Size' : /cm$/.test(p.sizes[0]) ? 'Length' : /ct$/.test(p.sizes[0]) ? 'Carat' : p.giftCard ? 'Amount' : 'Option';
+      h += '<div class="card__sizes" role="radiogroup" aria-label="' + lab + ' for ' + esc(p.title) + '"><span class="card__sizes-lab">' + lab + '</span>' + p.sizes.map(function (s) {
+        var st = variantState(p, sel.metal, s), on = s === sel.size;
+        return '<button type="button" class="csize' + (on ? ' is-on' : '') + (st !== 'available' ? ' is-out' : '') + '" role="radio" aria-checked="' + on + '" data-card-size="' + esc(s) + '"' + (st !== 'available' ? ' aria-disabled="true" title="' + (st === 'soldout' ? 'Sold out' : 'Unavailable in this metal') + '"' : '') + '>' + esc(sizeLabel(s)) + '</button>';
+      }).join('') + '</div>';
+    }
+    return h;
+  }
+  function cardATC(p, sel) {
+    var st = isSoldOut(p) ? 'soldout' : variantState(p, sel.metal, sel.size);
+    if (st !== 'available') return '<button type="button" class="card__atc" disabled data-card-atc>' + (st === 'soldout' ? 'Sold out' : 'Unavailable') + '</button>';
+    return '<button type="button" class="card__atc" data-card-atc aria-label="Add ' + esc(p.title) + ' to bag"><span class="card__atc-ico" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8zm3 0V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="card__atc-lbl">Add to bag</span><span class="card__atc-spin" aria-hidden="true"></span></button>';
+  }
   function cardHTML(p, i) {
-    var url = R + 'product/?id=' + p.id;
+    var url = R + 'product/?id=' + p.id, sel = cardSel(p);
     var media = p.photo
-      ? '<img src="' + primaryImg(p, 700, 875) + '" srcset="' + primaryImg(p, 420, 525) + ' 420w, ' + primaryImg(p, 700, 875) + ' 700w" sizes="(min-width: 1200px) 25vw, (min-width: 750px) 33vw, 50vw" alt="' + esc(p.title) + '" width="700" height="875"' + ((i || 0) < 2 && !document.querySelector('.hero') ? '' : ' loading="lazy"') + '>'
+      ? '<img class="card__img" src="' + primaryImg(p, 700, 875) + '" srcset="' + primaryImg(p, 420, 525) + ' 420w, ' + primaryImg(p, 700, 875) + ' 700w" sizes="(min-width: 1200px) 25vw, (min-width: 750px) 33vw, 50vw" alt="' + esc(p.title) + '" width="700" height="875"' + ((i || 0) < 2 && !document.querySelector('.hero') ? '' : ' loading="lazy"') + '>'
       : '<div class="card__placeholder">' + PLACEHOLDER + '<span>Image coming soon</span></div>';
-    var soldOut = isSoldOut(p), multi = p.sizes.length > 1 || p.metals.length > 1;
+    var soldOut = isSoldOut(p);
     var hasRich = (p.media || []).map(function (m) { return m.type; });
-    return '<li class="card' + (soldOut ? ' is-sold-out' : '') + '" style="animation-delay:' + ((i || 0) % 8 * 60) + 'ms">' +
+    return '<li class="card card--v2' + (soldOut ? ' is-sold-out' : '') + '" data-card="' + p.id + '" data-metal="' + sel.metal + '" data-size="' + esc(sel.size) + '" style="animation-delay:' + ((i || 0) % 8 * 60) + 'ms">' +
       '<div class="card__media"' + (p.photo ? ' data-loupe="' + primaryImg(p, 1400, 1750) + '"' : '') + '>' +
+        '<a class="card__media-link" href="' + url + '" tabindex="-1" aria-hidden="true"></a>' +
         '<div class="card__badges">' + badgeHTML(p) + (hasRich.indexOf('model') > -1 ? '<span class="badge badge--media">3D</span>' : hasRich.indexOf('video') > -1 ? '<span class="badge badge--media">Video</span>' : '') + '</div>' + media +
         '<button class="card__quick" aria-label="Quick view: ' + esc(p.title) + '" data-quick="' + p.id + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>' +
-        '<button class="card__add" ' + (soldOut ? 'disabled aria-label="' + esc(p.title) + ' is sold out"' : (multi ? 'data-quick="' + p.id + '" aria-label="Choose options for ' + esc(p.title) + '"' : 'data-add="' + p.id + '" aria-label="Add ' + esc(p.title) + ' to bag"')) + '>' +
-          '<span class="plus" aria-hidden="true">' + (soldOut ? '–' : '+') + '</span><span class="lbl" aria-hidden="true">' + (soldOut ? 'Sold out' : (multi ? 'Choose options' : 'Add to bag')) + '</span></button>' +
       '</div>' +
       '<div class="card__body">' +
         '<div class="card__top"><span class="card__type">' + p.type + '</span>' + ratingHTML(p) + '</div>' +
         '<h3 class="card__title"><a href="' + url + '">' + esc(p.title) + '</a></h3>' +
         '<div class="card__price">' + priceHTML(p) + (p.unitPer ? '<span class="card__unit">' + unitPrice(p) + '</span>' : '') + '</div>' +
-        swatches(p) +
+        cardOptsHTML(p, sel) +
+        '<div class="card__foot">' + cardATC(p, sel) + '</div>' +
       '</div></li>';
+  }
+  function cardUpdate(li, p) {
+    var sel = { metal: li.dataset.metal, size: li.dataset.size };
+    if (variantState(p, sel.metal, sel.size) !== 'available') {
+      var ok = p.sizes.filter(function (s) { return variantState(p, sel.metal, s) === 'available'; })[0];
+      if (ok) { sel.size = ok; li.dataset.size = ok; }
+    }
+    $$('[data-card-metal]', li).forEach(function (b) { var on = b.dataset.cardMetal === sel.metal; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+    $$('[data-card-size]', li).forEach(function (b) {
+      var st = variantState(p, sel.metal, b.dataset.cardSize), on = b.dataset.cardSize === sel.size;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); b.classList.toggle('is-out', st !== 'available');
+      if (st !== 'available') { b.setAttribute('aria-disabled', 'true'); b.title = st === 'soldout' ? 'Sold out' : 'Unavailable in this metal'; } else { b.removeAttribute('aria-disabled'); b.removeAttribute('title'); }
+    });
+    var nm = $('[data-card-metal-name]', li); if (nm) nm.textContent = D.METALS[sel.metal].label.replace('14k ', '');
+    var foot = $('.card__foot', li); if (foot) foot.innerHTML = cardATC(p, sel);
+    var im = $('.card__img', li);
+    if (im && p.photo) {
+      var src = metalImg(p, sel.metal, 700, 875), f = metalFilter(p, sel.metal), media = im.parentNode;
+      media.classList.add('is-swapping');
+      setTimeout(function () {
+        if (im.getAttribute('src') !== src) { im.removeAttribute('srcset'); im.src = src; }
+        im.style.filter = f === 'none' ? '' : f;
+        media.dataset.loupe = metalImg(p, sel.metal, 1400, 1750);
+        var lens = $('.loupe', media); if (lens) { lens.style.backgroundImage = 'url("' + media.dataset.loupe + '")'; lens.style.filter = im.style.filter; }
+        media.classList.remove('is-swapping');
+      }, reduceMotion ? 0 : 170);
+    }
   }
   function skeletonCards(n) { var s = ''; for (var i = 0; i < n; i++) s += '<li class="card card--skeleton" aria-hidden="true"><div class="card__media sk"></div><div class="card__body"><span class="sk sk--line" style="width:40%"></span><span class="sk sk--line" style="width:85%"></span><span class="sk sk--line" style="width:30%"></span></div></li>'; return s; }
   /* loupe: mouse only, progressive enhancement */
@@ -271,12 +353,35 @@
 
   /* ---------- Delegated actions ---------- */
   document.addEventListener('click', function (e) {
+    var cm = e.target.closest('[data-card-metal]'), cz = e.target.closest('[data-card-size]'), ca = e.target.closest('[data-card-atc]');
+    if (cm || cz || ca) {
+      var li = e.target.closest('[data-card]'), cp = li && byId(li.dataset.card);
+      if (!cp) return;
+      e.preventDefault();
+      if (cm) { li.dataset.metal = cm.dataset.cardMetal; cardUpdate(li, cp); return; }
+      if (cz) { if (cz.getAttribute('aria-disabled') === 'true') { toast(cz.title || 'Not available'); return; } li.dataset.size = cz.dataset.cardSize; cardUpdate(li, cp); return; }
+      if (ca.disabled || ca.classList.contains('is-loading')) return;
+      ca.classList.add('is-loading'); ca.setAttribute('aria-busy', 'true');
+      setTimeout(function () {
+        var ok = addToCart(cp.id, 1, { metal: li.dataset.metal, size: li.dataset.size });
+        ca.classList.remove('is-loading'); ca.removeAttribute('aria-busy');
+        if (ok) { flyFrom(ca); ca.classList.add('is-added'); var l = $('.card__atc-lbl', ca); if (l) l.textContent = 'Added'; setTimeout(function () { ca.classList.remove('is-added'); if (l) l.textContent = 'Add to bag'; }, 1800); }
+      }, reduceMotion ? 0 : 380);
+      return;
+    }
     var add = e.target.closest('[data-add]');
     if (add && !add.disabled) { e.preventDefault(); addToCart(+add.dataset.add, 1, {}); flyFrom(add); return; }
     var q = e.target.closest('[data-quick]');
     if (q) { e.preventDefault(); openQuick(+q.dataset.quick); return; }
     var sc = e.target.closest('[data-scroll]');
     if (sc) { var tr = $(sc.dataset.scroll); if (tr) tr.scrollBy({ left: +sc.dataset.dir * tr.clientWidth * 0.8, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+  });
+  document.addEventListener('keydown', function (e) {
+    var b = e.target.closest && e.target.closest('[data-card-metal], [data-card-size]');
+    if (!b || ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) < 0) return;
+    var g = $$(b.hasAttribute('data-card-metal') ? '[data-card-metal]' : '[data-card-size]', b.parentNode);
+    var n = g[(g.indexOf(b) + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) + g.length) % g.length];
+    e.preventDefault(); n.focus(); n.click();
   });
   function flyFrom(btn) {
     if (reduceMotion) return;
@@ -357,7 +462,7 @@
     var metalRow = '<fieldset class="opt"><legend class="opt__label">Metal: <strong>' + D.METALS[sel.metal].label + '</strong></legend><div class="opt__row">' +
       p.metals.map(function (m) { return '<label class="swatch"><input type="radio" name="' + ns + '-metal" value="' + m + '"' + (m === sel.metal ? ' checked' : '') + '><span style="--sw:' + D.METALS[m].hex + '"></span><span class="visually-hidden">' + D.METALS[m].label + '</span></label>'; }).join('') + '</div></fieldset>';
     var sizeLabel = p.type === 'Rings' ? 'Ring size' : (p.type === 'Necklaces' ? 'Length' : 'Size');
-    var sizeRow = '<fieldset class="opt"><legend class="opt__label">' + sizeLabel + ': <strong>' + sel.size + '</strong>' + (p.type === 'Rings' ? ' <a class="opt__guide" href="' + R + 'page/#size-guide">Size guide</a>' : '') + '</legend><div class="opt__row">' +
+    var sizeRow = '<fieldset class="opt"><legend class="opt__label">' + sizeLabel + ': <strong>' + sel.size + '</strong>' + (p.type === 'Rings' || /cm$/.test(p.sizes[0]) ? ' <a class="opt__guide" href="' + R + 'page/#size-guide" data-size-guide="' + (p.type === 'Rings' ? 'rings' : 'chains') + '">Size guide</a>' : '') + '</legend><div class="opt__row">' +
       p.sizes.map(function (s) {
         var st = variantState(p, sel.metal, s);
         return '<label class="pill' + (st !== 'available' ? ' is-out' : '') + '"><input type="radio" name="' + ns + '-size" value="' + s + '"' + (s === sel.size ? ' checked' : '') + '><span>' + s + (st === 'soldout' ? '<span class="visually-hidden"> (sold out)</span>' : st === 'unavailable' ? '<span class="visually-hidden"> (unavailable)</span>' : '') + '</span></label>';
@@ -443,7 +548,8 @@
   function lineHTML(l) {
     var p = byId(l.id), unit = unitOf(l), pl = planOf(p, l), ld = lineDiscounts(l), lineOff = ld.reduce(function (a, d) { return a + d.amount; }, 0);
     var opts = p.giftCard ? 'Gift card · ' + money(unit) + (l.recipient ? ' · To: ' + esc(l.recipient) : '') : (p.giftWrap ? 'Ribbon and a handwritten card' : D.METALS[l.metal].label + ' · ' + l.size);
-    var imgH = p.photo ? '<img src="' + primaryImg(p, 220, 260) + '" alt="' + esc(p.title) + '" width="88" height="104" loading="lazy">' : (p.giftCard || p.giftWrap ? '<div class="line__ph line__ph--brand"><span>Lagoon</span></div>' : '<div class="line__ph">' + PLACEHOLDER + '</div>');
+    var lf = p.photo && l.metal ? metalFilter(p, l.metal) : 'none';
+    var imgH = p.photo ? '<img src="' + metalImg(p, l.metal || p.metals[0], 220, 260) + '" alt="' + esc(p.title) + '" width="88" height="104" loading="lazy"' + (lf !== 'none' ? ' style="filter:' + lf + '"' : '') + '>' : (p.giftCard || p.giftWrap ? '<div class="line__ph line__ph--brand"><span>Lagoon</span></div>' : '<div class="line__ph">' + PLACEHOLDER + '</div>');
     var link = p.giftWrap ? '<span class="line__title">' + esc(p.title) + '</span>' : '<a class="line__title" href="' + R + 'product/?id=' + p.id + '">' + esc(p.title) + '</a>';
     return '<li class="line" data-line="' + esc(l.key) + '">' +
       (p.giftWrap ? '<span class="line__img">' + imgH + '</span>' : '<a class="line__img" href="' + R + 'product/?id=' + p.id + '" tabindex="-1">' + imgH + '</a>') +
@@ -646,7 +752,7 @@
     var activeTab = 'all';
     var renderGrid = function () {
       var list = D.PRODUCTS.filter(function (p) {
-        if (p.hidden) return false;
+        if (p.hidden || isSoldOut(p) || !p.photo) return false; /* home shows only buyable pieces with full details */
         if (activeTab === 'all') return true;
         if (activeTab === 'new') return p.tags.indexOf('new') > -1;
         return p.type.toLowerCase() === activeTab;
