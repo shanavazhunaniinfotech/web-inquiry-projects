@@ -62,26 +62,15 @@
 
   /* ---------- Hero slider ---------- */
   const hero = $(".hero"), slides = $$(".slide"), dots = $$(".dot-btn");
-  const FEATURES = ["fanny", "handbag", "hood"];
   const DUR = 6500; let si = 0, timer;
-  function setFeature(i) {
-    const f = $("#heroFeature"), p = PRODUCTS[FEATURES[i]];
-    f.classList.add("is-swap");
-    setTimeout(() => {
-      $("#featureImg").src = p.img; $("#featureImg").alt = p.name;
-      $("#featureName").textContent = p.name;
-      $("#featurePrice").innerHTML = money(p.price) + (p.was ? `<s>${money(p.was)}</s>` : "");
-      $("#featureAdd").dataset.id = FEATURES[i];
-      f.classList.remove("is-swap");
-    }, 250);
-  }
   function go(i) {
     slides[si].classList.remove("is-active"); dots[si].classList.remove("is-active");
     si = (i + slides.length) % slides.length;
     slides[si].classList.add("is-active");
+    hero.classList.toggle("is-light", slides[si].classList.contains("slide--light"));
     const d = dots[si]; d.classList.add("is-active");
     const c = $("circle", d); c.style.animation = "none"; void c.getBoundingClientRect(); c.style.animation = "";
-    setFeature(si); restart();
+    restart();
   }
   function restart() { clearTimeout(timer); timer = setTimeout(() => { if (!hero.classList.contains("is-paused")) go(si + 1); else restart(); }, DUR); }
   hero.style.setProperty("--dur", DUR + "ms");
@@ -91,8 +80,7 @@
   let tx = null;
   hero.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, { passive: true });
   hero.addEventListener("touchend", e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) go(si + (dx < 0 ? 1 : -1)); tx = null; });
-  $("#featureAdd").addEventListener("click", e => addToCart(e.currentTarget.dataset.id));
-  setFeature(0); restart();
+  restart();
 
   /* ---------- Product grid ---------- */
   const grid = $("#productGrid");
