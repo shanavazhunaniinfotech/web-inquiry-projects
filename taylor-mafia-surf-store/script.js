@@ -192,10 +192,14 @@
   const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
   $("#revTrack").innerHTML = REVIEWS.map(r => { const p = PRODUCTS[r.p];
     return `<article class="review">
-      <div class="review__top"><span class="stars">★★★★★</span><span class="review__verified">✓ Verified buyer</span></div>
-      <h3>“${r.t}”</h3><p>${r.b}</p>
-      <div class="review__product"><img src="${p.img}" alt="" loading="lazy"><span>${p.name}</span></div>
-      <footer><span class="avatar">${initials(r.n)}</span><div><strong>${r.n}</strong><span>Purchased recently</span></div></footer>
+      <div class="review__media"><img src="${p.img}" alt="${p.name}" loading="lazy" draggable="false">
+        <span class="review__rating"><i>★</i> 5.0</span>
+        <span class="review__verified"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Verified</span></div>
+      <div class="review__body"><svg class="review__q" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7H6a3 3 0 0 0-3 3v4h5v-4H6a1 1 0 0 1 1-1h3V7Zm11 0h-4a3 3 0 0 0-3 3v4h5v-4h-2a1 1 0 0 1 1-1h3V7Z"/></svg>
+        <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+        <h3>${r.t}</h3><p>${r.b}</p></div>
+      <footer><span class="avatar">${initials(r.n)}</span><div><strong>${r.n}</strong><span>Purchased: ${p.name}</span></div>
+        <a class="review__shop" href="#shop" aria-label="Shop ${p.name}"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></footer>
     </article>`; }).join("");
 
   const rail = $("#revRail"), bar = $("#revBar"), cur = $("#dragCursor");
@@ -326,6 +330,40 @@
     if (!en.isIntersecting) return; en.target.classList.add("is-in"); io.unobserve(en.target);
   }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
   $$(".reveal").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el); });
+
+  /* ---------- Story statement word fill ---------- */
+  const stmt = $("#storyStatement");
+  if (stmt) {
+    [...stmt.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
+          const sp = document.createElement("span"); sp.className = "w"; sp.textContent = t; frag.appendChild(sp);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1 && n.tagName === "EM") { n.classList.add("w"); }
+    });
+    const words = $$(".w", stmt);
+    const fill = () => {
+      const r = stmt.getBoundingClientRect(), vh = window.innerHeight;
+      const prog = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
+      const n = Math.round(prog * words.length);
+      words.forEach((w, i) => w.classList.toggle("on", i < n));
+    };
+    fill(); window.addEventListener("scroll", fill, { passive: true }); window.addEventListener("resize", fill);
+  }
+
+  /* ---------- Count-up ---------- */
+  const cio = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return; cio.unobserve(en.target);
+    const el = en.target, end = +el.dataset.count, suf = el.dataset.suffix || "", pre = el.dataset.prefix || "", t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = pre + Math.round(end * e) + suf; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }), { threshold: 0.5 });
+  $$("[data-count]").forEach(el => cio.observe(el));
 
   /* ---------- Newsletter forms ---------- */
   $("#newsForm").addEventListener("submit", e => { e.preventDefault(); e.target.hidden = true; $("#newsOk").hidden = false; });
