@@ -78,6 +78,12 @@
   const slides = $$(".hz__s", hx);
   const htabs = $$(".hzt", hx);
   const hxNum = $("#hxNum"), hxLabel = $("#hxLabel");
+  // each photo stays whole: a blurred copy of it fills any spare width behind the headline
+  slides.forEach((s) => {
+    const im = $(".hz__ph img", s); im.classList.add("hz__img");
+    const amb = im.cloneNode(); amb.className = "hz__amb"; amb.alt = ""; amb.removeAttribute("fetchpriority"); amb.setAttribute("aria-hidden", "true");
+    im.before(amb);
+  });
   const DUR = 5000;
   let cur = 0, timer;
   hx.style.setProperty("--dur", DUR / 1000 + "s");
