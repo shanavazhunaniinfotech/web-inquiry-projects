@@ -73,7 +73,7 @@
     if (e.key === "Escape") { closeQV(); closeCart(); closeMM(); srch.classList.remove("is-open"); }
   });
 
-  /* ---------- hero: 8 photo slides, auto-advances every 5s, never pauses on hover ---------- */
+  /* ---------- hero: 12 photo slides, auto-advances every 5s, never pauses on hover ---------- */
   const hx = $("#hx");
   const slides = $$(".hz__s", hx);
   const htabs = $$(".hzt", hx);
@@ -82,7 +82,7 @@
   slides.forEach((s) => {
     const im = $(".hz__ph img", s); im.classList.add("hz__img");
     const amb = im.cloneNode(); amb.className = "hz__amb"; amb.alt = ""; amb.removeAttribute("fetchpriority"); amb.setAttribute("aria-hidden", "true");
-    im.before(amb);
+    (im.closest("picture") || im).before(amb);
   });
   const DUR = 5000;
   let cur = 0, timer;
