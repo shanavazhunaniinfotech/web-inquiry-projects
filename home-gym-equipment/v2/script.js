@@ -113,51 +113,32 @@
   /* ---------- best sellers ---------- */
   const grid = $("#productGrid");
   const sets = { treadmill: ["hpt", "marathon", "predator", "kona"], recovery: ["boots", "pro3", "shorts", "gun"], acc: ["mat", "lube", "ball", "icebath"] };
-  const FEAT = { treadmill: "Our #1 treadmill right now", recovery: "Our most-reviewed product", acc: "Most popular add-on" };
-  function featured(key, tab) {
+  function card(key, i) {
     const p = P[key];
-    return `<article class="bf">
-      <div class="bf__media" data-qv="${key}">
+    const save = p.was ? `<span class="pv__save">Save ${short(p.was - p.price)}</span>` : "";
+    return `<article class="pv" style="animation-delay:${i * 80}ms">
+      <div class="pv__media" data-qv="${key}">
         ${p.badge ? `<span class="tag ${p.sale ? "tag--sale" : ""}">${p.badge}</span>` : ""}
-        <button class="pc__wish wish" aria-label="Add to wishlist"><svg><use href="#i-heart"/></svg></button>
-        <img src="${p.img}" alt="${p.name}" class="main ${p.alt ? "has-alt" : ""}">
+        <button class="pv__wish wish" aria-label="Add to wishlist"><svg><use href="#i-heart"/></svg></button>
+        <img src="${p.img}" alt="${p.name}" loading="lazy" class="main ${p.alt ? "has-alt" : ""}">
         ${p.alt ? `<img src="${p.alt}" alt="" loading="lazy" class="alt ${p.altPhoto ? "photo" : ""}">` : ""}
-      </div>
-      <div class="bf__info">
-        <div class="bf__top"><span class="bf__eyebrow">${FEAT[tab]}</span><span class="rate" title="Judge.me preview badge">${STARS_SM}<b>${fmtR(p.rating)}</b>(${p.reviews})</span></div>
-        <h3 data-qv="${key}">${p.name}</h3>
-        <p class="bf__desc">${p.desc}</p>
-        <ul class="bf__list">${p.bullets.map((b) => `<li>${TICK}${b}</li>`).join("")}</ul>
-        <div class="bf__buy">
-          <div>${priceHTML(p)}<p class="pc__ap">or 4 × <b>${ap(p.price)}</b> with Afterpay</p></div>
-          <div class="bf__ctas"><button class="b b--red" data-add="${key}">Add to bag</button><button class="b b--line" data-qv="${key}"><svg><use href="#i-eye"/></svg>Quick view</button></div>
+        <span class="pv__n">${String(i + 1).padStart(2, "0")}</span>
+        <div class="pv__acts">
+          <button class="pv__qv" data-qv="${key}" aria-label="Quick view ${p.name}"><svg><use href="#i-eye"/></svg><span>Quick view</span></button>
+          <button class="pv__add" data-add="${key}" aria-label="Add ${p.name} to bag"><svg><use href="#i-bag"/></svg><span>Add to bag</span></button>
         </div>
+      </div>
+      <div class="pv__body">
+        <div class="pv__rate" title="Judge.me preview badge">${STARS_SM}<b>${fmtR(p.rating)}</b><span>(${p.reviews})</span><svg class="pv__ver"><use href="#i-verified"/></svg></div>
+        <h3 class="pv__name" data-qv="${key}">${p.name}</h3>
+        <p class="pv__spec">${p.tags.join("<i></i>")}</p>
+        <div class="pv__price">${priceHTML(p, false)}${save}</div>
+        <p class="pv__ap">or 4 × <b>${ap(p.price)}</b> with <span class="pv__apb">afterpay</span></p>
+        <div class="pv__foot"><span class="pc__stock"><i></i>In stock</span><span class="pv__ship"><svg><use href="#i-truck"/></svg>${p.cat === "treadmill" ? "Free delivery" : "Ships fast"}</span></div>
       </div>
     </article>`;
   }
-  function rowCard(key, i) {
-    const p = P[key];
-    return `<article class="br" style="animation-delay:${(i + 1) * 80}ms">
-      <div class="br__media" data-qv="${key}">
-        ${p.badge ? `<span class="tag ${p.sale ? "tag--sale" : ""}">${p.badge}</span>` : ""}
-        <img src="${p.img}" alt="${p.name}" loading="lazy">
-        <span class="br__qv"><svg><use href="#i-eye"/></svg>Quick view</span>
-      </div>
-      <div class="br__info">
-        <div class="pc__top"><span class="rate">${STARS_SM}<b>${fmtR(p.rating)}</b>(${p.reviews})</span><span class="pc__stock"><i></i>In stock</span></div>
-        <h3 class="pc__name" data-qv="${key}">${p.name}</h3>
-        <div class="pc__tags">${p.tags.map((t) => `<span>${t}</span>`).join("")}</div>
-        <div class="pc__foot">
-          <div>${priceHTML(p)}<p class="pc__ap">or 4 × <b>${ap(p.price)}</b> · ${p.cat === "treadmill" ? "Free delivery" : "Ships fast"}</p></div>
-          <button class="pc__add" data-add="${key}" aria-label="Add ${p.name} to bag"><svg><use href="#i-plus"/></svg></button>
-        </div>
-      </div>
-    </article>`;
-  }
-  const renderGrid = (tab) => {
-    const k = sets[tab];
-    grid.innerHTML = featured(k[0], tab) + `<div class="bs__list">${k.slice(1).map(rowCard).join("")}</div>`;
-  };
+  const renderGrid = (tab) => (grid.innerHTML = sets[tab].map(card).join(""));
   const utabs = $$(".utab"), ubar = $(".utabs__bar");
   const moveBar = (t) => { ubar.style.left = t.offsetLeft + "px"; ubar.style.width = t.offsetWidth + "px"; };
   function setTab(name) {
