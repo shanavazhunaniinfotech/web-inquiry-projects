@@ -9,6 +9,33 @@
   const ico = id => `<svg><use href="#i-${id}"/></svg>`;
   const stars = n => `<span class="stars">${ico('star').repeat(n)}</span>`;
 
+  /* ---------- Image preloading: swaps happen instantly instead of waiting on the network ---------- */
+  const cache = new Map();
+  const preload = src => {
+    if (!src) return Promise.resolve();
+    if (!cache.has(src)) {
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = src;
+      cache.set(src, (im.decode ? im.decode() : new Promise(r => { im.onload = r; })).catch(() => {}));
+    }
+    return cache.get(src);
+  };
+  // Keep the current picture until the new one is decoded, then swap in one frame.
+  const swapImg = (img, src) => {
+    if (!img || img.getAttribute('src') === src) return;
+    img.dataset.want = src;
+    preload(src).then(() => { if (img.dataset.want === src) img.src = src; });
+  };
+  const idle = fn => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300));
+  // Run fn once when an element comes within ~one screen of the viewport.
+  const whenNear = (el, fn) => {
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) return fn();
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: '900px 0px' });
+    io.observe(el);
+  };
+
   /* ---------- Product catalogue ---------- */
   const C = (l, sw, img) => ({ l, sw, img });
   const P = {
@@ -281,37 +308,42 @@
     const dx = e.changedTouches[0].clientX - sx; sx = null;
     if (Math.abs(dx) > 50) { goHero(hi + (dx < 0 ? 1 : -1)); restartBar(); startHero(); }
   });
-  // preload remaining slides after load
-  window.addEventListener('load', () => slides.forEach(s => { s.querySelector('img').loading = 'eager'; }));
+  // Preload the other slides as soon as the browser is idle, so every change is instant.
+  idle(() => slides.forEach(s => { const im = s.querySelector('img'); im.loading = 'eager'; preload(im.getAttribute('src')); }));
   startHero();
 
-  /* ---------- Drag-to-scroll helper ---------- */
-  const dragScroll = (track, onMove) => {
-    let down = false, startX = 0, startL = 0, moved = false;
+  /* ---------- Drag-to-scroll helper (mouse; touch uses native scrolling) ---------- */
+  const dragScroll = track => {
+    let down = false, startX = 0, startL = 0, moved = false, raf = 0, nextL = 0;
     track.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
       down = true; moved = false; startX = e.clientX; startL = track.scrollLeft;
     });
     window.addEventListener('pointermove', e => {
       if (!down) return;
       const dx = e.clientX - startX;
       if (!moved && Math.abs(dx) > 6) { moved = true; track.classList.add('is-drag'); }
-      if (moved) { track.scrollLeft = startL - dx; onMove && onMove(); }
-    });
-    window.addEventListener('pointerup', () => {
+      if (moved) {
+        nextL = startL - dx;
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; track.scrollLeft = nextL; });
+      }
+    }, { passive: true });
+    const end = () => {
       if (!down) return;
       down = false;
-      if (moved) {
-        // snap to nearest card after drag
-        const card = track.firstElementChild;
-        if (card) {
-          const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0);
-          track.classList.remove('is-drag');
-          track.scrollTo({ left: Math.round(track.scrollLeft / step) * step, behavior: 'smooth' });
-        } else track.classList.remove('is-drag');
-      }
-    });
-    track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+      if (!moved) return;
+      track.classList.remove('is-drag');
+      // snap to the nearest card start (works for cards of different widths)
+      const pad = track.firstElementChild ? track.firstElementChild.offsetLeft : 0;
+      let best = 0, bestD = Infinity;
+      [...track.children].forEach(c => { const d = Math.abs(c.offsetLeft - pad - track.scrollLeft); if (d < bestD) { bestD = d; best = c.offsetLeft - pad; } });
+      track.scrollTo({ left: best, behavior: 'smooth' });
+      // let the click that follows this drag be swallowed, then accept clicks again
+      setTimeout(() => { moved = false; }, 0);
+    };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
     track.addEventListener('dragstart', e => e.preventDefault());
   };
   const stepOf = track => {
@@ -425,9 +457,9 @@
       card.dataset.c = c;
       $$('.sw', card).forEach(x => x.classList.toggle('is-active', x === sw));
       $('.pc__clbl', card).textContent = p.colors[c].l;
-      const main = $('.pc__main', card); main.src = imgOf(p, c);
+      swapImg($('.pc__main', card), imgOf(p, c));
       const alt = $('.pc__alt', card);
-      if (alt && !p.x) alt.src = altOf(p, c);
+      if (alt && !p.x) swapImg(alt, altOf(p, c));
     }
     if (sz) {
       const s = +sz.dataset.s;
@@ -442,6 +474,17 @@
     if (e.target.closest('[data-qvcard]')) openQV(card.dataset.id, +card.dataset.c, +card.dataset.s);
     if (e.target.closest('[data-addcard]')) addToCart(card.dataset.id, +card.dataset.c, +card.dataset.s);
   });
+  // Warm up a card's colour photos the moment the shopper points at it (or focuses it).
+  const warmCard = e => {
+    const card = e.target.closest && e.target.closest('.pc');
+    if (!card || card.dataset.warm) return;
+    card.dataset.warm = 1;
+    const p = P[card.dataset.id];
+    (p.colors || []).forEach(c => preload(I(c.img)));
+    (p.x || []).forEach(x => preload(I(x)));
+  };
+  track.addEventListener('pointerover', warmCard, { passive: true });
+  track.addEventListener('focusin', warmCard);
   setCat('best');
   if (document.fonts) document.fonts.ready.then(movePill);
 
@@ -463,7 +506,9 @@
   const renderQV = () => {
     const { id, c, s, q } = qvState, p = P[id];
     const gallery = [...(p.colors ? p.colors.map(x => x.img) : [p.img]), ...(p.x || [])];
-    $('#qvImg').src = imgOf(p, c); $('#qvImg').alt = p.n;
+    const qImg = $('#qvImg');
+    if (qvState.fresh) { qImg.src = imgOf(p, c); qvState.fresh = false; } else swapImg(qImg, imgOf(p, c));
+    qImg.alt = p.n;
     const cur = p.colors ? p.colors[c].img : p.img;
     $('#qvThumbs').innerHTML = gallery.map(g => `<button class="${g === cur ? 'is-active' : ''}" data-g="${g}"><img src="${I(g)}" alt=""></button>`).join('');
     $('#qvInfo').innerHTML = `
@@ -481,7 +526,9 @@
   };
   function openQV(id, c = 0, s = 0) {
     if (!P[id]) return;
-    qvState = { id, c, s, q: 1 };
+    qvState = { id, c, s, q: 1, fresh: true };
+    const pp = P[id];
+    [...(pp.colors ? pp.colors.map(x => x.img) : [pp.img]), ...(pp.x || [])].forEach(g => preload(I(g)));
     renderQV();
     closeCart();
     openModal(qv);
@@ -491,10 +538,10 @@
     const p = P[qvState.id];
     const t = e.target.closest('[data-g]'), qc = e.target.closest('[data-qc]'), qs = e.target.closest('[data-qs]'), qq = e.target.closest('[data-qq]');
     if (t) {
-      $('#qvImg').src = I(t.dataset.g);
+      swapImg($('#qvImg'), I(t.dataset.g));
       $$('#qvThumbs button').forEach(b => b.classList.toggle('is-active', b === t));
       const ci = p.colors ? p.colors.findIndex(x => x.img === t.dataset.g) : -1;
-      if (ci > -1) { qvState.c = ci; renderQV(); }
+      if (ci > -1 && ci !== qvState.c) { qvState.c = ci; renderQV(); }
     }
     if (qc) { qvState.c = +qc.dataset.qc; renderQV(); }
     if (qs) { qvState.s = +qs.dataset.qs; renderQV(); }
@@ -532,14 +579,21 @@
   const fs = { where: 'hunting', style: 'back', c: 0, s: 0, touched: 1 };
   const fImgs = $('#fndImgs');
   const lifestyle = [...new Set(Object.values(FIND).flatMap(o => Object.values(o).map(v => v[1])))];
-  fImgs.innerHTML = lifestyle.map(k => `<img src="${I(k)}" data-k="${k}" alt="" loading="lazy">`).join('');
+  fImgs.innerHTML = lifestyle.map((k, i) => `<img ${i ? 'data-src' : 'src'}="${I(k)}" data-k="${k}" alt="" decoding="async">`).join('');
+  const loadLazy = im => { if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } };
+  // Load every finder photo + matched product before the shopper reaches the section,
+  // so each tap changes the picture immediately.
+  whenNear($('#finder'), () => {
+    $$('img', fImgs).forEach(loadLazy);
+    Object.values(FIND).forEach(o => Object.values(o).forEach(([id]) => (P[id].colors || [{ img: P[id].img }]).forEach(c => preload(I(c.img)))));
+  });
   let lastFindId = null;
 
   const renderFinder = () => {
     const [id, scene] = FIND[fs.where][fs.style];
     const p = P[id];
     if (id !== lastFindId) { fs.c = 0; fs.s = 0; }
-    $$('img', fImgs).forEach(im => { const on = im.dataset.k === scene; if (on) im.loading = 'eager'; im.classList.toggle('is-on', on); });
+    $$('img', fImgs).forEach(im => { const on = im.dataset.k === scene; if (on) loadLazy(im); im.classList.toggle('is-on', on); });
     $$('.fnd__steps-ind span').forEach((s, i) => s.classList.toggle('is-on', i < fs.touched));
     // colours
     $('#fndColors').innerHTML = (p.colors || [{ l: 'Standard', sw: 'black' }]).map((c, k) => `<button class="fcol${k === fs.c ? ' is-active' : ''}" data-fc="${k}"><span class="sw sw--${c.sw}"></span>${c.l}</button>`).join('');
@@ -548,9 +602,13 @@
     const newSrc = imgOf(p, fs.c);
     const curImg = $('.fnd__card-img img', card);
     if (curImg && id === lastFindId) {
-      if (!curImg.src.endsWith(newSrc)) {
-        curImg.classList.add('is-swap');
-        setTimeout(() => { curImg.src = newSrc; curImg.onload = () => curImg.classList.remove('is-swap'); setTimeout(() => curImg.classList.remove('is-swap'), 300); }, 250);
+      if (curImg.getAttribute('src') !== newSrc) {
+        curImg.dataset.want = newSrc;
+        preload(newSrc).then(() => {
+          if (curImg.dataset.want !== newSrc) return;
+          curImg.classList.add('is-swap');
+          setTimeout(() => { curImg.src = newSrc; requestAnimationFrame(() => curImg.classList.remove('is-swap')); }, 160);
+        });
       }
       $('.fnd__card-price', card).firstChild.textContent = money(priceOf(p, fs.s));
       $('.fnd__card-col', card).textContent = colorLbl(p, fs.c) || p.t;
@@ -596,8 +654,8 @@
     sideline: { t: 'The Sideline kit', d: 'Warm seats for the whole family, every game of the season.', bg: 'stadium', items: ['s3', 'cmate', 'heat', 'orig'] }
   };
   const POS = [
-    { l: '6%', t: '24%', w: '46%', d: '0s' }, { l: '54%', t: '18%', w: '36%', d: '.15s' },
-    { l: '57%', t: '56%', w: '31%', d: '.3s' }, { l: '22%', t: '62%', w: '30%', d: '.45s' }
+    { l: '6%', t: '24%', w: '46%', d: '0s' }, { l: '54%', t: '18%', w: '36%', d: '.05s' },
+    { l: '57%', t: '56%', w: '31%', d: '.1s' }, { l: '22%', t: '62%', w: '30%', d: '.15s' }
   ];
   let kitKey = 'hunter';
   const kitOn = { hunter: [1, 1, 1, 1], angler: [1, 1, 1, 1], sideline: [1, 1, 1, 1] };
@@ -632,14 +690,14 @@
   };
   const renderKit = () => {
     const k = KITS[kitKey];
-    stage.innerHTML = `<img class="kit__bg" src="${I(k.bg)}" alt="" loading="lazy">
+    stage.innerHTML = `<img class="kit__bg" src="${I('kitbg-' + k.bg)}" alt="">
       <div class="kit__head"><div><h3>${k.t}</h3><p>${k.d}</p></div><span class="kit__save-pill">15% off</span></div>
       ${k.items.map((id, i) => `<div class="kprod" style="left:${POS[i].l};top:${POS[i].t};--w:${POS[i].w};--d:${POS[i].d}">
         <img src="${imgOf(P[id])}" alt="${P[id].n}">
         <button class="hot" data-ki="${i}" style="left:12%;top:8%" aria-label="Toggle ${P[id].n}">${i + 1}<span class="hot__tip">${P[id].n} · <b>${money(priceOf(P[id]))}</b></span></button></div>`).join('')}`;
     kitItems.innerHTML = k.items.map((id, i) => {
       const p = P[id];
-      return `<div class="ki" data-ki="${i}" role="checkbox" tabindex="0" style="animation-delay:${i * 70}ms">
+      return `<div class="ki" data-ki="${i}" role="checkbox" tabindex="0" style="animation-delay:${i * 40}ms">
         <span class="ki__chk">${ico('check')}</span><img class="ki__img" src="${imgOf(p)}" alt="">
         <div class="ki__name">${i + 1}. ${p.n}<small>${[colorLbl(p, 0), sizeLbl(p, 0)].filter(Boolean).join(' · ') || p.t}</small></div>
         <div class="ki__price"></div></div>`;
@@ -661,9 +719,15 @@
   });
   $('#kitTabs').addEventListener('click', e => {
     const b = e.target.closest('[data-kit]'); if (!b) return;
+    if (b.dataset.kit === kitKey) return;
     $$('#kitTabs button').forEach(x => x.classList.toggle('is-active', x === b));
-    kitKey = b.dataset.kit; renderKit();
+    kitKey = b.dataset.kit;
+    // tab reacts instantly; content swaps as soon as its photos are ready (max 600ms wait)
+    const want = kitKey;
+    Promise.race([warmKit(want), new Promise(r => setTimeout(r, 600))]).then(() => { if (kitKey === want) renderKit(); });
   });
+  const warmKit = key => { const k = KITS[key]; return Promise.all([preload(I('kitbg-' + k.bg)), ...k.items.map(id => preload(imgOf(P[id])))]); };
+  $('#kitTabs').addEventListener('pointerover', e => { const b = e.target.closest('[data-kit]'); if (b) warmKit(b.dataset.kit); }, { passive: true });
   $('#kitAdd').addEventListener('click', () => {
     const k = KITS[kitKey], on = kitOn[kitKey];
     k.items.forEach((id, i) => {
@@ -674,6 +738,14 @@
     renderCart(); openCart();
   });
   renderKit();
+  // Kit tabs switch instantly: load all three kits' photos before the section is reached.
+  whenNear($('#kits'), () => Object.values(KITS).forEach(k => { preload(I('kitbg-' + k.bg)); k.items.forEach(id => preload(imgOf(P[id]))); }));
+
+  /* ---------- Pause looping animations in sections that are off screen ---------- */
+  if ('IntersectionObserver' in window) {
+    const pio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-off', !e.isIntersecting)), { rootMargin: '100px 0px' });
+    $$('.trustbar, #why, #kits, #usa, #community').forEach(el => pio.observe(el));
+  }
 
   /* ---------- Reviews ---------- */
   const rvTrack = $('#rvTrack');
@@ -792,7 +864,7 @@
     $('.search__label').textContent = q ? `${ids.length} result${ids.length === 1 ? '' : 's'}` : 'Popular';
     sRes.innerHTML = ids.map(id => `<button class="sres" data-qv="${id}"><img src="${imgOf(P[id])}" alt=""><span><strong>${P[id].n}</strong><span>${fromPrice(P[id])}</span></span></button>`).join('') || '<p style="padding:8px;color:var(--muted)">No matches. Try "cushion" or "bucket".</p>';
   };
-  const openSearch = () => { renderSearch(''); search.classList.add('is-open'); search.setAttribute('aria-hidden', 'false'); setTimeout(() => sInput.focus(), 50); };
+  const openSearch = () => { renderSearch(''); search.classList.add('is-open'); search.setAttribute('aria-hidden', 'false'); sInput.focus(); requestAnimationFrame(() => sInput.focus()); };
   const closeSearch = () => { search.classList.remove('is-open'); search.setAttribute('aria-hidden', 'true'); sInput.value = ''; };
   $('#openSearch').addEventListener('click', openSearch);
   $('#closeSearch').addEventListener('click', closeSearch);
