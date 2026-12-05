@@ -73,18 +73,22 @@
     if (e.key === "Escape") { closeQV(); closeCart(); closeMM(); srch.classList.remove("is-open"); }
   });
 
-  /* ---------- hero: auto-advances every 5s, never pauses on hover ---------- */
+  /* ---------- hero: 8 photo slides, auto-advances every 5s, never pauses on hover ---------- */
   const hx = $("#hx");
   const slides = $$(".hz__s", hx);
   const htabs = $$(".hzt", hx);
+  const hxNum = $("#hxNum"), hxLabel = $("#hxLabel");
   const DUR = 5000;
   let cur = 0, timer;
   hx.style.setProperty("--dur", DUR / 1000 + "s");
   function go(i) {
     slides[cur].classList.remove("is-on");
     cur = (i + slides.length) % slides.length;
-    slides[cur].classList.add("is-on");
-    hx.style.setProperty("--acc", slides[cur].dataset.acc);
+    const s = slides[cur];
+    s.classList.add("is-on");
+    hx.style.setProperty("--acc", s.dataset.acc);
+    hxNum.textContent = String(cur + 1).padStart(2, "0");
+    hxLabel.textContent = s.dataset.label;
     htabs.forEach((t, n) => {
       t.classList.toggle("is-on", n === cur);
       t.classList.toggle("is-done", n < cur);
@@ -94,11 +98,17 @@
     clearTimeout(timer); timer = setTimeout(() => go(cur + 1), DUR);
   }
   htabs.forEach((t, i) => t.addEventListener("click", () => go(i)));
+  $("#hxPrev").addEventListener("click", () => go(cur - 1));
+  $("#hxNext").addEventListener("click", () => go(cur + 1));
   let tx = 0;
   hx.addEventListener("touchstart", (e) => (tx = e.touches[0].clientX), { passive: true });
   hx.addEventListener("touchend", (e) => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) go(cur + (d < 0 ? 1 : -1)); });
+  // warm the next photos so cross-fades never show a blank frame
+  setTimeout(() => slides.forEach((s) => { const im = $("img", s); im.loading = "eager"; }), 1200);
   hx.style.setProperty("--acc", slides[0].dataset.acc);
   timer = setTimeout(() => go(1), DUR);
+  // keep the floating review badge and version switch off the hero progress bar
+  new IntersectionObserver(([e]) => document.body.classList.toggle("at-hero", e.isIntersecting)).observe($(".hz__bar", hx));
 
   /* ---------- best sellers ---------- */
   const grid = $("#productGrid");
