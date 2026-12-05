@@ -427,6 +427,77 @@
   addEventListener('pointerup', () => { if (!down) return; down = false; feed.classList.remove('is-drag'); });
   feed.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 
+
+  /* ---------- Content ideas showcase (example posts) ---------- */
+  const CX = [
+    { t: 'Sharing a brand’s post', ic: 'ph-share-fat', c: 'pink', img: 'feed8', who: ['Ravi P.', 'p6'], d: 'Reposting an existing promotion, announcement or video to their own audience.', cap: 'Spotted this from my local trainer shop 👟 Drop lands Friday, worth a look!', eff: 'Very low: one tap', best: 'Announcements, launches, events', ov: 'repost' },
+    { t: 'Ready-made promotional content', ic: 'ph-package', c: 'orange', img: 'goal-launch', who: ['Leo D.', 'p8'], d: 'Posting an image, video or caption supplied by the business.', cap: 'NEW in: the spring range is here. Use my link for early access ✨', eff: 'Low: brand supplies it', best: 'Consistent messaging at scale', ov: 'supplied' },
+    { t: 'UGC photos', ic: 'ph-camera', c: 'blue', img: 'feed6', who: ['Mei L.', 'p3'], d: 'Their own photos featuring a product, visiting a venue or using a service.', cap: 'Saturday coffee run at my favourite little café ☕ the oat flat white is unreal', eff: 'Low to medium', best: 'Cafes, venues, products', ov: '' },
+    { t: 'UGC videos', ic: 'ph-video-camera', c: 'purple', img: 'feed4', who: ['Sasha K.', 'p5'], d: 'Their own videos showing or talking about a product, service or experience.', cap: 'Week 3 at my new local gym. Honestly didn’t think I’d love it this much 💪', eff: 'Medium', best: 'Fitness, beauty, experiences', ov: 'video' },
+    { t: 'Reviews and testimonials', ic: 'ph-star', c: 'yellow', img: 'feed5', who: ['Hannah F.', 'p15'], d: 'An honest account of something they have actually used or experienced.', cap: 'Used this serum for 4 weeks. Skin feels calmer, no breakouts. Full honest review below ⬇️', eff: 'Medium', best: 'Building trust before purchase', ov: 'stars' },
+    { t: 'Product demonstrations', ic: 'ph-hand-tap', c: 'green', img: 'goal-content', who: ['Tom R.', 'p4'], d: 'Showing how something works or how they use it.', cap: '3 settings I wish I’d known on day one. Swipe for the before and after 📸', eff: 'Medium', best: 'Gadgets, tools, how-to products', ov: 'video' },
+    { t: 'Unboxing and first impressions', ic: 'ph-gift', c: 'pink', img: 'goal-sales', who: ['Ellie W.', 'p9'], d: 'Opening a delivery and sharing their initial reaction.', cap: 'Look what arrived! First impressions: the packaging alone 😍', eff: 'Low to medium', best: 'Ecommerce, subscriptions, gifts', ov: 'video' },
+    { t: 'Experience content', ic: 'ph-map-pin', c: 'orange', img: 'goal-local', who: ['Rosa G.', 'p10'], d: 'Sharing a visit to a restaurant, salon, attraction, hotel or event.', cap: 'Found the cosiest brunch spot in Leeds. Booking again next week 🥞', eff: 'Low: just enjoy it', best: 'Restaurants, salons, attractions', ov: 'location' },
+    { t: 'Recommendations', ic: 'ph-thumbs-up', c: 'blue', img: 'feed7', who: ['Amara O.', 'p1'], d: 'Explaining why a product or business might interest their friends and followers.', cap: 'If you’re near Chorlton and need a florist, these are the ones. Lovely people 💐', eff: 'Very low', best: 'Local services, word of mouth', ov: '' },
+    { t: 'Offers and referral content', ic: 'ph-ticket', c: 'green', img: 'hero-b2', who: ['Kwame A.', 'p2'], d: 'Sharing a discount code, special offer or referral link.', cap: 'Friends get 15% off their first order with my code 👇 valid this month only', eff: 'Very low', best: 'Driving sales you can track', ov: 'code' },
+    { t: 'Challenges and participation', ic: 'ph-trophy', c: 'purple', img: 'feed1', who: ['Zoe M.', 'p7'], d: 'Taking part in a brand’s activity, challenge or themed campaign.', cap: 'Doing the #SummerSounds challenge 🎶 tag 3 friends who’d be front row', eff: 'Medium: fun!', best: 'Events, launches, buzz', ov: 'challenge' },
+    { t: 'Polls and questions', ic: 'ph-chart-bar', c: 'yellow', img: 'feed2', who: ['Dan H.', 'p11'], d: 'Starting a conversation that brings attention to a business or product.', cap: 'Settle this for me: which new bake should my local bakery keep on the menu?', eff: 'Very low', best: 'Engagement and feedback', ov: 'poll' }
+  ];
+  const OV = {
+    repost: '<span class="ov-pill"><i class="ph-bold ph-repeat"></i> Reposted from @brand</span>',
+    supplied: '<span class="ov-pill"><i class="ph-bold ph-package"></i> Brand-supplied asset</span>',
+    video: '<span class="ov-play"><i class="ph-bold ph-play"></i></span><span class="ov-time">0:24</span>',
+    stars: '<span class="ov-stars"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><b>4.8 / 5</b></span>',
+    location: '<span class="ov-pill"><i class="ph-bold ph-map-pin"></i> Brunch Club, Leeds</span>',
+    code: '<span class="ov-code">TAP15 <small>15% off</small></span>',
+    challenge: '<span class="ov-pill ov-pill--pink"><i class="ph-bold ph-trophy"></i> #SummerSounds challenge</span>',
+    poll: '<span class="ov-poll"><span style="--w:64%"><b>Cinnamon swirl</b><em>64%</em></span><span style="--w:36%"><b>Lemon crumble</b><em>36%</em></span></span>'
+  };
+  const cxList = $('#cxList');
+  if (cxList) {
+    cxList.innerHTML = CX.map((x, i) => `<button role="tab" class="cx-item${i ? '' : ' is-active'}" data-i="${i}"><span class="ic ic--${x.c} ic--sm"><i class="ph-duotone ${x.ic}"></i></span><span>${x.t}</span></button>`).join('');
+    const showCx = i => {
+      const x = CX[i];
+      $$('.cx-item', cxList).forEach((b, k) => { b.classList.toggle('is-active', k === i); b.setAttribute('aria-selected', k === i); });
+      $('#cxImg').src = `img/${x.img}.jpg`; $('#cxAvatar').src = `img/${x.who[1]}.jpg`; $('#cxName').textContent = x.who[0];
+      $('#cxOverlay').innerHTML = OV[x.ov] || '';
+      $('#cxCaption').innerHTML = `<b>${x.who[0].replace(/\s.*/, '').toLowerCase()}</b> ${x.cap}`;
+      $('#cxTitle').textContent = x.t; $('#cxDesc').textContent = x.d; $('#cxEffort').textContent = x.eff; $('#cxBest').textContent = x.best;
+      if (window.gsap && !reduced) gsap.fromTo(['.phone-media img', '.cx-info > *'], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, stagger: .03 });
+    };
+    $$('.cx-item', cxList).forEach(b => b.addEventListener('click', () => showCx(+b.dataset.i)));
+    showCx(0);
+  }
+
+  /* ---------- Training teaser (example courses) ---------- */
+  const COURSES = {
+    brand: [
+      ['ph-rocket-launch', 'pink', 'Social Tap 101 for businesses', 'Set up your profile and launch your first campaign', 6, 35, 'Beginner'],
+      ['ph-note-pencil', 'blue', 'Writing a brief people want to share', 'Clear asks, simple rules, great results', 5, 30, 'Beginner'],
+      ['ph-ticket', 'green', 'Offers and referral codes that convert', 'Turn shares into trackable sales', 4, 25, 'Intermediate'],
+      ['ph-chart-line-up', 'purple', 'Measuring results and ROI', 'Know what worked and rebook the best members', 5, 40, 'Intermediate']
+    ],
+    member: [
+      ['ph-hand-waving', 'pink', 'Your first share, step by step', 'Join, pick a brand and post with confidence', 4, 20, 'Beginner'],
+      ['ph-camera', 'orange', 'Great product photos on your phone', 'Light, angles and simple editing', 6, 35, 'Beginner'],
+      ['ph-video-camera', 'purple', 'Filming natural UGC videos', 'Hooks, talking to camera and short edits', 7, 45, 'Intermediate'],
+      ['ph-scales', 'green', 'Honest reviews and #ad rules', 'Stay trusted and follow UK advertising rules', 3, 15, 'Essential']
+    ]
+  };
+  const coursesEl = $('#courses');
+  const showCourses = k => {
+    $$('[data-train]').forEach(b => b.classList.toggle('is-active', b.dataset.train === k));
+    coursesEl.innerHTML = COURSES[k].map(c => `<article class="course">
+      <div class="course-top"><span class="ic ic--${c[1]}"><i class="ph-duotone ${c[0]}"></i></span><span class="course-level">${c[6]}</span></div>
+      <h3>${c[2]}</h3><p>${c[3]}</p>
+      <div class="course-meta"><span><i class="ph-bold ph-list-checks"></i>${c[4]} lessons</span><span><i class="ph-bold ph-clock"></i>${c[5]} min</span></div>
+      <span class="course-go">Start course <i class="ph-bold ph-arrow-right"></i></span>
+    </article>`).join('');
+    if (window.gsap && !reduced) gsap.fromTo('.course', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .07, ease: 'power3.out' });
+  };
+  if (coursesEl) { $$('[data-train]').forEach(b => b.addEventListener('click', () => showCourses(b.dataset.train))); showCourses('brand'); }
+  $$('[data-mode-link]').forEach(a => a.addEventListener('click', () => setMode(a.dataset.modeLink)));
+
   /* ---------- Reveal on scroll ---------- */
   const revIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); revIO.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; revIO.observe(el); });
