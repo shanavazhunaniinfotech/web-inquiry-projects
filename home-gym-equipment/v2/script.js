@@ -73,37 +73,33 @@
     if (e.key === "Escape") { closeQV(); closeCart(); closeMM(); srch.classList.remove("is-open"); }
   });
 
-  /* ---------- hero: auto-advances every 5s, never pauses ---------- */
-  const frame = $(".hero__frame");
-  const slides = $$(".hs", frame);
-  const htabs = $$(".htab");
+  /* ---------- hero: auto-advances every 5s, never pauses on hover ---------- */
+  const hx = $("#hx");
+  const slides = $$(".hx__s", hx);
+  const htabs = $$(".hxt", hx);
   const DUR = 5000;
   let cur = 0, timer;
-  document.documentElement.style.setProperty("--dur", DUR / 1000 + "s");
-  function paint() {
-    const s = slides[cur];
-    frame.style.setProperty("--tint", s.dataset.tint);
-    slides.forEach((x) => x.style.setProperty("--acc", x.dataset.acc));
-    $("#heroNum").textContent = String(cur + 1).padStart(2, "0");
-  }
+  hx.style.setProperty("--dur", DUR / 1000 + "s");
   function go(i) {
     slides[cur].classList.remove("is-on");
     cur = (i + slides.length) % slides.length;
     slides[cur].classList.add("is-on");
+    hx.style.setProperty("--acc", slides[cur].dataset.acc);
     htabs.forEach((t, n) => {
       t.classList.toggle("is-on", n === cur);
       t.classList.toggle("is-done", n < cur);
       t.setAttribute("aria-selected", n === cur);
       const em = $("em", t); em.style.animation = "none"; void em.offsetWidth; em.style.animation = "";
     });
-    paint();
     clearTimeout(timer); timer = setTimeout(() => go(cur + 1), DUR);
   }
   htabs.forEach((t, i) => t.addEventListener("click", () => go(i)));
+  $("#hxPrev").addEventListener("click", () => go(cur - 1));
+  $("#hxNext").addEventListener("click", () => go(cur + 1));
   let tx = 0;
-  frame.addEventListener("touchstart", (e) => (tx = e.touches[0].clientX), { passive: true });
-  frame.addEventListener("touchend", (e) => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) go(cur + (d < 0 ? 1 : -1)); });
-  paint();
+  hx.addEventListener("touchstart", (e) => (tx = e.touches[0].clientX), { passive: true });
+  hx.addEventListener("touchend", (e) => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) go(cur + (d < 0 ? 1 : -1)); });
+  hx.style.setProperty("--acc", slides[0].dataset.acc);
   timer = setTimeout(() => go(1), DUR);
 
   /* ---------- best sellers ---------- */
@@ -117,14 +113,19 @@
         <img src="${p.img}" alt="${p.name}" loading="lazy" class="main ${p.alt ? "has-alt" : ""}">
         ${p.alt ? `<img src="${p.alt}" alt="" loading="lazy" class="alt ${p.altPhoto ? "photo" : ""}">` : ""}
         <button class="pc__wish wish" aria-label="Add to wishlist"><svg><use href="#i-heart"/></svg></button>
-        <button class="pc__qv" data-qv="${key}" aria-label="Quick view ${p.name}"><svg><use href="#i-eye"/></svg>Quick view</button>
+        <div class="pc__acts">
+          <button data-qv="${key}" aria-label="Quick view ${p.name}"><svg><use href="#i-eye"/></svg>Quick view</button>
+          <button class="pc__go" data-add="${key}" aria-label="Add ${p.name} to bag"><svg><use href="#i-bag"/></svg>Add to bag</button>
+        </div>
       </div>
       <div class="pc__info">
-        <div class="rate" title="Judge.me preview badge">${STARS_SM}<b>${fmtR(p.rating)}</b>(${p.reviews})</div>
+        <div class="pc__top"><span class="rate" title="Judge.me preview badge">${STARS_SM}<b>${fmtR(p.rating)}</b>(${p.reviews})</span><span class="pc__stock"><i></i>In stock</span></div>
         <h3 class="pc__name" data-qv="${key}">${p.name}</h3>
-        ${priceHTML(p)}
-        <button class="pc__add" data-add="${key}" aria-label="Add ${p.name} to bag"><svg><use href="#i-plus"/></svg></button>
-        <div class="pc__meta"><span><i></i>In stock</span><span>${p.cat === "treadmill" ? "Free delivery" : "Ships fast"}</span><span>4 × ${ap(p.price)} Afterpay</span></div>
+        <div class="pc__tags">${p.tags.map((t) => `<span>${t}</span>`).join("")}</div>
+        <div class="pc__foot">
+          <div>${priceHTML(p)}<p class="pc__ap">or 4 × <b>${ap(p.price)}</b> · ${p.cat === "treadmill" ? "Free delivery" : "Ships fast"}</p></div>
+          <button class="pc__add" data-add="${key}" aria-label="Add ${p.name} to bag"><svg><use href="#i-plus"/></svg></button>
+        </div>
       </div>
     </article>`;
   }
@@ -202,53 +203,79 @@
     { p: "boots", n: "Ben Dickson", d: "28 Sep 2024", t: "Recovery boots", b: "Had great results with the boots so far. Very helpful in my lower-leg recovery." },
     { p: "pro3", n: "Tanya", d: "Jul 2024", t: "Teens love them", b: "Boots are great. The teens love them and their legs feel refreshed between sport sessions." },
   ];
-  const wall = $("#revWall"), more = $("#revMore");
-  let rFilter = "all", rShown = 6;
+  const track = $("#revTrack"), bar = $("#revBar");
+  let rFilter = "all";
   function renderReviews() {
     const list = R.filter((r) => rFilter === "all" || r.p === rFilter);
-    wall.innerHTML = list.slice(0, rShown).map((r, i) => {
+    track.innerHTML = list.map((r, i) => {
       const p = P[r.p];
       const ini = r.n.split(" ").map((x) => x[0]).join("").slice(0, 2);
-      return `<article class="rc" style="animation-delay:${(i % 6) * 60}ms">
-        <div class="rc__top">${STARS_SM}<span>${r.d}</span></div>
+      return `<article class="rcard" style="animation-delay:${Math.min(i, 5) * 60}ms">
+        <div class="rcard__who"><span class="rcard__av">${ini}</span><div><b>${r.n}</b><small><svg><use href="#i-verified"/></svg>Verified buyer</small></div><span class="rcard__date">${r.d}</span></div>
+        ${STARS}
         <h4>${r.t}</h4><p>${r.b}</p>
-        <div class="rc__foot">
-          <div class="rc__who"><span class="rc__av">${ini}</span><div>${r.n}<small><svg><use href="#i-verified"/></svg>Verified buyer</small></div></div>
-          <a href="#" class="rc__prod" data-qv="${r.p}"><img src="${p.img}" alt="">${p.name.replace("Endurance ", "")}</a>
-        </div>
+        <a href="#" class="rcard__prod" data-qv="${r.p}"><img src="${p.img}" alt=""><span>${p.name.replace("Endurance ", "")}<small>${short(p.price)} · View product</small></span><svg><use href="#i-arrow"/></svg></a>
       </article>`;
     }).join("");
-    more.style.display = list.length > rShown ? "" : "none";
+    track.scrollLeft = 0; updBar();
   }
+  function updBar() {
+    const max = track.scrollWidth - track.clientWidth;
+    const vis = Math.max((track.clientWidth / track.scrollWidth) * 100, 10);
+    bar.style.width = vis + "%";
+    bar.style.left = (max > 0 ? (track.scrollLeft / max) * (100 - vis) : 0) + "%";
+  }
+  track.addEventListener("scroll", updBar, { passive: true });
+  addEventListener("resize", updBar);
+  const stepR = () => (track.firstElementChild ? track.firstElementChild.offsetWidth + 18 : 300);
+  $("#revNext").addEventListener("click", () => track.scrollBy({ left: stepR(), behavior: "smooth" }));
+  $("#revPrev").addEventListener("click", () => track.scrollBy({ left: -stepR(), behavior: "smooth" }));
+  /* drag to scroll with the mouse (touch already scrolls natively) */
+  let dragX = 0, dragStart = 0, dragged = false, down = false;
+  track.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    down = true; dragged = false; dragX = e.clientX; dragStart = track.scrollLeft;
+  });
+  addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const d = e.clientX - dragX;
+    if (!dragged && Math.abs(d) > 5) { dragged = true; track.classList.add("is-drag"); }
+    if (dragged) track.scrollLeft = dragStart - d;
+  });
+  addEventListener("pointerup", () => {
+    if (!down) return;
+    down = false;
+    if (dragged) {
+      track.classList.remove("is-drag");
+      const st = stepR();
+      track.scrollTo({ left: Math.round(track.scrollLeft / st) * st, behavior: "smooth" });
+      setTimeout(() => (dragged = false), 0);
+    }
+  });
+  track.addEventListener("click", (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); } }, true);
   $$(".chip").forEach((c) => c.addEventListener("click", () => {
-    $$(".chip").forEach((x) => x.classList.toggle("is-on", x === c)); rFilter = c.dataset.filter; rShown = 6; renderReviews();
+    $$(".chip").forEach((x) => x.classList.toggle("is-on", x === c)); rFilter = c.dataset.filter; renderReviews();
   }));
-  more.addEventListener("click", () => { rShown += 6; renderReviews(); });
   renderReviews();
 
-  /* ---------- recovery: accordion product picker ---------- */
-  const recList = $("#recList");
+  /* ---------- recovery: product picker ---------- */
   const REC = ["boots", "pro3", "shorts", "gun"];
-  recList.insertAdjacentHTML("beforeend", REC.map((k, i) => {
+  const SHORT = { boots: "Sport Boots", pro3: "3.0 Pro", shorts: "Shorts", gun: "Massage Gun" };
+  $("#recPicks").innerHTML = REC.map((k, i) => `<button class="pick ${i ? "" : "is-on"}" data-rec="${k}" role="tab" aria-selected="${!i}"><img src="${P[k].img}" alt=""><span>${SHORT[k]}<small>${short(P[k].price)}</small></span></button>`).join("");
+  function renderRec(k) {
     const p = P[k];
-    return `<div class="ri ${i === 0 ? "is-open" : ""}">
-      <button class="ri__head" aria-expanded="${i === 0}"><span class="ri__n">0${i + 1}</span><span class="ri__t"><b>${p.name.replace("Endurance ", "")}</b><small>${p.area} · ${fmtR(p.rating)}★ (${p.reviews})</small></span><span class="ri__p">${short(p.price)}</span><span class="ri__ic"></span></button>
-      <div class="ri__body"><div class="ri__inner"><div class="ri__card">
-        <div class="ri__img"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>
-        <div>
-          <p class="ri__for">Best for: <b>${p.forWho}</b></p>
-          <ul>${p.bullets.map((b) => `<li>${TICK}${b}</li>`).join("")}</ul>
-          ${priceHTML(p)}
-          <div class="ri__ctas" style="margin-top:14px"><button class="b b--ink" data-add="${k}">Add to bag</button><button class="b b--line" data-qv="${k}">Quick view</button></div>
-        </div>
-      </div></div></div>
+    const tags = p.bullets.slice(0, 2).concat(p.area ? ["Targets: " + p.area.toLowerCase()] : []);
+    $("#recPanel").innerHTML = `<div class="rp">
+      <div class="rp__top"><div><h3>${p.name}</h3><p class="rp__for">Best for: <b>${p.forWho}</b></p></div><span class="rate">${STARS_SM}<b>${fmtR(p.rating)}</b>(${p.reviews})</span></div>
+      <div class="rp__tags">${tags.map((t) => `<span><svg><use href="#i-check"/></svg>${t}</span>`).join("")}</div>
+      <div class="rp__buy">${priceHTML(p)}<div class="rp__ctas"><button class="b b--ink" data-add="${k}">Add to bag</button><button class="b b--line" data-qv="${k}">Quick view</button></div></div>
     </div>`;
-  }).join(""));
-  $$(".ri__head", recList).forEach((h) => h.addEventListener("click", () => {
-    const item = h.parentElement, open = !item.classList.contains("is-open");
-    $$(".ri", recList).forEach((x) => { x.classList.remove("is-open"); $(".ri__head", x).setAttribute("aria-expanded", "false"); });
-    if (open) { item.classList.add("is-open"); h.setAttribute("aria-expanded", "true"); }
+  }
+  $$("#recPicks .pick").forEach((b) => b.addEventListener("click", () => {
+    $$("#recPicks .pick").forEach((x) => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-selected", x === b); });
+    renderRec(b.dataset.rec);
   }));
+  renderRec("boots");
 
   /* ---------- treadmill finder: live sentence builder ---------- */
   const MATCH = {
@@ -300,7 +327,7 @@
 
   /* ---------- footer wordmark: per-letter hover colours + fit to width ---------- */
   const wm = $("#wordmark");
-  const COLORS = ["#d7261e", "#f2a81d", "#1f7fb5", "#2a9d8f", "#c8741a", "#7a5cff"];
+  const COLORS = ["#ff4b3e", "#f2a81d", "#4fb3f2", "#3ddc97", "#ff8a3d", "#a48bff"];
   let ci = 0;
   $$(".wordmark__w", wm).forEach((w, wi) => {
     w.innerHTML = [...w.textContent].map((ch) => `<span class="ch${wi === 1 ? " serif" : ""}" style="--c:${COLORS[ci++ % COLORS.length]}">${ch}</span>`).join("");
@@ -320,7 +347,7 @@
 
   /* ---------- reveal on scroll ---------- */
   const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } }), { threshold: 0.12 });
-  $$(".rv, .histo").forEach((el) => io.observe(el));
+  $$(".rv").forEach((el) => io.observe(el));
 
   /* ---------- SIDE CART ---------- */
   const cart = [];
