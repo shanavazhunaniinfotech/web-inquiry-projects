@@ -84,6 +84,9 @@
     const amb = im.cloneNode(); amb.className = "hz__amb"; amb.alt = ""; amb.removeAttribute("fetchpriority"); amb.setAttribute("aria-hidden", "true");
     (im.closest("picture") || im).before(amb);
   });
+  // full-width hero fills the screen below the header
+  const setHdr = () => document.documentElement.style.setProperty("--hdr", $("#hero").offsetTop + "px");
+  setHdr(); addEventListener("resize", setHdr);
   const DUR = 5000;
   let cur = 0, timer;
   hx.style.setProperty("--dur", DUR / 1000 + "s");
