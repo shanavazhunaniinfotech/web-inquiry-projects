@@ -2,7 +2,7 @@
   'use strict';
 
   const BUNDLE = [[3, 0.10], [2, 0.05]]; // [min jars, extra off]
-  const SUB = 0.10; // subscribe & save
+  const SUB = 0.05; // CAcafé subscribe & save
 
   /* ---------- product data (from cacafe.com; ratings as shown on product pages) ---------- */
   const P = [
@@ -18,7 +18,7 @@
     { id: 'coffee-og', name: 'Coconut Coffee', sub: 'Original', price: 19.99, img: 'images/p-coffee-original.webp', gallery: ['images/story-drinks.webp', 'images/ing-coconut.webp'], cats: ['coffee'], goal: ['focus'], sweet: 'sweet', tag: 'Comfort & Focus', facts: ['Colombian arabica', 'Creamy coconut', 'Hot or iced'], rating: 4.81, count: 120, badge: 'Fan favorite', stock: true, tint: '#f2e7d6', pair: 'wm-matcha', why: 'Customers also love',
       desc: 'The one that started it all: smooth Colombian coffee blended with creamy coconut and a touch of non-GMO cane sugar. Delicious hot or iced, no frother needed.',
       ben: ['Smooth Colombian coffee', 'Creamy coconut', 'Ready in 8 seconds', 'Hot or iced'] },
-    { id: 'collagen-coffee', name: 'Coconut Collagen Coffee', sub: 'Unsweetened', price: 24.99, img: 'images/p-collagen-coffee.webp', cats: ['coffee'], goal: ['glow'], sweet: 'none', tag: 'Vitality & Glow', stock: false, tint: '#f1e9dc' },
+    { id: 'collagen-coffee', name: 'Coconut Collagen Coffee', sub: 'Lightly Sweetened', price: 24.99, img: 'images/p-collagen-coffee.webp', cats: ['coffee'], goal: ['glow'], sweet: 'sweet', tag: 'Vitality & Glow', rating: 5.0, count: 5, stock: false, tint: '#f1e9dc', url: 'products/coconut-collagen-coffee/index.html' },
     { id: 'coconut-matcha', name: 'Coconut Matcha', sub: 'Reduced Sugar', price: 19.99, img: 'images/p-coconut-matcha.webp', cats: ['matcha'], goal: ['calm'], sweet: 'sweet', tag: 'Calm Clarity', rating: 4.84, count: 61, stock: false, tint: '#dfe7d3' },
     { id: 'coconut-tea', name: 'Coconut Tea', sub: 'Reduced Sugar', price: 19.99, img: 'images/p-coconut-tea.webp', cats: ['tea'], goal: ['calm'], sweet: 'sweet', tag: 'Daily Balance', rating: 4.76, count: 67, stock: false, tint: '#ece7df' },
     { id: 'tea-unsw', name: 'Coconut Milk Tea', sub: 'Unsweetened', price: 16.00, img: 'images/p-tea-unsweetened.webp', cats: ['tea'], goal: ['calm'], sweet: 'none', tag: 'Daily Balance', stock: false, tint: '#f6e3cf' },
@@ -102,9 +102,9 @@
   const soonCard = p => `<article class="sc" style="--tint:${p.tint}">
       <div class="sc__img"><span class="sc__chip">Restocking</span><img src="${p.img}" alt="${p.name}, ${p.sub}" loading="lazy" width="800" height="800"></div>
       <div class="sc__body">
-        <b>${p.name}</b>
+        <b>${p.url ? `<a href="${p.url}" class="sc__link">${p.name}</a>` : p.name}</b>
         <div class="sc__meta"><span>${p.sub}</span>${p.rating ? `<span>${icon('i-star')} ${p.rating} (${p.count})</span>` : `<span>${money(p.price)}</span>`}</div>
-        <button class="sc__btn" data-notify="${p.id}">${icon('i-bell')} Notify me</button>
+        ${p.url ? `<a class="sc__btn sc__btn--dark" href="${p.url}">View product ${icon('i-arrow')}</a>` : `<button class="sc__btn" data-notify="${p.id}">${icon('i-bell')} Notify me</button>`}
       </div>
     </article>`;
 
@@ -128,7 +128,7 @@
 
   /* ---------- cart ---------- */
   let cart = [];
-  try { cart = JSON.parse(localStorage.getItem('cacafe-cart-v2') || '[]').filter(l => byId(l.id) && byId(l.id).stock); } catch (e) { cart = []; }
+  try { cart = JSON.parse(localStorage.getItem('cacafe-cart-v2') || '[]').filter(l => byId(l.id)); } catch (e) { cart = []; }
   const save = () => { try { localStorage.setItem('cacafe-cart-v2', JSON.stringify(cart)); } catch (e) {} };
 
   const cartEl = $('#cart');
@@ -153,18 +153,18 @@
   const add = (id, qty = 1, silent) => {
     const p = byId(id);
     if (!p || !p.stock) return;
-    const line = cart.find(l => l.id === id);
+    const line = cart.find(l => keyOf(l) === id);
     if (line) line.qty += qty; else cart.push({ id, qty });
     save(); renderCart();
     const c = $('.js-count'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');
     if (!silent) openCart();
   };
   const setQty = (id, qty) => {
-    const line = cart.find(l => l.id === id);
+    const line = cart.find(l => keyOf(l) === id);
     if (!line) return;
     if (qty <= 0) {
-      const li = $(`.line[data-id="${id}"]`);
-      cart = cart.filter(l => l.id !== id);
+      const li = $(`.line[data-key="${CSS.escape(id)}"]`);
+      cart = cart.filter(l => keyOf(l) !== id);
       save();
       if (li) { li.classList.add('is-removing'); setTimeout(renderCart, 300); } else renderCart();
       return;
@@ -172,12 +172,17 @@
     line.qty = qty; save(); renderCart();
   };
 
+  const keyOf = l => l.key || l.id;
+  const lineUnit = l => (l.unit != null ? l.unit : byId(l.id).price);
   const totals = () => {
-    const jars = cart.reduce((n, l) => n + l.qty, 0);
-    const subtotal = cart.reduce((n, l) => n + byId(l.id).price * l.qty, 0);
-    const rate = (BUNDLE.find(([min]) => jars >= min) || [0, 0])[1];
-    const bundleOff = subtotal * rate;
-    return { jars, subtotal, rate, bundleOff, total: subtotal - bundleOff };
+    const jars = cart.reduce((n, l) => n + l.qty * (l.jars || 1), 0);
+    const tierJars = cart.filter(l => !l.offer).reduce((n, l) => n + l.qty, 0);
+    const subtotal = cart.reduce((n, l) => n + lineUnit(l) * l.qty, 0);
+    const tierBase = cart.filter(l => !l.offer).reduce((n, l) => n + lineUnit(l) * l.qty, 0);
+    const was = cart.reduce((n, l) => n + (l.was || lineUnit(l)) * l.qty, 0);
+    const rate = (BUNDLE.find(([min]) => tierJars >= min) || [0, 0])[1];
+    const bundleOff = tierBase * rate;
+    return { jars, tierJars, subtotal, rate, bundleOff, was, total: subtotal - bundleOff };
   };
 
   let upsIdx = 0;
@@ -201,27 +206,29 @@
 
     $('.js-lines').innerHTML = cart.map(l => {
       const p = byId(l.id);
-      return `<li class="line" data-id="${p.id}">
+      const k = keyOf(l);
+      return `<li class="line" data-key="${k}">
         <div class="line__img" style="--tint:${p.tint}"><img src="${p.img}" alt="" width="800" height="800"></div>
         <div>
           <p class="line__name">${p.name}</p>
-          <p class="line__sub">${p.sub} · 1 jar</p>
-          <div class="qty"><button data-q="${p.id}" data-d="-1" aria-label="Decrease quantity">${icon('i-minus')}</button><span>${l.qty}</span><button data-q="${p.id}" data-d="1" aria-label="Increase quantity">${icon('i-plus')}</button></div>
+          <p class="line__sub">${l.label || `${p.sub} · 1 jar`}</p>
+          <div class="qty"><button data-q="${k}" data-d="-1" aria-label="Decrease quantity">${icon('i-minus')}</button><span>${l.qty}</span><button data-q="${k}" data-d="1" aria-label="Increase quantity">${icon('i-plus')}</button></div>
         </div>
         <div class="line__right">
-          <div class="line__price">${money(p.price * l.qty)}</div>
-          <button class="line__rm" data-rm="${p.id}">Remove</button>
+          <div class="line__price">${money(lineUnit(l) * l.qty)}${l.was && l.was > lineUnit(l) ? `<s>${money(l.was * l.qty)}</s>` : ''}</div>
+          <button class="line__rm" data-rm="${k}">Remove</button>
         </div>
       </li>`;
     }).join('');
 
-    const pct = t.jars >= 3 ? 100 : t.jars === 2 ? 50 : t.jars === 1 ? 20 : 0;
+    const pct = t.tierJars >= 3 ? 100 : t.tierJars === 2 ? 50 : t.tierJars === 1 ? 20 : 0;
     $('.js-tier-fill').style.width = pct + '%';
-    $$('.tier__node').forEach(n => n.classList.toggle('is-on', t.jars >= +n.dataset.tier));
+    $$('.tier__node').forEach(n => n.classList.toggle('is-on', t.tierJars >= +n.dataset.tier));
     const msg = $('.js-tier-msg');
-    if (t.jars === 0) msg.innerHTML = 'Free shipping on every order. Bundle <b>2+ jars</b> to save up to 10%.';
-    else if (t.jars === 1) msg.innerHTML = 'Add <b>1 more jar</b> to unlock <b>5% off</b> your order';
-    else if (t.jars === 2) msg.innerHTML = '5% unlocked! Add <b>1 more jar</b> for <b>10% off</b>';
+    if (cart.some(l => l.offer) && !t.tierJars) msg.innerHTML = 'Bundle pricing applied. <b>Free shipping</b> on your order.';
+    else if (t.tierJars === 0) msg.innerHTML = 'Free shipping on every order. Bundle <b>2+ jars</b> to save up to 10%.';
+    else if (t.tierJars === 1) msg.innerHTML = 'Add <b>1 more jar</b> to unlock <b>5% off</b> your order';
+    else if (t.tierJars === 2) msg.innerHTML = '5% unlocked! Add <b>1 more jar</b> for <b>10% off</b>';
     else msg.innerHTML = 'Ritual bundle unlocked: <b>10% off</b> your order';
 
     const ups = upsellList();
@@ -241,8 +248,9 @@
     $('.js-bundle-row').hidden = !t.rate;
     $('.js-bundle').textContent = `−${money(t.bundleOff)} (${Math.round(t.rate * 100)}%)`;
     $('.js-total').textContent = money(t.total);
-    $('.js-was').textContent = t.bundleOff > 0 ? money(t.subtotal) : '';
-    $('.js-save-note').textContent = t.bundleOff > 0 ? `You're saving ${money(t.bundleOff)}` : '';
+    const saved = t.was - t.total;
+    $('.js-was').textContent = saved > 0.01 ? money(t.was) : '';
+    $('.js-save-note').textContent = saved > 0.01 ? `You're saving ${money(saved)}` : '';
     const co = $('.js-checkout');
     co.disabled = !cart.length;
     co.style.opacity = cart.length ? '' : '.45';
@@ -272,7 +280,7 @@
       <ul class="qv__ben">${p.ben.map(b => `<li>${icon('i-check')}${b}</li>`).join('')}</ul>
       <div class="qv__opts">
         <label class="qv__opt"><input type="radio" name="qvplan" value="once" ${plan === 'once' ? 'checked' : ''}><span>One-time purchase</span><b>${money(p.price)}</b></label>
-        <label class="qv__opt"><input type="radio" name="qvplan" value="sub" ${plan === 'sub' ? 'checked' : ''}><span>Subscribe &amp; Save 10%<small>Delivered every 30 days. Skip or cancel anytime.</small></span><b>${money(subPrice)}</b></label>
+        <label class="qv__opt"><input type="radio" name="qvplan" value="sub" ${plan === 'sub' ? 'checked' : ''}><span>Subscribe &amp; Save 5%<small>Delivered every 30 days. Skip or cancel anytime.</small></span><b>${money(subPrice)}</b></label>
       </div>
       <div class="qv__buy">
         <div class="qty"><button data-qv-q="-1" aria-label="Decrease">${icon('i-minus')}</button><span>${qty}</span><button data-qv-q="1" aria-label="Increase">${icon('i-plus')}</button></div>
@@ -322,7 +330,7 @@
     const up = e.target.closest('[data-up-add]');
     if (up) { add(up.dataset.upAdd, 1, true); toast(`${byId(up.dataset.upAdd).name} added`); return; }
     const q = e.target.closest('[data-q][data-d]');
-    if (q) { const l = cart.find(x => x.id === q.dataset.q); if (l) setQty(l.id, l.qty + +q.dataset.d); return; }
+    if (q) { const l = cart.find(x => keyOf(x) === q.dataset.q); if (l) setQty(keyOf(l), l.qty + +q.dataset.d); return; }
     const rm = e.target.closest('[data-rm]');
     if (rm) { setQty(rm.dataset.rm, 0); return; }
     const n = e.target.closest('[data-notify]');
@@ -341,7 +349,7 @@
     if (s) { const card = $('.sc', soonTrack); soonTrack.scrollBy({ left: ((card ? card.offsetWidth : 260) + 16) * +s.dataset.soon, behavior: 'smooth' }); }
   });
 
-  $('.js-sub').addEventListener('change', e => toast(e.target.checked ? 'Subscribed: 10% off every refill, cancel anytime' : 'Subscription removed'));
+  $('.js-sub').addEventListener('change', e => toast(e.target.checked ? 'Subscribed: 5% off every refill, cancel anytime' : 'Subscription removed'));
   $('.js-checkout').addEventListener('click', () => toast('Prototype: this continues to Shopify checkout'));
   renderCart();
 
