@@ -37,74 +37,96 @@
     'weight-loss-stack': { t: 'Frontline Weight Loss Stack', b: 'Stack', p: 120, img: 'p-weight-loss-stack.webp' },
     'student-stack': { t: 'Student Stack', b: 'Stack', p: 79.99, img: 'p-student-stack.webp' }
   };
-  const TABS = {
-    pre: { feat: 'alpha-preworkout', rank: '#1 Pre-Workout', items: ['crucible', 'edge', 'delirium', 'alpha-lion-pump'] },
-    protein: { feat: 'alpha-lion-protein', rank: '#1 Protein', items: ['isoject', 'shake-time', 'buck-feed', 'panda-fuel'] },
-    creatine: { feat: 'creatine-gummies', rank: '#1 Creatine', items: ['glycerol', 'alpha-lion-creatine', 'evogen-creatine', 'beta-alanine'] },
-    burn: { feat: 'cuts', rank: '#1 Fat Burner', items: ['shreddit', 'burn-max', 'l-carnitine', 'burn2o'] }
+  /* ---------- best sellers showcase ---------- */
+  const CAT = {
+    pre: { label: 'Pre-Workout', word: 'Energy', bg: 'hero-athlete-woman.webp', items: ['alpha-preworkout', 'crucible', 'edge', 'delirium', 'pre-burn', 'alpha-lion-pump'] },
+    protein: { label: 'Protein', word: 'Protein', bg: 'hero-athlete-man.webp', items: ['alpha-lion-protein', 'isoject', 'shake-time', 'buck-feed', 'panda-fuel'] },
+    creatine: { label: 'Creatine', word: 'Strength', bg: 'hero-athlete-man.webp', items: ['creatine-gummies', 'glycerol', 'alpha-lion-creatine', 'evogen-creatine', 'beta-alanine'] },
+    burn: { label: 'Fat Burner', word: 'Shred', bg: 'hero-athlete-woman.webp', items: ['cuts', 'burn-max', 'l-carnitine', 'sweat', 'shreddit', 'burn2o'] }
+  };
+  CAT.top = { items: ['alpha-preworkout', 'alpha-lion-protein', 'creatine-gummies', 'cuts', 'glycerol', 'isoject', 'crucible', 'l-carnitine'] };
+  const catOf = id => ['pre', 'protein', 'creatine', 'burn'].find(k => CAT[k].items.includes(id));
+  const PERKS = {
+    'alpha-preworkout': ['Explosive energy', 'Laser focus', 'Big pumps'],
+    'crucible': ['High-stim energy', 'Intense focus', 'Veteran owned'],
+    'edge': ['Extreme energy', 'Tunnel focus', '7 flavors'],
+    'delirium': ['Clean energy', 'Sharp focus', 'No crash feel'],
+    'pre-burn': ['Pre + fat burner', 'Energy & focus', 'Thermogenic'],
+    'alpha-lion-pump': ['Stim-free', 'Full, vascular pumps', 'Stack with any pre'],
+    'alpha-lion-protein': ['100% whey isolate', 'Dessert flavors', 'Mixes smooth'],
+    'isoject': ['25g protein', 'Fast absorbing', '15 flavors'],
+    'shake-time': ['Whole-food protein', 'Meal replacement', 'Great taste'],
+    'buck-feed': ['Grass-fed whey', 'Hormone free', 'Smooth mix'],
+    'panda-fuel': ['Premium whey', 'Lean muscle support', 'Bold flavors'],
+    'creatine-gummies': ['No mixing', 'Strength & power', 'Tasty gummies'],
+    'glycerol': ['Stim-free', 'Max pumps', 'Hydration'],
+    'alpha-lion-creatine': ['Pure monohydrate', 'Strength & power', 'Mixes clean'],
+    'evogen-creatine': ['NSF certified', 'Pure creatine', 'Unflavored'],
+    'beta-alanine': ['Endurance', 'Push more reps', 'Stim-free'],
+    'cuts': ['Thermogenic', 'Clean energy', 'Appetite support'],
+    'burn-max': ['Max-strength burner', 'Energy boost', 'Great flavors'],
+    'l-carnitine': ['3000 mg liquid', 'Stim-free', 'Fat for fuel'],
+    'sweat': ['Non-stim', 'Thermogenic', 'Drink mix'],
+    'shreddit': ['Fat-loss support', 'Easy capsules', 'Daily use'],
+    'burn2o': ['Non-stim', 'Liquid burner', 'Great taste']
   };
   const chosen = {}; // selected flavor per product
-
-  const flvHtml = (id, max = 2) => {
-    const x = P[id]; if (!x.fl || x.fl.length < 2) return '';
-    const cur = chosen[id] || x.fl[0];
-    const shown = x.fl.slice(0, max); if (!shown.includes(cur)) shown[max - 1] = cur;
-    return `<div class="flv">${shown.map(f => `<button class="${f === cur ? 'is-on' : ''}" data-flv-of="${id}">${f}</button>`).join('')}${x.fl.length > max ? `<button data-flv-of="${id}" data-more="1" data-max="${max}">+${x.fl.length - max}</button>` : ''}</div>`;
-  };
-
-  /* ---------- best sellers ---------- */
-  const feat = $('#bsFeat'), rail = $('#bsRail');
-  function renderTab(key) {
-    const T = TABS[key], f = P[T.feat];
-    feat.innerHTML = `
-      <div class="bs__feat-top"><span class="pill pill--lime">${T.rank}</span><button class="card__fav" aria-label="Save"><svg><use href="#i-heart"/></svg></button></div>
-      <div class="bs__feat-img"><img src="images/${f.img}" alt="${f.b} ${f.t}"></div>
-      <div><div class="brand">${f.b}</div><h3>${f.t}</h3></div>
-      <ul>${f.perks.map(p => `<li><svg><use href="#i-check"/></svg>${p}</li>`).join('')}</ul>
-      ${flvHtml(T.feat, 4)}
-      <div class="bs__feat-buy"><span class="price">${money(f.p)}</span><button class="btn btn--lime" data-add="${T.feat}">Add to cart <svg><use href="#i-arrow"/></svg></button></div>`;
-    feat.style.animation = 'none'; void feat.offsetWidth; feat.style.animation = '';
-    rail.innerHTML = T.items.map((id, i) => {
-      const x = P[id];
-      return `<article class="card" style="animation-delay:${i * 80}ms">
-        <div class="card__media">
-          ${x.badge ? `<span class="pill ${x.badge === 'New' ? 'pill--lime' : 'pill--dark'} card__badge">${x.badge}</span>` : ''}
-          <button class="card__fav" aria-label="Save"><svg><use href="#i-heart"/></svg></button>
-          <img src="images/${x.img}" alt="${x.b} ${x.t}" loading="lazy">
-        </div>
-        <div class="card__body">
-          <span class="card__brand">${x.b}</span>
-          <h3 class="card__title">${x.t}</h3>
-          <div class="card__tags">${x.tags.map(t => `<span>${t}</span>`).join('')}</div>
-          ${flvHtml(id)}
-          <div class="card__foot"><span class="price">${money(x.p)}</span><button class="card__add" data-add="${id}"><svg><use href="#i-bag"/></svg>Add</button></div>
-        </div>
-      </article>`;
-    }).join('');
-    rail.scrollLeft = 0; prog();
+  let showTab = 'top', showI = 0, auto = true;
+  const thumbs = $('#showThumbs');
+  const swapCls = (el, fn) => { el.classList.add('swap'); setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('swap'))); }, 260); };
+  function renderThumbs() {
+    const L = CAT[showTab].items;
+    thumbs.innerHTML = L.map((id, i) => `<button class="thumb${i === showI ? ' is-on' : ''}" data-thumb="${i}" role="tab" aria-selected="${i === showI}"><span class="thumb__img"><span class="thumb__n">${String(i + 1).padStart(2, '0')}</span><img src="images/${P[id].img}" alt="" loading="lazy"></span><strong>${P[id].t}</strong><small>${money(P[id].p)}</small></button>`).join('');
+    $('#showTot').textContent = String(L.length).padStart(2, '0');
   }
-  function setTab(key) { $$('[data-tab]').forEach(b => b.classList.toggle('is-on', b.dataset.tab === key)); renderTab(key); }
-  $$('[data-tab]').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
-  $$('[data-tab-jump]').forEach(a => a.addEventListener('click', () => setTab(a.dataset.tabJump)));
-  const prog = () => {
-    const bar = $('#bsProg'), max = rail.scrollWidth - rail.clientWidth, vis = rail.clientWidth / rail.scrollWidth;
-    bar.style.width = Math.max(vis * 100, 12) + '%';
-    bar.style.transform = `translateX(${max > 0 ? (rail.scrollLeft / max) * (100 / Math.max(vis, .12) - 100) : 0}%)`;
-  };
-  rail.addEventListener('scroll', prog, { passive: true });
-  window.addEventListener('resize', prog);
-  setTab('pre');
-
-  /* flavor chips in cards + favourites */
-  document.addEventListener('click', e => {
-    const fb = e.target.closest('[data-flv-of]');
-    if (fb) {
-      const id = fb.dataset.flvOf, x = P[id];
-      if (fb.dataset.more) { const i = x.fl.indexOf(chosen[id] || x.fl[0]); chosen[id] = x.fl[(i + 1) % x.fl.length]; }
-      else chosen[id] = fb.textContent;
-      const box = fb.parentElement; box.outerHTML = flvHtml(id, box.closest('.bs__feat') ? 4 : 2);
-      return;
+  function renderChips(id) {
+    const x = P[id], cur = chosen[id] || x.fl[0];
+    $('#showFlav').textContent = cur;
+    $('#showAdd').dataset.variant = cur;
+    $('#showChips').innerHTML = x.fl.length > 1 ? x.fl.slice(0, 5).map(f => `<button class="${f === cur ? 'is-on' : ''}" data-chip="${f}">${f}</button>`).join('') : '';
+  }
+  function showProduct(i, first) {
+    const L = CAT[showTab].items; showI = (i + L.length) % L.length;
+    const id = L[showI], x = P[id], k = catOf(id), C = CAT[k];
+    const rank = C.items[0] === id ? `#1 ${C.label}` : (x.badge || 'Customer favorite');
+    $$('.thumb', thumbs).forEach((t, n) => { t.classList.toggle('is-on', n === showI); t.setAttribute('aria-selected', n === showI); });
+    const act = $('.thumb.is-on', thumbs); if (act && !first) thumbs.scrollTo({ left: act.offsetLeft - thumbs.clientWidth / 2 + act.offsetWidth / 2, behavior: 'smooth' });
+    $('#showNum').textContent = String(showI + 1).padStart(2, '0');
+    const fill = () => {
+      $('#showBrand').textContent = x.b; $('#showName').textContent = x.t;
+      $('#showPerks').innerHTML = (PERKS[id] || x.tags).map(p => `<li><svg><use href="#i-check"/></svg>${p}</li>`).join('');
+      $('#showPrice').textContent = money(x.p); $('#showAdd').dataset.add = id; renderChips(id);
+    };
+    const img = $('#showImg'), bg = $('#showBg');
+    if (first) { fill(); img.src = 'images/' + x.img; bg.src = 'images/' + C.bg; }
+    else {
+      swapCls($('#showProd'), fill);
+      swapCls(img, () => { img.src = 'images/' + x.img; });
+      if (!bg.src.endsWith(C.bg)) swapCls(bg, () => { bg.src = 'images/' + C.bg; });
     }
+    img.alt = `${x.b} ${x.t}`;
+    $('#showWord').textContent = C.word; $('#showRank').textContent = rank;
+  }
+  function setTab(key) {
+    if (!CAT[key]) key = 'top';
+    showTab = key; showI = 0;
+    $$('[data-tab]').forEach(b => b.classList.toggle('is-on', b.dataset.tab === key));
+    renderThumbs(); showProduct(0);
+  }
+  const stopAuto = () => { auto = false; };
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => { stopAuto(); setTab(b.dataset.tab); }));
+  $$('[data-tab-jump]').forEach(a => a.addEventListener('click', () => { stopAuto(); setTab(a.dataset.tabJump); }));
+  $$('[data-show]').forEach(b => b.addEventListener('click', () => { stopAuto(); showProduct(showI + +b.dataset.show); }));
+  thumbs.addEventListener('click', e => { const t = e.target.closest('[data-thumb]'); if (t) { stopAuto(); showProduct(+t.dataset.thumb); } });
+  $('#showChips').addEventListener('click', e => { const c = e.target.closest('[data-chip]'); if (!c) return; stopAuto(); chosen[$('#showAdd').dataset.add] = c.dataset.chip; renderChips($('#showAdd').dataset.add); });
+  const showEl = $('#show'); let hover = false, inView = false;
+  showEl.addEventListener('mouseenter', () => hover = true); showEl.addEventListener('mouseleave', () => hover = false);
+  new IntersectionObserver(es => es.forEach(en => inView = en.isIntersecting), { threshold: .4 }).observe(showEl);
+  setInterval(() => { if (auto && inView && !hover && !document.hidden) showProduct(showI + 1); }, 5500);
+  renderThumbs(); showProduct(0, true);
+
+  /* favourites */
+  document.addEventListener('click', e => {
     const fav = e.target.closest('.card__fav');
     if (fav) { fav.classList.toggle('is-on'); toast(fav.classList.contains('is-on') ? 'Saved to wishlist' : 'Removed from wishlist'); }
   });
