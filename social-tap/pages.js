@@ -36,7 +36,7 @@
     };
     const calc = () => {
       const f = follVal(), n = +posts.value;
-      const per = $$('#platforms .is-active').reduce((a, p) => a + Math.max(15, 20 + f / 1000 * +p.dataset.rate * 1.5), 0);
+      const per = $$('#platforms .is-active').reduce((a, p) => a + Math.max(15, 91 + f / 1000 * +p.dataset.rate * 1.5), 0);
       const r5 = v => Math.round(v / 5) * 5;
       const low = r5(per * n * 0.7 * KEEP), high = r5(per * n * 1.4 * KEEP);
       $('#follOut').textContent = f.toLocaleString('en-GB'); $('#postsOut').textContent = n;
@@ -47,7 +47,7 @@
     [foll, posts].forEach(r => r.addEventListener('input', calc));
     $$('#platforms .plat').forEach(p => p.addEventListener('click', () => {
       if (p.classList.contains('is-active') && $$('#platforms .is-active').length === 1) return toast('Pick at least one platform');
-      p.classList.toggle('is-active'); calc();
+      p.classList.toggle('is-active'); p.setAttribute('aria-pressed', p.classList.contains('is-active')); calc();
     }));
     calc();
   }
@@ -67,8 +67,9 @@
   if (window.gsap && !reduced) {
     gsap.timeline({ defaults: { ease: 'power3.out' } })
       .from('.ph-copy > *', { y: 22, opacity: 0, duration: .6, stagger: .08 })
-      .from('.ph-photo', { scale: .94, opacity: 0, duration: .8 }, '<.1')
-      .from('.ph-visual .float-tag, .ph-card', { y: 16, opacity: 0, duration: .5, stagger: .1 }, '-=.4');
-    $$('.ph-visual .float-tag').forEach((t, i) => gsap.to(t, { y: i % 2 ? 8 : -8, duration: 2.6 + i * .3, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.2 }));
+      .from('.ph-photo, .ph-collage .hero-photo', { scale: .94, opacity: 0, duration: .8 }, '<.1')
+      .from('.ph-collage .hero-mini', { scale: 0, duration: .5, stagger: .1, ease: 'back.out(2)' }, '-=.5')
+      .from('.ph-visual .float-tag, .ph-collage .float-tag, .ph-card', { y: 16, opacity: 0, duration: .5, stagger: .1 }, '-=.4');
+    $$('.ph-visual .float-tag, .ph-collage .float-tag').forEach((t, i) => gsap.to(t, { y: i % 2 ? 8 : -8, duration: 2.6 + i * .3, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.2 }));
   }
 })();

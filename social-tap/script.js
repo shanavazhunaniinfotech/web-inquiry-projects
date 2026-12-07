@@ -331,8 +331,7 @@
       ask: 'e.g. Coffee brand, we need 10 short UGC videos and some photos for Instagram and TikTok…',
       tips: ['Your brand and its style', 'Content types and how many', 'Where you\'ll use it (socials, ads, website)', 'Any must-haves or no-gos'] }
   };
-  const modal = $('#planModal'), planText = $('#planText'); let planKey;
-  const updPlanCount = counter(planText, $('#planCount'));
+  const modal = $('#planModal'); let planKey;
   $$('.goal').forEach(g => g.addEventListener('click', () => openPlan(g.dataset.goal)));
   function openPlan(k) {
     const p = PLANS[k]; planKey = k;
@@ -342,8 +341,6 @@
     $('#planSteps').innerHTML = p.steps.map(s => `<li><strong>${s[0]}</strong>${s[1]}</li>`).join('');
     const chips = a => a.map(c => `<span><i class="ph-duotone ${c[0]}"></i>${c[1]}</span>`).join('');
     $('#planPromo').innerHTML = chips(p.promo); $('#planStudio').innerHTML = chips(p.studio);
-    planText.placeholder = p.ask; planText.value = ''; updPlanCount();
-    $('#planTips').innerHTML = p.tips.map(t => `<li><i class="ph-fill ph-check-circle"></i>${t}</li>`).join('');
     modal.classList.add('is-on'); modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
     $('.modal-box').scrollTop = 0;
     setTimeout(() => $('[data-close-modal]').focus(), 200);
@@ -353,11 +350,10 @@
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
   $('#planForm').addEventListener('submit', e => {
     e.preventDefault();
-    let t = planText.value.trim();
-    if (t.length < 12) { t = PLANS[planKey].ask.replace(/^e\.g\.\s*/, '').replace(/…$/, '.'); toast('We used the example so you can see how it works.'); }
-    closeModal(); brief.value = t; updBriefCount();
-    $('#search').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-    setTimeout(() => runMatch(t), reduced ? 50 : 700);
+    // Pre-fill the main brief box with a starter for this goal, then take them there to finish it
+    if (!brief.value.trim()) { brief.value = PLANS[planKey].ask.replace(/^e\.g\.\s*/, '').replace(/…$/, ' '); updBriefCount(); }
+    closeModal(); focusSearch();
+    setTimeout(() => { brief.focus(); brief.setSelectionRange(brief.value.length, brief.value.length); }, reduced ? 50 : 700);
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closePanel(); } });
 
@@ -369,7 +365,7 @@
   function calcPerson() {
     const f = follVal(), n = +posts.value;
     const plats = $$('#platforms .is-active');
-    const perCampaign = plats.reduce((a, p) => a + Math.max(15, 20 + f / 1000 * +p.dataset.rate * 1.5), 0);
+    const perCampaign = plats.reduce((a, p) => a + Math.max(15, 91 + f / 1000 * +p.dataset.rate * 1.5), 0);
     const round5 = v => Math.round(v / 5) * 5;
     const low = round5(perCampaign * n * 0.7 * KEEP), high = round5(perCampaign * n * 1.4 * KEEP);
     $('#follOut').textContent = f.toLocaleString('en-GB'); $('#postsOut').textContent = n;
@@ -381,7 +377,7 @@
   [foll, posts].forEach(r => r.addEventListener('input', calcPerson));
   $$('#platforms .plat').forEach(p => p.addEventListener('click', () => {
     if (p.classList.contains('is-active') && $$('#platforms .is-active').length === 1) return toast('Pick at least one platform');
-    p.classList.toggle('is-active'); calcPerson();
+    p.classList.toggle('is-active'); p.setAttribute('aria-pressed', p.classList.contains('is-active')); calcPerson();
   }));
   calcPerson();
 
@@ -521,6 +517,73 @@
     poll: B => `<span class="ov-poll"><span style="--w:64%"><b>${B ? 'Yes please!' : 'Cinnamon swirl'}</b><em>64%</em></span><span style="--w:36%"><b>${B ? 'Surprise me' : 'Lemon crumble'}</b><em>36%</em></span></span>`
   };
 
+
+  /* ---------- Business type picker (brief box + content section) ---------- */
+  // [key, label, icon, ready-to-go brief, short line used in simulated captions]
+  const BIZ = [
+    ['bakery', 'Bakery', 'ph-bread', "We're an independent bakery and want more local people to try our fresh bread, cakes and coffee. Photos and honest reviews from foodies and families nearby would be great.", 'the cinnamon buns are unreal'],
+    ['bar', 'Bar / Pub', 'ph-beer-stein', "We're a local pub and want more people in for quiz nights and weekends. We'd like stories and photos from locals aged 21–40 who love a good night out.", 'best quiz night in town'],
+    ['barber', 'Barber Shop', 'ph-scissors', "We're a barber shop and want more bookings from men aged 18–40 nearby. Before-and-after photos and short videos of real cuts would be great.", 'freshest fade I’ve had in ages'],
+    ['beauty', 'Beauty Salon', 'ph-flower-lotus', "We're a beauty salon offering nails, brows and facials. We want more local bookings from women aged 20–45, with honest reviews and before-and-after photos.", 'my nails have never looked better'],
+    ['cafe', 'Café / Coffee Shop', 'ph-coffee', "We're an independent café and want more local customers, especially at weekends. Young professionals and foodies nearby sharing photos and honest reviews would be great.", 'the oat flat white is unreal'],
+    ['garage', 'Car Garage / MOT Centre', 'ph-wrench', "We're a local garage and MOT centre. We want more drivers nearby to trust us with servicing and MOTs, through honest reviews and recommendations from local people.", 'honest, quick and fair prices'],
+    ['dealer', 'Car Dealership', 'ph-car-profile', "We're a car dealership and want more test drives this month. We'd like local drivers to share their experience and short videos of their new car.", 'picked up my new car today'],
+    ['dentist', 'Dentist', 'ph-tooth', "We're a dental practice taking on new patients. We want local families and professionals to hear about us through honest reviews and recommendations.", 'the friendliest dentist I’ve been to'],
+    ['estate', 'Estate Agent', 'ph-house-line', "We're a local estate agent and want more homeowners nearby to book a free valuation. Recommendations and reviews from people we've helped would be great.", 'sold our house in two weeks'],
+    ['event', 'Event / Venue', 'ph-ticket', "We're promoting an upcoming event and want to sell more tickets to local people and fans of the scene. Stories, countdowns and ticket links in the run-up would be great.", 'tickets are going fast'],
+    ['florist', 'Florist / Flower Shop', 'ph-flower', "We're a local florist and want more orders for birthdays, weddings and everyday bouquets. Photos and recommendations from people nearby would be lovely.", 'the prettiest bouquet I’ve ever been given'],
+    ['gym', 'Gym / Fitness Studio', 'ph-barbell', "We're a gym and want more members from people into fitness nearby. Short videos of real people training here and honest reviews would be great.", 'week 3 and I’m hooked'],
+    ['hair', 'Hair Salon', 'ph-scissors', "We're a hair salon and want more bookings from people nearby. Before-and-after photos, short videos and honest reviews would be great.", 'obsessed with my new colour'],
+    ['hotel', 'Hotel / B&B', 'ph-bed', "We're a hotel and want more bookings for weekend breaks. We'd like couples and families to share their stay through photos, stories and honest reviews.", 'the perfect weekend away'],
+    ['online', 'Online Shop', 'ph-shopping-cart', "We're an online shop and want more sales from people who love what we sell. Unboxing videos, honest reviews and discount codes would be great.", 'the packaging alone 😍'],
+    ['pets', 'Pet Groomer / Pet Shop', 'ph-paw-print', "We're a local pet groomer and shop. We want more dog and cat owners nearby to book and visit, with cute before-and-after photos and reviews.", 'look how fluffy he is now'],
+    ['restaurant', 'Restaurant / Takeaway', 'ph-fork-knife', "We're a restaurant and takeaway and want more bookings and orders from local people. Food photos, short videos and honest reviews from foodies would be great.", 'best dinner we’ve had all year'],
+    ['skincare', 'Skincare / Beauty Brand', 'ph-drop', "We're a skincare brand launching a new product. We want beauty lovers to try it and share unboxing videos and honest reviews.", 'my skin has never felt better'],
+    ['other', 'Other', 'ph-dots-three-circle', '', 'real people, real recommendations']
+  ];
+  let bizPicked = null;
+  function initBiz(root, onPick) {
+    const btn = $('.biz-btn', root), pop = $('.biz-pop', root), input = $('input', pop), list = $('.biz-list', pop);
+    const render = q => {
+      const items = BIZ.filter(b => !q || b[1].toLowerCase().includes(q.toLowerCase()));
+      list.innerHTML = items.map(b => `<li role="option" tabindex="-1" data-k="${b[0]}" aria-selected="${b[0] === root.dataset.val}"><i class="ph-duotone ${b[2]}"></i><span>${b[1]}</span>${b[0] === root.dataset.val ? '<i class="ph-bold ph-check biz-tick"></i>' : ''}</li>`).join('')
+        || '<li class="biz-none">No match. Pick “Other” and tell us below.</li>';
+    };
+    const open = on => {
+      pop.hidden = !on; root.classList.toggle('is-open', on); btn.setAttribute('aria-expanded', on);
+      if (on) { input.value = ''; render(''); setTimeout(() => input.focus({ preventScroll: true }), 30); }
+    };
+    btn.addEventListener('click', () => open(pop.hidden));
+    input.addEventListener('input', () => render(input.value.trim()));
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); const f = $('li[data-k]', list); if (f) f.click(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); const f = $('li[data-k]', list); if (f) f.focus(); }
+    });
+    list.addEventListener('keydown', e => {
+      const li = e.target.closest('li'); if (!li) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.click(); }
+      if (e.key === 'ArrowDown' && li.nextElementSibling) { e.preventDefault(); li.nextElementSibling.focus(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); (li.previousElementSibling || input).focus(); }
+    });
+    list.addEventListener('click', e => {
+      const li = e.target.closest('li[data-k]'); if (!li) return;
+      const b = BIZ.find(x => x[0] === li.dataset.k);
+      root.dataset.val = b[0]; root.classList.add('has-val');
+      $('.biz-val', root).textContent = b[1];
+      $('.biz-ic', root).className = 'ph-duotone ' + b[2] + ' biz-ic';
+      open(false); btn.focus({ preventScroll: true }); onPick(b);
+    });
+    document.addEventListener('click', e => { if (!root.contains(e.target)) open(false); });
+    root.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); open(false); btn.focus(); } });
+  }
+  const bizBrief = $('[data-biz="brief"]');
+  if (bizBrief) initBiz(bizBrief, b => {
+    if (b[0] === 'other') { brief.value = ''; brief.placeholder = 'Tell us what your business does, what you want to promote and who you want to reach…'; }
+    else brief.value = b[3];
+    updBriefCount(); brief.focus({ preventScroll: true });
+    searchBar.classList.add('is-glow'); setTimeout(() => searchBar.classList.remove('is-glow'), 1400);
+  });
+
   // What the visitor gives us (stays in their browser; nothing is uploaded)
   let brandData = null, logoURL = null, fileName = '', cxIndex = 0, simOn = false;
   const brandText = $('#brandText'), brandLink = $('#brandLink'), drop = $('#drop');
@@ -545,22 +608,23 @@
   const titleCase = s => s.replace(/[-_]+/g, ' ').replace(/\b(logo|final|v\d+|copy|img|image)\b/gi, '').replace(/\s+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
   function makeBrand() {
     const text = brandText.value.trim(), link = brandLink.value.trim();
-    if (!text && !link && !fileName) return null;
+    if (!text && !link && !fileName && !bizPicked) return null;
     let name = (text.match(/^([A-Z][\w&'’]*(?:\s[A-Z][\w&'’]*){0,3})\s(?:is|are)\b/) || [])[1]
       || (text.match(/(?:called|named)\s+([A-Z][\w&'’]*(?:\s[A-Z][\w&'’]*){0,3})/) || [])[1]
       || (fileName && titleCase(fileName.replace(/\.[^.]+$/, '')))
       || (link && titleCase((link.replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[./]/)[0]) || ''))
+      || (bizPicked && bizPicked[0] !== 'other' && 'Your ' + bizPicked[1].split(' / ')[0])
       || 'Your Brand';
     const info = parseBrief(text + ' ' + link);
     let hook = (text.split(/(?<=[.!?])\s|\n/)[0] || '').replace(/^.*?\s(?:is|are)\s+/i, '').replace(/^(we('| a)re|we are|i('| a)m)\s+/i, '').replace(/[.!?]+$/, '');
-    hook = hook ? hook.charAt(0).toLowerCase() + hook.slice(1) : 'real people, real recommendations';
+    hook = hook ? hook.charAt(0).toLowerCase() + hook.slice(1) : (bizPicked ? bizPicked[4] : 'real people, real recommendations');
     if (hook.length > 60) hook = hook.slice(0, 60).replace(/\s\S*$/, '').replace(/[\s,;:]+(and|or|with|for|in|to|the|a|of)$/i, '').replace(/[\s,;:]+$/, '');
     const slug = name.replace(/[^A-Za-z0-9]/g, '');
     return { name: esc(name), handle: '@' + slug.toLowerCase(), tag: slug, code: (slug.slice(0, 5) || 'TAP').toUpperCase() + '15', hook: esc(hook), city: info.city, initials: name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() };
   }
 
   const cxList = $('#cxList');
-  cxList.innerHTML = CX.map((x, i) => `<button role="tab" class="cx-item${i ? '' : ' is-active'}${x.ai ? ' cx-item--ai' : ''}" data-i="${i}"><span class="ic ic--${x.c} ic--sm"><i class="${x.ai ? 'ph-fill' : 'ph-duotone'} ${x.ic}"></i></span><span>${x.t}${x.sub ? `<small>${x.sub}</small>` : ''}</span><i class="ph-bold ph-caret-right cx-caret"></i></button>`).join('');
+  cxList.innerHTML = CX.map((x, i) => x.ai ? '' : `<button type="button" class="cx-item" data-i="${i}"><span class="ic ic--${x.c} ic--sm"><i class="${x.ai ? 'ph-fill' : 'ph-duotone'} ${x.ic}"></i></span><span>${x.t}${x.sub ? `<small>${x.sub}</small>` : ''}</span><i class="ph-bold ph-caret-right cx-caret"></i></button>`).join('');
   function renderPost() {
     const x = CX[cxIndex], B = simOn ? brandData : null;
     $('#cxImg').src = `img/${x.img}.jpg`; $('#cxAvatar').src = `img/${x.who[1]}.jpg`; $('#cxName').textContent = x.who[0];
@@ -576,16 +640,32 @@
   }
   function showCx(i, sim) {
     cxIndex = i; const x = CX[i];
-    $$('.cx-item', cxList).forEach((b, k) => { b.classList.toggle('is-active', k === i); b.setAttribute('aria-selected', k === i); });
-    $('#cxAi').hidden = !x.ai; $('#cxPost').hidden = !!x.ai;
+    $$('.cx-item', cxList).forEach(b => b.classList.toggle('is-active', +b.dataset.i === i));
+    showView(x.ai ? 'ai' : 'post');
     if (x.ai) return;
     simOn = !!(sim && brandData);
     $('#cxTitle').textContent = x.t; $('#cxDesc').textContent = x.d; $('#cxEffort').textContent = x.eff; $('#cxBest').textContent = x.best;
     renderPost();
     if (window.gsap && !reduced) gsap.fromTo('.cx-info > *', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, stagger: .03 });
   }
-  $$('.cx-item', cxList).forEach(b => b.addEventListener('click', () => showCx(+b.dataset.i, !!brandData)));
-  showCx(0);
+  $$('.cx-item', cxList).forEach(b => b.addEventListener('click', () => showCx(+b.dataset.i, simOn)));
+  // Views: the list of types, and the post / upload panels that slide in over it
+  const VIEWS = { home: '#cxHome', post: '#cxPostView', ai: '#cxAiView' };
+  function showView(v, init) {
+    Object.entries(VIEWS).forEach(([k, sel]) => { const el = $(sel); el.hidden = k !== v; el.classList.toggle('is-on', k === v); });
+    if (init) return;
+    if (window.gsap && !reduced) gsap.fromTo(VIEWS[v], { opacity: 0, x: v === 'home' ? -40 : 40 }, { opacity: 1, x: 0, duration: .45, ease: 'power3.out' });
+    const top = $('#cx2').getBoundingClientRect().top;
+    if (top < 60 || top > innerHeight * .45) $('#cx2').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }
+  $$('[data-cx-home]').forEach(b => b.addEventListener('click', () => showView('home')));
+  $('#cxOpenUpload').addEventListener('click', () => showCx(0));
+  showView('home', true);
+  const bizContent = $('[data-biz="content"]');
+  if (bizContent) initBiz(bizContent, b => {
+    bizPicked = b; brandData = makeBrand(); cxList.classList.add('is-ready');
+    toast(`Business type set: ${b[1]}. Pick a content type, then “Simulate my brand”.`);
+  });
 
   $('#genPreviews').addEventListener('click', function () {
     const B = makeBrand();
@@ -594,12 +674,14 @@
     setTimeout(() => {
       brandData = B; this.disabled = false; this.innerHTML = 'Generate previews <i class="ph-bold ph-arrow-right"></i>';
       cxList.classList.add('is-ready');
+      $('#cxUploadSub').textContent = 'Added: ' + B.name.replace(/&amp;/g, '&');
       toast(`Previews ready for ${B.name.replace(/&amp;/g, '&')}! Tap any content type, then “Simulate my brand”.`);
       showCx(1, true);
       if (innerWidth < 1025) $('#cxPost').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
     }, reduced ? 100 : 1300);
   });
   $('#simulate').addEventListener('click', function () {
+    if (!brandData && bizPicked) brandData = makeBrand();
     if (!brandData) {
       showCx(0); toast('First, upload your logo or tell us about your business');
       setTimeout(() => brandText.focus({ preventScroll: true }), 50);
