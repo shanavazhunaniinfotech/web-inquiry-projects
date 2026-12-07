@@ -32,22 +32,24 @@
   });
   $$('.mobile-nav a').forEach(a => a.addEventListener('click', () => { mnav.classList.remove('is-open'); burger.innerHTML = '<i class="ph-bold ph-list"></i>'; }));
 
-  /* ---------- Brand / Person mode ---------- */
+  /* ---------- Brand / Community side ---------- */
   const brief = $('#brief');
-  const placeholders = { brand: 'e.g. Independent café in Leeds launching a new brunch menu', person: 'e.g. Coffee, fitness and local food in Manchester' };
   const pill = $('.mode-pill');
-  const placePill = () => { const a = $('.mode-btn.is-active'); pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft - 5}px)`; };
+  const placePill = () => { const a = $('.mode-btn.is-active'); if (!a.offsetWidth) return; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft - 5}px)`; };
+  let showCoursesFn = null;
   function setMode(mode) {
+    if (document.body.dataset.mode === mode) return;
     document.body.dataset.mode = mode;
     $$('.mode-btn').forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
     $$('.swap').forEach(s => s.hidden = s.dataset.for !== mode);
+    $$('[data-only]').forEach(s => s.hidden = s.dataset.only !== mode);
     $$('.hero-img').forEach(i => i.classList.toggle('is-on', i.dataset.for === mode));
     $$('[data-brand][data-person]').forEach(el => {
       const v = el.dataset[mode];
       if (el.tagName === 'IMG') el.src = v; else el.textContent = v;
     });
     $$('[data-ic-brand]').forEach(i => i.className = 'ph-duotone ' + (mode === 'brand' ? i.dataset.icBrand : i.dataset.icPerson));
-    brief.placeholder = placeholders[mode];
+    if (showCoursesFn) showCoursesFn(mode === 'brand' ? 'brand' : 'member');
     placePill();
     if (window.gsap && !reduced) gsap.fromTo('.swap:not([hidden]) > *', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .06, ease: 'power3.out' });
     if (window.gsap && !reduced) gsap.fromTo('.float-tag', { scale: .8, opacity: 0 }, { scale: 1, opacity: 1, duration: .45, stagger: .07, ease: 'back.out(2)' });
@@ -55,16 +57,26 @@
   $$('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
   addEventListener('resize', placePill); addEventListener('load', placePill); placePill();
   if (document.fonts) document.fonts.ready.then(placePill);
+  // links that belong to one side switch to it first, then the browser scrolls
+  $$('[data-mode-link]').forEach(a => a.addEventListener('click', () => setMode(a.dataset.modeLink)));
+  // shared nav items point to the matching section on each side
+  const NAV = { how: { brand: '#how', person: '#how-people' }, pricing: { brand: '#pricing', person: '#earnings' } };
+  $$('[data-nav]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    $(NAV[a.dataset.nav][document.body.dataset.mode]).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  }));
 
-  /* ---------- Focus search helpers ---------- */
+  /* ---------- Brief box ---------- */
   const searchBar = $('#searchForm');
+  const counter = (ta, out) => { const u = () => out.textContent = ta.value.length.toLocaleString('en-GB'); ta.addEventListener('input', u); u(); return u; };
+  const updBriefCount = counter(brief, $('#briefCount'));
   function focusSearch() {
-    if (document.body.dataset.mode !== 'brand') setMode('brand');
+    setMode('brand');
     $('#search').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
-    setTimeout(() => { brief.focus({ preventScroll: true }); searchBar.classList.add('is-glow'); setTimeout(() => searchBar.classList.remove('is-glow'), 1600); }, 450);
+    setTimeout(() => { brief.focus({ preventScroll: true }); searchBar.classList.add('is-glow'); setTimeout(() => searchBar.classList.remove('is-glow'), 1600); }, 500);
   }
   $$('[data-focus-search]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); focusSearch(); }));
-  $$('.brief-chips .chip').forEach(c => c.addEventListener('click', () => { brief.value = c.dataset.brief; runMatch(c.dataset.brief); }));
+  $$('.brief-chips .chip').forEach(c => c.addEventListener('click', () => { brief.value = c.dataset.brief; updBriefCount(); brief.focus(); }));
 
   /* ---------- Brief understanding (simple keyword demo) ---------- */
   const CITIES = ['Leeds', 'Manchester', 'London', 'Bristol', 'Birmingham', 'Liverpool', 'Glasgow', 'Edinburgh', 'Sheffield', 'Newcastle', 'Nottingham', 'Cardiff', 'Brighton', 'Leicester', 'Belfast', 'York', 'Oxford', 'Cambridge', 'Bath', 'Norwich'];
@@ -94,6 +106,41 @@
     const tags = topic ? topic.tags : GENERIC;
     const students = /student|uni/i.test(text);
     return { city, tags, students };
+  }
+
+  /* ---------- "Refine with AI" (demo): turns notes into a structured brief with simple rules ---------- */
+  const GOALS = [
+    [/launch|new (product|range|menu|serum|collection)|drop\b/i, 'Launch a new product'],
+    [/event|gig|festival|ticket|night|concert/i, 'Promote an event'],
+    [/sales|sell|orders|shop online|revenue|conversions?/i, 'Increase sales'],
+    [/aware|noticed|known|visibility|brand/i, 'Build brand awareness'],
+    [/customers|footfall|members|bookings|local/i, 'Win new local customers'],
+    [/content|ugc|videos?|photos?/i, 'Create standout content']
+  ];
+  const CONTENT = [
+    [/review|testimonial/i, 'Honest reviews'], [/unbox/i, 'Unboxing'], [/video|reel|tiktok/i, 'UGC videos'],
+    [/photo|picture|image/i, 'UGC photos'], [/stor(y|ies)/i, 'Stories'], [/code|discount|offer|referral/i, 'Offer codes'],
+    [/how[- ]to|demo|tutorial/i, 'How-to demos'], [/ticket link/i, 'Ticket links']
+  ];
+  const AUDIENCE = [
+    [/student|uni/i, 'Students'], [/\b(families|parents?|mums?|dads?|kids?)\b/i, 'Families'], [/young professional/i, 'Young professionals'],
+    [/foodie|food lover/i, 'Foodies'], [/beauty/i, 'Beauty lovers'], [/fitness|gym|running|runner/i, 'Fitness fans'],
+    [/music/i, 'Music fans'], [/fashion|style/i, 'Style fans'], [/pet|dog/i, 'Pet owners'], [/local|nearby|area/i, 'Locals nearby']
+  ];
+  const TIMES = [/(january|february|march|april|may|june|july|august|september|october|november|december)/i, /(weekends?|this month|next month|summer|christmas|launch day|spring|autumn|winter)/i];
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function refineBrief(text) {
+    const info = parseBrief(text);
+    const first = text.split(/(?<=[.!?])\s|\n/)[0].replace(/^(we('| a)re|we are|i('| a)m|i run|i own|my business is|our business is)\s+/i, '').replace(/[.!?]+$/, '');
+    const what = cap(first.length > 90 ? first.slice(0, 88).replace(/\s\S*$/, '') + '…' : first);
+    const goal = (GOALS.find(g => g[0].test(text)) || [0, 'Win new customers'])[1];
+    const aud = [...new Set(AUDIENCE.filter(a => a[0].test(text)).map(a => a[1]))];
+    const who = (aud.length ? aud.slice(0, 3) : info.tags.slice(0, 2).map(t => t + ' fans')).join(', ') + (info.city ? ' in ' + info.city : ' across the UK');
+    const types = [...new Set(CONTENT.filter(c => c[0].test(text)).map(c => c[1]))];
+    const content = (types.length ? types : ['Stories & posts', 'Recommendations']).slice(0, 3).join(', ');
+    const when = TIMES.map(r => (text.match(r) || [])[1]).filter(Boolean);
+    const specifics = [info.city ? 'Focus on ' + info.city + ' and nearby areas' : 'Open to people across the UK', when.length ? 'Timing: ' + when.map(cap).join(', ') : 'Timing to agree with your people'].join(' · ');
+    return { what, goal, who, content, specifics, info };
   }
 
   /* ---------- People pool (example data) ---------- */
@@ -134,11 +181,13 @@
 
   /* ---------- Matching flow ---------- */
   const matching = $('#matching'), panel = $('#panel'), scrim = $('#scrim');
+  const SAMPLE_BRIEF = $('.brief-chips .chip').dataset.brief;
   searchBar.addEventListener('submit', e => {
     e.preventDefault();
-    const text = brief.value.trim();
-    if (document.body.dataset.mode === 'person') { toast('Demo: we\'d show local brands looking for people like you. Sign up to see them.'); return; }
-    if (text.length < 4) { brief.value = placeholders.brand.replace('e.g. ', ''); }
+    if (brief.value.trim().length < 12) {
+      brief.value = SAMPLE_BRIEF; updBriefCount();
+      toast('We added an example so you can see how it works. Try your own too!');
+    }
     runMatch(brief.value.trim());
   });
 
@@ -147,7 +196,7 @@
     const steps = $$('.match-steps li');
     steps.forEach(s => s.classList.remove('is-done'));
     matching.classList.add('is-on'); matching.setAttribute('aria-hidden', 'false');
-    const dt = reduced ? 120 : 560;
+    const dt = reduced ? 120 : 600;
     steps.forEach((s, i) => setTimeout(() => s.classList.add('is-done'), dt * (i + 1)));
     setTimeout(() => {
       matching.classList.remove('is-on'); matching.setAttribute('aria-hidden', 'true');
@@ -155,14 +204,23 @@
     }, dt * (steps.length + 1));
   }
 
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function openPanel(text) {
-    const info = parseBrief(text);
+    const b = refineBrief(text);
     people = buildPeople(text); boosted = false;
     selected = new Set(people.map(p => p.id));
     $('#boost').classList.remove('is-added');
     $$('#addons input').forEach(i => i.checked = false);
-    $('#panelBrief').textContent = '“' + text + '”';
-    $('#panelTags').innerHTML = `<span><i class="ph-bold ph-map-pin"></i>${info.city || 'Across the UK'}</span>` + info.tags.slice(0, 3).map(t => `<span>${t}</span>`).join('');
+    $('#aiBrief').innerHTML = `
+      <div class="ai-brief-head"><span><i class="ph-fill ph-sparkle"></i> Your campaign brief</span><button type="button" class="ai-edit" data-edit-brief>Edit notes</button></div>
+      <dl>
+        <div><dt><i class="ph-duotone ph-storefront"></i>Business</dt><dd>${esc(b.what)}</dd></div>
+        <div><dt><i class="ph-duotone ph-target"></i>Goal</dt><dd>${b.goal}</dd></div>
+        <div><dt><i class="ph-duotone ph-users-three"></i>Who to reach</dt><dd>${b.who}</dd></div>
+        <div><dt><i class="ph-duotone ph-video-camera"></i>Content</dt><dd>${b.content}</dd></div>
+        <div><dt><i class="ph-duotone ph-push-pin"></i>Specifics</dt><dd>${b.specifics}</dd></div>
+      </dl>`;
+    $('[data-edit-brief]').addEventListener('click', () => { closePanel(); focusSearch(); });
     const extra = buildPeople(text, 3, 7);
     $('#boostPrice').textContent = '+' + gbp(extra.reduce((a, p) => a + p.price, 0));
     renderPeople(); updateSum();
@@ -215,18 +273,17 @@
     if (reduced || !window.gsap) { el.textContent = fmt(to); return; }
     const o = { v: from }; gsap.to(o, { v: to, duration: .45, ease: 'power2.out', onUpdate: () => el.textContent = fmt(o.v) });
   }
+  // Brands pay only the agreed prices: Social Tap's 10% + 1.5% card fee come out of the community side
   function updateSum() {
     const sel = people.filter(p => selected.has(p.id));
     const pTotal = sel.reduce((a, p) => a + p.price, 0);
     const aTotal = $$('#addons input:checked').reduce((a, i) => a + +i.value, 0);
-    const admin = Math.round((pTotal + aTotal) * 0.015 * 100) / 100;
     $('#selCount').textContent = sel.length;
     $('#selTotal').textContent = people.length;
     $('#sumPeopleN').textContent = sel.length;
     animateValue($('#sumPeople'), pTotal, v => gbp(Math.round(v)));
     animateValue($('#sumAddons'), aTotal, v => gbp(Math.round(v)));
-    animateValue($('#sumAdmin'), admin, v => gbp(v, 2));
-    animateValue($('#sumTotal'), pTotal + aTotal + admin, v => gbp(v, 2));
+    animateValue($('#sumTotal'), pTotal + aTotal, v => gbp(Math.round(v)));
     $('#startCampaign').disabled = sel.length === 0;
   }
   $('#startCampaign').addEventListener('click', function () {
@@ -235,34 +292,47 @@
     toast('Demo: this would take you to sign-up to confirm your campaign.');
   });
 
-  /* ---------- Goal plans ---------- */
+  /* ---------- Goal plans: each ends by asking about the business ---------- */
   const PLANS = {
     local: { title: 'Grow Your <em>Local Business</em>', img: 'goal-local', intro: 'Get your neighbourhood talking. Real locals share your business with the people who live, work and shop nearby.',
       steps: [['Set your area', 'Pick a radius around your shop or venue'], ['Match local voices', '8–15 trusted locals with nearby followers'], ['Offer an experience', 'A free visit or product to share honestly'], ['Track footfall', 'Codes and check-ins show who came in']],
       promo: [['ph-chat-circle-text', 'Local recommendations'], ['ph-camera', 'Stories & reels'], ['ph-star', 'Honest reviews'], ['ph-ticket', 'Discount codes']],
-      studio: [['ph-video-camera', 'UGC video'], ['ph-palette', 'Graphic pack']], budget: '£400 – £900', brief: 'Independent café in Leeds wants more local customers' },
+      studio: [['ph-video-camera', 'UGC video'], ['ph-palette', 'Graphic pack']],
+      ask: 'e.g. We\'re a family-run café in Headingley, Leeds. We\'d love more locals in on weekday mornings…',
+      tips: ['What your business is and where you are', 'Who your ideal local customer is', 'What you could offer (a free visit, a discount…)', 'When you want more customers'] },
     launch: { title: 'Launch a <em>New Product</em>', img: 'goal-launch', intro: 'Build buzz before and after launch day with real people trying your product first.',
       steps: [['Seed early', 'Send product to matched niche fans'], ['Tease the drop', 'Countdown stories in their circles'], ['Launch day push', 'Coordinated posts and reviews'], ['Keep it going', 'Repost the best UGC in ads']],
       promo: [['ph-package', 'Product seeding'], ['ph-star', 'Product reviews'], ['ph-video', 'Unboxing reels'], ['ph-gift', 'Giveaways']],
-      studio: [['ph-video-camera', 'UGC video'], ['ph-microphone', 'AI voiceover'], ['ph-image', 'Image creation']], budget: '£1,200 – £3,000', brief: 'Vegan skincare brand launching a new serum to beauty lovers in London' },
+      studio: [['ph-video-camera', 'UGC video'], ['ph-microphone', 'AI voiceover'], ['ph-image', 'Image creation']],
+      ask: 'e.g. We\'re launching a new vegan serum on 1 March and want beauty lovers to try it first…',
+      tips: ['What the product is and what makes it special', 'Your launch date', 'Who it\'s for (age, interests, lifestyle)', 'Content you\'d love: unboxing, reviews, tutorials'] },
     event: { title: 'Promote an <em>Event</em>', img: 'goal-event', intro: 'Fill the room by getting people who\'d actually go to tell their friends.',
       steps: [['Pick your crowd', 'Music fans, students or families nearby'], ['Early-bird push', 'Unique ticket links for each person'], ['Live on the day', 'Stories and clips from the event'], ['Recap & rebook', 'Highlights for next time']],
       promo: [['ph-ticket', 'Ticket links'], ['ph-broadcast', 'Live stories'], ['ph-users-three', 'Group invites'], ['ph-megaphone', 'Event countdowns']],
-      studio: [['ph-scissors', 'Video editing'], ['ph-palette', 'Graphic pack']], budget: '£600 – £1,500', brief: 'Promote our summer music event in Bristol to students' },
+      studio: [['ph-scissors', 'Video editing'], ['ph-palette', 'Graphic pack']],
+      ask: 'e.g. Summer music night in Bristol on 12 July, 400 capacity, aimed at students…',
+      tips: ['The event, date and place', 'How many people you want there', 'Who it\'s for', 'Ticket links or offers to share'] },
     sales: { title: 'Increase Your <em>Sales</em>', img: 'goal-sales', intro: 'Put your products in front of people who already love what you sell, with trackable links.',
       steps: [['Choose products', 'Best sellers or new stock'], ['Match the right fans', 'Interest-based buyers'], ['Share with codes', 'Each person gets a tracked code'], ['Scale winners', 'Rebook the people who convert']],
       promo: [['ph-link', 'Affiliate links'], ['ph-percent', 'Discount codes'], ['ph-star', 'Product reviews'], ['ph-shopping-bag', 'Try-on hauls']],
-      studio: [['ph-video-camera', 'UGC video'], ['ph-image', 'Image creation']], budget: '£800 – £2,500', brief: 'Online clothing boutique wants more sales from fashion lovers in Manchester' },
+      studio: [['ph-video-camera', 'UGC video'], ['ph-image', 'Image creation']],
+      ask: 'e.g. Online clothing boutique, we want more orders from fashion lovers in Manchester…',
+      tips: ['What you sell and where (online, in store)', 'Which products to push', 'Who buys from you today', 'Any offer or code you could give'] },
     aware: { title: 'Build Brand <em>Awareness</em>', img: 'goal-aware', intro: 'Get noticed through lots of trusted circles at once, not one expensive celebrity post.',
       steps: [['Define your audience', 'Lifestyles, interests, places'], ['Go wide', '20–50 everyday people'], ['Keep it authentic', 'Their words, their style'], ['Measure reach', 'Views, saves and mentions']],
       promo: [['ph-share-network', 'Social sharing'], ['ph-handshake', 'Brand ambassadors'], ['ph-camera', 'Stories & reels'], ['ph-chat-circle-text', 'Word of mouth']],
-      studio: [['ph-palette', 'Graphic pack'], ['ph-microphone', 'AI voiceover']], budget: '£1,500 – £5,000', brief: 'New gym in Manchester wants brand awareness with fitness fans' },
+      studio: [['ph-palette', 'Graphic pack'], ['ph-microphone', 'AI voiceover']],
+      ask: 'e.g. New gym opening in Manchester, we want fitness fans in the city to know our name…',
+      tips: ['Who you are and what you stand for', 'Who should know about you', 'Where (town, city or UK-wide)', 'Key messages to get across'] },
     content: { title: 'Create Standout <em>Content</em>', img: 'goal-content', intro: 'Get a library of scroll-stopping content made by real people and polished by our Creative Studio.',
       steps: [['Share your brief', 'Style, message and formats'], ['Pick creators', 'Real customers and small creators'], ['Studio polish', 'Editing, voiceover, graphics'], ['Approve & use', 'Ready for socials and ads']],
       promo: [['ph-video-camera', 'UGC creation'], ['ph-camera', 'Photo content'], ['ph-film-strip', 'Reels & shorts']],
-      studio: [['ph-play-circle', 'AI video'], ['ph-scissors', 'Video editing'], ['ph-microphone', 'AI voiceover'], ['ph-palette', 'Graphic design']], budget: '£500 – £1,800', brief: 'Coffee brand needs UGC videos and graphics for social media' }
+      studio: [['ph-play-circle', 'AI video'], ['ph-scissors', 'Video editing'], ['ph-microphone', 'AI voiceover'], ['ph-palette', 'Graphic design']],
+      ask: 'e.g. Coffee brand, we need 10 short UGC videos and some photos for Instagram and TikTok…',
+      tips: ['Your brand and its style', 'Content types and how many', 'Where you\'ll use it (socials, ads, website)', 'Any must-haves or no-gos'] }
   };
-  const modal = $('#planModal'); let planKey;
+  const modal = $('#planModal'), planText = $('#planText'); let planKey;
+  const updPlanCount = counter(planText, $('#planCount'));
   $$('.goal').forEach(g => g.addEventListener('click', () => openPlan(g.dataset.goal)));
   function openPlan(k) {
     const p = PLANS[k]; planKey = k;
@@ -272,46 +342,36 @@
     $('#planSteps').innerHTML = p.steps.map(s => `<li><strong>${s[0]}</strong>${s[1]}</li>`).join('');
     const chips = a => a.map(c => `<span><i class="ph-duotone ${c[0]}"></i>${c[1]}</span>`).join('');
     $('#planPromo').innerHTML = chips(p.promo); $('#planStudio').innerHTML = chips(p.studio);
-    $('#planBudget').textContent = p.budget;
+    planText.placeholder = p.ask; planText.value = ''; updPlanCount();
+    $('#planTips').innerHTML = p.tips.map(t => `<li><i class="ph-fill ph-check-circle"></i>${t}</li>`).join('');
     modal.classList.add('is-on'); modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    $('.modal-box').scrollTop = 0;
     setTimeout(() => $('[data-close-modal]').focus(), 200);
   }
-  const closeModal = () => { modal.classList.remove('is-on'); modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; };
+  const closeModal = () => { modal.classList.remove('is-on'); modal.setAttribute('aria-hidden', 'true'); if (!panel.classList.contains('is-on')) document.body.style.overflow = ''; };
   $('[data-close-modal]').addEventListener('click', closeModal);
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-  $('#planBuild').addEventListener('click', () => {
-    closeModal(); if (document.body.dataset.mode !== 'brand') setMode('brand');
-    brief.value = PLANS[planKey].brief;
+  $('#planForm').addEventListener('submit', e => {
+    e.preventDefault();
+    let t = planText.value.trim();
+    if (t.length < 12) { t = PLANS[planKey].ask.replace(/^e\.g\.\s*/, '').replace(/…$/, '.'); toast('We used the example so you can see how it works.'); }
+    closeModal(); brief.value = t; updBriefCount();
     $('#search').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-    setTimeout(() => runMatch(brief.value), reduced ? 50 : 700);
+    setTimeout(() => runMatch(t), reduced ? 50 : 700);
   });
   addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closePanel(); } });
 
-  /* ---------- Calculators ---------- */
+  /* ---------- Community earnings estimator (keeps 88.5% after 10% fee + 1.5% card fee) ---------- */
   const fillRange = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
-  const budget = $('#budget');
-  function calcBrand() {
-    const B = +budget.value, act = $('#reachType .is-active');
-    const cpp = +act.dataset.cpp, avg = +act.dataset.avg;
-    const n = Math.max(1, Math.floor(B * 0.9 / cpp));
-    $('#budgetOut').textContent = gbp(B);
-    animateValue($('#kPeople'), n, v => Math.round(v));
-    animateValue($('#kReach'), n * avg, v => compact(v));
-    $('#fPeople').textContent = gbp2(B * 0.9); $('#fComm').textContent = gbp2(B * 0.1);
-    $('#fAdmin').textContent = gbp(B * 0.015, 2); $('#fTotal').textContent = gbp(B * 1.015, 2);
-    fillRange(budget);
-  }
-  budget.addEventListener('input', calcBrand);
-  $$('#reachType .pill').forEach(p => p.addEventListener('click', () => { $$('#reachType .pill').forEach(x => x.classList.remove('is-active')); p.classList.add('is-active'); calcBrand(); }));
-
+  const KEEP = 0.885;
   const foll = $('#followers'), posts = $('#posts');
-  const follVal = () => { const f = 100 * Math.pow(1000, foll.value / 100); return f < 1000 ? Math.round(f / 10) * 10 : f < 10000 ? Math.round(f / 100) * 100 : Math.round(f / 1000) * 1000; };
+  const follVal = () => { const f = 50 * Math.pow(2000, foll.value / 100); return f < 1000 ? Math.round(f / 10) * 10 : f < 10000 ? Math.round(f / 100) * 100 : Math.round(f / 1000) * 1000; };
   function calcPerson() {
     const f = follVal(), n = +posts.value;
     const plats = $$('#platforms .is-active');
-    const perCampaign = plats.reduce((a, p) => a + Math.max(8, f / 1000 * +p.dataset.rate), 0);
+    const perCampaign = plats.reduce((a, p) => a + Math.max(15, 20 + f / 1000 * +p.dataset.rate * 1.5), 0);
     const round5 = v => Math.round(v / 5) * 5;
-    const low = round5(perCampaign * n * 0.7 * 0.9), high = round5(perCampaign * n * 1.4 * 0.9);
+    const low = round5(perCampaign * n * 0.7 * KEEP), high = round5(perCampaign * n * 1.4 * KEEP);
     $('#follOut').textContent = f.toLocaleString('en-GB'); $('#postsOut').textContent = n;
     animateValue($('#earnLow'), low, v => gbp(Math.round(v)));
     animateValue($('#earnHigh'), high, v => gbp(Math.round(v)));
@@ -323,13 +383,7 @@
     if (p.classList.contains('is-active') && $$('#platforms .is-active').length === 1) return toast('Pick at least one platform');
     p.classList.toggle('is-active'); calcPerson();
   }));
-  function setCalc(tab) {
-    $$('.seg-btn').forEach(b => b.classList.toggle('is-active', b.dataset.calcTab === tab));
-    $$('.calc-panel').forEach(p => p.hidden = p.dataset.calcPanel !== tab);
-  }
-  $$('.seg-btn').forEach(b => b.addEventListener('click', () => setCalc(b.dataset.calcTab)));
-  $$('[data-calc]').forEach(a => a.addEventListener('click', () => setCalc(a.dataset.calc)));
-  calcBrand(); calcPerson();
+  calcPerson();
 
   /* ---------- Community: ticker ---------- */
   const TICKS = [
@@ -428,60 +482,148 @@
   feed.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
 
 
-  /* ---------- Content ideas showcase (example posts) ---------- */
+  /* ---------- Content that gets shared: example posts + "Simulate my brand" (demo) ---------- */
   const CX = [
-    { t: 'Sharing a brand’s post', ic: 'ph-share-fat', c: 'pink', img: 'feed8', who: ['Ravi P.', 'p6'], d: 'Reposting an existing promotion, announcement or video to their own audience.', cap: 'Spotted this from my local trainer shop 👟 Drop lands Friday, worth a look!', eff: 'Very low: one tap', best: 'Announcements, launches, events', ov: 'repost' },
-    { t: 'Ready-made promotional content', ic: 'ph-package', c: 'orange', img: 'goal-launch', who: ['Leo D.', 'p8'], d: 'Posting an image, video or caption supplied by the business.', cap: 'NEW in: the spring range is here. Use my link for early access ✨', eff: 'Low: brand supplies it', best: 'Consistent messaging at scale', ov: 'supplied' },
-    { t: 'UGC photos', ic: 'ph-camera', c: 'blue', img: 'feed6', who: ['Mei L.', 'p3'], d: 'Their own photos featuring a product, visiting a venue or using a service.', cap: 'Saturday coffee run at my favourite little café ☕ the oat flat white is unreal', eff: 'Low to medium', best: 'Cafes, venues, products', ov: '' },
-    { t: 'UGC videos', ic: 'ph-video-camera', c: 'purple', img: 'feed4', who: ['Sasha K.', 'p5'], d: 'Their own videos showing or talking about a product, service or experience.', cap: 'Week 3 at my new local gym. Honestly didn’t think I’d love it this much 💪', eff: 'Medium', best: 'Fitness, beauty, experiences', ov: 'video' },
-    { t: 'Reviews and testimonials', ic: 'ph-star', c: 'yellow', img: 'feed5', who: ['Hannah F.', 'p15'], d: 'An honest account of something they have actually used or experienced.', cap: 'Used this serum for 4 weeks. Skin feels calmer, no breakouts. Full honest review below ⬇️', eff: 'Medium', best: 'Building trust before purchase', ov: 'stars' },
-    { t: 'Product demonstrations', ic: 'ph-hand-tap', c: 'green', img: 'goal-content', who: ['Tom R.', 'p4'], d: 'Showing how something works or how they use it.', cap: '3 settings I wish I’d known on day one. Swipe for the before and after 📸', eff: 'Medium', best: 'Gadgets, tools, how-to products', ov: 'video' },
-    { t: 'Unboxing and first impressions', ic: 'ph-gift', c: 'pink', img: 'goal-sales', who: ['Ellie W.', 'p9'], d: 'Opening a delivery and sharing their initial reaction.', cap: 'Look what arrived! First impressions: the packaging alone 😍', eff: 'Low to medium', best: 'Ecommerce, subscriptions, gifts', ov: 'video' },
-    { t: 'Experience content', ic: 'ph-map-pin', c: 'orange', img: 'goal-local', who: ['Rosa G.', 'p10'], d: 'Sharing a visit to a restaurant, salon, attraction, hotel or event.', cap: 'Found the cosiest brunch spot in Leeds. Booking again next week 🥞', eff: 'Low: just enjoy it', best: 'Restaurants, salons, attractions', ov: 'location' },
-    { t: 'Recommendations', ic: 'ph-thumbs-up', c: 'blue', img: 'feed7', who: ['Amara O.', 'p1'], d: 'Explaining why a product or business might interest their friends and followers.', cap: 'If you’re near Chorlton and need a florist, these are the ones. Lovely people 💐', eff: 'Very low', best: 'Local services, word of mouth', ov: '' },
-    { t: 'Offers and referral content', ic: 'ph-ticket', c: 'green', img: 'hero-b2', who: ['Kwame A.', 'p2'], d: 'Sharing a discount code, special offer or referral link.', cap: 'Friends get 15% off their first order with my code 👇 valid this month only', eff: 'Very low', best: 'Driving sales you can track', ov: 'code' },
-    { t: 'Challenges and participation', ic: 'ph-trophy', c: 'purple', img: 'feed1', who: ['Zoe M.', 'p7'], d: 'Taking part in a brand’s activity, challenge or themed campaign.', cap: 'Doing the #SummerSounds challenge 🎶 tag 3 friends who’d be front row', eff: 'Medium: fun!', best: 'Events, launches, buzz', ov: 'challenge' },
-    { t: 'Polls and questions', ic: 'ph-chart-bar', c: 'yellow', img: 'feed2', who: ['Dan H.', 'p11'], d: 'Starting a conversation that brings attention to a business or product.', cap: 'Settle this for me: which new bake should my local bakery keep on the menu?', eff: 'Very low', best: 'Engagement and feedback', ov: 'poll' }
+    { ai: true, t: 'Show your brand in action', sub: 'Upload your logo or blog or tell us about your product', ic: 'ph-sparkle', c: 'pink' },
+    { t: 'Sharing a brand’s post', ic: 'ph-share-fat', c: 'pink', img: 'feed8', who: ['Ravi P.', 'p6'], d: 'Reposting an existing promotion, announcement or video to their own audience.', cap: 'Spotted this from my local trainer shop 👟 Drop lands Friday, worth a look!', eff: 'Very low: one tap', best: 'Announcements, launches, events', ov: 'repost',
+      sim: B => `Spotted this from ${B.handle} 👀 ${B.hook}. Worth a look!` },
+    { t: 'Ready-made promotional content', ic: 'ph-package', c: 'orange', img: 'goal-launch', who: ['Leo D.', 'p8'], d: 'Posting an image, video or caption supplied by the business.', cap: 'NEW in: the spring range is here. Use my link for early access ✨', eff: 'Low: brand supplies it', best: 'Consistent messaging at scale', ov: 'supplied',
+      sim: B => `NEW from ${B.name}: ${B.hook}. Use my link for early access ✨` },
+    { t: 'UGC photos', ic: 'ph-camera', c: 'blue', img: 'feed6', who: ['Mei L.', 'p3'], d: 'Their own photos featuring a product, visiting a venue or using a service.', cap: 'Saturday coffee run at my favourite little café ☕ the oat flat white is unreal', eff: 'Low to medium', best: 'Cafes, venues, products', ov: '',
+      sim: B => `Snapped this at ${B.name} 📸 ${B.hook}. Couldn’t not share!` },
+    { t: 'UGC videos', ic: 'ph-video-camera', c: 'purple', img: 'feed4', who: ['Sasha K.', 'p5'], d: 'Their own videos showing or talking about a product, service or experience.', cap: 'Week 3 at my new local gym. Honestly didn’t think I’d love it this much 💪', eff: 'Medium', best: 'Fitness, beauty, experiences', ov: 'video',
+      sim: B => `Trying ${B.name} for the first time 🎥 my honest thoughts are in the video!` },
+    { t: 'Reviews and testimonials', ic: 'ph-star', c: 'yellow', img: 'feed5', who: ['Hannah F.', 'p15'], d: 'An honest account of something they have actually used or experienced.', cap: 'Used this serum for 4 weeks. Skin feels calmer, no breakouts. Full honest review below ⬇️', eff: 'Medium', best: 'Building trust before purchase', ov: 'stars',
+      sim: B => `My honest review of ${B.name}: ${B.hook}. Full thoughts below ⬇️` },
+    { t: 'Product demonstrations', ic: 'ph-hand-tap', c: 'green', img: 'goal-content', who: ['Tom R.', 'p4'], d: 'Showing how something works or how they use it.', cap: '3 settings I wish I’d known on day one. Swipe for the before and after 📸', eff: 'Medium', best: 'Gadgets, tools, how-to products', ov: 'video',
+      sim: B => `How I actually use ${B.name} day to day. Swipe for the before and after 📸` },
+    { t: 'Unboxing and first impressions', ic: 'ph-gift', c: 'pink', img: 'goal-sales', who: ['Ellie W.', 'p9'], d: 'Opening a delivery and sharing their initial reaction.', cap: 'Look what arrived! First impressions: the packaging alone 😍', eff: 'Low to medium', best: 'Ecommerce, subscriptions, gifts', ov: 'video',
+      sim: B => `Look what just arrived from ${B.name}! First impressions in the video 😍` },
+    { t: 'Experience content', ic: 'ph-map-pin', c: 'orange', img: 'goal-local', who: ['Rosa G.', 'p10'], d: 'Sharing a visit to a restaurant, salon, attraction, hotel or event.', cap: 'Found the cosiest brunch spot in Leeds. Booking again next week 🥞', eff: 'Low: just enjoy it', best: 'Restaurants, salons, attractions', ov: 'location',
+      sim: B => `Had the best time with ${B.name}${B.city ? ' in ' + B.city : ''}. Already planning my next visit 🙌` },
+    { t: 'Recommendations', ic: 'ph-thumbs-up', c: 'blue', img: 'feed7', who: ['Amara O.', 'p1'], d: 'Explaining why a product or business might interest their friends and followers.', cap: 'If you’re near Chorlton and need a florist, these are the ones. Lovely people 💐', eff: 'Very low', best: 'Local services, word of mouth', ov: '',
+      sim: B => `If you haven’t tried ${B.name} yet, you need to. ${cap(B.hook)} 💯` },
+    { t: 'Offers and referral content', ic: 'ph-ticket', c: 'green', img: 'hero-b2', who: ['Kwame A.', 'p2'], d: 'Sharing a discount code, special offer or referral link.', cap: 'Friends get 15% off their first order with my code 👇 valid this month only', eff: 'Very low', best: 'Driving sales you can track', ov: 'code',
+      sim: B => `Friends get 15% off ${B.name} with my code 👇 valid this month only` },
+    { t: 'Challenges and participation', ic: 'ph-trophy', c: 'purple', img: 'feed1', who: ['Zoe M.', 'p7'], d: 'Taking part in a brand’s activity, challenge or themed campaign.', cap: 'Doing the #SummerSounds challenge 🎶 tag 3 friends who’d be front row', eff: 'Medium: fun!', best: 'Events, launches, buzz', ov: 'challenge',
+      sim: B => `Doing the #${B.tag}Challenge 🎉 tag 3 friends who should join in!` },
+    { t: 'Polls and questions', ic: 'ph-chart-bar', c: 'yellow', img: 'feed2', who: ['Dan H.', 'p11'], d: 'Starting a conversation that brings attention to a business or product.', cap: 'Settle this for me: which new bake should my local bakery keep on the menu?', eff: 'Very low', best: 'Engagement and feedback', ov: 'poll',
+      sim: B => `Settle this for me: what should ${B.name} bring out next? Vote below 👇` }
   ];
   const OV = {
-    repost: '<span class="ov-pill"><i class="ph-bold ph-repeat"></i> Reposted from @brand</span>',
-    supplied: '<span class="ov-pill"><i class="ph-bold ph-package"></i> Brand-supplied asset</span>',
-    video: '<span class="ov-play"><i class="ph-bold ph-play"></i></span><span class="ov-time">0:24</span>',
-    stars: '<span class="ov-stars"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><b>4.8 / 5</b></span>',
-    location: '<span class="ov-pill"><i class="ph-bold ph-map-pin"></i> Brunch Club, Leeds</span>',
-    code: '<span class="ov-code">TAP15 <small>15% off</small></span>',
-    challenge: '<span class="ov-pill ov-pill--pink"><i class="ph-bold ph-trophy"></i> #SummerSounds challenge</span>',
-    poll: '<span class="ov-poll"><span style="--w:64%"><b>Cinnamon swirl</b><em>64%</em></span><span style="--w:36%"><b>Lemon crumble</b><em>36%</em></span></span>'
+    repost: B => `<span class="ov-pill"><i class="ph-bold ph-repeat"></i> Reposted from ${B ? B.handle : '@brand'}</span>`,
+    supplied: B => `<span class="ov-pill"><i class="ph-bold ph-package"></i> ${B ? 'Supplied by ' + esc(B.name) : 'Brand-supplied asset'}</span>`,
+    video: () => '<span class="ov-play"><i class="ph-bold ph-play"></i></span><span class="ov-time">0:24</span>',
+    stars: () => '<span class="ov-stars"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><b>4.8 / 5</b></span>',
+    location: B => `<span class="ov-pill"><i class="ph-bold ph-map-pin"></i> ${B ? esc(B.name) + (B.city ? ', ' + B.city : '') : 'Brunch Club, Leeds'}</span>`,
+    code: B => `<span class="ov-code">${B ? B.code : 'TAP15'} <small>15% off</small></span>`,
+    challenge: B => `<span class="ov-pill ov-pill--pink"><i class="ph-bold ph-trophy"></i> #${B ? B.tag + 'Challenge' : 'SummerSounds challenge'}</span>`,
+    poll: B => `<span class="ov-poll"><span style="--w:64%"><b>${B ? 'Yes please!' : 'Cinnamon swirl'}</b><em>64%</em></span><span style="--w:36%"><b>${B ? 'Surprise me' : 'Lemon crumble'}</b><em>36%</em></span></span>`
   };
-  const cxList = $('#cxList');
-  if (cxList) {
-    cxList.innerHTML = CX.map((x, i) => `<button role="tab" class="cx-item${i ? '' : ' is-active'}" data-i="${i}"><span class="ic ic--${x.c} ic--sm"><i class="ph-duotone ${x.ic}"></i></span><span>${x.t}</span></button>`).join('');
-    const showCx = i => {
-      const x = CX[i];
-      $$('.cx-item', cxList).forEach((b, k) => { b.classList.toggle('is-active', k === i); b.setAttribute('aria-selected', k === i); });
-      $('#cxImg').src = `img/${x.img}.jpg`; $('#cxAvatar').src = `img/${x.who[1]}.jpg`; $('#cxName').textContent = x.who[0];
-      $('#cxOverlay').innerHTML = OV[x.ov] || '';
-      $('#cxCaption').innerHTML = `<b>${x.who[0].replace(/\s.*/, '').toLowerCase()}</b> ${x.cap}`;
-      $('#cxTitle').textContent = x.t; $('#cxDesc').textContent = x.d; $('#cxEffort').textContent = x.eff; $('#cxBest').textContent = x.best;
-      if (window.gsap && !reduced) gsap.fromTo(['.phone-media img', '.cx-info > *'], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, stagger: .03 });
-    };
-    $$('.cx-item', cxList).forEach(b => b.addEventListener('click', () => showCx(+b.dataset.i)));
-    showCx(0);
+
+  // What the visitor gives us (stays in their browser; nothing is uploaded)
+  let brandData = null, logoURL = null, fileName = '', cxIndex = 0, simOn = false;
+  const brandText = $('#brandText'), brandLink = $('#brandLink'), drop = $('#drop');
+  counter(brandText, $('#brandCount'));
+  function takeFile(f) {
+    if (!f) return;
+    fileName = f.name;
+    $('#dropTitle').textContent = f.name;
+    if (f.type.startsWith('image/')) {
+      const rd = new FileReader();
+      rd.onload = () => { logoURL = rd.result; const im = $('#dropPreview'); im.src = logoURL; im.hidden = false; drop.classList.add('has-file'); };
+      rd.readAsDataURL(f);
+    } else { logoURL = null; $('#dropPreview').hidden = true; drop.classList.add('has-file'); }
   }
+  $('#logoFile').addEventListener('change', e => takeFile(e.target.files[0]));
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('is-over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('is-over'); }));
+  drop.addEventListener('drop', e => takeFile(e.dataTransfer.files[0]));
+  brandLink.addEventListener('click', e => e.preventDefault());
+  brandLink.addEventListener('mousedown', e => e.stopPropagation());
+
+  const titleCase = s => s.replace(/[-_]+/g, ' ').replace(/\b(logo|final|v\d+|copy|img|image)\b/gi, '').replace(/\s+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
+  function makeBrand() {
+    const text = brandText.value.trim(), link = brandLink.value.trim();
+    if (!text && !link && !fileName) return null;
+    let name = (text.match(/^([A-Z][\w&'’]*(?:\s[A-Z][\w&'’]*){0,3})\s(?:is|are)\b/) || [])[1]
+      || (text.match(/(?:called|named)\s+([A-Z][\w&'’]*(?:\s[A-Z][\w&'’]*){0,3})/) || [])[1]
+      || (fileName && titleCase(fileName.replace(/\.[^.]+$/, '')))
+      || (link && titleCase((link.replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[./]/)[0]) || ''))
+      || 'Your Brand';
+    const info = parseBrief(text + ' ' + link);
+    let hook = (text.split(/(?<=[.!?])\s|\n/)[0] || '').replace(/^.*?\s(?:is|are)\s+/i, '').replace(/^(we('| a)re|we are|i('| a)m)\s+/i, '').replace(/[.!?]+$/, '');
+    hook = hook ? hook.charAt(0).toLowerCase() + hook.slice(1) : 'real people, real recommendations';
+    if (hook.length > 60) hook = hook.slice(0, 60).replace(/\s\S*$/, '').replace(/[\s,;:]+(and|or|with|for|in|to|the|a|of)$/i, '').replace(/[\s,;:]+$/, '');
+    const slug = name.replace(/[^A-Za-z0-9]/g, '');
+    return { name: esc(name), handle: '@' + slug.toLowerCase(), tag: slug, code: (slug.slice(0, 5) || 'TAP').toUpperCase() + '15', hook: esc(hook), city: info.city, initials: name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() };
+  }
+
+  const cxList = $('#cxList');
+  cxList.innerHTML = CX.map((x, i) => `<button role="tab" class="cx-item${i ? '' : ' is-active'}${x.ai ? ' cx-item--ai' : ''}" data-i="${i}"><span class="ic ic--${x.c} ic--sm"><i class="${x.ai ? 'ph-fill' : 'ph-duotone'} ${x.ic}"></i></span><span>${x.t}${x.sub ? `<small>${x.sub}</small>` : ''}</span><i class="ph-bold ph-caret-right cx-caret"></i></button>`).join('');
+  function renderPost() {
+    const x = CX[cxIndex], B = simOn ? brandData : null;
+    $('#cxImg').src = `img/${x.img}.jpg`; $('#cxAvatar').src = `img/${x.who[1]}.jpg`; $('#cxName').textContent = x.who[0];
+    $('#cxOverlay').innerHTML = OV[x.ov] ? OV[x.ov](B) : '';
+    $('#cxCaption').innerHTML = `<b>${x.who[0].replace(/\s.*/, '').toLowerCase()}</b> ${B ? x.sim(B) : x.cap}`;
+    const logo = $('#cxLogo');
+    logo.hidden = !B;
+    if (B) logo.innerHTML = logoURL ? `<img src="${logoURL}" alt="" />` : `<span>${B.initials}</span>`;
+    $('#cxChip').innerHTML = B ? '<i class="ph-fill ph-sparkle"></i> AI simulation · ' + B.name : 'Example post';
+    $('#cxChip').classList.toggle('example-chip--ai', !!B);
+    $('#simLabel').textContent = B ? 'Show the example post' : 'Simulate my brand';
+    if (window.gsap && !reduced) gsap.fromTo(['.phone-media img', '.phone-caption', '#cxChip'], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, stagger: .04 });
+  }
+  function showCx(i, sim) {
+    cxIndex = i; const x = CX[i];
+    $$('.cx-item', cxList).forEach((b, k) => { b.classList.toggle('is-active', k === i); b.setAttribute('aria-selected', k === i); });
+    $('#cxAi').hidden = !x.ai; $('#cxPost').hidden = !!x.ai;
+    if (x.ai) return;
+    simOn = !!(sim && brandData);
+    $('#cxTitle').textContent = x.t; $('#cxDesc').textContent = x.d; $('#cxEffort').textContent = x.eff; $('#cxBest').textContent = x.best;
+    renderPost();
+    if (window.gsap && !reduced) gsap.fromTo('.cx-info > *', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .4, stagger: .03 });
+  }
+  $$('.cx-item', cxList).forEach(b => b.addEventListener('click', () => showCx(+b.dataset.i, !!brandData)));
+  showCx(0);
+
+  $('#genPreviews').addEventListener('click', function () {
+    const B = makeBrand();
+    if (!B) { toast('Upload your logo, paste a link or tell us about your business first'); brandText.focus(); return; }
+    this.disabled = true; this.innerHTML = '<i class="ph-bold ph-spinner-gap spin"></i> Generating previews…';
+    setTimeout(() => {
+      brandData = B; this.disabled = false; this.innerHTML = 'Generate previews <i class="ph-bold ph-arrow-right"></i>';
+      cxList.classList.add('is-ready');
+      toast(`Previews ready for ${B.name.replace(/&amp;/g, '&')}! Tap any content type, then “Simulate my brand”.`);
+      showCx(1, true);
+      if (innerWidth < 1025) $('#cxPost').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    }, reduced ? 100 : 1300);
+  });
+  $('#simulate').addEventListener('click', function () {
+    if (!brandData) {
+      showCx(0); toast('First, upload your logo or tell us about your business');
+      setTimeout(() => brandText.focus({ preventScroll: true }), 50);
+      $('#cxAi').classList.add('is-glow'); setTimeout(() => $('#cxAi').classList.remove('is-glow'), 1600);
+      return;
+    }
+    if (simOn) { simOn = false; renderPost(); return; }
+    const lbl = $('#simLabel'); lbl.textContent = 'Simulating…'; this.disabled = true;
+    setTimeout(() => { this.disabled = false; simOn = true; renderPost(); }, reduced ? 50 : 900);
+  });
 
   /* ---------- Training teaser (example courses) ---------- */
   const COURSES = {
     brand: [
-      ['ph-rocket-launch', 'pink', 'Social Tap 101 for businesses', 'Set up your profile and launch your first campaign', 6, 35, 'Beginner'],
-      ['ph-note-pencil', 'blue', 'Writing a brief people want to share', 'Clear asks, simple rules, great results', 5, 30, 'Beginner'],
-      ['ph-ticket', 'green', 'Offers and referral codes that convert', 'Turn shares into trackable sales', 4, 25, 'Intermediate'],
-      ['ph-chart-line-up', 'purple', 'Measuring results and ROI', 'Know what worked and rebook the best members', 5, 40, 'Intermediate']
+      ['ph-megaphone', 'pink', 'Social Tap 101 for brands', 'Learn how the platform works and launch your first campaign.', 6, 35, 'Get started'],
+      ['ph-target', 'blue', 'Build a social media strategy that works', 'Plan, create and run campaigns that grow your brand and reach the right people.', 5, 30, 'Strategy'],
+      ['ph-users-three', 'green', 'Grow through our community', 'Learn how to find, brief and collaborate with the right people to create and share your content.', 4, 25, 'Community'],
+      ['ph-chart-bar', 'purple', 'Measure, learn and improve', 'Track results, understand what’s working and use insights to grow your next campaign.', 5, 40, 'Measure']
     ],
     member: [
-      ['ph-hand-waving', 'pink', 'Your first share, step by step', 'Join, pick a brand and post with confidence', 4, 20, 'Beginner'],
-      ['ph-camera', 'orange', 'Great product photos on your phone', 'Light, angles and simple editing', 6, 35, 'Beginner'],
-      ['ph-video-camera', 'purple', 'Filming natural UGC videos', 'Hooks, talking to camera and short edits', 7, 45, 'Intermediate'],
-      ['ph-scales', 'green', 'Honest reviews and #ad rules', 'Stay trusted and follow UK advertising rules', 3, 15, 'Essential']
+      ['ph-hand-waving', 'pink', 'Social Tap 101 for our community', 'Set up your profile, connect your socials and make your first share.', 4, 20, 'Get started'],
+      ['ph-camera', 'orange', 'Create content brands love', 'Simple tips for great photos, short videos and honest reviews on your phone.', 6, 35, 'Content'],
+      ['ph-trend-up', 'blue', 'Grow your reach', 'Engage your friends, family and followers and build trust over time.', 5, 30, 'Growth'],
+      ['ph-coins', 'green', 'Get paid and build your profile', 'Pricing your posts, #ad rules and earning badges that unlock better rewards.', 4, 25, 'Earn']
     ]
   };
   const coursesEl = $('#courses');
@@ -495,8 +637,8 @@
     </article>`).join('');
     if (window.gsap && !reduced) gsap.fromTo('.course', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .07, ease: 'power3.out' });
   };
-  if (coursesEl) { $$('[data-train]').forEach(b => b.addEventListener('click', () => showCourses(b.dataset.train))); showCourses('brand'); }
-  $$('[data-mode-link]').forEach(a => a.addEventListener('click', () => setMode(a.dataset.modeLink)));
+  $$('[data-train]').forEach(b => b.addEventListener('click', () => showCourses(b.dataset.train)));
+  showCourses('brand'); showCoursesFn = showCourses;
 
   /* ---------- Reveal on scroll ---------- */
   const revIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); revIO.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
@@ -512,7 +654,7 @@
       .from('.hero-mini', { scale: 0, duration: .5, stagger: .1, ease: 'back.out(2)' }, .6)
       .from('.float-tag', { scale: .6, opacity: 0, duration: .5, stagger: .1, ease: 'back.out(2)' }, .7)
       .from('.hero-card', { y: 30, opacity: 0, duration: .6 }, 1)
-      .from('.search-bar', { y: 30, opacity: 0, duration: .6 }, .8);
+      ;
     $$('.float-tag').forEach((t, i) => gsap.to(t, { y: i % 2 ? 8 : -8, duration: 2.4 + i * .3, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.4 }));
     gsap.to('.hero-burst', { rotate: 8, duration: 1.8, repeat: -1, yoyo: true, ease: 'sine.inOut' });
   }
