@@ -454,7 +454,7 @@ let lastY = 0;
 function onScroll() {
   const y = window.scrollY, hh = hero.offsetHeight - 120;
   header.classList.toggle('is-hero', y < hh);
-  header.classList.toggle('is-scrolled', y > 10);
+  header.classList.toggle('is-scrolled', y > 24);
   header.classList.toggle('is-hidden', y > hh && y > lastY + 4 && !document.querySelector('.has-mega:hover'));
   if (y < lastY - 4) header.classList.remove('is-hidden');
   lastY = y;
@@ -522,7 +522,7 @@ if (hasGsap) {
 
   if (!reduce) {
     gsap.to('.hero__media', { yPercent: 14, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero__content', { yPercent: -18, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero__content, .hero__card', { y: 60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '55% top', scrub: true } });
     $$('[data-parallax]').forEach(el => {
       const amt = parseFloat(el.dataset.parallax) * 100;
       gsap.fromTo(el, { yPercent: -amt / 2 }, { yPercent: amt / 2, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
