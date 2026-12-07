@@ -1,5 +1,5 @@
 /* =========================================================
-   OCEAN v2 — demo catalogue (clothing preset: "Norva Studio")
+   OCEAN v2 — demo catalogue (clothing preset: "Lagoon")
    Free Unsplash photos (unsplash.com/license). Each colour can point
    to its own photo with `colourPhotos`, so the card image follows
    the colour a shopper picks.
@@ -127,7 +127,7 @@ window.OCEAN = (function () {
       metals: ['cream'], sizes: ['UK 4', 'UK 5', 'UK 6', 'UK 7'], stock: 10, hidden: true,
       desc: 'Pointed sock boots in a fine mesh, on a slim stiletto heel.' },
 
-    { id: 20, handle: 'gift-card', title: 'Norva Gift Card', type: 'Gift card', gender: 'unisex', stone: 'None', price: 50, compare: 0, rating: null, reviews: 0, badge: '', tags: ['gifts'],
+    { id: 20, handle: 'gift-card', title: 'Lagoon Gift Card', type: 'Gift card', gender: 'unisex', stone: 'None', price: 50, compare: 0, rating: null, reviews: 0, badge: '', tags: ['gifts'],
       photo: null, giftCard: true, metals: ['white'], sizes: ['$50', '$100', '$250', '$500'], stock: 999, hidden: true,
       desc: 'Delivered by email on the date you choose, with your message. Never expires and can be used on anything in the store.' },
     { id: 21, handle: 'gift-wrap', title: 'Gift wrap', type: 'Gift wrap', gender: 'unisex', stone: 'None', price: 8, compare: 0, rating: null, reviews: 0, badge: '', tags: [],

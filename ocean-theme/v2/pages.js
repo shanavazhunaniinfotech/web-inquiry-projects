@@ -205,7 +205,7 @@
     $('[data-col-title]').textContent = col.title;
     $('[data-col-crumb]').textContent = col.title;
     $('[data-col-desc]').textContent = col.desc;
-    document.title = col.title + ' | Norva Studio';
+    document.title = col.title + ' | Lagoon';
     var hero = $('[data-col-image]');
     var imgId = col.image || (base.filter(function (p) { return p.photo; })[0] || {}).photo;
     if (imgId) hero.innerHTML = '<img src="' + D.img(imgId, 1200, 700) + '" alt="" width="1200" height="700">'; else hero.hidden = true;
@@ -283,7 +283,7 @@
     var p = U.byId(U.qs('id')) || U.byId(2);
     var firstAvail = p.sizes.filter(function (s) { return U.variantState(p, p.metals[0], s) === 'available'; })[0] || p.sizes[0];
     var sel = { metal: p.metals[0], size: firstAvail, qty: 1, plan: '' };
-    document.title = p.title + ' | Norva Studio';
+    document.title = p.title + ' | Lagoon';
     $('[data-p-crumb-type]').textContent = p.giftCard ? 'Gift cards' : p.type; $('[data-p-crumb-type]').href = p.giftCard ? R + 'collections/' : R + 'collection/?c=' + p.type.toLowerCase();
     $('[data-p-crumb]').textContent = p.title;
 
@@ -476,8 +476,8 @@
     var fp = U.byId(fpEl.dataset.id), fsel = { metal: fp.metals[0], size: fp.sizes[0] };
     var fpRender = function () {
       var st = U.variantState(fp, fsel.metal, fsel.size);
-      $('[data-fp-media]', fpEl).innerHTML = U.galleryHTML(fp, 'fp');
-      U.bindGallery($('[data-fp-media]', fpEl), fp);
+      $('[data-fp-media]', fpEl).innerHTML = U.galleryHTML(fp, 'fp', fsel.metal);
+      U.bindGallery($('[data-fp-media]', fpEl), fp, fsel.metal);
       var stock = fp.stock && fp.stock <= 12 ? 'Only ' + fp.stock + ' left' : 'In stock, ready to ship';
       $('[data-fp-info]', fpEl).innerHTML =
         '<div class="fp__head"><p class="eyebrow">Featured pick</p>' + (st === 'available' ? '<span class="fp__badge">' + stock + '</span>' : '') + '</div>' +

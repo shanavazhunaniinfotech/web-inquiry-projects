@@ -148,8 +148,9 @@
   /* Media order mirrors a merchant's media list: main image, then video / 3D, then detail shots of mixed aspect ratios */
   /* Gallery: the main shot, any video / 3D, then HD detail views of the same photo so every
      product has at least 7 images. All images share one 4:5 shape so the grid fits cleanly. */
-  function mediaList(p) {
+  function mediaList(p, metal) {
     var list = [];
+    var ph = (metal && p.metalPhotos && p.metalPhotos[metal]) || p.photo; /* gallery follows the chosen colour */
     if (!p.photo) { (p.media || []).forEach(function (m) { list.push(m); }); return list; }
     var cl = function (v) { return Math.max(0.12, Math.min(0.88, v)); };
     var f = p.fp || [0.5, 0.5, 1.2], z = f[2] || 1.2;
@@ -162,7 +163,7 @@
     if ((target + media.length) % 2 === 0) target = 8;
     views = views.slice(0, target);
     views.forEach(function (v, i) {
-      list.push({ type: 'image', ratio: 0.8, src: function (w) { return D.img(p.photo, w, Math.round(w * 1.25), v.fp); }, alt: v.alt });
+      list.push({ type: 'image', ratio: 0.8, src: function (w) { return D.img(ph, w, Math.round(w * 1.25), v.fp); }, alt: v.alt });
       if (i === 0) media.forEach(function (m) { list.push(m); });
     });
     return list;
@@ -333,6 +334,14 @@
       }, reduceMotion ? 0 : 170);
     }
   }
+  /* preload the other colour's photo on hover/focus so the swap on click is instant */
+  ['pointerover', 'focusin'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      var b = e.target.closest && e.target.closest('[data-card-metal]'), li = b && b.closest('[data-card]');
+      var p = li && byId(+li.dataset.card); if (!p || b.dataset.pre) return;
+      b.dataset.pre = '1'; new Image().src = metalImg(p, b.dataset.cardMetal, 700, 875);
+    });
+  });
   function skeletonCards(n) { var s = ''; for (var i = 0; i < n; i++) s += '<li class="card card--skeleton" aria-hidden="true"><div class="card__media sk"></div><div class="card__body"><span class="sk sk--line" style="width:40%"></span><span class="sk sk--line" style="width:85%"></span><span class="sk sk--line" style="width:30%"></span></div></li>'; return s; }
   /* loupe: mouse only, progressive enhancement */
   document.addEventListener('pointermove', function (e) {
@@ -402,8 +411,8 @@
   }
 
   /* ---------- Quick view (with rich media) ---------- */
-  function galleryHTML(p, ns) {
-    var list = mediaList(p);
+  function galleryHTML(p, ns, metal) {
+    var list = mediaList(p, metal);
     if (!list.length) return '<div class="card__placeholder">' + PLACEHOLDER + '<span>Image coming soon</span></div>';
     return '<div class="mgal" data-mgal>' +
       '<div class="mgal__stage" data-mgal-stage>' + mediaHTML(p, list[0], 0, { w: 1000 }) + '</div>' +
@@ -413,8 +422,8 @@
       }).join('') + '</ul>' : '') +
     '</div>';
   }
-  function bindGallery(root, p) {
-    var list = mediaList(p);
+  function bindGallery(root, p, metal) {
+    var list = mediaList(p, metal);
     $$('[data-mgal-i]', root).forEach(function (b) {
       on(b, 'click', function () {
         var i = +b.dataset.mgalI, stage = $('[data-mgal-stage]', root);
@@ -429,7 +438,7 @@
     function render() {
       var st = variantState(p, sel.metal, sel.size);
       box.innerHTML =
-        '<div class="qv__media">' + galleryHTML(p, 'qv') + '</div>' +
+        '<div class="qv__media">' + galleryHTML(p, 'qv', sel.metal) + '</div>' +
         '<div class="qv__body">' +
           '<p class="eyebrow" style="margin:0">' + p.type + '</p>' +
           '<h2 class="qv__title" id="qv-title">' + esc(p.title) + '</h2>' +
@@ -439,7 +448,7 @@
           optionHTML(p, sel, 'qv') +
           '<div class="qv__actions">' + atcButton(st, p) + '</div>' +
         '</div>';
-      bindGallery(box, p);
+      bindGallery(box, p, sel.metal);
       bindOptions(box, p, sel, render);
       var b = $('[data-qv-add]', box);
       on(b, 'click', function () { addToCart(p.id, 1, { metal: sel.metal, size: sel.size }); });
@@ -546,7 +555,7 @@
     var p = byId(l.id), unit = unitOf(l), pl = planOf(p, l), ld = lineDiscounts(l), lineOff = ld.reduce(function (a, d) { return a + d.amount; }, 0);
     var opts = p.giftCard ? 'Gift card · ' + money(unit) + (l.recipient ? ' · To: ' + esc(l.recipient) : '') : (p.giftWrap ? 'Ribbon and a handwritten card' : D.METALS[l.metal].label + ' · ' + l.size);
     var lf = p.photo && l.metal ? metalFilter(p, l.metal) : 'none';
-    var imgH = p.photo ? '<img src="' + metalImg(p, l.metal || p.metals[0], 220, 260) + '" alt="' + esc(p.title) + '" width="88" height="104" loading="lazy"' + (lf !== 'none' ? ' style="filter:' + lf + '"' : '') + '>' : (p.giftCard || p.giftWrap ? '<div class="line__ph line__ph--brand"><span>Norva</span></div>' : '<div class="line__ph">' + PLACEHOLDER + '</div>');
+    var imgH = p.photo ? '<img src="' + metalImg(p, l.metal || p.metals[0], 220, 260) + '" alt="' + esc(p.title) + '" width="88" height="104" loading="lazy"' + (lf !== 'none' ? ' style="filter:' + lf + '"' : '') + '>' : (p.giftCard || p.giftWrap ? '<div class="line__ph line__ph--brand"><span>Lagoon</span></div>' : '<div class="line__ph">' + PLACEHOLDER + '</div>');
     var link = p.giftWrap ? '<span class="line__title">' + esc(p.title) + '</span>' : '<a class="line__title" href="' + pUrl(p.id) + '">' + esc(p.title) + '</a>';
     return '<li class="line" data-line="' + esc(l.key) + '">' +
       (p.giftWrap ? '<span class="line__img">' + imgH + '</span>' : '<a class="line__img" href="' + pUrl(p.id) + '" tabindex="-1">' + imgH + '</a>') +
