@@ -52,20 +52,8 @@
   };
   showSlide(0);
   thumbs.forEach(t => t.addEventListener('click', () => showSlide(+t.dataset.thumb)));
-  $$('[data-gal]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); showSlide(gi + +b.dataset.gal); }));
+  $$('[data-gal]').forEach(b => b.addEventListener('click', () => showSlide(gi + +b.dataset.gal)));
   const stageEl = $('.js-stage');
-  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (fine) {
-    stageEl.addEventListener('mousemove', e => {
-      if (e.target.closest('.gal__nav')) { stageEl.classList.remove('is-zoom'); return; }
-      const r = stageEl.getBoundingClientRect();
-      stageEl.style.setProperty('--zx', ((e.clientX - r.left) / r.width * 100) + '%');
-      stageEl.style.setProperty('--zy', ((e.clientY - r.top) / r.height * 100) + '%');
-      slides[gi].querySelector('img').style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`;
-      stageEl.classList.add('is-zoom');
-    });
-    stageEl.addEventListener('mouseleave', () => stageEl.classList.remove('is-zoom'));
-  }
   let tx = null;
   stageEl.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
   stageEl.addEventListener('touchend', e => {
@@ -326,33 +314,45 @@
     const c = COPY[m];
     $('.js-s0').textContent = c.s0; $('.js-s1t').textContent = c.s1t; $('.js-s1').textContent = c.s1;
     $('.js-s2t').textContent = c.s2t; $('.js-s2').textContent = c.s2;
+    $('.js-rtip').textContent = m === 'iced' ? 'Dissolve in hot water before adding ice. Cold water alone takes longer to turn silky.' : 'Stir the powder into a splash of hot water first, then top up. It turns silky in seconds.';
   }));
   const rsteps = $$('.rstep');
   const rline = $('.js-rline');
   const arc = $('.js-timer-arc');
   const tLabel = $('.js-timer-t');
+  let timerBtn = null;
   const DUR = 6000; // one "minute", played in 6 seconds
   let raf = null;
-  const setStep = sec => {
+  const setStep = (sec, playing) => {
     const idx = sec < 10 ? 0 : sec < 30 ? 1 : 2;
-    rsteps.forEach((s, i) => s.classList.toggle('is-active', i === idx));
+    const bounds = [[0, 10], [10, 30], [30, 60]];
+    rsteps.forEach((s, i) => {
+      s.classList.toggle('is-active', i === idx);
+      const [a, b] = bounds[i];
+      const k = playing ? Math.max(0, Math.min(1, (sec - a) / (b - a))) : 0;
+      s.querySelector('.rstep__bar i').style.width = (k * 100) + '%';
+      s.classList.toggle('is-done', !!playing && sec >= b);
+    });
   };
   const playRitual = () => {
     cancelAnimationFrame(raf);
+    timerBtn.classList.add('is-playing'); $('.timer small').textContent = 'Playing…';
     const t0 = performance.now();
     const tick = now => {
       const k = Math.min(1, (now - t0) / DUR);
-      const sec = Math.round(k * 60);
-      tLabel.textContent = `0:${String(sec).padStart(2, '0')}`.replace('0:60', '1:00');
+      const sec = k * 60;
+      tLabel.textContent = `0:${String(Math.round(sec)).padStart(2, '0')}`.replace('0:60', '1:00');
       arc.style.strokeDashoffset = 106.8 * (1 - k);
       rline.style.width = (k * 100) + '%';
-      setStep(sec);
+      setStep(sec, true);
       if (k < 1) raf = requestAnimationFrame(tick);
+      else { timerBtn.classList.remove('is-playing'); $('.timer small').textContent = 'Replay the ritual'; }
     };
     raf = requestAnimationFrame(tick);
   };
-  $('.js-timer').addEventListener('click', playRitual);
-  rsteps.forEach((s, i) => s.addEventListener('mouseenter', () => { cancelAnimationFrame(raf); rsteps.forEach((x, j) => x.classList.toggle('is-active', j === i)); }));
+  timerBtn = $('.js-timer');
+  timerBtn.addEventListener('click', playRitual);
+  rsteps.forEach((s, i) => s.addEventListener('mouseenter', () => { if (timerBtn.classList.contains('is-playing')) return; rsteps.forEach((x, k) => x.classList.toggle('is-active', k === i)); }));
   setStep(0);
 
   /* ---------- savings calculator ---------- */
@@ -371,60 +371,57 @@
   range.addEventListener('input', calc);
   calc();
 
-  /* ---------- reviews (published on cacafe.com) in a Shopify reviews-app layout ---------- */
+  /* ---------- reviews (published on cacafe.com) as a carousel section ---------- */
   const R = [
-    { n: 'Norm', d: '2026-02-05', v: false, s: 5, t: 'Favorite Coffee Ever!', b: 'My Mom introduced me to coconut tea, and I absolutely loved it, I found this collagen coffee, and it has become my new favorite coffee. I wish they had not stopped selling the coconut hot cocoa, as that was out of this world delicious!', up: 0 },
-    { n: 'Ailicec Avlis', d: '2024-11-15', v: true, s: 5, t: 'Coconut Collagen Coffee', b: 'As we age our natural collagen levels start to decline. Coconut and collagen boost my daily routine to support my collagen levels. It contribute to the maintenance and health of my skin, this special blend with coconut its highly pleasant to the taste.', up: 0 },
-    { n: 'Katie P Gidinet', d: '2024-09-18', v: true, s: 5, t: 'Awesome Product', b: 'Enjoyed Product taste so good will order more soon. Thanks.', up: 0 },
-    { n: 'Connie L Stevenson', d: '2024-09-09', v: true, s: 5, t: 'Been using for over 10 years and cannot imagine being without it !', b: 'I love this coffee. I add it to my brewed coffee and love how the collagen has helped my hair, skin and nails !! Thank you CAcafe!!', up: 0 },
-    { n: 'Alberto Morelos', d: '2024-04-16', v: true, s: 5, t: 'perfect coffee', b: 'I use to get the regular coffee, but when I discovered they made it with collagen. "Perfection". Now that\'s all I order.', up: 0 },
+    { n: 'Norm', d: '2026-02-05', v: false, t: 'Favorite Coffee Ever!', b: 'My Mom introduced me to coconut tea, and I absolutely loved it, I found this collagen coffee, and it has become my new favorite coffee. I wish they had not stopped selling the coconut hot cocoa, as that was out of this world delicious!' },
+    { n: 'Ailicec Avlis', d: '2024-11-15', v: true, t: 'Coconut Collagen Coffee', b: 'As we age our natural collagen levels start to decline. Coconut and collagen boost my daily routine to support my collagen levels. It contribute to the maintenance and health of my skin, this special blend with coconut its highly pleasant to the taste.' },
+    { n: 'Katie P Gidinet', d: '2024-09-18', v: true, t: 'Awesome Product', b: 'Enjoyed Product taste so good will order more soon. Thanks.' },
+    { n: 'Connie L Stevenson', d: '2024-09-09', v: true, t: 'Been using for over 10 years and cannot imagine being without it !', b: 'I love this coffee. I add it to my brewed coffee and love how the collagen has helped my hair, skin and nails !! Thank you CAcafe!!' },
+    { n: 'Alberto Morelos', d: '2024-04-16', v: true, t: 'perfect coffee', b: "I use to get the regular coffee, but when I discovered they made it with collagen. \"Perfection\". Now that's all I order." },
   ];
-  const votes = {};
-  let rSort = 'recent';
-  let rStar = 0;
-  const fmtDate = s => { const [y, m, d] = s.split('-'); return `${m}/${d}/${y}`; };
-  const thumbUp = '<svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9h3Zm0 0 4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H18a2 2 0 0 1 2 2.3l-1.1 6A2 2 0 0 1 17 20H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-  const thumbDown = '<svg viewBox="0 0 24 24" style="transform:rotate(180deg)"><path d="M7 11v9H4v-9h3Zm0 0 4-7c1.5 0 2.5 1 2.2 2.6L12.6 10H18a2 2 0 0 1 2 2.3l-1.1 6A2 2 0 0 1 17 20H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-  const renderReviews = () => {
-    let list = R.map((r, i) => ({ ...r, i })).filter(r => !rStar || r.s === rStar);
-    if (rSort === 'pictures') list = [];
-    if (rSort === 'recent' || rSort === 'pfirst' || rSort === 'vfirst') list.sort((a, b) => b.d.localeCompare(a.d));
-    if (rSort === 'high') list.sort((a, b) => b.s - a.s || b.d.localeCompare(a.d));
-    if (rSort === 'low') list.sort((a, b) => a.s - b.s || b.d.localeCompare(a.d));
-    if (rSort === 'helpful') list.sort((a, b) => ((votes[b.i] === 'up') - (votes[a.i] === 'up')) || b.b.length - a.b.length);
-    $('.js-rv-list').innerHTML = list.length ? list.map((r, k) => `<article class="jr" style="animation-delay:${k * 50}ms">
-      <div class="jr__head">
-        <div class="jr__who"><span class="jr__av">${r.n[0]}</span><div><b>${r.n}${r.v ? `<span class="jr__badge">${icon('i-check')} Verified</span>` : ''}</b><span class="stars">${stars5}</span></div></div>
-        <time datetime="${r.d}">${fmtDate(r.d)}</time>
-      </div>
+  const AV = ['#c9a77c', '#7f9466', '#b47c59', '#3b2a1e', '#5f7a3c'];
+  const fmtDate = s => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const rtrack = $('.js-rtrack');
+  const me = byId('collagen-coffee');
+  rtrack.innerHTML = R.map((r, i) => `<article class="rc" style="--tint:${me.tint}">
+      <div class="rc__top"><span class="stars">${stars5}</span><time class="rc__date" datetime="${r.d}">${fmtDate(r.d)}</time></div>
       <h4>${r.t}</h4>
-      <p>${r.b}</p>
-      <div class="jr__foot">Was this review helpful?
-        <button class="jr__vote ${votes[r.i] === 'up' ? 'is-on' : ''}" data-vote="up" data-r="${r.i}" aria-label="Helpful">${thumbUp}<span>${r.up + (votes[r.i] === 'up' ? 1 : 0)}</span></button>
-        <button class="jr__vote ${votes[r.i] === 'down' ? 'is-on' : ''}" data-vote="down" data-r="${r.i}" aria-label="Not helpful">${thumbDown}<span>${votes[r.i] === 'down' ? 1 : 0}</span></button>
+      <p>“${r.b}”</p>
+      <div class="rc__foot">
+        <span class="rc__av" style="background:${AV[i]}">${r.n[0]}</span>
+        <span class="rc__who"><b>${r.n}</b><small>${icon('i-check')} ${r.v ? 'Verified buyer' : 'Reviewer'}</small></span>
+        <span class="rc__prod"><img src="${IMG}${me.img}" alt="" width="800" height="800"></span>
       </div>
-    </article>`).join('') : '<p class="jdg__empty">No reviews with pictures yet. Be the first to share a photo of your cup.</p>';
-    $('.js-rv-count').textContent = `${list.length} review${list.length === 1 ? '' : 's'}`;
-    $('.js-pager').textContent = list.length ? `Showing 1–${list.length} of ${list.length} reviews` : '';
+    </article>`).join('');
+  const rprog = $('.js-rprog');
+  const rcount = $('.js-rcount');
+  const updRev = () => {
+    const max = rtrack.scrollWidth - rtrack.clientWidth;
+    const vis = rtrack.clientWidth / rtrack.scrollWidth;
+    const pos = max > 0 ? rtrack.scrollLeft / max : 0;
+    rprog.style.width = (vis * 100) + '%';
+    rprog.style.marginLeft = (pos * (1 - vis) * 100) + '%';
+    const card = $('.rc', rtrack);
+    const w = card ? card.offsetWidth + 16 : 1;
+    const first = Math.round(rtrack.scrollLeft / w) + 1;
+    const last = Math.min(R.length, first + Math.round(rtrack.clientWidth / w) - 1);
+    rcount.textContent = `${first}–${last} of ${R.length}`;
   };
-  renderReviews();
-  $('.js-rv-sort').addEventListener('change', e => { rSort = e.target.value; renderReviews(); });
-  $$('.js-hist button').forEach(b => b.addEventListener('click', () => {
-    const s = +b.dataset.star;
-    rStar = rStar === s ? 0 : s;
-    $$('.js-hist button').forEach(x => x.classList.toggle('is-on', +x.dataset.star === rStar));
-    const clr = $('.js-clear');
-    clr.hidden = !rStar;
-    clr.firstChild.textContent = `${rStar} stars `;
-    renderReviews();
+  rtrack.addEventListener('scroll', updRev, { passive: true });
+  window.addEventListener('resize', updRev);
+  updRev();
+  $$('[data-rv]').forEach(b => b.addEventListener('click', () => {
+    const card = $('.rc', rtrack);
+    const w = card ? card.offsetWidth + 16 : 300;
+    const max = rtrack.scrollWidth - rtrack.clientWidth;
+    const dir = +b.dataset.rv;
+    if (dir > 0 && rtrack.scrollLeft >= max - 4) rtrack.scrollTo({ left: 0, behavior: 'smooth' });
+    else if (dir < 0 && rtrack.scrollLeft <= 4) rtrack.scrollTo({ left: max, behavior: 'smooth' });
+    else rtrack.scrollBy({ left: w * dir, behavior: 'smooth' });
   }));
-  $('.js-clear').addEventListener('click', () => { rStar = 0; $$('.js-hist button').forEach(x => x.classList.remove('is-on')); $('.js-clear').hidden = true; renderReviews(); });
-  $('.js-rv-list').addEventListener('click', e => {
-    const v = e.target.closest('[data-vote]');
-    if (!v) return;
-    const i = +v.dataset.r;
-    votes[i] = votes[i] === v.dataset.vote ? undefined : v.dataset.vote;
-    renderReviews();
+  rtrack.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); $('[data-rv="1"]').click(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); $('[data-rv="-1"]').click(); }
   });
   const form = $('.js-wr');
   $('.js-write').addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) form.querySelector('input').focus(); });
