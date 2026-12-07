@@ -74,14 +74,14 @@
     var GROUPS = [
       { key: 'avail', label: 'Availability', values: function () { return [['in', 'In stock'], ['out', 'Out of stock']]; }, test: function (p, v) { return v === 'in' ? !U.isSoldOut(p) : U.isSoldOut(p); } },
       { key: 'price', label: 'Price' },
-      { key: 'type', label: 'Product type', values: function () { return ['Rings', 'Necklaces', 'Earrings', 'Bracelets'].map(function (t) { return [t, t]; }); }, test: function (p, v) { return p.type === v; } },
-      { key: 'metal', label: 'Metal', swatch: true, values: function () { return Object.keys(D.METALS).map(function (k) { return [k, D.METALS[k].label]; }); }, test: function (p, v) { return p.metals.indexOf(v) > -1; } },
-      { key: 'size', label: 'Size', chips: true, values: function () { var seen = {}, out = []; all.forEach(function (p) { if (p.giftCard) return; p.sizes.forEach(function (z) { if (!seen[z]) { seen[z] = 1; out.push([z, z]); } }); }); var rank = function (z) { var n = parseFloat(z); return isNaN(n) ? 999 : (/cm/.test(z) ? 100 + n : /ct/.test(z) ? 200 + n : n); }; return out.sort(function (a, b) { return rank(a[0]) - rank(b[0]); }); }, test: function (p, v) { return p.sizes.indexOf(v) > -1; } },
-      { key: 'stone', label: 'Stone', values: function () { return ['Diamond', 'Pearl', 'Sapphire', 'Amethyst', 'Morganite', 'Topaz', 'Crystal', 'None'].map(function (s) { return [s, s === 'None' ? 'No stone' : s]; }); }, test: function (p, v) { return p.stone === v; } },
+      { key: 'type', label: 'Product type', values: function () { return ['Dresses', 'Tops', 'Bottoms', 'Outerwear', 'Accessories'].map(function (t) { return [t, t]; }); }, test: function (p, v) { return p.type === v; } },
+      { key: 'metal', label: 'Colour', swatch: true, values: function () { var u = {}; all.forEach(function (p) { p.metals.forEach(function (m) { u[m] = 1; }); }); return Object.keys(D.METALS).filter(function (k) { return u[k]; }).map(function (k) { return [k, D.METALS[k].label]; }); }, test: function (p, v) { return p.metals.indexOf(v) > -1; } },
+      { key: 'size', label: 'Size', chips: true, values: function () { var seen = {}, out = []; all.forEach(function (p) { if (p.giftCard) return; p.sizes.forEach(function (z) { if (!seen[z]) { seen[z] = 1; out.push([z, z]); } }); }); var ORD = ['XS', 'S', 'M', 'L', 'XL']; var rank = function (z) { var i = ORD.indexOf(z); if (i > -1) return i; var n = parseFloat(z.replace('UK ', '')); return isNaN(n) ? 999 : (/^UK/.test(z) ? 200 + n : 100 + n); }; return out.sort(function (a, b) { return rank(a[0]) - rank(b[0]); }); }, test: function (p, v) { return p.sizes.indexOf(v) > -1; } },
+      { key: 'stone', label: 'Fabric', values: function () { var u = []; all.forEach(function (p) { if (p.stone !== 'None' && u.indexOf(p.stone) < 0) u.push(p.stone); }); return u.sort().map(function (s) { return [s, s]; }); }, test: function (p, v) { return p.stone === v; } },
       { key: 'rating', label: 'Customer rating', values: function () { return [['4.5', '4.5 ★ & up'], ['4', '4 ★ & up']]; }, test: function (p, v) { return (p.rating || 0) >= +v; } },
-      { key: 'sale', label: 'Offers', values: function () { return [['sale', 'On sale'], ['free-engraving', 'Free engraving']]; }, test: function (p, v) { return v === 'sale' ? !!p.compare : p.type === 'Rings' || p.type === 'Necklaces'; } },
-      { key: 'tag', label: 'Collection', values: function () { return [['new', 'New arrivals'], ['bridal', 'Bridal'], ['gifts', 'Gifts'], ['best', 'Best sellers']]; }, test: function (p, v) { return v === 'best' ? (p.reviews || 0) >= 30 : p.tags.indexOf(v) > -1; } },
-      { key: 'vendor', label: 'Brand', values: function () { return [['studio', 'Lagoon Studio'], ['bridal', 'Lagoon Bridal']]; }, test: function (p, v) { return (p.tags.indexOf('bridal') > -1 ? 'bridal' : 'studio') === v; } }
+      { key: 'sale', label: 'Offers', values: function () { return [['sale', 'On sale'], ['subscribe', 'Subscribe & save']]; }, test: function (p, v) { return v === 'sale' ? !!p.compare : !!p.sellingPlans; } },
+      { key: 'tag', label: 'Collection', values: function () { return [['new', 'New arrivals'], ['occasion', 'Occasion wear'], ['best', 'Best sellers']]; }, test: function (p, v) { return v === 'best' ? (p.reviews || 0) >= 30 : p.tags.indexOf(v) > -1; } },
+      { key: 'vendor', label: 'Brand', values: function () { return [['studio', 'Lagoon Studio'], ['occasion', 'Lagoon Occasion']]; }, test: function (p, v) { return (p.tags.indexOf('occasion') > -1 ? 'occasion' : 'studio') === v; } }
     ];
     var grid = $('[data-results]', root), countEl = $$('[data-count-results]', root), chips = $('[data-active]', root);
     var side = $('[data-filters]', root), empty = $('[data-empty]', root), pager = $('[data-pager]', root);
@@ -216,7 +216,7 @@
     var copy = $('.chero__copy');
     if (copy && live.length) {
       var meta = document.createElement('ul'); meta.className = 'chero__meta';
-      meta.innerHTML = '<li><strong>' + live.length + '</strong> pieces</li><li>From <strong data-money="' + minP + '">' + money(minP) + '</strong></li><li><strong>Free</strong> resizing</li><li>Ships in <strong>2 days</strong></li>';
+      meta.innerHTML = '<li><strong>' + live.length + '</strong> styles</li><li>From <strong data-money="' + minP + '">' + money(minP) + '</strong></li><li><strong>Free</strong> exchanges</li><li>Ships in <strong>2 days</strong></li>';
       copy.insertBefore(meta, $('[data-col-nav]'));
     }
     $$('[data-col-nav] a').forEach(function (a) {
@@ -238,7 +238,7 @@
       var imgId = c.image || (prods.filter(function (p) { return p.photo; })[0] || {}).photo;
       return '<li class="ccard' + (i === 0 ? ' ccard--wide' : '') + (imgId ? '' : ' ccard--noimg') + '"><a href="' + R + 'collection/?c=' + c.handle + '">' +
         '<div class="ccard__media">' + (imgId ? '<img src="' + D.img(imgId, 900, 1000) + '" alt="" width="450" height="500"' + (i < 2 ? ' fetchpriority="high"' : ' loading="lazy"') + '>' : '<span class="ccard__mono" aria-hidden="true">' + c.title.charAt(0) + '</span>') + '</div>' +
-        '<div class="ccard__body"><div><h2>' + esc(c.title) + '</h2><p>' + prods.length + ' piece' + (prods.length === 1 ? '' : 's') + (prods.length ? ' · from <span data-money="' + Math.min.apply(null, prods.map(function (x) { return x.price; })) + '">' + money(Math.min.apply(null, prods.map(function (x) { return x.price; }))) + '</span>' : '') + '</p></div>' +
+        '<div class="ccard__body"><div><h2>' + esc(c.title) + '</h2><p>' + prods.length + ' style' + (prods.length === 1 ? '' : 's') + (prods.length ? ' · from <span data-money="' + Math.min.apply(null, prods.map(function (x) { return x.price; })) + '">' + money(Math.min.apply(null, prods.map(function (x) { return x.price; }))) + '</span>' : '') + '</p></div>' +
         '<span class="ccard__thumbs" aria-hidden="true">' + prods.filter(function (x) { return x.photo; }).slice(0, 3).map(function (x) { return '<img src="' + D.img(x.photo, 80, 80, x.fp) + '" alt="" width="34" height="34" loading="lazy">'; }).join('') + '</span><span class="ccard__arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></a></li>';
     }).join('');
   }
@@ -327,8 +327,8 @@
     }
     function notice(st) {
       if (st === 'available') return p.giftCard ? '<p class="stock"><span></span>Delivered by email, usually within minutes</p>' : '<p class="stock"><span></span>In stock, ready to ship</p>';
-      var what = (p.type === 'Rings' ? 'Size ' + sel.size : sel.size) + ' in ' + D.METALS[sel.metal].label;
-      var msg = U.isSoldOut(p) ? 'This piece is sold out in every size.' : (st === 'soldout' ? what + ' is sold out.' : what + ' isn’t made.');
+      var what = 'Size ' + sel.size + ' in ' + D.METALS[sel.metal].label;
+      var msg = U.isSoldOut(p) ? 'This style is sold out in every size.' : (st === 'soldout' ? what + ' is sold out.' : what + ' isn’t made.');
       return '<div class="pnotice" role="status"><p><strong>' + msg + '</strong> ' + (U.isSoldOut(p) ? 'We’re making more.' : 'Choose another option above.') + '</p></div>';
     }
     function deliveryLine() {
@@ -351,14 +351,13 @@
         '<h1 class="pinfo__title">' + esc(p.title) + '</h1>' +
         (p.rating && p.reviews ? '<p class="pinfo__rating"><span class="stars" aria-hidden="true">★★★★★</span> ' + p.rating.toFixed(1) + ' out of 5 <span>(' + p.reviews + ' ratings)</span></p>' : '') +
         '<div class="pinfo__price" aria-live="polite" aria-atomic="true">' + priceBlock() + '</div>' +
-        (p.giftCard ? '' : '<ul class="pinfo__hl"><li>Recycled 14k gold</li><li>Free engraving</li><li>Ships in 2 days</li></ul>') +
+        (p.giftCard ? '' : '<ul class="pinfo__hl"><li>' + esc(p.stone) + '</li><li>Free exchanges</li><li>Ships in 2 days</li></ul>') +
         (p.unitPer ? '<p class="pinfo__unit">Unit price ' + U.unitPrice(p) + '</p>' : '') +
         (p.giftCard ? '<p class="pinfo__tax">Delivered by email. No shipping needed.</p>' : '<p class="pinfo__tax">Tax included. <a href="' + R + 'page/#shipping">Shipping</a> calculated at checkout.</p>') +
         (p.giftCard ? '' : '<p class="pinfo__instal">Pay in 4 interest-free instalments of <strong>' + money(unit / 4) + '</strong> <span class="nowrap">with <span class="shop-pay-mark">shop<b>Pay</b></span></span></p>') +
         '<form class="pinfo__form" data-pform novalidate>' +
           U.optionHTML(p, sel, 'p') + planPicker(p, sel) + gift +
-          (p.giftCard || U.isSoldOut(p) ? '' : '<div class="field field--engrave"><label for="engrave">Free engraving <span class="muted">(optional)</span></label><input id="engrave" name="properties[Engraving]" maxlength="12" placeholder="Up to 12 characters" autocomplete="off" value="' + esc(sel.engraving || '') + '"><span class="field__count" data-eng-count>' + (sel.engraving || '').length + '/12</span></div>') +
-          notice(st) + (st === 'available' && !p.giftCard ? deliveryLine() : '') +
+                    notice(st) + (st === 'available' && !p.giftCard ? deliveryLine() : '') +
           '<div class="pinfo__buy">' +
             '<div class="qty qty--lg" role="group" aria-label="Quantity"><button type="button" aria-label="Decrease quantity" data-pq="-1"' + (st !== 'available' ? ' disabled' : '') + '>−</button><input type="number" min="1" value="' + sel.qty + '" aria-label="Quantity" data-pq-input' + (st !== 'available' ? ' disabled' : '') + '><button type="button" aria-label="Increase quantity" data-pq="1"' + (st !== 'available' ? ' disabled' : '') + '>+</button></div>' +
             (st === 'available' ? '<button type="submit" class="btn btn--primary btn--lg pinfo__atc" data-atc>Add to bag · <span data-money="' + unit * sel.qty + '">' + money(unit * sel.qty) + '</span></button>' : '<button type="button" class="btn btn--primary btn--lg pinfo__atc" disabled data-atc>' + (st === 'soldout' ? 'Sold out' : 'Unavailable') + '</button>') +
@@ -368,16 +367,27 @@
         '</form>' +
         (p.giftCard ? '' : '<div class="pickup"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l8-6 8 6v10H4z M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><div><p><strong>Pickup available at Lagoon Studio</strong></p><p class="muted">Usually ready in 24 hours</p><button type="button" class="link-btn" data-store-info>View store information</button></div></div>') +
         '<ul class="usps">' + (p.giftCard ? '<li><span class="usps__i">' + CHECK + '</span>Delivered by email on your date</li><li><span class="usps__i">' + CHECK + '</span>Never expires</li>' :
-          '<li><span class="usps__i">' + CHECK + '</span>Free shipping over ' + money(100) + '</li><li><span class="usps__i">' + CHECK + '</span>60-day returns and free resizing</li><li><span class="usps__i">' + CHECK + '</span>Solid recycled 14k gold, stamped 585</li><li><span class="usps__i">' + CHECK + '</span>Lifetime polishing</li>') + '</ul>' +
+          '<li><span class="usps__i">' + CHECK + '</span>Free shipping over ' + money(100) + '</li><li><span class="usps__i">' + CHECK + '</span>30-day returns and free exchanges</li><li><span class="usps__i">' + CHECK + '</span>Fit-tested on real bodies</li><li><span class="usps__i">' + CHECK + '</span>Plastic-free packaging</li>') + '</ul>' +
         '<div class="paccs">' +
           '<details open><summary>Description</summary><div><p>' + esc(p.desc) + '</p></div></details>' +
-          (p.giftCard ? '' : '<details><summary>Materials &amp; care</summary><div><ul class="bullets"><li>' + D.METALS[sel.metal].label + ', recycled, stamped 585</li><li>' + (p.stone === 'None' ? 'No stones' : p.stone + (p.stone === 'Diamond' ? ', lab-grown, IGI graded' : ', traced to source')) + '</li><li>Take off before swimming or the gym</li><li>Polish with the cloth in every box</li></ul></div></details>') +
-          (p.giftCard ? '<details><summary>How gift cards work</summary><div><p>Sent by email with a code to use at checkout. It never expires and can be spent on anything in the store, online or at our studio. Gift cards can’t be exchanged for cash.</p></div></details>' : '<details><summary>Shipping &amp; returns</summary><div><p>Free shipping over ' + money(100) + '. Orders ship within 2 working days. Returns are free for 60 days and resizing is free, including engraved rings.</p></div></details>') +
-          (p.type === 'Rings' ? '<details><summary>Size guide</summary><div><table class="size-table"><caption class="visually-hidden">Ring sizes</caption><thead><tr><th scope="col">US</th><th scope="col">UK</th><th scope="col">Inside diameter</th></tr></thead><tbody><tr><td>5</td><td>J½</td><td>15.7 mm</td></tr><tr><td>6</td><td>L½</td><td>16.5 mm</td></tr><tr><td>7</td><td>N½</td><td>17.3 mm</td></tr><tr><td>8</td><td>P½</td><td>18.2 mm</td></tr><tr><td>9</td><td>R½</td><td>19.0 mm</td></tr></tbody></table></div></details>' : '') +
+          (p.giftCard ? '' : '<details><summary>Materials &amp; care</summary><div><ul class="bullets"><li>' + esc(p.stone) + ', colour: ' + D.METALS[sel.metal].label + '</li>' + (p.type === 'Accessories' ? '<li>Wipe clean with a soft, dry cloth</li><li>Store in the dust bag provided</li>' : '<li>Machine wash cold, gentle cycle</li><li>Dry flat or line dry, cool iron</li>') + '<li>Made in small batches in Portugal</li></ul></div></details>') +
+          (p.giftCard ? '<details><summary>How gift cards work</summary><div><p>Sent by email with a code to use at checkout. It never expires and can be spent on anything in the store, online or at our studio. Gift cards can’t be exchanged for cash.</p></div></details>' : '<details><summary>Shipping &amp; returns</summary><div><p>Free shipping over ' + money(100) + '. Orders ship within 2 working days. Returns are free for 30 days, and exchanges for another size are always free.</p></div></details>') +
+          (p.sizes.length > 1 && /^(XS|S|M|L|XL)$/.test(p.sizes[0]) ? '<details><summary>Size guide</summary><div><table class="size-table"><caption class="visually-hidden">' + (p.gender === 'men' ? 'Men' : 'Women') + '’s sizes</caption><thead><tr><th scope="col">Size</th>' + (p.gender === 'men' ? '<th scope="col">Chest</th><th scope="col">Waist</th></tr></thead><tbody><tr><td>S</td><td>91–96 cm</td><td>76–81 cm</td></tr><tr><td>M</td><td>97–102 cm</td><td>82–87 cm</td></tr><tr><td>L</td><td>103–108 cm</td><td>88–93 cm</td></tr><tr><td>XL</td><td>109–114 cm</td><td>94–99 cm</td></tr>' : '<th scope="col">UK</th><th scope="col">Bust</th><th scope="col">Waist</th></tr></thead><tbody><tr><td>XS</td><td>6</td><td>80 cm</td><td>62 cm</td></tr><tr><td>S</td><td>8–10</td><td>84–88 cm</td><td>66–70 cm</td></tr><tr><td>M</td><td>12</td><td>92 cm</td><td>74 cm</td></tr><tr><td>L</td><td>14</td><td>97 cm</td><td>79 cm</td></tr><tr><td>XL</td><td>16</td><td>102 cm</td><td>84 cm</td></tr>') + '</tbody></table><p><a href="#size-guide" data-size-guide="' + (p.gender === 'men' ? 'men' : 'women') + '">Full size guide and how to measure</a></p></div></details>' : '') +
         '</div>' +
         '<div class="share"><span>Share</span><button type="button" class="share__btn" data-copy-link aria-label="Copy link"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Copy link</button></div>';
-      U.bindOptions(info, p, sel, function () { var e = $('#engrave'); if (e) sel.engraving = e.value; saveGift(); renderInfo(); });
+      U.bindOptions(info, p, sel, function () { saveGift(); renderInfo(); swapGallery(); });
       renderSticky(st);
+    }
+    /* the gallery follows the chosen colour (each colour has its own photo) */
+    var galMetal = sel.metal;
+    function swapGallery() {
+      if (sel.metal === galMetal || !p.metalPhotos) return;
+      galMetal = sel.metal;
+      var nl = U.mediaList(p, sel.metal).filter(function (m) { return m.type === 'image'; });
+      images.length = 0; nl.forEach(function (m) { images.push(m); });
+      $$('.pg__track .pg__zoom img', gal).forEach(function (im, i) { if (!nl[i]) return; im.removeAttribute('srcset'); im.src = nl[i].src(1400); });
+      var pi = $('.phl__media img'); if (pi) pi.src = nl[Math.min(2, nl.length - 1)].src(1200);
+      $$('.pfocus__img img').forEach(function (im, i) { if (nl[i + 1]) im.src = nl[i + 1].src(900); });
     }
     function saveGift() { if (!p.giftCard) return; var g = function (id) { var el = $('#' + id); return el ? el.value : ''; }; sel.gEmail = g('g-email'); sel.gName = g('g-name'); sel.gMsg = g('g-msg'); sel.gDate = g('g-date'); }
     on(info, 'input', function (e) {
@@ -439,20 +449,21 @@
     if (extra && p.photo) {
       var ml = U.mediaList(p).filter(function (m) { return m.type === 'image'; });
       var PTS = {
-        Rings: [['Comfort-fit band', 'Rounded inside edge that sits easily all day.'], ['Secure setting', 'Stones held by four hand-set claws, checked twice.'], ['Free resizing', 'Change your size within 60 days at no cost.'], ['Hallmarked 585', 'Assayed and stamped as solid 14k gold.']],
-        Necklaces: [['Adjustable fit', 'Two lengths in one with an extra jump ring.'], ['Strong clasp', 'Spring-ring clasp tested to 5 kg.'], ['Tangle-resistant', 'Flat links that lie neatly against the skin.'], ['Hallmarked 585', 'Assayed and stamped as solid 14k gold.']],
-        Earrings: [['Light to wear', 'Hollow-formed so they feel weightless.'], ['Hypoallergenic', 'Nickel-free posts for sensitive ears.'], ['Secure backs', 'Screw or click backs that stay put.'], ['Hallmarked 585', 'Assayed and stamped as solid 14k gold.']],
-        Bracelets: [['Easy clasp', 'Fasten it one-handed in seconds.'], ['Made to stack', 'Slim profile that pairs with other pieces.'], ['Everyday strong', 'Soldered links that won’t pull apart.'], ['Hallmarked 585', 'Assayed and stamped as solid 14k gold.']]
+        Dresses: [['Easy fit', 'Cut with room to move, sit and dance.'], ['Natural fabric', 'Breathable fibres that feel good all day.'], ['Real pockets', 'Deep side-seam pockets, because you asked.'], ['Fit-tested', 'Tried on real bodies from XS to XL.']],
+        Tops: [['Soft hand-feel', 'Brushed and washed for a lived-in softness.'], ['Holds its shape', 'Pre-shrunk, so it fits the same after every wash.'], ['Clean finish', 'Taped seams that won’t rub or twist.'], ['Fit-tested', 'Tried on real bodies from XS to XL.']],
+        Bottoms: [['Flattering rise', 'Sits at the natural waist and stays put.'], ['Comfort stretch', 'Just enough give for all-day comfort.'], ['Strong seams', 'Double-stitched where it matters.'], ['Fit-tested', 'Tried on real bodies in every size.']],
+        Outerwear: [['Weather-ready', 'Dense weave that blocks wind and light rain.'], ['Layers easily', 'Room for a knit underneath without bulk.'], ['Built to last', 'Horn buttons and reinforced pocket corners.'], ['Fit-tested', 'Tried on real bodies from XS to XL.']],
+        Accessories: [['Everyday size', 'Fits your phone, keys and a book.'], ['Quality materials', 'Full-grain leather and solid hardware.'], ['Ages well', 'Softens and takes on character with wear.'], ['Made to last', 'Hand-stitched in a small family workshop.']]
       };
-      var pts = p.highlights || PTS[p.type] || PTS.Rings;
+      var pts = p.highlights || PTS[p.type] || PTS.Dresses;
       var ICONS = ['M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4', 'M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z', 'M5 12l4 4 10-10', 'M6 3h12l3 6-9 12L3 9z M3 9h18'];
-      var CAP = [['Hand-finished', 'Polished by hand to a mirror shine.'], ['Close-up', 'Every edge and setting checked under a loupe.'], ['True colour', 'Shot in daylight, no filters.'], ['Made to last', 'Solid recycled gold, not plated.']];
+      var CAP = [['Fabric up close', 'Natural fibres with a soft, breathable feel.'], ['The details', 'Every seam and button checked before it ships.'], ['True colour', 'Shot in daylight, no filters.'], ['Made to last', 'Reinforced seams that keep their shape, wash after wash.']];
       extra.innerHTML =
         '<section class="section phl" data-section="Product highlights"><div class="container phl__grid">' +
           '<figure class="phl__media"><img src="' + ml[Math.min(2, ml.length - 1)].src(1200) + '" alt="' + esc(p.title) + ', close-up" width="1200" height="1500" loading="lazy"><figcaption class="phl__tag"><strong>' + (p.rating ? p.rating.toFixed(1) + '★' : 'New') + '</strong><span>' + (p.reviews ? p.reviews + ' reviews' : 'Just launched') + '</span></figcaption></figure>' +
           '<div class="phl__copy"><p class="eyebrow">Why you’ll love it</p><h2 class="h2">Made well,<br>worn daily.</h2><p class="lead">' + esc(p.desc) + '</p>' +
           '<ul class="phl__list">' + pts.map(function (x, i) { return '<li><span class="phl__ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="' + ICONS[i % 4] + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>' + esc(x[0]) + '</strong><span>' + esc(x[1]) + '</span></div></li>'; }).join('') + '</ul>' +
-          '<div class="phl__cta"><a class="btn btn--primary" href="#main">Choose your options</a><span class="muted">Free shipping over ' + money(100) + ' · 60-day returns</span></div></div>' +
+          '<div class="phl__cta"><a class="btn btn--primary" href="#main">Choose your options</a><span class="muted">Free shipping over ' + money(100) + ' · 30-day returns</span></div></div>' +
         '</div></section>' +
         '<section class="section pfocus" data-section="Details in focus"><div class="container"><div class="section-head"><div><p class="eyebrow">Details in focus</p><h2 class="h2">Look closer.</h2></div><p class="muted section-head__side">Real photos of ' + esc(p.title) + ', up close. Tap any image to zoom.</p></div>' +
           '<ul class="pfocus__grid">' + ml.slice(1, 5).map(function (m, i) { return '<li class="pfocus__item"><button type="button" class="pfocus__img" data-zoom="' + (i + 1) + '" aria-label="Zoom: ' + esc(CAP[i][0]) + '"><img src="' + m.src(900) + '" alt="' + esc(m.alt) + '" width="900" height="1125" loading="lazy"></button><h3>' + CAP[i][0] + '</h3><p>' + CAP[i][1] + '</p></li>'; }).join('') + '</ul>' +
@@ -462,10 +473,10 @@
 
     var recs = D.PRODUCTS.filter(function (x) { return x.id !== p.id && !x.hidden && x.type === p.type; }).concat(D.PRODUCTS.filter(function (x) { return x.id !== p.id && !x.hidden && x.type !== p.type; })).slice(0, 4);
     $('[data-recs]').innerHTML = recs.map(U.cardHTML).join('');
-    var rv = U.store.get('ocean-recent', []).filter(function (id) { return id !== p.id && U.byId(id) && !U.byId(id).hidden; });
+    var rv = U.store.get('ocean-v2-recent', []).filter(function (id) { return id !== p.id && U.byId(id) && !U.byId(id).hidden; });
     var rvEl = $('[data-recent]');
     if (rv.length) { rvEl.innerHTML = rv.slice(0, 4).map(function (id) { var x = U.byId(id); return x ? U.cardHTML(x) : ''; }).join(''); } else $('[data-recent-wrap]').hidden = true;
-    if (!p.hidden) U.store.set('ocean-recent', [p.id].concat(rv).slice(0, 8));
+    if (!p.hidden) U.store.set('ocean-v2-recent', [p.id].concat(rv).slice(0, 8));
     document.addEventListener('ocean:refresh', function () { renderInfo(); $('[data-recs]').innerHTML = recs.map(U.cardHTML).join(''); });
 
   }
@@ -536,9 +547,9 @@
     $('#search-page-input').value = q;
     var res = q ? U.searchProducts(q) : [];
     var arts = q ? D.ARTICLES.filter(function (a) { return (a.title + ' ' + a.tag + ' ' + a.excerpt).toLowerCase().indexOf(q.toLowerCase()) > -1; }) : [];
-    var pages = q ? [{ t: 'Size guide', u: R + 'page/#size-guide', k: 'size ring guide measure' }, { t: 'Shipping & returns', u: R + 'page/#shipping', k: 'shipping returns delivery' }, { t: 'Contact us', u: R + 'contact/', k: 'contact help email' }].filter(function (x) { return (x.t + ' ' + x.k).toLowerCase().indexOf(q.toLowerCase()) > -1; }) : [];
+    var pages = q ? [{ t: 'Size guide', u: R + 'page/#size-guide', k: 'size fit guide measure chart' }, { t: 'Shipping & returns', u: R + 'page/#shipping', k: 'shipping returns delivery' }, { t: 'Contact us', u: R + 'contact/', k: 'contact help email' }].filter(function (x) { return (x.t + ' ' + x.k).toLowerCase().indexOf(q.toLowerCase()) > -1; }) : [];
     $('[data-sq]').textContent = q ? '“' + q + '”' : 'Search our store';
-    $('[data-s-summary]').textContent = q ? (res.length + arts.length + pages.length) + ' results' : 'Start typing to find rings, necklaces, earrings and more.';
+    $('[data-s-summary]').textContent = q ? (res.length + arts.length + pages.length) + ' results' : 'Start typing to find dresses, tops, denim and more.';
     $$('[data-stab-count]').forEach(function (el) { el.textContent = { products: res.length, articles: arts.length, pages: pages.length }[el.dataset.stabCount]; });
     $('[data-s-articles]').innerHTML = arts.map(function (a) { return '<li><a class="srow" href="' + R + 'article/?id=' + a.id + '"><img src="' + D.img(a.image, 200, 150) + '" alt="" width="100" height="75" loading="lazy"><div><p class="post__meta">' + a.tag + '</p><p class="srow__t">' + esc(a.title) + '</p></div></a></li>'; }).join('') || '<li class="muted">No articles match.</li>';
     $('[data-s-pages]').innerHTML = pages.map(function (x) { return '<li><a class="srow srow--page" href="' + x.u + '"><span class="srow__ic" aria-hidden="true">¶</span><p class="srow__t">' + x.t + '</p></a></li>'; }).join('') || '<li class="muted">No pages match.</li>';
@@ -577,11 +588,9 @@
     renderBlog();
   }
   var BODIES = {
-    2: ['Layering works best when each chain sits at a different length. Start with a short chain at 40 cm, add a pendant at 45 cm, and finish with a longer chain at 50 cm.', 'Mix textures rather than colours: a flat herringbone, a beaded chain and a fine trace chain look intentional together, even in the same gold.', 'If chains tangle, add a pendant to the longest one. The extra weight keeps it hanging straight.'],
-    3: ['Solid 14k gold doesn’t flake or wear through, but it does pick up oils and fine scratches. Keeping it away from chlorine, perfume and lotion keeps it bright.', 'Put your jewellery on last and take it off first. Store each piece separately in the pouch it came in.', 'Every Lagoon piece comes with free lifetime polishing. Send it back to us and we will clean and re-polish it at no cost.'],
-    4: ['Freshwater pearls are grown in mussels and come in many shapes. Baroque pearls are irregular, and every one is unique. Keshi pearls form without a nucleus and have a bright lustre.', 'Look for lustre first: a good pearl reflects light sharply, almost like a mirror.', 'Pearls are soft, so wipe them with a damp cloth after wearing and never store them in a sealed plastic bag.'],
-    5: ['Lab-grown diamonds are real diamonds, with the same chemical structure, hardness and sparkle as mined stones.', 'They are graded with the same four Cs: cut, colour, clarity and carat. Every Lagoon diamond over 0.3 ct comes with an independent report.', 'Because they are grown above ground, they avoid the environmental impact of mining and cost noticeably less.'],
-    6: ['The best gifts are the pieces people wear every day: a fine chain, small hoops or a pendant with meaning.', 'Every order arrives gift-boxed with a handwritten card. Add free engraving for a personal touch.', 'Not sure about size? Choose a necklace or earrings, or include a gift card so they can pick their own.']
+    2: ['A capsule wardrobe is a small set of pieces that all work together. Start with neutrals you love, then add two or three colours that suit you.', 'A simple formula: 3 tops, 2 bottoms, 2 layers, 2 dresses, 2 pairs of shoes and a bag. That is enough for 30 different outfits.', 'Buy fewer, better pieces in natural fabrics. They look good for longer and feel better every time you put them on.'],
+    3: ['Wool and linen are natural fibres that clean themselves more than you think. Air them between wears and wash only when they need it.', 'Wash cold on a gentle cycle, inside out, with a mild detergent. Dry knits flat and hang linen while it is still a little damp.', 'Store knitwear folded, never on hangers, and keep moths away with cedar blocks or lavender sachets.'],
+    4: ['Linen is made from flax. It is cool, strong and gets softer every time you wash it, which makes it ideal for warm days.', 'Merino is a fine wool that feels soft against the skin, keeps you warm without bulk and resists smells, so you can wear it again and again.', 'Organic cotton is grown without synthetic pesticides. It is breathable, easy to care for and the base of our tees, shirts and denim.']
   };
   if (is('article')) {
     var a = D.ARTICLES.filter(function (x) { return x.id === +U.qs('id'); })[0] || D.ARTICLES[0];
@@ -593,7 +602,7 @@
     $('[data-a-lead]').textContent = a.excerpt;
     if (BODIES[a.id]) $('[data-a-body]').innerHTML = BODIES[a.id].map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
     $('[data-a-related]').innerHTML = D.ARTICLES.filter(function (x) { return x.id !== a.id; }).slice(0, 3).map(function (x) { return postCard(x); }).join('');
-    $('[data-a-products]').innerHTML = [1, 5, 14].map(U.byId).map(U.cardHTML).join('');
+    $('[data-a-products]').innerHTML = ({ 1: [1, 4, 9], 2: [7, 4, 2], 3: [6, 12, 3], 4: [1, 3, 7] }[a.id] || [1, 4, 9]).map(U.byId).map(U.cardHTML).join('');
     var bar = $('[data-read-progress]');
     if (bar) window.addEventListener('scroll', function () { var art = $('[data-a-body]').parentNode, r = art.getBoundingClientRect(); var pr = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); bar.style.transform = 'scaleX(' + pr + ')'; }, { passive: true });
     on($('[data-copy-link]'), 'click', function () { try { navigator.clipboard.writeText(location.href); } catch (e) {} U.toast('Link copied'); });
@@ -664,10 +673,10 @@
     put('[data-st-sold]', U.cardHTML(U.byId(8)));
     put('[data-st-noreviews]', U.cardHTML(U.byId(12)));
     put('[data-st-loading]', U.skeletonCards(2));
-    var sp = U.byId(2), ssel = { metal: 'rose', size: '5' };
+    var sp = U.byId(2), ssel = { metal: 'blush', size: 'L' };
     var renderVar = function () {
       var st = U.variantState(sp, ssel.metal, ssel.size);
-      $('[data-st-variant]').innerHTML = U.optionHTML(sp, ssel, 'st') + (st !== 'available' ? '<div class="pnotice" role="status"><p><strong>' + (st === 'soldout' ? 'Size ' + ssel.size + ' is sold out.' : 'Size ' + ssel.size + ' in ' + D.METALS[ssel.metal].label + ' isn’t made.') + '</strong> Choose another option above.</p></div>' : '') + (st === 'available' ? '<button class="btn btn--primary btn--block">Add to bag</button>' : '<button class="btn btn--primary btn--block" disabled>' + (st === 'soldout' ? 'Sold out' : 'Unavailable') + '</button>') + '<p class="st-note">Rose gold in size 5 isn’t made (Unavailable). Size 9 is sold out in every metal.</p>';
+      $('[data-st-variant]').innerHTML = U.optionHTML(sp, ssel, 'st') + (st !== 'available' ? '<div class="pnotice" role="status"><p><strong>' + (st === 'soldout' ? 'Size ' + ssel.size + ' is sold out.' : 'Size ' + ssel.size + ' in ' + D.METALS[ssel.metal].label + ' isn’t made.') + '</strong> Choose another option above.</p></div>' : '') + (st === 'available' ? '<button class="btn btn--primary btn--block">Add to bag</button>' : '<button class="btn btn--primary btn--block" disabled>' + (st === 'soldout' ? 'Sold out' : 'Unavailable') + '</button>') + '<p class="st-note">Blush in size L isn’t made (Unavailable). Size XS is sold out in every colour.</p>';
       U.bindOptions($('[data-st-variant]'), sp, ssel, renderVar);
     };
     renderVar();

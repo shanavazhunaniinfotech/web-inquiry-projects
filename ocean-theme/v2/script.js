@@ -7,8 +7,7 @@
 
   var D = window.OCEAN;
   var R = document.documentElement.getAttribute('data-root') || '';
-  /* Demo 2 is home-only for now: product links open the quick view (#quick-ID). */
-  function pUrl(id) { return '#quick-' + id; }
+  function pUrl(id) { return R + 'product/?id=' + id; }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -447,6 +446,7 @@
           '<p class="qv__tax">' + (p.giftCard ? 'Delivered by email. No shipping needed.' : 'Tax included. Shipping calculated at checkout.') + '</p>' +
           optionHTML(p, sel, 'qv') +
           '<div class="qv__actions">' + atcButton(st, p) + '</div>' +
+          '<a class="link-arrow" href="' + R + 'product/?id=' + p.id + '">View full details <span aria-hidden="true">→</span></a>' +
         '</div>';
       bindGallery(box, p, sel.metal);
       bindOptions(box, p, sel, render);
@@ -647,15 +647,15 @@
       return '<li><a class="sp" href="' + pUrl(p.id) + '">' + (p.photo ? '<img src="' + primaryImg(p, 400, 400) + '" alt="" width="200" height="200" loading="lazy">' : '<span class="sp__ph">' + PLACEHOLDER + '</span>') + '<strong>' + hl(p.title, q) + '</strong><span>' + money(p.price) + '</span></a></li>';
     }).join('') : '<li class="search-empty"><strong>No results for “' + esc(q) + '”.</strong> Check the spelling or try “dress”, “linen” or “denim”.</li>';
     var artBox = $('[data-search-articles]');
-    if (artBox) artBox.innerHTML = arts.slice(0, 3).map(function (a) { return '<li><a href="#journal">' + hl(a.title, q) + '</a></li>'; }).join('');
-    var all = $('[data-search-all]'); if (all) { all.href = '#featured'; all.hidden = true; all.querySelector('span').textContent = q; }
+    if (artBox) artBox.innerHTML = arts.slice(0, 3).map(function (a) { return '<li><a href="' + R + 'article/?id=' + a.id + '">' + hl(a.title, q) + '</a></li>'; }).join('');
+    var all = $('[data-search-all]'); if (all) { all.href = R + 'search/?q=' + encodeURIComponent(q); all.hidden = !q; all.querySelector('span').textContent = q; }
   }
   function openSearch() { renderPredictive(sInput ? sInput.value : ''); openLayerEl($('#search'), '#search-input'); }
   on(sInput, 'input', function () { renderPredictive(sInput.value); });
   $$('[data-open-search]').forEach(function (b) { on(b, 'click', openSearch); });
   $$('[data-close-search]').forEach(function (b) { on(b, 'click', function () { closeAll(); }); });
   $$('[data-suggest]').forEach(function (b) { on(b, 'click', function () { sInput.value = b.dataset.suggest; renderPredictive(sInput.value); sInput.focus(); }); });
-  on($('[data-search-form]'), 'submit', function (e) { e.preventDefault(); renderPredictive(sInput.value); });
+  on($('[data-search-form]'), 'submit', function (e) { e.preventDefault(); location.href = R + 'search/?q=' + encodeURIComponent(sInput.value.trim()); });
 
   /* ---------- Newsletter forms (success + error states) ---------- */
   $$('[data-newsletter]').forEach(function (f) {

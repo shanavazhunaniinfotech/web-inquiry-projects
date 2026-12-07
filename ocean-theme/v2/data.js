@@ -50,7 +50,7 @@ window.OCEAN = (function () {
       desc: 'A breezy wrap dress in washed European linen. Ties at the waist, falls to mid-calf and gets softer with every wash.' },
     { id: 2, handle: 'belted-trench-coat', title: 'Belted Trench Coat', type: 'Outerwear', gender: 'women', stone: 'Cotton gabardine', price: 249, compare: 0, rating: 4.8, reviews: 52, badge: '', tags: [],
       photo: '1539533018447-63fcce2678e3', fp: [0.5, 0.4, 1.05], detail: [[0.5, 0.3, 2], [0.5, 0.55, 2]],
-      metals: ['camel', 'blush'], metalPhotos: { blush: '1485462537746-965f33f7f6a7' }, sizes: ['XS', 'S', 'M', 'L'], stock: 14,
+      metals: ['camel', 'blush'], metalPhotos: { blush: '1485462537746-965f33f7f6a7' }, sizes: ['XS', 'S', 'M', 'L'], unavailable: ['blush|L'], soldOutSizes: ['XS'], stock: 14,
       desc: 'A water-resistant cotton trench with a removable belt and storm flap. Cut to layer over knits all season.' },
     { id: 3, handle: 'relaxed-oxford-shirt', title: 'Relaxed Oxford Shirt', type: 'Tops', gender: 'men', stone: 'Organic cotton', price: 72, compare: 0, rating: 4.7, reviews: 64, badge: '', tags: [],
       photo: '1620012253295-c15cc3e65df4', fp: [0.5, 0.42, 1.1], detail: [[0.5, 0.3, 2], [0.5, 0.55, 2]],
@@ -71,10 +71,11 @@ window.OCEAN = (function () {
     { id: 7, handle: 'organic-cotton-tee', title: 'Organic Cotton Tee', type: 'Tops', gender: 'men', stone: 'Organic cotton', price: 32, compare: 0, rating: 4.8, reviews: 240, badge: 'New', tags: ['new'],
       photo: '1521572163474-6864f9cf17ab', fp: [0.5, 0.45, 1.05], detail: [[0.5, 0.25, 2], [0.5, 0.6, 2]],
       metals: ['white', 'black', 'grey'], metalPhotos: { black: '1583743814966-8936f5b7be1a', grey: '1564584217132-2271feaeb3c5' }, sizes: XS_XL, stock: 120,
+      sellingPlans: [{ id: 'every3', name: 'Tee refresh: a new tee every 3 months', note: 'Same size and colour, delivered free. Skip or cancel any time.', off: 0.15 }],
       desc: 'Our everyday tee in heavyweight organic cotton. A clean crew neck that keeps its shape wash after wash.' },
     { id: 8, handle: 'floral-tea-dress', title: 'Floral Tea Dress', type: 'Dresses', gender: 'women', stone: 'Viscose', price: 118, compare: 0, rating: 4.6, reviews: 22, badge: 'New', tags: ['new'],
       photo: '1572804013309-59a88b7e92f1', fp: [0.5, 0.45, 1.05], detail: [[0.5, 0.35, 2], [0.5, 0.65, 2]],
-      metals: ['floral'], sizes: ['XS', 'S', 'M', 'L'], stock: 18,
+      metals: ['floral'], sizes: ['XS', 'S', 'M', 'L'], stock: 0,
       desc: 'A 1950s-inspired tea dress in a bold floral print, with a belted waist and a full, swishy skirt.' },
     { id: 9, handle: 'wide-leg-trousers', title: 'Wide-Leg Trousers', type: 'Bottoms', gender: 'women', stone: 'Viscose blend', price: 88, compare: 0, rating: 4.6, reviews: 40, badge: '', tags: [],
       photo: '1509631179647-0177331693ae', fp: [0.5, 0.62, 1.05], detail: [[0.5, 0.55, 2], [0.5, 0.8, 2]],
@@ -142,6 +143,9 @@ window.OCEAN = (function () {
     { handle: 'dresses', title: 'Dresses', desc: 'From everyday linen to occasion satin.', image: '1572804013309-59a88b7e92f1', match: function (p) { return p.type === 'Dresses'; } },
     { handle: 'tops', title: 'Tops', desc: 'Tees, shirts and sweatshirts.', image: '1598554747436-c9293d6a588f', match: function (p) { return p.type === 'Tops'; } },
     { handle: 'bottoms', title: 'Bottoms', desc: 'Jeans and trousers in easy fits.', image: '1541099649105-f69ad21f3246', match: function (p) { return p.type === 'Bottoms'; } },
+    { handle: 'new', title: 'New in', desc: 'Just landed: fresh colours and easy shapes for the new season.', image: '1485462537746-965f33f7f6a7', match: function (p) { return p.tags.indexOf('new') > -1; } },
+    { handle: 'occasion', title: 'Occasion wear', desc: 'Satin, lace and flowing midis for weddings, parties and nights out.', image: '1595777457583-95e059d581b8', match: function (p) { return p.tags.indexOf('occasion') > -1 || p.type === 'Dresses' && p.price >= 110; } },
+    { handle: 'gifts', title: 'Gifts under $100', desc: 'Easy wins: accessories, tees and knits they will wear on repeat.', image: '1521369909029-2afed882baee', match: function (p) { return !p.giftWrap && p.price <= 100; } },
     { handle: 'accessories', title: 'Accessories', desc: 'Bags, caps, sunglasses and trainers.', image: '1584917865442-de89df76afd3', match: function (p) { return p.type === 'Accessories'; } }
   ];
 
