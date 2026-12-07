@@ -15,13 +15,7 @@
   const header = $('.site-header');
   const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 10);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  const burger = $('.burger'), mnav = $('.mobile-nav');
-  const setMenu = open => {
-    mnav.classList.toggle('is-open', open); burger.setAttribute('aria-expanded', open); mnav.setAttribute('aria-hidden', !open);
-    burger.innerHTML = open ? '<i class="ph-bold ph-x"></i>' : '<i class="ph-bold ph-list"></i>';
-  };
-  burger.addEventListener('click', () => setMenu(!mnav.classList.contains('is-open')));
-  $$('.mobile-nav a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  /* mobile drawer: see ui.js */
 
   /* Earnings estimator (community page) */
   const foll = $('#followers'), posts = $('#posts');

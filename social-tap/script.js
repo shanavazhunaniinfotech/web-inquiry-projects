@@ -24,13 +24,7 @@
     d.classList.toggle('is-open', open); b.setAttribute('aria-expanded', open);
   }));
   document.addEventListener('click', e => { if (!e.target.closest('.nav-drop')) $$('.nav-drop').forEach(x => x.classList.remove('is-open')); });
-  const burger = $('.burger'), mnav = $('.mobile-nav');
-  burger.addEventListener('click', () => {
-    const open = !mnav.classList.contains('is-open');
-    mnav.classList.toggle('is-open', open); burger.setAttribute('aria-expanded', open);
-    burger.innerHTML = open ? '<i class="ph-bold ph-x"></i>' : '<i class="ph-bold ph-list"></i>';
-  });
-  $$('.mobile-nav a').forEach(a => a.addEventListener('click', () => { mnav.classList.remove('is-open'); burger.innerHTML = '<i class="ph-bold ph-list"></i>'; }));
+  /* mobile drawer: see ui.js */
 
   /* ---------- Brand / Community side ---------- */
   const brief = $('#brief');
@@ -709,6 +703,7 @@
     ]
   };
   const coursesEl = $('#courses');
+  const courseSlider = window.STSlider ? STSlider(coursesEl) : { refresh() {} };
   const showCourses = k => {
     $$('[data-train]').forEach(b => b.classList.toggle('is-active', b.dataset.train === k));
     coursesEl.innerHTML = COURSES[k].map(c => `<article class="course">
@@ -717,6 +712,7 @@
       <div class="course-meta"><span><i class="ph-bold ph-list-checks"></i>${c[4]} lessons</span><span><i class="ph-bold ph-clock"></i>${c[5]} min</span></div>
       <span class="course-go">Start course <i class="ph-bold ph-arrow-right"></i></span>
     </article>`).join('');
+    courseSlider.refresh();
     if (window.gsap && !reduced) gsap.fromTo('.course', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .07, ease: 'power3.out' });
   };
   $$('[data-train]').forEach(b => b.addEventListener('click', () => showCourses(b.dataset.train)));
