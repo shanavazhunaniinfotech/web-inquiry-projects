@@ -10,6 +10,7 @@
   let LANG = qs.get('lang') || store.get('lang', 'ar');
   if (!['ar', 'en'].includes(LANG)) LANG = 'ar';
   const AR = () => LANG === 'ar';
+  const H2 = document.body.dataset.home === '2';
 
   /* ================= copy ================= */
   const T = {
@@ -219,7 +220,7 @@
   function topbar(r) {
     const tb = $('#topbar');
     const isTab = ['home', 'cats', 'boutiques', 'following', 'account'].includes(r.name);
-    const over = ['home', 'b', 'p'].includes(r.name);
+    const over = ['home', 'b', 'p'].includes(r.name) && !(H2 && r.name === 'home');
     const bagBtn = `<button class="tb-btn" data-open-cart aria-label="bag">${I('bag')}<span class="count-dot" data-count></span></button>`;
     const titles = { cats: t('categories'), boutiques: t('boutiques'), following: t('following'), account: t('account'), search: '', checkout: t('checkout'), done: '', c: L(catById(r.arg)), b: '', p: '' };
     let left, mid, right;
@@ -543,7 +544,7 @@
     const now = new Date(), mid = new Date(now); mid.setHours(24, 0, 0, 0);
     let d = Math.max(0, Math.floor((mid - now) / 1000));
     const tm = $('[data-timer]'); if (tm) { const s = $$('span', tm); s[0].textContent = pad(Math.floor(d / 3600)); s[1].textContent = pad(Math.floor(d / 60) % 60); s[2].textContent = pad(d % 60); }
-    const eta = $('[data-eta]'); if (eta) { const c = new Date(now); c.setHours(14, 0, 0, 0); if (c <= now) c.setDate(c.getDate() + 1); const e = Math.floor((c - now) / 1000); eta.textContent = AR() ? `${Math.floor(e / 3600)} س ${pad(Math.floor(e / 60) % 60)} د` : `${Math.floor(e / 3600)}h ${pad(Math.floor(e / 60) % 60)}m`; }
+    $$('[data-eta]').forEach(eta => { const c = new Date(now); c.setHours(14, 0, 0, 0); if (c <= now) c.setDate(c.getDate() + 1); const e = Math.floor((c - now) / 1000); eta.textContent = AR() ? `${Math.floor(e / 3600)} س ${pad(Math.floor(e / 60) % 60)} د` : `${Math.floor(e / 3600)}h ${pad(Math.floor(e / 60) % 60)}m`; });
   }
   setInterval(tick, 1000);
   let phT, phI = 0;
@@ -573,6 +574,119 @@
     go(0);
   }
 
+  /* ================= HOME · VERSION 2 (editorial layout) ================= */
+  const tx = (en, ar) => AR() ? ar : en;
+  const EDIT_TABS = ['all', 'abayas', 'perfume', 'beauty', 'sweets', 'home', 'accessories'];
+  const editList = c => sortP(PRODUCTS.filter(p => c === 'all' || bById(p.b).cat === c), 'popular').slice(0, 8);
+  const GF_WHO = { mum: { en: 'Mum', ar: 'أمي', c: ['abayas', 'perfume', 'flowers', 'home', 'accessories'] }, wife: { en: 'Wife', ar: 'زوجتي', c: ['perfume', 'accessories', 'beauty', 'flowers', 'fashion'] }, friend: { en: 'A friend', ar: 'صديقة', c: ['sweets', 'beauty', 'home', 'flowers'] }, him: { en: 'Him', ar: 'له', c: ['men', 'electronics', 'perfume'] }, kids: { en: 'Kids', ar: 'الأطفال', c: ['kids', 'sweets'] } };
+  const GF_B = { u10: { en: 'Under 10', ar: 'أقل من ١٠', f: p => p.price < 10 }, mid: { en: '10 – 30', ar: '١٠ – ٣٠', f: p => p.price >= 10 && p.price <= 30 }, hi: { en: '30+', ar: '+٣٠', f: p => p.price > 30 } };
+  let gfWho = 'mum', gfB = 'mid', editTab = 'all', revI = 0;
+  const gfList = () => { const w = GF_WHO[gfWho]; let l = PRODUCTS.filter(p => w.c.includes(bById(p.b).cat)); const f = l.filter(GF_B[gfB].f); return sortP(f.length >= 2 ? f : l, 'popular').slice(0, 4); };
+  const gfCard = p => `<a class="h2-gc" href="#/p/${p.id}"><span class="im"><img loading="lazy" src="${IMG(p.img, 320, 380)}" alt=""></span><span class="b"><small>${esc(L(bById(p.b)))}</small><b>${esc(L(p))}</b><span class="price">${money(p.price)}</span></span><button class="h2-plus" data-add="${p.id}" aria-label="${t('addBag')}">${I('plus', 'sm')}</button></a>`;
+  const REV2 = [
+    { n: 'Fatma A.', a: tx('Salmiya', 'السالمية'), p: 'burgundy-abaya', en: 'The quality is beautiful and it arrived the next morning, wrapped like a gift. I have already ordered twice more.', ar: 'الجودة رائعة ووصلت ثاني يوم الصبح مغلّفة كأنها هدية. طلبت مرتين بعدها.' },
+    { n: 'Dana K.', a: tx('Jabriya', 'الجابرية'), p: 'royal-oud', en: 'Finally one place for all the small Kuwaiti brands I follow on Instagram, with one delivery and KNET.', ar: 'أخيراً مكان واحد لكل المشاريع الكويتية اللي أتابعها في إنستغرام، بتوصيلة وحدة وكي نت.' },
+    { n: 'Noura S.', a: tx('Mishref', 'مشرف'), p: 'rose-cupcakes', en: 'Ordered from three boutiques for my mum’s birthday and everything came together. Perfect.', ar: 'طلبت من ثلاث بوتيكات لعيد ميلاد أمي ووصل كله مع بعض. ممتاز.' }
+  ];
+  const revHtml = i => { const r = REV2[i], p = pById(r.p); return `<div class="h2-q fade"><span class="stars">${`<svg viewBox="0 0 24 24">${P.star}</svg>`.repeat(5)}</span><blockquote>“${L(r)}”</blockquote><div class="h2-qf"><img src="${IMG(p.img, 120, 120)}" alt=""><div><b>${r.n} · ${r.a}</b><span class="ver-buy">${I('check', 'xxs')}${t('verBuy')} · ${esc(L(p))}</span></div></div></div>`; };
+
+  function home2() {
+    const deal = pById('olive-set'), dc = dealCompare(deal);
+    const minis = ['over-ear', 'ritual-set', 'glow-serum'].map(pById);
+    const top = [...PRODUCTS].sort((a, b) => b.sold - a.sold).slice(0, 10);
+    const makers = ['dar-al-oud', 'noor-abayas', 'halwa-house', 'shamaa', 'qamar-jewels', 'lulu-beauty'].map(bById);
+    const heroP = pById('linen-kaftan'), heroB = bById('dar-al-oud');
+    const avatars = ['noor-abayas', 'dar-al-oud', 'halwa-house', 'lulu-beauty', 'ward'].map(bById);
+    const trend = AR() ? ['عباية', 'عود', 'هدايا', 'شموع'] : ['Abayas', 'Oud', 'Gifts', 'Candles'];
+    return `<div class="h2">
+    <section class="h2-hero"><div class="wrap h2-hero-in">
+      <div class="h2-copy">
+        <span class="h2-live"><i></i>${tx('1,000+ local boutiques · one delivery', 'أكثر من ١٠٠٠ بوتيك محلي · توصيلة واحدة')}</span>
+        <h1>${tx('Kuwait’s small brands,', 'مشاريع الكويت الصغيرة،')} <span class="accent">${tx('beautifully delivered.', 'توصلك بأناقة.')}</span></h1>
+        <p>${tx('Abayas, oud, sweets and gifts from verified local boutiques. Checked, packed and delivered tomorrow by Arfuf.', 'عبايات وعود وحلويات وهدايا من بوتيكات محلية موثّقة، مفحوصة ومغلّفة وتوصلك غداً من أرفف.')}</p>
+        <form class="h2-search" data-search>${I('search', 'sm')}<input name="q" data-h2ph placeholder="${T.sPh[AR() ? 1 : 0][0]}" autocomplete="off"><button class="btn gold">${tx('Search', 'ابحث')}</button></form>
+        <div class="h2-trend"><span>${tx('Trending:', 'الأكثر بحثاً:')}</span>${trend.map(x => `<a href="#/search?q=${encodeURIComponent(x)}&tab=p">${x}</a>`).join('')}</div>
+        <div class="h2-social"><div class="h2-avs">${avatars.map(b => mono(b, 38)).join('')}</div><div><b>${stars(4.9)} ${tx('from 4,800 reviews', 'من ٤٬٨٠٠ تقييم')}</b><small>${tx('Loved by 12,000+ shoppers in Kuwait', 'يثق بنا أكثر من ١٢٬٠٠٠ عميل في الكويت')}</small></div></div>
+      </div>
+      <div class="h2-collage">
+        <a class="h2-c1" href="#/c/abayas"><img src="${IMG('1617019114583-affb34d1b3cd', 900, 1150)}" alt="">
+          <div class="h2-float" onclick="event.preventDefault()"><img src="${IMG(heroP.img, 120, 140)}" alt=""><div><small>${esc(L(bById(heroP.b)))} ${VER}</small><b>${esc(L(heroP))}</b><span class="price">${money(heroP.price)}</span></div><button class="h2-plus dark" data-add="${heroP.id}" aria-label="${t('addBag')}">${I('bagplus', 'sm')}</button></div></a>
+        <a class="h2-c2" href="#/b/${heroB.id}"><img src="${IMG('1588405748880-12d1d2a59f75', 700, 760)}" alt=""><span class="h2-tagb">${mono(heroB, 26)}${esc(L(heroB))} ${VER}</span></a>
+        <div class="h2-c3"><span class="h2-c3i">${I('truck')}</span><div><small>${tx('Next-day delivery', 'توصيل خلال ٢٤ ساعة')}</small><b>${tx('Order within', 'اطلب خلال')} <em data-eta>--</em></b></div></div>
+        <span class="h2-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="h2c" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#h2c">${tx('MADE IN KUWAIT · CHECKED BY ARFUF · ', 'صُنع في الكويت · مفحوص من أرفف · ')}</textPath></text></svg>${MARK}</span>
+      </div></div>
+      <div class="wrap"><div class="h2-perks">${[['truck', tx('Delivered tomorrow', 'يصلك غداً'), tx('Anywhere in Kuwait', 'لكل مناطق الكويت')], ['box', tx('One delivery', 'توصيلة واحدة'), tx('Even from 5 boutiques', 'حتى من ٥ بوتيكات')], ['ret', tx('Free returns', 'إرجاع مجاني'), tx('7 days, we collect', '٧ أيام ونستلمه')], ['shield', tx('Pay your way', 'ادفع كما تحب'), 'KNET · Apple Pay']].map(([i, a, b]) => `<div>${I(i)}<span><b>${a}</b><small>${b}</small></span></div>`).join('')}</div></div>
+    </section>
+
+    <div class="wrap">
+      <section class="sec h2-cats-s">${sh(t('catsK'), tx('What are you shopping for?', 'شو تدوّر عليه اليوم؟'), '', '#/cats')}
+        <div class="h2-cats rv">${CATS.map(c => `<a href="#/c/${c.id}"><span class="im"><img loading="lazy" src="${IMG(c.img, 300, 360)}" alt=""></span><b>${L(c)}</b><small>${PRODUCTS.filter(p => bById(p.b).cat === c.id).length * 9 + 14} ${t('productsIn')}</small></a>`).join('')}</div></section>
+
+      <section class="sec">${sh(tx('Hand-picked', 'مختارة بعناية'), tx('The Arfuf edit', 'تشكيلة أرفف'), tx('What Kuwait is buying this week', 'اللي تطلبه الكويت هالأسبوع'), '#/search?q=&tab=p')}
+        <div class="h2-tabs">${EDIT_TABS.map(c => `<button data-h2tab="${c}" class="${c === editTab ? 'on' : ''}">${c === 'all' ? t('allCats') : L(catById(c))}</button>`).join('')}</div>
+        <div class="pgrid h2-edit" data-h2edit>${editList(editTab).map(p => pcard(p)).join('')}</div></section>
+
+      <section class="sec"><div class="h2-deal rv" id="deals">
+        <a class="h2-deal-im" href="#/p/${deal.id}"><img loading="lazy" src="${IMG(deal.img, 900, 1000)}" alt=""><span class="pill sale">-${Math.round((1 - deal.price / dc) * 100)}%</span></a>
+        <div class="h2-deal-b"><span class="h2-k">${I('bolt', 'xs')}${tx('Deal of the day', 'عرض اليوم')}</span>
+          <small class="h2-by">${esc(L(bById(deal.b)))} ${VER}</small><h3>${esc(L(deal))}</h3>
+          <div class="h2-dprice"><span class="price">${money(deal.price)}<s>${money(dc)}</s></span><span class="save">${t('save')} ${money(dc - deal.price)}</span></div>
+          <p class="h2-ends">${tx('Offer ends in', 'ينتهي العرض خلال')}</p>
+          <div class="timer h2-timer" data-timer><span>00</span><i>:</i><span>00</span><i>:</i><span>00</span></div>
+          <div class="h2-claim"><div><b>72%</b> ${tx('claimed', 'تم بيعها')}</div><div>${tx('Only 4 left', 'باقي ٤ فقط')}</div></div><div class="sbar"><b style="width:72%"></b></div>
+          <div class="h2-dbtn"><button class="btn" data-add="${deal.id}">${I('bag', 'sm')}${t('addBag')}</button><button class="btn apple" dir="ltr" data-buynow="${deal.id}">${I('apple', 'sm')} Pay</button></div></div>
+        <div class="h2-minis"><h4>${tx('More deals ending tonight', 'عروض أخرى تنتهي الليلة')}</h4>${minis.map(p => { const c = dealCompare(p); return `<a href="#/p/${p.id}"><img loading="lazy" src="${IMG(p.img, 160, 160)}" alt=""><div><b>${esc(L(p))}</b><span class="price">${money(p.price)}<s>${money(c)}</s></span></div><span class="pill sale">-${Math.round((1 - p.price / c) * 100)}%</span></a>`; }).join('')}<a class="more" href="#/search?q=&tab=p">${tx('See all deals', 'كل العروض')}</a></div>
+      </div></section>
+
+      <section class="sec">${sh(tx('The people behind it', 'الناس وراء المنتج'), tx('Meet the makers', 'تعرّف على أصحاب المشاريع'), tx('Every boutique on Arfuf is a real local business', 'كل بوتيك في أرفف مشروع محلي حقيقي'), '#/boutiques')}
+        <div class="hscroll h2-makers">${makers.map(b => { const ps = productsOf(b.id); return `<div class="h2-mk"><a href="#/b/${b.id}" class="h2-mk-bg"><img loading="lazy" src="${IMG(b.cover, 600, 820)}" alt=""></a>
+          <div class="h2-mk-top">${b.isNew ? `<span class="pill new">${t('newBoutique')}</span>` : b.kuwait ? `<span class="pill kw">${t('madeKw')}</span>` : '<span></span>'}${followBtn(b)}</div>
+          <div class="h2-mk-b"><a href="#/b/${b.id}">${mono(b, 48, true)}<h4>${esc(L(b))} ${VER}</h4><p>${esc(L(b.tag))}</p></a>
+            <div class="h2-mk-meta">${stars(b.rating)}<span>${kfmt(b.followers)} ${t('followers')}</span></div>
+            <div class="h2-mk-ps">${ps.slice(0, 3).map(p => `<a href="#/p/${p.id}"><img loading="lazy" src="${IMG(p.img, 160, 160)}" alt=""></a>`).join('')}</div></div></div>`; }).join('')}</div></section>
+
+      <section class="sec"><div class="h2-gift rv">
+        <div class="h2-gift-l"><span class="h2-k light">${I('gift', 'xs')}${tx('Gift finder', 'مساعد الهدايا')}</span><h3>${tx('The perfect gift,', 'الهدية المثالية')} <span class="accent">${tx('in 10 seconds.', 'في ١٠ ثواني.')}</span></h3>
+          <p>${tx('Tell us who it’s for and your budget. We’ll pick the most-loved gifts, wrapped free on orders over 35 KWD.', 'قل لنا لمن الهدية وميزانيتك، ونختار لك أكثر الهدايا حباً، مع تغليف مجاني للطلبات فوق ٣٥ د.ك.')}</p>
+          <div class="h2-step"><small>1 · ${tx('Who is it for?', 'لمن الهدية؟')}</small><div>${Object.entries(GF_WHO).map(([k, v]) => `<button data-gfw="${k}" class="${k === gfWho ? 'on' : ''}">${L(v)}</button>`).join('')}</div></div>
+          <div class="h2-step"><small>2 · ${tx('Budget (KWD)', 'الميزانية (د.ك)')}</small><div>${Object.entries(GF_B).map(([k, v]) => `<button data-gfb="${k}" class="${k === gfB ? 'on' : ''}">${L(v)}</button>`).join('')}</div></div></div>
+        <div class="h2-gift-r" data-gfr>${gfList().map(gfCard).join('')}</div></div></section>
+
+      <section class="sec">${sh(tx('Updated every hour', 'تتحدث كل ساعة'), tx('Top 10 this week', 'أفضل ١٠ هذا الأسبوع'), '', '#/search?q=&tab=p')}
+        <ol class="h2-top rv">${top.map((p, i) => `<li><a href="#/p/${p.id}"><span class="n">${String(i + 1).padStart(2, '0')}</span><img loading="lazy" src="${IMG(p.img, 140, 140)}" alt=""><div><small>${esc(L(bById(p.b)))}</small><b>${esc(L(p))}</b><span>${stars(p.rating)} · ${p.sold.toLocaleString('en-US')} ${t('sold')}<em class="price pm">${money(p.price)}</em></span></div><span class="price pd">${money(p.price)}</span><button class="h2-plus" data-add="${p.id}" aria-label="${t('addBag')}">${I('plus', 'sm')}</button></a></li>`).join('')}</ol></section>
+
+      <section class="sec"><div class="h2-proof rv">
+        <div class="h2-stats">${[['4.9', tx('average rating', 'متوسط التقييم')], ['12k+', tx('happy shoppers', 'عميل سعيد')], ['1,000+', tx('local boutiques', 'بوتيك محلي')], ['24h', tx('delivery in Kuwait', 'توصيل في الكويت')]].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>
+        <div class="h2-qwrap" data-h2rev>${revHtml(revI)}</div>
+        <div class="h2-dots">${REV2.map((_, i) => `<button data-h2r="${i}" class="${i === revI ? 'on' : ''}" aria-label="review ${i + 1}"></button>`).join('')}</div></div></section>
+
+      <section class="sec last"><div class="h2-duo">
+        <div class="h2-app rv"><span class="h2-k light">${I('sparkle', 'xs')}${tx('The Arfuf app', 'تطبيق أرفف')}</span><h3>${tx('Follow boutiques. Get first dibs on new drops.', 'تابع بوتيكاتك، وكن أول من يشوف الجديد.')}</h3><p>${tx('Get 10% off your first app order with ARFUF10.', 'خصم ١٠٪ على أول طلب من التطبيق بكود ARFUF10.')}</p>
+          <div class="h2-stores"><span>${I('apple', 'sm')}<small>${tx('Download on the', 'حمّله من')}<b>App Store</b></small></span><span>${I('sparkle', 'sm')}<small>${tx('Get it on', 'احصل عليه من')}<b>Google Play</b></small></span></div>
+          <img class="h2-app-im" loading="lazy" src="${IMG('1603006905003-be475563bc59', 500, 600)}" alt=""></div>
+        <div class="h2-sell rv rv-d1"><span class="h2-k">${I('store', 'xs')}${t('vK')}</span><h3>${t('vTitle')}</h3><p>${t('vText')}</p>
+          <ul>${['vs1', 'vs2', 'vs3'].map((k, i) => `<li><i>${i + 1}</i>${t(k)}</li>`).join('')}</ul><button class="btn" data-vendor>${t('vBtn')} ${I('arrow', 'sm flip')}</button></div>
+      </div></section>
+    </div></div>`;
+  }
+  const home1 = V.home;
+  V.home = r => H2 ? home2(r) : home1(r);
+  let h2T, h2phT;
+  function home2Init() {
+    clearInterval(h2T); clearInterval(h2phT);
+    if (!H2 || !$('.h2')) return;
+    h2T = setInterval(() => { if (!$('[data-h2rev]')) return clearInterval(h2T); setRev((revI + 1) % REV2.length); }, 6000);
+    let k = 0; const list = T.sPh[AR() ? 1 : 0];
+    h2phT = setInterval(() => { const i = $('[data-h2ph]'); if (!i) return clearInterval(h2phT); if (document.activeElement !== i) { k = (k + 1) % list.length; i.placeholder = list[k]; } }, 2600);
+  }
+  function setRev(i) { revI = i; const w = $('[data-h2rev]'); if (!w) return; w.innerHTML = revHtml(i); $$('[data-h2r]').forEach((d, j) => d.classList.toggle('on', j === i)); }
+  document.addEventListener('click', e => {
+    const tb = e.target.closest('[data-h2tab]'), gw = e.target.closest('[data-gfw]'), gb = e.target.closest('[data-gfb]'), rv = e.target.closest('[data-h2r]');
+    if (tb) { editTab = tb.dataset.h2tab; $$('[data-h2tab]').forEach(x => x.classList.toggle('on', x === tb)); const g = $('[data-h2edit]'); g.classList.remove('swap'); g.offsetWidth; g.innerHTML = editList(editTab).map(p => pcard(p)).join(''); g.classList.add('swap'); }
+    if (gw || gb) { if (gw) { gfWho = gw.dataset.gfw; $$('[data-gfw]').forEach(x => x.classList.toggle('on', x === gw)); } if (gb) { gfB = gb.dataset.gfb; $$('[data-gfb]').forEach(x => x.classList.toggle('on', x === gb)); } const r = $('[data-gfr]'); r.classList.remove('swap'); r.offsetWidth; r.innerHTML = gfList().map(gfCard).join(''); r.classList.add('swap'); }
+    if (rv) { clearInterval(h2T); setRev(+rv.dataset.h2r); }
+  });
+
   /* ================= router ================= */
   function parse() {
     const h = location.hash.replace(/^#\/?/, '') || 'home';
@@ -593,7 +707,7 @@
     $('#view').innerHTML = `<div class="fade">${V[r.name](r)}</div>`;
     window.scrollTo(0, 0);
     const af = $('[data-autofocus]'); if (af && innerWidth >= 1000) setTimeout(() => af.focus(), 50);
-    reveal(); hero(); rotatePh(); tick(); onScroll();
+    reveal(); hero(); rotatePh(); home2Init(); tick(); onScroll();
     const gal = $('[data-gal]');
     if (gal) gal.addEventListener('scroll', () => { const i = Math.round(Math.abs(gal.scrollLeft) / gal.clientWidth); $$('.pp-dots i').forEach((d, j) => d.classList.toggle('on', j === i)); $$('.pp-thumbs button').forEach((d, j) => d.classList.toggle('on', j === i)); }, { passive: true });
     const buy = $('[data-buy]'), sticky = $('[data-sticky]');

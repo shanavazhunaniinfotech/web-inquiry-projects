@@ -17,7 +17,8 @@
     { k: 'cats', r: '#/cats', t: 'Categories', d: 'Every category with boutique and product counts' }
   ];
   const DESK = ['home', 'boutiques', 'boutique', 'product', 'category', 'checkout'];
-  const shopUrl = (route, lang) => `${ROOT}website/?lang=${lang}${route}`;
+  const V2 = new URLSearchParams(location.search).get('v') === '2';
+  const shopUrl = (route, lang) => `${ROOT}website${V2 ? '-v2' : ''}/?lang=${lang}${route}`;
 
   /* reveal + nav */
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 }) : null;
@@ -66,7 +67,7 @@
     const list = $('#vlist');
     list.innerHTML = SCREENS.map((s, i) => `<button class="s" data-s="${s.k}"><i>${i + 1}</i>${s.t}</button>`).join('');
     const mark = route => { const m = SCREENS.find(s => route && route.split('?')[0] === s.r.split('?')[0]) || (route === '#/home' ? SCREENS[0] : null); $$('#vlist .s').forEach(b => b.classList.toggle('on', !!m && b.dataset.s === m.k)); if (m) $('#vnote').textContent = m.d; };
-    const load = s => { cur = s; vf.src = shopUrl(s.r, lang); mark(s.r); history.replaceState(null, '', `?s=${s.k}&lang=${lang}`); };
+    const load = s => { cur = s; vf.src = shopUrl(s.r, lang); mark(s.r); history.replaceState(null, '', `?s=${s.k}&lang=${lang}${V2 ? '&v=2' : ''}`); };
     list.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) load(SCREENS.find(s => s.k === b.dataset.s)); });
     $$('[data-vlang]').forEach(b => { b.classList.toggle('on', b.dataset.vlang === lang); b.addEventListener('click', () => { lang = b.dataset.vlang; $$('[data-vlang]').forEach(x => x.classList.toggle('on', x === b)); load(cur); }); });
     $('#vweb').addEventListener('click', () => { location.href = shopUrl(cur.r, lang); });
