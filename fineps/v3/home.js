@@ -6,18 +6,22 @@
   /* ================= Hero quick buy ================= */
   let qbSel = 'pet';
   const qbState = {};
-  const QB = ['pet', 'glass', 'paper', 'dots'];
+  const QB = [['pet', 'Polyester Green'], ['glass', 'Glass Cloth'], ['paper', 'Low Temp Paper'], ['dots', 'Masking Dots'], ['netting', 'PE Netting'], ['spiral', 'Spiral Wrap'], ['spline', 'Screen Spline']];
+  const qbItems = id => (MK[id] ? tapeItems(MK[id]) : id === 'dots' ? singles('dots').sort((a, b) => num(a.s) - num(b.s)) : FPS.pItems(PBY[id])).filter(p => p.a);
+  const qbOpt = (id, p) => MK[id] ? fmtSize(p.s) + (MK[id].yd ? ' × ' + fmtYd(MK[id].yd) : '') : id === 'dots' ? fmtSize(p.s) + ' · ' + dotsCount(p) : id === 'netting' && netInfo(p.s) ? fmtSize(p.s) + ' · ' + netInfo(p.s)[2] + ' · ' + ftLen(netInfo(p.s)[3]) : fmtSize(p.s) + (p.k && p.k !== 'Single roll' ? ' · ' + fmtLen(p.k) : '');
+  const qbName = id => QB.find(q => q[0] === id)[1];
+  function qbShow() { const p = BY[qbState[qbSel]]; $('#qbPrice').textContent = money(p.p); $('#qbPer').textContent = MK[qbSel] || qbSel === 'dots' || qbSel === 'netting' ? 'per roll' : 'each'; $('#qbSelTxt').innerHTML = `${icon('check')}<span><b>${qbName(qbSel)}</b> · ${qbOpt(qbSel, p)}</span>`; }
   function renderQb() {
-    $('#qbTabs').innerHTML = QB.map(id => { const m = MK[id] || { s: 'Masking Dots', img: 'cut-green-dots' }; return `<button type="button" class="qb__t" role="tab" aria-selected="${id === qbSel}" data-qb="${id}"><img src="${im(m.img)}" alt="">${m.s === 'Paper' ? 'Paper' : m.s}</button>`; }).join('');
-    const items = (qbSel === 'dots' ? singles('dots').sort((a, b) => num(a.s) - num(b.s)) : tapeItems(MK[qbSel])).filter(p => p.a);
-    const h = qbState[qbSel] || (qbState[qbSel] = (items.find(p => /^1"$/.test(p.s)) || items[0]).h);
-    $('#qbLbl').textContent = qbSel === 'dots' ? 'Dot diameter' : 'Width';
+    $('#qbTabs').innerHTML = QB.map(([id, n]) => { const it = qbItems(id); if (!it.length) return ''; const img = MK[id] ? MK[id].img : imgFor(it[0]); return `<button type="button" class="qb__t" role="tab" aria-selected="${id === qbSel}" data-qb="${id}"><img src="${im(img)}" alt="">${n}</button>`; }).join('');
+    const items = qbItems(qbSel);
+    const h = qbState[qbSel] && BY[qbState[qbSel]] ? qbState[qbSel] : (qbState[qbSel] = (items.find(p => /^1"$/.test(p.s)) || items[0]).h);
+    $('#qbLbl').textContent = qbSel === 'dots' ? 'Dot diameter' : qbSel === 'netting' ? 'Stretch range' : qbSel === 'spline' ? 'Diameter & length' : qbSel === 'spiral' ? 'Size' : 'Width';
     $('[data-ut]').innerHTML = ut();
-    $('#qbSize').innerHTML = items.map(p => `<option value="${p.h}" ${p.h === h ? 'selected' : ''}>${fmtSize(p.s)}${qbSel === 'dots' ? ' · ' + dotsCount(p) : MK[qbSel].yd ? ' × ' + fmtYd(MK[qbSel].yd) : ''}</option>`).join('');
-    $('#qbPrice').textContent = money(BY[h].p);
+    $('#qbSize').innerHTML = items.map(p => `<option value="${p.h}" ${p.h === h ? 'selected' : ''}>${qbOpt(qbSel, p)}</option>`).join('');
+    qbShow();
   }
   $('#qbTabs').addEventListener('click', e => { const b = e.target.closest('[data-qb]'); if (b) { qbSel = b.dataset.qb; renderQb(); } });
-  $('#qbSize').addEventListener('change', e => { qbState[qbSel] = e.target.value; $('#qbPrice').textContent = money(BY[e.target.value].p); });
+  $('#qbSize').addEventListener('change', e => { qbState[qbSel] = e.target.value; qbShow(); });
   $('#qb').addEventListener('submit', e => {
     e.preventDefault(); addToCart(qbState[qbSel], 1, '');
     const b = $('#qbAdd'); b.classList.add('is-done'); b.innerHTML = icon('check') + 'Added'; setTimeout(() => { b.classList.remove('is-done'); b.innerHTML = icon('cart') + 'Add'; }, 1400);

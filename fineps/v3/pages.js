@@ -17,25 +17,27 @@
     const cm = FPS.comingFor(p);
     const badge = p.soon && cm.length ? '<span class="new">Arriving soon</span>' : p.soon ? '<span class="req-b">On request</span>' : inStock ? '<span class="gc__in">In stock</span>' : '<span class="req-b">Contact us</span>';
     return `<article class="gc" data-soon="${p.soon ? 1 : 0}"><a class="gc__m" href="${purl(p.id)}">${badge}${visual(p)}</a><div class="gc__b"><small>${lineName(p.line)}</small><h3><a href="${purl(p.id)}">${p.n}</a></h3>
-      <p>${p.soon && cm.length ? cm.length + ' sizes coming · ' + cm.map(i => fmtSize(i.s)).join(', ') : p.soon ? (p.opts ? p.opts + ' · ' : '') + 'Sizes in inches or mm on request' : (sizes.length > 1 ? sizes.length + ' sizes' : items.length > 1 ? items.length + ' options' : 'Single item') + (p.line === 'masking' ? ' · single roll' : '')}</p>
+      ${MK[p.id] && MK[p.id].temp ? `<p class="gc__sp">${icon('thermo')}${MK[p.id].temp.replace(/ for .*$/, '')}${MK[p.id].adh ? ' · ' + MK[p.id].adh : ''}</p>` : ''}<p>${p.soon && cm.length ? cm.length + ' sizes coming · ' + cm.map(i => fmtSize(i.s)).join(', ') : p.soon ? (p.opts ? p.opts + ' · ' : '') + 'Sizes in inches or mm on request' : (sizes.length > 1 ? sizes.length + ' sizes' : items.length > 1 ? items.length + ' options' : 'Single item') + (p.line === 'masking' ? ' · single roll' : '')}</p>
       <div class="gc__f"><b>${p.soon ? 'Quote' : (sizes.length > 1 || items.length > 1 ? '<small>from</small> ' : '') + money(pFrom(p))}</b>${p.soon ? `<button class="add add--q" data-quote="${esc(p.n)}" data-vis="${p.img || p.ill}" data-note="${esc(lineName(p.line))} · available on request">Request</button>` : `<a class="add" href="${purl(p.id)}">Choose size</a>`}</div></div></article>`;
   }
   const grid = list => `<div class="gg">${list.map(gcard).join('')}</div>`;
 
   /* ---------- collection pages ---------- */
   const tapeRow = p => {
-    const m = MK[p.id] || {}, it = pItems(p), cm = FPS.comingFor(p), inStock = !p.soon && it.length;
-    const widths = (inStock ? it : cm).map(i => fmtSize(i.s));
+    const m = Object.assign({}, MK[p.id] || {}, { pfx: (MK[p.id] || {}).pfx || p.pfx, temp: (MK[p.id] || {}).temp || p.temp }), it = pItems(p), cm = FPS.comingFor(p), inStock = !p.soon && it.length;
+    const widths = [...new Set((inStock ? it : cm).map(i => fmtSize(i.s)))];
     const sizes = widths.length ? `${widths.length} ${widths.length > 1 ? 'widths' : 'width'}${cm.length && !inStock ? ' coming' : ''}: ${widths.length > 4 ? widths[0] + ' – ' + widths[widths.length - 1] : widths.join(', ')}` : (p.opts ? p.opts : 'Widths in inches or mm on request');
     const price = inStock ? `<small>Starting at</small><b>${money(pFrom(p))}</b><small>per roll</small>` : cm.length ? `<b class="tr__s">Arriving soon</b><small>Price coming soon</small>` : `<b class="tr__s">On request</b><small>We'll quote quickly</small>`;
     return `<article class="tr"><a class="tr__m" href="${purl(p.id)}">${visual(p)}</a><div class="tr__b">${m.pfx ? `<small class="tr__pn">Part number: ${m.pfx}</small>` : ''}<h3><a href="${purl(p.id)}">${p.n}</a>${p.isNew || cm.length ? ' <span class="new">New</span>' : ''}</h3><p>${m.d || p.d || 'Available on request. Tell us the width and quantity and we\'ll send availability and pricing.'}</p>
-      <ul class="tr__k">${m.temp ? `<li>${icon('thermo')}${m.temp}</li>` : ''}<li>${icon('ruler')}${sizes}</li>${m.yd ? `<li>${icon('box')}${m.yd} yd rolls</li>` : ''}</ul></div>
-      <div class="tr__p">${price}${inStock ? `<a class="bt bt--green bt--sm" href="${purl(p.id)}">Choose width</a>` : `<a class="bt bt--line bt--sm" href="${purl(p.id)}">${cm.length ? 'See sizes' : 'Details'}</a><button class="tl" data-quote="${esc(p.n)}" data-vis="${p.img || p.ill}">Request a quote</button>`}</div></article>`;
+      <ul class="tr__k">${m.temp ? `<li>${icon('thermo')}${m.temp}</li>` : ''}<li>${icon('ruler')}${sizes}</li>${m.yd ? `<li>${icon('box')}${m.yd} yd rolls</li>` : ''}${m.adh ? `<li>${icon('layers')}${m.adh} adhesive</li>` : ''}</ul></div>
+      <div class="tr__p">${price}${inStock ? `<a class="bt bt--green bt--sm" href="${purl(p.id)}">${p.fam === 'dots' ? 'Choose size' : 'Choose width'}</a>` : `<a class="bt bt--line bt--sm" href="${purl(p.id)}">${cm.length ? 'See sizes' : 'Details'}</a><button class="tl" data-quote="${esc(p.n)}" data-vis="${p.img || p.ill}">Request a quote</button>`}</div></article>`;
   };
-  const TAPE_GROUPS = [['Polyester Tapes', ['pet', 'blue', 'red'], 'polyester'], ['Paper Masking Tapes', ['paper', 'paper-blue', 'paper-orange', 'hpaper']], ['Glass Cloth Tape', ['glass']], ['Polyimide Tape', ['polyimide']], ['Specialty Tapes', ['vinyl', 'clear', 'sand', 'ptfe', 'copper']]];
+  const TAPE_GROUPS = FPS.TAPECATS.map(t => [CATS[t.key].n, t.ids, t.key]);
+  const subOf = k => FPS.SUBCATS.find(t => t.key === k);
+  const subFor = id => FPS.SUBCATS.find(t => t.ids.includes(id) && t.key !== 'masking-dots') || FPS.SUBCATS.find(t => t.ids.includes(id));
   function collection() {
-    const C = CATS[key], list = key === 'polyester' ? ['pet', 'blue', 'red'].map(i => PBY[i]) : PRODUCTS.filter(p => p.line === key);
-    if (key === 'masking' || key === 'polyester') return tapeCollection(C, list);
+    const C = CATS[key], list = subOf(key) ? subOf(key).ids.map(i => PBY[i]).filter(Boolean) : PRODUCTS.filter(p => p.line === key);
+    if (key === 'masking' || subOf(key)) return tapeCollection(C, list);
     const hasStock = list.some(p => !p.soon), hasReq = list.some(p => p.soon);
     let filter = 'all';
     const tapeTable = key !== 'masking' ? '' : `<details class="cmp"><summary><span>${icon('grid')}Compare masking tapes</span><small>Temperature, adhesive, roll length and widths side by side</small>${icon('chev', 'ic chev')}</summary><div class="cmp__wrap"><table class="cmp__t" id="cmpT"></table></div></details>`;
@@ -55,20 +57,20 @@
   }
 
   function tapeCollection(C, list) {
-    const poly = key === 'polyester';
+    const poly = !!subOf(key), par = poly ? CATS[C.parent] : null;
     let sort = 'pos';
     const sorted = () => sort === 'pos' ? list : list.slice().sort((a, b) => sort === 'name' ? a.n.localeCompare(b.n) : (pFrom(a) || 1e9) - (pFrom(b) || 1e9));
     const body = () => poly ? `<div class="trl">${sorted().map(tapeRow).join('')}</div>`
-      : TAPE_GROUPS.map(([h, ids, sub]) => `<div class="trg"><div class="grp__h"><h2>${h}</h2>${sub ? `<a class="tl" href="${CATS[sub].page}">View ${h.toLowerCase()} page ${icon('arrow')}</a>` : ''}</div><div class="trl">${ids.map(i => tapeRow(PBY[i])).join('')}</div></div>`).join('');
-    $('#pg').innerHTML = `<section class="phd"><div class="w">${crumbs(poly ? [[CATS.masking.n, CATS.masking.page], [C.n]] : [[C.n]])}<div class="phd__g"><div><h1>${C.n}</h1><p>${C.d}</p><p class="phd__n">${list.length} products</p></div><div class="phd__v"><img src="${im(C.img)}" alt=""></div></div></div></section>
+      : TAPE_GROUPS.map(([h, ids, sub]) => `<div class="trg"><div class="grp__h"><h2>${h}</h2>${sub ? `<a class="tl" href="${CATS[sub].page}">View page ${icon('arrow')}</a>` : ''}</div><div class="trl">${ids.map(i => tapeRow(PBY[i])).join('')}</div></div>`).join('');
+    $('#pg').innerHTML = `<section class="phd"><div class="w">${crumbs(poly ? [[par.n, par.page], [C.n]] : [[C.n]])}<div class="phd__g"><div><h1>${C.n}</h1><p>${C.d}</p><p class="phd__n">${list.length} products</p></div><div class="phd__v">${C.img ? `<img src="${im(C.img)}" alt="">` : ILL[C.ill]}</div></div></div></section>
       <section class="sec sec--top"><div class="w">
-        <div class="trbar">${poly ? '' : `<nav class="trnav" aria-label="Tape types">${TAPE_GROUPS.map(([h, , sub]) => `<a href="${sub ? CATS[sub].page : '#' + slug(h)}">${h}</a>`).join('')}</nav>`}${poly ? `<span>${list.length} items</span><label class="trsort">Sort by <span class="sel"><select id="trSort"><option value="pos">Position</option><option value="name">Product name</option><option value="price">Price</option></select></span></label>` : ''}</div>
+        <div class="trbar">${poly ? '' : `<nav class="trnav" aria-label="Tape types">${TAPE_GROUPS.map(([h, , sub]) => `<a href="${CATS[sub].page}">${h}</a>`).join('')}</nav>`}${poly ? `<span>${list.length} items</span><label class="trsort">Sort by <span class="sel"><select id="trSort"><option value="pos">Position</option><option value="name">Product name</option><option value="price">Price</option></select></span></label>` : ''}</div>
         <div id="trBody">${body()}</div>
         ${poly ? '' : `<details class="cmp"><summary><span>${icon('grid')}Compare masking tapes</span><small>Temperature, adhesive, roll length and widths side by side</small>${icon('chev', 'ic chev')}</summary><div class="cmp__wrap"><table class="cmp__t" id="cmpT"></table></div></details>`}
         ${bulkBox(C.n)}
       </div></section>
       <section class="sec sec--soft"><div class="w"><div class="sh"><div><p class="ey">Keep shopping</p><h2 class="h2">Other categories</h2></div><a class="tl" href="${B}shop/">Shop all products ${icon('arrow')}</a></div>
-      <div class="oc">${ORDER.filter(k => k !== 'masking').map(k => `<a class="oc__i" href="${CATS[k].page}"><span>${CATS[k].img ? `<img src="${im(CATS[k].img)}" alt="">` : ILL[CATS[k].ill]}</span><b>${CATS[k].n}</b>${icon('arrow')}</a>`).join('')}</div></div></section>`;
+      <div class="oc">${ORDER.filter(k => k !== (par ? C.parent : 'masking')).map(k => `<a class="oc__i" href="${CATS[k].page}"><span>${CATS[k].img ? `<img src="${im(CATS[k].img)}" alt="">` : ILL[CATS[k].ill]}</span><b>${CATS[k].n}</b>${icon('arrow')}</a>`).join('')}</div></div></section>`;
     $$('.trg').forEach((g, i) => g.id = slug(TAPE_GROUPS[i][0]));
     const so = $('#trSort'); if (so) so.addEventListener('change', () => { sort = so.value; $('#trBody').innerHTML = body(); });
     const cmp = () => { const t = $('#cmpT'); if (!t) return; t.innerHTML = `<thead><tr><th>Tape</th><th>Temperature</th><th>Best for</th><th>Adhesive</th><th>Roll length</th><th>Widths (${FPS.UNIT === 'mm' ? 'mm' : 'in'})</th><th>From</th></tr></thead><tbody>` + list.map(p => { const m = MK[p.id], it = pItems(p), cm = FPS.comingFor(p); return `<tr><td><a href="${purl(p.id)}">${visual(p)}${p.n}</a></td>${m.temp ? `<td>${m.temp}</td><td>${m.best || ''}</td><td>${m.adh || ''}</td><td>${m.yd ? fmtYd(m.yd) : ''}</td><td>${(it.length ? it : cm).map(x => fmtSize(x.s).replace(' mm', '')).join(', ') || '—'}</td>` : '<td colspan="5" class="m">On request</td>'}<td>${it.length ? '<b>' + money(pFrom(p)) + '</b>' : cm.length ? 'Arriving soon' : `<button class="tl" data-quote="${esc(p.n)}">Quote</button>`}</td></tr>`; }).join('') + '</tbody>'; };
@@ -89,7 +91,7 @@
     const id = params.get('id') || 'pet';
     const p = PBY[id] || PBY.pet;
     const fi = FAMINFO[p.fam] || {}, m = MK[p.id];
-    const C = CATS[p.line] || CATS.masking;
+    const C = CATS[p.line] || CATS.masking, SC = subFor(p.id);
     document.title = `${p.n} | FinePS`;
     const md = document.querySelector('meta[name=description]'); if (md) md.setAttribute('content', `${p.n} from FinePS. ${(m && m.d) || fi.d || C.d}`);
     const items = pItems(p).concat(FPS.comingFor(p)).sort((a, b) => num(a.s) - num(b.s));
@@ -111,7 +113,7 @@
     const mainFor = x => { const g = galFor(x), i = /^(spline|flat)$/.test(p.fam) ? g.indexOf(imgFor(x)) : -1; return i > -1 ? i : 0; };
     let imgs = [];
     const related = PRODUCTS.filter(x => x.line === p.line && x.id !== p.id).sort((a, b) => a.soon - b.soon).slice(0, 4);
-    $('#pg').innerHTML = `<section class="sec sec--pd"><div class="w">${crumbs([[C.n, C.page.includes('shop/') ? B + 'shop/' : C.page], [p.n]])}<div class="pd" id="pd"></div></div></section>
+    $('#pg').innerHTML = `<section class="sec sec--pd"><div class="w">${crumbs(SC ? [[CATS[CATS[SC.key].parent].n, CATS[CATS[SC.key].parent].page], [CATS[SC.key].n, CATS[SC.key].page], [p.n]] : [[C.n, C.page.includes('shop/') ? B + 'shop/' : C.page], [p.n]])}<div class="pd" id="pd"></div></div></section>
       <section class="sec sec--soft"><div class="w pdx" id="pdx"></div></section>
       ${related.length ? `<section class="sec"><div class="w"><div class="sh"><div><p class="ey">${C.n}</p><h2 class="h2">You may also need</h2></div><a class="tl" href="${C.page}">View all ${icon('arrow')}</a></div>${grid(related)}</div></section>` : ''}`;
     function sel() { return BY[st.h]; }
