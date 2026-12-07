@@ -4,14 +4,14 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const ROOT = document.body.dataset.root || '';
   const SCREENS = [
-    { k: 'home', r: '#/home', t: 'Home', d: 'Banners, categories, followed boutiques and sections that fill themselves' },
+    { k: 'home', r: '#/home', t: 'Home', d: 'Story hero, flash deals with countdown, boutique of the week, trending shelves, reviews' },
     { k: 'boutiques', r: '#/boutiques', t: 'Boutique directory', d: 'Search, category filter and sorting for 1,000+ shops' },
-    { k: 'boutique', r: '#/b/noor-abayas', t: 'Boutique page', d: 'Cover, logo, Follow, the boutique’s news, products, reviews' },
-    { k: 'product', r: '#/p/royal-oud', t: 'Product', d: '“Sold by” boutique, delivered by Arfuf, more from the boutique' },
+    { k: 'boutique', r: '#/b/noor-abayas', t: 'Boutique page', d: 'Immersive cover, stats, highlights, sticky tabs, owner story' },
+    { k: 'product', r: '#/p/royal-oud', t: 'Product', d: 'Live viewers, low-stock bar, delivery countdown, Apple Pay, bundle deal' },
     { k: 'category', r: '#/c/perfume', t: 'Category', d: 'Switch between products and boutiques' },
     { k: 'search', r: '#/search?q=oud&tab=p', t: 'Search', d: 'Products and boutiques in one search' },
-    { k: 'bag', r: '#/bag', t: 'Bag', d: 'Grouped by boutique, add-ons, free-delivery bar, gift wrap' },
-    { k: 'checkout', r: '#/checkout', t: 'Checkout', d: 'Kuwait address, express delivery, KNET / Apple Pay / card' },
+    { k: 'bag', r: '#/bag', t: 'Bag', d: 'Free-delivery + gift milestones, savings, add-ons, Apple Pay' },
+    { k: 'checkout', r: '#/checkout', t: 'Checkout', d: 'Express Apple Pay/KNET, Kuwait address, promo code, guarantees' },
     { k: 'following', r: '#/following', t: 'Following', d: 'New arrivals from the boutiques you follow' },
     { k: 'account', r: '#/account', t: 'Account', d: 'Orders with tracking, language, notifications' },
     { k: 'cats', r: '#/cats', t: 'Categories', d: 'Every category with boutique and product counts' }
