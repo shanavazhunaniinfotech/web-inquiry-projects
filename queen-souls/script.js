@@ -247,30 +247,19 @@ addEventListener('scroll', () => $('#header').classList.toggle('is-scrolled', sc
 
 /* ---------- hero slider ---------- */
 (() => {
-  const hero = $('#hero'), slides = $$('.slide'), dots = $$('.hdot'), feat = $('#heroFeat');
+  const hero = $('#hero'), slides = $$('.slide'), dots = $$('.hdot');
   const DUR = 6000; let i = 0, timer;
   hero.style.setProperty('--dur', DUR / 1000 + 's');
-  const setFeat = () => {
-    const p = byId(slides[i].dataset.product);
-    feat.classList.add('swap');
-    setTimeout(() => {
-      $('#featImg').src = img(p.img, 160); $('#featImg').alt = p.name;
-      $('#featName').textContent = p.name;
-      $('#featPrice').innerHTML = money(p.price) + (p.compare ? ' <s>' + money(p.compare) + '</s>' : '');
-      feat.dataset.id = p.id; feat.classList.remove('swap');
-    }, 250);
-  };
   const show = n => {
     slides[i].classList.remove('is-active'); dots[i].classList.remove('is-active');
     i = (n + slides.length) % slides.length;
     slides[i].classList.add('is-active');
     void dots[i].offsetWidth; dots[i].classList.add('is-active');
-    setFeat(); restart();
+    restart();
   };
   const restart = () => { clearTimeout(timer); timer = setTimeout(() => show(i + 1), DUR); };
   dots.forEach(d => d.addEventListener('click', () => show(+d.dataset.go)));
-  $('#featAdd').addEventListener('click', () => addToCart(feat.dataset.id));
-  setFeat(); restart();
+  restart();
   // swipe
   let x0 = null;
   hero.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
@@ -318,15 +307,6 @@ $$('.tab').forEach(t => t.addEventListener('click', () => { $$('.tab').forEach(x
 $$('[data-scroll]').forEach(b => b.addEventListener('click', () => { const c = grid.querySelector('.card'); grid.scrollBy({ left: +b.dataset.scroll * (c.offsetWidth + 24), behavior: 'smooth' }); }));
 renderTab('best');
 document.addEventListener('click', e => { const w = e.target.closest('.wish'); if (w) w.classList.toggle('on'); });
-
-/* ---------- starter kit ---------- */
-(() => {
-  const shades = ['gold-mix', 'velvet-merlot', 'pink-pearl', 'golden-glamour', 'cotton-candy', 'bright-winter', 'sienna'];
-  let sel = shades[0];
-  $('#kitSwatches').innerHTML = shades.map((id, n) => `<button class="kit__sw${n ? '' : ' is-active'}" data-shade="${id}" aria-label="${byId(id).name}"><img src="${img(byId(id).img, 120)}" alt=""></button>`).join('');
-  $$('.kit__sw').forEach(b => b.addEventListener('click', () => { $$('.kit__sw').forEach(x => x.classList.remove('is-active')); b.classList.add('is-active'); sel = b.dataset.shade; $('#kitShadeName').textContent = byId(sel).name; }));
-  $('#kitAdd').addEventListener('click', () => addToCart('kit:' + sel));
-})();
 
 /* ---------- reviews ---------- */
 $$('[data-rev]').forEach(b => b.addEventListener('click', () => { const t = $('#revTrack'), c = t.querySelector('.review'); t.scrollBy({ left: +b.dataset.rev * (c.offsetWidth + 24), behavior: 'smooth' }); }));
@@ -445,4 +425,4 @@ $('#newsForm').addEventListener('submit', e => { e.preventDefault(); e.target.in
 /* ---------- marquee duplicate + reveal ---------- */
 const mt = $('.marquee__track'); mt.innerHTML += mt.innerHTML;
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
-$$('.sec-head, .styles, .carousel, .how__media, .how__copy, .kit__media, .kit__copy, .compare, .reviews__summary, .reviews__track, .ugc, .about__media, .about__copy, .faq__intro, .faq__list').forEach(el => { el.classList.add('reveal'); io.observe(el); });
+$$('.sec-head, .styles, .carousel, .how__media, .how__copy, .compare, .reviews__summary, .reviews__track, .ugc, .about__media, .about__copy, .faq__intro, .faq__list').forEach(el => { el.classList.add('reveal'); io.observe(el); });
