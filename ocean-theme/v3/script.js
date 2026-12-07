@@ -563,7 +563,7 @@
     var p = byId(l.id), unit = unitOf(l), pl = planOf(p, l), ld = lineDiscounts(l), lineOff = ld.reduce(function (a, d) { return a + d.amount; }, 0);
     var opts = p.giftCard ? 'Gift card · ' + money(unit) + (l.recipient ? ' · To: ' + esc(l.recipient) : '') : (p.giftWrap ? 'Ribbon and a handwritten card' : D.METALS[l.metal].label + ' · ' + l.size);
     var lf = p.photo && l.metal ? metalFilter(p, l.metal) : 'none';
-    var imgH = p.photo ? '<img src="' + metalImg(p, l.metal || p.metals[0], 220, 260) + '" alt="' + esc(p.title) + '" width="88" height="104" loading="lazy"' + (lf !== 'none' ? ' style="filter:' + lf + '"' : '') + '>' : (p.giftCard || p.giftWrap ? '<div class="line__ph line__ph--brand"><span>Solvia</span></div>' : '<div class="line__ph">' + PLACEHOLDER + '</div>');
+    var imgH = p.photo ? '<img src="' + metalImg(p, l.metal || p.metals[0], 220, 260) + '" alt="' + esc(p.title) + '" width="88" height="104" loading="lazy"' + (lf !== 'none' ? ' style="filter:' + lf + '"' : '') + '>' : (p.giftCard || p.giftWrap ? '<div class="line__ph line__ph--brand"><span>Lagoon</span></div>' : '<div class="line__ph">' + PLACEHOLDER + '</div>');
     var link = p.giftWrap ? '<span class="line__title">' + esc(p.title) + '</span>' : '<a class="line__title" href="' + pUrl(p.id) + '">' + esc(p.title) + '</a>';
     return '<li class="line" data-line="' + esc(l.key) + '">' +
       (p.giftWrap ? '<span class="line__img">' + imgH + '</span>' : '<a class="line__img" href="' + pUrl(p.id) + '" tabindex="-1">' + imgH + '</a>') +

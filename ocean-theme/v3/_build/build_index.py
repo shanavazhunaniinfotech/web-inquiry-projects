@@ -1,4 +1,4 @@
-"""Builds ocean-theme/v3/index.html (supplement demo home page, brand "Solvia").
+"""Builds ocean-theme/v3/index.html (supplement demo home page, brand "Lagoon").
 Starts from the v2 home template so the header, drawers, quick view, side cart and
 settings panel keep the shared theme markup, then swaps in:
   - main.html (all home sections for v3)
@@ -36,8 +36,8 @@ def line_with(s):
 
 
 # ---------- HEAD ----------
-TITLE = 'Solvia — Clean daily supplements, third-party tested'
-DESC = 'Solvia — Shopify theme prototype (supplement preset): greens, magnesium, probiotics, protein and vitamins. Sample content only.'
+TITLE = 'Lagoon — Clean daily supplements, third-party tested'
+DESC = 'Lagoon — Shopify theme prototype (supplement preset): greens, magnesium, probiotics, protein and vitamins. Sample content only.'
 sub(r'<title>.*?</title>', '<title>%s</title>' % TITLE)
 sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="%s">' % DESC)
 sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="%s">' % TITLE)
@@ -82,7 +82,7 @@ NAV = '''<nav class="nav" aria-label="Main">
                   <div class="mega__col"><p class="mega__title">Featured</p><ul>
                     <li><a href="#product">Daily Greens</a></li>
                     <li><a href="#bundle">Build your routine</a></li>
-                    <li><a href="#compare">Why Solvia</a></li>
+                    <li><a href="#compare">Why Lagoon</a></li>
                     <li><a href="#shop-new">New in</a></li></ul></div>
                   <a class="mega__all" href="#shop-all">Shop all supplements <span aria-hidden="true">→</span></a>
                 </div>
@@ -102,8 +102,6 @@ NAV = '''<nav class="nav" aria-label="Main">
         </ul>
       </nav>'''
 sub(r'<nav class="nav" aria-label="Main">.*?</nav>', NAV)
-LOGO_MARK = '<svg class="logo__mark" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="currentColor"/><path d="M16 7c5 3 7 8 4 13-1.6 2.8-5 4-8 3 0-6 1-11 4-16z" fill="#fff"/><path d="M12 23c1-4 2.5-7 5-10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
-sub(r'<a class="logo" href="./" aria-label="Lagoon, home">.*?</a>', '<a class="logo" href="./" aria-label="Solvia, home">' + LOGO_MARK + '<span class="logo__word">SOLVIA</span></a>')
 rep('<li class="nav__item"><a class="nav__link" href="page/">About</a></li>', '<li class="nav__item"><a class="nav__link" href="#ingredients">Ingredients</a></li>')
 rep('<li class="nav__item"><a class="nav__link" href="blog/">Journal</a></li>', '<li class="nav__item"><a class="nav__link" href="#journal">Journal</a></li>')
 rep('<a class="icon-btn header__account" href="account/" aria-label="Account and help">', '<a class="icon-btn header__account" href="#faq" aria-label="Help centre">')
@@ -128,7 +126,7 @@ FOOTER = '''<footer class="footer scheme-4" id="footer" data-section="Footer">
     </div>
     <div class="footer__top">
       <div class="footer__brand">
-        <a class="logo logo--light" href="./" aria-label="Solvia, home">''' + LOGO_MARK + '''<span class="logo__word">SOLVIA</span></a>
+        <a class="logo logo--light" href="./" aria-label="Lagoon, home"><svg class="logo__mark" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M5 18c3.5-4 7-4 11 0s7.5 4 11 0" fill="none" stroke="#0d1422" stroke-width="3" stroke-linecap="round"/><path d="M5 12.5c3.5-4 7-4 11 0s7.5 4 11 0" fill="none" stroke="#0d1422" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg><span class="logo__word">LAGOON</span></a>
         <p class="footer__about">Clean, third-party tested supplements made from whole-food ingredients, with every dose on the label.</p>
         <div class="footer__social-row">
           ''' + follow + '''
@@ -140,23 +138,22 @@ FOOTER = '''<footer class="footer scheme-4" id="footer" data-section="Footer">
       <nav class="footer__col" aria-label="Help"><p class="footer__title">Help</p><ul>
         <li><a href="#faq">Contact us</a></li><li><a href="#faq">Shipping &amp; returns</a></li><li><a href="#faq">Subscriptions</a></li><li><a href="#compare">Lab testing</a></li></ul></nav>
       <nav class="footer__col" aria-label="Company"><p class="footer__title">Company</p><ul>
-        <li><a href="#ingredients">Ingredients</a></li><li><a href="#features">Our promise</a></li><li><a href="#results">Results</a></li><li><a href="#journal">The Journal</a></li></ul></nav>
+        <li><a href="#ingredients">Ingredients</a></li><li><a href="#features">Our promise</a></li><li><a href="#compare">Why Lagoon</a></li><li><a href="#journal">The Journal</a></li></ul></nav>
     </div>
     <div class="footer__disclaimer">
-      <p><strong>Health disclaimer.</strong> *These statements have not been evaluated by the Food and Drug Administration. Solvia products are not intended to diagnose, treat, cure or prevent any disease. Food supplements should not replace a varied, balanced diet and a healthy lifestyle. Do not exceed the recommended daily dose. If you are pregnant, breastfeeding, taking medication or have a medical condition, speak to your doctor before use. Keep out of reach of children.</p>
+      <p><strong>Health disclaimer.</strong> *These statements have not been evaluated by the Food and Drug Administration. Lagoon products are not intended to diagnose, treat, cure or prevent any disease. Food supplements should not replace a varied, balanced diet and a healthy lifestyle. Do not exceed the recommended daily dose. If you are pregnant, breastfeeding, taking medication or have a medical condition, speak to your doctor before use. Keep out of reach of children.</p>
       <p>This is a theme demo: all products, prices, reviews and numbers are sample content only.</p>
     </div>
     <div class="footer__bottom">
       <div class="footer__loc">{{DROPDOWNS_UP}}</div>
       {{PAYMENTS}}
-      <p class="footer__copy">© 2026 Solvia · <a href="#footer">Privacy policy</a> · <a href="#footer">Terms of service</a> · Powered by Shopify</p>
+      <p class="footer__copy">© 2026 Lagoon · <a href="#footer">Privacy policy</a> · <a href="#footer">Terms of service</a> · Powered by Shopify</p>
     </div>
   </div>
 </footer>'''
 sub(r'<footer class="footer.*?</footer>', FOOTER)
 
 # ---------- MOBILE MENU ----------
-rep('<span class="logo__word">LAGOON</span>', '<span class="logo__word">SOLVIA</span>')
 MNAV = '''<nav class="drawer__body mobile-nav" aria-label="Mobile">
     <details><summary>Shop by goal</summary><ul><li><a href="#shop-energy">Energy</a></li><li><a href="#shop-sleep">Sleep</a></li><li><a href="#shop-gut">Gut health</a></li><li><a href="#shop-immunity">Immunity</a></li><li><a href="#shop-focus">Focus</a></li><li><a href="#shop-fitness">Fitness</a></li></ul></details>
     <details><summary>Shop by format</summary><ul><li><a href="#shop-powders">Powders</a></li><li><a href="#shop-capsules">Capsules</a></li><li><a href="#shop-gummies">Gummies</a></li><li><a href="#shop-drops">Drops</a></li><li><a href="#shop-accessories">Accessories</a></li></ul></details>
@@ -196,7 +193,7 @@ dd_top = [l.strip() for l in V1 if l.strip().startswith('<div class="dropdown" d
 dd_up = re.search(r'<div class="footer__loc">(.*)</div>$', line_with('<div class="footer__loc">').strip()).group(1)
 socials = re.search(r'(<ul class="socials socials--v2".*</ul>)', line_with('socials socials--v2')).group(1)
 payments = line_with('payments payments--icons').strip()
-socials = socials.replace('Lagoon', 'Solvia')
+socials = socials.replace('Lagoon', 'Lagoon')
 t = t.replace('{{DROPDOWNS}}', dd_top).replace('{{DROPDOWNS_UP}}', dd_up).replace('{{SOCIALS}}', socials).replace('{{PAYMENTS}}', payments)
 
 

@@ -1,5 +1,5 @@
 /* =========================================================
-   OCEAN v3 — demo catalogue (supplement preset: "Solvia")
+   OCEAN v3 — demo catalogue (supplement preset: "Lagoon")
    Sample products, prices and reviews only.
    - Lifestyle and ingredient photos: free Unsplash images (unsplash.com/license).
    - Product packshots are drawn in code (see PACKS + packSVG below), so every
@@ -33,8 +33,8 @@ window.OCEAN = (function () {
     'collagen':        { shape: 'jar',     name: 'Glow\nCollagen',    sub: 'Peptides · Unflavoured',         body: '#E8B4B8', cap: '#C78A90', label: '#FFF8F8', ink: '#9A5A61', bg: '#FAE9EA' },
     'nightgummy':      { shape: 'jar',     name: 'Night\nGummies',    sub: '60 gummies · Blueberry',         body: '#6D5BA8', cap: '#4E3F82', label: '#F3F0FF', ink: '#4E3F82', bg: '#ECE8F8' },
     'matcha':          { shape: 'tub',     name: 'Clean Energy\nMatcha', sub: 'Ceremonial grade · 30 servings', body: '#8DB255', cap: '#5E7F2F', label: '#FBFDF4', ink: '#4E6B24', bg: '#EEF4E2' },
-    'shaker':          { shape: 'shaker',  name: 'SOLVIA',            sub: 'Steel shaker · 600 ml',           body: '#DADFD9', cap: '#2F7D4F', label: '#2F7D4F', ink: '#FFFFFF', bg: '#EAEFE9' },
-    'case':            { shape: 'case',    name: 'SOLVIA',            sub: 'Weekly pill case',                body: '#2F7D4F', cap: '#F4F1E6', label: '#F4F1E6', ink: '#1F5C38', bg: '#E6F1E4' }
+    'shaker':          { shape: 'shaker',  name: 'LAGOON',            sub: 'Steel shaker · 600 ml',           body: '#DADFD9', cap: '#2F7D4F', label: '#2F7D4F', ink: '#FFFFFF', bg: '#EAEFE9' },
+    'case':            { shape: 'case',    name: 'LAGOON',            sub: 'Weekly pill case',                body: '#2F7D4F', cap: '#F4F1E6', label: '#F4F1E6', ink: '#1F5C38', bg: '#E6F1E4' }
   };
 
   function shade(hex, amt) {
@@ -94,11 +94,11 @@ window.OCEAN = (function () {
     var cx = lx + lw / 2, label = '<rect x="' + lx + '" y="' + ly + '" width="' + lw + '" height="' + lh + '" fill="' + k.label + '"/>';
     var txt;
     if (small) {
-      txt = '<text x="' + cx + '" y="' + (ly + lh / 2 + 8) + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="22" letter-spacing="5" fill="' + k.ink + '">SOLVIA</text>';
+      txt = '<text x="' + cx + '" y="' + (ly + lh / 2 + 8) + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="22" letter-spacing="5" fill="' + k.ink + '">LAGOON</text>';
     } else {
       var fs = lw < 180 ? 21 : 24, longest = Math.max.apply(null, lines.map(function (l) { return l.length; }));
       if (longest > 10) fs = Math.min(fs, Math.floor((lw - 24) / (longest * 0.58)));
-      txt = '<text x="' + cx + '" y="' + (ly + 30) + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="12" letter-spacing="4" fill="' + k.ink + '" opacity=".8">SOLVIA</text>' +
+      txt = '<text x="' + cx + '" y="' + (ly + 30) + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="12" letter-spacing="4" fill="' + k.ink + '" opacity=".8">LAGOON</text>' +
         '<path d="M' + (cx - 14) + ' ' + (ly + 42) + 'h28" stroke="' + k.ink + '" stroke-width="2" opacity=".5"/>' +
         lines.map(function (l, i) { return '<text x="' + cx + '" y="' + (ly + 74 + i * (fs + 4)) + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="' + fs + '" fill="' + k.ink + '">' + l + '</text>'; }).join('') +
         '<text x="' + cx + '" y="' + (ly + lh - 16) + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.5" fill="' + k.ink + '" opacity=".75">' + k.sub + '</text>';
@@ -108,9 +108,27 @@ window.OCEAN = (function () {
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
+  /* Placeholder product photos (swap for real packshots in the theme editor) */
+  var PACK_PHOTO = {
+    greens: '1610970881699-44a5587cabec', 'greens-citrus': '1611080626919-7cf5a9dbab5b',
+    sleep: '1471864190281-a93a3070b6de', gut: '1631549916768-4119b2e5f926',
+    immune: '1582979512210-99b6a53386f9', 'immune-berry': '1464965911861-746a04b4bca6',
+    focus: '1504545102780-26774c1bb073', 'focus-plain': '1564890369478-c89ca6d9cde9',
+    protein: '1593095948071-474c5cc2989d', 'protein-cacao': '1622484212850-eb596d769edc',
+    hydrate: '1548839140-29a749e1cf4d', 'hydrate-citrus': '1611080626919-7cf5a9dbab5b',
+    calm: '1608571423902-eed4a5ad8108', vitd: '1576426863848-c21f53c60b19',
+    omega: '1584308666744-24d5c474f2ae', collagen: '1610725664285-7c57e6eeac3f',
+    nightgummy: '1502741338009-cac2772e18bc', matcha: '1515823064-d6e0c04616a7',
+    shaker: '1579722821273-0f6c7d44362f', 'case': '1607619056574-7b8d3ee536b2'
+  };
+
   function img(id, w, h, fp) {
     if (!id) return null;
-    if (id.indexOf('pack:') === 0) return packSVG(id.slice(5), w, h);
+    if (id.indexOf('pack:') === 0) {
+      var k = id.slice(5).replace(/-clear$/, '');
+      if (!PACK_PHOTO[k]) return packSVG(id.slice(5), w, h);
+      id = PACK_PHOTO[k];
+    }
     var u = 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=' + w + (h ? '&h=' + h : '') + '&q=78';
     if (fp) u += '&crop=focalpoint&fp-x=' + fp[0] + '&fp-y=' + fp[1] + '&fp-z=' + fp[2];
     return u;
@@ -142,7 +160,7 @@ window.OCEAN = (function () {
   var PRODUCTS = [
     { id: 1, handle: 'daily-greens', title: 'Daily Greens', type: 'Powders', goals: ['energy', 'gut'], stone: 'Spirulina, wheatgrass, apple', price: 49, compare: 0, rating: 4.9, reviews: 1284, badge: 'Best seller', tags: ['best'],
       photo: 'pack:greens', metals: ['original', 'citrus'], metalPhotos: { citrus: 'pack:greens-citrus' }, sizes: PACK3, packPrices: { '30-day': 49, '60-day': 89, '90-day': 124 }, sellingPlans: PLAN, stock: 48,
-      gallery: ['1610970881699-44a5587cabec', '1593095948071-474c5cc2989d'],
+      gallery: ['1593095948071-474c5cc2989d', '1505576399279-565b52d4ac71'],
       desc: 'One scoop of 40 whole-food ingredients, including greens, fruit, fibre and probiotics. Mix with water or add to a smoothie each morning.' },
     { id: 2, handle: 'deep-sleep-magnesium', title: 'Deep Sleep Magnesium', type: 'Capsules', goals: ['sleep'], stone: 'Magnesium glycinate, L-theanine', price: 32, compare: 0, rating: 4.8, reviews: 642, badge: '', tags: [],
       photo: 'pack:sleep', metals: ['none'], sizes: PACK3, packPrices: { '30-day': 32, '60-day': 58, '90-day': 82 }, sellingPlans: PLAN, stock: 60,
@@ -201,7 +219,7 @@ window.OCEAN = (function () {
       gallery: ['1471864190281-a93a3070b6de'],
       desc: 'Seven snap-shut compartments, one for each day, in a slim case that fits in any bag.' },
 
-    { id: 20, handle: 'gift-card', title: 'Solvia Gift Card', type: 'Gift card', goals: [], stone: 'None', price: 50, compare: 0, rating: null, reviews: 0, badge: '', tags: [],
+    { id: 20, handle: 'gift-card', title: 'Lagoon Gift Card', type: 'Gift card', goals: [], stone: 'None', price: 50, compare: 0, rating: null, reviews: 0, badge: '', tags: [],
       photo: null, giftCard: true, metals: ['none'], sizes: ['$25', '$50', '$100'], stock: 999, hidden: true,
       desc: 'Delivered by email on the date you choose, with your message. Never expires.' },
     { id: 21, handle: 'gift-box', title: 'Gift box', type: 'Gift wrap', goals: [], stone: 'None', price: 6, compare: 0, rating: null, reviews: 0, badge: '', tags: [],
