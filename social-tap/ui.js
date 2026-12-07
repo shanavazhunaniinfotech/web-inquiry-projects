@@ -54,6 +54,20 @@
     sm.addEventListener('change', sync); sync();
   });
 
+  /* ---------- Section spacing: light sections next to each other share one gap ---------- */
+  const fixSpacing = () => {
+    const secs = $$('main > section').filter(s => !s.hidden && getComputedStyle(s).display !== 'none');
+    const light = s => { const c = getComputedStyle(s).backgroundColor; return c === 'rgba(0, 0, 0, 0)' || c === 'transparent' || c === 'rgb(255, 255, 255)'; };
+    secs.forEach((s, i) => {
+      const prev = secs[i - 1], next = secs[i + 1], me = light(s);
+      s.classList.toggle('sp-t', me && !!prev && light(prev));
+      s.classList.toggle('sp-b', me && !!next && light(next));
+    });
+  };
+  fixSpacing();
+  const mainEl = $('main');
+  if (mainEl) new MutationObserver(fixSpacing).observe(mainEl, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+
   /* ---------- Slider: arrows + dots (+ optional autoplay) when a track scrolls sideways ---------- */
   window.STSlider = (track, opts = {}) => {
     if (!track) return { refresh() {} };
