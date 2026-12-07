@@ -1,464 +1,389 @@
-/* Good Boy Hunter Co. homepage demo */
+/* Good Boy Hunter Co. homepage prototype (v2) */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const money = n => '$' + n.toFixed(2);
-  const U = (id, q = 'w=400&h=320') => /^(blob:|data:|https?:)/.test(id) ? id : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&${q}&q=75&crop=faces`;
+  const I = p => 'img/' + p + '.jpg';
+  const ico = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 
-  /* ---------------- hat catalogue ---------------- */
-  const CAMO = {
-    marsh: ['#7A6A48', '#4A3F2A', '#A08C62', '#2E2B1F'],
-    timber: ['#5E5A44', '#3A3829', '#857C5B', '#22231A']
+  /* ---------------- image map (real photos) ---------------- */
+  const IMG = {
+    megaHat: 'hats/retriever-navy', stageBg: 'how-bg', dogUpload: 'how-upload', birdMallard: 'bird-mallard',
+    hatLifestyle: 'how-life', dogWithDuck: 'dog-duck', rvFeature: 'rv-feature', hatOlive: 'hats/retriever-navy',
+    storyBg: 'story-bg', founder: 'founder', faqImg: 'faq', newsBg: 'news-bg'
   };
-  const STYLES = {
-    retriever: { name: 'The Retriever Trucker', short: 'Trucker', price: 42, kind: 'trucker', cat: 'trucker', badge: 'Best seller', rating: 4.9, reviews: 812, life: '1530281700549-e82e7bf110d6', dog: '1518717758536-85ae29035b6d', bird: 'Mallard',
-      colors: [{ n: 'Olive / Tan', front: '#4B5136', mesh: '#CDB892', bill: '#4B5136' }, { n: 'Blaze / Black', front: '#E2621B', mesh: '#24251F', bill: '#24251F' }, { n: 'Navy / Bone', front: '#1F2B44', mesh: '#EDE6D6', bill: '#1F2B44' }] },
-    marsh: { name: 'The Marsh Rope Hat', short: 'Rope hat', price: 44, kind: 'rope', cat: 'rope', badge: 'New', rating: 4.9, reviews: 344, life: '1473448912268-2022ce9509d8', dog: '1592754862816-1a21a4ea2281', bird: 'Wood Duck',
-      colors: [{ n: 'Khaki / Brown rope', front: '#CDB892', bill: '#CDB892', rope: '#5A3B22' }, { n: 'Loden / Blaze rope', front: '#3F4A36', bill: '#3F4A36', rope: '#E2621B' }, { n: 'Black / Gold rope', front: '#22231F', bill: '#22231F', rope: '#D4A84A' }] },
-    upland: { name: 'The Upland Dad Cap', short: 'Dad cap', price: 38, kind: 'dad', cat: 'classic', rating: 4.8, reviews: 291, life: '1587300003388-59208cc962cb', dog: '1559190394-df5a28aab5c5', bird: 'Ruffed Grouse',
-      colors: [{ n: 'Washed Charcoal', front: '#5E5C55', bill: '#5E5C55' }, { n: 'Field Tan', front: '#B89B6E', bill: '#B89B6E' }, { n: 'Moss', front: '#5D6B4A', bill: '#5D6B4A' }] },
-    blind: { name: 'The Blind Camo Trucker', short: 'Camo', price: 46, kind: 'trucker', cat: 'trucker', badge: 'Limited run', rating: 4.9, reviews: 207, life: '1418065460487-3e41a6c84dc5', dog: '1544568100-847a948585b9', bird: 'Green-winged Teal',
-      colors: [{ n: 'Marsh Camo / Brown', front: 'camo:marsh', mesh: '#4A3B2A', bill: 'camo:marsh' }, { n: 'Timber Camo / Olive', front: 'camo:timber', mesh: '#4B5136', bill: 'camo:timber' }] },
-    blaze: { name: 'The Blaze Safety Cap', short: 'Blaze', price: 42, kind: 'trucker', cat: 'trucker', rating: 4.8, reviews: 176, life: '1500382017468-9049fed747ef', dog: '1612774412771-005ed8e861d2', bird: 'Pheasant',
-      colors: [{ n: 'All Blaze', front: '#F06A1C', mesh: '#F06A1C', bill: '#F06A1C' }, { n: 'Blaze / Timber Camo', front: '#F06A1C', mesh: '#2B2B22', bill: 'camo:timber' }] },
-    duckcamp: { name: 'The Duck Camp Corduroy', short: 'Corduroy', price: 48, kind: 'cord', cat: 'classic', badge: 'Gift pick', rating: 5.0, reviews: 158, life: '1478131143081-80f7f84ca84d', dog: '1612774412771-005ed8e861d2', bird: 'Pheasant',
-      colors: [{ n: 'Rust', front: '#9A5A2E', bill: '#9A5A2E' }, { n: 'Loden', front: '#4B5136', bill: '#4B5136' }, { n: 'Bone', front: '#E3D8C2', bill: '#E3D8C2' }] },
-    flyway: { name: 'The Flyway Mesh Trucker', short: 'Flyway', price: 42, kind: 'trucker', cat: 'trucker', rating: 4.9, reviews: 233, life: '1476231682828-37e571bc172f', dog: '1503256207526-0d5d80fa2f47', bird: 'Pintail',
-      colors: [{ n: 'Teal / Bone', front: '#2F5D5A', mesh: '#EDE6D6', bill: '#2F5D5A' }, { n: 'Brown / Khaki', front: '#5A3B22', mesh: '#CDB892', bill: '#5A3B22' }] },
-    timberline: { name: 'The Timberline Rope Hat', short: 'Timberline', price: 44, kind: 'rope', cat: 'rope', rating: 4.8, reviews: 119, life: '1441974231531-c6227db76b6e', dog: '1543466835-00a7907e9de1', bird: 'Bobwhite Quail',
-      colors: [{ n: 'Bone / Navy rope', front: '#EDE6D6', bill: '#1F2B44', rope: '#EDE6D6' }, { n: 'Rust / Bone rope', front: '#9A5A2E', bill: '#9A5A2E', rope: '#EDE6D6' }] }
-  };
-  const BUILDER_STYLES = ['retriever', 'marsh', 'upland', 'blind', 'blaze', 'duckcamp'];
-
-  let uid = 0;
-  const shade = (hex, amt) => {
-    if (!hex.startsWith('#')) return hex;
-    const n = parseInt(hex.slice(1), 16);
-    const f = c => Math.max(0, Math.min(255, Math.round(c + amt * 255)));
-    return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map(v => v.toString(16).padStart(2, '0')).join('');
-  };
-
-  function hatSVG(key, ci = 0, dog, bird = '', opts = {}) {
-    const s = STYLES[key] || STYLES.retriever;
-    const c = s.colors[ci] || s.colors[0];
-    const id = 'h' + (++uid);
-    const isDad = s.kind === 'dad' || s.kind === 'cord';
-    const T = isDad ? 70 : 44;
-    const defs = [];
-    const paint = val => {
-      if (val && val.startsWith('camo:')) {
-        const p = CAMO[val.slice(5)];
-        const pid = id + 'cm' + defs.length;
-        defs.push(`<pattern id="${pid}" width="90" height="90" patternUnits="userSpaceOnUse"><rect width="90" height="90" fill="${p[0]}"/><path d="M5 12c12-8 26-2 30 8s-6 18-18 16S-4 22 5 12z" fill="${p[1]}"/><path d="M50 4c14-2 30 6 28 18s-18 10-26 4-14-20-2-22z" fill="${p[2]}"/><path d="M38 48c10-6 24 0 26 10s-10 22-22 18-16-22-4-28z" fill="${p[3]}"/><path d="M70 60c8-4 18 2 18 10s-10 12-16 8-8-14-2-18z" fill="${p[1]}"/><path d="M2 60c8-2 16 6 14 14s-14 10-18 2 0-14 4-16z" fill="${p[2]}"/></pattern>`);
-        return `url(#${pid})`;
-      }
-      return val;
-    };
-    const front = paint(c.front);
-    const bill = paint(c.bill || c.front);
-    let sides = front;
-    if (c.mesh) {
-      defs.push(`<pattern id="${id}m" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="${c.mesh}"/><circle cx="3" cy="3" r="1.55" fill="rgba(0,0,0,.32)"/></pattern>`);
-      sides = `url(#${id}m)`;
-    }
-    let frontFill = front;
-    if (s.kind === 'cord') {
-      defs.push(`<pattern id="${id}cd" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="10" fill="${c.front}"/><rect width="2.2" height="10" fill="rgba(0,0,0,.14)"/></pattern>`);
-      frontFill = sides = `url(#${id}cd)`;
-    }
-    const full = `M58,206 C56,${T + 66} 120,${T + 2} 200,${T} C280,${T + 2} 344,${T + 66} 342,206 Z`;
-    const fp = `M104,204 C102,${T + 74} 146,${T + 14} 200,${T + 12} C254,${T + 14} 298,${T + 74} 296,204 Z`;
-    const ph = isDad ? 80 : 92, pw = isDad ? 104 : 118;
-    const px = 200 - pw / 2, py = isDad ? 112 : 88;
-    const darkHex = (c.bill || c.front).startsWith('#') ? shade(c.bill || c.front, -0.12) : '#3a3326';
-    const btn = c.front.startsWith('#') ? shade(c.front, -0.08) : '#4A3F2A';
-    const b = (bird || '').toUpperCase().slice(0, 20);
-    const fs = b.length <= 9 ? 10 : Math.max(6.6, 10 - (b.length - 9) * 0.32);
-    const img = dog ? `<image href="${U(dog)}" x="${px}" y="${py}" width="${pw}" height="${ph}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}p)" style="filter:saturate(.92) contrast(1.06)"/>` : `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#E9DFCC"/><text x="200" y="${py + ph / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#8A826E" font-family="Archivo">YOUR DOG HERE</text>`;
-    const rope = c.rope ? `<path d="M76,213 C150,197 250,197 324,213" stroke="${c.rope}" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="M76,213 C150,197 250,197 324,213" stroke="rgba(0,0,0,.28)" stroke-width="7.5" fill="none" stroke-dasharray="2.5 4.5"/>` : '';
-    return `<svg class="hat-svg" viewBox="0 0 400 290" role="img" aria-label="${s.name}${bird ? ' with dog holding a ' + bird : ''}">
-<defs>${defs.join('')}
-<radialGradient id="${id}g" cx=".42" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient>
-<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".05"/><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
-<clipPath id="${id}p"><rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="10"/></clipPath>
-</defs>
-<ellipse cx="200" cy="268" rx="150" ry="13" fill="rgba(27,35,29,.16)"/>
-<path d="${full}" fill="${sides}"/>
-${c.mesh ? `<path d="${fp}" fill="${frontFill}"/>` : `<path d="M200,${T} L200,204" stroke="rgba(0,0,0,.14)" stroke-width="1.5"/><path d="M200,${T} C160,${T + 20} 132,${T + 70} 128,204 M200,${T} C240,${T + 20} 268,${T + 70} 272,204" stroke="rgba(0,0,0,.12)" stroke-width="1.5" fill="none"/>`}
-<path d="${full}" fill="url(#${id}g)"/>
-${c.mesh ? `<path d="${fp}" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="1.2" stroke-dasharray="3 3" transform="translate(0 2) scale(1)"/>` : ''}
-<circle cx="200" cy="${T + 2}" r="7.5" fill="${btn}"/><circle cx="200" cy="${T + 2}" r="7.5" fill="url(#${id}g)"/>
-<g class="patch">
-<rect x="${px - 6}" y="${py - 6}" width="${pw + 12}" height="${ph + 12}" rx="15" fill="#F3ECDD"/>
-<rect x="${px - 2.5}" y="${py - 2.5}" width="${pw + 5}" height="${ph + 5}" rx="12" fill="none" stroke="${darkHex}" stroke-width="1.2" stroke-dasharray="3 2.2"/>
-${img}
-${b ? `<rect x="${200 - 52}" y="${py + ph - 16}" width="104" height="20" rx="4" fill="#1B231D"/><text x="200" y="${py + ph - 2.2}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="${fs}" letter-spacing="1.1" fill="#F4EEE2"${b.length > 13 ? ' textLength="94" lengthAdjust="spacingAndGlyphs"' : ''}>${b.replace(/[<>&"]/g, '')}</text>` : ''}
-</g>
-<path d="M34,212 C120,184 280,184 366,212 C380,238 344,264 200,268 C56,264 20,238 34,212 Z" fill="${bill}"/>
-<path d="M34,212 C120,184 280,184 366,212 C380,238 344,264 200,268 C56,264 20,238 34,212 Z" fill="url(#${id}b)"/>
-<path d="M52,222 C140,200 260,200 348,222" stroke="rgba(0,0,0,.2)" stroke-width="1.1" fill="none" stroke-dasharray="3 3"/>
-<path d="M58,234 C140,214 260,214 342,234" stroke="rgba(0,0,0,.16)" stroke-width="1.1" fill="none" stroke-dasharray="3 3"/>
-${rope}
-</svg>`;
-  }
-
-  function renderStaticHats(root = document) {
-    $$('[data-hat]', root).forEach(el => {
-      el.innerHTML = hatSVG(el.dataset.hat, +el.dataset.color || 0, el.dataset.dog, el.dataset.bird);
-    });
-  }
+  $$('[data-img]').forEach(el => { const k = IMG[el.dataset.img]; if (k) { el.src = I(k); el.loading = 'lazy'; el.decoding = 'async'; } });
+  const patchImg = $('#patchImg'); if (patchImg) patchImg.src = I('dog-duck-sq');
 
   /* ---------------- announcement rotator ---------------- */
-  const msgs = $$('.announce__msgs span');
-  let mi = 0;
-  const showMsg = d => {
-    const cur = msgs[mi];
-    cur.classList.remove('is-on'); cur.classList.add('is-out');
-    setTimeout(() => cur.classList.remove('is-out'), 500);
-    mi = (mi + d + msgs.length) % msgs.length;
-    msgs[mi].classList.add('is-on');
-  };
+  const msgs = $$('.announce__msgs span'); let mi = 0;
+  const showMsg = d => { msgs[mi].classList.remove('is-on'); mi = (mi + d + msgs.length) % msgs.length; msgs[mi].classList.add('is-on'); };
   $$('.announce__arrow').forEach(b => b.addEventListener('click', () => showMsg(+b.dataset.dir)));
   setInterval(() => showMsg(1), 4500);
 
-  /* ---------------- header ---------------- */
+  /* ---------------- header + mobile nav ---------------- */
   const header = $('#header');
-  const sticky = $('#stickyCta');
-  addEventListener('scroll', () => {
+  const onScroll = () => {
     header.classList.toggle('is-scrolled', scrollY > 10);
-    const b = $('#build').getBoundingClientRect();
-    sticky.classList.toggle('is-on', scrollY > 700 && !(b.top < innerHeight && b.bottom > 0));
-  }, { passive: true });
+    $('#stickyCta')?.classList.toggle('is-on', scrollY > innerHeight * .9);
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const mnav = $('#mnav');
-  const toggleNav = open => { mnav.classList.toggle('is-open', open); mnav.setAttribute('aria-hidden', !open); };
-  $('#burger').addEventListener('click', () => toggleNav(true));
-  $('#mnavClose').addEventListener('click', () => toggleNav(false));
-  mnav.addEventListener('click', e => { if (e.target === mnav || e.target.tagName === 'A') toggleNav(false); });
-  addEventListener('keydown', e => {
-    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { const s = $('.search input'); if (s && s.offsetParent) { e.preventDefault(); s.focus(); } }
-    if (e.key === 'Escape') { closeCart(); toggleNav(false); }
-  });
+  const setNav = o => { mnav.classList.toggle('is-open', o); mnav.setAttribute('aria-hidden', !o); };
+  $('#burger').addEventListener('click', () => setNav(true));
+  $('#mnavClose').addEventListener('click', () => setNav(false));
+  mnav.addEventListener('click', e => { if (e.target === mnav || e.target.closest('a')) setNav(false); });
+  addEventListener('keydown', e => { if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('.search input')?.focus(); } });
 
-  /* ---------------- hero ---------------- */
-  const hero = $('#hero');
-  const slides = $$('.slide', hero);
-  const dots = $$('.hdot', hero);
-  const FEATURE = [
-    { style: 'retriever', color: 0, dog: '1544568100-847a948585b9', bird: 'Mallard' },
-    { style: 'marsh', color: 1, dog: '1530281700549-e82e7bf110d6', bird: 'Teal' },
-    { style: 'duckcamp', color: 0, dog: '1558929996-da64ba858215', bird: 'Pheasant' }
+  /* ---------------- hero slider ---------------- */
+  const FEATS = [
+    [ico('<rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/>'), 'Any phone photo', 'We check it before we draw'],
+    [ico('<path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16z"/><path d="M13 7l4 4"/>'), 'Name the bird', 'Drawn right in their mouth'],
+    [ico('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>'), 'Free proof', 'Approve before we print']
   ];
-  let hi = 0, htimer;
-  const DUR = 6500;
-  hero.style.setProperty('--dur', DUR + 'ms');
-  function setFeature(i) {
-    const f = FEATURE[i], card = $('#featureCard');
-    card.classList.add('is-swap');
-    setTimeout(() => {
-      $('#featureHat').innerHTML = hatSVG(f.style, f.color, f.dog, f.bird);
-      $('#featureName').textContent = STYLES[f.style].name;
-      $('#featurePrice').textContent = money(STYLES[f.style].price);
-      card.classList.remove('is-swap');
-    }, 250);
-  }
-  function goSlide(i) {
-    slides[hi].classList.remove('is-active'); dots[hi].classList.remove('is-active');
-    hi = (i + slides.length) % slides.length;
-    slides[hi].classList.add('is-active');
-    void dots[hi].offsetWidth;
-    dots[hi].classList.add('is-active');
-    setFeature(hi);
-    clearTimeout(htimer); htimer = setTimeout(() => goSlide(hi + 1), DUR);
-  }
+  const SLIDES = [
+    { img: 'hero-1', pos: '60% 40%', eb: 'Custom hats for hunting-dog people', t: 'Your good boy. <em>On your hat.</em>', s: 'Upload a photo of your hunting dog, tell us the bird, and our artists put them on the hat you choose.' },
+    { img: 'hero-2', pos: '70% 40%', eb: 'Waterfowl season is here', t: 'Every retrieve <em>deserves a hat.</em>', s: 'Mallard, pintail, honker or teal. Name the bird and we draw it in your dog\'s mouth, feather for feather.' },
+    { img: 'hero-3', pos: '62% 55%', eb: 'Drawn by real artists', t: 'From the marsh <em>to the brim.</em>', s: 'Not a filter, not a breed stock image. Your dog\'s face, markings and grey muzzle, on a hat built for the field.' }
+  ];
+  const slidesEl = $('#heroSlides'), dotsEl = $('#heroDots'), DUR = 6500;
+  slidesEl.innerHTML = SLIDES.map((s, i) => `
+    <div class="slide${i ? '' : ' is-active'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${SLIDES.length}">
+      <div class="slide__bg" style="background-image:url(${I(s.img)});background-position:${s.pos}"></div>
+      <div class="wrap slide__in">
+        <p class="eyebrow"><span class="eyebrow__dot"></span>${s.eb}</p>
+        <h${i ? 2 : 1} class="slide__title">${s.t}</h${i ? 2 : 1}>
+        <p class="slide__sub">${s.s}</p>
+        <div class="slide__ctas">
+          <a href="#shop" class="btn btn--sky">Put my dog on a hat ${ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}</a>
+          <a href="#how" class="btn btn--ghost">See how it works</a>
+        </div>
+        <div class="hero-feats">${FEATS.map(f => `<div class="hero-feat"><span class="hero-feat__ic">${f[0]}</span><p><b>${f[1]}</b>${f[2]}</p></div>`).join('')}</div>
+      </div>
+    </div>`).join('');
+  dotsEl.style.setProperty('--dur', DUR + 'ms');
+  dotsEl.innerHTML = SLIDES.map((_, i) => `<button class="hdot${i ? '' : ' is-active'}" role="tab" aria-label="Slide ${i + 1}"><svg viewBox="0 0 44 44"><circle class="hdot__track" cx="22" cy="22" r="20" fill="none"/><circle class="hdot__ring" cx="22" cy="22" r="20" fill="none"/></svg>0${i + 1}</button>`).join('');
+  const slides = $$('.slide', slidesEl), dots = $$('.hdot', dotsEl);
+  let cur = 0, timer;
+  const goSlide = n => {
+    slides[cur].classList.remove('is-active'); dots[cur].classList.remove('is-active');
+    cur = (n + slides.length) % slides.length;
+    slides[cur].classList.add('is-active');
+    void dots[cur].offsetWidth; dots[cur].classList.add('is-active');
+    clearTimeout(timer); timer = setTimeout(() => goSlide(cur + 1), DUR);
+  };
   dots.forEach((d, i) => d.addEventListener('click', () => goSlide(i)));
-  $('#featurePlus').addEventListener('click', e => {
-    e.preventDefault();
-    const f = FEATURE[hi];
-    setBuilder({ style: f.style, color: f.color, dog: f.dog, bird: f.bird });
-    $('#build').scrollIntoView({ behavior: 'smooth' });
-  });
+  timer = setTimeout(() => goSlide(1), DUR);
   let tx = null;
-  hero.addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
-  hero.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) goSlide(hi + (dx < 0 ? 1 : -1)); tx = null; });
-  $('#featureHat').innerHTML = hatSVG('retriever', 0, FEATURE[0].dog, 'Mallard');
-  htimer = setTimeout(() => goSlide(1), DUR);
+  slidesEl.addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+  slidesEl.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) goSlide(cur + (dx < 0 ? 1 : -1)); tx = null; });
 
-  /* ---------------- builder ---------------- */
-  const B = { style: 'retriever', color: 0, dog: '1518717758536-85ae29035b6d', bird: 'Mallard', name: '', uploaded: false };
-  const birdIn = $('#birdIn'), nameIn = $('#nameIn');
-  const styleOpts = $('#styleOpts');
-  styleOpts.innerHTML = BUILDER_STYLES.map(k => `<button type="button" class="style-opt" data-s="${k}"><div class="style-opt__hat">${hatSVG(k, 0)}</div><b>${STYLES[k].short}</b><span>${money(STYLES[k].price)}</span></button>`).join('');
-  function renderColors() {
-    const s = STYLES[B.style];
-    $('#colorOpts').innerHTML = s.colors.map((c, i) => swatch(c, i, i === B.color)).join('');
-    $('#colorName').textContent = s.colors[B.color].n;
-  }
-  function swatch(c, i, on) {
-    const col = v => v && v.startsWith('camo:') ? CAMO[v.slice(5)][0] : v;
-    const a = col(c.front), bb = col(c.rope || c.mesh || c.bill || c.front);
-    return `<button type="button" class="sw${on ? ' is-on' : ''}" data-i="${i}" style="--a:${a};--b:${bb}" aria-label="${c.n}" title="${c.n}"></button>`;
-  }
-  function renderPreview(pop) {
-    const ph = $('#previewHat');
-    ph.innerHTML = hatSVG(B.style, B.color, B.dog, B.bird || 'Your bird');
-    if (pop) { ph.classList.remove('is-pop'); void ph.offsetWidth; ph.classList.add('is-pop'); }
-    $('#tagBirdTxt').textContent = B.bird || '...';
-    $('#buildPrice').textContent = money(STYLES[B.style].price);
-    $$('.style-opt').forEach(b => b.classList.toggle('is-on', b.dataset.s === B.style));
-    const steps = $$('.step');
-    steps[0].classList.toggle('is-done', !!B.dog);
-    steps[1].classList.toggle('is-done', !!B.bird.trim());
-    steps[2].classList.add('is-done');
-    steps[3].classList.toggle('is-done', !!B.name);
-  }
-  function counter(inp, out, max) { out.textContent = `${inp.value.length}/${max}`; out.classList.toggle('is-max', inp.value.length >= max); }
-  function setBuilder(o) {
-    if (o.style && STYLES[o.style]) {
-      if (!BUILDER_STYLES.includes(o.style)) { BUILDER_STYLES.push(o.style); styleOpts.insertAdjacentHTML('beforeend', `<button type="button" class="style-opt" data-s="${o.style}"><div class="style-opt__hat">${hatSVG(o.style, 0)}</div><b>${STYLES[o.style].short}</b><span>${money(STYLES[o.style].price)}</span></button>`); }
-      B.style = o.style; B.color = o.color || 0;
-    }
-    if (o.dog && !B.uploaded) { B.dog = o.dog; $$('.sample').forEach(s => s.classList.toggle('is-on', s.dataset.dog === o.dog)); }
-    if (o.bird) { B.bird = o.bird; birdIn.value = o.bird; counter(birdIn, $('#birdCount'), 20); }
-    renderColors(); renderPreview(true);
-  }
-  styleOpts.addEventListener('click', e => { const b = e.target.closest('.style-opt'); if (!b) return; B.style = b.dataset.s; B.color = 0; renderColors(); renderPreview(true); });
-  $('#colorOpts').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; B.color = +b.dataset.i; renderColors(); renderPreview(true); });
-  birdIn.addEventListener('input', () => { B.bird = birdIn.value; counter(birdIn, $('#birdCount'), 20); $$('#birdChips button').forEach(c => c.classList.toggle('is-on', c.textContent === birdIn.value)); renderPreview(); });
-  nameIn.addEventListener('input', () => { B.name = nameIn.value.trim(); counter(nameIn, $('#nameCount'), 12); renderPreview(); });
-  $('#birdChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; birdIn.value = b.textContent; birdIn.dispatchEvent(new Event('input')); renderPreview(true); });
-  $$('.sample').forEach(s => s.addEventListener('click', () => {
-    B.dog = s.dataset.dog; B.uploaded = false;
-    $$('.sample').forEach(x => x.classList.toggle('is-on', x === s));
-    $('#drop').classList.remove('has-file');
-    renderPreview(true);
-  }));
-  const drop = $('#drop'), fileIn = $('#fileIn');
-  function takeFile(f) {
-    if (!f || !f.type.startsWith('image/')) { toast('Please choose an image file'); return; }
-    const url = URL.createObjectURL(f);
-    B.dog = url; B.uploaded = true;
-    $('#dropThumb').src = url; drop.classList.add('has-file');
-    $('.drop__txt strong').textContent = 'Looking good! ' + (f.name.length > 22 ? f.name.slice(0, 20) + '…' : f.name);
-    $$('.sample').forEach(x => x.classList.remove('is-on'));
-    renderPreview(true);
-    toast('Photo added. That\'s a good boy 🐾');
-  }
-  fileIn.addEventListener('change', () => takeFile(fileIn.files[0]));
-  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('is-over'); }));
-  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('is-over'); }));
-  drop.addEventListener('drop', e => takeFile(e.dataTransfer.files[0]));
-  $('#builderForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const err = $('#formErr');
-    if (!B.bird.trim()) { err.textContent = 'Tell us which bird your dog is holding.'; birdIn.focus(); birdIn.closest('.step').classList.add('shake'); setTimeout(() => birdIn.closest('.step').classList.remove('shake'), 500); return; }
-    err.textContent = '';
-    addHat({ style: B.style, color: B.color, dog: B.dog, bird: B.bird.trim(), name: B.name, uploaded: B.uploaded });
-  });
-  renderColors(); renderPreview();
-
-  /* ---------------- products ---------------- */
-  const PRODUCT_ORDER = ['retriever', 'marsh', 'blind', 'duckcamp', 'flyway', 'upland', 'blaze', 'timberline'];
-  const prodWrap = $('#products');
-  prodWrap.innerHTML = PRODUCT_ORDER.map(k => {
-    const s = STYLES[k];
-    return `<article class="pcard rv" data-cat="${s.cat}" data-k="${k}" data-c="0">
+  /* ---------------- products (real hat photos) ---------------- */
+  const PRODUCTS = [
+    { id: 'retriever', name: 'The Retriever Snapback', price: 42, cat: 'trucker', badge: 'Best seller', sky: true, rating: 4.9, reviews: 812,
+      colors: [['Navy', 'hats/retriever-navy', '#2E3B5C', '#2E3B5C'], ['Heather Grey', 'hats/retriever-heather', '#9A9A98', '#55575A'], ['Forest', 'hats/retriever-forest', '#2F5A3B', '#2B3A2E'], ['Charcoal', 'hats/retriever-black', '#3E3E40', '#232325']] },
+    { id: 'upland', name: 'The Upland Snapback', price: 42, cat: 'trucker', badge: 'New colors', rating: 4.9, reviews: 344,
+      colors: [['Heather Grey', 'hats/upland-heather', '#9A9A98', '#55575A'], ['Forest', 'hats/upland-forest', '#2F5A3B', '#2B3A2E'], ['Charcoal', 'hats/upland-black', '#3E3E40', '#232325']] },
+    { id: 'marsh', name: 'The Marsh Washed Dad Cap', price: 38, cat: 'classic', badge: 'Gift pick', rating: 4.8, reviews: 291,
+      colors: [['Washed Charcoal', 'hats/marsh-charcoal', '#4C4C4E', '#6A6A6C']] },
+    { id: 'flyway', name: 'The Flyway Foam Trucker', price: 36, cat: 'trucker', rating: 4.8, reviews: 233,
+      colors: [['Bright White', 'hats/flyway-white', '#FFFFFF', '#E9E9E9']] }
+  ];
+  const byId = id => PRODUCTS.find(p => p.id === id);
+  const prodEl = $('#products');
+  prodEl.innerHTML = PRODUCTS.map(p => `
+    <article class="pcard rv" data-id="${p.id}" data-cat="${p.cat}">
       <div class="pcard__media">
-        ${s.badge ? `<span class="pcard__badge${s.badge === 'Best seller' ? ' pcard__badge--blaze' : ''}">${s.badge}</span>` : ''}
-        <div class="pcard__hat">${hatSVG(k, 0, s.dog, s.bird)}</div>
-        <div class="pcard__life"><img src="https://images.unsplash.com/photo-${s.life}?auto=format&fit=crop&w=700&h=740&q=75" alt="" loading="lazy"></div>
-        <button class="pcard__quick" type="button">Personalize<span class="hide-xs"> with my dog</span> →</button>
+        ${p.badge ? `<span class="pcard__badge${p.sky ? ' pcard__badge--sky' : ''}">${p.badge}</span>` : ''}
+        <button class="pcard__fav" aria-label="Save ${p.name}">${ico('<path d="M12 20l-7-7a4.5 4.5 0 016.4-6.4L12 7l.6-.6A4.5 4.5 0 0119 13z"/>')}</button>
+        <img class="pcard__img" src="${I(p.colors[0][1])}" alt="${p.name} in ${p.colors[0][0]} with a custom dog patch" loading="lazy">
+        <button class="pcard__quick">Personalize · ${money(p.price)}</button>
       </div>
       <div class="pcard__body">
-        <p class="pcard__rating"><span class="stars">★★★★★</span> ${s.rating.toFixed(1)} (${s.reviews})</p>
-        <h3 class="pcard__name">${s.name}</h3>
-        <div class="pcard__row"><span class="pcard__price">${money(s.price)}</span><div class="pcard__sws">${s.colors.map((c, i) => swatch(c, i, i === 0)).join('')}</div></div>
+        <p class="pcard__rating"><span class="stars">★★★★★</span> ${p.rating} (${p.reviews})</p>
+        <h3 class="pcard__name">${p.name}</h3>
+        <p class="pcard__color">${p.colors.length > 1 ? p.colors.length + ' colors · ' : ''}<span>${p.colors[0][0]}</span></p>
+        <div class="pcard__row">
+          <span class="pcard__price">${money(p.price)}</span>
+          <div class="pcard__sws">${p.colors.map((c, i) => `<button class="sw${i ? '' : ' is-on'}" style="--a:${c[2]};--b:${c[3]}" data-i="${i}" aria-label="${c[0]}" title="${c[0]}"></button>`).join('')}</div>
+        </div>
       </div>
-    </article>`;
-  }).join('');
-  prodWrap.addEventListener('click', e => {
+    </article>`).join('');
+  PRODUCTS.forEach(p => p.colors.slice(1).forEach(c => { const im = new Image(); im.src = I(c[1]); }));
+  prodEl.addEventListener('click', e => {
     const card = e.target.closest('.pcard'); if (!card) return;
-    const k = card.dataset.k, s = STYLES[k];
+    const p = byId(card.dataset.id);
     const sw = e.target.closest('.sw');
     if (sw) {
-      card.dataset.c = sw.dataset.i;
-      $$('.sw', card).forEach(x => x.classList.toggle('is-on', x === sw));
-      $('.pcard__hat', card).innerHTML = hatSVG(k, +sw.dataset.i, s.dog, s.bird);
+      const i = +sw.dataset.i, img = $('.pcard__img', card);
+      if (+(card.dataset.ci || 0) === i) return;
+      $$('.sw', card).forEach(s => s.classList.toggle('is-on', s === sw));
+      card.dataset.ci = i;
+      $('.pcard__color span', card).textContent = p.colors[i][0];
+      img.classList.add('is-swap');
+      setTimeout(() => { img.onload = () => img.classList.remove('is-swap'); img.src = I(p.colors[i][1]); img.alt = `${p.name} in ${p.colors[i][0]} with a custom dog patch`; }, 180);
       return;
     }
-    if (e.target.closest('.pcard__quick')) {
-      setBuilder({ style: k, color: +card.dataset.c });
-      $('#build').scrollIntoView({ behavior: 'smooth' });
-      toast(`${s.name} selected. Now add your dog.`);
-    }
+    const fav = e.target.closest('.pcard__fav');
+    if (fav) { fav.classList.toggle('is-on'); toast(fav.classList.contains('is-on') ? 'Saved to your wishlist' : 'Removed from wishlist'); return; }
+    if (e.target.closest('.pcard__quick')) addToCart(p.id, +(card.dataset.ci || 0));
   });
-  $('#filters').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    $$('#filters button').forEach(x => x.classList.toggle('is-on', x === b));
-    $$('.pcard').forEach(c => c.classList.toggle('is-hidden', b.dataset.f !== 'all' && c.dataset.cat !== b.dataset.f));
-  });
-
-  /* ---------------- birds ---------------- */
-  const BIRDS = {
-    water: [['Mallard', 'Most popular'], ['Wood Duck', 'Colorful drake'], ['Green-winged Teal', 'Early season'], ['Northern Pintail', 'Sprig'], ['Canada Goose', 'Honker'], ['Canvasback', 'The king'], ['Snow Goose', 'Spring flocks'], ['Gadwall', 'Gray duck']],
-    upland: [['Ring-necked Pheasant', 'Rooster'], ['Bobwhite Quail', 'Southern classic'], ['Ruffed Grouse', 'Woods king'], ['Chukar', 'Hillside'], ['Sharp-tailed Grouse', 'Prairie'], ['Woodcock', 'Timberdoodle'], ['Hungarian Partridge', 'Huns'], ['Prairie Chicken', 'Grassland']],
-    other: [['Wild Turkey', 'Spring gobbler'], ['Mourning Dove', 'Opening day'], ['Training Bumper', 'For pups in training'], ['Tennis Ball', 'Off-duty hero'], ['Shed Antler', 'Shed-hunting dogs'], ['Rubber Chicken', 'For the goofballs']]
+  const setFilter = f => {
+    $$('#filters button').forEach(b => b.classList.toggle('is-on', b.dataset.f === f));
+    $$('.pcard', prodEl).forEach(c => c.classList.toggle('is-hidden', f !== 'all' && c.dataset.cat !== f));
   };
-  const birdList = $('#birdList');
-  const renderBirds = t => birdList.innerHTML = BIRDS[t].map(([n, d], i) => `<li style="animation-delay:${i * 40}ms"><div><span>${n}</span><br><small>${d}</small></div><button type="button" data-b="${n}">Use this →</button></li>`).join('');
-  renderBirds('water');
-  $$('.bird-tabs button').forEach(b => b.addEventListener('click', () => { $$('.bird-tabs button').forEach(x => x.classList.toggle('is-on', x === b)); renderBirds(b.dataset.t); }));
-  birdList.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setBuilder({ bird: b.dataset.b.slice(0, 20) }); $('#build').scrollIntoView({ behavior: 'smooth' }); toast(`${b.dataset.b} it is. Now add your dog.`); });
+  $('#filters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setFilter(b.dataset.f); });
+  $$('[data-filter]').forEach(a => a.addEventListener('click', () => setFilter(a.dataset.filter)));
+
+  /* ---------------- how it works stepper ---------------- */
+  const hsteps = $$('.hstep'), scenes = $$('.scene'), HDUR = 5200;
+  const chip = $('#stageChip'), typeT = $('#typeTarget'), typeC = $('#typeCount');
+  const mockHats = $('#mockHats');
+  mockHats.innerHTML = [['hats/retriever-navy', 'Snapback'], ['hats/flyway-white', 'Trucker'], ['hats/marsh-charcoal', 'Dad cap']].map((h, i) => `<div class="mock__hat${i ? '' : ' on'}"><img src="${I(h[0])}" alt="" loading="lazy"><span>${h[1]}</span></div>`).join('');
+  let hs = 0, htimer, typer, hatT;
+  const typeBird = () => {
+    clearInterval(typer); const word = 'Drake Mallard'; let n = 0;
+    typeT.textContent = ''; typeC.textContent = '0/20';
+    typer = setInterval(() => { n++; typeT.textContent = word.slice(0, n); typeC.textContent = n + '/20'; if (n >= word.length) clearInterval(typer); }, 110);
+  };
+  const cycleHats = () => { clearInterval(hatT); let k = 0; const hh = $$('.mock__hat', mockHats); hh.forEach((h, j) => h.classList.toggle('on', !j)); hatT = setInterval(() => { hh[k].classList.remove('on'); k = (k + 1) % hh.length; hh[k].classList.add('on'); }, 1300); };
+  const goStep = n => {
+    hs = n;
+    hsteps.forEach((b, i) => { b.classList.remove('is-on'); if (i === n) { void b.offsetWidth; b.classList.add('is-on'); } });
+    scenes.forEach((s, i) => s.classList.toggle('is-on', i === n));
+    chip.textContent = `Step ${n + 1} of 4`;
+    if (n === 1) typeBird();
+    if (n === 2) cycleHats(); else clearInterval(hatT);
+    clearTimeout(htimer); htimer = setTimeout(() => goStep((hs + 1) % 4), HDUR);
+  };
+  $('#hsteps').style.setProperty('--hdur', HDUR + 'ms');
+  hsteps.forEach((b, i) => b.addEventListener('click', () => goStep(i)));
+  const howObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { goStep(0); howObs.disconnect(); } }), { threshold: .35 });
+  howObs.observe($('#how'));
+
+  /* ---------------- pick the bird ---------------- */
+  const BIRDS = {
+    water: [['Drake Mallard', 'bird-mallard', 'Greenhead'], ['Wood Duck', 'bird-wood-duck', 'Woodie'], ['Green-winged Teal', 'bird-teal', 'Teal'], ['Northern Pintail', 'bird-pintail', 'Sprig']],
+    upland: [['Ring-necked Pheasant', 'bird-pheasant', 'Rooster'], ['Bobwhite Quail', 'bird-quail', 'Bobwhite'], ['Ruffed Grouse', 'bird-grouse', 'Grouse'], ['American Woodcock', 'bird-woodcock', 'Timberdoodle']],
+    other: [['Canada Goose', 'bird-goose', 'Honker'], ['Wild Turkey', 'bird-turkey', 'Gobbler'], ['Mourning Dove', 'bird-dove', 'Dove']]
+  };
+  const birdGrid = $('#birdGrid'), refImg = $('#refImg'), refName = $('#refName'), capName = $('#birdCapName'), patchTxt = $('#patchTxt');
+  const swap = document.createElement('div');
+  swap.className = 'bird-art__swap';
+  swap.innerHTML = `<img src="${I('bird-mallard')}" alt=""><span>Your bird,<br>drawn in</span>`;
+  $('#birdFrame').appendChild(swap);
+  let birdTab = 'water', chosen = 'Drake Mallard';
+  const short = n => n.replace(/^(Drake|Northern|Ring-necked|American|Green-winged|Bobwhite|Ruffed|Wild|Mourning|Canada) /, '').toUpperCase();
+  const setBird = (name, img) => {
+    chosen = name;
+    capName.innerHTML = `<em></em>`; $('em', capName).textContent = name;
+    refName.textContent = name;
+    patchTxt.textContent = 'MOOSE · ' + short(name);
+    if (img) {
+      refImg.src = I(img); refImg.alt = name;
+      const s = $('img', swap); swap.classList.remove('is-pop'); void swap.offsetWidth; swap.classList.add('is-pop'); s.src = I(img); s.alt = name;
+    }
+    $$('.bcard', birdGrid).forEach(c => c.classList.toggle('is-on', c.dataset.name === name));
+  };
+  const renderBirds = () => {
+    birdGrid.innerHTML = BIRDS[birdTab].map((b, i) => `<button class="bcard${b[0] === chosen ? ' is-on' : ''}" data-name="${b[0]}" data-img="${b[1]}" style="animation-delay:${i * 60}ms"><img src="${I(b[1])}" alt="${b[0]}" loading="lazy"><span>${b[0]}<small>"${b[2]}"</small></span></button>`).join('')
+      + (BIRDS[birdTab].length < 4 ? `<button class="bcard bcard--own" data-own="1" style="animation-delay:180ms"><b>Aa</b><span>Something else?<small>Type any bird below</small></span></button>` : '');
+  };
+  renderBirds();
+  $('#birdTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; birdTab = b.dataset.t; $$('#birdTabs button').forEach(x => x.classList.toggle('is-on', x === b)); renderBirds(); });
+  $$('[data-tab]').forEach(a => a.addEventListener('click', () => $(`#birdTabs [data-t="${a.dataset.tab}"]`).click()));
+  birdGrid.addEventListener('click', e => {
+    const c = e.target.closest('.bcard'); if (!c) return;
+    if (c.dataset.own) { $('#birdIn').focus(); return; }
+    setBird(c.dataset.name, c.dataset.img);
+  });
+  const birdIn = $('#birdIn'), birdCount = $('#birdCount');
+  birdIn.addEventListener('input', () => {
+    const v = birdIn.value.trim(); birdCount.textContent = birdIn.value.length + '/20';
+    birdCount.classList.toggle('is-max', birdIn.value.length >= 20);
+    if (v) setBird(v.replace(/\b\w/g, m => m.toUpperCase()));
+  });
+  $('#birdGo').addEventListener('click', () => toast(`Got it: ${chosen}. Now pick your hat.`));
 
   /* ---------------- reviews ---------------- */
   const REVIEWS = [
-    ['1518717758536-85ae29035b6d', 'Moose · Chocolate Lab', 'Guys at camp lost it', 'Uploaded a blurry photo from the blind and the artwork still nailed his gray muzzle. Every guy at duck camp ordered one.', 'Travis R.', 'Stuttgart, AR'],
-    ['1544568100-847a948585b9', 'Penny · Toller', 'Perfect gift for my husband', 'The proof came back in a day and they even fixed her white blaze when I asked. He hasn\'t taken it off since Christmas.', 'Kelsey M.', 'Bismarck, ND'],
-    ['1559190394-df5a28aab5c5', 'Duke · English Setter', 'Better than I imagined', 'Asked for a ruffed grouse and they drew the fan tail perfectly. Quality hat too, a proper structured trucker.', 'Ben H.', 'Grand Rapids, MN'],
-    ['1592754862816-1a21a4ea2281', 'Sadie · Yellow Lab', 'Honoring our old girl', 'We lost Sadie last fall. Seeing her with a mallard on my hat every morning means more than I can put in a review.', 'Chris D.', 'Easton, MD'],
-    ['1587300003388-59208cc962cb', 'Ranger · Aussie', 'Pheasant opener ready', 'Ordered the blaze cap for opener. Visible, comfortable, and everyone asks about the dog on it.', 'Matt K.', 'Mitchell, SD'],
-    ['1612774412771-005ed8e861d2', 'Goldie · Golden', 'Ordered three more', 'One for me, my dad and my brother, all with Goldie holding a different bird. The 15% pack deal made it easy.', 'Josh P.', 'Bozeman, MT'],
-    ['1503256207526-0d5d80fa2f47', 'Jet · Border Collie mix', 'Tennis ball version', 'Not a bird dog but she retrieves everything. Typed "Tennis Ball" and it\'s now my favorite hat.', 'Amanda L.', 'Boise, ID'],
-    ['1543466835-00a7907e9de1', 'Copper · Beagle', 'Fast and friendly', 'Proof was quick, the shipping was quick, and customer service answered on a Sunday. Highly recommend.', 'Wade S.', 'Athens, GA']
+    ['rv-1', 'upland', 'Whole family wears them now', 'Bought one for opening day and ended up ordering three more for the kids. They got Pepper\'s white chest blaze perfect.', 'Dana K.', 'Brookings, SD', ['Springer', 'Pheasant']],
+    ['rv-2', 'upland', 'Looks exactly like Ruby', 'I sent a so-so photo from the truck. The proof came back in a day and they even caught her orange collar. Unreal.', 'Matt H.', 'Ames, IA', ['Lab mix', 'Bobwhite']],
+    ['rv-3', 'gift', 'Best gift I\'ve given my husband', 'Surprised him with his old setter holding a rooster. He wore it out of the box and hasn\'t taken it off.', 'Kelsey W.', 'Bismarck, ND', ['Setter', 'Pheasant']],
+    ['rv-4', 'upland', 'Two hats, two birds, one dog', 'Ordered one with a pheasant and one with a sharptail. The pack deal made the second one a no-brainer.', 'Jason P.', 'Burns, OR', ['GSP', 'Sharptail']],
+    ['rv-5', 'water', 'Duck camp approved', 'Every guy in the blind asked about it. The wood duck in Tuck\'s mouth looks better than the real one we shot.', 'Amber L.', 'Stuttgart, AR', ['Chessie', 'Wood duck']],
+    ['rv-6', 'water', 'Quality is the real deal', 'Not a cheap print. The patch is stitched on clean and the snapback held up to a full season of sleet.', 'Ben T.', 'Grand Forks, ND', ['Black Lab', 'Mallard']],
+    ['rv-7', 'water', 'They drew my brant!', 'Typed "Brant" in the bird box not expecting much. The artist nailed the white neck ring. Bucket-list bird, now on my hat.', 'Ray M.', 'Tillamook, OR', ['Lab', 'Brant']],
+    ['rv-8', 'gift', 'Got one for my turkey-hunting dad', 'Dad\'s old hound holding a gobbler. He teared up. Shipping was fast and the gift box was a nice touch.', 'Sierra B.', 'Abilene, TX', ['Hound', 'Turkey']]
   ];
-  $('#revTrack').innerHTML = REVIEWS.map(r => `<article class="rev rv"><div class="rev__img"><img src="https://images.unsplash.com/photo-${r[0]}?auto=format&fit=crop&w=640&h=520&q=75" alt="${r[1]}" loading="lazy"><span class="rev__dog">🐾 ${r[1]}</span></div><div class="rev__body"><span class="stars">★★★★★</span><h4>${r[2]}</h4><p>${r[3]}</p><div class="rev__who">${r[4]} · ${r[5]}<span>✓ Verified</span></div></div></article>`).join('');
-  const rt = $('#revTrack');
-  const step = () => rt.querySelector('.rev').offsetWidth + 22;
-  $('#revNext').addEventListener('click', () => rt.scrollBy({ left: step(), behavior: 'smooth' }));
-  $('#revPrev').addEventListener('click', () => rt.scrollBy({ left: -step(), behavior: 'smooth' }));
+  const rvTrack = $('#rvTrack');
+  const renderRv = f => {
+    rvTrack.innerHTML = REVIEWS.filter(r => f === 'all' || r[1] === f).map((r, i) => `
+      <article class="rcard" style="animation-delay:${i * 70}ms">
+        <div class="rcard__img"><img src="${I(r[0])}" alt="Customer photo from ${r[5]}" loading="lazy"><span class="rcard__verified">✓ Verified buyer</span></div>
+        <div class="rcard__body">
+          <span class="stars">★★★★★</span>
+          <h4>${r[2]}</h4>
+          <p>${r[3]}</p>
+          <div class="rcard__meta">${r[6].map(m => `<span>${m}</span>`).join('')}</div>
+          <div class="rcard__who"><span>${r[4]}</span><small>${r[5]}</small></div>
+        </div>
+      </article>`).join('');
+    rvTrack.scrollLeft = 0;
+  };
+  renderRv('all');
+  $('#rvFilters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#rvFilters button').forEach(x => x.classList.toggle('is-on', x === b)); renderRv(b.dataset.f); });
+  const rvStep = d => { const c = $('.rcard', rvTrack); rvTrack.scrollBy({ left: d * ((c?.offsetWidth || 300) + 22), behavior: 'smooth' }); };
+  $('#rvPrev').addEventListener('click', () => rvStep(-1));
+  $('#rvNext').addEventListener('click', () => rvStep(1));
 
-  /* ---------------- ugc ---------------- */
-  const UGC = [['1530281700549-e82e7bf110d6', '@marsh.mutt'], ['1558929996-da64ba858215', '@springer.sisters'], ['1518717758536-85ae29035b6d', '@moose.the.lab'], ['1544568100-847a948585b9', '@penny.retrieves'], ['1612774412771-005ed8e861d2', '@goldie.outdoors'], ['1587300003388-59208cc962cb', '@ranger.ranch'], ['1592754862816-1a21a4ea2281', '@sadie.forever'], ['1559190394-df5a28aab5c5', '@duke.setter']];
-  const ugcHtml = UGC.map(u => `<div class="ugc__item"><img src="https://images.unsplash.com/photo-${u[0]}?auto=format&fit=crop&w=500&h=620&q=70" alt="" loading="lazy"><span>${u[1]}</span></div>`).join('');
-  $('#ugcTrack').innerHTML = ugcHtml + ugcHtml;
+  /* ---------------- social bento ---------------- */
+  const IG = ico('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/>');
+  const TILES = [
+    ['so-2', 'tall', '@dakota.springers', 'First snow, first flush of the year', '2.4k', '86'],
+    ['so-6', 'wide', '@marshrat_mike', 'Opening morning with Tuck. Limit by 8.', '3.1k', '142'],
+    ['so-3', '', '@hazel.the.chessie', 'Hazel waiting on the next flight', '1.8k', '64'],
+    ['so-4', '', '@drakeseason', 'Blind dog mode: activated', '4.6k', '210'],
+    ['so-9', '', '@bayou.retrievers', 'Scouting new water before the opener', '1.2k', '38'],
+    ['so-10', 'wide', '@greenhead_gang', 'Two hunters, one very proud Lab', '2.9k', '97'],
+    ['so-8', '', '@sawgrass.crew', 'Swamp days with the crew', '980', '31'],
+    ['so-7', '', '@prairie.pointers', 'Following the dog, like always', '1.5k', '49'],
+    ['so-5', '', '@coldfront.labs', 'Last light, one more flight', '2.2k', '71'],
+    ['so-11', '', '@timber.and.teal', 'Flooded timber, happy dog', '1.7k', '55']
+  ];
+  $('#bento').innerHTML = `
+    <div class="profile">
+      <span class="profile__av"><svg viewBox="0 0 48 48"><use href="#gbMark"/></svg></span>
+      <h3>Good Boy Hunter Co.</h3>
+      <p class="profile__handle">@goodboyhunterco</p>
+      <div class="profile__stats"><div><b>48.2k</b><span>Followers</span></div><div><b>1,960</b><span>Posts</span></div><div><b>11k</b><span>Tagged</span></div></div>
+      <p>Post your dog in the field and tag us. Every month we pick a Dog of the Month and send a free hat.</p>
+      <a href="#social" class="btn btn--light">Follow us</a>
+    </div>` + TILES.map(t => `
+    <a href="#social" class="tile${t[1] ? ' tile--' + t[1] : ''}">
+      <img src="${I(t[0])}" alt="${t[3]}" loading="lazy">
+      <span class="tile__ig">${IG}</span>
+      <div class="tile__ov"><b>${t[2]}</b><p>${t[3]}</p><span><i>♥ ${t[4]}</i><i>💬 ${t[5]}</i></span></div>
+    </a>`).join('');
 
-  /* ---------------- countdown ---------------- */
-  const cutoff = new Date(2026, 11, 12, 23, 59, 59);
-  function tick() {
-    let d = Math.max(0, cutoff - new Date());
-    const days = Math.floor(d / 864e5); d -= days * 864e5;
-    const h = Math.floor(d / 36e5); d -= h * 36e5;
-    const m = Math.floor(d / 6e4); const s = Math.floor((d - m * 6e4) / 1000);
-    const set = (u, v) => $(`[data-u="${u}"]`).textContent = String(v).padStart(2, '0');
-    set('d', days); set('h', h); set('m', m); set('s', s);
-    $('#cutoff').textContent = days > 0 ? `${days} day${days > 1 ? 's' : ''}` : `${h} hrs`;
-  }
-  tick(); setInterval(tick, 1000);
+  /* ---------------- FAQ ---------------- */
+  const FAQ = {
+    photo: [
+      ['What kind of photo works best?', 'A clear phone photo in daylight where you can see your dog\'s face and markings. Side or 3/4 angles are great. It doesn\'t need to be professional, and we\'ll tell you if it won\'t work before you pay.'],
+      ['Can my dog be holding any bird?', 'Yes. Type any bird in the box (up to 20 characters): mallard, sharptail, chukar, even "tennis ball". Our artists draw it in your dog\'s mouth from real reference photos.'],
+      ['Do I see the artwork before it\'s printed?', 'Always. You\'ll get a free digital proof by email within 48 hours. Approve it or ask for changes; redraws are unlimited.'],
+      ['Can you add my dog\'s name?', 'Yes. Add their name on the product page and we\'ll print it with the bird on the patch banner, like "MOOSE · MALLARD".']
+    ],
+    order: [
+      ['Can I put two dogs on one hat?', 'Yes, up to two dogs per patch for a small add-on fee. Upload a photo of each and we\'ll draw them together.'],
+      ['How does the pack deal work?', 'Add any two or more hats to your bag and 15% comes off automatically at checkout. No code needed.'],
+      ['Can I order as a gift without the photo yet?', 'Yes. Choose "Send a gift link" at checkout and the recipient uploads their own dog photo and picks the bird.']
+    ],
+    ship: [
+      ['How long until my hat arrives?', 'Proof in 48 hours, then hats ship 7–10 days after you approve it. Most orders arrive within two weeks.'],
+      ['Is shipping free?', 'US shipping is free on orders over $75. Under that it\'s a flat $5.95.'],
+      ['Do you ship outside the US?', 'We currently ship to the US and Canada. More countries are coming before next season.']
+    ],
+    ret: [
+      ['What if I don\'t love it?', 'Our 30-day Happy-Dog Guarantee: if the hat isn\'t right, we\'ll redraw and remake it free.'],
+      ['Can I return a custom hat?', 'Since every hat is one of one, we remake instead of refund. If it arrives damaged, we replace it right away.']
+    ]
+  };
+  const faqList = $('#faqList');
+  const renderFaq = c => {
+    faqList.innerHTML = FAQ[c].map((q, i) => `<details class="qa" style="animation-delay:${i * 60}ms"${i ? '' : ' open'}><summary><span class="qa__n">0${i + 1}</span>${q[0]}<span class="qa__ic">${ico('<path d="M12 5v14M5 12h14"/>')}</span></summary><p>${q[1]}</p></details>`).join('');
+  };
+  renderFaq('photo');
+  $('#faqTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#faqTabs button').forEach(x => x.classList.toggle('is-on', x === b)); renderFaq(b.dataset.c); });
+  faqList.addEventListener('toggle', e => { if (e.target.open) $$('.qa', faqList).forEach(q => { if (q !== e.target) q.open = false; }); }, true);
+
+  /* ---------------- newsletter + footer images ---------------- */
+  $('#newsAvs').innerHTML = ['rv-4', 'rv-6', 'rv-5', 'rv-8'].map(k => `<img src="${I(k)}" alt="" loading="lazy">`).join('');
+  $('#newsForm').addEventListener('submit', e => { e.preventDefault(); e.target.reset(); toast('Welcome to the Kennel Club! Your 10% code is GOODBOY10'); });
+  $('#fctaImgs').innerHTML = ['cta-1', 'cta-3', 'cta-2'].map(k => `<img src="${I(k)}" alt="" loading="lazy">`).join('');
 
   /* ---------------- cart ---------------- */
-  const cart = $('#cart'), overlay = $('#cartOverlay');
-  let lines = [{ key: 'seed', type: 'hat', style: 'retriever', color: 0, dog: '1518717758536-85ae29035b6d', bird: 'Mallard', name: 'Moose', qty: 1 }];
-  let giftWrap = false;
   const UPSELLS = [
-    { id: 'second', title: 'Same dog, second hat', sub: 'The Upland Dad Cap · pack deal', price: 38, was: null, hat: 'upland' },
-    { id: 'bandana', title: 'Matching dog bandana', sub: 'Same artwork, for the good boy', price: 18, was: 24, img: '1544568100-847a948585b9' },
-    { id: 'print', title: 'Digital art file', sub: 'Hi-res, ready to frame', price: 15, was: 25, img: '1592754862816-1a21a4ea2281', sketch: true },
-    { id: 'leather', title: 'Leather patch upgrade', sub: 'Laser-engraved, stitched on', price: 10, was: null, emoji: '🟫' },
-    { id: 'gift50', title: '$50 gift card', sub: 'Let them pick the dog', price: 50, was: null, emoji: '🎁' }
+    { id: 'patch', name: 'Extra dog patch', note: 'Iron-on, for your vest or pack', price: 14, was: 18, img: 'dog-duck-sq' },
+    { id: 'flyway', name: 'The Flyway Foam Trucker', note: 'Add a 2nd hat, unlock 15% off', price: 36, img: 'hats/flyway-white', hat: true },
+    { id: 'marsh', name: 'The Marsh Washed Dad Cap', note: 'Gift pick · Washed Charcoal', price: 38, img: 'hats/marsh-charcoal', hat: true },
+    { id: 'dogname', name: 'Add your dog\'s name', note: 'Printed on the patch banner', price: 6, img: 'bird-mallard' }
   ];
-  const lastHat = () => [...lines].reverse().find(l => l.type === 'hat');
-  function renderUpsells() {
-    const lh = lastHat();
-    $('#upsellTrack').innerHTML = UPSELLS.map(u => {
-      const added = lines.some(l => l.up === u.id);
-      let media;
-      if (u.hat) media = hatSVG(u.hat, 0, lh ? lh.dog : STYLES.upland.dog, lh ? lh.bird : 'Grouse');
-      else if (u.img) media = `<img src="${U(u.img, 'w=140&h=140')}" alt="" style="${u.sketch ? 'filter:grayscale(1) contrast(1.8) sepia(.35)' : ''}">`;
-      else media = u.emoji;
-      return `<div class="up"><div class="up__img">${media}</div><div class="up__txt"><b>${u.title}</b><small>${u.sub}</small><span>${money(u.price)}${u.was ? `<s>${money(u.was)}</s>` : ''}</span></div><button class="up__add${added && u.id !== 'second' ? ' is-added' : ''}" data-up="${u.id}" type="button">${added && u.id !== 'second' ? 'Added ✓' : '+ Add'}</button></div>`;
-    }).join('');
-  }
-  function totals() {
-    let sub = 0, hats = 0, hatSum = 0;
-    lines.forEach(l => {
-      const p = l.type === 'hat' ? STYLES[l.style].price : l.price;
-      sub += p * l.qty;
-      if (l.type === 'hat') { hats += l.qty; hatSum += p * l.qty; }
-    });
-    if (giftWrap) sub += 8;
-    const save = hats >= 2 ? hatSum * 0.15 : 0;
-    return { sub, save, total: sub - save, count: lines.reduce((a, l) => a + l.qty, 0) };
+  let lines = [];
+  const cart = $('#cart'), overlay = $('#cartOverlay'), body = $('#cartBody');
+  const openCart = o => { cart.classList.toggle('is-open', o); overlay.classList.toggle('is-open', o); cart.setAttribute('aria-hidden', !o); document.body.style.overflow = o ? 'hidden' : ''; };
+  $('#bagBtn').addEventListener('click', () => openCart(true));
+  $('#cartClose').addEventListener('click', () => openCart(false));
+  overlay.addEventListener('click', () => openCart(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape') { openCart(false); setNav(false); } });
+  function addToCart(id, ci = 0, extra) {
+    const p = id && byId(id);
+    const item = p ? { key: id + ':' + ci, name: p.name, meta: `<b>${p.colors[ci][0]}</b> · Bird: ${chosen.replace(/</g, '&lt;')}<br>Dog photo &amp; free proof after checkout`, price: p.price, img: p.colors[ci][1], hat: true }
+                   : { key: extra.id, name: extra.name, meta: extra.note, price: extra.price, img: extra.img, hat: false };
+    const ex = lines.find(l => l.key === item.key);
+    ex ? ex.qty++ : lines.push({ ...item, qty: 1 });
+    renderCart(); openCart(true);
+    const bb = $('#bagBtn'); bb.classList.remove('bump'); void bb.offsetWidth; bb.classList.add('bump');
   }
   function renderCart() {
-    const body = $('#cartBody');
-    if (!lines.length) {
-      body.innerHTML = `<div class="empty"><div class="empty__hat">${hatSVG('retriever', 0)}</div><h3>Your bag is empty</h3><p>Every great hat starts with a good boy.</p><a href="#build" class="btn btn--dark" id="emptyCta">Put my dog on a hat</a></div>`;
-      $('#emptyCta').addEventListener('click', closeCart);
-    } else {
-      body.innerHTML = lines.map((l, i) => {
-        if (l.type === 'hat') {
-          const s = STYLES[l.style];
-          return `<div class="line"><div class="line__img">${hatSVG(l.style, l.color, l.dog, l.bird)}</div><div><div class="line__top"><p class="line__name">${s.name}</p><span class="line__price">${money(s.price * l.qty)}</span></div><p class="line__meta">${s.colors[l.color].n}<br>Dog photo: <b>${l.uploaded ? 'Your upload ✓' : 'Added ✓'}</b> · Bird: <b>${esc(l.bird)}</b>${l.name ? `<br>Back: <b>${esc(l.name)}</b>` : ''}</p><div class="line__bot"><div class="qty"><button data-q="-1" data-i="${i}" aria-label="Decrease">−</button><span>${l.qty}</span><button data-q="1" data-i="${i}" aria-label="Increase">+</button></div><button class="line__rm" data-rm="${i}">Remove</button></div></div></div>`;
-        }
-        return `<div class="line"><div class="line__img" style="display:grid;place-items:center;font-size:34px">${l.img ? `<img src="${U(l.img, 'w=160&h=160')}" alt="" style="${l.sketch ? 'filter:grayscale(1) contrast(1.8) sepia(.35)' : ''}">` : l.emoji}</div><div><div class="line__top"><p class="line__name">${l.title}</p><span class="line__price">${money(l.price * l.qty)}</span></div><p class="line__meta">${l.sub}</p><div class="line__bot"><div class="qty"><button data-q="-1" data-i="${i}" aria-label="Decrease">−</button><span>${l.qty}</span><button data-q="1" data-i="${i}" aria-label="Increase">+</button></div><button class="line__rm" data-rm="${i}">Remove</button></div></div></div>`;
-      }).join('');
-    }
-    const t = totals();
-    $('#cartQty').textContent = `(${t.count})`;
-    $('#bagCount').textContent = t.count;
-    $('#cartSub').textContent = money(t.sub);
-    $('#saveRow').hidden = !t.save;
-    $('#cartSave').textContent = '−' + money(t.save);
-    $('#cartTotal').textContent = money(t.total);
-    const pct = Math.min(1, t.total / 75);
-    $('#shipFill').style.width = pct * 100 + '%';
-    $('.ship-bar__dog').style.left = `calc(${pct * 100}% )`;
-    const hats = lines.filter(l => l.type === 'hat').reduce((a, l) => a + l.qty, 0);
-    $('#shipMsg').innerHTML = t.total >= 75 ? '🎉 You\'ve unlocked <strong>free shipping</strong>' : `You're <strong>${money(75 - t.total)}</strong> away from free shipping${hats === 1 ? ' · add a 2nd hat for 15% off' : ''}`;
-    renderUpsells();
+    const qty = lines.reduce((a, l) => a + l.qty, 0);
+    const hats = lines.filter(l => l.hat).reduce((a, l) => a + l.qty, 0);
+    const sub = lines.reduce((a, l) => a + l.price * l.qty, 0);
+    const hatSub = lines.filter(l => l.hat).reduce((a, l) => a + l.price * l.qty, 0);
+    const save = hats >= 2 ? hatSub * .15 : 0;
+    const gift = $('#giftWrap').checked && qty ? 8 : 0;
+    const total = sub - save + gift;
+    $('#bagCount').textContent = qty; $('#cartQty').textContent = `(${qty})`;
+    $('#cartSub').textContent = money(sub); $('#cartSave').textContent = '−' + money(save);
+    $('#saveRow').hidden = !save; $('#cartTotal').textContent = money(total);
+    const left = Math.max(0, 75 - (sub - save));
+    $('#shipMsg').innerHTML = !qty ? 'Free US shipping on orders over <strong>$75</strong>' : left ? `You're <strong>${money(left)}</strong> away from free shipping` : '🎉 You\'ve unlocked <strong>free shipping</strong>';
+    const pct = Math.min(100, (sub - save) / 75 * 100);
+    $('#shipFill').style.width = pct + '%'; $('.ship-bar__dog').style.left = `clamp(10px, ${pct}%, calc(100% - 10px))`;
+    body.innerHTML = qty ? lines.map((l, i) => `
+      <div class="line">
+        <div class="line__img"><img src="${I(l.img)}" alt=""></div>
+        <div>
+          <div class="line__top"><p class="line__name">${l.name}</p><p class="line__price">${money(l.price * l.qty)}</p></div>
+          <p class="line__meta">${l.meta}</p>
+          <div class="line__bot"><div class="qty"><button data-q="-1" data-i="${i}" aria-label="Decrease">−</button><span>${l.qty}</span><button data-q="1" data-i="${i}" aria-label="Increase">+</button></div><button class="line__rm" data-rm="${i}">Remove</button></div>
+        </div>
+      </div>`).join('') + (hats === 1 ? `<p class="cart__nudge">🐕 Add one more hat and save <b>15%</b> on both.</p>` : '')
+      : `<div class="empty"><img src="${I('cta-3')}" alt=""><h3>Your bag is empty</h3><p>Your good boy is waiting for his hat.</p><a href="#shop" class="btn btn--dark" id="emptyShop">Shop best sellers</a></div>`;
+    $('#emptyShop')?.addEventListener('click', () => openCart(false));
+    $$('.up__add').forEach(b => { const on = lines.some(l => l.key === b.dataset.id || l.key.startsWith(b.dataset.id + ':')); b.classList.toggle('is-added', on); b.textContent = on ? 'Added ✓' : 'Add'; });
   }
-  const esc = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
-  function openCart() { cart.classList.add('is-open'); overlay.classList.add('is-open'); cart.setAttribute('aria-hidden', 'false'); }
-  function closeCart() { cart.classList.remove('is-open'); overlay.classList.remove('is-open'); cart.setAttribute('aria-hidden', 'true'); }
-  function bump() { const b = $('#bagBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
-  function addHat(h) {
-    const same = lines.find(l => l.type === 'hat' && l.style === h.style && l.color === h.color && l.dog === h.dog && l.bird === h.bird && (l.name || '') === (h.name || ''));
-    if (same) same.qty++; else lines.push({ key: Date.now(), type: 'hat', qty: 1, ...h });
-    renderCart(); bump(); openCart();
-  }
-  $('#bagBtn').addEventListener('click', openCart);
-  $('#cartClose').addEventListener('click', closeCart);
-  overlay.addEventListener('click', closeCart);
-  $('#cartBody').addEventListener('click', e => {
+  body.addEventListener('click', e => {
     const q = e.target.closest('[data-q]'), rm = e.target.closest('[data-rm]');
     if (q) { const l = lines[+q.dataset.i]; l.qty += +q.dataset.q; if (l.qty < 1) lines.splice(+q.dataset.i, 1); renderCart(); }
     if (rm) { lines.splice(+rm.dataset.rm, 1); renderCart(); }
   });
-  $('#upsellTrack').addEventListener('click', e => {
-    const b = e.target.closest('[data-up]'); if (!b) return;
-    const u = UPSELLS.find(x => x.id === b.dataset.up);
-    if (u.hat) { const lh = lastHat(); addHat({ style: u.hat, color: 0, dog: lh ? lh.dog : STYLES.upland.dog, bird: lh ? lh.bird : 'Ruffed Grouse', name: lh ? lh.name : '', uploaded: lh ? lh.uploaded : false, up: u.id }); toast('Second hat added. Pack deal applied: 15% off'); return; }
-    if (lines.some(l => l.up === u.id)) return;
-    lines.push({ key: Date.now(), type: 'addon', up: u.id, title: u.title, sub: u.sub, price: u.price, img: u.img, sketch: u.sketch, emoji: u.emoji, qty: 1 });
-    renderCart(); bump();
+  $('#giftWrap').addEventListener('change', renderCart);
+  const upTrack = $('#upsellTrack');
+  upTrack.innerHTML = UPSELLS.map(u => `<div class="up"><span class="up__img"><img src="${I(u.img)}" alt="" loading="lazy"></span><div class="up__txt"><b>${u.name}</b><small>${u.note}</small><span>${money(u.price)}${u.was ? `<s>${money(u.was)}</s>` : ''}</span></div><button class="up__add" data-id="${u.id}">Add</button></div>`).join('');
+  upTrack.addEventListener('click', e => {
+    const b = e.target.closest('.up__add'); if (!b) return;
+    const u = UPSELLS.find(x => x.id === b.dataset.id);
+    u.hat ? addToCart(u.id, 0) : addToCart(null, 0, u);
+    toast(`${u.name} added`);
   });
-  $('#upNext').addEventListener('click', () => $('#upsellTrack').scrollBy({ left: 260, behavior: 'smooth' }));
-  $('#upPrev').addEventListener('click', () => $('#upsellTrack').scrollBy({ left: -260, behavior: 'smooth' }));
-  $('#giftWrap').addEventListener('change', e => { giftWrap = e.target.checked; renderCart(); });
-  $('#checkoutBtn').addEventListener('click', () => toast('Demo only: this goes to Shopify checkout on the live store'));
-  $('#giftCardBtn').addEventListener('click', () => {
-    if (!lines.some(l => l.up === 'gift50')) lines.push({ key: Date.now(), type: 'addon', up: 'gift50', title: '$50 gift card', sub: 'Delivered by email', price: 50, emoji: '🎁', qty: 1 });
-    renderCart(); bump(); openCart();
-  });
+  $('#upPrev').addEventListener('click', () => upTrack.scrollBy({ left: -upTrack.clientWidth, behavior: 'smooth' }));
+  $('#upNext').addEventListener('click', () => upTrack.scrollBy({ left: upTrack.clientWidth, behavior: 'smooth' }));
+  $('#checkoutBtn').addEventListener('click', () => toast(lines.length ? 'Checkout connects to Shopify. Prototype only.' : 'Add a hat first'));
   renderCart();
 
-  /* ---------------- misc ---------------- */
+  /* ---------------- toast ---------------- */
   let tt;
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 2600); }
-  $('#newsForm').addEventListener('submit', e => { e.preventDefault(); e.target.reset(); toast('You\'re in. Check your inbox for 10% off 🐾'); });
 
-  renderStaticHats();
-
-  // reveal on scroll
-  $$('.sec-head, .how__card, .step, .bundle, .birds__media, .story__imgs, .story__txt, .gift__card, .acc details, .news__card').forEach(el => el.classList.add('rv'));
-  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+  /* ---------------- reveal + counters ---------------- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .12 });
   $$('.rv').forEach(el => io.observe(el));
-
-  // counters
-  const cio = new IntersectionObserver(es => es.forEach(en => {
-    if (!en.isIntersecting) return;
-    const el = en.target, end = +el.dataset.count, t0 = performance.now();
-    const run = now => { const p = Math.min(1, (now - t0) / 1600); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))).toLocaleString() + (el.dataset.suffix || ''); if (p < 1) requestAnimationFrame(run); };
-    requestAnimationFrame(run); cio.unobserve(el);
+  const cio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; cio.unobserve(e.target);
+    const el = e.target, end = +el.dataset.count, suf = el.dataset.suffix || '', t0 = performance.now();
+    const tick = t => { const k = Math.min(1, (t - t0) / 1600), v = Math.round(end * (1 - Math.pow(1 - k, 3))); el.textContent = v.toLocaleString() + suf; if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
   }), { threshold: .5 });
   $$('[data-count]').forEach(el => cio.observe(el));
 })();
