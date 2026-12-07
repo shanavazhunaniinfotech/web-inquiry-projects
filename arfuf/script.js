@@ -17,7 +17,7 @@
     { k: 'cats', r: '#/cats', t: 'Categories', d: 'Every category with boutique and product counts' }
   ];
   const DESK = ['home', 'boutiques', 'boutique', 'product', 'category', 'checkout'];
-  const shopUrl = (route, lang) => `${ROOT}shop/?lang=${lang}${route}`;
+  const shopUrl = (route, lang) => `${ROOT}website/?lang=${lang}${route}`;
 
   /* reveal + nav */
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 }) : null;
@@ -37,7 +37,7 @@
   }
   function buildGallery() {
     if (!galM) return;
-    galM.innerHTML = SCREENS.map(s => `<a class="shot" href="phone/?s=${s.k}&lang=${glang}"><div class="mini"><div class="mini-scr"><div class="scaler"><iframe tabindex="-1" loading="lazy" data-src="${shopUrl(s.r, glang)}" title="${s.t}"></iframe></div></div></div>
+    galM.innerHTML = SCREENS.map(s => `<a class="shot" href="app/?s=${s.k}&lang=${glang}"><div class="mini"><div class="mini-scr"><div class="scaler"><iframe tabindex="-1" loading="lazy" data-src="${shopUrl(s.r, glang)}" title="${s.t}"></iframe></div></div></div>
       <div><h4>${s.t}</h4><p>${s.d}</p><span class="open">Open on phone <svg class="ico" style="width:14px;height:14px"><use href="#i-arrow"/></svg></span></div></a>`).join('');
     galD.innerHTML = DESK.map(k => { const s = SCREENS.find(x => x.k === k); return `<a class="shot" href="${shopUrl(s.r, glang)}"><div class="dmini"><div class="scaler"><iframe tabindex="-1" loading="lazy" data-src="${shopUrl(s.r, glang)}" title="${s.t}"></iframe></div></div>
       <div><h4>${s.t}</h4><p>${s.d}</p><span class="open">Open the website <svg class="ico" style="width:14px;height:14px"><use href="#i-arrow"/></svg></span></div></a>`; }).join('');
