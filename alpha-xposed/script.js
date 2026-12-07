@@ -76,7 +76,7 @@
   const swapCls = (el, fn) => { el.classList.add('swap'); setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('swap'))); }, 260); };
   function renderThumbs() {
     const L = CAT[showTab].items;
-    thumbs.innerHTML = L.map((id, i) => `<button class="thumb${i === showI ? ' is-on' : ''}" data-thumb="${i}" role="tab" aria-selected="${i === showI}"><span class="thumb__img"><span class="thumb__n">${String(i + 1).padStart(2, '0')}</span><img src="images/${P[id].img}" alt="" loading="lazy"></span><strong>${P[id].t}</strong><small>${money(P[id].p)}</small></button>`).join('');
+    thumbs.innerHTML = L.map((id, i) => `<button class="thumb${i === showI ? ' is-on' : ''}" data-thumb="${i}" role="tab" aria-selected="${i === showI}"><span class="thumb__img"><span class="thumb__n">${String(i + 1).padStart(2, '0')}</span><img src="images/${P[id].img}" alt="" loading="lazy"></span><span><strong>${P[id].t}</strong><small>${money(P[id].p)}</small></span></button>`).join('');
     $('#showTot').textContent = String(L.length).padStart(2, '0');
   }
   function renderChips(id) {
@@ -180,7 +180,7 @@
   const POOL = ['alpha-lion-protein', 'creatine-gummies', 'alpha-preworkout', 'glycerol', 'amino-flood', 'cuts', 'l-carnitine', 'evogen-hydration', 'shaker'];
   let picks = [];
   const bGrid = $('#builderGrid');
-  bGrid.innerHTML = POOL.map(id => `<button class="pick" data-pick="${id}"><span class="pick__chk"><svg><use href="#i-check"/></svg></span><span class="pick__img"><img src="images/${P[id].img}" alt="" loading="lazy"></span><strong>${P[id].t}</strong><small>${money(P[id].p)}</small></button>`).join('');
+  bGrid.innerHTML = POOL.map(id => `<button class="pick" data-pick="${id}"><span class="pick__chk"><svg><use href="#i-check"/></svg></span><span class="pick__img"><img src="images/${P[id].img}" alt="" loading="lazy"></span><span><strong>${P[id].t}</strong><small>${money(P[id].p)}</small></span></button>`).join('');
   function renderBuilder() {
     $$('.pick').forEach(p => p.classList.toggle('is-on', picks.includes(p.dataset.pick)));
     const slots = [0, 1, 2].map(i => {
