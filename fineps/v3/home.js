@@ -12,7 +12,7 @@
   const qbName = id => QB.find(q => q[0] === id)[1];
   function qbShow() { const p = BY[qbState[qbSel]]; $('#qbPrice').textContent = money(p.p); $('#qbPer').textContent = MK[qbSel] || qbSel === 'dots' || qbSel === 'netting' ? 'per roll' : 'each'; $('#qbSelTxt').innerHTML = `${icon('check')}<span><b>${qbName(qbSel)}</b> · ${qbOpt(qbSel, p)}</span>`; }
   function renderQb() {
-    $('#qbTabs').innerHTML = QB.map(([id, n]) => { const it = qbItems(id); if (!it.length) return ''; const img = MK[id] ? MK[id].img : imgFor(it[0]); return `<button type="button" class="qb__t" role="tab" aria-selected="${id === qbSel}" data-qb="${id}"><img src="${im(img)}" alt="">${n}</button>`; }).join('');
+    $('#qbTabs').innerHTML = `<div class="fld"><span class="fld__l">Product</span><span class="sel"><select id="qbProd" aria-label="Product">${QB.filter(([id]) => qbItems(id).length).map(([id, n]) => `<option value="${id}" ${id === qbSel ? 'selected' : ''}>${n}</option>`).join('')}</select></span></div>`;
     const items = qbItems(qbSel);
     const h = qbState[qbSel] && BY[qbState[qbSel]] ? qbState[qbSel] : (qbState[qbSel] = (items.find(p => /^1"$/.test(p.s)) || items[0]).h);
     $('#qbLbl').textContent = qbSel === 'dots' ? 'Dot diameter' : qbSel === 'netting' ? 'Stretch range' : qbSel === 'spline' ? 'Diameter & length' : qbSel === 'spiral' ? 'Size' : 'Width';
@@ -20,7 +20,7 @@
     $('#qbSize').innerHTML = items.map(p => `<option value="${p.h}" ${p.h === h ? 'selected' : ''}>${qbOpt(qbSel, p)}</option>`).join('');
     qbShow();
   }
-  $('#qbTabs').addEventListener('click', e => { const b = e.target.closest('[data-qb]'); if (b) { qbSel = b.dataset.qb; renderQb(); } });
+  $('#qbTabs').addEventListener('change', e => { if (e.target.id === 'qbProd') { qbSel = e.target.value; renderQb(); $('#qbProd').focus(); } });
   $('#qbSize').addEventListener('change', e => { qbState[qbSel] = e.target.value; qbShow(); });
   $('#qb').addEventListener('submit', e => {
     e.preventDefault(); addToCart(qbState[qbSel], 1, '');
