@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOVR — The Levitating Cash Lamp | Make Your Money Float</title>
+<meta name="description" content="A magnetic levitation lamp that floats and spins a real banknote in mid-air. 3 light modes, silent motor, 90-day money-back guarantee and free shipping.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mood="warm">
+
+<!-- Reusable product (levitating lamp) template -->
+<template id="hovrTpl">
+  <div class="hovr">
+    <div class="hovr__beam"></div>
+    <div class="hovr__float">
+      <div class="hovr__spin">
+        <div class="hovr__frame hovr__frame--front"><div class="note"><svg viewBox="0 0 320 140" aria-hidden="true"><use href="#noteArt"/></svg></div></div>
+        <div class="hovr__frame hovr__frame--back"><div class="note"><svg viewBox="0 0 320 140" aria-hidden="true"><use href="#noteArt"/></svg></div></div>
+      </div>
+    </div>
+    <div class="hovr__shadow"></div>
+    <div class="hovr__base"><span class="hovr__ring"></span><span class="hovr__logo">HOVR</span></div>
+  </div>
+</template>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="ng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9edd6"/><stop offset=".55" stop-color="#cdd9b4"/><stop offset="1" stop-color="#aebf93"/></linearGradient>
+    <radialGradient id="nr" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f4f6e6"/><stop offset="1" stop-color="#c3cfa6"/></radialGradient>
+    <g id="noteArt">
+      <rect x="1" y="1" width="318" height="138" rx="6" fill="url(#ng)" stroke="#6f8457" stroke-width="2"/>
+      <rect x="9" y="9" width="302" height="122" rx="4" fill="none" stroke="#7f9466" stroke-width="1.2" stroke-dasharray="2 3"/>
+      <circle cx="160" cy="70" r="40" fill="url(#nr)" stroke="#6f8457" stroke-width="1.5"/>
+      <circle cx="160" cy="70" r="33" fill="none" stroke="#8ea374" stroke-width=".8"/>
+      <path d="M160 46c9 0 15 7 15 16 0 6-3 10-7 13 9 3 15 9 17 16h-50c2-7 8-13 17-16-4-3-7-7-7-13 0-9 6-16 15-16z" fill="#7a8f60" opacity=".75"/>
+      <text x="22" y="40" font-family="Clash Display, sans-serif" font-weight="700" font-size="26" fill="#4f6439">100</text>
+      <text x="298" y="124" text-anchor="end" font-family="Clash Display, sans-serif" font-weight="700" font-size="26" fill="#4f6439">100</text>
+      <text x="22" y="122" font-family="General Sans, sans-serif" font-weight="600" font-size="9" letter-spacing="3" fill="#5c7145">HOVR RESERVE</text>
+      <text x="298" y="30" text-anchor="end" font-family="General Sans, sans-serif" font-weight="600" font-size="8" letter-spacing="2" fill="#5c7145">DISPLAY NOTE</text>
+      <path d="M220 52c18 0 30 8 40 18-10 10-22 18-40 18" fill="none" stroke="#8ea374" stroke-width="1"/>
+      <path d="M100 52c-18 0-30 8-40 18 10 10 22 18 40 18" fill="none" stroke="#8ea374" stroke-width="1"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- 0. ANNOUNCEMENT BAR -->
+<div class="announce" data-cro="1">
+  <div class="announce__track">
+    <span>🎄 Holiday Sale — up to <b>45% off</b></span>
+    <span>Order by <b>Dec 18</b> for Christmas delivery · <b class="js-cutoff">--</b></span>
+    <span>Free shipping over $79 · 90-day money-back</span>
+  </div>
+</div>
+
+<!-- 1. HEADER -->
+<header class="header" id="top">
+  <div class="wrap header__in">
+    <a href="#top" class="logo" aria-label="HOVR home"><span class="logo__dot"></span>HOVR</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#shop">Shop</a>
+      <a href="#how">How it works</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#gift">Gifting</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="header__act">
+      <a href="#shop" class="btn btn--sm btn--lime header__cta">Shop now</a>
+      <button class="cart-btn" aria-label="Open cart" data-open-cart>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="cart-btn__n js-count">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- 2. HERO -->
+<section class="hero" data-cro="2">
+  <div class="hero__glow"></div>
+  <div class="hero__grid-bg"></div>
+  <div class="wrap hero__in">
+    <div class="hero__copy">
+      <a href="#reviews" class="rating-pill">
+        <span class="stars">★★★★★</span> <b>4.8</b> · 2,300+ happy owners
+      </a>
+      <h1 class="hero__h1"><span class="line"><span>Make your</span></span> <span class="line"><span>money <em>float.</em></span></span></h1>
+      <p class="hero__sub">A magnetic levitation lamp that floats a real banknote in mid-air and spins it silently, all day. It's the piece on your desk everyone asks about.</p>
+      <div class="hero__ctas">
+        <a href="#shop" class="btn btn--lime btn--lg magnetic">Get yours, 45% off <span class="arrow">→</span></a>
+        <a href="#how" class="btn btn--ghost btn--lg">See it float</a>
+      </div>
+      <ul class="hero__micro">
+        <li><i>✓</i> Free shipping</li>
+        <li><i>✓</i> 90-day returns</li>
+        <li><i>✓</i> Ships in 24h</li>
+      </ul>
+    </div>
+    <div class="hero__stage">
+      <div class="stage">
+        <div class="stage__rings"><span></span><span></span><span></span></div>
+        <div class="js-hovr stage__product"></div>
+        <div class="chip chip--a"><b>360°</b> silent spin</div>
+        <div class="chip chip--b"><b>3</b> light moods</div>
+        <div class="chip chip--c"><b>0</b> strings. Real magnets.</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero__scroll">Scroll <span></span></div>
+</section>
+
+<!-- 3. TRUST MARQUEE -->
+<section class="marquee" data-cro="3" aria-label="Store promises">
+  <div class="marquee__track">
+    <span>Free worldwide shipping</span><i>✦</i><span>90-day money-back</span><i>✦</i><span>2-year warranty</span><i>✦</i><span>Secure checkout</span><i>✦</i><span>Gift-ready box</span><i>✦</i><span>24/7 support</span><i>✦</i>
+    <span>Free worldwide shipping</span><i>✦</i><span>90-day money-back</span><i>✦</i><span>2-year warranty</span><i>✦</i><span>Secure checkout</span><i>✦</i><span>Gift-ready box</span><i>✦</i><span>24/7 support</span><i>✦</i>
+  </div>
+</section>
+
+<!-- 4. BENEFITS -->
+<section class="section benefits" data-cro="4">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Why people love it</span>
+      <h2>Not a lamp. <em>A conversation starter.</em></h2>
+    </div>
+    <div class="benefits__grid">
+      <article class="bcard reveal">
+        <div class="bcard__ic">🧲</div>
+        <h3>Real levitation</h3>
+        <p>No strings, no tricks. An electromagnetic field holds the frame about 2 cm above the base.</p>
+      </article>
+      <article class="bcard reveal">
+        <div class="bcard__ic">💵</div>
+        <h3>Any banknote</h3>
+        <p>Dollars, dirhams, euros, a lucky note or a first paycheck. Slide it in and it floats.</p>
+      </article>
+      <article class="bcard reveal">
+        <div class="bcard__ic">💡</div>
+        <h3>3 light moods</h3>
+        <p>Warm, cool and RGB ambient light to match a gaming setup, an office or a living room.</p>
+      </article>
+      <article class="bcard reveal">
+        <div class="bcard__ic">⚡</div>
+        <h3>60-second setup</h3>
+        <p>Plug in the USB-C, hold the frame over the base and let go. It finds its balance by itself.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. BUY BOX -->
+<section class="section buy" id="shop" data-cro="5">
+  <div class="wrap buy__in">
+    <div class="gallery">
+      <div class="gallery__main">
+        <div class="gallery__slide is-on" data-slide="0">
+          <div class="gallery__studio"><div class="js-hovr"></div></div>
+        </div>
+        <div class="gallery__slide" data-slide="1"><img src="https://images.unsplash.com/photo-1598550476439-6847785fcea6?w=1100&q=70&auto=format&fit=crop" alt="Gaming setup with HOVR on the desk" loading="lazy"><span class="gallery__tag">Gaming setup</span></div>
+        <div class="gallery__slide" data-slide="2"><img src="https://images.unsplash.com/photo-1593062096033-9a26b09da705?w=1100&q=70&auto=format&fit=crop" alt="Office desk" loading="lazy"><span class="gallery__tag">Office desk</span></div>
+        <div class="gallery__slide" data-slide="3"><img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=1100&q=70&auto=format&fit=crop" alt="Gift-ready packaging" loading="lazy"><span class="gallery__tag">Gift-ready box</span></div>
+        <span class="gallery__badge">-45%</span>
+      </div>
+      <div class="gallery__thumbs" role="tablist">
+        <button class="is-on" data-go="0" aria-label="Studio view"><span class="thumb-studio">HOVR</span></button>
+        <button data-go="1" aria-label="Gaming setup"><img src="https://images.unsplash.com/photo-1598550476439-6847785fcea6?w=200&q=60&auto=format&fit=crop" alt=""></button>
+        <button data-go="2" aria-label="Office desk"><img src="https://images.unsplash.com/photo-1593062096033-9a26b09da705?w=200&q=60&auto=format&fit=crop" alt=""></button>
+        <button data-go="3" aria-label="Gift box"><img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=200&q=60&auto=format&fit=crop" alt=""></button>
+      </div>
+    </div>
+
+    <div class="pbox">
+      <div class="pbox__top">
+        <span class="badge-hot">🔥 Best-seller · Low stock</span>
+        <a href="#reviews" class="pbox__rating"><span class="stars">★★★★★</span> 4.8 (2,317 reviews)</a>
+      </div>
+      <h2 class="pbox__title">HOVR Levitating Cash Lamp</h2>
+      <div class="pbox__price">
+        <span class="js-price now">$69.95</span>
+        <s class="js-compare">$129.95</s>
+        <span class="save js-save">Save $60</span>
+      </div>
+      <ul class="pbox__bullets">
+        <li>Floats and spins any banknote, silently</li>
+        <li>Warm, cool and RGB ambient light</li>
+        <li>USB-C powered, works anywhere</li>
+      </ul>
+
+      <fieldset class="opt">
+        <legend>1. Choose your model</legend>
+        <label class="vcard">
+          <input type="radio" name="variant" value="nolight">
+          <span class="vcard__body">
+            <span class="vcard__name">Classic <small>without light</small></span>
+            <span class="vcard__price">$59.95 <s>$109.95</s></span>
+          </span>
+        </label>
+        <label class="vcard">
+          <input type="radio" name="variant" value="light" checked>
+          <span class="vcard__flag">Most popular</span>
+          <span class="vcard__body">
+            <span class="vcard__name">Glow <small>with 3 light moods</small></span>
+            <span class="vcard__price">$69.95 <s>$129.95</s></span>
+          </span>
+        </label>
+      </fieldset>
+
+      <fieldset class="opt">
+        <legend>2. Bundle &amp; save <span class="opt__hint">Most people buy one to gift</span></legend>
+        <div class="bundles">
+          <label class="bundle"><input type="radio" name="qty" value="1" checked><span><b>1 lamp</b><small>Standard price</small></span></label>
+          <label class="bundle"><input type="radio" name="qty" value="2"><span><em class="bundle__tag">Gift one</em><b>2 lamps</b><small>Extra 10% off</small></span></label>
+          <label class="bundle"><input type="radio" name="qty" value="3"><span><b>3 lamps</b><small>Extra 15% off</small></span></label>
+        </div>
+      </fieldset>
+
+      <label class="addon">
+        <input type="checkbox" id="addonNote">
+        <span class="addon__box"></span>
+        <span class="addon__txt"><b>Add a Collector Display Note</b><small>A gold-foil note made for display, ready to float</small></span>
+        <span class="addon__price">+$9.95</span>
+      </label>
+
+      <button class="btn btn--lime btn--xl btn--block js-atc magnetic">Add to cart · <span class="js-total">$69.95</span></button>
+
+      <div class="pbox__stock">
+        <div class="stockbar"><span style="width:22%"></span></div>
+        <p><b>Selling fast:</b> stock is low for the holidays</p>
+      </div>
+      <p class="pbox__eta">🚚 Order now, arrives <b class="js-eta">—</b></p>
+
+      <div class="pay">
+        <span>VISA</span><span>Mastercard</span><span>AMEX</span><span>PayPal</span><span>Apple Pay</span><span>G Pay</span>
+      </div>
+
+      <div class="acc">
+        <details>
+          <summary>What's in the box</summary>
+          <p>Levitation base, clear acrylic floating frame, USB-C cable and power adapter, a quick-start card and a gift box.</p>
+        </details>
+        <details>
+          <summary>Specs</summary>
+          <p>Float gap about 2 cm · Rotation 360° at about 6 rpm · Light: warm 2700K / cool 6000K / RGB · Fits notes up to 16.5 × 7.5 cm · Power: 12V via USB-C adapter</p>
+        </details>
+        <details>
+          <summary>Shipping &amp; returns</summary>
+          <p>Free tracked shipping over $79. Dispatched within 24h. Not in love? Return within 90 days for a full refund.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. HOW IT WORKS (pinned) -->
+<section class="section how" id="how" data-cro="6">
+  <div class="wrap how__in">
+    <div class="how__copy">
+      <span class="eyebrow">How it works</span>
+      <h2>Three steps to <em>pure magic.</em></h2>
+      <ol class="steps">
+        <li class="step is-on" data-step="0"><span class="step__n">01</span><div><h3>Slide in your note</h3><p>Open the clear acrylic frame and drop in any banknote you love.</p></div></li>
+        <li class="step" data-step="1"><span class="step__n">02</span><div><h3>Hold it above the base</h3><p>Centre the frame about 2 cm above the base. You'll feel the magnetic field take hold.</p></div></li>
+        <li class="step" data-step="2"><span class="step__n">03</span><div><h3>Let go and watch it float</h3><p>It finds its balance, then spins slowly and silently. Pick your light mood.</p></div></li>
+      </ol>
+    </div>
+    <div class="how__stage">
+      <div class="how__visual" data-step="0">
+        <div class="js-hovr"></div>
+        <div class="how__label"><span class="js-steplabel">Step 01 · Slide in your note</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. MOOD SWITCHER -->
+<section class="section mood" data-cro="7">
+  <div class="mood__bg">
+    <img class="is-on" data-bg="warm" src="https://images.unsplash.com/photo-1593062096033-9a26b09da705?w=1800&q=70&auto=format&fit=crop" alt="" loading="lazy">
+    <img data-bg="cool" src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1800&q=70&auto=format&fit=crop" alt="" loading="lazy">
+    <img data-bg="rgb" src="https://images.unsplash.com/photo-1616588589676-62b3bd4ff6d2?w=1800&q=70&auto=format&fit=crop" alt="" loading="lazy">
+  </div>
+  <div class="wrap mood__in">
+    <div class="mood__copy reveal">
+      <span class="eyebrow">One lamp, three moods</span>
+      <h2>Set the <em>vibe</em> in one tap.</h2>
+      <p class="js-mooddesc">Warm 2700K glow for evenings, cosy and golden.</p>
+      <div class="mood__tabs" role="tablist">
+        <button class="is-on" data-mood="warm"><i style="--c:#ffb35c"></i>Warm</button>
+        <button data-mood="cool"><i style="--c:#7cc8ff"></i>Cool</button>
+        <button data-mood="rgb"><i style="--c:conic-gradient(#ff4d8d,#7c5cff,#3dfbd0,#ffd23d,#ff4d8d)"></i>RGB</button>
+      </div>
+      <a href="#shop" class="btn btn--lime">Get the Glow model</a>
+    </div>
+    <div class="mood__product"><div class="js-hovr"></div></div>
+  </div>
+</section>
+
+<!-- 8. SETUPS -->
+<section class="section setups" data-cro="8">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Made for every space</span>
+      <h2>Wherever it lands, <em>eyes follow.</em></h2>
+    </div>
+    <div class="setups__grid">
+      <figure class="setup setup--tall reveal"><img src="https://images.unsplash.com/photo-1598550476439-6847785fcea6?w=900&q=70&auto=format&fit=crop" alt="Gaming room" loading="lazy"><figcaption><b>Gaming setups</b><span>Pairs with RGB rigs</span></figcaption></figure>
+      <figure class="setup reveal"><img src="https://images.unsplash.com/photo-1593062096033-9a26b09da705?w=900&q=70&auto=format&fit=crop" alt="Office desk" loading="lazy"><figcaption><b>Office desks</b><span>Your daily motivation</span></figcaption></figure>
+      <figure class="setup reveal"><img src="https://images.unsplash.com/photo-1618220179428-22790b461013?w=900&q=70&auto=format&fit=crop" alt="Living room" loading="lazy"><figcaption><b>Living rooms</b><span>A shelf showstopper</span></figcaption></figure>
+      <figure class="setup setup--wide reveal"><img src="https://images.unsplash.com/photo-1554672723-d42a16e533db?w=1200&q=70&auto=format&fit=crop" alt="Banknotes" loading="lazy"><figcaption><b>Shops &amp; counters</b><span>Display your first sale</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 9. COMPARISON -->
+<section class="section compare" data-cro="9">
+  <div class="wrap compare__in">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Why HOVR</span>
+      <h2>Not all floating lamps <em>are equal.</em></h2>
+    </div>
+    <div class="ctable reveal" role="table" aria-label="HOVR versus others">
+      <div class="ctable__row ctable__head" role="row"><span role="columnheader"></span><span role="columnheader" class="us">HOVR</span><span role="columnheader">Others</span></div>
+      <div class="ctable__row" role="row"><span role="cell">Stable float, no wobble</span><span class="yes" role="cell">✓</span><span class="no" role="cell">✕</span></div>
+      <div class="ctable__row" role="row"><span role="cell">Silent rotation motor</span><span class="yes" role="cell">✓</span><span class="no" role="cell">✕</span></div>
+      <div class="ctable__row" role="row"><span role="cell">3 light moods (warm, cool, RGB)</span><span class="yes" role="cell">✓</span><span class="no" role="cell">1 colour</span></div>
+      <div class="ctable__row" role="row"><span role="cell">Fits any banknote</span><span class="yes" role="cell">✓</span><span class="no" role="cell">USD only</span></div>
+      <div class="ctable__row" role="row"><span role="cell">Gift-ready premium box</span><span class="yes" role="cell">✓</span><span class="no" role="cell">✕</span></div>
+      <div class="ctable__row" role="row"><span role="cell">90-day money-back</span><span class="yes" role="cell">✓</span><span class="no" role="cell">14 days</span></div>
+      <div class="ctable__row" role="row"><span role="cell">2-year warranty</span><span class="yes" role="cell">✓</span><span class="no" role="cell">✕</span></div>
+    </div>
+    <a href="#shop" class="btn btn--lime btn--lg compare__cta">Choose the better one →</a>
+  </div>
+</section>
+
+<!-- 10. REVIEWS -->
+<section class="section reviews" id="reviews" data-cro="10">
+  <div class="wrap">
+    <div class="reviews__head">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Reviews</span>
+        <h2>2,300+ desks <em>levitated.</em></h2>
+      </div>
+      <div class="rsum reveal">
+        <div class="rsum__big"><b>4.8</b><span class="stars">★★★★★</span><small>Based on 2,317 reviews</small></div>
+        <div class="rsum__bars">
+          <div><span>5★</span><i><em style="--w:86%"></em></i><span>86%</span></div>
+          <div><span>4★</span><i><em style="--w:10%"></em></i><span>10%</span></div>
+          <div><span>3★</span><i><em style="--w:3%"></em></i><span>3%</span></div>
+          <div><span>2★</span><i><em style="--w:1%"></em></i><span>1%</span></div>
+          <div><span>1★</span><i><em style="--w:0%"></em></i><span>0%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="rfilter" role="tablist">
+      <button class="is-on" data-f="all">All</button>
+      <button data-f="photo">With photos</button>
+      <button data-f="gift">Bought as a gift</button>
+      <button data-f="setup">Gaming setup</button>
+    </div>
+    <div class="rgrid">
+      <article class="rcard" data-tags="photo setup"><img class="rcard__img" src="https://images.unsplash.com/photo-1616588589676-62b3bd4ff6d2?w=600&q=65&auto=format&fit=crop" alt="Customer setup" loading="lazy"><div class="rcard__b"><span class="stars">★★★★★</span><h4>"Everyone who comes in asks about it"</h4><p>Looks unreal next to my RGB rig. The RGB mode syncs well with my lights. Setup took a minute.</p><footer><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&q=60&auto=format&fit=crop" alt=""><b>Omar K.</b><span class="verified">✓ Verified buyer</span></footer></div></article>
+      <article class="rcard" data-tags="gift"><div class="rcard__b"><span class="stars">★★★★★</span><h4>"Best gift I've given my dad"</h4><p>He put his first-ever paycheck note in it. The box felt premium, no wrapping needed. Arrived in 5 days.</p><footer><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=60&auto=format&fit=crop" alt=""><b>Sara M.</b><span class="verified">✓ Verified buyer</span></footer></div></article>
+      <article class="rcard" data-tags="photo"><img class="rcard__img" src="https://images.unsplash.com/photo-1593062096033-9a26b09da705?w=600&q=65&auto=format&fit=crop" alt="Office desk" loading="lazy"><div class="rcard__b"><span class="stars">★★★★★</span><h4>"Completely silent, which I love"</h4><p>On my office desk all day. No humming, no wobble. My clients always stop and stare.</p><footer><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=60&auto=format&fit=crop" alt=""><b>Daniel R.</b><span class="verified">✓ Verified buyer</span></footer></div></article>
+      <article class="rcard" data-tags="setup"><div class="rcard__b"><span class="stars">★★★★☆</span><h4>"Way cooler in real life"</h4><p>The videos don't do it justice. Took me two tries to get the float right, then it was perfect.</p><footer><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=60&auto=format&fit=crop" alt=""><b>Yousef A.</b><span class="verified">✓ Verified buyer</span></footer></div></article>
+      <article class="rcard" data-tags="gift photo"><img class="rcard__img" src="https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=600&q=65&auto=format&fit=crop" alt="Gift" loading="lazy"><div class="rcard__b"><span class="stars">★★★★★</span><h4>"Ordered 3 for the team"</h4><p>The bundle deal made it a no-brainer. Gave them out as holiday gifts and they were a hit.</p><footer><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=60&auto=format&fit=crop" alt=""><b>Lina H.</b><span class="verified">✓ Verified buyer</span></footer></div></article>
+      <article class="rcard" data-tags="setup"><div class="rcard__b"><span class="stars">★★★★★</span><h4>"My stream viewers can't stop asking"</h4><p>It sits right in the camera shot. The cool white mode looks super clean on camera.</p><footer><img src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=80&q=60&auto=format&fit=crop" alt=""><b>Kareem T.</b><span class="verified">✓ Verified buyer</span></footer></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- 11. GIFT -->
+<section class="section gift" id="gift" data-cro="11">
+  <div class="wrap gift__in">
+    <div class="gift__img reveal">
+      <img src="https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=1000&q=70&auto=format&fit=crop" alt="Holiday gifts" loading="lazy">
+      <div class="gift__card"><b>Gift-ready</b><span>Premium box, no wrapping needed</span></div>
+    </div>
+    <div class="gift__copy reveal">
+      <span class="eyebrow">The gift that steals the show</span>
+      <h2>For the person who <em>has everything.</em></h2>
+      <p>Birthdays, Christmas, graduations, a first business, Father's Day. HOVR arrives in a premium box and makes every unboxing a moment.</p>
+      <ul class="gift__list">
+        <li><span>🎓</span>Graduations</li><li><span>🎂</span>Birthdays</li><li><span>💼</span>New business</li><li><span>🎄</span>Holidays</li>
+      </ul>
+      <div class="gift__cutoff"><span class="pulse"></span>Christmas delivery cutoff: <b class="js-cutoff">--</b></div>
+      <a href="#shop" class="btn btn--lime btn--lg">Send it as a gift →</a>
+    </div>
+  </div>
+</section>
+
+<!-- 12. GUARANTEE -->
+<section class="section guarantee" data-cro="12">
+  <div class="wrap guarantee__in reveal">
+    <div class="seal"><svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#circ">90-DAY MONEY-BACK GUARANTEE · RISK FREE · </textPath></text></svg><b>90</b><span>days</span></div>
+    <div>
+      <h2>Try it for 90 days. <em>Love it or it's free.</em></h2>
+      <p>If HOVR doesn't make you smile every time you walk past it, send it back within 90 days for a full refund. No questions, no hassle.</p>
+      <div class="guarantee__pts"><span>✓ Free returns</span><span>✓ 2-year warranty</span><span>✓ Real human support</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. FAQ -->
+<section class="section faq" id="faq" data-cro="13">
+  <div class="wrap faq__in">
+    <div class="sec-head reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2>Questions? <em>Answered.</em></h2>
+      <p class="faq__help">Still unsure? <a href="#">Chat with us</a>. We reply in minutes.</p>
+    </div>
+    <div class="faq__list">
+      <details class="qa" open><summary>Does it really float with no strings?</summary><p>Yes. The base creates an electromagnetic field that holds a magnet in the frame in mid-air. No strings, no glass, no tricks.</p></details>
+      <details class="qa"><summary>Can I use any banknote?</summary><p>Any note up to 16.5 × 7.5 cm fits, which covers USD, EUR, GBP, AED, SAR and most others. The frame opens in seconds.</p></details>
+      <details class="qa"><summary>Is it hard to set up?</summary><p>No. Plug it in, hold the frame over the centre of the base and let go. Most people get it on the first or second try. There's a 30-second guide in the box.</p></details>
+      <details class="qa"><summary>Does it make any noise?</summary><p>It's silent. The rotation is driven by the magnetic field, not a fan or gears.</p></details>
+      <details class="qa"><summary>What if the power goes off?</summary><p>The frame gently drops onto the base. When power returns, just place it again. We recommend a soft surface nearby.</p></details>
+      <details class="qa"><summary>How long does shipping take?</summary><p>Orders ship within 24 hours and usually arrive in 5–9 business days with tracking. Shipping is free over $79.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 14. FINAL CTA -->
+<section class="section final" data-cro="14">
+  <div class="final__glow"></div>
+  <div class="wrap final__in reveal">
+    <div class="final__product"><div class="js-hovr"></div></div>
+    <div class="final__copy">
+      <h2>Your desk is <em>waiting</em> for this.</h2>
+      <p>Holiday pricing ends soon. Get HOVR for <b>$69.95</b> <s>$129.95</s> with free shipping and a 90-day guarantee.</p>
+      <a href="#shop" class="btn btn--lime btn--xl magnetic">Claim 45% off now →</a>
+      <small>⏱ Christmas delivery cutoff: <b class="js-cutoff">--</b></small>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 15. FOOTER -->
+<footer class="footer" data-cro="15">
+  <div class="wrap">
+    <div class="footer__news">
+      <div><h3>Get 10% off your first order</h3><p>Plus early access to new note designs and drops.</p></div>
+      <form class="news" onsubmit="return false"><input type="email" placeholder="Your email" aria-label="Email" required><button class="btn btn--lime">Get my 10%</button></form>
+    </div>
+    <div class="footer__grid">
+      <div><a href="#top" class="logo"><span class="logo__dot"></span>HOVR</a><p class="footer__tag">Make your money float.</p></div>
+      <div><h4>Shop</h4><a href="#shop">Levitating Lamp</a><a href="#shop">Collector Notes</a><a href="#gift">Gift Cards</a></div>
+      <div><h4>Help</h4><a href="#faq">FAQ</a><a href="#">Track order</a><a href="#">Shipping</a><a href="#">Returns</a></div>
+      <div><h4>Company</h4><a href="#">About</a><a href="#">Contact</a><a href="#">Privacy</a><a href="#">Terms</a></div>
+    </div>
+    <div class="footer__bot"><span>© 2026 HOVR. All rights reserved.</span><div class="pay pay--sm"><span>VISA</span><span>MC</span><span>AMEX</span><span>PayPal</span><span>Apple Pay</span></div></div>
+  </div>
+</footer>
+
+<!-- STICKY MOBILE / SCROLL ATC -->
+<div class="sticky-atc" aria-hidden="true">
+  <div class="sticky-atc__p"><div class="sticky-atc__mini">HOVR</div><div><b>HOVR Glow</b><span><span class="stars">★★★★★</span> 4.8 · <b class="js-price">$69.95</b> <s class="js-compare">$129.95</s></span></div></div>
+  <button class="btn btn--lime js-atc">Add to cart</button>
+</div>
+
+<!-- SIDE CART -->
+<div class="overlay" data-close-cart></div>
+<aside class="cart" aria-label="Your cart" aria-hidden="true">
+  <div class="cart__head">
+    <h3>Your cart <span class="js-count-txt">(0)</span></h3>
+    <button class="cart__x" data-close-cart aria-label="Close cart">✕</button>
+  </div>
+  <div class="cart__ship">
+    <p class="js-shipmsg">You're <b>$79.00</b> away from <b>free shipping</b></p>
+    <div class="shipbar"><span class="js-shipbar"></span><i class="shipbar__truck">🚚</i></div>
+  </div>
+  <div class="cart__body">
+    <ul class="cart__items js-items"></ul>
+    <div class="cart__empty js-empty">
+      <div class="js-hovr cart__emptyhovr"></div>
+      <p>Your cart is floating empty.</p>
+      <button class="btn btn--lime" data-close-cart onclick="location.hash='shop'">Shop the lamp</button>
+    </div>
+    <div class="upsell">
+      <h4>Complete the setup <span>Customers also add</span></h4>
+      <div class="upsell__track js-upsells"></div>
+    </div>
+    <label class="protect">
+      <input type="checkbox" class="js-protect">
+      <span class="addon__box"></span>
+      <span><b>Shipping protection</b><small>Covers loss, theft and damage in transit</small></span>
+      <span class="protect__p">$2.95</span>
+    </label>
+  </div>
+  <div class="cart__foot">
+    <div class="cart__sum"><span>Subtotal</span><b class="js-sub">$0.00</b></div>
+    <p class="cart__saved js-saved"></p>
+    <button class="btn btn--lime btn--xl btn--block js-checkout">Secure checkout · <span class="js-sub">$0.00</span></button>
+    <div class="cart__trust"><span>🔒 SSL secure</span><span>↩ 90-day returns</span><span>🚚 Ships in 24h</span></div>
+    <div class="pay pay--sm"><span>VISA</span><span>MC</span><span>AMEX</span><span>PayPal</span><span>Apple Pay</span><span>G Pay</span></div>
+  </div>
+</aside>
+
+<!-- EXIT INTENT -->
+<div class="exit" aria-hidden="true">
+  <div class="exit__card">
+    <button class="exit__x" aria-label="Close">✕</button>
+    <div class="exit__hovr"><div class="js-hovr"></div></div>
+    <div>
+      <span class="eyebrow">Wait, before you float away</span>
+      <h3>Take an extra <em>10% off</em></h3>
+      <p>Use this code at checkout, on top of the holiday price.</p>
+      <button class="code js-code">FLOAT10 <small>Tap to copy</small></button>
+      <button class="btn btn--lime btn--block exit__go">Apply &amp; shop now</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast js-toast"></div>
+
+<!-- CRO NOTES MODE -->
+<button class="cro-toggle" aria-pressed="false"><span class="cro-toggle__dot"></span><span class="cro-toggle__t">Why this layout?</span><small>15 CRO decisions</small></button>
+<aside class="cro-panel" aria-hidden="true">
+  <div class="cro-panel__head"><div><span class="eyebrow">Strategy notes for the client</span><h3>Why every section is where it is</h3></div><button class="cro-panel__x" aria-label="Close">✕</button></div>
+  <p class="cro-panel__intro">The page follows one path: <b>Attention → Desire → Trust → Action</b>. A buy button is never more than one scroll away. Tap a note to jump to its section.</p>
+  <ol class="cro-panel__list js-crolist"></ol>
+  <p class="cro-panel__foot">Placeholder brand (HOVR), images, prices and reviews are for the layout demo. They will be replaced with the client's real assets, offer and verified reviews from a reviews app (Judge.me or Loox).</p>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="script.js" defer></script>
+</body>
+</html>
