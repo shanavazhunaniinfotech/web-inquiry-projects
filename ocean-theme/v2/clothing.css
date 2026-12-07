@@ -1,0 +1,29 @@
+/* =========================================================
+   OCEAN v2 — clothing preset overrides
+   Loaded after refresh.css. Keep demo-specific tweaks here so the
+   shared theme files stay identical to Demo 1.
+   ========================================================= */
+
+/* Shop the look: the outfit photo fills the full height of the 4-item panel,
+   and shows the whole outfit (head to shoes). Pins are placed on the photo by refresh.js. */
+.look__media { aspect-ratio: auto; align-self: stretch; min-height: 560px; }
+.look__media > img { object-position: 50% 40%; }
+.look__info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+@media (max-width: 989px) {
+  .look__media { aspect-ratio: 4 / 5; min-height: 0; align-self: start; }
+}
+
+/* Gift card tile on phones: smaller card graphic so it never covers the label */
+@media (max-width: 749px) {
+  .gtile--card { min-height: 170px; }
+  .gcard { width: 40%; top: 14px; right: 14px; }
+  .gcard b { font-size: 16px; }
+}
+@media (min-width: 750px) and (max-width: 989px) {
+  .gtile--card .gcard { width: 44%; }
+  .gcard b { font-size: 16px; }
+  /* Outfit builder bar: full-width button so "Add outfit to bag" never clips on tablets */
+  .builder__bar { grid-template-columns: 1fr auto auto; gap: 16px; }
+  .builder__bar-info { grid-column: 1 / -1; }
+  .builder__bar .btn { grid-column: 1 / -1; }
+}
