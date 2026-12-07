@@ -4,7 +4,7 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
   const money = (n) => "$" + n.toFixed(0);
-  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.classList.contains("a11y-motion");
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.body.classList.contains("a11y-motion");
 
   /* ---------- Toast ---------- */
   const toastEl = $("#toast");
@@ -24,59 +24,67 @@
     book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>',
     chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.4A8 8 0 1 1 21 12z"/></svg>',
     heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.6-8-10.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8 2.8C20 15.4 12 20 12 20z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
     plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>'
   };
 
   /* ---------- Data (placeholders) ---------- */
   const CLASSES = [
-    { id: "c1", cat: "life", tag: "Life skills", c: "var(--green)", mon: "Jan", day: "10", title: "Life Skills Saturday: Cooking Basics", when: "Sat, Jan 10 · 4 weeks", time: "10:00am–12:00pm", where: "Marlton community kitchen", price: 120, seats: 4, img: "../images/community-shopping.jpg" },
-    { id: "c2", cat: "life", tag: "Life skills", c: "var(--blue)", mon: "Jan", day: "13", title: "Money & Budgeting for Everyday Life", when: "Tue, Jan 13 · 6 weeks", time: "6:00–7:30pm", where: "Online (Zoom)", price: 90, seats: 9, icon: "money" },
-    { id: "c3", cat: "social", tag: "Social", c: "var(--orange)", mon: "Jan", day: "16", title: "Friday Friends Social Club", when: "Fridays · monthly pass", time: "5:30–7:30pm", where: "Cherry Hill", price: 45, seats: 12, icon: "friends" },
-    { id: "c4", cat: "social", tag: "Social", c: "var(--pink)", mon: "Jan", day: "14", title: "Creative Arts & Expression", when: "Wed, Jan 14 · 5 weeks", time: "4:00–5:30pm", where: "Marlton studio", price: 110, seats: 3, icon: "art" },
-    { id: "c5", cat: "family", tag: "For families", c: "var(--blue)", mon: "Jan", day: "22", title: "Guardianship 101 Family Workshop", when: "Thu, Jan 22 · 1 evening", time: "6:30–8:30pm", where: "Online (Zoom)", price: 35, seats: 20, img: "../images/advocate-conversation.jpg" },
-    { id: "c6", cat: "family", tag: "For families", c: "var(--green)", mon: "Feb", day: "07", title: "IEP Boot Camp for Parents", when: "Sat, Feb 7 · half day", time: "9:00am–1:00pm", where: "Marlton", price: 65, seats: 6, img: "../images/iep-meeting.jpg" }
+    { id: "c1", cat: "life", tag: "Life skills", mon: "Jan", day: "10", title: "Life Skills Saturday: Cooking Basics", when: "Sat, Jan 10 · 4 weeks", time: "10:00am–12:00pm", where: "Marlton community kitchen", price: 120, seats: 4, cap: 12, img: "../images/community-shopping.jpg" },
+    { id: "c2", cat: "life", tag: "Life skills", mon: "Jan", day: "13", title: "Money & Budgeting for Everyday Life", when: "Tue, Jan 13 · 6 weeks", time: "6:00–7:30pm", where: "Online (Zoom)", price: 90, seats: 9, cap: 15, icon: "money", bg: "linear-gradient(135deg,#1d5fe0,#1b8fc9)" },
+    { id: "c3", cat: "social", tag: "Social", mon: "Jan", day: "16", title: "Friday Friends Social Club", when: "Fridays · monthly pass", time: "5:30–7:30pm", where: "Cherry Hill", price: 45, seats: 12, cap: 20, icon: "friends", bg: "linear-gradient(135deg,#2f9e44,#20a36b)" },
+    { id: "c4", cat: "social", tag: "Social", mon: "Jan", day: "14", title: "Creative Arts & Expression", when: "Wed, Jan 14 · 5 weeks", time: "4:00–5:30pm", where: "Marlton studio", price: 110, seats: 3, cap: 10, icon: "art", bg: "linear-gradient(135deg,#e0366f,#f28a12)" },
+    { id: "c5", cat: "family", tag: "For families", mon: "Jan", day: "22", title: "Guardianship 101 Family Workshop", when: "Thu, Jan 22 · 1 evening", time: "6:30–8:30pm", where: "Online (Zoom)", price: 35, seats: 20, cap: 40, img: "../images/advocate-conversation.jpg" },
+    { id: "c6", cat: "family", tag: "For families", mon: "Feb", day: "07", title: "IEP Boot Camp for Parents", when: "Sat, Feb 7 · half day", time: "9:00am–1:00pm", where: "Marlton", price: 65, seats: 6, cap: 16, img: "../images/iep-meeting.jpg" }
   ];
   const UPSELLS = [
-    { id: "u1", title: "1:1 Family Planning Session", sub: "45 min with an advocate", price: 75, icon: "chat", c: "var(--blue)" },
-    { id: "u2", title: "Turning 18 Toolkit (printed)", sub: "Checklists, forms & guide", price: 25, icon: "book", c: "var(--orange)" },
-    { id: "u3", title: "Support-person seat", sub: "Bring a parent or aide", price: 20, icon: "heart", c: "var(--pink)" },
-    { id: "u4", title: "Guardianship 101 Workshop", sub: "Thu, Jan 22 · Online", price: 35, img: "../images/advocate-conversation.jpg", classId: "c5" }
+    { id: "u1", title: "1:1 Family Planning Session", sub: "45 min with an advocate", price: 75, icon: "chat", cls: "chip-ico--blue" },
+    { id: "u2", title: "Turning 18 Toolkit (printed)", sub: "Checklists, forms & guide", price: 25, icon: "book", cls: "chip-ico--orange" },
+    { id: "u3", title: "Support-person seat", sub: "Bring a parent or aide along", price: 20, icon: "heart", cls: "chip-ico--pink" },
+    { id: "c5", title: "Guardianship 101 Workshop", sub: "Thu, Jan 22 · Online", price: 35, img: "../images/advocate-conversation.jpg" }
   ];
   const ALL = {};
   CLASSES.forEach((c) => (ALL[c.id] = c));
-  UPSELLS.forEach((u) => (ALL[u.id] = u));
+  UPSELLS.forEach((u) => { if (!ALL[u.id]) ALL[u.id] = u; });
 
-  /* ---------- Render sessions ---------- */
+  /* ---------- Render class cards ---------- */
   $("#classGrid").innerHTML = CLASSES.map((c) => {
-    const media = c.img ? `<img src="${c.img}" alt="" loading="lazy">` : `<div class="session__art" style="--c:${c.c}">${I[c.icon]}</div>`;
+    const media = c.img ? `<img src="${c.img}" alt="" loading="lazy">` : `<div class="k-card__art" style="--bg:${c.bg}">${I[c.icon]}</div>`;
     const low = c.seats <= 4;
-    return `<li class="session reveal" data-cat="${c.cat}" style="--c:${c.c}">
-      <div class="session__date"><small>${c.mon}</small><strong>${c.day}</strong></div>
-      <div class="session__img">${media}</div>
-      <div>
-        <span class="session__tag">${c.tag}</span>
+    const pct = Math.round(((c.cap - c.seats) / c.cap) * 100);
+    return `<article class="k-card reveal" data-cat="${c.cat}">
+      <div class="k-card__media">${media}
+        <span class="k-card__date"><small>${c.mon}</small><strong>${c.day}</strong></span>
+        <span class="k-card__cat">${c.tag}</span>
+      </div>
+      <div class="k-card__body">
         <h3>${c.title}</h3>
-        <div class="session__meta"><span>${c.when}</span><span>${c.time}</span><span>${c.where}</span></div>
+        <ul class="k-meta"><li>${I.cal}${c.when}</li><li>${I.clock}${c.time}</li><li>${I.pin}${c.where}</li></ul>
+        <div class="seats">
+          <div class="seats__row"><span>${pct}% booked</span><b class="${low ? "low" : ""}">${low ? "Only " + c.seats + " spots left" : c.seats + " spots open"}</b></div>
+          <div class="seats__bar"><span class="${low ? "low" : ""}" style="width:${pct}%"></span></div>
+        </div>
+        <div class="k-card__foot">
+          <div class="price">${money(c.price)}<small>per participant</small></div>
+          <button class="btn btn--primary btn--sm add-btn" data-add="${c.id}" aria-label="Register for ${c.title}">${I.plus} Register</button>
+        </div>
       </div>
-      <span class="session__seats${low ? " low" : ""}">${low ? "Only " + c.seats + " left" : c.seats + " spots open"}</span>
-      <div class="session__buy">
-        <div class="session__price">${money(c.price)}<small>per participant</small></div>
-        <button class="btn btn--dark btn--sm add-btn" data-add="${c.id}" aria-label="Register for ${c.title}">${I.plus} Register</button>
-      </div>
-    </li>`;
+    </article>`;
   }).join("");
 
-  $$(".tabs-line button").forEach((b) => b.addEventListener("click", () => {
-    $$(".tabs-line button").forEach((x) => { x.classList.remove("is-active"); x.setAttribute("aria-pressed", "false"); });
+  $$(".seg-filter button").forEach((b) => b.addEventListener("click", () => {
+    $$(".seg-filter button").forEach((x) => { x.classList.remove("is-active"); x.setAttribute("aria-pressed", "false"); });
     b.classList.add("is-active");
     b.setAttribute("aria-pressed", "true");
     const f = b.dataset.filter;
-    $$(".session").forEach((s) => s.classList.toggle("is-hidden", f !== "all" && s.dataset.cat !== f));
+    $$(".k-card").forEach((k) => k.classList.toggle("is-hidden", f !== "all" && k.dataset.cat !== f));
   }));
 
   /* ---------- Cart ---------- */
-  const STORE = "cfs-v2-cart";
+  const STORE = "cfs-v2b-cart";
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { cart = []; }
   cart = cart.filter((i) => ALL[i.id]);
@@ -88,15 +96,15 @@
     overlay.hidden = false;
     requestAnimationFrame(() => { overlay.classList.add("is-open"); drawer.classList.add("is-open"); });
     drawer.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    setTimeout(() => $("#cartClose").focus(), 100);
+    document.documentElement.style.overflow = "hidden";
+    setTimeout(() => $("#cartClose").focus(), 80);
   }
   function closeCart() {
     overlay.classList.remove("is-open");
     drawer.classList.remove("is-open");
     drawer.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    setTimeout(() => (overlay.hidden = true), 500);
+    document.documentElement.style.overflow = "";
+    setTimeout(() => (overlay.hidden = true), 400);
     if (lastFocus) lastFocus.focus();
   }
   $("#cartOpen").addEventListener("click", openCart);
@@ -124,20 +132,23 @@
     save();
     const b = $("#cartCount");
     b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
-    if (open) openCart(); else toast("Added: " + ALL[id].title);
+    if (open) openCart();
   }
+  function remove(id) { cart = cart.filter((i) => i.id !== id); save(); }
   function save() { localStorage.setItem(STORE, JSON.stringify(cart)); renderCart(); }
-  const media = (it, cls) => it.img
-    ? `<div class="${cls}"><img src="${it.img}" alt=""></div>`
-    : `<div class="${cls}" style="--c:${it.c}">${I[it.icon]}</div>`;
+
+  function thumb(it) {
+    if (it.img) return `<div class="cart-item__thumb"><img src="${it.img}" alt=""></div>`;
+    if (it.bg) return `<div class="cart-item__thumb" style="--bg:${it.bg}">${I[it.icon]}</div>`;
+    return `<div class="cart-item__thumb chip-ico ${it.cls}">${I[it.icon]}</div>`;
+  }
 
   function renderCart() {
     const classCount = cart.filter((i) => i.id.startsWith("c")).length;
     const qty = cart.reduce((s, i) => s + i.qty, 0);
     $("#cartItems").innerHTML = cart.map((i) => {
       const it = ALL[i.id];
-      return `<li class="cart-item">
-        ${media(it, "cart-item__thumb")}
+      return `<li class="cart-item">${thumb(it)}
         <div><h4>${it.title}</h4><small>${it.when || it.sub}</small>
           <div class="qty" role="group" aria-label="Participants for ${it.title}"><button data-dec="${i.id}" aria-label="Remove one">−</button><span>${i.qty}</span><button data-inc="${i.id}" aria-label="Add one">+</button></div>
         </div>
@@ -156,28 +167,32 @@
     $("#discRow").hidden = !disc;
     $("#discTotal").textContent = "−" + money(disc);
     $("#grandTotal").textContent = money(subtotal - disc);
-    $("#bStep1").classList.toggle("on", classCount >= 1);
-    $("#bStep2").classList.toggle("on", classCount >= 2);
+    $("#bundleFill").style.width = Math.min(classCount / 2, 1) * 100 + "%";
     $("#bundleText").innerHTML = classCount >= 2
-      ? "Bundle unlocked. You're saving <strong>10%</strong> on this registration."
-      : `Add <strong>${2 - classCount} more class</strong> to save <strong>10%</strong> on everything.`;
+      ? "Bundle unlocked! You're saving <strong>10%</strong> on your registration."
+      : `Add <strong>${2 - classCount} more class</strong> to unlock <strong>10% off</strong> everything.`;
 
-    $("#cartSub").textContent = qty;
+    $("#cartSub").textContent = qty + (qty === 1 ? " item" : " items");
     $("#cartCount").textContent = qty;
     $("#cartCount").hidden = qty === 0;
     $("#cartOpen").setAttribute("aria-label", "Open class registration, " + qty + " items");
 
+    // Upsells as toggles: checked = in registration
     const inCart = new Set(cart.map((i) => i.id));
     const pool = empty
       ? CLASSES.filter((c) => c.seats <= 4 || c.cat === "family").slice(0, 4).map((c) => ({ ...c, sub: c.when }))
-      : UPSELLS.filter((u) => !inCart.has(u.id) && !(u.classId && inCart.has(u.classId)));
-    $("#upsells h3").textContent = empty ? "Popular right now" : "Families also add";
-    $("#upsellList").innerHTML = pool.map((u) => `<div class="upsell">
-        ${media(u, "upsell__media")}
-        <div><strong>${u.title}</strong><small>${u.sub}</small></div>
-        <div class="upsell__bottom"><b>${money(u.price)}</b><button class="upsell__add" data-upsell="${u.classId || u.id}" aria-label="Add ${u.title}">${I.plus}</button></div>
-      </div>`).join("");
-    $("#upsells").hidden = !pool.length;
+      : UPSELLS;
+    $("#upsellTitle").textContent = empty ? "Popular right now" : "Complete your registration";
+    $("#upsellList").innerHTML = pool.map((u) => {
+      const on = inCart.has(u.id);
+      const ico = u.img ? `<span class="upsell__ico"><img src="${u.img}" alt=""></span>`
+        : u.bg ? `<span class="upsell__ico" style="background:${u.bg};color:#fff">${I[u.icon]}</span>`
+        : `<span class="upsell__ico chip-ico ${u.cls}">${I[u.icon]}</span>`;
+      return `<label class="upsell${on ? " is-on" : ""}">${ico}
+        <span><strong>${u.title}</strong><small>${u.sub} · +${money(u.price)}</small></span>
+        <input type="checkbox" class="switch-mini" data-toggle="${u.id}" ${on ? "checked" : ""} aria-label="Add ${u.title}">
+      </label>`;
+    }).join("");
 
     $$("[data-add]").forEach((b) => {
       const on = inCart.has(b.dataset.add);
@@ -187,28 +202,31 @@
   }
 
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-rm],[data-upsell]");
+    const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-rm]");
     if (!t) return;
     if (t.dataset.add) add(t.dataset.add, true);
-    if (t.dataset.upsell) add(t.dataset.upsell, false);
     if (t.dataset.inc) { cart.find((i) => i.id === t.dataset.inc).qty++; save(); }
     if (t.dataset.dec) { const it = cart.find((i) => i.id === t.dataset.dec); it.qty--; if (it.qty < 1) cart = cart.filter((i) => i !== it); save(); }
-    if (t.dataset.rm) { cart = cart.filter((i) => i.id !== t.dataset.rm); save(); }
+    if (t.dataset.rm) remove(t.dataset.rm);
+  });
+  document.addEventListener("change", (e) => {
+    const t = e.target.closest("[data-toggle]");
+    if (!t) return;
+    const id = t.dataset.toggle;
+    if (t.checked) { add(id, false); toast("Added: " + ALL[id].title); }
+    else { remove(id); toast("Removed: " + ALL[id].title); }
+    const again = $(`[data-toggle="${id}"]`);
+    if (again) again.focus();
   });
   $("#checkoutBtn").addEventListener("click", () => toast("Demo only: checkout will connect to WooCommerce / Stripe on the live WordPress site."));
   renderCart();
 
-  /* ---------- Header, nav ---------- */
-  const header = $("#header"), sticky = $("#stickyCta"), frame = $("#heroFrame");
-  function onScroll() {
-    const y = window.scrollY;
-    header.classList.toggle("is-scrolled", y > 20);
-    sticky.classList.toggle("is-show", y > 700);
-    if (frame && !reduceMotion()) {
-      const r = frame.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < innerHeight) frame.style.setProperty("--py", (r.top * -0.12).toFixed(1) + "px");
-    }
-  }
+  /* ---------- Header & nav ---------- */
+  const header = $("#header"), sticky = $("#stickyCta");
+  const onScroll = () => {
+    header.classList.toggle("is-scrolled", window.scrollY > 20);
+    sticky.classList.toggle("is-show", window.scrollY > 700);
+  };
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
@@ -216,9 +234,10 @@
   function toggleNav(open) {
     burger.setAttribute("aria-expanded", String(open));
     burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    if (open) nav.style.paddingTop = Math.round(header.getBoundingClientRect().bottom + 24) + "px";
+    if (open) nav.style.paddingTop = Math.round(header.getBoundingClientRect().bottom + 16) + "px";
     nav.classList.toggle("is-open", open);
-    document.body.style.overflow = open ? "hidden" : "";
+    document.body.classList.toggle("nav-open", open);
+    document.documentElement.style.overflow = open ? "hidden" : "";
   }
   burger.addEventListener("click", () => toggleNav(burger.getAttribute("aria-expanded") !== "true"));
   const trig = $(".nav__trigger"), mega = $(".has-mega");
@@ -231,7 +250,7 @@
     if (!e.target.closest(".has-mega") && innerWidth > 1024) { mega.classList.remove("is-open"); trig.setAttribute("aria-expanded", "false"); }
   });
 
-  /* ---------- Pathways (vertical tabs) ---------- */
+  /* ---------- Pathways ---------- */
   const tabs = $$('[role="tab"]');
   function selectTab(tab) {
     tabs.forEach((t) => {
@@ -244,7 +263,7 @@
   tabs.forEach((t, i) => {
     t.addEventListener("click", () => selectTab(t));
     t.addEventListener("keydown", (e) => {
-      const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (!k) return;
       e.preventDefault();
       const n = tabs[(i + k + tabs.length) % tabs.length];
@@ -252,20 +271,20 @@
     });
   });
 
-  /* ---------- Services: cursor-follow image ---------- */
-  const cur = $("#cursorImg"), curImg = cur.querySelector("img");
-  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    let x = 0, y = 0, cx = 0, cy = 0, raf;
-    const loop = () => { cx += (x - cx) * 0.18; cy += (y - cy) * 0.18; cur.style.left = cx + "px"; cur.style.top = cy + "px"; raf = requestAnimationFrame(loop); };
-    $$(".index__row[data-img]").forEach((row) => {
-      row.addEventListener("mouseenter", (e) => {
-        curImg.src = row.dataset.img; x = cx = e.clientX + 170; y = cy = e.clientY;
-        cur.classList.add("is-on"); cancelAnimationFrame(raf); loop();
-      });
-      row.addEventListener("mousemove", (e) => { x = e.clientX + 170; y = e.clientY; });
-      row.addEventListener("mouseleave", () => { cur.classList.remove("is-on"); setTimeout(() => cancelAnimationFrame(raf), 400); });
-    });
-  }
+  /* ---------- Quick finder ---------- */
+  $("#finder").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const who = $("#f-who").value, need = $("#f-need").value;
+    selectTab($("#tab-" + who));
+    const target = need === "services" ? "#pathways" : "#" + need;
+    if (need === "classes") {
+      const map = { parent: "family", adult: "life", pro: "family" };
+      const btn = $(`.seg-filter [data-filter="${map[who]}"]`);
+      if (btn) btn.click();
+    }
+    $(target).scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
+    toast("Here's where we'd start for you.");
+  });
 
   /* ---------- Planner ---------- */
   const AGES = [14, 16, 17.5, 18, 21];
@@ -283,35 +302,25 @@
       if (age >= AGES[i]) li.classList.add("is-done");
       else if (next === -1) { next = i; li.classList.add("is-now"); }
       let tag = li.querySelector(".tl__when");
-      if (!tag) { tag = document.createElement("span"); tag.className = "tl__when"; li.appendChild(tag); }
+      if (!tag) { tag = document.createElement("span"); tag.className = "tl__when"; li.querySelector(".tl__age").after(tag); }
       tag.textContent = MON[d.getMonth()] + " " + d.getFullYear();
     });
+    const badge = $("#plannerBadge");
+    badge.textContent = "Personalized"; badge.classList.add("on");
     const s = $("#plannerSummary");
     if (next === -1) s.textContent = "Past 21? We can help with adult services and DDD planning.";
     else {
       const d = new Date(y, m + Math.round(AGES[next] * 12), 1);
       const months = Math.max(0, (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth());
-      s.textContent = `Next milestone in about ${months} month${months === 1 ? "" : "s"}. Let's plan it together.`;
+      s.textContent = `Next milestone in about ${months} month${months === 1 ? "" : "s"}.`;
     }
   });
 
-  /* ---------- Testimonials (crossfade, autoplay) ---------- */
-  const voices = $$(".voice"), bar = $("#tBar"), count = $("#tCount");
-  let vi = 0, vt;
-  function showVoice(n) {
-    vi = (n + voices.length) % voices.length;
-    voices.forEach((v, i) => v.classList.toggle("is-active", i === vi));
-    count.textContent = String(vi + 1).padStart(2, "0") + " / " + String(voices.length).padStart(2, "0");
-    bar.classList.remove("run"); void bar.offsetWidth;
-    clearTimeout(vt);
-    if (!reduceMotion()) { bar.classList.add("run"); vt = setTimeout(() => showVoice(vi + 1), 7000); }
-  }
-  $("#tNext").addEventListener("click", () => showVoice(vi + 1));
-  $("#tPrev").addEventListener("click", () => showVoice(vi - 1));
-  const stage = $("#tStage");
-  stage.addEventListener("mouseenter", () => { clearTimeout(vt); bar.classList.remove("run"); });
-  stage.addEventListener("mouseleave", () => showVoice(vi));
-  showVoice(0);
+  /* ---------- Testimonials ---------- */
+  const track = $("#tTrack");
+  const step = () => track.querySelector(".r-card").offsetWidth + 20;
+  $("#tNext").addEventListener("click", () => track.scrollBy({ left: step() }));
+  $("#tPrev").addEventListener("click", () => track.scrollBy({ left: -step() }));
 
   /* ---------- Forms ---------- */
   const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -328,16 +337,7 @@
   emailForm("#guideForm", "Thank you! The guide is on its way to your inbox (demo).");
   emailForm("#newsForm", "Subscribed. Thanks for joining us!");
 
-  const cf = $("#consultForm"), steps = $$(".form-steps span");
-  const progress = () => {
-    const a = $("#c-name").value.trim() && emailOk($("#c-email").value.trim());
-    const b = $$('input[name="help"]:checked', cf).length > 0;
-    steps[0].classList.add("is-on");
-    steps[1].classList.toggle("is-on", !!a);
-    steps[2].classList.toggle("is-on", !!(a && b));
-  };
-  cf.addEventListener("input", progress);
-  cf.addEventListener("change", progress);
+  const cf = $("#consultForm");
   cf.addEventListener("submit", (e) => {
     e.preventDefault();
     const msg = cf.querySelector(".form-msg"), name = $("#c-name"), email = $("#c-email");
@@ -347,14 +347,14 @@
     if (!emailOk(email.value.trim())) { errs.push("a valid email"); email.classList.add("is-invalid"); }
     if (!$$('input[name="help"]:checked', cf).length) errs.push("what you'd like help with");
     if (errs.length) {
-      msg.textContent = "Please add " + errs.join(", ") + ".";
+      msg.textContent = "Please add " + (errs.length > 1 ? errs.slice(0, -1).join(", ") + " and " + errs[errs.length - 1] : errs[0]) + ".";
       msg.className = "form-msg err";
       (cf.querySelector(".is-invalid") || cf.querySelector('input[name="help"]')).focus();
       return;
     }
     msg.textContent = `Thank you, ${name.value.trim().split(" ")[0]}! We'll be in touch within 1–2 business days. (Demo form)`;
     msg.className = "form-msg ok";
-    cf.reset(); progress();
+    cf.reset();
   });
 
   /* ---------- Accessibility ---------- */
@@ -379,10 +379,7 @@
   });
   $("#a11yClose").addEventListener("click", closeA11y);
   $$("[data-size]").forEach((b) => b.addEventListener("click", () => { prefs.size = Math.min(140, Math.max(90, prefs.size + 10 * +b.dataset.size)); applyA11y(); }));
-  $$("[data-a11y]").forEach((c) => c.addEventListener("change", () => {
-    prefs[c.dataset.a11y] = c.checked; applyA11y();
-    if (c.dataset.a11y === "motion") showVoice(vi);
-  }));
+  $$("[data-a11y]").forEach((c) => c.addEventListener("change", () => { prefs[c.dataset.a11y] = c.checked; applyA11y(); }));
   $("#a11yReset").addEventListener("click", () => { prefs = { size: 100 }; applyA11y(); });
   applyA11y();
 
@@ -398,9 +395,9 @@
   /* ---------- Reveal & counters ---------- */
   function countUp(el) {
     const end = +el.dataset.count;
-    if (reduceMotion()) { el.textContent = end; return; }
+    if (reduced()) { el.textContent = end; return; }
     const t0 = performance.now();
-    const tick = (t) => { const p = Math.min((t - t0) / 1800, 1); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(tick); };
+    const tick = (t) => { const p = Math.min((t - t0) / 1600, 1); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
   if ("IntersectionObserver" in window) {
@@ -410,7 +407,7 @@
       $$("[data-count]", en.target).forEach(countUp);
       io.unobserve(en.target);
     }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-    $$(".reveal").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + "ms"; io.observe(el); });
+    $$(".reveal").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el); });
   } else {
     $$(".reveal").forEach((el) => el.classList.add("is-in"));
     $$("[data-count]").forEach(countUp);
