@@ -348,7 +348,7 @@
     const scope = tg.closest('section');
     $$('button', tg).forEach((b) => b.addEventListener('click', () => {
       $$('button', tg).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-      $$('[data-mode]', scope).forEach((el) => { el.hidden = el.dataset.mode !== b.dataset.set; });
+      $$('[data-mode]', scope).forEach((el) => { el.hidden = el.dataset.mode !== b.dataset.set; if (el.tagName === 'VIDEO') { el.hidden ? el.pause() : el.play().catch(() => {}); } });
     }));
   });
 
@@ -360,111 +360,151 @@
     set(0);
   });
 
-  /* ---------- Hero pour interaction ---------- */
+  /* ---------- Hero: real pouch in 3D + spoon scoop & stir ---------- */
   function hero() {
     const stage = $('.stage'); if (!stage) return;
     const scene = $('.scene', stage);
-    const pouch = $('#pouch', stage);
+    const pouchEl = $('.pouch3d', stage);
+    const tilt = $('.p3-tilt', stage);
+    const rot = $('.p3-rot', stage);
     const hint = $('.tap-hint', stage);
     const tnum = $('.t-num', stage); const tring = $('.t-ring', stage);
     const ready = $('.ready-chip', stage);
     const ice = $('#ice', stage); const steam = $('#steam', stage);
+    const milk = $('#milk', stage);
+    const spoonWrap = $('#spoonWrap', stage); const spoon = $('#spoon', stage); const heap = $('#heap', stage);
+    const backSlot = $('#backSlot', stage); const frontSvg = $('.layer-front', stage); const partsG = $('#particles', stage);
     const btns = $$('.stage-ctrl button', stage);
     let busy = false; let mode = 'iced'; let poured = false;
-    const ps = { r: 0, s: 1 };
-    const applyP = () => pouch.setAttribute('transform', `translate(160 385) rotate(${ps.r}) scale(${ps.s}) translate(-160 -385)`);
 
-    // 3D tilt + parallax
+    // Give the pouch real thickness: stacked, darkened copies behind the front face
+    const front = $('.p3-front', rot);
+    for (let i = 1; i <= 7; i++) {
+      const l = document.createElement('img');
+      l.src = front.src; l.alt = ''; l.className = 'p3-layer'; l.setAttribute('aria-hidden', 'true');
+      l.style.transform = `translateZ(${-i * 1.6}px)`;
+      rot.insertBefore(l, front);
+    }
+
+    // Spoon position (bowl centre) — set explicitly, no transform-origin guesswork
+    const REST = { x: 286, y: 236, r: -18 };
+    const sp = { ...REST };
+    const applyS = () => spoon.setAttribute('transform', `translate(${sp.x} ${sp.y}) rotate(${sp.r})`);
+    const toBack = () => { if (spoonWrap.parentNode !== backSlot) backSlot.appendChild(spoonWrap); };
+    const toFront = () => { if (spoonWrap.parentNode !== frontSvg) frontSvg.insertBefore(spoonWrap, $('#spark', frontSvg)); };
+    applyS();
+
+    // Mouse tilt for the whole scene + extra turn on the pouch
     if (!reduced && matchMedia('(pointer:fine)').matches) {
       stage.addEventListener('pointermove', (e) => {
         const r = stage.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5;
-        scene.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`;
+        scene.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 6}deg)`;
+        tilt.style.transform = `rotateY(${x * 26}deg) rotateX(${-y * 12}deg)`;
         $$('.deco', stage).forEach((d) => { const k = +d.dataset.depth || 1; d.style.translate = `${x * 30 * k}px ${y * 30 * k}px`; });
       });
-      stage.addEventListener('pointerleave', () => { scene.style.transform = ''; $$('.deco', stage).forEach((d) => { d.style.translate = ''; }); });
+      stage.addEventListener('pointerleave', () => { scene.style.transform = ''; tilt.style.transform = ''; $$('.deco', stage).forEach((d) => { d.style.translate = ''; }); });
     }
 
     const setMode = (m) => {
       mode = m;
       btns.forEach((b) => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      if (hasGsap) { gsap.to(ice, { opacity: m === 'iced' ? 1 : 0, duration: 0.5 }); gsap.to(steam, { opacity: m === 'hot' && poured ? 1 : 0, duration: 0.6 }); }
-      else { ice.style.opacity = m === 'iced' ? 1 : 0; }
+      milk.setAttribute('fill', m === 'hot' ? 'url(#milkHot)' : 'url(#milkGrad)');
+      if (hasGsap) {
+        gsap.to(ice, { opacity: m === 'iced' ? 1 : 0, duration: 0.4 });
+        gsap.to(steam, { opacity: m === 'hot' ? 1 : 0, duration: 0.6 });
+      } else { ice.style.opacity = m === 'iced' ? 1 : 0; steam.style.opacity = m === 'hot' ? 1 : 0; }
     };
 
     function reset() {
       if (!hasGsap) return;
       gsap.set('#pinkLayer', { opacity: 0 });
-      gsap.set('#swirl ellipse', { opacity: 0, scale: 0.2, transformOrigin: '50% 50%' });
-      gsap.set(['#milk', '#pinkLayer'], { attr: { y: 372 } });
+      gsap.set('#swirl ellipse', { opacity: 0, scale: 0.2, rotation: 0, transformOrigin: '50% 50%' });
+      gsap.set('#swirl', { y: 0 });
+      gsap.set(['#milk', '#pinkLayer', '#subRect'], { attr: { y: 376 } });
       gsap.set('#surface', { y: 0 });
       gsap.set('#foam', { opacity: 0 });
-      gsap.set('#stream', { strokeDashoffset: 200, opacity: 1 });
       gsap.set('#petals path', { opacity: 0, y: -60 });
       gsap.set('#spark path', { opacity: 0, scale: 0, transformOrigin: '50% 50%' });
+      gsap.set(heap, { opacity: 0 });
       gsap.set(ready, { opacity: 0, y: 12, scale: 0.9 });
-      gsap.set(steam, { opacity: 0 });
       tnum.textContent = '0s'; tring.style.strokeDashoffset = 113;
       poured = false;
     }
 
     function pour() {
       if (busy) return;
+      hint?.classList.add('hide');
       if (!hasGsap || reduced) {
-        // static end state
         $('#pinkLayer', stage).style.opacity = 1; $('#foam', stage).style.opacity = mode === 'iced' ? 1 : 0.6;
-        ready.style.opacity = 1; ready.style.transform = 'none'; tnum.textContent = '90s'; tring.style.strokeDashoffset = 0; hint?.classList.add('hide');
+        ready.style.opacity = 1; ready.style.transform = 'none'; tnum.textContent = '90s'; tring.style.strokeDashoffset = 0;
         poured = true; return;
       }
-      busy = true; hint?.classList.add('hide'); $('.pouch-wrap', stage)?.classList.add('busy');
-      reset();
-      const parts = $('#particles', stage); parts.innerHTML = '';
+      busy = true; pouchEl.classList.add('busy');
+      reset(); partsG.innerHTML = '';
       const NS = 'http://www.w3.org/2000/svg';
-      const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' }, onComplete: () => { busy = false; poured = true; $('.pouch-wrap', stage)?.classList.remove('busy'); } });
+      const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, onComplete: () => { busy = false; poured = true; pouchEl.classList.remove('busy'); } });
       const timer = { v: 0 };
-      tl.to(timer, { v: 90, duration: 4.6, ease: 'none', onUpdate: () => { tnum.textContent = Math.round(timer.v) + 's'; tring.style.strokeDashoffset = 113 - (timer.v / 90) * 113; } }, 0);
-      tl.to(ps, { r: 115, s: 0.8, duration: 1.1, onUpdate: applyP }, 0)
-        .to('#pouchMove', { x: 101, y: -197, duration: 1.1 }, 0)
-        .to(ps, { r: 122, duration: 0.25, yoyo: true, repeat: 5, ease: 'sine.inOut', onUpdate: applyP }, 1.1)
-        .to('#stream', { strokeDashoffset: 0, duration: 0.45, ease: 'power2.in' }, 1.05);
-      for (let i = 0; i < 46; i++) {
+      const S = (vars, at) => tl.to(sp, { ...vars, onUpdate: applyS }, at);
+      tl.to(timer, { v: 90, duration: 6.4, ease: 'none', onUpdate: () => { tnum.textContent = Math.round(timer.v) + 's'; tring.style.strokeDashoffset = 113 - (timer.v / 90) * 113; } }, 0);
+
+      // 1 · spoon travels over the pouch opening, slips behind the front face and dips in
+      S({ x: 168, y: 214, r: 8, duration: 0.75 }, 0);
+      tl.call(toBack, null, 0.76);
+      tl.to(tilt, { rotationX: 10, duration: 0.4, ease: 'power2.out' }, 0.6);
+      S({ y: 318, duration: 0.45, ease: 'power2.in' }, 0.78);
+      S({ r: -10, duration: 0.18, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 1.25);
+      tl.set(heap, { opacity: 1 }, 1.45);
+      // 2 · lift out with a heaped scoop
+      S({ y: 196, r: 4, duration: 0.55, ease: 'power3.out' }, 1.95);
+      tl.call(toFront, null, 2.32);
+      tl.to(tilt, { rotationX: 0, duration: 0.5 }, 2.2);
+      // 3 · carry it over the glass
+      S({ x: 382, y: 262, r: 0, duration: 0.8, ease: 'power2.inOut' }, 2.5);
+      // 4 · tip the powder in
+      S({ r: 78, x: 386, duration: 0.4, ease: 'power2.in' }, 3.3);
+      tl.to(heap, { opacity: 0, duration: 0.35 }, 3.5);
+      for (let i = 0; i < 40; i++) {
         const c = document.createElementNS(NS, 'circle');
-        c.setAttribute('cx', 372 + (Math.random() * 10 - 5)); c.setAttribute('cy', 246); c.setAttribute('r', (Math.random() * 2.2 + 1).toFixed(1));
-        c.setAttribute('fill', Math.random() > 0.3 ? '#d9708f' : '#f2b0c0'); c.style.opacity = 0; parts.appendChild(c);
-        tl.fromTo(c, { opacity: 0, x: 0, y: 0 }, { opacity: 1, x: 8 + Math.random() * 18 - 9, y: 110 + Math.random() * 20, duration: 0.55 + Math.random() * 0.25, ease: 'power2.in' }, 1.1 + i * 0.03)
-          .to(c, { opacity: 0, duration: 0.1 }, '>-0.05');
+        c.setAttribute('cx', 392 + (Math.random() * 18 - 9)); c.setAttribute('cy', 270); c.setAttribute('r', (Math.random() * 2.2 + 1).toFixed(1));
+        c.setAttribute('fill', Math.random() > 0.3 ? '#d9708f' : '#f2b0c0'); c.style.opacity = 0; partsG.appendChild(c);
+        tl.fromTo(c, { opacity: 0, x: 0, y: 0 }, { opacity: 1, x: Math.random() * 30 - 15, y: 100 + Math.random() * 14, duration: 0.45 + Math.random() * 0.2, ease: 'power2.in' }, 3.45 + i * 0.012)
+          .to(c, { opacity: 0, duration: 0.08 }, '>-0.04');
       }
-      tl.to('#swirl ellipse', { opacity: 0.85, scale: 1, duration: 1.2, stagger: 0.15, ease: 'power2.out' }, 1.35)
-        .to('#swirl', { y: 60, duration: 2, ease: 'sine.inOut' }, 1.4)
-        .to('#swirl ellipse', { rotation: (i) => (i % 2 ? 40 : -40), duration: 2.2, ease: 'sine.inOut' }, 1.4)
-        .to(['#milk', '#pinkLayer'], { attr: { y: 352 }, duration: 1.8, ease: 'power1.out' }, 1.4)
-        .to('#surface', { y: -20, duration: 1.8, ease: 'power1.out' }, 1.4)
-        .to('#pinkLayer', { opacity: 1, duration: 1.6, ease: 'power1.inOut' }, 2.4)
-        .to('#swirl ellipse', { opacity: 0, duration: 1 }, 3.2)
-        .to('#stream', { opacity: 0, duration: 0.3 }, 2.9)
-        .set('#swirl', { y: 0 }, 4.3)
-        .to(ps, { r: 0, s: 1, duration: 1.1, ease: 'expo.out', onUpdate: applyP }, 3.1)
-        .to('#pouchMove', { x: 0, y: 0, duration: 1.1, ease: 'expo.out' }, 3.1)
-        .to('#foam', { opacity: 1, duration: 0.8 }, 3.4)
-        .to('#petals path', { opacity: 1, y: 0, duration: 0.9, stagger: 0.08, ease: 'bounce.out' }, 3.6)
-        .to('#spark path', { opacity: 1, scale: 1, duration: 0.5, stagger: 0.1, ease: 'back.out(3)' }, 4.1)
-        .to('#spark path', { opacity: 0, scale: 0.4, duration: 0.6, stagger: 0.1 }, 5.2)
-        .to(ready, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(2)' }, 4.3);
-      if (mode === 'hot') tl.to(steam, { opacity: 1, duration: 1 }, 3.8);
+      tl.to('#swirl ellipse', { opacity: 0.85, scale: 1, duration: 0.9, stagger: 0.1, ease: 'power2.out' }, 3.75);
+      // 5 · spoon goes into the drink and stirs (the part under the surface is masked)
+      S({ r: -24, x: 392, y: 300, duration: 0.35, ease: 'power2.out' }, 3.9);
+      S({ y: 430, duration: 0.45, ease: 'power2.in' }, 4.25);
+      S({ x: 374, duration: 0.2, yoyo: true, repeat: 7, ease: 'sine.inOut' }, 4.7);
+      tl.to('#swirl ellipse', { rotation: (i) => (i % 2 ? 160 : -160), duration: 1.7, ease: 'sine.inOut' }, 4.6)
+        .to('#swirl', { y: 50, duration: 1.7, ease: 'sine.inOut' }, 4.6)
+        .to(['#milk', '#pinkLayer', '#subRect'], { attr: { y: 358 }, duration: 1.4, ease: 'power1.out' }, 3.8)
+        .to('#surface', { y: -18, duration: 1.4, ease: 'power1.out' }, 3.8)
+        .to('#pinkLayer', { opacity: 1, duration: 1.5, ease: 'power1.inOut' }, 4.6)
+        .to('#swirl ellipse', { opacity: 0, duration: 0.8 }, 5.6);
+      // 6 · spoon back to rest, finishing touches
+      S({ y: 300, duration: 0.4, ease: 'power2.out' }, 6.3);
+      S({ x: REST.x, y: REST.y, r: REST.r, duration: 0.8, ease: 'expo.out' }, 6.65);
+      tl.to('#foam', { opacity: mode === 'iced' ? 1 : 0.7, duration: 0.8 }, 6.2)
+        .to('#petals path', { opacity: 1, y: 0, duration: 0.9, stagger: 0.08, ease: 'bounce.out' }, 6.4)
+        .to('#spark path', { opacity: 1, scale: 1, duration: 0.5, stagger: 0.1, ease: 'back.out(3)' }, 6.7)
+        .to('#spark path', { opacity: 0, scale: 0.4, duration: 0.6, stagger: 0.1 }, 7.8)
+        .to(ready, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(2)' }, 6.8);
     }
 
     reset(); setMode('iced');
-    $('.pouch-wrap', stage)?.addEventListener('click', pour);
-    $('.pouch-wrap', stage)?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pour(); } });
-    btns.forEach((b) => b.addEventListener('click', () => { setMode(b.dataset.mode); pour(); }));
+    pouchEl.addEventListener('click', pour);
+    pouchEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pour(); } });
+    btns.forEach((b) => b.addEventListener('click', () => { if (busy) return; setMode(b.dataset.mode); pour(); }));
     $$('[data-pour]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(pour, 500); }));
 
-    // Intro animation
+    // Intro
     if (hasGsap && !reduced) {
       gsap.from('.hero h1 .line > span', { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: 0.12, delay: 0.1 });
       gsap.from('.hero-copy > *:not(h1)', { opacity: 0, y: 24, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.35 });
-      gsap.from('#pouchMove', { y: 80, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 0.4 });
-      gsap.from(ps, { r: -8, duration: 1.4, ease: 'expo.out', delay: 0.4, onUpdate: applyP });
+      gsap.from(pouchEl, { y: 70, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 0.4 });
       gsap.from('#glassG', { y: 60, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 0.55 });
+      gsap.from(sp, { y: REST.y - 80, r: -60, duration: 1.4, ease: 'expo.out', delay: 0.8, onUpdate: applyS });
+      gsap.from(spoonWrap, { opacity: 0, duration: 0.8, delay: 0.8 });
       gsap.from('.timer-chip, .stage-ctrl', { opacity: 0, y: 16, duration: 0.9, ease: 'expo.out', stagger: 0.12, delay: 1.1 });
       gsap.to('.deco', { y: '+=14', duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.4 });
     }
