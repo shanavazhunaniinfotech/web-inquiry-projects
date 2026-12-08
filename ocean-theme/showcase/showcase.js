@@ -7,13 +7,14 @@
 
   /* how far each screenshot scrolls inside its frame, and how long it takes (constant speed) */
   function measure(card) {
-    var frame = card.querySelector('.sc-card__frame'), img = frame && frame.querySelector('img');
+    var frame = card.querySelector('.sc-frame'), img = frame && frame.querySelector('img');
     if (!img) return;
     var h = img.getBoundingClientRect().height || (frame.clientWidth * img.getAttribute('height') / img.getAttribute('width'));
     var shift = Math.max(0, h - frame.clientHeight);
     img.style.setProperty('--shift', shift + 'px');
-    img.style.setProperty('--dur', Math.max(1.5, shift / 520).toFixed(2) + 's');
-    img.style.setProperty('--back', Math.min(1.4, Math.max(.6, shift / 3000)).toFixed(2) + 's');
+    /* about 220px a second: slow enough to read each section as it passes */
+    img.style.setProperty('--dur', Math.max(5, shift / 220).toFixed(2) + 's');
+    img.style.setProperty('--back', Math.min(1.8, Math.max(.8, shift / 2000)).toFixed(2) + 's');
   }
   function measureAll() { cards.forEach(measure); }
   measureAll();
@@ -45,4 +46,16 @@
       measureAll();
     });
   });
+
+  /* highlight the template tab for the section in view */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.sc-tabs a'));
+  if (tabs.length && 'IntersectionObserver' in window) {
+    var tio = new IntersectionObserver(function (en) {
+      en.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        tabs.forEach(function (t) { var on = t.getAttribute('href') === '#' + e.target.id; t.classList.toggle('is-active', on); if (on && t.parentNode.parentNode.scrollWidth > t.parentNode.parentNode.clientWidth) t.parentNode.parentNode.scrollLeft = t.offsetLeft - 16; });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    tabs.forEach(function (t) { var s = document.querySelector(t.getAttribute('href')); if (s) tio.observe(s); });
+  }
 })();
