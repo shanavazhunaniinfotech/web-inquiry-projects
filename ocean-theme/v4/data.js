@@ -1,5 +1,5 @@
 /* =========================================================
-   OCEAN v4 — electronics preset ("Nexora") · sample catalogue
+   OCEAN v4 — electronics preset ("Lagoon") · sample catalogue
    Everything here is sample content: names, prices, specs and
    reviews are made up for the demo. Photos are free Unsplash images.
 
@@ -110,17 +110,17 @@ window.OCEAN = (function () {
       photo: '1558002038-1055907df827', metals: ['silver'], sizes: ['Standard'], stock: 9,
       specs: { battery: '6 months (4 × AA)', charge: '—', driver: '—', anc: '—', bt: 'Bluetooth 5.0, Matter', weight: '480 g', water: '—' },
       desc: 'Fits over your existing lock in minutes. Unlock with your phone, share guest codes and see who came home.' },
-    { id: 20, handle: 'gift-card', title: 'Nexora Gift Card', type: 'Gift card', goals: [], stone: 'None', price: 50, compare: 0, rating: null, reviews: 0, badge: '', tags: [],
+    { id: 20, handle: 'gift-card', title: 'Lagoon Gift Card', type: 'Gift card', goals: [], stone: 'None', price: 50, compare: 0, rating: null, reviews: 0, badge: '', tags: [],
       photo: null, giftCard: true, metals: ['none'], sizes: ['$25', '$50', '$100'], stock: 999, hidden: true, desc: 'A digital gift card, sent by email.' },
     { id: 21, handle: 'gift-box', title: 'Protective gift box', type: 'Gift wrap', goals: [], stone: 'None', price: 6, compare: 0, rating: null, reviews: 0, badge: '', tags: [],
       photo: null, giftWrap: true, metals: ['none'], sizes: ['Box and card'], stock: 999, hidden: true, desc: 'A padded recycled gift box with a card.' }
   ];
 
   var ARTICLES = [
-    { id: 1, handle: 'choose-headphones', title: 'Over-ear or earbuds? How to choose your next headphones', tag: 'Buying guide', read: 6, date: '2 Dec 2026', author: 'Nexora Lab', image: '1484704849700-f032a568e944' },
-    { id: 2, handle: 'anc-explained', title: 'Active noise cancelling, explained simply', tag: 'Tech', read: 4, date: '25 Nov 2026', author: 'Nexora Lab', image: '1518770660439-4636190af475' },
-    { id: 3, handle: 'charger-guide', title: 'Watts, GaN and USB-C: the charger guide', tag: 'Guides', read: 5, date: '18 Nov 2026', author: 'Nexora Lab', image: '1600490722773-35753aea6332' },
-    { id: 4, handle: 'desk-setup', title: '5 upgrades for a calmer desk setup', tag: 'Setups', read: 3, date: '11 Nov 2026', author: 'Nexora Lab', image: '1587831990711-23ca6441447b' }
+    { id: 1, handle: 'choose-headphones', title: 'Over-ear or earbuds? How to choose your next headphones', tag: 'Buying guide', read: 6, date: '2 Dec 2026', author: 'Lagoon Lab', image: '1484704849700-f032a568e944' },
+    { id: 2, handle: 'anc-explained', title: 'Active noise cancelling, explained simply', tag: 'Tech', read: 4, date: '25 Nov 2026', author: 'Lagoon Lab', image: '1518770660439-4636190af475' },
+    { id: 3, handle: 'charger-guide', title: 'Watts, GaN and USB-C: the charger guide', tag: 'Guides', read: 5, date: '18 Nov 2026', author: 'Lagoon Lab', image: '1600490722773-35753aea6332' },
+    { id: 4, handle: 'desk-setup', title: '5 upgrades for a calmer desk setup', tag: 'Setups', read: 3, date: '11 Nov 2026', author: 'Lagoon Lab', image: '1587831990711-23ca6441447b' }
   ];
 
   return { img: img, METALS: COLOURS, COLOURS: COLOURS, PRODUCTS: PRODUCTS, ARTICLES: ARTICLES, COLLECTIONS: [], GOALS: [] };

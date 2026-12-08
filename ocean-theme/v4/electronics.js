@@ -1,11 +1,11 @@
 /* =========================================================
-   OCEAN v4 — electronics preset ("Nexora"): home sections
+   OCEAN v4 — electronics preset ("Lagoon"): home sections
    Each block checks for its own markup, so removing a section in
    the HTML never breaks the others.
    1. Hero product slider
    2. Shop by category: live product counts
    3. Featured product (colours, quantity, add to cart)
-   4. Product technology: features light up on scroll
+   4. Product technology: compact feature tabs (auto-advance)
    5. Build your bundle (device + accessory + charger)
    6. Deal of the week countdown
    7. Compare products table
@@ -111,21 +111,35 @@
     document.addEventListener('ocean:refresh', function () { renderFp(false); });
   }
 
-  /* ---------- 4. Product technology: features light up as they reach the middle of the screen ---------- */
+  /* ---------- 4. Product technology: compact tabs that auto-advance while the section is on screen ---------- */
   var tech = $('[data-nx-tech]');
   if (tech) {
     var feats = $$('.nx-feature', tech), imgs = $$('.nx-tech__media img', tech), label = $('[data-tech-label]', tech);
+    var TECH_MS = +tech.dataset.ms || 5500, ti = 0, tTimer = null, tVisible = false, tHold = false;
+    tech.style.setProperty('--tech-ms', TECH_MS + 'ms');
+    var tSchedule = function () { clearTimeout(tTimer); if (tVisible && !tHold && !reduce) tTimer = setTimeout(function () { setTech(ti + 1); }, TECH_MS); };
     var setTech = function (i) {
-      feats.forEach(function (f, n) { f.classList.toggle('is-active', n === i); });
-      imgs.forEach(function (im, n) { im.classList.toggle('is-active', n === i); });
-      if (label) label.textContent = $('h3', feats[i]).textContent + ' · active';
+      ti = (i + feats.length) % feats.length;
+      feats.forEach(function (f, n) {
+        var a = n === ti; f.classList.remove('is-active'); void f.offsetWidth; /* restart the progress bar */
+        f.classList.toggle('is-active', a); f.setAttribute('aria-selected', String(a)); f.tabIndex = a ? 0 : -1;
+      });
+      imgs.forEach(function (im, n) { im.classList.toggle('is-active', n === ti); });
+      if (label) label.textContent = $('.nx-feature__title', feats[ti]).textContent;
+      tSchedule();
     };
+    feats.forEach(function (f, n) { on(f, 'click', function () { setTech(n); }); });
+    on($('.nx-tech__list', tech), 'keydown', function (e) {
+      var k = e.key, d = k === 'ArrowDown' || k === 'ArrowRight' ? 1 : k === 'ArrowUp' || k === 'ArrowLeft' ? -1 : 0;
+      if (!d) return; e.preventDefault(); setTech(ti + d); feats[ti].focus();
+    });
+    /* hovering or focusing the section holds the current feature */
+    on(tech, 'mouseenter', function () { tHold = true; tech.classList.add('is-held'); clearTimeout(tTimer); });
+    on(tech, 'mouseleave', function () { tHold = false; tech.classList.remove('is-held'); setTech(ti); });
     if ('IntersectionObserver' in window) {
-      var tio = new IntersectionObserver(function (en) {
-        en.forEach(function (x) { if (x.isIntersecting) setTech(feats.indexOf(x.target)); });
-      }, { rootMargin: '-45% 0px -45% 0px' });
-      feats.forEach(function (f) { tio.observe(f); });
-    } else feats.forEach(function (f) { f.classList.add('is-active'); });
+      new IntersectionObserver(function (en) { tVisible = en[0].isIntersecting; tech.classList.toggle('is-playing', tVisible && !reduce); if (tVisible) setTech(ti); else clearTimeout(tTimer); }, { threshold: .35 }).observe(tech);
+    }
+    setTech(0);
   }
 
   /* ---------- 5. Build your bundle ---------- */
@@ -210,23 +224,41 @@
   if (cmp) {
     var ids = cmp.dataset.ids.split(',').map(Number), cprods = ids.map(U.byId);
     var FLAGS = { 1: 'Best seller', 2: 'Best sound', 3: 'Most portable' };
+    var pick = +(cmp.dataset.pick || ids[0]);
+    var ICON = {
+      type: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+      battery: '<rect x="3" y="7" width="16" height="10" rx="2.5"/><path d="M21 10.5v3M6.5 10.5v3M9.5 10.5v3M12.5 10.5v3"/>',
+      charge: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
+      anc: '<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 10.5v3"/>',
+      driver: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>',
+      bt: '<path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"/>',
+      water: '<path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z"/>',
+      weight: '<path d="M6.5 9h11l2 11h-15z"/><circle cx="12" cy="6" r="2.5"/>',
+      rating: '<path d="M12 3.5l2.6 5.5 5.9.7-4.4 4 1.2 5.9L12 16.7l-5.3 2.9 1.2-5.9-4.4-4 5.9-.7z"/>'
+    };
     var ROWS = [
-      { label: 'Type', get: function (p) { return p.type === 'Earbuds' ? 'In-ear, true wireless' : 'Over-ear'; } },
-      { label: 'Battery life', key: 'battery', best: 'max' },
-      { label: 'Fast charge', key: 'charge' },
-      { label: 'Noise cancelling', key: 'anc' },
-      { label: 'Driver size', key: 'driver', best: 'max' },
-      { label: 'Connectivity', key: 'bt' },
-      { label: 'Water resistance', key: 'water' },
-      { label: 'Weight', key: 'weight' },
-      { label: 'Rating', get: function (p) { return p.rating.toFixed(1) + ' ★ (' + p.reviews.toLocaleString('en-US') + ')'; }, num: function (p) { return p.rating; }, best: 'max' }
+      { key: 'type', label: 'Type', get: function (p) { return p.type === 'Earbuds' ? 'In-ear, true wireless' : 'Over-ear'; } },
+      { key: 'battery', label: 'Battery life', best: 'max' },
+      { key: 'charge', label: 'Fast charge' },
+      { key: 'anc', label: 'Noise cancelling' },
+      { key: 'driver', label: 'Driver size', best: 'max' },
+      { key: 'bt', label: 'Connectivity' },
+      { key: 'water', label: 'Water resistance' },
+      { key: 'weight', label: 'Weight' },
+      { key: 'rating', label: 'Rating', get: function (p) { return p.rating.toFixed(1) + ' / 5'; }, num: function (p) { return p.rating; }, best: 'max' }
     ];
+    var icon = function (k) { return '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + ICON[k] + '</svg>'; };
     var numOf = function (v) { var m = String(v).match(/[\d.]+/); return m ? parseFloat(m[0]) : NaN; };
+    var stars = function (r) { return '<span class="nx-stars" style="--r:' + (r / 5 * 100) + '%" aria-hidden="true"></span>'; };
     var renderCmp = function () {
-      var head = '<thead><tr><th scope="col"><span class="visually-hidden">Feature</span><p class="muted" style="font-size:14px;font-weight:500">' + cprods.length + ' models compared</p></th>' + cprods.map(function (p) {
-        return '<td><div class="nx-cmp"><a class="nx-cmp__img" href="#quick-' + p.id + '"><img src="' + U.primaryImg(p, 480, 360) + '" alt="' + esc(p.title) + '" width="240" height="180" loading="lazy">' + (FLAGS[p.id] ? '<span class="nx-cmp__flag">' + FLAGS[p.id] + '</span>' : '') + '</a>' +
-          '<p class="nx-cmp__name">' + esc(p.title) + '</p><p class="nx-cmp__price">' + money(p.price) + (p.compare ? '<s>' + money(p.compare) + '</s>' : '') + '</p>' +
-          '<button type="button" class="btn btn--primary" ' + (p.metals.length > 1 ? 'data-quick="' + p.id + '"' : 'data-add="' + p.id + '"') + ' aria-label="Add ' + esc(p.title) + ' to cart">Add to cart</button></div></td>';
+      var col = function (p) { return p.id === pick ? ' class="is-pick"' : ''; };
+      var head = '<thead><tr><th scope="col" class="nx-table__corner"><span class="visually-hidden">Feature</span><p class="nx-table__intro"><b>' + cprods.length + ' models</b>side by side</p><p class="nx-table__legend"><span class="nx-best">Best</span> best in this row</p></th>' + cprods.map(function (p) {
+        var dots = '<span class="nx-cmp__dots" aria-label="' + p.metals.length + ' colours">' + p.metals.map(function (m) { return '<i style="--sw:' + D.METALS[m].hex + '" title="' + esc(D.METALS[m].label) + '"></i>'; }).join('') + '</span>';
+        return '<td' + col(p) + '><div class="nx-cmp">' + (p.id === pick ? '<span class="nx-cmp__ribbon">Our pick</span>' : '') +
+          '<a class="nx-cmp__img" href="#quick-' + p.id + '" aria-label="Quick view ' + esc(p.title) + '"><img src="' + U.primaryImg(p, 480, 360) + '" alt="' + esc(p.title) + '" width="240" height="180" loading="lazy">' + (FLAGS[p.id] ? '<span class="nx-cmp__flag">' + FLAGS[p.id] + '</span>' : '') + '</a>' +
+          '<p class="nx-cmp__name">' + esc(p.title) + '</p>' + dots +
+          '<p class="nx-cmp__price">' + money(p.price) + (p.compare ? '<s>' + money(p.compare) + '</s>' : '') + '</p>' +
+          '<button type="button" class="btn ' + (p.id === pick ? 'btn--primary' : 'btn--ghost') + '" ' + (p.metals.length > 1 ? 'data-quick="' + p.id + '"' : 'data-add="' + p.id + '"') + ' aria-label="Add ' + esc(p.title) + ' to cart">Add to cart</button></div></td>';
       }).join('') + '</tr></thead>';
       var body = '<tbody>' + ROWS.map(function (r) {
         var vals = cprods.map(function (p) { return r.get ? r.get(p) : (p.specs && p.specs[r.key]) || '—'; });
@@ -237,7 +269,13 @@
           if (nums.filter(function (n) { return n === target; }).length === 1) bestI = nums.indexOf(target);
         }
         var diff = vals.some(function (v) { return v !== vals[0]; });
-        return '<tr' + (diff ? ' class="is-diff"' : '') + '><th scope="row">' + r.label + '</th>' + vals.map(function (v, i) { return '<td' + (i === bestI ? ' class="is-best"' : '') + '>' + esc(v) + '</td>'; }).join('') + '</tr>';
+        /* on phones the label sits on its own row above the values, so all three products fit without scrolling */
+        return '<tr class="nx-table__lbl' + (diff ? ' is-diff' : '') + '" aria-hidden="true"><td colspan="' + (cprods.length + 1) + '"><span class="nx-rowlabel">' + icon(r.key) + r.label + '</span></td></tr>' +
+          '<tr' + (diff ? ' class="is-diff"' : '') + '><th scope="row"><span class="nx-rowlabel">' + icon(r.key) + r.label + '</span></th>' + vals.map(function (v, i) {
+          var p = cprods[i], cls = [p.id === pick ? 'is-pick' : '', i === bestI ? 'is-best' : ''].filter(Boolean).join(' ');
+          var inner = (r.key === 'rating' ? stars(p.rating) : '') + '<span>' + esc(v) + '</span>' + (i === bestI ? '<span class="nx-best">Best</span>' : '');
+          return '<td' + (cls ? ' class="' + cls + '"' : '') + '><span class="nx-val">' + inner + '</span></td>';
+        }).join('') + '</tr>';
       }).join('') + '</tbody>';
       $('[data-compare-table]', cmp).innerHTML = '<caption class="visually-hidden">Compare ' + cprods.map(function (p) { return p.title; }).join(', ') + '</caption>' + head + body;
     };
