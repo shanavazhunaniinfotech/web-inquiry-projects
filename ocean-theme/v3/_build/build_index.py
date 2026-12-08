@@ -178,14 +178,12 @@ rep('<p class="mini-title">Complete the look</p>', '<p class="mini-title">Comple
 rep('<span><strong>Add gift wrap</strong> Tissue, ribbon and a card · <span data-money="8">$8.00</span></span>', '<span><strong>Add a gift box</strong> Recycled box and a card · <span data-money="6">$6.00</span></span>')
 
 # ---------- THEME SETTINGS (demo panel) ----------
-sub(r'<ul class="settings__templates">.*?</ul>', '<ul class="settings__templates"><li><a href="./">Home</a></li><li><a href="./?cart=open">Cart drawer, open</a></li></ul><p class="settings__soon">Inner pages for this demo are coming next.</p>')
 rep('<label><input type="radio" name="scheme" value="ocean" checked><span style="--a:#0A7167;--b:#EAF7F6"></span>Lagoon</label>', '<label><input type="radio" name="scheme" value="ocean" checked><span style="--a:#2F7D4F;--b:#E6F1E4"></span>Fresh</label>')
 rep('<label><input type="radio" name="scheme" value="sand"><span style="--a:#8A5A3B;--b:#F6EFE7"></span>Sand</label>', '<label><input type="radio" name="scheme" value="sand"><span style="--a:#D9622B;--b:#FCEBD6"></span>Citrus</label>')
 rep('<label><input type="radio" name="scheme" value="midnight"><span style="--a:#1E2A52;--b:#ECEFF8"></span>Midnight</label>', '<label><input type="radio" name="scheme" value="midnight"><span style="--a:#3E3A7A;--b:#ECEAF8"></span>Night</label>')
 t = t.replace('Outfit builder discount', 'Routine builder discount')
 
 # ---------- SCRIPTS ----------
-rep('<script src="pages.js"></script>\n', '')
 rep('<script src="refresh.js"></script>', '<script src="refresh.js"></script>\n<script src="supplement.js"></script>')
 
 # ---------- SHARED BLOCKS FROM v1 + IMAGE PLACEHOLDERS ----------
@@ -219,6 +217,34 @@ if packs:
     for (k, w), u in zip(packs, uris):
         t = t.replace('{{pack:%s:%s}}' % (k, w), u.replace('&', '&amp;').replace('"', '&quot;'))
 
+# ---------- Links: v3 now has inner pages (collection, product, blog, account ...) ----------
+fav2 = re.search(r'<link rel="icon"[^>]*>', open(os.path.join(ROOT, '..', 'v2', 'index.html')).read()).group(0)
+t = re.sub(r'<link rel="icon"[^>]*>', lambda m: fav2, t, count=1)
+for a, b in [
+    ('class="announcement__link" href="#faq">Track order', 'class="announcement__link" href="account/orders/">Track order'),
+    ('class="announcement__link" href="#faq">Help', 'class="announcement__link" href="contact/">Help'),
+    ('header__account" href="#faq" aria-label="Help centre"', 'header__account" href="account/" aria-label="Account"'),
+    ('href="#faq">Contact us', 'href="contact/">Contact us'),
+    ('href="#faq">Shipping &amp; returns', 'href="page/#shipping">Shipping &amp; returns'),
+    ('href="#faq">Subscriptions', 'href="account/">Subscriptions'),
+    ('href="#compare">Lab testing', 'href="page/">Lab testing'),
+    ('href="#features">Our promise', 'href="page/">Our promise'),
+    ('href="#footer">Privacy policy', 'href="policies/privacy-policy/">Privacy policy'),
+    ('href="#footer">Terms of service', 'href="policies/terms-of-service/">Terms of service'),
+    ('class="jfeat" href="#journal"', 'class="jfeat" href="article/?id=1"'),
+    ('href="#journal">View all articles', 'href="blog/">View all articles'),
+]:
+    assert a in t, a; t = t.replace(a, b)
+for n in (2, 3, 4):
+    t = t.replace('<a class="jitem" href="#journal">', '<a class="jitem" href="article/?id=%d">' % n, 1)
+t = t.replace('href="#journal"', 'href="blog/"').replace('href="#faq"', 'href="contact/"').replace('href="#product"', 'href="product/?id=1"')
+t = re.sub(r'href="#shop-(\w+)"', r'href="collection/?c=\1"', t)
+t = re.sub(r'href="#quick-(\d+)"', r'href="product/?id=\1"', t)
+
+for a, b in [('<a href="product/?id=7">Product (selling plan)</a>', '<a href="product/?id=1">Product (Subscribe &amp; Save)</a>'),
+             ('<a href="product/?id=8">Product, sold out</a>', '<a href="product/?id=11">Product, sold out</a>'),
+             ('search/?q=linen">', 'search/?q=greens">')]:
+    assert a in t, a; t = t.replace(a, b)
 assert '{{' not in t, t[t.index('{{') - 80: t.index('{{') + 80]
 open(os.path.join(ROOT, 'index.html'), 'w').write(t)
 print('written', len(t))

@@ -227,10 +227,36 @@ window.OCEAN = (function () {
       desc: 'A recycled gift box with a handwritten card.' }
   ];
 
+
+  var G = function (k) { return function (p) { return (p.goals || []).indexOf(k) > -1; }; };
+  var T = function (t) { return function (p) { return p.type === t; }; };
+  var COLLECTIONS = [
+    { handle: 'all', title: 'All supplements', desc: 'Every Lagoon formula, third-party tested and made from whole-food ingredients.', image: '1490645935967-10de6ba17061' },
+    { handle: 'energy', title: 'Energy', desc: 'Natural lift, no crash: greens, matcha and B vitamins.', image: '1484627147104-f5197bcd6651', match: G('energy') },
+    { handle: 'sleep', title: 'Sleep', desc: 'Calming formulas for a relaxing evening routine.', image: '1520206183501-b80df61043c2', match: G('sleep') },
+    { handle: 'gut', title: 'Gut Health', desc: 'Fibre, probiotics and greens for everyday digestion.', image: '1490645935967-10de6ba17061', match: G('gut') },
+    { handle: 'immunity', title: 'Immunity', desc: 'Vitamin C, D and zinc for everyday support.', image: '1582979512210-99b6a53386f9', match: G('immunity') },
+    { handle: 'focus', title: 'Focus', desc: 'Functional mushrooms and adaptogens for clear, calm attention.', image: '1506126613408-eca07ce68773', match: G('focus') },
+    { handle: 'fitness', title: 'Fitness', desc: 'Plant protein, electrolytes and kit for training days.', image: '1518611012118-696072aa579a', match: G('fitness') },
+    { handle: 'powders', title: 'Powders', desc: 'Scoop, shake and go: greens, protein and more.', image: '1593095948071-474c5cc2989d', match: T('Powders') },
+    { handle: 'capsules', title: 'Capsules', desc: 'Easy-to-swallow capsules for your daily routine.', image: '1471864190281-a93a3070b6de', match: T('Capsules') },
+    { handle: 'gummies', title: 'Gummies', desc: 'Tasty chewables with no added sugar.', image: '1502741338009-cac2772e18bc', match: T('Gummies') },
+    { handle: 'drops', title: 'Drops', desc: 'Liquid formulas you add to water or take under the tongue.', image: '1608571423902-eed4a5ad8108', match: T('Drops') },
+    { handle: 'new', title: 'New in', desc: 'The latest formulas and flavours from the Lagoon lab.', image: '1515823064-d6e0c04616a7', match: function (p) { return p.tags.indexOf('new') > -1 || p.badge === 'New'; } },
+    { handle: 'accessories', title: 'Accessories', desc: 'Shakers and cases that make your routine easy.', image: '1579722821273-0f6c7d44362f', match: T('Accessories') }
+  ];
+
+  var ARTICLES = [
+    { id: 1, handle: 'supplement-routine', title: 'How to build a supplement routine you’ll stick to', tag: 'Guides', read: 5, date: '2 Dec 2026', author: 'Maya Lindqvist', image: '1512621776951-a57141f2eefd', excerpt: 'Start small, stack it onto a habit you already have, and keep it where you can see it.' },
+    { id: 2, handle: 'magnesium-101', title: 'Magnesium 101: which type is which?', tag: 'Sleep', read: 4, date: '25 Nov 2026', author: 'Dr. Ana Ruiz', image: '1541781774459-bb2af2f05b55', excerpt: 'Glycinate, citrate, oxide: what the names mean and how to read a label.' },
+    { id: 3, handle: 'what-is-in-greens', title: 'What is actually in a scoop of greens?', tag: 'Nutrition', read: 3, date: '18 Nov 2026', author: 'Maya Lindqvist', image: '1498837167922-ddd27525d352', excerpt: 'A look inside our 40 whole-food ingredients, from spirulina to acerola cherry.' },
+    { id: 4, handle: 'hydration-training', title: 'Hydration for training days', tag: 'Fitness', read: 6, date: '11 Nov 2026', author: 'Sam Okafor', image: '1552674605-db6ffd4facb5', excerpt: 'How much to drink, when electrolytes help, and simple habits for long sessions.' }
+  ];
+
   var GOALS = [
     { key: 'energy', title: 'Energy' }, { key: 'sleep', title: 'Sleep' }, { key: 'gut', title: 'Gut Health' },
     { key: 'immunity', title: 'Immunity' }, { key: 'focus', title: 'Focus' }, { key: 'fitness', title: 'Fitness' }
   ];
 
-  return { img: img, packSVG: packSVG, METALS: FLAVOURS, FLAVOURS: FLAVOURS, PRODUCTS: PRODUCTS, GOALS: GOALS, COLLECTIONS: [], ARTICLES: [] };
+  return { img: img, packSVG: packSVG, METALS: FLAVOURS, FLAVOURS: FLAVOURS, PRODUCTS: PRODUCTS, GOALS: GOALS, COLLECTIONS: COLLECTIONS, ARTICLES: ARTICLES };
 })();

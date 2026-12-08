@@ -7,7 +7,7 @@
 
   var D = window.OCEAN;
   var R = document.documentElement.getAttribute('data-root') || '';
-  function pUrl(id) { return '#quick-' + id; } /* v3 is home-page only: product links open the quick view */
+  function pUrl(id) { return R + 'product/?id=' + id; }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -455,6 +455,7 @@
           optionHTML(p, sel, 'qv') +
           '<div class="qv__actions">' + atcButton(st, packed(p, sel.size)) + '</div>' +
           '<p class="qv__note">' + esc(p.desc || '') + '</p>' +
+          '<a class="link-arrow" href="' + R + 'product/?id=' + p.id + '">View full details <span aria-hidden="true">→</span></a>' +
         '</div>';
       bindGallery(box, p, sel.metal);
       bindOptions(box, p, sel, render);
@@ -481,7 +482,7 @@
         var st = variantState(p, sel.metal, s);
         return '<label class="pill' + (st !== 'available' ? ' is-out' : '') + '"><input type="radio" name="' + ns + '-size" value="' + s + '"' + (s === sel.size ? ' checked' : '') + '><span>' + s + (st === 'soldout' ? '<span class="visually-hidden"> (sold out)</span>' : st === 'unavailable' ? '<span class="visually-hidden"> (unavailable)</span>' : '') + '</span></label>';
       }).join('') + '</div></fieldset>';
-    return metalRow + sizeRow;
+    return (p.metals.length > 1 ? metalRow : '') + (p.sizes.length > 1 ? sizeRow : ''); /* single-variant products show no option rows */
   }
   function bindOptions(root, p, sel, render) {
     $$('input[type="radio"]', root).forEach(function (r) {
