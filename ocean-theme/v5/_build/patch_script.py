@@ -1,15 +1,10 @@
-"""Patches the shared theme script (copied from v2) for the v5 furniture home page."""
+"""Patches the shared theme script (copied from v2) for the v5 furniture demo."""
 import os
 P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'script.js')
 s = open(P).read()
 def R(a, b, c=1):
     global s
     n = s.count(a); assert (n == c) if c else n > 0, (a, n); s = s.replace(a, b)
-R("function pUrl(id) { return R + 'product/?id=' + id; }", "function pUrl(id) { return '#quick-' + id; } /* home-only demo: product links open the quick view */")
-R("""'<a class="link-arrow" href="' + R + 'product/?id=' + p.id + '">View full details <span aria-hidden="true">→</span></a>' +""", "")
-R("'<li><a href=\"' + R + 'article/?id=' + a.id + '\">'", "'<li><a href=\"#journal\">'")
-R("if (all) { all.href = R + 'search/?q=' + encodeURIComponent(q); all.hidden = !q;", "if (all) { all.href = '#featured'; all.hidden = true;")
-R("location.href = R + 'search/?q=' + encodeURIComponent(sInput.value.trim());", "var first = $('a.sp', $('#search-modal') || document); if (first) first.click();")
 R("ocean-v2-cart", "ocean-v5-cart"); R("ocean-v2-prefs", "ocean-v5-prefs")
 R("var FREE_SHIP = 100,", "var FREE_SHIP = 500,")
 R("if (p.sizes.length > 1 || (p.sizes.length === 1 && !p.giftWrap)) {\n      var lab = p.giftCard ? 'Amount' : 'Size';", "if (p.sizes.length > 1) {\n      var lab = p.giftCard ? 'Amount' : (p.optLabel || 'Size');")
@@ -30,3 +25,10 @@ for a, b in [('Outfit discount', 'Room set discount'), ('Outfit complete: all th
     R(a, b, None)
 open(P, 'w').write(s)
 print('patched')
+# discount demo + search empty text (shared by every page)
+s = open(P).read()
+for a, b in [("var SAMPLE_LINE = { name: 'Dress Week', off: 0.10, type: 'Dresses' }", "var SAMPLE_LINE = { name: 'Sofa Week', off: 0.10, type: 'Sofas' }"),
+             ("Check the spelling or try “dress”, “linen” or “denim”.", "Check the spelling or try “sofa”, “oak” or “lamp”.")]:
+    assert s.count(a) == 1, a; s = s.replace(a, b)
+open(P, 'w').write(s)
+print('patched 2')

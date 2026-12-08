@@ -1,7 +1,6 @@
 """Builds ocean-theme/v5/index.html (furniture demo home page).
 Chrome (announcement, header, footer, drawers, settings) comes from the v2 template so the
-shared CSS/JS work unchanged; the <main> is v5's own (_build/main.html). Home page only:
-every link stays on this page (sections, #shop-KEY filters, #quick-ID quick views)."""
+shared CSS/JS work unchanged; the <main> is v5's own (_build/main.html). Inner pages are built by build_pages.py."""
 import re, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, '/home/user/web-inquiry-projects/ocean-theme/v2/_build')
@@ -53,23 +52,22 @@ R('Natural fabrics · Fit-tested', 'Solid wood · 10-year guarantee')
 R('<span>Free express shipping on orders over <span data-money="100">$100.00</span></span>', '<span>Free white-glove delivery on orders over <span data-money="500">$500.00</span></span>')
 R('<span>Free exchanges on every order</span>', '<span>100-night trial on sofas and beds</span>')
 R('<span>Free returns within 30 days</span>', '<span>Free fabric and wood swatches</span>')
-R('<a class="announcement__link" href="account/orders/">Track order</a>', '<a class="announcement__link" href="#faq">Delivery</a>')
-R('<a class="announcement__link" href="contact/">Help</a>', '<a class="announcement__link" href="#faq">Help</a>')
+R('<a class="announcement__link" href="account/orders/">Track order</a>', '<a class="announcement__link" href="page/#shipping">Delivery</a>')
 # ---- mega menu
 RX(r'<div class="mega__cols">.*?</div>\s*<a class="mega__feature"', '''<div class="mega__cols">
                   <div class="mega__col"><p class="mega__title">Living</p><ul>
-                    <li><a href="#shop-sofas">Sofas</a></li>
-                    <li><a href="#shop-chairs">Armchairs</a></li>
-                    <li><a href="#shop-tables">Coffee &amp; side tables</a></li>
-                    <li><a href="#quick-1">Arlo Sofa <span class="mega__badge">New</span></a></li></ul></div>
+                    <li><a href="collection/?c=sofas">Sofas</a></li>
+                    <li><a href="collection/?c=chairs">Armchairs</a></li>
+                    <li><a href="collection/?c=tables">Coffee &amp; side tables</a></li>
+                    <li><a href="product/?id=1">Arlo Sofa <span class="mega__badge">New</span></a></li></ul></div>
                   <div class="mega__col"><p class="mega__title">Dining &amp; bedroom</p><ul>
-                    <li><a href="#shop-tables">Dining tables</a></li>
-                    <li><a href="#shop-chairs">Dining chairs</a></li>
-                    <li><a href="#shop-beds">Beds</a></li>
-                    <li><a href="#shop-storage">Storage</a></li></ul></div>
+                    <li><a href="collection/?c=tables">Dining tables</a></li>
+                    <li><a href="collection/?c=chairs">Dining chairs</a></li>
+                    <li><a href="collection/?c=beds">Beds</a></li>
+                    <li><a href="collection/?c=storage">Storage</a></li></ul></div>
                   <div class="mega__col"><p class="mega__title">Featured</p><ul>
-                    <li><a href="#shop-new">New in</a></li>
-                    <li><a href="#shop-decor">Lighting &amp; decor</a></li>
+                    <li><a href="collection/?c=new">New in</a></li>
+                    <li><a href="collection/?c=decor">Lighting &amp; decor</a></li>
                     <li><a href="#bundle">Build a room set</a></li>
                     <li><a href="#look">Shop the room</a></li></ul></div>
                   <a class="mega__all" href="#categories">Shop all categories ''' + ARR + '''</a>
@@ -79,64 +77,62 @@ R('<a class="mega__feature" href="product/?id=5">\n                  <img src="{
   '<a class="mega__feature" href="#look">\n                  <img src="{{img:1615529182904-14819c35db37:600:760}}" alt="Living room with rattan pendants and a grey sofa" width="300" height="380" loading="lazy">\n                  <span class="mega__feature-text"><small>Shop the room</small>The sage living room')
 R('<img src="{{img:1525507119028-ed4c629a60a3:600:760}}" alt="Flat lay of a white top, jeans and red shoes" width="300" height="380" loading="lazy">\n                  <span class="mega__feature-text"><small>Three steps</small>Build an outfit',
   '<img src="{{img:1617806118233-18e1de247200:600:760}}" alt="Dining room with green velvet chairs" width="300" height="380" loading="lazy">\n                  <span class="mega__feature-text"><small>Three steps</small>Build a room set')
-R('<a class="nav__link" href="collections/">Collections</a>', '<a class="nav__link" href="#categories">Rooms</a>')
-R('<a class="nav__link" href="collection/?c=dresses">Occasion', '<a class="nav__link" href="#product">Made to order')
-R('<a class="nav__link" href="page/">About</a>', '<a class="nav__link" href="#story">About</a>')
-R('<a class="nav__link" href="blog/">Journal</a>', '<a class="nav__link" href="#journal">Journal</a>')
-R('href="account/" aria-label="Account and help"', 'href="#faq" aria-label="Help centre"')
-R('<a class="cart-btn cart-pill" href="cart/" aria-label="Open bag"', '<a class="cart-btn cart-pill" href="#cart" aria-label="Open cart"')
+R('<a class="nav__link" href="collections/">Collections</a>', '<a class="nav__link" href="collections/">Rooms</a>')
+R('<a class="nav__link" href="collection/?c=dresses">Occasion', '<a class="nav__link" href="product/?id=1">Made to order')
+R('<a class="cart-btn cart-pill" href="cart/" aria-label="Open bag"', '<a class="cart-btn cart-pill" href="cart/" aria-label="Open cart"')
 R('<span class="cart-pill__label">Bag</span>', '<span class="cart-pill__label">Cart</span>')
 # ---- footer
 R('<p class="footer__tag">Made to be<br><em>lived in.</em></p>', '<p class="footer__tag">Made to be<br><em>lived with.</em></p>')
-R('<li><a href="contact/"><span>Help centre</span><small>Answers in minutes</small>', '<li><a href="#faq"><span>Help centre</span><small>Answers in minutes</small>')
-R('<li><a href="page/#shipping"><span>Free returns</span><small>Within 30 days</small>', '<li><a href="#features"><span>100-night trial</span><small>On sofas and beds</small>')
-R('<li><a href="#size-guide" data-size-guide="women"><span>Size guide</span><small>Find your fit</small>', '<li><a href="#by-room"><span>Design help</span><small>Free room plans</small>')
+R('<li><a href="contact/"><span>Help centre</span><small>Answers in minutes</small>', '<li><a href="contact/"><span>Help centre</span><small>Answers in minutes</small>')
+R('<li><a href="page/#shipping"><span>Free returns</span><small>Within 30 days</small>', '<li><a href="page/#shipping"><span>100-night trial</span><small>On sofas and beds</small>')
+R('<li><a href="#size-guide" data-size-guide="women"><span>Size guide</span><small>Find your fit</small>', '<li><a href="contact/"><span>Design help</span><small>Free room plans</small>')
 R('Everyday clothing in linen, organic cotton and wool, cut to fit and made to be worn for years.', 'Furniture in solid wood and natural fabrics, made to order in small workshops and built to be handed down.')
 RX(r'<nav class="footer__col" aria-label="Shop">.*?</nav>\s*<nav class="footer__col" aria-label="Help">.*?</nav>\s*<nav class="footer__col" aria-label="Company">.*?</nav>', '''<nav class="footer__col" aria-label="Shop"><p class="footer__title">Shop</p><ul>
-        <li><a href="#shop-sofas">Sofas</a></li><li><a href="#shop-chairs">Chairs</a></li><li><a href="#shop-tables">Tables</a></li><li><a href="#shop-beds">Beds</a></li><li><a href="#shop-storage">Storage</a></li><li><a href="#shop-decor">Decor</a></li></ul></nav>
+        <li><a href="collection/?c=sofas">Sofas</a></li><li><a href="collection/?c=chairs">Chairs</a></li><li><a href="collection/?c=tables">Tables</a></li><li><a href="collection/?c=beds">Beds</a></li><li><a href="collection/?c=storage">Storage</a></li><li><a href="collection/?c=decor">Decor</a></li></ul></nav>
       <nav class="footer__col" aria-label="Help"><p class="footer__title">Help</p><ul>
-        <li><a href="#faq">Delivery</a></li><li><a href="#features">100-night trial</a></li><li><a href="#faq">Wood care</a></li><li><a href="#by-room">Design help</a></li><li><a href="mailto:hello@lagoon.example">Contact us</a></li></ul></nav>
+        <li><a href="page/#shipping">Delivery</a></li><li><a href="page/#shipping">100-night trial</a></li><li><a href="article/?id=3">Wood care</a></li><li><a href="contact/">Design help</a></li><li><a href="contact/">Contact us</a></li></ul></nav>
       <nav class="footer__col" aria-label="Company"><p class="footer__title">Company</p><ul>
-        <li><a href="#story">Our story</a></li><li><a href="#journal">The Journal</a></li><li><a href="#features">Our promise</a></li><li><a href="#reviews">Reviews</a></li></ul></nav>''')
-R('· <a href="policies/privacy-policy/">Privacy policy</a> · <a href="policies/terms-of-service/">Terms of service</a> ·', '·')
+        <li><a href="page/">Our story</a></li><li><a href="blog/">The Journal</a></li><li><a href="page/#shipping">Our promise</a></li><li><a href="#reviews">Reviews</a></li></ul></nav>''')
 # ---- mobile menu
 RX(r'<nav class="drawer__body mobile-nav" aria-label="Mobile">.*?</nav>', '''<nav class="drawer__body mobile-nav" aria-label="Mobile">
-    <details><summary>Living</summary><ul><li><a href="#shop-sofas">Sofas</a></li><li><a href="#shop-chairs">Armchairs</a></li><li><a href="#shop-decor">Lighting &amp; rugs</a></li></ul></details>
-    <details><summary>Dining &amp; bedroom</summary><ul><li><a href="#shop-tables">Tables</a></li><li><a href="#shop-beds">Beds</a></li><li><a href="#shop-storage">Storage</a></li></ul></details>
-    <a href="#categories">Shop by category</a>
+    <details><summary>Living</summary><ul><li><a href="collection/?c=sofas">Sofas</a></li><li><a href="collection/?c=chairs">Armchairs</a></li><li><a href="collection/?c=decor">Lighting &amp; rugs</a></li></ul></details>
+    <details><summary>Dining &amp; bedroom</summary><ul><li><a href="collection/?c=tables">Tables</a></li><li><a href="collection/?c=beds">Beds</a></li><li><a href="collection/?c=storage">Storage</a></li></ul></details>
+    <a href="collections/">Shop by category</a>
     <a href="#look">Shop the room</a>
     <a href="#bundle">Build a room set</a>
-    <a href="#journal">Journal</a>
-    <a href="#story">About</a>
+    <a href="blog/">Journal</a>
+    <a href="page/">About</a>
+    <a href="account/">Account</a>
   </nav>''')
 # ---- search
 R('placeholder="Search dresses, linen, denim…"', 'placeholder="Search sofas, oak, lamps…"')
 R('<ul class="chips"><li><button type="button" data-suggest="dress">dress</button></li><li><button type="button" data-suggest="linen">linen</button></li><li><button type="button" data-suggest="denim">denim</button></li><li><button type="button" data-suggest="coat">coat</button></li></ul>',
   '<ul class="chips"><li><button type="button" data-suggest="sofa">sofa</button></li><li><button type="button" data-suggest="oak">oak</button></li><li><button type="button" data-suggest="chair">chair</button></li><li><button type="button" data-suggest="lamp">lamp</button></li></ul>')
-R('href="search/" data-search-all', 'href="#featured" data-search-all')
 # ---- cart drawer
 R('Your bag <span data-cart-count-label>', 'Your cart <span data-cart-count-label>')
 R('aria-label="Close bag"', 'aria-label="Close cart"')
 R('Free shipping on orders over $100.00', 'Free white-glove delivery over $500.00')
 R('<p class="h4">Your bag is empty</p>', '<p class="h4">Your cart is empty</p>')
 R('Not sure where to start? Our organic tee is everyone’s first piece.', 'Not sure where to start? The Arlo sofa is our most-loved piece.')
-R('<a class="btn btn--primary" href="collection/?c=all" data-close-drawer>Shop best sellers</a>', '<a class="btn btn--primary" href="#featured" data-close-drawer>Shop best sellers</a>')
+R('<a class="btn btn--primary" href="collection/?c=all" data-close-drawer>Shop best sellers</a>', '<a class="btn btn--primary" href="collection/?c=all" data-close-drawer>Shop best sellers</a>')
 R('<p class="mini-title">Complete the look</p>', '<p class="mini-title">Complete the room</p>')
 R('<strong>Add gift wrap</strong> Tissue, ribbon and a card · <span data-money="8">$8.00</span>', '<strong>Add white-glove assembly</strong> Built in the room of your choice · <span data-money="49">$49.00</span>')
 # ---- settings panel: home page only for now
-RX(r'<ul class="settings__templates">.*?</ul>', '<ul class="settings__templates"><li><a href="./">Home</a></li><li><a href="./?cart=open">Cart drawer, open</a></li><li><a href="#quick-1">Quick view</a></li></ul>')
+R('<li><a href="product/?id=7">Product (selling plan)</a></li><li><a href="product/?id=8">Product, sold out</a></li>', '<li><a href="product/?id=13">Product, sold out</a></li>')
+R('<a href="search/?q=linen">', '<a href="search/?q=oak">')
 R('<span style="--a:#0A7167;--b:#EAF7F6"></span>Lagoon', '<span style="--a:#8C5A3C;--b:#F4EEE6"></span>Walnut')
 R('<span style="--a:#8A5A3B;--b:#F6EFE7"></span>Sand', '<span style="--a:#5F7356;--b:#EEF1EA"></span>Sage')
 R('<span style="--a:#1E2A52;--b:#ECEFF8"></span>Midnight', '<span style="--a:#3D4A5C;--b:#EDEFF2"></span>Slate')
 R('<span>Outfit builder discount<small>', '<span>Room set discount<small>')
 # ---- scripts
-R('<script src="pages.js"></script>\n<script src="refresh.js"></script>', '<script src="refresh.js"></script>\n<script src="furniture.js"></script>')
+R('<script src="pages.js"></script>\n<script src="refresh.js"></script>', '<script src="pages.js"></script>\n<script src="refresh.js"></script>\n<script src="furniture.js"></script>')
 
 out = out.replace('{{DROPDOWNS}}', dd_top).replace('{{DROPDOWNS_UP}}', dd_up).replace('{{SOCIALS}}', socials).replace('{{PAYMENTS}}', payments)
 out = re.sub(r'\{\{img:([\w-]+):(\d+)(?::(\d+))?(?::([\d.]+),([\d.]+),([\d.]+))?\}\}',
              lambda m: U(m.group(1), int(m.group(2)), int(m.group(3)) if m.group(3) else None, (m.group(4), m.group(5), m.group(6)) if m.group(4) else None), out)
 assert '{{' not in out, out[out.index('{{') - 80: out.index('{{') + 80]
-bad = [h for h in re.findall(r'<a [^>]*href="([^"]+)"', out) if not h.startswith(('#', './', 'http', 'mailto:', 'tel:'))]
-assert not bad, 'links to pages that do not exist yet: %s' % sorted(set(bad))[:10]
+import glob
+bad = [h for h in re.findall(r'<a [^>]*href="([^"]+)"', out) if not h.startswith(('#', './', 'http', 'mailto:', 'tel:')) and not os.path.exists(os.path.join(HERE, '..', '..', 'v2', h.split('?')[0].split('#')[0], 'index.html'))]  # same page set as v2
+assert not bad, 'links to pages that do not exist: %s' % sorted(set(bad))[:10]
 open(os.path.join(HERE, '..', 'index.html'), 'w').write(out)
 print('written', len(out))
