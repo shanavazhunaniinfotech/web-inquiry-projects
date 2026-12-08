@@ -73,12 +73,12 @@ window.OCEAN = (function () {
       specs: { battery: 'Mains powered', charge: '—', driver: '40 mm', anc: '—', bt: 'Wi-Fi, Bluetooth 5.0', weight: '180 g', water: '—' },
       desc: 'A small smart speaker for every room: timers, music, calls and smart home control with your voice.' },
     { id: 8, handle: 'vector-smartwatch', title: 'Vector Smartwatch', type: 'Smart Watches', goals: ['watches'], stone: 'AMOLED, GPS, heart rate, 7-day battery', price: 199, compare: 0, rating: 4.7, reviews: 1388, badge: 'New', tags: ['new'],
-      photo: '1617043786394-f977fa12eddf', metals: ['black', 'ocean'], sizes: ['41 mm', '45 mm'], packPrices: { '41 mm': 199, '45 mm': 229 }, stock: 33,
+      photo: '1617043786394-f977fa12eddf', metals: ['black', 'ocean'], sizes: ['41 mm', '45 mm'], packPrices: { '41 mm': 199, '45 mm': 229 }, stock: 33, unavailable: ['ocean|45 mm'], /* Ocean blue comes in 41 mm only */
       metalPhotos: { black: '1617043786394-f977fa12eddf', ocean: '1631281956016-3cdc1b2fe5fb' },
       specs: { battery: '7 days', charge: '30 min = 80%', driver: '—', anc: '—', bt: 'Bluetooth 5.3, GPS', weight: '38 g', water: '5 ATM' },
       desc: 'A bright always-on AMOLED display, built-in GPS, heart-rate and sleep tracking, and a full week of battery.' },
     { id: 9, handle: 'vector-band', title: 'Vector Band', type: 'Smart Watches', goals: ['watches'], stone: 'Slim fitness tracker', price: 59, compare: 0, rating: 4.5, reviews: 860, badge: '', tags: [],
-      photo: '1575311373937-040b8e1fd5b6', metals: ['black'], sizes: ['Standard'], stock: 70,
+      photo: '1575311373937-040b8e1fd5b6', metals: ['black'], sizes: ['Standard'], stock: 0, /* sold out: shows the sold-out state */
       specs: { battery: '14 days', charge: 'Magnetic, 2 h', driver: '—', anc: '—', bt: 'Bluetooth 5.2', weight: '22 g', water: '5 ATM' },
       desc: 'A slim tracker for steps, sleep, heart rate and 30 workout modes, with two weeks between charges.' },
     { id: 10, handle: 'magcharge-pad', title: 'MagCharge 15W Wireless Pad', type: 'Chargers', goals: ['chargers'], stone: 'Magnetic 15 W wireless charging', price: 39, compare: 0, rating: 4.6, reviews: 1104, badge: '', tags: [],
@@ -117,11 +117,35 @@ window.OCEAN = (function () {
   ];
 
   var ARTICLES = [
-    { id: 1, handle: 'choose-headphones', title: 'Over-ear or earbuds? How to choose your next headphones', tag: 'Buying guide', read: 6, date: '2 Dec 2026', author: 'Lagoon Lab', image: '1484704849700-f032a568e944' },
-    { id: 2, handle: 'anc-explained', title: 'Active noise cancelling, explained simply', tag: 'Tech', read: 4, date: '25 Nov 2026', author: 'Lagoon Lab', image: '1518770660439-4636190af475' },
-    { id: 3, handle: 'charger-guide', title: 'Watts, GaN and USB-C: the charger guide', tag: 'Guides', read: 5, date: '18 Nov 2026', author: 'Lagoon Lab', image: '1600490722773-35753aea6332' },
-    { id: 4, handle: 'desk-setup', title: '5 upgrades for a calmer desk setup', tag: 'Setups', read: 3, date: '11 Nov 2026', author: 'Lagoon Lab', image: '1587831990711-23ca6441447b' }
+    { id: 1, handle: 'choose-headphones', title: 'Over-ear or earbuds? How to choose your next headphones', tag: 'Buying guide', read: 6, date: '2 Dec 2026', author: 'Lagoon Lab', image: '1484704849700-f032a568e944', excerpt: 'Comfort, battery, noise cancelling and calls: what matters most for how you listen.' },
+    { id: 2, handle: 'anc-explained', title: 'Active noise cancelling, explained simply', tag: 'Tech', read: 4, date: '25 Nov 2026', author: 'Lagoon Lab', image: '1518770660439-4636190af475', excerpt: 'How tiny microphones and smart chips cancel the noise around you, and when to turn it off.' },
+    { id: 3, handle: 'charger-guide', title: 'Watts, GaN and USB-C: the charger guide', tag: 'Guides', read: 5, date: '18 Nov 2026', author: 'Lagoon Lab', image: '1600490722773-35753aea6332', excerpt: 'One charger for your phone, earbuds and laptop: what the numbers on the box really mean.' },
+    { id: 4, handle: 'desk-setup', title: '5 upgrades for a calmer desk setup', tag: 'Setups', read: 3, date: '11 Nov 2026', author: 'Lagoon Lab', image: '1587831990711-23ca6441447b', excerpt: 'Fewer cables, better sound and a keyboard you enjoy typing on. Small changes that add up.' }
   ];
 
-  return { img: img, METALS: COLOURS, COLOURS: COLOURS, PRODUCTS: PRODUCTS, ARTICLES: ARTICLES, COLLECTIONS: [], GOALS: [] };
+  /* Categories (used by the home tabs, collection filters and "Shop by category") */
+  var GOALS = [
+    { key: 'headphones', title: 'Headphones' },
+    { key: 'speakers', title: 'Speakers' },
+    { key: 'watches', title: 'Smart Watches' },
+    { key: 'chargers', title: 'Chargers' },
+    { key: 'accessories', title: 'Accessories' },
+    { key: 'smarthome', title: 'Smart Home' }
+  ];
+  function inGoal(k) { return function (p) { return (p.goals || []).indexOf(k) > -1; }; }
+  /* Collections: handle (?c=), title, description, header image and which products belong */
+  var COLLECTIONS = [
+    { handle: 'all', title: 'All devices', desc: 'Every Lagoon device: wireless audio, wearables, chargers and smart home, all with a 2-year warranty.', image: '1587831990711-23ca6441447b' },
+    { handle: 'headphones', title: 'Headphones', desc: 'Over-ear and true wireless, with noise cancelling that adapts to where you are.', image: '1484704849700-f032a568e944', match: inGoal('headphones') },
+    { handle: 'speakers', title: 'Speakers', desc: 'Portable and smart speakers with room-filling sound.', image: '1589256469067-ea99122bbdc4', match: inGoal('speakers') },
+    { handle: 'watches', title: 'Smart Watches', desc: 'Health, fitness and notifications on your wrist, with days of battery.', image: '1617043786394-f977fa12eddf', match: inGoal('watches') },
+    { handle: 'chargers', title: 'Chargers', desc: 'Fast GaN chargers, wireless pads and cables built to last.', image: '1600490722773-35753aea6332', match: inGoal('chargers') },
+    { handle: 'accessories', title: 'Accessories', desc: 'Keyboards, mice and microphones for a better desk.', image: '1595225476474-87563907a212', match: inGoal('accessories') },
+    { handle: 'smarthome', title: 'Smart Home', desc: 'Speakers and locks that make every room a little smarter.', image: '1519558260268-cde7e03a0152', match: inGoal('smarthome') },
+    { handle: 'new', title: 'New in', desc: 'The latest Lagoon launches.', image: '1613040809024-b4ef7ba99bc3', match: function (p) { return p.tags.indexOf('new') > -1; } },
+    { handle: 'sale', title: 'On sale', desc: 'Limited-time prices on our best sellers.', image: '1505740420928-5e560c06d30e', match: function (p) { return !!p.compare; } },
+    { handle: 'archive', title: 'Archive', desc: 'Retired products live here.', match: function () { return false; } }
+  ];
+
+  return { img: img, METALS: COLOURS, COLOURS: COLOURS, PRODUCTS: PRODUCTS, ARTICLES: ARTICLES, COLLECTIONS: COLLECTIONS, GOALS: GOALS };
 })();

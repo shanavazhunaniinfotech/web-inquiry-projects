@@ -7,7 +7,7 @@
 
   var D = window.OCEAN;
   var R = document.documentElement.getAttribute('data-root') || '';
-  function pUrl(id) { return '#quick-' + id; } /* v4 is home-only: product links open quick view */
+  function pUrl(id) { return R + 'product/?id=' + id; }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -455,7 +455,7 @@
           optionHTML(p, sel, 'qv') +
           '<div class="qv__actions">' + atcButton(st, packed(p, sel.size)) + '</div>' +
           '<p class="qv__note">' + esc(p.desc || '') + '</p>' +
-          '<a class="link-arrow" href="#compare" data-close-modal>Compare models <span aria-hidden="true">→</span></a>' +
+          '<a class="link-arrow" href="' + R + 'product/?id=' + p.id + '">View full details <span aria-hidden="true">→</span></a>' +
         '</div>';
       bindGallery(box, p, sel.metal);
       bindOptions(box, p, sel, render);
@@ -657,15 +657,15 @@
       return '<li><a class="sp" href="' + pUrl(p.id) + '">' + (p.photo ? '<img src="' + primaryImg(p, 400, 400) + '" alt="" width="200" height="200" loading="lazy">' : '<span class="sp__ph">' + PLACEHOLDER + '</span>') + '<strong>' + hl(p.title, q) + '</strong><span>' + money(p.price) + '</span></a></li>';
     }).join('') : '<li class="search-empty"><strong>No results for “' + esc(q) + '”.</strong> Check the spelling or try “headphones”, “charger” or “watch”.</li>';
     var artBox = $('[data-search-articles]');
-    if (artBox) artBox.innerHTML = arts.slice(0, 3).map(function (a) { return '<li><a href="#journal" data-close-search>' + hl(a.title, q) + '</a></li>'; }).join('');
-    var all = $('[data-search-all]'); if (all) { all.href = R + 'search/?q=' + encodeURIComponent(q); all.hidden = true; all.querySelector('span').textContent = q; }
+    if (artBox) artBox.innerHTML = arts.slice(0, 3).map(function (a) { return '<li><a href="' + R + 'article/?id=' + a.id + '">' + hl(a.title, q) + '</a></li>'; }).join('');
+    var all = $('[data-search-all]'); if (all) { all.href = R + 'search/?q=' + encodeURIComponent(q); all.hidden = !q; all.querySelector('span').textContent = q; }
   }
   function openSearch() { renderPredictive(sInput ? sInput.value : ''); openLayerEl($('#search'), '#search-input'); }
   on(sInput, 'input', function () { renderPredictive(sInput.value); });
   $$('[data-open-search]').forEach(function (b) { on(b, 'click', openSearch); });
   $$('[data-close-search]').forEach(function (b) { on(b, 'click', function () { closeAll(); }); });
   $$('[data-suggest]').forEach(function (b) { on(b, 'click', function () { sInput.value = b.dataset.suggest; renderPredictive(sInput.value); sInput.focus(); }); });
-  on($('[data-search-form]'), 'submit', function (e) { e.preventDefault(); renderPredictive(sInput.value); });
+  on($('[data-search-form]'), 'submit', function (e) { e.preventDefault(); location.href = R + 'search/?q=' + encodeURIComponent(sInput.value.trim()); });
 
   /* ---------- Newsletter forms (success + error states) ---------- */
   $$('[data-newsletter]').forEach(function (f) {
@@ -837,7 +837,7 @@
     });
     on($('#builder-add'), 'click', function () {
       STEPS.forEach(function (s) { addToCart(picked[s.key], 1, { bundle: true, silent: true }); });
-      toast(stackDiscountOn() ? 'Routine added, bundle discount applied' : 'Your daily routine is in your cart'); openCart();
+      toast(stackDiscountOn() ? 'Bundle added, discount applied' : 'Your bundle is in your cart'); openCart();
     });
     renderBuilder();
     document.addEventListener('ocean:refresh', renderBuilder);
@@ -855,7 +855,7 @@
   $$('[data-look]').forEach(function (r) { on(r, 'mouseenter', function () { lookActive(r.dataset.look); }); });
   on($('.look'), 'mouseleave', function () { lookActive(0); });
   $$('[data-add-look]').forEach(function (b) {
-    on(b, 'click', function () { b.dataset.addLook.split(',').forEach(function (id) { addToCart(+id, 1, { silent: true }); }); toast('The complete look is in your cart'); openCart(); });
+    on(b, 'click', function () { b.dataset.addLook.split(',').forEach(function (id) { addToCart(+id, 1, { silent: true }); }); toast('The full desk setup is in your cart'); openCart(); });
   });
 
   /* FAQ category tabs */
