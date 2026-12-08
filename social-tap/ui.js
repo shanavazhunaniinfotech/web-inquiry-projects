@@ -123,5 +123,53 @@
     return { refresh() { track.scrollLeft = 0; dotsEl.innerHTML = ''; update(); } };
   };
 
+  /* ---------- Live chat (demo: chips give sample replies) ---------- */
+  const REPLIES = {
+    'How it works': 'Brands tell us what they need and we match them with everyday people in our community, who share it with their friends, family and followers. Brands only pay for completed work.',
+    'Join the community': "Joining is free and you only need 50+ followers. Sign up, connect your socials and choose the brands you'd like to share. You get paid as soon as your work is delivered.",
+    'Brand questions': "Happy to help! Tell us a little about your business and what you'd like to promote, and we'll point you to the right people and content.",
+  };
+  const chat = document.createElement('div');
+  chat.className = 'st-chat';
+  chat.innerHTML = `
+    <section class="chat-panel" id="stChatPanel" role="dialog" aria-label="Live chat" hidden>
+      <header class="chat-head"><span class="chat-av"><i class="ph-fill ph-chat-circle-dots"></i></span><div><strong>Live chat</strong><small><i></i>We usually reply in a few minutes</small></div>
+        <button type="button" class="chat-min" aria-label="Minimise chat"><i class="ph-bold ph-minus"></i></button><button type="button" class="chat-x" aria-label="Close chat"><i class="ph-bold ph-x"></i></button></header>
+      <div class="chat-body" aria-live="polite"></div>
+      <form class="chat-form"><input type="text" placeholder="Type your message..." aria-label="Type your message" /><button type="submit" aria-label="Send message"><i class="ph-fill ph-paper-plane-right"></i></button></form>
+    </section>
+    <button type="button" class="chat-fab" aria-expanded="false" aria-controls="stChatPanel"><i class="ph-fill ph-chat-circle-dots"></i><span>Live chat</span></button>`;
+  document.body.appendChild(chat);
+  const panel = $('.chat-panel', chat), body = $('.chat-body', chat), input = $('.chat-form input', chat), fab = $('.chat-fab', chat);
+  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const add = (html, who) => { const m = document.createElement('div'); m.className = 'chat-msg chat-msg--' + who; m.innerHTML = html; body.appendChild(m); body.scrollTop = body.scrollHeight; return m; };
+  const reset = () => {
+    body.innerHTML = '<div class="chat-msg chat-msg--bot"><strong>Hi there 👋 How can we help?</strong><br>Ask us about Social Tap, joining, or opportunities.</div>'
+      + '<div class="chat-chips">' + Object.keys(REPLIES).map(k => `<button type="button">${k}</button>`).join('') + '</div>';
+  };
+  const reply = text => {
+    const t = add('<span class="chat-typing" aria-label="Typing"><span></span><span></span><span></span></span>', 'bot');
+    setTimeout(() => { t.innerHTML = esc(text); body.scrollTop = body.scrollHeight; }, reduced ? 200 : 900);
+  };
+  const send = text => {
+    text = text.trim(); if (!text) return;
+    add(esc(text), 'me');
+    reply(REPLIES[text] || "Thanks for your message! This is a demo, so nobody will reply here yet. On the live site our team would pick this up and get back to you.");
+  };
+  const setChat = open => {
+    panel.hidden = !open; chat.classList.toggle('is-open', open); fab.setAttribute('aria-expanded', open);
+    if (open) { if (!body.children.length) reset(); setTimeout(() => input.focus({ preventScroll: true }), 60); }
+  };
+  reset();
+  fab.addEventListener('click', () => setChat(true));
+  $('.chat-min', chat).addEventListener('click', () => { setChat(false); fab.focus(); });
+  $('.chat-x', chat).addEventListener('click', () => { setChat(false); reset(); fab.focus(); });
+  body.addEventListener('click', e => { const b = e.target.closest('.chat-chips button'); if (b) send(b.textContent); });
+  $('.chat-form', chat).addEventListener('submit', e => { e.preventDefault(); send(input.value); input.value = ''; });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) setChat(false); });
+  const openChat = (prefill = '') => { setChat(true); if (prefill) { input.value = prefill; input.setSelectionRange(prefill.length, prefill.length); } };
+  window.STChat = { open: openChat };
+  $$('[data-chat]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); openChat(el.dataset.chat || ''); }));
+
   $$('.steps').forEach(s => STSlider(s, { autoplay: 3500, loop: true }));
 })();

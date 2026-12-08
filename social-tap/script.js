@@ -18,11 +18,6 @@
   const header = $('.site-header');
   const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 10);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  $$('.nav-drop-btn').forEach(b => b.addEventListener('click', () => {
-    const d = b.parentElement, open = !d.classList.contains('is-open');
-    $$('.nav-drop').forEach(x => x.classList.remove('is-open'));
-    d.classList.toggle('is-open', open); b.setAttribute('aria-expanded', open);
-  }));
   document.addEventListener('click', e => { if (!e.target.closest('.nav-drop')) $$('.nav-drop').forEach(x => x.classList.remove('is-open')); });
   /* mobile drawer: see ui.js */
 
@@ -53,6 +48,23 @@
   if (document.fonts) document.fonts.ready.then(placePill);
   // links that belong to one side switch to it first, then the browser scrolls
   $$('[data-mode-link]').forEach(a => a.addEventListener('click', () => setMode(a.dataset.modeLink)));
+  // "For Brands" / "For Community" in the menu: open the home page on that side, from any page
+  const goSide = (mode, smooth) => {
+    setMode(mode);
+    $$('.nav-drop').forEach(x => x.classList.remove('is-open'));
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    scrollTo({ top: 0, behavior: smooth && !reduced ? 'smooth' : 'auto' });
+  };
+  $$('[data-mode-top]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    history.replaceState(null, '', a.dataset.modeTop === 'brand' ? '#for-brands' : '#for-community');
+    goSide(a.dataset.modeTop, true);
+  }));
+  const fromHash = () => {
+    if (location.hash === '#for-community') goSide('person');
+    else if (location.hash === '#for-brands') goSide('brand');
+  };
+  fromHash(); addEventListener('hashchange', fromHash);
   // shared nav items point to the matching section on each side
   const NAV = { how: { brand: '#how', person: '#how-people' }, pricing: { brand: '#pricing', person: '#earnings' } };
   $$('[data-nav]').forEach(a => a.addEventListener('click', e => {

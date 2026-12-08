@@ -46,30 +46,150 @@
     calc();
   }
 
-  /* Content type filter */
-  $$('.ct-filter .seg-btn').forEach(b => b.addEventListener('click', () => {
-    $$('.ct-filter .seg-btn').forEach(x => x.classList.toggle('is-active', x === b));
-    const f = b.dataset.filter;
-    $$('.ct').forEach(c => c.classList.toggle('is-hidden', f !== 'all' && c.dataset.effort !== f));
-  }));
+  /* Content types: icon + title tabs, one big example in the centre, "Simulate my brand" */
+  const ctx = $('#ctx');
+  if (ctx) {
+    // [who, avatar, example caption, overlay, simulated caption]
+    const POSTS = [
+      ['Ravi P.', 'p6', 'Spotted this from my favourite local shop 👀 Big reopening on Friday, worth a look!', 'repost', B => `Spotted this from ${B.handle} 👀 ${B.hook}. Worth a look!`],
+      ['Leo D.', 'p8', 'NEW in: the spring range is here. Use my link for early access ✨', 'supplied', B => `NEW from ${B.name}: ${B.hook}. Use my link for early access ✨`],
+      ['Mei L.', 'p3', 'Saturday coffee run at my favourite little café ☕ the oat flat white is unreal', '', B => `Snapped this at ${B.name} 📸 ${B.hook}. Couldn’t not share!`],
+      ['Sasha K.', 'p5', 'Week 3 at my new local gym. Honestly didn’t think I’d love it this much 💪', 'video', B => `Trying ${B.name} for the first time 🎥 my honest thoughts are in the video!`],
+      ['Hannah F.', 'p15', 'Used this serum for 4 weeks. Skin feels calmer, no breakouts. Full honest review below ⬇️', 'stars', B => `My honest review of ${B.name}: ${B.hook}. Full thoughts below ⬇️`],
+      ['Tom R.', 'p4', '3 settings I wish I’d known on day one. Swipe for the before and after 📸', 'video', B => `How I actually use ${B.name} day to day. Swipe for the before and after 📸`],
+      ['Ellie W.', 'p9', 'Look what arrived! First impressions: the packaging alone 😍', 'video', B => `Look what just arrived from ${B.name}! First impressions in the video 😍`],
+      ['Rosa G.', 'p10', 'Found the cosiest brunch spot in Leeds. Booking again next week 🥞', 'location', B => `Had the best time at ${B.name}. Already planning my next visit 🙌`],
+      ['Amara O.', 'p1', 'If you’re near Chorlton and need a florist, these are the ones. Lovely people 💐', '', B => `If you haven’t tried ${B.name} yet, you need to. ${B.hook.charAt(0).toUpperCase() + B.hook.slice(1)} 💯`],
+      ['Kwame A.', 'p2', 'Friends get 15% off their first order with my code 👇 valid this month only', 'code', B => `Friends get 15% off ${B.name} with my code 👇 valid this month only`],
+      ['Zoe M.', 'p7', 'Doing the #SummerSounds challenge 🎶 tag 3 friends who’d be front row', 'challenge', B => `Doing the #${B.tag}Challenge 🎉 tag 3 friends who should join in!`],
+      ['Dan H.', 'p11', 'Settle this for me: which new bake should my local bakery keep on the menu?', 'poll', B => `Settle this for me: what should ${B.name} bring out next? Vote below 👇`]
+    ];
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const OV = {
+      repost: B => `<span class="ov-pill"><i class="ph-bold ph-repeat"></i> Reposted from ${B ? B.handle : '@brand'}</span>`,
+      supplied: B => `<span class="ov-pill"><i class="ph-bold ph-package"></i> ${B ? 'Supplied by ' + B.name : 'Brand-supplied asset'}</span>`,
+      video: () => '<span class="ov-play"><i class="ph-bold ph-play"></i></span><span class="ov-time">0:24</span>',
+      stars: () => '<span class="ov-stars"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><b>4.8 / 5</b></span>',
+      location: B => `<span class="ov-pill"><i class="ph-bold ph-map-pin"></i> ${B ? B.name : 'Brunch Club, Leeds'}</span>`,
+      code: B => `<span class="ov-code">${B ? B.code : 'TAP15'} <small>15% off</small></span>`,
+      challenge: B => `<span class="ov-pill ov-pill--pink"><i class="ph-bold ph-trophy"></i> #${B ? B.tag + 'Challenge' : 'SummerSounds challenge'}</span>`,
+      poll: B => `<span class="ov-poll"><span style="--w:64%"><b>${B ? 'Yes please!' : 'Cinnamon swirl'}</b><em>64%</em></span><span style="--w:36%"><b>${B ? 'Surprise me' : 'Lemon crumble'}</b><em>36%</em></span></span>`
+    };
+    // [key, label, icon, short line used in simulated captions]
+    const SECTORS = [
+      ['bakery', 'Bakery', 'ph-bread', 'the cinnamon buns are unreal'], ['bar', 'Bar / Pub', 'ph-beer-stein', 'best quiz night in town'],
+      ['barber', 'Barber Shop', 'ph-scissors', 'freshest fade I’ve had in ages'], ['beauty', 'Beauty Salon', 'ph-flower-lotus', 'my nails have never looked better'],
+      ['cafe', 'Café / Coffee Shop', 'ph-coffee', 'the oat flat white is unreal'], ['garage', 'Car Garage / MOT Centre', 'ph-wrench', 'honest, quick and fair prices'],
+      ['dealer', 'Car Dealership', 'ph-car-profile', 'picked up my new car today'], ['dentist', 'Dentist', 'ph-tooth', 'the friendliest dentist I’ve been to'],
+      ['estate', 'Estate Agent', 'ph-house-line', 'sold our house in two weeks'], ['event', 'Event / Venue', 'ph-ticket', 'tickets are going fast'],
+      ['florist', 'Florist / Flower Shop', 'ph-flower', 'the prettiest bouquet I’ve ever been given'], ['gym', 'Gym / Fitness Studio', 'ph-barbell', 'week 3 and I’m hooked'],
+      ['hair', 'Hair Salon', 'ph-scissors', 'obsessed with my new colour'], ['hotel', 'Hotel / B&B', 'ph-bed', 'the perfect weekend away'],
+      ['online', 'Online Shop', 'ph-shopping-cart', 'the packaging alone 😍'], ['pets', 'Pet Groomer / Pet Shop', 'ph-paw-print', 'look how fluffy he is now'],
+      ['restaurant', 'Restaurant / Takeaway', 'ph-fork-knife', 'best dinner we’ve had all year'], ['skincare', 'Skincare / Beauty Brand', 'ph-drop', 'my skin has never felt better'],
+      ['other', 'Other', 'ph-dots-three-circle', 'real people, real recommendations']
+    ];
+    const tabs = $$('.ctx-tab', ctx), panels = $$('.ctx-panel', ctx), tabsEl = $('.ctx-tabs', ctx);
+    let cur = 0, brand = null, logoURL = null, fileName = '';
+
+    const renderPost = i => {
+      const p = POSTS[i], post = $('.ctx-post', panels[i]), B = brand;
+      const logo = B ? `<span class="cx-logo ctx-logo">${logoURL ? `<img src="${logoURL}" alt="" />` : `<span>${B.initials}</span>`}</span>` : '';
+      post.innerHTML = `<div class="ctx-post-head"><img src="../img/${p[1]}.jpg" alt="" /><div><strong>${p[0]}</strong><small>${B ? 'Paid partnership with ' + B.name : 'Community member'} · #ad</small></div>`
+        + `<span class="ctx-chip${B ? ' is-ai' : ''}">${B ? '<i class="ph-fill ph-sparkle"></i> Your brand' : 'Example post'}</span></div>`
+        + `<div class="ctx-media"><img src="${post.dataset.img}" alt="" />${p[3] ? OV[p[3]](B) : ''}${logo}</div>`
+        + `<div class="ctx-acts"><i class="ph-bold ph-heart"></i><i class="ph-bold ph-chat-circle"></i><i class="ph-bold ph-paper-plane-tilt"></i><i class="ph-bold ph-bookmark-simple"></i></div>`
+        + `<p class="ctx-cap"><b>${p[0].replace(/\s.*/, '').toLowerCase()}</b> ${B ? p[4](B) : p[2]}</p>`;
+    };
+    const visible = () => tabs.filter(t => !t.hidden);
+    const show = (i, focus) => {
+      cur = i;
+      tabs.forEach((t, k) => { const on = k === i; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+      panels.forEach((p, k) => { p.hidden = k !== i; });
+      renderPost(i);
+      const t = tabs[i];
+      if (tabsEl.scrollWidth > tabsEl.clientWidth + 4) tabsEl.scrollTo({ left: t.offsetLeft - (tabsEl.clientWidth - t.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
+      if (focus) t.focus({ preventScroll: true });
+      if (window.gsap && !reduced) gsap.fromTo(panels[i], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .4, ease: 'power3.out' });
+    };
+    const step = d => { const v = visible(), k = v.indexOf(tabs[cur]); show(+v[(k + d + v.length) % v.length].dataset.i); };
+    tabs.forEach(t => t.addEventListener('click', () => show(+t.dataset.i)));
+    tabsEl.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault(); const v = visible();
+      if (e.key === 'Home') show(+v[0].dataset.i, true); else if (e.key === 'End') show(+v[v.length - 1].dataset.i, true);
+      else { step(e.key === 'ArrowRight' ? 1 : -1); tabs[cur].focus({ preventScroll: true }); }
+    });
+    $('.ctx-prev', ctx).addEventListener('click', () => step(-1));
+    $('.ctx-next', ctx).addEventListener('click', () => step(1));
+    // swipe on phones
+    const stage = $('.ctx-panels', ctx); let sx = null, sy = null;
+    stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    stage.addEventListener('touchend', e => {
+      if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) step(dx < 0 ? 1 : -1);
+    });
+    // effort filter now filters the tabs
+    $$('.ct-filter .seg-btn').forEach(b => b.addEventListener('click', () => {
+      $$('.ct-filter .seg-btn').forEach(x => x.classList.toggle('is-active', x === b));
+      const f = b.dataset.filter;
+      tabs.forEach(t => { t.hidden = f !== 'all' && t.dataset.effort !== f; });
+      if (tabs[cur].hidden) show(+visible()[0].dataset.i);
+    }));
+
+    // Simulate my brand (demo: everything stays in the browser)
+    const sel = $('#simSector'), nameIn = $('#simName'), drop = $('#simDrop'), fileIn = $('#simLogo');
+    sel.insertAdjacentHTML('beforeend', SECTORS.map(x => `<option value="${x[0]}">${x[1]}</option>`).join(''));
+    sel.addEventListener('change', () => { const x = SECTORS.find(y => y[0] === sel.value); $('#simSectorIc').className = 'ph-duotone ' + (x ? x[2] : 'ph-storefront'); sel.parentElement.classList.toggle('is-set', !!x); });
+    const takeFile = file => {
+      if (!file || !/^image\//.test(file.type)) { if (file) toast('Please choose an image file for your logo'); return; }
+      fileName = file.name;
+      const rd = new FileReader();
+      rd.onload = () => { logoURL = rd.result; const im = $('#simLogoPrev'); im.src = logoURL; im.hidden = false; drop.classList.add('has-file'); $('#simLogoSub').textContent = fileName; };
+      rd.readAsDataURL(file);
+    };
+    fileIn.addEventListener('change', e => takeFile(e.target.files[0]));
+    ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('is-over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('is-over'); }));
+    drop.addEventListener('drop', e => takeFile(e.dataTransfer.files[0]));
+    const titleCase = t => t.replace(/[-_]+/g, ' ').replace(/\b(logo|final|v\d+|copy|img|image)\b/gi, '').replace(/\s+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
+    const goBtn = $('#simGo'), resetBtn = $('#simReset');
+    goBtn.addEventListener('click', () => {
+      const sec = SECTORS.find(y => y[0] === sel.value);
+      if (!logoURL && !sec && !nameIn.value.trim()) { toast('Upload your logo or choose your sector first'); return; }
+      const name = nameIn.value.trim() || (fileName && titleCase(fileName.replace(/\.[^.]+$/, ''))) || (sec && sec[0] !== 'other' ? 'Your ' + sec[1].split(' / ')[0] : 'Your Brand');
+      const slug = name.replace(/[^A-Za-z0-9]/g, '') || 'YourBrand';
+      brand = { name: esc(name), handle: '@' + slug.toLowerCase(), tag: slug, code: (slug.slice(0, 5) || 'TAP').toUpperCase() + '15', hook: esc(sec ? sec[3] : 'real people, real recommendations'), initials: name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() };
+      $('span', goBtn).textContent = 'Simulating…'; goBtn.disabled = true;
+      setTimeout(() => {
+        goBtn.disabled = false; $('span', goBtn).textContent = 'Update my preview'; resetBtn.hidden = false;
+        show(cur); ctx.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        toast('Done! Tap any content type to see it with your brand');
+      }, reduced ? 50 : 900);
+    });
+    resetBtn.addEventListener('click', () => { brand = null; resetBtn.hidden = true; $('span', goBtn).textContent = 'Simulate my brand'; show(cur); ctx.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); });
+    show(0);
+  }
 
   /* Course library (training): search, category, saved, pagination + favourite hearts kept in localStorage */
   const FAV_KEY = 'st-fav-courses';
   const favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; } })());
   const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) { /* private mode */ } };
   $$('.lib').forEach(lib => {
-    const PER = 6;
+    const PER = 9;
+    const audBtns = $$('[data-aud]', lib.closest('section') || document).filter(b => b.classList.contains('mode-btn'));
+    let aud = audBtns.length ? 'brand' : null;
     const cards = $$('.course', lib), q = $('.lib-search input', lib), cat = $('.lib-cat select', lib);
     const savedBtn = $('.lib-saved', lib), countEl = $('.lib-count', lib), pagesEl = $('.lib-pages', lib), empty = $('.lib-empty', lib);
     let page = 1, onlySaved = false;
+    const inAud = el => !aud || el.dataset.aud === aud;
     cards.forEach(c => { c._text = c.textContent.toLowerCase(); });
     const syncHearts = () => {
       cards.forEach(c => { const on = favs.has(c.dataset.id), b = $('.course-fav', c); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); $('i', b).className = (on ? 'ph-fill' : 'ph-bold') + ' ph-heart'; });
-      countEl.textContent = cards.filter(c => favs.has(c.dataset.id)).length;
+      countEl.textContent = cards.filter(c => inAud(c) && favs.has(c.dataset.id)).length;
     };
     const render = (scroll) => {
       const term = q.value.trim().toLowerCase(), c = cat.value;
-      const match = cards.filter(el => (!term || el._text.includes(term)) && (!c || el.dataset.cat === c) && (!onlySaved || favs.has(el.dataset.id)));
+      const match = cards.filter(el => inAud(el) && (!term || el._text.includes(term)) && (!c || el.dataset.cat === c) && (!onlySaved || favs.has(el.dataset.id)));
       const pages = Math.max(1, Math.ceil(match.length / PER));
       page = Math.min(page, pages);
       cards.forEach(el => { el.hidden = true; });
@@ -101,6 +221,31 @@
       toast(on ? 'Saved to your favourites' : 'Removed from your favourites');
       if (onlySaved) render();
     }));
+    // Brands | Community toggle (training page)
+    if (aud) {
+      const sec = lib.closest('section'), sw = $('.aud-switch', sec), pill = $('.mode-pill', sw);
+      const placePill = () => { const a = $('.mode-btn.is-active', sw); if (!a || !a.offsetWidth) return; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft - 5}px)`; };
+      const fillCats = () => {
+        const cats = [...new Set(cards.filter(inAud).map(c => c.dataset.cat))];
+        cat.innerHTML = '<option value="">Category</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+        cat.parentElement.classList.remove('is-set');
+      };
+      const setAud = (a, scroll) => {
+        aud = a;
+        audBtns.forEach(b => { const on = b.dataset.aud === a; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
+        $$('[data-aud-show]', sec).forEach(el => { el.hidden = el.dataset.audShow !== a; });
+        $$('[data-aud-text-brand]', sec).forEach(el => { el.textContent = el.dataset['audText' + (a === 'brand' ? 'Brand' : 'Community')]; });
+        fillCats(); page = 1; placePill(); syncHearts(); render();
+        if (scroll) sec.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      };
+      audBtns.forEach(b => b.addEventListener('click', () => { if (b.dataset.aud !== aud) setAud(b.dataset.aud); }));
+      $$('[data-aud-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setAud(a.dataset.audGo, true); }));
+      addEventListener('resize', placePill); addEventListener('load', placePill);
+      if (document.fonts) document.fonts.ready.then(placePill);
+      fillCats(); placePill();
+      const h = location.hash;
+      if (h === '#community-courses' || h === '#brand-courses') setTimeout(() => setAud(h === '#community-courses' ? 'community' : 'brand', true), 60);
+    }
     syncHearts(); render();
   });
 
