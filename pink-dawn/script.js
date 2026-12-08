@@ -352,6 +352,51 @@
     }));
   });
 
+  /* ---------- Ritual v3: six animated loops, auto-advancing steps ---------- */
+  $$('[data-ritual]').forEach((sec) => {
+    const vids = {}; $$('video[data-v]', sec).forEach((v) => { vids[v.dataset.v] = v; });
+    const steps = $$('.rt-step', sec); const mBtns = $$('.rt-toggle button', sec);
+    const chipN = $('.rt-chip-n', sec); const chipM = $('.rt-chip-m', sec); const playBtn = $('.rt-play', sec);
+    let mode = 'iced'; let step = 1; let inView = false; let paused = reduced; let raf = 0;
+    const load = (v) => { if (v && !v.src) { v.src = v.dataset.src; v.preload = 'auto'; } };
+    const cur = () => vids[`${mode}-${step}`];
+    const tick = () => {
+      const v = cur(); const bar = $('.rt-bar i', steps[step - 1]);
+      if (v && v.duration) bar.style.transform = `scaleX(${Math.min(1, v.currentTime / v.duration)})`;
+      raf = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      const v = cur(); load(v);
+      if (inView && !paused) { v.play().catch(() => {}); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+      else { v.pause(); cancelAnimationFrame(raf); }
+      // warm up the next clip so the hand-off is instant
+      load(vids[`${mode}-${(step % 3) + 1}`]);
+    };
+    const show = (m, s) => {
+      Object.values(vids).forEach((v) => { if (v !== vids[`${m}-${s}`]) { v.classList.remove('on'); v.pause(); } });
+      mode = m; step = s;
+      const v = cur(); load(v); v.currentTime = 0; v.classList.add('on');
+      sec.dataset.m = m;
+      steps.forEach((b, i) => { const on = i === s - 1; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); $('.rt-bar i', b).style.transform = 'scaleX(0)'; });
+      mBtns.forEach((b) => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      $$('[data-mode]', sec).forEach((el) => { el.hidden = el.dataset.mode !== m; });
+      chipN.textContent = `Step ${s} of 3`; chipM.textContent = m === 'hot' ? 'Hot' : 'Iced';
+      run();
+    };
+    Object.values(vids).forEach((v) => v.addEventListener('ended', () => { if (v === cur()) show(mode, (step % 3) + 1); }));
+    const frame = $('.rt-frame', sec);
+    const reveal = () => { const r = frame.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight) frame.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); };
+    steps.forEach((b) => b.addEventListener('click', () => { show(mode, +b.dataset.s); if (innerWidth <= 960) reveal(); }));
+    mBtns.forEach((b) => b.addEventListener('click', () => { if (b.dataset.m !== mode) show(b.dataset.m, 1); }));
+    playBtn.addEventListener('click', () => {
+      paused = !paused; playBtn.classList.toggle('paused', paused);
+      playBtn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation'); run();
+    });
+    playBtn.classList.toggle('paused', paused); playBtn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; run(); }, { threshold: 0.35 }).observe(frame);
+    show('iced', 1);
+  });
+
   /* ---------- Flavor notes ---------- */
   $$('[data-notes]').forEach((box) => {
     const notes = $$('.note', box); const pins = $$('.pin', box.closest('section'));
