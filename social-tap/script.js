@@ -199,26 +199,44 @@
   }
 
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* ---------- Campaign strategy panel: mini strategy, creators and recommended content, all from the brief ---------- */
+  const NOUNS = [[/\b(pub|bar|inn)\b/i, 'pub', 1], [/caf[eé]|coffee/i, 'café', 1], [/restaurant|takeaway|bistro|diner/i, 'restaurant', 1], [/bakery/i, 'bakery', 1],
+    [/\bgym|fitness|studio|pilates|yoga/i, 'gym', 1], [/salon|hair|barber|nail/i, 'salon', 1], [/florist|flower/i, 'florist', 1], [/garage|\bmot\b/i, 'garage', 1],
+    [/hotel|b&b|guest ?house/i, 'hotel', 1], [/estate agent/i, 'agency', 0], [/skincare|beauty|cosmetic|serum/i, 'brand', 0], [/boutique|shop|store/i, 'shop', 1],
+    [/event|gig|festival|concert/i, 'event', 0]];
+  const STRATS = {
+    'Promote an event': (n, f, v) => ({ sum: `get more people ${v ? 'into your ' + n : 'to your ' + n}${f ? ' for ' + f : ''}`, steps: [['ph-megaphone', 'Build Awareness', `Let locals know about your ${f || 'events'}`], ['ph-users-three', 'Drive Interest', 'Share engaging UGC and stories'], ['ph-calendar-blank', 'Promote Events', `Highlight ${f || 'your dates'} and offers`], ['ph-chart-bar', 'Grow Footfall', 'Bring more people through your doors']],
+      rec: [['ph-video-camera', 'UGC Videos', `Real, authentic ${n} experiences`], ['ph-image', 'Social Posts', `Promote ${f || 'your events'} and deals`], ['ph-star', 'Recommendations', 'Trusted support from local voices'], ['ph-tag', 'Event Offers', 'Encourage bookings and more visits']] }),
+    'Launch a new product': (n) => ({ sum: `launch your new product with real people trying it first`, steps: [['ph-megaphone', 'Build Buzz', 'Tease the launch with stories'], ['ph-gift', 'Seed Product', 'Get it into real hands first'], ['ph-rocket-launch', 'Launch Day', 'Unboxings and reviews go live'], ['ph-chart-line-up', 'Drive Sales', 'Codes that turn interest into orders']],
+      rec: [['ph-gift', 'Unboxings', 'First impressions on launch day'], ['ph-video-camera', 'UGC Videos', 'Real people trying it first'], ['ph-star', 'Honest Reviews', 'Trust before people buy'], ['ph-ticket', 'Launch Codes', 'Turn buzz into pre-orders']] }),
+    'Increase sales': (n) => ({ sum: `sell more through trusted recommendations from real fans`, steps: [['ph-storefront', 'Pick Products', 'Best sellers or new stock'], ['ph-users-three', 'Match Fans', 'People who love what you sell'], ['ph-ticket', 'Share Codes', 'Every creator gets a tracked code'], ['ph-chart-line-up', 'Grow Sales', 'Rebook the people who convert']],
+      rec: [['ph-ticket', 'Offer Codes', 'Trackable sales from every share'], ['ph-hand-tap', 'Product Demos', 'Show it in real life'], ['ph-star', 'Honest Reviews', 'Trust before people buy'], ['ph-share-fat', 'Brand Posts', 'Reach more of the right fans']] }),
+    'Build brand awareness': (n) => ({ sum: `get your ${n} noticed by the right people`, steps: [['ph-megaphone', 'Get Noticed', 'Real people share your story'], ['ph-users-three', 'Go Wide', 'Everyday voices near you'], ['ph-heart', 'Stay Authentic', 'Their words, their style'], ['ph-chart-bar', 'Measure Reach', 'Views, saves and mentions']],
+      rec: [['ph-share-fat', 'Brand Posts', 'One-tap shares to real followers'], ['ph-image', 'Social Posts', 'Stories that get you noticed'], ['ph-thumbs-up', 'Recommendations', 'Word of mouth from real people'], ['ph-video-camera', 'UGC Videos', 'Show your brand in action']] }),
+    'Create standout content': (n) => ({ sum: `build a library of real, scroll-stopping content for your ${n}`, steps: [['ph-note-pencil', 'Brief Creators', 'Share what you want to show'], ['ph-camera', 'Create Content', 'Photos and videos by real people'], ['ph-sparkle', 'Share It', 'Posted to their own followers'], ['ph-repeat', 'Reuse It', 'Your socials, site and ads']],
+      rec: [['ph-video-camera', 'UGC Videos', 'Real people, real reactions'], ['ph-camera', 'UGC Photos', 'A library of on-brand shots'], ['ph-hand-tap', 'Product Demos', 'Show how it works'], ['ph-star', 'Reviews', 'Honest words you can reuse']] }),
+    local: (n, f, v) => ({ sum: `bring more local customers ${v ? 'into your ' + n : 'to your ' + n}${f ? ' for ' + f : ''}`, steps: [['ph-megaphone', 'Build Awareness', 'Let locals know about you'], ['ph-star', 'Build Trust', 'Honest reviews and recommendations'], ['ph-ticket', 'Share Offers', 'A reason to visit this week'], ['ph-chart-bar', 'Grow Footfall', 'Bring more people through your doors']],
+      rec: [['ph-star', 'Honest Reviews', 'Build trust before people visit'], ['ph-image', 'UGC Photos', `Real people enjoying your ${n}`], ['ph-thumbs-up', 'Recommendations', 'Trusted support from local voices'], ['ph-tag', 'Local Offers', 'A reason to visit this week']] })
+  };
+  function strategyFor(text, b) {
+    const nn = NOUNS.find(x => x[0].test(text)) || [0, 'business', 1];
+    const fm = text.match(/\bfor ((?:quiz|live music|music|comedy|karaoke|games?|date|curry|steak|cocktail|open mic)\s+nights?(?:\s+and\s+(?:weekends?|events?))?|weekend brunch|weekends?|brunch)\b/i);
+    const f = fm ? fm[1].toLowerCase() : '';
+    const s = (STRATS[b.goal] || STRATS.local)(nn[1], f, nn[2]);
+    return { ...s, sum: `A targeted, community-led campaign to ${s.sum}${b.info.city && !s.sum.includes(b.info.city) ? ' in ' + b.info.city : ''}.` };
+  }
+  let rec = [], recSel = new Set();
   function openPanel(text) {
-    const b = refineBrief(text);
-    people = buildPeople(text); boosted = false;
-    selected = new Set(people.map(p => p.id));
-    $('#boost').classList.remove('is-added');
-    $$('#addons input').forEach(i => i.checked = false);
-    $('#aiBrief').innerHTML = `
-      <div class="ai-brief-head"><span><i class="ph-fill ph-sparkle"></i> Your campaign brief</span><button type="button" class="ai-edit" data-edit-brief>Edit notes</button></div>
-      <dl>
-        <div><dt><i class="ph-duotone ph-storefront"></i>Business</dt><dd>${esc(b.what)}</dd></div>
-        <div><dt><i class="ph-duotone ph-target"></i>Goal</dt><dd>${b.goal}</dd></div>
-        <div><dt><i class="ph-duotone ph-users-three"></i>Who to reach</dt><dd>${b.who}</dd></div>
-        <div><dt><i class="ph-duotone ph-video-camera"></i>Content</dt><dd>${b.content}</dd></div>
-        <div><dt><i class="ph-duotone ph-push-pin"></i>Specifics</dt><dd>${b.specifics}</dd></div>
-      </dl>`;
-    $('[data-edit-brief]').addEventListener('click', () => { closePanel(); focusSearch(); });
-    const extra = buildPeople(text, 3, 7);
-    $('#boostPrice').textContent = '+' + gbp(extra.reduce((a, p) => a + p.price, 0));
-    renderPeople(); updateSum();
-    const sc = $('#startCampaign'); sc.disabled = false; sc.innerHTML = 'Start My Campaign <i class="ph-bold ph-arrow-right"></i>';
+    const b = refineBrief(text), st = strategyFor(text, b);
+    people = buildPeople(text, 8); boosted = false;
+    selected = new Set(people.slice(0, 4).map(p => p.id));
+    rec = st.rec; recSel = new Set(rec.map((_, i) => i));
+    $('#miniStrategy').innerHTML = `
+      <div class="ms-top"><span class="ms-ic"><i class="ph-duotone ph-crosshair"></i></span><div><h4>Your Mini Strategy</h4><p>${esc(st.sum)}</p></div></div>
+      <ol class="ms-steps">${st.steps.map(s => `<li><span class="ms-step-ic"><i class="ph-duotone ${s[0]}"></i></span><strong>${s[1]}</strong><small>${esc(s[2])}</small></li>`).join('')}</ol>`;
+    $('#boost').classList.remove('is-added'); $('#boost .more-cr-go').className = 'ph-bold ph-caret-right more-cr-go'; $('#boostTitle').textContent = '+4 more creators'; $('#boostSub').textContent = 'from our community could also support your campaign';
+    renderPeople(); renderRec(); updateSum();
+    const sc = $('#startCampaign'); sc.disabled = false; sc.innerHTML = 'Submit Campaign To The Community For Free <i class="ph-bold ph-arrow-right"></i>';
     panel.classList.add('is-on'); scrim.classList.add('is-on'); panel.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     $('.panel-body').scrollTop = 0;
@@ -230,19 +248,22 @@
   }
   $('[data-close-panel]').addEventListener('click', closePanel);
   scrim.addEventListener('click', closePanel);
+  $('[data-edit-brief]').addEventListener('click', () => { closePanel(); focusSearch(); });
 
   function personCard(p, i) {
-    const on = selected.has(p.id);
-    return `<button class="person ${on ? 'is-sel' : ''}" data-id="${p.id}" style="animation-delay:${i * 70}ms" aria-pressed="${on}">
+    const on = selected.has(p.id), city = p.loc.split(', ').pop();
+    return `<button type="button" class="person ${on ? 'is-sel' : ''}" data-id="${p.id}" style="animation-delay:${(i % 4) * 70}ms" aria-pressed="${on}" aria-label="${p.name}, ${city}, ${p.badge[0]}">
       <span class="person-check"><i class="ph-bold ph-check"></i></span>
-      <span class="person-top"><img src="img/${p.img}.jpg" alt="" /><span><strong>${p.name}</strong><small><i class="ph-bold ph-map-pin"></i>${p.loc}</small></span></span>
+      <img class="person-av" src="img/${p.img}.jpg" alt="" />
+      <strong class="person-name">${p.name}</strong>
+      <small class="person-city"><i class="ph-bold ph-map-pin"></i>${city}</small>
       <span class="badge" style="--c:${p.badge[1]}"><i class="ph-bold ${p.badge[2]}"></i>${p.badge[0]}</span>
-      <span class="interests">${p.interests.map(t => `<span>${t}</span>`).join('')}</span>
-      <span class="person-stats"><span><b>${compact(p.followers)}</b> reach</span><span><b>${p.eng}%</b> eng.</span><span><b>${gbp(p.price)}</b></span></span>
+      <span class="person-stats"><span><b>${compact(p.followers)}</b> reach</span><span><b>${p.eng}%</b> eng.</span></span>
     </button>`;
   }
   function renderPeople() {
-    $('#people').innerHTML = people.map(personCard).join('');
+    const shown = boosted ? people : people.slice(0, 4);
+    $('#people').innerHTML = shown.map(personCard).join('');
     $$('#people .person').forEach(b => b.addEventListener('click', () => {
       const id = b.dataset.id;
       selected.has(id) ? selected.delete(id) : selected.add(id);
@@ -250,40 +271,38 @@
       updateSum();
     }));
   }
+  function renderRec() {
+    $('#recContent').innerHTML = rec.map((r, i) => `<button type="button" class="rc-card ${recSel.has(i) ? 'is-sel' : ''}" data-i="${i}" aria-pressed="${recSel.has(i)}"><span class="rc-ic"><i class="ph-duotone ${r[0]}"></i></span><strong>${r[1]}</strong><small>${esc(r[2])}</small></button>`).join('');
+    $$('#recContent .rc-card').forEach(c => c.addEventListener('click', () => {
+      const i = +c.dataset.i; recSel.has(i) ? recSel.delete(i) : recSel.add(i);
+      c.classList.toggle('is-sel'); c.setAttribute('aria-pressed', recSel.has(i));
+    }));
+  }
   $('#boost').addEventListener('click', () => {
     if (boosted) return;
     boosted = true;
-    const extra = buildPeople(lastBrief, 3, 7);
-    people = people.concat(extra); extra.forEach(p => selected.add(p.id));
+    people.slice(4).forEach(p => selected.add(p.id));
     renderPeople(); updateSum();
-    $$('#people .person').forEach((el, i) => { if (i < people.length - 3) el.style.animation = 'none', el.style.opacity = 1, el.style.transform = 'none'; });
-    $('#boost').classList.add('is-added'); $('#boostPrice').textContent = 'Added';
-    toast('3 more local voices added to your campaign');
+    $$('#people .person').forEach((el, i) => { if (i < 4) el.style.animation = 'none', el.style.opacity = 1, el.style.transform = 'none'; });
+    $('#boost').classList.add('is-added'); $('#boost .more-cr-go').className = 'ph-fill ph-check-circle more-cr-go'; $('#boostTitle').textContent = '4 more creators added'; $('#boostSub').textContent = 'Tap any creator to add or remove them';
+    toast('4 more creators added to your campaign');
   });
-  $$('#addons input').forEach(i => i.addEventListener('change', updateSum));
-
   function animateValue(el, to, fmt) {
     const from = +el.dataset.v || 0; el.dataset.v = to;
     if (reduced || !window.gsap) { el.textContent = fmt(to); return; }
     const o = { v: from }; gsap.to(o, { v: to, duration: .45, ease: 'power2.out', onUpdate: () => el.textContent = fmt(o.v) });
   }
-  // Brands pay only the agreed prices: Social Tap's 10% + 1.5% card fee come out of the community side
   function updateSum() {
-    const sel = people.filter(p => selected.has(p.id));
-    const pTotal = sel.reduce((a, p) => a + p.price, 0);
-    const aTotal = $$('#addons input:checked').reduce((a, i) => a + +i.value, 0);
-    $('#selCount').textContent = sel.length;
+    const n = people.filter(p => selected.has(p.id)).length;
+    $('#selCount').textContent = n;
+    $('#selShown').textContent = boosted ? people.length : 4;
     $('#selTotal').textContent = people.length;
-    $('#sumPeopleN').textContent = sel.length;
-    animateValue($('#sumPeople'), pTotal, v => gbp(Math.round(v)));
-    animateValue($('#sumAddons'), aTotal, v => gbp(Math.round(v)));
-    animateValue($('#sumTotal'), pTotal + aTotal, v => gbp(Math.round(v)));
-    $('#startCampaign').disabled = sel.length === 0;
+    $('#startCampaign').disabled = n === 0;
   }
   $('#startCampaign').addEventListener('click', function () {
-    this.innerHTML = '<i class="ph-bold ph-check-circle"></i> Request sent (demo)';
+    this.innerHTML = '<i class="ph-bold ph-check-circle"></i> Campaign submitted (demo)';
     this.disabled = true;
-    toast('Demo: this would take you to sign-up to confirm your campaign.');
+    toast('Demo: this would send your campaign to the community, free, and take you to sign-up.');
   });
 
   /* ---------- Goal plans: each ends by asking about the business ---------- */
@@ -658,7 +677,7 @@
   const bizContent = $('[data-biz="content"]');
   if (bizContent) initBiz(bizContent, b => {
     bizPicked = b; brandData = makeBrand(); cxList.classList.add('is-ready');
-    toast(`Business type set: ${b[1]}. Pick a content type, then “Simulate my brand”.`);
+    toast(`Sector set: ${b[1]}. Now tap “Generate previews”.`);
   });
 
   $('#genPreviews').addEventListener('click', function () {
@@ -672,6 +691,22 @@
       toast(`Previews ready for ${B.name.replace(/&amp;/g, '&')}! Tap any content type, then “Simulate my brand”.`);
       showCx(1, true);
       if (innerWidth < 1025) $('#cxPost').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    }, reduced ? 100 : 1300);
+  });
+  // 3-step bar: 1 upload logo · 2 choose sector · Generate previews
+  $('#cxGen').addEventListener('click', function () {
+    const B = makeBrand();
+    if (!B) {
+      toast('Upload your logo or choose your sector first');
+      const biz = $('[data-biz="content"]'); biz.classList.add('is-glow'); setTimeout(() => biz.classList.remove('is-glow'), 1400);
+      $('.biz-btn', biz).focus(); return;
+    }
+    this.disabled = true; this.innerHTML = '<i class="ph-bold ph-spinner-gap spin"></i> Generating previews…';
+    setTimeout(() => {
+      brandData = B; this.disabled = false; this.innerHTML = '<i class="ph-fill ph-sparkle"></i> Generate previews <i class="ph-bold ph-arrow-right"></i>';
+      cxList.classList.add('is-ready');
+      toast(`Previews ready for ${B.name.replace(/&amp;/g, '&')}! Tap any content type to see more.`);
+      showCx(1, true);
     }, reduced ? 100 : 1300);
   });
   $('#simulate').addEventListener('click', function () {
