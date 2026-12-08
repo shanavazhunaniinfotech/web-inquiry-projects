@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!--
-  Haven Staffing — homepage concept
-  NOTE: "Haven Staffing", the phone, email, address and all numbers are PLACEHOLDERS.
-  Swap brand colours and fonts in the :root block below.
+  Haven Staffing — homepage concept, Version 2 ("Living Care")
+  PLACEHOLDERS: the name "Haven Staffing", phone, email, address, all numbers,
+  example shifts and example pay. Brand colours + fonts live in :root below.
 -->
 <title>Haven Staffing | Per-Diem Nurse &amp; Clinical Staffing (W-2)</title>
-<meta name="description" content="Haven Staffing places W-2 per-diem RNs, LPNs, CNAs and patient sitters with hospitals and care facilities. Weekly pay for clinicians. 24/7 coverage for facilities.">
+<meta name="description" content="Haven Staffing places W-2 per-diem RNs, LPNs, CNAs and patient sitters with hospitals and care facilities. Weekly pay for clinicians. 24/7 verified coverage for facilities.">
 <meta name="robots" content="noindex, nofollow"><!-- concept preview: remove when live -->
 <meta name="theme-color" content="#0B2545">
 <link rel="canonical" href="https://www.example.com/">
@@ -18,18 +18,15 @@
 <meta property="og:description" content="Weekly W-2 pay and flexible local shifts for clinicians. Verified per-diem staff, 24/7, for facilities.">
 <meta property="og:image" content="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=1200&amp;h=630&amp;q=70&amp;auto=format&amp;fit=crop">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B2545'/%3E%3Cpath d='M5 17h6l2-5 4 10 3-7 2 2h5' fill='none' stroke='%2314B8A6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B2545'/%3E%3Cpath d='M5 17h6l2-5 4 10 3-7 2 2h5' fill='none' stroke='%232DD4BF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='27' cy='19' r='2' fill='%23E9AE2E'/%3E%3C/svg%3E">
 
-<!-- Fonts: Google Fonts only, system fallbacks defined in --font-* -->
+<!-- Fonts: Google Fonts only; system fallbacks in --font-* -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=800&q=72&auto=format&fit=crop" fetchpriority="high">
 
-<!-- Hero image is the LCP element: preload it -->
-<link rel="preload" as="image" href="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=800&q=70&auto=format&fit=crop" fetchpriority="high">
-
-<!-- Structured data (placeholder values) -->
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"EmploymentAgency","name":"Haven Staffing","telephone":"+1-555-010-0199","email":"hello@example.com","url":"https://www.example.com/",
  "address":{"@type":"PostalAddress","streetAddress":"123 Placeholder Ave, Suite 100","addressLocality":"Anytown","addressRegion":"ST","postalCode":"00000","addressCountry":"US"},
@@ -37,464 +34,710 @@
 </script>
 
 <style>
-/* =========================================================
-   1. DESIGN TOKENS — swap brand here
-   ========================================================= */
+/* ==========================================================================
+   1. COLOUR SYSTEM & TOKENS — swap the brand here
+   ========================================================================== */
 :root{
-  --navy-900:#071a33;
-  --navy:#0B2545;          /* primary brand */
-  --navy-700:#13315c;
-  --teal:#0E8C86;          /* accent (AA on white) */
-  --teal-500:#14B8A6;      /* bright accent for dark backgrounds */
-  --teal-50:#E8F6F5;
-  --gold:#C99A2E;          /* warm highlight */
-  --gold-50:#FBF5E6;
-  --ink:#0F1B2D;           /* body text */
-  --muted:#4A5A70;         /* secondary text (AA on white) */
-  --line:#E3E8EF;
-  --bg:#FFFFFF;
-  --bg-soft:#F5F8FB;
+  /* Anchor */
+  --navy-950:#06162B;
+  --navy:#0B2545;
+  --navy-700:#163A66;
+  --navy-500:#3C5A80;
+  /* Primary action + facility accent */
+  --teal:#08847D;            /* white text passes AA */
+  --teal-600:#066E68;
+  --teal-bright:#2DD4BF;     /* decoration / dark backgrounds */
+  --teal-100:#CFF3EC;
+  /* Clinician accent */
+  --gold:#E9AE2E;            /* navy text on gold passes AA */
+  --gold-600:#C98E12;
+  --gold-ink:#8A5F00;        /* gold-coloured text on white */
+  --gold-100:#FCEFCF;
+  /* Tints */
+  --mint:#E8F8F3;
+  --mint-200:#BDEBDD;
+  --ice:#EDF5FD;
+  --ice-200:#CFE3F7;
+  /* Live indicator */
+  --coral:#FF6B5B;
+  /* Neutrals */
+  --ink:#0F1B2D;
+  --muted:#46566C;
+  --line:#DCE5EE;
+  --white:#fff;
 
+  /* Audience accents (used everywhere) */
+  --acc-clin:var(--gold);
+  --acc-fac:var(--teal);
+
+  --font-display:"Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-sans:"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  --radius-sm:12px;
-  --radius:20px;
-  --radius-lg:28px;
-  --shadow-sm:0 1px 2px rgba(11,37,69,.06), 0 2px 8px rgba(11,37,69,.05);
-  --shadow:0 2px 4px rgba(11,37,69,.04), 0 12px 32px -8px rgba(11,37,69,.14);
-  --shadow-lg:0 30px 60px -20px rgba(11,37,69,.28);
+  --r-sm:14px; --r:22px; --r-lg:32px;
+  --sh-sm:0 1px 2px rgba(11,37,69,.06),0 4px 14px -4px rgba(11,37,69,.10);
+  --sh:0 2px 6px rgba(11,37,69,.05),0 18px 40px -14px rgba(11,37,69,.22);
+  --sh-lg:0 40px 80px -28px rgba(11,37,69,.40);
+  --glass:rgba(255,255,255,.66);
+  --glass-line:rgba(255,255,255,.75);
 
-  --section-pad:75px;      /* consistent section spacing, top & bottom */
-  --wrap:1180px;
+  --pad:75px;                /* consistent section spacing (top & bottom) */
+  --wrap:1200px;
   --ease:cubic-bezier(.22,.8,.26,1);
-  --bar-h:76px;            /* mobile sticky action bar */
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --bar-h:78px;
 }
 
-/* =========================================================
+/* ==========================================================================
    2. BASE
-   ========================================================= */
+   ========================================================================== */
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;font-family:var(--font-sans);color:var(--ink);background:var(--bg);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;font-family:var(--font-sans);color:var(--ink);background:#fff;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))}
 img,svg{display:block;max-width:100%}
 img{height:auto}
 a{color:inherit}
-h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.02em;color:var(--navy)}
+h1,h2,h3,h4{margin:0;font-family:var(--font-display);line-height:1.05;letter-spacing:-.025em;color:var(--navy);font-weight:800}
 p{margin:0}
-ul{margin:0;padding:0;list-style:none}
-button,input,select,textarea{font:inherit;color:inherit}
-.wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 20px}
-.section{padding:var(--section-pad) 0}
-.soft{background:var(--bg-soft)}
+ul,ol{margin:0;padding:0;list-style:none}
+button,input,select{font:inherit;color:inherit}
+.wrap{position:relative;width:100%;max-width:var(--wrap);margin:0 auto;padding:0 20px}
+.section{position:relative;padding:var(--pad) 0}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.icon{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:10px}
+.skip{position:absolute;left:12px;top:-64px;z-index:200;background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700;transition:transform .2s}
+.skip:focus{transform:translateY(76px)}
 
-/* Visible focus for keyboard users */
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
-.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:600;transition:transform .2s}
-.skip:focus{transform:translateY(72px)}
+/* Duotone icons: navy outline + tinted fill (set --duo on any parent) */
+.ico{width:26px;height:26px;flex:none;fill:none;stroke:var(--line-c,var(--navy));stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.duo-teal{--duo:var(--teal-100)} .duo-gold{--duo:var(--gold-100)} .duo-mint{--duo:var(--mint-200)} .duo-ice{--duo:var(--ice-200)} .duo-coral{--duo:#FFD9D4}
+.ico-sm{width:20px;height:20px}
 
-/* Section heading pattern */
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
-.eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:currentColor}
-.head{max-width:640px;margin-bottom:36px}
-.head h2{font-size:clamp(1.75rem,5.6vw,2.6rem);font-weight:800;margin:12px 0 12px}
-.head p{color:var(--muted);font-size:1.05rem}
+/* Highlighted headline word */
+.hl{position:relative;display:inline-block;color:var(--teal);white-space:nowrap;z-index:0}
+.hl::after{content:"";position:absolute;left:-2%;right:-2%;bottom:.04em;height:.28em;border-radius:6px;background:var(--teal-100);z-index:-1;transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease) .35s}
+.hl.gold{color:var(--gold-ink)} .hl.gold::after{background:var(--gold-100)}
+.on-dark .hl{color:var(--teal-bright)} .on-dark .hl::after{background:rgba(45,212,191,.18)}
+.hl.in::after,.is-loaded .hero .hl::after{transform:scaleX(1)}
+
+/* Eyebrow + heading pattern */
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.eyebrow .pip{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(8,132,125,.15)}
+.eyebrow.clin{color:var(--gold-ink)}
+.eyebrow.clin .pip{box-shadow:0 0 0 4px rgba(233,174,46,.25)}
+.head{max-width:680px;margin-bottom:38px}
+.head h2{font-size:clamp(2.05rem,7.4vw,3.4rem);margin:14px 0 14px}
+.head p{color:var(--muted);font-size:1.07rem}
 .center{text-align:center;margin-left:auto;margin-right:auto}
 
-/* =========================================================
-   3. BUTTONS (gentle press effect = transform only)
-   ========================================================= */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 24px;border-radius:999px;border:2px solid transparent;font-weight:700;font-size:1rem;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .18s var(--ease),box-shadow .25s,background-color .25s,color .25s;-webkit-tap-highlight-color:transparent}
-.btn:hover{transform:translateY(-2px)}
-.btn:active{transform:translateY(0) scale(.97)}
-.btn .icon{width:20px;height:20px;transition:transform .25s var(--ease)}
-.btn:hover .icon{transform:translateX(3px)}
-.btn-primary{background:var(--navy);color:#fff;box-shadow:0 10px 24px -10px rgba(11,37,69,.6)}
-.btn-primary:hover{background:var(--navy-700)}
-.btn-accent{background:var(--teal);color:#fff;box-shadow:0 10px 24px -10px rgba(14,140,134,.7)}
-.btn-accent:hover{background:#0b7a75}
-.btn-gold{background:var(--gold);color:var(--navy-900);box-shadow:0 10px 24px -10px rgba(201,154,46,.8)}
-.btn-ghost{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
-.btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.08)}
-.btn-sm{min-height:44px;padding:0 18px;font-size:.92rem}
+/* Decorative layers */
+.dots{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(11,37,69,.13) 1.2px,transparent 1.3px);background-size:22px 22px;opacity:.45;-webkit-mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 20%,transparent 75%)}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;will-change:transform}
+.plus{position:absolute;width:16px;height:16px;pointer-events:none}
+.plus::before,.plus::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:3px;margin:-1.5px 0 0 -50%;border-radius:3px;background:currentColor}
+.plus::after{transform:rotate(90deg)}
+.ring{position:absolute;border-radius:50%;border:2.5px solid currentColor;pointer-events:none}
+
+/* Wave / curve dividers */
+.wave{position:absolute;left:0;right:0;width:100%;height:60px;pointer-events:none;z-index:2}
+.wave.bottom{bottom:-1px}
+.wave.top{top:-1px;transform:scaleY(-1)}
+
+/* ==========================================================================
+   3. BUTTONS — shine sweep, sliding arrow, gentle scale-up, press
+   ========================================================================== */
+.btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:0 26px;border-radius:999px;border:0;font-weight:800;font-size:1.02rem;letter-spacing:-.005em;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .25s var(--ease);-webkit-tap-highlight-color:transparent;box-shadow:0 14px 28px -12px var(--glow,rgba(11,37,69,.5))}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
+.btn::after{content:"";position:absolute;inset:0;z-index:-1;background:#fff;opacity:0;transition:opacity .3s}
+.btn .arr{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);margin-right:-12px;overflow:hidden;flex:none}
+.btn .arr svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){
+  .btn:hover{transform:translateY(-2px) scale(1.025)}
+  .btn:hover::before{transform:translateX(120%)}
+  .btn:hover .arr svg{animation:arrow .6s var(--ease)}
+}
+@keyframes arrow{0%{transform:none}49%{transform:translateX(150%)}50%{transform:translateX(-150%)}100%{transform:none}}
+.btn:active{transform:scale(.96)}
+.btn:active::after{opacity:.18;transition-duration:.05s}
+.btn-clin{background:linear-gradient(135deg,#F3C14F,var(--gold) 55%,var(--gold-600));color:var(--navy-950);--glow:rgba(201,142,18,.6)}
+.btn-clin .arr{background:rgba(11,37,69,.12)}
+.btn-fac{background:linear-gradient(135deg,#0B9A91,var(--teal) 50%,var(--teal-600));color:#fff;--glow:rgba(8,132,125,.65)}
+.btn-sm{min-height:46px;padding:0 20px;font-size:.92rem}
 .btn-block{width:100%}
 
-/* =========================================================
-   4. HEADER
-   ========================================================= */
-.header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
-.header.scrolled{border-color:var(--line);box-shadow:var(--shadow-sm)}
-.header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.15rem;color:var(--navy);letter-spacing:-.02em}
-.logo-mark{width:36px;height:36px;border-radius:11px;background:var(--navy);display:grid;place-items:center}
-.logo-mark svg{width:22px;height:22px;stroke:var(--teal-500);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.logo small{display:block;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:-2px}
+/* ==========================================================================
+   4. HEADER + SCROLL PROGRESS
+   ========================================================================== */
+.progress-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:120;background:linear-gradient(90deg,var(--teal-bright),var(--teal),var(--gold));transform:scaleX(0);transform-origin:left;pointer-events:none}
+.header{position:sticky;top:0;z-index:90}
+.header::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.74);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);box-shadow:0 1px 0 rgba(11,37,69,.08),0 10px 30px -18px rgba(11,37,69,.35);opacity:0;transition:opacity .35s}
+.header.scrolled::before{opacity:1}
+.header .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:16px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:var(--font-display);font-weight:800;font-size:1.2rem;color:var(--navy);letter-spacing:-.02em;line-height:1.1}
+.logo-mark{position:relative;width:40px;height:40px;flex:none;border-radius:13px;background:linear-gradient(140deg,var(--navy-700),var(--navy));display:grid;place-items:center;box-shadow:0 8px 18px -8px rgba(11,37,69,.6)}
+.logo-mark svg{width:24px;height:24px;stroke:var(--teal-bright);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.logo-mark::after{content:"";position:absolute;right:6px;top:6px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.logo small{display:block;font-family:var(--font-sans);font-size:.6rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .nav{display:none}
-.nav a{text-decoration:none;font-weight:600;font-size:.94rem;color:var(--muted);padding:8px 2px;position:relative}
-.nav a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--teal);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
-.nav a:hover{color:var(--navy)}
-.nav a:hover::after{transform:scaleX(1)}
-.header-cta{display:none}
-.call-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--teal-50);color:var(--teal);text-decoration:none}
-.menu-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer}
+.nav a{position:relative;text-decoration:none;font-weight:600;font-size:.94rem;color:var(--navy);padding:8px 2px}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:1px;height:2.5px;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--gold));transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
+.nav a:hover::after{transform:scaleX(1);transform-origin:left}
 .header-actions{display:flex;align-items:center;gap:8px}
+.header-cta{display:none}
+.icon-btn{position:relative;width:46px;height:46px;border-radius:50%;border:0;background:#fff;box-shadow:var(--sh-sm);display:grid;place-items:center;cursor:pointer;text-decoration:none;transition:transform .2s}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.call{background:var(--mint)}
+.icon-btn .ico{width:22px;height:22px}
 
-/* Mobile menu drawer */
-.drawer{position:fixed;inset:0;z-index:60;visibility:hidden}
-.drawer.open{visibility:visible}
-.drawer-bg{position:absolute;inset:0;background:rgba(7,26,51,.45);opacity:0;transition:opacity .3s}
+/* Mobile drawer */
+.drawer{position:fixed;inset:0;z-index:150;visibility:hidden;transition:visibility 0s .45s}
+.drawer.open{visibility:visible;transition:none}
+.drawer-bg{position:absolute;inset:0;background:rgba(6,22,43,.5);opacity:0;transition:opacity .35s}
 .drawer.open .drawer-bg{opacity:1}
-.drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(86vw,360px);background:#fff;padding:20px;display:flex;flex-direction:column;gap:6px;transform:translateX(100%);transition:transform .35s var(--ease);box-shadow:var(--shadow-lg)}
+.drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(88vw,380px);background:linear-gradient(180deg,#fff,var(--mint));padding:20px 22px;display:flex;flex-direction:column;gap:4px;transform:translateX(102%);transition:transform .45s var(--ease);box-shadow:var(--sh-lg);overflow:auto}
 .drawer.open .drawer-panel{transform:none}
-.drawer-panel .close{align-self:flex-end;margin-bottom:12px}
-.drawer-panel a.link{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:600;font-size:1.05rem;color:var(--navy)}
+.drawer-panel .close{align-self:flex-end;margin-bottom:14px}
+.drawer-panel a.link{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 4px;border-bottom:1px solid var(--line);text-decoration:none;font-family:var(--font-display);font-weight:700;font-size:1.25rem;color:var(--navy)}
 .drawer-panel .btn{margin-top:12px}
 
-/* =========================================================
-   5. HERO
-   ========================================================= */
-.hero{position:relative;overflow:hidden;padding:36px 0 var(--section-pad);background:
-  radial-gradient(900px 500px at 100% -10%, rgba(20,184,166,.12), transparent 60%),
-  radial-gradient(700px 500px at -10% 110%, rgba(201,154,46,.10), transparent 60%),
-  linear-gradient(180deg,#F7FAFD 0%,#fff 100%)}
-.hero-grid{display:grid;gap:36px}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-sm);font-size:.82rem;font-weight:600;color:var(--navy)}
-.badge .dot{width:22px;height:22px;border-radius:50%;background:var(--teal-50);display:grid;place-items:center}
-.badge .dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);animation:beat 2.4s ease-in-out infinite}
-@keyframes beat{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.55}}
-.hero h1{font-size:clamp(2.1rem,9vw,3.9rem);font-weight:800;margin:18px 0 16px;letter-spacing:-.035em}
-.hero h1 .hl{color:var(--teal)}
-.hero-lede{font-size:1.08rem;color:var(--muted);max-width:540px}
+/* ==========================================================================
+   5. HERO — animated gradient mesh, audience toggle, blob photo
+   ========================================================================== */
+.hero{position:relative;overflow:hidden;margin-top:-70px;padding:96px 0 calc(var(--pad) + 50px);background:linear-gradient(160deg,var(--ice) 0%,#F6FBFF 40%,var(--mint) 100%);isolation:isolate}
+.mesh{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.mesh .blob.m1{width:520px;height:520px;left:-180px;top:-140px;background:rgba(45,212,191,.38);animation:drift1 16s ease-in-out infinite}
+.mesh .blob.m2{width:440px;height:440px;right:-160px;top:40px;background:rgba(233,174,46,.30);animation:drift2 18s ease-in-out infinite}
+.mesh .blob.m3{width:420px;height:420px;left:30%;bottom:-220px;background:rgba(120,170,235,.35);animation:drift3 20s ease-in-out infinite}
+.mesh .blob.m4{width:220px;height:220px;right:22%;top:30%;background:rgba(255,107,91,.14);animation:drift2 14s ease-in-out infinite reverse}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(90px,60px) scale(1.12)}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-80px,70px) scale(.9)}}
+@keyframes drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(70px,-60px) scale(1.1)}}
+.hero .dots{opacity:.5}
+.hero-grid{display:grid;gap:44px;align-items:center}
+.hero-grid > *,.split > *,.form-grid > *,.fac-split > *{min-width:0}
 
-/* Audience split under headline — speaks to both groups */
-.audience{display:grid;gap:12px;margin:26px 0 22px}
-.aud{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--radius-sm);background:#fff;border:1px solid var(--line)}
-.aud .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
-.aud.c .ic{background:var(--teal-50);color:var(--teal)}
-.aud.f .ic{background:var(--gold-50);color:#94701c}
-.aud b{display:block;color:var(--navy);font-size:.95rem}
-.aud span{font-size:.88rem;color:var(--muted);line-height:1.45}
+/* Audience toggle */
+.aud-toggle{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:999px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px var(--glass-line),var(--sh-sm);margin-bottom:22px}
+.aud-toggle .pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:var(--navy);box-shadow:0 8px 18px -8px rgba(11,37,69,.7);transition:transform .5s var(--spring)}
+.hero[data-aud="f"] .aud-toggle .pill{transform:translateX(100%)}
+.aud-toggle button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border:0;background:none;border-radius:999px;font-weight:700;font-size:.9rem;color:var(--navy);cursor:pointer;white-space:nowrap}
+.aud-toggle button[aria-selected="true"]{color:#fff}
+.aud-toggle .sw{width:9px;height:9px;border-radius:50%}
+.aud-toggle .sw.c{background:var(--gold)} .aud-toggle .sw.f{background:var(--teal-bright)}
+
+/* Message swap: both stacked, cross-fade with transform */
+.swap{display:grid}
+.swap > *{grid-area:1/1;transition:opacity .55s var(--ease) .1s,transform .55s var(--ease) .1s}
+.swap > .off{opacity:0;transform:translateY(14px);pointer-events:none;visibility:hidden;transition:opacity .35s var(--ease),transform .35s var(--ease),visibility 0s .35s}
+.hero .h1{font-size:clamp(2.55rem,11vw,4.6rem);margin:0 0 18px;letter-spacing:-.04em}
+.hero-lede{font-size:1.1rem;color:var(--muted);max-width:560px}
+.points{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
+.points li{display:inline-flex;align-items:center;gap:7px;padding:8px 13px 8px 9px;border-radius:999px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--glass-line),var(--sh-sm);font-size:.86rem;font-weight:600;color:var(--navy)}
+.points .ico{width:20px;height:20px}
 .hero-ctas{display:grid;gap:12px}
-.hero-ctas .btn{min-height:60px;font-size:1.05rem}
-.hero-note{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:.85rem;color:var(--muted)}
-.hero-note .icon{width:18px;height:18px;color:var(--teal)}
+.hero-ctas .btn{min-height:62px;font-size:1.06rem}
+.hero-ctas .btn .ring-sel{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(255,255,255,.85);opacity:0;transition:opacity .4s}
+.hero[data-aud="c"] .btn-clin .ring-sel,.hero[data-aud="f"] .btn-fac .ring-sel{opacity:1}
 
-/* Hero visual */
-.hero-visual{position:relative;margin:0 6px}
-.hero-photo{position:relative;border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:4/4.4;background:linear-gradient(135deg,#dfe9f3,#c9dbe9);box-shadow:var(--shadow-lg)}
-.hero-photo img{width:100%;height:100%;object-fit:cover}
-.hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(7,26,51,.35))}
-.float{position:absolute;z-index:2;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;display:flex;gap:10px;align-items:center;font-size:.82rem;line-height:1.3}
-.float b{color:var(--navy);font-size:.9rem;display:block}
-.float span{color:var(--muted)}
-.float .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
-.float-1{left:-6px;top:22px}
-.float-1 .ic{background:var(--teal-50);color:var(--teal)}
-.float-2{right:-6px;bottom:24px}
-.float-2 .ic{background:var(--gold-50);color:#94701c}
-.float{animation:bob 6s ease-in-out infinite}
-.float-2{animation-delay:-3s}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* Live example-shift ticker */
+.ticker{display:flex;align-items:center;gap:12px;margin-top:22px;padding:10px 12px 10px 14px;border-radius:16px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px var(--glass-line),var(--sh-sm);max-width:480px}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C2382A;flex:none}
+.live i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--coral)}
+.live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--coral);animation:ping 2s ease-out infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(3);opacity:0}}
+.ticker-win{height:26px;overflow:hidden;flex:1;min-width:0}
+.ticker-list{transition:transform .6s var(--ease)}
+.ticker-list li{height:26px;display:flex;align-items:center;gap:6px;font-size:.86rem;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden}
+.ticker-list li b{font-weight:800}
+.ticker-list li .st{margin-left:auto;font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--mint);color:var(--teal-600)}
+.ticker-list li .st.open{background:var(--gold-100);color:var(--gold-ink)}
 
-/* Pulse line that draws once — reveal done with transforms only */
-.pulse{position:absolute;left:0;right:0;bottom:-2px;height:60px;pointer-events:none;z-index:3}
-.pulse-clip{overflow:hidden;width:100%;height:100%;transform:translateX(-100%)}
-.pulse-inner{width:100%;height:100%;transform:translateX(100%)}
-.pulse svg{width:100%;height:100%}
-.pulse path{fill:none;stroke:var(--teal-500);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(20,184,166,.5))}
-.is-loaded .pulse-clip,.is-loaded .pulse-inner{transform:none;transition:transform 2.2s cubic-bezier(.45,.05,.25,1) .35s}
-.pulse-dot{position:absolute;right:0;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--teal-500);opacity:0}
-.is-loaded .pulse-dot{opacity:1;transition:opacity .4s 2.4s;animation:beat 2.4s 2.6s ease-in-out infinite}
+/* Hero art */
+.hero-art{position:relative;max-width:500px;margin:0 auto;width:100%;padding:18px}
+.blob-frame{position:relative;aspect-ratio:1/1.08;border-radius:58% 42% 48% 52% / 50% 46% 54% 50%;overflow:hidden;background:linear-gradient(135deg,var(--ice-200),var(--mint-200));box-shadow:var(--sh-lg);transform:translateZ(0)}
+.blob-frame img{width:100%;height:100%;object-fit:cover;transform:scale(1.06)}
+.blob-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(200deg,transparent 50%,rgba(8,132,125,.28))}
+.hero-ring{position:absolute;inset:0;pointer-events:none;animation:spin 60s linear infinite}
+.hero-ring svg{width:100%;height:100%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge-f{position:absolute;z-index:3;display:grid;place-items:center;width:60px;height:60px;border-radius:20px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sh);animation:float 8s ease-in-out infinite}
+.badge-f .ico{width:30px;height:30px}
+.bf1{left:0;top:16%;animation-delay:-1s}
+.bf2{right:0;top:6%;animation-delay:-3s;width:54px;height:54px}
+.bf3{right:-4px;top:50%;animation-delay:-5s}
+.bf4{right:16%;bottom:0;animation-delay:-2s;width:52px;height:52px}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(3deg)}}
+.hero-art .plus.p1{left:4%;top:2%;color:var(--gold);animation:float 9s ease-in-out infinite}
+.hero-art .plus.p2{right:4%;bottom:22%;color:var(--teal);width:20px;height:20px;animation:float 7s -2s ease-in-out infinite}
+.hero-art .ring.r1{width:22px;height:22px;right:30%;top:0;color:var(--teal-bright);animation:float 10s ease-in-out infinite}
+.hero-art .ring.r2{width:14px;height:14px;left:-1%;bottom:42%;color:var(--gold);animation:float 6s -3s ease-in-out infinite}
 
-/* =========================================================
-   6. TRUST STRIP (count-up)
-   ========================================================= */
-.trust{background:var(--navy);color:#fff;position:relative;overflow:hidden}
-.trust .wrap{padding-top:28px;padding-bottom:28px}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 12px}
-.stat{display:flex;flex-direction:column;gap:2px}
-.stat strong{font-size:clamp(1.6rem,6vw,2.2rem);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.stat strong em{font-style:normal;color:var(--teal-500)}
-.stat > span{font-size:.82rem;color:#B9C6D8}
-.trust-badges{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);font-size:.85rem;color:#D3DCE8}
-.trust-badges li{display:flex;align-items:center;gap:8px}
-.trust-badges .icon{width:18px;height:18px;color:var(--teal-500)}
+/* Mock shift card (marked as example) */
+.mock{position:absolute;z-index:4;left:0;bottom:-6%;width:min(70%,290px);padding:14px 14px 12px;border-radius:20px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--sh-lg),inset 0 0 0 1px var(--glass-line);animation:float 9s -4s ease-in-out infinite}
+.mock-top{display:flex;justify-content:space-between;align-items:center;font-size:.66rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.example{display:inline-block;font-size:.6rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--ice);color:var(--navy-500);vertical-align:middle}
+.mock h4{font-size:1rem;font-family:var(--font-sans);font-weight:800;letter-spacing:-.01em}
+.mock .swap p{font-size:.78rem;color:var(--muted);margin-top:2px}
+.mock-row{display:flex;align-items:center;gap:6px;margin-top:10px}
+.tag{font-size:.7rem;font-weight:800;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.tag.gold{background:var(--gold-100);color:var(--gold-ink)} .tag.teal{background:var(--teal-100);color:var(--teal-600)}
+.mock-cta{margin-left:auto;font-size:.72rem;font-weight:800;padding:6px 11px;border-radius:999px;background:var(--navy);color:#fff}
 
-/* =========================================================
-   7. ROLES (tappable chips)
-   ========================================================= */
+/* ==========================================================================
+   6. TRUST BAND (navy, full bleed) + role marquee + heartbeat divider
+   ========================================================================== */
+.trust{position:relative;background:radial-gradient(800px 300px at 85% 0%,rgba(45,212,191,.18),transparent 60%),linear-gradient(180deg,var(--navy) 0%,var(--navy-950) 100%);color:#fff;padding:40px 0 44px;overflow:hidden}
+.trust .dots{background-image:radial-gradient(rgba(255,255,255,.22) 1.2px,transparent 1.3px);opacity:.35}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{position:relative;display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:var(--r);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.stat .ico{--line-c:#fff;width:30px;height:30px}
+.stat strong{font-family:var(--font-display);font-size:clamp(2rem,8vw,2.9rem);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat strong em{font-style:normal;color:var(--teal-bright)}
+.stat:nth-child(odd) strong em{color:var(--gold)}
+.stat > span{font-size:.85rem;color:#C2CFE0}
+.trust-ticks{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:24px;font-size:.88rem;color:#DCE5F0}
+.trust-ticks li{display:flex;align-items:center;gap:8px}
+.trust-ticks svg{width:18px;height:18px;stroke:var(--teal-bright);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.marquee{position:relative;overflow:hidden;background:linear-gradient(90deg,var(--teal-600),var(--teal) 50%,#0B968E);color:#fff;padding:14px 0}
+.marquee-track{display:flex;width:max-content;animation:marquee 50s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track span{display:inline-flex;align-items:center;gap:18px;padding-right:18px;font-family:var(--font-display);font-weight:700;font-size:1.3rem;letter-spacing:-.01em;white-space:nowrap}
+.marquee-track span i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* Heartbeat line with travelling gold dot */
+.hb{position:relative;height:60px;overflow:hidden;color:var(--teal)}
+.hb svg{width:100%;height:100%}
+.hb path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+.hb-run{position:absolute;left:0;top:0;width:100%;height:100%;transform:translateX(-100%);animation:hbx 7s linear infinite}
+.hb-run i{position:absolute;right:-6px;top:24px;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px rgba(233,174,46,.22),0 0 18px 4px rgba(233,174,46,.55);animation:hby 7s linear infinite}
+@keyframes hbx{to{transform:translateX(0)}}
+@keyframes hby{0%,45%{transform:translateY(0)}46.2%{transform:translateY(-18px)}47.5%{transform:translateY(22px)}49%{transform:translateY(-30px)}50.3%{transform:translateY(16px)}51.3%,100%{transform:translateY(0)}}
+
+/* ==========================================================================
+   7. CARDS (shared) — lift, growing shadow, glowing border, icon tilt
+   ========================================================================== */
+.card{position:relative;isolation:isolate;background:#fff;border-radius:var(--r);padding:24px;box-shadow:var(--sh-sm),inset 0 0 0 1px var(--line);transition:transform .45s var(--ease);--acc:var(--teal);--acc-soft:rgba(8,132,125,.14)}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:0 30px 50px -20px rgba(11,37,69,.35);opacity:0;transition:opacity .45s var(--ease)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px var(--acc),0 0 0 4px var(--acc-soft),0 0 34px -6px var(--acc);opacity:0;transition:opacity .45s var(--ease)}
+.card .ic{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:var(--mint);margin-bottom:16px}
+.card .ic .ico{width:30px;height:30px;transition:transform .5s var(--spring)}
+.card h3{font-size:1.32rem;margin-bottom:8px;letter-spacing:-.02em;line-height:1.15}
+.card p{color:var(--muted);font-size:.96rem}
+@media (hover:hover){
+  .card:hover{transform:translateY(-6px)}
+  .card:hover::before,.card:hover::after{opacity:1}
+  .card:hover .ic .ico{transform:rotate(-10deg) scale(1.12)}
+}
+/* Touch: quick press-down + colour flash instead of hover */
+@media (hover:none){
+  .card:active{transform:scale(.98)}
+  .card:active::after{opacity:1;transition-duration:.08s}
+}
+.bob{animation:bob 6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* ==========================================================================
+   8. ROLES — mint tinted block, accent chips, glass panel
+   ========================================================================== */
+.roles{background:linear-gradient(180deg,var(--mint) 0%,#F4FCF9 100%);overflow:hidden;padding-top:40px}
+.roles .blob.r1{width:380px;height:380px;right:-140px;top:-80px;background:rgba(45,212,191,.25);animation:drift2 18s ease-in-out infinite}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
-.chip{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 14px 8px 8px;border-radius:18px;text-align:left;line-height:1.2;font-size:.9rem;border:1.5px solid var(--line);background:#fff;font-weight:700;color:var(--navy);cursor:pointer;transition:transform .18s var(--ease),border-color .25s,background-color .25s,box-shadow .25s}
-.chip .tag{width:40px;height:40px;flex:none;border-radius:50%;background:var(--bg-soft);display:grid;place-items:center;font-size:.72rem;font-weight:800;letter-spacing:.02em;transition:background-color .25s,color .25s}
-.chip:hover{border-color:var(--teal);transform:translateY(-2px)}
-.chip:active{transform:scale(.97)}
-.chip[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 10px 24px -12px rgba(11,37,69,.7)}
-.chip[aria-selected="true"] .tag{background:var(--teal-500);color:var(--navy-900)}
-.role-panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;display:grid;gap:20px}
-.role-panel[hidden]{display:none}
-.role-panel h3{font-size:1.35rem}
-.role-panel p{color:var(--muted);margin-top:8px}
-.role-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 14px 8px 8px;border:0;border-radius:20px;background:#fff;box-shadow:var(--sh-sm),inset 0 0 0 1.5px var(--line);text-align:left;line-height:1.2;font-weight:700;font-size:.9rem;color:var(--navy);cursor:pointer;transition:transform .3s var(--ease);-webkit-tap-highlight-color:transparent}
+.chip::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.chip .tg{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:14px;background:var(--acc-soft);font-family:var(--font-display);font-size:.8rem;font-weight:800;color:var(--navy)}
+.chip[aria-selected="true"]{color:var(--chip-ink,#fff)}
+.chip[aria-selected="true"]::before{transform:scaleX(1)}
+.chip[aria-selected="true"] .tg{background:rgba(255,255,255,.92)}
+@media (hover:hover){.chip:hover{transform:translateY(-3px)} .chip:not([aria-selected="true"]):hover::before{transform:scaleX(.045)}}
+.chip:active{transform:scale(.96)}
+.chip[data-role="rn"]{--acc:var(--teal);--acc-soft:var(--teal-100)}
+.chip[data-role="lpn"]{--acc:var(--gold);--acc-soft:var(--gold-100);--chip-ink:var(--navy-950)}
+.chip[data-role="cna"]{--acc:#2A72BD;--acc-soft:#DCEBFA}
+.chip[data-role="ps"]{--acc:#6E55CF;--acc-soft:#E8E3FA}
+.role-panel{position:relative;display:grid;gap:18px;padding:24px;border-radius:var(--r-lg);background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--sh),inset 0 0 0 1px var(--glass-line)}
+.role-panel.swapin{animation:swapin .55s var(--ease)}
+@keyframes swapin{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.role-art{display:grid;place-items:center}
+.role-art svg{width:100%;max-width:210px;height:auto}
+.role-panel h3{font-size:clamp(1.6rem,6vw,2.1rem)}
+.role-panel p{color:var(--muted);margin-top:10px}
+.role-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.role-meta div{padding:12px 14px;border-radius:var(--r-sm);background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .role-meta div:last-child{grid-column:1/-1}
-.role-meta div{background:var(--bg-soft);border-radius:var(--radius-sm);padding:12px 14px}
-.role-meta small{display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.role-meta small{display:block;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .role-meta b{color:var(--navy);font-size:.95rem}
-.role-panel.swap{animation:swap .45s var(--ease)}
-@keyframes swap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* =========================================================
-   8. SPLIT SECTIONS (clinicians / facilities)
-   ========================================================= */
-.split{display:grid;gap:36px;align-items:center}
-.media{position:relative;border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:4/3;background:linear-gradient(135deg,#e6eef6,#d3e1ec);box-shadow:var(--shadow)}
-.media img{width:100%;height:100%;object-fit:cover}
-.media .tag-replace{position:absolute;left:12px;top:12px;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.9);color:var(--navy);padding:5px 10px;border-radius:999px}
-.cards{display:grid;gap:14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-sm);transition:transform .3s var(--ease),box-shadow .3s}
-.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
-.card .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--teal-50);color:var(--teal);margin-bottom:14px}
-.card h3{font-size:1.12rem;margin-bottom:6px}
-.card p{color:var(--muted);font-size:.95rem}
+/* ==========================================================================
+   9. CLINICIANS — split image + bento grid (gold accent)
+   ========================================================================== */
+.clin{background:#fff;overflow:hidden}
+.clin .dots{opacity:.35}
+.clin .blob.c1{width:420px;height:420px;left:-180px;top:20%;background:rgba(233,174,46,.22);animation:drift1 20s ease-in-out infinite}
+.split{display:grid;gap:40px;align-items:center}
+.frame{position:relative;border-radius:var(--r-lg);overflow:hidden;isolation:isolate;background:linear-gradient(135deg,var(--gold-100),var(--mint));box-shadow:var(--sh-lg)}
+.frame.arch{border-radius:240px 240px var(--r-lg) var(--r-lg);aspect-ratio:4/4.6}
+.frame .px{position:absolute;inset:-8% 0;will-change:transform}
+.frame img{width:100%;height:100%;object-fit:cover;transition:transform 1.4s var(--ease)}
+.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--tint,rgba(201,142,18,.5)));opacity:.5;transition:opacity .8s var(--ease);pointer-events:none}
+@media (hover:hover){.frame:hover img{transform:scale(1.07)} .frame:hover::after{opacity:1}}
+.frame-tag{position:absolute;z-index:2;left:14px;bottom:14px;right:14px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sh)}
+.frame-tag b{display:block;color:var(--navy);font-size:.95rem}
+.frame-tag span{font-size:.8rem;color:var(--muted)}
+.frame-tag .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--gold-100);flex:none}
+.frame-wrap{position:relative}
+.frame-wrap .plus{color:var(--gold);right:-4px;top:12%;width:22px;height:22px;animation:float 8s ease-in-out infinite}
+.frame-wrap .ring{width:70px;height:70px;left:-18px;top:-18px;color:var(--mint-200);border-width:10px;z-index:-1}
+.ticks{display:grid;gap:12px;margin:22px 0 28px}
+.ticks li{display:flex;gap:12px;align-items:center;font-weight:600;color:var(--navy)}
+.ticks .tk{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;background:var(--gold);color:var(--navy-950)}
+.ticks .tk svg{width:15px;height:15px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
 
-/* Weekly-pay highlight */
-.pay{background:linear-gradient(145deg,var(--navy) 0%,var(--navy-700) 100%);color:#fff;border-radius:var(--radius);padding:22px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
-.pay::before{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(20,184,166,.35),transparent 70%)}
-.pay-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative}
-.pay small{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:#9fb3cc;font-weight:700}
-.pay h3{color:#fff;font-size:1.2rem;margin-top:4px}
-.pay .chk{width:42px;height:42px;border-radius:50%;background:var(--teal-500);color:var(--navy-900);display:grid;place-items:center;transform:scale(0);transition:transform .5s cubic-bezier(.34,1.56,.64,1) 1.1s}
-.pay.in .chk{transform:scale(1)}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:18px 0 16px;position:relative}
-.day{text-align:center;font-size:.72rem;font-weight:700;color:#9fb3cc;padding:10px 0;border-radius:10px;background:rgba(255,255,255,.06);opacity:.4;transform:translateY(6px);transition:opacity .4s,transform .4s var(--ease)}
-.pay.in .day{opacity:1;transform:none}
-.day.payday{background:var(--gold);color:var(--navy-900)}
-.pay.in .payday{animation:payglow 2.6s 1.2s ease-in-out infinite}
-@keyframes payglow{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-.deposit{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;position:relative;opacity:0;transform:translateY(10px);transition:opacity .5s .9s,transform .5s var(--ease) .9s}
-.pay.in .deposit{opacity:1;transform:none}
-.deposit > span{font-size:.85rem;color:#C9D5E4}
-.deposit b{font-size:1.25rem;letter-spacing:-.01em}
-.pay p.fine{font-size:.74rem;color:#9fb3cc;margin-top:10px;position:relative}
+.bento{display:grid;gap:14px;margin-top:56px}
+.tile{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r-lg);padding:24px;background:#fff;box-shadow:var(--sh-sm),inset 0 0 0 1px var(--line);transition:transform .45s var(--ease);--acc:var(--gold);--light:rgba(233,174,46,.28)}
+/* cursor-following light (moved with transform only) */
+.tile .light{position:absolute;left:0;top:0;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;background:radial-gradient(circle,var(--light),transparent 65%);transform:translate(50%,50%);opacity:0;transition:opacity .4s;pointer-events:none;z-index:-1}
+.tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px var(--acc),0 0 30px -8px var(--acc);opacity:0;transition:opacity .45s}
+@media (hover:hover){.tile:hover{transform:translateY(-5px)} .tile:hover .light,.tile:hover::after{opacity:1} .tile:hover .ic .ico{transform:rotate(-10deg) scale(1.12)}}
+@media (hover:none){.tile:active{transform:scale(.985)} .tile:active::after{opacity:1;transition-duration:.08s}}
+.tile.t-teal{--acc:var(--teal);--light:rgba(45,212,191,.3)}
+.tile .ic{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:var(--gold-100);margin-bottom:14px}
+.tile .ic .ico{width:30px;height:30px;transition:transform .5s var(--spring)}
+.tile h3{font-size:1.32rem;margin-bottom:6px;line-height:1.15}
+.tile p{color:var(--muted);font-size:.95rem}
+.t-pay{display:flex;flex-direction:column}
+.t-pay .payslip{margin-top:auto}
+.t-pay > p{margin-bottom:18px}
+.tile.navy{background:radial-gradient(500px 300px at 100% 0%,rgba(233,174,46,.25),transparent 60%),linear-gradient(150deg,var(--navy-700),var(--navy) 60%,var(--navy-950));color:#fff;box-shadow:var(--sh)}
+.tile.navy h3{color:#fff}
+.tile.navy p{color:#C2CFE0}
+.tile.mintbg{background:linear-gradient(150deg,var(--mint),#fff)}
+.tile.goldbg{background:linear-gradient(150deg,var(--gold-100),#fff 70%)}
 
-/* Verification checklist (ticks itself on view) */
-.verify{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
-.verify-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
-.verify-head h3{font-size:1.1rem}
-.status{font-size:.76rem;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--gold-50);color:#7a5b12;transition:background-color .4s,color .4s}
-.verify.done .status{background:var(--teal-50);color:var(--teal)}
-.progress{height:6px;border-radius:6px;background:var(--bg-soft);overflow:hidden;margin:12px 0 8px}
-.progress i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--teal),var(--teal-500));transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
-.checklist li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:.95rem;color:var(--muted);transition:color .3s}
+/* Pay slip mock (example) */
+.payslip{position:relative;margin-top:18px;padding:18px;border-radius:20px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.payslip-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.payslip-top small{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9FB3CC}
+.payslip .example{background:rgba(255,255,255,.12);color:#DCE5F0}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0}
+.day{position:relative;display:grid;place-items:center;height:44px;border-radius:12px;background:rgba(255,255,255,.06);font-size:.74rem;font-weight:800;color:#9FB3CC;opacity:.3;transform:translateY(8px);transition:opacity .5s,transform .5s var(--ease)}
+.in .day{opacity:1;transform:none}
+.day.fri{background:linear-gradient(160deg,#F3C14F,var(--gold));color:var(--navy-950)}
+.day.fri::after{content:"";position:absolute;inset:-4px;border-radius:15px;box-shadow:0 0 0 2px var(--gold);opacity:0}
+.in .day.fri::after{animation:friday 2.4s 1.4s ease-out infinite}
+.day.fri::before{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--navy)}
+@keyframes friday{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.amount{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.amount .big{font-family:var(--font-display);font-size:clamp(2.2rem,9vw,3rem);font-weight:800;line-height:1;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+.amount .big sup{font-size:.45em;vertical-align:top;margin-right:2px;color:var(--gold)}
+.amount .dep{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:700;color:var(--teal-bright);opacity:0;transform:translateY(8px);transition:opacity .5s 1.8s,transform .5s var(--ease) 1.8s}
+.in .amount .dep{opacity:1;transform:none}
+.slip-rows{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.slip-rows div{padding:10px;border-radius:12px;background:rgba(255,255,255,.06);font-size:.72rem;color:#9FB3CC}
+.slip-rows b{display:block;font-size:.95rem;color:#fff}
+
+/* Shift list mock (example) */
+.shifts{display:grid;gap:10px;margin-top:16px}
+.shift{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#fff;box-shadow:var(--sh-sm),inset 0 0 0 1px var(--line)}
+.shift .when{display:grid;place-items:center;align-content:center;width:50px;height:50px;flex:none;border-radius:14px;background:var(--ice);line-height:1.05;text-align:center}
+.shift .when b{font-family:var(--font-display);font-size:1.15rem;color:var(--navy)}
+.shift .when small{font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.shift .what{min-width:0}
+.shift .what b{display:block;font-size:.92rem;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shift .what span{font-size:.78rem;color:var(--muted)}
+.shift .claim{margin-left:auto;font-size:.74rem;font-weight:800;padding:7px 12px;border-radius:999px;background:var(--gold);color:var(--navy-950);flex:none}
+
+/* Loyalty tier mock */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.tier{position:relative;padding:12px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-size:.78rem;color:var(--muted)}
+.tier b{display:block;font-family:var(--font-display);font-size:1.05rem;color:var(--navy)}
+.tier .bar{display:block;height:6px;border-radius:6px;background:var(--ice);margin-top:8px;overflow:hidden}
+.tier .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#F3C14F);transform:scaleX(0);transform-origin:left;transition:transform 1.2s var(--ease) .4s}
+.in .tier .bar i{transform:scaleX(var(--v))}
+.tier.now{box-shadow:inset 0 0 0 2px var(--gold);background:var(--gold-100)}
+
+/* ==========================================================================
+   10. FACILITIES — ice tint, swipeable carousel, checklist (teal accent)
+   ========================================================================== */
+.fac{background:linear-gradient(180deg,var(--ice) 0%,#F5F9FE 100%);overflow:hidden}
+.fac .blob.f1{width:460px;height:460px;right:-200px;bottom:-120px;background:rgba(8,132,125,.2);animation:drift3 19s ease-in-out infinite}
+.carousel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.car-btns{display:none;gap:10px;margin-bottom:30px}
+.car-btns button{width:54px;height:54px;border-radius:50%;border:0;background:#fff;box-shadow:var(--sh-sm),inset 0 0 0 1px var(--line);display:grid;place-items:center;cursor:pointer;transition:transform .25s var(--ease)}
+.car-btns button:hover{transform:scale(1.08)}
+.car-btns button:active{transform:scale(.92)}
+.car-btns svg{width:20px;height:20px;stroke:var(--navy);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.carousel{display:grid;grid-auto-flow:column;grid-auto-columns:80%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:10px 20px 26px;margin:0 -20px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.carousel::-webkit-scrollbar{display:none}
+.carousel > *{scroll-snap-align:start}
+.carousel .card{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column}
+.carousel .card .k{margin-top:auto;padding-top:16px;font-size:.76rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.carousel .card.duo-gold .ic{background:var(--gold-100)} .carousel .card.duo-gold{--acc:var(--gold);--acc-soft:rgba(233,174,46,.2)} .carousel .card.duo-gold .k{color:var(--gold-ink)}
+.carousel .card.duo-ice .ic{background:var(--ice)}
+.car-dots{display:flex;justify-content:center;gap:8px}
+.car-dots button{position:relative;width:12px;height:12px;padding:0;border:0;border-radius:50%;background:var(--ice-200);cursor:pointer;overflow:hidden}
+.car-dots button::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--teal);transform:scale(0);transition:transform .35s var(--spring)}
+.car-dots button[aria-current="true"]::after{transform:scale(1)}
+.fac-split{display:grid;gap:22px;margin-top:44px;align-items:stretch}
+.frame.fac-img{--tint:rgba(8,132,125,.55);min-height:320px}
+
+/* Verification checklist */
+.verify{position:relative;overflow:hidden;padding:24px;border-radius:var(--r-lg);background:#fff;box-shadow:var(--sh),inset 0 0 0 1px var(--line)}
+.verify-top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.shield{width:64px;height:64px;flex:none}
+.shield .s-check{opacity:0;transform:scale(.4);transform-origin:32px 32px;transition:opacity .4s,transform .5s var(--spring)}
+.verify.done .s-check{opacity:1;transform:none}
+.verify-top h3{font-size:1.35rem}
+.status{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:.76rem;font-weight:800;color:var(--gold-ink)}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.verify.done .status{color:var(--teal-600)}
+.verify.done .status::before{background:var(--teal)}
+.vbar{height:8px;border-radius:8px;background:var(--ice);overflow:hidden;margin:16px 0 6px}
+.vbar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--teal-bright));transform:scaleX(0);transform-origin:left;transition:transform .55s var(--ease)}
+.checklist li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);font-size:.96rem;color:var(--muted)}
 .checklist li:last-child{border-bottom:0}
-.tick{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;position:relative;transition:border-color .3s}
-.tick::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:var(--teal);transform:scale(0);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
-.tick svg{position:relative;z-index:1;width:14px;height:14px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .25s .1s,transform .3s .1s}
-.checklist li.ok{color:var(--navy)}
-.checklist li.ok .tick{border-color:var(--teal)}
+.tick{position:relative;display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}
+.tick::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--teal);transform:scale(0);transition:transform .4s var(--spring)}
+.tick svg{position:relative;z-index:1;width:15px;height:15px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.3) rotate(-20deg);transition:opacity .25s .12s,transform .4s var(--spring) .12s}
+.checklist li.ok{color:var(--navy);font-weight:600}
 .checklist li.ok .tick::after{transform:scale(1)}
 .checklist li.ok .tick svg{opacity:1;transform:none}
-.checklist li em{margin-left:auto;font-style:normal;font-size:.74rem;color:var(--teal);font-weight:700;opacity:0;transition:opacity .3s}
-.checklist li.ok em{opacity:1}
+.checklist li em{margin-left:auto;white-space:nowrap;flex:none;font-style:normal;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--teal-100);color:var(--teal-600);opacity:0;transform:translateX(8px);transition:opacity .3s,transform .4s var(--ease)}
+.checklist li.ok em{opacity:1;transform:none}
 
-.mini-list{display:grid;gap:10px;margin:22px 0 26px}
-.mini-list li{display:flex;gap:10px;align-items:flex-start;color:var(--ink)}
-.mini-list .icon{width:22px;height:22px;color:var(--teal);margin-top:1px}
-
-/* =========================================================
-   9. HOW IT WORKS (two tracks)
-   ========================================================= */
-.tabs{display:inline-flex;padding:5px;border-radius:999px;background:#fff;border:1px solid var(--line);margin-bottom:24px;box-shadow:var(--shadow-sm)}
-.tabs button{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:transparent;font-weight:700;color:var(--muted);cursor:pointer;transition:background-color .25s,color .25s}
-.tabs button[aria-selected="true"]{background:var(--navy);color:#fff}
+/* ==========================================================================
+   11. HOW IT WORKS — two coloured tracks
+   ========================================================================== */
+.how{background:#fff;overflow:hidden}
+.how .dots{opacity:.3}
+.tabs{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:999px;background:var(--ice);margin-bottom:24px}
+.tabs .pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:999px;background:var(--gold);transition:transform .5s var(--spring)}
+.tabs .pill::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--teal);opacity:0;transition:opacity .4s}
+.tabs.f .pill{transform:translateX(100%)}
+.tabs.f .pill::after{opacity:1}
+.tabs button{position:relative;z-index:1;min-height:46px;padding:0 22px;border:0;background:none;font-weight:800;color:var(--navy);cursor:pointer}
+.tabs.f button[aria-selected="true"]{color:#fff}
 .tracks{display:grid;gap:22px}
-.track{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-sm)}
-.track-title{display:flex;align-items:center;gap:12px;margin-bottom:18px}
-.track-title .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
-.track.c .track-title .ic{background:var(--teal-50);color:var(--teal)}
-.track.f .track-title .ic{background:var(--gold-50);color:#94701c}
-.track-title h3{font-size:1.2rem}
-.steps{display:grid;gap:4px;counter-reset:s}
-.step{display:grid;grid-template-columns:44px 1fr;gap:14px;position:relative;padding-bottom:18px}
-.step:last-child{padding-bottom:0}
-.step::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--navy);color:#fff;position:relative;z-index:1}
-.track.f .step::before{background:#fff;color:var(--navy);border:2px solid var(--gold)}
-.step::after{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line)}
-.step:last-child::after{display:none}
-.step h4{font-size:1.02rem;margin-top:10px}
-.step p{color:var(--muted);font-size:.93rem;margin-top:4px}
+.track{position:relative;overflow:hidden;padding:26px 22px;border-radius:var(--r-lg)}
+.track.c{background:linear-gradient(160deg,var(--gold-100),#FFFBF1 70%);--acc:var(--gold)}
+.track.f{background:linear-gradient(160deg,var(--teal-100),#F2FCFA 70%);--acc:var(--teal)}
+.track-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.track-head .ic{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:#fff;box-shadow:var(--sh-sm)}
+.track-head .ic .ico{width:32px;height:32px}
+.track-head h3{font-size:1.6rem}
+.track-head small{display:block;font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.steps{display:grid;gap:12px}
+.step{position:relative;display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:start;padding:16px;border-radius:20px;background:rgba(255,255,255,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),var(--sh-sm);transition:transform .4s var(--ease)}
+@media (hover:hover){.step:hover{transform:translateX(6px)}}
+.step .n{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-family:var(--font-display);font-size:1.4rem;font-weight:800;background:var(--acc);color:var(--navy-950)}
+.track.f .step .n{color:#fff}
+.step h4{font-size:1.15rem;margin-top:4px;line-height:1.2}
+.step p{font-size:.93rem;color:var(--muted);margin-top:4px}
 .track .btn{margin-top:20px}
+.track .deco{position:absolute;right:-24px;top:-24px;width:150px;height:150px;opacity:.12;pointer-events:none}
 
-/* =========================================================
-   10. FORM
-   ========================================================= */
-.form-wrap{display:grid;gap:30px}
-.form-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:22px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:16px;background:var(--bg-soft);margin-bottom:20px}
+/* ==========================================================================
+   12. FORM — gradient mesh, glass card, floating labels
+   ========================================================================== */
+.form-sec{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--mint) 0%,var(--ice) 60%,#FDF6E6 100%)}
+.form-sec .blob.g1{width:380px;height:380px;left:-120px;bottom:-120px;background:rgba(45,212,191,.3);animation:drift1 17s ease-in-out infinite}
+.form-sec .blob.g2{width:340px;height:340px;right:-100px;top:-80px;background:rgba(233,174,46,.25);animation:drift2 15s ease-in-out infinite}
+.form-grid{display:grid;gap:30px}
+.contact-cards{display:grid;gap:12px;margin-top:24px}
+.contact-cards a{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;text-decoration:none;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px var(--glass-line),var(--sh-sm);font-weight:700;color:var(--navy);transition:transform .3s var(--ease)}
+@media (hover:hover){.contact-cards a:hover{transform:translateX(5px)}}
+.contact-cards a:active{transform:scale(.98)}
+.contact-cards .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#fff;flex:none}
+.contact-cards small{display:block;font-weight:500;font-size:.8rem;color:var(--muted)}
+.form-card{position:relative;padding:22px;border-radius:var(--r-lg);background:rgba(255,255,255,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--sh-lg),inset 0 0 0 1px var(--glass-line)}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:18px;background:var(--ice);margin:0 0 20px;border:0;min-width:0}
+.seg .pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:14px;background:#fff;box-shadow:var(--sh-sm),inset 0 -3px 0 var(--gold);transition:transform .5s var(--spring)}
+.is-f .seg .pill{transform:translateX(100%);box-shadow:var(--sh-sm),inset 0 -3px 0 var(--teal)}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:700;font-size:.93rem;color:var(--muted);cursor:pointer;transition:background-color .25s,color .25s,box-shadow .25s}
-.seg input:checked+label{background:#fff;color:var(--navy);box-shadow:var(--shadow-sm)}
-.seg input:focus-visible+label{outline:3px solid var(--gold);outline-offset:2px}
+.seg label{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-weight:800;font-size:.9rem;color:var(--muted);cursor:pointer}
+.seg input:checked+label{color:var(--navy)}
+.seg input:focus-visible+label{outline:3px solid var(--gold);outline-offset:-3px;border-radius:14px}
 .fields{display:grid;gap:14px}
-.field label{display:block;font-size:.86rem;font-weight:700;color:var(--navy);margin-bottom:6px}
-.field input,.field select{width:100%;min-height:52px;padding:0 14px;border:1.5px solid #CBD5E1;border-radius:12px;background:#fff;font-size:1rem;transition:border-color .2s,box-shadow .2s}
-.field input:focus,.field select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(14,140,134,.15)}
-.field .err{display:none;font-size:.8rem;color:#B42318;margin-top:5px}
-.field.invalid input,.field.invalid select{border-color:#B42318}
-.field.invalid .err{display:block}
 .row2{display:grid;gap:14px}
-.consent{display:flex;gap:10px;align-items:flex-start;font-size:.82rem;color:var(--muted);margin:4px 0 6px}
-.consent input{width:20px;height:20px;margin-top:2px;accent-color:var(--teal);flex:none}
+.fl{position:relative}
+.fl input,.fl select{width:100%;height:60px;padding:22px 44px 6px 16px;border:0;border-radius:16px;background-color:#fff;box-shadow:inset 0 0 0 1.5px #B9C8D8;font-size:1rem;-webkit-appearance:none;appearance:none;color:var(--ink)}
+.fl select{padding-right:70px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B2545' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px}
+.fl label{position:absolute;left:16px;top:19px;font-size:1rem;color:var(--muted);pointer-events:none;transform-origin:left top;transition:transform .25s var(--ease)}
+.fl input:focus+label,.fl input:not(:placeholder-shown)+label,.fl.raised label{transform:translateY(-11px) scale(.76);font-weight:700;color:var(--navy)}
+.fl input:focus,.fl select:focus{outline:none;box-shadow:inset 0 0 0 2px var(--teal),0 0 0 4px rgba(8,132,125,.16)}
+.fl .ok{position:absolute;right:14px;top:18px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--teal);opacity:0;transform:scale(.3);transition:opacity .25s,transform .4s var(--spring);pointer-events:none}
+.fl .ok svg{width:13px;height:13px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fl.valid .ok{opacity:1;transform:none}
+.fl select ~ .ok{right:42px}
+.fl .err{display:none;font-size:.8rem;color:#B42318;margin:6px 0 0 4px}
+.fl.invalid input,.fl.invalid select{box-shadow:inset 0 0 0 2px #B42318}
+.fl.invalid .err{display:block}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:.82rem;color:var(--muted)}
+.consent input{width:22px;height:22px;margin-top:1px;accent-color:var(--teal);flex:none}
 .only-c,.only-f{display:contents}
 .is-f .only-c,.is-c .only-f{display:none}
-.success{text-align:center;padding:30px 10px}
-.success .big{width:72px;height:72px;border-radius:50%;background:var(--teal-50);color:var(--teal);display:grid;place-items:center;margin:0 auto 16px;animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
-@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
-.success h3{font-size:1.4rem;margin-bottom:8px}
+.success{text-align:center;padding:34px 10px}
+.success .big{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:linear-gradient(135deg,var(--teal-bright),var(--teal));animation:pop .6s var(--spring)}
+.success .big svg{width:40px;height:40px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.success h3{font-size:1.7rem;margin-bottom:8px}
 .success p{color:var(--muted)}
-.contact-list{display:grid;gap:12px;margin-top:22px}
-.contact-list a,.contact-list div{display:flex;gap:12px;align-items:center;text-decoration:none;padding:14px 16px;border-radius:var(--radius-sm);background:#fff;border:1px solid var(--line);font-weight:600;color:var(--navy)}
-.contact-list .ic{width:40px;height:40px;border-radius:12px;background:var(--teal-50);color:var(--teal);display:grid;place-items:center;flex:none}
-.contact-list small{display:block;font-weight:500;color:var(--muted);font-size:.8rem}
 
-/* =========================================================
-   11. CLOSING CTA BAND
-   ========================================================= */
-.band{background:var(--navy);color:#fff;position:relative;overflow:hidden;text-align:center}
-.band::before{content:"";position:absolute;inset:0;background:
-  radial-gradient(600px 300px at 15% 0%, rgba(20,184,166,.25), transparent 60%),
-  radial-gradient(600px 300px at 90% 100%, rgba(201,154,46,.18), transparent 60%)}
-.band .wrap{position:relative}
-.band h2{color:#fff;font-size:clamp(1.9rem,7vw,3rem);font-weight:800;max-width:760px;margin:14px auto 14px}
-.band p{color:#C9D5E4;max-width:560px;margin:0 auto 28px;font-size:1.05rem}
-.band .eyebrow{color:var(--teal-500)}
-.band-ctas{display:grid;gap:12px;max-width:520px;margin:0 auto}
-.band-ctas .btn{min-height:60px}
-.band-pulse{position:absolute;left:0;right:0;width:100%;top:50%;height:120px;margin-top:-60px;opacity:.12;pointer-events:none}
-.band-pulse path{fill:none;stroke:#fff;stroke-width:2}
-.band-call{display:inline-flex;align-items:center;gap:8px;margin-top:22px;color:#fff;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.3)}
+/* ==========================================================================
+   13. CLOSING BAND
+   ========================================================================== */
+.band{position:relative;overflow:hidden;text-align:center;color:#fff;background:radial-gradient(700px 360px at 10% 0%,rgba(45,212,191,.35),transparent 60%),radial-gradient(700px 360px at 95% 100%,rgba(233,174,46,.28),transparent 60%),linear-gradient(140deg,var(--navy-950),var(--navy) 50%,#0D4A5C)}
+.band .blob.b1{width:300px;height:300px;left:10%;top:20%;background:rgba(45,212,191,.25);animation:drift1 16s ease-in-out infinite}
+.band .dots{background-image:radial-gradient(rgba(255,255,255,.2) 1.2px,transparent 1.3px);opacity:.35}
+.band h2{color:#fff;font-size:clamp(2.3rem,9vw,4rem);max-width:820px;margin:16px auto}
+.band p{color:#C9D5E4;max-width:560px;margin:0 auto 30px;font-size:1.08rem}
+.band .eyebrow{color:var(--teal-bright)}
+.band-ctas{display:grid;gap:12px;max-width:560px;margin:0 auto}
+.band-ctas .btn{min-height:62px}
+.band .hb{color:var(--teal-bright);margin:30px auto 0;max-width:900px}
+.band-call{display:inline-flex;align-items:center;gap:8px;margin-top:20px;color:#fff;font-weight:700;text-decoration:none;padding-bottom:2px;border-bottom:1.5px solid rgba(255,255,255,.35)}
+.band-call .ico{--line-c:#fff;--duo:rgba(45,212,191,.35);width:20px;height:20px}
 
-/* =========================================================
-   12. FOOTER
-   ========================================================= */
-.footer{background:var(--navy-900);color:#B9C6D8;padding:var(--section-pad) 0 30px;font-size:.93rem}
+/* ==========================================================================
+   14. FOOTER
+   ========================================================================== */
+.footer{position:relative;background:var(--navy-950);color:#B9C6D8;padding:var(--pad) 0 30px;font-size:.93rem;overflow:hidden}
+.footer .dots{background-image:radial-gradient(rgba(255,255,255,.14) 1.2px,transparent 1.3px);opacity:.4}
 .footer .logo{color:#fff}
-.footer .logo small{color:#8ea2bb}
+.footer .logo small{color:#8EA2BB}
 .foot-grid{display:grid;gap:32px}
-.footer h4{color:#fff;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+.footer h4{color:#fff;font-family:var(--font-sans);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
 .footer ul{display:grid;gap:10px}
-.footer a{text-decoration:none;color:#B9C6D8;transition:color .2s}
-.footer a:hover{color:#fff}
+.footer a{text-decoration:none;color:#B9C6D8;position:relative}
+.footer nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1.5px;background:var(--teal-bright);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.footer nav a:hover{color:#fff}
+.footer nav a:hover::after{transform:scaleX(1)}
 .foot-contact li{display:flex;gap:10px;align-items:flex-start}
-.foot-contact .icon{width:18px;height:18px;color:var(--teal-500);margin-top:3px}
-.foot-about{max-width:340px;margin-top:14px;line-height:1.6}
-.foot-bottom{margin-top:40px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:10px;font-size:.8rem;color:#8ea2bb}
+.foot-contact .ico{--line-c:var(--teal-bright);--duo:rgba(45,212,191,.18);width:20px;height:20px;margin-top:2px}
+.foot-about{max-width:340px;margin-top:14px}
+.foot-bottom{margin-top:44px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:10px;font-size:.8rem;color:#8EA2BB}
 .foot-bottom div{display:flex;gap:18px;flex-wrap:wrap}
 
-/* =========================================================
-   13. MOBILE STICKY ACTION BAR (soft slide-in)
-   ========================================================= */
-.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);box-shadow:0 -10px 30px -12px rgba(11,37,69,.2);display:grid;grid-template-columns:1fr 1fr;gap:10px;transform:translateY(110%);transition:transform .5s var(--ease)}
-.actionbar.show{transform:none}
-.actionbar .btn{min-height:54px;padding:0 10px;font-size:.92rem;gap:6px}
-.actionbar .btn .icon{width:18px;height:18px}
-
-/* Toast for placeholder links */
-.toast{position:fixed;left:50%;bottom:calc(var(--bar-h) + 20px);z-index:70;background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-size:.88rem;box-shadow:var(--shadow-lg);opacity:0;transform:translate(-50%,10px);transition:opacity .3s,transform .3s var(--ease);pointer-events:none;max-width:90vw;text-align:center}
+/* ==========================================================================
+   15. STICKY GLASS ACTION BAR (mobile) + toast
+   ========================================================================== */
+.actionbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;border-radius:24px;background:rgba(255,255,255,.62);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);box-shadow:0 18px 40px -12px rgba(11,37,69,.4),inset 0 0 0 1px rgba(255,255,255,.8);transform:translateY(140%);opacity:0;transition:transform .6s var(--ease),opacity .4s}
+.actionbar.show{transform:none;opacity:1}
+.actionbar .btn{min-height:54px;padding:0 10px;font-size:.84rem;white-space:normal;line-height:1.15;text-align:center;border-radius:18px}
+.toast{position:fixed;left:50%;bottom:calc(var(--bar-h) + 24px);z-index:130;background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-size:.88rem;box-shadow:var(--sh-lg);opacity:0;transform:translate(-50%,10px);transition:opacity .3s,transform .3s var(--ease);pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* =========================================================
-   14. REVEAL ANIMATIONS (staggered fade-up)
-   ========================================================= */
-.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
-.js .reveal.in{opacity:1;transform:none}
+/* ==========================================================================
+   16. REVEALS — staggered fade-up with scale-in; alternating slide-ins
+   ========================================================================== */
+.js .rv{opacity:0;transform:translateY(26px) scale(.97);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+.js .rv-l{opacity:0;transform:translateX(-40px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.js .rv-r{opacity:0;transform:translateX(40px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.js .rv.in,.js .rv-l.in,.js .rv-r.in{opacity:1;transform:none}
+.js .card.rv.in,.js .tile.rv.in{transition:opacity .8s var(--ease),transform .45s var(--ease)}
+.js .h-in{opacity:0;transform:translateY(18px)}
+.is-loaded .h-in{opacity:1;transform:none;transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
 
-/* =========================================================
-   15. RESPONSIVE — tablet & desktop
-   ========================================================= */
+/* ==========================================================================
+   17. RESPONSIVE — tablet & desktop
+   ========================================================================== */
 @media (min-width:600px){
   .wrap{padding:0 32px}
   .hero-ctas,.band-ctas{grid-template-columns:1fr 1fr}
-  .audience{grid-template-columns:1fr 1fr}
   .stats{grid-template-columns:repeat(4,1fr)}
   .row2{grid-template-columns:1fr 1fr}
-  .cards.two{grid-template-columns:1fr 1fr}
-  .form-card{padding:32px}
   .role-meta{grid-template-columns:repeat(3,1fr)}
   .role-meta div:last-child{grid-column:auto}
   .chips{display:flex;flex-wrap:wrap}
-  .chip{border-radius:999px;padding-right:20px;font-size:1rem}
+  .chip{border-radius:999px;padding-right:22px;font-size:1rem}
+  .chip .tg{border-radius:50%}
+  .carousel{grid-auto-columns:46%;margin:0 -32px;padding:10px 32px 26px;scroll-padding:0 32px}
+  .form-card{padding:32px}
   .foot-grid{grid-template-columns:1fr 1fr}
+  .bento{grid-template-columns:1fr 1fr}
+  .bento .t-pay,.bento .t-loyal,.bento .t-shift{grid-column:1/-1}
+  .wave{height:80px}
+  .track{padding:30px}
 }
-@media (min-width:900px){
+@media (min-width:960px){
   body{padding-bottom:0}
   .actionbar{display:none}
   .toast{bottom:28px}
   .nav{display:flex;gap:28px}
   .header-cta{display:inline-flex}
-  .menu-btn,.call-btn{display:none}
-  .header .wrap{height:76px}
-  .hero{padding-top:56px}
-  .hero-grid{grid-template-columns:1.1fr .9fr;align-items:center;gap:56px}
-  .hero-visual{margin:0}
-  .float-1{left:-36px}
-  .float-2{right:-28px}
-  .split{grid-template-columns:1fr 1fr;gap:64px}
-  .split.rev .media-col{order:2}
+  .icon-btn.menu,.icon-btn.call{display:none}
+  .header .wrap{height:78px}
+  .hero{padding-top:124px;margin-top:-78px}
+  .hero-grid{grid-template-columns:1.08fr .92fr;gap:40px}
+  .hero-art{max-width:none}
+  .mock{bottom:6%;width:min(74%,290px)}
+  .split{grid-template-columns:.9fr 1.1fr;gap:72px}
+  .bento{grid-template-columns:repeat(4,1fr)}
+  .bento .t-pay{grid-column:1/3;grid-row:1/3}
+  .bento .t-shift{grid-column:3/5;grid-row:1}
+  .bento .t-a{grid-column:3/4;grid-row:2}
+  .bento .t-b{grid-column:4/5;grid-row:2}
+  .bento .t-loyal{grid-column:1/5;grid-row:3;display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:center}
+  .bento .t-loyal .tiers{margin-top:0}
+  .car-btns{display:flex}
+  .carousel{grid-auto-columns:calc(25% - 10.5px);margin:0;padding:10px 0 26px;scroll-padding:0}
+  .fac-split{grid-template-columns:1.05fr .95fr}
   .tracks{grid-template-columns:1fr 1fr}
   .tabs{display:none}
   .track[hidden]{display:block}
-  .form-wrap{grid-template-columns:.85fr 1.15fr;gap:56px;align-items:start}
-  .role-panel{grid-template-columns:1.3fr 1fr;align-items:center;padding:32px}
+  .form-grid{grid-template-columns:.85fr 1.15fr;gap:64px;align-items:center}
+  .role-panel{grid-template-columns:.75fr 1.25fr;align-items:center;padding:36px;gap:36px}
   .foot-grid{grid-template-columns:1.6fr 1fr 1fr 1.3fr}
   .foot-bottom{flex-direction:row;justify-content:space-between}
-  .head{margin-bottom:44px}
-}
-@media (min-width:1100px){
-  .cards.three{grid-template-columns:repeat(3,1fr)}
+  .head{margin-bottom:46px}
+  .wave{height:100px}
 }
 
-/* =========================================================
-   16. REDUCED MOTION — disable everything non-essential
-   ========================================================= */
+/* ==========================================================================
+   18. REDUCED MOTION — switch off all non-essential motion
+   ========================================================================== */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
-  .js .reveal{opacity:1;transform:none}
-  .pulse-clip,.pulse-inner{transform:none}
-  .pulse-dot{opacity:1}
+  .js .rv,.js .rv-l,.js .rv-r,.js .h-in{opacity:1;transform:none}
+  .hb-run{transform:none} .hb-run i{display:none}
 }
 </style>
 </head>
 
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="progress-bar" id="progress" aria-hidden="true"></div>
 
-<!-- ===== SVG icon sprite (simple line icons) ===== -->
+<!-- ==================== DUOTONE ICON SPRITE ====================
+     Each symbol: tinted fill shape (var(--duo)) + navy outline (stroke). -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-  <symbol id="i-steth" viewBox="0 0 24 24"><path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a5 5 0 0 0 10 0v-2"/><circle cx="21" cy="12" r="1.6"/><path d="M5 3h2M15 3h2"/></symbol>
-  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10"/><path d="M3 21h18M10 6v4M8 8h4M8 14h1M11 14h1M8 17h1M11 17h1"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
-  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></symbol>
-  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M10.5 13.5 3 11l1.5-1.5 8 1 4-4.5a2 2 0 0 1 3 3L15 13l1 8-1.5 1.5-2.5-7.5-3 3v2.5L7.5 22l-1-3-3-1L5 16.5h2.5z"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
-  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M3 12h4l2-4 3 8 2-5 1.5 1H21"/></symbol>
-  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></symbol>
-  <symbol id="i-badge" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17a4 4 0 0 1 8 0"/></symbol>
-  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
-  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4 7l16 10M20 7 4 17"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2"/></symbol>
+  <symbol id="i-steth" viewBox="0 0 32 32"><circle cx="25" cy="17" r="4.5" style="fill:var(--duo);stroke:none"/><path d="M8 4v8a6 6 0 0 0 12 0V4"/><path d="M14 18v3a7 7 0 0 0 11 5.7"/><circle cx="25" cy="16" r="2.4"/><path d="M6 4h4M18 4h4"/></symbol>
+  <symbol id="i-building" viewBox="0 0 32 32"><rect x="7" y="7" width="13" height="21" rx="2" style="fill:var(--duo);stroke:none"/><path d="M5 28V7a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v21"/><path d="M20 12h4a2 2 0 0 1 2 2v14M3 28h26"/><path d="M12.5 9v5M10 11.5h5M10 18h1M15 18h1M10 22h1M15 22h1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 32 32"><path d="M17.5 6.5 9 10v6c0 5.6 3.7 10 8.5 11.3C22.3 26 26 21.6 26 16v-6z" style="fill:var(--duo);stroke:none"/><path d="M16 4 6 8v7.5c0 6 4.2 11 10 12.5 5.8-1.5 10-6.5 10-12.5V8z"/><path d="m11.5 16 3.2 3.2 6-6.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 32 32"><circle cx="17.5" cy="17.5" r="10" style="fill:var(--duo);stroke:none"/><circle cx="16" cy="16" r="11"/><path d="M16 9v7l4.5 3"/><path d="M5 5l3 3M27 5l-3 3"/></symbol>
+  <symbol id="i-pay" viewBox="0 0 32 32"><rect x="6" y="10" width="23" height="15" rx="3" style="fill:var(--duo);stroke:none"/><rect x="3" y="8" width="24" height="15" rx="3"/><circle cx="15" cy="15.5" r="3.4"/><path d="M7.5 12.5v6M22.5 12.5v6"/><path d="M8 27h18"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 32 32"><rect x="6" y="9" width="22" height="19" rx="3" style="fill:var(--duo);stroke:none"/><rect x="4" y="7" width="24" height="20" rx="3"/><path d="M4 13h24M10 4v5M22 4v5"/><path d="m11.5 19.5 3 3 6-6"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 32 32"><circle cx="20" cy="20" r="8" style="fill:var(--duo);stroke:none"/><path d="M14 18 4 15l2-2 10.5 1.3 5.5-6a2.7 2.7 0 0 1 4 3.8L20 18l1.3 10.5-2 2L16 20.5l-4 4v3.3L10 30l-1.3-4L4.5 24.7 6.5 23h3.3z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 32 32"><circle cx="13" cy="11" r="5" style="fill:var(--duo);stroke:none"/><circle cx="12" cy="10" r="4.5"/><path d="M3 27a9 9 0 0 1 18 0"/><path d="M21 5.5a4.5 4.5 0 0 1 0 9M24 18.5a9 9 0 0 1 5 8.5"/></symbol>
+  <symbol id="i-badge" viewBox="0 0 32 32"><rect x="7" y="6" width="20" height="23" rx="3" style="fill:var(--duo);stroke:none"/><rect x="5" y="4" width="20" height="24" rx="3"/><circle cx="15" cy="13" r="3.6"/><path d="M9.5 23a5.5 5.5 0 0 1 11 0M12 4V2h6v2"/></symbol>
+  <symbol id="i-holiday" viewBox="0 0 32 32"><rect x="6" y="13" width="22" height="15" rx="2" style="fill:var(--duo);stroke:none"/><rect x="4" y="11" width="24" height="16" rx="2"/><path d="M16 11v16M4 17h24"/><path d="M16 11c-2-5-8-6-8-2.5S13 11 16 11zM16 11c2-5 8-6 8-2.5S19 11 16 11z"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 32 32"><circle cx="17" cy="17" r="11" style="fill:var(--duo);stroke:none"/><path d="M3 16h6l3-6 4 13 3-8 2 3h8"/></symbol>
+  <symbol id="i-star" viewBox="0 0 32 32"><path d="m17.5 6 3 6.2 6.8 1-4.9 4.8 1.2 6.8-6.1-3.2-6.1 3.2 1.2-6.8-4.9-4.8 6.8-1z" style="fill:var(--duo);stroke:none"/><path d="m16 4 3.4 6.9 7.6 1.1-5.5 5.4 1.3 7.6L16 21.4 9.2 25l1.3-7.6L5 12l7.6-1.1z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 32 32"><path d="M9 7h4l2.5 6-3 2a13 13 0 0 0 6 6l2-3 6 2.5v4a2 2 0 0 1-2 2C14 26.5 6 18 6 9a2 2 0 0 1 2-2z" style="fill:var(--duo);stroke:none" transform="translate(1.5 1.5)"/><path d="M7 5h5l2.5 6-3 2a13 13 0 0 0 6 6l2-3 6 2.5v5a2 2 0 0 1-2 2C12 25.5 5 17 5 7a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 32 32"><rect x="6" y="9" width="23" height="17" rx="3" style="fill:var(--duo);stroke:none"/><rect x="4" y="7" width="24" height="18" rx="3"/><path d="m4.5 9 11.5 8 11.5-8"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 32 32"><circle cx="17" cy="14" r="7" style="fill:var(--duo);stroke:none"/><path d="M16 29s-9-8-9-16a9 9 0 0 1 18 0c0 8-9 16-9 16z"/><circle cx="16" cy="13" r="3.2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 32 32"><path d="M19 4 8 18h8l-2 10 11-14h-8z" style="fill:var(--duo);stroke:none" transform="translate(1 1)"/><path d="M18 3 7 17h8l-2 11 11-15h-8z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 32 32"><path d="M16 27S5 20.5 5 12.5A5.5 5.5 0 0 1 16 10a5.5 5.5 0 0 1 11 2.5C27 20.5 16 27 16 27z" style="fill:var(--duo);stroke:none" transform="translate(1 1)"/><path d="M16 26S4 19.5 4 11.5A6 6 0 0 1 16 9a6 6 0 0 1 12 2.5C28 19.5 16 26 16 26z"/></symbol>
+  <!-- simple line glyphs -->
+  <symbol id="g-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="g-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="g-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="g-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="g-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 
-<!-- ===== HEADER ===== -->
+<!-- ==================== HEADER ==================== -->
 <header class="header" id="top">
   <div class="wrap">
     <a href="#top" class="logo" aria-label="Haven Staffing home">
@@ -509,308 +752,439 @@ button,input,select,textarea{font:inherit;color:inherit}
       <a href="#interest">Contact</a>
     </nav>
     <div class="header-actions">
-      <a class="btn btn-primary btn-sm header-cta" href="#interest" data-track="facility">Request Staff</a>
-      <a class="call-btn" href="tel:+15550100199" aria-label="Call Haven Staffing at (555) 010-0199"><svg class="icon"><use href="#i-phone"/></svg></a>
-      <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <a class="btn btn-clin btn-sm header-cta" href="#interest" data-track="clinician">Apply</a>
+      <a class="btn btn-fac btn-sm header-cta" href="#interest" data-track="facility">Request Staff</a>
+      <a class="icon-btn call duo-teal" href="tel:+15550100199" aria-label="Call Haven Staffing at (555) 010-0199"><svg class="ico"><use href="#i-phone"/></svg></a>
+      <button class="icon-btn menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="ico" style="stroke-width:2.2" viewBox="0 0 24 24"><use href="#g-menu"/></svg></button>
     </div>
   </div>
 </header>
 
-<!-- Mobile drawer -->
-<div class="drawer" id="drawer" aria-hidden="true">
+<div class="drawer" id="drawer">
   <div class="drawer-bg" data-close></div>
   <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Menu">
-    <button class="menu-btn close" type="button" aria-label="Close menu" data-close><svg class="icon"><use href="#i-x"/></svg></button>
-    <a class="link" href="#clinicians" data-close>For Clinicians <svg class="icon"><use href="#i-arrow"/></svg></a>
-    <a class="link" href="#facilities" data-close>For Facilities <svg class="icon"><use href="#i-arrow"/></svg></a>
-    <a class="link" href="#how" data-close>How It Works <svg class="icon"><use href="#i-arrow"/></svg></a>
-    <a class="link" href="#roles" data-close>Roles We Place <svg class="icon"><use href="#i-arrow"/></svg></a>
-    <a class="link" href="#interest" data-close>Contact <svg class="icon"><use href="#i-arrow"/></svg></a>
-    <a class="btn btn-accent btn-block" href="#interest" data-track="clinician" data-close>Apply as a Clinician</a>
-    <a class="btn btn-primary btn-block" href="#interest" data-track="facility" data-close>Request Facility Staff</a>
+    <button class="icon-btn close" type="button" aria-label="Close menu" data-close><svg class="ico" style="stroke-width:2.2" viewBox="0 0 24 24"><use href="#g-x"/></svg></button>
+    <a class="link" href="#clinicians" data-close>For Clinicians <svg class="ico duo-gold" aria-hidden="true"><use href="#i-steth"/></svg></a>
+    <a class="link" href="#facilities" data-close>For Facilities <svg class="ico duo-teal" aria-hidden="true"><use href="#i-building"/></svg></a>
+    <a class="link" href="#how" data-close>How It Works <svg class="ico duo-mint" aria-hidden="true"><use href="#i-pulse"/></svg></a>
+    <a class="link" href="#roles" data-close>Roles We Place <svg class="ico duo-ice" aria-hidden="true"><use href="#i-badge"/></svg></a>
+    <a class="link" href="#interest" data-close>Contact <svg class="ico duo-teal" aria-hidden="true"><use href="#i-phone"/></svg></a>
+    <a class="btn btn-clin btn-block" href="#interest" data-track="clinician" data-close>Apply as a Clinician</a>
+    <a class="btn btn-fac btn-block" href="#interest" data-track="facility" data-close>Request Facility Staff</a>
   </div>
 </div>
 
 <main id="main">
 
-<!-- ===== 1. HERO ===== -->
-<section class="hero" aria-labelledby="hero-title">
+<!-- ==================== 1. HERO ==================== -->
+<section class="hero" data-aud="c" aria-label="Introduction">
+  <div class="mesh" aria-hidden="true"><span class="blob m1"></span><span class="blob m2"></span><span class="blob m3"></span><span class="blob m4"></span></div>
+  <div class="dots" aria-hidden="true"></div>
+
   <div class="wrap hero-grid">
-    <div>
-      <span class="badge"><span class="dot" aria-hidden="true"></span>Now staffing per-diem shifts · 24/7</span>
-      <h1 id="hero-title">Trusted nurses for your shifts. <span class="hl">Flexible work</span> for your career.</h1>
-      <p class="hero-lede">Haven Staffing connects W-2 per-diem nurses and clinical staff with hospitals, nursing homes and care facilities, so every shift is covered and every clinician is paid on time.</p>
-
-      <div class="audience">
-        <div class="aud c"><span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-steth"/></svg></span><div><b>For clinicians</b><span>Weekly W-2 pay, local shifts you choose</span></div></div>
-        <div class="aud f"><span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-building"/></svg></span><div><b>For facilities</b><span>Verified staff, day or night, holidays too</span></div></div>
+    <div class="hero-copy">
+      <div class="aud-toggle h-in" role="tablist" aria-label="Show information for">
+        <span class="pill" aria-hidden="true"></span>
+        <button role="tab" id="aud-c" aria-selected="true" aria-controls="hero-msg" data-aud="c"><span class="sw c" aria-hidden="true"></span>I'm a clinician</button>
+        <button role="tab" id="aud-f" aria-selected="false" aria-controls="hero-msg" data-aud="f" tabindex="-1"><span class="sw f" aria-hidden="true"></span>I'm a facility</button>
       </div>
 
-      <div class="hero-ctas" id="hero-ctas">
-        <a class="btn btn-accent" href="#interest" data-track="clinician">Apply as a Clinician <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-primary" href="#interest" data-track="facility">Request Facility Staff <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      </div>
-      <p class="hero-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Every clinician license and background verified before their first shift.</p>
-    </div>
-
-    <div class="hero-visual">
-      <div class="hero-photo">
-        <!-- REPLACE: hero photo (portrait of a nurse, ~4:4.4) -->
-        <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=800&q=70&auto=format&fit=crop"
-             srcset="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=480&q=70&auto=format&fit=crop 480w, https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=800&q=70&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=1100&q=70&auto=format&fit=crop 1100w"
-             sizes="(min-width:900px) 480px, 92vw" width="800" height="880" alt="Smiling nurse in blue scrubs with a stethoscope" fetchpriority="high" decoding="async">
-        <!-- Pulse line: draws once on load -->
-        <div class="pulse" aria-hidden="true">
-          <div class="pulse-clip"><div class="pulse-inner">
-            <svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 34h120l10-14 12 30 14-44 12 40 10-12h70l8-8 8 8h136"/></svg>
-          </div></div>
-          <span class="pulse-dot"></span>
+      <div class="swap h-in" id="hero-msg" role="tabpanel" aria-labelledby="aud-c" style="--d:.08s">
+        <div class="msg" data-for="c">
+          <h1 class="h1">Flexible shifts. <span class="hl gold">Weekly</span> pay. Real support.</h1>
+          <p class="hero-lede">Join Haven Staffing as a W-2 per-diem nurse or clinician. Pick local shifts that fit your life and get paid by direct deposit every Friday.</p>
+          <ul class="points">
+            <li class="duo-gold"><svg class="ico" aria-hidden="true"><use href="#i-pay"/></svg>Weekly W-2 pay</li>
+            <li class="duo-gold"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>You pick the shifts</li>
+            <li class="duo-gold"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg>Loyalty rewards</li>
+          </ul>
+        </div>
+        <div class="msg off" data-for="f" aria-hidden="true">
+          <p class="h1" role="heading" aria-level="2" style="font-family:var(--font-display);font-weight:800;line-height:1.05;color:var(--navy)">Verified nurses for every <span class="hl">shift</span>, 24/7.</p>
+          <p class="hero-lede">Haven Staffing sends licensed, background-checked RNs, LPNs, CNAs and sitters to hospitals and care facilities, day or night, holidays included.</p>
+          <ul class="points">
+            <li class="duo-teal"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>24/7 scheduling</li>
+            <li class="duo-teal"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Fully verified staff</li>
+            <li class="duo-teal"><svg class="ico" aria-hidden="true"><use href="#i-holiday"/></svg>Holiday coverage</li>
+          </ul>
         </div>
       </div>
-      <div class="float float-1" aria-hidden="true"><span class="ic"><svg class="icon"><use href="#i-check"/></svg></span><div><b>Shift filled · RN</b><span>Med-Surg · Tonight 7p</span></div></div>
-      <div class="float float-2" aria-hidden="true"><span class="ic"><svg class="icon"><use href="#i-cash"/></svg></span><div><b>Paid every Friday</b><span>W-2 direct deposit</span></div></div>
+
+      <div class="hero-ctas h-in" id="hero-ctas" style="--d:.16s">
+        <a class="btn btn-clin" href="#interest" data-track="clinician"><span class="ring-sel" aria-hidden="true"></span>Apply as a Clinician <span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-arrow"/></svg></span></a>
+        <a class="btn btn-fac" href="#interest" data-track="facility"><span class="ring-sel" aria-hidden="true"></span>Request Facility Staff <span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-arrow"/></svg></span></a>
+      </div>
+
+      <div class="ticker h-in" style="--d:.24s">
+        <span class="live"><i aria-hidden="true"></i>Live</span>
+        <div class="ticker-win" role="group" aria-label="Example shifts, for illustration">
+          <ul class="ticker-list" id="ticker">
+            <li><b>RN</b> · ICU · Tonight 7p <span class="st">Filled</span></li>
+            <li><b>CNA</b> · Memory care · Sat 7a <span class="st">Filled</span></li>
+            <li><b>LPN</b> · Rehab · Sun 3p <span class="st open">Open</span></li>
+            <li><b>Sitter</b> · Med-Surg · Tonight <span class="st">Filled</span></li>
+            <li><b>RN</b> · ER · Thanksgiving <span class="st">Filled</span></li>
+          </ul>
+        </div>
+        <span class="example">Example</span>
+      </div>
     </div>
+
+    <!-- Hero art: photo in organic blob, rotating ring, floating icon badges -->
+    <div class="hero-art h-in" style="--d:.12s">
+      <div class="hero-ring" aria-hidden="true">
+        <svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" fill="none" stroke="#08847D" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="2 10" stroke-linecap="round"/><circle cx="200" cy="5" r="6" fill="#E9AE2E"/><circle cx="5" cy="200" r="4" fill="#2DD4BF"/></svg>
+      </div>
+      <div class="blob-frame">
+        <!-- REPLACE: hero portrait (nurse / clinician) -->
+        <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=800&q=72&auto=format&fit=crop"
+             srcset="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=480&q=72&auto=format&fit=crop 480w, https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=800&q=72&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=1100&q=72&auto=format&fit=crop 1100w"
+             sizes="(min-width:960px) 500px, 88vw" width="800" height="864" alt="Smiling nurse in blue scrubs with a stethoscope" fetchpriority="high" decoding="async">
+      </div>
+      <span class="badge-f bf1 duo-teal" aria-hidden="true"><svg class="ico"><use href="#i-shield"/></svg></span>
+      <span class="badge-f bf2 duo-mint" aria-hidden="true"><svg class="ico"><use href="#i-clock"/></svg></span>
+      <span class="badge-f bf3 duo-gold" aria-hidden="true"><svg class="ico"><use href="#i-pay"/></svg></span>
+      <span class="badge-f bf4 duo-coral" aria-hidden="true"><svg class="ico"><use href="#i-heart"/></svg></span>
+      <span class="plus p1" aria-hidden="true"></span><span class="plus p2" aria-hidden="true"></span>
+      <span class="ring r1" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span>
+
+      <!-- Mock shift card: content follows the hero toggle -->
+      <div class="mock" aria-hidden="true">
+        <div class="mock-top"><span>Shift card</span><span class="example">Example</span></div>
+        <div class="swap">
+          <div class="msg" data-for="c"><h4>Open shift near you</h4><p>RN · Med-Surg · Fri 7p–7a · 4.2 mi</p></div>
+          <div class="msg off" data-for="f"><h4>Shift filled in 38 min</h4><p>CNA · Memory care · Sat 7a–3p</p></div>
+        </div>
+        <div class="mock-row"><span class="tag gold">Paid Friday</span><span class="tag teal">Verified</span><span class="mock-cta">View</span></div>
+      </div>
+    </div>
+  </div>
+
+  <svg class="wave bottom" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60c180-40 360-50 540-20s360 60 540 30 270-50 360-40v70H0z" fill="#0B2545"/></svg>
+</section>
+
+<!-- ==================== 2. TRUST BAND ==================== -->
+<section class="trust on-dark" aria-label="Haven Staffing at a glance">
+  <div class="dots" aria-hidden="true"></div>
+  <div class="wrap">
+    <ul class="stats" data-stagger>
+      <li class="stat rv"><svg class="ico" aria-hidden="true" style="--duo:rgba(233,174,46,.4)"><use href="#i-users"/></svg><strong><span data-count="2500">0</span><em>+</em></strong><span>Clinicians in our network</span></li>
+      <li class="stat rv"><svg class="ico" aria-hidden="true" style="--duo:rgba(45,212,191,.35)"><use href="#i-building"/></svg><strong><span data-count="150">0</span><em>+</em></strong><span>Partner facilities</span></li>
+      <li class="stat rv"><svg class="ico" aria-hidden="true" style="--duo:rgba(233,174,46,.4)"><use href="#i-bolt"/></svg><strong><span data-count="96">0</span><em>%</em></strong><span>Shift fill rate</span></li>
+      <li class="stat rv"><svg class="ico" aria-hidden="true" style="--duo:rgba(45,212,191,.35)"><use href="#i-clock"/></svg><strong><span data-count="24">0</span><em>/7</em></strong><span>Live scheduling team</span></li>
+    </ul>
+    <ul class="trust-ticks rv">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg>W-2 employer, not 1099</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg>License &amp; background verified</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg>Insured &amp; compliant</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg>Local, U.S.-based team</li>
+    </ul>
   </div>
 </section>
 
-<!-- ===== 2. TRUST STRIP ===== -->
-<section class="trust" aria-label="Haven Staffing at a glance">
-  <div class="wrap">
-    <ul class="stats">
-      <li class="stat"><strong><span data-count="2500">0</span><em>+</em></strong><span>Clinicians in our network</span></li>
-      <li class="stat"><strong><span data-count="150">0</span><em>+</em></strong><span>Partner facilities</span></li>
-      <li class="stat"><strong><span data-count="96">0</span><em>%</em></strong><span>Shift fill rate</span></li>
-      <li class="stat"><strong><span data-count="24">0</span><em>/7</em></strong><span>Live scheduling team</span></li>
-    </ul>
-    <ul class="trust-badges">
-      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>W-2 employer, not 1099</li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>License &amp; background verified</li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Insured &amp; compliant</li>
-      <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Local, U.S.-based team</li>
-    </ul>
+<!-- Slow role marquee -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Registered Nurses <i></i> Licensed Practical Nurses <i></i> Certified Nursing Assistants <i></i> Patient Sitters <i></i> Per-Diem Shifts <i></i> Holiday Coverage <i></i> Weekly Pay <i></i></span>
+    <span>Registered Nurses <i></i> Licensed Practical Nurses <i></i> Certified Nursing Assistants <i></i> Patient Sitters <i></i> Per-Diem Shifts <i></i> Holiday Coverage <i></i> Weekly Pay <i></i></span>
   </div>
-</section>
+</div>
 
-<!-- ===== 3. ROLES WE PLACE ===== -->
-<section class="section" id="roles" aria-labelledby="roles-title">
+<!-- ==================== 3. ROLES ==================== -->
+<section class="section roles" id="roles" aria-labelledby="roles-title">
+  <span class="blob r1" aria-hidden="true"></span>
   <div class="wrap">
-    <div class="head reveal">
-      <span class="eyebrow">Roles we place</span>
-      <h2 id="roles-title">Skilled clinical staff for every unit</h2>
-      <p>Tap a role to see where they work and what we check before every placement.</p>
+    <div class="hb" aria-hidden="true" style="margin-bottom:30px">
+      <svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 30H540l14-18 16 40 18-52 16 46 12-16h584"/></svg>
+      <span class="hb-run"><i></i></span>
+    </div>
+    <div class="head rv">
+      <span class="eyebrow"><span class="pip"></span>Roles we place</span>
+      <h2 id="roles-title">Skilled clinical staff for every <span class="hl">unit</span></h2>
+      <p>Tap a role to see where they work, typical shifts and what we verify before every placement.</p>
     </div>
 
-    <div class="chips reveal" role="tablist" aria-label="Clinical roles" style="--d:.08s">
-      <button class="chip" role="tab" id="t-rn" aria-controls="role-panel" aria-selected="true" data-role="rn"><span class="tag">RN</span>Registered Nurse</button>
-      <button class="chip" role="tab" id="t-lpn" aria-controls="role-panel" aria-selected="false" tabindex="-1" data-role="lpn"><span class="tag">LPN</span>Licensed Practical Nurse</button>
-      <button class="chip" role="tab" id="t-cna" aria-controls="role-panel" aria-selected="false" tabindex="-1" data-role="cna"><span class="tag">CNA</span>Certified Nursing Assistant</button>
-      <button class="chip" role="tab" id="t-ps" aria-controls="role-panel" aria-selected="false" tabindex="-1" data-role="ps"><span class="tag">PS</span>Patient Sitter</button>
+    <div class="chips rv" role="tablist" aria-label="Clinical roles" style="--d:.08s">
+      <button class="chip" role="tab" id="t-rn" aria-controls="role-panel" aria-selected="true" data-role="rn"><span class="tg">RN</span>Registered Nurse</button>
+      <button class="chip" role="tab" id="t-lpn" aria-controls="role-panel" aria-selected="false" tabindex="-1" data-role="lpn"><span class="tg">LPN</span>Licensed Practical Nurse</button>
+      <button class="chip" role="tab" id="t-cna" aria-controls="role-panel" aria-selected="false" tabindex="-1" data-role="cna"><span class="tg">CNA</span>Certified Nursing Assistant</button>
+      <button class="chip" role="tab" id="t-ps" aria-controls="role-panel" aria-selected="false" tabindex="-1" data-role="ps"><span class="tg">PS</span>Patient Sitter</button>
     </div>
 
-    <div class="role-panel reveal" id="role-panel" role="tabpanel" aria-labelledby="t-rn" style="--d:.16s">
+    <div class="role-panel rv" id="role-panel" role="tabpanel" aria-labelledby="t-rn" style="--d:.14s">
+      <!-- Role illustration: ID badge on lanyard (colour follows the selected role) -->
+      <div class="role-art" aria-hidden="true">
+        <svg viewBox="0 0 240 230" id="role-svg" style="--rc:#08847D">
+          <circle cx="120" cy="118" r="98" fill="#fff" opacity=".75"/>
+          <circle cx="120" cy="118" r="98" fill="none" stroke="#0B2545" stroke-opacity=".18" stroke-width="2" stroke-dasharray="3 9" stroke-linecap="round"/>
+          <g class="bob">
+            <path d="M94 12 120 58 146 12" fill="none" style="stroke:var(--rc)" stroke-width="7" stroke-linecap="round"/>
+            <rect x="68" y="56" width="104" height="140" rx="18" fill="#fff" stroke="#0B2545" stroke-width="2.5"/>
+            <path d="M68 92V74a18 18 0 0 1 18-18h68a18 18 0 0 1 18 18v18z" style="fill:var(--rc)"/>
+            <rect x="106" y="64" width="28" height="7" rx="3.5" fill="#fff" opacity=".85"/>
+            <circle cx="120" cy="118" r="20" fill="#E8F8F3" stroke="#0B2545" stroke-width="2.5"/>
+            <circle cx="120" cy="113" r="7" fill="none" stroke="#0B2545" stroke-width="2.5"/>
+            <path d="M107 131a13 13 0 0 1 26 0" fill="none" stroke="#0B2545" stroke-width="2.5" stroke-linecap="round"/>
+            <text id="role-svg-txt" x="120" y="166" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="22" fill="#0B2545">RN</text>
+            <rect x="92" y="176" width="56" height="6" rx="3" fill="#DCE5EE"/>
+          </g>
+          <g transform="translate(178 152)"><circle r="20" fill="#08847D"/><path d="m-8 0 5 5 11-11" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+          <path d="M30 70h10M35 65v10" stroke="#E9AE2E" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="208" cy="76" r="6" fill="none" stroke="#2DD4BF" stroke-width="2.5"/>
+        </svg>
+      </div>
       <div>
         <h3 data-r="title">Registered Nurse (RN)</h3>
         <p data-r="desc">Experienced RNs for med-surg, telemetry, ER, ICU and step-down units, ready to pick up per-diem shifts at short notice.</p>
-      </div>
-      <div>
         <div class="role-meta">
           <div><small>Settings</small><b data-r="set">Hospitals, LTACs</b></div>
           <div><small>Shifts</small><b data-r="shift">8 · 10 · 12 hr</b></div>
           <div><small>Verified</small><b data-r="ver">RN license, BLS/ACLS</b></div>
         </div>
-        <a class="btn btn-accent btn-block" style="margin-top:14px" href="#interest" data-track="clinician" data-r="cta">Apply as an RN <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-clin btn-block" style="margin-top:18px" href="#interest" data-track="clinician" id="role-cta"><span data-r="cta">Apply as an RN</span> <span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-arrow"/></svg></span></a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===== 4. FOR CLINICIANS ===== -->
-<section class="section soft" id="clinicians" aria-labelledby="clin-title">
-  <div class="wrap split">
-    <div class="media-col">
-      <div class="head reveal" style="margin-bottom:24px">
-        <span class="eyebrow">For nurses &amp; clinicians</span>
-        <h2 id="clin-title">Pick your shifts. Get paid every week.</h2>
-        <p>Work as a W-2 employee with real support behind you: weekly pay, shifts close to home, and rewards that grow the longer you stay.</p>
+<!-- ==================== 4. FOR CLINICIANS (gold) ==================== -->
+<section class="section clin" id="clinicians" aria-labelledby="clin-title">
+  <svg class="wave top" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60c240 30 480 40 720 10s480-50 720-20v50H0z" fill="#F4FCF9"/></svg>
+  <span class="blob c1" aria-hidden="true"></span>
+  <div class="dots" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="split">
+      <div class="frame-wrap rv-l">
+        <span class="ring" aria-hidden="true"></span>
+        <div class="frame arch">
+          <!-- REPLACE: clinician photo (portrait) -->
+          <div class="px" data-parallax=".08"><img src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=800&q=70&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=500&q=70&auto=format&fit=crop 500w, https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=800&q=70&auto=format&fit=crop 800w" sizes="(min-width:960px) 480px, 90vw" width="800" height="920" alt="Clinician smiling while talking with a colleague" loading="lazy" decoding="async"></div>
+          <div class="frame-tag duo-gold"><span class="ic"><svg class="ico" aria-hidden="true"><use href="#i-pay"/></svg></span><div><b>Paid every Friday</b><span>W-2 direct deposit, taxes handled</span></div></div>
+        </div>
+        <span class="plus" aria-hidden="true"></span>
       </div>
-      <!-- Weekly-pay highlight -->
-      <div class="pay reveal" id="pay" style="--d:.1s" aria-label="Weekly pay: direct deposit every Friday">
-        <div class="pay-top">
-          <div><small>Weekly W-2 direct deposit</small><h3>Payday is every Friday</h3></div>
-          <span class="chk" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+      <div class="rv-r">
+        <div class="head" style="margin-bottom:0">
+          <span class="eyebrow clin"><span class="pip"></span>For nurses &amp; clinicians</span>
+          <h2 id="clin-title">Pick your shifts. Get paid every <span class="hl gold">week</span>.</h2>
+          <p>Work as a W-2 employee with real people behind you: weekly pay, shifts close to home and rewards that grow the longer you stay.</p>
         </div>
-        <div class="week" aria-hidden="true">
-          <span class="day" style="transition-delay:.05s">M</span><span class="day" style="transition-delay:.12s">T</span><span class="day" style="transition-delay:.19s">W</span><span class="day" style="transition-delay:.26s">T</span><span class="day payday" style="transition-delay:.33s">F</span><span class="day" style="transition-delay:.4s">S</span><span class="day" style="transition-delay:.47s">S</span>
-        </div>
-        <div class="deposit"><span>Direct deposit · Week 32</span><b>$<span data-count="2184" data-money>0</span>.00</b></div>
-        <p class="fine">Example amount for illustration only.</p>
+        <ul class="ticks">
+          <li><span class="tk"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg></span>Weekly W-2 direct deposit, with workers' comp</li>
+          <li><span class="tk"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg></span>Days, nights or weekends, near home</li>
+          <li><span class="tk"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg></span>Bonuses for loyalty, referrals and travel</li>
+        </ul>
+        <a class="btn btn-clin" href="#interest" data-track="clinician">Apply as a Clinician <span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-arrow"/></svg></span></a>
       </div>
     </div>
 
-    <div>
-      <div class="cards">
-        <article class="card reveal" style="--d:.05s">
-          <span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-cash"/></svg></span>
-          <h3>Weekly W-2 direct deposit</h3>
-          <p>Paid every week with taxes handled, plus W-2 protections like workers' comp. No invoices, no 1099 surprises.</p>
-        </article>
-        <article class="card reveal" style="--d:.12s">
-          <span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-cal"/></svg></span>
-          <h3>Flexible local shifts</h3>
-          <p>Choose days, nights or weekends at facilities near you. Work as much or as little as you want.</p>
-        </article>
-        <article class="card reveal" style="--d:.19s">
-          <span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-plane"/></svg></span>
+    <!-- Bento grid -->
+    <div class="bento" data-stagger>
+      <article class="tile navy t-pay rv" id="pay">
+        <span class="light" aria-hidden="true"></span>
+        <span class="ic bob" style="background:rgba(233,174,46,.18)"><svg class="ico" aria-hidden="true" style="--line-c:#fff;--duo:rgba(233,174,46,.55)"><use href="#i-pay"/></svg></span>
+        <h3>Weekly W-2 direct deposit</h3>
+        <p>Paid every week, taxes handled, plus W-2 protections like workers' comp. No invoices, no 1099 surprises.</p>
+        <div class="payslip" role="group" aria-label="Example pay slip">
+          <div class="payslip-top"><small>Pay slip · Week 32</small><span class="example">Example</span></div>
+          <div class="week" aria-hidden="true">
+            <span class="day" style="transition-delay:.05s">M</span><span class="day" style="transition-delay:.12s">T</span><span class="day" style="transition-delay:.19s">W</span><span class="day" style="transition-delay:.26s">T</span><span class="day fri" style="transition-delay:.33s">F</span><span class="day" style="transition-delay:.4s">S</span><span class="day" style="transition-delay:.47s">S</span>
+          </div>
+          <div class="amount">
+            <span class="big"><sup>$</sup><span data-count="2184" data-delay="500">0</span>.00</span>
+            <span class="dep"><svg class="ico ico-sm" aria-hidden="true" style="--line-c:var(--teal-bright);--duo:rgba(45,212,191,.25)"><use href="#i-shield"/></svg>Deposited Friday</span>
+          </div>
+          <div class="slip-rows"><div>Hours<b>36</b></div><div>Shifts<b>3</b></div><div>Account<b>••4821</b></div></div>
+        </div>
+      </article>
+
+      <article class="tile mintbg t-shift t-teal rv">
+        <span class="light" aria-hidden="true"></span>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div><span class="ic duo-teal" style="background:#fff"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg></span><h3>Flexible local shifts</h3><p>Choose days, nights or weekends at facilities near you. Work as much or as little as you want.</p></div>
+          <span class="example">Example</span>
+        </div>
+        <ul class="shifts" aria-label="Example open shifts">
+          <li class="shift"><span class="when"><small>Fri</small><b>14</b></span><span class="what"><b>RN · Telemetry</b><span>7p–7a · 3.1 mi away</span></span><span class="claim" aria-hidden="true">Pick up</span></li>
+          <li class="shift"><span class="when"><small>Sat</small><b>15</b></span><span class="what"><b>CNA · Long-term care</b><span>7a–3p · 5.8 mi away</span></span><span class="claim" aria-hidden="true">Pick up</span></li>
+        </ul>
+      </article>
+
+      <article class="tile t-a rv">
+        <span class="light" aria-hidden="true"></span>
+        <span class="ic duo-gold"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
+        <h3>Real W-2 support</h3>
+        <p>Payroll, taxes and insurance handled for you, with a recruiter who picks up the phone.</p>
+      </article>
+
+      <article class="tile t-b t-teal rv">
+        <span class="light" aria-hidden="true"></span>
+        <span class="ic duo-teal" style="background:var(--teal-100)"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></span>
+        <h3>Teams that welcome you</h3>
+        <p>Trusted partner facilities, clear shift details and orientation before day one.</p>
+      </article>
+
+      <article class="tile goldbg t-loyal rv">
+        <span class="light" aria-hidden="true"></span>
+        <div>
+          <span class="ic duo-gold" style="background:#fff"><svg class="ico" aria-hidden="true"><use href="#i-plane"/></svg></span>
           <h3>Travel &amp; loyalty rewards</h3>
           <p>Earn bonuses for hours worked, referrals and hard-to-fill shifts, with travel opportunities when you're ready.</p>
-        </article>
-      </div>
-      <a class="btn btn-accent btn-block reveal" style="margin-top:20px;--d:.24s" href="#interest" data-track="clinician">Apply as a Clinician <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div>
+          <div class="tiers" role="group" aria-label="Example loyalty tiers">
+            <div class="tier">Bronze<b>Done</b><span class="bar"><i style="--v:1"></i></span></div>
+            <div class="tier now">Silver<b>72%</b><span class="bar"><i style="--v:.72"></i></span></div>
+            <div class="tier">Gold<b>Next</b><span class="bar"><i style="--v:.12"></i></span></div>
+          </div>
+          <p style="font-size:.76rem;margin-top:10px"><span class="example">Example</span> Reward levels shown for illustration.</p>
+        </div>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- ===== 5. FOR FACILITIES ===== -->
-<section class="section" id="facilities" aria-labelledby="fac-title">
-  <div class="wrap split rev">
-    <div class="media-col">
-      <div class="media reveal">
-        <!-- REPLACE: facility / hospital exterior photo (4:3) -->
-        <img src="https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=900&q=70&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=600&q=70&auto=format&fit=crop 600w, https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=900&q=70&auto=format&fit=crop 900w" sizes="(min-width:900px) 560px, 92vw" width="900" height="675" alt="Modern hospital building entrance" loading="lazy" decoding="async">
-      </div>
-      <!-- Animated verification checklist -->
-      <div class="verify reveal" id="verify" style="margin-top:18px;--d:.1s">
-        <div class="verify-head"><h3>Clinician verification</h3><span class="status" aria-live="polite">Checking…</span></div>
-        <div class="progress" aria-hidden="true"><i></i></div>
-        <ul class="checklist">
-          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>State license verified<em>Verified</em></li>
-          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Background check &amp; drug screen<em>Clear</em></li>
-          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>BLS / ACLS certifications<em>Current</em></li>
-          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Health records &amp; immunizations<em>On file</em></li>
-          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Skills checklist &amp; references<em>Complete</em></li>
-        </ul>
-      </div>
-    </div>
-
-    <div>
-      <div class="head reveal" style="margin-bottom:24px">
-        <span class="eyebrow">For healthcare facilities</span>
-        <h2 id="fac-title">Shift coverage you can count on, every day of the year.</h2>
+<!-- ==================== 5. FOR FACILITIES (teal) ==================== -->
+<section class="section fac" id="facilities" aria-labelledby="fac-title">
+  <svg class="wave top" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40c300 50 600 60 900 20s400-40 540-10v50H0z" fill="#fff"/></svg>
+  <span class="blob f1" aria-hidden="true"></span>
+  <div class="wrap">
+    <div class="carousel-head">
+      <div class="head rv" style="margin-bottom:26px">
+        <span class="eyebrow"><span class="pip"></span>For healthcare facilities</span>
+        <h2 id="fac-title">Coverage you can count on, every day of the <span class="hl">year</span>.</h2>
         <p>From a last-minute call-out to holiday weekends, we send qualified, fully verified staff so your team and patients stay supported.</p>
       </div>
-      <div class="cards two">
-        <article class="card reveal" style="--d:.05s">
-          <span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span>
-          <h3>24/7 per-diem coverage</h3>
-          <p>A live scheduler answers day or night to fill urgent, short-notice and recurring shifts.</p>
-        </article>
-        <article class="card reveal" style="--d:.12s">
-          <span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-snow"/></svg></span>
-          <h3>Holiday coverage</h3>
-          <p>Book holiday and weekend staff early, so your regular team gets a break too.</p>
-        </article>
+      <div class="car-btns">
+        <button type="button" aria-label="Previous cards" data-car="-1"><svg viewBox="0 0 24 24"><use href="#g-left"/></svg></button>
+        <button type="button" aria-label="Next cards" data-car="1"><svg viewBox="0 0 24 24"><use href="#g-arrow"/></svg></button>
       </div>
-      <ul class="mini-list reveal" style="--d:.18s">
-        <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>License and background verification on every clinician</li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-badge"/></svg>W-2 employees: we handle payroll, taxes and insurance</li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>A dedicated account contact who learns your units</li>
-      </ul>
-      <a class="btn btn-primary btn-block reveal" style="--d:.22s" href="#interest" data-track="facility">Request Facility Staff <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+
+    <!-- Swipeable cards (scroll-snap) -->
+    <div class="carousel" id="carousel" tabindex="0" role="region" aria-label="Facility benefits, swipe for more" data-stagger>
+      <article class="card rv duo-teal"><span class="ic bob"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span><h3>24/7 per-diem coverage</h3><p>A live scheduler answers day or night to fill urgent, short-notice and recurring shifts.</p><span class="k">Always on</span></article>
+      <article class="card rv duo-gold"><span class="ic bob" style="animation-delay:-1.5s"><svg class="ico" aria-hidden="true"><use href="#i-holiday"/></svg></span><h3>Holiday coverage</h3><p>Book holiday and weekend staff early, so your own team gets a break too.</p><span class="k">Plan ahead</span></article>
+      <article class="card rv duo-mint"><span class="ic bob" style="animation-delay:-3s"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span><h3>License &amp; background verification</h3><p>Every clinician's license, background, certifications and health records are checked first.</p><span class="k">Verified</span></article>
+      <article class="card rv duo-ice"><span class="ic bob" style="animation-delay:-4.5s"><svg class="ico" aria-hidden="true"><use href="#i-badge"/></svg></span><h3>W-2 staff, no admin</h3><p>We employ every clinician and handle payroll, taxes and insurance. You get one simple invoice.</p><span class="k">Simple billing</span></article>
+      <article class="card rv duo-teal"><span class="ic bob" style="animation-delay:-2s"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span><h3>A dedicated contact</h3><p>One account contact who learns your units, preferences and regular staff.</p><span class="k">Personal</span></article>
+    </div>
+    <div class="car-dots" id="car-dots"></div>
+
+    <div class="fac-split">
+      <div class="verify rv-l" id="verify">
+        <div class="verify-top">
+          <svg class="shield" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 6 11 14v15c0 13 9 23.5 21 27 12-3.5 21-14 21-27V14z" fill="#CFF3EC" stroke="#0B2545" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M32 13 17 18.5v10.5c0 9.5 6.4 17 15 19.8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+            <g class="s-check"><circle cx="32" cy="32" r="12" fill="#08847D"/><path d="m26 32 4.5 4.5 8-8.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+          </svg>
+          <div><h3>Clinician verification</h3><span class="status" aria-live="polite">Checking credentials…</span></div>
+        </div>
+        <div class="vbar" aria-hidden="true"><i></i></div>
+        <ul class="checklist">
+          <li><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg></span>State license verified<em>Verified</em></li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg></span>Background check &amp; drug screen<em>Clear</em></li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg></span>BLS / ACLS certifications<em>Current</em></li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg></span>Health records &amp; immunizations<em>On file</em></li>
+          <li><span class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg></span>Skills checklist &amp; references<em>Complete</em></li>
+        </ul>
+        <a class="btn btn-fac btn-block" style="margin-top:20px" href="#interest" data-track="facility">Request Facility Staff <span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-arrow"/></svg></span></a>
+      </div>
+      <div class="frame fac-img rv-r">
+        <!-- REPLACE: facility exterior / unit photo -->
+        <div class="px" data-parallax=".08"><img src="https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=900&q=70&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=600&q=70&auto=format&fit=crop 600w, https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=900&q=70&auto=format&fit=crop 900w" sizes="(min-width:960px) 540px, 90vw" width="900" height="700" alt="Modern hospital building entrance" loading="lazy" decoding="async"></div>
+        <div class="frame-tag duo-teal"><span class="ic" style="background:var(--teal-100)"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span><div><b>Call-out at 5am?</b><span>Our scheduler answers 24/7, holidays too</span></div></div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ===== 6. HOW IT WORKS ===== -->
-<section class="section soft" id="how" aria-labelledby="how-title">
+<!-- ==================== 6. HOW IT WORKS ==================== -->
+<section class="section how" id="how" aria-labelledby="how-title">
+  <svg class="wave top" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50c200-30 420-40 700 0s560 40 740 10v40H0z" fill="#F5F9FE"/></svg>
+  <div class="dots" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="head center reveal">
-      <span class="eyebrow">How it works</span>
-      <h2 id="how-title">Simple steps, whichever side you're on</h2>
-      <p>Three steps to your first shift, or your first filled shift.</p>
+    <div class="head center rv">
+      <span class="eyebrow"><span class="pip"></span>How it works</span>
+      <h2 id="how-title">Three simple steps, whichever <span class="hl">side</span> you're on</h2>
+      <p>Your first shift, or your first filled shift, is closer than you think.</p>
     </div>
-
-    <div class="center" style="text-align:center">
-      <div class="tabs" role="tablist" aria-label="Choose a track">
+    <div style="text-align:center">
+      <div class="tabs" role="tablist" aria-label="Choose a track"><span class="pill" aria-hidden="true"></span>
         <button role="tab" id="tab-c" aria-controls="track-c" aria-selected="true">Clinicians</button>
         <button role="tab" id="tab-f" aria-controls="track-f" aria-selected="false" tabindex="-1">Facilities</button>
       </div>
     </div>
-
     <div class="tracks">
-      <div class="track c reveal" id="track-c" role="tabpanel" aria-labelledby="tab-c">
-        <div class="track-title"><span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-steth"/></svg></span><h3>For clinicians</h3></div>
+      <div class="track c rv-l" id="track-c" role="tabpanel" aria-labelledby="tab-c">
+        <svg class="deco" viewBox="0 0 32 32" aria-hidden="true" style="stroke:#8A5F00;fill:none;stroke-width:1.2;--duo:transparent"><use href="#i-steth"/></svg>
+        <div class="track-head"><span class="ic duo-gold"><svg class="ico" aria-hidden="true"><use href="#i-steth"/></svg></span><div><small>Track one</small><h3>For clinicians</h3></div></div>
         <ol class="steps">
-          <li class="step"><div><h4>Apply in minutes</h4><p>Share your role, license and where you'd like to work.</p></div></li>
-          <li class="step"><div><h4>Get verified</h4><p>We check credentials and complete quick onboarding as a W-2 employee.</p></div></li>
-          <li class="step"><div><h4>Pick shifts, get paid weekly</h4><p>Choose shifts that suit you and get direct deposit every Friday.</p></div></li>
+          <li class="step"><span class="n">1</span><div><h4>Apply in minutes</h4><p>Share your role, license and where you'd like to work.</p></div></li>
+          <li class="step"><span class="n">2</span><div><h4>Get verified</h4><p>We check credentials and complete quick onboarding as a W-2 employee.</p></div></li>
+          <li class="step"><span class="n">3</span><div><h4>Pick shifts, get paid weekly</h4><p>Choose shifts that suit you and get direct deposit every Friday.</p></div></li>
         </ol>
-        <a class="btn btn-accent btn-block" href="#interest" data-track="clinician">Apply as a Clinician</a>
+        <a class="btn btn-clin btn-block" href="#interest" data-track="clinician">Apply as a Clinician <span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-arrow"/></svg></span></a>
       </div>
-      <div class="track f reveal" id="track-f" role="tabpanel" aria-labelledby="tab-f" style="--d:.1s" hidden>
-        <div class="track-title"><span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-building"/></svg></span><h3>For facilities</h3></div>
+      <div class="track f rv-r" id="track-f" role="tabpanel" aria-labelledby="tab-f" hidden>
+        <svg class="deco" viewBox="0 0 32 32" aria-hidden="true" style="stroke:#066E68;fill:none;stroke-width:1.2;--duo:transparent"><use href="#i-building"/></svg>
+        <div class="track-head"><span class="ic duo-teal"><svg class="ico" aria-hidden="true"><use href="#i-building"/></svg></span><div><small>Track two</small><h3>For facilities</h3></div></div>
         <ol class="steps">
-          <li class="step"><div><h4>Tell us your needs</h4><p>Roles, units, dates and shift times, by form or phone, 24/7.</p></div></li>
-          <li class="step"><div><h4>We match verified staff</h4><p>Qualified clinicians are confirmed and their credentials shared with you.</p></div></li>
-          <li class="step"><div><h4>Shift covered</h4><p>Staff arrive ready to work. One simple invoice, no payroll admin.</p></div></li>
+          <li class="step"><span class="n">1</span><div><h4>Tell us your needs</h4><p>Roles, units, dates and shift times, by form or phone, 24/7.</p></div></li>
+          <li class="step"><span class="n">2</span><div><h4>We match verified staff</h4><p>Qualified clinicians are confirmed and their credentials shared with you.</p></div></li>
+          <li class="step"><span class="n">3</span><div><h4>Shift covered</h4><p>Staff arrive ready to work. One simple invoice, no payroll admin.</p></div></li>
         </ol>
-        <a class="btn btn-primary btn-block" href="#interest" data-track="facility">Request Facility Staff</a>
+        <a class="btn btn-fac btn-block" href="#interest" data-track="facility">Request Facility Staff <span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-arrow"/></svg></span></a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===== 7. QUICK INTEREST FORM ===== -->
-<section class="section" id="interest" aria-labelledby="form-title">
-  <div class="wrap form-wrap">
-    <div class="reveal">
+<!-- ==================== 7. QUICK INTEREST FORM ==================== -->
+<section class="section form-sec" id="interest" aria-labelledby="form-title">
+  <span class="blob g1" aria-hidden="true"></span><span class="blob g2" aria-hidden="true"></span>
+  <div class="wrap form-grid">
+    <div class="rv-l">
       <div class="head" style="margin-bottom:0">
-        <span class="eyebrow">Get started</span>
-        <h2 id="form-title">Tell us a little. We'll call you back fast.</h2>
-        <p>One short form for both clinicians and facilities. A real person from our team follows up, usually within one business day.</p>
+        <span class="eyebrow"><span class="pip"></span>Get started</span>
+        <h2 id="form-title">Tell us a little. We'll call you back <span class="hl">fast</span>.</h2>
+        <p>One short form for clinicians and facilities. A real person from our team follows up, usually within one business day.</p>
       </div>
-      <div class="contact-list">
-        <a href="tel:+15550100199"><span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-phone"/></svg></span><span>(555) 010-0199<small>Scheduling line, open 24/7</small></span></a>
-        <a href="mailto:hello@example.com"><span class="ic" aria-hidden="true"><svg class="icon"><use href="#i-mail"/></svg></span><span>hello@example.com<small>We reply within one business day</small></span></a>
+      <div class="contact-cards">
+        <a href="tel:+15550100199"><span class="ic duo-teal"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></span><span>(555) 010-0199<small>Scheduling line, open 24/7</small></span></a>
+        <a href="mailto:hello@example.com"><span class="ic duo-gold"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span><span>hello@example.com<small>We reply within one business day</small></span></a>
       </div>
     </div>
 
-    <div class="form-card reveal" style="--d:.1s">
+    <div class="form-card rv-r">
       <form id="form" class="is-c" novalidate>
-        <fieldset class="seg" style="border:0;margin:0 0 20px">
+        <fieldset class="seg">
           <legend class="sr-only">I am a</legend>
-          <input type="radio" name="type" id="type-c" value="clinician" checked><label for="type-c"><svg class="icon" aria-hidden="true"><use href="#i-steth"/></svg>I'm a clinician</label>
-          <input type="radio" name="type" id="type-f" value="facility"><label for="type-f"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg>I'm a facility</label>
+          <span class="pill" aria-hidden="true"></span>
+          <input type="radio" name="type" id="type-c" value="clinician" checked><label for="type-c"><svg class="ico ico-sm duo-gold" aria-hidden="true"><use href="#i-steth"/></svg>I'm a clinician</label>
+          <input type="radio" name="type" id="type-f" value="facility"><label for="type-f"><svg class="ico ico-sm duo-teal" aria-hidden="true"><use href="#i-building"/></svg>I'm a facility</label>
         </fieldset>
-
         <div class="fields">
           <div class="row2">
-            <div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" autocomplete="name" required><span class="err">Please enter your name.</span></div>
-            <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required><span class="err">Please enter a phone number.</span></div>
+            <div class="fl"><input id="f-name" name="name" autocomplete="name" placeholder=" " required><label for="f-name">Full name</label><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-check"/></svg></span><span class="err">Please enter your name.</span></div>
+            <div class="fl"><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " required><label for="f-phone">Phone</label><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-check"/></svg></span><span class="err">Please enter a 10-digit phone number.</span></div>
           </div>
-          <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required><span class="err">Please enter a valid email.</span></div>
-
-          <div class="only-c">
-            <div class="row2">
-              <div class="field"><label for="f-role">Your role</label>
-                <select id="f-role" name="role"><option value="">Select a role</option><option value="rn">Registered Nurse (RN)</option><option value="lpn">Licensed Practical Nurse (LPN)</option><option value="cna">Certified Nursing Assistant (CNA)</option><option value="ps">Patient Sitter</option></select>
-                <span class="err">Please choose a role.</span></div>
-              <div class="field"><label for="f-zip">ZIP code</label><input id="f-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></div>
-            </div>
-          </div>
-          <div class="only-f">
-            <div class="row2">
-              <div class="field"><label for="f-fac">Facility name</label><input id="f-fac" name="facility" autocomplete="organization"><span class="err">Please enter your facility.</span></div>
-              <div class="field"><label for="f-need">Roles needed</label>
-                <select id="f-need" name="need"><option value="">Select</option><option>RN</option><option>LPN</option><option>CNA</option><option>Patient Sitter</option><option>Multiple roles</option></select></div>
-            </div>
-          </div>
-
+          <div class="fl"><input id="f-email" name="email" type="email" autocomplete="email" placeholder=" " required><label for="f-email">Email</label><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-check"/></svg></span><span class="err">Please enter a valid email.</span></div>
+          <div class="only-c"><div class="row2">
+            <div class="fl raised"><select id="f-role" name="role"><option value="">Select a role</option><option value="rn">Registered Nurse (RN)</option><option value="lpn">Licensed Practical Nurse (LPN)</option><option value="cna">Certified Nursing Assistant (CNA)</option><option value="ps">Patient Sitter</option></select><label for="f-role">Your role</label><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-check"/></svg></span><span class="err">Please choose a role.</span></div>
+            <div class="fl"><input id="f-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder=" "><label for="f-zip">ZIP code</label><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-check"/></svg></span></div>
+          </div></div>
+          <div class="only-f"><div class="row2">
+            <div class="fl"><input id="f-fac" name="facility" autocomplete="organization" placeholder=" "><label for="f-fac">Facility name</label><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-check"/></svg></span><span class="err">Please enter your facility.</span></div>
+            <div class="fl raised"><select id="f-need" name="need"><option value="">Select</option><option>RN</option><option>LPN</option><option>CNA</option><option>Patient Sitter</option><option>Multiple roles</option></select><label for="f-need">Roles needed</label><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-check"/></svg></span></div>
+          </div></div>
           <label class="consent"><input type="checkbox" name="consent" required> <span>I agree to be contacted by phone, text or email about my enquiry. Message &amp; data rates may apply.</span></label>
-          <button class="btn btn-primary btn-block" type="submit" id="f-submit">Send my details <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <button class="btn btn-fac btn-block" type="submit">Send my details <span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-arrow"/></svg></span></button>
         </div>
       </form>
       <div class="success" id="success" hidden tabindex="-1">
-        <div class="big"><svg class="icon" style="width:34px;height:34px"><use href="#i-check"/></svg></div>
+        <div class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#g-check"/></svg></div>
         <h3>Thank you, we've got it.</h3>
         <p>Someone from our team will reach out shortly. For urgent shift needs, call <a href="tel:+15550100199">(555) 010-0199</a>.</p>
       </div>
@@ -818,25 +1192,32 @@ button,input,select,textarea{font:inherit;color:inherit}
   </div>
 </section>
 
-<!-- ===== 8. CLOSING CTA BAND ===== -->
-<section class="section band" aria-labelledby="band-title">
-  <svg class="band-pulse" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70h420l18-30 22 60 26-90 22 80 18-20h120l14-14 14 14h526"/></svg>
-  <div class="wrap reveal">
-    <span class="eyebrow">Ready when you are</span>
-    <h2 id="band-title">Great care starts with the right people on shift.</h2>
+<!-- ==================== 8. CLOSING BAND ==================== -->
+<section class="section band on-dark" aria-labelledby="band-title">
+  <svg class="wave top" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50c260 40 520 50 760 10s460-40 680-10v50H0z" fill="#EEF5FB"/></svg>
+  <span class="blob b1" aria-hidden="true"></span>
+  <div class="dots" aria-hidden="true"></div>
+  <div class="wrap rv">
+    <span class="eyebrow"><span class="pip"></span>Ready when you are</span>
+    <h2 id="band-title">Great care starts with the right people on <span class="hl">shift</span>.</h2>
     <p>Join our clinician network or get your next shift covered. Our team is here around the clock.</p>
     <div class="band-ctas">
-      <a class="btn btn-gold" href="#interest" data-track="clinician">Apply as a Clinician <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-      <a class="btn btn-ghost" href="#interest" data-track="facility">Request Facility Staff <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-clin" href="#interest" data-track="clinician">Apply as a Clinician <span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-arrow"/></svg></span></a>
+      <a class="btn btn-fac" href="#interest" data-track="facility">Request Facility Staff <span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-arrow"/></svg></span></a>
     </div>
-    <a class="band-call" href="tel:+15550100199"><svg class="icon" aria-hidden="true" style="width:18px;height:18px"><use href="#i-phone"/></svg>Or call (555) 010-0199</a>
+    <a class="band-call" href="tel:+15550100199"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Or call (555) 010-0199</a>
+    <div class="hb" aria-hidden="true">
+      <svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 30H540l14-18 16 40 18-52 16 46 12-16h584"/></svg>
+      <span class="hb-run"><i></i></span>
+    </div>
   </div>
 </section>
 
 </main>
 
-<!-- ===== 9. FOOTER ===== -->
+<!-- ==================== 9. FOOTER ==================== -->
 <footer class="footer">
+  <div class="dots" aria-hidden="true"></div>
   <div class="wrap">
     <div class="foot-grid">
       <div>
@@ -867,9 +1248,9 @@ button,input,select,textarea{font:inherit;color:inherit}
       <div>
         <h4>Contact</h4>
         <ul class="foot-contact">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><a href="tel:+15550100199">(555) 010-0199</a></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:hello@example.com">hello@example.com</a></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>123 Placeholder Ave, Suite 100<br>Anytown, ST 00000</span></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><a href="tel:+15550100199">(555) 010-0199</a></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:hello@example.com">hello@example.com</a></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><span>123 Placeholder Ave, Suite 100<br>Anytown, ST 00000</span></li>
         </ul>
       </div>
     </div>
@@ -880,174 +1261,250 @@ button,input,select,textarea{font:inherit;color:inherit}
   </div>
 </footer>
 
-<!-- ===== Mobile sticky action bar ===== -->
-<div class="actionbar" id="actionbar" aria-label="Quick actions">
-  <a class="btn btn-accent" href="#interest" data-track="clinician"><svg class="icon" aria-hidden="true"><use href="#i-steth"/></svg>Apply</a>
-  <a class="btn btn-primary" href="#interest" data-track="facility"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg>Request Staff</a>
+<!-- Mobile sticky glass action bar -->
+<div class="actionbar" id="actionbar" role="region" aria-label="Quick actions">
+  <a class="btn btn-clin" href="#interest" data-track="clinician">Apply as a Clinician</a>
+  <a class="btn btn-fac" href="#interest" data-track="facility">Request Facility Staff</a>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* =========================================================
-   Haven Staffing — page scripts (vanilla, no dependencies)
-   ========================================================= */
+/* ==========================================================================
+   Haven Staffing — page scripts (vanilla JS, no dependencies)
+   All motion uses transform/opacity and is skipped under reduced motion.
+   ========================================================================== */
 (function(){
   'use strict';
-  var doc = document.documentElement;
-  doc.classList.add('js');
+  var root = document.documentElement;
+  root.classList.add('js');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function(s,c){return (c||document).querySelector(s)};
   var $$ = function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+  document.addEventListener('touchstart', function(){}, {passive:true}); // enables :active press states on iOS
 
-  /* 1. Hero pulse line draws once after first paint */
-  requestAnimationFrame(function(){ requestAnimationFrame(function(){ doc.classList.add('is-loaded'); }); });
+  /* 1. Entrance */
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ root.classList.add('is-loaded'); }); });
 
-  /* 2. Header shadow on scroll */
-  var header = $('.header');
-  var onScroll = function(){ header.classList.toggle('scrolled', window.scrollY > 8); };
-  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  /* 2. Scroll progress, header glass and photo parallax (one rAF-throttled handler) */
+  var progress = $('#progress'), header = $('.header'), pxEls = $$('[data-parallax]'), ticking = false;
+  function onScroll(){
+    var y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+    header.classList.toggle('scrolled', y > 10);
+    if(!reduce){
+      var vh = window.innerHeight;
+      pxEls.forEach(function(el){
+        var r = el.parentNode.getBoundingClientRect();
+        if(r.bottom < 0 || r.top > vh) return;
+        var c = (r.top + r.height / 2 - vh / 2) / vh;
+        el.style.transform = 'translate3d(0,' + (c * -100 * +el.dataset.parallax).toFixed(2) + '%,0)';
+      });
+    }
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(onScroll); } }, {passive:true});
+  window.addEventListener('resize', onScroll); onScroll();
 
   /* 3. Mobile drawer */
-  var drawer = $('#drawer'), menuBtn = $('.header .menu-btn');
+  var drawer = $('#drawer'), menuBtn = $('.icon-btn.menu');
   function setDrawer(open){
     drawer.classList.toggle('open', open);
-    drawer.setAttribute('aria-hidden', String(!open));
     menuBtn.setAttribute('aria-expanded', String(open));
     document.body.style.overflow = open ? 'hidden' : '';
-    if(open){ $('.close', drawer).focus(); } else { menuBtn.focus({preventScroll:true}); }
+    if(open) $('.close', drawer).focus(); else menuBtn.focus({preventScroll:true});
   }
   menuBtn.addEventListener('click', function(){ setDrawer(true); });
   $$('[data-close]', drawer).forEach(function(el){ el.addEventListener('click', function(){ setDrawer(false); }); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && drawer.classList.contains('open')) setDrawer(false); });
 
-  /* 4. Count-up numbers */
-  function countUp(el){
-    var end = +el.getAttribute('data-count');
-    var money = el.hasAttribute('data-money');
-    var fmt = function(n){ return n.toLocaleString('en-US'); };
-    if(reduce){ el.textContent = fmt(end); return; }
-    var dur = 1600, t0 = null;
-    function tick(t){
-      if(!t0) t0 = t;
-      var p = Math.min((t - t0) / dur, 1);
-      var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(Math.round(end * eased));
-      if(p < 1) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }
-
-  /* 5. Verification checklist ticks itself */
-  function runChecklist(box){
-    var items = $$('.checklist li', box), bar = $('.progress i', box), status = $('.status', box);
-    items.forEach(function(li, i){
-      setTimeout(function(){
-        li.classList.add('ok');
-        bar.style.transform = 'scaleX(' + ((i + 1) / items.length) + ')';
-        if(i === items.length - 1){ box.classList.add('done'); status.textContent = 'Cleared to work'; }
-      }, reduce ? 0 : 450 + i * 520);
-    });
-  }
-
-  /* 6. One IntersectionObserver for reveals + triggered effects */
-  var targets = $$('.reveal, [data-count], #verify, #pay');
-  if('IntersectionObserver' in window){
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(!en.isIntersecting) return;
-        var el = en.target;
-        el.classList.add('in');
-        if(el.hasAttribute('data-count')) countUp(el);
-        if(el.id === 'verify') runChecklist(el);
-        io.unobserve(el);
-      });
-    }, {threshold:.18, rootMargin:'0px 0px -40px 0px'});
-    targets.forEach(function(t){ io.observe(t); });
-  } else {
-    targets.forEach(function(el){ el.classList.add('in'); if(el.hasAttribute('data-count')) el.textContent = (+el.dataset.count).toLocaleString('en-US'); if(el.id==='verify') runChecklist(el); });
-  }
-
-  /* 7. Sticky mobile action bar: slide in after the hero buttons leave view */
-  var bar = $('#actionbar'), heroCtas = $('#hero-ctas'), formSec = $('#interest');
-  if('IntersectionObserver' in window){
-    var heroOut = false, formIn = false;
-    var update = function(){ bar.classList.toggle('show', heroOut && !formIn); };
-    new IntersectionObserver(function(e){ heroOut = !e[0].isIntersecting && e[0].boundingClientRect.top < 0; update(); }).observe(heroCtas);
-    new IntersectionObserver(function(e){ formIn = e[0].isIntersecting; update(); }, {threshold:.25}).observe(formSec);
-  } else { bar.classList.add('show'); }
-
-  /* 8. Role chips (ARIA tabs) */
-  var roles = {
-    rn:{title:'Registered Nurse (RN)',desc:'Experienced RNs for med-surg, telemetry, ER, ICU and step-down units, ready to pick up per-diem shifts at short notice.',set:'Hospitals, LTACs',shift:'8 · 10 · 12 hr',ver:'RN license, BLS/ACLS',cta:'Apply as an RN'},
-    lpn:{title:'Licensed Practical Nurse (LPN)',desc:'LPNs for skilled nursing, long-term care and rehab, giving medications, treatments and steady day-to-day care.',set:'SNFs, rehab, LTC',shift:'8 · 12 hr',ver:'LPN license, BLS',cta:'Apply as an LPN'},
-    cna:{title:'Certified Nursing Assistant (CNA)',desc:'Compassionate CNAs who support residents and patients with daily living, mobility, vitals and comfort.',set:'Nursing homes, AL',shift:'8 · 12 hr',ver:'CNA certificate, BLS',cta:'Apply as a CNA'},
-    ps:{title:'Patient Sitter',desc:'Attentive sitters for 1:1 observation of fall-risk and at-risk patients, helping keep patients and staff safe.',set:'Hospitals, behavioral',shift:'8 · 12 hr',ver:'Background, BLS, training',cta:'Apply as a Patient Sitter'}
-  };
-  var chips = $$('.chip'), panel = $('#role-panel'), selectedRole = 'rn';
-  function selectChip(chip, focus){
-    chips.forEach(function(c){ var on = c === chip; c.setAttribute('aria-selected', on); c.tabIndex = on ? 0 : -1; });
-    var r = roles[chip.dataset.role]; selectedRole = chip.dataset.role;
-    Object.keys(r).forEach(function(k){
-      var el = $('[data-r="'+k+'"]', panel);
-      if(k === 'cta'){ el.firstChild.nodeValue = r[k] + ' '; } else { el.textContent = r[k]; }
-    });
-    panel.setAttribute('aria-labelledby', chip.id);
-    panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
-    if(focus) chip.focus();
-  }
-  chips.forEach(function(chip, i){
-    chip.addEventListener('click', function(){ selectChip(chip); });
-    chip.addEventListener('keydown', function(e){
-      var n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if(n){ e.preventDefault(); selectChip(chips[(i + n + chips.length) % chips.length], true); }
-    });
-  });
-
-  /* 9. How-it-works tabs (mobile only; both tracks show on desktop) */
-  var tabs = $$('.tabs [role="tab"]');
-  tabs.forEach(function(tab, i){
-    tab.addEventListener('click', function(){
-      tabs.forEach(function(t){ var on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = !on; });
-      $('#' + tab.getAttribute('aria-controls')).classList.add('in');
-    });
-    tab.addEventListener('keydown', function(e){
-      if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); var t = tabs[(i + 1) % 2]; t.click(); t.focus(); }
-    });
-  });
-
-  /* 10. Form: CTA buttons preselect the track; inline validation; demo success */
+  /* 4. Form type helper (used by hero toggle + every CTA) */
   var form = $('#form');
   function setType(type){
     $('#type-' + (type === 'facility' ? 'f' : 'c')).checked = true;
     form.classList.toggle('is-f', type === 'facility');
     form.classList.toggle('is-c', type !== 'facility');
   }
-  $$('input[name="type"]', form).forEach(function(r){ r.addEventListener('change', function(){ setType(r.value); }); });
-  $$('[data-track]').forEach(function(a){
-    a.addEventListener('click', function(){
-      setType(a.dataset.track);
-      if(a.dataset.track === 'clinician' && a.closest('#role-panel')) $('#f-role').value = selectedRole;
+
+  /* 5. Hero audience toggle — cross-fades headline, points and the mock card */
+  var hero = $('.hero'), audBtns = $$('.aud-toggle button');
+  function setAud(a, focus){
+    hero.dataset.aud = a;
+    audBtns.forEach(function(b){ var on = b.dataset.aud === a; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if(on && focus) b.focus(); });
+    $$('.swap .msg', hero).forEach(function(m){ var on = m.dataset.for === a; m.classList.toggle('off', !on); m.setAttribute('aria-hidden', String(!on)); });
+    $('#hero-msg').setAttribute('aria-labelledby', 'aud-' + a);
+    setType(a === 'f' ? 'facility' : 'clinician');
+  }
+  audBtns.forEach(function(b, i){
+    b.addEventListener('click', function(){ setAud(b.dataset.aud); });
+    b.addEventListener('keydown', function(e){ if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); setAud(audBtns[(i + 1) % 2].dataset.aud, true); } });
+  });
+
+  /* 6. Live example-shift ticker */
+  (function(){
+    var list = $('#ticker'); if(!list || reduce) return;
+    var count = list.children.length, i = 0, h = 26;
+    list.appendChild(list.children[0].cloneNode(true));
+    setInterval(function(){
+      if(document.hidden) return;
+      i++; list.style.transition = ''; list.style.transform = 'translateY(' + (-i * h) + 'px)';
+      if(i === count){ setTimeout(function(){ list.style.transition = 'none'; list.style.transform = 'translateY(0)'; i = 0; }, 700); }
+    }, 3000);
+  })();
+
+  /* 7. Stagger: children of [data-stagger] get increasing delays */
+  $$('[data-stagger]').forEach(function(g){ Array.prototype.forEach.call(g.children, function(c, i){ c.style.setProperty('--d', (i * 0.09) + 's'); }); });
+
+  /* 8. Count-up numbers */
+  function countUp(el){
+    var end = +el.dataset.count, delay = +(el.dataset.delay || 0);
+    var fmt = function(n){ return n.toLocaleString('en-US'); };
+    if(reduce){ el.textContent = fmt(end); return; }
+    setTimeout(function(){
+      var t0 = null, dur = 1700;
+      requestAnimationFrame(function tick(t){
+        if(!t0) t0 = t;
+        var p = Math.min((t - t0) / dur, 1);
+        el.textContent = fmt(Math.round(end * (1 - Math.pow(1 - p, 3))));
+        if(p < 1) requestAnimationFrame(tick);
+      });
+    }, delay);
+  }
+
+  /* 9. Verification checklist ticks item by item */
+  function runChecklist(box){
+    var items = $$('.checklist li', box), bar = $('.vbar i', box), status = $('.status', box);
+    items.forEach(function(li, i){
+      setTimeout(function(){
+        li.classList.add('ok');
+        bar.style.transform = 'scaleX(' + ((i + 1) / items.length) + ')';
+        if(i === items.length - 1){ box.classList.add('done'); status.textContent = 'Cleared to work'; }
+      }, reduce ? 0 : 700 + i * 600);
+    });
+  }
+
+  /* 10. One IntersectionObserver for every reveal + triggered effect */
+  var targets = $$('.rv, .rv-l, .rv-r, [data-count], .hl');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var el = en.target; el.classList.add('in');
+        if(el.hasAttribute('data-count')) countUp(el);
+        if(el.id === 'verify') runChecklist(el);
+        io.unobserve(el);
+      });
+    }, {threshold:.15, rootMargin:'0px 0px -40px 0px'});
+    targets.forEach(function(t){ io.observe(t); });
+  } else {
+    targets.forEach(function(el){ el.classList.add('in'); if(el.dataset.count) el.textContent = (+el.dataset.count).toLocaleString('en-US'); if(el.id === 'verify') runChecklist(el); });
+  }
+
+  /* 11. Bento: soft light follows the cursor (transform only, mouse only) */
+  $$('.tile').forEach(function(t){
+    var light = $('.light', t); if(!light) return;
+    t.addEventListener('pointermove', function(e){
+      if(e.pointerType !== 'mouse') return;
+      var r = t.getBoundingClientRect();
+      light.style.transform = 'translate(' + (e.clientX - r.left) + 'px,' + (e.clientY - r.top) + 'px)';
     });
   });
 
-  function check(input, ok){ input.closest('.field').classList.toggle('invalid', !ok); input.setAttribute('aria-invalid', String(!ok)); return ok; }
+  /* 12. Role chips (ARIA tabs) */
+  var roles = {
+    rn:{title:'Registered Nurse (RN)',desc:'Experienced RNs for med-surg, telemetry, ER, ICU and step-down units, ready to pick up per-diem shifts at short notice.',set:'Hospitals, LTACs',shift:'8 · 10 · 12 hr',ver:'RN license, BLS/ACLS',cta:'Apply as an RN',c:'#08847D',t:'RN'},
+    lpn:{title:'Licensed Practical Nurse (LPN)',desc:'LPNs for skilled nursing, long-term care and rehab, giving medications, treatments and steady day-to-day care.',set:'SNFs, rehab, LTC',shift:'8 · 12 hr',ver:'LPN license, BLS',cta:'Apply as an LPN',c:'#E9AE2E',t:'LPN'},
+    cna:{title:'Certified Nursing Assistant (CNA)',desc:'Compassionate CNAs who support residents and patients with daily living, mobility, vitals and comfort.',set:'Nursing homes, AL',shift:'8 · 12 hr',ver:'CNA certificate, BLS',cta:'Apply as a CNA',c:'#2A72BD',t:'CNA'},
+    ps:{title:'Patient Sitter',desc:'Attentive sitters for 1:1 observation of fall-risk and at-risk patients, helping keep patients and staff safe.',set:'Hospitals, behavioral',shift:'8 · 12 hr',ver:'Background, BLS, training',cta:'Apply as a Patient Sitter',c:'#6E55CF',t:'PS'}
+  };
+  var chips = $$('.chip'), panel = $('#role-panel'), selectedRole = 'rn';
+  function selectChip(chip, focus){
+    chips.forEach(function(c){ var on = c === chip; c.setAttribute('aria-selected', String(on)); c.tabIndex = on ? 0 : -1; });
+    var r = roles[chip.dataset.role]; selectedRole = chip.dataset.role;
+    ['title','desc','set','shift','ver','cta'].forEach(function(k){ $('[data-r="' + k + '"]', panel).textContent = r[k]; });
+    $('#role-svg').style.setProperty('--rc', r.c); $('#role-svg-txt').textContent = r.t;
+    panel.setAttribute('aria-labelledby', chip.id);
+    panel.classList.remove('swapin'); void panel.offsetWidth; panel.classList.add('swapin');
+    if(focus) chip.focus();
+  }
+  chips.forEach(function(chip, i){
+    chip.addEventListener('click', function(){ selectChip(chip); });
+    chip.addEventListener('keydown', function(e){ var n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if(n){ e.preventDefault(); selectChip(chips[(i + n + chips.length) % chips.length], true); } });
+  });
+
+  /* 13. Facilities carousel: prev/next + dots synced with scroll-snap */
+  (function(){
+    var car = $('#carousel'), dotsWrap = $('#car-dots'); if(!car) return;
+    var cards = Array.prototype.slice.call(car.children);
+    var go = function(left){ car.scrollTo({left:left, behavior: reduce ? 'auto' : 'smooth'}); };
+    cards.forEach(function(c, i){
+      var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Show card ' + (i + 1) + ' of ' + cards.length);
+      d.addEventListener('click', function(){ go(c.offsetLeft - cards[0].offsetLeft); });
+      dotsWrap.appendChild(d);
+    });
+    var dots = $$('button', dotsWrap);
+    function sync(){
+      var max = car.scrollWidth - car.clientWidth, idx = max > 0 ? Math.round(car.scrollLeft / max * (cards.length - 1)) : 0;
+      dots.forEach(function(d, i){ d.setAttribute('aria-current', String(i === idx)); });
+      dotsWrap.style.visibility = max > 4 ? 'visible' : 'hidden';
+    }
+    car.addEventListener('scroll', function(){ requestAnimationFrame(sync); }, {passive:true});
+    window.addEventListener('resize', sync); sync();
+    $$('[data-car]').forEach(function(b){ b.addEventListener('click', function(){ car.scrollBy({left: +b.dataset.car * (cards[0].getBoundingClientRect().width + 14), behavior: reduce ? 'auto' : 'smooth'}); }); });
+  })();
+
+  /* 14. How-it-works tabs (mobile only; both tracks show on desktop) */
+  var tabs = $$('.tabs [role="tab"]'), tabWrap = $('.tabs');
+  tabs.forEach(function(tab, i){
+    tab.addEventListener('click', function(){
+      tabs.forEach(function(t){ var on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; var p = $('#' + t.getAttribute('aria-controls')); p.hidden = !on; if(on) p.classList.add('in'); });
+      tabWrap.classList.toggle('f', tab.id === 'tab-f');
+    });
+    tab.addEventListener('keydown', function(e){ if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); var t = tabs[(i + 1) % 2]; t.click(); t.focus(); } });
+  });
+
+  /* 15. Form — CTA preselects the track, floating labels with valid ticks, demo success */
+  $$('input[name="type"]', form).forEach(function(r){ r.addEventListener('change', function(){ setType(r.value); }); });
+  var rules = {
+    'f-name':function(v){ return v.trim().length > 1; },
+    'f-phone':function(v){ return v.replace(/\D/g,'').length >= 10; },
+    'f-email':function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); },
+    'f-role':function(v){ return !!v; },
+    'f-zip':function(v){ return /^\d{5}$/.test(v); },
+    'f-fac':function(v){ return v.trim().length > 1; },
+    'f-need':function(v){ return !!v; }
+  };
+  function validate(el, strict){
+    var ok = rules[el.id](el.value), f = el.closest('.fl');
+    f.classList.toggle('valid', ok);
+    if(strict || f.classList.contains('invalid')){ f.classList.toggle('invalid', !ok); el.setAttribute('aria-invalid', String(!ok)); }
+    return ok;
+  }
+  Object.keys(rules).forEach(function(id){ var el = $('#' + id); ['input','change'].forEach(function(ev){ el.addEventListener(ev, function(){ validate(el); }); }); });
+  $$('[data-track]').forEach(function(a){
+    a.addEventListener('click', function(){
+      setType(a.dataset.track);
+      if(a.id === 'role-cta'){ $('#f-role').value = selectedRole; validate($('#f-role')); }
+    });
+  });
   form.addEventListener('submit', function(e){
     e.preventDefault();
     var fac = form.classList.contains('is-f');
-    var ok = [
-      check($('#f-name'), $('#f-name').value.trim().length > 1),
-      check($('#f-phone'), $('#f-phone').value.replace(/\D/g,'').length >= 10),
-      check($('#f-email'), /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#f-email').value)),
-      fac ? check($('#f-fac'), $('#f-fac').value.trim().length > 1) : check($('#f-role'), !!$('#f-role').value)
-    ].every(Boolean);
-    var consent = form.consent;
-    if(!consent.checked){ ok = false; consent.focus(); toast('Please tick the consent box to continue.'); }
+    var ok = ['f-name','f-phone','f-email', fac ? 'f-fac' : 'f-role'].map(function(id){ return validate($('#' + id), true); }).every(Boolean);
     if(!ok){ var bad = $('.invalid input, .invalid select', form); if(bad) bad.focus(); return; }
-    // DEMO ONLY: connect to your CRM / form endpoint here.
+    if(!form.consent.checked){ form.consent.focus(); toast('Please tick the consent box to continue.'); return; }
+    // DEMO ONLY: connect your CRM / form endpoint here.
     form.hidden = true; var s = $('#success'); s.hidden = false; s.focus();
   });
 
-  /* 11. Placeholder links for pages not built yet */
+  /* 16. Sticky glass action bar: in after the hero buttons, out over the form */
+  var bar = $('#actionbar');
+  if('IntersectionObserver' in window){
+    var past = false, atForm = false, upd = function(){ bar.classList.toggle('show', past && !atForm); };
+    new IntersectionObserver(function(e){ past = !e[0].isIntersecting && e[0].boundingClientRect.top < 0; upd(); }).observe($('#hero-ctas'));
+    new IntersectionObserver(function(e){ atForm = e[0].isIntersecting; upd(); }, {threshold:.2}).observe($('#interest'));
+  } else bar.classList.add('show');
+
+  /* 17. Placeholder links + toast */
   var toastEl = $('#toast'), tt;
   function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600); }
   $$('[data-soon]').forEach(function(a){ a.addEventListener('click', function(e){ e.preventDefault(); toast('This page comes with the full website build.'); }); });
