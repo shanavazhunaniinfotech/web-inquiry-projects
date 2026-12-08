@@ -8,7 +8,7 @@ SIZES = json.load(open(os.path.join(HERE, 'shots', 'sizes.json')))
 DEMOS = [
     # key, name, niche (filter), badge, one-liner, fonts, colour swatches (accent first)
     ('v1', 'Jewellery', 'jewellery', 'Hot', 'Fine jewellery in recycled gold. Dark editorial hero, ring builder and gift sets.', 'Barlow + DM Sans', ('#0A7167', '#1B1B1B', '#F2C08F')),
-    ('v2', 'Fashion', 'fashion', 'Hot', 'Everyday clothing in natural fabrics. Shop the look, size guide and outfit bundles.', 'Barlow + DM Sans', ('#0F6B5C', '#2B2B2B', '#E9DCCB')),
+    ('v2', 'Fashion', 'fashion', 'Hot', 'Everyday clothing in natural fabrics. Shop the look, size guide and outfit bundles.', 'Barlow + DM Sans', ('#7A2840', '#E59A8B', '#FBF0EE')),
     ('v3', 'Supplements', 'health', '', 'Clean daily supplements. Goal finder, subscribe and save, and ingredient facts.', 'Bricolage + Jakarta', ('#2E7D32', '#F28C28', '#FDF3E1')),
     ('v4', 'Electronics', 'electronics', '', 'Wireless audio and smart tech. Spec tables, compare tool and bundle deals.', 'Space Grotesk + Inter', ('#5B5BF0', '#C6F432', '#F4F5FB')),
     ('v5', 'Furniture', 'home', 'New', 'Furniture for slow living. Shop by room, dimensions table and 100-night trial.', 'Fraunces + Manrope', ('#8A5A3C', '#2F3A33', '#F3ECE2')),
