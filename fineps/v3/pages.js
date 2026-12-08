@@ -17,7 +17,7 @@
     const cm = FPS.comingFor(p);
     const badge = p.soon && cm.length ? '<span class="new">Arriving soon</span>' : p.soon ? '<span class="req-b">On request</span>' : inStock ? '<span class="gc__in">In stock</span>' : '<span class="req-b">Contact us</span>';
     return `<article class="gc" data-soon="${p.soon ? 1 : 0}"><a class="gc__m" href="${purl(p.id)}">${badge}${visual(p)}</a><div class="gc__b"><small>${lineName(p.line)}</small><h3><a href="${purl(p.id)}">${p.n}</a></h3>
-      ${MK[p.id] && MK[p.id].temp ? `<p class="gc__sp">${icon('thermo')}${MK[p.id].temp.replace(/ for .*$/, '')}${MK[p.id].adh ? ' · ' + MK[p.id].adh : ''}</p>` : ''}<p>${p.soon && cm.length ? cm.length + ' sizes coming · ' + cm.map(i => fmtSize(i.s)).join(', ') : p.soon ? (p.opts ? p.opts + ' · ' : '') + 'Sizes in inches or mm on request' : (sizes.length > 1 ? sizes.length + ' sizes' : items.length > 1 ? items.length + ' options' : 'Single item') + (p.line === 'masking' ? ' · single roll' : '')}</p>
+      ${MK[p.id] && MK[p.id].temp ? `<p class="gc__sp">${icon('thermo')}${MK[p.id].temp.replace(/ for .*$/, '')}${MK[p.id].adh ? ' · ' + MK[p.id].adh : ''}</p>` : ''}<p>${FPS.PSIZES[p.id] ? FPS.PSIZES[p.id].rows.length + ' sizes · part numbers listed' : p.soon && cm.length ? cm.length + ' sizes coming · ' + cm.map(i => fmtSize(i.s)).join(', ') : p.soon ? (p.opts ? p.opts + ' · ' : '') + 'Sizes in inches or mm on request' : (sizes.length > 1 ? sizes.length + ' sizes' : items.length > 1 ? items.length + ' options' : 'Single item') + (p.line === 'masking' ? ' · single roll' : '')}</p>
       <div class="gc__f"><b>${p.soon ? 'Quote' : (sizes.length > 1 || items.length > 1 ? '<small>from</small> ' : '') + money(pFrom(p))}</b>${p.soon ? `<button class="add add--q" data-quote="${esc(p.n)}" data-vis="${p.img || p.ill}" data-note="${esc(lineName(p.line))} · available on request">Request</button>` : `<a class="add" href="${purl(p.id)}">Choose size</a>`}</div></div></article>`;
   }
   const grid = list => `<div class="gg">${list.map(gcard).join('')}</div>`;
@@ -87,6 +87,8 @@
   }
 
   /* ---------- product page ---------- */
+  const psU = v => FPS.UNIT === 'mm' ? (+v).toFixed(1).replace(/\.0$/, '') + ' mm' : (v / 25.4).toFixed(3).replace(/^0/, '') + '"';
+  const psLabel = (PS, r) => PS.cols.length > 4 ? `${psU(r[0])} plug${r[3] ? ' · fits ' + r[3] : ''}${r[4] ? ' / ' + r[4] + ' UNF' : ''}${r[5] ? ' / ' + r[5] + ' BSP' : ''} · ${r[r.length - 1]}` : `ID ${psU(r[0])} × ${psU(r[2])} long · ${r[r.length - 1]}`;
   function product() {
     const id = params.get('id') || 'pet';
     const p = PBY[id] || PBY.pet;
@@ -123,7 +125,17 @@
       const gal = p.soon && !imgs.length ? `<div class="gal"><div class="gal__m gal__m--ill">${ILL[p.ill]}</div></div>`
         : `<div class="gal"><div class="gal__m${/^(p|app|n)-/.test(imgs[st.img] || imgs[0]) ? ' gal__m--ph' : ''}"><img src="${im(imgs[st.img] || imgs[0])}" alt="${esc(p.n)}"></div>${imgs.length > 1 ? `<div class="gal__t">${imgs.map((g, i) => `<button class="${i === st.img ? 'is-on' : ''}${/^(p|app|n)-/.test(g) ? ' ph' : ''}" data-g="${i}" aria-label="Image ${i + 1}"><img src="${im(g)}" alt=""></button>`).join('')}</div>` : ''}</div>`;
       let buy;
-      if ((p.soon && !items.length) || !x) {
+      const PS = FPS.PSIZES[p.id];
+      if (PS) {
+        const L = r => psLabel(PS, r);
+        if (st.ps == null) st.ps = 0;
+        const row = PS.rows[st.ps];
+        buy = `<div class="req"><b>Choose your size</b><p>${PS.rows.length} sizes with part numbers. Prices on request – we'll reply quickly.</p>
+          <div class="fld"><span class="fld__l">Size · ${PS.rows.length} sizes ${ut()}</span><span class="sel"><select id="psSel" aria-label="Size">${PS.rows.map((r, i) => `<option value="${i}" ${i === st.ps ? 'selected' : ''}>${L(r)}</option>`).join('')}</select></span></div>
+          <span class="pc__len">${icon('tag')}Part no. ${row[row.length - 1]}</span>
+          <div class="buy__row"><div class="fld"><span class="fld__l">Quantity</span><div class="qty"><button type="button" data-st="-1" aria-label="Less">${icon('minus')}</button><input id="pdQ" type="number" min="1" value="${st.q}" aria-label="Quantity"><button type="button" data-st="1" aria-label="More">${icon('plus')}</button></div></div>
+          <button class="bt bt--dark bt--lg" data-quote="${esc(p.n)}" data-size="${esc(L(row) + ' · Part no. ' + row[row.length - 1] + ' · Qty ' + st.q)}" data-vis="${p.img || p.ill}" data-note="Part no. ${row[row.length - 1]}">${icon('chat')}Request a quote</button></div></div>`;
+      } else if ((p.soon && !items.length) || !x) {
         buy = `<div class="req"><b>Request this product</b><p>Tell us the size and quantity — we'll reply with availability and pricing.</p>
           <div class="fld"><span class="fld__l">Size you need ${ut()}</span><div class="req__f"><input id="reqW" placeholder="${FPS.UNIT === 'mm' ? 'e.g. 25 mm' : 'e.g. 1 inch'}" aria-label="Size you need"><input id="reqQ" placeholder="Quantity" aria-label="Quantity" style="max-width:140px"></div></div>
           <button class="bt bt--dark bt--lg bt--block" id="reqBtn" data-quote="${esc(p.n)}" data-vis="${p.img || p.ill}" data-note="${esc(C.n)} · available on request">Request a quote ${icon('arrow')}</button></div>`;
@@ -154,13 +166,18 @@
       // details below
       const spec = p.spec || fi.spec || (p.opts ? [['Thickness options', p.opts]] : []);
       const uses = p.uses || fi.uses || (m && m.uses) || [];
-      const chart = items.length > 1 ? `<div class="pdx__c"><div class="pdx__h"><h2>Sizes &amp; prices</h2>${items.some(i => i.s) ? ut() : ''}</div><div class="tw"><table class="tbl"><thead><tr><th>${fi.lbl || 'Size'}</th>${items.some(i => i.k && i.k !== 'Single roll') || p.fam === 'netting' ? '<th>Roll / length</th>' : ''}${p.fam === 'netting' ? '<th>Colour</th><th>Part no.</th>' : ''}${p.fam === 'dots' || p.id === 'high-temp-paper-discs' ? '<th>Per roll</th>' : ''}${items.some(i => pnOf(i)) ? '<th>Part no.</th>' : ''}<th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${items.map(i => { const n2 = p.fam === 'netting' && netInfo(i.s); return `<tr><td><b>${i.s ? fmtSize(i.s) : short(i)}</b></td>${items.some(j => j.k && j.k !== 'Single roll') || p.fam === 'netting' ? `<td>${n2 ? ftLen(n2[3]) : fmtLen(i.k) + (i.k === '15 lb roll' && FPS.splFt(i.s) ? ' · ≈' + FPS.splFt(i.s).toLocaleString() + ' ft' : '')}</td>` : ''}${p.fam === 'netting' ? `<td>${n2 ? n2[2] : ''}</td><td>${n2 ? n2[1] : ''}</td>` : ''}${p.fam === 'dots' || p.id === 'high-temp-paper-discs' ? `<td>${dotsCount(i).replace(' / roll', '')}</td>` : ''}${items.some(j => pnOf(j)) ? `<td>${pnOf(i) || '—'}</td>` : ''}<td>${i.coming ? '<span class="m">Coming soon</span>' : money(i.p)}</td><td>${i.a ? '<span class="stk"><i></i>In stock</span>' : `<span class="stk stk--o"><i></i>${i.coming ? 'Arriving soon' : i.way ? 'Out · arriving' : 'Out'}</span>`}</td><td>${i.a ? `<button class="add" data-add="${i.h}" data-variant="${esc((i.v || [])[0] || '')}">${icon('plus')}Add</button>` : `<button class="add add--q" data-quote="${esc(p.n)}" data-size="${esc(fmtSize(i.s))}">Contact</button>`}</td></tr>`; }).join('')}</tbody></table></div></div>` : '';
+      const PSt = FPS.PSIZES[p.id];
+      const chart = PSt ? `<div class="pdx__c"><div class="pdx__h"><h2>Sizes &amp; part numbers <small class="psc">${PSt.rows.length} sizes</small></h2><div class="psf"><input id="psFind" type="search" placeholder="Search size or part no." aria-label="Search sizes" value="${esc(st.pf || '')}">${ut()}</div></div>
+        <div class="tw psw"><table class="tbl" id="psTbl"><thead><tr>${PSt.cols.map(c => `<th>${c}</th>`).join('')}<th>Part no.</th><th></th></tr></thead><tbody>${PSt.rows.map((r, i) => `<tr data-pr="${esc(r.join(' ').toLowerCase())}">${r.slice(0, -1).map((v, j) => `<td>${PSt.mm.includes(j) ? '<b>' + psU(v) + '</b>' : (v || '—')}</td>`).join('')}<td>${r[r.length - 1]}</td><td><button class="add add--q" data-psq="${i}">Quote</button></td></tr>`).join('')}</tbody></table></div></div>`
+        : items.length > 1 ? `<div class="pdx__c"><div class="pdx__h"><h2>Sizes &amp; prices</h2>${items.some(i => i.s) ? ut() : ''}</div><div class="tw"><table class="tbl"><thead><tr><th>${fi.lbl || 'Size'}</th>${items.some(i => i.k && i.k !== 'Single roll') || p.fam === 'netting' ? '<th>Roll / length</th>' : ''}${p.fam === 'netting' ? '<th>Colour</th><th>Part no.</th>' : ''}${p.fam === 'dots' || p.id === 'high-temp-paper-discs' ? '<th>Per roll</th>' : ''}${items.some(i => pnOf(i)) ? '<th>Part no.</th>' : ''}<th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${items.map(i => { const n2 = p.fam === 'netting' && netInfo(i.s); return `<tr><td><b>${i.s ? fmtSize(i.s) : short(i)}</b></td>${items.some(j => j.k && j.k !== 'Single roll') || p.fam === 'netting' ? `<td>${n2 ? ftLen(n2[3]) : fmtLen(i.k) + (i.k === '15 lb roll' && FPS.splFt(i.s) ? ' · ≈' + FPS.splFt(i.s).toLocaleString() + ' ft' : '')}</td>` : ''}${p.fam === 'netting' ? `<td>${n2 ? n2[2] : ''}</td><td>${n2 ? n2[1] : ''}</td>` : ''}${p.fam === 'dots' || p.id === 'high-temp-paper-discs' ? `<td>${dotsCount(i).replace(' / roll', '')}</td>` : ''}${items.some(j => pnOf(j)) ? `<td>${pnOf(i) || '—'}</td>` : ''}<td>${i.coming ? '<span class="m">Coming soon</span>' : money(i.p)}</td><td>${i.a ? '<span class="stk"><i></i>In stock</span>' : `<span class="stk stk--o"><i></i>${i.coming ? 'Arriving soon' : i.way ? 'Out · arriving' : 'Out'}</span>`}</td><td>${i.a ? `<button class="add" data-add="${i.h}" data-variant="${esc((i.v || [])[0] || '')}">${icon('plus')}Add</button>` : `<button class="add add--q" data-quote="${esc(p.n)}" data-size="${esc(fmtSize(i.s))}">Contact</button>`}</td></tr>`; }).join('')}</tbody></table></div></div>` : '';
       $('#pdx').innerHTML = `<div class="pdx__g"><div class="pdx__c"><h2>Specifications</h2>${spec.length ? `<table class="tbl tbl--spec"><tbody>${spec.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>` : '<p>Specifications available on request — we\'ll send the data sheet with your quote.</p>'}</div>
         <div class="pdx__c"><h2>Common uses</h2>${uses.length ? `<ul class="uses2">${uses.map(u => `<li>${icon('check')}${u}</li>`).join('')}</ul>` : '<p>Tell us your application and we\'ll confirm this is the right product.</p>'}<h2 style="margin-top:28px">Shipping &amp; returns</h2><p>Free Standard Shipping (5–8 business days) on orders of $50 or more, or Expedited (2–4 days) priced by zone and order weight. Returns within 30 days with an RGA number (custom items can't be returned). <a class="tl" href="${B}help/#shipping">Details</a></p></div></div>${chart}`;
       const r = $('#reqW'); if (r) r.addEventListener('input', () => { $('#reqBtn').dataset.size = [r.value, $('#reqQ').value && 'Qty ' + $('#reqQ').value].filter(Boolean).join(' · '); });
       const rq = $('#reqQ'); if (rq) rq.addEventListener('input', () => r.dispatchEvent(new Event('input')));
     }
+    $('#pg').addEventListener('input', e => { if (e.target.id !== 'psFind') return; st.pf = e.target.value; const q = st.pf.trim().toLowerCase(); $$('#psTbl tbody tr').forEach(tr => tr.hidden = q && !tr.dataset.pr.includes(q)); });
     $('#pg').addEventListener('click', e => {
+      const pq = e.target.closest('[data-psq]'); if (pq) { st.ps = +pq.dataset.psq; render(); scrollTo({ top: $('#pd').getBoundingClientRect().top + scrollY - 140, behavior: 'smooth' }); return; }
       const g = e.target.closest('[data-g]'); if (g) { st.img = +g.dataset.g; render(); return; }
       const k = e.target.closest('.pd [data-k]'); if (k) { const x = sel(), n = items.find(i => i.s === x.s && i.k === k.dataset.k); if (n) { st.h = n.h; st.img = mainFor(n); render(); } return; }
       const v = e.target.closest('.pd [data-v]'); if (v) { st.v = v.dataset.v; render(); return; }
@@ -169,6 +186,7 @@
     $('#pg').addEventListener('change', e => {
       if (e.target.id === 'pdS') { const x = sel(); const n = items.find(i => i.s === e.target.value && i.k === x.k && i.a) || items.find(i => i.s === e.target.value && i.a) || items.find(i => i.s === e.target.value); st.h = n.h; st.v = (n.v || [])[0] || ''; st.img = mainFor(n); render(); }
       if (e.target.id === 'pdO') { st.h = e.target.value; render(); }
+      if (e.target.id === 'psSel') { st.ps = +e.target.value; render(); return; }
       if (e.target.id === 'pdQ') { st.q = Math.max(1, +e.target.value | 0 || 1); render(); }
     });
     if (pick0) st.img = mainFor(pick0);
