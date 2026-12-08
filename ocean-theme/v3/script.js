@@ -269,6 +269,7 @@
   }
   function cardOptsHTML(p, sel) {
     var h = '';
+    if (p.metals.length < 2 && p.sizes.length < 2) return h; /* single-variant products: no options on the card */
     if (p.metals.length > 1) {
       h += '<div class="card__opt"><div class="card__swatches card__swatches--pick" role="radiogroup" aria-label="Flavour for ' + esc(p.title) + '">' + p.metals.map(function (m) {
         var on = m === sel.metal;
@@ -561,7 +562,7 @@
   }
   function lineHTML(l) {
     var p = byId(l.id), unit = unitOf(l), pl = planOf(p, l), ld = lineDiscounts(l), lineOff = ld.reduce(function (a, d) { return a + d.amount; }, 0);
-    var opts = p.giftCard ? 'Gift card · ' + money(unit) + (l.recipient ? ' · To: ' + esc(l.recipient) : '') : (p.giftWrap ? 'Ribbon and a handwritten card' : D.METALS[l.metal].label + ' · ' + l.size);
+    var opts = p.giftCard ? 'Gift card · ' + money(unit) + (l.recipient ? ' · To: ' + esc(l.recipient) : '') : (p.giftWrap ? 'Ribbon and a handwritten card' : (p.sellingPlans ? (l.plan ? 'Subscribe & Save · every 30 days' : 'One-time purchase') : D.METALS[l.metal].label));
     var lf = p.photo && l.metal ? metalFilter(p, l.metal) : 'none';
     var imgH = p.photo ? '<img src="' + metalImg(p, l.metal || p.metals[0], 220, 260) + '" alt="' + esc(p.title) + '" width="88" height="104" loading="lazy"' + (lf !== 'none' ? ' style="filter:' + lf + '"' : '') + '>' : (p.giftCard || p.giftWrap ? '<div class="line__ph line__ph--brand"><span>Lagoon</span></div>' : '<div class="line__ph">' + PLACEHOLDER + '</div>');
     var link = p.giftWrap ? '<span class="line__title">' + esc(p.title) + '</span>' : '<a class="line__title" href="' + pUrl(p.id) + '">' + esc(p.title) + '</a>';

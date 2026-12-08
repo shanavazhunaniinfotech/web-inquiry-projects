@@ -334,23 +334,6 @@ body { font-family: var(--f-body); }
 /* =========================================================
    09 COMPARISON TABLE
    ========================================================= */
-.cmp { padding: clamp(8px, 1.4vw, 16px); border-radius: var(--r-lg); background: #fff; box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--c-line); }
-.cmp__table { width: 100%; border-collapse: separate; border-spacing: 0; }
-.cmp__table th, .cmp__table td { padding: 18px 20px; border-bottom: 1px solid var(--c-line); }
-.cmp__table tbody tr:last-child th, .cmp__table tbody tr:last-child td { border-bottom: 0; }
-.cmp__table tbody th { text-align: left; font-weight: 600; font-size: 16px; }
-.cmp__table td { text-align: center; width: 24%; }
-.cmp__table thead th { font-size: 14px; font-weight: 700; color: var(--c-muted); padding-block: 22px; }
-.cmp__table .cmp__us { background: var(--c-tint); border-bottom-color: rgba(47,125,79,.14); }
-.cmp__table thead .cmp__us { background: var(--c-primary); border-radius: 22px 22px 0 0; }
-.cmp__table tbody tr:last-child .cmp__us { border-radius: 0 0 22px 22px; }
-.cmp__logo { font-family: var(--f-head); font-weight: 800; letter-spacing: .14em; color: #fff; font-size: 17px; }
-.cmp__yes { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--c-primary); color: #fff; font-weight: 800; font-size: 15px; }
-.cmp__no { color: var(--c-muted); font-size: 14px; font-weight: 600; }
-.cmp__table tr { transition: background-color .25s; }
-.cmp__table tbody tr:hover th { color: var(--c-primary); }
-.cmp__table td strong { font-family: var(--f-head); font-size: 20px; color: var(--c-primary); }
-.cmp__note { padding: 14px 20px 6px; font-size: 13px; color: var(--c-muted); }
 
 /* =========================================================
    10 RESULTS TIMELINE (Week 1 → 4 → 12)
@@ -458,16 +441,6 @@ body { font-family: var(--f-body); }
   .stats3__num { font-size: clamp(44px, 13vw, 64px); }
   .stats3__label { font-size: 14px; }
   .promise3__cards { grid-template-columns: 1fr; }
-  .cmp { padding: 4px; border-radius: 24px; }
-  .cmp__table th, .cmp__table td { padding: 14px 10px; }
-  .cmp__table tbody th { font-size: 14px; }
-  .cmp__table td { width: 26%; }
-  .cmp__table thead th { font-size: 12px; }
-  .cmp__logo { font-size: 13px; letter-spacing: .1em; }
-  .cmp__no { font-size: 12px; }
-  .cmp__yes { width: 28px; height: 28px; font-size: 13px; }
-  .cmp__table thead .cmp__us { border-radius: 18px 18px 0 0; }
-  .cmp__table tbody tr:last-child .cmp__us { border-radius: 0 0 18px 18px; }
   .tl__card { grid-template-columns: 1fr; }
   .tl__card img { grid-row: auto; aspect-ratio: 400 / 220; height: auto; }
   .tl__card > p, .tl__card > h3 { padding-inline: 18px; }
@@ -487,3 +460,71 @@ body { font-family: var(--f-body); }
 .card__media img, .pcard__media img, .product-card__media img { transition: transform .8s var(--ease-out); }
 .card:hover .card__media img, .pcard:hover .pcard__media img, .product-card:hover .product-card__media img { transform: scale(1.04); }
 @media (prefers-reduced-motion: reduce) { .hero3__shot { animation: none; } }
+
+/* ---------- Comparison (v3.2): side panel + richer table ---------- */
+.cmp3 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+.cmp3__side { position: sticky; top: 110px; }
+.cmp3__side .lead { margin-top: 18px; color: var(--c-muted); max-width: 440px; }
+.cmp3__card { position: relative; margin-top: 32px; border-radius: var(--r-card); overflow: hidden; aspect-ratio: 720 / 600; }
+.cmp3__card img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
+.cmp3__card:hover img { transform: scale(1.04); }
+.cmp3__card figcaption { position: absolute; inset: auto 0 0; padding: 28px; display: grid; gap: 6px; justify-items: start; color: #fff; background: linear-gradient(180deg, transparent, rgba(12,34,22,.85)); }
+.cmp3__save { font-family: var(--f-head); font-weight: 800; font-size: clamp(36px, 4vw, 52px); line-height: 1; color: var(--c-accent); }
+.cmp3__card strong { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+.cmp { padding: 10px; border-radius: 32px; background: #fff; box-shadow: 0 30px 70px -40px rgba(20,38,28,.35), inset 0 0 0 1px var(--c-line); }
+.cmp__table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.cmp__table th, .cmp__table td { padding: 20px 18px; border-bottom: 1px solid var(--c-line); vertical-align: middle; }
+.cmp__table tbody tr:last-child th, .cmp__table tbody tr:last-child td { border-bottom: 0; }
+.cmp__table tbody th { text-align: left; font-weight: 400; display: flex; align-items: center; gap: 16px; }
+.cmp__ic { flex: 0 0 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--c-tint); color: var(--c-primary); transition: background-color .3s, color .3s; }
+.cmp__table tbody tr:hover .cmp__ic { background: var(--c-primary); color: #fff; }
+.cmp__feat { display: grid; gap: 3px; }
+.cmp__feat strong { font-size: 16px; font-weight: 700; }
+.cmp__feat small { font-size: 13px; color: var(--c-muted); }
+.cmp__table td { text-align: center; width: 22%; }
+.cmp__table thead th { padding-block: 22px; font-size: 13px; font-weight: 700; color: var(--c-muted); text-transform: uppercase; letter-spacing: .12em; }
+.cmp__feat-h { text-align: left; }
+.cmp__brand { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; }
+.cmp__brand img { width: 52px; height: 52px; border-radius: 16px; object-fit: cover; border: 3px solid rgba(255,255,255,.7); }
+.cmp__ghost { width: 52px; height: 52px; border-radius: 16px; background: repeating-linear-gradient(45deg, #EDEFEA 0 6px, #F6F7F3 6px 12px); border: 1px dashed #CBD2C7; }
+.cmp__table .cmp__us { background: var(--c-tint); border-bottom-color: rgba(47,125,79,.14); }
+.cmp__table thead .cmp__us { background: linear-gradient(180deg, var(--c-primary), #276b43); border-radius: 24px 24px 0 0; }
+.cmp__table tbody tr:last-child .cmp__us { border-radius: 0 0 24px 24px; }
+.cmp__logo { font-family: var(--f-head); font-weight: 800; letter-spacing: .16em; color: #fff; font-size: 16px; }
+.cmp__yes { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--c-primary); color: #fff; box-shadow: 0 8px 18px -8px rgba(47,125,79,.7); }
+.cmp__no--x { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #F4F1EC; color: #A39A8E; }
+.cmp__no--txt { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #F4F1EC; color: #7C756B; font-size: 13px; font-weight: 600; }
+.cmp__price th, .cmp__price td { padding-block: 24px; }
+.cmp__table td strong { font-family: var(--f-head); font-size: 26px; color: var(--c-primary); }
+.cmp__old { font-size: 18px; color: #A39A8E; text-decoration: line-through; }
+.cmp__note { padding: 14px 18px 8px; font-size: 12.5px; color: var(--c-muted); }
+@media (max-width: 989px) {
+  .cmp3 { grid-template-columns: 1fr; }
+  .cmp3__side { position: static; }
+  .cmp3__card { aspect-ratio: 16 / 9; }
+}
+@media (max-width: 749px) {
+  .cmp { padding: 4px; border-radius: 24px; }
+  .cmp__table th, .cmp__table td { padding: 14px 8px; }
+  .cmp__table tbody th { gap: 10px; }
+  .cmp__ic { flex-basis: 34px; height: 34px; border-radius: 10px; }
+  .cmp__ic svg { width: 16px; height: 16px; }
+  .cmp__feat strong { font-size: 14px; }
+  .cmp__feat small { display: none; }
+  .cmp__table td { width: 24%; }
+  .cmp__table thead th { font-size: 10px; letter-spacing: .08em; }
+  .cmp__brand img, .cmp__ghost { width: 38px; height: 38px; border-radius: 12px; }
+  .cmp__logo { font-size: 11px; letter-spacing: .1em; }
+  .cmp__no--txt { font-size: 11px; padding: 4px 8px; }
+  .cmp__yes { width: 30px; height: 30px; }
+  .cmp__table td strong { font-size: 20px; }
+  .cmp__old { font-size: 15px; }
+  .cmp__table thead .cmp__us { border-radius: 18px 18px 0 0; }
+  .cmp__table tbody tr:last-child .cmp__us { border-radius: 0 0 18px 18px; }
+  .cmp3__card figcaption { padding: 20px; }
+}
+/* Hero slideshow (v3.2) */
+.hero--supp .display em { color: #FFB46B; background: none; }
+.hero--supp .eyebrow .dot { background: #FFB46B; box-shadow: 0 0 0 4px rgba(255,180,107,.25); }
+.cmp3__card { margin: 32px 0 0; }
+.cmp3__card figcaption { background: linear-gradient(180deg, transparent 20%, rgba(12,34,22,.9)); padding-top: 90px; }

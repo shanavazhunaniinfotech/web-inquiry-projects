@@ -60,13 +60,13 @@
       if (plan) {
         h += '<label class="plan3' + (st.sub ? ' is-on' : '') + '"><input type="radio" name="fp3-plan" value="sub"' + (st.sub ? ' checked' : '') + '>' +
           '<span class="plan3__radio" aria-hidden="true"></span><span class="plan3__body"><span class="plan3__top"><strong>Subscribe &amp; Save</strong><span class="plan3__save">Save ' + Math.round(plan.off * 100) + '%</span></span>' +
-          '<span class="plan3__list"><span>Delivered every 30 days</span><span>Skip, pause or cancel any time</span><span>Change flavour any time</span></span></span>' +
+          '<span class="plan3__list"><span>Delivered every 30 days</span><span>Skip, pause or cancel any time</span></span></span>' +
           '<span class="plan3__price"><s>' + money(base(st.size)) + '</s><strong>' + money(unit(st.size, true)) + '</strong></span></label>';
       }
       h += '<label class="plan3' + (!st.sub ? ' is-on' : '') + '"><input type="radio" name="fp3-plan" value="once"' + (!st.sub ? ' checked' : '') + '>' +
         '<span class="plan3__radio" aria-hidden="true"></span><span class="plan3__body"><span class="plan3__top"><strong>One-time purchase</strong></span><span class="plan3__list"><span>Buy once, no commitment</span></span></span>' +
         '<span class="plan3__price"><strong>' + money(unit(st.size, false)) + '</strong></span></label></div></fieldset>';
-      h += '<fieldset class="fp3__opt"><legend>Pack size</legend><div class="fp3__packs">' + p.sizes.map(function (s, i) {
+      if (p.sizes.length > 1) h += '<fieldset class="fp3__opt"><legend>Pack size</legend><div class="fp3__packs">' + p.sizes.map(function (s, i) {
         var per = unit(s, st.sub) / servings(s), save = i ? Math.round((1 - base(s) / (base(p.sizes[0]) * servings(s) / servings(p.sizes[0]))) * 100) : 0;
         return '<label class="pack3' + (s === st.size ? ' is-on' : '') + '"><input type="radio" name="fp3-size" value="' + esc(s) + '"' + (s === st.size ? ' checked' : '') + '>' +
           (SIZE_NOTE[i] ? '<span class="pack3__flag">' + SIZE_NOTE[i] + '</span>' : '') +
