@@ -241,7 +241,7 @@
     }
     return;
   }
-  gsap.registerPlugin(ST);
+  gsap.registerPlugin(ST); gsap.config({ nullTargetWarn: false });
   var ease = 'expo.out';
 
   // Hero intro

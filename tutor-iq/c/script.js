@@ -212,7 +212,7 @@
       entries.forEach(function (en) { if (en.isIntersecting) setStep(+en.target.dataset.step); });
     }, { rootMargin: '-45% 0px -45% 0px' });
     sSteps.forEach(function (s) { stepIO.observe(s); });
-    new IntersectionObserver(function (en) { storyVisible = en[0].isIntersecting; }, { threshold: .25 }).observe($('.story'));
+    new IntersectionObserver(function (en) { storyVisible = en[0].isIntersecting; }, { threshold: .25 }).observe($('.story') || document.body);
   }
   function progress() {
     if (isMobile() || !stepsWrap) return;
@@ -248,7 +248,7 @@
   function motion() {
     if (reduce || !window.gsap) return;
     var gsap = window.gsap;
-    if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
+    if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger); gsap.config({ nullTargetWarn: false });
 
     // Hero entrance
     var tl = gsap.timeline({ defaults: { ease: 'back.out(1.6)' } });

@@ -145,6 +145,7 @@
   }
   var stepsWrap = $('.story__steps');
   function storyProgress() {
+    if (!stepsWrap) return;
     var r = stepsWrap.getBoundingClientRect();
     var p = (window.innerHeight * 0.5 - r.top) / r.height;
     stepsWrap.style.setProperty('--p', Math.max(0, Math.min(1, p)).toFixed(3));
