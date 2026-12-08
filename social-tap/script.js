@@ -428,7 +428,7 @@
     ['feed5', 'Brand Collab', 'ph-tag', 'Mei L.', 'p3', 'Trying a small-batch skincare brand from Manchester', 375, 49, ''],
     ['feed6', 'Brand Collab', 'ph-tag', 'Tom R.', 'p4', 'Coffee crawl: 4 independents worth the walk', 298, 61, ''],
     ['feed7', 'Creator Story', 'ph-user', 'Amara O.', 'p1', 'How I earn rewards sharing places I already love', 189, 27, ''],
-    ['feed8', 'New Opportunity', 'ph-megaphone', 'Ravi P.', 'p6', 'Sneaker drop: 20 spots for local style fans', 221, 35, '']
+    ['feed8', 'New Opportunity', 'ph-megaphone', 'Ravi P.', 'p6', 'Shop reopening: 20 spots for local shoppers', 221, 35, '']
   ];
   const feed = $('#feed');
   feed.innerHTML = REELS.map((r, i) => `
@@ -494,7 +494,7 @@
   /* ---------- Content that gets shared: example posts + "Simulate my brand" (demo) ---------- */
   const CX = [
     { ai: true, t: 'Show your brand in action', sub: 'Upload your logo or blog or tell us about your product', ic: 'ph-sparkle', c: 'pink' },
-    { t: 'Sharing a brand’s post', ic: 'ph-share-fat', c: 'pink', img: 'feed8', who: ['Ravi P.', 'p6'], d: 'Reposting an existing promotion, announcement or video to their own audience.', cap: 'Spotted this from my local trainer shop 👟 Drop lands Friday, worth a look!', eff: 'Very low: one tap', best: 'Announcements, launches, events', ov: 'repost',
+    { t: 'Sharing a brand’s post', ic: 'ph-share-fat', c: 'pink', img: 'feed8', who: ['Ravi P.', 'p6'], d: 'Reposting an existing promotion, announcement or video to their own audience.', cap: 'Spotted this from my favourite local shop 👀 Big reopening on Friday, worth a look!', eff: 'Very low: one tap', best: 'Announcements, launches, events', ov: 'repost',
       sim: B => `Spotted this from ${B.handle} 👀 ${B.hook}. Worth a look!` },
     { t: 'Ready-made promotional content', ic: 'ph-package', c: 'orange', img: 'goal-launch', who: ['Leo D.', 'p8'], d: 'Posting an image, video or caption supplied by the business.', cap: 'NEW in: the spring range is here. Use my link for early access ✨', eff: 'Low: brand supplies it', best: 'Consistent messaging at scale', ov: 'supplied',
       sim: B => `NEW from ${B.name}: ${B.hook}. Use my link for early access ✨` },
