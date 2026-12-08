@@ -3,6 +3,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const money = n => '$' + n.toFixed(2);
+  const IMG = window.AX_IMG || 'images/';
 
   /* ---------- catalog: real names, prices & flavors from the live store ---------- */
   const P = {
@@ -76,7 +77,7 @@
   const swapCls = (el, fn) => { el.classList.add('swap'); setTimeout(() => { fn(); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('swap'))); }, 260); };
   function renderThumbs() {
     const L = CAT[showTab].items;
-    thumbs.innerHTML = L.map((id, i) => `<button class="thumb${i === showI ? ' is-on' : ''}" data-thumb="${i}" role="tab" aria-selected="${i === showI}"><span class="thumb__img"><span class="thumb__n">${String(i + 1).padStart(2, '0')}</span><img src="images/${P[id].img}" alt="" loading="lazy"></span><span><strong>${P[id].t}</strong><small>${money(P[id].p)}</small></span></button>`).join('');
+    thumbs.innerHTML = L.map((id, i) => `<button class="thumb${i === showI ? ' is-on' : ''}" data-thumb="${i}" role="tab" aria-selected="${i === showI}"><span class="thumb__img"><span class="thumb__n">${String(i + 1).padStart(2, '0')}</span><img src="${IMG}${P[id].img}" alt="" loading="lazy"></span><span><strong>${P[id].t}</strong><small>${money(P[id].p)}</small></span></button>`).join('');
     $('#showTot').textContent = String(L.length).padStart(2, '0');
   }
   function renderChips(id) {
@@ -98,11 +99,11 @@
       $('#showPrice').textContent = money(x.p); $('#showAdd').dataset.add = id; renderChips(id);
     };
     const img = $('#showImg'), bg = $('#showBg');
-    if (first) { fill(); img.src = 'images/' + x.img; bg.src = 'images/' + C.bg; }
+    if (first) { fill(); img.src = IMG + x.img; bg.src = IMG + C.bg; }
     else {
       swapCls($('#showProd'), fill);
-      swapCls(img, () => { img.src = 'images/' + x.img; });
-      if (!bg.src.endsWith(C.bg)) swapCls(bg, () => { bg.src = 'images/' + C.bg; });
+      swapCls(img, () => { img.src = IMG + x.img; });
+      if (!bg.src.endsWith(C.bg)) swapCls(bg, () => { bg.src = IMG + C.bg; });
     }
     img.alt = `${x.b} ${x.t}`;
     $('#showWord').textContent = C.word; $('#showRank').textContent = rank;
@@ -139,7 +140,7 @@
       return `<article class="pcard" style="animation-delay:${i * 60}ms">
         <div class="pcard__media">${badge ? `<span class="pcard__badge${badge.startsWith('#1') ? ' pcard__badge--lime' : ''}">${badge}</span>` : ''}
           <button class="card__fav" aria-label="Save"><svg><use href="#i-heart"/></svg></button>
-          <img src="images/${x.img}" alt="${x.b} ${x.t}" loading="lazy"></div>
+          <img src="${IMG}${x.img}" alt="${x.b} ${x.t}" loading="lazy"></div>
         <div class="pcard__body">
           <span class="pcard__brand">${x.b}</span>
           <h3 class="pcard__title">${x.t}</h3>
@@ -193,7 +194,7 @@
     $('#stageFlavor').textContent = name; $('#stageWord').textContent = name;
     $('#stageAdd').dataset.variant = name;
     stageImg.classList.add('swap');
-    setTimeout(() => { stageImg.src = 'images/' + img; stageImg.alt = `${f.title} ${name}`; stageImg.onload = () => stageImg.classList.remove('swap'); if (stageImg.complete) stageImg.classList.remove('swap'); }, 220);
+    setTimeout(() => { stageImg.src = IMG + img; stageImg.alt = `${f.title} ${name}`; stageImg.onload = () => stageImg.classList.remove('swap'); if (stageImg.complete) stageImg.classList.remove('swap'); }, 220);
   }
   function renderFlav(key) {
     curFlav = key; const f = FLAV[key];
@@ -202,7 +203,7 @@
     $('#stageBrand').textContent = f.brand; $('#stageTitle').textContent = f.title; $('#stageDesc').textContent = f.desc;
     $('#stageFacts').innerHTML = f.facts.map(x => `<li><svg><use href="#i-check"/></svg>${x}</li>`).join('');
     $('#stagePrice').textContent = money(f.price); $('#stageAdd').dataset.add = f.id;
-    $('#stagePicker').innerHTML = f.items.map(([n, img], i) => `<button class="sw" role="radio" data-sw="${i}"><img src="images/${img}" alt="">${n}</button>`).join('');
+    $('#stagePicker').innerHTML = f.items.map(([n, img], i) => `<button class="sw" role="radio" data-sw="${i}"><img src="${IMG}${img}" alt="">${n}</button>`).join('');
     pickFlavor(0);
   }
   $$('[data-flav]').forEach(b => b.addEventListener('click', () => renderFlav(b.dataset.flav)));
@@ -219,12 +220,12 @@
   const POOL = ['alpha-lion-protein', 'creatine-gummies', 'alpha-preworkout', 'glycerol', 'amino-flood', 'cuts', 'l-carnitine', 'evogen-hydration', 'shaker'];
   let picks = [];
   const bGrid = $('#builderGrid');
-  bGrid.innerHTML = POOL.map(id => `<button class="pick" data-pick="${id}"><span class="pick__chk"><svg><use href="#i-check"/></svg></span><span class="pick__img"><img src="images/${P[id].img}" alt="" loading="lazy"></span><span><strong>${P[id].t}</strong><small>${money(P[id].p)}</small></span></button>`).join('');
+  bGrid.innerHTML = POOL.map(id => `<button class="pick" data-pick="${id}"><span class="pick__chk"><svg><use href="#i-check"/></svg></span><span class="pick__img"><img src="${IMG}${P[id].img}" alt="" loading="lazy"></span><span><strong>${P[id].t}</strong><small>${money(P[id].p)}</small></span></button>`).join('');
   function renderBuilder() {
     $$('.pick').forEach(p => p.classList.toggle('is-on', picks.includes(p.dataset.pick)));
     const slots = [0, 1, 2].map(i => {
       const id = picks[i];
-      return id ? `<div class="slot is-full"><span class="slot__img"><img src="images/${P[id].img}" alt=""></span><div><b>${P[id].t}</b><small>${money(P[id].p)}</small></div><button class="slot__rm" data-unpick="${id}" aria-label="Remove"><svg><use href="#i-close"/></svg></button></div>`
+      return id ? `<div class="slot is-full"><span class="slot__img"><img src="${IMG}${P[id].img}" alt=""></span><div><b>${P[id].t}</b><small>${money(P[id].p)}</small></div><button class="slot__rm" data-unpick="${id}" aria-label="Remove"><svg><use href="#i-close"/></svg></button></div>`
         : `<div class="slot"><span class="slot__img"><svg><use href="#i-plus"/></svg></span>Pick product ${i + 1}</div>`;
     }).join('') + (picks.length > 3 ? `<p class="builder__msg" style="margin:0">+ ${picks.length - 3} more item${picks.length > 4 ? 's' : ''}</p>` : '');
     $('#builderSlots').innerHTML = slots;
@@ -324,7 +325,7 @@
     $('#cartEmpty').style.display = cart.length ? 'none' : 'block';
     $('#cartItems').innerHTML = cart.map(l => {
       const x = P[l.id];
-      return `<div class="citem"><div class="citem__img"><img src="images/${x.img}" alt=""></div>
+      return `<div class="citem"><div class="citem__img"><img src="${IMG}${x.img}" alt=""></div>
         <div><strong>${x.b === 'Stack' ? '' : x.b + ' '}${x.t}</strong><small>${l.v || 'Default'}</small>
           <div class="qty"><button data-qty="-1" data-k="${l.key}" aria-label="Decrease"><svg><use href="#i-minus"/></svg></button><span>${l.q}</span><button data-qty="1" data-k="${l.key}" aria-label="Increase"><svg><use href="#i-plus"/></svg></button></div></div>
         <div class="citem__right"><b>${money(x.p * l.q)}</b><button class="citem__rm" data-rm="${l.key}">Remove</button></div></div>`;
@@ -338,7 +339,7 @@
     const st = $$('.ship__steps span'); st[0].classList.toggle('done', sub >= FREE); st[1].classList.toggle('done', sub >= GIFT);
     const inCart = new Set(cart.map(l => l.id));
     const pool = ['creatine-gummies', 'glycerol', 'amino-flood', 'shaker', 'evogen-hydration', 'glutamine', 'l-carnitine'].filter(id => !inCart.has(id)).slice(0, 3);
-    $('#upsells').innerHTML = pool.map(id => `<div class="uitem"><img src="images/${P[id].img}" alt=""><div><strong>${P[id].t}</strong><small>${money(P[id].p)}</small></div><button data-add="${id}" data-silent="1">+ Add</button></div>`).join('');
+    $('#upsells').innerHTML = pool.map(id => `<div class="uitem"><img src="${IMG}${P[id].img}" alt=""><div><strong>${P[id].t}</strong><small>${money(P[id].p)}</small></div><button data-add="${id}" data-silent="1">+ Add</button></div>`).join('');
   }
   document.addEventListener('click', e => {
     const m = e.target.closest('[data-add-many]');
@@ -375,7 +376,7 @@
     rec = REC[ans.a][b.dataset.b];
     const total = rec.reduce((s, id) => s + P[id].p, 0);
     $('#quizTitle').textContent = TITLES[ans.a];
-    $('#quizRes').innerHTML = rec.map(id => `<div class="uitem"><img src="images/${P[id].img}" alt=""><div><strong>${P[id].b} ${P[id].t}</strong><small>${money(P[id].p)}</small></div><span></span></div>`).join('') +
+    $('#quizRes').innerHTML = rec.map(id => `<div class="uitem"><img src="${IMG}${P[id].img}" alt=""><div><strong>${P[id].b} ${P[id].t}</strong><small>${money(P[id].p)}</small></div><span></span></div>`).join('') +
       `<p class="muted">Stack total <s>${money(total)}</s> <b style="color:var(--ink)">${money(total * .9)}</b> with 10% bundle savings</p>`;
     step(2);
   }));
