@@ -158,6 +158,12 @@
   }
   $$('[data-bsopt]').forEach(b => b.addEventListener('click', () => setOpt(+b.dataset.bsopt)));
   setOpt(new URLSearchParams(location.search).get('bs') === '2' ? 2 : 1);
+  function setCoachOpt(n) {
+    $$('[data-copt]').forEach(b => { const on = b.dataset.copt === String(n); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+    $('#cOpt1').hidden = n !== 1; $('#cOpt2').hidden = n !== 2;
+  }
+  $$('[data-copt]').forEach(b => b.addEventListener('click', () => setCoachOpt(+b.dataset.copt)));
+  setCoachOpt(new URLSearchParams(location.search).get('coach') === '2' ? 2 : 1);
 
   /* favourites */
   document.addEventListener('click', e => {
