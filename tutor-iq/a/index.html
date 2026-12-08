@@ -1,353 +1,606 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" class="js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TutorIQ · Helping every child find their light</title>
-<meta name="description" content="TutorIQ matches your child with a vetted tutor who fits how they learn, then keeps you in the loop after every lesson.">
+<meta name="description" content="Vetted, SEN-friendly tutors matched to how your child learns. Pay only after you approve each lesson.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF6EE">
+<script>
+  // Hide animated content only while JS is running; failsafe shows everything after 2.5s.
+  (function(d){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.remove('js'); return; }
+    setTimeout(function(){ d.classList.remove('js'); }, 2500); })(document.documentElement);
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=900&q=72&auto=format&fit=crop" imagesrcset="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=600&q=72&auto=format&fit=crop 600w, https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=900&q=72&auto=format&fit=crop 900w, https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1200&q=72&auto=format&fit=crop 1200w" imagesizes="(max-width: 900px) 80vw, 34vw">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,50;1,9..144,300..600,50&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
 
-<header class="nav" id="top">
-  <div class="wrap nav__inner">
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <div class="nav__inner">
     <a class="logo" href="index.html" aria-label="TutorIQ home">
-      <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#14213D"/><circle cx="16" cy="16" r="6.5" fill="#F2A33A"/><g stroke="#F2A33A" stroke-width="2" stroke-linecap="round"><path d="M16 4.5v3M16 24.5v3M4.5 16h3M24.5 16h3M7.9 7.9l2.1 2.1M22 22l2.1 2.1M7.9 24.1l2.1-2.1M22 10l2.1-2.1"/></g></svg>
-      <span>Tutor<b>IQ</b></span>
+      <svg class="logo__mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#14213D"/><circle cx="20" cy="22" r="7" fill="#F2A33A"/><path d="M8 26h24" stroke="#FBF6EE" stroke-width="2.2" stroke-linecap="round"/><g stroke="#F2A33A" stroke-width="2" stroke-linecap="round"><path d="M20 8.5v3.2M11.2 12.4l2.2 2.2M28.8 12.4l-2.2 2.2"/></g></svg>
+      <span class="logo__word">Tutor<em>IQ</em></span>
     </a>
     <nav class="nav__links" id="menu" aria-label="Main">
-      <a href="#parents">For Parents</a>
-      <a href="#tutors">For Tutors</a>
       <a href="#how">How it works</a>
+      <a href="#why">Why TutorIQ</a>
       <a href="#safety">Safeguarding</a>
+      <a href="#tutors">For tutors</a>
       <a href="#faq">FAQs</a>
       <a class="nav__login" href="#">Log in</a>
-      <a class="btn btn--primary nav__cta" href="#search">Find a tutor</a>
     </nav>
-    <button class="nav__toggle" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
+    <a class="btn btn--primary btn--sm nav__cta magnetic" href="#finder"><span>Find a tutor</span></a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
   </div>
 </header>
 
 <main id="main">
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="glow glow--1" aria-hidden="true"></div>
-    <div class="glow glow--2" aria-hidden="true"></div>
-    <div class="wrap hero__grid">
-      <div class="hero__copy reveal">
-        <p class="eyebrow">Tutoring for every kind of learner</p>
-        <h1>Helping every child find their <em>light</em>.</h1>
-        <p class="lede">TutorIQ matches your child with a vetted tutor who fits the way they learn, then keeps you in the loop after every lesson.</p>
-        <div class="hero__ctas">
-          <a class="btn btn--primary btn--lg" href="#search">Find a tutor</a>
-          <a class="btn btn--ghost btn--lg" href="#tutors">Become a tutor</a>
-        </div>
-        <form class="search" id="search" onsubmit="return false">
-          <label><span>Subject</span>
-            <select><option>Maths</option><option>English</option><option>Science</option><option>11+</option><option>Languages</option><option>Life skills</option></select>
-          </label>
-          <label><span>Year group</span>
-            <select><option>Year 1–6</option><option>Year 7–9</option><option>GCSE</option><option>A-level</option></select>
-          </label>
-          <label><span>Extra support</span>
-            <select><option>None needed</option><option>ADHD</option><option>Autism</option><option>Dyslexia</option><option>Anxiety</option></select>
-          </label>
-          <button class="btn btn--primary" type="submit">Show tutors</button>
-        </form>
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="hero__mesh" aria-hidden="true"></div>
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <p class="pill pill--glass" data-hero><span class="dot"></span>Vetted tutors · SEN-friendly · Online lessons</p>
+      <h1 class="display hero__title" aria-label="Helping every child find their light.">
+        <span class="line"><span>Helping every</span></span>
+        <span class="line"><span>child find</span></span>
+        <span class="line"><span>their <em>light.</em></span></span>
+      </h1>
+      <p class="hero__sub" data-hero>Tutors matched to how your child learns, not just what they're studying. And you only pay once you've approved each lesson.</p>
+      <div class="hero__ctas" data-hero>
+        <a class="btn btn--primary btn--lg magnetic" href="#finder" data-focus-finder><span>Find my tutor</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+        <a class="btn btn--text" href="#tutors">Become a tutor <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
       </div>
-
-      <div class="hero__art reveal" aria-hidden="true">
-        <div class="sun"></div>
-        <div class="float card-match">
-          <div class="avatar avatar--amber">AK</div>
-          <div>
-            <p class="t-strong">Amira K. · Maths tutor</p>
-            <p class="t-muted">GCSE · 6 years teaching</p>
-            <ul class="why">
-              <li>Calm with exam nerves</li>
-              <li>Dyslexia-trained</li>
-              <li>Free on Tuesday evenings</li>
-            </ul>
-          </div>
-          <span class="pill pill--match">Great match</span>
-        </div>
-        <div class="float card-note">
-          <p class="t-label">After today's lesson</p>
-          <p>Leo nailed simultaneous equations and asked for harder questions. Homework set for Thursday.</p>
-        </div>
-        <div class="float card-mood">
-          <span>How did today feel?</span>
-          <span class="moods"><i>😟</i><i>🙂</i><i class="on">😄</i></span>
-        </div>
-      </div>
-    </div>
-
-    <div class="wrap">
-      <ul class="trust">
-        <li><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Enhanced DBS-checked tutors</li>
-        <li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></svg>ID and qualifications verified</li>
-        <li><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Payment held until you approve the lesson</li>
-        <li><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z"/></svg>Tutors trained in SEN support</li>
+      <ul class="assure" data-hero>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7"/></svg>Pay only after you approve each lesson</li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7"/></svg>Enhanced DBS-checked tutors</li>
+        <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7"/></svg>Cancel anytime</li>
       </ul>
     </div>
-  </section>
 
-  <!-- WHO IT'S FOR -->
-  <section class="section" id="parents">
-    <div class="wrap">
-      <div class="head reveal">
-        <p class="eyebrow">One place for everyone</p>
-        <h2>Built for the whole learning circle</h2>
+    <div class="hero__stage">
+      <figure class="hero__photo" data-hero-photo>
+        <img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=900&q=72&auto=format&fit=crop"
+             srcset="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=600&q=72&auto=format&fit=crop 600w, https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=900&q=72&auto=format&fit=crop 900w, https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=1200&q=72&auto=format&fit=crop 1200w"
+             sizes="(max-width: 900px) 80vw, 34vw" width="900" height="1200" alt="A young girl looking up with a big, curious smile" fetchpriority="high">
+      </figure>
+      <div class="chip-float chip-float--dbs" aria-hidden="true">
+        <span class="chip-float__icon"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 9.2-8 10.8-4.6-1.6-8-5.8-8-10.8v-6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
+        <span><b>Enhanced DBS</b><small>Checked before every first lesson</small></span>
       </div>
-      <div class="cards3">
-        <article class="who reveal">
-          <div class="who__icon who__icon--navy"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2 1-3.6 2-4.2"/></svg></div>
-          <h3>Parents</h3>
-          <p>See every lesson, every note and every step forward. Book, message and pay in one calm place.</p>
-          <a class="link" href="#how">How it works for parents →</a>
-        </article>
-        <article class="who reveal">
-          <div class="who__icon who__icon--amber"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/></svg></div>
-          <h3>Students</h3>
-          <p>Lessons that feel like yours. Set goals, keep your streak going and earn badges as you grow.</p>
-          <a class="link" href="#how">What students get →</a>
-        </article>
-        <article class="who reveal" id="tutors-card">
-          <div class="who__icon who__icon--sky"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg></div>
-          <h3>Tutors</h3>
-          <p>Meet students you are a great fit for, plan your week your way and get paid on time, every time.</p>
-          <a class="link" href="#tutors">Teach with TutorIQ →</a>
-        </article>
+
+      <!-- Interactive finder -->
+      <form class="finder" id="finder" aria-labelledby="finder-title" novalidate>
+        <div class="finder__head">
+          <p class="finder__kicker">Find my tutor <span>· takes 30 seconds</span></p>
+          <ol class="finder__progress" aria-hidden="true"><li class="is-on"></li><li></li><li></li></ol>
+        </div>
+
+        <fieldset class="finder__step is-active" data-step="1">
+          <legend id="finder-title" class="finder__q">What would they like help with?</legend>
+          <div class="chips" role="group">
+            <label><input type="radio" name="subject" value="Maths"><span>Maths</span></label>
+            <label><input type="radio" name="subject" value="English"><span>English</span></label>
+            <label><input type="radio" name="subject" value="Science"><span>Science</span></label>
+            <label><input type="radio" name="subject" value="11+"><span>11+</span></label>
+            <label><input type="radio" name="subject" value="Languages"><span>Languages</span></label>
+            <label><input type="radio" name="subject" value="Life skills"><span>Life skills</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="finder__step" data-step="2">
+          <legend class="finder__q">Which year are they in?</legend>
+          <div class="chips" role="group">
+            <label><input type="radio" name="year" value="Years 1–2"><span>Years 1–2</span></label>
+            <label><input type="radio" name="year" value="Years 3–6"><span>Years 3–6</span></label>
+            <label><input type="radio" name="year" value="Years 7–9"><span>Years 7–9</span></label>
+            <label><input type="radio" name="year" value="GCSE"><span>GCSE</span></label>
+            <label><input type="radio" name="year" value="A-level"><span>A-level</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="finder__step" data-step="3">
+          <legend class="finder__q">Anything that helps us match well?</legend>
+          <div class="chips" role="group">
+            <label><input type="checkbox" name="need" value="ADHD"><span>ADHD</span></label>
+            <label><input type="checkbox" name="need" value="Autism"><span>Autism</span></label>
+            <label><input type="checkbox" name="need" value="Dyslexia"><span>Dyslexia</span></label>
+            <label><input type="checkbox" name="need" value="Anxiety"><span>Anxiety</span></label>
+            <label><input type="checkbox" name="need" value="Exam nerves"><span>Exam nerves</span></label>
+            <label><input type="checkbox" name="need" value="none"><span>Nothing extra</span></label>
+          </div>
+          <button class="btn btn--primary btn--block" type="submit"><span>Show my matches</span></button>
+        </fieldset>
+
+        <div class="finder__step finder__result" data-step="4" aria-live="polite">
+          <p class="finder__q">Here's who could be a great fit</p>
+          <ul class="matches" id="matches"></ul>
+          <a class="btn btn--primary btn--block magnetic" href="#"><span>See my matches</span></a>
+          <p class="finder__note">Sample matches for this preview</p>
+        </div>
+
+        <div class="finder__nav">
+          <button type="button" class="finder__back" hidden>← Back</button>
+          <p class="finder__assure"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V7a3 3 0 016 0v2"/></svg>No card needed to see matches</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Trust marquee -->
+  <div class="marquee" aria-label="Why parents trust TutorIQ">
+    <div class="marquee__track">
+      <ul>
+        <li><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 9.2-8 10.8-4.6-1.6-8-5.8-8-10.8v-6l8-3z"/></svg>Enhanced DBS-checked tutors</li>
+        <li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></svg>ID and selfie verified</li>
+        <li><svg viewBox="0 0 24 24"><path d="M3 8l9-4.5L21 8l-9 4.5z"/><path d="M7 10.5V15c0 1.5 2.2 2.8 5 2.8s5-1.3 5-2.8v-4.5"/></svg>Qualifications checked</li>
+        <li><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Pay only after you approve each lesson</li>
+        <li><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z"/></svg>Tutors trained in SEN support</li>
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Cancel anytime</li>
+      </ul>
+      <ul aria-hidden="true">
+        <li><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 9.2-8 10.8-4.6-1.6-8-5.8-8-10.8v-6l8-3z"/></svg>Enhanced DBS-checked tutors</li>
+        <li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></svg>ID and selfie verified</li>
+        <li><svg viewBox="0 0 24 24"><path d="M3 8l9-4.5L21 8l-9 4.5z"/><path d="M7 10.5V15c0 1.5 2.2 2.8 5 2.8s5-1.3 5-2.8v-4.5"/></svg>Qualifications checked</li>
+        <li><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Pay only after you approve each lesson</li>
+        <li><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z"/></svg>Tutors trained in SEN support</li>
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Cancel anytime</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EMPATHY ============ -->
+<section class="empathy section" id="parents">
+  <div class="container empathy__grid">
+    <div class="empathy__head">
+      <p class="eyebrow" data-reveal>For parents</p>
+      <h2 class="display display--xl" data-reveal>Every child learns <em>differently.</em></h2>
+      <p class="lead" data-reveal>Some need calm. Some need a challenge. Some need someone who simply gets them. We start with your child, then find the tutor.</p>
+    </div>
+    <div class="empathy__collage" aria-hidden="true">
+      <figure class="ph ph--a" data-parallax="-8"><img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?w=700&q=70&auto=format&fit=crop" width="700" height="860" alt="" loading="lazy"></figure>
+      <figure class="ph ph--b" data-parallax="10"><img src="https://images.unsplash.com/photo-1596495578065-6e0763fa1178?w=600&q=70&auto=format&fit=crop" width="600" height="600" alt="" loading="lazy"></figure>
+      <div class="note-card glass" data-parallax="16">
+        <p class="micro">After Tuesday's lesson</p>
+        <p>Leo cracked fractions and asked for harder ones. Homework set for Thursday.</p>
       </div>
     </div>
-  </section>
+    <ol class="pains">
+      <li data-reveal>
+        <span class="pains__n">01</span>
+        <h3>“We tried a tutor. It just didn't click.”</h3>
+        <p>We match on personality and learning style too, so the first lesson feels like the right one.</p>
+      </li>
+      <li data-reveal>
+        <span class="pains__n">02</span>
+        <h3>“I never really know how it's going.”</h3>
+        <p>Notes after every lesson, homework in one place and progress you can actually see.</p>
+      </li>
+      <li data-reveal>
+        <span class="pains__n">03</span>
+        <h3>“They need someone who understands.”</h3>
+        <p>Filter for tutors trained in ADHD, autism, dyslexia and anxiety support.</p>
+      </li>
+    </ol>
+  </div>
+</section>
 
-  <!-- HOW IT WORKS -->
-  <section class="section section--tint" id="how">
-    <div class="wrap">
-      <div class="head reveal">
-        <p class="eyebrow">How it works</p>
-        <h2>From first hello to real progress</h2>
-      </div>
-      <ol class="steps">
-        <li class="reveal"><span class="steps__n">1</span><h3>Tell us about your child</h3><p>Subjects, year group, how they like to learn and any extra support they need.</p></li>
-        <li class="reveal"><span class="steps__n">2</span><h3>Meet your matches</h3><p>A short list of tutors, each with clear reasons why they suit your child.</p></li>
-        <li class="reveal"><span class="steps__n">3</span><h3>Book and learn</h3><p>Pick a time that works. Lessons happen online, from the comfort of home.</p></li>
-        <li class="reveal"><span class="steps__n">4</span><h3>Approve and track</h3><p>Approve each lesson, then see notes, homework and progress as it builds.</p></li>
+<!-- ============ HOW IT WORKS (sticky story) ============ -->
+<section class="how section section--tint" id="how">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal>How it works</p>
+      <h2 class="display display--lg" data-reveal>From first hello <br>to <em>real progress.</em></h2>
+    </div>
+    <div class="story">
+      <ol class="story__steps">
+        <li class="story__step is-active" data-index="0">
+          <span class="story__n">01</span>
+          <h3>Tell us about your child</h3>
+          <p>Subjects, year group, how they like to learn and any extra support they need. It takes about two minutes.</p>
+          <div class="story__shot" aria-hidden="true"></div>
+        </li>
+        <li class="story__step" data-index="1">
+          <span class="story__n">02</span>
+          <h3>Meet your matches</h3>
+          <p>A short list of vetted tutors, each with clear reasons why they suit your child.</p>
+          <div class="story__shot" aria-hidden="true"></div>
+        </li>
+        <li class="story__step" data-index="2">
+          <span class="story__n">03</span>
+          <h3>Book and learn</h3>
+          <p>Pick a time that works for your family. Lessons happen online, from the comfort of home.</p>
+          <div class="story__shot" aria-hidden="true"></div>
+        </li>
+        <li class="story__step" data-index="3">
+          <span class="story__n">04</span>
+          <h3>Approve and track</h3>
+          <p>Approve each lesson before payment is released, then watch notes, homework and progress build.</p>
+          <div class="story__shot" aria-hidden="true"></div>
+        </li>
       </ol>
-    </div>
-  </section>
 
-  <!-- DIFFERENT -->
-  <section class="section">
-    <div class="wrap">
-      <div class="head reveal">
-        <p class="eyebrow">Why TutorIQ</p>
-        <h2>Tutoring that sees the whole child</h2>
-        <p class="sub">Grades matter. So does confidence, calm and feeling understood.</p>
+      <div class="story__device" aria-hidden="true">
+        <div class="phone">
+          <div class="phone__notch"></div>
+          <div class="phone__screen">
+            <!-- Screen 1 -->
+            <div class="screen is-active" data-screen="0">
+              <p class="screen__title">About Leo</p>
+              <p class="screen__label">Subject</p>
+              <div class="s-chips"><span class="on">Maths</span><span>English</span><span>Science</span></div>
+              <p class="screen__label">Year group</p>
+              <div class="s-chips"><span>Year 7</span><span class="on">Year 8</span><span>Year 9</span></div>
+              <p class="screen__label">How does Leo learn best?</p>
+              <div class="s-chips"><span class="on">Visual</span><span class="on">Short bursts</span><span>Lots of practice</span></div>
+              <p class="screen__label">Extra support</p>
+              <div class="s-chips"><span class="on">ADHD</span><span>Dyslexia</span></div>
+              <span class="s-btn">Find matches</span>
+            </div>
+            <!-- Screen 2 -->
+            <div class="screen" data-screen="1">
+              <p class="screen__title">Leo's matches</p>
+              <div class="s-match">
+                <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=120&h=120&q=70&auto=format&fit=crop&crop=faces" width="40" height="40" alt="" loading="lazy">
+                <div><b>Amira K.</b><small>Maths · ADHD-trained</small><em>Keeps lessons short and visual</em></div>
+              </div>
+              <div class="s-match">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&h=120&q=70&auto=format&fit=crop&crop=faces" width="40" height="40" alt="" loading="lazy">
+                <div><b>Daniel O.</b><small>Maths · KS3 specialist</small><em>Brilliant at building confidence</em></div>
+              </div>
+              <div class="s-match">
+                <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=120&h=120&q=70&auto=format&fit=crop&crop=faces" width="40" height="40" alt="" loading="lazy">
+                <div><b>Grace N.</b><small>Maths · SEN experience</small><em>Free on weekday evenings</em></div>
+              </div>
+            </div>
+            <!-- Screen 3 -->
+            <div class="screen" data-screen="2">
+              <p class="screen__title">Book with Amira</p>
+              <div class="s-cal">
+                <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                <i>7</i><i class="on">8</i><i>9</i><i>10</i><i>11</i><i>12</i><i>13</i>
+              </div>
+              <p class="screen__label">Tuesday 8 December</p>
+              <div class="s-slots"><span>4:00 pm</span><span class="on">5:00 pm</span><span>6:30 pm</span></div>
+              <div class="s-confirm"><b>Lesson booked</b><small>Join link ready in your account</small></div>
+            </div>
+            <!-- Screen 4 -->
+            <div class="screen" data-screen="3">
+              <p class="screen__title">Tuesday's lesson</p>
+              <div class="s-note"><small>Tutor notes</small>Leo nailed simultaneous equations and asked for harder questions.</div>
+              <div class="s-prog"><small>Algebra</small><span><i style="--w:78%"></i></span></div>
+              <div class="s-prog"><small>Confidence</small><span><i style="--w:64%"></i></span></div>
+              <span class="s-btn s-btn--amber">Approve and release payment</span>
+            </div>
+          </div>
+        </div>
+        <div class="story__glow"></div>
       </div>
-      <div class="cards4">
-        <article class="feat reveal">
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY / BENTO ============ -->
+<section class="why section" id="why">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Why TutorIQ</p>
+        <h2 class="display display--lg" data-reveal>Tutoring that sees <br>the <em>whole child.</em></h2>
+      </div>
+      <p class="lead" data-reveal>Grades matter. So does confidence, calm and feeling understood. That's what we're built around.</p>
+    </div>
+
+    <div class="bento">
+      <article class="tile tile--sen" data-reveal data-tilt>
+        <div class="tile__body">
           <h3>SEN support, built in</h3>
           <p>Tutors trained for ADHD, autism, dyslexia and more, with lesson styles that adapt to your child.</p>
-        </article>
-        <article class="feat reveal">
+        </div>
+        <div class="tile__chips" aria-hidden="true">
+          <span>ADHD</span><span>Autism</span><span>Dyslexia</span><span>Dyscalculia</span><span>Anxiety</span><span>Speech &amp; language</span>
+        </div>
+      </article>
+
+      <article class="tile tile--progress" data-reveal data-tilt>
+        <div class="tile__body">
           <h3>Progress you can see</h3>
           <p>Notes after every lesson, homework in one place and a clear picture of how things are going.</p>
-        </article>
-        <article class="feat reveal">
-          <span class="soon">Coming soon</span>
+        </div>
+        <svg class="tile__chart" viewBox="0 0 320 120" aria-hidden="true">
+          <defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F2A33A" stop-opacity=".35"/><stop offset="1" stop-color="#F2A33A" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0 100 C40 96 60 84 90 80 S150 70 180 54 S250 34 320 14 V120 H0z" fill="url(#g1)"/>
+          <path class="draw" d="M0 100 C40 96 60 84 90 80 S150 70 180 54 S250 34 320 14" fill="none" stroke="#D9822B" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="320" cy="14" r="6" fill="#14213D" stroke="#FBF6EE" stroke-width="3"/>
+        </svg>
+      </article>
+
+      <article class="tile tile--match" data-reveal data-tilt>
+        <span class="soon">Coming soon</span>
+        <div class="tile__body">
           <h3>Smart matching</h3>
           <p>We'll suggest tutors and tell you exactly why each one fits, in plain words.</p>
-        </article>
-        <article class="feat reveal">
-          <span class="soon">Coming soon</span>
+        </div>
+        <ul class="reasons" aria-hidden="true">
+          <li>Calm with exam nerves</li>
+          <li>Dyslexia-trained</li>
+          <li>Free on Tuesday evenings</li>
+        </ul>
+      </article>
+
+      <article class="tile tile--summary" data-reveal data-tilt>
+        <span class="soon soon--light">Coming soon</span>
+        <div class="tile__body">
           <h3>Lesson summaries</h3>
           <p>A short, friendly recap of each lesson, ready for you before dinner.</p>
-        </article>
-      </div>
+        </div>
+        <div class="summary" aria-hidden="true">
+          <p><b>Today in 20 seconds</b></p>
+          <p>Worked through fractions → decimals. Leo explained his method out loud for the first time. 🎉</p>
+        </div>
+      </article>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- SUBJECTS -->
-  <section class="section section--tint">
-    <div class="wrap subjects">
-      <div class="head head--left reveal">
-        <p class="eyebrow">Subjects and support</p>
-        <h2>From times tables to life skills</h2>
-        <p class="sub">Academic subjects, specialist support and the skills school doesn't always teach.</p>
-        <a class="btn btn--primary" href="#search">Find a tutor</a>
-      </div>
-      <div class="chips reveal">
-        <div><h3>Academic</h3><p><span>Maths</span><span>English</span><span>Science</span><span>11+</span><span>GCSE</span><span>A-level</span><span>Languages</span><span>Computing</span></p></div>
-        <div><h3>Specialist support</h3><p><span>ADHD</span><span>Autism</span><span>Dyslexia</span><span>Dyscalculia</span><span>Anxiety</span></p></div>
-        <div><h3>Life skills</h3><p><span>Study habits</span><span>Confidence</span><span>Money basics</span><span>Organisation</span><span>Public speaking</span></p></div>
-      </div>
+<!-- ============ DASHBOARD SHOWCASE ============ -->
+<section class="showcase section section--navy">
+  <div class="showcase__glow" aria-hidden="true"></div>
+  <div class="container">
+    <div class="section-head section-head--center">
+      <p class="eyebrow eyebrow--light" data-reveal>Your parent dashboard</p>
+      <h2 class="display display--lg" data-reveal>Everything in one <em>calm</em> view.</h2>
+      <p class="lead lead--light" data-reveal>Lessons, notes, messages and payments, without the chasing.</p>
     </div>
-  </section>
 
-  <!-- PRODUCT PEEK -->
-  <section class="section">
-    <div class="wrap peek">
-      <div class="head head--left reveal">
-        <p class="eyebrow">Your parent dashboard</p>
-        <h2>Everything in one calm view</h2>
-        <ul class="ticks">
-          <li>Upcoming lessons and your calendar</li>
-          <li>Notes, homework and progress</li>
-          <li>Messages with your tutor</li>
-          <li>Payments you approve, lesson by lesson</li>
-        </ul>
-      </div>
-      <div class="dash reveal" aria-label="Example parent dashboard">
-        <div class="dash__bar"><i></i><i></i><i></i></div>
+    <div class="dash-wrap" data-reveal>
+      <div class="dash" aria-label="Example parent dashboard" role="img">
+        <div class="dash__bar"><i></i><i></i><i></i><span>TutorIQ · Parent dashboard</span></div>
         <div class="dash__body">
           <aside class="dash__side">
-            <b class="logo-sm">Tutor<b>IQ</b></b>
-            <span class="on">Home</span><span>Calendar</span><span>Progress</span><span>Messages</span><span>Payments</span>
+            <b class="dash__logo">Tutor<em>IQ</em></b>
+            <span class="on">Home</span><span>Calendar</span><span>Find a tutor</span><span>Progress</span><span>Messages</span><span>Payments</span>
           </aside>
           <div class="dash__main">
-            <p class="dash__hi">Good afternoon, Sarah</p>
+            <div class="dash__top">
+              <div><p class="micro">Tuesday 8 December</p><p class="dash__hi">Good afternoon, Sarah</p></div>
+              <span class="dash__kid"><img src="https://images.unsplash.com/photo-1529390079861-591de354faf5?w=80&h=80&q=60&auto=format&fit=crop&crop=faces" width="28" height="28" alt="" loading="lazy">Leo · Year 8</span>
+            </div>
             <div class="dash__grid">
-              <div class="tile tile--next">
-                <p class="t-label">Next lesson</p>
-                <p class="t-strong">Maths with Amira</p>
-                <p class="t-muted">Tuesday · 5:00 pm</p>
-                <span class="pill">Join link ready</span>
+              <div class="d-card d-card--next">
+                <p class="micro">Next lesson</p>
+                <p class="d-big">Maths with Amira</p>
+                <p class="d-muted">Today · 5:00 pm · 60 min</p>
+                <span class="d-btn">Join lesson</span>
               </div>
-              <div class="tile">
-                <p class="t-label">Leo's progress</p>
-                <div class="bar"><span style="--w:78%"></span></div><p class="t-muted">Algebra · 78%</p>
-                <div class="bar"><span style="--w:54%"></span></div><p class="t-muted">Geometry · 54%</p>
+              <div class="d-card d-card--chart">
+                <p class="micro">Progress this term</p>
+                <svg viewBox="0 0 260 90" aria-hidden="true"><path d="M0 80 L40 70 L80 72 L120 52 L160 46 L200 30 L260 18" fill="none" stroke="#D9822B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g fill="#14213D"><circle cx="120" cy="52" r="3.5"/><circle cx="200" cy="30" r="3.5"/><circle cx="260" cy="18" r="4.5"/></g></svg>
+                <p class="d-muted">Algebra · Geometry · Problem solving</p>
               </div>
-              <div class="tile tile--wide">
-                <p class="t-label">Approve last lesson</p>
-                <p>Thursday · Maths · 60 min</p>
-                <span class="pill pill--amber">Approve and release payment</span>
+              <div class="d-card d-card--hw">
+                <p class="micro">Homework</p>
+                <p class="d-row"><span class="tick on"></span>Fractions worksheet</p>
+                <p class="d-row"><span class="tick on"></span>Times tables quiz</p>
+                <p class="d-row"><span class="tick"></span>Equations practice · due Thu</p>
+              </div>
+              <div class="d-card d-card--msg">
+                <p class="micro">Messages</p>
+                <div class="d-msg"><img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80&h=80&q=60&auto=format&fit=crop&crop=faces" width="28" height="28" alt="" loading="lazy"><p><b>Amira</b> Leo was brilliant today! I've added some extra challenge questions.</p></div>
+              </div>
+              <div class="d-card d-card--approve">
+                <div><p class="micro">Waiting for you</p><p class="d-big">Approve Thursday's lesson</p><p class="d-muted">Maths · 60 min · payment held safely</p></div>
+                <span class="d-btn d-btn--amber">Approve and release</span>
               </div>
             </div>
           </div>
         </div>
       </div>
+      <div class="callout callout--1" aria-hidden="true"><span></span>Approve each lesson before payment is released</div>
+      <div class="callout callout--2" aria-hidden="true"><span></span>Notes after every lesson</div>
+      <div class="callout callout--3" aria-hidden="true"><span></span>Message tutors safely in-app</div>
     </div>
-  </section>
+    <ul class="showcase__list">
+      <li>Approve each lesson before payment is released</li>
+      <li>Notes after every lesson</li>
+      <li>Message tutors safely in-app</li>
+    </ul>
+  </div>
+</section>
 
-  <!-- SAFEGUARDING -->
-  <section class="section section--navy" id="safety">
-    <div class="glow glow--3" aria-hidden="true"></div>
-    <div class="wrap">
-      <div class="head reveal">
-        <p class="eyebrow eyebrow--amber">Safeguarding</p>
-        <h2>Safe hands, every single lesson</h2>
-        <p class="sub">We check every tutor before they meet a child, and we keep checking.</p>
-      </div>
-      <div class="safe">
-        <div class="reveal"><h3>Enhanced DBS</h3><p>Every tutor holds a current enhanced DBS check.</p></div>
-        <div class="reveal"><h3>ID and selfie check</h3><p>We confirm each tutor is who they say they are.</p></div>
-        <div class="reveal"><h3>Qualifications verified</h3><p>Degrees and teaching certificates are checked by our team.</p></div>
-        <div class="reveal"><h3>Payment held</h3><p>Your money is only released once you approve the lesson.</p></div>
-        <div class="reveal"><span class="soon soon--dark">Coming soon</span><h3>Recorded lessons</h3><p>Lessons in a safe, recorded classroom you can look back on.</p></div>
-        <div class="reveal"><span class="soon soon--dark">Coming soon</span><h3>Wellbeing check-ins</h3><p>A quick mood check after lessons so nothing gets missed.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- QUOTES -->
-  <section class="section">
-    <div class="wrap">
-      <div class="head reveal">
-        <p class="eyebrow">Kind words</p>
-        <h2>What families say</h2>
-        <p class="note">Placeholder quotes for layout only. Real parent quotes to come.</p>
-      </div>
-      <div class="cards3">
-        <figure class="quote reveal"><blockquote>“She actually looks forward to Maths now. I never thought I'd say that.”</blockquote><figcaption>Parent of a Year 8 student</figcaption></figure>
-        <figure class="quote reveal"><blockquote>“Our tutor understood his ADHD from day one. The notes after each lesson are gold.”</blockquote><figcaption>Parent of a Year 5 student</figcaption></figure>
-        <figure class="quote reveal"><blockquote>“Knowing I approve each lesson before paying gave me real peace of mind.”</blockquote><figcaption>Parent of a GCSE student</figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- TUTORS -->
-  <section class="section section--tint" id="tutors">
-    <div class="wrap tutorband reveal">
-      <div>
-        <p class="eyebrow">For tutors</p>
-        <h2>Teach the students you're best for</h2>
-        <ul class="ticks">
-          <li>Get matched with students who suit your style</li>
-          <li>Set your own availability</li>
-          <li>Secure, on-time payouts</li>
-          <li>Free training in the TutorIQ Academy</li>
+<!-- ============ SAFEGUARDING ============ -->
+<section class="safety section" id="safety">
+  <div class="container safety__grid">
+    <div class="safety__head">
+      <p class="eyebrow" data-reveal>Safeguarding</p>
+      <h2 class="display display--lg" data-reveal>Safe hands, <em>every</em> single lesson.</h2>
+      <p class="lead" data-reveal>Every tutor is checked before they meet your child, and we keep checking. No exceptions.</p>
+      <div class="verify glass" data-reveal data-tilt>
+        <div class="verify__top">
+          <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=160&h=160&q=70&auto=format&fit=crop&crop=faces" width="56" height="56" alt="" loading="lazy">
+          <div><b>Amira K.</b><small>Maths tutor</small></div>
+          <span class="verify__badge">Verified</span>
+        </div>
+        <ul>
+          <li><span class="tick on"></span>Enhanced DBS</li>
+          <li><span class="tick on"></span>ID and selfie check</li>
+          <li><span class="tick on"></span>Qualifications verified</li>
         </ul>
-        <a class="btn btn--primary btn--lg" href="#">Apply to tutor</a>
-      </div>
-      <div class="tutorband__art" aria-hidden="true">
-        <div class="float card-pay">
-          <p class="t-label">This week</p>
-          <p class="big">£420.00</p>
-          <p class="t-muted">7 lessons approved · paid Friday</p>
-        </div>
-        <div class="float card-cal">
-          <p class="t-label">Tuesday</p>
-          <p><b>4:00</b> Year 6 · English</p>
-          <p><b>5:00</b> GCSE · Maths</p>
-          <p><b>6:30</b> 11+ · Reasoning</p>
-        </div>
       </div>
     </div>
-  </section>
+    <ol class="checks">
+      <li data-reveal><span class="checks__n">01</span><div><h3>Enhanced DBS</h3><p>Every tutor holds a current enhanced DBS check.</p></div></li>
+      <li data-reveal><span class="checks__n">02</span><div><h3>ID and selfie check</h3><p>We confirm each tutor is who they say they are.</p></div></li>
+      <li data-reveal><span class="checks__n">03</span><div><h3>Qualifications verified</h3><p>Degrees and teaching certificates are checked by our team.</p></div></li>
+      <li data-reveal><span class="checks__n">04</span><div><h3>Payment held</h3><p>Your money is only released once you approve the lesson.</p></div></li>
+      <li data-reveal><span class="checks__n">05</span><div><h3>Recorded lessons <span class="soon soon--inline">Coming soon</span></h3><p>Lessons in a safe, recorded classroom you can look back on.</p></div></li>
+      <li data-reveal><span class="checks__n">06</span><div><h3>Wellbeing check-ins <span class="soon soon--inline">Coming soon</span></h3><p>A quick mood check after lessons so nothing gets missed.</p></div></li>
+    </ol>
+  </div>
+</section>
 
-  <!-- FAQ -->
-  <section class="section" id="faq">
-    <div class="wrap narrow">
-      <div class="head reveal">
-        <p class="eyebrow">FAQs</p>
-        <h2>Good questions</h2>
-      </div>
-      <div class="faq reveal">
-        <details><summary>How are tutors checked?</summary><p>Every tutor completes an ID and selfie check, uploads an enhanced DBS certificate and shares their qualifications. Our team reviews everything before a tutor can be booked.</p></details>
-        <details><summary>How does payment work?</summary><p>You pay when you book, but the money is held safely. It's only released to the tutor once you approve the lesson.</p></details>
-        <details><summary>Do you support children with SEN?</summary><p>Yes. You can tell us about ADHD, autism, dyslexia or any other need, and we'll show you tutors with the right experience.</p></details>
-        <details><summary>Where do lessons happen?</summary><p>Online, from home. Your child joins with one tap from their TutorIQ account.</p></details>
-      </div>
+<!-- ============ COMPARISON ============ -->
+<section class="compare section section--tint">
+  <div class="container container--narrow">
+    <div class="section-head section-head--center">
+      <p class="eyebrow" data-reveal>The difference</p>
+      <h2 class="display display--lg" data-reveal>Not just another <em>tutor list.</em></h2>
     </div>
-  </section>
+    <div class="table-wrap" data-reveal>
+      <table class="table">
+        <caption class="sr-only">TutorIQ compared with typical tutoring sites</caption>
+        <thead>
+          <tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col" class="is-us"><span class="table__logo">Tutor<em>IQ</em></span></th><th scope="col">Typical tutoring sites</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Enhanced DBS check for every tutor</th><td class="is-us"><span class="yes" aria-label="Yes"></span></td><td><span class="meh">Varies</span></td></tr>
+          <tr><th scope="row">Pay only after you approve the lesson</th><td class="is-us"><span class="yes" aria-label="Yes"></span></td><td><span class="meh">Often upfront</span></td></tr>
+          <tr><th scope="row">Filter for SEN-trained tutors</th><td class="is-us"><span class="yes" aria-label="Yes"></span></td><td><span class="meh">Rarely</span></td></tr>
+          <tr><th scope="row">Notes and progress after every lesson</th><td class="is-us"><span class="yes" aria-label="Yes"></span></td><td><span class="meh">Varies</span></td></tr>
+          <tr><th scope="row">Matches explained in plain words</th><td class="is-us"><span class="soon soon--inline">Coming soon</span></td><td><span class="no" aria-label="No"></span></td></tr>
+          <tr><th scope="row">Cancel anytime</th><td class="is-us"><span class="yes" aria-label="Yes"></span></td><td><span class="meh">Sometimes</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="compare__cta" data-reveal>
+      <a class="btn btn--primary btn--lg magnetic" href="#finder" data-focus-finder><span>Find my tutor</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+      <p class="assure-inline">Pay only after you approve each lesson</p>
+    </div>
+  </div>
+</section>
 
-  <!-- FINAL CTA -->
-  <section class="final">
-    <div class="glow glow--4" aria-hidden="true"></div>
-    <div class="wrap final__inner reveal">
-      <h2>Let's find your child's <em>light</em>.</h2>
-      <p>It takes about two minutes to tell us about your child.</p>
-      <div class="hero__ctas">
-        <a class="btn btn--primary btn--lg" href="#search">Find a tutor</a>
-        <a class="btn btn--ghost btn--lg" href="#tutors">Become a tutor</a>
+<!-- ============ TESTIMONIALS ============ -->
+<section class="quotes section">
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Kind words</p>
+        <h2 class="display display--lg" data-reveal>What families <em>say.</em></h2>
+      </div>
+      <p class="tagnote" data-reveal>Sample quotes for layout only. Real parent quotes to come.</p>
+    </div>
+    <div class="quotes__grid">
+      <figure class="quote quote--big" data-reveal>
+        <blockquote>“She actually looks forward to Maths now. I honestly never thought I'd say that.”</blockquote>
+        <figcaption><span class="avatar">S</span>Parent of a Year 8 student</figcaption>
+      </figure>
+      <figure class="quote" data-reveal>
+        <blockquote>“Our tutor understood his ADHD from day one. The notes after each lesson are gold.”</blockquote>
+        <figcaption><span class="avatar avatar--sky">M</span>Parent of a Year 5 student</figcaption>
+      </figure>
+      <figure class="quote" data-reveal>
+        <blockquote>“Approving each lesson before paying gave me real peace of mind.”</blockquote>
+        <figcaption><span class="avatar avatar--amber">J</span>Parent of a GCSE student</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TUTORS ============ -->
+<section class="tutors section" id="tutors">
+  <div class="container tutors__grid">
+    <div class="tutors__media">
+      <figure class="ph ph--tutor" data-parallax="-6"><img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=800&q=70&auto=format&fit=crop" width="800" height="1000" alt="A smiling tutor" loading="lazy"></figure>
+      <div class="pay-card glass" data-parallax="12" aria-hidden="true">
+        <p class="micro">This week</p>
+        <p class="pay-card__big">7 lessons</p>
+        <p class="pay-card__sub">approved · paid out Friday</p>
+        <div class="pay-card__bars"><i style="--h:40%"></i><i style="--h:65%"></i><i style="--h:50%"></i><i style="--h:85%"></i><i style="--h:70%"></i></div>
       </div>
     </div>
-  </section>
+    <div class="tutors__copy">
+      <p class="eyebrow" data-reveal>For tutors</p>
+      <h2 class="display display--lg" data-reveal>Teach the students you're <em>best for.</em></h2>
+      <ul class="ticks" data-reveal>
+        <li>Get matched with students who suit your style</li>
+        <li>Set your own availability</li>
+        <li>Secure, on-time payouts</li>
+        <li>Free training in the TutorIQ Academy</li>
+      </ul>
+      <a class="btn btn--outline btn--lg" href="#" data-reveal><span>Apply to tutor</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq section section--tint" id="faq">
+  <div class="container faq__grid">
+    <div class="faq__head">
+      <p class="eyebrow" data-reveal>FAQs</p>
+      <h2 class="display display--lg" data-reveal>Good <em>questions.</em></h2>
+      <p class="lead" data-reveal>Still wondering? Our team is happy to help.</p>
+      <a class="btn btn--text" href="#" data-reveal>Talk to us <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+    </div>
+    <div class="faq__list" data-reveal>
+      <details><summary>How are tutors checked?</summary><p>Every tutor completes an ID and selfie check, uploads an enhanced DBS certificate and shares their qualifications. Our team reviews everything before a tutor can be booked.</p></details>
+      <details><summary>What if the tutor isn't the right fit?</summary><p>You're never locked in. You can cancel anytime and choose a different tutor from your matches.</p></details>
+      <details><summary>How does payment work?</summary><p>You pay when you book, but the money is held safely. It's only released to the tutor once you approve the lesson.</p></details>
+      <details><summary>How much does it cost?</summary><p>[Pricing TBC] Each tutor sets their own rate, and you'll always see the full price before you book.</p></details>
+      <details><summary>Do you support children with SEN?</summary><p>Yes. Tell us about ADHD, autism, dyslexia or any other need and we'll show you tutors with the right experience.</p></details>
+      <details><summary>Where do lessons happen?</summary><p>Online, from home. Your child joins with one tap from their TutorIQ account.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="final">
+  <div class="container">
+    <div class="final__card">
+      <div class="final__mesh" aria-hidden="true"></div>
+      <div class="final__copy">
+        <h2 class="display display--xl" data-reveal>Let's find your child's <em>light.</em></h2>
+        <p class="lead lead--light" data-reveal>Tell us about your child. It takes about two minutes.</p>
+        <div class="final__ctas" data-reveal>
+          <a class="btn btn--amber btn--lg magnetic" href="#finder" data-focus-finder><span>Find my tutor</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
+          <a class="btn btn--text btn--text-light" href="#tutors">Become a tutor</a>
+        </div>
+        <ul class="assure assure--light" data-reveal>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7"/></svg>Pay after you approve</li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7"/></svg>DBS-checked tutors</li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-7"/></svg>Cancel anytime</li>
+        </ul>
+      </div>
+      <figure class="final__photo"><img src="https://images.unsplash.com/photo-1544776193-352d25ca82cd?w=900&q=70&auto=format&fit=crop" width="900" height="700" alt="A tutor helping a young girl with her writing" loading="lazy"></figure>
+    </div>
+  </div>
+</section>
 </main>
 
+<!-- ============ FOOTER ============ -->
 <footer class="foot">
-  <div class="wrap foot__grid">
-    <div>
-      <a class="logo logo--light" href="index.html"><span>Tutor<b>IQ</b></span></a>
-      <p class="t-muted">Helping every child find their light.</p>
+  <div class="container">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <p class="foot__tag">Helping every child find their <em>light.</em></p>
+      </div>
+      <div><h4>TutorIQ</h4><a href="#">About us</a><a href="#how">How it works</a><a href="#">Resources</a><a href="#faq">FAQs</a></div>
+      <div><h4>Join</h4><a href="#parents">For parents</a><a href="#tutors">For tutors</a><a href="#tutors">Become a tutor</a><a href="#finder">Find a tutor</a></div>
+      <div><h4>Legal</h4><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Cancellation policy</a><a href="#safety">Safeguarding</a></div>
     </div>
-    <div><h4>TutorIQ</h4><a href="#">About us</a><a href="#how">How it works</a><a href="#">Resources</a><a href="#faq">FAQs</a></div>
-    <div><h4>Join</h4><a href="#parents">For parents</a><a href="#tutors">For tutors</a><a href="#tutors">Become a tutor</a><a href="#search">Find a tutor</a></div>
-    <div><h4>Legal</h4><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Cancellation policy</a><a href="#safety">Safeguarding</a></div>
+    <p class="foot__word" aria-hidden="true">Tutor<em>IQ</em></p>
+    <div class="foot__base"><span>© 2026 TutorIQ</span><span>Design preview · Direction A</span></div>
   </div>
-  <div class="wrap foot__base"><span>© 2026 TutorIQ</span><span>Design preview · Direction A</span></div>
 </footer>
 
-<script src="script.js"></script>
+<!-- Sticky mobile CTA -->
+<div class="sticky-cta" id="sticky-cta">
+  <p><b>Pay after you approve</b><small>DBS-checked tutors</small></p>
+  <a class="btn btn--primary" href="#finder" data-focus-finder><span>Find a tutor</span></a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script src="script.js" defer></script>
 </body>
 </html>
