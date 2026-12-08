@@ -154,7 +154,6 @@
   function setOpt(n) {
     $$('[data-bsopt]').forEach(b => { const on = b.dataset.bsopt === String(n); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
     $('#bsOpt1').hidden = n !== 1; $('#bsOpt2').hidden = n !== 2;
-    auto = auto && n === 1;
   }
   $$('[data-bsopt]').forEach(b => b.addEventListener('click', () => setOpt(+b.dataset.bsopt)));
   setOpt(new URLSearchParams(location.search).get('bs') === '2' ? 2 : 1);
