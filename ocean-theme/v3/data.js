@@ -227,6 +227,21 @@ window.OCEAN = (function () {
       desc: 'A recycled gift box with a handwritten card.' }
   ];
 
+  /* Top up every product to 4 lifestyle photos so the product gallery and "Look closer" grid are full. */
+  var GALLERY_POOL = {
+    Powders: ['1505576399279-565b52d4ac71', '1540420773420-3366772f4999', '1490645935967-10de6ba17061', '1610970881699-44a5587cabec', '1515823064-d6e0c04616a7'],
+    Capsules: ['1584308666744-24d5c474f2ae', '1631549916768-4119b2e5f926', '1607619056574-7b8d3ee536b2', '1576426863848-c21f53c60b19', '1490645935967-10de6ba17061'],
+    Gummies: ['1502741338009-cac2772e18bc', '1582979512210-99b6a53386f9', '1541781774459-bb2af2f05b55', '1610725664285-7c57e6eeac3f', '1520206183501-b80df61043c2'],
+    Drops: ['1608571423902-eed4a5ad8108', '1615485500704-8e990f9900f7', '1576426863848-c21f53c60b19', '1471864190281-a93a3070b6de', '1520206183501-b80df61043c2'],
+    Accessories: ['1579722821273-0f6c7d44362f', '1517836357463-d25dfeac3438', '1607619056574-7b8d3ee536b2', '1548839140-29a749e1cf4d', '1593095948071-474c5cc2989d']
+  };
+  PRODUCTS.forEach(function (p) {
+    var pool = GALLERY_POOL[p.type]; if (!pool || !p.gallery) return;
+    var own = PACK_PHOTO[(p.photo || '').replace('pack:', '')];
+    p.gallery = p.gallery.filter(function (id) { return id !== own; });
+    pool.forEach(function (id) { if (p.gallery.length < 4 && id !== own && p.gallery.indexOf(id) < 0) p.gallery.push(id); });
+  });
+
 
   var G = function (k) { return function (p) { return (p.goals || []).indexOf(k) > -1; }; };
   var T = function (t) { return function (p) { return p.type === t; }; };
@@ -234,7 +249,7 @@ window.OCEAN = (function () {
     { handle: 'all', title: 'All supplements', desc: 'Every Lagoon formula, third-party tested and made from whole-food ingredients.', image: '1490645935967-10de6ba17061' },
     { handle: 'energy', title: 'Energy', desc: 'Natural lift, no crash: greens, matcha and B vitamins.', image: '1484627147104-f5197bcd6651', match: G('energy') },
     { handle: 'sleep', title: 'Sleep', desc: 'Calming formulas for a relaxing evening routine.', image: '1520206183501-b80df61043c2', match: G('sleep') },
-    { handle: 'gut', title: 'Gut Health', desc: 'Fibre, probiotics and greens for everyday digestion.', image: '1490645935967-10de6ba17061', match: G('gut') },
+    { handle: 'gut', title: 'Gut Health', desc: 'Fibre, probiotics and greens for everyday digestion.', image: '1540420773420-3366772f4999', match: G('gut') },
     { handle: 'immunity', title: 'Immunity', desc: 'Vitamin C, D and zinc for everyday support.', image: '1582979512210-99b6a53386f9', match: G('immunity') },
     { handle: 'focus', title: 'Focus', desc: 'Functional mushrooms and adaptogens for clear, calm attention.', image: '1506126613408-eca07ce68773', match: G('focus') },
     { handle: 'fitness', title: 'Fitness', desc: 'Plant protein, electrolytes and kit for training days.', image: '1518611012118-696072aa579a', match: G('fitness') },

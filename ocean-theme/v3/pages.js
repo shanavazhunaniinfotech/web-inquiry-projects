@@ -648,7 +648,7 @@
       var wb = $('[data-wallet]'); if (wb) wb.hidden = true;
       var amt = $('.gc__card-amount'); if (amt) { amt.setAttribute('data-money', '0'); amt.textContent = money(0); }
     }
-    var code = 'OCEN 7H2K 9QWX 4F3M';
+    var code = 'LGN7 H2K9 QWX4 F3M8';
     on($('[data-copy-code]'), 'click', function () { try { navigator.clipboard.writeText(code.replace(/\s/g, '')); } catch (e) {} var b = this; b.textContent = 'Copied'; b.classList.add('is-done'); setTimeout(function () { b.textContent = 'Copy code'; b.classList.remove('is-done'); }, 2000); });
     on($('[data-print]'), 'click', function () { window.print(); });
     on($('[data-wallet]'), 'click', function () { U.toast('Adds the card to Apple Wallet on iOS'); });
@@ -674,7 +674,7 @@
     var sp = U.byId(11), ssel = { metal: 'plain', size: '30-day' };
     var renderVar = function () {
       var st = U.variantState(sp, ssel.metal, ssel.size);
-      $('[data-st-variant]').innerHTML = U.optionHTML(sp, ssel, 'st') + (st !== 'available' ? '<div class="pnotice" role="status"><p><strong>' + (st === 'soldout' ? sp.title + ' is sold out.' : 'This option isn’t available.') + '</strong> Choose another option above.</p></div>' : '') + (st === 'available' ? '<button class="btn btn--primary btn--block">Add to bag</button>' : '<button class="btn btn--primary btn--block" disabled>' + (st === 'soldout' ? 'Sold out' : 'Unavailable') + '</button>') + '<p class="st-note">Blush in size L isn’t made (Unavailable). Size XS is sold out in every colour.</p>';
+      $('[data-st-variant]').innerHTML = U.optionHTML(sp, ssel, 'st') + (st !== 'available' ? '<div class="pnotice" role="status"><p><strong>' + (st === 'soldout' ? sp.title + ' is sold out.' : 'This option isn’t available.') + '</strong> ' + (st === 'soldout' ? 'A fresh batch is on the way.' : 'Choose another option above.') + '</p></div>' : '') + (st === 'available' ? '<button class="btn btn--primary btn--block">Add to bag</button>' : '<button class="btn btn--primary btn--block" disabled>' + (st === 'soldout' ? 'Sold out' : 'Unavailable') + '</button>') + '<p class="st-note">Single-formula products show only purchase options. When a batch sells out the button turns to Sold out and the notice explains when it’s back.</p>';
       U.bindOptions($('[data-st-variant]'), sp, ssel, renderVar);
     };
     renderVar();

@@ -195,4 +195,13 @@
     var g = el.dataset.goalCount, n = D.PRODUCTS.filter(function (p) { return !p.hidden && !U.isSoldOut(p) && (p.goals || []).indexOf(g) > -1; }).length;
     el.textContent = n + ' product' + (n === 1 ? '' : 's');
   });
+
+  /* Product page on phones: show "Pairs well with" after the buy box, not above the price */
+  (function () {
+    var worn = document.querySelector('.template-product .worn'), form = document.querySelector('.template-product .pinfo__form');
+    if (!worn || !form) return;
+    var home = worn.parentNode, next = worn.nextSibling, mq = window.matchMedia('(max-width: 989px)');
+    function place() { if (mq.matches) form.parentNode.insertBefore(worn, form.nextSibling); else home.insertBefore(worn, next); }
+    place(); mq.addEventListener ? mq.addEventListener('change', place) : mq.addListener(place);
+  })();
 })();

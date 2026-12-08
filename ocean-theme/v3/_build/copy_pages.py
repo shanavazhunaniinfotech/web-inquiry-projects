@@ -15,6 +15,10 @@ GLOBAL = [
 POLICY_LINK = [('<li><a href="../../page/#shipping">Shipping &amp; returns</a></li>', '<li><a href="../../page/#shipping">Shipping &amp; 60-day promise</a></li>')]
 
 COPY = {
+    'gift-card': [
+        ('OCEN 7H2K 9QWX 4F3M', 'LGN7 H2K9 QWX4 F3M8'),
+        ('<script src="../data.js">', '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>\n<script src="../data.js">'),
+    ],
     '404': [
         ('<li><a href="../collection/?c=women">Women</a></li><li><a href="../collection/?c=men">Men</a></li><li><a href="../collection/?c=dresses">Dresses</a></li>',
          '<li><a href="../collection/?c=energy">Energy</a></li><li><a href="../collection/?c=sleep">Sleep</a></li><li><a href="../collection/?c=gut">Gut health</a></li>'),
@@ -104,6 +108,7 @@ COPY = {
          '<a href="../collection/?c=energy" data-handle="energy">Energy</a><a href="../collection/?c=sleep" data-handle="sleep">Sleep</a><a href="../collection/?c=gut" data-handle="gut">Gut health</a><a href="../collection/?c=immunity" data-handle="immunity">Immunity</a><a href="../collection/?c=focus" data-handle="focus">Focus</a><a href="../collection/?c=fitness" data-handle="fitness">Fitness</a><a href="../collection/?c=accessories" data-handle="accessories">Accessories</a>'),
     ],
     'contact': [
+        ('Call the store', 'Call us'),
         ('Questions about sizing, an order or a return?', 'Questions about a product, an order or your subscription?'),
         ('<small>Sizing, delivery, returns, care</small>', '<small>Ingredients, delivery, subscriptions, refunds</small>'),
         ('<option>Sizing and fit</option><option>An existing order</option><option>Styling advice</option><option>Returns &amp; exchanges</option><option>Fabric care &amp; repairs</option>',
@@ -220,6 +225,10 @@ COPY = {
          '<li><a href="../search/?q=sleep">sleep</a></li><li><a href="../search/?q=matcha">matcha</a></li><li><a href="../search/?q=greens">greens</a></li>'),
     ],
     'states': [
+        ('3D and AR media', 'Product media'),
+        ('Opens a 3D view with button controls (rotate, zoom, reset) as a single-tap alternative to gestures, and “View in your space” on phones.', 'Swipe or tap the thumbnails to change the photo, and tap the main image to open it full screen with zoom.'),
+        ('The Archive', 'Archive'),
+        ('Crossed-out options and a notice that points to the options still available. Try the options below.', 'Sold-out formulas keep their page, with a clear notice and a disabled button.'),
         ('<a href="../product/">Product (3D)</a>', '<a href="../product/">Product</a>'),
         ('<a href="../product/?id=1">Product (video, selling plan)</a>', '<a href="../product/?id=1">Product (Subscribe &amp; Save)</a>'),
         ('<a href="../product/?id=8">Product, sold out</a>', '<a href="../product/?id=11">Product, sold out</a>'),
