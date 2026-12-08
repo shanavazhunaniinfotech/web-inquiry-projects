@@ -244,7 +244,48 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 /* ===== BEST SELLERS ===== */
 @keyframes float{50%{transform:translateY(-10px)}}
 /* ---------- best sellers showcase ---------- */
-#bestsellers .wrap{width:95vw;max-width:none}
+.wrap--wide{width:95vw;max-width:none}
+/* design option switcher */
+.optbar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:30px;padding:18px 18px 18px 26px;border-radius:24px;background:var(--ink);color:#fff;box-shadow:0 0 0 2px var(--lime),0 30px 60px -36px rgba(13,12,45,.6);animation:optpulse 2.4s ease-out 3}
+@keyframes optpulse{0%{box-shadow:0 0 0 2px var(--lime),0 0 0 0 rgba(186,246,124,.55)}100%{box-shadow:0 0 0 2px var(--lime),0 0 0 18px rgba(186,246,124,0)}}
+.optbar__txt{display:flex;flex-direction:column;gap:4px;max-width:560px}
+.optbar__tag{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;padding:5px 11px 5px 7px;border-radius:999px;background:var(--lime);color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+.optbar__tag svg{width:14px;height:14px;fill:currentColor;stroke:none}
+.optbar__txt strong{font-size:17px}
+.optbar__txt small{font-size:13.5px;color:var(--muted-l)}
+.optbar__btns{display:flex;gap:6px;padding:6px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.optbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:170px;padding:11px 18px;border-radius:14px;color:#fff;text-align:left;transition:.25s}
+.optbtn b{font-size:15px;font-weight:800}
+.optbtn small{font-size:12px;opacity:.7}
+.optbtn:hover{background:rgba(255,255,255,.1)}
+.optbtn.is-on{background:var(--lime);color:var(--ink)}
+.optbtn.is-on small{opacity:.8}
+.bsopt{animation:rise .5s var(--ease) both}
+/* option 2: simple product grid */
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.pcard{position:relative;display:flex;flex-direction:column;background:#fff;border-radius:var(--r);padding:10px;border:1px solid var(--line);transition:transform .35s var(--ease),box-shadow .35s;animation:rise .5s var(--ease) both}
+.pcard:hover{transform:translateY(-6px);box-shadow:var(--sh)}
+.pcard__media{position:relative;height:240px;border-radius:18px;background:var(--mist);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pcard__media::before{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:var(--lime-soft);transition:transform .5s var(--ease),background .4s}
+.pcard:hover .pcard__media::before{transform:scale(1.2);background:var(--lime)}
+.pcard__media img{position:relative;height:180px;max-width:75%;object-fit:contain;filter:drop-shadow(0 14px 16px rgba(13,12,45,.22));transition:transform .5s var(--ease)}
+.pcard:hover .pcard__media img{transform:translateY(-6px) scale(1.05)}
+.pcard__badge{position:absolute;top:12px;left:12px;z-index:2;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:800;background:var(--ink);color:#fff}
+.pcard__badge--lime{background:var(--lime);color:var(--ink)}
+.pcard .card__fav{position:absolute;z-index:2;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 14px -6px rgba(13,12,45,.3);transition:.2s}
+.pcard .card__fav svg{width:16px;height:16px}
+.pcard .card__fav:hover,.pcard .card__fav.is-on{background:var(--ink);color:var(--lime)}
+.pcard .card__fav.is-on svg{fill:currentColor}
+.pcard__body{display:flex;flex-direction:column;gap:6px;padding:14px 8px 6px}
+.pcard__brand{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pcard__title{font-family:var(--ff-d);font-weight:800;font-size:17.5px;line-height:1.2;letter-spacing:-.01em;min-height:2.4em}
+.pcard__meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.pcard__meta .stars svg{width:13px;height:13px}
+.pcard__foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.pcard__add{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:14px;transition:.2s}
+.pcard__add svg{width:16px;height:16px}
+.pcard__add:hover{background:var(--lime);color:var(--ink)}
+.pgrid__foot{display:flex;justify-content:center;margin-top:34px}
 .show{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;background:#fff;border-radius:36px;overflow:hidden;box-shadow:0 40px 80px -50px rgba(13,12,45,.35)}
 .show__copy{position:relative;min-width:0;padding:32px 44px 24px 48px;display:flex;flex-direction:column}
 .show>*{min-width:0}
@@ -743,6 +784,7 @@ details[open] summary i svg{transform:rotate(45deg)}
   .ready__grid{grid-template-columns:1fr}
 }
 @media (max-width:1080px){
+  .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .search{display:none}
   .goals{grid-template-columns:1fr 1fr}
   .goal--hero{grid-row:auto;grid-column:1/-1;min-height:520px}
@@ -777,6 +819,21 @@ details[open] summary i svg{transform:rotate(45deg)}
   .logo{justify-self:center}.logo img{height:42px}
 }
 @media (max-width:720px){
+  .optbar{padding:18px}
+  .optbar__btns{width:100%}
+  .optbtn{flex:1;min-width:0;padding:10px 12px}
+  .pgrid{grid-template-columns:1fr 1fr;gap:12px}
+  .pcard__media{height:170px}
+  .pcard__media img{height:130px}
+  .pcard__media::before{width:120px;height:120px}
+  .pcard__title{font-size:15px}
+  #bsOpt2 .tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  #bsOpt2 .tab{flex:none;height:40px;padding:0 14px;font-size:13.5px}
+  .pcard__meta{flex-wrap:wrap;gap:4px 8px}
+  .pcard__badge{font-size:10px;padding:4px 8px;top:8px;left:8px;max-width:calc(100% - 56px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pcard .card__fav{width:30px;height:30px;top:8px;right:8px}
+  .pcard__foot{flex-direction:column;align-items:stretch}
+  .pcard__add{justify-content:center}
   .show__stage{min-height:380px}
   .show__word{font-size:72px}
   .show__img{height:58%;left:6%;max-width:70%}

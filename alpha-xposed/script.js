@@ -125,6 +125,40 @@
   setInterval(() => { if (auto && inView && !hover && !document.hidden) showProduct(showI + 1); }, 5500);
   renderThumbs(); showProduct(0, true);
 
+  /* ---------- best sellers: option 2 (simple grid) + design option switcher ---------- */
+  const pgrid = $('#pgrid');
+  const BADGE = { 'crucible': 'High stim', 'delirium': 'New', 'glycerol': 'Stim-free', 'isoject': 'Top rated', 'burn-max': 'Hot' };
+  function renderGrid(key) {
+    if (!CAT[key]) key = 'top';
+    $$('[data-tab2]').forEach(b => b.classList.toggle('is-on', b.dataset.tab2 === key));
+    const L = key === 'top' ? CAT.top.items : CAT[key].items.slice(0, 4);
+    pgrid.innerHTML = L.map((id, i) => {
+      const x = P[id], k = catOf(id);
+      const badge = CAT[k].items[0] === id ? `#1 ${CAT[k].label}` : (BADGE[id] || '');
+      const fl = x.fl && x.fl.length > 1 ? `${x.fl.length}+ flavors` : (x.fl ? x.fl[0] : '');
+      return `<article class="pcard" style="animation-delay:${i * 60}ms">
+        <div class="pcard__media">${badge ? `<span class="pcard__badge${badge.startsWith('#1') ? ' pcard__badge--lime' : ''}">${badge}</span>` : ''}
+          <button class="card__fav" aria-label="Save"><svg><use href="#i-heart"/></svg></button>
+          <img src="images/${x.img}" alt="${x.b} ${x.t}" loading="lazy"></div>
+        <div class="pcard__body">
+          <span class="pcard__brand">${x.b}</span>
+          <h3 class="pcard__title">${x.t}</h3>
+          <div class="pcard__meta"><span class="stars" aria-label="5 out of 5">${'<svg><use href="#i-star"/></svg>'.repeat(5)}</span>${fl}</div>
+          <div class="pcard__foot"><span class="price">${money(x.p)}</span><button class="pcard__add" data-add="${id}"><svg><use href="#i-bag"/></svg>Add to cart</button></div>
+        </div></article>`;
+    }).join('');
+  }
+  $$('[data-tab2]').forEach(b => b.addEventListener('click', () => renderGrid(b.dataset.tab2)));
+  $$('[data-tab-jump]').forEach(a => a.addEventListener('click', () => renderGrid(a.dataset.tabJump)));
+  renderGrid('top');
+  function setOpt(n) {
+    $$('[data-bsopt]').forEach(b => { const on = b.dataset.bsopt === String(n); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+    $('#bsOpt1').hidden = n !== 1; $('#bsOpt2').hidden = n !== 2;
+    auto = auto && n === 1;
+  }
+  $$('[data-bsopt]').forEach(b => b.addEventListener('click', () => setOpt(+b.dataset.bsopt)));
+  setOpt(new URLSearchParams(location.search).get('bs') === '2' ? 2 : 1);
+
   /* favourites */
   document.addEventListener('click', e => {
     const fav = e.target.closest('.card__fav');
