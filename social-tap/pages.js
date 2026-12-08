@@ -332,7 +332,7 @@
   if (window.gsap && !reduced) {
     gsap.timeline({ defaults: { ease: 'power3.out' } })
       .from('.ph-copy > *', { y: 22, opacity: 0, duration: .6, stagger: .08 })
-      .from('.ph-photo, .ph-collage .hero-photo', { scale: .94, opacity: 0, duration: .8 }, '<.1')
+      .from('.ph-photo, .ph-collage .hero-photo, .hero-collage', { scale: .94, opacity: 0, duration: .8 }, '<.1')
       .from('.ph-collage .hero-mini', { scale: 0, duration: .5, stagger: .1, ease: 'back.out(2)' }, '-=.5')
       .from('.ph-visual .float-tag, .ph-collage .float-tag, .ph-card', { y: 16, opacity: 0, duration: .5, stagger: .1 }, '-=.4');
     $$('.ph-visual .float-tag, .ph-collage .float-tag').forEach((t, i) => gsap.to(t, { y: i % 2 ? 8 : -8, duration: 2.6 + i * .3, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.2 }));
