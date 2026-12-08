@@ -25,7 +25,7 @@
   toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
   menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
-  window.addEventListener('resize', function () { if (window.innerWidth > 960) setMenu(false); });
+  window.addEventListener('resize', function () { if (window.innerWidth > 1280) setMenu(false); });
 
   /* ---------- Find my tutor ---------- */
   var finder = $('#find');
@@ -250,7 +250,7 @@
     .to('[data-hero-media]', { opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 36px)', duration: 1.6, ease: 'expo.inOut' }, 0)
     .to('[data-hero-fade]', { opacity: 1, y: 0, duration: 1.1, stagger: 0.09 }, 0.45)
     .from('.hero__media .chip-float, .verify', { y: 24, opacity: 0, duration: 1, stagger: 0.12 }, 0.9)
-    .from('.nav__inner > *', { y: -16, opacity: 0, duration: 0.9, stagger: 0.08 }, 0.1)
+    .from('.nav__inner > *', { y: -16, opacity: 0, duration: 0.9, stagger: 0.08, clearProps: 'opacity,transform' }, 0.1)
     .add(function () { $('[data-hero-media]').style.clipPath = 'none'; });
   // Safety net: never leave the hero hidden (e.g. throttled background tabs)
   setTimeout(function () { if (tl.progress() < 1) tl.progress(1); }, 3200);
@@ -325,4 +325,15 @@
   gsap.from('.foot__word', { yPercent: 40, opacity: 0, duration: 1.4, ease: ease, scrollTrigger: { trigger: '.foot__word', start: 'top 95%', once: true } });
 
   window.addEventListener('load', function () { ST.refresh(); });
+})();
+
+/* menu-v2: Resources dropdown (hover on desktop, tap anywhere) */
+(function () {
+  document.querySelectorAll('.nav__dd').forEach(function (dd) {
+    var btn = dd.querySelector('.nav__ddbtn');
+    function set(open) { dd.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); set(!dd.classList.contains('is-open')); });
+    document.addEventListener('click', function (e) { if (!dd.contains(e.target)) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); } });
+  });
 })();

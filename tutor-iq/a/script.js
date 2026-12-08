@@ -239,3 +239,14 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMotion);
   else initMotion();
 })();
+
+/* menu-v2: Resources dropdown (hover on desktop, tap anywhere) */
+(function () {
+  document.querySelectorAll('.nav__dd').forEach(function (dd) {
+    var btn = dd.querySelector('.nav__ddbtn');
+    function set(open) { dd.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); set(!dd.classList.contains('is-open')); });
+    document.addEventListener('click', function (e) { if (!dd.contains(e.target)) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); } });
+  });
+})();
