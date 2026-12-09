@@ -536,13 +536,13 @@
   const IMG = (id, w, h) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&h=${h}&q=70`;
   const REVIEWS = [
     { n: 'Marcus T.', av: 'photo-1506794778202-cad84cf45f1d', tags: ['fit'], t: 'Fit like they grew there', b: 'Was nervous about doing the mold myself but the video made it easy. Snapped in perfect first try. Zero gaps.', cfg: PRODUCTS[1].cfg, pname: 'Diamond Cut Eight', img: 'photo-1519085360753-af0119f7cbe7' },
-    { n: 'Jaz R.', av: 'photo-1517841905240-472988babdf9', tags: ['iced', 'gold'], t: 'The shine is unreal', b: 'Got the iced six in white gold. Every light in the club hits it. People stop me on the street weekly.', cfg: PRODUCTS[2].cfg, pname: 'Iced Six — VVS Flood' },
+    { n: 'Jaz R.', av: 'photo-1517841905240-472988babdf9', tags: ['iced', 'gold'], t: 'The shine is unreal', b: 'Got the iced six in white gold. Every light in the club hits it. People stop me on the street weekly.', cfg: PRODUCTS[2].cfg, pname: 'Iced Out Six' },
     { n: 'Dre M.', av: 'photo-1522529599102-193c0d76b5b6', tags: ['ship', 'fit'], t: 'Faster than they promised', b: 'Kit came in 2 days, grillz came 11 days after I sent the mold. Tracking the whole way.', cfg: PRODUCTS[0].cfg, pname: 'The Classic Six' },
-    { n: 'Kiana W.', av: 'photo-1573496359142-b8d87734a5a2', tags: ['gold'], t: 'Real gold, you can tell', b: 'Had a cheap pair before that turned green. These are stamped 14k with a certificate. Night and day.', cfg: PRODUCTS[5].cfg, pname: 'Rose Diamond Dust Six', img: 'photo-1574015974293-817f0ebebb74' },
-    { n: 'Luis P.', av: 'photo-1562004760-aceed7bb0fe3', tags: ['fit'], t: 'They remade it, no questions', b: 'Messed up my first mold. They sent a new kit free and the second pair is perfect. That service is why I came back for a bottom.', cfg: PRODUCTS[4].cfg, pname: 'Deep Cut Full Set' },
-    { n: 'Tay B.', av: 'photo-1507679799987-c73779587ccf', tags: ['ship', 'gold'], t: 'Builder made it so easy', b: 'Loved seeing the price change live. Split it in 4 payments and it still felt like a luxury purchase.', cfg: PRODUCTS[7].cfg, pname: 'Fang Six — Deep Cut' },
-    { n: 'Nia C.', av: 'photo-1544022613-e87ca75a784a', tags: ['iced'], t: 'Better than the jeweler downtown', b: 'Half the price of my local spot and honestly better stones. VVS for real.', cfg: PRODUCTS[2].cfg, pname: 'Iced Six — VVS Flood', img: 'photo-1529139574466-a303027c1d8b' },
-    { n: 'Chris O.', av: 'photo-1560250097-0b93528c311a', tags: ['gold', 'fit'], t: 'Started with silver, upgraded to 14k', b: 'The silver starter got me hooked. Just ordered the 14k diamond cut. Same perfect fit from my saved mold.', cfg: PRODUCTS[6].cfg, pname: 'Silver Starter Six' }
+    { n: 'Kiana W.', av: 'photo-1573496359142-b8d87734a5a2', tags: ['gold'], t: 'Real gold, you can tell', b: 'Had a cheap pair before that turned green. These are stamped 14k with a certificate. Night and day.', cfg: PRODUCTS[6].cfg, pname: 'Rose Diamond Dust Six', img: 'photo-1574015974293-817f0ebebb74' },
+    { n: 'Luis P.', av: 'photo-1562004760-aceed7bb0fe3', tags: ['fit'], t: 'They remade it, no questions', b: 'Messed up my first mold. They sent a new kit free and the second pair is perfect. That service is why I came back for a bottom.', cfg: PRODUCTS[5].cfg, pname: 'Diamond Cut Full Set' },
+    { n: 'Tay B.', av: 'photo-1507679799987-c73779587ccf', tags: ['ship', 'gold'], t: 'Builder made it so easy', b: 'Loved seeing the price change live. Split it in 4 payments and it still felt like a luxury purchase.', cfg: PRODUCTS[3].cfg, pname: 'Gold Fang Six' },
+    { n: 'Nia C.', av: 'photo-1544022613-e87ca75a784a', tags: ['iced'], t: 'Better than the jeweler downtown', b: 'Half the price of my local spot and honestly better stones. VVS for real.', cfg: PRODUCTS[2].cfg, pname: 'Iced Out Six', img: 'photo-1529139574466-a303027c1d8b' },
+    { n: 'Chris O.', av: 'photo-1560250097-0b93528c311a', tags: ['gold', 'fit'], t: 'Started with silver, upgraded to 14k', b: 'The silver starter got me hooked. Just ordered the 14k diamond cut. Same perfect fit from my saved mold.', cfg: PRODUCTS[7].cfg, pname: 'Silver Starter Six' }
   ];
   const revGrid = document.getElementById('revGrid');
   revGrid.innerHTML = REVIEWS.map((r, i) => `
@@ -576,7 +576,7 @@
     ['photo-1529139574466-a303027c1d8b', '@nia.c', 'Iced Six'],
     ['photo-1506794778202-cad84cf45f1d', '@dre.m', 'Classic Six'],
     ['photo-1517841905240-472988babdf9', '@jaz.r', 'Iced Six'],
-    ['photo-1522529599102-193c0d76b5b6', '@luis.p', 'Deep Cut Set'],
+    ['photo-1522529599102-193c0d76b5b6', '@luis.p', 'Diamond Cut Set'],
     ['photo-1544022613-e87ca75a784a', '@tay.b', 'Fang Six'],
     ['photo-1562004760-aceed7bb0fe3', '@chris.o', 'Silver Starter']
   ];
