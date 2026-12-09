@@ -21,7 +21,6 @@
   const P = {
     activate: { name: 'Activate', img: '../assets/focus.webp', sub: 49.5, once: 55 },
     restore: { name: 'Restore', img: '../assets/calm.webp', sub: 49.5, once: 55 },
-    pair: { name: 'The pair', img: '../assets/disc.webp', cut: true, once: 110, onceOnly: true },
   };
 
   /* ---------- accordion build ---------- */
@@ -120,23 +119,23 @@
     const R = {
       activate: ['Activate', 'Your mornings carry the weight. Focus, Drive, Glow and Genius.', 'focus'],
       restore: ['Restore', 'Your evenings need the care. Reset, Balance, Paan and Calm.', 'calm'],
-      pair: ['The pair', 'The whole day, all eight formulas: Activate and Restore together.', 'glow'],
+      pair: ['Both boxes', 'You want the whole day covered: Activate for your mornings, Restore for your evenings.', 'glow'],
     };
     box.addEventListener('click', e => {
       const b = e.target.closest('.fstep__opts button');
       if (b) {
         ans[i] = b.dataset.v; if (i < 2) return show(i + 1);
         const a = ans.slice(0, 2).filter(v => v === 'a').length, r = ans.slice(0, 2).filter(v => v === 'r').length;
-        key = ans[0] === 'b' || ans[2] === 'gift' || a === r ? 'pair' : a > r ? 'activate' : 'restore';
+        key = ans[0] === 'b' || a === r ? 'pair' : a > r ? 'activate' : 'restore';
         let t = R[key][1];
         if (ans[2] === 'family') t += ' Little Genius (in Activate) is made for children 4+.';
-        if (ans[2] === 'gift') t += ' Add a personal film to the delivery.';
+        if (ans[2] === 'gift') t += ' Tick "Send as a gift" in your bag to add a personal film.';
         $('[data-res-title]').textContent = R[key][0]; $('[data-res-text]').textContent = t;
         $('[data-res-img]').src = `../assets/${R[key][2]}.webp`;
-        $('[data-res-add]').textContent = key === 'pair' ? 'Add the pair · $110' : `Add ${R[key][0]} · $49.50`;
+        $('[data-res-add]').textContent = key === 'pair' ? 'Add both boxes · $49.50 each' : `Add ${R[key][0]} · $49.50`;
         return show(3);
       }
-      if (e.target.closest('[data-res-add]')) add(key);
+      if (e.target.closest('[data-res-add]')) { if (key === 'pair') { add('activate', 'sub'); add('restore', 'sub'); } else add(key); }
       if (e.target.closest('[data-res-again]')) { ans = []; show(0); }
     });
   })();
@@ -158,12 +157,11 @@
   function closeCart() { if (!root.classList.contains('cart-open')) return; root.classList.remove('cart-open'); cartEl.setAttribute('aria-hidden', 'true'); lenis && lenis.start(); }
   function ups() {
     if (!cart.length) return [];
-    const ids = cart.map(l => l.id), A = ids.includes('activate') || ids.includes('pair'), R = ids.includes('restore') || ids.includes('pair'), o = [];
+    const ids = cart.map(l => l.id), A = ids.includes('activate'), R = ids.includes('restore'), o = [];
     if (A && !R) o.push({ id: 'restore', tag: 'Complete your day', t: 'Restore', d: 'The evening half: Reset, Balance, Calm, Paan.', btn: 'Add · $49.50/mo' });
     if (R && !A) o.push({ id: 'activate', tag: 'Complete your day', t: 'Activate', d: 'The morning half: Focus, Drive, Glow, Genius.', btn: 'Add · $49.50/mo' });
     const once = cart.find(l => l.plan === 'once' && !P[l.id].onceOnly);
     if (once) o.push({ swap: once.id, tag: 'Save 10%', t: `Subscribe to ${P[once.id].name}`, d: 'Save $5.50 every month. Cancel anytime.', btn: 'Switch & save' });
-    if (!ids.includes('pair')) o.push({ id: 'pair', tag: 'Gift', t: 'Gift the pair', d: 'All eight formulas, with a personal film.', btn: 'Add · $110' });
     return o.slice(0, 3);
   }
   function render() {
@@ -184,7 +182,7 @@
     $('[data-subtotal]').textContent = '$' + cart.reduce((s, l) => s + lp(l), 0).toFixed(2);
     const sv = cart.filter(l => l.plan === 'sub' && !P[l.id].onceOnly).reduce((s, l) => s + 5.5 * l.qty, 0);
     const se = $('[data-savings]'); se.hidden = !sv; se.textContent = `You're saving $${sv.toFixed(2)} a month.`;
-    const ids = cart.map(l => l.id), m = ids.includes('activate') || ids.includes('pair'), ev = ids.includes('restore') || ids.includes('pair');
+    const ids = cart.map(l => l.id), m = ids.includes('activate'), ev = ids.includes('restore');
     $('[data-m="am"]').classList.toggle('is-on', m); $('[data-m="pm"]').classList.toggle('is-on', ev);
     $('[data-goal-bar]').style.width = (m && ev ? 100 : m || ev ? 50 : 0) + '%';
     $('[data-goal-text]').innerHTML = m && ev ? '<b>Your whole day is covered.</b> Morning to night.' : m ? 'Mornings sorted. <b>Add Restore</b> for your evenings.' : ev ? 'Evenings sorted. <b>Add Activate</b> for your mornings.' : 'Add a box to start your day.';
@@ -195,7 +193,7 @@
     else if (d.dec) { cart[d.dec].qty--; if (cart[d.dec].qty < 1) cart.splice(d.dec, 1); }
     else if (d.rm) cart.splice(d.rm, 1);
     else if (d.swap) { const l = cart[d.swap]; l.plan = l.plan === 'sub' ? 'once' : 'sub'; const k = cart.findIndex((x, i) => i !== +d.swap && x.id === l.id && x.plan === l.plan); if (k > -1) { cart[k].qty += l.qty; cart.splice(d.swap, 1); } }
-    else if (d.upAdd) return add(d.upAdd, d.upAdd === 'pair' ? 'once' : 'sub');
+    else if (d.upAdd) return add(d.upAdd, 'sub');
     else if (d.upSwap) { const l = cart.find(x => x.id === d.upSwap && x.plan === 'once'); if (l) l.plan = 'sub'; const s = cart.filter(x => x.id === d.upSwap && x.plan === 'sub'); if (s.length > 1) { s[0].qty += s[1].qty; cart.splice(cart.indexOf(s[1]), 1); } }
     else return;
     save(); render();
@@ -215,7 +213,7 @@
 
   /* ---------- notes ---------- */
   const NOTES = [
-    ['Hero — all eight in one view', 'The 8 packs spin in a 3D ring under the headline "Eight moments. One chocolate that works." A visitor sees the whole range in the first second, and the main button carries the price.'],
+    ['Hero — inside the two boxes', 'The 8 discs from the Activate and Restore boxes spin in a 3D ring under the headline "Eight moments. One chocolate that works." A visitor sees the whole range in the first second, and the main button carries the price.'],
     ['Why ADVÀ — bento grid', 'The four reasons to believe (chocolate first, 8 formulas, one origin, ⅓ disc serving) in tiles you can scan in 5 seconds. Modern, clean, easy to edit in Shopify sections.'],
     ['Shop — sticky split screen', 'Reads like a product page. The pack stage stays fixed while Activate, then Restore, scroll past. Subscribe is pre-selected. A morning/evening switch jumps between boxes. This is also the preview of how the PDP would look.'],
     ['Formulas — expanding columns', 'Eight colour columns, one per formula, using the real pack colours. Hover opens one with its time, botanicals and an Add button for the right box.'],
@@ -227,7 +225,7 @@
     ['FAQ', 'Answers the last objections. No invented reviews; a reviews block can slot in after launch.'],
     ['Closer — giant marquee button', 'The whole band is one "Shop the boxes" link, then the newsletter in their "never a sale" voice.'],
   ];
-  $('[data-notes-list]').innerHTML = NOTES.map(n => `<li><b>${n[0]}</b>${n[1]}</li>`).join('') + '<li><b>Side cart with upsells</b>Cream drawer with a morning→evening meter and swipeable upsell cards (other box, switch to subscribe, gift the pair).</li>';
+  $('[data-notes-list]').innerHTML = NOTES.map(n => `<li><b>${n[0]}</b>${n[1]}</li>`).join('') + '<li><b>Side cart with upsells</b>Cream drawer with a morning→evening meter and swipeable upsell cards (the other box, or switch to subscribe). Only the two launch products are ever sold.</li>';
   $$('[data-note]').forEach(s => { const p = document.createElement('span'); p.className = 'pin'; p.textContent = s.dataset.note; s.appendChild(p); });
   $$('[data-notes-toggle]').forEach(b => b.addEventListener('click', () => { const on = root.classList.toggle('notes-on'); $('.notes-btn').setAttribute('aria-pressed', String(on)); $('[data-notes]').setAttribute('aria-hidden', String(!on)); }));
   if (/[?&]notes=1/.test(location.search)) root.classList.add('notes-on');
