@@ -98,8 +98,8 @@
           store.set('ocean-currency', currency); applyCountry(o); refreshAll();
           toast('Prices now shown in ' + currency.code);
         } else if (o.dataset.lang) {
-          $$('[data-current-lang]').forEach(function (s) { s.textContent = o.dataset.lang; });
-          toast('Language: ' + o.dataset.lang + ' (demo)');
+          if (window.LagoonI18n) window.LagoonI18n.set(o.dataset.lang);
+          else $$('[data-current-lang]').forEach(function (s) { s.textContent = o.dataset.lang; });
         }
         closeDropdowns(); t.focus();
       });
@@ -271,7 +271,7 @@
         return '<button type="button" class="cswatch' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-card-metal="' + m + '" style="--sw:' + D.METALS[m].hex + '" aria-label="' + D.METALS[m].label + '" title="' + D.METALS[m].label + '"></button>';
       }).join('') + '</div><span class="card__metal-name" data-card-metal-name>' + D.METALS[sel.metal].label.replace('14k ', '') + '</span></div>';
     } else if (p.metals.length === 1) {
-      h += '<div class="card__opt"><span class="card__swatches"><i style="--sw:' + D.METALS[p.metals[0]].hex + '"></i></span><span class="card__metal-name">' + D.METALS[p.metals[0]].label.replace('14k ', '') + '</span></div>';
+      h += '<div class="card__opt"><span class="card__swatches card__swatches--pick"><span class="cswatch cswatch--single is-on" style="--sw:' + D.METALS[p.metals[0]].hex + '" title="' + D.METALS[p.metals[0]].label + '"></span></span><span class="card__metal-name">' + D.METALS[p.metals[0]].label.replace('14k ', '') + '</span></div>';
     }
     if (p.sizes.length > 1 || (p.sizes.length === 1 && !p.giftWrap)) {
       var lab = p.type === 'Rings' || p.type === 'Earrings' && !/ct$/.test(p.sizes[0]) ? 'Size' : /cm$/.test(p.sizes[0]) ? 'Length' : /ct$/.test(p.sizes[0]) ? 'Carat' : p.giftCard ? 'Amount' : 'Option';

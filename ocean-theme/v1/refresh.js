@@ -28,10 +28,15 @@
   window.addEventListener('resize', function () { SW = setWidth(); }, { passive: true });
 
   var bar = document.querySelector('[data-rail-progress]');
+  var moving = false, moveTimer = null;
+  function progress() { if (bar) bar.style.setProperty('--rp', ((track.scrollLeft % SW) / SW * 455).toFixed(1) + '%'); }
+  /* keep the strip inside the first copy of the set; skipped while an arrow is moving it, so the jump cannot cancel the move */
   function wrap() {
-    if (track.scrollLeft >= SW) track.scrollLeft -= SW;
-    else if (track.scrollLeft < 0) track.scrollLeft += SW;
-    if (bar) bar.style.setProperty('--rp', ((track.scrollLeft % SW) / SW * 455).toFixed(1) + '%');
+    if (!moving) {
+      if (track.scrollLeft >= SW) track.scrollLeft -= SW;
+      else if (track.scrollLeft < 0) track.scrollLeft += SW;
+    }
+    progress();
   }
   track.addEventListener('scroll', wrap, { passive: true });
 
@@ -40,9 +45,13 @@
     btn.addEventListener('click', function (e) {
       e.stopImmediatePropagation(); e.preventDefault();
       var dir = +btn.dataset.dir, step = track.children[1].offsetLeft - track.children[0].offsetLeft;
-      if (dir < 0 && track.scrollLeft < step) track.scrollLeft += SW;
-      if (dir > 0 && track.scrollLeft > SW - step) track.scrollLeft -= SW;
-      track.scrollBy({ left: dir * step, behavior: reduce ? 'auto' : 'smooth' });
+      moving = true; clearTimeout(moveTimer);
+      /* jump to the matching card in the other copy first, so there is always room to move */
+      if (dir < 0 && track.scrollLeft < step + 2) track.scrollLeft += SW;
+      if (dir > 0 && track.scrollLeft > SW - step - 2) track.scrollLeft -= SW;
+      var to = Math.round(track.scrollLeft / step) * step + dir * step;
+      track.scrollTo({ left: to, behavior: reduce ? 'auto' : 'smooth' });
+      moveTimer = setTimeout(function () { moving = false; wrap(); }, reduce ? 0 : 700);
     }, true);
   });
 })();
@@ -89,4 +98,28 @@
     open(a.dataset.sizeGuide || (/cm/.test((a.closest('.opt') || document.body).textContent) ? 'chains' : 'rings'));
   });
   window.LagoonSizeGuide = open;
+})();
+
+/* =========================================================
+   Other sliders (reviews and similar): arrows move one card at a time
+   and loop from the last card back to the first, and the other way round.
+   ========================================================= */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-scroll]');
+    if (!btn || btn.dataset.scroll === '#concern-track') return;
+    var track = document.querySelector(btn.dataset.scroll);
+    if (!track || track.children.length < 2) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    var dir = +btn.dataset.dir;
+    var step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+    var max = track.scrollWidth - track.clientWidth;
+    var to;
+    if (dir > 0 && track.scrollLeft >= max - 4) to = 0;
+    else if (dir < 0 && track.scrollLeft <= 4) to = max;
+    else to = Math.max(0, Math.min(max, Math.round(track.scrollLeft / step) * step + dir * step));
+    track.scrollTo({ left: to, behavior: reduce ? 'auto' : 'smooth' });
+  }, true);
 })();
