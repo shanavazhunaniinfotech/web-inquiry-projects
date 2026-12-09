@@ -26,7 +26,8 @@
   const pill = $('.mode-pill');
   const placePill = () => { const a = $('.mode-btn.is-active'); if (!a.offsetWidth) return; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft - 5}px)`; };
   let showCoursesFn = null;
-  function setMode(mode) {
+  // quiet: switch without the swap animation (used on page load, where the hero entrance animates everything)
+  function setMode(mode, quiet) {
     if (document.body.dataset.mode === mode) return;
     document.body.dataset.mode = mode;
     $$('.mode-btn').forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
@@ -40,6 +41,7 @@
     $$('[data-ic-brand]').forEach(i => i.className = 'ph-duotone ' + (mode === 'brand' ? i.dataset.icBrand : i.dataset.icPerson));
     if (showCoursesFn) showCoursesFn(mode === 'brand' ? 'brand' : 'member');
     placePill();
+    if (quiet) return;
     if (window.gsap && !reduced) gsap.fromTo('.swap:not([hidden]) > *', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .06, ease: 'power3.out' });
     if (window.gsap && !reduced) gsap.fromTo('.float-tag', { scale: .8, opacity: 0 }, { scale: 1, opacity: 1, duration: .45, stagger: .07, ease: 'back.out(2)' });
   }
@@ -49,8 +51,8 @@
   // links that belong to one side switch to it first, then the browser scrolls
   $$('[data-mode-link]').forEach(a => a.addEventListener('click', () => setMode(a.dataset.modeLink)));
   // "For Brands" / "For Community" in the menu: open the home page on that side, from any page
-  const goSide = (mode, smooth) => {
-    setMode(mode);
+  const goSide = (mode, smooth, quiet) => {
+    setMode(mode, quiet);
     $$('.nav-drop').forEach(x => x.classList.remove('is-open'));
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     scrollTo({ top: 0, behavior: smooth && !reduced ? 'smooth' : 'auto' });
@@ -60,11 +62,11 @@
     history.replaceState(null, '', a.dataset.modeTop === 'brand' ? '#for-brands' : '#for-community');
     goSide(a.dataset.modeTop, true);
   }));
-  const fromHash = () => {
-    if (location.hash === '#for-community') goSide('person');
-    else if (location.hash === '#for-brands') goSide('brand');
+  const fromHash = quiet => {
+    if (location.hash === '#for-community') goSide('person', false, quiet);
+    else if (location.hash === '#for-brands') goSide('brand', false, quiet);
   };
-  fromHash(); addEventListener('hashchange', fromHash);
+  fromHash(true); addEventListener('hashchange', () => fromHash(false));
   // shared nav items point to the matching section on each side
   const NAV = { how: { brand: '#how', person: '#how-people' }, pricing: { brand: '#pricing', person: '#earnings' } };
   $$('[data-nav]').forEach(a => a.addEventListener('click', e => {

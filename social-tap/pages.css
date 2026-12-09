@@ -701,3 +701,17 @@ html.pv-open, html.pv-open body { overflow: hidden; }
 .hc-wrap--live .hc-pin { position: absolute; z-index: 3; translate: -50% -50%; pointer-events: none; }
 .hc-wrap--live .hc-tag { position: relative; inset: auto; font-size: var(--tag); padding: .42em .8em .42em .6em; gap: .45em; border-radius: .3em; }
 .hc-wrap--live .hc-tag i { font-size: 1.15em; }
+
+/* ---------- Page heroes fit one screen on desktop & laptop (Dec 2026) ----------
+   Same idea as the home hero: the collage scales with the window height. */
+@media (min-width: 1025px) {
+  .page-hero {
+    --hero-pt: clamp(16px, calc((100svh - 640px) / 3), 50px);
+    --hv: clamp(400px, calc((100svh - 118px - var(--hero-pt) - 24px) / 1.098), 580px);
+    padding-top: var(--hero-pt);
+  }
+  .page-hero .ph-collage { min-height: 0; height: var(--hv); width: min(100%, calc(var(--hv) * 1.04)); margin-left: auto; margin-right: auto; --drop: calc(var(--hv) * .098); }
+  .page-hero .ph-collage .float-tag { font-size: clamp(.95rem, calc(var(--hv) * .0335), 1.2rem); }
+  .page-hero .hc-wrap { max-width: min(620px, calc(100svh - 118px - var(--hero-pt) - 20px)); }
+  .ph-title { font-size: clamp(2.4rem, min(4.6vw, 7.4svh), 4rem); }
+}

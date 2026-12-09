@@ -1697,3 +1697,18 @@ body[data-mode="brand"] [data-only="person"], body[data-mode="person"] [data-onl
   .chat-panel { max-height: calc(100vh - 90px); }
 }
 @media (prefers-reduced-motion: reduce) { .chat-panel { animation: none; } .chat-typing span { animation: none; } }
+
+/* ---------- Home hero fits one screen on desktop & laptop (Dec 2026) ----------
+   The collage scales with the window height (same look, just smaller on short screens),
+   so the text, all 4 photos and the labels are visible without scrolling. */
+@media (min-width: 1025px) {
+  .hero {
+    --hero-pt: clamp(24px, calc((100svh - 600px) / 2.5), 75px);
+    --hv: clamp(400px, calc((100svh - 118px - var(--hero-pt) - 24px) / 1.098), 580px);
+    padding-top: var(--hero-pt);
+  }
+  .hero .hero-visual { min-height: 0; height: var(--hv); width: min(100%, calc(var(--hv) * 1.04)); justify-self: center; --drop: calc(var(--hv) * .098); }
+  .hero .hero-visual .float-tag { font-size: clamp(.95rem, calc(var(--hv) * .0335), 1.2rem); }
+  .hero-title { font-size: clamp(2.2rem, min(5vw, 7.2svh), 4.4rem); margin: clamp(12px, 2svh, 22px) 0 clamp(10px, 1.8svh, 18px); }
+  .hero-benefits { margin: clamp(10px, 2svh, 22px) 0 clamp(14px, 3svh, 30px); gap: clamp(6px, 1.2svh, 12px) 0; }
+}
