@@ -202,37 +202,73 @@
   addEventListener('resize', () => dInkTo($('.dtab.is-on')));
   document.fonts && document.fonts.ready.then(() => dInkTo($('.dtab.is-on')));
 
-  /* ---------- Advanced treatments accordion ---------- */
+  /* ---------- Advanced treatments: spectrum ---------- */
   const TREAT = [
-    { img: 'img/hero-3.webp', t: 'Lapiplasty<sup>®</sup>', s: 'Lapiplasty', tag: '3D bunion correction', d: 'Corrects the unstable joint behind a bunion in all three dimensions, so the bunion is fixed at its root. Many patients walk in a boot within days.', b: ['Fixes the root cause', 'Walk within days', 'Lower recurrence'], r: 'Bunion or toe deformity' },
-    { img: 'img/approach.png', t: 'Minimally invasive surgery', s: 'Minimally invasive', tag: 'Smaller incisions', d: 'When surgery is the right call, smaller incisions mean less pain, smaller scars and a faster return to normal life.', b: ['Less pain', 'Smaller scars', 'Faster recovery'], r: 'Bunion or toe deformity' },
-    { img: 'img/hero-6.webp', t: 'Regenerative medicine', s: 'Regenerative', tag: 'Heal, don’t just mask', d: 'Biologic treatments that help your body repair stubborn tendon and soft-tissue injuries, often helping patients avoid surgery.', b: ['Non-surgical', 'Uses your own healing', 'Tendon & fascia'], r: 'Heel or arch pain' },
-    { img: 'img/care-team.webp', t: 'Ultrasound-guided injections', s: 'Guided injections', tag: 'Precise relief', d: 'Real-time ultrasound puts medication exactly where it’s needed, for faster, more reliable relief than a “blind” shot.', b: ['Pinpoint accuracy', 'In-office', 'Fast relief'], r: 'Arthritis or joint pain' },
-    { img: 'img/hero-4.webp', t: '3D-scanned orthotics', s: 'Custom orthotics', tag: 'Made for your feet', d: 'A digital scan of your feet creates orthotics that fit precisely, supporting your arch and taking pressure off painful areas.', b: ['Digital scan', 'Precise fit', 'Everyday shoes'], r: 'Heel or arch pain' },
-    { img: 'img/hero-5.webp', t: 'Cartilage restoration', s: 'Cartilage restoration', tag: 'Keep your joints moving', d: 'Advanced techniques to repair damaged cartilage in the ankle, so you can stay active and delay or avoid joint replacement.', b: ['Joint preserving', 'Stay active', 'Ankle focused'], r: 'Arthritis or joint pain' }
+    { img: 'img/hero-4.webp', t: '3D-scanned orthotics', s: 'Custom orthotics', tag: 'Made for your feet', d: 'A digital scan of your feet creates orthotics that fit precisely, supporting your arch and taking pressure off painful areas.', type: 'Non-surgical', lvl: 1, best: 'Heel, arch & flatfoot', b: ['Digital 3D scan of your feet', 'Precise, comfortable fit', 'Works in your everyday shoes'], r: 'Heel or arch pain' },
+    { img: 'img/care-team.webp', t: 'Ultrasound-guided injections', s: 'Guided injections', tag: 'Precise relief', d: 'Real-time ultrasound puts medication exactly where it’s needed, for faster, more reliable relief than a “blind” shot.', type: 'Non-surgical', lvl: 2, best: 'Joint & soft-tissue pain', b: ['Pinpoint accuracy', 'Done in the office', 'Fast, targeted relief'], r: 'Arthritis or joint pain' },
+    { img: 'img/hero-6.webp', t: 'Regenerative medicine', s: 'Regenerative medicine', tag: 'Heal, don’t just mask', d: 'Biologic treatments that help your body repair stubborn tendon and soft-tissue injuries, often helping patients avoid surgery.', type: 'Non-surgical', lvl: 2, best: 'Tendon & fascia injuries', b: ['Uses your body’s own healing', 'Can help you avoid surgery', 'For stubborn, long-term pain'], r: 'Heel or arch pain' },
+    { img: 'img/hero-5.webp', t: 'Cartilage restoration', s: 'Cartilage restoration', tag: 'Keep your joints moving', d: 'Advanced techniques to repair damaged cartilage in the ankle, so you can stay active and delay or avoid joint replacement.', type: 'Surgical', lvl: 3, best: 'Ankle cartilage damage', b: ['Preserves your own joint', 'Helps you stay active', 'Can delay joint replacement'], r: 'Arthritis or joint pain' },
+    { img: 'img/approach.png', t: 'Minimally invasive surgery', s: 'Minimally invasive surgery', tag: 'Smaller incisions', d: 'When surgery is the right call, smaller incisions mean less pain, smaller scars and a faster return to normal life.', type: 'Surgical', lvl: 4, best: 'Bunions, toes & more', b: ['Less pain after surgery', 'Smaller scars', 'Faster return to normal life'], r: 'Bunion or toe deformity' },
+    { img: 'img/hero-3.webp', t: 'Lapiplasty<sup>®</sup>', s: 'Lapiplasty®', tag: '3D bunion correction', d: 'Corrects the unstable joint behind a bunion in all three dimensions, so the bunion is fixed at its root, not just shaved down.', type: 'Surgical', lvl: 5, best: 'Bunions', b: ['Fixes the root cause', '3D correction of the joint', 'Designed to lower recurrence'], r: 'Bunion or toe deformity' }
   ];
-  const acc = $('#acc');
-  acc.innerHTML = TREAT.map((x, i) => `
-    <div class="ap${i ? '' : ' is-on'}" tabindex="0" role="button" aria-expanded="${!i}" aria-label="${x.s}">
-      <img class="ap__img" src="${x.img}" alt="" loading="lazy">
-      <span class="ap__n">0${i + 1}</span>
-      <span class="ap__vt">${x.s}</span>
-      <span class="ap__plus"><i class="ph ph-plus"></i></span>
-      <div class="ap__body">
-        <span class="ap__tag">${x.tag}</span>
-        <h3>${x.t}</h3>
-        <p>${x.d}</p>
-        <ul class="ap__ben">${x.b.map(y => `<li><i class="ph-fill ph-check-circle"></i>${y}</li>`).join('')}</ul>
-        <button class="btn btn--cta" data-book="${x.r}"><span>Ask about ${x.s.toLowerCase()}</span><i class="ph ph-arrow-up-right"></i></button>
+  const specStops = $('#specStops'), txPanel = $('#txPanel'), txImgs = $$('.tx__img'), txType = $('#txType');
+  specStops.innerHTML = TREAT.map((x, i) => `<button class="sstop" role="tab" aria-selected="false" data-i="${i}"><span class="sstop__d"></span>${x.s}</button>`).join('');
+  const sstops = $$('.sstop', specStops);
+  let txI = -1, txFront = 0;
+  function txSet(i) {
+    if (i === txI) return; txI = i; const x = TREAT[i];
+    sstops.forEach((b, j) => { b.classList.toggle('is-on', j === i); b.classList.toggle('is-past', j < i); b.setAttribute('aria-selected', String(j === i)); });
+    $('#specFill').style.width = (i / (TREAT.length - 1) * 100) + '%';
+    if (matchMedia('(max-width: 720px)').matches) specStops.scrollTo({ left: sstops[i].offsetLeft - 10, behavior: 'smooth' });
+    const back = txImgs[1 - txFront]; back.src = x.img; back.classList.add('is-on'); txImgs[txFront].classList.remove('is-on'); txFront = 1 - txFront;
+    $('#txNow').textContent = '0' + (i + 1);
+    const surg = x.type === 'Surgical';
+    txType.textContent = x.type; txType.classList.toggle('is-surg', surg);
+    txPanel.innerHTML = `<div class="tx__in">
+      <p class="tx__tag">${x.tag}</p>
+      <h3>${x.t}</h3>
+      <p class="tx__d">${x.d}</p>
+      <div class="tx__facts">
+        <div><small>Approach</small><b>${x.type}</b></div>
+        <div><small>Invasiveness</small><span class="lvl${surg ? ' is-surg' : ''}" role="img" aria-label="${x.lvl} of 5">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= x.lvl ? 'on' : ''}"></i>`).join('')}</span></div>
+        <div><small>Best for</small><b>${x.best}</b></div>
       </div>
-    </div>`).join('');
-  const aps = $$('.ap', acc);
-  function apOpen(p) { aps.forEach(a => { const on = a === p; a.classList.toggle('is-on', on); a.setAttribute('aria-expanded', String(on)); }); }
-  aps.forEach(p => {
-    p.addEventListener('click', () => { if (!p.classList.contains('is-on')) apOpen(p); });
-    p.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === p) { e.preventDefault(); apOpen(p); } });
-    if (fine) { let t; p.addEventListener('mouseenter', () => { t = setTimeout(() => apOpen(p), 140); }); p.addEventListener('mouseleave', () => clearTimeout(t)); }
-  });
+      <ul class="tx__ben">${x.b.map(y => `<li><i class="ph-fill ph-check-circle"></i>${y}</li>`).join('')}</ul>
+      <div class="tx__act">
+        <button class="btn btn--cta" data-book="${x.r}"><span>Ask about ${x.s.replace('®', '').toLowerCase()}</span><i class="ph ph-arrow-up-right"></i></button>
+        <div class="tx__nav"><button data-step="-1" aria-label="Previous treatment"><i class="ph ph-arrow-left"></i></button><button data-step="1" aria-label="Next treatment"><i class="ph ph-arrow-right"></i></button></div>
+      </div></div>`;
+  }
+  specStops.addEventListener('click', e => { const b = e.target.closest('.sstop'); if (b) txSet(+b.dataset.i); });
+  txPanel.addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) txSet((txI + +b.dataset.step + TREAT.length) % TREAT.length); });
+  specStops.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); txSet((txI + (e.key === 'ArrowRight' ? 1 : -1) + TREAT.length) % TREAT.length); sstops[txI].focus(); } });
+  TREAT.forEach(x => { const im = new Image(); im.src = x.img; });
+  txSet(0);
+
+  /* ---------- First visit: checklist + timeline ---------- */
+  const ready = $('#ready'), rBoxes = $$('input', ready);
+  function readyUpd() {
+    const n = rBoxes.filter(b => b.checked).length;
+    $('#readyVal').style.strokeDashoffset = 119.4 * (1 - n / rBoxes.length);
+    $('#readyTxt').textContent = n === rBoxes.length ? 'All set. See you soon!' : `${n} of ${rBoxes.length} ready`;
+    ready.classList.toggle('is-done', n === rBoxes.length);
+  }
+  rBoxes.forEach(b => b.addEventListener('change', readyUpd));
+  const vsteps = $('#vsteps'), vs = $$('.vstep', vsteps);
+  function vstepScroll() {
+    const mid = innerHeight * .6;
+    vs.forEach(v => v.classList.toggle('is-on', v.getBoundingClientRect().top < mid));
+    const r = vsteps.getBoundingClientRect();
+    vsteps.style.setProperty('--fill', Math.min(1, Math.max(0, (mid - r.top - 28) / (r.height - 56))).toFixed(3));
+  }
+  addEventListener('scroll', vstepScroll, { passive: true }); vstepScroll();
+
+  /* ---------- Footer wordmark ---------- */
+  const fw = $('.footer__word');
+  $$('span', fw).forEach((s, i) => s.style.setProperty('--i', i));
+  const fwIn = () => { fw.classList.add('is-in'); setTimeout(() => fw.classList.add('is-done'), 1800); };
+  if (reduce || !('IntersectionObserver' in window)) fwIn();
+  else { const fio = new IntersectionObserver(es => { if (es[0].isIntersecting) { fwIn(); fio.disconnect(); } }, { threshold: .3 }); fio.observe(fw); }
 
   /* ---------- In-view states ---------- */
   const ioIn = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); ioIn.unobserve(e.target); } }), { threshold: .35 });
@@ -378,7 +414,7 @@
     addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.classList.add('is-on'); });
     document.addEventListener('mouseleave', () => cur.classList.remove('is-on'));
     document.addEventListener('mouseover', e => {
-      const row = e.target.closest('.ap:not(.is-on)');
+      const row = null;
       const hov = e.target.closest('a, button, select, label, summary');
       cur.classList.toggle('is-label', !!row); curLbl.textContent = row ? 'Open' : '';
       cur.classList.toggle('is-hover', !!hov && !row);
@@ -418,7 +454,7 @@
     }
 
     // generic reveals
-    const groups = ['.mono', '.h2', '.lead', '.philo__copy .pillars li', '.cx__search', '.cxi', '.b2', '.dtabs', '.doc2__quote', '.doc2__act', '.adv__strip', '.journey__steps li', '.bring', '.ltab', '.loc__map', '.qa', '.faq__help', '.final__row', '.footer__grid > div', '.ins__in > *'];
+    const groups = ['.mono', '.h2', '.lead', '.philo__copy .pillars li', '.cx__search', '.cxi', '.b2', '.dtabs', '.doc2__quote', '.doc2__act', '.adv__strip', '.ready', '.ltab', '.loc__map', '.qa', '.faq__help', '.final__row', '.footer__grid > div', '.ins__in > *'];
     groups.forEach(sel => {
       const els = $$(sel).filter(el => !el.closest('.hero') && !el.closest('.drawer') && !el.closest('.menu'));
       if (!els.length) return;
@@ -430,11 +466,9 @@
     gsap.fromTo('.philo__main img', { yPercent: -10 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.philo', start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.fromTo('.philo__sub', { y: 80 }, { y: -20, ease: 'none', scrollTrigger: { trigger: '.philo', start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.fromTo('.doc2__portrait img', { yPercent: -8 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.doc2', start: 'top bottom', end: 'bottom top', scrub: true } });
-    onView('.acc', () => gsap.from('.ap', { y: 80, opacity: 0, duration: 1.1, stagger: .08, ease: 'expo.out', clearProps: 'transform,opacity' }));
+    onView('.tx', () => gsap.from('.tx, .sstop', { y: 60, opacity: 0, duration: 1.1, stagger: .06, ease: 'expo.out', clearProps: 'transform,opacity' }));
     gsap.fromTo('.final__media img', { yPercent: -15 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top bottom', end: 'bottom top', scrub: true } });
     onView('.final__t', () => gsap.from('.final__t span', { yPercent: 60, opacity: 0, duration: 1.2, stagger: .12, ease: 'expo.out' }));
-    gsap.to('#journeyFill', { width: '100%', ease: 'none', scrollTrigger: { trigger: '.journey__steps', start: 'top 85%', end: 'bottom 60%', scrub: true } });
-    onView('.footer__word', () => gsap.from('.footer__word span', { yPercent: 100, opacity: 0, duration: 1.2, stagger: .05, ease: 'expo.out' }));
     gsap.to('.hero__glow--a', { y: 200, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 
     addEventListener('load', () => ScrollTrigger.refresh());
