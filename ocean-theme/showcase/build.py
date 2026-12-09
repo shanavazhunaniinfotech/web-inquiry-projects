@@ -78,6 +78,25 @@ chips = ''.join('<button type="button" class="sc-chip%s" data-filter="%s" aria-p
     ' is-active' if k == 'all' else '', k, 'true' if k == 'all' else 'false', l.replace('&', '&amp;')) for k, l in FILTERS)
 feats = ''.join('<li class="sc-feat"><span class="sc-feat__icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="%s" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><strong>%s</strong><span>%s</span></li>' % f for f in FEATURES)
 
+URLS = {'v1': 'jewellery', 'v2': 'fashion', 'v3': 'supplements', 'v4': 'electronics', 'v5': 'furniture'}
+def _pick(i, d):
+    on = i == 0
+    return ('<button type="button" class="sc-pick__btn%s" aria-pressed="%s" data-pick="%d" data-key="%s" data-name="%s" data-font="%s" '
+            'data-url="lagoon.store/%s" data-colors="%s" style="--demo:%s"><i></i>%s</button>') % (
+        ' is-active' if on else '', 'true' if on else 'false', i, d[0], d[1], d[5], URLS[d[0]], ','.join(d[6]), d[6][0], d[1])
+picks = ''.join(_pick(i, d) for i, d in enumerate(DEMOS))
+def _stage(page, eager_alt):
+    out = ''
+    for i, d in enumerate(DEMOS):
+        w, h = SIZES['%s-%s' % (d[0], page)]
+        alt = ('%s %s page preview' % (d[1], page)) if (i == 0 and eager_alt) else ''
+        out += '<img class="sc-stage__img%s" src="showcase/shots/%s-%s.webp" alt="%s" width="%d" height="%d"%s>' % (
+            ' is-on' if i == 0 else '', d[0], page, alt, w, h, '' if i == 0 else ' loading="lazy"')
+    return out
+stage_home = _stage('home', True)
+stage_phone = _stage('product', False)
+stage_swatch = ''.join('<i style="background:%s"></i>' % c for c in DEMOS[0][6])
+
 html = '''<!doctype html>
 <html lang="en">
 <head>
@@ -103,15 +122,34 @@ html = '''<!doctype html>
 <section class="sc-hero" aria-labelledby="h-hero">
   <span class="sc-hero__blob sc-hero__blob--a" aria-hidden="true"></span><span class="sc-hero__blob sc-hero__blob--b" aria-hidden="true"></span>
   <div class="sc-container sc-hero__in">
-    <p class="sc-pill"><span>New</span> Furniture demo is live</p>
-    <h1 class="sc-h1" id="h-hero"><span class="sc-h1__num">5+</span> ready-made <em>home pages</em></h1>
-    <p class="sc-lead">One Shopify theme, five complete stores. Each demo has its own colours, fonts and sections, plus every page a store needs: shop, product, cart, journal, account and more.</p>
-    <div class="sc-hero__cta"><a class="sc-btn" href="#homes">Browse home pages %(arrow)s</a><a class="sc-btn sc-btn--ghost" href="#templates">See inner pages</a></div>
+    <div class="sc-hero__copy">
+      <a class="sc-pill" href="v5/" target="_blank" rel="noopener"><span>New</span> Furniture demo is live <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <h1 class="sc-h1" id="h-hero"><span class="sc-h1__num">5+</span> ready-made <em>home pages</em></h1>
+      <p class="sc-lead">One Shopify theme, five complete stores. Each demo has its own colours, fonts and sections, plus every page a store needs: shop, product, cart, journal, account and more.</p>
+      <div class="sc-hero__cta"><a class="sc-btn" href="#homes">Browse home pages %(arrow)s</a><a class="sc-btn sc-btn--ghost" href="#templates">See inner pages</a></div>
+      <div class="sc-pick"><span class="sc-pick__label">Preview a store</span><div class="sc-pick__list" role="group" aria-label="Choose a demo to preview">%(picks)s</div></div>
+    </div>
+    <div class="sc-stage" data-stage>
+      <a class="sc-stage__browser" href="v1/" target="_blank" rel="noopener" data-stage-link aria-label="Open the live Jewellery demo">
+        <span class="sc-browser__bar"><i></i><i></i><i></i><span class="sc-browser__url" data-stage-url>lagoon.store/jewellery</span><span class="sc-stage__live">Live</span></span>
+        <span class="sc-stage__screen">%(stage_home)s</span>
+      </a>
+      <span class="sc-stage__phone" aria-hidden="true"><span class="sc-stage__notch"></span><span class="sc-stage__screen">%(stage_phone)s</span></span>
+      <div class="sc-float sc-float--cart" aria-hidden="true">
+        <span class="sc-float__icon"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="sc-float__txt"><strong>Added to bag</strong><span class="sc-ship"><span class="sc-ship__bar"><i></i></span><span class="sc-ship__msg"><b>$12 away</b><b>Free shipping unlocked</b></span></span></span>
+      </div>
+      <div class="sc-float sc-float--style" aria-hidden="true">
+        <span class="sc-swatch" data-stage-swatch>%(stage_swatch)s</span>
+        <span class="sc-float__txt"><strong data-stage-name>Jewellery</strong><span data-stage-font>Barlow + DM Sans</span></span>
+      </div>
+      <div class="sc-float sc-float--badge" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" fill="currentColor"/></svg> Online Store 2.0</div>
+    </div>
     <ul class="sc-stats">
-      <li><strong>5</strong><span>Store demos</span></li>
-      <li><strong>30+</strong><span>Page templates</span></li>
-      <li><strong>100%%</strong><span>Mobile ready</span></li>
-      <li><strong>OS 2.0</strong><span>Sections everywhere</span></li>
+      <li><span class="sc-stats__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><strong><span data-count="5">5</span></strong><span>Store demos</span></li>
+      <li><span class="sc-stats__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><strong><span data-count="30">30</span>+</strong><span>Page templates</span></li>
+      <li><span class="sc-stats__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><strong><span data-count="100">100</span>%%</strong><span>Mobile ready</span></li>
+      <li><span class="sc-stats__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2l9 5-9 5-9-5zM3 12l9 5 9-5M3 17l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><strong>OS 2.0</strong><span>Sections everywhere</span></li>
     </ul>
   </div>
 </section>
@@ -145,6 +183,6 @@ html = '''<!doctype html>
 <script src="showcase/showcase.js"></script>
 </body>
 </html>
-''' % {'logo': LOGO, 'arrow': ARROW, 'chips': chips, 'homes': homes, 'feats': feats, 'tabs': tabs, 'sections': sections}
+''' % {'logo': LOGO, 'arrow': ARROW, 'chips': chips, 'homes': homes, 'feats': feats, 'tabs': tabs, 'sections': sections, 'picks': picks, 'stage_home': stage_home, 'stage_phone': stage_phone, 'stage_swatch': stage_swatch}
 open(OUT, 'w').write(html)
 print('written', len(html))
