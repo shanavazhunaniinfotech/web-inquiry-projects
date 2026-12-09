@@ -26,6 +26,17 @@
   const pill = $('.mode-pill');
   const placePill = () => { const a = $('.mode-btn.is-active'); if (!a.offsetWidth) return; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft - 5}px)`; };
   let showCoursesFn = null;
+  // Home hero collage: main photo, then the small photos and labels pop in one by one (like Pricing)
+  function popHero(at) {
+    const side = document.querySelector('.hero-side.is-on');
+    if (!side || !window.gsap) return null;
+    const q = sel => side.querySelectorAll(sel);
+    return gsap.timeline({ delay: at, defaults: { ease: 'power3.out', overwrite: 'auto' } })
+      .fromTo(q('.hc-bg'), { opacity: 0 }, { opacity: 1, duration: .5 })
+      .fromTo(q('.hc-main'), { scale: .94, opacity: 0 }, { scale: 1, opacity: 1, duration: .8 }, '<.05')
+      .fromTo(q('.hc-mini'), { scale: 0, rotate: -8 }, { scale: 1, rotate: 0, duration: .55, stagger: .12, ease: 'back.out(2)' }, '-=.45')
+      .fromTo(q('.hc-pin'), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .1 }, '-=.4');
+  }
   // quiet: switch without the swap animation (used on page load, where the hero entrance animates everything)
   function setMode(mode, quiet) {
     if (document.body.dataset.mode === mode) return;
@@ -34,6 +45,7 @@
     $$('.swap').forEach(s => s.hidden = s.dataset.for !== mode);
     $$('[data-only]').forEach(s => s.hidden = s.dataset.only !== mode);
     $$('.hero-img').forEach(i => i.classList.toggle('is-on', i.dataset.for === mode));
+    $$('.hero-side').forEach(i => i.classList.toggle('is-on', i.dataset.for === mode));
     $$('[data-brand][data-person]').forEach(el => {
       const v = el.dataset[mode];
       if (el.tagName === 'IMG') el.src = v; else el.textContent = v;
@@ -42,6 +54,7 @@
     if (showCoursesFn) showCoursesFn(mode === 'brand' ? 'brand' : 'member');
     placePill();
     if (quiet) return;
+    if (window.gsap && !reduced) popHero(0);
     if (window.gsap && !reduced) gsap.fromTo('.swap:not([hidden]) > *', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .06, ease: 'power3.out' });
   }
   $$('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
@@ -775,8 +788,9 @@
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
     tl.from('.mode-switch', { y: 16, opacity: 0, duration: .5 })
       .from('.swap:not([hidden]) > *', { y: 26, opacity: 0, duration: .7, stagger: .08 }, '-=.2')
-      .from('.hero-visual', { scale: .94, opacity: 0, duration: .9 }, 0.2)
       .from('.hero-card', { y: 30, opacity: 0, duration: .6 }, 1)
       ;
+    popHero(0.2);
+    $$('.hero-visual--live .hc-tag').forEach((t, i) => gsap.to(t, { y: i % 2 ? 6 : -6, duration: 2.6 + (i % 4) * .3, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 2.4 }));
   }
 })();
