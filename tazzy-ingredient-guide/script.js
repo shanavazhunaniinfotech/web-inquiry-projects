@@ -8,6 +8,9 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var money = function (n) { return "$" + n.toFixed(2); };
+  // asset base (works from /tazzy-ingredient-guide/ and its sub-pages)
+  var BASE = (document.currentScript && document.currentScript.src || "").replace(/script\.js[^/]*$/, "");
+  var LOGO = '<img class="logo-img" src="' + BASE + 'logo.webp" alt="Tazzy" width="640" height="358">';
 
   /* ------------------------------------------------------------------
      SAMPLE DATA
@@ -22,7 +25,7 @@
       meta: "Cheeks + lips · 3 shades",
       ing: ["Aqua (Water)", "Glycerin", "Propanediol", "Butylene Glycol", "Betaine", "Hydroxyethylcellulose", "Rosa Damascena Flower Water", "Sodium Hyaluronate", "Phenoxyethanol", "Ethylhexylglycerin"],
       may: ["Iron Oxides (CI 77491)", "Mica"],
-      tip: "Dab on cheeks, blend with fingers. <b>Volleyball-proof.</b>", pairs: ["oil", "balm", "brow"] },
+      tip: "Dab on cheeks, blend with fingers. <b>Survives volleyball practice.</b>", pairs: ["oil", "balm", "brow"] },
     { id: "mascara", num: "03", name: "Lash Lift Mascara", short: "Mascara", type: "mascara", color: "#3A2E33", price: 20, wt: "7 ml / 0.24 fl oz",
       meta: "Eyes · Jet black",
       ing: ["Aqua (Water)", "Copernicia Cerifera (Carnauba) Wax", "Glyceryl Stearate", "Stearic Acid", "Acacia Senegal Gum", "Hydroxyethylcellulose", "Panthenol", "Aminomethyl Propanediol", "Phenoxyethanol", "Ethylhexylglycerin", "Iron Oxides (CI 77499)"],
@@ -37,7 +40,7 @@
       meta: "Face · 2 shades",
       ing: ["Caprylic/Capric Triglyceride", "Ricinus Communis (Castor) Seed Oil", "Euphorbia Cerifera (Candelilla) Wax", "Butyrospermum Parkii (Shea) Butter", "Silica", "Squalane", "Tocopherol"],
       may: ["Mica", "Titanium Dioxide (CI 77891)", "Iron Oxides (CI 77491, CI 77492)"],
-      tip: "Tap on cheekbones for the <b>lake-day glow.</b>", pairs: ["oil", "mist", "tint"] },
+      tip: "Tap on cheekbones before a walk with Tahoe. <b>Instant glow.</b>", pairs: ["oil", "mist", "tint"] },
     { id: "mist", num: "06", name: "Soft Focus Setting Mist", short: "Mist", type: "mist", color: "#BBA8F5", price: 14, wt: "60 ml / 2 fl oz",
       meta: "Face · Unscented",
       ing: ["Aqua (Water)", "Glycerin", "Propanediol", "Aloe Barbadensis Leaf Juice", "Niacinamide", "Rosa Damascena Flower Water", "Panthenol", "Sodium Hyaluronate", "Phenoxyethanol", "Ethylhexylglycerin"],
@@ -96,7 +99,7 @@
   function art(type, c) {
     var id = "g" + (++uid);
     var defs = '<defs><linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>';
-    var label = function (x, y, rot) { return '<text x="' + x + '" y="' + y + '" transform="rotate(' + (rot || 0) + ' ' + x + ' ' + y + ')" font-family="Fraunces, Georgia, serif" font-style="italic" font-weight="700" font-size="7" fill="#fff" fill-opacity=".9" text-anchor="middle">tazzy</text>'; };
+    var label = function (x, y, rot) { return '<text x="' + x + '" y="' + y + '" transform="rotate(' + (rot || 0) + ' ' + x + ' ' + y + ')" font-family="Playfair Display, Georgia, serif" font-style="italic" font-weight="700" font-size="7" fill="#fff" fill-opacity=".9" text-anchor="middle">tazzy</text>'; };
     var ink = "#1C1518", s = "";
     if (type === "oil") {
       s = '<rect x="21" y="6" width="18" height="40" rx="6" fill="' + ink + '"/><rect x="18" y="44" width="24" height="70" rx="9" fill="' + c + '"/><rect x="18" y="44" width="24" height="70" rx="9" fill="url(#' + id + ')"/>' + label(30, 86, -90);
@@ -284,8 +287,8 @@
 
   /* mini book */
   var pages = [
-    '<div class="bp-cover"><div class="tf-orb"></div><span class="ins-wordmark">tazzy<span class="wm-dot"></span></span><div style="position:relative"><p class="tf-cover-title" style="font-size:38px">The<br><em>Ingredient</em><br>Book</p></div><p class="tf-mono" style="position:relative;margin:0">Vol. 01 · 6 products inside</p></div>',
-    '<p class="bp-num"><span>Hi, it’s Kenzie</span><span>p. 1</span></p><p class="bp-note">Makeup is how I say <em>“this is me”</em> without saying a word.</p><p class="bp-small">One page per product: what’s in it, what it does, and how I actually use it. Read the back of everything. I do.</p><p class="tf-sign" style="margin-top:18px">xo, Kenzie ✦</p>'
+    '<div class="bp-cover"><div class="tf-orb"></div><span class="ins-wordmark" style="font-size:30px">' + LOGO + '</span><div style="position:relative"><p class="tf-cover-title" style="font-size:38px">The<br><em>Ingredient</em><br>Book</p></div><p class="tf-mono" style="position:relative;margin:0">Vol. 01 · 6 products inside</p></div>',
+    '<p class="bp-num"><span>Hi, I’m Kenzie</span><span>p. 1</span></p><p class="bp-note">If I wouldn’t use something <em>myself,</em> I don’t want to make it.</p><p class="bp-small">One page per product: what’s in it, what it does, and how I actually use it. I have really oily skin, so I read the back of everything.</p><p class="tf-sign" style="margin-top:18px">♡ Kenzie</p>'
   ].concat(PRODUCTS.map(function (p, i) {
     return '<p class="bp-num"><span>' + p.num + " · " + esc(p.short) + "</span><span>p. " + (i + 2) + "</span></p>" +
       '<div class="bp-art" style="--c:' + p.color + '">' + art(p.type, p.color) + "</div>" +
@@ -293,7 +296,7 @@
       '<p class="bp-ing">' + esc(p.ing.join(", ")) + "." + (p.may ? " (+/−) " + esc(p.may.join(", ")) + "." : "") + "</p>" +
       '<p class="bp-tip">Kenzie’s tip: ' + p.tip + "</p>";
   })).concat([
-    '<div class="bp-back"><img src="qr.svg" alt=""><p>Scan for the always up-to-date list<br>and what every ingredient does.</p><span class="ins-wordmark" style="font-size:22px">tazzy<span class="wm-dot"></span></span></div>'
+    '<div class="bp-back"><img src="' + BASE + 'qr.svg" alt=""><p>Scan for the always up-to-date list<br>and what every ingredient does.</p><span class="ins-wordmark" style="font-size:22px">' + LOGO + '</span></div>'
   ]);
   var page = 0, bookPage = $("[data-book-page]"), dotsWrap = $("[data-book-dots]"), turning = false;
   dotsWrap.innerHTML = pages.map(function (_, i) { return '<button type="button" aria-label="Go to page ' + (i + 1) + '"></button>'; }).join("");
