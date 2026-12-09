@@ -174,6 +174,7 @@
     const LEVELS = ['Level 2', 'Level 3', 'Introduction', 'Level 2', 'Practical', 'Level 3', 'Advanced', 'Refresher'];
     const MINS = ['1.5 hrs', '2 hrs', '3 hr live', '1 hr', 'Half day', '2.5 hrs', '3 hr live', '45 mins'];
     const FIC = { Online: 'laptop', Virtual: 'video-camera', 'At venue': 'users-three' };
+    const CPH = ['slide3', 'interactive', 'slide2', 'accessibility', 'mission3', 'experts'];
     let S = null, fmt = 'all';
 
     function apply(slug, push) {
@@ -186,6 +187,7 @@
       $$('[data-logo]').forEach(n => (n.src = `${img}logos/${S.slug}.svg`));
       const pic = $('#sImg'); pic.style.opacity = 0;
       setTimeout(() => { pic.onload = () => (pic.style.opacity = 1); pic.src = `${img}sectors/${S.slug}.jpg`; }, 160);
+      $$('[data-hub]').forEach(n => (n.src = `${img}hub/${S.slug}/${n.dataset.hub}.jpg`));
       const short = S.hub.replace(/^The /, '').replace(/ Training Hub$/, '');
       const map = {
         hub: S.hub, short, name: S.name, head: S.head, desc: S.desc, courses: S.courses, who: S.who, topicsLead: S.topicsLead, why0: S.why0,
@@ -211,7 +213,7 @@
       const all = S.topics.map((t, i) => ({ t: (i % 3 === 2 ? 'Understanding ' : '') + t, f: FORMATS[i], lv: LEVELS[i], m: MINS[i], free: i === 0 || i === 3, i: iconFor(t) }));
       const list = all.filter(c => (fmt === 'all' || c.f === fmt) && (!q || c.t.toLowerCase().includes(q))).slice(0, 6);
       $('#crows').innerHTML = list.map((c, k) => `<a class="crow" href="#join" style="animation-delay:${k * 50}ms">
-        <span class="crow-ic"><i class="ph-fill ph-${c.i}" aria-hidden="true"></i></span>
+        <span class="crow-ic"><img src="${img}hub/${S.slug}/${CPH[k % CPH.length]}.jpg" alt="" loading="lazy" /><i class="ph-fill ph-${c.i}" aria-hidden="true"></i></span>
         <span class="crow-t"><b>${esc(c.t)}</b><small data-meta=" · ${c.f} · ${c.m}">${c.free ? 'Free with an account' : c.f === 'At venue' ? 'Request a price' : 'From 1 credit'}</small></span>
         <span class="crow-f"><i class="ph-fill ph-${FIC[c.f]}" aria-hidden="true"></i>${c.f}</span>
         <span class="crow-m"><i class="ph-bold ph-clock" aria-hidden="true"></i>${c.m} &middot; ${c.lv}</span>

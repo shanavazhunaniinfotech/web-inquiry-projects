@@ -165,6 +165,7 @@
     const FORMATS = ['Online', 'Online', 'Virtual', 'Online', 'At venue', 'Online', 'Virtual', 'Online'];
     const LEVELS = ['Level 2', 'Level 3', 'Introduction', 'Level 2', 'Practical', 'Level 3', 'Advanced', 'Refresher'];
     const MINS = ['1.5 hrs', '2 hrs', '3 hr live', '1 hr', 'Half day', '2.5 hrs', '3 hr live', '45 mins'];
+    const CPH = ['slide3', 'interactive', 'slide2', 'accessibility', 'mission3', 'experts'];
     let S = null, fmt = 'all';
 
     function apply(slug, push) {
@@ -176,9 +177,10 @@
       $('#favicon').href = `../img/logos/${S.slug}.svg`;
       ['#hubLogo', '#pillLogo', '#ringLogo', '#ftrLogo'].forEach(id => ($(id).src = `../img/logos/${S.slug}.svg`));
       const img = $('#sImg'); img.style.opacity = 0; setTimeout(() => { img.src = `../img/sectors/${S.slug}.jpg`; img.onload = () => (img.style.opacity = 1); }, 180);
+      $$('[data-hub]').forEach(n => (n.src = `../img/hub/${S.slug}/${n.dataset.hub}.jpg`));
       const short = S.hub.replace(/^The /, '').replace(/ Training Hub$/, '');
       const map = {
-        hub: S.hub, short, head: S.head, desc: S.desc, courses: S.courses, topicsLead: S.topicsLead, why0: S.why0,
+        hub: S.hub, short, who: S.who, head: S.head, desc: S.desc, courses: S.courses, topicsLead: S.topicsLead, why0: S.why0,
         quote: S.quote, qby: S.qby, qrole: S.qrole, qinit: S.qby.split(' ').map(w => w[0]).join('').slice(0, 2), cta: S.cta, topic0: S.topics[0]
       };
       $$('[data-s]').forEach(n => { const v = map[n.dataset.s]; if (v != null) n.textContent = v; });
@@ -200,7 +202,7 @@
       const all = S.topics.map((t, i) => ({ t: (i % 3 === 2 ? 'Understanding ' : '') + t, f: FORMATS[i], lv: LEVELS[i], m: MINS[i], free: i === 0 || i === 3, i: iconFor(t) }));
       const list = all.filter(c => (fmt === 'all' || c.f === fmt) && (!q || c.t.toLowerCase().includes(q))).slice(0, 6);
       $('#cgrid').innerHTML = list.map((c, k) => `<article class="course" style="animation-delay:${k * 60}ms">
-        <div class="c-top"><span class="c-badge"><i class="ph-fill ph-${c.f === 'Online' ? 'laptop' : c.f === 'Virtual' ? 'video-camera' : 'users-three'}" aria-hidden="true"></i>${c.f}</span>${c.free ? '<span class="c-free">Free</span>' : ''}<i class="ph-fill ph-${c.i}" aria-hidden="true"></i></div>
+        <div class="c-top"><img class="c-ph" src="../img/hub/${S.slug}/${CPH[k % CPH.length]}.jpg" alt="" loading="lazy" /><span class="c-badge"><i class="ph-fill ph-${c.f === 'Online' ? 'laptop' : c.f === 'Virtual' ? 'video-camera' : 'users-three'}" aria-hidden="true"></i>${c.f}</span>${c.free ? '<span class="c-free">Free</span>' : ''}<i class="ph-fill ph-${c.i}" aria-hidden="true"></i></div>
         <div class="c-body"><h3>${esc(c.t)}</h3><p class="c-meta"><span><i class="ph-bold ph-clock" aria-hidden="true"></i>${c.m}</span><span><i class="ph-bold ph-chart-bar" aria-hidden="true"></i>${c.lv}</span><span><i class="ph-bold ph-medal" aria-hidden="true"></i>CPD</span></p>
         <div class="c-foot"><b>${c.free ? 'Free with an account' : c.f === 'At venue' ? 'Request a price' : 'From 1 credit'}</b><span class="c-go"><i class="ph-bold ph-arrow-right" aria-hidden="true"></i></span></div></div>
       </article>`).join('');
