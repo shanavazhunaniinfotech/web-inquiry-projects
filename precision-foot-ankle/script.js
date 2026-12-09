@@ -40,7 +40,7 @@
 
   /* ---------- Header: hide on scroll down, light/dark by section ---------- */
   const header = $('#header'), mbar = $('#mbar'), hero = $('.hero');
-  const darkSecs = $$('.hero, .conds, .treat, .reviews, .final, .footer');
+  const darkSecs = $$('.hero, .adv, .reviews, .final, .footer');
   let lastY = 0;
   function onScroll() {
     const y = scrollY;
@@ -123,18 +123,6 @@
     const d = $('#drawerIns'); d.value = [...d.options].some(o => o.text === v) ? v : (v.startsWith('No') ? 'Self-pay' : 'Other plan');
   });
 
-  /* ---------- Statement (split words) ---------- */
-  const st = $('#statementText');
-  st.innerHTML = st.textContent.trim().split(/\s+/).map(w => `<span class="w${/^(back|give|real|doctor,|plan)/i.test(w) ? ' hl' : ''}">${w}</span>`).join(' ');
-  const stWords = $$('.w', st);
-  function statementScroll() {
-    const r = st.getBoundingClientRect(); const vh = innerHeight;
-    const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height + vh * .35)));
-    const n = Math.round(p * stWords.length);
-    stWords.forEach((w, i) => { w.style.opacity = i < n ? 1 : ''; });
-  }
-  if (reduce) stWords.forEach(w => w.style.opacity = 1); else { addEventListener('scroll', statementScroll, { passive: true }); statementScroll(); }
-
   /* ---------- Conditions ---------- */
   const COND = [
     { img: 'img/hero-6.webp', k: 'Heel & arch', t: 'Heel & arch pain', d: 'That sharp first step in the morning is not something you have to live with. Most heel pain improves without surgery once it’s properly diagnosed.', s: ['Pain with first steps', 'Aching after standing', 'Tight calves'], l: ['Plantar fasciitis', 'Adult & pediatric flatfoot', 'Cavus (high arch) foot', '3D-scanned orthotics'], reason: 'Heel or arch pain' },
@@ -145,33 +133,112 @@
     { img: 'img/care-team.webp', k: 'Skin & nails', t: 'Skin & nail conditions', d: 'Small problems can be surprisingly painful. Most are treated quickly in the office, often in a single visit.', s: ['Sore nail edge', 'Thick, yellow nails', 'Painful spot on sole'], l: ['Ingrown toenails', 'Toenail fungus', 'Plantar warts', 'Athlete’s foot'], reason: 'Ingrown or fungal toenail' },
     { img: 'img/hero-3.webp', k: 'Diabetic care', t: 'Diabetic foot care', d: 'With diabetes, small foot problems can turn serious fast. Regular checks and early care protect your feet and independence.', s: ['Numbness or tingling', 'Slow-healing sores', 'Color changes'], l: ['Diabetic foot exams', 'Wound care', 'Nail & callus care', 'Protective footwear'], reason: 'Diabetic foot care' }
   ];
-  const track = $('#condTrack');
-  track.innerHTML = COND.map((c, i) => `
-    <article class="ccard">
-      <div class="ccard__img"><img src="${c.img}" alt="" loading="lazy"><span class="ccard__num">0${i + 1}</span></div>
-      <div class="ccard__body">
-        <p class="mono">${c.k}</p>
+  /* ---------- Condition explorer + search ---------- */
+  const cxList = $('#cxList'), cxCard = $('#cxCard'), cxSearch = $('#cxSearch'), cxRes = $('#cxRes');
+  const ico = ['ph-footprints', 'ph-bone', 'ph-sneaker-move', 'ph-lightning', 'ph-person-simple-walk', 'ph-sparkle', 'ph-drop'];
+  cxList.innerHTML = COND.map((c, i) => `
+    <button class="cxi${i ? '' : ' is-on'}" role="tab" aria-selected="${!i}" data-i="${i}">
+      <span class="cxi__n">0${i + 1}</span>
+      <span class="cxi__t">${c.t}<small>${c.l.slice(0, 2).join(' · ')}</small></span>
+      <span class="cxi__go"><i class="ph ph-arrow-right"></i></span>
+    </button>`).join('');
+  function cxRender(i, hit) {
+    const c = COND[i];
+    cxCard.innerHTML = `
+      <div class="cxc__img"><img src="${c.img}" alt=""><span class="cxc__tag"><i class="ph ${ico[i]}"></i> ${c.k}</span><span class="cxc__count">0${i + 1}</span></div>
+      <div class="cxc__body">
         <h3>${c.t}</h3>
         <p>${c.d}</p>
-        <div class="ccard__signs">${c.s.map(x => `<span>${x}</span>`).join('')}</div>
-        <ul class="ccard__list">${c.l.map(x => `<li>${x}</li>`).join('')}</ul>
-        <div class="ccard__cta">${c.urgent
-          ? `<a class="btn btn--cta" href="tel:9135963940"><i class="ph ph-phone"></i><span>Call for same-day</span></a><button class="btn btn--glass" data-book="New injury / possible fracture"><span>Request a visit</span></button>`
-          : `<button class="btn btn--cta" data-book="${c.reason}"><span>Book for ${c.t.toLowerCase()}</span><i class="ph ph-arrow-up-right"></i></button>`}</div>
-      </div>
-    </article>`).join('');
-  const condNow = $('#condNow'), condBar = $('#condBar');
-  function condProg(p) { const i = Math.min(COND.length - 1, Math.round(p * (COND.length - 1))); condNow.textContent = '0' + (i + 1); condBar.style.width = (14 + p * 86) + '%'; }
-
-  /* ---------- Treatments hover image ---------- */
-  const tf = $('#treatFloat'), tfImg = $('img', tf);
-  let mx = 0, my = 0, fx = 0, fy = 0;
-  if (fine) {
-    $$('.trow').forEach(r => {
-      r.addEventListener('mouseenter', () => { tfImg.src = r.dataset.img; tf.classList.add('is-on'); });
-      r.addEventListener('mouseleave', () => tf.classList.remove('is-on'));
-    });
+        <p class="cxc__lbl">Sound familiar?</p>
+        <div class="cxc__signs">${c.s.map(x => `<span>${x}</span>`).join('')}</div>
+        <p class="cxc__lbl">What we treat here</p>
+        <div class="cxc__list">${c.l.map(x => `<button data-book="${c.reason || 'New injury / possible fracture'}" class="${x === hit ? 'is-hit' : ''}">${x}<i class="ph ph-arrow-up-right"></i></button>`).join('')}</div>
+        <div class="cxc__cta">${c.urgent
+          ? `<a class="btn btn--cta" href="tel:9135963940"><i class="ph ph-phone"></i><span>Call for a same-day visit</span></a><button class="btn btn--ghost" data-book="New injury / possible fracture"><span>Request online</span></button>`
+          : `<button class="btn btn--cta" data-book="${c.reason}"><span>Book for ${c.t.toLowerCase()}</span><i class="ph ph-arrow-up-right"></i></button><small>Or call 913-596-3940</small>`}</div>
+      </div>`;
   }
+  function cxPlace(i) {
+    if (matchMedia('(max-width: 1080px)').matches) $$('.cxi', cxList)[i].after(cxCard);
+    else if (cxCard.parentElement !== $('.cx__grid')) $('.cx__grid').appendChild(cxCard);
+  }
+  function cxSet(i, hit, scroll) {
+    $$('.cxi', cxList).forEach((b, j) => { b.classList.toggle('is-on', j === i); b.setAttribute('aria-selected', String(j === i)); });
+    cxRender(i, hit); cxPlace(i);
+    if (scroll) { const y = $$('.cxi', cxList)[i].getBoundingClientRect().top + scrollY - 100; lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' }); }
+  }
+  cxList.addEventListener('click', e => { const b = e.target.closest('.cxi'); if (b) cxSet(+b.dataset.i, null, false); });
+  cxSet(0);
+  addEventListener('resize', () => { const on = $$('.cxi', cxList).findIndex(b => b.classList.contains('is-on')); cxPlace(on); });
+  const IDX = COND.flatMap((c, i) => [c.t, ...c.l, ...c.s].map(x => ({ x, i, label: c.t })));
+  const extra = { 'heel': 0, 'arch': 0, 'flat': 0, 'bunion': 1, 'toe': 1, 'run': 2, 'sport': 2, 'ankle': 2, 'sprain': 2, 'broke': 3, 'break': 3, 'fracture': 3, 'swell': 4, 'stiff': 4, 'gout': 4, 'nail': 5, 'fung': 5, 'wart': 5, 'itch': 5, 'diabet': 6, 'numb': 6, 'wound': 6 };
+  function cxFind(q) {
+    q = q.trim().toLowerCase(); if (!q) { cxRes.hidden = true; return; }
+    let hits = IDX.filter(h => h.x.toLowerCase().includes(q));
+    Object.keys(extra).forEach(k => { if (q.includes(k) && !hits.some(h => h.i === extra[k])) hits.push({ x: COND[extra[k]].t, i: extra[k], label: COND[extra[k]].k }); });
+    hits = hits.filter((h, j, a) => a.findIndex(o => o.x === h.x) === j).slice(0, 6);
+    cxRes.innerHTML = hits.length
+      ? hits.map(h => `<li><button data-i="${h.i}" data-x="${h.x}">${h.x}<small>${COND[h.i].k}</small></button></li>`).join('')
+      : `<li class="empty">Not sure what it is? <a href="tel:9135963940">Call 913-596-3940</a> or <a href="#" data-book="Something else">describe it in a request</a>.</li>`;
+    cxRes.hidden = false;
+  }
+  cxSearch.addEventListener('input', () => cxFind(cxSearch.value));
+  cxSearch.addEventListener('focus', () => cxFind(cxSearch.value));
+  cxSearch.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const f = $('button', cxRes); f && f.click(); } if (e.key === 'Escape') cxRes.hidden = true; });
+  cxRes.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; cxRes.hidden = true; cxSearch.value = b.dataset.x; cxSet(+b.dataset.i, b.dataset.x, true); });
+  document.addEventListener('click', e => { if (!e.target.closest('.cx__search')) cxRes.hidden = true; });
+  $$('.cx__pop button').forEach(b => b.addEventListener('click', () => { cxSearch.value = b.dataset.q; cxFind(b.dataset.q); const f = $('button', cxRes); f && f.click(); }));
+  addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const y = $('#conditions').offsetTop - 80; lenis ? lenis.scrollTo(y, { onComplete: () => cxSearch.focus() }) : (scrollTo(0, y), cxSearch.focus()); } });
+
+  /* ---------- Doctor tabs ---------- */
+  const dInk = $('.dtabs__ink');
+  function dInkTo(b) { dInk.style.width = b.offsetWidth + 'px'; dInk.style.transform = `translateX(${b.offsetLeft}px)`; }
+  $$('.dtab').forEach(b => b.addEventListener('click', () => {
+    $$('.dtab').forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-selected', String(x === b)); });
+    $$('.dpane').forEach(p => { const on = p.dataset.dpane === b.dataset.dtab; p.hidden = !on; p.classList.toggle('is-on', on); });
+    dInkTo(b);
+  }));
+  requestAnimationFrame(() => dInkTo($('.dtab.is-on')));
+  addEventListener('resize', () => dInkTo($('.dtab.is-on')));
+  document.fonts && document.fonts.ready.then(() => dInkTo($('.dtab.is-on')));
+
+  /* ---------- Advanced treatments accordion ---------- */
+  const TREAT = [
+    { img: 'img/hero-3.webp', t: 'Lapiplasty<sup>®</sup>', s: 'Lapiplasty', tag: '3D bunion correction', d: 'Corrects the unstable joint behind a bunion in all three dimensions, so the bunion is fixed at its root. Many patients walk in a boot within days.', b: ['Fixes the root cause', 'Walk within days', 'Lower recurrence'], r: 'Bunion or toe deformity' },
+    { img: 'img/approach.png', t: 'Minimally invasive surgery', s: 'Minimally invasive', tag: 'Smaller incisions', d: 'When surgery is the right call, smaller incisions mean less pain, smaller scars and a faster return to normal life.', b: ['Less pain', 'Smaller scars', 'Faster recovery'], r: 'Bunion or toe deformity' },
+    { img: 'img/hero-6.webp', t: 'Regenerative medicine', s: 'Regenerative', tag: 'Heal, don’t just mask', d: 'Biologic treatments that help your body repair stubborn tendon and soft-tissue injuries, often helping patients avoid surgery.', b: ['Non-surgical', 'Uses your own healing', 'Tendon & fascia'], r: 'Heel or arch pain' },
+    { img: 'img/care-team.webp', t: 'Ultrasound-guided injections', s: 'Guided injections', tag: 'Precise relief', d: 'Real-time ultrasound puts medication exactly where it’s needed, for faster, more reliable relief than a “blind” shot.', b: ['Pinpoint accuracy', 'In-office', 'Fast relief'], r: 'Arthritis or joint pain' },
+    { img: 'img/hero-4.webp', t: '3D-scanned orthotics', s: 'Custom orthotics', tag: 'Made for your feet', d: 'A digital scan of your feet creates orthotics that fit precisely, supporting your arch and taking pressure off painful areas.', b: ['Digital scan', 'Precise fit', 'Everyday shoes'], r: 'Heel or arch pain' },
+    { img: 'img/hero-5.webp', t: 'Cartilage restoration', s: 'Cartilage restoration', tag: 'Keep your joints moving', d: 'Advanced techniques to repair damaged cartilage in the ankle, so you can stay active and delay or avoid joint replacement.', b: ['Joint preserving', 'Stay active', 'Ankle focused'], r: 'Arthritis or joint pain' }
+  ];
+  const acc = $('#acc');
+  acc.innerHTML = TREAT.map((x, i) => `
+    <div class="ap${i ? '' : ' is-on'}" tabindex="0" role="button" aria-expanded="${!i}" aria-label="${x.s}">
+      <img class="ap__img" src="${x.img}" alt="" loading="lazy">
+      <span class="ap__n">0${i + 1}</span>
+      <span class="ap__vt">${x.s}</span>
+      <span class="ap__plus"><i class="ph ph-plus"></i></span>
+      <div class="ap__body">
+        <span class="ap__tag">${x.tag}</span>
+        <h3>${x.t}</h3>
+        <p>${x.d}</p>
+        <ul class="ap__ben">${x.b.map(y => `<li><i class="ph-fill ph-check-circle"></i>${y}</li>`).join('')}</ul>
+        <button class="btn btn--cta" data-book="${x.r}"><span>Ask about ${x.s.toLowerCase()}</span><i class="ph ph-arrow-up-right"></i></button>
+      </div>
+    </div>`).join('');
+  const aps = $$('.ap', acc);
+  function apOpen(p) { aps.forEach(a => { const on = a === p; a.classList.toggle('is-on', on); a.setAttribute('aria-expanded', String(on)); }); }
+  aps.forEach(p => {
+    p.addEventListener('click', () => { if (!p.classList.contains('is-on')) apOpen(p); });
+    p.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === p) { e.preventDefault(); apOpen(p); } });
+    if (fine) { let t; p.addEventListener('mouseenter', () => { t = setTimeout(() => apOpen(p), 140); }); p.addEventListener('mouseleave', () => clearTimeout(t)); }
+  });
+
+  /* ---------- In-view states ---------- */
+  const ioIn = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); ioIn.unobserve(e.target); } }), { threshold: .35 });
+  $$('.b2').forEach(b => ioIn.observe(b));
+
+  let mx = 0, my = 0;
 
   /* ---------- Reviews wall (real testimonials) ---------- */
   const REV = [
@@ -299,7 +366,7 @@
 
   /* ---------- Design notes ---------- */
   const notesBtn = $('#notesToggle');
-  $$('[data-note]').forEach(sec => { const n = document.createElement('div'); n.className = 'note'; n.innerHTML = `<i class="ph-fill ph-lightbulb"></i><span><b>Why it’s here</b>${sec.dataset.note}</span>`; (sec.classList.contains('conds') ? $('.conds__pin', sec) : sec).appendChild(n); });
+  $$('[data-note]').forEach(sec => { const n = document.createElement('div'); n.className = 'note'; n.innerHTML = `<i class="ph-fill ph-lightbulb"></i><span><b>Why it’s here</b>${sec.dataset.note}</span>`; sec.appendChild(n); });
   function setNotes(on) { document.body.classList.toggle('show-notes', on); notesBtn.setAttribute('aria-pressed', String(on)); $('span', notesBtn).textContent = on ? 'Hide notes' : 'Why this layout?'; if (window.ScrollTrigger) ScrollTrigger.refresh(); }
   notesBtn.addEventListener('click', () => setNotes(!document.body.classList.contains('show-notes')));
   if (/[?&]notes=1/.test(location.search)) setNotes(true);
@@ -311,9 +378,9 @@
     addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.classList.add('is-on'); });
     document.addEventListener('mouseleave', () => cur.classList.remove('is-on'));
     document.addEventListener('mouseover', e => {
-      const row = e.target.closest('.trow');
+      const row = e.target.closest('.ap:not(.is-on)');
       const hov = e.target.closest('a, button, select, label, summary');
-      cur.classList.toggle('is-label', !!row); curLbl.textContent = row ? 'Book' : '';
+      cur.classList.toggle('is-label', !!row); curLbl.textContent = row ? 'Open' : '';
       cur.classList.toggle('is-hover', !!hov && !row);
     });
     $$('.magnetic').forEach(el => {
@@ -322,7 +389,6 @@
     });
     (function loop() {
       cx += (mx - cx) * .2; cy += (my - cy) * .2; cur.style.transform = `translate(${cx}px, ${cy}px)`;
-      fx += (mx - fx) * .12; fy += (my - fy) * .12; tf.style.left = (fx + 24) + 'px'; tf.style.top = (fy - 110) + 'px';
       requestAnimationFrame(loop);
     })();
   }
@@ -341,10 +407,7 @@
   }
 
   function scrollMotion() {
-    if (!window.gsap || !window.ScrollTrigger || reduce) {
-      track.addEventListener('scroll', () => { const m = track.scrollWidth - track.clientWidth; condProg(m > 0 ? track.scrollLeft / m : 0); }, { passive: true });
-      return;
-    }
+    if (!window.gsap || !window.ScrollTrigger || reduce) return;
     gsap.registerPlugin(ScrollTrigger);
 
     if (window.Lenis && !reduce) {
@@ -355,34 +418,20 @@
     }
 
     // generic reveals
-    const groups = ['.mono', '.h2', '.lead', '.statement__sig', '.doc__stats > div', '.doc__cred li', '.doc__act', '.trow', '.journey__steps li', '.bring', '.ltab', '.loc__map', '.qa', '.faq__help', '.final__row', '.footer__grid > div', '.ins__in > *'];
+    const groups = ['.mono', '.h2', '.lead', '.philo__copy .pillars li', '.cx__search', '.cxi', '.b2', '.dtabs', '.doc2__quote', '.doc2__act', '.adv__strip', '.journey__steps li', '.bring', '.ltab', '.loc__map', '.qa', '.faq__help', '.final__row', '.footer__grid > div', '.ins__in > *'];
     groups.forEach(sel => {
       const els = $$(sel).filter(el => !el.closest('.hero') && !el.closest('.drawer') && !el.closest('.menu'));
       if (!els.length) return;
       ScrollTrigger.batch(els, { start: 'top 90%', once: true, onEnter: b => gsap.from(b, { y: 40, opacity: 0, duration: 1, stagger: .08, ease: 'power3.out', clearProps: 'transform,opacity' }) });
     });
 
-    // conditions: pinned horizontal scroll on desktop
-    ScrollTrigger.matchMedia({
-      '(min-width: 1081px)': function () {
-        const dist = () => track.scrollWidth - innerWidth + 40;
-        const tw = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '.conds', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, onUpdate: s => condProg(s.progress) } });
-        $$('.ccard__img img').forEach(img => gsap.fromTo(img, { xPercent: -5 }, { xPercent: 5, ease: 'none', scrollTrigger: { trigger: img.closest('.ccard'), containerAnimation: tw, start: 'left right', end: 'right left', scrub: true } }));
-      },
-      '(max-width: 1080px)': function () {
-        const h = () => { const m = track.scrollWidth - track.clientWidth; condProg(m > 0 ? track.scrollLeft / m : 0); };
-        track.addEventListener('scroll', h, { passive: true });
-      }
-    });
-
-    // stacking cards scale down as the next one arrives
-    const wc = $$('.wcard');
-    wc.forEach((c, i) => { if (i === wc.length - 1) return; gsap.to(c, { scale: .92 + i * .015, ease: 'none', scrollTrigger: { trigger: wc[i + 1], start: 'top 85%', end: 'top 30%', scrub: true } }); });
-
-    // parallax
-    gsap.fromTo('.doc__img', { yPercent: -8 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.doc', start: 'top bottom', end: 'bottom top', scrub: true } });
-    gsap.fromTo('.final__media img', { yPercent: -15 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top bottom', end: 'bottom top', scrub: true } });
     const onView = (sel, fn) => { const el = $(sel); if (!el) return; const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { fn(); io.disconnect(); } }, { threshold: .2 }); io.observe(el); };
+    // parallax
+    gsap.fromTo('.philo__main img', { yPercent: -10 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.philo', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo('.philo__sub', { y: 80 }, { y: -20, ease: 'none', scrollTrigger: { trigger: '.philo', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo('.doc2__portrait img', { yPercent: -8 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.doc2', start: 'top bottom', end: 'bottom top', scrub: true } });
+    onView('.acc', () => gsap.from('.ap', { y: 80, opacity: 0, duration: 1.1, stagger: .08, ease: 'expo.out', clearProps: 'transform,opacity' }));
+    gsap.fromTo('.final__media img', { yPercent: -15 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.final', start: 'top bottom', end: 'bottom top', scrub: true } });
     onView('.final__t', () => gsap.from('.final__t span', { yPercent: 60, opacity: 0, duration: 1.2, stagger: .12, ease: 'expo.out' }));
     gsap.to('#journeyFill', { width: '100%', ease: 'none', scrollTrigger: { trigger: '.journey__steps', start: 'top 85%', end: 'bottom 60%', scrub: true } });
     onView('.footer__word', () => gsap.from('.footer__word span', { yPercent: 100, opacity: 0, duration: 1.2, stagger: .05, ease: 'expo.out' }));
