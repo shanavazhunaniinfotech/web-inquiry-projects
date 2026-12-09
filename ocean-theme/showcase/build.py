@@ -94,7 +94,7 @@ def _stage(page, eager_alt):
             ' is-on' if i == 0 else '', d[0], page, alt, w, h, '' if i == 0 else ' loading="lazy"')
     return out
 stage_home = _stage('home', True)
-stage_phone = _stage('product', False)
+stage_phone = _stage('mobile', False)
 stage_swatch = ''.join('<i style="background:%s"></i>' % c for c in DEMOS[0][6])
 
 html = '''<!doctype html>
