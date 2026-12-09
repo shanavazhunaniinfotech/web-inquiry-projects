@@ -1,4 +1,4 @@
-/* ORO & ICE — custom grillz homepage concept
+/* Grillz Factory — custom grillz homepage concept
    - Parametric SVG grillz renderer (teeth, style, metal, colour, add-ons)
    - Live builder with pricing, pay-in-4, ETA
    - Best sellers, styles, reviews, UGC
@@ -14,25 +14,27 @@
   const STYLES = {
     solid:   { name: 'Solid Polished', short: 'Solid', per: 30, desc: 'Mirror-polished, clean and timeless' },
     diamond: { name: 'Diamond Cut',    short: 'Diamond Cut', per: 38, desc: 'Laser-cut facets that catch every light' },
-    deep:    { name: 'Deep Cut',       short: 'Deep Cut', per: 40, desc: 'Sculpted tooth lines, ultra realistic' },
     open:    { name: 'Open Face',      short: 'Open Face', per: 42, desc: 'Gold frame, your natural tooth shows' },
-    iced:    { name: 'Iced Out VVS',   short: 'Iced Out', per: 72, desc: 'Hand-set VVS moissanite, full flood' },
-    bar:     { name: 'Bridge Bar',     short: 'Bridge Bar', per: 14, desc: 'One connected bar across your teeth' }
+    fangs:   { name: 'Fangs',          short: 'Fangs', per: 36, desc: 'Pointed caps for a bold, sharp look' },
+    iced:    { name: 'Iced Out',       short: 'Iced Out', per: 72, desc: 'Fully stone-set, full flood of shine' }
   };
-  const STYLE_ORDER = ['solid', 'diamond', 'deep', 'open', 'iced', 'bar'];
+  const STYLE_ORDER = ['solid', 'diamond', 'open', 'fangs', 'iced'];
   const METALS = {
     silver: { name: '.925 Sterling Silver', short: '.925 Silver', mult: 1 },
+    silvermoi: { name: '.925 Silver with Moissanite', short: 'Silver + Moissanite', mult: 1.5 },
     '10k':  { name: '10k Solid Gold', short: '10k', mult: 2.6 },
     '14k':  { name: '14k Solid Gold', short: '14k', mult: 3.3 },
     '18k':  { name: '18k Solid Gold', short: '18k', mult: 4.2 }
   };
   const TONES = { yellow: 'Yellow', white: 'White', rose: 'Rose' };
-  const ADDONS = { fangs: 90, dust: 40, rush: 75 };
+  const ADDONS = { dust: 40, rush: 75 };
+  const isSilver = (m) => m === 'silver' || m === 'silvermoi';
+  const metalLabel = (c) => isSilver(c.metal) ? METALS[c.metal].short : `${c.metal} ${TONES[c.tone] || 'Yellow'} Gold`;
   const ROW_BASE = 40;
   const FREE_SHIP = 400;
 
   const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
-  const r5 = (n) => Math.round(n / 5) * 5;
+  const r5 = (n) => Math.round(n / 10) * 10; // clean prices: rounded to the nearest $10 (adjustable setting)
 
   function price(cfg) {
     const st = STYLES[cfg.style], m = METALS[cfg.metal];
@@ -42,18 +44,16 @@
     let was = 0;
     if (rows === 2) { was = base; base = base * 0.9; }
     let add = 0;
-    if (cfg.fangs && cfg.count >= 6) add += ADDONS.fangs * rows;
-    if (cfg.dust && cfg.style !== 'iced') add += ADDONS.dust * rows;
+    if (cfg.dust && cfg.style !== 'iced' && cfg.metal !== 'silvermoi') add += ADDONS.dust * rows;
     if (cfg.rush) add += ADDONS.rush;
     return { total: r5(base + add), was: was ? r5(was + add) : 0 };
   }
 
   function describe(cfg) {
     const arch = cfg.arch === 'both' ? 'Top + Bottom' : cfg.arch === 'top' ? 'Top' : 'Bottom';
-    const metal = cfg.metal === 'silver' ? '.925 Silver' : `${cfg.metal} ${TONES[cfg.tone]} Gold`;
+    const metal = metalLabel(cfg);
     const extras = [];
-    if (cfg.fangs && cfg.count >= 6) extras.push('Fang tips');
-    if (cfg.dust && cfg.style !== 'iced') extras.push('Diamond dust');
+    if (cfg.dust && cfg.style !== 'iced' && cfg.metal !== 'silvermoi') extras.push('Diamond dust');
     if (cfg.rush) extras.push('Rush');
     return `${arch} · ${cfg.count} ${cfg.count === 1 ? 'tooth' : 'teeth'} · ${metal}${extras.length ? ' · ' + extras.join(', ') : ''}`;
   }
@@ -80,7 +80,7 @@
     silver: ['#fbfcfd', '#d5d9de', '#949aa3', '#454a51', '#c5cad0']
   };
   function palette(cfg) {
-    if (cfg.metal === 'silver') return PALETTES.silver;
+    if (isSilver(cfg.metal)) return PALETTES.silver;
     if (cfg.tone === 'white') return PALETTES.white;
     if (cfg.tone === 'rose') return PALETTES.rose;
     if (cfg.metal === '10k') return PALETTES.yellow10;
@@ -175,7 +175,7 @@
           const gum = row === 'top' ? 52 - 1.5 * (d - 1) * (d - 1) : 182 - 1.4 * (d - 1) * (d - 1);
           const rot = s * (d - 1) * 1.8 * (row === 'top' ? 1 : -1);
           const sel = active && isSel(s, d);
-          const fang = sel && cfg.fangs && count >= 6 && sl.t === 'k';
+          const fang = sel && cfg.style === 'fangs' && (count >= 6 ? sl.t === 'k' : d === Math.max(1, count / 2));
           const hh = fang ? sl.h * 1.42 : sl.h * 1.1;
           if (!sel && !ghosts) return;
           if (row === 'top') grow(cx - sl.w / 2, cx + sl.w / 2, gum - 4, gum + hh);
@@ -210,7 +210,8 @@
             if (st === 'iced') {
               g += `<path d="${path}" transform="translate(0 ${sl.h * 0.05}) scale(.84 .88)" fill="url(#${p}ic)" stroke="${pal[3]}" stroke-width=".8"/>`;
             }
-            if (cfg.dust && st !== 'iced') g += `<path d="${path}" fill="url(#${p}du)" opacity=".85"/>`;
+            if (cfg.metal === 'silvermoi' && st !== 'iced') g += `<circle cx="0" cy="${(sl.h * 0.42).toFixed(1)}" r="${(sl.w * 0.17).toFixed(1)}" fill="url(#${p}st)" stroke="${pal[2]}" stroke-width=".8"/><circle cx="${(-sl.w * 0.05).toFixed(1)}" cy="${(sl.h * 0.38).toFixed(1)}" r="${(sl.w * 0.05).toFixed(1)}" fill="#fff"/>`;
+            if (cfg.dust && st !== 'iced' && cfg.metal !== 'silvermoi') g += `<path d="${path}" fill="url(#${p}du)" opacity=".85"/>`;
           }
           g += `<path d="${path}" fill="url(#${p}s)"/>`;
           g += `<path d="${path}" transform="translate(${-sl.w * 0.12} ${sl.h * 0.06}) scale(.5 .72)" fill="url(#${p}gl)" opacity=".7"/>`;
@@ -301,9 +302,10 @@
   const HERO_SET = [
     { arch: 'top', count: 8, style: 'iced', metal: '14k', tone: 'yellow' },
     { arch: 'both', count: 6, style: 'diamond', metal: '14k', tone: 'yellow' },
-    { arch: 'top', count: 6, style: 'deep', metal: '18k', tone: 'yellow', fangs: true },
+    { arch: 'top', count: 6, style: 'fangs', metal: '18k', tone: 'yellow' },
     { arch: 'top', count: 8, style: 'open', metal: '14k', tone: 'rose' },
-    { arch: 'top', count: 6, style: 'solid', metal: '14k', tone: 'white' }
+    { arch: 'top', count: 6, style: 'solid', metal: '14k', tone: 'white' },
+    { arch: 'top', count: 6, style: 'solid', metal: 'silvermoi', tone: 'white' }
   ];
   const heroR = document.getElementById('heroRender');
   const heroName = document.getElementById('heroStyleName');
@@ -311,9 +313,9 @@
   const heroDots = document.querySelector('.hero__dots');
   let heroI = 0, heroTimer;
   function heroLabel(cfg) {
-    const metal = cfg.metal === 'silver' ? '.925 Silver' : `${cfg.metal} ${TONES[cfg.tone]}`;
+    const metal = metalLabel(cfg);
     const arch = cfg.arch === 'both' ? 'top + bottom' : cfg.arch;
-    return { name: `${STYLES[cfg.style].name} · ${metal}`, sub: `${cfg.count} ${arch} teeth${cfg.fangs ? ' + fangs' : ''} · ${money(price(cfg).total)}` };
+    return { name: `${STYLES[cfg.style].name} · ${metal}`, sub: `${cfg.count} ${arch} teeth · ${money(price(cfg).total)}` };
   }
   function showHero(i, instant) {
     heroI = i;
@@ -352,7 +354,7 @@
   const form = document.getElementById('bldForm');
   const styleOpts = document.getElementById('styleOpts');
   const bldRender = document.getElementById('bldRender');
-  const state = { arch: 'top', count: 6, style: 'diamond', metal: '14k', tone: 'yellow', fangs: false, dust: false, rush: false };
+  const state = { arch: 'top', count: 6, style: 'diamond', metal: '14k', tone: 'yellow', dust: false, rush: false };
 
   function buildStyleOptions() {
     styleOpts.innerHTML = STYLE_ORDER.map((k) => {
@@ -371,7 +373,6 @@
     state.style = fd.get('style') || state.style;
     state.metal = fd.get('metal');
     state.tone = fd.get('tone') || 'yellow';
-    state.fangs = !!fd.get('fangs');
     state.dust = !!fd.get('dust');
     state.rush = !!fd.get('rush');
   }
@@ -384,21 +385,15 @@
 
   function syncDisabled() {
     // tone disabled for silver
-    form.querySelectorAll('input[name=tone]').forEach((t) => { t.disabled = state.metal === 'silver'; });
-    document.getElementById('toneNote').textContent = state.metal === 'silver' ? '.925 silver comes in bright white' : '';
-    // fangs need canines (6+ teeth)
-    const f = form.querySelector('input[name=fangs]');
-    f.disabled = state.count < 6;
-    f.closest('.add').style.opacity = f.disabled ? .4 : 1;
-    f.closest('.add').querySelector('small').textContent = f.disabled ? 'Needs 6+ teeth (covers canines)' : 'Pointed canines';
-    // dust not for iced
+    form.querySelectorAll('input[name=tone]').forEach((t) => { t.disabled = isSilver(state.metal); });
+    document.getElementById('toneNote').textContent = isSilver(state.metal) ? '.925 silver comes in bright white' : '';
+    // dust not for iced or moissanite (already sparkles)
     const du = form.querySelector('input[name=dust]');
-    du.disabled = state.style === 'iced';
+    du.disabled = state.style === 'iced' || state.metal === 'silvermoi';
     du.closest('.add').style.opacity = du.disabled ? .4 : 1;
-    du.closest('.add').querySelector('small').textContent = du.disabled ? 'Already fully iced' : 'Sparkle finish';
+    du.closest('.add').querySelector('small').textContent = state.style === 'iced' ? 'Already fully iced' : state.metal === 'silvermoi' ? 'Already set with moissanite' : 'Sparkle finish';
     const rows = state.arch === 'both' ? 2 : 1;
-    form.querySelector('[data-add-price=fangs]').textContent = '+' + money(ADDONS.fangs * rows);
-    form.querySelectorAll('.add em')[1].textContent = '+' + money(ADDONS.dust * rows);
+    form.querySelector('[data-add-price=dust]').textContent = '+' + money(ADDONS.dust * rows);
   }
 
   let lastMetal = null, lastTone = null;
@@ -406,7 +401,7 @@
     readForm();
     syncDisabled();
     if (lastMetal !== state.metal || lastTone !== state.tone) { buildStyleOptions(); lastMetal = state.metal; lastTone = state.tone; }
-    const cfg = Object.assign({}, state, { tone: state.metal === 'silver' ? 'white' : state.tone });
+    const cfg = Object.assign({}, state, { tone: isSilver(state.metal) ? 'white' : state.tone });
     bldRender.innerHTML = renderGrill(cfg, { ghosts: true, sheen: true, aspect: 1.9, pad: 12 });
     if (animate) { bldRender.classList.remove('pulse'); void bldRender.offsetWidth; bldRender.classList.add('pulse'); }
     const pr = price(state);
@@ -416,8 +411,8 @@
     document.getElementById('bldEta').textContent = `Est. in your hands by ${etaDate(state.rush)}`;
     document.getElementById('bldShip').textContent = pr.total >= FREE_SHIP ? '✦ This design ships free & fully insured' : `Add ${money(FREE_SHIP - pr.total)} more for free insured shipping`;
     document.getElementById('bldTag').textContent = state.style === 'diamond' && state.metal === '14k' ? 'Most popular combo' : STYLES[state.style].desc;
-    const metal = state.metal === 'silver' ? '.925 Silver' : `${state.metal} ${TONES[state.tone]}`;
-    const extras = [state.fangs && state.count >= 6 && 'Fangs', state.dust && state.style !== 'iced' && 'Dust', state.rush && 'Rush'].filter(Boolean);
+    const metal = metalLabel(state);
+    const extras = [state.dust && state.style !== 'iced' && state.metal !== 'silvermoi' && 'Dust', state.rush && 'Rush'].filter(Boolean);
     document.getElementById('bldSummary').innerHTML = `
       <li><span>Row</span>${state.arch === 'both' ? 'Top + Bottom' : state.arch === 'top' ? 'Top' : 'Bottom'}</li>
       <li><span>Teeth</span>${state.count} ${state.arch === 'both' ? 'per row' : ''}</li>
@@ -449,7 +444,7 @@
 
   document.getElementById('bldAdd').addEventListener('click', () => {
     readForm();
-    const cfg = Object.assign({}, state, { tone: state.metal === 'silver' ? 'white' : state.tone });
+    const cfg = Object.assign({}, state, { tone: isSilver(state.metal) ? 'white' : state.tone });
     addToCart({ type: 'grill', cfg, title: `Custom ${STYLES[cfg.style].name} Grillz`, spec: describe(cfg), price: price(cfg).total });
   });
 
@@ -459,10 +454,9 @@
   const STYLE_TILES = {
     solid: { arch: 'top', count: 6, metal: '14k', tone: 'yellow' },
     diamond: { arch: 'top', count: 8, metal: '14k', tone: 'yellow', tag: 'Most popular' },
-    deep: { arch: 'both', count: 6, metal: '10k', tone: 'yellow' },
     open: { arch: 'top', count: 6, metal: '14k', tone: 'rose' },
-    iced: { arch: 'top', count: 6, metal: '14k', tone: 'white', tag: 'Statement' },
-    bar: { arch: 'top', count: 6, metal: '10k', tone: 'yellow' }
+    fangs: { arch: 'top', count: 6, metal: '18k', tone: 'yellow', tag: 'Bold' },
+    iced: { arch: 'top', count: 6, metal: '14k', tone: 'white', tag: 'Statement' }
   };
   document.getElementById('styleGrid').innerHTML = STYLE_ORDER.map((k) => {
     const t = STYLE_TILES[k];
@@ -489,12 +483,13 @@
   const PRODUCTS = [
     { id: 'p1', name: 'The Classic Six', cfg: { arch: 'top', count: 6, style: 'solid', metal: '14k', tone: 'yellow' }, rate: 4.9, n: 612, badge: 'Best seller' },
     { id: 'p2', name: 'Diamond Cut Eight', cfg: { arch: 'top', count: 8, style: 'diamond', metal: '14k', tone: 'yellow' }, rate: 4.9, n: 408, badge: 'Trending' },
-    { id: 'p3', name: 'Iced Six — VVS Flood', cfg: { arch: 'top', count: 6, style: 'iced', metal: '14k', tone: 'white' }, rate: 4.9, n: 287, badge: 'Iced' },
-    { id: 'p4', name: 'Open Face Four', cfg: { arch: 'top', count: 4, style: 'open', metal: '10k', tone: 'yellow' }, rate: 4.8, n: 199 },
-    { id: 'p5', name: 'Deep Cut Full Set', cfg: { arch: 'both', count: 8, style: 'deep', metal: '10k', tone: 'yellow' }, rate: 4.9, n: 154, badge: 'Save 10%' },
+    { id: 'p3', name: 'Iced Out Six', cfg: { arch: 'top', count: 6, style: 'iced', metal: '14k', tone: 'white' }, rate: 4.9, n: 287, badge: 'Iced' },
+    { id: 'p4', name: 'Gold Fang Six', cfg: { arch: 'top', count: 6, style: 'fangs', metal: '14k', tone: 'yellow' }, rate: 4.9, n: 231, badge: 'New' },
+    { id: 'p4b', name: 'Open Face Four', cfg: { arch: 'top', count: 4, style: 'open', metal: '10k', tone: 'yellow' }, rate: 4.8, n: 199 },
+    { id: 'p5', name: 'Diamond Cut Full Set', cfg: { arch: 'both', count: 8, style: 'diamond', metal: '10k', tone: 'yellow' }, rate: 4.9, n: 154, badge: 'Save 10%' },
     { id: 'p6', name: 'Rose Diamond Dust Six', cfg: { arch: 'top', count: 6, style: 'diamond', metal: '14k', tone: 'rose', dust: true }, rate: 4.8, n: 121 },
     { id: 'p7', name: 'Silver Starter Six', cfg: { arch: 'top', count: 6, style: 'solid', metal: 'silver', tone: 'white' }, rate: 4.8, n: 344, badge: 'Under $300' },
-    { id: 'p8', name: 'Fang Six — Deep Cut', cfg: { arch: 'top', count: 6, style: 'deep', metal: '14k', tone: 'yellow', fangs: true }, rate: 4.9, n: 231 }
+    { id: 'p8', name: 'Moissanite Silver Six', cfg: { arch: 'top', count: 6, style: 'solid', metal: 'silvermoi', tone: 'white' }, rate: 4.9, n: 231 }
   ];
   const swatch = { yellow: 'linear-gradient(135deg,#fff0bd,#e2a93c)', white: 'linear-gradient(135deg,#fff,#a9afb8)', rose: 'linear-gradient(135deg,#ffe0d2,#c8735a)' };
   document.getElementById('bestRow').innerHTML = PRODUCTS.map((p) => {
@@ -521,7 +516,7 @@
     }
     if (c) {
       const p = PRODUCTS.find((x) => x.id === c.dataset.custom);
-      setBuilder(Object.assign({ fangs: false, dust: false, rush: false }, p.cfg), true);
+      setBuilder(Object.assign({ dust: false, rush: false }, p.cfg), true);
     }
   });
   document.querySelectorAll('[data-scroll-best]').forEach((b) => b.addEventListener('click', () => {
@@ -594,7 +589,7 @@
   const cartEl = document.getElementById('cart');
   const scrim = document.querySelector('.scrim');
   let cart = [];
-  try { cart = JSON.parse(localStorage.getItem('oroice_cart') || '[]'); } catch (e) { cart = []; }
+  try { cart = JSON.parse(localStorage.getItem('grillzfactory_cart') || '[]'); } catch (e) { cart = []; }
 
   const ICONS = {
     care: '<svg viewBox="0 0 48 48"><rect x="17" y="14" width="14" height="26" rx="4" fill="url(#ug)"/><rect x="20" y="8" width="8" height="7" rx="2" fill="#c8902a"/><path d="M21 24h6M21 29h6" stroke="#5a3a08" stroke-width="1.5"/><defs><linearGradient id="ug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c1"/><stop offset="1" stop-color="#c8902a"/></linearGradient></defs></svg>',
@@ -609,7 +604,7 @@
     plan: { id: 'plan', title: 'Lifetime Polish Plan', sub: 'Free re-polish, forever', price: 29, was: 49 }
   };
 
-  function save() { try { localStorage.setItem('oroice_cart', JSON.stringify(cart)); } catch (e) { } }
+  function save() { try { localStorage.setItem('grillzfactory_cart', JSON.stringify(cart)); } catch (e) { } }
   function keyOf(item) { return item.type === 'grill' ? 'g:' + JSON.stringify(item.cfg) : 'a:' + item.id; }
 
   function addToCart(item, silent) {
@@ -626,7 +621,7 @@
     const grill = cart.find((c) => c.type === 'grill' && c.cfg.arch === 'top');
     const hasBottom = cart.some((c) => c.type === 'grill' && c.cfg.arch !== 'top');
     if (grill && !hasBottom) {
-      const bc = Object.assign({}, grill.cfg, { arch: 'bottom', count: Math.min(6, grill.cfg.count), fangs: false, rush: false });
+      const bc = Object.assign({}, grill.cfg, { arch: 'bottom', count: Math.min(6, grill.cfg.count), rush: false });
       const full = price(bc).total;
       list.push({ kind: 'bottom', cfg: bc, title: 'Matching Bottom Grill', sub: `${bc.count} teeth · same style & metal`, price: r5(full * 0.85), was: full });
     }
