@@ -190,6 +190,7 @@
       sectorLinks(S.slug);
       $('#hubMenu').innerHTML = SECTORS.map(s => `<a href="index.html?s=${s.slug}"${s.slug === S.slug ? ' aria-current="page"' : ''}><img src="../img/logos/${s.slug}.svg" alt="" width="28" height="28" />${esc(s.name)}</a>`).join('');
       $('#psDots').innerHTML = SECTORS.map(s => `<button type="button" role="radio" aria-checked="${s.slug === S.slug}" aria-label="${esc(s.name)}" title="${esc(s.name)}" data-slug="${s.slug}" style="--c:${s.c2}"></button>`).join('');
+      const v2 = $('#toV2'); if (v2) v2.href = '../v2/sector/index.html?s=' + S.slug;
       if (push) history.replaceState(null, '', '?s=' + S.slug);
       watchReveal();
     }
