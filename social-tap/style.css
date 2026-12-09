@@ -1712,3 +1712,31 @@ body[data-mode="brand"] [data-only="person"], body[data-mode="person"] [data-onl
   .hero-title { font-size: clamp(2.2rem, min(5vw, 7.2svh), 4.4rem); margin: clamp(12px, 2svh, 22px) 0 clamp(10px, 1.8svh, 18px); }
   .hero-benefits { margin: clamp(10px, 2svh, 22px) 0 clamp(14px, 3svh, 30px); gap: clamp(6px, 1.2svh, 12px) 0; }
 }
+
+/* ---------- QA fixes (Dec 2026) ---------- */
+/* Goal cards: the browser's default button padding left a thin gap around the photo */
+.goal { padding: 0; }
+/* Content list: after going back from a type, the last-opened item kept white text on a white card */
+.cx2 .cx-item.is-active { color: var(--ink); border-color: var(--pink); }
+.cx2 .cx-item.is-active .cx-caret { color: var(--pink); }
+
+/* Tablet & small laptop: when a section stacks to one column, the text uses the full width
+   instead of stopping halfway and leaving an empty space on the right */
+@media (max-width: 1024px) {
+  body main :is(p, .lead), .hero .hero-benefits, .site-footer .footer-brand p { max-width: none; }
+  /* Three simple steps: two columns instead of one narrow column */
+  .p-steps { grid-template-columns: repeat(2, 1fr); max-width: none; }
+}
+@media (min-width: 861px) and (max-width: 1024px) {
+  /* side-by-side blocks stay side by side while there is room */
+  .why-bar { flex-wrap: nowrap; }
+}
+@media (min-width: 681px) and (max-width: 1024px) {
+  /* "Your campaign. Your budget." card: heading and text on the left, the ticks on the right */
+  .price-card { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; align-items: center; }
+  .price-card > :not(.price-ticks) { grid-column: 1; }
+  .price-card > .price-ticks { grid-column: 2; grid-row: 1 / span 3; }
+}
+@media (max-width: 680px) {
+  .p-steps { grid-template-columns: 1fr; }
+}
