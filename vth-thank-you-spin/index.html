@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Thank You Spin · Vocational Training Hub</title>
+  <meta name="description" content="A thank-you from Vocational Training Hub. Enter your one-time code, spin the wheel and claim your reward. Every slice wins." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#192ac1" />
+  <link rel="icon" href="img/mark.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- ============ HEADER ============ -->
+  <header class="hdr" id="hdr">
+    <div class="wrap hdr-in">
+      <a class="brand" href="#top" aria-label="Vocational Training Hub, Thank You Spin home">
+        <img src="img/logo.svg" alt="Vocational Training Hub" width="150" height="40" />
+        <span class="brand-tag">Thank You Spin</span>
+      </a>
+      <nav class="hdr-nav" aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#prizes">Prizes &amp; odds</a>
+        <a href="#faq">Help</a>
+      </nav>
+      <div class="hdr-act">
+        <button class="snd" id="sndBtn" type="button" aria-pressed="true" aria-label="Sound on">
+          <i class="ph-bold ph-speaker-high" aria-hidden="true"></i>
+        </button>
+        <a class="btn btn-ghost btn-sm" href="#staff" id="staffLink"><i class="ph-bold ph-lock-key" aria-hidden="true"></i><span>Staff portal</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO / SPIN ============ -->
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="grid"></span></div>
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow"><i class="ph-fill ph-heart" aria-hidden="true"></i> A thank-you from VTH</p>
+          <h1>Thanks for being brilliant. <br /><span class="u">Here&rsquo;s a spin on us.</span></h1>
+          <p class="lead">You make a real difference to the people you support, and we&rsquo;re grateful you trust us with your training. Pop in the code from your call and spin. <strong>Every slice is a prize.</strong></p>
+
+          <!-- Code card: swaps between states -->
+          <div class="card code-card" id="codeCard" data-state="enter" aria-live="polite">
+            <!-- state: enter -->
+            <form class="st st-enter" id="codeForm" novalidate>
+              <label class="lbl" for="codeInput">Your one-time spin code</label>
+              <div class="code-field" id="codeField">
+                <span class="code-pre" aria-hidden="true">VTH&ndash;</span>
+                <input id="codeInput" name="code" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXX&ndash;XXXX&ndash;XXXX" aria-describedby="codeHelp" />
+                <button class="paste" type="button" id="pasteBtn" aria-label="Paste code from clipboard"><i class="ph-bold ph-clipboard-text" aria-hidden="true"></i></button>
+              </div>
+              <div class="code-meter" aria-hidden="true"><i></i><i></i><i></i></div>
+              <p class="help" id="codeHelp">12 letters and numbers, from your call or email. We fill in the dashes for you.</p>
+              <button class="btn btn-primary btn-lg btn-block" type="submit" id="unlockBtn">
+                <span class="btn-txt">Unlock my spin</span><i class="ph-bold ph-arrow-right" aria-hidden="true"></i>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+              <div class="msg" id="codeMsg" role="alert" hidden></div>
+              <ul class="trust">
+                <li><i class="ph-bold ph-shield-check" aria-hidden="true"></i>Secure one-time code</li>
+                <li><i class="ph-bold ph-gift" aria-hidden="true"></i>Every slice wins</li>
+                <li><i class="ph-bold ph-timer" aria-hidden="true"></i>Takes 30 seconds</li>
+              </ul>
+              <div class="demo" aria-label="Preview codes">
+                <span>Preview:</span>
+                <button type="button" data-demo="VTH-7K2M-9QXA-W4TC">2-spin code</button>
+                <button type="button" data-demo="VTH-R8PL-2MNE-6VKD">1-spin code</button>
+                <button type="button" data-demo="VTH-USED-0000-2026">Used code</button>
+                <button type="button" data-demo="VTH-EXPD-0000-2026">Expired code</button>
+              </div>
+            </form>
+
+            <!-- state: unlocked / ready -->
+            <div class="st st-ready">
+              <div class="welcome">
+                <span class="tick"><i class="ph-bold ph-check" aria-hidden="true"></i></span>
+                <div>
+                  <p class="ok-lbl">Code verified</p>
+                  <h2 class="hi">Welcome, <span data-name>Sarah</span>!</h2>
+                </div>
+              </div>
+              <p class="ready-txt" id="readyTxt">Your wheel is unlocked. Press <strong>Spin</strong> in the middle of the wheel. Good luck!</p>
+              <div class="spins-left" id="spinsLeft"><span class="pips"><i></i><i></i></span><span class="sl-txt">2 spins on this code</span></div>
+              <button class="btn btn-yellow btn-lg btn-block" type="button" id="spinBtn2"><i class="ph-fill ph-arrows-clockwise" aria-hidden="true"></i><span>Spin the wheel</span></button>
+              <p class="note"><i class="ph-bold ph-info" aria-hidden="true"></i><span id="ruleTxt">After your first spin you can keep your prize or spin again. A second spin replaces the first prize.</span></p>
+            </div>
+
+            <!-- state: decided -->
+            <div class="st st-done">
+              <div class="welcome">
+                <span class="tick tick-gold"><i class="ph-fill ph-gift" aria-hidden="true"></i></span>
+                <div>
+                  <p class="ok-lbl">Prize claimed</p>
+                  <h2 class="hi" data-prize-name>Webinar VIP Pass</h2>
+                </div>
+              </div>
+              <p class="ready-txt">Lovely choice, <span data-name>Sarah</span>. We&rsquo;ve emailed your confirmation and the team will be in touch within 2 working days.</p>
+              <div class="done-acts">
+                <button class="btn btn-primary btn-block" type="button" id="viewVoucher"><i class="ph-bold ph-ticket" aria-hidden="true"></i><span>View my voucher</span></button>
+                <button class="btn btn-ghost btn-block" type="button" data-reset><i class="ph-bold ph-arrow-counter-clockwise" aria-hidden="true"></i><span>Try another code</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wheel stage -->
+        <div class="stage-col">
+          <div class="stage" id="stage" data-state="locked">
+            <div class="rays" aria-hidden="true"></div>
+            <div class="sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="stage-top">
+              <span class="chip" id="stageChip"><i class="ph-bold ph-lock-simple" aria-hidden="true"></i><span>Locked &middot; enter your code</span></span>
+              <span class="chip chip-soft"><i class="ph-bold ph-equals" aria-hidden="true"></i>1 in 12 for every prize</span>
+            </div>
+
+            <div class="wheel-box" id="wheelBox">
+              <div class="pointer" id="pointer" aria-hidden="true">
+                <svg viewBox="0 0 56 72"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24d"/><stop offset="1" stop-color="#ff9f00"/></linearGradient></defs><path d="M28 70 C20 52 6 40 6 25 A22 22 0 0 1 50 25 C50 40 36 52 28 70Z" fill="url(#pg)" stroke="#fff" stroke-width="4"/><circle cx="28" cy="25" r="8" fill="#fff"/></svg>
+              </div>
+              <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+              <div class="wheel" id="wheel">
+                <svg id="wheelSvg" viewBox="-250 -250 500 500" role="img" aria-label="Prize wheel with 12 prizes. Tap a slice to see what it includes."></svg>
+              </div>
+              <button class="hub" id="hub" type="button" disabled aria-label="Spin the wheel (enter your code first)">
+                <span class="hub-lock"><i class="ph-fill ph-lock-simple" aria-hidden="true"></i></span>
+                <span class="hub-go">Spin</span>
+                <img class="hub-mark" src="img/mark.svg" alt="" width="34" height="36" />
+              </button>
+            </div>
+
+            <p class="stage-cap" id="stageCap"><i class="ph-bold ph-hand-tap" aria-hidden="true"></i> Tap any slice to see the prize</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="sec how" id="how">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow"><i class="ph-fill ph-sparkle" aria-hidden="true"></i> How it works</p>
+          <h2>Three steps. Thirty seconds.<br /><span class="u">One happy surprise.</span></h2>
+        </div>
+        <ol class="steps">
+          <li class="step rv">
+            <span class="step-n">01</span>
+            <span class="step-ic ic-blue"><i class="ph-bold ph-phone-call" aria-hidden="true"></i></span>
+            <h3>Get your code</h3>
+            <p>Your VTH contact gives you a one-time code on your call, or emails it straight to you.</p>
+          </li>
+          <li class="step rv">
+            <span class="step-n">02</span>
+            <span class="step-ic ic-yellow"><i class="ph-bold ph-arrows-clockwise" aria-hidden="true"></i></span>
+            <h3>Enter it &amp; spin</h3>
+            <p>Type or paste it above and press Spin. Some codes come with a bonus second spin.</p>
+          </li>
+          <li class="step rv">
+            <span class="step-n">03</span>
+            <span class="step-ic ic-red"><i class="ph-bold ph-gift" aria-hidden="true"></i></span>
+            <h3>Accept your prize</h3>
+            <p>Keep what you win and we&rsquo;ll email your voucher. The team arranges the rest within 2 working days.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ PRIZES ============ -->
+    <section class="sec prizes" id="prizes">
+      <div class="wrap">
+        <div class="sec-head sec-head-row">
+          <div>
+            <p class="eyebrow"><i class="ph-fill ph-gift" aria-hidden="true"></i> Prizes &amp; odds</p>
+            <h2>12 prizes. <span class="u">Every slice wins.</span></h2>
+          </div>
+          <p class="sec-sub">Every prize has exactly the same chance: <strong>1 in 12</strong>. Prizes are picked securely by our system the moment you spin, so it&rsquo;s fair for everyone.</p>
+        </div>
+        <div class="filters" role="tablist" aria-label="Filter prizes">
+          <button role="tab" aria-selected="true" data-f="all">All prizes <b>12</b></button>
+          <button role="tab" aria-selected="false" data-f="credit">Learning credit <b>4</b></button>
+          <button role="tab" aria-selected="false" data-f="learn">Learning &amp; coaching <b>4</b></button>
+          <button role="tab" aria-selected="false" data-f="perk">VIP perks <b>4</b></button>
+        </div>
+        <div class="prize-grid" id="prizeGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ NOTE FROM VTH ============ -->
+    <section class="sec note-sec">
+      <div class="wrap">
+        <div class="note-card rv">
+          <div class="note-copy">
+            <p class="eyebrow eyebrow-light"><i class="ph-fill ph-heart" aria-hidden="true"></i> Why we do this</p>
+            <blockquote>
+              <p>&ldquo;Every day, the people we train go above and beyond for children, young people and adults. This is our small way of saying thank you for choosing to grow with us.&rdquo;</p>
+            </blockquote>
+            <p class="sig">Neil Degg</p>
+            <p class="sig-role">Director, Vocational Training Hub</p>
+          </div>
+          <ul class="note-stats">
+            <li><b><span data-count="320">0</span>k+</b><span>learners trained</span></li>
+            <li><b><span data-count="20">0</span>k+</b><span>organisations</span></li>
+            <li><b><span data-count="3000">0</span>+</b><span>expert-built courses</span></li>
+            <li class="badge-li"><i class="ph-fill ph-seal-check" aria-hidden="true"></i><span>CPD accredited &middot; Local Authority approved</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="sec faq" id="faq">
+      <div class="wrap faq-in">
+        <div class="sec-head">
+          <p class="eyebrow"><i class="ph-fill ph-question" aria-hidden="true"></i> Help</p>
+          <h2>Good to know</h2>
+          <p class="sec-sub">Still stuck? Your VTH contact can check your code in seconds.</p>
+          <a class="btn btn-ghost" href="#faq"><i class="ph-bold ph-chat-circle-dots" aria-hidden="true"></i><span>Contact support</span></a>
+        </div>
+        <div class="acc" id="acc">
+          <details open>
+            <summary>How do I get a spin code?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary>
+            <div><p>Codes are a thank-you from the VTH team. Your contact will read one out on your call or email it to you. Each code is unique to you and works once.</p></div>
+          </details>
+          <details>
+            <summary>What does a 2-spin code mean?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary>
+            <div><p>After your first spin you can keep your prize, or spin again. Your second spin replaces the first prize, so think it over. It&rsquo;s your choice!</p></div>
+          </details>
+          <details>
+            <summary>I closed the page before accepting. Have I lost my prize?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary>
+            <div><p>No. Just enter the same code again and you&rsquo;ll pick up exactly where you left off, with your prize and any spin you have left still waiting.</p></div>
+          </details>
+          <details>
+            <summary>My code isn&rsquo;t working. What should I do?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary>
+            <div><p>Check for mix-ups like 0 and O, or 1 and I (we never use O or I in codes). Codes expire after 14 days. If it still won&rsquo;t work, your VTH contact can send you a fresh one.</p></div>
+          </details>
+          <details>
+            <summary>When will I receive my prize?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary>
+            <div><p>You&rsquo;ll get a confirmation email straight away, and the VTH team will be in touch within 2 working days to arrange everything.</p></div>
+          </details>
+          <details>
+            <summary>Is my information safe?<i class="ph-bold ph-plus" aria-hidden="true"></i></summary>
+            <div><p>Yes. We only use your details to deliver your prize. VTH is Cyber Essentials certified, and you can read our Privacy Notice for the full detail.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="ftr">
+    <div class="wrap">
+      <div class="ftr-top">
+        <img src="img/logo-white.svg" alt="Vocational Training Hub" width="150" height="40" />
+        <p class="ftr-line">Real Training. <span>Brighter Futures.</span></p>
+      </div>
+      <div class="ftr-bot">
+        <p><i class="ph-bold ph-shield-check" aria-hidden="true"></i> Cyber Essentials certified &middot; &copy; 2026 Vocational Training Hub</p>
+        <nav aria-label="Legal">
+          <a href="#prizes">Prize rules</a>
+          <a href="#faq">Terms &amp; Conditions</a>
+          <a href="#faq">Privacy Notice</a>
+          <button type="button" class="linklike" data-reset>Reset preview</button>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile sticky spin bar -->
+  <div class="mbar" id="mbar" aria-hidden="true">
+    <div class="mbar-in">
+      <span class="mbar-txt"><b data-name>Sarah</b>, your wheel is ready</span>
+      <button class="btn btn-yellow" type="button" id="spinBtn3" tabindex="-1"><i class="ph-fill ph-arrows-clockwise" aria-hidden="true"></i><span>Spin</span></button>
+    </div>
+  </div>
+
+  <!-- Resume toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Result modal -->
+  <div class="modal" id="resModal" role="dialog" aria-modal="true" aria-labelledby="resTitle" hidden>
+    <div class="modal-bg" data-close-res></div>
+    <div class="modal-card" id="resCard">
+      <!-- result view -->
+      <div class="rv-win">
+        <div class="win-burst" aria-hidden="true"><span></span></div>
+        <span class="win-ic" id="winIc"><i class="ph-fill ph-gift" aria-hidden="true"></i></span>
+        <p class="win-k" id="winK">Congratulations, Sarah!</p>
+        <h2 class="win-t" id="resTitle">Webinar VIP Pass</h2>
+        <p class="win-d" id="winD">VIP access to VTH&rsquo;s next live expert webinar.</p>
+        <div class="first" id="firstPrize" hidden><i class="ph-bold ph-arrow-bend-down-right" aria-hidden="true"></i><span>Replaces your first prize: <s id="firstName">£10 Learning Credit</s></span></div>
+        <div class="ref"><span class="ref-l">Your reference</span><code id="refCode">REF-14GF3K6W</code><button type="button" class="copy" id="copyRef"><i class="ph-bold ph-copy" aria-hidden="true"></i><span>Copy</span></button></div>
+        <div class="choice" id="choiceBox">
+          <div class="choice-opt"><i class="ph-bold ph-check-circle" aria-hidden="true"></i><p><b>Accept</b> to lock in this prize. We&rsquo;ll email your voucher.</p></div>
+          <div class="choice-opt" id="choiceAgain"><i class="ph-bold ph-arrows-clockwise" aria-hidden="true"></i><p><b>Spin again</b> to use your second spin. It replaces this prize and is final.</p></div>
+        </div>
+        <div class="win-acts">
+          <button class="btn btn-primary btn-lg btn-block" type="button" id="acceptBtn"><i class="ph-bold ph-check" aria-hidden="true"></i><span>Accept this prize</span></button>
+          <button class="btn btn-ghost btn-lg btn-block" type="button" id="againBtn"><i class="ph-bold ph-arrows-clockwise" aria-hidden="true"></i><span>Spin again</span></button>
+        </div>
+        <p class="safe"><i class="ph-bold ph-floppy-disk" aria-hidden="true"></i> Saved to your code. If you close this page, enter your code again to carry on.</p>
+      </div>
+
+      <!-- voucher view -->
+      <div class="rv-voucher">
+        <div class="voucher" id="voucher">
+          <div class="v-top">
+            <img src="img/logo-white.svg" alt="Vocational Training Hub" width="120" height="32" />
+            <span class="v-tag">Thank You Spin</span>
+          </div>
+          <div class="v-body">
+            <span class="v-ic" id="vIc"><i class="ph-fill ph-gift" aria-hidden="true"></i></span>
+            <p class="v-k">This voucher is for <b data-name>Sarah</b></p>
+            <h3 class="v-t" id="vT">Webinar VIP Pass</h3>
+            <p class="v-d" id="vD">VIP access to VTH&rsquo;s next live expert webinar.</p>
+          </div>
+          <div class="v-perf" aria-hidden="true"></div>
+          <dl class="v-meta">
+            <div><dt>Reference</dt><dd id="vRef">REF-14GF3K6W</dd></div>
+            <div><dt>Claimed</dt><dd id="vDate">9 Dec 2026</dd></div>
+            <div><dt>Status</dt><dd><span class="dot"></span> Confirmed</dd></div>
+          </dl>
+        </div>
+        <h3 class="next-h">What happens next</h3>
+        <ol class="next">
+          <li class="done"><i class="ph-bold ph-envelope-simple-open" aria-hidden="true"></i><div><b>Confirmation emailed</b><span>Check your inbox for your voucher.</span></div></li>
+          <li><i class="ph-bold ph-phone" aria-hidden="true"></i><div><b>We&rsquo;ll be in touch</b><span>Within 2 working days to arrange your prize.</span></div></li>
+          <li><i class="ph-bold ph-confetti" aria-hidden="true"></i><div><b>Enjoy it!</b><span>Quote your reference whenever you use it.</span></div></li>
+        </ol>
+        <div class="win-acts win-acts-row">
+          <button class="btn btn-ghost" type="button" id="printBtn"><i class="ph-bold ph-download-simple" aria-hidden="true"></i><span>Save voucher</span></button>
+          <button class="btn btn-primary" type="button" data-close-res><span>Done</span><i class="ph-bold ph-arrow-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prize detail sheet -->
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
+    <div class="modal-bg" data-close-sheet></div>
+    <div class="sheet-card">
+      <button class="x" type="button" data-close-sheet aria-label="Close"><i class="ph-bold ph-x" aria-hidden="true"></i></button>
+      <span class="sh-ic" id="shIc"><i class="ph-fill ph-gift" aria-hidden="true"></i></span>
+      <p class="sh-cat" id="shCat">VIP perk</p>
+      <h3 id="shT">Webinar VIP Pass</h3>
+      <p class="sh-d" id="shD"></p>
+      <ul class="sh-facts">
+        <li><i class="ph-bold ph-dice-five" aria-hidden="true"></i><span>Chance</span><b>1 in 12</b></li>
+        <li><i class="ph-bold ph-hourglass-medium" aria-hidden="true"></i><span>Use within</span><b id="shUse">6 months</b></li>
+        <li><i class="ph-bold ph-handshake" aria-hidden="true"></i><span>How to use</span><b id="shHow">We arrange it with you</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Staff note -->
+  <div class="sheet" id="staffSheet" role="dialog" aria-modal="true" aria-labelledby="stT" hidden>
+    <div class="modal-bg" data-close-sheet></div>
+    <div class="sheet-card">
+      <button class="x" type="button" data-close-sheet aria-label="Close"><i class="ph-bold ph-x" aria-hidden="true"></i></button>
+      <span class="sh-ic"><i class="ph-fill ph-lock-key" aria-hidden="true"></i></span>
+      <p class="sh-cat">Staff portal</p>
+      <h3 id="stT">Staff sign-in lives in the portal</h3>
+      <p class="sh-d">This preview is the client spin experience. The staff portal redesign (codes, recurring spins, rewards, emails and team) follows the same look.</p>
+    </div>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="sr" id="sr" aria-live="assertive"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
