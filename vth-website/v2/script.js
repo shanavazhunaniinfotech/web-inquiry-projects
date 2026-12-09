@@ -107,38 +107,34 @@
     sel.addEventListener('change', () => sync(true)); sync();
     $('#finder').addEventListener('submit', e => { e.preventDefault(); location.href = hubHref(sel.value); });
 
-    // expanding sector panels
-    const acc = $('#acc');
-    acc.innerHTML = SECTORS.map((s, i) => `<div class="pan${i === 0 ? ' on' : ''}" role="tab" tabindex="${i === 0 ? 0 : -1}" aria-selected="${i === 0}" aria-label="${esc(s.name)}" data-i="${i}" style="--c:${s.c1};--c2:${s.c2}">
-      <div class="pan-img"><img src="${img}sectors/${s.slug}.jpg" alt="" width="720" height="480" loading="lazy" /></div>
-      <span class="pan-logo"><img src="${img}logos/${s.slug}.svg" alt="" width="34" height="34" /></span>
-      <span class="pan-v">${esc(s.name)}<small>${esc(s.courses)}</small></span>
-      <span class="pan-num">0${i + 1} / 09</span>
-      <div class="pan-body">
-        <p class="pan-k"><i class="ph-fill ph-globe-simple" aria-hidden="true"></i>${esc(s.domain)}</p>
-        <h3>${esc(s.name)}</h3>
-        <p class="pan-words">${s.words.map(esc).join(' ')}</p>
-        <p class="pan-d">${esc(s.who)} ${esc(s.topicsLead.replace(/^Training for [^—]*— ?/, ''))}</p>
-        <div class="pan-tags">${s.topics.slice(0, 5).map(t => `<span>${esc(t)}</span>`).join('')}</div>
-        <div class="pan-foot"><a class="btn btn-w" href="${hubHref(s.slug)}"><span>Visit the hub</span><i class="ph-bold ph-arrow-right" aria-hidden="true"></i></a><span class="pan-cnt"><b>${esc(s.courses)}</b>specialist courses</span></div>
-      </div>
-    </div>`).join('');
-    const pans = $$('.pan', acc);
-    let cur = 0, hoverT;
-    const show = (i, focus) => {
-      if (i === cur) return; cur = i;
-      pans.forEach((p, k) => { const on = k === i; p.classList.toggle('on', on); p.setAttribute('aria-selected', on); p.tabIndex = on ? 0 : -1; });
-      if (focus) pans[i].focus();
-    };
-    const wide = () => matchMedia('(min-width: 821px)').matches;
-    acc.addEventListener('click', e => { const p = e.target.closest('.pan'); if (p && wide() && !e.target.closest('a')) show(+p.dataset.i); });
-    acc.addEventListener('mouseover', e => { const p = e.target.closest('.pan'); if (!p || !wide() || !canHover()) return; clearTimeout(hoverT); hoverT = setTimeout(() => show(+p.dataset.i), 90); });
-    acc.addEventListener('mouseleave', () => clearTimeout(hoverT));
-    acc.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && e.target.classList.contains('pan')) { location.href = hubHref(SECTORS[+e.target.dataset.i].slug); return; }
-      if (!/Arrow(Left|Right)/.test(e.key)) return;
-      e.preventDefault(); show((cur + (e.key === 'ArrowLeft' ? -1 : 1) + SECTORS.length) % SECTORS.length, true);
-    });
+    // sector bento grid + group filter
+    const GROUPS = { 'adult-care': 'adults', 'social-work': 'children adults', childminders: 'early', 'early-years': 'early', education: 'early' };
+    const sg = $('#sg');
+    sg.innerHTML = SECTORS.map((s, i) => {
+      const big = i === 0, n = big ? 5 : 3;
+      return `<a class="sg-t${big ? ' sg-big' : ''} rv" href="${hubHref(s.slug)}" data-g="${GROUPS[s.slug] || 'children'}" style="--c:${s.c1};--c2:${s.c2}" aria-label="${esc(s.name)}: ${esc(s.courses)} courses">
+        <img class="sg-img" src="${img}sectors/${s.slug}.jpg" alt="" width="720" height="480" loading="lazy" />
+        <span class="sg-top"><span class="sg-logo"><img src="${img}logos/${s.slug}.svg" alt="" width="32" height="32" /></span><span class="sg-cnt">${esc(s.courses)} courses</span></span>
+        <span class="sg-body">
+          <span class="sg-words">${s.words.map(esc).join(' ')}</span>
+          <b class="sg-name">${esc(s.name)}</b>
+          ${big ? `<span class="sg-d">${esc(s.desc.split('. ')[0])}.</span>` : ''}
+          <span class="sg-more"><span>${s.topics.slice(0, n).map(t => `<i>${esc(t)}</i>`).join('')}</span></span>
+          ${big ? '<span class="sg-cta">Visit the hub<i class="ph-bold ph-arrow-right" aria-hidden="true"></i></span>' : ''}
+        </span>
+        <span class="sg-go" aria-hidden="true"><i class="ph-bold ph-arrow-right"></i></span>
+      </a>`;
+    }).join('');
+    const chips = $$('.sg-chips button');
+    chips.forEach(c => c.addEventListener('click', () => {
+      const g = c.dataset.g;
+      chips.forEach(x => x.setAttribute('aria-pressed', x === c));
+      $$('.sg-t', sg).forEach(t => {
+        const on = g === 'all' || t.dataset.g.split(' ').includes(g);
+        t.classList.toggle('dim', !on); t.tabIndex = on ? 0 : -1;
+        t.classList.remove('hit'); if (on && g !== 'all') { void t.offsetWidth; t.classList.add('hit'); }
+      });
+    }));
 
     // delivery tabs with sliding glider
     const seg = $('.seg-tabs'), glider = $('.seg-glider', seg), segBtns = $$('button', seg), ways = $$('.way');
