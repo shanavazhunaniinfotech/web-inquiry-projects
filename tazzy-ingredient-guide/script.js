@@ -533,7 +533,7 @@
     }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
     $$(".reveal").forEach(function (el) { io.observe(el); });
 
-    var navLinks = $$(".topnav a");
+    var navLinks = $$(".topnav a").filter(function (a) { return a.getAttribute("href").charAt(0) === "#"; });
     var navIO = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
