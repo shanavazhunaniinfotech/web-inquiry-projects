@@ -286,6 +286,17 @@
       svg.setAttribute('role', 'img');
       svg.setAttribute('aria-label', `${name} coloring page`);
       $$('.r', svg).forEach((el, i) => {
+        // Shapes tilted with an SVG rotate() would lose that tilt when the CSS
+        // "pop" animation sets its own transform, so the tilt moves onto a wrapper <g>.
+        const t = el.getAttribute('transform');
+        if (t) {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('transform', t);
+          el.removeAttribute('transform');
+          el.replaceWith(g);
+          g.appendChild(el);
+        }
+        el.addEventListener('animationend', () => el.classList.remove('pop'));
         el.setAttribute('tabindex', '0');
         el.setAttribute('aria-label', `Shape ${i + 1}`);
       });
