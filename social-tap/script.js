@@ -43,7 +43,6 @@
     placePill();
     if (quiet) return;
     if (window.gsap && !reduced) gsap.fromTo('.swap:not([hidden]) > *', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .06, ease: 'power3.out' });
-    if (window.gsap && !reduced) gsap.fromTo('.float-tag', { scale: .8, opacity: 0 }, { scale: 1, opacity: 1, duration: .45, stagger: .07, ease: 'back.out(2)' });
   }
   $$('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
   addEventListener('resize', placePill); addEventListener('load', placePill); placePill();
@@ -776,13 +775,8 @@
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
     tl.from('.mode-switch', { y: 16, opacity: 0, duration: .5 })
       .from('.swap:not([hidden]) > *', { y: 26, opacity: 0, duration: .7, stagger: .08 }, '-=.2')
-      .from('.hero-shape', { xPercent: 20, opacity: 0, duration: .9 }, 0.1)
-      .from('.hero-photo', { scale: .92, opacity: 0, duration: .9 }, 0.2)
-      .from('.hero-mini', { scale: 0, duration: .5, stagger: .1, ease: 'back.out(2)' }, .6)
-      .from('.float-tag', { scale: .6, opacity: 0, duration: .5, stagger: .1, ease: 'back.out(2)' }, .7)
+      .from('.hero-visual', { scale: .94, opacity: 0, duration: .9 }, 0.2)
       .from('.hero-card', { y: 30, opacity: 0, duration: .6 }, 1)
       ;
-    $$('.float-tag').forEach((t, i) => gsap.to(t, { y: i % 2 ? 8 : -8, duration: 2.4 + i * .3, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.4 }));
-    gsap.to('.hero-burst', { rotate: 8, duration: 1.8, repeat: -1, yoyo: true, ease: 'sine.inOut' });
   }
 })();
