@@ -146,10 +146,10 @@
   function upsellsFor() {
     const has = (p, v) => cart.some((l) => l.p === p && (!v || l.v === v));
     const list = [];
-    if (!has('glass') && !has('ritual-set')) list.push({ p: 'glass', v: 'std', why: 'Most added with Velvet Spice' });
-    if (has('velvet-spice', '1') && !has('velvet-spice', '2')) list.push({ p: 'velvet-spice', v: '2', why: 'Upgrade to 2 pouches · save $6', swap: true });
+    if (!has('glass') && !has('ritual-set')) list.push({ p: 'glass', v: 'std', why: 'For the iced pour' });
+    if (has('velvet-spice', '1') && !has('velvet-spice', '2')) list.push({ p: 'velvet-spice', v: '2', why: 'Make it 20 cups · save $6', swap: true });
     if (!has('velvet-spice')) list.push({ p: 'velvet-spice', v: '1', why: '10 cups · $3.20 a cup' });
-    if (!has('ritual-set')) list.push({ p: 'ritual-set', v: 'gift', why: 'Gift-boxed for someone you love' });
+    if (!has('ritual-set')) list.push({ p: 'ritual-set', v: 'gift', why: 'Gift-boxed, ships free' });
     return list.slice(0, 3);
   }
 
@@ -161,14 +161,14 @@
     const left = memberFree() ? 0 : Math.max(0, FREE_SHIP - st);
     $('.d-head sup', drawer).textContent = n ? n : '';
     const shipTxt = $('.ship p span', drawer);
-    shipTxt.innerHTML = n === 0 ? `Free shipping on orders over <b>${money(FREE_SHIP)}</b>`
-      : left > 0 ? `You're <b>${money(left)}</b> away from <b>free shipping</b>`
-      : `<b>You've unlocked free shipping!</b> Your ritual ships on us.`;
+    shipTxt.innerHTML = n === 0 ? `Free shipping over <b>${money(FREE_SHIP)}</b>`
+      : left > 0 ? `<b>${money(left)}</b> away from free shipping`
+      : `<b>Free shipping unlocked.</b>`;
     $('.ship .bar i', drawer).style.transform = `scaleX(${left === 0 && n ? 1 : Math.min(1, st / FREE_SHIP)})`;
 
     const body = $('.d-items', drawer);
     if (!cart.length) {
-      body.innerHTML = `<div class="empty">${ic('cup')}<h4>Your cup is empty</h4><p>Start with Velvet Spice. One scoop, 90 seconds, hot or iced.</p><a class="btn sm" href="${BASE}product/index.html">Shop pink chai ${ic('arrow')}</a></div>`;
+      body.innerHTML = `<div class="empty"><span class="mk mk-icon1"></span><h4>Your cup is empty.</h4><p>One scoop. Ninety seconds. Hot or iced.</p><a class="btn sm" href="${BASE}product/index.html">Shop pink chai ${ic('arrow')}</a></div>`;
     } else {
       body.innerHTML = cart.map((l, i) => {
         const P = PRODUCTS[l.p]; const v = P.variants.find((x) => x.id === l.v);
@@ -206,7 +206,7 @@
         else cart.push({ p, v, q: 1, sub: false });
         say('Added to your ritual', 'bag');
       } else if (t.classList.contains('checkout')) {
-        say('Demo checkout. This connects to Shopify checkout.', 'lock'); return;
+        say('Concept checkout. This connects to Shopify.', 'lock'); return;
       } else return;
       save(); renderCart();
     });
@@ -219,42 +219,6 @@
     e.preventDefault();
     const [p, v] = b.dataset.add.split('|');
     addToCart(p, v || PRODUCTS[p].variants[0].id);
-  });
-
-  /* ---------- Product cards ---------- */
-  function cardHTML(id) {
-    const P = PRODUCTS[id]; const v0 = P.variants[0];
-    const url = P.url ? BASE + P.url : null;
-    const mediaTag = url ? `a href="${url}"` : 'div';
-    const mediaEnd = url ? 'a' : 'div';
-    return `<article class="card rv" data-card="${id}">
-      <${mediaTag} class="media" aria-label="${P.name}">
-        <span class="badge ${P.badgeClass || ''}">${P.badge}</span>
-        <img class="main" src="${A(P.img)}" alt="${P.name}" width="600" height="600" loading="lazy">
-        <img class="alt" src="${A(P.alt)}" alt="" width="600" height="600" loading="lazy">
-        <span class="quick"><span class="btn light block sm" data-add="${id}|${v0.id}">Quick add · ${money(v0.price)}</span></span>
-      </${mediaEnd}>
-      <div class="body">
-        <div class="rating">${stars(P.rating[0])}<span>${P.rating[0].toFixed(1)} (${P.rating[1]})</span></div>
-        <div class="row"><h3>${url ? `<a href="${url}">${P.name}</a>` : P.name}</h3></div>
-        <p class="meta">${P.meta}</p>
-        <div class="notes">${P.notes.map((n) => `<span class="chip">${n}</span>`).join('')}</div>
-        ${P.variants.length > 1 ? `<div class="opts" role="radiogroup" aria-label="Choose option">${P.variants.map((v, i) => `<button class="opt ${i ? '' : 'on'}" role="radio" aria-checked="${!i}" data-v="${v.id}">${v.label}<small>${v.sub}</small></button>`).join('')}</div>` : `<div class="opts"><span class="opt on" style="pointer-events:none">${v0.label}<small>${v0.sub}</small></span></div>`}
-        <div class="cta"><button class="btn sm" data-add="${id}|${v0.id}">Add to cart · <span class="cp">${money(v0.price)}</span></button></div>
-      </div>
-    </article>`;
-  }
-  $$('[data-cards]').forEach((g) => {
-    g.innerHTML = g.dataset.cards.split(',').map(cardHTML).join('');
-  });
-  document.addEventListener('click', (e) => {
-    const o = e.target.closest('.card .opt[data-v]');
-    if (!o) return;
-    const card = o.closest('.card'); const id = card.dataset.card; const v = PRODUCTS[id].variants.find((x) => x.id === o.dataset.v);
-    $$('.opt', card).forEach((x) => { x.classList.toggle('on', x === o); x.setAttribute('aria-checked', x === o); });
-    $$('[data-add]', card).forEach((b) => { b.dataset.add = id + '|' + v.id; });
-    $('.cp', card).textContent = money(v.price);
-    $('.quick .btn', card).textContent = 'Quick add · ' + money(v.price);
   });
 
   /* ---------- Announcement ---------- */
@@ -296,7 +260,7 @@
     if (!inp.value || !inp.checkValidity()) { inp.focus(); say('Please enter a valid email', 'mail'); return; }
     f.classList.add('done');
     try { localStorage.setItem('pd_sub', '1'); } catch (er) {}
-    say('Welcome to the ritual. Code FIRSTSIP is yours.', 'heart');
+    say('Welcome to the ritual.', 'heart');
   }));
   $$('[data-copy]').forEach((b) => b.addEventListener('click', () => {
     navigator.clipboard?.writeText(b.dataset.copy).catch(() => {});
@@ -343,219 +307,62 @@
     track.addEventListener('pointermove', (e) => { if (down) track.scrollLeft = sl - (e.clientX - sx); });
   });
 
-  /* ---------- Ritual hot / iced toggle ---------- */
-  $$('[data-mode-toggle]').forEach((tg) => {
-    const scope = tg.closest('section');
-    $$('button', tg).forEach((b) => b.addEventListener('click', () => {
-      $$('button', tg).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-      $$('[data-mode]', scope).forEach((el) => { el.hidden = el.dataset.mode !== b.dataset.set; if (el.tagName === 'VIDEO') { el.hidden ? el.pause() : el.play().catch(() => {}); } });
-    }));
-  });
-
-  /* ---------- Ritual v3: six animated loops, auto-advancing steps ---------- */
-  $$('[data-ritual]').forEach((sec) => {
-    const vids = {}; $$('video[data-v]', sec).forEach((v) => { vids[v.dataset.v] = v; });
-    const steps = $$('.rt-step', sec); const mBtns = $$('.rt-toggle button', sec);
-    const chipN = $('.rt-chip-n', sec); const chipM = $('.rt-chip-m', sec); const playBtn = $('.rt-play', sec);
-    let mode = 'iced'; let step = 1; let inView = false; let paused = reduced; let raf = 0;
-    const load = (v) => { if (v && !v.src) { v.src = v.dataset.src; v.preload = 'auto'; } };
-    const cur = () => vids[`${mode}-${step}`];
-    const tick = () => {
-      const v = cur(); const bar = $('.rt-bar i', steps[step - 1]);
-      if (v && v.duration) bar.style.transform = `scaleX(${Math.min(1, v.currentTime / v.duration)})`;
-      raf = requestAnimationFrame(tick);
-    };
-    const run = () => {
-      const v = cur(); load(v);
-      if (inView && !paused) { v.play().catch(() => {}); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
-      else { v.pause(); cancelAnimationFrame(raf); }
-      // warm up the next clip so the hand-off is instant
-      load(vids[`${mode}-${(step % 3) + 1}`]);
-    };
-    const show = (m, s) => {
-      Object.values(vids).forEach((v) => { if (v !== vids[`${m}-${s}`]) { v.classList.remove('on'); v.pause(); } });
-      mode = m; step = s;
-      const v = cur(); load(v); v.currentTime = 0; v.classList.add('on');
-      sec.dataset.m = m;
-      steps.forEach((b, i) => { const on = i === s - 1; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); $('.rt-bar i', b).style.transform = 'scaleX(0)'; });
-      mBtns.forEach((b) => { const on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      $$('[data-mode]', sec).forEach((el) => { el.hidden = el.dataset.mode !== m; });
-      chipN.textContent = `Step ${s} of 3`; chipM.textContent = m === 'hot' ? 'Hot' : 'Iced';
-      run();
-    };
-    Object.values(vids).forEach((v) => v.addEventListener('ended', () => { if (v === cur()) show(mode, (step % 3) + 1); }));
-    const frame = $('.rt-frame', sec);
-    const reveal = () => { const r = frame.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight) frame.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); };
-    steps.forEach((b) => b.addEventListener('click', () => { show(mode, +b.dataset.s); if (innerWidth <= 960) reveal(); }));
-    mBtns.forEach((b) => b.addEventListener('click', () => { if (b.dataset.m !== mode) show(b.dataset.m, 1); }));
-    playBtn.addEventListener('click', () => {
-      paused = !paused; playBtn.classList.toggle('paused', paused);
-      playBtn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation'); run();
-    });
-    playBtn.classList.toggle('paused', paused); playBtn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
-    new IntersectionObserver(([e]) => { inView = e.isIntersecting; run(); }, { threshold: 0.35 }).observe(frame);
-    show('iced', 1);
-  });
-
-  /* ---------- Flavor notes ---------- */
-  $$('[data-notes]').forEach((box) => {
-    const notes = $$('.note', box); const pins = $$('.pin', box.closest('section'));
-    const set = (i) => { notes.forEach((n, j) => n.classList.toggle('on', i === j)); pins.forEach((p, j) => p.classList.toggle('on', i === j)); };
-    notes.forEach((n, i) => { n.addEventListener('mouseenter', () => set(i)); n.addEventListener('click', () => set(i)); n.addEventListener('focus', () => set(i)); });
-    set(0);
-  });
-
-  /* ---------- Hero: real pouch in 3D + spoon scoop & stir ---------- */
+  /* ---------- Hero: photo + video scenes ---------- */
   function hero() {
-    const stage = $('.stage'); if (!stage) return;
-    const scene = $('.scene', stage);
-    const pouchEl = $('.pouch3d', stage);
-    const tilt = $('.p3-tilt', stage);
-    const rot = $('.p3-rot', stage);
-    const hint = $('.tap-hint', stage);
-    const tnum = $('.t-num', stage); const tring = $('.t-ring', stage);
-    const ready = $('.ready-chip', stage);
-    const ice = $('#ice', stage); const steam = $('#steam', stage);
-    const milk = $('#milk', stage);
-    const spoonWrap = $('#spoonWrap', stage); const spoon = $('#spoon', stage); const heap = $('#heap', stage);
-    const backSlot = $('#backSlot', stage); const frontSvg = $('.layer-front', stage); const partsG = $('#particles', stage);
-    const btns = $$('.stage-ctrl button', stage);
-    let busy = false; let mode = 'iced'; let poured = false;
-
-    // Give the pouch real thickness: stacked, darkened copies behind the front face
-    const front = $('.p3-front', rot);
-    for (let i = 1; i <= 7; i++) {
-      const l = document.createElement('img');
-      l.src = front.src; l.alt = ''; l.className = 'p3-layer'; l.setAttribute('aria-hidden', 'true');
-      l.style.transform = `translateZ(${-i * 1.6}px)`;
-      rot.insertBefore(l, front);
-    }
-
-    // Spoon position (bowl centre) — set explicitly, no transform-origin guesswork
-    const REST = { x: 286, y: 236, r: -18 };
-    const sp = { ...REST };
-    const applyS = () => spoon.setAttribute('transform', `translate(${sp.x} ${sp.y}) rotate(${sp.r})`);
-    const toBack = () => { if (spoonWrap.parentNode !== backSlot) backSlot.appendChild(spoonWrap); };
-    const toFront = () => { if (spoonWrap.parentNode !== frontSvg) frontSvg.insertBefore(spoonWrap, $('#spark', frontSvg)); };
-    applyS();
-
-    // Mouse tilt for the whole scene + extra turn on the pouch
-    if (!reduced && matchMedia('(pointer:fine)').matches) {
-      stage.addEventListener('pointermove', (e) => {
-        const r = stage.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5;
-        scene.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 6}deg)`;
-        tilt.style.transform = `rotateY(${x * 26}deg) rotateX(${-y * 12}deg)`;
-        $$('.deco', stage).forEach((d) => { const k = +d.dataset.depth || 1; d.style.translate = `${x * 30 * k}px ${y * 30 * k}px`; });
-      });
-      stage.addEventListener('pointerleave', () => { scene.style.transform = ''; tilt.style.transform = ''; $$('.deco', stage).forEach((d) => { d.style.translate = ''; }); });
-    }
-
-    const setMode = (m) => {
-      mode = m;
-      btns.forEach((b) => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      milk.setAttribute('fill', m === 'hot' ? 'url(#milkHot)' : 'url(#milkGrad)');
-      if (hasGsap) {
-        gsap.to(ice, { opacity: m === 'iced' ? 1 : 0, duration: 0.4 });
-        gsap.to(steam, { opacity: m === 'hot' ? 1 : 0, duration: 0.6 });
-      } else { ice.style.opacity = m === 'iced' ? 1 : 0; steam.style.opacity = m === 'hot' ? 1 : 0; }
+    const media = $('.hero-media'); if (!media) return;
+    const scenes = $$('.scene', media); const dots = $$('.hero-dots i');
+    let i = 0; let t;
+    const play = (n) => {
+      scenes.forEach((s, j) => s.classList.toggle('on', j === n));
+      dots.forEach((d, j) => { d.classList.remove('on'); if (j === n) { void d.offsetWidth; d.style.setProperty('--d', (+scenes[n].dataset.dur / 1000) + 's'); d.classList.add('on'); } });
+      const v = $('video', scenes[n]); if (v) { v.currentTime = 0; v.play().catch(() => {}); }
+      clearTimeout(t);
+      if (!reduced) t = setTimeout(() => { i = (i + 1) % scenes.length; play(i); }, +scenes[n].dataset.dur);
     };
-
-    function reset() {
-      if (!hasGsap) return;
-      gsap.set('#pinkLayer', { opacity: 0 });
-      gsap.set('#swirl ellipse', { opacity: 0, scale: 0.2, rotation: 0, transformOrigin: '50% 50%' });
-      gsap.set('#swirl', { y: 0 });
-      gsap.set(['#milk', '#pinkLayer', '#subRect'], { attr: { y: 376 } });
-      gsap.set('#surface', { y: 0 });
-      gsap.set('#foam', { opacity: 0 });
-      gsap.set('#petals path', { opacity: 0, y: -60 });
-      gsap.set('#spark path', { opacity: 0, scale: 0, transformOrigin: '50% 50%' });
-      gsap.set(heap, { opacity: 0 });
-      gsap.set(ready, { opacity: 0, y: 12, scale: 0.9 });
-      tnum.textContent = '0s'; tring.style.strokeDashoffset = 113;
-      poured = false;
-    }
-
-    function pour() {
-      if (busy) return;
-      hint?.classList.add('hide');
-      if (!hasGsap || reduced) {
-        $('#pinkLayer', stage).style.opacity = 1; $('#foam', stage).style.opacity = mode === 'iced' ? 1 : 0.6;
-        ready.style.opacity = 1; ready.style.transform = 'none'; tnum.textContent = '90s'; tring.style.strokeDashoffset = 0;
-        poured = true; return;
-      }
-      busy = true; pouchEl.classList.add('busy');
-      reset(); partsG.innerHTML = '';
-      const NS = 'http://www.w3.org/2000/svg';
-      const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, onComplete: () => { busy = false; poured = true; pouchEl.classList.remove('busy'); } });
-      const timer = { v: 0 };
-      const S = (vars, at) => tl.to(sp, { ...vars, onUpdate: applyS }, at);
-      tl.to(timer, { v: 90, duration: 6.4, ease: 'none', onUpdate: () => { tnum.textContent = Math.round(timer.v) + 's'; tring.style.strokeDashoffset = 113 - (timer.v / 90) * 113; } }, 0);
-
-      // 1 · spoon travels over the pouch opening, slips behind the front face and dips in
-      S({ x: 168, y: 214, r: 8, duration: 0.75 }, 0);
-      tl.call(toBack, null, 0.76);
-      tl.to(tilt, { rotationX: 10, duration: 0.4, ease: 'power2.out' }, 0.6);
-      S({ y: 318, duration: 0.45, ease: 'power2.in' }, 0.78);
-      S({ r: -10, duration: 0.18, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 1.25);
-      tl.set(heap, { opacity: 1 }, 1.45);
-      // 2 · lift out with a heaped scoop
-      S({ y: 196, r: 4, duration: 0.55, ease: 'power3.out' }, 1.95);
-      tl.call(toFront, null, 2.32);
-      tl.to(tilt, { rotationX: 0, duration: 0.5 }, 2.2);
-      // 3 · carry it over the glass
-      S({ x: 382, y: 262, r: 0, duration: 0.8, ease: 'power2.inOut' }, 2.5);
-      // 4 · tip the powder in
-      S({ r: 78, x: 386, duration: 0.4, ease: 'power2.in' }, 3.3);
-      tl.to(heap, { opacity: 0, duration: 0.35 }, 3.5);
-      for (let i = 0; i < 40; i++) {
-        const c = document.createElementNS(NS, 'circle');
-        c.setAttribute('cx', 392 + (Math.random() * 18 - 9)); c.setAttribute('cy', 270); c.setAttribute('r', (Math.random() * 2.2 + 1).toFixed(1));
-        c.setAttribute('fill', Math.random() > 0.3 ? '#d9708f' : '#f2b0c0'); c.style.opacity = 0; partsG.appendChild(c);
-        tl.fromTo(c, { opacity: 0, x: 0, y: 0 }, { opacity: 1, x: Math.random() * 30 - 15, y: 100 + Math.random() * 14, duration: 0.45 + Math.random() * 0.2, ease: 'power2.in' }, 3.45 + i * 0.012)
-          .to(c, { opacity: 0, duration: 0.08 }, '>-0.04');
-      }
-      tl.to('#swirl ellipse', { opacity: 0.85, scale: 1, duration: 0.9, stagger: 0.1, ease: 'power2.out' }, 3.75);
-      // 5 · spoon goes into the drink and stirs (the part under the surface is masked)
-      S({ r: -24, x: 392, y: 300, duration: 0.35, ease: 'power2.out' }, 3.9);
-      S({ y: 430, duration: 0.45, ease: 'power2.in' }, 4.25);
-      S({ x: 374, duration: 0.2, yoyo: true, repeat: 7, ease: 'sine.inOut' }, 4.7);
-      tl.to('#swirl ellipse', { rotation: (i) => (i % 2 ? 160 : -160), duration: 1.7, ease: 'sine.inOut' }, 4.6)
-        .to('#swirl', { y: 50, duration: 1.7, ease: 'sine.inOut' }, 4.6)
-        .to(['#milk', '#pinkLayer', '#subRect'], { attr: { y: 358 }, duration: 1.4, ease: 'power1.out' }, 3.8)
-        .to('#surface', { y: -18, duration: 1.4, ease: 'power1.out' }, 3.8)
-        .to('#pinkLayer', { opacity: 1, duration: 1.5, ease: 'power1.inOut' }, 4.6)
-        .to('#swirl ellipse', { opacity: 0, duration: 0.8 }, 5.6);
-      // 6 · spoon back to rest, finishing touches
-      S({ y: 300, duration: 0.4, ease: 'power2.out' }, 6.3);
-      S({ x: REST.x, y: REST.y, r: REST.r, duration: 0.8, ease: 'expo.out' }, 6.65);
-      tl.to('#foam', { opacity: mode === 'iced' ? 1 : 0.7, duration: 0.8 }, 6.2)
-        .to('#petals path', { opacity: 1, y: 0, duration: 0.9, stagger: 0.08, ease: 'bounce.out' }, 6.4)
-        .to('#spark path', { opacity: 1, scale: 1, duration: 0.5, stagger: 0.1, ease: 'back.out(3)' }, 6.7)
-        .to('#spark path', { opacity: 0, scale: 0.4, duration: 0.6, stagger: 0.1 }, 7.8)
-        .to(ready, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'back.out(2)' }, 6.8);
-    }
-
-    reset(); setMode('iced');
-    pouchEl.addEventListener('click', pour);
-    pouchEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pour(); } });
-    btns.forEach((b) => b.addEventListener('click', () => { if (busy) return; setMode(b.dataset.mode); pour(); }));
-    $$('[data-pour]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(pour, 500); }));
-
-    // Intro
+    play(0);
     if (hasGsap && !reduced) {
-      gsap.from('.hero h1 .line > span', { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: 0.12, delay: 0.1 });
-      gsap.from('.hero-copy > *:not(h1)', { opacity: 0, y: 24, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.35 });
-      gsap.from(pouchEl, { y: 70, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 0.4 });
-      gsap.from('#glassG', { y: 60, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 0.55 });
-      gsap.from(sp, { y: REST.y - 80, r: -60, duration: 1.4, ease: 'expo.out', delay: 0.8, onUpdate: applyS });
-      gsap.from(spoonWrap, { opacity: 0, duration: 0.8, delay: 0.8 });
-      gsap.from('.timer-chip, .stage-ctrl', { opacity: 0, y: 16, duration: 0.9, ease: 'expo.out', stagger: 0.12, delay: 1.1 });
-      gsap.to('.deco', { y: '+=14', duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.4 });
+      gsap.from('.hero .line > span', { yPercent: 105, duration: 1.3, ease: 'expo.out', stagger: 0.1, delay: 0.1 });
+      gsap.from('.hero .eyebrow, .hero .sub, .hero-cta, .hero-foot', { opacity: 0, y: 20, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.35 });
+      gsap.from('.hero-media', { clipPath: 'inset(0 0 0 100%)', duration: 1.4, ease: 'expo.inOut' });
+      gsap.from('.hero-badge', { scale: 0, duration: 1.2, ease: 'back.out(1.6)', delay: 0.9 });
     }
   }
 
-  /* ---------- PDP ---------- */
+  /* ---------- Feature card: pack choice ---------- */
+  $$('[data-feature]').forEach((f) => {
+    const add = $('[data-add]', f); const fp = $('.fp', f);
+    $$('.f-packs button', f).forEach((b) => b.addEventListener('click', () => {
+      $$('.f-packs button', f).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+      const v = PRODUCTS['velvet-spice'].variants.find((x) => x.id === b.dataset.v);
+      add.dataset.add = 'velvet-spice|' + v.id; fp.textContent = money(v.price);
+    }));
+  });
+
+  /* ---------- Ritual: iced / hot ---------- */
+  $$('[data-ritual]').forEach((sec) => {
+    const btns = $$('.r-toggle button', sec);
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const m = b.dataset.m; sec.dataset.m = m;
+      btns.forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+      $$('[data-mode]', sec).forEach((el) => { el.hidden = el.dataset.mode !== m; });
+    }));
+  });
+
+  /* ---------- UGC strip: drag to scroll ---------- */
+  $$('[data-ugc]').forEach((tr) => {
+    let down = false, sx = 0, sl = 0, moved = false;
+    tr.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = tr.scrollLeft; tr.style.scrollSnapType = 'none'; });
+    addEventListener('pointerup', () => { if (down) { down = false; tr.style.scrollSnapType = ''; } });
+    tr.addEventListener('pointermove', (e) => { if (!down) return; if (Math.abs(e.clientX - sx) > 4) moved = true; tr.scrollLeft = sl - (e.clientX - sx); });
+  });
+
+  /* ---------- Section parallax ---------- */
+  function parallax() {
+    if (!hasGsap || !window.ScrollTrigger || reduced) return;
+    $$('.intro-float, .reset-emblem').forEach((el) => gsap.fromTo(el, { y: 60 }, { y: -40, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    $$('.arch img').forEach((el) => gsap.fromTo(el, { yPercent: -6, scale: 1.12 }, { yPercent: 6, scale: 1.12, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+  }
+
   function pdp() {
     const root = $('[data-pdp]'); if (!root) return;
     const P = PRODUCTS['velvet-spice'];
@@ -630,7 +437,7 @@
     if (more) more.addEventListener('click', () => { $$('.rv-item[hidden]').forEach((r) => { r.hidden = false; }); more.remove(); });
   }
 
-  hero(); pdp(); renderCart(); reveal();
+  hero(); pdp(); renderCart(); reveal(); parallax();
   // year
   $$('[data-year]').forEach((y) => { y.textContent = new Date().getFullYear(); });
 })();
