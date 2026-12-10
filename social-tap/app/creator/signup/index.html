@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create your creator profile · Social Tap</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../../../img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="../../assets/app.css" />
+  <style>
+    /* creator sign-up (.cs-) */
+    .flow-top .logo img { height: 40px; width: auto; }
+    .cs-back { border: 0; background: none; font-weight: 600; font-size: 14px; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; padding: 8px 4px; }
+    .cs-back:hover { color: var(--pink); }
+    .flow-prog { max-width: 420px; }
+    .cs-top-r { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+    .steps-title { padding: 0 12px 12px; }
+    .steps-title b { font-family: var(--f-display); font-style: italic; text-transform: uppercase; font-size: 18px; color: var(--ink); display: block; }
+    .steps-title small { color: var(--muted); font-size: 13px; }
+    .steps a { padding: 8px 12px; font-size: 14px; }
+    .step-head .label-tag { margin-bottom: 12px; }
+    .cs-sec { font-family: var(--f-display); font-size: 16px; font-weight: 800; color: var(--ink); margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+    .cs-sec i { flex: none; }
+    .cs-sec i { color: var(--pink); font-size: 20px; }
+    .cs-sec small { font-family: var(--f-body); font-weight: 500; color: var(--muted); font-size: 13px; }
+    .cs-req { color: var(--pink); }
+    .cs-side { grid-template-columns: minmax(0, 1fr) 320px; }
+    .cs-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .cs-ok { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--green); font-size: 20px; }
+    .cs-pw { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: none; width: 34px; height: 34px; color: var(--muted); font-size: 18px; }
+    .sso .btn { height: 50px; }
+
+    /* stage 2 socials */
+    .cs-nets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .cs-net { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 16px; display: flex; flex-direction: column; gap: 12px; transition: border-color .2s, background .2s; }
+    .cs-net .row { gap: 10px; }
+    .cs-net .row > i { font-size: 30px; }
+    .cs-net b { color: var(--ink); font-size: 14.5px; }
+    .cs-net.is-on { border-color: #BFEBD3; background: var(--green-50); }
+    .cs-net .is-conn { display: none; }
+    .cs-net.is-on .is-conn { display: inline-flex; }
+    .cs-net.is-on .btn { display: none; }
+    .c-x { color: #000; } .c-sc { color: #E8C500; } .c-pi { color: #E60023; }
+
+    /* stage 3 insights */
+    .cs-acc .li-ic { background: #fff; border: 1px solid var(--line); font-size: 24px; }
+    .cs-src { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--green-50); color: #0A8A50; white-space: nowrap; }
+    .cs-src.self { background: var(--blue-50); color: var(--blue); }
+    .cs-aud { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+    .cs-aud .donut { --size: 140px; }
+    .cs-aud .legend { min-width: 150px; }
+    .cs-loc .li { padding: 10px 0; }
+    .cs-loc .li-main { font-size: 14px; display: flex; align-items: center; gap: 8px; color: var(--ink); }
+    .cs-loc .li-main i { color: var(--pink); }
+    .cs-loc b { color: var(--ink); }
+    .cs-key { display: flex; gap: 8px 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); align-items: center; }
+
+    /* stage 4 */
+    .cs-photo { position: relative; width: 150px; height: 150px; flex: none; }
+    .cs-photo img { width: 100%; height: 100%; border-radius: 28px; object-fit: cover; rotate: -3deg; border: 5px solid #fff; box-shadow: var(--shadow-lg); }
+    .cs-photo button { position: absolute; right: -6px; bottom: -6px; width: 42px; height: 42px; border-radius: 14px; border: 3px solid #fff; background: var(--pink); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; }
+    .cs-me { display: flex; gap: 26px; align-items: flex-start; }
+    .cs-me .cs-fields { flex: 1; min-width: 0; }
+    .cs-video { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 16px; border-radius: 16px; background: var(--pink-50); border: 1px solid var(--pink-100); }
+    .cs-video > i { font-size: 30px; color: var(--pink); }
+
+    /* stage 5 + 6 check chips / cards */
+    .cs-checks .chip::before { content: ""; width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #CFC8CF; background: #fff; flex: none; }
+    .cs-checks .chip.is-on::before { border-color: var(--tap-pink); background: var(--tap-pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%230E0E12' stroke-width='4'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") no-repeat center; }
+    .cs-help { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .cs-help .opt { padding: 16px; padding-right: 40px; }
+    .cs-help .opt > i { font-size: 26px; }
+    .cs-help .opt b { font-size: 14.5px; font-family: var(--f-body); line-height: 1.3; }
+    .cs-help .opt span { font-size: 12.5px; }
+    .cs-help .opt::after { top: 12px; right: 12px; border-radius: 6px; width: 20px; height: 20px; }
+
+    /* stage 7 */
+    .cs-drop { border: 2px dashed #E6C9D8; border-radius: 18px; background: var(--pink-50); padding: 30px 18px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; height: 100%; transition: border-color .2s, background .2s; }
+    .cs-drop:hover { border-color: var(--pink); background: #FFEAF4; }
+    .cs-drop > i { font-size: 40px; color: var(--pink); }
+    .cs-drop b { color: var(--ink); font-size: 16px; }
+    .cs-drop small { color: var(--muted); font-size: 12.5px; }
+    .cs-more { display: grid; place-content: center; text-align: center; border-radius: 14px; background: var(--ink); color: #fff; aspect-ratio: 4/5; }
+    .cs-more b { font-family: var(--f-display); font-size: 28px; color: var(--tap-pink); }
+
+    /* stage 8 */
+    .cs-tg .li { padding: 12px 0; }
+    .cs-tg .li-ic { width: 38px; height: 38px; font-size: 19px; border-radius: 11px; }
+
+    /* stage 9 */
+    .cs-rate { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 10px; align-items: center; font-size: 14px; }
+    .cs-rate .input { height: 42px; }
+    .cs-money { position: relative; }
+    .cs-money::before { content: "£"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 600; }
+    .cs-money .input { padding-left: 26px; }
+    .cs-radio { display: flex; flex-direction: column; gap: 10px; }
+    .cs-radio label { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+    .cs-radio input { width: 18px; height: 18px; accent-color: var(--pink); }
+
+    /* stage 10 */
+    .cs-hero { position: relative; overflow: hidden; background: var(--ink); color: #fff; border: 0; }
+    .cs-hero::after { content: ""; position: absolute; right: -50px; top: -50px; width: 180px; height: 180px; background: var(--pink); transform: rotate(30deg); border-radius: 28px; opacity: .85; }
+    .cs-hero > * { position: relative; z-index: 1; }
+    .cs-hero .who b { color: #fff; font-size: 20px; font-family: var(--f-display); }
+    .cs-hero .who small { color: rgba(255,255,255,.7); }
+    .cs-hero .stat-val { color: #fff; font-size: 22px; }
+    .cs-hero .stat-label { font-size: 12px; }
+    .cs-hero .stat-label { color: rgba(255,255,255,.65); }
+    .cs-hero .av { border: 3px solid var(--tap-pink); }
+    .cs-sum .li { padding: 11px 0; }
+    .cs-sum .li-main { font-size: 14px; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+    .cs-sum .li-main i { color: var(--green); font-size: 20px; }
+    .cs-sum .link { border: 0; background: none; font-size: 13px; }
+    .cs-vis .check { justify-content: space-between; width: 100%; padding: 10px 0; border-top: 1px solid var(--line); }
+    .cs-vis .check:first-child { border-top: 0; }
+    .cs-vis .check span { display: flex; align-items: center; gap: 10px; }
+    .cs-vis .check span i { color: var(--pink); font-size: 18px; }
+
+    @media (max-width: 1280px) {
+      .cs-help { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cs-nets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1100px) {
+      .steps-title { display: none; }
+      .cs-side { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 900px) { .cs-two { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 680px) {
+      .flow-top { gap: 10px 12px; }
+      .flow-top .logo img { height: 34px; }
+      .flow-prog { order: 5; flex-basis: 100%; max-width: none; }
+      .cs-top-r .saved span { display: none; }
+      .cs-fields { grid-template-columns: minmax(0, 1fr); }
+      .cs-sec { flex-wrap: wrap; }
+      .cs-tg .li { flex-wrap: wrap; }
+      .cs-tg .li .select { max-width: none !important; flex: 1 1 100%; }
+      .cs-nets { grid-template-columns: minmax(0, 1fr); }
+      .cs-help { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .cs-help .opt { padding: 14px 32px 14px 14px; }
+      .cs-me { flex-direction: column; align-items: center; }
+      .cs-me .cs-fields { width: 100%; }
+      .cs-aud { justify-content: center; }
+      .step-foot .btn { flex: 1; }
+      .step-foot .btn-lg { white-space: normal; height: auto; min-height: 52px; padding: 10px 18px; text-align: center; line-height: 1.25; }
+    }
+  </style>
+</head>
+<body class="flow-page">
+
+<header class="flow-top">
+  <a class="logo" href="../../index.html" aria-label="Social Tap: all screens"><img src="../../../img/logo.svg" alt="Social Tap"></a>
+  <button class="cs-back" data-prev data-prev-href="../../join/"><i class="ph-bold ph-arrow-left"></i>Back</button>
+  <div class="flow-prog"><small data-step-label></small><div class="bar"><span></span></div></div>
+  <div class="cs-top-r">
+    <span class="saved"><i class="ph-bold ph-cloud-check"></i><span>Autosaved</span></span>
+    <a class="btn btn-sm btn-ghost" href="../overview/">Save &amp; exit</a>
+  </div>
+</header>
+
+<div class="flow" data-flow="Stage">
+  <nav class="steps" aria-label="Profile stages">
+    <div class="steps-title"><b>Join Social Tap</b><small>Create your profile in 10 simple steps.</small></div>
+    <a href="#step-1" data-goto="1"><span class="n">1</span><span class="t">Create account</span></a>
+    <a href="#step-2" data-goto="2"><span class="n">2</span><span class="t">Connect socials</span></a>
+    <a href="#step-3" data-goto="3"><span class="n">3</span><span class="t">AI insights</span></a>
+    <a href="#step-4" data-goto="4"><span class="n">4</span><span class="t">About you</span></a>
+    <a href="#step-5" data-goto="5"><span class="n">5</span><span class="t">Interests &amp; communities</span></a>
+    <a href="#step-6" data-goto="6"><span class="n">6</span><span class="t">How you can help</span></a>
+    <a href="#step-7" data-goto="7"><span class="n">7</span><span class="t">Portfolio</span></a>
+    <a href="#step-8" data-goto="8"><span class="n">8</span><span class="t">Preferences</span></a>
+    <a href="#step-9" data-goto="9"><span class="n">9</span><span class="t">Rewards &amp; pricing</span></a>
+    <a href="#step-10" data-goto="10"><span class="n">10</span><span class="t">Review &amp; activate</span></a>
+  </nav>
+
+  <div>
+    <!-- ============ 1 Create account ============ -->
+    <section class="step-pane" data-step="1">
+      <div class="step-head"><span class="label-tag pink">Stage 1 · Account</span><h1>Create your <span class="pk">account</span></h1><p>Let's get the basics in place to set up your Social Tap profile.</p></div>
+      <div class="grid cs-side">
+        <div class="card">
+          <div class="cs-fields">
+            <div class="field"><label for="c-fn">First name <span class="cs-req">*</span></label><input class="input" id="c-fn" value="Sarah"></div>
+            <div class="field"><label for="c-sn">Surname <span class="cs-req">*</span></label><input class="input" id="c-sn" value="Mitchell"></div>
+            <div class="field"><label for="c-em">Email address <span class="cs-req">*</span></label><div class="input-ic"><i class="ph-duotone ph-envelope-simple"></i><input class="input" id="c-em" type="email" value="sarah.mitchell@email.com"></div></div>
+            <div class="field"><label for="c-otp">Verify email (one-time code) <span class="cs-req">*</span></label><div style="position:relative"><input class="input" id="c-otp" inputmode="numeric" value="482917" style="letter-spacing:.3em;font-weight:700"><i class="ph-fill ph-check-circle cs-ok"></i></div><span class="hint">Verified. <button class="link" style="border:0;background:none;padding:0;font-size:12.5px" data-toast="New code sent">Resend code</button></span></div>
+            <div class="field"><label for="c-pw">Create password <span class="muted" style="font-weight:500">(optional)</span></label><div style="position:relative"><input class="input" id="c-pw" type="password" value="sunnyday24"><button class="cs-pw" type="button" id="c-eye" aria-label="Show password"><i class="ph-bold ph-eye"></i></button></div><span class="hint">Or just log in with a one-time code each time.</span></div>
+            <div class="field"><label for="c-age">Age <span class="cs-req">*</span></label><select class="select" id="c-age"><option>Under 18</option><option selected>18–24 (18+)</option><option>25–34</option><option>35–44</option><option>45–54</option><option>55+</option></select></div>
+            <div class="field"><label for="c-co">Country <span class="cs-req">*</span></label><select class="select" id="c-co"><option selected>United Kingdom</option><option>Ireland</option><option>Other</option></select></div>
+            <div class="field"><label for="c-town">Town / City <span class="cs-req">*</span></label><select class="select" id="c-town"><option selected>Manchester</option><option>Salford</option><option>Stockport</option><option>Liverpool</option><option>Leeds</option></select></div>
+          </div>
+        </div>
+        <aside class="card">
+          <h2 class="cs-sec">Or sign up with</h2>
+          <div class="sso">
+            <button class="btn btn-ghost" data-next><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google</button>
+            <button class="btn btn-ghost" data-next><i class="ph-fill ph-apple-logo"></i>Apple</button>
+            <button class="btn btn-ghost" data-next><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</button>
+          </div>
+          <div class="note mt-16"><i class="ph-duotone ph-shield-check"></i>You must be 18 or over to earn on Social Tap. We never share your email with brands.</div>
+          <p class="small muted mt-16">Already have an account? <a class="link" href="../../login/">Log in</a></p>
+        </aside>
+      </div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev data-prev-href="../../join/"><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+
+    <!-- ============ 2 Connect socials ============ -->
+    <section class="step-pane" data-step="2">
+      <div class="step-head"><span class="label-tag pink">Stage 2 · Socials</span><h1>Connect your <span class="pk">social accounts</span></h1><p>Add the platforms you use so we can analyse your reach, audience and content.</p></div>
+      <div class="grid cs-side">
+        <div class="card">
+          <div class="cs-nets" id="cs-nets">
+            <div class="cs-net is-on"><div class="row"><i class="ph-fill ph-instagram-logo c-ig"></i><b>Instagram</b></div><span class="badge b-green is-conn">Connected</span><button class="btn btn-xs btn-soft"><i class="ph-bold ph-plus"></i>Connect</button></div>
+            <div class="cs-net is-on"><div class="row"><i class="ph-fill ph-tiktok-logo c-tt"></i><b>TikTok</b></div><span class="badge b-green is-conn">Connected</span><button class="btn btn-xs btn-soft"><i class="ph-bold ph-plus"></i>Connect</button></div>
+            <div class="cs-net is-on"><div class="row"><i class="ph-fill ph-youtube-logo c-yt"></i><b>YouTube</b></div><span class="badge b-green is-conn">Connected</span><button class="btn btn-xs btn-soft"><i class="ph-bold ph-plus"></i>Connect</button></div>
+            <div class="cs-net"><div class="row"><i class="ph-fill ph-facebook-logo c-fb"></i><b>Facebook</b></div><span class="badge b-green is-conn">Connected</span><button class="btn btn-xs btn-soft"><i class="ph-bold ph-plus"></i>Connect</button></div>
+            <div class="cs-net"><div class="row"><i class="ph-fill ph-linkedin-logo c-li"></i><b>LinkedIn</b></div><span class="badge b-green is-conn">Connected</span><button class="btn btn-xs btn-soft"><i class="ph-bold ph-plus"></i>Connect</button></div>
+            <div class="cs-net"><div class="row"><i class="ph-fill ph-x-logo c-x"></i><b>X</b></div><span class="badge b-green is-conn">Connected</span><button class="btn btn-xs btn-soft"><i class="ph-bold ph-plus"></i>Connect</button></div>
+            <div class="cs-net"><div class="row"><i class="ph-fill ph-snapchat-logo c-sc"></i><b>Snapchat</b></div><span class="badge b-green is-conn">Connected</span><button class="btn btn-xs btn-soft"><i class="ph-bold ph-plus"></i>Connect</button></div>
+            <div class="cs-net"><div class="row"><i class="ph-fill ph-pinterest-logo c-pi"></i><b>Pinterest</b></div><span class="badge b-green is-conn">Connected</span><button class="btn btn-xs btn-soft"><i class="ph-bold ph-plus"></i>Connect</button></div>
+          </div>
+          <div class="note mt-16"><i class="ph-duotone ph-shield-check"></i><span><b class="strong">You're in control.</b> We only access the information you authorise and never post on your behalf.</span></div>
+        </div>
+        <aside class="card card-soft">
+          <h2 class="cs-sec"><i class="ph-duotone ph-question"></i>No API access?</h2>
+          <p class="small">Add your profile URL or upload your analytics (e.g. screenshots, reports) and we'll read them for you.</p>
+          <div class="field mt-16"><label for="c-url">Profile URL</label><div class="input-ic"><i class="ph-duotone ph-link"></i><input class="input" id="c-url" placeholder="e.g. instagram.com/yourname"></div></div>
+          <button class="btn btn-ghost btn-block mt-12" data-toast="Prototype: choose screenshots or reports to upload"><i class="ph-bold ph-upload-simple"></i>Upload insights</button>
+        </aside>
+      </div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+
+    <!-- ============ 3 AI insights ============ -->
+    <section class="step-pane" data-step="3">
+      <div class="step-head"><span class="label-tag pink">Stage 3 · AI insights</span><h1>Your AI <span class="pk">social intelligence</span></h1><p>We've analysed your connected accounts to show what brands will see. Review and update anything that's off.</p></div>
+      <section class="grid g-4">
+        <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-heart"></i></div><div><div class="stat-label">Total reach</div><div class="stat-val">1.4M</div><div class="stat-foot">last 30 days</div></div></div>
+        <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-chart-line-up"></i></div><div><div class="stat-label">Avg. engagement</div><div class="stat-val">4.8%</div><div class="stat-foot"><span class="delta">Above average</span></div></div></div>
+        <div class="stat"><div class="stat-ic blue"><i class="ph-duotone ph-play-circle"></i></div><div><div class="stat-label">Avg. video views</div><div class="stat-val">24,600</div><div class="stat-foot">per video</div></div></div>
+        <div class="stat"><div class="stat-ic amber"><i class="ph-duotone ph-calendar-check"></i></div><div><div class="stat-label">Posting frequency</div><div class="stat-val">4–6</div><div class="stat-foot">posts per week</div></div></div>
+      </section>
+      <div class="grid g-3 mt-16">
+        <div class="card">
+          <div class="card-head"><h2><i class="ph-duotone ph-plugs-connected"></i>Your accounts</h2></div>
+          <div class="list cs-acc">
+            <div class="li"><div class="li-ic"><i class="ph-fill ph-instagram-logo c-ig"></i></div><div class="li-main"><b>Instagram</b><small>@sarahm.eats · 12,480 followers</small></div><span class="cs-src">API data</span></div>
+            <div class="li"><div class="li-ic"><i class="ph-fill ph-tiktok-logo c-tt"></i></div><div class="li-main"><b>TikTok</b><small>@sarahm.eats · 8,920 followers</small></div><span class="cs-src">API data</span></div>
+            <div class="li"><div class="li-ic"><i class="ph-fill ph-youtube-logo c-yt"></i></div><div class="li-main"><b>YouTube</b><small>Sarah M · 2,140 subscribers</small></div><span class="cs-src">API data</span></div>
+          </div>
+          <div class="note mt-16"><i class="ph-duotone ph-users"></i>23,540 followers in total across 3 platforms.</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2><i class="ph-duotone ph-users-three"></i>Audience overview</h2><span class="tag">Combined</span></div>
+          <div class="cs-aud">
+            <div class="donut" style="background:conic-gradient(#E31276 0 62%,#FF9ED3 0 98%,#D9D4D9 0)"><div class="in"><b>62%</b><small>female</small></div></div>
+            <div class="legend">
+              <div class="lg"><span class="sw" style="background:#E31276"></span>Female<b>62%</b><span></span></div>
+              <div class="lg"><span class="sw" style="background:#FF9ED3"></span>Male<b>36%</b><span></span></div>
+              <div class="lg"><span class="sw" style="background:#D9D4D9"></span>Other<b>2%</b><span></span></div>
+            </div>
+          </div>
+          <p class="lbl mt-16">Age groups</p>
+          <div class="hbars mt-8">
+            <div class="hbar"><span>18–24</span><div class="bar thin"><span style="--w:18%"></span></div><b>18%</b></div>
+            <div class="hbar"><span>25–34</span><div class="bar thin"><span style="--w:34%"></span></div><b>34%</b></div>
+            <div class="hbar"><span>35–44</span><div class="bar thin"><span style="--w:26%"></span></div><b>26%</b></div>
+            <div class="hbar"><span>45–54</span><div class="bar thin"><span style="--w:14%"></span></div><b>14%</b></div>
+            <div class="hbar"><span>55+</span><div class="bar thin"><span style="--w:8%"></span></div><b>8%</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2><i class="ph-duotone ph-map-pin-area"></i>Top locations</h2></div>
+          <div class="list cs-loc">
+            <div class="li"><div class="li-main"><i class="ph-fill ph-map-pin"></i>Manchester</div><b>42%</b></div>
+            <div class="li"><div class="li-main"><i class="ph-fill ph-map-pin"></i>North West</div><b>18%</b></div>
+            <div class="li"><div class="li-main"><i class="ph-fill ph-map-pin"></i>London</div><b>14%</b></div>
+            <div class="li"><div class="li-main"><i class="ph-fill ph-map-pin"></i>Other UK</div><b>26%</b></div>
+          </div>
+          <p class="lbl mt-16">Your niches</p>
+          <div class="chips mt-8"><span class="tag">Food &amp; drink</span><span class="tag">Lifestyle</span><span class="tag">Local Manchester</span><span class="tag">Brunch spots</span></div>
+        </div>
+      </div>
+      <div class="card mt-16">
+        <div class="card-head"><div><h2><i class="ph-duotone ph-fire"></i>Your top content</h2><p>What your audience engaged with most in the last 90 days.</p></div><button class="link" style="border:0;background:none" data-toast="Insights refreshed">Refresh <i class="ph-bold ph-arrows-clockwise"></i></button></div>
+        <div class="grid g-4 keep-2" style="gap:12px">
+          <div class="thumb tall"><img src="../../../img/post2.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur"><i class="ph-bold ph-eye"></i>86k</span><span class="tl badge b-ink no-dot">Reel</span></div>
+          <div class="thumb tall"><img src="../../../img/post6.jpg" alt=""><span class="dur"><i class="ph-bold ph-heart"></i>3.2k</span><span class="tl badge b-ink no-dot">Post</span></div>
+          <div class="thumb tall"><img src="../../../img/post9.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur"><i class="ph-bold ph-eye"></i>41k</span><span class="tl badge b-ink no-dot">TikTok</span></div>
+          <div class="thumb tall"><img src="../../../img/feed1.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur"><i class="ph-bold ph-eye"></i>12k</span><span class="tl badge b-ink no-dot">YouTube</span></div>
+        </div>
+      </div>
+      <div class="row-between wrap mt-16">
+        <p class="small muted"><i class="ph-duotone ph-info pk"></i> Under-18 audience data is used only for safeguarding and content suitability.</p>
+        <div class="cs-key"><span class="cs-src">API data</span>automatically collected<span class="cs-src self">Self-reported</span>you added this<span class="badge no-dot" style="height:20px;font-size:11px">Unavailable</span>by platform</div>
+      </div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+
+    <!-- ============ 4 About you ============ -->
+    <section class="step-pane" data-step="4">
+      <div class="step-head"><span class="label-tag pink">Stage 4 · About you</span><h1>Tell us <span class="pk">about you</span></h1><p>Review and personalise your AI-generated profile.</p></div>
+      <div class="grid cs-two">
+        <div class="card">
+          <div class="cs-me">
+            <div class="cs-photo"><img src="../../../img/hp2-blonde.jpg" alt="Sarah M."><button type="button" aria-label="Change photo" data-toast="Prototype: choose a new photo"><i class="ph-bold ph-camera"></i></button></div>
+            <div class="cs-fields" style="grid-template-columns:minmax(0,1fr)">
+              <div class="field"><label for="c-dn">Display name <span class="cs-req">*</span></label><input class="input" id="c-dn" value="Sarah M."></div>
+              <div class="field"><label for="c-loc">Location <span class="cs-req">*</span></label><div class="input-ic"><i class="ph-duotone ph-map-pin"></i><input class="input" id="c-loc" value="Manchester, UK"></div></div>
+              <div class="field"><label for="c-job">Occupation <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="c-job" value="Marketing Assistant"></div>
+              <div class="field"><span class="lbl">Languages</span><div class="chips"><button class="chip is-on" data-toggle>English</button><button class="chip" data-toggle>Spanish</button><button class="chip" data-toggle>Urdu</button><button class="chip" data-toggle>Polish</button></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="stack" style="gap:20px">
+          <div class="card">
+            <div class="field"><label for="c-bio">About me <span class="badge b-pink no-dot" style="height:22px;font-size:11.5px;margin-left:6px"><i class="ph-fill ph-sparkle"></i>AI draft, edit as needed</span></label>
+              <textarea class="textarea" id="c-bio" style="min-height:130px">I'm a Manchester-based food and lifestyle creator who loves discovering new places, trying new products and sharing honest, authentic content with my community.</textarea>
+              <div class="row"><button class="btn btn-xs btn-soft" data-toast="AI rewrote your bio"><i class="ph-fill ph-sparkle"></i>Rewrite with AI</button><span class="hint">168 / 300 characters</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="cs-sec">Personal introduction <small>(optional)</small></h2>
+            <p class="small muted">A 30-second hello helps brands get to know you. Profiles with a video get 3× more invites.</p>
+            <div class="cs-video mt-12"><i class="ph-duotone ph-video-camera"></i><button class="btn btn-sm btn-primary" data-toast="Prototype: camera would open here"><i class="ph-bold ph-record"></i>Record a video</button><button class="btn btn-sm btn-ghost" data-toast="Prototype: file picker would open here"><i class="ph-bold ph-upload-simple"></i>Upload video</button><button class="btn btn-sm btn-ghost" data-next>Skip</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+
+    <!-- ============ 5 Interests ============ -->
+    <section class="step-pane" data-step="5">
+      <div class="step-head"><span class="label-tag pink">Stage 5 · Interests</span><h1>Your interests <span class="pk">&amp; communities</span></h1><p>Help us match you with the right brands by selecting what you're into and who you connect with.</p></div>
+      <div class="grid cs-two">
+        <div class="card">
+          <h2 class="cs-sec"><i class="ph-duotone ph-heart"></i>My interests <small>(tick all that apply)</small></h2>
+          <div class="chips cs-checks" id="cs-int">
+            <button class="chip is-on" data-toggle>Food &amp; drink</button>
+            <button class="chip is-on" data-toggle>Lifestyle</button>
+            <button class="chip" data-toggle>Travel</button>
+            <button class="chip is-on" data-toggle>Fitness &amp; wellbeing</button>
+            <button class="chip" data-toggle>Fashion</button>
+            <button class="chip is-on" data-toggle>Technology</button>
+            <button class="chip" data-toggle>Gaming</button>
+            <button class="chip is-on" data-toggle>Events</button>
+            <button class="chip" data-toggle>Home &amp; garden</button>
+            <button class="chip" data-add="Beauty" style="border-style:dashed"><i class="ph-bold ph-plus"></i>Add your own</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="cs-sec"><i class="ph-duotone ph-users-three"></i>My communities <small>(the people you can reach)</small></h2>
+          <div class="chips cs-checks" id="cs-com">
+            <button class="chip is-on" data-toggle>Local community</button>
+            <button class="chip is-on" data-toggle>Friends &amp; family</button>
+            <button class="chip" data-toggle>Professional network</button>
+            <button class="chip is-on" data-toggle>Parenting &amp; family</button>
+            <button class="chip" data-toggle>Sports clubs</button>
+            <button class="chip is-on" data-toggle>Hobby / collector</button>
+            <button class="chip is-on" data-toggle>Food lovers</button>
+            <button class="chip" data-toggle>Business &amp; enterprise</button>
+            <button class="chip" data-toggle>Student community</button>
+            <button class="chip" data-add="Running club" style="border-style:dashed"><i class="ph-bold ph-plus"></i>Add community</button>
+          </div>
+        </div>
+      </div>
+      <section class="ai mt-16">
+        <div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div>
+        <div class="ai-txt"><h2><span class="ai-tag">AI</span>Matches waiting</h2><p>With these picks, 14 Manchester brands are already looking for someone like you, including Grind &amp; Co. and Manchester Food Fest.</p></div>
+      </section>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+
+    <!-- ============ 6 How you can help ============ -->
+    <section class="step-pane" data-step="6">
+      <div class="step-head"><span class="label-tag pink">Stage 6 · Opportunities</span><h1>How can you <span class="pk">help brands?</span></h1><p>Choose the types of opportunities you're interested in. You can select more than one.</p></div>
+      <div class="cs-help">
+        <div class="opt is-on"><i class="ph-duotone ph-share-network"></i><b>Share existing content</b><span>e.g. posts, offers</span></div>
+        <div class="opt is-on"><i class="ph-duotone ph-camera"></i><b>Create content only</b><span>for brand use</span></div>
+        <div class="opt is-on"><i class="ph-duotone ph-paper-plane-tilt"></i><b>Create and post content</b><span>on your socials</span></div>
+        <div class="opt"><i class="ph-duotone ph-aperture"></i><b>Photography</b><span>product, lifestyle</span></div>
+        <div class="opt"><i class="ph-duotone ph-storefront"></i><b>Visit &amp; review</b><span>local businesses</span></div>
+        <div class="opt"><i class="ph-duotone ph-package"></i><b>Try new products</b><span>unbox, review</span></div>
+        <div class="opt"><i class="ph-duotone ph-confetti"></i><b>Attend events</b><span>cover and share</span></div>
+        <div class="opt is-on"><i class="ph-duotone ph-medal"></i><b>Brand ambassador</b><span>ongoing</span></div>
+        <div class="opt"><i class="ph-duotone ph-magic-wand"></i><b>Create content with AI</b><span>using our tools</span></div>
+        <div class="opt"><i class="ph-duotone ph-link"></i><b>Affiliate opportunities</b><span>earn from referrals</span></div>
+      </div>
+      <div class="note mt-16"><i class="ph-duotone ph-lightbulb"></i>Creators who pick 4 or more types get around twice as many invites in their first month.</div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+
+    <!-- ============ 7 Portfolio ============ -->
+    <section class="step-pane" data-step="7">
+      <div class="step-head"><span class="label-tag pink">Stage 7 · Portfolio</span><h1>Your creative <span class="pk">portfolio</span></h1><p>Showcase your best content to help brands see your style and quality. This is optional.</p></div>
+      <div class="grid g-3">
+        <label class="cs-drop" data-toast="Prototype: file picker would open here"><i class="ph-duotone ph-cloud-arrow-up"></i><b>Upload content</b><small>Drag &amp; drop or click to add videos, images or audio</small><small>MP4, MOV, JPG, PNG, MP3 (max 2 GB)</small></label>
+        <div class="card">
+          <h2 class="cs-sec">Or import from your socials</h2>
+          <div class="list">
+            <div class="li"><i class="ph-fill ph-instagram-logo c-ig" style="font-size:26px"></i><div class="li-main"><b>Instagram</b></div><button class="btn btn-xs btn-ghost" data-toast="12 posts imported from Instagram">Import posts <i class="ph-bold ph-arrow-right"></i></button></div>
+            <div class="li"><i class="ph-fill ph-tiktok-logo c-tt" style="font-size:26px"></i><div class="li-main"><b>TikTok</b></div><button class="btn btn-xs btn-ghost" data-toast="8 videos imported from TikTok">Import videos <i class="ph-bold ph-arrow-right"></i></button></div>
+            <div class="li"><i class="ph-fill ph-youtube-logo c-yt" style="font-size:26px"></i><div class="li-main"><b>YouTube</b></div><button class="btn btn-xs btn-ghost" data-toast="3 videos imported from YouTube">Import videos <i class="ph-bold ph-arrow-right"></i></button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head" style="margin-bottom:12px"><h2 style="font-size:16px">Your content <span class="tag">5</span></h2><a class="link" href="../library/">Manage</a></div>
+          <div class="grid g-2 keep-2" style="gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))">
+            <div class="thumb tall"><img src="../../../img/post9.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:58</span></div>
+            <div class="thumb tall"><img src="../../../img/hp2-blonde.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:42</span></div>
+            <div class="thumb tall"><img src="../../../img/post12.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:30</span></div>
+            <a class="cs-more" href="../library/"><b>+2</b><small>more</small></a>
+          </div>
+        </div>
+      </div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+
+    <!-- ============ 8 Preferences ============ -->
+    <section class="step-pane" data-step="8">
+      <div class="step-head"><span class="label-tag pink">Stage 8 · Preferences</span><h1>Your collaboration <span class="pk">preferences</span></h1><p>Tell us how you like to work so our AI only sends you opportunities that fit.</p></div>
+      <div class="grid cs-two">
+        <div class="card stack" style="gap:18px">
+          <div class="cs-fields">
+            <div class="field"><label for="c-rad">Travel radius</label><select class="select" id="c-rad"><option>Up to 5 miles</option><option>Up to 10 miles</option><option selected>Up to 20 miles</option><option>Up to 50 miles</option><option>Anywhere in the UK</option></select></div>
+            <div class="field"><label for="c-av">Availability</label><select class="select" id="c-av"><option>Weekdays</option><option>Weekends</option><option selected>Weekdays &amp; weekends</option><option>Evenings only</option></select></div>
+          </div>
+          <div class="field"><span class="lbl">Preferred industries <span class="muted" style="font-weight:500">(select up to 5)</span></span>
+            <div class="chips"><button class="chip chip-pk is-on" data-toggle>Food &amp; drink</button><button class="chip chip-pk is-on" data-toggle>Lifestyle</button><button class="chip chip-pk is-on" data-toggle>Travel</button><button class="chip chip-pk is-on" data-toggle>Health &amp; fitness</button><button class="chip chip-pk" data-toggle>Beauty</button><button class="chip chip-pk" data-toggle>Home</button></div>
+          </div>
+          <div class="field"><span class="lbl">Industries to exclude</span>
+            <div class="chips"><button class="chip is-on" data-toggle><i class="ph-bold ph-prohibit"></i>Alcohol</button><button class="chip" data-toggle><i class="ph-bold ph-prohibit"></i>Gambling</button><button class="chip" data-toggle><i class="ph-bold ph-prohibit"></i>Vaping</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="list cs-tg">
+            <label class="li"><div class="li-ic"><i class="ph-duotone ph-camera"></i></div><div class="li-main"><b>Happy to appear on camera</b></div><span class="toggle"><input type="checkbox" checked aria-label="Happy to appear on camera"><span></span></span></label>
+            <label class="li"><div class="li-ic"><i class="ph-duotone ph-microphone"></i></div><div class="li-main"><b>Happy to provide voiceovers</b></div><span class="toggle"><input type="checkbox" checked aria-label="Happy to provide voiceovers"><span></span></span></label>
+            <label class="li"><div class="li-ic"><i class="ph-duotone ph-share-network"></i></div><div class="li-main"><b>Can post on my own socials</b></div><span class="toggle"><input type="checkbox" checked aria-label="Can post on my own socials"><span></span></span></label>
+            <label class="li"><div class="li-ic"><i class="ph-duotone ph-laptop"></i></div><div class="li-main"><b>Open to remote work</b><small>Content only, no visit needed</small></div><span class="toggle"><input type="checkbox" checked aria-label="Open to remote work"><span></span></span></label>
+            <div class="li"><div class="li-ic"><i class="ph-duotone ph-globe"></i></div><div class="li-main"><b>Preferred platforms</b></div><select class="select" aria-label="Preferred platforms" style="height:38px;max-width:200px"><option selected>Instagram, TikTok, YouTube</option><option>Instagram only</option><option>TikTok only</option><option>Any platform</option></select></div>
+          </div>
+        </div>
+      </div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+
+    <!-- ============ 9 Rewards ============ -->
+    <section class="step-pane" data-step="9">
+      <div class="step-head"><span class="label-tag pink">Stage 9 · Rewards</span><h1>Rewards <span class="pk">&amp; pricing</span></h1><p>Choose how you'd like to be rewarded and set your preferences (optional).</p></div>
+      <div class="grid g-3">
+        <div class="card">
+          <h2 class="cs-sec"><i class="ph-duotone ph-gift"></i>How would you like to be rewarded?</h2>
+          <div class="stack" style="gap:8px">
+            <div class="opt opt-sm is-on"><i class="ph-duotone ph-money"></i><div><b>Paid work</b><span style="display:block">cash payment</span></div></div>
+            <div class="opt opt-sm is-on"><i class="ph-duotone ph-package"></i><div><b>Products</b><span style="display:block">e.g. gifts, samples</span></div></div>
+            <div class="opt opt-sm is-on"><i class="ph-duotone ph-ticket"></i><div><b>Experiences</b><span style="display:block">e.g. events, days out</span></div></div>
+            <div class="opt opt-sm"><i class="ph-duotone ph-link"></i><div><b>Affiliate</b><span style="display:block">earn commission</span></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="cs-sec"><i class="ph-duotone ph-tag"></i>Your pricing <small>(optional)</small></h2>
+          <div class="cs-radio">
+            <label><input type="radio" name="cs-price" checked id="cs-offers">Open to offers <span class="badge b-green no-dot" style="height:22px;font-size:11.5px">Recommended</span></label>
+            <label><input type="radio" name="cs-price" id="cs-rates">Set my indicative rates</label>
+          </div>
+          <div class="stack mt-16" id="cs-rate-box" style="gap:10px">
+            <div class="cs-rate"><span>Photo post</span><div class="cs-money"><input class="input" value="75" aria-label="Photo post rate"></div></div>
+            <div class="cs-rate"><span>Short video (15–60s)</span><div class="cs-money"><input class="input" value="150" aria-label="Short video rate"></div></div>
+            <div class="cs-rate"><span>Full video (2–5 min)</span><div class="cs-money"><input class="input" value="300" aria-label="Full video rate"></div></div>
+          </div>
+          <p class="hint small muted mt-12">Similar Manchester creators charge £60–£180 per short video.</p>
+        </div>
+        <div class="card card-soft">
+          <h2 class="cs-sec"><i class="ph-duotone ph-shield-check"></i>Payment &amp; verification</h2>
+          <p class="small">We'll ask for payment details and identity verification (e.g. photo ID) only when you accept paid work.</p>
+          <ul class="stack small mt-16" style="list-style:none;padding:0;margin:16px 0 0;gap:10px">
+            <li class="row" style="gap:8px"><i class="ph-fill ph-check-circle" style="color:var(--green);font-size:18px"></i>Paid within 7 days of approval</li>
+            <li class="row" style="gap:8px"><i class="ph-fill ph-check-circle" style="color:var(--green);font-size:18px"></i>Money held safely until work is approved</li>
+            <li class="row" style="gap:8px"><i class="ph-fill ph-check-circle" style="color:var(--green);font-size:18px"></i>No fees to join</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+
+    <!-- ============ 10 Review ============ -->
+    <section class="step-pane" data-step="10">
+      <div class="step-head"><span class="label-tag pink">Stage 10 · Go live</span><h1>Review &amp; activate <span class="pk">your profile</span></h1><p>You're almost ready! Check your details, choose what's public and go live.</p></div>
+      <div class="grid g-3">
+        <div class="card cs-hero">
+          <div class="who"><img class="av av-xl" src="../../../img/hp2-blonde.jpg" alt=""><div><b>Sarah M. <i class="ph-fill ph-seal-check" style="color:var(--tap-pink)"></i></b><small><i class="ph-fill ph-map-pin"></i> Manchester, UK</small><small>Food &amp; lifestyle creator</small></div></div>
+          <div class="grid g-3 keep-2 mt-16" style="gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))">
+            <div><div class="stat-val">23.5K</div><div class="stat-label">Total followers</div></div>
+            <div><div class="stat-val">4.8%</div><div class="stat-label">Avg. engagement</div></div>
+            <div><div class="stat-val">1.4M</div><div class="stat-label">Monthly reach</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="cs-sec"><i class="ph-duotone ph-list-checks"></i>Profile summary</h2>
+          <div class="list cs-sum">
+            <div class="li"><div class="li-main"><i class="ph-fill ph-check-circle"></i>Account &amp; identity</div><button class="link" data-goto="1">Edit</button></div>
+            <div class="li"><div class="li-main"><i class="ph-fill ph-check-circle"></i>Social accounts (3 connected)</div><button class="link" data-goto="2">Edit</button></div>
+            <div class="li"><div class="li-main"><i class="ph-fill ph-check-circle"></i>Audience insights (AI analysed)</div><button class="link" data-goto="3">Edit</button></div>
+            <div class="li"><div class="li-main"><i class="ph-fill ph-check-circle"></i>Interests &amp; communities</div><button class="link" data-goto="5">Edit</button></div>
+            <div class="li"><div class="li-main"><i class="ph-fill ph-check-circle"></i>Collaboration preferences</div><button class="link" data-goto="8">Edit</button></div>
+            <div class="li"><div class="li-main"><i class="ph-fill ph-check-circle"></i>Portfolio (5 items)</div><button class="link" data-goto="7">Edit</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="cs-sec"><i class="ph-duotone ph-eye"></i>Data visibility <small>(to brands)</small></h2>
+          <div class="cs-vis">
+            <label class="check"><span><i class="ph-duotone ph-chart-pie-slice"></i>Audience insights (reach, demographics)</span><input type="checkbox" checked></label>
+            <label class="check"><span><i class="ph-duotone ph-heart"></i>Interests &amp; communities</span><input type="checkbox" checked></label>
+            <label class="check"><span><i class="ph-duotone ph-images"></i>My portfolio</span><input type="checkbox" checked></label>
+            <label class="check"><span><i class="ph-duotone ph-tag"></i>Indicative rates</span><input type="checkbox"></label>
+            <label class="check"><span><i class="ph-duotone ph-envelope-simple"></i>My email (kept private)</span><input type="checkbox"></label>
+          </div>
+        </div>
+      </div>
+      <div class="note mt-16"><i class="ph-duotone ph-info"></i>By activating your profile, you agree to our Terms, Privacy Policy and Creator Guidelines.</div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next data-done="../overview/"><i class="ph-fill ph-rocket-launch"></i>Activate my profile &amp; discover opportunities <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/app.js"></script>
+<script>
+  (function () {
+    // connect buttons
+    document.getElementById('cs-nets').addEventListener('click', function (e) {
+      var b = e.target.closest('.btn'); if (!b) return;
+      var n = b.closest('.cs-net'); n.classList.add('is-on');
+      window.stToast && stToast(n.querySelector('b').textContent + ' connected');
+    });
+    // show / hide password
+    var eye = document.getElementById('c-eye'), pw = document.getElementById('c-pw');
+    eye.addEventListener('click', function () { var t = pw.type === 'password'; pw.type = t ? 'text' : 'password'; eye.innerHTML = '<i class="ph-bold ph-eye' + (t ? '-slash' : '') + '"></i>'; });
+    // add-your-own chips
+    document.querySelectorAll('[data-add]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var c = document.createElement('button'); c.className = 'chip is-on'; c.setAttribute('data-toggle', ''); c.textContent = btn.dataset.add;
+        btn.parentNode.insertBefore(c, btn);
+      });
+    });
+    // rates enabled only when "set my rates" is picked
+    var box = document.getElementById('cs-rate-box');
+    function rates() { var on = document.getElementById('cs-rates').checked; box.style.opacity = on ? 1 : .5; box.querySelectorAll('input').forEach(function (i) { i.disabled = !on; }); }
+    document.querySelectorAll('[name="cs-price"]').forEach(function (r) { r.addEventListener('change', rates); });
+    rates();
+    // keep the active step visible in the horizontal stepper (tablet / phone)
+    var stepsNav = document.querySelector('.steps');
+    function showActive() {
+      var a = stepsNav && stepsNav.querySelector('a.is-on');
+      if (a && stepsNav.scrollWidth > stepsNav.clientWidth) stepsNav.scrollTo({ left: a.offsetLeft - stepsNav.offsetLeft - 16, behavior: 'smooth' });
+    }
+    document.addEventListener('click', function (e) { if (e.target.closest('[data-next],[data-prev],[data-goto]')) setTimeout(showActive, 60); });
+    setTimeout(showActive, 100);
+  })();
+</script>
+</body>
+</html>

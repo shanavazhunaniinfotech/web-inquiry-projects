@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Payments · Brand dashboard · Social Tap</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../../../img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="../../assets/app.css" />
+  <style>
+    [hidden] { display: none !important; }
+    .pay-stats .stat-val { font-size: 26px; }
+    .pay-hi { color: var(--pink); font-weight: 700; }
+    /* escrow banner */
+    .pay-escrow .ai-ic { background: var(--ink); color: var(--tap-pink); box-shadow: none; }
+    .pay-steps { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 1; flex-basis: 100%; }
+    .pay-steps span { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.75); border: 1px solid var(--pink-100); border-radius: 999px; padding: 6px 12px 6px 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+    .pay-steps b { width: 24px; height: 24px; border-radius: 50%; background: var(--pink); color: #fff; display: grid; place-items: center; font-size: 12px; }
+    .pay-steps .arr { background: none; border: 0; padding: 0; color: var(--pink); }
+    /* payment cards */
+    .pay-card { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .pay-card + .pay-card { margin-top: 10px; }
+    .pay-brand { width: 60px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none; background: #F6F3F6; }
+    .pay-visa { font-family: var(--f-display); font-style: italic; font-weight: 900; color: #1A1F71; font-size: 17px; letter-spacing: -.02em; }
+    .pay-mc { position: relative; width: 34px; height: 22px; }
+    .pay-mc::before, .pay-mc::after { content: ""; position: absolute; top: 0; width: 22px; height: 22px; border-radius: 50%; }
+    .pay-mc::before { left: 0; background: #EB001B; } .pay-mc::after { right: 0; background: #F79E1B; mix-blend-mode: multiply; }
+    .pay-bank { font-size: 22px; color: var(--ink); }
+    .opt span.pay-visa { color: #1A1F71; font-size: 17px; }
+    .opt span.pay-brand { margin-right: 4px; }
+    /* release approvals */
+    .pay-rel { display: grid; grid-template-columns: minmax(0, 1fr) 56px auto auto; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+    .pay-rel:first-child { border-top: 0; padding-top: 0; }
+    .pay-rel:last-child { padding-bottom: 0; }
+    .pay-rel .thumb { width: 56px; aspect-ratio: 1; border-radius: 12px; }
+    .pay-rel .acts { display: flex; gap: 8px; justify-content: flex-end; }
+    .pay-rel.is-done { opacity: .75; }
+    .pay-rel.is-done .acts .btn { display: none; }
+    .pay-rel .done-badge { display: none; }
+    .pay-rel.is-done .done-badge { display: inline-flex; }
+    .pay-rel .amt { font-family: var(--f-display); font-weight: 800; color: var(--ink); font-size: 17px; text-align: right; }
+    /* transactions */
+    .pay-tx-head { padding: 22px 22px 0; }
+    .pay-tx-tools { padding: 16px 22px; }
+    .pay-tx .who b { font-size: 14px; }
+    .pay-type { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; }
+    .pay-type i { font-size: 18px; color: var(--pink); }
+    .pay-sys { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; flex: none; }
+    .pay-sys.top { background: var(--green-50); color: var(--green); }
+    .pay-sys.ref { background: var(--pink-50); color: var(--pink); }
+    .pay-in { color: #0A8A50; }
+    /* invoices */
+    .list > .li.pay-inv { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; }
+    .pay-inv .acts { display: flex; gap: 6px; }
+    .pay-set .li-ic { background: #F6F3F6; color: var(--ink); }
+    .pay-foot { display: flex; gap: 12px; align-items: flex-start; padding: 16px 20px; border-radius: 16px; background: #fff; border: 1px dashed var(--pink-100); font-size: 14px; color: var(--text); }
+    .pay-foot i { color: var(--pink); font-size: 22px; flex: none; }
+    .pay-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .pay-amounts .opt { padding: 14px 10px; align-items: center; text-align: center; }
+    .pay-amounts .opt::after { display: none; }
+    .pay-amounts .opt b { font-size: 18px; }
+    .pay-modal-h { font-size: 24px; font-weight: 900; font-style: italic; text-transform: uppercase; font-stretch: 112%; }
+    .pay-how { counter-reset: s; display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+    .pay-how li { list-style: none; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
+    .pay-how li > span { width: 40px; height: 40px; border-radius: 12px; background: var(--pink-50); color: var(--pink); display: grid; place-items: center; font-size: 20px; }
+    .pay-how b { color: var(--ink); display: block; }
+    @media (max-width: 1280px) { .pay-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1100px) { .pay-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pay-stats > :last-child { grid-column: span 2; } }
+    @media (max-width: 680px) {
+      .pay-stats { gap: 12px; }
+      .pay-stats > :last-child { grid-column: span 2; }
+      .pay-rel { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; }
+      .pay-rel .thumb { display: none; }
+      .pay-rel .acts { grid-column: 1 / -1; justify-content: stretch; }
+      .pay-rel .acts .btn { flex: 1; }
+      .pay-rel .done-badge { grid-column: 1 / -1; justify-self: start; }
+      .list > .li.pay-inv { grid-template-columns: 42px minmax(0, 1fr) auto; }
+      .pay-inv .acts { grid-column: 1 / -1; }
+      .pay-inv .acts .btn { flex: 1; }
+      .pay-tx-head { padding: 16px 16px 0; } .pay-tx-tools { padding: 14px 16px; }
+      .pay-amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pay-steps .arr { display: none; }
+    }
+  </style>
+</head>
+<body data-role="brand" data-page="payments">
+<main class="content">
+
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Payments</span>
+      <h1 class="mt-8">Payments &amp; <span class="pk">protected funds</span></h1>
+      <p>Manage your spending, protected funds, invoices and payments to the people you work with.</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" data-toast="Statement for Dec 2026 downloaded (PDF)"><i class="ph-bold ph-download-simple"></i>Download statement</button>
+      <button class="btn btn-primary" data-open="m-funds"><i class="ph-bold ph-plus"></i>Add funds</button>
+    </div>
+  </div>
+
+  <section class="grid g-5 pay-stats">
+    <div class="stat"><div class="stat-ic green"><i class="ph-duotone ph-wallet"></i></div><div><div class="stat-label">Available balance</div><div class="stat-val">£12,450</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>24%</span>vs previous 30 days</div></div></div>
+    <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-shield-check"></i></div><div><div class="stat-label">Protected funds</div><div class="stat-val">£6,800</div><div class="stat-foot">Held safely for 4 live campaigns</div></div></div>
+    <a class="stat" href="#release"><div class="stat-ic amber"><i class="ph-duotone ph-hourglass-medium"></i></div><div><div class="stat-label">Pending approvals</div><div class="stat-val" data-pending-n>3</div><div class="stat-foot"><span class="pay-hi" data-pending-amt>£2,320</span>awaiting release</div></div></a>
+    <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-coins"></i></div><div><div class="stat-label">This month's spend</div><div class="stat-val">£8,940</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>42%</span>vs £6,300 last month</div></div></div>
+    <div class="stat"><div class="stat-ic blue"><i class="ph-duotone ph-calendar-dots"></i></div><div><div class="stat-label">Upcoming payments</div><div class="stat-val">£4,280</div><div class="stat-foot">5 payments · next on 12 Dec</div></div></div>
+  </section>
+
+  <section class="ai pay-escrow">
+    <div class="ai-ic"><i class="ph-fill ph-shield-check"></i></div>
+    <div class="ai-txt">
+      <h2>Your money is protected until you're happy</h2>
+      <p>When you book someone, the agreed amount is held safely by Social Tap. It's only released when you approve the content. No delivery? You get your money back.</p>
+    </div>
+    <div class="ai-act">
+      <button class="btn btn-primary" data-open="m-how"><i class="ph-bold ph-info"></i>How protection works</button>
+    </div>
+    <div class="pay-steps" aria-label="How protected payments work">
+      <span><b>1</b>You book and fund</span><span class="arr"><i class="ph-bold ph-arrow-right"></i></span>
+      <span><b>2</b>Money held safely</span><span class="arr"><i class="ph-bold ph-arrow-right"></i></span>
+      <span><b>3</b>Content delivered</span><span class="arr"><i class="ph-bold ph-arrow-right"></i></span>
+      <span><b>4</b>You approve, we release</span>
+    </div>
+  </section>
+
+  <section class="grid g-main">
+    <div class="card" id="release">
+      <div class="card-head">
+        <div><h2><i class="ph-duotone ph-hand-coins"></i>Release approvals</h2><p>Review the finished work, then release the money to the person who made it.</p></div>
+        <a class="link" href="../collaborations/">All collaborations <i class="ph-bold ph-arrow-right"></i></a>
+      </div>
+      <div class="list" id="rel-list">
+        <div class="pay-rel" data-amt="1200">
+          <div class="who"><img class="av" src="../../../img/hp2-blonde.jpg" alt=""><div><b>Sarah M. <i class="ph-fill ph-seal-check"></i></b><small>Discover Our New Menu · 2 Reels</small><a class="link xs" href="../collaboration/">Review content</a></div></div>
+          <div class="thumb"><img src="../../../img/post12.jpg" alt=""></div>
+          <div class="amt">£1,200</div>
+          <div class="acts"><button class="btn btn-sm btn-ghost" data-hold>Hold</button><button class="btn btn-sm btn-primary" data-release>Approve &amp; release</button></div>
+          <span class="badge b-green done-badge">Released today</span>
+        </div>
+        <div class="pay-rel" data-amt="680">
+          <div class="who"><img class="av" src="../../../img/p4.jpg" alt=""><div><b>James R.</b><small>Weekend Brunch Buzz · 3 photos</small><a class="link xs" href="../collaboration/">Review content</a></div></div>
+          <div class="thumb"><img src="../../../img/post2.jpg" alt=""></div>
+          <div class="amt">£680</div>
+          <div class="acts"><button class="btn btn-sm btn-ghost" data-hold>Hold</button><button class="btn btn-sm btn-primary" data-release>Approve &amp; release</button></div>
+          <span class="badge b-green done-badge">Released today</span>
+        </div>
+        <div class="pay-rel" data-amt="440">
+          <div class="who"><img class="av" src="../../../img/hp2-main.jpg" alt=""><div><b>Aisha K. <i class="ph-fill ph-seal-check"></i></b><small>Local Coffee Lovers · 1 video</small><a class="link xs" href="../collaboration/">Review content</a></div></div>
+          <div class="thumb"><img src="../../../img/feed6.jpg" alt=""></div>
+          <div class="amt">£440</div>
+          <div class="acts"><button class="btn btn-sm btn-ghost" data-hold>Hold</button><button class="btn btn-sm btn-primary" data-release>Approve &amp; release</button></div>
+          <span class="badge b-green done-badge">Released today</span>
+        </div>
+      </div>
+      <div class="note mt-16"><i class="ph-duotone ph-clock-countdown"></i>If you don't respond within 7 days of delivery, we'll remind you twice before releasing the payment automatically.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><i class="ph-duotone ph-credit-card"></i>Payment methods</h2><button class="link" style="border:0;background:none" data-open="m-card"><i class="ph-bold ph-plus"></i>Add method</button></div>
+      <div class="pay-card">
+        <span class="pay-brand"><span class="pay-visa">VISA</span></span>
+        <div class="li-main"><b>Visa •••• 4242 <span class="badge b-pink no-dot" style="height:22px;margin-left:4px">Default</span></b><small>Expires 08/27 · Neil D.</small></div>
+        <button class="dots" aria-label="Card options" data-toast="Visa •••• 4242 is your default card"><i class="ph-bold ph-dots-three"></i></button>
+      </div>
+      <div class="pay-card">
+        <span class="pay-brand"><span class="pay-mc"></span></span>
+        <div class="li-main"><b>Mastercard •••• 1188</b><small>Expires 11/26 · Neil D.</small></div>
+        <button class="btn btn-xs btn-ghost" data-toast="Mastercard •••• 1188 is now your default card">Make default</button>
+      </div>
+      <button class="pay-card" data-open="m-card" style="width:100%;border-style:dashed;cursor:pointer;text-align:left">
+        <span class="pay-brand" style="background:var(--pink-50)"><i class="ph-bold ph-plus" style="color:var(--pink);font-size:18px"></i></span>
+        <div class="li-main"><b>Add a payment method</b><small>Card, bank transfer or Direct Debit</small></div>
+      </button>
+      <div class="note mt-16"><i class="ph-duotone ph-lock-key"></i>Card details are stored by our secure payment partner. Social Tap never sees your full card number.</div>
+    </div>
+  </section>
+
+  <section class="card card-pad-0 pay-tx">
+    <div class="pay-tx-head">
+      <div class="card-head" style="margin-bottom:6px"><div><h2><i class="ph-duotone ph-receipt"></i>Transactions</h2><p>Every payment, refund and top-up on your account.</p></div><button class="link" style="border:0;background:none" data-toast="Transactions exported (CSV)"><i class="ph-bold ph-export"></i>Export CSV</button></div>
+      <div class="tabs" data-tabs="tx" data-filter=".pay-tx tbody tr">
+        <button class="tab is-active" data-tab="all">All <span class="n">9</span></button>
+        <button class="tab" data-tab="payments">Payments <span class="n">5</span></button>
+        <button class="tab" data-tab="refunds">Refunds <span class="n">1</span></button>
+        <button class="tab" data-tab="topups">Top-ups <span class="n">3</span></button>
+      </div>
+    </div>
+    <div class="toolbar pay-tx-tools">
+      <label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" placeholder="Search by person, campaign or ID…" aria-label="Search transactions"></label>
+      <select class="select" aria-label="Period"><option>Last 30 days</option><option>Last 3 months</option><option>This year</option><option>All time</option></select>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Transaction</th><th>Type</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <tr data-cat="payments"><td><div class="who"><img class="av" src="../../../img/hp2-blonde.jpg" alt=""><div><b>Sarah M.</b><small>Discover Our New Menu · TX-20841</small></div></div></td><td><span class="pay-type"><i class="ph-duotone ph-shield-check"></i>Protected payment</span></td><td>4 Dec 2026</td><td class="num">£1,200.00</td><td><span class="badge b-pink">Held safely</span></td><td><button class="btn btn-xs btn-ghost" data-toast="Opening TX-20841 details">Details</button></td></tr>
+          <tr data-cat="payments"><td><div class="who"><img class="av" src="../../../img/p4.jpg" alt=""><div><b>James R.</b><small>Weekend Brunch Buzz · TX-20817</small></div></div></td><td><span class="pay-type"><i class="ph-duotone ph-paper-plane-tilt"></i>Payment released</span></td><td>3 Dec 2026</td><td class="num">£1,080.00</td><td><span class="badge b-green">Paid</span></td><td><button class="btn btn-xs btn-ghost" data-toast="Opening TX-20817 details">Details</button></td></tr>
+          <tr data-cat="topups"><td><div class="who"><span class="pay-sys top"><i class="ph-bold ph-arrow-down-left"></i></span><div><b>Funds added</b><small>Visa •••• 4242 · TX-20802</small></div></div></td><td><span class="pay-type"><i class="ph-duotone ph-plus-circle"></i>Top-up</span></td><td>1 Dec 2026</td><td class="num pay-in">+£5,000.00</td><td><span class="badge b-green">Completed</span></td><td><button class="btn btn-xs btn-ghost" data-toast="Opening TX-20802 details">Details</button></td></tr>
+          <tr data-cat="payments"><td><div class="who"><img class="av" src="../../../img/hp2-main.jpg" alt=""><div><b>Aisha K.</b><small>Local Coffee Lovers · TX-20779</small></div></div></td><td><span class="pay-type"><i class="ph-duotone ph-paper-plane-tilt"></i>Payment released</span></td><td>30 Nov 2026</td><td class="num">£820.00</td><td><span class="badge b-green">Paid</span></td><td><button class="btn btn-xs btn-ghost" data-toast="Opening TX-20779 details">Details</button></td></tr>
+          <tr data-cat="refunds"><td><div class="who"><span class="pay-sys ref"><i class="ph-bold ph-arrow-counter-clockwise"></i></span><div><b>Refund</b><small>James R. · content revision · TX-20765</small></div></div></td><td><span class="pay-type"><i class="ph-duotone ph-arrow-u-up-left"></i>Refund</span></td><td>28 Nov 2026</td><td class="num pay-in">+£150.00</td><td><span class="badge b-green">Completed</span></td><td><button class="btn btn-xs btn-ghost" data-toast="Opening TX-20765 details">Details</button></td></tr>
+          <tr data-cat="payments"><td><div class="who"><img class="av" src="../../../img/p8.jpg" alt=""><div><b>Matt T.</b><small>Weekend Brunch Buzz · TX-20741</small></div></div></td><td><span class="pay-type"><i class="ph-duotone ph-shield-check"></i>Protected payment</span></td><td>26 Nov 2026</td><td class="num">£680.00</td><td><span class="badge b-pink">Held safely</span></td><td><button class="btn btn-xs btn-ghost" data-toast="Opening TX-20741 details">Details</button></td></tr>
+          <tr data-cat="topups"><td><div class="who"><span class="pay-sys top"><i class="ph-bold ph-arrow-down-left"></i></span><div><b>Funds added</b><small>Bank transfer · TX-20712</small></div></div></td><td><span class="pay-type"><i class="ph-duotone ph-plus-circle"></i>Top-up</span></td><td>20 Nov 2026</td><td class="num pay-in">+£3,000.00</td><td><span class="badge b-green">Completed</span></td><td><button class="btn btn-xs btn-ghost" data-toast="Opening TX-20712 details">Details</button></td></tr>
+          <tr data-cat="payments"><td><div class="who"><img class="av" src="../../../img/p15.jpg" alt=""><div><b>Chloe B.</b><small>Coffee Lovers Content · TX-20698</small></div></div></td><td><span class="pay-type"><i class="ph-duotone ph-paper-plane-tilt"></i>Payment released</span></td><td>18 Nov 2026</td><td class="num">£450.00</td><td><span class="badge b-green">Paid</span></td><td><button class="btn btn-xs btn-ghost" data-toast="Opening TX-20698 details">Details</button></td></tr>
+          <tr data-cat="topups"><td><div class="who"><span class="pay-sys top"><i class="ph-bold ph-arrow-down-left"></i></span><div><b>Funds added</b><small>Mastercard •••• 1188 · TX-20655</small></div></div></td><td><span class="pay-type"><i class="ph-duotone ph-plus-circle"></i>Top-up</span></td><td>12 Nov 2026</td><td class="num pay-in">+£2,500.00</td><td><span class="badge b-green">Completed</span></td><td><button class="btn btn-xs btn-ghost" data-toast="Opening TX-20655 details">Details</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid g-2">
+    <div class="card">
+      <div class="card-head"><div><h2><i class="ph-duotone ph-file-text"></i>Invoices</h2><p>VAT invoices for every campaign, ready for your accountant.</p></div><button class="link" style="border:0;background:none" data-toast="All 2026 invoices downloaded (ZIP)">Download all <i class="ph-bold ph-download-simple"></i></button></div>
+      <div class="list">
+        <div class="li pay-inv"><div class="li-ic"><i class="ph-duotone ph-file-pdf"></i></div><div class="li-main"><b>INV-004829</b><small>Discover Our New Menu · 4 Dec 2026 · £2,100.00</small></div><span class="badge b-green">Paid</span><div class="acts"><button class="btn btn-xs btn-ghost" data-toast="Opening INV-004829">View</button><button class="btn btn-xs btn-soft" data-toast="INV-004829.pdf downloaded"><i class="ph-bold ph-download-simple"></i>PDF</button></div></div>
+        <div class="li pay-inv"><div class="li-ic"><i class="ph-duotone ph-file-pdf"></i></div><div class="li-main"><b>INV-004792</b><small>Weekend Brunch Buzz · 26 Nov 2026 · £1,680.00</small></div><span class="badge b-green">Paid</span><div class="acts"><button class="btn btn-xs btn-ghost" data-toast="Opening INV-004792">View</button><button class="btn btn-xs btn-soft" data-toast="INV-004792.pdf downloaded"><i class="ph-bold ph-download-simple"></i>PDF</button></div></div>
+        <div class="li pay-inv"><div class="li-ic"><i class="ph-duotone ph-file-pdf"></i></div><div class="li-main"><b>INV-004755</b><small>Local Coffee Lovers · 18 Nov 2026 · £2,450.00</small></div><span class="badge b-green">Paid</span><div class="acts"><button class="btn btn-xs btn-ghost" data-toast="Opening INV-004755">View</button><button class="btn btn-xs btn-soft" data-toast="INV-004755.pdf downloaded"><i class="ph-bold ph-download-simple"></i>PDF</button></div></div>
+        <div class="li pay-inv"><div class="li-ic"><i class="ph-duotone ph-file-pdf"></i></div><div class="li-main"><b>INV-004701</b><small>Coffee Lovers Content · 2 Nov 2026 · £900.00</small></div><span class="badge b-green">Paid</span><div class="acts"><button class="btn btn-xs btn-ghost" data-toast="Opening INV-004701">View</button><button class="btn btn-xs btn-soft" data-toast="INV-004701.pdf downloaded"><i class="ph-bold ph-download-simple"></i>PDF</button></div></div>
+      </div>
+    </div>
+
+    <div class="card pay-set">
+      <div class="card-head"><div><h2><i class="ph-duotone ph-sliders-horizontal"></i>Payout &amp; billing settings</h2><p>Choose how money moves on your account.</p></div><a class="link" href="../settings/">All settings <i class="ph-bold ph-arrow-right"></i></a></div>
+      <div class="list">
+        <label class="li"><div class="li-ic"><i class="ph-duotone ph-lightning"></i></div><div class="li-main"><b>Auto-fund campaigns</b><small>Move money into protected funds as soon as you book someone.</small></div><span class="toggle"><input type="checkbox" checked aria-label="Auto-fund campaigns"><span></span></span></label>
+        <label class="li"><div class="li-ic"><i class="ph-duotone ph-clock-countdown"></i></div><div class="li-main"><b>Auto-release after 7 days</b><small>Release payment if you haven't replied 7 days after delivery.</small></div><span class="toggle"><input type="checkbox" checked aria-label="Auto-release after 7 days"><span></span></span></label>
+        <label class="li"><div class="li-ic"><i class="ph-duotone ph-chart-pie-slice"></i></div><div class="li-main"><b>Monthly statements</b><small>A payment summary and spend report by email each month.</small></div><span class="toggle"><input type="checkbox" checked aria-label="Monthly statements"><span></span></span></label>
+        <label class="li"><div class="li-ic"><i class="ph-duotone ph-receipt"></i></div><div class="li-main"><b>VAT invoices</b><small>VAT-compliant invoices for every payment.</small></div><span class="toggle"><input type="checkbox" checked aria-label="VAT invoices"><span></span></span></label>
+        <label class="li"><div class="li-ic"><i class="ph-duotone ph-bell-ringing"></i></div><div class="li-main"><b>Payment notifications</b><small>Updates for approvals, releases, refunds and top-ups.</small></div><span class="toggle"><input type="checkbox" checked aria-label="Payment notifications"><span></span></span></label>
+        <label class="li"><div class="li-ic"><i class="ph-duotone ph-warning-circle"></i></div><div class="li-main"><b>Low balance alert</b><small>Tell me when my available balance drops below £1,000.</small></div><span class="toggle"><input type="checkbox" aria-label="Low balance alert"><span></span></span></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="pay-foot"><i class="ph-duotone ph-shield-check"></i><p><b class="strong">Funds are only released once the agreed work is approved.</b> Payments to the people you work with are held safely by Social Tap and released after you review and approve the content for each campaign. No delivery? Your money back, under our money-back guarantee.</p></div>
+
+</main>
+
+<!-- Add funds -->
+<div class="modal" id="m-funds" role="dialog" aria-modal="true" aria-labelledby="m-funds-h">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <span class="label-tag pink">Top up</span>
+    <h2 class="pay-modal-h mt-12" id="m-funds-h">Add funds</h2>
+    <p class="muted mt-8">Add money to your balance so you can book people straight away. Unused funds can be withdrawn at any time.</p>
+    <div class="lbl mt-16">Amount</div>
+    <div class="pay-amounts mt-8" data-single>
+      <button class="opt" type="button"><b>£500</b></button>
+      <button class="opt is-on" type="button"><b>£1,000</b></button>
+      <button class="opt" type="button"><b>£2,500</b></button>
+      <button class="opt" type="button"><b>£5,000</b></button>
+    </div>
+    <div class="field mt-12"><label for="f-amt">Or enter an amount</label><div class="input-ic"><i class="ph-bold ph-currency-gbp"></i><input class="input" id="f-amt" inputmode="decimal" placeholder="1,000.00"></div></div>
+    <div class="lbl mt-16">Pay with</div>
+    <div class="stack mt-8" data-single>
+      <button class="opt opt-sm is-on" type="button"><span class="pay-brand"><span class="pay-visa">VISA</span></span><b>Visa •••• 4242</b></button>
+      <button class="opt opt-sm" type="button"><span class="pay-brand"><span class="pay-mc"></span></span><b>Mastercard •••• 1188</b></button>
+      <button class="opt opt-sm" type="button"><span class="pay-brand"><i class="ph-duotone ph-bank pay-bank"></i></span><b>Bank transfer</b></button>
+    </div>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-close data-toast="£1,000 added to your balance"><i class="ph-bold ph-plus"></i>Add funds</button></div>
+  </div>
+</div>
+
+<!-- Add payment method (illustrative only) -->
+<div class="modal" id="m-card" role="dialog" aria-modal="true" aria-labelledby="m-card-h">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 class="pay-modal-h" id="m-card-h">Add a payment method</h2>
+    <p class="muted mt-8">Choose how you'd like to pay. You'll finish on our payment partner's secure page.</p>
+    <div class="stack mt-16" data-single>
+      <button class="opt opt-sm is-on" type="button"><i class="ph-duotone ph-credit-card"></i><div><b>Debit or credit card</b><span style="display:block">Visa, Mastercard, Amex</span></div></button>
+      <button class="opt opt-sm" type="button"><i class="ph-duotone ph-bank"></i><div><b>Direct Debit</b><span style="display:block">Pay from your UK business bank account</span></div></button>
+      <button class="opt opt-sm" type="button"><i class="ph-duotone ph-arrows-left-right"></i><div><b>Bank transfer</b><span style="display:block">Top up your balance by transfer</span></div></button>
+    </div>
+    <div class="note mt-16"><i class="ph-duotone ph-lock-key"></i>Prototype: no card details are collected here.</div>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-close data-toast="Opening secure checkout…"><i class="ph-bold ph-lock-key"></i>Continue securely</button></div>
+  </div>
+</div>
+
+<!-- How protection works -->
+<div class="modal" id="m-how" role="dialog" aria-modal="true" aria-labelledby="m-how-h">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <span class="label-tag pink">Payout protection</span>
+    <h2 class="pay-modal-h mt-12" id="m-how-h">How protected payments work</h2>
+    <ol class="pay-how" style="padding:0;margin-bottom:0">
+      <li><span><i class="ph-duotone ph-handshake"></i></span><div><b>Agree the price</b><small class="muted">You and the person agree the content and price together. No hidden fees.</small></div></li>
+      <li><span><i class="ph-duotone ph-shield-check"></i></span><div><b>We hold the money safely</b><small class="muted">When you book, the agreed amount moves into protected funds. Nobody can spend it yet.</small></div></li>
+      <li><span><i class="ph-duotone ph-image"></i></span><div><b>Content is delivered</b><small class="muted">You review it, ask for changes or approve it.</small></div></li>
+      <li><span><i class="ph-duotone ph-check-circle"></i></span><div><b>You approve, we release</b><small class="muted">The payment goes to the person. Not delivered? Your money comes back to you.</small></div></li>
+    </ol>
+    <div class="row mt-16" style="justify-content:flex-end"><a class="btn btn-ghost" href="../../../pricing/index.html">Pricing &amp; guarantee</a><button class="btn btn-primary" data-close>Got it</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/app.js"></script>
+<script>
+  // Release approvals: approve -> row updates, pending stat counts down
+  (function () {
+    const list = document.getElementById('rel-list');
+    const n = document.querySelector('[data-pending-n]'), amt = document.querySelector('[data-pending-amt]');
+    const left = () => [...list.querySelectorAll('.pay-rel:not(.is-done)')];
+    list.addEventListener('click', e => {
+      const row = e.target.closest('.pay-rel'); if (!row) return;
+      const name = row.querySelector('.who b').textContent.trim();
+      if (e.target.closest('[data-release]')) {
+        row.classList.add('is-done');
+        const rest = left();
+        n.textContent = rest.length;
+        amt.textContent = '£' + rest.reduce((s, r) => s + +r.dataset.amt, 0).toLocaleString('en-GB');
+        window.stToast(row.querySelector('.amt').textContent + ' released to ' + name);
+      }
+      if (e.target.closest('[data-hold]')) {
+        const b = e.target.closest('[data-hold]'); const on = b.classList.toggle('is-held');
+        b.innerHTML = on ? '<i class="ph-bold ph-pause"></i>On hold' : 'Hold';
+        window.stToast(on ? 'Payment to ' + name + ' put on hold' : 'Hold removed for ' + name);
+      }
+    });
+    document.querySelectorAll('.pay-set input').forEach(i => i.addEventListener('change', () =>
+      window.stToast(i.getAttribute('aria-label') + (i.checked ? ' turned on' : ' turned off'))));
+  })();
+</script>
+</body>
+</html>

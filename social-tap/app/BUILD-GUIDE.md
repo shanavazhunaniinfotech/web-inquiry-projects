@@ -65,3 +65,6 @@ Page files (fixed, the menu links to these):
 - `[hidden]` always hides (safe on `.grid` panes). `.btn-danger` red button. On phones `.card-pad-0` keeps zero padding.
 - Charts: `data-min="240000"` sets the bottom of the y-axis (use for growth lines).
 - `<button class="btn btn-sm btn-ghost" data-connect="Runway">Connect</button>` turns into a green "Connected" badge with a toast.
+
+## Folder layout (important)
+Vercel serves `name.html` at `name/`, which breaks relative paths, so every screen is a folder: `app/brand/overview/index.html` (URL `app/brand/overview/`). From a screen: shared files are `../../assets/app.css`, images `../../../img/x.jpg`, sibling screens `../people/`, other side `../../creator/overview/`. Only `app/index.html` (the screen map) stays at the app root.

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creative studio · Brand dashboard · Social Tap</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../../../img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="../../assets/app.css" />
+  <style>
+    /* hero */
+    .st-hero { position: relative; overflow: hidden; background: var(--ink); color: #fff; border-radius: 24px; padding: 34px 36px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+    .st-hero::before { content: ""; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px; border-radius: 60px; background: var(--pink); opacity: .22; transform: rotate(35deg); }
+    .st-hero > * { position: relative; }
+    .st-hero h2 { color: #fff; font-size: clamp(30px, 3.4vw, 46px); font-weight: 900; font-style: italic; text-transform: uppercase; font-stretch: 112%; line-height: .98; letter-spacing: -.01em; }
+    .st-hero h2 .pk { color: var(--tap-pink); }
+    .st-hero p { color: rgba(255,255,255,.75); margin-top: 12px; max-width: 520px; font-size: 15.5px; }
+    .st-ask { display: flex; gap: 8px; margin-top: 22px; background: #fff; border-radius: 16px; padding: 6px; max-width: 600px; }
+    .st-ask input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0 12px; font-size: 15px; color: var(--ink); background: transparent; }
+    .st-hero .chips { margin-top: 14px; }
+    .st-hero .chip { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fff; }
+    .st-hero .chip:hover { border-color: var(--tap-pink); }
+    .st-side { display: flex; flex-direction: column; gap: 18px; }
+    .st-cards { display: flex; justify-content: center; height: 190px; }
+    .st-cards .thumb { width: 132px; aspect-ratio: 4/5; border: 4px solid #fff; border-radius: 16px; box-shadow: var(--shadow-lg); flex: none; }
+    .st-cards .thumb:nth-child(1) { transform: rotate(-8deg) translateY(10px); margin-right: -26px; }
+    .st-cards .thumb:nth-child(2) { z-index: 1; }
+    .st-cards .thumb:nth-child(3) { transform: rotate(7deg) translateY(10px); margin-left: -26px; }
+    .st-list { list-style: none; margin: 0; padding: 16px 18px; display: grid; grid-template-columns: 1fr; gap: 9px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; font-size: 13.5px; }
+    .st-list li { display: flex; gap: 8px; align-items: center; }
+    .st-list i { color: var(--tap-pink); font-size: 17px; }
+    /* AI tools */
+    .st-tools { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+    .st-tool { border: 1px solid var(--line); border-radius: 16px; padding: 16px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; background: #fff; transition: border-color .2s; }
+    .st-tool:hover { border-color: var(--ink); }
+    .st-tool .lg { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; color: #fff; font-weight: 800; font-family: var(--f-display); }
+    .st-tool .lg img { width: 24px; height: 24px; filter: invert(1); }
+    .st-tool b { font-size: 14px; color: var(--ink); }
+    .st-tool .btn { width: 100%; }
+    .st-tool.is-on { border-color: #BDE9D2; background: #FAFEFC; }
+    .st-tool .btn.on { background: var(--green-50); color: #0A8A50; border-color: #BDE9D2; }
+    .st-add { border-style: dashed; justify-content: center; cursor: pointer; color: var(--muted); font-size: 13px; }
+    .st-add i { font-size: 28px; color: var(--pink); }
+    /* create tiles */
+    .st-create { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .st-tile { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 18px; background: var(--c, var(--pink-50)); border: 1px solid transparent; transition: transform .2s, box-shadow .2s; text-align: left; cursor: pointer; min-height: 150px; }
+    .st-tile:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .st-tile > i { font-size: 30px; color: var(--ic, var(--pink)); }
+    .st-tile b { font-family: var(--f-display); font-size: 16px; color: var(--ink); margin-top: 4px; }
+    .st-tile span { font-size: 13px; color: var(--muted); }
+    .st-tile .go { position: absolute; right: 16px; top: 18px; width: 30px; height: 30px; border-radius: 50%; background: var(--ic, var(--pink)); color: #fff; display: grid; place-items: center; font-size: 14px; }
+    /* hire */
+    .st-checks { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+    .st-checks li { display: flex; gap: 10px; align-items: center; }
+    .st-checks i { color: var(--pink); font-size: 18px; }
+    .st-cr { border: 1px solid var(--line); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .st-cr .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; position: relative; }
+    .st-cr .pics img { aspect-ratio: 1; object-fit: cover; border-radius: 10px; width: 100%; }
+    .st-cr .pics .play { position: absolute; right: 25%; top: 50%; transform: translate(50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.9); color: var(--pink); display: grid; place-items: center; font-size: 13px; }
+    .st-cr .pics [data-like] { position: absolute; right: 6px; top: 6px; border: 0; width: 28px; height: 28px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 15px; }
+    .st-cr b { color: var(--ink); display: flex; align-items: center; gap: 5px; font-size: 14.5px; }
+    .st-cr b i { color: var(--pink); }
+    .st-cr small { color: var(--muted); font-size: 12.5px; display: block; }
+    .st-cr .rate { font-size: 13px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 4px; }
+    .st-cr .rate i { color: #F5A623; }
+    /* projects */
+    .st-proj { display: flex; gap: 14px; align-items: center; border: 1px solid var(--line); border-radius: 16px; padding: 10px; transition: border-color .2s; }
+    .st-proj:hover { border-color: var(--ink); }
+    .st-proj .thumb { width: 72px; aspect-ratio: 1; flex: none; border-radius: 12px; }
+    .st-proj b { color: var(--ink); font-size: 14.5px; display: block; }
+    .st-proj small { color: var(--muted); font-size: 12.5px; display: block; margin: 2px 0 8px; }
+    /* more */
+    .st-more { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+    .st-more > * { text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: #fff; transition: border-color .2s, transform .2s; }
+    .st-more > *:hover { border-color: var(--ink); transform: translateY(-2px); }
+    .st-more i { font-size: 26px; color: var(--pink); margin-bottom: 4px; }
+    .st-more b { color: var(--ink); font-size: 14px; }
+    .st-more span { color: var(--muted); font-size: 12.5px; }
+    /* modals */
+    .st-gen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    .st-gen .thumb { aspect-ratio: 4/5; }
+    .st-tpl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    @media (max-width: 1280px) {
+      .st-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .st-more { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .st-hero { grid-template-columns: minmax(0, 1fr); }
+      .st-side { flex-direction: row; align-items: center; }
+      .st-cards { flex: 1; }
+      .st-list { flex: 1; }
+    }
+    @media (max-width: 1100px) { .st-create { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .st-side { flex-direction: column; align-items: stretch; } .st-hire { grid-template-columns: minmax(0, 1fr) !important; } .st-hire .span-2 { grid-column: auto; } .st-browse { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+    @media (max-width: 680px) {
+      .st-hero { padding: 24px 18px; border-radius: 18px; }
+      .st-ask { flex-direction: column; padding: 8px; }
+      .st-ask input { height: 44px; }
+      .st-cards { height: 150px; }
+      .st-cards .thumb { width: 100px; }
+      .st-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .st-create { grid-template-columns: minmax(0, 1fr); }
+      .st-tile { min-height: 0; }
+      .st-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .st-gen { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .st-gen > :nth-child(3) { display: none; }
+      .st-tpl { grid-template-columns: minmax(0, 1fr); }
+      .st-browse { grid-template-columns: minmax(0, 1fr) !important; }
+      .st-cr { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+      .st-cr .pics { grid-row: span 2; gap: 4px; }
+      .st-cr .pics [data-like] { width: 22px; height: 22px; font-size: 12px; right: 3px; top: 3px; }
+      .st-cr .pics .play { width: 24px; height: 24px; font-size: 11px; }
+      .st-cr .btn { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body data-role="brand" data-page="studio">
+<main class="content">
+
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Creative studio</span>
+      <h1 class="mt-8">Create <span class="pk">amazing content</span></h1>
+      <p>Create, source and manage content with AI and real people.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="../library/"><i class="ph-bold ph-folder-simple"></i>Content library</a>
+      <a class="btn btn-primary" href="../campaign-new/"><i class="ph-bold ph-plus"></i>Post a content brief</a>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="st-hero">
+    <div>
+      <span class="label-tag pink">AI + real people</span>
+      <h2 class="mt-16">Turn your ideas into <span class="pk">engaging content.</span></h2>
+      <p>Use leading AI tools, your own connected accounts, or hire talented creators from our community.</p>
+      <form class="st-ask" onsubmit="return false">
+        <input type="text" placeholder="Describe what you want, e.g. a 30-second reel for our winter menu" aria-label="Describe the content you want">
+        <button class="btn btn-primary" type="button" data-open="m-gen"><i class="ph-bold ph-sparkle"></i>Generate</button>
+      </form>
+      <div class="chips">
+        <button class="chip" data-open="m-gen"><i class="ph-bold ph-film-strip"></i>Reel script</button>
+        <button class="chip" data-open="m-gen"><i class="ph-bold ph-image"></i>Menu graphic</button>
+        <button class="chip" data-open="m-gen"><i class="ph-bold ph-hash"></i>Captions &amp; hashtags</button>
+      </div>
+    </div>
+    <div class="st-side">
+      <div class="st-cards" aria-hidden="true">
+        <div class="thumb"><img src="../../../img/feed6.jpg" alt=""></div>
+        <div class="thumb"><img src="../../../img/hiw2-blonde.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span></div>
+        <div class="thumb"><img src="../../../img/post11.jpg" alt=""></div>
+      </div>
+      <ul class="st-list">
+        <li><i class="ph-fill ph-check-circle"></i>Create with AI</li>
+        <li><i class="ph-fill ph-check-circle"></i>Use your own AI accounts</li>
+        <li><i class="ph-fill ph-check-circle"></i>Hire a creator</li>
+        <li><i class="ph-fill ph-check-circle"></i>Manage and approve content</li>
+        <li><i class="ph-fill ph-check-circle"></i>Keep everything in one place</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- AI tools -->
+  <section class="card">
+    <div class="card-head"><div><h2><i class="ph-duotone ph-plugs-connected"></i>Your AI tools</h2><p>Connect your own accounts, sign in, or use built-in access to leading AI platforms.</p></div><a class="link" href="../settings/">Manage connections <i class="ph-bold ph-arrow-right"></i></a></div>
+    <div class="st-tools">
+      <div class="st-tool is-on"><span class="lg" style="background:#10A37F"><img src="../../../img/logos/openai.svg" alt=""></span><b>ChatGPT</b><button class="btn btn-xs on" data-connect="ChatGPT"><i class="ph-bold ph-check"></i>Connected</button></div>
+      <div class="st-tool"><span class="lg" style="background:#D97757"><i class="ph-fill ph-asterisk"></i></span><b>Claude</b><button class="btn btn-xs btn-ghost" data-connect="Claude">Connect</button></div>
+      <div class="st-tool"><span class="lg" style="background:#4285F4"><i class="ph-bold ph-video-camera"></i></span><b>Google Veo</b><button class="btn btn-xs btn-ghost" data-connect="Google Veo">Connect</button></div>
+      <div class="st-tool"><span class="lg" style="background:#0E0E12"><i class="ph-fill ph-sailboat"></i></span><b>Midjourney</b><button class="btn btn-xs btn-ghost" data-connect="Midjourney">Connect</button></div>
+      <div class="st-tool"><span class="lg" style="background:#1B1B22">R</span><b>Runway</b><button class="btn btn-xs btn-ghost" data-connect="Runway">Connect</button></div>
+      <div class="st-tool"><span class="lg" style="background:#2B2B33"><i class="ph-bold ph-pause"></i></span><b>ElevenLabs</b><button class="btn btn-xs btn-ghost" data-connect="ElevenLabs">Connect</button></div>
+      <div class="st-tool"><span class="lg" style="background:#5B5BF0"><i class="ph-fill ph-user-focus"></i></span><b>HeyGen</b><button class="btn btn-xs btn-ghost" data-connect="HeyGen">Connect</button></div>
+      <button class="st-tool st-add" data-open="m-api"><i class="ph-duotone ph-plus-circle"></i><b>Add API key</b>Another AI tool</button>
+    </div>
+    <div class="note mt-16"><i class="ph-duotone ph-info"></i>External AI providers may charge for what you create with your own account. We show an estimate before anything is generated, and your keys are stored securely.</div>
+  </section>
+
+  <!-- Create content -->
+  <section class="card">
+    <div class="card-head"><div><h2><i class="ph-duotone ph-magic-wand"></i>Create content</h2><p>Start instantly with AI, from a brief, or with a ready-to-use template.</p></div></div>
+    <div class="st-create">
+      <button class="st-tile" data-open="m-gen" style="--c:var(--pink-50)"><i class="ph-duotone ph-sparkle"></i><b>Create with AI</b><span>Generate images, videos, voiceovers, scripts and more.</span><span class="go"><i class="ph-bold ph-arrow-right"></i></span></button>
+      <a class="st-tile" href="../campaign-new/" style="--c:var(--blue-50);--ic:var(--blue)"><i class="ph-duotone ph-file-text"></i><b>Create from a brief</b><span>Turn your idea or campaign brief into content.</span><span class="go"><i class="ph-bold ph-arrow-right"></i></span></a>
+      <button class="st-tile" data-open="m-tpl" style="--c:var(--purple-50);--ic:var(--purple)"><i class="ph-duotone ph-stack"></i><b>Use a template</b><span>Ready-to-edit formats for social, ads and campaigns.</span><span class="go"><i class="ph-bold ph-arrow-right"></i></span></button>
+      <a class="st-tile" href="../library/" style="--c:var(--green-50);--ic:var(--green)"><i class="ph-duotone ph-recycle"></i><b>Repurpose content</b><span>Turn existing content into new formats, e.g. a reel into a TikTok.</span><span class="go"><i class="ph-bold ph-arrow-right"></i></span></a>
+    </div>
+  </section>
+
+  <!-- Hire + browse -->
+  <section class="grid g-3 st-hire">
+    <div class="card card-soft">
+      <div class="card-head" style="margin-bottom:6px"><h2><i class="ph-duotone ph-users-three"></i>Hire a creator</h2></div>
+      <p class="muted small">Post a content brief and receive proposals from our community.</p>
+      <ul class="st-checks">
+        <li><i class="ph-fill ph-check-circle"></i>Choose from real, verified creators</li>
+        <li><i class="ph-fill ph-check-circle"></i>Set your brief, budget and deadline</li>
+        <li><i class="ph-fill ph-check-circle"></i>Review proposals and work samples</li>
+        <li><i class="ph-fill ph-check-circle"></i>Manage the project and approvals</li>
+        <li><i class="ph-fill ph-check-circle"></i>Secure payments, held until you approve</li>
+      </ul>
+      <a class="btn btn-primary btn-block mt-16" href="../campaign-new/">Post a content brief <i class="ph-bold ph-arrow-right"></i></a>
+    </div>
+    <div class="card span-2">
+      <div class="card-head"><div><h2><i class="ph-duotone ph-user-circle-plus"></i>Browse creators</h2><p>Talented local people who create content for brands like yours.</p></div><a class="link" href="../people/">View all creators <i class="ph-bold ph-arrow-right"></i></a></div>
+      <div class="grid g-3 st-browse" style="gap:14px">
+        <div class="st-cr">
+          <div class="pics"><img src="../../../img/hp2-blonde.jpg" alt="Sarah M."><img src="../../../img/feed6.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><button data-like aria-label="Save Sarah M."><i class="ph-bold ph-heart"></i></button></div>
+          <div><b>Sarah M. <i class="ph-fill ph-seal-check"></i></b><small>Food · Lifestyle · UGC</small></div>
+          <span class="rate"><i class="ph-fill ph-star"></i>4.9 <span class="muted" style="font-weight:500">(126)</span></span>
+          <a class="btn btn-sm btn-soft btn-block" href="../people/">View profile</a>
+        </div>
+        <div class="st-cr">
+          <div class="pics"><img src="../../../img/p4.jpg" alt="James R."><img src="../../../img/post11.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><button data-like aria-label="Save James R."><i class="ph-bold ph-heart"></i></button></div>
+          <div><b>James R. <i class="ph-fill ph-seal-check"></i></b><small>Video · Reviews · Local</small></div>
+          <span class="rate"><i class="ph-fill ph-star"></i>4.8 <span class="muted" style="font-weight:500">(98)</span></span>
+          <a class="btn btn-sm btn-soft btn-block" href="../people/">View profile</a>
+        </div>
+        <div class="st-cr">
+          <div class="pics"><img src="../../../img/hp2-main.jpg" alt="Aisha K."><img src="../../../img/post6.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><button data-like aria-label="Save Aisha K."><i class="ph-bold ph-heart"></i></button></div>
+          <div><b>Aisha K. <i class="ph-fill ph-seal-check"></i></b><small>Food · Brands · Reels</small></div>
+          <span class="rate"><i class="ph-fill ph-star"></i>5.0 <span class="muted" style="font-weight:500">(74)</span></span>
+          <a class="btn btn-sm btn-soft btn-block" href="../people/">View profile</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section class="card" id="projects">
+    <div class="card-head"><div><h2><i class="ph-duotone ph-kanban"></i>My projects</h2><p>Briefs, content and approvals in progress.</p></div><a class="link" href="../collaborations/">View all <i class="ph-bold ph-arrow-right"></i></a></div>
+    <div class="grid g-4 one">
+      <a class="st-proj" href="../collaboration/"><div class="thumb"><img src="../../../img/feed6.jpg" alt=""></div><div class="li-main"><b>New Menu Reel</b><small>Sarah M. · Due 15 Dec</small><span class="badge b-blue">In production</span></div></a>
+      <a class="st-proj" href="../library/"><div class="thumb"><img src="../../../img/post12.jpg" alt=""></div><div class="li-main"><b>Seasonal Campaign Assets</b><small>3 creators · Due 18 Dec</small><span class="badge b-amber">Awaiting approval</span></div></a>
+      <a class="st-proj" href="../campaign-new/"><div class="thumb"><img src="../../../img/post11.jpg" alt=""></div><div class="li-main"><b>Brunch Content Pack</b><small>Not started</small><span class="badge">Draft</span></div></a>
+      <a class="st-proj" href="../collaborations/"><div class="thumb"><img src="../../../img/step-engage.jpg" alt=""></div><div class="li-main"><b>UGC Customer Stories</b><small>4 creators · 2 Dec</small><span class="badge b-green">Completed</span></div></a>
+    </div>
+  </section>
+
+  <!-- More -->
+  <section>
+    <div class="card-head"><h2><i class="ph-duotone ph-squares-four"></i>More in Creative Studio</h2></div>
+    <div class="st-more">
+      <button type="button" data-open="m-gen"><i class="ph-duotone ph-scroll"></i><b>AI script writer</b><span>Video scripts, captions and post copy.</span></button>
+      <a href="../profile/"><i class="ph-duotone ph-folder-star"></i><b>Brand assets</b><span>Logos, brand guide and templates.</span></a>
+      <a href="../campaigns/"><i class="ph-duotone ph-calendar-dots"></i><b>Content planner</b><span>Plan, schedule and manage content.</span></a>
+      <button type="button" data-open="m-gen"><i class="ph-duotone ph-hash"></i><b>AI captions &amp; hashtags</b><span>Engaging captions and relevant tags.</span></button>
+      <a href="../analytics/"><i class="ph-duotone ph-chart-bar"></i><b>Content insights</b><span>See what content performs best.</span></a>
+      <a href="../library/"><i class="ph-duotone ph-shield-check"></i><b>Permissions &amp; usage</b><span>Set rights, approvals and usage terms.</span></a>
+    </div>
+  </section>
+
+</main>
+
+<!-- Generate with AI -->
+<div class="modal" id="m-gen" role="dialog" aria-modal="true" aria-labelledby="gen-title">
+  <div class="modal-box" style="width:min(640px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <span class="ai-tag">AI</span>
+    <h2 id="gen-title" class="mt-12" style="font-size:22px;font-weight:900">Create with AI</h2>
+    <p class="muted small mt-8">Three ideas for your winter menu, made with ChatGPT. Pick one to keep editing.</p>
+    <div class="field mt-16"><label for="gen-tool">Create with</label><select class="select" id="gen-tool"><option>ChatGPT (connected)</option><option>Built-in Social Tap AI</option><option>Claude</option><option>Google Veo (video)</option><option>Midjourney (images)</option><option>ElevenLabs (voice)</option></select></div>
+    <div class="st-gen">
+      <button class="opt no-mark" style="padding:8px" data-toast="Saved to your library"><div class="thumb"><img src="../../../img/feed6.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span></div><b style="font-size:14px;margin-top:6px">Latte art reel</b><span>30s script + shot list</span></button>
+      <button class="opt no-mark" style="padding:8px" data-toast="Saved to your library"><div class="thumb"><img src="../../../img/post11.jpg" alt=""></div><b style="font-size:14px;margin-top:6px">Brunch carousel</b><span>5 slides + caption</span></button>
+      <button class="opt no-mark" style="padding:8px" data-toast="Saved to your library"><div class="thumb"><img src="../../../img/post12.jpg" alt=""></div><b style="font-size:14px;margin-top:6px">Behind the counter</b><span>Story series, 3 frames</span></button>
+    </div>
+    <div class="note mt-16"><i class="ph-duotone ph-coins"></i>Estimated cost on your ChatGPT account: about £0.04. Social Tap does not add a fee.</div>
+    <div class="row wrap mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-toast="Generating three new ideas…"><i class="ph-bold ph-arrows-clockwise"></i>Try again</button><button class="btn btn-primary" data-close data-toast="Saved to your content library"><i class="ph-bold ph-folder-simple-plus"></i>Save all to library</button></div>
+  </div>
+</div>
+
+<!-- Templates -->
+<div class="modal" id="m-tpl" role="dialog" aria-modal="true" aria-labelledby="tpl-title">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 id="tpl-title" style="font-size:22px;font-weight:900">Choose a template</h2>
+    <div class="st-tpl" data-single>
+      <button class="opt opt-sm is-on"><i class="ph-duotone ph-film-strip"></i><b>Instagram Reel</b></button>
+      <button class="opt opt-sm"><i class="ph-duotone ph-device-mobile"></i><b>Story series</b></button>
+      <button class="opt opt-sm"><i class="ph-duotone ph-squares-four"></i><b>Carousel post</b></button>
+      <button class="opt opt-sm"><i class="ph-duotone ph-tiktok-logo"></i><b>TikTok video</b></button>
+      <button class="opt opt-sm"><i class="ph-duotone ph-megaphone"></i><b>Paid social ad</b></button>
+      <button class="opt opt-sm"><i class="ph-duotone ph-envelope-simple"></i><b>Email banner</b></button>
+    </div>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-close data-toast="Template opened in the editor">Use template <i class="ph-bold ph-arrow-right"></i></button></div>
+  </div>
+</div>
+
+<!-- API key -->
+<div class="modal" id="m-api" role="dialog" aria-modal="true" aria-labelledby="api-title">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 id="api-title" style="font-size:22px;font-weight:900">Add another AI tool</h2>
+    <p class="muted small mt-8">Connect any AI provider with an API key from your own account.</p>
+    <div class="stack mt-16">
+      <div class="field"><label for="api-prov">Provider</label><select class="select" id="api-prov"><option>Canva</option><option>Gemini</option><option>OpenAI (another account)</option><option>Other</option></select></div>
+      <div class="field"><label for="api-key">API key</label><input class="input" id="api-key" type="password" placeholder="Paste your key" autocomplete="off"><span class="hint">Stored encrypted. You can remove it at any time in Settings.</span></div>
+    </div>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-close data-toast="AI tool connected"><i class="ph-bold ph-plugs-connected"></i>Connect</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/app.js"></script>
+<script>
+document.querySelectorAll('[data-connect]').forEach(b => b.addEventListener('click', () => {
+  const n = b.dataset.connect, tool = b.closest('.st-tool');
+  if (tool.classList.contains('is-on')) { stToast(n + ' is connected. Manage it in Settings'); return; }
+  b.textContent = 'Connecting…';
+  setTimeout(() => {
+    tool.classList.add('is-on'); b.className = 'btn btn-xs on'; b.innerHTML = '<i class="ph-bold ph-check"></i>Connected';
+    stToast(n + ' connected');
+  }, 700);
+}));
+</script>
+</body>
+</html>

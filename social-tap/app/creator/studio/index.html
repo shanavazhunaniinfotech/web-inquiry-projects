@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Creator studio · Creator dashboard · Social Tap</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../../../img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="../../assets/app.css" />
+  <style>
+    .st-ai-hint { flex-basis: 100%; position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .st-ai-hint .chip { height: auto; min-height: 30px; padding: 5px 12px; white-space: normal; text-align: left; font-size: 12.5px; background: rgba(255,255,255,.75); max-width: 100%; }
+    .st-tools { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
+    .st-add { border-style: dashed; background: #FCFAFC; justify-content: center; align-items: center; text-align: center; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .st-add i { font-size: 22px; color: var(--pink); }
+    .st-add:hover { border-color: var(--pink); color: var(--ink); }
+    .st-tool { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; min-width: 0; }
+    .st-tool .row { gap: 10px; min-width: 0; flex-direction: column; align-items: flex-start; }
+    .st-tool b { color: var(--ink); font-size: 14.5px; }
+    .st-logo { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 19px; flex: none; background: #F5F2F5; color: var(--ink); }
+    .st-logo img { width: 20px; height: 20px; }
+    .st-tool .btn-xs { height: 26px; }
+    .st-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+    .st-tile { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 20px 18px 18px; border-radius: 18px; border: 1px solid transparent; text-align: left; transition: transform .2s, box-shadow .2s, border-color .2s; min-width: 0; }
+    .st-tile:hover { transform: translateY(-3px); box-shadow: 0 18px 30px -20px rgba(14,14,18,.4); border-color: rgba(14,14,18,.08); }
+    .st-tile > i { font-size: 32px; margin-bottom: 8px; }
+    .st-tile b { font-family: var(--f-display); font-size: 16px; color: var(--ink); font-weight: 800; }
+    .st-tile span { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .st-tile .go { position: absolute; top: 18px; right: 16px; font-size: 16px; color: var(--muted); }
+    .t-pink { background: #FFF0F7; } .t-pink > i { color: var(--pink); }
+    .t-purple { background: #F5EEFF; } .t-purple > i { color: var(--purple); }
+    .t-blue { background: #EDF3FF; } .t-blue > i { color: var(--blue); }
+    .t-green { background: #E9F8F0; } .t-green > i { color: var(--green); }
+    .t-amber { background: #FFF4E5; } .t-amber > i { color: #E07A12; }
+    .t-violet { background: #F7EEFB; } .t-violet > i { color: #A03FD0; }
+    .st-brief { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, .9fr) minmax(0, .75fr); gap: 0; }
+    .st-brief > div { padding: 0 24px; border-left: 1px solid var(--line); min-width: 0; }
+    .st-brief > div:first-child { padding-left: 0; border-left: 0; }
+    .st-brief > div:last-child { padding-right: 0; }
+    .st-brief h3 { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .st-brief h3 i { color: var(--pink); font-size: 20px; }
+    .st-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+    .st-checks li { display: flex; gap: 8px; align-items: flex-start; }
+    .st-checks i { color: var(--green); font-size: 17px; margin-top: 2px; flex: none; }
+    .st-dl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+    .st-dl li { display: flex; gap: 10px; align-items: center; }
+    .st-dl .n { font-family: var(--f-display); font-weight: 800; color: var(--pink); min-width: 22px; }
+    .st-brand { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .st-date { font-family: var(--f-display); font-size: 24px; font-weight: 900; font-style: italic; color: var(--ink); line-height: 1.1; }
+    .st-proj { display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: #fff; min-width: 0; transition: box-shadow .2s, transform .2s; }
+    .st-proj:hover { box-shadow: 0 16px 30px -20px rgba(14,14,18,.4); transform: translateY(-2px); }
+    .st-proj b { color: var(--ink); font-size: 14.5px; display: block; line-height: 1.3; }
+    .st-proj small { color: var(--muted); font-size: 12.5px; }
+    .st-quick { display: flex; align-items: center; gap: 16px 20px; flex-wrap: wrap; }
+    .st-quick h2 { font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 10px; margin-right: 8px; }
+    .st-quick h2 i { color: var(--pink); font-size: 24px; }
+    .st-quick .ql { flex: 1 1 220px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #fff; border: 1px solid var(--pink-100); border-radius: 14px; font-weight: 600; color: var(--ink); transition: border-color .2s, transform .2s; }
+    .st-quick .ql:hover { border-color: var(--pink); transform: translateY(-2px); }
+    .st-quick .ql i:first-child { font-size: 22px; color: var(--pink); }
+    .st-quick .ql .ph-arrow-right { margin-left: auto; color: var(--pink); }
+    .st-idea { background: var(--pink-50); border: 1px solid var(--pink-100); border-radius: 16px; padding: 16px; margin-top: 16px; }
+    .st-idea h4 { font-size: 13px; font-family: var(--f-body); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--pink); margin: 14px 0 6px; }
+    .st-idea h4:first-child { margin-top: 0; }
+    .st-idea ol { margin: 0; padding-left: 18px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+    .st-idea p { font-size: 14px; }
+    @media (max-width: 1280px) {
+      .st-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .st-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .st-brief { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 22px; }
+      .st-brief > div:nth-child(3) { border-left: 0; padding-left: 0; }
+      .st-brief > div:nth-child(2) { padding-right: 0; }
+    }
+    @media (max-width: 900px) {
+      .st-brief { grid-template-columns: minmax(0, 1fr); }
+      .st-brief > div { border-left: 0; padding: 0; }
+      .st-brief > div + div { border-top: 1px solid var(--line); padding-top: 18px; }
+    }
+    @media (max-width: 680px) {
+      .st-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .st-tile { padding: 16px 14px; }
+      .st-tile > i { font-size: 28px; }
+      .st-brand { grid-template-columns: minmax(0, 1fr); }
+      .st-brand .thumb { max-height: 180px; }
+      .st-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .st-projs { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .st-proj { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 6px 12px; padding: 10px; }
+      .st-proj > .thumb { grid-row: span 2; aspect-ratio: 1; }
+      .st-proj .badge { align-self: start !important; justify-self: start; }
+    }
+  </style>
+</head>
+<body data-role="creator" data-page="studio">
+<main class="content">
+
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Creator studio</span>
+      <h1 class="mt-8">Creator <span class="pk">studio</span></h1>
+      <p>Create outstanding content for brands and your own socials.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="../library/"><i class="ph-bold ph-images"></i>Content library</a>
+      <button class="btn btn-primary" data-open="m-new"><i class="ph-bold ph-plus"></i>New project</button>
+    </div>
+  </div>
+
+  <section class="ai">
+    <div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div>
+    <div class="ai-txt">
+      <h2>Create with AI</h2>
+      <p>Turn your ideas or a brand brief into ready-to-use content.</p>
+    </div>
+    <form class="ai-ask">
+      <input type="text" placeholder="What would you like to create?" aria-label="Describe what you want to create">
+      <button class="btn btn-primary btn-lg" type="button" data-open="m-idea"><i class="ph-bold ph-sparkle"></i>Generate</button>
+    </form>
+    <div class="st-ai-hint">
+      <span>Try:</span>
+      <button class="chip" data-open="m-idea">A 30-second Instagram Reel for a coffee brand, fun and local</button>
+      <button class="chip" data-open="m-idea">3 Story frames for a brunch spot</button>
+      <button class="chip" data-open="m-idea">Captions for a skincare unboxing</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2><i class="ph-duotone ph-plugs-connected"></i>Your connected AI tools</h2><p>Create, edit and produce content using leading AI tools.</p></div>
+      <div class="row wrap">
+        <button class="btn btn-sm btn-ghost" data-open="m-manage"><i class="ph-bold ph-gear-six"></i>Manage connections</button>
+        <button class="btn btn-sm btn-ghost" data-open="m-key"><i class="ph-bold ph-key"></i>Add API key</button>
+      </div>
+    </div>
+    <div class="st-tools">
+      <div class="st-tool"><div class="row"><span class="st-logo"><img src="../../../img/logos/openai.svg" alt=""></span><b>OpenAI</b></div><span class="badge b-green">Connected</span></div>
+      <div class="st-tool"><div class="row"><span class="st-logo" style="background:#FBEDE6;color:#D9773F"><i class="ph-bold ph-asterisk"></i></span><b>Claude</b></div><span class="badge b-green">Connected</span></div>
+      <div class="st-tool"><div class="row"><span class="st-logo" style="background:#EAF0FF;color:#4A7BFF"><i class="ph-fill ph-sparkle"></i></span><b>Gemini</b></div><span class="badge b-green">Connected</span></div>
+      <div class="st-tool"><div class="row"><span class="st-logo" style="background:#0E0E12;color:#fff;font-family:var(--f-display);font-weight:900;font-size:17px">R</span><b>Runway</b></div><button class="btn btn-xs btn-soft st-connect" data-toast="Runway connected"><i class="ph-bold ph-plug"></i>Connect</button></div>
+      <div class="st-tool"><div class="row"><span class="st-logo" style="background:#F1ECFF;color:#6B4BFF"><i class="ph-fill ph-play"></i></span><b>HeyGen</b></div><span class="badge b-green">Connected</span></div>
+      <div class="st-tool"><div class="row"><span class="st-logo"><i class="ph-fill ph-pause"></i></span><b>ElevenLabs</b></div><button class="btn btn-xs btn-soft st-connect" data-toast="ElevenLabs connected"><i class="ph-bold ph-plug"></i>Connect</button></div>
+      <div class="st-tool"><div class="row"><span class="st-logo" style="background:#E6F7FB"><img src="../../../img/logos/canva.svg" alt=""></span><b>Canva</b></div><span class="badge b-green">Connected</span></div>
+      <button class="st-tool st-add" data-open="m-key"><i class="ph-bold ph-plus-circle"></i>Add another tool</button>
+    </div>
+    <div class="note mt-16"><i class="ph-duotone ph-info"></i>External AI providers may charge additional rates based on your usage. Social Tap doesn't add a fee on top.</div>
+  </section>
+
+  <section>
+    <div class="st-tiles">
+      <button class="st-tile t-pink" data-open="m-new"><i class="ph-duotone ph-video-camera"></i><b>Create videos</b><span>Reels, Shorts, TikToks and longer videos</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+      <button class="st-tile t-purple" data-open="m-new"><i class="ph-duotone ph-image"></i><b>Create images</b><span>Social posts, ads, thumbnails and more</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+      <button class="st-tile t-blue" data-open="m-new"><i class="ph-duotone ph-article"></i><b>Scripts &amp; captions</b><span>AI-written scripts, post copy and hashtags</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+      <button class="st-tile t-green" data-open="m-new"><i class="ph-duotone ph-squares-four"></i><b>Storyboards</b><span>Plan your content scene by scene</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+      <button class="st-tile t-amber" data-open="m-new"><i class="ph-duotone ph-microphone"></i><b>Voice &amp; audio</b><span>Realistic voiceovers, intros, music and SFX</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+      <button class="st-tile t-violet" data-open="m-new"><i class="ph-duotone ph-scissors"></i><b>Edit &amp; repurpose</b><span>Trim, reformat, add captions and repurpose content</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2><i class="ph-duotone ph-target"></i>Create from a brand brief</h2><p>Turn a live opportunity into ready-to-create content with AI.</p></div>
+      <span class="label-tag pink">Live brief</span>
+    </div>
+    <div class="st-brief">
+      <div class="st-brand">
+        <div class="thumb sq"><img src="../../../img/post12.jpg" alt="Latte on a saucer"></div>
+        <div>
+          <div class="who"><span class="logo-mark" style="width:44px;height:44px;font-size:11px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b>Grind &amp; Co. <i class="ph-fill ph-seal-check"></i></b><small>Seasonal Menu Launch</small></div></div>
+          <p class="mt-12" style="font-size:14px">Create engaging social content to promote our new winter drinks and cakes.</p>
+          <div class="chips mt-12"><span class="tag">£150 + gifted menu</span><span class="tag">Manchester</span></div>
+        </div>
+      </div>
+      <div>
+        <h3><i class="ph-fill ph-sparkle"></i>AI creative guidance</h3>
+        <ul class="st-checks">
+          <li><i class="ph-bold ph-check-circle"></i>Content ideas and angles</li>
+          <li><i class="ph-bold ph-check-circle"></i>Script and caption suggestions</li>
+          <li><i class="ph-bold ph-check-circle"></i>Recommended formats (Reel, Story, Post)</li>
+          <li><i class="ph-bold ph-check-circle"></i>Visual style and shot list</li>
+        </ul>
+      </div>
+      <div>
+        <h3><i class="ph-duotone ph-stack"></i>Deliverables</h3>
+        <ul class="st-dl">
+          <li><span class="n">1×</span>Instagram Reel (up to 60s)</li>
+          <li><span class="n">3×</span>Instagram Stories</li>
+          <li><span class="n">1×</span>Post (image or video)</li>
+        </ul>
+      </div>
+      <div class="stack" style="gap:14px">
+        <div><h3 style="margin-bottom:4px"><i class="ph-duotone ph-calendar-dots"></i>Deadline</h3><div class="st-date">20 Dec 2026</div><small class="muted">10 days left</small></div>
+        <a class="btn btn-primary" href="../collaboration/">Open brief <i class="ph-bold ph-arrow-right"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2><i class="ph-duotone ph-clock-counter-clockwise"></i>Your recent projects</h2><p>Continue working on drafts, review submissions and manage your content.</p></div>
+      <a class="link" href="../library/">View all projects <i class="ph-bold ph-arrow-right"></i></a>
+    </div>
+    <div class="grid g-4 st-projs">
+      <div class="st-proj">
+        <a href="../collaboration/" class="thumb wide"><img src="../../../img/post12.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:28</span></a>
+        <div class="row-between" style="align-items:flex-start"><div><b>Grind &amp; Co. – Menu Reel</b><small>Edited 2 hours ago</small></div><button class="dots" aria-label="More options" data-toast="Options: rename, duplicate, delete"><i class="ph-bold ph-dots-three"></i></button></div>
+        <span class="badge b-amber" style="align-self:flex-start">Draft</span>
+      </div>
+      <div class="st-proj">
+        <a href="../library/" class="thumb wide"><img src="../../../img/feed5.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:22</span></a>
+        <div class="row-between" style="align-items:flex-start"><div><b>Bloom Beauty – Skincare</b><small>Edited yesterday</small></div><button class="dots" aria-label="More options" data-toast="Options: rename, duplicate, delete"><i class="ph-bold ph-dots-three"></i></button></div>
+        <span class="badge b-blue" style="align-self:flex-start">In progress</span>
+      </div>
+      <div class="st-proj">
+        <a href="../library/" class="thumb wide"><img src="../../../img/post2.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:30</span></a>
+        <div class="row-between" style="align-items:flex-start"><div><b>Manchester Eats – Local Spots</b><small>Submitted 1 Dec 2026</small></div><button class="dots" aria-label="More options" data-toast="Options: view submission, duplicate"><i class="ph-bold ph-dots-three"></i></button></div>
+        <span class="badge b-green" style="align-self:flex-start">Submitted</span>
+      </div>
+      <div class="st-proj">
+        <a href="../library/" class="thumb wide"><img src="../../../img/feed4.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:24</span></a>
+        <div class="row-between" style="align-items:flex-start"><div><b>CityFit Gym – New Year</b><small>Edited 29 Nov 2026</small></div><button class="dots" aria-label="More options" data-toast="Options: rename, duplicate, delete"><i class="ph-bold ph-dots-three"></i></button></div>
+        <span class="badge b-amber" style="align-self:flex-start">Draft</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card card-soft st-quick">
+    <h2><i class="ph-duotone ph-stack"></i>Quick access</h2>
+    <a class="ql" href="../library/"><i class="ph-duotone ph-images"></i>Go to content library<i class="ph-bold ph-arrow-right"></i></a>
+    <a class="ql" href="../profile/"><i class="ph-duotone ph-user-circle"></i>View my portfolio<i class="ph-bold ph-arrow-right"></i></a>
+    <a class="ql" href="../analytics/"><i class="ph-duotone ph-chart-line-up"></i>See my analytics<i class="ph-bold ph-arrow-right"></i></a>
+  </section>
+
+</main>
+
+<!-- Generated idea -->
+<div class="modal" id="m-idea" role="dialog" aria-modal="true" aria-labelledby="m-idea-t">
+  <div class="modal-box" style="width:min(620px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <span class="label-tag pink">AI idea</span>
+    <h2 id="m-idea-t" class="mt-12" style="font-size:24px;font-weight:900">“Winter at the corner café”</h2>
+    <p class="muted mt-8">30-second Instagram Reel · fun, local, warm · made with OpenAI + Canva</p>
+    <div class="st-idea">
+      <h4>Hook (first 3 seconds)</h4>
+      <p>“POV: you found Manchester's cosiest winter menu and it's only a 5-minute walk away.”</p>
+      <h4>Shot list</h4>
+      <ol>
+        <li>Close-up: milk being poured into a spiced latte (slow motion)</li>
+        <li>Walk-in shot through the door, rain outside, warm light inside</li>
+        <li>Quick cuts of the three new cakes, one bite each</li>
+        <li>Face to camera: your honest favourite and why</li>
+        <li>End card: shop name, address and “new winter menu”</li>
+      </ol>
+      <h4>Caption</h4>
+      <p>Found my new winter hideout ☕️ The gingerbread latte is unreal. Who's coming? #ManchesterFood #WinterMenu #ShopLocal</p>
+    </div>
+    <div class="row wrap mt-16" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-toast="Generating a new idea…"><i class="ph-bold ph-arrows-clockwise"></i>Regenerate</button>
+      <button class="btn btn-primary" data-toast="Idea saved to your projects" data-close><i class="ph-bold ph-floppy-disk"></i>Save to projects</button>
+    </div>
+  </div>
+</div>
+
+<!-- New project -->
+<div class="modal" id="m-new" role="dialog" aria-modal="true" aria-labelledby="m-new-t">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 id="m-new-t" style="font-size:22px;font-weight:900">Start a new project</h2>
+    <p class="muted mt-8">Pick what you want to make. You can switch tools at any time.</p>
+    <div class="grid g-2 mt-16" data-single style="gap:10px">
+      <button class="opt opt-sm is-on"><i class="ph-duotone ph-video-camera"></i><b>Video</b></button>
+      <button class="opt opt-sm"><i class="ph-duotone ph-image"></i><b>Image</b></button>
+      <button class="opt opt-sm"><i class="ph-duotone ph-article"></i><b>Script or caption</b></button>
+      <button class="opt opt-sm"><i class="ph-duotone ph-squares-four"></i><b>Storyboard</b></button>
+      <button class="opt opt-sm"><i class="ph-duotone ph-microphone"></i><b>Voice or audio</b></button>
+      <button class="opt opt-sm"><i class="ph-duotone ph-scissors"></i><b>Edit existing</b></button>
+    </div>
+    <div class="field mt-16"><label for="np-for">Who is it for?</label>
+      <select class="select" id="np-for"><option>Grind &amp; Co. – Seasonal Menu Launch</option><option>Bloom Beauty – Winter Range</option><option>My own socials</option></select></div>
+    <div class="field mt-12"><label for="np-tool">AI tool</label>
+      <select class="select" id="np-tool"><option>Let Social Tap choose</option><option>OpenAI</option><option>Claude</option><option>Gemini</option><option>HeyGen</option><option>Canva</option></select></div>
+    <div class="row wrap mt-16" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" data-toast="Project created · Opening the editor" data-close><i class="ph-bold ph-sparkle"></i>Create project</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage connections -->
+<div class="modal" id="m-manage" role="dialog" aria-modal="true" aria-labelledby="m-manage-t">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 id="m-manage-t" style="font-size:22px;font-weight:900">Manage connections</h2>
+    <p class="muted mt-8">Turn AI tools on or off. Disconnecting won't delete anything you've made.</p>
+    <div class="list mt-16">
+      <div class="li"><span class="st-logo"><img src="../../../img/logos/openai.svg" alt=""></span><div class="li-main"><b>OpenAI</b><small>Scripts, captions, images</small></div><label class="toggle"><input type="checkbox" checked aria-label="OpenAI"><span></span></label></div>
+      <div class="li"><span class="st-logo" style="background:#FBEDE6;color:#D9773F"><i class="ph-bold ph-asterisk"></i></span><div class="li-main"><b>Claude</b><small>Scripts, captions, ideas</small></div><label class="toggle"><input type="checkbox" checked aria-label="Claude"><span></span></label></div>
+      <div class="li"><span class="st-logo" style="background:#EAF0FF;color:#4A7BFF"><i class="ph-fill ph-sparkle"></i></span><div class="li-main"><b>Gemini</b><small>Ideas, images, video</small></div><label class="toggle"><input type="checkbox" checked aria-label="Gemini"><span></span></label></div>
+      <div class="li"><span class="st-logo" style="background:#0E0E12;color:#fff;font-family:var(--f-display);font-weight:900">R</span><div class="li-main"><b>Runway</b><small>Video generation and editing</small></div><label class="toggle"><input type="checkbox" aria-label="Runway"><span></span></label></div>
+      <div class="li"><span class="st-logo" style="background:#F1ECFF;color:#6B4BFF"><i class="ph-fill ph-play"></i></span><div class="li-main"><b>HeyGen</b><small>Talking-head video</small></div><label class="toggle"><input type="checkbox" checked aria-label="HeyGen"><span></span></label></div>
+      <div class="li"><span class="st-logo"><i class="ph-fill ph-pause"></i></span><div class="li-main"><b>ElevenLabs</b><small>Voiceovers and audio</small></div><label class="toggle"><input type="checkbox" aria-label="ElevenLabs"><span></span></label></div>
+      <div class="li"><span class="st-logo" style="background:#E6F7FB"><img src="../../../img/logos/canva.svg" alt=""></span><div class="li-main"><b>Canva</b><small>Design and templates</small></div><label class="toggle"><input type="checkbox" checked aria-label="Canva"><span></span></label></div>
+    </div>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-primary" data-toast="Connections updated" data-close>Save changes</button></div>
+  </div>
+</div>
+
+<!-- Add API key -->
+<div class="modal" id="m-key" role="dialog" aria-modal="true" aria-labelledby="m-key-t">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 id="m-key-t" style="font-size:22px;font-weight:900">Add an API key</h2>
+    <p class="muted mt-8">Use your own account with an AI provider. Usage is billed by that provider.</p>
+    <form class="stack mt-16" style="gap:14px">
+      <div class="field"><label for="k-prov">Provider</label><select class="select" id="k-prov"><option>OpenAI</option><option>Claude</option><option>Gemini</option><option>Runway</option><option>HeyGen</option><option>ElevenLabs</option><option>Midjourney</option><option>Google Veo</option></select></div>
+      <div class="field"><label for="k-key">API key</label><div class="input-ic"><i class="ph-bold ph-key"></i><input class="input" id="k-key" type="password" placeholder="Paste your key here" autocomplete="off"></div><span class="hint">Stored encrypted. Only used when you generate content.</span></div>
+      <label class="check"><input type="checkbox" checked> Warn me before a single job costs more than £5</label>
+    </form>
+    <div class="row wrap mt-16" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" data-toast="API key added" data-close><i class="ph-bold ph-check"></i>Add key</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/app.js"></script>
+<script>
+  // Connect buttons flip to a Connected badge (the toast comes from data-toast)
+  document.querySelectorAll('.st-connect').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = document.createElement('span'); s.className = 'badge b-green'; s.textContent = 'Connected';
+      setTimeout(function () { b.replaceWith(s); }, 0);
+    });
+  });
+</script>
+</body>
+</html>

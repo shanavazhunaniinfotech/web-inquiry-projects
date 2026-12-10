@@ -52,41 +52,43 @@
     creator: { name: 'Sarah M. <i class="ph-fill ph-seal-check verified"></i>', sub: 'Creator account', pic: `<img src="${IMG}hp2-blonde.jpg" alt="">`, mini: `<img src="${IMG}hp2-blonde.jpg" alt="">` },
   };
   const PROMO = {
-    brand: ['Need campaign ideas?', 'Tell our AI your goal and get a ready-to-go campaign in minutes.', 'campaign-new.html', 'Create with AI'],
-    creator: ['8 new matches this week', 'Our AI found brand opportunities that fit your audience.', 'opportunities.html', 'View matches'],
+    brand: ['Need campaign ideas?', 'Tell our AI your goal and get a ready-to-go campaign in minutes.', 'campaign-new', 'Create with AI'],
+    creator: ['8 new matches this week', 'Our AI found brand opportunities that fit your audience.', 'opportunities', 'View matches'],
   };
 
   const role = document.body.dataset.role;
+  // every screen lives in its own folder: app/<role>/<page>/index.html (Vercel serves it at .../<page>/)
+  const L = (p, r = role) => APP + r + '/' + p + '/';
   const page = document.body.dataset.page;
 
   function buildShell() {
     const content = $('.content');
     if (!role || !content) return;
     const nav = NAV[role].map(n => n === '-' ? '<div class="nav-sep"></div>' :
-      `<a href="${n[0]}.html" class="${n[0] === page || (page === 'collaboration' && n[0] === 'collaborations') || (page === 'campaign-new' && n[0] === 'campaigns') ? 'is-active' : ''}"><i class="ph-duotone ph-${n[2]}"></i>${n[1]}${n[3] ? `<span class="count">${n[3]}</span>` : ''}</a>`).join('');
+      `<a href="${L(n[0])}" class="${n[0] === page || (page === 'collaboration' && n[0] === 'collaborations') || (page === 'campaign-new' && n[0] === 'campaigns') ? 'is-active' : ''}"><i class="ph-duotone ph-${n[2]}"></i>${n[1]}${n[3] ? `<span class="count">${n[3]}</span>` : ''}</a>`).join('');
     const a = ACCT[role], p = PROMO[role];
     const other = role === 'brand' ? 'creator' : 'brand';
     const target = (SWAP[role][page]) || (NAV[other].some(n => n[0] === page) ? page : 'overview');
     const side = `
       <aside class="side" id="side" aria-label="Main menu">
-        <div class="side-logo"><a href="overview.html" aria-label="Social Tap home"><img src="${IMG}logo.svg" alt="Social Tap"></a><button class="side-close" data-nav-close aria-label="Close menu"><i class="ph-bold ph-x"></i></button></div>
-        <a class="acct" href="profile.html">${a.pic}<div><b>${a.name}</b><small>${a.sub}</small></div><i class="ph-bold ph-caret-up-down muted" style="margin-left:auto"></i></a>
+        <div class="side-logo"><a href="${L('overview')}" aria-label="Social Tap home"><img src="${IMG}logo.svg" alt="Social Tap"></a><button class="side-close" data-nav-close aria-label="Close menu"><i class="ph-bold ph-x"></i></button></div>
+        <a class="acct" href="${L('profile')}">${a.pic}<div><b>${a.name}</b><small>${a.sub}</small></div><i class="ph-bold ph-caret-up-down muted" style="margin-left:auto"></i></a>
         <nav class="nav">${nav}</nav>
-        <div class="side-promo"><i class="ph-duotone ph-sparkle"></i><b>${p[0]}</b><p>${p[1]}</p><a class="btn btn-sm btn-ghost btn-block" href="${p[2]}">${p[3]} <i class="ph-bold ph-arrow-right"></i></a></div>
+        <div class="side-promo"><i class="ph-duotone ph-sparkle"></i><b>${p[0]}</b><p>${p[1]}</p><a class="btn btn-sm btn-ghost btn-block" href="${L(p[2])}">${p[3]} <i class="ph-bold ph-arrow-right"></i></a></div>
       </aside>`;
     const top = `
       <header class="top">
         <button class="burger" data-nav-open aria-label="Open menu"><i class="ph-bold ph-list"></i></button>
-        <a class="top-logo" href="overview.html" aria-label="Social Tap"><img src="${IMG}logo.svg" alt="Social Tap"></a>
+        <a class="top-logo" href="${L('overview')}" aria-label="Social Tap"><img src="${IMG}logo.svg" alt="Social Tap"></a>
         <label class="top-search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" placeholder="${role === 'brand' ? 'Search people, campaigns, content…' : 'Search brands, opportunities, content…'}" aria-label="Search"></label>
         <div class="top-right">
-          <a class="proto-link" href="${APP}index.html" title="All prototype screens"><i class="ph-bold ph-squares-four"></i><span>All screens</span></a>
+          <a class="proto-link" href="${APP}" title="All prototype screens"><i class="ph-bold ph-squares-four"></i><span>All screens</span></a>
           <div class="role-switch" role="group" aria-label="View as">
-            <a href="${role === 'brand' ? page + '.html' : '../brand/' + target + '.html'}" class="${role === 'brand' ? 'is-on' : ''}"><i class="ph-bold ph-storefront"></i><span>Brand</span></a>
-            <a href="${role === 'creator' ? page + '.html' : '../creator/' + target + '.html'}" class="${role === 'creator' ? 'is-on' : ''}"><i class="ph-bold ph-user"></i><span>Creator</span></a>
+            <a href="${role === 'brand' ? L(page) : L(target, 'brand')}" class="${role === 'brand' ? 'is-on' : ''}"><i class="ph-bold ph-storefront"></i><span>Brand</span></a>
+            <a href="${role === 'creator' ? L(page) : L(target, 'creator')}" class="${role === 'creator' ? 'is-on' : ''}"><i class="ph-bold ph-user"></i><span>Creator</span></a>
           </div>
           <button class="icon-btn" aria-label="Notifications" data-toast="You have 3 new notifications"><i class="ph-bold ph-bell"></i><span class="dot"></span></button>
-          <a class="top-me" href="settings.html" aria-label="Account">${a.mini}<span>${role === 'brand' ? 'Grind &amp; Co.' : 'Sarah M.'}</span></a>
+          <a class="top-me" href="${L('settings')}" aria-label="Account">${a.mini}<span>${role === 'brand' ? 'Grind &amp; Co.' : 'Sarah M.'}</span></a>
         </div>
       </header>`;
     const app = document.createElement('div');
@@ -247,7 +249,7 @@
     $$('.bar > span').forEach(b => gsap.from(b, { width: 0, duration: 1, ease: 'power2.out', delay: .4 }));
   }
 
-  // open a tab from the URL, e.g. settings.html#team (step-N hashes belong to flows)
+  // open a tab from the URL, e.g. settings/#team (step-N hashes belong to flows)
   function hashTab() {
     const k = decodeURIComponent(location.hash.slice(1));
     if (!k || k.indexOf('step-') === 0) return;

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Join · Social Tap</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../../img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="../assets/app.css" />
+  <style>
+    /* login + join: shared look (prefix .au-) */
+    .auth-art::before { content: ""; position: absolute; right: -120px; bottom: -80px; width: 420px; height: 300px; background: var(--pink); clip-path: polygon(30% 0, 100% 12%, 100% 100%, 0 100%); opacity: .9; pointer-events: none; }
+    .auth-art > * { position: relative; z-index: 1; }
+    .au-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .au-top .logo img { height: 52px; width: auto; }
+    .au-back { color: rgba(255,255,255,.7); font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .au-back:hover { color: #fff; }
+    .au-burst { position: relative; display: inline-block; }
+    .au-burst::after { content: ""; position: absolute; right: -34px; top: -18px; width: 30px; height: 30px; background: linear-gradient(var(--pink),var(--pink)) 0 100%/6px 22px no-repeat, linear-gradient(var(--pink),var(--pink)) 50% 0/6px 26px no-repeat; transform: rotate(32deg); border-radius: 3px; }
+    .auth-art h1 { margin-top: 14px; font-size: clamp(40px, 4.7vw, 70px); }
+    .au-nw { white-space: nowrap; }
+    .auth-art p.au-lead { margin-top: 16px; }
+    .au-collage { position: relative; height: 330px; max-width: 560px; width: 100%; }
+    .au-ph { position: absolute; margin: 0; width: 40%; aspect-ratio: 4/5; border-radius: 22px; overflow: hidden; border: 6px solid #fff; box-shadow: 0 24px 48px -18px rgba(0,0,0,.7); }
+    .au-ph img { width: 100%; height: 100%; object-fit: cover; }
+    .au-ph:nth-child(1) { left: 0; top: 18px; rotate: -6deg; }
+    .au-ph:nth-child(2) { left: 30%; top: 0; rotate: 2deg; z-index: 2; }
+    .au-ph:nth-child(3) { left: 60%; top: 26px; rotate: 7deg; }
+    .au-tag { position: absolute; z-index: 3; font-size: clamp(17px, 2vw, 24px); padding: 6px 14px 3px; box-shadow: 0 10px 20px -8px rgba(0,0,0,.6); }
+    .au-tag.t1 { left: 4%; bottom: 46px; }
+    .au-tag.t2 { left: 36%; bottom: 30px; transform: rotate(2deg) skewX(-8deg); background: var(--pink); color: #fff; }
+    .au-tag.t3 { left: 54%; bottom: -4px; transform: rotate(-4deg) skewX(-8deg); background: #fff; color: var(--ink); }
+    .au-foot { display: flex; gap: 18px; flex-wrap: wrap; color: rgba(255,255,255,.6); font-size: 13px; }
+    .au-foot span { display: inline-flex; align-items: center; gap: 6px; }
+    .au-foot i { color: var(--tap-pink); font-size: 16px; }
+
+    .auth-form { background: var(--bg); }
+    .auth-box { background: #fff; border: 1px solid var(--line); border-radius: 28px; padding: 36px; box-shadow: var(--shadow); }
+    .auth-box h2 { font-style: italic; text-transform: uppercase; font-stretch: 112%; font-size: 28px; line-height: 1.05; }
+    .auth-box h2 .pk { white-space: nowrap; }
+    .auth-box .au-sub { color: var(--muted); margin-top: 8px; }
+    .au-form { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
+    .au-nopw { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: var(--muted); }
+    .au-nopw i { color: var(--green); font-size: 16px; }
+    .sso .btn { height: 50px; }
+    .sso .btn svg { flex: none; }
+    .au-alt { text-align: center; margin-top: 22px; font-size: 14.5px; }
+    .au-terms { text-align: center; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+    .au-terms a { text-decoration: underline; color: var(--text); }
+    .au-demo { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line); font-size: 13px; }
+    .au-demo a { color: var(--muted); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .au-demo a:hover { color: var(--pink); }
+    @media (max-width: 900px) {
+      .au-burst::after { display: none; }
+      .auth-art { gap: 22px; padding-top: 24px; }
+      .au-collage { height: 240px; max-width: 460px; }
+      .auth-art::before { width: 300px; height: 200px; }
+    }
+    @media (max-width: 680px) {
+      .au-top .logo img { height: 42px; }
+      .auth-art h1 { font-size: 36px; }
+      .auth-art p.au-lead { font-size: 15.5px; }
+      .au-collage { height: 200px; }
+      .au-ph { border-width: 4px; border-radius: 16px; }
+      .au-tag { font-size: 15px; padding: 4px 10px 2px; }
+      .au-tag.t1 { bottom: 34px; }
+      .au-tag.t2 { bottom: 18px; left: 30%; }
+      .au-tag.t3 { bottom: -6px; left: 50%; }
+      .au-foot { display: none; }
+      .jn-pics { display: none; }
+      .jn-ben small { display: none; }
+      .jn-ben div { padding: 10px 12px; }
+      .auth-form { padding: 20px 14px 36px; }
+      .auth-box { padding: 24px 18px; border-radius: 22px; }
+      .auth-box h2 { font-size: 26px; }
+    }
+    /* join only (.jn-) */
+    .jn-ben { display: grid; gap: 10px; max-width: 520px; }
+    .jn-ben div { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+    .jn-ben i { width: 42px; height: 42px; border-radius: 12px; background: var(--tap-pink); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; flex: none; }
+    .jn-ben b { display: block; color: #fff; font-family: var(--f-display); font-style: italic; text-transform: uppercase; font-size: 16px; letter-spacing: .01em; }
+    .jn-ben small { color: rgba(255,255,255,.65); font-size: 13px; }
+    .jn-pics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; max-width: 520px; }
+    .jn-pics img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; border: 4px solid #fff; box-shadow: 0 16px 30px -14px rgba(0,0,0,.7); }
+    .jn-pics img:nth-child(odd) { rotate: -4deg; } .jn-pics img:nth-child(even) { rotate: 3deg; translate: 0 8px; }
+    .jn-faces { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,.75); font-size: 13.5px; }
+    .jn-faces .st { display: flex; }
+    .jn-faces img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--ink); margin-left: -10px; }
+    .jn-faces img:first-child { margin-left: 0; }
+    .jn-faces b { color: #fff; }
+    .jn-as { margin-top: 24px; }
+    .jn-as .lbl { display: block; margin-bottom: 10px; font-size: 15px; font-family: var(--f-display); font-weight: 800; }
+    .jn-opts { display: grid; gap: 10px; }
+    .jn-opts .opt { padding-right: 52px; }
+    .jn-opts .opt.opt-sm { align-items: flex-start; }
+    .jn-opts .opt > i { width: 44px; height: 44px; border-radius: 12px; background: var(--pink-50); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; flex: none; }
+    .jn-opts .opt.is-on > i { background: var(--pink); color: #fff; }
+    .jn-opts .opt b { font-family: var(--f-display); font-size: 16px; display: block; }
+    .jn-opts .opt span { display: block; margin-top: 2px; line-height: 1.4; }
+    .jn-opts .opt::after { top: 50%; margin-top: -11px; }
+  </style>
+</head>
+<body>
+<div class="auth">
+
+  <section class="auth-art">
+    <div class="au-top">
+      <a class="logo" href="../index.html" aria-label="Social Tap: all screens"><img src="../../img/logo-light.svg" alt="Social Tap"></a>
+      <a class="au-back" href="../../index.html"><i class="ph-bold ph-arrow-left"></i>Back to website</a>
+    </div>
+    <div>
+      <span class="label-tag pink">Free to join</span>
+      <h1>Join <span class="pk au-burst">Social Tap.</span></h1>
+      <p class="au-lead">Tell us how you'd like to use Social Tap, then create your account in seconds.</p>
+    </div>
+    <div class="jn-ben">
+      <div><i class="ph-duotone ph-users-three"></i><span><b>Reach real people</b><small>Everyday people who already love what you do.</small></span></div>
+      <div><i class="ph-duotone ph-heart"></i><span><b>Support local brands</b><small>Back the businesses on your doorstep.</small></span></div>
+      <div><i class="ph-duotone ph-gift"></i><span><b>Earn rewards for real impact</b><small>Cash, products and experiences for sharing.</small></span></div>
+    </div>
+    <div class="jn-pics" aria-hidden="true"><img src="../../img/post2.jpg" alt=""><img src="../../img/hp2-hijab.jpg" alt=""><img src="../../img/feed1.jpg" alt=""><img src="../../img/post6.jpg" alt=""></div>
+    <div class="jn-faces"><span class="st"><img src="../../img/hp2-blonde.jpg" alt=""><img src="../../img/p4.jpg" alt=""><img src="../../img/hp2-main.jpg" alt=""><img src="../../img/p8.jpg" alt=""></span><span><b>2,400+ people</b> in Manchester joined this month</span></div>
+  </section>
+
+  <section class="auth-form">
+    <div class="auth-box">
+      <h2>Create your <span class="pk">account</span></h2>
+      <p class="au-sub">It's free, and there's no password to remember.</p>
+
+      <div class="jn-as">
+        <span class="lbl">I'm joining as</span>
+        <div class="jn-opts" data-single role="radiogroup" aria-label="I'm joining as">
+          <div class="opt opt-sm is-on" data-go="brand" role="radio" tabindex="0"><i class="ph-duotone ph-storefront"></i><div><b>Brand</b><span>Promote your business through real people and authentic content.</span></div></div>
+          <div class="opt opt-sm" data-go="creator" role="radio" tabindex="0"><i class="ph-duotone ph-users-three"></i><div><b>Community</b><span>Support brands, share content and earn rewards.</span></div></div>
+          <div class="opt opt-sm" data-go="brand" role="radio" tabindex="0"><i class="ph-duotone ph-stack"></i><div><b>Both</b><span>Promote your business and also support brands, share content and earn rewards.</span></div></div>
+        </div>
+      </div>
+
+      <form class="au-form" id="jn-form">
+        <div class="field">
+          <label for="jn-mail">Email address</label>
+          <div class="input-ic"><i class="ph-duotone ph-envelope-simple"></i><input class="input" id="jn-mail" type="email" placeholder="Enter your email address" autocomplete="email"></div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">Continue with email <i class="ph-bold ph-arrow-right"></i></button>
+      </form>
+      <div class="or">or sign up with</div>
+      <div class="sso">
+        <button class="btn btn-ghost" type="button" data-sso><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+        <button class="btn btn-ghost" type="button" data-sso><i class="ph-fill ph-apple-logo"></i>Continue with Apple</button>
+        <button class="btn btn-ghost" type="button" data-sso><i class="ph-fill ph-facebook-logo c-fb"></i>Continue with Facebook</button>
+      </div>
+      <p class="au-alt">Already have an account? <a class="link" href="../login/">Log in</a></p>
+      <p class="au-terms">By continuing, you agree to our <a href="../../index.html" data-toast="Terms of Use open on the live site">Terms of Use</a> and <a href="../../index.html" data-toast="Privacy Policy opens on the live site">Privacy Policy</a>.</p>
+    </div>
+  </section>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+  // website "Join Free" buttons open join.html?as=community: preselect Community
+  if (new URLSearchParams(location.search).get('as') === 'community') {
+    document.querySelectorAll('.jn-opts .opt').forEach(o => o.classList.toggle('is-on', o.querySelector('b').textContent === 'Community'));
+  }
+</script>
+<script>
+  (function () {
+    function next() {
+      var on = document.querySelector('.jn-opts .opt.is-on');
+      location.href = (on && on.dataset.go === 'creator') ? '../creator/signup/' : '../brand/signup/';
+    }
+    document.getElementById('jn-form').addEventListener('submit', function (e) { e.preventDefault(); next(); });
+    document.querySelectorAll('[data-sso]').forEach(function (b) { b.addEventListener('click', next); });
+    document.querySelectorAll('.jn-opts .opt').forEach(function (o) {
+      o.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.click(); } });
+    });
+  })();
+</script>
+</body>
+</html>
