@@ -32,10 +32,9 @@
     if (!side || !window.gsap) return null;
     const q = sel => side.querySelectorAll(sel);
     return gsap.timeline({ delay: at, defaults: { ease: 'power3.out', overwrite: 'auto' } })
-      .fromTo(q('.hc-bg'), { opacity: 0 }, { opacity: 1, duration: .5 })
-      .fromTo(q('.hc-main'), { scale: .94, opacity: 0 }, { scale: 1, opacity: 1, duration: .8 }, '<.05')
-      .fromTo(q('.hc-mini'), { scale: 0, rotate: -8 }, { scale: 1, rotate: 0, duration: .55, stagger: .12, ease: 'back.out(2)' }, '-=.45')
-      .fromTo(q('.hc-pin'), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .1 }, '-=.4');
+      .fromTo(q('.hero-photo'), { scale: .94, opacity: 0 }, { scale: 1, opacity: 1, duration: .8 })
+      .fromTo(q('.hero-mini'), { scale: 0 }, { scale: 1, duration: .5, stagger: .1, ease: 'back.out(2)' }, '-=.5')
+      .fromTo(q('.float-tag'), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .5, stagger: .1 }, '-=.4');
   }
   // quiet: switch without the swap animation (used on page load, where the hero entrance animates everything)
   function setMode(mode, quiet) {
@@ -791,6 +790,6 @@
       .from('.hero-card', { y: 30, opacity: 0, duration: .6 }, 1)
       ;
     popHero(0.2);
-    $$('.hero-visual--live .hc-tag').forEach((t, i) => gsap.to(t, { y: i % 2 ? 6 : -6, duration: 2.6 + (i % 4) * .3, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 2.4 }));
+    $$('.hero-visual--duo .float-tag').forEach((t, i) => gsap.to(t, { y: i % 2 ? 8 : -8, duration: 2.6 + (i % 4) * .3, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 2.4 }));
   }
 })();
