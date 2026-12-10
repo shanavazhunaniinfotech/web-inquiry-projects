@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Training · Creator dashboard · Social Tap</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../../img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="../assets/app.css" />
+  <style>
+    [hidden] { display: none !important; }
+    .tr-cont { position: relative; overflow: hidden; background: var(--ink); color: #fff; border: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: center; padding: 26px; }
+    .tr-cont::after { content: ""; position: absolute; right: -50px; top: -50px; width: 180px; height: 180px; background: var(--pink); opacity: .35; transform: rotate(35deg); border-radius: 34px; pointer-events: none; }
+    .tr-cont > * { position: relative; z-index: 1; }
+    .tr-cont h2 { color: #fff; font-size: clamp(22px, 2.4vw, 28px); font-weight: 900; font-style: italic; text-transform: uppercase; font-stretch: 112%; margin-top: 10px; }
+    .tr-cont p { color: rgba(255,255,255,.72); font-size: 14.5px; margin-top: 6px; }
+    .tr-cont .bar { background: rgba(255,255,255,.16); margin-top: 16px; max-width: 520px; }
+    .tr-cont .tr-ic { width: 96px; height: 96px; border-radius: 26px; font-size: 48px; }
+    .tr-cont .meta { color: rgba(255,255,255,.72); }
+    .tr-cont .meta i { color: var(--tap-pink); }
+    .tr-next { display: flex; gap: 10px; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+    .tr-next small { color: rgba(255,255,255,.72); font-size: 13px; }
+    .tr-ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; flex: none; }
+    .tr-course { display: flex; flex-direction: column; gap: 10px; transition: transform .2s, box-shadow .2s; }
+    .tr-course:hover { transform: translateY(-3px); box-shadow: 0 18px 34px -20px rgba(14,14,18,.4); }
+    .tr-course h3 { font-size: 18px; font-weight: 800; margin-top: 4px; }
+    .tr-course > p { color: var(--muted); font-size: 14px; flex: 1; }
+    .tr-top { display: flex; align-items: center; gap: 10px; }
+    .tr-cat { font-family: var(--f-label); font-size: 15px; letter-spacing: .05em; color: var(--ink); background: var(--tap-pink); padding: 2px 8px 0; transform: skewX(-8deg); }
+    .tr-fav { margin-left: auto; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; color: var(--muted); font-size: 16px; }
+    .tr-fav.pk { color: var(--pink); border-color: var(--pink-100); background: var(--pink-50); }
+    .tr-prog { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); margin-top: 2px; }
+    .tr-badges { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+    .tr-badge { text-align: center; padding: 16px 8px; border-radius: 16px; background: #FBF9FB; border: 1px solid var(--line); }
+    .tr-badge span { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; background: #EFEAEF; color: #B5AEB5; }
+    .tr-badge b { display: block; color: var(--ink); font-size: 13.5px; line-height: 1.25; }
+    .tr-badge small { font-size: 12px; color: var(--muted); }
+    .tr-badge.is-on { background: var(--pink-50); border-color: var(--pink-100); }
+    .tr-badge.is-on span { background: var(--pink); color: #fff; box-shadow: var(--shadow-pink); }
+    .tr-badge.is-on small { color: var(--pink); font-weight: 600; }
+    .tr-web { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .tr-web .ic { width: 52px; height: 52px; border-radius: 16px; background: #fff; color: var(--pink); display: grid; place-items: center; font-size: 26px; flex: none; }
+    .tr-modal-h { font-size: 24px; font-weight: 900; font-style: italic; text-transform: uppercase; font-stretch: 112%; }
+    .tr-lessons { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 8px; }
+    .tr-lessons li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; }
+    .tr-lessons .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #F1EEF1; font-size: 12.5px; font-weight: 700; color: var(--muted); flex: none; }
+    .tr-lessons li.done .n { background: var(--green); color: #fff; }
+    .tr-lessons li.now { border-color: var(--pink); background: var(--pink-50); }
+    .tr-lessons li.now .n { background: var(--pink); color: #fff; }
+    .tr-lessons li small { margin-left: auto; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+    .tr-mhead { display: flex; gap: 14px; align-items: center; margin-top: 4px; }
+    @media (max-width: 1100px) { .tr-badges { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 680px) {
+      .tr-cont { grid-template-columns: minmax(0, 1fr); padding: 20px; gap: 14px; }
+      .tr-cont .tr-ic { width: 64px; height: 64px; font-size: 32px; border-radius: 18px; }
+      .tr-next .btn { width: 100%; }
+      .tr-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body data-role="creator" data-page="training">
+<main class="content">
+
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Training</span>
+      <h1 class="mt-8">Learn it. Apply it. <span class="pk">Grow.</span></h1>
+      <p>Short, friendly lessons to help you share with confidence, create great content, get matched with brands and get paid.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="../../training/index.html"><i class="ph-bold ph-arrow-square-out"></i>View on the website</a>
+      <button class="btn btn-primary" data-course="1"><i class="ph-bold ph-play"></i>Continue learning</button>
+    </div>
+  </div>
+
+  <section class="grid g-4">
+    <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-graduation-cap"></i></div><div><div class="stat-label">Free courses for you</div><div class="stat-val">14</div><div class="stat-foot">55 bite-size lessons</div></div></div>
+    <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-clock"></i></div><div><div class="stat-label">Minutes per lesson</div><div class="stat-val">5–10</div><div class="stat-foot">Learn at your own pace</div></div></div>
+    <div class="stat"><div class="stat-ic green"><i class="ph-duotone ph-check-circle"></i></div><div><div class="stat-label">Courses completed</div><div class="stat-val">2</div><div class="stat-foot">2 in progress</div></div></div>
+    <div class="stat"><div class="stat-ic amber"><i class="ph-duotone ph-medal"></i></div><div><div class="stat-label">Badges earned</div><div class="stat-val">2 of 6</div><div class="stat-foot">Shown on your profile</div></div></div>
+  </section>
+
+  <section class="grid g-main" style="align-items:start">
+    <div class="card tr-cont">
+      <span class="tr-ic" style="background:#FFF0E3;color:#FF7A1A"><i class="ph-duotone ph-camera"></i></span>
+      <div>
+        <span class="label-tag pink">Continue learning</span>
+        <h2>Create content brands love</h2>
+        <p>Simple tips for great photos, short videos and honest reviews on your phone.</p>
+        <div class="bar"><span style="--w:50%"></span></div>
+        <div class="meta mt-8"><span><i class="ph-bold ph-list-numbers"></i>3 of 6 lessons done</span><span><i class="ph-bold ph-clock"></i>About 18 min left</span></div>
+        <div class="tr-next"><button class="btn btn-primary" data-course="1"><i class="ph-bold ph-play"></i>Continue: lesson 4</button><small>Next up: Writing honest reviews</small></div>
+      </div>
+    </div>
+    <div class="stack" style="gap:20px">
+      <div class="card">
+        <div class="card-head"><div><h2><i class="ph-duotone ph-path"></i>First share track</h2><p>For new community members · 1h 10m</p></div><span class="badge b-pink no-dot">2 of 3 done</span></div>
+        <div class="tl-list"><div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-check"></i></span><div><b>Social Tap 101 for our community</b><small>20 min · Completed</small></div><button class="link" style="border:0;background:none" data-course="0">Review</button></div><div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-check"></i></span><div><b>Honest reviews and #ad rules</b><small>15 min · Completed</small></div><button class="link" style="border:0;background:none" data-course="5">Review</button></div><div class="tl-item now"><span class="tl-dot"><i class="ph-fill ph-play"></i></span><div><b>Create content brands love</b><small>35 min · In progress</small></div><button class="link" style="border:0;background:none" data-course="1">Continue</button></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h2><i class="ph-duotone ph-path"></i>Creator track</h2><p>For people who want to make more content · 1h 40m</p></div><span class="badge b-pink no-dot">0 of 3 done</span></div>
+        <div class="tl-list"><div class="tl-item now"><span class="tl-dot"><i class="ph-fill ph-play"></i></span><div><b>Filming natural UGC videos</b><small>45 min · In progress</small></div><button class="link" style="border:0;background:none" data-course="4">Continue</button></div><div class="tl-item "><span class="tl-dot"></span><div><b>Grow your reach</b><small>30 min · Up next</small></div><button class="link" style="border:0;background:none" data-course="2">Start</button></div><div class="tl-item "><span class="tl-dot"></span><div><b>Get paid and build your profile</b><small>25 min · Up next</small></div><button class="link" style="border:0;background:none" data-course="3">Start</button></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack" style="gap:16px">
+    <div class="row-between wrap">
+      <div><h2 style="font-size:22px;font-weight:900;font-style:italic;text-transform:uppercase;font-stretch:112%">Courses for our community</h2><p class="muted small mt-8">The same free courses as on our website, with your progress saved.</p></div>
+      <label class="search" style="flex:0 1 320px"><i class="ph-bold ph-magnifying-glass"></i><input type="search" placeholder="Search courses…" aria-label="Search courses" data-search></label>
+    </div>
+    <div class="pills" data-tabs="cat" data-filter=".tr-grid > *">
+      <button class="tab is-active" data-tab="all">All <span class="n">14</span></button><button class="tab" data-tab="progress"><i class="ph-bold ph-play"></i>In progress <span class="n">2</span></button><button class="tab" data-tab="done"><i class="ph-bold ph-check"></i>Completed <span class="n">2</span></button><button class="tab" data-tab="get-started">Get started</button><button class="tab" data-tab="content">Content</button><button class="tab" data-tab="growth">Growth</button><button class="tab" data-tab="earn">Earn</button><button class="tab" data-tab="video">Video</button><button class="tab" data-tab="essential">Essential</button>
+    </div>
+    <div class="grid g-3 tr-grid">
+      <article class="card tr-course" data-cat="get-started done">
+        <div class="tr-top"><span class="tr-ic" style="background:var(--pink-50);color:var(--pink)"><i class="ph-duotone ph-hand-waving"></i></span><span class="tr-cat">Get started</span><button class="tr-fav" aria-label="Save Social Tap 101 for our community" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Social Tap 101 for our community</h3>
+        <p>Set up your profile, connect your socials and make your first share.</p>
+        <div class="meta"><span><i class="ph-fill ph-graduation-cap"></i>Course</span><span><i class="ph-bold ph-list-numbers"></i>4 lessons</span><span><i class="ph-bold ph-clock"></i>20 min</span></div>
+        <div class="tr-prog"><div class="bar thin green"><span style="--w:100%"></span></div><span class="badge b-green">Completed</span></div>
+        <button class="btn btn-sm btn-ghost btn-block" data-course="0"><i class="ph-bold ph-arrow-counter-clockwise"></i>Review</button>
+      </article>
+      <article class="card tr-course" data-cat="content progress">
+        <div class="tr-top"><span class="tr-ic" style="background:#FFF0E3;color:#FF7A1A"><i class="ph-duotone ph-camera"></i></span><span class="tr-cat">Content</span><button class="tr-fav" aria-label="Save Create content brands love" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Create content brands love</h3>
+        <p>Simple tips for great photos, short videos and honest reviews on your phone.</p>
+        <div class="meta"><span><i class="ph-fill ph-graduation-cap"></i>Course</span><span><i class="ph-bold ph-list-numbers"></i>6 lessons</span><span><i class="ph-bold ph-clock"></i>35 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:50%"></span></div><span class="small muted">3 of 6 lessons · 50%</span></div>
+        <button class="btn btn-sm btn-primary btn-block" data-course="1"><i class="ph-bold ph-play"></i>Continue</button>
+      </article>
+      <article class="card tr-course" data-cat="growth new">
+        <div class="tr-top"><span class="tr-ic" style="background:var(--blue-50);color:var(--blue)"><i class="ph-duotone ph-trend-up"></i></span><span class="tr-cat">Growth</span><button class="tr-fav" aria-label="Save Grow your reach" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Grow your reach</h3>
+        <p>Engage your friends, family and followers and build trust over time.</p>
+        <div class="meta"><span><i class="ph-fill ph-graduation-cap"></i>Course</span><span><i class="ph-bold ph-list-numbers"></i>5 lessons</span><span><i class="ph-bold ph-clock"></i>30 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:0%"></span></div><span class="small muted">Not started</span></div>
+        <button class="btn btn-sm btn-soft btn-block" data-course="2"><i class="ph-bold ph-arrow-right"></i>Start course</button>
+      </article>
+      <article class="card tr-course" data-cat="earn new">
+        <div class="tr-top"><span class="tr-ic" style="background:var(--green-50);color:var(--green)"><i class="ph-duotone ph-coins"></i></span><span class="tr-cat">Earn</span><button class="tr-fav" aria-label="Save Get paid and build your profile" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Get paid and build your profile</h3>
+        <p>Pricing your posts and earning badges that unlock better rewards.</p>
+        <div class="meta"><span><i class="ph-fill ph-graduation-cap"></i>Course</span><span><i class="ph-bold ph-list-numbers"></i>4 lessons</span><span><i class="ph-bold ph-clock"></i>25 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:0%"></span></div><span class="small muted">Not started</span></div>
+        <button class="btn btn-sm btn-soft btn-block" data-course="3"><i class="ph-bold ph-arrow-right"></i>Start course</button>
+      </article>
+      <article class="card tr-course" data-cat="video progress">
+        <div class="tr-top"><span class="tr-ic" style="background:var(--purple-50);color:var(--purple)"><i class="ph-duotone ph-video-camera"></i></span><span class="tr-cat">Video</span><button class="tr-fav" aria-label="Save Filming natural UGC videos" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Filming natural UGC videos</h3>
+        <p>Hooks, talking to camera and short edits.</p>
+        <div class="meta"><span><i class="ph-fill ph-play-circle"></i>Video</span><span><i class="ph-bold ph-list-numbers"></i>7 lessons</span><span><i class="ph-bold ph-clock"></i>45 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:29%"></span></div><span class="small muted">2 of 7 lessons · 29%</span></div>
+        <button class="btn btn-sm btn-primary btn-block" data-course="4"><i class="ph-bold ph-play"></i>Continue</button>
+      </article>
+      <article class="card tr-course" data-cat="essential done">
+        <div class="tr-top"><span class="tr-ic" style="background:#FFF6D6;color:#C98F00"><i class="ph-duotone ph-scales"></i></span><span class="tr-cat">Essential</span><button class="tr-fav" aria-label="Save Honest reviews and #ad rules" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Honest reviews and #ad rules</h3>
+        <p>Stay trusted and follow UK advertising rules.</p>
+        <div class="meta"><span><i class="ph-fill ph-play-circle"></i>Video</span><span><i class="ph-bold ph-list-numbers"></i>3 lessons</span><span><i class="ph-bold ph-clock"></i>15 min</span></div>
+        <div class="tr-prog"><div class="bar thin green"><span style="--w:100%"></span></div><span class="badge b-green">Completed</span></div>
+        <button class="btn btn-sm btn-ghost btn-block" data-course="5"><i class="ph-bold ph-arrow-counter-clockwise"></i>Review</button>
+      </article>
+      <article class="card tr-course" data-cat="get-started new">
+        <div class="tr-top"><span class="tr-ic" style="background:var(--pink-50);color:var(--pink)"><i class="ph-duotone ph-lightning"></i></span><span class="tr-cat">Get started</span><button class="tr-fav" aria-label="Save Your first share in 10 minutes" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Your first share in 10 minutes</h3>
+        <p>Pick a brand you love and post your first share today.</p>
+        <div class="meta"><span><i class="ph-fill ph-play-circle"></i>Video</span><span><i class="ph-bold ph-list-numbers"></i>2 lessons</span><span><i class="ph-bold ph-clock"></i>10 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:0%"></span></div><span class="small muted">Not started</span></div>
+        <button class="btn btn-sm btn-soft btn-block" data-course="6"><i class="ph-bold ph-arrow-right"></i>Watch now</button>
+      </article>
+      <article class="card tr-course" data-cat="content new">
+        <div class="tr-top"><span class="tr-ic" style="background:#FFF0E3;color:#FF7A1A"><i class="ph-duotone ph-aperture"></i></span><span class="tr-cat">Content</span><button class="tr-fav" aria-label="Save Phone photography basics" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Phone photography basics</h3>
+        <p>Light, angles and simple edits for scroll-stopping photos.</p>
+        <div class="meta"><span><i class="ph-fill ph-graduation-cap"></i>Course</span><span><i class="ph-bold ph-list-numbers"></i>4 lessons</span><span><i class="ph-bold ph-clock"></i>20 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:0%"></span></div><span class="small muted">Not started</span></div>
+        <button class="btn btn-sm btn-soft btn-block" data-course="7"><i class="ph-bold ph-arrow-right"></i>Start course</button>
+      </article>
+      <article class="card tr-course" data-cat="content new">
+        <div class="tr-top"><span class="tr-ic" style="background:#FFF0E3;color:#FF7A1A"><i class="ph-duotone ph-text-aa"></i></span><span class="tr-cat">Content</span><button class="tr-fav" aria-label="Save Writing captions people read" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Writing captions people read</h3>
+        <p>Short, honest captions that sound like you.</p>
+        <div class="meta"><span><i class="ph-fill ph-play-circle"></i>Video</span><span><i class="ph-bold ph-list-numbers"></i>3 lessons</span><span><i class="ph-bold ph-clock"></i>15 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:0%"></span></div><span class="small muted">Not started</span></div>
+        <button class="btn btn-sm btn-soft btn-block" data-course="8"><i class="ph-bold ph-arrow-right"></i>Watch now</button>
+      </article>
+      <article class="card tr-course" data-cat="video new">
+        <div class="tr-top"><span class="tr-ic" style="background:var(--purple-50);color:var(--purple)"><i class="ph-duotone ph-film-strip"></i></span><span class="tr-cat">Video</span><button class="tr-fav" aria-label="Save Editing short videos on your phone" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Editing short videos on your phone</h3>
+        <p>Cut, add captions and music in free apps.</p>
+        <div class="meta"><span><i class="ph-fill ph-play-circle"></i>Video</span><span><i class="ph-bold ph-list-numbers"></i>5 lessons</span><span><i class="ph-bold ph-clock"></i>30 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:0%"></span></div><span class="small muted">Not started</span></div>
+        <button class="btn btn-sm btn-soft btn-block" data-course="9"><i class="ph-bold ph-arrow-right"></i>Watch now</button>
+      </article>
+      <article class="card tr-course" data-cat="growth new">
+        <div class="tr-top"><span class="tr-ic" style="background:var(--blue-50);color:var(--blue)"><i class="ph-duotone ph-handshake"></i></span><span class="tr-cat">Growth</span><button class="tr-fav" aria-label="Save Building trust with your followers" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Building trust with your followers</h3>
+        <p>Recommend with confidence and keep your audience loyal.</p>
+        <div class="meta"><span><i class="ph-fill ph-play-circle"></i>Video</span><span><i class="ph-bold ph-list-numbers"></i>3 lessons</span><span><i class="ph-bold ph-clock"></i>20 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:0%"></span></div><span class="small muted">Not started</span></div>
+        <button class="btn btn-sm btn-soft btn-block" data-course="10"><i class="ph-bold ph-arrow-right"></i>Watch now</button>
+      </article>
+      <article class="card tr-course" data-cat="earn new">
+        <div class="tr-top"><span class="tr-ic" style="background:var(--green-50);color:var(--green)"><i class="ph-duotone ph-tag"></i></span><span class="tr-cat">Earn</span><button class="tr-fav" aria-label="Save Pricing your posts fairly" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Pricing your posts fairly</h3>
+        <p>Work out a price that is fair for you and for brands.</p>
+        <div class="meta"><span><i class="ph-fill ph-play-circle"></i>Video</span><span><i class="ph-bold ph-list-numbers"></i>3 lessons</span><span><i class="ph-bold ph-clock"></i>15 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:0%"></span></div><span class="small muted">Not started</span></div>
+        <button class="btn btn-sm btn-soft btn-block" data-course="11"><i class="ph-bold ph-arrow-right"></i>Watch now</button>
+      </article>
+      <article class="card tr-course" data-cat="earn new">
+        <div class="tr-top"><span class="tr-ic" style="background:var(--green-50);color:var(--green)"><i class="ph-duotone ph-medal"></i></span><span class="tr-cat">Earn</span><button class="tr-fav" aria-label="Save Earning badges and perks" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Earning badges and perks</h3>
+        <p>How badges work and the rewards they unlock.</p>
+        <div class="meta"><span><i class="ph-fill ph-play-circle"></i>Video</span><span><i class="ph-bold ph-list-numbers"></i>3 lessons</span><span><i class="ph-bold ph-clock"></i>15 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:0%"></span></div><span class="small muted">Not started</span></div>
+        <button class="btn btn-sm btn-soft btn-block" data-course="12"><i class="ph-bold ph-arrow-right"></i>Watch now</button>
+      </article>
+      <article class="card tr-course" data-cat="essential new">
+        <div class="tr-top"><span class="tr-ic" style="background:#FFF6D6;color:#C98F00"><i class="ph-duotone ph-shield-check"></i></span><span class="tr-cat">Essential</span><button class="tr-fav" aria-label="Save Staying safe online" data-like><i class="ph-bold ph-heart"></i></button></div>
+        <h3>Staying safe online</h3>
+        <p>Protect your accounts, your privacy and your payments.</p>
+        <div class="meta"><span><i class="ph-fill ph-play-circle"></i>Video</span><span><i class="ph-bold ph-list-numbers"></i>3 lessons</span><span><i class="ph-bold ph-clock"></i>15 min</span></div>
+        <div class="tr-prog"><div class="bar thin"><span style="--w:0%"></span></div><span class="small muted">Not started</span></div>
+        <button class="btn btn-sm btn-soft btn-block" data-course="13"><i class="ph-bold ph-arrow-right"></i>Watch now</button>
+      </article>
+    </div>
+    <div class="note" data-empty hidden><i class="ph-duotone ph-magnifying-glass"></i>No courses found. Try another word or category.</div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2><i class="ph-duotone ph-medal"></i>Earn badges</h2><p>Complete courses to earn a Social Tap badge on your profile. Brands see your badges, and members with badges unlock better rewards.</p></div><a class="link" href="profile.html">See on my profile <i class="ph-bold ph-arrow-right"></i></a></div>
+    <div class="tr-badges"><div class="tr-badge is-on"><span><i class="ph-fill ph-flag-banner"></i></span><b>Getting Started</b><small>Earned</small></div><div class="tr-badge"><span><i class="ph-duotone ph-camera"></i></span><b>Content Creator</b><small>Locked</small></div><div class="tr-badge"><span><i class="ph-duotone ph-megaphone-simple"></i></span><b>Rising Voice</b><small>Locked</small></div><div class="tr-badge is-on"><span><i class="ph-fill ph-handshake"></i></span><b>Trusted Sharer</b><small>Earned</small></div><div class="tr-badge"><span><i class="ph-duotone ph-chart-line-up"></i></span><b>Results Pro</b><small>Locked</small></div><div class="tr-badge"><span><i class="ph-duotone ph-crown"></i></span><b>Community Champion</b><small>Locked</small></div></div>
+  </section>
+
+  <section class="card card-soft tr-web">
+    <span class="ic"><i class="ph-duotone ph-chat-circle-text"></i></span>
+    <div style="flex:1;min-width:220px"><h2 style="font-size:19px;font-weight:800">Got a course idea?</h2><p class="small mt-8">Want a course on something specific, like filming food or pricing? Tell us and we'll build it.</p></div>
+    <div class="row wrap"><button class="btn btn-ghost" data-toast="Thanks! Your idea has been sent to our team."><i class="ph-bold ph-lightbulb"></i>Suggest a course</button><a class="btn btn-dark" href="../../training/index.html"><i class="ph-bold ph-globe"></i>View on the website</a></div>
+  </section>
+
+</main>
+
+<div class="modal" id="m-course" role="dialog" aria-modal="true" aria-labelledby="m-course-h">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <div class="tr-mhead"><span class="tr-ic" data-m-ic></span><span class="tr-cat" data-m-cat></span></div>
+    <h2 class="tr-modal-h mt-12" id="m-course-h" data-m-title></h2>
+    <p class="muted mt-8" data-m-desc></p>
+    <div class="meta mt-12" data-m-meta></div>
+    <ol class="tr-lessons" data-m-list></ol>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Close</button><button class="btn btn-primary" data-close data-m-go><i class="ph-bold ph-play"></i>Start</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+  (function () {
+    const C = [{"t": "Social Tap 101 for our community", "d": "Set up your profile, connect your socials and make your first share.", "c": "Get started", "ty": "Course", "m": 20, "l": ["How Social Tap works", "Setting up your profile", "Connecting your socials", "Making your first share"], "done": 4, "ic": "hand-waving", "bg": "var(--pink-50)", "fg": "var(--pink)"}, {"t": "Create content brands love", "d": "Simple tips for great photos, short videos and honest reviews on your phone.", "c": "Content", "ty": "Course", "m": 35, "l": ["What brands are looking for", "Great photos on your phone", "Short videos that feel real", "Writing honest reviews", "Showing the product well", "Sending your content"], "done": 3, "ic": "camera", "bg": "#FFF0E3", "fg": "#FF7A1A"}, {"t": "Grow your reach", "d": "Engage your friends, family and followers and build trust over time.", "c": "Growth", "ty": "Course", "m": 30, "l": ["Who sees your posts", "Posting at the right time", "Talking with your followers", "Working with local groups", "Keeping it consistent"], "done": 0, "ic": "trend-up", "bg": "var(--blue-50)", "fg": "var(--blue)"}, {"t": "Get paid and build your profile", "d": "Pricing your posts and earning badges that unlock better rewards.", "c": "Earn", "ty": "Course", "m": 25, "l": ["How you get paid", "Protected payments explained", "Building a profile brands trust", "Badges and better rewards"], "done": 0, "ic": "coins", "bg": "var(--green-50)", "fg": "var(--green)"}, {"t": "Filming natural UGC videos", "d": "Hooks, talking to camera and short edits.", "c": "Video", "ty": "Video", "m": 45, "l": ["Hooks in the first 2 seconds", "Talking to camera", "Lighting and sound", "Filming the product", "B-roll that helps", "Short edits", "Sending your video"], "done": 2, "ic": "video-camera", "bg": "var(--purple-50)", "fg": "var(--purple)"}, {"t": "Honest reviews and #ad rules", "d": "Stay trusted and follow UK advertising rules.", "c": "Essential", "ty": "Video", "m": 15, "l": ["Why honesty wins", "When to use #ad", "Gifts, discounts and payments"], "done": 3, "ic": "scales", "bg": "#FFF6D6", "fg": "#C98F00"}, {"t": "Your first share in 10 minutes", "d": "Pick a brand you love and post your first share today.", "c": "Get started", "ty": "Video", "m": 10, "l": ["Pick a brand you love", "Post and tag your first share"], "done": 0, "ic": "lightning", "bg": "var(--pink-50)", "fg": "var(--pink)"}, {"t": "Phone photography basics", "d": "Light, angles and simple edits for scroll-stopping photos.", "c": "Content", "ty": "Course", "m": 20, "l": ["Finding good light", "Angles and framing", "Food and product shots", "Simple edits"], "done": 0, "ic": "aperture", "bg": "#FFF0E3", "fg": "#FF7A1A"}, {"t": "Writing captions people read", "d": "Short, honest captions that sound like you.", "c": "Content", "ty": "Video", "m": 15, "l": ["Start with a hook", "Sound like you", "Calls to action that work"], "done": 0, "ic": "text-aa", "bg": "#FFF0E3", "fg": "#FF7A1A"}, {"t": "Editing short videos on your phone", "d": "Cut, add captions and music in free apps.", "c": "Video", "ty": "Video", "m": 30, "l": ["Picking your best clips", "Cutting to the beat", "Adding captions", "Music and sound", "Exporting for each app"], "done": 0, "ic": "film-strip", "bg": "var(--purple-50)", "fg": "var(--purple)"}, {"t": "Building trust with your followers", "d": "Recommend with confidence and keep your audience loyal.", "c": "Growth", "ty": "Video", "m": 20, "l": ["Only share what you like", "Answering questions", "Keeping your audience loyal"], "done": 0, "ic": "handshake", "bg": "var(--blue-50)", "fg": "var(--blue)"}, {"t": "Pricing your posts fairly", "d": "Work out a price that is fair for you and for brands.", "c": "Earn", "ty": "Video", "m": 15, "l": ["What affects your price", "Working out your rate", "Agreeing a price with brands"], "done": 0, "ic": "tag", "bg": "var(--green-50)", "fg": "var(--green)"}, {"t": "Earning badges and perks", "d": "How badges work and the rewards they unlock.", "c": "Earn", "ty": "Video", "m": 15, "l": ["How badges work", "The six badges", "Perks you can unlock"], "done": 0, "ic": "medal", "bg": "var(--green-50)", "fg": "var(--green)"}, {"t": "Staying safe online", "d": "Protect your accounts, your privacy and your payments.", "c": "Essential", "ty": "Video", "m": 15, "l": ["Securing your accounts", "Protecting your privacy", "Spotting payment scams"], "done": 0, "ic": "shield-check", "bg": "#FFF6D6", "fg": "#C98F00"}];
+    const m = document.getElementById('m-course'), q = s => m.querySelector(s);
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-course]'); if (!b) return;
+      const c = C[+b.dataset.course], n = c.l.length, per = Math.round(c.m / n);
+      q('[data-m-ic]').style.cssText = 'background:' + c.bg + ';color:' + c.fg;
+      q('[data-m-ic]').innerHTML = '<i class="ph-duotone ph-' + c.ic + '"></i>';
+      q('[data-m-cat]').textContent = c.c;
+      q('[data-m-title]').textContent = c.t;
+      q('[data-m-desc]').textContent = c.d;
+      q('[data-m-meta]').innerHTML = '<span><i class="ph-fill ph-' + (c.ty === 'Video' ? 'play-circle' : 'graduation-cap') + '"></i>' + c.ty + '</span><span><i class="ph-bold ph-list-numbers"></i>' + n + ' lessons</span><span><i class="ph-bold ph-clock"></i>' + c.m + ' min</span>' + (c.done ? '<span><i class="ph-bold ph-check-circle"></i>' + c.done + ' of ' + n + ' done</span>' : '');
+      q('[data-m-list]').innerHTML = c.l.map((l, i) => '<li class="' + (i < c.done ? 'done' : (i === c.done ? 'now' : '')) + '"><span class="n">' + (i < c.done ? '✓' : i + 1) + '</span>' + l + '<small>' + (i < c.done ? 'Done' : per + ' min') + '</small></li>').join('');
+      const all = c.done >= n, go = q('[data-m-go]');
+      go.innerHTML = '<i class="ph-bold ph-' + (all ? 'arrow-counter-clockwise' : 'play') + '"></i>' + (all ? 'Review course' : (c.done ? 'Continue: lesson ' + (c.done + 1) : 'Start lesson 1'));
+      go.dataset.toast = all ? 'Opening "' + c.l[0] + '"' : 'Opening lesson ' + (c.done + 1) + ': ' + c.l[c.done];
+      m.classList.add('is-on');
+    });
+    // search within the course grid
+    const s = document.querySelector('[data-search]'), empty = document.querySelector('[data-empty]');
+    s.addEventListener('input', () => {
+      document.querySelector('[data-tabs="cat"] [data-tab="all"]').click();
+      const v = s.value.trim().toLowerCase(); let shown = 0;
+      document.querySelectorAll('.tr-grid > *').forEach(el => { const ok = !v || el.textContent.toLowerCase().includes(v); el.hidden = !ok; shown += ok; });
+      empty.hidden = !!shown;
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Content library · Creator dashboard · Social Tap</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../../img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="../assets/app.css" />
+  <style>
+    [hidden] { display: none !important; }
+    .lb-att { display: grid; grid-template-columns: 220px repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .lb-att-intro { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+    .lb-att-intro i { font-size: 30px; color: var(--pink); }
+    .lb-att-intro h2 { font-size: 20px; font-weight: 800; }
+    .lb-att-item { background: #fff; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--pink-100); }
+    .lb-att-item .lb-top { display: flex; gap: 12px; align-items: flex-start; }
+    .lb-att-item .badge { margin-top: 8px; }
+    .lb-att-item .thumb { width: 64px; aspect-ratio: 1; flex: none; border-radius: 12px; }
+    .lb-att-item .btn { margin-top: auto; }
+    .lb-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .lb-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 14px; }
+    .lb-card .thumb { aspect-ratio: auto; height: 100%; min-height: 170px; }
+    .lb-card .thumb .tl { width: 28px; height: 28px; border-radius: 8px; background: rgba(14,14,18,.7); color: #fff; display: grid; place-items: center; font-size: 15px; }
+    .lb-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .lb-body .row-between .who b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .lb-body .row-between .who { min-width: 0; }
+    .lb-body .acts .btn { padding: 0 8px; }
+    .lb-body h3 { font-size: 16px; font-weight: 800; }
+    .lb-body .spec { font-size: 12.5px; color: var(--muted); }
+    .lb-body .acts { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+    .lb-body .acts .btn { flex: 1; }
+    .lb-audio { background: linear-gradient(135deg, #5B1F8F, #B0267A); display: grid; place-items: center; color: #fff; }
+    .lb-audio i { font-size: 54px; opacity: .9; }
+    .lb-doc { background: var(--purple-50); display: grid; place-items: center; }
+    .lb-doc span { background: #fff; border-radius: 10px; padding: 18px 14px 10px; box-shadow: var(--shadow); text-align: center; }
+    .lb-doc i { font-size: 34px; color: var(--purple); display: block; }
+    .lb-doc b { display: inline-block; margin-top: 6px; font-size: 11px; background: var(--blue); color: #fff; padding: 2px 8px; border-radius: 4px; }
+    .lb-grid.is-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .lb-grid.is-list .lb-card { grid-template-columns: 90px minmax(0, 1fr); }
+    .lb-grid.is-list .lb-card .thumb { min-height: 90px; }
+    .lb-grid.is-list .lb-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; }
+    .lb-grid.is-list .lb-body .acts { margin-top: 0; flex-wrap: nowrap; }
+    .lb-ai { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; flex: 1 1 100%; position: relative; z-index: 1; }
+    .lb-ai button, .lb-ai a { display: flex; gap: 12px; align-items: flex-start; text-align: left; background: rgba(255,255,255,.75); border: 1px solid var(--pink-100); border-radius: 14px; padding: 14px; transition: background .2s; }
+    .lb-ai button:hover, .lb-ai a:hover { background: #fff; }
+    .lb-ai i { font-size: 24px; color: var(--pink); flex: none; }
+    .lb-ai b { display: block; color: var(--ink); font-size: 14.5px; }
+    .lb-ai small { color: var(--muted); font-size: 13px; }
+    @media (max-width: 1280px) {
+      .lb-att { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lb-att-intro { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+      .lb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      .lb-att { grid-template-columns: minmax(0, 1fr); }
+      .lb-grid.is-list .lb-body { grid-template-columns: minmax(0, 1fr); }
+      .lb-ai { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .lb-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .lb-card { grid-template-columns: 110px minmax(0, 1fr); padding: 12px; gap: 12px; }
+      .lb-card .thumb { min-height: 150px; }
+      .lb-tools .select { flex: 1 1 calc(50% - 5px); }
+    }
+  </style>
+</head>
+<body data-role="creator" data-page="library">
+<main class="content">
+
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Content library</span>
+      <h1 class="mt-8">Your <span class="pk">content</span></h1>
+      <p>Manage your content, brand submissions and portfolio in one place.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="studio.html"><i class="ph-bold ph-magic-wand"></i>Creator studio</a>
+      <button class="btn btn-primary" data-open="m-upload"><i class="ph-bold ph-upload-simple"></i>Upload content</button>
+    </div>
+  </div>
+
+  <section class="card card-soft">
+    <div class="lb-att">
+      <div class="lb-att-intro"><i class="ph-duotone ph-warning-circle"></i><div><h2>Needs your attention</h2><p class="muted small">3 items need action</p></div></div>
+      <div class="lb-att-item">
+        <div class="lb-top"><div class="thumb"><img src="../../img/feed6.jpg" alt=""></div><div class="li-main"><b>Grind &amp; Co.</b><small>Seasonal Menu Launch</small><span class="badge b-red mt-8">Changes requested</span></div></div>
+        <button class="btn btn-sm btn-primary" data-open="m-feedback" data-fb="grind">View feedback</button>
+      </div>
+      <div class="lb-att-item">
+        <div class="lb-top"><div class="thumb"><img src="../../img/feed5.jpg" alt=""></div><div class="li-main"><b>Bloom Beauty</b><small>Winter Skincare Range</small><span class="badge b-red mt-8">Changes requested</span></div></div>
+        <button class="btn btn-sm btn-primary" data-open="m-feedback" data-fb="bloom">View feedback</button>
+      </div>
+      <div class="lb-att-item">
+        <div class="lb-top"><div class="thumb"><img src="../../img/feed4.jpg" alt=""></div><div class="li-main"><b>CityFit Gym</b><small>New Year Campaign</small><span class="badge b-purple mt-8">Upcoming submission</span></div></div>
+        <button class="btn btn-sm btn-primary" data-open="m-upload">Submit content</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="stack" style="gap:14px">
+    <div class="row-between wrap">
+      <div class="pills" data-tabs="lb" data-filter=".lb-grid > *" style="min-width:0;flex:1">
+        <button class="tab is-active" data-tab="all">All content <span class="n">24</span></button>
+        <button class="tab" data-tab="uploads">My uploads <span class="n">12</span></button>
+        <button class="tab" data-tab="submissions">Brand submissions <span class="n">6</span></button>
+        <button class="tab" data-tab="portfolio">Portfolio <span class="n">5</span></button>
+        <button class="tab" data-tab="drafts">Drafts <span class="n">1</span></button>
+      </div>
+    </div>
+    <div class="toolbar lb-tools">
+      <label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" placeholder="Search your content…" aria-label="Search your content"></label>
+      <select class="select" aria-label="Brand"><option>All brands</option><option>Grind &amp; Co.</option><option>Bloom Beauty</option><option>CityFit Gym</option><option>Manchester Eats</option></select>
+      <select class="select" aria-label="Campaign"><option>All campaigns</option><option>Seasonal Menu Launch</option><option>Winter Skincare Range</option></select>
+      <select class="select" aria-label="Content type"><option>All types</option><option>Video</option><option>Image</option><option>Audio</option><option>Document</option></select>
+      <select class="select" aria-label="Status"><option>All statuses</option><option>Draft</option><option>Awaiting approval</option><option>Changes requested</option><option>Approved</option><option>Published</option></select>
+      <div class="view-toggle" id="lb-view"><button class="is-on" data-v="grid" aria-label="Grid view"><i class="ph-bold ph-squares-four"></i></button><button data-v="list" aria-label="List view"><i class="ph-bold ph-list"></i></button></div>
+    </div>
+  </div>
+
+  <section class="lb-grid" id="lb-grid">
+    <article class="card lb-card" data-cat="uploads drafts">
+      <div class="thumb"><img src="../../img/feed6.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:28</span></div>
+      <div class="lb-body">
+        <div class="row-between"><div class="who" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#4A2C1D">GRIND<br>&amp; CO.</span><b>Grind &amp; Co.</b></div><button class="dots" data-toast="Options: rename, duplicate, delete" aria-label="More"><i class="ph-bold ph-dots-three"></i></button></div>
+        <div><h3>Seasonal Menu Launch</h3><span class="badge b-amber mt-8"><i class="ph-bold ph-pencil-simple"></i>Draft</span></div>
+        <div class="spec">Instagram Reel · 1080 × 1920</div>
+        <div class="acts"><a class="btn btn-xs btn-ghost" href="studio.html">Edit</a><button class="btn btn-xs btn-primary" data-toast="Submitted to Grind &amp; Co. for approval">Submit</button></div>
+      </div>
+    </article>
+    <article class="card lb-card" data-cat="uploads submissions">
+      <div class="thumb"><img src="../../img/post2.jpg" alt=""><span class="tl"><i class="ph-bold ph-images"></i></span></div>
+      <div class="lb-body">
+        <div class="row-between"><div class="who" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#4A2C1D">GRIND<br>&amp; CO.</span><b>Grind &amp; Co.</b></div><button class="dots" data-toast="Options: rename, duplicate, delete" aria-label="More"><i class="ph-bold ph-dots-three"></i></button></div>
+        <div><h3>Brunch Collection</h3><span class="badge b-blue mt-8">Awaiting brand approval</span></div>
+        <div class="spec">3 images · high resolution</div>
+        <div class="acts"><button class="btn btn-xs btn-ghost" data-toast="Opening Brunch Collection">View</button><button class="btn btn-xs btn-ghost" data-toast="Brunch Collection downloaded">Download</button></div>
+      </div>
+    </article>
+    <article class="card lb-card" data-cat="submissions">
+      <div class="thumb"><img src="../../img/feed5.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:45</span></div>
+      <div class="lb-body">
+        <div class="row-between"><div class="who" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#F06BA8">BLOOM</span><b>Bloom Beauty</b></div><button class="dots" data-toast="Options: rename, duplicate, delete" aria-label="More"><i class="ph-bold ph-dots-three"></i></button></div>
+        <div><h3>Winter Skincare Range</h3><span class="badge b-red mt-8">Changes requested</span></div>
+        <div class="spec">Product video · 1080 × 1920</div>
+        <div class="acts"><button class="btn btn-xs btn-ghost" data-open="m-feedback" data-fb="bloom">View feedback</button><a class="btn btn-xs btn-primary" href="studio.html">Edit</a></div>
+      </div>
+    </article>
+    <article class="card lb-card" data-cat="submissions portfolio">
+      <div class="thumb"><img src="../../img/post9.jpg" alt=""><span class="tl"><i class="ph-bold ph-image"></i></span></div>
+      <div class="lb-body">
+        <div class="row-between"><div class="who" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#E0592A">MCR<br>EATS</span><b>Manchester Eats</b></div><button class="dots" data-toast="Options: rename, duplicate, delete" aria-label="More"><i class="ph-bold ph-dots-three"></i></button></div>
+        <div><h3>Top Brunch Spots</h3><span class="badge b-green mt-8">Approved</span></div>
+        <div class="spec">Campaign image · 1080 × 1080</div>
+        <div class="acts"><button class="btn btn-xs btn-ghost" data-toast="Opening Top Brunch Spots">View</button><button class="btn btn-xs btn-soft" data-toast="Added to your portfolio">Add to portfolio</button></div>
+      </div>
+    </article>
+    <article class="card lb-card" data-cat="uploads portfolio">
+      <div class="thumb lb-audio"><i class="ph-duotone ph-waveform"></i><span class="dur">0:32</span></div>
+      <div class="lb-body">
+        <div class="row-between"><div class="who" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#F08A24">CITY<br>FIT</span><b>CityFit Gym</b></div><button class="dots" data-toast="Options: rename, duplicate, delete" aria-label="More"><i class="ph-bold ph-dots-three"></i></button></div>
+        <div><h3>Voiceover · Gym Promo</h3><span class="badge b-green mt-8">Published</span></div>
+        <div class="spec">Audio (MP3) · 0:32 · 1.2 MB</div>
+        <div class="acts"><button class="btn btn-xs btn-ghost" data-toast="Playing voiceover (0:32)"><i class="ph-fill ph-play"></i>Play</button><button class="btn btn-xs btn-ghost" data-toast="Voiceover downloaded">Download</button></div>
+      </div>
+    </article>
+    <article class="card lb-card" data-cat="uploads portfolio">
+      <div class="thumb lb-doc"><span><i class="ph-duotone ph-file-text"></i><b>DOC</b></span></div>
+      <div class="lb-body">
+        <div class="row-between"><div class="who" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#F06BA8">BLOOM</span><b>Bloom Beauty</b></div><button class="dots" data-toast="Options: rename, duplicate, delete" aria-label="More"><i class="ph-bold ph-dots-three"></i></button></div>
+        <div><h3>Campaign Script</h3><span class="badge b-purple mt-8">Final</span></div>
+        <div class="spec">Document (DOCX) · 18 KB</div>
+        <div class="acts"><button class="btn btn-xs btn-ghost" data-toast="Opening Campaign Script">View</button><button class="btn btn-xs btn-ghost" data-toast="Campaign Script downloaded">Download</button></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="ai">
+    <div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div>
+    <div class="ai-txt"><h2><span class="ai-tag">AI</span>Content assistant</h2><p>Get more from your content with AI.</p></div>
+    <div class="ai-act"><a class="btn btn-primary" href="studio.html"><i class="ph-bold ph-sparkle"></i>Use AI tools</a></div>
+    <div class="lb-ai">
+      <a href="studio.html"><i class="ph-duotone ph-arrows-clockwise"></i><div><b>Repurpose content</b><small>Turn one video into Reels, Stories and posts.</small></div></a>
+      <a href="studio.html"><i class="ph-duotone ph-copy"></i><div><b>Create variations</b><small>Adapt content for different platforms and audiences.</small></div></a>
+      <button data-toast="Approved content will be added to your public profile automatically"><i class="ph-duotone ph-stack"></i><div><b>Add to your portfolio</b><small>Automatically add approved content to your public profile.</small></div></button>
+    </div>
+  </section>
+
+</main>
+
+<div class="modal" id="m-upload">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <span class="eyebrow">Upload content</span>
+    <h2 class="mt-12" style="font-size:22px;font-weight:900">Add to your library</h2>
+    <p class="muted small mt-8">Upload a draft, submit it to a brand, or add it to your portfolio.</p>
+    <div class="mt-16" data-toast="New_video.mp4 added (0:34)" style="border:2px dashed var(--pink-100);background:var(--pink-50);border-radius:16px;padding:26px;text-align:center;cursor:pointer"><i class="ph-duotone ph-cloud-arrow-up" style="font-size:34px;color:var(--pink)"></i><b style="display:block;color:var(--ink)">Drop files here or browse</b><small class="muted">Video, images, audio or documents · up to 500 MB</small></div>
+    <div class="grid g-2 mt-16" style="gap:14px">
+      <div class="field"><label for="u-c">Collaboration</label><select class="select" id="u-c"><option>None (my uploads)</option><option>Grind &amp; Co. · Seasonal Menu Launch</option><option>CityFit Gym · New Year Campaign</option><option>Bloom Beauty · Winter Skincare Range</option></select></div>
+      <div class="field"><label for="u-t">Save as</label><select class="select" id="u-t"><option>Draft</option><option>Submit for approval</option><option>Portfolio</option></select></div>
+    </div>
+    <div class="row mt-16" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" data-close data-toast="Uploaded to your content library"><i class="ph-bold ph-upload-simple"></i>Upload</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="m-feedback">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <span class="eyebrow">Brand feedback</span>
+    <h2 class="mt-12" style="font-size:22px;font-weight:900" id="fb-title">Grind &amp; Co. · Seasonal Menu Launch</h2>
+    <div class="list mt-16" id="fb-list"></div>
+    <div class="row wrap mt-16" style="justify-content:flex-end">
+      <a class="btn btn-ghost" href="messages.html"><i class="ph-bold ph-chat-circle-dots"></i>Reply</a>
+      <a class="btn btn-primary" href="studio.html"><i class="ph-bold ph-pencil-simple"></i>Make changes</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+  (function () {
+    var FB = {
+      grind: ['Grind &amp; Co. · Seasonal Menu Launch', ['Open on the latte art pour instead of the shopfront.', 'Mention the winter menu is only here until February.']],
+      bloom: ['Bloom Beauty · Winter Skincare Range', ['Show the product label clearly in the first 3 seconds.', 'Please remove the background music under the voiceover.']]
+    };
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fb]');
+      if (b) {
+        var f = FB[b.dataset.fb];
+        document.getElementById('fb-title').innerHTML = f[0];
+        document.getElementById('fb-list').innerHTML = f[1].map(function (t, i) { return '<div class="li"><div class="li-ic">' + (i + 1) + '</div><div class="li-main"><b>' + t + '</b><small>Requested yesterday</small></div></div>'; }).join('');
+      }
+      var v = e.target.closest('#lb-view button');
+      if (v) document.getElementById('lb-grid').classList.toggle('is-list', v.dataset.v === 'list');
+    });
+  })();
+</script>
+</body>
+</html>
