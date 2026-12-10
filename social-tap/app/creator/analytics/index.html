@@ -1,222 +1,36 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Analytics · Creator dashboard · Social Tap</title>
-  <meta name="robots" content="noindex" />
-  <link rel="icon" href="../../../img/logo.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
-  <link rel="stylesheet" href="../../assets/app.css" />
-  <style>
-    .an-ins { flex-basis: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; position: relative; z-index: 1; }
-    .an-ins > div { display: flex; gap: 12px; align-items: flex-start; background: rgba(255,255,255,.78); border: 1px solid rgba(227,18,118,.12); border-radius: 16px; padding: 14px 16px; min-width: 0; }
-    .an-ins i { width: 38px; height: 38px; border-radius: 12px; background: var(--pink-50); color: var(--pink); display: grid; place-items: center; font-size: 20px; flex: none; }
-    .an-ins b { display: block; color: var(--ink); font-size: 15px; font-family: var(--f-display); font-weight: 800; }
-    .an-ins span { font-size: 13px; color: var(--muted); }
-    .an-kpi .stat-label { display: flex; align-items: center; gap: 5px; }
-    .an-kpi .stat-label .ph-info { font-size: 14px; color: #B3AAB3; }
-    .an-kpi .stat-sub { font-size: 12.5px; color: var(--muted); }
-    .an-plat { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
-    .an-plat:first-child { border-top: 0; padding-top: 0; }
-    .an-plat:last-child { padding-bottom: 0; }
-    .an-plat .pl { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .an-plat .pl i { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; flex: none; background: #F6F3F6; }
-    .an-plat b { color: var(--ink); display: block; font-size: 14.5px; }
-    .an-plat small { color: var(--muted); font-size: 12.5px; display: block; }
-    .an-plat .rc .num { font-size: 18px; }
-    .an-demo { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; }
-    .an-demo h3 { font-size: 14.5px; font-weight: 800; margin-bottom: 14px; }
-    .an-demo h3 span { font-weight: 500; color: var(--muted); font-family: var(--f-body); font-size: 13px; }
-    .an-demo .hbar { grid-template-columns: 64px 1fr 40px; }
-    .an-gender { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
-    .an-gender .donut { --size: 140px; }
-    .an-gender .donut::after { inset: 20px; }
-    .an-gender .donut .in i { font-size: 30px; color: var(--pink); }
-    .an-gender .legend { min-width: 150px; }
-    .an-gender .legend .lg { grid-template-columns: 12px 1fr auto; }
-    .an-growth-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: -4px 0 10px; }
-    .an-growth-top .stat-val { font-size: 26px; }
-    .an-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .an-top b { color: var(--ink); display: block; font-size: 14px; margin-top: 10px; }
-    .an-top .meta { margin-top: 4px; gap: 4px 10px; font-size: 12.5px; }
-    .an-camp .li { align-items: flex-start; }
-    .an-camp .meta { margin-top: 6px; }
-    .an-sum { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .8fr); gap: 0; }
-    .an-sum > div { display: flex; gap: 12px; align-items: flex-start; padding: 0 22px; border-left: 1px solid var(--pink-100); min-width: 0; }
-    .an-sum > div:first-child { padding-left: 0; border-left: 0; }
-    .an-sum > div:last-child { padding-right: 0; }
-    .an-sum > div > i { font-size: 26px; color: var(--pink); flex: none; }
-    .an-sum b { color: var(--ink); display: block; font-family: var(--f-display); font-size: 15.5px; font-weight: 800; margin-bottom: 4px; }
-    .an-sum p, .an-sum li { font-size: 13.5px; }
-    .an-sum ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
-    .an-sum li { display: flex; gap: 6px; }
-    .an-sum li i { color: var(--green); margin-top: 3px; }
-    @media (max-width: 1280px) {
-      .an-sum { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 20px; }
-      .an-sum > div:nth-child(3) { border-left: 0; padding-left: 0; }
-      .an-sum > div:nth-child(2) { padding-right: 0; }
-    }
-    @media (max-width: 1100px) { .an-ins { grid-template-columns: minmax(0, 1fr); } }
-    @media (max-width: 900px) { .an-pg { grid-template-columns: minmax(0, 1fr); } }
-    @media (max-width: 760px) {
-      .an-demo { grid-template-columns: minmax(0, 1fr); }
-      .an-sum { grid-template-columns: minmax(0, 1fr); }
-      .an-sum > div { border-left: 0; padding: 0; }
-    }
-    @media (max-width: 680px) {
-      .an-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-      .an-top > :last-child { display: none; }
-      .an-plat { grid-template-columns: minmax(0, 1fr) auto; }
-      .an-plat .rc { grid-column: 1; grid-row: 2; padding-left: 52px; }
-      .an-plat .delta { grid-row: 1 / 3; grid-column: 2; }
-      .page-head .actions .select { flex: 1 1 140px; }
-      .an-kpi .stat-val { font-size: 20px; }
-      .an-kpi .stat-sub { display: none; }
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Coming soon · Social Tap</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="../../../img/logo.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,112,800;1,112,900&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #111014; color: #fff; font-family: Inter, system-ui, sans-serif; padding: 24px; position: relative; overflow: hidden; }
+  body::before { content: ""; position: absolute; right: -120px; bottom: -90px; width: 460px; height: 320px; background: #E2127A; clip-path: polygon(30% 0, 100% 12%, 100% 100%, 0 100%); opacity: .9; }
+  main { position: relative; text-align: center; max-width: 560px; }
+  img { height: 64px; width: auto; }
+  .tag { display: inline-block; margin-top: 28px; background: #FF9ED2; color: #111014; font: italic 900 14px/1 Archivo, sans-serif; text-transform: uppercase; letter-spacing: .04em; padding: 7px 12px 5px; transform: rotate(-3deg) skewX(-8deg); }
+  h1 { margin-top: 16px; font: italic 900 clamp(44px, 9vw, 84px)/.95 Archivo, sans-serif; text-transform: uppercase; }
+  h1 span { color: #FF9ED2; }
+  p { margin-top: 18px; color: rgba(255,255,255,.75); font-size: 17px; line-height: 1.5; }
+  a.btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; height: 50px; padding: 0 26px; border-radius: 999px; background: #E2127A; color: #fff; font-weight: 600; text-decoration: none; }
+  a.btn:hover { background: #c80f6b; }
+</style>
 </head>
-<body data-role="creator" data-page="analytics">
-<main class="content">
-
-  <div class="page-head">
-    <div>
-      <span class="eyebrow">Analytics</span>
-      <h1 class="mt-8">Your <span class="pk">impact</span></h1>
-      <p>Understand your audience, content performance and impact.</p>
-    </div>
-    <div class="actions">
-      <select class="select" aria-label="Date range"><option>Last 30 days</option><option>Last 7 days</option><option>Last 90 days</option><option>This year</option></select>
-      <select class="select" aria-label="Platform"><option>All platforms</option><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>YouTube</option></select>
-      <button class="btn btn-primary" data-toast="Report exported · Sarah-M-analytics-Dec-2026.pdf"><i class="ph-bold ph-download-simple"></i>Export report</button>
-    </div>
-  </div>
-
-  <section class="ai">
-    <div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div>
-    <div class="ai-txt">
-      <h2>AI insights &amp; recommendations</h2>
-      <p>Based on your last 30 days of performance.</p>
-    </div>
-    <div class="ai-act"><a class="btn btn-sm btn-ghost" href="../studio/"><i class="ph-bold ph-magic-wand"></i>Create a Reel</a></div>
-    <div class="an-ins">
-      <div><i class="ph-bold ph-trend-up"></i><div><b>+18% engagement</b><span>Your Reels are performing best.</span></div></div>
-      <div><i class="ph-fill ph-play"></i><div><b>Post more video</b><span>Video drives 2.4× more reach than images.</span></div></div>
-      <div><i class="ph-bold ph-calendar-check"></i><div><b>Best times to post</b><span>Tue–Thu, 6–9pm (UK) for highest engagement.</span></div></div>
-    </div>
-  </section>
-
-  <section class="grid g-3 keep-2 an-kpi">
-    <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-users-three"></i></div><div><div class="stat-label">Followers <i class="ph-bold ph-info" title="Combined across your connected accounts"></i></div><div class="stat-val">287,400</div><div class="stat-sub">Combined across 4 platforms</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>6.8%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-megaphone"></i></div><div><div class="stat-label">Unique reach <i class="ph-bold ph-info" title="Different people who saw your content"></i></div><div class="stat-val">1,042,900</div><div class="stat-sub">People who saw your content</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>24.1%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic blue"><i class="ph-duotone ph-eye"></i></div><div><div class="stat-label">Impressions <i class="ph-bold ph-info" title="Total times your content was shown"></i></div><div class="stat-val">3,870,200</div><div class="stat-sub">Total content views</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>27.6%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-heart"></i></div><div><div class="stat-label">Engagement rate <i class="ph-bold ph-info" title="Likes, comments, shares and saves divided by reach"></i></div><div class="stat-val">5.9%</div><div class="stat-sub">Likes, comments, shares, saves</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>1.2 pp</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic green"><i class="ph-duotone ph-chart-bar"></i></div><div><div class="stat-label">Profile growth</div><div class="stat-val">+17,320</div><div class="stat-sub">New followers</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>6.4%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic ink"><i class="ph-duotone ph-handshake"></i></div><div><div class="stat-label">Completed collaborations</div><div class="stat-val">12</div><div class="stat-sub">Brand campaigns delivered</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>3</span>vs previous 30 days</div></div></div>
-  </section>
-
-  <section class="grid g-2 an-pg">
-    <div class="card">
-      <div class="card-head"><h2><i class="ph-duotone ph-stack"></i>Platform performance</h2><span class="muted small">Last 30 days</span></div>
-      <div>
-        <div class="an-plat"><div class="pl"><i class="ph-fill ph-instagram-logo c-ig"></i><div><b>Instagram</b><small>122,300 followers</small></div></div><div class="rc"><small>Reach</small><span class="num">492,600</span></div><span class="delta"><i class="ph-bold ph-trend-up"></i>20.4%</span></div>
-        <div class="an-plat"><div class="pl"><i class="ph-fill ph-tiktok-logo c-tt"></i><div><b>TikTok</b><small>78,500 followers</small></div></div><div class="rc"><small>Reach</small><span class="num">318,900</span></div><span class="delta"><i class="ph-bold ph-trend-up"></i>28.1%</span></div>
-        <div class="an-plat"><div class="pl"><i class="ph-fill ph-facebook-logo c-fb"></i><div><b>Facebook</b><small>46,200 followers</small></div></div><div class="rc"><small>Reach</small><span class="num">164,700</span></div><span class="delta"><i class="ph-bold ph-trend-up"></i>11.9%</span></div>
-        <div class="an-plat"><div class="pl"><i class="ph-fill ph-youtube-logo c-yt"></i><div><b>YouTube</b><small>40,400 followers</small></div></div><div class="rc"><small>Reach</small><span class="num">66,700</span></div><span class="delta"><i class="ph-bold ph-trend-up"></i>9.8%</span></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2><i class="ph-duotone ph-chart-line-up"></i>Audience growth</h2><span class="muted small">9 Nov – 7 Dec 2026</span></div>
-      <div class="an-growth-top"><span class="stat-val">287,400</span><span class="delta"><i class="ph-bold ph-arrow-up"></i>17,320</span><span class="muted small">followers, up from 270,080</span></div>
-      <div class="chart" data-points="30.1,31.8,33.0,34.9,36.2,38.4,39.7,41.5,42.9,44.6,45.8,47.4" data-labels="9 Nov,16 Nov,23 Nov,30 Nov,7 Dec" data-peak="287,400 followers" aria-label="Followers growing from 270,080 to 287,400 between 9 Nov and 7 Dec"></div>
-    </div>
-  </section>
-
-  <section class="grid g-main">
-    <div class="card">
-      <div class="card-head"><h2><i class="ph-duotone ph-users"></i>Audience demographics</h2></div>
-      <div class="an-demo">
-        <div>
-          <h3>Age range <span>(audience %)</span></h3>
-          <div class="hbars">
-            <div class="hbar"><span>Under 18</span><div class="bar"><span style="--w:6%"></span></div><b>6%</b></div>
-            <div class="hbar"><span>18–24</span><div class="bar"><span style="--w:18%"></span></div><b>18%</b></div>
-            <div class="hbar"><span>25–34</span><div class="bar"><span style="--w:32%"></span></div><b>32%</b></div>
-            <div class="hbar"><span>35–44</span><div class="bar"><span style="--w:24%"></span></div><b>24%</b></div>
-            <div class="hbar"><span>45–54</span><div class="bar"><span style="--w:14%"></span></div><b>14%</b></div>
-            <div class="hbar"><span>55+</span><div class="bar"><span style="--w:6%"></span></div><b>6%</b></div>
-          </div>
-        </div>
-        <div>
-          <h3>Gender</h3>
-          <div class="an-gender">
-            <div class="donut" style="background:conic-gradient(#E31276 0 56%,#8B3DFF 0 98%,#FF9ED3 0)"><div class="in"><i class="ph-duotone ph-users-three"></i></div></div>
-            <div class="legend">
-              <div class="lg"><span class="sw" style="background:#E31276"></span>Female<b>56%</b></div>
-              <div class="lg"><span class="sw" style="background:#8B3DFF"></span>Male<b>42%</b></div>
-              <div class="lg"><span class="sw" style="background:#FF9ED3"></span>Other / not stated<b>2%</b></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="note mt-16"><i class="ph-duotone ph-shield-check"></i>Under-18 data is for suitability only, to help keep content and partnerships age-appropriate.</div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2><i class="ph-duotone ph-map-pin"></i>Top locations</h2><span class="muted small">Audience</span></div>
-      <div class="hbars">
-        <div class="hbar"><span>United Kingdom</span><div class="bar"><span style="--w:72%"></span></div><b>72%</b></div>
-        <div class="hbar"><span>Ireland</span><div class="bar"><span style="--w:7%"></span></div><b>7%</b></div>
-        <div class="hbar"><span>United States</span><div class="bar"><span style="--w:6%"></span></div><b>6%</b></div>
-        <div class="hbar"><span>Canada</span><div class="bar"><span style="--w:4%"></span></div><b>4%</b></div>
-        <div class="hbar"><span>Other</span><div class="bar"><span style="--w:11%"></span></div><b>11%</b></div>
-      </div>
-      <h3 class="mt-16" style="font-size:14.5px;font-weight:800;padding-top:16px;border-top:1px solid var(--line)">Top UK cities</h3>
-      <div class="chips mt-12"><span class="tag"><i class="ph-fill ph-map-pin" style="color:var(--pink)"></i>Manchester 31%</span><span class="tag">London 9%</span><span class="tag">Liverpool 6%</span><span class="tag">Leeds 4%</span><span class="tag">Salford 4%</span></div>
-      <div class="note mt-16"><i class="ph-duotone ph-lightbulb"></i>Most of your audience is local, which brands in Manchester love. Mention your area in captions.</div>
-    </div>
-  </section>
-
-  <section class="grid g-main">
-    <div class="card">
-      <div class="card-head"><h2><i class="ph-duotone ph-play-circle"></i>Top performing content</h2><a class="link" href="../library/">View all content <i class="ph-bold ph-arrow-right"></i></a></div>
-      <div class="an-top">
-        <a href="../library/"><div class="thumb tall"><img src="../../../img/post12.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:28</span></div><b>Seasonal Menu Launch</b><div class="meta"><span><i class="ph-bold ph-play"></i>285K</span><span><i class="ph-bold ph-heart"></i>18.4K</span><span><i class="ph-bold ph-chat-circle"></i>412</span></div></a>
-        <a href="../library/"><div class="thumb tall"><img src="../../../img/post2.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:30</span></div><b>Local Brunch Spots</b><div class="meta"><span><i class="ph-bold ph-play"></i>398K</span><span><i class="ph-bold ph-heart"></i>24.6K</span><span><i class="ph-bold ph-chat-circle"></i>731</span></div></a>
-        <a href="../library/"><div class="thumb tall"><img src="../../../img/feed4.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:24</span></div><b>Gym Challenge Update</b><div class="meta"><span><i class="ph-bold ph-play"></i>176K</span><span><i class="ph-bold ph-heart"></i>9.8K</span><span><i class="ph-bold ph-chat-circle"></i>260</span></div></a>
-      </div>
-    </div>
-    <div class="card an-camp">
-      <div class="card-head"><h2><i class="ph-duotone ph-target"></i>Campaign performance</h2><a class="link" href="../collaborations/">All <i class="ph-bold ph-arrow-right"></i></a></div>
-      <div class="list">
-        <a class="li" href="../collaboration/">
-          <span class="logo-mark" style="width:48px;height:48px;font-size:12px;background:#4A2C1D">GRIND<br>&amp; CO.</span>
-          <div class="li-main"><b>Grind &amp; Co. – Seasonal Launch</b><small>Delivered: 3 Reels + 3 Stories</small><div class="meta"><span><i class="ph-bold ph-eye"></i>482,600</span><span><i class="ph-bold ph-heart"></i>26,300</span><span><i class="ph-bold ph-chat-circle"></i>914</span></div><span class="badge b-green no-dot mt-8">+32% vs target</span></div>
-        </a>
-        <a class="li" href="../collaborations/">
-          <span class="logo-mark" style="width:48px;height:48px;font-size:12px;background:#F06BA8">BLOOM</span>
-          <div class="li-main"><b>Bloom Beauty – Winter Range</b><small>Delivered: 1 Reel + 2 Posts</small><div class="meta"><span><i class="ph-bold ph-eye"></i>317,200</span><span><i class="ph-bold ph-heart"></i>19,840</span><span><i class="ph-bold ph-chat-circle"></i>603</span></div><span class="badge b-green no-dot mt-8">+27% vs target</span></div>
-        </a>
-      </div>
-      <div class="note mt-16"><i class="ph-duotone ph-trophy"></i>Both campaigns beat their targets. Brands can see this on your profile.</div>
-    </div>
-  </section>
-
-  <section class="card card-soft">
-    <div class="an-sum">
-      <div><i class="ph-duotone ph-rocket-launch"></i><div><b>Overall performance</b><p>Strong growth in reach (+24.1%) and engagement (+1.2 pp), with video content driving the highest results.</p></div></div>
-      <div><i class="ph-fill ph-sparkle"></i><div><b>Next steps</b><ul><li><i class="ph-bold ph-check"></i>Create 1–2 more Reels this week</li><li><i class="ph-bold ph-check"></i>Test a new content theme (e.g. behind the scenes)</li></ul></div></div>
-      <div><i class="ph-duotone ph-arrows-clockwise"></i><div><b>Data source</b><p>Connected social accounts <i class="ph-fill ph-check-circle" style="color:var(--green)"></i><br><span class="muted">Last synced 7 Dec 2026, 18:24 (UK)</span></p><button class="link mt-8" style="border:0;background:none;padding:0" data-toast="Syncing your accounts…">Sync now</button></div></div>
-      <div><i class="ph-duotone ph-info"></i><div><b>Please note</b><p class="muted">Figures are illustrative and based on sample data.</p></div></div>
-    </div>
-  </section>
-
+<body>
+<main>
+  <img src="../../../img/logo-light.svg" alt="Social Tap" />
+  <div><span class="tag">Coming soon</span></div>
+  <h1>Something new <span>is on the way.</span></h1>
+  <p>We're building the Social Tap app for brands and creators. Check back soon.</p>
+  <a class="btn" href="../../../">Back to website &rarr;</a>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="../../assets/app.js"></script>
 </body>
 </html>

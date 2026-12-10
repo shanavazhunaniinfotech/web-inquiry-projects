@@ -1,265 +1,36 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Log in · Social Tap</title>
-  <meta name="robots" content="noindex" />
-  <link rel="icon" href="../../img/logo.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
-  <link rel="stylesheet" href="../assets/app.css" />
-  <style>
-    /* login + join: shared look (prefix .au-) */
-    .auth-art::before { content: ""; position: absolute; right: -120px; bottom: -80px; width: 420px; height: 300px; background: var(--pink); clip-path: polygon(30% 0, 100% 12%, 100% 100%, 0 100%); opacity: .9; pointer-events: none; }
-    .auth-art > * { position: relative; z-index: 1; }
-    .au-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .au-top .logo img { height: 52px; width: auto; }
-    .au-back { color: rgba(255,255,255,.7); font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-    .au-back:hover { color: #fff; }
-    .au-burst { position: relative; display: inline-block; }
-    .au-burst::after { content: ""; position: absolute; right: -34px; top: -18px; width: 30px; height: 30px; background: linear-gradient(var(--pink),var(--pink)) 0 100%/6px 22px no-repeat, linear-gradient(var(--pink),var(--pink)) 50% 0/6px 26px no-repeat; transform: rotate(32deg); border-radius: 3px; }
-    .auth-art h1 { margin-top: 14px; font-size: clamp(40px, 4.7vw, 70px); }
-    .au-nw { white-space: nowrap; }
-    .auth-art p.au-lead { margin-top: 16px; }
-    .au-collage { position: relative; height: 330px; max-width: 560px; width: 100%; }
-    .au-ph { position: absolute; margin: 0; width: 40%; aspect-ratio: 4/5; border-radius: 22px; overflow: hidden; border: 6px solid #fff; box-shadow: 0 24px 48px -18px rgba(0,0,0,.7); }
-    .au-ph img { width: 100%; height: 100%; object-fit: cover; }
-    .au-ph:nth-child(1) { left: 0; top: 18px; rotate: -6deg; }
-    .au-ph:nth-child(2) { left: 30%; top: 0; rotate: 2deg; z-index: 2; }
-    .au-ph:nth-child(3) { left: 60%; top: 26px; rotate: 7deg; }
-    .au-tag { position: absolute; z-index: 3; font-size: clamp(17px, 2vw, 24px); padding: 6px 14px 3px; box-shadow: 0 10px 20px -8px rgba(0,0,0,.6); }
-    .au-tag.t1 { left: 4%; bottom: 46px; }
-    .au-tag.t2 { left: 36%; bottom: 30px; transform: rotate(2deg) skewX(-8deg); background: var(--pink); color: #fff; }
-    .au-tag.t3 { left: 54%; bottom: -4px; transform: rotate(-4deg) skewX(-8deg); background: #fff; color: var(--ink); }
-    .au-foot { display: flex; gap: 18px; flex-wrap: wrap; color: rgba(255,255,255,.6); font-size: 13px; }
-    .au-foot span { display: inline-flex; align-items: center; gap: 6px; }
-    .au-foot i { color: var(--tap-pink); font-size: 16px; }
-
-    .auth-form { background: var(--bg); }
-    .auth-box { background: #fff; border: 1px solid var(--line); border-radius: 28px; padding: 36px; box-shadow: var(--shadow); }
-    .auth-box h2 { font-style: italic; text-transform: uppercase; font-stretch: 112%; font-size: 28px; line-height: 1.05; }
-    .auth-box h2 .pk { white-space: nowrap; }
-    .auth-box .au-sub { color: var(--muted); margin-top: 8px; }
-    .au-form { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
-    .au-nopw { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: var(--muted); }
-    .au-nopw i { color: var(--green); font-size: 16px; }
-    .sso .btn { height: 50px; }
-    .sso .btn svg { flex: none; }
-    .au-alt { text-align: center; margin-top: 22px; font-size: 14.5px; }
-    .au-terms { text-align: center; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
-    .au-terms a { text-decoration: underline; color: var(--text); }
-    .au-demo { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 18px; border-top: 1px dashed var(--line); font-size: 13px; }
-    .au-demo a { color: var(--muted); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
-    .au-demo a:hover { color: var(--pink); }
-    .lg-code-ic { width: 60px; height: 60px; border-radius: 18px; background: var(--pink-50); color: var(--pink); display: grid; place-items: center; font-size: 30px; margin-bottom: 16px; }
-    .lg-email { color: var(--ink); font-weight: 600; }
-    .lg-otp { justify-content: space-between; margin-top: 4px; }
-    .lg-otp input { flex: 1 1 0; min-width: 0; width: auto; max-width: 60px; }
-    .lg-resend { text-align: center; font-size: 14px; color: var(--muted); }
-    .lg-resend button { border: 0; background: none; padding: 0; }
-    .lg-change { border: 0; background: none; padding: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; font-size: 13.5px; margin-bottom: 18px; }
-    .lg-change:hover { color: var(--pink); }
-    @media (max-width: 900px) {
-      .au-burst::after { display: none; }
-      .auth-art { gap: 22px; padding-top: 24px; }
-      .au-collage { height: 240px; max-width: 460px; }
-      .auth-art::before { width: 300px; height: 200px; }
-    }
-    @media (max-width: 680px) {
-      .au-top .logo img { height: 42px; }
-      .auth-art h1 { font-size: 40px; }
-      .au-nw { white-space: normal; }
-      .auth-art p.au-lead { font-size: 15.5px; }
-      .au-collage { height: 200px; }
-      .au-ph { border-width: 4px; border-radius: 16px; }
-      .au-tag { font-size: 15px; padding: 4px 10px 2px; }
-      .au-tag.t1 { bottom: 34px; }
-      .au-tag.t2 { bottom: 18px; left: 30%; }
-      .au-tag.t3 { bottom: -6px; left: 50%; }
-      .au-foot { display: none; }
-      .auth-form { padding: 20px 14px 36px; }
-      .auth-box { padding: 24px 18px; border-radius: 22px; }
-      .auth-box h2 { font-size: 26px; }
-      .lg-otp { gap: 6px; }
-    }
-
-    /* ===== One screen, no scroll (Neil, 10 Dec) ===== */
-    .auth-form { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-    .auth-box { min-width: 0; }
-    .lg-email { overflow-wrap: anywhere; }
-    .sso { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .sso .btn { height: 46px; padding: 0 10px; font-size: 14px; gap: 8px; }
-    @media (min-width: 901px) {
-      .auth { height: 100vh; height: 100dvh; min-height: 620px; overflow: hidden; }
-      .auth-art { padding-top: clamp(18px, 4vh, 40px); padding-bottom: clamp(18px, 4vh, 40px); gap: clamp(10px, 2.4vh, 28px); }
-      .au-top .logo img { height: clamp(40px, 5.8vh, 52px); }
-      .auth-art h1 { font-size: clamp(36px, min(4.7vw, 7.2vh), 70px); margin-top: clamp(8px, 1.4vh, 14px); }
-      .auth-art p.au-lead { margin-top: clamp(8px, 1.6vh, 16px); font-size: clamp(15px, 1.9vh, 17px); }
-      .au-collage { height: clamp(160px, 33vh, 330px); max-width: min(560px, 62vh); }
-      .auth-form { padding: clamp(12px, 3vh, 40px) 24px; overflow-y: auto; }
-      .auth-box { width: min(500px, 100%); padding: clamp(18px, 3.4vh, 36px) clamp(22px, 2.4vw, 36px); }
-      .auth-box h2 { font-size: clamp(24px, 3.2vh, 28px); }
-      .au-form { margin-top: clamp(12px, 2.2vh, 24px); gap: clamp(10px, 1.5vh, 14px); }
-      .input { height: clamp(42px, 5.4vh, 48px); }
-      .btn-lg { height: clamp(44px, 5.6vh, 52px); }
-      .or { margin: clamp(8px, 1.6vh, 18px) 0; }
-      .au-alt { margin-top: clamp(10px, 1.8vh, 22px); }
-      .au-terms { margin-top: clamp(6px, 1vh, 12px); }
-      .au-demo { margin-top: clamp(10px, 1.6vh, 18px); padding-top: clamp(10px, 1.6vh, 18px); }
-      .lg-code-ic { width: clamp(44px, 6vh, 60px); height: clamp(44px, 6vh, 60px); font-size: clamp(22px, 3vh, 30px); margin-bottom: clamp(8px, 1.4vh, 16px); }
-      .lg-change { margin-bottom: clamp(8px, 1.6vh, 18px); }
-      .otp input { height: clamp(48px, 6.6vh, 60px); }
-      .jn-as { margin-top: clamp(12px, 2.2vh, 24px); }
-      .jn-as .lbl { margin-bottom: 8px; }
-      .jn-opts { gap: clamp(6px, 1vh, 10px); }
-      .jn-opts .opt { padding-top: clamp(8px, 1.3vh, 14px); padding-bottom: clamp(8px, 1.3vh, 14px); }
-      .jn-opts .opt > i { width: clamp(36px, 4.8vh, 44px); height: clamp(36px, 4.8vh, 44px); font-size: clamp(20px, 2.6vh, 24px); }
-      .jn-opts .opt span { font-size: 13px; }
-      .jn-ben { gap: clamp(6px, 1vh, 10px); }
-      .jn-ben div { padding: clamp(7px, 1.2vh, 12px) 16px; }
-      .jn-ben i { width: clamp(34px, 4.6vh, 42px); height: clamp(34px, 4.6vh, 42px); font-size: clamp(18px, 2.4vh, 22px); }
-      .jn-pics { max-width: min(520px, 56vh); }
-    }
-    @media (min-width: 901px) and (max-height: 880px) { .jn-pics, .au-burst::after { display: none; } }
-    @media (min-width: 901px) and (max-height: 760px) { .au-foot, .jn-ben small, .note.mt-16 { display: none; } }
-    /* tablet + phone: the dark panel becomes a short header above the form */
-    @media (max-width: 900px) {
-      .auth { min-height: 100vh; min-height: 100dvh; grid-template-rows: auto 1fr; }
-      .auth-art { padding: 16px 20px 18px; gap: 12px; justify-content: flex-start; }
-      .auth-art::before { width: 180px; height: 120px; right: -60px; bottom: -50px; }
-      .au-collage, .jn-pics, .jn-faces, .au-foot { display: none; }
-      .au-top .logo img { height: 38px; }
-      .auth-art .label-tag { font-size: 13px; }
-      .auth-art h1 { font-size: clamp(30px, 6vw, 44px); margin-top: 8px; }
-      .auth-art p.au-lead { font-size: 15px; margin-top: 8px; }
-      .jn-ben { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: none; }
-      .jn-ben div { flex-direction: column; text-align: center; gap: 6px; padding: 8px 6px; }
-      .jn-ben i { width: 32px; height: 32px; font-size: 18px; border-radius: 10px; }
-      .jn-ben b { font-size: 12px; line-height: 1.15; }
-      .jn-ben small { display: none; }
-      .auth-form { padding: 16px 14px 20px; align-items: start; }
-      .auth-box { padding: 20px 18px; border-radius: 22px; }
-      .auth-box h2 { font-size: 24px; }
-      .au-form { margin-top: 14px; gap: 10px; }
-      .or { margin: 12px 0; }
-      .au-alt { margin-top: 12px; }
-      .au-demo { margin-top: 12px; padding-top: 12px; }
-      .jn-as { margin-top: 14px; }
-      .jn-opts { gap: 8px; }
-      .jn-opts .opt { padding-top: 9px; padding-bottom: 9px; }
-      .jn-opts .opt > i { width: 36px; height: 36px; font-size: 20px; }
-      .jn-opts .opt span { font-size: 12.5px; }
-      .lg-code-ic { width: 44px; height: 44px; font-size: 22px; margin-bottom: 8px; }
-      .note.mt-16 { margin-top: 10px; }
-    }
-    @media (max-width: 680px) {
-      .auth-art p.au-lead { display: none; }
-      .auth-art h1 { font-size: 30px; }
-      .sso .btn { font-size: 13px; padding: 0 6px; gap: 6px; }
-      .sso .btn svg, .sso .btn i { width: 18px; height: 18px; font-size: 18px; }
-      .jn-opts .opt span { display: none; }
-      .jn-opts .opt.is-on span { display: block; }
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Coming soon · Social Tap</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="../../img/logo.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,112,800;1,112,900&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #111014; color: #fff; font-family: Inter, system-ui, sans-serif; padding: 24px; position: relative; overflow: hidden; }
+  body::before { content: ""; position: absolute; right: -120px; bottom: -90px; width: 460px; height: 320px; background: #E2127A; clip-path: polygon(30% 0, 100% 12%, 100% 100%, 0 100%); opacity: .9; }
+  main { position: relative; text-align: center; max-width: 560px; }
+  img { height: 64px; width: auto; }
+  .tag { display: inline-block; margin-top: 28px; background: #FF9ED2; color: #111014; font: italic 900 14px/1 Archivo, sans-serif; text-transform: uppercase; letter-spacing: .04em; padding: 7px 12px 5px; transform: rotate(-3deg) skewX(-8deg); }
+  h1 { margin-top: 16px; font: italic 900 clamp(44px, 9vw, 84px)/.95 Archivo, sans-serif; text-transform: uppercase; }
+  h1 span { color: #FF9ED2; }
+  p { margin-top: 18px; color: rgba(255,255,255,.75); font-size: 17px; line-height: 1.5; }
+  a.btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 28px; height: 50px; padding: 0 26px; border-radius: 999px; background: #E2127A; color: #fff; font-weight: 600; text-decoration: none; }
+  a.btn:hover { background: #c80f6b; }
+</style>
 </head>
 <body>
-<div class="auth">
-
-  <section class="auth-art">
-    <div class="au-top">
-      <a class="logo" href="../index.html" aria-label="Social Tap: all screens"><img src="../../img/logo-light.svg" alt="Social Tap"></a>
-      <a class="au-back" href="../../index.html"><i class="ph-bold ph-arrow-left"></i>Back to website</a>
-    </div>
-    <div>
-      <span class="label-tag pink">Welcome back</span>
-      <h1><span class="au-nw">Good to see</span><br>you <span class="pk au-burst">again.</span></h1>
-      <p class="au-lead">Your community, events and connections, all in one place.</p>
-    </div>
-    <div class="au-collage" aria-hidden="true">
-      <figure class="au-ph"><img src="../../img/hp2-young.jpg" alt=""></figure>
-      <figure class="au-ph"><img src="../../img/p15.jpg" alt=""></figure>
-      <figure class="au-ph"><img src="../../img/hiw2-sports.jpg" alt=""></figure>
-      <span class="label-tag au-tag t1">Real people.</span>
-      <span class="label-tag au-tag t2">Real events.</span>
-      <span class="label-tag au-tag t3">Real community.</span>
-    </div>
-    <div class="au-foot"><span><i class="ph-fill ph-shield-check"></i>Secure one-time codes</span><span><i class="ph-fill ph-users-three"></i>Brands and creators, one login</span></div>
-  </section>
-
-  <section class="auth-form">
-    <div class="auth-box">
-
-      <!-- State 1: email -->
-      <div id="lg-email-step">
-        <h2>Log in to <span class="pk">Social Tap</span></h2>
-        <p class="au-sub">Enter your email and we'll send you a one-time code.</p>
-        <form class="au-form" id="lg-form">
-          <div class="field">
-            <label for="lg-mail">Email address</label>
-            <div class="input-ic"><i class="ph-duotone ph-envelope-simple"></i><input class="input" id="lg-mail" type="email" placeholder="Enter your email address" autocomplete="email"></div>
-          </div>
-          <button class="btn btn-primary btn-lg btn-block" type="submit">Send me a code <i class="ph-bold ph-arrow-right"></i></button>
-          <p class="au-nopw"><i class="ph-fill ph-shield-check"></i>No password needed.</p>
-        </form>
-        <div class="or">or continue with</div>
-        <div class="sso">
-          <a class="btn btn-ghost" href="../brand/overview/"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google</a>
-          <a class="btn btn-ghost" href="../brand/overview/"><i class="ph-fill ph-apple-logo"></i>Apple</a>
-          <a class="btn btn-ghost" href="../brand/overview/"><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</a>
-        </div>
-        <p class="au-alt">New to Social Tap? <a class="link" href="../join/">Join now</a></p>
-        <p class="au-terms">By continuing, you agree to our <a href="../../index.html" data-toast="Terms of Use open on the live site">Terms of Use</a> and <a href="../../index.html" data-toast="Privacy Policy opens on the live site">Privacy Policy</a>.</p>
-      </div>
-
-      <!-- State 2: code -->
-      <div id="lg-code-step" hidden>
-        <button class="lg-change" type="button" id="lg-change"><i class="ph-bold ph-arrow-left"></i>Use a different email</button>
-        <div class="lg-code-ic"><i class="ph-duotone ph-envelope-open"></i></div>
-        <span class="label-tag">Next step</span>
-        <h2 class="mt-12">Enter your <span class="pk">code</span></h2>
-        <p class="au-sub">We've sent a 6-digit code to <span class="lg-email" id="lg-sent-to">youremail@example.com</span>. It expires in 10 minutes.</p>
-        <form class="au-form" id="lg-code-form">
-          <div class="otp lg-otp" aria-label="6-digit code">
-            <input inputmode="numeric" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6">
-          </div>
-          <a class="btn btn-primary btn-lg btn-block" href="../brand/overview/">Verify code <i class="ph-bold ph-arrow-right"></i></a>
-          <p class="lg-resend">Didn't get a code? <button class="link" type="button" data-toast="New code sent. Check your inbox">Resend code</button></p>
-        </form>
-        <div class="note mt-16"><i class="ph-duotone ph-info"></i>Prototype: any code works. Verify takes you to the brand dashboard.</div>
-      </div>
-
-      <div class="au-demo">
-        <a href="../brand/overview/"><i class="ph-bold ph-storefront"></i>Log in as brand demo</a>
-        <a href="../creator/overview/"><i class="ph-bold ph-user"></i>Log in as creator demo</a>
-      </div>
-    </div>
-  </section>
-
-</div>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="../assets/app.js"></script>
-<script>
-  (function () {
-    var a = document.getElementById('lg-email-step'), b = document.getElementById('lg-code-step');
-    function show(el) {
-      a.hidden = el !== a; b.hidden = el !== b;
-      if (window.gsap) gsap.from(el.children, { y: 12, opacity: 0, duration: .35, stagger: .04, clearProps: 'all' });
-    }
-    document.getElementById('lg-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = document.getElementById('lg-mail').value.trim();
-      document.getElementById('lg-sent-to').textContent = v || 'neil@grindandco.co.uk';
-      show(b);
-      var first = b.querySelector('.otp input'); if (first) first.focus();
-    });
-    document.getElementById('lg-change').addEventListener('click', function () { show(a); });
-    document.getElementById('lg-code-form').addEventListener('submit', function (e) { e.preventDefault(); location.href = '../brand/overview/'; });
-  })();
-</script>
+<main>
+  <img src="../../img/logo-light.svg" alt="Social Tap" />
+  <div><span class="tag">Coming soon</span></div>
+  <h1>Something new <span>is on the way.</span></h1>
+  <p>We're building the Social Tap app for brands and creators. Check back soon.</p>
+  <a class="btn" href="../../">Back to website &rarr;</a>
+</main>
 </body>
 </html>
