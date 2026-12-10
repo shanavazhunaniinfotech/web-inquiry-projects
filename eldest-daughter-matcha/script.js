@@ -261,7 +261,7 @@
     var bar = $('[data-ship-bar]');
     var hasKit = cart.some(function (l) { return l.id === 'kit'; });
     if (delivery === 'pickup') { msg.innerHTML = '<b>Free local pickup</b> selected. Ready today in Sarasota.'; bar.style.width = '100%'; }
-    else if (left === 0 || hasKit) { msg.innerHTML = 'You\'ve unlocked <b>free shipping</b>. Your ritual ships in 24h.'; bar.style.width = '100%'; }
+    else if (left === 0 || hasKit) { msg.innerHTML = 'You\'ve unlocked <b>free shipping</b>. Your order ships in 24h.'; bar.style.width = '100%'; }
     else { msg.innerHTML = 'You\'re <b>' + money(left) + '</b> away from free shipping'; bar.style.width = Math.min(100, (sub / FREE_SHIP) * 100) + '%'; }
     $('[data-subtotal]').textContent = money(sub);
     var sv = $('[data-savings]');
@@ -278,7 +278,7 @@
       ups.sort(function (a, b) { return Math.abs(priceOf(a.id, defaultVariant(a.id)) - left) - Math.abs(priceOf(b.id, defaultVariant(b.id)) - left); });
     }
     $('[data-upsell-wrap]').style.display = ups.length ? '' : 'none';
-    $('.cart__upsell-t', $('[data-upsell-wrap]')).textContent = cart.length ? (left > 0 && delivery === 'ship' ? 'Add ' + money(left) + ' more for free shipping' : 'Complete your ritual') : 'Customers also love';
+    $('.cart__upsell-t', $('[data-upsell-wrap]')).textContent = cart.length ? (left > 0 && delivery === 'ship' ? 'Add ' + money(left) + ' more for free shipping' : 'Complete your set') : 'Customers also love';
     $('[data-upsell]').innerHTML = ups.map(function (u) {
       var v = defaultVariant(u.id);
       var name = u.id === 'ceremonial' ? 'Okumidori, 30g' : P[u.id].name;
@@ -317,7 +317,7 @@
   overlay.addEventListener('click', closeCart);
   $$('[data-checkout]').forEach(function (b) {
     b.addEventListener('click', function () {
-      toast(cart.length ? 'Concept preview: this opens Shopify\'s secure checkout.' : 'Add something to your ritual first.');
+      toast(cart.length ? 'Concept preview: this opens Shopify\'s secure checkout.' : 'Add something to your bag first.');
     });
   });
   renderCart();
@@ -449,14 +449,15 @@
   var NOTES = {
     announce: ['Announcement bar', 'Answers the two biggest first-visit worries (shipping cost and speed) before anyone asks, and quietly pushes basket size with a $75 free-shipping goal. The local-pickup line speaks to Sarasota customers.', 'Higher AOV'],
     header: ['Sticky header + mega menu', 'Shop, How to Matcha and Our Why mirror your brief. The logo sits centred like a fashion house. Cart and the "Find your matcha" shortcut stay one tap away while people scroll.', 'Fewer dead ends'],
-    hero: ['Editorial hero with a product card', 'Big, confident type sells the feeling, and the glass product card shows a real product, a price and an Add button straight away. Two CTAs split visitors: people ready to buy, and people new to matcha who go to the quiz. Star rating and the 30-day promise sit right under the buttons to lower risk.', 'Above-fold conversions'],
+    hero: ['Editorial hero with a product card', '"Matcha, with standards." leads with the product and the brand\'s confidence, and the glass product card shows a real product, a price and an Add button straight away. Two CTAs split visitors: people who want to browse the cultivars, and people who\'d rather "trust the eldest daughter" and take the quiz. Star rating and the 30-day promise sit right under the buttons to lower risk.', 'Above-fold conversions'],
     marquee: ['Quality proof strip', 'Six fast proof points (first harvest, stone-milled, lab-tested) explain the premium price before people even see it.', 'Price justification'],
     featured: ['Best sellers with quick add', 'Products come right after the hero because most shoppers want to see what you sell first. Cultivar and size chips, live prices, Subscribe & Save, stock notes and a sold-out "Notify me" are all built in: these are native Shopify features, no paid apps.', 'Add-to-cart rate'],
-    intro: ['Brand story (Our Why)', 'Once people have seen the products, the story makes them care. The eldest-daughter angle is the emotional hook, and the numbers back up the quality claim.', 'Brand trust'],
+    cultivars: ['Meet the cultivars', 'The heart of a product-led brand: each cultivar gets its region, tasting notes, a flavour profile and "best for" so customers learn the differences and pick with confidence. It builds curiosity and trust, and encourages trying all three. Each card is a simple editable block in the theme editor.', 'Education + AOV'],
+    intro: ['Brand story (Our Why)', '"Good taste is a given." Once people have seen the products, sourcing and standards make the case: named cultivars, named regions, every harvest tasted. The numbers back up the quality claim.', 'Brand trust'],
     cats: ['Shop by category', 'Three clear doors (Matcha, Accessories, Merch) match your Shop menu, so browsers who aren\'t ready to buy can find their own way in.', 'Navigation depth'],
-    kit: ['Ritual Kit bundle', 'The single biggest lever for order value: one click adds a full setup, and the crossed-out price shows the $24 saving. It doubles as the go-to gift.', 'AOV +60–90%'],
+    kit: ['Ritual Kit bundle', '"Consider yourself spoiled." The single biggest lever for order value: one click adds a full setup, and the crossed-out price shows the $24 saving. It doubles as the go-to gift.', 'AOV +60–90%'],
     ritual: ['How to Matcha teaser', 'Teaching removes the "I don\'t know how to make it" objection, and each step links to the tool it uses with a one-tap add. It leads into the full How to Matcha page and future video.', 'Objection handling'],
-    quiz: ['Matcha Finder quiz', 'Three questions turn an overwhelmed first-timer into a confident buyer with one clear pick and an Add button. No email gate, so nothing slows them down.', 'New-visitor conversion'],
+    quiz: ['Cultivar quiz', '"Trust the eldest daughter." Three questions turn an overwhelmed first-timer into a confident buyer with one clear pick and an Add button. No email gate, so nothing slows them down.', 'New-visitor conversion'],
     merch: ['Merch spotlight', 'The crewneck gets its own stage with live colour swatches, sizes and low-stock cues. It makes the brand feel like a lifestyle label, not just a tea shop.', 'Lifestyle positioning'],
     reviews: ['Reviews', 'Social proof placed after the main offers and before the final push. Each review names the product it\'s about, which helps people decide. (Placeholder reviews, to swap for real ones.)', 'Trust'],
     compare: ['Comparison table', 'Shows in seconds why this matcha costs more than café powder, and stops shoppers leaving to compare prices elsewhere.', 'Price objection'],
