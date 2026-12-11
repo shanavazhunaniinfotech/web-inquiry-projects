@@ -462,6 +462,7 @@
     reviews: ['Reviews', 'Social proof placed after the main offers and before the final push. Each review names the product it\'s about, which helps people decide. (Placeholder reviews, to swap for real ones.)', 'Trust'],
     compare: ['Comparison table', 'Shows in seconds why this matcha costs more than café powder, and stops shoppers leaving to compare prices elsewhere.', 'Price objection'],
     insta: ['Instagram feed', 'Real-life photos as proof, linked to your Instagram as requested. Each tile can become "Shop the look".', 'Social proof'],
+    journal: ['Journal (blog)', 'Your 3 launch posts, led by cultivars, regions and recipes. They build trust and SEO, and give your Flodesk emails something to link to. Posts are managed in Shopify\'s built-in blog, and this section always shows the latest 3. (Titles and photos are placeholders for your posts.)', 'SEO + education'],
     join: ['Email signup (Flodesk)', '10% off the first order captures people who aren\'t ready today, so Flodesk can follow up and bring them back later.', 'List growth'],
     faq: ['FAQ', 'Answers caffeine, grades, shipping, pickup and returns in one place, the last worries before checkout.', 'Fewer exits'],
     footer: ['Footer', 'Contact, policies and payment badges. Everything a careful buyer checks before trusting a new brand.', 'Trust']
@@ -511,7 +512,7 @@
     $$('.section-head, .reviews__head, .intro__copy, .kit__copy, .quiz__intro, .merch__copy, .join__grid > div, .faq__grid > div:first-child').forEach(function (el) {
       gsap.from(el.children, { y: 34, opacity: 0, duration: .9, ease: 'power3.out', stagger: .07, scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
-    [['.grid-products .card', '.grid-products'], ['.cat', '.cats__grid'], ['.step', '.steps'], ['.review', '.reviews__track'], ['.compare__row', '.compare__table'], ['.insta__item', '.insta__grid'], ['.faq__list details', '.faq__list']].forEach(function (p) {
+    [['.grid-products .card', '.grid-products'], ['.cat', '.cats__grid'], ['.step', '.steps'], ['.review', '.reviews__track'], ['.compare__row', '.compare__table'], ['.insta__item', '.insta__grid'], ['.faq__list details', '.faq__list'], ['.post', '.journal__grid']].forEach(function (p) {
       gsap.from(p[0], { y: 40, opacity: 0, duration: .9, ease: 'power3.out', stagger: .08, scrollTrigger: { trigger: p[1], start: 'top 88%', once: true } });
     });
     ['.intro__img', '.kit__media', '.merch__media'].forEach(function (s) {
