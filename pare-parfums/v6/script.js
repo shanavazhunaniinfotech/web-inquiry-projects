@@ -81,8 +81,7 @@
   $$('[data-thumb]').forEach(b => b.addEventListener('click', () => { $$('[data-thumb]').forEach(x => x.classList.toggle('is-on', x === b)); main.src = b.dataset.thumb; }));
   let qty = 1;
   $$('[data-q]').forEach(b => b.addEventListener('click', () => { qty = Math.max(1, qty + +b.dataset.q); $('[data-qty]').textContent = qty; }));
-  const pdpAdd = $('[data-add-pdp]');
-  if (pdpAdd) pdpAdd.addEventListener('click', () => { add(pdpAdd.dataset.addPdp, qty); qty = 1; $('[data-qty]').textContent = 1; });
+  $$('[data-add-pdp]').forEach(b => b.addEventListener('click', () => { add(b.dataset.addPdp, qty); qty = 1; const q = $('[data-qty]'); if (q) q.textContent = 1; }));
 
   /* FAQ: one open at a time */
   $$('.faq .acc details').forEach(d => d.addEventListener('toggle', () => { if (d.open) $$('.faq .acc details').forEach(o => o !== d && (o.open = false)); }));
@@ -112,4 +111,35 @@
   };
   dots.forEach((d, n) => d.addEventListener('click', () => go(n)));
   t = setInterval(() => go(i + 1), 5000);
+})();
+
+/* product page: floating bar, size options, scroll-driven notes, related slider bar */
+(() => {
+  const bar = document.querySelector('[data-pdx-bar]');
+  if (!bar) return;
+  requestAnimationFrame(() => setTimeout(() => bar.classList.add('is-on'), 450));
+  const btn = bar.querySelector('[data-add-pdp]'), price = bar.querySelector('[data-pdx-price]');
+  bar.querySelectorAll('input[name="pdx-opt"]').forEach(r => r.addEventListener('change', () => {
+    btn.dataset.addPdp = r.value; price.textContent = '$' + r.dataset.price;
+  }));
+  const sec = document.querySelector('[data-notes]');
+  if (sec) {
+    const items = [...sec.querySelectorAll('[data-note]')], pics = [...sec.querySelectorAll('.pdx-notes__r img')], prog = [...sec.querySelectorAll('.pdx-notes__prog i')];
+    let cur = 0;
+    const set = n => { if (n === cur) return; cur = n; [items, pics, prog].forEach(g => g.forEach((el, k) => el.classList.toggle('is-on', k === n))); };
+    const onScroll = () => {
+      if (innerWidth <= 900) return;
+      const r = sec.getBoundingClientRect(), span = r.height - innerHeight;
+      const t = Math.min(Math.max(-r.top / span, 0), .999);
+      set(Math.floor(t * items.length));
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    items.forEach((li, k) => li.querySelector('button').addEventListener('click', () => {
+      if (innerWidth <= 900) return;
+      const top = sec.getBoundingClientRect().top + scrollY, span = sec.offsetHeight - innerHeight;
+      scrollTo({ top: top + span * (k + .5) / items.length, behavior: 'smooth' });
+    }));
+  }
+  const row = document.querySelector('[data-also]'), ab = document.querySelector('[data-also-bar]');
+  if (row && ab) row.addEventListener('scroll', () => { const m = row.scrollWidth - row.clientWidth; ab.style.transform = `translateX(${m ? row.scrollLeft / m * 200 : 0}%)`; }, { passive: true });
 })();
