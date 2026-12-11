@@ -14,7 +14,7 @@
   root.setProperty('--c1', s.c1); root.setProperty('--c2', s.c2);
   var tc = $('meta[name=theme-color]'); if (tc) tc.content = s.c1;
 
-  var vals = { hub: s.hub, head: s.head, desc: s.desc, courses: s.courses, topicsLead: s.topicsLead, name: s.name, why0: s.why0 + '.', st0: s.st[0][0], st0l: s.st[0][1] };
+  var vals = { t0: s.topics[0], hub: s.hub, head: s.head, desc: s.desc, courses: s.courses, topicsLead: s.topicsLead, name: s.name, why0: s.why0 + '.', st0: s.st[0][0], st0l: s.st[0][1] };
   $$('[data-k]').forEach(function (el) { var v = vals[el.dataset.k]; if (v != null) el.textContent = v; });
   $$('[data-logo]').forEach(function (el) { el.src = IMG + 'logos/' + s.slug + '.svg'; });
   $$('[data-hub]').forEach(function (el) { el.src = IMG + 'hub/' + s.slug + '/' + el.dataset.hub + '.jpg'; });

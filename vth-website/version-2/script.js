@@ -30,6 +30,9 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { dd.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); } });
   }
 
+  var onNav = function () { if (nav) nav.classList.toggle('is-scrolled', window.scrollY > 8); };
+  window.addEventListener('scroll', onNav, { passive: true }); onNav();
+
   /* ---------- Hero word flip ---------- */
   var flip = $('#flip');
   if (flip && !reduce) {
