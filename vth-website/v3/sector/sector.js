@@ -6,6 +6,7 @@
   var s = all.filter(function (x) { return x.slug === slug; })[0] || all[0];
   if (!s) return;
   window.VTH_CUR = s.slug; window.VTH_BASE = './'; window.VTH_IMG = '../../img/';
+  var v1 = document.getElementById('v3v1'), v2 = document.getElementById('v3v2'); if (v1) v1.href = './?s=' + s.slug; if (v2) v2.href = '../../v5/sector/?s=' + s.slug;
 
   var root = document.documentElement.style;
   root.setProperty('--violet', s.c1);
