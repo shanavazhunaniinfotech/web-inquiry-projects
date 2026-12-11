@@ -8,9 +8,9 @@
 
   /* prices are placeholders to confirm with the client */
   const P = {
-    lueur: { name: 'Lueur', size: 'Eau de Parfum · 100 ml', price: 145, img: I + 'lueur-main.jpg' },
-    ombre: { name: 'Ombre', size: 'Eau de Parfum · 100 ml', price: 145, img: I + 'ombre-main.jpg' },
-    set: { name: 'The Set', size: 'Lueur & Ombre · 2 × 100 ml', price: 260, img: I + 'duo-pair.jpg' }
+    lueur: { name: 'Lueur', size: 'Eau de Parfum · 100 ml', price: 45, img: I + 'lueur-main.jpg' },
+    ombre: { name: 'Ombre', size: 'Eau de Parfum · 100 ml', price: 45, img: I + 'ombre-main.jpg' },
+    set: { name: 'The Set', size: 'Lueur & Ombre · 2 × 100 ml', price: 75, img: I + 'duo-pair.jpg' }
   };
   const FREE_SHIP = 75;
 
@@ -59,7 +59,7 @@
     if (!has.has('set')) {
       if (has.has('lueur') && !has.has('ombre')) ups.push(['ombre', 'The evening counterpart']);
       else if (has.has('ombre') && !has.has('lueur')) ups.push(['lueur', 'The daytime counterpart']);
-      if (!has.has('lueur') || !has.has('ombre')) ups.push(['set', 'Both scents · save $30']);
+      if (!has.has('lueur') || !has.has('ombre')) ups.push(['set', 'Both scents · save $15']);
     }
     $('[data-upsells]').innerHTML = ups.map(([id, s]) => `<div class="ucard"><img src="${P[id].img}" alt=""><div><b>${P[id].name} · ${usd(P[id].price)}</b><small>${s}</small></div><button data-up="${id}">Add</button></div>`).join('');
     $('[data-upsell-wrap]').hidden = !ups.length;
