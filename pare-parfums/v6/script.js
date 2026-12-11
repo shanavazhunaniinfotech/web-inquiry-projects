@@ -127,18 +127,7 @@
     const items = [...sec.querySelectorAll('[data-note]')], pics = [...sec.querySelectorAll('.pdx-notes__r img')], prog = [...sec.querySelectorAll('.pdx-notes__prog i')];
     let cur = 0;
     const set = n => { if (n === cur) return; cur = n; [items, pics, prog].forEach(g => g.forEach((el, k) => el.classList.toggle('is-on', k === n))); };
-    const onScroll = () => {
-      if (innerWidth <= 900) return;
-      const r = sec.getBoundingClientRect(), span = r.height - innerHeight;
-      const t = Math.min(Math.max(-r.top / span, 0), .999);
-      set(Math.floor(t * items.length));
-    };
-    addEventListener('scroll', onScroll, { passive: true }); onScroll();
-    items.forEach((li, k) => li.querySelector('button').addEventListener('click', () => {
-      if (innerWidth <= 900) return;
-      const top = sec.getBoundingClientRect().top + scrollY, span = sec.offsetHeight - innerHeight;
-      scrollTo({ top: top + span * (k + .5) / items.length, behavior: 'smooth' });
-    }));
+    items.forEach((li, k) => li.querySelector('button').addEventListener('click', () => set(k)));
   }
   const row = document.querySelector('[data-also]'), ab = document.querySelector('[data-also-bar]');
   if (row && ab) row.addEventListener('scroll', () => { const m = row.scrollWidth - row.clientWidth; ab.style.transform = `translateX(${m ? row.scrollLeft / m * 200 : 0}%)`; }, { passive: true });
