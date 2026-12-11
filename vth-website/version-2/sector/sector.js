@@ -70,6 +70,6 @@
   var sk = $('#sectors .kicker'); if (sk) sk.innerHTML = '<i></i>Our other hubs';
   var fc = $('#finalCta'); if (fc) fc.textContent = s.cta;
   var v = $$('.vsw a');
-  if (v[0]) v[0].href = '../../v3/sector/?s=' + s.slug;
+  if (v[0]) v[0].href = '../../version-1/sector/?s=' + s.slug;
   if (v[1]) v[1].href = './?s=' + s.slug;
 })();
