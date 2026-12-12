@@ -20,6 +20,32 @@
     mnav.setAttribute('role', 'dialog');
     mnav.setAttribute('aria-label', 'Menu');
     $$('.mobile-nav > a').forEach(a => a.insertAdjacentHTML('beforeend', '<i class="ph-bold ph-caret-right"></i>'));
+    // For Brands / For Community open like the desktop dropdown (Neil, 12 Dec)
+    const SUBS = {
+      'for-brands': [['ph-magnifying-glass', 'Tell us about your business', '#search', 'brand'], ['ph-target', 'Campaign goals', '#goals', 'brand'],
+        ['ph-sparkle', 'Simulate my brand', '#content', 'brand'], ['ph-film-slate', 'Creative Studio', '#studio', 'brand'], ['ph-storefront', 'All about brands', 'brands/index.html']],
+      'for-community': [['ph-users-three', 'Join the community', '#join', 'person'], ['ph-coins', 'Earnings estimator', '#earnings', 'person'],
+        ['ph-hand-heart', 'Make a difference', '#difference', 'person'], ['ph-users-three', 'All about our community', 'community/index.html']]
+    };
+    $$('.mobile-nav > a').forEach((a, n) => {
+      const key = (a.getAttribute('href') || '').split('#')[1];
+      if (!SUBS[key]) return;
+      const home = a.getAttribute('href').split('#')[0];          // "index.html" or "../index.html"
+      const root = home.replace(/index\.html$/, '');
+      const id = 'mnav-sub-' + n;
+      const g = document.createElement('div');
+      g.className = 'mnav-group';
+      g.innerHTML = `<button type="button" class="mnav-toggle" aria-expanded="false" aria-controls="${id}">${a.firstChild.textContent.trim()}<i class="ph-bold ph-caret-down"></i></button>` +
+        `<div class="mnav-sub" id="${id}"><div>` + SUBS[key].map(([ic, t, h, mode]) =>
+          `<a href="${h[0] === '#' ? home + h : root + h}"${mode ? ` data-mode-link="${mode}"` : ''}><span class="mnav-ic"><i class="ph-duotone ${ic}"></i></span>${t}</a>`).join('') + '</div></div>';
+      a.replaceWith(g);
+      const btn = g.firstChild;
+      btn.addEventListener('click', () => {
+        const open = !g.classList.contains('is-open');
+        $$('.mnav-group.is-open', mnav).forEach(o => { o.classList.remove('is-open'); o.firstChild.setAttribute('aria-expanded', 'false'); });
+        g.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', open);
+      });
+    });
     const setMenu = open => {
       mnav.classList.toggle('is-open', open); scrim.classList.toggle('is-on', open);
       document.documentElement.classList.toggle('menu-open', open);

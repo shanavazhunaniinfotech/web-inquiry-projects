@@ -76,6 +76,10 @@
   const fromHash = quiet => {
     if (location.hash === '#for-community') goSide('person', false, quiet);
     else if (location.hash === '#for-brands') goSide('brand', false, quiet);
+    else if (/^#[\w-]+$/.test(location.hash)) {   // a section that belongs to one side (e.g. #join from the phone menu on another page)
+      const t = document.querySelector(location.hash);
+      if (t && t.dataset.only) { setMode(t.dataset.only, true); requestAnimationFrame(() => t.scrollIntoView()); }
+    }
   };
   fromHash(true); addEventListener('hashchange', () => fromHash(false));
   // shared nav items point to the matching section on each side
