@@ -421,6 +421,29 @@
     });
   }
 
+  function initQuoteSlider() {
+    $$('[data-qslider]').forEach(function (w) {
+      var slides = $$('.qs-slide', w), i = 0, timer, dots = $('[data-qs-dots]', w), cnt = $('[data-qs-count]', w);
+      if (!slides.length) return;
+      if (dots) dots.innerHTML = slides.map(function (_, k) { return '<button type="button" aria-label="Show quote ' + (k + 1) + '"></button>'; }).join('');
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function go(n) {
+        i = (n + slides.length) % slides.length;
+        slides.forEach(function (s, k) { s.classList.toggle('is-on', k === i); s.setAttribute('aria-hidden', k !== i); });
+        if (dots) $$('button', dots).forEach(function (d, k) { d.classList.toggle('is-on', k === i); });
+        if (cnt) cnt.textContent = pad(i + 1) + ' / ' + pad(slides.length);
+      }
+      function auto() { clearInterval(timer); timer = setInterval(function () { go(i + 1); }, 6500); }
+      var p = $('[data-qs-prev]', w), n = $('[data-qs-next]', w);
+      p && p.addEventListener('click', function () { go(i - 1); auto(); });
+      n && n.addEventListener('click', function () { go(i + 1); auto(); });
+      if (dots) $$('button', dots).forEach(function (d, k) { d.addEventListener('click', function () { go(k); auto(); }); });
+      w.addEventListener('mouseenter', function () { clearInterval(timer); });
+      w.addEventListener('mouseleave', auto);
+      go(0); auto();
+    });
+  }
+
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
     var t = e.target.nodeType === 1 ? e.target : e.target.parentNode;
@@ -461,7 +484,7 @@
   });
 
   buildDrawer();
-  initTabs(); initFinder(); initBundle(); initSticky(); initAnnounce(); initHeader(); initForms(); initCarousel(); initReveal();
+  initTabs(); initFinder(); initBundle(); initSticky(); initAnnounce(); initHeader(); initForms(); initCarousel(); initQuoteSlider(); initReveal();
   renderCart();
   var yr = $('[data-year]'); if (yr) yr.textContent = new Date().getFullYear();
 })();
