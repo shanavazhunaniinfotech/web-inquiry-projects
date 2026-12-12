@@ -179,26 +179,139 @@
   var vf = $('#verForm');
   if (vf) {
     var cert = $('#cert'), code = $('#verCode');
+    var SAMPLE = { c: '00lH8qySX3', v: ['Safeguarding Adults · Level 2', '04 Nov 2026', 'Active', 'Adult Care', 'Online course', 'Vocational Training Hub', '92% (pass mark 80%)', '120', 'Sample Care Ltd'] };
     var run = function () {
-      var c = code.value.trim().toUpperCase();
+      var c = code.value.replace(/\s+/g, '');
       if (!c) { code.focus(); return; }
       cert.classList.remove('is-ok', 'is-bad');
-      $('#certState').textContent = 'Checking…';
+      $('#certState').textContent = 'Checking our records…';
       setTimeout(function () {
-        if (!/^VTH-\d{4}-[A-Z]{2,3}$/.test(c)) {
-          cert.classList.add('is-bad');
-          $('#certState').textContent = 'Not found';
-          $('#certMsg').textContent = "We couldn't find that code. Check it matches the certificate exactly, e.g. VTH-2048-SA.";
+        if (!/^[A-Za-z0-9]{10}$/.test(c)) {
+          cert.classList.add('is-bad'); $('#certState').textContent = 'Not found';
+          $('#certMsg').textContent = 'A code is exactly ten letters and numbers, like 00lH8qySX3. Remove any spaces or extra characters that came with a copy-paste, then try again.';
+          return;
+        }
+        if (c !== SAMPLE.c) {
+          cert.classList.add('is-bad'); $('#certState').textContent = 'Not found';
+          $('#certMsg').textContent = 'Check for a missing or swapped character before treating the certificate as false. A single typo produces this result. Codes are case-sensitive.';
           return;
         }
         $('#certMsg').textContent = '';
-        $('#certCourse').textContent = 'Safeguarding Adults · Level 2';
-        $('#certName').textContent = 'Sam Taylor'; $('#certDate').textContent = '04 Nov 2026'; $('#certCode').textContent = c;
+        $('#certCourse').textContent = SAMPLE.v[0];
+        for (var i = 1; i <= 8; i++) $('#cv' + i).textContent = SAMPLE.v[i];
         $('#certState').textContent = 'Verified'; cert.classList.add('is-ok'); burstAt(cert);
       }, 700);
     };
     vf.addEventListener('submit', function (e) { e.preventDefault(); run(); });
-    $('#verDemo').addEventListener('click', function () { code.value = 'VTH-2048-SA'; run(); });
+    $('#verDemo').addEventListener('click', function () { code.value = SAMPLE.c; run(); });
+  }
+
+  /* ---------- Tabs ---------- */
+  $$('[data-tabs]').forEach(function (g) {
+    var btns = $$('[data-tab]', g);
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (x) {
+          var on = x === b;
+          x.setAttribute('aria-selected', String(on));
+          var p = document.getElementById(x.getAttribute('data-tab'));
+          if (p) p.hidden = !on;
+        });
+      });
+    });
+  });
+
+  /* ---------- Load more ---------- */
+  $$('[data-more-btn]').forEach(function (btn) {
+    var wrap = btn.closest('.more'), box = wrap && wrap.previousElementSibling;
+    if (!box) return;
+    var step = +box.getAttribute('data-more') || 9;
+    var left = function () { return $$('[data-more-item][hidden]', box); };
+    if (!left().length) wrap.hidden = true;
+    btn.addEventListener('click', function () {
+      left().slice(0, step).forEach(function (el) { el.hidden = false; el.classList.add('in'); });
+      if (!left().length) wrap.hidden = true;
+    });
+  });
+
+  /* ---------- Case study dialog ---------- */
+  var cdEl = $('#caseData'), dlg = $('#caseDlg');
+  if (cdEl && dlg) {
+    var CD = JSON.parse(cdEl.textContent);
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-case]');
+      if (b) {
+        var c = CD[+b.getAttribute('data-case')];
+        $('#caseT').textContent = c.t; $('#caseB').innerHTML = c.b; $('#caseI').src = IMG + c.img;
+        dlg.showModal(); dlg.scrollTop = 0; return;
+      }
+      if (e.target.closest('[data-close]') || e.target === dlg) dlg.close();
+    });
+  }
+
+  /* ---------- Pricing by sector ---------- */
+  var pd = $('#priceData');
+  if (pd) {
+    var PD = JSON.parse(pd.textContent), pfor = 'COMPANY';
+    var qs = new URLSearchParams(location.search).get('s');
+    var cur = (SECT.some(function (s) { return s.slug === qs; }) ? qs : 'adult-care');
+    var chips = $('#pSect');
+    chips.innerHTML = SECT.map(function (s) { return '<button type="button" class="fchip" aria-pressed="' + (s.slug === cur) + '" data-s="' + s.slug + '"><i style="background:' + s.c2 + '"></i>' + esc(s.name) + '</button>'; }).join('');
+    var render = function () {
+      var name = (SECT.filter(function (s) { return s.slug === cur; })[0] || {}).name || '';
+      var list = (PD[cur] || {})[pfor] || [];
+      var out = $('#pPlans');
+      out.className = 'plans plans--' + (list.length || 1);
+      if (!list.length) {
+        out.innerHTML = '<article class="plan plan--pop"><p class="plan__name">' + esc(name) + '</p><p class="plan__price">Price on request</p><p class="plan__desc">Tell us what your team needs and we’ll send you a quote. We promise to beat any like-for-like price by 5%.</p><ul class="ticks"><li><svg><use href="#i-check"/></svg>CPD accredited</li><li><svg><use href="#i-check"/></svg>Covering all standards &amp; regulations</li><li><svg><use href="#i-check"/></svg>Access all areas &amp; live chat support</li></ul><a class="btn btn--primary btn--block" href="../contact/">Get a quote</a></article>';
+        return;
+      }
+      out.innerHTML = list.map(function (p, i) {
+        var pop = list.length > 1 && i === (list.length === 3 ? 1 : 0);
+        return '<article class="plan' + (pop ? ' plan--pop' : '') + '">' + (p.t === 'Premium Value Bundle' ? '<span class="plan__flag">Best value</span>' : '') +
+          '<p class="plan__name">' + esc(p.t) + '</p><p class="plan__from">From</p><p class="plan__price"><sup>£</sup>' + esc(p.p) + '<small>plus VAT</small></p><p class="plan__desc">' + esc(p.d) + '</p>' +
+          '<ul class="ticks">' + p.b.map(function (x) { return '<li><svg><use href="#i-check"/></svg>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+          '<a class="btn ' + (pop ? 'btn--primary' : 'btn--dark') + ' btn--block" href="../signup/">Get started</a></article>';
+      }).join('');
+    };
+    chips.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-s]'); if (!b) return;
+      cur = b.getAttribute('data-s');
+      $$('[data-s]', chips).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      render();
+    });
+    $$('#pFor [data-for]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        pfor = b.getAttribute('data-for');
+        $$('#pFor [data-for]').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+        render();
+      });
+    });
+    render();
+  }
+
+  /* ---------- Manage data (demo steps) ---------- */
+  var md = $('#mdCard');
+  if (md) {
+    var steps = $$('.mdsteps li');
+    var go = function (n) {
+      if (n === 2) {
+        var em = $('#mde'), ok = /.+@.+\..+/.test(em.value);
+        em.closest('.fld').classList.toggle('is-err', !ok);
+        if (!ok) { em.focus(); return; }
+        $$('[data-mdmail]').forEach(function (x) { x.textContent = em.value.trim(); });
+      }
+      [1, 2, 3, 4].forEach(function (i) { $('#md' + i).hidden = i !== n; });
+      var at = Math.min(n, 3) - 1;
+      steps.forEach(function (li, i) { li.classList.toggle('is-on', i === at && n !== 4); li.classList.toggle('is-done', i < at || n === 4); });
+      if (n === 2) { var f = $('.otp .inp'); if (f) f.focus(); }
+      if (n === 4) burstAt(md);
+    };
+    md.addEventListener('click', function (e) { var b = e.target.closest('[data-md]'); if (b) go(+b.getAttribute('data-md')); });
+    $$('.otp .inp').forEach(function (inp, i, all) {
+      inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(0, 1); if (inp.value && all[i + 1]) all[i + 1].focus(); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !inp.value && all[i - 1]) all[i - 1].focus(); });
+    });
   }
 
   /* ---------- Reveals ---------- */
