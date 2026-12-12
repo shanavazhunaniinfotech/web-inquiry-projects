@@ -30,7 +30,18 @@
       var pad = parseFloat(getComputedStyle(rot).paddingLeft) * 2;
       rot.style.width = (w + pad) + 'px';
     };
+    var fitRot = function () {
+      rot.style.setProperty('--rs', 1);
+      var line = rot.parentElement, ls = getComputedStyle(line);
+      var avail = line.clientWidth - parseFloat(ls.paddingLeft) - parseFloat(ls.paddingRight) - 6;
+      var pad = parseFloat(getComputedStyle(rot).paddingLeft) * 2, max = 0;
+      $$('.rotator__word', rot).forEach(function (x) { max = Math.max(max, x.offsetWidth); });
+      if (max + pad > avail) rot.style.setProperty('--rs', (avail / (max + pad)).toFixed(3));
+    };
+    var rt;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { fitRot(); sizeRot(); }, 120); });
     var startRot = function () {
+      fitRot();
       sizeRot();
       if (reduce) return;
       setInterval(function () {
