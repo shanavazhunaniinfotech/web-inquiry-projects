@@ -1,0 +1,303 @@
+(function () {
+  'use strict';
+  // Row layout in sites.json: [name, niche, category, platform, desc, domain, rank, nicheTotal, keywords]
+  var PER_PAGE = 48;
+  var PALETTE = [
+    ['#1f3a5f', '#9cc3ff'], ['#3b1f5f', '#d6b8ff'], ['#5f1f3a', '#ffb3cf'], ['#5f3a1f', '#ffd2a1'],
+    ['#1f5f4a', '#a9f0d1'], ['#244b1f', '#c9f2a5'], ['#5f5a1f', '#fff0a1'], ['#1f555f', '#a6ecf7'],
+    ['#2a2a2e', '#e9e9ef'], ['#6b2414', '#ffc2ad'], ['#14456b', '#bfe0ff'], ['#4a145f', '#f0bfff'],
+    ['#0f4f3c', '#b8f5d0'], ['#7a4b00', '#ffe1a8'], ['#3d3d8f', '#cfd0ff'], ['#8f2d56', '#ffd0e2']
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var fmt = function (n) { return Number(n).toLocaleString(); };
+
+  var D = [];
+  var byDomain = {};
+  var state = { q: '', niche: '', platform: '', category: '', sort: 'rank', page: 1 };
+  var hits = [];
+  var terms = [];
+
+  function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  function initial(name) {
+    var m = String(name).match(/[A-Za-z0-9]/);
+    return m ? m[0].toUpperCase() : '•';
+  }
+  function hl(t) {
+    t = esc(t);
+    if (!terms.length) return t;
+    var re = new RegExp('(' + terms.map(function (x) { return esc(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+    return t.replace(re, '<mark>$1</mark>');
+  }
+
+  function tile(r, withOpen) {
+    var c = PALETTE[hash(r[5]) % PALETTE.length];
+    return '<div class="shot" style="--c1:' + c[0] + ';--c2:' + c[1] + '">' +
+      '<span class="url">' + esc(r[5]) + '</span>' +
+      '<span class="ini" aria-hidden="true">' + esc(initial(r[0])) + '</span>' +
+      '<span class="rk">#' + r[6] + ' in ' + esc(r[1]) + '</span>' +
+      (withOpen ? '<a class="open" href="https://' + esc(r[5]) + '/" target="_blank" rel="noopener" data-stop="1">Open ↗</a>' : '') +
+      '</div>';
+  }
+
+  function card(r) {
+    return '<article class="card" tabindex="0" data-d="' + esc(r[5]) + '" aria-label="' + esc(r[0]) + '">' +
+      tile(r, true) +
+      '<div class="meta"><div><p class="name">' + hl(r[0]) + '</p><p class="desc">' + hl(r[4]) + '</p></div>' +
+      '<span class="plat">' + esc(r[3]) + '</span></div></article>';
+  }
+
+  function tally(i) {
+    var m = {};
+    D.forEach(function (r) { m[r[i]] = (m[r[i]] || 0) + 1; });
+    return Object.keys(m).map(function (k) { return [k, m[k]]; })
+      .sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); });
+  }
+  function fill(sel, list, alpha) {
+    var l = alpha ? list.slice().sort(function (a, b) { return a[0].localeCompare(b[0]); }) : list;
+    sel.insertAdjacentHTML('beforeend', l.map(function (x) {
+      return '<option value="' + esc(x[0]) + '">' + esc(x[0]) + ' (' + x[1] + ')</option>';
+    }).join(''));
+  }
+
+  // ---------- URL state ----------
+  function readURL() {
+    var p = new URLSearchParams(location.search);
+    state.q = p.get('q') || '';
+    state.niche = p.get('niche') || '';
+    state.platform = p.get('platform') || '';
+    state.category = p.get('category') || '';
+    state.sort = p.get('sort') || 'rank';
+    state.page = Math.max(1, parseInt(p.get('page'), 10) || 1);
+  }
+  function writeURL(push) {
+    var p = new URLSearchParams();
+    if (state.q) p.set('q', state.q);
+    if (state.niche) p.set('niche', state.niche);
+    if (state.platform) p.set('platform', state.platform);
+    if (state.category) p.set('category', state.category);
+    if (state.sort !== 'rank') p.set('sort', state.sort);
+    if (state.page > 1) p.set('page', state.page);
+    var s = p.toString();
+    var url = location.pathname + (s ? '?' + s : '') + location.hash;
+    history[push ? 'pushState' : 'replaceState'](null, '', url);
+  }
+  function syncControls() {
+    $('q').value = state.q;
+    $('f-niche').value = state.niche;
+    $('f-platform').value = state.platform;
+    $('f-category').value = state.category;
+    $('sort').value = state.sort;
+  }
+
+  // ---------- filtering ----------
+  function compute() {
+    var q = state.q.toLowerCase().trim();
+    terms = q.split(/\s+/).filter(Boolean);
+    hits = [];
+    for (var i = 0; i < D.length; i++) {
+      var r = D[i];
+      if (state.niche && r[1] !== state.niche) continue;
+      if (state.platform && r[3] !== state.platform) continue;
+      if (state.category && r[2] !== state.category) continue;
+      if (terms.length) {
+        var ok = true;
+        for (var t = 0; t < terms.length; t++) if (r.h.indexOf(terms[t]) < 0) { ok = false; break; }
+        if (!ok) continue;
+        var nm = r[0].toLowerCase();
+        r.s = nm === q ? 0 : nm.indexOf(terms[0]) === 0 ? 1 : (nm.indexOf(terms[0]) >= 0 || r[5].indexOf(terms[0]) === 0) ? 2 : 3;
+      } else r.s = 0;
+      hits.push(r);
+    }
+    var byName = function (a, b) { return a[0].localeCompare(b[0], undefined, { sensitivity: 'base' }); };
+    hits.sort(function (a, b) {
+      if (a.s !== b.s) return a.s - b.s;
+      if (state.sort === 'az') return byName(a, b);
+      if (state.sort === 'za') return byName(b, a);
+      return (a[6] - b[6]) || (a[7] < b[7] ? 1 : a[7] > b[7] ? -1 : 0) || byName(a, b);
+    });
+  }
+
+  function render() {
+    compute();
+    var pages = Math.max(1, Math.ceil(hits.length / PER_PAGE));
+    if (state.page > pages) state.page = pages;
+    var start = (state.page - 1) * PER_PAGE;
+    $('grid').innerHTML = hits.slice(start, start + PER_PAGE).map(card).join('');
+    $('empty').hidden = hits.length > 0;
+    var filtered = hits.length < D.length;
+    $('count').textContent = filtered
+      ? fmt(hits.length) + (hits.length === 1 ? ' website' : ' websites') + ' found'
+      : 'All ' + fmt(D.length) + ' websites, best ranked first in each niche';
+    renderPager(pages);
+    renderChips();
+    var title = state.niche || state.platform || state.category;
+    $('title').textContent = title ? title + ' websites' : 'Real websites, live right now.';
+    document.querySelectorAll('#niche-strip button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-n') === state.niche);
+    });
+  }
+
+  function renderPager(pages) {
+    if (pages <= 1) { $('pager').innerHTML = ''; return; }
+    var p = state.page, out = [];
+    var btn = function (n, label, dis) {
+      return '<button type="button" data-p="' + n + '"' + (n === p && !label ? ' class="on" aria-current="page"' : '') + (dis ? ' disabled' : '') + '>' + (label || n) + '</button>';
+    };
+    out.push(btn(p - 1, '← Prev', p === 1));
+    var set = {};
+    [1, 2, p - 1, p, p + 1, pages - 1, pages].forEach(function (n) { if (n >= 1 && n <= pages) set[n] = 1; });
+    var nums = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+    var last = 0;
+    nums.forEach(function (n) { if (n - last > 1) out.push('<span class="gap">…</span>'); out.push(btn(n)); last = n; });
+    out.push(btn(p + 1, 'Next →', p === pages));
+    $('pager').innerHTML = out.join('');
+  }
+
+  function renderChips() {
+    var c = [];
+    if (state.q) c.push(['q', '“' + state.q + '”']);
+    if (state.niche) c.push(['niche', state.niche]);
+    if (state.platform) c.push(['platform', state.platform]);
+    if (state.category) c.push(['category', state.category]);
+    $('chips-row').hidden = !c.length;
+    $('chips').innerHTML = c.map(function (x) {
+      return '<button type="button" class="chip" data-k="' + x[0] + '">' + esc(x[1]) + ' <span aria-hidden="true">×</span></button>';
+    }).join('');
+  }
+
+  function update(changes, push) {
+    for (var k in changes) state[k] = changes[k];
+    if (!('page' in changes)) state.page = 1;
+    syncControls();
+    writeURL(push);
+    render();
+  }
+
+  // ---------- detail ----------
+  var lastFocus = null;
+  function openDetail(domain, push) {
+    var r = byDomain[domain];
+    if (!r) return;
+    lastFocus = document.activeElement;
+    $('d-tile').innerHTML = tile(r, false);
+    $('d-rank').textContent = '#' + r[6] + ' of ' + r[7] + ' in ' + r[1];
+    $('d-name').textContent = r[0];
+    $('d-domain').textContent = r[5];
+    $('d-desc').textContent = r[4];
+    $('d-tags').innerHTML = [['niche', r[1]], ['platform', r[3]], ['category', r[2]]].map(function (t) {
+      return '<button type="button" data-k="' + t[0] + '" data-v="' + esc(t[1]) + '">' + esc(t[1]) + '</button>';
+    }).join('');
+    $('d-visit').href = 'https://' + r[5] + '/';
+    var more = D.filter(function (x) { return x[1] === r[1] && x[5] !== r[5]; })
+      .sort(function (a, b) { return a[6] - b[6]; }).slice(0, 6);
+    $('d-more-h').textContent = 'More in ' + r[1];
+    $('d-more').innerHTML = more.map(card).join('');
+    $('detail').hidden = false;
+    $('detail').querySelector('.detail-scroll').scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    document.title = r[0] + ' · Live Website Gallery';
+    if (push) history.pushState(null, '', location.pathname + location.search + '#site=' + encodeURIComponent(r[5]));
+    $('d-close').focus();
+  }
+  function closeDetail(push) {
+    if ($('detail').hidden) return;
+    $('detail').hidden = true;
+    document.body.style.overflow = '';
+    document.title = 'Live Website Gallery';
+    if (push) history.pushState(null, '', location.pathname + location.search);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function routeHash() {
+    var m = location.hash.match(/^#site=(.+)$/);
+    if (m) openDetail(decodeURIComponent(m[1]), false); else closeDetail(false);
+  }
+
+  // ---------- events ----------
+  var timer;
+  $('q').addEventListener('input', function () {
+    clearTimeout(timer);
+    var v = this.value;
+    timer = setTimeout(function () { update({ q: v }, false); }, 120);
+  });
+  $('f-niche').addEventListener('change', function () { update({ niche: this.value }, true); });
+  $('f-platform').addEventListener('change', function () { update({ platform: this.value }, true); });
+  $('f-category').addEventListener('change', function () { update({ category: this.value }, true); });
+  $('sort').addEventListener('change', function () { update({ sort: this.value }, true); });
+  $('reset').addEventListener('click', function () { update({ q: '', niche: '', platform: '', category: '' }, true); });
+  $('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    var ch = {}; ch[b.getAttribute('data-k')] = ''; update(ch, true);
+  });
+  $('pager').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-p]'); if (!b || b.disabled) return;
+    update({ page: parseInt(b.getAttribute('data-p'), 10) }, true);
+    $('bar').scrollIntoView({ behavior: 'smooth' });
+  });
+  $('niche-strip').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var n = b.getAttribute('data-n');
+    update({ niche: state.niche === n ? '' : n }, true);
+  });
+  document.querySelector('.nav-links').addEventListener('click', function (e) {
+    var a = e.target.closest('a'); if (!a) return;
+    e.preventDefault();
+    var p = new URLSearchParams(a.getAttribute('href').slice(1));
+    update({ platform: p.get('platform') || '' }, true);
+  });
+  function cardClick(e) {
+    if (e.target.closest('[data-stop]')) return;
+    var c = e.target.closest('.card'); if (!c) return;
+    openDetail(c.getAttribute('data-d'), true);
+  }
+  function cardKey(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var c = e.target.closest('.card'); if (!c || e.target !== c) return;
+    e.preventDefault(); openDetail(c.getAttribute('data-d'), true);
+  }
+  $('grid').addEventListener('click', cardClick);
+  $('grid').addEventListener('keydown', cardKey);
+  $('d-more').addEventListener('click', cardClick);
+  $('d-more').addEventListener('keydown', cardKey);
+  $('d-close').addEventListener('click', function () { closeDetail(true); });
+  $('d-tags').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var ch = { q: '', niche: '', platform: '', category: '' };
+    ch[b.getAttribute('data-k')] = b.getAttribute('data-v');
+    closeDetail(true);
+    update(ch, true);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDetail(true); });
+  window.addEventListener('popstate', function () { readURL(); syncControls(); render(); routeHash(); });
+
+  // ---------- load ----------
+  fetch('sites.json', { credentials: 'same-origin' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (data) {
+      D = data;
+      D.forEach(function (r) {
+        r.h = (r[0] + ' ' + r[1] + ' ' + r[2] + ' ' + r[3] + ' ' + r[4] + ' ' + r[5] + ' ' + r[8]).toLowerCase();
+        byDomain[r[5]] = r;
+      });
+      var N = tally(1), P = tally(3), C = tally(2);
+      $('s-total').textContent = fmt(D.length);
+      $('s-niches').textContent = N.length;
+      $('s-plats').textContent = P.length;
+      $('foot-count').textContent = fmt(D.length) + ' live websites · ' + N.length + ' niches';
+      fill($('f-niche'), N, true);
+      fill($('f-platform'), P, false);
+      fill($('f-category'), C, false);
+      $('niche-strip').innerHTML = N.slice(0, 16).map(function (x) {
+        return '<button type="button" data-n="' + esc(x[0]) + '">' + esc(x[0]) + '<span>' + x[1] + '</span></button>';
+      }).join('');
+      readURL(); syncControls(); render(); routeHash();
+    })
+    .catch(function () {
+      $('count').textContent = 'The website list could not be loaded. Please reload the page.';
+    });
+})();

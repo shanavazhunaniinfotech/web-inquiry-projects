@@ -1,24 +1,36 @@
 export const config = {
-  matcher: ['/', '/index', '/index.html'],
+  matcher: ['/', '/index', '/index.html', '/gallery', '/gallery/:path*'],
 };
 
-export default function middleware(request) {
-  const expected = process.env.HOME_PASSWORD;
+function passwordFrom(request) {
   const header = request.headers.get('authorization') || '';
-
-  if (expected && header.startsWith('Basic ')) {
-    try {
-      const decoded = atob(header.slice(6));
-      const password = decoded.slice(decoded.indexOf(':') + 1);
-      if (password === expected) return;
-    } catch {}
+  if (!header.startsWith('Basic ')) return null;
+  try {
+    const decoded = atob(header.slice(6));
+    return decoded.slice(decoded.indexOf(':') + 1);
+  } catch {
+    return null;
   }
+}
 
+function deny(realm) {
   return new Response('Password required', {
     status: 401,
     headers: {
-      'WWW-Authenticate': 'Basic realm="Client Sites", charset="UTF-8"',
+      'WWW-Authenticate': `Basic realm="${realm}", charset="UTF-8"`,
       'Cache-Control': 'no-store',
     },
   });
+}
+
+export default function middleware(request) {
+  const { pathname } = new URL(request.url);
+  const isGallery = pathname === '/gallery' || pathname.startsWith('/gallery/');
+
+  const expected = isGallery ? process.env.GALLERY_PASSWORD : process.env.HOME_PASSWORD;
+  const password = passwordFrom(request);
+
+  if (expected && password !== null && password === expected) return;
+
+  return deny(isGallery ? 'Website Gallery' : 'Client Sites');
 }
