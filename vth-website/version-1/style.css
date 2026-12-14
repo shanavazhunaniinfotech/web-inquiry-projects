@@ -1094,7 +1094,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:800;line-height:1.02;letter-s
    Every size and position is in cqw (1cqw = 1% of the image width; the image is 1306x1205, so its height = 92.27cqw). */
 .shero--live .hero__stage.slive{position:relative;min-height:0;aspect-ratio:auto;container-type:inline-size;max-width:620px;width:100%;justify-self:end}
 .slive__art{display:block;width:100%;height:auto}
-.shero--live .slive .slive__pill{position:absolute;z-index:8;justify-content:center;gap:1.3cqw;padding:0 2.2cqw 0 1.2cqw;font-size:max(11px,2.75cqw);border-width:max(2px,.55cqw);box-shadow:.9cqw .9cqw 0 var(--ink);
+.shero--live .slive .slive__pill{position:absolute;z-index:6;justify-content:center;gap:1.3cqw;padding:0 2.2cqw 0 1.2cqw;font-size:max(11px,2.75cqw);border-width:max(2px,.55cqw);box-shadow:.9cqw .9cqw 0 var(--ink);
   transform:translate(-50%,-50%) rotate(var(--r)) !important;animation:slivePill 2.8s ease-in-out infinite alternate}
 .shero--live .slive .slive__pill .sticker__ico{width:6cqw;height:6cqw;min-width:6cqw;border-width:max(1.5px,.4cqw)}
 .shero--live .slive .slive__pill .sticker__ico svg{width:3.2cqw;height:3.2cqw}
@@ -1102,6 +1102,9 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:800;line-height:1.02;letter-s
 .slive__cpd{left:77.5cqw;top:12.5cqw;--r:8.4deg;min-width:31.5cqw;height:10.4cqw}
 .slive__insp{left:73.4cqw;top:80.3cqw;--r:-6.4deg;min-width:32.5cqw;height:10.4cqw}
 @keyframes slivePill{from{scale:1}to{scale:1.05}}
+/* pills sit above the quiz only on its first question (so they can overlap its edge); on later steps and the
+   result, the taller quiz sits on top so nothing covers its text */
+.shero--live .slive:has(.quiz__step[data-step="2"]:not([hidden])) .slive__pill{z-index:8}
 .shero.shero--live .hero__stage .quiz{position:absolute;left:0;right:auto;top:auto;bottom:5.2cqw;width:max(47cqw,300px);min-height:31.5cqw;z-index:7;margin:0;
   transform:none !important;opacity:1 !important;padding:20px 20px 18px}
 @media (prefers-reduced-motion:reduce){.shero--live .slive .slive__pill{animation:none}}
@@ -1110,7 +1113,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:800;line-height:1.02;letter-s
 }
 @media (max-width:640px){
   .shero--live .hero__stage.slive{max-width:none}
-  .shero.shero--live .hero__stage .quiz{position:relative;bottom:auto;width:100%;min-height:0;margin-top:-37.5cqw}
+  .shero.shero--live .hero__stage .quiz{position:relative;bottom:auto;width:calc(100% + 6px);margin-left:-3px;min-height:35cqw;margin-top:-37.5cqw}
   .shero--live .slive .slive__insp{left:auto;right:-1cqw;top:41cqw;transform:rotate(var(--r)) !important}
 }
 /* the heading stays inside the text column, so the existing rotator fit shrinks long words (e.g. "More Opportunities.") instead of running into the image */
