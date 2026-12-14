@@ -681,6 +681,9 @@ function confetti(n = 90) {
   }
 }
 
+/* hide floating chips while the hero is on screen (mobile CSS uses this) */
+new IntersectionObserver(([en]) => document.body.classList.toggle('at-hero', en.isIntersecting), { threshold: .35 }).observe($('#hero'));
+
 /* INIT */
 renderGrid(); renderBundle(); renderCart(); updateFavDot(); moveSeg(); tick();
 setInterval(tick, 1000);
