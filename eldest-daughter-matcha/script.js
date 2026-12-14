@@ -105,7 +105,7 @@
       return '<article class="card" data-cat="' + p.cat + '" data-card="ceremonial">' +
         '<div class="card__media" data-media data-pdp>' + badge + tinFor('okumidori') +
         '<div class="card__quick"><button class="btn btn--burgundy" data-card-add>Add to cart<span class="card__btn-price"> · <span data-card-price>$38</span></span></button></div></div>' +
-        '<div class="card__top"><h3 class="card__name"><a href="#" data-pdp>' + p.name + '</a></h3><span class="card__price" data-card-price-top>$38</span></div>' +
+        '<div class="card__top"><h3 class="card__name"><a href="product/?p=' + id + '" data-pdp>' + p.name + '</a></h3><span class="card__price" data-card-price-top>$38</span></div>' +
         '<p class="card__meta" data-card-note>Okumidori · Creamy · umami</p>' +
         '<div class="card__chips" role="radiogroup" aria-label="Cultivar">' +
         CULTIVARS.map(function (c, i) { return '<button class="chip' + (i ? '' : ' is-on') + '" data-cultivar="' + c.label + '">' + c.label + '</button>'; }).join('') + '</div>' +
@@ -123,7 +123,7 @@
     var stock = id === 'whisk' ? '<span class="card__stock">Low stock: 9 left</span>' : (p.soldout ? '<span class="card__stock">Back in March</span>' : '');
     return '<article class="card' + (p.soldout ? ' card--soldout' : '') + '" data-cat="' + p.cat + '" data-card="' + id + '">' +
       '<div class="card__media' + mediaCls + '" data-pdp>' + badge + stock + p.media() + '<div class="card__quick">' + btn + '</div></div>' +
-      '<div class="card__top"><h3 class="card__name"><a href="#" data-pdp>' + p.name + '</a></h3><span class="card__price" data-card-price-top>' + priceTxt + '</span></div>' +
+      '<div class="card__top"><h3 class="card__name"><a href="product/?p=' + id + '" data-pdp>' + p.name + '</a></h3><span class="card__price" data-card-price-top>' + priceTxt + '</span></div>' +
       '<p class="card__meta">' + p.note + '</p>' + sizes +
       '<div class="card__rating">' + stars(p.rating) + ' (' + p.reviews + ')</div>' +
       '</article>';
@@ -156,7 +156,7 @@
       card.addEventListener('click', function (e) {
         var t = e.target.closest('button, input');
         if (!t) {
-          if (e.target.closest('[data-pdp]')) { e.preventDefault(); toast('Concept preview: this opens the ' + P[id].name + ' product page in Shopify.'); }
+          if (e.target.closest('[data-pdp]')) { e.preventDefault(); window.location.href = 'product/?p=' + id; }
           return;
         }
         if (t.hasAttribute('data-cultivar')) { state.cultivar = t.getAttribute('data-cultivar'); setOn(t); refresh(); }
@@ -326,6 +326,9 @@
   });
   renderCart();
 
+  /* Shared helpers for other pages (product page) */
+  window.EDM = { addToCart: addToCart, priceOf: priceOf, compareOf: compareOf, tin: tinFor, thumb: thumbOf, toast: function (m) { toast(m); }, P: P, CULTIVARS: CULTIVARS };
+
   /* ---------- Toast ---------- */
   var toastEl = $('[data-toast-el]'), toastT;
   function toast(msg) {
@@ -418,7 +421,7 @@
 
   /* ---------- Email signup ---------- */
   var join = $('[data-join]');
-  join.addEventListener('submit', function (e) {
+  if (join) join.addEventListener('submit', function (e) {
     e.preventDefault();
     var i = $('input', join);
     if (!/^\S+@\S+\.\S+$/.test(i.value)) { i.classList.add('is-err'); i.focus(); return; }
@@ -514,7 +517,7 @@
     $$('[data-count]').forEach(function (el) { el.textContent = el.getAttribute('data-count'); });
   }
   window.addEventListener('load', function () {
-    if (!window.gsap || reduce) { counters(); return; }
+    if (!window.gsap || reduce || !document.querySelector('.hero')) { counters(); return; }
     gsap.registerPlugin(ScrollTrigger);
     gsap.from('.hero__title', { y: 40, opacity: 0, duration: 1.1, ease: 'expo.out' });
     gsap.from('.hero__copy .eyebrow, .hero__sub, .hero__ctas, .hero__proof', { y: 24, opacity: 0, duration: .9, ease: 'power3.out', stagger: .08, delay: .35 });
