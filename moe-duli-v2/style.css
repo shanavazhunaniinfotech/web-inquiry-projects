@@ -597,3 +597,55 @@ h2 i{color:var(--moss-2)}
   .notes em{display:none}
   .npanel{right:12px;left:12px;width:auto;bottom:140px}
 }
+
+/* ===== QA fixes: hero flows instead of absolute stacking ===== */
+.nav{top:26px}
+.hero__card{height:auto;min-height:calc(100vh - 32px);min-height:calc(100svh - 32px);display:flex;flex-direction:column;justify-content:flex-end;padding:120px clamp(24px,4vw,64px) 28px}
+.hero__content{position:relative;left:auto;bottom:auto;right:auto;max-width:860px;margin-bottom:clamp(28px,5vh,56px)}
+.hero__title{font-size:clamp(44px,min(6.4vw,10.5vh),118px)}
+.hero__slidebar{position:relative;left:auto;right:auto;bottom:auto}
+.hero__proof{top:116px}
+@media (max-width:1180px){
+  .hero__proof{position:relative;top:auto;right:auto;left:auto;bottom:auto;display:flex;align-self:flex-start;order:-1;margin-bottom:22px;padding:8px 16px 8px 8px}
+  .hero__proof .avatars img,.hero__proof .avatars span{width:32px;height:32px}
+}
+@media (max-width:960px){.hero__card{padding:110px 22px 24px}.hero__content{left:auto;right:auto;bottom:auto}.hero__proof{display:flex}}
+@media (max-width:640px){.hero__card{min-height:calc(100svh - 20px);padding:96px 18px 20px}.hero__title{font-size:clamp(38px,11vw,46px)}.hero__proof{margin-bottom:16px}.hero__proof .mono{display:none}}
+.hero__veil{background:linear-gradient(90deg,rgba(10,14,11,.55) 0%,rgba(10,14,11,.15) 55%,rgba(10,14,11,0) 75%),linear-gradient(180deg,rgba(10,14,11,.35) 0%,rgba(10,14,11,0) 28%,rgba(10,14,11,.1) 55%,rgba(10,14,11,.7) 100%)}
+@media (max-width:640px){.hero__veil{background:linear-gradient(180deg,rgba(10,14,11,.35) 0%,rgba(10,14,11,.25) 25%,rgba(10,14,11,.65) 50%,rgba(10,14,11,.88) 100%)}}
+
+/* Floating call pill: bottom-right on desktop so it never covers centred headings */
+@media (min-width:641px){
+  .fab{left:auto;right:24px;transform:translateY(160%)}
+  .fab.show{transform:none}
+  .npanel{bottom:96px}
+}
+/* Project meta: stack title over meta when columns are narrow */
+@media (max-width:1280px){.proj:not(.proj--wide) .proj__meta{flex-direction:column;align-items:flex-start;gap:2px}}
+.proj__meta h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.proj__meta .mono{white-space:nowrap}
+/* Notes button: small pill bottom-left, never on top of content */
+.notes{top:auto;bottom:20px;left:20px;right:auto;transform:none;writing-mode:horizontal-tb;padding:5px 16px 5px 5px;border-radius:100px;border:1px solid var(--line);gap:10px}
+.npanel{left:20px;right:auto;bottom:76px}
+@media (max-width:640px){
+  .notes{left:auto;right:12px;bottom:86px;padding:4px;border-radius:50%}
+  .npanel{left:12px;right:12px;bottom:140px}
+}
+@media (max-width:960px){.wiz{min-height:0}.wz{min-height:0}}
+.chip{color:var(--ink)}
+@media (max-width:640px){.filters{gap:2px;padding:4px}.filters button{padding:9px 12px;font-size:13.5px}}
+
+/* Map: land / ocean shapes and labels */
+.map{aspect-ratio:5/4.4;max-height:78vh;width:100%;background:#E9EEEA}
+.map__coast{opacity:1}
+.map__land{fill:var(--card)}
+.map__shore{fill:none;stroke:var(--moss-2);stroke-width:1.5;stroke-opacity:.35;vector-effect:non-scaling-stroke}
+.map__border{fill:none;stroke:var(--ink);stroke-opacity:.18;stroke-width:1.2;stroke-dasharray:5 6;vector-effect:non-scaling-stroke}
+.map__dots{z-index:1;mask-image:none;opacity:.7}
+.map__lbl{position:absolute;z-index:1;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.map__lbl--sea{left:8%;bottom:16%;color:#7E9A8A;font-style:italic;letter-spacing:.2em}
+.map__lbl--ca{left:52%;top:22%}
+.map__lbl--nv{right:6%;top:30%}
+.map__card{z-index:3;left:auto;right:20px}
+/* Notes panel sits bottom-right on desktop, away from left-aligned headings */
+@media (min-width:641px){.npanel{left:auto;right:24px;bottom:24px}}

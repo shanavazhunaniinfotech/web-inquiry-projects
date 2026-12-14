@@ -75,9 +75,9 @@
   let lastY = 0;
   const onScroll = () => {
     const y = scrollY;
-    if (nav) nav.classList.toggle('hide', y > 600 && y > lastY + 4 && !sheet.classList.contains('open'));
-    if (y < lastY - 4) nav.classList.remove('hide');
-    lastY = y;
+    if (y < 600 || sheet.classList.contains('open')) { nav.classList.remove('hide'); lastY = y; }
+    else if (y > lastY + 6) { nav.classList.add('hide'); lastY = y; }
+    else if (y < lastY - 6) { nav.classList.remove('hide'); lastY = y; }
     // active link
     let cur = 0;
     secMap.forEach(([s, i]) => { const el = $(s); if (el && s !== '#top' && el.getBoundingClientRect().top < innerHeight * .4) cur = i; });
@@ -156,7 +156,7 @@
     const words = $$('.w', state);
     if (hasG && !reduce) {
       ScrollTrigger.create({
-        trigger: state, start: 'top 80%', end: 'bottom 45%', scrub: true,
+        trigger: state, start: 'top 85%', end: 'bottom 65%', scrub: true,
         onUpdate: self => { const k = Math.round(self.progress * words.length); words.forEach((w, i) => w.classList.toggle('on', i < k)); }
       });
       $$('.pill:not(.pill--lime)', state).forEach(p => gsap.from(p, { width: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: p, start: 'top 85%' } }));
@@ -177,7 +177,7 @@
     gsap.from('.guide__card', { scale: .96, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.guide__card', start: 'top 90%' } });
     gsap.fromTo('.foot__word', { yPercent: 40 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
     // parallax inside image tiles
-    $$('.b--img img, .promise__img, .contact__bg').forEach(el => gsap.fromTo(el, { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    $$('.b--img img, .contact__bg').forEach(el => gsap.fromTo(el, { yPercent: -4, scale: 1.1 }, { yPercent: 4, scale: 1.1, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
     $$('.spark i').forEach((b, i) => gsap.from(b, { scaleY: 0, duration: 1, delay: i * .06, ease: 'expo.out', scrollTrigger: { trigger: '.spark', start: 'top 90%' } }));
   }
 
