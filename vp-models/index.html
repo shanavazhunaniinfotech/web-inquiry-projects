@@ -3,358 +3,341 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VPmodels · Model Agency in El Salvador · Book Talent for Shoots, Events &amp; Livestreams</title>
-  <meta name="description" content="VPmodels is a talent agency in El Salvador. Book professional models for photo shoots, commercials, trade shows, events and livestreams. Reply within 24 hours.">
-  <meta name="theme-color" content="#0b0a09">
+  <title>VPmodels · Model &amp; Talent Agency in El Salvador · Book Models for Shoots, Events &amp; Livestreams</title>
+  <meta name="description" content="VPmodels is El Salvador's talent agency. Book professional models for photo shoots, commercials, trade shows, brand activations and livestreams. Free quote within 24 hours.">
+  <meta name="theme-color" content="#0a0908">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,700;1,6..96,400;1,6..96,500&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="is-loading">
 
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- Announcement bar -->
-<div class="topbar">
-  <div class="wrap topbar__in">
-    <p><span class="dot"></span> Now booking talent for <strong>Q1 2027</strong> campaigns &amp; events · We reply within 24 hours</p>
-    <a href="#book" class="topbar__link">Get a free quote →</a>
+<!-- Preloader -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__in">
+    <div class="loader__mark"><span>VP</span>models</div>
+    <div class="loader__bar"><i></i></div>
+    <div class="loader__num"><span id="loadNum">0</span>%</div>
   </div>
+  <div class="loader__panel loader__panel--t"></div>
+  <div class="loader__panel loader__panel--b"></div>
 </div>
+
+<!-- Cursor -->
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label" id="cursorLabel"></span></div>
+<div class="grain" aria-hidden="true"></div>
 
 <!-- Header -->
 <header class="hdr" id="hdr">
-  <div class="wrap hdr__in">
+  <div class="hdr__in">
     <a href="#top" class="logo" aria-label="VPmodels home">
-      <span class="logo__mark"><span class="logo__vp">VP</span><span class="logo__models">models</span></span>
-      <span class="logo__sub">Model&nbsp;&nbsp;Agency</span>
+      <span class="logo__mark"><span class="logo__vp">VP</span>models</span>
+      <span class="logo__sub">Model Agency</span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="#top" class="is-active">Home</a>
-      <a href="#about">About</a>
-      <a href="#services">Services</a>
-      <a href="#models">Models</a>
-      <a href="#faq">FAQ</a>
-      <a href="#book">Contact Us</a>
+      <a href="#board" data-hover>Models</a>
+      <a href="#services" data-hover>Services</a>
+      <a href="#about" data-hover>About</a>
+      <a href="#faq" data-hover>FAQ</a>
+      <a href="#book" data-hover>Contact</a>
     </nav>
     <div class="hdr__cta">
-      <button class="shortlist-btn" id="openList" aria-label="Open your talent shortlist">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.5 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.5 0 5.6 3.5 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg>
-        <span class="shortlist-btn__label">Shortlist</span>
-        <span class="count" id="listCount">0</span>
+      <button class="sl-btn" id="openList" aria-label="Open your shortlist">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.6-4.6-9.4-9.2C1.3 8 3.4 4.7 6.8 4.7c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.5 3.3 4.2 6.6-1.8 4.6-7.4 9.2-7.4 9.2z"/></svg>
+        <span class="sl-btn__t">Shortlist</span><span class="sl-btn__n" id="listCount">0</span>
       </button>
-      <a href="#join" class="btn btn--red btn--sm">Únete <span aria-hidden="true">→</span></a>
-      <a href="#book" class="btn btn--gold btn--sm hide-sm">Book Talent</a>
-      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+      <a href="#join" class="pill pill--red magnetic">Únete</a>
+      <a href="#book" class="pill pill--gold magnetic hide-md">Book Talent</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
     </div>
-  </div>
-  <div class="mnav" id="mnav">
-    <a href="#about">About</a><a href="#services">Services</a><a href="#models">Models</a><a href="#faq">FAQ</a><a href="#book">Contact Us</a>
-    <a href="#book" class="btn btn--gold">Book Talent</a>
   </div>
 </header>
 
+<!-- Fullscreen menu -->
+<div class="fmenu" id="fmenu" aria-hidden="true">
+  <nav class="fmenu__nav">
+    <a href="#board"><i>01</i>Models</a>
+    <a href="#services"><i>02</i>Services</a>
+    <a href="#about"><i>03</i>About</a>
+    <a href="#join"><i>04</i>Únete</a>
+    <a href="#faq"><i>05</i>FAQ</a>
+    <a href="#book"><i>06</i>Contact</a>
+  </nav>
+  <div class="fmenu__foot">
+    <a href="#book" class="pill pill--gold pill--lg">Book Talent →</a>
+    <a href="mailto:info@vpmodels.com">info@vpmodels.com</a>
+  </div>
+</div>
+
 <main id="main">
 
-<!-- 1 · HERO -->
+<!-- ============ HERO ============ -->
 <section class="hero" id="top" data-note="1">
-  <div class="wrap hero__grid">
-    <div class="hero__copy">
-      <p class="eyebrow"><span class="line"></span> Talent agency · El Salvador</p>
-      <h1 class="hero__title">
-        <span class="split">More than models.</span>
-        <span class="split">We create <em>brand impact.</em></span>
-      </h1>
-      <p class="hero__lead">Book professional, camera-ready talent for photo shoots, commercials, trade shows and livestreams — with the social reach to put your brand in front of thousands.</p>
-      <div class="hero__ctas">
-        <a href="#book" class="btn btn--gold btn--lg">Book Talent for Your Brand <span aria-hidden="true">→</span></a>
-        <a href="#models" class="btn btn--ghost btn--lg">Browse Our Models</a>
-      </div>
-      <ul class="hero__trust">
-        <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Quote within 24h</li>
-        <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Talent across all 14 departments</li>
-        <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Bilingual EN / ES</li>
-      </ul>
-      <p class="hero__model">Want to model with us? <a href="#join">Apply in 2 minutes →</a></p>
-    </div>
+  <div class="hero__cols" id="heroCols" aria-hidden="true"></div>
+  <div class="hero__shade"></div>
 
-    <div class="hero__art" aria-hidden="true">
-      <figure class="tile tile--a"><img src="https://images.unsplash.com/photo-1485462537746-965f33f7f6a7?auto=format&fit=crop&w=900&h=1250&q=75" alt="" fetchpriority="high"></figure>
-      <figure class="tile tile--b"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&h=700&q=75" alt=""></figure>
-      <figure class="tile tile--c"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&h=700&q=75" alt=""></figure>
-      <div class="float float--avail">
-        <span class="pulse"></span>
-        <div><strong>12 models</strong><small>available this week</small></div>
-      </div>
-      <div class="float float--rating">
-        <div class="stars">★★★★★</div>
-        <small>4.9 from 60+ brand bookings</small>
-      </div>
+  <div class="hero__content">
+    <p class="kicker"><span class="dot"></span> Now casting for Q1 2027 · San Salvador</p>
+    <h1 class="hero__title">
+      <span class="ln"><span>More than</span></span>
+      <span class="ln"><span><em>models.</em></span></span>
+    </h1>
+    <p class="hero__sub">We create <b>brand impact.</b> Book camera-ready talent for shoots, commercials, events &amp; livestreams — with the social reach to put your brand in front of thousands.</p>
+    <div class="hero__ctas">
+      <a href="#book" class="pill pill--gold pill--xl magnetic"><span>Book Talent</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="#board" class="pill pill--glass pill--xl magnetic"><span>Explore the Board</span></a>
     </div>
+    <ul class="hero__trust">
+      <li><b>24h</b> free quote</li>
+      <li><b>14</b> departments covered</li>
+      <li><b>EN · ES</b> bilingual team</li>
+    </ul>
   </div>
-  <a href="#proof" class="scrollcue" aria-label="Scroll down"><span></span></a>
+
+  <div class="hero__side">
+    <div class="avail"><span class="pulse"></span><div><b>12 models</b><small>available this week</small></div></div>
+    <a href="#join" class="hero__join">Want to model? <u>Apply in 2 min</u> →</a>
+  </div>
+
+  <div class="hero__word" aria-hidden="true"><span>VP</span>models</div>
 </section>
 
-<!-- 2 · PROOF STRIP -->
-<section class="proof" id="proof" data-note="2">
+<!-- Ticker -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    <span>Photo Shoots</span><i>✦</i><span>Commercials</span><i>✦</i><span>Trade Shows</span><i>✦</i><span>Edecanes</span><i>✦</i><span>Livestreams</span><i>✦</i><span>Catalog</span><i>✦</i><span>Brand Activations</span><i>✦</i>
+    <span>Photo Shoots</span><i>✦</i><span>Commercials</span><i>✦</i><span>Trade Shows</span><i>✦</i><span>Edecanes</span><i>✦</i><span>Livestreams</span><i>✦</i><span>Catalog</span><i>✦</i><span>Brand Activations</span><i>✦</i>
+  </div>
+</div>
+
+<!-- ============ MANIFESTO + PROOF ============ -->
+<section class="mani" data-note="2">
   <div class="wrap">
+    <p class="label">( Who we are )</p>
+    <p class="mani__text" id="maniText">
+      We connect brands with talent
+      <span class="pic"><img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=240&h=140&q=70" alt=""></span>
+      that brings more than a face — personality, confidence and a real
+      <span class="pic"><img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=240&h=140&q=70" alt=""></span>
+      social following that turns every campaign into a <em>lasting impression.</em>
+    </p>
+
     <div class="stats">
-      <div class="stat"><b data-count="150">0</b><span>+</span><p>Campaigns &amp; events delivered</p></div>
-      <div class="stat"><b data-count="40">0</b><span>+</span><p>Professional models on our roster</p></div>
-      <div class="stat"><b data-count="1.2" data-dec="1">0</b><span>M</span><p>Combined social media reach</p></div>
-      <div class="stat"><b data-count="24">0</b><span>h</span><p>Average time to send your quote</p></div>
+      <div class="stat"><div class="stat__n"><b data-count="150">0</b><sup>+</sup></div><p>Campaigns &amp; events delivered</p></div>
+      <div class="stat"><div class="stat__n"><b data-count="40">0</b><sup>+</sup></div><p>Professional models on our board</p></div>
+      <div class="stat"><div class="stat__n"><b data-count="1.2" data-dec="1">0</b><sup>M</sup></div><p>Combined social media reach</p></div>
+      <div class="stat"><div class="stat__n"><b data-count="4.9" data-dec="1">0</b><sup>★</sup></div><p>Average rating from 60+ brands</p></div>
     </div>
+
     <div class="logos">
-      <p class="logos__label">Trusted by brands, agencies &amp; event organisers</p>
-      <div class="marquee"><div class="marquee__track">
-        <span>LUMEN</span><span class="serif">Casa Verde</span><span>NORTHLINE</span><span class="serif">Aurelia</span><span>PULSO</span><span class="serif">Maison Sal</span><span>VOLTA</span><span class="serif">Brisa</span>
-        <span>LUMEN</span><span class="serif">Casa Verde</span><span>NORTHLINE</span><span class="serif">Aurelia</span><span>PULSO</span><span class="serif">Maison Sal</span><span>VOLTA</span><span class="serif">Brisa</span>
+      <span class="logos__l">Trusted by</span>
+      <div class="logos__m"><div class="logos__t">
+        <span>LUMEN</span><span class="s">Casa Verde</span><span>NORTHLINE</span><span class="s">Aurelia</span><span>PULSO</span><span class="s">Maison Sal</span><span>VOLTA</span><span class="s">Brisa</span>
+        <span>LUMEN</span><span class="s">Casa Verde</span><span>NORTHLINE</span><span class="s">Aurelia</span><span>PULSO</span><span class="s">Maison Sal</span><span>VOLTA</span><span class="s">Brisa</span>
       </div></div>
     </div>
   </div>
 </section>
 
-<!-- 3 · MODELS -->
-<section class="models" id="models" data-note="3">
+<!-- ============ THE BOARD (MODELS) ============ -->
+<section class="board" id="board" data-note="3">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="board__head">
       <div>
-        <p class="eyebrow eyebrow--dark"><span class="line"></span> Featured talent</p>
-        <h2 class="h2">Meet the <em>faces</em> of VPmodels</h2>
-        <p class="sec-lead">Tap the heart to add models to your shortlist, then request availability for all of them in one go.</p>
+        <p class="label label--dark">( The Board · <span id="boardCount">12</span> of 40+ )</p>
+        <h2 class="display">Meet the <em>faces</em></h2>
       </div>
-      <div class="filters" role="tablist" aria-label="Filter models">
-        <button class="chip is-on" data-filter="all">All</button>
-        <button class="chip" data-filter="women">Women</button>
-        <button class="chip" data-filter="men">Men</button>
-        <button class="chip" data-filter="photo">Photo &amp; Editorial</button>
-        <button class="chip" data-filter="events">Events</button>
-        <button class="chip" data-filter="live">Livestream</button>
+      <div class="board__tools">
+        <p class="board__hint">Tap <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.6-4.6-9.4-9.2C1.3 8 3.4 4.7 6.8 4.7c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.4 0 5.5 3.3 4.2 6.6-1.8 4.6-7.4 9.2-7.4 9.2z"/></svg> to build your shortlist — request everyone in one go.</p>
+        <div class="board__row">
+          <div class="filters" id="filters">
+            <button class="chip is-on" data-f="all">All</button>
+            <button class="chip" data-f="women">Women</button>
+            <button class="chip" data-f="men">Men</button>
+            <button class="chip" data-f="photo">Photo</button>
+            <button class="chip" data-f="events">Events</button>
+            <button class="chip" data-f="live">Live</button>
+          </div>
+          <div class="views" role="group" aria-label="View">
+            <button class="view is-on" data-view="grid" aria-label="Grid view"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+            <button class="view" data-view="index" aria-label="Index view"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="grid" id="grid">
-      <article class="card" data-id="gaby" data-name="Gaby" data-tags="women photo commercial" data-img="1488426862026-3ee34a7d66df" data-meta="1.68 m · San Salvador">
-        <div class="card__img"><img loading="lazy" src="https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=600&h=800&q=70" alt="Gaby, VPmodels talent">
-          <span class="badge badge--live">Available</span>
-          <button class="heart" aria-label="Add Gaby to shortlist"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.5 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.5 0 5.6 3.5 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg></button>
-          <div class="card__over"><dl><div><dt>Height</dt><dd>1.68 m</dd></div><div><dt>Based in</dt><dd>San Salvador</dd></div><div><dt>Instagram</dt><dd>18.4K</dd></div></dl><span class="card__add">+ Add to shortlist</span></div>
-        </div>
-        <div class="card__body"><h3>Gaby</h3><p>Photo · Commercial</p></div>
-      </article>
+    <div class="grid" id="grid"></div>
+    <ol class="index" id="index" hidden></ol>
+    <div class="float-img" id="floatImg" aria-hidden="true"><img alt=""></div>
 
-      <article class="card" data-id="lizeth" data-name="Lizeth" data-tags="women events photo" data-img="1495385794356-15371f348c31" data-meta="1.74 m · Santa Ana">
-        <div class="card__img"><img loading="lazy" src="https://images.unsplash.com/photo-1495385794356-15371f348c31?auto=format&fit=crop&w=600&h=800&q=70" alt="Lizeth, VPmodels talent">
-          <span class="badge badge--live">Available</span>
-          <button class="heart" aria-label="Add Lizeth to shortlist"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.5 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.5 0 5.6 3.5 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg></button>
-          <div class="card__over"><dl><div><dt>Height</dt><dd>1.74 m</dd></div><div><dt>Based in</dt><dd>Santa Ana</dd></div><div><dt>Instagram</dt><dd>9.7K</dd></div></dl><span class="card__add">+ Add to shortlist</span></div>
-        </div>
-        <div class="card__body"><h3>Lizeth</h3><p>Catalog · Events</p></div>
-      </article>
-
-      <article class="card" data-id="ana" data-name="Ana" data-tags="women live commercial" data-img="1494790108377-be9c29b29330" data-meta="1.65 m · La Libertad">
-        <div class="card__img"><img loading="lazy" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&h=800&q=70" alt="Ana, VPmodels talent">
-          <span class="badge badge--hot">Most booked</span>
-          <button class="heart" aria-label="Add Ana to shortlist"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.5 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.5 0 5.6 3.5 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg></button>
-          <div class="card__over"><dl><div><dt>Height</dt><dd>1.65 m</dd></div><div><dt>Based in</dt><dd>La Libertad</dd></div><div><dt>Instagram</dt><dd>42.1K</dd></div></dl><span class="card__add">+ Add to shortlist</span></div>
-        </div>
-        <div class="card__body"><h3>Ana</h3><p>Livestream · Commercial</p></div>
-      </article>
-
-      <article class="card" data-id="andrea" data-name="Andrea" data-tags="women photo" data-img="1524504388940-b1c1722653e1" data-meta="1.72 m · San Salvador">
-        <div class="card__img"><img loading="lazy" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&h=800&q=70" alt="Andrea, VPmodels talent">
-          <button class="heart" aria-label="Add Andrea to shortlist"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.5 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.5 0 5.6 3.5 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg></button>
-          <div class="card__over"><dl><div><dt>Height</dt><dd>1.72 m</dd></div><div><dt>Based in</dt><dd>San Salvador</dd></div><div><dt>Instagram</dt><dd>12.9K</dd></div></dl><span class="card__add">+ Add to shortlist</span></div>
-        </div>
-        <div class="card__body"><h3>Andrea</h3><p>Editorial · Photo</p></div>
-      </article>
-
-      <article class="card" data-id="diego" data-name="Diego" data-tags="men photo commercial" data-img="1506794778202-cad84cf45f1d" data-meta="1.83 m · San Salvador">
-        <div class="card__img"><img loading="lazy" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&h=800&q=70" alt="Diego, VPmodels talent">
-          <span class="badge badge--live">Available</span>
-          <button class="heart" aria-label="Add Diego to shortlist"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.5 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.5 0 5.6 3.5 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg></button>
-          <div class="card__over"><dl><div><dt>Height</dt><dd>1.83 m</dd></div><div><dt>Based in</dt><dd>San Salvador</dd></div><div><dt>Instagram</dt><dd>7.2K</dd></div></dl><span class="card__add">+ Add to shortlist</span></div>
-        </div>
-        <div class="card__body"><h3>Diego</h3><p>Commercial · Editorial</p></div>
-      </article>
-
-      <article class="card" data-id="monica" data-name="Monica" data-tags="women events" data-img="1503185912284-5271ff81b9a8" data-meta="1.66 m · Sonsonate">
-        <div class="card__img"><img loading="lazy" src="https://images.unsplash.com/photo-1503185912284-5271ff81b9a8?auto=format&fit=crop&w=600&h=800&q=70" alt="Monica, VPmodels talent">
-          <button class="heart" aria-label="Add Monica to shortlist"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.5 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.5 0 5.6 3.5 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg></button>
-          <div class="card__over"><dl><div><dt>Height</dt><dd>1.66 m</dd></div><div><dt>Based in</dt><dd>Sonsonate</dd></div><div><dt>Instagram</dt><dd>15.3K</dd></div></dl><span class="card__add">+ Add to shortlist</span></div>
-        </div>
-        <div class="card__body"><h3>Monica</h3><p>Events · Catalog</p></div>
-      </article>
-
-      <article class="card" data-id="ashley" data-name="Ashley" data-tags="women live events" data-img="1496440737103-cd596325d314" data-meta="1.70 m · San Miguel">
-        <div class="card__img"><img loading="lazy" src="https://images.unsplash.com/photo-1496440737103-cd596325d314?auto=format&fit=crop&w=600&h=800&q=70" alt="Ashley, VPmodels talent">
-          <span class="badge badge--hot">Most booked</span>
-          <button class="heart" aria-label="Add Ashley to shortlist"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.5 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.5 0 5.6 3.5 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg></button>
-          <div class="card__over"><dl><div><dt>Height</dt><dd>1.70 m</dd></div><div><dt>Based in</dt><dd>San Miguel</dd></div><div><dt>Instagram</dt><dd>31.6K</dd></div></dl><span class="card__add">+ Add to shortlist</span></div>
-        </div>
-        <div class="card__body"><h3>Ashley</h3><p>Livestream · Events</p></div>
-      </article>
-
-      <article class="card" data-id="mateo" data-name="Mateo" data-tags="men events live" data-img="1520975954732-35dd22299614" data-meta="1.81 m · La Libertad">
-        <div class="card__img"><img loading="lazy" src="https://images.unsplash.com/photo-1520975954732-35dd22299614?auto=format&fit=crop&w=600&h=800&q=70" alt="Mateo, VPmodels talent">
-          <span class="badge badge--live">Available</span>
-          <button class="heart" aria-label="Add Mateo to shortlist"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.5 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.5 0 5.6 3.5 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg></button>
-          <div class="card__over"><dl><div><dt>Height</dt><dd>1.81 m</dd></div><div><dt>Based in</dt><dd>La Libertad</dd></div><div><dt>Instagram</dt><dd>11.8K</dd></div></dl><span class="card__add">+ Add to shortlist</span></div>
-        </div>
-        <div class="card__body"><h3>Mateo</h3><p>Events · Livestream</p></div>
-      </article>
-    </div>
-
-    <div class="models__foot">
-      <a href="#models" class="btn btn--dark">View all 40+ models &amp; full galleries <span aria-hidden="true">→</span></a>
-      <p>Can't decide? <a href="#book">Tell us your brief</a> and we'll shortlist for you — free.</p>
+    <div class="board__foot">
+      <a href="#board" class="pill pill--ink pill--lg magnetic">View all 40+ models →</a>
+      <p>Not sure who fits? <a href="#book">Send your brief</a> — we'll cast it for you, free.</p>
     </div>
   </div>
 </section>
 
-<!-- 4 · SERVICES -->
-<section class="services" id="services" data-note="4">
-  <div class="wrap">
-    <div class="sec-head sec-head--light">
-      <div>
-        <p class="eyebrow"><span class="line"></span> Services</p>
-        <h2 class="h2">Talent for every <em>moment</em> your brand shows up</h2>
+<!-- ============ SHOWREEL ============ -->
+<section class="reel" data-note="4">
+  <div class="reel__stage">
+    <div class="reel__frame" id="reelFrame">
+      <video src="media/studio.mp4" poster="media/studio-poster.jpg" muted loop playsinline autoplay preload="metadata"></video>
+      <div class="reel__ov">
+        <p class="label">( Behind the campaign )</p>
+        <h2 class="display display--light">From casting call<br>to <em>final frame.</em></h2>
+        <a href="#book" class="pill pill--gold pill--lg magnetic">Plan my shoot →</a>
       </div>
-      <p class="sec-lead">One agency for the shoot, the launch event and the livestream — same reliable team, one invoice.</p>
     </div>
+  </div>
+</section>
 
-    <div class="svc">
-      <article class="svc__item">
-        <div class="svc__img"><img loading="lazy" src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=900&h=1100&q=70" alt="Camera ready on a professional photo shoot"></div>
-        <div class="svc__txt">
+<!-- ============ SERVICES (horizontal) ============ -->
+<section class="svc" id="services" data-note="5">
+  <div class="svc__pin" id="svcPin">
+    <div class="svc__track" id="svcTrack">
+      <div class="svc__intro">
+        <p class="label">( Services )</p>
+        <h2 class="display display--light">Talent for every <em>moment</em> your brand shows up.</h2>
+        <p class="svc__lead">One agency for the shoot, the launch and the livestream — same reliable team, one invoice.</p>
+        <span class="svc__drag">Scroll <i>→</i></span>
+      </div>
+
+      <article class="svc__card">
+        <div class="svc__img"><img loading="lazy" src="media/studio-poster.jpg" alt="Model on a professional photo shoot set"></div>
+        <div class="svc__body">
           <span class="svc__n">01</span>
-          <h3>Photo shoots &amp; commercials</h3>
-          <p>Professional models for commercials, music videos, advertising campaigns, fashion editorials, product promotions and branded content.</p>
-          <ul><li>Catalog &amp; e-commerce</li><li>TV &amp; digital ads</li><li>Editorial &amp; lookbooks</li></ul>
-          <button class="svc__cta" data-service="Photo shoot / commercial">Get a quote for a shoot <span>→</span></button>
+          <h3>Photo shoots <em>&amp;</em> commercials</h3>
+          <p>Professional models for commercials, music videos, ad campaigns, fashion editorials, product promotions and branded content.</p>
+          <ul><li>Catalog &amp; e-commerce</li><li>TV &amp; digital ads</li><li>Editorial</li></ul>
+          <button class="svc__cta" data-service="Photo shoot / commercial">Quote a shoot <span>→</span></button>
         </div>
       </article>
-      <article class="svc__item">
-        <div class="svc__img"><img loading="lazy" src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&h=1100&q=70" alt="Trade show and conference event"></div>
-        <div class="svc__txt">
+
+      <article class="svc__card">
+        <div class="svc__img"><img loading="lazy" src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1100&h=800&q=72" alt="Brand presentation at a live event"></div>
+        <div class="svc__body">
           <span class="svc__n">02</span>
-          <h3>Public events &amp; brand activations</h3>
-          <p>Make your next event stand out. Promo models and hostesses for trade shows, conventions, product launches, store openings and special appearances.</p>
-          <ul><li>Trade shows &amp; expos</li><li>Edecanes / hostesses</li><li>Launches &amp; openings</li></ul>
-          <button class="svc__cta" data-service="Public event / activation">Get a quote for an event <span>→</span></button>
+          <h3>Public events <em>&amp;</em> activations</h3>
+          <p>Make your next event stand out. Promo models and edecanes for trade shows, conventions, launches, store openings and special appearances.</p>
+          <ul><li>Trade shows &amp; expos</li><li>Edecanes</li><li>Launches</li></ul>
+          <button class="svc__cta" data-service="Public event / activation">Quote an event <span>→</span></button>
         </div>
       </article>
-      <article class="svc__item">
-        <div class="svc__img"><img loading="lazy" src="https://images.unsplash.com/photo-1581368135153-a506cf13b1e1?auto=format&fit=crop&w=900&h=1100&q=70" alt="On-camera host during a live stream"></div>
-        <div class="svc__txt">
+
+      <article class="svc__card">
+        <div class="svc__img"><img loading="lazy" src="https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1100&h=800&q=72" alt="Microphone set up for a livestream"></div>
+        <div class="svc__body">
           <span class="svc__n">03</span>
-          <h3>Online live events &amp; streams</h3>
-          <p>Take your online presence to the next level. Book on-camera talent for livestreams, virtual events, product demos and social media campaigns.</p>
-          <ul><li>Live shopping &amp; demos</li><li>Influencer campaigns</li><li>UGC &amp; social content</li></ul>
-          <button class="svc__cta" data-service="Livestream / online event">Get a quote for a livestream <span>→</span></button>
+          <h3>Livestreams <em>&amp;</em> online events</h3>
+          <p>Take your online presence to the next level with on-camera hosts for live shopping, virtual events, product demos and social campaigns.</p>
+          <ul><li>Live shopping</li><li>Influencer campaigns</li><li>UGC content</li></ul>
+          <button class="svc__cta" data-service="Livestream / online event">Quote a livestream <span>→</span></button>
         </div>
       </article>
     </div>
+    <div class="svc__progress"><i id="svcBar"></i></div>
   </div>
 </section>
 
-<!-- 5 · HOW IT WORKS -->
-<section class="steps" data-note="5">
-  <div class="wrap">
-    <div class="sec-head sec-head--center">
-      <p class="eyebrow eyebrow--dark"><span class="line"></span> How booking works <span class="line"></span></p>
-      <h2 class="h2">From brief to booked in <em>3 simple steps</em></h2>
+<!-- ============ PROCESS ============ -->
+<section class="proc" data-note="6">
+  <div class="wrap proc__grid">
+    <div class="proc__left">
+      <p class="label label--dark">( How booking works )</p>
+      <h2 class="display">Brief to booked in <em>three steps.</em></h2>
+      <a href="#book" class="pill pill--ink pill--lg magnetic">Start my free quote →</a>
     </div>
-    <ol class="steps__list">
-      <li><span class="steps__n">1</span><h3>Share your brief</h3><p>Tell us the date, location and type of project. Takes about 60 seconds.</p><small>Free · no commitment</small></li>
-      <li><span class="steps__n">2</span><h3>Get your shortlist &amp; quote</h3><p>We send hand-picked talent with availability and a clear, all-in price.</p><small>Within 24 hours</small></li>
-      <li><span class="steps__n">3</span><h3>Confirm &amp; shine</h3><p>We handle scheduling, call times and on-site coordination so you can focus on the shoot.</p><small>Dedicated coordinator</small></li>
+    <ol class="proc__list">
+      <li><span class="proc__n">01</span><div><h3>Share your brief</h3><p>Date, location and the type of project. It takes about 60 seconds.</p><small>Free · no commitment</small></div></li>
+      <li><span class="proc__n">02</span><div><h3>Get your shortlist &amp; quote</h3><p>Hand-picked talent with confirmed availability and one clear, all-in price.</p><small>Within 24 hours</small></div></li>
+      <li><span class="proc__n">03</span><div><h3>Confirm &amp; shine</h3><p>We handle call times, wardrobe and on-site coordination. You focus on the result.</p><small>Dedicated coordinator</small></div></li>
     </ol>
-    <div class="center"><a href="#book" class="btn btn--gold btn--lg">Start my free quote <span aria-hidden="true">→</span></a></div>
   </div>
 </section>
 
-<!-- 6 · TESTIMONIALS -->
-<section class="reviews" data-note="6">
+<!-- ============ REVIEWS ============ -->
+<section class="rev" data-note="7">
   <div class="wrap">
-    <div class="sec-head sec-head--light sec-head--center">
-      <p class="eyebrow"><span class="line"></span> What brands say <span class="line"></span></p>
-      <h2 class="h2">Your brand. Our talent. <em>A lasting impression.</em></h2>
+    <div class="rev__top">
+      <p class="label">( What brands say )</p>
+      <div class="rev__score"><span class="stars">★★★★★</span><b>4.9</b> / 5 · 60+ bookings</div>
     </div>
-    <div class="reviews__grid">
-      <figure class="rev">
-        <div class="stars">★★★★★</div>
-        <blockquote>“We booked six models for our expo stand on two days' notice. All of them arrived early, knew the product and drew a crowd all weekend.”</blockquote>
-        <figcaption><img loading="lazy" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=70" alt=""><span><b>Carlos M.</b>Marketing Lead · Beverage brand</span></figcaption>
+    <div class="rev__slides" id="revSlides">
+      <figure class="rev__s is-on">
+        <blockquote>“The live-shopping host VPmodels sent us <em>doubled our usual sales</em> during the stream — and she shared it with her own followers too.”</blockquote>
+        <figcaption><img src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=120&h=120&q=70" alt=""><span><b>Laura R.</b>E-commerce Director · Fashion retailer</span></figcaption>
       </figure>
-      <figure class="rev rev--feat">
-        <div class="stars">★★★★★</div>
-        <blockquote>“The live-shopping host VPmodels sent us doubled our usual sales during the stream. Professional, natural on camera, and she shared it with her own followers too.”</blockquote>
-        <figcaption><img loading="lazy" src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=120&h=120&q=70" alt=""><span><b>Laura R.</b>E-commerce Director · Fashion retailer</span></figcaption>
+      <figure class="rev__s">
+        <blockquote>“Six models for our expo stand on two days' notice. All arrived early, knew the product and <em>drew a crowd all weekend.</em>”</blockquote>
+        <figcaption><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=70" alt=""><span><b>Carlos M.</b>Marketing Lead · Beverage brand</span></figcaption>
       </figure>
-      <figure class="rev">
-        <div class="stars">★★★★★</div>
-        <blockquote>“Fast quote, easy communication on WhatsApp and the talent looked exactly like their photos. Our catalog shoot wrapped ahead of schedule.”</blockquote>
-        <figcaption><img loading="lazy" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=70" alt=""><span><b>Andrés P.</b>Creative Producer · Ad agency</span></figcaption>
+      <figure class="rev__s">
+        <blockquote>“Fast quote, easy on WhatsApp, and the talent looked exactly like their photos. Our catalog shoot <em>wrapped ahead of schedule.</em>”</blockquote>
+        <figcaption><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=70" alt=""><span><b>Andrés P.</b>Creative Producer · Ad agency</span></figcaption>
       </figure>
+    </div>
+    <div class="rev__nav">
+      <button id="revPrev" aria-label="Previous review">←</button>
+      <span class="rev__dots" id="revDots"><i class="is-on"></i><i></i><i></i></span>
+      <button id="revNext" aria-label="Next review">→</button>
     </div>
   </div>
 </section>
 
-<!-- 7 · ABOUT / WHY -->
-<section class="about" id="about" data-note="7">
+<!-- ============ ABOUT ============ -->
+<section class="about" id="about" data-note="8">
   <div class="wrap about__grid">
-    <div class="about__img">
-      <img loading="lazy" src="https://images.unsplash.com/photo-1512316609839-ce289d3eba0a?auto=format&fit=crop&w=900&h=1100&q=72" alt="VPmodels talent portrait">
-      <div class="about__tag"><b>Est. in</b>El Salvador</div>
+    <div class="about__media">
+      <div class="about__img about__img--a"><img loading="lazy" src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&h=1100&q=72" alt="VPmodels talent on location"></div>
+      <div class="about__img about__img--b"><img loading="lazy" src="https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=600&h=800&q=72" alt="VPmodels male talent"></div>
+      <div class="about__badge"><svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#circ">YOUR BRAND · OUR TALENT · A LASTING IMPRESSION · </textPath></text></svg><span>VP</span></div>
     </div>
     <div class="about__copy">
-      <p class="eyebrow eyebrow--dark"><span class="line"></span> About VPmodels</p>
-      <h2 class="h2">Great talent goes <em>beyond appearance</em></h2>
-      <p>We are an established talent agency in El Salvador representing a diverse range of talented, versatile and charismatic people. We connect brands and businesses with the right talent to elevate their image, strengthen their identity and stand out in today's competitive marketplace.</p>
-      <div class="why">
-        <div class="why__i"><span>✦</span><div><h3>Built-in social reach</h3><p>Our models bring real audiences that help your brand expand its reach.</p></div></div>
-        <div class="why__i"><span>✦</span><div><h3>Vetted &amp; punctual</h3><p>Every model is interviewed, trained and reviewed after each booking.</p></div></div>
-        <div class="why__i"><span>✦</span><div><h3>Nationwide coverage</h3><p>Talent in all 14 departments — no extra travel fees across most of the country.</p></div></div>
-        <div class="why__i"><span>✦</span><div><h3>One point of contact</h3><p>A dedicated coordinator handles call times, wardrobe and on-site logistics.</p></div></div>
-      </div>
-      <a href="#book" class="btn btn--dark">Work with us <span aria-hidden="true">→</span></a>
+      <p class="label label--dark">( About VPmodels )</p>
+      <h2 class="display">Great talent goes <em>beyond appearance.</em></h2>
+      <p class="about__p">An established talent agency in El Salvador representing a diverse range of talented, versatile and charismatic people. We match brands with the right talent to elevate their image, strengthen their identity and stand out in a competitive market.</p>
+      <ul class="why">
+        <li><i>01</i><div><h3>Built-in social reach</h3><p>Our models bring real audiences that extend your campaign.</p></div></li>
+        <li><i>02</i><div><h3>Vetted &amp; punctual</h3><p>Every model is interviewed, trained and reviewed after each booking.</p></div></li>
+        <li><i>03</i><div><h3>Nationwide coverage</h3><p>Talent in all 14 departments of El Salvador.</p></div></li>
+        <li><i>04</i><div><h3>One point of contact</h3><p>A coordinator handles call times, wardrobe and logistics.</p></div></li>
+      </ul>
     </div>
   </div>
 </section>
 
-<!-- 8 · JOIN / ÚNETE -->
-<section class="join" id="join" data-note="8">
+<!-- ============ ÚNETE ============ -->
+<section class="join" id="join" data-note="9">
+  <div class="join__bg" aria-hidden="true"><div class="join__word"><span>Únete</span><span>Únete</span><span>Únete</span><span>Únete</span></div></div>
   <div class="wrap join__grid">
     <div class="join__copy">
-      <p class="eyebrow"><span class="line"></span> Únete · For models</p>
-      <h2 class="h2">¿Quieres ser modelo <em>VPmodels?</em></h2>
-      <p class="join__lead">We're always looking for new faces for photography, events, catalog and advertising work across El Salvador. No experience needed — we train you.</p>
+      <p class="label">( For models )</p>
+      <h2 class="display display--light">¿Quieres ser <em>modelo VPmodels?</em></h2>
+      <p class="join__lead">We're always scouting new faces for photography, events, catalog and advertising across El Salvador. No experience needed — we train you.</p>
       <ul class="join__req">
-        <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> 18 years or older</li>
-        <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> 3 recent photos (face, full body front &amp; profile)</li>
-        <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Paid job offers sent straight to your WhatsApp</li>
+        <li><span>✓</span> 18 years or older</li>
+        <li><span>✓</span> 3 recent photos — face, full body front &amp; profile</li>
+        <li><span>✓</span> Paid job offers sent straight to your WhatsApp</li>
       </ul>
       <div class="join__proof">
         <div class="avatars">
           <img loading="lazy" src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=100&h=100&q=60" alt="">
           <img loading="lazy" src="https://images.unsplash.com/photo-1557296387-5358ad7997bb?auto=format&fit=crop&w=100&h=100&q=60" alt="">
           <img loading="lazy" src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=100&h=100&q=60" alt="">
-          <img loading="lazy" src="https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=100&h=100&q=60" alt="">
+          <img loading="lazy" src="https://images.unsplash.com/photo-1601412436009-d964bd02edbc?auto=format&fit=crop&w=100&h=100&q=60" alt="">
         </div>
-        <p><b>320+ applications</b> this year · New castings every month</p>
+        <p><b>320+ applications</b> this year · castings every month</p>
       </div>
     </div>
 
     <form class="apply" id="applyForm" novalidate>
-      <div class="apply__top">
-        <span class="apply__step" id="applyStep">Paso 1 de 2</span>
-        <div class="apply__bar"><i id="applyBar"></i></div>
-      </div>
+      <div class="apply__top"><span id="applyStep">Paso 1 de 2</span><div class="apply__bar"><i id="applyBar"></i></div></div>
       <h3>Solicitud de Ingreso</h3>
-      <p class="apply__sub">Empieza tu solicitud — toma menos de 2 minutos.</p>
+      <p class="apply__sub">Empieza tu solicitud — menos de 2 minutos.</p>
 
       <div class="apply__pane is-on" data-pane="1">
         <label class="fld"><span>Nombre *</span><input name="nombre" required placeholder="Tu nombre completo" autocomplete="name"></label>
@@ -363,11 +346,11 @@
           <label class="fld"><span>Estatura *</span><input name="estatura" required placeholder="Ej. 1.70 m"></label>
         </div>
         <label class="fld"><span>WhatsApp *</span><input name="whatsapp" type="tel" required placeholder="Ej. +503 7123 4567" autocomplete="tel"><small>Donde te enviaremos ofertas de trabajo.</small></label>
-        <button type="button" class="btn btn--gold btn--block" id="applyNext">Continuar <span aria-hidden="true">→</span></button>
+        <button type="button" class="pill pill--gold pill--block pill--lg" id="applyNext">Continuar →</button>
       </div>
 
       <div class="apply__pane" data-pane="2">
-        <label class="fld"><span>Usuario de Instagram (opcional)</span><input name="instagram" placeholder="Ej. @tuusuario"></label>
+        <label class="fld"><span>Instagram (opcional)</span><input name="instagram" placeholder="@tuusuario"></label>
         <label class="fld"><span>Departamento *</span>
           <select name="depto" required>
             <option value="">Selecciona un departamento</option>
@@ -376,10 +359,10 @@
         </label>
         <fieldset class="fld"><span>¿Qué tipo de modelaje te interesa? *</span>
           <div class="ticks">
-            <label><input type="checkbox" name="tipo" value="Fotografía"> Fotografía</label>
-            <label><input type="checkbox" name="tipo" value="Eventos"> Eventos / Edecán</label>
-            <label><input type="checkbox" name="tipo" value="Publicidad"> Publicidad</label>
-            <label><input type="checkbox" name="tipo" value="Catálogo"> Catálogo</label>
+            <label><input type="checkbox" name="tipo" value="Fotografía"><b>Fotografía</b></label>
+            <label><input type="checkbox" name="tipo" value="Eventos"><b>Eventos / Edecán</b></label>
+            <label><input type="checkbox" name="tipo" value="Publicidad"><b>Publicidad</b></label>
+            <label><input type="checkbox" name="tipo" value="Catálogo"><b>Catálogo</b></label>
           </div>
         </fieldset>
         <label class="upload"><input type="file" accept="image/png,image/jpeg,image/webp" multiple id="photos">
@@ -387,57 +370,52 @@
           <b>Subir fotografías</b><small id="photoInfo">Mínimo 3 · JPG, PNG o WEBP</small>
         </label>
         <div class="row2 row2--btns">
-          <button type="button" class="btn btn--line" id="applyBack">← Atrás</button>
-          <button type="submit" class="btn btn--red">Enviar Solicitud</button>
+          <button type="button" class="pill pill--line" id="applyBack">←</button>
+          <button type="submit" class="pill pill--red pill--lg">Enviar Solicitud</button>
         </div>
       </div>
 
-      <div class="apply__done" hidden>
-        <div class="tick">✓</div>
+      <div class="done" id="applyDone" hidden>
+        <div class="done__tick">✓</div>
         <h3>¡Solicitud recibida!</h3>
-        <p>Gracias. Nuestro equipo revisará tu perfil y te escribirá por WhatsApp en un plazo de 3–5 días hábiles.</p>
+        <p>Nuestro equipo revisará tu perfil y te escribirá por WhatsApp en 3–5 días hábiles.</p>
       </div>
-      <p class="apply__privacy">🔒 Tus datos y fotos son privados y solo los ve nuestro equipo de casting.</p>
+      <p class="apply__priv">🔒 Tus datos y fotos solo los ve nuestro equipo de casting.</p>
     </form>
   </div>
 </section>
 
-<!-- 9 · BOOK / CONTACT -->
-<section class="book" id="book" data-note="9">
+<!-- ============ BOOK ============ -->
+<section class="book" id="book" data-note="10">
   <div class="wrap book__grid">
     <div class="book__copy">
-      <p class="eyebrow eyebrow--dark"><span class="line"></span> Book talent</p>
-      <h2 class="h2">Tell us about your project. <em>We'll do the rest.</em></h2>
-      <p>Get a tailored shortlist and an all-in quote within 24 hours. No commitment, no hidden fees.</p>
-      <ul class="book__perks">
+      <p class="label label--dark">( Book talent )</p>
+      <h2 class="display">Let's cast your <em>next project.</em></h2>
+      <p class="book__p">Tell us what you need. You'll get a tailored shortlist and one all-in quote within 24 hours — no commitment, no hidden fees.</p>
+      <ul class="perks">
         <li><b>24h</b><span>quote turnaround</span></li>
         <li><b>$0</b><span>to request</span></li>
         <li><b>1</b><span>dedicated coordinator</span></li>
       </ul>
       <div class="book__alt">
-        <p>Prefer to talk?</p>
         <a class="wa" href="https://wa.me/?text=Hola%20VPmodels%2C%20quisiera%20cotizar%20modelos" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.5.1.3.7 1.1 1.5 1.8 1 .9 1.8 1.2 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.1z"/></svg> Chat on WhatsApp</a>
         <a class="mail" href="mailto:info@vpmodels.com">info@vpmodels.com</a>
       </div>
     </div>
 
     <form class="quote" id="quoteForm" novalidate>
-      <div class="quote__chosen" id="quoteChosen" hidden>
-        <span>Your shortlist:</span><div class="quote__pills" id="quotePills"></div>
-      </div>
+      <div class="quote__chosen" id="quoteChosen" hidden><span>Your shortlist</span><div class="quote__pills" id="quotePills"></div></div>
       <fieldset class="fld"><span>What do you need? *</span>
         <div class="opts" id="svcOpts">
-          <label><input type="radio" name="service" value="Photo shoot / commercial" required><span>📸 Photo shoot</span></label>
-          <label><input type="radio" name="service" value="Public event / activation"><span>🎤 Event / expo</span></label>
-          <label><input type="radio" name="service" value="Livestream / online event"><span>🔴 Livestream</span></label>
-          <label><input type="radio" name="service" value="Not sure yet"><span>✨ Not sure yet</span></label>
+          <label><input type="radio" name="service" value="Photo shoot / commercial" required><span><i>01</i>Photo shoot</span></label>
+          <label><input type="radio" name="service" value="Public event / activation"><span><i>02</i>Event / expo</span></label>
+          <label><input type="radio" name="service" value="Livestream / online event"><span><i>03</i>Livestream</span></label>
+          <label><input type="radio" name="service" value="Not sure yet"><span><i>✦</i>Not sure yet</span></label>
         </div>
       </fieldset>
       <div class="row2">
         <label class="fld"><span>Date *</span><input type="date" name="date" required></label>
-        <label class="fld"><span>How many models?</span>
-          <select name="qty"><option>1</option><option selected>2–3</option><option>4–6</option><option>7+</option></select>
-        </label>
+        <label class="fld"><span>How many models?</span><select name="qty"><option>1</option><option selected>2–3</option><option>4–6</option><option>7+</option></select></label>
       </div>
       <div class="row2">
         <label class="fld"><span>Name *</span><input name="name" required placeholder="Your name" autocomplete="name"></label>
@@ -447,143 +425,122 @@
         <label class="fld"><span>Email *</span><input type="email" name="email" required placeholder="you@brand.com" autocomplete="email"></label>
         <label class="fld"><span>WhatsApp / phone</span><input type="tel" name="phone" placeholder="+503 …" autocomplete="tel"></label>
       </div>
-      <label class="fld"><span>Anything else? <em>(optional)</em></span><textarea name="msg" rows="3" placeholder="Location, hours, look you have in mind…"></textarea></label>
-      <button type="submit" class="btn btn--gold btn--block btn--lg">Get My Free Quote <span aria-hidden="true">→</span></button>
-      <p class="quote__note">⏱ Reply within 24h · 🔒 Your details are never shared</p>
-      <div class="quote__done" hidden>
-        <div class="tick">✓</div>
-        <h3>Request received!</h3>
-        <p>Thanks — a VPmodels coordinator will send your shortlist and quote within 24 hours.</p>
+      <label class="fld"><span>Anything else? <em>(optional)</em></span><textarea name="msg" rows="3" placeholder="Location, hours, the look you have in mind…"></textarea></label>
+      <button type="submit" class="pill pill--gold pill--block pill--xl magnetic">Get My Free Quote →</button>
+      <p class="quote__note">⏱ Reply within 24h &nbsp;·&nbsp; 🔒 Your details are never shared</p>
+      <div class="done" id="quoteDone" hidden>
+        <div class="done__tick">✓</div>
+        <h3>Request received.</h3>
+        <p>A VPmodels coordinator will send your shortlist and quote within 24 hours.</p>
       </div>
     </form>
   </div>
 </section>
 
-<!-- 10 · FAQ -->
-<section class="faq" id="faq" data-note="10">
+<!-- ============ FAQ ============ -->
+<section class="faq" id="faq" data-note="11">
   <div class="wrap faq__grid">
-    <div>
-      <p class="eyebrow eyebrow--dark"><span class="line"></span> FAQ</p>
-      <h2 class="h2">Questions, <em>answered</em></h2>
-      <div class="tabs" role="tablist">
-        <button class="tab is-on" data-tab="brands" role="tab">For brands</button>
-        <button class="tab" data-tab="talent" role="tab">For models</button>
-      </div>
+    <div class="faq__left">
+      <p class="label label--dark">( FAQ )</p>
+      <h2 class="display">Questions, <em>answered.</em></h2>
+      <div class="tabs"><button class="tab is-on" data-tab="brands">For brands</button><button class="tab" data-tab="talent">For models</button></div>
       <p class="faq__more">Still unsure? <a href="#book">Ask us anything →</a></p>
     </div>
     <div>
       <div class="acc is-on" data-panel="brands">
-        <details open><summary>How much does it cost to book a model?</summary><p>Rates depend on the type of project, hours and usage rights. Send us your brief and you'll get a clear, all-in quote within 24 hours — requesting one is free.</p></details>
+        <details open><summary>How much does it cost to book a model?</summary><p>Rates depend on the type of project, hours and usage rights. Send your brief and you'll get a clear, all-in quote within 24 hours — requesting one is free.</p></details>
         <details><summary>How far in advance should I book?</summary><p>We recommend 1–2 weeks for shoots and events, but we regularly fill last-minute bookings within 48 hours depending on availability.</p></details>
-        <details><summary>Do you provide talent outside San Salvador?</summary><p>Yes. We have models in all 14 departments of El Salvador and can travel for larger productions.</p></details>
-        <details><summary>Can the models promote my brand on their social media?</summary><p>Many of our models have engaged followings. Social posts and stories can be added to any booking as part of your package.</p></details>
-        <details><summary>Can I see more photos or a comp card first?</summary><p>Of course. Every model has a full gallery, and we'll send comp cards with measurements along with your shortlist.</p></details>
+        <details><summary>Do you have talent outside San Salvador?</summary><p>Yes — models in all 14 departments of El Salvador, and we travel for larger productions.</p></details>
+        <details><summary>Can the models promote my brand on social media?</summary><p>Many of our models have engaged followings. Posts and stories can be added to any booking.</p></details>
+        <details><summary>Can I see comp cards before booking?</summary><p>Of course. Every model has a full gallery, and we send comp cards with measurements along with your shortlist.</p></details>
       </div>
       <div class="acc" data-panel="talent">
-        <details open><summary>Do I need experience to apply?</summary><p>No. We look for attitude, reliability and presence. We train new faces before their first booking.</p></details>
+        <details open><summary>Do I need experience to apply?</summary><p>No. We look for attitude, reliability and presence — and we train new faces before their first booking.</p></details>
         <details><summary>Does it cost anything to join?</summary><p>No. Applying to VPmodels is completely free.</p></details>
-        <details><summary>What photos should I send?</summary><p>At least three recent, natural photos: your face, full body from the front and full body in profile. No heavy filters.</p></details>
-        <details><summary>How will I hear back?</summary><p>If your profile matches what we're looking for, we'll contact you on WhatsApp within 3–5 business days.</p></details>
+        <details><summary>What photos should I send?</summary><p>At least three recent, natural photos: face, full body from the front and full body in profile. No heavy filters.</p></details>
+        <details><summary>How will I hear back?</summary><p>If your profile matches, we'll contact you on WhatsApp within 3–5 business days.</p></details>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- Final CTA -->
-<section class="final" data-note="11">
-  <div class="wrap final__in">
-    <h2 class="h2">Ready to make your brand <em>unforgettable?</em></h2>
-    <div class="final__btns">
-      <a href="#book" class="btn btn--gold btn--lg">Book Talent <span aria-hidden="true">→</span></a>
-      <a href="#join" class="btn btn--ghost btn--lg">Become a Model</a>
     </div>
   </div>
 </section>
 
 </main>
 
-<footer class="ftr">
-  <div class="wrap ftr__grid">
-    <div class="ftr__brand">
-      <a href="#top" class="logo logo--lg" aria-label="VPmodels home">
-        <span class="logo__mark"><span class="logo__vp">VP</span><span class="logo__models">models</span></span>
-        <span class="logo__sub">Model&nbsp;&nbsp;Agency</span>
-      </a>
-      <p>Professional talent for brands, events and livestreams across El Salvador.</p>
-    </div>
-    <div><h4>Quick Links</h4><a href="#top">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#models">Models</a><a href="#book">Contact Us</a></div>
-    <div><h4>For Models</h4><a href="#join">Únete</a><a href="#join">Model Requirements</a><a href="#faq">FAQ</a></div>
-    <div><h4>Follow Us</h4>
-      <div class="social">
-        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
-        <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3-3.46M14 3c.5 2.6 2.4 4.4 5 4.6"/></svg></a>
+<!-- ============ FOOTER ============ -->
+<footer class="ftr" data-note="12">
+  <div class="wrap">
+    <div class="ftr__cta">
+      <h2 class="display display--light">Ready to make your brand <em>unforgettable?</em></h2>
+      <div class="ftr__btns">
+        <a href="#book" class="pill pill--gold pill--xl magnetic">Book Talent →</a>
+        <a href="#join" class="pill pill--glass pill--xl magnetic">Become a Model</a>
       </div>
     </div>
-    <div><h4>Contact</h4><a href="mailto:info@vpmodels.com">info@vpmodels.com</a><a href="#book">WhatsApp</a><span class="muted">San Salvador, El Salvador</span></div>
+    <div class="ftr__grid">
+      <div><h4>Quick Links</h4><a href="#top">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#board">Models</a><a href="#book">Contact Us</a></div>
+      <div><h4>For Models</h4><a href="#join">Únete</a><a href="#join">Model Requirements</a><a href="#faq">FAQ</a></div>
+      <div><h4>Follow Us</h4>
+        <div class="social">
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+          <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3-3.46M14 3c.5 2.6 2.4 4.4 5 4.6"/></svg></a>
+        </div>
+      </div>
+      <div><h4>Contact</h4><a href="mailto:info@vpmodels.com">info@vpmodels.com</a><a href="#book">WhatsApp</a><span>San Salvador, El Salvador</span></div>
+    </div>
   </div>
+  <div class="ftr__word" aria-hidden="true"><span>VP</span>models</div>
   <div class="wrap ftr__bot"><span>© 2026 VPmodels. All rights reserved.</span><span>Your Brand. Our Talent. A Lasting Impression.</span></div>
 </footer>
 
-<!-- Mobile sticky action bar -->
-<div class="mbar" id="mbar">
-  <a href="#join" class="btn btn--line">Únete</a>
-  <a href="#book" class="btn btn--gold">Book Talent</a>
-</div>
+<!-- Mobile sticky bar -->
+<div class="mbar" id="mbar"><a href="#join" class="pill pill--glass">Únete</a><a href="#book" class="pill pill--gold">Book Talent</a></div>
 
-<!-- WhatsApp float -->
+<!-- WhatsApp -->
 <a class="wafloat" href="https://wa.me/?text=Hola%20VPmodels" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
   <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.5.1.3.7 1.1 1.5 1.8 1 .9 1.8 1.2 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.1z"/></svg>
-  <span>Questions? Chat with us</span>
 </a>
 
-<!-- Shortlist side drawer -->
+<!-- Shortlist drawer -->
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Your talent shortlist" aria-hidden="true">
   <div class="drawer__head">
-    <div><p class="drawer__kicker">Your casting</p><h3>Shortlist <span id="drawerCount">(0)</span></h3></div>
+    <div><p class="drawer__k">( Your casting )</p><h3>Shortlist <sup id="drawerCount">0</sup></h3></div>
     <button class="drawer__x" id="closeList" aria-label="Close shortlist">✕</button>
   </div>
-  <div class="drawer__goal" id="drawerGoal">
-    <p id="goalTxt">Add 3 models to unlock a <b>free coordinator</b> for your booking</p>
-    <div class="goalbar"><i id="goalBar"></i></div>
+  <div class="drawer__goal">
+    <p id="goalTxt"></p>
+    <div class="goalbar"><i id="goalBar"></i><span class="goalbar__m" style="left:33.3%"></span><span class="goalbar__m" style="left:66.6%"></span></div>
   </div>
   <div class="drawer__body">
     <ul class="drawer__list" id="drawerList"></ul>
     <div class="drawer__empty" id="drawerEmpty">
-      <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.3C1.2 8.5 3.3 5 6.8 5c2 0 3.4 1.1 4.2 2.4.8-1.3 2.2-2.4 4.2-2.4 3.5 0 5.6 3.5 4.3 6.7C19.5 16.4 12 21 12 21z"/></svg>
-      <p><b>Your shortlist is empty</b>Tap the heart on any model to start building your cast.</p>
-      <a href="#models" class="btn btn--line btn--sm" data-close>Browse models</a>
+      <div class="drawer__ghosts"><span></span><span></span><span></span></div>
+      <p><b>Start your cast</b>Tap the heart on any model to add them here.</p>
     </div>
-
-    <div class="drawer__suggest" id="suggestModels">
+    <div class="drawer__sec" id="suggestWrap">
       <h4>Often booked together</h4>
       <div class="mini" id="miniModels"></div>
     </div>
-
-    <div class="drawer__suggest">
+    <div class="drawer__sec">
       <h4>Complete your booking</h4>
       <ul class="addons" id="addons">
-        <li data-addon="Hair &amp; makeup artist"><span class="ai">💄</span><div><b>Hair &amp; makeup artist</b><small>Camera-ready looks on set</small></div><button>Add</button></li>
-        <li data-addon="Photographer + retouching"><span class="ai">📷</span><div><b>Photographer + retouching</b><small>Full shoot, edited images in 72h</small></div><button>Add</button></li>
-        <li data-addon="Social media posts"><span class="ai">📱</span><div><b>Social media posts</b><small>Models share your brand with their followers</small></div><button>Add</button></li>
-        <li data-addon="Event coordinator"><span class="ai">🗂</span><div><b>On-site event coordinator</b><small>Call times, wardrobe &amp; logistics handled</small></div><button>Add</button></li>
+        <li data-addon="Hair &amp; makeup artist"><img src="https://images.unsplash.com/photo-1492707892479-7bc8d5a4ee93?auto=format&fit=crop&w=120&h=120&q=60" alt=""><div><b>Hair &amp; makeup artist</b><small>Camera-ready looks on set</small></div><button>Add</button></li>
+        <li data-addon="Photographer + retouching"><img src="media/studio-poster.jpg" alt=""><div><b>Photographer + retouching</b><small>Edited images in 72h</small></div><button>Add</button></li>
+        <li data-addon="Social media posts"><img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=120&h=120&q=60" alt=""><div><b>Social media posts</b><small>Models share your brand with their followers</small></div><button>Add</button></li>
+        <li data-addon="On-site coordinator"><img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=120&h=120&q=60" alt=""><div><b>On-site coordinator</b><small>Call times, wardrobe &amp; logistics</small></div><button>Add</button></li>
       </ul>
     </div>
   </div>
   <div class="drawer__foot">
-    <button class="btn btn--gold btn--block btn--lg" id="requestBtn">Request availability <span aria-hidden="true">→</span></button>
+    <button class="pill pill--gold pill--block pill--xl" id="requestBtn">Request availability →</button>
     <a class="drawer__wa" id="drawerWa" href="https://wa.me/" target="_blank" rel="noopener">or send this shortlist on WhatsApp</a>
     <p class="drawer__note">Free to request · No commitment · Reply within 24h</p>
   </div>
 </aside>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="notes-toggle" id="notesToggle" aria-pressed="false"><span>?</span><em>Why this layout</em></button>
 
-<!-- Design notes toggle (for presenting the concept) -->
-<button class="notes-toggle" id="notesToggle" aria-pressed="false"><span>?</span> Why this layout</button>
-
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
 <script src="script.js" defer></script>
 </body>
