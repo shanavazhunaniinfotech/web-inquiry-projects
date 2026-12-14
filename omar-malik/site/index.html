@@ -5,97 +5,173 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sufra · Reserve the best tables in town</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="home.css">
 </head>
-<body data-root="./" data-page="home">
+<body class="home" data-root="./" data-page="home">
 <div id="hdr"></div>
 
-<section class="hero">
-  <div class="hero__bg" style="background-image:url(https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=70)"></div>
-  <div class="wrap">
-    <span class="hero__k"><b></b><span data-i18n="hero.kicker">Hand-picked restaurants · Instant confirmation</span></span>
-    <h1 class="h1" data-i18n="hero.title">Find a table you’ll remember.</h1>
-    <p data-i18n="hero.sub">Discover the best restaurants in town, see live availability and reserve in seconds — in your language.</p>
-    <form class="search" action="restaurants/">
-      <div class="search__f"><label data-i18n="search.where">Restaurant, cuisine or area</label><input name="q" placeholder="Italian, sushi, Marina…" aria-label="Search"></div>
-      <div class="search__f"><label data-i18n="search.date">Date</label><select name="d"><option>Today</option><option>Tomorrow</option><option selected>Fri 18 Dec</option><option>Sat 19 Dec</option></select></div>
-      <div class="search__f"><label data-i18n="search.time">Time</label><select name="t"><option>19:00</option><option>19:30</option><option selected>20:00</option><option>20:30</option><option>21:00</option></select></div>
-      <div class="search__f"><label data-i18n="search.guests">Guests</label><select name="g"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6+</option></select></div>
-      <button class="btn btn--brand" type="submit"><i data-ic="search"></i><span data-i18n="search.btn">Find a table</span></button>
-    </form>
-    <div class="hero__trust"><span>2,400+ restaurants</span><span>Free cancellation</span><span>No booking fees</span><span>4 languages</span></div>
+<!-- HERO -->
+<section class="hx" id="hx">
+  <div class="hx__bg" aria-hidden="true"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=60" alt=""></div>
+  <div class="hx__glow" id="glow" aria-hidden="true"></div>
+  <div class="hx__grain" aria-hidden="true"></div>
+
+  <div class="wrap hx__grid">
+    <div class="hx__copy">
+      <span class="hx__live"><b></b><strong id="liveN">1,284</strong>&nbsp;<span data-i18n="h.live">tables free tonight</span></span>
+      <h1 class="hx__t"><span class="hx__a" data-i18n="h.a">A table for</span> <span class="hx__rot" id="rot"><em>two.</em></span></h1>
+      <p class="hx__sub" data-i18n="h.sub">Hand-picked restaurants, live availability and instant confirmation — in your language.</p>
+
+      <form class="ask" action="restaurants/" id="ask">
+        <p class="ask__line">
+          <span data-i18n="h.s1">I’d like a table for</span>
+          <label class="ask__f"><select name="g" aria-label="Guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option><option>8+</option></select></label>
+          <span data-i18n="h.s2">on</span>
+          <label class="ask__f"><select name="d" aria-label="Date"><option selected>Tonight</option><option>Tomorrow</option><option>Fri 18 Dec</option><option>Sat 19 Dec</option></select></label>
+          <span data-i18n="h.s3">at</span>
+          <label class="ask__f"><select name="t" aria-label="Time"><option>19:00</option><option>19:30</option><option selected>20:00</option><option>20:30</option><option>21:00</option></select></label>
+          <span data-i18n="h.s4">near</span>
+          <label class="ask__f"><select name="a" aria-label="Area"><option selected>Old Town</option><option>Marina</option><option>Downtown</option><option>Garden District</option><option>Anywhere</option></select></label>
+        </p>
+        <button class="ask__go" type="submit"><span data-i18n="h.go">Show tables</span><i data-ic="arrow" data-s="18"></i></button>
+      </form>
+      <div class="hx__pop"><span data-i18n="h.pop">Popular</span><a href="restaurants/?c=Rooftop">Rooftop</a><a href="restaurants/?c=Japanese">Sushi</a><a href="restaurants/?c=Seafood">Brunch</a><a href="restaurants/?c=Lebanese">Halal</a><a href="restaurants/?c=French">Date night</a></div>
+    </div>
+
+    <div class="hx__stage" id="stage">
+      <div class="deck" id="deck"></div>
+      <div class="ping" id="ping" aria-live="polite"></div>
+      <div class="badge-r" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="circ" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><text><textPath href="#circ">RESERVE · DINE · REPEAT · RESERVE · DINE · REPEAT ·</textPath></text></svg><b>س</b></div>
+    </div>
+  </div>
+
+  <div class="hx__foot wrap">
+    <span class="hx__scroll"><i></i><span data-i18n="h.scroll">Scroll to explore</span></span>
+    <ul class="hx__trust"><li><b>2,418</b> restaurants</li><li><b>4.8★</b> 312k diners</li><li><b>0</b> booking fees</li><li><b>EN · ع · FR · ES</b></li></ul>
   </div>
 </section>
 
-<section class="sec">
+<!-- MARQUEE -->
+<div class="mq" aria-hidden="true"><div class="mq__t" id="mq"><span>Italian</span><i>✦</i><span>Omakase</span><i>✦</i><span>Lebanese</span><i>✦</i><span>Steakhouse</span><i>✦</i><span>Rooftops</span><i>✦</i><span>Brunch</span><i>✦</i><span>Seafood</span><i>✦</i><span>Indian</span><i>✦</i></div></div>
+
+<!-- TONIGHT LIVE -->
+<section class="sec tn">
   <div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow" data-i18n="common.tonight">Tonight</span><h2 class="h2" data-i18n="sec.tonight">Available tonight</h2><p data-i18n="sec.tonightSub">Real-time tables at the city’s favourite spots</p></div><a class="link" href="restaurants/" data-i18n="common.viewAll">View all</a></div>
-    <div class="grid grid--4" data-cards="olivo,sakura,layali,ember"></div>
+    <div class="tn__head">
+      <div>
+        <span class="eyebrow"><span class="dot"></span> Live · <b id="clock">19:42</b></span>
+        <h2 class="hh" data-i18n="h.tonight">Tonight, live</h2>
+        <p class="muted" data-i18n="h.tonightSub">Tables opening up right now. Tap a time to hold it for 10 minutes.</p>
+      </div>
+      <div class="tn__ctl">
+        <div class="tn__pills" id="tnf"><button class="on" data-f="all">All</button><button data-f="Terrace">Terrace</button><button data-f="Halal">Halal</button><button data-f="Fine dining">Fine dining</button><button data-f="Sea view">Views</button></div>
+        <div class="arr"><button type="button" id="tnPrev" aria-label="Previous">←</button><button type="button" id="tnNext" aria-label="Next">→</button></div>
+      </div>
+    </div>
   </div>
+  <div class="tn__track" id="track"></div>
+  <div class="wrap"><div class="tn__bar"><i id="tnBar"></i></div></div>
 </section>
 
-<section class="sec sec--sand">
-  <div class="wrap">
-    <div class="sec-head"><h2 class="h2" data-i18n="sec.cuisines">Explore by cuisine</h2><a class="link" href="restaurants/" data-i18n="common.viewAll">View all</a></div>
-    <div class="cuis" id="cuis"></div>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="wrap">
-    <div class="sec-head"><h2 class="h2" data-i18n="sec.collections">Curated collections</h2></div>
-    <div class="cols">
-      <a class="col rv" href="restaurants/"><img loading="lazy" src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=1100&q=70" alt=""><div><small>18 restaurants</small><b>Date night & romantic tables</b></div></a>
-      <a class="col rv" href="restaurants/"><img loading="lazy" src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=800&q=70" alt=""><div><small>11 restaurants</small><b>Rooftops & views</b></div></a>
-      <a class="col rv" href="restaurants/"><img loading="lazy" src="https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=800&q=70" alt=""><div><small>24 restaurants</small><b>Big groups & celebrations</b></div></a>
+<!-- OCCASIONS -->
+<section class="sec oc" id="occ">
+  <div class="wrap oc__grid">
+    <div class="oc__l">
+      <span class="eyebrow">Curated for the moment</span>
+      <h2 class="hh" data-i18n="h.occ">What’s the occasion?</h2>
+      <p class="muted" data-i18n="h.occSub">Tell us the moment — we’ll find the room.</p>
+      <ol class="oc__list" id="ocList">
+        <li><button class="on" data-o="0"><span data-i18n="h.o1">Date night</span><small>42</small></button></li>
+        <li><button data-o="1"><span data-i18n="h.o2">Business lunch</span><small>36</small></button></li>
+        <li><button data-o="2"><span data-i18n="h.o3">Family dinner</span><small>58</small></button></li>
+        <li><button data-o="3"><span data-i18n="h.o4">Celebration</span><small>27</small></button></li>
+        <li><button data-o="4"><span data-i18n="h.o5">Late-night bite</span><small>19</small></button></li>
+      </ol>
+    </div>
+    <div class="oc__r">
+      <div class="oc__img" id="ocImg"></div>
+      <div class="oc__picks" id="ocPicks"></div>
+      <div class="oc__prog"><i id="ocProg"></i></div>
     </div>
   </div>
 </section>
 
-<section class="sec sec--sand">
+<!-- CUISINES -->
+<section class="sec cu">
   <div class="wrap">
-    <div class="sec-head"><div><span class="eyebrow">How it works</span><h2 class="h2" data-i18n="sec.how">Booking with Sufra takes 30 seconds</h2></div></div>
-    <div class="how">
-      <div class="how__i rv"><h3 class="h3" data-i18n="how.1">Discover</h3><p data-i18n="how.1t">Search by cuisine, area, price or occasion and compare menus, photos and reviews.</p></div>
-      <div class="how__i rv"><h3 class="h3" data-i18n="how.2">Choose your table</h3><p data-i18n="how.2t">Pick a date, time and party size. See live availability and seating areas.</p></div>
-      <div class="how__i rv"><h3 class="h3" data-i18n="how.3">Get confirmed</h3><p data-i18n="how.3t">Instant confirmation by email, SMS and push — modify or cancel anytime.</p></div>
+    <div class="cu__head"><h2 class="hh" data-i18n="h.cui">Hungry for something?</h2><p class="muted" data-i18n="h.cuiSub">Hover a craving. Click to see every table.</p></div>
+    <div class="cu__list" id="cuList"></div>
+  </div>
+  <div class="cu__float" id="cuFloat" aria-hidden="true"><img alt=""></div>
+</section>
+
+<!-- HOW (sticky phone) -->
+<section class="sec hw">
+  <div class="wrap hw__grid">
+    <div class="hw__sticky">
+      <div class="hw__phone"><iframe id="hwApp" title="Sufra app" loading="lazy" tabindex="-1" data-src="../app/?embed=1#search"></iframe></div>
+      <div class="hw__orb" aria-hidden="true"></div>
+    </div>
+    <div class="hw__steps">
+      <span class="eyebrow">How it works</span>
+      <h2 class="hh" data-i18n="h.how">Booked in three taps</h2>
+      <div class="hw__step on" data-s="search"><span>01</span><h3 data-i18n="how.1">Discover</h3><p data-i18n="how.1t">Search by cuisine, area, price or occasion and compare menus, photos and reviews.</p></div>
+      <div class="hw__step" data-s="booking"><span>02</span><h3 data-i18n="how.2">Choose your table</h3><p data-i18n="how.2t">Pick a date, time and party size. See live availability and seating areas.</p></div>
+      <div class="hw__step" data-s="confirmed"><span>03</span><h3 data-i18n="how.3">Get confirmed</h3><p data-i18n="how.3t">Instant confirmation by email, SMS and push — modify or cancel anytime.</p></div>
     </div>
   </div>
 </section>
 
-<section class="sec">
+<!-- NUMBERS + REVIEWS -->
+<section class="sec nm">
   <div class="wrap">
-    <div class="sec-head"><h2 class="h2" data-i18n="sec.trending">Trending this week</h2><a class="link" href="restaurants/" data-i18n="common.viewAll">View all</a></div>
-    <div class="grid grid--4" data-cards="saffron,jardin,harbour,rooftop"></div>
+    <h2 class="hh" data-i18n="h.num">Loved across the city</h2>
+    <div class="nm__g">
+      <div><b data-count="2418">0</b><span data-i18n="h.n1">restaurants</span></div>
+      <div><b data-count="312" data-suf="k">0</b><span data-i18n="h.n2">happy diners</span></div>
+      <div><b data-count="4.8" data-dec="1">0</b><span data-i18n="h.n3">average rating</span></div>
+      <div><b data-count="4">0</b><span data-i18n="h.n4">languages</span></div>
+    </div>
   </div>
+  <div class="rvw" id="rvw"></div>
 </section>
 
-<section class="sec sec--ink">
-  <div class="wrap split">
-    <img loading="lazy" src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?auto=format&fit=crop&w=1100&q=70" alt="Chef cooking">
+<!-- OWNERS -->
+<section class="sec ow">
+  <div class="wrap ow__grid">
+    <div class="ow__media">
+      <img loading="lazy" src="https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?auto=format&fit=crop&w=1200&q=70" alt="Chef at work" id="owImg">
+      <div class="fl fl--1"><small>Tonight</small><b>86 covers</b><em>▲ 12% vs last Fri</em></div>
+      <div class="fl fl--2"><small>New request</small><b>Jean P. · 6 guests · 20:00</b><span><i>Accept</i><i>Decline</i></span></div>
+      <div class="fl fl--3"><small>No-shows</small><b>−41%</b><em>with smart reminders</em></div>
+    </div>
     <div>
       <span class="eyebrow" style="color:var(--saffron)">Sufra for business</span>
-      <h2 class="h2" data-i18n="sec.owners">Own a restaurant?</h2>
+      <h2 class="hh" data-i18n="sec.owners">Own a restaurant?</h2>
       <p data-i18n="owners.t">Fill more tables with a dashboard built for busy restaurant teams: live floor plan, reservations, guest notes and insights.</p>
-      <div class="kpis"><div><b>+32%</b><span>more covers</span></div><div><b>−41%</b><span>fewer no-shows</span></div><div><b>0</b><span>setup fees</span></div></div>
       <a class="btn btn--brand" href="owner/" data-i18n="owners.cta">List your restaurant</a>
     </div>
   </div>
 </section>
 
-<section class="sec">
-  <div class="wrap split">
+<!-- APP -->
+<section class="sec ap">
+  <div class="wrap ap__grid">
     <div>
       <span class="eyebrow">iOS & Android</span>
-      <h2 class="h2" data-i18n="sec.app">Your table, in your pocket</h2>
-      <p data-i18n="app.t">Book, manage and get reminders with the Sufra app for iPhone and Android.</p>
+      <h2 class="hh" data-i18n="sec.app">Your table, in your pocket</h2>
+      <p class="muted" data-i18n="app.t">Book, manage and get reminders with the Sufra app for iPhone and Android.</p>
       <div class="stores">
         <a class="store" href="../app/"><svg viewBox="0 0 24 24"><path d="M17.5 12.6c0-2.4 2-3.5 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.6-4Zm-2.4-7c.7-.8 1.1-1.9 1-3-.9 0-2.1.6-2.8 1.4-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.5 2.8-1.3Z"/></svg><span>Download on the<b>App Store</b></span></a>
         <a class="store" href="../app/"><svg viewBox="0 0 24 24"><path d="M4 2.5v19l10-9.5L4 2.5Zm11 10.4 2.7 2.6 3.3-1.9c.8-.5.8-1.5 0-2l-3.3-1.9-2.7 2.7v.5ZM5.5 2l9.7 5.6-2.4 2.4L5.5 2Zm0 20 7.3-7.4 2.4 2.4L5.5 22Z"/></svg><span>Get it on<b>Google Play</b></span></a>
       </div>
     </div>
-    <img loading="lazy" src="https://images.unsplash.com/photo-1592861956120-e524fc739696?auto=format&fit=crop&w=1100&q=70" alt="Friends dining">
+    <div class="ap__phones" aria-hidden="true">
+      <div class="ap__ph ap__ph--1"><iframe loading="lazy" tabindex="-1" title="" data-src="../app/?embed=1#home"></iframe></div>
+      <div class="ap__ph ap__ph--2"><iframe loading="lazy" tabindex="-1" title="" data-src="../app/?embed=1#confirmed"></iframe></div>
+    </div>
   </div>
 </section>
 
@@ -103,11 +179,6 @@
 <script src="../shared/i18n.js"></script>
 <script src="../shared/data.js"></script>
 <script src="site.js"></script>
-<script>
-document.getElementById('cuis').innerHTML = SUFRA_CUISINES.map(function (c) {
-  return '<a class="cui rv" href="restaurants/?c=' + c.n + '"><span><img loading="lazy" src="' + SUFRA_IMG(c.img, 300) + '" alt=""></span>' + c.n + '</a>';
-}).join('');
-SufraReveal();
-</script>
+<script src="home.js"></script>
 </body>
 </html>
