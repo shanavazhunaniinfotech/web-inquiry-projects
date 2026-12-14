@@ -23,7 +23,7 @@
     { id: 'valeria',  name: 'Valeria',  img: '1581044777550-4cfa60707c03', tags: 'women photo events', h: '1.73', city: 'Antiguo Cuscatlán', ig: '19.2K', type: 'Fashion · Events', badge: 'live' }
   ];
   const byId = Object.fromEntries(MODELS.map(m => [m.id, m]));
-  const PANELS = ['andrea', 'diego', 'ana', 'valeria', 'mateo', 'michelle'];
+  const PANELS = ['andrea', 'diego', 'ana', 'valeria', 'mateo', 'michelle', 'carlos', 'ashley', 'gaby'];
 
   const REVIEWS = [
     ['We booked six promo models for our expo stand. <b>Punctual, polished and great with customers.</b>', 'Daniela R.', 'Marketing Manager · Retail brand', '1508214751196-bcfd4ca60f91'],
@@ -37,10 +37,10 @@
   ];
 
   const NOTES = {
-    1: ['Hero — clarity + proof in 5 seconds', 'The headline says what VPmodels sells, the sub-line names the services and the social-reach benefit, and the two CTAs split buyers (Book) from browsers (Browse). Ratings, 24h quote and 14 departments sit right under the buttons to remove doubt. The expanding panels put real faces above the fold — a model agency sells faces — and every panel has a one-tap Shortlist and Comp card.'],
+    1: ['Hero — clarity + proof in 5 seconds', 'The headline says what VPmodels sells, the sub-line names the services and the social-reach benefit, and the two CTAs split buyers (Book) from browsers (Browse). Ratings, 24h quote and 14 departments sit right under the buttons to remove doubt. The fanned card deck puts nine real faces above the fold — a model agency sells faces. It moves on its own, can be swiped, and the bar under it gives the key facts (height, followers) with one-tap Comp card and Shortlist buttons.'],
     2: ['Bento proof grid', 'Instead of a long "about" paragraph, the numbers that matter to a buyer (150+ campaigns, 1.2M reach, 4.9 rating, 24h quote, nationwide, client logos) are scannable tiles. The behind-the-scenes video builds trust that this is a working agency.'],
     3: ['Talent carousel + filters', 'Brands come to see faces. A swipeable carousel works naturally on mobile, filters answer "do you have men / livestream hosts?", and the heart builds a shortlist (micro-commitment) that feeds the quote form. Quick view shows the comp card without leaving the page.'],
-    4: ['Stacked service cards', 'The three services from the brief each get a full card with what is included and a service-specific CTA that pre-fills the quote form — one less decision for the visitor.'],
+    4: ['Service switcher', 'The three services from the brief sit in one compact list: the open one shows what is included and a service-specific button that pre-fills the quote form — one less decision. The large photo and stat change with it, and the list moves on by itself until the visitor picks one.'],
     5: ['3 steps removes friction', 'Shows how easy booking is and sets expectations (free, 24h, coordinator) right before the form.'],
     6: ['Review wall', 'Moving testimonials with the key result highlighted give social proof at a glance. Hover pauses them for readers.'],
     7: ['About, short and visual', 'The client\'s own about copy, condensed into one statement, plus four reasons to choose them as icon cards.'],
@@ -59,31 +59,65 @@
   let addons = store.get('vp2_addons');
   const has = id => list.includes(id);
 
-  /* ---------------- Hero panels ---------------- */
-  const panelsEl = $('#panels');
-  panelsEl.innerHTML = PANELS.map((id, i) => {
+  /* ---------------- Hero: fanned card deck ---------------- */
+  const fan = $('#fan');
+  fan.innerHTML = PANELS.map((id, i) => {
     const m = byId[id];
-    return `<article class="panel${i === 0 ? ' is-on' : ''}" data-id="${id}" tabindex="0" aria-label="${m.name}, ${m.type}">
-      <img src="${U(m.img, 900, 1200)}" alt="${m.name} — ${m.type}" ${i > 2 ? 'loading="lazy"' : ''}>
-      <span class="panel__tag">Available</span>
-      <span class="panel__v">${m.name}</span>
-      <div class="panel__info">
-        <div><h3>${m.name}</h3><p>${m.type} · ${m.h} m · ${m.ig} followers</p></div>
-        <div class="panel__btns"><button class="pb-view" data-view="${id}">Comp card</button><button class="pb-add" data-add="${id}">♥ Shortlist</button></div>
-      </div>
-    </article>`;
+    return `<div class="fcard" data-id="${id}" data-i="${i}" role="button" tabindex="0" aria-label="Show ${m.name}">
+      <img src="${U(m.img, 600, 800)}" alt="${m.name} — ${m.type}" ${i > 4 ? 'loading="lazy"' : ''} draggable="false">
+      <span class="fcard__tag">Available</span><span class="fcard__h">♥</span><span class="fcard__nm">${m.name}</span></div>`;
   }).join('');
-  const panels = $$('.panel', panelsEl);
-  let pIdx = 0, pTimer, pHover = false;
-  const setPanel = i => { pIdx = i; panels.forEach((p, j) => p.classList.toggle('is-on', j === i)); };
-  panels.forEach((p, i) => {
-    p.addEventListener('mouseenter', () => { if (!isMobile()) { pHover = true; setPanel(i); } });
-    p.addEventListener('focus', () => setPanel(i));
-    p.addEventListener('click', e => { if (!e.target.closest('button')) setPanel(i); });
+  const fcards = $$('.fcard', fan), N = fcards.length;
+  let fIdx = 0, fTimer, fHover = false, spread = false, fDrag = null;
+  const wrapD = d => { if (d > N / 2) d -= N; if (d < -N / 2) d += N; return d; };
+  const layout = () => {
+    const cw = fcards[0].offsetWidth, mob = innerWidth <= 640;
+    const gap = cw * (mob ? .62 : .74);
+    fcards.forEach((c, i) => {
+      const d = wrapD(i - fIdx), a = Math.abs(d);
+      c.classList.toggle('is-on', d === 0);
+      if (!spread) { c.style.opacity = 0; return; }
+      const x = d * gap * (1 - Math.min(a, 4) * .05), y = a * a * (mob ? 6 : 5) + a * (mob ? 10 : 12);
+      const sc = d === 0 ? 1.06 : 1 - Math.min(a, 4) * .07;
+      c.style.transform = `translate(${x}px, ${y}px) rotate(${d * (mob ? 7 : 5)}deg) scale(${sc})`;
+      c.style.zIndex = 20 - a;
+      c.style.opacity = a > (mob ? 2 : 3) ? 0 : 1;
+      c.style.filter = d === 0 ? 'none' : `saturate(${1 - a * .12}) brightness(${1 - a * .05})`;
+      c.style.pointerEvents = a > (mob ? 2 : 3) ? 'none' : '';
+    });
+  };
+  const fill = () => {
+    const m = byId[PANELS[fIdx]];
+    $('#fNum').textContent = String(fIdx + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
+    $('#fName').textContent = m.name;
+    $('#fType').textContent = m.type + ' · ' + m.city;
+    $('#fStats').innerHTML = `<li><b>${m.h} m</b>height</li><li><b>${m.ig}</b>followers</li><li><b>${m.badge === 'hot' ? '★ Top' : '24h'}</b>${m.badge === 'hot' ? 'most booked' : 'reply'}</li>`;
+    $('#fAdd').dataset.add = m.id;
+    $('#fView').dataset.view = m.id;
+    $('#fAdd').textContent = has(m.id) ? '♥ Shortlisted' : '♥ Shortlist';
+    $('#fGlow').style.backgroundImage = `url(${U(m.img, 300, 400)})`;
+    $$('.fanbar__who > div, #fStats').forEach(el => { el.classList.remove('is-swap'); void el.offsetWidth; el.classList.add('is-swap'); });
+  };
+  const setFan = i => { fIdx = (i + N) % N; layout(); fill(); };
+  const restartFan = () => { clearInterval(fTimer); if (!reduce) fTimer = setInterval(() => { if (!fHover && !document.hidden && !document.querySelector('#modal.is-on')) setFan(fIdx + 1); }, 3800); };
+  fcards.forEach((c, i) => {
+    c.addEventListener('click', () => { if (fDrag && fDrag.moved) return; i === fIdx ? openModal(PANELS[i]) : setFan(i); restartFan(); });
+    c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } });
   });
-  panelsEl.addEventListener('mouseleave', () => { pHover = false; });
-  const cycle = () => { clearInterval(pTimer); if (!reduce) pTimer = setInterval(() => { if (!pHover && !isMobile() && !document.hidden) setPanel((pIdx + 1) % panels.length); }, 4200); };
-  cycle();
+  $('#fPrev').addEventListener('click', () => { setFan(fIdx - 1); restartFan(); });
+  $('#fNext').addEventListener('click', () => { setFan(fIdx + 1); restartFan(); });
+  fan.addEventListener('mouseenter', () => fHover = true);
+  fan.addEventListener('mouseleave', () => fHover = false);
+  fan.addEventListener('pointerdown', e => { fDrag = { x: e.clientX, moved: false }; });
+  addEventListener('pointermove', e => { if (fDrag && Math.abs(e.clientX - fDrag.x) > 8) { fDrag.moved = true; fan.classList.add('is-drag'); } });
+  addEventListener('pointerup', e => {
+    if (!fDrag) return;
+    const dx = e.clientX - fDrag.x;
+    if (fDrag.moved && Math.abs(dx) > 40) { setFan(fIdx + (dx < 0 ? 1 : -1)); restartFan(); }
+    fan.classList.remove('is-drag');
+    setTimeout(() => { fDrag = null; }, 0);
+  });
+  addEventListener('resize', layout);
 
   /* ---------------- Talent track ---------------- */
   const track = $('#track');
@@ -218,7 +252,7 @@
     $('#listCount').textContent = n;
     $('#drawerCount').textContent = n;
     $$('[data-id]').forEach(el => el.classList.toggle('is-listed', has(el.dataset.id)));
-    $$('.pb-add').forEach(b => b.textContent = has(b.dataset.add) ? '♥ Shortlisted' : '♥ Shortlist');
+    $$('.pb-add').forEach(b => { b.textContent = has(b.dataset.add) ? '♥ Shortlisted' : '♥ Shortlist'; b.classList.toggle('is-listed', has(b.dataset.add)); });
     // drawer list
     const dl = $('#drawerList');
     dl.innerHTML = list.map(id => { const m = byId[id]; return `<li><img src="${U(m.img, 120, 150)}" alt=""><div><b>${m.name}</b><small>${m.type} · ${m.h} m</small></div><button data-rm="${id}" aria-label="Remove ${m.name}">✕</button></li>`; }).join('')
@@ -347,6 +381,31 @@
     goTo('#book');
   }));
 
+  /* ---------------- Services switcher ---------------- */
+  const svcEl = $('#svc'), svcItems = $$('.svc__item'), svcSlides = $$('.svc__slide');
+  let sIdx = 0, sTimer, svcIn = false;
+  const SVC_T = 7000;
+  svcEl.style.setProperty('--svc-t', SVC_T + 'ms');
+  const setSvc = i => {
+    if (i === sIdx) return;
+    svcSlides.forEach(sl => sl.classList.remove('was'));
+    svcSlides[sIdx].classList.add('was');
+    sIdx = i;
+    svcItems.forEach((it, j) => { it.classList.toggle('is-on', j === i); $('.svc__head', it).setAttribute('aria-expanded', String(j === i)); });
+    svcSlides.forEach((sl, j) => sl.classList.toggle('is-on', j === i));
+    $('#svcNum').textContent = '0' + (i + 1);
+  };
+  new IntersectionObserver(([en]) => { svcIn = en.isIntersecting; }, { threshold: .35 }).observe(svcEl);
+  if (!reduce) sTimer = setInterval(() => { if (!svcEl.classList.contains('is-paused') && svcIn) setSvc((sIdx + 1) % svcItems.length); }, SVC_T);
+  svcItems.forEach((it, i) => $('.svc__head', it).addEventListener('click', () => {
+    setSvc(i);
+    // the visitor chose: stop auto-advance
+    svcEl.dataset.stopped = '1'; svcEl.classList.add('is-paused'); clearInterval(sTimer);
+    $$('.svc__prog').forEach(p => { p.style.animation = 'none'; });
+  }));
+  svcEl.addEventListener('mouseenter', () => svcEl.classList.add('is-paused'));
+  svcEl.addEventListener('mouseleave', () => { if (!svcEl.dataset.stopped) svcEl.classList.remove('is-paused'); });
+
   /* ---------------- Counters ---------------- */
   const count = el => {
     const end = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), t0 = performance.now(), dur = 1600;
@@ -396,7 +455,6 @@
   });
 
   /* ---------------- Scroll loop ---------------- */
-  const stackCards = $$('.scard');
   const mbar = $('#mbar');
   let lastY = 0;
   const onScroll = () => {
@@ -413,14 +471,6 @@
     // mobile bar
     const bookR = $('#book').getBoundingClientRect();
     mbar.classList.toggle('is-on', y > vh * 0.7 && !(bookR.top < vh && bookR.bottom > 0));
-    // stacked services scale
-    if (!isMobile()) stackCards.forEach((c, i) => {
-      const next = stackCards[i + 1]; if (!next) { c.style.transform = ''; return; }
-      const nr = next.getBoundingClientRect(), cr = c.getBoundingClientRect();
-      const p = Math.max(0, Math.min(1, 1 - (nr.top - cr.top) / cr.height));
-      c.style.transform = `scale(${1 - p * 0.06})`;
-      c.style.filter = `brightness(${1 - p * 0.12})`;
-    });
     // about words
     const br = big.getBoundingClientRect();
     const prog = Math.max(0, Math.min(1, (vh * 0.85 - br.top) / (br.height + vh * 0.35)));
@@ -444,6 +494,7 @@
 
   /* ---------------- Init ---------------- */
   renderTrack('all');
+  layout(); fill();
   sync();
   allPills();
   onScroll();
@@ -460,6 +511,7 @@
     }
     requestAnimationFrame(() => {
       document.body.classList.add('is-ready');
+      setTimeout(() => { spread = true; fcards.forEach((c, i) => { c.style.transitionDelay = (Math.abs(wrapD(i)) * .07) + 's'; }); layout(); setTimeout(() => fcards.forEach(c => { c.style.transitionDelay = ''; }), 1600); restartFan(); }, 350);
       const t = $('.hero__title');
       $$('.w', t).forEach((w, i) => w.style.transitionDelay = (i * 0.07) + 's');
       t.classList.add('is-in');
