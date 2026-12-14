@@ -159,7 +159,7 @@ $$('[data-close-search]').forEach(b => b.addEventListener('click', closeSearch))
 search.addEventListener('click', e => { if (e.target === search) closeSearch(); });
 document.addEventListener('keydown', e => {
   if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
-  if (e.key === 'Escape') { closeSearch(); closeCart(); closeOffer(); closeMenu(); }
+  if (e.key === 'Escape') { closeSearch(); closeCart(); closeMenu(); }
 });
 
 /* ----------------------------------------------------------
@@ -284,7 +284,7 @@ $$('.squishy').forEach(im => {
    ---------------------------------------------------------- */
 const FREE_SHIP = 49, GIFT_AT = 75, SHIP_FEE = 5.99, WRAP = 3.99;
 let cart = JSON.parse(localStorage.getItem('bopzi-cart2') || '[]').filter(l => byId(l.id));
-let code = localStorage.getItem('bopzi-code') || '';
+let code = ''; localStorage.setItem('bopzi-code', '');
 let lastRemoved = null, prevSub = null, reserveEnd = 0;
 const body = document.body;
 const sub = () => cart.reduce((s, l) => s + l.price * l.qty, 0);
@@ -300,7 +300,7 @@ function addToCart(id, o = {}) {
 }
 function bump() { $$('[data-cart-count]').forEach(c => { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }); }
 function totals() {
-  const s = sub(), disc = code === 'WILD20' ? s * .2 : 0, after = s - disc;
+  const s = sub(), disc = 0, after = s - disc;
   const wrap = $('#giftWrap').checked ? WRAP : 0, ship = after >= FREE_SHIP || !cart.length ? 0 : SHIP_FEE;
   const savings = cart.reduce((t, l) => t + ((l.was || l.price) - l.price) * l.qty, 0) + disc + (after >= GIFT_AT ? GIFT.price : 0);
   return { s, disc, after, wrap, ship, total: after + wrap + ship, savings };
@@ -360,7 +360,7 @@ function renderCart() {
   $('#sumSaveRow').style.display = t.savings > 0 ? '' : 'none';
   $('#sumShip').innerHTML = t.ship ? fmt(t.ship) : '<b style="color:var(--green)">FREE</b>';
   $('#sumTotal').textContent = fmt(t.total);
-  $('#codeMsg').textContent = code ? `✓ ${code} applied: 20% off (−${fmt(t.disc)})` : '';
+  $('#codeMsg').textContent = code ? `✓ ${code} applied` : '';
 }
 $('#cartItems').addEventListener('click', e => {
   const li = e.target.closest('.ci[data-i]'); if (!li) return;
@@ -382,10 +382,8 @@ $('#giftWrap').addEventListener('change', renderCart);
 $('#codeForm').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('#codeInput').value.trim().toUpperCase();
-  if (v === 'WILD20') { applyCode(); toast('🎉 20% off applied'); }
-  else { const m = $('#codeMsg'); m.textContent = 'That code didn\'t work. Try WILD20'; m.style.color = 'var(--red)'; setTimeout(() => m.style.color = '', 2500); }
+  const m = $('#codeMsg'); m.textContent = v ? 'That code isn\'t valid.' : ''; m.style.color = 'var(--red)'; setTimeout(() => m.style.color = '', 2500);
 });
-function applyCode() { code = 'WILD20'; localStorage.setItem('bopzi-code', code); renderCart(); $('#offerChip').hidden = true; }
 $('#checkoutBtn').addEventListener('click', () => toast('🔒 Prototype: continues to Shopify checkout'));
 $$('.xp').forEach(b => b.addEventListener('click', () => toast(`⚡ Prototype: opens ${b.getAttribute('aria-label')}`)));
 
@@ -434,7 +432,6 @@ function tick() {
   }
   const c = new Date(); c.setHours(14, 0, 0, 0); const ms = c - new Date();
   $('#cutoff').textContent = ms > 0 ? `order in ${Math.floor(ms / 36e5)}h ${Math.floor(ms / 6e4) % 60}m to ship today` : 'ships first thing tomorrow';
-  if (offerEnd) { const l = Math.max(0, offerEnd - Date.now()); $('#offerTimer').textContent = `${Math.floor(l / 6e4)}:${String(Math.floor(l / 1e3) % 60).padStart(2, '0')}`; }
 }
 
 /* ----------------------------------------------------------
@@ -524,40 +521,6 @@ const reels = [
 const reelHTML = r => `<div class="reel"><img src="${img(r[0])}" alt="" loading="lazy"><span class="reel__views">▶ ${r[3]}</span><span class="reel__play"><svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></span><span class="reel__cap"><b>${r[1]}</b><small>${r[2]}</small></span></div>`;
 $('#ugcTrack').innerHTML = [...reels, ...reels].map(reelHTML).join('');
 $('#ugcTrack').addEventListener('click', e => { if (e.target.closest('.reel')) toast('▶ Customer videos play here (TikTok / Instagram feed)'); });
-
-/* ----------------------------------------------------------
-   MYSTERY OFFER (capsule pop-up)
-   ---------------------------------------------------------- */
-const offer = $('#offer'), chip = $('#offerChip'); let offerEnd = 0;
-function openOffer() { offer.classList.add('is-open'); offer.setAttribute('aria-hidden', 'false'); chip.hidden = true; sessionStorage.setItem('bopzi-offer', 1); }
-function closeOffer() {
-  if (!offer.classList.contains('is-open')) return;
-  offer.classList.remove('is-open'); offer.setAttribute('aria-hidden', 'true');
-  if (!code && !sessionStorage.getItem('bopzi-chip-x')) setTimeout(() => chip.hidden = false, 500);
-}
-$$('[data-close-offer]').forEach(b => b.addEventListener('click', closeOffer));
-offer.addEventListener('click', e => { if (e.target === offer) closeOffer(); });
-chip.addEventListener('click', e => {
-  if (e.target.closest('[data-chip-x]')) { chip.hidden = true; sessionStorage.setItem('bopzi-chip-x', 1); return; }
-  openOffer();
-});
-$$('.cap').forEach(c => c.addEventListener('click', () => {
-  c.classList.add('is-open'); $('.caps').classList.add('is-done'); confetti(50);
-  setTimeout(() => {
-    $('#offerStage').hidden = true; $('#offerWon').hidden = false;
-    offerEnd = Date.now() + 15 * 6e4;
-    let n = 0; const num = $('#offerNum'); const t = setInterval(() => { n += 1; num.textContent = n; if (n >= 20) clearInterval(t); }, 35);
-  }, 480);
-}));
-$('#offerForm').addEventListener('submit', e => { e.preventDefault(); applyCode(); $('#offerWon').hidden = true; $('#offerDone').hidden = false; confetti(); });
-if (!code) {
-  if (!sessionStorage.getItem('bopzi-offer')) {
-    const t = setTimeout(openOffer, 8000);
-    document.addEventListener('mouseout', function exit(e) {
-      if (!e.relatedTarget && e.clientY < 8 && !sessionStorage.getItem('bopzi-offer')) { clearTimeout(t); openOffer(); document.removeEventListener('mouseout', exit); }
-    });
-  } else if (!sessionStorage.getItem('bopzi-chip-x')) chip.hidden = false;
-}
 
 /* ----------------------------------------------------------
    ASK BOP (scripted preview of the AI helper)
