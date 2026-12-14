@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Sufra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<style>.dside{background:#14110f}.dside a.on,.dside a:hover{background:#26201c}</style>
+</head>
+<body data-root="../" data-page="admin">
+<div class="dash">
+  <aside class="dside">
+    <a class="logo" href="../"><i>س</i>Sufra <small style="color:#cdbfb1">Admin</small></a>
+    <a class="on" href="#"><i>◎</i>Platform overview</a>
+    <a href="#rest"><i>⌂</i>Restaurants<em>3</em></a>
+    <a href="#"><i>♙</i>Restaurant owners</a>
+    <a href="#"><i>♥</i>Users</a>
+    <a href="#"><i>▤</i>All reservations</a>
+    <a href="#langs"><i>文</i>Languages & content</a>
+    <a href="#"><i>✉</i>Notifications</a>
+    <a href="#"><i>★</i>Reviews moderation</a>
+    <a href="#"><i>%</i>Offers & banners</a>
+    <a href="#"><i>⚙</i>Roles & permissions</a>
+    <div class="dside__f"><b>System status</b>All services operational<br>Last backup 02:00</div>
+  </aside>
+
+  <main class="dmain">
+    <div class="dtop">
+      <div><h1>Platform overview</h1><p>All cities · Last 30 days</p></div>
+      <div class="dtop__end">
+        <input class="dsearch" placeholder="Search users, restaurants, refs…">
+        <div class="lang"><button class="lang__btn" type="button"><span data-lang-current>EN</span> ▾</button><div class="lang__menu"></div></div>
+        <button class="btn btn--ink btn--sm" type="button">Export report</button>
+        <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=70" alt="">
+      </div>
+    </div>
+
+    <div class="kp">
+      <div class="kpi"><span>Reservations</span><b>48,210</b><em>▲ 18.4%</em></div>
+      <div class="kpi"><span>Active restaurants</span><b>2,418</b><em>▲ 96 new</em></div>
+      <div class="kpi"><span>Registered users</span><b>312k</b><em>▲ 9.1%</em></div>
+      <div class="kpi"><span>Cancellation rate</span><b>4.6%</b><em>▼ 1.2 pts</em></div>
+    </div>
+
+    <div class="dg">
+      <div class="dcard">
+        <div class="dcard__h"><b>Reservations trend</b><div class="seg"><button type="button">7d</button><button class="on" type="button">30d</button><button type="button">12m</button></div></div>
+        <svg class="chart" viewBox="0 0 600 220" preserveAspectRatio="none" id="line"></svg>
+      </div>
+      <div class="dcard" id="langs">
+        <div class="dcard__h"><b>Bookings by language</b></div>
+        <div class="bars">
+          <div class="hbar"><span>English</span><i style="--v:46%"></i><b>46%</b></div>
+          <div class="hbar"><span>العربية</span><i style="--v:31%;--c:#e3a13a"></i><b>31%</b></div>
+          <div class="hbar"><span>Français</span><i style="--v:13%;--c:#55633f"></i><b>13%</b></div>
+          <div class="hbar"><span>Español</span><i style="--v:10%;--c:#2f5aa8"></i><b>10%</b></div>
+        </div>
+        <div class="dcard__h" style="margin:20px 0 10px"><b>Translation coverage</b></div>
+        <div class="list">
+          <div class="li"><div><b>Interface strings</b><small>1,284 keys · EN / AR / FR / ES</small></div><span class="st ok">100%</span></div>
+          <div class="li"><div><b>Restaurant descriptions</b><small>38 need Arabic review</small></div><span class="st pe">96%</span></div>
+          <div class="li"><div><b>Email & SMS templates</b><small>14 templates × 4 languages</small></div><span class="st ok">100%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dcard" id="rest" style="margin-bottom:16px">
+      <div class="dcard__h"><b>Restaurant approvals & management</b><div class="seg" id="seg"><button class="on" type="button">Pending 3</button><button type="button">Live 2,418</button><button type="button">Suspended 4</button></div></div>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>Restaurant</th><th>Owner</th><th>Cuisine</th><th>Area</th><th>Submitted</th><th>Checks</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+
+    <div class="dg" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="dcard"><div class="dcard__h"><b>Top restaurants</b></div><div class="list" id="top"></div></div>
+      <div class="dcard"><div class="dcard__h"><b>Recent activity</b></div><div class="list">
+        <div class="li"><div><b>New owner sign-up</b><small>Ember Grill · 4 min ago</small></div><span class="st se">Owner</span></div>
+        <div class="li"><div><b>Review flagged</b><small>Harbour Brasserie · 12 min ago</small></div><span class="st no">Moderate</span></div>
+        <div class="li"><div><b>Arabic content updated</b><small>Homepage hero · 1h ago</small></div><span class="st ok">Content</span></div>
+        <div class="li"><div><b>Refund issued</b><small>Ref SF-47720 · 2h ago</small></div><span class="st pe">Support</span></div>
+      </div></div>
+      <div class="dcard"><div class="dcard__h"><b>Roles & access</b></div>
+        <div class="sw">Super admin <b>2</b></div><div class="sw">Content editors <b>5</b></div><div class="sw">Support agents <b>12</b></div><div class="sw">Restaurant owners <b>2,418</b></div><div class="sw">Two-factor login required<button class="tg on" type="button" aria-label="toggle"></button></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../../shared/i18n.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../site.js"></script>
+<script>
+(function () {
+  document.querySelector('.lang__menu').innerHTML = SUFRA_LANGS.map(function (l) { return '<button type="button" data-lang-btn="' + l.code + '">' + l.label + '</button>'; }).join('');
+  var rows = [['ember', 'Daniel R.', 'Today 09:12', 'Docs ✓ · Photos ✓ · Menu ✓'], ['rooftop', 'Mira K.', 'Yesterday', 'Docs ✓ · Photos ✓ · Menu —'], ['harbour', 'Yusuf A.', '14 Dec', 'Docs ✓ · Photos — · Menu ✓']];
+  document.getElementById('rows').innerHTML = rows.map(function (x) {
+    var r = SUFRA_DATA.filter(function (d) { return d.id === x[0]; })[0];
+    return '<tr><td><span class="who"><img src="' + SUFRA_IMG(r.img, 80) + '" alt="">' + r.name + '</span></td><td>' + x[1] + '</td><td>' + r.cuisine + '</td><td>' + r.area + '</td><td class="muted">' + x[2] + '</td><td class="muted">' + x[3] + '</td><td><span class="st pe">Pending review</span></td><td><div class="act"><button class="y" type="button" data-ap>Approve</button><button type="button">Request changes</button></div></td></tr>';
+  }).join('');
+  document.getElementById('rows').addEventListener('click', function (e) { var b = e.target.closest('[data-ap]'); if (!b) return; var st = b.closest('tr').querySelector('.st'); st.className = 'st ok'; st.textContent = 'Live'; b.parentNode.innerHTML = '<button type="button">View</button>'; SufraToast('Restaurant approved — owner notified'); });
+  document.getElementById('top').innerHTML = SUFRA_DATA.slice(0, 4).map(function (r, i) { return '<div class="li"><img src="' + SUFRA_IMG(r.img, 80) + '" alt=""><div><b>' + r.name + '</b><small>' + (2140 - i * 310) + ' bookings · ★ ' + r.rating + '</small></div></div>'; }).join('');
+  var pts = [30, 42, 38, 55, 50, 62, 58, 70, 66, 78, 74, 88, 84, 96, 92, 104, 110, 102, 118, 126], w = 600 / (pts.length - 1), d = '', a = '';
+  pts.forEach(function (p, i) { var x = i * w, y = 200 - p * 1.5; d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1) + ' '; });
+  a = d + 'L600 220 L0 220Z';
+  var g = '<defs><linearGradient id="gr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b8432f" stop-opacity=".25"/><stop offset="1" stop-color="#b8432f" stop-opacity="0"/></linearGradient></defs>';
+  for (var i = 0; i < 4; i++) g += '<line x1="0" x2="600" y1="' + (30 + i * 50) + '" y2="' + (30 + i * 50) + '" stroke="#f1eadf"/>';
+  document.getElementById('line').innerHTML = g + '<path d="' + a + '" fill="url(#gr)"/><path d="' + d + '" fill="none" stroke="#b8432f" stroke-width="3" vector-effect="non-scaling-stroke"/>';
+  document.addEventListener('click', function (e) { var tg = e.target.closest('.tg'); if (tg) tg.classList.toggle('on'); var s = e.target.closest('.seg button'); if (s) { s.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); s.classList.add('on'); } });
+})();
+</script>
+</body>
+</html>

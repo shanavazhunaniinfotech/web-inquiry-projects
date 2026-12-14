@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discover restaurants · Sufra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body data-root="../" data-page="discover">
+<div id="hdr"></div>
+
+<div class="wrap phead">
+  <div class="crumbs"><a href="../" data-i18n="nav.home">Home</a> / <span data-i18n="nav.discover">Discover</span></div>
+  <form class="search" style="margin:0 0 26px;max-width:none;box-shadow:var(--sh-sm)" onsubmit="return false">
+    <div class="search__f"><label data-i18n="search.where">Restaurant, cuisine or area</label><input id="q" placeholder="Try “sushi” or “Marina”" aria-label="Search"></div>
+    <div class="search__f"><label data-i18n="search.date">Date</label><select><option>Today</option><option>Tomorrow</option><option selected>Fri 18 Dec</option></select></div>
+    <div class="search__f"><label data-i18n="search.time">Time</label><select><option>19:30</option><option selected>20:00</option><option>20:30</option></select></div>
+    <div class="search__f"><label data-i18n="search.guests">Guests</label><select><option>1</option><option selected>2</option><option>4</option><option>6+</option></select></div>
+    <button class="btn btn--brand" type="submit"><i data-ic="search"></i><span data-i18n="search.btn">Find a table</span></button>
+  </form>
+</div>
+
+<div class="wrap" style="padding-bottom:75px">
+  <div class="mfilter">
+    <button class="pill on" type="button"><i data-ic="filter" data-s="14"></i> <span data-i18n="f.title">Filters</span></button>
+    <button class="pill" type="button" data-q="Italian">Italian</button><button class="pill" type="button" data-q="Japanese">Japanese</button><button class="pill" type="button" data-q="Lebanese">Lebanese</button><button class="pill" type="button" data-q="Indian">Indian</button><button class="pill" type="button" data-q="Seafood">Seafood</button>
+  </div>
+  <div class="disc">
+    <aside class="filters">
+      <h4 data-i18n="f.cuisine">Cuisine</h4>
+      <div id="fcuis"></div>
+      <h4 data-i18n="f.price">Price</h4>
+      <div class="pills"><button class="pill" type="button">$</button><button class="pill on" type="button">$$</button><button class="pill on" type="button">$$$</button><button class="pill" type="button">$$$$</button></div>
+      <h4 data-i18n="f.rating">Rating</h4>
+      <div class="pills"><button class="pill" type="button">4.0+</button><button class="pill on" type="button">4.5+</button><button class="pill" type="button">4.8+</button></div>
+      <h4 data-i18n="f.features">Features</h4>
+      <label class="chk"><input type="checkbox" checked> Outdoor seating</label>
+      <label class="chk"><input type="checkbox"> Halal</label>
+      <label class="chk"><input type="checkbox"> Private dining</label>
+      <label class="chk"><input type="checkbox"> Family friendly</label>
+      <label class="chk"><input type="checkbox"> Wheelchair access</label>
+      <label class="chk"><input type="checkbox"> Parking</label>
+      <h4 data-i18n="f.area">Area</h4>
+      <label class="chk"><input type="checkbox"> Old Town <em>14</em></label>
+      <label class="chk"><input type="checkbox"> Marina <em>22</em></label>
+      <label class="chk"><input type="checkbox"> Downtown <em>31</em></label>
+      <label class="chk"><input type="checkbox"> Garden District <em>9</em></label>
+    </aside>
+
+    <div>
+      <div class="toolbar"><div><b id="count">8</b> <span class="muted" data-i18n="f.results">restaurants available</span></div><div style="display:flex;gap:8px"><button class="pill" type="button" data-i18n="f.sort">Sort: Recommended</button><button class="pill on" type="button" data-i18n="f.list">List</button><button class="pill" type="button" data-i18n="f.map">Map</button></div></div>
+      <div class="results" id="results"></div>
+    </div>
+
+    <div class="map" id="map">
+      <svg class="base" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="700" fill="#ece5d7"/>
+        <path d="M-20 520 C 80 470, 160 560, 260 500 S 380 430, 430 470 L430 720 L-20 720Z" fill="#cfe0e6"/>
+        <rect x="40" y="90" width="120" height="90" rx="14" fill="#d9e4c9"/>
+        <rect x="250" y="260" width="110" height="80" rx="14" fill="#d9e4c9"/>
+        <g stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"><path d="M0 220 H400"/><path d="M0 400 C120 380 260 420 400 380"/><path d="M200 0 V500"/><path d="M90 0 L140 520"/><path d="M320 0 L300 470"/></g>
+        <g stroke="#f7f2e8" stroke-width="4" fill="none"><path d="M0 120 H400"/><path d="M0 300 H400"/><path d="M50 0 V480"/><path d="M260 0 V460"/></g>
+        <text x="70" y="140" font-size="12" fill="#7f9165" font-family="Manrope" font-weight="700">City Park</text>
+        <text x="150" y="620" font-size="13" fill="#6e93a1" font-family="Manrope" font-weight="700">Marina Bay</text>
+      </svg>
+      <span class="map__chip">Search as I move the map ✓</span>
+      <div class="map__ctl"><button type="button">+</button><button type="button">−</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="ftr"></div>
+<script src="../../shared/i18n.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../site.js"></script>
+<script>
+(function () {
+  var pos = { olivo: [22, 30], sakura: [62, 64], saffron: [50, 40], ember: [80, 48], layali: [30, 58], jardin: [36, 22], harbour: [72, 72], rooftop: [56, 26] };
+  var cuisines = SUFRA_DATA.map(function (r) { return r.cuisine; });
+  document.getElementById('fcuis').innerHTML = cuisines.map(function (c, i) { return '<label class="chk"><input type="checkbox" value="' + c + '"> ' + c + ' <em>' + (6 + i * 3) + '</em></label>'; }).join('');
+  var map = document.getElementById('map');
+  SUFRA_DATA.forEach(function (r) {
+    var p = document.createElement('a'); p.className = 'pin'; p.href = '../restaurant/?id=' + r.id; p.dataset.id = r.id;
+    p.style.left = pos[r.id][0] + '%'; p.style.top = pos[r.id][1] + '%'; p.textContent = '★ ' + r.rating; map.appendChild(p);
+  });
+  var q = document.getElementById('q');
+  var pre = new URLSearchParams(location.search).get('c'); if (pre) q.value = pre;
+  function render() {
+    var term = q.value.trim().toLowerCase();
+    var checked = [].slice.call(document.querySelectorAll('#fcuis input:checked')).map(function (i) { return i.value; });
+    var list = SUFRA_DATA.filter(function (r) {
+      var okT = !term || (r.name + ' ' + r.cuisine + ' ' + r.area).toLowerCase().indexOf(term) > -1;
+      var okC = !checked.length || checked.indexOf(r.cuisine) > -1;
+      return okT && okC;
+    });
+    document.getElementById('count').textContent = list.length;
+    document.getElementById('results').innerHTML = list.map(function (r) {
+      return '<article class="rrow rv in" data-id="' + r.id + '"><a href="../restaurant/?id=' + r.id + '"><img loading="lazy" src="' + SUFRA_IMG(r.img, 500) + '" alt="' + r.name + '"></a><div class="rrow__b">' +
+        '<div class="rc__top"><a class="rc__name" href="../restaurant/?id=' + r.id + '">' + r.name + '</a><span class="rate">' + r.rating + ' <span class="muted" style="font-weight:600">(' + r.reviews.toLocaleString() + ')</span></span></div>' +
+        '<div class="rc__meta">' + r.cuisine + ' · ' + r.area + ' · ' + r.price + '</div><div class="tags">' + r.tags.map(function (t) { return '<span class="tag">' + t + '</span>'; }).join('') + '<span class="tag" style="background:#e8f3ec;color:#2f7d55">' + SufraI18n.t('r.booked').replace('38', 12 + r.reviews % 40) + '</span></div>' +
+        '<div class="slots">' + r.slots.map(function (s, i) { return '<a class="slot' + (i > 2 ? ' slot--ghost' : '') + '" href="../reserve/?id=' + r.id + '&time=' + s + '">' + s + '</a>'; }).join('') + '</div></div></article>';
+    }).join('') || '<p class="muted">No restaurants match — try clearing a filter.</p>';
+  }
+  q.addEventListener('input', render);
+  document.addEventListener('change', function (e) { if (e.target.closest('#fcuis')) render(); });
+  document.querySelectorAll('[data-q]').forEach(function (b) { b.addEventListener('click', function () { q.value = q.value === b.dataset.q ? '' : b.dataset.q; document.querySelectorAll('[data-q]').forEach(function (x) { x.classList.toggle('on', x.dataset.q === q.value); }); render(); }); });
+  document.querySelectorAll('.filters .pills .pill').forEach(function (b) { b.addEventListener('click', function () { b.classList.toggle('on'); }); });
+  document.getElementById('results').addEventListener('mouseover', function (e) {
+    var row = e.target.closest('.rrow'); document.querySelectorAll('.pin').forEach(function (p) { p.classList.toggle('hl', !!row && p.dataset.id === row.dataset.id); });
+  });
+  document.addEventListener('sufra:lang', render);
+  render();
+})();
+</script>
+</body>
+</html>

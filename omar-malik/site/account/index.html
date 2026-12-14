@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My bookings · Sufra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body data-root="../" data-page="account">
+<div id="hdr"></div>
+
+<main class="wrap" style="padding:36px 0 75px">
+  <div class="acc">
+    <aside class="side">
+      <div class="me"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=120&q=70" alt=""><div><b>Sara Al Mansouri</b><small>Gold member · 1,240 pts</small></div></div>
+      <nav>
+        <a class="on" href="#bookings"><span data-i18n="nav.bookings">My bookings</span><em>2</em></a>
+        <a href="#fav"><span data-i18n="a.favourites">Favourites</span></a>
+        <a href="#settings"><span data-i18n="a.profile">Profile & settings</span></a>
+        <a href="#settings"><span data-i18n="a.notif">Notifications</span></a>
+        <a href="#">Payment methods</a>
+        <a href="#">Sign out</a>
+      </nav>
+    </aside>
+
+    <div>
+      <h1 class="h2" data-i18n="a.hello">Welcome back, Sara</h1>
+      <p class="muted" style="margin:6px 0 22px">Manage reservations, favourites and how we contact you.</p>
+
+      <div class="count">
+        <div><span class="eyebrow" style="color:var(--saffron)" data-i18n="app.upcoming">Your next reservation</span><h2 class="h3" style="font-size:24px;margin:6px 0 4px">Olivo Trattoria · Terrace T4</h2><p style="color:#cdbfb1">Fri 18 Dec · 20:15 · 2 guests · Celebration cake added</p></div>
+        <big><span id="cd-d">4<small>days</small></span><span id="cd-h">06<small>hours</small></span><span id="cd-m">21<small>mins</small></span></big>
+      </div>
+
+      <div class="pills" style="margin-bottom:16px" id="atabs"><button class="pill on" type="button" data-t="up" data-i18n="a.upcoming">Upcoming</button><button class="pill" type="button" data-t="past" data-i18n="a.past">Past</button><button class="pill" type="button" data-t="fav" data-i18n="a.favourites">Favourites</button></div>
+      <div id="bookings"></div>
+
+      <div class="settings" id="settings">
+        <div class="card"><h3 class="h3" style="margin-bottom:12px" data-i18n="a.lang">Language</h3><div class="langgrid" id="langgrid"></div><p class="muted" style="font-size:13px;margin-top:12px">Emails, SMS and app notifications follow this language.</p></div>
+        <div class="card"><h3 class="h3" style="margin-bottom:6px" data-i18n="a.notif">Notifications</h3>
+          <div class="sw">Booking confirmations (email)<button class="tg on" type="button" aria-label="toggle"></button></div>
+          <div class="sw">Reminders 3h before (push)<button class="tg on" type="button" aria-label="toggle"></button></div>
+          <div class="sw">SMS & WhatsApp updates<button class="tg on" type="button" aria-label="toggle"></button></div>
+          <div class="sw">Offers from saved restaurants<button class="tg" type="button" aria-label="toggle"></button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="ftr"></div>
+<script src="../../shared/i18n.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../site.js"></script>
+<script>
+(function () {
+  var D = function (id) { return SUFRA_DATA.filter(function (r) { return r.id === id; })[0]; };
+  var sets = {
+    up: [['olivo', 'Fri 18 Dec · 20:15', '2', 'Confirmed', ''], ['sakura', 'Sat 26 Dec · 20:00', '4', 'Awaiting restaurant', 'pend']],
+    past: [['layali', 'Sat 5 Dec · 19:30', '6', 'Completed', 'past'], ['jardin', 'Fri 27 Nov · 20:30', '2', 'Completed', 'past'], ['harbour', 'Sun 15 Nov · 12:30', '3', 'Cancelled', 'past']]
+  };
+  var T = SufraI18n.t;
+  function render(tab) {
+    var el = document.getElementById('bookings');
+    if (tab === 'fav') { el.innerHTML = '<div class="grid grid--3">' + ['saffron', 'ember', 'rooftop'].map(function (id) { return SufraCard(D(id)); }).join('') + '</div>'; SufraReveal(); return; }
+    el.innerHTML = sets[tab].map(function (b) {
+      var r = D(b[0]);
+      var acts = tab === 'up' ? '<a class="btn btn--ghost btn--sm" href="../reserve/?id=' + r.id + '">' + T('a.modify') + '</a><button class="btn btn--sm" style="color:var(--brand)" type="button" data-cancel>' + T('a.cancel') + '</button>' : '<a class="btn btn--brand btn--sm" href="../reserve/?id=' + r.id + '">' + T('a.rebook') + '</a><button class="btn btn--ghost btn--sm" type="button">' + T('a.review') + '</button>';
+      return '<article class="bk"><img src="' + SUFRA_IMG(r.img, 300) + '" alt=""><div><span class="bk__s ' + b[4] + '">' + b[3] + '</span><h3 class="h3" style="margin-top:6px">' + r.name + '</h3><div class="bk__m"><span>' + SufraIc('cal', 14) + ' ' + b[1] + '</span><span>' + SufraIc('users', 14) + ' ' + b[2] + ' ' + T('common.guests') + '</span><span>' + SufraIc('pin', 14) + ' ' + r.area + '</span></div></div><div class="bk__a">' + acts + '</div></article>';
+    }).join('');
+  }
+  var cur = 'up';
+  document.getElementById('atabs').addEventListener('click', function (e) { var b = e.target.closest('.pill'); if (!b) return; this.querySelectorAll('.pill').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); cur = b.dataset.t; render(cur); });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-cancel]')) SufraToast('Cancellation is free — confirm in the next step');
+    var tg = e.target.closest('.tg'); if (tg) tg.classList.toggle('on');
+  });
+  document.getElementById('langgrid').innerHTML = SUFRA_LANGS.map(function (l) { return '<button type="button" data-lang-btn="' + l.code + '">' + l.label + '</button>'; }).join('');
+  document.addEventListener('sufra:lang', function () { render(cur); });
+  render(cur);
+})();
+</script>
+</body>
+</html>

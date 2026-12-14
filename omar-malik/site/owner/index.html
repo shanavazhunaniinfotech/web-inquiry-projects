@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant dashboard · Sufra for business</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body data-root="../" data-page="owner">
+<div class="dash">
+  <aside class="dside">
+    <a class="logo" href="../"><i>س</i>Sufra</a>
+    <a class="on" href="#"><i>◎</i>Overview</a>
+    <a href="#res"><i>▤</i>Reservations<em>6</em></a>
+    <a href="#floor"><i>▦</i>Floor plan</a>
+    <a href="#avail"><i>◷</i>Availability</a>
+    <a href="#"><i>✎</i>Restaurant profile</a>
+    <a href="#"><i>☰</i>Menu & photos</a>
+    <a href="#"><i>★</i>Reviews</a>
+    <a href="#"><i>♥</i>Guests (CRM)</a>
+    <a href="#"><i>↗</i>Insights</a>
+    <a href="#"><i>⚙</i>Settings</a>
+    <div class="dside__f"><b>Olivo Trattoria</b>Old Town · Plan: Pro<br>Staff on shift: 7</div>
+  </aside>
+
+  <main class="dmain">
+    <div class="dtop">
+      <div><h1>Good evening, Olivo team</h1><p>Friday 18 December · Dinner service · 64 seats</p></div>
+      <div class="dtop__end">
+        <input class="dsearch" placeholder="Search guest, phone or ref…">
+        <div class="lang"><button class="lang__btn" type="button"><span data-lang-current>EN</span> ▾</button><div class="lang__menu"></div></div>
+        <button class="btn btn--brand btn--sm" type="button" onclick="SufraToast('New walk-in / phone booking form opens here')">+ New booking</button>
+        <img class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=70" alt="">
+      </div>
+    </div>
+
+    <div class="kp">
+      <div class="kpi"><span>Covers tonight</span><b>86</b><em>▲ 12% vs last Fri</em></div>
+      <div class="kpi"><span>Reservations</span><b>41</b><em>▲ 6 since noon</em></div>
+      <div class="kpi"><span>Pending requests</span><b>6</b><em class="dn">Reply within 15 min</em></div>
+      <div class="kpi"><span>No-show rate (30d)</span><b>3.1%</b><em>▼ from 8.4% with reminders</em></div>
+    </div>
+
+    <div class="dg">
+      <div class="dcard" id="res">
+        <div class="dcard__h"><b>Tonight’s reservations</b><div class="seg" id="seg"><button class="on" type="button">All 41</button><button type="button">Pending 6</button><button type="button">Seated 14</button><button type="button">Upcoming 21</button></div></div>
+        <div class="tbl-wrap"><table class="t"><thead><tr><th>Time</th><th>Guest</th><th>Party</th><th>Table</th><th>Notes</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+      <div class="dcard" id="floor">
+        <div class="dcard__h"><b>Live floor plan</b><div class="seg"><button class="on" type="button">Terrace</button><button type="button">Main room</button></div></div>
+        <div class="fp" id="fp"></div>
+        <div class="legend"><span><i style="background:#fdf0ec;border-color:#efc3b8"></i>Seated</span><span><i style="background:#fff6e6;border-color:#f0d6a6"></i>Reserved</span><span><i style="background:#eef5f0;border-color:#bfdcc9"></i>Free</span></div>
+      </div>
+    </div>
+
+    <div class="dg" style="grid-template-columns:1.2fr 1fr 1fr">
+      <div class="dcard">
+        <div class="dcard__h"><b>Covers this week</b><div class="seg"><button class="on" type="button">Week</button><button type="button">Month</button></div></div>
+        <svg class="chart" viewBox="0 0 420 220" id="chart"></svg>
+      </div>
+      <div class="dcard" id="avail">
+        <div class="dcard__h"><b>Availability · Sat 19 Dec</b></div>
+        <div class="sw">Lunch 12:00 – 15:00<button class="tg on" type="button" aria-label="toggle"></button></div>
+        <div class="sw">Dinner 18:30 – 23:00<button class="tg on" type="button" aria-label="toggle"></button></div>
+        <div class="sw">Terrace open<button class="tg on" type="button" aria-label="toggle"></button></div>
+        <div class="sw">Auto-accept up to 6 guests<button class="tg on" type="button" aria-label="toggle"></button></div>
+        <div class="sw">Max covers per 15 min <b>12</b></div>
+        <div class="sw">Turn time (2 guests) <b>1h 45m</b></div>
+        <div class="sw">Block date (private event)<button class="tg" type="button" aria-label="toggle"></button></div>
+      </div>
+      <div class="dcard">
+        <div class="dcard__h"><b>Latest reviews</b><span class="rate">4.8</span></div>
+        <div class="list">
+          <div class="li"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=70" alt=""><div><b>Leila H.</b> <span class="stars">★★★★★</span><small>“The cake was waiting at the table…”</small></div></div>
+          <div class="li"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=70" alt=""><div><b>Marc D.</b> <span class="stars">★★★★★</span><small>“Best carbonara in town.”</small></div></div>
+          <div class="li"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&q=70" alt=""><div><b>Ana R.</b> <span class="stars">★★★★☆</span><small>“Lovely terrace, a little slow at 9pm.”</small></div></div>
+        </div>
+        <button class="btn btn--ghost btn--sm btn--block" style="margin-top:12px" type="button">Reply to reviews</button>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../../shared/i18n.js"></script>
+<script src="../../shared/data.js"></script>
+<script src="../site.js"></script>
+<script>
+(function () {
+  document.querySelector('.lang__menu').innerHTML = SUFRA_LANGS.map(function (l) { return '<button type="button" data-lang-btn="' + l.code + '">' + l.label + '</button>'; }).join('');
+  var P = function (id) { return 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=80&q=70'; };
+  var rows = [
+    ['19:00', 'Omar K.', '1507003211169-0a1dd7228f2d', 4, 'T6', 'Birthday · cake', 'se', 'Seated'],
+    ['19:30', 'Leila H.', '1494790108377-be9c29b29330', 2, 'T1', 'Window', 'ok', 'Confirmed'],
+    ['20:00', 'Jean P.', '1500648767791-00dcc994a43e', 6, 'T9+10', 'High chair', 'pe', 'Pending'],
+    ['20:15', 'Sara A.', '1438761681033-6461ffad8d80', 2, 'T4', 'Anniversary · nut allergy', 'ok', 'Confirmed'],
+    ['20:45', 'Carlos M.', '1507003211169-0a1dd7228f2d', 3, '—', 'Spanish speaker', 'pe', 'Pending'],
+    ['21:00', 'Noura S.', '1494790108377-be9c29b29330', 2, 'T2', 'VIP · 6th visit', 'ok', 'Confirmed']
+  ];
+  document.getElementById('rows').innerHTML = rows.map(function (r) {
+    var act = r[6] === 'pe' ? '<div class="act"><button class="y" type="button" data-acc>Accept</button><button type="button">Decline</button></div>' : '<div class="act"><button type="button">Edit</button><button type="button">Message</button></div>';
+    return '<tr><td><b>' + r[0] + '</b></td><td><span class="who"><img src="' + P(r[2]) + '" alt="">' + r[1] + '</span></td><td>' + r[3] + '</td><td>' + r[4] + '</td><td class="muted">' + r[5] + '</td><td><span class="st ' + r[6] + '">' + r[7] + '</span></td><td>' + act + '</td></tr>';
+  }).join('');
+  document.getElementById('rows').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-acc]'); if (!b) return;
+    var tr = b.closest('tr'); var st = tr.querySelector('.st'); st.className = 'st ok'; st.textContent = 'Confirmed';
+    b.parentNode.innerHTML = '<button type="button">Edit</button><button type="button">Message</button>';
+    SufraToast('Accepted — guest notified by email, SMS & push');
+  });
+  var fp = [['T1', 's', '2p · 19:30'], ['T2', 'r', '2p · 21:00'], ['T3', 'f', '2p'], ['T4', 'r', '2p · 20:15'], ['T5', 'f', '4p'], ['T6', 's', '4p · 19:00'], ['T7', 's', '2p · 18:45'], ['T8', 'f', '6p'], ['T9', 'r', '4p · 20:00'], ['T10', 'r', '4p · 20:00']];
+  document.getElementById('fp').innerHTML = fp.map(function (t) { return '<div class="' + t[1] + '">' + t[0] + '<small>' + t[2] + '</small></div>'; }).join('');
+  var v = [52, 61, 58, 74, 86, 98, 70], d = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], g = '';
+  for (var i = 0; i < 4; i++) g += '<line x1="30" x2="420" y1="' + (20 + i * 45) + '" y2="' + (20 + i * 45) + '" stroke="#f1eadf"/>';
+  v.forEach(function (n, i) { var h = n * 1.6, x = 44 + i * 54; g += '<rect x="' + x + '" y="' + (190 - h) + '" width="30" height="' + h + '" rx="8" fill="' + (i === 4 ? '#b8432f' : '#ecd9c0') + '"/><text x="' + (x + 15) + '" y="212" text-anchor="middle" font-size="11" fill="#7a6d63" font-family="Manrope">' + d[i] + '</text><text x="' + (x + 15) + '" y="' + (182 - h) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#1a1411" font-family="Manrope">' + n + '</text>'; });
+  document.getElementById('chart').innerHTML = g;
+  document.addEventListener('click', function (e) { var tg = e.target.closest('.tg'); if (tg) tg.classList.toggle('on'); var s = e.target.closest('.seg button'); if (s) { s.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); s.classList.add('on'); } });
+})();
+</script>
+</body>
+</html>
