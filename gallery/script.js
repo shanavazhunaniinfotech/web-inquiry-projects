@@ -35,22 +35,26 @@
     return t.replace(re, '<mark>$1</mark>');
   }
 
-  function tile(r, withOpen) {
-    var c = PALETTE[hash(r[5]) % PALETTE.length];
+  function colours(r) { return PALETTE[hash(r[5]) % PALETTE.length]; }
+  function tile(r, withOverlay) {
+    var c = colours(r);
     return '<div class="shot" style="--c1:' + c[0] + ';--c2:' + c[1] + '">' +
-      '<span class="url">' + esc(r[5]) + '</span>' +
       '<span class="ini" aria-hidden="true">' + esc(initial(r[0])) + '</span>' +
-      (r[9] ? '<img src="shots/' + esc(r[5]) + '.webp" alt="" loading="lazy" decoding="async" width="480" height="300">' : '') +
-      '<span class="rk">#' + r[6] + ' in ' + esc(r[1]) + '</span>' +
-      (withOpen ? '<a class="open" href="https://' + esc(r[5]) + '/" target="_blank" rel="noopener" data-stop="1">Open ↗</a>' : '') +
+      (r[9] ? '<img src="shots/' + esc(r[5]) + '.webp" alt="" loading="lazy" decoding="async" width="560" height="350">' : '') +
+      (withOverlay ? '<div class="ov"><strong>' + esc(r[0]) + '</strong>' +
+        '<a class="open" href="https://' + esc(r[5]) + '/" target="_blank" rel="noopener" data-stop="1" aria-label="Open ' + esc(r[0]) + ' in a new tab">↗</a></div>' : '') +
       '</div>';
   }
 
   function card(r) {
+    var c = colours(r);
     return '<article class="card" tabindex="0" data-d="' + esc(r[5]) + '" aria-label="' + esc(r[0]) + '">' +
       tile(r, true) +
-      '<div class="meta"><div><p class="name">' + hl(r[0]) + '</p><p class="desc">' + hl(r[4]) + '</p></div>' +
-      '<span class="plat">' + esc(r[3]) + '</span></div></article>';
+      '<div class="meta" style="--c1:' + c[0] + ';--c2:' + c[1] + '">' +
+        '<span class="av" aria-hidden="true">' + esc(initial(r[0])) + '</span>' +
+        '<div class="who"><p class="name">' + hl(r[0]) + '</p><p class="desc">' + hl(r[4]) + '</p></div>' +
+        '<div class="badges"><span class="rk" title="Rank in ' + esc(r[1]) + '">#' + r[6] + ' ' + esc(r[1]) + '</span><span class="plat">' + esc(r[3]) + '</span></div>' +
+      '</div></article>';
   }
 
   function tally(i) {
@@ -94,6 +98,7 @@
     $('f-platform').value = state.platform;
     $('f-category').value = state.category;
     $('sort').value = state.sort;
+    ['f-niche', 'f-platform', 'f-category'].forEach(function (id) { $(id).classList.toggle('set', !!$(id).value); });
   }
 
   // ---------- filtering ----------
@@ -138,7 +143,7 @@
     renderPager(pages);
     renderChips();
     var title = state.niche || state.platform || state.category;
-    $('title').textContent = title ? title + ' websites' : 'Real websites, live right now.';
+    $('title').textContent = title ? title + ' websites' : 'Website inspiration';
     document.querySelectorAll('#niche-strip button').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-n') === state.niche);
     });
@@ -249,7 +254,7 @@
     var a = e.target.closest('a'); if (!a) return;
     e.preventDefault();
     var p = new URLSearchParams(a.getAttribute('href').slice(1));
-    update({ platform: p.get('platform') || '' }, true);
+    update({ q: '', niche: '', category: '', platform: p.get('platform') || '' }, true);
   });
   function cardClick(e) {
     if (e.target.closest('[data-stop]')) return;
@@ -294,6 +299,7 @@
       $('s-total').textContent = fmt(D.length);
       $('s-niches').textContent = N.length;
       $('s-plats').textContent = P.length;
+      $('nav-count').textContent = fmt(D.length) + ' live sites';
       $('foot-count').textContent = fmt(D.length) + ' live websites · ' + N.length + ' niches';
       fill($('f-niche'), N, true);
       fill($('f-platform'), P, false);
