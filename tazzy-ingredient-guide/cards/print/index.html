@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tazzy Ingredient Cards – Print sheets</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../cards.css">
+  <style>
+    @page { size: 3.25in 5.25in; margin: 0; }
+    html, body { margin: 0; padding: 0; background: #e9e2da; }
+    .page { width: 312px; height: 504px; page-break-after: always; break-after: page; overflow: hidden; }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    @media screen { body { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; } .page { box-shadow: 0 10px 30px -12px rgba(0,0,0,.35); } }
+    @media print { body { background: none; } }
+  </style>
+</head>
+<body>
+  <script src="../cards.js"></script>
+  <script>
+    (function () {
+      var T = window.TazzyCards;
+      var id = new URLSearchParams(location.search).get("card");
+      var list = id ? T.CARDS.filter(function (c) { return c.id === id; }) : T.CARDS;
+      var opts = { logo: "../../logo.webp", qr: "../qr-ingredients.svg" };
+      var html = "";
+      list.forEach(function (c) {
+        html += '<section class="page">' + T.front(c, opts) + "</section>";
+        html += '<section class="page">' + T.back(c, opts) + "</section>";
+      });
+      document.body.insertAdjacentHTML("beforeend", html);
+      function fitAll() {
+        var ok = true;
+        document.querySelectorAll(".tc-back").forEach(function (b) { if (!T.fit(b)) { ok = false; b.setAttribute("data-overflow", "1"); } });
+        document.documentElement.setAttribute("data-fit", ok ? "ok" : "overflow");
+        document.documentElement.setAttribute("data-ready", "1");
+      }
+      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
+        var imgs = Array.prototype.slice.call(document.images);
+        return Promise.all(imgs.map(function (i) { return i.complete ? 0 : new Promise(function (r) { i.onload = i.onerror = r; }); }));
+      }).then(fitAll);
+    })();
+  </script>
+</body>
+</html>
