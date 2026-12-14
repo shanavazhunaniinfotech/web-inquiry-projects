@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  // Row layout in sites.json: [name, niche, category, platform, desc, domain, rank, nicheTotal, keywords]
+  // Row layout in sites.json: [name, niche, category, platform, desc, domain, rank, nicheTotal, keywords, hasShot]
   var PER_PAGE = 48;
   var PALETTE = [
     ['#1f3a5f', '#9cc3ff'], ['#3b1f5f', '#d6b8ff'], ['#5f1f3a', '#ffb3cf'], ['#5f3a1f', '#ffd2a1'],
@@ -40,6 +40,7 @@
     return '<div class="shot" style="--c1:' + c[0] + ';--c2:' + c[1] + '">' +
       '<span class="url">' + esc(r[5]) + '</span>' +
       '<span class="ini" aria-hidden="true">' + esc(initial(r[0])) + '</span>' +
+      (r[9] ? '<img src="shots/' + esc(r[5]) + '.webp" alt="" loading="lazy" decoding="async" width="480" height="300">' : '') +
       '<span class="rk">#' + r[6] + ' in ' + esc(r[1]) + '</span>' +
       (withOpen ? '<a class="open" href="https://' + esc(r[5]) + '/" target="_blank" rel="noopener" data-stop="1">Open ↗</a>' : '') +
       '</div>';
@@ -273,6 +274,11 @@
     update(ch, true);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDetail(true); });
+  // If a screenshot is missing or broken, fall back to the colour tile with the initial.
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('shot')) t.remove();
+  }, true);
   window.addEventListener('popstate', function () { readURL(); syncControls(); render(); routeHash(); });
 
   // ---------- load ----------
