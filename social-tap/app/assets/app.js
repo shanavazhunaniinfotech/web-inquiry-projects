@@ -49,7 +49,7 @@
   };
   const ACCT = {
     brand: { name: 'Grind &amp; Co.', sub: 'Brand account', pic: '<span class="logo-mark" style="width:42px;height:42px;font-size:12px">GRIND<br>&amp; CO.</span>', mini: '<span class="logo-mark" style="width:32px;height:32px;font-size:9px">GRIND<br>&amp; CO.</span>' },
-    creator: { name: 'Sarah M. <i class="ph-fill ph-seal-check verified"></i>', sub: 'Creator account', pic: `<img src="${IMG}hp2-blonde.jpg" alt="">`, mini: `<img src="${IMG}hp2-blonde.jpg" alt="">` },
+    creator: { name: 'Sarah M. <i class="ph-fill ph-seal-check verified"></i>', sub: 'Creator account', pic: `<img src="${IMG}ds-sarah.jpg" alt="">`, mini: `<img src="${IMG}ds-sarah.jpg" alt="">` },
   };
   const PROMO = {
     brand: ['Need campaign ideas?', 'Tell our AI your goal and get a ready-to-go campaign in minutes.', 'campaign-new', 'Create with AI'],
