@@ -91,7 +91,8 @@
   var state = { subject: null, year: null, needs: [] };
   var steps = $$('.quiz__step', quiz), dots = $$('.quiz__dots i', quiz), live = $('#quiz-live');
   var goBtn = $('.quiz__go', quiz);
-  var current = 1;
+  var FIRST = +(quiz.dataset.first || 1), OFF = FIRST - 1;
+  var current = FIRST;
 
   function show(n, focus) {
     current = n;
@@ -100,10 +101,10 @@
       s.hidden = !on; s.classList.toggle('is-on', on);
     });
     dots.forEach(function (d, i) {
-      d.classList.toggle('on', i === Math.min(n, 3) - 1 && n < 4);
-      d.classList.toggle('done', i < n - 1);
+      d.classList.toggle('on', i === Math.min(n, 3) - 1 - OFF && n < 4);
+      d.classList.toggle('done', i < n - 1 - OFF);
     });
-    live.textContent = n < 4 ? 'Step ' + n + ' of 3' : 'Your sample matches are ready';
+    live.textContent = n < 4 ? 'Step ' + (n - OFF) + ' of ' + (3 - OFF) : 'Your results are ready';
     if (focus) {
       var h = $('.quiz__step[data-step="' + n + '"] .quiz__q', quiz);
       h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
@@ -128,6 +129,7 @@
   if (CUR) {
     var curChip = $('[data-subject="' + CUR + '"]', quiz);
     if (curChip) { curChip.setAttribute('aria-pressed', 'true'); state.subject = CUR; show(2, false); }
+    else state.subject = CUR;
   }
   $$('[data-year]', quiz).forEach(function (b) {
     b.setAttribute('aria-pressed', 'false');
@@ -148,37 +150,37 @@
   });
   $$('.quiz__back', quiz).forEach(function (b) { b.addEventListener('click', function () { show(current - 1, true); }); });
   $('.quiz__restart', quiz).addEventListener('click', function () {
-    state = { subject: null, year: null, needs: [] };
+    state = { subject: FIRST > 1 ? CUR : null, year: null, needs: [] };
     $$('.chip', quiz).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
-    goBtn.disabled = true; show(1, true);
+    goBtn.disabled = true; show(FIRST, true);
   });
 
-  var DELIV = { Online: ['Online', 'Learn on any device, any time'], Virtual: ['Live virtual', 'Live session with a real expert'], Venue: ['At your venue', 'Our expert comes to you'], Mix: ['Online + live', 'Mix online and live sessions'] };
-  var SIZE = { '1': 'Just for you, free to start', '2-10': 'Assign to your whole team', '11-50': 'Track every learner in one place', '50+': 'Unlimited plan could save you more' };
-  var COL = ['av--violet', 'av--coral', 'av--yellow'];
+  /* Result: 4 key points + buttons (3 for a team, 2 for "Just me") */
+  var COUNTS = { 'adult-care': '300+ Adult Care Courses', 'early-years': '400+ Early Years Courses', 'childminders': '400+ Childminding Courses', 'education': '360+ Education Courses', 'foster-care': '800+ Foster Care Courses', 'childrens-home': "800+ Children's Homes Courses", 'leaving-care': '800+ Leaving Care Courses', 'children-services': "800+ Children's Services Courses", 'social-work': '180+ Social Work Courses' };
+  var PT_ICO = ['i-book', 'i-cert', 'i-sparkle', 'i-heart'];
+  var SIGNUP = window.VTH_SIGNUP || 'signup/', CALL = window.VTH_CALL || 'contact/';
 
   function results() {
     var s = SECT.filter(function (x) { return x.slug === state.subject; })[0];
-    var d = DELIV[state.year] || DELIV.Online, size = SIZE[state.needs[0]] || SIZE['2-10'];
-    var topics = s ? s.topics : ['Safeguarding', 'Paediatric First Aid', 'Health & Safety'];
-    var reasons = [
-      ['Free mandatory course', 'Certificate on completion'],
-      [d[1], s ? s.why0.replace('Training created by', 'Created by') : 'Designed with sector experts'],
-      [size, 'CPD accredited']
+    var team = state.needs[0] && state.needs[0] !== '1';
+    var pts = [
+      s ? COUNTS[s.slug] || (s.courses + ' ' + s.name + ' Courses') : '3000+ Vocational Courses',
+      s && s.slug === 'adult-care' ? 'Free Care Certificate Access' : 'Free Core Mandatory Courses',
+      'New Free Course Every 6 Weeks',
+      '200+ Well-Being Courses'
     ];
-    $('#quizResTitle').textContent = s ? 'Your ' + s.name + ' starter plan' : 'Your starter plan';
-    $('#matches').innerHTML = topics.slice(0, 3).map(function (t, i) {
-      var ini = t.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('');
-      return '<li class="match"><span class="av ' + COL[i] + '">' + esc(ini) + '</span><div><b>' + esc(t) + '</b><small>' + esc(d[0]) + ' · ' + (i === 0 ? 'Free' : 'CPD') + '</small>' +
-        reasons[i].map(function (r) { return '<em><svg aria-hidden="true"><use href="#i-check"/></svg>' + esc(r) + '</em>'; }).join('') +
-        '</div>' + (i === 0 ? '<span class="match__fit">Start here</span>' : '') + '</li>';
+    $('#quizResTitle').textContent = s ? 'Your ' + s.name + ' training' : 'Your training';
+    $('#matches').innerHTML = pts.map(function (t, i) {
+      return '<li class="qpt"><span class="qpt__ico"><svg aria-hidden="true"><use href="#' + PT_ICO[i] + '"/></svg></span><b>' + esc(t) + '</b></li>';
     }).join('');
-    var hub = $('#quizHub');
-    hub.href = s ? (s.slug === CUR ? '#topics' : BASE + '?s=' + s.slug) : '#sectors';
-    hub.firstChild.nodeValue = s ? (s.slug === CUR ? 'See popular courses ' : 'Visit the ' + s.name + ' hub ') : 'See all 9 hubs ';
+    var sectorHref = s ? (s.slug === CUR ? '#topics' : BASE + '?s=' + s.slug) : (window.VTH_ALLHUBS || 'sectors/');
+    $('#quizBtns').innerHTML =
+      '<a class="btn btn--primary btn--block" href="' + sectorHref + '">Go To My Sector Page <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>' +
+      '<a class="btn btn--dark btn--block" href="' + SIGNUP + '">Sign Up For Free</a>' +
+      (team ? '<a class="btn btn--white btn--block" href="' + CALL + '">Book A Call</a>' : '');
     show(4, true);
     if (window.gsap && !reduce) {
-      gsap.from('#matches .match', { y: 30, opacity: 0, scale: .9, rotate: -3, stagger: .12, duration: .7, ease: 'back.out(1.8)' });
+      gsap.from('#matches .qpt', { y: 20, opacity: 0, stagger: .08, duration: .5, ease: 'back.out(1.8)' });
     }
     var r = quiz.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + 60);
@@ -360,10 +362,10 @@
       .to('.passport', { x: 4, duration: .05, yoyo: true, repeat: 5 }, '-=.02');
 
     // Subjects band drift with scroll
-    gsap.to('.smq--a .smq__track', { xPercent: -6, ease: 'none', scrollTrigger: { trigger: '.subjects', start: 'top bottom', end: 'bottom top', scrub: true } });
+    if (document.querySelector('.subjects .smq--a')) gsap.to('.smq--a .smq__track', { xPercent: -6, ease: 'none', scrollTrigger: { trigger: '.subjects', start: 'top bottom', end: 'bottom top', scrub: true } });
 
     // Phone entrance
-    gsap.from('.phone', { y: 80, rotate: -6, opacity: 0, duration: 1, ease: 'back.out(1.4)', scrollTrigger: { trigger: '.story', start: 'top 80%', once: true } });
+    if (document.querySelector('.phone')) gsap.from('.phone', { y: 80, rotate: -6, opacity: 0, duration: 1, ease: 'back.out(1.4)', scrollTrigger: { trigger: '.story', start: 'top 80%', once: true } });
 
     // Final card
     gsap.from('.final__card', { scale: .92, rotate: -1.5, duration: 1, ease: 'back.out(1.4)', scrollTrigger: { trigger: '.final', start: 'top 80%', once: true } });

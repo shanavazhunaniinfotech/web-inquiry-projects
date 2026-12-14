@@ -24,7 +24,7 @@
   var src = function (id, v, alt) { var e = $(id); if (e) { e.src = v; if (alt !== undefined) e.alt = alt; } };
   var H = '../../img/hub/' + s.slug + '/';
 
-  txt('secHub', s.hub); txt('secName', s.name); txt('secLead', s.topicsLead);
+  txt('secHub', s.hub); txt('secName', s.name);
   txt('secCourses', s.courses); txt('secSpec', s.spec); txt('secEyebrow', s.head);
   txt('secW0', s.words[0]); txt('secWordsSr', s.words.join(' '));
   txt('secTopicsLead', s.topicsLead); txt('secWhy0', s.why0); txt('secCta', s.cta);
@@ -35,6 +35,25 @@
   src('secPhoto', H + 'mission1.jpg', 'A ' + s.name.toLowerCase() + ' professional at work');
   src('secMini', H + 'mission5.jpg'); src('secSlide', H + 'slide1.jpg', s.name + ' team training together');
   ['M1', 'M2', 'M3', 'M5'].forEach(function (k) { src('sec' + k, H + 'mission' + k.slice(1) + '.jpg'); });
+
+
+  /* Neil's sector copy (12 Dec): paragraph under the headline + 4 hero points */
+  var LEDE = {
+    'adult-care': 'Specialist training for carers, nurses and managers, supporting safe, high-quality care aligned with CQC standards.',
+    'early-years': "Expert-led training for nursery practitioners, educators and managers, supporting children's development and EYFS requirements.",
+    'childminders': 'Practical training for childminders, supporting safe, nurturing environments and compliance with EYFS requirements.',
+    'education': 'Specialist training for teachers, teaching assistants and school leaders, supporting safer schools, inclusive learning and safeguarding.',
+    'foster-care': 'Expert-led training for foster carers, supervising social workers and fostering teams, supporting safer care and positive outcomes for children.',
+    'childrens-home': "Specialist training for residential care teams and managers, supporting outstanding care and the Children's Homes Regulations.",
+    'leaving-care': 'Practical training for personal advisers, support workers and managers, helping young people build independence and achieve positive outcomes.',
+    'children-services': 'Specialist training for professionals supporting children and families, strengthening safeguarding, early intervention and effective practice.',
+    'social-work': 'Expert-led training for social workers and practice leaders, supporting professional development, safeguarding and regulatory standards.'
+  };
+  var P1 = { 'adult-care': '300+ Adult Care Courses', 'early-years': '400+ Early Years Courses', 'childminders': '400+ Childminding Courses', 'education': '360+ Education Courses', 'foster-care': '800+ Foster Care Courses', 'childrens-home': "800+ Children's Homes Courses", 'leaving-care': '800+ Leaving Care Courses', 'children-services': "800+ Children's Services Courses", 'social-work': '180+ Social Work Courses' };
+  var pts = [P1[s.slug], s.slug === 'adult-care' ? 'All Care Certificates Free' : 'Core Mandatory Subjects Free', 'Unlimited Subscriptions', 'Covering Relevant Standards & Regulations'];
+  if (LEDE[s.slug]) txt('secLead', LEDE[s.slug]);
+  if ($('secPoints') && P1[s.slug]) $('secPoints').innerHTML = pts.map(function (t) { return '<li><svg aria-hidden="true"><use href="#i-check"/></svg>' + esc(t) + '</li>'; }).join('');
+  window.VTH_SIGNUP = '../signup/'; window.VTH_CALL = '../contact/'; window.VTH_ALLHUBS = '../sectors/';
 
   var maxLen = Math.max.apply(null, s.words.map(function (w) { return w.length; }));
   $('secWords').style.setProperty('--rs', Math.min(1, 13 / maxLen).toFixed(3));
@@ -49,7 +68,7 @@
 
   var names = all.map(function (x) { return x.name; });
   var run = function (arr, cls) { return arr.map(function (n, i) { return '<span' + (cls ? ' class="' + cls + '"' : (i % 2 ? ' class="o"' : '')) + '>' + esc(n) + '</span>' + (cls ? '' : '<i>✦</i>'); }).join(''); };
-  $('secMarqA').innerHTML = run(s.words.concat(s.words, [s.name]), '') + '<span aria-hidden="true" style="display:contents">' + run(s.words.concat(s.words, [s.name]), '') + '</span>';
-  $('secMarqB').innerHTML = run(s.topics, 'pillw') + '<span aria-hidden="true" style="display:contents">' + run(s.topics, 'pillw') + '</span>';
+  if ($('secMarqA')) $('secMarqA').innerHTML = run(s.words.concat(s.words, [s.name]), '') + '<span aria-hidden="true" style="display:contents">' + run(s.words.concat(s.words, [s.name]), '') + '</span>';
+  if ($('secMarqB')) $('secMarqB').innerHTML = run(s.topics, 'pillw') + '<span aria-hidden="true" style="display:contents">' + run(s.topics, 'pillw') + '</span>';
   void names;
 })();
