@@ -33,6 +33,23 @@
   $('secDesc').textContent = s.desc;
   src('secLogo', '../../img/logos/' + s.slug + '.svg');
   src('secPhoto', H + 'mission1.jpg', 'A ' + s.name.toLowerCase() + ' professional at work');
+  /* 14 Dec 6:47pm: Neil's own hero image per sector; clicking it (or any "Sign up free" / "Build my team's plan" button) opens the plan quiz */
+  var art = $('secArt'), A = '../img/sector-hero/' + s.slug;
+  if (art) { art.src = A + '.webp'; art.srcset = A + '-760.webp 760w, ' + A + '.webp 1306w'; }
+  var artBtn = $('secArtBtn');
+  if (artBtn) {
+    artBtn.setAttribute('aria-label', 'Start your ' + s.name + ' plan: how do you like to learn?');
+    var stage = artBtn.parentNode, qz = $('quiz');
+    var openQuiz = function (focus) {
+      stage.classList.add('is-open'); artBtn.setAttribute('aria-expanded', 'true');
+      if (focus) setTimeout(function () { var f = qz.querySelector('.quiz__step:not([hidden]) .chip, .quiz__step:not([hidden]) .btn'); if (f) f.focus({ preventScroll: true }); }, 60);
+    };
+    var closeQuiz = function () { stage.classList.remove('is-open'); artBtn.setAttribute('aria-expanded', 'false'); artBtn.focus({ preventScroll: true }); };
+    artBtn.addEventListener('click', function () { openQuiz(true); });
+    $('quizClose').addEventListener('click', closeQuiz);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && stage.classList.contains('is-open')) closeQuiz(); });
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-quiz-start]')) openQuiz(false); }, true);
+  }
   src('secMini', H + 'mission5.jpg'); src('secSlide', H + 'slide1.jpg', s.name + ' team training together');
   ['M1', 'M2', 'M3', 'M5'].forEach(function (k) { src('sec' + k, H + 'mission' + k.slice(1) + '.jpg'); });
 
