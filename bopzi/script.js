@@ -89,12 +89,48 @@ $$('[data-art="mini-monster"]').forEach(el => el.innerHTML = monster());
 /* ----------------------------------------------------------
    UTILITY BAR ROTATOR + HEADER
    ---------------------------------------------------------- */
-const rot = $$('.utility__rotator p'); let ri = 0;
-setInterval(() => {
-  const cur = rot[ri]; cur.classList.remove('is-on'); cur.classList.add('is-out');
-  setTimeout(() => cur.classList.remove('is-out'), 650);
-  ri = (ri + 1) % rot.length; rot[ri].classList.add('is-on');
-}, 3800);
+const rot = $$('.annc__msgs p'); let ri = 0, rotT;
+function annc(dir = 1) {
+  const cur = rot[ri];
+  cur.classList.toggle('rev', dir < 0); cur.classList.add('is-out'); cur.classList.toggle('is-on', false);
+  setTimeout(() => { cur.classList.toggle('is-out', false); cur.classList.toggle('rev', false); }, 650);
+  ri = (ri + dir + rot.length) % rot.length; rot[ri].classList.add('is-on');
+  clearInterval(rotT); rotT = setInterval(annc, 4200);
+}
+rotT = setInterval(annc, 4200);
+$$('[data-annc]').forEach(b => b.addEventListener('click', () => annc(+b.dataset.annc)));
+$('.annc__loc').addEventListener('click', () => toast('🇺🇸 Shipping to the United States in USD'));
+
+/* ----------------------------------------------------------
+   HERO SLIDER (auto-advance with ring progress, swipe, keys)
+   ---------------------------------------------------------- */
+(() => {
+  const hero = $('#hero'), slides = $$('.hslide', hero), dots = $$('.hero__dots button', hero), DUR = 7000;
+  let cur = 0, t0 = Date.now(), left = DUR, timer, paused = false;
+  function go(n) {
+    slides[cur].classList.toggle('is-on', false); dots[cur].classList.toggle('is-on', false);
+    cur = (n + slides.length) % slides.length;
+    slides[cur].classList.add('is-on');
+    const d = dots[cur]; void d.offsetWidth; d.classList.add('is-on');
+    $$('img[loading="lazy"]', slides[(cur + 1) % slides.length]).forEach(i => i.loading = 'eager');
+    schedule(DUR);
+  }
+  function schedule(ms) { clearTimeout(timer); left = ms; t0 = Date.now(); if (!paused) timer = setTimeout(() => go(cur + 1), ms); }
+  function pause(p) {
+    if (p === paused) return; paused = p; hero.classList.toggle('is-paused', p);
+    if (p) { clearTimeout(timer); left -= Date.now() - t0; } else schedule(Math.max(left, 600));
+  }
+  dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+  hero.addEventListener('mouseenter', () => pause(true));
+  hero.addEventListener('mouseleave', () => pause(false));
+  document.addEventListener('visibilitychange', () => pause(document.hidden));
+  let sx = null;
+  hero.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  hero.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); sx = null; });
+  hero.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { paused = true; hero.classList.add('is-paused'); }
+  schedule(DUR);
+})();
 const header = $('.header');
 addEventListener('scroll', () => header.classList.toggle('is-stuck', scrollY > 30), { passive: true });
 
@@ -555,6 +591,66 @@ $('#bopQuick').addEventListener('click', e => { const b = e.target.closest('butt
 $('#bopForm').addEventListener('submit', e => { e.preventDefault(); const i = e.target.querySelector('input'), v = i.value.trim(); if (!v) return; say(v.replace(/</g, '&lt;'), 'me'); i.value = ''; reply(answer(v)); });
 
 /* ----------------------------------------------------------
+   REVIEWS: read all + write a review
+   ---------------------------------------------------------- */
+const RV = [
+  ['bopzi-cheese', 5, 'The squish is unreal', 'Bought it for my 6 year old and now the whole family fights over it. Rises back super slow and it feels so satisfying.', 'Danielle R.', 'Ohio', true],
+  ['mt-coral-reef', 5, 'Hours of quiet building', 'My twins built an entire ocean on the coffee table. Magnets are strong and the colors are gorgeous in the window light.', 'Marcus T.', 'Texas', true],
+  ['needoh-nice-cube', 5, 'Perfect calm-down tool', "My son squeezes it during homework. It holds up to a LOT of squishing and hasn't torn once.", 'Priya S.', 'California', false],
+  ['bopzi-strawberry', 5, 'Huge and so cute', 'Way bigger than I expected and smells faintly sweet. Shipped in two days with a little thank-you note.', 'Kayla L.', 'Florida', true],
+  ['bopzi-ghost-bow', 5, 'Spooky-cute favorite', "The bow ghost is my daughter's bedtime buddy now. Soft, slow-rise and the face didn't rub off.", 'Jess M.', 'Georgia', true],
+  ['mt-rail-racers', 4, 'Great set, wish it had more track', 'Kids love racing the cars down the ramps. Would buy the add-on pack next time for longer tracks.', 'Andre W.', 'Illinois', false],
+  ['needoh-color-change', 5, 'Colors change in your hands', 'Gifted to my niece, she showed it to her entire class. Great stocking stuffer at this size.', 'Hannah P.', 'Arizona', false],
+  ['bopzi-glitter-coin', 5, 'Glitter everywhere (inside!)', 'All the sparkle with zero mess. Fits in a backpack pocket, perfect for car rides.', 'Sofia G.', 'New York', true],
+  ['mt-castle-dlx', 5, 'Worth every penny', 'We already had the classic set and this doubled the fun. The arch and window pieces are a game changer.', 'Ben K.', 'Colorado', false],
+  ['bopzi-peach', 4, 'Super soft', "Very squishy and cute. Took a day to fully puff up out of the bag but now it's perfect.", 'Leah D.', 'Washington', false]
+];
+const rvm = $('#rvm');
+function rvList(f = 'all') {
+  const rows = RV.filter(r => f === 'all' || (f === 'photo' ? r[6] : (byId(r[0]) || {}).brand === f));
+  $('#rvmList').innerHTML = rows.map(r => {
+    const p = byId(r[0]) || { name: r[0] };
+    return `<article class="rvi"><div class="rvi__top"><span class="stars">${'★'.repeat(r[1])}${'☆'.repeat(5 - r[1])}</span><span>${r[4]} · ${r[5]}</span><span class="rvi__ver">✓ Verified buyer</span></div><h4>${r[2]}</h4><p>${r[3]}</p><div class="rvi__prod"><img src="${img(r[0])}" alt="">${p.name}</div>${r[6] ? `<img class="rvi__ph" src="${img(r[0])}" alt="Customer photo" loading="lazy">` : ''}</article>`;
+  }).join('') || '<p>No reviews yet for this filter.</p>';
+}
+function rvTab(t) {
+  $$('[data-rvm-tab]').forEach(b => b.classList.toggle('is-on', b.dataset.rvmTab === t));
+  $$('.rvm__pane').forEach(p => p.classList.toggle('is-on', p.dataset.pane === t));
+}
+function openRv(t) {
+  rvTab(t); rvm.classList.add('is-open'); rvm.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+  setTimeout(() => $('.rvm__x').focus(), 50);
+}
+function closeRv() {
+  if (!rvm.classList.contains('is-open')) return;
+  rvm.classList.toggle('is-open', false); rvm.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+}
+$$('[data-reviews]').forEach(b => b.addEventListener('click', () => openRv(b.dataset.reviews)));
+$$('[data-rvm-close]').forEach(b => b.addEventListener('click', closeRv));
+$$('[data-rvm-tab]').forEach(b => b.addEventListener('click', () => rvTab(b.dataset.rvmTab)));
+$('#rvmFilters').addEventListener('click', e => {
+  const b = e.target.closest('[data-rf]'); if (!b) return;
+  $$('#rvmFilters .chip').forEach(c => c.classList.toggle('is-on', c === b)); rvList(b.dataset.rf);
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') closeRv(); });
+$('#rvmProduct').innerHTML = '<option value="">Choose the toy you bought</option>' + P.filter(p => !p.hidden).map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+let rate = 0;
+const rateLbl = ['Tap a star', 'Not for us', "It's okay", 'Pretty good', 'Really good', 'Absolutely love it'];
+const paint = n => { $$('#rvmRate button').forEach(b => b.classList.toggle('is-on', +b.dataset.r <= n)); $('#rvmRateLbl').textContent = rateLbl[n]; };
+$$('#rvmRate button').forEach(b => {
+  b.addEventListener('click', () => { rate = +b.dataset.r; paint(rate); });
+  b.addEventListener('mouseenter', () => paint(+b.dataset.r));
+});
+$('#rvmRate').addEventListener('mouseleave', () => paint(rate));
+$('.rvm__upload input').addEventListener('change', e => { const f = e.target.files[0]; if (f) $('.rvm__upload b').textContent = '✓ ' + f.name; });
+$('#rvmForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!rate) { toast('Tap the stars to rate it first ⭐'); return; }
+  e.target.hidden = true; $('#rvmOk').hidden = false; confetti(60);
+});
+rvList();
+
+/* ----------------------------------------------------------
    NEWSLETTER, APP BAR, REVEAL, TOAST, CONFETTI
    ---------------------------------------------------------- */
 $('#newsForm').addEventListener('submit', e => { e.preventDefault(); e.target.hidden = true; $('.news__ok').hidden = false; confetti(70); });
@@ -567,7 +663,7 @@ const io2 = new IntersectionObserver(es => es.forEach(en => {
 }), { threshold: .35 });
 ['.hero', '#shop', '#finder'].forEach(s => $(s) && io2.observe($(s)));
 
-$$('.head, .ages__grid, .types, .trust__card, .quiz, .finder__intro, .bundle__in, .reviews__in, .acc, .news__card').forEach(el => el.classList.add('rv'));
+$$('.head, .ages__grid, .types, .footer__word, .quiz, .finder__intro, .bundle__in, .reviews__in, .acc, .news__card').forEach(el => el.classList.add('rv'));
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { threshold: .1 });
 $$('.rv').forEach(el => io.observe(el));
 
