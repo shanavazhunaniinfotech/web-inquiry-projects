@@ -103,9 +103,9 @@
     var badge = p.badge ? '<div class="card__badges"><span class="badge ' + (p.badge[1] ? 'badge--' + p.badge[1] : '') + '">' + p.badge[0] + '</span></div>' : '';
     if (p.type === 'cultivar') {
       return '<article class="card" data-cat="' + p.cat + '" data-card="ceremonial">' +
-        '<div class="card__media" data-media>' + badge + tinFor('okumidori') +
-        '<div class="card__quick"><button class="btn btn--burgundy" data-card-add>Add to cart · <span data-card-price>$38</span></button></div></div>' +
-        '<div class="card__top"><h3 class="card__name">' + p.name + '</h3><span class="card__price" data-card-price-top>$38</span></div>' +
+        '<div class="card__media" data-media data-pdp>' + badge + tinFor('okumidori') +
+        '<div class="card__quick"><button class="btn btn--burgundy" data-card-add>Add to cart<span class="card__btn-price"> · <span data-card-price>$38</span></span></button></div></div>' +
+        '<div class="card__top"><h3 class="card__name"><a href="#" data-pdp>' + p.name + '</a></h3><span class="card__price" data-card-price-top>$38</span></div>' +
         '<p class="card__meta" data-card-note>Okumidori · Creamy · umami</p>' +
         '<div class="card__chips" role="radiogroup" aria-label="Cultivar">' +
         CULTIVARS.map(function (c, i) { return '<button class="chip' + (i ? '' : ' is-on') + '" data-cultivar="' + c.label + '">' + c.label + '</button>'; }).join('') + '</div>' +
@@ -118,14 +118,14 @@
     var priceTxt = (p.compare ? '<s>' + money(p.compare).replace('.00', '') + '</s>' : '') + '$' + priceOf(id);
     var btn = p.soldout
       ? '<button class="btn btn--ivory" data-notify-open="' + p.name + '">Notify me when back</button>'
-      : (id === 'crewneck' ? '<a class="btn btn--burgundy" href="#merch">Choose colour &amp; size</a>' : '<button class="btn btn--burgundy" data-card-add>Add to cart · <span data-card-price>$' + priceOf(id) + '</span></button>');
+      : (id === 'crewneck' ? '<a class="btn btn--burgundy" href="#merch">Choose colour &amp; size</a>' : '<button class="btn btn--burgundy" data-card-add>Add to cart<span class="card__btn-price"> · <span data-card-price>$' + priceOf(id) + '</span></span></button>');
     var mediaCls = id === 'crewneck' ? ' card__media--burgundy' : '';
-    var stock = id === 'whisk' ? '<p class="card__stock">Low stock: 9 left</p>' : (p.soldout ? '<p class="card__stock">Next batch arrives in March</p>' : '');
+    var stock = id === 'whisk' ? '<span class="card__stock">Low stock: 9 left</span>' : (p.soldout ? '<span class="card__stock">Back in March</span>' : '');
     return '<article class="card' + (p.soldout ? ' card--soldout' : '') + '" data-cat="' + p.cat + '" data-card="' + id + '">' +
-      '<div class="card__media' + mediaCls + '">' + badge + p.media() + '<div class="card__quick">' + btn + '</div></div>' +
-      '<div class="card__top"><h3 class="card__name">' + p.name + '</h3><span class="card__price" data-card-price-top>' + priceTxt + '</span></div>' +
+      '<div class="card__media' + mediaCls + '" data-pdp>' + badge + stock + p.media() + '<div class="card__quick">' + btn + '</div></div>' +
+      '<div class="card__top"><h3 class="card__name"><a href="#" data-pdp>' + p.name + '</a></h3><span class="card__price" data-card-price-top>' + priceTxt + '</span></div>' +
       '<p class="card__meta">' + p.note + '</p>' + sizes +
-      '<div class="card__rating">' + stars(p.rating) + ' (' + p.reviews + ')</div>' + stock +
+      '<div class="card__rating">' + stars(p.rating) + ' (' + p.reviews + ')</div>' +
       '</article>';
   }
   if (grid) {
@@ -155,7 +155,10 @@
       }
       card.addEventListener('click', function (e) {
         var t = e.target.closest('button, input');
-        if (!t) return;
+        if (!t) {
+          if (e.target.closest('[data-pdp]')) { e.preventDefault(); toast('Concept preview: this opens the ' + P[id].name + ' product page in Shopify.'); }
+          return;
+        }
         if (t.hasAttribute('data-cultivar')) { state.cultivar = t.getAttribute('data-cultivar'); setOn(t); refresh(); }
         else if (t.hasAttribute('data-size')) { state.size = t.getAttribute('data-size'); setOn(t); refresh(); }
         else if (t.hasAttribute('data-sub')) { state.sub = t.checked; refresh(); }
@@ -294,7 +297,6 @@
     if (e.target.closest('[data-rm]')) cart.splice(cart.indexOf(line), 1);
     save(); renderCart();
   });
-  $$('input[name="delivery"]').forEach(function (r) { r.addEventListener('change', function () { delivery = r.value; renderCart(); }); });
 
   function openCart() {
     if (cartEl.classList.contains('is-open')) return;
@@ -315,6 +317,8 @@
   $$('[data-open-cart]').forEach(function (b) { b.addEventListener('click', openCart); });
   $('[data-close-cart]').addEventListener('click', closeCart);
   overlay.addEventListener('click', closeCart);
+  var viewCart = $('[data-view-cart]');
+  if (viewCart) viewCart.addEventListener('click', function () { toast('Concept preview: this opens the full cart page in Shopify.'); });
   $$('[data-checkout]').forEach(function (b) {
     b.addEventListener('click', function () {
       toast(cart.length ? 'Concept preview: this opens Shopify\'s secure checkout.' : 'Add something to your bag first.');
@@ -363,7 +367,9 @@
       step = n;
       $$('.quiz__step', quiz).forEach(function (s) { s.classList.toggle('is-on', +s.getAttribute('data-step') === n); });
       bar.style.width = (n >= 3 ? 100 : 10 + n * 30) + '%';
+      back.hidden = n === 0;
     }
+    var back = $('[data-quiz-back]', quiz);
     function decide() {
       var how = answers[0], lvl = answers[1], flav = answers[2];
       if (how === 'latte') return { id: 'latte', v: '30g', name: 'Daily Latte Grade', tin: 'latte', why: 'Bold, bright and made to shine through milk. Your iced oat latte is about to get a serious upgrade.' };
@@ -387,6 +393,7 @@
       }
       if (e.target.closest('[data-quiz-add]') && result) addToCart(result.id, result.v, e.target.closest('[data-quiz-add]'));
       if (e.target.closest('[data-quiz-reset]')) { answers = []; show(0); }
+      if (e.target.closest('[data-quiz-back]') && step > 0) { show(step - 1); }
     });
   }
 
@@ -430,13 +437,9 @@
   }, 4200);
 
   /* ---------- Header / mobile nav / sticky CTA ---------- */
-  var header = $('.header'), sticky = $('[data-sticky-cta]'), hero = $('.hero'), foot = $('.footer');
+  var header = $('.header');
   function onScroll() {
-    var y = window.scrollY;
-    header.classList.toggle('is-scrolled', y > 10);
-    var past = hero.getBoundingClientRect().bottom < 0;
-    var nearFoot = foot.getBoundingClientRect().top < window.innerHeight;
-    sticky.classList.toggle('is-on', past && !nearFoot);
+    header.classList.toggle('is-scrolled', window.scrollY > 10);
   }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
@@ -445,45 +448,57 @@
   menuBtn.addEventListener('click', function () { mnav.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; });
   mnav.addEventListener('click', function (e) { if (e.target === mnav || e.target.closest('a') || e.target.closest('.mnav__close')) closeMenu(); });
 
-  /* ---------- CRO notes ---------- */
-  var NOTES = {
-    announce: ['Announcement bar', 'Answers the two biggest first-visit worries (shipping cost and speed) before anyone asks, and quietly pushes basket size with a $75 free-shipping goal. The local-pickup line speaks to Sarasota customers.', 'Higher AOV'],
-    header: ['Sticky header + mega menu', 'Shop, How to Matcha and Our Why mirror your brief. The logo sits centred like a fashion house. Cart and the "Find your matcha" shortcut stay one tap away while people scroll.', 'Fewer dead ends'],
-    hero: ['Editorial hero with a product card', '"Matcha, with standards." leads with the product and the brand\'s confidence, and the glass product card shows a real product, a price and an Add button straight away. Two CTAs split visitors: people who want to browse the cultivars, and people who\'d rather "trust the eldest daughter" and take the quiz. Star rating and the 30-day promise sit right under the buttons to lower risk.', 'Above-fold conversions'],
-    marquee: ['Quality proof strip', 'Six fast proof points (first harvest, stone-milled, lab-tested) explain the premium price before people even see it.', 'Price justification'],
-    featured: ['Best sellers with quick add', 'Products come right after the hero because most shoppers want to see what you sell first. Cultivar and size chips, live prices, Subscribe & Save, stock notes and a sold-out "Notify me" are all built in: these are native Shopify features, no paid apps.', 'Add-to-cart rate'],
-    cultivars: ['Meet the cultivars', 'The heart of a product-led brand: each cultivar gets its region, tasting notes, a flavour profile and "best for" so customers learn the differences and pick with confidence. It builds curiosity and trust, and encourages trying all three. Each card is a simple editable block in the theme editor.', 'Education + AOV'],
-    intro: ['Brand story (Our Why)', '"Good taste is a given." Once people have seen the products, sourcing and standards make the case: named cultivars, named regions, every harvest tasted. The numbers back up the quality claim.', 'Brand trust'],
-    cats: ['Shop by category', 'Three clear doors (Matcha, Accessories, Merch) match your Shop menu, so browsers who aren\'t ready to buy can find their own way in.', 'Navigation depth'],
-    kit: ['Ritual Kit bundle', '"Consider yourself spoiled." The single biggest lever for order value: one click adds a full setup, and the crossed-out price shows the $24 saving. It doubles as the go-to gift.', 'AOV +60–90%'],
-    ritual: ['How to Matcha teaser', 'Teaching removes the "I don\'t know how to make it" objection, and each step links to the tool it uses with a one-tap add. It leads into the full How to Matcha page and future video.', 'Objection handling'],
-    quiz: ['Cultivar quiz', '"Trust the eldest daughter." Three questions turn an overwhelmed first-timer into a confident buyer with one clear pick and an Add button. No email gate, so nothing slows them down.', 'New-visitor conversion'],
-    merch: ['Merch spotlight', 'The crewneck gets its own stage with live colour swatches, sizes and low-stock cues. It makes the brand feel like a lifestyle label, not just a tea shop.', 'Lifestyle positioning'],
-    reviews: ['Reviews', 'Social proof placed after the main offers and before the final push. Each review names the product it\'s about, which helps people decide. (Placeholder reviews, to swap for real ones.)', 'Trust'],
-    compare: ['Comparison table', 'Shows in seconds why this matcha costs more than café powder, and stops shoppers leaving to compare prices elsewhere.', 'Price objection'],
-    insta: ['Instagram feed', 'Real-life photos as proof, linked to your Instagram as requested. Each tile can become "Shop the look".', 'Social proof'],
-    journal: ['Journal (blog)', 'Your 3 launch posts, led by cultivars, regions and recipes. They build trust and SEO, and give your Flodesk emails something to link to. Posts are managed in Shopify\'s built-in blog, and this section always shows the latest 3. (Titles and photos are placeholders for your posts.)', 'SEO + education'],
-    join: ['Email signup (Flodesk)', '10% off the first order captures people who aren\'t ready today, so Flodesk can follow up and bring them back later.', 'List growth'],
-    faq: ['FAQ', 'Answers caffeine, grades, shipping, pickup and returns in one place, the last worries before checkout.', 'Fewer exits'],
-    footer: ['Footer', 'Contact, policies and payment badges. Everything a careful buyer checks before trusting a new brand.', 'Trust']
-  };
-  var list = $('[data-cro-list]');
-  var secs = $$('[data-cro]');
-  list.innerHTML = secs.map(function (s, i) {
-    var n = NOTES[s.getAttribute('data-cro')]; if (!n) return '';
-    s.setAttribute('data-cro-n', String(i + 1).padStart(2, '0') + ' · ' + n[0]);
-    return '<li data-go="' + i + '"><h4><span>' + String(i + 1).padStart(2, '0') + '</span>' + n[0] + '</h4><p>' + n[1] + '</p><span class="kpi">Goal: ' + n[2] + '</span></li>';
-  }).join('') + '<li><h4><span>+</span>Side cart</h4><p>The cart slides in instead of leaving the page. It has a free-shipping progress bar, smart add-ons that change with what\'s in the cart (and point to items that get people over $75), a ship-or-free-pickup choice, gift wrap, and Shop Pay / Apple Pay / Google Pay buttons. Every part is native to Shopify.</p><span class="kpi">Goal: AOV + checkout rate</span></li>' +
-    '<li><h4><span>+</span>Mobile</h4><p>A sticky "Add to cart" bar appears once the hero scrolls away, reviews swipe sideways, and every tap target is thumb-sized. Most matcha shoppers buy on their phone.</p><span class="kpi">Goal: Mobile conversion</span></li>';
-  var croPanel = $('[data-cro-panel]');
-  $('[data-cro-open]').addEventListener('click', function () { croPanel.classList.add('is-open'); croPanel.setAttribute('aria-hidden', 'false'); });
-  $('[data-cro-close]').addEventListener('click', function () { croPanel.classList.remove('is-open'); croPanel.setAttribute('aria-hidden', 'true'); });
-  $('[data-cro-labels]').addEventListener('change', function () { document.body.classList.toggle('show-cro', this.checked); });
-  list.addEventListener('click', function (e) {
-    var li = e.target.closest('[data-go]'); if (!li) return;
-    var s = secs[+li.getAttribute('data-go')];
-    if (window.innerWidth < 700) { croPanel.classList.remove('is-open'); }
-    window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
+  /* ---------- Reviews slider ---------- */
+  var revTrack = $('[data-reviews]');
+  function revStep(dir) {
+    var card = $('.review', revTrack); if (!card) return;
+    var gap = parseFloat(getComputedStyle(revTrack).columnGap) || 0;
+    var w = card.getBoundingClientRect().width + gap;
+    var max = revTrack.scrollWidth - revTrack.clientWidth - 2;
+    if (dir > 0 && revTrack.scrollLeft >= max) revTrack.scrollTo({ left: 0, behavior: 'smooth' });
+    else if (dir < 0 && revTrack.scrollLeft <= 2) revTrack.scrollTo({ left: max + 2, behavior: 'smooth' });
+    else revTrack.scrollBy({ left: dir * w, behavior: 'smooth' });
+  }
+  if (revTrack) {
+    $('[data-rev-prev]').addEventListener('click', function () { revStep(-1); });
+    $('[data-rev-next]').addEventListener('click', function () { revStep(1); });
+  }
+
+  /* ---------- FAQ accordion: smooth, one open at a time ---------- */
+  var faqs = $$('.faq__list details');
+  function faqAnimate(d, open) {
+    var body = $('.faq__a', d);
+    d.classList.toggle('is-open', open);
+    if (open) {
+      d.open = true;
+      body.style.height = '0px';
+      requestAnimationFrame(function () { body.style.height = body.scrollHeight + 'px'; });
+    } else {
+      body.style.height = body.scrollHeight + 'px';
+      requestAnimationFrame(function () { body.style.height = '0px'; });
+    }
+    clearTimeout(d._t);
+    d._t = setTimeout(function () {
+      if (open) body.style.height = 'auto'; else d.open = false;
+    }, 460);
+  }
+  faqs.forEach(function (d) {
+    var p = $('p', d);
+    var wrap = document.createElement('div'); wrap.className = 'faq__a';
+    d.insertBefore(wrap, p); wrap.appendChild(p);
+    if (d.open) d.classList.add('is-open'); else wrap.style.height = '0px';
+    $('summary', d).addEventListener('click', function (e) {
+      e.preventDefault();
+      var willOpen = !d.classList.contains('is-open');
+      faqs.forEach(function (o) { if (o !== d && o.classList.contains('is-open')) faqAnimate(o, false); });
+      faqAnimate(d, willOpen);
+    });
+  });
+  $$('[data-faq-open]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var d = faqs[+a.getAttribute('data-faq-open')];
+      if (d && !d.classList.contains('is-open')) $('summary', d).click();
+    });
   });
 
   document.addEventListener('keydown', function (e) {
@@ -491,7 +506,6 @@
     if (cartEl.classList.contains('is-open')) closeCart();
     if (!notify.hidden) notify.hidden = true;
     if (!mnav.hidden) closeMenu();
-    croPanel.classList.remove('is-open');
   });
 
   /* ---------- Motion (GSAP) ---------- */
@@ -502,7 +516,7 @@
   window.addEventListener('load', function () {
     if (!window.gsap || reduce) { counters(); return; }
     gsap.registerPlugin(ScrollTrigger);
-    gsap.from('.hero__title .line > span', { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: .09 });
+    gsap.from('.hero__title', { y: 40, opacity: 0, duration: 1.1, ease: 'expo.out' });
     gsap.from('.hero__copy .eyebrow, .hero__sub, .hero__ctas, .hero__proof', { y: 24, opacity: 0, duration: .9, ease: 'power3.out', stagger: .08, delay: .35 });
     gsap.from('.hero__img img', { scale: 1.15, duration: 1.8, ease: 'expo.out' });
     gsap.from('.hero__card', { y: 40, opacity: 0, duration: 1, ease: 'expo.out', delay: .7 });
