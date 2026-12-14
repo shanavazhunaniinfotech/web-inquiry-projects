@@ -121,8 +121,6 @@ $('.annc__loc').addEventListener('click', () => toast('🇺🇸 Shipping to the 
     if (p) { clearTimeout(timer); left -= Date.now() - t0; } else schedule(Math.max(left, 600));
   }
   dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
-  hero.addEventListener('mouseenter', () => pause(true));
-  hero.addEventListener('mouseleave', () => pause(false));
   document.addEventListener('visibilitychange', () => pause(document.hidden));
   let sx = null;
   hero.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
