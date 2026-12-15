@@ -36,8 +36,10 @@ async function signedInAs(request) {
 }
 
 async function isAdmin(request) {
-  const key = process.env.GALLERY_ADMIN_KEY;
-  if (key && request.headers.get('x-admin-key') === key) return true;
+  const sent = request.headers.get('x-admin-key');
+  for (const key of [process.env.GALLERY_ADMIN_KEY, process.env.GALLERY_BOT_KEY]) {
+    if (key && sent === key) return true;
+  }
   const who = await signedInAs(request);
   return Boolean(who && who.admin);
 }

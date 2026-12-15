@@ -124,7 +124,13 @@ export default async function middleware(request) {
     });
   }
 
-  const who = await readSession(request);
+  const isSubmissions = pathname.startsWith('/gallery/api/submissions') || pathname.startsWith('/api/gallery-submissions');
+  // The daily 9 AM job reads and clears the pending list with a key instead of signing in.
+  const sentKey = request.headers.get('x-admin-key');
+  const keyOk = isSubmissions && sentKey &&
+    [process.env.GALLERY_ADMIN_KEY, process.env.GALLERY_BOT_KEY].some(k => k && same(k, sentKey));
+
+  const who = keyOk ? { username: 'bot', name: 'Daily job', role: 'admin' } : await readSession(request);
   if (!who) return goToLogin(request, pathname);
 
   if (pathname === '/gallery/api/me') return json(who);
