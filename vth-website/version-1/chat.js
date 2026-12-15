@@ -47,7 +47,7 @@
     var all; try { all = JSON.parse(LS.getItem(ADMIN) || '[]'); } catch (e) { all = []; }
     var c = all.filter(function (x) { return x.id === st.id; })[0];
     if (!c) { c = { id: st.id, status: 'New', assignee: '', created: now(), source: 'Website chat' }; all.unshift(c); }
-    c.name = st.name || 'Visitor'; c.email = st.email; c.topic = st.topic || 'General'; c.priority = st.priority; c.updated = now();
+    c.name = st.name || 'Visitor'; c.email = st.email; c.topic = st.topic || 'General'; c.priority = st.priority; c.org = st.org || ''; c.mobile = st.mobile || ''; c.call = !!st.call; c.updated = now();
     c.msgs = st.msgs.filter(function (m) { return !m.chips; });
     LS.setItem(ADMIN, JSON.stringify(all));
   }
@@ -96,7 +96,7 @@
     log.appendChild(t); log.scrollTop = log.scrollHeight;
     setTimeout(function () { t.remove(); cb(); }, ms || 800);
   }
-  function ai(text, html) { typing(function () { push({ who: 'ai', text: text, html: !!html }); }); }
+  function ai(text, html, after) { typing(function () { push({ who: 'ai', text: text, html: !!html }); if (after) after(); }); }
 
   function greet() {
     if (st.msgs.length) return;
@@ -104,22 +104,29 @@
     push({ chips: (settings().topics || TOPICS).slice(0, 4).concat('Talk to a person') });
   }
   function useChips() { st.msgs.forEach(function (m) { if (m.chips) m.used = true; }); }
+  // handover asks, in order, for what the old contact form collected: name, email, organisation (optional),
+  // mobile (required for call requests, optional otherwise). The query type is the topic.
+  var PH = { name: 'Your name', email: 'you@example.com', org: 'Organisation (or tap Skip)', mobile: 'Mobile number', human: 'Add more detail for the team…' };
   function handover(reason) {
     if (st.step !== 'ai') return;
-    st.handed = true; useChips();
-    var go = function () {
-      if (st.name && st.email) return connected();
-      st.step = 'name'; save();
-      ai((reason || 'I’ll pass this to the team.') + ' Before I do, what’s your name?');
-      setPh('Your name');
-    };
-    go();
+    st.handed = true; useChips(); save();
+    nextAsk((reason || 'I’ll pass this to the team.') + ' ');
+  }
+  function nextAsk(pre) {
+    pre = pre || '';
+    var first = (st.name || '').split(' ')[0];
+    if (!st.name) { st.step = 'name'; save(); ai(pre + 'Before I do, what’s your name?'); }
+    else if (!st.email) { st.step = 'email'; save(); ai(pre + (pre ? '' : 'Nice to meet you, ' + first + '. ') + 'And your email, so we can reply if you leave the page?'); }
+    else if (!st.orgAsked) { st.step = 'org'; save(); ai(pre + 'Which organisation are you with? (optional)', false, function () { push({ chips: ['Skip'] }); }); }
+    else if (!st.mobile && (st.call || !st.mobAsked)) { st.step = 'mobile'; save(); ai(pre + (st.call ? 'What’s the best mobile number for the call?' : 'And a mobile number, in case it’s easier to call? (optional)'), false, st.call ? null : function () { push({ chips: ['Skip'] }); }); }
+    else return connected();
+    setPh(PH[st.step]);
   }
   function connected() {
     st.step = 'human'; save();
     var first = st.name.split(' ')[0];
     ai(ukOpen() ? 'Thanks, ' + first + '. A member of the team will reply here.' : 'Thanks, ' + first + '. We’re offline now; we’ll reply by email and here.');
-    setPh('Add more detail for the team…');
+    setPh(PH.human);
   }
   function answer(q) {
     if (PRIORITY.test(q) && !st.priority) { st.priority = true; save(); }
@@ -130,21 +137,51 @@
     ai(hit.a.replace(/\{base\}/g, base), true);
   }
   function pick(t) {
-    useChips(); push({ who: 'me', text: t });
+    useChips();
+    if (t === 'Skip' && (st.step === 'org' || st.step === 'mobile')) { push({ who: 'me', text: 'Skip' }); return skip(); }
+    push({ who: 'me', text: t });
     if (t === 'Talk to a person') { st.topic = st.topic || 'Talk to a person'; return handover('Of course.'); }
     st.topic = t; save(); answer(t);
   }
+  function skip() {
+    if (st.step === 'org') st.orgAsked = true;
+    if (st.step === 'mobile') st.mobAsked = true;
+    save(); nextAsk();
+  }
   function send(v) {
     if (!v) { inp.focus(); return; }
-    push({ who: 'me', text: v });
-    if (st.step === 'name') { st.name = v; st.step = 'email'; save(); ai('Nice to meet you, ' + v.split(' ')[0] + '. And your email, so we can reply if you leave the page?'); setPh('you@example.com'); return; }
+    useChips(); push({ who: 'me', text: v });
+    if (st.step === 'name') { st.name = v; save(); return nextAsk(); }
     if (st.step === 'email') {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { ai('That email doesn’t look quite right. Could you check it?'); return; }
-      st.email = v; save(); return connected();
+      st.email = v; save(); return nextAsk();
+    }
+    if (st.step === 'org') { if (/^skip$/i.test(v)) return skip(); st.org = v; st.orgAsked = true; save(); return nextAsk(); }
+    if (st.step === 'mobile') {
+      if (/^skip$/i.test(v) && !st.call) return skip();
+      if (!/^\+?[\d\s()-]{10,}$/.test(v) || v.replace(/\D/g, '').length < 10) { ai('That number doesn’t look quite right. Could you check it? For example 07700 900123.'); return; }
+      st.mobile = v; st.mobAsked = true; save(); return nextAsk();
     }
     if (st.step === 'human') { if (PRIORITY.test(v) && !st.priority) { st.priority = true; save(); render(); } return; }
     if (!st.topic) { st.topic = 'General'; }
     answer(v);
+  }
+  // "Book a call" and similar links open the chat with that request already made
+  var INTENTS = [
+    { k: /^book a demo call$/i, topic: 'Book a demo call', msg: 'I’d like to book a demo call', call: true },
+    { k: /^book a call$/i, topic: 'Book a call', msg: 'I’d like to book a call', call: true },
+    { k: /^request a call$/i, topic: 'Request a call', msg: 'I’d like to request a call', call: true },
+    { k: /^request certificate$/i, topic: 'Request certificate', msg: 'I’d like to request a certificate' },
+    { k: /^check my offset amount$/i, topic: 'Check my Offset amount', msg: 'I’d like to check my Offset amount' }
+  ];
+  function intentFor(txt) { return INTENTS.filter(function (x) { return x.k.test(txt); })[0]; }
+  function startIntent(it) {
+    open();
+    useChips(); push({ who: 'me', text: it.msg });
+    st.topic = it.topic; if (it.call) st.call = true; save();
+    if (st.step === 'human') { if (st.call && !st.mobile) { st.step = 'ai'; return nextAsk('Of course. '); } return ai('Got it, I’ve added that for the team. They’ll reply here.'); }
+    if (st.step !== 'ai') return nextAsk();
+    handover('Happy to help with that. I’ll pass it to the team.');
   }
   function setPh(p) { if (inp) inp.placeholder = p; }
 
@@ -154,7 +191,7 @@
     opener = fab;
     box.hidden = false; fab.setAttribute('aria-expanded', 'true'); fab.setAttribute('aria-label', 'Close chat'); fab.classList.add('is-open'); fab.classList.remove('has-new');
     lock(true); greet(); render();
-    if (st.step === 'name') setPh('Your name'); else if (st.step === 'email') setPh('you@example.com'); else if (st.step === 'human') setPh('Add more detail for the team…');
+    if (PH[st.step]) setPh(PH[st.step]);
     setTimeout(function () { inp.focus(); }, 30);
   }
   function close() {
@@ -186,16 +223,21 @@
     if (!a.hasAttribute('data-chat')) {
       var href = a.getAttribute('href') || '';
       var txt = (a.textContent || '').replace(/\s+/g, ' ').trim();
+      var it = /(^|\/)contact\/?(#.*)?$/.test(href) && intentFor(txt);
+      if (it) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault(); closeMenu(); startIntent(it); opener = a; return;
+      }
       if (!CONTACT_TEXT.test(txt) || /^(mailto|tel):/.test(href)) return;
       if (/^(contact us|get in touch|ask our team|let us know)$/i.test(txt) && !/(^|\/)contact\/?(#.*)?$/.test(href)) return;
     }
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
     e.preventDefault();
-    var burger = d.querySelector('#menu.is-open') && d.querySelector('[aria-controls="menu"][aria-expanded="true"], .nav [aria-label="Close menu"]'); if (burger) burger.click();
-    open();
+    closeMenu(); open();
     opener = a;
   });
 
+  function closeMenu() { var burger = d.querySelector('#menu.is-open') && d.querySelector('[aria-controls="menu"][aria-expanded="true"], .nav [aria-label="Close menu"]'); if (burger) burger.click(); }
   window.VTHChat = { open: open, close: close };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mount); else mount();
   if (/[?&]chat=1\b/.test(location.search)) setTimeout(open, 400);

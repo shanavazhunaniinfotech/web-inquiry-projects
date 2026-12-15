@@ -6,7 +6,7 @@
   var $ = function (s, r) { return (r || d).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || d).querySelectorAll(s)); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var K = { chats: 'vthAdminChats', seeded: 'vthAdminSeeded2', prompts: 'vthAdminPrompts', team: 'vthAdminTeam', settings: 'vthAdminSettings', session: 'vthAdminSession' };
+  var K = { chats: 'vthAdminChats', seeded: 'vthAdminSeeded3', prompts: 'vthAdminPrompts', team: 'vthAdminTeam', settings: 'vthAdminSettings', session: 'vthAdminSession' };
   var get = function (k, f) { try { var v = JSON.parse(LS.getItem(k)); return v == null ? f : v; } catch (e) { return f; } };
   var put = function (k, v) { LS.setItem(k, JSON.stringify(v)); };
   var ME = 'Sam Ahmed';
@@ -42,6 +42,8 @@
     seedChat('C1K', 'Nadia Hussain', 'nadia@littleacorns.co.uk', 'Certificates', 'Closed', 'Tom Reid', false, 96, [['me', 'How do parents verify my certificate?'], ['team', 'They can use the Verify page with your certificate code.']]),
     seedChat('C1L', 'Owen Price', 'owen.price@socialworkwales.gov.uk', 'Booking & venues', 'New', '', false, 0.5, [['me', 'Open session dates for January?'], ['ai', 'I’m not sure about that one. I’ll pass this to the team.']])
   ];
+  var EXTRA = { C1A: ['Bright Start Nursery', '07700 900123', true], C1B: ['Oakleigh Care', '07700 900456', false], C1C: ['Foster Care Plus', '', false], C1F: ['Hillview Home', '07700 900789', true], C1H: ['Leaving Care Hub', '', false], C1J: ['Carewell', '07700 900321', false], C1L: ['', '07700 900654', true] };
+  CHATS0.forEach(function (c) { var x = EXTRA[c.id] || ['', '', false]; c.org = x[0]; c.mobile = x[1]; c.call = x[2]; if (x[2] && c.id === 'C1A') c.topic = 'Book a call'; if (c.id === 'C1L') c.topic = 'Request a call'; });
   var LIVE_PROMPT = 'You are the {project_name} assistant on the {page_name} page. Help visitors with courses, booking, pricing and certificates for the {sector} sector.\n\nRules:\n- Answer in 2–3 short sentences, in plain UK English.\n- Only use facts from {knowledge_base}. Never invent prices or dates.\n- Link to the right page when it helps.\n- If you can’t answer, or the visitor asks for a person, say "I’ll pass this to the team" and start the handover.\n- If the message mentions safeguarding, abuse, harm or anything urgent, mark it Priority and hand over at once.\n- Support hours are {support_hours}. Out of hours, say we will reply by email and in the chat.';
   var HANDOVER_PROMPT = 'Summarise this chat for the {team_name} in 3 bullet points: what {visitor_name} wants, what the assistant already answered, and the next step. Mention the topic ({topic}) and say "PRIORITY" first if {priority} is true.\n\nChat:\n{transcript}';
   var PRIO_PROMPT = 'Read the visitor message: "{message}". Reply with one word, PRIORITY or NORMAL. Use PRIORITY for safeguarding, abuse, neglect, self-harm, risk to a child or adult, allegations, or anything the visitor calls urgent. When unsure, choose PRIORITY.';
@@ -59,7 +61,7 @@
 
   function chats() {
     var c = get(K.chats, []);
-    if (!LS.getItem(K.seeded)) { var have = c.map(function (x) { return x.id; }); c = c.concat(CHATS0.filter(function (x) { return have.indexOf(x.id) < 0; })); put(K.chats, c); LS.setItem(K.seeded, '1'); }
+    if (!LS.getItem(K.seeded)) { var seedIds = CHATS0.map(function (x) { return x.id; }); c = c.filter(function (x) { return seedIds.indexOf(x.id) < 0; }).concat(CHATS0); put(K.chats, c); LS.setItem(K.seeded, '1'); }
     return c.sort(function (a, b) { return (b.updated || b.created || '').localeCompare(a.updated || a.created || ''); });
   }
   var prompts = function () { var p = get(K.prompts, null); if (!p) { p = PROMPTS0; put(K.prompts, p); } return p; };
@@ -117,7 +119,7 @@
     if (!rows.length) return '<p class="adm-empty">No chats match these filters.</p>';
     return '<table class="atable"><thead><tr><th>Visitor</th><th>Topic</th><th>Status</th><th>Assigned</th><th>Updated</th></tr></thead><tbody>' + rows.map(function (x) {
       var last = (x.msgs || []).filter(function (m) { return m.who === 'me'; }).slice(-1)[0];
-      return '<tr data-open="#chats/' + esc(x.id) + '"><td><button type="button" class="rowlink" data-go="#chats/' + esc(x.id) + '">' + esc(x.name) + '</button>' + (x.priority ? ' <span class="tag tag--prio">Priority</span>' : '') + '<small>' + esc(last ? last.text.slice(0, 70) : '') + '</small></td>' +
+      return '<tr data-open="#chats/' + esc(x.id) + '"><td><button type="button" class="rowlink" data-go="#chats/' + esc(x.id) + '">' + esc(x.name) + '</button>' + (x.priority ? ' <span class="tag tag--prio">Priority</span>' : '') + (x.call ? ' <span class="tag tag--Waiting">Call</span>' : '') + (x.org ? '<small><b>' + esc(x.org) + '</b></small>' : '') + '<small>' + esc(last ? last.text.slice(0, 70) : '') + '</small></td>' +
         '<td data-l="Topic">' + esc(x.topic) + '</td><td data-l="Status"><span class="tag tag--' + esc(x.status) + '">' + esc(x.status) + '</span></td><td data-l="Assigned">' + esc(x.assignee || 'Unassigned') + '</td><td data-l="Updated">' + fmt(x.updated || x.created) + '</td></tr>';
     }).join('') + '</tbody></table>';
   }
@@ -128,7 +130,7 @@
     var q = cf.q.toLowerCase();
     var rows = all.filter(function (x) {
       return (cf.status === 'All' || (cf.status === 'Priority' ? x.priority : x.status === cf.status)) && (cf.topic === 'all' || x.topic === cf.topic) && (cf.who === 'all' || (cf.who === 'none' ? !x.assignee : x.assignee === cf.who)) &&
-        (!q || (x.name + ' ' + x.email + ' ' + x.topic + ' ' + (x.msgs || []).map(function (m) { return m.text; }).join(' ')).toLowerCase().indexOf(q) > -1);
+        (!q || (x.name + ' ' + x.email + ' ' + (x.org || '') + ' ' + (x.mobile || '') + ' ' + x.topic + ' ' + (x.msgs || []).map(function (m) { return m.text; }).join(' ')).toLowerCase().indexOf(q) > -1);
     });
     var pg = pager(rows.length, cf.page, 10, 'chat'); cf.page = Math.min(cf.page, Math.max(1, Math.ceil(rows.length / 10)));
     return '<div class="counts">' + ['All', 'New', 'Open', 'Waiting', 'Closed', 'Priority'].map(function (s) { return '<button type="button" class="count' + (s === 'Priority' ? ' count--prio' : '') + (cf.status === s ? ' is-on' : '') + '" data-cst="' + s + '" aria-pressed="' + (cf.status === s) + '"><b>' + cnt(s) + '</b><span>' + (s === 'All' ? 'All chats' : s) + '</span></button>'; }).join('') + '</div>' +
@@ -143,7 +145,7 @@
     var lab = { me: x.name, ai: 'VTH Assistant (AI)', team: '', sys: '' };
     return '<button type="button" class="back" data-go="#chats">‹ All live chats</button><div class="split">' +
       '<section class="adm-card"><div class="adm-card__h"><h2>' + esc(x.name) + '</h2>' + (x.priority ? '<span class="tag tag--prio">Priority</span>' : '') + '</div>' +
-      '<dl class="dl"><dt>Email</dt><dd>' + esc(x.email || '—') + '</dd><dt>Topic</dt><dd>' + esc(x.topic) + '</dd><dt>Source</dt><dd>' + esc(x.source || 'Website chat') + '</dd><dt>Started</dt><dd>' + fmt(x.created) + '</dd></dl>' +
+      '<dl class="dl"><dt>Email</dt><dd>' + esc(x.email || '—') + '</dd><dt>Mobile</dt><dd>' + esc(x.mobile || '—') + '</dd><dt>Organisation</dt><dd>' + esc(x.org || '—') + '</dd><dt>Query type</dt><dd>' + esc(x.topic) + (x.call ? ' <span class="tag tag--Waiting">Call request</span>' : '') + '</dd><dt>Source</dt><dd>' + esc(x.source || 'Website chat') + '</dd><dt>Started</dt><dd>' + fmt(x.created) + '</dd></dl>' +
       '<div class="row2"><div class="fld"><label class="lbl" for="cdS">Status</label><select class="sel" id="cdS">' + STATUSES.map(function (s) { return opt(s, x.status); }).join('') + '</select></div>' +
       '<div class="fld"><label class="lbl" for="cdA">Assign to</label><select class="sel" id="cdA">' + opt('', x.assignee || '', 'Unassigned') + team().filter(function (m) { return m.chats; }).map(function (m) { return opt(m.name, x.assignee, m.name + ' · ' + m.role); }).join('') + '</select></div></div>' +
       '<label class="adm-chk"><label><input type="checkbox" id="cdP"' + (x.priority ? ' checked' : '') + '> Priority</label></label></section>' +
