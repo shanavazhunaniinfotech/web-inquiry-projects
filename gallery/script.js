@@ -329,15 +329,13 @@
       })
       .catch(function () {});
   }
-  // Who is signed in; admins can open the review list.
+  // Who is signed in (not shown on the page); admins can open the review list.
   var me = null;
   fetch('api/me/', { credentials: 'same-origin', cache: 'no-store' })
     .then(function (r) { if (r.status === 401) { location.replace('login/'); return null; } return r.ok ? r.json() : null; })
     .then(function (d) {
       if (!d) return;
       me = d;
-      $('me-name').textContent = d.name + (d.role === 'admin' ? ' · Admin' : '');
-      $('me').hidden = false;
       if (d.role === 'admin') { $('pend').classList.add('can'); $('pend').title = 'See the links waiting for review'; }
     })
     .catch(function () {});
