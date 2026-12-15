@@ -28,10 +28,14 @@
   window.addEventListener('resize', function () { SW = setWidth(); }, { passive: true });
 
   var bar = document.querySelector('[data-rail-progress]');
+  var moving = false, moveTimer = null;
+  function progress() { if (bar) bar.style.setProperty('--rp', ((track.scrollLeft % SW) / SW * 455).toFixed(1) + '%'); }
   function wrap() {
-    if (track.scrollLeft >= SW) track.scrollLeft -= SW;
-    else if (track.scrollLeft < 0) track.scrollLeft += SW;
-    if (bar) bar.style.setProperty('--rp', ((track.scrollLeft % SW) / SW * 455).toFixed(1) + '%');
+    if (!moving) {
+      if (track.scrollLeft >= SW) track.scrollLeft -= SW;
+      else if (track.scrollLeft < 0) track.scrollLeft += SW;
+    }
+    progress();
   }
   track.addEventListener('scroll', wrap, { passive: true });
 
@@ -40,9 +44,12 @@
     btn.addEventListener('click', function (e) {
       e.stopImmediatePropagation(); e.preventDefault();
       var dir = +btn.dataset.dir, step = track.children[1].offsetLeft - track.children[0].offsetLeft;
-      if (dir < 0 && track.scrollLeft < step) track.scrollLeft += SW;
-      if (dir > 0 && track.scrollLeft > SW - step) track.scrollLeft -= SW;
-      track.scrollBy({ left: dir * step, behavior: reduce ? 'auto' : 'smooth' });
+      moving = true; clearTimeout(moveTimer);
+      if (dir < 0 && track.scrollLeft < step + 2) track.scrollLeft += SW;
+      if (dir > 0 && track.scrollLeft > SW - step - 2) track.scrollLeft -= SW;
+      var to = Math.round(track.scrollLeft / step) * step + dir * step;
+      track.scrollTo({ left: to, behavior: reduce ? 'auto' : 'smooth' });
+      moveTimer = setTimeout(function () { moving = false; wrap(); }, reduce ? 0 : 700);
     }, true);
   });
 })();
@@ -150,4 +157,82 @@
   if (img.complete) place(); else img.addEventListener('load', place);
   window.addEventListener('resize', place, { passive: true });
   if (window.ResizeObserver) new ResizeObserver(place).observe(media);
+})();
+
+/* =========================================================
+   Other sliders (reviews and similar): arrows move one card at a time,
+   smoothly, and switch off only at the first and last card.
+   ========================================================= */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-scroll]');
+    if (!btn || btn.dataset.scroll === '#concern-track') return;
+    var track = document.querySelector(btn.dataset.scroll);
+    if (!track || track.children.length < 2) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    var dir = +btn.dataset.dir;
+    var step = track.children[1].offsetLeft - track.children[0].offsetLeft;
+    var max = track.scrollWidth - track.clientWidth;
+    var to = Math.max(0, Math.min(max, Math.round(track.scrollLeft / step) * step + dir * step));
+    track.scrollTo({ left: to, behavior: reduce ? 'auto' : 'smooth' });
+  }, true);
+  /* arrows switch off only at the very start or end of their slider */
+  function states(track) {
+    var max = track.scrollWidth - track.clientWidth;
+    document.querySelectorAll('[data-scroll="#' + track.id + '"]').forEach(function (b) {
+      var off = max <= 4 || (+b.dataset.dir < 0 ? track.scrollLeft <= 4 : track.scrollLeft >= max - 4);
+      b.disabled = off; b.setAttribute('aria-disabled', String(off));
+    });
+  }
+  function setup() {
+    var seen = {};
+    document.querySelectorAll('[data-scroll]').forEach(function (b) {
+      var id = b.dataset.scroll; if (id === '#concern-track' || seen[id]) return; seen[id] = 1;
+      var track = document.querySelector(id); if (!track || track._arrows) return; track._arrows = 1;
+      var raf = 0;
+      track.addEventListener('scroll', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { states(track); }); }, { passive: true });
+      window.addEventListener('resize', function () { states(track); }, { passive: true });
+      if (window.MutationObserver) new MutationObserver(function () { states(track); }).observe(track, { childList: true });
+      states(track);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
+  window.addEventListener('load', setup);
+})();
+
+/* =========================================================
+   FAQ lists (any page): only one answer open at a time,
+   with a smooth open and close. Runs before the older handlers.
+   ========================================================= */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EASE = 'cubic-bezier(.2,.7,.1,1)', MS = 360;
+  function group(d) { return d.parentElement ? Array.prototype.filter.call(d.parentElement.children, function (x) { return x.tagName === 'DETAILS' && x !== d; }) : []; }
+  function animate(d, open) {
+    var s = d.querySelector('summary');
+    if (d._anim) d._anim.cancel();
+    if (reduce || !d.animate) { d.open = open; return; }
+    var start = d.offsetHeight, end;
+    d.style.overflow = 'hidden';
+    if (open) { d.open = true; end = d.offsetHeight; }
+    else { end = s.offsetHeight + (d.offsetHeight - d.clientHeight); d.classList.add('is-closing'); }
+    var a = d._anim = d.animate({ height: [start + 'px', end + 'px'] }, { duration: MS, easing: EASE });
+    a.onfinish = function () { if (!open) d.open = false; d.classList.remove('is-closing'); d.style.overflow = ''; d._anim = null; };
+    a.oncancel = function () { d.classList.remove('is-closing'); d.style.overflow = ''; d._anim = null; };
+  }
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest && e.target.closest('summary');
+    if (!s) return;
+    var d = s.parentElement;
+    if (!d || d.tagName !== 'DETAILS' || !d.closest('[class*="faq"]')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var opening = !d.open || d.classList.contains('is-closing');
+    if (opening) group(d).forEach(function (x) { if (x.open && !x.classList.contains('is-closing')) animate(x, false); });
+    animate(d, opening);
+  }, true);
+  /* start with at most one answer open */
+  document.querySelectorAll('[class*="faq"] details[open]').forEach(function (d) { group(d).forEach(function (x) { if (x.open) x.open = false; }); });
 })();

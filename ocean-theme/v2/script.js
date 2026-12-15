@@ -48,7 +48,7 @@
     lastFocus = document.activeElement; openLayer = el; el.hidden = false;
     if (el.classList.contains('drawer') && overlay) { overlay.hidden = false; requestAnimationFrame(function () { overlay.classList.add('is-visible'); el.classList.add('is-open'); }); }
     document.body.classList.add('lock');
-    setTimeout(function () { var f = focusSel ? $(focusSel, el) : $('button, a, input', el); if (f) f.focus(); }, 60);
+    setTimeout(function () { var f = focusSel ? $(focusSel, el) : $('button, a, input', el); if (f) f.focus({ preventScroll: true }); }, 60);
   }
   function closeAll(silent) {
     if (!openLayer) return;
@@ -99,8 +99,8 @@
           store.set('ocean-currency', currency); applyCountry(o); refreshAll();
           toast('Prices now shown in ' + currency.code);
         } else if (o.dataset.lang) {
-          $$('[data-current-lang]').forEach(function (s) { s.textContent = o.dataset.lang; });
-          toast('Language: ' + o.dataset.lang + ' (demo)');
+          if (window.LagoonI18n) window.LagoonI18n.set(o.dataset.lang);
+          else $$('[data-current-lang]').forEach(function (s) { s.textContent = o.dataset.lang; });
         }
         closeDropdowns(); t.focus();
       });
@@ -269,7 +269,7 @@
         return '<button type="button" class="cswatch' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-card-metal="' + m + '" style="--sw:' + D.METALS[m].hex + '" aria-label="' + D.METALS[m].label + '" title="' + D.METALS[m].label + '"></button>';
       }).join('') + '</div><span class="card__metal-name" data-card-metal-name>' + D.METALS[sel.metal].label.replace('14k ', '') + '</span></div>';
     } else if (p.metals.length === 1) {
-      h += '<div class="card__opt"><span class="card__swatches"><i style="--sw:' + D.METALS[p.metals[0]].hex + '"></i></span><span class="card__metal-name">' + D.METALS[p.metals[0]].label.replace('14k ', '') + '</span></div>';
+      h += '<div class="card__opt"><span class="card__swatches card__swatches--pick"><span class="cswatch cswatch--single is-on" style="--sw:' + D.METALS[p.metals[0]].hex + '" title="' + D.METALS[p.metals[0]].label + '"></span></span><span class="card__metal-name">' + D.METALS[p.metals[0]].label.replace('14k ', '') + '</span></div>';
     }
     if (p.sizes.length > 1 || (p.sizes.length === 1 && !p.giftWrap)) {
       var lab = p.giftCard ? 'Amount' : 'Size';
@@ -743,8 +743,13 @@
       labelDots();
       schedule();
     };
-    var labelDots = function () { dots.forEach(function (d, i) { d.setAttribute('aria-label', d.dataset.label + (i === si ? (paused ? ', paused. Press to play' : ', playing. Press to pause') : '')); }); };
-    dots.forEach(function (d, i) { on(d, 'click', function () { if (i === si) setPaused(!paused); else goSlide(i); }); });
+    var labelDots = function () { dots.forEach(function (d, i) { d.setAttribute('aria-label', d.dataset.label + (i === si ? ', current slide' : '')); }); };
+    /* every number button simply goes to its slide; the slideshow pauses while the pointer is over the banner */
+    dots.forEach(function (d, i) { on(d, 'click', function () { if (i !== si) goSlide(i); }); });
+    if (!reduceMotion && window.matchMedia('(hover: hover)').matches) {
+      on(hero, 'mouseenter', function () { setPaused(true); });
+      on(hero, 'mouseleave', function () { setPaused(false); });
+    }
     var setPaused = function (v) { paused = v; hero.classList.toggle('is-paused', v); labelDots(); schedule(); };
     setPaused(paused);
     var x0 = null;
