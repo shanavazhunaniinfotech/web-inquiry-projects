@@ -365,7 +365,7 @@
       + (o.filters || []).map((f, i) => `<select class="select" data-fi="${i}" aria-label="${f.l}"><option value="">${f.l}: all</option>${(f.opts || uniq(f.k)).map(v => Array.isArray(v) ? `<option value="${esc(v[0])}">${esc(v[1])}</option>` : `<option>${esc(v)}</option>`).join('')}</select>`).join('')
       + `<button type="button" class="adm-clear" data-clear hidden>Clear filters</button>${o.extra || ''}`
       + (o.exp === false ? '' : `<button type="button" class="btn btn-ghost" data-export><i class="ph-bold ph-download-simple"></i>Export</button>`) + '</div>';
-    h += `<div class="card adm-list-card"><div class="tbl-wrap"><table class="tbl" ${o.minw ? `style="min-width:${o.minw}px"` : ''}><thead><tr>${o.cols.map(c => `<th class="${c.cls || ''}">${c.h}</th>`).join('')}</tr></thead><tbody data-paginate="${o.per || 10}" data-noun="${o.noun}" data-pg-search="#${o.id}-q"></tbody></table></div><div class="adm-empty" hidden><i class="ph-duotone ph-magnifying-glass"></i>Nothing matches. Try clearing the filters.</div></div>`;
+    h += `<div class="card adm-list-card"><div class="tbl-wrap"><table class="tbl" ${o.minw ? `style="min-width:${o.minw}px"` : ''}><thead><tr>${o.cols.map(c => `<th class="${c.cls || ''}">${c.h}</th>`).join('')}</tr></thead><tbody data-paginate="${o.per || 10}" data-noun="${o.noun}" data-pg-noempty data-pg-search="#${o.id}-q"></tbody></table></div><div class="adm-empty" hidden><i class="ph-duotone ph-magnifying-glass"></i>Nothing matches. Try clearing the filters.</div></div>`;
     el.innerHTML = h;
     const tb = $('tbody', el), empty = $('.adm-empty', el);
     const rowHtml = r => o.cols.map(c => `<td class="${c.cls || ''}">${c.f(r)}</td>`).join('');

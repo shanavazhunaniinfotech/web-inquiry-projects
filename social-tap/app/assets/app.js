@@ -321,6 +321,9 @@
       const pg = document.createElement('div');
       pg.className = 'pager' + (list.hasAttribute('data-pg-compact') ? ' pager--compact' : '');
       host.after(pg);
+      // nothing matches a search or filter: say so instead of leaving a blank space (QA round 1)
+      const none = list.hasAttribute('data-pg-noempty') ? null : document.createElement('p');
+      if (none) { none.className = 'pg-empty'; none.hidden = true; none.innerHTML = `<i class="ph-duotone ph-magnifying-glass"></i>No ${noun} found. Try another word or clear the filters.`; pg.before(none); }
       let page = 1, busy = false, sig = '';
       const sigOf = () => items().map(el => ok(el) ? 1 : 0).join('');
       const ok = el => !el.hidden && el.style.display !== 'none' && !el.classList.contains('pg-nomatch') && !el.classList.contains('f-off');
@@ -337,6 +340,7 @@
         vis.forEach((el, i) => el.classList.toggle('pg-off', i < (page - 1) * per || i >= page * per));
         const from = total ? (page - 1) * per + 1 : 0, to = Math.min(total, page * per);
         pg.hidden = !total;
+        if (none) none.hidden = !!total || !all.length;
         pg.innerHTML = `<p class="pager-info">Showing <b>${from}–${to}</b> of <b>${total}</b> ${noun}</p>` + (pages > 1 ?
           `<nav class="pager-nav" aria-label="Pages"><button type="button" class="pg-btn pg-prev" ${page === 1 ? 'disabled' : ''} aria-label="Previous page"><i class="ph-bold ph-caret-left"></i><span>Previous</span></button><span class="pg-nums">` +
           nums(pages, page).map(n => n === '…' ? '<span class="pg-gap">…</span>' : `<button type="button" class="pg-num${n === page ? ' is-on' : ''}" ${n === page ? 'aria-current="page"' : ''} data-p="${n}" aria-label="Page ${n}">${n}</button>`).join('') +

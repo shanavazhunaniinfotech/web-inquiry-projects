@@ -128,7 +128,7 @@
         <button class="tab" data-tab="campaign">Campaigns</button>
         <button class="tab" data-tab="direct">Direct</button>
       </div>
-      <div class="ms-convs" data-paginate="8" data-noun="conversations" data-pg-compact>
+      <div class="ms-convs" data-paginate="8" data-noun="conversations" data-pg-search="#ms-search" data-pg-compact>
         <div class="conv is-on" data-cat="unread campaign" data-id="sarah" data-rel="conn camp">
           <span class="ms-online"><img class="av" src="../../../img/ds-sarah.jpg" alt=""></span>
           <div class="li-main"><b>Sarah M.</b><small class="ms-camp">Discover Our New Menu</small><small>Sounds great! I'll film the reel this week.</small></div>
@@ -362,11 +362,7 @@
     $('#t-msgs').scrollTop = 1e6;
   }
   document.querySelectorAll('.conv').forEach(c => c.addEventListener('click', () => render(c.dataset.id)));
-  // conversation search
-  $('#ms-search').addEventListener('input', e => {
-    const q = e.target.value.trim().toLowerCase();
-    document.querySelectorAll('.ms-convs .conv').forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none'; });
-  });
+  // conversation search: the shared pager does it (data-pg-search), so the page count resets too
   // who you're talking to: all / connections / people you have campaigns with (Neil, 15 Dec)
   $('#ms-rel').addEventListener('change', e => {
     const v = e.target.value;

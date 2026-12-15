@@ -193,7 +193,7 @@
     </div>
   </section>
 
-  <section class="lb-grid" id="lb-grid">
+  <section class="lb-grid" id="lb-grid" data-paginate="9" data-noun="items" data-pg-noempty>
     <article class="card lb-item" data-cat="creator" data-type="video" data-st="pending">
       <div class="thumb"><img src="../../../img/feed6.jpg" alt=""><span class="lb-type-ic"><i class="ph-bold ph-play-circle"></i>Video</span><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:58</span></div>
       <h3>Menu Launch Reel</h3>
@@ -250,13 +250,10 @@
       <div class="lb-st"><span class="badge b-blue">Published</span></div>
       <div class="lb-acts"><button class="btn btn-sm btn-ghost" data-preview><i class="ph-bold ph-eye"></i>View</button><button class="btn btn-sm btn-ghost" data-toast="Downloading Shopfront Photo (4.2 MB)"><i class="ph-bold ph-download-simple"></i>Download</button><button class="dots" aria-label="More options" data-toast="More options: rename, move, share"><i class="ph-bold ph-dots-three"></i></button></div>
     </article>
-    <div class="lb-empty" id="lb-empty" hidden><i class="ph-duotone ph-magnifying-glass" style="font-size:34px;color:var(--pink)"></i><p class="mt-8">No content matches these filters.</p></div>
   </section>
+    <div class="lb-empty" id="lb-empty" hidden><i class="ph-duotone ph-magnifying-glass" style="font-size:34px;color:var(--pink)"></i><p class="mt-8">No content found. Try another word or clear the filters.</p></div>
 
-  <div class="row-between wrap">
-    <p class="muted small">Showing <b class="strong" id="lb-count">8</b> of 124 items</p>
-    <button class="btn btn-ghost btn-sm" data-toast="Loaded more content">Load more</button>
-  </div>
+
 
 </main>
 
@@ -319,6 +316,23 @@
 
   // combined filtering: tab + type chip + search + selects
   let tab = 'all', type = 'all', onlyPending = false;
+  // more sample items so the library has real pages ("Load more" replaced by numbered pages, QA round 1)
+  (function addSamples() {
+    const g = $('#lb-grid'), base = $$('.lb-item', g);
+    const more = [['Latte Art Close-up', 'Chloe B.', 'ds-chloe.jpg', 'feed1.jpg'], ['Weekend Brunch Reel', 'Amy L.', 'ds-amy.jpg', 'feed2.jpg'], ['Barista Behind the Scenes', 'Daniel O.', 'ds-daniel.jpg', 'feed3.jpg'],
+      ['Pastry Counter Carousel', 'Aisha K.', 'ds-aisha.jpg', 'feed4.jpg'], ['Morning Rush Story', 'Matt P.', 'ds-matt.jpg', 'feed5.jpg'], ['Cold Brew Launch', 'James T.', 'ds-james-t.jpg', 'feed7.jpg'],
+      ['Pumpkin Spice Teaser', 'Sarah M.', 'ds-sarah.jpg', 'feed8.jpg'], ['Loyalty Card Promo', 'James R.', 'ds-james-r.jpg', 'feed1.jpg'], ['Team Christmas Photo', 'Chloe B.', 'ds-chloe.jpg', 'feed3.jpg'],
+      ['Oat Milk Explainer', 'Amy L.', 'ds-amy.jpg', 'feed6.jpg'], ['New Year Menu Tease', 'Aisha K.', 'ds-aisha.jpg', 'feed2.jpg'], ['Customer Review Clip', 'Matt P.', 'ds-matt.jpg', 'feed4.jpg'],
+      ['Bean Origin Story', 'Daniel O.', 'ds-daniel.jpg', 'feed5.jpg'], ['Hot Chocolate Reel', 'Sarah M.', 'ds-sarah.jpg', 'feed7.jpg']];
+    more.forEach((m, i) => {
+      const c = base[i % base.length].cloneNode(true);
+      c.querySelector('h3').textContent = m[0];
+      const t = c.querySelector('.thumb > img'); if (t) t.src = '../../../img/' + m[3];
+      const who = c.querySelector('.lb-info span'), im = who && who.querySelector('img');
+      if (im && !/My upload/.test(who.textContent)) { im.src = '../../../img/' + m[2]; who.lastChild.textContent = m[1]; }
+      g.appendChild(c);
+    });
+  })();
   const items = $$('#lb-grid .lb-item');
   function apply() {
     const q = $('#lb-q').value.trim().toLowerCase(), camp = $('#lb-camp').value, who = $('#lb-who').value, st = $('#lb-st').value;
@@ -330,7 +344,7 @@
         && (!st || el.dataset.st === st) && (!onlyPending || el.dataset.st === 'pending');
       el.hidden = !ok; if (ok) n++;
     });
-    $('#lb-empty').hidden = n > 0; $('#lb-count').textContent = n;
+    $('#lb-empty').hidden = n > 0;
   }
   $$('[data-tabs="lib"] [data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; onlyPending = false; apply(); }));
   $$('#lb-types .chip').forEach(c => c.addEventListener('click', () => { type = c.dataset.type; apply(); }));
