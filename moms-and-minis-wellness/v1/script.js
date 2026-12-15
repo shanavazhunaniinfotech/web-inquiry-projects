@@ -81,7 +81,7 @@
 
   /* ---------- Care plan drawer (side cart) ---------- */
   var CATALOG = {
-    newborn:   { name: 'Newborn Care Experience', note: 'Birth – 2 months · 5 home visits', price: 995, type: 'one', img: '../img/emily-newborn.webp' },
+    newborn:   { name: 'Newborn Care Experience', note: 'Birth – 2 months · 5 home visits', price: 1499, type: 'one', img: '../img/emily-newborn.webp' },
     firstyear: { name: 'First Year Experience', note: 'Birth – 12 months · pricing confirmed on call', price: null, type: 'one', img: '../img/family-1.webp' },
     care:      { name: 'The Care Plan', note: 'Texting + member pricing', base: 49, cap: 0, type: 'mem', img: '../img/svc-2.webp' },
     concierge: { name: 'The Concierge Plan', note: 'Texting + 2 telehealth / mo', base: 150, cap: 299, type: 'mem', img: '../img/emily-portrait.webp' },
@@ -142,7 +142,7 @@
     if (cart.indexOf('care') > -1) ups.push(['concierge', 'Upgrade to Concierge', '+' + money(itemPrice('concierge') - itemPrice('care')) + '/mo · 2 telehealth visits included']);
     if (cart.indexOf('concierge') > -1) ups.push(['signature', 'Upgrade to Signature', '+' + money(itemPrice('signature') - itemPrice('concierge')) + '/mo · 2 home visits + testing']);
     if (!hasMem) ups.push(['care', 'The Care Plan', '$49/mo · text Emily anytime in business hours']);
-    if (!hasBaby) ups.push(['newborn', 'Newborn Care Experience', '$995 · expecting? start from day one']);
+    if (!hasBaby) ups.push(['newborn', 'Newborn Care Experience', '$1,499 · expecting? start from day one']);
     if (cart.indexOf('newborn') > -1) ups.push(['firstyear', 'Upgrade to First Year', 'Keep the same care through month 12']);
     ['coaching', 'sports', 'wellvisit'].forEach(function (k) {
       if (cart.indexOf(k) < 0) ups.push([k, CATALOG[k].name, money(CATALOG[k].price) + ' · ' + CATALOG[k].note]);
