@@ -120,7 +120,7 @@
     if (!rows.length) return '<p class="adm-empty">No chats match these filters.</p>';
     return '<table class="atable"><thead><tr><th>Visitor</th><th>Topic</th><th>Status</th><th>Assigned</th><th>Updated</th></tr></thead><tbody>' + rows.map(function (x) {
       var last = (x.msgs || []).filter(function (m) { return m.who === 'me' && !m.field && !/^skip$/i.test(m.text); }).slice(-1)[0];
-      return '<tr data-open="#chats/' + esc(x.id) + '"><td><button type="button" class="rowlink" data-go="#chats/' + esc(x.id) + '">' + esc(x.name) + '</button>' + (x.priority ? ' <span class="tag tag--prio">Priority</span>' : '') + (x.call ? ' <span class="tag tag--Waiting">Call</span>' : '') + (x.org ? '<small><b>' + esc(x.org) + '</b></small>' : '') + '<small>' + esc(last ? last.text.slice(0, 70) : '') + '</small></td>' +
+      return '<tr data-open="#chats/' + esc(x.id) + '"><td><button type="button" class="rowlink" data-go="#chats/' + esc(x.id) + '">' + esc(x.name) + '</button>' + (x.priority ? ' <span class="tag tag--prio">Priority</span>' : '') + (x.call ? ' <span class="tag tag--Waiting">Call</span>' : '') + ' <span class="tag tag--user">' + esc(x.userType || 'Visitor') + '</span>' + (x.org ? '<small><b>' + esc(x.org) + '</b></small>' : '') + '<small>' + esc(last ? last.text.slice(0, 70) : '') + '</small></td>' +
         '<td data-l="Topic">' + esc(x.topic) + '</td><td data-l="Status"><span class="tag tag--' + esc(x.status) + '">' + esc(x.status) + '</span></td><td data-l="Assigned">' + esc(x.assignee || 'Unassigned') + '</td><td data-l="Updated">' + fmt(x.updated || x.created) + '</td></tr>';
     }).join('') + '</tbody></table>';
   }
@@ -131,7 +131,7 @@
     var q = cf.q.toLowerCase();
     var rows = all.filter(function (x) {
       return (cf.status === 'All' || (cf.status === 'Priority' ? x.priority : x.status === cf.status)) && (cf.topic === 'all' || x.topic === cf.topic) && (cf.who === 'all' || (cf.who === 'none' ? !x.assignee : x.assignee === cf.who)) &&
-        (!q || (x.name + ' ' + x.email + ' ' + (x.org || '') + ' ' + (x.mobile || '') + ' ' + x.topic + ' ' + (x.msgs || []).map(function (m) { return m.text; }).join(' ')).toLowerCase().indexOf(q) > -1);
+        (!q || (x.name + ' ' + (x.userType || 'Visitor') + ' ' + x.email + ' ' + (x.org || '') + ' ' + (x.mobile || '') + ' ' + x.topic + ' ' + (x.msgs || []).map(function (m) { return m.text; }).join(' ')).toLowerCase().indexOf(q) > -1);
     });
     var pg = pager(rows.length, cf.page, 10, 'chat'); cf.page = Math.min(cf.page, Math.max(1, Math.ceil(rows.length / 10)));
     return '<div class="counts">' + ['All', 'New', 'Open', 'Waiting', 'Closed', 'Priority'].map(function (s) { return '<button type="button" class="count' + (s === 'Priority' ? ' count--prio' : '') + (cf.status === s ? ' is-on' : '') + '" data-cst="' + s + '" aria-pressed="' + (cf.status === s) + '"><b>' + cnt(s) + '</b><span>' + (s === 'All' ? 'All chats' : s) + '</span></button>'; }).join('') + '</div>' +
@@ -146,7 +146,7 @@
     var lab = { me: x.name, ai: 'VTH Assistant (AI)', team: '', sys: '' };
     return '<button type="button" class="back" data-go="#chats">‹ All live chats</button><div class="split">' +
       '<section class="adm-card"><div class="adm-card__h"><h2>' + esc(x.name) + '</h2>' + (x.priority ? '<span class="tag tag--prio">Priority</span>' : '') + '</div>' +
-      '<dl class="dl"><dt>Email</dt><dd>' + esc(x.email || '—') + '</dd><dt>Mobile</dt><dd>' + esc(x.mobile || '—') + '</dd><dt>Organisation</dt><dd>' + esc(x.org || '—') + '</dd><dt>Query type</dt><dd>' + esc(x.topic) + (x.call ? ' <span class="tag tag--Waiting">Call request</span>' : '') + '</dd><dt>Source</dt><dd>' + esc(x.source || 'Website chat') + '</dd><dt>Started</dt><dd>' + fmt(x.created) + '</dd></dl>' +
+      '<dl class="dl"><dt>User type</dt><dd><span class="tag tag--user">' + esc(x.userType || 'Visitor') + '</span>' + (x.userType && x.userType !== 'Visitor' ? ' <small>signed in</small>' : '') + '</dd><dt>Email</dt><dd>' + esc(x.email || '—') + '</dd><dt>Mobile</dt><dd>' + esc(x.mobile || '—') + '</dd><dt>Organisation</dt><dd>' + esc(x.org || '—') + '</dd><dt>Query type</dt><dd>' + esc(x.topic) + (x.call ? ' <span class="tag tag--Waiting">Call request</span>' : '') + '</dd><dt>Source</dt><dd>' + esc(x.source || 'Website chat') + '</dd><dt>Started</dt><dd>' + fmt(x.created) + '</dd></dl>' +
       '<div class="row2"><div class="fld"><label class="lbl" for="cdS">Status</label><select class="sel" id="cdS">' + STATUSES.map(function (s) { return opt(s, x.status); }).join('') + '</select></div>' +
       '<div class="fld"><label class="lbl" for="cdA">Assign to</label><select class="sel" id="cdA">' + opt('', x.assignee || '', 'Unassigned') + team().filter(function (m) { return m.chats; }).map(function (m) { return opt(m.name, x.assignee, m.name + ' · ' + m.role); }).join('') + '</select></div></div>' +
       '<label class="adm-chk"><label><input type="checkbox" id="cdP"' + (x.priority ? ' checked' : '') + '> Priority</label></label></section>' +
@@ -169,7 +169,7 @@
     var q = pf.q.toLowerCase();
     var rows = all.filter(function (p) { return (pf.feature === 'all' || p.feature === pf.feature) && (pf.status === 'all' || p.status === pf.status) && (!q || (p.name + ' ' + p.feature + ' ' + p.versions[p.versions.length - 1].text).toLowerCase().indexOf(q) > -1); });
     var pg = pager(rows.length, pf.page, 10, 'prompt');
-    return '<section class="adm-card"><div class="adm-card__h"><h2>AI prompts used on the site</h2><button type="button" class="btn btn--primary btn--sm" data-act="padd">Add prompt</button></div>' +
+    return '<section class="adm-card"><div class="adm-card__h"><h2>AI prompts used on the site</h2></div><p style="margin:0 0 14px;color:var(--muted)">Prompts are built into the site. You can edit (each save is a new version), duplicate, hide or show, and restore past versions.</p>' +
       '<div class="tools"><label class="sr-only" for="pq">Search prompts</label><input class="inp" id="pq" type="search" placeholder="Search prompts" value="' + esc(pf.q) + '">' +
       '<label class="sr-only" for="pfe">Feature</label><select class="sel" id="pfe">' + opt('all', pf.feature, 'All features') + feats.map(function (f) { return opt(f, pf.feature); }).join('') + '</select>' +
       '<label class="sr-only" for="pst">Status</label><select class="sel" id="pst">' + opt('all', pf.status, 'Any status') + ['Live', 'Draft', 'Hidden'].map(function (s) { return opt(s, pf.status); }).join('') + '</select></div>' +
@@ -177,15 +177,13 @@
   }
   function promptForm(p) {
     var cur = p ? p.versions[p.versions.length - 1].text : '';
-    return '<form id="pForm" novalidate>' + (p ? '' :
-      '<div class="row2"><div class="fld"><label class="lbl" for="pfN">Name *</label><input class="inp" id="pfN" required><p class="ferr">Add a name.</p></div><div class="fld"><label class="lbl" for="pfF">Feature *</label><input class="inp" id="pfF" required value="Live chat"><p class="ferr">Add the feature.</p></div></div>' +
-      '<div class="fld"><label class="lbl" for="pfW">Where used</label><input class="inp" id="pfW" placeholder="e.g. Contact page"></div>') +
+    return '<form id="pForm" novalidate>' +
       '<div class="fld"><label class="lbl" for="pfT">Prompt text *</label><textarea class="txt" id="pfT" required style="min-height:220px">' + esc(cur) + '</textarea><p class="ferr">Add the prompt text.</p></div>' +
-      '<div class="fld"><label class="lbl" for="pfC">What changed? *</label><input class="inp" id="pfC" required placeholder="' + (p ? 'e.g. Shorter answers' : 'First version') + '"' + (p ? '' : ' value="First version"') + '><p class="ferr">Say what changed. It goes in the version history.</p></div>' +
-      '<div class="acts"><button class="btn btn--primary" type="submit">' + (p ? 'Save as v' + (p.versions.length + 1) : 'Add as Draft') + '</button><button class="btn btn--white" type="button" data-act="pcancel">Cancel</button></div></form>';
+      '<div class="fld"><label class="lbl" for="pfC">What changed? *</label><input class="inp" id="pfC" required placeholder="e.g. Shorter answers"><p class="ferr">Say what changed. It goes in the version history.</p></div>' +
+      '<div class="acts"><button class="btn btn--primary" type="submit">' + 'Save as v' + (p.versions.length + 1) + '</button><button class="btn btn--white" type="button" data-act="pcancel">Cancel</button></div></form>';
   }
   function promptDetail(id) {
-    if (id === 'new') return '<button type="button" class="back" data-go="#prompts">‹ All prompts</button><section class="adm-card"><div class="adm-card__h"><h2>Add a prompt</h2></div>' + promptForm(null) + '</section>';
+    if (id === 'new') { location.replace('#prompts'); return ''; } // no Add prompt (Sadik, 15 Dec): prompts are hard-wired
     var p = prompts().filter(function (x) { return x.id === id; })[0];
     if (!p) return '<button type="button" class="back" data-go="#prompts">‹ All prompts</button><p class="adm-empty">This prompt no longer exists.</p>';
     var v = p.versions[p.versions.length - 1];
@@ -247,9 +245,8 @@
     var pgb = t.closest('[data-page]'); if (pgb && !pgb.disabled) { var v = location.hash.slice(1).split('/')[0]; (v === 'prompts' ? pf : v === 'team' ? tf : cf).page = +pgb.getAttribute('data-page'); route(true); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     var act = t.closest('[data-act]'); if (act) {
       var a = act.getAttribute('data-act'), id = curId();
-      if (a === 'padd') { location.hash = '#prompts/new'; return; }
       if (a === 'pedit') { editing = true; route(true); $('#pfT').focus(); return; }
-      if (a === 'pcancel') { editing = false; if (id === 'new') location.hash = '#prompts'; else route(true); return; }
+      if (a === 'pcancel') { editing = false; route(true); return; }
       if (a === 'pdup') { var nid = 'P' + Date.now().toString(36); savePrompts(function (all) { var p = all.filter(function (x) { return x.id === id; })[0]; var v = p.versions[p.versions.length - 1]; all.push({ id: nid, name: 'Copy of ' + p.name, feature: p.feature, where: p.where, status: 'Draft', versions: [{ v: 1, text: v.text, date: new Date().toISOString(), by: ME, note: 'Duplicated from ' + p.name + ' v' + v.v }] }); }); toast('Copy saved as a Draft'); location.hash = '#prompts/' + nid; return; }
       if (a === 'phide') { var st2; savePrompts(function (all) { var p = all.filter(function (x) { return x.id === id; })[0]; if (p.status === 'Hidden') { p.status = p.prevStatus || 'Live'; } else { p.prevStatus = p.status; p.status = 'Hidden'; } st2 = p.status; }); toast(st2 === 'Hidden' ? 'Prompt hidden' : 'Prompt shown (' + st2 + ')'); route(true); return; }
     }
@@ -282,7 +279,6 @@
     if (f.id === 'pForm') {
       var ok = true; $$('[required]', f).forEach(function (i) { var bad = !i.value.trim(); i.closest('.fld').classList.toggle('is-err', bad); if (bad && ok) { i.focus(); ok = false; } }); if (!ok) return;
       var id = curId(), now = new Date().toISOString();
-      if (id === 'new') { var nid = 'P' + Date.now().toString(36); savePrompts(function (all) { all.push({ id: nid, name: $('#pfN').value.trim(), feature: $('#pfF').value.trim(), where: $('#pfW').value.trim() ? [[$('#pfW').value.trim(), '']] : [], status: 'Draft', versions: [{ v: 1, text: $('#pfT').value, date: now, by: ME, note: $('#pfC').value.trim() }] }); }); editing = false; toast('Prompt added as a Draft'); location.hash = '#prompts/' + nid; return; }
       savePrompts(function (all) { var p = all.filter(function (x) { return x.id === id; })[0]; p.versions.push({ v: p.versions.length + 1, text: $('#pfT').value, date: now, by: ME, note: $('#pfC').value.trim() }); });
       editing = false; toast('Saved as a new version'); route(true); return;
     }

@@ -39,15 +39,24 @@
   function load() { try { return JSON.parse(LS.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function save() { try { LS.setItem(KEY, JSON.stringify(st)); } catch (e) {} syncAdmin(); }
   function now() { return new Date().toISOString(); }
+  // Logged-in dashboards (Sadik, 15 Dec): set window.VTH_USER = { name, email, type: 'Learner' | 'Organisation' | ..., org, mobile }
+  // before chat.js loads. The chat then skips name and email, and admin Live chats tags the chat with the user type.
+  var USER = window.VTH_USER && window.VTH_USER.name && window.VTH_USER.email ? window.VTH_USER : null;
   var st = load() || { id: 'C' + Date.now().toString(36).toUpperCase(), msgs: [], step: 'ai', name: '', email: '', topic: '', priority: false, handed: false };
 
+  if (USER) {
+    if (st.email && st.email !== USER.email) st = { id: 'C' + Date.now().toString(36).toUpperCase(), msgs: [], step: 'ai', name: '', email: '', topic: '', priority: false, handed: false };
+    st.name = USER.name; st.email = USER.email; st.userType = USER.type || 'Member';
+    if (USER.org) { st.org = USER.org; st.orgAsked = true; }
+    if (USER.mobile) { st.mobile = USER.mobile; st.mobAsked = true; }
+  }
   // share a handed-over chat with /admin/ (G2)
   function syncAdmin() {
     if (!st.handed) return;
     var all; try { all = JSON.parse(LS.getItem(ADMIN) || '[]'); } catch (e) { all = []; }
     var c = all.filter(function (x) { return x.id === st.id; })[0];
-    if (!c) { c = { id: st.id, status: 'New', assignee: '', created: now(), source: 'Website chat' }; all.unshift(c); }
-    c.name = st.name || 'Visitor'; c.email = st.email; c.topic = st.topic || 'General'; c.priority = st.priority; c.org = st.org || ''; c.mobile = st.mobile || ''; c.call = !!st.call; c.updated = now();
+    if (!c) { c = { id: st.id, status: 'New', assignee: '', created: now(), source: USER ? (USER.type || 'Member') + ' dashboard' : 'Website chat' }; all.unshift(c); }
+    c.name = st.name || 'Visitor'; c.email = st.email; c.topic = st.topic || 'General'; c.priority = st.priority; c.userType = st.userType || 'Visitor'; c.org = st.org || ''; c.mobile = st.mobile || ''; c.call = !!st.call; c.updated = now();
     c.msgs = st.msgs.filter(function (m) { return !m.chips; });
     LS.setItem(ADMIN, JSON.stringify(all));
   }
@@ -100,7 +109,7 @@
 
   function greet() {
     if (st.msgs.length) return;
-    push({ who: 'ai', text: 'Hi! I’m the ' + PROJECT + ' assistant. How can I help?' });
+    push({ who: 'ai', text: 'Hi' + (USER ? ' ' + USER.name.split(' ')[0] : '') + '! I’m the ' + PROJECT + ' assistant. How can I help?' });
     push({ chips: (settings().topics || TOPICS).slice(0, 4).concat('Talk to a person') });
   }
   function useChips() { st.msgs.forEach(function (m) { if (m.chips) m.used = true; }); }
