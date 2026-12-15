@@ -216,9 +216,41 @@
           x.setAttribute('aria-selected', String(on));
           var p = document.getElementById(x.getAttribute('data-tab'));
           if (p) p.hidden = !on;
+          if (p && on) $$('[data-pages]', p).forEach(function (l) { if (l._pgReset) l._pgReset(); });
         });
       });
     });
+  });
+
+  /* ---------- Pagination (Neil, 15 Dec: every list gets page numbers, prev/next and "Showing X–Y of Z").
+     Same .apg pager and .ameta line as Access Training. Mark a list with data-pages="<per page>". ---------- */
+  $$('[data-pages]').forEach(function (box) {
+    var per = +box.getAttribute('data-pages') || 8, noun = box.getAttribute('data-noun') || 'item', page = 1;
+    var items = [].slice.call(box.children);
+    var meta = document.createElement('p'); meta.className = 'ameta'; meta.setAttribute('aria-live', 'polite');
+    var nav = document.createElement('nav'); nav.className = 'apg'; nav.setAttribute('aria-label', (box.getAttribute('data-label') || 'List') + ' pages');
+    box.parentNode.insertBefore(meta, box); box.parentNode.insertBefore(nav, box.nextSibling);
+    var btn = function (to, lab, aria, dis, on) { return '<button type="button" class="apg__b' + (on ? ' is-on' : '') + '" data-page="' + to + '" aria-label="' + aria + '"' + (on ? ' aria-current="page"' : '') + (dis ? ' disabled' : '') + '>' + lab + '</button>'; };
+    var draw = function () {
+      var total = items.length, pages = Math.max(1, Math.ceil(total / per)); if (page > pages) page = pages;
+      var from = (page - 1) * per, to = Math.min(from + per, total);
+      items.forEach(function (el, i) { var show = i >= from && i < to; el.hidden = !show; if (show) el.classList.add('in'); });
+      meta.textContent = 'Showing ' + (total ? from + 1 : 0) + '–' + to + ' of ' + total + ' ' + noun + (total === 1 ? '' : 's');
+      if (pages <= 1) { nav.innerHTML = ''; nav.hidden = true; return; }
+      var nums = [];
+      for (var i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…');
+      nav.hidden = false;
+      nav.innerHTML = btn(page - 1, '‹', 'Previous page', page === 1) +
+        nums.map(function (n) { return n === '…' ? '<span class="apg__gap">…</span>' : btn(n, n, 'Page ' + n, false, n === page); }).join('') +
+        btn(page + 1, '›', 'Next page', page === pages);
+    };
+    nav.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-page]'); if (!b || b.disabled) return;
+      page = +b.getAttribute('data-page'); draw();
+      window.scrollTo({ top: meta.getBoundingClientRect().top + window.scrollY - 110, behavior: 'smooth' });
+    });
+    box._pgReset = function () { page = 1; draw(); };
+    draw();
   });
 
   /* ---------- Load more ---------- */
@@ -227,10 +259,14 @@
     if (!box) return;
     var step = +box.getAttribute('data-more') || 9;
     var left = function () { return $$('[data-more-item][hidden]', box); };
+    var meta = box.previousElementSibling && box.previousElementSibling.hasAttribute('data-more-meta') ? box.previousElementSibling : null;
+    var count = function () { if (!meta) return; var all = box.children.length, shown = all - left().length; meta.textContent = 'Showing 1–' + shown + ' of ' + all + ' ' + (meta.getAttribute('data-noun') || 'items'); };
+    count();
     if (!left().length) wrap.hidden = true;
     btn.addEventListener('click', function () {
       left().slice(0, step).forEach(function (el) { el.hidden = false; el.classList.add('in'); });
       if (!left().length) wrap.hidden = true;
+      count();
     });
   });
 

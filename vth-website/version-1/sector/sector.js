@@ -66,6 +66,7 @@
   $('secStats').innerHTML = s.st.map(function (x) { return '<li class="rv"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>'; }).join('');
 
   var ICO = ['i-shield', 'i-heart', 'i-cert', 'i-star', 'i-bolt', 'i-book', 'i-check', 'i-sparkle'];
+  var allC = $('secAll'); if (allC) { allC.href = '../training/?s=' + s.slug + '#catalogue'; allC.firstChild.nodeValue = 'View all ' + s.name + ' courses '; }
   $('secTopics').innerHTML = s.topics.map(function (t, i) {
     return '<li class="topic rv"><span class="topic__ico"><svg aria-hidden="true"><use href="#' + ICO[i % ICO.length] + '"/></svg></span><b>' + esc(t) + '</b>' +
       '<span class="topic__meta">' + (i < 2 ? '<em>Free</em>' : '<em class="cpd">CPD</em>') + 'Online · Virtual · Venue</span><svg class="topic__go" aria-hidden="true"><use href="#i-arrow"/></svg></li>';
