@@ -35,14 +35,25 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(closeModal);
 });
 
-// Video triggers
+// Video triggers: embed Hudl / Instagram in the modal, with an "open" fallback link
 const videoModal = document.getElementById('videoModal');
+const modalFrame = document.getElementById('modalFrame');
+const modalLink = document.getElementById('modalLink');
 document.querySelectorAll('.video-trigger').forEach((t) => {
   t.addEventListener('click', () => {
     document.getElementById('modalTitle').textContent = t.dataset.title || 'Highlight Film';
+    const ig = (t.dataset.source || '') === 'Instagram';
+    modalFrame.classList.toggle('is-vertical', ig);
+    modalFrame.innerHTML = '<iframe src="' + t.dataset.embed + '" title="' + (t.dataset.title || 'Video') + '" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>';
+    modalLink.href = t.dataset.link;
+    modalLink.textContent = 'Open on ' + (t.dataset.source || 'Hudl');
     openModal(videoModal);
   });
 });
+videoModal.addEventListener('click', (e) => {
+  if (e.target === videoModal || e.target.classList.contains('modal-close')) modalFrame.innerHTML = '';
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modalFrame.innerHTML = ''; });
 
 // News lightbox
 const lightbox = document.getElementById('lightbox');
@@ -69,9 +80,3 @@ document.querySelectorAll('.news-item').forEach((item) => {
   });
 });
 
-// Contact form (demo)
-document.getElementById('contactForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  document.getElementById('formMsg').textContent = 'Thank you, Coach! Your message has been sent. We will be in touch shortly.';
-  e.target.reset();
-});
