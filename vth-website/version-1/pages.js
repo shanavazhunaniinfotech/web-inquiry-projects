@@ -235,7 +235,7 @@
       var total = items.length, pages = Math.max(1, Math.ceil(total / per)); if (page > pages) page = pages;
       var from = (page - 1) * per, to = Math.min(from + per, total);
       items.forEach(function (el, i) { var show = i >= from && i < to; el.hidden = !show; if (show) el.classList.add('in'); });
-      meta.textContent = 'Showing ' + (total ? from + 1 : 0) + '–' + to + ' of ' + total + ' ' + noun + (total === 1 ? '' : 's');
+      meta.textContent = 'Showing ' + (total ? from + 1 : 0) + '–' + to + ' of ' + total + ' ' + (total === 1 ? noun : noun.replace(/y$/, 'ie') + 's');
       if (pages <= 1) { nav.innerHTML = ''; nav.hidden = true; return; }
       var nums = [];
       for (var i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…');
@@ -251,23 +251,6 @@
     });
     box._pgReset = function () { page = 1; draw(); };
     draw();
-  });
-
-  /* ---------- Load more ---------- */
-  $$('[data-more-btn]').forEach(function (btn) {
-    var wrap = btn.closest('.more'), box = wrap && wrap.previousElementSibling;
-    if (!box) return;
-    var step = +box.getAttribute('data-more') || 9;
-    var left = function () { return $$('[data-more-item][hidden]', box); };
-    var meta = box.previousElementSibling && box.previousElementSibling.hasAttribute('data-more-meta') ? box.previousElementSibling : null;
-    var count = function () { if (!meta) return; var all = box.children.length, shown = all - left().length; meta.textContent = 'Showing 1–' + shown + ' of ' + all + ' ' + (meta.getAttribute('data-noun') || 'items'); };
-    count();
-    if (!left().length) wrap.hidden = true;
-    btn.addEventListener('click', function () {
-      left().slice(0, step).forEach(function (el) { el.hidden = false; el.classList.add('in'); });
-      if (!left().length) wrap.hidden = true;
-      count();
-    });
   });
 
   /* ---------- Case study dialog ---------- */
