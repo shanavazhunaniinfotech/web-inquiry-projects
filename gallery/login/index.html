@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign in · Website Gallery</title>
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#1c2a33;--soft:#595a5c;--brand:#366b8c;--brand-h:#2b5873;--line:#e1e7eb;--field:#f6f8fa;--err:#b3261e;--errbg:#fdecea}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1316;--card:#151c21;--ink:#eef3f6;--soft:#a2a7ab;--brand:#3f7ea3;--brand-h:#4b8db3;--line:#26313a;--field:#0f1519;--err:#ffb4ab;--errbg:#3a1714}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+main{min-height:100%;display:grid;place-items:center;padding:75px 16px}
+.card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:40px 36px;box-shadow:0 24px 60px -30px rgba(20,40,55,.35)}
+.logo{display:block;margin:0 0 28px}
+.logo img{height:38px;width:auto}
+@media (prefers-color-scheme:dark){.logo img{background:#fff;border-radius:8px;padding:6px 10px;height:46px}}
+.steps{display:flex;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.steps li{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.steps li.on{background:var(--brand)}
+h1{font:800 26px/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 26px}
+label{display:block;font:600 13px Inter,sans-serif;margin:0 0 6px}
+.field{margin:0 0 16px}
+input{width:100%;font:500 16px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:13px 14px;outline:none}
+input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+.pw{position:relative}
+.pw input{padding-right:64px}
+.show{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--brand);font:600 13px Inter,sans-serif;cursor:pointer;padding:6px 8px}
+button.go{width:100%;border:0;border-radius:12px;background:var(--brand);color:#fff;font:700 15px Inter,sans-serif;padding:14px;cursor:pointer;margin-top:6px}
+button.go:hover{background:var(--brand-h)}
+button.go:disabled{opacity:.6;cursor:default}
+.msg{min-height:0;margin:0 0 14px;border-radius:10px;font:500 14px Inter,sans-serif}
+.msg:not(:empty){padding:10px 12px;background:var(--errbg);color:var(--err)}
+.back{display:inline-block;margin-top:16px;border:0;background:none;color:var(--soft);font:500 14px Inter,sans-serif;cursor:pointer;padding:0}
+.back:hover{color:var(--ink)}
+[hidden]{display:none!important}
+.foot{margin:22px 0 0;color:var(--soft);font-size:13px;text-align:center}
+@media (max-width:480px){.card{padding:32px 22px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <span class="logo"><img src="../logo.png" alt="Hunani Infotech" width="186" height="43"></span>
+    <ol class="steps" aria-hidden="true"><li class="on" id="b1"></li><li id="b2"></li></ol>
+
+    <form id="f1" novalidate>
+      <h1>Website Gallery</h1>
+      <p class="sub">Enter the website password to continue.</p>
+      <p class="msg" id="m1" role="alert"></p>
+      <div class="field">
+        <label for="site">Website password</label>
+        <div class="pw"><input id="site" type="password" autocomplete="off" inputmode="numeric" required><button type="button" class="show" data-for="site">Show</button></div>
+      </div>
+      <button class="go" type="submit">Continue</button>
+    </form>
+
+    <form id="f2" novalidate hidden>
+      <h1>Sign in</h1>
+      <p class="sub">Use your own username and password.</p>
+      <p class="msg" id="m2" role="alert"></p>
+      <div class="field">
+        <label for="user">Username</label>
+        <input id="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="pass">Password</label>
+        <div class="pw"><input id="pass" type="password" autocomplete="current-password" required><button type="button" class="show" data-for="pass">Show</button></div>
+      </div>
+      <button class="go" type="submit">Sign in</button>
+      <button class="back" type="button" id="back">← Back</button>
+    </form>
+
+    <p class="foot">Hunani Infotech · team access only</p>
+  </div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var site = '';
+  function post(body) {
+    return fetch('../api/login', {
+      method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.ok = r.ok && d.ok; return d; }); });
+  }
+  function busy(form, on, text) {
+    var b = form.querySelector('.go'); b.disabled = on;
+    if (text) b.textContent = text;
+  }
+  function step(n) {
+    $('f1').hidden = n !== 1; $('f2').hidden = n !== 2;
+    $('b2').classList.toggle('on', n === 2);
+    (n === 1 ? $('site') : $('user')).focus();
+  }
+  document.querySelectorAll('.show').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = $(b.getAttribute('data-for')); var hide = i.type === 'text';
+      i.type = hide ? 'password' : 'text'; b.textContent = hide ? 'Show' : 'Hide';
+    });
+  });
+  $('f1').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('site').value.trim();
+    if (!v) { $('m1').textContent = 'Enter the website password.'; return; }
+    busy(this, true, 'Checking…'); $('m1').textContent = '';
+    var f = this;
+    post({ site: v, check: true }).then(function (d) {
+      busy(f, false, 'Continue');
+      if (!d.ok) { $('m1').textContent = d.error || 'Wrong website password.'; $('site').select(); return; }
+      site = v; step(2);
+    }).catch(function () { busy(f, false, 'Continue'); $('m1').textContent = 'Couldn’t connect. Please try again.'; });
+  });
+  $('f2').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = $('user').value.trim(), p = $('pass').value;
+    if (!u || !p) { $('m2').textContent = 'Enter your username and password.'; return; }
+    busy(this, true, 'Signing in…'); $('m2').textContent = '';
+    var f = this;
+    post({ site: site, username: u, password: p }).then(function (d) {
+      if (d.ok) { location.replace('../'); return; }
+      busy(f, false, 'Sign in');
+      if (d.step === 1) { site = ''; step(1); $('m1').textContent = d.error; return; }
+      $('m2').textContent = d.error || 'Wrong username or password.'; $('pass').select();
+    }).catch(function () { busy(f, false, 'Sign in'); $('m2').textContent = 'Couldn’t connect. Please try again.'; });
+  });
+  $('back').addEventListener('click', function () { $('m2').textContent = ''; step(1); });
+  $('site').focus();
+})();
+</script>
+</body>
+</html>

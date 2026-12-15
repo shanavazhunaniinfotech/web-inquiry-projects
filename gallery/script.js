@@ -329,7 +329,43 @@
       })
       .catch(function () {});
   }
-  $('pend').addEventListener('click', function (e) { e.preventDefault(); });
+  // Who is signed in; admins can open the review list.
+  var me = null;
+  fetch('api/me', { credentials: 'same-origin', cache: 'no-store' })
+    .then(function (r) { if (r.status === 401) { location.replace('login/'); return null; } return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d) return;
+      me = d;
+      $('me-name').textContent = d.name + (d.role === 'admin' ? ' · Admin' : '');
+      $('me').hidden = false;
+      if (d.role === 'admin') { $('pend').classList.add('can'); $('pend').title = 'See the links waiting for review'; }
+    })
+    .catch(function () {});
+  var pdlg = $('pend-dlg');
+  function when(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+  $('pend').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (!me || me.role !== 'admin') return;
+    var list = $('pend-list');
+    list.innerHTML = '<li><span>Loading…</span></li>';
+    if (pdlg.showModal) pdlg.showModal(); else pdlg.setAttribute('open', '');
+    fetch(API, { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var items = (d.items || []).slice().sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+        if (!items.length) { list.innerHTML = '<li><span>Nothing waiting right now.</span></li>'; return; }
+        list.innerHTML = items.map(function (it) {
+          var who = [it.by ? 'by ' + it.by : '', when(it.at)].filter(Boolean).join(' · ');
+          return '<li><a href="' + esc(it.url || ('https://' + it.domain)) + '" target="_blank" rel="noopener">' + esc(it.name || it.domain) + '</a><span>' + esc(who) + '</span></li>';
+        }).join('');
+      })
+      .catch(function () { list.innerHTML = '<li><span>Couldn’t load the list. Please try again.</span></li>'; });
+  });
+  $('pend-close').addEventListener('click', function () { pdlg.close(); });
+  pdlg.addEventListener('click', function (e) { if (e.target === pdlg) pdlg.close(); });
   $('add-open').addEventListener('click', function () {
     addMsg('');
     $('add-send').disabled = false;
