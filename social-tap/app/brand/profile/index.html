@@ -94,6 +94,33 @@
       .bp-pub-id > div { flex-basis: 100%; }
       .bp-cover .btn span { display: none; }
     }
+
+    /* Connections + guidelines (Neil, 15 Dec) */
+    .cn-row .cn-when { flex: none; }
+    .cn-row .btn { flex: none; }
+    .gd-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 16px; border: 1.5px dashed var(--pink-100); border-radius: 16px; background: var(--pink-50); text-align: center; cursor: pointer; transition: border-color .2s; }
+    .gd-drop:hover, .gd-drop:focus-within { border-color: var(--pink); }
+    .gd-drop i { font-size: 30px; color: var(--pink); }
+    .gd-drop b { color: var(--ink); }
+    .gd-drop small { color: var(--muted); font-size: 12.5px; }
+    .gd-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+    .gd-file { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 12px; }
+    .gd-file[hidden] { display: none; }
+    .gd-file .li-ic { flex: none; }
+    .gd-file .li-main { flex: 1 1 160px; }
+    .gd-file .li-main b { overflow-wrap: anywhere; }
+    .gd-file .acts { display: flex; gap: 6px; flex: none; margin-left: auto; }
+    .gd-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .gd-rules li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+    .gd-rules i { color: var(--green); font-size: 18px; flex: none; }
+    @media (max-width: 680px) {
+      .cn-row { flex-wrap: wrap; }
+      .cn-row .li-main { flex: 1 1 calc(100% - 60px); }
+      .cn-row .cn-when { flex: 1 1 auto; }
+      .gd-file { flex-wrap: wrap; }
+      .gd-file .acts { width: 100%; }
+      .gd-file .acts .btn { flex: 1; justify-content: center; }
+    }
   </style>
 </head>
 <body data-role="brand" data-page="profile">
@@ -150,6 +177,8 @@
         <button class="tab" data-tab="collab" role="tab"><i class="ph-bold ph-handshake"></i>Collaboration &amp; brief</button>
         <button class="tab" data-tab="public" role="tab"><i class="ph-bold ph-eye"></i>Public view</button>
         <button class="tab" data-tab="perf" role="tab"><i class="ph-bold ph-chart-line-up"></i>Performance</button>
+        <button class="tab" data-tab="connections" role="tab"><i class="ph-bold ph-users-three"></i>Connections <span class="n" id="cn-total">8</span></button>
+        <button class="tab" data-tab="guidelines" role="tab"><i class="ph-bold ph-book-bookmark"></i>Brand guidelines</button>
       </div>
 
       <!-- Profile details -->
@@ -299,6 +328,59 @@
           </div>
         </div>
       </div>
+
+      <!-- Connections (Neil, 15 Dec): sent + accepted -->
+      <div data-pane-of="bp" data-pane="connections" class="stack" style="gap:20px" hidden>
+        <div class="card">
+          <div class="card-head"><div><h3><i class="ph-duotone ph-users-three"></i>Your connections</h3><p>People you've sent a connection to, and people who accepted.</p></div><a class="link" href="../people/">Find more people <i class="ph-bold ph-arrow-right"></i></a></div>
+          <div class="pills" data-tabs="cn" data-filter="#cn-list > .cn-row">
+            <button class="tab is-active" data-tab="all">All <span class="n" id="cn-n-all">8</span></button>
+            <button class="tab" data-tab="sent">Sent <span class="n" id="cn-n-sent">3</span></button>
+            <button class="tab" data-tab="accepted">Accepted <span class="n" id="cn-n-acc">5</span></button>
+          </div>
+          <div class="list mt-16" id="cn-list" data-paginate="6" data-noun="connections">
+            <div class="li cn-row" data-cat="sent" data-name="Chloe B."><img class="av" src="../../../img/ds-chloe.jpg" alt=""><div class="li-main"><b>Chloe B.</b><small>Latte art &amp; café culture · Salford</small></div><small class="muted cn-when">Sent 2 days ago</small><span class="badge b-amber">Pending</span><button class="btn btn-xs btn-ghost" type="button" data-withdraw>Withdraw</button></div>
+            <div class="li cn-row" data-cat="sent" data-name="Matt T."><img class="av" src="../../../img/ds-matt.jpg" alt=""><div class="li-main"><b>Matt T.</b><small>Brunch &amp; foodie reels · Stockport</small></div><small class="muted cn-when">Sent 4 days ago</small><span class="badge b-amber">Pending</span><button class="btn btn-xs btn-ghost" type="button" data-withdraw>Withdraw</button></div>
+            <div class="li cn-row" data-cat="sent" data-name="Lily P."><img class="av" src="../../../img/br-m2.jpg" alt=""><div class="li-main"><b>Lily P.</b><small>Flowers, tables &amp; styling · Chorlton</small></div><small class="muted cn-when">Sent last week</small><span class="badge b-amber">Pending</span><button class="btn btn-xs btn-ghost" type="button" data-withdraw>Withdraw</button></div>
+            <div class="li cn-row" data-cat="accepted" data-name="Sarah M."><img class="av" src="../../../img/ds-sarah.jpg" alt=""><div class="li-main"><b>Sarah M.</b><small>Local lifestyle &amp; family content · Manchester</small></div><small class="muted cn-when">Connected 3 Dec</small><span class="badge b-green">Connected</span><a class="btn btn-xs btn-soft" href="../messages/">Message</a></div>
+            <div class="li cn-row" data-cat="accepted" data-name="James R."><img class="av" src="../../../img/ds-james-r.jpg" alt=""><div class="li-main"><b>James R.</b><small>Food, coffee &amp; local business · Manchester</small></div><small class="muted cn-when">Connected 1 Dec</small><span class="badge b-green">Connected</span><a class="btn btn-xs btn-soft" href="../messages/">Message</a></div>
+            <div class="li cn-row" data-cat="accepted" data-name="Aisha K."><img class="av" src="../../../img/ds-aisha.jpg" alt=""><div class="li-main"><b>Aisha K.</b><small>Community events &amp; lifestyle · Manchester</small></div><small class="muted cn-when">Connected 28 Nov</small><span class="badge b-green">Connected</span><a class="btn btn-xs btn-soft" href="../messages/">Message</a></div>
+            <div class="li cn-row" data-cat="accepted" data-name="Daniel F."><img class="av" src="../../../img/ds-daniel.jpg" alt=""><div class="li-main"><b>Daniel F.</b><small>Students &amp; city life · Manchester</small></div><small class="muted cn-when">Connected 20 Nov</small><span class="badge b-green">Connected</span><a class="btn btn-xs btn-soft" href="../messages/">Message</a></div>
+            <div class="li cn-row" data-cat="accepted" data-name="Amy R."><img class="av" src="../../../img/ds-amy.jpg" alt=""><div class="li-main"><b>Amy R.</b><small>Baking &amp; home lifestyle · Didsbury</small></div><small class="muted cn-when">Connected 14 Nov</small><span class="badge b-green">Connected</span><a class="btn btn-xs btn-soft" href="../messages/">Message</a></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Brand guidelines & style guide (Neil, 15 Dec) -->
+      <div data-pane-of="bp" data-pane="guidelines" class="stack" style="gap:20px" hidden>
+        <div class="grid gd-grid">
+          <div class="card gd-card" data-guide="brand">
+            <div class="card-head"><div><h3><i class="ph-duotone ph-book-bookmark"></i>Brand guidelines</h3><p>Logo use, colours, tone of voice and do's and don'ts.</p></div></div>
+            <div class="gd-file" hidden></div>
+            <label class="gd-drop"><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg" hidden><i class="ph-duotone ph-cloud-arrow-up"></i><b>Upload your brand guidelines</b><small>PDF, Word, PowerPoint or images · up to 25 MB</small></label>
+          </div>
+          <div class="card gd-card" data-guide="style">
+            <div class="card-head"><div><h3><i class="ph-duotone ph-palette"></i>Style guide</h3><p>How your content should look: lighting, framing, captions and music.</p></div></div>
+            <div class="gd-file" hidden></div>
+            <label class="gd-drop"><input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg" hidden><i class="ph-duotone ph-cloud-arrow-up"></i><b>Upload your style guide</b><small>PDF, Word, PowerPoint or images · up to 25 MB</small></label>
+          </div>
+        </div>
+        <section class="ai">
+          <div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div>
+          <div class="ai-txt"><h2><span class="ai-tag">AI</span>We check work against these</h2><p>When a creator submits content, AI compares it with your guidelines and style guide and tells you what matches and what to fix.</p></div>
+          <div class="ai-act"><a class="btn btn-primary" href="../collaboration/#content">See it on submitted work <i class="ph-bold ph-arrow-right"></i></a></div>
+        </section>
+        <div class="card">
+          <div class="card-head"><div><h3><i class="ph-duotone ph-list-checks"></i>Key rules AI found</h3><p>Taken from your brand guidelines. AI uses these to check every piece of work.</p></div></div>
+          <ul class="gd-rules">
+            <li><i class="ph-fill ph-check-circle"></i>Show the Grind &amp; Co. cup or sign at least once.</li>
+            <li><i class="ph-fill ph-check-circle"></i>Warm, natural light. No heavy filters.</li>
+            <li><i class="ph-fill ph-check-circle"></i>Tag @grindandco and use #GrindAndCo.</li>
+            <li><i class="ph-fill ph-check-circle"></i>No other coffee brands in shot.</li>
+            <li><i class="ph-fill ph-check-circle"></i>Friendly, local tone. No swearing.</li>
+          </ul>
+        </div>
+      </div>
     </div>
 
     <!-- right column -->
@@ -395,6 +477,54 @@
 <script src="../../assets/app.js"></script>
 <script>
   (function () {
+
+    // ---- Connections: add ones sent from sign-up / Find people (prototype: localStorage), withdraw, counts ----
+    const cnList = document.getElementById('cn-list');
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let sent = []; try { sent = JSON.parse(localStorage.getItem('st-conn-sent') || '[]'); } catch (e) { /* private mode */ }
+    sent.slice().reverse().forEach(x => {
+      if ([...cnList.children].some(r => r.dataset.name === x.n)) return;
+      const r = document.createElement('div'); r.className = 'li cn-row'; r.dataset.cat = 'sent'; r.dataset.name = x.n;
+      r.innerHTML = `<img class="av" src="../../../img/${esc(x.img)}.jpg" alt=""><div class="li-main"><b>${esc(x.n)}</b><small>${esc(x.line)} · ${esc(x.city)}</small></div><small class="muted cn-when">Sent just now</small><span class="badge b-amber">Pending</span><button class="btn btn-xs btn-ghost" type="button" data-withdraw>Withdraw</button>`;
+      cnList.prepend(r);
+    });
+    function counts() {
+      const rows = [...cnList.children], s = rows.filter(r => r.dataset.cat === 'sent').length;
+      document.getElementById('cn-n-all').textContent = rows.length; document.getElementById('cn-n-sent').textContent = s;
+      document.getElementById('cn-n-acc').textContent = rows.length - s; document.getElementById('cn-total').textContent = rows.length;
+    }
+    counts();
+    cnList.addEventListener('click', e => {
+      const w = e.target.closest('[data-withdraw]'); if (!w) return;
+      const r = w.closest('.cn-row'), n = r.dataset.name; r.remove(); counts();
+      try { localStorage.setItem('st-conn-sent', JSON.stringify(sent.filter(x => x.n !== n))); } catch (err) { /* private mode */ }
+      window.stToast('Connection request to ' + n + ' withdrawn');
+    });
+
+    // ---- Brand guidelines + style guide uploads (prototype: file name kept in localStorage) ----
+    const GKEY = 'st-guides';
+    let guides; try { guides = JSON.parse(localStorage.getItem(GKEY) || 'null'); } catch (e) { guides = null; }
+    if (!guides) guides = { brand: { name: 'GrindAndCo-Brand-Guidelines-2026.pdf', size: '4.2 MB', date: '2 Dec 2026' } };
+    const saveG = () => { try { localStorage.setItem(GKEY, JSON.stringify(guides)); } catch (e) { /* private mode */ } };
+    const fmt = b => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+    function showG(card) {
+      const k = card.dataset.guide, f = guides[k], box = card.querySelector('.gd-file'), drop = card.querySelector('.gd-drop');
+      box.hidden = !f; drop.querySelector('b').textContent = f ? 'Replace file' : (k === 'brand' ? 'Upload your brand guidelines' : 'Upload your style guide');
+      if (f) box.innerHTML = `<span class="li-ic"><i class="ph-duotone ph-file-pdf"></i></span><div class="li-main"><b>${esc(f.name)}</b><small>${esc(f.size)} · Uploaded ${esc(f.date)} · <span style="color:var(--green);font-weight:600">Read by AI</span></small></div><div class="acts"><button class="btn btn-xs btn-ghost" type="button" data-toast="Opening ${esc(f.name)}">View</button><button class="btn btn-xs btn-ghost" type="button" data-gd-remove>Remove</button></div>`;
+    }
+    document.querySelectorAll('.gd-card').forEach(card => {
+      showG(card);
+      card.querySelector('input[type=file]').addEventListener('change', e => {
+        const file = e.target.files[0]; if (!file) return;
+        guides[card.dataset.guide] = { name: file.name, size: fmt(file.size), date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) };
+        saveG(); showG(card); e.target.value = '';
+        window.stToast(file.name + ' uploaded. AI is reading it');
+      });
+      card.addEventListener('click', e => {
+        if (!e.target.closest('[data-gd-remove]')) return;
+        delete guides[card.dataset.guide]; saveG(); showG(card); window.stToast('File removed');
+      });
+    });
     // Preview -> switch to Public view tab
     document.querySelector('[data-preview]').addEventListener('click', () => {
       document.querySelector('[data-tabs="bp"] [data-tab="public"]').click();

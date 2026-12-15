@@ -62,6 +62,13 @@
     .lg-otp input { flex: 1 1 0; min-width: 0; width: auto; max-width: 60px; }
     .lg-resend { text-align: center; font-size: 14px; color: var(--muted); }
     .lg-resend button { border: 0; background: none; padding: 0; }
+    .lg-forgot { border: 0; background: none; padding: 0; font-size: 13px; }
+    .lg-pw { position: relative; }
+    .lg-pw .input { padding-right: 46px; }
+    .lg-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: none; border-radius: 10px; color: var(--muted); display: grid; place-items: center; font-size: 18px; cursor: pointer; }
+    .lg-eye:hover { color: var(--ink); background: var(--pink-50); }
+    .lg-trust { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13.5px; color: var(--text); cursor: pointer; }
+    .lg-trust input { accent-color: var(--pink); width: 16px; height: 16px; }
     .lg-change { border: 0; background: none; padding: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; font-size: 13.5px; margin-bottom: 18px; }
     .lg-change:hover { color: var(--pink); }
     @media (max-width: 900px) {
@@ -188,7 +195,7 @@
       <span class="label-tag au-tag t2">Real events.</span>
       <span class="label-tag au-tag t3">Real community.</span>
     </div>
-    <div class="au-foot"><span><i class="ph-fill ph-shield-check"></i>Secure one-time codes</span><span><i class="ph-fill ph-users-three"></i>Brands and creators, one login</span></div>
+    <div class="au-foot"><span><i class="ph-fill ph-shield-check"></i>Two-step sign-in</span><span><i class="ph-fill ph-users-three"></i>Brands and creators, one login</span></div>
   </section>
 
   <section class="auth-form">
@@ -197,20 +204,24 @@
       <!-- State 1: email -->
       <div id="lg-email-step">
         <h2>Log in to <span class="pk">Social Tap</span></h2>
-        <p class="au-sub">Enter your email and we'll send you a one-time code.</p>
+        <p class="au-sub">Welcome back. Log in with your email and password.</p>
         <form class="au-form" id="lg-form">
           <div class="field">
             <label for="lg-mail">Email address</label>
             <div class="input-ic"><i class="ph-duotone ph-envelope-simple"></i><input class="input" id="lg-mail" type="email" placeholder="Enter your email address" autocomplete="email"></div>
           </div>
-          <button class="btn btn-primary btn-lg btn-block" type="submit">Send me a code <i class="ph-bold ph-arrow-right"></i></button>
-          <p class="au-nopw"><i class="ph-fill ph-shield-check"></i>No password needed.</p>
+          <div class="field">
+            <div class="row-between"><label for="lg-pw">Password</label><button class="link lg-forgot" type="button" data-toast="Password reset link sent to your email">Forgot password?</button></div>
+            <div class="input-ic lg-pw"><i class="ph-duotone ph-lock-key"></i><input class="input" id="lg-pw" type="password" placeholder="Enter your password" autocomplete="current-password"><button type="button" class="lg-eye" id="lg-eye" aria-label="Show password"><i class="ph-bold ph-eye"></i></button></div>
+          </div>
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Log in <i class="ph-bold ph-arrow-right"></i></button>
+          <p class="au-nopw"><i class="ph-fill ph-shield-check"></i>Protected by two-step verification.</p>
         </form>
         <div class="or">or continue with</div>
         <div class="sso">
-          <a class="btn btn-ghost" href="../brand/overview/"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google</a>
-          <a class="btn btn-ghost" href="../brand/overview/"><i class="ph-fill ph-apple-logo"></i>Apple</a>
-          <a class="btn btn-ghost" href="../brand/overview/"><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</a>
+          <a class="btn btn-ghost" href="../brand/overview/" data-sso><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google</a>
+          <a class="btn btn-ghost" href="../brand/overview/" data-sso><i class="ph-fill ph-apple-logo"></i>Apple</a>
+          <a class="btn btn-ghost" href="../brand/overview/" data-sso><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</a>
         </div>
         <p class="au-alt">New to Social Tap? <a class="link" href="../join/">Join now</a></p>
         <p class="au-terms">By continuing, you agree to our <a href="../../index.html" data-toast="Terms of Use open on the live site">Terms of Use</a> and <a href="../../index.html" data-toast="Privacy Policy opens on the live site">Privacy Policy</a>.</p>
@@ -218,11 +229,11 @@
 
       <!-- State 2: code -->
       <div id="lg-code-step" hidden>
-        <button class="lg-change" type="button" id="lg-change"><i class="ph-bold ph-arrow-left"></i>Use a different email</button>
-        <div class="lg-code-ic"><i class="ph-duotone ph-envelope-open"></i></div>
-        <span class="label-tag">Next step</span>
+        <button class="lg-change" type="button" id="lg-change"><i class="ph-bold ph-arrow-left"></i>Back to log in</button>
+        <div class="lg-code-ic"><i class="ph-duotone ph-device-mobile"></i></div>
+        <span class="label-tag">Two-step verification</span>
         <h2 class="mt-12">Enter your <span class="pk">code</span></h2>
-        <p class="au-sub">We've sent a 6-digit code to <span class="lg-email" id="lg-sent-to">youremail@example.com</span>. It expires in 10 minutes.</p>
+        <p class="au-sub">For your security, enter the 6-digit code we've sent by text to <span class="lg-email">your phone ending 2345</span>. Signing in as <span class="lg-email" id="lg-sent-to">youremail@example.com</span>.</p>
         <form class="au-form" id="lg-code-form">
           <div class="otp lg-otp" aria-label="6-digit code">
             <input inputmode="numeric" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6">
@@ -230,7 +241,8 @@
           <a class="btn btn-primary btn-lg btn-block" href="../brand/overview/">Verify code <i class="ph-bold ph-arrow-right"></i></a>
           <p class="lg-resend">Didn't get a code? <button class="link" type="button" data-toast="New code sent. Check your inbox">Resend code</button></p>
         </form>
-        <div class="note mt-16"><i class="ph-duotone ph-info"></i>Prototype: any code works. Verify takes you to the brand dashboard.</div>
+        <label class="lg-trust"><input type="checkbox" checked> Trust this device for 30 days</label>
+        <div class="note mt-16"><i class="ph-duotone ph-info"></i>Prototype: any password and code work. Two-step can be turned off in Settings → Security.</div>
       </div>
 
       <div class="au-demo">
@@ -250,13 +262,21 @@
       a.hidden = el !== a; b.hidden = el !== b;
       if (window.gsap) gsap.from(el.children, { y: 12, opacity: 0, duration: .35, stagger: .04, clearProps: 'all' });
     }
-    document.getElementById('lg-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = document.getElementById('lg-mail').value.trim();
-      document.getElementById('lg-sent-to').textContent = v || 'neil@grindandco.co.uk';
+    // two-step is on unless the brand turned it off in Settings → Security (prototype: localStorage)
+    var twoStep = function () { try { return localStorage.getItem('st-2fa') !== 'off'; } catch (e) { return true; } };
+    function toCode(mail) {
+      if (!twoStep()) { location.href = '../brand/overview/'; return; }
+      document.getElementById('lg-sent-to').textContent = mail || 'neil@grindandco.co.uk';
       show(b);
       var first = b.querySelector('.otp input'); if (first) first.focus();
+    }
+    document.getElementById('lg-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      toCode(document.getElementById('lg-mail').value.trim());
     });
+    document.querySelectorAll('[data-sso]').forEach(function (s) { s.addEventListener('click', function (e) { e.preventDefault(); toCode('neil@grindandco.co.uk'); }); });
+    var eye = document.getElementById('lg-eye'), pw = document.getElementById('lg-pw');
+    eye.addEventListener('click', function () { var on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; eye.innerHTML = '<i class="ph-bold ph-eye' + (on ? '-slash' : '') + '"></i>'; eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); });
     document.getElementById('lg-change').addEventListener('click', function () { show(a); });
     document.getElementById('lg-code-form').addEventListener('submit', function (e) { e.preventDefault(); location.href = '../brand/overview/'; });
   })();

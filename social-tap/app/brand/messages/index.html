@@ -93,6 +93,9 @@
       .composer .ms-emoji { display: none; }
       .ag-row { grid-template-columns: 1fr; gap: 2px; }
     }
+    .ms-rel { position: relative; display: block; margin: 0 16px 10px; }
+    .ms-rel i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .ms-rel .select { width: 100%; padding-left: 38px; height: 42px; }
   </style>
 </head>
 <body data-role="brand" data-page="messages">
@@ -114,6 +117,11 @@
     <!-- conversation list -->
     <div class="chat-list">
       <label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" placeholder="Search messages…" aria-label="Search messages" id="ms-search"></label>
+      <label class="ms-rel"><i class="ph-bold ph-funnel-simple"></i><select class="select" id="ms-rel" aria-label="Show conversations with">
+        <option value="all">All conversations</option>
+        <option value="conn">My connections</option>
+        <option value="camp">People on my campaigns</option>
+      </select></label>
       <div class="pills" data-tabs="conv" data-filter=".ms-convs > .conv" role="tablist">
         <button class="tab is-active" data-tab="all">All</button>
         <button class="tab" data-tab="unread">Unread <span class="n">3</span></button>
@@ -121,62 +129,62 @@
         <button class="tab" data-tab="direct">Direct</button>
       </div>
       <div class="ms-convs" data-paginate="8" data-noun="conversations" data-pg-compact>
-        <div class="conv is-on" data-cat="unread campaign" data-id="sarah">
+        <div class="conv is-on" data-cat="unread campaign" data-id="sarah" data-rel="conn camp">
           <span class="ms-online"><img class="av" src="../../../img/ds-sarah.jpg" alt=""></span>
           <div class="li-main"><b>Sarah M.</b><small class="ms-camp">Discover Our New Menu</small><small>Sounds great! I'll film the reel this week.</small></div>
           <div class="ms-right"><time>14:22</time><span class="unread">1</span></div>
         </div>
-        <div class="conv" data-cat="unread campaign" data-id="james">
+        <div class="conv" data-cat="unread campaign" data-id="james" data-rel="conn camp">
           <img class="av" src="../../../img/ds-james-r.jpg" alt="">
           <div class="li-main"><b>James R.</b><small class="ms-camp">Weekend Brunch Buzz</small><small>I can get this edited by Friday.</small></div>
           <div class="ms-right"><time>11:08</time><span class="unread">2</span></div>
         </div>
-        <div class="conv" data-cat="direct" data-id="aisha">
+        <div class="conv" data-cat="direct" data-id="aisha" data-rel="conn">
           <span class="ms-online"><img class="av" src="../../../img/ds-aisha.jpg" alt=""></span>
           <div class="li-main"><b>Aisha K.</b><small class="ms-camp">Direct collaboration</small><small>Here are a few content ideas for you.</small></div>
           <div class="ms-right"><time>Mon</time></div>
         </div>
-        <div class="conv" data-cat="campaign" data-id="matt">
+        <div class="conv" data-cat="campaign" data-id="matt" data-rel="camp">
           <img class="av" src="../../../img/ds-matt.jpg" alt="">
           <div class="li-main"><b>Matt T.</b><small class="ms-camp">New Menu Launch</small><small>Thanks for the brief, I'm happy to help.</small></div>
           <div class="ms-right"><time>Mon</time></div>
         </div>
-        <div class="conv" data-cat="direct" data-id="chloe">
+        <div class="conv" data-cat="direct" data-id="chloe" data-rel="">
           <img class="av" src="../../../img/ds-chloe.jpg" alt="">
           <div class="li-main"><b>Chloe B.</b><small class="ms-camp">Direct message</small><small>Would love to shoot your latte art!</small></div>
           <div class="ms-right"><time>Sun</time></div>
         </div>
-        <div class="conv" data-cat="campaign" data-id="daniel">
+        <div class="conv" data-cat="campaign" data-id="daniel" data-rel="conn camp">
           <img class="av" src="../../../img/ds-daniel.jpg" alt="">
           <div class="li-main"><b>Daniel F.</b><small class="ms-camp">Coffee Lovers Content</small><small>Payment received, thank you!</small></div>
           <div class="ms-right"><time>2 Dec</time></div>
         </div>
-        <div class="conv" data-cat="campaign" data-id="amy">
+        <div class="conv" data-cat="campaign" data-id="amy" data-rel="conn camp">
           <img class="av" src="../../../img/ds-amy.jpg" alt="">
           <div class="li-main"><b>Amy R.</b><small class="ms-camp">Autumn Bakes Takeover</small><small>Loved working on this, thanks again!</small></div>
           <div class="ms-right"><time>1 Dec</time></div>
         </div>
-        <div class="conv" data-cat="direct" data-id="jamest">
+        <div class="conv" data-cat="direct" data-id="jamest" data-rel="">
           <img class="av" src="../../../img/ds-james-t.jpg" alt="">
           <div class="li-main"><b>James T.</b><small class="ms-camp">Direct message</small><small>Do you have any spring dates free?</small></div>
           <div class="ms-right"><time>29 Nov</time></div>
         </div>
-        <div class="conv" data-cat="campaign" data-id="marcus">
+        <div class="conv" data-cat="campaign" data-id="marcus" data-rel="camp">
           <img class="av" src="../../../img/hm-b-m2.jpg" alt="">
           <div class="li-main"><b>Marcus O.</b><small class="ms-camp">Weekend Brunch Buzz</small><small>Footage is uploading now.</small></div>
           <div class="ms-right"><time>27 Nov</time></div>
         </div>
-        <div class="conv" data-cat="direct" data-id="lily">
+        <div class="conv" data-cat="direct" data-id="lily" data-rel="">
           <img class="av" src="../../../img/br-m2.jpg" alt="">
           <div class="li-main"><b>Lily P.</b><small class="ms-camp">Direct message</small><small>Would flowers on the tables work for a shoot?</small></div>
           <div class="ms-right"><time>25 Nov</time></div>
         </div>
-        <div class="conv" data-cat="campaign" data-id="tom">
+        <div class="conv" data-cat="campaign" data-id="tom" data-rel="camp">
           <img class="av" src="../../../img/br-m3.jpg" alt="">
           <div class="li-main"><b>Tom G.</b><small class="ms-camp">New Menu Launch</small><small>I can post on Monday morning.</small></div>
           <div class="ms-right"><time>22 Nov</time></div>
         </div>
-        <div class="conv" data-cat="direct" data-id="ravi">
+        <div class="conv" data-cat="direct" data-id="ravi" data-rel="">
           <img class="av" src="../../../img/hm-b-m3.jpg" alt="">
           <div class="li-main"><b>Ravi S.</b><small class="ms-camp">Direct message</small><small>Happy to feature the café in my next video.</small></div>
           <div class="ms-right"><time>18 Nov</time></div>
@@ -358,6 +366,11 @@
   $('#ms-search').addEventListener('input', e => {
     const q = e.target.value.trim().toLowerCase();
     document.querySelectorAll('.ms-convs .conv').forEach(c => { c.style.display = !q || c.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+  });
+  // who you're talking to: all / connections / people you have campaigns with (Neil, 15 Dec)
+  $('#ms-rel').addEventListener('change', e => {
+    const v = e.target.value;
+    document.querySelectorAll('.ms-convs .conv').forEach(c => c.classList.toggle('f-off', v !== 'all' && !(c.dataset.rel || '').split(' ').includes(v)));
   });
   // agreement: send for approval
   $('#ag-send').addEventListener('click', () => {

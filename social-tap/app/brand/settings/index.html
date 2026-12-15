@@ -70,6 +70,12 @@
       .grid.st-ints, .grid:has(> .st-int) { grid-template-columns: minmax(0, 1fr); }
       .st-plan > div:last-child { text-align: left !important; flex-basis: 100%; padding-left: 68px; }
     }
+    .st-2fa .li-main b { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .st-2fa-acts { display: flex; gap: 14px; margin-top: 4px; }
+    .st-2fa-acts .link { border: 0; background: none; padding: 0; font-size: 13px; }
+    .st-2fa-acts[hidden] { display: none; }
+    #tf-method .opt-sm b, #tf-method .opt-sm .small { display: block; }
+    #tf-method .opt-sm > div { padding-right: 26px; }
   </style>
 </head>
 <body data-role="brand" data-page="settings">
@@ -237,7 +243,7 @@
       <div class="card-head"><div><h2><i class="ph-duotone ph-shield-check"></i>Sign-in &amp; security</h2><p>Keep your account and data secure.</p></div></div>
       <div>
         <div class="st-row"><span class="li-ic"><i class="ph-duotone ph-key"></i></span><div class="li-main"><b>Password</b><small>Last changed 3 months ago</small></div><button class="btn btn-sm btn-ghost" data-toast="We've emailed you a secure link to change your password">Change</button></div>
-        <label class="st-row"><span class="li-ic"><i class="ph-duotone ph-device-mobile"></i></span><div class="li-main"><b>Two-step verification</b><small>A code from your phone each time you sign in.</small></div><span class="toggle"><input type="checkbox" checked aria-label="Two-step verification" data-say="Two-step verification"><span></span></span></label>
+        <div class="st-row st-2fa" id="st-2fa"><span class="li-ic"><i class="ph-duotone ph-device-mobile"></i></span><div class="li-main"><b>Two-step verification <span class="badge b-green" id="tf-badge">On</span></b><small id="tf-sub">A 6-digit code by text to •••• 2345 each time you log in.</small><span class="st-2fa-acts" id="tf-acts"><button class="link" type="button" data-open="m-2fa">Change method</button><button class="link" type="button" data-toast="10 backup codes downloaded. Keep them somewhere safe">Backup codes</button></span></div><label class="toggle"><input type="checkbox" checked id="tf-tg" aria-label="Two-step verification"><span></span></label></div>
         <label class="st-row"><span class="li-ic"><i class="ph-duotone ph-bell-ringing"></i></span><div class="li-main"><b>New sign-in alerts</b><small>Email me when a new device signs in.</small></div><span class="toggle"><input type="checkbox" checked aria-label="New sign-in alerts" data-say="Sign-in alerts"><span></span></span></label>
       </div>
     </div>
@@ -286,6 +292,36 @@
 </main>
 
 <!-- Invite member -->
+<!-- Two-step verification set-up (Neil, 15 Dec) -->
+<div class="modal" id="m-2fa" role="dialog" aria-modal="true" aria-labelledby="tf-h">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <span class="label-tag pink">Security</span>
+    <h2 id="tf-h" class="mt-12" style="font-size:22px;font-weight:900">Set up two-step verification</h2>
+    <p class="muted mt-8">Each time you log in, we'll ask for your password and a 6-digit code.</p>
+    <span class="lbl mt-16" style="display:block">How should we send your code?</span>
+    <div class="stack mt-8" data-single style="gap:8px" id="tf-method">
+      <div class="opt opt-sm is-on" data-m="sms"><i class="ph-duotone ph-chat-text"></i><div><b>Text message</b><span class="small muted">To +44 •••• 2345</span></div></div>
+      <div class="opt opt-sm" data-m="app"><i class="ph-duotone ph-qr-code"></i><div><b>Authenticator app</b><span class="small muted">Google Authenticator, Microsoft Authenticator or similar</span></div></div>
+    </div>
+    <div class="tf-check mt-16">
+      <b class="strong small">Enter the code we just sent</b>
+      <div class="otp mt-8" id="tf-otp"><input inputmode="numeric" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6"></div>
+      <button class="link mt-8" type="button" id="tf-fill" style="border:0;background:none">Prototype: fill a code</button>
+    </div>
+    <div class="row-between mt-16"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" type="button" id="tf-go"><i class="ph-bold ph-shield-check"></i>Turn on</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-2fa-off" role="dialog" aria-modal="true" aria-labelledby="tf-off-h">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 id="tf-off-h" style="font-size:22px;font-weight:900">Turn off two-step verification?</h2>
+    <p class="muted mt-8">Your account will only be protected by your password. We recommend keeping it on.</p>
+    <div class="row-between mt-16"><button class="btn btn-ghost" data-close>Keep it on</button><button class="btn btn-danger" type="button" id="tf-off-go">Turn off</button></div>
+  </div>
+</div>
+
 <div class="modal" id="m-invite" role="dialog" aria-modal="true" aria-labelledby="m-invite-h">
   <div class="modal-box">
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
@@ -345,6 +381,33 @@
 <script>
   (function () {
     const t = m => window.stToast(m);
+    // ---- two-step verification: real on/off (prototype: localStorage, read by the login page) ----
+    const tg = document.getElementById('tf-tg'), m2 = document.getElementById('m-2fa'), mOff = document.getElementById('m-2fa-off');
+    const getM = () => { try { return localStorage.getItem('st-2fa-m') || 'sms'; } catch (e) { return 'sms'; } };
+    const isOn = () => { try { return localStorage.getItem('st-2fa') !== 'off'; } catch (e) { return true; } };
+    function show2fa() {
+      const on = isOn(), b = document.getElementById('tf-badge');
+      tg.checked = on; b.className = 'badge ' + (on ? 'b-green' : 'b-amber'); b.textContent = on ? 'On' : 'Off';
+      document.getElementById('tf-sub').textContent = on ? (getM() === 'app' ? 'A 6-digit code from your authenticator app each time you log in.' : 'A 6-digit code by text to •••• 2345 each time you log in.') : 'Off. Turn it on to protect your account with a code as well as your password.';
+      document.getElementById('tf-acts').hidden = !on;
+    }
+    show2fa();
+    tg.addEventListener('change', () => {
+      if (tg.checked) { tg.checked = false; m2.classList.add('is-on'); }   // turn on only after the set-up
+      else { tg.checked = true; mOff.classList.add('is-on'); }            // confirm before turning off
+    });
+    const tfIns = [...document.querySelectorAll('#tf-otp input')];
+    document.getElementById('tf-fill').addEventListener('click', () => '482913'.split('').forEach((d, i) => tfIns[i].value = d));
+    document.getElementById('tf-go').addEventListener('click', () => {
+      if (tfIns.some(i => !i.value)) { t('Enter all 6 digits of the code'); tfIns.find(i => !i.value).focus(); return; }
+      const m = (document.querySelector('#tf-method .opt.is-on') || {}).dataset.m || 'sms';
+      try { localStorage.setItem('st-2fa', 'on'); localStorage.setItem('st-2fa-m', m); } catch (e) { /* private mode */ }
+      tfIns.forEach(i => i.value = ''); m2.classList.remove('is-on'); show2fa(); t('Two-step verification is on');
+    });
+    document.getElementById('tf-off-go').addEventListener('click', () => {
+      try { localStorage.setItem('st-2fa', 'off'); } catch (e) { /* private mode */ }
+      mOff.classList.remove('is-on'); show2fa(); t('Two-step verification is off');
+    });
     // integrations: toggle connects/disconnects
     document.querySelectorAll('[data-int]').forEach(i => i.addEventListener('change', () => {
       const s = i.closest('.st-int').querySelector('[data-state]');

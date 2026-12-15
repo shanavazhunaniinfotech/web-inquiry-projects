@@ -146,6 +146,106 @@
       .bs-match .row .btn { flex: 1; }
       .step-foot .btn { flex: 1; }
     }
+    /* ---------- Neil, 15 Dec: account step, AI checks, goals box, content step, matches ---------- */
+    .bs-acc { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+    .bs-n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--pink); color: #fff; font-size: 13px; font-style: normal; margin-right: 8px; vertical-align: 2px; }
+    .bs-via { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--pink-50); border: 1px solid var(--pink-100); margin-bottom: 18px; }
+    .bs-via-ic { width: 38px; height: 38px; border-radius: 10px; background: #fff; display: grid; place-items: center; font-size: 20px; flex: none; box-shadow: 0 0 0 1px var(--line); }
+    .bs-via b { display: block; color: var(--ink); }
+    .bs-via small { color: var(--muted); font-size: 13px; }
+    .bs-ok { color: var(--green); font-weight: 600; }
+    .bs-pwbox { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .bs-pwf { position: relative; }
+    .bs-pwf .input { padding-right: 46px; }
+    .bs-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: none; border-radius: 10px; color: var(--muted); display: grid; place-items: center; font-size: 18px; cursor: pointer; }
+    .bs-eye:hover { color: var(--ink); background: var(--pink-50); }
+    .bs-rules { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 13.5px; color: var(--muted); }
+    .bs-rules li { display: flex; align-items: center; gap: 8px; }
+    .bs-rules li.ok { color: var(--green); font-weight: 600; }
+    .bs-acc-side .bs-find { margin: 0; }
+    .bs-spin { animation: bs-spin .8s linear infinite; }
+    @keyframes bs-spin { to { transform: rotate(360deg); } }
+    .socials .off { color: #D9D2D8; }
+    .bs-socrow { flex-wrap: wrap; gap: 8px; }
+    .bs-ai-box { padding: 14px 16px; border-radius: 16px; background: var(--pink-50); border: 1px solid var(--pink-100); }
+    .bs-imp { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+    .bs-imp li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #fff; font-size: 13.5px; color: var(--text); border: 1px solid var(--line); }
+    .bs-imp li b { color: var(--ink); }
+    .bs-imp li.done { opacity: .7; }
+    .bs-imp li .btn { flex: none; }
+    .bs-addrow { display: flex; gap: 8px; margin-top: 10px; }
+    .bs-addrow .input { flex: 1; min-width: 0; }
+    .bs-addrow .btn { flex: none; }
+    .bs-aimsg { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; }
+    .bs-aimsg > i { font-size: 18px; flex: none; margin-top: 1px; }
+    .bs-aimsg.ok { background: var(--green-50); color: #0B7A4B; }
+    .bs-aimsg.bad { background: var(--amber-50); color: #8A5A00; }
+    .bs-aimsg[hidden] { display: none; }
+    .bs-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; color: var(--muted); }
+    .bs-try .chip { height: 28px; font-size: 12.5px; padding: 0 10px; }
+    .chip-ai .ph-seal-check { color: var(--green); font-size: 14px; }
+    .chip-pk.is-on.chip-ai .ph-seal-check { color: #fff; }
+    .bs-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 48px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; cursor: text; }
+    .bs-tags:focus-within { border-color: var(--pink); box-shadow: 0 0 0 3px var(--pink-50); }
+    .bs-tags .chip { height: 30px; padding: 0 6px 0 12px; }
+    .bs-tags .chip button, .bs-val .chip button { border: 0; background: none; padding: 0 2px; color: inherit; cursor: pointer; display: grid; place-items: center; }
+    .bs-tags input { flex: 1; min-width: 160px; border: 0; outline: 0; font: inherit; font-size: 14px; padding: 6px 4px; background: transparent; }
+    .bs-goalai { border: 1.5px solid var(--pink-100); background: linear-gradient(180deg, #fff, var(--pink-50)); }
+    .bs-goalai.need { border-color: var(--pink); box-shadow: 0 0 0 4px var(--pink-50); }
+    .bs-goal-out { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--pink-100); }
+    .bs-ideas { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+    .bs-ideas li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); font-size: 14px; }
+    .bs-ideas li i { color: var(--amber); font-size: 18px; flex: none; }
+    .bs-goal.ai-pick .ph::after { content: "AI pick"; position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 700; }
+    .bs-goal .ph { position: relative; }
+    .bs-ctypes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .bs-ctypes .opt b { font-size: 15px; padding-right: 26px; }
+    .bs-cmore { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
+    .bs-cmore .opt-sm b { display: block; }
+    .bs-matches { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    .bs-matches:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; border-radius: 8px; }
+    .list > .li.bs-match { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who reach" "act act"; gap: 12px 16px; }
+    .bs-match .who { grid-area: who; }
+    .bs-match .reach { grid-area: reach; text-align: right; }
+    .bs-match .reach .socials { justify-content: flex-end; }
+    .bs-mact { grid-area: act; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .bs-mact [data-req] { margin-left: auto; }
+    .bs-mact .btn.is-done { opacity: 1; background: var(--green-50); border-color: var(--green-50); color: #0B7A4B; }
+    .bs-more { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .bs-more.gone { visibility: hidden; }
+    .bs-prof { width: min(520px, 100%); }
+    .bs-prof-top { display: flex; align-items: center; gap: 16px; padding-right: 40px; }
+    .bs-prof-top .av { width: 84px; height: 84px; }
+    .bs-prof-top h2 { font-size: 24px; font-weight: 900; }
+    .bs-prof-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    .bs-prof-stats > div { padding: 12px; border-radius: 14px; background: var(--bg); text-align: center; }
+    .bs-prof-stats b { display: flex; justify-content: center; gap: 6px; font-family: var(--f-display); font-size: 18px; color: var(--ink); }
+    .bs-prof-stats small { color: var(--muted); font-size: 12px; }
+    .bs-prof-act { justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    @media (max-width: 1280px) { .bs-ctypes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1100px) {
+      .bs-acc { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 900px) { .bs-ctypes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bs-cmore { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 680px) {
+      .bs-acc-side { display: none; }
+      .bs-rules { grid-template-columns: minmax(0, 1fr); }
+      .bs-acc .grid.g-2 { grid-template-columns: minmax(0, 1fr); }
+      .bs-imp li { flex-direction: column; align-items: stretch; }
+      .bs-addrow { flex-direction: column; }
+      .bs-addrow .input { flex: none; }
+      .list > .li.bs-match { grid-template-columns: minmax(0, 1fr); grid-template-areas: "who" "act"; }
+      .bs-mact [data-req] { margin-left: 0; }
+      .bs-ctypes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .bs-ctypes .opt { padding: 12px; }
+      .bs-ctypes .opt > span { display: none; }
+      .bs-ctypes .opt b { font-size: 14px; }
+      .bs-mact { justify-content: stretch; }
+      .bs-mact .btn { flex: 1 1 auto; justify-content: center; }
+      .bs-mact .bs-conn span { display: inline; }
+      .bs-prof-top .av { width: 64px; height: 64px; }
+      .bs-prof-act .btn { flex: 1; justify-content: center; }
+    }
   </style>
 </head>
 <body class="flow-page">
@@ -162,48 +262,66 @@
 
 <div class="flow" data-flow="Step">
   <nav class="steps" aria-label="Sign-up steps">
-    <div class="steps-title"><b>Set up your brand</b><small>Six quick steps. AI does the heavy lifting.</small></div>
+    <div class="steps-title"><b>Set up your brand</b><small>Seven quick steps. AI does the heavy lifting.</small></div>
     <a href="#step-1" data-goto="1"><span class="n">1</span><span class="t">Your account</span></a>
     <a href="#step-2" data-goto="2"><span class="n">2</span><span class="t">Discover your brand</span></a>
     <a href="#step-3" data-goto="3"><span class="n">3</span><span class="t">Review your profile</span></a>
     <a href="#step-4" data-goto="4"><span class="n">4</span><span class="t">Who to reach</span></a>
     <a href="#step-5" data-goto="5"><span class="n">5</span><span class="t">Your goals</span></a>
-    <a href="#step-6" data-goto="6"><span class="n">6</span><span class="t">Ready to connect</span></a>
+    <a href="#step-6" data-goto="6"><span class="n">6</span><span class="t">Content</span></a>
+    <a href="#step-7" data-goto="7"><span class="n">7</span><span class="t">Ready to connect</span></a>
   </nav>
 
   <div>
     <!-- ============ 1 ============ -->
     <section class="step-pane" data-step="1">
-      <div class="step-head"><span class="label-tag pink">Step 1 · Account</span><h1>Let's get you <span class="pk">set up</span></h1><p>Tell us how you want to use Social Tap.</p></div>
-      <div class="grid g-3 bs-roles" data-single>
-        <div class="opt is-on"><i class="ph-duotone ph-storefront"></i><b>I'm a Brand</b><span>Promote my business, products or services with real people.</span></div>
-        <a class="opt" href="../../creator/signup/"><i class="ph-duotone ph-users-three"></i><b>I'm a Community Member</b><span>Share opportunities, create content and earn from my socials.</span></a>
-        <div class="opt"><i class="ph-duotone ph-stack"></i><b>I want Both</b><span>Promote my business and also take part in opportunities.</span></div>
-      </div>
-
-      <div class="card mt-16">
-        <h2 class="bs-sec"><i class="ph-duotone ph-user-circle-plus"></i>Create your account</h2>
-        <div class="field">
-          <label for="bs-mail">Work email</label>
-          <div class="bs-mail">
-            <div class="input-ic"><i class="ph-duotone ph-envelope-simple"></i><input class="input" id="bs-mail" type="email" placeholder="Enter your email address" value="neil@grindandco.co.uk"></div>
-            <button class="btn btn-primary" type="button" id="bs-send">Send me a code <i class="ph-bold ph-arrow-right"></i></button>
+      <div class="step-head"><span class="label-tag pink">Step 1 · Account</span><h1>Verify your <span class="pk">email</span></h1><p id="bs-s1-sub">We'll send you a 6-digit code, then you'll choose a password.</p></div>
+      <div class="bs-acc">
+        <div class="card">
+          <div class="bs-via" id="bs-via" hidden><span class="bs-via-ic" id="bs-via-ic"></span><div><b id="bs-via-t">Signed up with Google</b><small>We still need to confirm your email address with a one-time code.</small></div></div>
+          <h2 class="bs-sec"><span class="bs-n">1</span>Confirm your email</h2>
+          <div class="field">
+            <label for="bs-mail">Work email</label>
+            <div class="bs-mail">
+              <div class="input-ic"><i class="ph-duotone ph-envelope-simple"></i><input class="input" id="bs-mail" type="email" placeholder="Enter your email address" value="neil@grindandco.co.uk" autocomplete="email"></div>
+              <button class="btn btn-primary" type="button" id="bs-send">Send me a code <i class="ph-bold ph-arrow-right"></i></button>
+            </div>
           </div>
+          <div class="bs-code" id="bs-code">
+            <div class="row-between wrap"><div><b class="strong">Enter your 6-digit code</b><p class="small muted">Sent to <span id="bs-sent-to">neil@grindandco.co.uk</span></p></div><button class="link" style="border:0;background:none" data-toast="New code sent">Resend code</button></div>
+            <div class="otp mt-12" id="bs-otp"><input inputmode="numeric" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6"></div>
+            <div class="row mt-12 wrap"><button class="btn btn-dark" type="button" id="bs-verify">Verify email</button><button class="link" type="button" style="border:0;background:none" id="bs-fill">Prototype: fill a code</button></div>
+            <p class="small mt-8 bs-ok" id="bs-verified" hidden><i class="ph-bold ph-check-circle"></i> Email verified</p>
+          </div>
+
+          <div class="bs-pwbox" id="bs-pwbox" hidden>
+            <h2 class="bs-sec"><span class="bs-n">2</span>Choose a password</h2>
+            <div class="grid g-2" style="gap:14px">
+              <div class="field"><label for="bs-pw">Password</label><div class="input-ic bs-pwf"><i class="ph-duotone ph-lock-key"></i><input class="input" id="bs-pw" type="password" placeholder="At least 8 characters" autocomplete="new-password"><button type="button" class="bs-eye" data-eye="bs-pw" aria-label="Show password"><i class="ph-bold ph-eye"></i></button></div></div>
+              <div class="field"><label for="bs-pw2">Confirm password</label><div class="input-ic bs-pwf"><i class="ph-duotone ph-lock-key"></i><input class="input" id="bs-pw2" type="password" placeholder="Type it again" autocomplete="new-password"><button type="button" class="bs-eye" data-eye="bs-pw2" aria-label="Show password"><i class="ph-bold ph-eye"></i></button></div></div>
+            </div>
+            <ul class="bs-rules" id="bs-rules">
+              <li data-r="len"><i class="ph-bold ph-circle"></i>8 or more characters</li>
+              <li data-r="num"><i class="ph-bold ph-circle"></i>At least one number</li>
+              <li data-r="cap"><i class="ph-bold ph-circle"></i>At least one capital letter</li>
+              <li data-r="match"><i class="ph-bold ph-circle"></i>Both passwords match</li>
+            </ul>
+          </div>
+          <p class="small muted mt-16" style="text-align:center">Already have an account? <a class="link" href="../../login/">Log in</a></p>
         </div>
-        <div class="bs-code" id="bs-code">
-          <div class="row-between wrap"><div><b class="strong">Enter your 6-digit code</b><p class="small muted">Sent to neil@grindandco.co.uk</p></div><button class="link" style="border:0;background:none" data-toast="New code sent">Resend code</button></div>
-          <div class="otp mt-12"><input inputmode="numeric" maxlength="1" value="8" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" value="4" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" value="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" value="6" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" value="2" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" value="9" aria-label="Digit 6"></div>
-          <p class="small mt-8" style="color:var(--green);font-weight:600"><i class="ph-bold ph-check-circle"></i> Email verified</p>
-        </div>
-        <div class="or">or continue with</div>
-        <div class="bs-sso">
-          <button class="btn btn-ghost" data-next><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google</button>
-          <button class="btn btn-ghost" data-next><i class="ph-fill ph-apple-logo"></i>Apple</button>
-          <button class="btn btn-ghost" data-next><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</button>
-        </div>
-        <p class="small muted mt-16" style="text-align:center">Already have an account? <a class="link" href="../../login/">Log in</a></p>
+        <aside class="card card-soft bs-acc-side">
+          <span class="label-tag pink" id="bs-type">Brand account</span>
+          <h2 class="bs-sec mt-12" style="margin-bottom:6px">Then we'll build your profile</h2>
+          <p class="small muted">You've picked your account type, so next you'll go straight on to your brand profile.</p>
+          <ul class="bs-find mt-12">
+            <li><i class="ph-fill ph-check-circle"></i>AI drafts your profile</li>
+            <li><i class="ph-fill ph-check-circle"></i>Pick who to reach</li>
+            <li><i class="ph-fill ph-check-circle"></i>Set your goals and content</li>
+            <li><i class="ph-fill ph-check-circle"></i>Meet your top matches</li>
+          </ul>
+        </aside>
       </div>
-      <div class="step-foot"><button class="btn btn-ghost" data-prev data-prev-href="../../join/"><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev data-prev-href="../../join/"><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" id="bs-s1-next" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
     </section>
 
     <!-- ============ 2 ============ -->
@@ -223,6 +341,10 @@
               <div class="input-ic"><i class="ph-fill ph-tiktok-logo c-tt"></i><input class="input" placeholder="TikTok URL" value="tiktok.com/@grindandco" aria-label="TikTok URL"></div>
               <div class="input-ic"><i class="ph-fill ph-linkedin-logo c-li"></i><input class="input" placeholder="LinkedIn URL" aria-label="LinkedIn URL"></div>
               <div class="input-ic"><i class="ph-fill ph-youtube-logo c-yt"></i><input class="input" placeholder="YouTube URL" aria-label="YouTube URL"></div>
+              <div class="input-ic"><i class="ph-fill ph-x-logo c-x"></i><input class="input" placeholder="X (Twitter) URL" aria-label="X URL"></div>
+              <div class="input-ic"><i class="ph-fill ph-pinterest-logo c-pin"></i><input class="input" placeholder="Pinterest URL" aria-label="Pinterest URL"></div>
+              <div class="input-ic"><i class="ph-fill ph-snapchat-logo c-sc"></i><input class="input" placeholder="Snapchat URL" aria-label="Snapchat URL"></div>
+              <div class="input-ic"><i class="ph-fill ph-threads-logo c-th"></i><input class="input" placeholder="Threads URL" aria-label="Threads URL"></div>
             </div>
           </div>
           <div class="field">
@@ -263,11 +385,19 @@
             <div class="li"><span>Industry</span><div class="li-main"><i class="ph-duotone ph-coffee"></i>Food &amp; Drink</div><button class="link" style="border:0;background:none" data-toast="Industry: pick from the list">Edit</button></div>
             <div class="li"><span>Location</span><div class="li-main"><i class="ph-duotone ph-map-pin"></i>Manchester, UK</div><button class="link" style="border:0;background:none" data-toast="Location updated">Edit</button></div>
             <div class="li"><span>Website</span><div class="li-main"><i class="ph-duotone ph-link"></i>www.grindandco.co.uk</div><button class="link" style="border:0;background:none" data-goto="2">Edit</button></div>
-            <div class="li"><span>Socials</span><div class="li-main socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-facebook-logo c-fb"></i><i class="ph-fill ph-tiktok-logo c-tt"></i><i class="ph-fill ph-linkedin-logo c-li"></i><i class="ph-fill ph-youtube-logo c-yt"></i></div><button class="link" style="border:0;background:none" data-goto="2">Edit</button></div>
+            <div class="li"><span>Socials</span><div class="li-main socials bs-socrow" title="Connected socials in colour"><i class="ph-fill ph-instagram-logo c-ig" title="Instagram"></i><i class="ph-fill ph-tiktok-logo c-tt" title="TikTok"></i><i class="ph-fill ph-facebook-logo off" title="Facebook: not added"></i><i class="ph-fill ph-youtube-logo off" title="YouTube: not added"></i><i class="ph-fill ph-linkedin-logo off" title="LinkedIn: not added"></i><i class="ph-fill ph-x-logo off" title="X: not added"></i><i class="ph-fill ph-pinterest-logo off" title="Pinterest: not added"></i><i class="ph-fill ph-snapchat-logo off" title="Snapchat: not added"></i><i class="ph-fill ph-threads-logo off" title="Threads: not added"></i></div><button class="link" style="border:0;background:none" data-goto="2">Edit</button></div>
           </div>
         </div>
         <div class="card stack" style="gap:16px">
           <div class="row-between"><h2 class="bs-sec" style="margin:0"><i class="ph-fill ph-sparkle"></i>AI draft</h2><span class="badge b-green">Looks good</span></div>
+          <div class="bs-ai-box" id="bs-improve">
+            <div class="row-between"><b><span class="ai-tag">AI</span>3 ways to improve your profile</b><button class="link" type="button" style="border:0;background:none" id="bs-imp-all">Apply all</button></div>
+            <ul class="bs-imp">
+              <li data-for="bs-about" data-text="An independent coffee house in Manchester's Northern Quarter serving speciality coffee, fresh food and a welcoming community space, open 7 days a week."><span><b>About:</b> say where you are and when you're open, so locals know they can visit.</span><button class="btn btn-xs btn-soft" type="button">Apply</button></li>
+              <li data-for="bs-prod" data-text="Speciality coffee roasted in Manchester, freshly baked pastries, all-day brunch, private hire for up to 40 guests and monthly community events."><span><b>Products:</b> add numbers and details (e.g. private hire size) so creators can talk about them.</span><button class="btn btn-xs btn-soft" type="button">Apply</button></li>
+              <li data-for="bs-diff" data-text="Locally sourced ingredients from Greater Manchester suppliers, independent and family-run since 2016, and a strong focus on supporting our neighbourhood."><span><b>What makes you different:</b> mention who you buy from and how long you've been open.</span><button class="btn btn-xs btn-soft" type="button">Apply</button></li>
+            </ul>
+          </div>
           <div class="field"><label for="bs-about">About our business</label><div class="bs-edit"><textarea class="textarea" id="bs-about">An independent coffee house serving speciality coffee, fresh food and a welcoming community space.</textarea><button type="button" aria-label="Edit" data-toast="Click into the text to edit"><i class="ph-bold ph-pencil-simple"></i></button></div></div>
           <div class="field"><label for="bs-prod">Products &amp; services</label><div class="bs-edit"><textarea class="textarea" id="bs-prod">Speciality coffee, freshly baked pastries, brunch, private hire and community events.</textarea><button type="button" aria-label="Edit" data-toast="Click into the text to edit"><i class="ph-bold ph-pencil-simple"></i></button></div></div>
           <div class="field"><label for="bs-diff">What makes us different</label><div class="bs-edit"><textarea class="textarea" id="bs-diff">Locally sourced ingredients, independent ownership and a strong local community focus.</textarea><button type="button" aria-label="Edit" data-toast="Click into the text to edit"><i class="ph-bold ph-pencil-simple"></i></button></div></div>
@@ -279,6 +409,11 @@
               <span class="chip">Inclusivity <button type="button" aria-label="Remove Inclusivity"><i class="ph-bold ph-x"></i></button></span>
               <button class="chip" type="button" id="bs-add-val" style="border-style:dashed"><i class="ph-bold ph-plus"></i>Add value</button>
             </div>
+            <div class="bs-addrow" id="bs-val-row" hidden>
+              <input class="input" id="bs-val-in" placeholder="Type a brand value, e.g. Friendly" aria-label="New brand value" maxlength="40">
+              <button class="btn btn-primary" type="button" id="bs-val-go"><i class="ph-fill ph-sparkle"></i>Check &amp; add</button>
+            </div>
+            <p class="bs-aimsg" id="bs-val-msg" role="status" hidden></p>
           </div>
         </div>
       </div>
@@ -300,7 +435,13 @@
             </div>
           </div>
           <div class="bs-loc">
-            <div class="field"><label for="bs-town">Location <span class="muted" style="font-weight:500">(town, city or postcode)</span></label><div class="input-ic"><i class="ph-duotone ph-map-pin"></i><input class="input" id="bs-town" value="Manchester"></div></div>
+            <div class="field"><label for="bs-town">Cities &amp; countries <span class="muted" style="font-weight:500">(add as many as you like)</span></label>
+              <div class="bs-tags" id="bs-places">
+                <span class="chip">Manchester <button type="button" aria-label="Remove Manchester"><i class="ph-bold ph-x"></i></button></span>
+                <input id="bs-town" list="bs-place-list" placeholder="Add a city or country, then press Enter" aria-label="Add a city or country">
+              </div>
+              <datalist id="bs-place-list"><option value="Salford"><option value="Stockport"><option value="Liverpool"><option value="Leeds"><option value="Birmingham"><option value="London"><option value="Bristol"><option value="Glasgow"><option value="Edinburgh"><option value="Cardiff"><option value="United Kingdom"><option value="Ireland"><option value="France"><option value="Spain"><option value="Germany"><option value="United States"></datalist>
+            </div>
             <div class="field"><label for="bs-radius">Radius</label><div class="bs-range"><input type="range" id="bs-radius" min="1" max="100" value="25"><output for="bs-radius" id="bs-radius-out">25 miles</output></div></div>
           </div>
           <div>
@@ -313,8 +454,13 @@
               <button class="chip chip-pk is-on" data-toggle><i class="ph-bold ph-fork-knife"></i>Food lovers</button>
               <button class="chip chip-pk" data-toggle data-rec><i class="ph-bold ph-heartbeat"></i>Lifestyle &amp; wellbeing</button>
               <button class="chip chip-pk" data-toggle data-rec><i class="ph-bold ph-users-three"></i>Community groups</button>
-              <button class="chip" data-toast="Type your own audience (prototype)" style="border-style:dashed"><i class="ph-bold ph-plus"></i>Other</button>
+              <button class="chip" type="button" id="bs-aud-add" style="border-style:dashed"><i class="ph-bold ph-plus"></i>Other</button>
             </div>
+            <div class="bs-addrow" id="bs-aud-row" hidden>
+              <input class="input" id="bs-aud-in" placeholder="Who else? e.g. Dog owners" aria-label="Add your own audience" maxlength="40">
+              <button class="btn btn-primary" type="button" id="bs-aud-go"><i class="ph-fill ph-sparkle"></i>Check &amp; add</button>
+            </div>
+            <p class="bs-aimsg" id="bs-aud-msg" role="status" hidden></p>
           </div>
         </div>
         <aside class="card card-soft">
@@ -329,13 +475,24 @@
           <button class="btn btn-ghost btn-block" id="bs-add-all"><i class="ph-bold ph-plus-circle"></i>Add all suggestions</button>
         </aside>
       </div>
-      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" id="bs-s4-next" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
     </section>
 
     <!-- ============ 5 ============ -->
     <section class="step-pane" data-step="5">
-      <div class="step-head"><span class="label-tag pink">Step 5 · Goals</span><h1>What do you want <span class="pk">to achieve?</span></h1><p>Choose your goals and tell us a little more about your campaign plans.</p></div>
-      <div class="bs-goals">
+      <div class="step-head"><span class="label-tag pink">Step 5 · Goals</span><h1>What do you want <span class="pk">to achieve?</span></h1><p>Tell our AI what you want to achieve. It will tick the right goals for you and share some ideas.</p></div>
+      <div class="card bs-goalai" id="bs-goalai">
+        <div class="row-between wrap"><h2 class="bs-sec" style="margin:0"><span class="ai-tag">AI</span>Describe your goals <span class="pk">*</span></h2><span class="badge b-pink no-dot" id="bs-goal-badge">Required</span></div>
+        <p class="small muted mt-8">In your own words: what would make Social Tap a success for you?</p>
+        <textarea class="textarea mt-12" id="bs-goal-in" aria-label="Describe your goals" placeholder="e.g. We want more students and families coming in on weekdays, and some short videos for Instagram to show off our new winter menu."></textarea>
+        <div class="row-between wrap mt-12"><button class="link" type="button" style="border:0;background:none" id="bs-goal-eg">Use an example</button><button class="btn btn-primary" type="button" id="bs-goal-go"><i class="ph-fill ph-sparkle"></i>Analyse my goals</button></div>
+        <div class="bs-goal-out" id="bs-goal-out" hidden>
+          <p class="bs-ok"><i class="ph-bold ph-check-circle"></i> <span id="bs-goal-sum"></span></p>
+          <b class="strong">Ideas for you</b>
+          <ul class="bs-ideas" id="bs-ideas"></ul>
+        </div>
+      </div>
+      <div class="bs-goals mt-16">
         <div class="opt bs-goal is-on"><div class="ph"><img src="../../../img/goal-local.jpg" alt=""><i class="ph-duotone ph-storefront"></i></div><b>Get more people through my door</b></div>
         <div class="opt bs-goal"><div class="ph"><img src="../../../img/goal-sales.jpg" alt=""><i class="ph-duotone ph-shopping-cart"></i></div><b>Increase online sales</b></div>
         <div class="opt bs-goal is-on"><div class="ph"><img src="../../../img/goal-aware.jpg" alt=""><i class="ph-duotone ph-megaphone"></i></div><b>Get my brand noticed</b></div>
@@ -361,6 +518,11 @@
               <button class="chip is-on" data-toggle><i class="ph-fill ph-tiktok-logo"></i>TikTok</button>
               <button class="chip" data-toggle><i class="ph-fill ph-facebook-logo"></i>Facebook</button>
               <button class="chip" data-toggle><i class="ph-fill ph-youtube-logo"></i>YouTube</button>
+              <button class="chip" data-toggle><i class="ph-fill ph-linkedin-logo"></i>LinkedIn</button>
+              <button class="chip" data-toggle><i class="ph-fill ph-x-logo"></i>X</button>
+              <button class="chip" data-toggle><i class="ph-fill ph-pinterest-logo"></i>Pinterest</button>
+              <button class="chip" data-toggle><i class="ph-fill ph-snapchat-logo"></i>Snapchat</button>
+              <button class="chip" data-toggle><i class="ph-fill ph-threads-logo"></i>Threads</button>
             </div>
           </div>
           <div class="field"><span class="lbl">Campaign style</span>
@@ -372,37 +534,102 @@
         </div>
       </div>
 
-      <section class="ai mt-16">
-        <div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div>
-        <div class="ai-txt"><h2><span class="ai-tag">AI</span>Suggestion</h2><p>Based on your goals, we recommend local visits, food reviews and short-form videos to drive more customers to your coffee house.</p></div>
-        <div class="ai-act"><button class="btn btn-primary" data-toast="Suggestion added to your plan"><i class="ph-bold ph-check"></i>Use this suggestion</button></div>
-      </section>
-      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" id="bs-s5-next" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
     </section>
 
     <!-- ============ 6 ============ -->
     <section class="step-pane" data-step="6">
-      <div class="step-head"><div class="bs-done"><i class="ph-bold ph-check"></i></div><span class="label-tag pink">Step 6 · All set</span><h1 class="mt-8">You're ready <span class="pk">to connect!</span></h1><p>Your brand profile is live and we've found people who match your goals.</p></div>
+      <div class="step-head"><span class="label-tag pink">Step 6 · Content</span><h1>What content <span class="pk">interests you?</span></h1><p>Pick the types of content you might want to explore. You can change these any time.</p></div>
+      <div class="bs-ctypes">
+        <div class="opt"><i class="ph-duotone ph-film-reel"></i><b>Reels &amp; short videos</b><span>15–60 second clips for Instagram and Facebook.</span></div>
+        <div class="opt"><i class="ph-duotone ph-tiktok-logo"></i><b>TikTok videos</b><span>Trends, sounds and day-in-the-life clips.</span></div>
+        <div class="opt"><i class="ph-duotone ph-camera"></i><b>Photos</b><span>Product, food and lifestyle photography.</span></div>
+        <div class="opt"><i class="ph-duotone ph-circles-three"></i><b>Stories</b><span>Quick, behind-the-scenes updates that last 24 hours.</span></div>
+        <div class="opt"><i class="ph-duotone ph-star"></i><b>Reviews &amp; testimonials</b><span>Honest reviews from real customers.</span></div>
+        <div class="opt"><i class="ph-duotone ph-package"></i><b>Unboxing &amp; try-ons</b><span>First impressions of your products.</span></div>
+        <div class="opt"><i class="ph-duotone ph-video-camera"></i><b>YouTube videos</b><span>Longer reviews, vlogs and guides.</span></div>
+        <div class="opt"><i class="ph-duotone ph-broadcast"></i><b>Live streams</b><span>Live tastings, launches and Q&amp;As.</span></div>
+        <div class="opt"><i class="ph-duotone ph-chalkboard-teacher"></i><b>Tutorials &amp; how-tos</b><span>Recipes, tips and step-by-step guides.</span></div>
+        <div class="opt"><i class="ph-duotone ph-calendar-star"></i><b>Event coverage</b><span>Photos and clips from your events.</span></div>
+        <div class="opt"><i class="ph-duotone ph-users-three"></i><b>Behind the scenes</b><span>Meet the team and see how it's made.</span></div>
+        <div class="opt"><i class="ph-duotone ph-article"></i><b>Blogs &amp; articles</b><span>Written features and local guides.</span></div>
+      </div>
+      <div class="grid bs-cmore mt-16">
+        <div class="card">
+          <h2 class="bs-sec">Tell us what you have in mind <small>(optional)</small></h2>
+          <textarea class="textarea" id="bs-cwant" aria-label="What content you want" placeholder="e.g. Cosy winter videos of our hot chocolate, and photos of our brunch for the menu boards."></textarea>
+        </div>
+        <div class="card">
+          <h2 class="bs-sec">Do you have your own content?</h2>
+          <div class="stack" data-single style="gap:8px" id="bs-cown">
+            <div class="opt opt-sm"><i class="ph-duotone ph-folder-open"></i><div><b>I have my own content</b><span class="small muted">Photos and videos we can share</span></div></div>
+            <div class="opt opt-sm"><i class="ph-duotone ph-prohibit"></i><div><b>None yet</b><span class="small muted">We're starting from scratch</span></div></div>
+            <div class="opt opt-sm is-on"><i class="ph-duotone ph-magic-wand"></i><div><b>I need content</b><span class="small muted">Creators to make it for us</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next><i class="ph-bold ph-floppy-disk"></i>Save My Profile <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+
+    <!-- ============ 7 ============ -->
+    <section class="step-pane" data-step="7">
+      <div class="step-head"><div class="bs-done"><i class="ph-bold ph-check"></i></div><span class="label-tag pink">Step 7 · All set</span><h1 class="mt-8">You're ready <span class="pk">to connect!</span></h1><p>Your brand profile is saved and we've found people who match your goals.</p></div>
       <div class="grid g-main">
         <div class="card">
-          <div class="card-head"><div><h2><i class="ph-duotone ph-users-three"></i>Your top matches</h2><p>Real people near Manchester who fit your audience.</p></div><a class="link" href="../people/">Browse all <i class="ph-bold ph-arrow-right"></i></a></div>
-          <div class="list">
-            <div class="li bs-match">
+          <div class="card-head"><div><h2><i class="ph-duotone ph-users-three"></i>Your top matches</h2><p>Real people near Manchester who fit your audience. Scroll to see more.</p></div><a class="link" href="../people/">Browse all <i class="ph-bold ph-arrow-right"></i></a></div>
+          <div class="list bs-matches" id="bs-matches" tabindex="0" aria-label="Your top matches (scroll for more)">
+            <div class="li bs-match" data-p="sarah" data-name="Sarah M." data-img="ds-sarah" data-line="Local lifestyle &amp; family content" data-city="Manchester" data-rate="4.8" data-reach="12.4k" data-soc="ig tt yt" data-tags="Families,Food,Local events" data-bio="Mum of two sharing honest family days out, cafés and weekend plans around Manchester.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-sarah.jpg" alt=""><div><b>Sarah M. <i class="ph-fill ph-seal-check"></i></b><small>Local lifestyle &amp; family content</small><small><i class="ph-fill ph-map-pin pk"></i> Manchester · 4.8 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-tiktok-logo c-tt"></i><i class="ph-fill ph-youtube-logo c-yt"></i></div><b>12.4k</b><small>total reach</small></div>
-              <div class="row"><a class="btn btn-sm btn-ghost" href="../people/">View profile</a><button class="btn btn-sm btn-primary" data-toast="Connection request sent to Sarah M.">Connect</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Sarah M."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
             </div>
-            <div class="li bs-match">
+            <div class="li bs-match" data-p="james" data-name="James R." data-img="ds-james-r" data-line="Food, coffee &amp; local business" data-city="Manchester" data-rate="4.9" data-reach="8.7k" data-soc="ig tt" data-tags="Coffee,Food,Small business" data-bio="Coffee lover reviewing independent cafés and the people behind them.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-james-r.jpg" alt=""><div><b>James R. <i class="ph-fill ph-seal-check"></i></b><small>Food, coffee &amp; local business</small><small><i class="ph-fill ph-map-pin pk"></i> Manchester · 4.9 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-tiktok-logo c-tt"></i></div><b>8.7k</b><small>total reach</small></div>
-              <div class="row"><a class="btn btn-sm btn-ghost" href="../people/">View profile</a><button class="btn btn-sm btn-primary" data-toast="Connection request sent to James R.">Connect</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to James R."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
             </div>
-            <div class="li bs-match">
+            <div class="li bs-match" data-p="aisha" data-name="Aisha K." data-img="ds-aisha" data-line="Community events &amp; lifestyle" data-city="Manchester" data-rate="4.9" data-reach="15.2k" data-soc="ig fb tt" data-tags="Events,Lifestyle,Community" data-bio="Covers Manchester community events, markets and new openings every week.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-aisha.jpg" alt=""><div><b>Aisha K. <i class="ph-fill ph-seal-check"></i></b><small>Community events &amp; lifestyle</small><small><i class="ph-fill ph-map-pin pk"></i> Manchester · 4.9 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-facebook-logo c-fb"></i><i class="ph-fill ph-tiktok-logo c-tt"></i></div><b>15.2k</b><small>total reach</small></div>
-              <div class="row"><a class="btn btn-sm btn-ghost" href="../people/">View profile</a><button class="btn btn-sm btn-primary" data-toast="Connection request sent to Aisha K.">Connect</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Aisha K."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+            </div>
+            <div class="li bs-match" data-p="chloe" data-name="Chloe B." data-img="ds-chloe" data-line="Latte art &amp; café culture" data-city="Salford" data-rate="4.8" data-reach="9.6k" data-soc="ig tt" data-tags="Coffee,Photography" data-bio="Barista-turned-creator filming latte art and cosy café spots.">
+              <div class="who"><img class="av av-lg" src="../../../img/ds-chloe.jpg" alt=""><div><b>Chloe B. <i class="ph-fill ph-seal-check"></i></b><small>Latte art &amp; café culture</small><small><i class="ph-fill ph-map-pin pk"></i> Salford · 4.8 <i class="ph-fill ph-star"></i></small></div></div>
+              <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-tiktok-logo c-tt"></i></div><b>9.6k</b><small>total reach</small></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Chloe B."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+            </div>
+            <div class="li bs-match" data-p="daniel" data-name="Daniel F." data-img="ds-daniel" data-line="Students &amp; city life" data-city="Manchester" data-rate="4.7" data-reach="5.4k" data-soc="ig tt" data-tags="Students,Budget eats" data-bio="Uni student sharing the best-value food and study spots in the city.">
+              <div class="who"><img class="av av-lg" src="../../../img/ds-daniel.jpg" alt=""><div><b>Daniel F. <i class="ph-fill ph-seal-check"></i></b><small>Students &amp; city life</small><small><i class="ph-fill ph-map-pin pk"></i> Manchester · 4.7 <i class="ph-fill ph-star"></i></small></div></div>
+              <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-tiktok-logo c-tt"></i></div><b>5.4k</b><small>total reach</small></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Daniel F."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+            </div>
+            <div class="li bs-match" data-p="matt" data-name="Matt T." data-img="ds-matt" data-line="Brunch &amp; foodie reels" data-city="Stockport" data-rate="4.8" data-reach="11.1k" data-soc="ig yt" data-tags="Brunch,Food reviews" data-bio="Weekend brunch hunter with quick, punchy food reels.">
+              <div class="who"><img class="av av-lg" src="../../../img/ds-matt.jpg" alt=""><div><b>Matt T. <i class="ph-fill ph-seal-check"></i></b><small>Brunch &amp; foodie reels</small><small><i class="ph-fill ph-map-pin pk"></i> Stockport · 4.8 <i class="ph-fill ph-star"></i></small></div></div>
+              <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-youtube-logo c-yt"></i></div><b>11.1k</b><small>total reach</small></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Matt T."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+            </div>
+            <div class="li bs-match" data-p="amy" data-name="Amy R." data-img="ds-amy" data-line="Baking &amp; home lifestyle" data-city="Didsbury" data-rate="4.9" data-reach="11.3k" data-soc="ig pin" data-tags="Baking,Lifestyle" data-bio="Home baker and lifestyle creator who loves a good pastry.">
+              <div class="who"><img class="av av-lg" src="../../../img/ds-amy.jpg" alt=""><div><b>Amy R. <i class="ph-fill ph-seal-check"></i></b><small>Baking &amp; home lifestyle</small><small><i class="ph-fill ph-map-pin pk"></i> Didsbury · 4.9 <i class="ph-fill ph-star"></i></small></div></div>
+              <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-pinterest-logo c-pin"></i></div><b>11.3k</b><small>total reach</small></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Amy R."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+            </div>
+            <div class="li bs-match" data-p="jamest" data-name="James T." data-img="ds-james-t" data-line="Short coffee films" data-city="Salford" data-rate="4.7" data-reach="8.6k" data-soc="tt yt" data-tags="Video,Coffee" data-bio="Makes short cinematic films about coffee and the people who make it.">
+              <div class="who"><img class="av av-lg" src="../../../img/ds-james-t.jpg" alt=""><div><b>James T. <i class="ph-fill ph-seal-check"></i></b><small>Short coffee films</small><small><i class="ph-fill ph-map-pin pk"></i> Salford · 4.7 <i class="ph-fill ph-star"></i></small></div></div>
+              <div class="reach"><div class="socials"><i class="ph-fill ph-tiktok-logo c-tt"></i><i class="ph-fill ph-youtube-logo c-yt"></i></div><b>8.6k</b><small>total reach</small></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to James T."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+            </div>
+            <div class="li bs-match" data-p="marcus" data-name="Marcus O." data-img="hm-b-m2" data-line="Local food &amp; neighbourhoods" data-city="Stockport" data-rate="4.6" data-reach="6.1k" data-soc="ig fb" data-tags="Local,Food" data-bio="Shows off the best independent spots in Greater Manchester.">
+              <div class="who"><img class="av av-lg" src="../../../img/hm-b-m2.jpg" alt=""><div><b>Marcus O. <i class="ph-fill ph-seal-check"></i></b><small>Local food &amp; neighbourhoods</small><small><i class="ph-fill ph-map-pin pk"></i> Stockport · 4.6 <i class="ph-fill ph-star"></i></small></div></div>
+              <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-facebook-logo c-fb"></i></div><b>6.1k</b><small>total reach</small></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Marcus O."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+            </div>
+            <div class="li bs-match" data-p="lily" data-name="Lily P." data-img="br-m2" data-line="Flowers, tables &amp; styling" data-city="Chorlton" data-rate="4.8" data-reach="9.2k" data-soc="ig pin" data-tags="Styling,Lifestyle" data-bio="Florist and stylist creating beautiful table and café scenes.">
+              <div class="who"><img class="av av-lg" src="../../../img/br-m2.jpg" alt=""><div><b>Lily P. <i class="ph-fill ph-seal-check"></i></b><small>Flowers, tables &amp; styling</small><small><i class="ph-fill ph-map-pin pk"></i> Chorlton · 4.8 <i class="ph-fill ph-star"></i></small></div></div>
+              <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-pinterest-logo c-pin"></i></div><b>9.2k</b><small>total reach</small></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Lily P."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
             </div>
           </div>
+          <p class="bs-more" id="bs-more"><i class="ph-bold ph-arrow-down"></i>Scroll for 5 more matches</p>
         </div>
         <aside class="card bs-opp">
           <div class="row"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><span class="label-tag pink">Recommended next</span></div>
@@ -417,27 +644,278 @@
   </div>
 </div>
 
+<div class="modal" id="m-prof" role="dialog" aria-modal="true" aria-labelledby="mp-name">
+  <div class="modal-box bs-prof">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <div class="bs-prof-top"><img class="av" id="mp-img" src="../../../img/ds-sarah.jpg" alt=""><div><h2 id="mp-name">Sarah M.</h2><p class="small muted" id="mp-line"></p><p class="small" id="mp-meta"></p></div></div>
+    <p class="mt-16" id="mp-bio"></p>
+    <div class="bs-prof-stats"><div><b id="mp-reach"></b><small>total reach</small></div><div><b id="mp-rate"></b><small>rating</small></div><div><b class="socials" id="mp-soc"></b><small>platforms</small></div></div>
+    <div class="chips mt-12" id="mp-tags"></div>
+    <div class="row mt-16 bs-prof-act"><button class="btn btn-ghost" type="button" id="mp-conn"><i class="ph-bold ph-user-plus"></i>Send connection</button><button class="btn btn-primary" type="button" id="mp-req"><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-audai" role="dialog" aria-modal="true" aria-labelledby="ma-title">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <span class="ai-tag">AI</span>
+    <h2 id="ma-title" class="mt-12" style="font-size:22px;font-weight:900">Before you continue</h2>
+    <p class="small muted mt-8">We checked your audience. These changes could help you reach more of the right people:</p>
+    <ul class="bs-imp mt-12" id="ma-list"></ul>
+    <div class="row mt-16" style="justify-content:flex-end;gap:10px"><button class="btn btn-ghost" type="button" id="ma-skip">Continue as is</button><button class="btn btn-primary" type="button" id="ma-apply">Apply and continue</button></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="../../assets/app.js"></script>
 <script>
   (function () {
-    var send = document.getElementById('bs-send');
-    send.addEventListener('click', function () { document.getElementById('bs-code').classList.add('is-on'); window.stToast && stToast('Code sent to your inbox'); });
-    var r = document.getElementById('bs-radius'), o = document.getElementById('bs-radius-out');
-    r.addEventListener('input', function () { o.textContent = r.value + (r.value === '1' ? ' mile' : ' miles'); });
-    document.getElementById('bs-add-all').addEventListener('click', function () {
-      document.querySelectorAll('#bs-aud [data-rec]').forEach(function (c) { c.classList.add('is-on'); });
-      window.stToast && stToast('4 suggestions added');
+    var $ = function (q) { return document.querySelector(q); };
+    var $$ = function (q, r) { return Array.prototype.slice.call((r || document).querySelectorAll(q)); };
+    function toast(t) { if (window.stToast) stToast(t); }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    // stop the flow's Continue until a step is done (runs before the shared flow handler on document)
+    function gate(btn, check) { btn.addEventListener('click', function (e) { var msg = check(e); if (msg) { e.preventDefault(); e.stopPropagation(); if (msg !== true) toast(msg); } }); }
+    // short "AI is thinking" pause on a button
+    function think(btn, fn) {
+      var html = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<i class="ph-bold ph-circle-notch bs-spin"></i>Checking…';
+      setTimeout(function () { btn.disabled = false; btn.innerHTML = html; fn(); }, 650);
+    }
+
+    // ================= Step 1 · verify email (code), then password. Account type was picked on "Create your account" =================
+    var join = {}; try { join = JSON.parse(sessionStorage.getItem('st-join') || '{}'); } catch (e) { /* private mode */ }
+    var social = join.via && join.via !== 'email' ? join.via : null;
+    var qv = new URLSearchParams(location.search).get('via'); if (qv) social = qv.toLowerCase() === 'email' ? null : qv;
+    if (join.mail) $('#bs-mail').value = join.mail;
+    if (join.both) $('#bs-type').textContent = 'Brand + Community account';
+    if (social) {
+      var nm = social.charAt(0).toUpperCase() + social.slice(1).toLowerCase();
+      var ics = { google: '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>', apple: '<i class="ph-fill ph-apple-logo"></i>', facebook: '<i class="ph-fill ph-facebook-logo c-fb"></i>' };
+      $('#bs-via').hidden = false; $('#bs-via-t').textContent = 'Signed up with ' + nm; $('#bs-via-ic').innerHTML = ics[nm.toLowerCase()] || '';
+      $('#bs-s1-sub').textContent = 'You signed up with ' + nm + '. Please confirm your email address with a one-time code.';
+    }
+    var verified = false;
+    var otp = $$('#bs-otp input');
+    $('#bs-send').addEventListener('click', function () {
+      var m = $('#bs-mail').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { toast('Enter a valid email address'); $('#bs-mail').focus(); return; }
+      $('#bs-sent-to').textContent = m; $('#bs-code').classList.add('is-on'); toast('Code sent to ' + m);
+      otp[0].focus();
     });
-    var vals = document.getElementById('bs-values');
+    $('#bs-fill').addEventListener('click', function () { '841629'.split('').forEach(function (d, i) { otp[i].value = d; }); $('#bs-verify').focus(); });
+    $('#bs-verify').addEventListener('click', function () {
+      if (otp.some(function (i) { return !i.value; })) { toast('Enter all 6 digits of your code'); return; }
+      verified = true; $('#bs-verified').hidden = false;
+      var v = $('#bs-verify'); v.disabled = true; v.innerHTML = '<i class="ph-bold ph-check"></i>Verified';
+      if (!social) { $('#bs-pwbox').hidden = false; $('#bs-pw').focus(); }
+      toast('Email verified');
+    });
+    var pw = $('#bs-pw'), pw2 = $('#bs-pw2');
+    function rules() {
+      var v = pw.value, r = { len: v.length >= 8, num: /\d/.test(v), cap: /[A-Z]/.test(v), match: !!v && v === pw2.value };
+      Object.keys(r).forEach(function (k) { var li = $('#bs-rules [data-r="' + k + '"]'); li.classList.toggle('ok', r[k]); li.querySelector('i').className = 'ph-bold ' + (r[k] ? 'ph-check-circle' : 'ph-circle'); });
+      return r.len && r.num && r.cap && r.match;
+    }
+    pw.addEventListener('input', rules); pw2.addEventListener('input', rules);
+    $$('[data-eye]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = document.getElementById(b.dataset.eye), on = i.type === 'password';
+        i.type = on ? 'text' : 'password'; b.innerHTML = '<i class="ph-bold ph-eye' + (on ? '-slash' : '') + '"></i>'; b.setAttribute('aria-label', on ? 'Hide password' : 'Show password');
+      });
+    });
+    gate($('#bs-s1-next'), function () {
+      if (!verified) { $('#bs-code').classList.contains('is-on') ? otp[0].focus() : $('#bs-mail').focus(); return 'Verify your email with the 6-digit code first'; }
+      if (!social && !rules()) { pw.focus(); return 'Choose a password that meets all 4 rules'; }
+    });
+
+    // ================= AI check for things people type in (prototype rules) =================
+    var NOT = ['cheap', 'best', 'free', 'test', 'asdf', 'qwerty', 'money', 'sale', 'sales', 'discount', 'spam', 'hate', 'nothing', 'none', 'random', 'blah', 'idk', 'stuff', 'things', 'everyone', 'anyone'];
+    function chipTexts(box) { return $$('.chip', box).map(function (c) { return c.textContent.trim(); }); }
+    function aiCheck(v, kind, existing) {
+      var w = v.trim().replace(/\s+/g, ' ');
+      if (w.length < 3) return { msg: "That's a bit short. Use a word or two that describes it." };
+      if (/[^A-Za-z&'\- ]/.test(w)) return { msg: 'Use words only, without numbers or symbols.' };
+      if (/(.)\1\1/i.test(w) || !/[aeiouy]/i.test(w)) return { msg: "That doesn't look like a real word. Check the spelling." };
+      if (w.split(' ').length > 4) return { msg: 'Keep it short: 4 words or fewer.' };
+      if (NOT.indexOf(w.toLowerCase()) > -1) return { msg: kind === 'value' ? '"' + w + '" sounds like a price or a claim, not a brand value.' : '"' + w + '" is too broad to find the right people.' };
+      if (existing.some(function (x) { return x.toLowerCase() === w.toLowerCase(); })) return { msg: '"' + w + '" is already on your list.' };
+      return { ok: true, w: w.charAt(0).toUpperCase() + w.slice(1) };
+    }
+    function say(el, ok, text, tries) {
+      el.hidden = false; el.className = 'bs-aimsg ' + (ok ? 'ok' : 'bad');
+      el.innerHTML = '<i class="ph-fill ' + (ok ? 'ph-seal-check' : 'ph-warning-circle') + '"></i><span><b>AI check:</b> ' + esc(text) +
+        (tries ? '<span class="bs-try">Try: ' + tries.map(function (t) { return '<button type="button" class="chip" data-try="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</span>' : '') + '</span>';
+    }
+
+    // ================= Step 3 · AI improvements + AI-checked brand values =================
+    function improve(li) {
+      document.getElementById(li.dataset.for).value = li.dataset.text; li.classList.add('done');
+      var b = li.querySelector('button'); b.innerHTML = '<i class="ph-bold ph-check"></i>Applied'; b.disabled = true;
+    }
+    $$('#bs-improve li').forEach(function (li) { li.querySelector('button').addEventListener('click', function () { improve(li); toast('AI suggestion applied'); }); });
+    $('#bs-imp-all').addEventListener('click', function () { $$('#bs-improve li:not(.done)').forEach(improve); toast('All AI suggestions applied'); });
+    var vals = $('#bs-values'), vin = $('#bs-val-in'), vmsg = $('#bs-val-msg');
     vals.addEventListener('click', function (e) {
       var x = e.target.closest('.chip button'); if (x) { x.closest('.chip').remove(); return; }
-      if (e.target.closest('#bs-add-val')) {
-        var c = document.createElement('span'); c.className = 'chip';
-        c.innerHTML = 'Friendly <button type="button" aria-label="Remove"><i class="ph-bold ph-x"></i></button>';
-        vals.insertBefore(c, document.getElementById('bs-add-val'));
-      }
+      if (e.target.closest('#bs-add-val')) { $('#bs-val-row').hidden = false; vin.focus(); }
     });
+    function addVal(v) {
+      var r = aiCheck(v, 'value', chipTexts(vals));
+      if (!r.ok) { say(vmsg, false, r.msg, ['Friendly', 'Craft', 'Welcoming', 'Local pride']); return; }
+      var c = document.createElement('span'); c.className = 'chip chip-ai';
+      c.innerHTML = esc(r.w) + ' <i class="ph-fill ph-seal-check" title="Checked by AI"></i><button type="button" aria-label="Remove ' + esc(r.w) + '"><i class="ph-bold ph-x"></i></button>';
+      vals.insertBefore(c, $('#bs-add-val')); vin.value = '';
+      say(vmsg, true, '"' + r.w + '" fits your brand. Added.');
+    }
+    $('#bs-val-go').addEventListener('click', function () { think(this, function () { addVal(vin.value); }); });
+    vin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#bs-val-go').click(); } });
+    vmsg.addEventListener('click', function (e) { var t = e.target.closest('[data-try]'); if (t) addVal(t.dataset.try); });
+
+    // ================= Step 4 · cities & countries, AI-checked audience, AI review on submit =================
+    var places = $('#bs-places'), pin = $('#bs-town');
+    function addPlace(v) {
+      v = v.trim().replace(/,+$/, ''); if (!v) return;
+      if (chipTexts(places).some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) { toast(v + ' is already added'); pin.value = ''; return; }
+      var c = document.createElement('span'); c.className = 'chip';
+      c.innerHTML = esc(v) + ' <button type="button" aria-label="Remove ' + esc(v) + '"><i class="ph-bold ph-x"></i></button>';
+      places.insertBefore(c, pin); pin.value = '';
+    }
+    pin.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addPlace(pin.value); }
+      else if (e.key === 'Backspace' && !pin.value) { var last = $$('.chip', places).pop(); if (last) last.remove(); }
+    });
+    pin.addEventListener('change', function () { addPlace(pin.value); });
+    places.addEventListener('click', function (e) { var x = e.target.closest('.chip button'); if (x) x.closest('.chip').remove(); else if (e.target === places) pin.focus(); });
+    var r = $('#bs-radius'), o = $('#bs-radius-out');
+    r.addEventListener('input', function () { o.textContent = r.value + (r.value === '1' ? ' mile' : ' miles'); });
+    $('#bs-add-all').addEventListener('click', function () {
+      $$('#bs-aud [data-rec]').forEach(function (c) { c.classList.add('is-on'); });
+      toast('Suggestions added');
+    });
+    var aud = $('#bs-aud'), ain = $('#bs-aud-in'), amsg = $('#bs-aud-msg');
+    $('#bs-aud-add').addEventListener('click', function () { $('#bs-aud-row').hidden = false; ain.focus(); });
+    function addAud(v) {
+      var x = aiCheck(v, 'aud', chipTexts(aud));
+      if (!x.ok) { say(amsg, false, x.msg, ['Dog owners', 'Gym-goers', 'Remote workers', 'Book clubs']); return; }
+      var c = document.createElement('button'); c.className = 'chip chip-pk is-on chip-ai'; c.type = 'button'; c.setAttribute('data-toggle', '');
+      c.innerHTML = '<i class="ph-bold ph-user-circle-plus"></i>' + esc(x.w) + ' <i class="ph-fill ph-seal-check" title="Checked by AI"></i>';
+      aud.insertBefore(c, $('#bs-aud-add')); ain.value = '';
+      say(amsg, true, '"' + x.w + '" is a clear group of people we can match you with. Added and selected.');
+    }
+    $('#bs-aud-go').addEventListener('click', function () { think(this, function () { addAud(ain.value); }); });
+    ain.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#bs-aud-go').click(); } });
+    amsg.addEventListener('click', function (e) { var t = e.target.closest('[data-try]'); if (t) addAud(t.dataset.try); });
+
+    var audDone = false, audModal = $('#m-audai'), maList = $('#ma-list'), fixes = [];
+    function audChip(label) { return $$('#bs-aud .chip').find(function (c) { return c.textContent.trim().indexOf(label) === 0; }); }
+    function buildReview() {
+      fixes = [];
+      var have = chipTexts(places).map(function (x) { return x.toLowerCase(); });
+      var add = ['Salford', 'Stockport'].filter(function (p) { return have.indexOf(p.toLowerCase()) < 0; });
+      if (add.length) fixes.push({ t: '<b>Add ' + add.join(' and ') + '.</b> Many people who follow Manchester cafés live there.', fn: function () { add.forEach(addPlace); } });
+      var st = audChip('Students');
+      if (st && !st.classList.contains('is-on')) fixes.push({ t: '<b>Add Students.</b> There are 2 universities within 2 miles of you.', fn: function () { st.classList.add('is-on'); } });
+      var pr = audChip('Professionals');
+      if (pr && !pr.classList.contains('is-on')) fixes.push({ t: '<b>Add Professionals.</b> Weekday mornings are when local workers buy coffee.', fn: function () { pr.classList.add('is-on'); } });
+      if (+r.value < 30) fixes.push({ t: '<b>Widen your radius to 30 miles.</b> It brings in 40% more local creators.', fn: function () { r.value = 30; r.dispatchEvent(new Event('input')); } });
+      maList.innerHTML = fixes.length ? fixes.map(function (f) { return '<li><span>' + f.t + '</span></li>'; }).join('') : '<li><span><b>Looks great.</b> Your audience is clear and specific.</span></li>';
+      $('#ma-apply').textContent = fixes.length ? 'Apply and continue' : 'Continue';
+    }
+    function goOn() { audDone = true; audModal.classList.remove('is-on'); $('#bs-s4-next').click(); }
+    gate($('#bs-s4-next'), function () { if (audDone) return; buildReview(); audModal.classList.add('is-on'); return true; });
+    $('#ma-apply').addEventListener('click', function () { fixes.forEach(function (f) { f.fn(); }); if (fixes.length) toast('AI suggestions applied'); goOn(); });
+    $('#ma-skip').addEventListener('click', goOn);
+
+    // ================= Step 5 · mandatory AI goals box: ticks goals + gives ideas =================
+    var GOALS = [
+      [/door|visit|footfall|walk[- ]?in|customers|busier|come in|coming in|weekday/i, 'Invite 5 local creators in for a coffee in return for an honest Reel about their visit.'],
+      [/online|sales|shop|website|order|e-?commerce|sell/i, 'Give each creator a 10% discount code, so you can see the online sales each post brings in.'],
+      [/notic|aware|known|word of mouth|seen|visib|name out/i, 'Run a "hidden gem" week with 10 Manchester creators posting about you at the same time.'],
+      [/launch|new product|new menu|new range|winter menu|new drink/i, 'Ask creators to film first-taste reactions on launch day.'],
+      [/event|festival|opening|party|night/i, 'Give creators free entry in return for live Stories from your event.'],
+      [/enquir|booking|private hire|leads|calls|reservations/i, 'Ask creators to mention private hire and link to your booking page.'],
+      [/content|video|photo|reel|film|tiktok|pictures/i, 'Order a pack of 3 short videos you can reuse on your own socials.'],
+      [/follow|social|instagram|grow|subscribers/i, 'Run a giveaway with creators where people enter by following your account.'],
+      [/trust|review|reputation|credib|honest/i, 'Collect honest reviews from local regulars who post about you.'],
+      [/communit|students|families|parents|new people|new audience|locals|neighbour/i, 'Team up with student and family creators near you on a weekday offer.']
+    ];
+    var gcards = $$('.bs-goals .bs-goal'), gin = $('#bs-goal-in'), analysed = false;
+    $('#bs-goal-eg').addEventListener('click', function () { gin.value = 'We want more students and families coming in on weekdays, and some short videos for Instagram to show off our new winter menu.'; gin.focus(); });
+    $('#bs-goal-go').addEventListener('click', function () {
+      var t = gin.value.trim();
+      if (t.split(/\s+/).length < 5) { toast('Write a sentence or two so the AI can understand your goals'); gin.focus(); return; }
+      think(this, function () {
+        var picks = []; GOALS.forEach(function (g, i) { if (g[0].test(t)) picks.push(i); });
+        if (!picks.length) picks = [2, 0];
+        gcards.forEach(function (c, i) { var on = picks.indexOf(i) > -1; c.classList.toggle('is-on', on); c.classList.toggle('ai-pick', on); });
+        var ideas = picks.slice(0, 3).map(function (i) { return GOALS[i][1]; });
+        $('#bs-ideas').innerHTML = ideas.map(function (x) { return '<li><i class="ph-fill ph-lightbulb"></i>' + esc(x) + '</li>'; }).join('');
+        $('#bs-goal-sum').textContent = 'We ticked ' + picks.length + ' goal' + (picks.length > 1 ? 's' : '') + ' for you below. You can change them.';
+        $('#bs-goal-out').hidden = false; analysed = true; $('#bs-goalai').classList.remove('need');
+        var b = $('#bs-goal-badge'); b.className = 'badge b-green'; b.textContent = 'Analysed';
+      });
+    });
+    gin.addEventListener('input', function () { if (analysed) { analysed = false; var b = $('#bs-goal-badge'); b.className = 'badge b-amber'; b.textContent = 'Changed: analyse again'; } });
+    gate($('#bs-s5-next'), function () {
+      if (analysed) return;
+      var box = $('#bs-goalai'); box.classList.add('need'); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); gin.focus();
+      return 'Describe your goals and click "Analyse my goals" first';
+    });
+
+    // ================= Step 6 · Save My Profile =================
+    document.querySelector('.step-pane[data-step="6"] [data-next]').addEventListener('click', function () { toast('Profile saved'); });
+
+    // ================= Step 7 · top matches: 5 shown, scroll for more =================
+    var list = $('#bs-matches'), more = $('#bs-more'), pmod = $('#m-prof'), cur = null;
+    var SOC = { ig: 'instagram-logo c-ig', tt: 'tiktok-logo c-tt', yt: 'youtube-logo c-yt', fb: 'facebook-logo c-fb', pin: 'pinterest-logo c-pin' };
+    function fit() {
+      var rows = $$('.bs-match', list); if (!list.offsetParent || rows.length <= 5) return;
+      list.style.maxHeight = (rows[4].getBoundingClientRect().bottom - list.getBoundingClientRect().top + list.scrollTop + 2) + 'px';
+    }
+    list.addEventListener('scroll', function () { more.classList.toggle('gone', list.scrollTop + list.clientHeight >= list.scrollHeight - 8); });
+    addEventListener('resize', fit);
+    document.addEventListener('click', function (e) { if (e.target.closest('[data-next],[data-prev],[data-goto]')) setTimeout(fit, 80); });
+    setTimeout(fit, 120);
+    function done(b, html) { b.innerHTML = html; b.disabled = true; b.classList.add('is-done'); }
+    function sentList() { try { return JSON.parse(localStorage.getItem('st-conn-sent') || '[]'); } catch (e) { return []; } }
+    function request(row) {
+      var b = row.querySelector('[data-req]'); if (b.disabled) return;
+      done(b, '<i class="ph-bold ph-check"></i>Requested'); toast('Conversation request sent to ' + row.dataset.name); sync();
+    }
+    function connect(row) {
+      var b = row.querySelector('[data-conn]'); if (b.disabled) return;
+      done(b, '<i class="ph-bold ph-check"></i><span>Connection sent</span>');
+      var l = sentList().filter(function (x) { return x.id !== row.dataset.p; });
+      l.unshift({ id: row.dataset.p, n: row.dataset.name, img: row.dataset.img, line: row.dataset.line.replace(/&amp;/g, '&'), city: row.dataset.city });
+      try { localStorage.setItem('st-conn-sent', JSON.stringify(l)); } catch (e) { /* private mode */ }
+      toast('Connection request sent to ' + row.dataset.name); sync();
+    }
+    function sync() {
+      if (!cur) return;
+      var rq = cur.querySelector('[data-req]').disabled, cn = cur.querySelector('[data-conn]').disabled, a = $('#mp-req'), c = $('#mp-conn');
+      a.disabled = rq; a.innerHTML = rq ? '<i class="ph-bold ph-check"></i>Conversation requested' : '<i class="ph-bold ph-chat-circle-dots"></i>Request Conversation';
+      c.disabled = cn; c.innerHTML = cn ? '<i class="ph-bold ph-check"></i>Connection sent' : '<i class="ph-bold ph-user-plus"></i>Send connection';
+    }
+    function view(row) {
+      cur = row; var d = row.dataset;
+      $('#mp-img').src = '../../../img/' + d.img + '.jpg'; $('#mp-name').textContent = d.name;
+      $('#mp-line').innerHTML = d.line; $('#mp-meta').innerHTML = '<i class="ph-fill ph-map-pin pk"></i> ' + esc(d.city) + ' · ' + d.rate + ' <i class="ph-fill ph-star" style="color:var(--amber)"></i> · ID-checked';
+      $('#mp-bio').textContent = d.bio; $('#mp-reach').textContent = d.reach; $('#mp-rate').textContent = d.rate + ' / 5';
+      $('#mp-soc').innerHTML = d.soc.split(' ').map(function (s) { return '<i class="ph-fill ph-' + SOC[s] + '"></i>'; }).join('');
+      $('#mp-tags').innerHTML = d.tags.split(',').map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
+      sync(); pmod.classList.add('is-on'); $('#mp-req').focus();
+    }
+    list.addEventListener('click', function (e) {
+      var row = e.target.closest('.bs-match'); if (!row) return;
+      if (e.target.closest('[data-view]')) view(row);
+      else if (e.target.closest('[data-req]')) request(row);
+      else if (e.target.closest('[data-conn]')) connect(row);
+    });
+    $('#mp-req').addEventListener('click', function () { if (cur) request(cur); });
+    $('#mp-conn').addEventListener('click', function () { if (cur) connect(cur); });
+    // matches already contacted (e.g. after a reload) show as sent
+    sentList().forEach(function (x) { var row = list.querySelector('[data-p="' + x.id + '"]'); if (row) done(row.querySelector('[data-conn]'), '<i class="ph-bold ph-check"></i><span>Connection sent</span>'); });
+
     // keep the active step visible in the horizontal stepper (tablet / phone)
     var stepsNav = document.querySelector('.steps');
     function showActive() {

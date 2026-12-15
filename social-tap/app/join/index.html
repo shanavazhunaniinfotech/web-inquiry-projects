@@ -224,7 +224,7 @@
   <section class="auth-form">
     <div class="auth-box">
       <h2>Create your <span class="pk">account</span></h2>
-      <p class="au-sub">It's free, and there's no password to remember.</p>
+      <p class="au-sub">It's free and takes about two minutes.</p>
 
       <div class="jn-as">
         <span class="lbl">I'm joining as</span>
@@ -265,12 +265,17 @@
 </script>
 <script>
   (function () {
-    function next() {
+    // the account type is picked here only; the brand signup starts at verifying the email (Neil, 15 Dec)
+    function next(via) {
       var on = document.querySelector('.jn-opts .opt.is-on');
-      location.href = (on && on.dataset.go === 'creator') ? '../creator/signup/' : '../brand/signup/';
+      if (on && on.dataset.go === 'creator') { location.href = '../creator/signup/'; return; }
+      try {
+        sessionStorage.setItem('st-join', JSON.stringify({ via: via || 'email', mail: document.getElementById('jn-mail').value.trim(), both: !!(on && on.querySelector('b').textContent === 'Both') }));
+      } catch (e) { /* private mode */ }
+      location.href = '../brand/signup/';
     }
-    document.getElementById('jn-form').addEventListener('submit', function (e) { e.preventDefault(); next(); });
-    document.querySelectorAll('[data-sso]').forEach(function (b) { b.addEventListener('click', next); });
+    document.getElementById('jn-form').addEventListener('submit', function (e) { e.preventDefault(); next('email'); });
+    document.querySelectorAll('[data-sso]').forEach(function (b) { b.addEventListener('click', function () { next(b.textContent.trim()); }); });
     var desc = document.getElementById('jn-desc');
     function showDesc() { var on = document.querySelector('.jn-opts .opt.is-on'); desc.textContent = on ? on.querySelector('span').textContent : ''; }
     document.querySelector('.jn-opts').addEventListener('click', function () { setTimeout(showDesc, 0); });

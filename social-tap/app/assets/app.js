@@ -271,7 +271,7 @@
       host.after(pg);
       let page = 1, busy = false, sig = '';
       const sigOf = () => items().map(el => ok(el) ? 1 : 0).join('');
-      const ok = el => !el.hidden && el.style.display !== 'none' && !el.classList.contains('pg-nomatch');
+      const ok = el => !el.hidden && el.style.display !== 'none' && !el.classList.contains('pg-nomatch') && !el.classList.contains('f-off');
       const nums = (n, cur) => {
         if (n <= 7) return Array.from({ length: n }, (_, i) => i + 1);
         const out = [1]; const a = Math.max(2, cur - 1), b = Math.min(n - 1, cur + 1);
@@ -299,7 +299,7 @@
         if (top < 70) (list.closest('.card, .tbl-wrap, section') || list).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       });
       const mo = new MutationObserver(() => { if (busy || sigOf() === sig) return; page = 1; render(); });
-      mo.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style'] });
+      mo.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
       const q = list.dataset.pgSearch && $(list.dataset.pgSearch);
       if (q) q.addEventListener('input', () => {
         const v = q.value.trim().toLowerCase();
