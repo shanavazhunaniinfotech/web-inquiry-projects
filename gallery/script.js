@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  // Row layout in sites.json: [name, niche, category, platform, desc, domain, rank, nicheTotal, keywords, hasShot]
+  // Row layout in sites.json: [name, niche, category, platform, desc, domain, rank, nicheTotal, keywords, hasShot, featuredOrder, features]
   var PER_PAGE = 48;
   var PALETTE = [
     ['#1f3a5f', '#9cc3ff'], ['#3b1f5f', '#d6b8ff'], ['#5f1f3a', '#ffb3cf'], ['#5f3a1f', '#ffd2a1'],
@@ -9,6 +9,26 @@
     ['#0f4f3c', '#b8f5d0'], ['#7a4b00', '#ffe1a8'], ['#3d3d8f', '#cfd0ff'], ['#8f2d56', '#ffd0e2']
   ];
 
+  // Features found on each site by the feature scan (row field 11: "code" or "code:App").
+  var FEAT = {
+    sub: ['Subscriptions', 'subscription subscriptions subscribe recurring'], rev: ['Product reviews', 'reviews ratings stars'],
+    loy: ['Loyalty & rewards', 'loyalty rewards points'], quiz: ['Product quiz', 'quiz product finder'],
+    bun: ['Bundles & build-a-box', 'bundle bundles build a box kit'], ups: ['Upsells & cross-sells', 'upsell cross-sell recommendations'],
+    wish: ['Wishlist', 'wishlist favorites favourites'], size: ['Size guide', 'size guide size chart fit'],
+    bnpl: ['Buy now, pay later', 'buy now pay later bnpl installments afterpay klarna'], book: ['Online booking', 'booking appointment appointments scheduling reservation'],
+    chat: ['Live chat', 'live chat chatbot'], mail: ['Email & SMS signup', 'newsletter email sms signup popup'],
+    lang: ['Multi-language', 'multi-language translation languages'], cur: ['Multi-currency', 'multi-currency currency international'],
+    b2b: ['Wholesale / B2B', 'wholesale b2b trade stockist'], ship: ['Free shipping offer', 'free shipping'],
+    gift: ['Gift cards', 'gift card gift cards'], loc: ['Store locator', 'store locator stockists retailers'],
+    mem: ['Membership / courses', 'membership members courses community'], don: ['Donations', 'donations donate'],
+    evt: ['Events & tickets', 'events tickets'], quote: ['Quote request', 'quote estimate'], vid: ['Video hero', 'video'],
+    ar: ['3D / AR viewer', '3d ar augmented reality'], a11y: ['Accessibility widget', 'accessibility'], blog: ['Blog', 'blog articles']
+  };
+  function feats(r) {
+    return (r[11] || []).map(function (f) { var p = f.split(':'); return { c: p[0], app: p.slice(1).join(':') }; })
+      .filter(function (f) { return FEAT[f.c]; });
+  }
+  function hasFeat(r, c) { var l = r[11] || []; for (var i = 0; i < l.length; i++) if (l[i] === c || l[i].indexOf(c + ':') === 0) return true; return false; }
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -19,7 +39,7 @@
 
   var D = [];
   var byDomain = {};
-  var state = { q: '', niche: '', platform: '', category: '', sort: 'rank', page: 1, all: false };
+  var state = { q: '', niche: '', platform: '', category: '', feature: '', sort: 'rank', page: 1, all: false };
   var hits = [];
   var terms = [];
   var featured = false;
@@ -78,6 +98,7 @@
     state.niche = p.get('niche') || '';
     state.platform = p.get('platform') || '';
     state.category = p.get('category') || '';
+    state.feature = p.get('feature') || '';
     state.sort = p.get('sort') || 'rank';
     state.page = Math.max(1, parseInt(p.get('page'), 10) || 1);
     state.all = p.get('all') === '1';
@@ -88,6 +109,7 @@
     if (state.niche) p.set('niche', state.niche);
     if (state.platform) p.set('platform', state.platform);
     if (state.category) p.set('category', state.category);
+    if (state.feature) p.set('feature', state.feature);
     if (state.sort !== 'rank') p.set('sort', state.sort);
     if (state.all) p.set('all', '1');
     if (state.page > 1) p.set('page', state.page);
@@ -100,8 +122,9 @@
     $('f-niche').value = state.niche;
     $('f-platform').value = state.platform;
     $('f-category').value = state.category;
+    $('f-feature').value = state.feature;
     $('sort').value = state.sort;
-    ['f-niche', 'f-platform', 'f-category'].forEach(function (id) { $(id).classList.toggle('set', !!$(id).value); });
+    ['f-niche', 'f-platform', 'f-category', 'f-feature'].forEach(function (id) { $(id).classList.toggle('set', !!$(id).value); });
   }
 
   // ---------- filtering ----------
@@ -110,13 +133,14 @@
     terms = q.split(/\s+/).filter(Boolean);
     hits = [];
     // First page with no search or filter: only the hand-picked best designs.
-    featured = !terms.length && !state.niche && !state.platform && !state.category && !state.all;
+    featured = !terms.length && !state.niche && !state.platform && !state.category && !state.feature && !state.all;
     for (var i = 0; i < D.length; i++) {
       var r = D[i];
       if (featured && !r[10]) continue;
       if (state.niche && r[1] !== state.niche) continue;
       if (state.platform && r[3] !== state.platform) continue;
       if (state.category && r[2] !== state.category) continue;
+      if (state.feature && !hasFeat(r, state.feature)) continue;
       if (terms.length) {
         var ok = true;
         for (var t = 0; t < terms.length; t++) if (r.h.indexOf(terms[t]) < 0) { ok = false; break; }
@@ -154,7 +178,7 @@
     }
     renderPager(pages);
     renderChips();
-    var title = state.niche || state.platform || state.category;
+    var title = state.niche || state.platform || state.category || (state.feature && FEAT[state.feature] ? 'Sites with ' + FEAT[state.feature][0].toLowerCase() : '');
     $('title').textContent = title ? title + ' websites' : featured ? 'Best designs' : 'Website inspiration';
     document.querySelectorAll('#niche-strip button').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-n') === state.niche);
@@ -183,6 +207,7 @@
     if (state.niche) c.push(['niche', state.niche]);
     if (state.platform) c.push(['platform', state.platform]);
     if (state.category) c.push(['category', state.category]);
+    if (state.feature && FEAT[state.feature]) c.push(['feature', FEAT[state.feature][0]]);
     if (state.all && !c.length) c.push(['all', 'All websites']);
     $('chips-row').hidden = !c.length;
     $('chips').innerHTML = c.map(function (x) {
@@ -211,6 +236,11 @@
     $('d-desc').textContent = r[4];
     $('d-tags').innerHTML = [['niche', r[1]], ['platform', r[3]], ['category', r[2]]].map(function (t) {
       return '<button type="button" data-k="' + t[0] + '" data-v="' + esc(t[1]) + '">' + esc(t[1]) + '</button>';
+    }).join('');
+    var fs = feats(r);
+    $('d-feats-wrap').hidden = !fs.length;
+    $('d-feats').innerHTML = fs.map(function (f) {
+      return '<button type="button" data-k="feature" data-v="' + esc(f.c) + '">' + esc(FEAT[f.c][0]) + (f.app ? '<small>' + esc(f.app) + '</small>' : '') + '</button>';
     }).join('');
     $('d-visit').href = 'https://' + r[5] + '/';
     var more = D.filter(function (x) { return x[1] === r[1] && x[5] !== r[5]; })
@@ -247,8 +277,9 @@
   $('f-niche').addEventListener('change', function () { update({ niche: this.value }, true); });
   $('f-platform').addEventListener('change', function () { update({ platform: this.value }, true); });
   $('f-category').addEventListener('change', function () { update({ category: this.value }, true); });
+  $('f-feature').addEventListener('change', function () { update({ feature: this.value }, true); });
   $('sort').addEventListener('change', function () { update({ sort: this.value }, true); });
-  $('reset').addEventListener('click', function () { update({ q: '', niche: '', platform: '', category: '', all: false }, true); });
+  $('reset').addEventListener('click', function () { update({ q: '', niche: '', platform: '', category: '', feature: '', all: false }, true); });
   $('count').addEventListener('click', function (e) {
     if (e.target.id !== 'see-all') return;
     e.preventDefault();
@@ -272,7 +303,7 @@
     var a = e.target.closest('a'); if (!a) return;
     e.preventDefault();
     var p = new URLSearchParams(a.getAttribute('href').slice(1));
-    update({ q: '', niche: '', category: '', all: false, platform: p.get('platform') || '' }, true);
+    update({ q: '', niche: '', category: '', feature: '', all: false, platform: p.get('platform') || '' }, true);
   });
   function cardClick(e) {
     if (e.target.closest('[data-stop]')) return;
@@ -291,7 +322,14 @@
   $('d-close').addEventListener('click', function () { closeDetail(true); });
   $('d-tags').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    var ch = { q: '', niche: '', platform: '', category: '' };
+    var ch = { q: '', niche: '', platform: '', category: '', feature: '' };
+    ch[b.getAttribute('data-k')] = b.getAttribute('data-v');
+    closeDetail(true);
+    update(ch, true);
+  });
+  $('d-feats').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var ch = { q: '', niche: '', platform: '', category: '', feature: '' };
     ch[b.getAttribute('data-k')] = b.getAttribute('data-v');
     closeDetail(true);
     update(ch, true);
@@ -414,7 +452,8 @@
     .then(function (data) {
       D = data;
       D.forEach(function (r) {
-        r.h = (r[0] + ' ' + r[1] + ' ' + r[2] + ' ' + r[3] + ' ' + r[4] + ' ' + r[5] + ' ' + r[8]).toLowerCase();
+        r.h = (r[0] + ' ' + r[1] + ' ' + r[2] + ' ' + r[3] + ' ' + r[4] + ' ' + r[5] + ' ' + r[8] + ' ' +
+          feats(r).map(function (f) { return FEAT[f.c][0] + ' ' + FEAT[f.c][1] + ' ' + f.app; }).join(' ')).toLowerCase();
         byDomain[r[5]] = r;
       });
       var N = tally(1), P = tally(3), C = tally(2);
@@ -426,6 +465,12 @@
       fill($('f-niche'), N, true);
       fill($('f-platform'), P, false);
       fill($('f-category'), C, false);
+      var FC = {};
+      D.forEach(function (r) { feats(r).forEach(function (f) { FC[f.c] = (FC[f.c] || 0) + 1; }); });
+      $('f-feature').insertAdjacentHTML('beforeend', Object.keys(FEAT).filter(function (c) { return FC[c]; })
+        .sort(function (a, b) { return FEAT[a][0].localeCompare(FEAT[b][0]); })
+        .map(function (c) { return '<option value="' + c + '">' + esc(FEAT[c][0]) + ' (' + fmt(FC[c]) + ')</option>'; }).join(''));
+      if (!Object.keys(FC).length) $('f-feature').hidden = true;
       $('niche-strip').innerHTML = N.slice(0, 16).map(function (x) {
         return '<button type="button" data-n="' + esc(x[0]) + '">' + esc(x[0]) + '<span>' + x[1] + '</span></button>';
       }).join('');
