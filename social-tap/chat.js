@@ -1,0 +1,236 @@
+/* Social Tap · Live AI chat (global feature G1, GLOBAL-FEATURES.md)
+   One file for the website and both dashboards. Prototype: the AI is a mock with a small answer list.
+   Saves to localStorage, so the conversation survives page changes. Handed-over chats are copied to
+   "st-adm-chats", which the admin portal shows in Messages → Live chats (G2). */
+(function () {
+  'use strict';
+  if (window.STLiveChat || document.body.dataset.role === 'admin') return;
+
+  var KEY = 'st-chat', ADM = 'st-adm-chats', PROJECT = 'Social Tap';
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var role = document.body.dataset.role || '';
+  // logged-in users are already known (dashboards); visitors give name + email inside the chat
+  var USER = role === 'brand' ? { name: 'Tom Hughes', email: 'tom@grindandco.co.uk', who: 'Brand', org: 'Grind & Co.' }
+    : role === 'creator' ? { name: 'Sarah M.', email: 'sarah.m@example.com', who: 'Creator', org: '' } : null;
+
+  var TOPICS = ['Brand help', 'Creator help', 'Payments', 'Something else'];
+  // mock AI answers: [keywords, answer]
+  var ANSWERS = [
+    [/^brand help$|brand|business|campaign|advertis/i, 'Brands post a campaign, we match you with local creators, and you only pay for approved work. You can start a campaign with AI from your dashboard, or invite creators directly. What would you like to do?'],
+    [/^creator help$|creator|join|sign ?up|followers|community/i, 'Joining is free and you need 50+ followers. Connect your socials, finish your profile and apply for opportunities. Brands see your AI-checked profile and can invite you too.'],
+    [/^payments?$|pay|payout|money|invoice|fee|refund|earn/i, 'Creators are paid automatically 7 days after the brand approves the content. Brands pay when a campaign goes live, plus a 10% platform fee. Refunds go back to the original card within 5–10 working days.'],
+    [/verif|id check|18|age/i, 'We check every creator is 18+ and read their social numbers with AI. If AI can\'t read an account, the creator adds the numbers themselves and they\'re marked "Self-reported".'],
+    [/training|course|learn/i, 'Our free training covers briefs, content tips and getting paid. You\'ll find it under Training on the website and in your dashboard.'],
+    [/price|pricing|cost|plan/i, 'There\'s no subscription. Brands pay per piece of content plus a 10% platform fee. See Pricing for examples.'],
+    [/password|log ?in|two-step|code/i, 'You can reset your password from the log-in page with "Forgot password". Every log-in also asks for a 6-digit code sent to your email.']
+  ];
+  var URGENT = /urgent|safeguard|unsafe|harass|abuse|threat|scam|fraud|hacked|stolen|under ?18|underage|emergency/i;
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
+  function fresh() { return { id: 'LC-' + Date.now().toString(36).toUpperCase().slice(-5), msgs: [], stage: 'ai', open: false, topic: '', priority: false, name: USER ? USER.name : '', email: USER ? USER.email : '', handed: false }; }
+  var S = load() || fresh();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } if (S.handed) publish(); }
+  function now() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function inHours() { var d = new Date(), day = d.getDay(), h = d.getHours(); return day > 0 && day < 6 && h >= 9 && h < 17; }
+
+  // copy a handed-over chat to the admin inbox (same browser, prototype)
+  function publish() {
+    var list = []; try { list = JSON.parse(localStorage.getItem(ADM)) || []; } catch (e) { /* ignore */ }
+    var i = list.findIndex(function (c) { return c.id === S.id; }), old = i > -1 ? list[i] : {};
+    var rec = { id: S.id, name: S.name, email: S.email, who: USER ? USER.who : 'Visitor', org: USER ? USER.org : '', topic: S.topic || 'Something else', priority: S.priority,
+      page: location.pathname.replace(/^.*social-tap\//, '/') || '/', started: old.started || S.started || now(), date: old.date || 'Today',
+      status: old.status || 'New', assignee: old.assignee || '', msgs: S.msgs.filter(function (m) { return m.from !== 'sys'; }).concat((old.msgs || []).filter(function (m) { return m.from === 'team' && !S.msgs.some(function (x) { return x.id === m.id; }); })) };
+    if (i > -1) list[i] = rec; else list.unshift(rec);
+    try { localStorage.setItem(ADM, JSON.stringify(list)); } catch (e) { /* ignore */ }
+  }
+  // replies a team member sent from the admin portal show up here
+  function pullTeam() {
+    if (!S.handed) return false;
+    var list = []; try { list = JSON.parse(localStorage.getItem(ADM)) || []; } catch (e) { return false; }
+    var c = list.find(function (x) { return x.id === S.id; }); if (!c) return false;
+    var added = false;
+    (c.msgs || []).forEach(function (m) { if (m.from === 'team' && !S.msgs.some(function (x) { return x.id === m.id; })) { S.msgs.push(m); added = true; } });
+    if (added) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+    return added;
+  }
+
+  // ---------- styles (scoped to .stc-) ----------
+  var css = document.createElement('style');
+  css.textContent = [
+    '.stc-fab{position:fixed;right:20px;bottom:20px;z-index:96;width:56px;height:56px;border-radius:50%;border:0;background:var(--pink,#E31276);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 28px -10px rgba(227,18,118,.6);transition:transform .2s,background .2s,bottom .25s}',
+    '.stc-fab:hover{transform:translateY(-2px)}.stc-fab:focus-visible{outline:3px solid var(--ink,#0E0E12);outline-offset:3px}',
+    '.stc-fab i{font-size:28px}.stc-fab .stc-dot{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#12B76A;border:2px solid #fff}',
+    '.stc-fab .stc-badge{position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink,#0E0E12);color:#fff;font:700 11px/20px Inter,system-ui,sans-serif}',
+    '.stc.is-open .stc-fab{display:none}',
+    '.stc-panel{position:fixed;right:20px;bottom:20px;z-index:97;width:380px;height:560px;max-height:calc(100vh - 40px);background:#fff;border-radius:20px;box-shadow:0 30px 60px -20px rgba(14,14,18,.4),0 0 0 1px rgba(14,14,18,.06);display:flex;flex-direction:column;overflow:hidden;font-family:var(--f-body,Inter,system-ui,sans-serif);color:var(--text,#2B2B33)}',
+    '.stc-panel[hidden]{display:none}',
+    '.stc-head{display:flex;align-items:center;gap:10px;padding:14px 12px 14px 16px;background:var(--ink,#0E0E12);color:#fff}',
+    '.stc-av{width:38px;height:38px;border-radius:50%;background:var(--pink,#E31276);display:grid;place-items:center;flex:none}.stc-av i{font-size:20px}',
+    '.stc-head b{display:block;font-size:15px}.stc-head small{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.75)}.stc-head small:before{content:"";width:8px;height:8px;border-radius:50%;background:#12B76A}',
+    '.stc-head .stc-t{flex:1;min-width:0}.stc-hb{width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}.stc-hb:hover{background:rgba(255,255,255,.2)}',
+    '.stc-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg,#FAF7F9)}',
+    '.stc-m{max-width:85%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}',
+    '.stc-m.ai,.stc-m.team{align-self:flex-start;background:#fff;border:1px solid var(--line,#ECE7EC);border-bottom-left-radius:4px}',
+    '.stc-m.team{border-color:#bfe8d3;background:#f1fbf6}.stc-m.me{align-self:flex-end;background:var(--pink,#E31276);color:#fff;border-bottom-right-radius:4px}',
+    '.stc-m .stc-who{display:block;font-size:11px;font-weight:700;color:var(--muted,#6B6B78);margin-bottom:3px}',
+    '.stc-sys{align-self:center;max-width:92%;text-align:center;font-size:12.5px;color:var(--muted,#6B6B78);background:#fff;border:1px dashed var(--line,#ECE7EC);border-radius:12px;padding:8px 12px}',
+    '.stc-sys.off{border-color:#f2d39a;background:#fff8ea;color:#8A5A00}.stc-pri{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#FDECEC;color:#C4282D;font-size:11px;font-weight:700}',
+    '.stc-chips{display:flex;flex-wrap:wrap;gap:6px}.stc-chips button{border:1px solid var(--pink,#E31276);background:#fff;color:var(--pink,#E31276);border-radius:999px;padding:7px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}',
+    '.stc-chips button:hover{background:var(--pink,#E31276);color:#fff}.stc-chips button.person{border-color:var(--ink,#0E0E12);color:var(--ink,#0E0E12)}.stc-chips button.person:hover{background:var(--ink,#0E0E12);color:#fff}',
+    '.stc-typing{display:inline-flex;gap:4px}.stc-typing span{width:7px;height:7px;border-radius:50%;background:var(--muted,#6B6B78);animation:stcB 1s infinite}.stc-typing span:nth-child(2){animation-delay:.15s}.stc-typing span:nth-child(3){animation-delay:.3s}',
+    '@keyframes stcB{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}',
+    '.stc-form{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line,#ECE7EC);background:#fff}',
+    '.stc-form textarea{flex:1;resize:none;min-height:42px;max-height:110px;padding:10px 12px;border:1px solid var(--line,#ECE7EC);border-radius:12px;font:14px/1.4 Inter,system-ui,sans-serif;color:inherit}',
+    '.stc-form textarea:focus{outline:2px solid var(--pink,#E31276);outline-offset:-1px;border-color:transparent}',
+    '.stc-send{width:42px;height:42px;flex:none;border-radius:12px;border:0;background:var(--pink,#E31276);color:#fff;display:grid;place-items:center;cursor:pointer}.stc-send i{font-size:18px}',
+    '.stc-foot{padding:0 12px 8px;background:#fff;font-size:11px;color:var(--muted,#6B6B78);text-align:center}',
+    'body.stc-lock{overflow:hidden}',
+    '@media (max-width:599px){.stc-fab{right:16px;bottom:16px}.stc-panel{inset:0;width:auto;height:auto;max-height:none;border-radius:0}}',
+    // keep clear of toasts / bottom bars: lifted by JS via --stc-lift
+    '.stc-fab{bottom:calc(20px + var(--stc-lift,0px))}@media (max-width:599px){.stc-fab{bottom:calc(16px + var(--stc-lift,0px))}}'
+  ].join('');
+  document.head.appendChild(css);
+
+  // ---------- markup ----------
+  var root = document.createElement('div'); root.className = 'stc';
+  root.innerHTML =
+    '<button type="button" class="stc-fab" aria-label="Open chat" aria-expanded="false" aria-controls="stc-panel"><i class="ph-fill ph-chat-circle-dots" aria-hidden="true"></i><span class="stc-dot" aria-hidden="true"></span></button>' +
+    '<section class="stc-panel" id="stc-panel" role="dialog" aria-modal="false" aria-labelledby="stc-title" hidden>' +
+      '<header class="stc-head"><span class="stc-av"><i class="ph-fill ph-sparkle" aria-hidden="true"></i></span><div class="stc-t"><b id="stc-title">' + PROJECT + ' Assistant</b><small>AI assistant · a person can join</small></div>' +
+        '<button type="button" class="stc-hb stc-min" aria-label="Minimise chat"><i class="ph-bold ph-minus"></i></button><button type="button" class="stc-hb stc-x" aria-label="Close chat and end the conversation"><i class="ph-bold ph-x"></i></button></header>' +
+      '<div class="stc-body" aria-live="polite"></div>' +
+      '<form class="stc-form"><textarea rows="1" placeholder="Type your message…" aria-label="Type your message"></textarea><button type="submit" class="stc-send" aria-label="Send message"><i class="ph-fill ph-paper-plane-right"></i></button></form>' +
+      '<div class="stc-foot">Enter to send · Shift+Enter for a new line</div>' +
+    '</section>';
+  document.body.appendChild(root);
+  var fab = root.querySelector('.stc-fab'), panel = root.querySelector('.stc-panel'), body = root.querySelector('.stc-body'), ta = root.querySelector('textarea');
+
+  // ---------- render ----------
+  function bubble(m) {
+    if (m.from === 'sys') return '<div class="stc-sys' + (m.off ? ' off' : '') + '">' + esc(m.text) + (m.pri ? '<span class="stc-pri">Priority</span>' : '') + '</div>';
+    if (m.from === 'chips') return '<div class="stc-chips">' + m.chips.map(function (c) { return '<button type="button"' + (c === 'Talk to a person' ? ' class="person"' : '') + '>' + esc(c) + '</button>'; }).join('') + '</div>';
+    var who = m.from === 'team' ? (m.by || 'Social Tap team') : m.from === 'ai' ? 'Assistant' : '';
+    return '<div class="stc-m ' + m.from + '">' + (who ? '<span class="stc-who">' + esc(who) + '</span>' : '') + esc(m.text) + '</div>';
+  }
+  function render() {
+    body.innerHTML = S.msgs.map(function (m, i) { return m.from === 'chips' && i !== S.msgs.length - 1 ? '' : bubble(m); }).join('');
+    body.scrollTop = body.scrollHeight;
+    var unread = S.unread || 0, b = fab.querySelector('.stc-badge');
+    if (unread && !b) { b = document.createElement('span'); b.className = 'stc-badge'; fab.appendChild(b); }
+    if (b) { if (unread) b.textContent = unread; else b.remove(); }
+  }
+  function push(m) { m.id = m.id || (Date.now() + '' + Math.random()).slice(-9); m.at = m.at || now(); S.msgs.push(m); save(); render(); }
+  function greet() {
+    if (S.msgs.length) return;
+    S.started = now();
+    push({ from: 'ai', text: 'Hi! I\'m the ' + PROJECT + ' assistant. How can I help?' });
+    push({ from: 'chips', chips: TOPICS.concat('Talk to a person') });
+  }
+  function typing(cb) {
+    var t = document.createElement('div'); t.className = 'stc-m ai'; t.innerHTML = '<span class="stc-typing" aria-label="Assistant is typing"><span></span><span></span><span></span></span>';
+    body.appendChild(t); body.scrollTop = body.scrollHeight;
+    setTimeout(function () { t.remove(); cb(); }, reduced ? 200 : 800);
+  }
+
+  // ---------- conversation ----------
+  function handover(reason) {
+    S.stage = 'handover';
+    if (reason) push({ from: 'ai', text: reason });
+    if (!S.name) { S.stage = 'name'; push({ from: 'ai', text: 'What\'s your name?' }); return; }
+    if (!S.email) { S.stage = 'email'; push({ from: 'ai', text: 'Thanks, ' + S.name + '. What\'s your email, so we can reply if you leave?' }); return; }
+    finishHandover();
+  }
+  function finishHandover() {
+    S.stage = 'human'; S.handed = true;
+    push({ from: 'ai', text: 'Thanks, ' + S.name.split(' ')[0] + '. A member of the team will reply here.' });
+    if (!inHours()) push({ from: 'sys', off: true, text: 'We\'re offline now; we\'ll reply by email and here. Our hours are Monday to Friday, 9am to 5pm.' });
+    push({ from: 'sys', text: 'You\'re now in the queue for a person.', pri: S.priority });
+  }
+  function answer(text) {
+    for (var i = 0; i < ANSWERS.length; i++) if (ANSWERS[i][0].test(text)) return ANSWERS[i][1];
+    return '';
+  }
+  function send(raw) {
+    var text = String(raw || '').trim(); if (!text) return;
+    if (S.msgs.length && S.msgs[S.msgs.length - 1].from === 'chips') S.msgs.pop();
+    push({ from: 'me', text: text });
+    if (URGENT.test(text)) S.priority = true;
+    if (TOPICS.indexOf(text) > -1 && !S.topic) S.topic = text;
+    if (S.stage === 'name') {
+      if (text.length < 2 || /\d|@/.test(text)) { typing(function () { push({ from: 'ai', text: 'Please type your name, e.g. Alex Smith.' }); }); return; }
+      S.name = text.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+      typing(function () { S.stage = 'email'; push({ from: 'ai', text: 'Thanks, ' + S.name.split(' ')[0] + '. What\'s your email, so we can reply if you leave?' }); });
+      return;
+    }
+    if (S.stage === 'email') {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text)) { typing(function () { push({ from: 'ai', text: 'That email doesn\'t look right. Please check it, e.g. name@example.com.' }); }); return; }
+      S.email = text; typing(finishHandover); return;
+    }
+    if (S.stage === 'human') { save(); typing(function () { push({ from: 'sys', text: inHours() ? 'Sent. The team will reply here shortly.' : 'Sent. We\'re offline now; we\'ll reply by email and here.' }); }); return; }
+    if (text === 'Talk to a person') { typing(function () { handover('Sure. I\'ll pass this to the team.'); }); return; }
+    if (text === 'Something else') { typing(function () { push({ from: 'ai', text: 'No problem. Tell me what you need in a sentence or two.' }); }); return; }
+    if (S.priority) { typing(function () { handover('That sounds urgent, so I\'ll pass this to the team now and mark it as a priority.'); }); return; }
+    var a = answer(text);
+    typing(function () {
+      if (a) { push({ from: 'ai', text: a }); push({ from: 'chips', chips: ['That helps', 'Talk to a person'] }); }
+      else handover('I\'m not sure about that one. I\'ll pass this to the team.');
+    });
+  }
+
+  // ---------- open / close ----------
+  var lastFocus = null;
+  function setOpen(open, keep) {
+    S.open = open; panel.hidden = !open; root.classList.toggle('is-open', open); fab.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('stc-lock', open && innerWidth < 600);
+    if (open) { S.unread = 0; pullTeam(); greet(); render(); setTimeout(function () { ta.focus({ preventScroll: true }); }, 30); }
+    else if (!keep) (fab).focus({ preventScroll: true });
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+  }
+  function openChat(prefill) {
+    lastFocus = document.activeElement; setOpen(true);
+    if (prefill) { ta.value = prefill; ta.setSelectionRange(prefill.length, prefill.length); }
+  }
+  fab.addEventListener('click', function () { openChat(); });
+  root.querySelector('.stc-min').addEventListener('click', function () { setOpen(false); });
+  root.querySelector('.stc-x').addEventListener('click', function () { var o = S; S = fresh(); S.prev = o.handed ? o.id : ''; setOpen(false); render(); });
+  root.querySelector('.stc-form').addEventListener('submit', function (e) { e.preventDefault(); send(ta.value); ta.value = ''; ta.style.height = ''; });
+  ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(ta.value); ta.value = ''; ta.style.height = ''; } });
+  ta.addEventListener('input', function () { ta.style.height = ''; ta.style.height = Math.min(ta.scrollHeight, 110) + 'px'; });
+  body.addEventListener('click', function (e) {
+    var b = e.target.closest('.stc-chips button'); if (!b) return;
+    if (b.textContent === 'That helps') { S.msgs.pop(); push({ from: 'me', text: 'That helps, thanks' }); typing(function () { push({ from: 'ai', text: 'Great! Anything else?' }); push({ from: 'chips', chips: TOPICS.concat('Talk to a person') }); }); return; }
+    send(b.textContent);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden && !document.querySelector('.modal.is-on, .modal.is-open')) setOpen(false); });
+  // keep focus inside the full-screen sheet on phones
+  panel.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab' || innerWidth >= 600) return;
+    var f = [].slice.call(panel.querySelectorAll('button, textarea')).filter(function (x) { return x.offsetParent; });
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+  addEventListener('resize', function () { document.body.classList.toggle('stc-lock', S.open && innerWidth < 600); });
+  // a team reply sent from the admin portal in another tab
+  addEventListener('storage', function (e) { if (e.key === ADM && pullTeam()) { if (panel.hidden) S.unread = (S.unread || 0) + 1; render(); } });
+
+  // ---------- every Contact / Help / Support link opens the chat ----------
+  var LINK = /^\s*(contact( us| support)?|get in touch|help( centre| center)?|support|live chat|start (a )?live chat|chat with us( now)?)\s*$/i;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-chat], a, button'); if (!a || root.contains(a)) return;
+    if (a.hasAttribute('data-chat') || (LINK.test(a.textContent) && !a.closest('form'))) { e.preventDefault(); e.stopImmediatePropagation(); openChat(a.getAttribute('data-chat') || ''); }
+  }, true);
+
+  // ---------- lift the launcher above a toast or a fixed bottom bar ----------
+  function lift() {
+    var h = 0;
+    [].forEach.call(document.querySelectorAll('.toast.is-on, .toast.show, .cookie, .cookie-bar, [data-bottom-bar]'), function (el) {
+      var r = el.getBoundingClientRect(); if (r.height && r.bottom > innerHeight - 90 && r.right > innerWidth - 90) h = Math.max(h, innerHeight - r.top + 8);
+    });
+    root.style.setProperty('--stc-lift', h + 'px');
+  }
+  new MutationObserver(lift).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+
+  window.STLiveChat = window.STChat = { open: openChat, close: function () { setOpen(false); } };
+  pullTeam(); render();
+  if (S.open) setOpen(true, true);
+})();

@@ -3,6 +3,7 @@
    - Tabs, chips, option cards, toggles, modals, toasts, step flows, charts, entrance animation
    Everything is sample data: no backend. */
 (function () {
+  const SELF = (document.currentScript && document.currentScript.src) || location.href;
   const S = document.currentScript;
   const APP = new URL('../', S.src).href;           // .../social-tap/app/
   const SITE = new URL('../../', S.src).href;       // .../social-tap/
@@ -57,7 +58,7 @@
       ['payments', 'Payments', 'credit-card'],
       '-',
       ['reports', 'Reports', 'chart-bar'],
-      ['prompts', 'AI prompts', 'sparkle'],
+      ['prompts', 'Prompts', 'sparkle'],
       ['team', 'Team & roles', 'identification-badge'],
       ['activity', 'Activity log', 'clock-counter-clockwise'],
       ['settings', 'Settings', 'gear-six'],
@@ -366,6 +367,8 @@
     });
   }
 
+  // Live AI chat on every brand, creator and sign-in screen (GLOBAL-FEATURES.md, G1); not in the admin portal
+  if (!/\/admin\//.test(location.pathname) && document.body.dataset.role !== 'admin') { const c = document.createElement('script'); c.src = new URL('../../chat.js', SELF).href; document.body.appendChild(c); }
   buildShell();
   wire();
   hashTab();

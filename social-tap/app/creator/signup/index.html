@@ -345,12 +345,8 @@
       <div class="grid g-3 mt-16">
         <div class="card">
           <div class="card-head"><h2><i class="ph-duotone ph-plugs-connected"></i>Your accounts</h2></div>
-          <div class="list cs-acc">
-            <div class="li"><div class="li-ic"><i class="ph-fill ph-instagram-logo c-ig"></i></div><div class="li-main"><b>Instagram</b><small>@sarahm.eats · 12,480 followers</small></div><span class="cs-src">API data</span></div>
-            <div class="li"><div class="li-ic"><i class="ph-fill ph-tiktok-logo c-tt"></i></div><div class="li-main"><b>TikTok</b><small>@sarahm.eats · 8,920 followers</small></div><span class="cs-src">API data</span></div>
-            <div class="li"><div class="li-ic"><i class="ph-fill ph-youtube-logo c-yt"></i></div><div class="li-main"><b>YouTube</b><small>Sarah M · 2,140 subscribers</small></div><span class="cs-src">API data</span></div>
-          </div>
-          <div class="note mt-16"><i class="ph-duotone ph-users"></i>23,540 followers in total across 3 platforms.</div>
+          <div class="list cs-acc" id="cs-acc"></div>
+          <div class="note mt-16" id="cs-acc-total"><i class="ph-duotone ph-users"></i>23,540 followers in total across 3 platforms.</div>
         </div>
         <div class="card">
           <div class="card-head"><h2><i class="ph-duotone ph-users-three"></i>Audience overview</h2><span class="tag">Combined</span></div>
@@ -661,11 +657,19 @@
     }
     function flash(el) { el.classList.remove('cs-flash'); void el.offsetWidth; el.classList.add('cs-flash'); }
     var NOT = ['cheap', 'best', 'free', 'test', 'asdf', 'qwerty', 'money', 'sale', 'sales', 'discount', 'spam', 'hate', 'nothing', 'none', 'random', 'blah', 'idk', 'stuff', 'things', 'everything', 'anything', 'everyone', 'anyone', 'misc', 'other'];
+function looksJunk(w) {
+      var KEYS = ['qwe', 'wer', 'ert', 'rty', 'tyu', 'yui', 'uio', 'iop', 'asd', 'sdf', 'dfg', 'fgh', 'ghj', 'hjk', 'jkl', 'zxc', 'xcv', 'cvb', 'vbn', 'bnm'];
+      var BAD2 = /q[^u]|q$|[jqx]{2}|[bcdfghjkmpqvwxz][qxj]|z[bcdfgkmnpqrstvwx]|w[qxzj]|^(.)\1/;
+      return w.toLowerCase().split(/[\s\-\/&']+/).filter(Boolean).some(function (p) {
+        if (p.length < 3) return false;
+        return !/[aeiouy]/.test(p) || /[bcdfghjklmnpqrstvwxz]{5,}/.test(p) || BAD2.test(p) || KEYS.some(function (k) { return p.indexOf(k) > -1 && !/^(ert|rty|uio|jkl)$/.test(k); });
+      });
+    }
     function aiCheck(v, kind, existing) {
       var w = v.trim().replace(/\s+/g, ' ');
       if (w.length < 3) return { msg: "That's a bit short. Use a word or two that describes it." };
       if (/[^A-Za-z&'\-\/ ]/.test(w)) return { msg: 'Use words only, without numbers or symbols.' };
-      if (/(.)\1\1/i.test(w) || !/[aeiouy]/i.test(w)) return { msg: "That doesn't look like a real word. Check the spelling." };
+      if (/(.)\1\1/i.test(w) || !/[aeiouy]/i.test(w) || looksJunk(w)) return { msg: "That doesn't look like a real word. Check the spelling." };
       if (w.split(' ').length > (kind === 'svc' ? 5 : 4)) return { msg: 'Keep it short: ' + (kind === 'svc' ? 5 : 4) + ' words or fewer.' };
       if (NOT.indexOf(w.toLowerCase()) > -1) return { msg: '"' + w + '" is too vague for brands to understand.' };
       if (existing.some(function (x) { return x.toLowerCase() === w.toLowerCase(); })) return { msg: '"' + w + '" is already on your list.' };
@@ -704,6 +708,10 @@
         var low = (t + ' ' + docs.join(' ')).toLowerCase();
         var food = /food|brunch|caf|recipe|coffee|restaurant/.test(low), fit = /fit|gym|run|yoga|well/.test(low), style = /fashion|style|outfit|beauty/.test(low);
         var topic = food ? 'food & lifestyle' : fit ? 'fitness & wellbeing' : style ? 'fashion & beauty' : 'lifestyle';
+        var nm = (t.match(/\b(?:i'?m|i am|my name is|this is)\s+([A-Z][a-z]+)/i) || t.match(/^([A-Z][a-z]+)\s*,/) || [])[1];
+        var tw = (t.match(/\b(?:in|from|based in|near)\s+([A-Z][a-z]+(?:[ -][A-Z][a-z]+)?)/) || t.match(/^[A-Z][a-z]+\s*,\s*([A-Z][a-z]+)/) || [])[1];
+        if (nm && !/^(a|an|the)$/i.test(nm)) { nm = nm.charAt(0).toUpperCase() + nm.slice(1); var sn = ($('#c-dn').value.split(' ')[1] || ''); $('#c-dn').value = nm + (sn && !/^Sarah/.test($('#c-dn').value) ? ' ' + sn : ''); flash($('#c-dn')); }
+        if (tw) { $('#c-loc').value = tw + ', UK'; flash($('#c-loc')); }
         var town = ($('#c-loc').value.split(',')[0] || 'Manchester').trim();
         var job = (t.match(/\b(?:a|an) ([a-z ]{3,30}?) (?:in|from|based)/i) || [])[1];
         $('#c-tag').value = topic.charAt(0).toUpperCase() + topic.slice(1) + ' creator in ' + town;
@@ -737,6 +745,23 @@
         if (done) done();
       }, 'Reading…');
     }
+    // Step 3 "Your accounts": mirrors step 2, including self-reported numbers (QA round 1, fix 6)
+    var ICON = { Instagram: 'instagram-logo c-ig', TikTok: 'tiktok-logo c-tt', YouTube: 'youtube-logo c-yt', Facebook: 'facebook-logo c-fb', LinkedIn: 'linkedin-logo c-li', X: 'x-logo c-x', Snapchat: 'snapchat-logo c-sc', Pinterest: 'pinterest-logo c-pi' };
+    function drawAccounts() {
+      var total = 0, rows = $$('#cs-nets .cs-net.is-on').map(function (c) {
+        var d = $('.cs-data', c), self = !!$('.cs-src.self', d), has = c.classList.contains('has-data');
+        var txt = has ? d.textContent.replace(/^(AI data|Self-reported)/, '').trim() : 'Connected · no numbers yet';
+        var n = has ? +(txt.match(/[\d,]+/) || ['0'])[0].replace(/,/g, '') : 0; total += n;
+        return '<div class="li"><div class="li-ic"><i class="ph-fill ph-' + (ICON[c.dataset.net] || 'globe') + '"></i></div><div class="li-main"><b>' + esc(c.dataset.net) + '</b><small>' + esc(txt) + '</small></div>' +
+          (has ? '<span class="cs-src' + (self ? ' self' : '') + '">' + (self ? 'Self-reported' : 'API data') + '</span>' : '<span class="badge b-amber">No data yet</span>') + '</div>';
+      });
+      $('#cs-acc').innerHTML = rows.join('') || '<p class="small muted">No accounts connected yet. Go back to step 2 to connect one.</p>';
+      $('#cs-acc-total').innerHTML = '<i class="ph-duotone ph-users"></i>' + total.toLocaleString('en-GB') + ' followers in total across ' + rows.length + (rows.length === 1 ? ' platform.' : ' platforms.');
+    }
+    // accounts connected at the start already have their data (as step 3 always showed), so step 9 doesn't call them empty (QA nit b)
+    $$('#cs-nets .cs-net.is-on[data-stats]').forEach(function (c) { var d = $('.cs-data', c); d.hidden = false; d.className = 'cs-data'; d.innerHTML = '<span class="cs-src">AI data</span>' + esc(c.dataset.stats); c.classList.add('has-data'); });
+    new MutationObserver(drawAccounts).observe($('#cs-nets'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    drawAccounts();
     function openMan(name) {
       $('#cs-man-net').value = name; man.classList.add('is-hot'); setTimeout(function () { man.classList.remove('is-hot'); }, 1800);
       man.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { $('#cs-man-url').focus({ preventScroll: true }); }, 400);

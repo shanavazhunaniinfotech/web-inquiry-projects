@@ -731,11 +731,19 @@
     // ================= AI check for things people type in (prototype rules) =================
     var NOT = ['cheap', 'best', 'free', 'test', 'asdf', 'qwerty', 'money', 'sale', 'sales', 'discount', 'spam', 'hate', 'nothing', 'none', 'random', 'blah', 'idk', 'stuff', 'things', 'everyone', 'anyone'];
     function chipTexts(box) { return $$('.chip', box).map(function (c) { return c.textContent.trim(); }); }
+function looksJunk(w) {
+      var KEYS = ['qwe', 'wer', 'ert', 'rty', 'tyu', 'yui', 'uio', 'iop', 'asd', 'sdf', 'dfg', 'fgh', 'ghj', 'hjk', 'jkl', 'zxc', 'xcv', 'cvb', 'vbn', 'bnm'];
+      var BAD2 = /q[^u]|q$|[jqx]{2}|[bcdfghjkmpqvwxz][qxj]|z[bcdfgkmnpqrstvwx]|w[qxzj]|^(.)\1/;
+      return w.toLowerCase().split(/[\s\-\/&']+/).filter(Boolean).some(function (p) {
+        if (p.length < 3) return false;
+        return !/[aeiouy]/.test(p) || /[bcdfghjklmnpqrstvwxz]{5,}/.test(p) || BAD2.test(p) || KEYS.some(function (k) { return p.indexOf(k) > -1 && !/^(ert|rty|uio|jkl)$/.test(k); });
+      });
+    }
     function aiCheck(v, kind, existing) {
       var w = v.trim().replace(/\s+/g, ' ');
       if (w.length < 3) return { msg: "That's a bit short. Use a word or two that describes it." };
       if (/[^A-Za-z&'\- ]/.test(w)) return { msg: 'Use words only, without numbers or symbols.' };
-      if (/(.)\1\1/i.test(w) || !/[aeiouy]/i.test(w)) return { msg: "That doesn't look like a real word. Check the spelling." };
+      if (/(.)\1\1/i.test(w) || !/[aeiouy]/i.test(w) || looksJunk(w)) return { msg: "That doesn't look like a real word. Check the spelling." };
       if (w.split(' ').length > 4) return { msg: 'Keep it short: 4 words or fewer.' };
       if (NOT.indexOf(w.toLowerCase()) > -1) return { msg: kind === 'value' ? '"' + w + '" sounds like a price or a claim, not a brand value.' : '"' + w + '" is too broad to find the right people.' };
       if (existing.some(function (x) { return x.toLowerCase() === w.toLowerCase(); })) return { msg: '"' + w + '" is already on your list.' };

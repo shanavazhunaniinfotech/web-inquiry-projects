@@ -45,7 +45,7 @@
     ['Brands and creators: suspend or edit', 'super support'], ['Verification queue: approve, ask, reject', 'super moderator verification'],
     ['Campaigns and content: approve, hide, flag', 'super moderator'], ['Disputes: reply, assign, resolve', 'super support finance'],
     ['Payments: refunds and payout retries', 'super finance'], ['Reports and exports', 'super finance'],
-    ['AI prompts', 'super'], ['Team and roles', 'super'], ['Platform settings', 'super'],
+    ['Prompts', 'super'], ['Team and roles', 'super'], ['Platform settings', 'super'],
   ];
   const AS = ROLES[LS.get('st-adm-as', 'super')] ? LS.get('st-adm-as', 'super') : 'super';
   const can = p => PERMS[AS].includes(p);
@@ -284,6 +284,23 @@
     ['A-767', 'Banned industry attempt: vapes', 'Spin City Bikes asked to promote vapes.', 'Safety', 'Low', '9 Dec, 16:45', 't4', 'Resolved', '../tickets/?open=T-2202'],
   ].map(a => ({ id: a[0], t: a[1], d: a[2], type: a[3], sev: a[4], at: a[5], as: a[6], st: a[7], link: a[8] }));
 
+  // Live chats handed over from the chat widget (GLOBAL-FEATURES.md, G2). Seed + the ones made in this browser.
+  const cm = (from, text, at, by) => ({ from, text, at, by });
+  const CHAT_SEED = [
+    ['LC-9F21', 'Priya Shah', 'priya@lunarbakes.co.uk', 'Visitor', 'Lunar Bakes', 'Brand help', false, '/brands/', '18:42', 'Today', 'New', '', [cm('ai', 'Hi! I\'m the Social Tap assistant. How can I help?', '18:41'), cm('me', 'Brand help', '18:41'), cm('ai', 'Brands post a campaign, we match you with local creators, and you only pay for approved work.', '18:41'), cm('me', 'Can I pay monthly instead of per post?', '18:42'), cm('ai', 'I\'m not sure about that one. I\'ll pass this to the team.', '18:42')]],
+    ['LC-9F1E', 'Sarah M.', 'sarah.m@example.com', 'Creator', '', 'Something else', true, '/app/creator/messages/', '18:05', 'Today', 'New', '', [cm('me', 'A brand keeps messaging me late at night and it\'s making me uncomfortable', '18:04'), cm('ai', 'That sounds urgent, so I\'ll pass this to the team now and mark it as a priority.', '18:05')]],
+    ['LC-9F1A', 'Tom Hughes', 'tom@grindandco.co.uk', 'Brand', 'Grind & Co.', 'Payments', false, '/app/brand/payments/', '17:20', 'Today', 'Open', 't6', [cm('me', 'Payments', '17:18'), cm('ai', 'Creators are paid automatically 7 days after the brand approves the content.', '17:18'), cm('me', 'I was charged twice for Winter Menu', '17:19'), cm('ai', 'I\'m not sure about that one. I\'ll pass this to the team.', '17:19'), cm('team', 'Hi Tom, I can see the second charge. I\'ve started a refund and will confirm here.', '17:31', 'Grace L. (Social Tap)')]],
+    ['LC-9F16', 'Daniel O.', 'daniel.o@example.com', 'Creator', '', 'Creator help', false, '/app/creator/signup/', '16:02', 'Today', 'Waiting', 't8', [cm('me', 'AI can\'t read my Twitch', '16:01'), cm('ai', 'I\'ll pass this to the team.', '16:01'), cm('team', 'Hi Daniel, please add your numbers by hand on step 2 and a screenshot of your Twitch stats.', '16:20', 'Sam P. (Social Tap)')]],
+    ['LC-9F11', 'Ollie Grant', 'ollie@peakclimbing.co.uk', 'Visitor', 'Peak Climbing', 'Brand help', false, '/pricing/', '14:47', 'Today', 'Open', 't1', [cm('me', 'Talk to a person', '14:46'), cm('ai', 'Sure. I\'ll pass this to the team.', '14:46')]],
+    ['LC-9F0C', 'Amy L.', 'amy.l@example.com', 'Creator', '', 'Payments', false, '/app/creator/earnings/', '12:30', 'Today', 'Closed', 't6', [cm('me', 'When do I get paid for Brunch Story Set?', '12:29'), cm('ai', 'Creators are paid automatically 7 days after the brand approves the content.', '12:29'), cm('me', 'Talk to a person', '12:29'), cm('team', 'Hi Amy, it was approved on 10 Dec so it pays on 17 Dec.', '12:40', 'Grace L. (Social Tap)')]],
+    ['LC-9F07', 'Jess Moran', 'jess.moran@example.com', 'Visitor', '', 'Creator help', true, '/community/', '10:15', 'Today', 'Waiting', 't2', [cm('me', 'I\'m 17, can I join?', '10:14'), cm('ai', 'That sounds urgent, so I\'ll pass this to the team now and mark it as a priority.', '10:14'), cm('team', 'Hi Jess, you need to be 18 or over to join. We\'d love to see you when you turn 18!', '10:30', 'Marcus B. (Social Tap)')]],
+    ['LC-9EF9', 'Ravi S.', 'ravi.s@example.com', 'Creator', '', 'Something else', false, '/app/creator/profile/', '17:55', '14 Dec', 'Closed', 't3', [cm('me', 'How do I change my display name?', '17:54'), cm('ai', 'I\'ll pass this to the team.', '17:54'), cm('team', 'Settings → Profile → Display name. Done!', '18:10', 'Priya N. (Social Tap)')]],
+    ['LC-9EF2', 'Bloom & Stem', 'hello@bloomandstem.co.uk', 'Brand', 'Bloom & Stem', 'Brand help', false, '/app/brand/campaign-new/', '15:12', '14 Dec', 'Open', 't2', [cm('me', 'How do Broadcast campaigns work?', '15:11'), cm('ai', 'Brands post a campaign, we match you with local creators, and you only pay for approved work.', '15:11'), cm('me', 'Talk to a person', '15:12')]],
+    ['LC-9EE8', 'Kerry Shaw', 'kerry@fitpulse.co.uk', 'Brand', 'FitPulse', 'Payments', true, '/app/brand/payments/', '11:40', '14 Dec', 'New', '', [cm('me', 'I think our account was hacked, there are campaigns I didn\'t make', '11:39'), cm('ai', 'That sounds urgent, so I\'ll pass this to the team now and mark it as a priority.', '11:39')]],
+    ['LC-9EDD', 'Mo Rahman', 'mo.r@example.com', 'Visitor', '', 'Something else', false, '/', '20:05', '13 Dec', 'Closed', 't1', [cm('me', 'Do you work outside Manchester?', '20:04'), cm('ai', 'I\'ll pass this to the team.', '20:04'), cm('team', 'Yes, anywhere in the UK and Ireland.', '09:05', 'Hannah C. (Social Tap)')]],
+    ['LC-9ED0', 'Chloe B.', 'chloe.b@example.com', 'Creator', '', 'Creator help', false, '/app/creator/opportunities/', '13:22', '13 Dec', 'Closed', 't3', [cm('me', 'Can I apply to two campaigns from the same brand?', '13:21'), cm('ai', 'I\'ll pass this to the team.', '13:21'), cm('team', 'Yes, as long as the dates don\'t clash.', '13:40', 'Priya N. (Social Tap)')]],
+  ];
+  const CHATS = LS.get('st-adm-chats', []).map(c => Object.assign({ live: true }, c)).concat(CHAT_SEED.map(a => ({ id: a[0], name: a[1], email: a[2], who: a[3], org: a[4], topic: a[5], priority: a[6], page: a[7], started: a[8], date: a[9], status: a[10], assignee: a[11], msgs: a[12] }))).map(c => Object.assign(c, { pri: c.priority ? 'Priority' : 'Normal' }));
   const PROMPTS_SEED = [
     ['p1', 'Brand profile draft', 'Brand onboarding', 'Brand sign-up · Step 2 (AI brand scan)', 'You are helping a UK small business set up its Social Tap brand profile.\nRead the website text and documents below and write: a one-line description, a 60-word "About us", 3 brand values and the industry.\nUse plain British English. Don\'t invent facts that aren\'t in the sources.\n\nBusiness name: {{brand_name}}\nWebsite text: {{website_text}}\nDocuments: {{documents}}', 4, 'Live', '12 Dec'],
     ['p2', 'AI goals', 'Campaigns', 'Create a campaign · Step 1', 'Turn the brand\'s goal into a campaign plan.\nGoal in their words: {{goal}}\nBrand: {{brand_name}} ({{industry}}, {{city}})\nBudget: {{budget}}\nReturn: campaign name, objective (Awareness, Footfall, Sales, Content or Event), 3 content ideas, suggested reward per person, and the people to target.', 3, 'Live', '10 Dec'],
@@ -299,10 +316,16 @@
     ['p12', 'Opportunity recommendations', 'Opportunities', 'Creator · Opportunities (AI matched)', 'Recommend open opportunities for this creator, best first, with a match % and one reason.\nCreator: {{creator_profile}}\nOpen campaigns (JSON): {{campaigns}}\nInclude every Broadcast ("Open to all") campaign. Never hide a campaign because of distance; just rank it lower.', 4, 'Live', '15 Dec'],
     ['p13', 'Pitch writer', 'Opportunities', 'Creator · Apply pop-up ("AI write my pitch")', 'Write a short, friendly pitch (max 80 words) from the creator to the brand.\nCreator: {{creator_profile}}\nCampaign: {{campaign_brief}}\nMention one relevant past post and why their audience fits.', 2, 'Live', '6 Dec'],
     ['p14', 'People search', 'Matching', 'Find my people · AI search box', 'Turn this search into filters for the creator database.\nSearch: {{query}}\nReturn JSON: location, radius_miles, interests[], communities[], follower_range, content_types[].', 1, 'Live', '1 Dec'],
+    ['p16', 'Live chat assistant', 'Live chat', 'Live chat · every website page and the brand and creator dashboards', 'You are the Social Tap assistant on {{page}}. The person is a {{user_type}} ({{user_name}}).\nAnswer in 2 or 3 short sentences of plain British English, using only these help notes: {{help_notes}}.\nIf you are not sure, or they ask for a person, reply "I\'ll pass this to the team" and set handover=true.\nSet priority=true for urgent or safeguarding topics (harassment, scams, under-18s, hacked accounts).\nNever give legal or financial advice. Never ask for passwords or card numbers.', 3, 'Live', '15 Dec'],
     ['p15', 'Caption generator', 'Studio', 'Creative studio and Creator studio', 'Write 3 caption options for this post in the brand\'s tone.\nBrand tone: {{tone}}\nPost: {{post_description}}\nAlways end with #ad. Max 150 characters each.', 3, 'Hidden', '20 Nov'],
   ];
+  // older wording for seeded versions: each step back drops the last instruction line (prototype history)
+  function oldText(t, back) { const l = t.split('\n'); return back ? l.slice(0, Math.max(2, l.length - back)).join('\n') : t; }
   let PROMPTS = LS.get('st-adm-prompts', null);
-  if (!PROMPTS) PROMPTS = PROMPTS_SEED.map(a => ({ id: a[0], n: a[1], feat: a[2], where: a[3], text: a[4], v: a[5], st: a[6], up: a[7], by: 't1', hist: Array.from({ length: a[5] }, (_, i) => ({ v: a[5] - i, note: i === a[5] - 1 ? 'First version' : ['Shorter output', 'Plain British English', 'Added UK ad rules', 'Better JSON format', 'Fewer made-up facts'][i % 5], by: i % 2 ? 't4' : 't1', at: i ? (a[5] - i) * 3 + ' Nov' : a[7] })) }));
+  if (!PROMPTS) PROMPTS = PROMPTS_SEED.slice().sort((a, b) => (b[0] === 'p16') - (a[0] === 'p16')).map(a => ({ id: a[0], n: a[1], feat: a[2], where: a[3], text: a[4], v: a[5], st: a[6], up: a[7], by: 't1', hist: Array.from({ length: a[5] }, (_, i) => ({ v: a[5] - i, text: oldText(a[4], i), note: i === a[5] - 1 ? 'First version' : ['Shorter output', 'Plain British English', 'Added UK ad rules', 'Better JSON format', 'Fewer made-up facts'][i % 5], by: i % 2 ? 't4' : 't1', at: i ? (a[5] - i) * 3 + ' Nov' : a[7] })) }));
+  // the Live chat assistant prompt is always there (GLOBAL-FEATURES.md, G3), even in a saved list from before it existed
+  if (!PROMPTS.some(x => x.n === 'Live chat assistant')) { const a = PROMPTS_SEED.find(x => x[0] === 'p16'); PROMPTS.unshift({ id: PROMPTS.some(x => x.id === 'p16') ? 'p16b' : 'p16', n: a[1], feat: a[2], where: a[3], text: a[4], v: a[5], st: a[6], up: a[7], by: 't1', hist: [3, 2, 1].map((v, i) => ({ v, text: oldText(a[4], i), note: ['Added priority for urgent topics', 'Hand over when unsure', 'First version'][i], by: 't1', at: ['15 Dec', '12 Dec', '9 Dec'][i] })) }); }
+  else PROMPTS.forEach(x => x.hist.forEach((h, i) => { if (h.text == null) h.text = oldText(x.text, i); }));
   const varsOf = t => Array.from(new Set((t.match(/\{\{\s*[\w]+\s*\}\}/g) || []).map(x => x.replace(/[{}\s]/g, ''))));
   const savePrompts = () => LS.set('st-adm-prompts', PROMPTS);
 
@@ -326,7 +349,7 @@
   const STATE = LS.get('st-adm-state', {});
   const hydrate = (kind, arr) => arr.forEach(r => { const s = STATE[kind + ':' + r.id]; if (s) Object.assign(r, s); });
   const save = (kind, r, patch) => { Object.assign(r, patch); STATE[kind + ':' + r.id] = Object.assign(STATE[kind + ':' + r.id] || {}, patch); LS.set('st-adm-state', STATE); };
-  [['brand', BRANDS], ['creator', CREATORS], ['verif', VERIF], ['camp', CAMPS], ['content', CONTENT], ['dispute', DISPUTES], ['payout', PAYOUTS], ['ticket', TICKETS], ['mail', MAILS], ['alert', ALERTS], ['team', TEAM]].forEach(a => hydrate(a[0], a[1]));
+  [['brand', BRANDS], ['creator', CREATORS], ['verif', VERIF], ['camp', CAMPS], ['content', CONTENT], ['dispute', DISPUTES], ['payout', PAYOUTS], ['ticket', TICKETS], ['mail', MAILS], ['chat', CHATS], ['alert', ALERTS], ['team', TEAM]].forEach(a => hydrate(a[0], a[1]));
   REFUNDS.unshift(...LS.get('st-adm-refunds', []));
 
   /* ================= Pop-out (modal) ================= */
@@ -444,6 +467,7 @@
     const al = ALERTS.filter(a => a.st === 'Open').slice(0, 5).map(a => `<a class="li" href="../alerts/?open=${a.id}"><span class="adm-dot ${a.sev === 'High' ? 'high' : a.sev === 'Medium' ? 'med' : 'low'}"></span><div class="li-main"><b>${esc(a.t)}</b><small>${a.type} · ${a.as ? tm(a.as).s : 'Unassigned'}</small></div><time>${a.at.split(',')[0]}</time></a>`).join('');
     const tk = oT.slice().sort((a, b) => (b.late - a.late) || (a.pri === 'High' ? -1 : 1)).slice(0, 5).map(t => `<a class="li" href="../tickets/?open=${t.id}"><div class="li-ic"><i class="ph-duotone ph-lifebuoy"></i></div><div class="li-main"><b>${esc(t.t)}</b><small>${t.id} · ${esc(fromName(t.from))} · ${t.pri}</small></div>${t.late ? '<span class="badge b-red">Overdue</span>' : badge(t.st)}</a>`).join('');
     const ms = MAILS.filter(m => m.folder === 'inbox' && m.state !== 'done').slice(0, 5).map(m => `<a class="li" href="../messages/?open=${m.id}"><div class="li-ic"><i class="ph-duotone ph-envelope-simple"></i></div><div class="li-main"><b>${esc(m.subj)}</b><small>${esc(m.from)}</small></div><span class="badge ${m.state === 'new' ? 'b-pink' : m.state === 'needs' ? 'b-amber' : 'b-blue'}">${m.state === 'new' ? 'New' : m.state === 'needs' ? 'Reply needed' : 'Pending reply'}</span></a>`).join('');
+    const lc = CHATS.filter(c => c.status === 'New' || (c.priority && chatOpen(c))).slice(0, 5).map(c => `<a class="li" href="../messages/?view=chats&open=${c.id}"><div class="li-ic"><i class="ph-duotone ph-chats-circle"></i></div><div class="li-main"><b>${esc(c.name)} · ${esc(c.topic)}</b><small>Live chat · ${esc(c.who)} · ${esc(c.date)} ${esc(c.started)}</small></div>${c.priority ? '<span class="badge b-red">Priority</span>' : '<span class="badge b-pink">New</span>'}</a>`).join('') || '<p class="small muted">No live chats waiting.</p>';
     return head('Admin portal', `Good ${g}, <span class="pk">Hannah</span>`, `Here's what needs the team today, ${date}.`,
       `<a class="btn btn-ghost" href="../reports/"><i class="ph-bold ph-chart-bar"></i>Reports</a><a class="btn btn-primary" href="../verification/"><i class="ph-bold ph-seal-check"></i>Verification queue</a>`)
       + `<section class="grid g-3">
@@ -455,6 +479,7 @@
         ${stat('../payments/#payouts', 'warning-circle', 'amber', 'Failed payouts', fP.length, money(fP.reduce((s, p) => s + p.amt, 0)) + ' to retry')}
       </section>
       <section class="grid g-3">${w('bell-ringing', 'Alerts', '../alerts/', al)}${w('lifebuoy', 'Tickets', '../tickets/', tk)}${w('envelope-simple', 'Messages', '../messages/', ms)}</section>
+      <section class="grid g-main">${w('chats-circle', 'Live chats waiting', '../messages/?view=chats', lc)}<div class="card"><div class="card-head"><h2><i class="ph-duotone ph-robot"></i>Live chat today</h2></div><div class="list adm-mini-list"><div class="li"><div class="li-main"><b>Chats with the AI assistant</b><small>On the website and dashboards</small></div><span class="num">64</span></div><div class="li"><div class="li-main"><b>Answered by AI</b><small>No person needed</small></div><span class="num">78%</span></div><div class="li"><div class="li-main"><b>Handed to a person</b><small>${CHATS.filter(c => c.priority && chatOpen(c)).length} marked priority</small></div><span class="num">${CHATS.filter(chatOpen).length}</span></div></div></div></section>
       <section class="grid g-main">
         <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-chart-line-up"></i>Sign-ups</h2><p>Brands and creators, last 12 weeks</p></div><a class="link" href="../reports/">Full report <i class="ph-bold ph-arrow-right"></i></a></div>
           <div class="chart" data-points="18,22,21,27,30,29,35,33,39,41,44,48" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="48 this week" aria-label="Sign-ups per week"></div></div>
@@ -803,7 +828,55 @@
   };
 
   /* ---------- Messages (Gmail-style) ---------- */
-  P.messages = () => head('Admin · Inbox', 'Messages', 'Emails and in-app messages to the Social Tap team.')
+  const chatOpen = c => c.status !== 'Closed';
+  const msgSwitch = on => `<div class="tabs adm-tabs" role="tablist" aria-label="Messages"><a class="tab${on === 'inbox' ? ' is-active' : ''}" href="./" ${on === 'inbox' ? 'aria-current="page"' : ''}><i class="ph-bold ph-tray"></i> Inbox</a><a class="tab${on === 'chats' ? ' is-active' : ''}" href="./?view=chats" ${on === 'chats' ? 'aria-current="page"' : ''}><i class="ph-bold ph-chats-circle"></i> Live chats <span class="n">${CHATS.filter(c => c.status === 'New').length}</span></a></div>`;
+  P.messages = () => Q.get('view') === 'chats' ? P.chats() : P.inbox();
+  P.messages.init = () => Q.get('view') === 'chats' ? P.chats.init() : P.inbox.init();
+
+  /* ---------- Live chats (G2): chats handed over to a person ---------- */
+  P.chats = () => head('Admin · Inbox', 'Messages', 'Live chats handed over from the AI assistant on the website and dashboards. Replies show in the person\'s chat.') + msgSwitch('chats') + '<div id="chats"></div>';
+  P.chats.init = () => {
+    const ST = ['New', 'Open', 'Waiting', 'Closed'];
+    const last = c => { const m = c.msgs.filter(x => x.from !== 'sys').slice(-1)[0]; return m ? m.text : ''; };
+    const api = mount('chats', { noun: 'live chats', title: 'Live chats', search: 'Search names, emails, messages…', per: 10, rows: CHATS, minw: 980,
+      boxes: [{ l: 'New', i: 'sparkle', c: '', t: c => c.status === 'New' }, { l: 'Open', i: 'chats-circle', c: 'blue', t: c => c.status === 'Open' }, { l: 'Waiting on them', i: 'hourglass', c: 'amber', t: c => c.status === 'Waiting' }, { l: 'Priority', i: 'warning-circle', c: 'amber', t: c => c.priority && chatOpen(c) }],
+      tabs: [{ l: 'Open chats', t: chatOpen }, { l: 'Assigned to me', t: c => c.assignee === ME && chatOpen(c) }, { l: 'Closed', t: c => c.status === 'Closed' }, { l: 'All', t: () => true }],
+      filters: [{ l: 'Topic', k: 'topic', opts: ['Brand help', 'Creator help', 'Payments', 'Something else'] }, { l: 'From', k: 'who', opts: ['Visitor', 'Brand', 'Creator'] }, { l: 'Priority', k: 'pri', opts: ['Priority', 'Normal'] }, { l: 'Status', k: 'status', opts: ST }],
+      cols: [{ h: 'Person', f: c => `<b>${esc(c.name)}</b>${c.live ? ' <span class="badge b-pink no-dot">This browser</span>' : ''}<span class="adm-sub">${esc(c.who)}${c.org ? ' · ' + esc(c.org) : ''} · ${esc(c.email)}</span>`, csv: c => c.name + ' <' + c.email + '>' },
+        { h: 'Topic', f: c => esc(c.topic) + (c.priority ? ' <span class="badge b-red no-dot">Priority</span>' : ''), csv: c => c.topic + (c.priority ? ' (Priority)' : '') },
+        { h: 'Last message', f: c => `<span class="adm-sub" style="max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)">${esc(last(c))}</span><span class="adm-sub">From ${c.page === "/" ? "the home page" : esc(c.page)}</span>`, csv: c => last(c) },
+        { h: 'Started', f: c => `${esc(c.date)}<span class="adm-sub">${esc(c.started)}</span>`, csv: c => c.date + ' ' + c.started }, { h: 'Assigned', f: c => who(c.assignee), csv: c => c.assignee ? tm(c.assignee).n : '' },
+        { h: 'Status', f: c => badge(c.status), csv: c => c.status }, { h: '', noexp: 1, cls: 'r', f: () => acts(xbtn('Open', 'open', 'btn-soft')) }],
+      open: (c, a) => openChat(c, a) });
+    onActs(api, (a, c) => { if (a === 'open') openChat(c, api); });
+    // keep chats made in this browser in step with the visitor's widget
+    function sync(c) {
+      if (!c.live) return;
+      const list = LS.get('st-adm-chats', []), i = list.findIndex(x => x.id === c.id);
+      if (i > -1) { Object.assign(list[i], { status: c.status, assignee: c.assignee, msgs: c.msgs }); LS.set('st-adm-chats', list); }
+    }
+    const tr = c => `<div class="adm-thread">${c.msgs.map(m => m.from === 'sys' ? `<p class="xs muted" style="text-align:center">${esc(m.text)}</p>` : `<div class="msg ${m.from === 'team' ? 'me' : ''}"><div><div class="who-l">${m.from === 'ai' ? 'AI assistant' : m.from === 'team' ? esc(m.by || 'Social Tap team') : esc(c.name)}</div><div class="bub">${esc(m.text)}<time>${esc(m.at || '')}</time></div></div></div>`).join('')}</div>`;
+    function openChat(c, a) {
+      modal({ title: `${esc(c.name)} · live chat`, sub: `${c.id} · ${esc(c.who)}${c.org ? ' · ' + esc(c.org) : ''} · <a class="link" href="mailto:${esc(c.email)}">${esc(c.email)}</a> · ${esc(c.topic)}${c.priority ? ' · <span class="badge b-red no-dot">Priority</span>' : ''}<br>Started ${esc(c.date)}, ${esc(c.started)} on ${c.page === "/" ? "the home page" : esc(c.page)}`, wide: true,
+        body: '<p class="lbl">AI transcript and replies</p>' + tr(c) + `<div class="grid g-2" style="gap:14px">${field('Assign to', `<select class="select" id="lc-as">${teamOpts(c.assignee, true)}</select>`)}${field('Status', `<select class="select" id="lc-st">${ST.map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select>`)}</div>`
+          + field('Reply', '<textarea class="textarea" id="lc-r" placeholder="Reply in the chat. They also get it by email if they have left."></textarea>') + '<div class="row wrap"><button type="button" class="btn btn-sm btn-soft" id="lc-ai"><i class="ph-bold ph-sparkle"></i>AI draft a reply</button><label class="row xs" style="gap:6px"><input type="checkbox" id="lc-pri" ' + (c.priority ? 'checked' : '') + '> Priority</label><span class="xs muted">Prototype: the AI is a mock.</span></div><p class="adm-err" id="lc-e"></p>',
+        after: m => {
+          $('#lc-as', m).onchange = e => { save('chat', c, { assignee: e.target.value, status: c.status === 'New' && e.target.value ? 'Open' : c.status }); sync(c); a.refresh(c); toast(e.target.value ? 'Assigned to ' + tm(e.target.value).n : 'Unassigned'); log('Assigned live chat', c.id + ' · ' + c.name + ' → ' + (e.target.value ? tm(e.target.value).n : 'Unassigned'), 'Support'); };
+          $('#lc-st', m).onchange = e => { save('chat', c, { status: e.target.value }); sync(c); a.refresh(c); toast(c.id + ' is now ' + e.target.value); log('Live chat ' + e.target.value.toLowerCase(), c.id + ' · ' + c.name, 'Support'); };
+          $('#lc-pri', m).onchange = e => { save('chat', c, { priority: e.target.checked, pri: e.target.checked ? 'Priority' : 'Normal' }); sync(c); a.refresh(c); toast(e.target.checked ? 'Marked as priority' : 'Priority removed'); };
+          $('#lc-ai', m).onclick = () => { $('#lc-r', m).value = `Hi ${c.name.split(' ')[0]}, thanks for waiting. ${c.topic === 'Payments' ? 'I\'ve checked your account and I\'ll confirm the payment details here within the hour.' : c.priority ? 'I\'m sorry this happened. I\'ve paused the account involved while we look into it, and I\'ll update you here today.' : 'Happy to help with this. Could you tell me a little more so I can sort it for you?'}`; };
+        },
+        foot: [{ l: 'Close' }, { l: 'Send reply', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => {
+          const r = $('#lc-r', m).value.trim(); if (!r) { $('#lc-e', m).textContent = 'Write a reply first, or use AI draft.'; return false; }
+          const msgs = c.msgs.concat([{ id: 'tm' + Date.now(), from: 'team', by: 'Hannah C. (Social Tap)', text: r, at: now().split(', ').pop() }]);
+          save('chat', c, { msgs, status: 'Waiting', assignee: c.assignee || ME }); sync(c); a.refresh(c);
+          toast(c.live ? 'Reply sent. It shows in their chat now' : 'Reply sent to ' + c.name); log('Replied to live chat', c.id + ' · ' + c.name, 'Support');
+        } }] });
+    }
+  };
+
+  /* ---------- Messages inbox (Gmail-style) ---------- */
+  P.inbox = () => head('Admin · Inbox', 'Messages', 'Emails and in-app messages to the Social Tap team.') + msgSwitch('inbox')
     + `<div class="adm-boxes" id="mb-boxes"><button type="button" class="adm-box" data-mbox="new"><span class="stat-ic"><i class="ph-duotone ph-envelope-simple"></i></span><div><b data-mn="new">0</b><small>New</small></div></button><button type="button" class="adm-box" data-mbox="needs"><span class="stat-ic amber"><i class="ph-duotone ph-arrow-bend-up-left"></i></span><div><b data-mn="needs">0</b><small>Responses needed</small></div></button><button type="button" class="adm-box" data-mbox="pending"><span class="stat-ic blue"><i class="ph-duotone ph-hourglass"></i></span><div><b data-mn="pending">0</b><small>Pending reply</small></div></button></div>
     <div class="adm-inbox" id="inbox">
       <aside class="adm-folders"><button class="btn btn-primary" id="mb-compose"><i class="ph-bold ph-pencil-simple"></i>Compose</button>
@@ -813,7 +886,7 @@
         <div class="adm-mails" id="mb-list" data-paginate="10" data-noun="messages" data-pg-search="#mb-q" data-pg-compact></div></div>
       <section class="adm-read" id="mb-read" aria-live="polite"><div class="adm-empty" style="margin:auto"><i class="ph-duotone ph-envelope-open"></i>Choose a message to read it.</div></section>
     </div>`;
-  P.messages.init = () => {
+  P.inbox.init = () => {
     const all = MAILS.concat(LS.get('st-adm-sent', []));
     const st = { folder: 'inbox', label: '', box: '' };
     const L2 = $('#mb-list'), R = $('#mb-read'), IN = $('#inbox');
@@ -942,13 +1015,13 @@
 
   /* ---------- AI prompts ---------- */
   const hl = t => esc(t).replace(/\{\{\s*(\w+)\s*\}\}/g, '<span class="v">{{$1}}</span>');
-  P.prompts = () => head('Admin · AI', 'AI <span class="pk">prompts</span>', 'Every AI prompt Social Tap uses. Editing saves a new version; the live site always uses the latest Live version.', '<button class="btn btn-primary" id="pr-add" data-perm="admin"><i class="ph-bold ph-plus"></i>Add a prompt</button>')
+  P.prompts = () => head('Admin · AI', '<span class="pk">Prompts</span>', 'Every AI prompt Social Tap uses. Editing saves a new version; the live site always uses the latest Live version.', '<button class="btn btn-primary" id="pr-add" data-perm="admin"><i class="ph-bold ph-plus"></i>Add a prompt</button>')
     + `<section class="ai"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><div class="ai-txt"><h2>${PROMPTS.filter(p => p.st === 'Live').length} prompts live across ${new Set(PROMPTS.map(p => p.feat)).size} features</h2><p>Words in <b>{{double braces}}</b> are variables: the system fills them in (for example the brand's name) before the prompt is sent to the AI.</p></div></section>`
     + '<div id="prompts"></div>';
   P.prompts.init = () => {
-    const api = mount('prompts', { noun: 'prompts', title: 'AI prompts', search: 'Search prompts, features, text…', per: 10, rows: PROMPTS, minw: 940,
+    const api = mount('prompts', { noun: 'prompts', title: 'Prompts', search: 'Search prompts, features, text…', per: 10, rows: PROMPTS, minw: 940,
       filters: [{ l: 'Feature', k: 'feat' }, { l: 'Status', k: 'st', opts: ['Live', 'Draft', 'Hidden'] }],
-      cols: [{ h: 'Prompt', f: p => `<b>${esc(p.n)}</b><span class="adm-sub">${p.id}</span>`, csv: p => p.n }, { h: 'Feature', f: p => `<span class="badge b-purple no-dot">${esc(p.feat)}</span>`, csv: p => p.feat }, { h: 'Where it\'s used', f: p => esc(p.where) }, { h: 'Variables', f: p => varsOf(p.text).length, csv: p => varsOf(p.text).join(' ') }, { h: 'Version', f: p => `<b>v${p.v}</b>` }, { h: 'Status', f: p => badge(p.st), csv: p => p.st }, { h: 'Updated', f: p => p.up },
+      cols: [{ h: 'Prompt', f: p => `<b>${esc(p.n)}</b><span class="adm-sub">${p.id}</span>`, csv: p => p.n }, { h: 'Feature', f: p => `<span class="badge b-purple no-dot">${esc(p.feat)}</span>`, csv: p => p.feat }, { h: 'Where it\'s used', f: p => esc(p.where) }, { h: 'Variables', f: p => varsOf(p.text).length, csv: p => varsOf(p.text).join(' ') }, { h: 'Version', f: p => `<b>v${p.v}</b>` }, { h: 'Status', f: p => badge(p.st), csv: p => p.st }, { h: 'Last edited', f: p => `${p.up}<span class="adm-sub">${tm(p.by) ? esc(tm(p.by).s) : ''}</span>`, csv: p => p.up },
         { h: '', noexp: 1, cls: 'r', f: p => acts(xbtn('View', 'view', 'btn-soft') + xbtn('Edit', 'edit', 'btn-ghost', 'admin') + xbtn('Duplicate', 'dup', 'btn-ghost', 'admin') + xbtn(p.st === 'Hidden' ? 'Show' : 'Hide', 'hide', 'btn-ghost', 'admin')) }],
       open: (p, a) => view(p, a) });
     onActs(api, (a, p) => { if (a === 'view') view(p, api); if (a === 'edit') edit(p, api); if (a === 'dup') dup(p, api); if (a === 'hide') hide(p, api); });
@@ -958,7 +1031,8 @@
         body: `<dl class="adm-kv"><dt>Where it's used</dt><dd>${esc(p.where)}</dd><dt>Last changed</dt><dd>${p.up} by ${tm(p.by) ? tm(p.by).n : 'Hannah Cole'}</dd></dl>
           <div><p class="lbl">Prompt text</p><div class="adm-code mt-8">${hl(p.text)}</div></div>
           <div><p class="lbl">Variables</p><div class="adm-vars mt-8">${varsOf(p.text).map(v => `<code>{{${v}}}</code>`).join('') || '<span class="muted small">None</span>'}</div></div>
-          <div><p class="lbl">Version history</p><div class="adm-hist mt-8">${p.hist.map(h => `<div><b>v${h.v}</b><span>${esc(h.note)}<span class="adm-sub">${tm(h.by) ? tm(h.by).n : ''}</span></span><span class="xs muted">${esc(h.at)}</span></div>`).join('')}</div></div>`,
+          <div><p class="lbl">Version history</p><div class="adm-hist mt-8">${p.hist.map((h, i) => `<div><b>v${h.v}</b><span>${esc(h.note)}<span class="adm-sub">${tm(h.by) ? tm(h.by).n : ''}</span></span><span class="xs muted">${esc(h.at)}</span>${i ? `<button type="button" class="btn btn-xs btn-ghost" data-restore="${h.v}" data-perm="admin"><i class="ph-bold ph-clock-counter-clockwise"></i>Restore</button>` : '<span class="badge b-green no-dot">Current</span>'}</div>`).join('')}</div></div>`,
+        after: m => { m.addEventListener('click', e => { const b = e.target.closest('[data-restore]'); if (b) { const v = +b.dataset.restore; $('[data-close]', m) ? $('[data-close]', m).click() : null; setTimeout(() => restore(p, v, a), 60); } }); },
         foot: [{ l: p.st === 'Hidden' ? 'Show' : 'Hide', perm: 'admin', fn: () => hide(p, a) }, { l: 'Duplicate', i: 'copy', perm: 'admin', fn: () => dup(p, a) }, { l: 'Edit', c: 'btn-primary', i: 'pencil-simple', perm: 'admin', fn: () => { setTimeout(() => edit(p, a), 50); } }] });
     }
     function edit(p, a) {
@@ -975,12 +1049,23 @@
           if (!n || !w) { $('#pe-e', m).textContent = 'Add a name and where it\'s used.'; return false; }
           if (t.length < 20) { $('#pe-e', m).textContent = 'The prompt text is too short.'; return false; }
           if (!note) { $('#pe-e', m).textContent = 'Say what changed. It goes in the version history.'; return false; }
-          if (isNew) { const np = { id: 'p' + (PROMPTS.length + 1 + Math.floor(Math.random() * 90)), n, feat: f, where: w, text: t, v: 1, st: s, up: 'Today', by: ME, hist: [{ v: 1, note, by: ME, at: 'Today' }] }; PROMPTS.push(np); a.rows.pop(); a.add(np); toast(`"${n}" added`); log('Added prompt', n, 'Prompts'); }
-          else { Object.assign(p, { n, feat: f, where: w, text: t, st: s, v: p.v + 1, up: 'Today', by: ME }); p.hist.unshift({ v: p.v, note, by: ME, at: 'Today' }); a.refresh(p); toast(`"${n}" saved as v${p.v}`); log(`Edited prompt (v${p.v})`, n + ': ' + note, 'Prompts'); }
+          if (isNew) { const np = { id: 'p' + (PROMPTS.length + 1 + Math.floor(Math.random() * 90)), n, feat: f, where: w, text: t, v: 1, st: s, up: 'Today', by: ME, hist: [{ v: 1, text: t, note, by: ME, at: 'Today' }] }; PROMPTS.push(np); a.rows.pop(); a.add(np); toast(`"${n}" added`); log('Added prompt', n, 'Prompts'); }
+          else { const old = p.text; Object.assign(p, { n, feat: f, where: w, text: t, st: s, v: p.v + 1, up: 'Today', by: ME }); if (p.hist[0] && p.hist[0].text == null) p.hist[0].text = old; p.hist.unshift({ v: p.v, text: t, note, by: ME, at: 'Today' }); a.refresh(p); toast(`"${n}" saved as v${p.v}`); log(`Edited prompt (v${p.v})`, n + ': ' + note, 'Prompts'); }
           savePrompts();
         } }] });
     }
-    function dup(p, a) { const np = Object.assign(JSON.parse(JSON.stringify(p)), { id: 'p' + (100 + PROMPTS.length), n: p.n + ' (copy)', v: 1, st: 'Draft', up: 'Today', by: ME }); np.hist = [{ v: 1, note: 'Copied from ' + p.n + ' v' + p.v, by: ME, at: 'Today' }]; PROMPTS.push(np); savePrompts(); a.rows.pop(); a.add(np); toast(`Copied as "${np.n}" (Draft)`); log('Duplicated prompt', p.n + ' → ' + np.n, 'Prompts'); }
+    // Restore a past version: its text comes back as a new version, so nothing is lost
+    function restore(p, v, a) {
+      const h = p.hist.find(x => x.v === v); if (!h) return;
+      modal({ title: `Restore v${v} of "${esc(p.n)}"?`, sub: `It comes back as v${p.v + 1}. The current v${p.v} stays in the history.`, wide: true,
+        body: `<div><p class="lbl">v${v} text</p><div class="adm-code mt-8">${hl(h.text || p.text)}</div></div>`,
+        foot: [{ l: 'Cancel' }, { l: `Restore as v${p.v + 1}`, c: 'btn-primary', i: 'clock-counter-clockwise', perm: 'admin', fn: () => {
+          if (p.hist[0] && p.hist[0].text == null) p.hist[0].text = p.text;
+          Object.assign(p, { text: h.text || p.text, v: p.v + 1, up: 'Today', by: ME }); p.hist.unshift({ v: p.v, text: p.text, note: 'Restored v' + v, by: ME, at: 'Today' });
+          savePrompts(); a.refresh(p); toast(`"${p.n}" restored from v${v} (now v${p.v})`); log(`Restored prompt (v${v} → v${p.v})`, p.n, 'Prompts');
+        } }] });
+    }
+    function dup(p, a) { const np = Object.assign(JSON.parse(JSON.stringify(p)), { id: 'p' + (100 + PROMPTS.length), n: p.n + ' (copy)', v: 1, st: 'Draft', up: 'Today', by: ME }); np.hist = [{ v: 1, text: p.text, note: 'Copied from ' + p.n + ' v' + p.v, by: ME, at: 'Today' }]; PROMPTS.push(np); savePrompts(); a.rows.pop(); a.add(np); toast(`Copied as "${np.n}" (Draft)`); log('Duplicated prompt', p.n + ' → ' + np.n, 'Prompts'); }
     function hide(p, a) { p.st = p.st === 'Hidden' ? 'Live' : 'Hidden'; savePrompts(); a.refresh(p); toast(p.st === 'Hidden' ? `"${p.n}" hidden. The feature uses its built-in fallback` : `"${p.n}" is live again`); log(p.st === 'Hidden' ? 'Hid prompt' : 'Showed prompt', p.n, 'Prompts'); }
   };
 
@@ -1114,6 +1199,6 @@
     document.addEventListener('click', e => { const v = e.target.closest('[data-viewas]'); if (v) { LS.set('st-adm-as', v.dataset.viewas); location.reload(); } });
     // ?open=ID opens that item's pop-out (links from the overview widgets and alerts)
     const o = Q.get('open');
-    if (o && PAGE !== 'messages') setTimeout(() => { for (const l of LISTS) { const r = l.rows.find(x => x.id === o); if (r && l.o.open) { l.o.open(r, l); break; } } }, 120);
+    if (o && (PAGE !== 'messages' || Q.get('view') === 'chats')) setTimeout(() => { for (const l of LISTS) { const r = l.rows.find(x => x.id === o); if (r && l.o.open) { l.o.open(r, l); break; } } }, 120);
   });
 })();
