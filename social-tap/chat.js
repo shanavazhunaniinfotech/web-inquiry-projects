@@ -24,7 +24,8 @@
     [/price|pricing|cost|plan/i, 'There\'s no subscription. Brands pay per piece of content plus a 10% platform fee. See Pricing for examples.'],
     [/password|log ?in|two-step|code/i, 'You can reset your password from the log-in page with "Forgot password". Every log-in also asks for a 6-digit code sent to your email.']
   ];
-  var URGENT = /urgent|safeguard|unsafe|harass|abuse|threat|scam|fraud|hacked|stolen|under ?18|underage|emergency/i;
+  // Priority trigger words: urgent and safeguarding/safety topics (PM ruling, the same on every project)
+  var URGENT = /urgent|asap|emergenc|safeguard|safety|unsafe|in danger|danger|harass|bully|bullied|abuse|abusive|assault|threat|stalk|groom|exploit|blackmail|extort|self[- ]?harm|suicid|kill (my|him|her)self|hurt (me|myself|them)|scam|fraud|hacked|stolen|police|under ?1[68]|underage|minor\b|(child|children|kid|young person|pupil|student)s? (in my care|told me|is at risk|at risk)|told me something (worrying|concerning)|worried about (a|my|their) (child|kid|son|daughter)|\b(i'?m|i am|she is|he is|she's|he's|they are) 1[0-7]\b|1[0-7] ?(years? old|yo)\b|nude|explicit (photo|image|picture)/i;
 
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
@@ -32,7 +33,15 @@
   var S = load() || fresh();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } if (S.handed) publish(); }
   function now() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-  function inHours() { var d = new Date(), day = d.getDay(), h = d.getHours(); return day > 0 && day < 6 && h >= 9 && h < 17; }
+  // office hours are UK time (Europe/London), not the visitor's clock: Mon–Fri 9am–5pm
+  function first() { return String(S.name || '').trim().split(/\s+/)[0] || 'there'; }
+  function inHours() {
+    try {
+      var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+      var day = (parts.find(function (x) { return x.type === 'weekday'; }) || {}).value, h = +(parts.find(function (x) { return x.type === 'hour'; }) || {}).value;
+      return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].indexOf(day) > -1 && h >= 9 && h < 17;
+    } catch (e) { var d = new Date(); return d.getUTCDay() > 0 && d.getUTCDay() < 6 && d.getUTCHours() >= 9 && d.getUTCHours() < 17; }
+  }
 
   // copy a handed-over chat to the admin inbox (same browser, prototype)
   function publish() {
@@ -145,7 +154,7 @@
   }
   function finishHandover() {
     S.stage = 'human'; S.handed = true;
-    push({ from: 'ai', text: 'Thanks, ' + S.name.split(' ')[0] + '. A member of the team will reply here.' });
+    push({ from: 'ai', text: 'Thanks, ' + first() + '. A member of the team will reply here.' });
     if (!inHours()) push({ from: 'sys', off: true, text: 'We\'re offline now; we\'ll reply by email and here. Our hours are Monday to Friday, 9am to 5pm.' });
     push({ from: 'sys', text: 'You\'re now in the queue for a person.', pri: S.priority });
   }
@@ -172,7 +181,7 @@
     if (S.stage === 'name') {
       if (text.length < 2 || /\d|@/.test(text)) { typing(function () { push({ from: 'ai', text: 'Please type your name, e.g. Alex Smith.' }); }); return; }
       S.name = text.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
-      typing(function () { S.stage = 'email'; push({ from: 'ai', text: 'Thanks, ' + S.name.split(' ')[0] + '. What\'s your email, so we can reply if you leave?' }); });
+      typing(function () { S.stage = 'email'; push({ from: 'ai', text: 'Thanks, ' + first() + '. What\'s your email, so we can reply if you leave?' }); });
       return;
     }
     if (S.stage === 'email') {

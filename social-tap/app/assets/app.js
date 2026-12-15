@@ -314,6 +314,8 @@
   // <list data-paginate="9" data-noun="courses" [data-pg-search="#input"] [data-pg-compact]>
   // Works with the tab filters and searches: items they hide (hidden / display:none / .pg-nomatch) are left out,
   // and any change to them sends the list back to page 1.
+  // singular for a single result: people → person, opportunities → opportunity, campaigns → campaign
+  const one = n => n.replace(/\bpeople$/, 'person').replace(/ies$/, 'y').replace(/(?<!s)s$/, '');
   function pagers() {
     $$('[data-paginate]').forEach(list => {
       const per = +list.dataset.paginate || 9, noun = list.dataset.noun || 'items';
@@ -342,7 +344,7 @@
         const from = total ? (page - 1) * per + 1 : 0, to = Math.min(total, page * per);
         pg.hidden = !total;
         if (none) none.hidden = !!total || !all.length;
-        pg.innerHTML = `<p class="pager-info">Showing <b>${from}–${to}</b> of <b>${total}</b> ${noun}</p>` + (pages > 1 ?
+        pg.innerHTML = `<p class="pager-info">Showing <b>${from}–${to}</b> of <b>${total}</b> ${total === 1 ? one(noun) : noun}</p>` + (pages > 1 ?
           `<nav class="pager-nav" aria-label="Pages"><button type="button" class="pg-btn pg-prev" ${page === 1 ? 'disabled' : ''} aria-label="Previous page"><i class="ph-bold ph-caret-left"></i><span>Previous</span></button><span class="pg-nums">` +
           nums(pages, page).map(n => n === '…' ? '<span class="pg-gap">…</span>' : `<button type="button" class="pg-num${n === page ? ' is-on' : ''}" ${n === page ? 'aria-current="page"' : ''} data-p="${n}" aria-label="Page ${n}">${n}</button>`).join('') +
           `</span><button type="button" class="pg-btn pg-next" ${page === pages ? 'disabled' : ''} aria-label="Next page"><span>Next</span><i class="ph-bold ph-caret-right"></i></button></nav>` : '');
