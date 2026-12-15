@@ -272,7 +272,9 @@
         /* on phones the label sits on its own row above the values, so all three products fit without scrolling */
         return '<tr class="nx-table__lbl' + (diff ? ' is-diff' : '') + '" aria-hidden="true"><td colspan="' + (cprods.length + 1) + '"><span class="nx-rowlabel">' + icon(r.key) + r.label + '</span></td></tr>' +
           '<tr' + (diff ? ' class="is-diff"' : '') + '><th scope="row"><span class="nx-rowlabel">' + icon(r.key) + r.label + '</span></th>' + vals.map(function (v, i) {
-          var p = cprods[i], cls = [p.id === pick ? 'is-pick' : '', i === bestI ? 'is-best' : ''].filter(Boolean).join(' ');
+          var same = vals.filter(function (x) { return x === v; }).length;
+          var odd = diff && (same === 1 || same < vals.length / 2);
+          var p = cprods[i], cls = [p.id === pick ? 'is-pick' : '', i === bestI ? 'is-best' : '', odd ? 'is-odd' : ''].filter(Boolean).join(' ');
           var inner = (r.key === 'rating' ? stars(p.rating) : '') + '<span>' + esc(v) + '</span>' + (i === bestI ? '<span class="nx-best">Best</span>' : '');
           return '<td' + (cls ? ' class="' + cls + '"' : '') + '><span class="nx-val">' + inner + '</span></td>';
         }).join('') + '</tr>';

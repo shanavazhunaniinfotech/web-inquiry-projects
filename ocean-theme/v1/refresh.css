@@ -654,3 +654,18 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 /* mobile menu: language and currency sit right under the links, not pinned far below */
 #mobile-menu .drawer__body { flex: 0 1 auto; }
 #mobile-menu .drawer__foot { border-top: 0; padding-top: 4px; }
+
+/* filters: size chips look like buttons on every screen */
+.fsizes { gap: 8px; margin: 4px 0 6px; }
+.fsizes .fchip { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 40px; padding: 0 14px; border-radius: var(--r-pill); background: #fff; box-shadow: inset 0 0 0 1px var(--c-line); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .2s, color .2s, box-shadow .2s; }
+.fsizes .fchip:hover { box-shadow: inset 0 0 0 1px var(--c-ink); }
+.fsizes input:checked + .fchip { background: var(--c-ink); color: #fff; box-shadow: none; }
+.fsizes input:focus-visible + .fchip { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.fsizes .fchip.is-disabled { opacity: .4; text-decoration: line-through; cursor: not-allowed; }
+
+/* filters: colour swatches keep one size; a picked colour gets a thin ring and a tick */
+.fcheck__sw { position: relative; width: 22px; height: 22px; }
+.fcheck input:checked + .fcheck__sw { box-shadow: inset 0 0 0 1px rgba(0,0,0,.15), 0 0 0 2px #fff, 0 0 0 3.5px var(--c-ink); }
+.fcheck input:checked + .fcheck__sw::after { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat; filter: drop-shadow(0 0 1px rgba(0,0,0,.6)); }
+.fgroup__list .fcheck { align-items: center; gap: 12px; }
+
