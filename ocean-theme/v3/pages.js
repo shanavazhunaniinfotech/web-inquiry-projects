@@ -148,9 +148,9 @@
         var cards = slice.map(U.cardHTML);
         grid.innerHTML = cards.join('');
         empty.hidden = list.length > 0; grid.hidden = !list.length;
-        pager.innerHTML = pages > 1 ? '<button class="pager__btn" data-page="' + (state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + ' aria-label="Previous page">‹</button>' +
+        pager.innerHTML = pages > 1 ? '<button class="pager__btn" data-page="' + (state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + ' aria-label="Previous page"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
           Array.apply(null, Array(pages)).map(function (_, i) { var n = i + 1; return '<button class="pager__btn' + (n === state.page ? ' is-current' : '') + '" data-page="' + n + '"' + (n === state.page ? ' aria-current="page"' : '') + ' aria-label="Page ' + n + '">' + n + '</button>'; }).join('') +
-          '<button class="pager__btn" data-page="' + (state.page + 1) + '"' + (state.page === pages ? ' disabled' : '') + ' aria-label="Next page">›</button>' : '';
+          '<button class="pager__btn" data-page="' + (state.page + 1) + '"' + (state.page === pages ? ' disabled' : '') + ' aria-label="Next page"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '';
         var showBtn = $('[data-show-results]', root); if (showBtn) showBtn.textContent = 'Show ' + list.length + ' result' + (list.length === 1 ? '' : 's');
       }
       if (withLoad) { grid.hidden = false; empty.hidden = true; grid.setAttribute('aria-busy', 'true'); grid.innerHTML = U.skeletonCards(Math.min(6, Math.max(3, slice.length))); setTimeout(paint, 380); }
@@ -546,6 +546,7 @@
     var arts = q ? D.ARTICLES.filter(function (a) { return (a.title + ' ' + a.tag + ' ' + a.excerpt).toLowerCase().indexOf(q.toLowerCase()) > -1; }) : [];
     var pages = q ? [{ t: 'Our ingredients', u: R + 'page/', k: 'ingredients testing lab quality' }, { t: 'Shipping & returns', u: R + 'page/#shipping', k: 'shipping returns delivery' }, { t: 'Contact us', u: R + 'contact/', k: 'contact help email' }].filter(function (x) { return (x.t + ' ' + x.k).toLowerCase().indexOf(q.toLowerCase()) > -1; }) : [];
     $('[data-sq]').textContent = q ? '“' + q + '”' : 'Search our store';
+    $('[data-sq]').parentNode.classList.toggle('is-empty', !q);
     $('[data-s-summary]').textContent = q ? (res.length + arts.length + pages.length) + ' results' : 'Start typing to find greens, magnesium, protein and more.';
     $$('[data-stab-count]').forEach(function (el) { el.textContent = { products: res.length, articles: arts.length, pages: pages.length }[el.dataset.stabCount]; });
     $('[data-s-articles]').innerHTML = arts.map(function (a) { return '<li><a class="srow" href="' + R + 'article/?id=' + a.id + '"><img src="' + D.img(a.image, 200, 150) + '" alt="" width="100" height="75" loading="lazy"><div><p class="post__meta">' + a.tag + '</p><p class="srow__t">' + esc(a.title) + '</p></div></a></li>'; }).join('') || '<li class="muted">No articles match.</li>';

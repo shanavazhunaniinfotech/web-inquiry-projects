@@ -94,7 +94,7 @@
 @media (prefers-reduced-motion: reduce) { .card__atc::before, .card--v2 .card__media img { transition: none; } }
 
 /* ---------- Home: section rhythm + heads ---------- */
-.template-index .section { padding-block: 75px; }
+.template-index .section { padding-block: var(--section-pad); }
 .template-index .section--flush-top { padding-top: 0; }
 .template-index .section-head { margin-bottom: 40px; }
 .template-index .tabs { box-shadow: inset 0 0 0 1px var(--c-line); background: rgba(255,255,255,.7); backdrop-filter: blur(8px); }
@@ -117,7 +117,7 @@
 .view-all { display: flex; justify-content: center; margin-top: 52px; }
 
 /* ---------- Home: featured product (compact) ---------- */
-.fp { padding-block: 75px; }
+.fp { padding-block: var(--section-pad); }
 .fp__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
 .fp__media .mgal { grid-template-columns: 72px minmax(0, 1fr); align-items: start; gap: 14px; }
 .fp__media .mgal__stage { order: 2; border-radius: var(--r-card); }
@@ -361,7 +361,7 @@ input:focus-visible + .fsize { box-shadow: var(--ring); }
    About page
    ========================================================= */
 .about2 .crumbs { margin-bottom: 22px; }
-.ab-hero { padding: 40px 0 75px; background: radial-gradient(90% 70% at 100% 0%, var(--c-tint) 0%, transparent 60%); }
+.ab-hero { padding: 40px 0 var(--section-pad); background: radial-gradient(90% 70% at 100% 0%, var(--c-tint) 0%, transparent 60%); }
 .ab-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
 .ab-hero__title, .ct-title { margin: 6px 0 0; font-size: clamp(46px, 6vw, 92px); line-height: .95; letter-spacing: -.045em; font-weight: 700; }
 .ab-hero__title em, .ct-title em { font-style: italic; font-weight: 400; color: var(--c-primary); }
@@ -432,7 +432,7 @@ input:focus-visible + .fsize { box-shadow: var(--ring); }
 /* =========================================================
    Contact page
    ========================================================= */
-.ct-hero { padding: 40px 0 75px; background: radial-gradient(80% 70% at 0% 0%, var(--c-tint) 0%, transparent 60%); }
+.ct-hero { padding: 40px 0 var(--section-pad); background: radial-gradient(80% 70% at 0% 0%, var(--c-tint) 0%, transparent 60%); }
 .ct-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 88px); align-items: start; }
 .ct-copy .crumbs { margin-bottom: 22px; }
 .ct-copy .lead { margin-top: 20px; max-width: 46ch; }
@@ -483,7 +483,7 @@ input:focus-visible + .fsize { box-shadow: var(--ring); }
    ========================================================= */
 .phead { padding-top: 40px; background: radial-gradient(80% 90% at 100% 0%, var(--c-tint) 0%, transparent 60%); }
 .phead__title { letter-spacing: -.045em; }
-.section--tight { padding-block: 75px; }
+.section--tight { padding-block: var(--section-pad); }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { border-radius: 14px; }
 .chip { border-radius: 999px; }
 .pager__btn { border-radius: 999px; transition: background .2s, color .2s, transform .3s var(--ease-out); }
@@ -525,3 +525,283 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 }
 .phl__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 26px; }
 .phl__cta .muted { font-size: 14px; }
+
+/* =========================================================
+   QA fixes (Dec 2026)
+   ========================================================= */
+/* section spacing follows the screen: 75px desktop, 60px tablet, 48px mobile */
+:root { --section-pad: 75px; }
+@media (max-width: 989px) { :root { --section-pad: 60px; } }
+@media (max-width: 749px) { :root { --section-pad: 48px; } }
+
+/* 1. gallery thumbnails: no scrollbar, and room for the selected ring */
+.mgal__thumbs { padding: 5px; margin: -5px; scrollbar-width: none; -ms-overflow-style: none; }
+.mgal__thumbs::-webkit-scrollbar { display: none; }
+.qv__media .mgal { gap: 12px; padding-bottom: 14px; }
+.qv__media .mgal__thumbs { padding: 5px 14px; margin: 0; }
+
+/* 2. smaller metal swatches on every screen */
+.swatch span:first-of-type { width: 34px; height: 34px; }
+.swatch input:checked + span { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--c-ink); }
+@media (max-width: 749px) { .swatch span:first-of-type { width: 30px; height: 30px; } }
+
+/* 3. shop the look: photo fills the panel height, no empty space below */
+@media (min-width: 990px) {
+  .look { align-items: stretch; }
+  .look__media { align-self: stretch; aspect-ratio: auto; min-height: 480px; }
+}
+.look__info { display: grid; gap: 2px; min-width: 0; }
+.look__info a { display: block; }
+
+/* 4. promise card (60 day returns): number on the left, text on the right, both lined up */
+.tile--b { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 32px; row-gap: 18px; align-items: end; }
+.tile--b .tile__icon { grid-column: 1; grid-row: 1; }
+.tile--b .tile__num { grid-column: 1; grid-row: 2; align-self: end; }
+.tile--b .tile__text { position: relative; z-index: 1; display: grid; gap: 8px; grid-column: 2; grid-row: 1 / 3; align-self: end; padding-left: 32px; border-left: 1px solid rgba(255,255,255,.16); }
+.tile--b .tile__text p { max-width: 46ch; }
+.tile--b .tile__link { margin-top: 4px; min-height: 0; }
+@media (max-width: 749px) {
+  .tile--b { grid-template-columns: 1fr; }
+  .tile--b .tile__num, .tile--b .tile__text { grid-column: 1; grid-row: auto; }
+  .tile--b .tile__text { padding-left: 0; border-left: 0; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.16); }
+}
+
+/* 5. journal list: even rows, number lined up with the title */
+.jlist { align-content: start; }
+.jitem { grid-template-columns: 36px minmax(0, 1fr) 140px; gap: 20px; align-items: center; padding: 20px 0; }
+.jlist li:first-child .jitem { padding-top: 4px; }
+.jlist li:last-child .jitem { padding-bottom: 0; }
+.jitem__n { align-self: center; padding-top: 0; }
+.jitem__text h3 { margin-top: 6px; }
+@media (max-width: 749px) { .jitem { grid-template-columns: minmax(0, 1fr) 104px; } }
+
+/* 6. footer: more space between the Shop button and the social icons */
+.footer__social-row { row-gap: 20px; column-gap: 14px; }
+.socials--v2 { gap: 12px; }
+
+/* 7. category cards: shorter on tablet */
+@media (min-width: 750px) and (max-width: 989px) { .concern-track { grid-auto-columns: calc((100% - 2 * 20px) / 2.6); } }
+
+/* 12. product cards: long titles stop at two lines; single metal shows as a swatch like the others */
+.card__title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card__title a { display: inline; padding-block: 0; margin-block: 0; }
+.cswatch--single { cursor: default; }
+.cswatch--single:hover { transform: none; }
+
+/* mobile: best sellers tabs scroll edge to edge, so no tab is cut off inside the pill */
+@media (max-width: 749px) {
+  .template-index .tabs { width: auto; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); background: none; box-shadow: none; backdrop-filter: none; gap: 8px; scroll-padding-inline: var(--gutter); }
+  .template-index .tabs .tab { flex: none; background: #fff; box-shadow: inset 0 0 0 1px var(--c-line); }
+  .template-index .tabs .tab.is-active { background: var(--c-ink); box-shadow: none; }
+}
+
+/* collection header: the copy never runs past the screen, and the category chips wrap on desktop */
+.chero__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+@media (max-width: 989px) { .chero__grid { grid-template-columns: minmax(0, 1fr); } }
+.chero__copy { min-width: 0; }
+@media (min-width: 990px) { .chero__nav { flex-wrap: wrap; overflow: visible; } }
+@media (max-width: 989px) {
+  .chero__nav, .chero__meta { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * clamp(28px, 4vw, 56px)); padding-inline: clamp(28px, 4vw, 56px); }
+  .chero__meta::-webkit-scrollbar { display: none; }
+  .chero__meta li { flex: none; }
+}
+
+/* mobile collection toolbar: filter, count and sort on one tidy row */
+@media (max-width: 749px) {
+  .ftoolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding: 6px; border-radius: 999px; }
+  .ftoolbar__count { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ftoolbar__sort { margin: 0; }
+  .ftoolbar__sort label { display: none; }
+  .ftoolbar__sort .select select { min-height: 44px; padding: 0 36px 0 14px; max-width: 150px; }
+}
+
+/* mobile product gallery: one photo at a time, counter in the corner */
+@media (max-width: 989px) {
+  .pg .pg__track { grid-auto-columns: 100%; border-radius: 0; }
+  .pg .pg__track .pg__item, .pg .pg__track .pg__item img { border-radius: 20px; overflow: hidden; }
+  .pg__counter { top: 12px; bottom: auto; right: 12px; left: auto; width: auto; height: auto; line-height: 1.4; }
+}
+
+/* 9. one size scale for every inner page title (76px desktop down to 38px phone) */
+.phead__title, .chero__title, .nf__title, .ct-title, .ab-hero__title, .pw__title { font-size: clamp(38px, 5.3vw, 76px); line-height: 1; letter-spacing: -.04em; }
+.article__title { font-size: clamp(34px, 4.6vw, 64px); }
+
+/* =========================================================
+   QA round 2 (Dec 2026), shared by every demo
+   ========================================================= */
+/* pagination: clear round buttons with real arrow icons */
+.pager { align-items: center; gap: 8px; }
+.pager__btn { display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 14px; background: #fff; }
+.pager__btn svg { display: block; }
+.pager__btn:disabled { opacity: .35; background: transparent; }
+
+/* mobile menu: tighter rows, no empty gap under the links */
+.mobile-nav { align-content: start; }
+.mobile-nav > a, .mobile-nav summary { padding: 14px 0; font-size: 18px; line-height: 1.3; align-items: center; }
+.mobile-nav ul { padding: 2px 0 10px 12px; }
+.mobile-nav li a { padding: 8px 0; }
+
+/* FAQ answers: smooth open and close (height animated in refresh.js) */
+.faq__list details { overflow: clip; }
+.faq__list details.is-closing summary::after { transform: none; }
+
+/* states page, sold out / unavailable: even gaps between options, notice, button and note */
+.st-variant { display: grid; gap: 16px; }
+.st-variant .pnotice { margin: 0; }
+.st-variant .btn { margin: 0; }
+.st-variant .st-note { margin: 0; line-height: 1.5; }
+
+/* mobile menu: language and currency sit right under the links, not pinned far below */
+#mobile-menu .drawer__body { flex: 0 1 auto; }
+#mobile-menu .drawer__foot { border-top: 0; padding-top: 4px; }
+
+/* V3 QA tab */
+/* V3-02: eye icon opens quick view (the photo sits above the card's title link, so the button can be clicked) */
+.card__media { z-index: 2; }
+
+/* V3-01 / V3-09: quick view. Photo and thumbnails sit inside a padded panel that fits the pop-up,
+   details are centred so there is no empty block under them */
+.qv__media { padding: 16px; background: var(--c-tint-2); }
+.qv__media .mgal { gap: 12px; padding: 0; }
+.qv__media .mgal__stage { border-radius: 18px; }
+.qv__media .mgal__thumbs { padding: 4px; margin: 0; gap: 10px; }
+.qv__media .mgal__thumb { width: 60px; height: 60px; border-radius: 12px; }
+@media (min-width: 750px) {
+  .qv { align-items: stretch; }
+  .qv__media { display: flex; }
+  .qv__media .mgal { flex: 1; grid-template-rows: minmax(0, 1fr) auto; }
+  .qv__media .mgal__stage > img, .qv__media .mgal__stage .media-poster img, .qv__media .mgal__stage .media-video { aspect-ratio: 1 / 1; height: 100%; max-height: calc(92vh - 140px); }
+  .qv__body { align-content: center; padding: 44px 40px; }
+}
+@media (max-width: 749px) {
+  .qv__media { padding: 12px 12px 8px; }
+  .qv__media .mgal__stage > img, .qv__media .mgal__stage .media-poster img, .qv__media .mgal__stage .media-video { aspect-ratio: 1 / 1; }
+  .qv__media .mgal__thumb { width: 52px; height: 52px; }
+  .qv__body { padding: 22px 20px 26px; gap: 12px; }
+  .qv__title { font-size: 26px; }
+}
+
+/* V3-03: button arrow keeps a clean round badge on hover (the old rules shrank and rotated it) */
+.btn .btn__arrow { width: 30px; height: 30px; margin-left: 4px; margin-right: -12px; border-radius: 50%; transition: transform .4s var(--ease-out), background-color .3s, color .3s; }
+.btn .btn__arrow svg { width: 15px; height: 15px; transform: none; transition: none; }
+.btn:hover .btn__arrow { transform: translateX(4px); }
+.btn:hover .btn__arrow svg { transform: none; }
+
+/* V3-04: highlighted heading word. The half-height colour band looked misplaced, so the word is now
+   brand green with a neat rounded underline, the same on every heading that uses it */
+.display em, .h2 em, .footer__tag em {
+  background: none; padding-inline: 0;
+  text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .14em;
+  text-decoration-color: color-mix(in srgb, var(--c-accent) 75%, transparent); text-decoration-skip-ink: none;
+}
+.scheme-3 .h2 em, .footer__tag em, .hero--supp .display em { text-decoration: none; }
+
+/* V3-06: journal list rows share the height of the big story, so the numbers, text and photos line up with no empty space below */
+@media (min-width: 990px) {
+  .jlist { grid-auto-rows: 1fr; align-content: stretch; }
+  .jlist li { display: grid; }
+  .jlist .jitem, .jlist li:first-child .jitem, .jlist li:last-child .jitem { padding: 18px 0; height: 100%; }
+  .jlist li:first-child .jitem { padding-top: 0; }
+  .jlist li:last-child .jitem { padding-bottom: 0; }
+}
+
+/* V3-07: open FAQ answers keep a clear white card (the old tint matched the section and the card disappeared on hover) */
+.faq__list details, .faq__list details:hover { background: #fff; }
+.faq__list details:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-primary) 55%, transparent); }
+.faq__list details[open], .faq__list details[open]:hover { background: #fff; box-shadow: inset 0 0 0 1.5px var(--c-primary), 0 22px 44px -32px rgba(13,40,28,.45); }
+.faq__list details[open] summary::after { background-color: var(--c-tint); }
+
+/* V3-08: hero product "+" button. The plus is drawn in CSS so it stays dead centre, and on hover only
+   the plus turns (the button no longer spins off line); hover colour matches the brand accent */
+.hero__chip-add { position: relative; transform: none; }
+.hero__chip-add span { font-size: 0; }
+.hero__chip-add::before, .hero__chip-add::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 2px; margin: -1px 0 0 -8px; border-radius: 2px; background: currentColor; transition: transform .35s var(--ease); }
+.hero__chip-add::after { transform: rotate(90deg); }
+.hero__chip-add:hover, .hero--v2 .hero__chip-add:hover { transform: scale(1.06); background: var(--c-accent); color: var(--c-ink); }
+.hero__chip-add:hover::before { transform: rotate(90deg); }
+.hero__chip-add:hover::after { transform: rotate(180deg); }
+
+/* V3-10: mobile goal cards. More space between the cards, equal heights, and no hover lift on touch screens
+   (the lift made a card ride over the row above it) */
+@media (max-width: 749px) {
+  .goals { gap: 16px; grid-auto-rows: 1fr; }
+  .goal { height: 100%; }
+}
+@media (hover: none) { .goal:hover { transform: none; box-shadow: none; } .goal:hover .goal__go { transform: none; } }
+
+/* V3-11: featured product on mobile. The thumbnail row no longer pushes the column wider than the screen,
+   so the photo, options and buttons keep the same side spacing on both sides */
+.fp3__grid > * { min-width: 0; }
+@media (max-width: 989px) {
+  .fp3__grid { grid-template-columns: minmax(0, 1fr); }
+  .fp3__thumbs { overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
+  .fp3__thumbs::-webkit-scrollbar { display: none; }
+  .fp3__thumb { flex: none; }
+}
+
+/* V3-12: editor's pick story. A stronger dark overlay behind the text so the title and summary are easy to read,
+   most of all on phones where the text covers more of the photo */
+.jfeat::before { background: linear-gradient(180deg, rgba(10,22,16,.08) 0%, rgba(10,22,16,.35) 38%, rgba(10,22,16,.9) 100%); }
+.jfeat p { opacity: .92; }
+@media (max-width: 749px) {
+  .jfeat::before { background: linear-gradient(180deg, rgba(10,22,16,.2) 0%, rgba(10,22,16,.55) 32%, rgba(10,22,16,.92) 100%); }
+  .jfeat__body { gap: 10px; }
+  .jfeat h3, .jfeat p { text-shadow: 0 1px 12px rgba(0,0,0,.35); }
+}
+
+/* V3-14: mobile product gallery. Each photo fills its slide (no empty band under the image) with all four corners rounded */
+@media (max-width: 989px) {
+  .pg .pg__track { align-items: start; }
+  .pg .pg__track .pg__item { aspect-ratio: 4 / 5; height: auto; background: transparent; }
+  .pg .pg__zoom { display: block; width: 100%; height: 100%; border-radius: 20px; overflow: hidden; }
+  .pg .pg__track .pg__item img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; }
+}
+
+/* V3-18: section spacing follows the screen in this demo too (supplement.css forced 75px on tablet and phone) */
+@media (max-width: 989px) { html:root { --section-pad: 60px; } }
+@media (max-width: 749px) { html:root { --section-pad: 48px; } }
+
+/* V3-15 / V3-16: collection page on mobile. The fact pills wrap inside the banner card, the product grid starts
+   closer to the banner, and the filter chips scroll edge to edge instead of being cut at the screen edge */
+.chero + .section--tight { padding-top: clamp(28px, 3.4vw, 44px); }
+@media (max-width: 749px) {
+  .chero__meta { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; gap: 8px; }
+  .chero__meta li { flex: none; }
+  .fchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  .fchips::-webkit-scrollbar { display: none; }
+  .fchips > * { flex: none; }
+}
+
+/* V3-19: size filter values show as proper chips (the labels use .fchip, which had no style) */
+.fsizes { gap: 8px; }
+.fsizes .fchip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 600; background: #fff; box-shadow: inset 0 0 0 1px var(--c-line); cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+.fsizes .fchip:hover { box-shadow: inset 0 0 0 1.5px var(--c-ink); }
+.fsizes input:checked + .fchip { background: var(--c-ink); color: #fff; box-shadow: none; }
+.fsizes input:focus-visible + .fchip { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+.fsizes .fchip.is-disabled { opacity: .4; text-decoration: line-through; cursor: not-allowed; }
+
+/* V3-20: search heading. "Search results for" is a small label line and the search words sit on their own line
+   in the page title size, so the heading never breaks in an odd place */
+.phead__title:has([data-sq]) { font-size: clamp(17px, 1.6vw, 20px); font-weight: 600; letter-spacing: -.01em; line-height: 1.3; color: var(--c-muted); }
+.phead__title [data-sq] { display: block; margin-top: 6px; font-size: clamp(38px, 5.3vw, 76px); font-weight: 800; line-height: 1.1; letter-spacing: -.04em; color: var(--c-ink); overflow-wrap: anywhere; }
+.phead__title.is-empty:has([data-sq]) { font-size: 0; }
+.phead__title.is-empty [data-sq] { margin-top: 0; }
+
+/* V3-21: About hero badge sits fully inside the photo on tablet and phone (it was cut at the screen edge) */
+@media (max-width: 989px) { .ab-hero__badge { right: 14px; top: 14px; } }
+@media (max-width: 560px) { .ab-hero__badge { right: 12px; top: 12px; width: 88px; height: 88px; font-size: 10px; } .ab-hero__badge strong { font-size: 24px; } }
+
+/* V3-22: About story. Clear space between the heading and the text, and between the paragraphs */
+.ab-story__copy h2 { margin-bottom: 20px; }
+.ab-story__copy p + p { margin-top: 14px; }
+.ab-story__copy .eyebrow { margin-bottom: 12px; }
+.ab-story__copy .ab-quote { margin-top: 28px; }
+
+/* Item 9: every page title and section heading uses the same heading font and weight as the home page
+   (inner pages were using the body font), on one size scale */
+main h1, main h2, .phead__title, .chero__title, .nf__title, .ct-title, .ab-hero__title, .pw__title, .article__title, .acct__title { font-family: var(--f-head); font-weight: 800; }
+.phead__title:has([data-sq]) { font-family: var(--f-body, inherit); font-weight: 600; }
+.ab-hero__title em, .ct-title em { font-weight: 800; }
+.phead__title [data-sq] { font-family: var(--f-head); }
+/* the heading font has no italic, so emphasised words are brand green like on the home page */
+.ab-hero__title em, .ct-title em, .nf__title em, .phead__title em { font-style: normal; color: var(--c-primary); }
