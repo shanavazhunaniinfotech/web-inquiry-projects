@@ -38,7 +38,7 @@
   function publish() {
     var list = []; try { list = JSON.parse(localStorage.getItem(ADM)) || []; } catch (e) { /* ignore */ }
     var i = list.findIndex(function (c) { return c.id === S.id; }), old = i > -1 ? list[i] : {};
-    var rec = { id: S.id, name: S.name, email: S.email, who: USER ? USER.who : 'Visitor', org: USER ? USER.org : '', topic: S.topic || 'Something else', priority: S.priority,
+    var rec = { id: S.id, name: S.name || 'Visitor (name not given yet)', email: S.email || 'no email yet', who: USER ? USER.who : 'Visitor', org: USER ? USER.org : '', topic: S.topic || 'Something else', priority: S.priority,
       page: location.pathname.replace(/^.*social-tap\//, '/') || '/', started: old.started || S.started || now(), date: old.date || 'Today',
       status: old.status || 'New', assignee: old.assignee || '', msgs: S.msgs.filter(function (m) { return m.from !== 'sys'; }).concat((old.msgs || []).filter(function (m) { return m.from === 'team' && !S.msgs.some(function (x) { return x.id === m.id; }); })) };
     if (i > -1) list[i] = rec; else list.unshift(rec);
@@ -75,6 +75,7 @@
     '.stc-m.team{border-color:#bfe8d3;background:#f1fbf6}.stc-m.me{align-self:flex-end;background:var(--pink,#E31276);color:#fff;border-bottom-right-radius:4px}',
     '.stc-m .stc-who{display:block;font-size:11px;font-weight:700;color:var(--muted,#6B6B78);margin-bottom:3px}',
     '.stc-sys{align-self:center;max-width:92%;text-align:center;font-size:12.5px;color:var(--muted,#6B6B78);background:#fff;border:1px dashed var(--line,#ECE7EC);border-radius:12px;padding:8px 12px}',
+    '.stc-sys.urgent{border:1px solid #F3B4B6;background:#FDECEC;color:#8F1D22;font-weight:700}.stc-hpri{display:none;margin-left:6px;padding:1px 8px;border-radius:999px;background:#FDECEC;color:#C4282D;font-size:11px;font-weight:700}.stc.is-pri .stc-hpri{display:inline-block}',
     '.stc-sys.off{border-color:#f2d39a;background:#fff8ea;color:#8A5A00}.stc-pri{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#FDECEC;color:#C4282D;font-size:11px;font-weight:700}',
     '.stc-chips{display:flex;flex-wrap:wrap;gap:6px}.stc-chips button{border:1px solid var(--pink,#E31276);background:#fff;color:var(--pink,#E31276);border-radius:999px;padding:7px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}',
     '.stc-chips button:hover{background:var(--pink,#E31276);color:#fff}.stc-chips button.person{border-color:var(--ink,#0E0E12);color:var(--ink,#0E0E12)}.stc-chips button.person:hover{background:var(--ink,#0E0E12);color:#fff}',
@@ -97,7 +98,7 @@
   root.innerHTML =
     '<button type="button" class="stc-fab" aria-label="Open chat" aria-expanded="false" aria-controls="stc-panel"><i class="ph-fill ph-chat-circle-dots" aria-hidden="true"></i><span class="stc-dot" aria-hidden="true"></span></button>' +
     '<section class="stc-panel" id="stc-panel" role="dialog" aria-modal="false" aria-labelledby="stc-title" hidden>' +
-      '<header class="stc-head"><span class="stc-av"><i class="ph-fill ph-sparkle" aria-hidden="true"></i></span><div class="stc-t"><b id="stc-title">' + PROJECT + ' Assistant</b><small>AI assistant · a person can join</small></div>' +
+      '<header class="stc-head"><span class="stc-av"><i class="ph-fill ph-sparkle" aria-hidden="true"></i></span><div class="stc-t"><b id="stc-title">' + PROJECT + ' Assistant<span class="stc-hpri">Priority</span></b><small>AI assistant · a person can join</small></div>' +
         '<button type="button" class="stc-hb stc-min" aria-label="Minimise chat"><i class="ph-bold ph-minus"></i></button><button type="button" class="stc-hb stc-x" aria-label="Close chat and end the conversation"><i class="ph-bold ph-x"></i></button></header>' +
       '<div class="stc-body" aria-live="polite"></div>' +
       '<form class="stc-form"><textarea rows="1" placeholder="Type your message…" aria-label="Type your message"></textarea><button type="submit" class="stc-send" aria-label="Send message"><i class="ph-fill ph-paper-plane-right"></i></button></form>' +
@@ -108,7 +109,7 @@
 
   // ---------- render ----------
   function bubble(m) {
-    if (m.from === 'sys') return '<div class="stc-sys' + (m.off ? ' off' : '') + '">' + esc(m.text) + (m.pri ? '<span class="stc-pri">Priority</span>' : '') + '</div>';
+    if (m.from === 'sys') return '<div class="stc-sys' + (m.off ? ' off' : '') + (m.urgent ? ' urgent' : '') + '">' + esc(m.text) + (m.pri ? '<span class="stc-pri">Priority</span>' : '') + '</div>';
     if (m.from === 'chips') return '<div class="stc-chips">' + m.chips.map(function (c) { return '<button type="button"' + (c === 'Talk to a person' ? ' class="person"' : '') + '>' + esc(c) + '</button>'; }).join('') + '</div>';
     var who = m.from === 'team' ? (m.by || 'Social Tap team') : m.from === 'ai' ? 'Assistant' : '';
     return '<div class="stc-m ' + m.from + '">' + (who ? '<span class="stc-who">' + esc(who) + '</span>' : '') + esc(m.text) + '</div>';
@@ -116,6 +117,7 @@
   function render() {
     body.innerHTML = S.msgs.map(function (m, i) { return m.from === 'chips' && i !== S.msgs.length - 1 ? '' : bubble(m); }).join('');
     body.scrollTop = body.scrollHeight;
+    root.classList.toggle('is-pri', !!S.priority);
     var unread = S.unread || 0, b = fab.querySelector('.stc-badge');
     if (unread && !b) { b = document.createElement('span'); b.className = 'stc-badge'; fab.appendChild(b); }
     if (b) { if (unread) b.textContent = unread; else b.remove(); }
@@ -155,7 +157,17 @@
     var text = String(raw || '').trim(); if (!text) return;
     if (S.msgs.length && S.msgs[S.msgs.length - 1].from === 'chips') S.msgs.pop();
     push({ from: 'me', text: text });
-    if (URGENT.test(text)) S.priority = true;
+    // Priority (PM ruling, the same on every project): badge, hand over to a person at once, and the 999 line
+    if (URGENT.test(text) && !S.priority) {
+      S.priority = true; S.handed = true; save(); render();
+      typing(function () {
+        push({ from: 'sys', pri: true, urgent: true, text: 'If anyone is in immediate danger, call 999.' });
+        if (S.stage === 'human') { push({ from: 'sys', text: 'The team can see this is a priority and will reply here as soon as possible.', pri: true }); return; }
+        if (S.stage === 'name' || S.stage === 'email') { push({ from: 'ai', text: S.stage === 'name' ? 'I\'ve passed this to the team as a priority. What\'s your name?' : 'I\'ve passed this to the team as a priority. What\'s your email, so we can reply if you leave?' }); return; }
+        handover('That sounds urgent, so I\'ve passed this to a person now and marked it as a priority.');
+      });
+      return;
+    }
     if (TOPICS.indexOf(text) > -1 && !S.topic) S.topic = text;
     if (S.stage === 'name') {
       if (text.length < 2 || /\d|@/.test(text)) { typing(function () { push({ from: 'ai', text: 'Please type your name, e.g. Alex Smith.' }); }); return; }
@@ -170,7 +182,6 @@
     if (S.stage === 'human') { save(); typing(function () { push({ from: 'sys', text: inHours() ? 'Sent. The team will reply here shortly.' : 'Sent. We\'re offline now; we\'ll reply by email and here.' }); }); return; }
     if (text === 'Talk to a person') { typing(function () { handover('Sure. I\'ll pass this to the team.'); }); return; }
     if (text === 'Something else') { typing(function () { push({ from: 'ai', text: 'No problem. Tell me what you need in a sentence or two.' }); }); return; }
-    if (S.priority) { typing(function () { handover('That sounds urgent, so I\'ll pass this to the team now and mark it as a priority.'); }); return; }
     var a = answer(text);
     typing(function () {
       if (a) { push({ from: 'ai', text: a }); push({ from: 'chips', chips: ['That helps', 'Talk to a person'] }); }

@@ -301,6 +301,8 @@
     ['LC-9ED0', 'Chloe B.', 'chloe.b@example.com', 'Creator', '', 'Creator help', false, '/app/creator/opportunities/', '13:22', '13 Dec', 'Closed', 't3', [cm('me', 'Can I apply to two campaigns from the same brand?', '13:21'), cm('ai', 'I\'ll pass this to the team.', '13:21'), cm('team', 'Yes, as long as the dates don\'t clash.', '13:40', 'Priya N. (Social Tap)')]],
   ];
   const CHATS = LS.get('st-adm-chats', []).map(c => Object.assign({ live: true }, c)).concat(CHAT_SEED.map(a => ({ id: a[0], name: a[1], email: a[2], who: a[3], org: a[4], topic: a[5], priority: a[6], page: a[7], started: a[8], date: a[9], status: a[10], assignee: a[11], msgs: a[12] }))).map(c => Object.assign(c, { pri: c.priority ? 'Priority' : 'Normal' }));
+  // Priority chats first (PM ruling), then newest
+  CHATS.sort((a, b) => (b.priority && b.status !== 'Closed') - (a.priority && a.status !== 'Closed'));
   const PROMPTS_SEED = [
     ['p1', 'Brand profile draft', 'Brand onboarding', 'Brand sign-up · Step 2 (AI brand scan)', 'You are helping a UK small business set up its Social Tap brand profile.\nRead the website text and documents below and write: a one-line description, a 60-word "About us", 3 brand values and the industry.\nUse plain British English. Don\'t invent facts that aren\'t in the sources.\n\nBusiness name: {{brand_name}}\nWebsite text: {{website_text}}\nDocuments: {{documents}}', 4, 'Live', '12 Dec'],
     ['p2', 'AI goals', 'Campaigns', 'Create a campaign · Step 1', 'Turn the brand\'s goal into a campaign plan.\nGoal in their words: {{goal}}\nBrand: {{brand_name}} ({{industry}}, {{city}})\nBudget: {{budget}}\nReturn: campaign name, objective (Awareness, Footfall, Sales, Content or Event), 3 content ideas, suggested reward per person, and the people to target.', 3, 'Live', '10 Dec'],
@@ -838,6 +840,7 @@
   P.chats.init = () => {
     const ST = ['New', 'Open', 'Waiting', 'Closed'];
     const last = c => { const m = c.msgs.filter(x => x.from !== 'sys').slice(-1)[0]; return m ? m.text : ''; };
+    CHATS.sort((a, b) => (b.priority && b.status !== 'Closed') - (a.priority && a.status !== 'Closed'));
     const api = mount('chats', { noun: 'live chats', title: 'Live chats', search: 'Search names, emails, messages…', per: 10, rows: CHATS, minw: 980,
       boxes: [{ l: 'New', i: 'sparkle', c: '', t: c => c.status === 'New' }, { l: 'Open', i: 'chats-circle', c: 'blue', t: c => c.status === 'Open' }, { l: 'Waiting on them', i: 'hourglass', c: 'amber', t: c => c.status === 'Waiting' }, { l: 'Priority', i: 'warning-circle', c: 'amber', t: c => c.priority && chatOpen(c) }],
       tabs: [{ l: 'Open chats', t: chatOpen }, { l: 'Assigned to me', t: c => c.assignee === ME && chatOpen(c) }, { l: 'Closed', t: c => c.status === 'Closed' }, { l: 'All', t: () => true }],
