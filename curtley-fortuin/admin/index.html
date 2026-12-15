@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Artist Dashboard — Clickable Preview</title>
+  <meta name="theme-color" content="#1d2327">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- tour banner -->
+  <div class="tour" id="tour">
+    <div class="tour-inner">
+      <span class="tour-badge">Clickable preview</span>
+      <p class="tour-text" id="tour-text">This is what the artist sees after logging in. <b>Try it: add a new song in 3 steps.</b></p>
+      <div class="tour-steps" aria-label="Progress">
+        <span data-step="1" class="on">1 Upload</span>
+        <span data-step="2">2 Preview</span>
+        <span data-step="3">3 Publish</span>
+      </div>
+      <a class="tour-back" href="../index.html">← Back to the plan</a>
+    </div>
+  </div>
+
+  <!-- WP-style top bar -->
+  <div class="adminbar">
+    <span class="ab-logo" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 7l2.6 7L10 8.5 12.4 14 15 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="ab-site">🏠 Your Music Store</span>
+    <span class="ab-item">💬 0</span>
+    <span class="ab-item">+ New</span>
+    <span class="ab-right">Howdy, Artist <span class="ab-avatar" aria-hidden="true">A</span></span>
+  </div>
+
+  <div class="wrap">
+    <!-- sidebar -->
+    <nav class="side" aria-label="Dashboard menu">
+      <button class="side-item" data-view="dashboard"><span class="si-ic">⌂</span>Dashboard</button>
+      <button class="side-item" data-view="songs"><span class="si-ic">♫</span>Songs</button>
+      <button class="side-item sub active" data-view="add"><span class="si-ic">＋</span>Add New Song</button>
+      <button class="side-item" data-view="orders"><span class="si-ic">🧾</span>Orders <span class="pill" id="order-pill">3</span></button>
+      <button class="side-item" data-view="bundles"><span class="si-ic">🎁</span>Bundles &amp; Prices</button>
+      <span class="side-sep"></span>
+      <button class="side-item muted-item" data-view="other" data-label="Blog Posts"><span class="si-ic">✎</span>Blog Posts</button>
+      <button class="side-item muted-item" data-view="other" data-label="Books"><span class="si-ic">📖</span>Books</button>
+      <button class="side-item muted-item" data-view="other" data-label="Podcast"><span class="si-ic">🎙</span>Podcast</button>
+      <button class="side-item muted-item" data-view="other" data-label="Pages"><span class="si-ic">▤</span>Pages</button>
+    </nav>
+
+    <main class="content" id="content">
+      <!-- DASHBOARD -->
+      <section class="view" data-view="dashboard" hidden>
+        <h1>Dashboard</h1>
+        <div class="stats">
+          <div class="stat"><span>Sales this month</span><b>$486.40</b><em class="up">▲ 18%</em></div>
+          <div class="stat"><span>Orders</span><b>71</b><em class="up">▲ 9</em></div>
+          <div class="stat"><span>Bundles sold</span><b>48</b><em>68% of orders</em></div>
+          <div class="stat"><span>Songs in the shop</span><b id="song-count-stat">60</b><em>all with previews</em></div>
+        </div>
+        <div class="panel-grid">
+          <div class="panel">
+            <h2>Top songs this month</h2>
+            <ol class="top-list">
+              <li><span>A Story To Remember</span><b>38 sales</b></li>
+              <li><span>Midnight Letters</span><b>31 sales</b></li>
+              <li><span>Coastline Hymn</span><b>27 sales</b></li>
+              <li><span>Paper Lanterns</span><b>22 sales</b></li>
+            </ol>
+          </div>
+          <div class="panel">
+            <h2>Sales by type</h2>
+            <div class="bars">
+              <div><span>Single songs</span><i style="--w:32%"></i><b>32%</b></div>
+              <div><span>Pick any 5</span><i style="--w:41%"></i><b>41%</b></div>
+              <div><span>Pick any 10</span><i style="--w:27%"></i><b>27%</b></div>
+            </div>
+            <p class="hint">Sample figures, to show what the artist would see.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SONGS LIST -->
+      <section class="view" data-view="songs" hidden>
+        <div class="title-row"><h1>Songs</h1><button class="button" data-go="add">Add New Song</button></div>
+        <p class="subsubsub">All (<span id="song-total">60</span>) | Published (<span id="song-pub">60</span>) | In bundles (<span id="song-bun">60</span>)</p>
+        <table class="list">
+          <thead><tr><th class="c-art"></th><th>Title</th><th>Price</th><th>Preview</th><th>Bundles</th><th>Sales</th></tr></thead>
+          <tbody id="song-rows"></tbody>
+        </table>
+      </section>
+
+      <!-- ADD NEW SONG -->
+      <section class="view" data-view="add">
+        <h1>Add New Song</h1>
+        <div class="edit-grid">
+          <div class="edit-main">
+            <input class="title-input" id="f-title" type="text" placeholder="Song title" value="">
+
+            <!-- step 1 -->
+            <div class="box" id="box-upload">
+              <div class="box-h"><span class="step-dot">1</span>Song file (MP3)</div>
+              <div class="box-b">
+                <div class="drop" id="drop">
+                  <p><b>Drop the MP3 here</b> or</p>
+                  <button class="button" type="button" id="upload-btn">Select file</button>
+                  <p class="hint">The full song is stored privately. Only paying customers get the download link.</p>
+                </div>
+                <div class="upload-progress" id="upload-progress" hidden>
+                  <div class="up-row"><span id="up-name">new-song-master.mp3</span><span id="up-pct">0%</span></div>
+                  <div class="up-bar"><i id="up-fill"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- step 2 -->
+            <div class="box locked" id="box-preview">
+              <div class="box-h"><span class="step-dot">2</span>Free preview clip</div>
+              <div class="box-b">
+                <p class="hint">Drag the highlighted window to the best part of the song. Visitors hear only this part.</p>
+                <div class="wave-wrap" id="wave-wrap">
+                  <div class="wave" id="wave"></div>
+                  <div class="window" id="window"><span>30 sec preview</span></div>
+                  <div class="playhead" id="playhead"></div>
+                </div>
+                <div class="preview-row">
+                  <button class="button button-secondary" type="button" id="play-btn">▶ Play preview</button>
+                  <span class="mono" id="window-time">0:45 – 1:15</span>
+                  <label class="inline"><input type="range" id="window-range" min="0" max="180" value="45" aria-label="Preview start time"> start</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="box">
+              <div class="box-h">Lyrics <span class="opt">optional</span></div>
+              <div class="box-b"><textarea id="f-lyrics" rows="4" placeholder="Paste the lyrics here. They show on the song page."></textarea></div>
+            </div>
+          </div>
+
+          <!-- side boxes -->
+          <aside class="edit-side">
+            <div class="box" id="box-publish">
+              <div class="box-h"><span class="step-dot">3</span>Publish</div>
+              <div class="box-b">
+                <ul class="meta">
+                  <li>Status: <b id="status-txt">Draft</b></li>
+                  <li>Visibility: <b>Public</b></li>
+                  <li>Price: <b>$1.29</b> <span class="hint">(set once for all songs)</span></li>
+                </ul>
+                <label class="check"><input type="checkbox" id="f-bundle" checked> Include in "Pick any 5" &amp; "Pick any 10"</label>
+                <label class="check"><input type="checkbox" id="f-new" checked> Show a "New" badge on the homepage</label>
+                <div class="pub-row">
+                  <span class="draft-link">Save draft</span>
+                  <button class="button button-primary" type="button" id="publish-btn" disabled>Publish</button>
+                </div>
+                <p class="hint" id="publish-hint">Upload the MP3 first.</p>
+              </div>
+            </div>
+            <div class="box">
+              <div class="box-h">Song artwork</div>
+              <div class="box-b">
+                <div class="art-pick" id="art-pick">
+                  <button type="button" class="art on" data-img="photo-1493225457124-a3eb161ffa5f"><img alt="Artwork option: microphone" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=160&h=160&fit=crop&q=70"></button>
+                  <button type="button" class="art" data-img="photo-1511379938547-c1f69419868d"><img alt="Artwork option: piano and headphones" src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=160&h=160&fit=crop&q=70"></button>
+                  <button type="button" class="art" data-img="photo-1470225620780-dba8ba36b745"><img alt="Artwork option: concert lights" src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=160&h=160&fit=crop&q=70"></button>
+                  <button type="button" class="art" data-img="photo-1507838153414-b4b713384a76"><img alt="Artwork option: guitar close-up" src="https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=160&h=160&fit=crop&q=70"></button>
+                </div>
+                <p class="hint">Or upload your own square image.</p>
+              </div>
+            </div>
+            <div class="box">
+              <div class="box-h">Genre</div>
+              <div class="box-b genre">
+                <label class="check"><input type="checkbox" checked> Acoustic</label>
+                <label class="check"><input type="checkbox"> Gospel</label>
+                <label class="check"><input type="checkbox"> Pop</label>
+                <label class="check"><input type="checkbox"> Storytelling</label>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ORDERS -->
+      <section class="view" data-view="orders" hidden>
+        <h1>Orders</h1>
+        <table class="list">
+          <thead><tr><th>Order</th><th>Date</th><th>What they bought</th><th>Status</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><td><b>#1042</b> Thandi M.</td><td>Today</td><td>Pick any 10 · 10 songs</td><td><span class="st st-ok">Completed</span></td><td>$8.00</td></tr>
+            <tr><td><b>#1041</b> James R.</td><td>Today</td><td>Pick any 5 · 5 songs</td><td><span class="st st-ok">Completed</span></td><td>$5.00</td></tr>
+            <tr><td><b>#1040</b> Lerato K.</td><td>Yesterday</td><td>A Story To Remember</td><td><span class="st st-ok">Completed</span></td><td>$1.29</td></tr>
+            <tr><td><b>#1039</b> Pieter V.</td><td>Yesterday</td><td>Pick any 5 · 5 songs</td><td><span class="st st-ok">Completed</span></td><td>$5.00</td></tr>
+            <tr><td><b>#1038</b> Ama O.</td><td>2 days ago</td><td>Pick any 10 · 10 songs</td><td><span class="st st-ok">Completed</span></td><td>$8.00</td></tr>
+          </tbody>
+        </table>
+        <p class="hint">Download links are sent automatically. Nothing to do by hand. Sample orders.</p>
+      </section>
+
+      <!-- BUNDLES -->
+      <section class="view" data-view="bundles" hidden>
+        <h1>Bundles &amp; Prices</h1>
+        <p class="hint big">Change a price here and the whole shop updates. No developer needed.</p>
+        <div class="price-cards">
+          <label class="price-card"><span>Single song</span><div class="money-in">$<input type="number" step="0.01" value="1.29" data-price="1"></div></label>
+          <label class="price-card"><span>Pick any 5</span><div class="money-in">$<input type="number" step="0.01" value="5.00" data-price="5"></div></label>
+          <label class="price-card"><span>Pick any 10</span><div class="money-in">$<input type="number" step="0.01" value="8.00" data-price="10"></div></label>
+        </div>
+        <div class="panel save-panel">
+          <p id="saving-text">At these prices a fan saves <b id="save5">$1.45</b> on 5 songs and <b id="save10">$4.90</b> on 10.</p>
+          <label class="check"><input type="checkbox" checked> Show "add 1 more song and pay less" in the basket</label>
+          <button class="button button-primary" type="button" id="save-prices">Save changes</button>
+        </div>
+      </section>
+
+      <!-- OTHER -->
+      <section class="view" data-view="other" hidden>
+        <h1 id="other-title">Blog Posts</h1>
+        <div class="panel">
+          <p>Blog posts, books, podcast episodes and pages all work like adding a song: type, add a picture, press <b>Publish</b>.</p>
+          <p class="hint">This preview focuses on the music shop. <button class="linkish" data-go="add">Try adding a song →</button></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- published modal -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-x" type="button" id="modal-x" aria-label="Close">×</button>
+      <p class="modal-kicker">✓ Published. It's live.</p>
+      <h2 id="modal-title">Here's how fans see it</h2>
+      <div class="fan-card">
+        <img id="fan-img" src="" alt="">
+        <div>
+          <span class="fan-new" id="fan-new">New</span>
+          <h3 id="fan-title">New Song</h3>
+          <p class="fan-sub">Preview <span id="fan-time">0:45 – 1:15</span></p>
+          <div class="fan-btns"><span class="fan-play">▶</span><span class="fan-buy">Add · $1.29</span></div>
+          <p class="fan-bundle" id="fan-bundle">Counts toward Pick any 5 ($5) &amp; Pick any 10 ($8)</p>
+        </div>
+      </div>
+      <p class="modal-note">Done in about two minutes. Now in the song list, the shop and the bundle builder.</p>
+      <div class="modal-btns">
+        <button class="button button-primary" type="button" data-go="songs">See it in the song list</button>
+        <a class="button" href="../index.html">Back to the plan</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
