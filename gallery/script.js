@@ -130,7 +130,7 @@
 
   // ---------- filtering ----------
   // A pasted link (https://www.site.com/page) becomes its domain, site.com
-  function hostOf(q) {
+  function linkHost(q) {
     if (/\s/.test(q)) return '';
     var m = q.match(/^(?:[a-z]+:\/\/)?(?:www\.)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?::\d+)?(?:[\/?#].*)?$/);
     return m ? m[1] : '';
@@ -140,7 +140,7 @@
   function compute() {
     var q = state.q.toLowerCase().trim();
     searchHost = '';
-    var host = hostOf(q);
+    var host = linkHost(q);
     if (host) {
       var found = D.filter(function (r) {
         return (!state.niche || r[1] === state.niche) && (!state.platform || r[3] === state.platform) &&
@@ -153,6 +153,9 @@
       }
     }
     terms = q.split(/\s+/).filter(Boolean);
+    // A word must start with the search term ("dance" finds Dance, Dancewear, not guidance);
+    // the site name and domain also match inside words (graceofdance.com).
+    var res = terms.map(function (t) { return new RegExp('(^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); });
     hits = [];
     // First page with no search or filter: only the hand-picked best designs.
     featured = !terms.length && !state.niche && !state.platform && !state.category && !state.feature && !state.all;
@@ -165,7 +168,7 @@
       if (state.feature && !hasFeat(r, state.feature)) continue;
       if (terms.length) {
         var ok = true;
-        for (var t = 0; t < terms.length; t++) if (r.h.indexOf(terms[t]) < 0) { ok = false; break; }
+        for (var t = 0; t < terms.length; t++) if (r.n.indexOf(terms[t]) < 0 && !res[t].test(r.h)) { ok = false; break; }
         if (!ok) continue;
         var nm = r[0].toLowerCase();
         r.s = nm === q ? 0 : nm.indexOf(terms[0]) === 0 ? 1 : (nm.indexOf(terms[0]) >= 0 || r[5].indexOf(terms[0]) === 0) ? 2 : 3;
@@ -478,6 +481,7 @@
         r.h = (r[0] + ' ' + r[1] + ' ' + r[2] + ' ' + r[3] + ' ' + r[4] + ' ' + r[5] + ' ' + r[8] + ' ' +
           feats(r).map(function (f) { return FEAT[f.c][0] + ' ' + FEAT[f.c][1] + ' ' + f.app; }).join(' ')).toLowerCase();
         r.d = r[5].toLowerCase().replace(/^www\./, '');
+        r.n = (r[0] + ' ' + r[5]).toLowerCase();
         byDomain[r[5]] = r;
       });
       var N = tally(1), P = tally(3), C = tally(2);
