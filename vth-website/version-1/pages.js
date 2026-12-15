@@ -235,7 +235,7 @@
       var total = items.length, pages = Math.max(1, Math.ceil(total / per)); if (page > pages) page = pages;
       var from = (page - 1) * per, to = Math.min(from + per, total);
       items.forEach(function (el, i) { var show = i >= from && i < to; el.hidden = !show; if (show) el.classList.add('in'); });
-      meta.textContent = 'Showing ' + (total ? from + 1 : 0) + '–' + to + ' of ' + total + ' ' + (total === 1 ? noun : noun.replace(/y$/, 'ie') + 's');
+      meta.textContent = 'Showing ' + ((total ? from + 1 : 0) === to ? to : (from + 1) + '–' + to) + ' of ' + total + ' ' + (total === 1 ? noun : noun.replace(/y$/, 'ie') + 's');
       if (pages <= 1) { nav.innerHTML = ''; nav.hidden = true; return; }
       var nums = [];
       for (var i = 1; i <= pages; i++) if (i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…');

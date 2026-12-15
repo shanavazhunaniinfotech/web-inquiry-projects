@@ -102,7 +102,7 @@
     var res = ALL.filter(function (c) { return matches(c); });
     var pages = Math.max(1, Math.ceil(res.length / PER)); if (st.page > pages) st.page = pages;
     var from = (st.page - 1) * PER;
-    $('#aMeta').textContent = 'Showing ' + (res.length ? from + 1 : 0) + '–' + Math.min(from + PER, res.length) + ' of ' + res.length + ' course' + (res.length === 1 ? '' : 's') + ' · example list for this preview';
+    $('#aMeta').textContent = 'Showing ' + (function (a, b) { return a === b ? b : a + '–' + b; })(res.length ? from + 1 : 0, Math.min(from + PER, res.length)) + ' of ' + res.length + ' course' + (res.length === 1 ? '' : 's') + ' · example list for this preview';
     list.innerHTML = res.length ? res.slice(from, from + PER).map(card).join('') : '<li class="aempty-sm">No courses match these filters. We can build it for you free. <a href="../contact/">Ask us</a></li>';
     pg.innerHTML = pager(res.length);
   }
