@@ -286,6 +286,76 @@
   }, true);
   window.addEventListener('popstate', function () { readURL(); syncControls(); render(); routeHash(); });
 
+  // ---------- add a website ----------
+  var API = 'api/submissions/';
+  var dlg = $('add-dlg');
+  function hostOf(raw) {
+    var v = String(raw || '').trim();
+    if (!v) return '';
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    try { return new URL(v).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { return ''; }
+  }
+  function addMsg(text, kind, html) {
+    var m = $('add-msg');
+    m.className = 'add-msg' + (kind ? ' ' + kind : '');
+    if (html) m.innerHTML = text; else m.textContent = text;
+  }
+  function loadPending() {
+    fetch(API, { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var el = $('pend');
+        if (!d || !d.count) { el.hidden = true; return; }
+        el.textContent = d.count + (d.count === 1 ? ' link' : ' links') + ' waiting for review';
+        el.hidden = false;
+      })
+      .catch(function () {});
+  }
+  $('pend').addEventListener('click', function (e) { e.preventDefault(); });
+  $('add-open').addEventListener('click', function () {
+    addMsg('');
+    $('add-send').disabled = false;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    $('add-url').focus();
+  });
+  $('add-close').addEventListener('click', function () { dlg.close(); });
+  $('add-msg').addEventListener('click', function (e) {
+    if (e.target.tagName !== 'A') return;
+    e.preventDefault();
+    history.pushState(null, '', e.target.getAttribute('href'));
+    dlg.close();
+  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  $('add-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var raw = $('add-url').value, host = hostOf(raw);
+    if (!host || host.indexOf('.') < 0) { addMsg('That doesn’t look like a website link. Try something like example.com', 'err'); $('add-url').focus(); return; }
+    var have = byDomain[host] || byDomain['www.' + host];
+    if (have) {
+      addMsg('Already in the gallery: <a href="#site=' + encodeURIComponent(have[5]) + '">' + esc(have[0]) + '</a>', 'ok', true);
+      return;
+    }
+    $('add-send').disabled = true;
+    addMsg('Sending…');
+    fetch(API, {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ url: raw, name: $('add-name').value })
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        $('add-send').disabled = false;
+        if (!x.ok) { addMsg(x.d.error || 'Something went wrong. Please try again.', 'err'); return; }
+        addMsg(x.d.duplicate ? x.d.domain + ' is already waiting for review. Thanks!' : 'Thanks! ' + x.d.domain + ' is in the review list. Paste another link to add more.', 'ok');
+        $('add-url').value = '';
+        $('add-url').focus();
+        loadPending();
+      })
+      .catch(function () { $('add-send').disabled = false; addMsg('Couldn’t send. Check your connection and try again.', 'err'); });
+  });
+  dlg.addEventListener('close', function () { if (location.hash.indexOf('#site=') === 0) routeHash(); });
+  loadPending();
+
   // ---------- load ----------
   fetch('sites.json', { credentials: 'same-origin' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
