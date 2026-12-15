@@ -44,7 +44,7 @@
   ];
   var EXTRA = { C1A: ['Bright Start Nursery', '07700 900123', true], C1B: ['Oakleigh Care', '07700 900456', false], C1C: ['Foster Care Plus', '', false], C1F: ['Hillview Home', '07700 900789', true], C1H: ['Leaving Care Hub', '', false], C1J: ['Carewell', '07700 900321', false], C1L: ['', '07700 900654', true] };
   CHATS0.forEach(function (c) { var x = EXTRA[c.id] || ['', '', false]; c.org = x[0]; c.mobile = x[1]; c.call = x[2]; if (x[2] && c.id === 'C1A') c.topic = 'Book a call'; if (c.id === 'C1L') c.topic = 'Request a call'; });
-  var LIVE_PROMPT = 'You are the {project_name} assistant on the {page_name} page. Help visitors with courses, booking, pricing and certificates for the {sector} sector.\n\nRules:\n- Answer in 2–3 short sentences, in plain UK English.\n- Only use facts from {knowledge_base}. Never invent prices or dates.\n- Link to the right page when it helps.\n- If you can’t answer, or the visitor asks for a person, say "I’ll pass this to the team" and start the handover.\n- If the message mentions safeguarding, abuse, harm or anything urgent, mark it Priority and hand over at once.\n- Support hours are {support_hours}. Out of hours, say we will reply by email and in the chat.';
+  var LIVE_PROMPT = 'You are the {project_name} assistant on the {page_name} page. Help visitors with courses, booking, pricing and certificates for the {sector} sector.\n\nRules:\n- Answer in 2–3 short sentences, in plain UK English.\n- Only use facts from {knowledge_base}. Never invent prices or dates.\n- Link to the right page when it helps.\n- If you can’t answer, or the visitor asks for a person, say "I’ll pass this to the team" and start the handover.\n- If the message mentions safeguarding, abuse, harm or anything urgent, mark it Priority, say \"If anyone is in immediate danger, call 999.\" and hand over at once.\n- Support hours are {support_hours}. Out of hours, say we will reply by email and in the chat.';
   var HANDOVER_PROMPT = 'Summarise this chat for the {team_name} in 3 bullet points: what {visitor_name} wants, what the assistant already answered, and the next step. Mention the topic ({topic}) and say "PRIORITY" first if {priority} is true.\n\nChat:\n{transcript}';
   var PRIO_PROMPT = 'Read the visitor message: "{message}". Reply with one word, PRIORITY or NORMAL. Use PRIORITY for safeguarding, abuse, neglect, self-harm, risk to a child or adult, allegations, or anything the visitor calls urgent. When unsure, choose PRIORITY.';
   function prompt(id, name, feature, where, text, status, versions) {
@@ -52,7 +52,7 @@
   }
   var PROMPTS0 = [
     prompt('P1', 'Live chat assistant', 'Live chat', [['Every page (chat button)', '../'], ['Contact page', '../contact/']], LIVE_PROMPT, 'Live', [
-      { h: 400, by: 'Sam Ahmed', note: 'First version', text: LIVE_PROMPT.replace('\n- If the message mentions safeguarding, abuse, harm or anything urgent, mark it Priority and hand over at once.', '') },
+      { h: 400, by: 'Sam Ahmed', note: 'First version', text: LIVE_PROMPT.replace('\n- If the message mentions safeguarding, abuse, harm or anything urgent, mark it Priority, say \"If anyone is in immediate danger, call 999.\" and hand over at once.', '') },
       { h: 30, by: 'Grace Okafor', note: 'Added the safeguarding Priority rule' }]),
     prompt('P2', 'Chat handover summary', 'Live chat', [['Admin › Live chats', '#chats']], HANDOVER_PROMPT, 'Live', [{ h: 300, by: 'Priya Shah', note: 'First version' }]),
     prompt('P3', 'Priority (safeguarding) check', 'Live chat', [['Every page (chat button)', '../'], ['Admin › Live chats', '#chats']], PRIO_PROMPT, 'Live', [{ h: 200, by: 'Grace Okafor', note: 'First version' }])
@@ -62,7 +62,8 @@
   function chats() {
     var c = get(K.chats, []);
     if (!LS.getItem(K.seeded)) { var seedIds = CHATS0.map(function (x) { return x.id; }); c = c.filter(function (x) { return seedIds.indexOf(x.id) < 0; }).concat(CHATS0); put(K.chats, c); LS.setItem(K.seeded, '1'); }
-    return c.sort(function (a, b) { return (b.updated || b.created || '').localeCompare(a.updated || a.created || ''); });
+    // Priority chats first (PM ruling), then newest
+    return c.sort(function (a, b) { return (b.priority ? 1 : 0) - (a.priority ? 1 : 0) || (b.updated || b.created || '').localeCompare(a.updated || a.created || ''); });
   }
   var prompts = function () { var p = get(K.prompts, null); if (!p) { p = PROMPTS0; put(K.prompts, p); } return p; };
   var team = function () { var t = get(K.team, null); if (!t) { t = TEAM0; put(K.team, t); } return t; };

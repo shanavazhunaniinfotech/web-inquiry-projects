@@ -11,7 +11,7 @@
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var CONTACT_TEXT = /^(contact us|get in touch|ask our team|let us know|help|support)$/i;
   var TOPICS = ['Find a course', 'Booking & venues', 'Pricing & funding', 'Certificates'];
-  var PRIORITY = /safeguard|abuse|neglect|self[- ]?harm|suicid|danger|urgent|emergency|at risk|allegation/i;
+  var PRIORITY = /safeguard|abuse|abusing|neglect|self[- ]?harm|suicid|danger|urgent|emergency|at risk|allegation|worr(y|ied|ying)|disclos|told me something|hurt|harm(ed|ing)?\b|unsafe|scared|afraid|bruis|assault|grooming|exploit|missing (child|person|young)/i;
   // small per-project answer list (mock AI)
   var ANSWERS = [
     { k: /find a course|course|subject|catalogue|training/i, a: 'We have 3000+ courses across 9 care and education sectors, online, live virtual or at your venue. Browse them on Access Training: <a href="{base}training/">Find my training</a>. Tell me your sector and I can point you to the right list.' },
@@ -87,7 +87,7 @@
   }
   function render() {
     if (!log) return;
-    log.innerHTML = (st.priority ? '<p class="vchat__prio">Priority · our safeguarding lead is notified first</p>' : '') + st.msgs.map(bubble).join('');
+    log.innerHTML = (st.priority ? '<p class="vchat__prio">Priority · our safeguarding lead is notified first · ' + DANGER + '</p>' : '') + st.msgs.map(bubble).join('');
     log.scrollTop = log.scrollHeight;
   }
   function push(m) { m.t = now(); st.msgs.push(m); save(); render(); }
@@ -128,10 +128,16 @@
     ai(ukOpen() ? 'Thanks, ' + first + '. A member of the team will reply here.' : 'Thanks, ' + first + '. We’re offline now; we’ll reply by email and here.');
     setPh(PH.human);
   }
+  var DANGER = 'If anyone is in immediate danger, call 999.';
+  function flagPriority() {
+    if (st.priority) return false;
+    st.priority = true; st.topic = st.topic && st.topic !== 'General' ? st.topic : 'Safeguarding'; save(); render();
+    return true;
+  }
   function answer(q) {
-    if (PRIORITY.test(q) && !st.priority) { st.priority = true; save(); }
+    if (PRIORITY.test(q)) flagPriority();
+    if (st.priority) return handover('Thank you for telling us. ' + DANGER + ' I’m passing this to our safeguarding lead now.');
     if (/talk to a (person|human)|real person|speak to|agent/i.test(q)) return handover('Of course.');
-    if (st.priority) return handover('This sounds important, so I’ll pass it straight to our team.');
     var hit = ANSWERS.filter(function (x) { return x.k.test(q); })[0];
     if (!hit) return handover('I’m not sure about that one. I’ll pass this to the team.');
     ai(hit.a.replace(/\{base\}/g, base), true);
@@ -151,6 +157,7 @@
   function send(v) {
     if (!v) { inp.focus(); return; }
     useChips(); push({ who: 'me', text: v });
+    if (st.step !== 'ai' && st.step !== 'human' && PRIORITY.test(v) && st.step !== 'email' && st.step !== 'mobile' && flagPriority()) { ai('Thank you for telling us. ' + DANGER + ' I’ve marked this as Priority.', false, function () { nextAsk(); }); return; }
     if (st.step === 'name') { st.name = v; save(); return nextAsk(); }
     if (st.step === 'email') {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { ai('That email doesn’t look quite right. Could you check it?'); return; }
@@ -162,7 +169,7 @@
       if (!/^\+?[\d\s()-]{10,}$/.test(v) || v.replace(/\D/g, '').length < 10) { ai('That number doesn’t look quite right. Could you check it? For example 07700 900123.'); return; }
       st.mobile = v; st.mobAsked = true; save(); return nextAsk();
     }
-    if (st.step === 'human') { if (PRIORITY.test(v) && !st.priority) { st.priority = true; save(); render(); } return; }
+    if (st.step === 'human') { if (PRIORITY.test(v) && flagPriority()) ai('Thank you for telling us. ' + DANGER + ' I’ve marked this as Priority for our safeguarding lead.'); return; }
     if (!st.topic) { st.topic = 'General'; }
     answer(v);
   }
