@@ -149,7 +149,7 @@
             <a href="${role === 'brand' ? L(page) : L(target, 'brand')}" class="${role === 'brand' ? 'is-on' : ''}"><i class="ph-bold ph-storefront"></i><span>Brand</span></a>
             <a href="${role === 'creator' ? L(page) : L(target, 'creator')}" class="${role === 'creator' ? 'is-on' : ''}"><i class="ph-bold ph-user"></i><span>Creator</span></a>
           </div>
-          <button class="icon-btn" aria-label="Notifications" data-toast="You have 3 new notifications"><i class="ph-bold ph-bell"></i><span class="dot"></span></button>
+          <div class="top-me-wrap st-bell-wrap"><button type="button" class="icon-btn" data-bell aria-haspopup="true" aria-expanded="false" aria-label="Notifications"><i class="ph-bold ph-bell"></i><span class="dot"></span></button><div class="top-menu st-bell" hidden></div></div>
           <a class="top-me" href="${L('settings')}" aria-label="Account">${a.mini}<span>${role === 'brand' ? 'Grind &amp; Co.' : 'Sarah M.'}</span></a>
         </div>
       </header>`;
@@ -159,6 +159,40 @@
     content.parentNode.insertBefore(app, content);
     $('.main', app).appendChild(content);
     app.appendChild($('.scrim', app));
+    bell(app);
+  }
+
+  // Notifications bell (brand and creator). In-app broadcasts from admin Messages → Broadcast land here (Neil, 15 Dec).
+  // Prototype: same browser, read from st-adm-bc; a broadcast reaches this account if its audience, plan, town and category match.
+  function bell(app) {
+    const btn = $('[data-bell]', app), menu = $('.st-bell', app); if (!btn) return;
+    const ME = role === 'brand' ? { aud: 'Brands', plan: 'Growth', town: 'Manchester', cat: 'Coffee shop' } : { aud: 'Creators', plan: '', town: 'Manchester', cat: 'Food & lifestyle' };
+    const SEED = [{ id: 'BC-118', subj: 'Christmas opening hours', body: 'Our support team is off 25–26 Dec. Live chat with the AI assistant stays on.', at: '15 Dec, 10:00', aud: 'All' }]
+      .concat(role === 'brand' ? [{ id: 'BC-117', subj: 'New: Broadcast campaigns', body: 'You can now send a campaign to every creator at once. Here\'s how it works.', at: '12 Dec, 09:30', aud: 'Brands' }]
+        : [{ id: 'BC-116', subj: 'Get paid faster', body: 'Add your bank details now so your next payout isn\'t held up.', at: '10 Dec, 12:00', aud: 'Creators' }]);
+    const RK = 'st-bell-read-' + role;
+    const read = () => { try { return JSON.parse(localStorage.getItem(RK) || '[]'); } catch (e) { return []; } };
+    const items = () => {
+      let bc = []; try { bc = JSON.parse(localStorage.getItem('st-adm-bc') || '[]'); } catch (e) { bc = []; }
+      const due = b => b.st === 'Sent' || (b.st === 'Scheduled' && b.ts && b.ts <= Date.now());
+      const mine = bc.filter(b => due(b) && /In-app/.test(b.ch) && (b.aud === 'All' || b.aud === ME.aud) && (!b.f || ((!b.f.plan || (role === 'brand' && b.f.plan === ME.plan)) && (!b.f.town || b.f.town === ME.town) && (!b.f.cat || b.f.cat === ME.cat))));
+      return mine.concat(SEED);
+    };
+    const first = role === 'brand' ? 'Tom' : 'Sarah';
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const paint = () => { const r = read(), l = items(), unread = l.filter(b => !r.includes(b.id)).length; $('.dot', btn).hidden = !unread; btn.setAttribute('aria-label', unread ? `Notifications, ${unread} unread` : 'Notifications'); return { r, l }; };
+    const open = on => {
+      btn.setAttribute('aria-expanded', String(on)); menu.hidden = !on; if (!on) return;
+      const { r, l } = paint();
+      menu.innerHTML = `<div class="st-bell-h"><b>Notifications</b><small>From Social Tap</small></div>` + (l.length ? l.map(b => `<div class="st-bell-i${r.includes(b.id) ? '' : ' is-new'}"><b>${esc(b.subj)}</b><p>${esc(b.body).replace(/\{\{first_name\}\}/g, first).replace(/\n/g, '<br>')}</p><small>${esc(b.at)}</small></div>`).join('') : '<p class="st-bell-i">You\'re all caught up.</p>');
+      try { localStorage.setItem(RK, JSON.stringify(Array.from(new Set(r.concat(l.map(b => b.id)))))); } catch (e) { /* private mode */ }
+      setTimeout(paint, 1500);
+    };
+    btn.addEventListener('click', e => { e.stopPropagation(); open(menu.hidden); });
+    document.addEventListener('click', e => { if (!e.target.closest('.st-bell-wrap')) open(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); } });
+    addEventListener('storage', e => { if (e.key === 'st-adm-bc') paint(); });
+    paint();
   }
 
   function wire() {

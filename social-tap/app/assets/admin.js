@@ -42,7 +42,7 @@
   };
   const PERM_ROWS = [
     ['See overview, alerts, tickets and messages', 'all'], ['Brands and creators: view', 'super support moderator finance verification'],
-    ['Brands and creators: suspend or edit', 'super support'], ['AI flags: review, ask for info, clear', 'super moderator verification'],
+    ['Brands and creators: suspend or edit', 'super support'], ['Broadcast: send to many brands or creators', 'super support'], ['AI flags: review, ask for info, clear', 'super moderator verification'],
     ['Campaigns and content: approve, hide, flag', 'super moderator'], ['Disputes: reply, assign, resolve', 'super support finance'],
     ['Payments: refunds and payout retries', 'super finance'], ['Reports and exports', 'super finance'],
     ['Prompts', 'super'], ['Team and roles', 'super'], ['Platform settings', 'super'],
@@ -336,7 +336,8 @@
   // Campaign check (Neil, 15 Dec) is built in too: add it to a saved list from before it existed, under the Live chat assistant
   if (!PROMPTS.some(x => x.id === 'pcc')) { const a = PROMPTS_SEED.find(x => x[0] === 'pcc'); PROMPTS.splice(1, 0, { id: 'pcc', n: a[1], feat: a[2], where: a[3], text: a[4], v: 1, st: 'Live', up: a[7], by: 't1', hist: [{ v: 1, text: a[4], note: 'First version', by: 't1', at: '15 Dec' }] }); }
   const varsOf = t => Array.from(new Set((t.match(/\{\{\s*[\w]+\s*\}\}/g) || []).map(x => x.replace(/[{}\s]/g, ''))));
-  const savePrompts = () => LS.set('st-adm-prompts', PROMPTS);
+  const prHead = () => `${PROMPTS.filter(p => p.st === 'Live').length} of ${PROMPTS.length} prompts live across ${new Set(PROMPTS.map(p => p.feat)).size} features`;
+  const savePrompts = () => { LS.set('st-adm-prompts', PROMPTS); const h = document.getElementById('pr-head'); if (h) h.textContent = prHead(); };
 
   const ACT_SEED = [
     ['15 Dec, 16:12', 't8', 'Asked for info', 'V-304 · Daniel O. (Twitch)', 'Verification'], ['15 Dec, 15:50', 't4', 'Flagged campaign', 'Taproom Tuesdays', 'Moderation'],
@@ -506,7 +507,7 @@
       <section class="grid g-3">${w('bell-ringing', 'Alerts', '../alerts/', al)}${w('lifebuoy', 'Tickets', '../tickets/', tk)}${w('envelope-simple', 'Messages', '../messages/', ms)}</section>
       <section class="grid g-main">${w('chats-circle', 'Live chats waiting', '../messages/?view=chats', lc)}<div class="card"><div class="card-head"><h2><i class="ph-duotone ph-robot"></i>Live chat today</h2></div><div class="list adm-mini-list"><div class="li"><div class="li-main"><b>Chats with the AI assistant</b><small>On the website and dashboards</small></div><span class="num">64</span></div><div class="li"><div class="li-main"><b>Answered by AI</b><small>No person needed</small></div><span class="num">78%</span></div><div class="li"><div class="li-main"><b>Handed to a person</b><small>${CHATS.filter(c => c.priority && chatOpen(c)).length} marked priority</small></div><span class="num">${CHATS.filter(chatOpen).length}</span></div></div></div></section>
       <section class="grid g-main">
-        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-chart-line-up"></i>Sign-ups</h2><p>Brands and creators, last 12 weeks</p></div><a class="link" href="../reports/">Full report <i class="ph-bold ph-arrow-right"></i></a></div>
+        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-chart-line-up"></i>Sign-ups</h2><p>Brands and creators, last 12 weeks</p></div>${canGo('../reports/') ? '<a class="link" href="../reports/">Full report <i class="ph-bold ph-arrow-right"></i></a>' : ''}</div>
           <div class="chart" data-points="18,22,21,27,30,29,35,33,39,41,44,48" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="48 this week" aria-label="Sign-ups per week"></div></div>
         <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-pulse"></i>Platform today</h2></div>
           <div class="list adm-mini-list">
@@ -1101,14 +1102,14 @@
           <div class="grid g-3 mt-16" style="gap:12px">${sel('bc-plan', 'Plan (brands)', ['Starter', 'Growth', 'Pro'])}${sel('bc-town', 'Town', towns)}${sel('bc-cat', 'Category', [])}</div>
           <p class="adm-bc-n" id="bc-n" aria-live="polite"></p>
           ${field('Subject', '<input class="input" id="bc-s" maxlength="90" placeholder="e.g. Christmas opening hours">')}
-          ${field('Message', '<textarea class="textarea" id="bc-b" placeholder="Write your message. Use {{first_name}} to greet each person by name."></textarea>')}
+          ${field('Message', '<textarea class="textarea" id="bc-b" maxlength="1200" placeholder="Write your message. Use {{first_name}} to greet each person by name."></textarea>', '<span id="bc-len">0</span> / 1,200 characters')}
           <div class="grid g-2 mt-8" style="gap:16px"><div><p class="lbl">Send by</p><div class="adm-checkrow mt-8"><label><input type="checkbox" id="bc-email" checked> Email</label><label><input type="checkbox" id="bc-app" checked> In-app</label></div></div>
             <div><p class="lbl">When</p><div class="adm-checkrow mt-8"><label><input type="radio" name="bc-when" value="now" checked> Send now</label><label><input type="radio" name="bc-when" value="later"> Schedule</label></div><input class="input mt-8" type="datetime-local" id="bc-at" aria-label="Send on" hidden></div></div>
           <p class="adm-err" id="bc-e"></p>
-          <div class="row wrap mt-16"><button class="btn btn-primary" id="bc-go"><i class="ph-bold ph-paper-plane-tilt"></i><span>Send broadcast</span></button><button class="btn btn-ghost" id="bc-ai"><i class="ph-bold ph-sparkle"></i>AI draft</button></div></div>
+          <div class="row wrap mt-16"><button class="btn btn-primary" id="bc-go" data-perm="accounts"><i class="ph-bold ph-paper-plane-tilt"></i><span>Send broadcast</span></button><button class="btn btn-ghost" id="bc-ai"><i class="ph-bold ph-sparkle"></i>AI draft</button></div></div>
         <div class="stack" style="gap:20px"><div class="card card-soft"><div class="card-head"><h2><i class="ph-duotone ph-chart-bar"></i>Last 30 days</h2></div>
           <div class="grid g-2 keep-2" style="gap:14px"><div><div class="stat-label">Broadcasts sent</div><div class="stat-val">${all.length}</div></div><div><div class="stat-label">People reached</div><div class="stat-val">${t.s}</div></div><div><div class="stat-label">Open rate</div><div class="stat-val">${pct(t.o, t.s)}</div></div><div><div class="stat-label">Click rate</div><div class="stat-val">${pct(t.c, t.s)}</div></div></div></div>
-          <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-info"></i>Good to know</h2></div><ul class="adm-ul small"><li>In-app messages show in the bell menu on their dashboard.</li><li>Emails come from hello@socialtap.co.uk with an unsubscribe link, except account and safety notices.</li><li>Replies land in the Inbox, labelled with the broadcast.</li></ul></div></div>
+          <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-info"></i>Good to know</h2></div><ul class="adm-ul small"><li>In-app messages show in the bell menu on their dashboard straight away (or when a scheduled one is due).</li><li>Only Super admin and Support can send.</li><li>Emails come from hello@socialtap.co.uk with an unsubscribe link, except account and safety notices.</li><li>Replies land in the Inbox, labelled with the broadcast.</li></ul></div></div>
       </section>
       <section class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-paper-plane-tilt"></i>Sent broadcasts</h2><p>Open one to see how it did.</p></div></div><div id="bc-list"></div></section>`;
   };
@@ -1128,7 +1129,12 @@
     $$('[name="bc-when"]').forEach(r => r.onchange = () => { const later = $('[name="bc-when"]:checked').value === 'later'; $('#bc-at').hidden = !later; $('#bc-go span').textContent = later ? 'Schedule broadcast' : 'Send broadcast'; });
     $('#bc-ai').onclick = () => { if (!$('#bc-s').value) $('#bc-s').value = 'A quick update from Social Tap'; $('#bc-b').value = `Hi {{first_name}},\n\nWe've made a few changes to help you get more from Social Tap this month. Log in to see what's new, and reply to this message if you have any questions.\n\nThanks,\nThe Social Tap team`; };
     fillCats(); count();
-    const rows = LS.get('st-adm-bc', []).concat(BC_SEED);
+    $('#bc-b').addEventListener('input', () => { $('#bc-len').textContent = $('#bc-b').value.length.toLocaleString('en-GB'); }); $('#bc-ai').addEventListener('click', () => setTimeout(() => $('#bc-b').dispatchEvent(new Event('input')), 0));
+    // scheduled broadcasts whose time has come are sent now
+    const saved = LS.get('st-adm-bc', []); let changed = 0;
+    saved.forEach(b => { if (b.st === 'Scheduled' && b.ts && b.ts <= Date.now()) { b.st = 'Sent'; b.del = b.sent; changed++; } });
+    if (changed) { LS.set('st-adm-bc', saved); toast(changed + ' scheduled broadcast' + (changed > 1 ? 's were' : ' was') + ' sent'); }
+    const rows = saved.concat(BC_SEED);
     const api = mount('bc-list', { noun: 'broadcasts', title: 'Broadcasts', search: 'Search broadcasts…', per: 8, rows, minw: 980,
       filters: [{ l: 'Audience', k: 'aud', opts: ['All', 'Brands', 'Creators'] }, { l: 'Sent by', k: 'ch', opts: ['Email', 'In-app', 'Email + In-app'] }, { l: 'Status', k: 'st', opts: ['Sent', 'Scheduled'] }],
       cols: [{ h: 'Broadcast', f: b => `<b>${esc(b.subj)}</b><span class="adm-sub">${b.aud === 'All' ? 'Everyone' : b.aud}${b.filt ? ' · ' + esc(b.filt) : ''}</span>`, csv: b => b.subj }, { h: 'Sent by', f: b => b.ch }, { h: 'Date', f: b => b.at },
@@ -1141,7 +1147,7 @@
         body: `<div class="grid g-2" style="gap:18px"><div><p class="lbl">Message</p><div class="adm-code mt-8" style="font-family:inherit">${esc(b.body)}</div></div>
           <div><p class="lbl">How it did</p><div class="mt-8">${b.st === 'Scheduled' ? `<p class="small muted">Scheduled for ${esc(b.at)} to ${b.sent} people. Numbers show here once it's sent.</p>` : bar('Sent', b.sent) + bar('Delivered', b.del) + bar('Opened', b.open) + bar('Clicked', b.click) + bar('Replied', b.rep)}</div>
           ${b.st === 'Sent' && b.ch === 'Email + In-app' ? `<p class="xs muted mt-8">Email opened ${Math.round(b.open * .55)} · In-app opened ${b.open - Math.round(b.open * .55)}</p>` : ''}</div></div>`,
-        foot: b.st === 'Scheduled' ? [{ l: 'Close' }, { l: 'Cancel broadcast', c: 'btn-danger', i: 'x', fn: () => { api.remove(b); LS.set('st-adm-bc', LS.get('st-adm-bc', []).filter(x => x.id !== b.id)); toast('Scheduled broadcast cancelled'); log('Cancelled broadcast', b.subj, 'Messages'); } }] : [{ l: 'Close' }, { l: 'Send again to people who didn\'t open', i: 'arrow-clockwise', fn: () => toast(`Resent to ${b.del - b.open} people`) }] });
+        foot: b.st === 'Scheduled' ? [{ l: 'Close' }, { l: 'Cancel broadcast', c: 'btn-danger', i: 'x', fn: () => { api.remove(b); LS.set('st-adm-bc', LS.get('st-adm-bc', []).filter(x => x.id !== b.id)); toast('Scheduled broadcast cancelled'); log('Cancelled broadcast', b.subj, 'Messages'); } }] : [{ l: 'Close' }].concat(b.del - b.open > 0 ? [{ l: `Send again to the ${b.del - b.open} who didn't open`, i: 'arrow-clockwise', perm: 'accounts', fn: () => { const n = b.del - b.open, r = Object.assign({}, b, { id: 'BC-' + (120 + LS.get('st-adm-bc', []).length), subj: b.subj + ' (resent)', at: now(), st: 'Sent', sent: n, del: n, open: 0, click: 0, rep: 0, ts: Date.now() }); LS.set('st-adm-bc', [r].concat(LS.get('st-adm-bc', []))); api.add(r); toast(`Resent to ${n} people`); log('Resent broadcast', b.subj + ' → ' + n + ' people', 'Messages'); } }] : []) });
     }
     $('#bc-go').onclick = () => {
       const s = $('#bc-s').value.trim(), body = $('#bc-b').value.trim(), em = $('#bc-email').checked, app = $('#bc-app').checked, later = $('[name="bc-when"]:checked').value === 'later', at = $('#bc-at').value, w = who(), e = $('#bc-e');
@@ -1151,11 +1157,18 @@
       if (!em && !app) { e.textContent = 'Choose email, in-app or both.'; return; }
       if (later && (!at || new Date(at) < new Date())) { e.textContent = 'Pick a date and time in the future.'; return; }
       e.textContent = '';
-      const when = later ? new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(',', ',') : now();
-      const r = { id: 'BC-' + (120 + LS.get('st-adm-bc', []).length), subj: s, body, aud: st.aud, filt: w.filt, ch: em && app ? 'Email + In-app' : em ? 'Email' : 'In-app', at: when, st: later ? 'Scheduled' : 'Sent', sent: w.n, del: later ? 0 : w.n, open: 0, click: 0, rep: 0 };
-      LS.set('st-adm-bc', [r].concat(LS.get('st-adm-bc', []))); api.add(r);
-      toast(later ? `Scheduled for ${when} to ${w.n} people` : `Broadcast sent to ${w.n} people`); log(later ? 'Scheduled broadcast' : 'Sent broadcast', `${s} → ${r.aud}${r.filt ? ' (' + r.filt + ')' : ''}, ${w.n} people, ${r.ch}`, 'Messages');
-      $('#bc-s').value = ''; $('#bc-b').value = '';
+      const when = later ? new Date(at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : now();
+      const ch = em && app ? 'Email + In-app' : em ? 'Email' : 'In-app';
+      const sample = st.aud === 'Creators' ? 'Sarah' : st.aud === 'Brands' ? 'Tom' : 'Sarah';
+      modal({ title: later ? 'Schedule this broadcast?' : 'Send this broadcast now?', sub: `${w.n} ${w.n === 1 ? 'person' : 'people'} (${w.b} brand${w.b === 1 ? '' : 's'}, ${w.c} creator${w.c === 1 ? '' : 's'})${w.filt ? ' · ' + esc(w.filt) : ''} · ${ch} · ${later ? 'on ' + esc(when) : 'now'}`,
+        body: `<p class="lbl">Preview for ${sample}</p><div class="adm-code mt-8" style="font-family:inherit"><b>${esc(s)}</b><br><br>${esc(body).replace(/\{\{first_name\}\}/g, sample).replace(/\n/g, '<br>')}</div><p class="xs muted mt-8">${later ? 'You can cancel it from Sent broadcasts until it goes out.' : 'This can\'t be unsent.'}</p>`,
+        foot: [{ l: 'Back to edit' }, { l: later ? 'Schedule' : 'Send now', c: 'btn-primary', i: 'paper-plane-tilt', perm: 'accounts', fn: () => {
+          const go = $('#bc-go'); if (go.disabled) return; go.disabled = true; setTimeout(() => { go.disabled = false; }, 1200);
+          const r = { id: 'BC-' + (120 + LS.get('st-adm-bc', []).length), subj: s, body, aud: st.aud, filt: w.filt, f: { plan: $('#bc-plan').value, town: $('#bc-town').value, cat: $('#bc-cat').value }, ch, at: when, ts: later ? new Date(at).getTime() : Date.now(), st: later ? 'Scheduled' : 'Sent', sent: w.n, del: later ? 0 : w.n, open: 0, click: 0, rep: 0 };
+          LS.set('st-adm-bc', [r].concat(LS.get('st-adm-bc', []))); api.add(r);
+          toast(later ? `Scheduled for ${when} to ${w.n} people` : `Broadcast sent to ${w.n} people`); log(later ? 'Scheduled broadcast' : 'Sent broadcast', `${s} → ${r.aud}${r.filt ? ' (' + r.filt + ')' : ''}, ${w.n} people, ${r.ch}`, 'Messages');
+          $('#bc-s').value = ''; $('#bc-b').value = '';
+        } }] });
     };
   };
 
@@ -1314,7 +1327,7 @@
   /* ---------- AI prompts ---------- */
   const hl = t => esc(t).replace(/\{\{\s*(\w+)\s*\}\}/g, '<span class="v">{{$1}}</span>');
   P.prompts = () => head('Admin · AI', '<span class="pk">Prompts</span>', 'Every AI prompt Social Tap uses. They\'re built into the features, so you can edit them but not add new ones. Editing saves a new version; the live site always uses the latest Live version.')
-    + `<section class="ai"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><div class="ai-txt"><h2>${PROMPTS.filter(p => p.st === 'Live').length} of ${PROMPTS.length} prompts live across ${new Set(PROMPTS.map(p => p.feat)).size} features</h2><p>Words in <b>{{double braces}}</b> are variables: the system fills them in (for example the brand's name) before the prompt is sent to the AI.</p></div></section>`
+    + `<section class="ai"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><div class="ai-txt"><h2 id="pr-head">${prHead()}</h2><p>Words in <b>{{double braces}}</b> are variables: the system fills them in (for example the brand's name) before the prompt is sent to the AI.</p></div></section>`
     + '<div id="prompts"></div>';
   P.prompts.init = () => {
     const api = mount('prompts', { noun: 'prompts', title: 'Prompts', search: 'Search prompts, features, text…', per: 10, rows: PROMPTS, minw: 940,
