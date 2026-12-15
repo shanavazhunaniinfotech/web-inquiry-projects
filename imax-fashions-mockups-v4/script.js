@@ -1,5 +1,5 @@
 /* =========================================================
-   I-Max Fashions — redesign concept engine
+   I-Max Fashions — V4 · Brooklyn Edit concept engine
    Product data (data.js) is a snapshot of the live Shopify catalogue
    (imaxfashions.com/products.json). Variant IDs are real, so Checkout
    and "Buy with Shop Pay" hand the bag to the store's own checkout.
@@ -457,7 +457,7 @@ function initCollection(){
   if(g&&c==='sneakers')title=(g==='m'?'Men\'s':'Women\'s')+' sneakers';
   if(q.brand){title=q.brand;meta=[q.brand,'Authentic '+q.brand+', shipped from our Brooklyn store.'];}
   if(q.q)title='“'+q.q+'”';
-  document.title=(q.q?'Search: '+q.q:title)+' | I-Max Fashions Brooklyn';
+  document.title='V4 · '+(q.q?'Search: '+q.q:title)+' | I-Max Fashions Brooklyn';
   $('#crumb-cur').textContent=title.replace(/[“”]/g,'');
   $('#coll-intro').textContent=q.q?'Search results across all departments.':meta[1];
   $('#seo-h').innerHTML='Shop '+esc(title.replace(/[“”]/g,''))+' <em class="serif">at I-Max</em>';
@@ -541,7 +541,7 @@ function initProduct(){
   var sel=null,addon=false;var isShoe=p.c==='sneakers'||p.c==='boots';
   var protector=byH['gold-standard-premium-sneaker-protector-spray'];
   var deptName=p.g==='m'?'Men':p.g==='w'?'Women':'Accessories';var deptC=p.g==='m'?'men':p.g==='w'?'women':'accessories';
-  document.title=p.b+' '+p.t+' | I-Max Fashions Brooklyn';
+  document.title='V4 · '+p.b+' '+p.t+' | I-Max Fashions Brooklyn';
   $('#pdp-crumbs').innerHTML='<a href="'+url('index.html')+'">Home</a><span>/</span><a href="'+cUrl('c='+(p.c==='sneakers'?'sneakers':p.c==='boots'?'boots':p.c==='care'?'care':deptC))+'">'+(p.c==='sneakers'?'Sneakers':p.c==='boots'?'Boots':p.c==='care'?'Sneaker care':deptName)+'</a><span>/</span><a href="'+cUrl('c=all&brand='+encodeURIComponent(p.b))+'">'+esc(p.b)+'</a><span>/</span><span>'+esc(p.t)+'</span>';
 
   function imgsFor(){var first=colorImg(p,c);var rest=p.imgs.filter(function(x){return x!==first;});
