@@ -42,15 +42,16 @@
         </div>
         <div class="picker">
           <div class="picker__list">
-            {% for g in [('tech', 'High Tech maps'), ('bio', 'Bioscience maps')] %}
-            <div class="picker__grp">
-              <h3 class="picker__h">{{ g[1] }}</h3>
-              <ul>
-                {% for m in regions if m.cat == g[0] %}
-                <li><button type="button" class="pk-item{% if loop.first and g[0] == 'tech' %} is-on{% endif %}" data-i="{{ regions.index(m) }}" aria-pressed="{{ 'true' if loop.first and g[0] == 'tech' else 'false' }}"><b>{{ m.name }}</b><small>{{ m.area }}</small>{% if m.url %}<i class="pk-live">Live</i>{% endif %}</button></li>
-                {% endfor %}
-              </ul>
+            <div class="ptabs" role="tablist" aria-label="Map type">
+              <button type="button" role="tab" class="is-on" aria-selected="true" data-cat="tech">High Tech <span>{{ regions|selectattr('cat','equalto','tech')|list|length }}</span></button>
+              <button type="button" role="tab" aria-selected="false" data-cat="bio">Bioscience <span>{{ regions|selectattr('cat','equalto','bio')|list|length }}</span></button>
             </div>
+            {% for g in ['tech', 'bio'] %}
+            <ul class="pgrp" data-cat="{{ g }}"{% if g == 'bio' %} hidden{% endif %}>
+              {% for m in regions if m.cat == g %}
+              <li><button type="button" class="pk-item{% if loop.first and g == 'tech' %} is-on{% endif %}" data-i="{{ regions.index(m) }}" aria-pressed="{{ 'true' if loop.first and g == 'tech' else 'false' }}"><span class="pk-thumb"><img src="../images/{{ m.img }}" alt="" loading="lazy" width="345" height="495"></span><span class="pk-t"><b>{{ m.name }}</b><small>{{ m.area }}</small></span>{% if m.url %}<i class="pk-live">Live</i>{% endif %}</button></li>
+              {% endfor %}
+            </ul>
             {% endfor %}
           </div>
           <div class="picker__view" id="pkView" aria-live="polite">
@@ -79,7 +80,7 @@
         </dl>
         <div class="evrow">
           <p class="evrow__k">Handed out at industry events like</p>
-          <ul>{% for e in events %}<li><img src="../images/r/ev/{{ e[0] }}" alt="{{ e[1] }}" loading="lazy"></li>{% endfor %}</ul>
+          <ul>{% for e in events %}<li><img src="../images/r/ev/trim/{{ e[0] }}" alt="{{ e[1] }}" loading="lazy"></li>{% endfor %}</ul>
         </div>
       </div>
     </section>

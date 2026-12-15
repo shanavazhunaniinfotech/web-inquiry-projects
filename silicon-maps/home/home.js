@@ -43,7 +43,16 @@
       }, reduce ? 0 : 160);
       if (scroll && window.innerWidth < 900) view.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     };
-    $(".picker__list").addEventListener("click", function (e) { var b = e.target.closest(".pk-item"); if (b) show(+b.dataset.i, true); });
+    $(".picker__list").addEventListener("click", function (e) {
+      var t = e.target.closest(".ptabs button");
+      if (t) {
+        $$(".ptabs button").forEach(function (x) { var on = x === t; x.classList.toggle("is-on", on); x.setAttribute("aria-selected", on); });
+        $$(".pgrp").forEach(function (g) { g.hidden = g.dataset.cat !== t.dataset.cat; });
+        var first = $('.pgrp[data-cat="' + t.dataset.cat + '"] .pk-item'); if (first) show(+first.dataset.i, false);
+        return;
+      }
+      var b = e.target.closest(".pk-item"); if (b) show(+b.dataset.i, true);
+    });
     view.addEventListener("click", function (e) {
       var a = e.target.closest("[data-map]"); if (!a) return;
       var sel = $('#leadForm select[name="map"]'); if (sel) sel.value = a.dataset.map;

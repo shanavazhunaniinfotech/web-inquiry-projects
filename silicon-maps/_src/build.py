@@ -186,6 +186,7 @@ ALL = {}
 for folder, r in REGIONS.items():
     for c in directory(r['key'], spots(r['key']), r['participants'])[0]:
         ALL.setdefault(c['name'], dict(n=c['name'], i=c['ind'], t=c['tags'], l=c['logo'], r=[]))['r'].append([r['name'], '../' + folder + '/'])
+HOME_EVENTS = [('semicon_west.png', 'SEMICON West'), ('semicon-europe.png', 'SEMICON Europa'), ('ipc_apex.png', 'IPC APEX EXPO'), ('ces.png', 'CES'), ('SXSW.png', 'SXSW'), ('mdmwest.png', 'MD&M West'), ('spie.png', 'SPIE'), ('electronica.png', 'electronica')]
 HOME_REGIONS = [
   # name, category, area, poster image, page url
   ('Silicon Valley', 'tech', 'Northern California', 'sv27-900.jpg', '../silicon-valley/'),
@@ -224,7 +225,7 @@ strip = []
 for a, b in zip(sv['marquee_logos'], sd['marquee_logos']): strip += [a, b]
 home = dict(
   regions=[dict(name=n, cat=c, area=a, img=i, url=u) for n, c, a, i, u in HOME_REGIONS],
-  strip=strip[:36], reach=REACH, events=EVENTS, linkedin=LINKEDIN['company'],
+  strip=strip[:36], reach=REACH, events=HOME_EVENTS, linkedin=LINKEDIN['company'],
   quotes=[sv['quotes'][0], sd['quotes'][0], sv['quotes'][2]],
   dir_try=['Semiconductors', 'Aerospace', 'Lasers', 'PCB', 'Software', 'Healthcare'],
   learn=[sv['learn'][0] + ('../silicon-valley/#learn', 'Silicon Valley'), sd['learn'][0] + ('../silicon-desert/#learn', 'Silicon Desert'), sv['learn'][1] + ('../silicon-valley/#learn', 'Silicon Valley')],
