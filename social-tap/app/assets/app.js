@@ -51,7 +51,7 @@
       '-',
       ['brands', 'Brands', 'storefront'],
       ['creators', 'Creators', 'users-three'],
-      ['verification', 'Verification', 'seal-check', 0],
+      ['verification', 'AI flags', 'flag', 0],
       ['campaigns', 'Campaigns', 'megaphone'],
       ['content', 'Content', 'images'],
       ['disputes', 'Disputes', 'scales', 0],
