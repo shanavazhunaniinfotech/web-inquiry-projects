@@ -4,17 +4,17 @@
   document.documentElement.classList.add('js');
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var U = function (id, w, h) { return 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=' + (w || 900) + (h ? '&h=' + h : '') + '&q=72'; };
+  var U = function (id, w, h) { if (id.indexOf('real/') === 0) return 'assets/' + id; return 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=' + (w || 900) + (h ? '&h=' + h : '') + '&q=72'; };
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- Data (sample homes, to be replaced with Sean's real listings) ---------- */
   var HOMES = [
-    { id: 'ashby', name: 'The Ashby', area: 'Lakewood', status: 'ready', price: 1295000, beds: 4, baths: 4.5, sqft: 3850,
-      tag: 'Open house this Saturday, 11–3', imgs: ['1600585154340-be6161a56a0c', '1600585152220-90363fe7e115', '1600607687939-ce8a6c25118c'],
-      feat: ['Chef\'s kitchen with 48" range', 'Primary suite down with spa bath', 'Covered patio with outdoor kitchen', 'Walk to Lakewood Elementary'] },
-    { id: 'hollis', name: 'The Hollis', area: 'Lake Highlands', status: 'ready', price: 949000, beds: 4, baths: 3.5, sqft: 3240,
-      tag: 'Includes $15k toward closing costs', imgs: ['1598228723793-52759bba239c', '1507089947368-19c1da9775ae', '1600607687644-c7171b42498f'],
-      feat: ['Classic brick exterior', 'Game room + dedicated study', 'Oversized 2-car garage', 'Minutes to White Rock Lake'] },
+    { id: 'diceman', name: '8922 Diceman', area: 'Little Forest Hills', status: 'ready', label: 'For sale now', price: 1620000, beds: 5, baths: 5, sqft: 4000,
+      tag: 'A Bressler + Ward home · tour this week', imgs: ['real/diceman.svg', 'real/diceman.svg'],
+      feat: ['Contemporary Mediterranean + Dutch design', 'White oak floors throughout', 'Chef\'s kitchen, white oak cabinets, natural stone', 'Upstairs game room with vaulted ceilings', 'Minutes to White Rock Lake and the Arboretum'] },
+    { id: 'sanfernando', name: '8714 San Fernando', area: 'Little Forest Hills', status: 'sold', label: 'Sold', priceLabel: 'Sold', price: 0, beds: 4, baths: 4, sqft: 3663,
+      tag: 'A Bressler + Ward home · want one like it?', imgs: ['real/sf-front-dusk.jpg', 'real/sf-kitchen.jpg', 'real/sf-great-room.jpg', 'real/sf-stair.jpg', 'real/sf-bath.jpg', 'real/sf-rear-dusk.jpg'],
+      feat: ['Contemporary Cape Dutch design', 'White oak floors throughout', 'Chef\'s kitchen, white oak cabinets, natural stone', 'Upstairs game room with vaulted ceilings', 'Near White Rock Lake and the Arboretum'] },
     { id: 'mercer', name: 'The Mercer', area: 'Preston Hollow', status: 'building', price: 1685000, beds: 5, baths: 5.5, sqft: 4600,
       tag: 'Choose your finishes until Jan 15', ready: 'Est. completion Spring 2027', imgs: ['1600566753190-17f0baa2a6c3', '1600573472550-8090b5e0745e', '1600566752355-35792bedcfea'],
       feat: ['Half-acre tree-lined lot', 'Two-story great room with glass wall', 'Guest suite with private entrance', 'Pool-ready backyard'] },
@@ -28,28 +28,31 @@
       tag: 'Breaking ground early 2027', imgs: ['1570129477492-45c003edd2be', '1600566753086-00f18fb6b3ea'],
       feat: ['Creek-side lot with mature oaks', 'Wraparound front porch', 'Plans available to list members'] }
   ];
-  var STATUS = { ready: 'Move-in ready', building: 'Under construction', soon: 'Coming soon' };
+  var STATUS = { ready: 'Move-in ready', building: 'Under construction', soon: 'Coming soon', sold: 'Sold' };
+  var lab = function (h) { return h.label || STATUS[h.status]; };
+  var uniq = function (a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); };
+  var noTour = function (h) { return h.status === 'soon' || h.status === 'sold'; };
   var byId = function (id) { return HOMES.filter(function (h) { return h.id === id; })[0]; };
   var money = function (n) { return n ? '$' + n.toLocaleString('en-US') : 'Pricing soon'; };
 
   /* ---------- Render homes ---------- */
   var grid = $('[data-homes]');
   grid.innerHTML = HOMES.map(function (h) {
-    var soon = h.status === 'soon';
+    var soon = noTour(h), sold = h.status === 'sold';
     return '<article class="home" data-reveal data-id="' + h.id + '" data-status="' + h.status + '" data-area="' + h.area + '" data-beds="' + h.beds + '">' +
       '<div class="home__media" data-quick="' + h.id + '" role="button" tabindex="0" aria-label="View details for ' + h.name + '">' +
         '<img src="' + U(h.imgs[0], 900, 680) + '" alt="' + h.name + ' exterior in ' + h.area + '" loading="lazy">' +
         '<img src="' + U(h.imgs[1], 900, 680) + '" alt="" loading="lazy">' +
-        '<span class="status"><i class="dot dot--' + h.status + '"></i>' + STATUS[h.status] + '</span>' +
+        '<span class="status"><i class="dot dot--' + h.status + '"></i>' + lab(h) + '</span>' +
         '<span class="home__tag">' + h.tag + '</span>' +
       '</div>' +
       '<button class="heart" type="button" data-save="' + h.id + '" aria-pressed="false" aria-label="Save ' + h.name + '"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9A5.2 5.2 0 0 1 12 5.6 5.2 5.2 0 0 1 21.2 11C19 15.6 12 20 12 20z"/></svg></button>' +
       '<div class="home__body">' +
-        '<div class="home__top"><h3 class="home__name">' + h.name + '</h3><span class="home__price">' + money(h.price) + '</span></div>' +
+        '<div class="home__top"><h3 class="home__name">' + h.name + '</h3><span class="home__price">' + (h.priceLabel || money(h.price)) + '</span></div>' +
         '<p class="home__area">' + h.area + ', Dallas' + (h.ready ? ' · ' + h.ready : '') + '</p>' +
         '<ul class="home__specs"><li><strong>' + h.beds + '</strong>Beds</li><li><strong>' + h.baths + '</strong>Baths</li><li><strong>' + h.sqft.toLocaleString('en-US') + '</strong>Sq ft</li></ul>' +
         '<div class="home__btns">' +
-          (soon ? '<a class="btn btn--dark" href="#first-look" data-notify="' + h.area + '">Get first look</a>'
+          (soon ? '<a class="btn btn--dark" href="#first-look" data-notify="' + h.area + '">' + (sold ? 'Build me one like it' : 'Get first look') + '</a>'
                 : '<button class="btn btn--dark" type="button" data-tour="' + h.id + '">Book a tour</button>') +
           '<button class="btn btn--line" type="button" data-quick="' + h.id + '">Details</button>' +
         '</div>' +
@@ -155,7 +158,7 @@
     var areas = saved.map(function (id) { return byId(id).area; });
     var statuses = saved.map(function (id) { return byId(id).status; });
     return HOMES.filter(function (h) { return saved.indexOf(h.id) < 0; })
-      .map(function (h) { return { h: h, s: (areas.indexOf(h.area) > -1 ? 2 : 0) + (statuses.indexOf(h.status) > -1 ? 1 : 0) + (h.status !== 'soon' ? 1 : 0) }; })
+      .map(function (h) { return { h: h, s: (areas.indexOf(h.area) > -1 ? 2 : 0) + (statuses.indexOf(h.status) > -1 ? 1 : 0) + (!noTour(h) ? 1 : 0) }; })
       .sort(function (a, b) { return b.s - a.s; }).slice(0, 2).map(function (x) { return x.h; });
   }
   function renderSaved() {
@@ -171,8 +174,8 @@
     $('[data-extras]').hidden = !n;
     $('[data-saved-list]').innerHTML = saved.map(function (id) {
       var h = byId(id);
-      return '<li><img src="' + U(h.imgs[0], 240, 180) + '" alt=""><div><strong>' + h.name + '</strong><small>' + h.area + ' · ' + STATUS[h.status] + '</small><small>' + h.beds + ' bd · ' + h.baths + ' ba · ' + h.sqft.toLocaleString('en-US') + ' sf</small></div>' +
-        '<div style="text-align:right"><em>' + money(h.price) + '</em><br><button class="rm" type="button" data-save="' + h.id + '">Remove</button></div></li>';
+      return '<li><img src="' + U(h.imgs[0], 240, 180) + '" alt=""><div><strong>' + h.name + '</strong><small>' + h.area + ' · ' + lab(h) + '</small><small>' + h.beds + ' bd · ' + h.baths + ' ba · ' + h.sqft.toLocaleString('en-US') + ' sf</small></div>' +
+        '<div style="text-align:right"><em>' + (h.priceLabel || money(h.price)) + '</em><br><button class="rm" type="button" data-save="' + h.id + '">Remove</button></div></li>';
     }).join('');
     var prog = $('[data-tour-progress]');
     prog.hidden = !n;
@@ -183,7 +186,7 @@
     var sug = suggestions();
     $('[data-upsell]').hidden = !sug.length;
     $('[data-upsell-list]').innerHTML = sug.map(function (h) {
-      return '<li><img src="' + U(h.imgs[0], 200, 150) + '" alt=""><div><strong>' + h.name + '</strong><small>' + h.area + ' · ' + money(h.price) + '</small></div><button class="add" type="button" data-save="' + h.id + '">+ Save</button></li>';
+      return '<li><img src="' + U(h.imgs[0], 200, 150) + '" alt=""><div><strong>' + h.name + '</strong><small>' + h.area + ' · ' + (h.priceLabel || money(h.price)) + '</small></div><button class="add" type="button" data-save="' + h.id + '">+ Save</button></li>';
     }).join('');
   }
   document.addEventListener('click', function (e) {
@@ -247,16 +250,16 @@
     if (!q) return;
     e.preventDefault();
     var h = byId(q.dataset.quick); if (!h) return;
-    var soon = h.status === 'soon';
+    var soon = noTour(h), sold = h.status === 'sold';
     $('[data-qv]').innerHTML =
-      '<div class="qv__gal">' + h.imgs.map(function (id, i) { return '<img src="' + U(id, 1200, 900) + '" alt="' + h.name + ' photo ' + (i + 1) + '" class="' + (i ? '' : 'is-on') + '">'; }).join('') +
-      '<div class="qv__thumbs">' + h.imgs.map(function (id, i) { return '<button type="button" class="' + (i ? '' : 'is-on') + '" data-thumb="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + U(id, 140, 100) + '" alt=""></button>'; }).join('') + '</div></div>' +
-      '<div class="qv__info"><span class="status"><i class="dot dot--' + h.status + '"></i>' + STATUS[h.status] + '</span>' +
+      '<div class="qv__gal">' + uniq(h.imgs).map(function (id, i) { return '<img src="' + U(id, 1200, 900) + '" alt="' + h.name + ' photo ' + (i + 1) + '" class="' + (i ? '' : 'is-on') + '">'; }).join('') +
+      '<div class="qv__thumbs">' + uniq(h.imgs).map(function (id, i) { return '<button type="button" class="' + (i ? '' : 'is-on') + '" data-thumb="' + i + '" aria-label="Photo ' + (i + 1) + '"><img src="' + U(id, 140, 100) + '" alt=""></button>'; }).join('') + '</div></div>' +
+      '<div class="qv__info"><span class="status"><i class="dot dot--' + h.status + '"></i>' + lab(h) + '</span>' +
       '<h3>' + h.name + '</h3><p class="home__area">' + h.area + ', Dallas' + (h.ready ? ' · ' + h.ready : '') + '</p>' +
-      '<p class="qv__price">' + money(h.price) + '</p>' +
+      '<p class="qv__price">' + (h.priceLabel || money(h.price)) + '</p>' +
       '<ul class="home__specs"><li><strong>' + h.beds + '</strong>Beds</li><li><strong>' + h.baths + '</strong>Baths</li><li><strong>' + h.sqft.toLocaleString('en-US') + '</strong>Sq ft</li></ul>' +
       '<ul class="feat">' + h.feat.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>' +
-      '<div class="qv__btns">' + (soon ? '<a class="btn btn--dark btn--lg" href="#first-look" data-close data-notify="' + h.area + '">Get first look at ' + h.name + '</a>'
+      '<div class="qv__btns">' + (soon ? '<a class="btn btn--dark btn--lg" href="#first-look" data-close data-notify="' + h.area + '">' + (sold ? 'Build me one like it' : 'Get first look at ' + h.name) + '</a>'
         : '<button class="btn btn--dark btn--lg" type="button" data-tour="' + h.id + '">Book a private tour</button>') +
       '<button class="btn btn--line" type="button" data-save="' + h.id + '">' + (saved.indexOf(h.id) > -1 ? '♥ Saved' : '♡ Save this home') + '</button></div></div>';
     openModal('quick');
@@ -277,8 +280,8 @@
   var tourForm = $('[data-form="tour"]');
   var tourHome = $('[data-tour-home]');
   var tourSaved = [];
-  tourHome.innerHTML = '<option value="">Not sure yet, show me what fits</option>' + HOMES.filter(function (h) { return h.status !== 'soon'; }).map(function (h) {
-    return '<option value="' + h.id + '">' + h.name + ' · ' + h.area + ' · ' + money(h.price) + '</option>';
+  tourHome.innerHTML = '<option value="">Not sure yet, show me what fits</option>' + HOMES.filter(function (h) { return !noTour(h); }).map(function (h) {
+    return '<option value="' + h.id + '">' + h.name + ' · ' + h.area + ' · ' + (h.priceLabel || money(h.price)) + '</option>';
   }).join('');
   $('[data-home-select]').innerHTML += HOMES.map(function (h) { return '<option value="' + h.id + '">' + h.name + ' (' + h.area + ')</option>'; }).join('');
   (function days() {
@@ -298,7 +301,7 @@
   function openTour(id, multi) {
     resetTour();
     tourSaved = multi ? saved.slice() : [];
-    tourHome.value = id && byId(id) && byId(id).status !== 'soon' ? id : (multi && saved.length ? (saved.filter(function (s) { return byId(s).status !== 'soon'; })[0] || '') : '');
+    tourHome.value = id && byId(id) && !noTour(byId(id)) ? id : (multi && saved.length ? (saved.filter(function (s) { return !noTour(byId(s)); })[0] || '') : '');
     openModal('tour');
   }
   document.addEventListener('click', function (e) {
