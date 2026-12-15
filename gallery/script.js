@@ -19,9 +19,10 @@
 
   var D = [];
   var byDomain = {};
-  var state = { q: '', niche: '', platform: '', category: '', sort: 'rank', page: 1 };
+  var state = { q: '', niche: '', platform: '', category: '', sort: 'rank', page: 1, all: false };
   var hits = [];
   var terms = [];
+  var featured = false;
 
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
   function initial(name) {
@@ -79,6 +80,7 @@
     state.category = p.get('category') || '';
     state.sort = p.get('sort') || 'rank';
     state.page = Math.max(1, parseInt(p.get('page'), 10) || 1);
+    state.all = p.get('all') === '1';
   }
   function writeURL(push) {
     var p = new URLSearchParams();
@@ -87,6 +89,7 @@
     if (state.platform) p.set('platform', state.platform);
     if (state.category) p.set('category', state.category);
     if (state.sort !== 'rank') p.set('sort', state.sort);
+    if (state.all) p.set('all', '1');
     if (state.page > 1) p.set('page', state.page);
     var s = p.toString();
     var url = location.pathname + (s ? '?' + s : '') + location.hash;
@@ -106,8 +109,11 @@
     var q = state.q.toLowerCase().trim();
     terms = q.split(/\s+/).filter(Boolean);
     hits = [];
+    // First page with no search or filter: only the hand-picked best designs.
+    featured = !terms.length && !state.niche && !state.platform && !state.category && !state.all;
     for (var i = 0; i < D.length; i++) {
       var r = D[i];
+      if (featured && !r[10]) continue;
       if (state.niche && r[1] !== state.niche) continue;
       if (state.platform && r[3] !== state.platform) continue;
       if (state.category && r[2] !== state.category) continue;
@@ -125,6 +131,7 @@
       if (a.s !== b.s) return a.s - b.s;
       if (state.sort === 'az') return byName(a, b);
       if (state.sort === 'za') return byName(b, a);
+      if (featured) return a[10] - b[10];
       return (a[6] - b[6]) || (a[7] < b[7] ? 1 : a[7] > b[7] ? -1 : 0) || byName(a, b);
     });
   }
@@ -137,13 +144,18 @@
     $('grid').innerHTML = hits.slice(start, start + PER_PAGE).map(card).join('');
     $('empty').hidden = hits.length > 0;
     var filtered = hits.length < D.length;
-    $('count').textContent = filtered
-      ? fmt(hits.length) + (hits.length === 1 ? ' website' : ' websites') + ' found'
-      : 'All ' + fmt(D.length) + ' websites, best ranked first in each niche';
+    if (featured) {
+      $('count').innerHTML = esc(fmt(hits.length)) + ' hand-picked best designs. Search or pick a filter to see all ' +
+        esc(fmt(D.length)) + ', or <a href="?all=1" id="see-all">browse every website</a>.';
+    } else {
+      $('count').textContent = filtered
+        ? fmt(hits.length) + (hits.length === 1 ? ' website' : ' websites') + ' found'
+        : 'All ' + fmt(D.length) + ' websites, best ranked first in each niche';
+    }
     renderPager(pages);
     renderChips();
     var title = state.niche || state.platform || state.category;
-    $('title').textContent = title ? title + ' websites' : 'Website inspiration';
+    $('title').textContent = title ? title + ' websites' : featured ? 'Best designs' : 'Website inspiration';
     document.querySelectorAll('#niche-strip button').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-n') === state.niche);
     });
@@ -171,6 +183,7 @@
     if (state.niche) c.push(['niche', state.niche]);
     if (state.platform) c.push(['platform', state.platform]);
     if (state.category) c.push(['category', state.category]);
+    if (state.all && !c.length) c.push(['all', 'All websites']);
     $('chips-row').hidden = !c.length;
     $('chips').innerHTML = c.map(function (x) {
       return '<button type="button" class="chip" data-k="' + x[0] + '">' + esc(x[1]) + ' <span aria-hidden="true">×</span></button>';
@@ -235,7 +248,12 @@
   $('f-platform').addEventListener('change', function () { update({ platform: this.value }, true); });
   $('f-category').addEventListener('change', function () { update({ category: this.value }, true); });
   $('sort').addEventListener('change', function () { update({ sort: this.value }, true); });
-  $('reset').addEventListener('click', function () { update({ q: '', niche: '', platform: '', category: '' }, true); });
+  $('reset').addEventListener('click', function () { update({ q: '', niche: '', platform: '', category: '', all: false }, true); });
+  $('count').addEventListener('click', function (e) {
+    if (e.target.id !== 'see-all') return;
+    e.preventDefault();
+    update({ all: true }, true);
+  });
   $('chips').addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return;
     var ch = {}; ch[b.getAttribute('data-k')] = ''; update(ch, true);
@@ -254,7 +272,7 @@
     var a = e.target.closest('a'); if (!a) return;
     e.preventDefault();
     var p = new URLSearchParams(a.getAttribute('href').slice(1));
-    update({ q: '', niche: '', category: '', platform: p.get('platform') || '' }, true);
+    update({ q: '', niche: '', category: '', all: false, platform: p.get('platform') || '' }, true);
   });
   function cardClick(e) {
     if (e.target.closest('[data-stop]')) return;
