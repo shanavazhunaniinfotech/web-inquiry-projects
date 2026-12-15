@@ -224,6 +224,8 @@
     var cfg = settings(), on = ukOpen();
     var live = d.getElementById('chatLive');
     if (live) { live.classList.toggle('is-off', !on); live.textContent = (on ? 'Online now · ' : 'Offline now · we’ll reply by email · ') + hoursText(cfg); }
+    var sh = d.getElementById('supportHours');
+    if (sh) sh.innerHTML = longHours(cfg);
     var pills = d.getElementById('chatTopics');
     if (pills) pills.innerHTML = (cfg.topics || TOPICS).map(function (t) { return '<button type="button" data-chat-topic="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
     status();
@@ -253,6 +255,15 @@
     var h = function (n) { n = +n; return (n % 12 || 12) + (n < 12 ? 'am' : 'pm'); };
     if (!ds.length) return 'no live hours set';
     return (run ? ds[0] + '–' + ds[ds.length - 1] : ds.join(', ')) + ' ' + h(c.from) + '–' + h(c.to);
+  }
+  var DAYL = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+  function longHours(c) {
+    var ds = DAYN.filter(function (x) { return c.days.indexOf(x) > -1; });
+    if (!ds.length) return 'Live chat hours to be confirmed.<br>Leave a message any time.';
+    var i0 = DAYN.indexOf(ds[0]), run = ds.length > 2 && ds.every(function (x, i) { return DAYN.indexOf(x) === i0 + i; });
+    var t = function (n) { n = +n; return (n % 12 || 12) + ':00 ' + (n < 12 ? 'am' : 'pm'); };
+    var days = run ? DAYL[ds[0]] + ' to ' + DAYL[ds[ds.length - 1]] : ds.length === 1 ? DAYL[ds[0]] : ds.slice(0, -1).map(function (x) { return DAYL[x]; }).join(', ') + ' and ' + DAYL[ds[ds.length - 1]];
+    return days + ':<br>' + t(c.from) + ' - ' + t(c.to);
   }
   function status() {
     var on = ukOpen(), el = box.querySelector('.vchat__status');
