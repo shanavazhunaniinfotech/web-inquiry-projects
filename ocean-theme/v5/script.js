@@ -47,8 +47,10 @@
     closeAll(true);
     lastFocus = document.activeElement; openLayer = el; el.hidden = false;
     if (el.classList.contains('drawer') && overlay) { overlay.hidden = false; requestAnimationFrame(function () { overlay.classList.add('is-visible'); el.classList.add('is-open'); }); }
+    var keepY = window.scrollY;
     document.body.classList.add('lock');
-    setTimeout(function () { var f = focusSel ? $(focusSel, el) : $('button, a, input', el); if (f) f.focus(); }, 60);
+    if (window.scrollY !== keepY) window.scrollTo(0, keepY);
+    setTimeout(function () { var f = focusSel ? $(focusSel, el) : $('button, a, input', el); if (f) f.focus({ preventScroll: true }); if (window.scrollY !== keepY) window.scrollTo(0, keepY); }, 60);
   }
   function closeAll(silent) {
     if (!openLayer) return;
@@ -57,9 +59,11 @@
       el.classList.remove('is-open'); if (overlay) overlay.classList.remove('is-visible');
       setTimeout(function () { el.hidden = true; if (overlay) overlay.hidden = true; }, 450);
     } else el.hidden = true;
+    var keepY = window.scrollY;
     document.body.classList.remove('lock');
     $$('[data-open-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
-    if (!silent && lastFocus) lastFocus.focus();
+    if (!silent && lastFocus) lastFocus.focus({ preventScroll: true });
+    if (window.scrollY !== keepY) window.scrollTo(0, keepY);
   }
   on(overlay, 'click', function () { closeAll(); });
   document.addEventListener('keydown', function (e) {
@@ -99,8 +103,8 @@
           store.set('ocean-currency', currency); applyCountry(o); refreshAll();
           toast('Prices now shown in ' + currency.code);
         } else if (o.dataset.lang) {
-          $$('[data-current-lang]').forEach(function (s) { s.textContent = o.dataset.lang; });
-          toast('Language: ' + o.dataset.lang + ' (demo)');
+          if (window.LagoonI18n) window.LagoonI18n.set(o.dataset.lang);
+          else $$('[data-current-lang]').forEach(function (s) { s.textContent = o.dataset.lang; });
         }
         closeDropdowns(); t.focus();
       });
@@ -269,7 +273,7 @@
         return '<button type="button" class="cswatch' + (on ? ' is-on' : '') + '" role="radio" aria-checked="' + on + '" data-card-metal="' + m + '" style="--sw:' + D.METALS[m].hex + '" aria-label="' + D.METALS[m].label + '" title="' + D.METALS[m].label + '"></button>';
       }).join('') + '</div><span class="card__metal-name" data-card-metal-name>' + D.METALS[sel.metal].label.replace('14k ', '') + '</span></div>';
     } else if (p.metals.length === 1) {
-      h += '<div class="card__opt"><span class="card__swatches"><i style="--sw:' + D.METALS[p.metals[0]].hex + '"></i></span><span class="card__metal-name">' + D.METALS[p.metals[0]].label.replace('14k ', '') + '</span></div>';
+      h += '<div class="card__opt"><span class="card__swatches card__swatches--pick"><span class="cswatch cswatch--single is-on" style="--sw:' + D.METALS[p.metals[0]].hex + '" title="' + D.METALS[p.metals[0]].label + '"></span></span><span class="card__metal-name">' + D.METALS[p.metals[0]].label.replace('14k ', '') + '</span></div>';
     }
     if (p.sizes.length > 1) {
       var lab = p.giftCard ? 'Amount' : (p.optLabel || 'Size');
