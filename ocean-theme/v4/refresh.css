@@ -94,7 +94,7 @@
 @media (prefers-reduced-motion: reduce) { .card__atc::before, .card--v2 .card__media img { transition: none; } }
 
 /* ---------- Home: section rhythm + heads ---------- */
-.template-index .section { padding-block: 75px; }
+.template-index .section { padding-block: var(--section-pad); }
 .template-index .section--flush-top { padding-top: 0; }
 .template-index .section-head { margin-bottom: 40px; }
 .template-index .tabs { box-shadow: inset 0 0 0 1px var(--c-line); background: rgba(255,255,255,.7); backdrop-filter: blur(8px); }
@@ -117,7 +117,7 @@
 .view-all { display: flex; justify-content: center; margin-top: 52px; }
 
 /* ---------- Home: featured product (compact) ---------- */
-.fp { padding-block: 75px; }
+.fp { padding-block: var(--section-pad); }
 .fp__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
 .fp__media .mgal { grid-template-columns: 72px minmax(0, 1fr); align-items: start; gap: 14px; }
 .fp__media .mgal__stage { order: 2; border-radius: var(--r-card); }
@@ -361,7 +361,7 @@ input:focus-visible + .fsize { box-shadow: var(--ring); }
    About page
    ========================================================= */
 .about2 .crumbs { margin-bottom: 22px; }
-.ab-hero { padding: 40px 0 75px; background: radial-gradient(90% 70% at 100% 0%, var(--c-tint) 0%, transparent 60%); }
+.ab-hero { padding: 40px 0 var(--section-pad); background: radial-gradient(90% 70% at 100% 0%, var(--c-tint) 0%, transparent 60%); }
 .ab-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
 .ab-hero__title, .ct-title { margin: 6px 0 0; font-size: clamp(46px, 6vw, 92px); line-height: .95; letter-spacing: -.045em; font-weight: 700; }
 .ab-hero__title em, .ct-title em { font-style: italic; font-weight: 400; color: var(--c-primary); }
@@ -432,7 +432,7 @@ input:focus-visible + .fsize { box-shadow: var(--ring); }
 /* =========================================================
    Contact page
    ========================================================= */
-.ct-hero { padding: 40px 0 75px; background: radial-gradient(80% 70% at 0% 0%, var(--c-tint) 0%, transparent 60%); }
+.ct-hero { padding: 40px 0 var(--section-pad); background: radial-gradient(80% 70% at 0% 0%, var(--c-tint) 0%, transparent 60%); }
 .ct-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(32px, 6vw, 88px); align-items: start; }
 .ct-copy .crumbs { margin-bottom: 22px; }
 .ct-copy .lead { margin-top: 20px; max-width: 46ch; }
@@ -483,7 +483,7 @@ input:focus-visible + .fsize { box-shadow: var(--ring); }
    ========================================================= */
 .phead { padding-top: 40px; background: radial-gradient(80% 90% at 100% 0%, var(--c-tint) 0%, transparent 60%); }
 .phead__title { letter-spacing: -.045em; }
-.section--tight { padding-block: 75px; }
+.section--tight { padding-block: var(--section-pad); }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { border-radius: 14px; }
 .chip { border-radius: 999px; }
 .pager__btn { border-radius: 999px; transition: background .2s, color .2s, transform .3s var(--ease-out); }
@@ -525,3 +525,233 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 }
 .phl__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 26px; }
 .phl__cta .muted { font-size: 14px; }
+
+/* =========================================================
+   QA fixes (Dec 2026)
+   ========================================================= */
+/* section spacing follows the screen: 75px desktop, 60px tablet, 48px mobile */
+:root { --section-pad: 75px; }
+@media (max-width: 989px) { :root { --section-pad: 60px; } }
+@media (max-width: 749px) { :root { --section-pad: 48px; } }
+
+/* 1. gallery thumbnails: no scrollbar, and room for the selected ring */
+.mgal__thumbs { padding: 5px; margin: -5px; scrollbar-width: none; -ms-overflow-style: none; }
+.mgal__thumbs::-webkit-scrollbar { display: none; }
+.qv__media .mgal { gap: 12px; padding-bottom: 14px; }
+.qv__media .mgal__thumbs { padding: 5px 14px; margin: 0; }
+
+/* 2. smaller metal swatches on every screen */
+.swatch span:first-of-type { width: 34px; height: 34px; }
+.swatch input:checked + span { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--c-ink); }
+@media (max-width: 749px) { .swatch span:first-of-type { width: 30px; height: 30px; } }
+
+/* 3. shop the look: photo fills the panel height, no empty space below */
+@media (min-width: 990px) {
+  .look { align-items: stretch; }
+  .look__media { align-self: stretch; aspect-ratio: auto; min-height: 480px; }
+}
+.look__info { display: grid; gap: 2px; min-width: 0; }
+.look__info a { display: block; }
+
+/* 4. promise card (60 day returns): number on the left, text on the right, both lined up */
+.tile--b { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 32px; row-gap: 18px; align-items: end; }
+.tile--b .tile__icon { grid-column: 1; grid-row: 1; }
+.tile--b .tile__num { grid-column: 1; grid-row: 2; align-self: end; }
+.tile--b .tile__text { position: relative; z-index: 1; display: grid; gap: 8px; grid-column: 2; grid-row: 1 / 3; align-self: end; padding-left: 32px; border-left: 1px solid rgba(255,255,255,.16); }
+.tile--b .tile__text p { max-width: 46ch; }
+.tile--b .tile__link { margin-top: 4px; min-height: 0; }
+@media (max-width: 749px) {
+  .tile--b { grid-template-columns: 1fr; }
+  .tile--b .tile__num, .tile--b .tile__text { grid-column: 1; grid-row: auto; }
+  .tile--b .tile__text { padding-left: 0; border-left: 0; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.16); }
+}
+
+/* 5. journal list: even rows, number lined up with the title */
+.jlist { align-content: start; }
+.jitem { grid-template-columns: 36px minmax(0, 1fr) 140px; gap: 20px; align-items: center; padding: 20px 0; }
+.jlist li:first-child .jitem { padding-top: 4px; }
+.jlist li:last-child .jitem { padding-bottom: 0; }
+.jitem__n { align-self: center; padding-top: 0; }
+.jitem__text h3 { margin-top: 6px; }
+@media (max-width: 749px) { .jitem { grid-template-columns: minmax(0, 1fr) 104px; } }
+
+/* 6. footer: more space between the Shop button and the social icons */
+.footer__social-row { row-gap: 20px; column-gap: 14px; }
+.socials--v2 { gap: 12px; }
+
+/* 7. category cards: shorter on tablet */
+@media (min-width: 750px) and (max-width: 989px) { .concern-track { grid-auto-columns: calc((100% - 2 * 20px) / 2.6); } }
+
+/* 12. product cards: long titles stop at two lines; single metal shows as a swatch like the others */
+.card__title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card__title a { display: inline; padding-block: 0; margin-block: 0; }
+.cswatch--single { cursor: default; }
+.cswatch--single:hover { transform: none; }
+
+/* mobile: best sellers tabs scroll edge to edge, so no tab is cut off inside the pill */
+@media (max-width: 749px) {
+  .template-index .tabs { width: auto; margin-inline: calc(-1 * var(--gutter)); padding: 4px var(--gutter); background: none; box-shadow: none; backdrop-filter: none; gap: 8px; scroll-padding-inline: var(--gutter); }
+  .template-index .tabs .tab { flex: none; background: #fff; box-shadow: inset 0 0 0 1px var(--c-line); }
+  .template-index .tabs .tab.is-active { background: var(--c-ink); box-shadow: none; }
+}
+
+/* collection header: the copy never runs past the screen, and the category chips wrap on desktop */
+.chero__grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+@media (max-width: 989px) { .chero__grid { grid-template-columns: minmax(0, 1fr); } }
+.chero__copy { min-width: 0; }
+@media (min-width: 990px) { .chero__nav { flex-wrap: wrap; overflow: visible; } }
+@media (max-width: 989px) {
+  .chero__nav, .chero__meta { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * clamp(28px, 4vw, 56px)); padding-inline: clamp(28px, 4vw, 56px); }
+  .chero__meta::-webkit-scrollbar { display: none; }
+  .chero__meta li { flex: none; }
+}
+
+/* mobile collection toolbar: filter, count and sort on one tidy row */
+@media (max-width: 749px) {
+  .ftoolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding: 6px; border-radius: 999px; }
+  .ftoolbar__count { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ftoolbar__sort { margin: 0; }
+  .ftoolbar__sort label { display: none; }
+  .ftoolbar__sort .select select { min-height: 44px; padding: 0 36px 0 14px; max-width: 150px; }
+}
+
+/* mobile product gallery: one photo at a time, counter in the corner */
+@media (max-width: 989px) {
+  .pg .pg__track { grid-auto-columns: 100%; border-radius: 0; }
+  .pg .pg__track .pg__item, .pg .pg__track .pg__item img { border-radius: 20px; overflow: hidden; }
+  .pg__counter { top: 12px; bottom: auto; right: 12px; left: auto; width: auto; height: auto; line-height: 1.4; }
+}
+
+/* 9. one size scale for every inner page title (76px desktop down to 38px phone) */
+.phead__title, .chero__title, .nf__title, .ct-title, .ab-hero__title, .pw__title { font-size: clamp(38px, 5.3vw, 76px); line-height: 1; letter-spacing: -.04em; }
+.article__title { font-size: clamp(34px, 4.6vw, 64px); }
+
+/* =========================================================
+   QA round 2 (Dec 2026), shared by every demo
+   ========================================================= */
+/* pagination: clear round buttons with real arrow icons */
+.pager { align-items: center; gap: 8px; }
+.pager__btn { display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 14px; background: #fff; }
+.pager__btn svg { display: block; }
+.pager__btn:disabled { opacity: .35; background: transparent; }
+
+/* mobile menu: tighter rows, no empty gap under the links */
+.mobile-nav { align-content: start; }
+.mobile-nav > a, .mobile-nav summary { padding: 14px 0; font-size: 18px; line-height: 1.3; align-items: center; }
+.mobile-nav ul { padding: 2px 0 10px 12px; }
+.mobile-nav li a { padding: 8px 0; }
+
+/* FAQ answers: smooth open and close (height animated in refresh.js) */
+.faq__list details { overflow: clip; }
+.faq__list details.is-closing summary::after { transform: none; }
+
+/* states page, sold out / unavailable: even gaps between options, notice, button and note */
+.st-variant { display: grid; gap: 16px; }
+.st-variant .pnotice { margin: 0; }
+.st-variant .btn { margin: 0; }
+.st-variant .st-note { margin: 0; line-height: 1.5; }
+
+/* mobile menu: language and currency sit right under the links, not pinned far below */
+#mobile-menu .drawer__body { flex: 0 1 auto; }
+#mobile-menu .drawer__foot { border-top: 0; padding-top: 4px; }
+
+/* V4 QA tab */
+/* compare: "Highlight differences" now marks the values that differ, row by row; values that are the same fade back */
+.nx-compare.show-diff .nx-table tbody tr.is-diff td:not(.is-pick) { background: transparent; }
+.nx-table .nx-val { transition: background-color .3s, box-shadow .3s, color .3s, padding .3s; border-radius: 10px; }
+.nx-compare.show-diff tbody td:not(.is-odd) .nx-val { opacity: .4; transition: opacity .3s; }
+.nx-compare.show-diff tbody td.is-odd .nx-val { padding: 4px 10px; margin: -4px -10px; background: color-mix(in srgb, var(--c-accent) 55%, #fff); color: var(--c-ink); font-weight: 700; box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-accent) 80%, #000 4%); }
+.nx-compare.show-diff tbody tr:not(.is-diff) > * { opacity: .35; }
+
+/* quick view on phones: shorter photo and smaller thumbnails, so the name, price and add to cart show without scrolling */
+@media (max-width: 749px) {
+  .modal { padding: 12px; align-items: end; }
+  .modal__panel { max-height: calc(100dvh - 24px); overscroll-behavior: contain; }
+  .qv__media .mgal { gap: 8px; padding-bottom: 10px; }
+  .qv__media img, .qv__media .mgal__main img { aspect-ratio: 4 / 3; max-height: 38vh; }
+  .qv__media .mgal__thumbs { padding: 4px 12px; }
+  .qv__media .mgal__thumbs button, .qv__media .mgal__thumbs img { width: 52px; height: 52px; aspect-ratio: 1; }
+  .qv__body { padding: 20px 20px 24px; gap: 10px; }
+  .qv__title { font-size: 24px; }
+}
+
+/* journal feature card: darker overlay so the white text is always easy to read */
+.journal .jfeat::before { background: linear-gradient(180deg, rgba(13,20,34,.15) 0%, rgba(13,20,34,.35) 40%, rgba(13,20,34,.88) 100%); }
+.journal .jfeat__body { text-shadow: 0 1px 12px rgba(0,0,0,.35); }
+.journal .jfeat p { opacity: .92; }
+
+/* journal list: titles break between words, never inside "USB-C" */
+.nowrap { white-space: nowrap; }
+.jitem__text h3 { text-wrap: balance; }
+
+/* featured product: colour swatches look the same as on the product page and the cards */
+.nx-fp .nx-sw { width: 34px; height: 34px; padding: 0; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.8), transparent 45%), var(--sw); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.nx-fp .nx-sw[aria-checked="true"] { box-shadow: inset 0 0 0 1px rgba(0,0,0,.15), 0 0 0 2px #fff, 0 0 0 3.5px var(--c-ink); }
+.nx-fp .nx-sw:hover { transform: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15), 0 0 0 2px #fff, 0 0 0 3.5px var(--c-line); }
+.nx-fp .nx-sw[aria-checked="true"]:hover { box-shadow: inset 0 0 0 1px rgba(0,0,0,.15), 0 0 0 2px #fff, 0 0 0 3.5px var(--c-ink); }
+.nx-fp__sw { gap: 12px; padding: 4px; margin: -4px; }
+@media (max-width: 749px) { .nx-fp .nx-sw { width: 30px; height: 30px; } }
+
+/* product cards on phones: bigger title, price and type, easier to read */
+@media (max-width: 749px) {
+  .card--v2 .card__title { font-size: 16px; line-height: 1.3; }
+  .card--v2 .card__price strong { font-size: 17px; }
+  .card--v2 .card__type { font-size: 11px; }
+  .card__metal-name { font-size: 13px; }
+}
+
+/* product page on phones: sticky bar keeps photo, price and a full-width button on one tidy row */
+@media (max-width: 749px) {
+  .sticky-atc__inner { gap: 12px; }
+  .sticky-atc__inner > img, .sticky-atc__ph { width: 46px; height: 46px; }
+  .sticky-atc__price { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.2; font-size: 16px; white-space: nowrap; }
+  .sticky-atc__price s { font-size: 12.5px; }
+  .sticky-atc__price .badge { display: none; }
+  .sticky-atc .btn { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; white-space: nowrap; }
+  /* "Buy now" block: full-width button with room around it */
+  .phl__cta { flex-direction: column; align-items: stretch; gap: 12px; margin-top: 24px; }
+  .phl__cta .btn { width: 100%; justify-content: center; }
+  .phl__cta .muted { text-align: center; }
+  .phl__list { gap: 10px; }
+}
+
+/* collection header on phones: the facts wrap onto two lines instead of running off the card */
+@media (max-width: 989px) {
+  .chero__meta { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; gap: 8px; }
+  .chero__nav { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+}
+
+/* pop-ups (store information, quick view, size guide): lock the page scroll on <html>,
+   so the sticky product info stays where it is and the page does not jump */
+html:has(body.lock) { overflow: hidden; }
+body.lock { overflow: visible; overflow-x: clip; }
+
+/* delivery line: the date never splits over two lines, and the box has even padding */
+.pinfo__eta { align-items: center; padding: 12px 16px; line-height: 1.45; }
+.pinfo__eta strong { white-space: nowrap; }
+@media (max-width: 749px) { .pinfo__eta { font-size: 13.5px; gap: 12px; } }
+
+/* about hero: "2yr warranty" badge sits fully inside the photo, with room for the word */
+.ab-hero__badge { right: 22px; top: 30%; width: 116px; height: 116px; padding: 14px; gap: 2px; align-content: center; font-size: 10.5px; letter-spacing: .12em; line-height: 1.2; }
+.ab-hero__badge strong { font-size: 30px; line-height: 1; }
+@media (max-width: 989px) {
+  .ab-hero { padding-bottom: 24px; }
+  .ab-hero__media { padding: 0 0 32px 32px; margin-top: 8px; }
+}
+@media (max-width: 560px) {
+  .ab-hero__badge { right: 12px; top: 28%; width: 88px; height: 88px; padding: 10px; font-size: 8.5px; letter-spacing: .1em; }
+  .ab-hero__badge strong { font-size: 22px; }
+  /* three facts side by side, the same as on desktop */
+  .ab-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 30px; padding-top: 20px; }
+  .ab-stats strong { font-size: 26px; }
+  .ab-stats span { font-size: 12px; line-height: 1.35; margin-top: 6px; }
+  .ab-hero__ctas { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .ab-hero__ctas .btn { width: 100%; justify-content: center; }
+  .ab-hero__media { padding: 0 0 24px 24px; }
+  .ab-hero__second { width: 42%; border-width: 6px; }
+  /* less empty space between the hero photos and the story below */
+  .ab-story { padding-top: 32px; }
+  .ab-story__media { aspect-ratio: 4 / 3; }
+  .ab-story__copy p + p { margin-top: 12px; }
+  .ab-story__copy h2 + p, .ab-story__copy .h2 + p { margin-top: 14px; }
+}
