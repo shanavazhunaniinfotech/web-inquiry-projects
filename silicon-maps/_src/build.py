@@ -234,7 +234,11 @@ home = dict(
             dict(name='Silicon Valley mouse pad', k='Gift', price=16, img='p-silicon-valley.jpg', url='../silicon-valley/#buy')],
   promo=PROMO, wide=['p-silicon-world.jpg', 'p-global-bio.jpg'],
 )
-home['js'] = json.dumps(dict(dir=sorted(ALL.values(), key=lambda c: (c['l'] is None, c['n'].lower()))), ensure_ascii=False).replace('</', '<\\/')
+SIZES = {'Silicon Valley': '24″ × 36″', 'Silicon Desert': '20″ × 29″'}
+home['js'] = json.dumps(dict(dir=sorted(ALL.values(), key=lambda c: (c['l'] is None, c['n'].lower())),
+    maps=[dict(n=m['name'], c=m['cat'], a=m['area'], img=m['img'], u=m['url'], size=SIZES.get(m['name'], '')) for m in home['regions']]), ensure_ascii=False).replace('</', '<\\/')
 os.makedirs(os.path.join(ROOT, 'home'), exist_ok=True)
 open(os.path.join(ROOT, 'home', 'index.html'), 'w').write(env.get_template('home.html.j2').render(**home))
-print('built home', len(ALL), 'companies in search')
+os.makedirs(os.path.join(ROOT, 'promotional-products'), exist_ok=True)
+open(os.path.join(ROOT, 'promotional-products', 'index.html'), 'w').write(env.get_template('promo.html.j2').render(**home))
+print('built home + promotional-products,', len(ALL), 'companies in search')

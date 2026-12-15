@@ -1,0 +1,51 @@
+{% extends "base.html.j2" %}
+{% block title %}Promotional Products | Silicon Maps{% endblock %}
+{% block bodyclass %} page-promo{% endblock %}
+{% block footnote %}Promotional Products{% endblock %}
+{% block main %}
+    <section class="hero phero" id="top" aria-labelledby="hero-title">
+      <div class="hero__sky" aria-hidden="true"></div>
+      <div class="wrap">
+        <p class="kicker"><span class="mono">Silicon Maps</span><span class="kicker__sep"></span>Promotional Products</p>
+        <h1 class="hero__title" id="hero-title">Promotional products <em>people keep.</em></h1>
+        <p class="hero__sub">Custom branded products for trade shows, onboarding kits, customer gifts and events. Tell us what you need and we will send ideas and pricing.</p>
+        <a class="btn btn--cta btn--lg" href="#promoForm">Request a quote</a>
+      </div>
+    </section>
+    <!-- PROMOTIONAL PRODUCTS -->
+    <section class="promo promo--page" id="promo" aria-labelledby="promo-title">
+      <div class="wrap">
+        <div class="head head--split">
+          <div>
+            <p class="eyebrow">Promotional Products</p>
+            <h2 class="h2" id="promo-title">Branded products for <em>tech and biotech teams.</em></h2>
+          </div>
+          <p class="lead">Besides our maps, we supply custom promotional products for trade shows, onboarding kits, customer gifts and events. New products picked for the high-tech and biotech industries are coming in early 2027.</p>
+        </div>
+        <div class="promo__grid">
+          <ul class="pcats">
+            {% for c in promo %}
+            <li class="pcat"><span class="pcat__ic" aria-hidden="true">{{ c.icon | safe }}</span><b>{{ c.name }}</b><p>{{ c.text }}</p><button type="button" class="pcat__go" data-promo="{{ c.name }}">Ask about {{ c.short }} →</button></li>
+            {% endfor %}
+          </ul>
+          <form class="form promo__form" id="promoForm" novalidate>
+            <b class="promo__fh">Request a quote</b>
+            <div class="form__row">
+              <label>Full name<input name="name" required autocomplete="name"></label>
+              <label>Work email<input name="email" type="email" required autocomplete="email"></label>
+            </div>
+            <label>Company<input name="company" required autocomplete="organization"></label>
+            <div class="form__row">
+              <label>Product type<select name="category" id="promoCat">{% for c in promo %}<option>{{ c.name }}</option>{% endfor %}<option>Not sure yet</option></select></label>
+              <label>Quantity<input name="qty" inputmode="numeric" placeholder="e.g. 250"></label>
+            </div>
+            <label>What do you need it for?<textarea name="msg" rows="3" placeholder="Event, date, colors, logo…"></textarea></label>
+            <button class="btn btn--cta btn--lg btn--block" type="submit">Send request</button>
+            <p class="form__fine">We reply within 1 business day.</p>
+            <div class="form__ok" hidden><span class="okc">✓</span><b>Thank you, your request is on its way.</b><p>We'll get back to you within 1 business day with ideas and pricing.</p></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+{% endblock %}

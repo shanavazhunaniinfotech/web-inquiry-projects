@@ -1,56 +1,5 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Silicon Maps | Industry Maps &amp; Calendars of the World's Technology Regions</title>
-  <meta name="description" content="Illustrated industry maps and calendars of the world's high-tech and life-science regions. Explore the maps, find companies in the directory, feature your company, or buy a poster.">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0b1f33">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..700&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="../images/sv27-900.jpg">
-  <link rel="stylesheet" href="../region/region.css">
-  <link rel="stylesheet" href="home.css">
-</head>
-<body class="home">
-  <a class="skip" href="#main">Skip to content</a>
-
-  <div class="ann" role="region" aria-label="Edition news">
-    <span class="ann__dot" aria-hidden="true"></span>
-    <p><b>The 2027 maps are out now.</b> <span class="hide-sm">Reservations for the 2028 editions are open.</span></p>
-    <a href="#feature">Join a map →</a>
-  </div>
-
-  <header class="nav" id="nav">
-    <div class="nav__in">
-      <a href="#top" class="nav__brand" aria-label="Silicon Maps, back to top">
-        <img src="../images/logo-light.png" class="nav__logo nav__logo--light" alt="Silicon Maps" width="250" height="48">
-        <img src="../images/logo-dark.png" class="nav__logo nav__logo--dark" alt="" width="250" height="48">
-      </a>
-      <nav class="nav__links" aria-label="Main">
-        <a href="#maps">Maps</a>
-        <a href="#directory">Directory</a>
-        <a href="#feature">Feature your company</a>
-        <a href="#store">Store</a>
-        <a href="#promo">Promotional Products</a>
-        <a href="#about">About</a>
-      </nav>
-      <div class="nav__right">
-        <a class="nav__li" href="{{ linkedin }}" target="_blank" rel="noopener" aria-label="Follow Silicon Maps on LinkedIn"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.3 21 14.7V21h-4v-5.6c0-1.34-.03-3.06-1.86-3.06-1.87 0-2.15 1.46-2.15 2.96V21H9z"/></svg></a>
-        <a class="btn btn--cta btn--sm" href="#contact" data-interest="Schedule a call">Schedule a call</a>
-        <button class="nav__burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i></button>
-      </div>
-    </div>
-  </header>
-  <div class="sheet" id="sheet" aria-hidden="true">
-    <a href="#maps">Maps</a><a href="#directory">Company directory</a><a href="#feature">Feature your company</a><a href="#store">Store</a><a href="#promo">Promotional Products</a><a href="#about">About</a><a href="#contact">Contact</a>
-    <a class="btn btn--cta btn--lg btn--block" href="#contact" data-interest="Schedule a call">Schedule a call</a>
-    <a href="{{ linkedin }}" target="_blank" rel="noopener" class="sheet__tel">Follow us on LinkedIn ↗</a>
-  </div>
-
-  <main id="main">
+{% extends "base.html.j2" %}
+{% block main %}
     <!-- HERO -->
     <section class="hero hhero" id="top" aria-labelledby="hero-title">
       <div class="hero__sky" aria-hidden="true"></div>
@@ -62,7 +11,7 @@
           <div class="paths">
             <a class="path" href="#maps"><span class="path__n">01</span><b>Explore the maps</b><span>{{ regions|length }} regional maps, high tech and bioscience</span><i aria-hidden="true">→</i></a>
             <a class="path path--main" href="#feature"><span class="path__n">02</span><b>Feature your company</b><span>Your logo on a 2028 map, from $1,995/yr</span><i aria-hidden="true">→</i></a>
-            <a class="path" href="#store"><span class="path__n">03</span><b>Buy a poster</b><span>Posters with a 12-month calendar, $25</span><i aria-hidden="true">→</i></a>
+            <a class="path" href="#maps" data-buy-path><span class="path__n">03</span><b>Buy a poster</b><span>Pick a map · poster with 12-month calendar, $25</span><i aria-hidden="true">→</i></a>
           </div>
         </div>
         <div class="hhero__art" aria-hidden="true">
@@ -82,6 +31,7 @@
       </div>
     </section>
 
+
     <!-- 01 MAPS -->
     <section class="hmaps" id="maps" aria-labelledby="maps-title">
       <div class="wrap">
@@ -90,32 +40,36 @@
             <p class="eyebrow">01 · Explore the maps</p>
             <h2 class="h2" id="maps-title">Choose a region.</h2>
           </div>
-          <p class="lead">Each map has its own page with the interactive map, the company directory, packages for the 2028 edition, and the poster.</p>
+          <p class="lead">Pick a map to see the poster. Each map has its own page with the interactive map, the company directory and the 2028 packages.</p>
         </div>
-        <div class="mtabs" role="group" aria-label="Filter maps">
-          <button type="button" class="is-on" data-cat="">All maps</button>
-          <button type="button" data-cat="tech">High Tech</button>
-          <button type="button" data-cat="bio">Bioscience</button>
+        <div class="picker">
+          <div class="picker__list">
+            {% for g in [('tech', 'High Tech maps'), ('bio', 'Bioscience maps')] %}
+            <div class="picker__grp">
+              <h3 class="picker__h">{{ g[1] }}</h3>
+              <ul>
+                {% for m in regions if m.cat == g[0] %}
+                <li><button type="button" class="pk-item{% if loop.first and g[0] == 'tech' %} is-on{% endif %}" data-i="{{ regions.index(m) }}" aria-pressed="{{ 'true' if loop.first and g[0] == 'tech' else 'false' }}"><b>{{ m.name }}</b><small>{{ m.area }}</small>{% if m.url %}<i class="pk-live">Live</i>{% endif %}</button></li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="picker__view" id="pkView" aria-live="polite">
+            <div class="pv__stage"><img id="pvImg" src="../images/{{ regions[0].img }}" alt="{{ regions[0].name }} Map &amp; Calendar poster" width="345" height="495"></div>
+            <div class="pv__info">
+              <span class="pv__k" id="pvK">High Tech · {{ regions[0].area }}</span>
+              <h3 class="pv__name" id="pvName">{{ regions[0].name }}</h3>
+              <p class="pv__meta" id="pvMeta"></p>
+              <div class="pv__acts" id="pvActs"></div>
+            </div>
+          </div>
         </div>
-        <ul class="mgrid" id="mGrid">
-          {% for m in regions %}
-          <li class="mcard{% if m.url %} mcard--live{% endif %}" data-cat="{{ m.cat }}">
-            {% if m.url %}<a href="{{ m.url }}" class="mcard__a">{% else %}<div class="mcard__a">{% endif %}
-              <span class="mcard__img{% if m.img in wide %} mcard__img--wide{% endif %}"><img src="../images/{{ m.img }}" alt="{% if m.img != 'poster-soon.svg' %}{{ m.name }} Map &amp; Calendar poster{% endif %}" loading="lazy" width="345" height="495"></span>
-              <span class="mcard__b">
-                <span class="mcard__k">{{ 'Bioscience' if m.cat == 'bio' else 'High Tech' }} · {{ m.area }}</span>
-                <b>{{ m.name }}</b>
-                {% if m.url %}<span class="mcard__go">Open the map →</span>{% else %}<span class="mcard__soon">Page coming in the roll-out</span>{% endif %}
-              </span>
-            {% if m.url %}</a>{% else %}</div>{% endif %}
-          </li>
-          {% endfor %}
-        </ul>
       </div>
     </section>
 
     <!-- GLOBAL EXPOSURE -->
-    <section class="reach" aria-labelledby="reach-title">
+    <section class="reach reach--compact" aria-labelledby="reach-title">
       <div class="wrap">
         <div class="head head--split">
           <div>
@@ -133,6 +87,7 @@
         </div>
       </div>
     </section>
+
 
     <!-- DIRECTORY -->
     <section class="hdir" id="directory" aria-labelledby="dir-title">
@@ -155,6 +110,7 @@
         </div>
       </div>
     </section>
+
 
     <!-- 02 FEATURE -->
     <section class="hfeat" id="feature" aria-labelledby="feature-title">
@@ -179,141 +135,6 @@
       </div>
     </section>
 
-    <!-- SEMICON WEST -->
-    <section class="semi" id="semicon" aria-labelledby="semi-title">
-      <div class="wrap semi__grid">
-        <figure class="semi__photo">
-          <img src="../images/r/semiconwest2016-siliconvalley.jpg" alt="Silicon Maps booth at SEMICON West, with visitors studying the maps" loading="lazy">
-          <figcaption>Silicon Maps at SEMICON West · <span>booth backdrop photo to be supplied</span></figcaption>
-        </figure>
-        <div>
-          <img class="semi__logo" src="../images/d-semicon.png" alt="SEMICON West" width="64" height="64" loading="lazy">
-          <h2 class="h2 h2--light" id="semi-title">Seen at SEMICON West.</h2>
-          <p class="lead lead--light">Every year our illuminated booth backdrop features the maps at SEMICON West, North America's largest semiconductor show, and we hand maps directly to industry professionals.</p>
-          <div class="semi__ctas">
-            <a href="#contact" class="btn btn--cta btn--lg" data-interest="SEMICON West Sponsor">Ask about the $4,995 sponsorship</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TESTIMONIALS -->
-    <section class="voices" aria-labelledby="voices-title">
-      <div class="wrap">
-        <p class="eyebrow" id="voices-title">What participants say</p>
-        <div class="voices__grid">
-          <figure class="vq vq--lead"><blockquote>{{ quotes[0].q | safe }}</blockquote><figcaption><b>{{ quotes[0].who }}</b><span>{{ quotes[0].org }}</span></figcaption></figure>
-          <div class="voices__side">{% for q in quotes[1:] %}<figure class="vq"><blockquote>{{ q.q | safe }}</blockquote><figcaption><b>{{ q.who }}</b><span>{{ q.org }}</span></figcaption></figure>{% endfor %}</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03 STORE -->
-    <section class="hstore" id="store" aria-labelledby="store-title">
-      <div class="wrap">
-        <div class="head head--split">
-          <div>
-            <p class="eyebrow">03 · Buy a poster</p>
-            <h2 class="h2" id="store-title">Hang a map on your wall.</h2>
-          </div>
-          <p class="lead">Every regional poster comes with a 12-month calendar. A favorite for offices, lobbies, classrooms and gifts.</p>
-        </div>
-        <div class="pgrid">
-          {% for p in products %}
-          <article class="pcard">
-            <a class="pcard__img" href="{{ p.url }}"><img src="../images/{{ p.img }}" alt="{{ p.name }}" loading="lazy"></a>
-            <div class="pcard__b">
-              <span class="mono">{{ p.k }}</span>
-              <h3><a href="{{ p.url }}">{{ p.name }}</a></h3>
-              <div class="pcard__row"><b>${{ p.price }}</b><button class="btn btn--ink btn--sm" type="button" data-buy="{{ p.name }}">Add to cart</button></div>
-            </div>
-          </article>
-          {% endfor %}
-        </div>
-      </div>
-    </section>
-
-    <!-- PROMOTIONAL PRODUCTS -->
-    <section class="promo" id="promo" aria-labelledby="promo-title">
-      <div class="wrap">
-        <div class="head head--split">
-          <div>
-            <p class="eyebrow">Promotional Products</p>
-            <h2 class="h2" id="promo-title">Branded products for <em>tech and biotech teams.</em></h2>
-          </div>
-          <p class="lead">Besides our maps, we supply custom promotional products for trade shows, onboarding kits, customer gifts and events. New products picked for the high-tech and biotech industries are coming in early 2027.</p>
-        </div>
-        <div class="promo__grid">
-          <ul class="pcats">
-            {% for c in promo %}
-            <li class="pcat"><span class="pcat__ic" aria-hidden="true">{{ c.icon | safe }}</span><b>{{ c.name }}</b><p>{{ c.text }}</p><button type="button" class="pcat__go" data-promo="{{ c.name }}">Ask about {{ c.short }} →</button></li>
-            {% endfor %}
-          </ul>
-          <form class="form promo__form" id="promoForm" novalidate>
-            <b class="promo__fh">Request a quote</b>
-            <div class="form__row">
-              <label>Full name<input name="name" required autocomplete="name"></label>
-              <label>Work email<input name="email" type="email" required autocomplete="email"></label>
-            </div>
-            <label>Company<input name="company" required autocomplete="organization"></label>
-            <div class="form__row">
-              <label>Product type<select name="category" id="promoCat">{% for c in promo %}<option>{{ c.name }}</option>{% endfor %}<option>Not sure yet</option></select></label>
-              <label>Quantity<input name="qty" inputmode="numeric" placeholder="e.g. 250"></label>
-            </div>
-            <label>What do you need it for?<textarea name="msg" rows="3" placeholder="Event, date, colors, logo…"></textarea></label>
-            <button class="btn btn--cta btn--lg btn--block" type="submit">Send request</button>
-            <p class="form__fine">We reply within 1 business day.</p>
-            <div class="form__ok" hidden><span class="okc">✓</span><b>Thank you, your request is on its way.</b><p>We'll get back to you within 1 business day with ideas and pricing.</p></div>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- TECH PULSE -->
-    <section class="pulse" id="learn" aria-labelledby="pulse-title">
-      <div class="wrap">
-        <div class="head head--split">
-          <div>
-            <p class="eyebrow">Tech Pulse</p>
-            <h2 class="h2" id="pulse-title">Learn about the regions on our maps.</h2>
-          </div>
-          <p class="lead">Educational articles about regional industries, technologies and companies, plus news from the companies on the maps. <span class="soon">Sample topics · final content from Silicon Maps</span></p>
-        </div>
-        <div class="learn learn--3">
-          {% for l in learn %}<article class="lcard"><span class="lcard__k">{{ l[0] }}</span><h3>{{ l[1] }}</h3><p>{{ l[2] }}</p><a class="lcard__go" href="{{ l[3] }}">Read on the {{ l[4] }} page →</a></article>{% endfor %}
-        </div>
-      </div>
-    </section>
-
-    <!-- ABOUT -->
-    <section class="habout" id="about" aria-labelledby="about-title">
-      <div class="wrap habout__grid">
-        <figure class="habout__img"><img src="../images/d-sjc-airport.jpg" alt="The Silicon Valley map on a large backlit display at San José International Airport" loading="lazy"><figcaption>The Silicon Valley map at San José International Airport</figcaption></figure>
-        <div>
-          <p class="eyebrow">About Silicon Maps</p>
-          <h2 class="h2" id="about-title">Putting businesses on the map <em>since 1989.</em></h2>
-          <p class="lead">Silicon Maps, Inc. in Walnut Creek, California, publishes illustrated industry maps of the world's high-tech and life-science regions. Each map shows where a region's companies are, from start-ups to Fortune 100 multinationals, universities and organizations.</p>
-          <p class="lead">Companies use the maps for branding, as gifts for customers and staff, at trade shows and in recruiting. Visitors use them to discover the companies in a region.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="faq" aria-labelledby="faq-title">
-      <div class="wrap faq__grid">
-        <div>
-          <p class="eyebrow">Questions</p>
-          <h2 class="h2" id="faq-title">Good to know.</h2>
-        </div>
-        <div class="acc">
-          <details open><summary>How does a company get on a map?</summary><div class="acc__body"><p>Choose a regional map and a package, starting at $1,995 a year. We place your logo at your real location on the printed and interactive map, and our art team sends you a proof to approve.</p></div></details>
-          <details><summary>When are the posters delivered?</summary><div class="acc__body"><p>Calendars are delivered in November, in time to hand them out as year-end gifts.</p></div></details>
-          <details><summary>Is the company directory free?</summary><div class="acc__body"><p>Yes. Every company gets a free basic listing with its name and basic information. Companies on the map also get their logo, and Expanded Profiles add products, capabilities, photos, video and links.</p></div></details>
-          <details><summary>Can I appear on more than one map?</summary><div class="acc__body"><p>Yes. We offer discounts for multiple logos and for appearing on more than one regional map. Pricing depends on quantity.</p></div></details>
-          <details><summary>Can I buy posters in bulk?</summary><div class="acc__body"><p>Yes. For a class, office or trade show, ask us for bulk pricing using the contact form below.</p></div></details>
-        </div>
-      </div>
-    </section>
 
     <!-- CONTACT -->
     <section class="final" id="contact" aria-labelledby="final-title">
@@ -341,26 +162,5 @@
         </form>
       </div>
     </section>
-  </main>
-
-  <footer class="foot">
-    <div class="wrap foot__grid foot__grid--home">
-      <div class="foot__brand">
-        <img src="../images/logo-light.png" alt="Silicon Maps, We Put Your Business on the Map!" width="250" height="48" loading="lazy">
-        <p>Publisher of iconic industry maps and calendars of the world's high-tech and life-science regions since 1989.</p>
-        <a class="foot__li" href="{{ linkedin }}" target="_blank" rel="noopener">Follow Silicon Maps on LinkedIn ↗</a>
-      </div>
-      <div><h4>High Tech maps</h4>{% for m in regions if m.cat == 'tech' %}{% if m.url %}<a href="{{ m.url }}">{{ m.name }}</a>{% else %}<span>{{ m.name }}</span>{% endif %}{% endfor %}</div>
-      <div><h4>Bioscience maps</h4>{% for m in regions if m.cat == 'bio' %}<span>{{ m.name }}</span>{% endfor %}</div>
-      <div><h4>Silicon Maps</h4><a href="#directory">Company directory</a><a href="#store">Store</a><a href="#promo">Promotional Products</a><a href="#about">About</a><a href="#contact">Contact</a></div>
-      <div><h4>Contact</h4><a href="tel:+19253141130">925-314-1130, ext. 11</a><a href="mailto:sales@siliconmaps.com">sales@siliconmaps.com</a><span>2950 Buskirk Ave, Suite 300</span><span>Walnut Creek, CA 94597</span></div>
-    </div>
-    <div class="wrap foot__bar"><span>© 2026 Silicon Maps, Inc.</span><span>Home page · design concept</span><a href="../region-strategy/">Design notes →</a></div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>window.HOME = {{ js | safe }};</script>
-  <script src="home.js"></script>
-</body>
-</html>
+{% endblock %}
+{% block data %}<script>window.HOME = {{ js | safe }};</script>{% endblock %}
