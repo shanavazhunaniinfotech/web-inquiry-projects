@@ -369,7 +369,8 @@
   // a dispute raised from a collaboration page (brand or creator dashboard) in this browser
   const CD = LS.get('st-collab-dispute', null);
   if (CD && CD.id) DISPUTES.unshift({ id: CD.id, bid: 'b1', cid: 'c1', kid: 'k1', reason: CD.reason, amt: 150, at: 'Today', st: CD.st || 'New', as: CD.as || '', collab: true, thread: CD.thread || [], props: CD.props || [] });
-  const syncCD = d => { if (!d.collab) return; const r = LS.get('st-collab-dispute', null); if (r) LS.set('st-collab-dispute', Object.assign(r, { st: d.st, as: d.as, props: d.props, thread: d.thread })); };
+  LS.get('st-list-disputes', []).forEach(x => DISPUTES.unshift({ id: x.id, bid: 'b1', cid: (CREATORS.find(c => c.n === x.with) || CREATORS.find(c => x.with && c.n.split(' ')[0] === x.with.split(' ')[0]) || { id: 'c1' }).id, kid: (CAMPS.find(k => k.t === x.camp) || { id: 'k1' }).id, reason: x.reason, amt: 150, at: x.at, st: x.st, as: x.as || '', listd: true, thread: x.thread || [], props: x.props || [] }));
+  const syncCD = d => { if (d.listd) { const l = LS.get('st-list-disputes', []), r = l.find(x => x.id === d.id); if (r) { Object.assign(r, { st: d.st, as: d.as, props: d.props, thread: d.thread }); LS.set('st-list-disputes', l); } return; } if (!d.collab) return; const r = LS.get('st-collab-dispute', null); if (r) LS.set('st-collab-dispute', Object.assign(r, { st: d.st, as: d.as, props: d.props, thread: d.thread })); };
   PAYOUTS.unshift(...LS.get('st-adm-dpay', []));
 
   /* ================= Pop-out (modal) ================= */

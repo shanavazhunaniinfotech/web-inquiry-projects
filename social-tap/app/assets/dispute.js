@@ -146,4 +146,6 @@
   document.addEventListener('click', function (e) { var a = e.target.closest('a.is-locked'); if (a) { e.preventDefault(); toast('Messages with ' + THEM + ' are locked while the dispute is open. Message Social Tap instead.'); } }, true);
   window.addEventListener('storage', function (e) { if (e.key === DKEY || e.key === MKEY) paint(); });
   paint();
+  // arrived from "Raise dispute" on a campaign list
+  if (/[?&]dispute=1/.test(location.search)) setTimeout(function () { if (D()) { panel.scrollIntoView({ block: 'center' }); } else if (n() >= 2) btn.click(); else { btn.scrollIntoView({ block: 'center' }); toast('Send ' + THEM + ' a couple of messages first. You can raise a dispute once you\'ve each sent 2.'); } }, 300);
 })();

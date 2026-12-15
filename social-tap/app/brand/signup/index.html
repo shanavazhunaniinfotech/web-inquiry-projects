@@ -222,6 +222,36 @@
     .bs-prof-stats b { display: flex; justify-content: center; gap: 6px; font-family: var(--f-display); font-size: 18px; color: var(--ink); }
     .bs-prof-stats small { color: var(--muted); font-size: 12px; }
     .bs-prof-act { justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .bs-fc-opts .opt { padding: 20px; }
+    .bs-fc-opts .opt > i { font-size: 28px; color: var(--pink); }
+    .bs-fc-opts .opt b { font-size: 17px; margin-top: 4px; }
+    .bs-fc-opts .opt small { color: var(--muted); font-size: 13px; }
+    .bs-fc-bc { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); cursor: pointer; }
+    .bs-fc-bc input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--pink); flex: none; }
+    .bs-fc-bc b { display: flex; gap: 6px; align-items: center; font-size: 15px; }
+    .bs-fc-bc small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .bs-score { margin-left: 6px; }
+    .list > .li.bs-match { cursor: pointer; }
+    .list > .li.bs-match:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; border-radius: 12px; }
+    .bs-prof-full { width: min(920px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
+    .bs-prof-full .bs-prof-cover { height: 150px; border-radius: 16px; overflow: hidden; margin-bottom: -46px; }
+    .bs-prof-full .bs-prof-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .bs-prof-full .bs-prof-top { padding-left: 16px; align-items: flex-end; }
+    .bs-prof-full .bs-prof-top .av { border: 4px solid #fff; width: 96px; height: 96px; }
+    .bs-pf-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; margin-top: 18px; }
+    .bs-pf-grid h3 { font-size: 15px; margin: 0 0 8px; }
+    .bs-pf-grid h3.mt-16 { margin-top: 18px; }
+    .bs-pf-work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .bs-pf-work img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; }
+    .bs-pf-list { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+    .bs-pf-list > div { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; background: var(--bg); border-radius: 12px; }
+    .bs-pf-list small { color: var(--muted); }
+    .bs-pf-why { background: var(--pink-50); border-radius: 14px; padding: 12px 14px; font-size: 14px; margin-top: 16px; }
+    .bs-pf-q { font-size: 14px; font-style: italic; margin: 0; }
+    .bs-opp .bs-oc { background: rgba(255,255,255,.08); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .bs-opp .bs-oc b { color: #fff; font-size: 17px; }
+    .bs-opp .bs-oc span { color: rgba(255,255,255,.75); font-size: 13.5px; }
+    @media (max-width: 760px) { .bs-pf-grid { grid-template-columns: minmax(0, 1fr); } .bs-prof-full .bs-prof-top { flex-direction: column; align-items: flex-start; } }
     @media (max-width: 1280px) { .bs-ctypes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 1100px) {
       .bs-acc { grid-template-columns: minmax(0, 1fr); }
@@ -262,14 +292,15 @@
 
 <div class="flow" data-flow="Step">
   <nav class="steps" aria-label="Sign-up steps">
-    <div class="steps-title"><b>Set up your brand</b><small>Seven quick steps. AI does the heavy lifting.</small></div>
+    <div class="steps-title"><b>Set up your brand</b><small>Eight quick steps. AI does the heavy lifting.</small></div>
     <a href="#step-1" data-goto="1"><span class="n">1</span><span class="t">Your account</span></a>
     <a href="#step-2" data-goto="2"><span class="n">2</span><span class="t">Discover your brand</span></a>
     <a href="#step-3" data-goto="3"><span class="n">3</span><span class="t">Review your profile</span></a>
     <a href="#step-4" data-goto="4"><span class="n">4</span><span class="t">Who to reach</span></a>
     <a href="#step-5" data-goto="5"><span class="n">5</span><span class="t">Your goals</span></a>
     <a href="#step-6" data-goto="6"><span class="n">6</span><span class="t">Content</span></a>
-    <a href="#step-7" data-goto="7"><span class="n">7</span><span class="t">Ready to connect</span></a>
+    <a href="#step-7" data-goto="7"><span class="n">7</span><span class="t">First campaign</span></a>
+    <a href="#step-8" data-goto="8"><span class="n">8</span><span class="t">Ready to connect</span></a>
   </nav>
 
   <div>
@@ -573,65 +604,85 @@
 
     <!-- ============ 7 ============ -->
     <section class="step-pane" data-step="7">
-      <div class="step-head"><div class="bs-done"><i class="ph-bold ph-check"></i></div><span class="label-tag pink">Step 7 · All set</span><h1 class="mt-8">You're ready <span class="pk">to connect!</span></h1><p>Your brand profile is saved and we've found people who match your goals.</p></div>
+      <div class="step-head"><span class="label-tag pink">Step 7 · First campaign</span><h1>Create your first <span class="pk">campaign?</span></h1><p>Start one now and we'll match creators to it. Or skip, and we'll still show you creators who suit your brand.</p></div>
+      <div class="grid g-2 bs-fc-opts" data-single id="bs-fc-choice" role="radiogroup" aria-label="Create your first campaign?">
+        <div class="opt is-on" data-fc="create" role="radio" aria-checked="true" tabindex="0"><i class="ph-duotone ph-megaphone"></i><b>Create a campaign</b><small>Takes a minute. AI fills it in from your profile.</small></div>
+        <div class="opt" data-fc="skip" role="radio" aria-checked="false" tabindex="0"><i class="ph-duotone ph-clock-countdown"></i><b>Skip for now</b><small>Create one any time from Campaigns.</small></div>
+      </div>
+      <div class="card mt-16" id="bs-fc-form">
+        <div class="card-head"><div><h2><i class="ph-duotone ph-megaphone-simple"></i>Your first campaign</h2><p>Keep it simple. You can add more detail later.</p></div><button type="button" class="btn btn-soft btn-sm" id="bs-fc-ai"><i class="ph-bold ph-sparkle"></i>Fill it in with AI</button></div>
+        <div class="grid g-2" style="gap:14px">
+          <div class="field span-2" style="grid-column:1/-1"><label for="bs-fc-name">Campaign name</label><input id="bs-fc-name" class="input" maxlength="60" placeholder="e.g. Winter Warmers Week"></div>
+          <div class="field" style="grid-column:1/-1"><label for="bs-fc-desc">What's it about?</label><textarea id="bs-fc-desc" class="textarea" maxlength="500" placeholder="What should people try, and why should creators get involved?"></textarea></div>
+          <div class="field"><label for="bs-fc-del">What you'd like</label><select id="bs-fc-del" class="select"><option>1 Instagram Reel</option><option selected>1 Reel + 3 Stories</option><option>3 Instagram Stories</option><option>1 TikTok video</option><option>Photo set (5 photos)</option></select></div>
+          <div class="field"><label for="bs-fc-per">Pay per creator</label><div class="input-ic"><i class="ph-bold ph-currency-gbp"></i><input id="bs-fc-per" class="input" inputmode="numeric" placeholder="60"></div><span class="hint">Most local campaigns pay £40–£150.</span></div>
+        </div>
+        <label class="bs-fc-bc mt-16"><input type="checkbox" id="bs-fc-bc"><span><b><i class="ph-bold ph-broadcast"></i> Broadcast this campaign</b><small>Every creator on Social Tap can see it and apply, not just the ones you invite. We check it before it goes out.</small></span></label>
+        <div class="cc-block mt-16" id="bs-fc-block" role="alert" hidden></div>
+      </div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" id="bs-fc-next" data-next><span>Create campaign and continue</span> <i class="ph-bold ph-arrow-right"></i></button></div>
+    </section>
+
+    <section class="step-pane" data-step="8">
+      <div class="step-head"><div class="bs-done"><i class="ph-bold ph-check"></i></div><span class="label-tag pink">Step 8 · All set</span><h1 class="mt-8">You're ready <span class="pk">to connect!</span></h1><p>Your brand profile is saved and we've found people who match your goals.</p></div>
       <div class="grid g-main">
         <div class="card">
-          <div class="card-head"><div><h2><i class="ph-duotone ph-users-three"></i>Your top matches</h2><p>Real people near Manchester who fit your audience. Scroll to see more.</p></div><a class="link" href="../people/">Browse all <i class="ph-bold ph-arrow-right"></i></a></div>
+          <div class="card-head"><div><h2><i class="ph-duotone ph-users-three"></i>Your top matches</h2><p id="bs-mt-sub">Real people near Manchester who fit your audience. Scroll to see more.</p></div><a class="link" href="../people/">Browse all <i class="ph-bold ph-arrow-right"></i></a></div>
           <div class="list bs-matches" id="bs-matches" tabindex="0" aria-label="Your top matches (scroll for more)">
             <div class="li bs-match" data-p="sarah" data-name="Sarah M." data-img="ds-sarah" data-line="Local lifestyle &amp; family content" data-city="Manchester" data-rate="4.8" data-reach="12.4k" data-soc="ig tt yt" data-tags="Families,Food,Local events" data-bio="Mum of two sharing honest family days out, cafés and weekend plans around Manchester.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-sarah.jpg" alt=""><div><b>Sarah M. <i class="ph-fill ph-seal-check"></i></b><small>Local lifestyle &amp; family content</small><small><i class="ph-fill ph-map-pin pk"></i> Manchester · 4.8 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-tiktok-logo c-tt"></i><i class="ph-fill ph-youtube-logo c-yt"></i></div><b>12.4k</b><small>total reach</small></div>
-              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Sarah M."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Sarah M."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-paper-plane-tilt"></i><span>Send Enquiry</span></button></div>
             </div>
             <div class="li bs-match" data-p="james" data-name="James R." data-img="ds-james-r" data-line="Food, coffee &amp; local business" data-city="Manchester" data-rate="4.9" data-reach="8.7k" data-soc="ig tt" data-tags="Coffee,Food,Small business" data-bio="Coffee lover reviewing independent cafés and the people behind them.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-james-r.jpg" alt=""><div><b>James R. <i class="ph-fill ph-seal-check"></i></b><small>Food, coffee &amp; local business</small><small><i class="ph-fill ph-map-pin pk"></i> Manchester · 4.9 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-tiktok-logo c-tt"></i></div><b>8.7k</b><small>total reach</small></div>
-              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to James R."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to James R."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-paper-plane-tilt"></i><span>Send Enquiry</span></button></div>
             </div>
             <div class="li bs-match" data-p="aisha" data-name="Aisha K." data-img="ds-aisha" data-line="Community events &amp; lifestyle" data-city="Manchester" data-rate="4.9" data-reach="15.2k" data-soc="ig fb tt" data-tags="Events,Lifestyle,Community" data-bio="Covers Manchester community events, markets and new openings every week.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-aisha.jpg" alt=""><div><b>Aisha K. <i class="ph-fill ph-seal-check"></i></b><small>Community events &amp; lifestyle</small><small><i class="ph-fill ph-map-pin pk"></i> Manchester · 4.9 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-facebook-logo c-fb"></i><i class="ph-fill ph-tiktok-logo c-tt"></i></div><b>15.2k</b><small>total reach</small></div>
-              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Aisha K."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Aisha K."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-paper-plane-tilt"></i><span>Send Enquiry</span></button></div>
             </div>
             <div class="li bs-match" data-p="chloe" data-name="Chloe B." data-img="ds-chloe" data-line="Latte art &amp; café culture" data-city="Salford" data-rate="4.8" data-reach="9.6k" data-soc="ig tt" data-tags="Coffee,Photography" data-bio="Barista-turned-creator filming latte art and cosy café spots.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-chloe.jpg" alt=""><div><b>Chloe B. <i class="ph-fill ph-seal-check"></i></b><small>Latte art &amp; café culture</small><small><i class="ph-fill ph-map-pin pk"></i> Salford · 4.8 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-tiktok-logo c-tt"></i></div><b>9.6k</b><small>total reach</small></div>
-              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Chloe B."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Chloe B."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-paper-plane-tilt"></i><span>Send Enquiry</span></button></div>
             </div>
             <div class="li bs-match" data-p="daniel" data-name="Daniel F." data-img="ds-daniel" data-line="Students &amp; city life" data-city="Manchester" data-rate="4.7" data-reach="5.4k" data-soc="ig tt" data-tags="Students,Budget eats" data-bio="Uni student sharing the best-value food and study spots in the city.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-daniel.jpg" alt=""><div><b>Daniel F. <i class="ph-fill ph-seal-check"></i></b><small>Students &amp; city life</small><small><i class="ph-fill ph-map-pin pk"></i> Manchester · 4.7 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-tiktok-logo c-tt"></i></div><b>5.4k</b><small>total reach</small></div>
-              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Daniel F."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Daniel F."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-paper-plane-tilt"></i><span>Send Enquiry</span></button></div>
             </div>
             <div class="li bs-match" data-p="matt" data-name="Matt T." data-img="ds-matt" data-line="Brunch &amp; foodie reels" data-city="Stockport" data-rate="4.8" data-reach="11.1k" data-soc="ig yt" data-tags="Brunch,Food reviews" data-bio="Weekend brunch hunter with quick, punchy food reels.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-matt.jpg" alt=""><div><b>Matt T. <i class="ph-fill ph-seal-check"></i></b><small>Brunch &amp; foodie reels</small><small><i class="ph-fill ph-map-pin pk"></i> Stockport · 4.8 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-youtube-logo c-yt"></i></div><b>11.1k</b><small>total reach</small></div>
-              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Matt T."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Matt T."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-paper-plane-tilt"></i><span>Send Enquiry</span></button></div>
             </div>
             <div class="li bs-match" data-p="amy" data-name="Amy R." data-img="ds-amy" data-line="Baking &amp; home lifestyle" data-city="Didsbury" data-rate="4.9" data-reach="11.3k" data-soc="ig pin" data-tags="Baking,Lifestyle" data-bio="Home baker and lifestyle creator who loves a good pastry.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-amy.jpg" alt=""><div><b>Amy R. <i class="ph-fill ph-seal-check"></i></b><small>Baking &amp; home lifestyle</small><small><i class="ph-fill ph-map-pin pk"></i> Didsbury · 4.9 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-pinterest-logo c-pin"></i></div><b>11.3k</b><small>total reach</small></div>
-              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Amy R."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Amy R."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-paper-plane-tilt"></i><span>Send Enquiry</span></button></div>
             </div>
             <div class="li bs-match" data-p="jamest" data-name="James T." data-img="ds-james-t" data-line="Short coffee films" data-city="Salford" data-rate="4.7" data-reach="8.6k" data-soc="tt yt" data-tags="Video,Coffee" data-bio="Makes short cinematic films about coffee and the people who make it.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-james-t.jpg" alt=""><div><b>James T. <i class="ph-fill ph-seal-check"></i></b><small>Short coffee films</small><small><i class="ph-fill ph-map-pin pk"></i> Salford · 4.7 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-tiktok-logo c-tt"></i><i class="ph-fill ph-youtube-logo c-yt"></i></div><b>8.6k</b><small>total reach</small></div>
-              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to James T."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to James T."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-paper-plane-tilt"></i><span>Send Enquiry</span></button></div>
             </div>
             <div class="li bs-match" data-p="marcus" data-name="Marcus O." data-img="hm-b-m2" data-line="Local food &amp; neighbourhoods" data-city="Stockport" data-rate="4.6" data-reach="6.1k" data-soc="ig fb" data-tags="Local,Food" data-bio="Shows off the best independent spots in Greater Manchester.">
               <div class="who"><img class="av av-lg" src="../../../img/hm-b-m2.jpg" alt=""><div><b>Marcus O. <i class="ph-fill ph-seal-check"></i></b><small>Local food &amp; neighbourhoods</small><small><i class="ph-fill ph-map-pin pk"></i> Stockport · 4.6 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-facebook-logo c-fb"></i></div><b>6.1k</b><small>total reach</small></div>
-              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Marcus O."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Marcus O."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-paper-plane-tilt"></i><span>Send Enquiry</span></button></div>
             </div>
             <div class="li bs-match" data-p="lily" data-name="Lily P." data-img="br-m2" data-line="Flowers, tables &amp; styling" data-city="Chorlton" data-rate="4.8" data-reach="9.2k" data-soc="ig pin" data-tags="Styling,Lifestyle" data-bio="Florist and stylist creating beautiful table and café scenes.">
               <div class="who"><img class="av av-lg" src="../../../img/br-m2.jpg" alt=""><div><b>Lily P. <i class="ph-fill ph-seal-check"></i></b><small>Flowers, tables &amp; styling</small><small><i class="ph-fill ph-map-pin pk"></i> Chorlton · 4.8 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-pinterest-logo c-pin"></i></div><b>9.2k</b><small>total reach</small></div>
-              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Lily P."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+              <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Lily P."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-paper-plane-tilt"></i><span>Send Enquiry</span></button></div>
             </div>
           </div>
           <p class="bs-more" id="bs-more"><i class="ph-bold ph-arrow-down"></i>Scroll for 5 more matches</p>
         </div>
-        <aside class="card bs-opp">
+        <aside class="card bs-opp" id="bs-opp">
           <div class="row"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><span class="label-tag pink">Recommended next</span></div>
           <h2>Create your first opportunity <span style="color:var(--tap-pink)">with AI</span></h2>
           <p>Tell us what you'd like to promote and we'll create a ready-to-go campaign for you.</p>
@@ -645,13 +696,14 @@
 </div>
 
 <div class="modal" id="m-prof" role="dialog" aria-modal="true" aria-labelledby="mp-name">
-  <div class="modal-box bs-prof">
+  <div class="modal-box bs-prof bs-prof-full">
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
     <div class="bs-prof-top"><img class="av" id="mp-img" src="../../../img/ds-sarah.jpg" alt=""><div><h2 id="mp-name">Sarah M.</h2><p class="small muted" id="mp-line"></p><p class="small" id="mp-meta"></p></div></div>
     <p class="mt-16" id="mp-bio"></p>
     <div class="bs-prof-stats"><div><b id="mp-reach"></b><small>total reach</small></div><div><b id="mp-rate"></b><small>rating</small></div><div><b class="socials" id="mp-soc"></b><small>platforms</small></div></div>
     <div class="chips mt-12" id="mp-tags"></div>
-    <div class="row mt-16 bs-prof-act"><button class="btn btn-ghost" type="button" id="mp-conn"><i class="ph-bold ph-user-plus"></i>Send connection</button><button class="btn btn-primary" type="button" id="mp-req"><i class="ph-bold ph-chat-circle-dots"></i>Request Conversation</button></div>
+    <div id="mp-more"></div>
+    <div class="row mt-16 bs-prof-act"><button class="btn btn-ghost" type="button" id="mp-conn"><i class="ph-bold ph-user-plus"></i>Send connection</button><button class="btn btn-primary" type="button" id="mp-req"><i class="ph-bold ph-paper-plane-tilt"></i>Send Enquiry</button></div>
   </div>
 </div>
 
@@ -668,6 +720,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="../../assets/app.js"></script>
+<script src="../../assets/campaign-check.js"></script>
 <script>
   (function () {
     var $ = function (q) { return document.querySelector(q); };
@@ -873,7 +926,99 @@ function looksJunk(w) {
     // ================= Step 6 · Save My Profile =================
     document.querySelector('.step-pane[data-step="6"] [data-next]').addEventListener('click', function () { toast('Profile saved'); });
 
-    // ================= Step 7 · top matches: 5 shown, scroll for more =================
+    // ================= Step 7 · "Create your first campaign?" (Neil, 15 Dec 8:13 PM) =================
+    // Create (optionally Broadcast it, same as the campaign builder) or Skip. Step 8 then matches creators to it.
+    var FC = 'st-signup-camp';
+    function camp() { try { return JSON.parse(localStorage.getItem(FC) || 'null'); } catch (e) { return null; } }
+    var fcNext = $('#bs-fc-next'), fcForm = $('#bs-fc-form'), fcBlock = $('#bs-fc-block');
+    function fcMode() { var o = $('#bs-fc-choice .opt.is-on'); return o ? o.dataset.fc : 'create'; }
+    function fcShow() {
+      var mk = fcMode() === 'create';
+      fcForm.hidden = !mk; fcNext.querySelector('span').textContent = mk ? 'Create campaign and continue' : 'Skip and continue';
+      $$('#bs-fc-choice .opt').forEach(function (o) { o.setAttribute('aria-checked', String(o.classList.contains('is-on'))); });
+    }
+    $('#bs-fc-choice').addEventListener('click', function () { setTimeout(fcShow, 0); });
+    $('#bs-fc-choice').addEventListener('keydown', function (e) { var o = e.target.closest('.opt'); if (o && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); o.click(); } });
+    $('#bs-fc-ai').addEventListener('click', function () {
+      var b = this; think(b, function () {
+        $('#bs-fc-name').value = 'Winter Warmers Week';
+        $('#bs-fc-desc').value = "Come and try Grind & Co.'s new winter menu in the Northern Quarter, film your favourite drink and share it with your followers.";
+        $('#bs-fc-per').value = '60'; toast('Filled in from your brand profile. Change anything you like');
+      });
+    });
+    gate(fcNext, function () {
+      if (fcMode() === 'skip') { try { localStorage.removeItem(FC); } catch (e) { /* private mode */ } applyCamp(); return ''; }
+      var t = $('#bs-fc-name').value.trim(), d = $('#bs-fc-desc').value.trim(), per = parseInt(($('#bs-fc-per').value || '').replace(/[^\d]/g, ''), 10);
+      if (t.length < 3) { $('#bs-fc-name').focus(); return 'Give your campaign a name, or choose Skip for now'; }
+      if (d.length < 20) { $('#bs-fc-desc').focus(); return 'Say what it\'s about (at least 20 characters)'; }
+      if (!(per >= 10) || per > 1000) { $('#bs-fc-per').focus(); return 'Enter a pay per creator between £10 and £1,000'; }
+      var probs = window.stCampaignCheck ? window.stCampaignCheck(t + '\n' + d) : [];
+      if (probs.length) {
+        fcBlock.innerHTML = '<div class="cc-head"><i class="ph-fill ph-shield-warning"></i><div><b>Blocked: fix needed</b><small>Our Campaign check found ' + probs.length + ' thing' + (probs.length > 1 ? 's' : '') + ' to change first.</small></div></div><ul>' + probs.map(function (p) { return '<li><b>' + esc(p.rule) + '</b><span>"' + esc(p.quote) + '"</span><small>' + esc(p.fix) + '</small></li>'; }).join('') + '</ul>';
+        fcBlock.hidden = false; fcBlock.scrollIntoView({ behavior: 'smooth', block: 'center' }); return true;
+      }
+      fcBlock.hidden = true;
+      var bc = $('#bs-fc-bc').checked, c = { title: t, desc: d, reward: '£' + per, del: $('#bs-fc-del').value, broadcast: bc };
+      try { localStorage.setItem(FC, JSON.stringify(c)); } catch (e) { /* private mode */ }
+      if (bc) { // same as Broadcast in the campaign builder: every creator can see it in Opportunities
+        var l = []; try { l = JSON.parse(localStorage.getItem('st-broadcast') || '[]'); } catch (e) { l = []; }
+        l = l.filter(function (x) { return x.title !== t; });
+        l.unshift({ title: t, desc: d, reward: '£' + per, extra: 'per person', due: 'Ends in 4 weeks', img: 'post12.jpg' });
+        try { localStorage.setItem('st-broadcast', JSON.stringify(l.slice(0, 5))); } catch (e) { /* private mode */ }
+      }
+      toast(bc ? '"' + t + '" created and broadcast. Every creator can now apply' : '"' + t + '" created. Now send it to your best matches');
+      applyCamp(); return '';
+    });
+    // restore what they chose before (reload / Back)
+    (function () { var c = camp(); if (c) { $('#bs-fc-name').value = c.title; $('#bs-fc-desc').value = c.desc; $('#bs-fc-per').value = c.reward.replace(/[^\d]/g, ''); $('#bs-fc-del').value = c.del; $('#bs-fc-bc').checked = !!c.broadcast; } fcShow(); })();
+
+    // Step 8: matches follow the campaign (or the brand profile when they skipped)
+    function score(row, words) {
+      var hay = (row.dataset.tags + ' ' + row.dataset.line + ' ' + row.dataset.bio).toLowerCase(), n = 0;
+      words.forEach(function (w) { if (w.length > 3 && hay.indexOf(w) > -1) n++; });
+      var city = /manchester|salford/i.test(row.dataset.city) ? 6 : 2;
+      return Math.min(98, 68 + n * 7 + city + Math.round((parseFloat(row.dataset.rate) - 4.5) * 10));
+    }
+    function applyCamp() {
+      var c = camp(), rows = $$('.bs-match', list);
+      var words = (c ? c.title + ' ' + c.desc : 'coffee café food local manchester lifestyle').toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).map(function (w) { return w.replace(/s$/, ''); });
+      rows.forEach(function (r) {
+        r._s = score(r, words);
+        var who = r.querySelector('.who b'), chip = r.querySelector('.bs-score');
+        if (!chip) { chip = document.createElement('span'); chip.className = 'badge b-green no-dot bs-score'; who.appendChild(chip); }
+        chip.textContent = r._s + '% match';
+        var b = r.querySelector('[data-req]');
+        if (!b.disabled) b.innerHTML = '<i class="ph-bold ph-paper-plane-tilt"></i><span>' + (c ? 'Send My Campaign' : 'Send Enquiry') + '</span>';
+        b.setAttribute('aria-label', (c ? 'Send my campaign to ' : 'Send an enquiry to ') + r.dataset.name);
+      });
+      rows.sort(function (a, b) { return b._s - a._s; }).forEach(function (r) { list.appendChild(r); });
+      $('#bs-mt-sub').innerHTML = c ? 'Matched to <b>' + esc(c.title) + '</b>. Send it to the creators you like. Scroll to see more.' : 'Real people near Manchester who suit your brand. Send an enquiry and they get your brand profile. Scroll to see more.';
+      var opp = $('#bs-opp');
+      opp.innerHTML = c
+        ? '<div class="row"><div class="ai-ic"><i class="ph-fill ph-check"></i></div><span class="label-tag pink">Your first campaign</span></div><h2>' + esc(c.title) + '</h2>'
+          + '<div class="bs-oc"><span>' + esc(c.desc) + '</span><b>' + esc(c.reward) + ' per creator · ' + esc(c.del) + '</b><span>' + (c.broadcast ? '<i class="ph-bold ph-broadcast"></i> Broadcast: every creator can see it and apply' : '<i class="ph-bold ph-envelope-simple"></i> Invite only: send it to your matches') + '</span><span><i class="ph-bold ph-shield-check"></i> Passed the Campaign check</span></div>'
+          + '<a class="btn btn-primary btn-lg btn-block" href="../campaigns/">See it in Campaigns <i class="ph-bold ph-arrow-right"></i></a><button type="button" class="btn btn-ghost btn-block" data-goto="7" style="color:#fff;border-color:rgba(255,255,255,.3)">Edit campaign</button>'
+        : '<div class="row"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><span class="label-tag pink">Recommended next</span></div><h2>Create your first opportunity <span style="color:var(--tap-pink)">with AI</span></h2><p>Tell us what you\'d like to promote and we\'ll create a ready-to-go campaign for you.</p><div class="thumb"><img src="../../../img/post12.jpg" alt=""></div><a class="btn btn-primary btn-lg btn-block" href="../campaign-new/">Create an opportunity <i class="ph-bold ph-arrow-right"></i></a>';
+      sync();
+    }
+    // the full profile (not the small card): cover, work, audience, past brands, reviews, rates
+    var WORK = { sarah: ['post12', 'feed6', 'post1', 'post9', 'feed3', 'post3'], james: ['post2', 'feed1', 'post6', 'feed4', 'post12', 'feed8'] };
+    function fullProfile(row) {
+      var d = row.dataset, c = camp(), w = WORK[d.p] || ['post6', 'feed6', 'post9', 'feed1', 'post3', 'feed4'], h = '@' + d.name.toLowerCase().replace(/[^a-z]/g, '') + '_mcr';
+      var box = pmod.querySelector('.bs-prof-full');
+      if (!box.querySelector('.bs-prof-cover')) box.insertAdjacentHTML('afterbegin', '<div class="bs-prof-cover"><img alt="" id="mp-cover"></div>');
+      $('#mp-cover').src = '../../../img/' + w[0] + '.jpg';
+      var k = d.reach.replace(/[^\d.]/g, ''), f = parseFloat(k) || 8;
+      $('#mp-more').innerHTML = (c ? '<div class="bs-pf-why"><b>' + (row._s || 90) + '% match for "' + esc(c.title) + '"</b><br>' + esc(d.name.split(' ')[0]) + ' posts about ' + esc(d.tags.split(',').slice(0, 2).join(' and ').toLowerCase()) + ' to people near ' + esc(d.city) + '.</div>' : '')
+        + '<div class="bs-pf-grid"><div><h3>Recent work</h3><div class="bs-pf-work">' + w.map(function (p) { return '<img src="../../../img/' + p + '.jpg" alt="" loading="lazy">'; }).join('') + '</div>'
+        + '<h3 class="mt-16">What brands say</h3><div class="bs-pf-list"><div><p class="bs-pf-q">"Turned it around in two days and our weekend was the busiest of the month."</p></div><div><p class="bs-pf-q">"Really easy to work with, and the Reel still brings people in."</p></div></div></div>'
+        + '<div><h3>Platforms</h3><div class="bs-pf-list">' + d.soc.split(' ').map(function (s, i) { return '<div><span><i class="ph-fill ph-' + SOC[s] + '"></i> ' + h + '</span><b>' + (f * [0.55, 0.3, 0.15][i] || 1).toFixed(1) + 'k</b></div>'; }).join('') + '</div>'
+        + '<h3 class="mt-16">Audience</h3><div class="bs-pf-list"><div><span>Top location</span><b>' + esc(d.city) + ' 58%</b></div><div><span>Main age group</span><b>25–34</b></div><div><span>Engagement</span><b>' + (4 + (d.name.length % 3)) + '.' + (d.name.length % 9) + '%</b></div></div>'
+        + '<h3 class="mt-16">Rates and past brands</h3><div class="bs-pf-list"><div><span>Reel + 3 Stories</span><b>from £' + (60 + (d.name.length % 4) * 30) + '</b></div><div><span>Worked with</span><b>Bean There, Urban Yoga</b></div><div><small>Collaborations on Social Tap</small><b>' + (6 + d.name.length % 9) + '</b></div></div></div></div>';
+    }
+    $('#m-prof').querySelector('.modal-box').addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) pmod.classList.remove('is-on'); });
+
+    // ================= Step 8 · top matches: 5 shown, scroll for more =================
     var list = $('#bs-matches'), more = $('#bs-more'), pmod = $('#m-prof'), cur = null;
     var SOC = { ig: 'instagram-logo c-ig', tt: 'tiktok-logo c-tt', yt: 'youtube-logo c-yt', fb: 'facebook-logo c-fb', pin: 'pinterest-logo c-pin' };
     function fit() {
@@ -888,7 +1033,13 @@ function looksJunk(w) {
     function sentList() { try { return JSON.parse(localStorage.getItem('st-conn-sent') || '[]'); } catch (e) { return []; } }
     function request(row) {
       var b = row.querySelector('[data-req]'); if (b.disabled) return;
-      done(b, '<i class="ph-bold ph-check"></i>Requested'); toast('Conversation request sent to ' + row.dataset.name); sync();
+      var c = camp();
+      done(b, '<i class="ph-bold ph-check"></i><span>' + (c ? 'Campaign sent' : 'Enquiry sent') + '</span>');
+      var l = []; try { l = JSON.parse(localStorage.getItem('st-enquiries') || '[]'); } catch (e) { l = []; }
+      l = l.filter(function (x) { return x.to !== row.dataset.p; });
+      l.unshift({ id: 'eq' + Date.now(), to: row.dataset.p, n: row.dataset.name, camp: c ? { title: c.title, reward: c.reward } : null, at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) });
+      try { localStorage.setItem('st-enquiries', JSON.stringify(l.slice(0, 20))); } catch (e) { /* private mode */ }
+      toast((c ? '"' + c.title + '" sent to ' : 'Enquiry sent to ') + row.dataset.name + '. They get your brand profile and can reply in Messages'); sync();
     }
     function connect(row) {
       var b = row.querySelector('[data-conn]'); if (b.disabled) return;
@@ -901,7 +1052,8 @@ function looksJunk(w) {
     function sync() {
       if (!cur) return;
       var rq = cur.querySelector('[data-req]').disabled, cn = cur.querySelector('[data-conn]').disabled, a = $('#mp-req'), c = $('#mp-conn');
-      a.disabled = rq; a.innerHTML = rq ? '<i class="ph-bold ph-check"></i>Conversation requested' : '<i class="ph-bold ph-chat-circle-dots"></i>Request Conversation';
+      var lb = camp() ? ['Campaign sent', 'Send My Campaign'] : ['Enquiry sent', 'Send Enquiry'];
+      a.disabled = rq; a.innerHTML = rq ? '<i class="ph-bold ph-check"></i>' + lb[0] : '<i class="ph-bold ph-paper-plane-tilt"></i>' + lb[1];
       c.disabled = cn; c.innerHTML = cn ? '<i class="ph-bold ph-check"></i>Connection sent' : '<i class="ph-bold ph-user-plus"></i>Send connection';
     }
     function view(row) {
@@ -911,14 +1063,17 @@ function looksJunk(w) {
       $('#mp-bio').textContent = d.bio; $('#mp-reach').textContent = d.reach; $('#mp-rate').textContent = d.rate + ' / 5';
       $('#mp-soc').innerHTML = d.soc.split(' ').map(function (s) { return '<i class="ph-fill ph-' + SOC[s] + '"></i>'; }).join('');
       $('#mp-tags').innerHTML = d.tags.split(',').map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
-      sync(); pmod.classList.add('is-on'); $('#mp-req').focus();
+      fullProfile(row); sync(); pmod.classList.add('is-on'); pmod.querySelector('.modal-box').scrollTop = 0; $('#mp-req').focus({ preventScroll: true });
     }
     list.addEventListener('click', function (e) {
       var row = e.target.closest('.bs-match'); if (!row) return;
-      if (e.target.closest('[data-view]')) view(row);
-      else if (e.target.closest('[data-req]')) request(row);
+      if (e.target.closest('[data-req]')) request(row);
       else if (e.target.closest('[data-conn]')) connect(row);
+      else view(row); // the row itself or "View profile" opens the full profile
     });
+    list.addEventListener('keydown', function (e) { var row = e.target.closest('.bs-match'); if (row && e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); view(row); } });
+    $$('.bs-match', list).forEach(function (r) { r.tabIndex = 0; r.setAttribute('aria-label', r.dataset.name + ': open full profile'); });
+    applyCamp();
     $('#mp-req').addEventListener('click', function () { if (cur) request(cur); });
     $('#mp-conn').addEventListener('click', function () { if (cur) connect(cur); });
     // matches already contacted (e.g. after a reload) show as sent
