@@ -13,8 +13,8 @@
     { rule: 'Bad language', re: /\b(fuck\w*|shit\w*|cunt\w*|bitch\w*|bastard\w*|wank\w*|twat\w*|bollocks|dickhead|piss(ed)? off|crap)\b/i, fix: 'Remove the swearing. Keep it friendly: creators and their followers will read it.' },
     { rule: 'Contact details', re: /[\w.+-]+@[\w-]+\.[\w.]{2,}/, fix: 'Remove the email address. Creators message you on Social Tap, so the deal and payment stay protected.' },
     { rule: 'Contact details', re: /(\+?44\s?7\d{3}|\b07\d{3})\s?\d{3}\s?\d{3}\b|\b0\d{2,4}\s?\d{3}\s?\d{3,4}\b/, fix: 'Remove the phone number. Creators message you on Social Tap instead.' },
-    { rule: 'Contact details', re: /\b(dm|message|text|whatsapp|call|contact|email|ring|add)\b[^.!?\n]{0,30}@[a-z0-9_.]{3,}/i, fix: 'Don\'t ask people to contact an @handle. Tagging your account in posts is fine; contact happens on Social Tap.' },
-    { rule: 'Contact details', re: /\b(https?:\/\/|www\.)\S+|\b[\w-]+\.(com|co\.uk|uk|net|org|io|shop)\b|wa\.me|linktr\.ee|bit\.ly/i, fix: 'Remove the link. Off-platform links take the deal off Social Tap. Add your website to your brand profile instead.' },
+    { strip: 1, rule: 'Contact details', re: /\b(dm|message|text|whatsapp|call|contact|email|ring|add)\b[^.!?\n]{0,30}@[a-z0-9_.]{3,}/i, fix: 'Don\'t ask people to contact an @handle. Tagging your account in posts is fine; contact happens on Social Tap.' },
+    { strip: 1, rule: 'Contact details', re: /\b(https?:\/\/|www\.)\S+|\b[\w-]+\.(com|co\.uk|uk|net|org|io|shop)\b|wa\.me|linktr\.ee|bit\.ly/i, fix: 'Remove the link. Off-platform links take the deal off Social Tap. Add your website to your brand profile instead.' },
     { rule: 'Prohibited products', re: /\b(vape|vapes|vaping|e-?cig\w*|gambl\w*|casino|betting|bet now|slots|payday loan\w*|crypto\w*|bitcoin|forex|weapon\w*|knife|knives|firearm\w*|adult content|onlyfans|escort\w*|weight[- ]loss pills?|diet pills?|fat burner\w*|tobacco|cigarette\w*|cbd)\b/i, fix: 'This product is on Social Tap\'s banned list, so it can\'t be promoted here.' },
     { rule: 'Misleading claims', re: /\b(guarantee[ds]?|100% (results|success)|cures?|miracle|risk[- ]free|clinically proven|lose \d+\s?(kg|lbs?|pounds|stone)|get rich|double your money|no side effects|instant results|best in the world)\b/i, fix: 'Remove the promise. Say what people actually get instead, e.g. "try our new menu" rather than "guaranteed to love it".' }
   ];
@@ -22,7 +22,7 @@
   function check(text) {
     var out = [], seen = {};
     RULES.forEach(function (r) {
-      var m = text.match(r.re);
+      var m = (r.strip ? text.replace(/[\w.+-]+@[\w-]+\.[\w.]{2,}/g, ' ') : text).match(r.re); // an email is reported once, not again as a link or @handle
       if (m && !seen[r.rule + r.fix]) { seen[r.rule + r.fix] = 1; out.push({ rule: r.rule, quote: m[0].trim(), fix: r.fix }); }
     });
     return out;

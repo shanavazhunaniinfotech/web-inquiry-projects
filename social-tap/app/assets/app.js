@@ -250,7 +250,7 @@
         const box = send.closest('.chat-thread'), inp = box && $('.composer input', box);
         if (inp && inp.value.trim()) {
           const m = document.createElement('div'); m.className = 'msg me';
-          m.innerHTML = `<div class="bub">${inp.value.replace(/</g, '&lt;')}<time>Now ✓</time></div>`;
+          m.innerHTML = `<div class="bub">${inp.value.replace(/</g, '&lt;')}<time>${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} ✓</time></div>`;
           $('.msgs', box).appendChild(m); inp.value = ''; $('.msgs', box).scrollTop = 1e6;
         }
       }

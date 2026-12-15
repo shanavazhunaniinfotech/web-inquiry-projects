@@ -93,7 +93,7 @@
         var r = $('#dsp-r', m).value, w = $('#dsp-w', m).value.trim();
         if (!r) return 'Choose what\'s wrong.';
         if (w.length < 10) return 'Say what happened (at least 10 characters).';
-        put(DKEY, { id: 'D-1050', reason: r, by: ME, st: 'New', at: 'Today', as: '', props: [], thread: [[(BRAND ? 'Tom Hughes (Grind & Co.)' : 'Sarah M.') + ' · raised it', 'them', w + ' Wants: ' + $('#dsp-o', m).value + '.', 'Today, ' + now()]] });
+        put(DKEY, { id: 'D-1050', reason: r, by: ME, st: 'New', at: 'Today', as: '', props: [], thread: [[(BRAND ? 'Neil D. (Grind & Co.)' : 'Sarah M.') + ' · raised it', 'them', w + ' Wants: ' + $('#dsp-o', m).value + '.', 'Today, ' + now()]] });
         toast('Dispute D-1050 raised. Social Tap will reply within 1 working day'); paint(); return '';
       }, 'Raise dispute');
   });
@@ -115,6 +115,14 @@
     $$('a[href="../messages/"]').forEach(function (a) { if (/Message (creator|brand)/.test(a.textContent)) { a.classList.toggle('is-locked', locked); a.setAttribute('aria-disabled', String(locked)); } });
     panel.hidden = !d;
     if (!d) return;
+    // after Social Tap resolves it, the payment card shows the agreed split instead of "Protected"
+    if (d.st === 'Resolved' && d.toC != null) $$('small, .badge').forEach(function (el) {
+      if (el.textContent.trim() !== 'Protected' || el.closest('#st-dpanel')) return;
+      var b = el.parentElement.querySelector('b');
+      if (el.classList.contains('badge')) { el.className = 'badge b-blue'; el.textContent = 'Settled'; return; }
+      if (b) b.textContent = money(d.toC);
+      el.innerHTML = '<i class="ph-fill ph-scales" style="color:var(--blue,#2563eb)"></i> ' + (BRAND ? 'Paid after dispute ' + d.id + ', ' + money(d.toB) + ' refunded to you' : 'Paid to you after dispute ' + d.id + (d.toB ? ', ' + money(d.toB) + ' back to the brand' : ''));
+    });
     var props = d.props || [];
     panel.innerHTML = '<div class="card-head"><div><h2><i class="ph-duotone ph-scales"></i>Dispute ' + d.id + ': ' + esc(d.reason) + '</h2><p>' + (d.st === 'Resolved' ? 'Social Tap has resolved this dispute. Messages are open again.' : 'Raised by the ' + d.by.toLowerCase() + ' · ' + money(FEE) + ' on hold · Social Tap replies within 1 working day.') + '</p></div><span class="badge ' + (d.st === 'Resolved' ? 'b-green' : 'b-amber') + '">' + esc(d.st) + '</span></div>'
       + (props.length ? '<p class="lbl">Proposals</p><div class="st-dprops">' + props.map(function (p) { return '<div><b>' + (p.from === ME ? 'You' : THEM) + ' proposed ' + money(p.amt) + ' to the creator' + (p.amt < FEE ? ', ' + money(FEE - p.amt) + ' back to the brand' : '') + '</b><small>"' + esc(p.note) + '" · ' + esc(p.at) + '</small><span class="badge ' + (p.st === 'Accepted' ? 'b-green' : p.st === 'Rejected' ? 'b-red' : 'b-blue') + '">' + (p.st === 'Open' ? 'Waiting for Social Tap' : p.st) + '</span></div>'; }).join('') + '</div>' : '')
@@ -138,7 +146,7 @@
       '<p class="muted mt-8">Only the Social Tap team sees this, not ' + THEM + '.</p><div class="field mt-16"><label for="dm-t">Your message</label><textarea id="dm-t" class="textarea" placeholder="e.g. Here\'s the link to the posted Reel."></textarea></div>',
       function (m) {
         var t = $('#dm-t', m).value.trim(); if (!t) return 'Write a message first.';
-        var d = D(); d.thread = (d.thread || []).concat([[(BRAND ? 'Tom Hughes (Grind & Co.)' : 'Sarah M.'), 'them', t, 'Today, ' + now()]]); if (d.st === 'Pending reply') d.st = 'Response needed'; put(DKEY, d);
+        var d = D(); d.thread = (d.thread || []).concat([[(BRAND ? 'Neil D. (Grind & Co.)' : 'Sarah M.'), 'them', t, 'Today, ' + now()]]); if (d.st === 'Pending reply') d.st = 'Response needed'; put(DKEY, d);
         toast('Sent to Social Tap'); paint(); return '';
       }, 'Send');
   });

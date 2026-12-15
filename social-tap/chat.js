@@ -6,11 +6,11 @@
   'use strict';
   if (window.STLiveChat || document.body.dataset.role === 'admin') return;
 
-  var KEY = 'st-chat', ADM = 'st-adm-chats', PROJECT = 'Social Tap';
+  var KEY = 'st-chat' + (document.body.dataset.role ? '-' + document.body.dataset.role : ''), ADM = 'st-adm-chats', PROJECT = 'Social Tap';
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var role = document.body.dataset.role || '';
   // logged-in users are already known (dashboards); visitors give name + email inside the chat
-  var USER = role === 'brand' ? { name: 'Tom Hughes', email: 'tom@grindandco.co.uk', who: 'Brand', org: 'Grind & Co.' }
+  var USER = role === 'brand' ? { name: 'Neil D.', email: 'neil@grindandco.co.uk', who: 'Brand', org: 'Grind & Co.' }
     : role === 'creator' ? { name: 'Sarah M.', email: 'sarah.m@example.com', who: 'Creator', org: '' } : null;
 
   var TOPICS = ['Brand help', 'Creator help', 'Payments', 'Something else'];
@@ -178,6 +178,7 @@
       return;
     }
     if (TOPICS.indexOf(text) > -1 && !S.topic) S.topic = text;
+    if ((!S.topic || S.topic === 'Something else') && /\bpa(y|id|ying|yment|yout)|invoice|refund|charge|fee\b|money|earning|bank/i.test(text)) S.topic = 'Payments';
     if (S.stage === 'name') {
       if (text.length < 2 || /\d|@/.test(text)) { typing(function () { push({ from: 'ai', text: 'Please type your name, e.g. Alex Smith.' }); }); return; }
       S.name = text.replace(/\b\w/g, function (c) { return c.toUpperCase(); });

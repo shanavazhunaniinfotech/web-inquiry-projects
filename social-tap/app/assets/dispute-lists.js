@@ -59,7 +59,7 @@
       if (!r) { e.textContent = 'Choose what\'s wrong.'; return; }
       if (w.length < 10) { e.textContent = 'Say what happened (at least 10 characters).'; return; }
       var l = get(LKEY, []), id = 'D-' + (1051 + l.length);
-      l.push({ id: id, key: key, with: who, camp: camp, by: BRAND ? 'Brand' : 'Creator', reason: r, st: 'New', at: 'Today', props: [], thread: [[(BRAND ? 'Tom Hughes (Grind & Co.)' : 'Sarah M.') + ' · raised it', 'them', w, 'Today']] });
+      l.push({ id: id, key: key, with: who, camp: camp, by: BRAND ? 'Brand' : 'Creator', reason: r, st: 'New', at: 'Today', props: [], thread: [[(BRAND ? 'Neil D. (Grind & Co.)' : 'Sarah M.') + ' · raised it', 'them', w, 'Today']] });
       put(LKEY, l); m.classList.remove('is-on'); refresh();
       toast('Dispute ' + id + ' raised. Messages with ' + who + ' on this campaign are locked until it\'s sorted');
     });
