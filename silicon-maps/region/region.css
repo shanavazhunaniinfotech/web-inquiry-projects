@@ -412,6 +412,7 @@ a.pitem:hover { border-color: var(--text); transform: translateY(-2px); }
 .acc summary::after { content: "+"; position: absolute; right: 0; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 50%; background: var(--white); border: 1px solid var(--line); display: grid; place-items: center; font-family: var(--sans); font-size: 1.1rem; transition: transform .3s var(--ease), background .2s, color .2s; }
 .acc details[open] summary::after { transform: rotate(45deg); background: var(--ink); color: #fff; }
 .acc details p { margin: 0 0 22px; color: var(--mute); max-width: 62ch; }
+.acc__body { overflow: hidden; transition: height .38s var(--ease); }
 
 /* ---------- Final ---------- */
 .final { padding: 110px 0; background: radial-gradient(800px 460px at 100% 0%, var(--glow), transparent 60%), var(--ink); color: #fff; }
@@ -601,18 +602,7 @@ a.pitem:hover { border-color: var(--text); transform: translateY(-2px); }
 .path--main:hover { background: var(--cta-2); border-color: var(--cta-2); }
 .path--main .path__n, .path--main > span:not(.path__n) { color: rgba(255, 255, 255, .88); }
 .hero__art { width: min(520px, 100%); }
-.impbig { margin-top: 14px; padding: 14px 16px 12px; border-radius: 16px; background: rgba(255, 255, 255, .96); color: var(--text); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
-.impbig__k { display: block; margin-bottom: 8px; font-family: var(--mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--region); }
-.impbig__stage { position: relative; height: 104px; border-radius: 10px; background: #fff; overflow: hidden; container-type: size; }
-.impbig__slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .6s; }
-.impbig__slide.is-on { opacity: 1; }
-.impbig__slide--you { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fbf1da; gap: 4px; padding: 6px; }
-.impbig__name { display: block; margin-top: 8px; font-size: .86rem; font-weight: 600; }
-.imprint__slide--you, .impbig__slide--you { gap: 2%; }
 .imprint__slide--you .js-co-logo { max-height: 58%; max-width: 70%; object-fit: contain; }
-.impbig__slide--you .js-co-logo { max-height: 62px; max-width: 70%; object-fit: contain; }
-.impbig__slide--you b { font-family: var(--serif); font-weight: 700; font-size: min(30cqh, 6cqw); text-transform: uppercase; letter-spacing: .03em; color: var(--ink); line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.impbig__slide--you small { font-size: min(12cqh, 2.4cqw); letter-spacing: .08em; text-transform: uppercase; color: var(--region); white-space: nowrap; }
 .has-logo .js-co { display: none; }
 
 /* Full-color logos */
@@ -782,7 +772,6 @@ a.pitem:hover { border-color: var(--text); transform: translateY(-2px); }
   .hero__title { font-size: clamp(2.6rem, 13vw, 3.6rem); }
   .path { padding: 14px 16px; grid-template-columns: 34px 1fr 20px; }
   .path b { font-size: 1.15rem; }
-  .impbig__stage { height: 80px; }
   .peers__row img { height: 44px; }
   .reach__nums, .reach__list { grid-template-columns: 1fr; }
   .rn { padding: 18px; }
@@ -800,9 +789,28 @@ a.pitem:hover { border-color: var(--text); transform: translateY(-2px); }
 .hero__art { width: min(430px, 100%); }
 .hero__grid { align-items: center; }
 .poster { position: relative; }
-.impbig { position: relative; z-index: 6; margin: -132px -46px 0; }
-.impbig::before { content: ""; position: absolute; left: 50%; top: -10px; width: 18px; height: 18px; background: rgba(255, 255, 255, .96); transform: translateX(-50%) rotate(45deg); border-radius: 3px; }
-@media (max-width: 900px) { .impbig { margin: -110px -18px 0; } }
-@media (max-width: 640px) { .impbig { margin: -70px 0 0; } }
 .item__img { overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .item__img img { height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+
+/* ---------- Dec 6 changes ---------- */
+/* imprint fills the poster's real imprint area (no separate card) */
+img.imprint__slide { padding: 3% 5%; }
+.poster__cap { margin-top: 14px; }
+/* logo strip: linked, full color */
+.peers__label { font-size: .95rem; }
+.peers__row a, .peers__row > span { display: block; flex: none; border-radius: 6px; transition: transform .25s var(--ease); }
+.peers__row a:hover { transform: translateY(-3px); }
+.peers__row a:focus-visible { outline-offset: 4px; }
+.peers:focus-within .peers__track { animation-play-state: paused; }
+/* About the Map */
+.about { padding: 75px 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+.about__grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 56px; align-items: start; }
+.about__lead { margin-top: 0; }
+.acc--about summary { font-size: 1.12rem; padding: 18px 44px 18px 0; }
+.foot__all { color: var(--region-2) !important; }
+@media (max-width: 900px) { .about__grid { grid-template-columns: 1fr; gap: 20px; } }
+@media (prefers-reduced-motion: reduce) { .acc__body { transition: none; } }
+/* 6 menu links + Promotional Products: switch to the menu button earlier */
+@media (max-width: 1320px) { .nav__links { display: none; } .nav__burger { display: block; } }
+/* 75px top and bottom spacing on every main section */
+.explore, .about, .reach, .dir, .feature, .semi, .voices, .pulse, .buy, .faq, .final { padding-top: 75px; padding-bottom: 75px; }

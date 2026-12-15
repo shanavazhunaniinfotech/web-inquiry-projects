@@ -54,12 +54,11 @@
 
   /* ================= Hero: sponsor imprints (poster + large view), lens ================= */
   (function heroPoster() {
-    var small = $$("#heroImprint .imprint__slide"), big = $$("#impBig .impbig__slide"), nameEl = $("#impName");
+    var small = $$("#heroImprint .imprint__slide"), nameEl = $("#impName");
     var names = (R.imprints || []).concat(["you"]), i = 0;
     function show(k) {
       small.forEach(function (s, j) { s.classList.toggle("is-on", j === k); });
-      big.forEach(function (s, j) { s.classList.toggle("is-on", j === k); });
-      nameEl.textContent = names[k] === "you" ? (state.co ? state.co + " (your company)" : "Your company could be next") : names[k];
+      if (nameEl) nameEl.textContent = names[k] === "you" ? (state.co ? state.co + " (your company)" : "Your company could be next") : names[k];
     }
     // personalized visitors see their own imprint every other slide
     var seq = [], you = names.length - 1;
@@ -401,10 +400,10 @@
           : c.spot !== null && c.spot !== undefined ? '<button class="btn btn--line btn--sm" type="button" data-onmap="' + c.spot + '">Show on map</button>' + (c.url ? '<a class="btn btn--line btn--sm" href="' + esc(c.url) + '" target="_blank" rel="noopener">Website ↗</a>' : "")
           : '<span class="dc__badge" style="color:var(--mute)">On the map</span>') + "</div></article>";
     }).join("");
-    dCount.textContent = res.length + (res.length === 1 ? " company" : " companies");
+    dCount.textContent = (q || ind) ? res.length + (res.length === 1 ? " match" : " matches") : "All listed companies";
     dNone.hidden = res.length > 0;
     dMore.parentNode.hidden = !!(q || ind) || res.length <= limit;
-    dMore.textContent = "Show all " + res.length + " companies";
+    dMore.textContent = "Show more companies";
   }
   dFind.addEventListener("input", renderDir);
   $("#dChips").addEventListener("click", function (e) {
@@ -420,5 +419,27 @@
 
   /* ================= Buy / preview ================= */
   $$("[data-buy]").forEach(function (b) { b.addEventListener("click", function () { toast("Prototype: “" + b.dataset.buy + "” would be added to the cart"); }); });
-  $("#previewBtn").addEventListener("click", function (e) { e.preventDefault(); toast("The 2028 " + R.name + " preview will be posted here in January"); });
+
+  /* ================= Smooth accordions (FAQ + About the Map) ================= */
+  $$(".acc details").forEach(function (d) {
+    var sum = $("summary", d), body = $(".acc__body", d); if (!body) return;
+    sum.addEventListener("click", function (e) {
+      if (reduce) return;
+      e.preventDefault();
+      if (d.open) {
+        body.style.height = body.scrollHeight + "px"; body.offsetHeight; body.style.height = "0px";
+        d.classList.add("closing");
+        body.addEventListener("transitionend", function f() { body.removeEventListener("transitionend", f); d.open = false; d.classList.remove("closing"); body.style.height = ""; });
+      } else {
+        d.open = true; body.style.height = "0px"; body.offsetHeight; body.style.height = body.scrollHeight + "px";
+        body.addEventListener("transitionend", function f() { body.removeEventListener("transitionend", f); body.style.height = ""; });
+      }
+    });
+  });
+
+  /* ================= Analytics hook: clicks to company websites ================= */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[data-out]"); if (!a) return;
+    if (window.gtag) window.gtag("event", "outbound_click", { company: a.dataset.out, url: a.href, region: R.name });
+  });
 })();

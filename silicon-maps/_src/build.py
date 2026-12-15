@@ -24,18 +24,14 @@ def spots(key):
 REGIONS = {
  'silicon-desert': dict(
     key='sd', name='Silicon Desert', state='Arizona', state_possessive="Arizona's",
-    meta="Put your company on the 2028 Silicon Desert Map & Calendar, Arizona's who's who of technology. 70+ companies, 20,000+ copies a year, an 85%+ display rate and an interactive online map.",
     coords='33.4484° N · 112.0740° W',
     h1="Put your company on <em>Arizona's</em> high-tech map.",
     hero_sub="The Silicon Desert Map &amp; Calendar is Arizona's who's who of technology, from start-ups to Fortune 100s. Your logo, your location and your company name, on office walls across the state for a whole year.",
-    hero_facts=[('70+', 'Arizona companies on the 2027 map'), ('85%+', 'display rate on office walls'), ('20,000+', 'copies published every year')],
-    count_label='70+ Arizona companies',
     marquee=['Intel', 'Qualcomm', 'Microchip', 'ASML', 'Honeywell', 'Boeing', 'Lockheed Martin', 'Arizona State University', 'Avnet', 'Amkor', 'Accenture', 'IBM', 'FUJIFILM', 'RTX', 'Arizona Commerce Authority', 'The University of Arizona', 'Entegris', 'Materion'],
     why_title="Arizona's technology story, <em>on one wall.</em>",
     why_lead="The map showcases Arizona's semiconductor, hardware, software, AI, manufacturing and R&D companies, plus healthcare, med-tech and life sciences. It is the state's tech community on a single poster.",
     why_img='r/ipc-apex-expo-2019-tradeshow.jpg', why_img_alt='Silicon Maps posters handed out at IPC APEX Expo',
     why_print="Printed on thousands of posters and promotional pieces every year and handed out at major industry events, by direct mail and by the companies on the map. Proudly displayed in executive offices, conference rooms and reception areas.",
-    numbers=[dict(count=70, show='70', suffix='+', label='Arizona companies on the 2027 map'), dict(count=20000, show='20,000', suffix='+', label='Copies published every year'), dict(count=85, show='85', suffix='%+', label='Display rate on office walls'), dict(count=7000, show='7,000', suffix='+', label='Monthly visitors to the online maps'), dict(show='12', label='Month calendar keeps it on the wall')],
     poster_small='r/sd27-900.jpg', poster_full='r/sd27.jpg', map_small='r/sd-interactive-900.jpg', map_full='r/sd-interactive.jpg',
     imprint_box='top:77.7%;height:7.2%;left:12.2%;width:75.6%',
     imprints=[('imp-sd-wacom.jpg', 'Wacom Quartz'), ('imp-sd-lintec.jpg', 'LINTEC of America')],
@@ -48,7 +44,7 @@ REGIONS = {
     news=[('Semiconductors · Chandler', 'Latest Arizona semiconductor headline appears here'), ('Aerospace · Tucson', 'Latest aerospace and defense headline appears here'), ('Life sciences · Phoenix', 'Latest Arizona bioscience headline appears here')],
     jobs=[('Intel', 'intel.com', 'Chandler'), ('Microchip Technology', 'microchip.com', 'Chandler'), ('Honeywell Aerospace', 'honeywell.com', 'Phoenix'), ('Arizona State University', 'asu.edu', 'Tempe')],
     photos=[('r/ipc-apex-expo-2019-tradeshow.jpg', 'IPC APEX Expo'), ('r/bio-international-convention.jpg', 'BIO International Convention')],
-    buy_img='r/sd27-900.jpg', buy_price=25, buy_text='The 24″ × 36″ poster with the 2027 year-at-a-glance calendar: a favorite for Arizona offices, lobbies and classrooms.',
+    buy_img='r/sd27-900.jpg', buy_price=25, poster_size='20″ × 29″', buy_text='The 20″ × 29″ poster with the 2027 year-at-a-glance calendar: a favorite for Arizona offices, lobbies and classrooms.',
     faq_who='Thousands of posters go out every year at major industry events, by direct mail and through the companies on the map: executives, engineers, researchers, universities, economic development leaders and government. Sponsors also hand them to their own customers and staff.',
     final_title="Your neighbors are on Arizona's map. <em>Is your company?</em>",
     others=[('Silicon Valley', '../silicon-valley/'), ('Silicon Hills', None), ('Lone Star Tech', None)],
@@ -58,18 +54,14 @@ REGIONS = {
  ),
  'silicon-valley': dict(
     key='sv', name='Silicon Valley', state='Northern California', state_possessive="Silicon Valley's",
-    meta='Put your company on the 2028 Silicon Valley Map & Calendar, the industry favorite since 1989. 200+ innovators, 75,000+ prints a year, a 95% display rate and an interactive online map.',
     coords='37.3875° N · 122.0575° W',
     h1="Put your company on <em>Silicon Valley's</em> map.",
     hero_sub="Since 1989 the Silicon Valley Map &amp; Calendar has been the industry's who's who: 200+ innovators, from first-product start-ups to Fortune 100s, on office walls around the world for the whole year.",
-    hero_facts=[('200+', 'innovators on the 2027 map'), ('95%', 'display rate on office walls'), ('75,000+', 'prints every year')],
-    count_label='200+ innovators',
     marquee=['Apple', 'Google', 'Intel', 'NVIDIA', 'AMD', 'Cisco', 'Applied Materials', 'Adobe', 'Oracle', 'Tesla', 'Stanford University', 'Sanmina', 'Supermicro', 'Lam Research', 'KLA', 'Meta', 'Microsoft', 'Salesforce'],
     why_title="Silicon Valley's story, <em>on one wall.</em>",
     why_lead="The map supports Northern California's high-tech industry while promoting regional, national and global brands, from companies developing their first product to Fortune 100 multinationals.",
     why_img='d-sjc-airport.jpg', why_img_alt='The Silicon Valley map on display at San José International Airport',
-    why_print='Over 75,000 prints are published every year and distributed worldwide through trade shows, direct mail and participating companies, plus large backlit displays at SFO and San José airports.',
-    numbers=[dict(show='1989', label='The first Silicon Valley map'), dict(count=75000, show='75,000', suffix='+', label='Prints published every year'), dict(count=95, show='95', suffix='%', label='Display rate on office walls'), dict(count=200, show='200', suffix='+', label='Innovators on the 2027 map'), dict(count=7000, show='7,000', suffix='+', label='Monthly visitors to the online maps')],
+    why_print='Thousands of prints are published every year and distributed worldwide through trade shows, direct mail and participating companies, plus large backlit displays at SFO and San José airports.',
     poster_small='sv27-900.jpg', poster_full='sv27-preview.jpg', map_small='r/sv-interactive-900.jpg', map_full='r/sv-interactive.jpg',
     imprint_box='top:78.3%;height:7%;left:11.4%;width:77.2%',
     imprints=[('imp-sv-amkor.jpg', 'Amkor Technology'), ('imp-sv-molex.jpg', 'Molex'), ('imp-sv-nxp.jpg', 'NXP'), ('imp-sv-nasa.jpg', 'NASA Research Park'), ('imp-sv-guzik.jpg', 'Guzik'), ('imp-sv-tokyoelectron.jpg', 'Tokyo Electron')],
@@ -82,8 +74,8 @@ REGIONS = {
     news=[('AI · San Francisco', 'Latest Bay Area AI headline appears here'), ('Semiconductors · Santa Clara', 'Latest chip industry headline appears here'), ('Start-ups · Palo Alto', 'Latest funding and launch headline appears here')],
     jobs=[('NVIDIA', 'nvidia.com', 'Santa Clara'), ('Apple', 'apple.com', 'Cupertino'), ('Applied Materials', 'appliedmaterials.com', 'Santa Clara'), ('Stanford University', 'stanford.edu', 'Stanford')],
     photos=[('d-times-square.jpg', 'Times Square, New York'), ('d-smithsonian.jpg', 'Smithsonian Institution')],
-    buy_img='sv27-900.jpg', buy_price=25, buy_text='The 24″ × 36″ poster with the 2027 calendar. Also available: the 150-piece Silicon Valley puzzle ($29) and mouse pad ($16).',
-    faq_who='Over 75,000 prints go out every year through trade shows, direct mail and participating companies: CEOs, VCs, engineers, researchers, universities and government. Sponsors also hand them to their own customers and staff, and the map appears on backlit displays at SFO and San José airports.',
+    buy_img='sv27-900.jpg', buy_price=25, poster_size='24″ × 36″', buy_text='The 24″ × 36″ poster with the 2027 calendar. Also available: the 150-piece Silicon Valley puzzle ($29) and mouse pad ($16).',
+    faq_who='Thousands of prints go out every year through trade shows, direct mail and participating companies: CEOs, VCs, engineers, researchers, universities and government. Sponsors also hand them to their own customers and staff, and the map appears on backlit displays at SFO and San José airports.',
     final_title="Your competitors are on Silicon Valley's map. <em>Is your company?</em>",
     others=[('Silicon Desert', '../silicon-desert/'), ('Silicon Forest', None), ('Tech Coast', None)],
     theme=dict(region='#2c7cc0', region2='#5bb4dc', soft='#dcebf7', ink='#09192a', ink2='#0f2539', paper='#f4f6f8', paper2='#e6ecf2', glow='rgba(72,152,222,.5)'),
@@ -93,6 +85,8 @@ REGIONS = {
 }
 
 # ---------- v2 additions (Mike's Dec 4 feedback) ----------
+# Dec 6: no unconfirmed numbers until Mike sends real stats
+REACH = [('Thousands', 'of maps distributed annually'), ('Millions', 'of potential views every year, in print and online'), ('365', 'days on the wall with a full-year calendar'), ('Worldwide', 'through trade shows, direct mail and the companies on the map')]
 import sys
 sys.path.insert(0, HERE)
 from directory import T, ALIASES, EXTRA, INDUSTRIES
@@ -136,7 +130,12 @@ def directory(key, sp, participants):
 
 REGIONS['silicon-desert'].update(
     title_sub="Arizona's technology community, on one map. The 2027 edition is hanging in offices, lobbies and boardrooms across the state and beyond, seen every day for a full year.",
-    reach=[('20,000+', 'copies printed and distributed every year'), ('85%+', 'of posters are displayed on office walls'), ('365', 'days on the wall: a full-year calendar'), ('Millions', 'of views every year, in print and online')],
+    reach=REACH,
+    pulse_h2="Learn About Arizona's Growing Technology Sector",
+    about_short="The Silicon Desert Map &amp; Calendar is an illustrated map of Arizona's technology community. It shows where the state's technology companies are, from start-ups to Fortune 100 multinationals, universities, trade groups and non-profits, on one poster with a 12-month calendar.",
+    about_industries="Semiconductors, hardware, software, emerging technologies, IT, IoT, AI, manufacturing, research and development, and their supply chains. The map also covers healthcare, med tech, life sciences and pharmaceuticals.",
+    about_dist="The map is printed on thousands of posters and promotional pieces (mouse pads, greeting cards and postcards) every year. It is handed out to industry professionals at major industry events, sent by direct mail, and shared by the companies on the map with their customers and staff.",
+    about_use="It hangs in executive offices, conference rooms, reception areas and work areas for the whole year. Companies use it as a corporate gift, at trade events, in recruiting and to show they are part of Arizona's technology story.",
     reach_lead="A Silicon Desert poster isn't seen once and thrown away. It hangs in executive offices, reception areas, conference rooms and work areas for a whole year. Every day, everyone who walks past sees every company on it.",
     learn=[('Explainer', "Who's who in Arizona's semiconductor supply chain", 'From fabs to materials, equipment and packaging: how the companies on the map work together.'),
            ('Guide', 'Reading the Silicon Desert map', 'How companies are placed, what the regions show, and how to find suppliers near you.'),
@@ -146,7 +145,12 @@ REGIONS['silicon-desert'].update(
 )
 REGIONS['silicon-valley'].update(
     title_sub="The industry's who's who since 1989. The 2027 edition is hanging in offices, lobbies and boardrooms around the world, seen every day for a full year.",
-    reach=[('75,000+', 'prints published and distributed every year'), ('92', 'countries reached through trade shows and mailings'), ('95%', 'of posters are displayed on office walls'), ('Millions', 'of views every year, in print, in airports and online')],
+    reach=REACH,
+    pulse_h2="Learn About Silicon Valley's Technology Industry",
+    about_short="The Silicon Valley Map &amp; Calendar has been the industry's who's who since 1989. It is an illustrated map of Northern California's high-tech companies, from companies building their first product to Fortune 100 multinationals, on one poster with a 12-month calendar.",
+    about_industries="Semiconductors, hardware, software, AI, cloud, networking, equipment and materials, plus the universities, research parks and organizations that support them. Most of the world's top 20 technology companies are on the map, alongside emerging and midsize firms.",
+    about_dist="Prints are published every year and sent to industry professionals worldwide through trade shows, direct mail and participating companies. Large backlit signs featuring the map have been displayed at San Francisco (SFO) and San José (SJC) international airports.",
+    about_use="It hangs in executive offices, lobbies, boardrooms, labs and work areas all year. Sales, marketing, communications and HR teams use it as a gift for customers and staff, at trade shows and in recruiting.",
     reach_lead="A Silicon Valley poster isn't seen once and thrown away. It hangs in executive offices, lobbies, boardrooms and labs for a whole year, and on backlit displays at SFO and San José airports. Every day, everyone who walks past sees every company on it.",
     learn=[('Explainer', 'How a chip goes from design to wafer to product', 'Follow the path through companies on the map: design software, equipment, fabs and packaging.'),
            ('History', 'The pioneers on the map', 'Hewlett, Packard, Shockley, Jobs and more: the people behind the valley, with bios and videos on the interactive map.'),
@@ -160,9 +164,10 @@ tpl = env.get_template('region.html.j2')
 for folder, r in REGIONS.items():
     sp = spots(r['key'])
     key = r['key']
-    r['marquee_logos'] = [(n, LOGOS[key][n]) for n in MARQUEE[key] if n in LOGOS[key]]
     r['linkedin'] = LINKEDIN[key]; r['linkedin_co'] = LINKEDIN['company']
     dirl, inds = directory(key, sp, r['participants'])
+    urls = {c['name']: c['url'] for c in dirl}
+    r['marquee_logos'] = [(n, LOGOS[key][n], urls.get(n, '')) for n in MARQUEE[key] if n in LOGOS[key]]
     r['dir_count'] = len(dirl); r['industries'] = inds
     r['news_logos'] = [(n, LOGOS[key].get(n), next((c['url'] for c in dirl if c['name'] == n), '')) for n in r['news_from']]
     di = next(i for i, x in enumerate(sp) if x.get('name') == r['demo_name'] and x.get('kind') == 'expanded')
@@ -175,3 +180,61 @@ for folder, r in REGIONS.items():
     html = tpl.render(r=r, packages=PACKAGES, events=EVENTS, js=json.dumps(js, ensure_ascii=False).replace('</', '<\\/'))
     open(os.path.join(ROOT, folder, 'index.html'), 'w').write(html)
     print('built', folder, len(sp), 'spots, demo', r['demo']['name'], r['demo']['adspace'])
+
+# ---------- Home page ----------
+ALL = {}
+for folder, r in REGIONS.items():
+    for c in directory(r['key'], spots(r['key']), r['participants'])[0]:
+        ALL.setdefault(c['name'], dict(n=c['name'], i=c['ind'], t=c['tags'], l=c['logo'], r=[]))['r'].append([r['name'], '../' + folder + '/'])
+HOME_REGIONS = [
+  # name, category, area, poster image, page url
+  ('Silicon Valley', 'tech', 'Northern California', 'sv27-900.jpg', '../silicon-valley/'),
+  ('Silicon Desert', 'tech', 'Arizona', 'r/sd27-900.jpg', '../silicon-desert/'),
+  ('Silicon Hills', 'tech', 'Austin, Texas', 'p-silicon-hills.jpg', None),
+  ('Silicon Forest', 'tech', 'Oregon', 'p-silicon-forest.jpg', None),
+  ('DFW Technoplex', 'tech', 'Dallas–Fort Worth', 'p-dfw.jpg', None),
+  ('Tech Coast', 'tech', 'Southern California', 'p-tech-coast.jpg', None),
+  ('East Coast Tech', 'tech', 'U.S. East Coast', 'p-east-coast-tech.jpg', None),
+  ('Tech Triangle', 'tech', 'North Carolina', 'p-tech-triangle.jpg', None),
+  ('Lone Star Tech', 'tech', 'Texas', 'poster-soon.svg', None),
+  ('New York Photonics', 'tech', 'New York', 'poster-soon.svg', None),
+  ('South Florida Tech Gateway', 'tech', 'South Florida', 'poster-soon.svg', None),
+  ('Silicon Europe', 'tech', 'Europe', 'p-silicon-europe.jpg', None),
+  ('Techno Tokyo', 'tech', 'Japan', 'p-techno-tokyo.jpg', None),
+  ('Málaga', 'tech', 'Spain', 'poster-soon.svg', None),
+  ('Silicon World', 'tech', 'Global', 'p-silicon-world.jpg', None),
+  ('Bioscience West', 'bio', 'Western U.S.', 'p-bioscience-west.jpg', None),
+  ('Bioscience East', 'bio', 'Eastern U.S.', 'p-bioscience-east.jpg', None),
+  ('Bioscience Midwest', 'bio', 'Midwest', 'p-bio-midwest.jpg', None),
+  ('BIO Triangle', 'bio', 'North Carolina', 'p-bio-triangle.jpg', None),
+  ('BIO Europe', 'bio', 'Europe', 'p-bio-europe.jpg', None),
+  ('Global BIO', 'bio', 'Global', 'p-global-bio.jpg', None),
+]
+ICON = lambda d: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'
+PROMO = [
+  dict(name='Apparel', short='apparel', text='T-shirts, polos, jackets and caps with your logo, for events and teams.', icon=ICON('<path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 01-8 0z"/>')),
+  dict(name='Drinkware', short='drinkware', text='Mugs, tumblers and bottles that stay on desks and in labs.', icon=ICON('<path d="M6 3h12l-1.5 17a1 1 0 01-1 1h-7a1 1 0 01-1-1z"/><path d="M6.5 8h11"/>')),
+  dict(name='Tech accessories', short='tech accessories', text='Mouse pads, chargers, USB drives and desk gadgets.', icon=ICON('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>')),
+  dict(name='Trade show giveaways', short='giveaways', text='Pens, bags, lanyards and more to hand out at your booth.', icon=ICON('<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7S10.5 3 8 3a2 2 0 000 4h4zm0 0s1.5-4 4-4a2 2 0 010 4h-4z"/>')),
+  dict(name='Office & desk', short='office items', text='Notebooks, calendars and desk items for onboarding kits.', icon=ICON('<path d="M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 8h8M8 12h8M8 16h5"/>')),
+  dict(name='Custom maps & posters', short='custom maps', text='Custom-imprinted posters and maps made for your company.', icon=ICON('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>')),
+]
+sv, sd = REGIONS['silicon-valley'], REGIONS['silicon-desert']
+strip = []
+for a, b in zip(sv['marquee_logos'], sd['marquee_logos']): strip += [a, b]
+home = dict(
+  regions=[dict(name=n, cat=c, area=a, img=i, url=u) for n, c, a, i, u in HOME_REGIONS],
+  strip=strip[:36], reach=REACH, events=EVENTS, linkedin=LINKEDIN['company'],
+  quotes=[sv['quotes'][0], sd['quotes'][0], sv['quotes'][2]],
+  dir_try=['Semiconductors', 'Aerospace', 'Lasers', 'PCB', 'Software', 'Healthcare'],
+  learn=[sv['learn'][0] + ('../silicon-valley/#learn', 'Silicon Valley'), sd['learn'][0] + ('../silicon-desert/#learn', 'Silicon Desert'), sv['learn'][1] + ('../silicon-valley/#learn', 'Silicon Valley')],
+  products=[dict(name='Silicon Valley Map & Calendar 2027', k='24″ × 36″ poster', price=25, img='sv27-900.jpg', url='../silicon-valley/#buy'),
+            dict(name='Silicon Desert Map & Calendar 2027', k='20″ × 29″ poster', price=25, img='r/sd27-900.jpg', url='../silicon-desert/#buy'),
+            dict(name='Silicon Valley 150-piece puzzle', k='Gift · 11″ × 17″', price=29, img='p-puzzle.jpg', url='../silicon-valley/#buy'),
+            dict(name='Silicon Valley mouse pad', k='Gift', price=16, img='p-silicon-valley.jpg', url='../silicon-valley/#buy')],
+  promo=PROMO, wide=['p-silicon-world.jpg', 'p-global-bio.jpg'],
+)
+home['js'] = json.dumps(dict(dir=sorted(ALL.values(), key=lambda c: (c['l'] is None, c['n'].lower()))), ensure_ascii=False).replace('</', '<\\/')
+os.makedirs(os.path.join(ROOT, 'home'), exist_ok=True)
+open(os.path.join(ROOT, 'home', 'index.html'), 'w').write(env.get_template('home.html.j2').render(**home))
+print('built home', len(ALL), 'companies in search')
