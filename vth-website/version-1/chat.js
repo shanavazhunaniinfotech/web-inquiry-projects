@@ -144,7 +144,7 @@
   }
   function pick(t) {
     useChips();
-    if (t === 'Skip' && (st.step === 'org' || st.step === 'mobile')) { push({ who: 'me', text: 'Skip' }); return skip(); }
+    if (t === 'Skip' && (st.step === 'org' || st.step === 'mobile')) { push({ who: 'me', text: 'Skip', field: true }); return skip(); }
     push({ who: 'me', text: t });
     if (t === 'Talk to a person') { st.topic = st.topic || 'Talk to a person'; return handover('Of course.'); }
     st.topic = t; save(); answer(t);
@@ -156,7 +156,8 @@
   }
   function send(v) {
     if (!v) { inp.focus(); return; }
-    useChips(); push({ who: 'me', text: v });
+    var stepAnswer = st.step !== 'ai' && st.step !== 'human';
+    useChips(); push({ who: 'me', text: v, field: stepAnswer });
     if (st.step !== 'ai' && st.step !== 'human' && PRIORITY.test(v) && st.step !== 'email' && st.step !== 'mobile' && flagPriority()) { ai('Thank you for telling us. ' + DANGER + ' I’ve marked this as Priority.', false, function () { nextAsk(); }); return; }
     if (st.step === 'name') { st.name = v; save(); return nextAsk(); }
     if (st.step === 'email') {
@@ -166,7 +167,7 @@
     if (st.step === 'org') { if (/^skip$/i.test(v)) return skip(); st.org = v; st.orgAsked = true; save(); return nextAsk(); }
     if (st.step === 'mobile') {
       if (/^skip$/i.test(v) && !st.call) return skip();
-      if (!/^\+?[\d\s()-]{10,}$/.test(v) || v.replace(/\D/g, '').length < 10) { ai('That number doesn’t look quite right. Could you check it? For example 07700 900123.'); return; }
+      if (!/^\+?[\d\s()-]{10,}$/.test(v) || v.replace(/\D/g, '').length < 10) { ai('That number doesn’t look quite right. Could you check it? For example 07700 900123.' + (st.call ? '' : ' Or tap Skip.'), false, st.call ? null : function () { push({ chips: ['Skip'] }); }); return; }
       st.mobile = v; st.mobAsked = true; save(); return nextAsk();
     }
     if (st.step === 'human') { if (PRIORITY.test(v) && flagPriority()) ai('Thank you for telling us. ' + DANGER + ' I’ve marked this as Priority for our safeguarding lead.'); return; }
@@ -197,7 +198,7 @@
     mount();
     opener = fab;
     box.hidden = false; fab.setAttribute('aria-expanded', 'true'); fab.setAttribute('aria-label', 'Close chat'); fab.classList.add('is-open'); fab.classList.remove('has-new');
-    lock(true); greet(); render();
+    lock(true); status(); fab.classList.remove('is-tuck'); greet(); render();
     if (PH[st.step]) setPh(PH[st.step]);
     setTimeout(function () { inp.focus(); }, 30);
   }
@@ -220,13 +221,55 @@
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) close(); });
     window.addEventListener('storage', function (e) { if (e.key === ADMIN) pullReplies(); if (e.key === KEY) { st = load() || st; render(); } });
     pullReplies();
+    var cfg = settings(), on = ukOpen();
     var live = d.getElementById('chatLive');
-    if (live && !ukOpen()) { live.classList.add('is-off'); live.textContent = 'Offline now · we’ll reply by email and in the chat'; }
+    if (live) { live.classList.toggle('is-off', !on); live.textContent = (on ? 'Online now · ' : 'Offline now · we’ll reply by email · ') + hoursText(cfg); }
+    var pills = d.getElementById('chatTopics');
+    if (pills) pills.innerHTML = (cfg.topics || TOPICS).map(function (t) { return '<button type="button" data-chat-topic="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
+    status();
+    // phones: tuck the launcher to the edge while it would cover a control (QA nit e)
+    var raf = 0, tuck = function () { raf = 0; fab.classList.toggle('is-tuck', box.hidden && covers()); };
+    var later = function () { if (!raf) raf = requestAnimationFrame(tuck); };
+    window.addEventListener('scroll', later, { passive: true }); window.addEventListener('resize', later); setTimeout(tuck, 300); setTimeout(tuck, 1200);
+  }
+  function covers() {
+    if (!window.matchMedia('(max-width:599px)').matches) return false;
+    // resting position from CSS (the tuck transform may be mid-animation)
+    var cs = getComputedStyle(fab), w = fab.offsetWidth, h = fab.offsetHeight, R = d.documentElement.clientWidth - parseFloat(cs.right), Bt = innerHeight - parseFloat(cs.bottom);
+    var r = { left: R - w, top: Bt - h, width: w, height: h }, hit = false;
+    var pts = []; [0.04, 0.3, 0.5, 0.7, 0.96].forEach(function (fx) { [0.04, 0.3, 0.5, 0.7, 0.96].forEach(function (fy) { pts.push([r.left + r.width * fx, r.top + r.height * fy]); }); });
+    pts.forEach(function (pt) {
+      (d.elementsFromPoint(pt[0], pt[1]) || []).forEach(function (el) {
+        if (hit || fab.contains(el) || el.closest('.vchat, .mcta, .nav')) return;
+        if (el.closest('a[href], button, input, select, textarea, label')) hit = true;
+      });
+    });
+    return hit;
+  }
+  var DAYN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  function hoursText(c) {
+    var ds = DAYN.filter(function (x) { return c.days.indexOf(x) > -1; }), i0 = DAYN.indexOf(ds[0]);
+    var run = ds.length > 2 && ds.every(function (x, i) { return DAYN.indexOf(x) === i0 + i; });
+    var h = function (n) { n = +n; return (n % 12 || 12) + (n < 12 ? 'am' : 'pm'); };
+    if (!ds.length) return 'no live hours set';
+    return (run ? ds[0] + '–' + ds[ds.length - 1] : ds.join(', ')) + ' ' + h(c.from) + '–' + h(c.to);
+  }
+  function status() {
+    var on = ukOpen(), el = box.querySelector('.vchat__status');
+    el.classList.toggle('is-off', !on);
+    el.textContent = on ? 'AI assistant · a person can join' : 'Offline · AI assistant · we’ll reply by email';
   }
 
   // contact links open the chat instead of a form page
   d.addEventListener('click', function (e) {
-    var a = e.target.closest('[data-chat], a[href]'); if (!a || a.closest('.vchat')) return;
+    var a = e.target.closest('[data-chat], [data-chat-topic], a[href]'); if (!a || a.closest('.vchat')) return;
+    if (a.hasAttribute('data-chat-topic')) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+      e.preventDefault(); closeMenu();
+      var tp = a.getAttribute('data-chat-topic'), msg = a.getAttribute('data-chat-msg');
+      if (msg) startIntent({ topic: tp, msg: msg }); else openTopic(tp);
+      opener = a; return;
+    }
     if (!a.hasAttribute('data-chat')) {
       var href = a.getAttribute('href') || '';
       var txt = (a.textContent || '').replace(/\s+/g, ' ').trim();
@@ -244,6 +287,12 @@
     opener = a;
   });
 
+  function openTopic(t) {
+    open();
+    if (st.step === 'ai') return pick(t);
+    useChips(); push({ who: 'me', text: t });
+    if (st.step === 'human') ai('Got it, I’ve added that for the team. They’ll reply here.');
+  }
   function closeMenu() { var burger = d.querySelector('#menu.is-open') && d.querySelector('[aria-controls="menu"][aria-expanded="true"], .nav [aria-label="Close menu"]'); if (burger) burger.click(); }
   window.VTHChat = { open: open, close: close };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mount); else mount();

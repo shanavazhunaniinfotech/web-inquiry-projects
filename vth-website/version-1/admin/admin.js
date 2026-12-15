@@ -119,7 +119,7 @@
   function chatTable(rows) {
     if (!rows.length) return '<p class="adm-empty">No chats match these filters.</p>';
     return '<table class="atable"><thead><tr><th>Visitor</th><th>Topic</th><th>Status</th><th>Assigned</th><th>Updated</th></tr></thead><tbody>' + rows.map(function (x) {
-      var last = (x.msgs || []).filter(function (m) { return m.who === 'me'; }).slice(-1)[0];
+      var last = (x.msgs || []).filter(function (m) { return m.who === 'me' && !m.field && !/^skip$/i.test(m.text); }).slice(-1)[0];
       return '<tr data-open="#chats/' + esc(x.id) + '"><td><button type="button" class="rowlink" data-go="#chats/' + esc(x.id) + '">' + esc(x.name) + '</button>' + (x.priority ? ' <span class="tag tag--prio">Priority</span>' : '') + (x.call ? ' <span class="tag tag--Waiting">Call</span>' : '') + (x.org ? '<small><b>' + esc(x.org) + '</b></small>' : '') + '<small>' + esc(last ? last.text.slice(0, 70) : '') + '</small></td>' +
         '<td data-l="Topic">' + esc(x.topic) + '</td><td data-l="Status"><span class="tag tag--' + esc(x.status) + '">' + esc(x.status) + '</span></td><td data-l="Assigned">' + esc(x.assignee || 'Unassigned') + '</td><td data-l="Updated">' + fmt(x.updated || x.created) + '</td></tr>';
     }).join('') + '</tbody></table>';
