@@ -459,3 +459,35 @@ a.stat:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -18px rgba(1
 @media (max-height: 860px) and (min-width: 1101px) { .side-promo p { display: none; } .nav a { padding: 8px 12px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .chat-list .pills { flex-wrap: wrap; padding: 0 16px 12px; }
+
+/* ---------- Pagination (Neil, 15 Dec): page numbers, prev/next, "Showing X–Y of Z" (same look as the website pager) ---------- */
+.pg-off, .pg-nomatch { display: none !important; }
+.pager { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 18px; margin-top: 18px; }
+.pager[hidden] { display: none; }
+.pager-info { margin: 0; color: var(--muted); font-size: 14px; }
+.pager-info b { color: var(--ink); font-weight: 700; }
+.pager-nav { display: flex; align-items: center; gap: 8px; }
+.pg-nums { display: flex; align-items: center; gap: 6px; }
+.pg-btn, .pg-num { height: 40px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1.5px var(--line); font: 600 14px var(--f-body); color: var(--ink); cursor: pointer; transition: box-shadow .2s, background .2s, color .2s; }
+.pg-btn { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; }
+.pg-next { color: var(--pink); font-weight: 700; }
+.pg-num { min-width: 40px; padding: 0 6px; }
+.pg-btn:hover:not(:disabled), .pg-num:hover { box-shadow: 0 0 0 2px var(--pink); }
+.pg-num.is-on { background: var(--pink); color: #fff; box-shadow: var(--shadow-pink); }
+.pg-btn:disabled { opacity: .45; cursor: default; }
+.pg-btn:focus-visible, .pg-num:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+.pg-gap { color: var(--muted); font-weight: 700; padding: 0 2px; }
+.card-pad-0 > .pager { padding: 0 22px 20px; }
+.pager--compact { margin-top: 10px; padding: 10px 4px 0; border-top: 1px solid var(--line); gap: 8px; }
+.pager--compact .pager-info { font-size: 13px; }
+.pager--compact .pg-btn, .pager--compact .pg-num { height: 34px; font-size: 13px; }
+.pager--compact .pg-num { min-width: 34px; }
+.pager--compact .pg-btn { width: 34px; padding: 0; justify-content: center; }
+.pager--compact .pg-btn span { display: none; }
+@media (max-width: 680px) {
+  .pager { justify-content: center; text-align: center; }
+  .pager-info { width: 100%; }
+  .pg-btn { width: 40px; padding: 0; justify-content: center; }
+  .pg-btn span { display: none; }
+  .card-pad-0 > .pager { padding: 0 16px 16px; }
+}

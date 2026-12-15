@@ -257,9 +257,63 @@
     if (t) t.click();
   }
 
+  // pagination (Neil, 15 Dec: every list gets page numbers, prev/next and "Showing X–Y of Z")
+  // <list data-paginate="9" data-noun="courses" [data-pg-search="#input"] [data-pg-compact]>
+  // Works with the tab filters and searches: items they hide (hidden / display:none / .pg-nomatch) are left out,
+  // and any change to them sends the list back to page 1.
+  function pagers() {
+    $$('[data-paginate]').forEach(list => {
+      const per = +list.dataset.paginate || 9, noun = list.dataset.noun || 'items';
+      const items = () => [...list.children];
+      const host = list.closest('.tbl-wrap') || list;
+      const pg = document.createElement('div');
+      pg.className = 'pager' + (list.hasAttribute('data-pg-compact') ? ' pager--compact' : '');
+      host.after(pg);
+      let page = 1, busy = false, sig = '';
+      const sigOf = () => items().map(el => ok(el) ? 1 : 0).join('');
+      const ok = el => !el.hidden && el.style.display !== 'none' && !el.classList.contains('pg-nomatch');
+      const nums = (n, cur) => {
+        if (n <= 7) return Array.from({ length: n }, (_, i) => i + 1);
+        const out = [1]; const a = Math.max(2, cur - 1), b = Math.min(n - 1, cur + 1);
+        if (a > 2) out.push('…'); for (let i = a; i <= b; i++) out.push(i); if (b < n - 1) out.push('…'); out.push(n); return out;
+      };
+      const render = () => {
+        busy = true;
+        const all = items(), vis = all.filter(ok), total = vis.length, pages = Math.max(1, Math.ceil(total / per));
+        page = Math.min(Math.max(1, page), pages);
+        all.forEach(el => el.classList.remove('pg-off'));
+        vis.forEach((el, i) => el.classList.toggle('pg-off', i < (page - 1) * per || i >= page * per));
+        const from = total ? (page - 1) * per + 1 : 0, to = Math.min(total, page * per);
+        pg.hidden = !total;
+        pg.innerHTML = `<p class="pager-info">Showing <b>${from}–${to}</b> of <b>${total}</b> ${noun}</p>` + (pages > 1 ?
+          `<nav class="pager-nav" aria-label="Pages"><button type="button" class="pg-btn pg-prev" ${page === 1 ? 'disabled' : ''} aria-label="Previous page"><i class="ph-bold ph-caret-left"></i><span>Previous</span></button><span class="pg-nums">` +
+          nums(pages, page).map(n => n === '…' ? '<span class="pg-gap">…</span>' : `<button type="button" class="pg-num${n === page ? ' is-on' : ''}" ${n === page ? 'aria-current="page"' : ''} data-p="${n}" aria-label="Page ${n}">${n}</button>`).join('') +
+          `</span><button type="button" class="pg-btn pg-next" ${page === pages ? 'disabled' : ''} aria-label="Next page"><span>Next</span><i class="ph-bold ph-caret-right"></i></button></nav>` : '');
+        sig = sigOf(); mo.takeRecords(); busy = false;
+      };
+      pg.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b || b.disabled) return;
+        page = b.dataset.p ? +b.dataset.p : page + (b.classList.contains('pg-next') ? 1 : -1);
+        render();
+        const top = (list.closest('.tbl-wrap') || list).getBoundingClientRect().top;
+        if (top < 70) (list.closest('.card, .tbl-wrap, section') || list).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      });
+      const mo = new MutationObserver(() => { if (busy || sigOf() === sig) return; page = 1; render(); });
+      mo.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style'] });
+      const q = list.dataset.pgSearch && $(list.dataset.pgSearch);
+      if (q) q.addEventListener('input', () => {
+        const v = q.value.trim().toLowerCase();
+        items().forEach(el => el.classList.toggle('pg-nomatch', !!v && !el.textContent.toLowerCase().includes(v)));
+        page = 1; render();
+      });
+      render();
+    });
+  }
+
   buildShell();
   wire();
   hashTab();
+  pagers();
   flows();
   charts();
   entrance();

@@ -181,6 +181,7 @@
     const cards = $$('.course', lib), q = $('.lib-search input', lib), cat = $('.lib-cat select', lib);
     const savedBtn = $('.lib-saved', lib), countEl = $('.lib-count', lib), pagesEl = $('.lib-pages', lib), empty = $('.lib-empty', lib);
     let page = 1, onlySaved = false;
+    const showEl = document.createElement('p'); showEl.className = 'lib-showing'; pagesEl.before(showEl);   // "Showing X–Y of Z" (Neil, 15 Dec)
     const inAud = el => !aud || el.dataset.aud === aud;
     cards.forEach(c => { c._text = c.textContent.toLowerCase(); });
     const syncHearts = () => {
@@ -200,6 +201,8 @@
       let nums = [];
       for (let i = 1; i <= pages; i++) if (pages <= 6 || i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…');
       pagesEl.hidden = pages < 2;
+      showEl.hidden = !match.length;
+      showEl.innerHTML = `Showing <b>${(page - 1) * PER + 1}–${Math.min(match.length, page * PER)}</b> of <b>${match.length}</b> courses`;
       pagesEl.innerHTML = `<button type="button" class="pg-btn pg-prev" ${page === 1 ? 'disabled' : ''}><i class="ph-bold ph-caret-left"></i> Previous</button><span class="pg-nums">` +
         nums.map(n => n === '…' ? '<span class="pg-gap">…</span>' : `<button type="button" class="pg-num${n === page ? ' is-on' : ''}" ${n === page ? 'aria-current="page"' : ''} data-p="${n}">${n}</button>`).join('') +
         `</span><button type="button" class="pg-btn pg-next" ${page === pages ? 'disabled' : ''}>Next <i class="ph-bold ph-caret-right"></i></button>`;
