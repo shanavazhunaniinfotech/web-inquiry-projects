@@ -176,13 +176,13 @@
   const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) { /* private mode */ } };
   $$('.lib').forEach(lib => {
     const PER = 9;
-    const audBtns = $$('[data-aud]', lib.closest('section') || document).filter(b => b.classList.contains('mode-btn'));
+    const audBtns = $$('[data-aud]', lib.closest('section') || document).filter(b => b.classList.contains('mode-btn') && !b.hidden);
     let aud = audBtns.length ? 'brand' : null;
     const cards = $$('.course', lib), q = $('.lib-search input', lib), cat = $('.lib-cat select', lib);
     const savedBtn = $('.lib-saved', lib), countEl = $('.lib-count', lib), pagesEl = $('.lib-pages', lib), empty = $('.lib-empty', lib);
     let page = 1, onlySaved = false;
     const showEl = document.createElement('p'); showEl.className = 'lib-showing'; pagesEl.before(showEl);   // "Showing X–Y of Z" (Neil, 15 Dec)
-    const inAud = el => !aud || el.dataset.aud === aud;
+    const inAud = el => !aud || aud === 'all' || el.dataset.aud === aud;
     cards.forEach(c => { c._text = c.textContent.toLowerCase(); });
     const syncHearts = () => {
       cards.forEach(c => { const on = favs.has(c.dataset.id), b = $('.course-fav', c); b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); $('i', b).className = (on ? 'ph-fill' : 'ph-bold') + ' ph-heart'; });
@@ -248,6 +248,9 @@
       fillCats(); placePill();
       const h = location.hash;
       if (h === '#community-courses' || h === '#brand-courses') setTimeout(() => setAud(h === '#community-courses' ? 'community' : 'brand', true), 60);
+      // dashboards open it on the member's own side: ?aud=community|brand|all (Neil, 15 Dec 8:41 PM)
+      const want = new URLSearchParams(location.search).get('aud');
+      if (want && want !== aud && audBtns.some(b => b.dataset.aud === want)) setAud(want);
     }
     syncHearts(); render();
   });

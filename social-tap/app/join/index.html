@@ -14,6 +14,15 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
   <link rel="stylesheet" href="../assets/app.css" />
   <style>
+    .jn-step { margin-top: 4px; padding: 14px; border-radius: 16px; background: var(--pink-50); border: 1px solid var(--pink-100); }
+    .jn-step .otp { gap: 6px; } .jn-step .otp input { width: 100%; min-width: 0; height: 52px; font-size: 22px; background: #fff; }
+    .jn-ok { color: var(--green); font-weight: 600; display: flex; gap: 6px; align-items: center; }
+    .jn-rules { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; font-size: 13px; color: var(--muted); }
+    .jn-rules li { display: flex; gap: 6px; align-items: center; } .jn-rules li.ok { color: var(--green); font-weight: 600; }
+    .jn-err { color: #C21F4A; font-size: 13.5px; font-weight: 600; min-height: 0; margin: 0; } .jn-err:empty { display: none; }
+    .jn-via { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); font-size: 13.5px; }
+  </style>
+  <style>
     /* login + join: shared look (prefix .au-) */
     .auth-art::before { content: ""; position: absolute; right: -120px; bottom: -80px; width: 420px; height: 300px; background: var(--pink); clip-path: polygon(30% 0, 100% 12%, 100% 100%, 0 100%); opacity: .9; pointer-events: none; }
     .auth-art > * { position: relative; z-index: 1; }
@@ -224,7 +233,7 @@
   <section class="auth-form">
     <div class="auth-box">
       <h2>Create your <span class="pk">account</span></h2>
-      <p class="au-sub">It's free and takes about two minutes.</p>
+      <p class="au-sub">It's free and takes about two minutes. Your email, a code and a password, then straight on to your profile.</p>
 
       <div class="jn-as">
         <span class="lbl">I'm joining as</span>
@@ -236,12 +245,25 @@
         <p class="jn-desc" id="jn-desc" aria-live="polite"></p>
       </div>
 
-      <form class="au-form" id="jn-form">
+      <form class="au-form" id="jn-form" novalidate>
+        <p class="jn-via" id="jn-via" hidden></p>
         <div class="field">
           <label for="jn-mail">Email address</label>
           <div class="input-ic"><i class="ph-duotone ph-envelope-simple"></i><input class="input" id="jn-mail" type="email" placeholder="Enter your email address" autocomplete="email"></div>
         </div>
-        <button class="btn btn-primary btn-lg btn-block" type="submit">Continue with email <i class="ph-bold ph-arrow-right"></i></button>
+        <div class="jn-step" id="jn-code" hidden>
+          <div class="row-between wrap"><div><b class="strong">Enter your 6-digit code</b><p class="small muted">Sent to <span id="jn-sent-to"></span></p></div><button class="link" type="button" style="border:0;background:none" id="jn-resend">Send again</button></div>
+          <div class="otp mt-12" id="jn-otp"><input inputmode="numeric" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6"></div>
+          <button class="link mt-8" type="button" style="border:0;background:none" id="jn-fill">Prototype: fill a code</button>
+          <p class="small mt-8 jn-ok" id="jn-verified" hidden><i class="ph-bold ph-check-circle"></i> Email verified</p>
+        </div>
+        <div class="jn-step" id="jn-pwbox" hidden>
+          <div class="field"><label for="jn-pw">Choose a password</label><div class="input-ic"><i class="ph-duotone ph-lock-key"></i><input class="input" id="jn-pw" type="password" placeholder="At least 8 characters" autocomplete="new-password"></div></div>
+          <div class="field mt-12"><label for="jn-pw2">Confirm password</label><div class="input-ic"><i class="ph-duotone ph-lock-key"></i><input class="input" id="jn-pw2" type="password" placeholder="Type it again" autocomplete="new-password"></div></div>
+          <ul class="jn-rules" id="jn-rules"><li data-r="len"><i class="ph-bold ph-circle"></i>8 or more characters</li><li data-r="num"><i class="ph-bold ph-circle"></i>A number</li><li data-r="cap"><i class="ph-bold ph-circle"></i>A capital letter</li><li data-r="match"><i class="ph-bold ph-circle"></i>Both match</li></ul>
+        </div>
+        <p class="jn-err" id="jn-err" role="alert"></p>
+        <button class="btn btn-primary btn-lg btn-block" type="submit" id="jn-go"><span>Continue with email</span> <i class="ph-bold ph-arrow-right"></i></button>
       </form>
       <div class="or">or sign up with</div>
       <div class="sso">
@@ -265,16 +287,58 @@
 </script>
 <script>
   (function () {
-    // the account type is picked here only; the brand signup starts at verifying the email (Neil, 15 Dec)
-    function next(via) {
-      var on = document.querySelector('.jn-opts .opt.is-on');
-      try {
-        sessionStorage.setItem('st-join', JSON.stringify({ via: via || 'email', mail: document.getElementById('jn-mail').value.trim(), both: !!(on && on.querySelector('b').textContent === 'Both') }));
-      } catch (e) { /* private mode */ }
-      location.href = on && on.dataset.go === 'creator' ? '../creator/join/' : '../brand/signup/';   // creators: account sign-up page, then profile set-up (Neil, 15 Dec)
+    // The whole account sign-up happens on this page: type, email, 6-digit code, password (Neil, 15 Dec 8:41 PM).
+    // Google / Apple / Facebook still confirm the email with a code (no password). Then straight on to the profile set-up,
+    // the same way for Brand, Community and Both: nothing asks for the type or the email again.
+    var $ = function (q) { return document.querySelector(q); }, $$ = function (q) { return Array.prototype.slice.call(document.querySelectorAll(q)); };
+    var stage = 'mail', via = 'email', mail = $('#jn-mail'), err = $('#jn-err'), go = $('#jn-go'), otp = $$('#jn-otp input');
+    function label(t) { go.querySelector('span').textContent = t; }
+    function fail(t, el) { err.textContent = t; if (el) el.focus(); }
+    function type() { var on = $('.jn-opts .opt.is-on'); return on ? on.querySelector('b').textContent : 'Brand'; }
+    function sendCode() {
+      var m = mail.value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(m)) { fail('Enter a valid email address, e.g. name@example.com', mail); return; }
+      err.textContent = ''; $('#jn-sent-to').textContent = m; $('#jn-code').hidden = false; stage = 'code'; label('Verify email');
+      if (window.stToast) stToast('Code sent to ' + m); otp[0].focus();
     }
-    document.getElementById('jn-form').addEventListener('submit', function (e) { e.preventDefault(); next('email'); });
-    document.querySelectorAll('[data-sso]').forEach(function (b) { b.addEventListener('click', function () { next(b.textContent.trim()); }); });
+    function rules() {
+      var v = $('#jn-pw').value, r = { len: v.length >= 8, num: /\d/.test(v), cap: /[A-Z]/.test(v), match: !!v && v === $('#jn-pw2').value };
+      Object.keys(r).forEach(function (k) { var li = $('#jn-rules [data-r="' + k + '"]'); li.classList.toggle('ok', r[k]); li.querySelector('i').className = 'ph-bold ' + (r[k] ? 'ph-check-circle' : 'ph-circle'); });
+      return r.len && r.num && r.cap && r.match;
+    }
+    function finish() {
+      var t = type();
+      try { sessionStorage.setItem('st-join', JSON.stringify({ via: via, mail: mail.value.trim(), type: t, both: t === 'Both', done: true })); } catch (e) { /* private mode */ }
+      location.href = t === 'Community' ? '../creator/signup/' : '../brand/signup/';
+    }
+    otp.forEach(function (inp, k) {
+      inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(-1); if (inp.value && otp[k + 1]) otp[k + 1].focus(); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !inp.value && otp[k - 1]) otp[k - 1].focus(); });
+      inp.addEventListener('paste', function (e) { var d = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (d.length === 6) { e.preventDefault(); d.split('').forEach(function (c, n) { otp[n].value = c; }); go.focus(); } });
+    });
+    $('#jn-fill').addEventListener('click', function () { '841629'.split('').forEach(function (d, n) { otp[n].value = d; }); go.focus(); });
+    $('#jn-resend').addEventListener('click', function () { if (window.stToast) stToast('A new code is on its way to ' + mail.value.trim()); });
+    $('#jn-pw').addEventListener('input', rules); $('#jn-pw2').addEventListener('input', rules);
+    mail.addEventListener('input', function () { if (stage !== 'mail') { stage = 'mail'; $('#jn-code').hidden = true; $('#jn-pwbox').hidden = true; $('#jn-verified').hidden = true; otp.forEach(function (i) { i.value = ''; }); label(via === 'email' ? 'Continue with email' : 'Send me a code'); } });
+    $('#jn-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (stage === 'mail') return sendCode();
+      if (stage === 'code') {
+        if (otp.some(function (i) { return !i.value; })) return fail('Enter all 6 digits of the code we sent you', otp.find(function (i) { return !i.value; }));
+        err.textContent = ''; $('#jn-verified').hidden = false; otp.forEach(function (i) { i.disabled = true; });
+        if (via !== 'email') { stage = 'done'; label('Create my account'); return finish(); }
+        stage = 'pw'; $('#jn-pwbox').hidden = false; label('Create my account'); $('#jn-pw').focus(); return;
+      }
+      if (stage === 'pw') { if (!rules()) return fail('Choose a password that meets all 4 rules', $('#jn-pw')); err.textContent = ''; return finish(); }
+    });
+    $$('[data-sso]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        via = b.textContent.trim(); var v = $('#jn-via'); v.hidden = false;
+        v.innerHTML = '<b>Signing up with ' + via + '.</b> Please confirm your email address with a one-time code.';
+        if (!mail.value) mail.value = via === 'Apple' ? 'neil@icloud.com' : 'neil@grindandco.co.uk';
+        $('#jn-pwbox').hidden = true; stage = 'mail'; sendCode();
+      });
+    });
     var desc = document.getElementById('jn-desc');
     function showDesc() { var on = document.querySelector('.jn-opts .opt.is-on'); desc.textContent = on ? on.querySelector('span').textContent : ''; }
     document.querySelector('.jn-opts').addEventListener('click', function () { setTimeout(showDesc, 0); });

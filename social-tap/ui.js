@@ -151,6 +151,7 @@
 
   /* ---------- Live AI chat: one shared widget for the website and dashboards (GLOBAL-FEATURES.md, G1) ---------- */
   (() => {
+    if (document.documentElement.classList.contains('is-embed')) return; // shown inside a dashboard, which has its own chat
     const me = document.currentScript || $$('script').find(x => /(^|\/)ui\.js(\?|$)/.test(x.getAttribute('src') || ''));
     const c = document.createElement('script'); c.src = new URL('chat.js', me ? me.src : location.href).href; document.body.appendChild(c);
   })();

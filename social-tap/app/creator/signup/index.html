@@ -230,7 +230,7 @@
 
 <header class="flow-top">
   <a class="logo" href="../../index.html" aria-label="Social Tap: all screens"><img src="../../../img/logo.svg" alt="Social Tap"></a>
-  <button class="cs-back" data-prev data-prev-href="../join/"><i class="ph-bold ph-arrow-left"></i>Back</button>
+  <button class="cs-back" data-prev data-prev-href="../../join/?as=community"><i class="ph-bold ph-arrow-left"></i>Back</button>
   <div class="flow-prog"><small data-step-label></small><div class="bar"><span></span></div></div>
   <div class="cs-top-r">
     <span class="saved"><i class="ph-bold ph-cloud-check"></i><span>Autosaved</span></span>
@@ -262,7 +262,7 @@
         <textarea class="textarea mt-12" id="cs-ai-in" placeholder="e.g. I'm Sarah, a marketing assistant in Manchester. I post about brunch spots, local cafés and easy recipes, mostly on Instagram and TikTok."></textarea>
         <div class="cs-docs" id="cs-docs"></div>
         <div class="row-between wrap mt-12" style="gap:10px">
-          <label class="btn btn-ghost btn-sm cs-file"><i class="ph-bold ph-paperclip"></i>Add documents<input type="file" id="cs-ai-file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"></label>
+          <span class="xs muted" id="cs-doc-hint" style="flex-basis:100%;order:9">Add as many as you like (media kit, rate card, CV…). Each one is also saved to your Library, under Documents.</span><label class="btn btn-ghost btn-sm cs-file"><i class="ph-bold ph-paperclip"></i>Add documents<input type="file" id="cs-ai-file" multiple aria-describedby="cs-doc-hint" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"></label>
           <button class="btn btn-primary" type="button" id="cs-ai-go"><i class="ph-fill ph-sparkle"></i>Draft my profile</button>
         </div>
         <div class="bs-aimsg" id="cs-ai-msg" hidden></div>
@@ -295,7 +295,7 @@
           </div>
         </div>
       </div>
-      <div class="step-foot"><button class="btn btn-ghost" data-prev data-prev-href="../join/"><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev data-prev-href="../../join/?as=community"><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
     </section>
 
     <!-- ============ 2 Connect socials ============ -->
@@ -330,6 +330,8 @@
           </div>
         </aside>
       </div>
+      <section class="card mt-16" data-ai-connect="creator" data-optional>
+      </section>
       <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
     </section>
 
@@ -628,6 +630,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="../../assets/app.js"></script>
+<script src="../../assets/ai-connect.js"></script>
 <script>
   (function () {
     // rates enabled only when "set my rates" is picked
@@ -692,7 +695,11 @@ function looksJunk(w) {
     function drawDocs() {
       dbox.innerHTML = docs.map(function (d, i) { return '<span class="chip"><i class="ph-duotone ph-file-text"></i>' + esc(d) + '<button type="button" data-doc="' + i + '" aria-label="Remove ' + esc(d) + '"><i class="ph-bold ph-x"></i></button></span>'; }).join('');
     }
-    $('#cs-ai-file').addEventListener('change', function (e) { [].forEach.call(e.target.files, function (f) { docs.push(f.name); }); e.target.value = ''; drawDocs(); toast(docs.length + (docs.length === 1 ? ' document' : ' documents') + ' added'); });
+    // Neil, 15 Dec 8:41 PM: add as many documents as you like; each one is kept in Library > Documents
+    var LIBK = 'st-lib-docs', today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    function lib() { var l = null; try { l = JSON.parse(localStorage.getItem(LIBK) || 'null'); } catch (er) { l = null; } return Array.isArray(l) ? l : [{ n: 'Sarah-M-media-kit.pdf', at: '2 Sep 2026', from: 'Sign-up' }, { n: 'Rate-card-2026.pdf', at: '2 Sep 2026', from: 'Sign-up' }]; }
+    function toLib(names) { var l = lib(); names.forEach(function (n) { if (!l.some(function (d) { return d.n === n; })) l.push({ n: n, at: today, from: 'Sign-up' }); }); try { localStorage.setItem(LIBK, JSON.stringify(l)); } catch (er) { /* private mode */ } }
+    $('#cs-ai-file').addEventListener('change', function (e) { var add = [].map.call(e.target.files, function (f) { return f.name; }); add.forEach(function (n) { if (docs.indexOf(n) < 0) docs.push(n); }); e.target.value = ''; drawDocs(); toLib(add); toast(add.length + (add.length === 1 ? ' document' : ' documents') + ' added and saved to Library > Documents'); });
     dbox.addEventListener('click', function (e) { var b = e.target.closest('[data-doc]'); if (b) { docs.splice(+b.dataset.doc, 1); drawDocs(); } });
     $('#cs-ai-eg').addEventListener('click', function () {
       ain.value = "I'm Sarah, 24, a marketing assistant in Manchester. I post about brunch spots, independent cafés and easy recipes, mostly on Instagram and TikTok. My followers are mainly women aged 25 to 34 in Greater Manchester. I'd love to work with local food brands.";

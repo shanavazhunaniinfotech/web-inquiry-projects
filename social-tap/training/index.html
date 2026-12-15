@@ -15,6 +15,20 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
   <link rel="stylesheet" href="../style.css" />
   <link rel="stylesheet" href="../pages.css" />
+<script>
+  /* Neil, 15 Dec 8:41 PM: the dashboards show this same course library (Training). ?embed=1 hides the site around it. */
+  if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('is-embed');
+</script>
+<style>
+  .is-embed body { background: transparent; }
+  .is-embed .demo-bar, .is-embed .site-header, .is-embed .site-footer, .is-embed main > section:not(#courses) { display: none !important; }
+  .is-embed #courses { padding: 0 !important; background: transparent; }
+  .is-embed #courses > .container { max-width: none; padding: 0; }
+  .is-embed .lib-head--aud > div:first-child { display: none; }
+  .is-embed .lib-head--aud { justify-content: flex-start; margin-bottom: 18px; }
+  .is-embed .aud-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .is-embed .aud-wrap .type-key { margin: 0; }
+</style>
 </head>
 <body class="inner" data-page="training">
 
@@ -99,6 +113,7 @@
         <div class="mode-switch aud-switch" role="tablist" aria-label="Show courses for">
           <button type="button" role="tab" class="mode-btn is-active" data-aud="brand" aria-selected="true"><i class="ph-duotone ph-storefront"></i> Brands</button>
           <button type="button" role="tab" class="mode-btn" data-aud="community" aria-selected="false"><i class="ph-duotone ph-users-three"></i> Community</button>
+          <button type="button" role="tab" class="mode-btn" data-aud="all" aria-selected="false" hidden data-embed-only><i class="ph-duotone ph-squares-four"></i> All</button>
           <span class="mode-pill" aria-hidden="true"></span>
         </div>
         <p class="type-key"><span><i class="ph-fill ph-play-circle"></i> Video</span><span><i class="ph-fill ph-graduation-cap"></i> Full course</span></p>
@@ -186,6 +201,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>if (document.documentElement.classList.contains('is-embed')) document.querySelectorAll('[data-embed-only]').forEach(function (b) { b.hidden = false; });</script>
 <script src="../ui.js"></script>
 <script src="../pages.js"></script>
 </body>

@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="../../assets/app.css" />
   <style>
     [hidden] { display: none !important; }
-    .lb-att { display: grid; grid-template-columns: 220px repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .lb-att { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: stretch; }
     .lb-att-intro { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
     .lb-att-intro i { font-size: 30px; color: var(--pink); }
     .lb-att-intro h2 { font-size: 20px; font-weight: 800; }
@@ -54,7 +54,7 @@
     .lb-ai b { display: block; color: var(--ink); font-size: 14.5px; }
     .lb-ai small { color: var(--muted); font-size: 13px; }
     @media (max-width: 1280px) {
-      .lb-att { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lb-att { grid-template-columns: minmax(0, 1fr); }
       .lb-att-intro { grid-column: 1 / -1; flex-direction: row; align-items: center; }
       .lb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
@@ -88,7 +88,9 @@
 
   <section class="card card-soft">
     <div class="lb-att">
-      <div class="lb-att-intro"><i class="ph-duotone ph-warning-circle"></i><div><h2>Needs your attention</h2><p class="muted small">3 items need action</p></div></div>
+      <div class="lb-att-intro"><i class="ph-duotone ph-warning-circle"></i><div><h2>Needs your attention</h2><p class="muted small" id="lb-att-n">5 items need action</p></div></div>
+      <div class="lb-att-main">
+        <div class="lb-att-track" id="lb-att" tabindex="0" aria-label="Items that need your attention">
       <div class="lb-att-item">
         <div class="lb-top"><div class="thumb"><img src="../../../img/feed6.jpg" alt=""></div><div class="li-main"><b>Grind &amp; Co.</b><small>Discover Our New Menu</small><span class="badge b-red mt-8">Changes requested</span></div></div>
         <button class="btn btn-sm btn-primary" data-open="m-feedback" data-fb="grind">View feedback</button>
@@ -101,6 +103,17 @@
         <div class="lb-top"><div class="thumb"><img src="../../../img/feed4.jpg" alt=""></div><div class="li-main"><b>CityFit Gym</b><small>New Year Campaign</small><span class="badge b-purple mt-8">Upcoming submission</span></div></div>
         <button class="btn btn-sm btn-primary" data-open="m-upload">Submit content</button>
       </div>
+      <div class="lb-att-item">
+        <div class="lb-top"><div class="thumb"><img src="../../../img/feed3.jpg" alt=""></div><div class="li-main"><b>GlowSkin</b><small>UGC Video Series</small><span class="badge b-red mt-8">Changes requested</span></div></div>
+        <button class="btn btn-sm btn-primary" data-open="m-feedback" data-fb="glow">View feedback</button>
+      </div>
+      <div class="lb-att-item">
+        <div class="lb-top"><div class="thumb"><img src="../../../img/feed2.jpg" alt=""></div><div class="li-main"><b>Local Gym</b><small>Open Day Campaign</small><span class="badge b-amber mt-8">Due in 3 days</span></div></div>
+        <button class="btn btn-sm btn-primary" data-open="m-upload">Submit content</button>
+      </div>
+        </div>
+        <div class="lb-att-nav"><small id="lb-att-info"></small><button class="icon-btn" type="button" id="lb-att-prev" aria-label="Previous items"><i class="ph-bold ph-caret-left"></i></button><button class="icon-btn" type="button" id="lb-att-next" aria-label="More items"><i class="ph-bold ph-caret-right"></i></button></div>
+      </div>
     </div>
   </section>
 
@@ -112,6 +125,7 @@
         <button class="tab" data-tab="submissions">Brand submissions <span class="n">6</span></button>
         <button class="tab" data-tab="portfolio">Portfolio <span class="n">6</span></button>
         <button class="tab" data-tab="drafts">Drafts <span class="n">3</span></button>
+        <button class="tab" data-tab="docs"><i class="ph-bold ph-file-text"></i>Documents <span class="n">2</span></button>
       </div>
     </div>
     <div class="toolbar lb-tools">
@@ -289,11 +303,7 @@
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
     <span class="eyebrow">Brand feedback</span>
     <h2 class="mt-12" style="font-size:22px;font-weight:900" id="fb-title">Grind &amp; Co. · Discover Our New Menu</h2>
-    <div class="list mt-16" id="fb-list"></div>
-    <div class="row wrap mt-16" style="justify-content:flex-end">
-      <a class="btn btn-ghost" href="../messages/"><i class="ph-bold ph-chat-circle-dots"></i>Reply</a>
-      <a class="btn btn-primary" href="../studio/"><i class="ph-bold ph-pencil-simple"></i>Make changes</a>
-    </div>
+    <div id="fb-list"></div>
   </div>
 </div>
 
@@ -314,6 +324,102 @@
       }
       var v = e.target.closest('#lb-view button');
       if (v) document.getElementById('lb-grid').classList.toggle('is-list', v.dataset.v === 'list');
+    });
+  })();
+</script>
+<script>
+  // Neil, 15 Dec 8:41 PM: Needs your attention shows 3 with arrows; Documents from sign-up; the full Brand feedback pop-out
+  (function () {
+    var $ = function (q, r) { return (r || document).querySelector(q); }, $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
+    function toast(t) { if (window.stToast) stToast(t); }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var now = function () { return new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
+
+    // ---- Needs your attention: 3 at a time, arrows when there are more ----
+    var track = $('#lb-att'), prev = $('#lb-att-prev'), next = $('#lb-att-next'), info = $('#lb-att-info');
+    function per() { return innerWidth <= 760 ? 1 : innerWidth <= 1100 ? 2 : 3; }
+    function nav() {
+      var items = $$('.lb-att-item', track), step = track.clientWidth, first = Math.round(track.scrollLeft / Math.max(1, (items[0] ? items[0].offsetWidth + 16 : 1)));
+      prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      $('.lb-att-nav').hidden = items.length <= per() && innerWidth > 760;
+      var to = Math.min(items.length, first + per()); info.textContent = 'Showing ' + (to > first + 1 ? (first + 1) + '–' + to : (first + 1)) + ' of ' + items.length; void step;
+    }
+    prev.addEventListener('click', function () { track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' }); });
+    next.addEventListener('click', function () { track.scrollBy({ left: track.clientWidth, behavior: 'smooth' }); });
+    track.addEventListener('scroll', function () { clearTimeout(track._t); track._t = setTimeout(nav, 80); });
+    addEventListener('resize', nav); nav();
+    $('#lb-att-n').textContent = $$('.lb-att-item', track).length + ' items need action';
+
+    // ---- Documents: everything uploaded in sign-up (and here) is kept in the library ----
+    var grid = $('#lb-grid'), docs = []; try { docs = JSON.parse(localStorage.getItem('st-lib-docs') || 'null'); } catch (e) { docs = null; }
+    if (!Array.isArray(docs)) docs = [{ n: 'Sarah-M-media-kit.pdf', at: '2 Sep 2026', from: 'Sign-up' }, { n: 'Rate-card-2026.pdf', at: '2 Sep 2026', from: 'Sign-up' }];
+    function docCard(d) {
+      var ext = (d.n.split('.').pop() || '').toLowerCase(), ic = /pdf/.test(ext) ? 'file-pdf' : /docx?/.test(ext) ? 'file-doc' : /pptx?/.test(ext) ? 'presentation-chart' : /jpe?g|png/.test(ext) ? 'file-image' : 'file-text';
+      var a = document.createElement('article'); a.className = 'card lb-card lb-file'; a.dataset.cat = 'docs uploads';
+      a.innerHTML = '<div class="thumb"><i class="ph-duotone ph-' + ic + '"></i></div><div class="lb-body"><div class="row-between"><span class="badge b-purple no-dot">Document</span></div><div><h3>' + esc(d.n) + '</h3><span class="small muted">' + esc(d.from || 'Upload') + ' · ' + esc(d.at || 'Today') + '</span></div><div class="spec">' + ext.toUpperCase() + ' · shared with brands you apply to</div><div class="acts"><button class="btn btn-xs btn-ghost" type="button" data-toast="Prototype: the document opens here">Open</button><button class="btn btn-xs btn-ghost" type="button" data-doc-del>Remove</button></div></div>';
+      a._doc = d; return a;
+    }
+    docs.slice().reverse().forEach(function (d) { grid.insertBefore(docCard(d), grid.firstChild); });
+    var dt = $('[data-tabs="lb"] [data-tab="docs"] .n'); if (dt) dt.textContent = docs.length;
+    var all = $('[data-tabs="lb"] [data-tab="all"] .n'); if (all) all.textContent = $$('#lb-grid > article').length;
+    var up = $('[data-tabs="lb"] [data-tab="uploads"] .n'); if (up) up.textContent = $$('#lb-grid > article[data-cat~="uploads"]').length;
+    grid.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-doc-del]'); if (!b) return;
+      var card = b.closest('.lb-file'); docs = docs.filter(function (x) { return x !== card._doc; });
+      try { localStorage.setItem('st-lib-docs', JSON.stringify(docs)); } catch (er) { /* private mode */ }
+      card.remove(); if (dt) dt.textContent = docs.length; toast('Document removed from your library');
+    });
+
+    // ---- Brand feedback: the brief, every round of feedback, the content and the chat, all in one pop-out ----
+    var FB = {
+      grind: { b: 'Grind &amp; Co.', c: 'Discover Our New Menu', img: 'feed6.jpg', dur: '0:28', fee: '£150', due: '20 Dec 2026',
+        brief: 'Show our new winter menu in a warm, honest 30–60 second Reel, plus 3 Stories. Film in the shop, tag @grindandco and say the menu is here until February.',
+        del: ['1 Reel (30–60s)', '3 Stories', 'Tag @grindandco and #WinterAtGrind'],
+        hist: [['v2', 'Open on the latte art pour instead of the shopfront.', 'Requested yesterday', 0], ['v2', 'Mention the winter menu is only here until February.', 'Requested yesterday', 0], ['v1', 'Make the first 3 seconds brighter.', '14 Dec · fixed in v2', 1], ['v1', 'Add the shop name on screen at the end.', '14 Dec · fixed in v2', 1]],
+        chat: [['Neil D. (Grind & Co.)', 'Loved the vibe! Two small changes and we\'re good to go.', 'Yesterday 16:40'], ['You', 'Thanks! I\'ll send v3 tomorrow morning.', 'Yesterday 17:05']] },
+      bloom: { b: 'Bloom Beauty', c: 'Winter Skincare Range', img: 'feed5.jpg', dur: '0:45', fee: '£220', due: '22 Dec 2026',
+        brief: 'An honest unboxing and first impressions of the Winter Skincare Range. Show the textures on skin and say who it suits.',
+        del: ['1 TikTok (30–60s)', '1 Instagram Reel'],
+        hist: [['v1', 'Show the product label clearly in the first 3 seconds.', 'Requested yesterday', 0], ['v1', 'Please remove the background music under the voiceover.', 'Requested yesterday', 0]],
+        chat: [['Bloom Beauty', 'Great start. Could you make the label easier to read?', 'Yesterday 11:20']] },
+      glow: { b: 'GlowSkin', c: 'UGC Video Series', img: 'feed3.jpg', dur: '0:20', fee: '£1,200', due: '17 Dec 2026',
+        brief: 'Three short UGC videos using the serum in a morning routine. Natural light, no filters.',
+        del: ['3 UGC videos (15–30s each)'],
+        hist: [['v1', 'Video 2: hold the bottle still for a second so the name is readable.', 'Today', 0]],
+        chat: [['GlowSkin', 'Videos 1 and 3 are approved. Just one fix on video 2.', 'Today 09:10']] }
+    };
+    var cur = null, box = $('#m-feedback .modal-box');
+    box.classList.add('fb-box');
+    function draw() {
+      var f = FB[cur], open = f.hist.filter(function (h) { return !h[3]; }).length;
+      $('#fb-title').innerHTML = f.b + ' · ' + f.c;
+      $('#fb-list').innerHTML = '<div class="fb-grid"><div><div class="fb-media"><img src="../../../img/' + f.img + '" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="badge ' + (open ? 'b-red">Changes requested' : 'b-green">New version sent') + '</span></div>'
+        + '<div class="row wrap mt-12" style="gap:8px"><button class="btn btn-sm btn-ghost" type="button" data-fbx="view"><i class="ph-bold ph-play"></i>View content</button><a class="btn btn-sm btn-ghost" href="../studio/?edit=' + cur + '"><i class="ph-bold ph-magic-wand"></i>Open in AI studio</a>'
+        + '<label class="btn btn-sm btn-primary fb-up"><i class="ph-bold ph-upload-simple"></i>Upload new version<input type="file" accept="video/*,image/*" id="fb-file"></label></div>'
+        + '<div class="fb-sec mt-12"><h3><i class="ph-duotone ph-clipboard-text"></i>The brief</h3><p class="small">' + f.brief + '</p><ul class="small mt-8" style="padding-left:18px;margin:0">' + f.del.map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul><p class="xs muted mt-8">' + f.fee + ' · due ' + f.due + '</p></div></div>'
+        + '<div><div class="fb-sec"><h3><i class="ph-duotone ph-clock-counter-clockwise"></i>Feedback history <span class="badge ' + (open ? 'b-red' : 'b-green') + ' no-dot" style="margin-left:auto">' + (open ? open + ' to do' : 'All done') + '</span></h3><ul class="fb-hist">' + f.hist.map(function (h, i) { return '<li class="' + (h[3] === 2 ? 'is-new' : h[3] ? 'is-old is-done' : '') + '"><span class="v">' + h[0] + '</span><b>' + h[1] + '</b><small>' + h[2] + (h[3] ? '' : ' · <button class="link" type="button" style="border:0;background:none;font-size:12.5px" data-fbdone="' + i + '">Mark as done</button>') + '</small></li>'; }).join('') + '</ul></div>'
+        + '<div class="fb-sec"><h3><i class="ph-duotone ph-chat-circle-dots"></i>Messages with ' + f.b + '</h3><div class="fb-chat" id="fb-chat">' + f.chat.map(function (m) { return '<div class="m' + (m[0] === 'You' ? ' me' : '') + '">' + esc(m[1]) + '<small>' + esc(m[0]) + ' · ' + esc(m[2]) + '</small></div>'; }).join('') + '</div>'
+        + '<form class="fb-send" id="fb-send"><input class="input" id="fb-msg" placeholder="Message ' + f.b.replace(/&amp;/g, '&') + '…" aria-label="Message the brand"><button class="btn btn-primary btn-sm" type="submit"><i class="ph-bold ph-paper-plane-tilt"></i>Send</button></form></div></div></div>';
+      var ch = $('#fb-chat'); ch.scrollTop = ch.scrollHeight;
+    }
+    // the old footer buttons left the pop-out; everything is inside it now
+    var foot = $('#m-feedback .modal-box > .row'); if (foot) foot.remove();
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fb]'); if (b && FB[b.dataset.fb]) { cur = b.dataset.fb; setTimeout(draw, 0); }
+      var d = e.target.closest('[data-fbdone]'); if (d) { FB[cur].hist[+d.dataset.fbdone][3] = 1; FB[cur].hist[+d.dataset.fbdone][2] += ' · done'; draw(); toast('Marked as done'); }
+      if (e.target.closest('[data-fbx="view"]')) toast('Playing ' + FB[cur].c + ' (' + FB[cur].dur + ')');
+    }, true);
+    document.addEventListener('submit', function (e) {
+      if (e.target.id !== 'fb-send') return; e.preventDefault();
+      var v = $('#fb-msg').value.trim(); if (!v) { toast('Write a message first'); return; }
+      FB[cur].chat.push(['You', v, 'Today ' + now()]); draw(); toast('Sent to ' + FB[cur].b.replace(/&amp;/g, '&'));
+    });
+    document.addEventListener('change', function (e) {
+      if (e.target.id !== 'fb-file' || !e.target.files.length) return;
+      var f = FB[cur], n = e.target.files[0].name, v = 'v' + (parseInt((f.hist[0] || ['v1'])[0].slice(1), 10) + 1);
+      f.hist.forEach(function (h) { if (!h[3]) { h[3] = 1; h[2] += ' · addressed in ' + v; } });
+      f.hist.unshift([v, 'New version uploaded: ' + n, 'Today ' + now() + ' · sent to ' + f.b.replace(/&amp;/g, '&') + ' for approval', 2]);
+      f.chat.push(['You', 'I\'ve uploaded ' + v + ' with the changes.', 'Today ' + now()]); draw(); toast(v + ' sent to ' + f.b.replace(/&amp;/g, '&') + ' for approval');
     });
   })();
 </script>
