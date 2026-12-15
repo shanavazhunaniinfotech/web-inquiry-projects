@@ -1,0 +1,1119 @@
+/* Social Tap · Admin portal prototype (Neil, 15 Dec)
+   Loaded BEFORE app.js on every admin page: it writes the page into <main class="content"> so app.js can then
+   wire the shell, tabs, pagers (data-paginate), charts and modals as on the brand and creator dashboards.
+   Sample data only. Changes are kept in this browser (localStorage). All AI is a mock. */
+(function () {
+  const body = document.body, PAGE = body.dataset.page, MAIN = document.querySelector('main.content');
+  const IMG = '../../../img/';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LS = {
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  };
+  const toast = m => window.stToast && window.stToast(m);
+  const Q = new URLSearchParams(location.search);
+  const now = () => { const d = new Date(); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
+
+  /* ================= Team, roles and "Viewing as" ================= */
+  const ROLES = {
+    super: { n: 'Super admin', d: 'Everything, including team, prompts and settings.' },
+    support: { n: 'Support', d: 'Tickets, messages, disputes, brand and creator accounts.' },
+    moderator: { n: 'Content moderator', d: 'Campaigns, content, verification and reports from users.' },
+    finance: { n: 'Finance', d: 'Payments, payouts, refunds, disputes and reports.' },
+    verification: { n: 'Verification', d: 'The verification queue and creator checks.' },
+  };
+  const ALL_PAGES = ['overview', 'alerts', 'tickets', 'messages', 'brands', 'creators', 'verification', 'campaigns', 'content', 'disputes', 'payments', 'reports', 'prompts', 'team', 'activity', 'settings'];
+  const BASE = ['overview', 'alerts', 'tickets', 'messages', 'activity'];
+  const PAGES = {
+    super: ALL_PAGES,
+    support: BASE.concat(['brands', 'creators', 'campaigns', 'content', 'disputes']),
+    moderator: BASE.concat(['brands', 'creators', 'verification', 'campaigns', 'content']),
+    finance: BASE.concat(['brands', 'creators', 'payments', 'disputes', 'reports']),
+    verification: BASE.concat(['creators', 'verification']),
+  };
+  // actions: accounts (suspend, edit), moderate (campaigns, content), verify, money (refund, retry), disputes, admin (team, prompts, settings)
+  const PERMS = {
+    super: ['accounts', 'moderate', 'verify', 'money', 'disputes', 'admin'],
+    support: ['accounts', 'disputes'],
+    moderator: ['moderate', 'verify'],
+    finance: ['money', 'disputes'],
+    verification: ['verify'],
+  };
+  const PERM_ROWS = [
+    ['See overview, alerts, tickets and messages', 'all'], ['Brands and creators: view', 'super support moderator finance verification'],
+    ['Brands and creators: suspend or edit', 'super support'], ['Verification queue: approve, ask, reject', 'super moderator verification'],
+    ['Campaigns and content: approve, hide, flag', 'super moderator'], ['Disputes: reply, assign, resolve', 'super support finance'],
+    ['Payments: refunds and payout retries', 'super finance'], ['Reports and exports', 'super finance'],
+    ['AI prompts', 'super'], ['Team and roles', 'super'], ['Platform settings', 'super'],
+  ];
+  const AS = ROLES[LS.get('st-adm-as', 'super')] ? LS.get('st-adm-as', 'super') : 'super';
+  const can = p => PERMS[AS].includes(p);
+  (function permStyle() {
+    const off = ['accounts', 'moderate', 'verify', 'money', 'disputes', 'admin'].filter(p => !can(p));
+    if (!off.length) return;
+    const st = document.createElement('style');
+    st.textContent = off.map(p => `[data-perm="${p}"]`).join(',') + '{display:none !important}';
+    document.head.appendChild(st);
+  })();
+
+  const TEAM = [
+    { id: 't1', n: 'Hannah Cole', s: 'Hannah C.', ini: 'HC', c: 'pk', role: 'super', email: 'hannah@socialtap.co.uk', last: 'Online now', st: 'Active' },
+    { id: 't2', n: 'Marcus Bell', s: 'Marcus B.', ini: 'MB', c: 'bl', role: 'support', email: 'marcus@socialtap.co.uk', last: '5 min ago', st: 'Active' },
+    { id: 't3', n: 'Priya Nair', s: 'Priya N.', ini: 'PN', c: 'pu', role: 'support', email: 'priya@socialtap.co.uk', last: '20 min ago', st: 'Active' },
+    { id: 't4', n: 'Owen Hughes', s: 'Owen H.', ini: 'OH', c: 'gr', role: 'moderator', email: 'owen@socialtap.co.uk', last: '1 hr ago', st: 'Active' },
+    { id: 't5', n: 'Leah Morgan', s: 'Leah M.', ini: 'LM', c: 'am', role: 'moderator', email: 'leah@socialtap.co.uk', last: 'Yesterday', st: 'Active' },
+    { id: 't6', n: 'Daniel Okafor', s: 'Daniel O.', ini: 'DO', c: '', role: 'finance', email: 'daniel@socialtap.co.uk', last: '2 hr ago', st: 'Active' },
+    { id: 't7', n: 'Grace Lin', s: 'Grace L.', ini: 'GL', c: 'pk', role: 'finance', email: 'grace@socialtap.co.uk', last: '3 days ago', st: 'Active' },
+    { id: 't8', n: 'Sam Patel', s: 'Sam P.', ini: 'SP', c: 'bl', role: 'verification', email: 'sam@socialtap.co.uk', last: '35 min ago', st: 'Active' },
+    { id: 't9', n: 'Ella Wright', s: 'Ella W.', ini: 'EW', c: 'pu', role: 'verification', email: 'ella@socialtap.co.uk', last: 'Invited 14 Dec', st: 'Invited' },
+  ];
+  TEAM.push(...LS.get('st-adm-team', []));
+  const ME = 't1';
+  const tm = id => TEAM.find(t => t.id === id);
+  const ini = (t, cls = 'sm') => t ? `<span class="adm-ini ${cls} ${t.c}" title="${esc(t.n)}">${t.ini}</span>` : '';
+  const who = id => { const t = tm(id); return t ? `<span class="who">${ini(t)}<span>${esc(t.s)}</span></span>` : '<span class="muted">Unassigned</span>'; };
+  const teamOpts = (sel, any) => (any ? '<option value="">Unassigned</option>' : '') + TEAM.filter(t => t.st === 'Active').map(t => `<option value="${t.id}" ${t.id === sel ? 'selected' : ''}>${esc(t.n)} · ${ROLES[t.role].n}</option>`).join('');
+
+  /* ================= Sample data ================= */
+  const BRANDS = [
+    ['b1', 'Grind & Co.', 'Coffee shop', 'Manchester', 'Growth', 3, 480, 'Active', '2 Sep 2026', 'Tom Hale', '#4A2C1D'],
+    ['b2', 'FitPulse', 'Fitness', 'Leeds', 'Pro', 4, 2150, 'Active', '12 Jul 2026', 'Kerry Shaw', '#2F6BFF'],
+    ['b3', 'Manchester Food Fest', 'Events', 'Manchester', 'Pro', 2, 1640, 'Active', '3 Jun 2026', 'Ade Bello', '#E31276'],
+    ['b4', 'Bloom & Stem', 'Florist', 'Salford', 'Starter', 1, 90, 'Pending review', '11 Dec 2026', 'Rosie Fenn', '#12B76A'],
+    ['b5', 'Northern Brew Co.', 'Brewery', 'Manchester', 'Growth', 2, 760, 'Active', '19 Aug 2026', 'Liam Carr', '#D98A00'],
+    ['b6', 'Little Oak Nursery', 'Childcare', 'Stockport', 'Starter', 1, 120, 'Active', '7 Oct 2026', 'Jo Baines', '#8B3DFF'],
+    ['b7', 'Revive Physio', 'Health', 'Altrincham', 'Starter', 1, 60, 'Suspended', '28 Sep 2026', 'Dr. Nina Ross', '#0E0E12'],
+    ['b8', 'The Pasta Bar', 'Restaurant', 'Manchester', 'Growth', 2, 940, 'Active', '15 May 2026', 'Marco Lenti', '#C20A62'],
+    ['b9', 'Kicks Lab', 'Retail', 'Manchester', 'Pro', 3, 3120, 'Active', '2 Apr 2026', 'Jay Moss', '#2B2B33'],
+    ['b10', 'Halo Hair Studio', 'Beauty', 'Chorlton', 'Starter', 1, 210, 'Active', '9 Nov 2026', 'Sade Ola', '#E31276'],
+    ['b11', 'Vinyl Corner', 'Retail', 'Stockport', 'Starter', 1, 0, 'Pending review', '13 Dec 2026', 'Pete Lowe', '#6B6B78'],
+    ['b12', 'Peak Climbing', 'Fitness', 'Sheffield', 'Growth', 1, 380, 'Active', '21 Oct 2026', 'Hana Ito', '#12B76A'],
+    ['b13', 'GreenCart Grocer', 'Grocery', 'Salford', 'Growth', 1, 450, 'Active', '30 Jun 2026', 'Femi Ade', '#0A8A50'],
+    ['b14', 'Spin City Bikes', 'Retail', 'Manchester', 'Starter', 0, 0, 'Active', '14 Dec 2026', 'Ruth Kemp', '#2F6BFF'],
+  ].map(a => ({ id: a[0], n: a[1], ind: a[2], city: a[3], plan: a[4], camps: a[5], spend: a[6], st: a[7], joined: a[8], contact: a[9], col: a[10] }));
+  const br = id => BRANDS.find(b => b.id === id) || BRANDS[0];
+  const bInit = b => b.n.replace(/[^A-Za-z ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const blogo = (b, sz = 40) => b.id === 'b1' ? `<span class="logo-mark" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz / 4)}px">GRIND<br>&amp; CO.</span>` : `<span class="logo-mark" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz / 2.6)}px;background:${b.col}">${bInit(b)}</span>`;
+
+  const CREATORS = [
+    ['c1', 'Sarah M.', 'ds-sarah.jpg', 'Manchester', 'Food & lifestyle', 23.5, 88, 'Self-reported', 6, 740, 'Active', '14 Nov 2026'],
+    ['c2', 'James R.', 'ds-james-r.jpg', 'Salford', 'Coffee & fitness', 10.1, 91, 'Verified', 9, 1180, 'Active', '2 Aug 2026'],
+    ['c3', 'Aisha K.', 'ds-aisha.jpg', 'Manchester', 'Local events', 6.5, 84, 'Verified', 7, 860, 'Active', '19 Sep 2026'],
+    ['c4', 'Amy L.', 'ds-amy.jpg', 'Didsbury', 'Parenting', 4.2, 72, 'Unverified', 2, 150, 'Active', '1 Dec 2026'],
+    ['c5', 'Chloe B.', 'ds-chloe.jpg', 'Chorlton', 'Beauty', 8.9, 79, 'Self-reported', 4, 420, 'Active', '5 Oct 2026'],
+    ['c6', 'Daniel O.', 'ds-daniel.jpg', 'Stockport', 'Gaming', 3.1, 58, 'Info requested', 1, 40, 'Under review', '10 Dec 2026'],
+    ['c7', 'James T.', 'ds-james-t.jpg', 'Leeds', 'Fitness', 12.7, 86, 'Verified', 8, 990, 'Active', '22 Jun 2026'],
+    ['c8', 'Matt H.', 'ds-matt.jpg', 'Bolton', 'Music', 2.4, 64, 'Unverified', 1, 60, 'Active', '8 Dec 2026'],
+    ['c9', 'Lily P.', '', 'Altrincham', 'Fashion', 5.6, 77, 'Verified', 5, 610, 'Active', '30 Jul 2026'],
+    ['c10', 'Ravi S.', '', 'Didsbury', 'Tech', 3.8, 69, 'Self-reported', 2, 180, 'Active', '17 Oct 2026'],
+    ['c11', 'Tom W.', '', 'Sale', 'Sport', 1.9, 61, 'Unverified', 0, 0, 'Active', '12 Dec 2026'],
+    ['c12', 'Priya D.', '', 'Manchester', 'Food', 7.3, 82, 'Verified', 6, 700, 'Active', '4 May 2026'],
+    ['c13', 'Marcus J.', '', 'Salford', 'Fitness', 2.2, 55, 'Info requested', 0, 0, 'Under review', '11 Dec 2026'],
+    ['c14', 'Ella N.', '', 'Stockport', 'Home & garden', 4.9, 74, 'Verified', 3, 330, 'Active', '26 Aug 2026'],
+    ['c15', 'Ben A.', '', 'Bury', 'Comedy', 15.2, 80, 'Self-reported', 3, 520, 'Suspended', '3 Sep 2026'],
+    ['c16', 'Zara Q.', '', 'Oldham', 'Student life', 1.2, 49, 'Unverified', 0, 0, 'Under review', '14 Dec 2026'],
+  ].map((a, i) => ({ id: a[0], n: a[1], img: a[2], city: a[3], niche: a[4], fol: a[5], score: a[6], ver: a[7], collabs: a[8], earn: a[9], st: a[10], joined: a[11], c: ['pk', 'bl', 'pu', 'gr', 'am', ''][i % 6] }));
+  const cr = id => CREATORS.find(c => c.id === id) || CREATORS[0];
+  const cav = (c, cls = 'av-sm') => c.img ? `<img class="av ${cls}" src="${IMG}${c.img}" alt="">` : `<span class="adm-ini ${cls === 'av-sm' ? 'sm' : cls === 'av-xl' ? 'lg' : ''} ${c.c}">${c.n.replace(/[^A-Za-z ]/g, '').split(' ').map(w => w[0]).join('')}</span>`;
+  const VB = { 'Verified': 'b-green', 'Self-reported': 'b-amber', 'Unverified': 'b-red', 'Info requested': 'b-blue' };
+  const SB = { Active: 'b-green', Live: 'b-green', Paid: 'b-green', Approved: 'b-green', Resolved: 'b-green', Processed: 'b-green', Connected: 'b-green',
+    'Pending review': 'b-amber', Pending: 'b-amber', Scheduled: 'b-blue', 'In progress': 'b-blue', 'Awaiting brand': 'b-blue', 'Info requested': 'b-blue', 'Pending reply': 'b-blue', Waiting: 'b-blue', Requested: 'b-blue', Invited: 'b-blue', Draft: 'b-purple',
+    New: 'b-pink', Resubmitted: 'b-purple', 'Response needed': 'b-amber', Open: 'b-amber', 'Changes requested': 'b-amber', 'Under review': 'b-amber',
+    Flagged: 'b-red', Failed: 'b-red', Suspended: 'b-red', Rejected: 'b-red', Reported: 'b-red', Overdue: 'b-red', Hidden: '', Ended: '', Refunded: '', Removed: 'b-red' };
+  const badge = s => `<span class="badge ${SB[s] || ''}">${esc(s)}</span>`;
+  const money = n => '£' + Number(n).toLocaleString('en-GB');
+  const k = n => n >= 1 ? n.toFixed(1).replace(/\.0$/, '') + 'k' : Math.round(n * 1000);
+
+  const VERIF = [
+    ['V-301', 'c1', 'Self-reported social', 'Snapchat · 1,200 followers', 'AI couldn\'t read Snapchat (no public stats). Creator added the numbers and ticked "true and accurate".', '15 Dec, 16:40', 'New', 't8'],
+    ['V-302', 'c16', 'Age check', 'Date of birth 2008 · ID needed', 'Age entered as 18–24 but the birthday on her linked Instagram suggests 17.', '14 Dec, 18:05', 'New', 't8'],
+    ['V-303', 'c4', 'Unverified social', 'Facebook · 2,050 friends', 'Connected, but the account is private so AI can\'t read the audience.', '14 Dec, 11:20', 'New', ''],
+    ['V-304', 'c6', 'Self-reported social', 'Twitch · 3,100 followers', 'Screenshot doesn\'t match the profile link. Asked for a new screenshot on 12 Dec.', '12 Dec, 09:12', 'Info requested', 't9'],
+    ['V-305', 'c5', 'Self-reported social', 'Pinterest · 4,400 monthly views', 'Pinterest stats are self-reported. Link works and the profile is public.', '11 Dec, 15:30', 'Resubmitted', 't8'],
+    ['V-306', 'c10', 'Self-reported social', 'LinkedIn · 1,900 followers', 'AI read 1,640 followers. Creator reported 1,900 (16% higher).', '11 Dec, 10:02', 'New', ''],
+    ['V-307', 'c13', 'Profile info', 'Occupation: "Personal trainer"', 'Says "qualified personal trainer". Brands in Fitness may ask for proof.', '10 Dec, 17:45', 'Info requested', 't8'],
+    ['V-308', 'c15', 'Self-reported social', 'TikTok · 15,200 followers', 'Follower count jumped by 9,000 in 3 days. Possible bought followers.', '10 Dec, 08:30', 'Resubmitted', 't1'],
+    ['V-309', 'c8', 'Unverified social', 'SoundCloud · 900 followers', 'SoundCloud isn\'t a supported network yet. Manual check needed.', '9 Dec, 14:12', 'New', 't9'],
+    ['V-310', 'c11', 'Age check', 'Age 18–24 · no ID yet', 'New sign-up from a school email address.', '8 Dec, 19:00', 'Info requested', 't8'],
+    ['V-311', 'c2', 'Self-reported social', 'Strava · 600 followers', 'Strava numbers match the screenshot.', '6 Dec, 12:40', 'Approved', 't8'],
+    ['V-312', 'c9', 'Profile info', 'Business name "Lily P Styling"', 'Checked with Companies House.', '4 Dec, 10:10', 'Approved', 't9'],
+    ['V-313', 'c3', 'Self-reported social', 'Facebook group · 5,000 members', 'Group admin rights confirmed by screenshot.', '3 Dec, 16:55', 'Rejected', 't8'],
+  ].map(a => ({ id: a[0], cid: a[1], type: a[2], claim: a[3], note: a[4], at: a[5], st: a[6], as: a[7] }));
+
+  const CAMPS = [
+    ['k1', 'Discover Our New Menu', 'b1', 'Invite', 'Live', 150, 24, '20 Dec', 'post12.jpg'],
+    ['k2', 'Weekend Brunch Buzz', 'b1', 'Invite', 'Live', 60, 11, '28 Dec', 'post6.jpg'],
+    ['k3', 'Winter Warmers Week', 'b1', 'Broadcast', 'Pending review', 60, 0, '31 Jan', 'feed6.jpg'],
+    ['k4', 'January Fitness Kick-off', 'b2', 'Broadcast', 'Live', 400, 58, '5 Jan', 'feed3.jpg'],
+    ['k5', 'Food Fest Street Team', 'b3', 'Broadcast', 'Live', 120, 37, '10 Jan', 'post9.jpg'],
+    ['k6', 'Valentine\'s Bouquets', 'b4', 'Invite', 'Pending review', 80, 0, '14 Feb', 'post3.jpg'],
+    ['k7', 'Taproom Tuesdays', 'b5', 'Broadcast', 'Flagged', 70, 12, '24 Jan', 'post7.jpg', 'Alcohol: needs an 18+ only audience and the "Drink responsibly" line.'],
+    ['k8', 'Open Day Families', 'b6', 'Invite', 'Live', 50, 8, '18 Jan', 'feed2.jpg'],
+    ['k9', 'Back Pain Myths', 'b7', 'Invite', 'Flagged', 90, 4, '30 Dec', 'feed4.jpg', 'Health claim: "cures back pain in one session" isn\'t allowed.'],
+    ['k10', 'Pasta Night Launch', 'b8', 'Broadcast', 'Live', 75, 29, '9 Jan', 'post1.jpg'],
+    ['k11', 'Sneaker Drop', 'b9', 'Invite', 'Ended', 300, 41, '1 Dec', 'feed7.jpg'],
+    ['k12', 'New Year New Hair', 'b10', 'Broadcast', 'Live', 45, 16, '15 Jan', 'post4.jpg'],
+    ['k13', 'Record Store Day', 'b11', 'Invite', 'Hidden', 40, 2, '20 Apr', 'feed8.jpg', 'Hidden by brand request until their account is checked.'],
+    ['k14', 'Boulder Bash', 'b12', 'Broadcast', 'Pending review', 65, 0, '7 Feb', 'feed5.jpg'],
+    ['k15', 'Veg Box Trial', 'b13', 'Invite', 'Live', 55, 13, '22 Jan', 'post10.jpg'],
+  ].map(a => ({ id: a[0], t: a[1], bid: a[2], type: a[3], st: a[4], reward: a[5], apps: a[6], ends: a[7], img: a[8], flag: a[9] || '' }));
+  // broadcast campaigns launched from brand/campaign-new in this browser go to the review queue
+  LS.get('st-broadcast', []).forEach((c, i) => CAMPS.unshift({ id: 'bc' + i, t: c.title, bid: 'b1', type: 'Broadcast', st: 'Pending review', reward: parseInt(String(c.reward).replace(/\D/g, ''), 10) || 60, apps: 0, ends: (c.due || '').replace('Ends ', ''), img: c.img || 'post12.jpg', flag: '', fresh: true }));
+
+  const CONTENT = [
+    ['n1', 'Flat white pour, slow-mo', 'c1', 'b1', 'k1', 'Reel', 'post12.jpg', '15 Dec', 96, [], 'Awaiting brand'],
+    ['n2', 'Brunch board flat-lay', 'c2', 'b1', 'k2', 'Photo', 'post6.jpg', '15 Dec', 88, ['Logo is small in frame'], 'Awaiting brand'],
+    ['n3', '5am workout with FitPulse', 'c7', 'b2', 'k4', 'TikTok', 'feed3.jpg', '14 Dec', 74, ['Missing #ad label', 'Promo code not shown'], 'Changes requested'],
+    ['n4', 'Food Fest night market', 'c3', 'b3', 'k5', 'Reel', 'post9.jpg', '14 Dec', 92, [], 'Approved'],
+    ['n5', 'Taproom pint pour', 'c15', 'b5', 'k7', 'Reel', 'post7.jpg', '13 Dec', 41, ['Missing #ad label', 'No "Drink responsibly" line', 'Shows someone who may be under 18'], 'Reported'],
+    ['n6', 'Pasta night carbonara', 'c12', 'b8', 'k10', 'Photo', 'post1.jpg', '13 Dec', 90, [], 'Approved'],
+    ['n7', 'Fresh fade reveal', 'c5', 'b10', 'k12', 'Story', 'post4.jpg', '12 Dec', 85, ['Tag @halohair'], 'Awaiting brand'],
+    ['n8', 'Veg box unboxing', 'c14', 'b13', 'k15', 'Reel', 'post10.jpg', '12 Dec', 94, [], 'Approved'],
+    ['n9', 'Sneaker try-on haul', 'c9', 'b9', 'k11', 'TikTok', 'feed7.jpg', '11 Dec', 81, ['Music may be copyrighted'], 'Approved'],
+    ['n10', 'Nursery open day tour', 'c4', 'b6', 'k8', 'Photo', 'feed2.jpg', '11 Dec', 66, ['Children\'s faces shown without consent note'], 'Changes requested'],
+    ['n11', 'Back pain "cure" stretch', 'c13', 'b7', 'k9', 'Reel', 'feed4.jpg', '10 Dec', 38, ['Health claim not allowed', 'Missing #ad label'], 'Reported'],
+    ['n12', 'Latte art tutorial', 'c1', 'b1', 'k1', 'Reel', 'feed6.jpg', '9 Dec', 91, [], 'Approved'],
+    ['n13', 'Street food crawl', 'c12', 'b3', 'k5', 'Story', 'post3.jpg', '9 Dec', 87, [], 'Approved'],
+    ['n14', 'Leg day at FitPulse', 'c2', 'b2', 'k4', 'TikTok', 'feed5.jpg', '8 Dec', 79, ['Promo code not shown'], 'Awaiting brand'],
+  ].map(a => ({ id: a[0], t: a[1], cid: a[2], bid: a[3], kid: a[4], type: a[5], img: a[6], at: a[7], score: a[8], issues: a[9], st: a[10] }));
+
+  const DISPUTES = [
+    ['D-1041', 'b2', 'c7', 'k4', 'Content not as briefed', 400, '15 Dec', 'New', '', ['Kerry (FitPulse)', 'them', 'The video doesn\'t show our promo code, which was the main ask. We don\'t want to pay the full £400.', '15 Dec, 09:10']],
+    ['D-1040', 'b5', 'c15', 'k7', 'Brand rejected after posting', 70, '14 Dec', 'Response needed', 't2', ['Ben A.', 'them', 'I posted it on the day they approved and now they say it breaks the rules. I want to be paid.', '14 Dec, 18:32']],
+    ['D-1039', 'b1', 'c2', 'k2', 'Late delivery', 60, '13 Dec', 'Pending reply', 't3', ['James R.', 'them', 'I was ill for two days and posted one day late. I told the brand on chat.', '13 Dec, 10:05']],
+    ['D-1038', 'b9', 'c9', 'k11', 'Free product not sent', 300, '12 Dec', 'Response needed', 't1', ['Lily P.', 'them', 'The trainers never arrived, so I bought a pair to film. I want the cost back.', '12 Dec, 16:22']],
+    ['D-1037', 'b3', 'c3', 'k5', 'Payment amount wrong', 120, '11 Dec', 'New', '', ['Aisha K.', 'them', 'I was paid £90, not £120. The brief said £120 for a Reel plus a Story.', '11 Dec, 12:01']],
+    ['D-1036', 'b8', 'c12', 'k10', 'Content used after the end date', 75, '10 Dec', 'Pending reply', 't6', ['Priya D.', 'them', 'The Pasta Bar is still using my photo in paid ads. That wasn\'t in the deal.', '10 Dec, 09:40']],
+    ['D-1035', 'b10', 'c5', 'k12', 'Brand asked for extra posts', 45, '9 Dec', 'New', 't3', ['Chloe B.', 'them', 'They now want 3 Stories, not 1, for the same reward.', '9 Dec, 19:15']],
+    ['D-1034', 'b6', 'c4', 'k8', 'Content not as briefed', 50, '8 Dec', 'Response needed', 't2', ['Jo (Little Oak)', 'them', 'We asked for no children\'s faces. The photo shows two.', '8 Dec, 11:30']],
+    ['D-1033', 'b13', 'c14', 'k15', 'Late delivery', 55, '6 Dec', 'Resolved', 't3', ['Femi (GreenCart)', 'them', 'Content came 4 days late.', '6 Dec, 08:12']],
+    ['D-1032', 'b2', 'c2', 'k4', 'Payment amount wrong', 400, '4 Dec', 'Resolved', 't6', ['James R.', 'them', 'The fee was taken twice.', '4 Dec, 14:44']],
+    ['D-1031', 'b12', 'c7', 'k14', 'No show at event', 65, '2 Dec', 'Pending reply', 't1', ['Hana (Peak Climbing)', 'them', 'He didn\'t come to Boulder Bash.', '2 Dec, 20:30']],
+    ['D-1030', 'b9', 'c10', 'k11', 'Brand rejected after posting', 300, '28 Nov', 'Resolved', 't2', ['Ravi S.', 'them', 'They approved it then took it back.', '28 Nov, 10:00']],
+  ].map(a => ({ id: a[0], bid: a[1], cid: a[2], kid: a[3], reason: a[4], amt: a[5], at: a[6], st: a[7], as: a[8], thread: [a[9]] }));
+
+  const TX = [
+    ['TX-8841', 'b1', 'Discover Our New Menu · creator fees', 150, '15 Dec', 'Paid'], ['TX-8840', 'b2', 'January Fitness Kick-off · top-up', 800, '15 Dec', 'Paid'],
+    ['TX-8839', 'b3', 'Food Fest Street Team · creator fees', 360, '14 Dec', 'Paid'], ['TX-8838', 'b8', 'Pasta Night Launch · creator fees', 225, '14 Dec', 'Pending'],
+    ['TX-8837', 'b9', 'Sneaker Drop · creator fees', 900, '13 Dec', 'Paid'], ['TX-8836', 'b5', 'Taproom Tuesdays · top-up', 280, '13 Dec', 'Paid'],
+    ['TX-8835', 'b10', 'New Year New Hair · creator fees', 90, '12 Dec', 'Paid'], ['TX-8834', 'b1', 'Weekend Brunch Buzz · creator fees', 60, '12 Dec', 'Paid'],
+    ['TX-8833', 'b13', 'Veg Box Trial · creator fees', 165, '11 Dec', 'Paid'], ['TX-8832', 'b6', 'Open Day Families · creator fees', 100, '10 Dec', 'Refunded'],
+    ['TX-8831', 'b12', 'Boulder Bash · top-up', 380, '9 Dec', 'Paid'], ['TX-8830', 'b7', 'Back Pain Myths · creator fees', 90, '8 Dec', 'Pending'],
+    ['TX-8829', 'b2', 'Plan upgrade · Pro (monthly)', 99, '1 Dec', 'Paid'], ['TX-8828', 'b9', 'Plan · Pro (monthly)', 99, '1 Dec', 'Paid'],
+  ].map(a => ({ id: a[0], bid: a[1], d: a[2], amt: a[3], at: a[4], st: a[5] }));
+  const PAYOUTS = [
+    ['PO-5521', 'c1', 'Discover Our New Menu', 150, '22 Dec', 'Scheduled'], ['PO-5520', 'c3', 'Food Fest Street Team', 120, '15 Dec', 'Paid'],
+    ['PO-5519', 'c7', 'January Fitness Kick-off', 400, '15 Dec', 'Failed', 'Bank details closed. Creator asked to update them.'], ['PO-5518', 'c12', 'Pasta Night Launch', 75, '14 Dec', 'Paid'],
+    ['PO-5517', 'c2', 'Weekend Brunch Buzz', 60, '21 Dec', 'Scheduled'], ['PO-5516', 'c9', 'Sneaker Drop', 300, '13 Dec', 'Paid'],
+    ['PO-5515', 'c5', 'New Year New Hair', 45, '13 Dec', 'Failed', 'Sort code doesn\'t match the account name.'], ['PO-5514', 'c14', 'Veg Box Trial', 55, '12 Dec', 'Paid'],
+    ['PO-5513', 'c4', 'Open Day Families', 50, '20 Dec', 'Scheduled'], ['PO-5512', 'c15', 'Taproom Tuesdays', 70, '—', 'On hold', 'On hold while dispute D-1040 is open.'],
+    ['PO-5511', 'c10', 'Sneaker Drop', 300, '10 Dec', 'Paid'], ['PO-5510', 'c3', 'Food Fest Street Team', 120, '9 Dec', 'Paid'],
+    ['PO-5509', 'c2', 'January Fitness Kick-off', 400, '8 Dec', 'Paid'], ['PO-5508', 'c12', 'Street food crawl', 120, '6 Dec', 'Paid'],
+  ].map(a => ({ id: a[0], cid: a[1], d: a[2], amt: a[3], at: a[4], st: a[5], why: a[6] || '' }));
+  SB['On hold'] = 'b-amber';
+  const FEES = TX.filter(t => t.st !== 'Refunded').slice(0, 12).map((t, i) => ({ id: 'FE-' + (3301 - i), tx: t.id, bid: t.bid, rate: t.d.includes('Plan') ? '—' : '10%', amt: t.d.includes('Plan') ? t.amt : Math.round(t.amt * 0.1), at: t.at, kind: t.d.includes('Plan') ? 'Subscription' : 'Platform fee' }));
+  const REFUNDS = [
+    ['RF-210', 'b6', 'TX-8832', 100, 'Campaign cancelled before any creator started', 't6', '10 Dec', 'Processed'],
+    ['RF-209', 'b2', 'TX-8790', 400, 'Fee taken twice (dispute D-1032)', 't6', '5 Dec', 'Processed'],
+    ['RF-208', 'b13', 'TX-8771', 25, 'Late delivery: part refund (dispute D-1033)', 't3', '7 Dec', 'Processed'],
+    ['RF-207', 'b9', 'TX-8750', 150, 'Creator no-show', 't7', '30 Nov', 'Processed'],
+    ['RF-206', 'b4', 'TX-8744', 90, 'Plan downgrade', 't7', '28 Nov', 'Processed'],
+    ['RF-205', 'b8', 'TX-8721', 75, 'Duplicate payment', 't6', '22 Nov', 'Processed'],
+    ['RF-204', 'b10', 'TX-8702', 45, 'Brand closed account', 't7', '18 Nov', 'Processed'],
+    ['RF-203', 'b3', 'TX-8690', 120, 'Event cancelled', 't6', '12 Nov', 'Processed'],
+    ['RF-202', 'b12', 'TX-8655', 65, 'Wrong plan charged', 't7', '3 Nov', 'Processed'],
+  ].map(a => ({ id: a[0], bid: a[1], tx: a[2], amt: a[3], why: a[4], by: a[5], at: a[6], st: a[7] }));
+
+  const TICKETS = [
+    ['T-2215', 'Can\'t connect my TikTok', 'c4', 'Technical', 'Medium', '15 Dec, 16:02', 'Today 18:00', 'New', '', 0, 'It keeps saying "something went wrong" after I log in to TikTok.'],
+    ['T-2214', 'Payout failed twice', 'c7', 'Payments', 'High', '15 Dec, 14:40', 'Today 16:40', 'In progress', 't6', 1, 'My £400 payout failed again. I changed banks last month.'],
+    ['T-2213', 'How do Broadcast campaigns work?', 'b4', 'Campaign', 'Low', '15 Dec, 11:15', '17 Dec', 'New', '', 0, 'If we broadcast, who sees it? Can we limit it to Salford?'],
+    ['T-2212', 'Account still pending', 'b11', 'Account', 'Medium', '14 Dec, 17:30', '15 Dec, 17:30', 'New', 't2', 1, 'We signed up two days ago and still can\'t launch anything.'],
+    ['T-2211', 'Report: inappropriate DM', 'c5', 'Safety', 'High', '14 Dec, 22:10', '15 Dec, 10:10', 'In progress', 't1', 1, 'A brand contact sent me messages that made me uncomfortable. Screenshots attached.'],
+    ['T-2210', 'Change our company name', 'b13', 'Account', 'Low', '14 Dec, 09:00', '18 Dec', 'Waiting', 't3', 0, 'We\'re now "GreenCart Grocers Ltd". Can you update it?'],
+    ['T-2209', 'Invoice for November', 'b9', 'Payments', 'Medium', '13 Dec, 15:20', '16 Dec', 'In progress', 't7', 0, 'Please send a VAT invoice for November.'],
+    ['T-2208', 'Video won\'t upload', 'c12', 'Technical', 'Medium', '13 Dec, 12:05', '14 Dec, 12:05', 'In progress', 't2', 1, 'My 2 GB video gets stuck at 90%.'],
+    ['T-2207', 'Delete my account', 'c11', 'Account', 'Medium', '12 Dec, 19:48', '19 Dec', 'New', '', 0, 'Please delete my account and data.'],
+    ['T-2206', 'Wrong follower count shown', 'c10', 'Technical', 'Low', '12 Dec, 10:30', '16 Dec', 'Waiting', 't3', 0, 'My LinkedIn shows 1,640 but I have 1,900.'],
+    ['T-2205', 'Add a second team member', 'b3', 'Account', 'Low', '11 Dec, 14:00', '15 Dec', 'Resolved', 't2', 0, 'How do I add our marketing manager?'],
+    ['T-2204', 'Brand ghosted me after posting', 'c9', 'Campaign', 'High', '11 Dec, 09:22', '12 Dec, 09:22', 'In progress', 't1', 1, 'Kicks Lab hasn\'t replied for 6 days and my payout is waiting.'],
+    ['T-2203', 'Two-step code not arriving', 'b5', 'Technical', 'High', '10 Dec, 08:15', '10 Dec, 12:15', 'Resolved', 't2', 0, 'The email code never comes through.'],
+    ['T-2202', 'Can I promote vapes?', 'b14', 'Campaign', 'Medium', '9 Dec, 16:40', '11 Dec', 'Resolved', 't4', 0, 'We sell e-bikes and want to add vapes to our shop. Can we promote them?'],
+    ['T-2201', 'Refund for cancelled event', 'b3', 'Payments', 'Medium', '8 Dec, 11:00', '12 Dec', 'Resolved', 't6', 0, 'Our pop-up was cancelled. Can we get the £120 back?'],
+  ].map(a => ({ id: a[0], t: a[1], from: a[2], type: a[3], pri: a[4], at: a[5], due: a[6], st: a[7], as: a[8], late: !!a[9], thread: [[a[2][0] === 'b' ? br(a[2]).n : cr(a[2]).n, 'them', a[10], a[5]]] }));
+  const fromName = id => id[0] === 'b' ? br(id).n : cr(id).n;
+  const fromKind = id => id[0] === 'b' ? 'Brand' : 'Creator';
+  const fromLink = id => id[0] === 'b' ? `../brand/?id=${id}` : `../creator/?id=${id}`;
+
+  const MAILS = [
+    ['m1', 'Kerry Shaw · FitPulse', 'Brand', 'January campaign: can we go bigger?', 'We\'d like to double the budget for January and broadcast to Leeds and Manchester. Can you help us set it up?', '16:48', 'new', 1, 0],
+    ['m2', 'Sarah M.', 'Creator', 'My Snapchat numbers', 'I added my Snapchat numbers by hand because the AI couldn\'t read them. Do you need anything else from me?', '16:41', 'new', 0, 0],
+    ['m3', 'Ade Bello · Manchester Food Fest', 'Brand', 'Invoice copy for Food Fest', 'Could you send a copy of the invoice for the December Street Team campaign? Our accounts team needs it.', '15:02', 'needs', 0, 1],
+    ['m4', 'Lily P.', 'Creator', 'Kicks Lab never sent the trainers', 'Following up on my dispute. I\'ve attached the receipt for the pair I bought.', '13:30', 'needs', 0, 0],
+    ['m5', 'Hana Ito · Peak Climbing', 'Brand', 'Boulder Bash approval', 'Our Broadcast campaign has been "Pending review" since Friday. When will it go live?', '11:12', 'needs', 1, 0],
+    ['m6', 'Press: Manchester Evening News', 'Partner', 'Interview request', 'We\'re writing about local creator platforms and would love a quote from your team.', '10:05', 'new', 0, 0],
+    ['m7', 'Marco Lenti · The Pasta Bar', 'Brand', 'Re: Photo used in ads', 'Thanks, we\'ve paused the ads. Can we agree a usage fee with Priya?', 'Yesterday', 'pending', 0, 0],
+    ['m8', 'Aisha K.', 'Creator', 'Re: Payment amount', 'Thank you for looking into it. I\'ll wait to hear back.', 'Yesterday', 'pending', 0, 0],
+    ['m9', 'Jo Baines · Little Oak Nursery', 'Brand', 'Consent forms for photos', 'Do you have a template consent form parents can sign?', 'Yesterday', 'needs', 0, 0],
+    ['m10', 'Chloe B.', 'Creator', 'Halo want 3 Stories now', 'Is that allowed if the brief said 1?', '13 Dec', 'pending', 0, 0],
+    ['m11', 'Tom Hale · Grind & Co.', 'Brand', 'Guidelines updated', 'We\'ve uploaded new brand guidelines. Can the AI check use them from now on?', '13 Dec', 'done', 1, 0],
+    ['m12', 'Ravi S.', 'Creator', 'LinkedIn follower count', 'Screenshot attached showing 1,900 followers.', '12 Dec', 'pending', 0, 0],
+    ['m13', 'Jay Moss · Kicks Lab', 'Brand', 'Sneaker Drop results', 'Can you send the final numbers for the Sneaker Drop campaign?', '11 Dec', 'done', 0, 0],
+    ['m14', 'Ben A.', 'Creator', 'Why is my account suspended?', 'I didn\'t buy followers. A video went viral.', '10 Dec', 'needs', 0, 0],
+  ].map(a => ({ id: a[0], from: a[1], kind: a[2], subj: a[3], body: a[4], time: a[5], state: a[6], star: !!a[7], folder: 'inbox', team: !!a[8], thread: [[a[1], 'them', a[4], a[5]]] }));
+  MAILS.forEach(m => { if (m.state === 'pending') m.thread.unshift(['Hannah C. (Social Tap)', 'me', 'Thanks for getting in touch. I\'m looking into this now and will come back to you.', 'Earlier']); });
+  MAILS.push({ id: 'm15', from: 'To: Rosie Fenn · Bloom & Stem', kind: 'Brand', subj: 'Welcome to Social Tap', body: 'Your account is being checked. We\'ll let you know within 1 working day.', time: '11 Dec', state: 'done', star: false, folder: 'sent', thread: [['Hannah C. (Social Tap)', 'me', 'Your account is being checked. We\'ll let you know within 1 working day.', '11 Dec']] });
+  MAILS.push({ id: 'm16', from: 'Spin City Bikes', kind: 'Brand', subj: 'Thanks!', body: 'All sorted, thank you.', time: '9 Dec', state: 'done', star: false, folder: 'archived', thread: [['Ruth Kemp · Spin City Bikes', 'them', 'All sorted, thank you.', '9 Dec']] });
+
+  const ALERTS = [
+    ['A-781', 'Payout failed: James T. (£400)', 'Bank details closed. Second failure this week.', 'Payments', 'High', '15 Dec, 14:38', 't6', 'Open', '../payments/#payouts'],
+    ['A-780', 'Possible bought followers: Ben A.', 'TikTok followers jumped 9,000 in 3 days.', 'Safety', 'High', '15 Dec, 12:10', 't1', 'Open', '../verification/?open=V-308'],
+    ['A-779', 'Under-18 risk: Zara Q.', 'Instagram birthday suggests 17. Account paused until ID check.', 'Verification', 'High', '14 Dec, 18:06', 't8', 'Open', '../verification/?open=V-302'],
+    ['A-778', 'Guideline check failed: Taproom pint pour', 'AI score 41%. Alcohol rules not met.', 'Campaigns', 'Medium', '14 Dec, 17:20', 't4', 'Open', '../content/?open=n5'],
+    ['A-777', 'Broadcast waiting over 48 hours: Boulder Bash', 'Peak Climbing are asking when it will go live.', 'Campaigns', 'Medium', '14 Dec, 09:00', 't1', 'Open', '../campaigns/?open=k14'],
+    ['A-776', 'AI social fetch errors up 18%', 'Snapchat and Twitch fail most. Creators are sent to manual entry.', 'AI', 'Medium', '13 Dec, 22:00', 't1', 'Open', '../prompts/?open=p8'],
+    ['A-775', 'Ticket overdue: Inappropriate DM report', 'Safety ticket past its 12 hour target.', 'Safety', 'High', '13 Dec, 10:10', 't1', 'Open', '../tickets/?open=T-2211'],
+    ['A-774', 'Health claim flagged: Back Pain Myths', 'Campaign brief says "cures back pain".', 'Campaigns', 'Medium', '12 Dec, 15:44', 't5', 'Open', '../campaigns/?open=k9'],
+    ['A-773', 'New brand waiting: Vinyl Corner', 'Business check needed before they can launch.', 'Verification', 'Low', '13 Dec, 09:30', 't2', 'Open', '../brands/?open=b11'],
+    ['A-772', 'Dispute over 3 days old: D-1038', 'Lily P. vs Kicks Lab, £300.', 'Payments', 'Medium', '15 Dec, 08:00', 't1', 'Open', '../disputes/?open=D-1038'],
+    ['A-771', 'Login from a new country: Grace L.', 'Admin login from Spain. Two-step passed.', 'System', 'Low', '12 Dec, 07:55', 't1', 'Resolved', '../team/'],
+    ['A-770', 'AI cost over daily limit', 'Spent £41 of the £40 daily AI budget.', 'AI', 'Low', '11 Dec, 23:59', 't1', 'Resolved', '../reports/'],
+    ['A-769', 'Payout failed: Chloe B. (£45)', 'Sort code doesn\'t match the account name.', 'Payments', 'Medium', '13 Dec, 14:02', 't7', 'Open', '../payments/#payouts'],
+    ['A-768', 'Spam sign-ups blocked', '14 sign-ups from one IP address in 5 minutes.', 'System', 'Low', '10 Dec, 03:12', '', 'Resolved', '../activity/'],
+    ['A-767', 'Banned industry attempt: vapes', 'Spin City Bikes asked to promote vapes.', 'Safety', 'Low', '9 Dec, 16:45', 't4', 'Resolved', '../tickets/?open=T-2202'],
+  ].map(a => ({ id: a[0], t: a[1], d: a[2], type: a[3], sev: a[4], at: a[5], as: a[6], st: a[7], link: a[8] }));
+
+  const PROMPTS_SEED = [
+    ['p1', 'Brand profile draft', 'Brand onboarding', 'Brand sign-up · Step 2 (AI brand scan)', 'You are helping a UK small business set up its Social Tap brand profile.\nRead the website text and documents below and write: a one-line description, a 60-word "About us", 3 brand values and the industry.\nUse plain British English. Don\'t invent facts that aren\'t in the sources.\n\nBusiness name: {{brand_name}}\nWebsite text: {{website_text}}\nDocuments: {{documents}}', 4, 'Live', '12 Dec'],
+    ['p2', 'AI goals', 'Campaigns', 'Create a campaign · Step 1', 'Turn the brand\'s goal into a campaign plan.\nGoal in their words: {{goal}}\nBrand: {{brand_name}} ({{industry}}, {{city}})\nBudget: {{budget}}\nReturn: campaign name, objective (Awareness, Footfall, Sales, Content or Event), 3 content ideas, suggested reward per person, and the people to target.', 3, 'Live', '10 Dec'],
+    ['p3', 'Audience review', 'Brand onboarding', 'Brand sign-up · Audience step', 'Review the audience this brand described and suggest improvements.\nDescribed audience: {{audience}}\nLocation: {{city}} within {{radius}} miles\nSay what is missing (age, interests, where they spend time) and give a better one-paragraph audience in plain words.', 2, 'Live', '2 Dec'],
+    ['p4', 'Values check', 'Brand onboarding', 'Brand sign-up · Values step', 'Check these brand values against Social Tap\'s rules.\nValues: {{values}}\nIndustry: {{industry}}\nBanned industries: {{banned_list}}\nReturn OK or Needs review, with a one-line reason for each value.', 2, 'Live', '28 Nov'],
+    ['p5', 'Match ranking', 'Matching', 'Find my people · Brand', 'Rank these creators for the brand\'s campaign. Score 0–100 and give 2 reasons each.\nCampaign: {{campaign_brief}}\nBrand audience: {{audience}}\nCreators (JSON): {{creators}}\nWeigh: audience location 35%, interests 30%, engagement 20%, past results 15%.', 6, 'Live', '14 Dec'],
+    ['p6', 'Guideline check', 'Content', 'Collaboration · content approval', 'Check this content against the brand\'s guidelines and UK advertising rules.\nGuidelines: {{guidelines}}\nCaption: {{caption}}\nTranscript: {{transcript}}\nImage description: {{image_labels}}\nReturn a score 0–100 and a list of issues. Always check for #ad or "Paid partnership", health claims and alcohol rules.', 5, 'Live', '13 Dec'],
+    ['p7', 'Creator About You draft', 'Creator onboarding', 'Creator set-up · Step 1 About you', 'Write a creator\'s Social Tap profile from what they told us.\nTheir words: {{about_text}}\nDocuments: {{documents}}\nWrite a headline (max 60 characters), occupation if mentioned, and an "About me" of 100–300 characters in the first person. Keep their voice. Don\'t add facts.', 3, 'Live', '15 Dec'],
+    ['p8', 'Social data fetch', 'Creator onboarding', 'Creator set-up · Step 2 Socials', 'From the connected account data below, return followers, average views, engagement rate and audience top city and age range.\nNetwork: {{network}}\nRaw data: {{api_data}}\nIf the data is missing or private, return "unavailable" so the creator is asked to add it by hand.', 2, 'Live', '13 Dec'],
+    ['p9', 'Interests pick', 'Creator onboarding', 'Creator set-up · Step 4 Interests', 'Pick up to 6 interests and 4 communities for this creator from the lists provided, based on their last 90 days of posts.\nPost captions: {{captions}}\nInterest list: {{interests_list}}\nCommunity list: {{communities_list}}\nAlso check any interest the creator adds: {{new_interest}}. Reply "OK" or "Too vague" with a better suggestion.', 2, 'Live', '9 Dec'],
+    ['p10', 'Services check', 'Creator onboarding', 'Creator set-up · Step 5 and My profile', 'A creator wants to offer this extra service to brands: {{service}}.\nIs it clear and something a brand could book? Reply OK, Too vague (with a better name) or Not allowed (banned list: {{banned_list}}).', 1, 'Live', '15 Dec'],
+    ['p11', 'AI assessment', 'Creator onboarding', 'Creator set-up · Step 9 Review', 'Assess this creator profile before it goes live. For each section (About, Socials, Insights, Interests, Help, Content, Preferences, Rewards) say OK or Needs work, and give one line on how to improve it.\nProfile (JSON): {{profile}}\nReturn an overall score 0–100.', 2, 'Live', '15 Dec'],
+    ['p12', 'Opportunity recommendations', 'Opportunities', 'Creator · Opportunities (AI matched)', 'Recommend open opportunities for this creator, best first, with a match % and one reason.\nCreator: {{creator_profile}}\nOpen campaigns (JSON): {{campaigns}}\nInclude every Broadcast ("Open to all") campaign. Never hide a campaign because of distance; just rank it lower.', 4, 'Live', '15 Dec'],
+    ['p13', 'Pitch writer', 'Opportunities', 'Creator · Apply pop-up ("AI write my pitch")', 'Write a short, friendly pitch (max 80 words) from the creator to the brand.\nCreator: {{creator_profile}}\nCampaign: {{campaign_brief}}\nMention one relevant past post and why their audience fits.', 2, 'Live', '6 Dec'],
+    ['p14', 'People search', 'Matching', 'Find my people · AI search box', 'Turn this search into filters for the creator database.\nSearch: {{query}}\nReturn JSON: location, radius_miles, interests[], communities[], follower_range, content_types[].', 1, 'Live', '1 Dec'],
+    ['p15', 'Caption generator', 'Studio', 'Creative studio and Creator studio', 'Write 3 caption options for this post in the brand\'s tone.\nBrand tone: {{tone}}\nPost: {{post_description}}\nAlways end with #ad. Max 150 characters each.', 3, 'Hidden', '20 Nov'],
+  ];
+  let PROMPTS = LS.get('st-adm-prompts', null);
+  if (!PROMPTS) PROMPTS = PROMPTS_SEED.map(a => ({ id: a[0], n: a[1], feat: a[2], where: a[3], text: a[4], v: a[5], st: a[6], up: a[7], by: 't1', hist: Array.from({ length: a[5] }, (_, i) => ({ v: a[5] - i, note: i === a[5] - 1 ? 'First version' : ['Shorter output', 'Plain British English', 'Added UK ad rules', 'Better JSON format', 'Fewer made-up facts'][i % 5], by: i % 2 ? 't4' : 't1', at: i ? (a[5] - i) * 3 + ' Nov' : a[7] })) }));
+  const varsOf = t => Array.from(new Set((t.match(/\{\{\s*[\w]+\s*\}\}/g) || []).map(x => x.replace(/[{}\s]/g, ''))));
+  const savePrompts = () => LS.set('st-adm-prompts', PROMPTS);
+
+  const ACT_SEED = [
+    ['15 Dec, 16:12', 't8', 'Asked for info', 'V-304 · Daniel O. (Twitch)', 'Verification'], ['15 Dec, 15:50', 't4', 'Flagged campaign', 'Taproom Tuesdays', 'Moderation'],
+    ['15 Dec, 15:31', 't6', 'Retried payout', 'PO-5519 · James T.', 'Payments'], ['15 Dec, 14:02', 't1', 'Edited prompt (v3)', 'Creator About You draft', 'Prompts'],
+    ['15 Dec, 12:44', 't2', 'Replied to ticket', 'T-2212 · Vinyl Corner', 'Support'], ['15 Dec, 11:20', 't1', 'Approved campaign', 'January Fitness Kick-off', 'Moderation'],
+    ['15 Dec, 10:05', 't3', 'Assigned dispute', 'D-1039 → Priya N.', 'Disputes'], ['15 Dec, 09:40', 't7', 'Exported', 'Brand transactions (CSV)', 'Payments'],
+    ['14 Dec, 18:10', 't8', 'Paused account', 'Zara Q. (age check)', 'Verification'], ['14 Dec, 17:25', 't5', 'Requested changes', 'Nursery open day tour', 'Moderation'],
+    ['14 Dec, 16:00', 't1', 'Suspended brand', 'Revive Physio', 'Accounts'], ['14 Dec, 12:30', 't2', 'Resolved ticket', 'T-2205 · Manchester Food Fest', 'Support'],
+    ['14 Dec, 11:11', 't6', 'Issued refund', 'RF-210 · Little Oak Nursery (£100)', 'Payments'], ['14 Dec, 09:02', 't1', 'Invited team member', 'Ella Wright (Verification)', 'Team'],
+    ['13 Dec, 17:45', 't4', 'Hid campaign', 'Record Store Day', 'Moderation'], ['13 Dec, 15:15', 't1', 'Changed setting', 'Platform fee 12% → 10%', 'Settings'],
+    ['13 Dec, 12:00', 't3', 'Resolved dispute', 'D-1033 · part refund £25', 'Disputes'], ['13 Dec, 10:30', 't8', 'Approved', 'V-311 · James R. (Strava)', 'Verification'],
+    ['12 Dec, 18:20', 't1', 'Added banned industry', 'Vapes and e-cigarettes', 'Settings'], ['12 Dec, 16:45', 't2', 'Reset two-step', 'Northern Brew Co. owner', 'Accounts'],
+    ['12 Dec, 09:15', 't1', 'Duplicated prompt', 'Match ranking → Match ranking (events)', 'Prompts'], ['11 Dec, 14:30', 't9', 'Approved', 'V-312 · Lily P. (business name)', 'Verification'],
+  ].map((a, i) => ({ id: 'L' + (900 - i), at: a[0], by: a[1], act: a[2], target: a[3], type: a[4] }));
+  const logs = () => LS.get('st-adm-log', []).concat(ACT_SEED);
+  const log = (act, target, type) => { const l = LS.get('st-adm-log', []); l.unshift({ id: 'L' + Date.now(), at: now(), by: ME, act, target, type }); LS.set('st-adm-log', l.slice(0, 60)); };
+
+  // saved changes from earlier visits: kind:id → fields
+  const STATE = LS.get('st-adm-state', {});
+  const hydrate = (kind, arr) => arr.forEach(r => { const s = STATE[kind + ':' + r.id]; if (s) Object.assign(r, s); });
+  const save = (kind, r, patch) => { Object.assign(r, patch); STATE[kind + ':' + r.id] = Object.assign(STATE[kind + ':' + r.id] || {}, patch); LS.set('st-adm-state', STATE); };
+  [['brand', BRANDS], ['creator', CREATORS], ['verif', VERIF], ['camp', CAMPS], ['content', CONTENT], ['dispute', DISPUTES], ['payout', PAYOUTS], ['ticket', TICKETS], ['mail', MAILS], ['alert', ALERTS], ['team', TEAM]].forEach(a => hydrate(a[0], a[1]));
+  REFUNDS.unshift(...LS.get('st-adm-refunds', []));
+
+  /* ================= Pop-out (modal) ================= */
+  let MB = null;
+  function modal(o) {
+    if (!MB) { MB = document.createElement('div'); MB.className = 'modal adm-modal'; MB.id = 'adm-modal'; MB.setAttribute('role', 'dialog'); MB.setAttribute('aria-modal', 'true'); document.body.appendChild(MB); }
+    const foot = (o.foot || []).filter(b => !b.perm || can(b.perm));
+    MB.classList.toggle('is-wide', !!o.wide);
+    MB.innerHTML = `<div class="modal-box"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+      <h2>${o.title}</h2>${o.sub ? `<p class="adm-msub">${o.sub}</p>` : ''}<div class="adm-mbody">${o.body || ''}</div>
+      ${foot.length ? `<div class="adm-mfoot">${foot.map((b, i) => `<button type="button" class="btn ${b.c || 'btn-ghost'}" data-mb="${i}">${b.i ? `<i class="ph-bold ph-${b.i}"></i>` : ''}${b.l}</button>`).join('')}</div>` : ''}</div>`;
+    MB.onclick = e => {
+      const b = e.target.closest('[data-mb]'); if (!b) return;
+      const f = foot[+b.dataset.mb];
+      if (!f.fn || f.fn(MB) !== false) MB.classList.remove('is-on');
+    };
+    MB.classList.add('is-on');
+    if (o.after) o.after(MB);
+    const f = MB.querySelector('.modal-box'); if (f) f.scrollTop = 0;
+    return MB;
+  }
+  const field = (lbl, html, hint) => `<div class="field"><label>${lbl}</label>${html}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
+  const thread = t => `<div class="adm-thread">${t.map(m => `<div class="msg ${m[1]}"><div><div class="who-l">${esc(m[0])}</div><div class="bub">${esc(m[2])}<time>${esc(m[3])}</time></div></div></div>`).join('')}</div>`;
+
+  /* ================= List: count boxes, tabs, search, filters, Export, pages ================= */
+  const LISTS = [];
+  function list(el, o) {
+    el.classList.add('adm-pane');
+    const st = { f: {}, box: null, tab: o.tabs ? 0 : null };
+    const base = o.base || (() => true);
+    const uniq = key => Array.from(new Set(o.rows.map(r => typeof key === 'function' ? key(r) : r[key]))).filter(v => v !== '' && v != null).sort();
+    let h = '';
+    if (o.boxes) h += `<div class="adm-boxes">${o.boxes.map((b, i) => `<button type="button" class="adm-box" data-box="${i}" aria-pressed="false"><span class="stat-ic ${b.c || ''}"><i class="ph-duotone ph-${b.i}"></i></span><div><b data-bn="${i}">0</b><small>${b.l}</small></div></button>`).join('')}</div>`;
+    if (o.tabs) h += `<div class="tabs adm-tabs" role="tablist">${o.tabs.map((t, i) => `<button type="button" class="tab${i ? '' : ' is-active'}" data-atab="${i}" role="tab" aria-selected="${!i}">${t.l} <span class="n" data-tn="${i}">0</span></button>`).join('')}</div>`;
+    h += `<div class="adm-bar">${o.search === false ? '' : `<label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="${o.id}-q" placeholder="${o.search || 'Search'}" aria-label="Search ${o.noun}"></label>`}`
+      + (o.filters || []).map((f, i) => `<select class="select" data-fi="${i}" aria-label="${f.l}"><option value="">${f.l}: all</option>${(f.opts || uniq(f.k)).map(v => Array.isArray(v) ? `<option value="${esc(v[0])}">${esc(v[1])}</option>` : `<option>${esc(v)}</option>`).join('')}</select>`).join('')
+      + `<button type="button" class="adm-clear" data-clear hidden>Clear filters</button>${o.extra || ''}`
+      + (o.exp === false ? '' : `<button type="button" class="btn btn-ghost" data-export><i class="ph-bold ph-download-simple"></i>Export</button>`) + '</div>';
+    h += `<div class="card adm-list-card"><div class="tbl-wrap"><table class="tbl" ${o.minw ? `style="min-width:${o.minw}px"` : ''}><thead><tr>${o.cols.map(c => `<th class="${c.cls || ''}">${c.h}</th>`).join('')}</tr></thead><tbody data-paginate="${o.per || 10}" data-noun="${o.noun}" data-pg-search="#${o.id}-q"></tbody></table></div><div class="adm-empty" hidden><i class="ph-duotone ph-magnifying-glass"></i>Nothing matches. Try clearing the filters.</div></div>`;
+    el.innerHTML = h;
+    const tb = $('tbody', el), empty = $('.adm-empty', el);
+    const rowHtml = r => o.cols.map(c => `<td class="${c.cls || ''}">${c.f(r)}</td>`).join('');
+    const mk = r => { const tr = document.createElement('tr'); tr.dataset.id = r.id; if (o.open) tr.className = 'is-click'; tr.innerHTML = rowHtml(r); return tr; };
+    o.rows.forEach(r => tb.appendChild(mk(r)));
+    const get = (r, key) => typeof key === 'function' ? key(r) : r[key];
+    const pass = (r, skipBox) => base(r) && (o.filters || []).every((f, i) => !st.f[i] || String(get(r, f.k)) === st.f[i]) && (skipBox || st.box == null || o.boxes[st.box].t(r)) && (st.tab == null || o.tabs[st.tab].t(r));
+    function apply() {
+      $$('tr', tb).forEach(tr => { const r = o.rows.find(x => x.id === tr.dataset.id); tr.classList.toggle('f-off', !r || !pass(r)); });
+      (o.boxes || []).forEach((b, i) => { $(`[data-bn="${i}"]`, el).textContent = o.rows.filter(r => base(r) && b.t(r)).length; });
+      (o.tabs || []).forEach((t, i) => { $(`[data-tn="${i}"]`, el).textContent = o.rows.filter(r => base(r) && t.t(r)).length; });
+      $('[data-clear]', el).hidden = !(Object.values(st.f).some(Boolean) || st.box != null);
+      setTimeout(() => { empty.hidden = $$('tr', tb).some(tr => !tr.classList.contains('f-off') && !tr.classList.contains('pg-nomatch')); }, 0);
+      if (o.onApply) o.onApply();
+    }
+    el.addEventListener('change', e => { const s = e.target.closest('[data-fi]'); if (s) { st.f[s.dataset.fi] = s.value; apply(); } });
+    el.addEventListener('input', e => { if (e.target.type === 'search') setTimeout(apply, 0); });
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-box]');
+      if (b) { const i = +b.dataset.box; st.box = st.box === i ? null : i; $$('[data-box]', el).forEach(x => { x.classList.toggle('is-on', +x.dataset.box === st.box); x.setAttribute('aria-pressed', +x.dataset.box === st.box); }); apply(); return; }
+      const t = e.target.closest('[data-atab]');
+      if (t) { st.tab = +t.dataset.atab; $$('[data-atab]', el).forEach(x => { x.classList.toggle('is-active', x === t); x.setAttribute('aria-selected', x === t); }); apply(); return; }
+      if (e.target.closest('[data-clear]')) { st.f = {}; st.box = null; $$('[data-fi]', el).forEach(s => s.value = ''); $$('[data-box]', el).forEach(x => x.classList.remove('is-on')); apply(); return; }
+      if (e.target.closest('[data-export]')) { exportCsv(); return; }
+      const tr = e.target.closest('tbody tr');
+      if (tr && o.open && !e.target.closest('a, button, select, input, label')) { const r = o.rows.find(x => x.id === tr.dataset.id); if (r) o.open(r, api); }
+    });
+    function exportCsv() {
+      const cols = o.cols.filter(c => !c.noexp);
+      const vis = $$('tr', tb).filter(tr => !tr.classList.contains('f-off') && !tr.classList.contains('pg-nomatch')).map(tr => o.rows.find(x => x.id === tr.dataset.id)).filter(Boolean);
+      const tmp = document.createElement('div');
+      const txt = (c, r) => { if (c.csv) return c.csv(r); tmp.innerHTML = c.f(r); return tmp.textContent.replace(/\s+/g, ' ').trim(); };
+      const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
+      const csv = [cols.map(c => q(c.h.replace(/<[^>]+>/g, ''))).join(',')].concat(vis.map(r => cols.map(c => q(String(txt(c, r)))).join(','))).join('\n');
+      try {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        a.download = 'social-tap-' + o.id + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+      } catch (err) { /* blocked download */ }
+      toast(`Exported ${vis.length} ${o.noun} to CSV`); log('Exported', `${o.title || o.noun} (CSV, ${vis.length} rows)`, 'Export');
+    }
+    const api = {
+      o, el, rows: o.rows, apply,
+      refresh(r) { const tr = $(`tr[data-id="${CSS.escape(r.id)}"]`, tb); if (tr) tr.innerHTML = rowHtml(r); apply(); },
+      add(r) { o.rows.unshift(r); tb.insertBefore(mk(r), tb.firstChild); apply(); },
+      remove(r) { const i = o.rows.indexOf(r); if (i > -1) o.rows.splice(i, 1); const tr = $(`tr[data-id="${CSS.escape(r.id)}"]`, tb); if (tr) tr.remove(); apply(); },
+      setBox(i) { const b = $(`[data-box="${i}"]`, el); if (b) b.click(); },
+    };
+    apply(); LISTS.push(api);
+    return api;
+  }
+  const mount = (id, o) => list(document.getElementById(id), Object.assign({ id }, o));
+  const acts = html => `<div class="adm-acts">${html}</div>`;
+  const xbtn = (l, a, cls = 'btn-ghost', perm) => `<button type="button" class="btn btn-xs ${cls}" data-act="${a}"${perm ? ` data-perm="${perm}"` : ''}>${l}</button>`;
+  // row buttons: data-act="name" → handler(name, row, api)
+  function onActs(api, fn) { api.el.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const tr = b.closest('tr'); const r = tr && api.rows.find(x => x.id === tr.dataset.id); if (r) fn(b.dataset.act, r, api, b); }); }
+
+  /* ================= Page pieces ================= */
+  const head = (eyebrow, title, p, actions = '') => `<div class="page-head"><div><span class="eyebrow">${eyebrow}</span><h1 class="mt-8">${title}</h1>${p ? `<p>${p}</p>` : ''}</div>${actions ? `<div class="actions">${actions}</div>` : ''}</div>`;
+  const brandCell = b => `<a class="who" href="../brand/?id=${b.id}">${blogo(b, 38)}<div><b>${esc(b.n)}</b><small>${esc(b.city)}</small></div></a>`;
+  const creatorCell = c => `<a class="who" href="../creator/?id=${c.id}">${cav(c)}<div><b>${esc(c.n)}</b><small>${esc(c.city)}</small></div></a>`;
+  const scoreCell = s => `<span class="adm-score"><span class="bar thin ${s >= 70 ? 'green' : ''}"><span style="--w:${s}%;${s < 60 ? 'background:var(--red)' : s < 70 ? 'background:var(--amber)' : ''}"></span></span>${s}%</span>`;
+  const sevDot = s => `<span class="row" style="gap:8px"><span class="adm-dot ${s === 'High' ? 'high' : s === 'Medium' ? 'med' : 'low'}"></span>${s}</span>`;
+  const openT = t => t.st !== 'Resolved';
+  const verifOpen = v => ['New', 'Info requested', 'Resubmitted'].includes(v.st);
+  const dispOpen = d => d.st !== 'Resolved';
+
+  const P = {};
+
+  /* ---------- Overview ---------- */
+  P.overview = () => {
+    const hr = new Date().getHours(), g = hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening';
+    const date = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    const oT = TICKETS.filter(openT), oD = DISPUTES.filter(dispOpen), oV = VERIF.filter(verifOpen), rC = CAMPS.filter(c => c.st === 'Pending review' || c.st === 'Flagged'), fP = PAYOUTS.filter(p => p.st === 'Failed');
+    const stat = (href, ic, cls, l, v, foot) => `<a class="stat" href="${href}"><div class="stat-ic ${cls}"><i class="ph-duotone ph-${ic}"></i></div><div><div class="stat-label">${l}</div><div class="stat-val">${v}</div><div class="stat-foot">${foot}</div></div></a>`;
+    const w = (ic, t, href, items) => `<div class="card adm-w"><div class="card-head"><h2><i class="ph-duotone ph-${ic}"></i>${t}</h2><a class="link" href="${href}">View all <i class="ph-bold ph-arrow-right"></i></a></div><div class="list">${items}</div></div>`;
+    const al = ALERTS.filter(a => a.st === 'Open').slice(0, 5).map(a => `<a class="li" href="../alerts/?open=${a.id}"><span class="adm-dot ${a.sev === 'High' ? 'high' : a.sev === 'Medium' ? 'med' : 'low'}"></span><div class="li-main"><b>${esc(a.t)}</b><small>${a.type} · ${a.as ? tm(a.as).s : 'Unassigned'}</small></div><time>${a.at.split(',')[0]}</time></a>`).join('');
+    const tk = oT.slice().sort((a, b) => (b.late - a.late) || (a.pri === 'High' ? -1 : 1)).slice(0, 5).map(t => `<a class="li" href="../tickets/?open=${t.id}"><div class="li-ic"><i class="ph-duotone ph-lifebuoy"></i></div><div class="li-main"><b>${esc(t.t)}</b><small>${t.id} · ${esc(fromName(t.from))} · ${t.pri}</small></div>${t.late ? '<span class="badge b-red">Overdue</span>' : badge(t.st)}</a>`).join('');
+    const ms = MAILS.filter(m => m.folder === 'inbox' && m.state !== 'done').slice(0, 5).map(m => `<a class="li" href="../messages/?open=${m.id}"><div class="li-ic"><i class="ph-duotone ph-envelope-simple"></i></div><div class="li-main"><b>${esc(m.subj)}</b><small>${esc(m.from)}</small></div><span class="badge ${m.state === 'new' ? 'b-pink' : m.state === 'needs' ? 'b-amber' : 'b-blue'}">${m.state === 'new' ? 'New' : m.state === 'needs' ? 'Reply needed' : 'Pending reply'}</span></a>`).join('');
+    return head('Admin portal', `Good ${g}, <span class="pk">Hannah</span>`, `Here's what needs the team today, ${date}.`,
+      `<a class="btn btn-ghost" href="../reports/"><i class="ph-bold ph-chart-bar"></i>Reports</a><a class="btn btn-primary" href="../verification/"><i class="ph-bold ph-seal-check"></i>Verification queue</a>`)
+      + `<section class="grid g-3">
+        ${stat('../reports/', 'user-plus', '', 'New sign-ups this week', 48, '<span class="delta"><i class="ph-bold ph-arrow-up"></i>12%</span> 31 creators, 17 brands')}
+        ${stat('../verification/', 'seal-check', 'purple', 'Waiting for verification', oV.length, oV.filter(v => v.st === 'New').length + ' new today')}
+        ${stat('../tickets/', 'lifebuoy', 'blue', 'Open tickets', oT.length, oT.filter(t => t.late).length + ' overdue')}
+        ${stat('../disputes/', 'scales', 'amber', 'Open disputes', oD.length, money(oD.reduce((s, d) => s + d.amt, 0)) + ' on hold')}
+        ${stat('../campaigns/', 'megaphone', '', 'Campaigns to review', rC.length, rC.filter(c => c.st === 'Flagged').length + ' flagged by AI')}
+        ${stat('../payments/#payouts', 'warning-circle', 'amber', 'Failed payouts', fP.length, money(fP.reduce((s, p) => s + p.amt, 0)) + ' to retry')}
+      </section>
+      <section class="grid g-3">${w('bell-ringing', 'Alerts', '../alerts/', al)}${w('lifebuoy', 'Tickets', '../tickets/', tk)}${w('envelope-simple', 'Messages', '../messages/', ms)}</section>
+      <section class="grid g-main">
+        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-chart-line-up"></i>Sign-ups</h2><p>Brands and creators, last 12 weeks</p></div><a class="link" href="../reports/">Full report <i class="ph-bold ph-arrow-right"></i></a></div>
+          <div class="chart" data-points="18,22,21,27,30,29,35,33,39,41,44,48" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="48 this week" aria-label="Sign-ups per week"></div></div>
+        <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-pulse"></i>Platform today</h2></div>
+          <div class="list adm-mini-list">
+            <div class="li"><div class="li-main"><b>Active brands</b><small>Posted or paid in the last 30 days</small></div><span class="num">${BRANDS.filter(b => b.st === 'Active').length}</span></div>
+            <div class="li"><div class="li-main"><b>Active creators</b><small>Applied or posted in the last 30 days</small></div><span class="num">${CREATORS.filter(c => c.st === 'Active').length}</span></div>
+            <div class="li"><div class="li-main"><b>Live campaigns</b><small>${CAMPS.filter(c => c.st === 'Live' && c.type === 'Broadcast').length} broadcast, ${CAMPS.filter(c => c.st === 'Live' && c.type === 'Invite').length} invite</small></div><span class="num">${CAMPS.filter(c => c.st === 'Live').length}</span></div>
+            <div class="li"><div class="li-main"><b>Brand spend this month</b><small>Payouts sent: ${money(PAYOUTS.filter(p => p.st === 'Paid').reduce((s, p) => s + p.amt, 0))}</small></div><span class="num">${money(TX.filter(t => t.st !== 'Refunded').reduce((s, t) => s + t.amt, 0))}</span></div>
+            <div class="li"><div class="li-main"><b>AI calls today</b><small>£31.40 of the £40 daily budget</small></div><span class="num">2,184</span></div>
+          </div></div>
+      </section>`;
+  };
+
+  /* ---------- Brands ---------- */
+  P.brands = () => head('Admin · Accounts', 'Brands', 'Every business on Social Tap. Open one to see its full profile.') + '<div id="brands"></div>';
+  P.brands.init = () => {
+    const api = mount('brands', { noun: 'brands', title: 'Brands', search: 'Search brands, people, towns…', per: 10, rows: BRANDS,
+      filters: [{ l: 'Industry', k: 'ind' }, { l: 'Plan', k: 'plan', opts: ['Starter', 'Growth', 'Pro'] }, { l: 'Status', k: 'st', opts: ['Active', 'Pending review', 'Suspended'] }],
+      cols: [{ h: 'Brand', f: brandCell, csv: b => b.n }, { h: 'Industry', f: b => esc(b.ind) }, { h: 'Contact', f: b => esc(b.contact) }, { h: 'Plan', f: b => esc(b.plan) }, { h: 'Campaigns', f: b => `<span class="num">${b.camps}</span>` }, { h: 'Spend', f: b => money(b.spend) }, { h: 'Status', f: b => badge(b.st), csv: b => b.st }, { h: 'Joined', f: b => b.joined },
+        { h: '', noexp: 1, cls: 'r', f: b => acts((b.st === 'Pending review' ? xbtn('Approve', 'approve', 'btn-soft', 'accounts') : '') + `<a class="btn btn-xs btn-ghost" href="../brand/?id=${b.id}">View</a>`) }],
+      open: b => { location.href = '../brand/?id=' + b.id; } });
+    onActs(api, (a, b) => { if (a === 'approve') { save('brand', b, { st: 'Active' }); api.refresh(b); toast(b.n + ' approved. They can now launch campaigns'); log('Approved brand', b.n, 'Accounts'); } });
+  };
+
+  /* ---------- Brand profile ---------- */
+  P.brand = () => {
+    const b = BRANDS.find(x => x.id === Q.get('id')) || BRANDS[0];
+    body.dataset.bid = b.id;
+    const tabs = [['details', 'Details'], ['campaigns', 'Campaigns'], ['connections', 'Connections'], ['guidelines', 'Guidelines'], ['payments', 'Payments'], ['messages', 'Messages'], ['team', 'Team']];
+    return `<div class="crumbs"><a href="../brands/"><i class="ph-bold ph-arrow-left"></i>Brands</a><span>/ ${esc(b.n)}</span></div>
+      <section class="card"><div class="adm-hero">${blogo(b, 88)}<div><h1>${esc(b.n)}</h1><div class="meta"><span><i class="ph-bold ph-storefront"></i>${esc(b.ind)}</span><span><i class="ph-bold ph-map-pin"></i>${esc(b.city)}</span><span><i class="ph-bold ph-calendar"></i>Joined ${b.joined}</span><span><i class="ph-bold ph-crown"></i>${b.plan} plan</span></div>
+        <div class="row wrap mt-8" id="bp-badges">${badge(b.st)}<span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Email verified</span><span class="badge ${b.st === 'Pending review' ? 'b-amber' : 'b-green'} no-dot">${b.st === 'Pending review' ? 'Business check needed' : 'Business checked'}</span></div></div>
+        <div class="actions"><button class="btn btn-ghost" data-bp="msg"><i class="ph-bold ph-envelope-simple"></i>Message</button>${b.st === 'Pending review' ? '<button class="btn btn-primary" data-bp="approve" data-perm="accounts"><i class="ph-bold ph-check"></i>Approve brand</button>' : ''}<button class="btn ${b.st === 'Suspended' ? 'btn-primary' : 'btn-ghost'}" data-bp="suspend" data-perm="accounts"><i class="ph-bold ph-${b.st === 'Suspended' ? 'play' : 'pause'}"></i>${b.st === 'Suspended' ? 'Reactivate' : 'Suspend'}</button></div></div></section>
+      <section class="grid g-4">
+        <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-megaphone"></i></div><div><div class="stat-label">Campaigns</div><div class="stat-val">${CAMPS.filter(c => c.bid === b.id).length}</div></div></div>
+        <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-users-three"></i></div><div><div class="stat-label">Connections</div><div class="stat-val">${6 + b.camps * 3}</div></div></div>
+        <div class="stat"><div class="stat-ic green"><i class="ph-duotone ph-wallet"></i></div><div><div class="stat-label">Total spend</div><div class="stat-val">${money(b.spend)}</div></div></div>
+        <div class="stat"><div class="stat-ic amber"><i class="ph-duotone ph-scales"></i></div><div><div class="stat-label">Disputes</div><div class="stat-val">${DISPUTES.filter(d => d.bid === b.id).length}</div></div></div>
+      </section>
+      <div class="tabs" data-tabs="bp" role="tablist">${tabs.map((t, i) => `<button class="tab${i ? '' : ' is-active'}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
+      <div data-pane-of="bp" data-pane="details"><div class="grid g-main">
+        <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-identification-card"></i>Business details</h2><button class="btn btn-sm btn-ghost" data-perm="accounts" data-toast="Editing is open to Super admin and Support">Edit</button></div>
+          <dl class="adm-kv"><dt>Trading name</dt><dd>${esc(b.n)}</dd><dt>Main contact</dt><dd>${esc(b.contact)} (Owner)</dd><dt>Email</dt><dd>${esc(b.contact.split(' ').pop().toLowerCase())}@${b.n.toLowerCase().replace(/[^a-z]/g, '')}.co.uk</dd><dt>Phone</dt><dd>0161 496 0${(+b.id.slice(1) * 37) % 900 + 100}</dd><dt>Address</dt><dd>${12 + +b.id.slice(1)} High Street, ${esc(b.city)}</dd><dt>Website</dt><dd>www.${b.n.toLowerCase().replace(/[^a-z]/g, '')}.co.uk</dd><dt>Industry</dt><dd>${esc(b.ind)}</dd><dt>Plan</dt><dd>${b.plan} · renews 1 Jan</dd><dt>Two-step</dt><dd>On (email code)</dd></dl></div>
+        <div class="card card-soft"><div class="card-head"><h2><i class="ph-duotone ph-sparkle"></i>AI brand profile</h2></div><p class="small">An independent ${esc(b.ind.toLowerCase())} business in ${esc(b.city)} that wants local people to try it and talk about it.</p>
+          <p class="lbl mt-16">Values</p><div class="chips mt-8"><span class="chip">Local</span><span class="chip">Friendly</span><span class="chip">Quality</span></div>
+          <p class="lbl mt-16">Audience</p><p class="small mt-8">People aged 20–40 within 5 miles who like food, coffee and days out.</p><p class="xs muted mt-12">Made by the "Brand profile draft" prompt (v4).</p></div></div></div>
+      <div data-pane-of="bp" data-pane="campaigns" hidden><div id="bp-camps"></div></div>
+      <div data-pane-of="bp" data-pane="connections" hidden><div id="bp-conn"></div></div>
+      <div data-pane-of="bp" data-pane="guidelines" hidden><div class="grid g-main">
+        <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-folder-simple"></i>Guideline files</h2></div><div class="list">
+          ${[['Brand guidelines 2026.pdf', '2.4 MB · uploaded 12 Dec', 'file-pdf'], ['Logo pack.zip', '8.1 MB · uploaded 2 Sep', 'file-zip'], ['Tone of voice.docx', '220 KB · uploaded 2 Sep', 'file-doc']].map(f => `<div class="li"><div class="li-ic"><i class="ph-duotone ph-${f[2]}"></i></div><div class="li-main"><b>${f[0]}</b><small>${f[1]}</small></div><button class="btn btn-xs btn-ghost" data-toast="Prototype: the file would open here">Open</button></div>`).join('')}</div></div>
+        <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-sparkle"></i>What the AI checks</h2></div><div class="adm-checks">
+          <div class="ok"><i class="ph-fill ph-check-circle"></i><div>Logo shown and not stretched</div></div><div class="ok"><i class="ph-fill ph-check-circle"></i><div>#ad or "Paid partnership" on every post</div></div>
+          <div class="ok"><i class="ph-fill ph-check-circle"></i><div>Brand name spelt "${esc(b.n)}"</div></div><div class="warn"><i class="ph-fill ph-warning-circle"></i><div>Colours close to the brand palette<small>Advisory only</small></div></div></div>
+          <p class="xs muted mt-12">Uses the "Guideline check" prompt (v5).</p></div></div></div>
+      <div data-pane-of="bp" data-pane="payments" hidden><div id="bp-pay"></div></div>
+      <div data-pane-of="bp" data-pane="messages" hidden><div id="bp-msg"></div></div>
+      <div data-pane-of="bp" data-pane="team" hidden><div id="bp-team"></div></div>`;
+  };
+  P.brand.init = () => {
+    const b = br(body.dataset.bid);
+    const camps = CAMPS.filter(c => c.bid === b.id);
+    mount('bp-camps', { noun: 'campaigns', per: 8, rows: camps, filters: [{ l: 'Type', k: 'type', opts: ['Invite', 'Broadcast'] }], cols: campCols(false), open: campOpen });
+    const conn = CREATORS.slice(0, 6 + (+b.id.slice(1) % 5)).map((c, i) => ({ id: 'cn' + c.id, c, st: i % 4 === 3 ? 'Requested' : 'Connected', since: (i + 2) + ' Dec', camp: camps[i % Math.max(1, camps.length)] ? camps[i % camps.length].t : '—' }));
+    mount('bp-conn', { noun: 'connections', per: 8, rows: conn, filters: [{ l: 'Status', k: 'st', opts: ['Connected', 'Requested'] }],
+      cols: [{ h: 'Creator', f: r => creatorCell(r.c), csv: r => r.c.n }, { h: 'Through', f: r => esc(r.camp) }, { h: 'Since', f: r => r.since }, { h: 'Status', f: r => badge(r.st), csv: r => r.st }] });
+    mount('bp-pay', { noun: 'transactions', per: 8, rows: TX.filter(t => t.bid === b.id).concat(REFUNDS.filter(r => r.bid === b.id).map(r => ({ id: r.id, bid: r.bid, d: 'Refund: ' + r.why, amt: -r.amt, at: r.at, st: 'Refunded' }))),
+      cols: [{ h: 'ID', f: t => t.id }, { h: 'What for', f: t => esc(t.d) }, { h: 'Amount', f: t => (t.amt < 0 ? '−' : '') + money(Math.abs(t.amt)) }, { h: 'Date', f: t => t.at }, { h: 'Status', f: t => badge(t.st), csv: t => t.st }] });
+    mount('bp-msg', { noun: 'messages', per: 8, exp: false, rows: [{ id: 'x1', s: 'Guidelines updated', w: b.contact, at: '13 Dec', st: 'Resolved' }, { id: 'x2', s: 'Question about Broadcast campaigns', w: b.contact, at: '9 Dec', st: 'Resolved' }, { id: 'x3', s: 'Welcome to Social Tap', w: 'Hannah C. (Social Tap)', at: b.joined, st: 'Resolved' }],
+      cols: [{ h: 'Subject', f: m => `<b>${esc(m.s)}</b>` }, { h: 'From', f: m => esc(m.w) }, { h: 'Date', f: m => m.at }, { h: '', cls: 'r', f: () => '<a class="btn btn-xs btn-ghost" href="../messages/">Open in inbox</a>' }] });
+    mount('bp-team', { noun: 'team members', per: 8, exp: false, search: false, rows: [{ id: 'u1', n: b.contact, r: 'Owner', e: 'Owner', last: 'Today' }, { id: 'u2', n: 'Alex Morgan', r: 'Editor', last: 'Yesterday' }, { id: 'u3', n: 'Sam Lee', r: 'Viewer', last: '3 Dec' }],
+      cols: [{ h: 'Name', f: u => `<b>${esc(u.n)}</b>` }, { h: 'Role', f: u => u.r }, { h: 'Two-step', f: () => '<span class="badge b-green">On</span>' }, { h: 'Last active', f: u => u.last }, { h: '', cls: 'r', f: () => xbtn('Reset two-step', 'x', 'btn-ghost', 'accounts').replace('data-act="x"', 'data-toast="Two-step reset. They\'ll set it up again at next login"') }] });
+    document.addEventListener('click', e => {
+      const a = e.target.closest('[data-bp]'); if (!a) return;
+      if (a.dataset.bp === 'msg') return compose(b.contact + ' · ' + b.n);
+      if (a.dataset.bp === 'approve') { save('brand', b, { st: 'Active' }); log('Approved brand', b.n, 'Accounts'); toast(b.n + ' approved'); setTimeout(() => location.reload(), 900); }
+      if (a.dataset.bp === 'suspend') {
+        if (b.st === 'Suspended') { save('brand', b, { st: 'Active' }); log('Reactivated brand', b.n, 'Accounts'); toast(b.n + ' reactivated'); setTimeout(() => location.reload(), 900); return; }
+        modal({ title: 'Suspend ' + esc(b.n) + '?', sub: 'Their live campaigns are paused and creators are told. Payouts already due still go out.', body: field('Reason (sent to the brand)', '<textarea class="textarea" id="sus-why" placeholder="e.g. Campaign broke our health claims rules twice"></textarea>') + '<p class="adm-err" id="sus-err"></p>',
+          foot: [{ l: 'Cancel', c: 'btn-ghost' }, { l: 'Suspend brand', c: 'btn-danger', i: 'pause', fn: m => { const w = $('#sus-why', m).value.trim(); if (w.length < 5) { $('#sus-err', m).textContent = 'Add a reason so the brand knows why.'; return false; } save('brand', b, { st: 'Suspended' }); log('Suspended brand', b.n, 'Accounts'); toast(b.n + ' suspended'); setTimeout(() => location.reload(), 900); } }] });
+      }
+    });
+  };
+
+  /* ---------- Creators ---------- */
+  P.creators = () => head('Admin · Accounts', 'Creators', 'Every creator, their AI assessment score and how far their details are verified.') + '<div id="creators"></div>';
+  const creatorCols = () => [{ h: 'Creator', f: creatorCell, csv: c => c.n }, { h: 'Niche', f: c => esc(c.niche) }, { h: 'Followers', f: c => `<span class="num">${k(c.fol)}</span>`, csv: c => Math.round(c.fol * 1000) }, { h: 'AI score', f: c => scoreCell(c.score), csv: c => c.score }, { h: 'Verification', f: c => `<span class="badge ${VB[c.ver]}">${c.ver}</span>`, csv: c => c.ver }, { h: 'Collabs', f: c => c.collabs }, { h: 'Earnings', f: c => money(c.earn) }, { h: 'Status', f: c => badge(c.st), csv: c => c.st }, { h: 'Joined', f: c => c.joined }, { h: '', noexp: 1, cls: 'r', f: c => `<a class="btn btn-xs btn-ghost" href="../creator/?id=${c.id}">View</a>` }];
+  P.creators.init = () => mount('creators', { noun: 'creators', title: 'Creators', search: 'Search creators, towns, niches…', per: 10, rows: CREATORS,
+    filters: [{ l: 'Verification', k: 'ver', opts: ['Verified', 'Self-reported', 'Unverified', 'Info requested'] }, { l: 'Town', k: 'city' }, { l: 'Status', k: 'st', opts: ['Active', 'Under review', 'Suspended'] }],
+    cols: creatorCols(), open: c => { location.href = '../creator/?id=' + c.id; } });
+
+  /* ---------- Creator profile ---------- */
+  const socialsOf = c => {
+    if (c.id === 'c1') return [['Instagram', 'instagram-logo', 'c-ig', '@sarah.eats.mcr', 12480, '4.9%', 'AI'], ['TikTok', 'tiktok-logo', 'c-tt', '@sarahm_mcr', 8920, '6.1%', 'AI'], ['YouTube', 'youtube-logo', 'c-yt', 'Sarah M. Eats', 2140, '3.2k views', 'AI'], ['Snapchat', 'snapchat-logo', 'c-snap', 'sarahm.mcr', 1200, '—', 'Self']];
+    const f = Math.round(c.fol * 1000), self = c.ver === 'Self-reported' || c.ver === 'Info requested';
+    return [['Instagram', 'instagram-logo', 'c-ig', '@' + c.n.toLowerCase().replace(/[^a-z]/g, '') + '.mcr', Math.round(f * .55), (3 + c.score % 4) + '.' + c.score % 9 + '%', 'AI'], ['TikTok', 'tiktok-logo', 'c-tt', '@' + c.n.toLowerCase().replace(/[^a-z]/g, ''), Math.round(f * .35), (4 + c.score % 3) + '.' + c.score % 7 + '%', c.ver === 'Unverified' ? 'Pending' : 'AI'], [self ? 'Snapchat' : 'YouTube', self ? 'snapchat-logo' : 'youtube-logo', self ? 'c-snap' : 'c-yt', c.n, Math.round(f * .1), '—', self ? 'Self' : 'AI']];
+  };
+  P.creator = () => {
+    const c = CREATORS.find(x => x.id === Q.get('id')) || CREATORS[0];
+    body.dataset.cid = c.id;
+    const soc = socialsOf(c), minor = c.id === 'c16';
+    const secs = [['About you', c.score > 60, 'Bio is 40 characters. Aim for 100+: say what you post and where.'], ['Socials', !soc.some(s => s[6] !== 'AI'), soc.filter(s => s[6] !== 'AI').map(s => s[0]).join(', ') + ' not read by AI. Check the numbers or ask for a screenshot.'], ['AI insights', true], ['Interests & communities', true], ['How you can help', c.score > 55, 'Only 1 service. Brands book creators with 3 or more.'], ['Content', c.score > 70, 'Only 2 examples. Add 3 or more.'], ['Preferences', true], ['Rewards & pricing', c.score > 50, 'No rates set.']];
+    const svc = (c.id === 'c1' ? LS.get('st-services', []) : []).concat(['Recipe development', 'Café takeovers', 'Product demos', 'Event hosting', 'Tasting nights', 'Copywriting', 'Menu photography']).filter((v, i, a) => a.indexOf(v) === i);
+    return `<div class="crumbs"><a href="../creators/"><i class="ph-bold ph-arrow-left"></i>Creators</a><span>/ ${esc(c.n)}</span></div>
+      <section class="card"><div class="adm-hero">${cav(c, 'av-xl')}<div><h1>${esc(c.n)}</h1><div class="meta"><span><i class="ph-bold ph-map-pin"></i>${esc(c.city)}</span><span><i class="ph-bold ph-sparkle"></i>${esc(c.niche)}</span><span><i class="ph-bold ph-users"></i>${k(c.fol)} followers</span><span><i class="ph-bold ph-calendar"></i>Joined ${c.joined}</span></div>
+        <div class="row wrap mt-8">${badge(c.st)}<span class="badge ${VB[c.ver]}">${c.ver}</span><span class="badge ${minor ? 'b-red' : 'b-green'} no-dot"><i class="ph-bold ph-${minor ? 'warning' : 'check'}"></i>${minor ? 'Age 18+ not confirmed' : 'Age 18+ confirmed'}</span></div></div>
+        <div class="actions"><button class="btn btn-ghost" data-cp="msg"><i class="ph-bold ph-envelope-simple"></i>Message</button><button class="btn btn-ghost" data-cp="suspend" data-perm="accounts"><i class="ph-bold ph-${c.st === 'Suspended' ? 'play' : 'pause'}"></i>${c.st === 'Suspended' ? 'Reactivate' : 'Suspend'}</button></div></div></section>
+      <div class="grid g-main">
+        <div class="stack" style="gap:20px">
+          <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-share-network"></i>Socials</h2><p>"Self-reported" means the creator typed the numbers in. Brands see the same label.</p></div>
+            <div class="tbl-wrap"><table class="tbl" style="min-width:560px"><thead><tr><th>Network</th><th>Followers</th><th>Engagement</th><th>Source</th><th></th></tr></thead><tbody>
+            ${soc.map(s => `<tr><td><span class="row" style="gap:8px"><i class="ph-fill ph-${s[1]} ${s[2]}" style="font-size:20px"></i><span><b>${s[0]}</b><span class="adm-sub">${esc(s[3])}</span></span></span></td><td class="num">${s[4].toLocaleString('en-GB')}</td><td>${s[5]}</td><td>${s[6] === 'AI' ? '<span class="adm-flag ok"><i class="ph-bold ph-sparkle"></i>AI data</span>' : s[6] === 'Self' ? '<span class="adm-flag"><i class="ph-bold ph-flag"></i>Self-reported</span>' : '<span class="adm-flag bad"><i class="ph-bold ph-clock"></i>Not checked</span>'}</td><td class="r">${s[6] !== 'AI' ? `<a class="btn btn-xs btn-soft" href="../verification/" data-perm="verify">Check</a>` : ''}</td></tr>`).join('')}
+            </tbody></table></div></div>
+          <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-sparkle"></i>AI assessment</h2><p>Run when the creator activated. Red = needs work.</p></div>
+            <div class="row" style="gap:18px;align-items:flex-start;flex-wrap:wrap"><div class="adm-ring" style="--p:${c.score}"><b>${c.score}%</b></div>
+            <div class="adm-checks" style="flex:1;min-width:220px">${secs.map(s => s[1] ? `<div class="ok"><i class="ph-fill ph-check-circle"></i><div>${s[0]}</div></div>` : `<div class="bad"><i class="ph-fill ph-x-circle"></i><div>${s[0]}<small>${esc(s[2])}</small></div></div>`).join('')}</div></div></div>
+          <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-hand-heart"></i>Services</h2></div>
+            <div class="chips">${['Share existing content', 'Create content only', 'Create and post content', 'Brand ambassador'].map(s => `<span class="chip">${s}</span>`).join('')}</div>
+            <p class="lbl mt-16">Additional services <span class="muted small">(AI-checked)</span></p><div class="chips mt-8" id="cp-x">${svc.map((s, i) => `<span class="chip" ${i > 3 ? 'hidden' : ''}>${esc(s)}</span>`).join('')}</div>
+            ${svc.length > 4 ? `<button class="link mt-8" id="cp-x-all" style="border:0;background:none;padding:0">View all ${svc.length}</button>` : ''}</div>
+          <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-images"></i>Content</h2></div>
+            <p class="lbl">Content types</p><div class="chips mt-8">${['Short videos', 'Photos', 'Stories', 'Reviews'].map(s => `<span class="chip">${s}</span>`).join('')}</div>
+            <p class="lbl mt-16">AI tools</p><div class="chips mt-8">${['CapCut', 'Canva AI', 'ChatGPT'].map(s => `<span class="chip">${s}</span>`).join('')}</div>
+            <p class="lbl mt-16">Examples of previous work</p><div class="grid g-6 keep-2 mt-8" style="gap:8px">${['post12', 'post6', 'feed6', 'post9', 'post1', 'feed3'].map(p => `<div class="thumb sq"><img src="${IMG}${p}.jpg" alt="" loading="lazy"></div>`).join('')}</div></div>
+          <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-handshake"></i>Collaborations</h2></div><div id="cp-col"></div></div>
+        </div>
+        <div class="stack" style="gap:20px">
+          <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-seal-check"></i>Verification</h2></div><div class="adm-checks">
+            <div class="${minor ? 'bad' : 'ok'}"><i class="ph-fill ph-${minor ? 'x-circle' : 'check-circle'}"></i><div>Age 18+<small>${minor ? 'Instagram birthday suggests 17. Account paused until ID is checked.' : 'Confirmed at sign-up (18–24) and matches linked accounts'}</small></div></div>
+            <div class="ok"><i class="ph-fill ph-check-circle"></i><div>Email<small>Verified with a 6-digit code</small></div></div>
+            ${soc.map(s => `<div class="${s[6] === 'AI' ? 'ok' : 'warn'}"><i class="ph-fill ph-${s[6] === 'AI' ? 'check-circle' : 'warning-circle'}"></i><div>${s[0]}<small>${s[6] === 'AI' ? 'Read by AI from the connected account' : s[6] === 'Self' ? 'Self-reported: link given, numbers typed in' : 'Connected, not read yet'}</small></div></div>`).join('')}
+          </div>
+          <div class="row wrap mt-16" data-perm="verify"><button class="btn btn-sm btn-primary" data-cp="approve"><i class="ph-bold ph-check"></i>Approve</button><button class="btn btn-sm btn-ghost" data-cp="ask">Ask for info</button><button class="btn btn-sm btn-ghost" data-cp="reject">Reject</button></div></div>
+          <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-coins"></i>Earnings</h2><a class="link" href="../payments/#payouts">Payouts <i class="ph-bold ph-arrow-right"></i></a></div>
+            <div class="grid g-2 keep-2" style="gap:12px"><div><div class="stat-label">All time</div><div class="stat-val">${money(c.earn)}</div></div><div><div class="stat-label">This month</div><div class="stat-val">${money(Math.round(c.earn * .3))}</div></div></div>
+            <p class="small muted mt-12">Payouts go out automatically 7 days after the brand approves content.</p></div>
+          <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-note-pencil"></i>Admin notes</h2></div><textarea class="textarea" id="cp-note" placeholder="Only the admin team can see this">${esc(LS.get('st-adm-note-' + c.id, ''))}</textarea><button class="btn btn-sm btn-ghost mt-12" id="cp-note-save">Save note</button></div>
+        </div>
+      </div>`;
+  };
+  P.creator.init = () => {
+    const c = cr(body.dataset.cid);
+    const cols = CONTENT.filter(x => x.cid === c.id).map(x => ({ id: x.id, t: CAMPS.find(k => k.id === x.kid).t, b: br(x.bid), st: x.st === 'Approved' ? 'Paid' : x.st, amt: CAMPS.find(k => k.id === x.kid).reward, at: x.at }));
+    if (!cols.length) cols.push({ id: 'z', t: 'No collaborations yet', b: br('b1'), st: '—', amt: 0, at: '—' });
+    mount('cp-col', { noun: 'collaborations', per: 8, search: false, rows: cols, cols: [{ h: 'Campaign', f: r => `<b>${esc(r.t)}</b><span class="adm-sub">${esc(r.b.n)}</span>` }, { h: 'Reward', f: r => money(r.amt) }, { h: 'Date', f: r => r.at }, { h: 'Status', f: r => badge(r.st), csv: r => r.st }] });
+    const all = $('#cp-x-all');
+    if (all) all.onclick = () => { const open = all.dataset.o !== '1'; all.dataset.o = open ? '1' : ''; $$('#cp-x .chip').forEach((x, i) => x.hidden = !open && i > 3); all.textContent = open ? 'Show less' : 'View all ' + $$('#cp-x .chip').length; };
+    $('#cp-note-save').onclick = () => { LS.set('st-adm-note-' + c.id, $('#cp-note').value); toast('Note saved'); };
+    document.addEventListener('click', e => {
+      const a = e.target.closest('[data-cp]'); if (!a) return;
+      const k2 = a.dataset.cp;
+      if (k2 === 'msg') return compose(c.n);
+      if (k2 === 'suspend') { const s = c.st === 'Suspended' ? 'Active' : 'Suspended'; save('creator', c, { st: s }); log(s === 'Active' ? 'Reactivated creator' : 'Suspended creator', c.n, 'Accounts'); toast(c.n + (s === 'Active' ? ' reactivated' : ' suspended. Their applications are paused')); setTimeout(() => location.reload(), 900); }
+      if (k2 === 'approve') { save('creator', c, { ver: 'Verified' }); log('Verified creator', c.n, 'Verification'); toast(c.n + ' verified'); setTimeout(() => location.reload(), 900); }
+      if (k2 === 'ask' || k2 === 'reject') decide(k2, c.n, txt => { save('creator', c, { ver: k2 === 'ask' ? 'Info requested' : 'Unverified' }); log(k2 === 'ask' ? 'Asked for info' : 'Rejected verification', c.n, 'Verification'); setTimeout(() => location.reload(), 900); });
+    });
+  };
+  // Ask for info / Reject pop-out with a required message
+  function decide(kind, name, done) {
+    const ask = kind === 'ask';
+    modal({ title: ask ? 'Ask ' + esc(name) + ' for more info' : 'Reject ' + esc(name) + '\'s details?', sub: ask ? 'They get an email and a task on their dashboard.' : 'The self-reported numbers are removed from their profile and they are told why.',
+      body: field(ask ? 'What do you need?' : 'Reason (sent to the creator)', `<textarea class="textarea" id="dc-t">${ask ? 'Please upload a screenshot of your account insights showing followers and views from the last 30 days.' : ''}</textarea>`) + '<p class="adm-err" id="dc-e"></p>',
+      foot: [{ l: 'Cancel' }, { l: ask ? 'Send request' : 'Reject', c: ask ? 'btn-primary' : 'btn-danger', i: ask ? 'paper-plane-tilt' : 'x', fn: m => { const t = $('#dc-t', m).value.trim(); if (t.length < 8) { $('#dc-e', m).textContent = ask ? 'Say what you need from them.' : 'Add a reason so they know why.'; return false; } done(t); toast(ask ? 'Request sent to ' + name : name + '\'s details rejected. They\'ve been told why'); } }] });
+  }
+  function compose(to) {
+    modal({ title: 'New message', body: field('To', `<input class="input" id="cm-to" value="${esc(to || '')}" placeholder="Brand or creator">`) + field('Subject', '<input class="input" id="cm-s" placeholder="Subject">') + field('Message', '<textarea class="textarea" id="cm-b" placeholder="Write your message"></textarea>') + '<p class="adm-err" id="cm-e"></p>',
+      foot: [{ l: 'Cancel' }, { l: 'Send', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => { const to2 = $('#cm-to', m).value.trim(), s = $('#cm-s', m).value.trim(), b = $('#cm-b', m).value.trim(); if (!to2 || !s || !b) { $('#cm-e', m).textContent = 'Fill in who it\'s to, a subject and the message.'; return false; } const sent = LS.get('st-adm-sent', []); sent.unshift({ id: 's' + Date.now(), from: 'To: ' + to2, kind: 'Sent', subj: s, body: b, time: 'Now', state: 'done', star: false, folder: 'sent', thread: [['Hannah C. (Social Tap)', 'me', b, 'Now']] }); LS.set('st-adm-sent', sent); log('Sent message', to2 + ' · ' + s, 'Messages'); toast('Message sent to ' + to2); if (window.__inboxAdd) window.__inboxAdd(sent[0]); } }] });
+  }
+
+  /* ---------- Verification ---------- */
+  P.verification = () => head('Admin · Trust', 'Verification <span class="pk">queue</span>', 'Creators with self-reported or unverified details. Approve, ask for more info, or reject.') + '<div id="verif"></div>';
+  P.verification.init = () => {
+    const api = mount('verif', { noun: 'checks', title: 'Verification queue', search: 'Search creators or claims…', per: 10, rows: VERIF,
+      boxes: [{ l: 'New', i: 'sparkle', c: '', t: v => v.st === 'New' }, { l: 'Info requested', i: 'chat-circle-dots', c: 'blue', t: v => v.st === 'Info requested' }, { l: 'Resubmitted', i: 'arrow-counter-clockwise', c: 'purple', t: v => v.st === 'Resubmitted' }],
+      tabs: [{ l: 'To do', t: verifOpen }, { l: 'Assigned to me', t: v => v.as === ME && verifOpen(v) }, { l: 'Done', t: v => !verifOpen(v) }],
+      filters: [{ l: 'Type', k: 'type', opts: ['Self-reported social', 'Unverified social', 'Age check', 'Profile info'] }, { l: 'Assigned', k: v => v.as ? tm(v.as).n : 'Unassigned' }],
+      cols: [{ h: 'Creator', f: v => creatorCell(cr(v.cid)), csv: v => cr(v.cid).n }, { h: 'What to check', f: v => `<b>${esc(v.type)}</b><span class="adm-sub">${esc(v.claim)}</span>`, csv: v => v.type + ': ' + v.claim }, { h: 'Submitted', f: v => v.at }, { h: 'Assigned', f: v => who(v.as), csv: v => v.as ? tm(v.as).n : '' }, { h: 'Status', f: v => badge(v.st), csv: v => v.st },
+        { h: '', noexp: 1, cls: 'r', f: v => acts(xbtn('Review', 'review', 'btn-soft') + (verifOpen(v) ? xbtn('Approve', 'approve', 'btn-ghost', 'verify') : '')) }],
+      open: (v, a) => review(v, a) });
+    onActs(api, (a, v) => { if (a === 'review') review(v, api); if (a === 'approve') setV(v, 'Approved', api); });
+    function setV(v, s, a) { save('verif', v, { st: s, as: v.as || ME }); a.refresh(v); toast(`${v.id} ${s.toLowerCase()}: ${cr(v.cid).n}`); log(s === 'Approved' ? 'Approved' : s === 'Rejected' ? 'Rejected' : 'Asked for info', `${v.id} · ${cr(v.cid).n} (${v.claim})`, 'Verification'); }
+    function review(v, a) {
+      const c = cr(v.cid);
+      modal({ title: esc(v.type) + ': ' + esc(c.n), sub: `${v.id} · submitted ${v.at} · ${badge(v.st)}`, wide: true,
+        body: `<div class="grid g-2" style="gap:18px"><div class="stack"><div class="who">${cav(c, 'av-lg')}<div><b>${esc(c.n)}</b><small>${esc(c.city)} · ${esc(c.niche)} · AI score ${c.score}%</small></div></div>
+          <dl class="adm-kv"><dt>Claim</dt><dd>${esc(v.claim)}</dd><dt>Profile link</dt><dd><a class="link" href="#" data-toast="Prototype: opens their profile in a new tab">${v.type.includes('social') ? 'Open profile ↗' : '—'}</a></dd><dt>AI note</dt><dd>${esc(v.note)}</dd><dt>Ticked "true and accurate"</dt><dd>${v.type === 'Self-reported social' ? 'Yes' : '—'}</dd></dl>
+          ${field('Assign to', `<select class="select" id="rv-as">${teamOpts(v.as, true)}</select>`)}</div>
+          <div class="stack"><p class="lbl">Evidence</p><div class="grid g-2 keep-2" style="gap:8px"><div class="thumb tall"><img src="${IMG}feed${(+v.id.slice(-1) % 8) + 1}.jpg" alt="Screenshot from the creator"></div><div class="thumb tall"><img src="${IMG}post${(+v.id.slice(-1) % 12) + 1}.jpg" alt="Screenshot from the creator"></div></div><p class="xs muted">Screenshots the creator uploaded.</p></div></div>`,
+        after: m => { $('#rv-as', m).onchange = e => { save('verif', v, { as: e.target.value }); a.refresh(v); toast('Assigned to ' + (e.target.value ? tm(e.target.value).n : 'nobody')); log('Assigned', v.id + ' → ' + (e.target.value ? tm(e.target.value).n : 'Unassigned'), 'Verification'); }; },
+        foot: verifOpen(v) ? [{ l: 'Reject', c: 'btn-ghost', i: 'x', perm: 'verify', fn: () => { setTimeout(() => decide('reject', c.n, () => setV(v, 'Rejected', a)), 50); } }, { l: 'Ask for info', c: 'btn-ghost', i: 'chat-circle-dots', perm: 'verify', fn: () => { setTimeout(() => decide('ask', c.n, () => setV(v, 'Info requested', a)), 50); } }, { l: 'Approve', c: 'btn-primary', i: 'check', perm: 'verify', fn: () => setV(v, 'Approved', a) }] : [{ l: 'Close' }] });
+    }
+  };
+
+  /* ---------- Campaigns ---------- */
+  function campCols(showBrand = true) {
+    return [{ h: 'Campaign', f: c => `<span class="who"><img class="adm-thumb" src="${IMG}${c.img}" alt=""><span><b>${esc(c.t)}</b>${c.fresh ? ' <span class="badge b-pink no-dot" style="height:20px;font-size:11px">New</span>' : ''}<span class="adm-sub">${showBrand ? esc(br(c.bid).n) : 'Ends ' + c.ends}</span></span></span>`, csv: c => c.t },
+      ...(showBrand ? [{ h: 'Brand', f: c => esc(br(c.bid).n) }] : []),
+      { h: 'Type', f: c => c.type === 'Broadcast' ? '<span class="badge b-green no-dot"><i class="ph-bold ph-broadcast"></i>Broadcast · Open to all</span>' : '<span class="badge b-purple no-dot"><i class="ph-bold ph-envelope-simple"></i>Invite</span>', csv: c => c.type },
+      { h: 'Reward', f: c => money(c.reward) }, { h: 'Applicants', f: c => c.apps }, { h: 'Ends', f: c => c.ends }, { h: 'Status', f: c => badge(c.st) + (c.flag ? `<span class="adm-sub" style="max-width:220px">${esc(c.flag)}</span>` : ''), csv: c => c.st },
+      { h: '', noexp: 1, cls: 'r', f: c => acts((c.st === 'Pending review' || c.st === 'Flagged' ? xbtn('Approve', 'approve', 'btn-soft', 'moderate') : '') + (c.st === 'Hidden' ? xbtn('Unhide', 'unhide', 'btn-ghost', 'moderate') : c.st !== 'Ended' ? xbtn('Hide', 'hide', 'btn-ghost', 'moderate') : '') + (c.st !== 'Flagged' && c.st !== 'Ended' ? xbtn('Flag', 'flag', 'btn-ghost', 'moderate') : '')) }];
+  }
+  function campAct(a, c, api) {
+    const done = (st, msg, act) => { save('camp', c, { st, flag: st === 'Flagged' ? c.flag : st === 'Hidden' ? (c.flag || 'Hidden by admin') : '' }); api.refresh(c); toast(msg); log(act, c.t, 'Moderation'); };
+    if (a === 'approve') done('Live', `"${c.t}" is live${c.type === 'Broadcast' ? ' and shows to every creator as Open to all' : ''}`, 'Approved campaign');
+    if (a === 'hide') done('Hidden', `"${c.t}" is hidden from creators`, 'Hid campaign');
+    if (a === 'unhide') done('Live', `"${c.t}" is visible again`, 'Unhid campaign');
+    if (a === 'flag') modal({ title: 'Flag "' + esc(c.t) + '"', sub: 'Flagged campaigns stay live but the brand is asked to fix them within 48 hours.',
+      body: field('Reason', `<select class="select" id="fl-r"><option>Health or medical claim</option><option>Alcohol or age-restricted</option><option>Banned industry</option><option>Misleading reward</option><option>Other</option></select>`) + field('Note to the brand', '<textarea class="textarea" id="fl-n" placeholder="What they need to change"></textarea>') + '<p class="adm-err" id="fl-e"></p>',
+      foot: [{ l: 'Cancel' }, { l: 'Flag campaign', c: 'btn-danger', i: 'flag', fn: m => { const n = $('#fl-n', m).value.trim(); if (n.length < 5) { $('#fl-e', m).textContent = 'Tell the brand what to change.'; return false; } c.flag = $('#fl-r', m).value + ': ' + n; done('Flagged', `"${c.t}" flagged. ${br(c.bid).n} has been told`, 'Flagged campaign'); } }] });
+  }
+  function campOpen(c, api) {
+    const b = br(c.bid);
+    modal({ title: esc(c.t), sub: `${esc(b.n)} · ${c.type} · ${badge(c.st)}`, wide: true,
+      body: `<div class="grid g-2" style="gap:18px"><div class="thumb wide"><img src="${IMG}${c.img}" alt=""></div><div class="stack">
+        <dl class="adm-kv"><dt>Who can apply</dt><dd>${c.type === 'Broadcast' ? 'Everyone. Shows in every creator\'s Opportunities as "Open to all", with no area filter' : 'Only creators the brand invites (12 invited)'}</dd><dt>Reward</dt><dd>${money(c.reward)} per person</dd><dt>Applicants</dt><dd>${c.apps}</dd><dt>Ends</dt><dd>${c.ends}</dd></dl>
+        ${c.flag ? `<div class="note" style="border-color:var(--red)"><i class="ph-duotone ph-flag" style="color:var(--red)"></i><span>${esc(c.flag)}</span></div>` : ''}</div></div>
+        <div><p class="lbl">Brief</p><p class="small mt-8">Visit ${esc(b.n)}, try what's new and share it with your followers in a Reel or 3 Stories. Tag the brand and use #ad.</p></div>
+        <div><p class="lbl">AI checks</p><div class="adm-checks mt-8"><div class="${c.flag.includes('Alcohol') ? 'bad' : 'ok'}"><i class="ph-fill ph-${c.flag.includes('Alcohol') ? 'x-circle' : 'check-circle'}"></i><div>Not a banned or age-restricted industry</div></div><div class="${c.flag.includes('Health') ? 'bad' : 'ok'}"><i class="ph-fill ph-${c.flag.includes('Health') ? 'x-circle' : 'check-circle'}"></i><div>No health or money claims</div></div><div class="ok"><i class="ph-fill ph-check-circle"></i><div>Reward is clear and fair</div></div></div></div>`,
+      foot: [{ l: 'Message brand', i: 'envelope-simple', fn: () => { setTimeout(() => compose(b.contact + ' · ' + b.n), 50); } }].concat(
+        c.st === 'Hidden' ? [{ l: 'Unhide', perm: 'moderate', fn: () => campAct('unhide', c, api) }] : c.st === 'Ended' ? [] : [{ l: 'Hide', perm: 'moderate', fn: () => campAct('hide', c, api) }],
+        c.st !== 'Flagged' && c.st !== 'Ended' ? [{ l: 'Flag', i: 'flag', perm: 'moderate', fn: () => { setTimeout(() => campAct('flag', c, api), 50); } }] : [],
+        c.st === 'Pending review' || c.st === 'Flagged' ? [{ l: 'Approve', c: 'btn-primary', i: 'check', perm: 'moderate', fn: () => campAct('approve', c, api) }] : []) });
+  }
+  P.campaigns = () => head('Admin · Moderation', 'Campaigns &amp; <span class="pk">opportunities</span>', 'Every campaign, Invite or Broadcast. Broadcast campaigns need approval before every creator can see them.') + '<div id="camps"></div>';
+  P.campaigns.init = () => {
+    const api = mount('camps', { noun: 'campaigns', title: 'Campaigns', search: 'Search campaigns or brands…', per: 10, rows: CAMPS, minw: 980,
+      boxes: [{ l: 'Pending review', i: 'hourglass', c: 'amber', t: c => c.st === 'Pending review' }, { l: 'Flagged', i: 'flag', c: '', t: c => c.st === 'Flagged' }, { l: 'Live', i: 'broadcast', c: 'green', t: c => c.st === 'Live' }, { l: 'Hidden', i: 'eye-slash', c: 'ink', t: c => c.st === 'Hidden' }],
+      tabs: [{ l: 'All', t: () => true }, { l: 'Invite', t: c => c.type === 'Invite' }, { l: 'Broadcast', t: c => c.type === 'Broadcast' }],
+      filters: [{ l: 'Status', k: 'st', opts: ['Live', 'Pending review', 'Flagged', 'Hidden', 'Ended'] }, { l: 'Brand', k: c => br(c.bid).n }],
+      cols: campCols(), open: campOpen });
+    onActs(api, (a, c) => campAct(a, c, api));
+  };
+
+  /* ---------- Content ---------- */
+  P.content = () => head('Admin · Moderation', 'Collaborations &amp; <span class="pk">content</span>', 'Everything creators have submitted, with the AI guideline check and the feedback between brand and creator.') + '<div id="content"></div>';
+  P.content.init = () => {
+    const api = mount('content', { noun: 'posts', title: 'Content', search: 'Search content, creators, brands…', per: 10, rows: CONTENT, minw: 960,
+      boxes: [{ l: 'Reported', i: 'warning-octagon', c: '', t: x => x.st === 'Reported' }, { l: 'Failed AI check', i: 'sparkle', c: 'amber', t: x => x.score < 70 }, { l: 'Awaiting brand', i: 'hourglass', c: 'blue', t: x => x.st === 'Awaiting brand' }],
+      filters: [{ l: 'Status', k: 'st', opts: ['Awaiting brand', 'Approved', 'Changes requested', 'Reported', 'Removed'] }, { l: 'Type', k: 'type' }, { l: 'Brand', k: x => br(x.bid).n }],
+      cols: [{ h: 'Content', f: x => `<span class="who"><img class="adm-thumb" src="${IMG}${x.img}" alt=""><span><b>${esc(x.t)}</b><span class="adm-sub">${x.type}</span></span></span>`, csv: x => x.t },
+        { h: 'Creator → Brand', f: x => `${esc(cr(x.cid).n)} <i class="ph-bold ph-arrow-right muted"></i> ${esc(br(x.bid).n)}` }, { h: 'Campaign', f: x => esc(CAMPS.find(c => c.id === x.kid).t) },
+        { h: 'AI guideline check', f: x => scoreCell(x.score) + (x.issues.length ? `<span class="adm-sub">${x.issues.length} issue${x.issues.length > 1 ? 's' : ''}</span>` : '<span class="adm-sub">No issues</span>'), csv: x => x.score + '% ' + x.issues.join('; ') },
+        { h: 'Submitted', f: x => x.at }, { h: 'Status', f: x => badge(x.st), csv: x => x.st }, { h: '', noexp: 1, cls: 'r', f: () => acts(xbtn('Review', 'review', 'btn-soft')) }],
+      open: (x, a) => openC(x, a) });
+    onActs(api, (a, x) => { if (a === 'review') openC(x, api); });
+    function openC(x, a) {
+      const c = cr(x.cid), b = br(x.bid);
+      const th = LS.get('st-adm-th-' + x.id, null) || [[b.contact + ' (' + b.n + ')', 'them', x.st === 'Changes requested' ? 'Please add #ad at the start of the caption and show the promo code on screen.' : 'Looks great, thanks!', x.at + ', 10:20'], [c.n, 'me', x.st === 'Changes requested' ? 'No problem, I\'ll send a new version tonight.' : 'Thank you!', x.at + ', 11:02']];
+      modal({ title: esc(x.t), sub: `${esc(c.n)} for ${esc(b.n)} · ${x.type} · ${badge(x.st)}`, wide: true,
+        body: `<div class="grid g-2" style="gap:18px"><div class="thumb tall"><img src="${IMG}${x.img}" alt=""></div><div class="stack">
+          <div class="row" style="gap:14px"><div class="adm-ring" style="--p:${x.score}"><b>${x.score}%</b></div><div><b class="strong">AI guideline check</b><p class="small muted">Brand guidelines + UK ad rules ("Guideline check" prompt v5)</p></div></div>
+          <div class="adm-checks">${['#ad or "Paid partnership" label', 'Brand tagged', 'No health or money claims', 'Alcohol and age rules', 'Logo and brand name right'].map(chk => { const bad = x.issues.find(i => (chk.includes('#ad') && i.includes('#ad')) || (chk.includes('health') && i.includes('Health')) || (chk.includes('Alcohol') && (i.includes('Drink') || i.includes('18'))) || (chk.includes('tagged') && i.includes('Tag')) || (chk.includes('Logo') && i.includes('Logo'))); return `<div class="${bad ? 'bad' : 'ok'}"><i class="ph-fill ph-${bad ? 'x-circle' : 'check-circle'}"></i><div>${chk}${bad ? `<small>${esc(bad)}</small>` : ''}</div></div>`; }).join('')}
+          ${x.issues.filter(i => !/#ad|Health|Drink|18|Tag|Logo/.test(i)).map(i => `<div class="warn"><i class="ph-fill ph-warning-circle"></i><div>${esc(i)}</div></div>`).join('')}</div></div></div>
+          <div><p class="lbl">Feedback between brand and creator</p><div class="mt-8">${thread(th)}</div></div>`,
+        foot: [{ l: 'Message both', i: 'envelope-simple', fn: () => { setTimeout(() => compose(c.n + ', ' + b.contact), 50); } }, ...(x.st !== 'Removed' ? [{ l: 'Remove content', c: 'btn-ghost', i: 'trash', perm: 'moderate', fn: () => { save('content', x, { st: 'Removed' }); a.refresh(x); toast('Content removed. Both sides have been told'); log('Removed content', x.t, 'Moderation'); } }] : []), ...(x.st === 'Reported' ? [{ l: 'Mark reviewed, keep it', c: 'btn-primary', i: 'check', perm: 'moderate', fn: () => { save('content', x, { st: 'Approved' }); a.refresh(x); toast('Marked as reviewed'); log('Reviewed report', x.t, 'Moderation'); } }] : [])] });
+    }
+  };
+
+  /* ---------- Disputes ---------- */
+  P.disputes = () => head('Admin · Support', 'Disputes', 'Disagreements between brands and creators. The payment is held until the dispute is resolved.') + '<div id="disputes"></div>';
+  P.disputes.init = () => {
+    const api = mount('disputes', { noun: 'disputes', title: 'Disputes', search: 'Search disputes, brands, creators…', per: 10, rows: DISPUTES, minw: 940,
+      boxes: [{ l: 'New', i: 'sparkle', c: '', t: d => d.st === 'New' }, { l: 'Response needed', i: 'arrow-bend-up-left', c: 'amber', t: d => d.st === 'Response needed' }, { l: 'Pending replies', i: 'hourglass', c: 'blue', t: d => d.st === 'Pending reply' }],
+      tabs: [{ l: 'Open', t: dispOpen }, { l: 'Assigned to me', t: d => d.as === ME && dispOpen(d) }, { l: 'Resolved', t: d => !dispOpen(d) }],
+      filters: [{ l: 'Reason', k: 'reason' }, { l: 'Assigned', k: d => d.as ? tm(d.as).n : 'Unassigned' }],
+      cols: [{ h: 'ID', f: d => `<b>${d.id}</b>` }, { h: 'Brand vs creator', f: d => `<b>${esc(br(d.bid).n)}</b><span class="adm-sub">vs ${esc(cr(d.cid).n)}</span>`, csv: d => br(d.bid).n + ' vs ' + cr(d.cid).n }, { h: 'Reason', f: d => esc(d.reason) }, { h: 'Amount held', f: d => money(d.amt) }, { h: 'Opened', f: d => d.at }, { h: 'Assigned', f: d => who(d.as), csv: d => d.as ? tm(d.as).n : '' }, { h: 'Status', f: d => badge(d.st), csv: d => d.st }, { h: '', noexp: 1, cls: 'r', f: () => acts(xbtn('Open', 'open', 'btn-soft')) }],
+      open: (d, a) => openD(d, a) });
+    onActs(api, (a, d) => { if (a === 'open') openD(d, api); });
+    function openD(d, a) {
+      const b = br(d.bid), c = cr(d.cid), k3 = CAMPS.find(x => x.id === d.kid);
+      const th = d.thread.length > 1 ? d.thread : d.thread.concat([[d.thread[0][0].includes(c.n) ? b.contact + ' (' + b.n + ')' : c.n, 'them', d.thread[0][0].includes(c.n) ? 'We followed the brief. We\'re happy to talk it through.' : 'I did what was agreed in the chat.', d.at + ', 14:10']]);
+      modal({ title: `${d.id}: ${esc(d.reason)}`, sub: `${esc(b.n)} vs ${esc(c.n)} · ${esc(k3 ? k3.t : '')} · ${money(d.amt)} held · ${badge(d.st)}`, wide: true,
+        body: thread(th) + `<div class="grid g-2" style="gap:14px">${field('Assign to', `<select class="select" id="dp-as" data-perm="disputes">${teamOpts(d.as, true)}</select>`)}${field('Status', `<select class="select" id="dp-st" data-perm="disputes">${['New', 'Response needed', 'Pending reply', 'Resolved'].map(s => `<option ${s === d.st ? 'selected' : ''}>${s}</option>`).join('')}</select>`)}</div>`
+          + `<div data-perm="disputes">${field('Reply to both sides', '<textarea class="textarea" id="dp-r" placeholder="e.g. Thanks both. Please share the original brief and the posted link."></textarea>')}
+            <p class="lbl mt-16">Resolve</p><div class="grid g-3 mt-8" style="gap:10px" data-single id="dp-out"><div class="opt opt-sm" data-o="creator"><i class="ph-duotone ph-user"></i><b>Pay the creator</b></div><div class="opt opt-sm" data-o="brand"><i class="ph-duotone ph-storefront"></i><b>Refund the brand</b></div><div class="opt opt-sm" data-o="split"><i class="ph-duotone ph-scales"></i><b>Split 50 / 50</b></div></div>
+            <p class="xs muted mt-8">Money moves automatically when you resolve: the payout or refund goes out the same day.</p><p class="adm-err" id="dp-e"></p></div>`,
+        after: m => {
+          $('#dp-as', m).onchange = e => { save('dispute', d, { as: e.target.value }); a.refresh(d); toast(e.target.value ? 'Assigned to ' + tm(e.target.value).n : 'Unassigned'); log('Assigned dispute', d.id + ' → ' + (e.target.value ? tm(e.target.value).n : 'Unassigned'), 'Disputes'); };
+          $('#dp-st', m).onchange = e => { save('dispute', d, { st: e.target.value }); a.refresh(d); toast(d.id + ' is now ' + e.target.value); };
+        },
+        foot: [{ l: 'Close' }, { l: 'Send reply', i: 'paper-plane-tilt', perm: 'disputes', fn: m => { const r = $('#dp-r', m).value.trim(); if (!r) { $('#dp-e', m).textContent = 'Write a reply first.'; return false; } d.thread = th.concat([['Hannah C. (Social Tap)', 'me', r, now()]]); save('dispute', d, { st: 'Pending reply', thread: d.thread, as: d.as || ME }); a.refresh(d); toast('Reply sent to both sides'); log('Replied to dispute', d.id, 'Disputes'); } },
+          { l: 'Resolve dispute', c: 'btn-primary', i: 'check', perm: 'disputes', fn: m => { const o = $('#dp-out .opt.is-on', m); if (!o) { $('#dp-e', m).textContent = 'Choose how to resolve it.'; return false; } const t = { creator: `${money(d.amt)} paid to ${c.n}`, brand: `${money(d.amt)} refunded to ${b.n}`, split: `${money(d.amt / 2)} each to ${c.n} and ${b.n}` }[o.dataset.o]; save('dispute', d, { st: 'Resolved', as: d.as || ME }); a.refresh(d); toast('Resolved: ' + t); log('Resolved dispute', d.id + ' · ' + t, 'Disputes'); } }] });
+    }
+  };
+
+  /* ---------- Payments ---------- */
+  P.payments = () => head('Admin · Finance', 'Payments', 'Brand payments in, creator payouts out, platform fees and refunds.', '<button class="btn btn-primary" data-perm="money" id="rf-new"><i class="ph-bold ph-arrow-counter-clockwise"></i>Issue a refund</button>')
+    + `<section class="grid g-4">
+      <div class="stat"><div class="stat-ic green"><i class="ph-duotone ph-wallet"></i></div><div><div class="stat-label">Brand payments (Dec)</div><div class="stat-val">${money(TX.filter(t => t.st !== 'Refunded').reduce((s, t) => s + t.amt, 0))}</div><div class="stat-foot">${TX.length} transactions</div></div></div>
+      <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-coins"></i></div><div><div class="stat-label">Creator payouts sent</div><div class="stat-val">${money(PAYOUTS.filter(p => p.st === 'Paid').reduce((s, p) => s + p.amt, 0))}</div><div class="stat-foot">${PAYOUTS.filter(p => p.st === 'Scheduled').length} scheduled</div></div></div>
+      <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-percent"></i></div><div><div class="stat-label">Platform fees</div><div class="stat-val">${money(FEES.reduce((s, f) => s + f.amt, 0))}</div><div class="stat-foot">10% of creator fees + plans</div></div></div>
+      <div class="stat"><div class="stat-ic amber"><i class="ph-duotone ph-arrow-counter-clockwise"></i></div><div><div class="stat-label">Refunds</div><div class="stat-val" id="rf-total">${money(REFUNDS.reduce((s, r) => s + r.amt, 0))}</div><div class="stat-foot">${REFUNDS.length} this period</div></div></div></section>
+      <div class="tabs" data-tabs="pay" role="tablist"><button class="tab is-active" data-tab="transactions">Brand transactions</button><button class="tab" data-tab="payouts">Creator payouts <span class="n">${PAYOUTS.filter(p => p.st === 'Failed').length} failed</span></button><button class="tab" data-tab="fees">Fees</button><button class="tab" data-tab="refunds">Refunds</button></div>
+      <div data-pane-of="pay" data-pane="transactions"><div id="pay-tx"></div></div>
+      <div data-pane-of="pay" data-pane="payouts" hidden><p class="note mb"><i class="ph-duotone ph-info"></i><span>Payouts are automatic: they go out 7 days after the brand approves the content, so there's no "Mark as paid". If one fails, the creator is asked to fix their bank details and it retries the next night. You can also retry it now.</span></p><div id="pay-po" class="mt-16"></div></div>
+      <div data-pane-of="pay" data-pane="fees" hidden><div id="pay-fee"></div></div>
+      <div data-pane-of="pay" data-pane="refunds" hidden><div id="pay-rf"></div></div>`;
+  P.payments.init = () => {
+    mount('pay-tx', { noun: 'transactions', title: 'Brand transactions', search: 'Search transactions…', rows: TX, filters: [{ l: 'Status', k: 'st', opts: ['Paid', 'Pending', 'Refunded'] }, { l: 'Brand', k: t => br(t.bid).n }],
+      cols: [{ h: 'ID', f: t => `<b>${t.id}</b>` }, { h: 'Brand', f: t => esc(br(t.bid).n) }, { h: 'What for', f: t => esc(t.d) }, { h: 'Amount', f: t => `<span class="num">${money(t.amt)}</span>` }, { h: 'Method', f: t => t.d.includes('Plan') ? 'Direct Debit' : 'Card' }, { h: 'Date', f: t => t.at }, { h: 'Status', f: t => badge(t.st), csv: t => t.st }] });
+    const po = mount('pay-po', { noun: 'payouts', title: 'Creator payouts', search: 'Search payouts, creators…', rows: PAYOUTS, filters: [{ l: 'Status', k: 'st', opts: ['Scheduled', 'Paid', 'Failed', 'On hold'] }],
+      boxes: [{ l: 'Scheduled', i: 'calendar-check', c: 'blue', t: p => p.st === 'Scheduled' }, { l: 'Paid', i: 'check-circle', c: 'green', t: p => p.st === 'Paid' }, { l: 'Failed', i: 'warning-circle', c: '', t: p => p.st === 'Failed' }],
+      cols: [{ h: 'ID', f: p => `<b>${p.id}</b>` }, { h: 'Creator', f: p => creatorCell(cr(p.cid)), csv: p => cr(p.cid).n }, { h: 'For', f: p => esc(p.d) }, { h: 'Amount', f: p => `<span class="num">${money(p.amt)}</span>` }, { h: 'Pays on', f: p => p.at }, { h: 'Status', f: p => badge(p.st) + (p.why ? `<span class="adm-sub" style="max-width:220px">${esc(p.why)}</span>` : ''), csv: p => p.st + (p.why ? ' (' + p.why + ')' : '') },
+        { h: '', noexp: 1, cls: 'r', f: p => p.st === 'Failed' ? acts(xbtn('Retry now', 'retry', 'btn-soft', 'money')) : '' }] });
+    onActs(po, (a, p) => { if (a === 'retry') { save('payout', p, { st: 'Scheduled', at: 'Tonight', why: 'Retrying tonight with the updated bank details' }); po.refresh(p); toast(`${p.id} will retry tonight (${money(p.amt)} to ${cr(p.cid).n})`); log('Retried payout', p.id + ' · ' + cr(p.cid).n, 'Payments'); } });
+    mount('pay-fee', { noun: 'fees', title: 'Fees', search: 'Search fees…', rows: FEES, filters: [{ l: 'Kind', k: 'kind' }],
+      cols: [{ h: 'ID', f: f => `<b>${f.id}</b>` }, { h: 'From', f: f => f.tx }, { h: 'Brand', f: f => esc(br(f.bid).n) }, { h: 'Kind', f: f => f.kind }, { h: 'Rate', f: f => f.rate }, { h: 'Fee', f: f => `<span class="num">${money(f.amt)}</span>` }, { h: 'Date', f: f => f.at }] });
+    const rf = mount('pay-rf', { noun: 'refunds', title: 'Refunds', search: 'Search refunds…', rows: REFUNDS, filters: [{ l: 'Status', k: 'st', opts: ['Processed', 'Pending'] }],
+      cols: [{ h: 'ID', f: r => `<b>${r.id}</b>` }, { h: 'Brand', f: r => esc(br(r.bid).n) }, { h: 'Transaction', f: r => r.tx }, { h: 'Amount', f: r => `<span class="num">${money(r.amt)}</span>` }, { h: 'Reason', f: r => esc(r.why) }, { h: 'By', f: r => who(r.by), csv: r => tm(r.by).n }, { h: 'Date', f: r => r.at }, { h: 'Status', f: r => badge(r.st), csv: r => r.st }] });
+    $('#rf-new').onclick = () => modal({ title: 'Issue a refund', sub: 'The money goes back to the brand\'s card automatically, usually in 3–5 working days.',
+      body: `<div class="grid g-2" style="gap:14px">${field('Transaction', `<select class="select" id="rf-tx">${TX.filter(t => t.st === 'Paid').map(t => `<option value="${t.id}">${t.id} · ${esc(br(t.bid).n)} · ${money(t.amt)}</option>`).join('')}</select>`)}${field('Amount (£)', '<input class="input" id="rf-amt" inputmode="decimal" placeholder="e.g. 50">', 'Up to the transaction amount')}</div>` + field('Reason', '<textarea class="textarea" id="rf-why" placeholder="e.g. Creator didn\'t post. Agreed in dispute D-1041"></textarea>') + '<p class="adm-err" id="rf-e"></p>',
+      foot: [{ l: 'Cancel' }, { l: 'Issue refund', c: 'btn-primary', i: 'arrow-counter-clockwise', fn: m => {
+        const t = TX.find(x => x.id === $('#rf-tx', m).value), amt = parseFloat($('#rf-amt', m).value), why = $('#rf-why', m).value.trim();
+        if (!(amt > 0) || amt > t.amt) { $('#rf-e', m).textContent = `Enter an amount between £1 and ${money(t.amt)}.`; return false; }
+        if (why.length < 5) { $('#rf-e', m).textContent = 'Add a reason.'; return false; }
+        const r = { id: 'RF-' + (211 + LS.get('st-adm-refunds', []).length), bid: t.bid, tx: t.id, amt, why, by: ME, at: 'Today', st: 'Pending' };
+        LS.set('st-adm-refunds', [r].concat(LS.get('st-adm-refunds', []))); rf.add(r);
+        $('#rf-total').textContent = money(REFUNDS.reduce((s, x) => s + x.amt, 0));
+        const tab = $('[data-tabs="pay"] [data-tab="refunds"]'); if (tab) tab.click();
+        toast(`Refund of ${money(amt)} to ${br(t.bid).n} is on its way`); log('Issued refund', `${r.id} · ${br(t.bid).n} (${money(amt)})`, 'Payments');
+      } }] });
+  };
+
+  /* ---------- Tickets ---------- */
+  P.tickets = () => head('Admin · Support', 'Tickets', 'Help requests from brands and creators.') + '<div id="tickets"></div>';
+  P.tickets.init = () => {
+    const api = mount('tickets', { noun: 'tickets', title: 'Tickets', search: 'Search tickets, people…', per: 10, rows: TICKETS, minw: 960,
+      boxes: [{ l: 'New', i: 'sparkle', c: '', t: t => t.st === 'New' }, { l: 'In progress', i: 'spinner-gap', c: 'blue', t: t => t.st === 'In progress' || t.st === 'Waiting' }, { l: 'Overdue', i: 'alarm', c: 'amber', t: t => t.late && openT(t) }],
+      tabs: [{ l: 'All', t: () => true }, { l: 'Assigned to me', t: t => t.as === ME }],
+      filters: [{ l: 'Priority', k: 'pri', opts: ['High', 'Medium', 'Low'] }, { l: 'Type', k: 'type' }, { l: 'Status', k: 'st', opts: ['New', 'In progress', 'Waiting', 'Resolved'] }],
+      cols: [{ h: 'ID', f: t => `<b>${t.id}</b>` }, { h: 'Subject', f: t => `<b>${esc(t.t)}</b><span class="adm-sub">${esc(fromName(t.from))} · ${fromKind(t.from)}</span>`, csv: t => t.t + ' (' + fromName(t.from) + ')' }, { h: 'Type', f: t => t.type }, { h: 'Priority', f: t => sevDot(t.pri), csv: t => t.pri }, { h: 'Assigned', f: t => who(t.as), csv: t => t.as ? tm(t.as).n : '' }, { h: 'Due', f: t => t.due + (t.late && openT(t) ? '<span class="adm-sub" style="color:var(--red);font-weight:700">Overdue</span>' : '') }, { h: 'Status', f: t => badge(t.st), csv: t => t.st }, { h: '', noexp: 1, cls: 'r', f: () => acts(xbtn('Open', 'open', 'btn-soft')) }],
+      open: (t, a) => openTk(t, a) });
+    onActs(api, (a, t) => { if (a === 'open') openTk(t, api); });
+    function openTk(t, a) {
+      modal({ title: `${t.id}: ${esc(t.t)}`, sub: `${fromKind(t.from)}: <a class="link" href="${fromLink(t.from)}">${esc(fromName(t.from))}</a> · ${t.type} · ${t.pri} priority · opened ${t.at}`, wide: true,
+        body: thread(t.thread) + `<div class="grid g-2" style="gap:14px">${field('Assign to', `<select class="select" id="tk-as">${teamOpts(t.as, true)}</select>`)}${field('Status', `<select class="select" id="tk-st">${['New', 'In progress', 'Waiting', 'Resolved'].map(s => `<option ${s === t.st ? 'selected' : ''}>${s}</option>`).join('')}</select>`)}</div>`
+          + field('Reply', '<textarea class="textarea" id="tk-r" placeholder="Write a reply"></textarea>') + '<div class="row wrap"><button type="button" class="btn btn-sm btn-soft" id="tk-ai"><i class="ph-bold ph-sparkle"></i>AI draft a reply</button><span class="xs muted">Prototype: the AI is a mock.</span></div><p class="adm-err" id="tk-e"></p>',
+        after: m => {
+          $('#tk-as', m).onchange = e => { save('ticket', t, { as: e.target.value }); a.refresh(t); toast(e.target.value ? 'Assigned to ' + tm(e.target.value).n : 'Unassigned'); log('Assigned ticket', t.id + ' → ' + (e.target.value ? tm(e.target.value).n : 'Unassigned'), 'Support'); };
+          $('#tk-st', m).onchange = e => { save('ticket', t, { st: e.target.value }); a.refresh(t); toast(t.id + ' is now ' + e.target.value); if (e.target.value === 'Resolved') log('Resolved ticket', t.id, 'Support'); };
+          $('#tk-ai', m).onclick = () => { $('#tk-r', m).value = `Hi ${fromName(t.from).split(' ')[0]}, thanks for getting in touch. ${t.type === 'Payments' ? 'I\'ve checked your payout and it will retry tonight once your bank details are updated in Settings → Payments.' : t.type === 'Technical' ? 'Could you try logging out and in again, then reconnecting? If it still fails, send me a screenshot of the error.' : 'I\'m looking into this now and will update you by the end of today.'}\n\nHannah, Social Tap`; };
+        },
+        foot: [{ l: 'Close' }, { l: 'Send reply', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => { const r = $('#tk-r', m).value.trim(); if (!r) { $('#tk-e', m).textContent = 'Write a reply first, or use AI draft.'; return false; } t.thread = t.thread.concat([['Hannah C. (Social Tap)', 'me', r, now()]]); save('ticket', t, { thread: t.thread, st: 'Waiting', as: t.as || ME, late: false }); a.refresh(t); toast('Reply sent to ' + fromName(t.from)); log('Replied to ticket', t.id + ' · ' + fromName(t.from), 'Support'); } }] });
+    }
+  };
+
+  /* ---------- Messages (Gmail-style) ---------- */
+  P.messages = () => head('Admin · Inbox', 'Messages', 'Emails and in-app messages to the Social Tap team.')
+    + `<div class="adm-boxes" id="mb-boxes"><button type="button" class="adm-box" data-mbox="new"><span class="stat-ic"><i class="ph-duotone ph-envelope-simple"></i></span><div><b data-mn="new">0</b><small>New</small></div></button><button type="button" class="adm-box" data-mbox="needs"><span class="stat-ic amber"><i class="ph-duotone ph-arrow-bend-up-left"></i></span><div><b data-mn="needs">0</b><small>Responses needed</small></div></button><button type="button" class="adm-box" data-mbox="pending"><span class="stat-ic blue"><i class="ph-duotone ph-hourglass"></i></span><div><b data-mn="pending">0</b><small>Pending reply</small></div></button></div>
+    <div class="adm-inbox" id="inbox">
+      <aside class="adm-folders"><button class="btn btn-primary" id="mb-compose"><i class="ph-bold ph-pencil-simple"></i>Compose</button>
+        ${[['inbox', 'tray', 'Inbox'], ['starred', 'star', 'Starred'], ['sent', 'paper-plane-tilt', 'Sent'], ['archived', 'archive', 'Archived']].map((f, i) => `<button class="f${i ? '' : ' is-on'}" data-folder="${f[0]}"><i class="ph-duotone ph-${f[1]}"></i>${f[2]}<span data-fn="${f[0]}"></span></button>`).join('')}
+        <div class="lbl">Labels</div>${[['Brand', 'storefront', 'Brands'], ['Creator', 'user', 'Creators'], ['Partner', 'newspaper', 'Press & partners']].map(f => `<button class="f" data-label="${f[0]}"><i class="ph-duotone ph-${f[1]}"></i>${f[2]}</button>`).join('')}</aside>
+      <div class="adm-mlist"><label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="mb-q" placeholder="Search mail" aria-label="Search mail"></label>
+        <div class="adm-mails" id="mb-list" data-paginate="10" data-noun="messages" data-pg-search="#mb-q" data-pg-compact></div></div>
+      <section class="adm-read" id="mb-read" aria-live="polite"><div class="adm-empty" style="margin:auto"><i class="ph-duotone ph-envelope-open"></i>Choose a message to read it.</div></section>
+    </div>`;
+  P.messages.init = () => {
+    const all = MAILS.concat(LS.get('st-adm-sent', []));
+    const st = { folder: 'inbox', label: '', box: '' };
+    const L2 = $('#mb-list'), R = $('#mb-read'), IN = $('#inbox');
+    const lab = m => m.state === 'new' ? '<span class="badge b-pink">New</span>' : m.state === 'needs' ? '<span class="badge b-amber">Reply needed</span>' : m.state === 'pending' ? '<span class="badge b-blue">Pending reply</span>' : '';
+    const row = m => `<button type="button" class="star${m.star ? ' on' : ''}" data-star aria-label="Star"><i class="ph-${m.star ? 'fill' : 'bold'} ph-star"></i></button><span class="s">${esc(m.from)}</span><time>${esc(m.time)}</time><span class="t">${esc(m.subj)} <span>— ${esc(m.body)}</span></span><span class="tags"><span class="badge no-dot">${m.kind}</span>${lab(m)}</span>`;
+    const mk = m => { const d = document.createElement('div'); d.className = 'adm-mail' + (m.state === 'new' ? ' is-unread' : ''); d.dataset.id = m.id; d.tabIndex = 0; d.setAttribute('role', 'button'); d.innerHTML = row(m); return d; };
+    all.forEach(m => L2.appendChild(mk(m)));
+    window.__inboxAdd = m => { all.unshift(m); L2.insertBefore(mk(m), L2.firstChild); apply(); };
+    function inFolder(m) { if (st.folder === 'starred') return m.star && m.folder !== 'archived'; return m.folder === st.folder; }
+    function apply() {
+      $$('.adm-mail', L2).forEach(el => { const m = all.find(x => x.id === el.dataset.id); el.classList.toggle('f-off', !(inFolder(m) && (!st.label || m.kind === st.label) && (!st.box || m.state === st.box))); });
+      ['new', 'needs', 'pending'].forEach(s => $(`[data-mn="${s}"]`).textContent = all.filter(m => m.folder === 'inbox' && m.state === s).length);
+      $('[data-fn="inbox"]').textContent = all.filter(m => m.folder === 'inbox' && m.state === 'new').length || '';
+      $('[data-fn="starred"]').textContent = all.filter(m => m.star && m.folder !== 'archived').length || '';
+    }
+    function upd(m, patch) { save('mail', m, patch); const el = $(`.adm-mail[data-id="${m.id}"]`, L2); if (el) { el.innerHTML = row(m); el.classList.toggle('is-unread', m.state === 'new'); } apply(); }
+    function read(m) {
+      $$('.adm-mail', L2).forEach(el => el.classList.toggle('is-on', el.dataset.id === m.id));
+      if (m.state === 'new') upd(m, { state: m.folder === 'inbox' ? 'needs' : m.state });
+      IN.classList.add('reading');
+      R.innerHTML = `<div class="adm-read-top"><button class="icon-btn adm-back" data-r="back" aria-label="Back to the list"><i class="ph-bold ph-arrow-left"></i></button>
+        <button class="icon-btn" data-r="archive" title="${m.folder === 'archived' ? 'Move to inbox' : 'Archive'}" aria-label="Archive"><i class="ph-bold ph-${m.folder === 'archived' ? 'tray' : 'archive'}"></i></button>
+        <button class="icon-btn" data-r="unread" title="Mark as unread" aria-label="Mark as unread"><i class="ph-bold ph-envelope-simple"></i></button>
+        <button class="icon-btn" data-r="star" title="Star" aria-label="Star"><i class="ph-${m.star ? 'fill' : 'bold'} ph-star" ${m.star ? 'style="color:#F5B400"' : ''}></i></button>
+        <span style="margin-left:auto">${lab(m)}</span></div>
+        <div class="adm-read-body"><h2>${esc(m.subj)}</h2><div class="row wrap mt-8"><span class="badge no-dot">${m.kind}</span></div>
+          ${m.thread.map(t => `<div class="adm-read-msg"><div class="row-between"><b class="strong">${esc(t[0])}</b><span class="xs muted">${esc(t[3])}</span></div><p>${esc(t[2])}</p></div>`).join('')}</div>
+        <div class="adm-reply"><textarea class="textarea" id="mb-r" placeholder="Reply to ${esc(m.from.replace(/^To: /, ''))}"></textarea><div class="row wrap"><button class="btn btn-primary btn-sm" data-r="send"><i class="ph-bold ph-paper-plane-tilt"></i>Send</button><button class="btn btn-soft btn-sm" data-r="ai"><i class="ph-bold ph-sparkle"></i>AI draft</button></div></div>`;
+      R.onclick = e => {
+        const b = e.target.closest('[data-r]'); if (!b) return;
+        const r = b.dataset.r;
+        if (r === 'back') { IN.classList.remove('reading'); return; }
+        if (r === 'archive') { upd(m, { folder: m.folder === 'archived' ? 'inbox' : 'archived' }); toast(m.folder === 'archived' ? 'Archived' : 'Moved to inbox'); R.innerHTML = '<div class="adm-empty" style="margin:auto"><i class="ph-duotone ph-envelope-open"></i>Choose a message to read it.</div>'; IN.classList.remove('reading'); return; }
+        if (r === 'unread') { upd(m, { state: 'new' }); toast('Marked as unread'); return; }
+        if (r === 'star') { upd(m, { star: !m.star }); read(m); return; }
+        if (r === 'ai') { $('#mb-r').value = `Hi ${m.from.replace(/^To: /, '').split(/[ ·]/)[0]},\n\nThanks for your message. I've looked into it and will have an answer for you by the end of today.\n\nHannah\nSocial Tap`; return; }
+        if (r === 'send') { const v = $('#mb-r').value.trim(); if (!v) { toast('Write a reply first'); return; } m.thread = m.thread.concat([['Hannah C. (Social Tap)', 'me', v, 'Now']]); upd(m, { thread: m.thread, state: 'pending' }); log('Replied to message', m.from + ' · ' + m.subj, 'Messages'); toast('Reply sent. Marked "Pending reply"'); read(m); }
+      };
+    }
+    L2.addEventListener('click', e => {
+      const el = e.target.closest('.adm-mail'); if (!el) return;
+      const m = all.find(x => x.id === el.dataset.id);
+      if (e.target.closest('[data-star]')) { upd(m, { star: !m.star }); return; }
+      read(m);
+    });
+    L2.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('adm-mail')) e.target.click(); });
+    $('.adm-folders').addEventListener('click', e => {
+      const f = e.target.closest('[data-folder], [data-label]'); if (!f) return;
+      if (f.dataset.folder) { st.folder = f.dataset.folder; st.label = ''; } else { st.label = st.label === f.dataset.label ? '' : f.dataset.label; st.folder = 'inbox'; }
+      $$('.adm-folders .f').forEach(x => x.classList.toggle('is-on', x.dataset.folder ? x.dataset.folder === st.folder && !st.label : x.dataset.label === st.label));
+      apply();
+    });
+    $('#mb-boxes').addEventListener('click', e => { const b = e.target.closest('[data-mbox]'); if (!b) return; st.box = st.box === b.dataset.mbox ? '' : b.dataset.mbox; st.folder = 'inbox'; $$('[data-mbox]').forEach(x => x.classList.toggle('is-on', x.dataset.mbox === st.box)); $$('.adm-folders .f').forEach(x => x.classList.toggle('is-on', x.dataset.folder === 'inbox')); apply(); });
+    $('#mb-compose').onclick = () => compose('');
+    apply();
+    const o = Q.get('open'); if (o) { const m = all.find(x => x.id === o); if (m) setTimeout(() => read(m), 50); }
+  };
+
+  /* ---------- Alerts ---------- */
+  P.alerts = () => head('Admin · Alerts', 'Alerts', 'Things the system spotted that need someone to look at them.') + '<div id="alerts"></div>';
+  P.alerts.init = () => {
+    const api = mount('alerts', { noun: 'alerts', title: 'Alerts', search: 'Search alerts…', per: 10, rows: ALERTS, minw: 900,
+      boxes: [{ l: 'High', i: 'warning-octagon', c: '', t: a => a.sev === 'High' && a.st === 'Open' }, { l: 'Open', i: 'bell-ringing', c: 'amber', t: a => a.st === 'Open' }, { l: 'Unassigned', i: 'user-circle-dashed', c: 'blue', t: a => !a.as && a.st === 'Open' }],
+      tabs: [{ l: 'All', t: () => true }, { l: 'Assigned to me', t: a => a.as === ME }],
+      filters: [{ l: 'Type', k: 'type' }, { l: 'Severity', k: 'sev', opts: ['High', 'Medium', 'Low'] }, { l: 'Status', k: 'st', opts: ['Open', 'Resolved'] }],
+      cols: [{ h: 'Severity', f: a => sevDot(a.sev), csv: a => a.sev }, { h: 'Alert', f: a => `<b>${esc(a.t)}</b><span class="adm-sub">${esc(a.d)}</span>`, csv: a => a.t + ': ' + a.d }, { h: 'Type', f: a => a.type }, { h: 'Raised', f: a => a.at }, { h: 'Assigned', f: a => who(a.as), csv: a => a.as ? tm(a.as).n : '' }, { h: 'Status', f: a => badge(a.st), csv: a => a.st },
+        { h: '', noexp: 1, cls: 'r', f: a => acts(`<a class="btn btn-xs btn-ghost" href="${a.link}">Go to it</a>` + (a.st === 'Open' ? xbtn('Resolve', 'resolve', 'btn-soft') : '')) }],
+      open: (a, x) => openA(a, x) });
+    onActs(api, (k4, a) => { if (k4 === 'resolve') { save('alert', a, { st: 'Resolved' }); api.refresh(a); toast('Alert resolved'); log('Resolved alert', a.t, 'Alerts'); } });
+    function openA(a, x) {
+      modal({ title: esc(a.t), sub: `${a.type} · ${a.sev} · raised ${a.at} · ${badge(a.st)}`, body: `<p>${esc(a.d)}</p>` + field('Assign to', `<select class="select" id="al-as">${teamOpts(a.as, true)}</select>`),
+        after: m => { $('#al-as', m).onchange = e => { save('alert', a, { as: e.target.value }); x.refresh(a); toast(e.target.value ? 'Assigned to ' + tm(e.target.value).n : 'Unassigned'); log('Assigned alert', a.id + ' → ' + (e.target.value ? tm(e.target.value).n : 'Unassigned'), 'Alerts'); }; },
+        foot: [{ l: 'Go to it', i: 'arrow-right', fn: () => { location.href = a.link; } }].concat(a.st === 'Open' ? [{ l: 'Resolve', c: 'btn-primary', i: 'check', fn: () => { save('alert', a, { st: 'Resolved' }); x.refresh(a); toast('Alert resolved'); log('Resolved alert', a.t, 'Alerts'); } }] : []) });
+    }
+  };
+
+  /* ---------- Team & roles ---------- */
+  P.team = () => head('Admin · Team', 'Team &amp; <span class="pk">roles</span>', 'Who works on Social Tap and what each role can do.', '<button class="btn btn-primary" id="tm-add" data-perm="admin"><i class="ph-bold ph-user-plus"></i>Invite a team member</button>')
+    + '<div id="team"></div>'
+    + `<section class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-shield-check"></i>Roles and permissions</h2><p>Use "Viewing as" at the top of any page to see the portal as that role.</p></div></div>
+      <div class="tbl-wrap"><table class="tbl adm-perm"><thead><tr><th>Permission</th>${Object.values(ROLES).map(r => `<th>${r.n}</th>`).join('')}</tr></thead><tbody>
+      ${PERM_ROWS.map(p => `<tr><td>${p[0]}</td>${Object.keys(ROLES).map(r => `<td>${p[1] === 'all' || p[1].split(' ').includes(r) ? '<i class="ph-fill ph-check-circle" aria-label="Yes"></i>' : '<i class="ph-bold ph-minus" aria-label="No"></i>'}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></div></section>`;
+  const assigned = id => TICKETS.filter(t => t.as === id && openT(t)).length + DISPUTES.filter(d => d.as === id && dispOpen(d)).length + VERIF.filter(v => v.as === id && verifOpen(v)).length + ALERTS.filter(a => a.as === id && a.st === 'Open').length;
+  P.team.init = () => {
+    const api = mount('team', { noun: 'team members', title: 'Team', search: 'Search the team…', per: 8, rows: TEAM, filters: [{ l: 'Role', k: t => ROLES[t.role].n, opts: Object.values(ROLES).map(r => r.n) }],
+      cols: [{ h: 'Member', f: t => `<a class="who" href="../member/?id=${t.id}">${ini(t, '')}<div><b>${esc(t.n)}</b><small>${esc(t.email)}</small></div></a>`, csv: t => t.n }, { h: 'Role', f: t => `<span class="badge no-dot ${t.role === 'super' ? 'b-ink' : 'b-purple'}">${ROLES[t.role].n}</span>`, csv: t => ROLES[t.role].n }, { h: 'Open items', f: t => `<span class="num">${assigned(t.id)}</span>` }, { h: 'Two-step', f: t => t.st === 'Invited' ? '<span class="badge b-amber">Set up at first login</span>' : '<span class="badge b-green">On</span>' }, { h: 'Last active', f: t => t.last }, { h: 'Status', f: t => badge(t.st), csv: t => t.st }, { h: '', noexp: 1, cls: 'r', f: t => `<a class="btn btn-xs btn-ghost" href="../member/?id=${t.id}">View profile</a>` }],
+      open: t => { location.href = '../member/?id=' + t.id; } });
+    $('#tm-add').onclick = () => modal({ title: 'Invite a team member', sub: 'They get an email to set a password and two-step. Two-step is required for every admin.',
+      body: `<div class="grid g-2" style="gap:14px">${field('Full name', '<input class="input" id="ti-n" placeholder="e.g. Alex Green">')}${field('Work email', '<input class="input" id="ti-e" type="email" placeholder="name@socialtap.co.uk">')}</div>` + field('Role', `<select class="select" id="ti-r">${Object.entries(ROLES).map(([k5, r]) => `<option value="${k5}" ${k5 === 'support' ? 'selected' : ''}>${r.n}: ${r.d}</option>`).join('')}</select>`) + '<p class="adm-err" id="ti-x"></p>',
+      foot: [{ l: 'Cancel' }, { l: 'Send invite', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => {
+        const n = $('#ti-n', m).value.trim(), e = $('#ti-e', m).value.trim(), r = $('#ti-r', m).value;
+        if (n.split(' ').length < 2) { $('#ti-x', m).textContent = 'Add their first name and surname.'; return false; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { $('#ti-x', m).textContent = 'Enter a valid email address.'; return false; }
+        const t = { id: 't' + Date.now(), n, s: n.split(' ')[0] + ' ' + n.split(' ')[1][0] + '.', ini: n.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase(), c: 'gr', role: r, email: e, last: 'Invited today', st: 'Invited' };
+        LS.set('st-adm-team', LS.get('st-adm-team', []).concat([t])); TEAM.push(t); api.rows.pop(); api.add(t);
+        toast(`Invite sent to ${e}`); log('Invited team member', `${n} (${ROLES[r].n})`, 'Team');
+      } }] });
+  };
+
+  /* ---------- Team member profile ---------- */
+  P.member = () => {
+    const t = tm(Q.get('id')) || TEAM[0];
+    body.dataset.tid = t.id;
+    return `<div class="crumbs"><a href="../team/"><i class="ph-bold ph-arrow-left"></i>Team &amp; roles</a><span>/ ${esc(t.n)}</span></div>
+      <section class="card"><div class="adm-hero">${ini(t, 'lg')}<div><h1>${esc(t.n)}</h1><div class="meta"><span><i class="ph-bold ph-envelope-simple"></i>${esc(t.email)}</span><span><i class="ph-bold ph-clock"></i>${esc(t.last)}</span><span><i class="ph-bold ph-shield-check"></i>Two-step ${t.st === 'Invited' ? 'not set up yet' : 'on (authenticator app)'}</span></div>
+        <div class="row wrap mt-8"><span class="badge no-dot ${t.role === 'super' ? 'b-ink' : 'b-purple'}" id="mp-role">${ROLES[t.role].n}</span>${badge(t.st)}${t.id === ME ? '<span class="badge b-pink no-dot">You</span>' : ''}</div><p class="small muted mt-8">${ROLES[t.role].d}</p></div>
+        <div class="actions"><button class="btn btn-ghost" data-mp="role" data-perm="admin"><i class="ph-bold ph-user-switch"></i>Change role</button><button class="btn btn-ghost" data-perm="admin" data-toast="Two-step reset. ${esc(t.s)} will set it up again at next login"><i class="ph-bold ph-key"></i>Reset two-step</button></div></div></section>
+      <div class="adm-boxes">${[['lifebuoy', 'Tickets', TICKETS.filter(x => x.as === t.id && openT(x)).length, 'blue'], ['scales', 'Disputes', DISPUTES.filter(x => x.as === t.id && dispOpen(x)).length, 'amber'], ['seal-check', 'Verifications', VERIF.filter(x => x.as === t.id && verifOpen(x)).length, 'purple'], ['bell-ringing', 'Alerts', ALERTS.filter(x => x.as === t.id && x.st === 'Open').length, '']].map((b, i) => `<button type="button" class="adm-box" data-mtab="${['tk', 'ds', 'vf', 'al'][i]}"><span class="stat-ic ${b[3]}"><i class="ph-duotone ph-${b[0]}"></i></span><div><b>${b[2]}</b><small>Open ${b[1].toLowerCase()}</small></div></button>`).join('')}</div>
+      <div class="tabs" data-tabs="mp" role="tablist"><button class="tab is-active" data-tab="tk">Tickets</button><button class="tab" data-tab="ds">Disputes</button><button class="tab" data-tab="vf">Verifications</button><button class="tab" data-tab="al">Alerts</button><button class="tab" data-tab="ac">Activity</button></div>
+      <div data-pane-of="mp" data-pane="tk"><div id="mp-tk"></div></div><div data-pane-of="mp" data-pane="ds" hidden><div id="mp-ds"></div></div><div data-pane-of="mp" data-pane="vf" hidden><div id="mp-vf"></div></div><div data-pane-of="mp" data-pane="al" hidden><div id="mp-al"></div></div><div data-pane-of="mp" data-pane="ac" hidden><div id="mp-ac"></div></div>`;
+  };
+  P.member.init = () => {
+    const t = tm(body.dataset.tid);
+    mount('mp-tk', { noun: 'tickets', per: 8, rows: TICKETS.filter(x => x.as === t.id), filters: [{ l: 'Status', k: 'st', opts: ['New', 'In progress', 'Waiting', 'Resolved'] }], cols: [{ h: 'ID', f: x => `<b>${x.id}</b>` }, { h: 'Subject', f: x => esc(x.t) }, { h: 'Priority', f: x => sevDot(x.pri), csv: x => x.pri }, { h: 'Status', f: x => badge(x.st), csv: x => x.st }, { h: '', noexp: 1, cls: 'r', f: x => `<a class="btn btn-xs btn-ghost" href="../tickets/?open=${x.id}">Open</a>` }] });
+    mount('mp-ds', { noun: 'disputes', per: 8, rows: DISPUTES.filter(x => x.as === t.id), cols: [{ h: 'ID', f: x => `<b>${x.id}</b>` }, { h: 'Between', f: x => esc(br(x.bid).n + ' vs ' + cr(x.cid).n) }, { h: 'Amount', f: x => money(x.amt) }, { h: 'Status', f: x => badge(x.st), csv: x => x.st }, { h: '', noexp: 1, cls: 'r', f: x => `<a class="btn btn-xs btn-ghost" href="../disputes/?open=${x.id}">Open</a>` }] });
+    mount('mp-vf', { noun: 'checks', per: 8, rows: VERIF.filter(x => x.as === t.id), cols: [{ h: 'ID', f: x => `<b>${x.id}</b>` }, { h: 'Creator', f: x => esc(cr(x.cid).n) }, { h: 'Check', f: x => esc(x.claim) }, { h: 'Status', f: x => badge(x.st), csv: x => x.st }, { h: '', noexp: 1, cls: 'r', f: x => `<a class="btn btn-xs btn-ghost" href="../verification/?open=${x.id}">Open</a>` }] });
+    mount('mp-al', { noun: 'alerts', per: 8, rows: ALERTS.filter(x => x.as === t.id), cols: [{ h: 'Severity', f: x => sevDot(x.sev), csv: x => x.sev }, { h: 'Alert', f: x => esc(x.t) }, { h: 'Status', f: x => badge(x.st), csv: x => x.st }, { h: '', noexp: 1, cls: 'r', f: x => `<a class="btn btn-xs btn-ghost" href="../alerts/?open=${x.id}">Open</a>` }] });
+    mount('mp-ac', { noun: 'actions', per: 10, rows: logs().filter(l => l.by === t.id), cols: [{ h: 'When', f: l => l.at }, { h: 'Action', f: l => `<b>${esc(l.act)}</b>` }, { h: 'On', f: l => esc(l.target) }, { h: 'Area', f: l => l.type }] });
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-mtab]'); if (b) { const tb = $(`[data-tabs="mp"] [data-tab="${b.dataset.mtab}"]`); if (tb) tb.click(); return; }
+      if (e.target.closest('[data-mp="role"]')) modal({ title: 'Change ' + esc(t.n) + '\'s role', body: field('Role', `<select class="select" id="mr-r">${Object.entries(ROLES).map(([k6, r]) => `<option value="${k6}" ${k6 === t.role ? 'selected' : ''}>${r.n}: ${r.d}</option>`).join('')}</select>`),
+        foot: [{ l: 'Cancel' }, { l: 'Save role', c: 'btn-primary', fn: m => { const r = $('#mr-r', m).value; save('team', t, { role: r }); $('#mp-role').textContent = ROLES[r].n; toast(t.n + ' is now ' + ROLES[r].n); log('Changed role', t.n + ' → ' + ROLES[r].n, 'Team'); } }] });
+    });
+  };
+
+  /* ---------- AI prompts ---------- */
+  const hl = t => esc(t).replace(/\{\{\s*(\w+)\s*\}\}/g, '<span class="v">{{$1}}</span>');
+  P.prompts = () => head('Admin · AI', 'AI <span class="pk">prompts</span>', 'Every AI prompt Social Tap uses. Editing saves a new version; the live site always uses the latest Live version.', '<button class="btn btn-primary" id="pr-add" data-perm="admin"><i class="ph-bold ph-plus"></i>Add a prompt</button>')
+    + `<section class="ai"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><div class="ai-txt"><h2>${PROMPTS.filter(p => p.st === 'Live').length} prompts live across ${new Set(PROMPTS.map(p => p.feat)).size} features</h2><p>Words in <b>{{double braces}}</b> are variables: the system fills them in (for example the brand's name) before the prompt is sent to the AI.</p></div></section>`
+    + '<div id="prompts"></div>';
+  P.prompts.init = () => {
+    const api = mount('prompts', { noun: 'prompts', title: 'AI prompts', search: 'Search prompts, features, text…', per: 10, rows: PROMPTS, minw: 940,
+      filters: [{ l: 'Feature', k: 'feat' }, { l: 'Status', k: 'st', opts: ['Live', 'Draft', 'Hidden'] }],
+      cols: [{ h: 'Prompt', f: p => `<b>${esc(p.n)}</b><span class="adm-sub">${p.id}</span>`, csv: p => p.n }, { h: 'Feature', f: p => `<span class="badge b-purple no-dot">${esc(p.feat)}</span>`, csv: p => p.feat }, { h: 'Where it\'s used', f: p => esc(p.where) }, { h: 'Variables', f: p => varsOf(p.text).length, csv: p => varsOf(p.text).join(' ') }, { h: 'Version', f: p => `<b>v${p.v}</b>` }, { h: 'Status', f: p => badge(p.st), csv: p => p.st }, { h: 'Updated', f: p => p.up },
+        { h: '', noexp: 1, cls: 'r', f: p => acts(xbtn('View', 'view', 'btn-soft') + xbtn('Edit', 'edit', 'btn-ghost', 'admin') + xbtn('Duplicate', 'dup', 'btn-ghost', 'admin') + xbtn(p.st === 'Hidden' ? 'Show' : 'Hide', 'hide', 'btn-ghost', 'admin')) }],
+      open: (p, a) => view(p, a) });
+    onActs(api, (a, p) => { if (a === 'view') view(p, api); if (a === 'edit') edit(p, api); if (a === 'dup') dup(p, api); if (a === 'hide') hide(p, api); });
+    $('#pr-add').onclick = () => edit(null, api);
+    function view(p, a) {
+      modal({ title: esc(p.n), sub: `${p.id} · ${esc(p.feat)} · v${p.v} · ${badge(p.st)}`, wide: true,
+        body: `<dl class="adm-kv"><dt>Where it's used</dt><dd>${esc(p.where)}</dd><dt>Last changed</dt><dd>${p.up} by ${tm(p.by) ? tm(p.by).n : 'Hannah Cole'}</dd></dl>
+          <div><p class="lbl">Prompt text</p><div class="adm-code mt-8">${hl(p.text)}</div></div>
+          <div><p class="lbl">Variables</p><div class="adm-vars mt-8">${varsOf(p.text).map(v => `<code>{{${v}}}</code>`).join('') || '<span class="muted small">None</span>'}</div></div>
+          <div><p class="lbl">Version history</p><div class="adm-hist mt-8">${p.hist.map(h => `<div><b>v${h.v}</b><span>${esc(h.note)}<span class="adm-sub">${tm(h.by) ? tm(h.by).n : ''}</span></span><span class="xs muted">${esc(h.at)}</span></div>`).join('')}</div></div>`,
+        foot: [{ l: p.st === 'Hidden' ? 'Show' : 'Hide', perm: 'admin', fn: () => hide(p, a) }, { l: 'Duplicate', i: 'copy', perm: 'admin', fn: () => dup(p, a) }, { l: 'Edit', c: 'btn-primary', i: 'pencil-simple', perm: 'admin', fn: () => { setTimeout(() => edit(p, a), 50); } }] });
+    }
+    function edit(p, a) {
+      const isNew = !p;
+      modal({ title: isNew ? 'Add a prompt' : 'Edit "' + esc(p.n) + '"', sub: isNew ? 'It starts at version 1.' : `Saving creates v${p.v + 1}. The current v${p.v} stays in the history.`, wide: true,
+        body: `<div class="grid g-2" style="gap:14px">${field('Name', `<input class="input" id="pe-n" value="${esc(p ? p.n : '')}" placeholder="e.g. Event recap writer">`)}${field('Feature', `<select class="select" id="pe-f">${Array.from(new Set(PROMPTS.map(x => x.feat))).map(f => `<option ${p && p.feat === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>`)}</div>
+          <div class="grid g-2" style="gap:14px">${field('Where it\'s used', `<input class="input" id="pe-w" value="${esc(p ? p.where : '')}" placeholder="Page and step">`)}${field('Status', `<select class="select" id="pe-s">${['Live', 'Draft', 'Hidden'].map(s => `<option ${(p ? p.st : 'Draft') === s ? 'selected' : ''}>${s}</option>`).join('')}</select>`)}</div>
+          ${field('Prompt text', `<textarea class="textarea adm-prompt" id="pe-t" placeholder="Write the instructions. Use {{variable_name}} for things the system fills in.">${esc(p ? p.text : '')}</textarea>`, 'Variables found: <span id="pe-v">' + (p ? varsOf(p.text).map(v => '{{' + v + '}}').join(', ') : 'none') + '</span>')}
+          ${isNew ? '' : field('What changed? <span class="pk">*</span>', '<input class="input" id="pe-note" placeholder="e.g. Shorter output, added UK ad rules">', 'Saved in the version history')}
+          <p class="adm-err" id="pe-e"></p>`,
+        after: m => { $('#pe-t', m).oninput = e => { $('#pe-v', m).textContent = varsOf(e.target.value).map(v => '{{' + v + '}}').join(', ') || 'none'; }; },
+        foot: [{ l: 'Cancel' }, { l: isNew ? 'Add prompt' : `Save as v${p.v + 1}`, c: 'btn-primary', i: 'floppy-disk', fn: m => {
+          const n = $('#pe-n', m).value.trim(), f = $('#pe-f', m).value, w = $('#pe-w', m).value.trim(), s = $('#pe-s', m).value, t = $('#pe-t', m).value.trim(), note = isNew ? 'First version' : $('#pe-note', m).value.trim();
+          if (!n || !w) { $('#pe-e', m).textContent = 'Add a name and where it\'s used.'; return false; }
+          if (t.length < 20) { $('#pe-e', m).textContent = 'The prompt text is too short.'; return false; }
+          if (!note) { $('#pe-e', m).textContent = 'Say what changed. It goes in the version history.'; return false; }
+          if (isNew) { const np = { id: 'p' + (PROMPTS.length + 1 + Math.floor(Math.random() * 90)), n, feat: f, where: w, text: t, v: 1, st: s, up: 'Today', by: ME, hist: [{ v: 1, note, by: ME, at: 'Today' }] }; PROMPTS.push(np); a.rows.pop(); a.add(np); toast(`"${n}" added`); log('Added prompt', n, 'Prompts'); }
+          else { Object.assign(p, { n, feat: f, where: w, text: t, st: s, v: p.v + 1, up: 'Today', by: ME }); p.hist.unshift({ v: p.v, note, by: ME, at: 'Today' }); a.refresh(p); toast(`"${n}" saved as v${p.v}`); log(`Edited prompt (v${p.v})`, n + ': ' + note, 'Prompts'); }
+          savePrompts();
+        } }] });
+    }
+    function dup(p, a) { const np = Object.assign(JSON.parse(JSON.stringify(p)), { id: 'p' + (100 + PROMPTS.length), n: p.n + ' (copy)', v: 1, st: 'Draft', up: 'Today', by: ME }); np.hist = [{ v: 1, note: 'Copied from ' + p.n + ' v' + p.v, by: ME, at: 'Today' }]; PROMPTS.push(np); savePrompts(); a.rows.pop(); a.add(np); toast(`Copied as "${np.n}" (Draft)`); log('Duplicated prompt', p.n + ' → ' + np.n, 'Prompts'); }
+    function hide(p, a) { p.st = p.st === 'Hidden' ? 'Live' : 'Hidden'; savePrompts(); a.refresh(p); toast(p.st === 'Hidden' ? `"${p.n}" hidden. The feature uses its built-in fallback` : `"${p.n}" is live again`); log(p.st === 'Hidden' ? 'Hid prompt' : 'Showed prompt', p.n, 'Prompts'); }
+  };
+
+  /* ---------- Reports ---------- */
+  P.reports = () => head('Admin · Insights', 'Reports', 'How Social Tap is doing. Export any table to CSV.', `<select class="select" id="rp-range" aria-label="Date range"><option value="1">Last 30 days</option><option value="3">Last 90 days</option><option value="12">Last 12 months</option></select>`)
+    + `<section class="grid g-3" id="rp-stats"></section>
+      <section class="grid g-2">
+        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-user-plus"></i>Sign-ups</h2><p>Brands and creators per week</p></div></div><div class="chart" data-points="18,22,21,27,30,29,35,33,39,41,44,48" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="48"></div></div>
+        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-currency-gbp"></i>Brand spend</h2><p>£ per week</p></div></div><div class="chart" data-points="820,940,880,1100,1260,1190,1420,1380,1650,1720,1900,2240" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="£2,240"></div></div>
+      </section>
+      <section class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-table"></i>Month by month</h2></div></div><div id="rp-month"></div></section>
+      <section class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-sparkle"></i>AI usage by feature</h2><p>Calls, speed, success and cost per prompt this month</p></div><a class="link" href="../prompts/">Manage prompts <i class="ph-bold ph-arrow-right"></i></a></div><div id="rp-ai"></div></section>`;
+  P.reports.init = () => {
+    const draw = m => {
+      const s = [['user-plus', '', 'Sign-ups', Math.round(186 * m), '74 brands · 112 creators'], ['storefront', 'purple', 'Active brands', Math.round(11 + m * 0.6), 'Posted or paid'], ['users-three', 'blue', 'Active creators', Math.round(13 + m * 2), 'Applied or posted'], ['megaphone', 'amber', 'Campaigns launched', Math.round(15 * m), Math.round(7 * m) + ' broadcast'], ['wallet', 'green', 'Brand spend', money(Math.round(6840 * m)), '+18% on last period'], ['coins', '', 'Creator payouts', money(Math.round(5210 * m)), 'All automatic']];
+      $('#rp-stats').innerHTML = s.map(x => `<div class="stat"><div class="stat-ic ${x[1]}"><i class="ph-duotone ph-${x[0]}"></i></div><div><div class="stat-label">${x[2]}</div><div class="stat-val">${x[3]}</div><div class="stat-foot">${x[4]}</div></div></div>`).join('');
+    };
+    draw(1);
+    $('#rp-range').onchange = e => { draw(+e.target.value); toast('Showing ' + e.target.selectedOptions[0].text.toLowerCase()); };
+    const months = ['Dec 2026', 'Nov 2026', 'Oct 2026', 'Sep 2026', 'Aug 2026', 'Jul 2026', 'Jun 2026', 'May 2026', 'Apr 2026', 'Mar 2026', 'Feb 2026', 'Jan 2026'].map((m, i) => ({ id: 'mo' + i, m, su: 186 - i * 13, ab: 14 - Math.floor(i * .9), ac: 16 - i, camp: 15 - i, spend: 6840 - i * 480, pay: 5210 - i * 370 }));
+    mount('rp-month', { noun: 'months', title: 'Monthly summary', search: false, per: 10, rows: months,
+      cols: [{ h: 'Month', f: r => `<b>${r.m}</b>` }, { h: 'Sign-ups', f: r => r.su }, { h: 'Active brands', f: r => Math.max(1, r.ab) }, { h: 'Active creators', f: r => Math.max(1, r.ac) }, { h: 'Campaigns', f: r => Math.max(1, r.camp) }, { h: 'Brand spend', f: r => money(r.spend) }, { h: 'Payouts', f: r => money(r.pay) }] });
+    const ai = PROMPTS.map((p, i) => ({ id: 'ai' + p.id, n: p.n, feat: p.feat, calls: [420, 260, 180, 175, 1340, 610, 380, 520, 360, 140, 330, 2210, 690, 470, 0][i] || 50, ms: [2.1, 3.4, 1.8, 1.2, 2.9, 2.4, 1.9, 1.1, 1.3, .8, 2.6, 2.2, 1.5, 1.0, 1.7][i] || 1.5, ok: [99, 98, 99, 100, 97, 96, 99, 82, 98, 99, 97, 99, 99, 98, 0][i] || 95 }));
+    mount('rp-ai', { noun: 'prompts', title: 'AI usage', search: 'Search features…', per: 10, rows: ai, filters: [{ l: 'Feature', k: 'feat' }],
+      cols: [{ h: 'Prompt', f: r => `<b>${esc(r.n)}</b>` }, { h: 'Feature', f: r => esc(r.feat) }, { h: 'Calls', f: r => r.calls.toLocaleString('en-GB') }, { h: 'Avg. time', f: r => r.ms + 's' }, { h: 'Success', f: r => r.calls ? `<span class="${r.ok < 90 ? 'adm-flag bad' : ''}">${r.ok}%</span>` : '—', csv: r => r.ok + '%' }, { h: 'Cost', f: r => '£' + (r.calls * 0.004 * (1 + r.ms / 3)).toFixed(2) }] });
+  };
+
+  /* ---------- Settings ---------- */
+  P.settings = () => {
+    const sw = (id, on, dis) => `<label class="toggle"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}><span></span></label>`;
+    const S = LS.get('st-adm-settings', {});
+    return head('Admin · Platform', 'Settings', 'Platform rules, categories and admin security. Only Super admins can change these.')
+      + `<div class="adm-set"><nav class="adm-set-nav" aria-label="Settings sections"><a href="#set-platform"><i class="ph-duotone ph-sliders"></i>Platform</a><a href="#set-cats"><i class="ph-duotone ph-tag"></i>Categories</a><a href="#set-banned"><i class="ph-duotone ph-prohibit"></i>Banned industries</a><a href="#set-security"><i class="ph-duotone ph-shield-check"></i>Admin security</a></nav>
+      <div class="stack" style="gap:20px">
+        <section class="card" id="set-platform"><div class="card-head"><h2><i class="ph-duotone ph-sliders"></i>Platform</h2></div>
+          <div class="adm-row"><div><b>Platform fee</b><small>Taken from what brands pay creators</small></div><select class="select" id="s-fee">${[8, 10, 12, 15].map(v => `<option ${(S.fee || 10) == v ? 'selected' : ''} value="${v}">${v}%</option>`).join('')}</select></div>
+          <div class="adm-row"><div><b>Payout delay</b><small>Days after the brand approves content</small></div><select class="select" id="s-delay">${[3, 7, 14].map(v => `<option ${(S.delay || 7) == v ? 'selected' : ''} value="${v}">${v} days</option>`).join('')}</select></div>
+          <div class="adm-row"><div><b>Minimum payout</b><small>Smaller amounts roll over to the next payout</small></div><input class="input" id="s-min" value="${S.min || '£10'}"></div>
+          <div class="adm-row"><div><b>Broadcast campaigns need approval</b><small>An admin checks them before every creator can see them</small></div>${sw('s-bc', S.bc !== false)}</div>
+          <div class="adm-row"><div><b>Creators must be 18+</b><small>Required by law for paid promotion</small></div>${sw('s-age', true, true)}</div>
+          <div class="adm-row"><div><b>Self-reported numbers need a check</b><small>Adds them to the verification queue</small></div>${sw('s-self', S.self !== false)}</div>
+          <div class="row mt-16"><button class="btn btn-primary" data-save="Platform settings" data-perm="admin"><i class="ph-bold ph-floppy-disk"></i>Save</button></div></section>
+        <section class="card" id="set-cats"><div class="card-head"><div><h2><i class="ph-duotone ph-tag"></i>Categories</h2><p>The options brands and creators pick from</p></div></div>
+          <div class="tabs" data-tabs="cat" role="tablist"><button class="tab is-active" data-tab="ind">Industries</button><button class="tab" data-tab="ct">Content types</button><button class="tab" data-tab="int">Interests</button></div>
+          <div data-pane-of="cat" data-pane="ind" class="mt-16"><div id="cat-ind"></div></div><div data-pane-of="cat" data-pane="ct" class="mt-16" hidden><div id="cat-ct"></div></div><div data-pane-of="cat" data-pane="int" class="mt-16" hidden><div id="cat-int"></div></div></section>
+        <section class="card" id="set-banned"><div class="card-head"><div><h2><i class="ph-duotone ph-prohibit"></i>Banned industries</h2><p>Brands in these can't sign up, and the AI checks campaigns against this list</p></div></div><div id="cat-ban"></div></section>
+        <section class="card" id="set-security"><div class="card-head"><h2><i class="ph-duotone ph-shield-check"></i>Admin security</h2></div>
+          <div class="adm-row"><div><b>Two-step for every admin</b><small>Always on. A code is asked for at every login</small></div>${sw('s-2fa', true, true)}</div>
+          <div class="adm-row"><div><b>Two-step method</b><small>For new team members</small></div><select class="select" id="s-2m"><option>Authenticator app</option><option ${S.m === 'Email code' ? 'selected' : ''}>Email code</option></select></div>
+          <div class="adm-row"><div><b>Sign out after</b><small>No activity for this long</small></div><select class="select" id="s-to">${['15 minutes', '30 minutes', '1 hour'].map(v => `<option ${(S.to || '30 minutes') === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+          <div class="adm-row"><div><b>Alert on login from a new country</b><small>Raises an alert for the Super admin</small></div>${sw('s-geo', S.geo !== false)}</div>
+          <div class="row mt-16"><button class="btn btn-primary" data-save="Admin security" data-perm="admin"><i class="ph-bold ph-floppy-disk"></i>Save</button></div></section>
+      </div></div>`;
+  };
+  P.settings.init = () => {
+    const cat = (id, title, items, noun, extra) => {
+      const rows = items.map((n, i) => ({ id: id + i, n: Array.isArray(n) ? n[0] : n, x: Array.isArray(n) ? n[1] : ((i * 7) % 23) + 2 }));
+      const a = mount(id, { noun, title, rows, per: 10, search: 'Search ' + noun + '…', exp: id === 'cat-ban',
+        extra: `<span class="adm-add" style="margin:0;flex:1 1 260px" data-perm="admin"><input class="input" id="${id}-in" placeholder="Add ${extra || 'one'}"><button type="button" class="btn btn-ghost" data-add="${id}"><i class="ph-bold ph-plus"></i>Add</button></span>`,
+        cols: [{ h: 'Name', f: r => `<b>${esc(r.n)}</b>` }, { h: id === 'cat-ban' ? 'Why' : 'Used by', f: r => id === 'cat-ban' ? esc(r.x) : r.x + ' accounts' }, { h: '', noexp: 1, cls: 'r', f: () => acts(xbtn('Remove', 'rm', 'btn-ghost', 'admin')) }] });
+      onActs(a, (k7, r) => { if (k7 === 'rm') { a.remove(r); toast(`"${r.n}" removed`); log('Removed ' + (id === 'cat-ban' ? 'banned industry' : 'category'), r.n, 'Settings'); } });
+      a.el.addEventListener('click', e => { if (!e.target.closest(`[data-add="${id}"]`)) return; const inp = $(`#${id}-in`); const v = inp.value.trim(); if (!v) { toast('Type a name first'); return; } if (a.rows.some(r => r.n.toLowerCase() === v.toLowerCase())) { toast(`"${v}" is already on the list`); return; } a.add({ id: id + Date.now(), n: v, x: id === 'cat-ban' ? 'Added by Hannah C.' : 0 }); inp.value = ''; toast(`"${v}" added`); log('Added ' + (id === 'cat-ban' ? 'banned industry' : 'category'), v, 'Settings'); });
+    };
+    cat('cat-ind', 'Industries', ['Coffee shop', 'Restaurant', 'Bar & pub', 'Brewery', 'Bakery', 'Fitness', 'Beauty', 'Hair & barber', 'Retail', 'Fashion', 'Grocery', 'Events', 'Childcare', 'Health', 'Florist', 'Home & garden', 'Travel', 'Education', 'Tech', 'Charity'], 'industries', 'an industry');
+    cat('cat-ct', 'Content types', ['Short videos', 'Long videos', 'Photos', 'Stories', 'Voiceovers', 'UGC ads', 'Reviews', 'How-tos & recipes', 'Live streams', 'Blog posts', 'Podcasts', 'Graphics'], 'content types', 'a content type');
+    cat('cat-int', 'Interests', ['Food & drink', 'Lifestyle', 'Travel', 'Fitness & wellbeing', 'Fashion', 'Technology', 'Gaming', 'Events', 'Home & garden', 'Parenting & family', 'Music', 'Sport', 'Beauty', 'Pets', 'Books', 'Vegan food', 'Local community', 'Student life'], 'interests', 'an interest');
+    cat('cat-ban', 'Banned industries', [['Gambling and betting', 'UK ad rules and our values'], ['Vapes and e-cigarettes', 'Can\'t be promoted on social media'], ['Weapons', 'Our values'], ['Payday loans', 'Harmful to people on low incomes'], ['Adult content', 'Our values'], ['Crypto trading', 'High-risk financial promotion'], ['Weight-loss pills', 'Health claims rules'], ['Tobacco', 'Illegal to advertise in the UK']], 'banned industries', 'a banned industry');
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-save]'); if (!b) return;
+      LS.set('st-adm-settings', { fee: $('#s-fee').value, delay: $('#s-delay').value, min: $('#s-min').value, bc: $('#s-bc').checked, self: $('#s-self').checked, m: $('#s-2m').value, to: $('#s-to').value, geo: $('#s-geo').checked });
+      toast(b.dataset.save + ' saved'); log('Changed setting', b.dataset.save, 'Settings');
+    });
+  };
+
+  /* ---------- Activity log ---------- */
+  P.activity = () => head('Admin · Audit', 'Activity <span class="pk">log</span>', 'Who did what in the admin portal. It can\'t be edited or deleted.') + '<div id="activity"></div>';
+  P.activity.init = () => mount('activity', { noun: 'actions', title: 'Activity log', search: 'Search actions…', per: 10, rows: logs(),
+    filters: [{ l: 'Who', k: l => tm(l.by) ? tm(l.by).n : '' }, { l: 'Area', k: 'type' }],
+    cols: [{ h: 'When', f: l => l.at }, { h: 'Who', f: l => who(l.by), csv: l => tm(l.by) ? tm(l.by).n : '' }, { h: 'Action', f: l => `<b>${esc(l.act)}</b>` }, { h: 'On', f: l => esc(l.target) }, { h: 'Area', f: l => `<span class="badge no-dot">${esc(l.type)}</span>`, csv: l => l.type }] });
+
+  /* ---------- Login ---------- */
+  P.login = () => `<div class="adm-login"><div class="adm-login-box">
+    <a class="logo" href="../../"><img src="${IMG}logo.svg" alt="Social Tap"></a>
+    <div id="al-1"><span class="eyebrow mt-16" style="margin-top:18px">Admin portal</span><h1>Team <span class="pk">log in</span></h1><p class="sub">For the Social Tap team only. Brands and creators log in <a class="link" href="../../login/">here</a>.</p>
+      <form id="al-f" novalidate><div class="field"><label for="al-e">Work email</label><div class="input-ic"><i class="ph-bold ph-envelope-simple"></i><input class="input" id="al-e" type="email" autocomplete="username" placeholder="name@socialtap.co.uk"></div></div>
+        <div class="field"><label for="al-p">Password</label><div class="input-ic"><i class="ph-bold ph-lock"></i><input class="input" id="al-p" type="password" autocomplete="current-password" placeholder="Your password"></div></div>
+        <p class="adm-err" id="al-x" role="alert"></p><button class="btn btn-primary btn-lg btn-block" type="submit">Continue <i class="ph-bold ph-arrow-right"></i></button></form></div>
+    <div id="al-2" hidden><span class="eyebrow" style="margin-top:18px">Two-step check</span><h1>Enter your <span class="pk">code</span></h1><p class="sub">Two-step is required for every admin. Open your authenticator app and enter the 6-digit code for <b class="strong" id="al-who"></b>.</p>
+      <form id="al-g" novalidate><div class="otp">${'<input inputmode="numeric" maxlength="1" aria-label="Digit">'.repeat(6)}</div><p class="adm-err" id="al-y" role="alert"></p>
+        <button class="btn btn-primary btn-lg btn-block" type="submit"><i class="ph-bold ph-shield-check"></i>Verify and log in</button></form>
+      <div class="adm-login-foot"><button type="button" id="al-fill"><i class="ph-bold ph-magic-wand"></i>Prototype: fill a code</button><button type="button" id="al-back"><i class="ph-bold ph-arrow-left"></i>Change email</button></div></div>
+    <div class="adm-login-foot"><button type="button" id="al-demo"><i class="ph-bold ph-user"></i>Prototype: fill demo details</button><a href="../../"><i class="ph-bold ph-squares-four"></i>All screens</a></div>
+  </div></div>`;
+  P.login.init = () => {
+    $('#al-demo').onclick = () => { $('#al-e').value = 'hannah@socialtap.co.uk'; $('#al-p').value = 'demo-only-123'; $('#al-x').textContent = ''; };
+    $('#al-f').onsubmit = e => {
+      e.preventDefault(); const em = $('#al-e').value.trim(), pw = $('#al-p').value;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $('#al-x').textContent = 'Enter your work email.'; return; }
+      if (pw.length < 8) { $('#al-x').textContent = 'Enter your password (8 or more characters).'; return; }
+      $('#al-who').textContent = em; $('#al-1').hidden = true; $('#al-2').hidden = false; $('.otp input').focus();
+    };
+    $('#al-back').onclick = () => { $('#al-2').hidden = true; $('#al-1').hidden = false; };
+    $('#al-fill').onclick = () => { '482917'.split('').forEach((d, i) => $$('.otp input')[i].value = d); $('#al-y').textContent = ''; };
+    $('#al-g').onsubmit = e => { e.preventDefault(); const c = $$('.otp input').map(i => i.value).join(''); if (!/^\d{6}$/.test(c)) { $('#al-y').textContent = 'Enter all 6 digits.'; return; } LS.set('st-adm-as', 'super'); location.href = '../overview/'; };
+  };
+
+  /* ================= Render ================= */
+  const pageOf = { brand: 'brands', creator: 'creators', member: 'overview' };
+  const allowed = PAGE === 'login' || PAGES[AS].includes(pageOf[PAGE] || PAGE);
+  if (MAIN && P[PAGE]) {
+    if (allowed) { MAIN.innerHTML = P[PAGE](); if (P[PAGE].init) P[PAGE].init(); }
+    else MAIN.innerHTML = `<div class="card adm-noaccess"><i class="ph-duotone ph-lock-key"></i><h2>${ROLES[AS].n}s can't open this page</h2><p>You're previewing the portal as ${ROLES[AS].n}. Switch "Viewing as" back to Super admin to see it.</p><button class="btn btn-primary" data-viewas="super">Back to Super admin</button></div>`;
+  }
+
+  // after app.js has built the shell
+  document.addEventListener('DOMContentLoaded', () => {
+    const sel = $('#adm-viewas');
+    if (sel) {
+      sel.innerHTML = Object.entries(ROLES).map(([k8, r]) => `<option value="${k8}" ${k8 === AS ? 'selected' : ''}>${r.n}</option>`).join('');
+      sel.onchange = () => { LS.set('st-adm-as', sel.value); location.reload(); };
+      $$('.nav a[data-nav]').forEach(a => { if (!PAGES[AS].includes(a.dataset.nav)) a.hidden = true; });
+      const cnt = { alerts: ALERTS.filter(a => a.st === 'Open').length, tickets: TICKETS.filter(openT).length, messages: MAILS.filter(m => m.folder === 'inbox' && m.state === 'new').length, verification: VERIF.filter(verifOpen).length, disputes: DISPUTES.filter(dispOpen).length };
+      Object.entries(cnt).forEach(([k9, v]) => { const c = $(`.nav a[data-nav="${k9}"] .count`); if (c) { c.textContent = v; c.classList.toggle('is-zero', !v); } });
+      if (AS !== 'super') {
+        const b = document.createElement('div'); b.className = 'adm-preview';
+        b.innerHTML = `<i class="ph-duotone ph-eye"></i><span>Viewing as <b>${ROLES[AS].n}</b>: ${ROLES[AS].d} Buttons they can't use are hidden.</span><button class="btn btn-sm btn-primary" data-viewas="super">Back to Super admin</button>`;
+        MAIN.insertBefore(b, MAIN.firstChild);
+        const me = $('[data-adm-me-role]'); if (me) me.textContent = 'Previewing ' + ROLES[AS].n;
+      }
+    }
+    document.addEventListener('click', e => { const v = e.target.closest('[data-viewas]'); if (v) { LS.set('st-adm-as', v.dataset.viewas); location.reload(); } });
+    // ?open=ID opens that item's pop-out (links from the overview widgets and alerts)
+    const o = Q.get('open');
+    if (o && PAGE !== 'messages') setTimeout(() => { for (const l of LISTS) { const r = l.rows.find(x => x.id === o); if (r && l.o.open) { l.o.open(r, l); break; } } }, 120);
+  });
+})();

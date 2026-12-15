@@ -41,6 +41,27 @@
       ['profile', 'My profile', 'user-circle'],
       ['settings', 'Settings', 'gear-six'],
     ],
+    // Admin portal (Neil, 15 Dec). Counts are refreshed from the sample data by admin.js
+    admin: [
+      ['overview', 'Overview', 'house'],
+      ['alerts', 'Alerts', 'bell-ringing', 0],
+      ['tickets', 'Tickets', 'lifebuoy', 0],
+      ['messages', 'Messages', 'envelope-simple', 0],
+      '-',
+      ['brands', 'Brands', 'storefront'],
+      ['creators', 'Creators', 'users-three'],
+      ['verification', 'Verification', 'seal-check', 0],
+      ['campaigns', 'Campaigns', 'megaphone'],
+      ['content', 'Content', 'images'],
+      ['disputes', 'Disputes', 'scales', 0],
+      ['payments', 'Payments', 'credit-card'],
+      '-',
+      ['reports', 'Reports', 'chart-bar'],
+      ['prompts', 'AI prompts', 'sparkle'],
+      ['team', 'Team & roles', 'identification-badge'],
+      ['activity', 'Activity log', 'clock-counter-clockwise'],
+      ['settings', 'Settings', 'gear-six'],
+    ],
   };
   // Where the Brand / Creator switch goes from each page
   const SWAP = {
@@ -49,6 +70,7 @@
   };
   const ACCT = {
     brand: { name: 'Grind &amp; Co.', sub: 'Brand account', pic: '<span class="logo-mark" style="width:42px;height:42px;font-size:12px">GRIND<br>&amp; CO.</span>', mini: '<span class="logo-mark" style="width:32px;height:32px;font-size:9px">GRIND<br>&amp; CO.</span>' },
+    admin: { name: 'Hannah C.', sub: 'Super admin', pic: '<span class="adm-ini" style="width:42px;height:42px">HC</span>', mini: '<span class="adm-ini" style="width:32px;height:32px;font-size:12px">HC</span>' },
     creator: { name: 'Sarah M. <i class="ph-fill ph-seal-check verified"></i>', sub: 'Creator account', pic: `<img src="${IMG}ds-sarah.jpg" alt="">`, mini: `<img src="${IMG}ds-sarah.jpg" alt="">` },
   };
   const PROMO = {
@@ -64,8 +86,38 @@
   function buildShell() {
     const content = $('.content');
     if (!role || !content) return;
+    const adm = role === 'admin';
+    const sub = { collaboration: 'collaborations', 'campaign-new': 'campaigns', brand: 'brands', creator: 'creators', member: 'team' };
     const nav = NAV[role].map(n => n === '-' ? '<div class="nav-sep"></div>' :
-      `<a href="${L(n[0])}" class="${n[0] === page || (page === 'collaboration' && n[0] === 'collaborations') || (page === 'campaign-new' && n[0] === 'campaigns') ? 'is-active' : ''}"><i class="ph-duotone ph-${n[2]}"></i>${n[1]}${n[3] ? `<span class="count">${n[3]}</span>` : ''}</a>`).join('');
+      `<a href="${L(n[0])}" data-nav="${n[0]}" class="${n[0] === page || (sub[page] === n[0] && (adm || page === 'collaboration' || page === 'campaign-new')) ? 'is-active' : ''}"><i class="ph-duotone ph-${n[2]}"></i>${n[1]}${n[3] !== undefined ? `<span class="count">${n[3]}</span>` : ''}</a>`).join('');
+    if (adm) {
+      const a = ACCT.admin;
+      const side = `
+      <aside class="side" id="side" aria-label="Main menu">
+        <div class="side-logo"><a href="${L('overview')}" aria-label="Social Tap admin home"><img src="${IMG}logo.svg" alt="Social Tap"></a><button class="side-close" data-nav-close aria-label="Close menu"><i class="ph-bold ph-x"></i></button></div>
+        <a class="acct" href="${L('member')}?id=t1">${a.pic}<div><b>${a.name}</b><small data-adm-me-role>${a.sub}</small></div><span class="badge b-ink no-dot" style="margin-left:auto;height:22px;font-size:11px">ADMIN</span></a>
+        <nav class="nav">${nav}</nav>
+      </aside>`;
+      const top = `
+      <header class="top">
+        <button class="burger" data-nav-open aria-label="Open menu"><i class="ph-bold ph-list"></i></button>
+        <a class="top-logo" href="${L('overview')}" aria-label="Social Tap"><img src="${IMG}logo.svg" alt="Social Tap"></a>
+        <label class="top-search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" placeholder="Search brands, creators, tickets…" aria-label="Search"></label>
+        <div class="top-right">
+          <a class="proto-link" href="${APP}" title="All prototype screens"><i class="ph-bold ph-squares-four"></i><span>All screens</span></a>
+          <label class="adm-viewas" title="Preview the portal as another role"><i class="ph-bold ph-eye"></i><span>Viewing as</span><select id="adm-viewas" aria-label="Viewing as"></select></label>
+          <a class="icon-btn" href="${L('alerts')}" aria-label="Alerts"><i class="ph-bold ph-bell"></i><span class="dot"></span></a>
+          <a class="top-me" href="${L('member')}?id=t1" aria-label="My profile">${a.mini}<span>Hannah C.</span></a>
+        </div>
+      </header>`;
+      const app = document.createElement('div');
+      app.className = 'app app-admin';
+      app.innerHTML = side + '<div class="main">' + top + '</div><div class="scrim" data-nav-close></div>';
+      content.parentNode.insertBefore(app, content);
+      $('.main', app).appendChild(content);
+      app.appendChild($('.scrim', app));
+      return;
+    }
     const a = ACCT[role], p = PROMO[role];
     const other = role === 'brand' ? 'creator' : 'brand';
     const target = (SWAP[role][page]) || (NAV[other].some(n => n[0] === page) ? page : 'overview');
