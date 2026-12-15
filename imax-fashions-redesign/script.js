@@ -17,6 +17,7 @@ var PAGE=body.getAttribute('data-page');
 var P=(window.IMX_PRODUCTS||[]);
 var byH={},byV={};
 P.forEach(function(p){byH[p.h]=p;p.v.forEach(function(v){byV[v[0]]={p:p,v:v};});});
+var anim={reveal:function(){},gallery:function(){},tiles:function(){}};
 var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var isTouch=window.matchMedia('(hover: none)').matches;
 
@@ -128,7 +129,7 @@ function chromeTop(){
       '<a href="'+url('index.html')+'#brands">Brands</a>'+
     '</nav>'+
     '<button class="tool burger" id="burger" aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>'+
-    '<a class="logo" href="'+url('index.html')+'" aria-label="I-Max Fashions home"><b>I-MAX</b><small>FASHIONS · BKLYN</small></a>'+
+    '<a class="logo" href="'+url('index.html')+'" aria-label="I-Max Fashions home"><b>I-MAX</b><small>FASHIONS · BROOKLYN</small></a>'+
     '<div class="hdr__tools">'+
       '<button class="searchbtn" id="open-search" aria-label="Search"><svg class="i"><use href="#i-search"/></svg><span>Search Carhartt, Merrell…</span><kbd>/</kbd></button>'+
       '<a class="tool" href="'+STORE+'/account" aria-label="Account"><svg class="i"><use href="#i-user"/></svg></a>'+
@@ -143,7 +144,7 @@ function chromeBottom(){
   var yr=new Date().getFullYear();
   return '<footer class="foot" id="store-info"><div class="wrap">'+
   '<div class="foot__top">'+
-    '<div class="foot__about"><a class="logo" href="'+url('index.html')+'"><b>I-MAX</b><small>FASHIONS · BKLYN</small></a><p>Name-brand clothing, sneakers and boots, picked in our store at 1466 Rockaway Pkwy, Brooklyn, NY 11236.</p>'+
+    '<div class="foot__about"><a class="logo" href="'+url('index.html')+'"><b>I-MAX</b><small>FASHIONS · BROOKLYN</small></a><p>Name-brand clothing, sneakers and boots, picked in our store at 1466 Rockaway Pkwy, Brooklyn, NY 11236.</p>'+
     '<div class="foot__social"><a href="https://www.instagram.com/imaxfashions/" aria-label="Instagram"><svg class="i"><use href="#i-insta"/></svg></a><a href="https://facebook.com/imaxfashions" aria-label="Facebook"><svg class="i"><use href="#i-fb"/></svg></a><a href="#" aria-label="TikTok"><svg class="i"><use href="#i-tiktok"/></svg></a><a href="mailto:support@imaxfashions.com" aria-label="Email"><svg class="i"><use href="#i-mail"/></svg></a></div></div>'+
     '<div><h4>Shop</h4><ul><li><a href="'+cUrl('c=new')+'">New in</a></li><li><a href="'+cUrl('c=men')+'">Men</a></li><li><a href="'+cUrl('c=women')+'">Women</a></li><li><a href="'+cUrl('c=sneakers')+'">Sneakers</a></li><li><a href="'+cUrl('c=boots')+'">Boots</a></li><li><a href="'+cUrl('c=care')+'">Sneaker care</a></li></ul></div>'+
     '<div><h4>Help</h4><ul><li><a href="#">Track your order</a></li><li><a href="#">Shipping</a></li><li><a href="#">Returns &amp; exchanges</a></li><li><a href="#">Size guide</a></li><li><a href="mailto:support@imaxfashions.com">Contact us</a></li></ul></div>'+
@@ -157,7 +158,7 @@ function chromeBottom(){
   '<aside class="drawer" id="cart" aria-label="Your bag" aria-hidden="true"><div class="drawer__head"><h2>Your bag <span id="cart-n">(0)</span></h2><button class="x" data-close aria-label="Close bag"><svg class="i"><use href="#i-x"/></svg></button></div>'+
     '<div class="ship" id="ship"></div><div class="drawer__body" id="cart-body" data-lenis-prevent></div><div class="cart-foot" id="cart-foot"></div></aside>'+
   '<aside class="drawer" id="wish" aria-label="Wishlist" aria-hidden="true"><div class="drawer__head"><h2>Saved <span id="wish-n">(0)</span></h2><button class="x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div><div class="drawer__body" id="wish-body" data-lenis-prevent></div></aside>'+
-  '<aside class="drawer drawer--left" id="menu" aria-label="Menu" aria-hidden="true"><div class="drawer__head"><a class="logo" href="'+url('index.html')+'" style="align-items:flex-start"><b>I-MAX</b><small>FASHIONS · BKLYN</small></a><button class="x" data-close aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button></div><div class="drawer__body" id="menu-body" data-lenis-prevent></div></aside>'+
+  '<aside class="drawer drawer--left" id="menu" aria-label="Menu" aria-hidden="true"><div class="drawer__head"><a class="logo" href="'+url('index.html')+'" style="align-items:flex-start"><b>I-MAX</b><small>FASHIONS · BROOKLYN</small></a><button class="x" data-close aria-label="Close menu"><svg class="i"><use href="#i-x"/></svg></button></div><div class="drawer__body" id="menu-body" data-lenis-prevent></div></aside>'+
   '<div class="search" id="search" role="dialog" aria-label="Search" aria-hidden="true"><div class="wrap search__bar"><svg class="i"><use href="#i-search"/></svg><input id="search-input" type="search" placeholder="Search brands, styles, sizes…" autocomplete="off"><button class="x" data-close aria-label="Close search"><svg class="i"><use href="#i-x"/></svg></button></div><div class="search__body" data-lenis-prevent><div class="wrap search__cols"><div><h4>Popular</h4><div class="search__terms" id="search-terms"></div></div><div><h4 id="search-h">Trending right now</h4><div class="search__results" id="search-results"></div></div></div></div></div>'+
   '<div class="modal" id="modal" aria-hidden="true"><div class="modal__box" role="dialog" aria-modal="true"><button class="x modal__x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><div id="modal-body"></div></div></div>'+
   '<div class="zoom" id="zoom"><button class="x" aria-label="Close zoom"><svg class="i"><use href="#i-x"/></svg></button><img alt=""></div>'+
@@ -182,10 +183,10 @@ document.addEventListener('keydown',function(e){
 
 /* mega */
 var megaTimer;
-function closeMega(){$$('.mega').forEach(function(m){m.classList.remove('open');});$$('[data-mega]').forEach(function(b){b.setAttribute('aria-expanded','false');});}
+function closeMega(){$$('.mega').forEach(function(m){m.classList.remove('open');});var hh=$('#hdr');if(hh)hh.classList.remove('mega-on');$$('[data-mega]').forEach(function(b){b.setAttribute('aria-expanded','false');});}
 $$('[data-mega]').forEach(function(b){
   var panel=$('#mega-'+b.dataset.mega);
-  function show(){clearTimeout(megaTimer);closeMega();panel.classList.add('open');b.setAttribute('aria-expanded','true');}
+  function show(){clearTimeout(megaTimer);closeMega();panel.classList.add('open');$('#hdr').classList.add('mega-on');b.setAttribute('aria-expanded','true');}
   function hide(){megaTimer=setTimeout(closeMega,180);}
   b.addEventListener('mouseenter',show);b.addEventListener('mouseleave',hide);
   b.addEventListener('click',function(){panel.classList.contains('open')?closeMega():show();});
@@ -204,10 +205,10 @@ window.addEventListener('scroll',onScroll,{passive:true});
 /* mobile menu */
 (function(){
   var m=$('#menu-body');
-  function acc(title,links){return '<details class="fgroup" style="padding:0 22px"><summary style="font:800 22px/1 var(--f-display);font-stretch:78%;text-transform:uppercase;padding:18px 0">'+title+'</summary><div class="fgroup__in">'+links.map(function(l){return '<a class="fopt" href="'+l[1]+'">'+l[0]+(l[2]?'<small>'+l[2]+'</small>':'')+'</a>';}).join('')+'</div></details>';}
+  function acc(title,links){return '<details class="fgroup" style="padding:0 22px"><summary style="font:400 30px/1 var(--f-serif);letter-spacing:-.01em;text-transform:none;padding:18px 0">'+title+'</summary><div class="fgroup__in">'+links.map(function(l){return '<a class="fopt" href="'+l[1]+'">'+l[0]+(l[2]?'<small>'+l[2]+'</small>':'')+'</a>';}).join('')+'</div></details>';}
   function dept(d){var g=d==='men'?'m':'w';return [['Shop all '+d,cUrl('c='+d)],['New arrivals',cUrl('c='+d+'&sort=new')]].concat(Object.keys(SUB).map(function(k){var n=count(function(p){return (p.g===g||p.g==='u')&&sub(p)===k;});return n?[SUB[k],cUrl('c='+d+'&s='+k),n]:null;}).filter(Boolean));}
   m.innerHTML='<div style="padding:16px 22px 6px"><button class="searchbtn" style="width:100%;min-width:0;background:var(--bg);display:flex" data-open-search><svg class="i"><use href="#i-search"/></svg><span style="display:inline">Search 30+ brands</span></button></div>'+
-  '<a class="fopt" style="padding:18px 22px;font:800 22px/1 var(--f-display);font-stretch:78%;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--line)" href="'+cUrl('c=new')+'">New in</a>'+
+  '<a class="fopt" style="padding:18px 22px;font:400 30px/1 var(--f-serif);letter-spacing:-.01em;color:var(--accent);border-bottom:1px solid var(--line)" href="'+cUrl('c=new')+'">New in</a>'+
   acc('Men',dept('men'))+acc('Women',dept('women'))+
   acc('Sneakers & boots',[["Men's sneakers",cUrl('c=sneakers&g=m')],["Women's sneakers",cUrl('c=sneakers&g=w')],['Boots',cUrl('c=boots')],['Sneaker care',cUrl('c=care')]])+
   acc('Accessories',[['Backpacks',cUrl('c=accessories&s=bags')],['Hats & beanies',cUrl('c=accessories&s=hats')],['Belts & gloves',cUrl('c=accessories&s=acc')]])+
@@ -361,66 +362,78 @@ function renderRecent(exclude){var el=$('#rail-recent');if(!el)return;var r=load
 
 /* ---------- HOME ---------- */
 function initHome(){
-  // marquee
-  var brands=['Carhartt','True Religion','The North Face','Levi’s','Merrell','Hunter','Sprayground','Lacoste','Skechers','Billionaire Boys Club','Steve Madden','Reebok','Paper Planes','K-Swiss','U.S. Polo Assn.','Gold Standard'];
-  var track=$('#marquee');var row=brands.map(function(b){return '<a href="'+cUrl('c=all&brand='+encodeURIComponent(b))+'">'+esc(b)+'</a>';}).join('');track.innerHTML=row+row;
+  var UN=function(id,w){return 'https://images.unsplash.com/photo-'+id+'?w='+(w||900)+'&q=75&auto=format&fit=crop';};
 
-  // categories
-  var CATS={m:[['outerwear','Jackets & coats','carhartt-mens-montana-loose-fit-insulated-jacket-107082'],['sweats','Hoodies & sweats','billionaire-boys-club-curve-mens-pullover-graphic-hoodie'],['tops','Tees & polos','lacoste-mens-short-sleeve-classic-pique-polo-shirt'],['denim','Jeans & pants','levis-mens-501-original-fit-jeans-lookin-good-medium-wash'],['sneakers','Sneakers','reebok-unisex-adult-club-c-grounds-sneakers-collegiate-green-black-gum'],['hats','Hats & beanies','carhartt-knit-cuffed-beanie']],
-            w:[['outerwear','Jackets & coats','the-north-face-womens-arctic-bomber-jacket'],['denim','Jeans & shorts','true-religion-womens-joey-mid-rise-flare-jeans'],['tops','Tops & dresses','u-s-polo-assn-women-signature-americana-dress'],['sweats','Hoodies & sweats','the-north-face-womens-evolution-half-dome-hoodie'],['sneakers','Sneakers','steve-madden-womens-mavis-sneaker'],['boots','Boots','hunter-womens-original-tall-gloss-rain-boots-w-t1000rgl']]};
-  function drawCats(g){var dept=g==='m'?'men':'women';$('#cats').innerHTML=CATS[g].map(function(c){var p=byH[c[2]]||P[0];var n=count(function(x){return (x.g===g||(x.g==='u'&&(c[0]==='hats')))&&sub(x)===c[0];});
-    var href=c[0]==='sneakers'?cUrl('c=sneakers&g='+g):c[0]==='boots'?cUrl('c=boots'):c[0]==='hats'?cUrl('c=accessories&s=hats'):cUrl('c='+dept+'&s='+c[0]);
-    return '<a class="cat rv" href="'+href+'"><img src="'+img(colorImg(p,firstColor(p)),480)+'" alt="" loading="lazy"><b>'+c[1]+'</b><span>'+n+' styles<i>→</i></span></a>';}).join('');anim.reveal($('#cats'));}
-  drawCats('m');
-  segs('cats',drawCats);
+  // ---- campaign slider (Kith-style, progress bars) ----
+  (function(){var hx=$('#hero');if(!hx)return;var slides=$$('.hx__slide',hx),bars=$$('.hx__bars button',hx),cur=0,T,DUR=7000,busy=false;
+    hx.style.setProperty('--dur',DUR+'ms');
+    function go(n){if(busy||n===cur)return;busy=true;n=(n+slides.length)%slides.length;var a=slides[cur],b=slides[n];
+      b.classList.add('is-on');a.classList.add('is-leaving');a.classList.remove('is-on');
+      bars.forEach(function(x,i){x.setAttribute('aria-selected',i===n?'true':'false');var bb=x.querySelector('b');bb.style.animation='none';void bb.offsetWidth;bb.style.animation='';});
+      setTimeout(function(){a.classList.remove('is-leaving');busy=false;},1100);cur=n;arm();}
+    function arm(){clearTimeout(T);if(!reduce)T=setTimeout(function(){go(cur+1);},DUR);}
+    bars.forEach(function(x){x.addEventListener('click',function(){go(+x.dataset.go);});});
+    $$('[data-step]',hx).forEach(function(x){x.addEventListener('click',function(){go(cur+(+x.dataset.step));});});
+    hx.addEventListener('mouseenter',function(){hx.classList.add('paused');clearTimeout(T);});
+    hx.addEventListener('mouseleave',function(){hx.classList.remove('paused');arm();});
+    var sx=0;hx.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+    hx.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));},{passive:true});
+    document.addEventListener('visibilitychange',function(){document.hidden?clearTimeout(T):arm();});
+    arm();})();
 
-  // trending rail
-  function trendList(v){if(v==='sneakers')return P.filter(function(p){return p.c==='sneakers';}).slice(0,10);return P.filter(function(p){return p.g===v&&p.c!=='sneakers';}).sort(function(a,b){return b.new-a.new;}).slice(0,10);}
-  function drawTrend(v){var r=$('#rail-trend');r.innerHTML=trendList(v).map(function(p){return cardHtml(p);}).join('');r.scrollLeft=0;$('#trend-all').setAttribute('href',v==='sneakers'?cUrl('c=sneakers'):cUrl('c='+(v==='m'?'men':'women')+'&sort=new'));anim.reveal(r);}
-  drawTrend('m');segs('trend',drawTrend,true);railNav($('#rail-trend'));
+  // ---- categories with lifestyle photos ----
+  var CATS={m:[['Outerwear','1548126032-079a0fb0099d','c=men&s=outerwear',function(p){return p.g==='m'&&sub(p)==='outerwear';}],['Denim','1516257984-b1b4d707412e','c=men&s=denim',function(p){return p.g==='m'&&sub(p)==='denim';}],['Sneakers','1556906781-9a412961c28c','c=sneakers&g=m',function(p){return p.c==='sneakers'&&p.g==='m';}],['Hoodies','1556821840-3a63f95609a7','c=men&s=sweats',function(p){return p.g==='m'&&sub(p)==='sweats';}]],
+            w:[['Outerwear','1544022613-e87ca75a784a','c=women&s=outerwear',function(p){return p.g==='w'&&sub(p)==='outerwear';}],['Denim','1517841905240-472988babdf9','c=women&s=denim',function(p){return p.g==='w'&&sub(p)==='denim';}],['Boots','1485968579580-b6d095142e6e','c=boots',function(p){return p.c==='boots';}],['Sets & sweats','1515886657613-9f3515b0c78f','c=women&s=sweats',function(p){return p.g==='w'&&(sub(p)==='sweats'||sub(p)==='tops');}]]};
+  function drawCats(g){$('#cats').innerHTML=CATS[g].map(function(c){var n=count(c[3]);return '<a class="catx__tile cursor-view" data-cursor="Shop" href="'+cUrl(c[2])+'"><img src="'+UN(c[1],900)+'" alt="'+c[0]+'" loading="lazy"><div><b>'+c[0]+'</b><span>'+n+' styles →</span></div></a>';}).join('');anim.tiles($('#cats'));}
+  drawCats('m');segs('cats',drawCats);
 
-  // look
-  var LOOK=[['carhartt-mens-montana-loose-fit-insulated-jacket-107082',33,48,'Black'],['true-religion-mens-buddha-logo-zip-hoodie',52,30,'Ruby Red & Black'],['levis-mens-501-original-fit-jeans-lookin-good-medium-wash',45,82,null],['reebok-unisex-adult-club-c-grounds-sneakers-collegiate-green-black-gum',62,95,null]];
-  var media=$('#look-media'),list=$('#look-list');var total=0;
+  // ---- new arrivals rail ----
+  function trendList(v){if(v==='sneakers')return P.filter(function(p){return p.c==='sneakers';}).slice(0,12);return P.filter(function(p){return p.g===v&&p.c!=='sneakers';}).sort(function(a,b){return b.new-a.new;}).slice(0,12);}
+  function drawTrend(v){var r=$('#rail-trend');r.innerHTML=trendList(v).map(function(p){return cardHtml(p);}).join('');r.scrollLeft=0;$('#trend-all').setAttribute('href',v==='sneakers'?cUrl('c=sneakers'):cUrl('c='+(v==='m'?'men':'women')+'&sort=new'));anim.reveal(r);r.dispatchEvent(new Event('scroll'));}
+  drawTrend('m');segs('trend',drawTrend);railNav($('#rail-trend'));
+
+  // ---- shop the look (pins only where the item is visible in the photo) ----
+  var LOOK=[['carhartt-mens-montana-loose-fit-insulated-jacket-107082',30,55,'Black'],['true-religion-mens-buddha-logo-zip-hoodie',50,36,null],['levis-mens-501-original-fit-jeans-lookin-good-medium-wash',44,90,null],['reebok-unisex-adult-club-c-grounds-sneakers-collegiate-green-black-gum',null,null,null]];
+  var media=$('#look-media'),list=$('#look-list'),total=0;
   LOOK.forEach(function(L,i){var p=byH[L[0]];if(!p)return;var c=L[3]&&colors(p).indexOf(L[3])>-1?L[3]:firstColor(p);L.c=c;total+=minPrice(p);
-    media.insertAdjacentHTML('beforeend','<button class="pin" style="left:'+L[1]+'%;top:'+Math.min(L[2],92)+'%" data-pin="'+i+'" aria-label="'+esc(p.t)+'">'+(i+1)+'</button>');
+    if(L[1]!=null)media.insertAdjacentHTML('beforeend','<button class="pin" style="left:'+L[1]+'%;top:'+L[2]+'%" data-pin="'+i+'" aria-label="'+esc(p.t)+'">'+(i+1)+'</button>');
     list.insertAdjacentHTML('beforeend','<li class="look__item" data-li="'+i+'"><span class="n">'+(i+1)+'</span><a class="im" href="'+pUrl(p)+'"><img src="'+img(colorImg(p,c),160)+'" alt="" loading="lazy"></a><p><span class="muted">'+esc(p.b)+'</span><b><a href="'+pUrl(p)+'">'+esc(p.t)+'</a></b></p><span class="price">'+money(minPrice(p))+'</span></li>');});
   $('#look-total').textContent=money(total);
   function focusPin(i){$$('.pin',media).forEach(function(b){b.classList.toggle('on',+b.dataset.pin===i);});$$('.look__item',list).forEach(function(li){li.classList.toggle('on',+li.dataset.li===i);});}
-  media.addEventListener('click',function(e){var b=e.target.closest('[data-pin]');if(b)focusPin(+b.dataset.pin);});
+  media.addEventListener('click',function(e){var b=e.target.closest('[data-pin]');if(b){focusPin(+b.dataset.pin);var li=$('[data-li="'+b.dataset.pin+'"]',list);if(li&&innerWidth<1025)li.scrollIntoView({behavior:'smooth',block:'center'});}});
   $$('.pin',media).forEach(function(b){b.addEventListener('mouseenter',function(){focusPin(+b.dataset.pin);});});
   $$('.look__item',list).forEach(function(li){li.addEventListener('mouseenter',function(){focusPin(+li.dataset.li);});});
   $('#look-add').addEventListener('click',function(){var n=0;LOOK.forEach(function(L){var p=byH[L[0]];if(!p)return;var s=sizesFor(p,L.c).filter(function(v){return v[5];});var pref=s.filter(function(v){return /^(M|Medium|32|32x32|32 x 32|10)$/i.test(v[2]);})[0]||s[Math.floor(s.length/2)];if(pref){addToCart(pref[0],1,{silent:true});n++;}});
-    toast(n+' items added. Check your sizes in the bag.',null,['View bag',openCart]);setTimeout(openCart,500);});
+    toast(n+' pieces added. Check your sizes in the bag.',null,['View bag',openCart]);setTimeout(openCart,500);});
 
-  // brand list
-  var BL=[['Carhartt','carhartt-mens-montana-loose-fit-insulated-jacket-107082'],['True Religion','true-religion-mens-buddha-logo-zip-hoodie'],['The North Face','the-north-face-womens-arctic-bomber-jacket'],['Levi’s','levis-mens-501-original-fit-jeans-lookin-good-medium-wash'],['Merrell','merrell-mens-moab-3-mid-waterproof-hiking-boots-leather-trekking-shoes'],['Hunter','hunter-womens-original-tall-gloss-rain-boots-w-t1000rgl'],['Sprayground','sprayground-sharkreations-2-backpack-b8699'],['Skechers','skechers-mens-arch-fit-glide-step-pro-hands-free-slip-in'],['Lacoste','lacoste-mens-l-12-12-classic-fit-short-sleeve-pique-polo-shirt'],['Steve Madden','steve-madden-womens-rocky-knee-high-boot']];
-  $('#brandlist').innerHTML=BL.map(function(b){var p=byH[b[1]];var n=count(function(x){return x.b===b[0];});return '<li><a href="'+cUrl('c=all&brand='+encodeURIComponent(b[0]))+'" data-img="'+(p?img(colorImg(p,firstColor(p)),400):'')+'"><b>'+esc(b[0])+'</b><span>'+n+' styles <svg class="i"><use href="#i-arrow-r"/></svg></span></a></li>';}).join('');
-  var fl=$('#brand-float'),fi=$('img',fl);
-  if(!isTouch){var fx=0,fy=0,tx=0,ty=0,raf;
-    $('#brandlist').addEventListener('mousemove',function(e){tx=e.clientX+140;ty=e.clientY;if(!raf)loop();});
-    function loop(){fx+=(tx-fx)*.18;fy+=(ty-fy)*.18;fl.style.left=fx+'px';fl.style.top=fy+'px';raf=Math.abs(tx-fx)+Math.abs(ty-fy)>.5?requestAnimationFrame(loop):0;}
-    $$('#brandlist a').forEach(function(a){a.addEventListener('mouseenter',function(e){fi.src=a.dataset.img;if(!fl.classList.contains('on')){fx=tx=e.clientX+140;fy=ty=e.clientY;}fl.classList.add('on');});a.addEventListener('mouseleave',function(){fl.classList.remove('on');});});}
+  // ---- worn in brooklyn (on-model, shoppable) ----
+  var WORN=['carhartt-mens-montana-loose-fit-insulated-jacket-107082','levis-womens-classic-bootcut-jeans-awe-dark-wash','the-north-face-mens-evolution-half-dome-hoodie','the-north-face-womens-arctic-bomber-jacket'];
+  $('#worn').innerHTML=WORN.map(function(hd){var p=byH[hd];if(!p)return '';return '<div class="wn rv"><a class="wn__img cursor-view" data-cursor="View" href="'+pUrl(p)+'"><img src="'+img(p.imgs[0],800)+'" alt="'+esc(p.b+' '+p.t)+' on model" loading="lazy"></a><button class="wn__bag" data-quick="'+p.h+'" aria-label="Quick add '+esc(p.t)+'"><svg class="i"><use href="#i-bag"/></svg></button><p><a href="'+pUrl(p)+'"><span>'+esc(p.b)+'</span><br>'+esc(p.t)+'</a><b>'+money(minPrice(p))+'</b></p></div>';}).join('');
 
-  // kicks rail
+  // ---- brand gallery ----
+  var BL=[['Carhartt','carhartt-mens-washed-duck-bartlett-active-jacket'],['True Religion','true-religion-mens-buddha-logo-zip-hoodie'],['The North Face','the-north-face-womens-arctic-bomber-jacket'],['Levi’s','levis-mens-501-original-fit-jeans-lookin-good-medium-wash'],['Merrell','merrell-mens-moab-3-mid-waterproof-hiking-boots-leather-trekking-shoes'],['Hunter','hunter-womens-original-tall-gloss-rain-boots-w-t1000rgl'],['Sprayground','sprayground-sharkreations-2-backpack-b8699'],['Skechers','skechers-mens-arch-fit-glide-step-pro-hands-free-slip-in'],['Lacoste','lacoste-mens-l-12-12-classic-fit-short-sleeve-pique-polo-shirt'],['Steve Madden','steve-madden-womens-rocky-knee-high-boot']];
+  $('#brand-track').innerHTML=BL.map(function(b,i){var p=byH[b[1]];var n=count(function(x){return x.b===b[0];});return '<a class="bcard" href="'+cUrl('c=all&brand='+encodeURIComponent(b[0]))+'"><div class="bcard__img"><span class="bcard__n">'+String(i+1).padStart(2,'0')+'</span>'+(p?'<img src="'+img(colorImg(p,firstColor(p)),600)+'" alt="" loading="lazy">':'')+'</div><b>'+esc(b[0])+'</b><span>'+n+' styles <svg class="i"><use href="#i-arrow-r"/></svg></span></a>';}).join('')+'<a class="bcard--all" href="'+cUrl('c=all')+'">All 30+<br><em>brands</em> →</a>';
+
+  // ---- footwear rail ----
   var kicks=P.filter(function(p){return p.c==='sneakers'||p.c==='boots';});kicks=kicks.filter(function(p,i){return i%2===0;}).concat(kicks.filter(function(p,i){return i%2===1;})).slice(0,12);
-  var kr=$('#rail-kicks');kr.innerHTML=kicks.map(function(p){return cardHtml(p);}).join('');
+  $('#rail-kicks').innerHTML=kicks.map(function(p){return cardHtml(p);}).join('');
 
-  // care
-  $('#care-cards').innerHTML=['gold-standard-premium-sneaker-protector-spray','gold-standard-premium-vault-sneaker-cleaner-kit','gold-standard-premium-shoe-cleaning-wipes-30-pack'].map(function(x){return byH[x]?cardHtml(byH[x]):'';}).join('');
+  // ---- Gold Standard ----
+  var gsp=byH['gold-standard-premium-sneaker-protector-spray'];if(gsp)$('#gs-hero').src=img(gsp.imgs[0],1000);
+  $('#care-cards').innerHTML=['gold-standard-premium-vault-sneaker-cleaner-kit','gold-standard-premium-shoe-cleaning-wipes-30-pack','gold-standard-natural-shoe-deodorizer-spray-6-oz-fresh-peppermint'].map(function(x){return byH[x]?cardHtml(byH[x]):'';}).join('');
 
-  // prices
-  var PR=[[50,'Under','Tees, hats, belts & more'],[100,'Under','Hoodies, jeans & sneakers'],[150,'Under','Jackets & boots'],[0,'Gift','Sneaker care sets']];
-  $('#prices').innerHTML=PR.map(function(x){var list=x[0]?P.filter(function(p){return minPrice(p)<x[0]&&minPrice(p)>=x[0]-60;}):P.filter(function(p){return p.c==='care';});var pics=list.filter(function(p,i){return i%4===0;}).slice(0,3);
-    return '<a class="pcard rv" href="'+(x[0]?cUrl('c=all&max='+x[0]):cUrl('c=care'))+'"><div><small>'+x[1]+'</small><b>'+(x[0]?'<sup>$</sup>'+x[0]:'Sets')+'</b></div><div class="stack">'+pics.map(function(p){return '<img src="'+img(p.imgs[0],240)+'" alt="" loading="lazy">';}).join('')+'</div><span>'+x[2]+' <svg class="i" style="width:18px;height:18px"><use href="#i-arrow-r"/></svg></span></a>';}).join('');
+  // ---- prices ----
+  var PR=[[50,'Under','Tees, hats, belts & more'],[100,'Under','Hoodies, jeans & sneakers'],[150,'Under','Jackets & boots'],[0,'Gifts','Sneaker care sets']];
+  $('#prices').innerHTML=PR.map(function(x){var list=x[0]?P.filter(function(p){return minPrice(p)<x[0]&&minPrice(p)>=x[0]-60&&p.c!=='care';}):P.filter(function(p){return p.c==='care';});var pics=list.filter(function(p,i){return i%3===0;}).slice(0,3);
+    return '<a class="pcard rv'+(x[0]?'':' pcard--gs')+'" href="'+(x[0]?cUrl('c=all&max='+x[0]):cUrl('c=care'))+'"><div><small>'+x[1]+'</small><b>'+(x[0]?'<sup>$</sup>'+x[0]:'<em>$25</em>')+'</b></div><div class="stack">'+pics.map(function(p){return '<img src="'+img(p.imgs[0],300)+'" alt="" loading="lazy">';}).join('')+'</div><span>'+x[2]+' <svg class="i" style="width:18px;height:18px"><use href="#i-arrow-r"/></svg></span></a>';}).join('');
 
-  // ugc
-  var U=['photo-1517841905240-472988babdf9','photo-1552374196-1ab2a1c593e8','photo-1516257984-b1b4d707412e','photo-1515886657613-9f3515b0c78f','photo-1622519407650-3df9883f76a5','photo-1529139574466-a303027c1d8b','photo-1485968579580-b6d095142e6e','photo-1556906781-9a412961c28c','photo-1520975954732-35dd22299614','photo-1506634572416-48cdfe530110'];
-  var tag=['@kay.bk','@marcusfits','@dre.nyc','@its.jaz','@tonyonfulton','@bklyn.bella','@cityflo','@kicks.on.rockaway','@l.mitchell','@joe.carhartt'];
-  var ug=U.map(function(u,i){return '<a href="https://www.instagram.com/imaxfashions/" target="_blank" rel="noopener"><img src="https://images.unsplash.com/'+u+'?w=500&q=65&auto=format&fit=crop" alt="Customer photo" loading="lazy"><span>'+tag[i]+'</span></a>';}).join('');
+  // ---- ugc (placeholder photos) ----
+  var U=['1517841905240-472988babdf9','1552374196-1ab2a1c593e8','1516257984-b1b4d707412e','1515886657613-9f3515b0c78f','1622519407650-3df9883f76a5','1529139574466-a303027c1d8b','1485968579580-b6d095142e6e','1523398002811-999ca8dec234','1520975954732-35dd22299614','1506634572416-48cdfe530110'];
+  var tag=['@kay.bk','@marcusfits','@dre.nyc','@its.jaz','@tonyonfulton','@bklyn.bella','@cityflo','@kicks.on.rockaway','@l.mitchell','@joe.wears'];
+  var ug=U.map(function(u,i){return '<a href="https://www.instagram.com/imaxfashions/" target="_blank" rel="noopener"><img src="'+UN(u,560)+'" alt="Customer photo" loading="lazy"><span>'+tag[i]+'</span></a>';}).join('');
   $('#ugc').innerHTML=ug+ug;
 
-  // newsletter
+  // ---- newsletter ----
   $('#news-form').addEventListener('submit',function(e){e.preventDefault();var v=$('#news-email').value.trim();var m=$('#news-msg');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){m.textContent='Please enter a valid email address.';m.classList.add('err');return;}m.classList.remove('err');m.textContent='You\'re in. Your 10% code is on its way to '+v+'.';$('#news-email').value='';});
 }
 function segs(name,fn,rail){var wrap=$('[data-seg="'+name+'"],[data-tabs="'+name+'"]');if(!wrap)return;wrap.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;$$('button',wrap).forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});fn(b.dataset.val);});}
@@ -485,7 +498,7 @@ function initCollection(){
   function drawApplied(){var a=[];['sub','brand','size','color','price'].forEach(function(k){st[k].forEach(function(v){var lab=k==='sub'?SUB[v]:k==='price'?PRICES.filter(function(r){return r[0]===v;})[0][1]:k==='size'?'Size '+v:v;a.push('<button data-rmf="'+k+'|'+esc(v)+'">'+esc(lab)+' <svg class="i" style="width:14px;height:14px"><use href="#i-x"/></svg></button>');});});
     $('#applied').innerHTML=a.length?a.join('')+'<button class="clear" data-clear>Clear all</button>':'';
     var n=a.length;var fc=$('#f-count');fc.hidden=!n;fc.textContent=n;}
-  function drawGrid(animate){var r=results();var grid=$('#grid');var show=r.slice(0,st.shown);
+  function drawGrid(animate){var r=results();var grid=$('#grid');var show=r.slice(0,(r.length>=6&&!q.q&&r.length>st.shown)?st.shown-1:st.shown);
     $('#res-count').innerHTML='<b>'+r.length+'</b> item'+(r.length===1?'':'s');
     $('#f-apply').textContent='Show '+r.length+' item'+(r.length===1?'':'s');
     var title=$('#coll-title');title.innerHTML=esc(title.dataset.t||title.textContent)+'<sup>'+r.length+'</sup>';
@@ -559,8 +572,8 @@ function initProduct(){
       '<div><svg class="i"><use href="#i-return"/></svg><div><b>Free 30-day returns &amp; exchanges</b><span>Wrong size? We email you a free label.</span></div></div>'+
       '<div><svg class="i"><use href="#i-store"/></svg><div><b>Pick up today in Brooklyn</b><span>1466 Rockaway Pkwy · usually ready in 2 hours</span></div></div>'+
       '<div><svg class="i"><use href="#i-shield"/></svg><div><b>100% authentic '+esc(p.b)+'</b><span>Sourced from the brand or its authorized distributors.</span></div></div></div>';
-    var d=p.d||'';var bullets=d.split(/(?<=[.!])\s+(?=[A-Z])/).filter(function(s){return s.length>12;}).slice(0,5);
-    html+='<div class="acc"><details open><summary>Details</summary><div class="acc__in">'+(bullets.length>1?'<ul>'+bullets.map(function(b){return '<li>'+esc(b)+'</li>';}).join('')+'</ul>':'<p style="margin:0">'+esc(d||'Authentic '+p.b+' '+p.t+'.')+'</p>')+'</div></details>'+
+    var d=p.d||'';var bullets=d.split(/(?<=[.!])\s+(?=[A-Z])/).filter(function(s){return s.length>12&&/[.!?)]$/.test(s.trim());}).slice(0,5);
+    html+='<div class="acc"><details open><summary>Details</summary><div class="acc__in">'+(bullets.length>1?'<ul>'+bullets.map(function(b){return '<li>'+esc(b)+'</li>';}).join('')+'</ul>':'<p style="margin:0">'+esc(d?(/[.!?)]$/.test(d.trim())?d:d.trim()+'…'):'Authentic '+p.b+' '+p.t+'.')+'</p>')+'</div></details>'+
       '<details><summary>Shipping &amp; returns</summary><div class="acc__in">Free standard U.S. shipping on orders over $50, shipped in 1–2 business days with tracking. Returns and exchanges are free within 30 days of delivery. Items must be unworn with tags.</div></details>'+
       '<details><summary>Authenticity guarantee</summary><div class="acc__in">I-Max Fashions has sold '+esc(p.b)+' from our Brooklyn store for years. Every item is sourced directly from the brand or its authorized distributors. If anything isn\'t right, we\'ll make it right.</div></details>'+
       (isShoe?'<details><summary>Care</summary><div class="acc__in">Treat new pairs with <a href="'+(protector?pUrl(protector):'#')+'" style="text-decoration:underline">Gold Standard Protector Spray</a> before first wear, and clean with a soft brush and Gold Standard cleaner.</div></details>':'')+'</div>';
@@ -631,38 +644,51 @@ var notes={
 $('#notes-toggle').addEventListener('click',function(){notes.set(!body.classList.contains('notes-on'));});
 
 /* ---------- animation layer (GSAP + Lenis, optional) ---------- */
-var anim={reveal:function(){},gallery:function(){}};
+function initCursor(){var c=$('#cursor');if(!c||isTouch)return;var x=0,y=0,tx=0,ty=0,raf=0;
+  function loop(){x+=(tx-x)*.2;y+=(ty-y)*.2;c.style.transform='translate('+x+'px,'+y+'px)';raf=Math.abs(tx-x)+Math.abs(ty-y)>.3?requestAnimationFrame(loop):0;}
+  document.addEventListener('mousemove',function(e){tx=e.clientX;ty=e.clientY;var t=e.target.closest('.cursor-view');var on=!!t&&!e.target.closest('button,.pin,.wn__bag');if(on){c.firstChild.textContent=t.dataset.cursor||'View';}if(on!==c.classList.contains('on')){c.classList.toggle('on',on);}if(!raf)raf=requestAnimationFrame(loop);},{passive:true});
+  document.addEventListener('mouseleave',function(){c.classList.remove('on');if(!raf)raf=requestAnimationFrame(loop);});}
+function initCount(){var els=$$('[data-count]');if(!els.length||!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;io.unobserve(en.target);var el=en.target,to=+el.dataset.count,t0=performance.now(),d=1600;
+  (function step(t){var k=Math.min(1,(t-t0)/d);k=1-Math.pow(1-k,4);el.textContent=Math.round(to*k).toLocaleString('en-US');if(k<1)requestAnimationFrame(step);})(t0);});},{threshold:.4});els.forEach(function(e){if(!reduce)io.observe(e);});}
 function initAnim(){
+  initCursor();initCount();
   var G=window.gsap,ST=window.ScrollTrigger;
   if(!G||!ST||reduce){document.documentElement.classList.remove('js-anim');return;}
   G.registerPlugin(ST);
-  if(window.Lenis&&!isTouch){lenis=new window.Lenis({lerp:.12,wheelMultiplier:1});lenis.on('scroll',ST.update);G.ticker.add(function(t){lenis.raf(t*1000);});G.ticker.lagSmoothing(0);
+  if(window.Lenis&&!isTouch){lenis=new window.Lenis({lerp:.1,wheelMultiplier:1});lenis.on('scroll',ST.update);G.ticker.add(function(t){lenis.raf(t*1000);});G.ticker.lagSmoothing(0);
     document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href').length>1){var t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();lenis.scrollTo(t,{offset:-80});}}});}
   document.documentElement.classList.add('js-anim');
   function reveal(scope){var els=$$('.rv',scope).filter(function(el){return !el.dataset.rv;});els.forEach(function(el){el.dataset.rv=1;});
-    ST.batch(els,{start:'top 92%',once:true,onEnter:function(b){G.to(b,{opacity:1,y:0,duration:.9,ease:'expo.out',stagger:.06,overwrite:true});}});
-    // already visible ones
-    els.forEach(function(el){var r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0&&r.left<innerWidth*1.5)G.to(el,{opacity:1,y:0,duration:.8,ease:'expo.out',delay:.05});});}
+    ST.batch(els,{start:'top 94%',once:true,onEnter:function(b){G.to(b,{opacity:1,y:0,duration:1,ease:'expo.out',stagger:.07,overwrite:true});}});
+    els.forEach(function(el){var r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)G.to(el,{opacity:1,y:0,duration:.9,ease:'expo.out',delay:.05});});}
   anim.reveal=reveal;
-  $$('.sec-head, .look__panel > *, .kicks__copy > *, .care__intro > *, .store__copy > *, .values li, .faq-grid > div > *, .news__inner > *, .coll-hero .wrap > *').forEach(function(el){el.classList.add('rv');});
+  // image tiles: clip-path wipe up + inner zoom-out
+  anim.tiles=function(scope){var t=$$('.catx__tile',scope);if(!t.length)return;G.fromTo(t,{clipPath:'inset(18% 0% 0% 0%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:1.3,ease:'expo.out',stagger:.08,scrollTrigger:{trigger:scope,start:'top 85%',once:true}});
+    G.fromTo($$('img',scope),{scale:1.25},{scale:1,duration:1.6,ease:'expo.out',stagger:.08,scrollTrigger:{trigger:scope,start:'top 85%',once:true},clearProps:'transform'});};
+  anim.tiles($('#cats')||document.createElement('div'));
+  $$('.sec-head, .look__panel > *, .gs__copy > *, .storex__card > *, .stats li, .faq-grid > div > *, .faq details, .news__inner > *, .brandx__intro > *, .coll-hero .wrap > *, .trust__list li').forEach(function(el){el.classList.add('rv');});
   reveal(document);
-  // hero
-  if($('.hero')){var tl=G.timeline({defaults:{ease:'expo.out'}});
-    tl.from('.hero__panel img',{scale:1.25,duration:2,stagger:.1})
-      .from('.hero__title .line > span',{yPercent:110,duration:1.2,stagger:.09},.15)
-      .from('.hero__eyebrow, .hero__sub, .hero__ctas, .hero__trust li, .hero__tag',{y:20,opacity:0,duration:.9,stagger:.06},.5);
-    G.to('.hero__media',{yPercent:12,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
-    G.to('.hero__content',{yPercent:-18,opacity:.2,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});}
-  // marquee with scroll velocity
-  var mt=$('#marquee');if(mt){var tw=G.to(mt,{xPercent:-50,ease:'none',duration:38,repeat:-1});var to;
-    ST.create({onUpdate:function(s){var v=G.utils.clamp(-6,6,s.getVelocity()/300);tw.timeScale(v>=0?1+v:Math.min(-1,v));clearTimeout(to);to=setTimeout(function(){G.to(tw,{timeScale:1,duration:.6});},120);}});}
+  // split serif headlines into lines-ish reveal
+  $$('.h2').forEach(function(h){if(h.closest('.hx')||h.classList.contains('rv'))return;G.from(h,{yPercent:30,opacity:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 92%',once:true}});});
+  // hero parallax
+  if($('.hx')){G.to('.hx__slides',{yPercent:14,ease:'none',scrollTrigger:{trigger:'.hx',start:'top top',end:'bottom top',scrub:true}});
+    G.to('.hx__cap',{yPercent:-30,opacity:0,ease:'none',scrollTrigger:{trigger:'.hx',start:'30% top',end:'bottom top',scrub:true}});}
+  // clip reveals on big campaign images
+  $$('.look__media, .kx__hero, .storex__media, .news__media, .gs__visual').forEach(function(m){G.fromTo(m,{clipPath:'inset(8% 6% 8% 6%)'},{clipPath:'inset(0% 0% 0% 0%)',ease:'none',scrollTrigger:{trigger:m,start:'top 95%',end:'top 35%',scrub:true}});});
   // parallax media
-  $$('.look__media > img, .kicks__media img, .store__media img').forEach(function(im){G.fromTo(im,{yPercent:-6,scale:1.14},{yPercent:6,scale:1.14,ease:'none',scrollTrigger:{trigger:im.parentNode,start:'top bottom',end:'bottom top',scrub:true}});});
+  $$('.look__media > img, .kx__hero > img, .storex__media img, .news__media img').forEach(function(im){G.fromTo(im,{yPercent:-7},{yPercent:7,ease:'none',scrollTrigger:{trigger:im.parentNode,start:'top bottom',end:'bottom top',scrub:true}});});
+  // worn grid: staggered vertical offsets
+  if($('#worn')&&innerWidth>760)$$('#worn .wn').forEach(function(w,i){G.fromTo(w,{y:i%2?90:20},{y:i%2?-30:-10,ease:'none',scrollTrigger:{trigger:'#worn',start:'top bottom',end:'bottom top',scrub:true}});});
+  // brand gallery: horizontal scroll pinned (desktop)
+  var bt=$('#brand-track');if(bt&&innerWidth>760){var dist=function(){return Math.max(0,bt.scrollWidth-innerWidth);};
+    G.to(bt,{x:function(){return -dist();},ease:'none',scrollTrigger:{trigger:'.brandx',start:'top top',end:function(){return '+='+dist();},scrub:.6,pin:true,invalidateOnRefresh:true,anticipatePin:1}});}
+  // gold standard badge rotates with scroll
+  var gb=$('.gs__badge');if(gb)G.to(gb,{rotate:220,ease:'none',scrollTrigger:{trigger:'.gs',start:'top bottom',end:'bottom top',scrub:true}});
   // big footer word
-  var fb=$('.foot__big');if(fb)G.from(fb,{yPercent:40,opacity:0,duration:1.4,ease:'expo.out',scrollTrigger:{trigger:fb,start:'top 95%'}});
-  // pdp gallery
-  anim.gallery=function(){G.from('#gal .gallery__item img',{opacity:0,scale:.96,duration:.7,stagger:.05,ease:'expo.out'});};
-  if($('#gal')){anim.gallery();G.from('#pdp-info > *',{y:18,opacity:0,duration:.8,stagger:.04,ease:'expo.out',delay:.1});}
+  var fb=$('.foot__big');if(fb)G.from(fb,{yPercent:50,opacity:0,duration:1.6,ease:'expo.out',scrollTrigger:{trigger:fb,start:'top 98%'}});
+  // pdp
+  anim.gallery=function(){G.from('#gal .gallery__item img',{opacity:0,scale:.96,duration:.8,stagger:.05,ease:'expo.out'});};
+  if($('#gal')){anim.gallery();G.from('#pdp-info > *',{y:18,opacity:0,duration:.9,stagger:.04,ease:'expo.out',delay:.1});}
   window.addEventListener('load',function(){ST.refresh();});
 }
 
