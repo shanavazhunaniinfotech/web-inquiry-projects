@@ -1,0 +1,202 @@
+/* VTH Website v1 – G1 Live AI chat (GLOBAL-FEATURES.md; Neil 15 Dec 6:36pm + 6:41pm). Prototype mock: nothing leaves the browser.
+   - Launcher bottom-right on every page; panel 380x560 (full-screen sheet under 600px).
+   - Mock AI answers from a small VTH answer list; unanswered or "Talk to a person" -> handover (name + email asked in chat).
+   - Saved in localStorage (survives page changes). Handed-over chats are shared with /admin/ (Live chats) through the
+     same storage, and team replies written there appear here.
+   - window.VTHChat.open(); [data-chat] elements and Contact us / Get in touch / Help / Support links open it. */
+(function () {
+  if (window.VTHChat) return;
+  var d = document, LS = window.localStorage, KEY = 'vthChat', ADMIN = 'vthAdminChats';
+  var PROJECT = 'VTH';
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var CONTACT_TEXT = /^(contact us|get in touch|ask our team|let us know|help|support)$/i;
+  var TOPICS = ['Find a course', 'Booking & venues', 'Pricing & funding', 'Certificates'];
+  var PRIORITY = /safeguard|abuse|neglect|self[- ]?harm|suicid|danger|urgent|emergency|at risk|allegation/i;
+  // small per-project answer list (mock AI)
+  var ANSWERS = [
+    { k: /find a course|course|subject|catalogue|training/i, a: 'We have 3000+ courses across 9 care and education sectors, online, live virtual or at your venue. Browse them on Access Training: <a href="{base}training/">Find my training</a>. Tell me your sector and I can point you to the right list.' },
+    { k: /booking|venue|face|session|book/i, a: 'You can book face-to-face training at your venue, live over Zoom, or in an open session. Fixed prices and you pay 30 days after delivery. Start here: <a href="{base}face-to-face/#book">Book a session</a>.' },
+    { k: /pric|cost|fund|pay|invoice|budget/i, a: 'Plans start with free courses and go up to full bundles for teams. See prices by sector on <a href="{base}pricing/">Pricing</a>. We also beat any like-for-like price by 5%.' },
+    { k: /certificate|certif|verify|cpd/i, a: 'Certificates are issued as soon as a course is passed, and every one can be checked on <a href="{base}verify/">Verify a certificate</a>. All courses are CPD accredited.' },
+    { k: /log ?in|password|username|account/i, a: 'You can sign in on <a href="{base}login/">Log in</a>. Forgotten details? Use <a href="{base}forgot-username/">Forgot username</a> or reset your password from the login page.' },
+    { k: /free|trial|sign ?up/i, a: 'Yes, there are free courses, and signing up is free: <a href="{base}signup/">Sign up free</a>.' },
+    { k: /hours|open|phone|call|address|where/i, a: 'Our team is in Manchester (125 Deansgate) and works Monday to Friday, 9am to 5pm. I can pass you to a person here at any time.' }
+  ];
+  var base = (function () { var s = d.querySelector('script[src$="chat.js"]'); return s ? s.getAttribute('src').replace(/chat\.js$/, '') : ''; })();
+
+  function ukOpen() {
+    try {
+      var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: 'numeric', hour12: false }).formatToParts(new Date());
+      var wd = '', h = 0; p.forEach(function (x) { if (x.type === 'weekday') wd = x.value; if (x.type === 'hour') h = +x.value; });
+      var hrs = settings();
+      return hrs.days.indexOf(wd) > -1 && h >= hrs.from && h < hrs.to;
+    } catch (e) { return true; }
+  }
+  function settings() {
+    try { var s = JSON.parse(LS.getItem('vthAdminSettings') || 'null'); if (s) return s; } catch (e) {}
+    return { days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], from: 9, to: 17, topics: TOPICS };
+  }
+  function load() { try { return JSON.parse(LS.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function save() { try { LS.setItem(KEY, JSON.stringify(st)); } catch (e) {} syncAdmin(); }
+  function now() { return new Date().toISOString(); }
+  var st = load() || { id: 'C' + Date.now().toString(36).toUpperCase(), msgs: [], step: 'ai', name: '', email: '', topic: '', priority: false, handed: false };
+
+  // share a handed-over chat with /admin/ (G2)
+  function syncAdmin() {
+    if (!st.handed) return;
+    var all; try { all = JSON.parse(LS.getItem(ADMIN) || '[]'); } catch (e) { all = []; }
+    var c = all.filter(function (x) { return x.id === st.id; })[0];
+    if (!c) { c = { id: st.id, status: 'New', assignee: '', created: now(), source: 'Website chat' }; all.unshift(c); }
+    c.name = st.name || 'Visitor'; c.email = st.email; c.topic = st.topic || 'General'; c.priority = st.priority; c.updated = now();
+    c.msgs = st.msgs.filter(function (m) { return !m.chips; });
+    LS.setItem(ADMIN, JSON.stringify(all));
+  }
+  // team replies written in /admin/ come back here
+  function pullReplies() {
+    var all; try { all = JSON.parse(LS.getItem(ADMIN) || '[]'); } catch (e) { return; }
+    var c = all.filter(function (x) { return x.id === st.id; })[0]; if (!c || !c.msgs) return;
+    var have = st.msgs.filter(function (m) { return m.who === 'team'; }).length;
+    var team = c.msgs.filter(function (m) { return m.who === 'team'; });
+    if (team.length > have) { team.slice(have).forEach(function (m) { st.msgs.push(m); }); try { LS.setItem(KEY, JSON.stringify(st)); } catch (e) {} render(); if (box && box.hidden) fab.classList.add('has-new'); }
+  }
+
+  var ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z" fill="currentColor"/></svg>';
+  var fab = d.createElement('button');
+  fab.type = 'button'; fab.className = 'vchat__fab'; fab.setAttribute('aria-label', 'Open chat'); fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-controls', 'vchat');
+  fab.innerHTML = ICO + '<i class="vchat__dot" aria-hidden="true"></i>';
+
+  var box = d.createElement('section');
+  box.className = 'vchat'; box.id = 'vchat'; box.hidden = true;
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', PROJECT + ' Assistant chat');
+  box.innerHTML =
+    '<header class="vchat__head"><span class="vchat__av" aria-hidden="true">' + PROJECT + '</span><div><b>' + PROJECT + ' Assistant</b><small class="vchat__status">AI assistant · a person can join</small></div>' +
+    '<button type="button" class="vchat__hb vchat__min" aria-label="Minimise chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>' +
+    '<button type="button" class="vchat__hb vchat__x" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></header>' +
+    '<div class="vchat__log" role="log" aria-live="polite"></div>' +
+    '<form class="vchat__form" novalidate><label class="sr-only" for="vchatIn">Message</label>' +
+    '<textarea id="vchatIn" class="vchat__in" rows="1" placeholder="Type your message…"></textarea>' +
+    '<button type="submit" class="vchat__send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 20 4l-6.5 17-2.4-7.1z" fill="currentColor"/></svg></button></form>' +
+    '<p class="vchat__fine">Preview chat · AI answers are examples</p>';
+  var log, inp, opener = null, mounted = false;
+
+  function bubble(m) {
+    if (m.chips) return '<div class="vchat__chips">' + m.chips.map(function (t) { return '<button type="button" class="vchat__chip' + (t === 'Talk to a person' ? ' vchat__chip--human' : '') + '" data-topic="' + esc(t) + '"' + (m.used ? ' disabled' : '') + '>' + esc(t) + '</button>'; }).join('') + '</div>';
+    var who = m.who === 'me' ? 'is-me' : m.who === 'team' ? 'is-team' : m.who === 'sys' ? 'is-sys' : '';
+    var lab = m.who === 'team' ? '<small class="vchat__by">' + esc(m.by || 'VTH team') + '</small>' : '';
+    return '<div class="vchat__msg ' + who + '">' + lab + (m.html ? m.text : esc(m.text).replace(/\n/g, '<br>')) + '</div>';
+  }
+  function render() {
+    if (!log) return;
+    log.innerHTML = (st.priority ? '<p class="vchat__prio">Priority · our safeguarding lead is notified first</p>' : '') + st.msgs.map(bubble).join('');
+    log.scrollTop = log.scrollHeight;
+  }
+  function push(m) { m.t = now(); st.msgs.push(m); save(); render(); }
+  function typing(cb, ms) {
+    var t = d.createElement('div'); t.className = 'vchat__msg vchat__typing'; t.innerHTML = '<i></i><i></i><i></i>'; t.setAttribute('aria-hidden', 'true');
+    log.appendChild(t); log.scrollTop = log.scrollHeight;
+    setTimeout(function () { t.remove(); cb(); }, ms || 800);
+  }
+  function ai(text, html) { typing(function () { push({ who: 'ai', text: text, html: !!html }); }); }
+
+  function greet() {
+    if (st.msgs.length) return;
+    push({ who: 'ai', text: 'Hi! I’m the ' + PROJECT + ' assistant. How can I help?' });
+    push({ chips: (settings().topics || TOPICS).slice(0, 4).concat('Talk to a person') });
+  }
+  function useChips() { st.msgs.forEach(function (m) { if (m.chips) m.used = true; }); }
+  function handover(reason) {
+    if (st.step !== 'ai') return;
+    st.handed = true; useChips();
+    var go = function () {
+      if (st.name && st.email) return connected();
+      st.step = 'name'; save();
+      ai((reason || 'I’ll pass this to the team.') + ' Before I do, what’s your name?');
+      setPh('Your name');
+    };
+    go();
+  }
+  function connected() {
+    st.step = 'human'; save();
+    var first = st.name.split(' ')[0];
+    ai(ukOpen() ? 'Thanks, ' + first + '. A member of the team will reply here.' : 'Thanks, ' + first + '. We’re offline now; we’ll reply by email and here.');
+    setPh('Add more detail for the team…');
+  }
+  function answer(q) {
+    if (PRIORITY.test(q) && !st.priority) { st.priority = true; save(); }
+    if (/talk to a (person|human)|real person|speak to|agent/i.test(q)) return handover('Of course.');
+    if (st.priority) return handover('This sounds important, so I’ll pass it straight to our team.');
+    var hit = ANSWERS.filter(function (x) { return x.k.test(q); })[0];
+    if (!hit) return handover('I’m not sure about that one. I’ll pass this to the team.');
+    ai(hit.a.replace(/\{base\}/g, base), true);
+  }
+  function pick(t) {
+    useChips(); push({ who: 'me', text: t });
+    if (t === 'Talk to a person') { st.topic = st.topic || 'Talk to a person'; return handover('Of course.'); }
+    st.topic = t; save(); answer(t);
+  }
+  function send(v) {
+    if (!v) { inp.focus(); return; }
+    push({ who: 'me', text: v });
+    if (st.step === 'name') { st.name = v; st.step = 'email'; save(); ai('Nice to meet you, ' + v.split(' ')[0] + '. And your email, so we can reply if you leave the page?'); setPh('you@example.com'); return; }
+    if (st.step === 'email') {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { ai('That email doesn’t look quite right. Could you check it?'); return; }
+      st.email = v; save(); return connected();
+    }
+    if (st.step === 'human') { if (PRIORITY.test(v) && !st.priority) { st.priority = true; save(); render(); } return; }
+    if (!st.topic) { st.topic = 'General'; }
+    answer(v);
+  }
+  function setPh(p) { if (inp) inp.placeholder = p; }
+
+  function lock(on) { d.documentElement.classList.toggle('vchat-lock', on && window.matchMedia('(max-width:599px)').matches); }
+  function open() {
+    mount();
+    opener = fab;
+    box.hidden = false; fab.setAttribute('aria-expanded', 'true'); fab.setAttribute('aria-label', 'Close chat'); fab.classList.add('is-open'); fab.classList.remove('has-new');
+    lock(true); greet(); render();
+    if (st.step === 'name') setPh('Your name'); else if (st.step === 'email') setPh('you@example.com'); else if (st.step === 'human') setPh('Add more detail for the team…');
+    setTimeout(function () { inp.focus(); }, 30);
+  }
+  function close() {
+    if (!box || box.hidden) return;
+    box.hidden = true; fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-label', 'Open chat'); fab.classList.remove('is-open'); lock(false);
+    (opener || fab).focus({ preventScroll: true });
+  }
+  function mount() {
+    if (mounted) return; mounted = true;
+    d.body.appendChild(box); d.body.appendChild(fab);
+    log = box.querySelector('.vchat__log'); inp = box.querySelector('.vchat__in');
+    box.querySelector('.vchat__form').addEventListener('submit', function (e) { e.preventDefault(); var v = inp.value.trim(); inp.value = ''; inp.style.height = ''; send(v); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); box.querySelector('.vchat__form').requestSubmit(); } });
+    inp.addEventListener('input', function () { inp.style.height = ''; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px'; });
+    box.querySelector('.vchat__x').addEventListener('click', close);
+    box.querySelector('.vchat__min').addEventListener('click', close);
+    log.addEventListener('click', function (e) { var b = e.target.closest('[data-topic]'); if (b && !b.disabled) pick(b.getAttribute('data-topic')); });
+    fab.addEventListener('click', function () { if (box.hidden) open(); else close(); });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) close(); });
+    window.addEventListener('storage', function (e) { if (e.key === ADMIN) pullReplies(); if (e.key === KEY) { st = load() || st; render(); } });
+    pullReplies();
+    var live = d.getElementById('chatLive');
+    if (live && !ukOpen()) { live.classList.add('is-off'); live.textContent = 'Offline now · we’ll reply by email and in the chat'; }
+  }
+
+  // contact links open the chat instead of a form page
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-chat], a[href]'); if (!a || a.closest('.vchat')) return;
+    if (!a.hasAttribute('data-chat')) {
+      var href = a.getAttribute('href') || '';
+      var txt = (a.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!CONTACT_TEXT.test(txt) || /^(mailto|tel):/.test(href)) return;
+      if (/^(contact us|get in touch|ask our team|let us know)$/i.test(txt) && !/(^|\/)contact\/?(#.*)?$/.test(href)) return;
+    }
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    var burger = d.querySelector('#menu.is-open') && d.querySelector('[aria-controls="menu"][aria-expanded="true"], .nav [aria-label="Close menu"]'); if (burger) burger.click();
+    open();
+    opener = a;
+  });
+
+  window.VTHChat = { open: open, close: close };
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mount); else mount();
+  if (/[?&]chat=1\b/.test(location.search)) setTimeout(open, 400);
+})();
