@@ -30,7 +30,7 @@
     support: BASE.concat(['brands', 'creators', 'campaigns', 'content', 'disputes']),
     moderator: BASE.concat(['brands', 'creators', 'verification', 'campaigns', 'content']),
     finance: BASE.concat(['brands', 'creators', 'payments', 'disputes', 'reports']),
-    verification: BASE.concat(['creators', 'verification']),
+    verification: BASE.concat(['brands', 'creators', 'verification']),
   };
   // actions: accounts (suspend, edit), moderate (campaigns, content), verify, money (refund, retry), disputes, admin (team, prompts, settings)
   const PERMS = {
@@ -350,9 +350,10 @@
   // saved changes from earlier visits: kind:id → fields
   const STATE = LS.get('st-adm-state', {});
   const hydrate = (kind, arr) => arr.forEach(r => { const s = STATE[kind + ':' + r.id]; if (s) Object.assign(r, s); });
-  const save = (kind, r, patch) => { Object.assign(r, patch); STATE[kind + ':' + r.id] = Object.assign(STATE[kind + ':' + r.id] || {}, patch); LS.set('st-adm-state', STATE); };
+  const save = (kind, r, patch) => { Object.assign(r, patch); STATE[kind + ':' + r.id] = Object.assign(STATE[kind + ':' + r.id] || {}, patch); LS.set('st-adm-state', STATE); if (window.__stNav) setTimeout(window.__stNav, 0); };
   [['brand', BRANDS], ['creator', CREATORS], ['verif', VERIF], ['camp', CAMPS], ['content', CONTENT], ['dispute', DISPUTES], ['payout', PAYOUTS], ['ticket', TICKETS], ['mail', MAILS], ['chat', CHATS], ['alert', ALERTS], ['team', TEAM]].forEach(a => hydrate(a[0], a[1]));
   REFUNDS.unshift(...LS.get('st-adm-refunds', []));
+  PAYOUTS.unshift(...LS.get('st-adm-dpay', []));
 
   /* ================= Pop-out (modal) ================= */
   let MB = null;
@@ -435,6 +436,7 @@
       o, el, rows: o.rows, apply,
       refresh(r) { const tr = $(`tr[data-id="${CSS.escape(r.id)}"]`, tb); if (tr) tr.innerHTML = rowHtml(r); apply(); },
       add(r) { o.rows.unshift(r); tb.insertBefore(mk(r), tb.firstChild); apply(); },
+      insertAt(r, i) { o.rows.splice(i, 0, r); tb.insertBefore(mk(r), tb.children[i] || null); apply(); },
       remove(r) { const i = o.rows.indexOf(r); if (i > -1) o.rows.splice(i, 1); const tr = $(`tr[data-id="${CSS.escape(r.id)}"]`, tb); if (tr) tr.remove(); apply(); },
       setBox(i) { const b = $(`[data-box="${i}"]`, el); if (b) b.click(); },
     };
@@ -464,14 +466,15 @@
     const hr = new Date().getHours(), g = hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening';
     const date = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     const oT = TICKETS.filter(openT), oD = DISPUTES.filter(dispOpen), oV = VERIF.filter(verifOpen), rC = CAMPS.filter(c => c.st === 'Pending review' || c.st === 'Flagged'), fP = PAYOUTS.filter(p => p.st === 'Failed');
-    const stat = (href, ic, cls, l, v, foot) => `<a class="stat" href="${href}"><div class="stat-ic ${cls}"><i class="ph-duotone ph-${ic}"></i></div><div><div class="stat-label">${l}</div><div class="stat-val">${v}</div><div class="stat-foot">${foot}</div></div></a>`;
+    const canGo = href => PAGES[AS].includes(href.split('/')[1]);
+    const stat = (href, ic, cls, l, v, foot) => !canGo(href) ? '' : `<a class="stat" href="${href}"><div class="stat-ic ${cls}"><i class="ph-duotone ph-${ic}"></i></div><div><div class="stat-label">${l}</div><div class="stat-val">${v}</div><div class="stat-foot">${foot}</div></div></a>`;
     const w = (ic, t, href, items) => `<div class="card adm-w"><div class="card-head"><h2><i class="ph-duotone ph-${ic}"></i>${t}</h2><a class="link" href="${href}">View all <i class="ph-bold ph-arrow-right"></i></a></div><div class="list">${items}</div></div>`;
     const al = ALERTS.filter(a => a.st === 'Open').slice(0, 5).map(a => `<a class="li" href="../alerts/?open=${a.id}"><span class="adm-dot ${a.sev === 'High' ? 'high' : a.sev === 'Medium' ? 'med' : 'low'}"></span><div class="li-main"><b>${esc(a.t)}</b><small>${a.type} · ${a.as ? tm(a.as).s : 'Unassigned'}</small></div><time>${a.at.split(',')[0]}</time></a>`).join('');
     const tk = oT.slice().sort((a, b) => (b.late - a.late) || (a.pri === 'High' ? -1 : 1)).slice(0, 5).map(t => `<a class="li" href="../tickets/?open=${t.id}"><div class="li-ic"><i class="ph-duotone ph-lifebuoy"></i></div><div class="li-main"><b>${esc(t.t)}</b><small>${t.id} · ${esc(fromName(t.from))} · ${t.pri}</small></div>${t.late ? '<span class="badge b-red">Overdue</span>' : badge(t.st)}</a>`).join('');
     const ms = MAILS.filter(m => m.folder === 'inbox' && m.state !== 'done').slice(0, 5).map(m => `<a class="li" href="../messages/?open=${m.id}"><div class="li-ic"><i class="ph-duotone ph-envelope-simple"></i></div><div class="li-main"><b>${esc(m.subj)}</b><small>${esc(m.from)}</small></div><span class="badge ${m.state === 'new' ? 'b-pink' : m.state === 'needs' ? 'b-amber' : 'b-blue'}">${m.state === 'new' ? 'New' : m.state === 'needs' ? 'Reply needed' : 'Pending reply'}</span></a>`).join('');
-    const lc = CHATS.filter(c => c.status === 'New' || (c.priority && chatOpen(c))).slice(0, 5).map(c => `<a class="li" href="../messages/?view=chats&open=${c.id}"><div class="li-ic"><i class="ph-duotone ph-chats-circle"></i></div><div class="li-main"><b>${esc(c.name)} · ${esc(c.topic)}</b><small>Live chat · ${esc(c.who)} · ${esc(c.date)} ${esc(c.started)}</small></div>${c.priority ? '<span class="badge b-red">Priority</span>' : '<span class="badge b-pink">New</span>'}</a>`).join('') || '<p class="small muted">No live chats waiting.</p>';
+    const lc = CHATS.filter(c => c.status === 'New' || (c.priority && chatOpen(c))).sort((a, b) => !!b.priority - !!a.priority).slice(0, 5).map(c => `<a class="li" href="../messages/?view=chats&open=${c.id}"><div class="li-ic"><i class="ph-duotone ph-chats-circle"></i></div><div class="li-main"><b>${esc(c.name)} · ${esc(c.topic)}</b><small>Live chat · ${esc(c.who)} · ${esc(c.date)} ${esc(c.started)}</small></div>${c.priority ? '<span class="badge b-red">Priority</span>' : '<span class="badge b-pink">New</span>'}</a>`).join('') || '<p class="small muted">No live chats waiting.</p>';
     return head('Admin portal', `Good ${g}, <span class="pk">Hannah</span>`, `Here's what needs the team today, ${date}.`,
-      `<a class="btn btn-ghost" href="../reports/"><i class="ph-bold ph-chart-bar"></i>Reports</a><a class="btn btn-primary" href="../verification/"><i class="ph-bold ph-seal-check"></i>Verification queue</a>`)
+      (canGo('../reports/') ? `<a class="btn btn-ghost" href="../reports/"><i class="ph-bold ph-chart-bar"></i>Reports</a>` : '') + (canGo('../verification/') ? `<a class="btn btn-primary" href="../verification/"><i class="ph-bold ph-seal-check"></i>Verification queue</a>` : ''))
       + `<section class="grid g-3">
         ${stat('../reports/', 'user-plus', '', 'New sign-ups this week', 48, '<span class="delta"><i class="ph-bold ph-arrow-up"></i>12%</span> 31 creators, 17 brands')}
         ${stat('../verification/', 'seal-check', 'purple', 'Waiting for verification', oV.length, oV.filter(v => v.st === 'New').length + ' new today')}
@@ -514,7 +517,7 @@
     const tabs = [['details', 'Details'], ['campaigns', 'Campaigns'], ['connections', 'Connections'], ['guidelines', 'Guidelines'], ['payments', 'Payments'], ['messages', 'Messages'], ['team', 'Team']];
     return `<div class="crumbs"><a href="../brands/"><i class="ph-bold ph-arrow-left"></i>Brands</a><span>/ ${esc(b.n)}</span></div>
       <section class="card"><div class="adm-hero">${blogo(b, 88)}<div><h1>${esc(b.n)}</h1><div class="meta"><span><i class="ph-bold ph-storefront"></i>${esc(b.ind)}</span><span><i class="ph-bold ph-map-pin"></i>${esc(b.city)}</span><span><i class="ph-bold ph-calendar"></i>Joined ${b.joined}</span><span><i class="ph-bold ph-crown"></i>${b.plan} plan</span></div>
-        <div class="row wrap mt-8" id="bp-badges">${badge(b.st)}<span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Email verified</span><span class="badge ${b.st === 'Pending review' ? 'b-amber' : 'b-green'} no-dot">${b.st === 'Pending review' ? 'Business check needed' : 'Business checked'}</span></div></div>
+        <div class="row wrap mt-8" id="bp-badges">${badge(b.st)}<span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Email verified</span><span class="badge ${b.st === 'Pending review' ? 'b-amber' : 'b-green'} no-dot">${b.st === 'Pending review' ? 'Business check needed' : 'Business checked'}</span></div>${b.st === 'Suspended' ? `<p class="adm-why"><i class="ph-bold ph-pause-circle"></i><span><b>Suspended:</b> ${esc(b.why || 'Campaign broke our health claims rules twice')}</span></p>` : ''}</div>
         <div class="actions"><button class="btn btn-ghost" data-bp="msg"><i class="ph-bold ph-envelope-simple"></i>Message</button>${b.st === 'Pending review' ? '<button class="btn btn-primary" data-bp="approve" data-perm="accounts"><i class="ph-bold ph-check"></i>Approve brand</button>' : ''}<button class="btn ${b.st === 'Suspended' ? 'btn-primary' : 'btn-ghost'}" data-bp="suspend" data-perm="accounts"><i class="ph-bold ph-${b.st === 'Suspended' ? 'play' : 'pause'}"></i>${b.st === 'Suspended' ? 'Reactivate' : 'Suspend'}</button></div></div></section>
       <section class="grid g-4">
         <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-megaphone"></i></div><div><div class="stat-label">Campaigns</div><div class="stat-val">${CAMPS.filter(c => c.bid === b.id).length}</div></div></div>
@@ -560,9 +563,9 @@
       if (a.dataset.bp === 'msg') return compose(b.contact + ' · ' + b.n);
       if (a.dataset.bp === 'approve') { save('brand', b, { st: 'Active' }); log('Approved brand', b.n, 'Accounts'); toast(b.n + ' approved'); setTimeout(() => location.reload(), 900); }
       if (a.dataset.bp === 'suspend') {
-        if (b.st === 'Suspended') { save('brand', b, { st: 'Active' }); log('Reactivated brand', b.n, 'Accounts'); toast(b.n + ' reactivated'); setTimeout(() => location.reload(), 900); return; }
+        if (b.st === 'Suspended') { save('brand', b, { st: 'Active', why: '' }); log('Reactivated brand', b.n, 'Accounts'); toast(b.n + ' reactivated'); setTimeout(() => location.reload(), 900); return; }
         modal({ title: 'Suspend ' + esc(b.n) + '?', sub: 'Their live campaigns are paused and creators are told. Payouts already due still go out.', body: field('Reason (sent to the brand)', '<textarea class="textarea" id="sus-why" placeholder="e.g. Campaign broke our health claims rules twice"></textarea>') + '<p class="adm-err" id="sus-err"></p>',
-          foot: [{ l: 'Cancel', c: 'btn-ghost' }, { l: 'Suspend brand', c: 'btn-danger', i: 'pause', fn: m => { const w = $('#sus-why', m).value.trim(); if (w.length < 5) { $('#sus-err', m).textContent = 'Add a reason so the brand knows why.'; return false; } save('brand', b, { st: 'Suspended' }); log('Suspended brand', b.n, 'Accounts'); toast(b.n + ' suspended'); setTimeout(() => location.reload(), 900); } }] });
+          foot: [{ l: 'Cancel', c: 'btn-ghost' }, { l: 'Suspend brand', c: 'btn-danger', i: 'pause', fn: m => { const w = $('#sus-why', m).value.trim(); if (w.length < 5) { $('#sus-err', m).textContent = 'Add a reason so the brand knows why.'; return false; } save('brand', b, { st: 'Suspended', why: w }); log('Suspended brand', b.n + ' · ' + w, 'Accounts'); toast(b.n + ' suspended'); setTimeout(() => location.reload(), 900); } }] });
       }
     });
   };
@@ -588,7 +591,7 @@
     const svc = (c.id === 'c1' ? LS.get('st-services', []) : []).concat(['Recipe development', 'Café takeovers', 'Product demos', 'Event hosting', 'Tasting nights', 'Copywriting', 'Menu photography']).filter((v, i, a) => a.indexOf(v) === i);
     return `<div class="crumbs"><a href="../creators/"><i class="ph-bold ph-arrow-left"></i>Creators</a><span>/ ${esc(c.n)}</span></div>
       <section class="card"><div class="adm-hero">${cav(c, 'av-xl')}<div><h1>${esc(c.n)}</h1><div class="meta"><span><i class="ph-bold ph-map-pin"></i>${esc(c.city)}</span><span><i class="ph-bold ph-sparkle"></i>${esc(c.niche)}</span><span><i class="ph-bold ph-users"></i>${k(c.fol)} followers</span><span><i class="ph-bold ph-calendar"></i>Joined ${c.joined}</span></div>
-        <div class="row wrap mt-8">${badge(c.st)}<span class="badge ${VB[c.ver]}">${c.ver}</span><span class="badge ${minor ? 'b-red' : 'b-green'} no-dot"><i class="ph-bold ph-${minor ? 'warning' : 'check'}"></i>${minor ? 'Age 18+ not confirmed' : 'Age 18+ confirmed'}</span></div></div>
+        <div class="row wrap mt-8">${badge(c.st)}<span class="badge ${VB[c.ver]}">${c.ver}</span><span class="badge ${minor ? 'b-red' : 'b-green'} no-dot"><i class="ph-bold ph-${minor ? 'warning' : 'check'}"></i>${minor ? 'Age 18+ not confirmed' : 'Age 18+ confirmed'}</span></div>${c.st === 'Suspended' ? `<p class="adm-why"><i class="ph-bold ph-pause-circle"></i><span><b>Suspended:</b> ${esc(c.why || 'Posted without the #ad label after two warnings')}</span></p>` : ''}</div>
         <div class="actions"><button class="btn btn-ghost" data-cp="msg"><i class="ph-bold ph-envelope-simple"></i>Message</button><button class="btn btn-ghost" data-cp="suspend" data-perm="accounts"><i class="ph-bold ph-${c.st === 'Suspended' ? 'play' : 'pause'}"></i>${c.st === 'Suspended' ? 'Reactivate' : 'Suspend'}</button></div></div></section>
       <div class="grid g-main">
         <div class="stack" style="gap:20px">
@@ -635,8 +638,12 @@
       const a = e.target.closest('[data-cp]'); if (!a) return;
       const k2 = a.dataset.cp;
       if (k2 === 'msg') return compose(c.n);
-      if (k2 === 'suspend') { const s = c.st === 'Suspended' ? 'Active' : 'Suspended'; save('creator', c, { st: s }); log(s === 'Active' ? 'Reactivated creator' : 'Suspended creator', c.n, 'Accounts'); toast(c.n + (s === 'Active' ? ' reactivated' : ' suspended. Their applications are paused')); setTimeout(() => location.reload(), 900); }
-      if (k2 === 'approve') { save('creator', c, { ver: 'Verified' }); log('Verified creator', c.n, 'Verification'); toast(c.n + ' verified'); setTimeout(() => location.reload(), 900); }
+      if (k2 === 'suspend') {
+        if (c.st === 'Suspended') { save('creator', c, { st: 'Active', why: '' }); log('Reactivated creator', c.n, 'Accounts'); toast(c.n + ' reactivated'); setTimeout(() => location.reload(), 900); return; }
+        modal({ title: 'Suspend ' + esc(c.n) + '?', sub: 'Their applications are paused and brands they work with are told. Payouts already due still go out.', body: field('Reason (sent to the creator)', '<textarea class="textarea" id="sus-why" placeholder="e.g. Posted without the #ad label after two warnings"></textarea>') + '<p class="adm-err" id="sus-err"></p>',
+          foot: [{ l: 'Cancel', c: 'btn-ghost' }, { l: 'Suspend creator', c: 'btn-danger', i: 'pause', fn: m => { const w = $('#sus-why', m).value.trim(); if (w.length < 5) { $('#sus-err', m).textContent = 'Add a reason so the creator knows why.'; return false; } save('creator', c, { st: 'Suspended', why: w }); log('Suspended creator', c.n + ' · ' + w, 'Accounts'); toast(c.n + ' suspended. Their applications are paused'); setTimeout(() => location.reload(), 900); } }] });
+      }
+      if (k2 === 'approve') { save('creator', c, { ver: 'Verified', st: c.st === 'Under review' ? 'Active' : c.st }); log('Verified creator', c.n, 'Verification'); toast(c.n + ' verified'); setTimeout(() => location.reload(), 900); }
       if (k2 === 'ask' || k2 === 'reject') decide(k2, c.n, txt => { save('creator', c, { ver: k2 === 'ask' ? 'Info requested' : 'Unverified' }); log(k2 === 'ask' ? 'Asked for info' : 'Rejected verification', c.n, 'Verification'); setTimeout(() => location.reload(), 900); });
     });
   };
@@ -663,7 +670,7 @@
         { h: '', noexp: 1, cls: 'r', f: v => acts(xbtn('Review', 'review', 'btn-soft') + (verifOpen(v) ? xbtn('Approve', 'approve', 'btn-ghost', 'verify') : '')) }],
       open: (v, a) => review(v, a) });
     onActs(api, (a, v) => { if (a === 'review') review(v, api); if (a === 'approve') setV(v, 'Approved', api); });
-    function setV(v, s, a) { save('verif', v, { st: s, as: v.as || ME }); a.refresh(v); toast(`${v.id} ${s.toLowerCase()}: ${cr(v.cid).n}`); log(s === 'Approved' ? 'Approved' : s === 'Rejected' ? 'Rejected' : 'Asked for info', `${v.id} · ${cr(v.cid).n} (${v.claim})`, 'Verification'); }
+    function setV(v, s, a) { save('verif', v, { st: s, as: v.as || ME }); if (s === 'Approved') { const c0 = cr(v.cid); if (c0 && c0.id) save('creator', c0, { ver: 'Verified', st: c0.st === 'Under review' ? 'Active' : c0.st }); } a.refresh(v); toast(`${v.id} ${s.toLowerCase()}: ${cr(v.cid).n}`); log(s === 'Approved' ? 'Approved' : s === 'Rejected' ? 'Rejected' : 'Asked for info', `${v.id} · ${cr(v.cid).n} (${v.claim})`, 'Verification'); }
     function review(v, a) {
       const c = cr(v.cid);
       modal({ title: esc(v.type) + ': ' + esc(c.n), sub: `${v.id} · submitted ${v.at} · ${badge(v.st)}`, wide: true,
@@ -763,8 +770,11 @@
           $('#dp-as', m).onchange = e => { save('dispute', d, { as: e.target.value }); a.refresh(d); toast(e.target.value ? 'Assigned to ' + tm(e.target.value).n : 'Unassigned'); log('Assigned dispute', d.id + ' → ' + (e.target.value ? tm(e.target.value).n : 'Unassigned'), 'Disputes'); };
           $('#dp-st', m).onchange = e => { save('dispute', d, { st: e.target.value }); a.refresh(d); toast(d.id + ' is now ' + e.target.value); };
         },
-        foot: [{ l: 'Close' }, { l: 'Send reply', i: 'paper-plane-tilt', perm: 'disputes', fn: m => { const r = $('#dp-r', m).value.trim(); if (!r) { $('#dp-e', m).textContent = 'Write a reply first.'; return false; } d.thread = th.concat([['Hannah C. (Social Tap)', 'me', r, now()]]); save('dispute', d, { st: 'Pending reply', thread: d.thread, as: d.as || ME }); a.refresh(d); toast('Reply sent to both sides'); log('Replied to dispute', d.id, 'Disputes'); } },
-          { l: 'Resolve dispute', c: 'btn-primary', i: 'check', perm: 'disputes', fn: m => { const o = $('#dp-out .opt.is-on', m); if (!o) { $('#dp-e', m).textContent = 'Choose how to resolve it.'; return false; } const t = { creator: `${money(d.amt)} paid to ${c.n}`, brand: `${money(d.amt)} refunded to ${b.n}`, split: `${money(d.amt / 2)} each to ${c.n} and ${b.n}` }[o.dataset.o]; save('dispute', d, { st: 'Resolved', as: d.as || ME }); a.refresh(d); toast('Resolved: ' + t); log('Resolved dispute', d.id + ' · ' + t, 'Disputes'); } }] });
+        foot: [{ l: 'Close' }, { l: 'Send reply', i: 'paper-plane-tilt', perm: 'disputes', fn: m => { const r = $('#dp-r', m).value.trim(); if (!r) { $('#dp-e', m).textContent = 'Write a reply first.'; return false; } d.thread = th.concat([['Hannah C. (Social Tap)', 'me', r, now()]]); save('dispute', d, { st: d.st === 'Resolved' ? 'Resolved' : 'Pending reply', thread: d.thread, as: d.as || ME }); a.refresh(d); toast('Reply sent to both sides'); log('Replied to dispute', d.id, 'Disputes'); } },
+          { l: 'Resolve dispute', c: 'btn-primary', i: 'check', perm: 'disputes', fn: m => { const o = $('#dp-out .opt.is-on', m); if (!o) { $('#dp-e', m).textContent = 'Choose how to resolve it.'; return false; } const t = { creator: `${money(d.amt)} paid to ${c.n}`, brand: `${money(d.amt)} refunded to ${b.n}`, split: `${money(d.amt / 2)} each to ${c.n} and ${b.n}` }[o.dataset.o]; save('dispute', d, { st: 'Resolved', as: d.as || ME }); a.refresh(d); toast('Resolved: ' + t);
+            const half = o.dataset.o === 'split' ? d.amt / 2 : d.amt, why = 'Dispute ' + d.id + ': ' + d.reason;
+            if (o.dataset.o !== 'brand') LS.set('st-adm-dpay', [{ id: 'PO-' + (5530 + LS.get('st-adm-dpay', []).length), cid: d.cid, d: why, amt: half, at: 'Today', st: 'Scheduled', why: 'Paid out from the held money' }].concat(LS.get('st-adm-dpay', [])));
+            if (o.dataset.o !== 'creator') LS.set('st-adm-refunds', [{ id: 'RF-' + (211 + LS.get('st-adm-refunds', []).length), bid: d.bid, tx: d.id, amt: half, why: 'Dispute ' + d.id + ' outcome', by: ME, at: 'Today', st: 'Pending' }].concat(LS.get('st-adm-refunds', []))); log('Resolved dispute', d.id + ' · ' + t, 'Disputes'); } }] });
     }
   };
 
@@ -792,11 +802,13 @@
       cols: [{ h: 'ID', f: f => `<b>${f.id}</b>` }, { h: 'From', f: f => f.tx }, { h: 'Brand', f: f => esc(br(f.bid).n) }, { h: 'Kind', f: f => f.kind }, { h: 'Rate', f: f => f.rate }, { h: 'Fee', f: f => `<span class="num">${money(f.amt)}</span>` }, { h: 'Date', f: f => f.at }] });
     const rf = mount('pay-rf', { noun: 'refunds', title: 'Refunds', search: 'Search refunds…', rows: REFUNDS, filters: [{ l: 'Status', k: 'st', opts: ['Processed', 'Pending'] }],
       cols: [{ h: 'ID', f: r => `<b>${r.id}</b>` }, { h: 'Brand', f: r => esc(br(r.bid).n) }, { h: 'Transaction', f: r => r.tx }, { h: 'Amount', f: r => `<span class="num">${money(r.amt)}</span>` }, { h: 'Reason', f: r => esc(r.why) }, { h: 'By', f: r => who(r.by), csv: r => tm(r.by).n }, { h: 'Date', f: r => r.at }, { h: 'Status', f: r => badge(r.st), csv: r => r.st }] });
+    const refunded = t => REFUNDS.filter(r => r.tx === t.id).reduce((x, r) => x + r.amt, 0), left = t => Math.max(0, t.amt - refunded(t));
     $('#rf-new').onclick = () => modal({ title: 'Issue a refund', sub: 'The money goes back to the brand\'s card automatically, usually in 3–5 working days.',
-      body: `<div class="grid g-2" style="gap:14px">${field('Transaction', `<select class="select" id="rf-tx">${TX.filter(t => t.st === 'Paid').map(t => `<option value="${t.id}">${t.id} · ${esc(br(t.bid).n)} · ${money(t.amt)}</option>`).join('')}</select>`)}${field('Amount (£)', '<input class="input" id="rf-amt" inputmode="decimal" placeholder="e.g. 50">', 'Up to the transaction amount')}</div>` + field('Reason', '<textarea class="textarea" id="rf-why" placeholder="e.g. Creator didn\'t post. Agreed in dispute D-1041"></textarea>') + '<p class="adm-err" id="rf-e"></p>',
+      body: `<div class="grid g-2" style="gap:14px">${field('Transaction', `<select class="select" id="rf-tx">${TX.filter(t => t.st === 'Paid').map(t => `<option value="${t.id}">${t.id} · ${esc(br(t.bid).n)} · ${money(t.amt)}${refunded(t) ? ` (${money(left(t))} left)` : ''}</option>`).join('')}</select>`)}${field('Amount (£)', '<input class="input" id="rf-amt" inputmode="decimal" placeholder="e.g. 50">', 'Up to what\'s left on the transaction')}</div>` + field('Reason', '<textarea class="textarea" id="rf-why" placeholder="e.g. Creator didn\'t post. Agreed in dispute D-1041"></textarea>') + '<p class="adm-err" id="rf-e"></p>',
       foot: [{ l: 'Cancel' }, { l: 'Issue refund', c: 'btn-primary', i: 'arrow-counter-clockwise', fn: m => {
         const t = TX.find(x => x.id === $('#rf-tx', m).value), amt = parseFloat($('#rf-amt', m).value), why = $('#rf-why', m).value.trim();
-        if (!(amt > 0) || amt > t.amt) { $('#rf-e', m).textContent = `Enter an amount between £1 and ${money(t.amt)}.`; return false; }
+        if (left(t) <= 0) { $('#rf-e', m).textContent = `${t.id} has already been refunded in full.`; return false; }
+        if (!(amt >= 1) || amt > left(t)) { $('#rf-e', m).textContent = `Enter an amount between £1 and ${money(left(t))}.`; return false; }
         if (why.length < 5) { $('#rf-e', m).textContent = 'Add a reason.'; return false; }
         const r = { id: 'RF-' + (211 + LS.get('st-adm-refunds', []).length), bid: t.bid, tx: t.id, amt, why, by: ME, at: 'Today', st: 'Pending' };
         LS.set('st-adm-refunds', [r].concat(LS.get('st-adm-refunds', []))); rf.add(r);
@@ -825,7 +837,7 @@
           $('#tk-st', m).onchange = e => { save('ticket', t, { st: e.target.value }); a.refresh(t); toast(t.id + ' is now ' + e.target.value); if (e.target.value === 'Resolved') log('Resolved ticket', t.id, 'Support'); };
           $('#tk-ai', m).onclick = () => { $('#tk-r', m).value = `Hi ${fromName(t.from).split(' ')[0]}, thanks for getting in touch. ${t.type === 'Payments' ? 'I\'ve checked your payout and it will retry tonight once your bank details are updated in Settings → Payments.' : t.type === 'Technical' ? 'Could you try logging out and in again, then reconnecting? If it still fails, send me a screenshot of the error.' : 'I\'m looking into this now and will update you by the end of today.'}\n\nHannah, Social Tap`; };
         },
-        foot: [{ l: 'Close' }, { l: 'Send reply', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => { const r = $('#tk-r', m).value.trim(); if (!r) { $('#tk-e', m).textContent = 'Write a reply first, or use AI draft.'; return false; } t.thread = t.thread.concat([['Hannah C. (Social Tap)', 'me', r, now()]]); save('ticket', t, { thread: t.thread, st: 'Waiting', as: t.as || ME, late: false }); a.refresh(t); toast('Reply sent to ' + fromName(t.from)); log('Replied to ticket', t.id + ' · ' + fromName(t.from), 'Support'); } }] });
+        foot: [{ l: 'Close' }, { l: 'Send reply', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => { const r = $('#tk-r', m).value.trim(); if (!r) { $('#tk-e', m).textContent = 'Write a reply first, or use AI draft.'; return false; } t.thread = t.thread.concat([['Hannah C. (Social Tap)', 'me', r, now()]]); const ch = $('#tk-st', m).value; save('ticket', t, { thread: t.thread, st: ch === 'Resolved' || ch === 'Waiting' ? ch : 'Waiting', as: t.as || ME, late: false }); a.refresh(t); toast('Reply sent to ' + fromName(t.from)); log('Replied to ticket', t.id + ' · ' + fromName(t.from), 'Support'); } }] });
     }
   };
 
@@ -886,12 +898,13 @@
         ${[['inbox', 'tray', 'Inbox'], ['starred', 'star', 'Starred'], ['sent', 'paper-plane-tilt', 'Sent'], ['archived', 'archive', 'Archived']].map((f, i) => `<button class="f${i ? '' : ' is-on'}" data-folder="${f[0]}"><i class="ph-duotone ph-${f[1]}"></i>${f[2]}<span data-fn="${f[0]}"></span></button>`).join('')}
         <div class="lbl">Labels</div>${[['Brand', 'storefront', 'Brands'], ['Creator', 'user', 'Creators'], ['Partner', 'newspaper', 'Press & partners']].map(f => `<button class="f" data-label="${f[0]}"><i class="ph-duotone ph-${f[1]}"></i>${f[2]}</button>`).join('')}</aside>
       <div class="adm-mlist"><label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="mb-q" placeholder="Search mail" aria-label="Search mail"></label>
+        <div class="adm-mbar"><select class="select" id="mb-fk" aria-label="From"><option value="">From: all</option><option value="Brand">Brands</option><option value="Creator">Creators</option><option value="Partner">Press &amp; partners</option></select><select class="select" id="mb-fs" aria-label="Status"><option value="">Status: all</option><option value="new">New</option><option value="needs">Reply needed</option><option value="pending">Pending reply</option><option value="done">Done</option></select><button type="button" class="adm-clear" id="mb-clear" hidden>Clear filters</button><button type="button" class="btn btn-ghost btn-sm" id="mb-exp"><i class="ph-bold ph-download-simple"></i>Export</button></div>
         <div class="adm-mails" id="mb-list" data-paginate="10" data-noun="messages" data-pg-search="#mb-q" data-pg-compact></div></div>
       <section class="adm-read" id="mb-read" aria-live="polite"><div class="adm-empty" style="margin:auto"><i class="ph-duotone ph-envelope-open"></i>Choose a message to read it.</div></section>
     </div>`;
   P.inbox.init = () => {
     const all = MAILS.concat(LS.get('st-adm-sent', []));
-    const st = { folder: 'inbox', label: '', box: '' };
+    const st = { folder: 'inbox', label: '', box: '', fk: '', fs: '' };
     const L2 = $('#mb-list'), R = $('#mb-read'), IN = $('#inbox');
     const lab = m => m.state === 'new' ? '<span class="badge b-pink">New</span>' : m.state === 'needs' ? '<span class="badge b-amber">Reply needed</span>' : m.state === 'pending' ? '<span class="badge b-blue">Pending reply</span>' : '';
     const row = m => `<button type="button" class="star${m.star ? ' on' : ''}" data-star aria-label="Star"><i class="ph-${m.star ? 'fill' : 'bold'} ph-star"></i></button><span class="s">${esc(m.from)}</span><time>${esc(m.time)}</time><span class="t">${esc(m.subj)} <span>— ${esc(m.body)}</span></span><span class="tags"><span class="badge no-dot">${m.kind}</span>${lab(m)}</span>`;
@@ -900,7 +913,9 @@
     window.__inboxAdd = m => { all.unshift(m); L2.insertBefore(mk(m), L2.firstChild); apply(); };
     function inFolder(m) { if (st.folder === 'starred') return m.star && m.folder !== 'archived'; return m.folder === st.folder; }
     function apply() {
-      $$('.adm-mail', L2).forEach(el => { const m = all.find(x => x.id === el.dataset.id); el.classList.toggle('f-off', !(inFolder(m) && (!st.label || m.kind === st.label) && (!st.box || m.state === st.box))); });
+      $$('.adm-mail', L2).forEach(el => { const m = all.find(x => x.id === el.dataset.id); el.classList.toggle('f-off', !(inFolder(m) && (!st.label || m.kind === st.label) && (!st.box || m.state === st.box) && (!st.fk || m.kind === st.fk) && (!st.fs || (st.fs === 'done' ? !['new', 'needs', 'pending'].includes(m.state) : m.state === st.fs)))); });
+      $('#mb-clear').hidden = !(st.fk || st.fs || st.box || st.label);
+      $$('[data-mbox]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mbox === st.box)));
       ['new', 'needs', 'pending'].forEach(s => $(`[data-mn="${s}"]`).textContent = all.filter(m => m.folder === 'inbox' && m.state === s).length);
       $('[data-fn="inbox"]').textContent = all.filter(m => m.folder === 'inbox' && m.state === 'new').length || '';
       $('[data-fn="starred"]').textContent = all.filter(m => m.star && m.folder !== 'archived').length || '';
@@ -911,7 +926,7 @@
       if (m.state === 'new') upd(m, { state: m.folder === 'inbox' ? 'needs' : m.state });
       IN.classList.add('reading');
       R.innerHTML = `<div class="adm-read-top"><button class="icon-btn adm-back" data-r="back" aria-label="Back to the list"><i class="ph-bold ph-arrow-left"></i></button>
-        <button class="icon-btn" data-r="archive" title="${m.folder === 'archived' ? 'Move to inbox' : 'Archive'}" aria-label="Archive"><i class="ph-bold ph-${m.folder === 'archived' ? 'tray' : 'archive'}"></i></button>
+        <button class="icon-btn" data-r="archive" title="${m.folder === 'archived' ? 'Move to inbox' : 'Archive'}" aria-label="${m.folder === 'archived' ? 'Move to inbox' : 'Archive'}"><i class="ph-bold ph-${m.folder === 'archived' ? 'tray' : 'archive'}"></i></button>
         <button class="icon-btn" data-r="unread" title="Mark as unread" aria-label="Mark as unread"><i class="ph-bold ph-envelope-simple"></i></button>
         <button class="icon-btn" data-r="star" title="Star" aria-label="Star"><i class="ph-${m.star ? 'fill' : 'bold'} ph-star" ${m.star ? 'style="color:#F5B400"' : ''}></i></button>
         <span style="margin-left:auto">${lab(m)}</span></div>
@@ -943,6 +958,16 @@
       apply();
     });
     $('#mb-boxes').addEventListener('click', e => { const b = e.target.closest('[data-mbox]'); if (!b) return; st.box = st.box === b.dataset.mbox ? '' : b.dataset.mbox; st.folder = 'inbox'; $$('[data-mbox]').forEach(x => x.classList.toggle('is-on', x.dataset.mbox === st.box)); $$('.adm-folders .f').forEach(x => x.classList.toggle('is-on', x.dataset.folder === 'inbox')); apply(); });
+    $('#mb-fk').onchange = e => { st.fk = e.target.value; apply(); };
+    $('#mb-fs').onchange = e => { st.fs = e.target.value; apply(); };
+    $('#mb-clear').onclick = () => { st.fk = st.fs = st.box = st.label = ''; $('#mb-fk').value = $('#mb-fs').value = ''; $$('[data-mbox]').forEach(x => x.classList.remove('is-on')); $$('.adm-folders .f').forEach(x => x.classList.toggle('is-on', x.dataset.folder === st.folder)); apply(); };
+    $('#mb-exp').onclick = () => {
+      const vis = $$('.adm-mail', L2).filter(el => !el.classList.contains('f-off') && !el.classList.contains('pg-nomatch')).map(el => all.find(x => x.id === el.dataset.id));
+      const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
+      const csv = ['From,Subject,Type,Status,Folder,Time'].concat(vis.map(m => [m.from, m.subj, m.kind, { new: 'New', needs: 'Reply needed', pending: 'Pending reply' }[m.state] || 'Done', m.folder, m.time].map(v => q(String(v))).join(','))).join('\n');
+      try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'social-tap-inbox.csv'; document.body.appendChild(a); a.click(); a.remove(); } catch (err) { /* blocked */ }
+      toast(`Exported ${vis.length} messages to CSV`); log('Exported', `Inbox (CSV, ${vis.length} rows)`, 'Export');
+    };
     $('#mb-compose').onclick = () => compose('');
     apply();
     const o = Q.get('open'); if (o) { const m = all.find(x => x.id === o); if (m) setTimeout(() => read(m), 50); }
@@ -1019,7 +1044,7 @@
   /* ---------- AI prompts ---------- */
   const hl = t => esc(t).replace(/\{\{\s*(\w+)\s*\}\}/g, '<span class="v">{{$1}}</span>');
   P.prompts = () => head('Admin · AI', '<span class="pk">Prompts</span>', 'Every AI prompt Social Tap uses. Editing saves a new version; the live site always uses the latest Live version.', '<button class="btn btn-primary" id="pr-add" data-perm="admin"><i class="ph-bold ph-plus"></i>Add a prompt</button>')
-    + `<section class="ai"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><div class="ai-txt"><h2>${PROMPTS.filter(p => p.st === 'Live').length} prompts live across ${new Set(PROMPTS.map(p => p.feat)).size} features</h2><p>Words in <b>{{double braces}}</b> are variables: the system fills them in (for example the brand's name) before the prompt is sent to the AI.</p></div></section>`
+    + `<section class="ai"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><div class="ai-txt"><h2>${PROMPTS.filter(p => p.st === 'Live').length} of ${PROMPTS.length} prompts live across ${new Set(PROMPTS.map(p => p.feat)).size} features</h2><p>Words in <b>{{double braces}}</b> are variables: the system fills them in (for example the brand's name) before the prompt is sent to the AI.</p></div></section>`
     + '<div id="prompts"></div>';
   P.prompts.init = () => {
     const api = mount('prompts', { noun: 'prompts', title: 'Prompts', search: 'Search prompts, features, text…', per: 10, rows: PROMPTS, minw: 940,
@@ -1038,11 +1063,12 @@
         after: m => { m.addEventListener('click', e => { const b = e.target.closest('[data-restore]'); if (b) { const v = +b.dataset.restore; $('[data-close]', m) ? $('[data-close]', m).click() : null; setTimeout(() => restore(p, v, a), 60); } }); },
         foot: [{ l: p.st === 'Hidden' ? 'Show' : 'Hide', perm: 'admin', fn: () => hide(p, a) }, { l: 'Duplicate', i: 'copy', perm: 'admin', fn: () => dup(p, a) }, { l: 'Edit', c: 'btn-primary', i: 'pencil-simple', perm: 'admin', fn: () => { setTimeout(() => edit(p, a), 50); } }] });
     }
+    const nextP = () => 'p' + (Math.max(...PROMPTS.map(x => +String(x.id).replace(/\D/g, '') || 0)) + 1);
     function edit(p, a) {
       const isNew = !p;
       modal({ title: isNew ? 'Add a prompt' : 'Edit "' + esc(p.n) + '"', sub: isNew ? 'It starts at version 1.' : `Saving creates v${p.v + 1}. The current v${p.v} stays in the history.`, wide: true,
         body: `<div class="grid g-2" style="gap:14px">${field('Name', `<input class="input" id="pe-n" value="${esc(p ? p.n : '')}" placeholder="e.g. Event recap writer">`)}${field('Feature', `<select class="select" id="pe-f">${Array.from(new Set(PROMPTS.map(x => x.feat))).map(f => `<option ${p && p.feat === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>`)}</div>
-          <div class="grid g-2" style="gap:14px">${field('Where it\'s used', `<input class="input" id="pe-w" value="${esc(p ? p.where : '')}" placeholder="Page and step">`)}${field('Status', `<select class="select" id="pe-s">${['Live', 'Draft', 'Hidden'].map(s => `<option ${(p ? p.st : 'Draft') === s ? 'selected' : ''}>${s}</option>`).join('')}</select>`)}</div>
+          <div class="grid g-2" style="gap:14px">${field('Where it\'s used', `<input class="input" id="pe-w" value="${esc(p ? p.where : '')}" placeholder="Page and step">`)}${field('Status', `<select class="select" id="pe-s">${['Draft', 'Live', 'Hidden'].map(s => `<option ${(p ? p.st : 'Draft') === s ? 'selected' : ''}>${s}</option>`).join('')}</select>`)}</div>
           ${field('Prompt text', `<textarea class="textarea adm-prompt" id="pe-t" placeholder="Write the instructions. Use {{variable_name}} for things the system fills in.">${esc(p ? p.text : '')}</textarea>`, 'Variables found: <span id="pe-v">' + (p ? varsOf(p.text).map(v => '{{' + v + '}}').join(', ') : 'none') + '</span>')}
           ${isNew ? '' : field('What changed? <span class="pk">*</span>', '<input class="input" id="pe-note" placeholder="e.g. Shorter output, added UK ad rules">', 'Saved in the version history')}
           <p class="adm-err" id="pe-e"></p>`,
@@ -1052,7 +1078,7 @@
           if (!n || !w) { $('#pe-e', m).textContent = 'Add a name and where it\'s used.'; return false; }
           if (t.length < 20) { $('#pe-e', m).textContent = 'The prompt text is too short.'; return false; }
           if (!note) { $('#pe-e', m).textContent = 'Say what changed. It goes in the version history.'; return false; }
-          if (isNew) { const np = { id: 'p' + (PROMPTS.length + 1 + Math.floor(Math.random() * 90)), n, feat: f, where: w, text: t, v: 1, st: s, up: 'Today', by: ME, hist: [{ v: 1, text: t, note, by: ME, at: 'Today' }] }; PROMPTS.push(np); a.rows.pop(); a.add(np); toast(`"${n}" added`); log('Added prompt', n, 'Prompts'); }
+          if (isNew) { const np = { id: nextP(), n, feat: f, where: w, text: t, v: 1, st: s, up: 'Today', by: ME, hist: [{ v: 1, text: t, note, by: ME, at: 'Today' }] }; PROMPTS.push(np); a.insertAt(np, 1); toast(`"${n}" added`); log('Added prompt', n, 'Prompts'); }
           else { const old = p.text; Object.assign(p, { n, feat: f, where: w, text: t, st: s, v: p.v + 1, up: 'Today', by: ME }); if (p.hist[0] && p.hist[0].text == null) p.hist[0].text = old; p.hist.unshift({ v: p.v, text: t, note, by: ME, at: 'Today' }); a.refresh(p); toast(`"${n}" saved as v${p.v}`); log(`Edited prompt (v${p.v})`, n + ': ' + note, 'Prompts'); }
           savePrompts();
         } }] });
@@ -1068,7 +1094,7 @@
           savePrompts(); a.refresh(p); toast(`"${p.n}" restored from v${v} (now v${p.v})`); log(`Restored prompt (v${v} → v${p.v})`, p.n, 'Prompts');
         } }] });
     }
-    function dup(p, a) { const np = Object.assign(JSON.parse(JSON.stringify(p)), { id: 'p' + (100 + PROMPTS.length), n: p.n + ' (copy)', v: 1, st: 'Draft', up: 'Today', by: ME }); np.hist = [{ v: 1, text: p.text, note: 'Copied from ' + p.n + ' v' + p.v, by: ME, at: 'Today' }]; PROMPTS.push(np); savePrompts(); a.rows.pop(); a.add(np); toast(`Copied as "${np.n}" (Draft)`); log('Duplicated prompt', p.n + ' → ' + np.n, 'Prompts'); }
+    function dup(p, a) { const np = Object.assign(JSON.parse(JSON.stringify(p)), { id: nextP(), n: p.n + ' (copy)', v: 1, st: 'Draft', up: 'Today', by: ME }); np.hist = [{ v: 1, text: p.text, note: 'Copied from ' + p.n + ' v' + p.v, by: ME, at: 'Today' }]; PROMPTS.push(np); savePrompts(); a.insertAt(np, 1); toast(`Copied as "${np.n}" (Draft)`); log('Duplicated prompt', p.n + ' → ' + np.n, 'Prompts'); }
     function hide(p, a) { p.st = p.st === 'Hidden' ? 'Live' : 'Hidden'; savePrompts(); a.refresh(p); toast(p.st === 'Hidden' ? `"${p.n}" hidden. The feature uses its built-in fallback` : `"${p.n}" is live again`); log(p.st === 'Hidden' ? 'Hid prompt' : 'Showed prompt', p.n, 'Prompts'); }
   };
 
@@ -1082,14 +1108,15 @@
       <section class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-table"></i>Month by month</h2></div></div><div id="rp-month"></div></section>
       <section class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-sparkle"></i>AI usage by feature</h2><p>Calls, speed, success and cost per prompt this month</p></div><a class="link" href="../prompts/">Manage prompts <i class="ph-bold ph-arrow-right"></i></a></div><div id="rp-ai"></div></section>`;
   P.reports.init = () => {
+    const AB = BRANDS.filter(b => b.st === 'Active').length;
     const draw = m => {
-      const s = [['user-plus', '', 'Sign-ups', Math.round(186 * m), '74 brands · 112 creators'], ['storefront', 'purple', 'Active brands', Math.round(11 + m * 0.6), 'Posted or paid'], ['users-three', 'blue', 'Active creators', Math.round(13 + m * 2), 'Applied or posted'], ['megaphone', 'amber', 'Campaigns launched', Math.round(15 * m), Math.round(7 * m) + ' broadcast'], ['wallet', 'green', 'Brand spend', money(Math.round(6840 * m)), '+18% on last period'], ['coins', '', 'Creator payouts', money(Math.round(5210 * m)), 'All automatic']];
+      const s = [['user-plus', '', 'Sign-ups', Math.round(186 * m), '74 brands · 112 creators'], ['storefront', 'purple', 'Active brands', Math.round(AB + (m - 1) * 0.6), 'Posted or paid'], ['users-three', 'blue', 'Active creators', Math.round(13 + m * 2), 'Applied or posted'], ['megaphone', 'amber', 'Campaigns launched', Math.round(15 * m), Math.round(7 * m) + ' broadcast'], ['wallet', 'green', 'Brand spend', money(Math.round(6840 * m)), '+18% on last period'], ['coins', '', 'Creator payouts', money(Math.round(5210 * m)), 'All automatic']];
       $('#rp-stats').innerHTML = s.map(x => `<div class="stat"><div class="stat-ic ${x[1]}"><i class="ph-duotone ph-${x[0]}"></i></div><div><div class="stat-label">${x[2]}</div><div class="stat-val">${x[3]}</div><div class="stat-foot">${x[4]}</div></div></div>`).join('');
     };
     draw(1);
     $('#rp-range').onchange = e => { draw(+e.target.value); toast('Showing ' + e.target.selectedOptions[0].text.toLowerCase()); };
-    const months = ['Dec 2026', 'Nov 2026', 'Oct 2026', 'Sep 2026', 'Aug 2026', 'Jul 2026', 'Jun 2026', 'May 2026', 'Apr 2026', 'Mar 2026', 'Feb 2026', 'Jan 2026'].map((m, i) => ({ id: 'mo' + i, m, su: 186 - i * 13, ab: 14 - Math.floor(i * .9), ac: 16 - i, camp: 15 - i, spend: 6840 - i * 480, pay: 5210 - i * 370 }));
-    mount('rp-month', { noun: 'months', title: 'Monthly summary', search: false, per: 10, rows: months,
+    const months = ['Dec 2026', 'Nov 2026', 'Oct 2026', 'Sep 2026', 'Aug 2026', 'Jul 2026', 'Jun 2026', 'May 2026', 'Apr 2026', 'Mar 2026', 'Feb 2026', 'Jan 2026'].map((m, i) => ({ id: 'mo' + i, m, su: 186 - i * 13, ab: AB - Math.floor(i * .9), q: 'Q' + (4 - Math.floor(i / 3)), ac: 16 - i, camp: 15 - i, spend: 6840 - i * 480, pay: 5210 - i * 370 }));
+    mount('rp-month', { noun: 'months', title: 'Monthly summary', search: 'Search months…', per: 10, rows: months, filters: [{ l: 'Quarter', k: 'q', opts: ['Q4', 'Q3', 'Q2', 'Q1'] }],
       cols: [{ h: 'Month', f: r => `<b>${r.m}</b>` }, { h: 'Sign-ups', f: r => r.su }, { h: 'Active brands', f: r => Math.max(1, r.ab) }, { h: 'Active creators', f: r => Math.max(1, r.ac) }, { h: 'Campaigns', f: r => Math.max(1, r.camp) }, { h: 'Brand spend', f: r => money(r.spend) }, { h: 'Payouts', f: r => money(r.pay) }] });
     const ai = PROMPTS.map((p, i) => ({ id: 'ai' + p.id, n: p.n, feat: p.feat, calls: [420, 260, 180, 175, 1340, 610, 380, 520, 360, 140, 330, 2210, 690, 470, 0][i] || 50, ms: [2.1, 3.4, 1.8, 1.2, 2.9, 2.4, 1.9, 1.1, 1.3, .8, 2.6, 2.2, 1.5, 1.0, 1.7][i] || 1.5, ok: [99, 98, 99, 100, 97, 96, 99, 82, 98, 99, 97, 99, 99, 98, 0][i] || 95 }));
     mount('rp-ai', { noun: 'prompts', title: 'AI usage', search: 'Search features…', per: 10, rows: ai, filters: [{ l: 'Feature', k: 'feat' }],
@@ -1126,7 +1153,7 @@
   P.settings.init = () => {
     const cat = (id, title, items, noun, extra) => {
       const rows = items.map((n, i) => ({ id: id + i, n: Array.isArray(n) ? n[0] : n, x: Array.isArray(n) ? n[1] : ((i * 7) % 23) + 2 }));
-      const a = mount(id, { noun, title, rows, per: 10, search: 'Search ' + noun + '…', exp: id === 'cat-ban',
+      const a = mount(id, { noun, title, rows, per: 10, search: 'Search ' + noun + '…', filters: [id === 'cat-ban' ? { l: 'Why', k: 'x' } : { l: 'Used by', k: r => r.x >= 10 ? '10 or more accounts' : 'Under 10 accounts', opts: ['10 or more accounts', 'Under 10 accounts'] }],
         extra: `<span class="adm-add" style="margin:0;flex:1 1 260px" data-perm="admin"><input class="input" id="${id}-in" placeholder="Add ${extra || 'one'}"><button type="button" class="btn btn-ghost" data-add="${id}"><i class="ph-bold ph-plus"></i>Add</button></span>`,
         cols: [{ h: 'Name', f: r => `<b>${esc(r.n)}</b>` }, { h: id === 'cat-ban' ? 'Why' : 'Used by', f: r => id === 'cat-ban' ? esc(r.x) : r.x + ' accounts' }, { h: '', noexp: 1, cls: 'r', f: () => acts(xbtn('Remove', 'rm', 'btn-ghost', 'admin')) }] });
       onActs(a, (k7, r) => { if (k7 === 'rm') { a.remove(r); toast(`"${r.n}" removed`); log('Removed ' + (id === 'cat-ban' ? 'banned industry' : 'category'), r.n, 'Settings'); } });
@@ -1180,7 +1207,7 @@
   const allowed = PAGE === 'login' || PAGES[AS].includes(pageOf[PAGE] || PAGE);
   if (MAIN && P[PAGE]) {
     if (allowed) { MAIN.innerHTML = P[PAGE](); if (P[PAGE].init) P[PAGE].init(); }
-    else MAIN.innerHTML = `<div class="card adm-noaccess"><i class="ph-duotone ph-lock-key"></i><h2>${ROLES[AS].n}s can't open this page</h2><p>You're previewing the portal as ${ROLES[AS].n}. Switch "Viewing as" back to Super admin to see it.</p><button class="btn btn-primary" data-viewas="super">Back to Super admin</button></div>`;
+    else MAIN.innerHTML = `<div class="card adm-noaccess"><i class="ph-duotone ph-lock-key"></i><h2>The ${ROLES[AS].n} role can't open this page</h2><p>You're previewing the portal as ${ROLES[AS].n}. Switch "Viewing as" back to Super admin to see it.</p><button class="btn btn-primary" data-viewas="super">Back to Super admin</button></div>`;
   }
 
   // after app.js has built the shell
@@ -1190,8 +1217,9 @@
       sel.innerHTML = Object.entries(ROLES).map(([k8, r]) => `<option value="${k8}" ${k8 === AS ? 'selected' : ''}>${r.n}</option>`).join('');
       sel.onchange = () => { LS.set('st-adm-as', sel.value); location.reload(); };
       $$('.nav a[data-nav]').forEach(a => { if (!PAGES[AS].includes(a.dataset.nav)) a.hidden = true; });
-      const cnt = { alerts: ALERTS.filter(a => a.st === 'Open').length, tickets: TICKETS.filter(openT).length, messages: MAILS.filter(m => m.folder === 'inbox' && m.state === 'new').length, verification: VERIF.filter(verifOpen).length, disputes: DISPUTES.filter(dispOpen).length };
-      Object.entries(cnt).forEach(([k9, v]) => { const c = $(`.nav a[data-nav="${k9}"] .count`); if (c) { c.textContent = v; c.classList.toggle('is-zero', !v); } });
+      const navCounts = () => { const cnt = { alerts: ALERTS.filter(a => a.st === 'Open').length, tickets: TICKETS.filter(openT).length, messages: MAILS.filter(m => m.folder === 'inbox' && m.state === 'new').length, verification: VERIF.filter(verifOpen).length, disputes: DISPUTES.filter(dispOpen).length };
+      Object.entries(cnt).forEach(([k9, v]) => { const c = $(`.nav a[data-nav="${k9}"] .count`); if (c) { c.textContent = v; c.classList.toggle('is-zero', !v); } }); };
+      navCounts(); window.__stNav = navCounts;
       if (AS !== 'super') {
         const b = document.createElement('div'); b.className = 'adm-preview';
         b.innerHTML = `<i class="ph-duotone ph-eye"></i><span>Viewing as <b>${ROLES[AS].n}</b>: ${ROLES[AS].d} Buttons they can't use are hidden.</span><button class="btn btn-sm btn-primary" data-viewas="super">Back to Super admin</button>`;

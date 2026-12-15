@@ -98,6 +98,7 @@
         <div class="side-logo"><a href="${L('overview')}" aria-label="Social Tap admin home"><img src="${IMG}logo.svg" alt="Social Tap"></a><button class="side-close" data-nav-close aria-label="Close menu"><i class="ph-bold ph-x"></i></button></div>
         <a class="acct" href="${L('member')}?id=t1">${a.pic}<div><b>${a.name}</b><small data-adm-me-role>${a.sub}</small></div><span class="badge b-ink no-dot" style="margin-left:auto;height:22px;font-size:11px">ADMIN</span></a>
         <nav class="nav">${nav}</nav>
+        <a class="side-out" href="${L('login')}" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a>
       </aside>`;
       const top = `
       <header class="top">
@@ -108,7 +109,8 @@
           <a class="proto-link" href="${APP}" title="All prototype screens"><i class="ph-bold ph-squares-four"></i><span>All screens</span></a>
           <label class="adm-viewas" title="Preview the portal as another role"><i class="ph-bold ph-eye"></i><span>Viewing as</span><select id="adm-viewas" aria-label="Viewing as"></select></label>
           <a class="icon-btn" href="${L('alerts')}" aria-label="Alerts"><i class="ph-bold ph-bell"></i><span class="dot"></span></a>
-          <a class="top-me" href="${L('member')}?id=t1" aria-label="My profile">${a.mini}<span>Hannah C.</span></a>
+          <div class="top-me-wrap"><button type="button" class="top-me" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${a.mini}<span>Hannah C.</span><i class="ph-bold ph-caret-down"></i></button>
+            <div class="top-menu" role="menu" hidden><a role="menuitem" href="${L('member')}?id=t1"><i class="ph-bold ph-user"></i>My profile</a><a role="menuitem" href="${L('login')}" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a></div></div>
         </div>
       </header>`;
       const app = document.createElement('div');
@@ -117,6 +119,13 @@
       content.parentNode.insertBefore(app, content);
       $('.main', app).appendChild(content);
       app.appendChild($('.scrim', app));
+      const meB = $('.top-me', app), meM = $('.top-menu', app);
+      const meSet = o => { meM.hidden = !o; meB.setAttribute('aria-expanded', String(o)); };
+      meB.addEventListener('click', e => { e.stopPropagation(); meSet(meM.hidden); });
+      document.addEventListener('click', e => { if (!e.target.closest('.top-me-wrap')) meSet(false); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !meM.hidden) { meSet(false); meB.focus(); } });
+      // log out: back to the login page, where the 6-digit code is asked again
+      app.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { try { localStorage.removeItem('st-adm-as'); sessionStorage.clear(); } catch (err) { /* private mode */ } } });
       return;
     }
     const a = ACCT[role], p = PROMO[role];
