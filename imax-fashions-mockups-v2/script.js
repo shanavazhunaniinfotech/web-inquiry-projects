@@ -237,7 +237,7 @@
     if (hd && !inLay) {
       if (t.closest('.logo')) { e.preventDefault(); go(URL_HOME); return; }
       if (t.closest('[data-i=menu]')) { open('menu'); return; }
-      if (t.closest('.hsearch, .bigsearch, [data-i=search]')) { open('search'); return; }
+      if (t.closest('.hsearch, .bigsearch, [data-i=search]')) { var sl = lay('search'); if (sl && sl.classList.contains('open')) closeAll(); else open('search'); return; }
       el = t.closest('a, span');
       if (t.closest('.bagc, [data-i=bag]') || (el && /^Bag( \(\d+\))?$/.test(txt(el)))) { e.preventDefault(); open('cart'); return; }
       if (t.closest('[data-i=user]') || (el && /^Account$/.test(txt(el)))) { toast('Account sign-in opens here on the live store.'); return; }
