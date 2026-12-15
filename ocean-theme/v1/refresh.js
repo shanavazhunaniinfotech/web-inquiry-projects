@@ -123,3 +123,38 @@
     track.scrollTo({ left: to, behavior: reduce ? 'auto' : 'smooth' });
   }, true);
 })();
+
+/* =========================================================
+   FAQ lists (any page): only one answer open at a time,
+   with a smooth open and close. Runs before the older handlers.
+   ========================================================= */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EASE = 'cubic-bezier(.2,.7,.1,1)', MS = 360;
+  function group(d) { return d.parentElement ? Array.prototype.filter.call(d.parentElement.children, function (x) { return x.tagName === 'DETAILS' && x !== d; }) : []; }
+  function animate(d, open) {
+    var s = d.querySelector('summary');
+    if (d._anim) d._anim.cancel();
+    if (reduce || !d.animate) { d.open = open; return; }
+    var start = d.offsetHeight, end;
+    d.style.overflow = 'hidden';
+    if (open) { d.open = true; end = d.offsetHeight; }
+    else { end = s.offsetHeight + (d.offsetHeight - d.clientHeight); d.classList.add('is-closing'); }
+    var a = d._anim = d.animate({ height: [start + 'px', end + 'px'] }, { duration: MS, easing: EASE });
+    a.onfinish = function () { if (!open) d.open = false; d.classList.remove('is-closing'); d.style.overflow = ''; d._anim = null; };
+    a.oncancel = function () { d.classList.remove('is-closing'); d.style.overflow = ''; d._anim = null; };
+  }
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest && e.target.closest('summary');
+    if (!s) return;
+    var d = s.parentElement;
+    if (!d || d.tagName !== 'DETAILS' || !d.closest('[class*="faq"]')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var opening = !d.open || d.classList.contains('is-closing');
+    if (opening) group(d).forEach(function (x) { if (x.open && !x.classList.contains('is-closing')) animate(x, false); });
+    animate(d, opening);
+  }, true);
+  /* start with at most one answer open */
+  document.querySelectorAll('[class*="faq"] details[open]').forEach(function (d) { group(d).forEach(function (x) { if (x.open) x.open = false; }); });
+})();
