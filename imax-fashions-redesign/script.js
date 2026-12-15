@@ -163,7 +163,7 @@ function chromeBottom(){
   '<div class="modal" id="modal" aria-hidden="true"><div class="modal__box" role="dialog" aria-modal="true"><button class="x modal__x" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><div id="modal-body"></div></div></div>'+
   '<div class="zoom" id="zoom"><button class="x" aria-label="Close zoom"><svg class="i"><use href="#i-x"/></svg></button><img alt=""></div>'+
   '<div class="toast" id="toast" role="status" aria-live="polite"></div>'+
-  '<button class="notes-toggle" id="notes-toggle" aria-pressed="false"><i>?</i> Why this layout?</button>';
+  '<button class="notes-toggle" id="notes-toggle" aria-pressed="false" aria-label="Why this layout?"><i>?</i><span>Why this layout?</span></button>';
 }
 $('#chrome-top').outerHTML=chromeTop();
 $('#chrome-bottom').outerHTML=chromeBottom();
@@ -408,7 +408,7 @@ function initHome(){
 
   // ---- worn in brooklyn (on-model, shoppable) ----
   var WORN=['carhartt-mens-montana-loose-fit-insulated-jacket-107082','levis-womens-classic-bootcut-jeans-awe-dark-wash','the-north-face-mens-evolution-half-dome-hoodie','the-north-face-womens-arctic-bomber-jacket'];
-  $('#worn').innerHTML=WORN.map(function(hd){var p=byH[hd];if(!p)return '';return '<div class="wn rv"><a class="wn__img cursor-view" data-cursor="View" href="'+pUrl(p)+'"><img src="'+img(p.imgs[0],800)+'" alt="'+esc(p.b+' '+p.t)+' on model" loading="lazy"></a><button class="wn__bag" data-quick="'+p.h+'" aria-label="Quick add '+esc(p.t)+'"><svg class="i"><use href="#i-bag"/></svg></button><p><a href="'+pUrl(p)+'"><span>'+esc(p.b)+'</span><br>'+esc(p.t)+'</a><b>'+money(minPrice(p))+'</b></p></div>';}).join('');
+  $('#worn').innerHTML=WORN.map(function(hd){var p=byH[hd];if(!p)return '';return '<div class="wn rv"><div class="wn__media"><a class="wn__img cursor-view" data-cursor="View" href="'+pUrl(p)+'"><img src="'+img(p.imgs[0],800)+'" alt="'+esc(p.b+' '+p.t)+' on model" loading="lazy"></a><button class="wn__bag" data-quick="'+p.h+'" aria-label="Quick add '+esc(p.t)+'"><svg class="i"><use href="#i-bag"/></svg></button></div><p><a href="'+pUrl(p)+'"><span>'+esc(p.b)+'</span><br>'+esc(p.t)+'</a><b>'+money(minPrice(p))+'</b></p></div>';}).join('');
 
   // ---- brand gallery ----
   var BL=[['Carhartt','carhartt-mens-washed-duck-bartlett-active-jacket'],['True Religion','true-religion-mens-buddha-logo-zip-hoodie'],['The North Face','the-north-face-womens-arctic-bomber-jacket'],['Levi’s','levis-mens-501-original-fit-jeans-lookin-good-medium-wash'],['Merrell','merrell-mens-moab-3-mid-waterproof-hiking-boots-leather-trekking-shoes'],['Hunter','hunter-womens-original-tall-gloss-rain-boots-w-t1000rgl'],['Sprayground','sprayground-sharkreations-2-backpack-b8699'],['Skechers','skechers-mens-arch-fit-glide-step-pro-hands-free-slip-in'],['Lacoste','lacoste-mens-l-12-12-classic-fit-short-sleeve-pique-polo-shirt'],['Steve Madden','steve-madden-womens-rocky-knee-high-boot']];
