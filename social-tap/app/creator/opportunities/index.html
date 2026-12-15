@@ -51,7 +51,20 @@
     }
     @media (min-width: 681px) and (max-width: 1100px) { .op-aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .op-aside > :first-child { grid-row: span 2; } }
     @media (max-width: 680px) { .toolbar .select { flex: 1 1 calc(50% - 5px); min-width: 0; } }
-  </style>
+      .op-welcome { position: relative; display: flex; gap: 14px; align-items: flex-start; padding: 16px 56px 16px 18px; border-radius: 18px; background: var(--ink); color: #fff; }
+    .op-welcome[hidden] { display: none; }
+    .op-welcome > i { font-size: 30px; color: var(--tap-pink); flex: none; }
+    .op-welcome b { color: #fff; display: block; font-size: 16px; }
+    .op-welcome span { color: rgba(255,255,255,.8); font-size: 14px; }
+    .op-welcome span b { display: inline; font-size: inherit; }
+    .op-welcome .modal-x { position: absolute; right: 10px; top: 10px; background: rgba(255,255,255,.12); color: #fff; }
+    .op-open { height: 22px; font-size: 11.5px; gap: 4px; }
+    .op-btns { flex-wrap: wrap; }
+    .op-btns .op-conn { padding: 0 10px; }
+    .op-btns .op-conn.is-sent { color: var(--green); border-color: #BFEBD3; background: var(--green-50); }
+    .op-card.is-applied .op-btns .btn-primary { background: var(--green); }
+    .op-new { box-shadow: 0 0 0 2px var(--pink); }
+</style>
 </head>
 <body data-role="creator" data-page="opportunities">
 <main class="content">
@@ -65,6 +78,12 @@
     <div class="actions">
       <button class="btn btn-ghost" data-open="m-prefs"><i class="ph-bold ph-sliders-horizontal"></i>AI match settings</button>
     </div>
+  </div>
+
+  <div class="op-welcome" id="op-welcome" hidden>
+    <i class="ph-fill ph-rocket-launch"></i>
+    <div><b>Your profile is live!</b><span>Apply for any opportunity below, or send a connection to brands you'd like to work with. <b>Open to all</b> means any creator can apply.</span></div>
+    <button class="modal-x" type="button" id="op-welcome-x" aria-label="Close"><i class="ph-bold ph-x"></i></button>
   </div>
 
   <section class="ai">
@@ -82,6 +101,7 @@
       <button class="tab" data-tab="local"><i class="ph-bold ph-map-pin"></i>Local <span class="n">7</span></button>
       <button class="tab" data-tab="content"><i class="ph-bold ph-video-camera"></i>Content only <span class="n">6</span></button>
       <button class="tab" data-tab="sharing"><i class="ph-bold ph-share-network"></i>Sharing <span class="n">6</span></button>
+      <button class="tab" data-tab="open"><i class="ph-bold ph-broadcast"></i>Open to all <span class="n">0</span></button>
       <button class="tab" data-tab="invite"><i class="ph-bold ph-envelope-simple"></i>Invitations <span class="n">4</span></button>
       <button class="tab" data-tab="applied"><i class="ph-bold ph-check"></i>Applied <span class="n">3</span></button>
       <button class="tab" data-tab="saved"><i class="ph-bold ph-bookmark-simple"></i>Saved <span class="n">4</span></button>
@@ -108,21 +128,21 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£250</b><span>+ free menu tasting</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Grind &amp; Co. · New Winter Menu">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Grind &amp; Co. · New Winter Menu">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="content applied">
+      <article class="card op-card" data-cat="content applied open">
         <div class="thumb"><img src="../../../img/post5.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>95% match</span><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:20</span></div>
         <div class="op-body">
-          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#111">FIT<br>PULSE</span><small class="strong">FitPulse</small><span class="badge b-green no-dot">Applied</span></div>
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#111">FIT<br>PULSE</span><small class="strong">FitPulse</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span><span class="badge b-green no-dot">Applied</span></div>
           <h3>January Wellness Campaign</h3>
           <p>Create and share a positive, authentic reel about your wellbeing goals using our fitness range.</p>
           <div class="meta"><span><i class="ph-duotone ph-globe-hemisphere-west"></i>UK (remote)</span><span><i class="ph-duotone ph-video-camera"></i>Content only</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 5 Jan 2027</span></div>
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£400</b><span>+ fitness kit</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with FitPulse is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with FitPulse is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
@@ -136,21 +156,21 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£150</b><span>+ entry &amp; treats</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Manchester Winter Market · Visit &amp; share">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Manchester Winter Market · Visit &amp; share">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="content">
+      <article class="card op-card" data-cat="content open">
         <div class="thumb"><img src="../../../img/feed5.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>91% match</span><span class="play"><i class="ph-fill ph-play"></i></span></div>
         <div class="op-body">
-          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#9BC7B5">PURE<br>SKIN</span><small class="strong">PureSkin</small></div>
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#9BC7B5">PURE<br>SKIN</span><small class="strong">PureSkin</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span></div>
           <h3>Skincare Product Review</h3>
           <p>Receive our skincare bundle, create honest content (video or photos) and share your genuine review.</p>
           <div class="meta"><span><i class="ph-duotone ph-truck"></i>Product delivery</span><span><i class="ph-duotone ph-video-camera"></i>Content only</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 28 Dec 2026</span></div>
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£300</b><span>+ product bundle</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="PureSkin · Skincare Product Review">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="PureSkin · Skincare Product Review">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
@@ -164,7 +184,7 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£350</b><span>+ starter kit</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="EcoHome · Sustainable Living at Home">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="EcoHome · Sustainable Living at Home">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
@@ -178,7 +198,7 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£200</b><span>+ meals included</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with Manchester Eats is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with Manchester Eats is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
@@ -192,22 +212,22 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£450</b><span>+ keep the outfits</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="StyleHub · Spring Fashion Collaboration">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="StyleHub · Spring Fashion Collaboration">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
 
-      <article class="card op-card" data-cat="local content">
+      <article class="card op-card" data-cat="local content open">
         <div class="thumb"><img src="../../../img/post3.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>98% match</span><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:30</span></div>
         <div class="op-body">
-          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#2E6B4F">ECO<br>HOME</span><small class="strong">EcoHome</small><span class="badge b-purple no-dot">Invited you</span></div>
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#2E6B4F">ECO<br>HOME</span><small class="strong">EcoHome</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span><span class="badge b-purple no-dot">Invited you</span></div>
           <h3>Plastic-Free Kitchen Swap</h3>
           <p>Show one plastic-free swap from our range in your own kitchen and tell your followers why you made it.</p>
           <div class="meta"><span><i class="ph-duotone ph-map-pin"></i>Manchester (local)</span><span><i class="ph-duotone ph-video-camera"></i>1 video</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 15 Dec 2026</span></div>
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£180</b><span>+ free menu tasting</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="EcoHome · Plastic-Free Kitchen Swap">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="EcoHome · Plastic-Free Kitchen Swap">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
@@ -221,21 +241,21 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£220</b><span>+ fitness kit</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with FitPulse is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with FitPulse is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="local sharing">
+      <article class="card op-card" data-cat="local sharing open">
         <div class="thumb"><img src="../../../img/feed2.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>93% match</span></div>
         <div class="op-body">
-          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#7A4A2A">BEAN<br>THERE</span><small class="strong">Bean There</small></div>
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#7A4A2A">BEAN<br>THERE</span><small class="strong">Bean There</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span></div>
           <h3>Latte Art Weekend</h3>
           <p>Drop in this weekend, film our baristas pouring latte art and share it as a story.</p>
           <div class="meta"><span><i class="ph-duotone ph-map-pin"></i>Manchester (local)</span><span><i class="ph-duotone ph-camera"></i>Visit &amp; share</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 20 Dec 2026</span></div>
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£90</b><span>+ entry &amp; treats</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Bean There · Latte Art Weekend">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Bean There · Latte Art Weekend">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
@@ -249,7 +269,7 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£120</b><span>+ product bundle</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Urban Yoga · First Class Free">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Urban Yoga · First Class Free">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
@@ -263,21 +283,21 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£75</b><span>+ starter kit</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Northern Cinema · Student Night Launch">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Northern Cinema · Student Night Launch">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="local content applied">
+      <article class="card op-card" data-cat="local content applied open">
         <div class="thumb"><img src="../../../img/post5.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>87% match</span></div>
         <div class="op-body">
-          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#C8373C">MCR<br>EATS</span><small class="strong">Manchester Eats</small><span class="badge b-green no-dot">Applied</span></div>
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#C8373C">MCR<br>EATS</span><small class="strong">Manchester Eats</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span><span class="badge b-green no-dot">Applied</span></div>
           <h3>Street Food Market Tour</h3>
           <p>Take your audience on a walking tour of five stalls at our Saturday street food market.</p>
           <div class="meta"><span><i class="ph-duotone ph-map-pin"></i>Manchester (local)</span><span><i class="ph-duotone ph-images"></i>Carousel post</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 22 Dec 2026</span></div>
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£200</b><span>+ meals included</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with Manchester Eats is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with Manchester Eats is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
@@ -291,7 +311,7 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Reward</small><b>£150</b><span>+ keep the outfits</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Peak Nutrition · Protein Bar Taste Test">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Peak Nutrition · Protein Bar Taste Test">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
     </div>
@@ -352,7 +372,7 @@
     </div>
     <div class="row mt-16" style="justify-content:flex-end">
       <button class="btn btn-ghost" data-close>Cancel</button>
-      <button class="btn btn-primary" data-close data-toast="Application sent"><i class="ph-bold ph-paper-plane-tilt"></i>Send application</button>
+      <button class="btn btn-primary" type="button" id="op-send"><i class="ph-bold ph-paper-plane-tilt"></i>Send application</button>
     </div>
   </div>
 </div>
@@ -385,7 +405,7 @@
 <script>
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-opp]');
-    if (b) document.getElementById('m-apply-title').textContent = b.dataset.opp;
+    if (b) { document.getElementById('m-apply-title').textContent = b.dataset.opp; window.__opCard = b.closest('.op-card'); }
     if (e.target.closest('#ai-pitch')) {
       var t = (document.getElementById('m-apply-title').textContent.split('·')[0] || 'your brand').trim();
       document.getElementById('pitch').value = 'Hi ' + t + '! I\'m Sarah, a Manchester food and lifestyle creator with 23.5K followers and 4.8% engagement. My audience loves honest, cosy content about local spots, so I\'d create a warm, relaxed piece that shows your product in real life. I can deliver well before the deadline.';
@@ -394,6 +414,60 @@
     var inv = e.target.closest('[data-inv]');
     if (inv) { var li = inv.closest('.li'); li.style.opacity = '.45'; li.querySelector('.row').innerHTML = '<span class="badge ' + (inv.dataset.inv === 'accept' ? 'b-green">Accepted' : '">Declined') + '</span>'; }
   });
+</script>
+<script>
+  // Neil, 15 Dec: after activation creators land here; apply to anything, send connections, see broadcast ("Open to all") campaigns
+  (function () {
+    var $ = function (q, r) { return (r || document).querySelector(q); }, $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
+    function toast(t) { if (window.stToast) stToast(t); }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var list = $('.op-list');
+    // broadcast campaigns launched on the brand side (same browser, prototype)
+    var bc = []; try { bc = JSON.parse(localStorage.getItem('st-broadcast') || '[]'); } catch (e) { bc = []; }
+    var tpl = $('.op-card', list);
+    bc.slice().reverse().forEach(function (c) {
+      var a = tpl.cloneNode(true);
+      a.dataset.cat = 'open local'; a.classList.add('op-new');
+      $('.thumb img', a).src = '../../../img/' + (c.img || 'post12.jpg');
+      $('h3', a).textContent = c.title; $('.op-body p', a).textContent = c.desc;
+      var badges = $$('.op-body .row .badge', a); badges.forEach(function (x) { x.remove(); });
+      $('.op-body .row', a).insertAdjacentHTML('beforeend', '<span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span><span class="badge b-pink no-dot">New</span>');
+      $('.op-reward b', a).textContent = c.reward || '£150'; $('.op-reward span', a).textContent = c.extra || 'Broadcast by Grind & Co.';
+      $('.meta', a).innerHTML = '<span><i class="ph-duotone ph-broadcast"></i>Anyone can apply</span><span><i class="ph-duotone ph-calendar-blank"></i>' + esc(c.due || 'Due in 3 weeks') + '</span>';
+      $('[data-opp]', a).dataset.opp = 'Grind & Co. · ' + c.title;
+      list.insertBefore(a, list.firstChild);
+    });
+    // live tab counts
+    function recount() {
+      var cards = $$('.op-card', list);
+      $$('[data-tabs="opp"] [data-tab]').forEach(function (t) {
+        var k = t.dataset.tab, n = k === 'all' ? cards.length : cards.filter(function (c) { return (c.dataset.cat || '').split(' ').indexOf(k) > -1; }).length;
+        var sp = $('.n', t); if (sp) sp.textContent = n;
+      });
+    }
+    recount();
+    if (/[?&]welcome=1/.test(location.search)) { $('#op-welcome').hidden = false; }
+    $('#op-welcome-x').addEventListener('click', function () { $('#op-welcome').hidden = true; });
+    // connect with the brand
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-oconn]'); if (!b || b.classList.contains('is-sent')) return;
+      var brand = ($('.op-body .strong', b.closest('.op-card')) || {}).textContent || 'the brand';
+      b.classList.add('is-sent'); b.innerHTML = '<i class="ph-bold ph-check"></i>Requested'; toast('Connection request sent to ' + brand);
+    });
+    // send application: the card moves to "Applied"
+    $('#op-send').addEventListener('click', function () {
+      var c = window.__opCard;
+      if ($('#pitch').value.trim().length < 20) { toast('Write a short pitch first, or use "AI write my pitch"'); $('#pitch').focus(); return; }
+      $('#m-apply').classList.remove('is-on');
+      if (c && !c.classList.contains('is-applied')) {
+        c.classList.add('is-applied'); c.dataset.cat = (c.dataset.cat + ' applied').trim();
+        var pb = $('[data-opp]', c); pb.innerHTML = '<i class="ph-bold ph-check"></i>Applied';
+        recount();
+      }
+      $('#pitch').value = '';
+      toast('Application sent. You\'ll find it under Applied');
+    });
+  })();
 </script>
 </body>
 </html>

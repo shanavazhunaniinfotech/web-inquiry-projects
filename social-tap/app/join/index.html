@@ -268,11 +268,10 @@
     // the account type is picked here only; the brand signup starts at verifying the email (Neil, 15 Dec)
     function next(via) {
       var on = document.querySelector('.jn-opts .opt.is-on');
-      if (on && on.dataset.go === 'creator') { location.href = '../creator/signup/'; return; }
       try {
         sessionStorage.setItem('st-join', JSON.stringify({ via: via || 'email', mail: document.getElementById('jn-mail').value.trim(), both: !!(on && on.querySelector('b').textContent === 'Both') }));
       } catch (e) { /* private mode */ }
-      location.href = '../brand/signup/';
+      location.href = on && on.dataset.go === 'creator' ? '../creator/join/' : '../brand/signup/';   // creators: account sign-up page, then profile set-up (Neil, 15 Dec)
     }
     document.getElementById('jn-form').addEventListener('submit', function (e) { e.preventDefault(); next('email'); });
     document.querySelectorAll('[data-sso]').forEach(function (b) { b.addEventListener('click', function () { next(b.textContent.trim()); }); });

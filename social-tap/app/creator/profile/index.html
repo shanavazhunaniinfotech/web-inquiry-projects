@@ -84,6 +84,10 @@
       .pf-port { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .pf-cover .btn span { display: none; }
     }
+    .pf-xadd { display: flex; gap: 8px; }
+    .pf-xadd .input { flex: 1; min-width: 0; }
+    #pf-x-list .chip[hidden] { display: none; }
+    @media (max-width: 680px) { .pf-xadd { flex-direction: column; } }
   </style>
 </head>
 <body data-role="creator" data-page="profile">
@@ -180,6 +184,13 @@
             <button class="opt opt-sm is-on"><i class="ph-duotone ph-camera"></i><b>Content for ads</b></button>
             <button class="opt opt-sm"><i class="ph-duotone ph-broadcast"></i><b>Live streams</b></button>
           </div>
+        </section>
+
+        <section class="card" id="pf-extra">
+          <div class="card-head"><div><h2><i class="ph-duotone ph-plus-circle"></i>Additional services</h2><p>Extra things you offer. Brands see these on your profile, with View all.</p></div><button class="link" type="button" id="pf-x-all" style="border:0;background:none">View all</button></div>
+          <div class="chips" id="pf-x-list"></div>
+          <div class="pf-xadd mt-12"><input class="input" id="pf-x-in" placeholder="Add a service, e.g. Menu photography" aria-label="Add a service"><button class="btn btn-dark" type="button" id="pf-x-go"><i class="ph-fill ph-sparkle"></i>Check &amp; add</button></div>
+          <p class="small mt-8" id="pf-x-msg" hidden></p>
         </section>
 
         <section class="card">
@@ -369,5 +380,36 @@
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="../../assets/app.js"></script>
+<script>
+  // Additional services (Neil, 15 Dec): shared with the sign-up through localStorage; new ones are AI-checked (prototype rules)
+  (function () {
+    var DEF = ['Recipe development', 'Menu photography', 'Café takeovers', 'Product demos', 'Event hosting', 'Tasting nights', 'Copywriting'];
+    var list = document.getElementById('pf-x-list'), inp = document.getElementById('pf-x-in'), msg = document.getElementById('pf-x-msg'), all = document.getElementById('pf-x-all'), open = false;
+    function load() { try { var a = JSON.parse(localStorage.getItem('st-services') || '[]'); return a.concat(DEF.filter(function (x) { return a.indexOf(x) < 0; })); } catch (e) { return DEF.slice(); } }
+    var items = load();
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function draw() {
+      list.innerHTML = items.map(function (x, i) { return '<span class="chip chip-pk is-on"' + (!open && i > 5 ? ' hidden' : '') + '>' + esc(x) + ' <button type="button" data-x="' + i + '" aria-label="Remove ' + esc(x) + '" style="border:0;background:none;color:inherit;padding:0 2px"><i class="ph-bold ph-x"></i></button></span>'; }).join('');
+      all.hidden = items.length <= 6; all.textContent = open ? 'Show less' : 'View all ' + items.length;
+      try { localStorage.setItem('st-services', JSON.stringify(items.filter(function (x) { return DEF.indexOf(x) < 0; }))); } catch (e) { /* private mode */ }
+    }
+    draw();
+    all.addEventListener('click', function () { open = !open; draw(); });
+    list.addEventListener('click', function (e) { var b = e.target.closest('[data-x]'); if (b) { items.splice(+b.dataset.x, 1); draw(); } });
+    var BAD = ['anything', 'everything', 'stuff', 'things', 'misc', 'other', 'test', 'cheap', 'free'];
+    document.getElementById('pf-x-go').addEventListener('click', function () {
+      var w = inp.value.trim().replace(/\s+/g, ' '), err = '';
+      if (w.length < 3) err = 'That\'s a bit short. Describe the service in a few words.';
+      else if (/[^A-Za-z&'\-\/ ]/.test(w)) err = 'Use words only, without numbers or symbols.';
+      else if (!/[aeiouy]/i.test(w) || /(.)\1\1/i.test(w)) err = 'That doesn\'t look like a real word. Check the spelling.';
+      else if (BAD.indexOf(w.toLowerCase()) > -1) err = '"' + w + '" is too vague for brands to understand.';
+      else if (items.some(function (x) { return x.toLowerCase() === w.toLowerCase(); })) err = '"' + w + '" is already on your list.';
+      msg.hidden = false; msg.style.color = err ? '#8A5A00' : 'var(--green)';
+      if (err) { msg.textContent = 'AI check: ' + err; return; }
+      w = w.charAt(0).toUpperCase() + w.slice(1); items.unshift(w); inp.value = ''; draw(); msg.textContent = 'AI check: "' + w + '" is a clear service brands can book. Added.';
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('pf-x-go').click(); } });
+  })();
+</script>
 </body>
 </html>

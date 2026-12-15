@@ -43,6 +43,7 @@
     .pp-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
     .pp-acts .pp-wide { grid-column: span 2; }
     .pp-modal .modal-box { width: min(760px, 100%); }
+    .pp-x[hidden] { display: none; }
     .pp-prof { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
     .pp-prof img { width: 112px; height: 112px; border-radius: 22px; object-fit: cover; }
     .pp-prof h2 { font-size: 26px; font-weight: 900; font-style: italic; text-transform: uppercase; font-stretch: 110%; }
@@ -482,6 +483,10 @@
     <div class="socials" data-p="socials"></div>
     <div class="pp-sec">Recent content</div>
     <div class="grid" style="gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))" data-p="thumbs"></div>
+    <div class="pp-sec">Services</div>
+    <div class="chips" style="gap:6px" data-p="svc"></div>
+    <div class="pp-sec row-between" style="display:flex">Additional services <button class="link" type="button" id="pp-svc-all" style="border:0;background:none;font-size:13px">View all</button></div>
+    <div class="chips" style="gap:6px" data-p="extra"></div>
     <div class="pp-sec">Where their audience lives</div>
     <div class="hbars">
       <div class="hbar"><span>Manchester</span><div class="bar"><span style="--w:62%"></span></div><b>62%</b></div>
@@ -573,6 +578,19 @@
       why: ['Champions local venues and community events', 'Great fit for a launch night or tasting', 'Big Facebook following among 35–54s'] },
   };
   const IMG = '../../../img/';
+  // services + additional services (Neil, 15 Dec). Sarah's additional services include any added in the creator sign-up (same browser)
+  const SVC = ['Reels & TikToks', 'Stories', 'Photo posts', 'Visit & review'];
+  const EXTRA = { sarah: ['Recipe development', 'Menu photography', 'Café takeovers', 'Product demos', 'Event hosting', 'Tasting nights', 'Copywriting'], james: ['Run club meet-ups', 'Coffee tastings', 'Route videos', 'Product testing'], aisha: ['Family event hosting', 'Kids menu testing', 'Parent panels', 'Day-out guides', 'Party planning'] };
+  const DEF_EXTRA = ['Event hosting', 'Product demos', 'Photography', 'Copywriting'];
+  // people without a full record yet: build one from their card
+  function fromCard(card) {
+    const t = s => (card.querySelector(s) || {}).textContent || '';
+    const nums = [...card.querySelectorAll('.socials span')].map(x => [x.querySelector('i').className.match(/ph-([a-z]+)-logo/)[1], x.querySelector('i').className.match(/c-(\w+)/)[1], x.textContent.trim()]);
+    return { name: t('h3').trim(), img: card.querySelector('.pp-ph').src.split('/img/')[1], loc: t('.pp-loc').trim(), type: [t('.pp-id .badge').trim(), (card.querySelector('.pp-id .badge').className.match(/b-\w+/) || ['b-purple'])[0]],
+      match: parseInt(t('.badge.b-pink')) || 90, reach: nums.length ? nums[0][2] : '–', eng: '4.5%', views: '1.8k', collabs: 5, rate: 'From £60 per post',
+      bio: 'Local creator sharing ' + [...card.querySelectorAll('.chips .tag')].map(x => x.textContent.toLowerCase()).join(', ') + ' around Greater Manchester.',
+      socials: nums, thumbs: ['feed2.jpg', 'post4.jpg', 'post7.jpg'], why: [...card.querySelectorAll('.pp-why li')].map(x => x.textContent) };
+  }
   const $ = (s, r = document) => r.querySelector(s);
   let current = P.sarah;
   function fill(p) {
@@ -585,12 +603,23 @@
     $('[data-p="socials"]', m).innerHTML = p.socials.map(s => `<span><i class="ph-fill ph-${s[0]}-logo c-${s[1]}"></i>${s[2]}</span>`).join('');
     $('[data-p="thumbs"]', m).innerHTML = p.thumbs.map((t, i) => `<div class="thumb sq"><img src="${IMG + t}" alt="">${i === 0 ? '<span class="play"><i class="ph-fill ph-play"></i></span>' : ''}</div>`).join('');
     $('[data-p="why"]', m).innerHTML = p.why.map(w => `<li>${w}</li>`).join('');
+    let extra = (EXTRA[p.key] || DEF_EXTRA).slice();
+    if (p.key === 'sarah') { try { JSON.parse(localStorage.getItem('st-services') || '[]').forEach(x => { if (!extra.includes(x)) extra.unshift(x); }); } catch (e) { /* private mode */ } }
+    const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    $('[data-p="svc"]', m).innerHTML = SVC.map(x => `<span class="tag">${esc(x)}</span>`).join('');
+    $('[data-p="extra"]', m).innerHTML = extra.map((x, i) => `<span class="tag pp-x"${i > 2 ? ' hidden' : ''}>${esc(x)}</span>`).join('');
+    const all = $('#pp-svc-all'); all.hidden = extra.length <= 3; all.textContent = 'View all ' + extra.length;
     $('[data-inv="name"]').textContent = p.name;
     $('[data-inv="btn"]').dataset.toast = 'Invite sent to ' + p.name;
   }
   document.addEventListener('click', e => {
     const card = e.target.closest('[data-person]');
-    if (card && e.target.closest('[data-open]')) fill(P[card.dataset.person]);
+    if (card && e.target.closest('[data-open]')) { const k = card.dataset.person; fill(Object.assign({ key: k }, P[k] || fromCard(card))); }
+    if (e.target.closest('#pp-svc-all')) {
+      const b = $('#pp-svc-all'), open = b.dataset.open !== '1';
+      document.querySelectorAll('#m-profile .pp-x').forEach((x, i) => { x.hidden = !open && i > 2; });
+      b.dataset.open = open ? '1' : ''; b.textContent = open ? 'Show less' : 'View all ' + document.querySelectorAll('#m-profile .pp-x').length;
+    }
     const j = e.target.closest('[data-tab-jump]');
     if (j) { const t = document.querySelector(`[data-tabs="ppl"] [data-tab="${j.dataset.tabJump}"]`); if (t) { t.click(); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
   }, true);

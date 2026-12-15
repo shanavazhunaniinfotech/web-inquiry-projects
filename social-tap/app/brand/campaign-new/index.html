@@ -77,6 +77,8 @@
       .cn-goal span { display: none; }
       .cn-goal::after { width: 18px; height: 18px; top: 8px; right: 8px; }
     }
+      .cn-who .opt span { display: block; }
+    .cn-who-note { margin-top: 10px; }
   </style>
 </head>
 <body data-role="brand" data-page="campaign-new">
@@ -193,6 +195,13 @@
       <div class="step-head"><h1>Who do you want to <span class="pk">reach?</span></h1><p>We'll match you with people whose followers fit.</p></div>
       <div class="grid g-side">
         <div class="card">
+          <div class="cn-block">
+            <p class="cn-sec">Who can apply?</p>
+            <div class="grid g-2 cn-opts cn-who" id="cn-who" data-single style="gap:12px">
+              <div class="opt is-on" data-who="invite"><i class="ph-duotone ph-envelope-simple"></i><b>Invite creators</b><span>You choose who to invite. Only they can apply.</span></div>
+              <div class="opt" data-who="broadcast"><i class="ph-duotone ph-broadcast"></i><b>Broadcast to everyone</b><span>Anyone can apply. It shows in every creator's Opportunities as "Open to all".</span></div>
+            </div>
+          </div>
           <div class="cn-block">
             <p class="cn-sec">Reach</p>
             <div class="grid g-3 cn-opts" data-single style="gap:12px">
@@ -348,7 +357,8 @@
           <div class="card cn-sum"><div class="card-head"><h3><i class="ph-duotone ph-users-three"></i>Audience</h3><a class="link" data-goto="3" href="#step-3">Edit</a></div>
             <p class="small">Local area · <span data-sum="radius">5 miles</span> around Manchester M4</p>
             <div class="chips mt-8" style="gap:6px"><span class="tag">Food &amp; drink</span><span class="tag">Coffee</span><span class="tag">Lifestyle</span></div>
-            <p class="muted small mt-8">Everyday people and creators · under 5k followers</p></div>
+            <p class="muted small mt-8">Everyday people and creators · under 5k followers</p>
+            <p class="small mt-8"><span class="badge b-purple no-dot" id="cn-who-sum"><i class="ph-bold ph-envelope-simple"></i>Invite only</span></p></div>
           <div class="card cn-sum"><div class="card-head"><h3><i class="ph-duotone ph-wallet"></i>Budget</h3><a class="link" data-goto="4" href="#step-4">Edit</a></div>
             <div class="cn-big" style="font-size:28px" data-sum="budget">£500</div>
             <p class="muted small"><span data-sum="per">£60</span> per person + free drink · Mix</p>
@@ -438,6 +448,31 @@
   });
   people(); summary();
 })();
+</script>
+<script>
+  // Invite or broadcast (Neil, 15 Dec). Broadcast campaigns appear in creators' Opportunities as "Open to all" (prototype: same browser)
+  (function () {
+    var who = document.getElementById('cn-who'), sum = document.getElementById('cn-who-sum');
+    function mode() { var on = who.querySelector('.opt.is-on'); return on ? on.dataset.who : 'invite'; }
+    function show() {
+      var b = mode() === 'broadcast';
+      sum.className = 'badge no-dot ' + (b ? 'b-green' : 'b-purple');
+      sum.innerHTML = b ? '<i class="ph-bold ph-broadcast"></i>Broadcast: anyone can apply' : '<i class="ph-bold ph-envelope-simple"></i>Invite only';
+    }
+    who.addEventListener('click', function () { setTimeout(show, 0); }); show();
+    var launch = document.querySelector('[data-done="../campaigns/"]');
+    launch.addEventListener('click', function () {
+      if (mode() !== 'broadcast') return;
+      var name = document.getElementById('cn-name').value.trim() || 'Winter Warmers Week';
+      var desc = document.getElementById('cn-desc').value.trim() || 'Visit Grind & Co. this January, try our winter menu and share it with your followers.';
+      var per = (document.querySelector('[data-sum="per"]') || {}).textContent || '£60';
+      var list = []; try { list = JSON.parse(localStorage.getItem('st-broadcast') || '[]'); } catch (e) { list = []; }
+      list = list.filter(function (c) { return c.title !== name; });
+      list.unshift({ title: name, desc: desc, reward: per.trim(), extra: 'per person + free drink', due: 'Ends 31 Jan 2027', img: 'post12.jpg' });
+      try { localStorage.setItem('st-broadcast', JSON.stringify(list.slice(0, 5))); } catch (e) { /* private mode */ }
+      if (window.stToast) stToast('Broadcast: every creator can now see and apply for "' + name + '"');
+    }, true);
+  })();
 </script>
 </body>
 </html>
