@@ -331,7 +331,7 @@
   }
   // Who is signed in; admins can open the review list.
   var me = null;
-  fetch('api/me', { credentials: 'same-origin', cache: 'no-store' })
+  fetch('api/me/', { credentials: 'same-origin', cache: 'no-store' })
     .then(function (r) { if (r.status === 401) { location.replace('login/'); return null; } return r.ok ? r.json() : null; })
     .then(function (d) {
       if (!d) return;

@@ -99,7 +99,9 @@ function goToLogin(request, pathname) {
 }
 
 export default async function middleware(request) {
-  const { pathname } = new URL(request.url);
+  const { pathname: rawPath } = new URL(request.url);
+  // vercel.json has trailingSlash: true, so compare paths without the final slash.
+  const pathname = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
   const isGallery = pathname === '/gallery' || pathname.startsWith('/gallery/') ||
     pathname.startsWith('/api/gallery-submissions');
 
@@ -111,7 +113,7 @@ export default async function middleware(request) {
   }
 
   // Open without signing in: the sign-in page and the logo it shows.
-  if (pathname === '/gallery/login' || pathname.startsWith('/gallery/login/') || pathname === '/gallery/logo.png') return;
+  if (pathname === '/gallery/login' || pathname === '/gallery/logo.png') return;
   if (pathname === '/gallery/api/login') {
     return request.method === 'POST' ? login(request) : json({ error: 'Use the sign-in page.' }, 405);
   }
