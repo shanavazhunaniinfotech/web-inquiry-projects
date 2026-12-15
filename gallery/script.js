@@ -43,6 +43,7 @@
   var hits = [];
   var terms = [];
   var featured = false;
+  var searchHost = '';
 
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
   function initial(name) {
@@ -128,8 +129,29 @@
   }
 
   // ---------- filtering ----------
+  // A pasted link (https://www.site.com/page) becomes its domain, site.com
+  function hostOf(q) {
+    if (/\s/.test(q)) return '';
+    var m = q.match(/^(?:[a-z]+:\/\/)?(?:www\.)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?::\d+)?(?:[\/?#].*)?$/);
+    return m ? m[1] : '';
+  }
+  function sameSite(d, host) { return d === host || d.slice(-host.length - 1) === '.' + host || host.slice(-d.length - 1) === '.' + d; }
+
   function compute() {
     var q = state.q.toLowerCase().trim();
+    searchHost = '';
+    var host = hostOf(q);
+    if (host) {
+      var found = D.filter(function (r) {
+        return (!state.niche || r[1] === state.niche) && (!state.platform || r[3] === state.platform) &&
+          (!state.category || r[2] === state.category) && (!state.feature || hasFeat(r, state.feature)) && sameSite(r.d, host);
+      });
+      if (found.length || /^[a-z]+:\/\//.test(q)) {
+        found.sort(function (a, b) { return (a.d === host ? 0 : 1) - (b.d === host ? 0 : 1); });
+        terms = [host]; hits = found; featured = false; searchHost = host;
+        return;
+      }
+    }
     terms = q.split(/\s+/).filter(Boolean);
     hits = [];
     // First page with no search or filter: only the hand-picked best designs.
@@ -166,6 +188,7 @@
     if (state.page > pages) state.page = pages;
     var start = (state.page - 1) * PER_PAGE;
     $('grid').innerHTML = hits.slice(start, start + PER_PAGE).map(card).join('');
+    $('empty').textContent = searchHost ? searchHost + ' isn\u2019t in the gallery yet. You can add it with \u201c+ Add a website\u201d.' : 'No websites match that search. Try fewer words or reset the filters.';
     $('empty').hidden = hits.length > 0;
     var filtered = hits.length < D.length;
     if (featured) {
@@ -454,6 +477,7 @@
       D.forEach(function (r) {
         r.h = (r[0] + ' ' + r[1] + ' ' + r[2] + ' ' + r[3] + ' ' + r[4] + ' ' + r[5] + ' ' + r[8] + ' ' +
           feats(r).map(function (f) { return FEAT[f.c][0] + ' ' + FEAT[f.c][1] + ' ' + f.app; }).join(' ')).toLowerCase();
+        r.d = r[5].toLowerCase().replace(/^www\./, '');
         byDomain[r[5]] = r;
       });
       var N = tally(1), P = tally(3), C = tally(2);
