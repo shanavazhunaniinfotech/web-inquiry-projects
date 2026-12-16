@@ -2,14 +2,15 @@
 <html lang="nl-BE">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Noodpakket kopen voor 72 uur | Wees Voorbereid – België &amp; Nederland</title>
 <meta name="description" content="Complete 72-uurs noodpakketten voor gezinnen, senioren en onderweg. Voor 15u besteld, vandaag verzonden. Gratis levering vanaf €49 in België en Nederland. Betaal met Bancontact of iDEAL.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A0A0A">
 <link rel="icon" href="img/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/cut/radio-solar.webp">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -19,383 +20,348 @@
 ]}
 </script>
 </head>
-<body>
+<body class="is-loading">
 
-<!-- CRO notes toggle (for the client presentation) -->
-<button class="cro-toggle" id="croToggle" aria-pressed="false">
-  <span class="cro-dot"></span><span class="cro-label">Show CRO notes</span>
-</button>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-batt"><span id="loadFill"></span></div>
+  <p class="loader-n"><span id="loadN">0</span>%</p>
+</div>
 
-<!-- Announcement bar -->
-<div class="announce" data-note="1|Announcement bar|The 3 strongest buying reasons (free shipping, same-day dispatch, returns) are visible on every page before the visitor even scrolls. Free shipping above €49 is the #1 reason people complete an order online, and every pack is above €49.">
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+
+<button class="cro-toggle" id="croToggle" aria-pressed="false"><span class="cro-dot"></span><span class="cro-label">Show CRO notes</span></button>
+
+<div class="announce" data-note="01|Announcement bar|The 3 strongest buying reasons (free shipping from €49, same-day dispatch, 14-day returns) rotate on every page, before anyone scrolls. All 3 packs are above €49, so every pack buyer sees 'free shipping' as a given.">
   <div class="announce-track" id="announceTrack">
     <p><b>Gratis levering</b> vanaf €49 in België &amp; Nederland</p>
     <p>Voor <b>15u besteld</b> = vandaag verzonden</p>
-    <p><b>14 dagen</b> bedenktijd · veilig betalen met Bancontact &amp; iDEAL</p>
+    <p><b>14 dagen</b> bedenktijd · betaal met Bancontact of iDEAL</p>
   </div>
 </div>
 
-<!-- Header -->
 <header class="header" id="header">
-  <div class="wrap header-inner">
-    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"><span></span><span></span></button>
-    <a href="#" class="logo" aria-label="Wees Voorbereid home"><img src="img/logo.png" alt="Wees Voorbereid" width="140" height="64"></a>
+  <div class="header-pill">
+    <a href="#" class="logo" aria-label="Wees Voorbereid"><img src="img/logo.png" alt="Wees Voorbereid" width="120" height="55"></a>
     <nav class="nav" id="nav" aria-label="Hoofdmenu">
-      <a href="#pakketten">Noodpakketten</a>
-      <a href="#losse-producten">Losse producten</a>
-      <a href="#waarom-nu">Waarom 72 uur?</a>
-      <a href="#reviews">Reviews</a>
-      <a href="#faq">Verzending &amp; FAQ</a>
+      <a href="#pakketten" data-hover>Noodpakketten</a>
+      <a href="#losse-producten" data-hover>Losse producten</a>
+      <a href="#72-uur" data-hover>Waarom 72 uur?</a>
+      <a href="#reviews" data-hover>Reviews</a>
+      <a href="#faq" data-hover>FAQ</a>
     </nav>
-    <div class="header-actions">
-      <div class="lang" aria-label="Taal">
-        <button class="on">NL</button><button>FR</button><button>EN</button>
-      </div>
-      <button class="icon-btn" aria-label="Zoeken"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-      <button class="icon-btn cart-btn" id="cartBtn" aria-label="Winkelwagen openen">
+    <div class="h-actions">
+      <div class="lang"><button class="on">NL</button><button>FR</button><button>EN</button></div>
+      <button class="cart-btn" id="cartBtn" aria-label="Winkelwagen openen" data-hover>
         <svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 7Z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>
-        <span class="cart-count" id="cartCount">0</span>
+        <span class="cart-n" id="cartCount">0</span>
       </button>
+      <button class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
     </div>
   </div>
 </header>
 
 <main>
 
-<!-- HERO -->
-<section class="hero" id="hero" data-note="2|Hero: promise + one action|Dark, calm, premium: it feels like being ready when the lights go out (the flashlight from your logo follows the mouse). Headline keeps your own line. One main button goes straight to the packs, a soft second button catches people who are not ready yet. Rating, dispatch and Belgian company are right under the button, because trust must be seen at the moment of the click.">
-  <div class="beam" aria-hidden="true"></div>
-  <div class="torch" id="torch" aria-hidden="true"></div>
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="pulse"></span> Belgisch bedrijf · voorbereid in 72 uur</p>
-      <h1 class="hero-title">
-        <span class="line"><span>Voorbereid zijn</span></span>
-        <span class="line"><span>is geen paniek.</span></span>
-        <span class="line"><span class="hl">Het is gewoon slim.</span></span>
-      </h1>
-      <p class="hero-sub">Complete 72-uurs noodpakketten voor gezinnen, senioren en onderweg. Samengesteld volgens de richtlijnen van het Nationaal Crisiscentrum. Klaar om in de kast te zetten.</p>
-      <div class="hero-ctas">
-        <a href="#pakketten" class="btn btn-yellow btn-lg magnetic">Kies jouw noodpakket <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        <a href="#keuzehulp" class="btn btn-ghost btn-lg">Welk pakket past bij mij?</a>
-      </div>
-      <ul class="hero-trust">
-        <li><span class="stars">★★★★★</span> Tevreden klanten in BE &amp; NL</li>
-        <li><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg> Voor 15u = vandaag verzonden</li>
-        <li><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg> 14 dagen bedenktijd</li>
-      </ul>
+<!-- HERO: BLACKOUT -->
+<section class="hero" id="hero" data-note="02|Hero: the blackout|The page opens the way an emergency starts: in the dark. The cursor is a flashlight (the same one as in your logo), and wherever it shines, your real products light up with their name. People play with it, which keeps them on the page longer. The message is your own line, made shorter and bigger. One yellow button goes to the packs, and the starting price, a live dispatch countdown and trust points sit right under it.">
+  <div class="hero-stage" id="stage" aria-hidden="true">
+    <figure class="hp" style="--x:8%;--y:18%;--w:210px;--r:-12deg" data-d="1.4"><img src="img/cut/radio-solar.webp" alt=""><figcaption>Noodradio op zonne-energie</figcaption></figure>
+    <figure class="hp" style="--x:3%;--y:60%;--w:230px;--r:8deg" data-d="1"><img src="img/cut/ehbo.webp" alt=""><figcaption>EHBO-set · 280 stuks</figcaption></figure>
+    <figure class="hp" style="--x:23%;--y:76%;--w:160px;--r:-22deg" data-d="1.8"><img src="img/cut/zakmes.webp" alt=""><figcaption>Multitool</figcaption></figure>
+    <figure class="hp" style="--x:77%;--y:12%;--w:240px;--r:-28deg" data-d="1.2"><img src="img/cut/zaklamp.webp" alt=""><figcaption>Zaklamp</figcaption></figure>
+    <figure class="hp" style="--x:84%;--y:44%;--w:160px;--r:10deg" data-d="1.6"><img src="img/cut/powerbank.webp" alt=""><figcaption>Powerbank 10.000 mAh</figcaption></figure>
+    <figure class="hp" style="--x:66%;--y:72%;--w:220px;--r:-8deg" data-d="1"><img src="img/cut/zonnepaneel.webp" alt=""><figcaption>Zonnepaneel met lader</figcaption></figure>
+    <figure class="hp" style="--x:87%;--y:73%;--w:140px;--r:14deg" data-d="2"><img src="img/cut/waterdichte-zak.webp" alt=""><figcaption>Waterdichte zak</figcaption></figure>
+    <figure class="hp hp-sm" style="--x:22%;--y:5%;--w:140px;--r:18deg" data-d="2.2"><img src="img/cut/zaklamp-solar.webp" alt=""><figcaption>Lamp met zonnepaneel</figcaption></figure>
+  </div>
+  <div class="dark" id="dark" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+
+  <div class="hero-c">
+    <p class="eyebrow"><span class="rec"></span>Noodpakketten · 72 uur zelfredzaam</p>
+    <h1 class="h1">
+      <span class="ln"><span>Geen paniek.</span></span>
+      <span class="ln"><span class="y">Gewoon voorbereid.</span></span>
+    </h1>
+    <p class="hero-sub">Complete noodpakketten voor stroomuitval, wateroverlast en elke noodsituatie. Samengesteld volgens de richtlijnen van het Nationaal Crisiscentrum. Klaar om in de kast te zetten.</p>
+    <div class="hero-cta">
+      <a href="#pakketten" class="btn btn-y btn-xl magnetic" data-hover><span>Kies jouw noodpakket</span><i class="arr"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
+      <span class="from">vanaf <b>€105,50</b><s>€117,80</s></span>
     </div>
-    <div class="hero-visual">
-      <div class="hero-card" id="heroCard">
-        <img src="img/pack-premium.webp" alt="PREMIUM noodpakket voor het hele gezin" width="900" height="900" fetchpriority="high">
-        <div class="hero-card-bar">
-          <div><span class="tag">Meest gekozen</span><strong>PREMIUM noodpakket</strong><small>410+ stuks · 72 uur zelfredzaam</small></div>
-          <div class="price"><s>€178,50</s><b>€149</b></div>
+  </div>
+
+  <div class="hero-foot">
+    <div class="hf-item"><span class="stars">★★★★★</span><span>Tevreden gezinnen in BE &amp; NL</span></div>
+    <div class="hf-item hf-live"><span class="live"></span><span id="cutoff">Voor 15u besteld = vandaag verzonden</span></div>
+    <div class="hf-item hide-m"><span class="flag"><i></i><i></i><i></i></span><span>Belgisch bedrijf · Wingene</span></div>
+  </div>
+  <p class="torch-hint hide-m" id="hint">Beweeg je zaklamp</p>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-t">
+    <span>Stroomuitval</span><i>✦</i><span>Wateroverlast</span><i>✦</i><span>Storm</span><i>✦</i><span>Cyberaanval</span><i>✦</i><span>72 uur zelfredzaam</span><i>✦</i>
+    <span>Stroomuitval</span><i>✦</i><span>Wateroverlast</span><i>✦</i><span>Storm</span><i>✦</i><span>Cyberaanval</span><i>✦</i><span>72 uur zelfredzaam</span><i>✦</i>
+  </div>
+</div>
+
+<section class="trust" data-note="03|Trust strip|Right after the first impression we answer the 4 silent questions of a first-time buyer: how fast, can I return it, can I pay my usual way, who is behind this shop. Bancontact and iDEAL tell Belgian and Dutch visitors this shop is made for them.">
+  <div class="wrap trust-row">
+    <div class="t-i"><b>Gratis levering</b><span>vanaf €49 · Bpost &amp; PostNL</span></div>
+    <div class="t-i"><b>Morgen in huis</b><span>in België, voor 15u besteld</span></div>
+    <div class="t-i"><b>14 dagen</b><span>bedenktijd, volledig terugbetaald</span></div>
+    <div class="t-i pays"><span>Bancontact</span><span>iDEAL</span><span>VISA</span><span>Mastercard</span></div>
+  </div>
+</section>
+
+<!-- KIT ASSEMBLY -->
+<section class="kit" id="kit" data-note="04|The kit packs itself|Instead of a boring list, the visitor scrolls and watches the PREMIUM kit fill up, item by item, while the counter runs to 410+. Seeing every item makes €149 feel like great value (the 'so much for this price' effect your reviewers talk about). It ends with the price and a button, at the moment the value is clearest.">
+  <div class="kit-pin" id="kitPin">
+    <div class="wrap kit-grid">
+      <div class="kit-copy">
+        <p class="kicker">Wat zit erin?</p>
+        <h2 class="h2">Alles wat je nodig hebt.<br><span class="mute">In één pakket.</span></h2>
+        <div class="kit-count"><span id="kitN">0</span><small>stuks<br>inhoud</small></div>
+        <p class="kit-now" id="kitNow">Scroll om het PREMIUM pakket te vullen</p>
+        <div class="kit-end" id="kitEnd">
+          <div class="kit-price"><span>PREMIUM noodpakket</span><b>€149</b><s>€178,50</s></div>
+          <button class="btn btn-y btn-lg" data-add="premium" data-hover>In winkelwagen</button>
         </div>
       </div>
-      <div class="chip chip-a"><b>410+</b> stuks inhoud</div>
-      <div class="chip chip-b"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Bestel binnen <b id="cutoff">--</b> · vandaag verzonden</div>
+      <div class="case" id="case">
+        <div class="case-lid"><img src="img/logo.png" alt="" width="110" height="50"><span>PREMIUM · 72u</span></div>
+        <div class="slots" id="slots">
+          <div class="slot" data-c="24" data-l="Noodradio met zonnepaneel + USB-lader"><img src="img/cut/radio-solar.webp" alt="Noodradio met zonnepaneel"></div>
+          <div class="slot" data-c="48" data-l="Zaklamp met ingebouwd zonnepaneel"><img src="img/cut/zaklamp-solar.webp" alt="Zaklamp met zonnepaneel"></div>
+          <div class="slot" data-c="52" data-l="4 dubbelzijdige nooddekens"><img src="img/cut/nooddeken.webp" alt="Nooddeken"></div>
+          <div class="slot" data-c="332" data-l="EHBO-set · 280 artikelen"><img src="img/cut/ehbo.webp" alt="EHBO-set"></div>
+          <div class="slot" data-c="336" data-l="Zonnepaneel met lader"><img src="img/cut/zonnepaneel.webp" alt="Zonnepaneel"></div>
+          <div class="slot" data-c="400" data-l="4 aanstekers + 120 lucifers"><img src="img/cut/aanstekers.webp" alt="Aanstekers"></div>
+          <div class="slot" data-c="404" data-l="Survivalmes"><img src="img/cut/survival-mes.webp" alt="Survivalmes"></div>
+          <div class="slot" data-c="408" data-l="Powerbank 10.000 mAh"><img src="img/cut/powerbank.webp" alt="Powerbank"></div>
+          <div class="slot" data-c="410" data-l="Waterdichte opbergzak"><img src="img/cut/waterdichte-zak.webp" alt="Waterdichte zak"></div>
+        </div>
+      </div>
     </div>
   </div>
-  <a href="#vertrouwen" class="scroll-cue" aria-label="Scroll"><span></span></a>
 </section>
 
-<!-- TRUST STRIP -->
-<section class="trust" id="vertrouwen" data-note="3|Trust strip|Right after the hero we answer the 4 silent questions every first-time buyer has: Is it fast? Can I return it? Can I pay my usual way? Who is behind this shop? Showing Bancontact and iDEAL tells Belgian and Dutch visitors immediately that this shop is made for them.">
-  <div class="wrap trust-grid">
-    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><div><b>Gratis levering vanaf €49</b><span>Bpost &amp; PostNL, ook naar afhaalpunt</span></div></div>
-    <div class="trust-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>Morgen in huis (BE)</b><span>Voor 15u besteld = vandaag verzonden</span></div></div>
-    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><div><b>14 dagen bedenktijd</b><span>Volledig terugbetaald</span></div></div>
-    <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b>Belgisch bedrijf</b><span>GEOFF BV · Wingene</span></div></div>
-    <div class="pay-row" aria-label="Betaalmethoden">
-      <span class="pay">Bancontact</span><span class="pay">iDEAL</span><span class="pay">VISA</span><span class="pay">Mastercard</span><span class="pay">Amex</span>
-    </div>
-  </div>
-</section>
-
-<!-- PACKS -->
-<section class="packs section" id="pakketten" data-note="4|The 3 packs, right after trust|This is where the money is, so it comes early. Three options is the proven sweet spot (good, better, best). PREMIUM is raised and labelled 'Meest gekozen', so most people compare UP to it, which makes PLUS look like great value and lifts the average order. The old price, the euro saving and 'what is extra' make the difference clear in 3 seconds. Every card has its own add-to-cart, no extra click to a product page needed.">
+<!-- PACK CONFIGURATOR -->
+<section class="packs" id="pakketten" data-note="05|Pick your pack (a product page on the homepage)|Premium brands sell like this: one big product stage and three clear options, so nobody needs three tabs to compare. PREMIUM is pre-selected and marked 'Meest gekozen', so people compare down from it and PLUS looks like a smart middle choice. Switching shows exactly what you gain or lose. The batteries add-on (+€5) is a classic order bump. Saving, free shipping and dispatch time sit right next to the button.">
   <div class="wrap">
     <div class="sec-head">
       <p class="kicker">Onze noodpakketten</p>
-      <h2 class="h2 split">Eén keer kopen. <em>72 uur gerust.</em></h2>
-      <p class="sec-sub">Elk pakket is compleet, getest en klaar voor gebruik. Kies op basis van je gezin en hoeveel comfort je wilt.</p>
+      <h2 class="h2">Eén keer kopen. <span class="mute">72 uur gerust.</span></h2>
     </div>
-
-    <div class="pack-grid">
-      <!-- BASIS -->
-      <article class="pack reveal" data-id="basis">
-        <div class="pack-media"><img src="img/pack-basis.webp" alt="BASIS noodpakket" loading="lazy" width="900" height="900"><span class="badge">Beste prijs</span></div>
-        <div class="pack-body">
-          <h3>BASIS</h3>
-          <p class="pack-for">Voor 1 à 2 personen of als eerste stap</p>
-          <div class="pack-price"><b>€105,50</b><s>€117,80</s><span class="save">Bespaar €12,30</span></div>
-          <p class="pack-count"><b>350+</b> stuks inhoud</p>
-          <ul class="checks">
-            <li>Noodradio + reservebatterijen</li>
-            <li>Zaklamp + reservebatterijen</li>
-            <li>2 dubbelzijdige nooddekens</li>
-            <li>EHBO-set (280-delig)</li>
-            <li>Zonnepaneel met lader</li>
-            <li>2 aanstekers + 60 lucifers</li>
-            <li>Survivalmes · powerbank 2.200 mAh</li>
-          </ul>
-          <button class="btn btn-dark btn-block add" data-add="basis">In winkelwagen · €105,50</button>
+    <div class="cfg">
+      <div class="cfg-stage">
+        <div class="cfg-img">
+          <img id="cfgImg" src="img/pack-premium.webp" alt="PREMIUM noodpakket" width="900" height="900" loading="lazy">
+          <span class="cfg-badge" id="cfgBadge">★ Meest gekozen</span>
         </div>
-      </article>
-
-      <!-- PREMIUM (featured, center) -->
-      <article class="pack pack-featured reveal" data-id="premium">
-        <div class="ribbon">★ Meest gekozen</div>
-        <div class="pack-media"><img src="img/pack-premium.webp" alt="PREMIUM noodpakket" loading="lazy" width="900" height="900"><span class="badge badge-yellow">Beste toestellen</span></div>
-        <div class="pack-body">
-          <h3>PREMIUM</h3>
-          <p class="pack-for">Voor gezinnen tot 4 personen · maximale zekerheid</p>
-          <div class="pack-price"><b>€149</b><s>€178,50</s><span class="save">Bespaar €29,50</span></div>
-          <p class="pack-count"><b>410+</b> stuks inhoud · alles uit PLUS, en:</p>
-          <ul class="checks">
-            <li class="plus">Noodradio met zonnepaneel + USB-lader</li>
-            <li class="plus">4 nooddekens: voor het hele gezin</li>
-            <li class="plus">Powerbank 10.000 mAh (4× capaciteit)</li>
-            <li>Zaklamp met ingebouwd zonnepaneel</li>
-            <li>Waterdichte opbergzak</li>
-            <li>EHBO-set (280-delig) · zonnepaneel</li>
-            <li>4 aanstekers + 120 lucifers · survivalmes</li>
-          </ul>
-          <button class="btn btn-yellow btn-block add" data-add="premium">In winkelwagen · €149</button>
-          <p class="micro"><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg> Gratis verzending · vandaag verzonden voor 15u</p>
+        <div class="cfg-thumbs" id="cfgThumbs"></div>
+      </div>
+      <div class="cfg-panel">
+        <div class="opts-pack" role="radiogroup" aria-label="Kies een pakket">
+          <button class="op" role="radio" aria-checked="false" data-pack="basis" data-hover>
+            <span class="op-top"><b>BASIS</b><em>Beste prijs</em></span>
+            <span class="op-sub">1–2 personen · 350+ stuks</span>
+            <span class="op-p"><b>€105,50</b><s>€117,80</s></span>
+          </button>
+          <button class="op" role="radio" aria-checked="false" data-pack="plus" data-hover>
+            <span class="op-top"><b>PLUS</b><em>Beste balans</em></span>
+            <span class="op-sub">Kleine gezinnen · 410+ stuks</span>
+            <span class="op-p"><b>€132,90</b><s>€156,00</s></span>
+          </button>
+          <button class="op on" role="radio" aria-checked="true" data-pack="premium" data-hover>
+            <span class="op-top"><b>PREMIUM</b><em class="hot">Meest gekozen</em></span>
+            <span class="op-sub">Gezinnen tot 4 · beste toestellen</span>
+            <span class="op-p"><b>€149</b><s>€178,50</s></span>
+          </button>
         </div>
-      </article>
-
-      <!-- PLUS -->
-      <article class="pack reveal" data-id="plus">
-        <div class="pack-media"><img src="img/pack-plus.webp" alt="PLUS noodpakket" loading="lazy" width="900" height="900"><span class="badge">Beste balans</span></div>
-        <div class="pack-body">
-          <h3>PLUS</h3>
-          <p class="pack-for">Voor koppels en kleine gezinnen</p>
-          <div class="pack-price"><b>€132,90</b><s>€156,00</s><span class="save">Bespaar €23,10</span></div>
-          <p class="pack-count"><b>410+</b> stuks inhoud · alles uit BASIS, en:</p>
-          <ul class="checks">
-            <li class="plus">Luxe zaklamp met zonnepaneel + powerbank</li>
-            <li class="plus">Waterdichte opbergzak</li>
-            <li class="plus">Dubbel zoveel vuur: 4 aanstekers + 120 lucifers</li>
-            <li>Noodradio + reservebatterijen</li>
-            <li>2 nooddekens · EHBO-set (280-delig)</li>
-            <li>Zonnepaneel met lader</li>
-            <li>Survivalmes · powerbank 2.200 mAh</li>
-          </ul>
-          <button class="btn btn-dark btn-block add" data-add="plus">In winkelwagen · €132,90</button>
+        <div class="cfg-info">
+          <div class="cfg-head"><h3 id="cfgName">PREMIUM noodpakket</h3><span class="save" id="cfgSave">Je bespaart €29,50</span></div>
+          <ul class="contents" id="cfgList"></ul>
         </div>
-      </article>
-    </div>
-
-    <div class="compare-wrap">
-      <button class="compare-toggle" id="compareToggle" aria-expanded="false">Vergelijk alle inhoud naast elkaar <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div class="compare" id="compare" hidden>
-        <table>
-          <thead><tr><th>Inhoud</th><th>BASIS</th><th>PLUS</th><th class="f">PREMIUM</th></tr></thead>
-          <tbody>
-            <tr><td>Noodradio</td><td>Op batterijen</td><td>Op batterijen</td><td class="f">Zonnepaneel + USB-lader</td></tr>
-            <tr><td>Zaklamp</td><td>Op batterijen</td><td>Zonnepaneel + powerbank</td><td class="f">Zonnepaneel + powerbank</td></tr>
-            <tr><td>Nooddekens</td><td>2</td><td>2</td><td class="f">4</td></tr>
-            <tr><td>EHBO-set 280-delig</td><td>✓</td><td>✓</td><td class="f">✓</td></tr>
-            <tr><td>Zonnepaneel met lader</td><td>✓</td><td>✓</td><td class="f">✓</td></tr>
-            <tr><td>Aanstekers / lucifers</td><td>2 / 60</td><td>4 / 120</td><td class="f">4 / 120</td></tr>
-            <tr><td>Survivalmes</td><td>✓</td><td>✓</td><td class="f">✓</td></tr>
-            <tr><td>Powerbank</td><td>2.200 mAh</td><td>2.200 mAh</td><td class="f">10.000 mAh</td></tr>
-            <tr><td>Waterdichte opbergzak</td><td>–</td><td>✓</td><td class="f">✓</td></tr>
-            <tr><td>Stuks inhoud</td><td>350+</td><td>410+</td><td class="f">410+</td></tr>
-            <tr class="tr-price"><td>Prijs</td><td>€105,50</td><td>€132,90</td><td class="f">€149</td></tr>
-          </tbody>
-        </table>
+        <label class="bump">
+          <input type="checkbox" id="bump">
+          <span class="bump-box"></span>
+          <img src="img/cut/batterijen.webp" alt="" width="44" height="44">
+          <span class="bump-t"><b>+ Reservebatterijen AA/AAA</b><small>Voor radio en zaklamp · aanbevolen</small></span>
+          <span class="bump-p">€5,00</span>
+        </label>
+        <div class="buy">
+          <div class="qty-l"><button id="qMinus" aria-label="Minder">−</button><span id="qN">1</span><button id="qPlus" aria-label="Meer">+</button></div>
+          <button class="btn btn-ink btn-lg buy-btn" id="buyBtn" data-hover>In winkelwagen · <span id="buyP">€149</span></button>
+        </div>
+        <ul class="buy-trust">
+          <li><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>Gratis verzending</li>
+          <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="cutoff2">Vandaag verzonden voor 15u</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>14 dagen bedenktijd</li>
+        </ul>
+        <button class="cmp-link" id="cmpBtn" data-hover>Vergelijk alle pakketten naast elkaar →</button>
       </div>
     </div>
+    <div class="compare" id="compare" hidden>
+      <table>
+        <thead><tr><th></th><th>BASIS</th><th>PLUS</th><th class="f">PREMIUM</th></tr></thead>
+        <tbody>
+          <tr><td>Noodradio</td><td>Op batterijen</td><td>Op batterijen</td><td class="f">Zonnepaneel + USB</td></tr>
+          <tr><td>Zaklamp</td><td>Op batterijen</td><td>Zonnepaneel + powerbank</td><td class="f">Zonnepaneel + powerbank</td></tr>
+          <tr><td>Nooddekens</td><td>2</td><td>2</td><td class="f">4</td></tr>
+          <tr><td>EHBO-set 280-delig</td><td>✓</td><td>✓</td><td class="f">✓</td></tr>
+          <tr><td>Zonnepaneel met lader</td><td>✓</td><td>✓</td><td class="f">✓</td></tr>
+          <tr><td>Aanstekers / lucifers</td><td>2 / 60</td><td>4 / 120</td><td class="f">4 / 120</td></tr>
+          <tr><td>Survivalmes</td><td>✓</td><td>✓</td><td class="f">✓</td></tr>
+          <tr><td>Powerbank</td><td>2.200 mAh</td><td>2.200 mAh</td><td class="f">10.000 mAh</td></tr>
+          <tr><td>Waterdichte opbergzak</td><td>–</td><td>✓</td><td class="f">✓</td></tr>
+          <tr class="tp"><td>Prijs</td><td>€105,50</td><td>€132,90</td><td class="f">€149</td></tr>
+          <tr class="ta"><td></td><td><button class="btn btn-line" data-add="basis">Kies BASIS</button></td><td><button class="btn btn-line" data-add="plus">Kies PLUS</button></td><td class="f"><button class="btn btn-ink" data-add="premium">Kies PREMIUM</button></td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 
-<!-- 72 HOUR TIMELINE -->
-<section class="timeline section dark" id="waarom-nu" data-note="5|'Why now' as a 72-hour story|Instead of a block of text, the visitor lives through a power cut hour by hour, and at every moment sees which item in the pack solves it. This turns 'nice to have' into 'I actually need this', and it explains the contents better than any list. It also links to the official 'Samen Voorbereid' advice, which gives credibility without making claims we cannot prove.">
-  <div class="wrap">
-    <div class="sec-head light">
-      <p class="kicker">Waarom 72 uur?</p>
-      <h2 class="h2">De stroom valt uit. <em>Wat nu?</em></h2>
-      <p class="sec-sub">Sinds april 2026 raadt de Belgische overheid via de campagne ‘Samen Voorbereid’ elk gezin aan om minstens 72 uur zelfredzaam te zijn. Zo ziet dat eruit:</p>
+<!-- 72 HOURS -->
+<section class="hours" id="72-uur" data-note="06|72 hours, from night to dawn|A sideways story: the visitor lives through a power cut hour by hour, and the page slowly goes from black to your yellow at hour 72. Every moment shows the item that solves it. This turns 'nice to have' into 'I need this', explains the contents better than a list, and refers to the official 'Samen Voorbereid' advice for credibility. It ends with a button.">
+  <div class="hours-pin" id="hoursPin">
+    <div class="hours-track" id="hoursTrack">
+      <div class="hpanel hp-intro">
+        <p class="kicker">Waarom 72 uur?</p>
+        <h2 class="h2">De stroom valt uit.<br><span class="y">Wat nu?</span></h2>
+        <p class="lead-t">Sinds april 2026 raadt de Belgische overheid via ‘Samen Voorbereid’ elk gezin aan om minstens 72 uur zelfredzaam te zijn. Zo zien die 72 uur eruit.</p>
+        <span class="swipe">Scroll <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </div>
+      <div class="hpanel"><span class="hr">00<small>u</small></span><div class="hp-t"><h3>Alles valt stil.</h3><p>Geen licht, geen wifi, geen verwarming. De meeste mensen zoeken eerst een zaklamp, en vinden er geen die werkt.</p><span class="fix">Oplossing: zaklamp met zonnepaneel</span></div><img class="hp-img" src="img/cut/zaklamp-solar.webp" alt="" loading="lazy"></div>
+      <div class="hpanel"><span class="hr">06<small>u</small></span><div class="hp-t"><h3>Je gsm is leeg.</h3><p>Geen contact met familie. Met de powerbank en het zonnepaneel blijf je bereikbaar, ook als de stroom dagen wegblijft.</p><span class="fix">Oplossing: powerbank + zonnepaneel</span></div><img class="hp-img" src="img/cut/powerbank.webp" alt="" loading="lazy"></div>
+      <div class="hpanel"><span class="hr">24<small>u</small></span><div class="hp-t"><h3>Wat is er aan de hand?</h3><p>Zonder internet hoor je officiële berichten alleen nog via de radio. Onze noodradio werkt op batterijen of zonlicht.</p><span class="fix">Oplossing: noodradio</span></div><img class="hp-img" src="img/cut/radio-solar.webp" alt="" loading="lazy"></div>
+      <div class="hpanel"><span class="hr">48<small>u</small></span><div class="hp-t"><h3>Het wordt koud.</h3><p>Een nooddeken houdt je lichaamswarmte vast. Een kleine snijwonde verzorg je met de EHBO-set van 280 stuks.</p><span class="fix">Oplossing: nooddekens + EHBO</span></div><img class="hp-img" src="img/cut/nooddeken.webp" alt="" loading="lazy"></div>
+      <div class="hpanel hp-end"><span class="hr">72<small>u</small></span><div class="hp-t"><h3>Hulp is er. Jij was klaar.</h3><p>Dat is het verschil tussen paniek en rust. Zet het vandaag in je kast, en je hoeft er nooit meer aan te denken.</p><a href="#pakketten" class="btn btn-ink btn-lg" data-hover>Kies jouw pakket</a></div></div>
     </div>
-    <div class="tl">
-      <div class="tl-rail"><div class="tl-fill" id="tlFill"></div></div>
-      <div class="tl-step reveal"><span class="tl-h">0u</span><div class="tl-card"><h3>Alles valt stil</h3><p>Geen licht, geen wifi, geen verwarming. De meeste mensen zoeken eerst naar een zaklamp en vinden er geen die werkt.</p><span class="tl-fix"><img src="img/zaklamp-solar.webp" alt="" loading="lazy"> Zaklamp met zonnepaneel</span></div></div>
-      <div class="tl-step reveal"><span class="tl-h">6u</span><div class="tl-card"><h3>Je gsm is leeg</h3><p>Geen contact met familie. Met de powerbank en het zonnepaneel blijf je bereikbaar, ook als de stroom dagen wegblijft.</p><span class="tl-fix"><img src="img/zonnepaneel.webp" alt="" loading="lazy"> Zonnepaneel + powerbank</span></div></div>
-      <div class="tl-step reveal"><span class="tl-h">24u</span><div class="tl-card"><h3>Wat is er aan de hand?</h3><p>Zonder internet hoor je officiële berichten alleen nog via de radio. De noodradio werkt op batterijen of zonlicht.</p><span class="tl-fix"><img src="img/radio-solar.webp" alt="" loading="lazy"> Noodradio</span></div></div>
-      <div class="tl-step reveal"><span class="tl-h">48u</span><div class="tl-card"><h3>Het wordt koud</h3><p>Een nooddeken houdt tot 90% van je lichaamswarmte vast. Een kleine snijwonde verzorg je met de EHBO-set van 280 stuks.</p><span class="tl-fix"><img src="img/nooddeken.webp" alt="" loading="lazy"> Nooddekens + EHBO</span></div></div>
-      <div class="tl-step reveal"><span class="tl-h">72u</span><div class="tl-card tl-card-end"><h3>Hulp is onderweg. Jij was klaar.</h3><p>Dat is het verschil tussen paniek en rust. Zet het vandaag in je kast, en je hoeft er nooit meer aan te denken.</p><a href="#pakketten" class="btn btn-yellow">Bekijk de noodpakketten</a></div></div>
-    </div>
+    <div class="hours-bar"><span id="hoursBar"></span></div>
   </div>
 </section>
 
-<!-- PACK FINDER QUIZ -->
-<section class="finder section" id="keuzehulp" data-note="6|Pack finder (3 questions)|Choice causes doubt, and doubt causes people to leave. This 20-second quiz removes the doubt: it recommends one pack with a reason, and lets them add it right there. Quizzes like this are some of the highest-converting blocks on Shopify stores, and the answers (household size, car) are also great data for your Google Ads targeting.">
+<!-- FINDER -->
+<section class="finder" id="keuzehulp" data-note="07|Pack finder in 20 seconds|Choice creates doubt, and doubt makes people leave. Three big, easy-to-tap questions end in one clear recommendation with a reason and a buy button. If they say 'also for the car', we offer a second BASIS pack (one reviewer bought exactly that). The answers are also useful data for your Google Ads targeting.">
   <div class="wrap finder-grid">
-    <div class="finder-intro">
-      <p class="kicker">Keuzehulp · 20 seconden</p>
-      <h2 class="h2">Welk pakket past <em>bij jou?</em></h2>
-      <p class="sec-sub">Drie vragen en je weet het. Geen e-mail nodig.</p>
-      <div class="finder-progress"><span id="finderBar"></span></div>
+    <div class="f-intro">
+      <p class="kicker ink">Keuzehulp · 20 seconden</p>
+      <h2 class="h2">Welk pakket<br>past bij jou?</h2>
+      <div class="f-steps" id="fSteps"><span class="on"></span><span></span><span></span></div>
     </div>
-    <div class="finder-card" id="finder">
-      <div class="q is-active" data-q="0">
-        <p class="q-n">Vraag 1 van 3</p>
-        <h3>Voor hoeveel personen?</h3>
-        <div class="opts">
-          <button data-v="1"><span>👤</span>Alleen ik</button>
-          <button data-v="2"><span>👥</span>2 à 3 personen</button>
-          <button data-v="4"><span>👨‍👩‍👧‍👦</span>4 of meer</button>
-        </div>
-      </div>
-      <div class="q" data-q="1">
-        <p class="q-n">Vraag 2 van 3</p>
-        <h3>Wat vind je het belangrijkst?</h3>
-        <div class="opts">
-          <button data-v="basis"><span>💶</span>De laagste prijs</button>
-          <button data-v="plus"><span>⚖️</span>Goede balans</button>
-          <button data-v="premium"><span>🛡️</span>Maximale zekerheid</button>
-        </div>
-      </div>
-      <div class="q" data-q="2">
-        <p class="q-n">Vraag 3 van 3</p>
-        <h3>Wil je ook iets voor in de auto?</h3>
-        <div class="opts opts-2">
-          <button data-v="yes"><span>🚗</span>Ja, graag</button>
-          <button data-v="no"><span>🏠</span>Nee, enkel thuis</button>
-        </div>
-      </div>
-      <div class="q q-result" data-q="3">
-        <p class="q-n">Ons advies</p>
-        <div class="result">
-          <img id="resImg" src="img/pack-premium.webp" alt="" width="160" height="160">
-          <div>
-            <h3 id="resName">PREMIUM noodpakket</h3>
-            <p id="resWhy"></p>
-            <p class="res-price" id="resPrice"></p>
-          </div>
-        </div>
+    <div class="f-card" id="finder">
+      <div class="q on" data-step="0"><p class="q-n">01 / 03</p><h3>Voor hoeveel personen?</h3>
+        <div class="q-opts"><button data-v="1" data-hover>Alleen ik<i>→</i></button><button data-v="2" data-hover>2 à 3 personen<i>→</i></button><button data-v="4" data-hover>4 of meer<i>→</i></button></div></div>
+      <div class="q" data-step="1"><p class="q-n">02 / 03</p><h3>Wat vind je het belangrijkst?</h3>
+        <div class="q-opts"><button data-v="basis" data-hover>De laagste prijs<i>→</i></button><button data-v="plus" data-hover>Een goede balans<i>→</i></button><button data-v="premium" data-hover>Maximale zekerheid<i>→</i></button></div></div>
+      <div class="q" data-step="2"><p class="q-n">03 / 03</p><h3>Ook iets voor in de auto?</h3>
+        <div class="q-opts"><button data-v="yes" data-hover>Ja, graag<i>→</i></button><button data-v="no" data-hover>Nee, enkel thuis<i>→</i></button></div></div>
+      <div class="q q-res" data-step="3"><p class="q-n">Ons advies voor jou</p>
+        <div class="res"><img id="resImg" src="img/pack-premium.webp" alt="" width="200" height="200"><div><h3 id="resName">PREMIUM noodpakket</h3><p id="resWhy"></p><p class="res-p" id="resPrice"></p></div></div>
         <div id="resExtra"></div>
-        <div class="res-ctas">
-          <button class="btn btn-yellow" id="resAdd">In winkelwagen</button>
-          <button class="btn btn-link" id="resRestart">Opnieuw</button>
-        </div>
+        <div class="res-cta"><button class="btn btn-ink btn-lg" id="resAdd" data-hover>In winkelwagen</button><button class="btn-txt" id="resAgain">Opnieuw</button></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- FOR WHO -->
-<section class="who section alt" data-note="7|Shop by situation|People do not search for 'a pack', they search for 'something for my mother' or 'for in the car'. These 4 tiles mirror your own audiences and each one leads to the right product. They are also the start of 4 SEO landing pages (noodpakket senioren, noodpakket auto, ...) that we can rank on Google.">
+<!-- BENTO -->
+<section class="why" data-note="08|Why buy here (bento)|Each tile answers one doubt with a fact from your own shop, not a vague promise: a Belgian company with an address, the real dispatch cut-off with a live clock, free shipping to BE and NL, local payment methods, 14-day returns, and composed following official guidelines. A soft glow follows the mouse for a premium feel.">
   <div class="wrap">
-    <div class="sec-head">
-      <p class="kicker">Voor wie?</p>
-      <h2 class="h2">Een pakket voor <em>elke situatie</em></h2>
+    <div class="sec-head left">
+      <p class="kicker">Waarom Wees Voorbereid</p>
+      <h2 class="h2">Gemaakt in België.<br><span class="mute">Voor gezinnen die vooruit denken.</span></h2>
     </div>
-    <div class="who-grid">
-      <a href="#pakketten" class="who-card reveal" data-pack="basis"><div class="who-img"><img src="img/pack-basis.webp" alt="" loading="lazy"></div><div class="who-txt"><span class="who-tag">Single</span><h3>Compact &amp; betaalbaar</h3><p>Alles wat je alleen nodig hebt.</p><span class="who-link">BASIS · €105,50 →</span></div></a>
-      <a href="#pakketten" class="who-card reveal" data-pack="premium"><div class="who-img"><img src="img/pack-premium.webp" alt="" loading="lazy"></div><div class="who-txt"><span class="who-tag">Gezin</span><h3>Ouders met kinderen</h3><p>4 nooddekens, extra grote powerbank.</p><span class="who-link">PREMIUM · €149 →</span></div></a>
-      <a href="#pakketten" class="who-card reveal" data-pack="plus"><div class="who-img"><img src="img/couple.webp" alt="" loading="lazy"></div><div class="who-txt"><span class="who-tag">Senior</span><h3>Eenvoudig in gebruik</h3><p>Duidelijke instructies, medicatie-checklist.</p><span class="who-link">PLUS · €132,90 →</span></div></a>
-      <a href="#pakketten" class="who-card reveal" data-pack="basis"><div class="who-img"><img src="img/waterdichte-zak.webp" alt="" loading="lazy"></div><div class="who-txt"><span class="who-tag">Onderweg</span><h3>Voor in de auto</h3><p>Past in de koffer, altijd bij de hand.</p><span class="who-link">BASIS · €105,50 →</span></div></a>
+    <div class="bento">
+      <div class="b b-big"><img src="img/logo.png" alt="" class="b-logo" width="200" height="91"><div><h3>Een Belgisch bedrijf</h3><p>GEOFF BV uit Wingene. Wij stellen elk pakket zelf samen en verzenden vanuit België.</p></div></div>
+      <div class="b b-clock"><p class="b-k">Verzending</p><p class="b-time" id="bClock">--:--</p><p id="bClockTxt">Besteld voor 15:00 = vandaag de deur uit</p></div>
+      <div class="b"><p class="b-num">€<span data-count="49">0</span></p><h3>Gratis levering vanaf</h3><p>Naar België en Nederland, ook naar een afhaalpunt.</p></div>
+      <div class="b"><p class="b-num"><span data-count="14">0</span></p><h3>Dagen bedenktijd</h3><p>Ongeopend terug? Je krijgt alles terugbetaald.</p></div>
+      <div class="b b-pay"><h3>Betaal zoals jij wilt</h3><div class="pay-grid"><span>Bancontact</span><span>iDEAL</span><span>VISA</span><span>Mastercard</span><span>Amex</span></div></div>
+      <div class="b b-y"><h3>Volgens de richtlijnen van het Nationaal Crisiscentrum</h3><p>Onze pakketten volgen de 72-uursadviezen van de campagne ‘Samen Voorbereid’.</p></div>
     </div>
   </div>
 </section>
 
 <!-- REVIEWS -->
-<section class="reviews section" id="reviews" data-note="8|Real reviews, placed after the choice|These are your real customer reviews, word for word. They sit right after the packs and quiz, the moment people hesitate before buying. Each review is tagged with the pack it is about, so the proof matches the product. On Shopify we connect a reviews app (Judge.me, free) so stars also show on product pages and in Google results.">
+<section class="reviews" id="reviews" data-note="09|Real reviews, told big|These are your real customer reviews, word for word, shown big like a statement, at the moment people hesitate. Each one is tagged with the pack it is about. On Shopify we connect a free reviews app (Judge.me), so stars also show on product pages and in Google results.">
   <div class="wrap">
-    <div class="sec-head row">
-      <div>
-        <p class="kicker">Reviews</p>
-        <h2 class="h2">“Voor dit geld vind je het <em>nergens anders</em>”</h2>
+    <div class="rv-top"><p class="kicker">Wat klanten zeggen</p><a href="#" class="g-badge" data-hover><span class="g">G</span><span><b>Google reviews</b><span class="stars">★★★★★</span></span></a></div>
+    <div class="rv">
+      <span class="rv-q" aria-hidden="true">“</span>
+      <div class="rv-slides" id="rvSlides">
+        <figure class="rv-s on"><blockquote>Basis pakket besteld, voor dit geld kan je het nergens anders vinden.</blockquote><figcaption>Philip M. <span>BASIS noodpakket</span></figcaption></figure>
+        <figure class="rv-s"><blockquote>Er zit zoveel in het pluspakket dat we enkel nog water en wat blikjes voeding moesten toevoegen.</blockquote><figcaption>Kristien <span>PLUS noodpakket</span></figcaption></figure>
+        <figure class="rv-s"><blockquote>Premium pakket besteld en bevat werkelijk alles. Hopelijk nooit nodig, maar beter om voorbereid te zijn.</blockquote><figcaption>Ennio D. <span>PREMIUM noodpakket</span></figcaption></figure>
+        <figure class="rv-s"><blockquote>2 sets besteld voor thuis en in de wagen. Zeer compact en toch alles bij de hand.</blockquote><figcaption>Katrien DJ <span>2 pakketten</span></figcaption></figure>
+        <figure class="rv-s"><blockquote>Alles goed ontvangen en er zit meer in dan we dachten!</blockquote><figcaption>Julie <span>Noodpakket</span></figcaption></figure>
+        <figure class="rv-s"><blockquote>Wat spulletjes los besteld omdat ik al een zaklamp had. Snel ontvangen, goede kwaliteit.</blockquote><figcaption>David S. <span>Losse producten</span></figcaption></figure>
       </div>
-      <a href="#" class="g-badge"><span class="g">G</span><span><b>Google reviews</b><span class="stars">★★★★★</span></span></a>
-    </div>
-  </div>
-  <div class="marquee" aria-label="Klantenreviews">
-    <div class="marquee-track" id="marquee">
-      <figure class="rev"><span class="stars">★★★★★</span><blockquote>Basis pakket besteld, voor dit geld kan je het nergens anders vinden.</blockquote><figcaption>Philip M. <span>BASIS</span></figcaption></figure>
-      <figure class="rev"><span class="stars">★★★★★</span><blockquote>Wauw, er zit zoveel in het pluspakket dat we enkel nog water en wat blikjes voeding moesten toevoegen, zeer tevreden!!</blockquote><figcaption>Kristien <span>PLUS</span></figcaption></figure>
-      <figure class="rev"><span class="stars">★★★★★</span><blockquote>Premium pakket besteld en bevat werkelijk alles, dat we hopelijk nooit nodig hebben :-) maar beter om voorbereid te zijn...</blockquote><figcaption>Ennio D. <span>PREMIUM</span></figcaption></figure>
-      <figure class="rev"><span class="stars">★★★★★</span><blockquote>2 sets besteld voor thuis en in de wagen, zeer compact om op te bergen en toch alles bij de hand.</blockquote><figcaption>Katrien DJ <span>2× pakket</span></figcaption></figure>
-      <figure class="rev"><span class="stars">★★★★★</span><blockquote>Snelle verzending, alles zit erin wat we nodig hebben.</blockquote><figcaption>Noël D.</figcaption></figure>
-      <figure class="rev"><span class="stars">★★★★★</span><blockquote>Alles goed ontvangen en er zit meer in dan we dachten!</blockquote><figcaption>Julie</figcaption></figure>
-      <figure class="rev"><span class="stars">★★★★★</span><blockquote>Wat spulletjes besteld los van het pakket omdat ik reeds een zaklamp had, en alles snel ontvangen, goede kwaliteit.</blockquote><figcaption>David S. <span>Losse producten</span></figcaption></figure>
-      <figure class="rev"><span class="stars">★★★★★</span><blockquote>Alles in orde, snel geleverd.</blockquote><figcaption>Mathieu</figcaption></figure>
+      <div class="rv-nav">
+        <div class="rv-dots" id="rvDots"></div>
+        <div class="rv-arrows"><button id="rvPrev" aria-label="Vorige" data-hover><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button id="rvNext" aria-label="Volgende" data-hover><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- SINGLE PRODUCTS -->
-<section class="singles section alt" id="losse-producten" data-note="9|Loose products (second chance to sell)|Some visitors already own part of a kit (one reviewer said exactly that). Instead of losing them, they can complete their own kit here with quick-add buttons. This also raises order value for pack buyers: a powerbank or batteries next to a pack is an easy extra. The radio is shown first because it is your current promotion.">
+<!-- SINGLES -->
+<section class="singles" id="losse-producten" data-note="10|Loose products to complete a kit|Some visitors already own part of a kit (one reviewer said exactly that). Here they build their own with one-tap add buttons, filtered by category. The products are cut out and lit like in the hero, so the whole shop feels like one premium brand. The radio comes first because it is your current promotion.">
   <div class="wrap">
     <div class="sec-head row">
-      <div>
-        <p class="kicker">Losse producten</p>
-        <h2 class="h2">Heb je al iets? <em>Vul gewoon aan.</em></h2>
-      </div>
-      <div class="slider-nav"><button class="icon-btn round" id="sPrev" aria-label="Vorige"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="icon-btn round" id="sNext" aria-label="Volgende"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+      <div><p class="kicker">Losse producten</p><h2 class="h2">Heb je al iets?<br><span class="mute">Vul gewoon aan.</span></h2></div>
+      <div class="chips" id="chips"><button class="on" data-f="all" data-hover>Alles</button><button data-f="Elektronica" data-hover>Elektronica</button><button data-f="EHBO" data-hover>EHBO</button><button data-f="Survival" data-hover>Survival</button></div>
     </div>
-    <div class="slider" id="slider"></div>
+    <div class="grid-p" id="gridP"></div>
   </div>
 </section>
 
-<!-- CHECKLIST LEAD MAGNET -->
-<section class="lead section dark" id="checklist" data-note="10|Free checklist (capture the not-ready-yet)|Most visitors from ads will not buy on the first visit. Your free 72-hour checklist is a great idea, so we kept it and made it stand out. With their email we can follow up automatically (Shopify Email or Klaviyo) with a reminder and the right pack. Only one field (email) instead of three: every extra field costs sign-ups.">
+<!-- CHECKLIST -->
+<section class="lead" id="checklist" data-note="11|Free checklist for the not-ready-yet|Most ad visitors do not buy on their first visit. Your free 72-hour checklist is a great idea, so we kept it and made it feel valuable. One field only (email), because every extra field costs sign-ups. On Shopify the email starts an automatic follow-up with the right pack.">
   <div class="wrap lead-grid">
-    <div class="lead-visual" aria-hidden="true">
-      <div class="paper">
-        <p class="paper-t">72u-checklist</p>
-        <ul><li class="ok">Water: 3 liter p.p. per dag</li><li class="ok">Zaklamp + batterijen</li><li class="ok">Noodradio</li><li>Contant geld &amp; kopieën documenten</li><li>Reservesleutels</li><li>Medicatie voor 3 dagen</li><li>Houdbare voeding</li></ul>
+    <div class="paper-w" aria-hidden="true">
+      <div class="paper" id="paper">
+        <div class="paper-h"><img src="img/logo.png" alt="" width="90" height="41"><span>72u-checklist</span></div>
+        <ul><li class="ok">Water: 3 liter p.p. per dag</li><li class="ok">Zaklamp + reservebatterijen</li><li class="ok">Noodradio</li><li class="ok">EHBO-set</li><li>Contant geld &amp; kopieën documenten</li><li>Reservesleutels huis &amp; auto</li><li>Medicatie voor 3 dagen</li><li>Houdbare voeding</li></ul>
       </div>
     </div>
     <div>
       <p class="kicker">Nog niet klaar om te bestellen?</p>
-      <h2 class="h2">Download de gratis <em>72u-checklist</em></h2>
-      <p class="sec-sub">Ontdek precies wat je in huis moet hebben. Eén pagina, om op de koelkast te hangen. Rechtstreeks in je mailbox.</p>
-      <form class="lead-form" id="leadForm">
-        <label class="sr" for="leadEmail">E-mailadres</label>
-        <input id="leadEmail" type="email" placeholder="jouw@email.be" required>
-        <button class="btn btn-yellow" type="submit">Stuur mij de checklist</button>
-      </form>
-      <p class="micro light">Geen spam. Je kunt je altijd uitschrijven.</p>
+      <h2 class="h2">De gratis<br><span class="y">72u-checklist.</span></h2>
+      <p class="lead-p">Eén pagina om op de koelkast te hangen. Ontdek precies wat je in huis moet hebben, rechtstreeks in je mailbox.</p>
+      <form class="lead-form" id="leadForm"><label class="sr" for="em">E-mailadres</label><input id="em" type="email" placeholder="jouw@email.be" required><button class="btn btn-y" type="submit" data-hover>Stuur mij de checklist</button></form>
+      <p class="fine">Geen spam. Uitschrijven kan altijd.</p>
     </div>
   </div>
 </section>
 
 <!-- FAQ -->
-<section class="faq section" id="faq" data-note="11|FAQ answers the last objections|Every question here is a reason someone might not buy (shelf life, what to add yourself, delivery to the Netherlands, returns). Answering them on the homepage removes the doubt without sending people away. The questions are also marked up for Google (FAQ schema), which helps SEO.">
+<section class="faq" id="faq" data-note="12|FAQ = the last objections|Every question is a reason someone might not buy (what to add yourself, delivery to the Netherlands, shelf life, returns). Answering them here removes doubt without sending people away. Marked up for Google (FAQ schema) for SEO.">
   <div class="wrap faq-grid">
-    <div class="sec-head left">
-      <p class="kicker">Veelgestelde vragen</p>
-      <h2 class="h2">Goed om te <em>weten</em></h2>
-      <p class="sec-sub">Nog een vraag? Mail ons via <a href="mailto:info@weesvoorbereid.be">info@weesvoorbereid.be</a>.</p>
-    </div>
+    <div><p class="kicker">Veelgestelde vragen</p><h2 class="h2">Goed om<br><span class="mute">te weten.</span></h2><p class="faq-c">Nog een vraag? Mail <a href="mailto:info@weesvoorbereid.be">info@weesvoorbereid.be</a></p></div>
     <div class="acc">
-      <details open><summary>Wat moet ik zelf nog toevoegen?</summary><p>Onze pakketten bevatten alle toestellen en hulpmiddelen. Voeg zelf nog water (3 liter per persoon per dag), houdbare voeding, je medicatie, contant geld, kopieën van belangrijke documenten en reservesleutels toe. Alles staat op de gratis checklist.</p></details>
-      <details><summary>Hoe snel wordt mijn pakket geleverd?</summary><p>Bestel je op een werkdag voor 15:00, dan verzenden we dezelfde dag. In België is het meestal de volgende werkdag bij je, in Nederland binnen 2 werkdagen. Levering kan ook op een afhaalpunt naar keuze.</p></details>
-      <details><summary>Leveren jullie in Nederland?</summary><p>Ja. Gratis vanaf €49, anders €6,95 (België €5,95). We verzenden via Bpost en PostNL en je betaalt met iDEAL, Bancontact, Visa, Mastercard of Amex.</p></details>
-      <details><summary>Hoe lang blijft een noodpakket goed?</summary><p>De toestellen gaan jaren mee. Controleer één keer per jaar de batterijen en laad de powerbank op. Een handige gewoonte: doe het samen met het verzetten van de klok.</p></details>
-      <details><summary>Kan ik mijn bestelling retourneren?</summary><p>Ja, je hebt 14 dagen bedenktijd na ontvangst en daarna nog 14 dagen om terug te sturen. Ongeopend en in de originele verpakking ontvang je het volledige bedrag terug.</p></details>
-      <details><summary>Is één pakket genoeg voor een gezin?</summary><p>Het PREMIUM pakket is samengesteld voor gezinnen tot 4 personen en bevat 4 nooddekens. Voor grotere gezinnen of een tweede pakket in de auto raden we een extra BASIS aan.</p></details>
+      <details open><summary data-hover>Wat moet ik zelf nog toevoegen?</summary><p>Onze pakketten bevatten alle toestellen en hulpmiddelen. Voeg zelf nog water (3 liter per persoon per dag), houdbare voeding, je medicatie, contant geld, kopieën van documenten en reservesleutels toe. Alles staat op de gratis checklist.</p></details>
+      <details><summary data-hover>Hoe snel wordt mijn pakket geleverd?</summary><p>Bestel je op een werkdag voor 15:00, dan verzenden we dezelfde dag. In België is het meestal de volgende werkdag bij je, in Nederland binnen 2 werkdagen. Levering kan ook op een afhaalpunt.</p></details>
+      <details><summary data-hover>Leveren jullie in Nederland?</summary><p>Ja. Gratis vanaf €49, anders €6,95 (België €5,95). We verzenden via Bpost en PostNL en je betaalt met iDEAL, Bancontact, Visa, Mastercard of Amex.</p></details>
+      <details><summary data-hover>Hoe lang blijft een noodpakket goed?</summary><p>De toestellen gaan jaren mee. Controleer één keer per jaar de batterijen en laad de powerbank op. Handige gewoonte: doe het wanneer de klok verzet wordt.</p></details>
+      <details><summary data-hover>Kan ik mijn bestelling retourneren?</summary><p>Ja, je hebt 14 dagen bedenktijd na ontvangst en daarna nog 14 dagen om terug te sturen. Ongeopend en in de originele verpakking ontvang je het volledige bedrag terug.</p></details>
+      <details><summary data-hover>Is één pakket genoeg voor een gezin?</summary><p>PREMIUM is samengesteld voor gezinnen tot 4 personen en bevat 4 nooddekens. Voor grotere gezinnen of een tweede pakket in de auto raden we een extra BASIS aan.</p></details>
     </div>
   </div>
 </section>
 
-<!-- FINAL CTA -->
-<section class="final section" data-note="12|Final call to action|Someone who scrolled this far is interested but has not clicked yet. We repeat the promise, the best-selling pack and the guarantee in one simple block, so they never have to scroll back up to buy.">
-  <div class="wrap final-inner">
-    <img src="img/logo.png" alt="" class="final-logo" width="200" height="91">
-    <h2 class="h2">Vandaag besteld. <em>Morgen voorbereid.</em></h2>
-    <p class="sec-sub">Zet het in je kast en denk er nooit meer aan, tot je het nodig hebt.</p>
-    <div class="hero-ctas center">
-      <button class="btn btn-dark btn-lg add" data-add="premium">PREMIUM in winkelwagen · €149</button>
-      <a href="#pakketten" class="btn btn-outline btn-lg">Vergelijk de pakketten</a>
+<!-- FINAL -->
+<section class="final" data-note="13|Final call to action|Someone who scrolled this far is interested but has not clicked yet. One big promise, the best-selling pack and the guarantees, so they never need to scroll back up.">
+  <div class="wrap final-in">
+    <h2 class="final-h"><span>Vandaag besteld.</span><span>Morgen voorbereid.</span></h2>
+    <div class="final-cta">
+      <button class="btn btn-ink btn-xl" data-add="premium" data-hover>PREMIUM in winkelwagen · €149</button>
+      <a href="#pakketten" class="btn btn-line btn-xl" data-hover>Vergelijk de pakketten</a>
     </div>
-    <p class="micro">✓ Gratis verzending &nbsp; ✓ 14 dagen bedenktijd &nbsp; ✓ Belgisch bedrijf</p>
+    <p class="final-t">✓ Gratis verzending &nbsp;·&nbsp; ✓ 14 dagen bedenktijd &nbsp;·&nbsp; ✓ Belgisch bedrijf</p>
   </div>
 </section>
 
@@ -403,52 +369,34 @@
 
 <footer class="footer">
   <div class="wrap foot-grid">
-    <div class="foot-brand">
-      <div class="foot-logo"><img src="img/logo.png" alt="Wees Voorbereid" width="150" height="68"></div>
-      <p>Wees slim. Wees gerust. WeesVoorbereid.</p>
-      <p class="small">GEOFF BV · Beernemstraat 1C · 8750 Wingene<br>BTW BE0801154078</p>
-    </div>
+    <div class="foot-b"><p class="foot-tag">Wees slim. Wees gerust.<br><span>Wees voorbereid.</span></p><p class="foot-s">GEOFF BV · Beernemstraat 1C · 8750 Wingene · BTW BE0801154078</p></div>
     <div><h4>Shop</h4><a href="#pakketten">Noodpakketten</a><a href="#losse-producten">Elektronica</a><a href="#losse-producten">EHBO</a><a href="#losse-producten">Survival</a></div>
-    <div><h4>Hulp</h4><a href="#faq">Verzending &amp; retour</a><a href="#faq">Veelgestelde vragen</a><a href="mailto:info@weesvoorbereid.be">Contact</a><a href="#checklist">Gratis checklist</a></div>
-    <div><h4>Over ons</h4><a href="#">Ons verhaal</a><a href="#reviews">Reviews</a><a href="#">Blog: noodpakket samenstellen</a></div>
+    <div><h4>Hulp</h4><a href="#faq">Verzending &amp; retour</a><a href="#faq">FAQ</a><a href="mailto:info@weesvoorbereid.be">Contact</a><a href="#checklist">Gratis checklist</a></div>
+    <div><h4>Lees meer</h4><a href="#">Ons verhaal</a><a href="#reviews">Reviews</a><a href="#">Blog: noodpakket samenstellen</a></div>
   </div>
-  <div class="wrap foot-bottom">
-    <p>© 2026 Wees Voorbereid</p>
-    <div class="pay-row"><span class="pay">Bancontact</span><span class="pay">iDEAL</span><span class="pay">VISA</span><span class="pay">Mastercard</span><span class="pay">Amex</span></div>
-  </div>
+  <div class="mega" aria-hidden="true"><span>WEES</span><span>VOORBEREID</span></div>
+  <div class="wrap foot-bot"><p>© 2026 Wees Voorbereid</p><div class="pays"><span>Bancontact</span><span>iDEAL</span><span>VISA</span><span>Mastercard</span><span>Amex</span></div></div>
 </footer>
 
-<!-- Sticky mobile buy bar -->
-<div class="sticky-buy" id="stickyBuy">
-  <img src="img/pack-premium.webp" alt="" width="44" height="44">
+<div class="sticky" id="sticky">
+  <img src="img/pack-premium.webp" alt="" width="46" height="46">
   <div><b>PREMIUM noodpakket</b><span><s>€178,50</s> €149 · gratis verzending</span></div>
-  <button class="btn btn-yellow add" data-add="premium">Toevoegen</button>
+  <button class="btn btn-y" data-add="premium">Toevoegen</button>
 </div>
 
-<!-- SIDE CART -->
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="drawer" aria-label="Winkelwagen" aria-hidden="true">
-  <div class="dr-head">
-    <h3>Jouw winkelwagen <span id="drCount">(0)</span></h3>
-    <button class="icon-btn" id="drClose" aria-label="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  </div>
-  <div class="ship">
-    <p id="shipMsg">Nog <b>€49</b> tot gratis verzending</p>
-    <div class="ship-bar"><span id="shipBar"></span><i class="ship-truck">🚚</i></div>
-  </div>
+  <div class="dr-head"><h3>Winkelwagen <span id="drCount">0</span></h3><button class="dr-x" id="drClose" aria-label="Sluiten" data-hover><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="ship"><p id="shipMsg">Gratis verzending vanaf <b>€49</b></p><div class="ship-bar"><span id="shipBar"></span></div></div>
   <div class="dr-scroll">
     <div class="dr-body" id="drBody"></div>
-    <div class="dr-upsell" id="drUpsell">
-      <p class="dr-up-t">Vaak samen gekocht</p>
-      <div class="up-list" id="upList"></div>
-    </div>
+    <div class="dr-up" id="drUp"><p class="dr-up-t">Vaak samen gekocht</p><div id="upList"></div></div>
   </div>
   <div class="dr-foot">
     <div class="dr-row"><span>Subtotaal</span><b id="drSub">€0,00</b></div>
-    <div class="dr-row small"><span>Verzending</span><span id="drShip">Berekend bij afrekenen</span></div>
-    <button class="btn btn-yellow btn-block btn-lg" id="checkout">Veilig afrekenen <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
-    <div class="dr-trust"><span>Bancontact</span><span>iDEAL</span><span>VISA</span><span>Mastercard</span></div>
-    <p class="micro center">Voor 15u besteld = vandaag verzonden · 14 dagen bedenktijd</p>
+    <div class="dr-row sm"><span>Verzending</span><span id="drShip">Berekend bij afrekenen</span></div>
+    <button class="btn btn-y btn-lg btn-block" id="checkout" data-hover>Veilig afrekenen <svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+    <div class="dr-pays"><span>Bancontact</span><span>iDEAL</span><span>VISA</span><span>Mastercard</span></div>
   </div>
 </aside>
 
