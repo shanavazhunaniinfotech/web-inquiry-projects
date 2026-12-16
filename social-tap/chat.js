@@ -192,8 +192,9 @@
       S.email = text; typing(function () { if (S.phone) finishHandover(); else { S.stage = 'phone'; push({ from: 'ai', text: PHONE_Q }); } }); return;
     }
     if (S.stage === 'phone') {
-      var digits = text.replace(/\s+/g, '').replace(/^\+/, '');
-      if (!/^[+]?[\d\s]+$/.test(text) || digits.length < 10 || digits.length > 13) { typing(function () { push({ from: 'ai', text: 'That number doesn\'t look right. Please use digits and spaces only, e.g. 07700 900123.' }); }); return; }
+      // optional leading +, then digits, spaces, brackets and dashes; count digits only (10-13)
+      var digits = text.replace(/\D/g, '');
+      if (!/^\+?[\d\s()\-]+$/.test(text) || digits.length < 10 || digits.length > 13) { typing(function () { push({ from: 'ai', text: 'That number doesn\'t look right. Please check it, e.g. 07700 900123 or +44 7700 900123.' }); }); return; }
       S.phone = text.replace(/\s+/g, ' '); typing(finishHandover); return;
     }
     if (S.stage === 'human') { save(); typing(function () { push({ from: 'sys', text: inHours() ? 'Sent. The team will reply here shortly.' : 'Sent. We\'re offline now; we\'ll reply by email and here.' }); }); return; }
