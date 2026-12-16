@@ -29,7 +29,7 @@
 
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
-  function fresh() { return { id: 'LC-' + Date.now().toString(36).toUpperCase().slice(-5), msgs: [], stage: 'ai', open: false, topic: '', priority: false, name: USER ? USER.name : '', email: USER ? USER.email : '', handed: false }; }
+  function fresh() { return { id: 'LC-' + Date.now().toString(36).toUpperCase().slice(-5), msgs: [], stage: 'ai', open: false, topic: '', priority: false, name: USER ? USER.name : '', email: USER ? USER.email : '', phone: USER ? 'known' : '', handed: false }; }
   var S = load() || fresh();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } if (S.handed) publish(); }
   function now() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -47,7 +47,7 @@
   function publish() {
     var list = []; try { list = JSON.parse(localStorage.getItem(ADM)) || []; } catch (e) { /* ignore */ }
     var i = list.findIndex(function (c) { return c.id === S.id; }), old = i > -1 ? list[i] : {};
-    var rec = { id: S.id, name: S.name || 'Visitor (name not given yet)', email: S.email || 'no email yet', who: USER ? USER.who : 'Visitor', org: USER ? USER.org : '', topic: S.topic || 'Something else', priority: S.priority,
+    var rec = { id: S.id, name: S.name || 'Visitor (name not given yet)', email: S.email || 'no email yet', phone: USER ? '' : (S.phone || 'no phone yet'), who: USER ? USER.who : 'Visitor', org: USER ? USER.org : '', topic: S.topic || 'Something else', priority: S.priority,
       page: location.pathname.replace(/^.*social-tap\//, '/') || '/', started: old.started || S.started || now(), date: old.date || 'Today',
       status: old.status || 'New', assignee: old.assignee || '', msgs: S.msgs.filter(function (m) { return m.from !== 'sys'; }).concat((old.msgs || []).filter(function (m) { return m.from === 'team' && !S.msgs.some(function (x) { return x.id === m.id; }); })) };
     if (i > -1) list[i] = rec; else list.unshift(rec);
@@ -149,9 +149,11 @@
     S.stage = 'handover';
     if (reason) push({ from: 'ai', text: reason });
     if (!S.name) { S.stage = 'name'; push({ from: 'ai', text: 'What\'s your name?' }); return; }
-    if (!S.email) { S.stage = 'email'; push({ from: 'ai', text: 'Thanks, ' + S.name + '. What\'s your email, so we can reply if you leave?' }); return; }
+    if (!S.email) { S.stage = 'email'; push({ from: 'ai', text: 'Thanks, ' + first() + '. What\'s your email, so we can reply if you leave?' }); return; }
+    if (!S.phone) { S.stage = 'phone'; push({ from: 'ai', text: PHONE_Q }); return; }
     finishHandover();
   }
+  var PHONE_Q = 'And your phone number, in case it\'s easier to call you?';
   function finishHandover() {
     S.stage = 'human'; S.handed = true;
     push({ from: 'ai', text: 'Thanks, ' + first() + '. A member of the team will reply here.' });
@@ -172,7 +174,7 @@
       typing(function () {
         push({ from: 'sys', pri: true, urgent: true, text: 'If anyone is in immediate danger, call 999.' });
         if (S.stage === 'human') { push({ from: 'sys', text: 'The team can see this is a priority and will reply here as soon as possible.', pri: true }); return; }
-        if (S.stage === 'name' || S.stage === 'email') { push({ from: 'ai', text: S.stage === 'name' ? 'I\'ve passed this to the team as a priority. What\'s your name?' : 'I\'ve passed this to the team as a priority. What\'s your email, so we can reply if you leave?' }); return; }
+        if (S.stage === 'name' || S.stage === 'email' || S.stage === 'phone') { push({ from: 'ai', text: 'I\'ve passed this to the team as a priority. ' + (S.stage === 'name' ? 'What\'s your name?' : S.stage === 'email' ? 'What\'s your email, so we can reply if you leave?' : 'What\'s your phone number, so we can call you?') }); return; }
         handover('That sounds urgent, so I\'ve passed this to a person now and marked it as a priority.');
       });
       return;
@@ -187,7 +189,12 @@
     }
     if (S.stage === 'email') {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text)) { typing(function () { push({ from: 'ai', text: 'That email doesn\'t look right. Please check it, e.g. name@example.com.' }); }); return; }
-      S.email = text; typing(finishHandover); return;
+      S.email = text; typing(function () { if (S.phone) finishHandover(); else { S.stage = 'phone'; push({ from: 'ai', text: PHONE_Q }); } }); return;
+    }
+    if (S.stage === 'phone') {
+      var digits = text.replace(/\s+/g, '').replace(/^\+/, '');
+      if (!/^[+]?[\d\s]+$/.test(text) || digits.length < 10 || digits.length > 13) { typing(function () { push({ from: 'ai', text: 'That number doesn\'t look right. Please use digits and spaces only, e.g. 07700 900123.' }); }); return; }
+      S.phone = text.replace(/\s+/g, ' '); typing(finishHandover); return;
     }
     if (S.stage === 'human') { save(); typing(function () { push({ from: 'sys', text: inHours() ? 'Sent. The team will reply here shortly.' : 'Sent. We\'re offline now; we\'ll reply by email and here.' }); }); return; }
     if (text === 'Talk to a person') { typing(function () { handover('Sure. I\'ll pass this to the team.'); }); return; }
