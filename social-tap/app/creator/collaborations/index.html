@@ -299,6 +299,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="../../assets/app.js"></script>
+<script src="../../assets/version-sync.js"></script>
 <script src="../../assets/direct-camps.js"></script>
 <script src="../../assets/dispute-lists.js"></script>
 <script>
@@ -312,7 +313,8 @@
     rows().forEach(function (r, i) { r.dataset.ord = i; });
     function kind(r) { var c = r.querySelector('.cl-type'); if (!c) return ''; var t = c.textContent; return (c.querySelector('.ph-instagram-logo') || /Reel|Stories|Feed|Carousel/.test(t) ? ' instagram' : '') + (c.querySelector('.ph-tiktok-logo') || /TikTok/.test(t) ? ' tiktok' : '') + (/UGC/.test(t) ? ' ugc' : ''); }
     function money(r) { var n = r.querySelector('td.num'); return n ? parseFloat(n.textContent.replace(/[^\d.]/g, '')) || 0 : 0; }
-    function when(r) { var d = r.children[4]; var m = d && d.textContent.match(/(\d{1,2} [A-Z][a-z]{2} \d{4})/); return m ? Date.parse(m[1]) : Infinity; }
+    var TODAY = Date.parse('16 Dec 2026');
+    function when(r) { var d = r.children[4]; var m = d && d.textContent.match(/(\d{1,2} [A-Z][a-z]{2} \d{4})/); var t = m ? Date.parse(m[1]) : Infinity; return t < TODAY ? 1e15 - t : t; }
     function first() { var b = document.querySelector('.pager .pg-num[data-p="1"]'); if (b && !b.classList.contains('is-on')) b.click(); }
     function apply() {
       var v = q.value.trim().toLowerCase(), t = ty.value.toLowerCase();

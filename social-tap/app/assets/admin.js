@@ -1,3 +1,5 @@
+/* QA b43b8c0: after an admin logs out, admin pages go back to the admin log in until they log in again */
+(function () { try { if (localStorage.getItem('st-adm-out') === '1' && document.body && document.body.dataset.page !== 'login' && /\/admin\//.test(location.pathname)) location.replace(new URL('../login/', location.href).href); } catch (e) { /* private mode */ } })();
 /* Social Tap · Admin portal prototype (Neil, 15 Dec)
    Loaded BEFORE app.js on every admin page: it writes the page into <main class="content"> so app.js can then
    wire the shell, tabs, pagers (data-paginate), charts and modals as on the brand and creator dashboards.
@@ -1497,7 +1499,7 @@
         <div class="field"><label for="al-p">Password</label><div class="input-ic"><i class="ph-bold ph-lock"></i><input class="input" id="al-p" type="password" autocomplete="current-password" placeholder="Your password"></div></div>
         <p class="adm-err" id="al-x" role="alert"></p><button class="btn btn-primary btn-lg btn-block" type="submit">Continue <i class="ph-bold ph-arrow-right"></i></button></form></div>
     <div id="al-2" hidden><span class="eyebrow" style="margin-top:18px">Two-step check</span><h1>Enter your <span class="pk">code</span></h1><p class="sub">Two-step is required for every admin. Open your authenticator app and enter the 6-digit code for <b class="strong" id="al-who"></b>.</p>
-      <form id="al-g" novalidate><div class="otp">${'<input inputmode="numeric" maxlength="1" aria-label="Digit">'.repeat(6)}</div><p class="adm-err" id="al-y" role="alert"></p>
+      <form id="al-g" novalidate><div class="otp">${'<input inputmode="numeric" maxlength="1" aria-label="Digit">'.repeat(6)}</div><p class="adm-err" id="al-y" role="alert"></p><p class="xs muted mt-8" data-demo-code><i class="ph-bold ph-info"></i> Demo: any 6-digit code works</p>
         <button class="btn btn-primary btn-lg btn-block" type="submit"><i class="ph-bold ph-shield-check"></i>Verify and log in</button></form>
       <div class="adm-login-foot"><button type="button" id="al-fill"><i class="ph-bold ph-magic-wand"></i>Prototype: fill a code</button><button type="button" id="al-back"><i class="ph-bold ph-arrow-left"></i>Change email</button></div></div>
     <div class="adm-login-foot"><button type="button" id="al-demo"><i class="ph-bold ph-user"></i>Prototype: fill demo details</button><a href="../../"><i class="ph-bold ph-squares-four"></i>All screens</a></div>
@@ -1512,7 +1514,7 @@
     };
     $('#al-back').onclick = () => { $('#al-2').hidden = true; $('#al-1').hidden = false; };
     $('#al-fill').onclick = () => { '482917'.split('').forEach((d, i) => $$('.otp input')[i].value = d); $('#al-y').textContent = ''; };
-    $('#al-g').onsubmit = e => { e.preventDefault(); const c = $$('.otp input').map(i => i.value).join(''); if (!/^\d{6}$/.test(c)) { $('#al-y').textContent = 'Enter all 6 digits.'; return; } LS.set('st-adm-as', 'super'); location.href = '../overview/'; };
+    $('#al-g').onsubmit = e => { e.preventDefault(); const c = $$('.otp input').map(i => i.value).join(''); if (!/^\d{6}$/.test(c)) { $('#al-y').textContent = 'Enter all 6 digits.'; return; } LS.set('st-adm-as', 'super'); try { localStorage.removeItem('st-adm-out'); } catch (er) { /* private mode */ } location.href = '../overview/'; };
   };
 
   /* ================= Render ================= */

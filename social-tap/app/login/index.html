@@ -247,8 +247,8 @@
       </div>
 
       <div class="au-demo">
-        <a href="../brand/overview/"><i class="ph-bold ph-storefront"></i>Log in as brand demo</a>
-        <a href="../creator/overview/"><i class="ph-bold ph-user"></i>Log in as creator demo</a>
+        <a href="../brand/overview/" data-demo-to="../brand/overview/"><i class="ph-bold ph-storefront"></i>Log in as brand demo</a>
+        <a href="../creator/overview/" data-demo-to="../creator/overview/" data-demo-mail="sarah@sarahm.co.uk"><i class="ph-bold ph-user"></i>Log in as creator demo</a>
       </div>
     </div>
   </section>
@@ -265,8 +265,9 @@
     }
     // two-step is on unless the brand turned it off in Settings → Security (prototype: localStorage)
     var twoStep = function () { try { return localStorage.getItem('st-2fa') !== 'off'; } catch (e) { return true; } };
+    var dest = '../brand/overview/';
     function toCode(mail) {
-      if (!twoStep()) { location.href = '../brand/overview/'; return; }
+      if (!twoStep()) { location.href = dest; return; }
       document.getElementById('lg-sent-to').textContent = mail || 'neil@grindandco.co.uk';
       show(b);
       var first = b.querySelector('.otp input'); if (first) first.focus();
@@ -279,7 +280,12 @@
     var eye = document.getElementById('lg-eye'), pw = document.getElementById('lg-pw');
     eye.addEventListener('click', function () { var on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; eye.innerHTML = '<i class="ph-bold ph-eye' + (on ? '-slash' : '') + '"></i>'; eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); });
     document.getElementById('lg-change').addEventListener('click', function () { show(a); });
-    document.getElementById('lg-code-form').addEventListener('submit', function (e) { e.preventDefault(); location.href = '../brand/overview/'; });
+    document.getElementById('lg-code-form').addEventListener('submit', function (e) { e.preventDefault(); location.href = dest; });
+    // the demo buttons show the code step too (with its fill button), then open that dashboard
+    document.querySelectorAll('[data-demo-to]').forEach(function (d) { d.addEventListener('click', function (e) { e.preventDefault(); dest = d.dataset.demoTo; toCode(d.dataset.demoMail || 'neil@grindandco.co.uk'); }); });
+    var vb = document.querySelector('#lg-code-form .btn-primary'); if (vb) vb.addEventListener('click', function (e) { e.preventDefault(); location.href = dest; });
+    var otp = [].slice.call(document.querySelectorAll('#lg-code-form .otp input'));
+    if (otp.length && !document.getElementById('lg-fill')) { var fb = document.createElement('button'); fb.type = 'button'; fb.id = 'lg-fill'; fb.className = 'link mt-8'; fb.style.cssText = 'border:0;background:none'; fb.textContent = 'Prototype: fill a code'; var hint = document.querySelector('#lg-code-form [data-demo-code]'); hint.parentNode.insertBefore(fb, hint); fb.addEventListener('click', function () { '415203'.split('').forEach(function (n, i) { otp[i].value = n; }); if (vb) vb.focus(); }); }
   })();
 </script>
 </body>

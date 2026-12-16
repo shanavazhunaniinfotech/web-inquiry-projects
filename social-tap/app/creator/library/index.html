@@ -420,6 +420,10 @@
       o.textContent = 'View version sent';
     }
     box.classList.add('fb-box');
+    // QA b43b8c0: keep feedback rounds, messages and sent versions after a reload
+    var FKEY = 'st-fb-state';
+    function saveFb() { var o = {}; Object.keys(FB).forEach(function (k) { o[k] = { hist: FB[k].hist, chat: FB[k].chat, sent: !!FB[k].sent }; }); try { localStorage.setItem(FKEY, JSON.stringify(o)); } catch (e) { /* private mode */ } }
+    (function () { var o = null; try { o = JSON.parse(localStorage.getItem(FKEY) || 'null'); } catch (e) { o = null; } if (!o) return; Object.keys(o).forEach(function (k) { if (!FB[k]) return; FB[k].hist = o[k].hist || FB[k].hist; FB[k].chat = o[k].chat || FB[k].chat; FB[k].sent = !!o[k].sent; if (FB[k].sent) cardState(k); }); })();
     function draw() {
       var f = FB[cur], open = f.hist.filter(function (h) { return !h[3]; }).length;
       $('#fb-title').innerHTML = f.b + ' · ' + f.c;
@@ -436,20 +440,20 @@
     var foot = $('#m-feedback .modal-box > .row'); if (foot) foot.remove();
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-fb]'); if (b && FB[b.dataset.fb]) { cur = b.dataset.fb; fbFrom = b; setTimeout(function () { draw(); var x = $('#m-feedback .modal-x') || $('#fb-msg'); if (x) x.focus({ preventScroll: true }); }, 0); }
-      var d = e.target.closest('[data-fbdone]'); if (d) { FB[cur].hist[+d.dataset.fbdone][3] = 1; FB[cur].hist[+d.dataset.fbdone][2] += ' · done'; draw(); toast('Marked as done'); }
+      var d = e.target.closest('[data-fbdone]'); if (d) { FB[cur].hist[+d.dataset.fbdone][3] = 1; setTimeout(saveFb, 0); FB[cur].hist[+d.dataset.fbdone][2] += ' · done'; draw(); toast('Marked as done'); }
       if (e.target.closest('[data-fbx="view"]')) { var f = FB[cur], pl = $('#fb-player'); $('#fb-player-t').innerHTML = f.b + ' · ' + f.c; $('#fb-player-img').src = '../../../img/' + f.img; $('#fb-player-d').textContent = f.dur; pl.classList.add('is-on'); pl._from = e.target.closest('button'); setTimeout(function () { $('.modal-x', pl).focus(); }, 30); }
     }, true);
     document.addEventListener('submit', function (e) {
       if (e.target.id !== 'fb-send') return; e.preventDefault();
       var v = $('#fb-msg').value.trim(); if (!v) { toast('Write a message first'); return; }
-      FB[cur].chat.push(['You', v, 'Today ' + now()]); draw(); $('#fb-msg').focus(); toast('Sent to ' + FB[cur].b.replace(/&amp;/g, '&'));
+      FB[cur].chat.push(['You', v, 'Today ' + now()]); saveFb(); draw(); $('#fb-msg').focus(); toast('Sent to ' + FB[cur].b.replace(/&amp;/g, '&'));
     });
     document.addEventListener('change', function (e) {
       if (e.target.id !== 'fb-file' || !e.target.files.length) return;
       var f = FB[cur], n = e.target.files[0].name, v = 'v' + (parseInt((f.hist[0] || ['v1'])[0].slice(1), 10) + 1);
       f.hist.forEach(function (h) { if (!h[3]) { h[3] = 1; h[2] += ' · addressed in ' + v; } });
       f.hist.unshift([v, 'New version uploaded: ' + n, 'Today ' + now() + ' · sent to ' + f.b.replace(/&amp;/g, '&') + ' for approval', 2]);
-      f.chat.push(['You', 'I\'ve uploaded ' + v + ' with the changes.', 'Today ' + now()]); draw(); cardState(cur); var fu = $('.fb-up'); if (fu) { fu.tabIndex = -1; fu.focus({ preventScroll: true }); } toast(v + ' sent to ' + f.b.replace(/&amp;/g, '&') + ' for approval');
+      f.chat.push(['You', 'I\'ve uploaded ' + v + ' with the changes.', 'Today ' + now()]); f.sent = true; saveFb(); draw(); cardState(cur); var fu = $('.fb-up'); if (fu) { fu.tabIndex = -1; fu.focus({ preventScroll: true }); } toast(v + ' sent to ' + f.b.replace(/&amp;/g, '&') + ' for approval');
     });
   })();
 </script>

@@ -177,6 +177,11 @@
     // nothing left to release once Social Tap has paid it out
     $$('button, a.btn').forEach(function (x) { if (/^\s*Release payment\s*$/.test(x.textContent) && !x.dataset.settled) { x.dataset.settled = '1'; x.disabled = true; x.setAttribute('data-toast', 'Settled by Social Tap after the dispute'); x.innerHTML = '<i class="ph-bold ph-scales"></i>Settled by Social Tap'; } });
     $$('[data-pane="payments"] .tl-item').forEach(function (t) { t.classList.add('done'); t.classList.toggle('now', false); });
+    // Overview "Protected funds" (brand) and the payout breakdown (creator) follow the outcome too
+    var fu = $('[data-funds]');
+    if (fu) { var fb = $('.badge', fu); if (fb) { fb.className = 'badge b-blue no-dot mt-8'; fb.innerHTML = '<i class="ph-fill ph-scales"></i>Settled'; } var fp = $('p', fu); if (fp) fp.textContent = 'Settled by Social Tap after dispute ' + d.id + ': ' + to + ' paid to ' + THEM + ', ' + back + ' refunded to you.'; $('small', fu).textContent = 'Funds'; }
+    var fee = $('[data-pay-fee]');
+    if (fee && !$('[data-pay-split]')) { var mm = $('.li-main', fee); mm.innerHTML = '<b>Collaboration fee</b><small>Agreed price</small>'; fee.insertAdjacentHTML('afterend', '<div class="li" data-pay-split><div class="li-main"><b>Settled after dispute ' + d.id + '</b><small>' + back + ' went back to the brand</small></div><span class="num">−' + back.replace(/^£(\d+)$/, '£$1.00') + '</span></div>'); }
     var get = $('[data-pay-get] .num'); if (get) get.textContent = to.replace(/^£(\d+)$/, '£$1.00');
     void who;
   }

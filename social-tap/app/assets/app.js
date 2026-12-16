@@ -125,7 +125,7 @@
       document.addEventListener('click', e => { if (!e.target.closest('.top-me-wrap')) meSet(false); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !meM.hidden) { meSet(false); meB.focus(); } });
       // log out: back to the login page, where the 6-digit code is asked again
-      app.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { try { localStorage.removeItem('st-adm-as'); sessionStorage.clear(); } catch (err) { /* private mode */ } } });
+      app.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { try { localStorage.removeItem('st-adm-as'); localStorage.setItem('st-adm-out', '1'); sessionStorage.clear(); } catch (err) { /* private mode */ } } });
       return;
     }
     const a = ACCT[role], p = PROMO[role];
@@ -201,7 +201,19 @@
       if (e.target.closest('[data-nav-open]')) document.body.classList.add('nav-open');
       if (e.target.closest('[data-nav-close]')) document.body.classList.remove('nav-open');
     });
-    addEventListener('keydown', e => { if (e.key === 'Escape') { document.body.classList.remove('nav-open'); $$('.modal.is-on').forEach(m => m.classList.remove('is-on')); } });
+    // Esc closes only the pop-up on top (QA: a player inside a pop-out); Tab never leaves the open pop-up
+    const topModal = () => $$('.modal.is-on').pop();
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape') { document.body.classList.remove('nav-open'); const m = topModal(); if (m) m.classList.remove('is-on'); return; }
+      if (e.key !== 'Tab') return;
+      const m = topModal(); if (!m) return;
+      const f = $$('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', m).filter(x => x.offsetParent !== null || x.getClientRects().length);
+      if (!f.length) return;
+      const a = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (!m.contains(a)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+    });
     const top = $('.top');
     if (top) addEventListener('scroll', () => top.classList.toggle('is-scrolled', scrollY > 4), { passive: true });
 
@@ -299,6 +311,7 @@
       });
       const m = location.hash.match(/step-(\d+)/);
       go(m ? +m[1] : 1, false);
+      addEventListener('hashchange', () => { const h = location.hash.match(/step-(\d+)/); if (h && +h[1] !== cur) go(+h[1]); });
     });
   }
 
@@ -388,7 +401,7 @@
         const from = total ? (page - 1) * per + 1 : 0, to = Math.min(total, page * per);
         pg.hidden = !total;
         if (none) none.hidden = !!total || !all.length;
-        pg.innerHTML = `<p class="pager-info">Showing <b>${from}–${to}</b> of <b>${total}</b> ${total === 1 ? one(noun) : noun}</p>` + (pages > 1 ?
+        pg.innerHTML = !total ? '' : `<p class="pager-info">Showing <b>${from}–${to}</b> of <b>${total}</b> ${total === 1 ? one(noun) : noun}</p>` + (pages > 1 ?
           `<nav class="pager-nav" aria-label="Pages"><button type="button" class="pg-btn pg-prev" ${page === 1 ? 'disabled' : ''} aria-label="Previous page"><i class="ph-bold ph-caret-left"></i><span>Previous</span></button><span class="pg-nums">` +
           nums(pages, page).map(n => n === '…' ? '<span class="pg-gap">…</span>' : `<button type="button" class="pg-num${n === page ? ' is-on' : ''}" ${n === page ? 'aria-current="page"' : ''} data-p="${n}" aria-label="Page ${n}">${n}</button>`).join('') +
           `</span><button type="button" class="pg-btn pg-next" ${page === pages ? 'disabled' : ''} aria-label="Next page"><span>Next</span><i class="ph-bold ph-caret-right"></i></button></nav>` : '');

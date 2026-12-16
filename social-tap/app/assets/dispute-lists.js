@@ -18,6 +18,8 @@
     if (key === 'demo') { var c = get('st-collab-msgs', { brand: 0, creator: 0 }); return Math.min(2, c.brand, c.creator); }
     var KNOWN = { 'Weekend Brunch Buzz|James R.': 2, 'Discover Our New Menu|Lily P.': 2, 'Discover Our New Menu|Aisha K.': 1, 'Weekend Brunch Buzz|Matt T.': 2 };
     if (KNOWN[key] != null) return KNOWN[key];
+    // agreed in Messages: both sides have already written to each other
+    if (get('st-direct-camps', []).some(function (c) { return key === c.title + '|' + c.creator; })) return 2;
     var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997;
     return [2, 1, 0, 2, 2, 1][h % 6];
   }
@@ -77,7 +79,8 @@
     var COLLABS = [['Sarah M.', 'Discover Our New Menu'], ['James R.', 'Weekend Brunch Buzz'], ['Aisha K.', 'Discover Our New Menu'], ['Matt T.', 'Weekend Brunch Buzz'], ['Chloe B.', 'Summer Tasting Series'], ['Amy L.', 'Weekend Brunch Buzz'], ['James T.', 'Christmas Gift Cards'], ['Lily P.', 'Discover Our New Menu'], ['Ravi S.', 'Pumpkin Spice Return'], ['Tom H.', 'Oat Milk Swap'], ['Priya N.', 'Christmas Gift Cards'], ['Marcus D.', 'New Year Detox Menu'], ['Ella W.', 'Dog-Friendly Caf\u00e9'], ['Ben C.', 'New Year Detox Menu'], ['Daniel F.', 'Pumpkin Spice Return'], ['Matt T.', 'Sunday Roast Pop-up']];
     get('st-direct-camps', []).forEach(function (c) { COLLABS.push([c.creator, c.title]); });
     var WHO = {}; COLLABS.forEach(function (p) { (WHO[p[1]] = WHO[p[1]] || []).push(p[0]); });
-  var keyOf = function (camp, who) { return camp === 'Discover Our New Menu' && (who === 'Sarah M.' || who === 'Grind & Co.') ? 'demo' : (camp + '|' + who); };
+  // one key per collaboration on both sides: campaign + creator (the creator side is always Sarah M. in this demo)
+  var keyOf = function (camp, who) { return camp === 'Discover Our New Menu' && (who === 'Sarah M.' || who === 'Grind & Co.') ? 'demo' : (camp + '|' + (BRAND ? who : 'Sarah M.')); };
   function pick(camp, none) {
     var ppl = none ? [] : (WHO[camp] || []);
     var old = $('#m-dlp'); if (old) old.remove();
