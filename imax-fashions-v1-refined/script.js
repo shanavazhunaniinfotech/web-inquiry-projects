@@ -121,10 +121,10 @@
     return '<div class="announce"><span><b>Free U.S. shipping</b> over $50</span><span class="sep hide-m">|</span><span class="hide-m">Free 30-day returns</span><span class="sep hide-m">|</span><span class="hide-m">Pickup in Brooklyn in 2 hours</span></div>' +
       '<header class="hdr" id="hdr"><div class="wrap">' +
       '<div style="display:flex;align-items:center;gap:4px"><button class="icon-btn m-only" data-open="menu" aria-label="Menu">' + ic('menu') + '</button>' +
-      '<a class="logo-link d-only" href="' + R + './">' + LOGO + '</a>' +
+      '<a class="logo-link d-only" href="' + R + './" aria-label="I-Max Fashions home">' + LOGO + '</a>' +
       '<button class="icon-btn m-only" data-open="search" aria-label="Search" style="visibility:hidden">' + ic('search') + '</button></div>' +
       '<div><nav><ul class="nav">' + nav.map(function (n) { return '<li data-mega="' + (n[2] || '') + '"><a href="' + R + n[1] + '"' + (n[0] === 'Sale' ? ' class="sale"' : '') + '>' + n[0] + '</a></li>'; }).join('') + '</ul></nav>' +
-      '<a class="logo-link m-only" href="' + R + './" style="justify-content:center">' + LOGO + '</a></div>' +
+      '<a class="logo-link m-only" href="' + R + './" aria-label="I-Max Fashions home" style="justify-content:center">' + LOGO + '</a></div>' +
       '<div class="hdr-r"><button class="hdr-search" data-open="search">' + ic('search') + '<span>Search 25+ brands</span></button>' +
       '<button class="icon-btn m-only" data-open="search" aria-label="Search">' + ic('search') + '</button>' +
       '<a class="icon-btn d-only" href="#" aria-label="Account">' + ic('user') + '</a>' +
@@ -153,7 +153,7 @@
   }
   function footerHTML() {
     function col(h, items) { return '<div><h5>' + h + '</h5><ul>' + items.map(function (i) { return '<li><a href="' + R + 'collection/">' + i + '</a></li>'; }).join('') + '</ul></div>'; }
-    return '<footer class="foot"><div class="wrap"><div class="cols"><div><a href="' + R + './" class="logo-link">' + LOGO + '</a><p class="about">A Brooklyn multi-brand store for name-brand streetwear, sneakers and boots. 100% authentic, since day one.</p>' +
+    return '<footer class="foot"><div class="wrap"><div class="cols"><div><a href="' + R + './" class="logo-link" aria-label="I-Max Fashions home">' + LOGO + '</a><p class="about">A Brooklyn multi-brand store for name-brand streetwear, sneakers and boots. 100% authentic, since day one.</p>' +
       '<div class="social"><a href="#" aria-label="Instagram">' + ic('ig') + '</a><a href="#" aria-label="TikTok">' + ic('tt') + '</a><a href="#" aria-label="Facebook">' + ic('fb') + '</a></div></div>' +
       col('Shop', ['New arrivals', 'Men', 'Women', 'Shoes', 'Sale']) + col('Brands', ['Carhartt', 'The North Face', 'True Religion', "Levi's", 'All brands A–Z']) +
       col('Help', ['Shipping', 'Returns & exchanges', 'Size guide', 'Track order', 'Contact us']) +
@@ -166,7 +166,7 @@
       /* cart drawer */
       '<aside class="drawer" id="cart" aria-label="Bag"><div class="dh"><h3>Your bag <small data-count-t></small></h3><button class="x" data-close aria-label="Close">' + ic('x') + '</button></div><div class="db" id="cartBody"></div><div class="df" id="cartFoot"></div></aside>' +
       /* menu drawer */
-      '<aside class="drawer left mm" id="menu" aria-label="Menu"><div class="dh">' + '<a href="' + R + './">' + LOGO + '</a><button class="x" data-close aria-label="Close">' + ic('x') + '</button></div><div class="db">' +
+      '<aside class="drawer left mm" id="menu" aria-label="Menu"><div class="dh">' + '<a href="' + R + './" aria-label="I-Max Fashions home">' + LOGO + '</a><button class="x" data-close aria-label="Close">' + ic('x') + '</button></div><div class="db">' +
       '<div class="mm-tabs"><button class="on" data-mmtab="men">Men</button><button data-mmtab="women">Women</button></div>' +
       '<div class="mm-list" data-mm="men">' + ['New arrivals', 'Jackets & coats', 'Hoodies & sweatshirts', 'T-shirts & polos', 'Jeans & pants', 'Sneakers', 'Boots', 'Accessories', 'Brands A–Z'].map(function (l) { return '<a href="' + R + 'collection/">' + l + ic('chev') + '</a>'; }).join('') + '<a class="sale" href="' + R + 'collection/?c=sale">Sale' + ic('chev') + '</a></div>' +
       '<div class="mm-list" data-mm="women" hidden>' + ['New arrivals', 'Jackets & puffers', 'Hoodies', 'Tops', 'Jeans', 'Sneakers', 'Boots & rain boots', 'Accessories', 'Brands A–Z'].map(function (l) { return '<a href="' + R + 'collection/?c=women">' + l + ic('chev') + '</a>'; }).join('') + '<a class="sale" href="' + R + 'collection/?c=sale">Sale' + ic('chev') + '</a></div>' +
@@ -231,7 +231,7 @@
     html += cart.map(function (l, i) {
       var p = BY[l.id];
       var cv = cvOf(p, l.c);
-      return '<div class="line"><a href="' + R + 'product/?p=' + p.id + (l.c ? '&c=' + l.c : '') + '"><img src="' + pimg(cv.img) + '" alt=""></a><div><div class="v">' + p.v + '</div><div class="t">' + p.t + '</div><div class="o">' + cv.n + ' / ' + l.s + '</div>' +
+      return '<div class="line"><a href="' + R + 'product/?p=' + p.id + (l.c ? '&c=' + l.c : '') + '" aria-label="View ' + p.t + '"><img src="' + pimg(cv.img) + '" alt=""></a><div><div class="v">' + p.v + '</div><div class="t">' + p.t + '</div><div class="o">' + cv.n + ' / ' + l.s + '</div>' +
         '<div class="qty"><button data-dec="' + i + '" aria-label="Decrease">−</button><span>' + l.q + '</span><button data-inc="' + i + '" aria-label="Increase">+</button></div></div>' +
         '<div class="r"><span class="pr">' + money(p.p * l.q) + '</span><button class="rm" data-rm="' + i + '">Remove</button></div></div>';
     }).join('');
@@ -314,7 +314,7 @@
     q = (q || '').toLowerCase().trim();
     var list = q ? PR.filter(function (p) { return (p.v + ' ' + p.t + ' ' + p.cat).toLowerCase().indexOf(q.split(' ')[0]) > -1; }) : ['montana', 'arctic', 'proclub', 'clubc'].map(function (i) { return BY[i]; });
     tt.textContent = q ? (list.length + ' results for "' + q + '"') : 'Trending now';
-    res.innerHTML = list.slice(0, 8).map(function (p) { return '<a href="' + R + 'product/?p=' + p.id + '"><img src="' + pimg(p.img) + '" alt=""><b>' + p.v + ' ' + p.t + '</b><span>' + money(p.p) + '</span></a>'; }).join('') || '<p style="color:var(--muted)">No matches yet. Try "hoodie" or "Carhartt".</p>';
+    res.innerHTML = list.slice(0, 8).map(function (p) { return '<a href="' + R + 'product/?p=' + p.id + '"><span class="sr-im"><img src="' + pimg(p.img) + '" alt=""></span><span class="sr-tx"><small>' + p.v + '</small><b>' + p.t + '</b><span class="sr-p">' + (p.was ? '<span style="color:var(--sale)">' + money(p.p) + '</span> <s>' + money(p.was) + '</s>' : money(p.p)) + '</span></span></a>'; }).join('') || '<p style="color:var(--muted)">No matches yet. Try "hoodie" or "Carhartt".</p>';
   }
   var qi = document.getElementById('q'); if (qi) qi.addEventListener('input', function () { renderSearch(qi.value); });
 
