@@ -176,7 +176,7 @@
     if (st.step === 'org') { if (/^skip$/i.test(v)) return skip(); st.org = v; st.orgAsked = true; save(); return nextAsk(); }
     if (st.step === 'mobile') {
       var digits = v.replace(/\D/g, '').length;
-      if (!/^\+?[\d ]+$/.test(v) || digits < 10 || digits > 13) { ai('That number doesn’t look quite right. Please use digits and spaces only (10 to 13 digits), for example 07700 900123.'); return; }
+      if (!/^\+?[\d\s()-]+$/.test(v) || digits < 10 || digits > 13) { ai('That number doesn’t look quite right. Please enter 10 to 13 digits, for example 07700 900123.'); return; }
       st.mobile = v; st.mobAsked = true; save(); return nextAsk();
     }
     if (st.step === 'human') { if (PRIORITY.test(v) && flagPriority()) ai('Thank you for telling us. ' + DANGER + ' I’ve marked this as Priority for our safeguarding lead.'); return; }
