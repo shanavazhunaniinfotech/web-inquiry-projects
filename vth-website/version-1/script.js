@@ -407,3 +407,53 @@
     desk.addEventListener && desk.addEventListener('change', closeAll);
   }
 })();
+
+/* Neil 16 Dec 7:01 PM: the hero oval's TOP edge sits level with the BOTTOM of the eyebrow pill above the headline
+   (home + every sector page). The stage is pinned to the top of its column and nudged so the oval meets the pill;
+   badges and the quiz card are placed inside the stage, so they move with it. Only when the stage sits beside the copy. */
+(function () {
+  var hero = document.querySelector('section.hero');
+  if (!hero) return;
+  var pill = hero.querySelector('.hero__copy .tagpill'), stage = hero.querySelector('.hero__stage');
+  if (!pill || !stage) return;
+  var art = stage.querySelector('.slive__art'), photo = stage.querySelector('.hero__photo');
+  var OVAL_IN_ART = 58 / 1306;   /* oval top inside Neil's sector images (measured, all 9) */
+  /* layout positions (offsetTop chain) ignore the entrance/parallax transforms on the photo, badges and pill */
+  function absTop(el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; }
+  function absLeft(el) { var t = 0; while (el) { t += el.offsetLeft; el = el.offsetParent; } return t; }
+  function ovalTop() {
+    if (art) return absTop(art) + art.offsetWidth * OVAL_IN_ART;
+    return photo ? absTop(photo) : null;
+  }
+  /* visible bottom of the pill: layout box + the drop from its own fixed tilt (rotate(-2deg)); ignores entrance animations */
+  function pillBottom() {
+    var m = /matrix\(([^,]+),\s*([^,]+)/.exec(getComputedStyle(pill).transform || ''), ang = m ? Math.atan2(+m[2], +m[1]) : 0;
+    var w = pill.offsetWidth, h = pill.offsetHeight;
+    return absTop(pill) + h + (w * Math.abs(Math.sin(ang)) + h * Math.abs(Math.cos(ang)) - h) / 2;
+  }
+  function align() {
+    var copy = hero.querySelector('.hero__copy');
+    stage.style.marginTop = '';
+    var side = copy && absLeft(stage) >= absLeft(copy) + copy.offsetWidth - 8;
+    hero.classList.toggle('hero--pinned', !!side);
+    if (!side) return;
+    /* the copy column is vertically centred, so moving the stage can move the pill: repeat until it settles */
+    var m = 0;
+    for (var i = 0; i < 8; i++) {
+      var top = ovalTop(); if (top == null) return;
+      var d = pillBottom() - top;
+      if (Math.abs(d) < 0.5) break;
+      m += d; stage.style.marginTop = Math.round(m) + 'px';
+    }
+  }
+  var raf = 0;
+  function queue() { cancelAnimationFrame(raf); raf = requestAnimationFrame(align); }
+  align();
+  [250, 800, 2000].forEach(function (t) { setTimeout(queue, t); });   /* sector text and art settle after load */
+  window.addEventListener('resize', queue);
+  if (window.ResizeObserver) { var ro = new ResizeObserver(queue); ro.observe(hero.querySelector('.hero__copy')); ro.observe(stage); }
+  window.addEventListener('load', queue);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
+  if (art && !art.complete) art.addEventListener('load', queue);
+  if (photo) { var im = photo.querySelector('img'); if (im && !im.complete) im.addEventListener('load', queue); }
+})();
