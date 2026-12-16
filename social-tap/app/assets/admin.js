@@ -1529,7 +1529,9 @@
   document.addEventListener('DOMContentLoaded', () => {
     const sel = $('#adm-viewas');
     if (sel) {
-      sel.innerHTML = Object.entries(ROLES).map(([k8, r]) => `<option value="${k8}" ${k8 === AS ? 'selected' : ''}>${r.n}</option>`).join('');
+      sel.innerHTML = Object.entries(ROLES).map(([k8, r]) => `<option value="${k8}" ${k8 === AS ? 'selected' : ''} data-full="${r.n}" data-short="${({ super: 'Super', moderator: 'Moderator', mod: 'Moderator', content: 'Moderator' })[k8] || (r.n === 'Content moderator' ? 'Moderator' : r.n.split(' ')[0])}">${r.n}</option>`).join('');
+      // QA 0cfc587: short role names on phones so the box never cuts the text off
+      const mq = matchMedia('(max-width: 680px)'), fit = () => [...sel.options].forEach(o => o.textContent = mq.matches ? o.dataset.short : o.dataset.full); fit(); mq.addEventListener('change', fit);
       sel.onchange = () => { LS.set('st-adm-as', sel.value); location.reload(); };
       $$('.nav a[data-nav]').forEach(a => { if (!PAGES[AS].includes(a.dataset.nav)) a.hidden = true; });
       const navCounts = () => { const cnt = { alerts: ALERTS.filter(a => a.st === 'Open').length, tickets: TICKETS.filter(openT).length, messages: MAILS.filter(m => m.folder === 'inbox' && m.state === 'new').length, verification: VERIF.filter(verifOpen).length, disputes: DISPUTES.filter(dispOpen).length };
