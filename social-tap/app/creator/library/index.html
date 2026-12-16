@@ -69,6 +69,14 @@
       .lb-card .thumb { min-height: 150px; }
       .lb-tools .select { flex: 1 1 calc(50% - 5px); }
     }
+      .fb-player-box { max-width: 720px; }
+    .fb-player-v { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 10; background: #0E0E12; }
+    .fb-player-v img { width: 100%; height: 100%; object-fit: cover; opacity: .85; }
+    .fb-player-v .play { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.92); display: grid; place-items: center; font-size: 26px; color: var(--pink); }
+    .fb-player-v .dur { position: absolute; right: 12px; bottom: 16px; color: #fff; font-size: 12px; font-weight: 700; }
+    .fb-player-bar { position: absolute; left: 12px; right: 56px; bottom: 21px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.35); }
+    .fb-player-bar span { display: block; width: 0; height: 100%; border-radius: 4px; background: var(--pink); animation: fbplay 6s linear forwards; }
+    @keyframes fbplay { to { width: 100%; } }
   </style>
 </head>
 <body data-role="creator" data-page="library">
@@ -346,6 +354,12 @@
     }
     prev.addEventListener('click', function () { track.scrollBy({ left: -track.clientWidth, behavior: 'smooth' }); });
     next.addEventListener('click', function () { track.scrollBy({ left: track.clientWidth, behavior: 'smooth' }); });
+    // QA 8:41: focus never drops to the page when an arrow switches off; Home / End jump to the ends
+    [prev, next].forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { nav(); if (b.disabled && (document.activeElement === b || document.activeElement === document.body)) (b === next ? prev : next).disabled ? track.focus() : (b === next ? prev : next).focus(); }, 450); }); });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'Home') { e.preventDefault(); track.scrollTo({ left: 0, behavior: 'smooth' }); }
+      if (e.key === 'End') { e.preventDefault(); track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' }); }
+    });
     track.addEventListener('scroll', function () { clearTimeout(track._t); track._t = setTimeout(nav, 80); });
     addEventListener('resize', nav); nav();
     $('#lb-att-n').textContent = $$('.lb-att-item', track).length + ' items need action';
@@ -388,7 +402,23 @@
         hist: [['v1', 'Video 2: hold the bottle still for a second so the name is readable.', 'Today', 0]],
         chat: [['GlowSkin', 'Videos 1 and 3 are approved. Just one fix on video 2.', 'Today 09:10']] }
     };
-    var cur = null, box = $('#m-feedback .modal-box');
+    var cur = null, fbFrom = null, box = $('#m-feedback .modal-box');
+    var fm = $('#m-feedback');
+    new MutationObserver(function () {
+      if (fm.classList.contains('is-on')) return;
+      var to = fbFrom; fbFrom = null;
+      if (to && document.body.contains(to)) setTimeout(function () { to.focus({ preventScroll: true }); }, 30);
+    }).observe(fm, { attributes: true, attributeFilter: ['class'] });
+    // a simple preview player for "View content"
+    var pl = document.createElement('div'); pl.className = 'modal'; pl.id = 'fb-player'; pl.setAttribute('role', 'dialog'); pl.setAttribute('aria-modal', 'true'); pl.setAttribute('aria-labelledby', 'fb-player-t');
+    pl.innerHTML = '<div class="modal-box fb-player-box"><button class="modal-x" data-close aria-label="Close preview"><i class="ph-bold ph-x"></i></button><h2 id="fb-player-t" style="font-size:18px;font-weight:800;padding-right:44px"></h2><div class="fb-player-v mt-12"><img id="fb-player-img" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="fb-player-bar"><span></span></span><span class="dur" id="fb-player-d"></span></div><p class="small muted mt-8">Preview of the version you sent. Playback is simulated in this prototype.</p></div>';
+    document.body.appendChild(pl);
+    new MutationObserver(function () { if (!pl.classList.contains('is-on') && pl._from) { var f = pl._from; pl._from = null; if (fm.classList.contains('is-on')) setTimeout(function () { f.focus({ preventScroll: true }); }, 30); } }).observe(pl, { attributes: true, attributeFilter: ['class'] });
+    function cardState(k) {
+      var o = $('#lb-att [data-fb="' + k + '"]'); if (!o) return;
+      var bd = $('.badge', o.closest('.lb-att-item')); if (bd) { bd.className = 'badge b-amber mt-8'; bd.textContent = 'Waiting for approval'; }
+      o.textContent = 'View version sent';
+    }
     box.classList.add('fb-box');
     function draw() {
       var f = FB[cur], open = f.hist.filter(function (h) { return !h[3]; }).length;
@@ -405,21 +435,21 @@
     // the old footer buttons left the pop-out; everything is inside it now
     var foot = $('#m-feedback .modal-box > .row'); if (foot) foot.remove();
     document.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-fb]'); if (b && FB[b.dataset.fb]) { cur = b.dataset.fb; setTimeout(draw, 0); }
+      var b = e.target.closest('[data-fb]'); if (b && FB[b.dataset.fb]) { cur = b.dataset.fb; fbFrom = b; setTimeout(function () { draw(); var x = $('#m-feedback .modal-x') || $('#fb-msg'); if (x) x.focus({ preventScroll: true }); }, 0); }
       var d = e.target.closest('[data-fbdone]'); if (d) { FB[cur].hist[+d.dataset.fbdone][3] = 1; FB[cur].hist[+d.dataset.fbdone][2] += ' · done'; draw(); toast('Marked as done'); }
-      if (e.target.closest('[data-fbx="view"]')) toast('Playing ' + FB[cur].c + ' (' + FB[cur].dur + ')');
+      if (e.target.closest('[data-fbx="view"]')) { var f = FB[cur], pl = $('#fb-player'); $('#fb-player-t').innerHTML = f.b + ' · ' + f.c; $('#fb-player-img').src = '../../../img/' + f.img; $('#fb-player-d').textContent = f.dur; pl.classList.add('is-on'); pl._from = e.target.closest('button'); setTimeout(function () { $('.modal-x', pl).focus(); }, 30); }
     }, true);
     document.addEventListener('submit', function (e) {
       if (e.target.id !== 'fb-send') return; e.preventDefault();
       var v = $('#fb-msg').value.trim(); if (!v) { toast('Write a message first'); return; }
-      FB[cur].chat.push(['You', v, 'Today ' + now()]); draw(); toast('Sent to ' + FB[cur].b.replace(/&amp;/g, '&'));
+      FB[cur].chat.push(['You', v, 'Today ' + now()]); draw(); $('#fb-msg').focus(); toast('Sent to ' + FB[cur].b.replace(/&amp;/g, '&'));
     });
     document.addEventListener('change', function (e) {
       if (e.target.id !== 'fb-file' || !e.target.files.length) return;
       var f = FB[cur], n = e.target.files[0].name, v = 'v' + (parseInt((f.hist[0] || ['v1'])[0].slice(1), 10) + 1);
       f.hist.forEach(function (h) { if (!h[3]) { h[3] = 1; h[2] += ' · addressed in ' + v; } });
       f.hist.unshift([v, 'New version uploaded: ' + n, 'Today ' + now() + ' · sent to ' + f.b.replace(/&amp;/g, '&') + ' for approval', 2]);
-      f.chat.push(['You', 'I\'ve uploaded ' + v + ' with the changes.', 'Today ' + now()]); draw(); toast(v + ' sent to ' + f.b.replace(/&amp;/g, '&') + ' for approval');
+      f.chat.push(['You', 'I\'ve uploaded ' + v + ' with the changes.', 'Today ' + now()]); draw(); cardState(cur); var fu = $('.fb-up'); if (fu) { fu.tabIndex = -1; fu.focus({ preventScroll: true }); } toast(v + ' sent to ' + f.b.replace(/&amp;/g, '&') + ' for approval');
     });
   })();
 </script>

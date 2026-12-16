@@ -333,6 +333,7 @@
   function toast(msg) {
     let t = $('.toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    msg = String(msg).replace(/([^.])\.\.(?!\.)/g, '$1.'); // no double full stop after names like "Sarah M."
     t.innerHTML = `<i class="ph-fill ph-check-circle"></i>${msg}`;
     t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 2400);
   }
@@ -342,7 +343,7 @@
     if (!window.gsap || reduced) return;
     const items = $$('.content > *, .auth-art > *, .auth-box > *');
     gsap.from(items, { y: 18, opacity: 0, duration: .55, stagger: .06, ease: 'power3.out', clearProps: 'transform,opacity' });
-    $$('.bar > span').forEach(b => gsap.from(b, { width: 0, duration: 1, ease: 'power2.out', delay: .4 }));
+    $$('.bar > span').forEach(b => gsap.from(b, { width: 0, duration: 1, ease: 'power2.out', delay: .4, clearProps: 'width' }));
   }
 
   // open a tab from the URL, e.g. settings/#team (step-N hashes belong to flows)

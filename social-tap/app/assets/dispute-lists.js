@@ -16,7 +16,7 @@
   // message count for a collaboration (both sides must reach 2)
   function count(key) {
     if (key === 'demo') { var c = get('st-collab-msgs', { brand: 0, creator: 0 }); return Math.min(2, c.brand, c.creator); }
-    var KNOWN = { 'Discover Our New Menu|James R.': 2, 'Weekend Brunch Buzz|James R.': 2, 'Discover Our New Menu|Aisha K.': 1 };
+    var KNOWN = { 'Weekend Brunch Buzz|James R.': 2, 'Discover Our New Menu|Lily P.': 2, 'Discover Our New Menu|Aisha K.': 1, 'Weekend Brunch Buzz|Matt T.': 2 };
     if (KNOWN[key] != null) return KNOWN[key];
     var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997;
     return [2, 1, 0, 2, 2, 1][h % 6];
@@ -67,16 +67,19 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.dl-btn'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
-    if (b.dataset.pick) return pick(b.dataset.camp);
+    if (b.dataset.pick) return pick(b.dataset.camp, b.disabled);
     raise(b.dataset.key, b.dataset.with, b.dataset.camp);
   }, true);
   addEventListener('storage', function (e) { if (e.key === LKEY || e.key === 'st-collab-msgs' || e.key === 'st-collab-dispute') refresh(); });
 
   // ---- brand Campaigns: which collaboration? ----
-  var WHO = { 'Discover Our New Menu': ['Sarah M.', 'James R.', 'Aisha K.'], 'Weekend Brunch Buzz': ['James R.', 'Marcus O.'], 'Local Coffee Lovers': ['Chloe B.', 'Daniel F.'], 'Summer Tasting Series': ['Amy R.'], 'Sunday Roast Pop-up': ['Matt T.'], 'Christmas Gift Cards': ['Lily P.', 'Aisha K.'], 'Student Loyalty Week': ['Daniel F.'], 'Oat Milk Swap': ['Chloe B.'], 'Pumpkin Spice Return': ['Amy R.', 'Matt T.'], 'Dog-Friendly Café': ['Marcus O.'], 'Open Mic Night': ['James T.'], 'New Year Detox Menu': ['Tom G.'] };
-  var keyOf = function (camp, who) { return camp === 'Discover Our New Menu' && who === 'Sarah M.' ? 'demo' : (camp + '|' + who); };
-  function pick(camp) {
-    var ppl = WHO[camp] || [];
+    // the same pairs as the brand Collaborations list (one source), plus campaigns agreed in Messages
+    var COLLABS = [['Sarah M.', 'Discover Our New Menu'], ['James R.', 'Weekend Brunch Buzz'], ['Aisha K.', 'Discover Our New Menu'], ['Matt T.', 'Weekend Brunch Buzz'], ['Chloe B.', 'Summer Tasting Series'], ['Amy L.', 'Weekend Brunch Buzz'], ['James T.', 'Christmas Gift Cards'], ['Lily P.', 'Discover Our New Menu'], ['Ravi S.', 'Pumpkin Spice Return'], ['Tom H.', 'Oat Milk Swap'], ['Priya N.', 'Christmas Gift Cards'], ['Marcus D.', 'New Year Detox Menu'], ['Ella W.', 'Dog-Friendly Caf\u00e9'], ['Ben C.', 'New Year Detox Menu'], ['Daniel F.', 'Pumpkin Spice Return'], ['Matt T.', 'Sunday Roast Pop-up']];
+    get('st-direct-camps', []).forEach(function (c) { COLLABS.push([c.creator, c.title]); });
+    var WHO = {}; COLLABS.forEach(function (p) { (WHO[p[1]] = WHO[p[1]] || []).push(p[0]); });
+  var keyOf = function (camp, who) { return camp === 'Discover Our New Menu' && (who === 'Sarah M.' || who === 'Grind & Co.') ? 'demo' : (camp + '|' + who); };
+  function pick(camp, none) {
+    var ppl = none ? [] : (WHO[camp] || []);
     var old = $('#m-dlp'); if (old) old.remove();
     var m = document.createElement('div'); m.className = 'modal'; m.id = 'm-dlp'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'dlp-h');
     m.innerHTML = '<div class="modal-box"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button><h2 id="dlp-h" style="font-size:22px;font-weight:900">Which collaboration is it about?</h2><p class="muted mt-8">' + esc(camp) + (ppl.length > 1 ? ' has ' + ppl.length + ' creators. Pick the one the problem is with.' : '') + '</p>'
@@ -90,7 +93,7 @@
   if (BRAND && /\/campaigns\//.test(location.pathname)) {
     $$('.cp-row').forEach(function (card) {
       var a = $('h3 a', card), acts = $('.cp-acts', card); if (!a || !acts) return;
-      var camp = a.textContent.trim(), ppl = WHO[camp] || [];
+      var camp = a.textContent.trim(), st = (($('.meta .badge', card) || {}).textContent || '').trim(), ppl = /Submitted|Draft/.test(st) ? [] : (WHO[camp] || []);
       var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm btn-ghost dl-btn'; b.dataset.pick = '1'; b.dataset.camp = camp; b.dataset.key = 'pick:' + camp;
       b.innerHTML = '<i class="ph-bold ph-scales"></i>Raise dispute'; b.disabled = !ppl.length; if (!ppl.length) b.title = 'No creators are working on this campaign yet';
       acts.insertBefore(b, acts.firstChild);
@@ -102,7 +105,7 @@
       var who = ($('.who b', tr) || {}).textContent, camp = ($('.cl-camp b', tr) || {}).textContent; if (!who) return;
       who = who.trim(); camp = (camp || '').trim();
       var cell = tr.lastElementChild; cell.classList.add('dl-cell');
-      cell.insertBefore(btn(i === 0 ? 'demo' : keyOf(camp, who), { with: who, camp: camp }), cell.firstChild);
+      cell.insertBefore(btn(keyOf(camp, who), { with: who, camp: camp }), cell.firstChild);
     });
   }
   // ---- creator "Your brand work" list ----
@@ -111,7 +114,7 @@
       var who = ($('.who b', tr) || {}).textContent, camp = ($('.who small', tr) || {}).textContent; if (!who) return;
       who = who.trim(); camp = (camp || '').trim();
       var cell = tr.lastElementChild; cell.classList.add('dl-cell');
-      cell.appendChild(btn(i === 0 ? 'demo' : keyOf(camp, who), { with: who, camp: camp }));
+      cell.appendChild(btn(keyOf(camp, who), { with: who, camp: camp }));
     });
   }
 })();

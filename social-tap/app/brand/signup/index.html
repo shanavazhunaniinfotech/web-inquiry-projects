@@ -234,9 +234,13 @@
     .list > .li.bs-match { cursor: pointer; }
     .list > .li.bs-match:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; border-radius: 12px; }
     .bs-prof-full { width: min(920px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
-    .bs-prof-full .bs-prof-cover { height: 150px; border-radius: 16px; overflow: hidden; margin-bottom: -46px; }
+    .bs-prof-full .bs-prof-cover { height: 150px; border-radius: 16px; overflow: hidden; margin-bottom: -46px; position: relative; z-index: 0; }
+    .bs-prof-full { position: relative; }
+    .bs-prof-full > .modal-x { position: absolute; top: 14px; right: 14px; float: none; z-index: 5; background: #fff; box-shadow: 0 4px 14px rgba(14,14,18,.22); }
     .bs-prof-full .bs-prof-cover img { width: 100%; height: 100%; object-fit: cover; }
-    .bs-prof-full .bs-prof-top { padding-left: 16px; align-items: flex-end; }
+    .bs-prof-full .bs-prof-top { padding-left: 16px; align-items: flex-start; }
+    .bs-prof-full .bs-prof-top > :not(.av) { padding-top: 52px; min-width: 0; }
+    .bs-nowrap { white-space: nowrap; }
     .bs-prof-full .bs-prof-top .av { border: 4px solid #fff; width: 96px; height: 96px; }
     .bs-pf-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; margin-top: 18px; }
     .bs-pf-grid h3 { font-size: 15px; margin: 0 0 8px; }
@@ -852,11 +856,16 @@ function looksJunk(w) {
         $('#bs-fc-per').value = '60'; toast('Filled in from your brand profile. Change anything you like');
       });
     });
+    function fcErr(inp, msg) {
+      var id = inp.id + '-err', e = document.getElementById(id);
+      if (!e) { e = document.createElement('span'); e.id = id; e.className = 'field-err'; e.setAttribute('role', 'alert'); inp.insertAdjacentElement('afterend', e); inp.addEventListener('input', function () { e.textContent = ''; inp.removeAttribute('aria-invalid'); }); }
+      e.textContent = msg; inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', id); inp.focus();
+    }
     gate(fcNext, function () {
       if (fcMode() === 'skip') { try { localStorage.removeItem(FC); } catch (e) { /* private mode */ } applyCamp(); return ''; }
       var t = $('#bs-fc-name').value.trim(), d = $('#bs-fc-desc').value.trim(), per = parseInt(($('#bs-fc-per').value || '').replace(/[^\d]/g, ''), 10);
-      if (t.length < 3) { $('#bs-fc-name').focus(); return 'Give your campaign a name, or choose Skip for now'; }
-      if (d.length < 20) { $('#bs-fc-desc').focus(); return 'Say what it\'s about (at least 20 characters)'; }
+      if (t.length < 3) { fcErr($('#bs-fc-name'), 'Give your campaign a name (at least 3 characters), or choose Skip for now.'); return 'Give your campaign a name, or choose Skip for now'; }
+      if (d.length < 20) { fcErr($('#bs-fc-desc'), 'Say what it\'s about (at least 20 characters).'); return 'Say what it\'s about (at least 20 characters)'; }
       if (!(per >= 10) || per > 1000) { $('#bs-fc-per').focus(); return 'Enter a pay per creator between £10 and £1,000'; }
       var probs = window.stCampaignCheck ? window.stCampaignCheck(t + '\n' + d) : [];
       if (probs.length) {
@@ -903,7 +912,7 @@ function looksJunk(w) {
       opp.innerHTML = c
         ? '<div class="row"><div class="ai-ic"><i class="ph-fill ph-check"></i></div><span class="label-tag pink">Your first campaign</span></div><h2>' + esc(c.title) + '</h2>'
           + '<div class="bs-oc"><span>' + esc(c.desc) + '</span><b>' + esc(c.reward) + ' per creator · ' + esc(c.del) + '</b><span>' + (c.broadcast ? '<i class="ph-bold ph-broadcast"></i> Broadcast: every creator can see it and apply' : '<i class="ph-bold ph-envelope-simple"></i> Invite only: send it to your matches') + '</span><span><i class="ph-bold ph-shield-check"></i> Passed the Campaign check</span></div>'
-          + '<a class="btn btn-primary btn-lg btn-block" href="../campaigns/">See it in Campaigns <i class="ph-bold ph-arrow-right"></i></a><button type="button" class="btn btn-ghost btn-block" data-goto="6" style="color:#fff;border-color:rgba(255,255,255,.3)">Edit campaign</button>'
+          + '<a class="btn btn-primary btn-lg btn-block" href="../campaigns/">See it in Campaigns <i class="ph-bold ph-arrow-right"></i></a><button type="button" class="btn btn-ghost btn-block" data-goto="6"><i class="ph-bold ph-pencil-simple"></i>Edit campaign</button>'
         : '<div class="row"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><span class="label-tag pink">Recommended next</span></div><h2>Create your first opportunity <span style="color:var(--tap-pink)">with AI</span></h2><p>Tell us what you\'d like to promote and we\'ll create a ready-to-go campaign for you.</p><div class="thumb"><img src="../../../img/post12.jpg" alt=""></div><a class="btn btn-primary btn-lg btn-block" href="../campaign-new/">Create an opportunity <i class="ph-bold ph-arrow-right"></i></a>';
       sync();
     }
@@ -965,7 +974,7 @@ function looksJunk(w) {
     function view(row) {
       cur = row; var d = row.dataset;
       $('#mp-img').src = '../../../img/' + d.img + '.jpg'; $('#mp-name').textContent = d.name;
-      $('#mp-line').innerHTML = d.line; $('#mp-meta').innerHTML = '<i class="ph-fill ph-map-pin pk"></i> ' + esc(d.city) + ' · ' + d.rate + ' <i class="ph-fill ph-star" style="color:var(--amber)"></i> · ID-checked';
+      $('#mp-line').innerHTML = d.line; $('#mp-meta').innerHTML = '<i class="ph-fill ph-map-pin pk"></i> ' + esc(d.city) + ' · ' + d.rate + ' <i class="ph-fill ph-star" style="color:var(--amber)"></i> · <span class="bs-nowrap"><i class="ph-fill ph-seal-check pk"></i> ID-checked</span>';
       $('#mp-bio').textContent = d.bio; $('#mp-reach').textContent = d.reach; $('#mp-rate').textContent = d.rate + ' / 5';
       $('#mp-soc').innerHTML = d.soc.split(' ').map(function (s) { return '<i class="ph-fill ph-' + SOC[s] + '"></i>'; }).join('');
       $('#mp-tags').innerHTML = d.tags.split(',').map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
@@ -975,9 +984,10 @@ function looksJunk(w) {
       var row = e.target.closest('.bs-match'); if (!row) return;
       if (e.target.closest('[data-req]')) request(row);
       else if (e.target.closest('[data-conn]')) connect(row);
-      else view(row); // the row itself or "View profile" opens the full profile
+      else { pmod._from = e.target.closest('button, a') || row; view(row); } // the row itself or "View profile" opens the full profile
     });
-    list.addEventListener('keydown', function (e) { var row = e.target.closest('.bs-match'); if (row && e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); view(row); } });
+    list.addEventListener('keydown', function (e) { var row = e.target.closest('.bs-match'); if (row && e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pmod._from = row; view(row); } });
+    new MutationObserver(function () { if (!pmod.classList.contains('is-on') && pmod._from) { var f = pmod._from; pmod._from = null; setTimeout(function () { f.focus({ preventScroll: true }); }, 30); } }).observe(pmod, { attributes: true, attributeFilter: ['class'] });
     $$('.bs-match', list).forEach(function (r) { r.tabIndex = 0; r.setAttribute('aria-label', r.dataset.name + ': open full profile'); });
     applyCamp();
     $('#mp-req').addEventListener('click', function () { if (cur) request(cur); });

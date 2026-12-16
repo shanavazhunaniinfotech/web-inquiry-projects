@@ -255,11 +255,13 @@
           <div class="row-between wrap"><div><b class="strong">Enter your 6-digit code</b><p class="small muted">Sent to <span id="jn-sent-to"></span></p></div><button class="link" type="button" style="border:0;background:none" id="jn-resend">Send again</button></div>
           <div class="otp mt-12" id="jn-otp"><input inputmode="numeric" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6"></div>
           <button class="link mt-8" type="button" style="border:0;background:none" id="jn-fill">Prototype: fill a code</button>
+          <p class="xs muted mt-8" data-demo-code><i class="ph-bold ph-info"></i> Demo: any 6-digit code works</p>
           <p class="small mt-8 jn-ok" id="jn-verified" hidden><i class="ph-bold ph-check-circle"></i> Email verified</p>
         </div>
         <div class="jn-step" id="jn-pwbox" hidden>
           <div class="field"><label for="jn-pw">Choose a password</label><div class="input-ic"><i class="ph-duotone ph-lock-key"></i><input class="input" id="jn-pw" type="password" placeholder="At least 8 characters" autocomplete="new-password"></div></div>
           <div class="field mt-12"><label for="jn-pw2">Confirm password</label><div class="input-ic"><i class="ph-duotone ph-lock-key"></i><input class="input" id="jn-pw2" type="password" placeholder="Type it again" autocomplete="new-password"></div></div>
+          <button class="link mt-8" type="button" style="border:0;background:none" id="jn-fillpw">Prototype: fill a password</button>
           <ul class="jn-rules" id="jn-rules"><li data-r="len"><i class="ph-bold ph-circle"></i>8 or more characters</li><li data-r="num"><i class="ph-bold ph-circle"></i>A number</li><li data-r="cap"><i class="ph-bold ph-circle"></i>A capital letter</li><li data-r="match"><i class="ph-bold ph-circle"></i>Both match</li></ul>
         </div>
         <p class="jn-err" id="jn-err" role="alert"></p>
@@ -318,6 +320,7 @@
     });
     $('#jn-fill').addEventListener('click', function () { '841629'.split('').forEach(function (d, n) { otp[n].value = d; }); go.focus(); });
     $('#jn-resend').addEventListener('click', function () { if (window.stToast) stToast('A new code is on its way to ' + mail.value.trim()); });
+    $('#jn-fillpw').addEventListener('click', function () { $('#jn-pw').value = $('#jn-pw2').value = 'Prototype' + (2026 + Math.floor(Math.random() * 90)); rules(); go.focus(); if (window.stToast) stToast('Test password filled in (prototype only)'); });
     $('#jn-pw').addEventListener('input', rules); $('#jn-pw2').addEventListener('input', rules);
     mail.addEventListener('input', function () { if (stage !== 'mail') { stage = 'mail'; $('#jn-code').hidden = true; $('#jn-pwbox').hidden = true; $('#jn-verified').hidden = true; otp.forEach(function (i) { i.value = ''; }); label(via === 'email' ? 'Continue with email' : 'Send me a code'); } });
     $('#jn-form').addEventListener('submit', function (e) {

@@ -630,6 +630,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="../../assets/app.js"></script>
+<script>try { if (localStorage.getItem('st-ai-conn-creator') === null) localStorage.setItem('st-ai-conn-creator', '[]'); } catch (e) { /* private mode */ }</script>
 <script src="../../assets/ai-connect.js"></script>
 <script>
   (function () {
@@ -699,8 +700,9 @@ function looksJunk(w) {
     var LIBK = 'st-lib-docs', today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     function lib() { var l = null; try { l = JSON.parse(localStorage.getItem(LIBK) || 'null'); } catch (er) { l = null; } return Array.isArray(l) ? l : [{ n: 'Sarah-M-media-kit.pdf', at: '2 Sep 2026', from: 'Sign-up' }, { n: 'Rate-card-2026.pdf', at: '2 Sep 2026', from: 'Sign-up' }]; }
     function toLib(names) { var l = lib(); names.forEach(function (n) { if (!l.some(function (d) { return d.n === n; })) l.push({ n: n, at: today, from: 'Sign-up' }); }); try { localStorage.setItem(LIBK, JSON.stringify(l)); } catch (er) { /* private mode */ } }
-    $('#cs-ai-file').addEventListener('change', function (e) { var add = [].map.call(e.target.files, function (f) { return f.name; }); add.forEach(function (n) { if (docs.indexOf(n) < 0) docs.push(n); }); e.target.value = ''; drawDocs(); toLib(add); toast(add.length + (add.length === 1 ? ' document' : ' documents') + ' added and saved to Library > Documents'); });
-    dbox.addEventListener('click', function (e) { var b = e.target.closest('[data-doc]'); if (b) { docs.splice(+b.dataset.doc, 1); drawDocs(); } });
+    $('#cs-ai-file').addEventListener('change', function (e) { var add = [].map.call(e.target.files, function (f) { return f.name; }); add.forEach(function (n) { if (docs.indexOf(n) < 0) docs.push(n); }); e.target.value = ''; drawDocs(); toLib(add); toast((add.length === 1 ? add[0] + ' added' : add.length + ' documents added') + '. ' + docs.length + (docs.length === 1 ? ' document' : ' documents') + ' in total, saved to Library > Documents'); });
+    function fromLib(n) { var l = lib().filter(function (d) { return !(d.n === n && d.from === 'Sign-up' && d.at === today); }); try { localStorage.setItem(LIBK, JSON.stringify(l)); } catch (er) { /* private mode */ } }
+    dbox.addEventListener('click', function (e) { var b = e.target.closest('[data-doc]'); if (b) { var gone = docs.splice(+b.dataset.doc, 1)[0]; drawDocs(); fromLib(gone); toast(gone + ' removed'); } });
     $('#cs-ai-eg').addEventListener('click', function () {
       ain.value = "I'm Sarah, 24, a marketing assistant in Manchester. I post about brunch spots, independent cafés and easy recipes, mostly on Instagram and TikTok. My followers are mainly women aged 25 to 34 in Greater Manchester. I'd love to work with local food brands.";
       if (!docs.length) { docs.push('Sarah-M-media-kit.pdf'); drawDocs(); }

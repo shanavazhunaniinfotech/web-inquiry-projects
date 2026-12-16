@@ -41,8 +41,9 @@
 
   // ---------- render cards for the open conversation ----------
   function card(c) {
-    var mine = c.from === ME, waitingOnMe = (c.st === 'Waiting' || c.st === 'Changes proposed') && !mine;
-    var who = c.from === 'brand' ? (mine ? 'You' : c.fromN) + ' started a direct campaign' : (mine ? 'You' : c.fromN) + ' proposed a campaign' + (c.from === 'creator' ? ' for ' + (BRAND ? 'you' : other()) : '');
+    var last = c.last || c.from, mine = last === ME, waitingOnMe = (c.st === 'Waiting' || c.st === 'Changes proposed') && !mine, own = c.from === ME;
+    var who = c.from === 'brand' ? (own ? 'You' : c.fromN) + ' started a direct campaign' : (own ? 'Your proposal' : c.fromN.split(' ')[0] + '\'s proposal') + (c.from === 'creator' ? ' for ' + (BRAND ? 'you' : other()) : '');
+    if (c.last && c.last !== c.from) who += ' · edited by ' + (c.last === ME ? 'you' : c.lastN);
     var badge = { Waiting: ['b-amber', mine ? 'Waiting for ' + other() : 'Needs your answer'], 'Changes proposed': ['b-blue', mine ? 'Changes sent to ' + other() : 'Changes to review'], Accepted: ['b-green', BRAND ? 'Accepted · live in Campaigns' : 'Accepted'], Declined: ['b-red', 'Declined'], 'Blocked: fix needed': ['b-red', 'Blocked: fix needed'] }[c.st];
     var d = new Date(c.due); var due = isNaN(d) ? c.due : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     return '<div class="mc-card' + (mine ? ' is-mine' : '') + '" data-mc="' + c.id + '">'
@@ -86,18 +87,19 @@
       + '<p class="mc-err" role="alert"></p><div class="row-between mt-16"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-mc-save><i class="ph-bold ph-paper-plane-tilt"></i>' + (c ? 'Send changes' : 'Send to ' + esc(other())) + '</button></div></div>';
     document.body.appendChild(m); m.classList.add('is-on'); $('#mc-t', m).focus();
     $('[data-mc-save]', m).addEventListener('click', function () {
-      var t = $('#mc-t', m).value.trim(), f = parseInt($('#mc-f', m).value.replace(/[^\d]/g, ''), 10), due = $('#mc-due', m).value, b = $('#mc-b', m).value.trim(), err = $('.mc-err', m);
+      var fv = $('#mc-f', m).value.replace(/[£,\s]/g, ''), t = $('#mc-t', m).value.trim(), f = /^\d+$/.test(fv) ? parseInt(fv, 10) : NaN, due = $('#mc-due', m).value, b = $('#mc-b', m).value.trim(), err = $('.mc-err', m);
       if (t.length < 3) { err.textContent = 'Give the campaign a name.'; return; }
+      if (/^\d+\.\d*$/.test(fv)) { err.textContent = 'Enter the fee in whole pounds, e.g. 150.'; return; }
       if (!(f >= 10) || f > 10000) { err.textContent = 'Enter a fee between £10 and £10,000.'; return; }
       if (!due || new Date(due) < new Date(new Date().toDateString())) { err.textContent = 'Pick a due date from today on.'; return; }
       if (b.length < 15) { err.textContent = 'Write a short brief (at least 15 characters).'; return; }
       var probs = window.stCampaignCheck ? window.stCampaignCheck(t + '\n' + b) : [];
       if (probs.length) { err.innerHTML = '<b>Blocked: fix needed.</b> ' + probs.map(function (p) { return esc(p.rule) + ': "' + esc(p.quote) + '". ' + esc(p.fix); }).join(' '); return; }
       var l = get(KEY), now = new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-      if (c) { var x = l.find(function (y) { return y.id === c.id; }), wasMine = x.from === ME; Object.assign(x, { title: t, del: $('#mc-d', m).value, fee: f, due: due, brief: b, at: now, v: (x.v || 1) + 1, from: ME, fromN: MY_NAME, st: wasMine ? 'Waiting' : 'Changes proposed', block: '' }); }
+      if (c) { var x = l.find(function (y) { return y.id === c.id; }), wasMine = (x.last || x.from) === ME; Object.assign(x, { title: t, del: $('#mc-d', m).value, fee: f, due: due, brief: b, at: now, v: (x.v || 1) + 1, last: ME, lastN: MY_NAME, st: wasMine ? 'Waiting' : 'Changes proposed', block: '' }); }
       else l.push({ id: 'mc' + Date.now(), conv: conv(), from: ME, fromN: MY_NAME, title: t, del: $('#mc-d', m).value, fee: f, due: due, brief: b, st: 'Waiting', at: now, v: 1 });
       put(KEY, l); m.classList.remove('is-on'); paint();
-      toast(c ? 'Changes sent to ' + other() : 'Campaign sent to ' + other() + '. They can accept, edit or decline it');
+      toast((c ? 'Changes sent to ' : 'Campaign sent to ') + other().replace(/\.$/, '') + (c ? '' : '. They can accept, edit or decline it'));
     });
   }
 
@@ -110,13 +112,13 @@
       if (e.target.closest('[data-mc-edit]')) return form(c);
       if (e.target.closest('[data-mc-ok]')) {
         c.st = 'Accepted'; put(KEY, l); paint();
-        if (BRAND) { var cl = []; try { cl = JSON.parse(localStorage.getItem('st-direct-camps') || '[]'); } catch (x) { cl = []; } cl.unshift({ title: c.title, creator: other(), fee: c.fee, del: c.del, due: c.due }); put('st-direct-camps', cl.slice(0, 10)); }
-        toast(BRAND ? '"' + c.title + '" accepted. It\'s live in Campaigns and £' + c.fee + ' is held safely until you approve the content' : 'Accepted. "' + c.title + '" is now in Your brand work');
+        var cl = get('st-direct-camps').filter(function (y) { return y.id !== c.id; }); cl.unshift({ id: c.id, title: c.title, creator: BRAND ? other() : MY_NAME, fee: c.fee, del: c.del, due: c.due }); put('st-direct-camps', cl.slice(0, 10));
+        toast(BRAND ? '"' + c.title + '" accepted. It\'s live in Campaigns and Collaborations, and £' + c.fee + ' is held safely until you approve the content' : 'Accepted. "' + c.title + '" is now in Your brand work');
         return;
       }
       if (e.target.closest('[data-mc-no]')) {
-        var withdraw = c.from === ME; c.st = 'Declined'; if (withdraw) c.block = 'Withdrawn by ' + (BRAND ? 'Grind & Co.' : 'Sarah M.'); put(KEY, l); paint();
-        toast(withdraw ? 'Campaign withdrawn' : 'Declined. ' + other() + ' has been told');
+        var withdraw = (c.last || c.from) === ME; c.st = 'Declined'; if (withdraw) c.block = 'Withdrawn by ' + (BRAND ? 'Grind & Co.' : 'Sarah M.'); put(KEY, l); paint();
+        toast(withdraw ? 'Campaign withdrawn' : 'Declined. ' + other().replace(/\.$/, '') + ' has been told');
         return;
       }
     }
@@ -142,7 +144,7 @@
   // creator side: an enquiry from sign-up puts Grind & Co. at the top as unread
   if (!BRAND && get(EKEY).some(function (q) { return q.to === 'sarah'; })) {
     var g = $('.conv[data-k="grind"]');
-    if (g) { g.classList.add('mc-new-enq'); var s = $('small', g); if (s) s.textContent = get(EKEY).some(function (q) { return q.to === 'sarah' && q.camp; }) ? 'Sent you their campaign' : 'New enquiry: view their profile'; }
+    if (g) { g.classList.add('mc-new-enq'); var tm = $('time', g), q0 = get(EKEY).filter(function (q) { return q.to === 'sarah'; })[0]; if (tm && q0 && q0.at) tm.textContent = q0.at; var s = $('small', g); if (s) s.textContent = get(EKEY).some(function (q) { return q.to === 'sarah' && q.camp; }) ? 'Sent you their campaign' : 'New enquiry: view their profile'; }
   }
   paint();
 })();

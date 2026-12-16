@@ -123,6 +123,7 @@
       if (b) b.textContent = money(d.toC);
       el.innerHTML = '<i class="ph-fill ph-scales" style="color:var(--blue,#2563eb)"></i> ' + (BRAND ? 'Paid after dispute ' + d.id + ', ' + money(d.toB) + ' refunded to you' : 'Paid to you after dispute ' + d.id + (d.toB ? ', ' + money(d.toB) + ' back to the brand' : ''));
     });
+    if (d.st === 'Resolved' && d.toC != null) settled(d);
     var props = d.props || [];
     panel.innerHTML = '<div class="card-head"><div><h2><i class="ph-duotone ph-scales"></i>Dispute ' + d.id + ': ' + esc(d.reason) + '</h2><p>' + (d.st === 'Resolved' ? 'Social Tap has resolved this dispute. Messages are open again.' : 'Raised by the ' + d.by.toLowerCase() + ' · ' + money(FEE) + ' on hold · Social Tap replies within 1 working day.') + '</p></div><span class="badge ' + (d.st === 'Resolved' ? 'b-green' : 'b-amber') + '">' + esc(d.st) + '</span></div>'
       + (props.length ? '<p class="lbl">Proposals</p><div class="st-dprops">' + props.map(function (p) { return '<div><b>' + (p.from === ME ? 'You' : THEM) + ' proposed ' + money(p.amt) + ' to the creator' + (p.amt < FEE ? ', ' + money(FEE - p.amt) + ' back to the brand' : '') + '</b><small>"' + esc(p.note) + '" · ' + esc(p.at) + '</small><span class="badge ' + (p.st === 'Accepted' ? 'b-green' : p.st === 'Rejected' ? 'b-red' : 'b-blue') + '">' + (p.st === 'Open' ? 'Waiting for Social Tap' : p.st) + '</span></div>'; }).join('') + '</div>' : '')
@@ -152,8 +153,35 @@
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'dp-a') { var v = parseFloat(e.target.value), h = $('#dp-b'); h.textContent = v >= 0 && v <= FEE ? money(Math.round((FEE - v) * 100) / 100) + ' goes back to Grind & Co.' : 'Between £0 and ' + money(FEE) + '.'; } });
   document.addEventListener('click', function (e) { var a = e.target.closest('a.is-locked'); if (a) { e.preventDefault(); toast('Messages with ' + THEM + ' are locked while the dispute is open. Message Social Tap instead.'); } }, true);
+  // QA round 2: the Payments tab (brand) and the payment cards (creator) show the split, not "held / pending"
+  function settled(d) {
+    var to = money(d.toC), back = money(d.toB || 0), who = BRAND ? THEM : 'you';
+    $$('[data-pay-card]').forEach(function (c) {
+      if (c.dataset.settled === d.id) return; c.dataset.settled = d.id;
+      var h = $('.card-head h2', c); if (h) h.innerHTML = '<i class="ph-duotone ph-scales"></i>' + (BRAND ? 'Payment · settled' : 'Payment settled');
+      var bd = $('.card-head .badge', c); if (bd) { bd.className = 'badge b-blue no-dot'; bd.textContent = 'Settled by Social Tap'; }
+      var vals = $$('.co-big', c);
+      if (vals.length === 3) {
+        vals[1].previousElementSibling.textContent = 'Paid to ' + THEM; vals[1].textContent = to;
+        vals[2].previousElementSibling.textContent = 'Refunded to you'; vals[2].textContent = back;
+      } else { var sv = $('.stat-val', c); if (sv) sv.textContent = to; }
+      var bar = $('.bar > span', c); if (bar) bar.style.setProperty('--w', '100%');
+      $$('small.muted, p.muted', c).forEach(function (m) { if (/Released (automatically|when)|Held safely/.test(m.textContent)) m.textContent = BRAND ? 'Dispute ' + d.id + ' resolved: ' + to + ' paid to ' + THEM + ', ' + back + ' refunded to you. Refunds reach your card in 3 to 5 working days.' : 'Dispute ' + d.id + ' resolved: ' + to + ' paid to you' + (d.toB ? ', ' + back + ' went back to the brand' : '') + '.'; });
+      $$('.cd-steps > div', c).forEach(function (x) { x.className = 'on'; });
+      $$('.li', c).forEach(function (li) {
+        var b = $('.li-main b', li), sm = $('.li-main small', li), badge = $('.badge', li), num = $('.num', li); if (!b) return;
+        if (/^Release to/.test(b.textContent)) { b.textContent = 'Paid to ' + THEM + ' after dispute ' + d.id; if (sm) sm.textContent = 'Today'; if (badge) badge.outerHTML = '<span class="num">' + to + '</span>'; li.insertAdjacentHTML('afterend', '<div class="li"><div class="li-ic"><i class="ph-duotone ph-arrow-u-up-left"></i></div><div class="li-main"><b>Refunded to you</b><small>Today · back to Visa ending 4242</small></div><span class="num">' + back + '</span></div>'); }
+        if (/^Funds protected/.test(b.textContent) && sm) sm.textContent += ' · settled ' + d.id;
+      });
+    });
+    // nothing left to release once Social Tap has paid it out
+    $$('button, a.btn').forEach(function (x) { if (/^\s*Release payment\s*$/.test(x.textContent) && !x.dataset.settled) { x.dataset.settled = '1'; x.disabled = true; x.setAttribute('data-toast', 'Settled by Social Tap after the dispute'); x.innerHTML = '<i class="ph-bold ph-scales"></i>Settled by Social Tap'; } });
+    $$('[data-pane="payments"] .tl-item').forEach(function (t) { t.classList.add('done'); t.classList.toggle('now', false); });
+    var get = $('[data-pay-get] .num'); if (get) get.textContent = to.replace(/^£(\d+)$/, '£$1.00');
+    void who;
+  }
   window.addEventListener('storage', function (e) { if (e.key === DKEY || e.key === MKEY) paint(); });
   paint();
   // arrived from "Raise dispute" on a campaign list
-  if (/[?&]dispute=1/.test(location.search)) setTimeout(function () { if (D()) { panel.scrollIntoView({ block: 'center' }); } else if (n() >= 2) btn.click(); else { btn.scrollIntoView({ block: 'center' }); toast('Send ' + THEM + ' a couple of messages first. You can raise a dispute once you\'ve each sent 2.'); } }, 300);
+  if (/[?&]dispute=1/.test(location.search)) setTimeout(function () { if (D()) { panel.scrollIntoView({ block: 'center' }); toast(D().st === 'Resolved' ? 'Dispute ' + D().id + ' is already resolved. The outcome is shown below' : 'Dispute ' + D().id + ' is already open. Social Tap replies within 1 working day'); } else if (n() >= 2) btn.click(); else { btn.scrollIntoView({ block: 'center' }); toast('Send ' + THEM + ' a couple of messages first. You can raise a dispute once you\'ve each sent 2.'); } }, 300);
 })();
