@@ -70,6 +70,16 @@
     ['compliance', 'Compliance and success', 'shield-check', [['disclosure', 'Advertising disclosure'], ['permissions', 'Permissions'], ['claims', 'Claims'], ['metrics', 'Success metrics']]],
     ['creative', 'Creative assistance (optional)', 'magic-wand', [['scripts', 'Scripts or storyboards'], ['captions', 'Captions'], ['hashtags', 'Hashtags'], ['inspiration', 'Visual inspiration']]]
   ];
+  var SECDESC = {
+    identity: 'Title, brand introduction, objective, products and services.',
+    messages: 'Target audience, key messages, creative ideas, call to action.',
+    deliverables: 'Format, quantities, duration, channels, posting requirements and restrictions.',
+    assets: 'Approved logo, imagery, colours and references.',
+    commercial: 'Usage rights, duration, channels, revisions, costs and payment milestones.',
+    logistics: 'Product delivery or collection, visit details, dates and deadlines.',
+    compliance: 'Advertising disclosure, permissions, claims and success metrics.',
+    creative: 'Optional scripts, storyboards, captions, hashtags and visual inspiration.'
+  };
   var STEP_LABEL = ['Getting started', 'Your goals', 'AI strategy', 'How people help', 'Content', 'Your people', 'Budget', 'Creative brief', 'Ready'];
 
   // ---------------------------------------------------------------- the record
@@ -394,23 +404,24 @@
   function costs() {
     var t = +R.budget.total || 0, show = t || 500, m = R.budget.mode;
     var a = [['Creation and posting', .6], ['Sharing', .2], ['Reserve', .2]];
-    $('#cw-alloc').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-sparkle"></i>AI allocation ' + (t ? 'for ' + money(t) : 'example') + '</h3><span class="badge no-dot cw-illus">Illustrative</span></div>'
+    $('#cw-alloc').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-sparkle"></i>AI allocation example</h3><span class="badge no-dot cw-illus">Illustrative</span></div>'
       + a.map(function (x) { return '<div class="cw-alloc-row"><span>' + x[0] + '</span><b>' + money(show * x[1]) + '</b><div class="bar"><span style="--w:' + (x[1] * 100) + '%"></span></div></div>'; }).join('')
-      + '<p class="hint mt-12">Before applicable fees. We don\'t have enough marketplace data for this area yet, so these figures are illustrative. They aren\'t a guarantee of prices or results.</p>';
+      + '<p class="small mt-12"><b>' + money(show * .6) + ' creation and posting; ' + money(show * .2) + ' sharing; ' + money(show * .2) + ' reserve, before applicable fees.</b></p>'
+      + '<p class="hint mt-8">Before applicable fees. We don\'t have enough marketplace data for this area yet, so these figures are illustrative. They aren\'t a guarantee of prices or results.</p>';
     var creator = m === 'budget' ? (t ? 'Up to ' + money(t) + ' (indicative)' : 'Agreed with each person') : m === 'offers' ? 'From offers you accept' : m === 'discuss' ? 'Agreed with each person' : '—';
     $('#cw-costs').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-receipt"></i>Cost breakdown</h3></div>'
       + '<div class="cn-kv"><span>Creator costs</span><b>' + creator + '</b></div>'
       + '<div class="cn-kv"><span>Social Tap platform fee</span><b>£0 on your Pro plan</b></div>'
       + '<div class="cn-kv"><span>Other charges</span><b>None</b></div>'
       + '<div class="cn-kv"><span>Charged today</span><b class="pk">£0</b></div>'
-      + '<p class="xs muted mt-8">You see every agreed cost and fee before you commit to a work order.</p>';
+      + '<p class="xs muted mt-8">Show agreed creator costs, platform fees and any other charges before commitment.</p>';
   }
   RENDER[7] = function () {
     var manual = R.route === 'manual', missing = missingTerms();
     $('#cw-brief-note').innerHTML = '<i class="ph-duotone ph-' + (missing.length ? 'warning' : 'sparkle') + '"></i><div>' + (manual ? '<b class="strong">Write your brief.</b> Fill in each section, or ask AI to draft a field. ' : '<b class="strong">Drafted from your approved choices.</b> Edit anything, regenerate one field, and confirm each section. Confirmed sections are kept. ') + (missing.length ? '<b>Missing commercial terms: ' + missing.join(', ') + '.</b> Add them before you publish.' : '') + '</div>';
     $('#cw-brief').innerHTML = BRIEF.map(function (sec, i) {
       var ok = R.briefOk && R.briefOk[sec[0]], miss = sec[3].filter(function (f) { return f[2] && !((R.brief[f[0]] || {}).v || '').trim(); }).length;
-      return '<details class="card cw-sec-card"' + (i < 2 || miss || !ok && i === 4 ? ' open' : '') + ' data-sec="' + sec[0] + '"><summary><h3><i class="ph-duotone ph-' + sec[2] + '"></i>' + esc(sec[1]) + '</h3>' + (ok ? '<span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Confirmed</span>' : miss ? '<span class="cw-miss">' + miss + ' missing</span>' : '') + '<i class="ph-bold ph-caret-down"></i></summary><div class="cw-sec-body">'
+      return '<details class="card cw-sec-card"' + (i < 2 || miss || !ok && i === 4 ? ' open' : '') + ' data-sec="' + sec[0] + '"><summary><h3><i class="ph-duotone ph-' + sec[2] + '"></i>' + esc(sec[1]) + '</h3>' + (ok ? '<span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Confirmed</span>' : miss ? '<span class="cw-miss">' + miss + ' missing</span>' : '') + '<i class="ph-bold ph-caret-down"></i></summary><div class="cw-sec-body"><p class="xs muted" style="margin:0 0 4px">' + esc(SECDESC[sec[0]]) + '</p>'
         + sec[3].map(function (f) {
           var v = (R.brief[f[0]] || {}).v || '', isMiss = f[2] && !v.trim();
           return '<div class="cw-field' + (isMiss ? ' is-missing' : '') + '"><label for="bf-' + f[0] + '">' + esc(f[1]) + (isMiss ? ' <span class="cw-miss">Missing: needs your decision</span>' : '') + '</label><textarea class="textarea" id="bf-' + f[0] + '" data-bf="' + f[0] + '" rows="2"' + (ok ? ' readonly' : '') + '>' + esc(v) + '</textarea>'

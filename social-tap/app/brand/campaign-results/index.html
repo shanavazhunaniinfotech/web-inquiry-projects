@@ -67,6 +67,7 @@
   var SRC = { att: 'Attributed', cor: 'Correlation', mis: 'Missing' };
   var src = function (k) { return '<span class="ci-src ' + k + '">' + SRC[k] + '</span>'; };
   var row = function (l, v, k) { return '<div class="cn-kv"><span>' + l + '</span><b>' + v + (k ? ' ' + src(k) : '') + '</b></div>'; };
+  var DESC = ['Actual expenditure, committed budget, completed deliverables.', 'Available platform-reported unique audience and displays.', 'Likes, comments, shares and saves.', 'Tracked website traffic, enquiries, sales and promotional code usage.', 'Cost per measurable result; best-performing content and partnerships.', 'AI recommendations for further activity.'];
   var KPI = [
     ['wallet', 'Spend and delivery', '£250', 'of £500 indicative budget', [['Work orders completed', '4 of 5', 'att'], ['Content delivered on time', '9 of 10 pieces', 'att'], ['Still held, not released', '£40', 'att']]],
     ['eye', 'Reach and impressions', '18,400', 'people reached', [['Impressions', '41,200', 'att'], ['Combined followers', '31,500 (not reach)', ''], ['Facebook reach for Amy L.', 'Not connected', 'mis']]],
@@ -75,7 +76,7 @@
     ['calculator', 'Efficiency', '£3.91', 'cost per tracked visit', [['Cost per 1,000 reached', '£13.59', 'att'], ['Cost per engagement', '£0.11', 'att'], ['Return on spend', 'Needs till data', 'mis']]],
     ['sparkle', 'Next steps', '3', 'AI recommendations', [['Best performer', 'Aisha K.\'s TikTok taste test', 'att'], ['Best format', 'Experience videos', 'att'], ['Biggest gap', 'Connect your till to measure sales', 'mis']]]
   ];
-  $('#ci-kpi').innerHTML = KPI.map(function (k, i) { return '<div class="card"><h3><i class="ph-duotone ph-' + k[0] + '"></i>' + k[1] + '</h3><div class="ci-big">' + k[2] + (i < 5 ? ' ' + src('att') : '') + '</div><p class="xs muted" style="margin:0 0 10px">' + k[3] + '</p>' + k[4].map(function (r) { return row(r[0], r[1], r[2]); }).join('') + '</div>'; }).join('');
+  $('#ci-kpi').innerHTML = KPI.map(function (k, i) { return '<div class="card"><h3><i class="ph-duotone ph-' + k[0] + '"></i>' + k[1] + '</h3><p class="xs muted" style="margin:2px 0 0">' + DESC[i] + '</p><div class="ci-big">' + k[2] + (i < 5 ? ' ' + src('att') : '') + '</div><p class="xs muted" style="margin:0 0 10px">' + k[3] + '</p>' + k[4].map(function (r) { return row(r[0], r[1], r[2]); }).join('') + '</div>'; }).join('');
   var P = [['Aisha K.', 'TikTok + 3 Stories', '7,900', '6.8%', 31, 70], ['Sarah M.', 'Reel + 3 Stories', '5,200', '5.1%', 17, 60], ['Amy L.', 'Facebook post + Stories', 'Not connected', '—', 9, 40], ['James R.', '5 event Stories', '5,300', '4.2%', 7, 35], ['James T.', 'TikTok how-to', 'Not delivered yet', '—', 0, 45]];
   $('#ci-people').innerHTML = P.map(function (p) { return '<tr><td><b>' + p[0] + '</b></td><td>' + p[1] + '</td><td>' + (/\d/.test(p[2]) ? p[2] : '<span class="ci-src mis">' + p[2] + '</span>') + '</td><td>' + p[3] + '</td><td>' + p[4] + '</td><td>£' + p[5] + '</td><td>' + (p[4] ? '£' + (p[5] / p[4]).toFixed(2) : '—') + '</td></tr>'; }).join('');
   $('#ci-next').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-sparkle"></i>Next steps</h3></div><ol class="small" style="padding-left:18px;margin:0;display:grid;gap:10px">'
