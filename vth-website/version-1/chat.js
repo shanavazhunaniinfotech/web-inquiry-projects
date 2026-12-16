@@ -47,8 +47,9 @@
   if (USER) {
     if (st.email && st.email !== USER.email) st = { id: 'C' + Date.now().toString(36).toUpperCase(), msgs: [], step: 'ai', name: '', email: '', topic: '', priority: false, handed: false };
     st.name = USER.name; st.email = USER.email; st.userType = USER.type || 'Member';
-    if (USER.org) { st.org = USER.org; st.orgAsked = true; }
-    if (USER.mobile) { st.mobile = USER.mobile; st.mobAsked = true; }
+    st.org = USER.org || st.org || ''; st.orgAsked = true;
+    if (USER.mobile) st.mobile = USER.mobile;
+    st.mobAsked = true;   /* Neil 15 Dec: logged-in users skip name, email and phone */
   }
   // share a handed-over chat with /admin/ (G2)
   function syncAdmin() {
@@ -113,9 +114,9 @@
     push({ chips: (settings().topics || TOPICS).slice(0, 4).concat('Talk to a person') });
   }
   function useChips() { st.msgs.forEach(function (m) { if (m.chips) m.used = true; }); }
-  // handover asks, in order, for what the old contact form collected: name, email, organisation (optional),
-  // mobile (required for call requests, optional otherwise). The query type is the topic.
-  var PH = { name: 'Your name', email: 'you@example.com', org: 'Organisation (or tap Skip)', mobile: 'Mobile number', human: 'Add more detail for the team…' };
+  // handover asks visitors one at a time (Neil 15 Dec 9:05 PM): name, email, phone (each checked first),
+  // then organisation (optional, kept from the old contact form). Logged-in users skip these. The query type is the topic.
+  var PH = { name: 'Your name', email: 'you@example.com', org: 'Organisation (or tap Skip)', mobile: 'Phone number, e.g. 07700 900123', human: 'Add more detail for the team…' };
   function handover(reason) {
     if (st.step !== 'ai') return;
     st.handed = true; useChips(); save();
@@ -126,8 +127,8 @@
     var first = (st.name || '').split(' ')[0];
     if (!st.name) { st.step = 'name'; save(); ai(pre + 'Before I do, what’s your name?'); }
     else if (!st.email) { st.step = 'email'; save(); ai(pre + (pre ? '' : 'Nice to meet you, ' + first + '. ') + 'And your email, so we can reply if you leave the page?'); }
+    else if (!st.mobile && !st.mobAsked) { st.step = 'mobile'; save(); ai(pre + (st.call ? 'Thanks. What’s the best phone number for the call?' : 'Thanks. And your phone number?')); }
     else if (!st.orgAsked) { st.step = 'org'; save(); ai(pre + 'Which organisation are you with? (optional)', false, function () { push({ chips: ['Skip'] }); }); }
-    else if (!st.mobile && (st.call || !st.mobAsked)) { st.step = 'mobile'; save(); ai(pre + (st.call ? 'What’s the best mobile number for the call?' : 'And a mobile number, in case it’s easier to call? (optional)'), false, st.call ? null : function () { push({ chips: ['Skip'] }); }); }
     else return connected();
     setPh(PH[st.step]);
   }
@@ -153,14 +154,13 @@
   }
   function pick(t) {
     useChips();
-    if (t === 'Skip' && (st.step === 'org' || st.step === 'mobile')) { push({ who: 'me', text: 'Skip', field: true }); return skip(); }
+    if (t === 'Skip' && st.step === 'org') { push({ who: 'me', text: 'Skip', field: true }); return skip(); }
     push({ who: 'me', text: t });
     if (t === 'Talk to a person') { st.topic = st.topic || 'Talk to a person'; return handover('Of course.'); }
     st.topic = t; save(); answer(t);
   }
   function skip() {
     if (st.step === 'org') st.orgAsked = true;
-    if (st.step === 'mobile') st.mobAsked = true;
     save(); nextAsk();
   }
   function send(v) {
@@ -175,8 +175,8 @@
     }
     if (st.step === 'org') { if (/^skip$/i.test(v)) return skip(); st.org = v; st.orgAsked = true; save(); return nextAsk(); }
     if (st.step === 'mobile') {
-      if (/^skip$/i.test(v) && !st.call) return skip();
-      if (!/^\+?[\d\s()-]{10,}$/.test(v) || v.replace(/\D/g, '').length < 10) { ai('That number doesn’t look quite right. Could you check it? For example 07700 900123.' + (st.call ? '' : ' Or tap Skip.'), false, st.call ? null : function () { push({ chips: ['Skip'] }); }); return; }
+      var digits = v.replace(/\D/g, '').length;
+      if (!/^\+?[\d ]+$/.test(v) || digits < 10 || digits > 13) { ai('That number doesn’t look quite right. Please use digits and spaces only (10 to 13 digits), for example 07700 900123.'); return; }
       st.mobile = v; st.mobAsked = true; save(); return nextAsk();
     }
     if (st.step === 'human') { if (PRIORITY.test(v) && flagPriority()) ai('Thank you for telling us. ' + DANGER + ' I’ve marked this as Priority for our safeguarding lead.'); return; }
@@ -196,7 +196,7 @@
     open();
     useChips(); push({ who: 'me', text: it.msg });
     st.topic = it.topic; if (it.call) st.call = true; save();
-    if (st.step === 'human') { if (st.call && !st.mobile) { st.step = 'ai'; return nextAsk('Of course. '); } return ai('Got it, I’ve added that for the team. They’ll reply here.'); }
+    if (st.step === 'human') { if (st.call && !st.mobile && !USER) { st.step = 'ai'; st.mobAsked = false; return nextAsk('Of course. '); } return ai('Got it, I’ve added that for the team. They’ll reply here.'); }
     if (st.step !== 'ai') return nextAsk();
     handover('Happy to help with that. I’ll pass it to the team.');
   }
