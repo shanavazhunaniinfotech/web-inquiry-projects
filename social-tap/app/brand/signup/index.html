@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Create your brand profile · Social Tap</title>
+  <title>Set up your brand · Social Tap</title>
   <meta name="robots" content="noindex" />
   <link rel="icon" href="../../../img/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -164,6 +164,27 @@
     .bs-rules li.ok { color: var(--green); font-weight: 600; }
     .bs-acc-side .bs-find { margin: 0; }
     .bs-spin { animation: bs-spin .8s linear infinite; }
+    /* Neil, 16 Dec 7:56 PM: AI must be used before moving on (inline, never alert()) */
+    .bs-need { scroll-margin-top: calc(var(--top, 64px) + 16px); display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--pink-50); color: #A80D58; font-size: 14px; font-weight: 600; }
+    .bs-need > i { font-size: 19px; flex: none; margin-top: 1px; }
+    .bs-need[hidden] { display: none; }
+    .bs-find li { transition: opacity .2s; }
+    .bs-scan.is-scanning .bs-find li { opacity: .45; }
+    .bs-scan.is-scanning .bs-find li.got { opacity: 1; }
+    /* city & country check (Neil, 16 Dec 7:59 PM) */
+    .bs-tags .chip.is-unchecked { border-style: dashed; }
+    .bs-plmsg .bs-try { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .bs-plmsg .bs-try .btn { height: 32px; }
+    /* applied AI suggestions stay on the step, highlighted (Neil, 16 Dec 8:02 PM) */
+    .bs-aimark { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: var(--pink); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; line-height: 1.6; }
+    .chip-pk.is-on .bs-aimark { background: #fff; color: var(--pink); }
+    .bs-flash { animation: bs-flash 1.1s ease-out 3; }
+    @keyframes bs-flash { 0% { box-shadow: 0 0 0 0 rgba(227,18,118,.55); } 100% { box-shadow: 0 0 0 10px rgba(227,18,118,0); } }
+    .bs-applied { scroll-margin-top: calc(var(--top, 64px) + 16px); display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; padding: 14px 16px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 14.5px; }
+    .bs-applied > i { color: var(--tap-pink); font-size: 20px; flex: none; margin-top: 1px; }
+    .bs-applied b { color: #fff; }
+    .bs-applied[hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) { .bs-flash { animation: none; } }
     @keyframes bs-spin { to { transform: rotate(360deg); } }
     .socials .off { color: #D9D2D8; }
     .bs-socrow { flex-wrap: wrap; gap: 8px; }
@@ -347,9 +368,9 @@
 
 <div class="flow" data-flow="Step" data-step-offset="1">
   <nav class="steps" aria-label="Sign-up steps">
-    <div class="steps-title"><b>Create your brand profile</b><small>Seven quick steps. AI does the heavy lifting.</small></div>
+    <div class="steps-title"><b>Set up your brand</b><small>Seven quick steps. AI does the heavy lifting.</small></div>
     <a class="done" href="#step-2" data-goto="0" aria-label="Step 1, create your account: done"><span class="n">1</span><span class="t">Account</span></a>
-    <a href="#step-2" data-goto="1"><span class="n">2</span><span class="t">Discover your brand</span></a>
+    <a href="#step-2" data-goto="1"><span class="n">2</span><span class="t">Create your brand profile</span></a>
     <a href="#step-3" data-goto="2"><span class="n">3</span><span class="t">Review your profile</span></a>
     <a href="#step-4" data-goto="3"><span class="n">4</span><span class="t">Who to reach</span></a>
     <a href="#step-5" data-goto="4"><span class="n">5</span><span class="t">Your goals</span></a>
@@ -406,7 +427,8 @@
       </div>
       <section class="card mt-16" data-ai-connect="brand" data-optional>
       </section>
-      <div class="step-foot"><button class="btn btn-ghost" data-prev data-prev-href="../../join/"><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next><i class="ph-fill ph-sparkle"></i>Generate my brand profile <i class="ph-bold ph-arrow-right"></i></button></div>
+      <p class="bs-need" id="bs-scan-need" role="alert" hidden><i class="ph-fill ph-sparkle"></i><span></span></p>
+      <div class="step-foot"><button class="btn btn-ghost" data-prev data-prev-href="../../join/"><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" id="bs-gen" data-next><i class="ph-fill ph-sparkle"></i>Generate my brand profile <i class="ph-bold ph-arrow-right"></i></button></div>
     </section>
 
     <!-- ============ 3 ============ -->
@@ -461,6 +483,7 @@
     <!-- ============ 4 ============ -->
     <section class="step-pane" data-step="3">
       <div class="step-head"><span class="label-tag pink">Step 4 · Audience</span><h1>Who do you want <span class="pk">to reach?</span></h1><p>Help us find the right people and communities for your brand.</p></div>
+      <p class="bs-applied" id="bs-applied" role="status" tabindex="-1" hidden><i class="ph-fill ph-sparkle"></i><span></span></p>
       <div class="grid bs-side">
         <div class="card stack" style="gap:22px">
           <div>
@@ -475,12 +498,13 @@
           <div class="bs-loc">
             <div class="field"><label for="bs-town">Cities &amp; countries <span class="muted" style="font-weight:500">(add as many as you like)</span></label>
               <div class="bs-tags" id="bs-places">
-                <span class="chip">Manchester <button type="button" aria-label="Remove Manchester"><i class="ph-bold ph-x"></i></button></span>
+                <span class="chip chip-ai" data-place="Manchester">Manchester, UK <i class="ph-fill ph-seal-check" title="Checked by AI"></i><button type="button" aria-label="Remove Manchester"><i class="ph-bold ph-x"></i></button></span>
                 <input id="bs-town" list="bs-place-list" placeholder="Add a city or country, then press Enter" aria-label="Add a city or country">
               </div>
+              <p class="bs-aimsg bs-plmsg" id="bs-place-msg" role="status" hidden></p>
               <datalist id="bs-place-list"><option value="Salford"><option value="Stockport"><option value="Liverpool"><option value="Leeds"><option value="Birmingham"><option value="London"><option value="Bristol"><option value="Glasgow"><option value="Edinburgh"><option value="Cardiff"><option value="United Kingdom"><option value="Ireland"><option value="France"><option value="Spain"><option value="Germany"><option value="United States"></datalist>
             </div>
-            <div class="field"><label for="bs-radius">Radius</label><div class="bs-range"><input type="range" id="bs-radius" min="1" max="100" value="25"><output for="bs-radius" id="bs-radius-out">25 miles</output></div></div>
+            <div class="field"><label for="bs-radius">Radius</label><div class="bs-range"><input type="range" id="bs-radius" min="1" max="100" value="25"><output for="bs-radius" id="bs-radius-out">25 miles</output></div><span id="bs-rad-ai"></span></div>
           </div>
           <div>
             <h2 class="bs-sec">Who are you looking to connect with? <small>(select all that apply)</small></h2>
@@ -524,6 +548,7 @@
         <p class="small muted mt-8">In your own words: what would make Social Tap a success for you?</p>
         <textarea class="textarea mt-12" id="bs-goal-in" aria-label="Describe your goals" placeholder="e.g. We want more students and families coming in on weekdays, and some short videos for Instagram to show off our new winter menu."></textarea>
         <div class="row-between wrap mt-12"><button class="link" type="button" style="border:0;background:none" id="bs-goal-eg">Use an example</button><button class="btn btn-primary" type="button" id="bs-goal-go"><i class="ph-fill ph-sparkle"></i>Analyse my goals</button></div>
+        <p class="bs-need" id="bs-goal-need" role="alert" hidden><i class="ph-fill ph-sparkle"></i><span>Analyse your goals first so we can tick the right ones.</span></p>
         <div class="bs-goal-out" id="bs-goal-out" hidden>
           <p class="bs-ok"><i class="ph-bold ph-check-circle"></i> <span id="bs-goal-sum"></span></p>
           <div class="bs-wu">
@@ -810,6 +835,35 @@ function looksJunk(w) {
         (tries ? '<span class="bs-try">Try: ' + tries.map(function (t) { return '<button type="button" class="chip" data-try="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</span>' : '') + '</span>';
     }
 
+    // ================= Step 2 · Generate my brand profile runs the AI scan before moving on (Neil, 16 Dec 8:04 PM) =================
+    var scanned = false, gen = $('#bs-gen'), sneed = $('#bs-scan-need'), web = $('#bs-web');
+    // scroll so el sits just under the sticky sign-up header (taller on phones)
+    function showUnderHead(el, centre) {
+      var head = $('.flow-top'), off = head ? head.getBoundingClientRect().bottom : 0, r = el.getBoundingClientRect();
+      var y = centre ? r.top + scrollY - off - Math.max(16, (innerHeight - off - r.height) / 2) : r.top + scrollY - off - 16;
+      scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    function needMsg(el, text, focusEl) {
+      if (text) el.querySelector('span').textContent = text;
+      el.hidden = false; showUnderHead(el, true);
+      if (focusEl) focusEl.focus({ preventScroll: true });
+    }
+    $$('.step-pane[data-step="1"] input').forEach(function (i) { i.addEventListener('input', function () { scanned = false; sneed.hidden = true; }); });
+    gate(gen, function () {
+      if (scanned) return;
+      if (!/\w\.\w/.test(web.value.trim())) { needMsg(sneed, 'Add your website first. The AI builds your profile from your links.', web); return true; }
+      sneed.hidden = true;
+      var scan = $('.bs-scan'), lis = $$('.bs-find li', scan), html = gen.innerHTML, step = matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : 320;
+      gen.disabled = true; gen.innerHTML = '<i class="ph-bold ph-circle-notch bs-spin"></i>Reading your links…';
+      scan.classList.add('is-scanning'); lis.forEach(function (l) { l.classList.remove('got'); });
+      lis.forEach(function (l, i) { setTimeout(function () { l.classList.add('got'); }, step * (i + 1)); });
+      setTimeout(function () {
+        scan.classList.remove('is-scanning'); gen.disabled = false; gen.innerHTML = html; scanned = true;
+        toast('Your brand profile is ready to review'); gen.click();
+      }, step * (lis.length + 1));
+      return true;
+    });
+
     // ================= Step 2 · AI improvements + AI-checked brand values =================
     function improve(li) {
       document.getElementById(li.dataset.for).value = li.dataset.text; li.classList.add('done');
@@ -835,19 +889,75 @@ function looksJunk(w) {
     vmsg.addEventListener('click', function (e) { var t = e.target.closest('[data-try]'); if (t) addVal(t.dataset.try); });
 
     // ================= Step 3 · cities & countries, AI-checked audience, AI review on submit =================
-    var places = $('#bs-places'), pin = $('#bs-town');
-    function addPlace(v) {
-      v = v.trim().replace(/,+$/, ''); if (!v) return;
-      if (chipTexts(places).some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) { toast(v + ' is already added'); pin.value = ''; return; }
-      var c = document.createElement('span'); c.className = 'chip';
-      c.innerHTML = esc(v) + ' <button type="button" aria-label="Remove ' + esc(v) + '"><i class="ph-bold ph-x"></i></button>';
-      places.insertBefore(c, pin); pin.value = '';
+    var places = $('#bs-places'), pin = $('#bs-town'), pmsg = $('#bs-place-msg');
+    // Neil, 16 Dec 7:59 PM: AI checks every city or country as it's added (prototype: a small place list + spelling match)
+    var UKC = ['Manchester', 'Salford', 'Stockport', 'Oldham', 'Bolton', 'Bury', 'Rochdale', 'Wigan', 'Trafford', 'Altrincham', 'Sale', 'Stretford', 'Didsbury', 'Chorlton', 'Prestwich', 'Ashton-under-Lyne', 'Wilmslow', 'Macclesfield', 'Warrington', 'Liverpool', 'Leeds', 'Sheffield', 'Bradford', 'Huddersfield', 'Wakefield', 'York', 'Hull', 'Preston', 'Blackpool', 'Lancaster', 'Chester', 'Stoke-on-Trent', 'Derby', 'Nottingham', 'Leicester', 'Birmingham', 'Coventry', 'Wolverhampton', 'London', 'Bristol', 'Bath', 'Oxford', 'Cambridge', 'Reading', 'Brighton', 'Southampton', 'Portsmouth', 'Plymouth', 'Exeter', 'Norwich', 'Newcastle', 'Sunderland', 'Durham', 'Glasgow', 'Edinburgh', 'Aberdeen', 'Dundee', 'Inverness', 'Cardiff', 'Swansea', 'Newport', 'Belfast', 'Derry'];
+    var ABROAD = { Dublin: 'Ireland', Cork: 'Ireland', Galway: 'Ireland', Paris: 'France', Lyon: 'France', Madrid: 'Spain', Barcelona: 'Spain', Lisbon: 'Portugal', Berlin: 'Germany', Munich: 'Germany', Amsterdam: 'Netherlands', Brussels: 'Belgium', Rome: 'Italy', Milan: 'Italy', 'New York': 'USA', 'Los Angeles': 'USA', Toronto: 'Canada', Sydney: 'Australia', Dubai: 'UAE' };
+    var COUNTRIES = ['United Kingdom', 'England', 'Scotland', 'Wales', 'Northern Ireland', 'Ireland', 'France', 'Spain', 'Portugal', 'Germany', 'Italy', 'Netherlands', 'Belgium', 'Switzerland', 'Austria', 'Poland', 'Sweden', 'Norway', 'Denmark', 'Finland', 'Greece', 'Turkey', 'United States', 'Canada', 'Mexico', 'Brazil', 'Australia', 'New Zealand', 'India', 'Pakistan', 'United Arab Emirates', 'Japan', 'China', 'South Africa', 'Nigeria'];
+    var ALIAS = { uk: 'United Kingdom', 'great britain': 'United Kingdom', britain: 'United Kingdom', gb: 'United Kingdom', usa: 'United States', us: 'United States', america: 'United States', uae: 'United Arab Emirates', holland: 'Netherlands', 'greater manchester': 'Manchester', mcr: 'Manchester', nyc: 'New York' };
+    var PLACES = {};
+    UKC.forEach(function (c) { PLACES[c.toLowerCase()] = { n: c, label: c + ', UK' }; });
+    Object.keys(ABROAD).forEach(function (c) { PLACES[c.toLowerCase()] = { n: c, label: c + ', ' + ABROAD[c] }; });
+    COUNTRIES.forEach(function (c) { PLACES[c.toLowerCase()] = { n: c, label: c }; });
+    function dist(a, b) { // edit distance, counting a swap of two letters as one
+      var d = [], i, j; for (i = 0; i <= a.length; i++) { d[i] = [i]; } for (j = 0; j <= b.length; j++) d[0][j] = j;
+      for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+      return d[a.length][b.length];
     }
+    function findPlace(v) {
+      var k = v.toLowerCase().replace(/,.*$/, '').replace(/\s+/g, ' ').trim(); k = ALIAS[k] ? ALIAS[k].toLowerCase() : k;
+      if (PLACES[k]) return { hit: PLACES[k] };
+      var best = null, bd = 99; Object.keys(PLACES).forEach(function (p) { var x = dist(k, p); if (x < bd) { bd = x; best = p; } });
+      return bd <= (k.length > 7 ? 2 : 1) ? { near: PLACES[best] } : {};
+    }
+    function placeNames() { return $$('.chip', places).map(function (c) { return (c.dataset.place || '').toLowerCase(); }); }
+    function placeChip(name, label, checked, ai) {
+      if (placeNames().indexOf(name.toLowerCase()) > -1) { sayPlace('ok', label + ' is already on your list.'); return null; }
+      var c = document.createElement('span'); c.className = 'chip' + (checked ? ' chip-ai' : ' is-unchecked'); c.dataset.place = name;
+      c.innerHTML = esc(label) + (checked ? ' <i class="ph-fill ph-seal-check" title="Checked by AI"></i>' : '') + (ai ? '<span class="bs-aimark"><i class="ph-fill ph-sparkle"></i>Added by AI</span>' : '')
+        + '<button type="button" aria-label="Remove ' + esc(name) + '"><i class="ph-bold ph-x"></i></button>';
+      places.insertBefore(c, pin); pin.value = ''; return c;
+    }
+    function sayPlace(kind, html, acts) {
+      pmsg.hidden = false; pmsg.className = 'bs-aimsg bs-plmsg ' + (kind === 'wait' ? '' : kind === 'ok' ? 'ok' : 'bad');
+      pmsg.innerHTML = '<i class="' + (kind === 'wait' ? 'ph-bold ph-circle-notch bs-spin' : kind === 'ok' ? 'ph-fill ph-seal-check' : 'ph-fill ph-warning-circle') + '"></i><span>' + html + (acts || '') + '</span>';
+    }
+    function addKnown(n, ai) { var h = PLACES[n.toLowerCase()]; return placeChip(h.n, h.label, true, ai); }
+    var pending = 0, lastV = null;
+    function addPlace(v) {
+      v = v.trim().replace(/[,;]+$/, '').replace(/\s+/g, ' '); if (!v) return; lastV = v;
+      var me = ++pending; sayPlace('wait', 'Checking ' + esc(v) + '…');
+      setTimeout(function () {
+        if (me !== pending) return;
+        var f = findPlace(v);
+        if (f.hit) { if (placeChip(f.hit.n, f.hit.label, true)) sayPlace('ok', '<b>' + esc(f.hit.label) + '</b> added.'); return; }
+        if (f.near) {
+          sayPlace('bad', 'We couldn\'t find "' + esc(v) + '". <b>Did you mean ' + esc(f.near.n) + '?</b>',
+            '<span class="bs-try"><button type="button" class="btn btn-sm btn-primary" data-pl-use="' + esc(f.near.n) + '"><i class="ph-bold ph-check"></i>Use ' + esc(f.near.label) + '</button><button type="button" class="btn btn-sm btn-ghost" data-pl-keep="' + esc(v) + '">Keep "' + esc(v) + '"</button></span>');
+          return;
+        }
+        if (v.length < 3 || /[^A-Za-z&'.\- ]/.test(v) || /(.)\1\1/i.test(v) || !/[aeiouy]/i.test(v) || looksJunk(v) || v.split(' ').length > 4) {
+          sayPlace('bad', '"' + esc(v) + '" doesn\'t look like a city or country, so we didn\'t add it. Check the spelling.'); return;
+        }
+        sayPlace('bad', 'We couldn\'t find "' + esc(v) + '" on our map. If it\'s a smaller town, you can still keep it.',
+          '<span class="bs-try"><button type="button" class="btn btn-sm btn-ghost" data-pl-keep="' + esc(v) + '">Keep "' + esc(v) + '"</button></span>');
+      }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 600);
+    }
+    pmsg.addEventListener('click', function (e) {
+      var u = e.target.closest('[data-pl-use]'), k = e.target.closest('[data-pl-keep]');
+      if (u) { var c = addKnown(u.dataset.plUse); if (c) sayPlace('ok', '<b>' + esc(PLACES[u.dataset.plUse.toLowerCase()].label) + '</b> added.'); pin.focus(); }
+      else if (k) { var t = k.dataset.plKeep.charAt(0).toUpperCase() + k.dataset.plKeep.slice(1); if (placeChip(t, t, false)) sayPlace('ok', '"' + esc(t) + '" kept as you typed it.'); pin.focus(); }
+    });
     pin.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addPlace(pin.value); }
       else if (e.key === 'Backspace' && !pin.value) { var last = $$('.chip', places).pop(); if (last) last.remove(); }
     });
-    pin.addEventListener('change', function () { addPlace(pin.value); });
+    pin.addEventListener('input', function () { lastV = null; });
+    // a pick from the suggestions list (no Enter); leaving the box after a check doesn't check it again
+    pin.addEventListener('change', function () { var v = pin.value.trim().replace(/[,;]+$/, '').replace(/\s+/g, ' '); if (v && v !== lastV) addPlace(v); });
     places.addEventListener('click', function (e) { var x = e.target.closest('.chip button'); if (x) x.closest('.chip').remove(); else if (e.target === places) pin.focus(); });
     var r = $('#bs-radius'), o = $('#bs-radius-out');
     r.addEventListener('input', function () { o.textContent = r.value + (r.value === '1' ? ' mile' : ' miles'); });
@@ -873,20 +983,36 @@ function looksJunk(w) {
     function audChip(label) { return $$('#bs-aud .chip').find(function (c) { return c.textContent.trim().indexOf(label) === 0; }); }
     function buildReview() {
       fixes = [];
-      var have = chipTexts(places).map(function (x) { return x.toLowerCase(); });
+      var have = placeNames();
       var add = ['Salford', 'Stockport'].filter(function (p) { return have.indexOf(p.toLowerCase()) < 0; });
-      if (add.length) fixes.push({ t: '<b>Add ' + add.join(' and ') + '.</b> Many people who follow Manchester cafés live there.', fn: function () { add.forEach(addPlace); } });
+      if (add.length) fixes.push({ t: '<b>Add ' + add.join(' and ') + '.</b> Many people who follow Manchester cafés live there.', fn: function () { return add.map(function (p) { return addKnown(p, true); }); } });
       var st = audChip('Students');
-      if (st && !st.classList.contains('is-on')) fixes.push({ t: '<b>Add Students.</b> There are 2 universities within 2 miles of you.', fn: function () { st.classList.add('is-on'); } });
+      if (st && !st.classList.contains('is-on')) fixes.push({ t: '<b>Add Students.</b> There are 2 universities within 2 miles of you.', fn: function () { return [aiMark(st)]; } });
       var pr = audChip('Professionals');
-      if (pr && !pr.classList.contains('is-on')) fixes.push({ t: '<b>Add Professionals.</b> Weekday mornings are when local workers buy coffee.', fn: function () { pr.classList.add('is-on'); } });
-      if (+r.value < 30) fixes.push({ t: '<b>Widen your radius to 30 miles.</b> It brings in 40% more local creators.', fn: function () { r.value = 30; r.dispatchEvent(new Event('input')); } });
+      if (pr && !pr.classList.contains('is-on')) fixes.push({ t: '<b>Add Professionals.</b> Weekday mornings are when local workers buy coffee.', fn: function () { return [aiMark(pr)]; } });
+      if (+r.value < 30) fixes.push({ t: '<b>Widen your radius to 30 miles.</b> It brings in 40% more local creators.', fn: function () { r.value = 30; r.dispatchEvent(new Event('input')); var m = $('#bs-rad-ai'); m.innerHTML = '<span class="bs-aimark"><i class="ph-fill ph-sparkle"></i>Changed by AI</span>'; return [$('.bs-range')]; } });
       maList.innerHTML = fixes.length ? fixes.map(function (f) { return '<li><span>' + f.t + '</span></li>'; }).join('') : '<li><span><b>Looks great.</b> Your audience is clear and specific.</span></li>';
-      $('#ma-apply').textContent = fixes.length ? 'Apply and continue' : 'Continue';
+      $('#ma-apply').textContent = fixes.length ? 'Apply and review' : 'Continue';
     }
-    function goOn() { audDone = true; audModal.classList.remove('is-on'); $('#bs-s4-next').click(); }
+    function goOn() { audDone = true; audModal.classList.remove('is-on'); $('#bs-applied').hidden = true; $('#bs-s4-next').click(); }
     gate($('#bs-s4-next'), function () { if (audDone) return; buildReview(); audModal.classList.add('is-on'); return true; });
-    $('#ma-apply').addEventListener('click', function () { fixes.forEach(function (f) { f.fn(); }); if (fixes.length) toast('AI suggestions applied'); goOn(); });
+    function aiMark(chip) {
+      chip.classList.add('is-on'); if (!chip.querySelector('.bs-aimark')) chip.insertAdjacentHTML('beforeend', '<span class="bs-aimark"><i class="ph-fill ph-sparkle"></i>Added by AI</span>');
+      return chip;
+    }
+    // un-ticking an AI-added audience drops its mark
+    aud.addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (c) setTimeout(function () { var m = c.querySelector('.bs-aimark'); if (m && !c.classList.contains('is-on')) m.remove(); }, 0); });
+    r.addEventListener('input', function (e) { if (e.isTrusted) $('#bs-rad-ai').innerHTML = ''; });
+    // Neil, 16 Dec 8:02 PM: applying stays on this step and shows what changed; only the next Continue moves on
+    $('#ma-apply').addEventListener('click', function () {
+      if (!fixes.length) { goOn(); return; }
+      var n = fixes.length, els = [];
+      fixes.forEach(function (f) { els = els.concat(f.fn() || []); });
+      audDone = true; audModal.classList.remove('is-on');
+      var b = $('#bs-applied'); b.querySelector('span').innerHTML = '<b>We\'ve applied ' + n + ' suggestion' + (n === 1 ? '' : 's') + '.</b> They\'re marked "Added by AI" below. Check them, then continue.'; b.hidden = false;
+      showUnderHead(b); b.focus({ preventScroll: true });
+      els.filter(Boolean).forEach(function (el) { el.classList.remove('bs-flash'); void el.offsetWidth; el.classList.add('bs-flash'); });
+    });
     $('#ma-skip').addEventListener('click', goOn);
 
     // ================= Step 4 · mandatory AI goals box: ticks goals + gives ideas =================
@@ -914,7 +1040,7 @@ function looksJunk(w) {
         $('#bs-goal-wu').value = writeUp(t, picks); fitWu();
         SUG = suggest(t, picks); drawSug();
         tickedSum();
-        $('#bs-goal-out').hidden = false; analysed = true; $('#bs-goalai').classList.remove('need');
+        $('#bs-goal-out').hidden = false; analysed = true; $('#bs-goalai').classList.remove('need'); $('#bs-goal-need').hidden = true;
         var b = $('#bs-goal-badge'); b.className = 'badge b-green'; b.textContent = 'Analysed';
       });
     });
@@ -972,9 +1098,20 @@ function looksJunk(w) {
     gin.addEventListener('input', function () { if (analysed) { analysed = false; var b = $('#bs-goal-badge'); b.className = 'badge b-amber'; b.textContent = 'Changed: analyse again'; } });
     gate($('#bs-s5-next'), function () {
       if (analysed) return;
-      var box = $('#bs-goalai'); box.classList.add('need'); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); gin.focus();
-      return 'Describe your goals and click "Analyse my goals" first';
+      $('#bs-goalai').classList.add('need'); needMsg($('#bs-goal-need'), null, gin);
+      return true;
     });
+    // the step list can't skip past an AI step that hasn't been used (runs before the shared flow handler)
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('.steps a[data-goto]'); if (!a) return;
+      var on = $('.step-pane.is-on'), cur = on ? +on.dataset.step : 1, to = +a.dataset.goto;
+      if (cur <= 1 && to > 1 && !scanned) { e.preventDefault(); e.stopImmediatePropagation(); if (cur < 1) return; needMsg(sneed, 'Generate your brand profile first. The AI builds it from your links.', gen); }
+      else if (cur <= 4 && to > 4 && !analysed) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (cur !== 4) $('.steps a[data-goto="4"]').click();
+        setTimeout(function () { $('#bs-goalai').classList.add('need'); needMsg($('#bs-goal-need'), null, gin); }, cur !== 4 ? 450 : 0);
+      }
+    }, true);
 
     // ================= Step 5 · Save My Profile =================
     document.querySelector('.step-pane[data-step="5"] [data-next]').addEventListener('click', function () { toast('Profile saved'); fcTagsFromContent(); });
