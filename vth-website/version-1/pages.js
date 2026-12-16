@@ -25,13 +25,37 @@
     var onNav = function () { nav.classList.toggle('is-condensed', window.scrollY > 40); };
     window.addEventListener('scroll', onNav, { passive: true }); onNav();
   }
-  $$('.nav__dd').forEach(function (dd) {
-    var btn = $('.nav__ddbtn', dd);
-    function set(open) { dd.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); }
-    btn.addEventListener('click', function (e) { e.stopPropagation(); set(!dd.classList.contains('is-open')); });
-    document.addEventListener('click', function (e) { if (!dd.contains(e.target)) set(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
-  });
+  /* Header dropdowns: only one open at a time. Desktop: hover or click opens, leaving / outside click / Esc closes.
+     Keyboard focus opens the menu it is in. Phone menu (<=1280px): tap to open, one section at a time. */
+  if (!window.__vthDD) {
+    window.__vthDD = true;
+    var dds = Array.prototype.slice.call(document.querySelectorAll('.nav__dd'));
+    var desk = window.matchMedia('(min-width:1281px)');
+    var hideT = null;
+    var setDD = function (dd, open) {
+      dd.classList.toggle('is-open', open);
+      var b = dd.querySelector('.nav__ddbtn'); if (b) b.setAttribute('aria-expanded', String(open));
+    };
+    var only = function (dd) { dds.forEach(function (x) { setDD(x, x === dd); }); };
+    var closeAll = function () { only(null); };
+    dds.forEach(function (dd) {
+      var btn = dd.querySelector('.nav__ddbtn');
+      btn.addEventListener('click', function (e) { e.stopPropagation(); clearTimeout(hideT); if (dd.classList.contains('is-open') && dd.dataset.via === 'click') { setDD(dd, false); return; } only(dd); dd.dataset.via = 'click'; });
+      dd.addEventListener('mouseenter', function () { if (!desk.matches) return; clearTimeout(hideT); if (!dd.classList.contains('is-open')) { only(dd); dd.dataset.via = 'hover'; } });
+      dd.addEventListener('mouseleave', function () { if (!desk.matches) return; clearTimeout(hideT); hideT = setTimeout(function () { setDD(dd, false); }, 160); });
+      dd.addEventListener('focusin', function () { if (desk.matches) only(dd); });
+      dd.addEventListener('focusout', function (e) { if (desk.matches && !dd.contains(e.relatedTarget)) setDD(dd, false); });
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.nav__dd')) closeAll(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var open = dds.filter(function (x) { return x.classList.contains('is-open'); })[0];
+      if (!open) return;
+      closeAll();
+      if (open.contains(document.activeElement)) open.querySelector('.nav__ddbtn').focus();
+    });
+    desk.addEventListener && desk.addEventListener('change', closeAll);
+  }
   var ns = $('#navSectors');
   if (ns) ns.innerHTML = SECT.map(function (s) { return '<a href="' + HUB + '?s=' + s.slug + '"><i style="background:' + s.c2 + '"></i>' + esc(s.name) + '</a>'; }).join('') +
     '<a href="../sectors/"><i style="background:#fff"></i>All 9 hubs</a>';
