@@ -8,16 +8,17 @@ const CONFIG = {
   whatsapp: '',          // TBC, digits only e.g. 9715XXXXXXXX
   mapsQuery: 'Eyecare For You Optical Centre Dubai',
   gbpUrl: '',            // TBC: Google Business Profile link
-  social: { instagram: '', facebook: '', tiktok: '' }, // TBC
+  social: { instagram: '', facebook: '' }, // TBC
+  coords: [25.2048, 55.2708], // TBC: exact shop latitude/longitude for the map pin
   // SAMPLE hours (0 = Sunday). Replace with the store's confirmed hours.
   hours: { 0:['10:00','22:00'], 1:['10:00','22:00'], 2:['10:00','22:00'], 3:['10:00','22:00'], 4:['10:00','22:00'], 5:['16:00','22:00'], 6:['10:00','22:00'] }
 };
 
 const META = {
-  en: { title: 'Optician in Dubai | Eye Tests, Glasses and Contact Lenses | Eyecare For You (EFY)',
-        desc: "Eyecare For You (EFY) Optical Centre, Dubai: comprehensive eye tests by a qualified optometrist, curated prescription frames, contact lenses, kids' eyewear and sunglasses. Book an eye test or message us on WhatsApp." },
-  ar: { title: 'أخصائي بصريات في دبي | فحص النظر والنظارات والعدسات اللاصقة | آي كير فور يو (EFY)',
-        desc: 'آي كير فور يو (EFY) مركز البصريات في دبي: فحص نظر شامل مع أخصائي بصريات مؤهَّل، وإطارات طبية مختارة، وعدسات لاصقة، ونظارات أطفال ونظارات شمسية. احجز فحص النظر أو راسلنا عبر واتساب.' }
+  en: { title: 'Optician in Dubai | Vision Checks, Glasses and Contact Lenses | Eyecare For You (EFY)',
+        desc: "Eyecare For You (EFY) Optical Centre, Dubai: vision checks and prescription assessments, designer prescription glasses, contact lenses, kids' eyewear and sunglasses. Book a vision check or message us on WhatsApp." },
+  ar: { title: 'محل نظارات في دبي | فحص النظر والنظارات والعدسات اللاصقة | آي كير فور يو (EFY)',
+        desc: 'آي كير فور يو (EFY) مركز البصريات في دبي: فحص النظر وتقييم الوصفة الطبية، ونظارات طبية من أرقى العلامات، وعدسات لاصقة، ونظارات أطفال ونظارات شمسية. احجز فحص النظر أو راسلنا عبر واتساب.' }
 };
 
 const DAYS = {
@@ -88,75 +89,57 @@ function renderHours() {
   }).join('');
 }
 
-/* ---------- frames gallery ---------- */
-const LENS = {
-  round:    '<circle cx="60" cy="45" r="31"/>',
-  cateye:   '<path d="M22 28 C40 22 72 22 93 31 C96 50 86 66 64 66 C42 66 28 52 22 28 Z"/>',
-  aviator:  '<path d="M26 30 C42 24 80 24 94 30 C96 54 82 72 60 72 C38 72 26 54 26 30 Z"/>',
-  rimless:  '<rect x="28" y="26" width="64" height="40" rx="16"/>',
-  titanium: '<path d="M30 34 C30 26 40 24 60 24 C80 24 92 26 92 36 C92 56 80 66 60 66 C40 66 30 56 30 34 Z"/>',
-  kids:     '<rect x="30" y="25" width="60" height="44" rx="20"/>'
-};
-const BRIDGE = {
-  round: '<path d="M91 40 Q100 30 109 40"/>', cateye: '<path d="M93 36 Q100 28 107 36"/>',
-  aviator: '<path d="M94 32 Q100 26 106 32"/><path d="M38 25 L162 25" stroke-width="1.6"/>',
-  rimless: '<path d="M92 40 Q100 32 108 40"/>', titanium: '<path d="M92 36 Q100 28 108 36"/>', kids: '<path d="M90 40 Q100 30 110 40"/>'
-};
-function frameSVG(f) {
-  const sw = { rimless: 1.2, titanium: 2, aviator: 2.2, kids: 6.5, cateye: 5, round: 4 }[f.style];
-  const lens = LENS[f.style];
-  const rimAttr = f.style === 'rimless' ? `stroke-dasharray="2 3" stroke-opacity=".55"` : '';
-  const id = 'g' + Math.random().toString(36).slice(2, 7);
-  return `<svg class="fr__svg" viewBox="0 0 200 92" aria-hidden="true">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${f.tint}" stop-opacity=".55"/><stop offset="1" stop-color="${f.tint}" stop-opacity=".15"/></linearGradient></defs>
-    <g fill="url(#${id})" stroke="${f.rim}" stroke-width="${sw}" stroke-linejoin="round" ${rimAttr}>${lens}<g transform="translate(200 0) scale(-1 1)">${lens}</g></g>
-    <g fill="none" stroke="${f.rim}" stroke-width="${Math.max(sw * .7, 2)}" stroke-linecap="round">${BRIDGE[f.style]}
-      <path d="M${f.style === 'cateye' ? 22 : 28} 34 L4 32"/><path d="M${f.style === 'cateye' ? 178 : 172} 34 L196 32"/></g>
-    <g fill="#fff" opacity=".55"><path d="M42 34 q6 -8 14 -9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M142 34 q6 -8 14 -9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
-    ${f.style === 'rimless' || f.style === 'titanium' ? `<g fill="${f.rim}"><circle cx="28" cy="34" r="2.6"/><circle cx="172" cy="34" r="2.6"/></g>` : ''}
-  </svg>`;
+/* ---------- brand slideshow ---------- */
+function initShow() {
+  const show = $('.show'); if (!show) return;
+  const slides = $$('.slide', show), dots = $$('.dot-btn', show);
+  let i = 0, timer = null, paused = false;
+  const go = n => {
+    i = (n + slides.length) % slides.length;
+    slides.forEach((s, k) => { const on = k === i; s.classList.toggle('is-on', on); s.setAttribute('aria-hidden', !on); });
+    dots.forEach((d, k) => { d.classList.toggle('is-on', k === i); d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+  };
+  const fwd = () => go(lang() === 'ar' ? i - 1 : i + 1);
+  const play = () => { clearInterval(timer); if (!reduced() && !paused) timer = setInterval(() => go(i + 1), 5200); };
+  $('.show__next', show).addEventListener('click', () => { go(i + 1); play(); });
+  $('.show__prev', show).addEventListener('click', () => { go(i - 1); play(); });
+  dots.forEach((d, k) => d.addEventListener('click', () => { go(k); play(); }));
+  show.addEventListener('mouseenter', () => { paused = true; clearInterval(timer); });
+  show.addEventListener('mouseleave', () => { paused = false; play(); });
+  show.addEventListener('focusin', () => { paused = true; clearInterval(timer); });
+  show.addEventListener('focusout', () => { paused = false; play(); });
+  let x0 = null;
+  show.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  show.addEventListener('touchend', e => {
+    if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) < 40) return;
+    const next = dx < 0; go((lang() === 'ar' ? !next : next) ? i + 1 : i - 1); play();
+  });
+  show.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { go(lang() === 'ar' ? i - 1 : i + 1); play(); }
+    if (e.key === 'ArrowLeft') { go(lang() === 'ar' ? i + 1 : i - 1); play(); }
+  });
+  document.addEventListener('visibilitychange', () => document.hidden ? clearInterval(timer) : play());
+  go(0); play();
+  initShow.replay = play;
 }
-const FRAMES = [
-  { style: 'round',    rim: '#3A2A1E', tint: '#C9B79A', bg: '#E9DFCB', en: ['Round', 'Tortoise acetate round', 'A soft, scholarly classic in warm tortoiseshell.'], ar: ['دائري', 'إطار دائري أسيتات بلون صدفة السلحفاة', 'كلاسيكي ناعم بلون دافئ.'] },
-  { style: 'round',    rim: '#B39459', tint: '#D7E2E6', bg: '#DCE3E2', en: ['Round', 'Fine gold-wire round', 'Light, thin and quietly refined.'], ar: ['دائري', 'إطار دائري سلكي ذهبي', 'خفيف ورفيع وأنيق بهدوء.'] },
-  { style: 'cateye',   rim: '#1B1E22', tint: '#BFB3A6', bg: '#EADBD3', en: ['Cat-eye', 'Black acetate cat-eye', 'A lifted outer edge for a confident, polished look.'], ar: ['عين القطة', 'إطار عين القطة أسيتات أسود', 'حافة مرفوعة لمظهر واثق وأنيق.'] },
-  { style: 'cateye',   rim: '#7A3E3A', tint: '#E2C7B8', bg: '#EFE0D6', en: ['Cat-eye', 'Burgundy cat-eye', 'Rich colour that flatters warm skin tones.'], ar: ['عين القطة', 'إطار عين القطة عنابي', 'لون غني يناسب البشرة الدافئة.'] },
-  { style: 'aviator',  rim: '#B39459', tint: '#4E5B52', bg: '#E4E1D4', en: ['Aviator', 'Gold aviator, green lens', 'The timeless pilot shape, made for Dubai sun.'], ar: ['طيّار', 'نظارة طيّار ذهبية بعدسة خضراء', 'الشكل الكلاسيكي، مثالي لشمس دبي.'] },
-  { style: 'aviator',  rim: '#5D6166', tint: '#6E6A66', bg: '#DEDCD8', en: ['Aviator', 'Gunmetal aviator', 'Understated and sharp, with optical or sun lenses.'], ar: ['طيّار', 'نظارة طيّار بلون رمادي معدني', 'بسيطة وحادة، بعدسات طبية أو شمسية.'] },
-  { style: 'rimless',  rim: '#8E8A84', tint: '#DCE6EA', bg: '#E3E7E6', en: ['Rimless', 'Rimless, drilled mount', 'Barely there: all lens, almost no frame.'], ar: ['بدون إطار', 'نظارة بدون إطار مثبتة بالبراغي', 'تكاد لا تُرى: عدسة بلا إطار تقريباً.'] },
-  { style: 'rimless',  rim: '#B39459', tint: '#E8E2D2', bg: '#ECE4D3', en: ['Rimless', 'Rimless with gold temples', 'Lightweight elegance for all-day wear.'], ar: ['بدون إطار', 'بدون إطار بأذرع ذهبية', 'أناقة خفيفة لارتداء طوال اليوم.'] },
-  { style: 'titanium', rim: '#3F4448', tint: '#D5DCDF', bg: '#DCE0DF', en: ['Titanium', 'Matte titanium panto', 'Featherweight, strong and kind to sensitive skin.'], ar: ['تيتانيوم', 'إطار تيتانيوم مطفي', 'خفيف جداً وقوي ولطيف على البشرة الحساسة.'] },
-  { style: 'titanium', rim: '#A88B5A', tint: '#E9E1CF', bg: '#EFE6D4', en: ['Titanium', 'Champagne titanium', 'A soft metallic tone that warms the face.'], ar: ['تيتانيوم', 'تيتانيوم بلون الشمبانيا', 'لون معدني ناعم يضفي دفئاً على الوجه.'] },
-  { style: 'kids',     rim: '#2F6B8F', tint: '#D6E6EF', bg: '#DDE8EC', en: ['Kids', 'Flexible kids frame, ocean blue', 'Bendable, comfortable and built for play.'], ar: ['أطفال', 'إطار أطفال مرن بالأزرق', 'مرن ومريح ومصمم للعب.'] },
-  { style: 'kids',     rim: '#C06A4A', tint: '#F0DCCF', bg: '#F1E2D6', en: ['Kids', 'Kids frame, coral', 'Bright, light and tough enough for school days.'], ar: ['أطفال', 'إطار أطفال بلون المرجان', 'مشرق وخفيف ومتين لأيام المدرسة.'] }
-];
-let currentFilter = 'all';
-function renderFrames() {
-  const L = lang();
-  const tryTxt = L === 'ar' ? 'جرّبه في المتجر' : 'Try this on in store';
-  const askTxt = L === 'ar' ? 'اسأل عبر واتساب' : 'Ask on WhatsApp';
-  $('#gal').innerHTML = FRAMES.map((f, i) => {
-    const [k, n, d] = f[L];
-    const alt = L === 'ar' ? `رسم توضيحي: ${n}` : `Illustration: ${n}`;
-    const msg = `${waText[L].base}: ${f[L][1]}`;
-    return `<li class="fr reveal in" data-style="${f.style}" ${currentFilter !== 'all' && currentFilter !== f.style ? 'hidden' : ''}>
-      <div class="fr__stage" style="--bg:${f.bg}" role="img" aria-label="${alt}">${frameSVG(f)}</div>
-      <div class="fr__body"><span class="fr__k">${k}</span><h3 class="fr__n">${n}</h3><p class="fr__d">${d}</p>
-        <div class="fr__ctas"><a class="btn btn--gold" href="#book" data-service="Frames">${tryTxt}</a><a class="btn btn--ghost" href="${waLink(msg)}" target="_blank" rel="noopener">${askTxt}</a></div>
-      </div></li>`;
-  }).join('');
-  parallaxItems = $$('.fr__svg, [data-par]');
-}
-function initFilter() {
-  $$('.chip').forEach(c => c.addEventListener('click', () => {
-    currentFilter = c.dataset.f;
-    $$('.chip').forEach(x => { const on = x === c; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); });
-    const cards = $$('.fr');
-    const apply = () => cards.forEach(card => { card.hidden = !(currentFilter === 'all' || card.dataset.style === currentFilter); card.classList.remove('is-hiding'); });
-    if (reduced()) return apply();
-    cards.forEach(card => card.classList.add('is-hiding'));
-    setTimeout(apply, 260);
-  }));
+
+/* ---------- map: zoomed in on the shop, gold glasses pin ---------- */
+function initMap() {
+  const el = $('#map'); if (!el || !window.L) return;
+  const io = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting) return; io.disconnect();
+    const map = L.map(el, { center: CONFIG.coords, zoom: 17, scrollWheelZoom: false, zoomControl: true, attributionControl: true });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+    const icon = L.divIcon({ className: 'pin', iconSize: [64, 72], iconAnchor: [32, 70],
+      html: '<span class="pin__pulse"></span><svg viewBox="0 0 64 72" aria-hidden="true"><path d="M32 70 22 50h20Z" fill="#CDB283"/><rect x="2" y="12" width="60" height="40" rx="20" fill="#121417" stroke="#CDB283" stroke-width="2"/><circle cx="19" cy="32" r="9" fill="none" stroke="#CDB283" stroke-width="2.6"/><circle cx="45" cy="32" r="9" fill="none" stroke="#CDB283" stroke-width="2.6"/><path d="M28 30q4-4 8 0" fill="none" stroke="#CDB283" stroke-width="2.6" stroke-linecap="round"/></svg>' });
+    L.marker(CONFIG.coords, { icon, title: 'Eyecare For You (EFY)', keyboard: true }).addTo(map)
+      .bindPopup('<strong>Eyecare For You</strong><br>EFY · Optical Centre');
+  }, { rootMargin: '300px' });
+  io.observe(el);
 }
 
 /* ---------- gentle parallax on frame art ---------- */
@@ -165,6 +148,7 @@ function parallax() {
   ticking = false;
   if (reduced()) return;
   const vh = innerHeight;
+  if (!parallaxItems.length) parallaxItems = $$('[data-par]');
   parallaxItems.forEach(el => {
     const r = el.parentElement.getBoundingClientRect();
     if (r.bottom < 0 || r.top > vh) return;
@@ -264,18 +248,13 @@ function applyLang(l, push) {
   try { localStorage.setItem('aao-lang', l); } catch (e) {}
   if (push) { const u = new URL(location.href); l === 'ar' ? u.searchParams.set('lang', 'ar') : u.searchParams.delete('lang'); history.replaceState(null, '', u); }
   $('[data-lang-toggle]').setAttribute('aria-label', l === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
-  wireLinks(); renderHours(); renderFrames(); parallax();
+  wireLinks(); renderHours(); parallax();
   if (push) dispatchEvent(new Event('resize'));
 }
 
 /* ---------- header / menu / motion toggle ---------- */
 function initUI() {
   $('[data-lang-toggle]').addEventListener('click', () => applyLang(lang() === 'ar' ? 'en' : 'ar', true));
-  const burger = $('.burger'), mnav = $('#mnav');
-  const close = () => { burger.setAttribute('aria-expanded', 'false'); mnav.hidden = true; };
-  burger.addEventListener('click', () => { const open = burger.getAttribute('aria-expanded') === 'true'; burger.setAttribute('aria-expanded', !open); mnav.hidden = open; });
-  mnav.addEventListener('click', e => { if (e.target.closest('a')) close(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   const rm = $('.rm-toggle');
   rm.setAttribute('aria-pressed', root.classList.contains('rm'));
   rm.addEventListener('click', () => {
@@ -288,7 +267,7 @@ function initUI() {
 }
 
 /* ---------- boot ---------- */
-initUI(); initFilter(); initLens(); initForm();
+initUI(); initLens(); initForm(); initShow(); initMap();
 applyLang(lang(), false);
 initReveal();
 setInterval(renderHours, 60000);
