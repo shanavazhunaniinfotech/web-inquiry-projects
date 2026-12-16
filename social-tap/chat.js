@@ -124,6 +124,8 @@
     return '<div class="stc-m ' + m.from + '">' + (who ? '<span class="stc-who">' + esc(who) + '</span>' : '') + esc(m.text) + '</div>';
   }
   function render() {
+    // phone keypad on the phone step, email keyboard on the email step (G1)
+    ta.inputMode = S.stage === 'phone' ? 'tel' : S.stage === 'email' ? 'email' : 'text';
     body.innerHTML = S.msgs.map(function (m, i) { return m.from === 'chips' && i !== S.msgs.length - 1 ? '' : bubble(m); }).join('');
     body.scrollTop = body.scrollHeight;
     root.classList.toggle('is-pri', !!S.priority);

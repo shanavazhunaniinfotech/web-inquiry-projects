@@ -444,7 +444,7 @@
       if (tr && o.open && !e.target.closest('a, button, select, input, label')) { const r = o.rows.find(x => x.id === tr.dataset.id); if (r) o.open(r, api); }
     });
     function exportCsv() {
-      const cols = o.cols.filter(c => !c.noexp);
+      const cols = o.cols.filter(c => !c.noexp).flatMap(c => [c].concat(c.csvAdd || [])); // csvAdd: export-only columns after this one
       const vis = $$('tr', tb).filter(tr => !tr.classList.contains('f-off') && !tr.classList.contains('pg-nomatch')).map(tr => o.rows.find(x => x.id === tr.dataset.id)).filter(Boolean);
       const tmp = document.createElement('div');
       const txt = (c, r) => { if (c.csv) return c.csv(r); tmp.innerHTML = c.f(r); return tmp.textContent.replace(/\s+/g, ' ').trim(); };
@@ -1051,7 +1051,7 @@
       boxes: [{ l: 'New', i: 'sparkle', c: '', t: c => c.status === 'New' }, { l: 'Open', i: 'chats-circle', c: 'blue', t: c => c.status === 'Open' }, { l: 'Waiting on them', i: 'hourglass', c: 'amber', t: c => c.status === 'Waiting' }, { l: 'Priority', i: 'warning-circle', c: 'amber', t: c => c.priority && chatOpen(c) }],
       tabs: [{ l: 'Open chats', t: chatOpen }, { l: 'Assigned to me', t: c => c.assignee === ME && chatOpen(c) }, { l: 'Closed', t: c => c.status === 'Closed' }, { l: 'All', t: () => true }],
       filters: [{ l: 'Topic', k: 'topic', opts: ['Brand help', 'Creator help', 'Payments', 'Something else'] }, { l: 'From', k: 'who', opts: ['Visitor', 'Brand', 'Creator'] }, { l: 'Priority', k: 'pri', opts: ['Priority', 'Normal'] }, { l: 'Status', k: 'status', opts: ST }],
-      cols: [{ h: 'Person', f: c => `<b>${esc(c.name)}</b> <span class="badge no-dot ${c.who === 'Brand' ? 'b-purple' : c.who === 'Creator' ? 'b-blue' : ''}">${esc(c.who || 'Visitor')}</span>${c.live ? ' <span class="badge b-pink no-dot">This browser</span>' : ''}<span class="adm-sub">${esc(c.who)}${c.org ? ' · ' + esc(c.org) : ''} · ${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</span>`, csv: c => c.name + ' <' + c.email + '>' + (c.phone ? ' ' + c.phone : '') },
+      cols: [{ h: 'Person', f: c => `<b>${esc(c.name)}</b> <span class="badge no-dot ${c.who === 'Brand' ? 'b-purple' : c.who === 'Creator' ? 'b-blue' : ''}">${esc(c.who || 'Visitor')}</span>${c.live ? ' <span class="badge b-pink no-dot">This browser</span>' : ''}<span class="adm-sub">${esc(c.who)}${c.org ? ' · ' + esc(c.org) : ''} · ${esc(c.email)}${c.phone ? ' · ' + esc(c.phone) : ''}</span>`, csv: c => c.name, csvAdd: [{ h: 'Email', csv: c => /@/.test(c.email || '') ? c.email : '' }, { h: 'Phone', csv: c => /\d/.test(c.phone || '') ? c.phone : '' }] },
         { h: 'Topic', f: c => esc(c.topic) + (c.priority ? ' <span class="badge b-red no-dot">Priority</span>' : ''), csv: c => c.topic + (c.priority ? ' (Priority)' : '') },
         { h: 'Last message', f: c => `<span class="adm-sub" style="max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text)">${esc(last(c))}</span><span class="adm-sub">From ${c.page === "/" ? "the home page" : esc(c.page)}</span>`, csv: c => last(c) },
         { h: 'Started', f: c => `${esc(c.date)}<span class="adm-sub">${esc(c.started)}</span>`, csv: c => c.date + ' ' + c.started }, { h: 'Assigned', f: c => who(c.assignee), csv: c => c.assignee ? tm(c.assignee).n : '' },
