@@ -357,7 +357,7 @@
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
     <h2 style="font-size:20px;font-weight:900">Campaign options</h2>
     <div class="list mt-16">
-      <a class="li" href="../campaign-new/#step-6"><div class="li-ic"><i class="ph-duotone ph-pencil-simple"></i></div><div class="li-main"><b>Edit campaign</b><small>Change the brief, budget or dates</small></div></a>
+      <a class="li" href="../campaign-new/"><div class="li-ic"><i class="ph-duotone ph-pencil-simple"></i></div><div class="li-main"><b>Edit campaign</b><small>Change the brief, budget or dates</small></div></a>
       <button class="li" style="border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;width:100%" data-close data-toast="Campaign duplicated as a draft"><div class="li-ic"><i class="ph-duotone ph-copy"></i></div><div class="li-main"><b>Duplicate</b><small>Start a new draft from this one</small></div></button>
       <button class="li" style="border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;width:100%" data-close data-toast="Campaign paused. No new applications."><div class="li-ic"><i class="ph-duotone ph-pause-circle"></i></div><div class="li-main"><b>Pause</b><small>Stop new applications for now</small></div></button>
       <button class="li" style="border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;width:100%" data-close data-toast="Link copied to clipboard"><div class="li-ic"><i class="ph-duotone ph-share-network"></i></div><div class="li-main"><b>Share link</b><small>Invite people outside Social Tap</small></div></button>
@@ -371,7 +371,51 @@
 <script src="../../assets/direct-camps.js"></script>
 <script src="../../assets/dispute-lists.js"></script>
 <script src="../../assets/campaign-check.js"></script>
+<script src="../../assets/campaign-store.js"></script>
 <script>
+// Each campaign opens its own dashboard (screen 09); completed ones also show results (screen 10); drafts resume the wizard.
+// Campaigns made in the new Create Campaign flow are added to the top of this list.
+(function () {
+  const S = window.stCamp, list = document.querySelector('.cp-list');
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const BADGE = { live: ['b-green', 'Live'], private: ['b-blue', 'Private'], submitted: ['b-blue', 'Submitted'], completed: ['', 'Completed'], draft: ['', 'Draft'], paused: ['', 'Paused'] };
+  S.all().slice().reverse().forEach(r => {
+    if (!r.title && !r.text) return;
+    const st = r.status || 'draft', cat = st === 'private' || st === 'paused' ? 'live' : st, b = BADGE[st] || BADGE.draft;
+    const a = document.createElement('article');
+    a.className = 'card cp-row'; a.dataset.cat = cat; a.dataset.camp = r.id;
+    const pct = Math.round((r.reached || 0) / 8 * 100);
+    a.innerHTML = `<a class="thumb" href="#"><img src="../../../img/${st === 'draft' ? 'goal-local.jpg' : 'post12.jpg'}" alt=""></a>
+      <div class="cp-title"><h3><a href="#">${esc(r.title || 'Untitled campaign')}</a></h3><p>${esc(((r.strategy || {}).objective || {}).v || r.text || '')}</p>
+      <div class="meta"><span class="badge ${b[0]}">${b[1]}</span><span><i class="ph-bold ph-clock"></i>Saved ${new Date(r.updated || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></div></div>
+      <div class="cp-stats">${st === 'draft' ? `<div class="cp-prog"><small>Setup progress</small><b>Step ${r.at || 0} of 8</b><div class="bar thin"><span style="--w:${pct}%"></span></div></div>` : `<div><small>Applications</small><span class="num">0</span></div><div><small>Invited</small><span class="num">${(r.invited || []).length}</span></div><div><small>Spend</small><span class="num">£0</span></div>`}</div>
+      <div class="cp-acts"></div>`;
+    list.prepend(a);
+  });
+  let moreRow = null;
+  document.querySelectorAll('.cp-row').forEach(row => {
+    const name = row.querySelector('h3').textContent.trim(), id = row.dataset.camp || S.slug(name), cat = row.dataset.cat;
+    const known = row.dataset.camp || S.seeds[id];
+    const draft = cat === 'draft', dash = `../campaign/?c=${encodeURIComponent(id)}${known ? '' : '&t=' + encodeURIComponent(name)}`, wiz = `../campaign-new/?c=${encodeURIComponent(id)}`;
+    row.querySelectorAll('.thumb, h3 a').forEach(a => { a.href = draft ? wiz : dash; });
+    const n = row.querySelector('a.num'); if (n) n.href = dash + '#people';
+    const acts = row.querySelector('.cp-acts');
+    // keep what other scripts add here (dispute button, menu); only point the main button at the right screen
+    let main = acts.querySelector('a.btn');
+    if (!main) { main = document.createElement('a'); main.className = 'btn btn-sm ' + (draft ? 'btn-primary' : 'btn-ghost'); acts.prepend(main); }
+    main.href = draft ? wiz : dash;
+    main.innerHTML = draft ? 'Continue setup <i class="ph-bold ph-arrow-right"></i>' : 'Manage <i class="ph-bold ph-arrow-right"></i>';
+    if (cat === 'completed' && !acts.querySelector('[data-results]')) main.insertAdjacentHTML('beforebegin', `<a class="btn btn-sm btn-ghost" data-results href="../campaign-results/?c=${encodeURIComponent(id)}"><i class="ph-bold ph-chart-line-up"></i>Results</a>`);
+    let dots = acts.querySelector('.dots');
+    if (!dots) { dots = document.createElement('button'); dots.className = 'dots'; dots.innerHTML = '<i class="ph-bold ph-dots-three"></i>'; dots.setAttribute('data-open', 'm-more'); acts.appendChild(dots); }
+    dots.setAttribute('aria-label', 'More options for ' + name);
+    dots.addEventListener('click', () => { moreRow = { id, draft }; });
+  });
+  const edit = document.querySelector('#m-more a.li');
+  if (edit) edit.addEventListener('click', () => { if (moreRow) edit.href = `../campaign-new/?c=${encodeURIComponent(moreRow.id)}${moreRow.draft ? '' : '#step-7'}`; });
+  const saved = new URLSearchParams(location.search).get('saved');
+  if (saved && window.stToast) setTimeout(() => window.stToast('Saved. Continue setup from this list any time.'), 300);
+})();
 (function () {
   const list = document.querySelector('.cp-list');
   document.addEventListener('click', e => {

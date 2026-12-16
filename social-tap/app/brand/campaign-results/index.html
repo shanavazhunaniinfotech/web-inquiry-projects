@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Measure your impact · Brand dashboard · Social Tap</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../../../img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="../../assets/app.css" />
+  <link rel="stylesheet" href="../../assets/campaign.css" />
+</head>
+<body data-role="brand" data-page="campaign-results">
+<main class="content">
+  <div class="page-head">
+    <div>
+      <div class="crumbs"><a href="../campaigns/"><i class="ph-bold ph-arrow-left"></i>My campaigns</a><span>/</span><a id="ci-back" href="../campaign/">Campaign</a><span>/</span><span>Impact</span></div>
+      <span class="eyebrow">Measure your impact</span>
+      <h1 class="mt-8" id="ci-title">Campaign results</h1>
+      <p>Understand what was achieved and what to do next.</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" data-open="m-report"><i class="ph-bold ph-file-text"></i>View report</button>
+      <a class="btn btn-primary" id="ci-follow" href="../campaign-new/"><i class="ph-bold ph-copy"></i>Create follow-up campaign</a>
+    </div>
+  </div>
+
+  <div class="ci-sample" role="note"><i class="ph-duotone ph-info"></i><div><b>Sample data.</b> These figures show how results will look. They aren't real results. Each figure says where it comes from: <span class="ci-src att">Attributed</span> tracked to this campaign, <span class="ci-src cor">Correlation</span> happened at the same time but may have other causes, <span class="ci-src mis">Missing</span> not connected yet.</div></div>
+
+  <div class="ci-kpi mt-16" id="ci-kpi"></div>
+
+  <div class="grid g-side mt-16">
+    <div class="card">
+      <div class="card-head"><h3><i class="ph-duotone ph-users-three"></i>Results by person</h3><span class="badge no-dot cw-illus">Sample data</span></div>
+      <div class="tbl-wrap"><table class="tbl" aria-label="Results by person"><thead><tr><th>Person</th><th>Content</th><th>Reach</th><th>Engagement</th><th>Code uses</th><th>Cost</th><th>Cost per visit</th></tr></thead><tbody id="ci-people"></tbody></table></div>
+      <p class="xs muted mt-8">Reach is people who actually saw the content, reported by the platform. It isn't the same as follower count.</p>
+    </div>
+    <aside class="card" id="ci-next"></aside>
+  </div>
+</main>
+
+<div class="modal" id="m-report" role="dialog" aria-modal="true" aria-labelledby="m-report-t">
+  <div class="modal-box" style="width:min(620px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <div id="ci-report"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/app.js"></script>
+<script src="../../assets/campaign-store.js"></script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var S = window.stCamp, Q = new URLSearchParams(location.search);
+  var C = S.find(Q.get('c') || '') || S.seeds['summer-tasting-series'], id = C.id, title = C.title || 'Campaign';
+  document.title = title + ' · Measure your impact · Social Tap';
+  $('#ci-title').textContent = title;
+  $('#ci-back').textContent = title; $('#ci-back').href = '../campaign/?c=' + encodeURIComponent(id);
+  $('#ci-follow').href = '../campaign-new/?from=' + encodeURIComponent(id);
+  var SRC = { att: 'Attributed', cor: 'Correlation', mis: 'Missing' };
+  var src = function (k) { return '<span class="ci-src ' + k + '">' + SRC[k] + '</span>'; };
+  var row = function (l, v, k) { return '<div class="cn-kv"><span>' + l + '</span><b>' + v + (k ? ' ' + src(k) : '') + '</b></div>'; };
+  var KPI = [
+    ['wallet', 'Spend and delivery', '£250', 'of £500 indicative budget', [['Work orders completed', '4 of 5', 'att'], ['Content delivered on time', '9 of 10 pieces', 'att'], ['Still held, not released', '£40', 'att']]],
+    ['eye', 'Reach and impressions', '18,400', 'people reached', [['Impressions', '41,200', 'att'], ['Combined followers', '31,500 (not reach)', ''], ['Facebook reach for Amy L.', 'Not connected', 'mis']]],
+    ['heart', 'Engagement', '2,310', 'likes, comments, saves and shares', [['Engagement rate', '5.6% of reach', 'att'], ['Saves', '412', 'att'], ['Link clicks', '286', 'att']]],
+    ['storefront', 'Business outcomes', '64', 'visits using the campaign code', [['Weekday footfall', '+12% vs previous 4 weeks', 'cor'], ['New Instagram followers', '+190', 'cor'], ['Sales on the new menu', 'Till not connected', 'mis']]],
+    ['calculator', 'Efficiency', '£3.91', 'cost per tracked visit', [['Cost per 1,000 reached', '£13.59', 'att'], ['Cost per engagement', '£0.11', 'att'], ['Return on spend', 'Needs till data', 'mis']]],
+    ['sparkle', 'AI next steps', '3', 'recommendations', [['Best performer', 'Aisha K.\'s TikTok taste test', 'att'], ['Best format', 'Experience videos', 'att'], ['Biggest gap', 'Connect your till to measure sales', 'mis']]]
+  ];
+  $('#ci-kpi').innerHTML = KPI.map(function (k) { return '<div class="card"><h3><i class="ph-duotone ph-' + k[0] + '"></i>' + k[1] + '</h3><div class="ci-big">' + k[2] + '</div><p class="xs muted" style="margin:0 0 10px">' + k[3] + '</p>' + k[4].map(function (r) { return row(r[0], r[1], r[2]); }).join('') + '</div>'; }).join('');
+  var P = [['Aisha K.', 'TikTok + 3 Stories', '7,900', '6.8%', 31, 70], ['Sarah M.', 'Reel + 3 Stories', '5,200', '5.1%', 17, 60], ['Amy L.', 'Facebook post + Stories', 'Not connected', '—', 9, 40], ['James R.', '5 event Stories', '5,300', '4.2%', 7, 35], ['James T.', 'TikTok how-to', 'Not delivered yet', '—', 0, 45]];
+  $('#ci-people').innerHTML = P.map(function (p) { return '<tr><td><b>' + p[0] + '</b></td><td>' + p[1] + '</td><td>' + (/\d/.test(p[2]) ? p[2] : '<span class="ci-src mis">' + p[2] + '</span>') + '</td><td>' + p[3] + '</td><td>' + p[4] + '</td><td>£' + p[5] + '</td><td>' + (p[4] ? '£' + (p[5] / p[4]).toFixed(2) : '—') + '</td></tr>'; }).join('');
+  $('#ci-next').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-sparkle"></i>AI next steps</h3></div><ol class="small" style="padding-left:18px;margin:0;display:grid;gap:10px">'
+    + '<li><b>Do more experience videos.</b> They brought 48 of the 64 tracked visits.</li>'
+    + '<li><b>Work with Aisha K. again.</b> Lowest cost per visit (£2.26). Consider a monthly ambassador arrangement.</li>'
+    + '<li><b>Connect your till.</b> Without it we can\'t tell whether the 12% rise in footfall came from this campaign.</li></ol>'
+    + '<p class="xs muted mt-12">These are suggestions based on sample data, not guarantees.</p><a class="btn btn-primary btn-block mt-12" href="../campaign-new/?from=' + encodeURIComponent(id) + '">Create follow-up campaign</a>';
+  $('#ci-report').innerHTML = '<h2 id="m-report-t" style="font-size:22px;font-weight:900">Campaign report · ' + esc(title) + '</h2><p class="xs muted">Sample data</p>'
+    + KPI.slice(0, 5).map(function (k) { return '<h3 class="cn-sec mt-12">' + k[1] + '</h3>' + row(k[3].charAt(0).toUpperCase() + k[3].slice(1), k[2], '') + k[4].map(function (r) { return row(r[0], r[1], r[2]); }).join(''); }).join('')
+    + '<p class="xs muted mt-12">Attributed results are tracked to this campaign. Correlations happened at the same time but may have other causes. Followers are never counted as reach.</p>'
+    + '<div class="row-between mt-16"><button class="btn btn-ghost" data-close>Close</button><button class="btn btn-primary" data-toast="Report downloaded (prototype)">Download PDF</button></div>';
+})();
+</script>
+</body>
+</html>

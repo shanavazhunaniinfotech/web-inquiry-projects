@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My campaign · Brand dashboard · Social Tap</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="../../../img/logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/duotone/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="../../assets/app.css" />
+  <link rel="stylesheet" href="../../assets/campaign.css" />
+</head>
+<body data-role="brand" data-page="campaign">
+<main class="content">
+  <div class="page-head">
+    <div>
+      <div class="crumbs"><a href="../campaigns/"><i class="ph-bold ph-arrow-left"></i>My campaigns</a><span>/</span><span id="cd-crumb">Campaign</span></div>
+      <span class="eyebrow">My campaign dashboard</span>
+      <h1 class="mt-8" id="cd-title">Campaign</h1>
+      <p>Manage the relationship from application to delivery.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost" id="cd-impact" href="../campaign-results/"><i class="ph-bold ph-chart-line-up"></i>Measure your impact</a>
+      <button class="btn btn-primary" data-open="m-manage"><i class="ph-bold ph-sliders-horizontal"></i>Manage campaign</button>
+    </div>
+  </div>
+
+  <div id="cd-new"></div>
+  <section class="card cd-hero" id="cd-hero"></section>
+  <section class="ai mt-16" id="cd-ai"></section>
+
+  <div class="tabs cd-tabs mt-16" role="tablist" aria-label="Campaign sections" id="cd-tabs">
+    <button class="tab is-active" role="tab" data-cd="overview" aria-selected="true">Overview</button>
+    <button class="tab" role="tab" data-cd="people" aria-selected="false">People and messages <span class="n" id="n-people"></span></button>
+    <button class="tab" role="tab" data-cd="orders" aria-selected="false">Work orders <span class="n" id="n-orders"></span></button>
+    <button class="tab" role="tab" data-cd="logistics" aria-selected="false">Logistics</button>
+    <button class="tab" role="tab" data-cd="content" aria-selected="false">Content workflow</button>
+    <button class="tab" role="tab" data-cd="library" aria-selected="false">Content library</button>
+    <button class="tab" role="tab" data-cd="payments" aria-selected="false">Payments</button>
+  </div>
+
+  <section class="cd-pane mt-16" data-pane="overview" role="tabpanel" aria-label="Overview">
+    <div class="row-between"><h2 class="cn-sec" style="margin:0">Overview</h2><span class="badge no-dot cw-illus" id="cd-illus">Illustrative</span></div>
+    <div class="cd-counts mt-12" id="cd-counts"></div>
+    <div class="grid g-2 mt-16">
+      <div class="card"><div class="card-head"><h3><i class="ph-duotone ph-warning"></i>Deadlines and missing deliverables</h3></div><div id="cd-flags"></div></div>
+      <div class="card"><div class="card-head"><h3><i class="ph-duotone ph-clock-counter-clockwise"></i>Activity and approvals</h3><span class="xs muted">Audit trail</span></div><div class="list cd-audit" id="cd-audit" data-paginate="5" data-noun="events" data-pg-compact></div></div>
+    </div>
+  </section>
+
+  <section class="cd-pane" data-pane="people" role="tabpanel" aria-label="People and messages" hidden>
+    <div class="toolbar">
+      <label class="search"><i class="ph-bold ph-magnifying-glass"></i><input id="cd-pq" type="search" placeholder="Search people" aria-label="Search people"></label>
+      <select class="select" id="cd-pf" aria-label="Filter by status"><option value="">All statuses</option><option>Applied</option><option>Invited</option><option>Shortlisted</option><option>Negotiating</option><option>Agreed</option></select>
+    </div>
+    <div class="card mt-12"><div class="list" id="cd-people" data-paginate="6" data-noun="people" data-pg-search="#cd-pq"></div></div>
+  </section>
+
+  <section class="cd-pane" data-pane="orders" role="tabpanel" aria-label="Work orders" hidden>
+    <div class="row-between wrap" style="gap:10px"><p class="muted small" style="margin:0">Agreed deliverables, costs, rights, dates and revisions. Work only starts when both of you accept.</p><button class="btn btn-soft" data-wo-new><i class="ph-bold ph-sparkle"></i>Draft a work order with AI</button></div>
+    <div class="card mt-12 tbl-wrap"><table class="tbl" aria-label="Work orders"><thead><tr><th>Person</th><th>Deliverables</th><th>Cost</th><th>Rights</th><th>Dates</th><th>Revisions</th><th>Status</th></tr></thead><tbody id="cd-orders"></tbody></table></div>
+  </section>
+
+  <section class="cd-pane" data-pane="logistics" role="tabpanel" aria-label="Logistics" hidden>
+    <div class="card"><div class="card-head"><h3><i class="ph-duotone ph-truck"></i>Product delivery, collection or visits</h3></div><div class="list" id="cd-log" data-paginate="6" data-noun="arrangements" data-pg-compact></div></div>
+  </section>
+
+  <section class="cd-pane" data-pane="content" role="tabpanel" aria-label="Content workflow" hidden>
+    <div class="cd-pipe" id="cd-pipe"></div>
+    <div class="card mt-16"><div class="card-head"><h3><i class="ph-duotone ph-film-strip"></i>Submissions</h3><span class="xs muted">Review opens the collaboration</span></div><div class="list" id="cd-subs" data-paginate="5" data-noun="submissions" data-pg-compact></div></div>
+  </section>
+
+  <section class="cd-pane" data-pane="library" role="tabpanel" aria-label="Content library" hidden>
+    <div class="row-between"><p class="muted small" style="margin:0">Approved assets with usage rights and expiry.</p><a class="link" href="../library/">Open the content library <i class="ph-bold ph-arrow-right"></i></a></div>
+    <div class="cd-lib mt-12" id="cd-lib"></div>
+  </section>
+
+  <section class="cd-pane" data-pane="payments" role="tabpanel" aria-label="Payments" hidden>
+    <div class="grid g-side">
+      <div class="card" id="cd-pay"></div>
+      <aside class="stack" style="gap:16px">
+        <div class="note cw-nocommit"><i class="ph-duotone ph-shield-check"></i><div><b class="strong">Protected funds.</b> Money is held by our payment provider from when a work order is accepted, and only released when you approve the content. Every approval, release and dispute step is recorded.</div></div>
+        <a class="btn btn-ghost btn-block" href="../payments/"><i class="ph-bold ph-credit-card"></i>All payments and invoices</a>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="m-manage" role="dialog" aria-modal="true" aria-labelledby="m-manage-t">
+  <div class="modal-box" style="width:min(460px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 id="m-manage-t" style="font-size:22px;font-weight:900">Manage campaign</h2>
+    <div class="list mt-12" id="cd-manage"></div>
+  </div>
+</div>
+<div class="modal" id="m-person" role="dialog" aria-modal="true" aria-labelledby="m-cdp-t">
+  <div class="modal-box" style="width:min(520px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <div id="cd-px"></div>
+  </div>
+</div>
+<div class="modal" id="m-wo" role="dialog" aria-modal="true" aria-labelledby="m-wo-t">
+  <div class="modal-box" style="width:min(560px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <div id="cd-wo"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/app.js"></script>
+<script src="../../assets/campaign-store.js"></script>
+<script src="../../assets/campaign-dash.js"></script>
+</body>
+</html>

@@ -13,467 +13,259 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/bold/style.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
   <link rel="stylesheet" href="../../assets/app.css" />
-  <style>
-    .cn-top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 14px 18px; }
-    .cn-top .flow-prog { flex: 1 1 260px; }
-    .cn-flow { padding: 0; max-width: none; margin: 0; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; }
-    .cn-flow .steps { top: 90px; }
-    .cn-flow .steps a:not(.is-on):hover { background: var(--pink-50); color: var(--ink); }
-    .cn-flow .step-head h1 { font-size: clamp(24px, 2.6vw, 32px); }
-    .cn-flow .step-head p { font-size: 15px; }
-    .cn-sec { font-family: var(--f-display); font-weight: 800; font-size: 16px; color: var(--ink); margin: 0 0 10px; }
-    .cn-sec + .hint { margin: -6px 0 12px; font-size: 13px; color: var(--muted); }
-    .cn-block + .cn-block { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
-    .cn-goal { padding: 0; overflow: hidden; gap: 0; }
-    .cn-goal img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
-    .cn-goal > div { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; }
-    .cn-goal::after { top: 12px; right: 12px; }
-    .cn-ai { align-items: flex-start; }
-    .cn-ai .ai-ask { flex-basis: 100%; }
-    .cn-done { display: none; flex-basis: 100%; position: relative; z-index: 1; background: #fff; border-radius: 14px; padding: 12px 14px; font-size: 14px; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .cn-done.is-on { display: flex; }
-    .cn-done i { color: var(--green); font-size: 20px; }
-    .cn-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 90px; align-self: start; }
-    .cn-kv { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 8px 0; border-top: 1px solid var(--line); }
-    .cn-kv:first-of-type { border-top: 0; }
-    .cn-kv span { color: var(--muted); }
-    .cn-kv b { color: var(--ink); text-align: right; }
-    .cn-big { font-family: var(--f-display); font-size: 34px; font-weight: 900; color: var(--ink); line-height: 1.1; }
-    .cn-pre { position: relative; }
-    .cn-pre > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--ink); }
-    .cn-pre .input { padding-left: 30px; }
-    .cn-range { width: 100%; accent-color: var(--pink); }
-    .cn-deliv { display: flex; flex-direction: column; gap: 10px; }
-    .cn-d { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: #fff; flex-wrap: wrap; }
-    .cn-qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex: none; }
-    .cn-qty button { width: 34px; height: 38px; border: 0; background: #FBF9FB; font-size: 15px; }
-    .cn-qty output { width: 34px; text-align: center; font-weight: 700; color: var(--ink); }
-    .cn-d .select { flex: 1 1 200px; height: 40px; }
-    .cn-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 26px; border: 1.5px dashed #DCCFD8; border-radius: 16px; background: #FCFAFC; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
-    .cn-drop:hover { border-color: var(--pink); background: var(--pink-50); }
-    .cn-drop i { font-size: 30px; color: var(--pink); }
-    .cn-drop input { display: none; }
-    .cn-sum .card-head { margin-bottom: 10px; }
-    .cn-sum .card-head h3 { font-size: 16px; }
-    .cn-reach { background: var(--ink); color: #fff; border-color: var(--ink); }
-    .cn-reach .cn-big { color: #fff; }
-    .cn-reach .muted { color: rgba(255,255,255,.7); }
-    .cn-reach .cn-kv { border-color: rgba(255,255,255,.12); }
-    .cn-reach .cn-kv span { color: rgba(255,255,255,.7); }
-    .cn-reach .cn-kv b { color: #fff; }
-    @media (max-width: 1100px) {
-      .cn-flow { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-      .cn-side { position: static; }
-    }
-    @media (max-width: 680px) {
-      .cn-top { padding: 12px 14px; }
-      .cn-top .btn { flex: 1; }
-      .cn-flow .step-foot .btn { flex: 1; }
-      .cn-opts .opt { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; row-gap: 2px; padding: 14px 44px 14px 14px; }
-      .cn-opts .opt > i { grid-row: span 2; font-size: 24px; align-self: center; }
-      .cn-goal img { aspect-ratio: 4/3; }
-      .cn-goal > div { padding: 10px 12px 12px; }
-      .cn-goal b { font-size: 14px; }
-      .cn-goal span { display: none; }
-      .cn-goal::after { width: 18px; height: 18px; top: 8px; right: 8px; }
-    }
-      .cn-who .opt span { display: block; }
-    .cn-who-note { margin-top: 10px; }
-  </style>
+  <link rel="stylesheet" href="../../assets/campaign.css" />
 </head>
 <body data-role="brand" data-page="campaign-new">
 <main class="content">
 
   <div class="page-head">
     <div>
-      <div class="crumbs"><a href="../campaigns/"><i class="ph-bold ph-arrow-left"></i>My campaigns</a><span>/</span><span>New campaign</span></div>
+      <div class="crumbs"><a href="../campaigns/"><i class="ph-bold ph-arrow-left"></i>My campaigns</a><span>/</span><span id="cw-crumb">New campaign</span></div>
       <h1>Create a <span class="pk">campaign</span></h1>
-      <p>Six short steps. Our AI can fill most of it in for you.</p>
-    </div>
-    <div class="actions">
-      <a class="btn btn-ghost" href="../campaigns/"><i class="ph-bold ph-floppy-disk"></i>Save as draft</a>
+      <p>AI Campaign Studio. No marketing, technical or creative knowledge needed.</p>
     </div>
   </div>
 
   <div class="card cn-top">
-    <div class="flow-prog"><small data-step-label>Step 1 of 6</small><div class="bar"><span></span></div></div>
-    <span class="saved"><i class="ph-bold ph-check-circle"></i>Autosaved</span>
+    <div class="flow-prog"><small id="cw-label">Getting started</small><div class="bar"><span id="cw-bar"></span></div></div>
+    <span class="saved" id="cw-saved" aria-live="polite"><i class="ph-bold ph-check-circle"></i>Autosaved</span>
+    <button type="button" class="btn btn-ghost" id="cw-exit"><i class="ph-bold ph-floppy-disk"></i>Save &amp; exit</button>
   </div>
 
-  <div class="flow cn-flow" data-flow="Step">
-    <nav class="steps" aria-label="Campaign steps">
-      <a data-goto="1" href="#step-1"><span class="n">1</span><span class="t">Goal</span></a>
-      <a data-goto="2" href="#step-2"><span class="n">2</span><span class="t">Details</span></a>
-      <a data-goto="3" href="#step-3"><span class="n">3</span><span class="t">Audience</span></a>
-      <a data-goto="4" href="#step-4"><span class="n">4</span><span class="t">Budget</span></a>
-      <a data-goto="5" href="#step-5"><span class="n">5</span><span class="t">Brief &amp; content</span></a>
-      <a data-goto="6" href="#step-6"><span class="n">6</span><span class="t">Review &amp; launch</span></a>
+  <div class="flow cn-flow">
+    <nav class="steps" aria-label="Campaign steps" id="cw-steps">
+      <a href="#step-0" data-s="0"><span class="n">0</span><span class="t">How to begin</span></a>
+      <a href="#step-1" data-s="1"><span class="n">1</span><span class="t">Your goals</span></a>
+      <a href="#step-2" data-s="2"><span class="n">2</span><span class="t">AI strategy</span></a>
+      <a href="#step-3" data-s="3"><span class="n">3</span><span class="t">How people help</span></a>
+      <a href="#step-4" data-s="4"><span class="n">4</span><span class="t">Content</span></a>
+      <a href="#step-5" data-s="5"><span class="n">5</span><span class="t">Your people</span></a>
+      <a href="#step-6" data-s="6"><span class="n">6</span><span class="t">Budget</span></a>
+      <a href="#step-7" data-s="7"><span class="n">7</span><span class="t">Creative brief</span></a>
+      <a href="#step-8" data-s="8"><span class="n">8</span><span class="t">Ready</span></a>
     </nav>
 
     <div>
-    <!-- ============ STEP 1: GOAL ============ -->
-    <section class="step-pane" data-step="1">
-      <div class="step-head"><h1>What's your <span class="pk">goal?</span></h1><p>Pick one, or describe it in a line and let AI build the whole campaign.</p></div>
-
-      <div class="ai cn-ai">
-        <div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div>
-        <div class="ai-txt"><h2><span class="ai-tag">AI</span>Create with AI</h2><p>Describe your campaign in one line. We'll pick the goal, write the details, choose the audience, suggest a budget and draft the brief.</p></div>
-        <form class="ai-ask">
-          <input id="cn-ai-in" type="text" value="" placeholder="e.g. Get 200 locals to try our winter menu in December, budget around £500" aria-label="Describe your campaign">
-          <button type="button" class="btn btn-primary btn-lg" data-ai-fill><i class="ph-bold ph-sparkle"></i>Create with AI</button>
-        </form>
-        <div class="cn-done" id="cn-done"><i class="ph-fill ph-check-circle"></i><span><b>Done.</b> We've filled in steps 2 to 5. Check each one, or jump straight to the review.</span><button class="btn btn-sm btn-dark" data-goto="6">Review campaign <i class="ph-bold ph-arrow-right"></i></button></div>
+    <!-- ============ 00 · CHOOSE HOW TO BEGIN ============ -->
+    <section class="step-pane" data-s="0">
+      <div class="step-head"><span class="label-tag pink">Screen 00 · Choose how to begin</span><h1>Let's create something <span class="pk">great.</span></h1><p>Pick how you'd like to start. All three routes build the same campaign, so you can switch later.</p></div>
+      <div class="cw-brand card card-soft" id="cw-brand"></div>
+      <div class="grid g-3 cw-routes mt-16" data-single id="cw-route">
+        <div class="opt" data-route="ai" tabindex="0" role="button"><i class="ph-duotone ph-sparkle"></i><b>Create with AI</b><span>Tell us what you want to achieve. AI builds a strategy and campaign brief.</span><em class="badge b-pink no-dot">Recommended</em></div>
+        <div class="opt" data-route="manual" tabindex="0" role="button"><i class="ph-duotone ph-pencil-simple-line"></i><b>Create my own campaign</b><span>Choose your own audience, formats, deliverables and requirements.</span></div>
+        <div class="opt" data-route="people" tabindex="0" role="button"><i class="ph-duotone ph-users-three"></i><b>Find people first</b><span>Discover community members, discuss ideas and turn the agreed conversation into a campaign.</span></div>
       </div>
+      <p class="cw-err" id="cw-err-0" role="alert"></p>
+      <div class="step-foot">
+        <a class="btn btn-ghost" href="../campaigns/"><i class="ph-bold ph-x"></i>Cancel</a>
+        <button class="btn btn-primary btn-lg" data-cw-next="0">Get started <i class="ph-bold ph-arrow-right"></i></button>
+      </div>
+    </section>
 
+    <!-- ============ 01 · GOALS ============ -->
+    <section class="step-pane" data-s="1">
+      <div class="step-head"><span class="label-tag pink">Screen 01 · Your goals</span><h1>What would you love to <span class="pk">achieve?</span></h1><p>You don't need to be a marketing expert. Tell us your goals.</p></div>
+      <div class="card">
+        <label class="cn-sec" for="cw-text">In your own words</label>
+        <textarea id="cw-text" class="textarea" rows="3" placeholder="Example: I want more people in Manchester to visit my restaurant during the week. We have a new menu and around £500."></textarea>
+        <div class="row wrap mt-8" style="gap:8px"><button type="button" class="btn btn-sm btn-soft" id="cw-example"><i class="ph-bold ph-lightbulb"></i>Use the example</button><small class="muted" id="cw-known"></small></div>
+        <div class="cn-block">
+          <p class="cn-sec">Or pick your goals</p><p class="hint">Choose as many as you like.</p>
+          <div class="grid g-3 keep-2 cw-goals" id="cw-goals"></div>
+        </div>
+        <div class="cn-block">
+          <p class="cn-sec">Additional information <span class="muted small">(optional)</span></p><p class="hint">Links, product pages, campaign assets or relevant details.</p>
+          <div class="field"><label for="cw-links">Links or product pages</label><input id="cw-links" class="input" placeholder="e.g. grindandco.co.uk/winter-menu"></div>
+          <label class="cn-drop mt-12"><input type="file" multiple id="cw-upload"><i class="ph-duotone ph-cloud-arrow-up"></i><b class="strong">Add campaign assets</b><small class="muted">Menus, photos, logos or videos · JPG, PNG, PDF or MP4</small></label>
+          <div class="list mt-12" id="cw-assets"></div>
+        </div>
+        <div class="cw-ask" id="cw-ask" hidden>
+          <div class="row"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><b>One quick question before we build it</b></div>
+          <p class="small mt-8" id="cw-ask-q"></p>
+          <div class="chips mt-8" id="cw-ask-a" data-single></div>
+        </div>
+      </div>
+      <p class="cw-err" id="cw-err-1" role="alert"></p>
+      <div class="step-foot">
+        <button class="btn btn-ghost" data-cw-back><i class="ph-bold ph-arrow-left"></i>Back</button>
+        <div class="row wrap" style="gap:10px;justify-content:flex-end">
+          <button class="btn btn-ghost" data-cw-manual hidden>Skip AI, I'll fill it in</button>
+          <button class="btn btn-primary btn-lg" data-cw-next="1" id="cw-go-1"><i class="ph-bold ph-sparkle"></i>Create my campaign with AI</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 · AI STRATEGY ============ -->
+    <section class="step-pane" data-s="2">
+      <div class="step-head"><span class="label-tag pink">Screen 02 · AI campaign strategy</span><h1>Your AI campaign <span class="pk">strategy</span></h1><p>Review and personalise the recommended strategy. Nothing is final until you approve it.</p></div>
+      <div class="note cw-note" id="cw-strat-note"></div>
+      <div class="grid g-2 cw-cards mt-16" id="cw-strategy"></div>
+      <div class="step-foot">
+        <button class="btn btn-ghost" data-cw-back><i class="ph-bold ph-arrow-left"></i>Back</button>
+        <button class="btn btn-primary btn-lg" data-cw-next="2">I'm happy with this strategy <i class="ph-bold ph-arrow-right"></i></button>
+      </div>
+      <p class="cw-err" id="cw-err-2" role="alert"></p>
+    </section>
+
+    <!-- ============ 03 · HOW PEOPLE HELP ============ -->
+    <section class="step-pane" data-s="3">
+      <div class="step-head"><span class="label-tag pink">Screen 03 · How people help</span><h1>How would you like <span class="pk">people to help?</span></h1><p>Choose one or more ways the community can support your campaign.</p></div>
+      <div class="note cw-note" id="cw-help-ai"></div>
+      <div class="grid g-3 keep-2 cw-help mt-16" id="cw-help"></div>
       <div class="card mt-16">
-        <p class="cn-sec">Or choose a goal</p>
-        <div class="grid g-3 keep-2" data-single>
-          <div class="opt cn-goal is-on" data-goal="Get more people through the door"><img src="../../../img/goal-local.jpg" alt=""><div><b>Get more footfall</b><span>Bring local people into your café or shop.</span></div></div>
-          <div class="opt cn-goal" data-goal="Launch something new"><img src="../../../img/goal-launch.jpg" alt=""><div><b>Launch something new</b><span>A new menu, product or service.</span></div></div>
-          <div class="opt cn-goal" data-goal="Build awareness"><img src="../../../img/goal-aware.jpg" alt=""><div><b>Build awareness</b><span>Get your name known in the area.</span></div></div>
-          <div class="opt cn-goal" data-goal="Promote an event"><img src="../../../img/goal-event.jpg" alt=""><div><b>Promote an event</b><span>Fill a launch night, tasting or workshop.</span></div></div>
-          <div class="opt cn-goal" data-goal="Get content"><img src="../../../img/goal-content.jpg" alt=""><div><b>Get content</b><span>Real photos and videos you can reuse.</span></div></div>
-          <div class="opt cn-goal" data-goal="Drive sales"><img src="../../../img/goal-sales.jpg" alt=""><div><b>Drive sales</b><span>Online orders, bookings or discount codes.</span></div></div>
+        <p class="cn-sec">Do people need to post on their own social accounts?</p>
+        <div class="chips" data-single id="cw-posting">
+          <button type="button" class="chip" data-toggle data-post="yes">Yes, posting is required</button>
+          <button type="button" class="chip" data-toggle data-post="no">No, content for us to use</button>
+          <button type="button" class="chip" data-toggle data-post="both">Some of each</button>
         </div>
+        <p class="hint mt-8" id="cw-posting-why"></p>
       </div>
-
+      <div class="note mt-16 cw-honest"><i class="ph-duotone ph-scales"></i><div><b class="strong">Honest by design.</b> We never require positive reviews or misleading endorsements. People share honest experiences, and paid posts are always labelled as ads.</div></div>
+      <p class="cw-err" id="cw-err-3" role="alert"></p>
       <div class="step-foot">
-        <button class="btn btn-ghost" data-prev data-prev-href="../campaigns/"><i class="ph-bold ph-x"></i>Cancel</button>
-        <button class="btn btn-primary" data-next>Continue to details <i class="ph-bold ph-arrow-right"></i></button>
+        <button class="btn btn-ghost" data-cw-back><i class="ph-bold ph-arrow-left"></i>Back</button>
+        <button class="btn btn-primary btn-lg" data-cw-next="3">Continue <i class="ph-bold ph-arrow-right"></i></button>
       </div>
     </section>
 
-    <!-- ============ STEP 2: DETAILS ============ -->
-    <section class="step-pane" data-step="2">
-      <div class="step-head"><h1>Campaign <span class="pk">details</span></h1><p>The basics people see first when they find your campaign.</p></div>
-      <div class="grid g-side">
-        <div class="card">
-          <div class="cn-block">
-            <div class="grid g-2" style="gap:16px">
-              <div class="field span-2"><label for="cn-name">Campaign name</label><input id="cn-name" class="input" placeholder="e.g. Winter Warmers Week"><span class="hint">Short and clear. People see this in their opportunities feed.</span></div>
-              <div class="field span-2"><label for="cn-desc">Description</label><textarea id="cn-desc" class="textarea" placeholder="What's the campaign about and why should people get involved?"></textarea></div>
-              <div class="field"><label for="cn-start">Start date</label><input id="cn-start" class="input" type="date" value="2027-01-05"></div>
-              <div class="field"><label for="cn-end">End date</label><input id="cn-end" class="input" type="date" value="2027-01-31"></div>
-              <div class="field span-2"><label for="cn-loc">Location</label><div class="input-ic"><i class="ph-duotone ph-map-pin"></i><input id="cn-loc" class="input" value="Grind &amp; Co., Northern Quarter, Manchester"></div></div>
-            </div>
-          </div>
-          <div class="cn-block">
-            <p class="cn-sec">Platforms</p><p class="hint">Where should people post?</p>
-            <div class="chips">
-              <button class="chip is-on" data-toggle><i class="ph-fill ph-instagram-logo c-ig"></i>Instagram</button>
-              <button class="chip is-on" data-toggle><i class="ph-fill ph-tiktok-logo"></i>TikTok</button>
-              <button class="chip" data-toggle><i class="ph-fill ph-youtube-logo c-yt"></i>YouTube</button>
-              <button class="chip" data-toggle><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</button>
-              <button class="chip" data-toggle><i class="ph-fill ph-linkedin-logo c-li"></i>LinkedIn</button>
-            </div>
-          </div>
-          <div class="cn-block">
-            <p class="cn-sec">Content types</p><p class="hint">Pick everything you're happy to receive.</p>
-            <div class="chips">
-              <button class="chip is-on" data-toggle><i class="ph-bold ph-film-strip"></i>Reels / short video</button>
-              <button class="chip is-on" data-toggle><i class="ph-bold ph-circles-three"></i>Stories</button>
-              <button class="chip" data-toggle><i class="ph-bold ph-image"></i>Photo posts</button>
-              <button class="chip" data-toggle><i class="ph-bold ph-star"></i>Reviews</button>
-              <button class="chip" data-toggle><i class="ph-bold ph-broadcast"></i>Live</button>
-              <button class="chip" data-toggle><i class="ph-bold ph-video-camera"></i>Content for your ads</button>
-            </div>
-          </div>
-        </div>
-        <aside class="cn-side">
-          <div class="card card-soft"><div class="card-head"><h3><i class="ph-duotone ph-lightbulb"></i>Tips</h3></div>
-            <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:8px"><li>Campaigns of 2 to 4 weeks get the most applications.</li><li>Mention what people get: free coffee, a fee or both.</li><li>Instagram Reels and TikTok reach the most locals.</li></ul></div>
-        </aside>
+    <!-- ============ 04 · CONTENT ============ -->
+    <section class="step-pane" data-s="4">
+      <div class="step-head"><span class="label-tag pink">Screen 04 · Bring it to life</span><h1>Bring your campaign <span class="pk">to life</span></h1><p>Explore formats with examples, or let AI recommend something.</p></div>
+      <div class="grid g-3 keep-2 cw-formats" id="cw-formats"></div>
+      <div class="card mt-16" id="cw-plan-card">
+        <div class="card-head"><h3><i class="ph-duotone ph-clipboard-text"></i>Your content plan</h3><span class="badge b-pink no-dot" id="cw-plan-tag">AI suggestion · editable</span></div>
+        <div class="cw-plan" id="cw-plan"></div>
       </div>
+      <p class="cw-err" id="cw-err-4" role="alert"></p>
       <div class="step-foot">
-        <button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button>
-        <button class="btn btn-primary" data-next>Continue to audience <i class="ph-bold ph-arrow-right"></i></button>
+        <button class="btn btn-ghost" data-cw-back><i class="ph-bold ph-arrow-left"></i>Back</button>
+        <button class="btn btn-primary btn-lg" data-cw-next="4">Confirm content choices <i class="ph-bold ph-arrow-right"></i></button>
       </div>
     </section>
 
-    <!-- ============ STEP 3: AUDIENCE ============ -->
-    <section class="step-pane" data-step="3">
-      <div class="step-head"><h1>Who do you want to <span class="pk">reach?</span></h1><p>We'll match you with people whose followers fit.</p></div>
-      <div class="grid g-side">
-        <div class="card">
-          <div class="cn-block">
-            <p class="cn-sec">Who can apply?</p>
-            <div class="grid g-2 cn-opts cn-who" id="cn-who" data-single style="gap:12px">
-              <div class="opt is-on" data-who="invite"><i class="ph-duotone ph-envelope-simple"></i><b>Invite creators</b><span>You choose who to invite. Only they can apply.</span></div>
-              <div class="opt" data-who="broadcast"><i class="ph-duotone ph-broadcast"></i><b>Broadcast to everyone</b><span>Anyone can apply. It shows in every creator's Opportunities as "Open to all".</span></div>
-            </div>
-          </div>
-          <div class="cn-block">
-            <p class="cn-sec">Reach</p>
-            <div class="grid g-3 cn-opts" data-single style="gap:12px">
-              <div class="opt is-on"><i class="ph-duotone ph-storefront"></i><b>Local area</b><span>People near your business</span></div>
-              <div class="opt"><i class="ph-duotone ph-map-trifold"></i><b>Region</b><span>Across the North West</span></div>
-              <div class="opt"><i class="ph-duotone ph-globe-hemisphere-west"></i><b>Nationwide</b><span>Anywhere in the UK</span></div>
-            </div>
-          </div>
-          <div class="cn-block">
-            <div class="grid g-2" style="gap:16px">
-              <div class="field"><label for="cn-aloc">Centre on</label><div class="input-ic"><i class="ph-duotone ph-map-pin"></i><input id="cn-aloc" class="input" value="Manchester M4"></div></div>
-              <div class="field"><label for="cn-radius">Radius: <span class="pk" id="cn-rv">5 miles</span></label><input id="cn-radius" class="cn-range" type="range" min="1" max="30" value="5" style="height:48px"></div>
-            </div>
-          </div>
-          <div class="cn-block">
-            <p class="cn-sec">Interests</p>
-            <div class="chips">
-              <button class="chip is-on" data-toggle>Food &amp; drink</button><button class="chip is-on" data-toggle>Coffee</button><button class="chip" data-toggle>Brunch</button><button class="chip is-on" data-toggle>Lifestyle</button><button class="chip" data-toggle>Family</button><button class="chip" data-toggle>Students</button><button class="chip" data-toggle>Wellbeing</button><button class="chip" data-toggle>Local events</button><button class="chip" data-toggle>Working from cafés</button>
-            </div>
-          </div>
-          <div class="cn-block">
-            <p class="cn-sec">Types of people</p><p class="hint">Mix them for the best results.</p>
-            <div class="grid g-3 cn-opts" style="gap:12px">
-              <div class="opt is-on"><i class="ph-duotone ph-user"></i><b>Everyday people</b><span>Customers and locals with real friends networks</span></div>
-              <div class="opt is-on"><i class="ph-duotone ph-camera"></i><b>Creators</b><span>Make great photos and video</span></div>
-              <div class="opt"><i class="ph-duotone ph-star"></i><b>Influencers</b><span>Big, established audiences</span></div>
-            </div>
-          </div>
-          <div class="cn-block">
-            <p class="cn-sec">Audience size</p>
-            <div class="chips" data-single>
-              <button class="chip" data-toggle>Any</button><button class="chip is-on" data-toggle>Under 5k</button><button class="chip" data-toggle>5k – 25k</button><button class="chip" data-toggle>25k – 100k</button><button class="chip" data-toggle>100k+</button>
-            </div>
-          </div>
-        </div>
+    <!-- ============ 05 · FIND YOUR PEOPLE ============ -->
+    <section class="step-pane" data-s="5">
+      <div class="step-head"><span class="label-tag pink">Screen 05 · Find your people</span><h1>Find your <span class="pk">people</span></h1><p>Prioritise relevance, not simply follower count.</p></div>
+      <div class="grid g-side cw-ppl">
+        <div class="card" id="cw-filters"></div>
         <aside class="cn-side">
           <div class="card">
-            <small class="muted">Estimated matches</small>
-            <div class="cn-big">214 <span class="pk" style="font-size:18px">people</span></div>
-            <div class="hbars mt-16">
-              <div class="hbar"><span>Everyday</span><div class="bar"><span style="--w:62%"></span></div><b>133</b></div>
-              <div class="hbar"><span>Creators</span><div class="bar"><span style="--w:38%"></span></div><b>81</b></div>
-            </div>
-            <a class="link mt-16" href="../people/">Preview people <i class="ph-bold ph-arrow-right"></i></a>
+            <div class="card-head"><h3><i class="ph-duotone ph-sparkle"></i>Best matches</h3><span class="badge no-dot" id="cw-mcount"></span></div>
+            <div class="list cw-matches" id="cw-matches" data-paginate="3" data-noun="matches" data-pg-compact></div>
+            <div class="note mt-12"><i class="ph-duotone ph-info"></i><div><b class="strong">Follower count isn't reach.</b> We match on relevance and verified data. Followers show audience size only; reach is measured after people post.</div></div>
           </div>
         </aside>
       </div>
       <div class="step-foot">
-        <button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button>
-        <button class="btn btn-primary" data-next>Continue to budget <i class="ph-bold ph-arrow-right"></i></button>
+        <button class="btn btn-ghost" data-cw-back><i class="ph-bold ph-arrow-left"></i>Back</button>
+        <button class="btn btn-primary btn-lg" data-cw-next="5">Confirm audience and matching preferences <i class="ph-bold ph-arrow-right"></i></button>
       </div>
     </section>
 
-    <!-- ============ STEP 4: BUDGET ============ -->
-    <section class="step-pane" data-step="4">
-      <div class="step-head"><h1>Set your <span class="pk">budget</span></h1><p>You only pay for content you approve.</p></div>
+    <!-- ============ 06 · BUDGET ============ -->
+    <section class="step-pane" data-s="6">
+      <div class="step-head"><span class="label-tag pink">Screen 06 · Budget</span><h1>Your campaign. <span class="pk">Your budget.</span></h1><p>Choose how you want to agree costs.</p></div>
       <div class="grid g-side">
-        <div class="card">
-          <div class="cn-block">
-            <div class="grid g-2" style="gap:16px">
-              <div class="field"><label for="cn-budget">Total budget</label><div class="cn-pre"><span>£</span><input id="cn-budget" class="input" type="number" value="500" min="0"></div><span class="hint">Most local campaigns spend £300 to £800.</span></div>
-              <div class="field"><label for="cn-per">Pay per person</label><div class="cn-pre"><span>£</span><input id="cn-per" class="input" type="number" value="60" min="0"></div><span class="hint">That's about <b class="pk" id="cn-people">8 people</b>.</span></div>
-            </div>
+        <div class="stack" style="gap:16px">
+          <div class="grid g-3 cw-bmode" data-single id="cw-bmode">
+            <div class="opt" data-bm="budget" tabindex="0" role="button"><i class="ph-duotone ph-wallet"></i><b>I have a budget</b><span>Optional indicative total, e.g. £500.</span></div>
+            <div class="opt" data-bm="offers" tabindex="0" role="button"><i class="ph-duotone ph-hand-coins"></i><b>Receive offers</b><span>Allow people to propose prices.</span></div>
+            <div class="opt" data-bm="discuss" tabindex="0" role="button"><i class="ph-duotone ph-chats-circle"></i><b>Discuss prices directly</b><span>Negotiate with individual community members.</span></div>
           </div>
-          <div class="cn-block">
-            <p class="cn-sec">How will you pay people?</p>
-            <div class="grid g-2" data-single style="gap:12px">
-              <div class="opt opt-sm"><i class="ph-duotone ph-currency-gbp"></i><div><b>Fixed fee</b><span style="display:block">A set amount per person</span></div></div>
-              <div class="opt opt-sm"><i class="ph-duotone ph-coffee"></i><div><b>Free product</b><span style="display:block">Drinks, food or vouchers</span></div></div>
-              <div class="opt opt-sm"><i class="ph-duotone ph-ticket"></i><div><b>Discount code</b><span style="display:block">Commission on sales they bring</span></div></div>
-              <div class="opt opt-sm is-on"><i class="ph-duotone ph-stack"></i><div><b>Mix</b><span style="display:block">A fee plus free product</span></div></div>
-            </div>
+          <div class="card" id="cw-total-card">
+            <div class="field"><label for="cw-total">Indicative total <span class="muted">(optional)</span></label><div class="cn-pre"><span>£</span><input id="cw-total" class="input" type="number" min="0" step="10" inputmode="numeric" placeholder="500"></div><span class="hint">A guide for people, not a commitment. You agree each cost before work starts.</span></div>
           </div>
-          <div class="cn-block">
-            <div class="note" style="border-style:solid;background:var(--green-50);border-color:#C8EFD9;color:var(--text)"><i class="ph-duotone ph-shield-check" style="color:var(--green)"></i><div><b class="strong">Protected payments.</b> Your money is held safely by Social Tap and only released when you approve the content. If someone doesn't deliver, you get it back.</div></div>
-          </div>
+          <div class="card" id="cw-alloc"></div>
         </div>
         <aside class="cn-side">
-          <div class="card">
-            <div class="card-head"><h3><i class="ph-duotone ph-wallet"></i>Breakdown</h3></div>
-            <div class="cn-kv"><span>8 people × £60</span><b>£480</b></div>
-            <div class="cn-kv"><span>Free drink each</span><b>£20</b></div>
-            <div class="cn-kv"><span>Total</span><b class="pk">£500</b></div>
-            <div class="bar mt-12"><span style="--w:100%"></span></div>
-            <small class="muted xs">Fits your £1,000 monthly budget · £520 left</small>
-          </div>
+          <div class="card" id="cw-costs"></div>
+          <div class="note cw-nocommit"><i class="ph-duotone ph-shield-check"></i><div><b class="strong">No commitment yet.</b> Nothing is charged now. You agree final costs and payment terms with each person before work starts, and money is only held once you both accept a work order.</div></div>
         </aside>
       </div>
+      <p class="cw-err" id="cw-err-6" role="alert"></p>
       <div class="step-foot">
-        <button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button>
-        <button class="btn btn-primary" data-next>Continue to brief <i class="ph-bold ph-arrow-right"></i></button>
+        <button class="btn btn-ghost" data-cw-back><i class="ph-bold ph-arrow-left"></i>Back</button>
+        <button class="btn btn-primary btn-lg" data-cw-next="6">Continue to creative brief <i class="ph-bold ph-arrow-right"></i></button>
       </div>
     </section>
 
-    <!-- ============ STEP 5: BRIEF ============ -->
-    <section class="step-pane" data-step="5">
-      <div class="step-head"><h1>Brief &amp; <span class="pk">content</span></h1><p>Tell people what to make. Keep it simple: they know their audience.</p></div>
-      <div class="ai">
-        <div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div>
-        <div class="ai-txt"><h2>Write my brief</h2><p>AI writes your key messages, do's and don'ts from your goal and details. You can edit everything.</p></div>
-        <div class="ai-act"><button class="btn btn-primary btn-lg" data-ai-brief><i class="ph-bold ph-sparkle"></i>Write my brief</button></div>
+    <!-- ============ 07 · CREATIVE BRIEF ============ -->
+    <section class="step-pane" data-s="7">
+      <div class="step-head"><span class="label-tag pink">Screen 07 · Creative brief</span><h1>Your AI creative <span class="pk">brief</span></h1><p>A ready-to-review brief that tells people exactly what you want.</p></div>
+      <div class="note cw-note" id="cw-brief-note"></div>
+      <div class="cw-brief mt-16" id="cw-brief"></div>
+      <div class="card mt-16 cw-claims">
+        <label class="check"><input type="checkbox" id="cw-claims"> I've reviewed every claim in this brief (prices, offers, health or "best" claims) and can back them up.</label>
+        <p class="hint mt-8"><i class="ph-bold ph-handshake"></i> People must agree a work order with you before any work starts.</p>
       </div>
-      <div class="card mt-16">
-        <div class="cn-block">
-          <div class="field"><label for="cn-msg">Key messages</label><textarea id="cn-msg" class="textarea" placeholder="What should people say about you? e.g. Hand-roasted beans, cosy space, new winter menu"></textarea></div>
-          <div class="grid g-2 mt-16" style="gap:16px">
-            <div class="field"><label for="cn-do"><i class="ph-fill ph-check-circle" style="color:var(--green)"></i> Do's</label><textarea id="cn-do" class="textarea" placeholder="e.g. Show the latte art, tag @grindandco"></textarea></div>
-            <div class="field"><label for="cn-dont"><i class="ph-fill ph-x-circle" style="color:var(--red)"></i> Don'ts</label><textarea id="cn-dont" class="textarea" placeholder="e.g. Don't mention other cafés, no posts before 5 Jan"></textarea></div>
-          </div>
-        </div>
-        <div class="cn-block">
-          <p class="cn-sec">Deliverables per person</p><p class="hint">What each person makes for you.</p>
-          <div class="cn-deliv" id="cn-deliv">
-            <div class="cn-d"><div class="cn-qty"><button type="button" data-q="-1" aria-label="Less">−</button><output>1</output><button type="button" data-q="1" aria-label="More">+</button></div><select class="select" aria-label="Type"><option selected>Instagram Reel (30–60 seconds)</option><option>Instagram Story</option><option>Instagram photo post</option><option>TikTok video</option><option>Google review</option></select><button class="dots" data-rm aria-label="Remove"><i class="ph-bold ph-trash"></i></button></div>
-            <div class="cn-d"><div class="cn-qty"><button type="button" data-q="-1" aria-label="Less">−</button><output>3</output><button type="button" data-q="1" aria-label="More">+</button></div><select class="select" aria-label="Type"><option>Instagram Reel (30–60 seconds)</option><option selected>Instagram Story</option><option>Instagram photo post</option><option>TikTok video</option><option>Google review</option></select><button class="dots" data-rm aria-label="Remove"><i class="ph-bold ph-trash"></i></button></div>
-          </div>
-          <button class="btn btn-soft btn-sm mt-12" data-add-deliv><i class="ph-bold ph-plus"></i>Add deliverable</button>
-        </div>
-        <div class="cn-block">
-          <p class="cn-sec">Usage rights</p><p class="hint">How you can reuse what people make.</p>
-          <div class="grid g-3" data-single style="gap:12px">
-            <div class="opt opt-sm"><div><b>Their posts only</b><span style="display:block">You can share and repost</span></div></div>
-            <div class="opt opt-sm is-on"><div><b>12 months, all social</b><span style="display:block">Your social and marketing</span></div></div>
-            <div class="opt opt-sm"><div><b>12 months + ads</b><span style="display:block">Includes paid ads</span></div></div>
-          </div>
-        </div>
-        <div class="cn-block">
-          <p class="cn-sec">Brand assets</p><p class="hint">Logo, menu, photos or anything that helps.</p>
-          <label class="cn-drop"><input type="file" multiple data-upload><i class="ph-duotone ph-cloud-arrow-up"></i><b class="strong">Drop files or click to upload</b><small class="muted">JPG, PNG, PDF or MP4 · up to 50 MB</small></label>
-          <div class="list mt-16" id="cn-files">
-            <div class="li"><div class="li-ic"><i class="ph-duotone ph-file-pdf"></i></div><div class="li-main"><b>Winter menu 2027.pdf</b><small>1.2 MB</small></div><button class="dots" data-toast="File removed" aria-label="Remove"><i class="ph-bold ph-x"></i></button></div>
-            <div class="li"><div class="li-ic"><i class="ph-duotone ph-image"></i></div><div class="li-main"><b>Grind logo pack.zip</b><small>4.8 MB</small></div><button class="dots" data-toast="File removed" aria-label="Remove"><i class="ph-bold ph-x"></i></button></div>
-          </div>
-        </div>
-      </div>
+      <p class="cw-err" id="cw-err-7" role="alert"></p>
       <div class="step-foot">
-        <button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button>
-        <button class="btn btn-primary" data-next>Review campaign <i class="ph-bold ph-arrow-right"></i></button>
+        <button class="btn btn-ghost" data-cw-back><i class="ph-bold ph-arrow-left"></i>Back</button>
+        <button class="btn btn-primary btn-lg" data-cw-next="7">Approve and continue <i class="ph-bold ph-arrow-right"></i></button>
       </div>
     </section>
 
-    <!-- ============ STEP 6: REVIEW ============ -->
-    <section class="step-pane" data-step="6">
-      <div class="step-head"><h1>Review &amp; <span class="pk">launch</span></h1><p>Check everything looks right. You can edit any part.</p></div>
+    <!-- ============ 08 · READY ============ -->
+    <section class="step-pane" data-s="8">
+      <div class="step-head"><span class="label-tag pink">Screen 08 · Ready</span><h1>Your campaign is <span class="pk">ready</span></h1><p>Choose how to connect with your people.</p></div>
       <div class="grid g-side">
-        <div class="grid g-2" style="align-content:start">
-          <div class="card cn-sum"><div class="card-head"><h3><i class="ph-duotone ph-target"></i>Goal</h3><a class="link" data-goto="1" href="#step-1">Edit</a></div>
-            <b class="strong" data-sum="goal">Get more footfall</b><p class="muted small mt-8">Bring local people into Grind &amp; Co.</p></div>
-          <div class="card cn-sum"><div class="card-head"><h3><i class="ph-duotone ph-note-pencil"></i>Details</h3><a class="link" data-goto="2" href="#step-2">Edit</a></div>
-            <b class="strong" data-sum="name">Winter Warmers Week</b>
-            <div class="meta mt-8"><span><i class="ph-bold ph-calendar-blank"></i><span data-sum="dates">5 Jan – 31 Jan 2027</span></span><span><i class="ph-bold ph-map-pin"></i>Manchester</span></div>
-            <div class="socials mt-8"><span><i class="ph-fill ph-instagram-logo c-ig"></i>Instagram</span><span><i class="ph-fill ph-tiktok-logo c-tt"></i>TikTok</span></div></div>
-          <div class="card cn-sum"><div class="card-head"><h3><i class="ph-duotone ph-users-three"></i>Audience</h3><a class="link" data-goto="3" href="#step-3">Edit</a></div>
-            <p class="small">Local area · <span data-sum="radius">5 miles</span> around Manchester M4</p>
-            <div class="chips mt-8" style="gap:6px"><span class="tag">Food &amp; drink</span><span class="tag">Coffee</span><span class="tag">Lifestyle</span></div>
-            <p class="muted small mt-8">Everyday people and creators · under 5k followers</p>
-            <p class="small mt-8"><span class="badge b-purple no-dot" id="cn-who-sum"><i class="ph-bold ph-envelope-simple"></i>Invite only</span></p></div>
-          <div class="card cn-sum"><div class="card-head"><h3><i class="ph-duotone ph-wallet"></i>Budget</h3><a class="link" data-goto="4" href="#step-4">Edit</a></div>
-            <div class="cn-big" style="font-size:28px" data-sum="budget">£500</div>
-            <p class="muted small"><span data-sum="per">£60</span> per person + free drink · Mix</p>
-            <span class="badge b-green no-dot mt-8"><i class="ph-bold ph-shield-check"></i>Protected payments</span></div>
-          <div class="card cn-sum span-2"><div class="card-head"><h3><i class="ph-duotone ph-clipboard-text"></i>Brief &amp; content</h3><a class="link" data-goto="5" href="#step-5">Edit</a></div>
-            <div class="grid g-3" style="gap:16px">
-              <div><small class="muted">Each person makes</small><p class="strong mt-8">1× Reel, 3× Stories</p></div>
-              <div><small class="muted">Usage rights</small><p class="strong mt-8">12 months, all social</p></div>
-              <div><small class="muted">Assets</small><p class="strong mt-8">2 files attached</p></div>
-            </div></div>
+        <div class="stack" style="gap:16px">
+          <div class="grid g-2 cw-vis" data-single id="cn-who">
+            <div class="opt" data-vis="publish" data-who="broadcast" tabindex="0" role="button"><i class="ph-duotone ph-broadcast"></i><b>Publish my opportunity</b><span>Relevant members can discover and apply.</span></div>
+            <div class="opt" data-vis="find" data-who="invite" tabindex="0" role="button"><i class="ph-duotone ph-magnifying-glass"></i><b>Find my people</b><span>Browse AI-recommended people and invite them.</span></div>
+            <div class="opt" data-vis="private" data-who="invite" tabindex="0" role="button"><i class="ph-duotone ph-lock-simple"></i><b>Private campaign</b><span>Only invited people can view the opportunity.</span></div>
+            <div class="opt" data-vis="save" data-who="invite" tabindex="0" role="button"><i class="ph-duotone ph-floppy-disk"></i><b>Save for later</b><span>Keep the campaign as a draft.</span></div>
+          </div>
+          <div class="card" id="cw-invite" hidden></div>
+          <div class="card" id="cw-summary"></div>
         </div>
         <aside class="cn-side">
-          <div class="card cn-reach">
-            <small class="muted">Estimated reach</small>
-            <div class="cn-big">38k – 52k</div>
-            <p class="muted small">local people over 4 weeks</p>
-            <div class="mt-16">
-              <div class="cn-kv"><span>Matched people</span><b>214</b></div>
-              <div class="cn-kv"><span>Expected collaborations</span><b>8</b></div>
-              <div class="cn-kv"><span>Posts and Stories</span><b>32</b></div>
-              <div class="cn-kv"><span>Cost per 1,000 reached</span><b>£11</b></div>
-            </div>
-          </div>
-          <label class="check small"><input type="checkbox" checked>I agree to the Social Tap brand guidelines</label>
-          <button class="btn btn-primary btn-lg btn-block" data-next data-done="../campaigns/"><i class="ph-bold ph-rocket-launch"></i>Launch campaign</button>
-          <a class="btn btn-ghost btn-block" href="../campaigns/"><i class="ph-bold ph-floppy-disk"></i>Save as draft</a>
+          <div class="card" id="cw-checks"></div>
+          <button class="btn btn-primary btn-lg btn-block" id="cw-launch" data-done="../campaigns/"><i class="ph-bold ph-rocket-launch"></i><span>Publish</span></button>
+          <p class="xs muted" style="text-align:center">No automatic payment or hiring. You choose who to work with.</p>
         </aside>
       </div>
       <div class="step-foot">
-        <button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button>
+        <button class="btn btn-ghost" data-cw-back><i class="ph-bold ph-arrow-left"></i>Back</button>
       </div>
     </section>
+
+    <!-- campaign-check.js reads these when you publish -->
+    <div hidden><input id="cn-name"><textarea id="cn-desc"></textarea><textarea id="cn-msg"></textarea><textarea id="cn-do"></textarea><textarea id="cn-dont"></textarea></div>
     </div>
   </div>
 
 </main>
+
+<!-- Find people first: discover, discuss, then turn the agreed conversation into a campaign -->
+<div class="modal" id="m-people" role="dialog" aria-modal="true" aria-labelledby="m-people-t">
+  <div class="modal-box cw-mbox">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <div id="cw-pp"></div>
+  </div>
+</div>
+
+<!-- Format example -->
+<div class="modal" id="m-format" role="dialog" aria-modal="true" aria-labelledby="m-format-t">
+  <div class="modal-box" style="width:min(560px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <div id="cw-fx"></div>
+  </div>
+</div>
+
+<!-- Person profile -->
+<div class="modal" id="m-person" role="dialog" aria-modal="true" aria-labelledby="m-person-t">
+  <div class="modal-box" style="width:min(520px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <div id="cw-px"></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="../../assets/app.js"></script>
+<script src="../../assets/campaign-store.js"></script>
 <script src="../../assets/campaign-check.js"></script>
-<script>
-(function () {
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const fmt = d => { if (!d) return ''; const x = new Date(d + 'T12:00'); return x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
-  function people() { const b = +$('#cn-budget').value || 0, p = +$('#cn-per').value || 1; $('#cn-people').textContent = Math.max(1, Math.floor((b - 20) / p)) + ' people'; }
-  function summary() {
-    const g = $('.cn-goal.is-on b'); if (g) $('[data-sum="goal"]').textContent = g.textContent;
-    $('[data-sum="name"]').textContent = $('#cn-name').value || 'Winter Warmers Week';
-    $('[data-sum="dates"]').textContent = fmt($('#cn-start').value) + ' – ' + fmt($('#cn-end').value);
-    $('[data-sum="radius"]').textContent = $('#cn-rv').textContent;
-    $('[data-sum="budget"]').textContent = '£' + (+$('#cn-budget').value || 0).toLocaleString('en-GB');
-    $('[data-sum="per"]').textContent = '£' + ($('#cn-per').value || 0);
-  }
-  function brief() {
-    $('#cn-msg').value = 'Our new winter menu is here: spiced oat lattes, cinnamon buns and proper hot chocolate. Hand-roasted beans, a cosy space in the Northern Quarter and a warm welcome.';
-    $('#cn-do').value = 'Show the drinks being made\nTag @grindandco and #WinterAtGrind\nPost between 5 and 31 Jan';
-    $('#cn-dont').value = "Don't mention other cafés\nNo heavy filters on the food\nAlways add #ad";
-  }
-  document.addEventListener('click', e => {
-    if (e.target.closest('[data-ai-fill]')) {
-      const box = $('#cn-ai-in');
-      if (!box.value.trim()) box.value = 'Get 200 locals to try our winter menu in January, budget around £500';
-      $('#cn-name').value = 'Winter Warmers Week';
-      $('#cn-desc').value = "Come and try Grind & Co.'s new winter menu, share your favourite drink with your followers and get paid for it. Perfect for coffee lovers in and around the Northern Quarter.";
-      $('#cn-budget').value = 500; $('#cn-per').value = 60; people(); brief();
-      $('#cn-done').classList.add('is-on');
-      window.stToast && stToast('AI filled in your campaign. Check each step.');
-    }
-    if (e.target.closest('[data-ai-brief]')) { brief(); window.stToast && stToast('Brief written. Edit anything you like.'); }
-    const q = e.target.closest('[data-q]');
-    if (q) { const o = $('output', q.parentNode); o.value = o.textContent = Math.max(1, Math.min(10, +o.textContent + +q.dataset.q)); }
-    const rm = e.target.closest('[data-rm]');
-    if (rm && $$('.cn-d').length > 1) rm.closest('.cn-d').remove();
-    if (e.target.closest('[data-add-deliv]')) {
-      const row = $('.cn-d').cloneNode(true); $('output', row).textContent = '1'; $('select', row).selectedIndex = 3;
-      $('#cn-deliv').appendChild(row);
-    }
-    if (e.target.closest('[data-next], [data-goto]')) setTimeout(summary, 0);
-  });
-  $('#cn-radius').addEventListener('input', e => $('#cn-rv').textContent = e.target.value + (e.target.value === '1' ? ' mile' : ' miles'));
-  ['#cn-budget', '#cn-per'].forEach(s => $(s).addEventListener('input', people));
-  $('[data-upload]').addEventListener('change', e => {
-    Array.from(e.target.files).forEach(f => {
-      const li = document.createElement('div'); li.className = 'li';
-      li.innerHTML = `<div class="li-ic"><i class="ph-duotone ph-file"></i></div><div class="li-main"><b></b><small>${(f.size / 1048576).toFixed(1)} MB</small></div><span class="badge b-green">Uploaded</span>`;
-      $('b', li).textContent = f.name; $('#cn-files').appendChild(li);
-    });
-  });
-  people(); summary();
-})();
-</script>
-<script>
-  // Invite or broadcast (Neil, 15 Dec). Broadcast campaigns appear in creators' Opportunities as "Open to all" (prototype: same browser)
-  (function () {
-    var who = document.getElementById('cn-who'), sum = document.getElementById('cn-who-sum');
-    function mode() { var on = who.querySelector('.opt.is-on'); return on ? on.dataset.who : 'invite'; }
-    function show() {
-      var b = mode() === 'broadcast';
-      sum.className = 'badge no-dot ' + (b ? 'b-green' : 'b-purple');
-      sum.innerHTML = b ? '<i class="ph-bold ph-broadcast"></i>Broadcast: anyone can apply' : '<i class="ph-bold ph-envelope-simple"></i>Invite only';
-    }
-    who.addEventListener('click', function () { setTimeout(show, 0); }); show();
-    var launch = document.querySelector('[data-done="../campaigns/"]');
-    launch.addEventListener('click', function () {
-      if (mode() !== 'broadcast') return;
-      var name = document.getElementById('cn-name').value.trim() || 'Winter Warmers Week';
-      var desc = document.getElementById('cn-desc').value.trim() || 'Visit Grind & Co. this January, try our winter menu and share it with your followers.';
-      var per = (document.querySelector('[data-sum="per"]') || {}).textContent || '£60';
-      var list = []; try { list = JSON.parse(localStorage.getItem('st-broadcast') || '[]'); } catch (e) { list = []; }
-      list = list.filter(function (c) { return c.title !== name; });
-      list.unshift({ title: name, desc: desc, reward: per.trim(), extra: 'per person + free drink', due: 'Ends 31 Jan 2027', img: 'post12.jpg' });
-      try { localStorage.setItem('st-broadcast', JSON.stringify(list.slice(0, 5))); } catch (e) { /* private mode */ }
-      if (window.stToast) stToast('Broadcast: every creator can now see and apply for "' + name + '"');
-    }, true);
-  })();
-</script>
+<script src="../../assets/campaign-wizard.js"></script>
 </body>
 </html>

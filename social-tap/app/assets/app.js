@@ -66,7 +66,7 @@
   };
   // Where the Brand / Creator switch goes from each page
   const SWAP = {
-    brand: { people: 'opportunities', campaigns: 'opportunities', 'campaign-new': 'opportunities', collaboration: 'collaborations', payments: 'earnings' },
+    brand: { people: 'opportunities', campaigns: 'opportunities', 'campaign-new': 'opportunities', campaign: 'opportunities', 'campaign-results': 'opportunities', collaboration: 'collaborations', payments: 'earnings' },
     creator: { opportunities: 'people', earnings: 'payments' },
   };
   const ACCT = {
@@ -88,9 +88,9 @@
     const content = $('.content');
     if (!role || !content) return;
     const adm = role === 'admin';
-    const sub = { collaboration: 'collaborations', 'campaign-new': 'campaigns', brand: 'brands', creator: 'creators', member: 'team' };
+    const sub = { collaboration: 'collaborations', 'campaign-new': 'campaigns', campaign: 'campaigns', 'campaign-results': 'campaigns', brand: 'brands', creator: 'creators', member: 'team' };
     const nav = NAV[role].map(n => n === '-' ? '<div class="nav-sep"></div>' :
-      `<a href="${L(n[0])}" data-nav="${n[0]}" class="${n[0] === page || (sub[page] === n[0] && (adm || page === 'collaboration' || page === 'campaign-new')) ? 'is-active' : ''}"><i class="ph-duotone ph-${n[2]}"></i>${n[1]}${n[3] !== undefined ? `<span class="count">${n[3]}</span>` : ''}</a>`).join('');
+      `<a href="${L(n[0])}" data-nav="${n[0]}" class="${n[0] === page || (sub[page] === n[0] && (adm || page === 'collaboration' || page === 'campaign-new' || page === 'campaign' || page === 'campaign-results')) ? 'is-active' : ''}"><i class="ph-duotone ph-${n[2]}"></i>${n[1]}${n[3] !== undefined ? `<span class="count">${n[3]}</span>` : ''}</a>`).join('');
     if (adm) {
       const a = ACCT.admin;
       const side = `

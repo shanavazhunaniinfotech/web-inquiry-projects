@@ -36,9 +36,16 @@
       <p>Tell us what you want to achieve. We'll plan the campaign, find the right people and draft the content.</p>
     </div>
     <form class="ai-ask" action="../campaign-new/">
-      <input type="text" placeholder="e.g. Get 200 people to try our new winter menu in Manchester" aria-label="Ask the AI assistant">
-      <a class="btn btn-primary btn-lg" href="../campaign-new/"><i class="ph-bold ph-sparkle"></i>Ask AI</a>
+      <input type="text" name="q" placeholder="e.g. Get 200 people to try our new winter menu in Manchester" aria-label="Ask the AI assistant">
+      <a class="btn btn-primary btn-lg" href="../campaign-new/" data-ai-go><i class="ph-bold ph-sparkle"></i>Ask AI</a>
     </form>
+    <script>
+    // the one-sentence ask goes straight into Create Campaign (screen 01), already filled in
+    (function () {
+      var f = document.querySelector('.ai-ask'), i = f.querySelector('input'), go = function (e) { e.preventDefault(); e.stopImmediatePropagation(); var v = i.value.trim(); location.href = '../campaign-new/' + (v ? '?q=' + encodeURIComponent(v) + '#step-1' : ''); };
+      f.addEventListener('submit', go, true); f.querySelector('[data-ai-go]').addEventListener('click', go);
+    })();
+    </script>
     <div class="ai-act" style="flex-basis:100%">
       <a class="chip" href="../campaign-new/"><i class="ph-bold ph-megaphone"></i>Create a campaign</a>
       <a class="chip" href="../people/"><i class="ph-bold ph-users-three"></i>Find my people</a>
