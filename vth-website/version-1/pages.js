@@ -273,13 +273,14 @@
   if (pd) {
     var PD = JSON.parse(pd.textContent), pfor = 'COMPANY';
     var qs = new URLSearchParams(location.search).get('s');
-    var cur = (SECT.some(function (s) { return s.slug === qs; }) ? qs : 'adult-care');
+    var cur = (SECT.some(function (s) { return s.slug === qs; }) ? qs : ($('#psectSel') ? '' : 'adult-care'));
     var chips = $('#pSect');
     chips.innerHTML = SECT.map(function (s) { return '<button type="button" class="fchip" aria-pressed="' + (s.slug === cur) + '" data-s="' + s.slug + '"><i style="background:' + s.c2 + '"></i>' + esc(s.name) + '</button>'; }).join('');
     var render = function () {
       var name = (SECT.filter(function (s) { return s.slug === cur; })[0] || {}).name || '';
       var list = (PD[cur] || {})[pfor] || [];
       var out = $('#pPlans');
+      if (!cur) { out.className = 'plans plans--1'; out.innerHTML = '<article class="plan"><p class="plan__name">Choose your sector</p><p class="plan__desc">Pick your sector above to see its prices.</p><a class="btn btn--primary btn--block" href="#psect">Choose your sector</a></article>'; return; }
       out.className = 'plans plans--' + (list.length || 1);
       if (!list.length) {
         out.innerHTML = '<article class="plan plan--pop"><p class="plan__name">' + esc(name) + '</p><p class="plan__price">Price on request</p><p class="plan__desc">Tell us what your team needs and we’ll send you a quote. We promise to beat any like-for-like price by 5%.</p><ul class="ticks"><li><svg><use href="#i-check"/></svg>CPD accredited</li><li><svg><use href="#i-check"/></svg>Covering all standards &amp; regulations</li><li><svg><use href="#i-check"/></svg>Access all areas &amp; live chat support</li></ul><a class="btn btn--primary btn--block" href="../contact/">Get a quote</a></article>';
@@ -314,11 +315,15 @@
     if (psel) {
       var KEY = 'vthPriceSector';
       /* sample per-sector figures: venue session price and course count (credit and subscription prices come from the sector price data) */
-      var EX = { 'adult-care': [200, 820], 'childminders': [180, 450], 'children-services': [250, 690], 'childrens-home': [250, 740], 'early-years': [180, 610],
-        'education': [250, 750], 'foster-care': [220, 560], 'leaving-care': [220, 430], 'social-work': [250, 520] };
+      var EX = { 'adult-care': 200, 'childminders': 180, 'children-services': 250, 'childrens-home': 250, 'early-years': 180,
+        'education': 250, 'foster-care': 220, 'leaving-care': 220 };   /* sample venue session prices */
+      var countOf = function (slug) {
+        var hit = null; ((PD[slug] || {}).COMPANY || []).some(function (p) { return p.b.some(function (x) { var m = /^([\d,]+\+) vocational/.exec(x); if (m) hit = m[1]; return !!m; }); });
+        return hit;
+      };
       var DEF = { credit: 'From £2', sub: 'From £30', venue: 'From £200', free: 'Access 3000+ courses', ccredit: 'Use credits on 3000+ courses', csub: 'Unlimited access to 3000+ courses for 12 months', cvenue: '3000+ trainers to choose from' };
       psel.innerHTML += SECT.map(function (s) { return '<option value="' + s.slug + '">' + esc(s.name) + '</option>'; }).join('');
-      var priceOf = function (slug, t, fb) { var l = ((PD[slug] || {}).COMPANY || []).filter(function (x) { return x.t === t; })[0]; return l ? l.p : fb; };
+      var priceOf = function (slug, t) { var l = ((PD[slug] || {}).COMPANY || []).filter(function (x) { return x.t === t; })[0]; return l ? 'From £' + l.p : 'Price on request'; };
       var setT = function (sel, v) { var n = $(sel); if (n) n.textContent = v; };
       var apply = function (slug, fromUser) {
         var sec = SECT.filter(function (s) { return s.slug === slug; })[0];
@@ -331,23 +336,24 @@
           note.hidden = true; hint.textContent = 'Pick your sector to see your prices and how many courses you get.';
           return;
         }
-        var ex = EX[slug] || [200, 500], n = ex[1].toLocaleString('en-GB') + '+', nm = sec.name;
+        var n = countOf(slug), nm = sec.name, has = !!(PD[slug] && PD[slug].COMPANY && PD[slug].COMPANY.length);
         psel.value = slug;
-        setT('[data-pp="credit"]', 'From £' + priceOf(slug, 'Credits', 2));
-        setT('[data-pp="sub"]', 'From £' + priceOf(slug, 'Subscriptions', 30));
-        setT('[data-pp="venue"]', 'From £' + ex[0]);
-        setT('[data-pc="free"]', 'Access ' + n + ' ' + nm + ' courses');
-        setT('[data-pc="credit"]', 'Use credits on ' + n + ' ' + nm + ' courses');
-        setT('[data-pc="sub"]', 'Unlimited access to ' + n + ' ' + nm + ' courses for 12 months');
+        setT('[data-pp="credit"]', priceOf(slug, 'Credits'));
+        setT('[data-pp="sub"]', priceOf(slug, 'Subscriptions'));
+        setT('[data-pp="venue"]', has && EX[slug] ? 'From £' + EX[slug] : 'Price on request');
+        var cn = (n ? n + ' ' : '') + nm + ' courses';
+        setT('[data-pc="free"]', 'Access ' + cn);
+        setT('[data-pc="credit"]', 'Use credits on ' + cn);
+        setT('[data-pc="sub"]', 'Unlimited access to ' + cn + ' for 12 months');
         setT('[data-pc="venue"]', 'Specialist ' + nm + ' trainers to choose from');
-        setT('#psectName', nm); note.hidden = false;
-        hint.textContent = 'Showing ' + nm + ' prices.';
+        setT('#psectName', nm); note.hidden = !has;
+        hint.textContent = has ? 'Showing ' + nm + ' prices.' : nm + ' prices are on request. Tell us what your team needs and we’ll send a quote.';
         try { localStorage.setItem(KEY, slug); } catch (e) {}
         /* keep the sector prices section below in step */
         if (fromUser !== 'below') { var chip = $('#pSect [data-s="' + slug + '"]'); if (chip && chip.getAttribute('aria-pressed') !== 'true') chip.click(); }
       };
       psel.addEventListener('change', function () {
-        if (!psel.value) { try { localStorage.removeItem(KEY); } catch (e) {} }
+        if (!psel.value) { try { localStorage.removeItem(KEY); } catch (e) {} cur = ''; $$('[data-s]', chips).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); render(); }
         apply(psel.value, true);
       });
       chips.addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (b && b.getAttribute('data-s') !== psel.value) apply(b.getAttribute('data-s'), 'below'); });
