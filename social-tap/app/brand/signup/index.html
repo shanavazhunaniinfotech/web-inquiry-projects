@@ -1157,7 +1157,8 @@ function looksJunk(w) {
       var d = row.dataset, c = camp(), w = WORK[d.p] || ['post6', 'feed6', 'post9', 'feed1', 'post3', 'feed4'], h = '@' + d.name.toLowerCase().replace(/[^a-z]/g, '') + '_mcr';
       var box = pmod.querySelector('.bs-prof-full');
       if (!box.querySelector('.bs-prof-cover')) box.insertAdjacentHTML('afterbegin', '<div class="bs-prof-cover"><img alt="" id="mp-cover"></div>');
-      $('#mp-cover').src = '../../../img/' + w[0] + '.jpg';
+      var cov = ['goal-aware', 'goal-local', 'post11'].filter(function (x) { return w.indexOf(x) < 0; })[0]; // a cover that isn't one of the Recent work photos
+      $('#mp-cover').src = '../../../img/' + cov + '.jpg';
       var k = d.reach.replace(/[^\d.]/g, ''), f = parseFloat(k) || 8;
       $('#mp-more').innerHTML = (c ? '<div class="bs-pf-why"><b>' + (row._s || 90) + '% match for "' + esc(c.title) + '"</b><br>' + esc(d.name.split(' ')[0]) + ' posts about ' + esc(d.tags.split(',').slice(0, 2).join(' and ').toLowerCase()) + ' to people near ' + esc(d.city) + '.</div>' : '')
         + '<div class="bs-pf-grid"><div><h3>Recent work</h3><div class="bs-pf-work">' + w.map(function (p) { return '<img src="../../../img/' + p + '.jpg" alt="" loading="lazy">'; }).join('') + '</div>'
@@ -1166,7 +1167,7 @@ function looksJunk(w) {
         + '<h3 class="mt-16">Audience</h3><div class="bs-pf-list"><div><span>Top location</span><b>' + esc(d.city) + ' 58%</b></div><div><span>Main age group</span><b>25–34</b></div><div><span>Engagement</span><b>' + (4 + (d.name.length % 3)) + '.' + (d.name.length % 9) + '%</b></div></div>'
         + '<h3 class="mt-16">Rates and past brands</h3><div class="bs-pf-list"><div><span>Reel + 3 Stories</span><b>from £' + (60 + (d.name.length % 4) * 30) + '</b></div><div><span>Worked with</span><b>Bean There, Urban Yoga</b></div><div><small>Collaborations on Social Tap</small><b>' + (6 + d.name.length % 9) + '</b></div></div></div></div>'
         + '<h3 class="mt-16">Content</h3><p class="xs muted" style="margin:2px 0 10px">Posts ' + esc(d.name.split(' ')[0]) + ' has shared on their own channels</p><div id="mp-content"></div>';
-      if (window.stContent) stContent.render($('#mp-content'), d.name);
+      if (window.stContent) stContent.render($('#mp-content'), d.name, { exclude: w.concat(cov) }); // never repeats the cover or a Recent work photo
     }
     $('#m-prof').querySelector('.modal-box').addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) pmod.classList.remove('is-on'); });
 

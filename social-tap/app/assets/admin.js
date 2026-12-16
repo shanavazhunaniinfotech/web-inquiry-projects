@@ -554,6 +554,7 @@
     filters: [{ l: 'Who', k: 'who' }],
     cols: [{ h: 'When', f: r => r.at }, { h: 'Who', f: r => `<b>${esc(r.who)}</b>` }, { h: 'What', f: r => esc(r.act) }, { h: 'Details', f: r => `<span class="muted">${esc(r.det)}</span>` }, { h: 'Type', f: r => badge(r.type), csv: r => r.type }] });
   // what other users see: the brand's or creator's public profile
+  const WORK_PICS = ['post12', 'post6', 'feed6', 'post9', 'post1', 'feed3'];
   function publicProfile(kind, x) {
     const brand = kind === 'brand';
     const live = brand ? CAMPS.filter(c => c.bid === x.id && c.st === 'Live') : [];
@@ -563,11 +564,11 @@
           <div class="chips mt-8">${brand ? ['Local', 'Friendly', 'Quality'].map(v => `<span class="chip">${v}</span>`).join('') : soc.map(s => `<span class="chip"><i class="ph-fill ph-${s[1]} ${s[2]}"></i>${s[4].toLocaleString('en-GB')}</span>`).join('')}</div></div></div>
         <p class="small">${brand ? `An independent ${esc(x.ind.toLowerCase())} business in ${esc(x.city)} that wants local people to try it and talk about it.` : `${esc(x.n.split(' ')[0])} makes ${esc(x.niche.toLowerCase())} content around ${esc(x.city)}: honest reviews, short videos and Stories.`}</p>
         ${brand ? `<p class="lbl">Live campaigns</p><div class="list mt-8">${live.map(c => `<div class="li"><img class="adm-thumb" src="${IMG}${c.img}" alt=""><div class="li-main"><b>${esc(c.t)}</b><small>${c.type === 'Broadcast' ? 'Open to all' : 'Invite only'} · ${money(c.reward)} · ends ${c.ends}</small></div></div>`).join('') || '<p class="small muted">No live campaigns right now.</p>'}</div>`
-          : `<p class="lbl">Recent work</p><div class="grid g-6 keep-2 mt-8" style="gap:8px">${['post12', 'post6', 'feed6', 'post9', 'post1', 'feed3'].map(p => `<div class="thumb sq"><img src="${IMG}${p}.jpg" alt="" loading="lazy"></div>`).join('')}</div><p class="lbl">Content</p><div class="mt-8" id="adm-pubc"></div>`}
+          : `<p class="lbl">Recent work</p><div class="grid g-6 keep-2 mt-8" style="gap:8px">${WORK_PICS.map(p => `<div class="thumb sq"><img src="${IMG}${p}.jpg" alt="" loading="lazy"></div>`).join('')}</div><p class="lbl">Content</p><div class="mt-8" id="adm-pubc"></div>`}
         <p class="xs muted">Admin notes, earnings, AI flags and private details are never shown here.</p></div>`,
       foot: [{ l: 'Close' }] });
     if (!brand) { // Neil, 16 Dec: the member's public posts, 6 per page (shared with the brand dashboard)
-      const go = () => window.stContent && stContent.render(document.getElementById('adm-pubc'), x.n);
+      const go = () => window.stContent && stContent.render(document.getElementById('adm-pubc'), x.n, { exclude: WORK_PICS }); // never repeats a Recent work photo
       if (window.stContent) go(); else { const s = document.createElement('script'); s.src = '../../assets/creator-content.js'; s.onload = go; document.head.appendChild(s); }
     }
   }

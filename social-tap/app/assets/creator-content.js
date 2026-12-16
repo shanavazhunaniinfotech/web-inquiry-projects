@@ -1,6 +1,7 @@
 /* Social Tap: a community member's "Content" gallery (their public posts), 6 per page.
    Neil, 16 Dec 4:31 PM: every creator profile pop-out and page shows the content they have posted.
-   Usage: stContent.render(element, 'Sarah M.')  — the same name always gives the same posts. */
+   Usage: stContent.render(element, 'Sarah M.', { exclude: ['post12', ...] })  — the same name always gives the same posts.
+   exclude: photos already shown elsewhere in the same pop-out or page (e.g. Recent work), so none appears twice (PM, 16 Dec). */
 (function () {
   var me = document.currentScript, IMG = me ? new URL('../../img/', me.src).href : '../../../img/';
   var PER = 6;
@@ -13,17 +14,18 @@
     ['post11', 'TikTok', '3 ways to make this salad at home'],
     ['post6', 'Photo', 'Flat white or oat latte? Tell me below'],
     ['post3', 'Carousel', 'My top 5 street cafés for a sunny morning'],
-    ['feed7', 'TikTok', 'POV: you found the cosiest café in town'],
     ['post4', 'Photo', 'Wrapped up the cutest local gifts this year 🎁'],
     ['post7', 'Carousel', 'Honest review: are these headphones worth it?'],
     ['post8', 'Photo', 'The serum that fixed my winter skin'],
     ['post10', 'Carousel', 'Charity shop finds under £20'],
     ['feed1', 'Reel', 'Front row at the best gig of the year'],
-    ['feed2', 'TikTok', 'Rating every brunch spot on my street'],
     ['feed5', 'Photo', 'First impressions: new hand cream'],
     ['goal-event', 'Reel', 'What a night at the launch party 🎉'],
-    ['feed4', 'Photo', 'Sunday market haul'],
-    ['goal-content', 'YouTube', 'What\'s in my filming kit (and what I\'d skip)']
+    ['goal-content', 'YouTube', 'What\'s in my filming kit (and what I\'d skip)'],
+    ['feed8', 'TikTok', 'POV: you found the cosiest shop in town'],
+    ['goal-launch', 'Carousel', 'Rating every Christmas gift box on my street'],
+    ['goal-aware', 'Photo', 'Sunday with the best people 🌅'],
+    ['studio', 'YouTube', 'How I edit a Reel in 10 minutes']
   ];
   var ICON = { Reel: 'instagram-logo', Photo: 'instagram-logo', Carousel: 'instagram-logo', TikTok: 'tiktok-logo', YouTube: 'youtube-logo' };
   var VIDEO = { Reel: 1, TikTok: 1, YouTube: 1 };
@@ -32,10 +34,10 @@
   function rnd(h) { return function () { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function k(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(n); }
-  function posts(name) {
-    var r = rnd(seed(name || 'creator')), list = POOL.slice();
+  function posts(name, exclude) {
+    var ex = exclude || [], r = rnd(seed(name || 'creator')), list = POOL.filter(function (p) { return ex.indexOf(p[0]) < 0; });
     for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = list[i]; list[i] = list[j]; list[j] = t; }
-    var n = 9 + Math.floor(r() * 4);
+    var n = Math.min(list.length, 9 + Math.floor(r() * 4));
     return list.slice(0, n).map(function (p, i) { var v = !!VIDEO[p[1]]; return { img: p[0], type: p[1], cap: p[2], when: WHEN[i], stat: v ? k(Math.round(2000 + r() * 90000)) : k(Math.round(150 + r() * 4800)), video: v }; });
   }
   function nums(pages, page) { var a = []; for (var i = 1; i <= pages; i++) if (pages <= 6 || i === 1 || i === pages || Math.abs(i - page) <= 1) a.push(i); else if (a[a.length - 1] !== '…') a.push('…'); return a; }
@@ -53,9 +55,9 @@
         '</span><button type="button" class="pg-btn pg-next" ' + (page === pages ? 'disabled' : '') + ' aria-label="Next page"><span>Next</span><i class="ph-bold ph-caret-right"></i></button></nav>' : '') + '</div>';
     el._pg = page;
   }
-  function render(el, name) {
+  function render(el, name, opts) {
     if (!el) return;
-    el.classList.add('stc'); el._stc = posts(name); el._pg = 1; draw(el);
+    el.classList.add('stc'); el._stc = posts(name, (opts || {}).exclude); el._pg = 1; draw(el);
     if (!el._stcBound) {
       el._stcBound = true;
       el.addEventListener('click', function (e) {
