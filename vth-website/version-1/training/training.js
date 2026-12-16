@@ -76,10 +76,8 @@
             '<i class="ac__i ac__i--b" title="Certificate on completion"><svg aria-hidden="true"><use href="#i-cert"/></svg></i>' +
           '</span>' +
           (c.venue || c.virtual ? '<button type="button" class="btn btn--primary btn--sm" data-book-request data-course="' + esc(c.t) + '">Book At Your Venue or Virtual</button>' : '') +
-          '<button type="button" class="btn btn--white btn--sm" data-out="' + c.id + '" aria-expanded="' + o + '" aria-controls="out-' + c.id + '">' + (o ? 'Hide' : 'View') + ' Course Outcomes</button>' +
+          '<button type="button" class="btn btn--white btn--sm" data-out="' + c.id + '" aria-haspopup="dialog">View Course Outcomes</button>' +
         '</div>' +
-        '<div class="ac__out" id="out-' + c.id + '"' + (o ? '' : ' hidden') + '><b>Course outcomes</b><p>By the end of this course, learners will be able to:</p><ul class="ticks">' +
-          outcomes(c).map(function (x) { return '<li><svg><use href="#i-check"/></svg>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
       '</div></li>';
   }
   function pager(total) {
@@ -122,7 +120,43 @@
     var f = e.target.closest('[data-fav]');
     if (f) { favs[f.dataset.fav] = !favs[f.dataset.fav]; f.setAttribute('aria-pressed', String(!!favs[f.dataset.fav])); if (st.fav) render(true); return; }
     var o = e.target.closest('[data-out]');
-    if (o) { var id = o.dataset.out; st.open[id] = !st.open[id]; var box = $('#out-' + id); box.hidden = !st.open[id]; o.setAttribute('aria-expanded', String(st.open[id])); o.textContent = (st.open[id] ? 'Hide' : 'View') + ' Course Outcomes'; }
+    if (o) openOut(o);
+  });
+  /* 16 Dec (Neil): outcomes open in a pop-out, not inline. Title, outcomes and the Book button; Esc, the X or the backdrop close it. */
+  var om = document.createElement('div');
+  om.className = 'omodal'; om.hidden = true;
+  om.innerHTML = '<div class="omodal__box" role="dialog" aria-modal="true" aria-labelledby="omTitle"><button type="button" class="vmodal__x" data-om-x aria-label="Close course outcomes">×</button>' +
+    '<p class="eyebrow">Course outcomes</p><h2 class="omodal__t" id="omTitle"></h2><p class="omodal__lede">By the end of this course, learners will be able to:</p><ul class="ticks" id="omList"></ul><div class="omodal__foot" id="omFoot"></div></div>';
+  document.body.appendChild(om);
+  var omLast = null;
+  function openOut(btn) {
+    var c = ALL.filter(function (x) { return String(x.id) === btn.dataset.out; })[0]; if (!c) return;
+    omLast = btn;
+    $('#omTitle').textContent = c.t;
+    $('#omList').innerHTML = outcomes(c).map(function (x) { return '<li><svg><use href="#i-check"/></svg>' + esc(x) + '</li>'; }).join('');
+    $('#omFoot').innerHTML = (c.venue || c.virtual ? '<button type="button" class="btn btn--primary" data-book-request data-course="' + esc(c.t) + '">Book At Your Venue or Virtual</button>' : '<a class="btn btn--primary" href="../signup/">Book This Course Online</a>') +
+      '<button type="button" class="btn btn--white" data-om-x>Close</button>';
+    om.hidden = false; document.body.style.overflow = 'hidden';
+    om.querySelector('[data-om-x]').focus();
+  }
+  function closeOut() { if (om.hidden) return; om.hidden = true; document.body.style.overflow = ''; if (omLast) omLast.focus(); }
+  om.addEventListener('click', function (e) {
+    if (e.target === om || e.target.closest('[data-om-x]')) { closeOut(); return; }
+    var bk = e.target.closest('[data-book-request]');
+    if (bk) {   /* hand over to the booking request; focus later returns to the card's own Book button */
+      e.preventDefault(); e.stopPropagation(); om.hidden = true;
+      var cardBk = omLast && omLast.parentNode.querySelector('[data-book-request]');
+      if (window.VTH_openBooking) window.VTH_openBooking({ currentTarget: cardBk || bk });
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (om.hidden) return;
+    if (e.key === 'Escape') closeOut();
+    if (e.key === 'Tab') {
+      var f = om.querySelectorAll('button, a[href]'), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
   $('#aPager').addEventListener('click', function (e) {
     var b = e.target.closest('[data-page]'); if (!b || b.disabled) return;

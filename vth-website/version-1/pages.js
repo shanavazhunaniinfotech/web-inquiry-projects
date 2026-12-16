@@ -307,6 +307,54 @@
       });
     });
     render();
+
+    /* 16 Dec (Neil): "Which sector are you in?" at the top. Picking one shows that sector's example prices and course
+       counts on the same 4 plans; the choice is remembered (localStorage vthPriceSector) and kept in step with the sector prices below. */
+    var psel = $('#psectSel');
+    if (psel) {
+      var KEY = 'vthPriceSector';
+      /* sample per-sector figures: venue session price and course count (credit and subscription prices come from the sector price data) */
+      var EX = { 'adult-care': [200, 820], 'childminders': [180, 450], 'children-services': [250, 690], 'childrens-home': [250, 740], 'early-years': [180, 610],
+        'education': [250, 750], 'foster-care': [220, 560], 'leaving-care': [220, 430], 'social-work': [250, 520] };
+      var DEF = { credit: 'From £2', sub: 'From £30', venue: 'From £200', free: 'Access 3000+ courses', ccredit: 'Use credits on 3000+ courses', csub: 'Unlimited access to 3000+ courses for 12 months', cvenue: '3000+ trainers to choose from' };
+      psel.innerHTML += SECT.map(function (s) { return '<option value="' + s.slug + '">' + esc(s.name) + '</option>'; }).join('');
+      var priceOf = function (slug, t, fb) { var l = ((PD[slug] || {}).COMPANY || []).filter(function (x) { return x.t === t; })[0]; return l ? l.p : fb; };
+      var setT = function (sel, v) { var n = $(sel); if (n) n.textContent = v; };
+      var apply = function (slug, fromUser) {
+        var sec = SECT.filter(function (s) { return s.slug === slug; })[0];
+        var note = $('#psectNote'), hint = $('#psectHint');
+        $$('.plans--4 .plan').forEach(function (p) { p.classList.remove('is-swap'); void p.offsetWidth; if (sec) p.classList.add('is-swap'); });
+        if (!sec) {
+          psel.value = '';
+          setT('[data-pp="credit"]', DEF.credit); setT('[data-pp="sub"]', DEF.sub); setT('[data-pp="venue"]', DEF.venue);
+          setT('[data-pc="free"]', DEF.free); setT('[data-pc="credit"]', DEF.ccredit); setT('[data-pc="sub"]', DEF.csub); setT('[data-pc="venue"]', DEF.cvenue);
+          note.hidden = true; hint.textContent = 'Pick your sector to see your prices and how many courses you get.';
+          return;
+        }
+        var ex = EX[slug] || [200, 500], n = ex[1].toLocaleString('en-GB') + '+', nm = sec.name;
+        psel.value = slug;
+        setT('[data-pp="credit"]', 'From £' + priceOf(slug, 'Credits', 2));
+        setT('[data-pp="sub"]', 'From £' + priceOf(slug, 'Subscriptions', 30));
+        setT('[data-pp="venue"]', 'From £' + ex[0]);
+        setT('[data-pc="free"]', 'Access ' + n + ' ' + nm + ' courses');
+        setT('[data-pc="credit"]', 'Use credits on ' + n + ' ' + nm + ' courses');
+        setT('[data-pc="sub"]', 'Unlimited access to ' + n + ' ' + nm + ' courses for 12 months');
+        setT('[data-pc="venue"]', 'Specialist ' + nm + ' trainers to choose from');
+        setT('#psectName', nm); note.hidden = false;
+        hint.textContent = 'Showing ' + nm + ' prices.';
+        try { localStorage.setItem(KEY, slug); } catch (e) {}
+        /* keep the sector prices section below in step */
+        if (fromUser !== 'below') { var chip = $('#pSect [data-s="' + slug + '"]'); if (chip && chip.getAttribute('aria-pressed') !== 'true') chip.click(); }
+      };
+      psel.addEventListener('change', function () {
+        if (!psel.value) { try { localStorage.removeItem(KEY); } catch (e) {} }
+        apply(psel.value, true);
+      });
+      chips.addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (b && b.getAttribute('data-s') !== psel.value) apply(b.getAttribute('data-s'), 'below'); });
+      var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+      var start = SECT.some(function (s) { return s.slug === qs; }) ? qs : saved;
+      apply(start, false);
+    }
   }
 
   /* ---------- Manage data (demo steps) ---------- */
