@@ -23,7 +23,7 @@
     ['feed5', 'Photo', 'First impressions: new hand cream'],
     ['goal-event', 'Reel', 'What a night at the launch party 🎉'],
     ['feed4', 'Photo', 'Sunday market haul'],
-    ['feed1', 'YouTube', 'Vlog: a weekend of gigs and street food']
+    ['goal-content', 'YouTube', 'What\'s in my filming kit (and what I\'d skip)']
   ];
   var ICON = { Reel: 'instagram-logo', Photo: 'instagram-logo', Carousel: 'instagram-logo', TikTok: 'tiktok-logo', YouTube: 'youtube-logo' };
   var VIDEO = { Reel: 1, TikTok: 1, YouTube: 1 };

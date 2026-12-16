@@ -272,6 +272,8 @@
           go.dataset.toast = all ? `Opening "${m.t}"` : `Opening lesson ${m.done + 1}: ${m.next}`;
         } else { if (pr) pr.remove(); go.innerHTML = go._orig; go.dataset.toast = go._toast; }
       });
+      // "Clear filters" in the empty state also turns "View my courses" off, so everything shows again (QA, 16 Dec)
+      $('.lib-reset', lib).addEventListener('click', () => { if (box.checked) { box.checked = false; box.dispatchEvent(new Event('change')); } });
       box.addEventListener('change', () => { mine = box.checked; box.setAttribute('aria-checked', mine); lab.classList.toggle('is-on', mine); lib.classList.toggle('is-mine', mine); deck(mine); page = 1; render(); });
     }
     syncHearts(); render();
