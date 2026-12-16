@@ -594,6 +594,15 @@
 
   $('#restartDemo').addEventListener('click', () => { S.stack = [{ v: 'home' }]; S.tab = 'home'; closeSheet(); render(); showOnboarding(); });
 
+
+  /* fit phones to the visitor's screen height */
+  function fit() {
+    const h = window.innerHeight, w = window.innerWidth;
+    const f = Math.max(.55, Math.min(1, (h - (w < 600 ? 70 : 130)) / 800, (w - 36) / 380));
+    document.documentElement.style.setProperty('--fit', f.toFixed(3));
+  }
+  window.addEventListener('resize', fit); fit();
+
   mountLive();
   showOnboarding();
   buildFan(); buildStoryMobile(); buildCompare(); setStory('lock');
