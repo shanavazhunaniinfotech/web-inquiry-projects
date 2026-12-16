@@ -191,25 +191,25 @@ HOME_REGIONS = [
   # name, category, area, poster image, page url
   ('Silicon Valley', 'tech', 'Northern California', 'sv27-900.jpg', '../silicon-valley/'),
   ('Silicon Desert', 'tech', 'Arizona', 'r/sd27-900.jpg', '../silicon-desert/'),
-  ('Silicon Hills', 'tech', 'Austin, Texas', 'p-silicon-hills.jpg', None),
-  ('Silicon Forest', 'tech', 'Oregon', 'p-silicon-forest.jpg', None),
-  ('DFW Technoplex', 'tech', 'Dallas–Fort Worth', 'p-dfw.jpg', None),
-  ('Tech Coast', 'tech', 'Southern California', 'p-tech-coast.jpg', None),
-  ('East Coast Tech', 'tech', 'U.S. East Coast', 'p-east-coast-tech.jpg', None),
-  ('Tech Triangle', 'tech', 'North Carolina', 'p-tech-triangle.jpg', None),
+  ('Silicon Hills', 'tech', 'Austin, Texas', 'p27/sh.jpg', None),
+  ('Silicon Forest', 'tech', 'Oregon', 'p27/sf.jpg', None),
+  ('DFW Technoplex', 'tech', 'Dallas–Fort Worth', 'p27/dfw.jpg', None),
+  ('Tech Coast', 'tech', 'Southern California', 'p27/tc.jpg', None),
+  ('East Coast Tech', 'tech', 'U.S. East Coast', 'p27/ect.jpg', None),
+  ('Tech Triangle', 'tech', 'North Carolina', 'p27/tt.jpg', None),
   ('Lone Star Tech', 'tech', 'Texas', 'poster-soon.svg', None),
   ('New York Photonics', 'tech', 'New York', 'poster-soon.svg', None),
   ('South Florida Tech Gateway', 'tech', 'South Florida', 'poster-soon.svg', None),
-  ('Silicon Europe', 'tech', 'Europe', 'p-silicon-europe.jpg', None),
-  ('Techno Tokyo', 'tech', 'Japan', 'p-techno-tokyo.jpg', None),
+  ('Silicon Europe', 'tech', 'Europe', 'p27/se.jpg', None),
+  ('Techno Tokyo', 'tech', 'Japan', 'p27/ttkyo.jpg', None),
   ('Málaga', 'tech', 'Spain', 'poster-soon.svg', None),
-  ('Silicon World', 'tech', 'Global', 'p-silicon-world.jpg', None),
-  ('Bioscience West', 'bio', 'Western U.S.', 'p-bioscience-west.jpg', None),
-  ('Bioscience East', 'bio', 'Eastern U.S.', 'p-bioscience-east.jpg', None),
-  ('Bioscience Midwest', 'bio', 'Midwest', 'p-bio-midwest.jpg', None),
-  ('BIO Triangle', 'bio', 'North Carolina', 'p-bio-triangle.jpg', None),
-  ('BIO Europe', 'bio', 'Europe', 'p-bio-europe.jpg', None),
-  ('Global BIO', 'bio', 'Global', 'p-global-bio.jpg', None),
+  ('Silicon World', 'tech', 'Global', 'p27/sw.jpg', None),
+  ('Bioscience West', 'bio', 'Western U.S.', 'p27/bw.jpg', None),
+  ('Bioscience East', 'bio', 'Eastern U.S.', 'p27/be.jpg', None),
+  ('Bioscience Midwest', 'bio', 'Midwest', 'p27/bmw.jpg', None),
+  ('BIO Triangle', 'bio', 'North Carolina', 'p27/bt.jpg', None),
+  ('BIO Europe', 'bio', 'Europe', 'p27/bioe.jpg', None),
+  ('Global BIO', 'bio', 'Global', 'p27/gb.jpg', None),
 ]
 ICON = lambda d: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'
 PROMO = [
@@ -235,9 +235,10 @@ home = dict(
             dict(name='Silicon Valley mouse pad', k='Gift', price=16, img='p-silicon-valley.jpg', url='../silicon-valley/#buy')],
   promo=PROMO, wide=['p-silicon-world.jpg', 'p-global-bio.jpg'],
 )
-SIZES = {'Silicon Valley': '24″ × 36″', 'Silicon Desert': '20″ × 29″'}
+SIZES = {'Silicon Valley': '24″ × 36″', 'Tech Triangle': '29″ × 20″', 'Silicon World': '29″ × 20″'}  # all other 2027 posters: 20″ × 29″ (store, Dec 2026)
+HAS27 = {'Lone Star Tech', 'New York Photonics', 'South Florida Tech Gateway', 'Málaga'}  # no 2027 poster in the store
 home['js'] = json.dumps(dict(dir=sorted(ALL.values(), key=lambda c: (c['l'] is None, c['n'].lower())),
-    maps=[dict(n=m['name'], c=m['cat'], a=m['area'], img=m['img'], u=m['url'], size=SIZES.get(m['name'], '')) for m in home['regions']]), ensure_ascii=False).replace('</', '<\\/')
+    maps=[dict(n=m['name'], c=m['cat'], a=m['area'], img=m['img'], u=m['url'], size='' if m['name'] in HAS27 else SIZES.get(m['name'], '20″ × 29″')) for m in home['regions']]), ensure_ascii=False).replace('</', '<\\/')
 os.makedirs(os.path.join(ROOT, 'home'), exist_ok=True)
 open(os.path.join(ROOT, 'home', 'index.html'), 'w').write(env.get_template('home.html.j2').render(**home))
 os.makedirs(os.path.join(ROOT, 'promotional-products'), exist_ok=True)

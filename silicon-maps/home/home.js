@@ -35,7 +35,7 @@
         view.classList.toggle("is-soon", !m.u);
         kEl.textContent = (m.c === "bio" ? "Bioscience" : "High Tech") + " · " + m.a;
         nEl.textContent = m.n;
-        mEl.textContent = m.u ? "2027 edition out now" + (m.size ? " · " + m.size + " poster" : "") + " · 12-month calendar" : "Page coming soon. The poster and 2028 placements are available now.";
+        mEl.textContent = m.size ? "2027 edition out now · " + m.size + " poster · 12-month calendar" + (m.u ? "" : " · Page coming soon") : "Page coming soon. Ask us about this map.";
         aEl.innerHTML = m.u
           ? '<a class="btn btn--cta" href="' + esc(m.u) + '">Explore the map →</a><a class="btn btn--ghost" href="' + esc(m.u) + '#feature">Feature your company</a><a class="btn btn--ghost" href="' + esc(m.u) + '#buy">Buy a poster · $25</a>'
           : '<a class="btn btn--cta" href="#contact" data-map="' + esc(m.n) + '">Ask about this map</a>';
