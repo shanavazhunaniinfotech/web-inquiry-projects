@@ -396,6 +396,13 @@
   document.querySelectorAll('.cp-row').forEach(row => {
     const name = row.querySelector('h3').textContent.trim(), id = row.dataset.camp || S.slug(name), cat = row.dataset.cat;
     const known = row.dataset.camp || S.seeds[id];
+    // a pause or close made on the campaign dashboard shows here too
+    let cd = null; try { cd = JSON.parse(localStorage.getItem('st-cd-' + id) || 'null'); } catch (e) { cd = null; }
+    if (cd && cd.status && cat === 'live' && cd.status !== 'live') {
+      const b = row.querySelector('.meta .badge'), when = row.querySelector('.meta .badge + span');
+      if (cd.status === 'paused') { if (b) { b.className = 'badge b-amber'; b.textContent = 'Paused'; } if (when) when.innerHTML = '<i class="ph-bold ph-pause"></i>New applications paused'; }
+      if (cd.status === 'completed') { if (b) { b.className = 'badge b-blue'; b.textContent = 'Closed'; } if (when) when.innerHTML = '<i class="ph-bold ph-flag-checkered"></i>Closed to new applications · agreed work carries on'; }
+    }
     const draft = cat === 'draft', dash = `../campaign/?c=${encodeURIComponent(id)}${known ? '' : '&t=' + encodeURIComponent(name)}`, wiz = `../campaign-new/?c=${encodeURIComponent(id)}`;
     row.querySelectorAll('.thumb, h3 a').forEach(a => { a.href = draft ? wiz : dash; });
     const n = row.querySelector('a.num'); if (n) n.href = dash + '#people';
