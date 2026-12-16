@@ -321,10 +321,10 @@
         var hit = null; ((PD[slug] || {}).COMPANY || []).some(function (p) { return p.b.some(function (x) { var m = /^([\d,]+\+) vocational/.exec(x); if (m) hit = m[1]; return !!m; }); });
         return hit;
       };
-      var DEF = { credit: 'From £2', sub: 'From £30', venue: 'From £200', free: 'Access 3000+ courses', ccredit: 'Use credits on 3000+ courses', csub: 'Unlimited access to 3000+ courses for 12 months', cvenue: '3000+ trainers to choose from' };
+      var DEF = { credit: 'From £2', sub: 'From £39', venue: 'From £200', free: 'Access 3000+ courses', ccredit: 'Use credits on 3000+ courses', csub: 'Unlimited access to 3000+ courses for 12 months', cvenue: '3000+ trainers to choose from' };
       psel.innerHTML += SECT.map(function (s) { return '<option value="' + s.slug + '">' + esc(s.name) + '</option>'; }).join('');
       var priceOf = function (slug, t) { var l = ((PD[slug] || {}).COMPANY || []).filter(function (x) { return x.t === t; })[0]; return l ? 'From £' + l.p : 'Price on request'; };
-      var setT = function (sel, v) { var n = $(sel); if (n) n.textContent = v; };
+      var setT = function (sel, v) { var n = $(sel); if (!n) return; n.textContent = v; if (/^\[data-pp/.test(sel) && n.nextElementSibling) n.nextElementSibling.hidden = (v === 'Price on request'); };
       var apply = function (slug, fromUser) {
         var sec = SECT.filter(function (s) { return s.slug === slug; })[0];
         var note = $('#psectNote'), hint = $('#psectHint');
