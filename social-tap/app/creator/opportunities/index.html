@@ -426,17 +426,24 @@
     var list = $('.op-list');
     // broadcast campaigns launched on the brand side (same browser, prototype)
     var bc = []; try { bc = JSON.parse(localStorage.getItem('st-broadcast') || '[]'); } catch (e) { bc = []; }
-    var tpl = $('.op-card', list);
+    // clone a card that has a "View & apply" button (the first card may be an applied one without it)
+    var tpl = $$('.op-card', list).filter(function (c) { return $('[data-opp]', c); })[0] || $('.op-card', list);
+    var set = function (q, a, f) { var el = $(q, a); if (el) f(el); };
     bc.slice().reverse().forEach(function (c) {
       var a = tpl.cloneNode(true);
       a.dataset.cat = 'open local'; a.classList.add('op-new');
-      $('.thumb img', a).src = '../../../img/' + (c.img || 'post12.jpg');
-      $('h3', a).textContent = c.title; $('.op-body p', a).textContent = c.desc;
+      a.classList.remove('is-applied');
+      set('.thumb img', a, function (el) { el.src = '../../../img/' + (c.img || 'post12.jpg'); });
+      // the card is the brand's own, not the template brand's
+      set('.op-body .logo-mark', a, function (el) { el.style.background = '#4A2C1D'; el.innerHTML = 'GRIND<br>&amp; CO.'; });
+      set('.op-body .strong', a, function (el) { el.textContent = 'Grind & Co.'; });
+      $$('.is-saved, [data-like].pk', a).forEach(function (el) { el.classList.remove('is-saved', 'pk'); var i = $('i', el); if (i) { i.classList.remove('ph-fill'); i.classList.add('ph-bold'); } });
+      set('h3', a, function (el) { el.textContent = c.title; }); set('.op-body p', a, function (el) { el.textContent = c.desc || ''; });
       var badges = $$('.op-body .row .badge', a); badges.forEach(function (x) { x.remove(); });
-      $('.op-body .row', a).insertAdjacentHTML('beforeend', '<span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span><span class="badge b-pink no-dot">New</span>');
-      $('.op-reward b', a).textContent = c.reward || '£150'; $('.op-reward span', a).textContent = c.extra || 'Broadcast by Grind & Co.';
-      $('.meta', a).innerHTML = '<span><i class="ph-duotone ph-broadcast"></i>Anyone can apply</span><span><i class="ph-duotone ph-calendar-blank"></i>' + esc(c.due || 'Due in 3 weeks') + '</span>';
-      $('[data-opp]', a).dataset.opp = 'Grind & Co. · ' + c.title;
+      set('.op-body .row', a, function (el) { el.insertAdjacentHTML('beforeend', '<span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span><span class="badge b-pink no-dot">New</span>'); });
+      set('.op-reward b', a, function (el) { el.textContent = c.reward || '£150'; }); set('.op-reward span', a, function (el) { el.textContent = c.extra || 'Broadcast by Grind & Co.'; });
+      set('.meta', a, function (el) { el.innerHTML = '<span><i class="ph-duotone ph-broadcast"></i>Anyone can apply</span><span><i class="ph-duotone ph-calendar-blank"></i>' + esc(c.due || 'Due in 3 weeks') + '</span>'; });
+      set('[data-opp]', a, function (el) { el.dataset.opp = 'Grind & Co. · ' + c.title; });
       list.insertBefore(a, list.firstChild);
     });
     // live tab counts

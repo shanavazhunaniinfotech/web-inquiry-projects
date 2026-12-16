@@ -53,7 +53,7 @@
   function oState(oid) { return st.orders.filter(function (o) { return o.id === oid; })[0]; }
 
   // ---------------------------------------------------------------- header
-  var title = C.title || 'New campaign', status = C.status || 'live';
+  var title = C.title || 'New campaign', status = st.status || C.status || 'live';
   document.title = title + ' · My campaign · Social Tap';
   $('#cd-title').textContent = title; $('#cd-crumb').textContent = title;
   $('#cd-impact').href = '../campaign-results/?c=' + encodeURIComponent(id);
@@ -97,6 +97,7 @@
     var f = $('#cd-pf').value;
     var list = PEOPLE.filter(function (p) { return !f || pState(p.id).s === f; });
     $('#n-people').textContent = PEOPLE.length;
+    var pn = $('#cd-pnote'); if (pn) pn.textContent = 'The 8 people you\'ve talked to most recently, out of 24 applications (sample data).';
     $('#cd-people').innerHTML = list.length ? list.map(function (p) {
       var s = pState(p.id).s;
       return '<div class="li"><img class="av" src="' + IMG + p.img + '" alt=""><div class="li-main"><b>' + esc(p.n) + ' <span class="badge no-dot ' + PB[s] + '">' + s + '</span></b><small>' + esc(p.niche) + '</small><small class="muted"><i class="ph-bold ph-sparkle" style="color:var(--pink)"></i> ' + esc(p.sum) + '</small></div>'
@@ -187,6 +188,7 @@
     var mg = t.closest('[data-manage]'); if (mg) {
       if (mg.dataset.manage === 'pause') { status = status === 'paused' ? 'live' : 'paused'; log(status === 'paused' ? 'ph-pause' : 'ph-play', status === 'paused' ? 'You paused new applications' : 'You resumed the campaign'); toast(status === 'paused' ? 'Paused. Agreed work carries on.' : 'Campaign resumed'); }
       else { status = 'completed'; log('ph-flag-checkered', 'You closed the campaign to new applications'); toast('Closed to new applications. Agreed work carries on until it\'s finished.'); }
+      st.status = status; save();
       if (S.get(id)) { var r = S.get(id); r.status = status; S.save(r); }
       hero(); renderManage(); $('#m-manage').classList.remove('is-on'); return;
     }

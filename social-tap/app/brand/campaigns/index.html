@@ -49,7 +49,8 @@
       .cp-stats { grid-row: auto; }
       .cp-acts .btn { flex: 1; }
       .cp-list.is-grid { grid-template-columns: minmax(0, 1fr); }
-      .cp-tools .select { flex: 1 1 0; min-width: 0; }
+      .cp-tools .search { flex: 1 1 100%; }
+      .cp-tools .select { flex: 1 1 0; min-width: 0; width: 0; } /* WebKit keeps a select at its text width unless given a width */
       .cp-row { align-items: start; }
       .cp-stats .num { font-size: 19px; }
       .cp-stats { gap: 10px 0; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -380,7 +381,6 @@
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const BADGE = { live: ['b-green', 'Live'], private: ['b-blue', 'Private'], submitted: ['b-blue', 'Submitted'], completed: ['', 'Completed'], draft: ['', 'Draft'], paused: ['', 'Paused'] };
   S.all().slice().reverse().forEach(r => {
-    if (!r.title && !r.text) return;
     const st = r.status || 'draft', cat = st === 'private' || st === 'paused' ? 'live' : st, b = BADGE[st] || BADGE.draft;
     const a = document.createElement('article');
     a.className = 'card cp-row'; a.dataset.cat = cat; a.dataset.camp = r.id;

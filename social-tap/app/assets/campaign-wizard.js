@@ -68,7 +68,7 @@
     ['commercial', 'Commercial terms', 'currency-gbp', [['rights', 'Usage rights', 1], ['rightsDur', 'Usage duration and channels', 1], ['revisions', 'Revisions', 1], ['costs', 'Costs', 1], ['milestones', 'Payment milestones', 1]]],
     ['logistics', 'Logistics', 'truck', [['delivery', 'Product delivery or collection'], ['visit', 'Visit details'], ['dates', 'Dates and deadlines']]],
     ['compliance', 'Compliance and success', 'shield-check', [['disclosure', 'Advertising disclosure'], ['permissions', 'Permissions'], ['claims', 'Claims'], ['metrics', 'Success metrics']]],
-    ['creative', 'Creative assistance (optional)', 'magic-wand', [['scripts', 'Scripts or storyboard'], ['captions', 'Captions'], ['hashtags', 'Hashtags'], ['inspiration', 'Visual inspiration']]]
+    ['creative', 'Creative assistance (optional)', 'magic-wand', [['scripts', 'Scripts or storyboards'], ['captions', 'Captions'], ['hashtags', 'Hashtags'], ['inspiration', 'Visual inspiration']]]
   ];
   var STEP_LABEL = ['Getting started', 'Your goals', 'AI strategy', 'How people help', 'Content', 'Your people', 'Budget', 'Creative brief', 'Ready'];
 
@@ -154,7 +154,7 @@
     var st = function (k) { return (R.strategy[k] && R.strategy[k].v) || ''; };
     var total = R.budget.total, mode = R.budget.mode;
     var title = R.title || (R.goals.indexOf('Promote an event') > -1 ? 'Menu Launch Evening' : 'New Menu Weekdays');
-    return {
+    var D = {
       title: [title, 'Weekday Taste Test', 'Try the New Menu'],
       intro: ['Grind & Co. is an independent coffee shop and brunch café in Manchester\'s Northern Quarter, roasting its own beans since 2019.'],
       objective: [st('objective') || 'More weekday visits and awareness of the new menu.'],
@@ -186,6 +186,30 @@
       hashtags: ['#ad #GrindAndCo #ManchesterFood #NorthernQuarter'],
       inspiration: ['Warm, natural light. Real moments, not posed. See the photos in your brand profile.']
     };
+    var ALT = {
+      intro: 'Grind & Co. is a friendly, independent café in the Northern Quarter, known for house-roasted coffee and all-day brunch.',
+      objective: 'Get more people through the door Monday to Thursday to try the new menu.',
+      audience: 'People who live or work near the Northern Quarter, coffee lovers and families looking for a relaxed weekday spot.',
+      deliv: (planText() || '1 × Experience and review video') + '\nPlus 1 Story on the day of the visit.',
+      duration: 'Four weeks from launch, with content spread across the month.',
+      channels: 'Instagram first, then TikTok and Facebook.',
+      posting: R.posting === 'no' ? 'No posting: deliver the files to us within 7 days of your visit.' : 'Post within 5 days of your visit and pin it to your profile for a week.',
+      restrict: 'Keep it honest: no scripted praise.\nNo competitor names.\nNo filters that change how the food looks.',
+      assetsTxt: 'Use the logo and menu photos from your brand profile. Ask us for the new menu PDF.',
+      costs: 'Agreed with each person before work starts and shown in their work order.',
+      delivery: 'Nothing to post out: people visit the café.',
+      visit: 'Weekdays 8am–5pm. Tell the team you\'re with Social Tap and your drink and dish are on us.',
+      dates: 'Visits in weeks 1–3, content within 7 days of each visit, campaign ends in week 4.',
+      disclosure: 'Use #ad at the start of the caption, or the platform\'s paid partnership label.',
+      permissions: 'Ask before filming staff or other customers. No children shown without a parent\'s OK.',
+      claims: 'Stick to facts we can prove: what\'s on the menu, prices and opening times.',
+      metrics: 'Campaign code uses, saves and shares, and weekday visits compared with last month.',
+      scripts: 'Open: walking in from the street.\nMiddle: ordering and the first bite.\nClose: "I\'d come back for…"',
+      hashtags: '#ad #GrindAndCo #NQManchester #ManchesterCoffee',
+      inspiration: 'Bright mornings at the window bar, steam from the cups, real reactions.'
+    };
+    Object.keys(ALT).forEach(function (k) { if (D[k] && D[k].length === 1) D[k].push(ALT[k]); });
+    return D;
   }
   function aiBrief(only) {
     var d = briefDraft();
@@ -198,6 +222,11 @@
       if (only && !val) val = k === 'rightsDur' ? '12 months on Grind & Co.\'s own social channels (Instagram, Facebook and TikTok). Ads need separate agreement.' : k === 'milestones' ? 'Paid in full when you approve the content. The money is held safely by Social Tap from when you both accept the work order.' : val;
       R.brief[k] = { v: val, n: n, ai: true, ok: false };
     });
+  }
+  function manualBrief() {
+    var st = function (k) { return (R.strategy[k] && R.strategy[k].v) || ''; };
+    var put = function (k, v) { if (v && !((R.brief[k] || {}).v || '').trim()) R.brief[k] = { v: v, ok: false, mine: true }; };
+    put('title', R.title); put('objective', st('objective')); put('audience', st('audience')); put('duration', st('duration')); put('channels', st('platforms'));
   }
   function secOf(k) { for (var i = 0; i < BRIEF.length; i++) for (var j = 0; j < BRIEF[i][3].length; j++) if (BRIEF[i][3][j][0] === k) return BRIEF[i][0]; return ''; }
   function fmt(k) { return FORMATS.filter(function (f) { return f[0] === k; })[0]; }
@@ -345,10 +374,10 @@
       '<div class="cw-fgroup"><p class="cn-sec">Location and audience location</p><p class="hint">Local, regional, national or international; radius or areas.</p>' + chipGroup('reach', FG.reach, true)
       + '<div class="grid g-2 mt-12" style="gap:12px"><div class="field"><label for="cw-areas">Areas</label><input id="cw-areas" class="input" data-pf="areas" value="' + esc(f.areas) + '"></div><div class="field"><label for="cw-radius">Radius: <span class="pk" id="cw-rv">' + f.radius + ' miles</span></label><input id="cw-radius" type="range" min="1" max="50" value="' + f.radius + '" data-pf="radius" style="width:100%;accent-color:var(--pink);height:44px"></div></div></div>'
       + '<div class="cw-fgroup"><p class="cn-sec">Interests and communities</p><p class="hint">Food, fashion, fitness, parenting, technology; friends, family or niche communities.</p>' + chipGroup('interests', FG.interests) + '</div>'
-      + '<div class="cw-fgroup"><p class="cn-sec">Platforms</p>' + chipGroup('platforms', FG.platforms) + '</div>'
-      + '<div class="cw-fgroup"><p class="cn-sec">Creator experience</p>' + chipGroup('exp', FG.exp) + '</div>'
-      + '<div class="cw-fgroup"><p class="cn-sec">Audience size</p>' + chipGroup('size', FG.size, true) + '</div>'
-      + '<div class="cw-fgroup"><p class="cn-sec">Evidence and availability</p><p class="hint">Only show people who have:</p><div class="grid g-2" style="gap:8px">' + FG.evidence.map(function (e) { return '<label class="check small"><input type="checkbox" data-ev="' + e[0] + '"' + (f.evidence.indexOf(e[0]) > -1 ? ' checked' : '') + '>' + esc(e[1]) + '</label>'; }).join('') + '</div></div>';
+      + '<div class="cw-fgroup"><p class="cn-sec">Platforms</p><p class="hint">Facebook, Instagram, TikTok, YouTube and other supported channels.</p>' + chipGroup('platforms', FG.platforms) + '</div>'
+      + '<div class="cw-fgroup"><p class="cn-sec">Creator experience</p><p class="hint">Everyday people, experienced creators or professional influencers.</p>' + chipGroup('exp', FG.exp) + '</div>'
+      + '<div class="cw-fgroup"><p class="cn-sec">Audience size</p><p class="hint">No minimum, small, medium or large following.</p>' + chipGroup('size', FG.size, true) + '</div>'
+      + '<div class="cw-fgroup"><p class="cn-sec">Evidence and availability</p><p class="hint">Available engagement data, portfolio, ratings, completed collaborations and ability to deliver. Only show people who have:</p><div class="grid g-2" style="gap:8px">' + FG.evidence.map(function (e) { return '<label class="check small"><input type="checkbox" data-ev="' + e[0] + '"' + (f.evidence.indexOf(e[0]) > -1 ? ' checked' : '') + '>' + esc(e[1]) + '</label>'; }).join('') + '</div></div>';
     matches();
   };
   function matches() {
@@ -396,31 +425,41 @@
     var b = function (k) { return ((R.brief[k] || {}).v || '').trim(); };
     var req = ['title', 'keymsg', 'deliv', 'dates'].filter(function (k) { return !b(k); });
     var stratOk = STRAT.every(function (p) { return R.strategy[p[0]] && R.strategy[p[0]].ok; });
-    var miss = missingTerms();
+    var miss = missingTerms(), missKey = (BRIEF[4][3].filter(function (f) { return !((R.brief[f[0]] || {}).v || '').trim(); })[0] || [])[0];
     var needInvite = R.vis === 'find' || R.vis === 'private';
     return [
       [true, 'Brand verified', 'Grind & Co. · ' + BRAND.approved],
-      [stratOk, 'Strategy approved', stratOk ? 'All six parts approved' : 'Approve your strategy', 2],
-      [!!R.approved, 'Creative brief approved', R.approved ? 'Approved by you' : 'Approve your brief', 7],
-      [!req.length, 'Required fields', req.length ? 'Missing: ' + req.join(', ').replace('keymsg', 'key messages').replace('deliv', 'deliverables') : 'Title, key messages, deliverables and dates', 7],
-      [!miss.length, 'Commercial terms', miss.length ? 'Missing: ' + miss.join(', ') : 'Rights, revisions, costs and payment milestones', 7],
-      [!!R.claimsOk, 'Claims reviewed', R.claimsOk ? 'You checked every claim' : 'Tick the claims check in your brief', 7]
-    ].concat(needInvite ? [[R.invited.length > 0, 'People invited', R.invited.length ? R.invited.length + ' invited' : 'Invite at least one person']] : []);
+      [stratOk, 'Strategy approved', stratOk ? 'All six parts approved' : 'Approve your strategy', 2, '[data-cw-next="2"]'],
+      [!!R.approved, 'Creative brief approved', R.approved ? 'Approved by you' : 'Approve your brief', 7, '#cw-claims'],
+      [!req.length, 'Required fields', req.length ? 'Missing: ' + req.join(', ').replace('keymsg', 'key messages').replace('deliv', 'deliverables') : 'Title, key messages, deliverables and dates', 7, req.length ? '#bf-' + req[0] : ''],
+      [!miss.length, 'Commercial terms', miss.length ? 'Missing: ' + miss.join(', ') : 'Rights, revisions, costs and payment milestones', 7, missKey ? '#bf-' + missKey : ''],
+      [!!R.claimsOk, 'Claims reviewed', R.claimsOk ? 'You checked every claim' : 'Tick the claims check in your brief', 7, '#cw-claims']
+    ].concat(needInvite ? [[R.invited.length > 0, 'People invited', R.invited.length ? R.invited.length + ' invited' : 'Invite at least one person', 8, '#cw-invite']] : []);
   }
   RENDER[8] = function () {
     $$('#cn-who .opt').forEach(function (o) { o.classList.toggle('is-on', o.dataset.vis === R.vis); });
+    checksUI();
+    var inv = $('#cw-invite');
+    inv.hidden = !(R.vis === 'find' || R.vis === 'private');
+    if (!inv.hidden) {
+      $('#cw-inv-n').textContent = R.invited.length + ' invited';
+      $('#cw-inv-note').textContent = R.vis === 'private' ? 'Only the people you invite can see this campaign.' : 'Invited people get your brief and can accept or reply.';
+      $('#cw-inv-list').innerHTML = ranked().map(function (m) { return matchRow(m, true); }).join('');
+    }
+    summary();
+  };
+  function checksUI() {
     var cs = checks(), allOk = cs.every(function (c) { return c[0]; }), draft = R.vis === 'save' || !R.vis;
     $('#cw-checks').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-list-checks"></i>Before you go live</h3></div>' + cs.map(function (c) {
-      return '<div class="cw-check"><i class="ph-fill ph-' + (c[0] ? 'check-circle ok' : 'warning-circle no') + '"></i><div><b>' + esc(c[1]) + '</b><small>' + esc(c[2]) + '</small>' + (!c[0] && c[3] != null ? '<button type="button" class="link" data-jump="' + c[3] + '">Fix it</button>' : '') + '</div></div>';
+      return '<div class="cw-check"><i class="ph-fill ph-' + (c[0] ? 'check-circle ok' : 'warning-circle no') + '"></i><div><b>' + esc(c[1]) + '</b><small>' + esc(c[2]) + '</small>' + (!c[0] && c[3] != null ? '<button type="button" class="link" data-jump="' + c[3] + '"' + (c[4] ? ' data-focus="' + c[4] + '"' : '') + '>Fix it</button>' : '') + '</div></div>';
     }).join('') + (draft ? '' : allOk ? '' : '<p class="xs muted mt-8">Saving a draft is always possible.</p>');
     var L = { publish: ['broadcast', 'Publish'], find: ['paper-plane-tilt', 'Invite'], private: ['lock-simple', 'Invite'], save: ['floppy-disk', 'Save draft'] }[R.vis || 'publish'];
     var btn = $('#cw-launch');
     btn.innerHTML = '<i class="ph-bold ph-' + L[0] + '"></i><span>' + L[1] + '</span>';
     btn.disabled = !R.vis || (!draft && !allOk);
     if (R.vis === 'save' || !R.vis) btn.removeAttribute('data-done'); else btn.setAttribute('data-done', '../campaigns/');
-    var inv = $('#cw-invite');
-    inv.hidden = !(R.vis === 'find' || R.vis === 'private');
-    if (!inv.hidden) inv.innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-sparkle"></i>AI-recommended people</h3><span class="badge no-dot">' + R.invited.length + ' invited</span></div>' + (R.vis === 'private' ? '<p class="hint">Only the people you invite can see this campaign.</p>' : '') + '<div class="list" data-paginate="4" data-noun="people" data-pg-compact>' + ranked().map(function (m) { return matchRow(m, true); }).join('') + '</div>';
+  }
+  function summary() {
     var st = function (k) { return (R.strategy[k] && R.strategy[k].v) || '—'; };
     $('#cw-summary').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-clipboard-text"></i>' + esc(R.title || 'Your campaign') + '</h3><a class="link" href="#step-7" data-jump="7">Edit brief</a></div>'
       + '<div class="cn-kv"><span>Goals</span><b>' + esc(R.goals.join(', ') || '—') + '</b></div>'
@@ -446,7 +485,7 @@
     var empty = STRAT.filter(function (p) { return !((R.strategy[p[0]] || {}).v || '').trim(); }).map(function (p) { return p[1].toLowerCase(); });
     if (empty.length) return err(2, 'Fill in: ' + empty.join(', ') + '.');
     STRAT.forEach(function (p) { R.strategy[p[0]].ok = true; }); // "I'm happy with this strategy" confirms every part
-    if (R.route === 'manual') { aiBrief(); }
+    if (R.route === 'manual') manualBrief();
     return err(2, '');
   };
   VALID[3] = function () { return err(3, R.help.length ? '' : 'Choose at least one way people can help.'); };
@@ -480,11 +519,12 @@
   // ---------------------------------------------------------------- Find people first (conversation-led route)
   var PP = { who: null, mine: false, theirs: false };
   function ppList() {
-    $('#cw-pp').innerHTML = '<h2 id="m-people-t" style="font-size:22px;font-weight:900">Find people first</h2><p class="muted small">AI-recommended people for ' + esc(BRAND.name) + '. Start a conversation, agree the ideas together, then turn it into a campaign.</p>'
-      + '<div class="cw-pp-list">' + PEOPLE.slice(0, 6).map(function (p) { return '<button type="button" class="cw-pp-card" data-pp="' + p.id + '"><img src="' + IMG + p.img + '" alt=""><span><b>' + esc(p.n) + '</b><small>' + esc(p.niche) + '</small><small>' + esc(p.area) + '</small></span></button>'; }).join('') + '</div>'
-      + '<p class="xs muted mt-12">Follower counts are audience size, not reach.</p>';
+    $('#cw-pp').innerHTML = '<h2 id="m-people-t" style="font-size:22px;font-weight:900">Find people first</h2><p class="muted small">AI-recommended people for ' + esc(BRAND.name) + '. Start a conversation, agree the ideas together, then turn it into a campaign.</p>';
+    $('#cw-pp-wrap').hidden = false;
+    $('#cw-pp-list').innerHTML = PEOPLE.map(function (p) { return '<button type="button" class="cw-pp-card" data-pp="' + p.id + '"><img src="' + IMG + p.img + '" alt=""><span><b>' + esc(p.n) + '</b><small>' + esc(p.niche) + '</small><small>' + esc(p.area) + '</small></span></button>'; }).join('');
   }
   function ppConvo() {
+    $('#cw-pp-wrap').hidden = true;
     var p = PEOPLE.filter(function (x) { return x.id === PP.who; })[0], first = p.n.split(' ')[0];
     $('#cw-pp').innerHTML = '<button type="button" class="link" data-pp-back><i class="ph-bold ph-arrow-left"></i>All people</button>'
       + '<div class="row mt-8" style="gap:12px"><img src="' + IMG + p.img + '" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover"><div><h2 id="m-people-t" style="font-size:20px;font-weight:900">Conversation with ' + esc(p.n) + '</h2><small class="muted">' + esc(p.niche) + '</small></div></div>'
@@ -535,7 +575,10 @@
     if (t.closest('[data-cw-back]')) { e.preventDefault(); go(cur - 1); return; }
     if (t.closest('[data-cw-manual]')) { R.route = 'manual'; err(1, ''); RENDER[1](); save(); toast('Switched to creating your own campaign. AI suggestions are optional.'); return; }
     var stp = t.closest('#cw-steps a'); if (stp) { e.preventDefault(); if (stp.getAttribute('aria-disabled') !== 'true') go(+stp.dataset.s); return; }
-    var jp = t.closest('[data-jump]'); if (jp) { e.preventDefault(); go(+jp.dataset.jump); return; }
+    var jp = t.closest('[data-jump]'); if (jp) { e.preventDefault(); var fs = jp.dataset.focus;
+      if (+jp.dataset.jump !== cur || !fs) go(+jp.dataset.jump, !fs);
+      if (fs) setTimeout(function () { var el = $(fs); if (!el) return; var d = el.closest('details'); if (d) d.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); }, 60);
+      return; }
     var ro = t.closest('#cw-route .opt'); if (ro) { setTimeout(function () { err(0, ''); }, 0); return; }
     if (t.closest('#cw-example')) { $('#cw-text').value = R.text = 'I want more people in Manchester to visit my restaurant during the week. We have a new menu and around £500.'; save(); return; }
     var g = t.closest('[data-goal]'); if (g) { setTimeout(function () { R.goals = $$('#cw-goals .opt.is-on').map(function (o) { o.setAttribute('aria-checked', 'true'); return o.dataset.goal; }); $$('#cw-goals .opt:not(.is-on)').forEach(function (o) { o.setAttribute('aria-checked', 'false'); }); err(1, ''); save(); }, 0); return; }
@@ -545,7 +588,7 @@
     var so = t.closest('[data-st-ok]'); if (so) { var k2 = so.dataset.stOk, st = R.strategy[k2] || (R.strategy[k2] = { v: '' }); if (!st.ok && !(st.v || '').trim()) { toast('Write something first, or ask AI to suggest it.'); return; } st.ok = !st.ok; RENDER[2](); save(); var b2 = $('[data-st-ok="' + k2 + '"]'); if (b2) b2.focus(); return; }
     var hp = t.closest('[data-help]'); if (hp) { setTimeout(function () { R.help = $$('#cw-help .opt.is-on').map(function (o) { return o.dataset.help; }); $$('#cw-help .opt').forEach(function (o) { o.setAttribute('aria-checked', o.classList.contains('is-on')); }); autoPosting(); $$('#cw-posting .chip').forEach(function (c) { c.classList.toggle('is-on', c.dataset.post === R.posting); }); postingWhy(); err(3, ''); save(); }, 0); return; }
     var po = t.closest('[data-post]'); if (po) { setTimeout(function () { R.posting = po.dataset.post; R.postingSet = true; save(); }, 0); return; }
-    var fx = t.closest('[data-fx]'); if (fx) { e.stopPropagation(); var f = fmt(fx.dataset.fx); $('#cw-fx').innerHTML = '<h2 id="m-format-t" style="font-size:22px;font-weight:900">' + esc(f[1]) + '</h2><p class="muted">' + esc(f[2]) + '</p><img src="' + IMG + f[3] + '" alt="Example: ' + esc(f[1]) + '" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-top:12px"><div class="cn-kv mt-12"><span>Example concept</span><b>' + esc(f[4]) + '</b></div><div class="cn-kv"><span>Channel</span><b>' + esc(f[5]) + '</b></div><div class="cn-kv"><span>Length</span><b>' + esc(f[6]) + '</b></div><div class="cn-kv"><span>Suggested quantity</span><b>' + f[7] + ' per person</b></div><div class="row-between mt-16"><button class="btn btn-ghost" data-close>Close</button><button class="btn btn-primary" data-close data-fx-add="' + f[0] + '">' + (R.formats.indexOf(f[0]) > -1 ? 'Keep in my plan' : 'Add to my plan') + '</button></div>'; openModal('m-format'); return; }
+    var fx = t.closest('[data-fx]'); if (fx) { e.stopPropagation(); var fcard = fx.closest('.opt'); setTimeout(function () { var on = R.formats.indexOf(fx.dataset.fx) > -1; fcard.classList.toggle('is-on', on); fcard.setAttribute('aria-checked', on); }, 0); var f = fmt(fx.dataset.fx); $('#cw-fx').innerHTML = '<h2 id="m-format-t" style="font-size:22px;font-weight:900">' + esc(f[1]) + '</h2><p class="muted">' + esc(f[2]) + '</p><img src="' + IMG + f[3] + '" alt="Example: ' + esc(f[1]) + '" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-top:12px"><div class="cn-kv mt-12"><span>Example concept</span><b>' + esc(f[4]) + '</b></div><div class="cn-kv"><span>Channel</span><b>' + esc(f[5]) + '</b></div><div class="cn-kv"><span>Length</span><b>' + esc(f[6]) + '</b></div><div class="cn-kv"><span>Suggested quantity</span><b>' + f[7] + ' per person</b></div><div class="row-between mt-16"><button class="btn btn-ghost" data-close>Close</button><button class="btn btn-primary" data-close data-fx-add="' + f[0] + '">' + (R.formats.indexOf(f[0]) > -1 ? 'Keep in my plan' : 'Add to my plan') + '</button></div>'; openModal('m-format'); return; }
     var fa = t.closest('[data-fx-add]'); if (fa) { if (R.formats.indexOf(fa.dataset.fxAdd) < 0) R.formats.push(fa.dataset.fxAdd); RENDER[4](); save(); return; }
     var fm = t.closest('[data-fmt]'); if (fm) { setTimeout(function () {
       if (fm.dataset.fmt === 'notsure') { fm.classList.remove('is-on'); Object.keys(FORMAT_AI).forEach(function (k) { if (R.formats.indexOf(k) < 0) R.formats.push(k); }); toast('AI picked 3 formats that suit your goals. Change anything you like.'); }
@@ -557,7 +600,9 @@
     var bai = t.closest('[data-bf-ai]'); if (bai) { var k4 = bai.dataset.bfAi; var cur4 = R.brief[k4]; if (cur4) { cur4.edited = false; } aiBrief(k4); RENDER[7](); save(); var nf4 = $('#bf-' + k4); if (nf4) nf4.focus(); return; }
     var sok = t.closest('[data-sec-ok]'); if (sok) { R.briefOk = R.briefOk || {}; var sk = sok.dataset.secOk; R.briefOk[sk] = !R.briefOk[sk]; if (!R.briefOk[sk]) R.approved = false; RENDER[7](); save(); var b5 = $('[data-sec-ok="' + sk + '"]'); if (b5) b5.focus(); return; }
     var vo = t.closest('#cn-who .opt'); if (vo) { setTimeout(function () { R.vis = vo.dataset.vis; RENDER[8](); save(); }, 0); return; }
-    var iv = t.closest('[data-invite]'); if (iv) { var id = iv.dataset.invite, i = R.invited.indexOf(id); if (i > -1) R.invited.splice(i, 1); else R.invited.push(id); RENDER[8](); save(); var b6 = $('[data-invite="' + id + '"]'); if (b6) b6.focus(); return; }
+    var iv = t.closest('[data-invite]'); if (iv) { var id = iv.dataset.invite, i = R.invited.indexOf(id); if (i > -1) R.invited.splice(i, 1); else R.invited.push(id);
+      var on = R.invited.indexOf(id) > -1; iv.className = 'btn btn-sm ' + (on ? 'btn-soft' : 'btn-primary'); iv.setAttribute('aria-pressed', on); iv.innerHTML = on ? '<i class="ph-bold ph-check"></i>Invited' : 'Invite';
+      $('#cw-inv-n').textContent = R.invited.length + ' invited'; checksUI(); save(); return; }
     var pr = t.closest('[data-person]'); if (pr) { var pp = PEOPLE.filter(function (x) { return x.id === pr.dataset.person; })[0]; $('#cw-px').innerHTML = '<div class="row" style="gap:14px"><img src="' + IMG + pp.img + '" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><div><h2 id="m-person-t" style="font-size:22px;font-weight:900">' + esc(pp.n) + '</h2><small class="muted">' + esc(pp.niche) + '</small></div></div><div class="cn-kv mt-16"><span>Where</span><b>' + esc(pp.area) + '</b></div><div class="cn-kv"><span>Platforms</span><b>' + esc(pp.pf.join(', ')) + '</b></div><div class="cn-kv"><span>Experience</span><b>' + esc(pp.exp) + '</b></div><div class="cn-kv"><span>Followers</span><b>' + pp.fol + 'k (audience size, not reach)</b></div><div class="cn-kv"><span>Rating</span><b>' + (pp.rating ? pp.rating.toFixed(1) + ' from ' + pp.collabs + ' collaborations' : 'No ratings yet') + '</b></div><div class="cn-kv"><span>Engagement data</span><b>' + (pp.eng ? 'Verified, shared with brands' : 'Not shared yet') + '</b></div><div class="row-between mt-16"><a class="btn btn-ghost" href="../messages/">Message</a><button class="btn btn-primary" data-close>Close</button></div>'; openModal('m-person'); return; }
     var ppc = t.closest('[data-pp]'); if (ppc) { PP = { who: ppc.dataset.pp, mine: false, theirs: false }; ppConvo(); return; }
     if (t.closest('[data-pp-back]')) { ppList(); return; }
@@ -623,5 +668,5 @@
   var hm = location.hash.match(/step-(\d+)/), start = hm ? +hm[1] : (persisted() || R.reached ? R.at : 0);
   if (Q.get('saved') === '0') start = 0;
   go(Math.min(start, R.reached), false);
-  if (persisted()) { $('#cw-crumb').textContent = R.title || 'New campaign'; if (start > 0 && Q.get('c')) toast('Welcome back. We saved your progress at step ' + cur + '.'); }
+  if (persisted()) { var ud = new Date(R.updated || Date.now()); $('#cw-saved').innerHTML = '<i class="ph-bold ph-check-circle"></i>Autosaved · ' + ('0' + ud.getHours()).slice(-2) + ':' + ('0' + ud.getMinutes()).slice(-2); $('#cw-crumb').textContent = R.title || 'New campaign'; if (start > 0 && Q.get('c')) toast('Welcome back. We saved your progress at step ' + cur + '.'); }
 })();
