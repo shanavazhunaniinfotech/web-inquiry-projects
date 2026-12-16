@@ -7,7 +7,7 @@
   var viewF = document.querySelector("[data-view-front]"), viewB = document.querySelector("[data-view-back]");
   var fitBox = document.querySelector("[data-fit]");
   var printArea = document.querySelector("[data-print-area]");
-  var KEY = "tazzy-card-template-v1";
+  var KEY = "tazzy-card-template-v2";
 
   T.CARDS.forEach(function (c) {
     var o = document.createElement("option");
@@ -20,7 +20,7 @@
     return {
       name: f.name.value.trim(),
       category: f.category.value,
-      icon: f.icon.value,
+      version: f.version.value,
       shades: f.shades.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
       ingredients: f.ingredients.value.trim(),
       mayContain: f.mayContain.value.trim(),
@@ -31,7 +31,7 @@
     var f = form.elements;
     f.name.value = c.name || "";
     f.category.value = c.category || "Face";
-    f.icon.value = c.icon || "jar";
+    f.version.value = c.version || "";
     f.shades.value = (c.shades || []).join(", ");
     f.ingredients.value = c.ingredients || "";
     f.mayContain.value = c.mayContain || "";
@@ -41,20 +41,21 @@
   function scale() {
     [viewF, viewB].forEach(function (v) {
       var w = v.parentElement.clientWidth;
-      v.style.setProperty("--z", Math.min(1.25, w / 288).toFixed(4));
+      v.style.setProperty("--z", Math.min(1.1, w / T.W).toFixed(4));
     });
   }
 
   function render() {
     var c = read();
+    var o = { logo: opts.logo, qr: opts.qr, showQr: c.version === "qr" };
     var shown = Object.assign({}, c, {
       name: c.name || "Product Name",
       shades: c.shades.length ? c.shades : ["Shade name"],
       ingredients: c.ingredients || "Paste the full ingredient declaration here, exactly as it appears on your formula sheet."
     });
-    viewF.innerHTML = '<div class="tc-scale">' + T.front(shown, opts) + "</div>";
-    viewB.innerHTML = '<div class="tc-scale">' + T.back(shown, opts) + "</div>";
-    printArea.innerHTML = '<section class="page">' + T.front(shown, opts) + '</section><section class="page">' + T.back(shown, opts) + "</section>";
+    viewF.innerHTML = '<div class="tc-scale">' + T.front(shown, o) + "</div>";
+    viewB.innerHTML = '<div class="tc-scale">' + T.back(shown, o) + "</div>";
+    printArea.innerHTML = '<section class="page">' + T.front(shown, o) + '</section><section class="page">' + T.back(shown, o) + "</section>";
     scale();
     check();
     try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
@@ -62,6 +63,12 @@
 
   function check() {
     var back = viewB.querySelector(".tc-back");
+    var front = viewF.querySelector(".tc-front");
+    if (!T.frontFits(front)) {
+      fitBox.className = "fit bad";
+      fitBox.innerHTML = "<i><b style=\"width:100%\"></b></i><span>The product name or shades are too long for the front. Please shorten them.</span>";
+      return;
+    }
     var ok = T.fit(back);
     var printBack = printArea.querySelector(".tc-back");
     if (printBack) T.fit(printBack);
@@ -77,11 +84,11 @@
   form.addEventListener("change", render);
   start.addEventListener("change", function () {
     var c = T.CARDS.filter(function (x) { return x.id === start.value; })[0];
-    write(c ? c : { category: "Face", icon: "jar" });
+    write(c ? c : { category: "Face" });
     render();
   });
   document.querySelector("[data-reset]").addEventListener("click", function () {
-    start.value = ""; write({ category: "Face", icon: "jar" }); render(); form.elements.name.focus();
+    start.value = ""; write({ category: "Face" }); render(); form.elements.name.focus();
   });
   document.querySelectorAll("[data-print]").forEach(function (b) {
     b.addEventListener("click", function () {

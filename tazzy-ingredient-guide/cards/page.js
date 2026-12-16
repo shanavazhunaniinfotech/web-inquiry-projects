@@ -20,7 +20,7 @@
   function scaleAll() {
     document.querySelectorAll(".c-side").forEach(function (side) {
       var w = side.clientWidth;
-      var z = Math.min(1.25, w / 288);
+      var z = Math.min(1.1, w / T.W);
       side.querySelector(".tc-view").style.setProperty("--z", z.toFixed(4));
     });
   }
@@ -31,7 +31,7 @@
   function measure() {
     document.querySelectorAll(".c-item").forEach(function (item) {
       var back = item.querySelector(".tc-back");
-      var ok = T.fit(back);
+      var ok = T.fit(back) && T.frontFits(item.querySelector(".tc-front"));
       var pct = Math.round(T.fill(back) * 100);
       item.querySelector("[data-fill]").innerHTML = "Ingredient space used <i><b style=\"width:" + Math.min(100, pct) + "%\"></b></i> " + pct + "%" + (ok ? " ✓" : " ⚠");
     });
@@ -52,5 +52,7 @@
     T.CARDS.map(function (c) {
       return '<li><a href="' + pdfName(c) + '" download>' + c.num + " · " + T.esc(c.name) + " <span>PDF · front + back</span></a></li>";
     }).join("") +
+    '<li><a href="pdf/tazzy-master-template.pdf" download>Master template, no QR <span>PDF</span></a></li>' +
+    '<li><a href="pdf/tazzy-master-template-with-qr.pdf" download>Master template, with QR <span>PDF · for later</span></a></li>' +
     '<li><a href="template/">Editable card template <span>open in browser</span></a></li>';
 })();

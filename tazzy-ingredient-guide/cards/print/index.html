@@ -7,12 +7,12 @@
   <meta name="robots" content="noindex">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../cards.css">
   <style>
-    @page { size: 3.25in 5.25in; margin: 0; }
+    @page { size: 5.25in 3.25in; margin: 0; }
     html, body { margin: 0; padding: 0; background: #e9e2da; }
-    .page { width: 312px; height: 504px; page-break-after: always; break-after: page; overflow: hidden; }
+    .page { width: 504px; height: 312px; page-break-after: always; break-after: page; overflow: hidden; }
     .page:last-child { page-break-after: auto; break-after: auto; }
     @media screen { body { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; } .page { box-shadow: 0 10px 30px -12px rgba(0,0,0,.35); } }
     @media print { body { background: none; } }
@@ -23,9 +23,12 @@
   <script>
     (function () {
       var T = window.TazzyCards;
-      var id = new URLSearchParams(location.search).get("card");
-      var list = id ? T.CARDS.filter(function (c) { return c.id === id; }) : T.CARDS;
-      var opts = { logo: "../../logo.webp", qr: "../qr-ingredients.svg" };
+      var q = new URLSearchParams(location.search), id = q.get("card");
+      var MASTER = { id: "master", name: "Product Name", category: "Face", shades: ["Shade One", "Shade Two"],
+        ingredients: "*Ingredient One, Ingredient Two, *Ingredient Three (Common Name) Seed Oil, Ingredient Four. Paste the full ingredient declaration here exactly as declared: do not abbreviate, rearrange or remove ingredients.",
+        mayContain: "Mica (CI 77019), Titanium Dioxide (CI 77891), Iron Oxides (CI 77491, CI 77492, CI 77499)." };
+      var list = id === "master" ? [MASTER] : id ? T.CARDS.filter(function (c) { return c.id === id; }) : T.CARDS;
+      var opts = { logo: "../../logo.webp", qr: "../qr-ingredients.svg", showQr: q.get("qr") === "1" };
       var html = "";
       list.forEach(function (c) {
         html += '<section class="page">' + T.front(c, opts) + "</section>";
@@ -35,6 +38,7 @@
       function fitAll() {
         var ok = true;
         document.querySelectorAll(".tc-back").forEach(function (b) { if (!T.fit(b)) { ok = false; b.setAttribute("data-overflow", "1"); } });
+        document.querySelectorAll(".tc-front").forEach(function (f) { if (!T.frontFits(f)) { ok = false; f.setAttribute("data-overflow", "1"); } });
         document.documentElement.setAttribute("data-fit", ok ? "ok" : "overflow");
         document.documentElement.setAttribute("data-ready", "1");
       }
