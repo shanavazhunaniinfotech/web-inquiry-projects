@@ -66,7 +66,30 @@
     { id: 'belt', v: 'True Religion', t: 'Studded Horseshoe Belt', p: 29.99, img: '94c3041cd4fa', sw: ['#7a4b2a', '#1d1d1d'], sizes: ['S', 'M', 'L'], g: 'acc', cat: 'Belts', col: 'Brown' }
   ];
   var BY = {}; PR.forEach(function (p) { BY[p.id] = p; });
+  /* colour variants: [name, swatch, image] (first = the product's main image) */
+  var CV = {
+    montana: [['Black', '#1d1d1d'], ['Carhartt Brown', '#5a3d2b', 'v/montana-1']],
+    bartlett: [['Moss', '#55593f'], ['Black', '#1d1d1d', 'v/bartlett-1']],
+    arctic: [['TNF Black', '#1d1d1d'], ['Midnight Petrol', '#1f5566', 'v/arctic-1'], ['Forest Olive', '#5a6a22', 'v/arctic-2'], ['Dark Chestnut', '#4a3d31', 'v/arctic-3']],
+    buddha: [['True Navy', '#1f2a4a'], ['Oatmeal', '#dcd6c8', 'v/buddha-1'], ['Ruby Red', '#c0272d', 'v/buddha-2']],
+    halfdome: [['Summit Navy', '#1f2a4a'], ['Mid Grey Heather', '#8a8a8a', 'v/halfdome-1'], ['TNF Black', '#1d1d1d', 'v/halfdome-2'], ['Light Grey Heather', '#c9c9cb', 'v/halfdome-3']],
+    bbc: [['Black', '#1d1d1d'], ['Pomegranate', '#7a1f2b', 'v/bbc-1']],
+    crystal: [['Black', '#1d1d1d'], ['Red', '#c8202a', 'v/crystal-1']],
+    proclub: [['Brown', '#5b4636'], ['Charcoal', '#4a4a4c', 'v/proclub-1'], ['White', '#f4f4f4', 'v/proclub-2'], ['Maroon', '#6b1f2e', 'v/proclub-3']],
+    polo: [['Napolitan Yellow', '#efe08a'], ['White', '#ffffff', 'v/polo-1'], ['Navy', '#1c2238', 'v/polo-2'], ['Black', '#1d1d1d', 'v/polo-3']],
+    backcourt: [['Green / Off White', '#2c5b33'], ['White / Off White', '#f1eee4', 'v/backcourt-1'], ['Black / Off White', '#1d1d1d', 'v/backcourt-2'], ['Navy / Off White', '#2a2f45', 'v/backcourt-3']],
+    mule: [['Black', '#1d1d1d'], ['White', '#f1efe9', 'v/mule-1'], ['Red', '#d0262b', 'v/mule-2']],
+    clubc: [['White / Navy', '#f3f1ea'], ['Black / Charcoal', '#1d1d1d', 'v/clubc-1']],
+    beanie: [['TNF Red', '#a8232b'], ['TNF Black', '#1d1d1d', 'v/beanie-1'], ['Medium Grey', '#9a9a9a', 'v/beanie-2'], ['Midnight Petrol', '#1f5566', 'v/beanie-3']]
+  };
+  PR.forEach(function (p) {
+    var v = CV[p.id] || [[p.col, p.sw[0]]];
+    p.cv = v.map(function (x) { return { n: x[0], c: x[1], img: x[2] || p.img }; });
+    p.sw = p.cv.map(function (x) { return x.c; });
+  });
   window.IMX = { PR: PR, BY: BY };
+  function cvOf(p, c) { return p.cv[Math.min(+c || 0, p.cv.length - 1)]; }
+  window.cvOf = cvOf;
 
   function money(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ''); }
   function pimg(id) { return IMG + id + '.jpg'; }
@@ -78,9 +101,9 @@
     else if (p.was) b = '<span class="badge sale">-' + Math.round((1 - p.p / p.was) * 100) + '%</span>';
     else if (p.badge) b = '<span class="badge' + (p.badge === 'New' ? ' dark' : '') + '">' + p.badge + '</span>';
     var url = R + 'product/?p=' + p.id;
-    var sw = p.sw.slice(0, 4).map(function (c, i) { return '<i style="background:' + c + '"' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('');
+    var sw = p.cv.slice(0, 4).map(function (c, i) { return '<button type="button" class="sd' + (i === 0 ? ' on' : '') + '" data-swc="' + i + '" style="background:' + c.c + '" aria-label="' + c.n + '" title="' + c.n + '"' + (i === 0 ? ' aria-pressed="true"' : ' aria-pressed="false"') + '></button>'; }).join('');
     var sizes = p.sizes.map(function (s) { var o = p.oos && p.oos.indexOf(s) > -1; return '<button type="button" data-qadd="' + p.id + '" data-size="' + s + '"' + (o ? ' disabled style="opacity:.35;text-decoration:line-through"' : '') + '>' + s + '</button>'; }).join('');
-    return '<article class="card" data-id="' + p.id + '"><div class="mwrap">' +
+    return '<article class="card" data-id="' + p.id + '" data-c="0"><div class="mwrap">' +
       '<a class="media" href="' + url + '" aria-label="' + p.v + ' ' + p.t + '">' + b +
       '<img class="main' + (p.alt ? ' has-alt' : '') + '" src="' + pimg(p.img) + '" alt="' + p.v + ' ' + p.t + '" loading="lazy">' +
       (p.alt ? '<img class="alt" src="' + pimg(p.alt) + '" alt="" loading="lazy">' : '') + '</a>' +
@@ -89,7 +112,7 @@
       '<div class="qsizes"><p>QUICK ADD · SELECT SIZE</p><div class="sz">' + sizes + '</div></div></div>' +
       '<div class="info"><span class="vendor">' + p.v + '</span><a class="title" href="' + url + '">' + p.t + '</a>' +
       '<span class="price">' + (p.was ? '<span class="now">' + money(p.p) + '</span><s>' + money(p.was) + '</s>' : money(p.p)) + '</span>' +
-      '<span class="swatches">' + sw + (p.sw.length > 1 ? '<small>' + p.sw.length + ' colors</small>' : '') + '</span></div></article>';
+      '<span class="swatches">' + sw + '<small>' + (p.cv.length > 1 ? p.cv.length + ' colors' : p.cv[0].n) + '</small></span></div></article>';
   };
 
   /* ---------- chrome ---------- */
@@ -157,6 +180,7 @@
       '<div class="qv" id="qv" role="dialog" aria-label="Quick add"><div class="ph"><img id="qvImg" alt=""></div><div class="bd"><span class="grab"></span><button class="x" data-close aria-label="Close">' + ic('x') + '</button>' +
       '<div class="mini"><img id="qvMini" alt=""><div><span class="v" id="qvV2"></span><h3 id="qvT2"></h3><div class="pr" id="qvP2"></div></div></div>' +
       '<div class="head-d"><span class="v" id="qvV"></span><h3 id="qvT"></h3><div class="pr" id="qvP"></div></div>' +
+      '<div class="lbl-row"><span>Color: <b id="qvCol"></b></span></div><div class="swatches qv-sw" id="qvSw"></div>' +
       '<div class="lbl-row"><span>Size: <b id="qvSel">Select a size</b></span><button type="button" data-open-chart>Size guide</button></div><div class="sizes" id="qvSizes"></div><p class="hint" id="qvHint">Fits true to size.</p>' +
       '<div class="acts"><button class="btn btn-dark btn-block" id="qvAdd">' + ic('bag') + 'Add to bag</button><a class="full" id="qvFull" href="#">View full details</a></div></div></div>' +
       /* size chart */
@@ -206,7 +230,8 @@
     var html = '<div class="ship"><p>' + (left > 0 ? 'You\'re <b>' + money(left) + '</b> away from <b>free shipping</b>' : '<b>You\'ve unlocked free U.S. shipping</b> ✓') + '</p><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
     html += cart.map(function (l, i) {
       var p = BY[l.id];
-      return '<div class="line"><a href="' + R + 'product/?p=' + p.id + '"><img src="' + pimg(p.img) + '" alt=""></a><div><div class="v">' + p.v + '</div><div class="t">' + p.t + '</div><div class="o">' + p.col + ' / ' + l.s + '</div>' +
+      var cv = cvOf(p, l.c);
+      return '<div class="line"><a href="' + R + 'product/?p=' + p.id + (l.c ? '&c=' + l.c : '') + '"><img src="' + pimg(cv.img) + '" alt=""></a><div><div class="v">' + p.v + '</div><div class="t">' + p.t + '</div><div class="o">' + cv.n + ' / ' + l.s + '</div>' +
         '<div class="qty"><button data-dec="' + i + '" aria-label="Decrease">−</button><span>' + l.q + '</span><button data-inc="' + i + '" aria-label="Increase">+</button></div></div>' +
         '<div class="r"><span class="pr">' + money(p.p * l.q) + '</span><button class="rm" data-rm="' + i + '">Remove</button></div></div>';
     }).join('');
@@ -222,9 +247,10 @@
     foot.innerHTML = '<div class="sub"><span>Subtotal</span><span>' + money(tot) + '</span></div><p>Taxes and shipping calculated at checkout. Or 4 payments of ' + money(tot / 4) + ' with Shop Pay.</p>' +
       '<a class="btn btn-dark btn-block" href="#" style="height:54px">' + ic('lock') + 'Checkout</a><div class="express"><span class="sp">shop</span><span class="ap"> Pay</span><span class="gp">G Pay</span></div><div class="secure">' + ic('shield') + 'Secure checkout · Free 30-day returns</div>';
   }
-  function addToCart(id, s) {
-    var f = cart.filter(function (l) { return l.id === id && l.s === s; })[0];
-    if (f) f.q++; else cart.push({ id: id, s: s, q: 1 });
+  function addToCart(id, s, c) {
+    c = +c || 0;
+    var f = cart.filter(function (l) { return l.id === id && l.s === s && (+l.c || 0) === c; })[0];
+    if (f) f.q++; else cart.push({ id: id, s: s, q: 1, c: c });
     save(); renderCart(); closeAll(); setTimeout(function () { openP('cart'); }, 160);
   }
   window.addToCart = addToCart;
@@ -246,21 +272,40 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeAll(); closeDD(); } });
 
   /* ---------- quick view ---------- */
-  var qvState = { id: null, s: null };
-  function openQV(id) {
-    var p = BY[id]; qvState = { id: id, s: p.sizes.length === 1 ? p.sizes[0] : null };
+  var qvState = { id: null, s: null, c: 0 };
+  function qvColor() {
+    var p = BY[qvState.id], cv = cvOf(p, qvState.c);
+    document.getElementById('qvImg').src = pimg(cv.img); document.getElementById('qvMini').src = pimg(cv.img);
+    document.getElementById('qvCol').textContent = cv.n;
+    document.getElementById('qvSw').innerHTML = p.cv.map(function (x, i) { return '<button type="button" class="sd' + (i === qvState.c ? ' on' : '') + '" data-qvc="' + i + '" style="background:' + x.c + '" aria-label="' + x.n + '" title="' + x.n + '"></button>'; }).join('');
+    document.getElementById('qvFull').href = R + 'product/?p=' + p.id + (qvState.c ? '&c=' + qvState.c : '');
+  }
+  function openQV(id, c) {
+    var p = BY[id]; qvState = { id: id, s: p.sizes.length === 1 ? p.sizes[0] : null, c: Math.min(+c || 0, p.cv.length - 1) };
     ['', '2'].forEach(function (k) {
       document.getElementById('qvV' + k).textContent = p.v; document.getElementById('qvT' + k).textContent = p.t;
       document.getElementById('qvP' + k).innerHTML = p.was ? '<span style="color:var(--sale)">' + money(p.p) + '</span> <s style="color:var(--faint);font-weight:400">' + money(p.was) + '</s>' : money(p.p);
     });
-    document.getElementById('qvImg').src = pimg(p.img); document.getElementById('qvMini').src = pimg(p.img);
     document.getElementById('qvSizes').innerHTML = p.sizes.map(function (s) { var o = p.oos && p.oos.indexOf(s) > -1; return '<button type="button" data-qvs="' + s + '"' + (o ? ' class="oos" disabled' : (s === qvState.s ? ' class="on"' : '')) + '>' + s + '</button>'; }).join('');
     document.getElementById('qvSel').textContent = qvState.s || 'Select a size';
     var h = document.getElementById('qvHint'); h.className = 'hint'; h.textContent = p.oos ? 'Size ' + p.oos.join(', ') + ' sold out online · check in store.' : 'Fits true to size.';
-    document.getElementById('qvFull').href = R + 'product/?p=' + id;
+    qvColor();
     openP('qv');
   }
   window.openQV = openQV;
+
+  /* card colour swatches: swap photo, label and links */
+  function pickCardColor(btn) {
+    var card = btn.closest('.card'); if (!card) return;
+    var p = BY[card.getAttribute('data-id')], i = +btn.getAttribute('data-swc'), cv = cvOf(p, i);
+    card.setAttribute('data-c', i);
+    card.querySelectorAll('[data-swc]').forEach(function (b) { var on = b === btn; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    var img = card.querySelector('img.main'); img.src = pimg(cv.img); img.alt = p.v + ' ' + p.t + ' in ' + cv.n;
+    card.classList.toggle('alt-off', i > 0);
+    var lbl = card.querySelector('.swatches small'); if (lbl) lbl.textContent = cv.n;
+    var href = R + 'product/?p=' + p.id + (i ? '&c=' + i : '');
+    card.querySelectorAll('a.media, a.title').forEach(function (a) { a.href = href; });
+  }
 
   /* ---------- search ---------- */
   function renderSearch(q) {
@@ -287,10 +332,12 @@
     if ((el = t.closest('[data-open]'))) { e.preventDefault(); var id = el.getAttribute('data-open'); var d = document.getElementById(id); if (d && d.classList.contains('open')) closeAll(); else openP(id); return; }
     if (t.closest('[data-open-chart]')) { e.preventDefault(); openP('chart'); return; }
     if (t.closest('[data-close]')) { closeAll(); return; }
-    if ((el = t.closest('[data-qadd]'))) { e.preventDefault(); addToCart(el.getAttribute('data-qadd'), el.getAttribute('data-size')); return; }
-    if ((el = t.closest('[data-qv]'))) { e.preventDefault(); openQV(el.getAttribute('data-qv')); return; }
+    if ((el = t.closest('[data-qadd]'))) { e.preventDefault(); var cq = el.closest('.card'); addToCart(el.getAttribute('data-qadd'), el.getAttribute('data-size'), cq ? cq.getAttribute('data-c') : 0); return; }
+    if ((el = t.closest('[data-swc]'))) { e.preventDefault(); pickCardColor(el); return; }
+    if ((el = t.closest('[data-qvc]'))) { qvState.c = +el.getAttribute('data-qvc'); qvColor(); return; }
+    if ((el = t.closest('[data-qv]'))) { e.preventDefault(); var cd = el.closest('.card'); openQV(el.getAttribute('data-qv'), cd ? cd.getAttribute('data-c') : 0); return; }
     if ((el = t.closest('[data-qvs]'))) { qvState.s = el.getAttribute('data-qvs'); document.querySelectorAll('#qvSizes button').forEach(function (b) { b.classList.toggle('on', b === el); }); document.getElementById('qvSel').textContent = qvState.s; var h = document.getElementById('qvHint'); h.className = 'hint'; h.textContent = 'In stock · ships in 1–2 business days'; return; }
-    if (t.closest('#qvAdd')) { if (!qvState.s) { var h2 = document.getElementById('qvHint'); h2.className = 'hint err'; h2.textContent = 'Please select a size first.'; return; } addToCart(qvState.id, qvState.s); return; }
+    if (t.closest('#qvAdd')) { if (!qvState.s) { var h2 = document.getElementById('qvHint'); h2.className = 'hint err'; h2.textContent = 'Please select a size first.'; return; } addToCart(qvState.id, qvState.s, qvState.c); return; }
     if ((el = t.closest('[data-inc]'))) { cart[+el.getAttribute('data-inc')].q++; save(); renderCart(); return; }
     if ((el = t.closest('[data-dec]'))) { var l = cart[+el.getAttribute('data-dec')]; l.q--; if (l.q < 1) cart.splice(cart.indexOf(l), 1); save(); renderCart(); return; }
     if ((el = t.closest('[data-rm]'))) { cart.splice(+el.getAttribute('data-rm'), 1); save(); renderCart(); return; }

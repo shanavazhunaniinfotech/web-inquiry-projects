@@ -82,7 +82,7 @@
       if(qs==='sale'&&!p.was)return false;
       if(state.cat&&p.cat!==state.cat)return false;
       if(state.brands.length&&state.brands.indexOf(p.v)<0)return false;
-      if(state.colors.length&&state.colors.indexOf(p.col)<0)return false;
+      if(state.colors.length&&!state.colors.some(function(c){return p.col===c||p.cv.some(function(v){return v.n.toLowerCase().indexOf(c.toLowerCase())>-1})}))return false;
       if(state.sizes.length&&!state.sizes.some(function(s){return p.sizes.indexOf(s)>-1}))return false;
       return true;
     });

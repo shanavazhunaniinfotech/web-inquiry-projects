@@ -91,7 +91,7 @@
 <script src="../script.js"></script>
 <script>
 (function(){
-  var BY=IMX.BY;var id=new URLSearchParams(location.search).get('p');var p=BY[id]||BY.montana;
+  var BY=IMX.BY;var id=new URLSearchParams(location.search).get('p');var p=BY[id]||BY.montana;var ci=Math.min(+(new URLSearchParams(location.search).get('c'))||0,p.cv.length-1);
   var sel=p.sizes.length===1?p.sizes[0]:null;
   function m(n){return '$'+(Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');}
   var imgs=p.id==='montana'?['2048c84f9f88','85e223dbd1c5','b4f4961215a8','475b7b89a875']:[p.img,p.img,p.img];
@@ -99,25 +99,32 @@
   document.getElementById('pV').textContent=p.v;document.getElementById('pT').textContent=p.t;
   var price=p.was?'<span style="color:var(--sale)">'+m(p.p)+'</span> <s style="color:var(--faint);font-weight:400;font-size:18px">'+m(p.was)+'</s>':m(p.p);
   document.getElementById('pP').innerHTML=price;document.getElementById('pP2').textContent=m(p.p);document.getElementById('pI').textContent=m(p.p/4);
-  document.getElementById('pCol').textContent=p.col;
   document.getElementById('gal').innerHTML=imgs.map(function(s,i){return '<figure><img src="../img/'+s+'.jpg" alt="'+p.t+' view '+(i+1)+'"'+(i?' loading="lazy"':'')+'>'+(i===0?'<button class="zoom" aria-label="Zoom">'+IC('zoom')+'</button>':'')+'</figure>'}).join('');
   document.getElementById('galDots').innerHTML=imgs.map(function(s,i){return '<i'+(i?'':' class="on"')+'></i>'}).join('');
   document.getElementById('galCount').textContent='1 / '+imgs.length;
-  var swImgs=p.id==='montana'?['03e20db3d52d','85e223dbd1c5']:[p.img];var cols=p.id==='montana'?['Black','Carhartt Brown']:[p.col];
-  document.getElementById('pSw').innerHTML=swImgs.map(function(s,i){return '<button type="button" data-sw="'+i+'"'+(i?'':' class="on"')+' aria-label="'+cols[i]+'"><img src="../img/'+s+'.jpg" alt=""></button>'}).join('');
+  document.getElementById('pSw').innerHTML=p.cv.map(function(c,i){return '<button type="button" data-sw="'+i+'" aria-label="'+c.n+'" title="'+c.n+'"><img src="../img/'+c.img+'.jpg" alt=""></button>'}).join('');
+  function setColor(i){ci=i;var cv=p.cv[i];
+    document.querySelectorAll('[data-sw]').forEach(function(b){b.classList.toggle('on',+b.getAttribute('data-sw')===i)});
+    document.getElementById('pCol').textContent=cv.n;
+    var g=document.querySelector('#gal figure img');g.src='../img/'+(i?cv.img:imgs[0])+'.jpg';g.alt=p.t+' in '+cv.n;
+    document.getElementById('sImg').src='../img/'+cv.img+'.jpg';
+    var gal=document.getElementById('gal');if(gal.scrollLeft)gal.scrollTo({left:0,behavior:'smooth'});
+    if(window.history&&history.replaceState)history.replaceState(null,'','?p='+p.id+(i?'&c='+i:''));
+    if(typeof sizes==='function'&&document.getElementById('sP'))document.getElementById('sP').textContent=m(p.p)+' · '+cv.n+(sel?' · '+sel:'');
+  }
   function sizes(){
     var h=p.sizes.map(function(s){var o=p.oos&&p.oos.indexOf(s)>-1;return '<button type="button" data-ps="'+s+'"'+(o?' class="oos" disabled':(s===sel?' class="on"':''))+'>'+s+'</button>'}).join('');
     document.getElementById('pSizes').innerHTML=h;document.getElementById('sSz').innerHTML=h;
     document.getElementById('pSel').textContent=sel||'Select a size';
     var st=document.getElementById('pStock');st.innerHTML='<i></i>'+(sel==='L'?'Only 3 left in L, order soon':sel?'In stock in '+sel+', ready to ship':'In stock, ready to ship');
-    document.getElementById('sP').textContent=m(p.p)+' · '+p.col+(sel?' · '+sel:'');
+    document.getElementById('sP').textContent=m(p.p)+' · '+p.cv[ci].n+(sel?' · '+sel:'');
   }
   sizes();
-  document.getElementById('sImg').src='../img/'+p.img+'.jpg';document.getElementById('sT').textContent=p.v+' '+p.t;
-  function add(){if(!sel){var h=document.getElementById('pHint');h.className='hint err';h.textContent='Please select a size first.';document.getElementById('pSizes').scrollIntoView({behavior:'smooth',block:'center'});return;}document.getElementById('pHint').textContent='';addToCart(p.id,sel);}
+  document.getElementById('sT').textContent=p.v+' '+p.t;setColor(ci);
+  function add(){if(!sel){var h=document.getElementById('pHint');h.className='hint err';h.textContent='Please select a size first.';document.getElementById('pSizes').scrollIntoView({behavior:'smooth',block:'center'});return;}document.getElementById('pHint').textContent='';addToCart(p.id,sel,ci);}
   document.addEventListener('click',function(e){var el;
     if((el=e.target.closest('[data-ps]'))){sel=el.getAttribute('data-ps');sizes();document.getElementById('pHint').textContent='';return;}
-    if((el=e.target.closest('[data-sw]'))){document.querySelectorAll('[data-sw]').forEach(function(b){b.classList.toggle('on',b===el)});var i=+el.getAttribute('data-sw');document.getElementById('pCol').textContent=cols[i];var g=document.querySelector('#gal figure img');g.src='../img/'+(i?'85e223dbd1c5':imgs[0])+'.jpg';return;}
+    if((el=e.target.closest('[data-sw]'))){setColor(+el.getAttribute('data-sw'));return;}
     if(e.target.closest('#pAdd')||e.target.closest('#sAdd')){add();return;}
   });
   // sticky ATC when buy box leaves viewport
