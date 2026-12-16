@@ -121,6 +121,9 @@
       .gd-file .acts { width: 100%; }
       .gd-file .acts .btn { flex: 1; justify-content: center; }
     }
+    /* Neil, 16 Dec 4:31 PM: photos and videos added at sign-up show first in the public Content section */
+    .bp-up .bp-up-tag { position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.95); font-size: 11px; font-weight: 700; }
+    .bp-up .bp-up-vid { position: absolute; left: 8px; bottom: 8px; display: inline-flex; gap: 4px; align-items: center; padding: 3px 8px; border-radius: 999px; background: rgba(17,17,17,.75); color: #fff; font-size: 11px; font-weight: 700; }
   </style>
 </head>
 <body data-role="brand" data-page="profile">
@@ -298,8 +301,8 @@
               <div class="bp-open"><div class="thumb"><img src="../../../img/post12.jpg" alt=""></div><div class="li-main"><b>Discover Our New Menu</b><small>Instagram · TikTok · £120 per person</small></div></div>
               <div class="bp-open"><div class="thumb"><img src="../../../img/post6.jpg" alt=""></div><div class="li-main"><b>Weekend Brunch Buzz</b><small>Instagram · £90 per person</small></div></div>
             </div>
-            <div class="bp-lbl">Recent content</div>
-            <div class="grid g-4 keep-2" style="gap:10px">
+            <div class="bp-lbl">Content</div>
+            <div class="grid g-4 keep-2" style="gap:10px" id="bp-content" data-paginate="8" data-noun="posts" data-pg-compact>
               <div class="thumb sq"><img src="../../../img/feed6.jpg" alt=""></div>
               <div class="thumb sq"><img src="../../../img/post2.jpg" alt=""></div>
               <div class="thumb sq"><img src="../../../img/post9.jpg" alt=""></div>
@@ -477,6 +480,14 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+  (function () { // uploads from brand sign-up ("I have my own content"), newest first, before the starter posts
+    var a = []; try { a = JSON.parse(localStorage.getItem('st-brand-uploads') || '[]'); } catch (e) { a = []; }
+    var g = document.getElementById('bp-content'); if (!g || !a.length) return;
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    g.insertAdjacentHTML('afterbegin', a.slice().reverse().map(function (u) { return '<div class="thumb sq bp-up"><img src="' + u.src + '" alt="' + esc(u.name) + '"><span class="bp-up-tag">Added by you</span>' + (u.kind === 'video' ? '<span class="bp-up-vid"><i class="ph-fill ph-play"></i>' + esc(u.dur || 'Video') + '</span>' : '') + '</div>'; }).join(''));
+  })();
+</script>
 <script src="../../assets/app.js"></script>
 <script src="../../assets/achievements.js"></script>
 <script>

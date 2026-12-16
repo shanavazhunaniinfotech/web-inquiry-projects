@@ -180,7 +180,10 @@
     let aud = audBtns.length ? 'brand' : null;
     const cards = $$('.course', lib), q = $('.lib-search input', lib), cat = $('.lib-cat select', lib);
     const savedBtn = $('.lib-saved', lib), countEl = $('.lib-count', lib), pagesEl = $('.lib-pages', lib), empty = $('.lib-empty', lib);
-    let page = 1, onlySaved = false;
+    let page = 1, onlySaved = false, mine = false;
+    // dashboards only: "View my courses" shows just the courses this member has started or finished (Neil, 16 Dec 4:31 PM)
+    const myList = () => { try { return window.parent !== window && window.parent.stMyCourses || null; } catch (e) { return null; } };
+    const myOf = el => { const l = myList(); if (!l) return null; const t = $('h3', el).textContent.trim(); return l.filter(x => x.t === t)[0] || null; };
     const showEl = document.createElement('p'); showEl.className = 'lib-showing'; pagesEl.before(showEl);   // "Showing X–Y of Z" (Neil, 15 Dec)
     const inAud = el => !aud || aud === 'all' || el.dataset.aud === aud;
     cards.forEach(c => { c._text = c.textContent.toLowerCase(); });
@@ -190,13 +193,13 @@
     };
     const render = (scroll) => {
       const term = q.value.trim().toLowerCase(), c = cat.value;
-      const match = cards.filter(el => inAud(el) && (!term || el._text.includes(term)) && (!c || el.dataset.cat === c) && (!onlySaved || favs.has(el.dataset.id)));
+      const match = cards.filter(el => inAud(el) && (!term || el._text.includes(term)) && (!c || el.dataset.cat === c) && (!onlySaved || favs.has(el.dataset.id)) && (!mine || myOf(el)));
       const pages = Math.max(1, Math.ceil(match.length / PER));
       page = Math.min(page, pages);
       cards.forEach(el => { el.hidden = true; });
       match.slice((page - 1) * PER, page * PER).forEach(el => { el.hidden = false; });
       empty.hidden = match.length > 0;
-      $('p', empty).innerHTML = onlySaved && !term && !c ? '<strong>No saved courses yet.</strong> Tap the heart on any course to save it here.' : '<strong>No courses found.</strong> Try another word or category.';
+      $('p', empty).innerHTML = mine && !term && !c && !onlySaved ? '<strong>No courses started yet.</strong> Turn off "View my courses" to choose one.' : onlySaved && !term && !c ? '<strong>No saved courses yet.</strong> Tap the heart on any course to save it here.' : '<strong>No courses found.</strong> Try another word or category.';
       // Previous · 1 2 3 … n · Next
       let nums = [];
       for (let i = 1; i <= pages; i++) if (pages <= 6 || i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…');
@@ -251,6 +254,25 @@
       // dashboards open it on the member's own side: ?aud=community|brand|all (Neil, 15 Dec 8:41 PM)
       const want = new URLSearchParams(location.search).get('aud');
       if (want && want !== aud && audBtns.some(b => b.dataset.aud === want)) setAud(want);
+    }
+    if (myList() && document.documentElement.classList.contains('is-embed')) {
+      const wrap = $('.aud-wrap', lib.closest('section')) || $('.lib-tools', lib);
+      const lab = document.createElement('label'); lab.className = 'lib-mine';
+      lab.innerHTML = '<input type="checkbox" role="switch" aria-checked="false"><span class="lib-mine-sw" aria-hidden="true"></span>View my courses';
+      $('.aud-switch', wrap) ? $('.aud-switch', wrap).after(lab) : wrap.append(lab);
+      const box = $('input', lab);
+      const deck = on => cards.forEach(el => {
+        const m = myOf(el), go = $('.course-go', el); let pr = $('.course-prog', el);
+        if (!go._orig) { go._orig = go.innerHTML; go._toast = go.dataset.toast; }
+        if (on && m) {
+          const all = m.done >= m.n, pct = Math.round(m.done / m.n * 100);
+          if (!pr) { pr = document.createElement('div'); pr.className = 'course-prog'; $('.course-foot', el).before(pr); }
+          pr.innerHTML = `<div class="course-prog-top"><span class="course-state${all ? ' is-done' : ''}"><i class="ph-${all ? 'fill ph-check-circle' : 'bold ph-play-circle'}"></i>${all ? 'Completed' : 'In progress'}</span><b>${pct}%</b></div><span class="course-bar"><span style="width:${pct}%"></span></span><small>${m.done} of ${m.n} lessons done</small>`;
+          go.innerHTML = (all ? 'Review course' : 'Continue') + ' <i class="ph-bold ph-arrow-right"></i>';
+          go.dataset.toast = all ? `Opening "${m.t}"` : `Opening lesson ${m.done + 1}: ${m.next}`;
+        } else { if (pr) pr.remove(); go.innerHTML = go._orig; go.dataset.toast = go._toast; }
+      });
+      box.addEventListener('change', () => { mine = box.checked; box.setAttribute('aria-checked', mine); lab.classList.toggle('is-on', mine); lib.classList.toggle('is-mine', mine); deck(mine); page = 1; render(); });
     }
     syncHearts(); render();
   });

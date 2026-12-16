@@ -481,8 +481,8 @@
     </div>
     <div class="pp-sec">Platforms</div>
     <div class="socials" data-p="socials"></div>
-    <div class="pp-sec">Recent content</div>
-    <div class="grid" style="gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))" data-p="thumbs"></div>
+    <div class="pp-sec">Content</div>
+    <div data-p="thumbs"></div>
     <div class="pp-sec">Services</div>
     <div class="chips" style="gap:6px" data-p="svc"></div>
     <div class="pp-sec row-between" style="display:flex">Additional services <button class="link" type="button" id="pp-svc-all" style="border:0;background:none;font-size:13px">View all</button></div>
@@ -548,6 +548,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/creator-content.js"></script>
 <script src="../../assets/app.js"></script>
 <script>
 (function () {
@@ -601,7 +602,7 @@
     ['name', 'loc', 'bio', 'reach', 'eng', 'views', 'collabs', 'rate'].forEach(k => $(`[data-p="${k}"]`, m).textContent = p[k]);
     $('[data-p="badges"]', m).innerHTML = `<span class="badge ${p.type[1]}">${p.type[0]}</span><span class="badge b-pink no-dot">${p.match}% match</span>`;
     $('[data-p="socials"]', m).innerHTML = p.socials.map(s => `<span><i class="ph-fill ph-${s[0]}-logo c-${s[1]}"></i>${s[2]}</span>`).join('');
-    $('[data-p="thumbs"]', m).innerHTML = p.thumbs.map((t, i) => `<div class="thumb sq"><img src="${IMG + t}" alt="">${i === 0 ? '<span class="play"><i class="ph-fill ph-play"></i></span>' : ''}</div>`).join('');
+    if (window.stContent) stContent.render($('[data-p="thumbs"]', m), p.name); // Neil, 16 Dec: their public posts, 6 per page
     $('[data-p="why"]', m).innerHTML = p.why.map(w => `<li>${w}</li>`).join('');
     let extra = (EXTRA[p.key] || DEF_EXTRA).slice();
     if (p.key === 'sarah') { try { JSON.parse(localStorage.getItem('st-services') || '[]').forEach(x => { if (!extra.includes(x)) extra.unshift(x); }); } catch (e) { /* private mode */ } }

@@ -563,9 +563,13 @@
           <div class="chips mt-8">${brand ? ['Local', 'Friendly', 'Quality'].map(v => `<span class="chip">${v}</span>`).join('') : soc.map(s => `<span class="chip"><i class="ph-fill ph-${s[1]} ${s[2]}"></i>${s[4].toLocaleString('en-GB')}</span>`).join('')}</div></div></div>
         <p class="small">${brand ? `An independent ${esc(x.ind.toLowerCase())} business in ${esc(x.city)} that wants local people to try it and talk about it.` : `${esc(x.n.split(' ')[0])} makes ${esc(x.niche.toLowerCase())} content around ${esc(x.city)}: honest reviews, short videos and Stories.`}</p>
         ${brand ? `<p class="lbl">Live campaigns</p><div class="list mt-8">${live.map(c => `<div class="li"><img class="adm-thumb" src="${IMG}${c.img}" alt=""><div class="li-main"><b>${esc(c.t)}</b><small>${c.type === 'Broadcast' ? 'Open to all' : 'Invite only'} · ${money(c.reward)} · ends ${c.ends}</small></div></div>`).join('') || '<p class="small muted">No live campaigns right now.</p>'}</div>`
-          : `<p class="lbl">Recent work</p><div class="grid g-6 keep-2 mt-8" style="gap:8px">${['post12', 'post6', 'feed6', 'post9', 'post1', 'feed3'].map(p => `<div class="thumb sq"><img src="${IMG}${p}.jpg" alt="" loading="lazy"></div>`).join('')}</div>`}
+          : `<p class="lbl">Recent work</p><div class="grid g-6 keep-2 mt-8" style="gap:8px">${['post12', 'post6', 'feed6', 'post9', 'post1', 'feed3'].map(p => `<div class="thumb sq"><img src="${IMG}${p}.jpg" alt="" loading="lazy"></div>`).join('')}</div><p class="lbl">Content</p><div class="mt-8" id="adm-pubc"></div>`}
         <p class="xs muted">Admin notes, earnings, AI flags and private details are never shown here.</p></div>`,
       foot: [{ l: 'Close' }] });
+    if (!brand) { // Neil, 16 Dec: the member's public posts, 6 per page (shared with the brand dashboard)
+      const go = () => window.stContent && stContent.render(document.getElementById('adm-pubc'), x.n);
+      if (window.stContent) go(); else { const s = document.createElement('script'); s.src = '../../assets/creator-content.js'; s.onload = go; document.head.appendChild(s); }
+    }
   }
   // the brand's own direct messages, laid out like the main inbox
   const miniInboxHtml = id => `<div class="adm-inbox adm-inbox-mini" id="${id}"><div class="adm-mlist"><label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="${id}-q" placeholder="Search messages" aria-label="Search messages"></label><div class="adm-mails" id="${id}-list" data-paginate="8" data-noun="messages" data-pg-search="#${id}-q" data-pg-compact></div></div><section class="adm-read" id="${id}-read" aria-live="polite"><div class="adm-empty" style="margin:auto"><i class="ph-duotone ph-envelope-open"></i>Choose a message to read it.</div></section></div>`;
