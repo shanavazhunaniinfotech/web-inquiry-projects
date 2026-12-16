@@ -666,8 +666,10 @@
     if (v === 'publish') {
       var list = []; try { list = JSON.parse(localStorage.getItem('st-broadcast') || '[]'); } catch (er) { list = []; }
       var title = R.title || 'New campaign';
+      var bv = function (k) { return String((R.brief[k] || {}).v || '').trim(); };
       list = list.filter(function (c) { return c.title !== title; });
-      list.unshift({ title: title, desc: ((R.brief.objective || {}).v || R.text || '').slice(0, 160), reward: R.budget.mode === 'budget' && R.budget.total ? 'Budget ' + money(R.budget.total) : R.budget.mode === 'offers' ? 'Make an offer' : 'Negotiable', extra: R.budget.mode === 'budget' && R.budget.total ? 'total, split across people' : '', due: new Date(Date.now() + 28 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), img: 'post12.jpg' });
+      list.unshift({ title: title, desc: ((R.brief.objective || {}).v || R.text || '').slice(0, 160), reward: R.budget.mode === 'budget' && R.budget.total ? 'Budget ' + money(R.budget.total) : R.budget.mode === 'offers' ? 'Make an offer' : 'Negotiable', extra: R.budget.mode === 'budget' && R.budget.total ? 'total, split across people' : '', due: new Date(Date.now() + 28 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), img: 'post12.jpg',
+        deliv: bv('deliv'), posting: bv('posting'), restrict: bv('restrict'), dates: bv('dates'), usage: [bv('rights'), bv('rightsDur')].filter(Boolean).join(' · '), channels: bv('channels') });
       try { localStorage.setItem('st-broadcast', JSON.stringify(list.slice(0, 5))); } catch (er) { /* private mode */ }
     }
     save(true);

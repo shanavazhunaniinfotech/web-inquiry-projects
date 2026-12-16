@@ -444,6 +444,7 @@
       set('.op-reward b', a, function (el) { el.textContent = c.reward || '£150'; }); set('.op-reward span', a, function (el) { el.textContent = c.extra || 'Broadcast by Grind & Co.'; });
       set('.meta', a, function (el) { el.innerHTML = '<span><i class="ph-duotone ph-broadcast"></i>Anyone can apply</span><span><i class="ph-duotone ph-calendar-blank"></i>' + esc(c.due || 'Due in 3 weeks') + '</span>'; });
       set('[data-opp]', a, function (el) { el.dataset.opp = 'Grind & Co. · ' + c.title; });
+      a._bc = c;
       list.insertBefore(a, list.firstChild);
     });
     // live tab counts
@@ -533,15 +534,20 @@
     var pitchStart = $('#m-apply .muted.small.mt-8'); if (pitchStart) { var wrap = document.createElement('div'); wrap.className = 'op-pitch'; pitchStart.parentNode.insertBefore(wrap, pitchStart); wrap.innerHTML = '<h3 style="font-size:17px;font-weight:800">Apply</h3>'; var n = wrap.nextSibling; while (n) { var nx = n.nextSibling; wrap.appendChild(n); n = nx; } }
     $('#m-apply .eyebrow').textContent = 'Campaign';
     function showFull(card) {
-      var b = brandOf(card), r = $('.op-reward', card), meta = $$('.meta span', card).map(function (s) { return s.innerHTML; });
+      var b = brandOf(card), r = $('.op-reward', card), meta = $$('.meta span', card).map(function (s) { return s.innerHTML; }), bc = card._bc;
+      var lines = function (t) { return String(t || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*]\s*/, '').trim(); }).filter(Boolean); };
+      // a campaign a brand published here: show exactly what the brand asked for
+      var make = bc && bc.deliv ? lines(bc.deliv).concat(lines(bc.posting)).concat(bc.channels ? ['Channels: ' + bc.channels] : []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')
+        : '<li>' + (meta[1] ? meta[1].replace(/<i[^>]*><\/i>/, '') : '1 video') + ' (15–45 seconds)</li><li>Post on your main account and tag the brand</li><li>Keep it live for at least 30 days</li>';
+      var dont = bc && bc.restrict ? lines(bc.restrict).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '';
       var badges = $$('.op-body .row .badge', card).map(function (x) { return x.outerHTML; }).join(' ');
       full.innerHTML = '<div class="op-full-hero"><img src="' + $('.thumb img', card).getAttribute('src') + '" alt="">' + ($('.thumb .tl', card) ? $('.thumb .tl', card).outerHTML.replace('tl ', '') : '') + '</div>'
         + '<div class="op-full-grid"><div><div class="op-full-brand">' + b.mark + '<b>' + esc(b.n) + '</b>' + badges + '<button class="btn btn-xs btn-ghost" type="button" data-obp-from-full><i class="ph-bold ph-storefront"></i>View brand profile</button></div>'
         + '<h3 class="mt-16">About the campaign</h3><p class="small">' + esc($('.op-body p', card).textContent) + ' We\'re looking for honest, natural content from people who know the area. You keep creative control: show it your way.</p>'
-        + '<h3>What to create</h3><ul><li>' + (meta[1] ? meta[1].replace(/<i[^>]*><\/i>/, '') : '1 video') + ' (15–45 seconds)</li><li>Post on your main account and tag the brand</li><li>Keep it live for at least 30 days</li></ul>'
-        + '<h3>Do and don\'t</h3><ul><li>Do: show the product in real use and say what you honestly think</li><li>Do: use #ad, it\'s a paid partnership</li><li>Don\'t: share prices or offers the brand hasn\'t confirmed</li></ul>'
+        + '<h3>What to create</h3><ul>' + make + '</ul>' + (bc && bc.dates ? '<h3>Dates</h3><ul>' + lines(bc.dates).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '')
+        + '<h3>Do and don\'t</h3><ul><li>Do: show the product in real use and say what you honestly think</li><li>Do: use #ad, it\'s a paid partnership</li>' + (dont || '<li>Don\'t: share prices or offers the brand hasn\'t confirmed</li>') + '</ul>'
         + '<h3>How it works</h3><ul><li>Apply with a short pitch</li><li>The brand accepts and the budget is held safely by Social Tap until your content is approved</li><li>Submit your content, the brand approves it, you\'re paid 7 days later</li></ul></div>'
-        + '<aside class="op-full-side">' + (r ? r.outerHTML : '') + '<dl class="op-full-kv">' + meta.map(function (m) { var t = m.replace(/<i[^>]*><\/i>/, ''); return '<dt>' + (/Due|week/.test(t) ? 'Deadline' : /video|post|Reel|photo|Stor/i.test(t) ? 'Deliverables' : 'Where') + '</dt><dd>' + t + '</dd>'; }).join('') + '<dt>Usage</dt><dd>Brand can share it for 3 months</dd><dt>Applicants</dt><dd>' + (8 + b.n.length % 14) + ' so far</dd></dl></aside></div>';
+        + '<aside class="op-full-side">' + (r ? r.outerHTML : '') + '<dl class="op-full-kv">' + meta.map(function (m) { var t = m.replace(/<i[^>]*><\/i>/, ''); return '<dt>' + (/Due|week|\d{1,2} [A-Z][a-z]{2}/.test(t) ? 'Deadline' : /video|post|Reel|photo|Stor/i.test(t) ? 'Deliverables' : /apply/i.test(t) ? 'Who can apply' : 'Where') + '</dt><dd>' + t + '</dd>'; }).join('') + '<dt>Usage</dt><dd>' + (bc ? esc(bc.usage || 'Agreed with you before work starts') : 'Brand can share it for 3 months') + '</dd><dt>Applicants</dt><dd>' + (bc ? 'None yet, just published' : (8 + b.n.length % 14) + ' so far') + '</dd></dl></aside></div>';
       box.scrollTop = 0;
     }
     document.addEventListener('click', function (e) {
