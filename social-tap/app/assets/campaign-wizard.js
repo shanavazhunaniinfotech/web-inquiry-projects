@@ -80,7 +80,7 @@
     compliance: 'Advertising disclosure, permissions, claims and success metrics.',
     creative: 'Optional scripts, storyboards, captions, hashtags and visual inspiration.'
   };
-  var STEP_LABEL = ['Getting started', 'Your goals', 'AI strategy', 'How people help', 'Content', 'Your people', 'Budget', 'Creative brief', 'Ready'];
+  var STEP_LABEL = ['Get started', 'Your goals', 'AI strategy', 'How people help', 'Content', 'Your people', 'Budget', 'Creative brief', 'Ready'];
 
   // ---------------------------------------------------------------- the record
   var R = null, cur = 0, saveT = 0;
@@ -158,7 +158,7 @@
     aiBrief();
   }
   function planText() {
-    return R.formats.map(function (k) { var f = fmt(k); if (!f) return ''; var q = (R.plan[k] || f[7]); return q + ' × ' + f[1].replace(/s$/, '').replace(/ videos?$/, ' video') + ' (' + f[5] + ', ' + f[6] + ')'; }).filter(Boolean).join('\n');
+    return R.formats.map(function (k) { var f = fmt(k); if (!f) return ''; var q = (R.plan[k] || f[7]); return q + ' × ' + (/scenes$/.test(f[1]) ? f[1] : f[1].replace(/s$/, '')).replace(/ videos?$/, ' video') + ' (' + f[5] + ', ' + f[6] + ')'; }).filter(Boolean).join('\n');
   }
   function briefDraft() {
     var st = function (k) { return (R.strategy[k] && R.strategy[k].v) || ''; };
@@ -254,7 +254,7 @@
     });
     var on = $('#cw-steps a.is-on'), bar = $('#cw-steps');
     if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
-    $('#cw-label').textContent = s === 0 ? 'Getting started · step 0 of 8' : 'Step ' + s + ' of 8 · ' + STEP_LABEL[s];
+    $('#cw-label').textContent = s === 0 ? 'Get started · Choose how to begin' : 'Step ' + s + ' of 8 · ' + STEP_LABEL[s];
     $('#cw-bar').style.setProperty('--w', (s / 8 * 100) + '%');
     history.replaceState(null, '', location.search + '#step-' + s);
     RENDER[s]();
