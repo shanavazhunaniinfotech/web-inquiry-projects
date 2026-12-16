@@ -288,6 +288,7 @@
       const panes = $$('.step-pane', flow);
       const total = panes.length;
       const label = flow.dataset.flow || 'Step';
+      const off = +flow.dataset.stepOffset || 0; // steps already done on another page (brand: the account on join/)
       let cur = 1;
       function go(n, scroll = true) {
         cur = Math.max(1, Math.min(total, n));
@@ -295,10 +296,10 @@
         $$('.steps a').forEach(a => { const s = +a.dataset.goto; a.classList.toggle('is-on', s === cur); a.classList.toggle('done', s < cur); });
         const on = $('.steps a.is-on'), bar = on && on.closest('.steps');
         if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
-        $$('[data-step-label]').forEach(l => l.textContent = `${label} ${cur} of ${total}`);
-        $$('.flow-prog .bar > span').forEach(b => b.style.setProperty('--w', (cur / total * 100) + '%'));
+        $$('[data-step-label]').forEach(l => l.textContent = `${label} ${cur + off} of ${total + off}`);
+        $$('.flow-prog .bar > span').forEach(b => b.style.setProperty('--w', ((cur + off) / (total + off) * 100) + '%'));
         $$('[data-prev]').forEach(b => b.style.visibility = cur === 1 && !b.dataset.prevHref ? 'hidden' : 'visible');
-        history.replaceState(null, '', '#step-' + cur);
+        history.replaceState(null, '', '#step-' + (cur + off));
         if (scroll) scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
         const pane = panes[cur - 1];
         if (pane && window.gsap && !reduced) gsap.from($$('.card, .opt, .field, .chip, .li', pane).slice(0, 30), { y: 14, opacity: 0, duration: .4, stagger: .025, clearProps: 'all' });
@@ -310,8 +311,8 @@
         else if (gt) { e.preventDefault(); go(+gt.dataset.goto); }
       });
       const m = location.hash.match(/step-(\d+)/);
-      go(m ? +m[1] : 1, false);
-      addEventListener('hashchange', () => { const h = location.hash.match(/step-(\d+)/); if (h && +h[1] !== cur) go(+h[1]); });
+      go(m ? +m[1] - off : 1, false);
+      addEventListener('hashchange', () => { const h = location.hash.match(/step-(\d+)/); if (h && +h[1] - off !== cur) go(+h[1] - off); });
     });
   }
 
