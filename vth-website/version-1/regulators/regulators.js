@@ -137,7 +137,10 @@
       var shown = list.filter(function (x) { return st.body === 'all' || x.bodies.indexOf(st.body) > -1; });
       var pages = Math.max(1, Math.ceil(shown.length / PER)); st.page = Math.min(Math.max(1, st.page), pages);
       var from = (st.page - 1) * PER, part = shown.slice(from, from + PER);
-      html += '<div class="rg-courses__head"><p class="rg-count" id="rgCount">Showing ' + (from + 1) + '–' + (from + part.length) + ' of ' + shown.length + ' ' + esc(sector) + ' courses' + (pickB ? ' relevant to <b>' + esc(pickB.name) + '</b>' : '') + '</p>';
+      var both = bodies.map(function (x) { return x.name; }), bothTxt = both.length > 2 ? both.slice(0, -1).join(', ') + ' and ' + both[both.length - 1] : both.join(' and ');
+      html += '<div class="rg-courses__head"><div class="rg-courses__title">' +
+        (pickB ? '<h3 class="rg-courses__h">Courses for ' + esc(pickB.name) + '</h3><p class="rg-shared">These courses support ' + (both.length > 2 ? 'all of ' : 'both ') + esc(bothTxt) + ' requirements.</p>' : '') +
+        '<p class="rg-count" id="rgCount">Showing ' + (from + 1) + '–' + (from + part.length) + ' of ' + shown.length + ' ' + esc(sector) + ' courses</p></div>';
       if (bodies.length > 1) html += '<div class="rg-filter" role="group" aria-label="Filter courses by body"><button type="button" class="rg-chip" data-fb="all" aria-pressed="' + (st.body === 'all') + '">All bodies</button>' +
         bodies.map(function (b) { return '<button type="button" class="rg-chip" data-fb="' + esc(b.id) + '" aria-pressed="' + (st.body === b.id) + '">' + esc(b.short) + '</button>'; }).join('') + '</div>';
       html += '</div><ul class="rg-clist" aria-describedby="rgCount">' + part.map(function (x) {
@@ -151,7 +154,7 @@
     }
     html += '</div></div>';
     resB.innerHTML = html; res.hidden = false;
-    live.textContent = 'Showing results for ' + sector + ' in ' + country + (pickB ? ', relevant to ' + pickB.name : '') + '.';
+    live.textContent = 'Showing results for ' + sector + ' in ' + country + (pickB ? ', courses for ' + pickB.name : '') + '.';
     saveUrl();
     if (focus) { resH.focus({ preventScroll: true }); scrollToRes(); }
   }
