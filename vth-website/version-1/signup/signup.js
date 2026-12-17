@@ -179,7 +179,9 @@
     $$('.gcard', gForm).forEach(function (c) { c.classList.toggle('is-on', $('input', c).checked); });
     var ok = !!r && !!sector.value;
     gGo.disabled = !ok;
-    gHint.textContent = ok ? '' : (!r && !sector.value ? 'Choose your group and sector to continue.' : !r ? 'Choose your group to continue.' : 'Choose your sector to continue.');
+    gHint.textContent = ok ? '' : (!r && !sector.value ? 'Choose your group and sector to continue.' : !r ? 'Choose your group to continue.' : 'Now choose your sector.');
+    $('#sSecFld').classList.toggle('is-next', !!r && !sector.value);
+    $('#sSecFld').classList.toggle('is-on', !!sector.value);
     return ok;
   }
   gForm.addEventListener('change', grpState);
