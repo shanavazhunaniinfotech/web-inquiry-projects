@@ -103,6 +103,16 @@
     ['Response to a council notice', 'Reply to an official notice from your council', 'Letters', 3300, 10],
     ['Reply to an HMRC letter', 'Respond clearly to a tax letter', 'Letters', 2900, 10]
   ];
+
+  var CATCOL = { 'Housing': ['#fde8f1', '#e6287b', '#ffe0ee', 'ph-house-line', 'var(--pink)', '#ff2e88'], 'Money & Debt': ['#e3f7ef', '#12a37a', '#d8f7ea', 'ph-coins', 'var(--green)', '#0fa77a'], 'Employment': ['#f1edfc', '#6d3df2', '#e9e2ff', 'ph-briefcase', 'var(--violet)', '#7c4dff'], 'Criminal': ['#efe8fb', '#5b3fd0', '#dcefff', 'ph-scales', 'var(--blue)', '#3d6bff'], 'Consumer': ['#e6f1ff', '#1f6fdc', '#fff2c9', 'ph-shopping-cart', 'var(--blue)', '#19a0e6'], 'Family': ['#fff0e0', '#d9730d', '#ffe5d6', 'ph-users-three', 'var(--pink)', '#ff9a3c'], 'Letters': ['#e9f0ff', '#3d5bd9', '#e4e9ff', 'ph-envelope-simple', 'var(--violet)', '#5b7cff'] };
+  function tcol(t) { return CATCOL[t[2]] || CATCOL['Letters']; }
+  var TPL_STYLE = {
+    '1': { tag: 'div', cls: 'fx-native fx-s1', per: 6, item: function (t, i) { var c = tcol(t); var w = ['', '', ' style="width:70%"', '', ''].join(''); return '<div class="tpl card" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(t[0]) + '"><div class="paper" style="--c:' + c[2] + '"><div class="sheet"><i></i><i></i><i></i><i style="width:70%"></i><i></i></div></div><h4>' + esc(t[0]) + '</h4><p>' + esc(t[1]) + '.</p><div class="row"><span>' + esc(t[2]) + '</span>About ' + t[4] + ' min</div></div>'; } },
+    '2': { tag: 'div', cls: 'fx-native fx-s2 tlist', per: 6, item: function (t, i) { var c = tcol(t); return '<div class="trow" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(t[0]) + '"><span class="dic"></span><div><b>' + esc(t[0]) + '</b><p>' + esc(t[1]) + '</p></div><span class="cat" style="--c:' + c[0] + ';--k:' + c[1] + '">' + esc(t[2]) + '</span><span class="rt">About ' + t[4] + ' min</span><span class="btn btn-line">View</span></div>'; } },
+    '3': { tag: 'div', cls: 'fx-native fx-s3 tlist', per: 6, item: function (t, i) { var c = tcol(t); return '<a href="#" class="tr" data-i="' + i + '" role="button"><span class="ic" style="--c:' + c[4] + '"><i class="ph-duotone ' + c[3] + '"></i></span><div><b>' + esc(t[0]) + '</b><small>' + esc(t[1]) + '</small></div><i class="ph-bold ph-caret-right go"></i></a>'; } },
+    '4': { tag: 'div', cls: 'fx-native fx-s4 tpls', per: 8, item: function (t, i) { var c = tcol(t); return '<div class="tpl" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(t[0]) + '"><div class="doc"><i></i><i></i><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i><span class="tag" style="background:' + c[5] + '">' + esc(t[2] === 'Money & Debt' ? 'Debt' : t[2]) + '</span></div><h4>' + esc(t[0]) + '</h4><p>' + esc(t[1]) + '.</p><div class="meta"><span>About ' + t[4] + ' min</span><a href="#" data-i="' + i + '">View →</a></div></div>'; } },
+    '5': { tag: 'ul', cls: 'fx-native fx-s5 tpl', per: 6, item: function (t, i) { return '<li><a href="#" data-i="' + i + '" role="button"><span class="ti"></span><div><b>' + esc(t[0]) + '</b><small>' + esc(t[2]) + ' · ' + esc(t[1].charAt(0).toLowerCase() + t[1].slice(1)) + '</small></div><span class="u">About ' + t[4] + ' min</span></a></li>'; } }
+  };
   var TPL_CATS = ['All', 'Housing', 'Money & Debt', 'Employment', 'Criminal', 'Consumer', 'Family', 'Letters'];
 
   /* ---------- live chat (G1) ---------- */
@@ -319,10 +329,13 @@
     var cfg = C.templates; if (!cfg) return;
     var old = $(cfg.list); if (!old) return;
     var host = el('div', 'fx-tpl'); host.id = 'fx-tpl';
-    var state = { cat: 'All', page: 1, per: 6 };
+    var TS = TPL_STYLE[cfg.style]; if (cfg.style === '1') host.classList.add('fx-pad1');
+    var state = { cat: 'All', page: 1, per: TS ? TS.per : 6 };
     host.innerHTML = '<div class="fx-tabs" role="tablist" aria-label="Template categories"></div><div class="fx-tlist"></div><div class="fx-pg"><p class="fx-show" aria-live="polite"></p><nav aria-label="Template pages"></nav></div>';
     old.parentNode.insertBefore(host, old);
     (cfg.remove || []).concat([cfg.list]).forEach(function (s) { $$(s).forEach(function (n) { n.remove(); }); });
+    var list0 = $('.fx-tlist', host);
+    if (TS) { var nl = document.createElement(TS.tag); nl.className = 'fx-tlist ' + TS.cls; list0.parentNode.replaceChild(nl, list0); }
     var tabs = $('.fx-tabs', host), list = $('.fx-tlist', host), show = $('.fx-show', host), nav = $('nav', host);
     function filtered() { return TEMPLATES.filter(function (t) { return state.cat === 'All' || t[2] === state.cat || (state.cat === 'Letters' && t[2] === 'Letters'); }); }
     function draw() {
@@ -330,7 +343,7 @@
       if (state.page > pages) state.page = pages;
       var a = (state.page - 1) * state.per, b = Math.min(f.length, a + state.per);
       tabs.innerHTML = TPL_CATS.map(function (c) { return '<button type="button" role="tab" aria-selected="' + (c === state.cat) + '" class="' + (c === state.cat ? 'on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
-      list.innerHTML = f.slice(a, b).map(function (t) {
+      list.innerHTML = TS ? f.slice(a, b).map(function (t) { return TS.item(t, TEMPLATES.indexOf(t)); }).join('') : f.slice(a, b).map(function (t) {
         return '<button type="button" class="fx-row-t" data-i="' + TEMPLATES.indexOf(t) + '"><span class="fx-ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></span><span class="fx-tt"><b>' + esc(t[0]) + '</b><small>' + esc(t[1]) + '</small></span><span class="fx-tc">' + esc(t[2]) + '</span><span class="fx-tu">About ' + t[4] + ' min</span><span class="fx-go" aria-hidden="true">View</span></button>';
       }).join('');
       show.textContent = 'Showing ' + (f.length ? a + 1 : 0) + '–' + b + ' of ' + f.length;
@@ -341,7 +354,8 @@
     }
     tabs.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b) { state.cat = b.dataset.c; state.page = 1; draw(); } });
     nav.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (b && !b.disabled) { state.page = +b.dataset.p; draw(); } });
-    list.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) tplModal(TEMPLATES[+b.dataset.i]); });
+    list.addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) { e.preventDefault(); e.stopPropagation(); tplModal(TEMPLATES[+b.dataset.i]); } });
+    list.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var b = e.target.closest('[data-i]'); if (b && b.tagName !== 'A') { e.preventDefault(); tplModal(TEMPLATES[+b.dataset.i]); } } });
     draw();
   }
 
