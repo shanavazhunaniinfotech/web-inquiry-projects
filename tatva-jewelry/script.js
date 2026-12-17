@@ -58,8 +58,8 @@ const PRODUCTS = [
 ];
 
 /* =========================================================
-   TATVA — Homepage concept interactions
-   Products & images are pulled from the live tatvajewelry.com catalog.
+   TATVA v2 — "Wear your essence"
+   Products & photos come from the live tatvajewelry.com catalog.
    ========================================================= */
 (() => {
 const CDN = 'https://cdn.shopify.com/s/files/1/0726/5533/9762/files/';
@@ -71,19 +71,271 @@ const money = n => '$' + n.toFixed(2);
 const money0 = n => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
 const src = (f, w = 600) => f ? CDN + f + '&width=' + w : '';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const isDesk = () => innerWidth > 980;
+const cap = s => s[0].toUpperCase() + s.slice(1);
 document.documentElement.classList.add('js');
 
 const SYM = {
-  'lotus':   {name:'Lotus', mean:'Renewal', kicker:'Renewal · Strength · Rising', text:'The lotus rises from muddy water into the light, untouched and open. A reminder that every season you grow through is shaping you into who you are becoming. Rooted. Rising.'},
-  'sun':     {name:'Sun', mean:'Vitality', kicker:'Energy · Vitality · New beginnings', text:'A symbol of life force, clarity and the power to begin again. The sun reminds us to shine, to rise, and to keep showing up — even after long nights.'},
-  'moon':    {name:'Moon', mean:'Intuition', kicker:'Cycles · Intuition · Feminine energy', text:'Ever-changing yet steady, the moon reflects the ebb and flow within us. It speaks to softness, shadow, and the wisdom of listening inward.'},
-  'evil-eye':{name:'Evil Eye', mean:'Protection', kicker:'Protection · Clarity · Good energy', text:'An ancient guardian against negative energy. Worn close to the heart, the evil eye watches over you, so you can move through the world open, calm and protected.'},
-  'hamsa':   {name:'Hamsa', mean:'Blessings', kicker:'Blessings · Abundance · Safety', text:'The open hand of the hamsa invites blessings, abundance and good fortune into your life, while gently keeping harm away. A small piece of faith to carry every day.'},
-  'serpent': {name:'Serpent', mean:'Transformation', kicker:'Transformation · Rebirth · Power', text:'The serpent sheds its skin to grow. It is the symbol of transformation and quiet power — for the version of you that is ready to let go and begin again.'},
-  'chakra':  {name:'Chakra', mean:'Balance', kicker:'Balance · Alignment · Flow', text:'Seven energy centres, one balanced you. Chakra pieces are a daily reminder to stay aligned — grounded, open-hearted and in flow with yourself.'},
+  'lotus':   {name:'Lotus', mean:'Renewal', kicker:'Renewal · Strength · Rising', text:'The lotus rises from muddy water into the light, untouched and open — a reminder that every season you grow through is shaping who you become.'},
+  'sun':     {name:'Sun', mean:'Vitality', kicker:'Energy · Vitality · New beginnings', text:'Life force, clarity and the power to begin again. The sun reminds us to shine, to rise, and to keep showing up — even after long nights.'},
+  'moon':    {name:'Moon', mean:'Intuition', kicker:'Cycles · Intuition · Feminine energy', text:'Ever-changing yet steady, the moon reflects the ebb and flow within us — softness, shadow, and the wisdom of listening inward.'},
+  'evil-eye':{name:'Evil Eye', mean:'Protection', kicker:'Protection · Clarity · Good energy', text:'An ancient guardian against negative energy. Worn close to the heart, it watches over you so you can move through the world open and calm.'},
+  'hamsa':   {name:'Hamsa', mean:'Blessings', kicker:'Blessings · Abundance · Safety', text:'The open hand invites blessings, abundance and good fortune, while gently keeping harm away. A small piece of faith to carry every day.'},
+  'serpent': {name:'Serpent', mean:'Transformation', kicker:'Transformation · Rebirth · Power', text:'The serpent sheds its skin to grow — the symbol of quiet power, for the version of you that is ready to let go and begin again.'},
+  'chakra':  {name:'Chakra', mean:'Balance', kicker:'Balance · Alignment · Flow', text:'Seven energy centres, one balanced you. A daily reminder to stay grounded, open-hearted and in flow with yourself.'},
   'heart':   {name:'Heart', mean:'Love'}, 'charm': {name:'Charm Holder', mean:'Make it yours'}
 };
-const SYM_ORDER = ['lotus','sun','moon','evil-eye','hamsa','serpent','chakra'];
+const SYM_ORDER = ['sun','lotus','moon','evil-eye','hamsa','serpent','chakra'];
+const symIcon = s => SYM_ORDER.includes(s) ? `<svg><use href="#s-${s}"/></svg>` : '';
+const symLine = p => { const s = SYM[p.sym] || {name: cap(p.sym), mean: ''}; return s.name + (s.mean ? ' · ' + s.mean : ''); };
+
+/* ---------- wishlist ---------- */
+const wish = new Set(JSON.parse(localStorage.getItem('tatva-wish') || '[]'));
+const syncWish = () => { localStorage.setItem('tatva-wish', JSON.stringify([...wish])); const c = $('#wishCount'); c.textContent = wish.size; c.hidden = !wish.size; };
+
+/* =========================================================
+   HERO — rotating symbol word + arch + product chip
+   ========================================================= */
+const HERO = [
+  {w: 'sun.', id: 'sunburst-necklace'},
+  {w: 'lotus.', id: 'petals-necklace'},
+  {w: 'moon.', id: 'moon-necklace'},
+  {w: 'eye.', id: 'evil-eye-necklace'}
+];
+const splitChars = el => { const t = el.textContent; el.innerHTML = [...t].map(c => `<span class="char">${c === ' ' ? '&nbsp;' : c}</span>`).join(''); return $$('.char', el); };
+$$('.hero__title [data-split]').forEach(splitChars);
+const swapWords = $$('.swap__w'); swapWords.forEach(splitChars);
+const heroImgs = $$('.hero__img');
+let hi = 0;
+function setChip(i) {
+  const p = byId[HERO[i].id], chip = $('#heroChip');
+  chip.classList.add('is-swap');
+  setTimeout(() => {
+    $('#chipImg').src = src(p.img, 200); $('#chipImg').alt = p.name;
+    $('#chipSym').textContent = symLine(p); $('#chipName').textContent = p.name; $('#chipPrice').textContent = money0(p.price) + ' · 18k gold plated';
+    $('#chipAdd').dataset.add = p.id; $('.hero__arch').dataset.quick = p.id;
+    chip.classList.remove('is-swap');
+  }, i === hi && !chip.dataset.ready ? 0 : 300);
+  chip.dataset.ready = 1;
+}
+function heroTo(n) {
+  const prev = hi; hi = n;
+  const out = $$('.char', swapWords[prev]), inn = $$('.char', swapWords[n]);
+  if (window.gsap && !reduced) {
+    gsap.to(out, {yPercent: -110, opacity: 0, duration: .7, ease: 'power3.in', stagger: .03, onComplete: () => swapWords[prev].classList.remove('is-on')});
+    swapWords[n].classList.add('is-on');
+    gsap.fromTo(inn, {yPercent: 110, opacity: 0}, {yPercent: 0, opacity: 1, duration: 1, ease: 'expo.out', stagger: .04, delay: .45});
+  } else { swapWords[prev].classList.remove('is-on'); swapWords[n].classList.add('is-on'); }
+  heroImgs.forEach((im, k) => { im.classList.toggle('is-leaving', k === prev); im.classList.toggle('is-on', k === n); });
+  setTimeout(() => heroImgs[prev].classList.remove('is-leaving'), 1400);
+  setChip(n);
+}
+setChip(0);
+let heroTimer;
+const startHero = () => { clearInterval(heroTimer); heroTimer = setInterval(() => heroTo((hi + 1) % HERO.length), 4200); };
+
+/* gold dust canvas */
+function dust() {
+  const c = $('#dust'); if (!c || reduced) return;
+  const ctx = c.getContext('2d'); let w, h, dpr, parts = [], mx = -999, my = -999, run = true;
+  const size = () => { dpr = Math.min(devicePixelRatio, 2); w = c.width = c.offsetWidth * dpr; h = c.height = c.offsetHeight * dpr; };
+  size(); addEventListener('resize', size);
+  const N = innerWidth < 700 ? 45 : 110;
+  for (let i = 0; i < N; i++) parts.push({x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.6 + .3) * dpr, v: Math.random() * .35 + .08, a: Math.random() * .6 + .2, t: Math.random() * 6.28});
+  c.parentElement.addEventListener('pointermove', e => { const b = c.getBoundingClientRect(); mx = (e.clientX - b.left) * dpr; my = (e.clientY - b.top) * dpr; });
+  new IntersectionObserver(([e]) => { run = e.isIntersecting; if (run) loop(); }).observe(c);
+  function loop() {
+    if (!run) return;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of parts) {
+      p.y -= p.v * dpr; p.t += .02; p.x += Math.sin(p.t) * .25 * dpr;
+      const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy);
+      if (d < 120 * dpr) { p.x += dx / d * 1.6; p.y += dy / d * 1.6; }
+      if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283);
+      ctx.fillStyle = `rgba(233,209,155,${p.a * (.6 + .4 * Math.sin(p.t * 2))})`; ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+dust();
+
+/* =========================================================
+   STATEMENT word reveal
+   ========================================================= */
+const stmt = $('#statement');
+(() => {
+  const walk = n => { [...n.childNodes].forEach(ch => {
+    if (ch.nodeType === 3) { const f = document.createDocumentFragment(); ch.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) f.append(t); else { const s = document.createElement('span'); s.className = 'w'; s.textContent = t; f.append(s); } }); ch.replaceWith(f); }
+    else if (ch.nodeType === 1) walk(ch);
+  }); };
+  walk(stmt);
+})();
+const stWords = $$('.w', stmt);
+function stmtUpdate() {
+  const r = stmt.getBoundingClientRect(), vh = innerHeight;
+  const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height + vh * .35)));
+  const n = Math.round(p * stWords.length);
+  stWords.forEach((w, i) => w.style.opacity = i < n ? 1 : .14);
+}
+if (reduced) stWords.forEach(w => w.style.opacity = 1);
+
+/* =========================================================
+   ICONS — bestseller gallery
+   ========================================================= */
+const ICONS = ['lotus-necklace','sunburst-necklace','evil-eye-necklace','lotus-earrings','serpent-ring','sun-moon-necklace','moon-studs','starburst-necklace'];
+$('#iconsScroller').insertAdjacentHTML('afterbegin', ICONS.map((id, i) => { const p = byId[id]; return `
+  <article class="icon-card">
+    <div class="icon-card__media" data-quick="${p.id}" data-cursor="View">
+      <span class="icon-card__num">${String(i + 1).padStart(2, '0')}</span>
+      ${p.badge ? `<span class="icon-card__badge">${p.badge}</span>` : ''}
+      <button class="wish ${wish.has(p.id) ? 'is-on' : ''}" data-wish="${p.id}" aria-label="Save ${p.name}"><svg><use href="#i-heart"/></svg></button>
+      <img src="${src(p.img, 800)}" alt="${p.name}" loading="lazy">
+      ${p.img2 ? `<img class="alt" src="${src(p.img2, 800)}" alt="" loading="lazy">` : ''}
+    </div>
+    <div class="icon-card__info">
+      <p class="icon-card__sym">${symIcon(p.sym)}${symLine(p)}</p>
+      <div><h3>${p.name}</h3><p class="icon-card__price">${money0(p.price)} · 18k gold plated</p></div>
+      <button class="add-btn" data-add="${p.id}"><svg><use href="#i-plus"/></svg>Add</button>
+    </div>
+  </article>`; }).join(''));
+$$('.icon-card__media').forEach(m => m.addEventListener('pointermove', e => { const b = m.getBoundingClientRect(); m.style.setProperty('--mx', (e.clientX - b.left) + 'px'); m.style.setProperty('--my', (e.clientY - b.top) + 'px'); }));
+
+/* =========================================================
+   CATEGORIES — hover list
+   ========================================================= */
+const CATS = [
+  ['Necklaces', 28, 'from $14', 'lotus.jpg', 'lotus-necklace'],
+  ['Earrings', 14, 'from $14', 'moon.jpg', 'lotus-earrings'],
+  ['Rings', 8, 'from $14', 'ring-hand.jpg', 'serpent-ring'],
+  ['Charms', 9, 'from $14', 'celestial.jpg', 'hamsa-charm'],
+  ['Bracelets', 3, 'from $14', 'serpent.jpg', 'sun-bracelet'],
+  ['Anklets', 6, 'from $14', 'portrait.jpg', 'butterfly-anklet']
+];
+$('#catList').innerHTML = CATS.map(([n, c, f, img, pid], i) => `
+  <li><a class="cat-row" href="${n === 'Charms' ? '#builder' : 'https://tatvajewelry.com/collections/' + n.toLowerCase()}" ${n === 'Charms' ? '' : 'target="_blank" rel="noopener"'} data-img="images/${img}" data-reveal>
+    <span class="cat-row__thumb"><img src="${src(byId[pid].img, 200)}" alt="" loading="lazy"></span>
+    <span class="cat-row__n">0${i + 1}</span>
+    <span class="cat-row__name">${n}<sup>${c}</sup></span>
+    <span class="cat-row__from">${f}</span>
+    <span class="cat-row__arrow"><svg><use href="#i-arrow"/></svg></span>
+  </a></li>`).join('');
+(() => {
+  const fl = $('#catFloat'), im = $('#catFloatImg'); let x = 0, y = 0, tx = 0, ty = 0, raf;
+  const tick = () => { x += (tx - x) * .14; y += (ty - y) * .14; fl.style.left = x + 'px'; fl.style.top = y + 'px'; raf = requestAnimationFrame(tick); };
+  $$('.cat-row').forEach(r => {
+    r.addEventListener('pointerenter', e => { if (!fine) return; im.src = r.dataset.img; tx = x = e.clientX; ty = y = e.clientY; fl.classList.add('is-on'); cancelAnimationFrame(raf); tick(); });
+    r.addEventListener('pointermove', e => { tx = e.clientX + 140; ty = e.clientY; });
+    r.addEventListener('pointerleave', () => { fl.classList.remove('is-on'); setTimeout(() => cancelAnimationFrame(raf), 500); });
+  });
+})();
+
+/* =========================================================
+   SYMBOL WHEEL
+   ========================================================= */
+const rot = $('#wheelRot');
+rot.innerHTML = SYM_ORDER.map((s, i) => `<button class="wheel__btn" data-sym="${s}" style="--a:${i * 360 / SYM_ORDER.length}deg" aria-label="${SYM[s].name}"><i></i><svg><use href="#s-${s}"/></svg><span>${SYM[s].name}</span></button>`).join('');
+let wheelRotDeg = 0, curSym;
+function setSym(s, instant) {
+  if (s === curSym) return; curSym = s;
+  const i = SYM_ORDER.indexOf(s), target = -i * 360 / SYM_ORDER.length;
+  let d = target - wheelRotDeg; d = ((d + 540) % 360) - 180; wheelRotDeg += d;
+  rot.style.setProperty('--rot', wheelRotDeg + 'deg'); rot.style.transform = `rotate(${wheelRotDeg}deg)`;
+  $$('.wheel__btn').forEach(b => b.classList.toggle('is-active', b.dataset.sym === s));
+  const m = SYM[s], center = $('#wheelCenter'), list = $('#wheelProducts');
+  center.classList.add('is-swap'); list.classList.add('is-swapping');
+  setTimeout(() => {
+    $('#wheelIcon').innerHTML = `<use href="#s-${s}"/>`;
+    $('#wheelKicker').textContent = m.kicker; $('#wheelName').textContent = m.name; $('#wheelText').textContent = m.text; $('#wheelMText').textContent = m.text;
+    $('#wheelFor').textContent = 'the ' + m.name.toLowerCase();
+    $('#wheelAll').href = 'https://tatvajewelry.com/search?q=' + encodeURIComponent(m.name);
+    const ps = PRODUCTS.filter(p => p.sym === s && p.cat !== 'zodiac').sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0)).slice(0, 3);
+    list.innerHTML = ps.map(p => `<div class="row-card"><div class="row-card__img" data-quick="${p.id}" data-cursor="View"><img src="${src(p.img, 300)}" alt="${p.name}" loading="lazy"></div><div><small>${p.cat.replace(/s$/, '')}</small><h4 data-quick="${p.id}">${p.name}</h4><span>${money0(p.price)}</span></div><button class="add-btn" data-add="${p.id}"><svg><use href="#i-plus"/></svg>Add</button></div>`).join('');
+    center.classList.remove('is-swap'); requestAnimationFrame(() => list.classList.remove('is-swapping'));
+  }, instant ? 0 : 380);
+}
+rot.addEventListener('click', e => { const b = e.target.closest('[data-sym]'); if (b) setSym(b.dataset.sym); });
+setSym('sun', true);
+
+/* =========================================================
+   FIVE ELEMENTS
+   ========================================================= */
+const ELS = [
+  ['earth', 'Earth', 'Grounding', 'Earth is where we begin — steady, rooted, held. Pieces like the hamsa keep you grounded and protected through every season.', 'mini-hamsa-necklace', 'portrait.jpg'],
+  ['water', 'Water', 'Flow', 'Water moves with the moon. Soft, intuitive and ever-changing, it reminds us that flowing is its own kind of strength.', 'moon-necklace', 'moon.jpg'],
+  ['fire', 'Fire', 'Courage', 'Fire is the spark to begin again. Our sun pieces carry that warmth — vitality, clarity and the courage to rise.', 'sunburst-necklace', 'sunburst.jpg'],
+  ['air', 'Air', 'Clarity', 'Air is breath and freedom. The evil eye keeps the air around you clear of negative energy, so you can move lightly.', 'evil-eye-necklace', 'evil-eye.jpg'],
+  ['space', 'Space', 'Possibility', 'Space holds everything — every star and every dream. Celestial pieces for the version of you that is still unfolding.', 'celestial-necklace', 'celestial.jpg']
+];
+$('#elChapters').innerHTML = ELS.map(([k, n, m, t, pid, img], i) => { const p = byId[pid]; return `
+  <article class="chapter" data-ch="${i}">
+    <img class="chapter__mimg" src="images/${img}" alt="" loading="lazy">
+    <div class="chapter__top"><svg><use href="#e-${k}"/></svg><span>0${i + 1} — ${m}</span></div>
+    <h3>${i % 2 ? `<em>${n}</em>` : n}</h3>
+    <p>${t}</p>
+    <div class="chapter__prod"><img src="${src(p.img, 200)}" alt="${p.name}" data-quick="${p.id}" loading="lazy"><div><strong data-quick="${p.id}">${p.name}</strong><small>${money0(p.price)} · ${symLine(p)}</small></div><button class="add-btn" data-add="${p.id}"><svg><use href="#i-plus"/></svg>Add</button></div>
+  </article>`; }).join('');
+(() => {
+  const imgs = $$('#elFrame img'); let cur = 0;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; const n = +e.target.dataset.ch; if (n === cur) return;
+    imgs.forEach((im, k) => { im.classList.toggle('was-on', k === cur); im.classList.toggle('is-on', k === n); });
+    const old = cur; setTimeout(() => imgs[old].classList.remove('was-on'), 1200); cur = n;
+    $('#elNum').textContent = '0' + (n + 1);
+  }), {rootMargin: '-45% 0px -45% 0px'});
+  $$('.chapter').forEach(c => io.observe(c));
+})();
+
+/* =========================================================
+   CHARM BUILDER
+   ========================================================= */
+const CHARMS = ['hamsa-charm','sun-charm','evil-eye-charm','moon-star-charm','mandala-charm','stellar-charm'];
+let picked = [];
+$('#charmGrid').innerHTML = CHARMS.map(id => { const p = byId[id]; return `<button class="charm" data-charm="${id}" aria-pressed="false"><i><svg><use href="#i-check"/></svg></i><img src="${src(p.img, 400)}" alt="${p.name}" loading="lazy"><strong>${p.name.replace(' Charm', '')}</strong><span>${money0(p.price)} · ${(SYM[p.sym] || {}).mean || ''}</span></button>`; }).join('');
+const bundlePct = n => n >= 3 ? .15 : n === 2 ? .10 : 0;
+function renderBuilder(dropIdx) {
+  const holder = byId['charm-holder'], full = holder.price + picked.reduce((s, id) => s + byId[id].price, 0);
+  const pct = bundlePct(picked.length), save = full * pct;
+  $('#bTotal').textContent = money(full - save); $('#bWas').hidden = !pct; $('#bWas').textContent = money(full);
+  $('#bSave').hidden = !pct; $('#bSave').textContent = `✦ You save ${money(save)} with the ${Math.round(pct * 100)}% bundle${full - save >= FREE_SHIP ? ' — and ship free' : ''}`;
+  $('#bCount').textContent = picked.length + '/3';
+  $$('.tiers span').forEach(t => t.classList.toggle('is-on', +t.dataset.tier === 0 ? picked.length < 2 : picked.length >= +t.dataset.tier));
+  $$('.slot').forEach((sl, i) => {
+    const id = picked[i]; sl.classList.toggle('is-filled', !!id);
+    sl.innerHTML = id ? `<img src="${src(byId[id].img, 200)}" alt="${byId[id].name}">` : `<span>${['I', 'II', 'III'][i]}</span>`;
+    sl.setAttribute('aria-label', id ? 'Remove ' + byId[id].name : 'Empty charm slot ' + (i + 1));
+    if (i === dropIdx && window.gsap && !reduced) gsap.fromTo(sl, {y: -160, rotate: -25, scale: .6}, {y: 0, rotate: 0, scale: 1, duration: 1.2, ease: 'elastic.out(1, .45)'});
+  });
+  $$('.charm').forEach(c => { const on = picked.includes(c.dataset.charm); c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', on); c.classList.toggle('is-disabled', !on && picked.length >= 3); });
+  $('#bAdd span').textContent = picked.length ? `Add necklace · ${money(full - save)}` : 'Add the holder · $19';
+}
+$('#charmGrid').addEventListener('click', e => { const c = e.target.closest('[data-charm]'); if (!c) return; const id = c.dataset.charm, i = picked.indexOf(id); if (i > -1) { picked.splice(i, 1); renderBuilder(); } else if (picked.length < 3) { picked.push(id); renderBuilder(picked.length - 1); } });
+$('#neckCharms').addEventListener('click', e => { const s = e.target.closest('.slot.is-filled'); if (s) { picked.splice(+s.dataset.slot, 1); renderBuilder(); } });
+$('#bAdd').addEventListener('click', e => { addBundle(['charm-holder', ...picked], bundlePct(picked.length), 'Charm necklace'); flash(e.currentTarget); picked = []; setTimeout(renderBuilder, 1400); });
+renderBuilder();
+
+/* =========================================================
+   SHOP THE LOOK
+   ========================================================= */
+const LOOK = ['starburst-necklace','celestial-necklace','sunburst-hoops'];
+const lookOn = new Set(LOOK);
+$('#lookList').innerHTML = LOOK.map(id => { const p = byId[id]; return `<label class="look-item is-on" data-look="${id}"><input type="checkbox" checked><img src="${src(p.img, 200)}" alt="${p.name}" loading="lazy"><div><strong>${p.name}</strong><span>${money0(p.price)} · ${symLine(p)}</span></div><span class="tick"><svg><use href="#i-check"/></svg></span></label>`; }).join('');
+function renderLook() {
+  const ids = LOOK.filter(id => lookOn.has(id)), full = ids.reduce((s, id) => s + byId[id].price, 0), pct = ids.length === LOOK.length ? .10 : 0;
+  $('#lookTotal').textContent = money(full * (1 - pct)); $('#lookWas').textContent = pct ? money(full) : '';
+  $('#lookAdd span').textContent = !ids.length ? 'Select a piece' : pct ? `Add the look · save ${money(full * pct)}` : `Add ${ids.length} piece${ids.length > 1 ? 's' : ''}`;
+  $('#lookAdd').disabled = !ids.length;
+  $$('.look-item').forEach(l => l.classList.toggle('is-on', lookOn.has(l.dataset.look)));
+}
+$('#lookList').addEventListener('change', e => { const l = e.target.closest('[data-look]'); if (!l) return; e.target.checked ? lookOn.add(l.dataset.look) : lookOn.delete(l.dataset.look); renderLook(); });
+$('#lookAdd').addEventListener('click', e => { const ids = LOOK.filter(id => lookOn.has(id)); if (ids.length === LOOK.length) addBundle(ids, .10, 'Sunrise stack'); else { ids.forEach(id => addToCart(id, 1, {silent: true})); openCart(); } flash(e.currentTarget); });
+renderLook();
+
+/* =========================================================
+   ZODIAC
+   ========================================================= */
 const ZODIAC = [
   ['aries','♈','Mar 21 – Apr 19','Bold, brave and first to begin. A pendant for the one who lights the way.'],
   ['taurus','♉','Apr 20 – May 20','Grounded, loyal and lovingly stubborn. Rooted strength, worn close.'],
@@ -98,479 +350,285 @@ const ZODIAC = [
   ['aquarius','♒','Jan 20 – Feb 18','Original, visionary and a little rebellious. For the free thinker.'],
   ['pisces','♓','Feb 19 – Mar 20','Dreamy, gentle and deeply intuitive. Ethereal as the tide.']
 ];
-const cap = s => s[0].toUpperCase() + s.slice(1);
-
-/* ---------- Product card ---------- */
-const symIcon = s => SYM_ORDER.includes(s) ? `<svg><use href="#s-${s}"/></svg>` : '';
-function card(p, opts = {}) {
-  const s = SYM[p.sym] || {name: cap(p.sym), mean: ''};
-  const badge = p.badge ? `<span class="badge ${p.badge === 'New' ? 'badge--new' : ''}">${p.badge}</span>` : (p.price <= 14 && opts.under ? '<span class="badge">Under $15</span>' : '');
-  return `<article class="card" data-id="${p.id}">
-    <div class="card__media" data-quick="${p.id}">
-      ${badge}
-      <button class="wish ${wish.has(p.id) ? 'is-on' : ''}" data-wish="${p.id}" aria-label="Save ${p.name} to wishlist"><svg><use href="#i-heart"/></svg></button>
-      <img src="${src(p.img, 600)}" alt="${p.name}" loading="lazy" width="600" height="600">
-      ${p.img2 ? `<img class="alt" src="${src(p.img2, 600)}" alt="" loading="lazy" width="600" height="600">` : ''}
-      <div class="card__actions"><button class="btn btn--dark" data-add="${p.id}">Add to bag</button><button class="btn qv-btn" data-quick="${p.id}" aria-label="Quick view ${p.name}"><svg><use href="#i-eye"/></svg></button></div>
-      <button class="card__add-m" data-add="${p.id}" aria-label="Add ${p.name} to bag"><svg><use href="#i-plus"/></svg></button>
-    </div>
-    <p class="card__sym">${symIcon(p.sym)}${s.name}${s.mean ? ' · ' + s.mean : ''}</p>
-    <h3><a href="${p.url}" data-quick="${p.id}">${p.name}</a></h3>
-    <div class="card__row"><span class="price">${money0(p.price)}</span></div>
-  </article>`;
-}
-function renderGrid(el, list, opts) {
-  el.classList.add('is-swapping');
-  setTimeout(() => {
-    el.innerHTML = list.map(p => card(p, opts)).join('');
-    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('is-swapping')));
-  }, el.children.length ? 260 : 0);
-}
-
-/* ---------- Wishlist ---------- */
-const wish = new Set(JSON.parse(localStorage.getItem('tatva-wish') || '[]'));
-function syncWish() {
-  localStorage.setItem('tatva-wish', JSON.stringify([...wish]));
-  const c = $('#wishCount'); c.textContent = wish.size; c.hidden = !wish.size;
-}
-
-/* ---------- Categories ---------- */
-const CATS = [
-  ['Necklaces','28 pieces','lotus-necklace','petals-necklace','#bestsellers','necklaces'],
-  ['Earrings','14 pieces','lotus-earrings','moon-studs','#bestsellers','earrings'],
-  ['Rings','8 pieces','serpent-ring','evil-eye-ring','#bestsellers','rings'],
-  ['Bracelets','3 pieces','sun-bracelet','lotus-bracelet','#bestsellers','rings'],
-  ['Charms','9 pieces','hamsa-charm','moon-star-charm','#charm-builder',null],
-  ['Anklets','6 pieces','butterfly-anklet','feather-anklet','#gifts',null]
-];
-$('#catGrid').innerHTML = CATS.map(([n, c, a, b, href, tab]) => `
-  <a class="cat" href="${href}" ${tab ? `data-tab-jump="${tab}"` : ''} data-reveal>
-    <div class="cat__img"><img src="${src(byId[a].img, 500)}" alt="${n}" loading="lazy"><img src="${src(byId[b].img2 || byId[b].img, 500)}" alt="" loading="lazy"></div>
-    <h3>${n}</h3><span>${c}</span>
-  </a>`).join('');
-
-/* ---------- Bestsellers ---------- */
-const BS = {
-  best: ['lotus-necklace','sunburst-necklace','evil-eye-necklace','lotus-earrings','serpent-ring','sun-moon-necklace','moon-studs','starburst-necklace'],
-  necklaces: ['lotus-necklace','petals-necklace','sunburst-necklace','evil-eye-necklace','moon-necklace','mini-hamsa-necklace','chakra-necklace','snake-medallion'],
-  earrings: ['lotus-earrings','moon-studs','sunburst-hoops','orbit-hoops','evil-eye-earrings','mandala-earrings','lotus-studs','pearl-earrings'],
-  rings: ['serpent-ring','evil-eye-ring','lotus-ring','moon-ring','star-ring','love-ring','sun-bracelet','star-bracelet']
-};
-const bsGrid = $('#bsGrid');
-function setBsTab(t) {
-  $$('#bsTabs button').forEach(b => b.classList.toggle('is-active', b.dataset.tab === t));
-  renderGrid(bsGrid, BS[t].map(id => byId[id]));
-}
-$('#bsTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setBsTab(b.dataset.tab); });
-setBsTab('best');
-
-/* ---------- Symbol finder ---------- */
-$('#symTabs').innerHTML = SYM_ORDER.map(s => `<button class="sym-tab" role="tab" data-sym="${s}"><svg><use href="#s-${s}"/></svg><span>${SYM[s].name}</span></button>`).join('');
-function setSym(s) {
-  const m = SYM[s];
-  $$('.sym-tab').forEach(b => { const on = b.dataset.sym === s; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
-  $('#symIcon').innerHTML = `<use href="#s-${s}"/>`;
-  $('#symKicker').textContent = m.kicker; $('#symName').textContent = m.name; $('#symText').textContent = m.text;
-  $('#symCta').innerHTML = `Shop all ${m.name} pieces <svg><use href="#i-arrow"/></svg>`;
-  $('#symCta').href = 'https://tatvajewelry.com/search?q=' + encodeURIComponent(m.name);
-  const list = PRODUCTS.filter(p => p.sym === s && p.cat !== 'zodiac').sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0)).slice(0, 3);
-  $('#symProducts').innerHTML = list.map(p => card(p)).join('');
-  $$('.sym-info > *, #symProducts .card').forEach((el, i) => { el.classList.remove('sym-fade'); void el.offsetWidth; el.style.animationDelay = i * 50 + 'ms'; el.classList.add('sym-fade'); });
-}
-$('#symTabs').addEventListener('click', e => { const b = e.target.closest('[data-sym]'); if (b) setSym(b.dataset.sym); });
-setSym('lotus');
-
-/* ---------- Charm builder ---------- */
-const CHARMS = ['hamsa-charm','sun-charm','evil-eye-charm','moon-star-charm','mandala-charm','stellar-charm'];
-let picked = [];
-$('#charmGrid').innerHTML = CHARMS.map(id => { const p = byId[id]; return `
-  <button class="charm" data-charm="${id}" aria-pressed="false"><i><svg><use href="#i-check"/></svg></i>
-    <img src="${src(p.img, 400)}" alt="${p.name}" loading="lazy"><strong>${p.name.replace(' Charm', '')}</strong><span>${money0(p.price)} · ${(SYM[p.sym] || {}).mean || ''}</span></button>`; }).join('');
-const bundlePct = n => n >= 3 ? .15 : n === 2 ? .10 : 0;
-function renderBuilder(popIdx) {
-  const holder = byId['charm-holder'];
-  const charmsTotal = picked.reduce((s, id) => s + byId[id].price, 0);
-  const full = holder.price + charmsTotal, pct = bundlePct(picked.length), save = full * pct;
-  $('#bCount').textContent = picked.length;
-  $('#bCharmsTotal').textContent = money(charmsTotal);
-  $('#bSaveLine').hidden = !pct; $('#bPct').textContent = Math.round(pct * 100) + '%'; $('#bSave').textContent = '-' + money(save);
-  $('#bWas').hidden = !pct; $('#bWas').textContent = money(full);
-  $('#bTotal').textContent = money(full - save);
-  $$('.builder__tiers span').forEach(t => t.classList.toggle('is-on', picked.length >= +t.dataset.tier));
-  $$('.slot').forEach((sl, i) => {
-    const id = picked[i];
-    sl.classList.toggle('is-filled', !!id);
-    sl.innerHTML = id ? `<img src="${src(byId[id].img, 200)}" alt="${byId[id].name}">` : i + 1;
-    sl.title = id ? 'Remove ' + byId[id].name : '';
-    if (i === popIdx) { sl.classList.remove('pop'); void sl.offsetWidth; sl.classList.add('pop'); }
-  });
-  $$('.charm').forEach(c => { const on = picked.includes(c.dataset.charm); c.classList.toggle('is-on', on); c.setAttribute('aria-pressed', on); c.classList.toggle('is-disabled', !on && picked.length >= 3); });
-  $('#bAdd').textContent = picked.length ? `Add my necklace · ${money(full - save)}` : 'Add the holder necklace · $19.00';
-}
-$('#charmGrid').addEventListener('click', e => {
-  const c = e.target.closest('[data-charm]'); if (!c) return;
-  const id = c.dataset.charm, i = picked.indexOf(id);
-  if (i > -1) { picked.splice(i, 1); renderBuilder(); } else if (picked.length < 3) { picked.push(id); renderBuilder(picked.length - 1); }
-});
-$('#neckCharms').addEventListener('click', e => { const s = e.target.closest('.slot.is-filled'); if (s) { picked.splice(+s.dataset.slot, 1); renderBuilder(); } });
-$('#bAdd').addEventListener('click', e => {
-  const ids = ['charm-holder', ...picked], pct = bundlePct(picked.length);
-  addBundle(ids, pct, 'Charm necklace set');
-  flashBtn(e.currentTarget, 'Added to bag ✓');
-  picked = []; setTimeout(renderBuilder, 1400);
-});
-renderBuilder();
-
-/* ---------- Shop the look ---------- */
-const LOOK = ['starburst-necklace','celestial-necklace','sunburst-hoops'];
-const lookOn = new Set(LOOK);
-$('#lookList').innerHTML = LOOK.map(id => { const p = byId[id]; return `
-  <label class="look-item is-on" data-look="${id}"><input type="checkbox" checked>
-    <img src="${src(p.img, 200)}" alt="${p.name}" loading="lazy">
-    <div><strong>${p.name}</strong><span>${money0(p.price)} · ${SYM[p.sym].name} · ${SYM[p.sym].mean}</span></div>
-    <span class="tick"><svg><use href="#i-check"/></svg></span></label>`; }).join('');
-function renderLook() {
-  const ids = LOOK.filter(id => lookOn.has(id));
-  const full = ids.reduce((s, id) => s + byId[id].price, 0);
-  const pct = ids.length === LOOK.length ? .10 : 0;
-  $('#lookTotal').textContent = money(full - full * pct);
-  $('#lookWas').textContent = pct ? money(full) : '';
-  $('#lookAdd').textContent = ids.length ? (pct ? `Add the look · save ${money(full * pct)}` : `Add ${ids.length} item${ids.length > 1 ? 's' : ''}`) : 'Select a piece';
-  $('#lookAdd').disabled = !ids.length;
-  $$('.look-item').forEach(l => l.classList.toggle('is-on', lookOn.has(l.dataset.look)));
-}
-$('#lookList').addEventListener('change', e => {
-  const l = e.target.closest('[data-look]'); if (!l) return;
-  e.target.checked ? lookOn.add(l.dataset.look) : lookOn.delete(l.dataset.look); renderLook();
-});
-$('#lookAdd').addEventListener('click', e => {
-  const ids = LOOK.filter(id => lookOn.has(id));
-  if (ids.length === LOOK.length) addBundle(ids, .10, 'Sunrise stack'); else ids.forEach(id => addToCart(id, 1, {silent: true}));
-  flashBtn(e.currentTarget, 'Added ✓'); openCart();
-});
-renderLook();
-
-/* ---------- Zodiac ---------- */
-$('#zSigns').innerHTML = ZODIAC.map(([k, g, d]) => `<button class="z-sign" role="tab" data-z="${k}"><b>${g}&#xFE0E;</b><span>${cap(k)}</span><small>${d.split(' – ')[0]}</small></button>`).join('');
+$('#zSigns').innerHTML = ZODIAC.map(([k, g]) => `<button class="z-sign" role="tab" data-z="${k}" aria-label="${cap(k)}"><b>${g}&#xFE0E;</b><span>${k.slice(0, 3)}</span></button>`).join('');
 let zCur;
 function setZ(k) {
-  zCur = k; const z = ZODIAC.find(x => x[0] === k), p = byId['z-' + k];
-  $$('.z-sign').forEach(b => b.classList.toggle('is-active', b.dataset.z === k));
-  const img = $('#zImg'); img.style.opacity = 0;
-  setTimeout(() => { img.src = src(p.img, 700); img.alt = p.name; img.onload = () => img.style.opacity = 1; }, 180);
-  $('#zDates').textContent = cap(k) + ' · ' + z[2]; $('#zName').textContent = p.name; $('#zTrait').textContent = z[3];
-  $('#zPrice').textContent = money0(p.price);
+  zCur = k; const z = ZODIAC.find(x => x[0] === k), p = byId['z-' + k], img = $('#zImg');
+  $$('.z-sign').forEach(b => { b.classList.toggle('is-active', b.dataset.z === k); b.setAttribute('aria-selected', b.dataset.z === k); });
+  img.classList.add('is-out');
+  setTimeout(() => { img.onload = () => img.classList.remove('is-out'); img.src = src(p.img, 800); img.alt = p.name; }, 250);
+  $('#zGlyph').innerHTML = z[1] + '&#xFE0E;'; $('#zDates').textContent = cap(k) + ' · ' + z[2]; $('#zName').textContent = p.name; $('#zTrait').textContent = z[3]; $('#zPrice').textContent = money0(p.price);
 }
 $('#zSigns').addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (b) setZ(b.dataset.z); });
-(() => { // preselect current sign
-  const d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
-  const starts = [[321,'aries'],[420,'taurus'],[521,'gemini'],[621,'cancer'],[723,'leo'],[823,'virgo'],[923,'libra'],[1023,'scorpio'],[1122,'sagittarius'],[1222,'capricorn']];
-  let s = 'capricorn'; if (md >= 120 && md < 219) s = 'aquarius'; else if (md >= 219 && md < 321) s = 'pisces'; else starts.forEach(([n, k]) => { if (md >= n) s = k; }); if (md < 120) s = 'capricorn';
-  setZ(s);
+(() => { const d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate(); const cut = [[120,'aquarius'],[219,'pisces'],[321,'aries'],[420,'taurus'],[521,'gemini'],[621,'cancer'],[723,'leo'],[823,'virgo'],[923,'libra'],[1023,'scorpio'],[1122,'sagittarius'],[1222,'capricorn']]; let s = 'capricorn'; cut.forEach(([n, k]) => { if (md >= n) s = k; }); setZ(s); })();
+$('#zAdd').addEventListener('click', e => { addToCart('z-' + zCur); flash(e.currentTarget); });
+$('#zGift').addEventListener('click', () => { addToCart('z-' + zCur, 1, {silent: true}); state.gift = true; save(); renderCart(); openCart(); setTimeout(() => $('#giftNote').focus({preventScroll: true}), 700); });
+/* star field */
+(() => {
+  const c = $('#stars'); if (!c || reduced) return; const ctx = c.getContext('2d'); let w, h, st = [], run = false;
+  const size = () => { const d = Math.min(devicePixelRatio, 2); w = c.width = c.offsetWidth * d; h = c.height = c.offsetHeight * d; st = Array.from({length: Math.round(w * h / 9000)}, () => ({x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 * d + .2, t: Math.random() * 6.3, s: Math.random() * .03 + .005})); };
+  size(); addEventListener('resize', size);
+  new IntersectionObserver(([e]) => { run = e.isIntersecting; if (run) loop(); }).observe(c);
+  function loop() { if (!run) return; ctx.clearRect(0, 0, w, h); for (const s of st) { s.t += s.s; ctx.globalAlpha = .25 + .75 * Math.abs(Math.sin(s.t)); ctx.fillStyle = '#E9D19B'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); } requestAnimationFrame(loop); }
 })();
-$('#zAdd').addEventListener('click', e => { addToCart('z-' + zCur); flashBtn(e.currentTarget, 'Added ✓'); });
-$('#zGift').addEventListener('click', () => { addToCart('z-' + zCur, 1, {silent: true}); $('#giftBox').checked = true; state.gift = true; save(); renderCart(); openCart(); setTimeout(() => $('#giftNote').focus({preventScroll: true}), 600); });
 
-/* ---------- Reviews (placeholders — replace with Judge.me) ---------- */
+/* =========================================================
+   REVIEWS (placeholders — replace with Judge.me) + UGC
+   ========================================================= */
 const REVIEWS = [
-  ['Priya S.','Wore it every single day since it arrived. It layers perfectly and I get asked about it constantly.','lotus-necklace'],
-  ['Jasmine R.','Bought the evil eye necklace as a gift for my sister and ended up ordering one for myself too.','evil-eye-necklace'],
-  ['Amanda K.','So dainty and the gold tone is beautiful — feels so much more expensive than it was.','sunburst-necklace'],
-  ['Neha M.','The serpent ring is adjustable and fits perfectly. I love the meaning behind every piece.','serpent-ring']
+  ['Priya S.','I have worn it every single day since it arrived. It layers perfectly and I get asked about it constantly.','lotus-necklace'],
+  ['Jasmine R.','Bought the evil eye necklace as a gift for my sister — and ended up ordering one for myself the same night.','evil-eye-necklace'],
+  ['Amanda K.','So dainty, and the gold tone is beautiful. It feels so much more expensive than it was.','sunburst-necklace'],
+  ['Neha M.','The serpent ring is adjustable and fits perfectly. I love that every piece has a meaning behind it.','serpent-ring']
 ];
-$('#reviewTrack').innerHTML = REVIEWS.map(([n, t, id]) => `<article class="review" data-reveal>
-  <div class="stars">${'<svg><use href="#i-star"/></svg>'.repeat(5)}</div>
-  <blockquote>“${t}”</blockquote>
-  <div class="review__who"><span class="avatar">${n[0]}</span><div><b>${n}</b><small><svg><use href="#i-check"/></svg> Verified buyer</small></div></div>
-  <div class="review__prod" data-quick="${id}"><img src="${src(byId[id].img, 120)}" alt=""><div><strong>${byId[id].name}</strong>${money0(byId[id].price)} · Shop now</div></div>
-</article>`).join('');
-$('#ugcRow').innerHTML = ['hero','evil-eye','sunburst','moon','serpent','celestial'].map(f => `<a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="View on Instagram"><img src="images/${f}.jpg" alt="Tatva jewelry worn" loading="lazy"></a>`).join('');
-
-/* ---------- Gifts by budget ---------- */
-const giftGrid = $('#giftGrid');
-function setGift(max) {
-  $$('#giftTabs button').forEach(b => b.classList.toggle('is-active', +b.dataset.price === max));
-  const min = max === 15 ? 0 : max === 20 ? 15 : 20;
-  const pool = PRODUCTS.filter(p => p.cat !== 'zodiac' && p.cat !== 'charms' && p.id !== 'charm-holder' && p.price > min && p.price <= max);
-  const order = { anklets: 0, earrings: 1, bracelets: 2, rings: 3, necklaces: 4 };
-  const groups = Object.keys(order).map(c => pool.filter(p => p.cat === c)), mix = [];
-  for (let i = 0; mix.length < 8 && i < 10; i++) groups.forEach(g => g[i] && mix.length < 8 && mix.push(g[i]));
-  renderGrid(giftGrid, mix, {under: max === 15});
-}
-$('#giftTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setGift(+b.dataset.price); });
-setGift(15);
+$('#revStage').innerHTML = REVIEWS.map(([n, t, id], i) => { const p = byId[id]; return `<article class="rev ${i ? '' : 'is-on'}"><blockquote>${t}</blockquote><div class="rev__foot"><div class="rev__who"><b>${n}</b><small>✓ Verified buyer</small></div><div class="rev__prod" data-quick="${p.id}"><img src="${src(p.img, 120)}" alt=""><div><strong>${p.name}</strong><span>${money0(p.price)} · Shop now</span></div></div></div></article>`; }).join('');
+let ri = 0, revTimer;
+const revs = $$('.rev');
+const revGo = n => { revs[ri].classList.remove('is-on'); ri = (n + revs.length) % revs.length; revs[ri].classList.add('is-on'); $('#revIdx').textContent = `0${ri + 1} / 0${revs.length}`; clearInterval(revTimer); revTimer = setInterval(() => revGo(ri + 1), 6500); };
+$('#revPrev').addEventListener('click', () => revGo(ri - 1)); $('#revNext').addEventListener('click', () => revGo(ri + 1));
+revTimer = setInterval(() => revGo(ri + 1), 6500);
+const ug = ['hero','evil-eye','sunburst','moon','serpent','celestial','lotus','starburst','portrait','story'];
+const ugHtml = arr => { const h = arr.map(f => `<a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Tatva on Instagram"><img src="images/${f}.jpg" alt="" loading="lazy"></a>`).join(''); return h + h; };
+$('#ugc1').innerHTML = ugHtml(ug.slice(0, 5).concat(ug.slice(5, 7)));
+$('#ugc2').innerHTML = ugHtml(ug.slice(4).concat(ug.slice(0, 2)));
 
 /* =========================================================
    CART
    ========================================================= */
-const state = Object.assign({items: [], gift: false, note: ''}, JSON.parse(localStorage.getItem('tatva-cart') || '{}'));
-const save = () => localStorage.setItem('tatva-cart', JSON.stringify(state));
+const state = Object.assign({items: [], gift: false, note: ''}, JSON.parse(localStorage.getItem('tatva2-cart') || '{}'));
+const save = () => localStorage.setItem('tatva2-cart', JSON.stringify(state));
 const cartEl = $('#cart'), overlay = $('#overlay');
-
-function addToCart(id, qty = 1, opts = {}) {
+const subtotal = () => state.items.reduce((s, l) => s + l.price * l.qty, 0);
+function addToCart(id, qty = 1, o = {}) {
   const p = byId[id]; if (!p) return;
   const line = state.items.find(l => l.id === id && !l.bundle);
   line ? line.qty += qty : state.items.push({key: id + Date.now(), id, qty, price: p.price});
-  save(); renderCart(); bumpCount();
-  if (!opts.silent) opts.open === false ? toast(p) : openCart();
+  save(); renderCart(); bump(); if (!o.silent) openCart();
 }
 function addBundle(ids, pct, label) {
-  const tag = label + ' · ' + Date.now();
-  ids.forEach(id => state.items.push({key: id + tag, id, qty: 1, price: +(byId[id].price * (1 - pct)).toFixed(2), orig: pct ? byId[id].price : null, bundle: pct ? label + ' −' + Math.round(pct * 100) + '%' : null}));
-  save(); renderCart(); bumpCount(); openCart();
+  const tag = Date.now();
+  ids.forEach(id => state.items.push({key: id + tag, id, qty: 1, price: +(byId[id].price * (1 - pct)).toFixed(2), orig: pct ? byId[id].price : null, bundle: pct ? `${label} −${Math.round(pct * 100)}%` : null}));
+  save(); renderCart(); bump(); openCart();
 }
-function bumpCount() { const c = $('#cartCount'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
-const subtotal = () => state.items.reduce((s, l) => s + l.price * l.qty, 0);
-
+function bump() { const c = $('#cartCount'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
 function renderCart() {
-  const n = state.items.reduce((s, l) => s + l.qty, 0);
-  const sub = subtotal();
+  const n = state.items.reduce((s, l) => s + l.qty, 0), sub = subtotal();
   const giftCost = state.gift && sub < FREE_GIFT ? GIFT_PRICE : 0;
-  const saved = state.items.reduce((s, l) => s + (l.orig ? (l.orig - l.price) * l.qty : 0), 0) + (state.gift && sub >= FREE_GIFT ? GIFT_PRICE : 0) + (sub >= FREE_SHIP ? 0 : 0);
-  $('#cartCount').textContent = n; $('#cartCount').hidden = !n;
-  $('#cartHeadCount').textContent = `(${n})`;
+  const saved = state.items.reduce((s, l) => s + (l.orig ? (l.orig - l.price) * l.qty : 0), 0) + (state.gift && sub >= FREE_GIFT ? GIFT_PRICE : 0);
+  $('#cartCount').textContent = n; $('#cartHeadCount').textContent = n;
   cartEl.classList.toggle('is-empty', !n);
-  $('#cartItems').innerHTML = state.items.map(l => { const p = byId[l.id]; return `
-    <li class="ci" data-key="${l.key}">
-      <img src="${src(p.img, 200)}" alt="${p.name}">
-      <div>${l.bundle ? `<span class="ci__bundle">${l.bundle}</span>` : ''}<h4>${p.name}</h4><small>18k gold plated · 925 silver</small>
-        <div class="qty"><button data-qty="-1" aria-label="Decrease quantity"><svg><use href="#i-minus"/></svg></button><span>${l.qty}</span><button data-qty="1" aria-label="Increase quantity"><svg><use href="#i-plus"/></svg></button></div></div>
-      <div class="ci__price"><span>${money(l.price * l.qty)}${l.orig ? `<s>${money(l.orig * l.qty)}</s>` : ''}</span><button class="ci__rm" data-rm>Remove</button></div>
-    </li>`; }).join('');
-  // progress
-  const pct = Math.min(sub / FREE_GIFT * 100, 100);
-  $('#shipFill').style.width = pct + '%';
+  $('#cartItems').innerHTML = state.items.map(l => { const p = byId[l.id]; return `<li class="ci" data-key="${l.key}"><img src="${src(p.img, 200)}" alt="${p.name}"><div>${l.bundle ? `<span class="ci__bundle">${l.bundle}</span>` : ''}<h4>${p.name}</h4><small>18k gold plated · 925 silver</small><div class="qty"><button data-qty="-1" aria-label="Decrease"><svg><use href="#i-minus"/></svg></button><span>${l.qty}</span><button data-qty="1" aria-label="Increase"><svg><use href="#i-plus"/></svg></button></div></div><div class="ci__price"><span>${money(l.price * l.qty)}${l.orig ? `<s>${money(l.orig * l.qty)}</s>` : ''}</span><button class="ci__rm" data-rm>Remove</button></div></li>`; }).join('');
+  $('#shipFill').style.width = Math.min(sub / FREE_GIFT * 100, 100) + '%';
   const dots = $$('.bar__dot'); dots[0].classList.toggle('is-hit', sub >= FREE_SHIP); dots[1].classList.toggle('is-hit', sub >= FREE_GIFT);
-  $('#shipMsg').innerHTML = !n ? `Free US shipping on orders over <strong>$${FREE_SHIP}</strong>`
-    : sub < FREE_SHIP ? `You're <strong>${money(FREE_SHIP - sub)}</strong> away from <strong>free shipping</strong>`
-    : sub < FREE_GIFT ? `✦ Free shipping unlocked! Add <strong>${money(FREE_GIFT - sub)}</strong> for a <strong>free gift box</strong>`
-    : `✦ You've unlocked <strong>free shipping</strong> + a <strong>free gift box</strong>`;
-  $('#giftBox').checked = state.gift;
-  $('#noteWrap').hidden = !state.gift;
-  $('#giftNote').value = state.note || '';
+  $('#shipMsg').innerHTML = !n ? `Free US shipping on orders over <strong>$${FREE_SHIP}</strong>` : sub < FREE_SHIP ? `You're <strong>${money(FREE_SHIP - sub)}</strong> away from <strong>free shipping</strong>` : sub < FREE_GIFT ? `✦ Free shipping unlocked — add <strong>${money(FREE_GIFT - sub)}</strong> for a <strong>free gift box</strong>` : `✦ <strong>Free shipping</strong> + <strong>free gift box</strong> unlocked`;
+  $('#giftBox').checked = state.gift; $('#noteWrap').hidden = !state.gift; $('#giftNote').value = state.note || '';
   $('#giftSub').textContent = sub >= FREE_GIFT ? 'Free — you unlocked it ✦' : `+${money(GIFT_PRICE)} · free over $${FREE_GIFT}`;
-  $('#cartSubtotal').textContent = money(sub + giftCost);
-  $('#checkoutTotal').textContent = money(sub + giftCost);
+  $('#cartSubtotal').textContent = money(sub + giftCost); $('#checkoutTotal').textContent = money(sub + giftCost);
   $('#cartSaveRow').hidden = saved <= 0; $('#cartSave').textContent = money(saved);
   renderUpsell();
 }
 function renderUpsell() {
-  const inCart = new Set(state.items.map(l => l.id));
-  const syms = new Set(state.items.map(l => byId[l.id].sym));
-  const cats = new Set(state.items.map(l => byId[l.id].cat));
-  const sub = subtotal();
-  let pool = PRODUCTS.filter(p => !inCart.has(p.id) && p.cat !== 'zodiac' && p.id !== 'charm-holder');
-  const score = p => (syms.has(p.sym) ? 3 : 0) + (!cats.has(p.cat) ? 2 : 0) + (p.badge ? 1 : 0) + (sub < FREE_SHIP && p.price >= FREE_SHIP - sub ? 2 : 0) + (p.cat === 'charms' && cats.has('charms') ? 2 : 0);
-  pool = pool.sort((a, b) => score(b) - score(a)).slice(0, 6);
+  const inCart = new Set(state.items.map(l => l.id)), syms = new Set(state.items.map(l => byId[l.id].sym)), cats = new Set(state.items.map(l => byId[l.id].cat)), sub = subtotal();
+  const score = p => (syms.has(p.sym) ? 3 : 0) + (!cats.has(p.cat) ? 2 : 0) + (p.badge ? 1 : 0) + (sub < FREE_SHIP && p.price >= FREE_SHIP - sub ? 2 : 0);
+  const pool = PRODUCTS.filter(p => !inCart.has(p.id) && p.cat !== 'zodiac' && p.id !== 'charm-holder').sort((a, b) => score(b) - score(a)).slice(0, 6);
   $('#upsellTitle').textContent = !state.items.length ? 'Loved by our circle' : sub < FREE_SHIP ? 'Add one more, ship free' : 'Complete the look';
-  $('#upsellTrack').innerHTML = pool.map(p => `<div class="up"><img src="${src(p.img, 200)}" alt="${p.name}" data-quick="${p.id}" loading="lazy"><div class="up__txt"><strong>${p.name}</strong><span>${money0(p.price)} · ${(SYM[p.sym] || {}).name || ''}</span></div><button class="up__add" data-up="${p.id}" aria-label="Add ${p.name}"><svg><use href="#i-plus"/></svg></button></div>`).join('');
+  $('#upsellTrack').innerHTML = pool.map(p => `<div class="up"><img src="${src(p.img, 200)}" alt="${p.name}" data-quick="${p.id}" loading="lazy"><div class="up__txt"><strong>${p.name}</strong><span>${money0(p.price)} · ${symLine(p)}</span></div><button class="up__add" data-up="${p.id}">Add</button></div>`).join('');
 }
 $('#cartItems').addEventListener('click', e => {
-  const li = e.target.closest('.ci'); if (!li) return;
-  const line = state.items.find(l => l.key === li.dataset.key);
-  const q = e.target.closest('[data-qty]');
-  if (q) { line.qty += +q.dataset.qty; if (line.qty < 1) state.items = state.items.filter(l => l !== line); }
-  if (e.target.closest('[data-rm]')) { li.style.cssText = 'transition:all .35s;opacity:0;transform:translateX(30px)'; setTimeout(() => { state.items = state.items.filter(l => l !== line); save(); renderCart(); }, 300); return; }
+  const li = e.target.closest('.ci'); if (!li) return; const line = state.items.find(l => l.key === li.dataset.key);
+  const q = e.target.closest('[data-qty]'); if (q) { line.qty += +q.dataset.qty; if (line.qty < 1) state.items = state.items.filter(l => l !== line); }
+  if (e.target.closest('[data-rm]')) { li.style.cssText = 'transition:all .4s;opacity:0;transform:translateX(30px)'; setTimeout(() => { state.items = state.items.filter(l => l !== line); save(); renderCart(); }, 350); return; }
   save(); renderCart();
 });
 $('#upsellTrack').addEventListener('click', e => { const b = e.target.closest('[data-up]'); if (b) { addToCart(b.dataset.up, 1, {silent: true}); } });
-$('#upPrev').addEventListener('click', () => $('#upsellTrack').scrollBy({left: -200}));
-$('#upNext').addEventListener('click', () => $('#upsellTrack').scrollBy({left: 200}));
+$('#upPrev').addEventListener('click', () => $('#upsellTrack').scrollBy({left: -260})); $('#upNext').addEventListener('click', () => $('#upsellTrack').scrollBy({left: 260}));
 $('#giftBox').addEventListener('change', e => { state.gift = e.target.checked; save(); renderCart(); });
 $('#giftNote').addEventListener('input', e => { state.note = e.target.value; save(); });
-$('#checkoutBtn').addEventListener('click', () => toastMsg('Demo checkout — this hands off to Shopify checkout on the live store ✦'));
-$$('.ex').forEach(x => x.addEventListener('click', () => toastMsg('Express checkout (Shop Pay / Apple Pay / Google Pay / PayPal) connects on Shopify ✦')));
+$('#checkoutBtn').addEventListener('click', () => toastMsg('Demo — this hands off to Shopify checkout on the live store ✦'));
+$$('.ex').forEach(x => x.addEventListener('click', () => toastMsg('Express checkout connects through Shopify ✦')));
 
-/* ---------- Panels ---------- */
+/* ---------- panels ---------- */
 let lastFocus;
-function lock(on) { document.body.classList.toggle('no-scroll', on); window.__lenis && (on ? window.__lenis.stop() : window.__lenis.start()); }
-function showOverlay(on) {
-  if (on) { overlay.hidden = false; requestAnimationFrame(() => overlay.classList.add('is-open')); }
-  else { overlay.classList.remove('is-open'); setTimeout(() => { if (!overlay.classList.contains('is-open')) overlay.hidden = true; }, 450); }
-}
-function openCart() { closeAll(); lastFocus = document.activeElement; cartEl.classList.add('is-open'); cartEl.setAttribute('aria-hidden', 'false'); showOverlay(true); lock(true); setTimeout(() => $('#cartClose').focus({preventScroll: true}), 300); }
+const lock = on => { document.body.classList.toggle('no-scroll', on); if (window.__lenis) on ? __lenis.stop() : __lenis.start(); };
+function showOverlay(on) { if (on) { overlay.hidden = false; requestAnimationFrame(() => overlay.classList.add('is-open')); } else { overlay.classList.remove('is-open'); setTimeout(() => { if (!overlay.classList.contains('is-open')) overlay.hidden = true; }, 500); } }
+function openCart() { closeAll(); lastFocus = document.activeElement; cartEl.classList.add('is-open'); cartEl.setAttribute('aria-hidden', 'false'); showOverlay(true); lock(true); setTimeout(() => $('#cartClose').focus({preventScroll: true}), 350); }
 function closeCart() { cartEl.classList.remove('is-open'); cartEl.setAttribute('aria-hidden', 'true'); showOverlay(false); lock(false); lastFocus && lastFocus.focus && lastFocus.focus({preventScroll: true}); }
-$('#cartOpen').addEventListener('click', openCart);
-$('#cartClose').addEventListener('click', closeCart);
-overlay.addEventListener('click', closeCart);
+$('#cartOpen').addEventListener('click', openCart); $('#cartClose').addEventListener('click', closeCart); overlay.addEventListener('click', closeCart);
 cartEl.addEventListener('click', e => { if (e.target.closest('[data-close-cart]')) closeCart(); });
-
 function openModal(m) { m.hidden = false; requestAnimationFrame(() => m.classList.add('is-open')); lock(true); }
-function closeModal(m) { m.classList.remove('is-open'); setTimeout(() => m.hidden = true, 400); lock(cartEl.classList.contains('is-open')); }
+function closeModal(m) { m.classList.remove('is-open'); setTimeout(() => m.hidden = true, 450); lock(cartEl.classList.contains('is-open')); }
 $$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close-modal]')) closeModal(m); }));
-
-function slide(el, on) {
-  if (on) { el.hidden = false; requestAnimationFrame(() => el.classList.add('is-open')); lock(true); }
-  else { el.classList.remove('is-open'); setTimeout(() => el.hidden = true, 500); lock(false); }
-}
+function slide(el, on) { if (on) { el.hidden = false; requestAnimationFrame(() => el.classList.add('is-open')); lock(true); } else { el.classList.remove('is-open'); setTimeout(() => el.hidden = true, 750); lock(false); } }
 function closeAll() { ['#search', '#mmenu'].forEach(s => { const el = $(s); if (!el.hidden) slide(el, false); }); $$('.modal:not([hidden])').forEach(closeModal); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAll(); if (cartEl.classList.contains('is-open')) closeCart(); } });
 
-/* ---------- Quick view ---------- */
+/* ---------- quick view ---------- */
 const qv = $('#qv'); let qvId, qvQty = 1;
-const DESC = {
-  lotus: 'Inspired by the sacred lotus — a symbol of purity, renewal and the journey of rising. Delicate, luminous and made to be worn every day.',
-  sun: 'A radiant sun to remind you of your own light — vitality, clarity and the courage to begin again.',
-  moon: 'Soft and celestial, a nod to the cycles within us — intuition, calm and quiet strength.',
-  'evil-eye': 'An ancient protector to keep negative energy at bay, so you can move through the day open and calm.',
-  hamsa: 'The open hand of blessings, abundance and protection — a small piece of faith to carry close.',
-  serpent: 'A symbol of transformation and rebirth — for the version of you that is ready to shed and rise.',
-  chakra: 'A daily reminder to stay balanced, aligned and in flow with yourself.',
-  heart: 'Endless love, worn close. A meaningful everyday piece made to be gifted — or kept.',
-  charm: 'The base for your story. Clip on the charms that speak to you and change them with your intention.'
-};
+const DESC = {lotus: 'Inspired by the sacred lotus — purity, renewal and the journey of rising. Delicate, luminous and made to be worn every day.', sun: 'A radiant sun to remind you of your own light — vitality, clarity and the courage to begin again.', moon: 'Soft and celestial, a nod to the cycles within us — intuition, calm and quiet strength.', 'evil-eye': 'An ancient protector to keep negative energy away, so you can move through the day open and calm.', hamsa: 'The open hand of blessings, abundance and protection — a small piece of faith to carry close.', serpent: 'A symbol of transformation and rebirth — for the version of you that is ready to shed and rise.', chakra: 'A daily reminder to stay balanced, aligned and in flow with yourself.', heart: 'Endless love, worn close — made to be gifted, or kept.', charm: 'The base for your story. Clip on the charms that speak to you and change them with your intention.'};
 function openQV(id) {
   const p = byId[id]; if (!p) return; qvId = id; qvQty = 1;
-  const s = SYM[p.sym] || {name: cap(p.sym), mean: ''};
   $('#qvImg').src = src(p.img, 900); $('#qvImg').alt = p.name;
   $('#qvThumbs').innerHTML = [p.img, p.img2].filter(Boolean).map((f, i) => `<button class="${i ? '' : 'is-active'}" data-src="${src(f, 900)}"><img src="${src(f, 150)}" alt=""></button>`).join('');
-  $('#qvSym').textContent = s.name + (s.mean ? ' · ' + s.mean : '');
-  $('#qvName').textContent = p.name; $('#qvPrice').textContent = money(p.price);
-  $('#qvDesc').textContent = DESC[p.sym] || (p.cat === 'zodiac' ? 'Your sign, in 18k gold plating — a personal piece that makes a thoughtful, meaningful gift.' : 'Designed for everyday intention, layering and gifting.');
-  $('#qvLink').href = p.url;
-  $('#qvQty span').textContent = 1;
-  $('#qvAdd').textContent = `Add to bag · ${money(p.price)}`;
+  $('#qvSym').textContent = symLine(p); $('#qvName').textContent = p.name; $('#qvPrice').textContent = money(p.price);
+  $('#qvDesc').textContent = DESC[p.sym] || 'Your sign in 18k gold plating — a personal piece that makes a thoughtful, meaningful gift.';
+  $('#qvLink').href = p.url; $('#qvQty span').textContent = 1; $('#qvAdd span').textContent = `Add to bag · ${money(p.price)}`;
   openModal(qv);
 }
 $('#qvThumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#qvImg').src = b.dataset.src; $$('#qvThumbs button').forEach(x => x.classList.toggle('is-active', x === b)); });
-$('#qvQty').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; qvQty = Math.max(1, qvQty + +b.dataset.q); $('#qvQty span').textContent = qvQty; $('#qvAdd').textContent = `Add to bag · ${money(byId[qvId].price * qvQty)}`; });
+$('#qvQty').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; qvQty = Math.max(1, qvQty + +b.dataset.q); $('#qvQty span').textContent = qvQty; $('#qvAdd span').textContent = `Add to bag · ${money(byId[qvId].price * qvQty)}`; });
 $('#qvAdd').addEventListener('click', () => { closeModal(qv); addToCart(qvId, qvQty); });
 
-/* ---------- Global delegated clicks ---------- */
+/* ---------- delegated clicks ---------- */
+function scrollToEl(t) { if (window.__lenis) __lenis.scrollTo(t, {offset: -70, duration: 1.6}); else t.scrollIntoView({behavior: 'smooth'}); }
 document.addEventListener('click', e => {
   const add = e.target.closest('[data-add]');
-  if (add) { e.preventDefault(); e.stopPropagation(); addToCart(add.dataset.add); flashBtn(add); return; }
+  if (add) { e.preventDefault(); e.stopPropagation(); addToCart(add.dataset.add); flash(add); return; }
   const w = e.target.closest('[data-wish]');
   if (w) { e.preventDefault(); e.stopPropagation(); const id = w.dataset.wish; wish.has(id) ? wish.delete(id) : wish.add(id); $$(`[data-wish="${id}"]`).forEach(x => x.classList.toggle('is-on', wish.has(id))); syncWish(); if (wish.has(id)) toastMsg('Saved to your wishlist ♡'); return; }
   const q = e.target.closest('[data-quick]');
-  if (q && !e.target.closest('.card__actions .btn--dark')) { e.preventDefault(); closeAll(); openQV(q.dataset.quick); return; }
-  const tj = e.target.closest('[data-tab-jump]');
-  if (tj) setBsTab(tj.dataset.tabJump);
-  const sj = e.target.closest('[data-sym-jump]');
-  if (sj) setSym(sj.dataset.symJump);
-  const pj = e.target.closest('[data-price-jump]');
-  if (pj) setGift(+pj.dataset.priceJump);
+  if (q) { e.preventDefault(); closeAll(); openQV(q.dataset.quick); return; }
+  const sj = e.target.closest('[data-sym-jump]'); if (sj) setSym(sj.dataset.symJump);
   const a = e.target.closest('a[href^="#"]');
-  if (a && a.getAttribute('href').length > 1) {
-    const t = $(a.getAttribute('href')); if (!t) return;
-    e.preventDefault(); if (cartEl.classList.contains('is-open')) closeCart(); closeAll();
-    setTimeout(() => window.__lenis ? window.__lenis.scrollTo(t, {offset: -90}) : t.scrollIntoView({behavior: 'smooth'}), 60);
-  } else if (a && a.getAttribute('href') === '#') e.preventDefault();
+  if (a) { const h = a.getAttribute('href'); e.preventDefault(); if (h.length < 2) return; const t = $(h); if (!t) return; if (cartEl.classList.contains('is-open')) closeCart(); closeAll(); setTimeout(() => scrollToEl(t), 80); }
 });
-function flashBtn(b, txt = 'Added ✓') {
-  if (!b || b.classList.contains('card__add-m') || b.classList.contains('up__add')) { b && b.classList.add('is-added'); setTimeout(() => b && b.classList.remove('is-added'), 1200); return; }
-  const old = b.innerHTML; b.classList.add('is-added'); b.textContent = txt;
-  setTimeout(() => { b.classList.remove('is-added'); b.innerHTML = old; }, 1400);
+function flash(b) {
+  if (!b) return; b.classList.add('is-added');
+  const sp = b.querySelector('span'), keep = sp ? sp.textContent : null;
+  if (b.classList.contains('add-btn')) { const old = b.innerHTML; b.innerHTML = '<svg><use href="#i-check"/></svg>Added'; setTimeout(() => { b.innerHTML = old; b.classList.remove('is-added'); }, 1400); return; }
+  if (sp) sp.textContent = 'Added ✓';
+  setTimeout(() => { b.classList.remove('is-added'); if (sp && sp.textContent === 'Added ✓') sp.textContent = keep; }, 1400);
 }
-
-/* ---------- Toast ---------- */
 let tt;
-function toast(p) {
-  const t = $('#toast');
-  t.innerHTML = `<img src="${src(p.img, 100)}" alt=""><span><b>${p.name}</b> added</span><button id="toastView">View bag</button>`;
-  show(t);
-}
-function toastMsg(m) { const t = $('#toast'); t.innerHTML = `<span style="padding:4px 10px">${m}</span>`; show(t); }
-function show(t) { t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 3200); }
-$('#toast').addEventListener('click', e => { if (e.target.id === 'toastView') { $('#toast').classList.remove('is-on'); openCart(); } });
+function toastMsg(m) { const t = $('#toast'); t.innerHTML = `<span style="padding:4px 10px">${m}</span>`; t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 3200); }
 
-/* ---------- Search ---------- */
+/* ---------- search ---------- */
 const search = $('#search'), sIn = $('#searchInput');
 function runSearch(q) {
-  q = q.trim().toLowerCase();
-  const list = (q ? PRODUCTS.filter(p => (p.name + ' ' + p.sym + ' ' + p.cat + ' ' + ((SYM[p.sym] || {}).name || '')).toLowerCase().replace('-', ' ').includes(q.replace('-', ' '))) : BS.best.map(id => byId[id])).slice(0, 12);
-  $('#searchResults').innerHTML = list.length ? list.map(p => `<div class="sr" data-quick="${p.id}"><img src="${src(p.img, 300)}" alt="${p.name}" loading="lazy"><strong>${p.name}</strong><span>${money0(p.price)}</span></div>`).join('') : `<p class="search__empty">No pieces found for “${q}”. Try lotus, moon or hoops.</p>`;
+  q = q.trim().toLowerCase().replace('-', ' ');
+  const list = (q ? PRODUCTS.filter(p => (p.name + ' ' + p.sym + ' ' + p.cat + ' ' + ((SYM[p.sym] || {}).name || '')).toLowerCase().replace('-', ' ').includes(q)) : ICONS.map(id => byId[id])).slice(0, 12);
+  $('#searchResults').innerHTML = list.length ? list.map(p => `<div class="sr" data-quick="${p.id}"><img src="${src(p.img, 300)}" alt="${p.name}" loading="lazy"><strong>${p.name}</strong><span>${money0(p.price)}</span></div>`).join('') : `<p class="search__empty">Nothing found for “${q}”. Try lotus, moon or hoops.</p>`;
 }
-$('#searchOpen').addEventListener('click', () => { slide(search, true); runSearch(''); setTimeout(() => sIn.focus(), 300); });
+$('#searchOpen').addEventListener('click', () => { slide(search, true); runSearch(''); setTimeout(() => sIn.focus(), 350); });
 $('#searchClose').addEventListener('click', () => slide(search, false));
 sIn.addEventListener('input', () => runSearch(sIn.value));
 $('#searchPop').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { sIn.value = b.textContent; runSearch(b.textContent); } });
-
-/* ---------- Mobile menu ---------- */
 $('#menuOpen').addEventListener('click', () => slide($('#mmenu'), true));
 $('#menuClose').addEventListener('click', () => slide($('#mmenu'), false));
 
-/* ---------- Announcement rotation ---------- */
+/* ---------- announce ---------- */
 const ann = $$('#announce p'); let ai = 0;
-setInterval(() => { const cur = ann[ai]; cur.classList.remove('is-active'); cur.classList.add('is-out'); setTimeout(() => cur.classList.remove('is-out'), 700); ai = (ai + 1) % ann.length; ann[ai].classList.add('is-active'); }, 4200);
+setInterval(() => { const c = ann[ai]; c.classList.remove('is-active'); c.classList.add('is-out'); setTimeout(() => c.classList.remove('is-out'), 800); ai = (ai + 1) % ann.length; ann[ai].classList.add('is-active'); }, 4500);
 
-/* ---------- Header scrolled ---------- */
-const header = $('#header');
-const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 10);
-addEventListener('scroll', onScroll, {passive: true}); onScroll();
-
-/* ---------- Newsletter + offer popup ---------- */
+/* ---------- newsletter + offer ---------- */
 const validEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-$('#nlForm').addEventListener('submit', e => {
-  e.preventDefault(); const v = $('#nlEmail').value, m = $('#nlMsg');
-  if (!validEmail(v)) { m.textContent = 'Please enter a valid email address.'; return; }
-  m.textContent = 'Welcome to the circle ✦ Your code TATVA10 is on its way.'; e.target.reset(); sessionStorage.setItem('tatva-offer', '1');
-});
+$('#nlForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#nlEmail').value, m = $('#nlMsg'); if (!validEmail(v)) { m.textContent = 'Please enter a valid email address.'; return; } m.textContent = 'Welcome to the circle ✦ Your code TATVA10 is on its way.'; e.target.reset(); sessionStorage.setItem('tatva-offer', '1'); });
 const offer = $('#offer');
-$('#offerForm').addEventListener('submit', e => {
-  e.preventDefault(); const inp = e.target.querySelector('input');
-  if (!validEmail(inp.value)) { inp.style.borderColor = '#B3533F'; inp.focus(); return; }
-  e.target.hidden = true; $('#offerCode').hidden = false; $('.offer__no').textContent = 'Start shopping';
-});
-function maybeOffer() {
-  if (sessionStorage.getItem('tatva-offer') || cartEl.classList.contains('is-open') || !qv.hidden || document.body.classList.contains('show-notes')) return;
-  sessionStorage.setItem('tatva-offer', '1'); openModal(offer);
-}
-setTimeout(maybeOffer, 35000);
-document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY < 5 && scrollY > 800) maybeOffer(); });
+$('#offerForm').addEventListener('submit', e => { e.preventDefault(); const inp = e.target.querySelector('input'); if (!validEmail(inp.value)) { inp.style.borderColor = '#D46A56'; inp.focus(); return; } e.target.hidden = true; $('#offerCode').hidden = false; $('.offer__no').textContent = 'Start shopping'; });
+function maybeOffer() { if (sessionStorage.getItem('tatva-offer') || cartEl.classList.contains('is-open') || !qv.hidden || document.body.classList.contains('show-notes')) return; sessionStorage.setItem('tatva-offer', '1'); openModal(offer); }
+setTimeout(maybeOffer, 40000);
+document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY < 5 && scrollY > 1200) maybeOffer(); });
 
-/* ---------- Design notes (CRO rationale) ---------- */
-$$('[data-note]').forEach((s, i) => {
-  const txt = s.dataset.note, k = txt.indexOf(' — ');
-  const n = document.createElement('aside'); n.className = 'cro-note';
-  n.innerHTML = `<b>${i + 1}</b><strong>${txt.slice(0, k)}</strong>${txt.slice(k + 3)}`;
-  if (getComputedStyle(s).position === 'static') s.style.position = 'relative';
-  s.prepend(n);
-});
+/* ---------- design notes ---------- */
+$$('[data-note]').forEach((s, i) => { const t = s.dataset.note, k = t.indexOf(' — '); const n = document.createElement('aside'); n.className = 'cro-note'; n.innerHTML = `<b>${i + 1}</b><strong>${t.slice(0, k)}</strong>${t.slice(k + 3)}`; if (getComputedStyle(s).position === 'static') s.style.position = 'relative'; s.prepend(n); });
 const nt = $('#notesToggle');
-nt.addEventListener('click', () => {
-  const on = document.body.classList.toggle('show-notes'); nt.setAttribute('aria-pressed', on);
-  nt.innerHTML = on ? '<span>✦</span> Hide design notes' : '<span>✦</span> Why this layout?';
-  window.ScrollTrigger && ScrollTrigger.refresh();
-});
-if (/[?&]notes/.test(location.search)) nt.click();
+nt.addEventListener('click', () => { const on = document.body.classList.toggle('show-notes'); nt.setAttribute('aria-pressed', on); nt.innerHTML = on ? '<span>✦</span> Hide design notes' : '<span>✦</span> Why this layout?'; window.ScrollTrigger && ScrollTrigger.refresh(); });
 
 syncWish(); renderCart();
 
 /* =========================================================
-   MOTION — GSAP + ScrollTrigger + Lenis (progressive enhancement)
+   SCROLL-LINKED UI (header, progress, mobile bar, statement)
    ========================================================= */
-/* Reveal on scroll — CSS transitions, staggered per batch */
-const revealAll = () => $$('[data-reveal]').forEach(el => el.classList.add('is-in'));
-$$('.sym-tab, .elements li, .z-sign').forEach(el => el.setAttribute('data-reveal', ''));
-if (reduced || !('IntersectionObserver' in window)) revealAll();
+const header = $('#header'), prog = $('#progress'), mbar = $('#mbar'), heroEl = $('#hero');
+let lastY = 0;
+function onScroll() {
+  const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  header.classList.toggle('is-scrolled', y > 20);
+  header.classList.toggle('is-hidden', y > lastY && y > innerHeight && !document.body.classList.contains('no-scroll') && !$('.has-mega:hover'));
+  lastY = y;
+  prog.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+  const heroEnd = heroEl.offsetTop + heroEl.offsetHeight, nearEnd = y > max - 900;
+  mbar.classList.toggle('is-on', y > heroEnd - 200 && !nearEnd);
+  stmtUpdate();
+}
+addEventListener('scroll', onScroll, {passive: true}); onScroll();
+
+/* reveal */
+$$('.trust-card, .sec-head, .wheel, .builder__left > *, .z-card, .faq__list details, .footer__grid > *, .look__panel > *').forEach(el => el.setAttribute('data-reveal', ''));
+if (reduced || !('IntersectionObserver' in window)) $$('[data-reveal]').forEach(el => el.classList.add('is-in'));
 else {
-  const io = new IntersectionObserver(entries => {
-    entries.filter(e => e.isIntersecting).forEach((e, i) => {
-      const el = e.target; el.style.setProperty('--d', i * 70 + 'ms'); el.classList.add('is-in'); io.unobserve(el);
-      setTimeout(() => { el.removeAttribute('data-reveal'); el.classList.remove('is-in'); el.style.removeProperty('--d'); }, 1300 + i * 70);
-    });
-  }, {rootMargin: '0px 0px -8% 0px'});
+  const io = new IntersectionObserver(es => { es.filter(e => e.isIntersecting).forEach((e, i) => { const el = e.target; el.style.setProperty('--d', i * 80 + 'ms'); el.classList.add('is-in'); io.unobserve(el); setTimeout(() => { el.removeAttribute('data-reveal'); el.classList.remove('is-in'); el.style.removeProperty('--d'); }, 1500 + i * 80); }); }, {rootMargin: '0px 0px -8% 0px'});
   $$('[data-reveal]').forEach(el => io.observe(el));
+}
+
+/* ---------- cursor + magnetic ---------- */
+if (fine && !reduced) {
+  document.documentElement.classList.add('has-cursor');
+  const cur = $('#cursor'), ring = $('.cursor__ring'), dot = $('.cursor__dot'), lab = $('#cursorLabel');
+  let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
+  addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; dot.style.transform = `translate(${x}px,${y}px)`; });
+  (function loop() { rx += (x - rx) * .18; ry += (y - ry) * .18; ring.style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(loop); })();
+  document.addEventListener('pointerover', e => {
+    const l = e.target.closest('[data-cursor]'), a = e.target.closest('a,button,summary,label,input');
+    cur.classList.toggle('is-label', !!l); if (l) lab.textContent = l.dataset.cursor;
+    cur.classList.toggle('is-link', !l && !!a);
+  });
+  document.addEventListener('pointerleave', () => cur.style.opacity = 0); document.addEventListener('pointerenter', () => cur.style.opacity = 1);
+  $$('.magnetic').forEach(m => {
+    m.addEventListener('pointermove', e => { const b = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX - b.left - b.width / 2) * .25}px,${(e.clientY - b.top - b.height / 2) * .35}px)`; });
+    m.addEventListener('pointerleave', () => { m.style.transition = 'transform .7s cubic-bezier(.22,1,.36,1)'; m.style.transform = ''; setTimeout(() => m.style.transition = '', 700); });
+  });
+}
+
+/* =========================================================
+   PRELOADER + GSAP MOTION
+   ========================================================= */
+const pre = $('#preloader');
+const seen = sessionStorage.getItem('tatva-loaded');
+function heroIntro() {
+  document.body.classList.remove('is-loading');
+  if (window.gsap && !reduced) {
+    gsap.from('.hero__title .line:first-child .char', {yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: .035});
+    gsap.from($$('.char', swapWords[0]), {yPercent: 110, opacity: 0, duration: 1.3, ease: 'expo.out', stagger: .04, delay: .2});
+    gsap.from('[data-hero]', {y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: .1, delay: .45});
+    gsap.from('.hero__arch', {clipPath: 'inset(100% 0 0 0 round 400px 400px 28px 28px)', duration: 1.6, ease: 'expo.inOut', delay: .05});
+    gsap.fromTo('.hero__chip', {x: -40, opacity: 0}, {x: 0, opacity: 1, duration: 1.1, ease: 'power3.out', delay: 1, clearProps: 'opacity,transform'});
+    gsap.from('.hero__ring', {scale: 0, opacity: 0, duration: 1.4, ease: 'expo.out', delay: .9});
+  }
+  startHero();
+}
+function finishLoad() {
+  if (seen || reduced) { pre.classList.add('is-gone'); heroIntro(); return; }
+  sessionStorage.setItem('tatva-loaded', '1');
+  pre.classList.add('is-done'); setTimeout(heroIntro, 450); setTimeout(() => pre.classList.add('is-gone'), 1400);
+}
+if (seen || reduced) finishLoad();
+else {
+  const num = $('#loadNum'), t0 = performance.now(); let loaded = false; addEventListener('load', () => loaded = true);
+  (function count() { const el = performance.now() - t0, p = Math.min(100, Math.round(el / 1400 * 100)); num.textContent = loaded ? p : Math.min(p, 90); if (p >= 100 && (loaded || el > 2600)) return finishLoad(); requestAnimationFrame(count); })();
 }
 
 function initMotion() {
   if (reduced || !window.gsap) return;
   gsap.registerPlugin(ScrollTrigger);
-  if (window.Lenis) {
-    const lenis = new Lenis({lerp: .1, smoothWheel: true});
-    window.__lenis = lenis;
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
-  }
-  gsap.from('[data-hero]', {y: 40, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: .1, delay: .1});
-  gsap.from('.hero__arch', {clipPath: 'inset(100% 0 0 0 round 300px 300px 18px 18px)', duration: 1.5, ease: 'expo.out', delay: .15});
-  gsap.from('.hero__img', {scale: 1.25, duration: 2, ease: 'expo.out', delay: .15});
-  gsap.from('.hero__float', {x: -30, opacity: 0, duration: 1, ease: 'power3.out', delay: .9});
-  gsap.from('.hero__seal', {scale: 0, rotate: -90, duration: 1.2, ease: 'back.out(1.6)', delay: 1});
-  gsap.to('.hero__img', {yPercent: -10, ease: 'none', scrollTrigger: {trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true}});
-  gsap.to('.hero__float', {y: -40, ease: 'none', scrollTrigger: {trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true}});
-  $$('[data-parallax]').forEach(img => gsap.fromTo(img, {yPercent: -6}, {yPercent: -14, ease: 'none', scrollTrigger: {trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true}}));
+  if (window.Lenis) { const lenis = new Lenis({lerp: .09, smoothWheel: true}); window.__lenis = lenis; lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+  const mm = gsap.matchMedia();
+  // hero parallax
+  gsap.to('.hero__stage', {yPercent: 12, ease: 'none', scrollTrigger: {trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true}});
+  gsap.to('.hero__title', {yPercent: -18, ease: 'none', scrollTrigger: {trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true}});
+  // velocity marquee
+  (() => { const tr = $('#bigMarquee'); let x = 0, v = 1; const w = () => tr.scrollWidth / 2; ScrollTrigger.create({onUpdate: s => { v = 1 + Math.min(Math.abs(s.getVelocity()) / 300, 8); }}); gsap.ticker.add(() => { x -= v; v += (1 - v) * .05; if (-x >= w()) x += w(); tr.style.transform = `translateX(${x}px)`; }); })();
+  // icons horizontal pin (desktop)
+  mm.add('(min-width: 981px)', () => {
+    const track = $('#iconsTrack'), dist = () => track.scrollWidth - innerWidth;
+    const tw = gsap.to(track, {x: () => -dist(), ease: 'none', scrollTrigger: {trigger: '#icons', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1, onUpdate: s => { const n = Math.min(8, Math.max(1, Math.ceil(s.progress * 8))); $('#iconsCount').textContent = String(n).padStart(2, '0'); $('#iconsBar').style.width = (12.5 + s.progress * 87.5) + '%'; }}});
+    $$('.icon-card').forEach(c => gsap.from(c, {y: 80, rotate: 2, opacity: .3, ease: 'power2.out', scrollTrigger: {trigger: c, containerAnimation: tw, start: 'left 95%', end: 'left 55%', scrub: true}}));
+    // giving circle reveal
+    gsap.fromTo('#givingMask', {clipPath: 'circle(14% at 72% 50%)'}, {clipPath: 'circle(150% at 72% 50%)', ease: 'none', scrollTrigger: {trigger: '#giving', start: 'top top', end: '+=100%', pin: true, scrub: 1}});
+    gsap.from('.giving__copy > *', {y: 60, opacity: 0, stagger: .1, ease: 'power2.out', scrollTrigger: {trigger: '#giving', start: 'top 75%', end: 'top 15%', scrub: 1}});
+  });
+  $$('[data-parallax]').forEach(img => gsap.fromTo(img, {yPercent: -6}, {yPercent: 6, ease: 'none', scrollTrigger: {trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true}}));
+  gsap.from('.footer__word', {yPercent: 40, opacity: 0, ease: 'power2.out', scrollTrigger: {trigger: '.footer', start: 'top 80%', end: 'bottom bottom', scrub: true}});
+  gsap.from('.stage__chain path', {strokeDashoffset: 400, duration: 2.4, ease: 'power2.out', scrollTrigger: {trigger: '.stage', start: 'top 85%', once: true}});
   addEventListener('load', () => ScrollTrigger.refresh());
 }
 if (document.readyState === 'complete') initMotion(); else addEventListener('load', initMotion);
