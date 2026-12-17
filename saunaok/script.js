@@ -418,7 +418,7 @@
 
   // marquee speed on scroll velocity
   const mq = $('.marquee__track');
-  ScrollTrigger.create({ onUpdate: s => { const v = Math.min(4, 1 + Math.abs(s.getVelocity()) / 800); mq.style.animationDuration = (32 / v) + 's'; } });
+  if (mq) ScrollTrigger.create({ onUpdate: s => { const v = Math.min(4, 1 + Math.abs(s.getVelocity()) / 800); mq.style.animationDuration = (32 / v) + 's'; } });
 
   // fade-up groups
   const groupsUp = [['.benefits__grid', '.benefit'], ['.cats__grid', '.cat'], ['.js-rev-track', '.rev'], ['.ugc__grid', 'img'], ['.timeline', 'li'], ['.accordion', 'details'], ['.footer__top', ':scope > div'], ['.ritual__builder', '.step'], ['.heat__steps', 'li']];
@@ -431,29 +431,31 @@
   });
 
   // gauge + counters
-  gsap.to('.gauge__fill', { scaleX: 1, duration: 1.8, stagger: .2, ease: 'expo.out', scrollTrigger: { trigger: '.gauge', start: 'top 78%' } });
+  if ($('.gauge')) gsap.to('.gauge__fill', { scaleX: 1, duration: 1.8, stagger: .2, ease: 'expo.out', scrollTrigger: { trigger: '.gauge', start: 'top 78%' } });
   $$('.js-count').forEach(el => {
     const to = parseFloat(el.dataset.to), dec = +(el.dataset.dec || 0), o = { v: 0 };
     gsap.to(o, { v: to, duration: 2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%' }, onUpdate: () => el.textContent = o.v.toFixed(dec) });
   });
   // heat steps active
   const hs = $$('.heat__steps li');
-  ScrollTrigger.create({ trigger: '.heat', start: 'top 60%', end: 'bottom 40%', onUpdate: s => { const i = Math.min(hs.length - 1, Math.floor(s.progress * hs.length * 1.05)); hs.forEach((li, k) => li.classList.toggle('is-active', k === i)); } });
-  gsap.fromTo('.heat__img img', { yPercent: -8 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.heat__img', scrub: true } });
+  if ($('.heat')) ScrollTrigger.create({ trigger: '.heat', start: 'top 60%', end: 'bottom 40%', onUpdate: s => { const i = Math.min(hs.length - 1, Math.floor(s.progress * hs.length * 1.05)); hs.forEach((li, k) => li.classList.toggle('is-active', k === i)); } });
+  if ($('.heat__img')) gsap.fromTo('.heat__img img', { yPercent: -8 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.heat__img', scrub: true } });
 
   // story parallax + stamp
-  gsap.fromTo('.story__img', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.story__media', scrub: true } });
-  gsap.from('.story__stamp', { rotate: -90, scale: 0, duration: 1.2, ease: 'back.out(1.7)', scrollTrigger: { trigger: '.story__media', start: 'top 70%' } });
-  gsap.from('.footer__big', { yPercent: 40, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.footer__big', start: 'top 95%' } });
-  gsap.fromTo('.members__bg', { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.members__card', scrub: true } });
+  if ($('.story__media')) gsap.fromTo('.story__img', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.story__media', scrub: true } });
+  if ($('.story__media')) gsap.from('.story__stamp', { rotate: -90, scale: 0, duration: 1.2, ease: 'back.out(1.7)', scrollTrigger: { trigger: '.story__media', start: 'top 70%' } });
+  if ($('.footer__big')) gsap.from('.footer__big', { yPercent: 40, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.footer__big', start: 'top 95%' } });
+  if ($('.members__bg')) gsap.fromTo('.members__bg', { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.members__card', scrub: true } });
 
   // horizontal steps (desktop)
   const mmq = gsap.matchMedia();
   mmq.add('(min-width: 1025px)', () => {
     const pin = $('.steps__pin');
-    const dist = () => Math.max(0, pin.scrollWidth - window.innerWidth);
-    gsap.to(pin, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true } });
-    gsap.to('.steps__progress i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top top', end: () => '+=' + dist() * .6, scrub: true } });
+    if (pin) {
+      const dist = () => Math.max(0, pin.scrollWidth - window.innerWidth);
+      gsap.to(pin, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true } });
+      gsap.to('.steps__progress i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top top', end: () => '+=' + dist() * .6, scrub: true } });
+    }
     // magnetic buttons
     $$('.magnetic').forEach(b => {
       const xTo = gsap.quickTo(b, 'x', { duration: .6, ease: 'expo.out' }), yTo = gsap.quickTo(b, 'y', { duration: .6, ease: 'expo.out' });
