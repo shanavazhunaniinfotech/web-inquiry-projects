@@ -64,7 +64,7 @@
   <div class="auth__main">
     <div class="auth__top"><a class="logo logo--vth" href="../" aria-label="Vocational Training Hub home"><img src="../../img/logo.svg" alt="" width="130" height="35"></a><a class="btn btn--white btn--sm auth__back" href="../"><svg class="flip"><use href="#i-arrow"/></svg>Back To Website</a></div>
     <div class="auth__box" data-card>
-      <div class="formbody"><h1>Sign Up</h1>
+      <div class="formbody"><div class="sprog" data-n="1"></div><h1>Sign Up</h1>
 <form data-demo novalidate class="lform">
   <div class="fgrid">
     <div class="fld"><label class="lbl" for="sn">First name<span class="req">*</span></label><input class="inp" id="sn" name="name" required autocomplete="given-name" placeholder="Name"><p class="ferr">Please add your first name.</p></div>
@@ -80,7 +80,7 @@
 </div><div class="formok sflow" id="sflow">
 <!-- Neil 16 Dec 9:10 PM: the rest of the sign-up, in the original site's order: code -> account details -> create password -> signed in -->
 <section class="sustep sustep--c" data-step="code" aria-labelledby="sCodeH">
-  <p class="sustep__k">Step 2 of 4</p>
+  <div class="sprog" data-n="2"></div>
   <span class="ico"><svg><use href="#i-check"/></svg></span>
   <h3 id="sCodeH" tabindex="-1">Welcome, <span data-name>there</span>!</h3>
   <p>We&rsquo;ve sent a one-time code to <b data-email>your email</b>. Please enter it below to continue.</p>
@@ -92,10 +92,29 @@
   <p class="auth__switch">Wrong email? <button type="button" class="linkbtn" data-goto="email">Change it</button></p>
 </section>
 
+<section class="sustep" data-step="group" aria-labelledby="sGrpH" hidden>
+  <div class="sprog" data-n="3"></div>
+  <p class="sgrp__k">Create account</p>
+  <h3 id="sGrpH" tabindex="-1">Welcome, <span data-name>there</span>!</h3>
+  <form id="sGrp" novalidate>
+    <fieldset class="sgrp">
+      <legend>Which group do you belong to? <span>Select to continue.</span></legend>
+      <div class="sgrp__cards">
+        <label class="gcard"><input type="radio" name="grp" value="org"><span class="gcard__ph"><img src="../img/signup/group-organisation.jpg" alt="" width="400" height="400" loading="lazy"></span><b>Organisation</b><span class="gcard__d">Choose this option if you represent a company seeking training access or offering services. Organisations should register under this role.</span><span class="gcard__tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span></label>
+        <label class="gcard"><input type="radio" name="grp" value="ind"><span class="gcard__ph"><img src="../img/signup/group-individual.jpg" alt="" width="400" height="400" loading="lazy"></span><b>Individual</b><span class="gcard__d">Choose this option if you want to learn or later apply to share your expertise. Learners and future Experts should register as Individuals.</span><span class="gcard__tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span></label>
+        <label class="gcard"><input type="radio" name="grp" value="tr"><span class="gcard__ph"><img src="../img/signup/group-trainer.jpg" alt="" width="400" height="400" loading="lazy"></span><b>Trainer</b><span class="gcard__d">Choose this option if you want to join our network &amp; access face to face opportunities.</span><span class="gcard__tick" aria-hidden="true"><svg><use href="#i-check"/></svg></span></label>
+      </div>
+    </fieldset>
+    <div class="fld" id="sSecFld"><label class="lbl" for="sSector">Sector<span class="req">*</span></label><select class="sel" id="sSector"><option value="">Choose sector</option></select></div>
+    <p class="sgrp__hint" id="sGrpHint" aria-live="polite">Choose your group and sector to continue.</p>
+    <button class="btn btn--primary btn--lg btn--block" type="submit" id="sGrpGo" disabled aria-describedby="sGrpHint">Continue <svg><use href="#i-arrow"/></svg></button>
+  </form>
+</section>
+
 <section class="sustep" data-step="details" aria-labelledby="sDetH" hidden>
-  <p class="sustep__k">Step 3 of 4</p>
+  <div class="sprog" data-n="4"></div>
   <h3 id="sDetH" tabindex="-1">Your account details</h3>
-  <p>Your email is verified. A few details to set up your account.</p>
+  <p><span data-grp-txt>Your email is verified. A few details to set up your account.</span> <button type="button" class="linkbtn" data-goto="group">Change group or sector</button></p>
   <form id="sDet" novalidate>
     <div class="fld" id="sUserFld"><label class="lbl" for="sUser">Username<span class="req">*</span> <small>8&ndash;16 characters, including your surname</small></label><input class="inp" id="sUser" autocomplete="username" maxlength="16" spellcheck="false" aria-describedby="sUserMsg"><p class="sustep__msg" id="sUserMsg" aria-live="polite"></p><div class="sustep__sugg" id="sUserSugg"></div></div>
     <div class="fld" id="sMobFld"><label class="lbl" for="sMob">Mobile number<span class="req">*</span></label>
@@ -105,7 +124,11 @@
       <details class="sustep__why"><summary>What we use your mobile number for</summary><p>Only for your account: sign-in codes and important messages about your training. We never share it or use it for marketing.</p></details>
     </div>
     <div class="fld" id="sBakFld"><label class="lbl" for="sBak">Backup email address <small>(optional)</small></label><input class="inp" id="sBak" type="email" autocomplete="off" placeholder="another@example.com"><p class="ferr" id="sBakErr" role="alert">Please enter a valid email.</p></div>
-    <div class="fld"><label class="lbl" for="sOrg">Company / organisation <small>(optional)</small></label><input class="inp" id="sOrg" autocomplete="organization"></div>
+    <div class="fld" id="sOrgFld"><label class="lbl" for="sOrg"><span data-org-lbl>Company / organisation <small>(optional)</small></span></label><input class="inp" id="sOrg" autocomplete="organization" aria-describedby="sOrgErr"><p class="ferr" id="sOrgErr" role="alert">Please enter your organisation&rsquo;s name.</p></div>
+    <div class="sustep__tr" data-for="tr" hidden>
+      <div class="fld" id="sExpFld"><label class="lbl" for="sExp">Area of expertise<span class="req">*</span> <small>for example Safeguarding, First Aid, Moving &amp; Handling</small></label><input class="inp" id="sExp" maxlength="120" aria-describedby="sExpErr"><p class="ferr" id="sExpErr" role="alert">Please tell us what you train in.</p></div>
+      <fieldset class="fld sustep__regions" id="sRegFld" aria-describedby="sRegErr"><legend class="lbl">Where can you deliver face-to-face training?<span class="req">*</span> <small>Choose all that apply</small></legend><div class="sustep__chips" id="sRegs"></div><p class="ferr" id="sRegErr" role="alert">Please choose at least one region.</p></fieldset>
+    </div>
     <label class="chk fld" id="sEssFld"><input type="checkbox" id="sEss" checked><span>Send me essential account and service notifications (certificates, renewals and sign-in codes).<span class="req">*</span></span><p class="ferr" role="alert">Please tick this box to continue. We need it to send your certificates and sign-in codes.</p></label>
     <label class="chk"><input type="checkbox" id="sMkt"><span>Keep me updated about new courses, free courses and offers. You can unsubscribe at any time.</span></label>
     <button class="btn btn--primary btn--lg btn--block" type="submit">Next step <svg><use href="#i-arrow"/></svg></button>
@@ -113,7 +136,7 @@
 </section>
 
 <section class="sustep" data-step="pw" aria-labelledby="sPwH" hidden>
-  <p class="sustep__k">Step 4 of 4</p>
+  <div class="sprog" data-n="5"></div>
   <h3 id="sPwH" tabindex="-1">Create password</h3>
   <p>Last step. Choose a password for your account.</p>
   <form id="sPw" novalidate>
@@ -129,7 +152,7 @@
 <section class="sustep sustep--c" data-step="done" aria-labelledby="sDoneH" hidden>
   <span class="ico"><svg><use href="#i-check"/></svg></span>
   <h3 id="sDoneH" tabindex="-1">You&rsquo;re all set, <span data-name>there</span>!</h3>
-  <p>Your account is ready and you&rsquo;re signed in as <b data-user></b>. Your free courses are waiting.</p>
+  <p>Your <span data-done-grp>account</span> is ready and you&rsquo;re signed in as <b data-user></b>. <span data-done-next>Your free courses are waiting.</span></p>
   <p class="sustep__go"><a class="btn btn--primary btn--lg" href="../training/">Continue to your courses <svg><use href="#i-arrow"/></svg></a><a class="btn btn--white" href="../">Back to home</a></p>
 </section>
 </div>

@@ -1,6 +1,7 @@
 /* Sign-up steps after "Continue" (Neil 16 Dec 9:10 PM: "the remaining sign up process is missing").
    Same order as the original vocationaltraininghub.com sign-up:
-   1 name + email (pages.js demo form) -> 2 one-time code -> 3 account details -> 4 create password -> signed in.
+   1 name + email (pages.js demo form) -> 2 one-time code -> 3 "Which group do you belong to?" + sector (Neil 17 Dec 1:51 PM;
+   the original offers Organisation / Individual, Trainer is Neil's addition) -> 4 account details (per group) -> 5 create password -> signed in.
    Demo only: nothing is sent anywhere. Any 6 digits verify, except 000000, which shows the wrong-code error. */
 (function () {
   var d = document, $ = function (s, c) { return (c || d).querySelector(s); }, $$ = function (s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); };
@@ -9,12 +10,21 @@
   var fname = $('#sn'), lname = $('#sl'), email = $('#se');
   var RESEND = 30, timer = null, left = 0;
 
+  /* ---- progress bar: 5 real steps ---- */
+  var STEPS = ['Your details', 'Verify email', 'Your group', 'Account details', 'Password'];
+  $$('.sprog', card).forEach(function (pg) {
+    var n = +pg.getAttribute('data-n');
+    pg.innerHTML = '<p class="sprog__k">Step ' + n + ' of ' + STEPS.length + '<span> \u00b7 ' + STEPS[n - 1] + '</span></p><ol class="sprog__bar" aria-hidden="true">' +
+      STEPS.map(function (t, i) { return '<li class="' + (i + 1 < n ? 'is-done' : i + 1 === n ? 'is-on' : '') + '"></li>'; }).join('') + '</ol>';
+  });
+
   function show(step) {
     if (step === 'email') {
       card.classList.remove('is-sent'); stopTimer();
       email.focus(); return;
     }
     $$('.sustep', flow).forEach(function (s) { s.hidden = s.getAttribute('data-step') !== step; });
+    card.classList.toggle('is-wide', step === 'group');
     var sec = $('[data-step="' + step + '"]', flow), h = $('h3', sec);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (step === 'code') { var f = $('.otp .inp', sec); if (f) f.focus(); } else if (h) h.focus();
@@ -52,7 +62,7 @@
     var c = code();
     if (!/^\d{6}$/.test(c)) { otpErr('Please enter all 6 digits.'); (boxes.filter(function (b) { return !b.value; })[0] || boxes[0]).focus(); return; }
     if (c === '000000') { otpErr('Invalid OTP Code. Please try again.'); boxes.forEach(function (b) { b.value = ''; }); boxes[0].focus(); return; }
-    stopTimer(); prepDetails(); show('details');
+    stopTimer(); show('group');
   }
   $('[data-verify]', flow).addEventListener('click', verify);
 
@@ -82,7 +92,7 @@
   });
   flow.addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) show(g.getAttribute('data-goto')); });
 
-  /* ---- step 3: account details ---- */
+  /* ---- step 4: account details ---- */
   var user = $('#sUser'), uFld = $('#sUserFld'), uMsg = $('#sUserMsg'), uSugg = $('#sUserSugg'), uOk = false, uTimer = null;
   var MIN = 8, MAX = 16;
   function slug(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
@@ -145,12 +155,62 @@
     var bak = $('#sBak'), bv = bak.value.trim();
     var bakMsg = bv && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bv) ? 'Please enter a valid email.' : (bv && bv.toLowerCase() === email.value.trim().toLowerCase() ? 'Your backup email needs to be different from your main email.' : '');
     $('#sBakErr').textContent = bakMsg; $('#sBakFld').classList.toggle('is-err', bad(bak, !!bakMsg));
+    var org = $('#sOrg'); $('#sOrgFld').classList.toggle('is-err', bad(org, G === 'org' && !org.value.trim()));
+    if (G === 'tr') {
+      var ex = $('#sExp'); $('#sExpFld').classList.toggle('is-err', bad(ex, !ex.value.trim()));
+      var rg = $$('#sRegs input:checked').length; $('#sRegFld').classList.toggle('is-err', bad($('#sRegs input'), !rg));
+    }
     var ess = $('#sEss'); $('#sEssFld').classList.toggle('is-err', bad(ess, !ess.checked));
     if (first) { first.focus(); return; }
     show('pw');
   });
 
-  /* ---- step 4: create password ---- */
+
+  /* ---- step 3: which group + sector ---- */
+  var gForm = $('#sGrp'), gGo = $('#sGrpGo'), gHint = $('#sGrpHint'), sector = $('#sSector'), G = '';
+  (window.VTH_SECTORS || []).forEach(function (x) { var o = d.createElement('option'); o.value = x.slug; o.textContent = x.name; sector.appendChild(o); });
+  var GRP = {
+    org: { intro: 'A few details to set up your organisation\u2019s account.', done: 'organisation account' },
+    ind: { intro: 'Your email is verified. A few details to set up your account.', done: 'account' },
+    tr: { intro: 'A few details to set up your trainer account, then tell us what and where you train.', done: 'trainer account' }
+  };
+  function grpState() {
+    var r = $('input[name=grp]:checked', gForm);
+    $$('.gcard', gForm).forEach(function (c) { c.classList.toggle('is-on', $('input', c).checked); });
+    var ok = !!r && !!sector.value;
+    gGo.disabled = !ok;
+    gHint.textContent = ok ? '' : (!r && !sector.value ? 'Choose your group and sector to continue.' : !r ? 'Choose your group to continue.' : 'Choose your sector to continue.');
+    return ok;
+  }
+  gForm.addEventListener('change', grpState);
+  /* the original passes ?role=company|individual (&sector=) into its sign-up; honour it, plus our trainer */
+  (function () {
+    var q = new URLSearchParams(location.search), r = { company: 'org', organisation: 'org', individual: 'ind', trainer: 'tr' }[(q.get('role') || '').toLowerCase()];
+    if (r) $('input[value=' + r + ']', gForm).checked = true;
+    var sc = q.get('sector'); if (sc && $('option[value="' + sc + '"]', sector)) sector.value = sc;
+    grpState();
+  })();
+  gForm.addEventListener('submit', function (e) {
+    e.preventDefault(); if (!grpState()) return;
+    G = $('input[name=grp]:checked', gForm).value;
+    var g = GRP[G];
+    $('[data-grp-txt]', flow).textContent = g.intro;
+    $('[data-org-lbl]', flow).innerHTML = G === 'org' ? 'Organisation name<span class="req">*</span>' : 'Company / organisation <small>(optional)</small>';
+    $('#sOrgFld').classList.remove('is-err');
+    $$('[data-for]', flow).forEach(function (x) { x.hidden = x.getAttribute('data-for') !== G; });
+    $('[data-done-grp]', flow).textContent = g.done;
+    $('[data-done-next]', flow).textContent = G === 'tr' ? 'We\u2019ll be in touch about face-to-face opportunities in your regions. Your free courses are waiting too.' : 'Your free courses are waiting.';
+    prepDetails(); show('details');
+  });
+
+  /* trainer: face-to-face regions */
+  var REGIONS = ['North East', 'North West', 'Yorkshire & the Humber', 'East Midlands', 'West Midlands', 'East of England', 'London', 'South East', 'South West', 'Wales', 'Scotland', 'Northern Ireland'];
+  $('#sRegs').innerHTML = REGIONS.map(function (r, i) { return '<label class="sustep__chip"><input type="checkbox" value="' + r.replace('&', '&amp;') + '" id="sReg' + i + '"><span>' + r.replace('&', '&amp;') + '</span></label>'; }).join('');
+  $('#sRegs').addEventListener('change', function () { $('#sRegFld').classList.remove('is-err'); });
+  $('#sExp').addEventListener('input', function () { $('#sExpFld').classList.remove('is-err'); });
+  $('#sOrg').addEventListener('input', function () { $('#sOrgFld').classList.remove('is-err'); });
+
+  /* ---- step 5: create password ---- */
   var p1 = $('#sP1'), p2 = $('#sP2'), rules = $('#sRules');
   function ruleState() {
     var p = p1.value, r = { len: p.length >= 8 && p.length <= 50, low: /[a-z]/.test(p), up: /[A-Z]/.test(p), num: /[0-9]/.test(p) };

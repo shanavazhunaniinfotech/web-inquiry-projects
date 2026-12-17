@@ -1031,3 +1031,54 @@
 /* QA 17 Dec sign-up nits: email stays whole (own line if needed); confetti stays under the sign-up header */
 .sflow [data-email]{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:bottom}
 .auth__top{position:relative;z-index:160}
+
+/* ---------- Sign-up: 5-step progress + "Which group do you belong to?" (Neil 17 Dec 1:51 PM) ---------- */
+.sprog{margin:0 0 18px}
+.sprog__k{font:800 .78rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--violet);margin:0 0 8px;text-align:left}
+.sprog__k span{color:var(--muted);letter-spacing:.06em}
+.sprog__bar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;list-style:none;margin:0;padding:0}
+.sprog__bar li{height:8px;border-radius:99px;background:var(--lav-2);border:1.5px solid var(--ink)}
+.sprog__bar li.is-done{background:var(--violet)}
+.sprog__bar li.is-on{background:var(--yellow)}
+.sustep--c .sprog__k{text-align:center}
+.auth__box.is-wide{width:min(820px,100%)}
+.sgrp__k{font:800 .78rem var(--sans)!important;letter-spacing:.12em;text-transform:uppercase;color:var(--violet)!important;margin:0 0 4px}
+.sgrp{border:0;margin:14px 0 18px;padding:0;min-width:0}
+.sgrp legend{font:800 1.15rem var(--display);color:var(--ink);margin-bottom:14px;padding:0}
+.sgrp legend span{display:block;font:500 .95rem var(--sans);color:var(--muted);margin-top:2px}
+.sgrp__cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.gcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:20px 16px 18px;border:2.5px solid var(--ink);border-radius:22px;background:#fff;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.gcard:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.gcard input{position:absolute;opacity:0;top:0;left:0;width:100%;height:100%;margin:0;cursor:pointer}
+.gcard:has(input:focus-visible){outline:3px solid var(--violet);outline-offset:3px}
+.gcard.is-on{background:var(--lav);box-shadow:4px 4px 0 var(--ink);transform:translate(-2px,-2px)}
+.gcard__ph{width:112px;height:112px;border-radius:50%;overflow:hidden;border:2.5px solid var(--ink);flex:none;background:var(--lav-2)}
+.gcard__ph img{width:100%;height:100%;object-fit:cover;display:block}
+.gcard b{font:800 1.2rem var(--display);color:var(--ink)}
+.gcard__d{font-size:.88rem;line-height:1.45;color:var(--muted)}
+.gcard__tick{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:transparent}
+.gcard__tick svg{width:16px;height:16px}
+.gcard.is-on .gcard__tick{background:var(--mint);color:var(--ink)}
+#sGrp #sSecFld{max-width:380px}
+.sgrp__hint{font-size:.9rem;font-weight:600;color:var(--muted);margin:0 0 10px;min-height:1.3em}
+#sGrpGo:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}
+.sustep__tr{display:grid;gap:4px}
+.sustep__tr[hidden]{display:none}
+.sustep__regions{border:0;padding:0;margin:0 0 14px;min-width:0}
+.sustep__regions legend{padding:0;margin-bottom:8px}
+.sustep__chips{display:flex;flex-wrap:wrap;gap:8px}
+.sustep__chip{position:relative;display:inline-flex}
+.sustep__chip input{position:absolute;opacity:0;top:0;left:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sustep__chip span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-weight:600;font-size:.9rem;cursor:pointer}
+.sustep__chip input:checked+span{background:var(--violet);color:#fff}
+.sustep__chip input:focus-visible+span{outline:3px solid var(--violet);outline-offset:2px}
+.sustep__regions.is-err .sustep__chip span{border-color:var(--coral)}
+@media (max-width:760px){
+  .sgrp__cards{grid-template-columns:1fr}
+  .gcard{display:grid;grid-template-columns:84px 1fr;grid-template-rows:auto auto;column-gap:14px;row-gap:2px;text-align:left;align-items:center;padding:14px 48px 14px 14px}
+  .gcard__ph{width:84px;height:84px;grid-row:1/3}
+  .gcard b{align-self:end}
+  .gcard__d{align-self:start}
+  #sGrp #sSecFld{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){.gcard{transition:none}}
