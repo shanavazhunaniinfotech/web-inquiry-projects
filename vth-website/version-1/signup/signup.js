@@ -236,6 +236,12 @@
     if (!okRules) { p1.focus(); return; }
     if (!match) { p2.focus(); return; }
     $$('[data-user]', flow).forEach(function (x) { x.textContent = user.value; });
+    // signed in (session.js mock): "Continue to your courses" lands on Training signed in
+    if (window.VTH_SESSION) window.VTH_SESSION.signIn({
+      first: fname.value.trim().split(' ')[0], last: lname.value.trim(), user: user.value, email: email.value.trim(),
+      type: { org: 'Organisation', ind: 'Learner', tr: 'Trainer' }[G] || 'Learner', sector: sector.value, org: $('#sOrg').value.trim(),
+      mobile: $('#sNoMob').checked ? '' : ('+' + $('#sCc').value + ' ' + $('#sMob').value.trim())
+    });
     show('done');
     var r = flow.getBoundingClientRect(); if (window.VTH_burst) window.VTH_burst(r.left + r.width / 2, r.top + 40);
   });
