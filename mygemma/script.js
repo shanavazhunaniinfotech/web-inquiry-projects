@@ -56,6 +56,14 @@
     $('#mbar').classList.toggle('on', scrollY > 700);
   }, { passive: true });
 
+  /* ---------- mobile menu ---------- */
+  const burger = $('.burger');
+  burger.setAttribute('aria-expanded', 'false');
+  burger.addEventListener('click', () => {
+    const on = hdr.classList.toggle('menu-open'); burger.setAttribute('aria-expanded', on);
+  });
+  $$('.nav a').forEach(a => a.addEventListener('click', () => { hdr.classList.remove('menu-open'); burger.setAttribute('aria-expanded', 'false'); }));
+
   /* ---------- product card ---------- */
   const wish = new Set(JSON.parse(localStorage.getItem('mg_wish') || '[]'));
   function card(p) {
