@@ -26,14 +26,14 @@
   var grid = $("#productGrid");
   grid.innerHTML = PRODUCTS.map(function (p) {
     return '<article class="card" data-id="' + p.id + '">' +
-      '<div class="card__media">' +
+      '<div class="card__media"><a class="card__link" href="product/?p=' + p.id + '&amp;c=0" aria-label="View ' + p.name + '"></a>' +
         '<span class="card__flag">' + p.flag + "</span>" +
         p.colors.map(function (c, k) { return '<img src="' + c.img + '" alt="' + p.name + " in " + c.name + '" loading="lazy"' + (k === 0 ? ' class="is-on"' : "") + ">"; }).join("") +
         '<span class="card__tag"><span class="card__tagc">' + p.colors[0].name + "</span> · concept colourway</span>" +
       "</div>" +
       '<div class="card__body">' +
         '<span class="card__kicker">' + p.kicker + "</span>" +
-        '<div class="card__row"><h3 class="card__name">' + p.name + '</h3><span class="card__price">$' + p.price + "</span></div>" +
+        '<div class="card__row"><h3 class="card__name"><a href="product/?p=' + p.id + '&amp;c=0">' + p.name + '</a></h3><span class="card__price">$' + p.price + "</span></div>" +
         '<p class="card__spec">' + p.spec + "</p>" +
         '<div class="card__colors"><small>Colour <b class="card__cname">' + p.colors[0].name + "</b></small>" +
           '<div class="sw-row">' + p.colors.map(function (c, k) { return '<button type="button" class="sw' + (k === 0 ? " is-on" : "") + '" style="--c:' + c.hex + '" data-k="' + k + '" aria-label="' + c.name + '"></button>'; }).join("") + "</div>" +
@@ -55,6 +55,7 @@
     $(".card__cname", card).textContent = p.colors[k].name;
     $(".card__tagc", card).textContent = p.colors[k].name;
     card.setAttribute("data-color", k);
+    $$("a[href^='product/']", card).forEach(function (l) { l.setAttribute("href", "product/?p=" + p.id + "&c=" + k); });
   });
 
   /* ---------------- cart ---------------- */
