@@ -368,7 +368,7 @@
       var dd = null;
       if (/^get advice/.test(tx) && !$('.dd', li)) {
         dd = '<div class="fx-dd">' + CATKEYS.map(function (k) { return '<a href="#" data-cat="' + k[0] + '">' + esc(CATS[k[0]].t) + '<small>' + esc(CATS[k[0]].i.split(',').slice(0, 2).join(',').replace(/\.$/, '')) + '</small></a>'; }).join('') + '</div>';
-      } else if (/^resources/.test(tx)) {
+      } else if (/^resources/.test(tx) && !$('.dd', li)) {
         dd = '<div class="fx-dd"><a href="#" data-go="#faq">FAQs<small>Quick answers</small></a><a href="#" data-go="#templates">Templates &amp; Forms<small>Letters and forms</small></a><a href="#" data-chatopen="1">Help centre<small>Ask us in the chat</small></a><a href="#" data-contact="1">Contact details<small>Chat and opening hours</small></a></div>';
       }
       if (dd) { li.insertAdjacentHTML('beforeend', dd); li.classList.add('fx-has'); }
@@ -412,6 +412,7 @@
     var text = (a.getAttribute('aria-label') || a.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
     var href = a.getAttribute('href');
     var raw = href === '' || href === '#';
+    if (a.hasAttribute('data-real')) return false;
     if (a.hasAttribute('data-fx-skip')) { e.preventDefault(); return true; }
     if (a.dataset.auth) { e.preventDefault(); authModal(a.dataset.auth); return true; }
     if (a.dataset.cat) { e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); catModal(a.dataset.cat); return true; }
@@ -526,7 +527,7 @@
   /* ---------- go ---------- */
   function init() {
     buildChat(); buildNav(); buildTemplates(); wireExtras(); wireLinks();
-    window.FXApi = { openChat: openChat, toast: toast, modal: modal, catModal: catModal };
+    window.FXApi = { openChat: openChat, toast: toast, modal: modal, closeModal: closeModal, catModal: catModal, authModal: authModal, contactModal: contactModal, tplModal: tplModal, templates: TEMPLATES };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
