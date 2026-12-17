@@ -369,7 +369,7 @@
       if (/^get advice/.test(tx) && !$('.dd', li)) {
         dd = '<div class="fx-dd">' + CATKEYS.map(function (k) { return '<a href="#" data-cat="' + k[0] + '">' + esc(CATS[k[0]].t) + '<small>' + esc(CATS[k[0]].i.split(',').slice(0, 2).join(',').replace(/\.$/, '')) + '</small></a>'; }).join('') + '</div>';
       } else if (/^resources/.test(tx)) {
-        dd = '<div class="fx-dd"><a href="#" data-go="#faq">FAQs<small>Quick answers</small></a><a href="#" data-go="#templates">Templates &amp; Forms<small>Letters and forms</small></a><a href="#" data-chatopen="1">Help centre<small>Ask us in the chat</small></a><a href="#" data-contact="1">Contact details<small>Email and post</small></a></div>';
+        dd = '<div class="fx-dd"><a href="#" data-go="#faq">FAQs<small>Quick answers</small></a><a href="#" data-go="#templates">Templates &amp; Forms<small>Letters and forms</small></a><a href="#" data-chatopen="1">Help centre<small>Ask us in the chat</small></a><a href="#" data-contact="1">Contact details<small>Chat and opening hours</small></a></div>';
       }
       if (dd) { li.insertAdjacentHTML('beforeend', dd); li.classList.add('fx-has'); }
       if (li.classList.contains('fx-has') || $('.dd', li)) {
@@ -401,12 +401,13 @@
     var ta = heroTextarea(); if (!ta) { openChat(); return; }
     var v = ta.value.trim();
     if (v) { openChat(v); ta.value = ''; ta.dispatchEvent(new Event('input')); return; }
-    var r = ta.getBoundingClientRect();
-    if (r.top < 70 || r.bottom > window.innerHeight) scrollToEl(ta.closest('#ask') || ta);
-    showHint('Please tell us a little about what happened first, then press Get My Legal Advice.');
-    setTimeout(function () { ta.focus({ preventScroll: true }); }, 250);
+    openChat();
   }
   function catKeyFrom(t) { for (var i = 0; i < CATKEYS.length; i++) if (CATKEYS[i][1].test(t)) return CATKEYS[i][0]; return null; }
+  function downloadModal() {
+    var b = modal('Sign in to download your plan', '<p>Your plan is saved in your free Flipity account. Sign in or create an account to download it as a PDF.</p><div class="fx-row"><button type="button" class="fx-btn" data-a="in">Sign in</button><button type="button" class="fx-btn alt" data-a="up">Create free account</button></div><p class="fx-sm">Prototype: accounts are not live yet.</p>');
+    b.addEventListener('click', function (e) { var x = e.target.closest('[data-a]'); if (x) { closeModal(true); authModal(x.dataset.a); } });
+  }
   function handleAnchor(a, e) {
     var text = (a.getAttribute('aria-label') || a.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
     var href = a.getAttribute('href');
@@ -421,6 +422,9 @@
     if (/^sign in/.test(text)) { e.preventDefault(); authModal('in'); return true; }
     if (/create (a )?free account|^create account|^join free/.test(text)) { e.preventDefault(); authModal('up'); return true; }
     if (/talk to our team|start a chat|chat with (us|a person)|talk to a person/.test(text)) { e.preventDefault(); openChat(); return true; }
+    if (/^ask flipity/.test(text)) { e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); openChat(); return true; }
+    if (/^your cases$/.test(text)) { e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); authModal('in'); return true; }
+    if (/download plan/.test(text)) { e.preventDefault(); downloadModal(); return true; }
     if (!raw && !a.closest('.fx-dd')) return false;
     e.preventDefault();
     var m2 = $('#menu'); if (m2 && a.closest('#menu')) m2.classList.remove('open');
@@ -428,11 +432,8 @@
     if (/contact details/.test(text)) { contactModal(); return true; }
     if (/^contact$|help centre|^help$|support/.test(text)) { openChat(); return true; }
     var k = catKeyFrom(text); if (k && !/templates|your cases|businesses/.test(text)) { catModal(k); return true; }
-    if (/ask flipity/.test(text)) { var ta = heroTextarea(); if (ta) { scrollToEl(ta.closest('#ask') || ta); setTimeout(function () { ta.focus({ preventScroll: true }); }, 300); } return true; }
     if (/templates|forms/.test(text)) { scrollToEl($('#templates') || $('#fx-tpl')); return true; }
-    if (/your cases/.test(text)) { scrollToEl($('#showcase') || $('#cases') || $('#how')); return true; }
     if (/for business/.test(text)) { scrollToEl($('#business') || $('#biz')); return true; }
-    if (/download plan/.test(text)) { toast('Your plan would download as a PDF here (prototype).'); return true; }
     if (/tiktok|instagram|youtube|linkedin|facebook|twitter|^x$/.test(text) || a.closest('.socs,.social,.socials')) { infoModal('social'); return true; }
     for (var key in INFO) if (key !== 'social' && text.indexOf(key) === 0) { infoModal(key); return true; }
     openChat('I have a question about: ' + (text || 'Flipity'));
