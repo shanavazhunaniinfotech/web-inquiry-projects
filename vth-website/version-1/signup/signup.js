@@ -115,7 +115,13 @@
   }
   user.addEventListener('input', function () { checkUser(false); });
   uSugg.addEventListener('click', function (e) { var b = e.target.closest('[data-u]'); if (b) { user.value = b.getAttribute('data-u'); checkUser(true); user.focus(); } });
-  function prepDetails() { if (!user.value) { user.value = slug(lname.value); } checkUser(true); }
+  /* QA 17 Dec: the pre-filled username is not marked wrong before the user has done anything; show the rule as a neutral hint until they type or press Next step */
+  function prepDetails() {
+    if (!user.value) { user.value = slug(lname.value); }
+    var v = slug(user.value), sur = slug(lname.value);
+    if (v.length >= MIN && v.length <= MAX && (!sur || v.indexOf(sur) > -1)) { checkUser(true); return; }
+    uOk = false; uState('', 'Add a few numbers or letters to make it at least ' + MIN + ' characters, or pick one below.', suggestions());
+  }
 
   var mob = $('#sMob'), cc = $('#sCc'), noMob = $('#sNoMob'), mFld = $('#sMobFld'), mErr = $('#sMobErr');
   noMob.addEventListener('change', function () { mob.disabled = cc.disabled = noMob.checked; if (noMob.checked) { mob.value = ''; mFld.classList.remove('is-err'); } });
@@ -134,7 +140,7 @@
     e.preventDefault();
     var first = null;
     function bad(el, on) { if (on && !first) first = el; return on; }
-    if (bad(user, !uOk)) { if (!uMsg.textContent || uMsg.className.indexOf('is-wait') > -1) checkUser(true); }
+    if (bad(user, !uOk)) { if (uMsg.className.indexOf('is-wait') === -1) checkUser(true); }
     var mm = mobileMsg(); mErr.textContent = mm; mFld.classList.toggle('is-err', bad(mob, !!mm));
     var bak = $('#sBak'), bv = bak.value.trim();
     var bakMsg = bv && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bv) ? 'Please enter a valid email.' : (bv && bv.toLowerCase() === email.value.trim().toLowerCase() ? 'Your backup email needs to be different from your main email.' : '');
