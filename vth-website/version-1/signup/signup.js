@@ -24,7 +24,7 @@
       email.focus(); return;
     }
     $$('.sustep', flow).forEach(function (s) { s.hidden = s.getAttribute('data-step') !== step; });
-    card.classList.toggle('is-wide', step === 'group');
+    card.classList.toggle('is-wide', step === 'group' || step === 'details' || step === 'pw');
     var sec = $('[data-step="' + step + '"]', flow), h = $('h3', sec);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (step === 'code') { var f = $('.otp .inp', sec); if (f) f.focus(); } else if (h) h.focus();
