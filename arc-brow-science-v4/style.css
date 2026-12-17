@@ -1065,3 +1065,43 @@ mark.hl.is-in::before{transform:scaleX(1)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ==================================================================
+   SITE HEADER/FOOTER (shared) — full-site header (nav + Account +
+   Trade pill + Bag) and 4-column footer, used on every page.
+================================================================== */
+.nav .nav__m{display:none}
+.hdr__acct{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border-radius:99px;border:1px solid var(--line);text-decoration:none;font-size:.9rem;font-weight:500;white-space:nowrap;transition:border-color .3s,background .3s,color .3s}
+.hdr__acct svg{width:19px;height:19px;flex-shrink:0}
+.hdr__acct:hover{border-color:var(--ink);background:var(--lime);color:var(--ink)}
+.hdr__acct[aria-current]{border-color:currentColor}
+.hdr__trade{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:99px;border:1px solid currentColor;text-decoration:none;font-size:.9rem;font-weight:500;white-space:nowrap;transition:background .3s,color .3s,border-color .3s}
+.hdr__trade:hover,.hdr__trade[aria-current]{background:var(--lime);color:var(--ink);border-color:var(--ink)}
+.hdr.is-dark .hdr__acct{border-color:rgba(255,255,255,.3)}
+.hdr.is-dark .hdr__acct:hover{border-color:var(--lime)}
+.hdr.is-dark .hdr__trade:hover,.hdr.is-dark .hdr__trade[aria-current]{border-color:var(--lime)}
+.foot__cols--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1400px) and (min-width:1025px){
+  .nav{gap:20px}
+  .nav a{font-size:.86rem}
+}
+@media (max-width:1320px) and (min-width:1025px){
+  .hdr__trade{display:none}
+}
+@media (max-width:1180px) and (min-width:1025px){
+  .nav{gap:16px}
+  .nav a{font-size:.84rem}
+  .hdr__acct{width:44px;padding:0;justify-content:center}
+  .hdr__acct span{display:none}
+}
+@media (max-width:1024px){
+  .hdr__trade{display:none}
+  .nav .nav__m{display:inline-block}
+  .nav .nav__m.nav__trade{display:inline-flex}
+  .foot__cols--4{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:30px}
+}
+@media (max-width:760px){
+  .hdr__act{gap:8px}
+  .hdr__acct{width:42px;height:42px;padding:0;justify-content:center}
+  .hdr__acct span{display:none}
+}

@@ -116,7 +116,7 @@
   var isHome = body.classList.contains("page-home");
   var isPDP = body.classList.contains("page-pdp");
   var pdpLine = body.dataset.line || "";
-  var REL = isPDP ? "../" : "";
+  var REL = body.hasAttribute("data-rel") ? body.dataset.rel : (isPDP ? "../" : "");
   root.classList.add("js");
   if (G) gsap.registerPlugin(ScrollTrigger);
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
@@ -1023,7 +1023,7 @@
   };
   function initNotes() {
     if (!/[?&]notes=1/.test(location.search)) return;
-    var N = isPDP ? (pdpLine === "jar" ? NOTES_JAR : NOTES_WAND) : NOTES_HOME;
+    var N = window.ARC_NOTES || (isPDP ? (pdpLine === "jar" ? NOTES_JAR : NOTES_WAND) : NOTES_HOME);
     var panel = doc.createElement("aside"); panel.className = "npanel"; panel.setAttribute("aria-label", "CRO notes");
     var items = "";
     $$("[data-note]").forEach(function (el) {
@@ -1126,7 +1126,7 @@
       .from(".eyebrow, .hero__sub, .hero__rate, .hero__cta, .chips", { y: 30, opacity: 0, duration: 1, ease: "expo.out", stagger: .08 }, .25)
       .from(".hero__stage", { scale: .86, opacity: 0, duration: 1.6, ease: "expo.out" }, .1)
       .from(".callout", { opacity: 0, x: function (i) { return i % 2 ? 30 : -30; }, duration: 1, ease: "expo.out", stagger: .1 }, .7)
-      .from(".hdr__in > *", { y: -20, opacity: 0, duration: .8, ease: "expo.out", stagger: .06 }, .2);
+      .from(innerWidth > 1024 ? ".hdr__in > *" : ".hdr__in > :not(.nav)", { y: -20, opacity: 0, duration: .8, ease: "expo.out", stagger: .06, clearProps: "transform,opacity" }, .2);
   }
 
   /* ==================================================================
