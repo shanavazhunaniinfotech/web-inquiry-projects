@@ -111,9 +111,9 @@
   }
 
   /* ---- render ---- */
-  function bodyCard(b, unclear) {
+  function bodyCard(b, unclear, pick) {
     var logo = b.logo ? '<span class="rg-body__logo"><img src="../img/regulators/' + b.logo + '.png" alt="" loading="lazy"></span>' : '<span class="rg-body__logo rg-body__logo--icon"><svg aria-hidden="true"><use href="#i-home"/></svg></span>';
-    return '<article class="rg-body' + (unclear ? ' rg-body--tbc' : '') + '" data-body="' + esc(b.id) + '">' + logo +
+    return '<article class="rg-body' + (unclear ? ' rg-body--tbc' : '') + (pick ? (pick === b.id ? ' is-picked' : ' is-dim') : '') + '" data-body="' + esc(b.id) + '">' + logo +
       '<p class="rg-body__role">' + esc(b.role) + '</p><h3 class="rg-body__name">' + esc(b.name) + '</h3><p class="rg-body__remit">' + esc(b.remit) + '</p>' +
       (b.url ? '<a class="btn rg-body__go" href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.link) + ' <svg aria-hidden="true"><use href="#i-ext"/></svg><span class="sr-only"> for ' + esc(b.name) + ' (opens in a new tab)</span></a>' : '') +
       '</article>';
@@ -122,8 +122,12 @@
     var c = cSel.value, s = sSel.value, key = c + '|' + s, unclear = DATA.unclear.indexOf(key) > -1;
     var bodies = entries(), list = unclear ? [] : courses(bodies);
     var sector = nameOf(SECTORS, s), country = nameOf(COUNTRIES, c);
+    if (st.body !== 'all' && (unclear || bodies.length < 2 || !bodies.some(function (b) { return b.id === st.body; }))) st.body = 'all';
+    /* QA 17 Dec: a body chip visibly focuses the results on that body (its card highlighted, the others dimmed,
+       count + "Relevant to" name only that body). Courses are shared by every body for the sector, so none are hidden. */
+    var pick = st.body === 'all' ? '' : st.body, pickB = pick ? bodies.filter(function (b) { return b.id === pick; })[0] : null;
     resH.textContent = sector + ' in ' + country;
-    var html = (s === 'social-workers' ? '<p class="rg-kicker">Professional registration</p>' : '') + '<div class="rg-res__grid"><div class="rg-bodies">' + bodies.map(function (b) { return bodyCard(b, unclear); }).join('') + '</div><div class="rg-courses">';
+    var html = (s === 'social-workers' ? '<p class="rg-kicker">Professional registration</p>' : '') + '<div class="rg-res__grid"><div class="rg-bodies">' + bodies.map(function (b) { return bodyCard(b, unclear, pick); }).join('') + '</div><div class="rg-courses">';
     if (!list.length) {
       html += '<div class="rg-empty" role="status"><p class="rg-empty__k">No course match yet</p><h3>We haven’t published a course match for this selection yet.</h3>' +
         '<p>' + (unclear ? 'We’re confirming which body reviews these services in Northern Ireland. The official links on the left are verified.' : 'The official links on the left are verified.') + ' Our team can tell you which of our courses other ' + esc(sector.toLowerCase()) + ' teams use.</p>' +
@@ -133,13 +137,13 @@
       var shown = list.filter(function (x) { return st.body === 'all' || x.bodies.indexOf(st.body) > -1; });
       var pages = Math.max(1, Math.ceil(shown.length / PER)); st.page = Math.min(Math.max(1, st.page), pages);
       var from = (st.page - 1) * PER, part = shown.slice(from, from + PER);
-      html += '<div class="rg-courses__head"><p class="rg-count" id="rgCount">Showing ' + (from + 1) + '–' + (from + part.length) + ' of ' + shown.length + ' ' + esc(sector) + ' courses</p>';
+      html += '<div class="rg-courses__head"><p class="rg-count" id="rgCount">Showing ' + (from + 1) + '–' + (from + part.length) + ' of ' + shown.length + ' ' + esc(sector) + ' courses' + (pickB ? ' relevant to <b>' + esc(pickB.name) + '</b>' : '') + '</p>';
       if (bodies.length > 1) html += '<div class="rg-filter" role="group" aria-label="Filter courses by body"><button type="button" class="rg-chip" data-fb="all" aria-pressed="' + (st.body === 'all') + '">All bodies</button>' +
         bodies.map(function (b) { return '<button type="button" class="rg-chip" data-fb="' + esc(b.id) + '" aria-pressed="' + (st.body === b.id) + '">' + esc(b.short) + '</button>'; }).join('') + '</div>';
       html += '</div><ul class="rg-clist" aria-describedby="rgCount">' + part.map(function (x) {
         var src = bodies.filter(function (b) { return x.bodies.indexOf(b.id) > -1 && b.url && (st.body === 'all' || b.id === st.body); })[0];
         return '<li class="rg-course"><p class="rg-course__k">Course</p><h3>' + esc(x.t) + '</h3><p class="rg-course__meta">For ' + esc(x.sector) + ' teams · Online, virtual or at your venue</p>' +
-          '<p class="rg-course__for">Relevant to: ' + bodies.filter(function (b) { return x.bodies.indexOf(b.id) > -1; }).map(function (b) { return '<span>' + esc(b.short) + '</span>'; }).join('') + '</p>' +
+          '<p class="rg-course__for">Relevant to: ' + bodies.filter(function (b) { return x.bodies.indexOf(b.id) > -1 && (!pick || b.id === pick); }).map(function (b) { return '<span>' + esc(b.short) + '</span>'; }).join('') + '</p>' +
           '<p class="rg-course__go"><a href="' + esc(x.href) + '">View course <svg aria-hidden="true"><use href="#i-arrow"/></svg><span class="sr-only">: ' + esc(x.t) + '</span></a>' +
           (src ? '<a href="' + esc(src.url) + '" target="_blank" rel="noopener">Read the standards <svg aria-hidden="true"><use href="#i-ext"/></svg><span class="sr-only"> from ' + esc(src.name) + ' (opens in a new tab)</span></a>' : '') + '</p></li>';
       }).join('') + '</ul>';
@@ -147,7 +151,7 @@
     }
     html += '</div></div>';
     resB.innerHTML = html; res.hidden = false;
-    live.textContent = 'Showing results for ' + sector + ' in ' + country + '.';
+    live.textContent = 'Showing results for ' + sector + ' in ' + country + (pickB ? ', relevant to ' + pickB.name : '') + '.';
     saveUrl();
     if (focus) { resH.focus({ preventScroll: true }); scrollToRes(); }
   }
