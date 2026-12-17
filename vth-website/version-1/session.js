@@ -14,6 +14,11 @@
   /* A login only gives us what was typed: reuse the profile from sign-up when it matches, otherwise make a name from it */
   function fromLogin(id, via) {
     id = String(id || '').trim();
+    /* Google / Facebook give the site a name and email; the demo uses a sample account for each (QA 2 FIX 1) */
+    if (!id && via) {
+      var v = String(via).toLowerCase();
+      return { first: 'Alex', last: 'Morgan', user: 'amorgan', email: 'alex.morgan@' + (v === 'facebook' ? 'example.org' : 'example.com'), type: 'Learner', via: via };
+    }
     var all = read(PROFILES, {}), hit = all[id.toLowerCase()];
     if (hit) return hit;
     var email = /@/.test(id) ? id : '', base = email ? id.split('@')[0] : id;
