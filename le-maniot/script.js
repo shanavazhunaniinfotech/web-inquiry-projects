@@ -284,6 +284,7 @@
     const y = window.scrollY;
     header.classList.toggle("is-scrolled", y > 20);
     const heroBottom = heroForm.getBoundingClientRect().bottom;
+    document.documentElement.classList.toggle("past-hero", heroBottom < 0);
     const footTop = $(".footer").getBoundingClientRect().top;
     const on = heroBottom < 0 && footTop > innerHeight;
     sticky.classList.toggle("is-on", on);
