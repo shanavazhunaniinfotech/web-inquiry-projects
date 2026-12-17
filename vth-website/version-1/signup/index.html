@@ -77,7 +77,62 @@
 <div class="recap" aria-hidden="true"><span class="recap__txt"><b>protected by reCAPTCHA</b><small>Privacy - Terms</small></span><span class="recap__logo"></span></div>
 <p class="auth__fine">By continuing, you agree to our <a href="../terms/">Terms &amp; Conditions</a>, <a href="../privacy/">Privacy Policy</a> and <a href="../data-protection/">GDPR</a>. This site is protected by reCAPTCHA and the Google <a href="../privacy/">Privacy Policy</a> and <a href="../terms/">Terms of Service</a> apply.</p>
 <p class="auth__switch">Already have an account? <a href="../login/">Log In</a></p>
-</div><div class="formok"><span class="ico"><svg><use href="#i-check"/></svg></span><h3>Welcome, <span data-name>there</span>!</h3><p>We&rsquo;ve sent a one-time code to your email. Please enter it to continue.</p><p style="margin-top:18px"><a class="btn btn--dark" href="../training/">Browse courses</a></p></div>
+</div><div class="formok sflow" id="sflow">
+<!-- Neil 16 Dec 9:10 PM: the rest of the sign-up, in the original site's order: code -> account details -> create password -> signed in -->
+<section class="sustep sustep--c" data-step="code" aria-labelledby="sCodeH">
+  <p class="sustep__k">Step 2 of 4</p>
+  <span class="ico"><svg><use href="#i-check"/></svg></span>
+  <h3 id="sCodeH" tabindex="-1">Welcome, <span data-name>there</span>!</h3>
+  <p>We&rsquo;ve sent a one-time code to <b data-email>your email</b>. Please enter it below to continue.</p>
+  <div class="fld sotp" id="sOtpFld"><p class="lbl" id="sOtpL">Enter OTP</p><div class="otp" role="group" aria-labelledby="sOtpL" aria-describedby="sOtpErr"><input class="inp" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" autocomplete="one-time-code"><input class="inp" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" autocomplete="off"><input class="inp" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" autocomplete="off"><input class="inp" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" autocomplete="off"><input class="inp" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" autocomplete="off"><input class="inp" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" autocomplete="off"></div><p class="ferr" id="sOtpErr" role="alert">Please enter all 6 digits.</p></div>
+  <button class="btn btn--primary btn--lg btn--block" type="button" data-verify>Verify</button>
+  <p class="sustep__again">Didn&rsquo;t get the code? <button type="button" class="linkbtn" data-resend disabled>Resend in 30 seconds</button></p>
+  <p class="sustep__sent" role="status" aria-live="polite"></p>
+  <div class="sustep__note"><p>Please check your inbox for your OTP code. If you can&rsquo;t see it, check your spam or junk folder.</p><p><b>Don&rsquo;t miss future updates!</b> Add us to your safe sender list so you receive account notifications, new and free courses directly to your inbox.</p></div>
+  <p class="auth__switch">Wrong email? <button type="button" class="linkbtn" data-goto="email">Change it</button></p>
+</section>
+
+<section class="sustep" data-step="details" aria-labelledby="sDetH" hidden>
+  <p class="sustep__k">Step 3 of 4</p>
+  <h3 id="sDetH" tabindex="-1">Your account details</h3>
+  <p>Your email is verified. A few details to set up your account.</p>
+  <form id="sDet" novalidate>
+    <div class="fld" id="sUserFld"><label class="lbl" for="sUser">Username<span class="req">*</span> <small>8&ndash;16 characters, including your surname</small></label><input class="inp" id="sUser" autocomplete="username" maxlength="16" spellcheck="false" aria-describedby="sUserMsg"><p class="sustep__msg" id="sUserMsg" aria-live="polite"></p><div class="sustep__sugg" id="sUserSugg"></div></div>
+    <div class="fld" id="sMobFld"><label class="lbl" for="sMob">Mobile number<span class="req">*</span></label>
+      <div class="sustep__tel"><select class="sel" id="sCc" aria-label="Country code"><option value="44" selected>UK +44</option><option value="353">Ireland +353</option><option value="33">France +33</option><option value="49">Germany +49</option><option value="91">India +91</option><option value="92">Pakistan +92</option><option value="234">Nigeria +234</option><option value="1">USA / Canada +1</option></select><input class="inp" id="sMob" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="7700 900123" aria-describedby="sMobErr"></div>
+      <p class="ferr" id="sMobErr" role="alert">Please enter your mobile number.</p>
+      <label class="chk sustep__nomob"><input type="checkbox" id="sNoMob"><span>I don&rsquo;t have a mobile number</span></label>
+      <details class="sustep__why"><summary>What we use your mobile number for</summary><p>Only for your account: sign-in codes and important messages about your training. We never share it or use it for marketing.</p></details>
+    </div>
+    <div class="fld" id="sBakFld"><label class="lbl" for="sBak">Backup email address <small>(optional)</small></label><input class="inp" id="sBak" type="email" autocomplete="off" placeholder="another@example.com"><p class="ferr" id="sBakErr" role="alert">Please enter a valid email.</p></div>
+    <div class="fld"><label class="lbl" for="sOrg">Company / organisation <small>(optional)</small></label><input class="inp" id="sOrg" autocomplete="organization"></div>
+    <label class="chk fld" id="sEssFld"><input type="checkbox" id="sEss" checked><span>Send me essential account and service notifications (certificates, renewals and sign-in codes).<span class="req">*</span></span><p class="ferr" role="alert">Please tick this box to continue. We need it to send your certificates and sign-in codes.</p></label>
+    <label class="chk"><input type="checkbox" id="sMkt"><span>Keep me updated about new courses, free courses and offers. You can unsubscribe at any time.</span></label>
+    <button class="btn btn--primary btn--lg btn--block" type="submit">Next step <svg><use href="#i-arrow"/></svg></button>
+  </form>
+</section>
+
+<section class="sustep" data-step="pw" aria-labelledby="sPwH" hidden>
+  <p class="sustep__k">Step 4 of 4</p>
+  <h3 id="sPwH" tabindex="-1">Create password</h3>
+  <p>Last step. Choose a password for your account.</p>
+  <form id="sPw" novalidate>
+    <div class="fld"><label class="lbl" for="sP1">Password<span class="req">*</span></label><div class="sustep__pw"><input class="inp" id="sP1" type="password" autocomplete="new-password" maxlength="50" aria-describedby="sRules"><button type="button" class="sustep__eye" data-eye="sP1" aria-pressed="false">Show</button></div>
+      <ul class="sustep__rules" id="sRules"><li data-r="len">8 to 50 characters</li><li data-r="low">One lowercase letter</li><li data-r="up">One uppercase letter</li><li data-r="num">One number</li></ul></div>
+    <div class="fld" id="sP2Fld"><label class="lbl" for="sP2">Repeat password<span class="req">*</span></label><div class="sustep__pw"><input class="inp" id="sP2" type="password" autocomplete="new-password" maxlength="50" aria-describedby="sP2Err"><button type="button" class="sustep__eye" data-eye="sP2" aria-pressed="false">Show</button></div><p class="ferr" id="sP2Err" role="alert">Passwords don&rsquo;t match.</p></div>
+    <p class="ferr sustep__pwerr" id="sPwErr" role="alert">Your password doesn&rsquo;t meet all the rules above yet.</p>
+    <button class="btn btn--primary btn--lg btn--block" type="submit">Create account <svg><use href="#i-arrow"/></svg></button>
+    <p class="auth__switch"><button type="button" class="linkbtn" data-goto="details">Back to account details</button></p>
+  </form>
+</section>
+
+<section class="sustep sustep--c" data-step="done" aria-labelledby="sDoneH" hidden>
+  <span class="ico"><svg><use href="#i-check"/></svg></span>
+  <h3 id="sDoneH" tabindex="-1">You&rsquo;re all set, <span data-name>there</span>!</h3>
+  <p>Your account is ready and you&rsquo;re signed in as <b data-user></b>. Your free courses are waiting.</p>
+  <p class="sustep__go"><a class="btn btn--primary btn--lg" href="../training/">Continue to your courses <svg><use href="#i-arrow"/></svg></a><a class="btn btn--white" href="../">Back to home</a></p>
+</section>
+</div>
     </div>
   </div>
 </div>
@@ -86,6 +141,7 @@
 <canvas class="confetti" aria-hidden="true"></canvas>
 <script src="../../data.js"></script>
 <script src="../pages.js" defer></script>
+<script src="signup.js" defer></script>
 <script src="../chat.js" defer></script>
 </body>
 </html>
