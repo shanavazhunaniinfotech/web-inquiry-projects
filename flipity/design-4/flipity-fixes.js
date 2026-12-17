@@ -1,9 +1,9 @@
-/* Flipity shared behaviour: live chat (G1), link handling, pop-outs, paginated templates.
+/* shared behaviour: live chat (G1), link handling, pop-outs, paginated templates.
    Themed per design through window.FX and CSS variables (see flipity-fixes.css). */
 (function () {
   'use strict';
   var C = window.FX || {};
-  var NAME = C.name || 'Flipity';
+  var NAME = C.name || 'Free Lawyer';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -68,14 +68,14 @@
   };
   var CATKEYS = [['employment', /employment|work/], ['housing', /housing|tenan|landlord/], ['family', /family|relationship|divorce/], ['money', /money|debt/], ['consumer', /consumer/], ['criminal', /criminal/], ['letters', /letters|notice/], ['more', /more legal|other/]];
   var INFO = {
-    'about us': ['About Flipity', 'Flipity gives clear, plain-English legal guidance for everyday people: what your situation means, your options, the right paperwork and your next step. Expert-led guidance, supported by AI.'],
+    'about us': ['About Free Lawyer', 'Free Lawyer gives clear, plain-English legal guidance for everyday people: what your situation means, your options, the right paperwork and your next step. Expert-led guidance, supported by AI.'],
     'our experts': ['Our experts', 'Our guidance is written and reviewed by qualified legal experts. Named profiles will appear here once the panel is confirmed.'],
     'careers': ['Careers', 'We are not advertising roles in this prototype. Ask us in the chat if you would like to hear about future openings.'],
-    'letter checker': ['Letter Checker', 'Upload or describe an official letter and Flipity explains what it means, how urgent it is and what to do next. Start it from the Ask box at the top of the page.'],
+    'letter checker': ['Letter Checker', 'Upload or describe an official letter and Free Lawyer explains what it means, how urgent it is and what to do next. Start it from the Ask box at the top of the page.'],
     'privacy': ['Privacy', 'Everything you share is encrypted and kept confidential. We never sell your data and you can delete your case at any time. (Full privacy notice to be added before launch.)'],
-    'terms': ['Terms', 'Flipity provides legal information and expert-led guidance. It is not a substitute for representation by a solicitor in court. (Full terms to be added before launch.)'],
+    'terms': ['Terms', 'Free Lawyer provides legal information and expert-led guidance. It is not a substitute for representation by a solicitor in court. (Full terms to be added before launch.)'],
     'cookies': ['Cookies', 'Cookie settings will appear here once the final site is built.'],
-    'social': ['Follow Flipity', 'Our social profiles will be linked here once the accounts are live. For now, the quickest way to reach us is the live chat.']
+    'social': ['Follow Free Lawyer', 'Our social profiles will be linked here once the accounts are live. For now, the quickest way to reach us is the live chat.']
   };
   var TEMPLATES = [
     ['Response to eviction notice', 'Challenge an invalid Section 21 or Section 8 notice', 'Housing', 12000, 10],
@@ -405,7 +405,7 @@
   }
   function catKeyFrom(t) { for (var i = 0; i < CATKEYS.length; i++) if (CATKEYS[i][1].test(t)) return CATKEYS[i][0]; return null; }
   function downloadModal() {
-    var b = modal('Sign in to download your plan', '<p>Your plan is saved in your free Flipity account. Sign in or create an account to download it as a PDF.</p><div class="fx-row"><button type="button" class="fx-btn" data-a="in">Sign in</button><button type="button" class="fx-btn alt" data-a="up">Create free account</button></div><p class="fx-sm">Prototype: accounts are not live yet.</p>');
+    var b = modal('Sign in to download your plan', '<p>Your plan is saved in your free Free Lawyer account. Sign in or create an account to download it as a PDF.</p><div class="fx-row"><button type="button" class="fx-btn" data-a="in">Sign in</button><button type="button" class="fx-btn alt" data-a="up">Create free account</button></div><p class="fx-sm">Prototype: accounts are not live yet.</p>');
     b.addEventListener('click', function (e) { var x = e.target.closest('[data-a]'); if (x) { closeModal(true); authModal(x.dataset.a); } });
   }
   function handleAnchor(a, e) {
@@ -422,7 +422,7 @@
     if (/^sign in/.test(text)) { e.preventDefault(); authModal('in'); return true; }
     if (/create (a )?free account|^create account|^join free/.test(text)) { e.preventDefault(); authModal('up'); return true; }
     if (/talk to our team|start a chat|chat with (us|a person)|talk to a person/.test(text)) { e.preventDefault(); openChat(); return true; }
-    if (/^ask flipity/.test(text)) { e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); openChat(); return true; }
+    if (/^ask free lawyer/.test(text)) { e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); openChat(); return true; }
     if (/^your cases$/.test(text)) { e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); authModal('in'); return true; }
     if (/download plan|^download$|^download\b/.test(text)) { e.preventDefault(); downloadModal(); return true; }
     if (!raw && !a.closest('.fx-dd')) return false;
@@ -439,7 +439,7 @@
     var cl = a.cloneNode(true); $$('small,p,svg,i,.rn,.n,.bar,em', cl).forEach(function (x) { x.remove(); });
     var hd = $('h3,h4,b,strong', cl); var lab = (hd ? hd.textContent : cl.textContent).replace(/\s+/g, ' ').trim() || text;
     lab = lab.replace(/^[ivx]+\.\s*/i, '').replace(/^\d+\s*/, '');
-    openChat('I have a question about: ' + (lab || 'Flipity'));
+    openChat('I have a question about: ' + (lab || 'Free Lawyer'));
     return true;
   }
   function wireLinks() {
