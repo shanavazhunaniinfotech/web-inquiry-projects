@@ -21,8 +21,11 @@
     }
     var all = read(PROFILES, {}), hit = all[id.toLowerCase()];
     if (hit) return hit;
+    /* first name: split on dots, underscores, dashes, spaces and digits ("neil.degg" -> Neil, "neil_d2026" -> Neil);
+       with no separator the whole username, capitalised ("neildegg" -> Neildegg). The email stays unknown unless one was typed. */
     var email = /@/.test(id) ? id : '', base = email ? id.split('@')[0] : id;
-    var first = cap((base.split(/[._\-\s]/)[0] || '').replace(/[^a-zA-Z]/g, '')) || (via ? via + ' user' : 'Learner');
+    var parts = base.split(/[._\-\s\d]+/).map(function (x) { return x.replace(/[^a-zA-Z]/g, ''); }).filter(Boolean);
+    var first = cap(parts[0] || '') || 'Learner';
     return { first: first, last: '', user: email ? base : id, email: email, type: 'Learner' };
   }
   function signIn(p) {
@@ -44,7 +47,7 @@
   if (!user) return;
 
   var full = (user.first + ' ' + (user.last || '')).trim();
-  window.VTH_USER = { name: full, email: user.email || user.user, type: user.type || 'Learner', org: user.org || '', mobile: user.mobile || '' };
+  window.VTH_USER = { name: full, email: user.email || '', type: user.type || 'Learner', org: user.org || '', mobile: user.mobile || '' };
   d.documentElement.classList.add('is-signedin');
 
   /* /login/ and /signup/ while signed in: a small card instead of step 1 (PM 17 Dec) */

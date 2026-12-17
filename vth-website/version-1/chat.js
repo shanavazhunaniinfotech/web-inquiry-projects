@@ -41,12 +41,13 @@
   function now() { return new Date().toISOString(); }
   // Logged-in dashboards (Sadik, 15 Dec): set window.VTH_USER = { name, email, type: 'Learner' | 'Organisation' | ..., org, mobile }
   // before chat.js loads. The chat then skips name and email, and admin Live chats tags the chat with the user type.
-  var USER = window.VTH_USER && window.VTH_USER.name && window.VTH_USER.email ? window.VTH_USER : null;
+  // A username-only login has no email: still signed in (name known), the chat then asks only for the email (PM 17 Dec).
+  var USER = window.VTH_USER && window.VTH_USER.name ? window.VTH_USER : null;
   var st = load() || { id: 'C' + Date.now().toString(36).toUpperCase(), msgs: [], step: 'ai', name: '', email: '', topic: '', priority: false, handed: false };
 
   if (USER) {
-    if (st.email && st.email !== USER.email) st = { id: 'C' + Date.now().toString(36).toUpperCase(), msgs: [], step: 'ai', name: '', email: '', topic: '', priority: false, handed: false };
-    st.name = USER.name; st.email = USER.email; st.userType = USER.type || 'Member';
+    if ((st.name && st.name !== USER.name) || (USER.email && st.email && st.email !== USER.email)) st = { id: 'C' + Date.now().toString(36).toUpperCase(), msgs: [], step: 'ai', name: '', email: '', topic: '', priority: false, handed: false };
+    st.name = USER.name; st.email = USER.email || st.email || ''; st.userType = USER.type || 'Member';
     st.org = USER.org || st.org || ''; st.orgAsked = true;
     if (USER.mobile) st.mobile = USER.mobile;
     st.mobAsked = true;   /* Neil 15 Dec: logged-in users skip name, email and phone */
@@ -126,7 +127,7 @@
     pre = pre || '';
     var first = (st.name || '').split(' ')[0];
     if (!st.name) { st.step = 'name'; save(); ai(pre + 'Before I do, what’s your name?'); }
-    else if (!st.email) { st.step = 'email'; save(); ai(pre + (pre ? '' : 'Nice to meet you, ' + first + '. ') + 'And your email, so we can reply if you leave the page?'); }
+    else if (!st.email) { st.step = 'email'; save(); ai(pre + (pre || USER ? '' : 'Nice to meet you, ' + first + '. ') + (USER ? 'What’s your email, so we can reply if you leave the page?' : 'And your email, so we can reply if you leave the page?')); }
     else if (!st.mobile && !st.mobAsked) { st.step = 'mobile'; save(); ai(pre + (st.call ? 'Thanks. What’s the best phone number for the call?' : 'Thanks. And your phone number?')); }
     else if (!st.orgAsked) { st.step = 'org'; save(); ai(pre + 'Which organisation are you with? (optional)', false, function () { push({ chips: ['Skip'] }); }); }
     else return connected();
