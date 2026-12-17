@@ -336,7 +336,7 @@
     const words = v.split(/\s+/);
     const hits = ALL.filter(p => words.every(w => (p.brand + ' ' + p.name + ' ' + p.type).toLowerCase().includes(w)));
     res.innerHTML = hits.length ? `<p class="sp-label">${hits.length} result${hits.length > 1 ? 's' : ''}</p>` + hits.slice(0, 6).map(srow).join('')
-      : `<p class="sp-empty">No exact match in this preview. The live site searches all 1,900+ pieces. Try "Love", "Birkin" or "Tiffany".</p>`;
+      : `<p class="sp-empty">No exact match in this preview. The live site searches all 1,200+ available pieces. Try "Love", "Birkin" or "Tiffany".</p>`;
   }
   function openSearch() { search.classList.add('open'); runSearch(); }
   function closeSearch() { search.classList.remove('open'); }
