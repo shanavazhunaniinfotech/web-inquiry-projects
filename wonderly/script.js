@@ -1,36 +1,4 @@
-/* Paste the Loom share link here once it's recorded, e.g.
-   https://www.loom.com/share/abc123  — the page embeds it and the chapters jump to timestamps. */
-const LOOM_URL = "";
-
 (function () {
-  // ---------- Loom player + chapters ----------
-  const player = document.getElementById("player");
-  const chapters = [...document.querySelectorAll("#chapters li")];
-  const loomId = (LOOM_URL.match(/loom\.com\/(?:share|embed)\/([a-z0-9]+)/i) || [])[1];
-
-  function loadLoom(t) {
-    if (!loomId) return false;
-    const src = "https://www.loom.com/embed/" + loomId + "?hide_owner=true&hide_share=true&hide_title=true" + (t ? "&t=" + t : "") + (t !== undefined ? "&autoplay=1" : "");
-    player.innerHTML = '<iframe src="' + src + '" title="Liza async interview for Wonderly" allow="autoplay; fullscreen" allowfullscreen></iframe>';
-    return true;
-  }
-  if (loomId) loadLoom();
-
-  chapters.forEach((li) => {
-    li.tabIndex = 0;
-    li.setAttribute("role", "button");
-    const go = () => {
-      chapters.forEach((c) => c.classList.remove("is-on"));
-      li.classList.add("is-on");
-      if (!loadLoom(+li.dataset.t)) {
-        const ph = document.getElementById("playerPlaceholder");
-        if (ph) ph.querySelector(".iv__ph-s").textContent = "Chapter " + li.querySelector(".t").textContent + ": " + li.querySelector("strong").textContent;
-      }
-    };
-    li.addEventListener("click", go);
-    li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-  });
-
   // ---------- generic tabs ----------
   function tabs(btnSel, panelSel, onChange) {
     const btns = [...document.querySelectorAll(btnSel)];
@@ -65,7 +33,7 @@ const LOOM_URL = "";
   document.querySelector(".flow").addEventListener("focusin", () => clearInterval(auto), { once: true });
 
   // ---------- reveal on scroll ----------
-  const els = document.querySelectorAll(".sec__head, .iv, .flow, .sla, .tk__body, .au, .hrs, .tkf, .terms, .sign");
+  const els = document.querySelectorAll(".sec__head, .qas, .flow, .sla, .tk__body, .au, .hrs, .tkf, .terms, .sign");
   els.forEach((e) => e.classList.add("rv"));
   const io = new IntersectionObserver((ents) => {
     ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });

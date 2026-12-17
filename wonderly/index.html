@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Liza × Wonderly · On-call Shopify playbook</title>
-<meta name="description" content="A private page for the Wonderly team: async interview, how on-call tickets run, a worked sample ticket and a short audit of four Wonderly Shopify stores.">
+<meta name="description" content="A private page for the Wonderly team: written interview, how on-call tickets run, a worked sample ticket and a short audit of four Wonderly Shopify stores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -35,9 +35,9 @@
     <div>
       <p class="kicker">A private page for Camila &amp; the Wonderly team</p>
       <h1 class="hero__title">Two calls didn't happen.<br><em>So here's the interview</em> without one.</h1>
-      <p class="hero__lede">Your tech lead can watch the walkthrough whenever they have time, see exactly how I'd handle an on-call ticket, and look at real fixes I found on four Wonderly Shopify stores this week. No scheduling needed.</p>
+      <p class="hero__lede">Your tech lead can read the interview whenever they have a few minutes, see exactly how I'd handle an on-call ticket, and look at real fixes I found on four Wonderly Shopify stores this week. No scheduling needed.</p>
       <div class="hero__cta">
-        <a class="btn btn--accent" href="#interview">Watch the 7-min interview</a>
+        <a class="btn btn--accent" href="#interview">Read the 3-min interview</a>
         <a class="btn btn--line" href="#audit">See the store audit</a>
       </div>
     </div>
@@ -65,28 +65,43 @@
     <div class="sec__head">
       <span class="sec__num">01</span>
       <div>
-        <h2>The async interview</h2>
-        <p>The questions a Shopify tech lead usually asks a new on-call developer, answered on video. Click a chapter to jump to it.</p>
+        <h2>The interview, in writing</h2>
+        <p>The questions a Shopify tech lead usually asks a new on-call developer, answered short. About a 3-minute read, and still happy to talk live any time it suits you.</p>
       </div>
     </div>
-    <div class="iv">
-      <div class="iv__player" id="player">
-        <div class="iv__placeholder" id="playerPlaceholder">
-          <div class="iv__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
-          <p class="iv__ph-t">Loom walkthrough · about 7 minutes</p>
-          <p class="iv__ph-s">Screen + face cam. Watch it at 1.5× and you're done in under 5 minutes.</p>
-        </div>
-      </div>
-      <ol class="iv__chapters" id="chapters">
-        <li data-t="0"><span class="t">0:00</span><span><strong>Hi, and why this page</strong>Who I am and how I've set this up so nobody has to schedule anything.</span></li>
-        <li data-t="40"><span class="t">0:40</span><span><strong>Getting into an unfamiliar store</strong>The first 20 minutes on a store I've never seen: theme, apps, customisations, where the risk is.</span></li>
-        <li data-t="100"><span class="t">1:40</span><span><strong>OS 2.0 sections, blocks, metafields &amp; metaobjects</strong>How I build sections your designers and clients can edit without breaking them.</span></li>
-        <li data-t="160"><span class="t">2:40</span><span><strong>Debugging an app conflict</strong>A real example, step by step: isolating the script, checking app embeds, fixing without uninstalling.</span></li>
-        <li data-t="210"><span class="t">3:30</span><span><strong>Performance: the Ayoh <code>sizes</code> fix</strong>The sample ticket below, explained live in the theme code.</span></li>
-        <li data-t="270"><span class="t">4:30</span><span><strong>Git, preview themes &amp; safe deploys</strong>Working on branches, Shopify GitHub integration, duplicate themes, never editing live.</span></li>
-        <li data-t="320"><span class="t">5:20</span><span><strong>Estimates &amp; time logs</strong>How I estimate, when I flag scope creep, and how my hours read on a biweekly invoice.</span></li>
-        <li data-t="370"><span class="t">6:10</span><span><strong>Communication &amp; availability</strong>Response times, overlap with Eastern Time, and how I hand work back to a PM.</span></li>
-      </ol>
+    <div class="qas">
+        <details class="qa" open>
+          <summary><span class="qa__n">Q1</span><span class="qa__q">How do you get into a store you've never seen?</span><span class="qa__i" aria-hidden="true"></span></summary>
+          <p>Before touching code I spend about 20 minutes reading the store: which theme and version, whether it's GitHub-connected, which apps inject scripts or app embeds, and which snippets are custom. Then I reproduce the issue on mobile and desktop. That tells me where the risk is before I estimate anything.</p>
+        </details>
+        <details class="qa">
+          <summary><span class="qa__n">Q2</span><span class="qa__q">How do you build sections for Online Store 2.0?</span><span class="qa__i" aria-hidden="true"></span></summary>
+          <p>As sections with blocks and proper schema settings, so your designers and the client can rearrange and edit them in the theme editor without calling a developer. Dynamic content comes from metafields or metaobjects rather than hard-coded text, so one section can serve every product or collection.</p>
+        </details>
+        <details class="qa">
+          <summary><span class="qa__n">Q3</span><span class="qa__q">An app broke the cart. What do you do?</span><span class="qa__i" aria-hidden="true"></span></summary>
+          <p>Reproduce it, open the console and find which script throws or which listener fires twice. Then turn the app embed off on a duplicate theme to confirm. Most fixes are a selector, an event or load order. I fix it without uninstalling the app and tell you if it needs the app's support team. Aunt Flow's console has a live example of this kind of thing (see the audit below).</p>
+        </details>
+        <details class="qa">
+          <summary><span class="qa__n">Q4</span><span class="qa__q">How do you approach speed?</span><span class="qa__i" aria-hidden="true"></span></summary>
+          <p>Measure first, then fix the biggest bytes: wrong <code>sizes</code>/<code>widths</code> on images, lazy-loading above the fold, heavy hero videos on mobile, and duplicate third-party scripts. The Ayoh ticket below is a typical example: one line of Liquid, roughly 4 MB lighter on phones.</p>
+        </details>
+        <details class="qa">
+          <summary><span class="qa__n">Q5</span><span class="qa__q">Do you ever edit the live theme?</span><span class="qa__i" aria-hidden="true"></span></summary>
+          <p>No. I work on a duplicate theme or a GitHub branch, share a preview link, and publish only when your PM says OK. If your stores use the Shopify GitHub integration, I'll follow your branch naming and open changes for review.</p>
+        </details>
+        <details class="qa">
+          <summary><span class="qa__n">Q6</span><span class="qa__q">How do you estimate and log time?</span><span class="qa__i" aria-hidden="true"></span></summary>
+          <p>A range plus the risk, e.g. "0.5–1 hr, risk: the product card is shared with the cart drawer". If something will run over, I say so before, not after. Time is logged on Upwork with the ticket name in every memo, so the biweekly invoice matches your board line by line.</p>
+        </details>
+        <details class="qa">
+          <summary><span class="qa__n">Q7</span><span class="qa__q">How fast do you respond?</span><span class="qa__i" aria-hidden="true"></span></summary>
+          <p>I'm online 15+ hours a day and cover the full US Eastern working day. Urgent issues (store down, checkout broken) get a reply within an hour. Normal tickets get a reply the same business day and an estimate within a few hours.</p>
+        </details>
+        <details class="qa">
+          <summary><span class="qa__n">Q8</span><span class="qa__q">What do you hand back when a ticket's done?</span><span class="qa__i" aria-hidden="true"></span></summary>
+          <p>A preview link, a before/after (or a short screen recording if it's visual), and a plain-English note of what changed. Your PM can forward it to the client without rewriting it.</p>
+        </details>
     </div>
   </div>
 </section>
@@ -134,7 +149,7 @@
         </article>
         <article class="flow__panel" role="tabpanel">
           <h3>Hand-off: something the PM can forward</h3>
-          <p>A preview link, a short Loom if it's visual, a plain-English note of what changed and how to publish. Your PM can forward it to the client as it is.</p>
+          <p>A preview link, a short screen recording if it's visual, a plain-English note of what changed and how to publish. Your PM can forward it to the client as it is.</p>
           <ul class="ticks"><li>Preview link + before / after</li><li>What changed, in client language</li><li>Publish steps or I publish on your OK</li></ul>
         </article>
         <article class="flow__panel" role="tabpanel">
@@ -314,7 +329,7 @@ sizes="… calc(((100vw - 40px - 0px) / 1) <mark>* 3</mark>)"</code></pre>
     <div>
       <span class="sec__num sec__num--light">06</span>
       <h2>Send me one ticket from your backlog</h2>
-      <p>Pick anything small from January's pile: a bug, a section tweak, a speed fix. I'll do it on a preview theme, <strong>free and capped at 2 hours</strong>, so you can see the work before deciding anything.</p>
+      <p>Pick anything small from your list: a bug, a section tweak, a speed fix. I'll do it on a preview theme, <strong>free and capped at 2 hours</strong>, so you can see the work before deciding anything.</p>
       <p class="tkf__s">Fill this in and copy it into our Upwork chat. Nothing is sent from this page.</p>
     </div>
     <form class="tkf__form" id="ticketForm" novalidate>
