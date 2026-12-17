@@ -209,26 +209,31 @@
       const ME = { name: 'Neil D.', email: 'neil@grindandco.co.uk', co: 'Grind & Co.' }; // the signed-in brand account (Settings → Account and team)
       const q = document.getElementById('tr-ask-q'), out = document.getElementById('tr-ask-out'), need = document.getElementById('tr-ask-need'), go = document.getElementById('tr-ask-go');
       const STOP = new Set('a an and are about any at be best better can do does for from get getting give good got help how i im in into is it its make me more most my need of on or our out over so some that the their them this to up us use want we what when where which who why will with work you your'.split(' '));
-      const SYN = { creator: ['people', 'community', 'line'], pick: ['choosing'], choose: ['choosing'], find: ['finding', 'people'], influencer: ['people', 'community'], people: ['community'], apply: ['application', 'people', 'brief'], application: ['people', 'brief'], applicant: ['people'],
+      const SYN = { creator: ['people', 'community', 'line', 'badge'], pick: ['choosing'], choose: ['choosing'], find: ['finding', 'people'], influencer: ['people', 'community'], people: ['community'], apply: ['application', 'people', 'brief'], application: ['people', 'brief'], applicant: ['people'],
         brief: ['brief'], write: ['brief', 'writing'], ugc: ['video', 'ugc'], video: ['ugc', 'video'], sale: ['sales', 'offer', 'code', 'convert'], sell: ['sales', 'offer'], offer: ['offer', 'code'], discount: ['offer', 'code'], code: ['code', 'offer'],
         result: ['measure', 'report', 'result'], report: ['report', 'measure'], measure: ['measure'], analytics: ['report', 'measure'], roi: ['measure', 'report', 'sales'], track: ['measure', 'track'],
         local: ['local', 'nearby'], footfall: ['local', 'visit'], customer: ['local', 'review'], visit: ['local'], review: ['review'], launch: ['launch'], strategy: ['strategy', 'plan'], plan: ['strategy', 'plan'],
-        profile: ['profile'], logo: ['profile'], start: ['101', 'started', 'first'], begin: ['101', 'first'], content: ['content', 'type'], campaign: ['campaign'] };
-      const stem = w => w.replace(/'s$/, '').replace(/(ies)$/, 'y').replace(/(ing|ers|er|es|s)$/, '');
+        profile: ['profile'], logo: ['profile'], start: ['101', 'started', 'first'], begin: ['101', 'first'], 101: ['101'], content: ['content', 'type'], campaign: ['campaign'],
+        budget: ['budget', 'paying', 'protected', 'funds'], payment: ['paying', 'protected', 'funds'], pay: ['paying', 'protected', 'funds'], engagement: ['engagement', 'report', 'measure'], reach: ['reach', 'report'], audience: ['people', 'reach'], social: ['social', 'strategy'], media: ['social', 'strategy'], photo: ['photo', 'content'], post: ['content', 'share'], share: ['share'] };
+      // PM (17 Dec): only real topic words count. Filler like how, run, get, my, business is ignored, so an unrelated question ("pottery workshop") finds nothing and becomes a request.
+      const TOPIC = 'brief briefing creator influencer people community ambassador apply application applicant ugc video photo content offer code promo discount voucher sale sell convert local nearby footfall review result report measure analytics roi track engagement reach audience budget payment pay strategy launch profile logo start social media campaign lineup'.split(' ');
+      const stem = w => w.replace(/'s$/, '').replace(/(ies)$/, 'y').replace(/(ing|ers|er|es|ed|s)$/, '').replace(/e$/, '');
       const words = t => t.toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).map(stem).filter(w => w.length > 2);
       const SYNS = {}; Object.keys(SYN).forEach(k => SYNS[stem(k)] = SYN[k].map(stem));
-      const LOW = new Set(['campaign', 'course', 'brand', 'social', 'tap', 'right', 'new', 'first'].map(stem)); // words in many titles count less
+      const LOW = new Set(['campaign', 'course', 'brand', 'social', 'tap', 'right', 'new', 'first', 'code', 'media', 'start', 'photo', 'video'].map(stem)); // count less, and never match on their own // words in many titles count less
+      const TOPICS = new Set(TOPIC.map(stem));
       const IDX = C.map(c => ({ t: words(c.t), d: words(c.d + ' ' + c.c), l: words(c.l.join(' ')) }));
       function match(text) {
-        const qs = words(text); if (!qs.length) return [];
+        if (/\b(get|getting|just) started\b|\bnew to social tap\b|\bhow does social tap work\b/i.test(text)) text += ' 101';
+        const qs = words(text).filter(w => TOPICS.has(w) || w === '101'); if (!qs.length || qs.every(w => LOW.has(w))) return [];
         const r = C.map((c, i) => {
           let sc = 0, hit = 0;
-          qs.forEach(w => { const keys = [w].concat(SYNS[w] || []); let best = 0;
+          qs.forEach(w => { const keys = [w].concat(SYNS[w] || []); let best = 0, more = 0;
             keys.forEach((k, j) => { const wt = j ? .7 : 1; const has = a => a.some(x => x === k || (Math.min(k.length, x.length) >= 6 && (x.startsWith(k) || k.startsWith(x))));
-              best = Math.max(best, has(IDX[i].t) ? 3 * wt : has(IDX[i].d) ? 2 * wt : has(IDX[i].l) ? 1 * wt : 0); });
+              const v = has(IDX[i].t) ? 3 * wt : has(IDX[i].d) ? 2 * wt : has(IDX[i].l) ? 1 * wt : 0; if (v > best) { more += best * .3; best = v; } else more += v * .3; }); best += more;
             sc += LOW.has(w) ? best * .3 : best; if (best) hit++; });
           return { i, sc, hit };
-        }).filter(r => r.sc >= 2).sort((a, b) => b.sc - a.sc || C[b.i].done - C[a.i].done);
+        }).filter(r => r.sc >= 1).sort((a, b) => b.sc - a.sc || C[b.i].done - C[a.i].done);
         return r.filter(x => x.sc >= r[0].sc * .5).slice(0, 3);
       }
       const card = i => { const c = C[i], n = c.l.length, done = c.done >= n;
