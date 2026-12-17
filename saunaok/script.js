@@ -40,6 +40,7 @@
   let lenis = null;
   if (!reduce && window.Lenis) {
     lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+    window.sokLenis = lenis;
     if (hasGSAP) {
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add(t => lenis.raf(t * 1000));

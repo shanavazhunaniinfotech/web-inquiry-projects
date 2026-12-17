@@ -6,6 +6,12 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const G = window.gsap && !reduce;
 
+  /* ---------- footer: back to top ---------- */
+  const toTop = $('.js-totop');
+  if (toTop) toTop.addEventListener('click', () => {
+    window.sokLenis ? window.sokLenis.scrollTo(0, { duration: 1.6 }) : window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+
   /* ---------- featured product gallery ---------- */
   const fImgs = $$('.feature__img'), fThumbs = $$('.feature__thumbs button');
   fThumbs.forEach(b => b.addEventListener('click', () => {
@@ -102,12 +108,13 @@
   const up = (sel, trig, opts = {}) => { const els = $$(sel); if (!els.length) return; gsap.from(els, { y: 50, opacity: 0, duration: 1, stagger: .08, ease: 'expo.out', scrollTrigger: { trigger: trig || els[0], start: 'top 85%' }, ...opts }); };
   up('.feature', '.v2shop__layout');
   up('.readout > div', '.readout');
-  up('.v2ritual__cols .step', '.v2ritual__builder');
   up('.circle', '.circles');
   up('.cmp', '.v2cmp__grid');
   up('.v2story__steps > div', '.v2story__steps');
-  up('.v2faq__grid details', '.v2faq__grid');
-  up('.v2foot__top > div', '.v2foot__top');
+  gsap.from('.v2foot__cta', { y: 70, opacity: 0, scale: .97, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '.v2foot__cta', start: 'top 88%' } });
+  up('.v2foot__perks li', '.v2foot__perks', { delay: .3 });
+  up('.v2foot__grid > *', '.v2foot__grid');
+  gsap.from('.v2foot__word span', { yPercent: 70, opacity: 0, duration: 1.6, stagger: .12, ease: 'expo.out', scrollTrigger: { trigger: '.v2foot__word', start: 'top 98%' } });
   gsap.from('.heatviz', { scale: .85, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.heatviz', start: 'top 80%' } });
   gsap.from('.v2ben__frame', { clipPath: 'inset(100% 0 0 0 round 220px 220px 24px 24px)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: '.v2ben__frame', start: 'top 80%' } });
   gsap.from('.v2story__a', { yPercent: 12, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.v2story__collage', start: 'top 75%' } });
