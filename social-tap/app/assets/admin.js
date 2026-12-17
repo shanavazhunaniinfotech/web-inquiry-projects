@@ -25,11 +25,11 @@
     finance: { n: 'Finance', d: 'Payments, payouts, refunds, disputes and reports.' },
     verification: { n: 'Verification', d: 'AI flags and creator checks.' },
   };
-  const ALL_PAGES = ['overview', 'alerts', 'tickets', 'messages', 'brands', 'creators', 'verification', 'campaigns', 'content', 'disputes', 'payments', 'reports', 'prompts', 'team', 'activity', 'settings'];
+  const ALL_PAGES = ['overview', 'alerts', 'tickets', 'course-requests', 'messages', 'brands', 'creators', 'verification', 'campaigns', 'content', 'disputes', 'payments', 'reports', 'prompts', 'team', 'activity', 'settings'];
   const BASE = ['overview', 'alerts', 'tickets', 'messages', 'activity'];
   const PAGES = {
     super: ALL_PAGES,
-    support: BASE.concat(['brands', 'creators', 'campaigns', 'content', 'disputes']),
+    support: BASE.concat(['course-requests', 'brands', 'creators', 'campaigns', 'content', 'disputes']),
     moderator: BASE.concat(['brands', 'creators', 'verification', 'campaigns', 'content']),
     finance: BASE.concat(['brands', 'creators', 'payments', 'disputes', 'reports']),
     verification: BASE.concat(['brands', 'creators', 'verification']),
@@ -248,6 +248,24 @@
     ['T-2202', 'Can I promote vapes?', 'b14', 'Campaign', 'Medium', '9 Dec, 16:40', '11 Dec', 'Resolved', 't4', 0, 'We sell e-bikes and want to add vapes to our shop. Can we promote them?'],
     ['T-2201', 'Refund for cancelled event', 'b3', 'Payments', 'Medium', '8 Dec, 11:00', '12 Dec', 'Resolved', 't6', 0, 'Our pop-up was cancelled. Can we get the £120 back?'],
   ].map(a => ({ id: a[0], t: a[1], from: a[2], type: a[3], pri: a[4], at: a[5], due: a[6], st: a[7], as: a[8], late: !!a[9], thread: [[a[2][0] === 'b' ? br(a[2]).n : cr(a[2]).n, 'them', a[10], a[5]]] }));
+  // Course requests (Neil, 17 Dec 1:55 PM): asked on brand Training → "What do you need help with?" when no course matched.
+  // Requests made in this browser (localStorage st-course-reqs) come first, then the sample ones.
+  const CREQ_ST = ['New', 'Planned', 'Added', 'Notified'];
+  const CREQS = LS.get('st-course-reqs', []).map(r => ({ id: r.id, at: r.at, bid: 'b1', co: r.co, name: r.name, email: r.email, q: r.q, st: r.st || 'New', live: true })).concat([
+    ['CR-4126', '16 Dec 2026, 15:42', 'b8', 'marco@thepastabar.co.uk', 'How to run a tasting night with creators', 'New'],
+    ['CR-4125', '16 Dec 2026, 10:05', 'b10', 'sade@halohair.co.uk', 'Before and after photos that follow the rules', 'New'],
+    ['CR-4124', '15 Dec 2026, 18:20', 'b2', 'kerry@fitpulse.co.uk', 'Using TikTok ads alongside creator posts', 'New'],
+    ['CR-4123', '15 Dec 2026, 09:31', 'b6', 'jo@littleoaknursery.co.uk', 'Getting parents to leave Google reviews', 'Planned'],
+    ['CR-4122', '14 Dec 2026, 16:12', 'b5', 'liam@northernbrew.co.uk', 'Promoting alcohol responsibly with creators', 'Planned'],
+    ['CR-4121', '13 Dec 2026, 13:48', 'b12', 'hana@peakclimbing.co.uk', 'Seasonal campaigns for winter', 'New'],
+    ['CR-4120', '12 Dec 2026, 11:02', 'b3', 'ade@mcrfoodfest.co.uk', 'Selling event tickets through creators', 'Added'],
+    ['CR-4119', '11 Dec 2026, 17:55', 'b13', 'femi@greencartgrocer.co.uk', 'Email marketing basics', 'Planned'],
+    ['CR-4118', '10 Dec 2026, 14:30', 'b9', 'jay@kickslab.co.uk', 'Running a product drop with Instagram reels', 'Notified'],
+    ['CR-4117', '9 Dec 2026, 10:18', 'b4', 'rosie@bloomandstem.co.uk', 'Valentine\'s Day campaign ideas', 'Notified'],
+    ['CR-4116', '8 Dec 2026, 15:06', 'b14', 'ruth@spincitybikes.co.uk', 'Hiring local ambassadors', 'New'],
+    ['CR-4115', '5 Dec 2026, 12:40', 'b11', 'pete@vinylcorner.co.uk', 'Pricing offers without losing money', 'Added'],
+  ].map(a => ({ id: a[0], at: a[1], bid: a[2], co: br(a[2]).n, name: br(a[2]).contact, email: a[3], q: a[4], st: a[5] })));
+  const CREQ_B = { New: 'b-pink', Planned: 'b-blue', Added: 'b-amber', Notified: 'b-green' };
   const fromName = id => id[0] === 'b' ? br(id).n : cr(id).n;
   const fromKind = id => id[0] === 'b' ? 'Brand' : 'Creator';
   const fromLink = id => id[0] === 'b' ? `../brand/?id=${id}` : `../creator/?id=${id}`;
@@ -365,7 +383,7 @@
   const STATE = LS.get('st-adm-state', {});
   const hydrate = (kind, arr) => arr.forEach(r => { const s = STATE[kind + ':' + r.id]; if (s) Object.assign(r, s); });
   const save = (kind, r, patch) => { Object.assign(r, patch); STATE[kind + ':' + r.id] = Object.assign(STATE[kind + ':' + r.id] || {}, patch); LS.set('st-adm-state', STATE); if (window.__stNav) setTimeout(window.__stNav, 0); };
-  [['brand', BRANDS], ['creator', CREATORS], ['verif', VERIF], ['camp', CAMPS], ['content', CONTENT], ['dispute', DISPUTES], ['payout', PAYOUTS], ['ticket', TICKETS], ['mail', MAILS], ['chat', CHATS], ['alert', ALERTS], ['team', TEAM]].forEach(a => hydrate(a[0], a[1]));
+  [['creq', CREQS], ['brand', BRANDS], ['creator', CREATORS], ['verif', VERIF], ['camp', CAMPS], ['content', CONTENT], ['dispute', DISPUTES], ['payout', PAYOUTS], ['ticket', TICKETS], ['mail', MAILS], ['chat', CHATS], ['alert', ALERTS], ['team', TEAM]].forEach(a => hydrate(a[0], a[1]));
   // Neil (15 Dec): nobody waits for a manual check. Brands and creators go live at sign-up;
   // AI checks run in the background and only flag issues for the team to look at.
   BRANDS.forEach(b => { if (b.st === 'Pending review') b.st = 'Active'; });
@@ -1040,6 +1058,32 @@
     }
   };
 
+  /* ---------- Course requests (Neil, 17 Dec 1:55 PM) ---------- */
+  P['course-requests'] = () => head('Admin · Training', 'Course <span class="pk">requests</span>', 'Things brands asked the AI course helper on their Training page that no course covers yet. Plan the course, add it, then let the brand know: we promise within 7 days.') + '<div id="creqs"></div>';
+  P['course-requests'].init = () => {
+    const syncLive = r => { if (!r.live) return; const l = LS.get('st-course-reqs', []), x = l.find(y => y.id === r.id); if (x) { x.st = r.st; LS.set('st-course-reqs', l); } };
+    const setSt = (r, st, a) => { save('creq', r, { st }); syncLive(r); a.refresh(r); };
+    const api = mount('creqs', { noun: 'requests', title: 'Course requests', search: 'Search brands, names, emails, requests…', per: 10, rows: CREQS, minw: 980,
+      boxes: [{ l: 'New', i: 'sparkle', c: '', t: r => r.st === 'New' }, { l: 'Planned', i: 'calendar-check', c: 'blue', t: r => r.st === 'Planned' }, { l: 'Added, not told yet', i: 'books', c: 'amber', t: r => r.st === 'Added' }, { l: 'Notified', i: 'paper-plane-tilt', c: 'green', t: r => r.st === 'Notified' }],
+      filters: [{ l: 'Status', k: 'st', opts: CREQ_ST }],
+      cols: [{ h: 'Date', f: r => `<span style="white-space:nowrap">${esc(r.at)}</span>` },
+        { h: 'Brand', f: r => `<a class="who" href="../brand/?id=${r.bid}">${blogo(br(r.bid), 34)}<div><b>${esc(r.co)}</b><small>${esc(br(r.bid).city)}</small></div></a>`, csv: r => r.co },
+        { h: 'Name', f: r => `<span style="white-space:nowrap">${esc(r.name)}</span>`, csv: r => r.name }, { h: 'Email', f: r => `<a class="link" href="mailto:${esc(r.email)}">${esc(r.email)}</a>`, csv: r => r.email },
+        { h: 'What they asked', f: r => `<b>${esc(r.q)}</b>${r.live ? '<span class="adm-sub">Asked in this browser</span>' : ''}`, csv: r => r.q },
+        { h: 'Status', f: r => `<span class="badge ${CREQ_B[r.st] || ''}">${esc(r.st)}</span>`, csv: r => r.st },
+        { h: '', noexp: 1, cls: 'r', f: r => acts(xbtn('Open', 'open', 'btn-soft')) }],
+      open: (r, a) => openR(r, a) });
+    onActs(api, (a, r) => { if (a === 'open') openR(r, api); });
+    function openR(r, a) {
+      modal({ title: `${r.id}: course request`, sub: `${esc(r.co)} · ${esc(r.name)} · <a class="link" href="mailto:${esc(r.email)}">${esc(r.email)}</a> · asked ${esc(r.at)}`, wide: true,
+        body: `<div class="adm-thread"><div class="msg them"><div><div class="who-l">${esc(r.name)} asked the AI course helper</div><div class="bub">${esc(r.q)}<time>${esc(r.at)}</time></div></div></div></div>`
+          + `<p class="small muted">No course matched, so the brand was told: "We don't have a course on this yet. We've sent your request to our team and we'll let you know when it's added – usually within 7 days." They were shown that we'll contact them at <b>${esc(r.email)}</b>.</p>`
+          + field('Status', `<select class="select" id="cr-st">${CREQ_ST.map(s => `<option ${s === r.st ? 'selected' : ''}>${s}</option>`).join('')}</select>`, 'New → Planned (we\'ll make it) → Added (it\'s in the library) → Notified (we told the brand).'),
+        after: m => { $('#cr-st', m).onchange = e => { setSt(r, e.target.value, a); toast(r.id + ' is now ' + e.target.value); log('Course request ' + e.target.value.toLowerCase(), r.id + ' · ' + r.co, 'Training'); }; },
+        foot: [{ l: 'Close' }, { l: 'Tell the brand it\'s added', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => { setSt(r, 'Notified', a); toast('Email sent to ' + r.email); log('Notified brand: course added', r.id + ' · ' + r.co, 'Training'); } }] });
+    }
+  };
+
   /* ---------- Messages (Gmail-style) ---------- */
   const chatOpen = c => c.status !== 'Closed';
   const msgSwitch = on => `<div class="tabs adm-tabs" role="tablist" aria-label="Messages"><a class="tab${on === 'inbox' ? ' is-active' : ''}" href="./" ${on === 'inbox' ? 'aria-current="page"' : ''}><i class="ph-bold ph-tray"></i> Inbox</a><a class="tab${on === 'chats' ? ' is-active' : ''}" href="./?view=chats" ${on === 'chats' ? 'aria-current="page"' : ''}><i class="ph-bold ph-chats-circle"></i> Live chats <span class="n">${CHATS.filter(c => c.status === 'New').length}</span></a><a class="tab${on === 'broadcast' ? ' is-active' : ''}" href="./?view=broadcast" ${on === 'broadcast' ? 'aria-current="page"' : ''}><i class="ph-bold ph-megaphone-simple"></i> Broadcast</a></div>`;
@@ -1540,7 +1584,7 @@
       const mq = matchMedia('(max-width: 680px)'), fit = () => [...sel.options].forEach(o => o.textContent = mq.matches ? o.dataset.short : o.dataset.full); fit(); mq.addEventListener('change', fit);
       sel.onchange = () => { LS.set('st-adm-as', sel.value); location.reload(); };
       $$('.nav a[data-nav]').forEach(a => { if (!PAGES[AS].includes(a.dataset.nav)) a.hidden = true; });
-      const navCounts = () => { const cnt = { alerts: ALERTS.filter(a => a.st === 'Open').length, tickets: TICKETS.filter(openT).length, messages: MAILS.filter(m => m.folder === 'inbox' && m.state === 'new').length, verification: VERIF.filter(verifOpen).length, disputes: DISPUTES.filter(dispOpen).length };
+      const navCounts = () => { const cnt = { alerts: ALERTS.filter(a => a.st === 'Open').length, tickets: TICKETS.filter(openT).length, 'course-requests': CREQS.filter(r => r.st === 'New').length, messages: MAILS.filter(m => m.folder === 'inbox' && m.state === 'new').length, verification: VERIF.filter(verifOpen).length, disputes: DISPUTES.filter(dispOpen).length };
       Object.entries(cnt).forEach(([k9, v]) => { const c = $(`.nav a[data-nav="${k9}"] .count`); if (c) { c.textContent = v; c.classList.toggle('is-zero', !v); } }); };
       navCounts(); window.__stNav = navCounts;
       if (AS !== 'super') {

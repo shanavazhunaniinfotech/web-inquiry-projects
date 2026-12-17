@@ -47,6 +47,7 @@
       ['overview', 'Overview', 'house'],
       ['alerts', 'Alerts', 'bell-ringing', 0],
       ['tickets', 'Tickets', 'lifebuoy', 0],
+      ['course-requests', 'Course requests', 'chalkboard-teacher', 0],
       ['messages', 'Messages', 'envelope-simple', 0],
       '-',
       ['brands', 'Brands', 'storefront'],
