@@ -506,6 +506,16 @@
   })();
 
 
+  /* ---------- day / night by Dubai time ---------- */
+  (function () {
+    var btn = $("[data-daynight]"); if (!btn) return;
+    var d = new Date(), dx = new Date(d.getTime() + d.getTimezoneOffset() * 60000 + 4 * 3600000), hr = dx.getHours();
+    var night = hr >= 19 || hr < 6;
+    function set(n) { night = n; document.documentElement.classList.toggle("is-night", n); }
+    set(night);
+    btn.addEventListener("click", function () { set(!night); });
+  })();
+
   /* ---------- toast ---------- */
   var tEl = $("[data-toast]"), tTimer;
   function toast(msg) {
