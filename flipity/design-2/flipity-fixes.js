@@ -424,7 +424,7 @@
     if (/talk to our team|start a chat|chat with (us|a person)|talk to a person/.test(text)) { e.preventDefault(); openChat(); return true; }
     if (/^ask flipity/.test(text)) { e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); openChat(); return true; }
     if (/^your cases$/.test(text)) { e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); authModal('in'); return true; }
-    if (/download plan/.test(text)) { e.preventDefault(); downloadModal(); return true; }
+    if (/download plan|^download$|^download\b/.test(text)) { e.preventDefault(); downloadModal(); return true; }
     if (!raw && !a.closest('.fx-dd')) return false;
     e.preventDefault();
     var m2 = $('#menu'); if (m2 && a.closest('#menu')) m2.classList.remove('open');
@@ -436,7 +436,10 @@
     if (/for business/.test(text)) { scrollToEl($('#business') || $('#biz')); return true; }
     if (/tiktok|instagram|youtube|linkedin|facebook|twitter|^x$/.test(text) || a.closest('.socs,.social,.socials')) { infoModal('social'); return true; }
     for (var key in INFO) if (key !== 'social' && text.indexOf(key) === 0) { infoModal(key); return true; }
-    openChat('I have a question about: ' + (text || 'Flipity'));
+    var cl = a.cloneNode(true); $$('small,p,svg,i,.rn,.n,.bar,em', cl).forEach(function (x) { x.remove(); });
+    var hd = $('h3,h4,b,strong', cl); var lab = (hd ? hd.textContent : cl.textContent).replace(/\s+/g, ' ').trim() || text;
+    lab = lab.replace(/^[ivx]+\.\s*/i, '').replace(/^\d+\s*/, '');
+    openChat('I have a question about: ' + (lab || 'Flipity'));
     return true;
   }
   function wireLinks() {
