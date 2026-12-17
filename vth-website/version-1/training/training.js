@@ -164,5 +164,7 @@
     var top = $('#catalogue').getBoundingClientRect().top + window.scrollY - 90; window.scrollTo({ top: top, behavior: 'smooth' });
   });
   var pre = new URLSearchParams(location.search).get('s'); if (pre && $('option[value="' + pre + '"]', sel)) sel.value = pre;
+  /* ?q=<course title> (Regulators page "View course" links) opens the list on that course */
+  var preQ = new URLSearchParams(location.search).get('q'); if (preQ) $('#aQ').value = preQ.slice(0, 80);
   render();
 })();
