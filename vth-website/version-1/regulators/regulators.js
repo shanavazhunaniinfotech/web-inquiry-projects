@@ -111,8 +111,10 @@
   }
 
   /* ---- render ---- */
+  /* Neil's zip only has these logos in white (made for dark backgrounds), so their tile is navy (PM 17 Dec) */
+  var DARK_LOGOS = ['cqc', 'scw', 'trust-northern', 'trust-south-eastern'];
   function bodyCard(b, unclear, pick) {
-    var logo = b.logo ? '<span class="rg-body__logo"><img src="../img/regulators/' + b.logo + '.png" alt="" loading="lazy"></span>' : '<span class="rg-body__logo rg-body__logo--icon"><svg aria-hidden="true"><use href="#i-home"/></svg></span>';
+    var logo = b.logo ? '<span class="rg-body__logo' + (DARK_LOGOS.indexOf(b.logo) > -1 ? ' rg-body__logo--dark' : '') + '"><img src="../img/regulators/' + b.logo + '.png" alt="" loading="lazy"></span>' : '<span class="rg-body__logo rg-body__logo--icon"><svg aria-hidden="true"><use href="#i-home"/></svg></span>';
     return '<article class="rg-body' + (unclear ? ' rg-body--tbc' : '') + (pick ? (pick === b.id ? ' is-picked' : ' is-dim') : '') + '" data-body="' + esc(b.id) + '">' + logo +
       '<p class="rg-body__role">' + esc(b.role) + '</p><h3 class="rg-body__name">' + esc(b.name) + '</h3><p class="rg-body__remit">' + esc(b.remit) + '</p>' +
       (b.url ? '<a class="btn rg-body__go" href="' + esc(b.url) + '" target="_blank" rel="noopener">' + esc(b.link) + ' <svg aria-hidden="true"><use href="#i-ext"/></svg><span class="sr-only"> for ' + esc(b.name) + ' (opens in a new tab)</span></a>' : '') +
