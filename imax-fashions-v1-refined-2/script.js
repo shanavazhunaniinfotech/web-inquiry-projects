@@ -192,6 +192,12 @@
   }
   var top = document.getElementById('top'); if (top) top.outerHTML = headerHTML();
   var ft = document.getElementById('foot'); if (ft) ft.outerHTML = footerHTML();
+  /* mobile footer: collapsible link groups (Concept: footer menus collapse on mobile) */
+  document.querySelectorAll('.foot .cols h5').forEach(function (h) {
+    h.setAttribute('role', 'button'); h.setAttribute('tabindex', '0'); h.setAttribute('aria-expanded', 'false');
+    function tg() { var o = h.parentElement.classList.toggle('open'); h.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+    h.addEventListener('click', tg); h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } });
+  });
   document.body.insertAdjacentHTML('beforeend', overlaysHTML());
 
   /* ---------- render [data-products] ---------- */
