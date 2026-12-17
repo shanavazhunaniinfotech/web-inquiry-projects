@@ -34,7 +34,7 @@
     { id: 'handpan', name: '432Hz Handpan Drum', price: 480, compare: 1500, img: '432hz-handpan-drum-sound-hea-1', alt: '432hz-handpan-drum-sound-hea-2', tags: ['handpan'], meta: 'Sound healing instrument', rating: 5.0, rc: 12 }
   ];
   const byId = Object.fromEntries(P.map(p => [p.id, p]));
-  const img = n => 'img/' + n + '.jpg';
+  const img = n => (window.SOK_IMG || 'img/') + n + '.jpg';
 
   /* ---------------- smooth scroll ---------------- */
   let lenis = null;
@@ -381,6 +381,7 @@
     return;
   }
   gsap.registerPlugin(ScrollTrigger);
+  gsap.config({ nullTargetWarn: false });
 
   // split headings into words
   $$('.reveal-words').forEach(h => {
