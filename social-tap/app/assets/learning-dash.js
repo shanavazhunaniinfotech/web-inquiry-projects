@@ -23,17 +23,17 @@
     var lessons = C.reduce(function (s, c) { return s + c.l.length; }, 0), lessonsDone = C.reduce(function (s, c) { return s + Math.min(c.done, c.l.length); }, 0);
     var tot = C.length, a1 = done.length / tot * 100, a2 = a1 + doing.length / tot * 100;
 
-    var img = opts.img || '../../../img/split-man.jpg', hero;
+    var img = opts.img || '../../../img/cm-main.jpg', pos = opts.pos || 'center 6%', hero;
     if (cur != null) {
       var h = C[cur], nx = Math.min(h.done, h.l.length - 1);
       hero = '<div class="ld-card ld-hero">'
-        + '<button type="button" class="ld-media" data-course="' + cur + '" aria-label="Play lesson ' + (nx + 1) + ' of ' + esc(h.t) + '"><img src="' + img + '" alt="" loading="lazy"><span class="ld-play"><i class="ph-fill ph-play"></i></span></button>'
+        + '<button type="button" class="ld-media" data-course="' + cur + '" aria-label="Play lesson ' + (nx + 1) + ' of ' + esc(h.t) + '"><img src="' + img + '" alt="" loading="lazy" style="object-position:' + pos + '"><span class="ld-play"><i class="ph-fill ph-play"></i></span></button>'
         + '<span class="label-tag pink">Continue learning</span><h3 class="ld-ht">' + esc(h.t) + '</h3>'
         + '<div class="bar"><span style="--w:' + pct(h) + '%"></span></div>'
         + '<div class="ld-meta"><span><i class="ph-bold ph-list-numbers"></i>' + h.done + ' of ' + h.l.length + ' lessons done</span><span><i class="ph-bold ph-clock"></i>' + left(h) + ' min left</span></div>'
         + '<button class="btn btn-primary ld-go" data-course="' + cur + '"><i class="ph-bold ph-play"></i>Continue lesson ' + (nx + 1) + '</button></div>';
     } else {
-      hero = '<div class="ld-card ld-hero"><div class="ld-media"><img src="' + img + '" alt="" loading="lazy"></div><span class="label-tag pink">Start learning</span><h3 class="ld-ht">Pick your first course</h3><p class="ld-sub">Choose a course from the library below. Your progress shows here.</p><a class="btn btn-primary ld-go" href="#courses"><i class="ph-bold ph-books"></i>Browse courses</a></div>';
+      hero = '<div class="ld-card ld-hero"><div class="ld-media"><img src="' + img + '" alt="" loading="lazy" style="object-position:' + pos + '"></div><span class="label-tag pink">Start learning</span><h3 class="ld-ht">Pick your first course</h3><p class="ld-sub">Choose a course from the library below. Your progress shows here.</p><a class="btn btn-primary ld-go" href="#courses"><i class="ph-bold ph-books"></i>Browse courses</a></div>';
     }
     var listCard = '<div class="ld-card ld-list"><div class="ld-ch"><i class="ph-duotone ph-books"></i><h3>Courses in progress</h3><span class="ld-count">' + list.length + '</span></div><ul class="ld-rows"></ul><div class="ld-pager"></div></div>';
     var prog = '<div class="ld-card ld-prog"><div class="ld-ch"><i class="ph-duotone ph-chart-donut"></i><h3>Your progress</h3></div>'
@@ -87,10 +87,10 @@
     '.ld-hero{position:relative;overflow:hidden;background:var(--ink);border-color:var(--ink);color:#fff;gap:14px}' +
     '.ld-hero::after{content:"";position:absolute;right:-60px;bottom:-60px;width:170px;height:170px;background:var(--pink);opacity:.35;transform:rotate(35deg);border-radius:30px;pointer-events:none}' +
     '.ld-hero>*{position:relative;z-index:1}' +
-    '.ld-media{display:block;position:relative;width:100%;aspect-ratio:16/10;border:0;padding:0;border-radius:14px;overflow:hidden;background:#222;cursor:pointer}' +
+    '.ld-media{display:block;position:relative;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:14px;overflow:hidden;background:#222;cursor:pointer}' +
     '.ld-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}' +
     '.ld-media:hover img{transform:scale(1.03)}' +
-    '.ld-play{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font-size:22px;background:rgba(14,14,18,.35)}' +
+    '.ld-play{position:absolute;right:14px;bottom:14px;width:48px;height:48px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font-size:22px;background:rgba(14,14,18,.5);box-shadow:0 4px 18px rgba(14,14,18,.35)}' +
     '.ld-hero .label-tag{align-self:flex-start;margin-top:4px}' +
     '.ld-ht{color:#fff;font-size:clamp(20px,1.9vw,26px);font-weight:900;font-style:italic;text-transform:uppercase;font-stretch:112%;line-height:1.08}' +
     '.ld-sub{color:rgba(255,255,255,.72);font-size:14px}' +
@@ -122,8 +122,8 @@
     '.ld-dot{width:14px;height:14px;border-radius:5px;flex:none}' +
     '.ld-total{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}' +
     '.ld-legend{margin-bottom:18px}' +
-    '@media (max-width:1100px){.ld-grid{grid-template-columns:minmax(0,1fr)}.ld-media{aspect-ratio:16/8}.ld-ring{width:180px}}' +
-    '@media (max-width:480px){.ld-media{aspect-ratio:16/10}.ld-row{grid-template-columns:38px minmax(0,1fr) 60px 12px;gap:10px}}';
+    '@media (max-width:1100px){.ld-grid{grid-template-columns:minmax(0,1fr)}.ld-ring{width:180px}}' +
+    '@media (max-width:480px){.ld-row{grid-template-columns:38px minmax(0,1fr) 60px 12px;gap:10px}}';
   document.head.appendChild(css);
   window.stLearn = stLearn;
 })();
