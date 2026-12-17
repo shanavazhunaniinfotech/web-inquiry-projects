@@ -39,13 +39,28 @@
 
   d.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-logout]'); if (!a) return;
-    e.preventDefault(); signOut(); location.href = ROOT;
+    e.preventDefault(); signOut(); if (a.hasAttribute('data-stay')) location.reload(); else location.href = ROOT;
   });
   if (!user) return;
 
   var full = (user.first + ' ' + (user.last || '')).trim();
   window.VTH_USER = { name: full, email: user.email || user.user, type: user.type || 'Learner', org: user.org || '', mobile: user.mobile || '' };
   d.documentElement.classList.add('is-signedin');
+
+  /* /login/ and /signup/ while signed in: a small card instead of step 1 (PM 17 Dec) */
+  var box = /\/(login|signup)\/(index\.html)?$/.test(location.pathname) && d.querySelector('.auth__box[data-card]');
+  if (box) {
+    var signup = /signup/.test(location.pathname);
+    Array.prototype.forEach.call(box.children, function (c) { c.hidden = true; c.style.display = 'none'; });
+    var card = d.createElement('div');
+    card.className = 'formok asigned'; card.setAttribute('role', 'region'); card.setAttribute('aria-labelledby', 'asH');
+    card.innerHTML = '<span class="ico"><svg><use href="#i-check"/></svg></span>' +
+      '<h1 id="asH" tabindex="-1">You’re signed in as ' + String(user.first).replace(/[&<>"]/g, '') + '</h1>' +
+      '<p>' + (signup ? 'To create another account, log out first.' : 'To log in as someone else, log out first.') + '</p>' +
+      '<p class="asigned__go"><a class="btn btn--primary btn--lg" href="' + ROOT + 'training/">Go to your courses <svg><use href="#i-arrow"/></svg></a>' +
+      '<a class="btn btn--white" href="' + location.pathname + '" data-logout data-stay>' + (signup ? 'Log out to create another account' : 'Log out') + '</a></p>';
+    box.appendChild(card);
+  }
 
   var menu = d.getElementById('menu'); if (!menu) return;
   var login = menu.querySelector('.nav__login'), join = menu.querySelector('a.btn[href$="signup/"]');
