@@ -7,6 +7,7 @@ const CONFIG = {
   phoneDisplay: { en: 'Number TBC', ar: 'الرقم بانتظار التأكيد' },
   whatsapp: '',          // TBC, digits only e.g. 9715XXXXXXXX
   mapsQuery: 'Eyecare For You Optical Centre Dubai',
+  email: '',            // TBC: store email
   gbpUrl: '',            // TBC: Google Business Profile link
   social: { instagram: '', facebook: '' }, // TBC
   coords: [25.2048, 55.2708], // TBC: exact shop latitude/longitude for the map pin
@@ -19,6 +20,16 @@ const META = {
         desc: "Eyecare For You (EFY) Optical Centre, Dubai: vision checks and prescription assessments, designer prescription glasses, contact lenses, kids' eyewear and sunglasses. Book a vision check or message us on WhatsApp." },
   ar: { title: 'محل نظارات في دبي | فحص النظر والنظارات والعدسات اللاصقة | آي كير فور يو (EFY)',
         desc: 'آي كير فور يو (EFY) مركز البصريات في دبي: فحص النظر وتقييم الوصفة الطبية، ونظارات طبية من أرقى العلامات، وعدسات لاصقة، ونظارات أطفال ونظارات شمسية. احجز فحص النظر أو راسلنا عبر واتساب.' }
+};
+
+const PAGE = document.body.dataset.page || 'home';
+const PAGE_META = {
+  about: { en: ['About Us | Eyecare For You (EFY) Optical Centre, Dubai', "About Eyecare For You (EFY), a modern optical centre in Dubai led by director Ahsan Ahmed: honest advice, accurate prescriptions and the world's best eyewear brands."],
+           ar: ['من نحن | آي كير فور يو (EFY) مركز البصريات، دبي', 'تعرّف على آي كير فور يو (EFY)، مركز بصريات عصري في دبي بإدارة أحسن أحمد: نصيحة صادقة ووصفات دقيقة وأفضل علامات النظارات العالمية.'] },
+  brands: { en: ['Our Brands | Dior, Prada, Gucci, Tom Ford, Ray-Ban Meta | Eyecare For You (EFY) Dubai', 'Designer frames and sunglasses in Dubai: Dior, Prada, Gucci, Fendi, Tom Ford, Montblanc, Ray-Ban, Ray-Ban Meta and Oakley, fitted with your prescription.'],
+            ar: ['علاماتنا | ديور، برادا، غوتشي، توم فورد، راي بان ميتا | آي كير فور يو دبي', 'إطارات ونظارات شمسية من أرقى العلامات في دبي: ديور وبرادا وغوتشي وفندي وتوم فورد ومونت بلانك وراي بان وراي بان ميتا وأوكلي، مع عدسات وفق وصفتك.'] },
+  contact: { en: ['Contact Us | Book a Vision Check | Eyecare For You (EFY) Dubai', 'Call, WhatsApp or book a vision check at Eyecare For You (EFY) Optical Centre in Dubai. Opening hours, map and directions.'],
+             ar: ['تواصل معنا | احجز فحص النظر | آي كير فور يو (EFY) دبي', 'اتصل أو راسلنا عبر واتساب أو احجز فحص النظر في آي كير فور يو (EFY) في دبي. ساعات العمل والخريطة والاتجاهات.'] }
 };
 
 const DAYS = {
@@ -53,6 +64,7 @@ function wireLinks() {
   $$('[data-dir]').forEach(a => a.href = dirLink);
   $$('[data-gbp]').forEach(a => a.href = gbpLink);
   $$('[data-social]').forEach(a => { const u = CONFIG.social[a.dataset.social]; if (u) a.href = u; else { a.removeAttribute('target'); a.href = '#'; } });
+  $$('[data-mail]').forEach(a => { if (CONFIG.email) { a.href = `mailto:${CONFIG.email}`; const v = $('.cc__v', a); if (v) { v.textContent = CONFIG.email; v.classList.remove('tbc-inline'); } } else a.href = '#visit'; });
   $$('[data-cfg]').forEach(el => { const v = CONFIG[el.dataset.cfg]; el.textContent = typeof v === 'object' ? v[lang()] : v; });
 }
 
@@ -72,18 +84,18 @@ function fmt(t) {
 function renderHours() {
   const L = lang(), { day, mins } = dubaiNow(), h = CONFIG.hours[day];
   const closedTxt = L === 'ar' ? 'مغلق' : 'Closed';
-  $('[data-today]').textContent = h ? `${fmt(h[0])} – ${fmt(h[1])}` : closedTxt;
+  const today = $('[data-today]'); if (today) today.textContent = h ? `${fmt(h[0])} – ${fmt(h[1])}` : closedTxt;
   const open = h && mins >= toMin(h[0]) && mins < toMin(h[1]);
-  const st = $('.strip__status');
-  st.classList.toggle('is-closed', !open);
+  $$('.strip__status, [data-status]').forEach(st => st.classList.toggle('is-closed', !open));
   let msg;
   if (open) msg = L === 'ar' ? `مفتوح الآن · حتى ${fmt(h[1])}` : `Open now · until ${fmt(h[1])}`;
   else if (h && mins < toMin(h[0])) msg = L === 'ar' ? `مغلق · يفتح ${fmt(h[0])}` : `Closed · opens ${fmt(h[0])}`;
   else { const n = CONFIG.hours[(day + 1) % 7]; msg = L === 'ar' ? `مغلق · يفتح غداً ${n ? fmt(n[0]) : ''}` : `Closed · opens tomorrow ${n ? fmt(n[0]) : ''}`; }
-  $('[data-open]').textContent = msg;
+  $$('[data-open]').forEach(el => el.textContent = msg);
+  const tbl = $('[data-hours]'); if (!tbl) return;
   // Week table, starting Saturday (UAE week feel)
   const order = [6, 0, 1, 2, 3, 4, 5];
-  $('[data-hours]').innerHTML = order.map(d => {
+  tbl.innerHTML = order.map(d => {
     const x = CONFIG.hours[d];
     return `<tr class="${d === day ? 'is-today' : ''}"><td>${DAYS[L][d]}</td><td><bdi>${x ? `${fmt(x[0])} – ${fmt(x[1])}` : closedTxt}</bdi></td></tr>`;
   }).join('');
@@ -171,7 +183,7 @@ function initReveal() {
 
 /* ---------- lens comparison ---------- */
 function initLens() {
-  const cmp = $('.cmp'), tpl = $('#scene');
+  const cmp = $('.cmp'), tpl = $('#scene'); if (!cmp || !tpl) return;
   $('.cmp__before').append(tpl.content.cloneNode(true));
   $('.cmp__after').append(tpl.content.cloneNode(true));
   const range = $('.cmp__range');
@@ -212,7 +224,7 @@ function initLens() {
 
 /* ---------- booking form → WhatsApp ---------- */
 function initForm() {
-  const form = $('#bookForm'), date = $('#f-date');
+  const form = $('#bookForm'), date = $('#f-date'); if (!form) return;
   const today = new Date(); date.min = today.toISOString().slice(0, 10);
   const svcSel = $('#f-svc');
   document.addEventListener('click', e => {
@@ -243,8 +255,9 @@ function initForm() {
 /* ---------- language ---------- */
 function applyLang(l, push) {
   root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
-  document.title = META[l].title;
-  $('meta[name="description"]').content = META[l].desc;
+  const pm = PAGE_META[PAGE];
+  document.title = pm ? pm[l][0] : META[l].title;
+  $('meta[name="description"]').content = pm ? pm[l][1] : META[l].desc;
   try { localStorage.setItem('aao-lang', l); } catch (e) {}
   if (push) { const u = new URL(location.href); l === 'ar' ? u.searchParams.set('lang', 'ar') : u.searchParams.delete('lang'); history.replaceState(null, '', u); }
   $('[data-lang-toggle]').setAttribute('aria-label', l === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
@@ -255,6 +268,16 @@ function applyLang(l, push) {
 /* ---------- header / menu / motion toggle ---------- */
 function initUI() {
   $('[data-lang-toggle]').addEventListener('click', () => applyLang(lang() === 'ar' ? 'en' : 'ar', true));
+  const hdr = $('.hdr'), mb = $('.menu-btn'), nav = $('#pnav');
+  if (mb && nav) {
+    const setOpen = on => { hdr.classList.toggle('is-open', on); mb.setAttribute('aria-expanded', on); document.body.classList.toggle('menu-open', on); };
+    mb.addEventListener('click', () => setOpen(mb.getAttribute('aria-expanded') !== 'true'));
+    nav.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && hdr.classList.contains('is-open')) { setOpen(false); mb.focus(); } });
+    matchMedia('(min-width: 960px)').addEventListener('change', e => { if (e.matches) setOpen(false); });
+  }
+  // keep the chosen language when moving between pages
+  $$('a[href$="index.html"], a[href*="index.html#"]').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('aao-lang', lang()); } catch (e) {} }));
   const rm = $('.rm-toggle');
   rm.setAttribute('aria-pressed', root.classList.contains('rm'));
   rm.addEventListener('click', () => {
