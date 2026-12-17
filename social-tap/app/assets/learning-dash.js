@@ -23,7 +23,7 @@
     var lessons = C.reduce(function (s, c) { return s + c.l.length; }, 0), lessonsDone = C.reduce(function (s, c) { return s + Math.min(c.done, c.l.length); }, 0);
     var tot = C.length, a1 = done.length / tot * 100, a2 = a1 + doing.length / tot * 100;
 
-    var img = opts.img || '../../../img/cm-main.jpg', pos = opts.pos || 'center 6%', hero;
+    var img = opts.img || '../../../img/cm-main.jpg', pos = opts.pos || 'center 0%', hero;
     if (cur != null) {
       var h = C[cur], nx = Math.min(h.done, h.l.length - 1);
       hero = '<div class="ld-card ld-hero">'
