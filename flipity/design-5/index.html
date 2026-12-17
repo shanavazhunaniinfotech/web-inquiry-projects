@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flipity — Free Advice. Clear Options. Your Next Step. (Design 5 · Counsel)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e1033;--ink2:#171a4a;--ink3:#23275e;--paper:#f7f4ef;--paper2:#efe9e1;--white:#fff;
+  --text:#1b1d3f;--muted:#5d607f;--line:rgba(14,16,51,.13);--lineD:rgba(255,255,255,.14);
+  --pink:#e6287b;--violet:#9b3cf0;--blue:#3d6bff;--green:#17a673;
+  --grad:linear-gradient(110deg,#e6287b 0%,#9b3cf0 52%,#3d6bff 100%);
+  --pad:75px;--serif:"Fraunces",Georgia,serif;--sans:"Manrope",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{width:min(1240px,92vw);margin:0 auto}
+section{padding:var(--pad) 0}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-height:1.08;color:var(--ink)}
+h2{font-size:clamp(34px,4vw,54px)}
+h2 em,h1 em{font-style:italic;font-weight:400;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+.kicker{display:inline-flex;align-items:center;gap:12px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.kicker::before{content:"";width:34px;height:2px;background:var(--grad)}
+.dark .kicker,.kicker.l{color:#fff}
+.lead{font-size:18px;color:var(--muted);max-width:560px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:4px;font-weight:700;font-size:15px;white-space:nowrap;transition:.25s;position:relative}
+.btn svg{width:18px;height:18px;transition:.25s}
+.btn:hover svg{transform:translateX(4px)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-ink::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:.35s}
+.btn-ink:hover::after{transform:scaleX(1)}
+.btn-grad{background:var(--grad);color:#fff;box-shadow:0 14px 30px -12px rgba(155,60,240,.7)}
+.btn-grad:hover{box-shadow:0 18px 36px -10px rgba(230,40,123,.7);transform:translateY(-2px)}
+.btn-line{border:1.5px solid var(--ink);color:var(--ink)}
+.btn-line:hover{background:var(--ink);color:#fff}
+.btn-lineW{border:1.5px solid rgba(255,255,255,.5);color:#fff}
+.btn-lineW:hover{background:#fff;color:var(--ink)}
+.link{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:var(--ink);border-bottom:1.5px solid var(--ink);padding-bottom:3px}
+.link svg{width:16px;transition:.25s}.link:hover svg{transform:translateX(4px)}
+
+/* top bars */
+.demo-bar{background:#06071d;color:#a9abcc;font-size:12px;text-align:center;padding:7px 10px}
+.demo-bar b{color:#fff}
+.util{background:var(--ink);color:#d7d8ef;font-size:13px}
+.util .wrap{display:flex;align-items:center;gap:24px;height:42px}
+.util .tl{font-family:var(--serif);font-style:italic;font-size:14.5px;color:#fff}
+.util .tl b{font-style:normal;font-weight:500}
+.util .r{margin-left:auto;display:flex;gap:22px;align-items:center}
+.util .r span{display:flex;align-items:center;gap:7px}
+.util svg{width:15px;height:15px}
+.util .tp{color:#fff;font-weight:700}
+header{position:sticky;top:0;z-index:50;background:rgba(247,244,239,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:80px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:600;font-size:27px;color:var(--ink);letter-spacing:-.02em}
+.logo sup{font-family:var(--sans);font-size:10px;opacity:.6}
+.menu{display:flex;gap:4px;margin:0 auto;list-style:none}
+.menu>li{position:relative}
+.menu>li>a{display:flex;align-items:center;gap:5px;padding:10px 14px;font-size:14.5px;font-weight:600;color:var(--ink);position:relative}
+.menu>li>a::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;background:var(--grad);transform:scaleX(0);transition:.3s}
+.menu>li>a:hover::after{transform:scaleX(1)}
+.menu svg{width:13px;opacity:.6}
+.dd{position:absolute;top:calc(100% + 12px);left:-20px;width:560px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;opacity:0;visibility:hidden;transform:translateY(8px);transition:.2s;box-shadow:0 30px 60px -25px rgba(14,16,51,.35)}
+.menu>li:hover .dd{opacity:1;visibility:visible;transform:none}
+.dd a{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14.5px}
+.dd a small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.dd a:hover{color:var(--pink)}
+.nav-r{display:flex;align-items:center;gap:12px}
+.nav-r .btn{padding:12px 20px;font-size:14px}
+.signin{font-weight:700;font-size:14.5px}
+.burger{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:4px;place-items:center}
+.burger svg{width:20px}
+
+/* hero */
+.hero{padding:56px 0 0;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-180px;top:-140px;width:720px;height:720px;border-radius:50%;background:radial-gradient(closest-side,rgba(155,60,240,.16),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;left:-220px;top:220px;width:560px;height:560px;border-radius:50%;background:radial-gradient(closest-side,rgba(230,40,123,.11),transparent 70%);pointer-events:none}
+.hero-grid>*,.pa-grid>*,.exp-grid>*,.how-grid>*,.pw-grid>*,.faq-grid>*{min-width:0}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.12fr .88fr;gap:64px;align-items:start}
+.hero h1{font-size:clamp(42px,5.4vw,78px);margin:22px 0 22px;font-weight:400}
+.hero .lead{font-size:18.5px}
+.ticks{display:flex;flex-wrap:wrap;gap:10px 26px;list-style:none;margin-top:24px}
+.ticks li{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--ink)}
+.ticks svg{width:18px;height:18px}
+
+.ask{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:26px;box-shadow:0 40px 80px -40px rgba(14,16,51,.35);position:relative}
+.ask::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:4px;border-radius:8px 8px 0 0;background:var(--grad)}
+.ask-head{display:flex;align-items:center;gap:14px}
+.ask-bot{flex:none;width:54px;height:54px;border-radius:50%;background:var(--ink);display:grid;place-items:center;position:relative}
+.ask-bot svg{width:42px;height:42px}
+.ask-bot::after{content:"";position:absolute;right:1px;bottom:3px;width:12px;height:12px;border-radius:50%;background:#22c98a;border:2.5px solid #fff}
+.ask-head h3{font-size:25px}
+.ask-head small{display:block;color:var(--muted);font-size:13px}
+.ask .sub{color:var(--muted);font-size:14.5px;margin:14px 0 16px}
+.ask .sub b{color:var(--ink)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{padding:9px 14px;font-weight:700;font-size:13.5px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-image:var(--grad) 1}
+.tabs button:hover{color:var(--ink)}
+.field{position:relative;border:1px solid var(--line);border-radius:6px;background:var(--paper);transition:.2s}
+.field:focus-within{border-color:var(--violet);box-shadow:0 0 0 4px rgba(155,60,240,.12);background:#fff}
+.field textarea{width:100%;min-height:108px;border:0;outline:0;background:transparent;resize:none;font:15px/1.55 var(--sans);color:var(--ink);padding:16px 58px 34px 16px}
+.field textarea::placeholder{color:#8b8da8}
+.mic{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line)}
+.mic svg{width:18px}
+.mic.rec{background:var(--pink);color:#fff;border-color:var(--pink);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(230,40,123,.5)}100%{box-shadow:0 0 0 16px rgba(230,40,123,0)}}
+.count{position:absolute;right:14px;bottom:9px;font-size:11.5px;color:#8b8da8}
+.ask-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid var(--line);border-radius:4px;font-weight:700;font-size:13.5px;color:var(--ink);background:#fff}
+.chip:hover{border-color:var(--ink)}
+.chip svg{width:17px}
+.ask-actions .btn{margin-left:auto}
+.privacy{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12.5px;margin-top:12px}
+.privacy svg{width:14px}
+
+.hero-vis{position:relative;padding-top:10px}
+.arch{position:relative;border-radius:999px 999px 10px 10px;overflow:hidden;aspect-ratio:4/5.4;background:var(--ink2);box-shadow:0 50px 90px -40px rgba(14,16,51,.6)}
+.arch img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.arch::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(14,16,51,.55))}
+.arch-frame{position:absolute;inset:-14px -14px 40px 14px;border:1.5px solid var(--ink);border-radius:999px 999px 10px 10px;z-index:-1;opacity:.25}
+.seal{position:absolute;left:-46px;top:90px;width:132px;height:132px;z-index:2;background:var(--ink);border-radius:50%;display:grid;place-items:center;box-shadow:0 20px 40px -14px rgba(14,16,51,.6)}
+.seal svg.txt{position:absolute;inset:0;animation:spin 22s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.seal .core{width:52px;height:52px}
+.fcard{position:absolute;z-index:2;background:#fff;border-radius:8px;box-shadow:0 24px 50px -20px rgba(14,16,51,.45);padding:14px 16px;display:flex;align-items:center;gap:12px;font-size:13.5px;animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.fcard b{display:block;color:var(--ink);font-size:14.5px}
+.fcard small{color:var(--muted);font-size:12px}
+.fcard i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal}
+.fc1{right:-28px;top:44%;animation-delay:-2s}
+.fc1 i{background:rgba(23,166,115,.12);color:var(--green)}.fc1 i svg{width:20px}
+.fc2{left:-40px;bottom:86px}
+.fc2 .avs{display:flex}.fc2 .avs img{width:34px;height:34px;border-radius:50%;border:2.5px solid #fff;margin-left:-10px;object-fit:cover}.fc2 .avs img:first-child{margin-left:0}
+.fc2 .st{color:#00b67a;letter-spacing:1px;font-size:13px}
+.cap{position:absolute;left:28px;right:28px;bottom:24px;z-index:2;color:#fff;font-size:13px;display:flex;justify-content:space-between;align-items:end}
+.cap b{font-family:var(--serif);font-size:19px;font-weight:500;display:block}
+.cap span{opacity:.85}
+
+.outs{position:relative;z-index:1;margin-top:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.out{padding:28px 26px 30px;border-right:1px solid var(--line);position:relative;transition:.3s}
+.out:last-child{border-right:0}
+.out::before{content:"";position:absolute;left:0;top:-1px;height:2px;width:0;background:var(--grad);transition:.45s}
+.out:hover::before{width:100%}
+.out .rn{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--violet)}
+.out h3{font-size:22px;margin:8px 0 6px}
+.out p{color:var(--muted);font-size:14px}
+.out .ic{position:absolute;right:24px;top:26px;width:22px;height:22px;color:var(--ink);opacity:.55}
+
+/* stats strip */
+.stats{background:var(--ink);color:#fff;padding:0}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:34px 24px;border-right:1px solid var(--lineD);display:flex;align-items:center;gap:16px}
+.stat:last-child{border-right:0}
+.stat b{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:14px;color:#c9cae6;line-height:1.35}
+
+/* practice areas */
+.pa-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:70px}
+.pa-side{position:sticky;top:120px;align-self:start}
+.pa-side h2{margin:16px 0 18px}
+.pa-prev{margin-top:30px;position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--ink2)}
+.pa-prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .5s,transform .8s}
+.pa-prev img.on{opacity:1;transform:none}
+.pa-prev .lbl{position:absolute;left:16px;bottom:16px;z-index:2;background:#fff;color:var(--ink);font-weight:700;font-size:13px;padding:8px 13px;border-radius:4px}
+.pa-list{list-style:none;border-top:1px solid var(--line)}
+.pa-list a{display:grid;grid-template-columns:54px 1fr auto;gap:18px;align-items:center;padding:24px 4px;border-bottom:1px solid var(--line);transition:.3s;position:relative}
+.pa-list a::before{content:"";position:absolute;left:0;bottom:-1px;height:1.5px;width:0;background:var(--grad);transition:.45s}
+.pa-list a:hover::before,.pa-list a.on::before{width:100%}
+.pa-list .n{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:15px}
+.pa-list h3{font-size:clamp(22px,2.2vw,30px);transition:.3s}
+.pa-list p{color:var(--muted);font-size:14px;margin-top:3px}
+.pa-list .ar{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:.3s}
+.pa-list .ar svg{width:18px}
+.pa-list a:hover .ar,.pa-list a.on .ar{background:var(--ink);color:#fff;border-color:var(--ink);transform:rotate(-45deg)}
+.pa-list a:hover h3,.pa-list a.on h3{transform:translateX(6px)}
+.pa-list .th{display:none}
+
+/* expertise */
+.exp{background:var(--paper2)}
+.exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.exp-img{position:relative}
+.exp-img .main{border-radius:8px;overflow:hidden;aspect-ratio:4/5}
+.exp-img .main img{width:100%;height:100%;object-fit:cover}
+.exp-img::before{content:"";position:absolute;left:-22px;top:-22px;width:60%;height:60%;border-left:2px solid var(--ink);border-top:2px solid var(--ink);opacity:.2}
+.exp-img .small{position:absolute;right:-40px;bottom:-40px;width:48%;aspect-ratio:1;border-radius:8px;overflow:hidden;border:8px solid var(--paper2)}
+.exp-img .small img{width:100%;height:100%;object-fit:cover}
+.exp-img .yr{position:absolute;left:24px;bottom:24px;background:var(--ink);color:#fff;padding:18px 20px;border-radius:6px;max-width:200px}
+.exp-img .yr b{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1;display:block}
+.exp-img .yr span{font-size:12.5px;color:#c9cae6}
+.exp h2{margin:16px 0 20px}
+.quote{margin:30px 0;padding:26px 0 0 30px;border-left:2px solid;border-image:var(--grad) 1;font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.45;color:var(--ink);padding-top:0}
+.qby{display:flex;align-items:center;gap:12px;margin-top:16px;font-family:var(--sans);font-style:normal}
+.qby img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.qby b{display:block;font-size:14.5px}
+.qby small{color:var(--muted);font-size:12.5px}
+.exp-list{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;list-style:none;margin-bottom:30px}
+.exp-list li{display:flex;gap:10px;font-weight:700;font-size:14.5px;color:var(--ink)}
+.exp-list svg{flex:none;width:20px;height:20px;margin-top:2px}
+
+/* how */
+.how{background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.how .bg{position:absolute;inset:0;background:url(https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=1600&h=900&q=60) center/cover;opacity:.12;filter:grayscale(1)}
+.how::after{content:"";position:absolute;right:-200px;bottom:-260px;width:700px;height:700px;border-radius:50%;background:radial-gradient(closest-side,rgba(155,60,240,.35),transparent 70%);pointer-events:none}
+.how .wrap{position:relative;z-index:1}
+.how h2{color:#fff}
+.how-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:50px}
+.how-head p{color:#c9cae6;max-width:420px}
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.steps{list-style:none}
+.step{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:26px 0;border-top:1px solid var(--lineD);cursor:pointer;transition:.3s;opacity:.55}
+.step:last-child{border-bottom:1px solid var(--lineD)}
+.step.on{opacity:1}
+.step .n{font-family:var(--serif);font-style:italic;font-size:54px;line-height:1;color:#fff}
+.step.on .n{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.step h3{color:#fff;font-size:25px}
+.step p{color:#c9cae6;font-size:15px;margin-top:6px}
+.step .bar{height:2px;background:var(--lineD);margin-top:16px;overflow:hidden}
+.step .bar i{display:block;height:100%;width:0;background:var(--grad)}
+.step.on .bar i{animation:fill 5s linear forwards}
+@keyframes fill{to{width:100%}}
+.case{background:var(--paper);color:var(--text);border-radius:8px;padding:30px;box-shadow:0 50px 90px -30px #000;position:relative}
+.case::before{content:"";position:absolute;inset:12px -12px -12px 12px;border:1px solid var(--lineD);border-radius:8px;z-index:-1}
+.case-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.case-top b{font-family:var(--serif);font-size:22px;font-weight:500;color:var(--ink)}
+.case-top small{display:block;color:var(--muted);font-size:12.5px}
+.tag{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:3px;background:rgba(155,60,240,.1);color:var(--violet)}
+.case-body{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;margin-top:20px}
+.case h5{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.case p.s{font-size:14px;color:var(--text);margin-bottom:18px}
+.chk{list-style:none}
+.chk li{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;padding:8px 0;border-bottom:1px dashed var(--line)}
+.chk li i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:11px}
+.chk li.d i{background:var(--green);border-color:var(--green);color:#fff}
+.ins{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px;text-align:center}
+.ring{width:118px;height:118px;margin:4px auto 8px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:32px;font-weight:500;color:var(--ink)}
+.ins small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+.ins .dl{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-weight:700;font-size:12.5px;color:#fff;background:var(--ink);padding:8px 12px;border-radius:3px}
+.case .doc{position:absolute;right:-26px;top:-26px;background:#fff;border-radius:6px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 20px 40px -14px rgba(0,0,0,.6);font-weight:700;font-size:13px;animation:bob 6s ease-in-out infinite}
+.case .doc i{width:32px;height:32px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-style:normal}
+.case .doc i svg{width:16px}
+
+/* features */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.feat{padding:36px 32px 38px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);position:relative;transition:.35s;background:transparent}
+.feat:hover{background:#fff}
+.feat .no{position:absolute;right:28px;top:30px;font-family:var(--serif);font-style:italic;color:var(--muted);font-size:14px}
+.feat .fi{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;position:relative;margin-bottom:24px;color:var(--ink)}
+.feat .fi::before{content:"";position:absolute;inset:0;border-radius:50%;padding:1.5px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.feat .fi svg{width:25px;height:25px}
+.feat h3{font-size:24px;margin-bottom:10px}
+.feat p{color:var(--muted);font-size:15px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:46px}
+.sec-head h2{margin-top:16px;max-width:680px}
+.sec-head p{color:var(--muted);max-width:420px}
+
+/* experts */
+.team{background:var(--paper2)}
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.mem{position:relative}
+.mem .ph{aspect-ratio:3/4;border-radius:8px;overflow:hidden;position:relative;background:var(--ink2)}
+.mem .ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:filter .5s,transform .8s}
+.mem:hover .ph img{filter:none;transform:scale(1.05)}
+.mem .ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:.45s}
+.mem:hover .ph::after{transform:scaleX(1)}
+.mem .spec{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.94);color:var(--ink);font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:6px 10px;border-radius:3px}
+.mem h3{font-size:23px;margin-top:16px}
+.mem p{color:var(--muted);font-size:14px}
+.team-foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.team-foot p{color:var(--muted)}
+.team-foot p b{color:var(--ink)}
+
+/* paperwork */
+.pw-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.pw-img{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:5/4}
+.pw-img img{width:100%;height:100%;object-fit:cover}
+.pw-img .stamp{position:absolute;right:22px;top:22px;background:#fff;border-radius:6px;padding:14px 16px;box-shadow:0 20px 40px -14px rgba(14,16,51,.45);font-size:13px}
+.pw-img .stamp b{display:block;color:var(--ink);font-size:14.5px}
+.pw-img .stamp small{color:var(--green);font-weight:700}
+.pw h2{margin:16px 0 18px}
+.tpl{list-style:none;margin:28px 0 32px;border-top:1px solid var(--line)}
+.tpl a{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);transition:.3s}
+.tpl a:hover{padding-left:8px}
+.tpl .ti{flex:none;width:42px;height:50px;border:1px solid var(--line);border-radius:3px;background:#fff;position:relative}
+.tpl .ti::before{content:"";position:absolute;left:8px;right:8px;top:10px;height:2px;background:var(--line);box-shadow:0 6px 0 var(--line),0 12px 0 var(--line),0 18px 0 var(--line)}
+.tpl .ti::after{content:"";position:absolute;right:-1px;top:-1px;width:12px;height:12px;background:var(--grad)}
+.tpl b{display:block;color:var(--ink);font-size:15.5px}
+.tpl small{color:var(--muted);font-size:13px}
+.tpl .u{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+
+/* reviews */
+.rev{background:var(--ink);color:#fff;text-align:center;position:relative;overflow:hidden}
+.rev::before{content:"\201C";position:absolute;left:50%;top:-10px;transform:translateX(-50%);font-family:var(--serif);font-size:420px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.22;pointer-events:none}
+.rev .wrap{position:relative}
+.rev .tp{display:inline-flex;align-items:center;gap:12px;font-size:14px;color:#c9cae6}
+.tps{display:inline-flex;gap:2px}.tps i{width:20px;height:20px;background:#00b67a;display:grid;place-items:center}.tps svg{width:13px;color:#fff}
+.slides{position:relative;min-height:290px;margin-top:34px}
+.slide{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:.6s;pointer-events:none}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.slide blockquote{font-family:var(--serif);font-weight:400;font-size:clamp(24px,3vw,38px);line-height:1.32;max-width:940px;margin:0 auto;color:#fff}
+.slide .by{display:inline-flex;align-items:center;gap:14px;margin-top:30px;text-align:left}
+.slide .by img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.3)}
+.slide .by b{display:block}
+.slide .by small{color:#c9cae6;font-size:13px}
+.slide .by .c{margin-left:10px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:3px;border:1px solid var(--lineD);color:#fff}
+.dots{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.dots button{width:36px;height:3px;background:rgba(255,255,255,.22)}
+.dots button.on{background:var(--grad)}
+
+/* business */
+.biz{display:grid;grid-template-columns:1.1fr .9fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.biz .t{padding:52px}
+.biz h2{margin:16px 0 16px;font-size:clamp(30px,3.4vw,44px)}
+.biz p{color:var(--muted);margin-bottom:26px;max-width:480px}
+.biz .r{position:relative;background:var(--ink);color:#fff;padding:52px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:center;overflow:hidden}
+.biz .r::before{content:"";position:absolute;inset:0;background:var(--grad);opacity:.22}
+.biz .r div{position:relative;border:1px solid var(--lineD);border-radius:6px;padding:18px;background:rgba(255,255,255,.05)}
+.biz .r b{display:block;font-family:var(--serif);font-weight:500;font-size:19px}
+.biz .r small{color:#d3d4ee;font-size:13px}
+
+/* faq */
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px}
+.faq-grid h2{margin:16px 0 18px}
+.help{margin-top:30px;display:flex;gap:16px;align-items:center;padding:20px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.help .hs{display:flex}.help .hs img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2.5px solid #fff;margin-left:-12px}.help .hs img:first-child{margin-left:0}
+.help b{display:block;color:var(--ink)}
+.help small{color:var(--muted);font-size:13px}
+.help a{margin-left:auto}
+.qa{border-bottom:1px solid var(--line)}
+.qa:first-child{border-top:1px solid var(--line)}
+.qa button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;text-align:left;font-family:var(--serif);font-size:21px;font-weight:500;color:var(--ink)}
+.qa button i{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-family:var(--sans);font-size:19px;transition:.3s}
+.qa.open button i{background:var(--ink);color:#fff;border-color:var(--ink);transform:rotate(45deg)}
+.qa .a{max-height:0;overflow:hidden;transition:max-height .35s}
+.qa .a p{color:var(--muted);padding:0 56px 24px 0}
+
+/* final */
+.final{position:relative;overflow:hidden;color:#fff;text-align:center;background:var(--ink)}
+.final .bg{position:absolute;inset:0;background:url(https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=1800&h=900&q=60) center 30%/cover;filter:grayscale(1);opacity:.28}
+.final::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,16,51,.65),rgba(14,16,51,.95));z-index:1}
+.final::after{content:"";position:absolute;left:50%;bottom:-300px;width:900px;height:500px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(230,40,123,.45),rgba(155,60,240,.25) 50%,transparent);z-index:1}
+.final .wrap{position:relative;z-index:2;padding:40px 0}
+.final h2{color:#fff;font-size:clamp(38px,5.2vw,72px);max-width:900px;margin:20px auto 18px;font-weight:400}
+.final p{color:#d3d4ee;font-size:18px;max-width:560px;margin:0 auto 32px}
+.final .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* trust + footer */
+.trust{background:#090a26;color:#fff;border-bottom:1px solid var(--lineD)}
+.trust .wrap{display:grid;grid-template-columns:repeat(5,1fr)}
+.trust div{display:flex;align-items:center;justify-content:center;gap:10px;padding:24px 10px;font-weight:700;font-size:13.5px;white-space:nowrap;border-right:1px solid var(--lineD)}
+.trust div:last-child{border-right:0}
+.trust svg{width:22px;height:22px;flex:none}
+.trust .st{color:#ffc93c;letter-spacing:1px}
+footer{background:#090a26;color:#c9cae6;padding:var(--pad) 0 30px}
+.foot{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:30px}
+footer .logo{color:#fff}
+.foot p{font-size:14px;margin:16px 0 20px;max-width:300px}
+.foot h5{font-family:var(--serif);font-weight:500;font-size:17px;color:#fff;margin-bottom:14px}
+.foot ul{list-style:none}
+.foot li{margin-bottom:9px;font-size:14px}
+.foot li a:hover{color:#fff}
+.news{display:flex;border-bottom:1px solid rgba(255,255,255,.3);max-width:320px}
+.news input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:14px var(--sans);padding:10px 0}
+.news button{font-weight:700;color:#fff;font-size:14px}
+.legal{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:50px;padding-top:24px;border-top:1px solid var(--lineD);font-size:12.5px;color:#8f91b3}
+.legal p{max-width:760px}
+
+.fab{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;font-weight:700;font-size:14px;padding:8px 18px 8px 8px;border-radius:999px;box-shadow:0 20px 40px -12px rgba(14,16,51,.6)}
+.fab i{width:38px;height:38px;border-radius:50%;background:var(--grad);display:grid;place-items:center}
+.fab svg{width:19px;color:#fff}
+
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+
+/* responsive */
+@media(max-width:1180px){.menu>li>a{padding:10px 10px;font-size:14px}.nav{gap:18px}.util .r .hm{display:none}}
+@media(max-width:1060px){
+  .menu,.nav-r .hm{display:none}
+  .burger{display:grid}
+  .nav-r{margin-left:auto}
+  .menu.open{display:flex;position:absolute;top:80px;left:0;right:0;flex-direction:column;background:var(--paper);padding:14px 4vw 20px;border-bottom:1px solid var(--line)}
+  .menu.open .dd{display:none}
+  .hero-grid,.pa-grid,.exp-grid,.how-grid,.pw-grid,.faq-grid,.biz{grid-template-columns:1fr}
+  .hero-vis{max-width:520px;margin:10px auto 0;width:100%}
+  .outs{grid-template-columns:1fr 1fr}.out:nth-child(2){border-right:0}.out:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .stats .wrap{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--lineD)}
+  .pa-side{position:static}.pa-prev{display:none}
+  .pa-list .th{display:block;width:54px;height:54px;border-radius:6px;object-fit:cover}
+  .pa-list a{grid-template-columns:54px 1fr auto}.pa-list .n{display:none}
+  .exp-img{max-width:560px;margin-right:40px}
+  .feat-grid{grid-template-columns:1fr 1fr}
+  .team-grid{grid-template-columns:1fr 1fr}
+  .trust .wrap{grid-template-columns:repeat(2,1fr)}.trust div{justify-content:flex-start;border-right:0}
+  .foot{grid-template-columns:1fr 1fr}
+  .case .doc{right:10px}
+}
+@media(max-width:620px){
+  :root{--pad:56px}
+  .util .r{display:none}.util .tl{font-size:13px}
+  .nav-r .btn{display:none}
+  .hero{padding-top:36px}
+  .ask{padding:20px}
+  .ask-actions .btn{margin-left:0;width:100%;justify-content:center}
+  .chip{flex:1;justify-content:center}
+  .seal{left:-8px;top:40px;width:104px;height:104px}.seal .core{width:40px;height:40px}
+  .fc1{right:-6px}.fc2{left:-6px;bottom:70px}
+  .cap{display:none}
+  .arch-frame{inset:-10px -6px 40px 10px}
+  .outs,.stats .wrap,.feat-grid{grid-template-columns:1fr}
+  .out{border-right:0;border-bottom:1px solid var(--line)}
+  .stat{border-right:0;border-bottom:1px solid var(--lineD)}
+  .pa-list p{display:none}.pa-list .ar{width:38px;height:38px}
+  .exp-list{grid-template-columns:1fr}
+  .exp-img{margin-right:24px}.exp-img .small{right:-24px;bottom:-24px}
+  .step{grid-template-columns:64px 1fr}.step .n{font-size:42px}
+  .case{padding:20px}.case-body{grid-template-columns:1fr}.case .doc{display:none}
+  .team-grid{gap:14px}.mem h3{font-size:19px}.mem p{font-size:13px}
+  .tpl .u{display:none}
+  .slides{min-height:420px}.slide .by .c{display:none}
+  .biz .t,.biz .r{padding:30px}.biz .r{grid-template-columns:1fr}
+  .help{flex-wrap:wrap}.help a{margin-left:0}
+  .qa button{font-size:18px}
+  .trust .wrap,.foot{grid-template-columns:1fr}
+  .fab{padding:8px}.fab span{display:none}
+}
+/* fold-fit */
+@media(min-width:1001px){
+  .hero{padding:clamp(18px,3.4vh,56px) 0 clamp(28px,4.6vh,64px)}
+  .hero-grid{grid-template-columns:1.25fr .75fr;gap:56px;align-items:center}
+  .hero h1{font-size:clamp(38px,min(4.2vw,6.6vh),64px);margin:clamp(12px,2vh,22px) 0 clamp(10px,1.8vh,18px)}
+  .hero .lead{font-size:clamp(15.5px,2.1vh,18.5px);max-width:640px}
+  .ticks{margin-top:clamp(12px,2vh,22px)}
+  .ask{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center;margin-top:clamp(16px,2.8vh,32px);padding:clamp(16px,2.4vh,24px)}
+  .ask .sub{display:none}
+  .ask-head h3{font-size:22px;white-space:nowrap}
+  .ask-bot{width:46px;height:46px}.ask-bot svg{width:36px;height:36px}
+  .tabs{margin:0;border-bottom:0;justify-content:flex-end}
+  .tabs button{padding:8px 10px;font-size:13px}
+  .field{grid-column:1/-1;margin-top:clamp(10px,1.6vh,14px)}
+  .field textarea{min-height:clamp(56px,8vh,96px);padding-bottom:26px}
+  .ask-actions,.privacy{grid-column:1/-1}
+  .hero-vis{padding-top:0}
+  .arch{aspect-ratio:auto;height:clamp(420px,calc(100vh - 236px),680px)}
+}
+@media(min-width:1001px) and (max-height:860px){.privacy{display:none}.ask-head small{display:none}}
+@media(min-width:1001px) and (max-height:940px){.ask-actions{margin-top:10px}.chip,.ask-actions .btn{padding-top:10px;padding-bottom:10px}.hero .lead{max-width:none}}
+@media(min-width:1001px) and (max-height:740px){.hero{padding-bottom:22px}.hero .kicker{display:none}}
+@media(min-width:1001px) and (max-width:1060px){
+  .hero-grid{gap:28px}
+  .hero-vis{max-width:none;margin:0}
+  .hero h1{font-size:clamp(34px,3.9vw,42px)}
+  .seal{left:-30px;width:110px;height:110px}.fc1{right:-10px}.fc2{left:-20px}
+}
+@media(min-width:1001px) and (max-width:1180px){
+  .tabs{grid-column:1/-1;justify-content:flex-start;margin-top:6px}
+  .ask-head small,.privacy,.hero .kicker{display:none}
+  .ticks{gap:8px 14px}.ticks li{font-size:12.5px}.ticks svg{width:16px;height:16px}
+  .ask-actions{flex-wrap:nowrap}.chip{padding:10px 11px;font-size:12.5px}.ask-actions .btn{padding:12px 16px;font-size:14px}
+  .hero .lead{font-size:15px}
+  .hero{padding-bottom:18px}
+  .arch{height:clamp(400px,calc(100vh - 230px),600px)}
+}
+@media(min-width:1001px) and (max-width:1240px){.hero h1{font-size:clamp(32px,min(3.6vw,5.6vh),46px)}.field textarea{min-height:clamp(50px,6.4vh,80px)}}
+@media(min-width:1001px) and (max-width:1240px) and (max-height:800px){.ticks{display:none}.hero .lead{font-size:14.5px}}
+/* /fold-fit */
+</style>
+</head>
+<body>
+
+<div class="demo-bar"><b>Design prototype</b> · Home page, Design 5 “Counsel”. All names, figures, reviews and outcomes are example content.</div>
+
+<div class="util">
+  <div class="wrap">
+    <span class="tl"><b>Free Advice. Clear Options.</b> Your Next Step.</span>
+    <div class="r">
+      <span class="hm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Guidance available 24/7</span>
+      <span class="hm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/></svg>Insured advice</span>
+      <span class="tp"><svg viewBox="0 0 24 24"><path fill="#00b67a" d="m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.6 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z"/></svg>Trustpilot 4.8/5</span>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo" aria-label="Flipity home">
+      <svg width="38" height="38" viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6287b"/><stop offset=".5" stop-color="#9b3cf0"/><stop offset="1" stop-color="#3d6bff"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg)"/><path d="M13 30V12.5c0-1 .8-1.8 1.8-1.8H28v5.2H19v3.5h7.5v5H19V30z" fill="#fff"/></svg>
+      Flipity<sup>®</sup>
+    </a>
+    <ul class="menu" id="menu">
+      <li><a href="#areas">Get Advice <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></a>
+        <div class="dd">
+          <a href="#">Employment<small>Dismissal, pay</small></a>
+          <a href="#">Housing &amp; Tenancy<small>Eviction, deposits</small></a>
+          <a href="#">Family &amp; Relationships<small>Divorce, children</small></a>
+          <a href="#">Money &amp; Debt<small>Bailiffs, CCJs</small></a>
+          <a href="#">Consumer Rights<small>Refunds, scams</small></a>
+          <a href="#">Criminal Matters<small>Charges, court</small></a>
+          <a href="#">Letters &amp; Notices<small>Court, council, HMRC</small></a>
+          <a href="#">More Legal Issues<small>Immigration, claims</small></a>
+        </div>
+      </li>
+      <li><a href="#paperwork">Templates &amp; Forms</a></li>
+      <li><a href="#how">Your Cases</a></li>
+      <li><a href="#faq">Resources <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></a></li>
+      <li><a href="#business">For Businesses</a></li>
+    </ul>
+    <div class="nav-r">
+      <a href="#" class="signin hm">Sign In</a>
+      <a href="#ask" class="btn btn-ink">Create Free Account</a>
+      <button class="burger" aria-label="Menu" onclick="document.getElementById('menu').classList.toggle('open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="ask">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">Expert-led legal guidance</span>
+      <h1>Got a legal problem, received a letter or <em>need help with a case?</em></h1>
+      <p class="lead">Get clear, easy-to-understand legal guidance for any issue, from disputes, debt and housing to criminal matters, official letters and court action.</p>
+      <ul class="ticks">
+        <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="url(#lg)" stroke-width="2"/><path d="m7.5 12 3 3 6-6" stroke="#0e1033" stroke-width="2.2" stroke-linecap="round"/></svg>Expert-led advice</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="url(#lg)" stroke-width="2"/><path d="m7.5 12 3 3 6-6" stroke="#0e1033" stroke-width="2.2" stroke-linecap="round"/></svg>AI RAG supported</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="url(#lg)" stroke-width="2"/><path d="m7.5 12 3 3 6-6" stroke="#0e1033" stroke-width="2.2" stroke-linecap="round"/></svg>Insured guidance</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="url(#lg)" stroke-width="2"/><path d="m7.5 12 3 3 6-6" stroke="#0e1033" stroke-width="2.2" stroke-linecap="round"/></svg>Private &amp; secure</li>
+      </ul>
+
+      <div class="ask rv">
+        <div class="ask-head">
+          <div class="ask-bot">
+            <svg viewBox="0 0 260 240" aria-label="Flipity AI assistant"><defs><linearGradient id="bw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dcdcf5"/></linearGradient><linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b072ff"/><stop offset="1" stop-color="#9b3cf0"/></linearGradient></defs><path d="M44 108a86 86 0 0 1 172 0" fill="none" stroke="url(#ph)" stroke-width="12" stroke-linecap="round"/><rect x="44" y="36" width="172" height="144" rx="66" fill="url(#bw)"/><rect x="62" y="62" width="136" height="92" rx="44" fill="#0e1033"/><path d="M90 114q14-20 28 0M142 114q14-20 28 0" stroke="#5ef3ff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M118 132q12 9 24 0" stroke="#5ef3ff" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="26" y="82" width="32" height="56" rx="16" fill="url(#ph)"/><rect x="202" y="82" width="32" height="56" rx="16" fill="url(#ph)"/></svg>
+          </div>
+          <div><h3>Ask Flipity AI</h3><small>Online now · usually replies in seconds</small></div>
+        </div>
+        <p class="sub">Tell us what happened, upload a letter or ask a question. Our <b>expert-led legal guidance</b> is supported by an AI RAG system to explain your options, provide the right paperwork and guide your next step.</p>
+        <div class="tabs" id="tabs">
+          <button class="on" data-p="e.g. I’ve received a court letter, I’m facing a criminal charge, my landlord wants me to leave, or I need help with a legal dispute…">Anything</button>
+          <button data-p="e.g. My landlord has given me a Section 21 notice and I have two weeks to leave. What are my rights?">Housing</button>
+          <button data-p="e.g. I was dismissed without warning after 3 years. Can I claim unfair dismissal?">Employment</button>
+          <button data-p="e.g. I’ve received a letter from a debt collector about a debt I don’t recognise…">Debt</button>
+          <button data-p="e.g. I’ve been charged with an offence and have a court date next month. What happens now?">Criminal</button>
+          <button data-p="e.g. We’re separating and can’t agree on arrangements for our children…">Family</button>
+        </div>
+        <div class="field">
+          <textarea id="q" maxlength="2000" placeholder="e.g. I’ve received a court letter, I’m facing a criminal charge, my landlord wants me to leave, or I need help with a legal dispute…"></textarea>
+          <button class="mic" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+          <span class="count" id="count">0 / 2,000</span>
+        </div>
+        <div class="ask-actions">
+          <button class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.3 3.3 0 0 1 4.7 4.7L10.2 17a1.7 1.7 0 0 1-2.4-2.4L15.5 7"/></svg>Upload a letter</button>
+          <button class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take a photo</button>
+          <a href="#" class="btn btn-grad">Get My Legal Advice <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
+        <div class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Free to ask. Encrypted and confidential. No card needed.</div>
+      </div>
+    </div>
+
+    <div class="hero-vis">
+      <div class="arch-frame"></div>
+      <div class="arch">
+        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&h=1200&q=75" alt="Legal expert in a grey blazer">
+        <div class="cap"><div><b>Expert-written guidance</b><span>Reviewed by qualified solicitors</span></div></div>
+      </div>
+      <div class="seal">
+        <svg class="txt" viewBox="0 0 132 132"><defs><path id="cp" d="M66 66m-50 0a50 50 0 1 1 100 0a50 50 0 1 1-100 0"/></defs><text fill="#fff" font-family="Manrope" font-weight="700" font-size="10.5" letter-spacing="3.2"><textPath href="#cp">EXPERT-LED · AI SUPPORTED · INSURED ·</textPath></text></svg>
+        <svg class="core" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="url(#lg)"/><path d="M13 30V12.5c0-1 .8-1.8 1.8-1.8H28v5.2H19v3.5h7.5v5H19V30z" fill="#fff"/></svg>
+      </div>
+      <div class="fcard fc1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></i><div><b>Insured advice</b><small>Professionally covered</small></div></div>
+      <div class="fcard fc2"><div class="avs"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=80&h=80&q=70" alt=""><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&h=80&q=70" alt=""><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&h=80&q=70" alt=""></div><div><span class="st">★★★★★</span><b>Trusted by thousands</b></div></div>
+    </div>
+  </div>
+
+</section>
+
+<section class="outs-sec" style="padding:0">
+  <div class="wrap outs">
+    <a href="#" class="out rv"><span class="rn">i.</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><h3>Understand your situation</h3><p>A plain-English explanation of where you stand.</p></a>
+    <a href="#" class="out rv"><span class="rn">ii.</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg><h3>Explore your legal options</h3><p>Every route, with the pros and cons of each.</p></a>
+    <a href="#" class="out rv"><span class="rn">iii.</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg><h3>Get the right paperwork</h3><p>Letters, forms and templates, ready to use.</p></a>
+    <a href="#" class="out rv"><span class="rn">iv.</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V14M9 20V10M14 20v-8M19 20V5"/></svg><h3>See your likely next steps</h3><p>With outcome insights from similar cases.</p></a>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap">
+    <div class="stat"><b>4.8</b><span>Trustpilot rating<br>from real users</span></div>
+    <div class="stat"><b>40+</b><span>Solicitors &amp; barristers<br>on our expert panel</span></div>
+    <div class="stat"><b>24/7</b><span>Guidance whenever<br>you need it</span></div>
+    <div class="stat"><b>£0</b><span>To ask your question<br>and get started</span></div>
+  </div>
+</section>
+
+<section id="areas">
+  <div class="wrap pa-grid">
+    <div class="pa-side rv">
+      <span class="kicker">Areas of advice</span>
+      <h2>Whatever you’re facing, <em>start here.</em></h2>
+      <p class="lead">Pick an area to see common problems, your rights and the paperwork you might need. Not sure? Just describe it to Flipity AI.</p>
+      <div class="pa-prev" id="prev">
+        <img class="on" src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=900&h=680&q=70" alt="Employment">
+        <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=900&h=680&q=70" alt="Housing" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=900&h=680&q=70" alt="Family" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&h=680&q=70" alt="Money and debt" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&h=680&q=70" alt="Consumer rights" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=900&h=680&q=70" alt="Criminal matters" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&h=680&q=70" alt="Letters and notices" loading="lazy">
+        <img src="https://images.unsplash.com/photo-1436450412740-6b988f486c6b?auto=format&fit=crop&w=900&h=680&q=70" alt="More legal issues" loading="lazy">
+        <span class="lbl" id="lbl">Employment</span>
+      </div>
+    </div>
+    <ul class="pa-list" id="pa">
+      <li><a href="#" class="on"><span class="n">01</span><img class="th" src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=120&h=120&q=60" alt="" loading="lazy"><div><h3>Employment</h3><p>Dismissal, unpaid wages, discrimination, contracts</p></div><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></li>
+      <li><a href="#"><span class="n">02</span><img class="th" src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=120&h=120&q=60" alt="" loading="lazy"><div><h3>Housing &amp; Tenancy</h3><p>Eviction notices, deposits, repairs, landlord disputes</p></div><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></li>
+      <li><a href="#"><span class="n">03</span><img class="th" src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=120&h=120&q=60" alt="" loading="lazy"><div><h3>Family &amp; Relationships</h3><p>Divorce, child arrangements, separation, wills</p></div><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></li>
+      <li><a href="#"><span class="n">04</span><img class="th" src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=120&h=120&q=60" alt="" loading="lazy"><div><h3>Money &amp; Debt</h3><p>Bailiffs, CCJs, creditor letters, payment plans</p></div><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></li>
+      <li><a href="#"><span class="n">05</span><img class="th" src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=120&h=120&q=60" alt="" loading="lazy"><div><h3>Consumer Rights</h3><p>Refunds, faulty goods, scams, cancelled services</p></div><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></li>
+      <li><a href="#"><span class="n">06</span><img class="th" src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=120&h=120&q=60" alt="" loading="lazy"><div><h3>Criminal Matters</h3><p>Charges, police interviews, court dates, motoring</p></div><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></li>
+      <li><a href="#"><span class="n">07</span><img class="th" src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=120&h=120&q=60" alt="" loading="lazy"><div><h3>Letters &amp; Official Notices</h3><p>Court letters, council, HMRC, fines and summons</p></div><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></li>
+      <li><a href="#"><span class="n">08</span><img class="th" src="https://images.unsplash.com/photo-1436450412740-6b988f486c6b?auto=format&fit=crop&w=120&h=120&q=60" alt="" loading="lazy"><div><h3>More Legal Issues</h3><p>Immigration, neighbours, travel, small claims and more</p></div><span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="exp">
+  <div class="wrap exp-grid">
+    <div class="exp-img rv">
+      <div class="main"><img src="https://images.unsplash.com/photo-1589994965851-a8f479c573a9?auto=format&fit=crop&w=900&h=1125&q=70" alt="Scales of justice statue" loading="lazy"></div>
+      <div class="small"><img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=500&h=500&q=70" alt="Adviser talking with a client" loading="lazy"></div>
+      <div class="yr"><b>100%</b><span>of guidance written or reviewed by qualified legal experts</span></div>
+    </div>
+    <div class="rv">
+      <span class="kicker">Why Flipity</span>
+      <h2>Real legal expertise, <em>made simple.</em></h2>
+      <p class="lead">The knowledge of a law firm, explained in plain English and available the moment you need it. No jargon, no waiting rooms, no surprise bills.</p>
+      <blockquote class="quote">“Most people don’t need a courtroom. They need someone to explain the letter in front of them and tell them, calmly, what to do next.”
+        <div class="qby"><img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=100&h=100&q=70" alt="" loading="lazy"><div><b>Eleanor Hart</b><small>Head of Legal Guidance, Flipity</small></div></div>
+      </blockquote>
+      <ul class="exp-list">
+        <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="url(#lg)" stroke-width="2"/><path d="m7.5 12 3 3 6-6" stroke="#0e1033" stroke-width="2.2" stroke-linecap="round"/></svg>Sources shown for every answer</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="url(#lg)" stroke-width="2"/><path d="m7.5 12 3 3 6-6" stroke="#0e1033" stroke-width="2.2" stroke-linecap="round"/></svg>Covers any legal case</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="url(#lg)" stroke-width="2"/><path d="m7.5 12 3 3 6-6" stroke="#0e1033" stroke-width="2.2" stroke-linecap="round"/></svg>Insured for peace of mind</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="url(#lg)" stroke-width="2"/><path d="m7.5 12 3 3 6-6" stroke="#0e1033" stroke-width="2.2" stroke-linecap="round"/></svg>A solicitor when you need one</li>
+      </ul>
+      <a href="#team" class="link">Meet our experts <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="bg"></div>
+  <div class="wrap">
+    <div class="how-head rv">
+      <div><span class="kicker l">How Flipity works</span><h2 style="margin-top:16px">From “what do I do?” to <em>a clear plan.</em></h2></div>
+      <p>Three simple steps. Most people have their options and paperwork in under ten minutes.</p>
+    </div>
+    <div class="how-grid">
+      <ul class="steps" id="steps">
+        <li class="step on"><span class="n">01</span><div><h3>Tell us what’s happened</h3><p>Describe your legal issue, ask a question or upload a letter or court document.</p><div class="bar"><i></i></div></div></li>
+        <li class="step"><span class="n">02</span><div><h3>Get expert-led, AI-powered advice</h3><p>Receive clear legal guidance created by leading experts and supported by our AI RAG system.</p><div class="bar"><i></i></div></div></li>
+        <li class="step"><span class="n">03</span><div><h3>Take action</h3><p>Get the right paperwork, understand your next steps and move your case forward with confidence.</p><div class="bar"><i></i></div></div></li>
+      </ul>
+      <div class="case rv">
+        <div class="doc"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg></i>Response letter ready</div>
+        <div class="case-top"><div><small>Case #FL-20481</small><b>Your Legal Case</b></div><span class="tag">Criminal matter</span></div>
+        <div class="case-body">
+          <div>
+            <h5>Case summary</h5>
+            <p class="s">You’re facing a criminal charge and want to understand your options, rights and next steps.</p>
+            <h5>Recommended next steps</h5>
+            <ul class="chk">
+              <li class="d"><i>✓</i>Understand the charge and your rights</li>
+              <li class="d"><i>✓</i>Prepare a response (with template)</li>
+              <li><i></i>Gather key evidence and documents</li>
+              <li><i></i>Get ready for your court date</li>
+            </ul>
+          </div>
+          <div class="ins">
+            <h5>Outcome insight</h5>
+            <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e9e5f2" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" style="transition:stroke-dashoffset 1.6s ease"/></svg><b><span id="pct">0</span>%</b></div>
+            <small>Likely to achieve a favourable outcome*</small>
+            <span class="dl">⤓ Download plan</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="kicker">What you get</span><h2>Everything you need, <em>in one secure place.</em></h2></div>
+      <p>Guidance you can trust, documents you can use and people you can talk to, all from your free Flipity account.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat rv"><span class="no">01</span><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M15 14c3.3 0 6 2.2 6 5"/></svg></div><h3>Advice from leading experts</h3><p>Every answer is built on guidance written and reviewed by qualified legal professionals.</p></div>
+      <div class="feat rv"><span class="no">02</span><div class="fi"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2c.8 5 3 7.2 8 8-5 .8-7.2 3-8 8-.8-5-3-7.2-8-8 5-.8 7.2-3 8-8z"/><path d="M19 14c.4 2.6 1.4 3.6 4 4-2.6.4-3.6 1.4-4 4-.4-2.6-1.4-3.6-4-4 2.6-.4 3.6-1.4 4-4z" opacity=".55"/></svg></div><h3>AI RAG supported guidance</h3><p>Answers drawn only from trusted, up-to-date legal sources, with every source shown.</p></div>
+      <div class="feat rv"><span class="no">03</span><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Insured legal advice</h3><p>Your advice is professionally insured for extra peace of mind when you act on it.</p></div>
+      <div class="feat rv"><span class="no">04</span><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></div><h3>Letters, forms &amp; templates</h3><p>The right documents, pre-filled from your case and ready to send.</p></div>
+      <div class="feat rv"><span class="no">05</span><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h3>Track your case</h3><p>Stay in control from first advice to resolution, with reminders for every deadline.</p></div>
+      <div class="feat rv"><span class="no">06</span><div class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg></div><h3>Human support when needed</h3><p>Chat with our team, or get matched with a solicitor for your case.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="team" id="team">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><span class="kicker">Our expert panel</span><h2>The people <em>behind the advice.</em></h2></div>
+      <p>Solicitors and barristers who write, review and stand behind every piece of Flipity guidance.</p>
+    </div>
+    <div class="team-grid">
+      <div class="mem rv"><div class="ph"><span class="spec">Criminal</span><img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&h=800&q=70" alt="James Okafor" loading="lazy"></div><h3>James Okafor</h3><p>Barrister · 14 years’ practice</p></div>
+      <div class="mem rv"><div class="ph"><span class="spec">Housing</span><img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=600&h=800&q=70" alt="Maria Santos" loading="lazy"></div><h3>Maria Santos</h3><p>Solicitor · Tenancy &amp; property</p></div>
+      <div class="mem rv"><div class="ph"><span class="spec">Employment</span><img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&h=800&q=70" alt="Richard Lowe" loading="lazy"></div><h3>Richard Lowe</h3><p>Solicitor · Workplace disputes</p></div>
+      <div class="mem rv"><div class="ph"><span class="spec">Family</span><img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&h=800&q=70" alt="Eleanor Hart" loading="lazy"></div><h3>Eleanor Hart</h3><p>Head of Legal Guidance</p></div>
+    </div>
+    <div class="team-foot rv"><p><b>40+ solicitors &amp; barristers</b> across every major area of UK law.</p><a href="#" class="link">See the full panel <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+  </div>
+</section>
+
+<section id="paperwork">
+  <div class="wrap pw-grid">
+    <div class="pw-img rv">
+      <img src="https://images.unsplash.com/photo-1521791055366-0d553872125f?auto=format&fit=crop&w=1000&h=800&q=70" alt="Signing a legal letter" loading="lazy">
+      <div class="stamp"><b>Prove-it letter</b><small>✓ Pre-filled from your case</small></div>
+    </div>
+    <div class="pw rv">
+      <span class="kicker">Templates &amp; forms</span>
+      <h2>The right paperwork, <em>ready in minutes.</em></h2>
+      <p class="lead">Letters and forms drafted by our experts, filled in from your case details and ready to send.</p>
+      <ul class="tpl">
+        <li><a href="#"><span class="ti"></span><div><b>Response to eviction notice</b><small>Housing · challenge a Section 21 or 8 notice</small></div><span class="u">12k uses</span></a></li>
+        <li><a href="#"><span class="ti"></span><div><b>Prove-it letter to a creditor</b><small>Debt · ask a collector to prove the debt</small></div><span class="u">9k uses</span></a></li>
+        <li><a href="#"><span class="ti"></span><div><b>Formal grievance letter</b><small>Employment · raise a complaint the right way</small></div><span class="u">7k uses</span></a></li>
+        <li><a href="#"><span class="ti"></span><div><b>Refund request for faulty goods</b><small>Consumer · use your Consumer Rights Act protections</small></div><span class="u">15k uses</span></a></li>
+      </ul>
+      <a href="#" class="btn btn-ink">Browse all templates <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="rev">
+  <div class="wrap">
+    <span class="kicker l">Real stories</span>
+    <div style="margin-top:18px"><span class="tp"><span class="tps"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.6 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z"/></svg></i><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.6 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z"/></svg></i><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.6 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z"/></svg></i><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.6 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z"/></svg></i><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.6 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z"/></svg></i></span>Rated Excellent · 4.8 out of 5 on Trustpilot</span></div>
+    <div class="slides" id="slides">
+      <div class="slide on"><blockquote>“My landlord gave me two weeks to leave. Flipity showed me the notice wasn’t valid and gave me the exact letter to send. I’m still in my home.”</blockquote><div class="by"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=120&h=120&q=70" alt=""><div><b>Sarah R.</b><small>Manchester</small></div><span class="c">Housing</span></div></div>
+      <div class="slide"><blockquote>“I was terrified opening a court letter about a debt. In ten minutes I understood what it meant and what to do next. Calm, clear and free.”</blockquote><div class="by"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=70" alt="" loading="lazy"><div><b>Marcus K.</b><small>Birmingham</small></div><span class="c">Money &amp; Debt</span></div></div>
+      <div class="slide"><blockquote>“The grievance template and step-by-step plan gave me the confidence to stand up for myself at work. The human support team was brilliant too.”</blockquote><div class="by"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&h=120&q=70" alt="" loading="lazy"><div><b>Aisha P.</b><small>London</small></div><span class="c">Employment</span></div></div>
+    </div>
+    <div class="dots" id="dots"><button class="on" aria-label="Review 1"></button><button aria-label="Review 2"></button><button aria-label="Review 3"></button></div>
+  </div>
+</section>
+
+<section id="business">
+  <div class="wrap">
+    <div class="biz rv">
+      <div class="t">
+        <span class="kicker">For businesses</span>
+        <h2>Give your people legal support <em>they’ll actually use.</em></h2>
+        <p>Offer Flipity as an employee benefit, or bring expert-led legal guidance into your platform with our partner API.</p>
+        <a href="#" class="btn btn-ink">Talk to our team <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <div class="r">
+        <div><b>Employee benefit</b><small>Confidential help for your team</small></div>
+        <div><b>Partner API</b><small>Embed Flipity AI in your app</small></div>
+        <div><b>White-label portal</b><small>Your brand, our expertise</small></div>
+        <div><b>Usage insights</b><small>Anonymised reporting</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap faq-grid">
+    <div class="rv">
+      <span class="kicker">FAQs</span>
+      <h2>Questions? <em>We’ve got answers.</em></h2>
+      <p class="lead">Can’t find what you’re looking for? Our friendly team is here 7 days a week.</p>
+      <div class="help"><div class="hs"><img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=100&h=100&q=70" alt="" loading="lazy"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100&q=70" alt="" loading="lazy"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&h=100&q=70" alt="" loading="lazy"></div><div><b>Still unsure?</b><small>Talk to a real person</small></div><a href="#" class="btn btn-ink">Chat with us</a></div>
+    </div>
+    <div id="faqs" class="rv">
+      <div class="qa open"><button>Is Flipity’s advice really free? <i>+</i></button><div class="a"><p>Yes. Asking Flipity AI and getting your initial guidance is free. Some premium templates and one-to-one solicitor support are optional paid extras, and we’ll always tell you the price first.</p></div></div>
+      <div class="qa"><button>Who writes the legal guidance? <i>+</i></button><div class="a"><p>Our guidance is written and reviewed by a panel of qualified legal experts. Our AI RAG system then finds the most relevant expert-approved content for your situation, and shows its sources.</p></div></div>
+      <div class="qa"><button>Can you help with criminal matters? <i>+</i></button><div class="a"><p>Yes. We help you understand a charge, your rights, what happens at court and your options, and can connect you with a criminal defence solicitor if you need representation.</p></div></div>
+      <div class="qa"><button>Is my information private and secure? <i>+</i></button><div class="a"><p>Everything you share is encrypted and kept confidential. We never sell your data and you can delete your case at any time.</p></div></div>
+      <div class="qa"><button>What does “insured guidance” mean? <i>+</i></button><div class="a"><p>Our advice is covered by professional indemnity insurance, giving you extra peace of mind when acting on it.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="bg"></div>
+  <div class="wrap rv">
+    <span class="kicker l">Your next step</span>
+    <h2>Don’t face it alone. <em>Get clear advice today.</em></h2>
+    <p>Free advice. Clear options. Your next step, in minutes.</p>
+    <div class="row"><a href="#ask" class="btn btn-grad">Get My Legal Advice <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a href="#" class="btn btn-lineW">Create Free Account</a></div>
+  </div>
+</section>
+
+<div class="trust">
+  <div class="wrap">
+    <div><span class="st">★★★★★</span>Trusted by thousands</div>
+    <div><svg viewBox="0 0 24 24"><path fill="#00b67a" d="m12 2 2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.6 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z"/></svg>Trustpilot 4.8/5</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="#7fa0ff" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your data is secure</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="#3ccf96" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/></svg>Insured advice</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="#f05a9b" stroke-width="2"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8"/></svg>Any legal case, incl. criminal</div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a href="#" class="logo"><svg width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="url(#lg)"/><path d="M13 30V12.5c0-1 .8-1.8 1.8-1.8H28v5.2H19v3.5h7.5v5H19V30z" fill="#fff"/></svg>Flipity<sup>®</sup></a>
+        <p>Free advice. Clear options. Your next step. Expert-led legal guidance for everyday people.</p>
+        <form class="news" onsubmit="event.preventDefault();this.querySelector('button').textContent='Subscribed ✓'"><input type="email" placeholder="Your email for legal updates" required><button>Subscribe →</button></form>
+      </div>
+      <div><h5>Get Advice</h5><ul><li><a href="#">Employment</a></li><li><a href="#">Housing &amp; Tenancy</a></li><li><a href="#">Family</a></li><li><a href="#">Money &amp; Debt</a></li><li><a href="#">Criminal Matters</a></li></ul></div>
+      <div><h5>Tools</h5><ul><li><a href="#">Ask Flipity AI</a></li><li><a href="#">Templates &amp; Forms</a></li><li><a href="#">Your Cases</a></li><li><a href="#">Letter Checker</a></li></ul></div>
+      <div><h5>Company</h5><ul><li><a href="#">About us</a></li><li><a href="#">Our experts</a></li><li><a href="#">For Businesses</a></li><li><a href="#">Careers</a></li></ul></div>
+      <div><h5>Help</h5><ul><li><a href="#">Help centre</a></li><li><a href="#">Contact</a></li><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li></ul></div>
+    </div>
+    <div class="legal"><p>Flipity provides legal information and expert-led guidance. It is not a substitute for representation by a solicitor in court. *Outcome insights are estimates based on similar cases and are not a guarantee.</p><span>© 2026 Flipity®. All rights reserved.</span></div>
+  </div>
+</footer>
+
+<a href="#ask" class="fab"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></i><span>Ask Flipity</span></a>
+
+<script>
+const q=document.getElementById('q');
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');q.placeholder=b.dataset.p;q.focus()});
+q.addEventListener('input',()=>document.getElementById('count').textContent=q.value.length.toLocaleString()+' / 2,000');
+document.getElementById('mic').onclick=e=>e.currentTarget.classList.toggle('rec');
+const pa=[...document.querySelectorAll('#pa a')],pi=[...document.querySelectorAll('#prev img')],lbl=document.getElementById('lbl');
+pa.forEach((a,i)=>a.addEventListener('mouseenter',()=>{pa.forEach(x=>x.classList.remove('on'));a.classList.add('on');pi.forEach((im,k)=>im.classList.toggle('on',k===i));lbl.textContent=a.querySelector('h3').textContent}));
+const steps=[...document.querySelectorAll('.step')];let si=0,st;
+function setStep(i){si=i;steps.forEach((s,k)=>{s.classList.toggle('on',k===i);const b=s.querySelector('.bar i');b.style.animation='none';b.offsetWidth;b.style.animation=''});clearTimeout(st);st=setTimeout(()=>setStep((si+1)%3),5000)}
+steps.forEach((s,i)=>s.onclick=()=>setStep(i));setStep(0);
+const sl=[...document.querySelectorAll('.slide')],dt=[...document.querySelectorAll('#dots button')];let ri=0,rt;
+function setRev(i){ri=i;sl.forEach((s,k)=>s.classList.toggle('on',k===i));dt.forEach((d,k)=>d.classList.toggle('on',k===i));clearTimeout(rt);rt=setTimeout(()=>setRev((ri+1)%sl.length),6500)}
+dt.forEach((d,i)=>d.onclick=()=>setRev(i));setRev(0);
+document.querySelectorAll('.qa').forEach(it=>{const a=it.querySelector('.a');if(it.classList.contains('open'))a.style.maxHeight=a.scrollHeight+'px';it.querySelector('button').onclick=()=>{const o=it.classList.toggle('open');a.style.maxHeight=o?a.scrollHeight+'px':0}});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*80+'ms';io.observe(el)});
+const pct=document.getElementById('pct'),arc=document.getElementById('arc');
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();arc.style.strokeDashoffset=326.7*(1-.68);let v=0;const t=setInterval(()=>{pct.textContent=++v;if(v>=68)clearInterval(t)},22)}}).observe(pct);
+</script>
+</body>
+</html>
