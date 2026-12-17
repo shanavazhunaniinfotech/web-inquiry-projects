@@ -266,7 +266,7 @@
   }
   function infoModal(key) { var d = INFO[key]; modal(d[0], '<p>' + esc(d[1]) + '</p><p class="fx-sm">Example content for this prototype.</p><div class="fx-row"><button type="button" class="fx-btn" data-chat="1">Ask us in the chat</button></div>').addEventListener('click', function (e) { if (e.target.closest('[data-chat]')) { closeModal(true); openChat(); } }); }
   function contactModal() {
-    var b = modal('Contact details', '<ul class="fx-list"><li><b>Chat</b> Fastest way to reach us, any time. A person replies Monday to Friday, 9am to 5pm (UK time).</li><li><b>Email</b> hello@flipity.example</li><li><b>Post</b> Flipity, example address, London</li></ul><p class="fx-sm">Example details for this prototype. Replace with the real ones before launch.</p><div class="fx-row"><button type="button" class="fx-btn" data-chat="1">Start live chat</button></div>');
+    var b = modal('Contact details', '<p><b>Chat with us now</b></p><p>A person can join the chat Mon\u2013Fri 9am\u20135pm (UK time). Outside those hours, leave your details in the chat and we will reply.</p><div class="fx-row"><button type="button" class="fx-btn" data-chat="1">Start live chat</button></div>');
     b.addEventListener('click', function (e) { if (e.target.closest('[data-chat]')) { closeModal(true); openChat(); } });
   }
   function authModal(mode) {
@@ -307,7 +307,7 @@
     });
   }
   function tplModal(t) {
-    var b = modal(t[0], '<p>' + esc(t[1]) + '.</p><div class="fx-meta"><span>' + esc(t[2]) + '</span><span>About ' + t[4] + ' minutes</span><span>' + (t[3] >= 1000 ? Math.round(t[3] / 1000) + 'k' : t[3]) + ' uses</span></div>' +
+    var b = modal(t[0], '<p>' + esc(t[1]) + '.</p><div class="fx-meta"><span>' + esc(t[2]) + '</span><span>About ' + t[4] + ' minutes</span></div>' +
       '<p class="fx-sm">What is included</p><ul class="fx-ul"><li>A plain-English letter or form, written by our experts</li><li>Pre-filled from your answers, ready to check and send</li><li>Notes on what to attach and where to send it</li></ul>' +
       '<p class="fx-sm">Example opening</p><blockquote class="fx-bq">Dear Sir or Madam, I am writing about: ' + esc(t[0].toLowerCase()) + '. Please reply within 14 days…</blockquote>' +
       '<div class="fx-row"><button type="button" class="fx-btn" data-ask="1">Ask ' + esc(NAME) + ' AI to fill this in</button></div>');
@@ -331,7 +331,7 @@
       var a = (state.page - 1) * state.per, b = Math.min(f.length, a + state.per);
       tabs.innerHTML = TPL_CATS.map(function (c) { return '<button type="button" role="tab" aria-selected="' + (c === state.cat) + '" class="' + (c === state.cat ? 'on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
       list.innerHTML = f.slice(a, b).map(function (t) {
-        return '<button type="button" class="fx-row-t" data-i="' + TEMPLATES.indexOf(t) + '"><span class="fx-ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></span><span class="fx-tt"><b>' + esc(t[0]) + '</b><small>' + esc(t[1]) + '</small></span><span class="fx-tc">' + esc(t[2]) + '</span><span class="fx-tu">' + (t[3] >= 1000 ? Math.round(t[3] / 1000) + 'k' : t[3]) + ' uses</span><span class="fx-go" aria-hidden="true">View</span></button>';
+        return '<button type="button" class="fx-row-t" data-i="' + TEMPLATES.indexOf(t) + '"><span class="fx-ti" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></span><span class="fx-tt"><b>' + esc(t[0]) + '</b><small>' + esc(t[1]) + '</small></span><span class="fx-tc">' + esc(t[2]) + '</span><span class="fx-tu">About ' + t[4] + ' min</span><span class="fx-go" aria-hidden="true">View</span></button>';
       }).join('');
       show.textContent = 'Showing ' + (f.length ? a + 1 : 0) + '–' + b + ' of ' + f.length;
       var h = '<button type="button" data-p="' + (state.page - 1) + '"' + (state.page === 1 ? ' disabled' : '') + ' aria-label="Previous page">Prev</button>';
@@ -487,9 +487,15 @@
       }
     });
     $$('form.news').forEach(function (f) {
-      var box = el('div', 'fx-help', '<b>Questions? We’re here.</b><span>Ask us anything in the live chat.</span><button type="button" class="fx-btn sm" data-chat="1">Chat with us</button>');
-      f.parentNode.replaceChild(box, f);
-      $('button', box).addEventListener('click', function () { openChat(); });
+      f.setAttribute('onsubmit', ''); f.noValidate = true;
+      var msg = el('p', 'fx-nmsg', ''); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); f.appendChild(msg);
+      var inp = $('input', f), btn = $('button', f);
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = (inp.value || '').trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { msg.textContent = 'Please enter a valid email address.'; msg.className = 'fx-nmsg err'; inp.setAttribute('aria-invalid', 'true'); inp.focus(); return; }
+        inp.setAttribute('aria-invalid', 'false'); msg.textContent = 'Thanks, you are subscribed. (Prototype: nothing is stored.)'; msg.className = 'fx-nmsg ok'; inp.value = ''; if (btn) btn.blur();
+      });
     });
     /* footer: Contact details link */
     var cols = $$('footer h5');
