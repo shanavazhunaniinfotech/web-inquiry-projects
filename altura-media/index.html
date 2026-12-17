@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live Virtual Try-On — A working concept for Sharon</title>
+<meta name="description" content="A working virtual try-on for a cosmetics store: try lip and blush shades live on your own face, plus a simple cost breakdown.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="note-bar">A working concept made for <strong>Sharon</strong> · Altura Media</div>
+
+<header class="header">
+  <div class="wrap header__inner">
+    <a href="#top" class="logo" aria-label="Home">ALTURA<span>beauty</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#tryon">Try it on</a>
+      <a href="#how">How it works</a>
+      <a href="#cost">Cost</a>
+    </nav>
+    <button class="bag-btn" type="button" data-cart-open aria-label="Open bag">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="bag-btn__count" data-cart-count>0</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO / TRY-ON ============ -->
+  <section class="section tryon" id="tryon">
+    <div class="wrap tryon__grid">
+      <div class="tryon__intro">
+        <p class="eyebrow">Live virtual try-on</p>
+        <h1>See the shade on <em>your</em> face before you buy.</h1>
+        <p class="lead">Tap <strong>Start camera</strong>, pick a lip colour or blush, and watch it follow your face in real time. No app to download, and your video never leaves your phone.</p>
+
+        <div class="panel">
+          <div class="panel__tabs" role="tablist">
+            <button class="tab is-active" role="tab" aria-selected="true" data-tab="lips">Lips</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="blush">Blush</button>
+          </div>
+
+          <div class="swatches" data-group="lips"></div>
+          <div class="swatches" data-group="blush" hidden></div>
+
+          <label class="intensity">
+            <span>Intensity</span>
+            <input type="range" min="15" max="100" value="65" data-intensity>
+          </label>
+
+          <div class="pick">
+            <span class="pick__dot" data-pick-dot></span>
+            <div class="pick__text">
+              <strong data-pick-name>Bare Rose</strong>
+              <span data-pick-sub>Satin Lipstick · $24</span>
+            </div>
+            <button class="btn btn--dark" type="button" data-add-current>Add to bag</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage" data-stage>
+          <canvas class="stage__canvas" data-canvas></canvas>
+          <video class="stage__video" data-video playsinline muted></video>
+
+          <div class="stage__empty" data-empty>
+            <div class="mirror-ring" aria-hidden="true"><span></span></div>
+            <p class="stage__title">Your mirror is ready</p>
+            <p class="stage__sub">Works best in good light, face the camera.</p>
+            <div class="stage__actions">
+              <button class="btn btn--light" type="button" data-start>Start camera</button>
+              <label class="btn btn--ghost">
+                Upload a selfie
+                <input type="file" accept="image/*" data-upload hidden>
+              </label>
+            </div>
+          </div>
+
+          <div class="stage__loading" data-loading hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p data-loading-text>Getting the mirror ready…</p>
+          </div>
+
+          <div class="compare" data-compare hidden>
+            <span class="compare__line"></span>
+            <span class="compare__knob" aria-hidden="true">‹ ›</span>
+            <span class="compare__tag compare__tag--l">Before</span>
+            <span class="compare__tag compare__tag--r">After</span>
+          </div>
+
+          <div class="stage__bar" data-bar hidden>
+            <button class="chip" type="button" data-compare-toggle>Before / after</button>
+            <button class="chip" type="button" data-stop>Stop</button>
+          </div>
+
+          <p class="stage__hint" data-hint hidden>Move into the frame so I can find your face</p>
+        </div>
+        <p class="stage__privacy">🔒 Runs entirely in your browser. Nothing is recorded or uploaded.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="section how" id="how">
+    <div class="wrap">
+      <p class="eyebrow">How it would work on your store</p>
+      <h2>From “I like it” to “add to bag” in one tap.</h2>
+      <div class="how__grid">
+        <article class="how__card">
+          <span class="how__num">01</span>
+          <h3>Try it on the product page</h3>
+          <p>Every lipstick and blush gets a “Try it on” button next to the shade picker, so shoppers test before they buy.</p>
+        </article>
+        <article class="how__card">
+          <span class="how__num">02</span>
+          <h3>Switch shades live</h3>
+          <p>Tapping a shade updates the face instantly. Before/after and intensity help them find the one that suits them.</p>
+        </article>
+        <article class="how__card">
+          <span class="how__num">03</span>
+          <h3>Add to bag with matches</h3>
+          <p>The chosen shade goes straight into the side bag, which suggests the matching liner, gloss and brush.</p>
+        </article>
+      </div>
+      <ul class="how__stats">
+        <li><strong>Fewer returns</strong><span>shoppers see the colour first</span></li>
+        <li><strong>Longer visits</strong><span>trying shades is fun, people stay</span></li>
+        <li><strong>Bigger orders</strong><span>matching items suggested in the bag</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ COST ============ -->
+  <section class="section cost" id="cost">
+    <div class="wrap">
+      <p class="eyebrow">Your question from our call</p>
+      <h2>What would a store like this cost?</h2>
+      <p class="lead cost__lead">Here are three simple ways to do it. Each one includes the full store: homepage, collections, product pages with shade selectors, cart, checkout, payments and shipping set up.</p>
+
+      <div class="cost__grid">
+        <article class="plan">
+          <p class="plan__tag">Quickest start</p>
+          <h3>Store + try-on app</h3>
+          <p class="plan__price"><span>from</span> $650</p>
+          <p class="plan__time">2–3 weeks</p>
+          <ul>
+            <li>Full cosmetics store on Shopify</li>
+            <li>Ready-made try-on app connected</li>
+            <li>Side cart with matching products</li>
+          </ul>
+          <p class="plan__note">The try-on app has its own monthly fee, paid to the app.</p>
+        </article>
+
+        <article class="plan plan--feature">
+          <p class="plan__tag">Best value</p>
+          <h3>Store + custom lip &amp; blush try-on</h3>
+          <p class="plan__price"><span>from</span> $1,200</p>
+          <p class="plan__time">3–4 weeks</p>
+          <ul>
+            <li>Everything in the first option</li>
+            <li>The try-on you just used, built into your store</li>
+            <li>No monthly try-on fee, you own it</li>
+            <li>Styled to match your brand</li>
+          </ul>
+          <p class="plan__note">What you see above, on every lip and blush product.</p>
+        </article>
+
+        <article class="plan">
+          <p class="plan__tag">Full experience</p>
+          <h3>Try-on across the whole store</h3>
+          <p class="plan__price"><span>from</span> $1,800</p>
+          <p class="plan__time">5–6 weeks</p>
+          <ul>
+            <li>Everything in the second option</li>
+            <li>Dedicated “Virtual Try-On” page like the one you liked</li>
+            <li>More categories (eyeshadow, liner, brows)</li>
+            <li>Shade-finder quiz</li>
+          </ul>
+          <p class="plan__note">Closest to the Collection Cosmetics experience.</p>
+        </article>
+      </div>
+
+      <p class="cost__foot">Every option starts with the homepage design first. We only move to the full build once you love how it looks.</p>
+    </div>
+  </section>
+
+  <!-- ============ CLOSE ============ -->
+  <section class="section close">
+    <div class="wrap close__inner">
+      <h2>Whenever the project is back on, I'd love to build it with you.</h2>
+      <p class="lead">Happy to adjust any of this to your products, shades and budget.</p>
+      <p class="close__sig">Riyaz</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ SIDE CART ============ -->
+<div class="cart-overlay" data-cart-overlay hidden></div>
+<aside class="cart" data-cart aria-hidden="true" aria-label="Your bag" tabindex="-1">
+  <div class="cart__head">
+    <h2>Your bag <span data-cart-count-label>(0)</span></h2>
+    <button class="cart__close" type="button" data-cart-close aria-label="Close bag">×</button>
+  </div>
+  <div class="cart__ship">
+    <p data-ship-text>You're $60.00 away from free shipping</p>
+    <div class="cart__bar"><span data-ship-bar></span></div>
+  </div>
+  <div class="cart__body">
+    <ul class="cart__items" data-cart-items></ul>
+    <div class="cart__empty" data-cart-empty>
+      <p>Your bag is empty.</p>
+      <a href="#tryon" class="btn btn--dark" data-cart-close>Try a shade</a>
+    </div>
+    <div class="upsell">
+      <p class="upsell__title">Complete the look</p>
+      <div class="upsell__list" data-upsells></div>
+    </div>
+  </div>
+  <div class="cart__foot">
+    <div class="cart__row"><span>Subtotal</span><strong data-subtotal>$0.00</strong></div>
+    <p class="cart__small">Taxes and shipping calculated at checkout</p>
+    <button class="btn btn--dark btn--block" type="button" data-checkout>Checkout</button>
+  </div>
+</aside>
+
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
