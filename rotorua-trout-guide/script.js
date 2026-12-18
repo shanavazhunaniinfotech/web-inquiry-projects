@@ -125,58 +125,142 @@
   $$('.add-direct').forEach(b => b.addEventListener('click', () => addOpen(b.dataset.id)));
   $$('.add-custom').forEach(b => b.addEventListener('click', () => addOpen('heli')));
 
-  /* ---------- Choose your adventure ---------- */
+  /* ---------- Choose your adventure (accordion) ---------- */
   const ADV = [
-    { kicker: 'Guided fly fishing', badge: 'Most popular', desc: 'Sight-fish trophy browns in crystal spring creeks and wild rainbows on backcountry rivers.',
+    { name: 'Fly Fishing', kicker: 'Guided fly fishing', badge: 'Most popular', desc: 'Sight-fish trophy browns in crystal spring creeks and wild rainbows on backcountry rivers.',
       opts: ['fly-half', 'fly-full'], def: 'fly-full',
       facts: [['users', 'Max 2 anglers'], ['car', 'Accommodation pickup'], ['boot', 'Simms waders included']] },
-    { kicker: 'Lake boat charters', badge: 'Great for families', desc: 'Jigging, harling and fly fishing from a purpose-built, Maritime NZ surveyed boat.',
+    { name: 'Lake Charters', kicker: 'Lake boat charters', badge: 'Great for families', desc: 'Jigging, harling and fly fishing from a purpose-built, Maritime NZ surveyed boat.',
       opts: ['boat-3', 'boat-5', 'boat-full'], def: 'boat-5',
       facts: [['users', 'Up to 3 guests · kids welcome'], ['anchor', 'Surveyed Quintrex'], ['rod', 'All gear provided']] },
-    { kicker: 'Saltwater fly fishing', badge: 'Oct – May', desc: 'Sight-cast to kingfish cruising behind stingrays on the shallow Tauranga flats.',
+    { name: 'Saltwater Fly', kicker: 'Saltwater fly fishing', badge: 'Oct – May', desc: 'Sight-cast to kingfish cruising behind stingrays on the shallow Tauranga flats.',
       opts: ['salt-full'], def: 'salt-full',
       facts: [['users', 'Max 2 anglers'], ['check', 'No licence needed'], ['pin', 'Cruise ship pickup']] }
   ];
+  $$('.adv__inner').forEach(box => {
+    const i = +box.dataset.i, a = ADV[i];
+    box.innerHTML = `<p class="adv__desc">${a.desc}</p>
+      <div class="adv__opts" role="radiogroup" aria-label="Trip length">${a.opts.map(id => `<label><input type="radio" name="advOpt${i}" value="${id}" ${id === a.def ? 'checked' : ''}><span>${TRIPS[id].short}<em>${money(TRIPS[id].price)}</em></span></label>`).join('')}</div>
+      <ul class="adv__facts">${a.facts.map(([ic, t]) => `<li>${icon(ic)}${t}</li>`).join('')}</ul>
+      <div class="adv__actions"><button class="btn btn--dark add-adv" type="button">Add to my trip ${icon('plus')}</button><span class="adv__total">Price is per trip, not per person</span></div>`;
+    $('.add-adv', box).addEventListener('click', () => { const sel = $('input:checked', box); if (sel) addOpen(sel.value); });
+  });
   let advIdx = 0;
-  const advItems = $$('.adv__item'), advImgs = $$('.adv__imgs img'), advCard = $('.adv__card');
-  function setAdv(i, instant) {
+  const accs = $$('.adv__acc'), advImgs = $$('.adv__imgs img'), advCap = $('.adv__cap');
+  function setAdv(i) {
+    if (i === advIdx && accs[i].classList.contains('active')) return;
     advIdx = i; const a = ADV[i];
-    advItems.forEach((b, k) => { b.classList.toggle('active', k === i); b.setAttribute('aria-selected', k === i); });
+    accs.forEach((el, k) => { el.classList.toggle('active', k === i); $('.adv__head', el).setAttribute('aria-expanded', k === i); });
     advImgs.forEach((im, k) => im.classList.toggle('active', k === i));
-    const paint = () => {
-      $('#advKicker').textContent = a.kicker;
-      $('#advBadge').textContent = a.badge;
-      $('#advDesc').textContent = a.desc;
-      $('#advOpts').innerHTML = a.opts.map(id => `<label><input type="radio" name="advOpt" value="${id}" ${id === a.def ? 'checked' : ''}><span>${TRIPS[id].short}<em>${money(TRIPS[id].price)}</em></span></label>`).join('');
-      $('#advFacts').innerHTML = a.facts.map(([ic, t]) => `<li>${icon(ic)}${t}</li>`).join('');
-      advCard.classList.remove('fade');
-    };
-    if (instant) return paint();
-    advCard.classList.add('fade'); setTimeout(paint, 220);
+    advCap.classList.add('fade');
+    setTimeout(() => {
+      $('#advKicker').textContent = a.kicker; $('#advName').textContent = a.name;
+      $('#advBadge').textContent = a.badge; $('#advNum').textContent = '0' + (i + 1);
+      advCap.classList.remove('fade');
+    }, 250);
   }
-  advItems.forEach((b, i) => { b.addEventListener('click', () => setAdv(i)); b.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover)').matches && advIdx !== i) setAdv(i); }); });
-  $('.add-adv').addEventListener('click', () => { const sel = $('#advOpts input:checked'); if (sel) addOpen(sel.value); });
-  $$('.hero__index a').forEach(a => a.addEventListener('click', () => setAdv(+a.dataset.go, true)));
-  setAdv(0, true);
-
-  /* ---------- Waters accordion ---------- */
-  const waters = $$('.water');
-  const setWater = w => waters.forEach(x => x.classList.toggle('active', x === w));
-  waters.forEach(w => {
-    w.addEventListener('click', () => setWater(w));
-    w.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover) and (min-width:861px)').matches) setWater(w); });
-    w.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setWater(w); } });
+  accs.forEach((el, i) => {
+    const head = $('.adv__head', el);
+    head.addEventListener('click', () => setAdv(i));
+    head.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover) and (min-width:1101px)').matches) setAdv(i); });
   });
 
-  /* ---------- Seasons ---------- */
+  /* ---------- Seasons: fishing year wheel ---------- */
   const now = new Date();
   const m = now.getMonth();
   const nowIdx = m >= 9 ? 0 : m <= 2 ? 1 : m <= 5 ? 2 : 3;
-  $$('.scard').forEach(c => c.classList.toggle('is-now', +c.dataset.s === nowIdx));
-  $$('.scard__add').forEach(b => b.addEventListener('click', () => addOpen(b.dataset.id)));
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const SEASONS = [
+    { name: 'Spring', months: 'Oct – Dec', ic: 'leaf', col: '#6f9c5e', m: [9, 10, 11], img: 'images/process-1.jpg',
+      line: 'Rivers open. Smelt runs. Cicadas arrive.', trip: 'fly-full',
+      w: [['part', 'Spring creeks', 'From 1 Dec'], ['on', 'Backcountry rivers', 'From 1 Oct'], ['on', 'Rotorua lakes', 'Open'], ['on', 'Saltwater flats', 'From Oct']] },
+    { name: 'Summer', months: 'Jan – Mar', ic: 'sun', col: '#c9a35b', m: [0, 1, 2], img: 'images/fishery-backcountry.jpg',
+      line: 'Peak dry fly. Trophy browns in the creeks.', trip: 'fly-full',
+      w: [['on', 'Spring creeks', 'Open'], ['on', 'Backcountry rivers', 'Open'], ['on', 'Rotorua lakes', 'Open'], ['on', 'Saltwater flats', 'Open']] },
+    { name: 'Autumn', months: 'Apr – Jun', ic: 'maple', col: '#b5653c', m: [3, 4, 5], img: 'images/catch-02.jpg',
+      line: 'Spring creeks at their best. Lacewing hatches.', trip: 'fly-half',
+      w: [['on', 'Spring creeks', 'Until 30 Jun'], ['on', 'Backcountry rivers', 'Until Jun'], ['on', 'Rotorua lakes', 'Open'], ['part', 'Saltwater flats', 'Until May']] },
+    { name: 'Winter', months: 'Jul – Sep', ic: 'snow', col: '#5b8a9c', m: [6, 7, 8], img: 'images/fishery-lakes.jpg',
+      line: 'Lake runs. Unbeatable boat fly fishing.', trip: 'boat-5',
+      w: [['off', 'Spring creeks', 'Closed'], ['off', 'Backcountry rivers', 'Closed'], ['on', 'Rotorua lakes', 'Prime time'], ['off', 'Saltwater flats', 'Closed']] }
+  ];
+  const seasonOf = mo => SEASONS.findIndex(s => s.m.includes(mo));
+  const wheel = $('#seaWheel');
+  const C = 200, R1 = 192, R0 = 136;
+  const pt = (r, a) => [C + r * Math.cos(a), C + r * Math.sin(a)];
+  const ang = k => (k / 12) * Math.PI * 2 - Math.PI / 2;
+  let svg = '';
+  MONTHS.forEach((mn, k) => {
+    const a0 = ang(k) + 0.012, a1 = ang(k + 1) - 0.012;
+    const [x0, y0] = pt(R1, a0), [x1, y1] = pt(R1, a1), [x2, y2] = pt(R0, a1), [x3, y3] = pt(R0, a0);
+    const s = seasonOf(k);
+    svg += `<path class="seg" data-s="${s}" fill="${SEASONS[s].col}" d="M${x0},${y0} A${R1},${R1} 0 0 1 ${x1},${y1} L${x2},${y2} A${R0},${R0} 0 0 0 ${x3},${y3} Z"/>`;
+    const [lx, ly] = pt((R1 + R0) / 2, (a0 + a1) / 2);
+    svg += `<text class="mlab" data-s="${s}" x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central">${mn}</text>`;
+  });
+  for (let k = 0; k < 60; k++) { const a = (k / 60) * Math.PI * 2; const [a1x, a1y] = pt(R1 + 8, a), [a2x, a2y] = pt(R1 + (k % 5 ? 11 : 16), a); svg += `<line class="tick" x1="${a1x}" y1="${a1y}" x2="${a2x}" y2="${a2y}"/>`; }
   const daysIn = new Date(now.getFullYear(), m + 1, 0).getDate();
   const frac = (m + (now.getDate() - 1) / daysIn) / 12;
-  $("#calToday").style.setProperty("--f", frac.toFixed(4));
+  const deg = frac * 360;
+  svg += `<g class="needle" style="transform-origin:200px 200px;transform:rotate(${deg}deg)"><line x1="200" y1="${C - R0 + 4}" x2="200" y2="${C - R1 - 22}" stroke="#d4553f" stroke-width="2.5" stroke-linecap="round"/><circle cx="200" cy="${C - R1 - 26}" r="6" fill="#d4553f"/></g>`;
+  svg += `<text x="${pt(R1 + 44, (deg - 90) * Math.PI / 180)[0]}" y="${pt(R1 + 44, (deg - 90) * Math.PI / 180)[1]}" text-anchor="middle" dominant-baseline="central" style="font:800 10px var(--sans);letter-spacing:.12em;fill:#d4553f">TODAY</text>`;
+  wheel.innerHTML = svg;
+  const detail = $('#seaDetail');
+  let seaIdx = -1;
+  function setSeason(i) {
+    if (i === seaIdx) return; seaIdx = i; const s = SEASONS[i];
+    $$('.seg, .mlab', wheel).forEach(el => el.classList.toggle('dim', +el.dataset.s !== i));
+    $$('.sea__tabs button').forEach(b => { b.classList.toggle('active', +b.dataset.s === i); b.setAttribute('aria-selected', +b.dataset.s === i); });
+    $('#seaCIcon').innerHTML = icon(s.ic); $('#seaCName').textContent = s.name; $('#seaCMonths').textContent = s.months;
+    detail.classList.add('fade');
+    setTimeout(() => {
+      const t = TRIPS[s.trip];
+      detail.innerHTML = `<div>
+          <div class="sd__head"><h3>${s.name}</h3>${i === nowIdx ? '<span class="sd__now">Fishing now</span>' : ''}</div>
+          <p class="sd__line">${s.line}</p>
+          <ul class="sd__waters">${s.w.map(([st, n, note]) => `<li class="${st}"><i></i><span>${n}<small>${note}</small></span></li>`).join('')}</ul>
+        </div>
+        <div class="sd__img"><img src="${s.img}" alt="" loading="lazy"></div>
+        <button class="sd__add" type="button" data-id="${s.trip}"><span><small>Best trip this season</small>${t.name} · ${t.short} · ${money(t.price)}</span>${icon('plus')}</button>`;
+      $('.sd__add', detail).addEventListener('click', () => addOpen(s.trip));
+      detail.classList.remove('fade');
+    }, seaIdx === i && detail.innerHTML ? 220 : 0);
+  }
+  $$('.sea__tabs button').forEach(b => b.addEventListener('click', () => setSeason(+b.dataset.s)));
+  wheel.addEventListener('click', e => { const g = e.target.closest('.seg'); if (g) setSeason(+g.dataset.s); });
+  setSeason(nowIdx);
+
+  /* ---------- Trust marquee ---------- */
+  const trk = $('#trustTrack'), tset = trk.innerHTML;
+  trk.innerHTML = tset + tset.replace(/class="trust__set"/g, 'class="trust__set" aria-hidden="true"').repeat(3);
+
+  /* ---------- Explore: postcard deck ---------- */
+  const cards = $$('.pc'), exBtns = $$('#exList button'), exSec = $('#explore');
+  let exIdx = 0, exT;
+  const POS = [
+    'translate(-50%,-50%) rotate(-3deg)',
+    'translate(-38%,-56%) rotate(5deg) scale(.94)',
+    'translate(-27%,-62%) rotate(11deg) scale(.88)'
+  ];
+  function setDeck(k) {
+    const n = cards.length, prev = exIdx; exIdx = (k + n) % n;
+    cards.forEach((c, i) => {
+      const off = (i - exIdx + n) % n;
+      c.style.zIndex = String(n - off);
+      if (off < 3) { c.style.transform = POS[off]; c.style.opacity = '1'; c.style.filter = off ? 'brightness(.96)' : 'none'; }
+      else if (i === prev && prev !== exIdx) { c.style.transform = 'translate(-150%,-40%) rotate(-18deg)'; c.style.opacity = '0'; }
+      else { c.style.transform = 'translate(-27%,-62%) rotate(11deg) scale(.82)'; c.style.opacity = '0'; }
+    });
+    exBtns.forEach((b, i) => { b.classList.remove('active'); if (i === exIdx) { void b.offsetWidth; b.classList.add('active'); } });
+    clearTimeout(exT); exT = setTimeout(() => setDeck(exIdx + 1), 5000);
+  }
+  exBtns.forEach(b => b.addEventListener('click', () => setDeck(+b.dataset.k)));
+  cards.forEach(c => c.addEventListener('click', () => setDeck(exIdx + 1)));
+  $$('.deck__btn').forEach(b => b.addEventListener('click', () => setDeck(exIdx + +b.dataset.dir)));
+  const deck = $('#deck');
+  deck.addEventListener('mouseenter', () => { clearTimeout(exT); exSec.classList.add('paused'); });
+  deck.addEventListener('mouseleave', () => { exSec.classList.remove('paused'); setDeck(exIdx); });
+  setDeck(0);
 
   /* Quick planner (booking section) */
   const qp = $('#quickPlanner');
@@ -229,14 +313,27 @@
   stage.addEventListener('mouseleave', () => { timer.style.animationPlayState = ''; showRv(rv); });
   showRv(0);
 
-  /* ---------- Footer wordmark: letter-by-letter hover ---------- */
+  /* ---------- Footer wordmark: cast a line ---------- */
   const wm = $('#wordmark');
-  wm.innerHTML = [...wm.textContent].map(c => c === ' ' ? '<span class="sp"> </span>' : `<span class="ch" aria-hidden="true">${c}</span>`).join('');
-  const chars = $$('.ch', wm);
-  chars.forEach((c, i) => c.addEventListener('mouseenter', () => {
-    chars.forEach((o, j) => { const d = Math.abs(i - j); o.classList.toggle('hot', d === 0); o.classList.toggle('near', d === 1); });
-  }));
-  wm.addEventListener('mouseleave', () => chars.forEach(o => o.classList.remove('hot', 'near')));
+  let ci = 0;
+  wm.innerHTML = [...wm.textContent].map(c => c === ' ' ? '<span class="sp"> </span>' : `<span class="ch" aria-hidden="true" style="--i:${ci++};--r:${ci % 2 ? -5 : 5}">${c}</span>`).join('') + '<span class="wm__line" aria-hidden="true"></span>';
+  const chars = $$('.ch', wm), line = $('.wm__line', wm);
+  let raf = 0;
+  wm.addEventListener('mousemove', e => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const box = wm.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+      wm.classList.add('on');
+      line.style.left = x + 'px'; line.style.height = Math.max(0, y) + 'px';
+      const reach = box.width * 0.12;
+      chars.forEach(c => {
+        const r = c.getBoundingClientRect(), cx = r.left + r.width / 2 - box.left;
+        const p = Math.max(0, 1 - Math.abs(cx - x) / reach);
+        c.style.setProperty('--p', (p * p * (3 - 2 * p)).toFixed(3));
+      });
+    });
+  });
+  wm.addEventListener('mouseleave', () => { cancelAnimationFrame(raf); wm.classList.remove('on'); chars.forEach(c => c.style.setProperty('--p', 0)); });
 
   /* ---------- Enquiry form ---------- */
   $('#enquiryForm').addEventListener('submit', e => {
@@ -245,15 +342,34 @@
     location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Fishing enquiry — ' + f.name.value)}&body=${encodeURIComponent(body)}`;
   });
 
-  /* ---------- Header / mobile ---------- */
+  /* ---------- Header / announce / mobile ---------- */
   const header = $('.header'), mbar = $('.mbar'), hero = $('.hero');
+  let lastY = window.scrollY;
   function onScroll() {
     const y = window.scrollY;
-    header.classList.toggle('solid', y > 40);
+    header.classList.toggle('solid', y > 30);
+    if (y > 500 && y > lastY + 6 && !mnav.classList.contains('open')) header.classList.add('hide');
+    else if (y < lastY - 6 || y < 500) header.classList.remove('hide');
+    if (Math.abs(y - lastY) > 6) lastY = y;
     mbar.classList.toggle('on', y > hero.offsetHeight * .6);
   }
+  const mnav = $('.mnav');
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  const burger = $('.burger'), mnav = $('.mnav');
+  // sliding nav pill
+  const nav = $('.nav'), pill = $('.nav__pill');
+  const movePill = a => { if (!a) { pill.style.opacity = '0'; return; } pill.style.left = a.offsetLeft + 'px'; pill.style.width = a.offsetWidth + 'px'; pill.style.opacity = '1'; };
+  $$('a', nav).forEach(a => a.addEventListener('mouseenter', () => movePill(a)));
+  nav.addEventListener('mouseleave', () => movePill(null));
+  // announcement rotator + live season
+  $('#annSeason').textContent = m <= 5 || m === 11 ? 'Spring creeks open' : m <= 8 ? 'Lake season · prime' : 'Backcountry open';
+  const ann = $$('#annRot span'); let ai = 0;
+  setInterval(() => {
+    const cur = ann[ai]; cur.classList.remove('on'); cur.classList.add('out');
+    setTimeout(() => cur.classList.remove('out'), 700);
+    ai = (ai + 1) % ann.length; ann[ai].classList.add('on');
+  }, 3800);
+  const burger = $('.burger');
+
   burger.addEventListener('click', () => {
     const open = burger.getAttribute('aria-expanded') !== 'true';
     burger.setAttribute('aria-expanded', open); mnav.classList.toggle('open', open);
