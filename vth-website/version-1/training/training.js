@@ -74,16 +74,21 @@
     };
   }
   function outcomes(c) {
-    return ['Explain what ' + c.t.toLowerCase() + ' means in ' + (c.s === ANY ? 'your' : c.s.name.toLowerCase()) + ' settings',
+    return ['Explain what ' + c.t.toLowerCase() + ' means in ' + (c.s === ANY ? 'your' : (WHERE[c.s.slug] || c.s.name.toLowerCase())) + ' settings',
       'Recognise the key signs, risks and responsibilities involved',
       'Apply the relevant legislation, standards and good practice',
       'Know when and how to record, report and escalate concerns',
       'Reflect on your own practice and plan next steps'];
   }
+  /* QA 2 (18 Dec): sector names read naturally in sentences ("for childminders", not "childminders teams") */
+  var WHO = { 'adult-care': 'adult care teams', 'childminders': 'childminders', 'children-services': 'children\u2019s services teams', 'childrens-home': 'children\u2019s home teams',
+    'early-years': 'early years teams', 'education': 'education staff', 'foster-care': 'foster carers', 'leaving-care': 'leaving care teams', 'social-work': 'social workers' };
+  var WHERE = { 'adult-care': 'adult care', 'childminders': 'childminding', 'children-services': 'children\u2019s services', 'childrens-home': 'children\u2019s home',
+    'early-years': 'early years', 'education': 'education', 'foster-care': 'foster care', 'leaving-care': 'leaving care', 'social-work': 'social work' };
   function blurb(c) {
     return c.cat === 'wellbeing' ? 'Practical tools to look after your own well-being and support the people around you.' :
       c.cat === 'life' ? 'Everyday skills that build confidence at work and at home.' :
-      (c.s === ANY ? 'Practical, CPD-accredited training for every sector, with real scenarios from care and education settings.' : 'Practical, CPD-accredited training for ' + c.s.name.toLowerCase() + ' teams, with real scenarios from the sector.');
+      (c.s === ANY ? 'Practical, CPD-accredited training for every sector, with real scenarios from care and education settings.' : 'Practical, CPD-accredited training for ' + (WHO[c.s.slug] || c.s.name.toLowerCase() + ' teams') + ', with real scenarios from the sector.');
   }
   var I = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
   var IC = {
