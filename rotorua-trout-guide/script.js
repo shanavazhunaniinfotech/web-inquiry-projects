@@ -1,24 +1,25 @@
-/* Rotorua Trout Guide — homepage concept interactions */
+/* Rotorua Trout Guide — homepage concept v2 interactions */
 (function () {
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const EMAIL = 'julian@rotoruatroutguide.co.nz';
   const WA = '64273397468';
   const VIDEO = 'PgNeKhscEpI';
+  const icon = id => `<svg class="ic"><use href="#i-${id}"/></svg>`;
 
   /* ---------- Catalogue (real rates, NZD) ---------- */
   const TRIPS = {
-    'fly-half':  { name: 'Guided Fly Fishing', variant: 'Half day · 4 hours', price: 800,  img: 'images/exp-fly.jpg',  max: 2, kind: 'fly' },
-    'fly-full':  { name: 'Guided Fly Fishing', variant: 'Full day · 8 hours + lunch', price: 1400, img: 'images/exp-fly.jpg', max: 2, kind: 'fly' },
-    'boat-3':    { name: 'Lake Boat Charter', variant: '3 hours', price: 650,  img: 'images/exp-boat.jpg', max: 3, kind: 'boat' },
-    'boat-5':    { name: 'Lake Boat Charter', variant: '5 hours', price: 850,  img: 'images/exp-boat.jpg', max: 3, kind: 'boat' },
-    'boat-full': { name: 'Lake Boat Charter', variant: 'Full day · 8 hours + lunch', price: 1300, img: 'images/exp-boat.jpg', max: 3, kind: 'boat' },
-    'salt-full': { name: 'Saltwater Fly Fishing', variant: 'Full day · Tauranga flats', price: 1500, img: 'images/exp-salt.jpg', max: 2, kind: 'salt' },
-    'heli':      { name: 'Heli Fly Fishing / Multi-day', variant: 'Custom itinerary', price: null, img: 'images/exp-heli.jpg', max: 4, kind: 'heli' }
+    'fly-half':  { name: 'Guided Fly Fishing', short: 'Half day', variant: 'Half day · 4 hours', price: 800,  img: 'images/exp-fly.jpg',  max: 2, kind: 'fly' },
+    'fly-full':  { name: 'Guided Fly Fishing', short: 'Full day', variant: 'Full day · 8 hours + lunch', price: 1400, img: 'images/exp-fly.jpg', max: 2, kind: 'fly' },
+    'boat-3':    { name: 'Lake Boat Charter', short: '3 hours', variant: '3 hours', price: 650,  img: 'images/exp-boat.jpg', max: 3, kind: 'boat' },
+    'boat-5':    { name: 'Lake Boat Charter', short: '5 hours', variant: '5 hours', price: 850,  img: 'images/exp-boat.jpg', max: 3, kind: 'boat' },
+    'boat-full': { name: 'Lake Boat Charter', short: 'Full day', variant: 'Full day · 8 hours + lunch', price: 1300, img: 'images/exp-boat.jpg', max: 3, kind: 'boat' },
+    'salt-full': { name: 'Saltwater Fly Fishing', short: 'Full day', variant: 'Full day · Tauranga flats', price: 1500, img: 'images/exp-salt.jpg', max: 2, kind: 'salt' },
+    'heli':      { name: 'Heli Fly Fishing / Multi-day', short: 'Custom', variant: 'Custom itinerary', price: null, img: 'images/heli-sunrise.jpg', max: 4, kind: 'heli' }
   };
   const money = n => '$' + n.toLocaleString('en-NZ');
 
-  /* ---------- State ---------- */
+  /* ---------- Cart state ---------- */
   let cart = [];
   try { cart = JSON.parse(localStorage.getItem('rtg-trip') || '[]').filter(i => TRIPS[i.id]); } catch (e) { cart = []; }
   const save = () => { try { localStorage.setItem('rtg-trip', JSON.stringify(cart)); } catch (e) {} };
@@ -27,8 +28,9 @@
     const t = TRIPS[id]; if (!t) return;
     cart.push({ uid: Date.now() + Math.random(), id, date: opts.date || '', anglers: Math.min(opts.anglers || Math.min(2, t.max), t.max) });
     save(); render(); bump();
-    toast(`${t.name}${t.price ? ' · ' + t.variant.split(' ·')[0] : ''} added to your trip`);
+    toast(`${t.name}${t.price ? ' · ' + t.short : ''} added to your trip`);
   }
+  const addOpen = (id, opts) => { add(id, opts); setTimeout(openDrawer, 250); };
 
   /* ---------- Drawer ---------- */
   const drawer = $('#drawer'), scrim = $('#scrim');
@@ -48,10 +50,10 @@
     if (!kinds.has('fly')) list.push({ id: 'fly-half', tag: 'Spring creeks', title: 'Half-day fly fishing', note: 'Sight fish trophy browns · $800' });
     if (!kinds.has('salt')) list.push({ id: 'salt-full', tag: 'Oct – May', title: 'Saltwater kingfish day', note: 'Tauranga flats · $1,500' });
     if (!kinds.has('heli')) list.push({ id: 'heli', tag: 'Bucket list', title: 'Heli fly fishing', note: 'Remote wilderness · quote' });
-    if (!cart.length) list.splice(0, list.length,
+    if (!cart.length) return [
       { id: 'fly-full', tag: 'Most booked', title: 'Full-day fly fishing', note: '8 hrs + lunch · $1,400' },
       { id: 'boat-5', tag: 'Family friendly', title: 'Lake boat charter · 5 hrs', note: 'Up to 3 guests · $850' },
-      { id: 'salt-full', tag: 'Oct – May', title: 'Saltwater kingfish day', note: 'Tauranga flats · $1,500' });
+      { id: 'salt-full', tag: 'Oct – May', title: 'Saltwater kingfish day', note: 'Tauranga flats · $1,500' }];
     return list.slice(0, 4);
   }
 
@@ -60,7 +62,6 @@
     $$('[data-count]').forEach(el => el.textContent = n);
     $('#dUnit').textContent = n === 1 ? 'experience' : 'experiences';
     $('#dEmpty').style.display = n ? 'none' : '';
-
     $('#dItems').innerHTML = cart.map(i => {
       const t = TRIPS[i.id];
       const ang = Array.from({ length: t.max }, (_, k) => `<option ${k + 1 === +i.anglers ? 'selected' : ''}>${k + 1}</option>`).join('');
@@ -76,17 +77,13 @@
           </div>
         </div></div>`;
     }).join('');
-
     $('#dUpsell').innerHTML = upsells().map(u => `<div class="up">
       <img src="${TRIPS[u.id].img}" alt="">
       <div><span>${u.tag}</span><strong>${u.title}</strong><small>${u.note}</small>
       <button type="button" data-add="${u.id}">+ Add</button></div></div>`).join('');
-
     const total = cart.reduce((s, i) => s + (TRIPS[i.id].price || 0), 0);
     const hasQuote = cart.some(i => !TRIPS[i.id].price);
     $('#dTotal').textContent = money(total) + ' NZD' + (hasQuote ? ' + quote' : '');
-
-    // Planner meter: experience → dates → multi-day
     const dated = n && cart.every(i => i.date);
     let pct = 0, msg = 'Add a trip to start planning';
     if (n) { pct = 40; msg = '<b>Next:</b> pick your preferred dates so Julian can check the calendar'; }
@@ -95,7 +92,6 @@
     $('#meterBar').style.width = pct + '%';
     $('#meterText').innerHTML = msg;
     $('#meterText').className = 'meter-text';
-
     $('#dWa').href = `https://wa.me/${WA}?text=${encodeURIComponent(summary(true))}`;
   }
 
@@ -124,27 +120,69 @@
     if (!cart.length) { toast('Add an experience first'); return; }
     location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Trip enquiry — Rotorua Trout Guide')}&body=${encodeURIComponent(summary())}`;
   });
-
   function bump() { $$('.trip-count').forEach(c => { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }); }
 
-  /* ---------- Add buttons ---------- */
-  $$('.add-trip').forEach(b => b.addEventListener('click', () => {
-    const card = b.closest('.trip');
-    const sel = $('input[type=radio]:checked', card);
-    add(sel.value); setTimeout(openDrawer, 250);
-  }));
-  $$('.add-direct').forEach(b => b.addEventListener('click', () => { add(b.dataset.id); setTimeout(openDrawer, 250); }));
-  $$('.add-custom').forEach(b => b.addEventListener('click', () => { add('heli'); setTimeout(openDrawer, 250); }));
+  $$('.add-direct').forEach(b => b.addEventListener('click', () => addOpen(b.dataset.id)));
+  $$('.add-custom').forEach(b => b.addEventListener('click', () => addOpen('heli')));
 
-  /* Quick planner */
-  const qp = $('#quickPlanner');
-  const today = new Date(); today.setDate(today.getDate() + 1);
-  qp.date.min = today.toISOString().slice(0, 10);
-  qp.addEventListener('submit', e => {
-    e.preventDefault();
-    add(qp.trip.value, { date: qp.date.value, anglers: +qp.anglers.value });
-    setTimeout(openDrawer, 250);
+  /* ---------- Choose your adventure ---------- */
+  const ADV = [
+    { kicker: 'Guided fly fishing', badge: 'Most popular', desc: 'Sight-fish trophy browns in crystal spring creeks and wild rainbows on backcountry rivers.',
+      opts: ['fly-half', 'fly-full'], def: 'fly-full',
+      facts: [['users', 'Max 2 anglers'], ['car', 'Accommodation pickup'], ['boot', 'Simms waders included']] },
+    { kicker: 'Lake boat charters', badge: 'Great for families', desc: 'Jigging, harling and fly fishing from a purpose-built, Maritime NZ surveyed boat.',
+      opts: ['boat-3', 'boat-5', 'boat-full'], def: 'boat-5',
+      facts: [['users', 'Up to 3 guests · kids welcome'], ['anchor', 'Surveyed Quintrex'], ['rod', 'All gear provided']] },
+    { kicker: 'Saltwater fly fishing', badge: 'Oct – May', desc: 'Sight-cast to kingfish cruising behind stingrays on the shallow Tauranga flats.',
+      opts: ['salt-full'], def: 'salt-full',
+      facts: [['users', 'Max 2 anglers'], ['check', 'No licence needed'], ['pin', 'Cruise ship pickup']] }
+  ];
+  let advIdx = 0;
+  const advItems = $$('.adv__item'), advImgs = $$('.adv__imgs img'), advCard = $('.adv__card');
+  function setAdv(i, instant) {
+    advIdx = i; const a = ADV[i];
+    advItems.forEach((b, k) => { b.classList.toggle('active', k === i); b.setAttribute('aria-selected', k === i); });
+    advImgs.forEach((im, k) => im.classList.toggle('active', k === i));
+    const paint = () => {
+      $('#advKicker').textContent = a.kicker;
+      $('#advBadge').textContent = a.badge;
+      $('#advDesc').textContent = a.desc;
+      $('#advOpts').innerHTML = a.opts.map(id => `<label><input type="radio" name="advOpt" value="${id}" ${id === a.def ? 'checked' : ''}><span>${TRIPS[id].short}<em>${money(TRIPS[id].price)}</em></span></label>`).join('');
+      $('#advFacts').innerHTML = a.facts.map(([ic, t]) => `<li>${icon(ic)}${t}</li>`).join('');
+      advCard.classList.remove('fade');
+    };
+    if (instant) return paint();
+    advCard.classList.add('fade'); setTimeout(paint, 220);
+  }
+  advItems.forEach((b, i) => { b.addEventListener('click', () => setAdv(i)); b.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover)').matches && advIdx !== i) setAdv(i); }); });
+  $('.add-adv').addEventListener('click', () => { const sel = $('#advOpts input:checked'); if (sel) addOpen(sel.value); });
+  $$('.hero__index a').forEach(a => a.addEventListener('click', () => setAdv(+a.dataset.go, true)));
+  setAdv(0, true);
+
+  /* ---------- Waters accordion ---------- */
+  const waters = $$('.water');
+  const setWater = w => waters.forEach(x => x.classList.toggle('active', x === w));
+  waters.forEach(w => {
+    w.addEventListener('click', () => setWater(w));
+    w.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover) and (min-width:861px)').matches) setWater(w); });
+    w.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setWater(w); } });
   });
+
+  /* ---------- Seasons ---------- */
+  const now = new Date();
+  const m = now.getMonth();
+  const nowIdx = m >= 9 ? 0 : m <= 2 ? 1 : m <= 5 ? 2 : 3;
+  $$('.scard').forEach(c => c.classList.toggle('is-now', +c.dataset.s === nowIdx));
+  $$('.scard__add').forEach(b => b.addEventListener('click', () => addOpen(b.dataset.id)));
+  const daysIn = new Date(now.getFullYear(), m + 1, 0).getDate();
+  const frac = (m + (now.getDate() - 1) / daysIn) / 12;
+  $("#calToday").style.setProperty("--f", frac.toFixed(4));
+
+  /* Quick planner (booking section) */
+  const qp = $('#quickPlanner');
+  const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+  qp.date.min = tmr.toISOString().slice(0, 10);
+  qp.addEventListener('submit', e => { e.preventDefault(); addOpen(qp.trip.value, { date: qp.date.value, anglers: +qp.anglers.value }); });
   qp.trip.addEventListener('change', () => {
     const max = TRIPS[qp.trip.value].max;
     $$('option', qp.anglers).forEach(o => o.disabled = +o.value > max);
@@ -152,64 +190,53 @@
   });
   qp.trip.dispatchEvent(new Event('change'));
 
-  /* ---------- Seasons ---------- */
-  const SEASONS = [
-    { t: 'Spring · Oct – Dec', img: 'images/process-1.jpg', trip: 'fly-full', best: 'Full-day backcountry fly fishing',
-      text: 'The backcountry rivers open on 1 October with excellent nymph and dry-fly fishing through mayfly and caddis hatches. The lakes fire up as trout chase smelt, and from December the spring creeks open as cicadas start to emerge.',
-      chips: ['Backcountry rivers open', 'Smelt fishing on the lakes', 'Spring creeks from 1 Dec', 'Cicada season begins'] },
-    { t: 'Summer · Jan – Mar', img: 'images/fishery-backcountry.jpg', trip: 'fly-full', best: 'Spring creek sight fishing — full day',
-      text: 'Peak dry-fly fishing across the backcountry, outstanding sight fishing for trophy browns in the spring creeks, and rainbows stacking up at the Lake Rotorua stream mouths. Jigging peaks on the lakes as the thermocline forms.',
-      chips: ['Terrestrial dry flies', 'Trophy brown trout', 'Lake jigging peak', 'Stream-mouth rainbows'] },
-    { t: 'Autumn · Apr – Jun', img: 'images/catch-02.jpg', trip: 'fly-half', best: 'Half-day spring creek session',
-      text: 'The spring creeks hit their seasonal best as winter runs push more trout in. Lacewing hatches carry backcountry dry-fly fishing into April, and rainbows gather along the lake edges.',
-      chips: ['Spring creeks at their best', 'Lacewing hatches', 'Boat fly fishing', 'Fewer crowds'] },
-    { t: 'Winter · Jul – Sep', img: 'images/fishery-lakes.jpg', trip: 'boat-5', best: '5-hour lake boat charter',
-      text: 'Winter centres on the lakes, with big numbers of rainbows at the edges and stream mouths on their spawning runs. From September, sight fishing for lake-edge browns begins — boat fly fishing is unbeatable.',
-      chips: ['Spawning-run rainbows', 'Harling & boat fly', 'Lake-edge browns from Sep'] }
-  ];
-  const m = new Date().getMonth(); // 0 = Jan
-  const nowIdx = m >= 9 ? 0 : m <= 2 ? 1 : m <= 5 ? 2 : 3;
-  let sIdx = nowIdx;
-  const tabs = $$('.tabs button');
-  tabs[nowIdx].classList.add('now');
-  function showSeason(i) {
-    sIdx = i; const s = SEASONS[i];
-    tabs.forEach((b, k) => { b.classList.toggle('active', k === i); b.setAttribute('aria-selected', k === i); });
-    const img = $('#seasonImg'); img.classList.add('swap');
-    setTimeout(() => { img.src = s.img; img.alt = s.t; img.onload = () => img.classList.remove('swap'); }, 220);
-    $('#seasonTitle').textContent = s.t;
-    $('#seasonText').textContent = s.text;
-    $('#seasonChips').innerHTML = s.chips.map(c => `<span>${c}</span>`).join('');
-    $('#seasonTrip').textContent = s.best + ' · ' + money(TRIPS[s.trip].price);
-    $('.season').classList.toggle('is-now', i === nowIdx);
-  }
-  tabs.forEach((b, i) => b.addEventListener('click', () => showSeason(i)));
-  $('.add-season').addEventListener('click', () => { add(SEASONS[sIdx].trip); setTimeout(openDrawer, 250); });
-  showSeason(nowIdx);
-
   /* ---------- Reel ---------- */
-  const embed = (autoplay) => `<iframe src="https://www.youtube-nocookie.com/embed/${VIDEO}?autoplay=${autoplay}&rel=0&playsinline=1&modestbranding=1" title="Rotorua Trout Guide reel" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-  $$('.reel-load').forEach(b => b.addEventListener('click', () => { $('#reelScreen').innerHTML = embed(1); }));
+  const embed = () => `<iframe src="https://www.youtube-nocookie.com/embed/${VIDEO}?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="Rotorua Trout Guide reel" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  $$('.reel-load').forEach(b => b.addEventListener('click', () => { $('#reelScreen').innerHTML = embed(); }));
   const modal = $('#reelModal');
   function closeModal() { modal.classList.remove('on'); $('#modalVideo').innerHTML = ''; }
-  $$('.reel-open').forEach(b => b.addEventListener('click', () => { $('#modalVideo').innerHTML = embed(1); modal.classList.add('on'); }));
+  $$('.reel-open').forEach(b => b.addEventListener('click', () => { $('#modalVideo').innerHTML = embed(); modal.classList.add('on'); }));
   $('.modal__x').addEventListener('click', closeModal);
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
-  /* ---------- Reviews ---------- */
-  const track = $('#rvTrack'), bar = $('#rvBar');
-  function rvUpdate() {
-    const max = track.scrollWidth - track.clientWidth;
-    const vis = track.clientWidth / track.scrollWidth;
-    bar.style.width = (vis * 100) + '%';
-    bar.style.transform = `translateX(${max ? (track.scrollLeft / max) * ((1 - vis) / vis) * 100 : 0}%)`;
+  /* ---------- Reviews (featured slider) ---------- */
+  const REVIEWS = [
+    { n: 'Perry Smith', i: 'PS', tag: 'Heli fly fishing', t: 'He knew where the big browns and rainbows were and the helo trips were perfect. We fished hard and caught a lot of fish. It was <mark>world-class fly fishing with a world-class guide.</mark>' },
+    { n: 'Jeff Thorp', i: 'JT', tag: 'Fly fishing', t: 'Julian had <mark>the eyes of an eagle</mark> and the demeanor of one of your good friends. Even when I blew a shot at a 10lb fish he would never make you feel bad.' },
+    { n: 'Jacen William Neale', i: 'JN', tag: 'River & lake', t: 'We have fished with several guides around NZ. The best trips we do are always with Julian — his knowledge and help improving our technique is <mark>second to none.</mark>' },
+    { n: 'Eric Dudley', i: 'ED', tag: '2-day trip', t: 'I spent 2 days fishing the Rotorua area with Julian and could not have had a better experience. He was extremely knowledgeable and <mark>put me on some huge fish.</mark>' },
+    { n: 'Sarah Nairn', i: 'SN', tag: 'Boat charter', t: 'We caught a fantastic amount of fish — to the point where <mark>other people on the wharf were asking who we fished with</mark> and where.' },
+    { n: 'Shanhua Fang', i: 'SF', tag: 'Beginner fly', t: 'Julian is professional, <mark>patient and responsive.</mark> Under his guidance we not only improved our fly fishing skill, but also caught several rainbow trout.' }
+  ];
+  const slides = $('#rvSlides'), people = $('#rvPeople'), timer = $('#rvTimer');
+  const stars = `<div class="stars">${icon('star').repeat(5)}</div>`;
+  slides.innerHTML = REVIEWS.map(r => `<article class="rv-slide">${stars}<blockquote>${r.t}</blockquote>
+    <footer><span class="av">${r.i}</span><div><strong>${r.n}</strong><small>Google review</small></div><span class="tag">${r.tag}</span></footer></article>`).join('');
+  people.innerHTML = REVIEWS.map((r, k) => `<button type="button" aria-label="Review by ${r.n}" data-k="${k}">${r.i}</button>`).join('');
+  let rv = 0, rvT;
+  function showRv(k) {
+    rv = (k + REVIEWS.length) % REVIEWS.length;
+    $$('.rv-slide', slides).forEach((s, j) => s.classList.toggle('on', j === rv));
+    $$('button', people).forEach((b, j) => b.classList.toggle('active', j === rv));
+    $('#rvNum').textContent = String(rv + 1).padStart(2, '0');
+    timer.classList.remove('run'); void timer.offsetWidth; timer.classList.add('run');
+    clearTimeout(rvT); rvT = setTimeout(() => showRv(rv + 1), 7000);
   }
-  $$('.rv-btn').forEach(b => b.addEventListener('click', () => {
-    const card = $('.rv', track); const step = card.offsetWidth + 22;
-    track.scrollBy({ left: step * +b.dataset.dir, behavior: 'smooth' });
+  $$('.rv-btn').forEach(b => b.addEventListener('click', () => showRv(rv + +b.dataset.dir)));
+  people.addEventListener('click', e => { const b = e.target.closest('button'); if (b) showRv(+b.dataset.k); });
+  const stage = $('.rv-stage');
+  stage.addEventListener('mouseenter', () => { clearTimeout(rvT); timer.style.animationPlayState = 'paused'; });
+  stage.addEventListener('mouseleave', () => { timer.style.animationPlayState = ''; showRv(rv); });
+  showRv(0);
+
+  /* ---------- Footer wordmark: letter-by-letter hover ---------- */
+  const wm = $('#wordmark');
+  wm.innerHTML = [...wm.textContent].map(c => c === ' ' ? '<span class="sp"> </span>' : `<span class="ch" aria-hidden="true">${c}</span>`).join('');
+  const chars = $$('.ch', wm);
+  chars.forEach((c, i) => c.addEventListener('mouseenter', () => {
+    chars.forEach((o, j) => { const d = Math.abs(i - j); o.classList.toggle('hot', d === 0); o.classList.toggle('near', d === 1); });
   }));
-  track.addEventListener('scroll', rvUpdate, { passive: true });
-  window.addEventListener('resize', rvUpdate); rvUpdate();
+  wm.addEventListener('mouseleave', () => chars.forEach(o => o.classList.remove('hot', 'near')));
 
   /* ---------- Enquiry form ---------- */
   $('#enquiryForm').addEventListener('submit', e => {
@@ -226,23 +253,22 @@
     mbar.classList.toggle('on', y > hero.offsetHeight * .6);
   }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
   const burger = $('.burger'), mnav = $('.mnav');
   burger.addEventListener('click', () => {
     const open = burger.getAttribute('aria-expanded') !== 'true';
     burger.setAttribute('aria-expanded', open); mnav.classList.toggle('open', open);
     mnav.setAttribute('aria-hidden', !open); document.body.style.overflow = open ? 'hidden' : '';
   });
-  $$('a', mnav).forEach(a => a.addEventListener('click', () => { burger.click(); }));
+  $$('a', mnav).forEach(a => a.addEventListener('click', () => burger.click()));
+
+  /* ---------- Catch wall loop ---------- */
+  $$('.catchwall__row').forEach(r => { const n = r.children.length; r.innerHTML += r.innerHTML; $$('img', r).slice(n).forEach(i => { i.alt = ''; i.setAttribute('aria-hidden', 'true'); }); });
 
   /* ---------- Reveal ---------- */
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
   }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 90 + 'ms'; io.observe(el); });
-
-  /* ---------- Catch wall loop ---------- */
-  $$('.catchwall__row').forEach(r => { r.innerHTML += r.innerHTML; $$('img', r).slice(r.children.length / 2).forEach(i => i.setAttribute('aria-hidden', 'true')); });
 
   /* ---------- Toast ---------- */
   let tt;
