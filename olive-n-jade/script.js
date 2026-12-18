@@ -11,7 +11,8 @@
     '2.5': { price: 2980, was: 8600, mm: [12.0, 7.6] },
     '3.0': { price: 3650, was: 10900, mm: [12.8, 8.2] }
   };
-  const SIZES = [4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
+  const SIZES = [3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];
+  const RING_NAME = 'Pear Three-Stone Ring';
   const ANGLE_LABELS = ['Top view', 'Profile', 'Side view', 'Inside the band'];
 
   const UPSELLS = [
@@ -37,7 +38,9 @@
   /* ---------- Announcement ---------- */
   const ann = $$('#announceTrack p');
   let annI = 0;
-  setInterval(() => { ann[annI].classList.remove('is-active'); annI = (annI + 1) % ann.length; ann[annI].classList.add('is-active'); }, 4200);
+  const annGo = d => { ann[annI].classList.remove('is-active'); annI = (annI + d + ann.length) % ann.length; ann[annI].classList.add('is-active'); };
+  let annT = setInterval(() => annGo(1), 4200);
+  [['#annPrev', -1], ['#annNext', 1]].forEach(([sel, d]) => $(sel).addEventListener('click', () => { annGo(d); clearInterval(annT); annT = setInterval(() => annGo(1), 4200); }));
 
   /* ---------- Header ---------- */
   const header = $('#header');
@@ -67,7 +70,7 @@
     setTimeout(apply, 220);
   }
   function still(m, n, idx) {
-    return `<div class="g-item" data-idx="${idx}"><img src="${ringImg(m, n)}" alt="The Aveline in ${METALS[m]}, ${ANGLE_LABELS[n - 1].toLowerCase()}" ${n > 2 ? 'loading="lazy"' : 'fetchpriority="high"'}><span class="g-label">${ANGLE_LABELS[n - 1]}</span></div>`;
+    return `<div class="g-item" data-idx="${idx}"><img src="${ringImg(m, n)}" alt="Pear three-stone ring in ${METALS[m]}, ${ANGLE_LABELS[n - 1].toLowerCase()}" ${n > 2 ? 'loading="lazy"' : 'fetchpriority="high"'}><span class="g-label">${ANGLE_LABELS[n - 1]}</span></div>`;
   }
   grid.addEventListener('scroll', () => {
     const i = Math.round(grid.scrollLeft / grid.clientWidth);
@@ -173,12 +176,20 @@
     $('#caratLabel').textContent = state.carat + ' ct pear';
     $('#summary').textContent = summaryText();
     $('#stickySummary').textContent = summaryText();
-    $('[data-spec="carat"]').textContent = state.carat + ' ct';
-    $('[data-spec="mm"]').textContent = `${c.mm[0].toFixed(1)} \u00d7 ${c.mm[1].toFixed(1)} mm`;
-    $('[data-spec="tcw"]').textContent = (parseFloat(state.carat) + 0.4).toFixed(2) + ' ctw';
+    const tcw = (parseFloat(state.carat) + 0.4).toFixed(2);
+    $('[data-spec="carat"]').textContent = parseFloat(state.carat).toFixed(2);
+    $('[data-spec="carat2"]').textContent = parseFloat(state.carat).toFixed(2);
+    $('[data-spec="tcw"]').textContent = tcw + ' ctw total';
+    $('[data-spec="tcw2"]').textContent = tcw + ' ctw';
+    $('#gradeLine').textContent = tcw + ' ctw \u00b7 E-F \u00b7 VS1';
+    $('#hintSummary').textContent = summaryText(false);
+    $('#hintImg').src = ringImg(state.metal, 1);
     $('#scalePear').setAttribute('d', pearPath(c.mm[0], c.mm[1]));
     $('#scaleText').textContent = `${state.carat} ct \u00b7 ${c.mm[0].toFixed(1)} \u00d7 ${c.mm[1].toFixed(1)} mm`;
-    $('.ct-us strong') && ($$('.ct-row')[5].children[0].textContent = `Price for ${state.carat} ct F VS1`, $$('.ct-row')[5].children[1].innerHTML = `<strong>${money(c.price)}</strong>`, $$('.ct-row')[5].children[2].textContent = '~' + money(c.was) + '+');
+    const pr = $$('.ct-row').pop();
+    pr.children[0].textContent = `Price for ${state.carat} ct E-F VS1`;
+    pr.children[1].innerHTML = `<strong>${money(c.price)}</strong>`;
+    pr.children[2].textContent = '~' + money(c.was) + '+';
     renderLook();
   }
 
@@ -201,7 +212,7 @@
     if (now > cut || [0, 6].includes(now.getDay())) { do { cut.setDate(cut.getDate() + 1); } while ([0, 6].includes(cut.getDay())); }
     const ms = cut - now, h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4);
     $('#countdown').textContent = `${h}h ${m}m`;
-    const arrive = addBusinessDays(cut, 8);
+    const arrive = addBusinessDays(cut, 17); // 2–3 weeks to make + insured transit
     $('#arrive').textContent = arrive.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   }
   tickDelivery(); setInterval(tickDelivery, 30000);
@@ -210,7 +221,7 @@
   const lookSel = new Set(['e68']);
   const LOOK = ['e68', 'b20', 'p62'].map(id => UPSELLS.find(u => u.id === id));
   function renderLook() {
-    const ring = { name: 'The Aveline', meta: summaryText(false), price: ringPrice(), img: ringImg(state.metal, 1) };
+    const ring = { name: RING_NAME, meta: summaryText(false), price: ringPrice(), img: ringImg(state.metal, 1) };
     $('#lookItems').innerHTML =
       `<div class="look-card is-on is-fixed"><span class="tick"></span><div class="look-card__img"><img src="${ring.img}" alt=""></div><h3>${ring.name}</h3><p>${money(ring.price)}</p><span class="plus">+</span></div>` +
       LOOK.map((u, i) => `<div class="look-card ${lookSel.has(u.id) ? 'is-on' : ''}" data-id="${u.id}" role="checkbox" tabindex="0" aria-checked="${lookSel.has(u.id)}"><span class="tick"></span><div class="look-card__img"><img src="${u.img}" alt="" loading="lazy"></div><h3>${u.name}</h3><p>${money(u.price)}</p>${i < LOOK.length - 1 ? '<span class="plus">+</span>' : ''}</div>`).join('');
@@ -281,7 +292,7 @@
   }
   function addRing(set = false) {
     const id = ['r316', state.metal, state.carat, state.size, state.engraving].join('|');
-    addItem({ id, name: 'The Aveline', meta: summaryText(), price: ringPrice(), img: ringImg(state.metal, 1), set }, 'silent');
+    addItem({ id, name: RING_NAME, meta: summaryText(), price: ringPrice(), img: ringImg(state.metal, 1), set }, 'silent');
   }
   function addItem(item, open = true) {
     const ex = cart.find(i => i.id === item.id);
@@ -376,6 +387,9 @@
   overlay.onclick = closeAll;
   $$('[data-close-drawer]').forEach(b => b.onclick = closeAll);
   $('#sizeGuideBtn').onclick = () => openPanel($('#sizeDrawer'));
+  $('#hintBtn').onclick = () => openPanel($('#hintDrawer'));
+  $('#hintForm').addEventListener('submit', e => { e.preventDefault(); closeAll(); toast('Hint sent. Fingers crossed!'); e.target.reset(); });
+  $('#shopPayBtn').onclick = () => { if (!needSize()) return; toast('Opens Shop Pay express checkout on the live store'); };
   [$('#apptBtn'), $('#apptBtn2')].forEach(b => b.onclick = () => openPanel($('#apptDrawer')));
   addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
@@ -406,12 +420,19 @@
   const ctaObs = new IntersectionObserver(([e]) => {
     const past = !e.isIntersecting && e.boundingClientRect.top < 0;
     sticky.classList.toggle('is-on', past);
+    document.body.classList.toggle('has-sticky', past);
     sticky.setAttribute('aria-hidden', !past);
   });
   ctaObs.observe($('#addToBag'));
 
   // review chips (visual only)
   $$('.review-filters .chip').forEach(c => c.addEventListener('click', () => $$('.review-filters .chip').forEach(x => x.classList.toggle('is-active', x === c))));
+
+  /* ---------- Font switch (review only) ---------- */
+  $$('.font-switch button').forEach(b => b.addEventListener('click', () => {
+    $$('.font-switch button').forEach(x => x.classList.toggle('is-active', x === b));
+    document.body.classList.toggle('font-refined', b.dataset.font === 'refined');
+  }));
 
   /* ---------- Toast ---------- */
   let tT;
