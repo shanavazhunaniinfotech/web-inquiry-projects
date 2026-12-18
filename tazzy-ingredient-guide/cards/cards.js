@@ -134,6 +134,36 @@
     return t.scrollHeight <= t.clientHeight + 0.5 && (!p || p.scrollWidth <= p.clientWidth + 0.5);
   }
 
+  /* 4-up print sheet: US Letter landscape (11 × 8.5 in = 1056 × 816 px), four
+     cards at full 5 × 3 in size in a 2 × 2 grid sharing cut lines, outer edges
+     with bleed, crop marks in the margin. All four cards are the same product,
+     so fronts and backs line up when printed double-sided. side: "front"|"back" */
+  var SHEET = { w: 1056, h: 816, x0: 48, y0: 120, cols: 2, rows: 2, bleed: 12 };
+  function sheet(c, side, opts) {
+    var S = SHEET, html = "", r, k;
+    var card = side === "back" ? back(c, opts) : front(c, opts);
+    for (r = 0; r < S.rows; r++) for (k = 0; k < S.cols; k++) {
+      var l = k === 0 ? S.bleed : 0, t = r === 0 ? S.bleed : 0;
+      var rr = k === S.cols - 1 ? S.bleed : 0, b = r === S.rows - 1 ? S.bleed : 0;
+      html += '<div class="sh-cell" style="left:' + (S.x0 + k * W - l) + "px;top:" + (S.y0 + r * H - t) + "px;width:" + (W + l + rr) + "px;height:" + (H + t + b) + 'px">' +
+        '<div class="sh-card" style="left:' + (l - S.bleed) + "px;top:" + (t - S.bleed) + 'px">' + card + "</div></div>";
+    }
+    var marks = "", gx = S.x0 + S.cols * W, gy = S.y0 + S.rows * H, len = 24, gap = S.bleed + 6;
+    for (k = 0; k <= S.cols; k++) {
+      var x = S.x0 + k * W;
+      marks += '<i class="sh-mark v" style="left:' + x + "px;top:" + (S.y0 - gap - len) + "px;height:" + len + 'px"></i>';
+      marks += '<i class="sh-mark v" style="left:' + x + "px;top:" + (gy + gap) + "px;height:" + len + 'px"></i>';
+    }
+    for (r = 0; r <= S.rows; r++) {
+      var y = S.y0 + r * H;
+      marks += '<i class="sh-mark h" style="top:' + y + "px;left:" + (S.x0 - gap - len) + "px;width:" + len + 'px"></i>';
+      marks += '<i class="sh-mark h" style="top:' + y + "px;left:" + (gx + gap) + "px;width:" + len + 'px"></i>';
+    }
+    var label = '<p class="sh-label" style="top:' + (gy + gap + len + 10) + 'px">Tazzy Makeup · ' + esc(c.name || "Product Name") + " · " + (side === "back" ? "Back (ingredients)" : "Front") +
+      " · 4 cards, 5 × 3 in each · Print at 100% / Actual size on US Letter · Cut on the crop marks</p>";
+    return '<div class="sh-page" data-side="' + side + '">' + html + marks + label + "</div>";
+  }
+
   /* Never shrinks the ingredient text below its minimum size: only line spacing
      tightens. Returns true when everything fits. */
   function fits(backEl) {
@@ -155,5 +185,5 @@
     return wrap ? inner.offsetHeight / wrap.clientHeight : 0;
   }
 
-  global.TazzyCards = { CARDS: CARDS, UNIVERSAL: UNIVERSAL, W: W, H: H, front: front, back: back, fit: fit, fill: fill, frontFits: frontFits, esc: esc };
+  global.TazzyCards = { CARDS: CARDS, UNIVERSAL: UNIVERSAL, W: W, H: H, front: front, back: back, sheet: sheet, SHEET: SHEET, fit: fit, fill: fill, frontFits: frontFits, esc: esc };
 })(window);

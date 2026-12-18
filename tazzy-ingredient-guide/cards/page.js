@@ -52,6 +52,10 @@
     T.CARDS.map(function (c) {
       return '<li><a href="' + pdfName(c) + '" download>' + c.num + " · " + T.esc(c.name) + " <span>PDF · front + back</span></a></li>";
     }).join("") +
+    '<li class="all"><a href="pdf/tazzy-print-sheets-4up-all.pdf" download>Print sheets, 4 per page (US Letter) <span>all 7 · 14 pages</span></a></li>' +
+    T.CARDS.map(function (c) {
+      return '<li><a href="pdf/tazzy-print-sheet-4up-' + c.num + "-" + c.id + '.pdf" download>' + c.num + " · " + T.esc(c.name) + " <span>4 per page · front + back</span></a></li>";
+    }).join("") +
     '<li><a href="pdf/tazzy-master-template.pdf" download>Master template, no QR <span>PDF</span></a></li>' +
     '<li><a href="pdf/tazzy-master-template-with-qr.pdf" download>Master template, with QR <span>PDF · for later</span></a></li>' +
     '<li><a href="template/">Editable card template <span>open in browser</span></a></li>';
