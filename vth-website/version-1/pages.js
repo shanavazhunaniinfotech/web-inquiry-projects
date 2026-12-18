@@ -297,9 +297,9 @@
   }
 
   /* ---------- Pricing by sector ---------- */
-  var pd = $('#priceData');
+  var pd = window.VTH_PRICES && $('#pPlans');
   if (pd) {
-    var PD = JSON.parse(pd.textContent), pfor = 'COMPANY';
+    var PD = window.VTH_PRICES, pfor = 'COMPANY';
     var qs = new URLSearchParams(location.search).get('s');
     var cur = (SECT.some(function (s) { return s.slug === qs; }) ? qs : ($('#psectSel') ? '' : 'adult-care'));
     var chips = $('#pSect');
@@ -343,8 +343,7 @@
     if (psel) {
       var KEY = 'vthPriceSector';
       /* sample per-sector figures: venue session price and course count (credit and subscription prices come from the sector price data) */
-      var EX = { 'adult-care': 200, 'childminders': 180, 'children-services': 250, 'childrens-home': 250, 'early-years': 180,
-        'education': 250, 'foster-care': 220, 'leaving-care': 220 };   /* sample venue session prices */
+      var EX = window.VTH_VENUE;   /* sample venue session prices (prices.js) */
       var countOf = function (slug) {
         var hit = null; ((PD[slug] || {}).COMPANY || []).some(function (p) { return p.b.some(function (x) { var m = /^([\d,]+\+) vocational/.exec(x); if (m) hit = m[1]; return !!m; }); });
         return hit;
