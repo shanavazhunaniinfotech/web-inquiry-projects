@@ -68,12 +68,12 @@
   };
   var CATKEYS = [['employment', /employment|work/], ['housing', /housing|tenan|landlord/], ['family', /family|relationship|divorce/], ['money', /money|debt/], ['consumer', /consumer/], ['criminal', /criminal/], ['letters', /letters|notice/], ['more', /more legal|other/]];
   var INFO = {
-    'about us': ['About Free Lawyer', 'Free Lawyer gives clear, plain-English legal guidance for everyday people: what your situation means, your options, the right paperwork and your next step. Expert-led guidance, supported by AI.'],
-    'our experts': ['Our experts', 'Our guidance is written and reviewed by qualified legal experts. Named profiles will appear here once the panel is confirmed.'],
+    'about us': ['About Free Lawyer', 'Free Lawyer gives clear, plain-English legal guidance for everyday people: what your situation means, your options, the right paperwork and your next step. Plain-English guidance, supported by AI.'],
+    'our experts': ['Our experts', 'Where a named person has reviewed a page we will say so. Named reviewers will appear here once the panel is confirmed.'],
     'careers': ['Careers', 'We are not advertising roles in this prototype. Ask us in the chat if you would like to hear about future openings.'],
     'letter checker': ['Letter Checker', 'Upload or describe an official letter and Free Lawyer explains what it means, how urgent it is and what to do next. Start it from the Ask box at the top of the page.'],
     'privacy': ['Privacy', 'Everything you share is encrypted and kept confidential. We never sell your data and you can delete your case at any time. (Full privacy notice to be added before launch.)'],
-    'terms': ['Terms', 'Free Lawyer provides legal information and expert-led guidance. It is not a substitute for representation by a solicitor in court. (Full terms to be added before launch.)'],
+    'terms': ['Terms', 'Free Lawyer provides legal information and plain-English guidance. It is not a substitute for representation by a solicitor in court. (Full terms to be added before launch.)'],
     'cookies': ['Cookies', 'Cookie settings will appear here once the final site is built.'],
     'social': ['Follow Free Lawyer', 'Our social profiles will be linked here once the accounts are live. For now, the quickest way to reach us is the live chat.']
   };
@@ -116,20 +116,38 @@
   var TPL_CATS = ['All', 'Housing', 'Money & Debt', 'Employment', 'Criminal', 'Consumer', 'Family', 'Letters'];
 
   /* ---------- live chat (G1) ---------- */
-  var KEY = 'fx-chat-v1:' + NAME;
+  var KEY = 'fx-chat-v2:' + NAME;
   var chat = { open: false, s: null, dom: {} };
   var PRIORITY = /danger|violen|abus|threat|suicid|self.?harm|hurt (me|myself)|afraid for|homeless tonight|evict(ed)? (today|now|tonight)|bailiffs? (are )?(at|outside)|arrest|emergency|urgent|immediately|999|locked out/i;
   var HUMAN = /(person|human|someone|adviser|advisor|solicitor|agent|team|call me|ring me|speak to|talk to)/i;
+  var ICON_BIG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+  var ICON_SMALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 10h6V4M10 14H4v6M20 4l-7 7M4 20l7-7"/></svg>';
   var REPLIES = [
-    [/landlord|evict|section 21|section 8|tenan|deposit|repair|rent/i, 'A landlord usually has to follow set steps before you can be made to leave, and a notice is not the same as an eviction order. You often have more time than the notice suggests. Keep every letter and message, and do not hand back the keys until you have checked your options.'],
-    [/debt|bailiff|ccj|creditor|collector|owe|loan|arrears/i, 'You are not usually required to pay a debt straight away just because someone asks. It helps to check that the debt is yours and the amount is right, then offer what you can genuinely afford. Keep every letter and do not ignore court papers.'],
-    [/dismiss|redundan|employ|work|boss|wage|pay|grievance|contract|fired|sacked/i, 'There are time limits for most workplace claims, so it helps to act early. A good first step is to write down dates and what was said, then raise it in writing with your employer. Keep copies of everything.'],
-    [/charge|police|court|criminal|offence|arrest|bail|caution|plea/i, 'If you have been charged, the most important things are the date of your first hearing, what you are charged with, and getting advice before you answer questions. You are allowed to have a solicitor with you.'],
-    [/divorce|separat|child|custody|contact|maintenance|partner|ex\b/i, 'When you separate, the main things to sort out are arrangements for the children, money and where each of you will live. Courts expect people to try to agree things first, and we can show you the steps.'],
-    [/refund|faulty|consumer|scam|chargeback|shop|goods|delivery|subscription/i, 'If something you bought is faulty or not as described, you generally have the right to ask for a repair, replacement or refund, depending on how long ago you bought it. Paying by card can give you extra ways to get money back.'],
-    [/letter|notice|summons|hmrc|council|fine|penalty|parking/i, 'Official letters often have a deadline, so the date on the letter matters most. Tell me who it is from and what it asks you to do, and I can explain what it means and what you could do next.']
+    ['housing', /landlord|evict|section 21|section 8|tenan|deposit|repair|rent|housing|home\b/i, 'A landlord usually has to follow set steps before you can be made to leave, and a notice is not the same as an eviction order. You often have more time than the notice suggests. Keep every letter and message, and do not hand back the keys until you have checked where you stand.'],
+    ['debt', /debt|bailiff|ccj|creditor|collector|owe|loan|arrears|money/i, 'You are not usually required to pay a debt straight away just because someone asks. It helps to check that the debt is yours and the amount is right, then offer what you can genuinely afford. Keep every letter and do not ignore court papers.'],
+    ['work', /dismiss|redundan|employ|work|boss|wage|pay|grievance|contract|fired|sacked/i, 'There are time limits for most workplace claims, so it helps to act early. A good first step is to write down dates and what was said, then raise it in writing with your employer. Keep copies of everything.'],
+    ['crime', /charge|police|court|criminal|offence|arrest|bail|caution|plea/i, 'If you have been charged, the most important things are the date of your first hearing, what you are charged with, and getting advice before you answer questions. You are allowed to have a solicitor with you.'],
+    ['family', /divorce|separat|child|custody|contact|maintenance|partner|ex\b/i, 'When you separate, the main things to sort out are arrangements for the children, money and where each of you will live. Courts expect people to try to agree things first, and we can show you the steps.'],
+    ['consumer', /refund|faulty|consumer|scam|chargeback|shop|goods|delivery|subscription/i, 'If something you bought is faulty or not as described, you generally have the right to ask for a repair, replacement or refund, depending on how long ago you bought it. Paying by card can give you extra ways to get money back.'],
+    ['letter', /letter|notice|summons|hmrc|council|fine|penalty|parking|benefit/i, 'Official letters often have a deadline, so the date on the letter matters most. Tell me who it is from and what it asks you to do, and I can explain what it means and what you could do next.']
   ];
-  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.msgs) return s; } catch (e) { } return { msgs: [], step: null, data: {}, done: false, priority: false }; }
+  var GENERIC = 'Thanks for explaining. In general, the first steps are to write down what happened and when, keep every letter, message and receipt, and note any deadline. Tell me a bit more and I can narrow down what applies to you.';
+  var FOLLOW = [
+    'That helps. The next thing to check is whether any deadline applies. If you have a date on a letter or notice, tell me what it is.',
+    'Thanks. People in your position often find it useful to gather the paperwork first: letters, emails, messages and dates. That keeps your options open.'
+  ];
+  var COSTS = {
+    housing: { t: 'your housing problem', cost: 'Housing charities and council advice services are often free. A solicitor typically charges about £150–£300 an hour, or a fixed fee of roughly £200–£500 to respond to a notice. If it goes to court, costs can pass £1,500 unless you qualify for legal aid.', best: 'The notice is found to be invalid or withdrawn, you stay in your home and any deposit or repair issue is put right.', worst: 'A possession order is made and you have to leave, with some costs added.' },
+    debt: { t: 'your money and debt problem', cost: 'Free debt advice is available from charities. A solicitor typically charges about £150–£300 an hour. A letter challenging a debt is often a fixed fee of £100–£300, and court work can cost £1,000 or more.', best: 'The debt is disputed or written down, and you agree an affordable payment plan with no court action.', worst: 'A county court judgment is made against you and enforcement, such as bailiffs, follows.' },
+    work: { t: 'your work problem', cost: 'Free early help is available through ACAS and trade unions. A solicitor typically charges about £150–£300 an hour. Many employment solicitors offer a fixed-fee first review of around £100–£300. A tribunal claim can cost several thousand pounds if you pay privately.', best: 'The issue is settled early in writing, with pay, a reference or a settlement sum agreed.', worst: 'A claim is out of time or not strong enough, and you carry your own costs.' },
+    crime: { t: 'your criminal matter', cost: 'Free legal advice at the police station is available to everyone. Legal aid can cover court representation if you qualify. Paying privately, a solicitor typically charges about £150–£400 an hour, and a trial can cost several thousand pounds.', best: 'The case is dropped or you are found not guilty.', worst: 'A conviction with a fine, a community order or a custodial sentence, depending on the charge.' },
+    family: { t: 'your family matter', cost: 'Mediation typically costs about £100–£150 a session, and a first meeting is sometimes free. A family solicitor typically charges about £200–£350 an hour. Contested court cases can cost several thousand pounds each.', best: 'You and the other person agree arrangements for the children and money without going to court.', worst: 'A contested court case that is slow, costly and stressful, with the court deciding the outcome.' },
+    consumer: { t: 'your consumer problem', cost: 'Raising it with the seller is free, and many ombudsman services are free. A small claims court claim usually costs a court fee of about £35–£455 depending on the amount, with little or no solicitor cost.', best: 'You get a refund, repair or replacement without needing to go further.', worst: 'The seller refuses and you decide not to pursue it, or you lose a small claim and pay the fee.' },
+    letter: { t: 'your official letter', cost: 'Checking what a letter means is often free through advice services. A solicitor typically charges about £150–£300 an hour, or a fixed fee of roughly £100–£300 for a reply.', best: 'The letter is understood in time, answered correctly and the matter closes.', worst: 'The deadline is missed and the other side takes further action, which can add costs.' },
+    general: { t: 'your situation', cost: 'Many problems can start with free advice services. A solicitor typically charges about £150–£300 an hour, with fixed fees of around £100–£500 for a single letter or document. Court action can cost £1,500 or more.', best: 'The issue is settled early and cheaply, in writing.', worst: 'The matter reaches court and takes longer and costs more than you expected.' }
+  };
+  function topicOf(t) { for (var i = 0; i < REPLIES.length; i++) if (REPLIES[i][1].test(t)) return REPLIES[i][0]; return 'general'; }
+  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.msgs) return s; } catch (e) { } return { msgs: [], step: null, data: {}, done: false, priority: false, turns: 0, answered: false, big: false, topic: 'general', after: null, q: '' }; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(chat.s)); } catch (e) { } }
   function buildChat() {
     chat.s = load();
@@ -140,31 +158,80 @@
     p.id = 'fx-panel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', NAME + ' chat'); p.hidden = true;
     p.innerHTML =
       '<div class="fx-hd"><div class="fx-av">' + ICON_CHAT + '</div><div class="fx-ht"><b>' + esc(NAME) + ' Assistant</b><small><i></i>AI assistant · a person can join</small></div>' +
+      '<button type="button" class="fx-hb fx-size" data-a="size" aria-label="Make chat bigger" title="Make chat bigger" hidden>' + ICON_BIG + '</button>' +
       '<button type="button" class="fx-hb" data-a="min" aria-label="Minimise chat">' + ICON_MIN + '</button><button type="button" class="fx-hb" data-a="close" aria-label="Close chat">' + ICON_X + '</button></div>' +
       '<div class="fx-msgs" role="log" aria-live="polite"></div><div class="fx-chips"></div>' +
       '<form class="fx-in" autocomplete="off"><textarea rows="1" aria-label="Type your message" placeholder="Type your message"></textarea><button type="submit" class="fx-send" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>';
     document.body.appendChild(btn); document.body.appendChild(p);
-    chat.dom = { btn: btn, p: p, msgs: $('.fx-msgs', p), chips: $('.fx-chips', p), ta: $('textarea', p), form: $('form', p) };
+    chat.dom = { btn: btn, p: p, msgs: $('.fx-msgs', p), chips: $('.fx-chips', p), ta: $('textarea', p), form: $('form', p), size: $('.fx-size', p) };
     btn.addEventListener('click', function () { openChat(); });
-    p.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b) closeChat(); });
+    p.addEventListener('click', function (e) {
+      var o = e.target.closest('[data-opt]'); if (o) { option(o.getAttribute('data-opt')); return; }
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      if (b.getAttribute('data-a') === 'size') { setBig(!chat.s.big); return; }
+      closeChat();
+    });
     chat.dom.form.addEventListener('submit', function (e) { e.preventDefault(); send(chat.dom.ta.value); });
     chat.dom.ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(chat.dom.ta.value); } });
     chat.dom.ta.addEventListener('input', function () { this.style.height = 'auto'; this.style.height = Math.min(110, this.scrollHeight) + 'px'; });
     p.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeChat(); } });
     render();
   }
+  function setBig(on) {
+    var s = chat.s, p = chat.dom.p, b = chat.dom.size;
+    s.big = !!on; save();
+    p.classList.toggle('fx-big', s.big);
+    b.innerHTML = s.big ? ICON_SMALL : ICON_BIG;
+    var lab = s.big ? 'Make chat smaller' : 'Make chat bigger';
+    b.setAttribute('aria-label', lab); b.title = lab; b.setAttribute('aria-pressed', s.big ? 'true' : 'false');
+    if (s.big && window.matchMedia('(max-width:600px)').matches) document.body.classList.add('fx-lock');
+    chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
+  }
+  function showSize() {
+    var s = chat.s; chat.dom.size.hidden = !s.answered;
+    chat.dom.p.classList.toggle('fx-big', !!(s.answered && s.big));
+    var lab = s.big ? 'Make chat smaller' : 'Make chat bigger';
+    chat.dom.size.innerHTML = s.big ? ICON_SMALL : ICON_BIG; chat.dom.size.setAttribute('aria-label', lab); chat.dom.size.title = lab;
+  }
   function bubble(m) {
     var d = el('div', 'fx-m ' + (m.r === 'u' ? 'u' : 'b'));
-    d.innerHTML = (m.badge ? '<span class="fx-pri">Priority</span>' : '') + esc(m.t).replace(/\n/g, '<br>');
+    if (m.kind === 'summary') {
+      var c = COSTS[m.topic] || COSTS.general; d.className += ' fx-card2';
+      d.innerHTML = '<span class="fx-ai">AI-generated estimate</span><b class="fx-ct">What getting help with ' + esc(c.t) + ' could look like</b>' +
+        '<div class="fx-row"><b>Typical cost</b>' + esc(c.cost) + '</div>' +
+        '<div class="fx-row best"><b>Best possible outcome</b>' + esc(c.best) + '</div>' +
+        '<div class="fx-row worst"><b>Worst possible outcome</b>' + esc(c.worst) + '</div>' +
+        '<p class="fx-fine">These are general, illustrative figures for this prototype, not a quote or legal advice. No solicitor is live in this chat.</p>';
+    } else if (m.kind === 'options') {
+      d.className += ' fx-card2';
+      d.innerHTML = '<b class="fx-ct">How would you like to take this forward?</b><button type="button" class="fx-opt" data-opt="sub"><b>Purchase a monthly subscription</b><small>Cancel any time</small></button><button type="button" class="fx-opt" data-opt="bc"><b>Broadcast your enquiry to our network</b><small>Share a short summary with advisers in our network</small></button>';
+    } else if (m.kind === 'checkout') {
+      d.className += ' fx-card2';
+      d.innerHTML = '<span class="fx-ai">Demo checkout</span><b class="fx-ct">Free Lawyer monthly subscription</b>' +
+        '<div class="fx-row"><b>Price</b>£9.99 a month (demo price). Cancel any time, in two clicks.</div>' +
+        '<div class="fx-row"><b>What you get</b>Unlimited AI guidance, the letter checker, templates and forms, and your saved case.</div>' +
+        '<div class="fx-row"><b>Email</b>' + esc(chat.s.data.email || 'Not given (you can add it in the chat)') + '</div>' +
+        '<div class="fx-acts"><button type="button" class="fx-opt go" data-opt="subok">Confirm demo subscription</button><button type="button" class="fx-opt" data-opt="back">Not now</button></div>' +
+        '<p class="fx-fine">Demo only. No payment is taken and no account is created.</p>';
+    } else if (m.kind === 'bcast') {
+      d.className += ' fx-card2';
+      d.innerHTML = '<span class="fx-ai">Demo broadcast</span><b class="fx-ct">Broadcast your enquiry to our network</b>' +
+        '<div class="fx-row"><b>What is shared</b>A short AI-written summary of ' + esc((COSTS[m.topic] || COSTS.general).t) + '. Not your name.</div>' +
+        '<div class="fx-row"><b>What happens next</b>Advisers in the network can reply to ' + esc(chat.s.data.email || 'your email') + '. You choose who to talk to.</div>' +
+        '<div class="fx-acts"><button type="button" class="fx-opt go" data-opt="bcok">Send to the network (demo)</button><button type="button" class="fx-opt" data-opt="back">Not now</button></div>' +
+        '<p class="fx-fine">Demo only. Nothing is sent. No solicitor is live in this chat.</p>';
+    } else {
+      d.innerHTML = (m.badge ? '<span class="fx-pri">Priority</span>' : '') + esc(m.t).replace(/\n/g, '<br>');
+    }
     return d;
   }
   function render() {
     var s = chat.s, box = chat.dom.msgs; box.innerHTML = '';
     if (!s.msgs.length) {
-      s.msgs.push({ r: 'b', t: 'Hi! I’m the ' + NAME + ' assistant. How can I help?' }); save();
+      s.msgs.push({ r: 'b', t: 'Hi! I’m the ' + NAME + ' assistant, an AI. What’s happened, or what do you need help with?' }); save();
     }
     s.msgs.forEach(function (m) { box.appendChild(bubble(m)); });
-    chips(); box.scrollTop = box.scrollHeight;
+    showSize(); chips(); box.scrollTop = box.scrollHeight;
   }
   function chips() {
     var s = chat.s, c = chat.dom.chips; c.innerHTML = '';
@@ -173,6 +240,8 @@
     else { chat.dom.ta.placeholder = 'Type your message'; chat.dom.ta.setAttribute('inputmode', 'text'); }
     if (!s.step && s.msgs.length <= 1) list = ['I’ve received a letter', 'Housing problem', 'Debt or money', 'Work problem', 'Talk to a person'];
     else if (!s.step && !s.done) list = ['Talk to a person'];
+    if (s.step === 'email' && s.after === 'answer') list = ['Continue without email'];
+    if (s.step === 'name' && s.after === 'answer') list = ['Continue without name'];
     list.forEach(function (t) { var b = el('button', 'fx-chip' + (t === 'Talk to a person' ? ' hl' : ''), esc(t)); b.type = 'button'; b.onclick = function () { send(t); }; c.appendChild(b); });
     chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
   }
@@ -188,20 +257,57 @@
   }
   function askStep() {
     var s = chat.s;
-    if (s.step === 'name') say('Can I take your name?');
-    else if (s.step === 'email') say('Thanks. What is the best email address to reach you on?');
+    if (s.step === 'email') say('Before we get started, what’s the best email for you, in case we get cut off or you need to go? We can carry on our chat any time.');
+    else if (s.step === 'name') say('Thanks. Can I take your name?');
     else if (s.step === 'phone') say('And a phone number, in case it is easier to call? (You can type "skip" if you would rather not say.)');
     chips();
+  }
+  function beginContact(after) { var s = chat.s; s.after = after; s.step = s.data.email ? (s.data.name ? null : 'name') : 'email'; save(); if (s.step) askStep(); else afterContact(); }
+  function afterContact() {
+    var s = chat.s; s.step = null; save();
+    if (s.after === 'handover') { s.after = null; finish(); return; }
+    s.after = null; s.answered = true; s.turns = 1; save();
+    answer(s.q);
+  }
+  function answer(text) {
+    var s = chat.s, r = null, first = (s.data.name || '').trim().split(/\s+/)[0];
+    for (var i = 0; i < REPLIES.length; i++) if (REPLIES[i][1].test(text)) { r = REPLIES[i]; s.topic = r[0]; break; }
+    say((first ? 'Thanks, ' + first + '. ' : 'Thanks. ') + (r ? r[2] : GENERIC) + '\n\nThis answer is from an AI and is general information, not legal advice. Is there anything you would like to add?');
+    showSize(); save();
+  }
+  function followUp(text) {
+    var s = chat.s; s.turns = (s.turns || 1) + 1; save();
+    if (s.turns >= 3 && !s.journey) {
+      s.journey = 'offered'; save();
+      say('Thanks, that gives me enough to go on. Before you decide what to do next, here is a short summary.');
+      say('', { kind: 'summary', topic: s.topic });
+      say('', { kind: 'options' });
+      return;
+    }
+    var r = null; for (var i = 0; i < REPLIES.length; i++) if (REPLIES[i][1].test(text)) { r = REPLIES[i]; s.topic = r[0]; break; }
+    say((r ? r[2] : FOLLOW[(s.turns - 2) % FOLLOW.length]) + '\n\nThis is general information from an AI, not legal advice.');
+  }
+  function option(o) {
+    if (chat.busy) return; var s = chat.s;
+    var userSay = { sub: 'I’d like a monthly subscription', bc: 'Broadcast my enquiry to your network', back: 'Not now', subok: 'Confirm my demo subscription', bcok: 'Send it to the network' }[o]; if (!userSay) return;
+    s.msgs.push({ r: 'u', t: userSay }); save(); chat.dom.msgs.appendChild(bubble({ r: 'u', t: userSay })); chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
+    typing(function () {
+      if (o === 'sub') { say('Great. Here is the demo checkout. You can cancel at any time.'); say('', { kind: 'checkout' }); }
+      else if (o === 'bc') { say('Here is what would be shared with our network. You stay in control.'); say('', { kind: 'bcast', topic: s.topic }); }
+      else if (o === 'back') { say('No problem. You can choose when you are ready.'); say('', { kind: 'options' }); }
+      else if (o === 'subok') { s.journey = 'subscribed'; save(); say('Your demo subscription is set up. Normally you would get a confirmation at ' + (s.data.email || 'your email') + ', and you could cancel any time from your account.\n\nNext steps: add the letter or documents you have, and I will help you prepare. I am an AI. No solicitor is live in this chat.'); }
+      else if (o === 'bcok') { s.journey = 'broadcast'; save(); say('Your enquiry has been broadcast to our network (demo). Normally, advisers who can help would reply to ' + (s.data.email || 'your email') + ' within one working day, and you choose who to talk to.\n\nI am an AI, and no solicitor is live in this chat. You can keep chatting with me in the meantime.'); }
+    });
   }
   function startHandover(priority) {
     var s = chat.s;
     if (s.done) { say('A member of the team already has your details and will reply here.'); return; }
-    s.step = 'name'; save(); askStep();
+    beginContact('handover');
   }
   function finish() {
     var s = chat.s, first = (s.data.name || '').trim().split(/\s+/)[0];
     s.step = null; s.done = true; save();
-    say('Thanks, ' + first + '. A member of the team will reply here.');
+    say('Thanks, ' + first + '. A member of the team will reply here and by email. I am an AI, and no person is live in this chat right now.');
     if (!ukOpen()) say('We’re offline now; we’ll reply by email and here.');
     chips();
   }
@@ -223,27 +329,29 @@
     ta.value = ''; ta.style.height = 'auto'; chat.dom.chips.innerHTML = '';
     chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
     if (s.step) {
-      var err = validate(s.step, text);
+      var skip = /^continue without (email|name)$/i.test(text) && s.after === 'answer' && (s.step === 'email' || s.step === 'name');
+      var err = skip ? '' : validate(s.step, text);
       typing(function () {
         if (err) { say(err); return; }
-        if (s.step === 'phone' && /^skip$/i.test(text)) { s.data.phone = ''; } else s.data[s.step] = text;
-        s.step = s.step === 'name' ? 'email' : s.step === 'email' ? 'phone' : null; save();
-        if (s.step) askStep(); else finish();
+        if (skip) { /* polite ask, not a gate: carry on */ }
+        else if (s.step === 'phone' && /^skip$/i.test(text)) { s.data.phone = ''; } else s.data[s.step] = text;
+        s.step = s.step === 'email' ? 'name' : (s.step === 'name' && s.after === 'handover') ? 'phone' : null; save();
+        if (s.step) askStep(); else afterContact();
       });
       return;
     }
     typing(function () {
+      var isHuman = HUMAN.test(text) && /talk|speak|person|human|someone|adviser|advisor|solicitor|call|team|agent/i.test(text) && text.length < 60;
       if (PRIORITY.test(text) && !s.done) {
         s.priority = true; save();
         say('I’m marking this as a priority and getting a person to you straight away. If anyone is in immediate danger, call 999.', { badge: 1 });
         startHandover(true); return;
       }
-      if (HUMAN.test(text) && /talk|speak|person|human|someone|adviser|advisor|solicitor|call|team|agent/i.test(text) && text.length < 60) { say('Of course. I’ll bring a person in. First I need a few details.'); startHandover(); return; }
+      if (isHuman) { say('Of course. I’ll bring a person in. First I need a few details.'); startHandover(); return; }
       if (s.done) { say('Thanks, I’ve added that. A member of the team will see it and reply here.'); return; }
-      for (var i = 0; i < REPLIES.length; i++) {
-        if (REPLIES[i][0].test(text)) { say(REPLIES[i][1] + '\n\nThis is general information, not legal advice. Would you like a person to look at your situation?'); return; }
-      }
-      say('I’m not sure I can answer that one well, so I’ll pass this to the team.'); startHandover();
+      if (!s.answered) { s.q = text; s.topic = topicOf(text); save(); beginContact('answer'); return; }
+      if (s.journey) { say('Thanks. ' + (s.journey === 'offered' ? 'Whenever you are ready, choose one of the two options above.' : 'I’ve noted that. You can keep chatting with me, and I am an AI. No solicitor is live in this chat.')); return; }
+      followUp(text);
     });
   }
   function openChat(prefill) {
@@ -252,6 +360,7 @@
     chat.open = true; chat.dom.p.hidden = false; chat.dom.btn.classList.add('hide');
     document.body.classList.add('fx-chat-open');
     if (window.matchMedia('(max-width:600px)').matches) document.body.classList.add('fx-lock');
+    showSize();
     chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
     setTimeout(function () { chat.dom.ta.focus(); }, 30);
     if (prefill) send(prefill);
@@ -419,7 +528,7 @@
     if (a.dataset.go) { e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); var m = $('#menu'); if (m) m.classList.remove('open'); scrollToEl($(a.dataset.go) || (a.dataset.go === '#templates' && ($('#paperwork') || $('#fx-tpl')))); return true; }
     if (a.dataset.chatopen) { e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); openChat(); return true; }
     if (a.dataset.contact) { e.preventDefault(); contactModal(); return true; }
-    if (/get my legal advice/.test(text)) { e.preventDefault(); cta(); return true; }
+    if (/get my legal advice|^find help/.test(text)) { e.preventDefault(); cta(); return true; }
     if (/^sign in/.test(text)) { e.preventDefault(); authModal('in'); return true; }
     if (/create (a )?free account|^create account|^join free/.test(text)) { e.preventDefault(); authModal('up'); return true; }
     if (/talk to our team|start a chat|chat with (us|a person)|talk to a person/.test(text)) { e.preventDefault(); openChat(); return true; }
@@ -447,7 +556,7 @@
     document.addEventListener('click', function (e) {
       var a = e.target.closest('a'); if (a) { handleAnchor(a, e); return; }
       var b = e.target.closest('button'); if (!b) return;
-      if (/^get my legal advice/i.test(b.textContent.trim())) { e.preventDefault(); cta(); }
+      if (/^(get my legal advice|find help)/i.test(b.textContent.trim()) && !b.closest('.lh-ask')) { e.preventDefault(); cta(); }
       else if (b.getAttribute('aria-label') === 'Search') { e.preventDefault(); searchModal(); }
       else if (b.getAttribute('aria-label') === 'Notifications') { e.preventDefault(); toast('No new notifications.'); }
     });
@@ -462,7 +571,7 @@
       }
       l.classList.toggle('dim', hit);
     }
-    ctas = $$('a,button').filter(function (x) { return /^(get my legal advice|start my case|decode my letter|create free account|upload a letter|take a photo|speak)/i.test(x.textContent.replace(/\s+/g, ' ').trim()); });
+    ctas = $$('a,button').filter(function (x) { return /^(get my legal advice|find help|start my case|decode my letter|create free account|upload a letter|take a photo|speak)/i.test(x.textContent.replace(/\s+/g, ' ').trim()); });
     ['scroll', 'resize'].forEach(function (ev) { window.addEventListener(ev, function () { if (!tick) { tick = true; requestAnimationFrame(dim); } }, { passive: true }); });
     setTimeout(dim, 600);
     document.addEventListener('keydown', function (e) {
