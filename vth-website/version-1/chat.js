@@ -214,7 +214,7 @@
   }
   function close() {
     if (!box || box.hidden) return;
-    box.hidden = true; fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-label', 'Open chat'); fab.classList.remove('is-open'); lock(false);
+    box.hidden = true; fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-label', 'Open chat'); fab.classList.remove('is-open'); lock(false); window.dispatchEvent(new Event('resize'));   // re-place the launcher (phones)
     (opener || fab).focus({ preventScroll: true });
   }
   function mount() {
@@ -239,23 +239,49 @@
     var pills = d.getElementById('chatTopics');
     if (pills) pills.innerHTML = (cfg.topics || TOPICS).map(function (t) { return '<button type="button" data-chat-topic="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
     status();
-    // phones: tuck the launcher to the edge while it would cover a control (QA nit e)
-    var raf = 0, tuck = function () { raf = 0; fab.classList.toggle('is-tuck', box.hidden && covers()); };
-    var later = function () { if (!raf) raf = requestAnimationFrame(tuck); };
-    window.addEventListener('scroll', later, { passive: true }); window.addEventListener('resize', later); setTimeout(tuck, 300); setTimeout(tuck, 1200);
+    /* phones (PM standing rule, 18 Dec): the launcher never sits over a link, button, field, badge or text.
+       While the page scrolls it is hidden; once scrolling stops it shows at the first clear spot
+       (its usual corner, or lifted in steps); if no spot is clear it tucks to the screen edge (a 16px tab). */
+    var settle = 0, place = function () {
+      if (!box.hidden || !window.matchMedia('(max-width:599px)').matches) { fab.classList.remove('is-tuck', 'is-moving'); fab.style.translate = ''; return; }
+      var lift = [0, 72, 144, 216, 288].filter(function (l) { return !covers(l); })[0];
+      fab.classList.toggle('is-tuck', lift === undefined);
+      fab.style.translate = lift ? '0 -' + lift + 'px' : '';
+      fab.classList.remove('is-moving');
+    };
+    var later = function () {
+      if (window.matchMedia('(max-width:599px)').matches && box.hidden) fab.classList.add('is-moving');
+      clearTimeout(settle); settle = setTimeout(function () { place(); settle = setTimeout(place, 600); }, 260);   // again once scroll-in animations have landed
+    };
+    window.addEventListener('scroll', later, { passive: true }); window.addEventListener('resize', later);
+    fab.classList.add('is-moving'); setTimeout(place, 300); setTimeout(place, 1200);
   }
-  function covers() {
-    if (!window.matchMedia('(max-width:599px)').matches) return false;
-    // resting position from CSS (the tuck transform may be mid-animation)
+  var KEEP = 'a[href], button, input, select, textarea, label, [role="switch"], [class*="badge"], [class*="pill"], [class*="tag"], .aif, .ac2__comp, .sticker';
+  function textUnder(x, y) {
+    var n, r;
+    if (d.caretRangeFromPoint) { r = d.caretRangeFromPoint(x, y); n = r && r.startContainer; }
+    else if (d.caretPositionFromPoint) { var cp = d.caretPositionFromPoint(x, y); n = cp && cp.offsetNode; }
+    if (!n || n.nodeType !== 3 || !n.nodeValue.trim() || fab.contains(n) || (n.parentNode && n.parentNode.closest && n.parentNode.closest('.vchat, .mcta, .nav, header'))) return false;
+    r = d.createRange(); r.selectNodeContents(n);
+    return [].some.call(r.getClientRects(), function (q) { return x >= q.left - 2 && x <= q.right + 2 && y >= q.top - 2 && y <= q.bottom + 2; });
+  }
+  function covers(lift) {
+    // the launcher's resting box (from CSS), lifted by `lift`, plus a 4px margin
     var cs = getComputedStyle(fab), w = fab.offsetWidth, h = fab.offsetHeight, R = d.documentElement.clientWidth - parseFloat(cs.right), Bt = innerHeight - parseFloat(cs.bottom);
-    var r = { left: R - w, top: Bt - h, width: w, height: h }, hit = false;
-    var pts = []; [0.04, 0.3, 0.5, 0.7, 0.96].forEach(function (fx) { [0.04, 0.3, 0.5, 0.7, 0.96].forEach(function (fy) { pts.push([r.left + r.width * fx, r.top + r.height * fy]); }); });
-    pts.forEach(function (pt) {
-      (d.elementsFromPoint(pt[0], pt[1]) || []).forEach(function (el) {
-        if (hit || fab.contains(el) || el.closest('.vchat, .mcta, .nav')) return;
-        if (el.closest('a[href], button, input, select, textarea, label')) hit = true;
-      });
+    var m = 4, r = { left: R - w - m, right: R + m, top: Bt - h - (lift || 0) - m, bottom: Bt - (lift || 0) + m };
+    if (r.top < 90) return true;   // never lift into the header
+    // 1) any control, badge or tag whose box meets the launcher's box
+    var boxHit = [].some.call(d.querySelectorAll(KEEP), function (e) {
+      if (fab.contains(e) || e.closest('.vchat, .mcta, header')) return false;
+      var b = e.getBoundingClientRect();
+      if (!b.width || !b.height || b.bottom < r.top || b.top > r.bottom || b.right < r.left || b.left > r.right) return false;
+      var s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none';
     });
+    if (boxHit) return true;
+    // 2) any text under it
+    var F = [0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6, 1], hit = false, vis = fab.style.visibility; fab.style.visibility = 'hidden';
+    F.forEach(function (fx) { F.forEach(function (fy) { if (!hit && textUnder(Math.min(r.left + (r.right - r.left) * fx, innerWidth - 1), r.top + (r.bottom - r.top) * fy)) hit = true; }); });
+    fab.style.visibility = vis;
     return hit;
   }
   var DAYN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
