@@ -84,7 +84,7 @@
       '<h3 class="lh-q">' + esc(d.h) + '</h3><div class="lh-qs">' +
       d.q.map(function (q, i) { return '<button type="button" class="lh-qb" data-q="' + i + '"><span>' + esc(q) + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>'; }).join('') + '</div>' +
       '<a href="#urgent" class="lh-urgent-link" id="lh-ul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2.500 20h19zM12 10v4.500M12 17.500v.5"/></svg><span>' + esc(d.urgent) + '</span></a>' +
-      '<p class="lh-guidelink"><a href="' + (GUIDE[n] ? 'get-advice/' + GUIDE[n] + '/' : 'get-advice/') + '" data-real>' + (GUIDE[n] ? 'Read the full guide: ' + esc(n) : 'Browse all advice guides') + ' <span aria-hidden="true">→</span></a></p>' +
+      '<p class="lh-guidelink"><a href="' + (GUIDE[n] ? '../get-advice/' + GUIDE[n] + '/' : '../get-advice/') + '" data-real>' + (GUIDE[n] ? 'Read the full guide: ' + esc(n) : 'Browse all advice guides') + ' <span aria-hidden="true">→</span></a></p>' +
       '</div></div>';
     $('#lh-change').onclick = function () { selectTopic('', {}); $('#lh-browse').scrollIntoView({ behavior: 'smooth' }); };
     $('#lh-ul').onclick = function (e) { e.preventDefault(); openUrgent(true); };
@@ -296,6 +296,6 @@
     var a = e.target.closest('a'); if (!a) return;
     var t = (a.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase(), go = a.getAttribute('data-go'), h = a.getAttribute('href'), dest = '';
     if (go === '#faq' || /^faqs/.test(t)) dest = '#faq'; else if (go === '#templates' || /^templates/.test(t)) dest = '#templates'; else if (/^for business/.test(t)) dest = '#business';
-    if (dest && (go || h === '#' || h === '')) { e.preventDefault(); e.stopPropagation(); location.href = { '#faq': 'resources/faqs/', '#templates': 'templates/', '#business': 'for-businesses/' }[dest]; }
+    if (dest && (go || h === '#' || h === '')) { e.preventDefault(); e.stopPropagation(); location.href = { '#faq': '../resources/faqs/', '#templates': '../templates/', '#business': '../for-businesses/' }[dest]; }
   }, true);
 })();
