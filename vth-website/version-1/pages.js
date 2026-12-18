@@ -286,10 +286,14 @@
       if (b) {
         var c = CD[+b.getAttribute('data-case')];
         $('#caseT').textContent = c.t; $('#caseB').innerHTML = c.b; $('#caseI').src = IMG + c.img;
-        dlg.showModal(); dlg.scrollTop = 0; return;
+        dlg.showModal(); document.documentElement.classList.add('is-dlg');
+        var body = $('.dlg__b', dlg); if (body) body.scrollTop = 0; dlg.scrollTop = 0;
+        dlg.classList.remove('is-in'); void dlg.offsetWidth; dlg.classList.add('is-in'); return;
       }
       if (e.target.closest('[data-close]') || e.target === dlg) dlg.close();
     });
+    /* Neil 18 Dec: page behind stays still (locked + dimmed); only the words scroll */
+    dlg.addEventListener('close', function () { document.documentElement.classList.remove('is-dlg'); dlg.classList.remove('is-in'); });
   }
 
   /* ---------- Pricing by sector ---------- */
@@ -353,6 +357,7 @@
         var sec = SECT.filter(function (s) { return s.slug === slug; })[0];
         var note = $('#psectNote'), hint = $('#psectHint');
         $$('.plans--4 .plan').forEach(function (p) { p.classList.remove('is-swap'); void p.offsetWidth; if (sec) p.classList.add('is-swap'); });
+        $$('[data-psect]').forEach(function (t) { t.hidden = !sec; if (sec) t.innerHTML = '<i aria-hidden="true"></i>' + esc(sec.name) + ' prices'; });
         if (!sec) {
           psel.value = '';
           setT('[data-pp="credit"]', DEF.credit); setT('[data-pp="sub"]', DEF.sub); setT('[data-pp="venue"]', DEF.venue);
