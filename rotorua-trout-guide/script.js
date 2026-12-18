@@ -343,7 +343,7 @@
   });
 
   /* ---------- Header / announce / mobile ---------- */
-  const header = $('.header'), mbar = $('.mbar'), hero = $('.hero');
+  const dsw = $('.dswitch'), header = $('.header'), mbar = $('.mbar'), hero = $('.hero');
   let lastY = window.scrollY;
   function onScroll() {
     const y = window.scrollY;
@@ -352,6 +352,7 @@
     else if (y < lastY - 6 || y < 500) header.classList.remove('hide');
     if (Math.abs(y - lastY) > 6) lastY = y;
     mbar.classList.toggle('on', y > hero.offsetHeight * .6);
+    dsw.classList.toggle('away', y > hero.offsetHeight * .6 && y < document.documentElement.scrollHeight - innerHeight * 1.6);
   }
   const mnav = $('.mnav');
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
