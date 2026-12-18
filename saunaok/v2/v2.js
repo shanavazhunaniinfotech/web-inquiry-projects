@@ -23,6 +23,31 @@
     reels.forEach(v => io.observe(v));
   }
 
+  /* ---------- reel player (full video with sound) ---------- */
+  const rbox = $('#reelbox'), rvid = rbox && $('.reelbox__video', rbox);
+  let rLast = null;
+  const rClose = () => {
+    if (!rbox || rbox.hidden) return;
+    rvid.pause(); rvid.removeAttribute('src'); rvid.load();
+    rbox.hidden = true; document.body.style.overflow = '';
+    window.sokLenis && window.sokLenis.start();
+    rLast && rLast.focus();
+  };
+  $$('.js-reel-open').forEach(b => b.addEventListener('click', () => {
+    if (!rbox) return;
+    rLast = b;
+    rvid.src = b.dataset.full; rvid.muted = false;
+    rbox.hidden = false; document.body.style.overflow = 'hidden';
+    window.sokLenis && window.sokLenis.stop();
+    const pr = rvid.play(); if (pr) pr.catch(() => {});
+    $('.js-reelbox-close', rbox).focus();
+  }));
+  if (rbox) {
+    $('.js-reelbox-close', rbox).addEventListener('click', rClose);
+    rbox.addEventListener('click', e => { if (e.target === rbox) rClose(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') rClose(); });
+  }
+
   /* ---------- featured product gallery ---------- */
   const fImgs = $$('.feature__img'), fThumbs = $$('.feature__thumbs button');
   fThumbs.forEach(b => b.addEventListener('click', () => {
