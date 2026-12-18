@@ -1,7 +1,5 @@
 export const config = {
-  matcher: ['/', '/index', '/index.html', '/gallery', '/gallery/:path*', '/api/gallery-submissions', '/api/gallery-submissions/',
-    // Free Lawyer (flipity/design-4) inner pages: locked behind the client-list password until approved
-    '/flipity/design-4/get-advice', '/flipity/design-4/get-advice/:path*', '/flipity/design-4/templates', '/flipity/design-4/templates/:path*', '/flipity/design-4/your-cases', '/flipity/design-4/your-cases/:path*', '/flipity/design-4/resources', '/flipity/design-4/resources/:path*', '/flipity/design-4/for-businesses', '/flipity/design-4/for-businesses/:path*'],
+  matcher: ['/', '/index', '/index.html', '/gallery', '/gallery/:path*', '/api/gallery-submissions', '/api/gallery-submissions/'],
 };
 
 // ---------- client list (/): one shared password, browser prompt ----------
