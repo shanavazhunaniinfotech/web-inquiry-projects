@@ -112,6 +112,7 @@
       '<a class="count" href="#chats" data-st="Open"><b>' + n(function (x) { return x.status === 'Open'; }) + '</b><span>Open chats</span></a>' +
       '<a class="count count--prio" href="#chats" data-st="Priority"><b>' + n(function (x) { return x.priority && x.status !== 'Closed'; }) + '</b><span>Priority (open)</span></a>' +
       '<a class="count" href="#prompts"><b>' + p.filter(function (x) { return x.status === 'Live'; }).length + '</b><span>Live prompts</span></a>' +
+      '<a class="count" href="#requests"><b>' + reqs().filter(function (x) { return (x.status || 'New') === 'New'; }).length + '</b><span>New course requests</span></a>' +
       '<a class="count" href="#team"><b>' + t.length + '</b><span>Team members</span></a></div>' +
       '<section class="adm-card"><div class="adm-card__h"><h2>Latest live chats</h2><a href="#chats">View all</a></div>' + chatTable(recent) + '</section>' +
       '<section class="adm-card"><div class="adm-card__h"><h2>Prompts</h2><a href="#prompts">View all</a></div>' + promptTable(p.slice(0, 5)) + '</section>';
@@ -214,8 +215,34 @@
       '<div class="acts"><button class="btn btn--primary" type="submit">Save settings</button></div></section></form>';
   }
 
+
+  /* 18 Dec (Neil): "Find my training" AI search with no exact match saves a course request (training.js, key vthCourseReqs).
+     The team sees them here and sets a status. Three examples are seeded once. */
+  var REQ_KEY = 'vthCourseReqs', REQ_ST = ['New', 'Planned', 'Building', 'Live', 'Not planned'];
+  function reqs() {
+    var r = get(REQ_KEY, []);
+    if (!LS.getItem('vthCourseReqsSeeded')) {
+      r = r.concat([
+        { id: 'R1', q: 'Makaton signing for beginners', who: 'Hannah Clarke', email: 'hannah.clarke@example.com', sector: 'Early Years', at: ago(5), status: 'New' },
+        { id: 'R2', q: 'Oral health in care homes', who: 'Visitor', email: '', sector: 'All sectors', at: ago(30), status: 'Planned' },
+        { id: 'R3', q: 'Trauma-informed practice for foster carers', who: 'Mark Ellis', email: 'mark.ellis@example.org', sector: 'Foster Care', at: ago(76), status: 'Building' }]);
+      put(REQ_KEY, r); LS.setItem('vthCourseReqsSeeded', '1');
+    }
+    return r.sort(function (a, b) { return (b.at || '').localeCompare(a.at || ''); });
+  }
+  var rf = { page: 1 };
+  function reqView() {
+    var r = reqs(), pg = pager(r.length, rf.page, 10, 'request');
+    if (!r.length) return '<section class="adm-card"><p class="adm-empty">No course requests yet.</p></section>';
+    return '<section class="adm-card"><div class="adm-card__h"><h2>Courses people asked for</h2></div><p style="margin:0 0 12px;color:var(--muted)">When someone searches “Find my training” and we have no exact match, the search is saved here so the team can create the course.</p>' +
+      '<table class="atable"><thead><tr><th>They searched for</th><th>From</th><th>Sector</th><th>When</th><th>Status</th></tr></thead><tbody>' +
+      r.slice(pg.from, pg.to).map(function (x, i) { var k = pg.from + i; return '<tr><td><b>“' + esc(x.q) + '”</b></td><td data-l="From">' + esc(x.who || 'Visitor') + (x.email ? '<br><small>' + esc(x.email) + '</small>' : '') + '</td><td data-l="Sector">' + esc(x.sector || 'All sectors') + '</td><td data-l="When">' + fmt(x.at) + '</td>' +
+        '<td data-l="Status"><label class="sr-only" for="rq' + k + '">Status for ' + esc(x.q) + '</label><select class="sel" id="rq' + k + '" data-rq="' + esc(x.id) + '">' + REQ_ST.map(function (s) { return opt(s, x.status || 'New'); }).join('') + '</select></td></tr>'; }).join('') +
+      '</tbody></table>' + pg.html + '</section>';
+  }
+
   /* ---------- routing ---------- */
-  var TITLES = { overview: 'Overview', chats: 'Live chats', prompts: 'Prompts', team: 'Team', settings: 'Settings' };
+  var TITLES = { overview: 'Overview', chats: 'Live chats', requests: 'Course requests', prompts: 'Prompts', team: 'Team', settings: 'Settings' };
   function route(keepFocus) {
     if (!SS.getItem(K.session)) return showLogin();
     $('#admLogin').hidden = true; $('#admApp').hidden = false;
@@ -223,13 +250,14 @@
     $$('.aside nav a').forEach(function (a) { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('#admTitle').textContent = TITLES[v];
     var n = chats().filter(function (x) { return x.status === 'New'; }).length; $('#navNew').hidden = !n; $('#navNew').textContent = n;
-    main.innerHTML = v === 'chats' ? (id ? chatDetail(id) : chatList()) : v === 'prompts' ? (id ? promptDetail(id) : promptList()) : v === 'team' ? teamView() : v === 'settings' ? settingsView() : overview();
+    var rn = reqs().filter(function (x) { return (x.status || 'New') === 'New'; }).length; $('#navReq').hidden = !rn; $('#navReq').textContent = rn;
+    main.innerHTML = v === 'chats' ? (id ? chatDetail(id) : chatList()) : v === 'prompts' ? (id ? promptDetail(id) : promptList()) : v === 'requests' ? reqView() : v === 'team' ? teamView() : v === 'settings' ? settingsView() : overview();
     $('#admSide').classList.remove('is-open'); $('#admMenu').setAttribute('aria-expanded', 'false');
     var tx = $('#cdTx'); if (tx) tx.scrollTop = tx.scrollHeight;
     if (!keepFocus) main.focus({ preventScroll: true });
   }
   window.addEventListener('hashchange', function () { editing = false; route(); window.scrollTo(0, 0); });
-  window.addEventListener('storage', function (e) { if (e.key === K.chats && SS.getItem(K.session) && !d.activeElement.matches('textarea,input')) route(true); });
+  window.addEventListener('storage', function (e) { if ((e.key === K.chats || e.key === REQ_KEY) && SS.getItem(K.session) && !d.activeElement.matches('textarea,input')) route(true); });
 
   /* ---------- actions ---------- */
   var curId = function () { return (location.hash.split('/')[1]) || ''; };
@@ -242,7 +270,7 @@
     var row = t.closest('tr[data-open]'); if (row && !t.closest('a,button,select,input')) { location.hash = row.getAttribute('data-open'); return; }
     var cst = t.closest('[data-cst]'); if (cst) { cf.status = cst.getAttribute('data-cst'); cf.page = 1; route(true); return; }
     var cnt = t.closest('a.count[data-st]'); if (cnt) { cf.status = cnt.getAttribute('data-st'); cf.page = 1; return; }
-    var pgb = t.closest('[data-page]'); if (pgb && !pgb.disabled) { var v = location.hash.slice(1).split('/')[0]; (v === 'prompts' ? pf : v === 'team' ? tf : cf).page = +pgb.getAttribute('data-page'); route(true); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    var pgb = t.closest('[data-page]'); if (pgb && !pgb.disabled) { var v = location.hash.slice(1).split('/')[0]; (v === 'prompts' ? pf : v === 'team' ? tf : v === 'requests' ? rf : cf).page = +pgb.getAttribute('data-page'); route(true); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     var act = t.closest('[data-act]'); if (act) {
       var a = act.getAttribute('data-act'), id = curId();
       if (a === 'pedit') { editing = true; route(true); $('#pfT').focus(); return; }
@@ -265,6 +293,7 @@
     if (t.id === 'cdS') { saveChat(function (x) { x.status = t.value; }); toast('Status set to ' + t.value); }
     if (t.id === 'cdA') { saveChat(function (x) { x.assignee = t.value; if (x.status === 'New' && t.value) x.status = 'Open'; }); toast(t.value ? 'Assigned to ' + t.value : 'Unassigned'); route(true); }
     if (t.id === 'cdP') { saveChat(function (x) { x.priority = t.checked; }); toast(t.checked ? 'Marked Priority' : 'Priority removed'); route(true); }
+    if (t.hasAttribute('data-rq')) { var rr = get(REQ_KEY, []); rr.forEach(function (x) { if (x.id === t.getAttribute('data-rq')) x.status = t.value; }); put(REQ_KEY, rr); toast('Request marked ' + t.value); route(true); return; }
     if (t.hasAttribute('data-role')) { var all = team(); all[+t.getAttribute('data-role')].role = t.value; put(K.team, all); toast('Role updated'); }
     if (t.hasAttribute('data-chats')) { var all2 = team(); all2[+t.getAttribute('data-chats')].chats = t.checked; put(K.team, all2); toast('Saved'); }
   });
