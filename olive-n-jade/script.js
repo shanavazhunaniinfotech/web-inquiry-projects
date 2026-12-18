@@ -57,9 +57,8 @@
     const m = state.metal;
     const html = [
       handTile(m),
-      still(m, 1, 1), still(m, 2, 2),
-      `<div class="g-item g-item--wide" data-video><video muted loop playsinline preload="metadata" poster="images/r316-${m}-poster.jpg"><source src="video/r316-${m}.mp4" type="video/mp4"></video><span class="g-badge">360&deg; live view</span></div>`,
-      still(m, 3, 3), still(m, 4, 4)
+      `<div class="g-item g-item--video" data-video><video muted loop playsinline preload="metadata" poster="images/r316-${m}-poster.jpg"><source src="video/r316-${m}.mp4" type="video/mp4"></video><span class="g-badge">360&deg; live view</span><a href="#spin" class="g-more">Full 360&deg; view</a></div>`,
+      still(m, 1, 1), still(m, 2, 2), still(m, 3, 3), still(m, 4, 4)
     ].join('');
     lbImages = [handImg(state.tone, m), ...[1, 2, 3, 4].map(n => ringImg(m, n))];
     const apply = () => {
@@ -118,12 +117,15 @@
   /* ---------- Lightbox ---------- */
   const lb = $('#lightbox'), lbImg = $('#lbImg'), lbStage = $('#lbStage');
   let lbI = 0;
-  function openLb(i) { lbI = i; showLb(); lb.classList.add('is-on'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
-  function showLb() { lbImg.src = lbImages[lbI]; lbImg.alt = lbI === 0 ? 'On hand' : ANGLE_LABELS[lbI - 1]; $('#lbCount').textContent = `${lbI + 1} / ${lbImages.length}`; lbStage.classList.remove('is-zoom'); }
+  let lbList = null;
+  const lbSrc = () => lbList || lbImages;
+  function openLbWith(list, i) { lbList = list; lbI = i; showLb(); lb.classList.add('is-on'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
+  function openLb(i) { lbList = null; lbI = i; showLb(); lb.classList.add('is-on'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
+  function showLb() { const L = lbSrc(); lbImg.src = L[lbI]; lbImg.alt = lbList ? 'Customer photo' : lbI === 0 ? 'On hand' : ANGLE_LABELS[lbI - 1]; $('#lbCount').textContent = `${lbI + 1} / ${L.length}`; lbStage.classList.remove('is-zoom'); }
   function closeLb() { lb.classList.remove('is-on'); lb.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
   $('#lbClose').onclick = closeLb;
-  $('#lbPrev').onclick = () => { lbI = (lbI + lbImages.length - 1) % lbImages.length; showLb(); };
-  $('#lbNext').onclick = () => { lbI = (lbI + 1) % lbImages.length; showLb(); };
+  $('#lbPrev').onclick = () => { const n = lbSrc().length; lbI = (lbI + n - 1) % n; showLb(); };
+  $('#lbNext').onclick = () => { lbI = (lbI + 1) % lbSrc().length; showLb(); };
   lbStage.addEventListener('click', e => {
     const r = lbStage.getBoundingClientRect();
     lbImg.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
@@ -155,17 +157,23 @@
   });
 
   const sizesEl = $('#sizes');
-  sizesEl.innerHTML = SIZES.map(s => `<button class="size" role="radio" aria-checked="false" data-size="${s}">${s}</button>`).join('');
+  sizesEl.innerHTML = SIZES.map(s => `<button class="size" role="radio" aria-checked="false" data-size="${s}">${s}</button>`).join('') +
+    '<button class="size size--sizer" role="radio" aria-checked="false" data-size="sizer">Not sure? Free sizer</button>';
+  const SIZER = 'sizer';
+  const sizeLabel = s => s === SIZER ? 'Free sizer first' : 'Size ' + s;
   function setSize(s) {
     state.size = s;
-    $$('.size', sizesEl).forEach(b => { const on = +b.dataset.size === s; b.classList.toggle('is-active', on); b.setAttribute('aria-checked', on); });
+    $$('.size', sizesEl).forEach(b => { const on = String(b.dataset.size) === String(s); b.classList.toggle('is-active', on); b.setAttribute('aria-checked', on); });
     $$('#sizeTable tr').forEach(tr => tr.classList.toggle('is-active', +tr.dataset.size === s));
     const help = $('#sizeHelp');
     help.classList.remove('is-warn');
-    help.textContent = 'Size ' + s + ' selected. Free resizing within 60 days if it isn\u2019t perfect.';
+    sizesEl.classList.remove('is-need');
+    help.textContent = s === SIZER
+      ? 'We\u2019ll mail a free ring sizer first and confirm your size before the ring is made.'
+      : 'Size ' + s + ' selected. Free resizing if it isn\u2019t perfect.';
     update();
   }
-  $$('.size', sizesEl).forEach(b => b.addEventListener('click', () => setSize(+b.dataset.size)));
+  $$('.size', sizesEl).forEach(b => b.addEventListener('click', () => setSize(b.dataset.size === SIZER ? SIZER : +b.dataset.size)));
 
   // size table
   $('#sizeTable').innerHTML = SIZES.map(s => {
@@ -193,7 +201,7 @@
 
   function summaryText(withSize = true) {
     const parts = [METALS[state.metal], state.carat + ' ct pear'];
-    if (withSize) parts.push(state.size ? 'Size ' + state.size : 'Select size');
+    if (withSize) parts.push(state.size ? sizeLabel(state.size) : 'Select size');
     if (state.engraving) parts.push('Engraved \u201C' + state.engraving + '\u201D');
     return parts.join(' \u00b7 ');
   }
@@ -202,6 +210,7 @@
     const c = CARATS[state.carat];
     $('#priceNow').textContent = money(c.price);
     $('#priceWas').textContent = money(c.was);
+    $('#priceSave').textContent = money(c.was - c.price);
     $('#priceSplit').textContent = money(c.price / 4);
     $('#ctaPrice').textContent = money(c.price);
     $('#stickyPrice').textContent = money(c.price);
@@ -316,10 +325,12 @@
   function needSize() {
     if (state.size) return true;
     const help = $('#sizeHelp');
-    help.textContent = 'Please choose a ring size. Not sure? Pick your best guess, resizing is free.';
+    help.textContent = 'Choose your ring size to continue. Not sure? Tap \u201CFree sizer\u201D and we\u2019ll mail one.';
     help.classList.add('is-warn');
+    sizesEl.classList.add('is-need');
     sizesEl.classList.remove('is-shake'); void sizesEl.offsetWidth; sizesEl.classList.add('is-shake');
-    sizesEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const r = sizesEl.getBoundingClientRect();
+    if (r.top < 90 || r.bottom > innerHeight - 90) sizesEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return false;
   }
   function addRing(set = false) {
@@ -444,13 +455,14 @@
   /* ---------- Add to bag ---------- */
   const atc = () => { if (!needSize()) return; addRing(); openCart(); };
   $('#addToBag').addEventListener('click', atc);
-  $('#stickyAdd').addEventListener('click', () => { if (!state.size) { scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(needSize, 400); return; } atc(); });
+  $('#stickyAdd').addEventListener('click', () => { if (!state.size) { sizesEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(needSize, 450); return; } atc(); });
   $('#wishBtn').addEventListener('click', e => { const on = e.currentTarget.classList.toggle('is-on'); toast(on ? 'Saved to your wishlist' : 'Removed from wishlist'); });
 
   // sticky bar
   const sticky = $('#stickyAtc');
+  const mqMobile = matchMedia('(max-width:860px)');
   const ctaObs = new IntersectionObserver(([e]) => {
-    const past = !e.isIntersecting && e.boundingClientRect.top < 0;
+    const past = !e.isIntersecting && (e.boundingClientRect.top < 0 || mqMobile.matches);
     sticky.classList.toggle('is-on', past);
     document.body.classList.toggle('has-sticky', past);
     sticky.setAttribute('aria-hidden', !past);
@@ -459,6 +471,15 @@
 
   // review chips (visual only)
   $$('.review-filters .chip').forEach(c => c.addEventListener('click', () => $$('.review-filters .chip').forEach(x => x.classList.toggle('is-active', x === c))));
+
+  $('#chatBtn').addEventListener('click', () => toast('Opens live chat on the live store'));
+
+  /* ---------- Customer photos ---------- */
+  const UGC = ['light-yellow', 'tan-white', 'fair-rose', 'deep-yellow', 'medium-white', 'light-rose', 'tan-yellow', 'fair-white'];
+  const ugcSrc = UGC.map(k => `images/r316-hand-${k}.jpg`);
+  $('#ugcRow').innerHTML = UGC.map((k, i) => `<button class="ugc__item" data-i="${i}" aria-label="Customer photo ${i + 1}"><img src="${ugcSrc[i]}" alt="" loading="lazy">${i === UGC.length - 1 ? '<span>+24</span>' : ''}</button>`).join('');
+  $$('#ugcRow .ugc__item').forEach(b => b.addEventListener('click', () => openLbWith(ugcSrc, +b.dataset.i)));
+  $$('.review__photo').forEach(b => b.addEventListener('click', () => openLbWith(ugcSrc, UGC.indexOf(b.dataset.ugc))));
 
   /* ---------- Toast ---------- */
   let tT;
