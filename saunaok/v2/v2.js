@@ -12,6 +12,17 @@
     window.sokLenis ? window.sokLenis.scrollTo(0, { duration: 1.6 }) : window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   });
 
+  /* ---------- instagram reels: play only while visible ---------- */
+  const reels = $$('.js-reel');
+  if (reels.length && 'IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) { v.preload = 'auto'; const p = v.play(); if (p) p.catch(() => {}); }
+      else v.pause();
+    }), { threshold: .35 });
+    reels.forEach(v => io.observe(v));
+  }
+
   /* ---------- featured product gallery ---------- */
   const fImgs = $$('.feature__img'), fThumbs = $$('.feature__thumbs button');
   fThumbs.forEach(b => b.addEventListener('click', () => {
@@ -110,6 +121,7 @@
   up('.readout > div', '.readout');
   up('.circle', '.circles');
   up('.cmp', '.v2cmp__grid');
+  up('.reel', '.v2ig__row', { y: 80, stagger: .1, clearProps: 'transform,opacity' });
   up('.v2story__steps > div', '.v2story__steps');
   gsap.from('.v2foot__cta', { y: 70, opacity: 0, scale: .97, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '.v2foot__cta', start: 'top 88%' } });
   up('.v2foot__perks li', '.v2foot__perks', { delay: .3 });
