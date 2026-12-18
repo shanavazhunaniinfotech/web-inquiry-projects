@@ -31,7 +31,9 @@
   ];
   const GIFT_AT = 3500;
 
-  const state = { metal: 'yellow', carat: '2.0', size: null, engraving: '' };
+  const TONES = { fair: ['Fair', '#EBC5AD'], light: ['Light', '#DFA583'], medium: ['Medium', '#CC9068'], tan: ['Tan', '#A9663C'], deep: ['Deep', '#824A2F'] };
+  const state = { metal: 'yellow', carat: '2.0', size: null, engraving: '', tone: 'medium' };
+  const handImg = (t, m) => `images/r316-hand-${t}-${m}.jpg`;
   const ringImg = (m, n) => `images/r316-${m}-${n}.jpg`;
   const ringPrice = () => CARATS[state.carat].price;
 
@@ -54,15 +56,17 @@
   function renderGallery(fade) {
     const m = state.metal;
     const html = [
-      still(m, 1, 0), still(m, 2, 1),
+      handTile(m),
+      still(m, 1, 1), still(m, 2, 2),
       `<div class="g-item g-item--wide" data-video><video muted loop playsinline preload="metadata" poster="images/r316-${m}-poster.jpg"><source src="video/r316-${m}.mp4" type="video/mp4"></video><span class="g-badge">360&deg; live view</span></div>`,
-      still(m, 3, 2), still(m, 4, 3)
+      still(m, 3, 3), still(m, 4, 4)
     ].join('');
-    lbImages = [1, 2, 3, 4].map(n => ringImg(m, n));
+    lbImages = [handImg(state.tone, m), ...[1, 2, 3, 4].map(n => ringImg(m, n))];
     const apply = () => {
       grid.innerHTML = html;
-      dots.innerHTML = '<i class="is-active"></i>'.concat('<i></i>'.repeat(4));
+      dots.innerHTML = '<i class="is-active"></i>'.concat('<i></i>'.repeat(5));
       watchVideos();
+      bindTones();
       $$('.g-item[data-idx]', grid).forEach(el => el.addEventListener('click', () => openLb(+el.dataset.idx)));
     };
     if (!fade) return apply();
@@ -70,7 +74,35 @@
     setTimeout(apply, 220);
   }
   function still(m, n, idx) {
-    return `<div class="g-item" data-idx="${idx}"><img src="${ringImg(m, n)}" alt="Pear three-stone ring in ${METALS[m]}, ${ANGLE_LABELS[n - 1].toLowerCase()}" ${n > 2 ? 'loading="lazy"' : 'fetchpriority="high"'}><span class="g-label">${ANGLE_LABELS[n - 1]}</span></div>`;
+    return `<div class="g-item" data-idx="${idx}"><img src="${ringImg(m, n)}" alt="Pear three-stone ring in ${METALS[m]}, ${ANGLE_LABELS[n - 1].toLowerCase()}" ${n > 1 ? 'loading="lazy"' : ''}><span class="g-label">${ANGLE_LABELS[n - 1]}</span></div>`;
+  }
+  function handTile(m) {
+    const t = state.tone;
+    const sw = Object.entries(TONES).map(([k, [label, c]]) =>
+      `<button type="button" class="tone${k === t ? ' is-active' : ''}" data-tone="${k}" style="--tone:${c}" role="radio" aria-checked="${k === t}" aria-label="${label} skin tone" title="${label}"></button>`).join('');
+    return `<div class="g-item g-item--hand" data-idx="0">
+      <img src="${handImg(t, m)}" alt="Pear three-stone ring in ${METALS[m]} worn on a hand, ${TONES[t][0].toLowerCase()} skin tone" fetchpriority="high">
+      <span class="g-badge g-badge--plain">On hand</span>
+      <div class="tones" role="radiogroup" aria-label="Skin tone"><span class="tones__label">Skin tone &middot; <b id="toneName">${TONES[t][0]}</b></span><div class="tones__row">${sw}</div></div>
+    </div>`;
+  }
+  function bindTones() {
+    $$('.tone', grid).forEach(b => b.addEventListener('click', e => {
+      e.stopPropagation();
+      const t = b.dataset.tone;
+      if (t === state.tone) return;
+      state.tone = t;
+      $$('.tone', grid).forEach(x => { const on = x === b; x.classList.toggle('is-active', on); x.setAttribute('aria-checked', on); });
+      $('#toneName').textContent = TONES[t][0];
+      const img = $('.g-item--hand img', grid);
+      const src = handImg(t, state.metal);
+      const next = new Image();
+      img.style.opacity = 0;
+      next.onload = () => { img.src = src; img.alt = `Pear three-stone ring in ${METALS[state.metal]} worn on a hand, ${TONES[t][0].toLowerCase()} skin tone`; img.style.opacity = 1; };
+      next.src = src;
+      lbImages[0] = src;
+    }));
+    setTimeout(() => Object.keys(TONES).forEach(t => { const i = new Image(); i.src = handImg(t, state.metal); }), 1500);
   }
   grid.addEventListener('scroll', () => {
     const i = Math.round(grid.scrollLeft / grid.clientWidth);
@@ -87,7 +119,7 @@
   const lb = $('#lightbox'), lbImg = $('#lbImg'), lbStage = $('#lbStage');
   let lbI = 0;
   function openLb(i) { lbI = i; showLb(); lb.classList.add('is-on'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; }
-  function showLb() { lbImg.src = lbImages[lbI]; lbImg.alt = ANGLE_LABELS[lbI]; $('#lbCount').textContent = `${lbI + 1} / ${lbImages.length}`; lbStage.classList.remove('is-zoom'); }
+  function showLb() { lbImg.src = lbImages[lbI]; lbImg.alt = lbI === 0 ? 'On hand' : ANGLE_LABELS[lbI - 1]; $('#lbCount').textContent = `${lbI + 1} / ${lbImages.length}`; lbStage.classList.remove('is-zoom'); }
   function closeLb() { lb.classList.remove('is-on'); lb.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
   $('#lbClose').onclick = closeLb;
   $('#lbPrev').onclick = () => { lbI = (lbI + lbImages.length - 1) % lbImages.length; showLb(); };
