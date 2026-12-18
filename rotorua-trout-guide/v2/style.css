@@ -113,7 +113,9 @@ button{background:none;border:0;cursor:pointer}
 /* ============ HERO: image card ============ */
 .hero{padding:96px 14px 0}
 .hero__card{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px;max-width:1640px;margin:0 auto;padding:14px;border-radius:36px;height:clamp(640px,calc(100svh - 110px),900px);color:var(--paper);background:radial-gradient(120% 80% at 0 0,#1f5257 0,transparent 60%),radial-gradient(60% 60% at 0 100%,rgba(224,100,47,.14),transparent 70%),var(--river);overflow:hidden}
-.hero__copy{display:flex;flex-direction:column;padding:30px 26px 12px 32px;min-width:0}
+.hero__copy{display:flex;flex-direction:column;justify-content:center;padding:30px 26px 30px 32px;min-width:0}
+.hero__copy .hero__kick{margin-bottom:auto}
+.hero__copy .hero__cta{margin-bottom:auto}
 .hero__kick{align-self:flex-start;display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;background:rgba(242,239,232,.08);border:1px solid rgba(242,239,232,.12);font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--glacier)}
 .hero__kick i{width:7px;height:7px;border-radius:50%;background:#55d08b;animation:blink 2s infinite;flex:none}
 .hero__h{font-family:var(--serif);font-weight:400;font-size:clamp(58px,6.8vw,122px);line-height:.9;letter-spacing:-.03em;margin-top:34px}
@@ -125,20 +127,18 @@ button{background:none;border:0;cursor:pointer}
 .ready .ln:nth-child(3) .w{transition-delay:.2s}
 .hero__lead{font-size:18px;color:rgba(242,239,232,.72);max-width:40ch;margin-top:22px}
 .hero__cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
-.hero__lead,.hero__cta,.hero__thumbs,.hero__kick{opacity:0;transform:translateY(16px);transition:opacity 1s .5s,transform 1s var(--ease) .5s}
-.ready .hero__lead,.ready .hero__cta,.ready .hero__thumbs,.ready .hero__kick{opacity:1;transform:none}
-.hero__thumbs{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:26px}
-.hero__thumbs button{position:relative;display:grid;gap:9px;text-align:left;padding:7px 7px 12px;border-radius:18px;background:rgba(242,239,232,.05);border:1px solid rgba(242,239,232,.08);transition:background .3s,border-color .3s;overflow:hidden}
-.hero__thumbs button:hover{background:rgba(242,239,232,.1)}
-.hero__thumbs button.on{background:rgba(242,239,232,.12);border-color:rgba(242,239,232,.25)}
-.hero__thumbs img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;filter:saturate(.8);transition:filter .3s}
-.hero__thumbs button.on img{filter:none}
-.hero__thumbs span{padding:0 5px}
-.hero__thumbs b{display:block;font-size:13.5px;font-weight:600}
-.hero__thumbs small{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:rgba(242,239,232,.5)}
-.hero__thumbs i{position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:2px;background:rgba(242,239,232,.1);overflow:hidden}
-.hero__thumbs i::after{content:"";position:absolute;inset:0;background:var(--fly);transform:scaleX(0);transform-origin:left}
-.hero__thumbs button.on i::after{animation:fillx var(--dur,6s) linear forwards}
+.hero__lead,.hero__cta,.hero__dots,.hero__kick{opacity:0;transform:translateY(16px);transition:opacity 1s .5s,transform 1s var(--ease) .5s}
+.ready .hero__lead,.ready .hero__cta,.ready .hero__kick{opacity:1;transform:none}
+.hero__dots{transition:opacity 1s .7s}
+.ready .hero__dots{opacity:1}
+.hero__dots{position:absolute;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;z-index:2}
+.hero__dots button{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:17px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(0,0,0,.18);transition:background .35s,transform .35s var(--ease),color .35s}
+.hero__dots button:hover{background:rgba(255,255,255,.28)}
+.hero__dots button.on{background:rgba(255,255,255,.92);color:var(--river);transform:scale(1.08)}
+.hero__dots svg{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);transform:rotate(-90deg);pointer-events:none}
+.hero__dots circle{fill:none;stroke:var(--fly);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:176;stroke-dashoffset:176;opacity:0}
+.hero__dots button.on circle{opacity:1;animation:ring var(--dur,6s) linear forwards}
+@keyframes ring{to{stroke-dashoffset:0}}
 @keyframes fillx{to{transform:none}}
 .hero__media{position:relative;border-radius:26px;overflow:hidden;background:#0c2326;margin:0}
 .hero__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1.1s ease,transform 7s ease-out}
@@ -671,7 +671,6 @@ button{background:none;border:0;cursor:pointer}
   .hero__media{aspect-ratio:16/10;order:-1}
   .hero__copy{padding:22px 18px 10px}
   .hero__h{margin-top:24px}
-  .hero__thumbs{margin-top:30px}
   .tc--a,.tc--b,.tc--c{grid-column:span 6}
   .tc--d{grid-column:span 12}
   .rl__grid{grid-template-columns:1fr 1fr;row-gap:50px}
@@ -715,12 +714,8 @@ button{background:none;border:0;cursor:pointer}
   .hero__copy{padding:20px 10px 8px}
   .hero__h{font-size:clamp(50px,15vw,72px)}
   .hero__lead{font-size:16.5px}
-  .hero__thumbs{grid-template-columns:repeat(4,1fr);gap:6px}
-  .hero__thumbs button{padding:4px 4px 10px;border-radius:14px}
-  .hero__thumbs img{border-radius:10px;aspect-ratio:1}
-  .hero__thumbs span{padding:0 2px}
-  .hero__thumbs b{font-size:11.5px}
-  .hero__thumbs small{display:none}
+  .hero__dots{right:12px;gap:10px}
+  .hero__dots button{width:40px;height:40px;font-size:14px}
   .tick{margin-top:10px}
   .tick span{padding:0 22px;font-size:12px}
   .tc__media,.tc--c .tc__media{height:230px}
@@ -798,4 +793,4 @@ button{background:none;border:0;cursor:pointer}
   .hd__trip>span:first-child{display:none}
   .hd__trip{padding:0 5px}
 }
-@media (prefers-reduced-motion:reduce){.hero__lead,.hero__cta,.hero__thumbs,.hero__kick{opacity:1!important;transform:none!important}.cal__c b{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.hero__lead,.hero__cta,.hero__dots,.hero__kick{opacity:1!important;transform:none!important}.cal__c b{transform:none!important}}

@@ -170,8 +170,8 @@
   const op = openIn(month);
   $('#liveStatus').textContent = `${MONTHS[month]} · ${op.length} of 4 waters open now`;
 
-  /* ---------- Hero: image card with thumbnails ---------- */
-  const hImgs = $$('#heroMedia img'), hBtns = $$('#heroThumbs button');
+  /* ---------- Hero: image card with numbered dots ---------- */
+  const hImgs = $$('#heroMedia img'), hBtns = $$('#heroDots button');
   let hIdx = 0, hT;
   const HDUR = 6000;
   function setHero(k) {
@@ -199,7 +199,7 @@
     if (Math.abs(y - lastY) > 6) lastY = y;
     prog.style.width = (max > 0 ? y / max * 100 : 0) + '%';
     mbar.classList.toggle('on', y > innerHeight * .8);
-    sw.classList.toggle('away', (innerWidth <= 640 ? y > 40 : y > innerHeight * .8) && y < max - innerHeight * .6);
+    sw.classList.toggle('away', (innerWidth <= 640 || y > innerHeight * .8) && y < max - innerHeight * .6);
     let cur = null;
     spy.forEach((sec, i) => { if (sec && sec.getBoundingClientRect().top < innerHeight * .4) cur = navLinks[i]; });
     if (cur !== active) { navLinks.forEach(a => a.classList.toggle('act', a === cur)); active = cur; if (!nav.matches(':hover')) moveInd(active); }
