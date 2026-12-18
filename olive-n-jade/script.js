@@ -428,12 +428,6 @@
   // review chips (visual only)
   $$('.review-filters .chip').forEach(c => c.addEventListener('click', () => $$('.review-filters .chip').forEach(x => x.classList.toggle('is-active', x === c))));
 
-  /* ---------- Font switch (review only) ---------- */
-  $$('.font-switch button').forEach(b => b.addEventListener('click', () => {
-    $$('.font-switch button').forEach(x => x.classList.toggle('is-active', x === b));
-    document.body.classList.toggle('font-refined', b.dataset.font === 'refined');
-  }));
-
   /* ---------- Toast ---------- */
   let tT;
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('is-on'), 2600); }
