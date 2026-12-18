@@ -55,10 +55,24 @@
     });
     viewF.innerHTML = '<div class="tc-scale">' + T.front(shown, o) + "</div>";
     viewB.innerHTML = '<div class="tc-scale">' + T.back(shown, o) + "</div>";
-    printArea.innerHTML = '<section class="page">' + T.front(shown, o) + '</section><section class="page">' + T.back(shown, o) + "</section>";
+    lastShown = shown; lastOpts = o;
+    printArea.innerHTML = singleHTML(shown, o);
     scale();
     check();
     try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {}
+  }
+
+  var lastShown = null, lastOpts = null;
+  function singleHTML(c, o) {
+    return '<section class="page">' + T.front(c, o) + '</section><section class="page">' + T.back(c, o) + "</section>";
+  }
+  /* the print area is hidden on screen, so copy the preview's line-spacing fit to it */
+  function copyTight(previewBack) {
+    var cls = ["tc-tight-1", "tc-tight-2"].filter(function (k) { return previewBack.classList.contains(k); });
+    printArea.querySelectorAll(".tc-back").forEach(function (b) {
+      b.classList.remove("tc-tight-1", "tc-tight-2");
+      cls.forEach(function (k) { b.classList.add(k); });
+    });
   }
 
   function check() {
@@ -70,8 +84,7 @@
       return;
     }
     var ok = T.fit(back);
-    var printBack = printArea.querySelector(".tc-back");
-    if (printBack) T.fit(printBack);
+    copyTight(back);
     var pct = Math.round(T.fill(back) * 100);
     fitBox.className = "fit " + (!ok ? "bad" : pct > 92 ? "warn" : "ok");
     fitBox.innerHTML = '<i><b style="width:' + Math.min(100, pct) + '%"></b></i><span>' +
@@ -97,6 +110,26 @@
       document.title = "tazzy-ingredient-card-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
       window.print();
       setTimeout(function () { document.title = prev; }, 500);
+    });
+  });
+  var sheetPage = document.createElement("style");
+  sheetPage.textContent = "@page { size: 11in 8.5in; margin: 0; }";
+  document.querySelectorAll("[data-print-sheet]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (!lastShown) return;
+      var name = read().name || "new-product";
+      var prev = document.title;
+      printArea.innerHTML = T.sheet(lastShown, "front", lastOpts) + T.sheet(lastShown, "back", lastOpts);
+      copyTight(viewB.querySelector(".tc-back"));
+      document.head.appendChild(sheetPage);
+      document.title = "tazzy-print-sheet-4up-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      window.print();
+      setTimeout(function () {
+        document.title = prev;
+        sheetPage.remove();
+        printArea.innerHTML = singleHTML(lastShown, lastOpts);
+        copyTight(viewB.querySelector(".tc-back"));
+      }, 500);
     });
   });
   window.addEventListener("resize", scale);
