@@ -1,4 +1,3 @@
-/* Rotorua Trout Guide — homepage concept, Design B interactions */
 (function () {
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -125,67 +124,88 @@
   $$('.add-custom').forEach(b => b.addEventListener('click', () => addOpen('heli')));
   $$('.add-opt').forEach(b => b.addEventListener('click', () => { const sel = $('input:checked', b.closest('.trip')); if (sel) addOpen(sel.value); }));
 
-  /* ---------- Loader + hero entrance ---------- */
+  /* ---------- Loader + entrance ---------- */
   const loader = $('#loader'), ln = $('#loaderN');
-  let lc = 0;
+  let lc = 0, readyDone = false;
   const lt = setInterval(() => { lc = Math.min(100, lc + 7 + Math.random() * 12 | 0); ln.textContent = String(lc).padStart(2, '0'); if (lc >= 100) clearInterval(lt); }, 60);
   function ready() {
+    if (readyDone) return; readyDone = true;
     clearInterval(lt); ln.textContent = '100';
-    setTimeout(() => { loader.classList.add('done'); document.body.classList.add('ready'); }, reduce ? 0 : 250);
+    setTimeout(() => { loader.classList.add('done'); document.body.classList.add('ready'); startHero(); }, reduce ? 0 : 250);
     setTimeout(() => loader.remove(), 1600);
   }
   if (document.readyState === 'complete') setTimeout(ready, 500);
   else { window.addEventListener('load', () => setTimeout(ready, 300)); setTimeout(ready, 3200); }
 
-  /* ---------- Live Rotorua time + status ---------- */
+  /* ---------- Live Rotorua time + what's open ---------- */
   const now = new Date();
   const month = +new Intl.DateTimeFormat('en-NZ', { timeZone: 'Pacific/Auckland', month: 'numeric' }).format(now) - 1;
-  function tick() {
-    const d = new Date();
-    $('#nzTime').textContent = new Intl.DateTimeFormat('en-NZ', { timeZone: 'Pacific/Auckland', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
-    const z = new Intl.DateTimeFormat('en-NZ', { timeZone: 'Pacific/Auckland', timeZoneName: 'short' }).formatToParts(d).find(p => p.type === 'timeZoneName');
-    $('#nzZone').textContent = z ? z.value.replace('GMT+13', 'NZDT').replace('GMT+12', 'NZST') : 'NZT';
+  function clock() {
+    $('#nzTime').textContent = new Intl.DateTimeFormat('en-NZ', { timeZone: 'Pacific/Auckland', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
   }
-  tick(); setInterval(tick, 20000);
+  clock(); setInterval(clock, 20000);
 
-  /* ---------- Waters by month (shared by status + ribbon) ---------- */
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const WATERS = [
     { n: 'Spring creeks', c: 'c0', open: [0, 1, 2, 3, 4, 5, 11], note: '1 Dec – 30 Jun' },
-    { n: 'Backcountry rivers', c: 'c1', open: [0, 1, 2, 3, 4, 5, 9, 10, 11], note: 'Opens 1 Oct' },
-    { n: 'Rotorua lakes', c: 'c2', open: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], note: 'Open all year' },
+    { n: 'Backcountry rivers', c: 'c1', open: [0, 1, 2, 3, 4, 5, 9, 10, 11], note: 'From 1 Oct' },
+    { n: 'Rotorua lakes', c: 'c2', open: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], note: 'All year' },
     { n: 'Saltwater flats', c: 'c3', open: [0, 1, 2, 3, 4, 9, 10, 11], note: 'Oct – May' }
   ];
   const MONTH_INFO = [
     ['Peak dry fly. Cicadas on the water and trophy browns in the creeks.', 'fly-full', 'fishery-backcountry'],
-    ['Long warm days. Terrestrials and big fish looking up.', 'fly-full', 'exp-fly'],
-    ['Settled weather and sight fishing at its best.', 'fly-full', 'fishery-spring'],
-    ['Autumn colour. Spring creeks fish beautifully.', 'fly-half', 'catch-02'],
-    ['Lacewing hatches and the last of the salt season.', 'fly-half', 'process-1'],
-    ['Last month for spring creeks. Lake fish getting fat.', 'boat-5', 'fishery-spring'],
+    ['Long warm days, terrestrials and big fish looking up.', 'fly-full', 'exp-fly'],
+    ['Settled weather and sight fishing at its very best.', 'fly-full', 'fishery-spring'],
+    ['Autumn colour, and the spring creeks fish beautifully.', 'fly-half', 'catch-02'],
+    ['Lacewing hatches and the last of the saltwater season.', 'fly-half', 'process-1'],
+    ['Last month for the spring creeks. Lake fish are fat.', 'boat-5', 'fishery-spring'],
     ['Winter runs on the lakes. Unbeatable boat fly fishing.', 'boat-5', 'fishery-lakes'],
     ['Crisp mornings and fish moving into the stream mouths.', 'boat-5', 'exp-boat'],
-    ['Last of the lake runs before the rivers open.', 'boat-full', 'boat-cast'],
-    ['Backcountry rivers open. Kingfish arrive on the flats.', 'fly-full', 'exp-heli'],
-    ['Smelt runs on the lakes. Fresh, unpressured river fish.', 'fly-full', 'fishery-backcountry'],
-    ['Spring creeks open on 1 December. Every water is fishing.', 'fly-full', 'fishery-spring']
+    ['The last of the lake runs before the rivers open.', 'boat-full', 'boat-cast'],
+    ['Backcountry rivers open and kingfish arrive on the flats.', 'fly-full', 'exp-heli'],
+    ['Smelt runs on the lakes and fresh, unpressured river fish.', 'fly-full', 'fishery-backcountry'],
+    ['Spring creeks open on 1 December — every water is fishing.', 'fly-full', 'fishery-spring']
   ];
   const openIn = m => WATERS.filter(w => w.open.includes(m));
-  $('#liveStatus').textContent = 'Open this month: ' + openIn(month).map(w => w.n).join(' · ');
+  const op = openIn(month);
+  $('#liveStatus').textContent = `${MONTHS[month]} · ${op.length} of 4 waters open now`;
 
-  /* ---------- Header + menu + mobile bar ---------- */
-  const sw = $('.switch'), hd = $('.hd'), mbar = $('.mbar'), menu = $('.menu'), mbtn = $('.hd__menu');
-  let lastY = window.scrollY;
-  function onScroll() {
-    const y = window.scrollY;
-    hd.classList.toggle('solid', y > 40);
-    if (y > 600 && y > lastY + 6 && !menu.classList.contains('open')) hd.classList.add('hide');
-    else if (y < lastY - 6 || y < 600) hd.classList.remove('hide');
-    if (Math.abs(y - lastY) > 6) lastY = y;
-    mbar.classList.toggle('on', y > innerHeight * .8);
-    sw.classList.toggle('away', y > innerHeight * .8 && y < document.documentElement.scrollHeight - innerHeight * 1.6);
+  /* ---------- Hero: image card with thumbnails ---------- */
+  const hImgs = $$('#heroMedia img'), hBtns = $$('#heroThumbs button');
+  let hIdx = 0, hT;
+  const HDUR = 6000;
+  function setHero(k) {
+    hIdx = (k + hImgs.length) % hImgs.length;
+    hImgs.forEach((im, i) => im.classList.toggle('on', i === hIdx));
+    hBtns.forEach((b, i) => { b.classList.remove('on'); b.setAttribute('aria-selected', i === hIdx); if (i === hIdx) { void b.offsetWidth; b.classList.add('on'); } });
+    clearTimeout(hT); hT = setTimeout(() => setHero(hIdx + 1), HDUR);
   }
-  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  hBtns.forEach(b => b.addEventListener('click', () => setHero(+b.dataset.k)));
+  function startHero() { setHero(0); }
+
+  /* ---------- Header: capsule, nav indicator, scroll progress ---------- */
+  const sw = $('.switch'), hd = $('.hd'), mbar = $('.mbar'), menu = $('.menu'), mbtn = $('.hd__menu');
+  const nav = $('#hdNav'), ind = $('.hd__ind'), navLinks = $$('a', nav), prog = $('#hdProg');
+  let lastY = window.scrollY, active = null;
+  const moveInd = a => { if (!a) { ind.style.opacity = '0'; return; } ind.style.left = a.offsetLeft + 'px'; ind.style.width = a.offsetWidth + 'px'; ind.style.opacity = '1'; };
+  navLinks.forEach(a => a.addEventListener('mouseenter', () => moveInd(a)));
+  nav.addEventListener('mouseleave', () => moveInd(active));
+  const spy = navLinks.map(a => $(a.getAttribute('href')));
+  function onScroll() {
+    const y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    hd.classList.toggle('mini', y > 120);
+    if (y > 700 && y > lastY + 6 && !menu.classList.contains('open')) hd.classList.add('hide');
+    else if (y < lastY - 6 || y < 700) hd.classList.remove('hide');
+    if (Math.abs(y - lastY) > 6) lastY = y;
+    prog.style.width = (max > 0 ? y / max * 100 : 0) + '%';
+    mbar.classList.toggle('on', y > innerHeight * .8);
+    sw.classList.toggle('away', (innerWidth <= 640 ? y > 40 : y > innerHeight * .8) && y < max - innerHeight * .6);
+    let cur = null;
+    spy.forEach((sec, i) => { if (sec && sec.getBoundingClientRect().top < innerHeight * .4) cur = navLinks[i]; });
+    if (cur !== active) { navLinks.forEach(a => a.classList.toggle('act', a === cur)); active = cur; if (!nav.matches(':hover')) moveInd(active); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', () => moveInd(active));
+  onScroll();
   function closeMenu() { if (!menu.classList.contains('open')) return; menu.classList.remove('open'); mbtn.setAttribute('aria-expanded', 'false'); menu.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
   mbtn.addEventListener('click', () => {
     if (menu.classList.contains('open')) return closeMenu();
@@ -193,130 +213,116 @@
   });
   $$('a', menu).forEach(a => a.addEventListener('click', closeMenu));
 
-  /* ---------- Ticker: duplicate for a seamless loop (never pauses) ---------- */
+  /* ---------- Ticker: seamless loop (never pauses) ---------- */
   const tk = $('#tickTrack'), tset = tk.innerHTML;
   tk.innerHTML = tset + tset.replace(/class="tick__set"/g, 'class="tick__set" aria-hidden="true"').repeat(3);
 
-  /* ---------- Intro: words light up on scroll ---------- */
-  const intro = $('#introTxt');
-  [...intro.childNodes].forEach(node => {
-    if (node.nodeType !== 3) return;
-    const frag = document.createDocumentFragment();
-    node.textContent.split(/(\s+)/).forEach(part => {
-      if (!part) return;
-      if (/^\s+$/.test(part)) frag.appendChild(document.createTextNode(part));
-      else { const s = document.createElement('span'); s.className = 'wd'; s.textContent = part; frag.appendChild(s); }
-    });
-    node.replaceWith(frag);
+  /* ---------- Trips: live price on the add button ---------- */
+  $$('.tc').forEach(c => {
+    const price = $('.tc__price', c);
+    $$('input', c).forEach(inp => inp.addEventListener('change', () => { if (price && TRIPS[inp.value]) price.textContent = money(TRIPS[inp.value].price); }));
   });
-  const words = $$('.wd', intro);
-
-  /* ---------- Scroll-driven effects ---------- */
-  const rFrame = $('#revealFrame'), rBox = $('#revealImg');
-  const hz = $('#trips'), hzTrack = $('#hzTrack'), hzBar = $('#hzBar'), hzStick = $('.hz__stick');
-  const hzOn = () => innerWidth > 960;
-  let hzDist = 0;
-  function sizeHz() {
-    if (!hzOn()) { hz.style.height = ''; hzTrack.style.transform = ''; return; }
-    hzDist = Math.max(0, hzTrack.scrollWidth - innerWidth);
-    hz.style.height = (hzStick.offsetHeight + hzDist + 75) + 'px';
-  }
-  const orbit = $$('.rl__orbit img'), reel = $('#reel');
-  function frame() {
-    const vh = innerHeight;
-    // hero image expands to full bleed
-    const rb = rBox.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, -rb.top / (rBox.offsetHeight - vh) || 0));
-    rFrame.style.setProperty('--p', (1 - Math.pow(1 - p, 2)).toFixed(4));
-    // intro words
-    const ib = intro.getBoundingClientRect();
-    const ip = Math.min(1, Math.max(0, (vh * .85 - ib.top) / (ib.height + vh * .35)));
-    const lit = Math.round(ip * words.length);
-    words.forEach((w, i) => w.classList.toggle('on', i < lit));
-    // horizontal trips
-    if (hzOn() && hzDist) {
-      const hb = hz.getBoundingClientRect();
-      const range = hz.offsetHeight - vh;
-      const hp = Math.min(1, Math.max(0, -hb.top / range));
-      hzTrack.style.transform = `translate3d(${-hp * hzDist}px,0,0)`;
-      hzBar.style.width = (hp * 100) + '%';
-    }
-    // reel orbit parallax
-    const rr = reel.getBoundingClientRect();
-    if (rr.bottom > 0 && rr.top < vh) {
-      const rp = (rr.top + rr.height / 2 - vh / 2) / vh;
-      orbit.forEach((im, i) => im.style.setProperty('--py', (rp * (i % 2 ? 80 : -60)).toFixed(1) + 'px'));
-    }
-  }
-  let ticking = false;
-  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; frame(); }); } };
-  window.addEventListener('scroll', req, { passive: true });
-  window.addEventListener('resize', () => { sizeHz(); req(); });
-  window.addEventListener('load', () => { sizeHz(); req(); });
-  sizeHz(); frame();
 
   /* ---------- Waters map ---------- */
   const SPOTS = [
-    { name: 'Spring creeks', tag: '1 Dec – 30 Jun', img: 'fishery-spring', desc: 'Gin-clear water and big, wary brown trout. Technical sight fishing a short drive from Rotorua.', fish: 'Brown trout · sight fishing' },
-    { name: 'Backcountry', tag: 'Opens 1 Oct', img: 'fishery-backcountry', desc: 'Wild rivers in native forest, by 4WD, on foot or by helicopter. Few anglers, big fish.', fish: 'Wild rainbows & browns' },
-    { name: 'Rotorua lakes', tag: 'Open all year', img: 'fishery-lakes', desc: 'Rotorua, Rotoiti, Tarawera and more — fly, jig or harl from Julian\'s surveyed Quintrex.', fish: 'Lake-run rainbows' },
-    { name: 'Tauranga flats', tag: 'Oct – May', img: 'salt-kingfish', desc: 'An hour north: kingfish cruising behind stingrays across shallow sand flats.', fish: 'Kingfish on the fly' }
+    { name: 'Spring creeks', tag: '1 Dec – 30 Jun', desc: 'Gin-clear water and big, wary brown trout. Technical sight fishing a short drive from Rotorua.', season: 'Dec – Jun', target: 'Brown trout', method: 'Sight fishing', trip: 'fly-full', cta: 'Add fly fishing' },
+    { name: 'Backcountry', tag: 'Opens 1 Oct', desc: 'Wild rivers in native forest — by 4WD, on foot or by helicopter. Few anglers, big fish.', season: 'Oct – Jun', target: 'Wild rainbows & browns', method: 'Walk-in or heli', trip: 'fly-full', cta: 'Add fly fishing' },
+    { name: 'Rotorua lakes', tag: 'Open all year', desc: 'Rotorua, Rotoiti, Tarawera and more. Fly, jig or harl from Julian\'s surveyed boat.', season: 'All year', target: 'Lake rainbows', method: 'Boat charter', trip: 'boat-5', cta: 'Add a lake charter' },
+    { name: 'Tauranga flats', tag: 'Oct – May', desc: 'About an hour north: kingfish cruising behind stingrays across shallow sand flats.', season: 'Oct – May', target: 'Kingfish', method: 'Saltwater fly', trip: 'salt-full', cta: 'Add a saltwater day' }
   ];
-  const mapCard = $('#mapCard'), pins = $$('.pin');
+  const mcBody = $('#mcBody'), mcImgs = $$('#mcImg img'), pins = $$('.pin'), routes = $$('.map__route');
+  const ROUTE_OF = [1, 3, 2, 0];
   let wIdx = -1;
   function setWater(i) {
     i = (i + SPOTS.length) % SPOTS.length; if (i === wIdx) return;
     const first = wIdx < 0; wIdx = i; const s = SPOTS[i];
     pins.forEach((p, k) => { p.classList.toggle('on', k === i); p.setAttribute('aria-pressed', k === i); });
+    routes.forEach((r, k) => r.classList.toggle('on', k === ROUTE_OF[i]));
+    mcImgs.forEach((im, k) => im.classList.toggle('on', k === i));
     const fill = () => {
-      mapCard.innerHTML = `<div class="mc__img"><img src="${IMG}${s.img}.jpg" alt="${s.name}"></div>
-        <div class="mc__body">
-          <div class="mc__top"><span class="lbl lbl--light">0${i + 1} / 04</span><span class="mc__tag">${s.tag}</span></div>
-          <h3>${s.name}</h3><p>${s.desc}</p>
-          <span class="lbl lbl--light">${s.fish}</span>
-          <div class="mc__nav"><button type="button" data-d="-1" aria-label="Previous water">${icon('arrow').replace('class="ic"', 'class="ic flip"')}</button><button type="button" data-d="1" aria-label="Next water">${icon('arrow')}</button></div>
-        </div>`;
-      mapCard.classList.remove('fade');
+      mcBody.innerHTML = `<div class="mc__top"><span class="lbl lbl--light">${i + 1} / 4</span><span class="mc__tag">${s.tag}</span></div>
+        <h3>${s.name}</h3><p>${s.desc}</p>
+        <dl class="mc__dl"><div><dt>Season</dt><dd>${s.season}</dd></div><div><dt>Target</dt><dd>${s.target}</dd></div><div><dt>Style</dt><dd>${s.method}</dd></div></dl>
+        <div class="mc__act"><button class="b b--fly" type="button" data-trip="${s.trip}">${s.cta} ${icon('plus')}</button>
+        <button class="nav" type="button" data-d="-1" aria-label="Previous water">${icon('arrow').replace('class="ic"', 'class="ic flip"')}</button><button class="nav" type="button" data-d="1" aria-label="Next water">${icon('arrow')}</button></div>`;
+      mcBody.classList.remove('fade');
     };
-    if (first) fill(); else { mapCard.classList.add('fade'); setTimeout(fill, 250); }
+    if (first) fill(); else { mcBody.classList.add('fade'); setTimeout(fill, 250); }
   }
   pins.forEach(p => { p.addEventListener('click', () => setWater(+p.dataset.w)); if (fine) p.addEventListener('mouseenter', () => setWater(+p.dataset.w)); });
-  mapCard.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) setWater(wIdx + +b.dataset.d); });
+  mcBody.addEventListener('click', e => {
+    const b = e.target.closest('[data-d]'); if (b) return setWater(wIdx + +b.dataset.d);
+    const t = e.target.closest('[data-trip]'); if (t) addOpen(t.dataset.trip);
+  });
   setWater(0);
 
-  /* ---------- Julian: floating photo tilt ---------- */
-  const jf = $('#jdFloat'), jm = $('.jd__media');
-  if (fine) {
-    jm.addEventListener('mousemove', e => {
-      const b = jm.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
-      jf.style.transform = `perspective(800px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translate(${x * 18}px,${y * 18}px)`;
-    });
-    jm.addEventListener('mouseleave', () => { jf.style.transform = ''; });
+  /* ---------- Julian: photo stack ---------- */
+  const stack = $('#jdStack'), photos = $$('.ph', stack);
+  let order = photos.map((_, i) => i), jT, busy = false;
+  function layout() { order.forEach((pi, pos) => { const p = photos[pi]; p.style.setProperty('--o', pos); p.style.zIndex = String(10 - pos); }); }
+  function nextPhoto() {
+    if (busy) return; busy = true;
+    const top = photos[order[0]];
+    top.classList.add('out');
+    setTimeout(() => {
+      order.push(order.shift());
+      top.classList.add('back'); top.classList.remove('out'); layout();
+      void top.offsetWidth; top.classList.remove('back'); busy = false;
+    }, 550);
+    clearTimeout(jT); jT = setTimeout(nextPhoto, 4500);
   }
+  layout();
+  photos.forEach(p => p.addEventListener('click', nextPhoto));
+  $('.jd__shuffle').addEventListener('click', nextPhoto);
+  const jio = new IntersectionObserver(es => es.forEach(en => { clearTimeout(jT); if (en.isIntersecting) jT = setTimeout(nextPhoto, 3500); }), { threshold: .3 });
+  jio.observe(stack);
 
-  /* ---------- Seasons: month ribbon ---------- */
-  const ribbon = $('#moRibbon'), moD = $('#moDetail');
-  ribbon.innerHTML = MONTHS.map((mn, k) => `<button class="mo__m" type="button" role="tab" data-m="${k}" aria-label="${mn}">
-    ${k === month ? '<span class="mo__now">Now</span>' : ''}<b>${mn.slice(0, 3)}</b>
-    <span class="mo__bars">${WATERS.map(w => `<i class="${w.c}${w.open.includes(k) ? ' on' : ''}"></i>`).join('')}</span></button>`).join('');
+  /* ---------- Reel: parallax on the dim background photos ---------- */
+  const orbit = $$('.rl__orbit img'), reel = $('#reel');
+  window.addEventListener('scroll', () => {
+    const rr = reel.getBoundingClientRect();
+    if (rr.bottom < 0 || rr.top > innerHeight) return;
+    const rp = (rr.top + rr.height / 2 - innerHeight / 2) / innerHeight;
+    orbit.forEach((im, i) => im.style.setProperty('--py', (rp * (i % 2 ? 80 : -60)).toFixed(1) + 'px'));
+  }, { passive: true });
+
+  /* ---------- Seasons: fishing calendar ---------- */
+  const cal = $('#cal'), calD = $('#calDetail');
+  const BANDS = [['Summer', 'sun', 2], ['Autumn', 'maple', 3], ['Winter', 'snow', 3], ['Spring', 'leaf', 3], ['Summer', 'sun', 1]];
+  let html = '<div class="cal__corner">Season</div>' + BANDS.map(([n, ic, span]) => `<div class="cal__s" style="grid-column:span ${span}">${icon(ic)}${span > 1 ? n : ''}</div>`).join('');
+  html += '<div class="cal__corner">Water</div>' + MONTHS.map((mn, k) => `<button class="cal__m${k === month ? ' now' : ''}" type="button" role="tab" data-m="${k}" aria-label="${mn}">${k === month ? '<span class="cal__now">Today</span>' : ''}${mn.slice(0, 3)}</button>`).join('');
+  WATERS.forEach(w => {
+    html += `<div class="cal__w"><i class="${w.c}"></i><div><strong>${w.n}</strong><small>${w.note}</small></div></div>`;
+    html += MONTHS.map((_, k) => {
+      const on = w.open.includes(k);
+      if (!on) return `<div class="cal__c" data-m="${k}"></div>`;
+      const s = !w.open.includes(k - 1) || k === 0 ? ' s' : '', e = !w.open.includes(k + 1) || k === 11 ? ' e' : '';
+      return `<div class="cal__c" data-m="${k}"><b class="${w.c}${s}${e}" style="transition-delay:${k * 40}ms"></b></div>`;
+    }).join('');
+  });
+  cal.innerHTML = html;
   let moIdx = -1;
   function setMonth(k) {
     if (k === moIdx) return; const first = moIdx < 0; moIdx = k;
-    $$('.mo__m', ribbon).forEach((b, i) => { b.classList.toggle('on', i === k); b.setAttribute('aria-selected', i === k); });
-    const [line, tripId, img] = MONTH_INFO[k], t = TRIPS[tripId];
+    $$('[data-m]', cal).forEach(el => { el.classList.toggle('sel', +el.dataset.m === k); if (el.classList.contains('cal__m')) el.setAttribute('aria-selected', +el.dataset.m === k); });
+    const [line, tripId, img] = MONTH_INFO[k], t = TRIPS[tripId], o = openIn(k);
     const fill = () => {
-      moD.innerHTML = `<div class="md__name"><div><span class="lbl">${k === month ? 'Fishing now' : 'Month ' + String(k + 1).padStart(2, '0')}</span>
-          <h3>${MONTHS[k].slice(0, 3)}<em>.</em></h3></div><p>${line}</p></div>
-        <ul class="md__waters">${WATERS.map(w => { const o = w.open.includes(k); return `<li class="${o ? '' : 'off'}"><i class="${w.c}"></i>${w.n}<small>${o ? 'Open' : 'Closed'}</small></li>`; }).join('')}</ul>
-        <div class="md__trip"><img src="${IMG}${img}.jpg" alt="" loading="lazy"><span class="lbl lbl--light">Best trip in ${MONTHS[k]}</span>
-          <strong>${t.name} · ${t.short}</strong><button class="b b--fly" type="button">Add · ${money(t.price)} ${icon('plus')}</button></div>`;
-      $('.md__trip .b', moD).addEventListener('click', () => addOpen(tripId));
-      moD.classList.remove('fade');
+      calD.innerHTML = `<div class="cd__m"><span class="lbl">${k === month ? 'Fishing now' : 'You picked'}</span><h3>${MONTHS[k]}<em>.</em></h3></div>
+        <div class="cd__mid"><p>${line}</p><div class="cd__open">${WATERS.map(w => `<span class="${o.includes(w) ? '' : 'off'}"><i class="${w.c}"></i>${w.n}</span>`).join('')}</div></div>
+        <div class="cd__pick"><img src="${IMG}${img}.jpg" alt="" loading="lazy"><div><small>Julian's pick for ${MONTHS[k]}</small><strong>${t.name} · ${t.short}</strong><button class="b b--fly" type="button">Add · ${money(t.price)} ${icon('plus')}</button></div></div>`;
+      $('.cd__pick .b', calD).addEventListener('click', () => addOpen(tripId));
+      calD.classList.remove('fade');
     };
-    if (first) fill(); else { moD.classList.add('fade'); setTimeout(fill, 220); }
+    if (first) fill(); else { calD.classList.add('fade'); setTimeout(fill, 220); }
   }
-  ribbon.addEventListener('click', e => { const b = e.target.closest('.mo__m'); if (b) setMonth(+b.dataset.m); });
+  cal.addEventListener('click', e => { const el = e.target.closest('[data-m]'); if (el) setMonth(+el.dataset.m); });
+  cal.addEventListener('mouseover', e => { const el = e.target.closest('[data-m]'); const m = el ? el.dataset.m : null; $$('[data-m]', cal).forEach(c => c.classList.toggle('hov', c.dataset.m === m)); });
+  cal.addEventListener('mouseleave', () => $$('.hov', cal).forEach(c => c.classList.remove('hov')));
   setMonth(month);
+  new IntersectionObserver((es, o) => es.forEach(en => { if (en.isIntersecting) { cal.classList.add('in'); o.disconnect(); } }), { threshold: .25 }).observe(cal);
+  // on small screens, scroll the calendar so the current month is in view
+  const cs = $('.cal__scroll');
+  if (cs.scrollWidth > cs.clientWidth) { const mb = $(`.cal__m[data-m="${month}"]`, cal); cs.scrollLeft = Math.max(0, mb.offsetLeft - cs.clientWidth / 2); }
 
   /* ---------- Saltwater: polarised lens ---------- */
   const lens = $('#lens');
@@ -358,31 +364,13 @@
   $('.modal__x').addEventListener('click', closeModal);
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
-  /* ---------- Reviews: two moving columns ---------- */
-  const REVIEWS = [
-    { n: 'Perry Smith', i: 'PS', tag: 'Heli fly fishing', t: 'He knew where the big browns and rainbows were and the helo trips were perfect. It was <mark>world-class fly fishing with a world-class guide.</mark>' },
-    { n: 'Jeff Thorp', i: 'JT', tag: 'Fly fishing', t: 'Julian had <mark>the eyes of an eagle</mark> and the demeanor of one of your good friends. He would never make you feel bad.' },
-    { n: 'Jacen William Neale', i: 'JN', tag: 'River & lake', t: 'We have fished with several guides around NZ. The best trips are always with Julian — his knowledge is <mark>second to none.</mark>' },
-    { n: 'Eric Dudley', i: 'ED', tag: '2-day trip', t: 'I spent 2 days fishing the Rotorua area with Julian. He was extremely knowledgeable and <mark>put me on some huge fish.</mark>' },
-    { n: 'Sarah Nairn', i: 'SN', tag: 'Boat charter', t: 'We caught so many fish that <mark>other people on the wharf were asking who we fished with.</mark>' },
-    { n: 'Shanhua Fang', i: 'SF', tag: 'Beginner fly', t: 'Julian is professional, <mark>patient and responsive.</mark> We improved our fly fishing and caught several rainbow trout.' }
-  ];
-  const stars = `<div class="stars">${icon('star').repeat(5)}</div>`;
-  const card = (r, dark) => `<article class="rcard${dark ? ' rcard--dark' : ''}">${stars}<blockquote>${r.t}</blockquote>
-    <footer><span class="av">${r.i}</span><div><strong>${r.n}</strong><small>Google · ${r.tag}</small></div></footer></article>`;
-  $$('.rv__run').forEach(run => {
-    const col = +run.dataset.col;
-    const set = REVIEWS.filter((_, k) => k % 2 === col).map((r, k) => card(r, k === 1)).join('');
-    run.innerHTML = set + set.replace(/<article class="rcard/g, '<article aria-hidden="true" class="rcard');
-  });
-
   /* ---------- Catch log strip ---------- */
   const strip = $('#logStrip');
   const CAP = ['Spring creek brown', 'Lake rainbow', 'Backcountry brown', 'Tarawera rainbow', 'Dry fly eat', 'Release', 'Rotoiti jack', 'Kingfish', 'Wild rainbow', 'Trophy brown', 'Boat day', 'Smelt run', 'First fish', 'River brown', 'Evening rise', 'Lake hen'];
   strip.innerHTML = Array.from({ length: 16 }, (_, k) => {
     const n = String(k + 1).padStart(2, '0');
     return `<figure class="shot"><a href="https://www.instagram.com/rotorua_trout_guide_/" target="_blank" rel="noopener" draggable="false"><img src="${IMG}catch-${n}.jpg" alt="${CAP[k]} caught with Rotorua Trout Guide" loading="lazy"></a>
-      <figcaption><span>No. ${n}</span><span>${CAP[k]}</span></figcaption></figure>`;
+      <figcaption><span>${CAP[k]}</span><span>@rotorua_trout_guide_</span></figcaption></figure>`;
   }).join('');
   $$('.rbtn').forEach(b => b.addEventListener('click', () => strip.scrollBy({ left: +b.dataset.dir * Math.min(700, strip.clientWidth * .8), behavior: 'smooth' })));
   let dragX = 0, dragS = 0, dragging = false, moved = false;
@@ -395,16 +383,119 @@
   window.addEventListener('pointerup', () => { dragging = false; strip.classList.remove('drag'); });
   strip.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
 
-  /* ---------- Explore: cursor-follow preview ---------- */
-  const exF = $('#exFloat'), exImg = $('img', exF);
-  let fx = 0, fy = 0, tx = 0, ty = 0, exOn = false;
-  if (fine) {
-    $$('#exList li').forEach(li => {
-      li.addEventListener('mouseenter', () => { exImg.src = li.dataset.img; exF.classList.add('on'); exOn = true; });
-      li.addEventListener('mouseleave', () => { exF.classList.remove('on'); exOn = false; });
-    });
-    $('#exList').addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; if (!exOn) { fx = tx; fy = ty; } });
+  /* ---------- Reviews: phrase wall ---------- */
+  const REVIEWS = [
+    { n: 'Perry Smith', i: 'PS', tag: 'Heli fly fishing', q: 'World-class fly fishing with a world-class guide.', t: 'He knew where the big browns and rainbows were and the helo trips were perfect. We fished hard and caught a lot of fish. It was <mark>world-class fly fishing with a world-class guide.</mark>' },
+    { n: 'Jeff Thorp', i: 'JT', tag: 'Fly fishing', q: 'The eyes of an eagle.', t: 'Julian had <mark>the eyes of an eagle</mark> and the demeanor of one of your good friends. Even when I blew a shot at a 10lb fish he would never make you feel bad.' },
+    { n: 'Jacen William Neale', i: 'JN', tag: 'River & lake', q: 'Second to none.', t: 'We have fished with several guides around NZ. The best trips we do are always with Julian — his knowledge and help improving our technique is <mark>second to none.</mark>' },
+    { n: 'Eric Dudley', i: 'ED', tag: '2-day trip', q: 'Put me on some huge fish.', t: 'I spent 2 days fishing the Rotorua area with Julian and could not have had a better experience. He was extremely knowledgeable and <mark>put me on some huge fish.</mark>' },
+    { n: 'Sarah Nairn', i: 'SN', tag: 'Boat charter', q: 'People on the wharf were asking who we fished with.', t: 'We caught a fantastic amount of fish — to the point where <mark>other people on the wharf were asking who we fished with</mark> and where.' },
+    { n: 'Shanhua Fang', i: 'SF', tag: 'Beginner fly', q: 'Patient and responsive.', t: 'Julian is professional, <mark>patient and responsive.</mark> Under his guidance we not only improved our fly fishing skill, but also caught several rainbow trout.' }
+  ];
+  const wall = $('#rvWall'), full = $('#rvFull');
+  wall.innerHTML = REVIEWS.map((r, k) => `<span class="rq" role="tab" tabindex="0" data-k="${k}">“${r.q}”<sup>${r.n.split(' ')[0]}</sup></span>`).join('<span class="rv__sep" aria-hidden="true"></span> ');
+  full.innerHTML = `<span class="av" id="rvAv"></span><div class="rv__txt" id="rvTxt"></div>
+    <div class="rv__nav"><button type="button" data-d="-1" aria-label="Previous review">${icon('arrow').replace('class="ic"', 'class="ic flip"')}</button><button type="button" data-d="1" aria-label="Next review">${icon('arrow')}</button></div><span class="rv__bar" id="rvBar"></span>`;
+  const rqs = $$('.rq', wall), rvTxt = $('#rvTxt'), rvAv = $('#rvAv'), rvBar = $('#rvBar');
+  const stars = `<div class="stars">${icon('star').repeat(5)}</div>`;
+  let rv = -1, rvT, rvHold = false;
+  function showRv(k) {
+    k = (k + REVIEWS.length) % REVIEWS.length; const first = rv < 0; rv = k; const r = REVIEWS[k];
+    rqs.forEach((q, i) => { q.classList.toggle('on', i === k); q.setAttribute('aria-selected', i === k); });
+    const fill = () => { rvAv.textContent = r.i; rvTxt.innerHTML = `${stars}<blockquote>${r.t}</blockquote><small><b>${r.n}</b> · Google review · ${r.tag}</small>`; rvTxt.classList.remove('fade'); };
+    if (first) fill(); else { rvTxt.classList.add('fade'); setTimeout(fill, 300); }
+    rvBar.classList.remove('run'); void rvBar.offsetWidth;
+    clearTimeout(rvT);
+    if (!rvHold) { rvBar.classList.add('run'); rvT = setTimeout(() => showRv(rv + 1), 7000); }
   }
+  rqs.forEach(q => {
+    q.addEventListener('click', () => showRv(+q.dataset.k));
+    q.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showRv(+q.dataset.k); } });
+    if (fine) q.addEventListener('mouseenter', () => { if (+q.dataset.k !== rv) showRv(+q.dataset.k); });
+  });
+  full.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) showRv(rv + +b.dataset.d); });
+  const rvSec = $('#reviews');
+  rvSec.addEventListener('mouseenter', () => { rvHold = true; clearTimeout(rvT); rvBar.classList.remove('run'); });
+  rvSec.addEventListener('mouseleave', () => { rvHold = false; showRv(rv); });
+  showRv(0);
+
+  /* ---------- Explore: expanding panels ---------- */
+  const exps = $$('.exp');
+  const setExp = el => exps.forEach(x => x.classList.toggle('on', x === el));
+  exps.forEach(x => {
+    if (fine) x.addEventListener('mouseenter', () => setExp(x));
+    x.addEventListener('click', () => setExp(x));
+    x.addEventListener('focus', () => setExp(x));
+  });
+
+  /* ---------- Get in touch: chat with Julian ---------- */
+  const log = $('#chatLog'), inp = $('#chatInput'), form = $('#enquiryForm');
+  const ANS = {};
+  const STEPS = [
+    { q: 'Kia ora! I\'m Julian. What would you like to do?', key: 'trip', chips: ['Fly fishing', 'Lake boat charter', 'Saltwater fly', 'Heli / multi-day', 'Not sure yet'] },
+    { q: 'Great choice. When are you thinking of coming?', key: 'dates', text: 'e.g. 12–14 Feb', chips: ['Dates are flexible'] },
+    { q: 'How many people will be fishing?', key: 'group', chips: ['Just me', '2 people', '3 people', '4 or more'] },
+    { q: 'Perfect. Last step — where should I send your plan?', key: 'contact' }
+  ];
+  let step = 0, chatStarted = false;
+  const scrollLog = () => { log.scrollTop = log.scrollHeight; };
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function say(text, who = 'j', cls = '') { const m = document.createElement('div'); m.className = `msg msg--${who} ${cls}`; m.innerHTML = text; log.appendChild(m); scrollLog(); }
+  function julian(text, then) {
+    const t = document.createElement('div'); t.className = 'msg msg--j typing'; t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); scrollLog();
+    setTimeout(() => { t.remove(); say(text); then && then(); }, reduce ? 0 : 700);
+  }
+  function ask() {
+    const s = STEPS[step]; inp.innerHTML = '';
+    julian(s.q, () => {
+      if (s.key === 'contact') {
+        inp.innerHTML = `<div class="cform"><input name="name" placeholder="Your name" required autocomplete="name"><input name="email" type="email" placeholder="Email" required autocomplete="email">
+          <textarea name="message" rows="2" placeholder="Anything else? Experience, where you're staying… (optional)"></textarea>
+          <button class="b b--fly" type="submit">Send to Julian ${icon('arrow')}</button></div>`;
+        return;
+      }
+      let h = '';
+      if (s.text) h += `<div class="crow" style="margin-bottom:10px"><input name="dates" placeholder="${s.text}" aria-label="Dates"><button class="csend" type="button" data-send aria-label="Send">${icon('arrow')}</button></div>`;
+      h += `<div class="chips">${s.chips.map((c, i) => `<button class="chip" type="button" style="animation-delay:${i * 60}ms">${c}</button>`).join('')}</div>`;
+      inp.innerHTML = h;
+    });
+  }
+  function answer(v) {
+    if (!v) return;
+    ANS[STEPS[step].key] = v; say(esc(v), 'u'); step++; ask();
+  }
+  inp.addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (c) return answer(c.textContent);
+    if (e.target.closest('[data-send]')) answer($('input', inp).value.trim());
+  });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.name === 'dates') { e.preventDefault(); answer(e.target.value.trim()); } });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = form.elements.name, email = form.elements.email;
+    if (!name || !name.value.trim()) { name && name.focus(); return; }
+    if (!email.value.trim() || !email.checkValidity()) { email.focus(); toast('Please add a valid email'); return; }
+    const msg = form.elements.message.value.trim();
+    const body = `Kia ora Julian,\n\nName: ${name.value}\nEmail: ${email.value}\nExperience: ${ANS.trip}\nDates: ${ANS.dates}\nGroup: ${ANS.group}\n\n${msg}`;
+    say(esc(`${name.value} · ${email.value}`), 'u');
+    say(`Experience: ${esc(ANS.trip)}\nDates: ${esc(ANS.dates)}\nGroup: ${esc(ANS.group)}${msg ? '\nNote: ' + esc(msg) : ''}`, 'j', 'msg--sum');
+    inp.innerHTML = `<p class="lbl" style="text-align:center;padding:14px 0">Your email app is opening with everything filled in</p>`;
+    setTimeout(() => julian('Thanks! I\'ll check conditions and get back to you with a plan. 🎣'), 400);
+    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Fishing enquiry — ' + name.value)}&body=${encodeURIComponent(body)}`;
+  });
+  function startChat() { log.innerHTML = ''; step = 0; Object.keys(ANS).forEach(k => delete ANS[k]); ask(); }
+  $('.chat__reset').addEventListener('click', startChat);
+  new IntersectionObserver((es, o) => es.forEach(en => { if (en.isIntersecting && !chatStarted) { chatStarted = true; startChat(); o.disconnect(); } }), { threshold: .3 }).observe(form);
+
+  /* ---------- Footer: rippling reflection ---------- */
+  const wm = $('#wm'), ripD = $('#ripD');
+  let rip = 10, ripTarget = 10, lastMX = 0;
+  wm.addEventListener('mousemove', e => { ripTarget = Math.min(60, 18 + Math.abs(e.clientX - lastMX) * 1.4); lastMX = e.clientX; });
+  wm.addEventListener('mouseleave', () => { ripTarget = 10; });
+  (function rippleLoop() {
+    rip += (ripTarget - rip) * .08; ripTarget += (10 - ripTarget) * .02;
+    if (ripD) ripD.setAttribute('scale', rip.toFixed(1));
+    requestAnimationFrame(rippleLoop);
+  })();
 
   /* ---------- Custom cursor ---------- */
   const cur = $('#cursor'), curT = $('span', cur);
@@ -412,45 +503,23 @@
   if (fine) {
     window.addEventListener('mousemove', e => { kx = e.clientX; ky = e.clientY; cur.classList.add('on'); }, { passive: true });
     document.addEventListener('mouseleave', () => cur.classList.remove('on'));
-    const LABELS = [['.reel-load, .reel-open', 'Play'], ['#logStrip', 'Drag'], ['#lens', 'Look'], ['.pin', 'View'], ['#tide', '']];
+    const LABELS = [['.reel-load', 'Play'], ['#logStrip', 'Drag'], ['#lens', 'Look'], ['.ph', 'Next'], ['.exp:not(.on)', 'Open']];
     document.addEventListener('mouseover', e => {
       const hit = LABELS.find(([s]) => e.target.closest(s));
-      if (hit && hit[1]) { curT.textContent = hit[1]; cur.classList.add('big'); }
-      else cur.classList.remove('big');
+      if (hit) { curT.textContent = hit[1]; cur.classList.add('big'); } else cur.classList.remove('big');
     });
-  }
-  (function loop() {
-    if (fine) {
+    (function loop() {
       cx += (kx - cx) * .22; cy += (ky - cy) * .22;
       cur.style.transform = `translate3d(${cx}px,${cy}px,0)`;
-      fx += (tx - fx) * .14; fy += (ty - fy) * .14;
-      exF.style.left = fx + 'px'; exF.style.top = fy + 'px';
-    }
-    requestAnimationFrame(loop);
-  })();
-
-  /* ---------- Footer: raise the tide ---------- */
-  const tide = $('#tide');
-  tide.addEventListener('mouseenter', () => tide.classList.add('on'));
-  tide.addEventListener('mouseleave', () => tide.classList.remove('on'));
-  tide.addEventListener('click', () => tide.classList.toggle('on'));
-  if (!fine) {
-    const tio = new IntersectionObserver(es => es.forEach(en => tide.classList.toggle('on', en.isIntersecting)), { threshold: .8 });
-    tio.observe(tide);
+      requestAnimationFrame(loop);
+    })();
   }
 
-  /* ---------- Enquiry form ---------- */
-  $('#enquiryForm').addEventListener('submit', e => {
-    e.preventDefault(); const f = e.target;
-    const body = `Kia ora Julian,\n\nName: ${f.name.value}\nEmail: ${f.email.value}\nExperience: ${f.trip.value}\nDates: ${f.dates.value || 'flexible'}\n\n${f.message.value}`;
-    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent('Fishing enquiry — ' + f.name.value)}&body=${encodeURIComponent(body)}`;
-  });
-
   /* ---------- Reveal on scroll ---------- */
-  const REV = '.sh, .map, .jd__media, .jd__copy, .rl__copy, .phone, .rl__feats, .mo__ribbon, .sw__copy, .lens, .steps, .pass, .rv__side, .ex__list li, .acc, .fn__grid > *, .ft__grid > *, .intro__foot';
+  const REV = '.sh, .tr__grid, .tr__note, .map__canvas, .map__card, .jd__stack, .jd__copy, .rl__copy, .phone, .rl__feats, .cal__scroll, .sw__copy, .lens, .rv__top, .rv__wall, .rv__full, .steps, .pass, .ex__panels, .fq__side, .fq__main, .fn__copy, .chat, .ft__cta, .ft__grid > *';
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-  }), { threshold: .1, rootMargin: '0px 0px -40px 0px' });
+  }), { threshold: .08, rootMargin: '0px 0px -40px 0px' });
   $$(REV).forEach((el, i) => { el.classList.add('rv-in'); el.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(el); });
 
   /* ---------- Toast ---------- */
