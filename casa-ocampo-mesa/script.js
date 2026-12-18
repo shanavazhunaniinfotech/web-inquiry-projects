@@ -1,4 +1,4 @@
-/* Casa Ocampo – Mesa · homepage concept v2 interactions */
+/* Casa Ocampo – Mesa · homepage concept v3 "Noche" interactions */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -38,13 +38,13 @@
 
   /* ---------- Data ---------- */
   const PRODUCTS = [
-    { id: 'concha', name: 'Concha Clásica', desc: 'Our signature: a soft brioche bun under a vanilla shell, scored by hand.', img: '1608198093002-ad4e005484ec', price: [4.5, 24, 44], badge: ['Bestseller', 'clay'], rating: '4.9 (128)', allergens: ['Wheat', 'Egg', 'Milk'], left: 9, c: '#EBD3B4' },
-    { id: 'concha-choc', name: 'Concha de Chocolate', desc: 'Mexican cacao shell with a hint of cinnamon over a tender, buttery crumb.', img: '1509440159596-0249088772ff', price: [4.5, 24, 44], rating: '4.9 (96)', allergens: ['Wheat', 'Egg', 'Milk'], c: '#DCC3AE' },
-    { id: 'concha-canela', name: 'Concha de Canela', desc: 'Ceylon cinnamon and piloncillo sugar shell. Mamá\'s Sunday favorite.', img: '1534432182912-63863115e106', price: [4.75, 25, 46], badge: ['Family recipe', 'agave'], rating: '5.0 (61)', allergens: ['Wheat', 'Egg', 'Milk'], c: '#E8CDB9' },
-    { id: 'cuernos', name: 'Cuernos', desc: 'Our flaky Mexican croissant, glazed with a whisper of sugar.', img: '1530610476181-d83430b64dcd', price: [4.25, 23, 42], rating: '4.8 (74)', allergens: ['Wheat', 'Egg', 'Milk'], c: '#EFDCB8' },
-    { id: 'marranitos', name: 'Marranitos', desc: 'Soft piloncillo and molasses gingerbread "little pigs". Less sweet, very cozy.', img: '1586444248902-2f64eddc13df', price: [3.75, 20, 37], rating: '4.9 (52)', allergens: ['Wheat', 'Egg'], left: 6, c: '#E2C7A9' },
-    { id: 'orejas', name: 'Orejas', desc: 'Caramelized puff pastry "ears": crisp, buttery and perfect with café.', img: '1555507036-ab1f4038808a', price: [3.5, 19, 35], rating: '4.8 (40)', allergens: ['Wheat', 'Milk'], c: '#DEDCC6' },
-    { id: 'polvorones', name: 'Polvorones Tin', desc: 'Pecan wedding cookies that melt on the tongue. A dozen in a keepsake tin.', img: '1483695028939-5bb13f8648b0', price: [18, 18, 34], badge: ['Great gift', ''], rating: '5.0 (38)', allergens: ['Wheat', 'Milk', 'Nuts'], c: '#E9D7D2' }
+    { id: 'concha', name: 'Concha Clásica', desc: 'Our signature: a soft brioche bun under a crackly vanilla shell, scored by hand.', img: '1608198093002-ad4e005484ec', price: [4.5, 24, 44], badge: 'Bestseller', rating: '4.9 (128)', allergens: ['Wheat', 'Egg', 'Milk'], left: 9 },
+    { id: 'concha-choc', name: 'Concha de Chocolate', desc: 'Mexican cacao shell with a hint of cinnamon over a tender, buttery crumb.', img: '1509440159596-0249088772ff', price: [4.5, 24, 44], rating: '4.9 (96)', allergens: ['Wheat', 'Egg', 'Milk'] },
+    { id: 'concha-canela', name: 'Concha de Canela', desc: 'Ceylon cinnamon and piloncillo sugar shell. Mamá\'s Sunday favorite.', img: '1534432182912-63863115e106', price: [4.75, 25, 46], badge: 'Family recipe', rating: '5.0 (61)', allergens: ['Wheat', 'Egg', 'Milk'] },
+    { id: 'cuernos', name: 'Cuernos', desc: 'Our flaky Mexican croissant, glazed with a whisper of sugar.', img: '1530610476181-d83430b64dcd', price: [4.25, 23, 42], rating: '4.8 (74)', allergens: ['Wheat', 'Egg', 'Milk'] },
+    { id: 'marranitos', name: 'Marranitos', desc: 'Soft piloncillo and molasses gingerbread "little pigs". Less sweet, very cozy.', img: '1586444248902-2f64eddc13df', price: [3.75, 20, 37], rating: '4.9 (52)', allergens: ['Wheat', 'Egg'], left: 6 },
+    { id: 'orejas', name: 'Orejas', desc: 'Caramelized puff pastry "ears": crisp, buttery and perfect with café.', img: '1555507036-ab1f4038808a', price: [3.5, 19, 35], rating: '4.8 (40)', allergens: ['Wheat', 'Milk'] },
+    { id: 'polvorones', name: 'Polvorones Tin', desc: 'Pecan wedding cookies that melt on the tongue. A dozen in a keepsake tin.', img: '1483695028939-5bb13f8648b0', price: [18, 18, 34], badge: 'Great gift', rating: '5.0 (38)', allergens: ['Wheat', 'Milk', 'Nuts'] }
   ];
   const PACKS = ['Single', 'Half dozen', 'Dozen'];
   const BOX_ITEMS = [
@@ -67,57 +67,66 @@
     { id: 'wrap', name: 'Linen Gift Wrap', sub: 'Hand-tied with ribbon', price: 6, img: '1513201099705-a9746e1e201f' }
   ];
   const MENUS = [
-    { title: 'Pan Dulce Dessert Table', short: 'Dessert table', from: 'From $18 / guest · 25+ guests', img: '1555244162-803834f70033', items: ['Mini conchas in three flavors', 'Polvorones, orejas & marranitos', 'Tres leches cups & churro bites', 'Café de olla & hot chocolate bar', 'Styled display, linens & signage'] },
-    { title: 'Mexican Brunch', short: 'Brunch', from: 'From $32 / guest · 20+ guests', img: '1504754524776-8f4f37790ca0', items: ['Chilaquiles verdes or rojos', 'Huevos a la mexicana & frijoles', 'Seasonal fruit with chile-lime', 'Pan dulce basket & fresh juices', 'Mimosa & agua fresca bar'] },
-    { title: 'Private Family Supper', short: 'Family supper', from: 'From $95 / guest · 8–40 guests', img: '1414235077428-338989a2e8c0', items: ['Five courses, served family-style', 'Mole, pozole & tamales', 'Mezcal or wine pairings', 'The chef tells each dish\'s story', 'Pan dulce & café to finish'] }
+    { title: 'Pan Dulce Dessert Table', from: 'From $18 / guest · 25+ guests', img: '1555244162-803834f70033', items: ['Mini conchas in three flavors', 'Polvorones, orejas & marranitos', 'Tres leches cups & churro bites', 'Café de olla & hot chocolate bar', 'Styled display, linens & signage'] },
+    { title: 'Mexican Brunch', from: 'From $32 / guest · 20+ guests', img: '1504754524776-8f4f37790ca0', items: ['Chilaquiles verdes or rojos', 'Huevos a la mexicana & frijoles', 'Seasonal fruit with chile-lime', 'Pan dulce basket & fresh juices', 'Mimosa & agua fresca bar'] },
+    { title: 'Private Family Supper', from: 'From $95 / guest · 8–40 guests', img: '1414235077428-338989a2e8c0', items: ['Five courses, served family-style', 'Mole, pozole & tamales', 'Mezcal or wine pairings', 'The chef tells each dish\'s story', 'Pan dulce & café to finish'] }
   ];
+  const pad = n => String(n).padStart(2, '0');
 
-  /* ---------- Product shelf ---------- */
-  const track = $('#panTrack');
-  track.innerHTML = PRODUCTS.map(p => {
+  /* ---------- Bakery menu (sticky image + buyable rows) ---------- */
+  const list = $('#menuList'), frame = $('#menuFrame');
+  frame.innerHTML = PRODUCTS.map((p, i) => `<img src="${img(p.img, 1100)}" alt=""${i === 0 ? ' class="is-on"' : ' loading="lazy"'}>`).join('');
+  $('#menuTot').textContent = pad(PRODUCTS.length);
+  list.innerHTML = PRODUCTS.map((p, n) => {
     const isTin = p.id === 'polvorones';
     const startI = isTin ? 0 : 1;
     const packBtns = isTin
       ? `<button class="pack is-on" data-i="0"><span class="l">Tin of 12</span><span class="s">1 tin</span></button><button class="pack" data-i="2"><span class="l">2 tins · save $2</span><span class="s">2 tins</span></button>`
       : PACKS.map((l, i) => `<button class="pack${i === startI ? ' is-on' : ''}" data-i="${i}"><span class="l">${l}</span><span class="s">${['1 pc', '6 pcs', '12 pcs'][i]}</span></button>`).join('');
-    return `<article class="pcard" style="--c:${p.c}" data-id="${p.id}" data-i="${startI}">
-      <div class="pcard__img">
-        <img src="${img(p.img, 720)}" alt="${p.name}" loading="lazy">
-        ${p.badge ? `<span class="pbadge${p.badge[1] ? ' pbadge--' + p.badge[1] : ''}">${p.badge[0]}</span>` : ''}
-        <button class="pcard__qa" data-add-product aria-label="Quick add ${p.name}"><svg><use href="#i-plus"/></svg></button>
+    return `<li class="mrow${n === 0 ? ' is-on' : ''}" data-id="${p.id}" data-n="${n}" data-i="${startI}">
+      <div class="mrow__img"><img src="${img(p.img, 700)}" alt="${p.name}" loading="lazy"></div>
+      <div class="mrow__body">
+        <div class="mrow__top"><div><span class="mrow__n">${pad(n + 1)} ${p.badge ? `<span class="badge">${p.badge}</span>` : ''}</span><h3>${p.name}</h3></div><span class="mrow__price">${money(p.price[startI])}</span></div>
+        <p class="mrow__desc">${p.desc}</p>
+        <div class="mrow__meta"><span class="rate"><svg><use href="#i-star"/></svg>${p.rating}</span>${p.allergens.map(a => `<span class="alg">${a}</span>`).join('')}${p.left ? `<span class="stock">Only ${p.left} left for ${DAY[first.getDay()]}</span>` : ''}</div>
+        <div class="mrow__buy"><div class="packs">${packBtns}</div><button class="btn btn--gold" data-add-product><span>Add to order</span><svg><use href="#i-arrow"/></svg></button></div>
       </div>
-      <div class="pcard__body">
-        <div class="pcard__row"><h3>${p.name}</h3><span class="pcard__price">${money(p.price[startI])}</span></div>
-        <p class="pcard__desc">${p.desc}</p>
-        <div class="pcard__meta"><span class="rate"><svg><use href="#i-star"/></svg>${p.rating}</span>${p.allergens.map(a => `<span class="alg">${a}</span>`).join('')}</div>
-        ${p.left ? `<p class="stock">Only ${p.left} left for ${DAY[first.getDay()]}</p>` : ''}
-        <div class="packs" style="${isTin ? 'grid-template-columns:1fr 1.4fr' : ''}">${packBtns}</div>
-        <button class="btn btn--dark btn--block" data-add-product><span>Add to order</span><svg><use href="#i-arrow"/></svg></button>
-      </div>
-    </article>`;
-  }).join('') + `<article class="pcard pcard--end"><p class="kicker kicker--gold"><svg><use href="#concha"/></svg> Can't choose?</p><h3>Fill a box <em>your way.</em></h3><p>Mix any six or twelve pieces and save. It makes a beautiful gift, too.</p><a class="btn btn--gold" href="#caja"><span>Build a box</span><svg><use href="#i-arrow"/></svg></a></article>`;
-
-  track.addEventListener('click', e => {
-    const card = e.target.closest('.pcard'); if (!card || card.classList.contains('pcard--end')) return;
-    const p = PRODUCTS.find(x => x.id === card.dataset.id);
+    </li>`;
+  }).join('');
+  list.addEventListener('click', e => {
+    const row = e.target.closest('.mrow'); if (!row) return;
+    const p = PRODUCTS.find(x => x.id === row.dataset.id);
     const pack = e.target.closest('.pack');
     if (pack) {
-      $$('.pack', card).forEach(b => b.classList.toggle('is-on', b === pack));
-      card.dataset.i = pack.dataset.i;
-      $('.pcard__price', card).textContent = money(p.price[+pack.dataset.i]);
+      $$('.pack', row).forEach(b => b.classList.toggle('is-on', b === pack));
+      row.dataset.i = pack.dataset.i;
+      $('.mrow__price', row).textContent = money(p.price[+pack.dataset.i]);
       return;
     }
     if (e.target.closest('[data-add-product]')) {
-      const i = +card.dataset.i;
+      const i = +row.dataset.i;
       const label = p.id === 'polvorones' ? (i === 2 ? '2 tins' : 'Tin of 12') : PACKS[i];
       addToCart({ key: `${p.id}-${i}`, name: p.name, variant: label, price: p.price[i], img: p.img });
     }
   });
+  let activeRow = 0;
+  const frameImgs = $$('img', frame), rows = $$('.mrow', list);
+  function setRow(n) {
+    if (n === activeRow) return;
+    frameImgs.forEach((im, i) => { im.classList.toggle('was', i === activeRow); im.classList.toggle('is-on', i === n); });
+    rows.forEach((r, i) => r.classList.toggle('is-on', i === n));
+    $('#menuIdx').textContent = pad(n + 1);
+    activeRow = n;
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) setRow(+en.target.dataset.n); }), { rootMargin: '-48% 0px -48% 0px' });
+    rows.forEach(r => io.observe(r));
+  }
 
   /* ---------- Box builder ---------- */
   let boxSize = 6;
   const boxQty = Object.fromEntries(BOX_ITEMS.map(b => [b.id, 0]));
-  const boxOrder = []; // order pieces were added, for the slot visual
+  const boxOrder = [];
   const flv = $('#flavors');
   flv.innerHTML = BOX_ITEMS.map(b => `<div class="flv" data-id="${b.id}"><img src="${img(b.img, 160)}" alt="" loading="lazy"><p class="flv__n">${b.name}<small>${b.note}</small></p><div class="qty"><button data-d="-1" aria-label="Remove one ${b.name}">−</button><span>0</span><button data-d="1" aria-label="Add one ${b.name}">+</button></div></div>`).join('');
   const boxTotal = () => boxOrder.length;
@@ -138,8 +147,7 @@
     if (slots.children.length !== boxSize) slots.innerHTML = Array.from({ length: boxSize }, (_, i) => `<div class="slot">${i + 1}</div>`).join('');
     [...slots.children].forEach((s, i) => {
       const id = boxOrder[i];
-      const cur = s.dataset.id || '';
-      if ((id || '') === cur) return;
+      if ((id || '') === (s.dataset.id || '')) return;
       s.dataset.id = id || '';
       const b = BOX_ITEMS.find(x => x.id === id);
       s.innerHTML = b ? `<img src="${img(b.img, 200)}" alt="${b.name}">` : `${i + 1}`;
@@ -156,8 +164,7 @@
   flv.addEventListener('click', e => {
     const b = e.target.closest('[data-d]'); if (!b) return;
     const id = b.closest('.flv').dataset.id;
-    const d = +b.dataset.d;
-    if (d > 0) { if (boxTotal() >= boxSize) return; boxQty[id]++; boxOrder.push(id); }
+    if (+b.dataset.d > 0) { if (boxTotal() >= boxSize) return; boxQty[id]++; boxOrder.push(id); }
     else if (boxQty[id] > 0) { boxQty[id]--; boxOrder.splice(boxOrder.lastIndexOf(id), 1); }
     renderBox();
   });
@@ -178,7 +185,7 @@
     clearBox();
     for (let i = 0; i < boxSize; i++) { const b = BOX_ITEMS[i % BOX_ITEMS.length]; boxQty[b.id]++; boxOrder.push(b.id); }
     renderBox();
-    toast('The chef filled your box. Add it to your order when ready');
+    toast('The chef filled your box. Add it when you\'re ready');
   });
   $('#boxClear').addEventListener('click', clearBox);
   renderBox();
@@ -193,12 +200,10 @@
     const d = Math.floor(s / 86400); s %= 86400;
     const h = Math.floor(s / 3600); s %= 3600;
     const m = Math.floor(s / 60); s %= 60;
-    cd('d').textContent = String(d).padStart(2, '0');
-    cd('h').textContent = String(h).padStart(2, '0');
-    cd('m').textContent = String(m).padStart(2, '0');
-    cd('s').textContent = String(s).padStart(2, '0');
+    cd('d').textContent = pad(d); cd('h').textContent = pad(h); cd('m').textContent = pad(m); cd('s').textContent = pad(s);
   }
   tick(); setInterval(tick, 1000);
+  $('#announce').innerHTML = `Rosca de Reyes pre-orders close Jan 3 · <a href="#rosca">Reserve yours</a>`;
 
   $$('[data-add]').forEach(b => b.addEventListener('click', () => addToCart({ key: b.dataset.add, ...EXTRAS[b.dataset.add] })));
 
@@ -223,29 +228,18 @@
     try { localStorage.setItem('mesa_zip', z); } catch (_) {}
   });
 
-  /* ---------- Catering panels + quote ---------- */
-  const panels = $('#panels');
-  panels.innerHTML = MENUS.map((m, i) => `<div class="panel${i === 0 ? ' is-on' : ''}" data-i="${i}" tabindex="0" role="button" aria-expanded="${i === 0}" aria-label="${m.title}">
-    <img src="${img(m.img, 1100)}" alt="" loading="lazy">
-    <span class="panel__v">${m.short}</span>
-    <div class="panel__c"><small>${m.from}</small><h3>${m.title}</h3><ul>${m.items.map(x => `<li>${x}</li>`).join('')}</ul><button type="button" class="btn btn--gold" data-pick-menu="${m.title}"><span>Quote this menu</span><svg><use href="#i-arrow"/></svg></button></div>
-  </div>`).join('');
-  const openPanel = p => {
-    if (!p || p.classList.contains('is-on')) return;
-    $$('.panel', panels).forEach(x => { x.classList.toggle('is-on', x === p); x.setAttribute('aria-expanded', x === p); });
-  };
-  panels.addEventListener('click', e => {
-    const pm = e.target.closest('[data-pick-menu]');
-    if (pm) {
-      $('#menuSelect').value = pm.dataset.pickMenu;
-      scrollToEl($('#quoteForm'));
-      toast(`${pm.dataset.pickMenu} selected`);
-      return;
-    }
-    openPanel(e.target.closest('.panel'));
+  /* ---------- Catering stack + quote ---------- */
+  const stack = $('#stack');
+  stack.innerHTML = MENUS.map((m, i) => `<article class="scard">
+    <img src="${img(m.img, 1800)}" alt="" loading="lazy">
+    <div class="scard__c"><p class="scard__n">${pad(i + 1)} / ${pad(MENUS.length)}</p><h3>${m.title}</h3><p class="scard__from">${m.from}</p><ul>${m.items.map(x => `<li>${x}</li>`).join('')}</ul><button type="button" class="btn btn--gold" data-pick-menu="${m.title}"><span>Quote this menu</span><svg><use href="#i-arrow"/></svg></button></div>
+  </article>`).join('');
+  stack.addEventListener('click', e => {
+    const pm = e.target.closest('[data-pick-menu]'); if (!pm) return;
+    $('#menuSelect').value = pm.dataset.pickMenu;
+    scrollToEl($('#quote'));
+    toast(`${pm.dataset.pickMenu} selected`);
   });
-  panels.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('panel')) { e.preventDefault(); openPanel(e.target); } });
-  if (fine) panels.addEventListener('mouseover', e => openPanel(e.target.closest('.panel')));
 
   const qf = $('#quoteForm');
   let qStep = 1;
@@ -253,6 +247,7 @@
     qStep = n;
     $$('.qstep', qf).forEach(s => s.classList.toggle('is-on', +s.dataset.step === n));
     $$('.quote__steps span', qf).forEach((s, i) => s.classList.toggle('is-on', i < n));
+    $('#qCount').textContent = `Step ${n} of 3`;
   };
   $('#eventChips').addEventListener('click', e => {
     const c = e.target.closest('.chip'); if (!c) return;
@@ -277,23 +272,9 @@
     const bad = req.filter(i => !i.value || (i.type === 'email' && !/^\S+@\S+\.\S+$/.test(i.value)));
     req.forEach(i => i.classList.toggle('is-err', bad.includes(i)));
     if (bad.length) { bad[0].focus(); return; }
-    $$('.qstep, .quote__top, .quote__trust', qf).forEach(x => x.style.display = 'none');
+    $$('.qstep, .quote__steps', qf).forEach(x => x.style.display = 'none');
     $('.quote__done', qf).hidden = false;
   });
-
-  /* ---------- Reviews ---------- */
-  const rqs = $$('#revStage .rq');
-  let ri = 0, rTimer;
-  const showRev = n => {
-    ri = (n + rqs.length) % rqs.length;
-    rqs.forEach((r, i) => r.classList.toggle('is-on', i === ri));
-    $('#revIdx').textContent = `${String(ri + 1).padStart(2, '0')} / ${String(rqs.length).padStart(2, '0')}`;
-    if (hasGsap) gsap.fromTo(rqs[ri].querySelector('blockquote'), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .9, ease: 'power3.out' });
-  };
-  const autoRev = () => { clearInterval(rTimer); rTimer = setInterval(() => showRev(ri + 1), 7000); };
-  $('#revNext').addEventListener('click', () => { showRev(ri + 1); autoRev(); });
-  $('#revPrev').addEventListener('click', () => { showRev(ri - 1); autoRev(); });
-  autoRev();
 
   /* ---------- Gift card ---------- */
   let gcAmount = 75;
@@ -363,6 +344,7 @@
     const count = cart.reduce((a, c) => a + c.qty, 0);
     const sub = cart.reduce((a, c) => a + c.qty * c.price, 0);
     $('#cartCount').textContent = count;
+    $('#cartCount').classList.toggle('has', count > 0);
     $('#cartItems').textContent = `(${count})`;
     $('#cartSub').textContent = money(sub);
     cartEl.classList.toggle('is-empty', !cart.length);
@@ -446,8 +428,8 @@
   $('#popClose').addEventListener('click', closePop);
   $('#popNo').addEventListener('click', closePop);
   pop.addEventListener('click', e => { if (e.target === pop) closePop(); });
-  setTimeout(openPop, force ? 2600 : 25000);
-  document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY < 8 && scrollY > 800) openPop(); });
+  setTimeout(openPop, force ? 2800 : 25000);
+  document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY < 8 && scrollY > 1200) openPop(); });
 
   $$('[data-signup]').forEach(f => f.addEventListener('submit', e => {
     e.preventDefault();
@@ -458,7 +440,7 @@
     toast('You\'re in! Check your inbox for 10% off');
   }));
 
-  /* ---------- Header, menu, announcement, mobile bar ---------- */
+  /* ---------- Header, menu, mobile bar ---------- */
   const header = $('#header'), mbar = $('#mbar'), mm = $('#mmenu'), burger = $('#burger'), pan = $('#panaderia');
   let lastY = scrollY;
   function onScroll() {
@@ -481,10 +463,6 @@
     onScroll();
   }
   burger.addEventListener('click', () => toggleMenu(!mm.classList.contains('is-open')));
-
-  const ann = $$('#announceTrack p'); let ai = 0;
-  setInterval(() => { ann[ai].classList.remove('is-on'); ai = (ai + 1) % ann.length; ann[ai].classList.add('is-on'); }, 4200);
-
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
     if (!pop.hidden) closePop();
@@ -521,10 +499,9 @@
     }
     lenis.stop();
   }
-  const headerOffset = () => -70;
   function scrollToEl(t, top = false) {
-    if (window.lenis) window.lenis.scrollTo(t, { offset: top ? 0 : headerOffset(), duration: 1.4 });
-    else window.scrollTo({ top: top ? 0 : t.getBoundingClientRect().top + scrollY + headerOffset(), behavior: reduce ? 'auto' : 'smooth' });
+    if (window.lenis) window.lenis.scrollTo(t, { offset: top ? 0 : -70, duration: 1.4 });
+    else window.scrollTo({ top: top ? 0 : t.getBoundingClientRect().top + scrollY - 70, behavior: reduce ? 'auto' : 'smooth' });
   }
   document.addEventListener('click', e => {
     if (e.target.closest('[data-open-pop]')) { e.preventDefault(); showPop(); return; }
@@ -539,15 +516,36 @@
     scrollToEl(t, id === '#top');
   });
 
+  /* ---------- Hero: the arch opens to full screen ---------- */
+  const heroMedia = $('#heroMedia'), heroImg = $('img', heroMedia), heroPin = $('.hero__pin'), heroStage = $('.hero__stage');
+  let H = null;
+  function measureHero() {
+    const m = heroMedia.getBoundingClientRect(), s = heroStage.getBoundingClientRect(), p = heroPin.getBoundingClientRect();
+    const w = innerWidth;
+    const xr = w > 1024 ? .35 : w > 720 ? .2 : .13;
+    const tr = w > 720 ? .04 : .06, br = w > 720 ? .07 : .05;
+    H = {
+      t0: (s.top - m.top) + s.height * tr, b0: (m.bottom - s.bottom) + s.height * br, x0: m.width * xr,
+      t1: 0, b1: Math.max(0, m.bottom - p.bottom), r0: Math.min(600, m.width)
+    };
+  }
+  function applyHero(e) {
+    if (!H) measureHero();
+    const k = 1 - e, l = (a, b) => a + (b - a) * e;
+    heroMedia.style.clipPath = `inset(${l(H.t0, H.t1)}px ${H.x0 * k}px ${l(H.b0, H.b1)}px ${H.x0 * k}px round ${H.r0 * k}px ${H.r0 * k}px ${22 * k}px ${22 * k}px)`;
+  }
+  measureHero(); applyHero(0);
+  addEventListener('resize', () => { measureHero(); if (!hasGsap) applyHero(0); });
+
   /* ---------- Loader ---------- */
   const loader = $('#loader');
   const seen = (() => { try { return sessionStorage.getItem('mesa_seen'); } catch (_) { return null; } })();
-  const loadDur = reduce ? 0 : seen ? 500 : 1700;
+  const loadDur = reduce ? 0 : seen ? 500 : 1800;
   const pctEl = $('#loaderPct');
   const t0 = performance.now();
   (function count(now) {
     const p = Math.min(1, (now - t0) / Math.max(1, loadDur));
-    pctEl.textContent = Math.round(180 * (1 - Math.pow(1 - p, 3)));
+    pctEl.textContent = Math.round(100 * (1 - Math.pow(1 - p, 3)));
     if (p < 1) requestAnimationFrame(count);
   })(t0);
   function finishLoad() {
@@ -555,33 +553,31 @@
     loader.classList.add('is-done');
     document.body.classList.remove('is-loading');
     window.lenis?.start();
-    setTimeout(() => loader.remove(), 1200);
+    setTimeout(() => loader.remove(), 1300);
     intro();
   }
   setTimeout(finishLoad, loadDur);
 
-  /* ---------- Cursor, hover image, magnetic ---------- */
+  /* ---------- Cursor, image trail, magnetic ---------- */
   if (fine && !reduce) {
-    const cur = $('#cursor'), lab = $('#cursorLabel'), hi = $('#hoverImg'), hiImg = $('img', hi);
-    let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my, hx = mx, hy = my;
+    const cur = $('#cursor'), lab = $('#cursorLabel');
+    let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
     addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.classList.add('is-on'); }, { passive: true });
     document.addEventListener('mouseleave', () => cur.classList.remove('is-on'));
     (function loop() {
       cx += (mx - cx) * .22; cy += (my - cy) * .22;
-      hx += (mx - hx) * .1; hy += (my - hy) * .1;
       cur.style.transform = `translate3d(${cx}px,${cy}px,0)`;
-      hi.style.left = hx + 'px'; hi.style.top = hy + 'px';
       requestAnimationFrame(loop);
     })();
     document.addEventListener('mouseover', e => {
-      const v = e.target.closest('[data-cursor="view"]');
-      const h = e.target.closest('a,button,[data-cursor="hover"],.panel,input,select,label');
-      cur.classList.toggle('is-label', !!v);
-      cur.classList.toggle('is-hover', !v && !!h);
-      lab.textContent = v ? 'View' : '';
-      if (v && v.dataset.img) { if (hiImg.getAttribute('src') !== v.dataset.img) hiImg.src = v.dataset.img; hi.classList.add('is-on'); }
-      else hi.classList.remove('is-on');
+      const v = e.target.closest('[data-cursor]');
+      const h = e.target.closest('a,button,input,select,label,summary,.chip');
+      cur.classList.toggle('is-label', !!v && !h);
+      cur.classList.toggle('is-hover', !!h);
+      lab.textContent = v && !h ? v.dataset.cursor : '';
     });
+    $('#manoStage').dataset.cursor = 'Move';
+    $('#giftStage').dataset.cursor = 'Tilt';
     $$('.magnetic').forEach(b => {
       b.addEventListener('mousemove', e => {
         const r = b.getBoundingClientRect();
@@ -590,97 +586,129 @@
       });
       b.addEventListener('mouseleave', () => { b.style.transform = ''; });
     });
+
+    // image trail over "Hecho a mano"
+    if (hasGsap) {
+      const TRAIL = ['1517686469429-8bdb88b9f907', '1608198093002-ad4e005484ec', '1587241321921-91a834d6d191', '1534432182912-63863115e106', '1556910103-1c02745aae4d', '1530610476181-d83430b64dcd', '1509440159596-0249088772ff', '1568254183919-78a4f43a2877', '1555507036-ab1f4038808a', '1586444248902-2f64eddc13df'].map(id => img(id, 420));
+      TRAIL.forEach(s => { const i = new Image(); i.src = s; });
+      const trail = $('#trail'), ms = $('#manoStage');
+      let ti = 0, lx = 0, ly = 0, z = 1, lastMove = 0, inView = false, ang = 0;
+      const spawn = (x, y) => {
+        lx = x; ly = y;
+        const el = document.createElement('img');
+        el.src = TRAIL[ti++ % TRAIL.length]; el.alt = '';
+        el.style.left = lx + 'px'; el.style.top = ly + 'px'; el.style.zIndex = z++;
+        trail.appendChild(el);
+        gsap.timeline({ onComplete: () => el.remove() })
+          .fromTo(el, { scale: .4, opacity: 0, rotate: gsap.utils.random(-10, 10) }, { scale: 1, opacity: 1, duration: .45, ease: 'power3.out' })
+          .to(el, { y: 60, scale: .7, opacity: 0, duration: .8, ease: 'power2.in' }, .7);
+      };
+      ms.addEventListener('mousemove', e => {
+        lastMove = performance.now();
+        if (Math.hypot(e.clientX - lx, e.clientY - ly) < 90) return;
+        spawn(e.clientX, e.clientY);
+      });
+      // when the cursor is idle, the kitchen photos drift on their own (figure-eight)
+      ScrollTrigger.create({ trigger: ms, start: 'top 60%', end: 'bottom 40%', onToggle: s => inView = s.isActive });
+      setInterval(() => {
+        if (!inView || performance.now() - lastMove < 2000 || document.hidden) return;
+        const r = ms.getBoundingClientRect();
+        ang += .55;
+        spawn(r.left + r.width / 2 + Math.sin(ang) * r.width * .3, r.top + r.height / 2 + Math.sin(ang * 2) * r.height * .22);
+      }, 260);
+    }
   }
 
   /* ---------- Motion ---------- */
   function intro() {
     if (!hasGsap) return;
     const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
-    tl.from('.hero__title .ln > span', { yPercent: 115, rotate: 3, duration: 1.4, stagger: .1 }, .15)
-      .from('.pill-img', { scaleX: 0, duration: 1.2 }, .55)
-      .from('.hero .kicker, .hero__lead, .hero__ctas, .zipcheck', { opacity: 0, y: 26, duration: 1, stagger: .08, ease: 'power3.out' }, .5)
-      .from('.arch--hero', { clipPath: 'inset(100% 0 0 0 round 1000px 1000px 22px 22px)', duration: 1.6, ease: 'expo.inOut' }, 0)
-      .from('.arch--hero img', { scale: 1.3, duration: 2.2, ease: 'power2.out' }, .1)
-      .from('.badge-rot', { scale: 0, rotate: -90, duration: 1.2, ease: 'back.out(1.6)' }, .9)
-      .from('.float-card', { opacity: 0, y: 30, duration: 1, stagger: .15, ease: 'power3.out' }, 1.1)
-      .from('.hero__trust li', { opacity: 0, y: 16, duration: .8, stagger: .07, ease: 'power3.out' }, 1.1);
+    tl.fromTo(heroImg, { scale: 1.6 }, { scale: 1.25, duration: 2.4, ease: 'power3.out' }, 0)
+      .from('.ht > span, .ht > em', { yPercent: 70, opacity: 0, duration: 1.5, stagger: .09 }, .2)
+      .from('.hero__tag, .hero__dock > *', { opacity: 0, y: 24, duration: 1, stagger: .08, ease: 'power3.out' }, .7)
+      .from('.header__bar > *', { opacity: 0, y: -16, duration: 1, stagger: .06, ease: 'power3.out' }, .5);
   }
 
   if (hasGsap) {
-    // hero parallax
-    gsap.to('.arch--hero img', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero__title', { yPercent: -10, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    // hero scroll scene
+    const st = { e: 0 };
+    const heroTl = gsap.timeline({
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: .6, invalidateOnRefresh: true, onRefresh: () => { measureHero(); applyHero(st.e); } }
+    });
+    heroTl.to(st, { e: 1, duration: .7, ease: 'power2.inOut', onUpdate: () => applyHero(st.e) }, 0)
+      .to(heroImg, { scale: 1, duration: .7, ease: 'power2.inOut' }, 0)
+      .to('.ht--l', { xPercent: -35, opacity: 0, duration: .5, ease: 'power2.in' }, .05)
+      .to('.ht--r', { xPercent: 35, opacity: 0, duration: .5, ease: 'power2.in' }, .05)
+      .to('.hero__tag, .hero__scroll', { opacity: 0, duration: .2 }, 0)
+      .to('.hero__shade', { opacity: 1, duration: .5 }, .3)
+      .fromTo('#heroOver', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .3 }, .62)
+      .to({}, { duration: .1 });
 
-    // marquees: infinite, speed nudged by scroll velocity
-    const loopRow = (el, dur, dir = -1) => {
-      el.innerHTML += el.innerHTML;
-      const tw = gsap.fromTo(el, { xPercent: dir < 0 ? 0 : -50 }, { xPercent: dir < 0 ? -50 : 0, duration: dur, ease: 'none', repeat: -1 });
-      ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onUpdate: s => { const v = Math.min(4, 1 + Math.abs(s.getVelocity()) / 600); gsap.to(tw, { timeScale: v, duration: .2, overwrite: true, onComplete: () => gsap.to(tw, { timeScale: 1, duration: 1 }) }); } });
-    };
-    const mq = $('#marquee');
-    mq.innerHTML = mq.innerHTML.trim();
-    // marquee already contains 2 copies; animate -50%
-    gsap.fromTo(mq, { xPercent: 0 }, { xPercent: -50, duration: 36, ease: 'none', repeat: -1 });
-    $$('.insta__row').forEach(r => loopRow(r, 50, +r.dataset.dir || -1));
+    // statement: words light up
+    const stmt = $('#statement');
+    [...stmt.childNodes].forEach(nd => {
+      if (nd.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        nd.textContent.split(/(\s+)/).forEach(w => {
+          if (!w) return;
+          if (/^\s+$/.test(w)) frag.appendChild(document.createTextNode(w));
+          else { const s = document.createElement('span'); s.className = 'w'; s.textContent = w; frag.appendChild(s); }
+        });
+        nd.replaceWith(frag);
+      } else if (nd.classList) nd.classList.add('w');
+    });
+    gsap.to($$('.w', stmt), { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: stmt, start: 'top 80%', end: 'bottom 45%', scrub: .6 } });
+    gsap.from($$('.inl', stmt), { width: 0, duration: 1.2, ease: 'expo.out', stagger: .2, scrollTrigger: { trigger: stmt, start: 'top 75%' } });
+    $$('.proof strong[data-count]').forEach(el => {
+      const v = +el.dataset.count, suf = el.dataset.suf || '', o = { n: 0 };
+      ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => gsap.to(o, { n: v, duration: 1.8, ease: 'power2.out', onUpdate: () => el.textContent = Math.round(o.n) + suf }) });
+    });
 
     // generic reveals
-    const rv = '.doors__head > *, .doors__list li, .pan__head > *, .caja__panel > *, .caja__visual, .story__copy .kicker, .signature, .stats, .rosca__copy > *, .rosca__art, .cat__head > *, .quote, .cat__proof, .sec-row > *, .ticket, .reviews__score, .reviews__stage, .gift__stage, .gift__form > *, .faq__grid > div:first-child > *, .acc details, .join__copy > *, .footer__brands .fb';
+    const rv = '.sec-head > *, .proof li, .caja__visual, .caja__panel > *, .story__img, .story__copy > *, .rosca__copy > *, .quote__side > *, .quote, .ticket, .reviews__head > *, .gift__stage, .gift__form > *, .faq__grid > div:first-child > *, .acc details, .final__join > *, .footer__brands .fb';
     $$(rv).forEach(el => el.classList.add('rv'));
     ScrollTrigger.batch('.rv', {
       start: 'top 92%', once: true,
       onEnter: b => gsap.to(b, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: .08, overwrite: true })
     });
-    // arch image wipes
-    $$('.arch--story, .join__arch').forEach(a => {
-      gsap.fromTo(a, { clipPath: 'inset(100% 0 0 0 round 1000px 1000px 22px 22px)' }, { clipPath: 'inset(0% 0 0 0 round 1000px 1000px 22px 22px)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: a, start: 'top 85%' } });
+
+    // headline line rises
+    $$('.final__title > *, .mano__word > *').forEach(el => {
+      gsap.from(el, { yPercent: 60, opacity: 0, duration: 1.4, ease: 'power4.out', scrollTrigger: { trigger: el, start: 'top 90%' } });
     });
-    gsap.fromTo('.join__arch img', { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.join', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo('.story__img img', { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.story', start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.fromTo('.rosca__img img', { scale: 1.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.rosca', start: 'top bottom', end: 'center center', scrub: true } });
     gsap.from('.rosca__ring', { scale: .6, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.rosca', start: 'top 70%' } });
+    gsap.fromTo('.rosca__bg span:first-child', { xPercent: 10 }, { xPercent: -10, ease: 'none', scrollTrigger: { trigger: '.rosca', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo('.rosca__bg span:last-child', { xPercent: -10 }, { xPercent: 5, ease: 'none', scrollTrigger: { trigger: '.rosca', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.from('.rosca__stock > div span', { width: 0, duration: 1.6, ease: 'power3.out', scrollTrigger: { trigger: '.rosca__stock', start: 'top 90%' } });
+    gsap.fromTo('.footer__word', { yPercent: 50, opacity: 0 }, { yPercent: 0, opacity: 1, ease: 'power3.out', scrollTrigger: { trigger: '.footer__word', start: 'top bottom', end: 'bottom bottom', scrub: .6 } });
 
-    // footer wordmark
-    gsap.from('.footer__word', { yPercent: 40, opacity: 0, duration: 1.4, ease: 'power4.out', scrollTrigger: { trigger: '.footer__word', start: 'top 95%' } });
-
-    // story: word-by-word reveal + image swap
-    const sImgs = $$('.s-img'), cap = $('#storyCap');
-    const CAPS = ['I · La masa', 'II · El horno', 'III · La mesa'];
-    $$('.reveal-text').forEach(p => {
-      p.innerHTML = p.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
-      gsap.to($$('.w', p), { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: p, start: 'top 82%', end: 'bottom 50%', scrub: .6 } });
-      const step = +p.dataset.step;
-      ScrollTrigger.create({ trigger: p, start: 'top 60%', end: 'bottom 40%', onToggle: s => { if (s.isActive) { sImgs.forEach((im, i) => im.classList.toggle('is-on', i === step)); cap.textContent = CAPS[step]; } } });
-    });
-    $$('.stats strong[data-count]').forEach(el => {
-      const v = +el.dataset.count, suf = el.dataset.suf || '';
-      if (!v) { el.textContent = '0' + suf; return; }
-      const o = { n: 0 };
-      ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => gsap.to(o, { n: v, duration: 1.8, ease: 'power2.out', onUpdate: () => el.textContent = Math.round(o.n) + suf }) });
+    // reviews: two rows drifting in opposite directions, nudged by scroll speed
+    $$('.rrow').forEach(row => {
+      row.innerHTML += row.innerHTML;
+      $$('.rcard', row).slice(4).forEach(c => c.setAttribute('aria-hidden', 'true'));
+      const dir = +row.dataset.dir || -1;
+      const tw = gsap.fromTo(row, { xPercent: dir < 0 ? 0 : -50 }, { xPercent: dir < 0 ? -50 : 0, duration: 60, ease: 'none', repeat: -1 });
+      ScrollTrigger.create({ trigger: row, start: 'top bottom', end: 'bottom top', onUpdate: s => { const v = Math.min(5, 1 + Math.abs(s.getVelocity()) / 500); gsap.to(tw, { timeScale: v, duration: .2, overwrite: true, onComplete: () => gsap.to(tw, { timeScale: 1, duration: 1.2 }) }); } });
+      row.addEventListener('mouseenter', () => gsap.to(tw, { timeScale: .15, duration: .6, overwrite: true }));
+      row.addEventListener('mouseleave', () => gsap.to(tw, { timeScale: 1, duration: .6, overwrite: true }));
     });
 
-    // product shelf: pinned horizontal scroll on desktop
+    // catering: cards stack and the one underneath sinks back (desktop)
     const mmq = gsap.matchMedia();
     mmq.add('(min-width: 1025px)', () => {
-      const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-      const tw = gsap.to(track, {
-        x: () => -dist(), ease: 'none',
-        scrollTrigger: {
-          trigger: '.pan', start: 'top top', end: () => '+=' + dist(), pin: '.pan__pin', scrub: .8, invalidateOnRefresh: true, anticipatePin: 1,
-          onUpdate: s => { $('#panBar').style.width = (s.progress * 100) + '%'; }
-        }
+      const cards = $$('.scard', stack);
+      cards.slice(0, -1).forEach((c, i) => {
+        gsap.to(c, { scale: .9 + i * .03, filter: 'brightness(.45)', ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 150px', scrub: true } });
       });
-      return () => { tw.kill(); gsap.set(track, { clearProps: 'transform' }); };
-    });
-    mmq.add('(max-width: 1024px)', () => {
-      const upd = () => { const m = track.scrollWidth - track.clientWidth; $('#panBar').style.width = (m ? track.scrollLeft / m * 100 : 0) + '%'; };
-      track.addEventListener('scroll', upd, { passive: true });
-      return () => track.removeEventListener('scroll', upd);
+      gsap.utils.toArray('.scard > img').forEach(im => gsap.fromTo(im, { scale: 1.2 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: im.parentNode, start: 'top bottom', end: 'top 150px', scrub: true } }));
     });
 
     addEventListener('load', () => ScrollTrigger.refresh());
     if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
   } else {
-    // no GSAP: still split nothing, ensure counters show final values
-    $$('.stats strong[data-count]').forEach(el => el.textContent = el.dataset.count + (el.dataset.suf || ''));
+    $$('.proof strong[data-count]').forEach(el => el.textContent = el.dataset.count + (el.dataset.suf || ''));
   }
 
   renderCart();
