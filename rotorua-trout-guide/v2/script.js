@@ -178,6 +178,8 @@
     hIdx = (k + hImgs.length) % hImgs.length;
     hImgs.forEach((im, i) => im.classList.toggle('on', i === hIdx));
     hBtns.forEach((b, i) => { b.classList.remove('on'); b.setAttribute('aria-selected', i === hIdx); if (i === hIdx) { void b.offsetWidth; b.classList.add('on'); } });
+    const cap = $('#heroCap');
+    if (cap && cap.textContent !== hBtns[hIdx].dataset.n) { cap.classList.add('swap'); setTimeout(() => { cap.textContent = hBtns[hIdx].dataset.n; cap.classList.remove('swap'); }, 250); }
     clearTimeout(hT); hT = setTimeout(() => setHero(hIdx + 1), HDUR);
   }
   hBtns.forEach(b => b.addEventListener('click', () => setHero(+b.dataset.k)));
@@ -193,6 +195,7 @@
   const spy = navLinks.map(a => $(a.getAttribute('href')));
   function onScroll() {
     const y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    document.body.classList.toggle('ann-off', y > 40);
     hd.classList.toggle('mini', y > 120);
     if (y > 700 && y > lastY + 6 && !menu.classList.contains('open')) hd.classList.add('hide');
     else if (y < lastY - 6 || y < 700) hd.classList.remove('hide');
@@ -216,6 +219,31 @@
   /* ---------- Ticker: seamless loop (never pauses) ---------- */
   const tk = $('#tickTrack'), tset = tk.innerHTML;
   tk.innerHTML = tset + tset.replace(/class="tick__set"/g, 'class="tick__set" aria-hidden="true"').repeat(3);
+
+  /* ---------- Announcement bar: rotating messages ---------- */
+  const annP = $$('#annMsgs p'); let annI = 0;
+  if (annP.length > 1) setInterval(() => {
+    const cur = annP[annI]; cur.classList.remove('on'); cur.classList.add('out');
+    setTimeout(() => cur.classList.remove('out'), 700);
+    annI = (annI + 1) % annP.length; annP[annI].classList.add('on');
+  }, 4500);
+
+  /* ---------- Trips: menu rows switch the stage ---------- */
+  const tRows = $$('.tm__row'), tPanels = $$('.tp'), tStage = $('#tmStage');
+  const nowM = new Date().getMonth();
+  $$('.tm__months').forEach(ol => { const li = ol.children[nowM]; if (li) { li.classList.add('now'); li.title = 'This month'; } });
+  function setTrip(i, user) {
+    tRows.forEach((r, j) => { r.classList.toggle('on', j === i); r.setAttribute('aria-selected', j === i); });
+    tPanels.forEach((p, j) => p.classList.toggle('on', j === i));
+    if (user && innerWidth <= 1100) { const t = tStage.getBoundingClientRect().top; if (t > innerHeight * .5 || t < 0) window.scrollTo({ top: scrollY + t - 90, behavior: 'smooth' }); }
+  }
+  tRows.forEach((r, i) => {
+    r.addEventListener('click', () => setTrip(i, true));
+    r.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault();
+      const n = (i + (e.key === 'ArrowDown' ? 1 : -1) + tRows.length) % tRows.length; tRows[n].focus(); setTrip(n);
+    });
+  });
 
   /* ---------- Trips: live price on the add button ---------- */
   $$('.tc').forEach(c => {
@@ -516,7 +544,7 @@
   }
 
   /* ---------- Reveal on scroll ---------- */
-  const REV = '.sh, .tr__grid, .tr__note, .map__canvas, .map__card, .jd__stack, .jd__copy, .rl__copy, .phone, .rl__feats, .cal__scroll, .sw__copy, .lens, .rv__top, .rv__wall, .rv__full, .steps, .pass, .ex__panels, .fq__side, .fq__main, .fn__copy, .chat, .ft__cta, .ft__grid > *';
+  const REV = '.sh, .tm__side, .tm__stage, .map__canvas, .map__card, .jd__stack, .jd__copy, .rl__copy, .phone, .rl__feats, .cal__scroll, .sw__copy, .lens, .rv__top, .rv__wall, .rv__full, .steps, .pass, .ex__panels, .fq__side, .fq__main, .fn__copy, .chat, .ft__cta, .ft__grid > *';
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
   }), { threshold: .08, rootMargin: '0px 0px -40px 0px' });

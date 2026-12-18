@@ -61,6 +61,20 @@
   </div>
 </div>
 
+<!-- ============ ANNOUNCEMENT BAR ============ -->
+<div class="ann" id="ann" role="region" aria-label="Announcements">
+  <div class="ann__in">
+    <span class="ann__live"><i></i>Season update</span>
+    <div class="ann__msgs" id="annMsgs" aria-live="polite">
+      <p class="on"><span>Spring creek season is open <b>1 Dec – 30 Jun</b> — the best sight fishing of the year</span></p>
+      <p><span>No deposit needed — <b>pay on the day</b>, after you fish</span></p>
+      <p><span>Saltwater fly on the Tauranga flats runs <b>Oct – May</b></span></p>
+      <p><span>Free pickup from your Rotorua stay · <b>rods, flies &amp; waders included</b></span></p>
+    </div>
+    <a class="ann__link" href="#trips">See the trips <svg class="ic"><use href="#i-arrow"/></svg></a>
+  </div>
+</div>
+
 <!-- ============ HEADER: floating capsule ============ -->
 <header class="hd" id="top">
   <div class="hd__bar">
@@ -119,18 +133,21 @@
         <a class="b b--fly" href="#trips">Explore the trips <svg class="ic"><use href="#i-arrow"/></svg></a>
         <button class="b b--glass reel-open" type="button"><svg class="ic"><use href="#i-play"/></svg> Watch the reel</button>
       </div>
+      <div class="hero__nav">
+        <div class="hero__dots" id="heroDots" role="tablist" aria-label="Hero photos">
+          <button class="on" type="button" data-k="0" data-n="Backcountry rivers" role="tab" aria-label="Photo 1: Backcountry rivers"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/></svg><span>1</span></button>
+          <button type="button" data-k="1" data-n="Spring creeks" role="tab" aria-label="Photo 2: Spring creeks"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/></svg><span>2</span></button>
+          <button type="button" data-k="2" data-n="Lake charters" role="tab" aria-label="Photo 3: Lake charters"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/></svg><span>3</span></button>
+          <button type="button" data-k="3" data-n="Saltwater flats" role="tab" aria-label="Photo 4: Saltwater flats"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/></svg><span>4</span></button>
+        </div>
+        <p class="hero__cap"><small>Now showing</small><b id="heroCap">Backcountry rivers</b></p>
+      </div>
     </div>
     <figure class="hero__media" id="heroMedia">
       <img class="on" src="../images/hero-river.jpg" alt="Angler casting on a clear backcountry river near Rotorua" fetchpriority="high">
       <img src="../images/fishery-spring.jpg" alt="Guest sight fishing a clear Rotorua spring creek" loading="lazy">
       <img src="../images/exp-boat.jpg" alt="Angler on the bow of Julian's boat on a Rotorua lake" loading="lazy">
       <img src="../images/exp-salt.jpg" alt="Boat on the turquoise flats of Tauranga Harbour" loading="lazy">
-      <div class="hero__dots" id="heroDots" role="tablist" aria-label="Hero photos">
-        <button class="on" type="button" data-k="0" role="tab" aria-label="Photo 1: Backcountry rivers"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/></svg><span>1</span></button>
-        <button type="button" data-k="1" role="tab" aria-label="Photo 2: Spring creeks"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/></svg><span>2</span></button>
-        <button type="button" data-k="2" role="tab" aria-label="Photo 3: Lake charters"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/></svg><span>3</span></button>
-        <button type="button" data-k="3" role="tab" aria-label="Photo 4: Saltwater flats"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/></svg><span>4</span></button>
-      </div>
     </figure>
   </div>
 </section>
@@ -148,71 +165,104 @@
   </div>
 </div>
 
-<!-- ============ TRIPS (bento) ============ -->
-<section class="sec tr" id="trips">
+<!-- ============ TRIPS: trip menu + stage ============ -->
+<section class="sec tm" id="trips">
   <div class="wrap">
-    <div class="sh">
-      <div>
+    <div class="tm__grid">
+      <div class="tm__side">
         <p class="lbl">Choose your adventure</p>
         <h2 class="h2">Four ways <em>onto the water.</em></h2>
+        <p class="tm__intro">Pick a trip to see what's included, the best months and the rates. Prices are in NZD, per trip — not per person.</p>
+        <div class="tm__list" role="tablist" aria-label="Trips">
+        <button class="tm__row on" type="button" role="tab" data-t="0" aria-selected="true" aria-controls="tp0">
+          <span class="tm__thumb"><img src="../images/exp-fly.jpg" alt="" loading="lazy"></span>
+          <span class="tm__txt"><small>Spring creeks · rivers · lakes</small><b>Guided fly fishing</b></span>
+          <span class="tm__from"><small>from</small>$800</span>
+          <span class="tm__go"><svg class="ic"><use href="#i-arrow"/></svg></span>
+        </button>
+        <button class="tm__row" type="button" role="tab" data-t="1" aria-selected="false" aria-controls="tp1">
+          <span class="tm__thumb"><img src="../images/exp-boat.jpg" alt="" loading="lazy"></span>
+          <span class="tm__txt"><small>Tarawera · Rotoiti · Rotorua</small><b>Lake boat charters</b></span>
+          <span class="tm__from"><small>from</small>$650</span>
+          <span class="tm__go"><svg class="ic"><use href="#i-arrow"/></svg></span>
+        </button>
+        <button class="tm__row" type="button" role="tab" data-t="2" aria-selected="false" aria-controls="tp2">
+          <span class="tm__thumb"><img src="../images/exp-salt.jpg" alt="" loading="lazy"></span>
+          <span class="tm__txt"><small>Tauranga Harbour flats</small><b>Saltwater fly fishing</b></span>
+          <span class="tm__from"><small>full day</small>$1,500</span>
+          <span class="tm__go"><svg class="ic"><use href="#i-arrow"/></svg></span>
+        </button>
+        <button class="tm__row" type="button" role="tab" data-t="3" aria-selected="false" aria-controls="tp3">
+          <span class="tm__thumb"><img src="../images/heli-sunrise.jpg" alt="" loading="lazy"></span>
+          <span class="tm__txt"><small>Wilderness rivers · lodges</small><b>Heli &amp; multi-day</b></span>
+          <span class="tm__from"><small>price</small>Quote</span>
+          <span class="tm__go"><svg class="ic"><use href="#i-arrow"/></svg></span>
+        </button>
+        </div>
+        <ul class="tm__trust">
+          <li><svg class="ic"><use href="#i-card"/></svg>No deposit — pay after you fish</li>
+          <li><svg class="ic"><use href="#i-car"/></svg>Pickup from your Rotorua stay</li>
+          <li><svg class="ic"><use href="#i-boot"/></svg>Rods, flies, boots &amp; waders included</li>
+        </ul>
       </div>
-      <p class="sh__aside">Pick a trip and a length. Rates are in NZD, per trip — not per person.</p>
-    </div>
-    <div class="tr__grid">
-      <article class="tc tc--a trip">
-        <div class="tc__media"><img src="../images/exp-fly.jpg" alt="Guest fly fishing a clear Rotorua river" loading="lazy"><span class="tc__tag">Most popular</span></div>
-        <div class="tc__body">
-          <div class="tc__head"><div><span class="lbl">Spring creeks · rivers · lakes</span><h3>Guided <em>fly fishing</em></h3></div><span class="tc__from"><small>from</small>$800</span></div>
-          <p>Sight-fish trophy browns in crystal spring creeks and wild rainbows on backcountry rivers.</p>
-          <div class="opts" role="radiogroup" aria-label="Trip length">
-            <label><input type="radio" name="t0" value="fly-half"><span>Half day · 4 hrs</span></label>
-            <label><input type="radio" name="t0" value="fly-full" checked><span>Full day · 8 hrs + lunch</span></label>
+      <div class="tm__stage" id="tmStage">
+        <article class="tp trip tc on" id="tp0" role="tabpanel" data-k="fly">
+          <div class="tp__media"><img src="../images/exp-fly.jpg" alt="Guest fly fishing a clear Rotorua river" loading="lazy"><span class="tp__tag">Most popular</span></div>
+          <div class="tp__body">
+            <div class="tp__top">
+              <div><span class="lbl lbl--light">Spring creeks · rivers · lakes</span><h3>Guided <em>fly fishing</em></h3></div>
+              <span class="tp__from"><small>from</small>$800</span>
+            </div>
+            <p class="tp__desc">Sight-fish trophy browns in crystal spring creeks and wild rainbows on backcountry rivers. Perfect for first-timers and seasoned anglers.</p>
+            <ul class="tp__facts"><li><svg class="ic"><use href="#i-users"/></svg>Max 2 anglers</li><li><svg class="ic"><use href="#i-car"/></svg>Pickup included</li><li><svg class="ic"><use href="#i-boot"/></svg>Simms waders</li><li><svg class="ic"><use href="#i-rod"/></svg>Rods &amp; flies</li></ul>
+            <div class="tp__season"><span>Best Oct – Jun</span><ol class="tm__months" aria-label="Best months"><li class="y">J</li><li class="y">F</li><li class="y">M</li><li class="y">A</li><li class="y">M</li><li class="y">J</li><li>J</li><li>A</li><li>S</li><li class="y">O</li><li class="y">N</li><li class="y">D</li></ol></div>
+            <div class="tp__pick"><span class="tp__lbl">Choose your length</span><div class="tp__opts" role="radiogroup" aria-label="Trip length"><label><input type="radio" name="t0" value="fly-half"><span><b>Half day</b><small>4 hours</small><em>$800</em></span></label><label><input type="radio" name="t0" value="fly-full" checked><span><b>Full day</b><small>8 hrs + lunch</small><em>$1,400</em></span></label></div></div>
+            <button class="tp__add add-opt" type="button"><span>Add to my trip</span><b class="tc__price">$1,400</b><i><svg class="ic"><use href="#i-plus"/></svg></i></button>
           </div>
-          <ul class="facts"><li><svg class="ic"><use href="#i-users"/></svg>Max 2 anglers</li><li><svg class="ic"><use href="#i-car"/></svg>Pickup included</li><li><svg class="ic"><use href="#i-boot"/></svg>Simms waders</li></ul>
-          <button class="tc__add add-opt" type="button"><span>Add to my trip</span><b class="tc__price">$1,400</b><i><svg class="ic"><use href="#i-plus"/></svg></i></button>
-        </div>
-      </article>
-      <article class="tc tc--b trip">
-        <div class="tc__media"><img src="../images/exp-boat.jpg" alt="Angler on the bow of the boat on a Rotorua lake" loading="lazy"><span class="tc__tag">Great for families</span></div>
-        <div class="tc__body">
-          <div class="tc__head"><div><span class="lbl">Tarawera · Rotoiti · Rotorua</span><h3>Lake <em>boat charters</em></h3></div><span class="tc__from"><small>from</small>$650</span></div>
-          <p>Jigging, harling and fly fishing from a purpose-built, Maritime NZ surveyed boat.</p>
-          <div class="opts" role="radiogroup" aria-label="Trip length">
-            <label><input type="radio" name="t1" value="boat-3"><span>3 hrs</span></label>
-            <label><input type="radio" name="t1" value="boat-5" checked><span>5 hrs</span></label>
-            <label><input type="radio" name="t1" value="boat-full"><span>Full day</span></label>
+        </article>
+        <article class="tp trip tc" id="tp1" role="tabpanel" data-k="boat">
+          <div class="tp__media"><img src="../images/exp-boat.jpg" alt="Angler on the bow of the boat on a Rotorua lake" loading="lazy"><span class="tp__tag">Great for families</span></div>
+          <div class="tp__body">
+            <div class="tp__top">
+              <div><span class="lbl lbl--light">Tarawera · Rotoiti · Rotorua</span><h3>Lake <em>boat charters</em></h3></div>
+              <span class="tp__from"><small>from</small>$650</span>
+            </div>
+            <p class="tp__desc">Jigging, harling and fly fishing from a purpose-built, Maritime NZ surveyed boat. Relaxed, social and great for all ages.</p>
+            <ul class="tp__facts"><li><svg class="ic"><use href="#i-users"/></svg>Up to 3 guests</li><li><svg class="ic"><use href="#i-rod"/></svg>All gear provided</li><li><svg class="ic"><use href="#i-anchor"/></svg>Surveyed boat</li><li><svg class="ic"><use href="#i-car"/></svg>Pickup included</li></ul>
+            <div class="tp__season"><span>Open all year</span><ol class="tm__months" aria-label="Best months"><li class="y">J</li><li class="y">F</li><li class="y">M</li><li class="y">A</li><li class="y">M</li><li class="y">J</li><li class="y">J</li><li class="y">A</li><li class="y">S</li><li class="y">O</li><li class="y">N</li><li class="y">D</li></ol></div>
+            <div class="tp__pick"><span class="tp__lbl">Choose your length</span><div class="tp__opts" role="radiogroup" aria-label="Trip length"><label><input type="radio" name="t1" value="boat-3"><span><b>3 hours</b><small>Short trip</small><em>$650</em></span></label><label><input type="radio" name="t1" value="boat-5" checked><span><b>5 hours</b><small>Most booked</small><em>$850</em></span></label><label><input type="radio" name="t1" value="boat-full"><span><b>Full day</b><small>8 hrs + lunch</small><em>$1,300</em></span></label></div></div>
+            <button class="tp__add add-opt" type="button"><span>Add to my trip</span><b class="tc__price">$850</b><i><svg class="ic"><use href="#i-plus"/></svg></i></button>
           </div>
-          <ul class="facts"><li><svg class="ic"><use href="#i-users"/></svg>Up to 3 guests</li><li><svg class="ic"><use href="#i-rod"/></svg>All gear provided</li></ul>
-          <button class="tc__add add-opt" type="button"><span>Add to my trip</span><b class="tc__price">$850</b><i><svg class="ic"><use href="#i-plus"/></svg></i></button>
-        </div>
-      </article>
-      <article class="tc tc--c trip">
-        <div class="tc__media"><img src="../images/exp-salt.jpg" alt="Boat on the turquoise flats of Tauranga Harbour" loading="lazy"><span class="tc__tag">Oct – May</span></div>
-        <div class="tc__body">
-          <div class="tc__head"><div><span class="lbl">Tauranga Harbour flats</span><h3>Saltwater <em>fly fishing</em></h3></div><span class="tc__from"><small>full day</small>$1,500</span></div>
-          <p>Sight-cast to kingfish cruising behind stingrays on the shallow Tauranga flats.</p>
-          <div class="opts" role="radiogroup" aria-label="Trip length">
-            <label><input type="radio" name="t2" value="salt-full" checked><span>Full day</span></label>
+        </article>
+        <article class="tp trip tc" id="tp2" role="tabpanel" data-k="salt">
+          <div class="tp__media"><img src="../images/exp-salt.jpg" alt="Boat on the turquoise flats of Tauranga Harbour" loading="lazy"><span class="tp__tag">Oct – May</span></div>
+          <div class="tp__body">
+            <div class="tp__top">
+              <div><span class="lbl lbl--light">Tauranga Harbour flats</span><h3>Saltwater <em>fly fishing</em></h3></div>
+              <span class="tp__from"><small>full day</small>$1,500</span>
+            </div>
+            <p class="tp__desc">Sight-cast to kingfish cruising behind stingrays on the shallow Tauranga flats, about an hour north of Rotorua.</p>
+            <ul class="tp__facts"><li><svg class="ic"><use href="#i-users"/></svg>Max 2 anglers</li><li><svg class="ic"><use href="#i-check"/></svg>No licence needed</li><li><svg class="ic"><use href="#i-fish"/></svg>Kingfish on fly</li><li><svg class="ic"><use href="#i-wave"/></svg>Shallow flats</li></ul>
+            <div class="tp__season"><span>Oct – May only</span><ol class="tm__months" aria-label="Best months"><li class="y">J</li><li class="y">F</li><li class="y">M</li><li class="y">A</li><li class="y">M</li><li>J</li><li>J</li><li>A</li><li>S</li><li class="y">O</li><li class="y">N</li><li class="y">D</li></ol></div>
+            <div class="tp__pick"><span class="tp__lbl">Choose your length</span><div class="tp__opts" role="radiogroup" aria-label="Trip length"><label><input type="radio" name="t2" value="salt-full" checked><span><b>Full day</b><small>Tauranga flats</small><em>$1,500</em></span></label></div></div>
+            <button class="tp__add add-opt" type="button"><span>Add to my trip</span><b class="tc__price">$1,500</b><i><svg class="ic"><use href="#i-plus"/></svg></i></button>
           </div>
-          <ul class="facts"><li><svg class="ic"><use href="#i-users"/></svg>Max 2 anglers</li><li><svg class="ic"><use href="#i-check"/></svg>No licence needed</li></ul>
-          <button class="tc__add add-opt" type="button"><span>Add to my trip</span><b class="tc__price">$1,500</b><i><svg class="ic"><use href="#i-plus"/></svg></i></button>
-        </div>
-      </article>
-      <article class="tc tc--d trip">
-        <div class="tc__media"><img src="../images/heli-sunrise.jpg" alt="Helicopter on a ridge at sunrise" loading="lazy"><span class="tc__tag">By request</span></div>
-        <div class="tc__body">
-          <div class="tc__head"><div><span class="lbl lbl--light">The bucket list</span><h3>Heli &amp; <em>multi-day</em></h3></div><span class="tc__from"><small>price</small>On request</span></div>
-          <p>Lift off at first light and land beside a wilderness river few anglers ever see. Julian plans the route around you.</p>
-          <ul class="facts"><li><svg class="ic"><use href="#i-heli"/></svg>Fly-in rivers</li><li><svg class="ic"><use href="#i-route"/></svg>Custom itinerary</li><li><svg class="ic"><use href="#i-lodge"/></svg>Lodge stays</li></ul>
-          <button class="tc__add tc__add--fly add-custom" type="button"><span>Request a quote</span><b class="tc__price">Free</b><i><svg class="ic"><use href="#i-arrow"/></svg></i></button>
-        </div>
-      </article>
-    </div>
-    <div class="tr__note">
-      <span><svg class="ic"><use href="#i-card"/></svg>No deposit — pay after you fish</span>
-      <span><svg class="ic"><use href="#i-car"/></svg>Pickup from your Rotorua stay</span>
-      <span><svg class="ic"><use href="#i-boot"/></svg>Rods, flies, boots &amp; waders included</span>
-      <button class="b b--line trip-open" type="button">Open my trip <svg class="ic"><use href="#i-arrow"/></svg></button>
+        </article>
+        <article class="tp trip tc" id="tp3" role="tabpanel" data-k="heli">
+          <div class="tp__media"><img src="../images/heli-sunrise.jpg" alt="Helicopter on a ridge at sunrise" loading="lazy"><span class="tp__tag">By request</span></div>
+          <div class="tp__body">
+            <div class="tp__top">
+              <div><span class="lbl lbl--light">Wilderness rivers · lodges</span><h3>Heli &amp; <em>multi-day</em></h3></div>
+              <span class="tp__from"><small>price</small>Quote</span>
+            </div>
+            <p class="tp__desc">Lift off at first light and land beside a wilderness river few anglers ever see. Julian plans the route, the rivers and the lodges around you.</p>
+            <ul class="tp__facts"><li><svg class="ic"><use href="#i-heli"/></svg>Fly-in rivers</li><li><svg class="ic"><use href="#i-route"/></svg>Custom itinerary</li><li><svg class="ic"><use href="#i-lodge"/></svg>Lodge stays</li><li><svg class="ic"><use href="#i-users"/></svg>Groups welcome</li></ul>
+            <div class="tp__season"><span>Best Oct – Jun</span><ol class="tm__months" aria-label="Best months"><li class="y">J</li><li class="y">F</li><li class="y">M</li><li class="y">A</li><li class="y">M</li><li class="y">J</li><li>J</li><li>A</li><li>S</li><li class="y">O</li><li class="y">N</li><li class="y">D</li></ol></div>
+            <div class="tp__pick"><span class="tp__lbl">Made to measure</span><p class="tp__custom">Tell Julian your dates and group — he'll come back with a route, lodges and a clear price.</p></div>
+            <button class="tp__add tp__add--fly add-custom" type="button"><span>Request a quote</span><b class="tc__price">Free</b><i><svg class="ic"><use href="#i-arrow"/></svg></i></button>
+          </div>
+        </article>
+      </div>
     </div>
   </div>
 </section>
