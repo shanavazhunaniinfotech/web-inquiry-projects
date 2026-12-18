@@ -35,37 +35,47 @@ const YEARS = []; for (let y = 2027; y >= 2008; y--) YEARS.push(y);
 const ROOF = { naked: 'Bare / naked roof', raised: 'Raised side rails', flush: 'Flush side rails', fixed: 'Fixed mount points', truck: 'Truck bed' };
 const BODY = { suv: 'SUV', wagon: 'Wagon / crossover', sedan: 'Sedan', truck: 'Pickup truck' };
 
-// Real names/prices from adventure-outdoors.ca & gullwingcaps.com; ph:true = placeholder price for the concept
+// Real products, prices and photos from adventure-outdoors.ca (public product feed, Dec 2026). u = used price, pre = pre-order price
 const P = [
-  { id: 'ev', n: 'Everest AO × Roahtrip Roof Cargo Box 450L', br: 'AO × Roahtrip', t: 'box', c: 'box', p: 524.24, w: 799.24, sku: 'AO-EV450', r: 4.9, rc: 186, rent: 39, inst: 49, big: 1, stock: 'In stock · Burnaby', need: 'rack' },
-  { id: 'ab', n: 'AetherBars AO × Roahtrip Roof Rack (Locks & T-Slot)', br: 'AetherBars', t: 'rack', c: 'rack', p: 244.24, w: 424.24, sku: 'AO-AB-NKD', r: 4.8, rc: 241, inst: 79, stock: 'In stock · Burnaby', need: 'roof' },
-  { id: 'cc', n: '2025 Cocoon AO Clamshell Rooftop Tent', br: 'Cocoon AO', t: 'tent', c: 'tent', p: 1624.24, w: 2424.24, sku: 'AO-CC25', r: 4.9, rc: 97, rent: 89, inst: 149, big: 1, stock: 'Low stock · 3 left', lo: 1, need: 'rack' },
-  { id: 'gwm', n: 'GullWing Aluminum Truck Cap — Ford Maverick', br: 'GullWing Caps', t: 'cap', c: 'truck', p: 1944.24, w: 2799.24, sku: 'GW-MAV-45', r: 5, rc: 64, inst: 199, big: 1, stock: 'In stock · ships free', fits: ['Ford|Maverick'] },
-  { id: 'ore', n: 'Ore AO × Roahtrip Cargo Basket-Platform Hybrid', br: 'AO × Roahtrip', t: 'basket', c: 'box', p: 224.24, w: 424.24, sku: 'AO-ORE-HB', r: 4.8, rc: 73, inst: 49, stock: 'In stock · Burnaby', need: 'rack' },
-  { id: 'gws', n: 'GullWing Aluminum Truck Cap — Silverado 1500 (2014–18)', br: 'GullWing Caps', t: 'cap', c: 'truck', p: 2594.24, w: 2999.24, sku: 'GW-SIL-1418', r: 5, rc: 41, inst: 199, big: 1, stock: 'In stock · ships free', fits: ['Chevrolet|Silverado 1500'], yr: [2014, 2018] },
-  { id: 'alloy', n: 'Alloy AO × Roahtrip Heavy-Duty Cargo Basket', br: 'AO × Roahtrip', t: 'basket', c: 'box', p: 194.24, w: 374.24, sku: 'AO-ALY-HD', r: 4.7, rc: 58, inst: 49, stock: 'In stock · Burnaby', need: 'rack' },
-  { id: 'lb', n: '12V Truck Cap Interior Light Bar', br: 'GullWing Caps', t: 'light', c: 'truck', p: 144.24, w: 174.24, sku: 'GW-LB12', r: 4.9, rc: 88, stock: 'In stock', uni: 1 },
-  { id: 'ton', n: 'Bestwyll Retractable Hard Tonneau — Silverado 1500', br: 'Bestwyll', t: 'tonneau', c: 'truck', p: 1499, sku: 'BW-RT-SIL', r: 4.6, rc: 22, inst: 149, big: 1, stock: 'Ships in 3–5 days', fits: ['Chevrolet|Silverado 1500'] },
-  { id: 'bike', n: 'Roof Bike Carrier — Fork Mount', br: 'AO', t: 'bike', c: 'rack', p: 189.24, w: 249.24, sku: 'AO-BK-FM', r: 4.7, rc: 39, inst: 29, stock: 'In stock · Burnaby', need: 'rack', ph: 1 },
-  { id: 'hitch', n: 'Hitch Cargo Box — 2" Receiver', br: 'AO', t: 'hitchbox', c: 'box', p: 349.24, w: 499.24, sku: 'AO-HCB-2', r: 4.6, rc: 31, rent: 29, stock: 'In stock · Burnaby', need: 'hitch', ph: 1 },
-  { id: 'awn', n: 'AO 270° Vehicle Awning', br: 'AO', t: 'awning', c: 'tent', p: 899.24, w: 1199.24, sku: 'AO-AWN270', r: 4.8, rc: 26, inst: 79, big: 1, stock: 'Pre-order · ships Feb', lo: 1, need: 'rack', ph: 1 },
-  { id: 'bedr', n: 'Overland Truck Bed Rack', br: 'AO', t: 'bedrack', c: 'truck', p: 749.24, w: 949.24, sku: 'AO-BR-OV', r: 4.8, rc: 19, inst: 129, big: 1, stock: 'In stock · Burnaby', truck: 1, ph: 1 },
-  { id: 'gwc', n: 'GullWing Aluminum Truck Cap — Colorado (2015–22)', br: 'GullWing Caps', t: 'cap', c: 'truck', p: 2494.24, w: 2799.24, sku: 'GW-COL-1522', r: 5, rc: 33, inst: 199, big: 1, stock: 'In stock · ships free', fits: ['Chevrolet|Colorado'], yr: [2015, 2022] },
-  { id: 'gwsi', n: 'GullWing Aluminum Truck Cap — Sierra 1500 (2014–18)', br: 'GullWing Caps', t: 'cap', c: 'truck', p: 2594.24, w: 2999.24, sku: 'GW-SIE-1418', r: 5, rc: 18, inst: 199, big: 1, stock: 'In stock · ships free', fits: ['GMC|Sierra 1500'], yr: [2014, 2018] },
-  { id: 'fk', n: 'Vehicle-Specific Rack Fit Kit', br: 'Thule / Yakima', t: 'fitkit', c: 'rack', p: 89.95, sku: 'TH-145001', r: 4.8, rc: 112, stock: 'In stock · Burnaby', need: 'roof', ph: 1 },
-  { id: 'lock', n: 'Cargo Box Lock & Key Set (2 keys)', br: 'AO', t: 'lock', c: 'box', p: 39.95, sku: 'AO-LK2', r: 4.7, rc: 54, stock: 'In stock', uni: 1, ph: 1 },
-  { id: 'cmp', n: 'Compact AO Cargo Box 330L', br: 'AO', t: 'box', c: 'box', p: 399.24, w: 549.24, sku: 'AO-CB330', r: 4.7, rc: 44, rent: 29, inst: 49, big: 1, stock: 'In stock · Burnaby', need: 'rack', ph: 1 },
-  { id: 'alp', n: 'Alpine AO Cargo Box 520L', br: 'AO', t: 'box', c: 'box', p: 749.24, w: 999.24, sku: 'AO-ALP520', r: 4.9, rc: 61, rent: 45, inst: 49, big: 1, stock: 'Low stock · 2 left', lo: 1, need: 'rack', ph: 1 }
+  {"id":"ev","n":"Everest AO × Roahtrip Roof Cargo Box (Large)","br":"AO × Roahtrip","t":"box","c":"box","p":694.24,"w":799.24,"u":524.24,"pre":594.24,"sku":"AO-EVEREST","r":4.9,"rc":186,"rent":39,"inst":29.24,"big":1,"stock":"In stock · Burnaby","need":"rack","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/Everest_AO_Roof_Cargo_Box-Large_Aerodynamic_Cargo_Box.webp","url":"https://www.adventure-outdoors.ca/products/everest-ao-roof-cargo-box"},
+  {"id":"stream","n":"Stream AO × Roahtrip Low-Profile Cargo Box","br":"AO × Roahtrip","t":"box","c":"box","p":644.24,"w":744.24,"u":444.24,"pre":574.24,"sku":"AO-STREAM","r":4.8,"rc":92,"rent":35,"inst":29.24,"big":1,"stock":"In stock · Burnaby","need":"rack","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/Stream_AO_Roof_Cargo_Box_Aerodynamic_Rooftop_Storage_adeb0915-2ec6-441d-939b-de9027d06411.webp","url":"https://www.adventure-outdoors.ca/products/stream-ao-roof-cargo-box"},
+  {"id":"woods","n":"Woods AO × Roahtrip Cargo Box (Dual-Side)","br":"AO × Roahtrip","t":"box","c":"box","p":574.24,"w":694.24,"u":394.24,"pre":524.24,"sku":"AO-WOODS","r":4.8,"rc":77,"rent":29,"inst":24.24,"big":1,"stock":"Low stock · 3 left","lo":1,"need":"rack","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/woods-ao-roof-cargo-box-glossy-black-aerodynamic-closed-view.jpg","url":"https://www.adventure-outdoors.ca/products/woods-ao-cargo-box"},
+  {"id":"ab","n":"AetherBars AO × Roahtrip Roof Rack (Locks & T-Slot)","br":"AetherBars","t":"rack","c":"rack","p":244.24,"w":424.24,"sku":"AO-AETHER","r":4.8,"rc":241,"stock":"In stock · Burnaby","need":"roof","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/aetherbars-ao-raised-rails-roof-rack-foot-pack-lock-core.webp","url":"https://www.adventure-outdoors.ca/products/aetherbars-ao-raised-rails-roof-racks"},
+  {"id":"ykr","n":"Yakima TimberLine FX Roof Rack — Raised Rails","br":"Yakima","t":"rack","c":"rack","p":389.99,"sku":"YK-TIMBERFX","r":4.9,"rc":64,"stock":"In stock · Burnaby","need":"roof","roof":"raised","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/Yakima_TimberLine_FX_1.webp","url":"https://www.adventure-outdoors.ca/products/yakima-timberline-fx-raised-rail-roof-rack-integrated-crossbars"},
+  {"id":"ykn","n":"Yakima BaseLine FX Roof Rack — Bare Roof","br":"Yakima","t":"rack","c":"rack","p":389.99,"sku":"YK-BASEFX","r":4.8,"rc":51,"stock":"In stock · Burnaby","need":"roof","roof":"naked","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/AdventureOutdoorsBaseLineFXIntegratedCrossbarforNakedRoofVehicles-1.webp","url":"https://www.adventure-outdoors.ca/products/baseline-fx-integrated-crossbars-naked-roof-vehicles"},
+  {"id":"ykf","n":"Yakima SightLine FX Roof Rack — Flush Rails","br":"Yakima","t":"rack","c":"rack","p":389.99,"sku":"YK-SIGHTFX","r":4.8,"rc":38,"stock":"In stock · Burnaby","need":"roof","roof":"flush","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/SightLineFXIntegratedCrossbarforFlushRails-AdventureOutdoors.webp","url":"https://www.adventure-outdoors.ca/products/yakima-sightline-fx-flush-rail-crossbar-jetstream-black"},
+  {"id":"ykx","n":"Yakima SkyLine FX Roof Rack — Fixed Points","br":"Yakima","t":"rack","c":"rack","p":389.99,"sku":"YK-SKYFX","r":4.8,"rc":29,"stock":"In stock · Burnaby","need":"roof","roof":"fixed","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/SkyLineFXIntegratedCrossbarForFixedPointsandTracks-AdventureOutdoors_e122952b-8a3e-4f05-b08d-c0a2754c77d8.webp","url":"https://www.adventure-outdoors.ca/products/skyline-fx-integrated-roof-rack-crossbars-fixed-points"},
+  {"id":"cc","n":"2025 Cocoon AO Clamshell Rooftop Tent","br":"Cocoon AO","t":"tent","c":"tent","p":1624.24,"w":2424.24,"sku":"AO-COCOON25","r":4.9,"rc":97,"rent":89,"inst":74.24,"big":1,"stock":"Low stock · 3 left","lo":1,"need":"rack","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/cocoon-ao-clamshell-rooftop-tent-side-profile-open.webp","url":"https://www.adventure-outdoors.ca/products/2025-cocoon-ao-clamshell-rooftop-tent"},
+  {"id":"ovs","n":"OVS XD Everest Hard Shell Rooftop Tent","br":"Overland Vehicle Systems","t":"tent","c":"tent","p":3786.63,"w":4369.19,"sku":"OVS-XD-EVR","r":4.9,"rc":21,"inst":74.24,"big":1,"stock":"In stock · Burnaby","need":"rack","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/ovs-xd-everest-roof-top-tent-open-hero.webp","url":"https://www.adventure-outdoors.ca/products/ovs-xd-everest-cantilever-aluminium-hard-shell-roof-top-tent"},
+  {"id":"ore","n":"Ore AO × Roahtrip Basket-Platform Hybrid","br":"AO × Roahtrip","t":"basket","c":"box","p":224.24,"w":424.24,"sku":"AO-ORE","r":4.8,"rc":73,"stock":"In stock · Burnaby","need":"rack","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/ore-ao-cargo-basket-platform-angled-roof-rack-basket.webp","url":"https://www.adventure-outdoors.ca/products/ore-ao-cargo-basket-platform"},
+  {"id":"alloy","n":"Alloy AO × Roahtrip Heavy-Duty Cargo Basket","br":"AO × Roahtrip","t":"basket","c":"box","p":344.24,"w":374.24,"u":194.24,"pre":294.24,"sku":"AO-ALLOY","r":4.7,"rc":58,"stock":"In stock · Burnaby","need":"rack","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/Alloy_AO_Heavy_Duty_Cargo_Baskets.webp","url":"https://www.adventure-outdoors.ca/products/alloy-ao-heavy-duty-roof-cargo-basket"},
+  {"id":"bike","n":"RockyMounts MachTen Roof Bike Rack","br":"RockyMounts","t":"bike","c":"rack","p":399.99,"sku":"RM-MACHTEN","r":4.8,"rc":39,"inst":27.24,"stock":"In stock · Burnaby","need":"rack","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/rockymounts-machten-roof-bike-rack-01-open-product.webp","url":"https://www.adventure-outdoors.ca/products/rockymounts-machten-roof-bike-rack"},
+  {"id":"hitch","n":"INNO Quick Base Hitch Cargo Tray","br":"INNO","t":"hitchbox","c":"box","p":549.99,"sku":"INNO-INH10","r":4.7,"rc":31,"inst":24.24,"stock":"In stock · Burnaby","need":"hitch","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/inno-quick-base-hitch-cargo-tray-inh10-matte-black.webp","url":"https://www.adventure-outdoors.ca/products/inno-quick-base-hitch-cargo-tray"},
+  {"id":"awn","n":"San Hima 270° Free-Standing Awning","br":"San Hima","t":"awning","c":"tent","p":894.24,"w":994.24,"sku":"SH-AWN270","r":4.8,"rc":26,"inst":47.24,"big":1,"stock":"In stock · Burnaby","need":"rack","img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/San-Hima-270-Degree-Freestanding-Awning-Vehicle-Campsite.webp","url":"https://www.adventure-outdoors.ca/products/san-hima-270-freestanding-awning-led-l-brackets"},
+  {"id":"sup","n":"AO Aqua Stand-Up Paddleboard","br":"Adventure Outdoors","t":"sup","c":"rack","p":194.24,"w":344.24,"sku":"AO-AQUA","r":4.7,"rc":44,"rent":35,"stock":"In stock · Burnaby","uni":1,"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/AO_Aqua_Stand-Up_Paddleboard.webp","url":"https://www.adventure-outdoors.ca/products/ao-aqua-stand-up-paddleboard"},
+  {"id":"bedr","n":"OVS Ruff Rax Bed Rack — Silverado / Sierra 1500 (2014–18)","br":"Overland Vehicle Systems","t":"bedrack","c":"truck","p":1893.31,"w":3779.34,"sku":"OVS-RUFFRAX","r":4.8,"rc":19,"inst":97.24,"big":1,"stock":"In stock · Burnaby","fits":["Chevrolet|Silverado 1500","GMC|Sierra 1500"],"yr":[2014,2018],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/ovs-ruff-rax-bed-rack-chevrolet-silverado-installed-rear-three-quarter.webp","url":"https://www.adventure-outdoors.ca/products/ovs-ruff-rax-bed-rack-for-2014-2018-chevrolet-silverado-and-gmc-sierra-1500"},
+  {"id":"ton","n":"EnthuZe R-Series Hard Tri-Fold Tonneau — Tacoma","br":"EnthuZe","t":"tonneau","c":"truck","p":999.99,"sku":"EZ-RTRI-TAC","r":4.6,"rc":22,"inst":57.24,"big":1,"stock":"Ships in 3–5 days","fits":["Toyota|Tacoma"],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/enthuze-r-series-low-profile-hard-tri-fold-tonneau-cover-white-background-closed-side-view.webp","url":"https://www.adventure-outdoors.ca/products/enthuze-r-series-hard-tri-fold-tonneau-cover-toyota-tacoma-2005-2015"},
+  {"id":"gwt","n":"GullWing Aluminum Truck Cap — Toyota Tacoma (2016–23)","br":"GullWing Caps","t":"cap","c":"truck","p":2244.24,"w":3069.24,"sku":"GW-GWT","r":5,"rc":64,"inst":194.24,"big":1,"stock":"In stock · ships free","fits":["Toyota|Tacoma"],"yr":[2016,2023],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/toyota_Tacoma_with_gullwing_caps_aerowing_truck_Canopy_9b314894-df2d-4472-82fc-6488c577a417.webp","url":"https://www.adventure-outdoors.ca/products/2016-2023-toyota-tacoma-truck-cap"},
+  {"id":"gwf","n":"GullWing Aluminum Truck Cap — Ford F-150","br":"GullWing Caps","t":"cap","c":"truck","p":2624.24,"w":3169.24,"sku":"GW-GWF","r":5,"rc":58,"inst":194.24,"big":1,"stock":"In stock · ships free","fits":["Ford|F-150"],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/ford_f150_with_gullwing_caps_aerowing_truck_Canopy.webp","url":"https://www.adventure-outdoors.ca/products/ford-f150-truck-cap"},
+  {"id":"gws","n":"GullWing Aluminum Truck Cap — Chevrolet Silverado 1500 (2019+)","br":"GullWing Caps","t":"cap","c":"truck","p":2374.24,"w":3169.24,"sku":"GW-GWS","r":5,"rc":41,"inst":194.24,"big":1,"stock":"In stock · ships free","fits":["Chevrolet|Silverado 1500"],"yr":[2019,2027],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/chevy_silverado_1500_with_gullwing_caps_aerowing_truck_Canopy_7dba3d0a-c489-4b2c-95a2-63c2d8e2af7b.webp","url":"https://www.adventure-outdoors.ca/products/chevy-silverado-1500-truck-cap"},
+  {"id":"gwsi","n":"GullWing Aluminum Truck Cap — GMC Sierra 1500 (2019+)","br":"GullWing Caps","t":"cap","c":"truck","p":2374.24,"w":3169.24,"sku":"GW-GWSI","r":5,"rc":18,"inst":194.24,"big":1,"stock":"In stock · ships free","fits":["GMC|Sierra 1500"],"yr":[2019,2027],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/gmc_sierra_1500_hd_with_gullwing_caps_aerowing_truck_Canopy_24d187e9-0c9d-4863-b1f2-34ae2f1d0d07.webp","url":"https://www.adventure-outdoors.ca/products/gmc-sierra-1500-truck-cap"},
+  {"id":"gwm","n":"GullWing Aluminum Truck Cap — Ford Maverick","br":"GullWing Caps","t":"cap","c":"truck","p":2624.24,"w":3014.24,"sku":"GW-GWM","r":5,"rc":33,"inst":194.24,"big":1,"stock":"In stock · ships free","fits":["Ford|Maverick"],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/White-Ford-Maverick-with-Gullwing-caps-canopy.webp","url":"https://www.adventure-outdoors.ca/products/ford-maverick-truck-cap"},
+  {"id":"gwtu","n":"GullWing Aluminum Truck Cap — Toyota Tundra","br":"GullWing Caps","t":"cap","c":"truck","p":2444.24,"w":2964.24,"sku":"GW-GWTU","r":5,"rc":12,"inst":194.24,"big":1,"stock":"In stock · ships free","fits":["Toyota|Tundra"],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/toyota_tundra_with_gullwing_caps_aerowing_truck_Canopy.webp","url":"https://www.adventure-outdoors.ca/products/toyota-tundra-truck-cap"},
+  {"id":"gwr","n":"GullWing Aluminum Truck Cap — RAM 1500","br":"GullWing Caps","t":"cap","c":"truck","p":2624.24,"w":3164.24,"sku":"GW-GWR","r":5,"rc":12,"inst":194.24,"big":1,"stock":"In stock · ships free","fits":["Ram|1500"],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/ram_1500_with_gullwing_caps_aerowing_truck_Canopy.webp","url":"https://www.adventure-outdoors.ca/products/ram-1500-truck-cap"},
+  {"id":"gwc","n":"GullWing Aluminum Truck Cap — Chevrolet Colorado (2015–22)","br":"GullWing Caps","t":"cap","c":"truck","p":2394.24,"w":3069.24,"sku":"GW-GWC","r":5,"rc":12,"inst":194.24,"big":1,"stock":"In stock · ships free","fits":["Chevrolet|Colorado"],"yr":[2015,2022],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/chevy_colorado_with_gullwing_caps_aerowing_truck_Canopy.webp","url":"https://www.adventure-outdoors.ca/products/2015-2022-chevy-colorado-truck-cap"},
+  {"id":"gwn","n":"GullWing Aluminum Truck Cap — Nissan Frontier","br":"GullWing Caps","t":"cap","c":"truck","p":2244.24,"w":3069.24,"sku":"GW-GWN","r":5,"rc":12,"inst":194.24,"big":1,"stock":"In stock · ships free","fits":["Nissan|Frontier"],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/Nissan_Frontier_PRO-4X_with_gullwing_caps_aerowing_truck_Canopy.webp","url":"https://www.adventure-outdoors.ca/products/nissan-frontier-truck-cap"},
+  {"id":"gwrg","n":"GullWing Aluminum Truck Cap — Ford Ranger","br":"GullWing Caps","t":"cap","c":"truck","p":2274.24,"w":3069.24,"sku":"GW-GWRG","r":5,"rc":12,"inst":194.24,"big":1,"stock":"In stock · ships free","fits":["Ford|Ranger"],"img":"https://cdn.shopify.com/s/files/1/0748/3857/3296/files/ford_ranger_with_gullwing_caps_aerowing_truck_Canopy.webp","url":"https://www.adventure-outdoors.ca/products/ford-ranger-truck-cap"},
+  {"id":"lb","n":"12V Truck Cap Interior Light Bar","br":"GullWing Caps","t":"light","c":"truck","p":144.24,"w":174.24,"sku":"GW-LB12","r":4.9,"rc":88,"stock":"In stock","uni":1,"img":"https://cdn.shopify.com/s/files/1/0801/3850/2180/files/Truck_Cap_Interior_Light_Bar-Truck_Topper_12V_Light.webp"}
 ];
 const byId = id => P.find(p => p.id === id);
-const BEST = ['ev', 'ab', 'cc', 'gwm', 'ore', 'gws', 'alloy', 'lb', 'bike', 'hitch', 'awn', 'bedr', 'ton'];
+const BEST = ['ev', 'ykr', 'cc', 'gwt', 'stream', 'ore', 'gwf', 'alloy', 'bike', 'hitch', 'awn', 'lb', 'woods', 'ovs', 'bedr', 'ton', 'sup'];
 
 /* ================= SVG ART ================= */
-const D = '#1b2420', M = '#3a4741', L = '#62706a', A = '#f2621f', S = '#9aa39e';
+const D = '#1b2420', M = '#3a4741', L = '#62706a', A = '#03a84e', S = '#9aa39e';
 const ART = {
   box: `<path d="M18 96 Q22 64 72 58 L148 56 Q184 56 188 84 L189 96 Q188 104 177 104 L29 104 Q18 104 18 96Z" fill="${D}"/><path d="M30 70 Q60 62 148 61 Q172 61 180 74" fill="none" stroke="${L}" stroke-width="3" stroke-linecap="round"/><path d="M20 90 L188 90" stroke="#0d1210" stroke-width="2"/><rect x="92" y="94" width="26" height="4" rx="2" fill="${A}"/><rect x="50" y="104" width="10" height="10" fill="${M}"/><rect x="146" y="104" width="10" height="10" fill="${M}"/><rect x="34" y="114" width="140" height="5" rx="2.5" fill="${S}"/>`,
   rack: `<g><path d="M20 70 L180 56 L184 62 L24 77Z" fill="${D}"/><path d="M24 77 L184 62 L184 66 L24 81Z" fill="#0d1210"/><path d="M24 104 L184 90 L188 96 L28 111Z" fill="${D}"/><path d="M28 111 L188 96 L188 100 L28 115Z" fill="#0d1210"/><rect x="34" y="72" width="12" height="18" rx="3" fill="${M}"/><rect x="156" y="60" width="12" height="18" rx="3" fill="${M}"/><rect x="38" y="104" width="12" height="18" rx="3" fill="${M}"/><rect x="160" y="91" width="12" height="18" rx="3" fill="${M}"/><circle cx="40" cy="80" r="2.5" fill="${A}"/><circle cx="162" cy="68" r="2.5" fill="${A}"/></g>`,
-  tent: `<path d="M28 98 L176 98 L176 112 L28 112Z" fill="${D}"/><path d="M28 98 L176 98 L44 32Z" fill="${A}"/><path d="M44 32 L176 98" stroke="#0d1210" stroke-width="5" stroke-linecap="round"/><path d="M28 98 L44 32" stroke="${M}" stroke-width="3"/><path d="M70 98 L58 60 L104 98" fill="#c84d14" opacity=".55"/><rect x="34" y="112" width="6" height="22" fill="${S}"/><path d="M40 116 h-8 M40 124 h-8" stroke="${S}" stroke-width="2"/><rect x="24" y="112" width="156" height="4" fill="#0d1210"/>`,
+  tent: `<path d="M28 98 L176 98 L176 112 L28 112Z" fill="${D}"/><path d="M28 98 L176 98 L44 32Z" fill="${A}"/><path d="M44 32 L176 98" stroke="#0d1210" stroke-width="5" stroke-linecap="round"/><path d="M28 98 L44 32" stroke="${M}" stroke-width="3"/><path d="M70 98 L58 60 L104 98" fill="#027a39" opacity=".55"/><rect x="34" y="112" width="6" height="22" fill="${S}"/><path d="M40 116 h-8 M40 124 h-8" stroke="${S}" stroke-width="2"/><rect x="24" y="112" width="156" height="4" fill="#0d1210"/>`,
   basket: `<path d="M24 90 L176 90 L184 76 L32 76Z" fill="none" stroke="${D}" stroke-width="5" stroke-linejoin="round"/><path d="M24 90 L24 104 L176 104 L176 90" fill="none" stroke="${D}" stroke-width="5"/><path d="M60 90V104M100 90V104M140 90V104" stroke="${D}" stroke-width="4"/><path d="M28 98 H180" stroke="${M}" stroke-width="3"/><path d="M42 76 L50 64 L164 64 L172 76" fill="none" stroke="${A}" stroke-width="4" stroke-linejoin="round"/><rect x="40" y="104" width="10" height="10" fill="${M}"/><rect x="150" y="104" width="10" height="10" fill="${M}"/>`,
   cap: `<path d="M14 112 L14 58 Q14 46 26 46 L166 44 Q184 44 188 60 L190 112Z" fill="${D}"/><path d="M30 56 L104 56 L104 100 L30 100Z" fill="${M}"/><path d="M114 56 L174 56 Q180 56 180 64 L180 100 L114 100Z" fill="${M}"/><path d="M30 56 L104 56" stroke="${A}" stroke-width="3"/><circle cx="68" cy="94" r="2.5" fill="${S}"/><circle cx="146" cy="94" r="2.5" fill="${S}"/><rect x="10" y="112" width="184" height="8" rx="3" fill="#0d1210"/>`,
   light: `<rect x="20" y="66" width="164" height="22" rx="11" fill="${D}"/><rect x="30" y="71" width="144" height="12" rx="6" fill="#fff6d6"/><g fill="#ffe08a" opacity=".55"><path d="M30 88 L16 128 L188 128 L174 88Z"/></g><circle cx="24" cy="77" r="3" fill="${A}"/>`,
@@ -74,10 +84,12 @@ const ART = {
   lock: `<rect x="58" y="70" width="60" height="44" rx="10" fill="${D}"/><path d="M70 70 V58 a18 18 0 0 1 36 0 V70" fill="none" stroke="${M}" stroke-width="8"/><circle cx="88" cy="90" r="6" fill="${A}"/><rect x="86" y="92" width="4" height="12" fill="${A}"/><path d="M128 96 h40 l6 6 -6 6 h-8 l-4 -4 -4 4 -4 -4 -4 4 h-16z" fill="${S}"/><circle cx="130" cy="102" r="10" fill="${M}"/>`,
   bike: `<circle cx="54" cy="96" r="26" fill="none" stroke="${D}" stroke-width="5"/><circle cx="150" cy="96" r="26" fill="none" stroke="${D}" stroke-width="5"/><path d="M54 96 L84 60 L132 60 L150 96 M84 60 L102 96 L132 60 M102 96 L54 96 M126 50 L134 60 M78 52 h16" fill="none" stroke="${A}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="20" y="124" width="164" height="6" rx="3" fill="${S}"/>`,
   hitchbox: `<rect x="30" y="54" width="120" height="50" rx="10" fill="${D}"/><path d="M38 64 H142" stroke="${L}" stroke-width="3" stroke-linecap="round"/><rect x="80" y="92" width="22" height="4" rx="2" fill="${A}"/><rect x="40" y="104" width="100" height="8" fill="${M}"/><rect x="138" y="108" width="50" height="10" fill="${M}"/><circle cx="184" cy="113" r="6" fill="${S}"/>`,
-  awning: `<rect x="20" y="52" width="164" height="18" rx="9" fill="${D}"/><path d="M28 70 L176 70 L196 118 L8 118Z" fill="${A}" opacity=".9"/><path d="M28 70 L8 118 M102 70 L102 118 M176 70 L196 118" stroke="#c84d14" stroke-width="2"/><path d="M8 118 V136 M196 118 V136" stroke="${S}" stroke-width="3"/>`,
+  awning: `<rect x="20" y="52" width="164" height="18" rx="9" fill="${D}"/><path d="M28 70 L176 70 L196 118 L8 118Z" fill="${A}" opacity=".9"/><path d="M28 70 L8 118 M102 70 L102 118 M176 70 L196 118" stroke="#027a39" stroke-width="2"/><path d="M8 118 V136 M196 118 V136" stroke="${S}" stroke-width="3"/>`,
   bedrack: `<path d="M20 110 V58 H184 V110" fill="none" stroke="${D}" stroke-width="6"/><path d="M20 80 H184 M70 58 V110 M134 58 V110" stroke="${M}" stroke-width="4"/><path d="M14 58 H190" stroke="${A}" stroke-width="5" stroke-linecap="round"/><rect x="10" y="110" width="184" height="8" rx="3" fill="#0d1210"/>`,
   sup: `<path d="M14 92 Q100 70 190 86 Q100 104 14 92Z" fill="${A}"/><path d="M40 90 Q100 80 170 87" stroke="#fff" stroke-width="2" opacity=".6"/><path d="M120 40 L96 118" stroke="${D}" stroke-width="4" stroke-linecap="round"/><path d="M92 112 l8 16 l-14 -4z" fill="${D}"/>`
 };
+const cdn = (u, w = 600) => u + (u.includes('?') ? '&' : '?') + 'width=' + w;
+const pic = (p, w = 600) => p.img ? `<img src="${cdn(p.img, w)}" alt="${p.n.replace(/"/g, '')}" loading="lazy" decoding="async">` : pic(p);
 const art = (t, cls = '') => `<svg viewBox="0 0 200 150" class="${cls}" aria-hidden="true">${ART[t] || ART.box}</svg>`;
 
 /* ================= STATE ================= */
@@ -143,68 +155,56 @@ function toast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), 2600);
 }
 
-/* ================= VEHICLE STAGE ================= */
-const BODIES = {
-  suv: { roof: 74, x0: 248, x1: 500, body: 'M52 222 L48 186 Q48 166 72 162 L168 150 L222 100 Q232 90 248 90 L500 90 Q520 90 528 106 L560 156 Q588 162 592 184 L594 222 Z', win: 'M236 148 L262 108 Q266 102 274 102 L360 102 L360 148 Z M370 102 L494 102 Q506 102 512 112 L534 148 L370 148 Z', w: [150, 490] },
-  wagon: { roof: 92, x0: 268, x1: 500, body: 'M52 222 L48 192 Q48 174 72 170 L176 156 L244 112 Q254 106 268 106 L496 106 Q520 106 532 122 L566 164 Q590 170 592 188 L594 222 Z', win: 'M248 154 L276 120 Q280 116 288 116 L370 116 L370 154 Z M380 116 L494 116 Q506 116 514 126 L540 154 L380 154 Z', w: [150, 490] },
-  sedan: { roof: 96, x0: 290, x1: 430, body: 'M52 222 L50 196 Q50 180 74 176 L180 164 L252 118 Q264 110 282 110 L420 110 Q440 110 456 124 L500 162 L580 170 Q594 174 594 192 L594 222 Z', win: 'M262 160 L290 126 Q294 120 302 120 L368 120 L368 160 Z M378 120 L420 120 Q436 120 448 132 L474 160 L378 160 Z', w: [150, 500] },
-  truck: { roof: 72, x0: 230, x1: 350, bed: [376, 596, 132], body: 'M52 222 L48 186 Q48 166 72 162 L160 150 L212 98 Q222 88 238 88 L356 88 Q368 88 370 102 L374 148 L590 148 Q596 148 596 156 L596 222 Z', win: 'M224 144 L246 108 Q250 102 258 102 L300 102 L300 144 Z M308 102 L356 102 Q360 102 360 108 L362 144 L308 144 Z', w: [150, 510] }
-};
-function vehicleSVG(b) {
-  const B = BODIES[b];
-  const wheel = x => `<circle cx="${x}" cy="222" r="44" fill="#0b100e"/><circle cx="${x}" cy="222" r="34" fill="#0a0c0b" stroke="#2c3330" stroke-width="3"/><circle cx="${x}" cy="222" r="17" fill="#4b5551"/><circle cx="${x}" cy="222" r="5" fill="#1b2420"/>`;
-  return `<path d="${B.body}" fill="url(#gBody)" stroke="#55635c" stroke-width="1.2"/>
-    <path d="${B.win}" fill="url(#gGlass)" opacity=".95"/>
-    <path d="M60 176 L84 176" stroke="#f4ead0" stroke-width="7" stroke-linecap="round"/>
-    <path d="M590 ${b === 'truck' ? 160 : 168} L590 ${b === 'truck' ? 178 : 184}" stroke="#ff4a3d" stroke-width="5" stroke-linecap="round"/>
-    <path d="M${B.w[0] + 60} ${b === 'sedan' ? 172 : 162} L${B.w[0] + 60} 214 M${B.w[1] - 120} ${b === 'sedan' ? 166 : 156} L${B.w[1] - 120} 214" stroke="#0e1311" stroke-width="2" opacity=".7"/>
-    ${b === 'truck' ? '<path d="M376 148 L596 148" stroke="#6b7a73" stroke-width="2"/>' : ''}
-    ${wheel(B.w[0])}${wheel(B.w[1])}`;
-}
+/* ================= VEHICLE STAGE (real store photos) ================= */
+const SHOP = 'https://cdn.shopify.com/s/files/1/0748/3857/3296/files/';
 const ACCS = {
-  car: [['rack', 'Roof rack'], ['box', 'Cargo box'], ['tent', 'Rooftop tent'], ['bike', 'Bike carrier']],
-  truck: [['cap', 'GullWing cap'], ['bedrack', 'Bed rack'], ['tent', 'Rooftop tent'], ['tonneau', 'Tonneau']]
+  car: [
+    ['rack', 'Roof rack', 'ykr', 'Adventure_Outdoors_TimberLine_FX_5.webp', 'Yakima TimberLine FX roof rack on a Subaru Crosstrek by a lake'],
+    ['box', 'Cargo box', 'ev', 'ao-everest-roof-cargo-box-loaded-suv.webp', 'Everest AO cargo box open and packed on an SUV at a mountain lookout'],
+    ['bike', 'Bike rack', 'bike', 'rockymounts-machten-roof-bike-rack-07-suv-campsite.webp', 'RockyMounts MachTen roof bike rack on an SUV at a campsite'],
+    ['basket', 'Basket', 'alloy', 'Alloy_AO_Heavy-Duty_Baskets_14.webp', 'Alloy AO cargo basket with a paddleboard on the roof at the beach']
+  ],
+  truck: [
+    ['cap', 'GullWing cap', 'gwt', 'gullwing-caps-molle-panel-truck-canopy-off-roading_8f11305a-6ba5-4da0-8302-5beaeca81b9e.webp', 'Toyota Tacoma with a GullWing MOLLE panel cap driving through mud'],
+    ['tent', 'Cap + tent', 'ovs', 'gullwing_caps_sliding_windows_panel_truck_canopy_with_rtt_d83fa5ed-930b-4151-a9fa-ddae1be5ce29.webp', 'GullWing cap with a rooftop tent under the northern lights'],
+    ['tonneau', 'Tonneau', 'ton', 'enthuze-r-series-low-profile-hard-tri-fold-tonneau-cover-closed-outdoor-view.webp', 'Hard tri-fold tonneau cover on a pickup truck'],
+    ['hitch', 'Hitch carrier', 'hitch', 'inno-quick-base-hitch-cargo-tray-inh10-pickup-folded-rear.webp', 'INNO hitch cargo tray on a pickup truck']
+  ]
 };
-const ACC_INFO = {
-  rack: 'Base rack · from $244 · Install $79*', box: 'Rent from $39/day · Install available', tent: 'Rent from $89/day · Install available', bike: 'From $189* · Install available',
-  cap: 'Rent-to-own available · Install $199*', bedrack: 'From $749* · Install available', tonneau: 'From $1,499 · Install available'
-};
-function accSVG(b, a) {
-  const B = BODIES[b], R = B.roof;
-  const bars = (x0, x1, y) => `<rect x="${x0}" y="${y - 12}" width="10" height="14" rx="2" fill="#0d1210"/><rect x="${x1}" y="${y - 12}" width="10" height="14" rx="2" fill="#0d1210"/><rect x="${x0 - 6}" y="${y - 18}" width="22" height="7" rx="3" fill="#2a332f"/><rect x="${x1 - 6}" y="${y - 18}" width="22" height="7" rx="3" fill="#2a332f"/>`;
-  if (b === 'truck') {
-    const [bx0, bx1, by] = B.bed;
-    if (a === 'cap') return `<g class="acc"><path d="M${bx0 + 2} ${by} L${bx0 + 2} ${R + 10} Q${bx0 + 2} ${R} ${bx0 + 14} ${R} L${bx1 - 20} ${R} Q${bx1 - 4} ${R} ${bx1 - 2} ${R + 16} L${bx1} ${by} Z" fill="url(#gBox)" stroke="#5d6b64"/><path d="M${bx0 + 20} ${R + 14} L${bx0 + 104} ${R + 14} L${bx0 + 104} ${by - 12} L${bx0 + 20} ${by - 12}Z" fill="#2b3633" stroke="#55635c"/><path d="M${bx0 + 114} ${R + 14} L${bx1 - 24} ${R + 14} L${bx1 - 18} ${by - 12} L${bx0 + 114} ${by - 12}Z" fill="#2b3633" stroke="#55635c"/><path d="M${bx0 + 20} ${R + 14} L${bx0 + 104} ${R + 14}" stroke="#f2621f" stroke-width="3"/></g>`;
-    const rack = `<path d="M${bx0 + 6} ${by} V${R + 6} H${bx1 - 6} V${by} M${bx0 + 80} ${R + 6} V${by} M${bx1 - 80} ${R + 6} V${by}" fill="none" stroke="#2a332f" stroke-width="7"/><path d="M${bx0} ${R + 4} H${bx1}" stroke="#f2621f" stroke-width="4" stroke-linecap="round"/>`;
-    if (a === 'bedrack') return `<g class="acc">${rack}</g>`;
-    if (a === 'tent') return `<g class="acc">${rack}<path d="M${bx0 + 4} ${R - 2} L${bx1 - 4} ${R - 2} L${bx1 - 4} ${R - 22} L${bx0 + 4} ${R - 22} Z" fill="#1b2420"/><path d="M${bx0 + 4} ${R - 22} L${bx1 - 4} ${R - 22} L${bx0 + 24} ${R - 120} Z" fill="url(#gAcc)"/><path d="M${bx0 + 24} ${R - 120} L${bx1 - 4} ${R - 22}" stroke="#0d1210" stroke-width="5" stroke-linecap="round"/></g>`;
-    if (a === 'tonneau') return `<g class="acc"><rect x="${bx0}" y="${by - 8}" width="${bx1 - bx0}" height="9" rx="3" fill="#0d1210"/><rect x="${bx1 - 34}" y="${by - 20}" width="30" height="14" rx="7" fill="#2a332f"/></g>`;
-    return '';
-  }
-  const x0 = B.x0, x1 = B.x1, y = R + 16 - 16;
-  const bar = bars(x0 + 10, x1 - 30, R);
-  if (a === 'rack') return `<g class="acc">${bar}</g>`;
-  if (a === 'box') return `<g class="acc">${bar}<path d="M${x0 - 14} ${R - 20} Q${x0 - 8} ${R - 58} ${x0 + 50} ${R - 62} L${x1 - 30} ${R - 64} Q${x1 + 6} ${R - 64} ${x1 + 10} ${R - 34} L${x1 + 10} ${R - 22} Q${x1 + 8} ${R - 16} ${x1 - 2} ${R - 16} L${x0} ${R - 16} Q${x0 - 14} ${R - 16} ${x0 - 14} ${R - 20}Z" fill="url(#gBox)" stroke="#5d6b64"/><path d="M${x0 + 4} ${R - 48} Q${x0 + 40} ${R - 58} ${x1 - 30} ${R - 58}" stroke="#76847d" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="${(x0 + x1) / 2 - 16}" y="${R - 26}" width="32" height="4" rx="2" fill="#f2621f"/></g>`;
-  if (a === 'tent') return `<g class="acc">${bar}<path d="M${x0 - 10} ${R - 18} L${x1 + 4} ${R - 18} L${x1 + 4} ${R - 36} L${x0 - 10} ${R - 36}Z" fill="#1b2420" stroke="#5d6b64"/><path d="M${x0 - 10} ${R - 36} L${x1 + 4} ${R - 36} L${x0 + 6} ${R - 138}Z" fill="url(#gAcc)"/><path d="M${x0 + 6} ${R - 138} L${x1 + 4} ${R - 36}" stroke="#0d1210" stroke-width="6" stroke-linecap="round"/><path d="M${x0 + 30} ${R - 36} L${x0 + 20} ${R - 80} L${x0 + 70} ${R - 36}" fill="#b8410f" opacity=".6"/><path d="M${x0 - 6} ${R - 18} L${x0 - 40} 222" stroke="#9aa39e" stroke-width="4"/><path d="M${x0 - 2} ${R - 18} L${x0 - 34} 222" stroke="#9aa39e" stroke-width="2"/></g>`;
-  if (a === 'bike') { const cx = (x0 + x1) / 2; return `<g class="acc">${bar}<circle cx="${cx - 56}" cy="${R - 46}" r="28" fill="none" stroke="#1b2420" stroke-width="5"/><circle cx="${cx + 56}" cy="${R - 46}" r="28" fill="none" stroke="#1b2420" stroke-width="5"/><path d="M${cx - 56} ${R - 46} L${cx - 22} ${R - 88} L${cx + 34} ${R - 88} L${cx + 56} ${R - 46} M${cx - 22} ${R - 88} L${cx} ${R - 46} L${cx + 34} ${R - 88} M${cx} ${R - 46} L${cx - 56} ${R - 46} M${cx + 26} ${R - 100} L${cx + 36} ${R - 88} M${cx - 30} ${R - 96} h20" fill="none" stroke="#f2621f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M${x0 - 2} ${R - 16} H${x1 + 2}" stroke="#2a332f" stroke-width="5"/></g>`; }
-  return '';
-}
 let stageBody = 'suv', stageAcc = 'box';
+function stageInfo(p) {
+  const bits = [];
+  bits.push(p.rent ? `Rent from $${p.rent}/day` : 'From ' + money0(p.p));
+  bits.push(p.inst ? `Install ${money(p.inst)}` : 'Install available');
+  return bits.join(' · ');
+}
 function renderStage(animate = true) {
   const isTruck = stageBody === 'truck';
   const list = ACCS[isTruck ? 'truck' : 'car'];
   if (!list.find(a => a[0] === stageAcc)) stageAcc = list[0][0];
   $('#accBtns').innerHTML = list.map(([k, l]) => `<button data-acc="${k}" class="${k === stageAcc ? 'is-on' : ''}" aria-pressed="${k === stageAcc}">${l}</button>`).join('');
-  $('#vehLayer').innerHTML = vehicleSVG(stageBody);
-  $('#accLayer').innerHTML = accSVG(stageBody, stageAcc);
+  const [, , pid, file, alt] = list.find(a => a[0] === stageAcc), p = byId(pid);
+  const box = $('#stageMedia'), src = cdn(SHOP + file, innerWidth < 760 ? 900 : 1400);
+  const cur = box.querySelector('img.is-on');
+  if (!cur || cur.dataset.k !== file) {
+    const img = new Image(); img.alt = alt; img.decoding = 'async'; img.dataset.k = file; img.src = src;
+    const show = () => {
+      box.appendChild(img);
+      requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('is-on')));
+      if (cur) { cur.classList.remove('is-on'); setTimeout(() => cur.parentNode && cur.parentNode.removeChild(cur), 800); }
+    };
+    if (!cur) { img.fetchPriority = 'high'; img.classList.add('is-on'); box.appendChild(img); }
+    else if (img.complete) show(); else img.onload = show;
+  }
   const vi = vInfo(veh);
-  $('#stageVeh').textContent = vi ? vi.label : 'Preview · ' + (stageBody === 'truck' ? 'Pickup truck' : 'Mid-size SUV');
+  $('#stageVeh').textContent = vi ? vi.label : (isTruck ? 'Shown on · Pickup truck' : 'Shown on · SUV / crossover');
   $('#stageRoof').textContent = vi ? (vi.b === 'truck' ? 'Truck bed' : ROOF[vi.r]) : (isTruck ? 'Truck bed' : 'Raised side rails');
-  $('#stagePill span').textContent = (vi ? 'Fits · ' : '') + ACC_INFO[stageAcc];
+  const f = vi ? fitOf(p) : null;
+  $('#stageProd').innerHTML = `<span class="stage__thumb">${pic(p, 160)}</span><span class="stage__pt"><b>${p.n}</b><small>${f ? f.t : stageInfo(p)}</small></span><span class="stage__pp">${money(p.p)}</span><button class="addmini" data-add="${p.id}" aria-label="Add ${p.n} to cart">${ic('plus', 16)}</button>`;
+  $('#stagePill span').textContent = (f && f.s === 'ok' ? 'Fits · ' : '') + stageInfo(p);
   if (animate && window.gsap && !RM) {
-    const g = $('#accLayer .acc');
-    if (g) gsap.fromTo(g, { y: -70, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'bounce.out' });
-    gsap.fromTo('#stagePill', { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .45, delay: .3 });
+    gsap.fromTo('#stageProd', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: 'power3.out' });
+    gsap.fromTo('#stagePill', { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: .45, delay: .2 });
   }
 }
 $('#accBtns').addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (!b) return; stageAcc = b.dataset.acc; renderStage(); });
@@ -239,7 +239,7 @@ const searchP = q => {
 };
 const presHTML = (p, q = '') => {
   const hl = s => q ? s.replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>') : s;
-  return `<div class="pres"><span class="pres__art">${art(p.t)}</span><span class="pres__t"><b>${hl(p.n)}</b><code>${hl(p.sku)} · ${p.stock}</code></span><span class="pres__p">${money(p.p)}</span><button class="addmini" data-add="${p.id}" aria-label="Add ${p.n} to cart">${ic('plus', 16)}</button></div>`;
+  return `<div class="pres"><span class="pres__art">${pic(p)}</span><span class="pres__t"><b>${hl(p.n)}</b><code>${hl(p.sku)} · ${p.stock}</code></span><span class="pres__p">${money(p.p)}</span><button class="addmini" data-add="${p.id}" aria-label="Add ${p.n} to cart">${ic('plus', 16)}</button></div>`;
 };
 function partSearch() {
   const q = $('#partInput').value, r = searchP(q).slice(0, 4);
@@ -325,15 +325,16 @@ addEventListener('keydown', e => {
 /* ================= RACK BUILDER ================= */
 const ROOF_ART = {
   naked: `<rect x="30" y="40" width="140" height="20" rx="10" fill="#cfc8b8"/><path d="M40 40 Q100 22 160 40" fill="none" stroke="#1b2420" stroke-width="4"/>`,
-  raised: `<rect x="30" y="40" width="140" height="20" rx="10" fill="#cfc8b8"/><path d="M40 38 Q100 20 160 38" fill="none" stroke="#1b2420" stroke-width="4"/><path d="M48 30 H152" stroke="#f2621f" stroke-width="5" stroke-linecap="round"/><path d="M58 30 V38 M142 30 V38" stroke="#f2621f" stroke-width="4"/>`,
-  flush: `<rect x="30" y="40" width="140" height="20" rx="10" fill="#cfc8b8"/><path d="M40 38 Q100 20 160 38" fill="none" stroke="#1b2420" stroke-width="4"/><path d="M50 33 Q100 22 150 33" fill="none" stroke="#f2621f" stroke-width="5" stroke-linecap="round"/>`,
-  fixed: `<rect x="30" y="40" width="140" height="20" rx="10" fill="#cfc8b8"/><path d="M40 38 Q100 20 160 38" fill="none" stroke="#1b2420" stroke-width="4"/><g fill="#f2621f"><circle cx="66" cy="31" r="4"/><circle cx="134" cy="31" r="4"/></g>`
+  raised: `<rect x="30" y="40" width="140" height="20" rx="10" fill="#cfc8b8"/><path d="M40 38 Q100 20 160 38" fill="none" stroke="#1b2420" stroke-width="4"/><path d="M48 30 H152" stroke="#03a84e" stroke-width="5" stroke-linecap="round"/><path d="M58 30 V38 M142 30 V38" stroke="#03a84e" stroke-width="4"/>`,
+  flush: `<rect x="30" y="40" width="140" height="20" rx="10" fill="#cfc8b8"/><path d="M40 38 Q100 20 160 38" fill="none" stroke="#1b2420" stroke-width="4"/><path d="M50 33 Q100 22 150 33" fill="none" stroke="#03a84e" stroke-width="5" stroke-linecap="round"/>`,
+  fixed: `<rect x="30" y="40" width="140" height="20" rx="10" fill="#cfc8b8"/><path d="M40 38 Q100 20 160 38" fill="none" stroke="#1b2420" stroke-width="4"/><g fill="#03a84e"><circle cx="66" cy="31" r="4"/><circle cx="134" cy="31" r="4"/></g>`
 };
 const roofSVG = k => `<svg viewBox="0 0 200 70" aria-hidden="true">${ROOF_ART[k]}</svg>`;
 const ROOF_TXT = { naked: 'Smooth roof, nothing on top.', raised: 'Rails with a gap underneath.', flush: 'Rails sit tight to the roof.', fixed: 'Hidden mount points under covers.' };
 $('#roofOpts').innerHTML = Object.keys(ROOF_ART).map(k => `<button class="roof" data-roof="${k}">${roofSVG(k)}<b>${ROOF[k]}</b><small>${ROOF_TXT[k]}</small></button>`).join('');
 const CARRY = [['box', 'Cargo box', 'Luggage & camping'], ['tent', 'Rooftop tent', 'Sleep on the roof'], ['bike', 'Bikes', 'Up to 4 bikes'], ['basket', 'Basket', 'Bulky & wet gear'], ['rack', 'Just the rack', 'Add later'], ['sup', 'Paddleboard / kayak', 'Watersport']];
-$('#carryOpts').innerHTML = CARRY.map(([k, l, s]) => `<button data-carry="${k}">${art(k)}<span>${l}</span><small>${s}</small></button>`).join('');
+const CARRY_P = { box: 'ev', tent: 'cc', bike: 'bike', basket: 'ore', rack: 'ykr', sup: 'sup' };
+$('#carryOpts').innerHTML = CARRY.map(([k, l, s]) => `<button data-carry="${k}"><span class="carry__img">${pic(byId(CARRY_P[k]), 300)}</span><span>${l}</span><small>${s}</small></button>`).join('');
 let bRoof = null, bCarry = null;
 function bGo(n) {
   $$('.bstep').forEach(s => s.classList.toggle('is-on', +s.dataset.step === n));
@@ -343,18 +344,18 @@ $('#roofOpts').addEventListener('click', e => { const b = e.target.closest('[dat
 $('#carryOpts').addEventListener('click', e => { const b = e.target.closest('[data-carry]'); if (!b) return; bCarry = b.dataset.carry; renderSys(); bGo(3); });
 $$('[data-back]').forEach(b => b.addEventListener('click', () => bGo(+b.dataset.back)));
 function sysItems() {
-  const items = [{ id: 'ab', v: 'Variant: ' + ROOF[bRoof] }];
-  if (bRoof !== 'naked') items.push({ id: 'fk', v: 'Matched to your ' + ROOF[bRoof].toLowerCase() });
-  const add = { box: 'ev', tent: 'cc', bike: 'bike', basket: 'ore', sup: null, rack: null }[bCarry];
+  const rack = { naked: 'ykn', raised: 'ykr', flush: 'ykf', fixed: 'ykx' }[bRoof];
+  const items = [{ id: rack, v: 'Matched to your ' + ROOF[bRoof].toLowerCase() + ' · towers included' }];
+  const add = { box: 'ev', tent: 'cc', bike: 'bike', basket: 'ore', sup: 'sup', rack: null }[bCarry];
   if (add) items.push({ id: add });
-  if (bCarry === 'box') items.push({ id: 'lock', opt: 1 });
-  if (bCarry === 'sup') items.push({ id: 'alloy', v: 'Doubles as a board carrier' });
+  if (bCarry === 'box') items.push({ id: 'bike', opt: 1, v: 'Optional · fits next to the box' });
+  if (bCarry === 'tent') items.push({ id: 'awn', opt: 1, v: 'Optional · shade for camp' });
   return items;
 }
 function renderSys() {
   const items = sysItems();
   $('#sysOut').innerHTML = `<p class="sys__veh">${ic('car', 16)}<span>${veh ? 'For your <b>' + vInfo(veh).label + '</b>' : '<b>Tip:</b> add your vehicle at the top for exact fit kits'}</span></p>
-  <div class="sys__list">${items.map(it => { const p = byId(it.id); return `<label class="sysi"><input type="checkbox" ${it.opt ? '' : 'checked'} data-sys="${p.id}"><span class="sysi__art">${art(p.t)}</span><span class="sysi__t"><b>${p.n}</b><small>${it.v || p.stock}</small></span><span class="sysi__p">${money(p.p)}${p.w ? `<s>${money(p.w)}</s>` : ''}</span></label>`; }).join('')}
+  <div class="sys__list">${items.map(it => { const p = byId(it.id); return `<label class="sysi"><input type="checkbox" ${it.opt ? '' : 'checked'} data-sys="${p.id}"><span class="sysi__art">${pic(p)}</span><span class="sysi__t"><b>${p.n}</b><small>${it.v || p.stock}</small></span><span class="sysi__p">${money(p.p)}${p.w ? `<s>${money(p.w)}</s>` : ''}</span></label>`; }).join('')}
   <label class="sysi"><input type="checkbox" checked data-sysinst><span class="sysi__art" style="display:grid;place-items:center;color:var(--acc2)">${ic('wrench', 26)}</span><span class="sysi__t"><b>Professional installation</b><small>Burnaby bay · we confirm fit before you arrive</small></span><span class="sysi__p">${money(sysInst())}*</span></label></div>
   <div class="sys__tot"><div><small class="muted" style="font-size:13px">System total</small><br><b id="sysTot"></b></div><span id="sysSave"></span></div>
   <div class="sys__ctas"><button class="btn btn--accent" id="sysAdd">Add system to cart ${ic('arrow', 18)}</button><a class="btn btn--line-dark" href="#rent">Rent instead</a></div>`;
@@ -386,13 +387,14 @@ function card(p) {
   const fitIc = f.s === 'ok' ? ic('check', 14) : f.s === 'no' ? ic('x', 14) : ic('car', 14);
   const sale = p.w ? Math.round((1 - p.p / p.w) * 100) : 0;
   return `<article class="pc" data-c="${p.c}" data-id="${p.id}">
-    <div class="pc__img">${art(p.t)}<div class="pc__tags">${sale ? `<span class="tag tag--sale">-${sale}%</span>` : ''}${p.rent ? `<span class="tag tag--rent">Rent $${p.rent}/day</span>` : ''}${p.ph ? '<span class="tag">Placeholder</span>' : ''}</div>
+    <div class="pc__img">${pic(p)}<div class="pc__tags">${sale ? `<span class="tag tag--sale">-${sale}%</span>` : ''}${p.rent ? `<span class="tag tag--rent">Rent $${p.rent}/day</span>` : ''}${p.ph ? '<span class="tag">Placeholder</span>' : ''}</div>
       <div class="pc__fit ${fitCls}">${fitIc}${f.t}</div></div>
     <div class="pc__body">
       <span class="pc__brand">${p.br} · <span style="letter-spacing:0">${p.sku}</span></span>
       <h3 class="pc__t">${p.n}</h3>
       <div class="pc__rate"><span class="stars">${ic('star')}${ic('star')}${ic('star')}${ic('star')}${ic('star')}</span>${p.r} (${p.rc})</div>
-      <div class="pc__meta"><span><i class="${p.lo ? 'lo' : ''}"></i>${p.stock}</span>${p.inst ? `<span>${ic('wrench', 13)}Install $${p.inst}*</span>` : ''}</div>
+      <div class="pc__meta"><span><i class="${p.lo ? 'lo' : ''}"></i>${p.stock}</span>${p.inst ? `<span>${ic('wrench', 13)}Install ${money(p.inst)}</span>` : ''}</div>
+      ${p.u ? `<div class="pc__cond" aria-label="Other ways to buy"><span class="u">Used from ${money(p.u)}</span><span>Pre-order ${money(p.pre)}</span></div>` : ''}
       <div class="pc__row"><div class="pc__price"><b>${money(p.p)}</b>${p.w ? `<s>${money(p.w)}</s>` : ''}<small>or 4 × ${money(p.p / 4)}</small></div><button class="addbtn" data-add="${p.id}" aria-label="Add ${p.n} to cart">${ic('plus', 16)}Add</button></div>
     </div></article>`;
 }
@@ -416,17 +418,17 @@ $$('.cat[data-cat]').forEach(a => a.addEventListener('click', () => { const m = 
 
 /* ================= COMPARE ================= */
 const CMP = [
-  { id: 'cmp', need: 's', cap: '330 L', len: '160 cm', ski: 'Up to 150 cm', open: 'Passenger side', load: '50 kg', mount: 'Quick-clamp', fam: 2, inst: '10 min' },
-  { id: 'ev', need: 'm', cap: '450 L', len: '190 cm', ski: 'Up to 180 cm', open: 'Dual-side', load: '75 kg', mount: 'Quick-clamp + T-slot', fam: 4, inst: '10 min' },
-  { id: 'alp', need: 'l', cap: '520 L', len: '225 cm', ski: 'Up to 215 cm', open: 'Dual-side', load: '75 kg', mount: 'Quick-clamp + T-slot', fam: 5, inst: '12 min' }
+  { id: 'stream', need: 's', cap: '330 L · 11.6 cu ft', best: 'Sedans & low garages', size: 'One size, low profile' },
+  { id: 'ev', need: 'm', cap: '450 L', best: 'Families & ski trips', size: 'Large · dual-side opening' },
+  { id: 'woods', need: 'l', cap: 'Small or Large', best: 'Pick your length', size: 'Two sizes · dual-side opening' }
 ];
-const ROWS = [['cap', 'Capacity'], ['ski', 'Skis / boards'], ['open', 'Opens from'], ['load', 'Max load'], ['fam', 'Fits a family of'], ['rent', 'Rent it first'], ['inst', 'Mount time']];
+const ROWS = [['cap', 'Capacity'], ['best', 'Best for'], ['size', 'Sizes'], ['used', 'Used from'], ['pre', 'Pre-order'], ['rent', 'Rent it first'], ['inst', 'We install it']];
 function renderCmp(need = 'm') {
   const lbl = `<div class="cmp__lbls"><div class="cmp__c cmp__c--lbl cmp__h">Model</div>${ROWS.map(r => `<div class="cmp__c cmp__c--lbl">${r[1]}</div>`).join('')}<div class="cmp__c cmp__c--lbl cmp__ft"></div></div>`;
   const cols = CMP.map(c => {
     const p = byId(c.id);
-    const v = k => k === 'fam' ? `${c.fam} <span class="bar5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= c.fam ? 'on' : ''}"></i>`).join('')}</span>` : k === 'rent' ? (p.rent ? `<span class="yes">${ic('check', 14)}$${p.rent}/day</span>` : '<span class="no">—</span>') : c[k];
-    return `<div class="cmp__col ${c.need === need ? 'is-pick' : ''}"><div class="cmp__c cmp__h"><span class="cmp__pick">Best for you</span><span class="pres__art">${art('box')}</span><b>${p.n}</b><span class="pc__price"><b>${money(p.p)}</b>${p.w ? `<s>${money(p.w)}</s>` : ''}</span></div>
+    const v = k => k === 'used' ? `<span class="yes">${money(p.u)}</span>` : k === 'pre' ? money(p.pre) + ' <small class="muted">· ETA ~10 wks</small>' : k === 'inst' ? money(p.inst) : k === 'rent' ? (p.rent ? `<span class="yes">${ic('check', 14)}$${p.rent}/day</span>` : '<span class="no">—</span>') : c[k];
+    return `<div class="cmp__col ${c.need === need ? 'is-pick' : ''}"><div class="cmp__c cmp__h"><span class="cmp__pick">Best for you</span><span class="pres__art">${pic(p)}</span><b>${p.n}</b><span class="pc__price"><b>${money(p.p)}</b>${p.w ? `<s>${money(p.w)}</s>` : ''}</span></div>
       ${ROWS.map(r => `<div class="cmp__c" data-l="${r[1]}">${v(r[0])}</div>`).join('')}
       <div class="cmp__ft"><button class="btn ${c.need === need ? 'btn--accent' : 'btn--dark'}" data-add="${p.id}">Add to cart</button>${p.rent ? '<a class="link" href="#rent">or rent it first</a>' : ''}</div></div>`;
   }).join('');
@@ -441,60 +443,47 @@ $('#sizer').addEventListener('click', e => {
 
 /* ================= GULLWING ================= */
 const TRUCKS = [
+  ['Toyota|Tacoma', 'Toyota Tacoma (2016–23) · 5 / 6 ft', 'gwt'],
+  ['Ford|F-150', 'Ford F-150 · 5.5 / 6.5 ft', 'gwf'],
+  ['Chevrolet|Silverado 1500', 'Chevrolet Silverado 1500 (2019+) · 5.8 / 6.6 ft', 'gws'],
+  ['GMC|Sierra 1500', 'GMC Sierra 1500 (2019+) · 5.8 / 6.6 ft', 'gwsi'],
+  ['Ram|1500', 'RAM 1500 · 5.7 / 6.4 ft', 'gwr'],
+  ['Toyota|Tundra', 'Toyota Tundra · 5.5 / 6.5 ft', 'gwtu'],
   ['Ford|Maverick', 'Ford Maverick · 4.5 ft bed', 'gwm'],
-  ['Chevrolet|Silverado 1500', 'Chevrolet Silverado 1500 (2014–18) · 5.8 / 6.6 ft', 'gws'],
-  ['GMC|Sierra 1500', 'GMC Sierra 1500 (2014–18) · 5.8 / 6.6 ft', 'gwsi'],
   ['Chevrolet|Colorado', 'Chevrolet Colorado (2015–22) · 5 / 6 ft', 'gwc'],
-  ['Ford|F-150', 'Ford F-150 · 5.5 / 6.5 ft', null],
-  ['Toyota|Tacoma', 'Toyota Tacoma · 5 / 6 ft', null],
-  ['Toyota|Tundra', 'Toyota Tundra · 5.5 / 6.5 ft', null],
-  ['Ram|1500', 'Ram 1500 · 5.7 / 6.4 ft', null],
-  ['Nissan|Frontier', 'Nissan Frontier · 5 / 6 ft', null],
-  ['Ford|Ranger', 'Ford Ranger · 5 / 6 ft', null]
+  ['Nissan|Frontier', 'Nissan Frontier · 5 / 6 ft', 'gwn'],
+  ['Ford|Ranger', 'Ford Ranger · 5 / 6 ft', 'gwrg']
 ];
 const gwT = $('#gwTruck');
 gwT.innerHTML = TRUCKS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
 function renderGW() {
   const t = TRUCKS.find(x => x[0] === gwT.value), p = t[2] && byId(t[2]);
   $('#gwRes').innerHTML = p
-    ? `<div><b>${p.n.replace('GullWing Aluminum Truck Cap — ', 'GullWing cap · ')}</b><small>${p.stock} · Install $${p.inst}* · Rent-to-own available</small></div><div class="pc__price"><b>${money(p.p)}</b><s>${money(p.w)}</s></div><button class="btn btn--accent" data-add="${p.id}">Add to cart ${ic('arrow', 18)}</button>`
+    ? `<span class="gw__thumb">${pic(p, 200)}</span><div><b>${p.n.replace('GullWing Aluminum Truck Cap — ', 'GullWing cap · ')}</b><small>${p.stock} · Install ${money(p.inst)} · Rent-to-own available</small></div><div class="pc__price"><b>${money(p.p)}</b><s>${money(p.w)}</s></div><button class="btn btn--accent" data-add="${p.id}">Add to cart ${ic('arrow', 18)}</button>`
     : `<div><b>Custom fit for your ${t[1].split(' · ')[0]}</b><small>Get a quote with exact bed measurements — reply within 24h</small></div><a class="btn btn--accent" href="#visit">Get a custom quote ${ic('arrow', 18)}</a>`;
 }
 gwT.addEventListener('change', renderGW);
 function syncGW() { if (veh && vInfo(veh).b === 'truck') { const k = veh.mk + '|' + veh.md; if (TRUCKS.find(t => t[0] === k)) { gwT.value = k; renderGW(); } } }
 renderGW();
 let capStyle = 'molle';
-function capSVG(st) {
-  const side = st === 'molle'
-    ? `<g fill="#0d1210">${Array.from({ length: 6 }, (_, r) => Array.from({ length: 14 }, (_, c) => `<rect x="${352 + c * 12}" y="${92 + r * 11}" width="7" height="4" rx="2"/>`).join('')).join('')}</g>`
-    : st === 'slide' ? `<rect x="352" y="90" width="168" height="54" rx="8" fill="#2b3b39" stroke="#76847d"/><path d="M436 90 V144" stroke="#76847d" stroke-width="2"/><path d="M360 98 L420 98" stroke="#9fb4b0" stroke-width="2" opacity=".5"/>`
-    : `<path d="M352 98 H520" stroke="#55635c" stroke-width="1.5"/><path d="M352 136 H520" stroke="#55635c" stroke-width="1.5"/>`;
-  return `<defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b5752"/><stop offset="1" stop-color="#1a211e"/></linearGradient><linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e5dc"/><stop offset="1" stop-color="#b9b3a6"/></linearGradient></defs>
-  <ellipse cx="320" cy="232" rx="290" ry="12" fill="#000" opacity=".45"/>
-  <path d="M40 210 L36 176 Q36 156 60 152 L146 140 L196 92 Q206 82 222 82 L322 82 Q334 82 336 96 L340 148 L596 148 Q602 148 602 156 L602 210Z" fill="url(#tb)"/>
-  <path d="M210 138 L230 102 Q234 96 242 96 L280 96 L280 138Z M288 96 L322 96 Q326 96 326 102 L328 138 L288 138Z" fill="#2b3b39"/>
-  <g class="capbody"><path d="M342 148 L342 84 Q342 70 356 70 L566 68 Q590 68 596 88 L600 148Z" fill="url(#cb)" stroke="#76847d"/>
-  <g class="capdoor" style="transform-origin:436px 82px">${side}<rect x="346" y="84" width="180" height="62" rx="6" fill="none" stroke="#f2621f" stroke-width="2" stroke-dasharray="${st === 'aero' ? '0' : '6 4'}"/></g>
-  <path d="M350 76 H560" stroke="#f2621f" stroke-width="3" stroke-linecap="round"/><text x="540" y="140" font-family="Archivo,sans-serif" font-weight="800" font-size="11" fill="#9aa39e" letter-spacing="1">GULLWING</text></g>
-  <circle cx="140" cy="210" r="38" fill="#0b100e"/><circle cx="140" cy="210" r="30" fill="#111" stroke="#333" stroke-width="3"/><circle cx="140" cy="210" r="14" fill="#555"/>
-  <circle cx="500" cy="210" r="38" fill="#0b100e"/><circle cx="500" cy="210" r="30" fill="#111" stroke="#333" stroke-width="3"/><circle cx="500" cy="210" r="14" fill="#555"/>`;
-}
+const CAP_IMG = {
+  molle: ['https://cdn.shopify.com/s/files/1/0748/3857/3296/files/gullwing_caps_sliding_windows_panel_truck_canopy_with_rtt_d83fa5ed-930b-4151-a9fa-ddae1be5ce29.webp', 'GullWing cap carrying a rooftop tent under the northern lights'],
+  aero: ['https://cdn.shopify.com/s/files/1/0748/3857/3296/files/toyota_Tacoma_with_gullwing_caps_aerowing_truck_Canopy_9b314894-df2d-4472-82fc-6488c577a417.webp', 'AEROWING panel cap on a Toyota Tacoma'],
+  slide: ['https://cdn.shopify.com/s/files/1/0748/3857/3296/files/gullwing-caps-sliding-windows-panel-truck-canopy-with-roof-cargo-box_26101ac4-1d99-42f5-96e7-a57c1c37c20f.webp', 'Sliding window cap with a roof cargo box on a Toyota Tacoma']
+};
 function renderCap(anim = true) {
-  $('#capSvg').innerHTML = capSVG(capStyle);
-  if (anim && window.gsap && !RM) {
-    const tl = gsap.timeline();
-    tl.fromTo('#capSvg .capbody', { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out' })
-      .to('#capSvg .capdoor', { rotateX: 0, y: -46, scaleY: .25, duration: .6, ease: 'power2.inOut' }, '+=.2')
-      .to('#capSvg .capdoor', { y: 0, scaleY: 1, duration: .6, ease: 'power2.inOut' }, '+=.5');
-  }
+  const [u, alt] = CAP_IMG[capStyle], box = $('#capPhoto');
+  const img = new Image(); img.src = cdn(u, 1200); img.alt = alt; img.decoding = 'async';
+  const old = box.querySelector('img.is-on');
+  img.onload = () => { box.appendChild(img); requestAnimationFrame(() => img.classList.add('is-on')); if (old) { old.classList.remove('is-on'); setTimeout(() => old.parentNode && old.parentNode.removeChild(old), 700); } };
+  if (!anim && !old) { img.classList.add('is-on'); box.appendChild(img); img.onload = null; }
 }
 $('#gwStyles').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (!b) return; capStyle = b.dataset.style; $$('.gws').forEach(x => x.classList.toggle('is-on', x === b)); renderCap(); });
-$('#gwBuild').addEventListener('click', e => { e.preventDefault(); toast('Opens the GullWing configurator with ' + gwT.options[gwT.selectedIndex].text.split(' · ')[0]); });
 
 /* ================= RENTALS ================= */
-const RENT = [['pbox', 'Premium cargo box', 39, 'box'], ['ebox', 'Essential cargo box', 29, 'box'], ['ptent', 'Premium rooftop tent', 89, 'tent'], ['etent', 'Essential rooftop tent', 69, 'tent'], ['hbox', 'Hitch cargo box', 29, 'hitchbox'], ['sup', 'Paddleboard', 35, 'sup']];
+const RENT = [['pbox', 'Premium cargo box', 39, 'ev'], ['ebox', 'Essential cargo box', 29, 'woods'], ['ptent', 'Premium rooftop tent', 89, 'ovs'], ['etent', 'Essential rooftop tent', 69, 'cc'], ['hbox', 'Hitch cargo carrier', 29, 'hitch'], ['sup', 'Paddleboard', 35, 'sup']];
 let rSel = 'pbox';
-$('#rGear').innerHTML = RENT.map(([k, l, p, t]) => `<button class="rg ${k === rSel ? 'is-on' : ''}" data-r="${k}">${art(t)}<b>${l}</b><small>from $${p}/day*</small></button>`).join('');
+$('#rGear').innerHTML = RENT.map(([k, l, p, t]) => `<button class="rg ${k === rSel ? 'is-on' : ''}" data-r="${k}"><span class="rg__img">${pic(byId(t), 300)}</span><b>${l}</b><small>from $${p}/day*</small></button>`).join('');
 const iso = d => d.toISOString().slice(0, 10);
 const today = new Date(); const fri = new Date(today); fri.setDate(today.getDate() + ((5 - today.getDay() + 7) % 7 || 7)); const sun = new Date(fri); sun.setDate(fri.getDate() + 2);
 $('#rFrom').value = iso(fri); $('#rTo').value = iso(sun); $('#rFrom').min = $('#rTo').min = iso(today);
@@ -581,14 +570,16 @@ document.addEventListener('click', e => {
 });
 function upsellIds() {
   const has = new Set(cart.map(c => c.id)), types = new Set(cart.map(c => byId(c.id).t)); const u = [];
-  if (types.has('box')) u.push('lock', 'ab', 'fk', 'bike');
-  if (types.has('tent')) u.push('awn', 'ab', 'fk');
-  if (types.has('rack')) u.push('ev', 'fk', 'bike', 'ore');
-  if (types.has('basket')) u.push('ab', 'fk', 'lock');
-  if (types.has('cap')) u.push('lb', 'bedr', 'cc');
-  if (types.has('bedrack')) u.push('cc', 'lb');
-  u.push('lock', 'lb', 'fk', 'bike');
-  return [...new Set(u)].filter(i => !has.has(i)).filter(i => !veh || fitOf(byId(i)).s !== 'no').slice(0, 4);
+  const rack = veh && vInfo(veh).r ? { naked: 'ykn', raised: 'ykr', flush: 'ykf', fixed: 'ykx' }[vInfo(veh).r] : 'ykr';
+  if (types.has('box')) u.push(rack, 'bike', 'awn');
+  if (types.has('tent')) u.push('awn', rack);
+  if (types.has('rack')) u.push('ev', 'bike', 'ore');
+  if (types.has('basket')) u.push(rack, 'sup');
+  if (types.has('cap')) u.push('lb', 'ev', 'ovs');
+  if (types.has('bedrack') || types.has('tonneau')) u.push('ovs', 'lb');
+  u.push('lb', 'bike', 'ore', 'sup');
+  const hasRack = [...types].includes('rack');
+  return [...new Set(u)].filter(i => !has.has(i)).filter(i => !(hasRack && byId(i).t === 'rack')).filter(i => !veh || fitOf(byId(i)).s !== 'no').slice(0, 4);
 }
 function renderCart() {
   const n = cart.reduce((s, c) => s + c.q, 0);
@@ -614,14 +605,14 @@ function renderCart() {
   } else {
     html += cart.map(c => {
       const p = byId(c.id), f = fitOf(p);
-      return `<div class="ci" data-ci="${p.id}"><span class="ci__art">${art(p.t)}</span><div><p class="ci__t">${p.n}</p><p class="ci__v">${p.sku} · ${p.stock}</p>${veh ? `<span class="ci__fit ${f.s === 'no' ? 'warn' : ''}">${ic(f.s === 'no' ? 'x' : 'check', 12)}${f.t}</span>` : ''}
+      return `<div class="ci" data-ci="${p.id}"><span class="ci__art">${pic(p)}</span><div><p class="ci__t">${p.n}</p><p class="ci__v">${p.sku} · ${p.stock}</p>${veh ? `<span class="ci__fit ${f.s === 'no' ? 'warn' : ''}">${ic(f.s === 'no' ? 'x' : 'check', 12)}${f.t}</span>` : ''}
         <div class="ci__row"><div class="qty"><button data-q="-1" aria-label="Decrease">${ic('minus', 14)}</button><span>${c.q}</span><button data-q="1" aria-label="Increase">${ic('plus', 14)}</button></div><span class="ci__p">${p.w ? `<s>${money(p.w * c.q)}</s>` : ''}${money(p.p * c.q)}</span></div></div>
         <button class="ci__rm" data-rm aria-label="Remove">${ic('x', 16)}</button>
         ${p.inst ? `<label class="ci__inst"><input type="checkbox" data-inst ${c.inst ? 'checked' : ''}>${ic('wrench', 15)}<b>Add professional installation</b><span>+${money(p.inst)}*</span></label>` : ''}</div>`;
     }).join('');
   }
   const ups = upsellIds();
-  if (ups.length) html += `<div class="ups"><div class="ups__h"><b>${n ? 'Complete your setup' : 'Popular right now'}</b><small>${veh ? 'Fits your vehicle' : 'Customers also add'}</small></div><div class="ups__rail">${ups.map(id => { const p = byId(id); return `<div class="up"><span class="up__art">${art(p.t)}</span><div><b>${p.n}</b><small>${p.w ? `<s>${money(p.w)}</s> ` : ''}<span class="up__p">${money(p.p)}</span></small></div><button data-add="${p.id}" aria-label="Add ${p.n}">${ic('plus', 16)}</button></div>`; }).join('')}</div></div>`;
+  if (ups.length) html += `<div class="ups"><div class="ups__h"><b>${n ? 'Complete your setup' : 'Popular right now'}</b><small>${veh ? 'Fits your vehicle' : 'Customers also add'}</small></div><div class="ups__rail">${ups.map(id => { const p = byId(id); return `<div class="up"><span class="up__art">${pic(p)}</span><div><b>${p.n}</b><small>${p.w ? `<s>${money(p.w)}</s> ` : ''}<span class="up__p">${money(p.p)}</span></small></div><button data-add="${p.id}" aria-label="Add ${p.n}">${ic('plus', 16)}</button></div>`; }).join('')}</div></div>`;
   body.innerHTML = html;
   $('#cartSub').textContent = money(sub);
   $('#cartSave').textContent = save ? `You're saving ${money(save)} today` : '';
@@ -641,13 +632,13 @@ $('#checkout').addEventListener('click', () => toast('Demo: hands off to Shopify
 
 /* ================= DESIGN NOTES ================= */
 const NOTES = {
-  1: ['Hero = the #1 customer question', 'The brief says the top question is "Will this fit my vehicle?", so the first thing on the page answers it: year / make / model, plus a part # tab for people who already know what they want. The live vehicle preview makes the answer visual and shows rent + install right away.', 'Finder starts ÷ sessions, "show what fits" clicks, part # searches with zero results (catalogue gaps), and conversion rate of visitors who saved a vehicle vs. those who didn\'t.', 'Section "fitment-finder" + a Vehicle metaobject (years, make, model, body, roof type). Products list the vehicles they fit in a metafield, so staff edit fitment in one place. Can be backed by an app like EasySearch / Convermax if the catalogue grows.'],
+  1: ['Hero = the #1 customer question', 'The brief says the top question is "Will this fit my vehicle?", so the first thing on the page answers it: year / make / model, plus a part # tab for people who already know what they want. The preview uses real photos from the store of each accessory on a vehicle, with the product, price, rent and install price under it, so the visitor sees the real thing, not a drawing.', 'Finder starts ÷ sessions, "show what fits" clicks, part # searches with zero results (catalogue gaps), and conversion rate of visitors who saved a vehicle vs. those who didn\'t.', 'Section "fitment-finder" + a Vehicle metaobject (years, make, model, body, roof type). Products list the vehicles they fit in a metafield, so staff edit fitment in one place. Can be backed by an app like EasySearch / Convermax if the catalogue grows.'],
   2: ['Category tiles under the fold', 'Many visitors come to browse, not search. Big photo tiles with "from" prices let them pick a lane in one tap. Cargo boxes get the large tile because they are both a top seller and a top rental.', 'Tile click-through by category, and scroll depth past this section.', 'Section "collection-tiles" with blocks: image, collection, label, badge. Staff swap seasonal order (skis in winter, paddle in summer) in the theme editor.'],
   3: ['Buy / Rent / Install side by side', 'This is what makes AO different from Amazon. Showing all three ways up front answers "Can I rent it or have your team install it?" before the visitor has to ask, and sends each type of visitor to the right flow.', 'Clicks per path, rental reservations, install bookings started from the homepage.', 'Section "service-paths" with 3 blocks (title, bullets, button, highlight toggle).'],
-  4: ['Rack builder removes the most common confusion', 'Customers who want a cargo box often don\'t know they need towers, bars and a fit kit. The builder turns that into 3 taps and adds the whole system at once, which raises order value and cuts "what do I need?" phone calls and returns.', 'Builder completion rate, "add system" average order value vs. single-item orders, fewer fitment support tickets.', 'Custom section using roof-type metafields + a product "system" metaobject (base rack + fit kit + add-on). Staff update parts per roof type without code.'],
-  5: ['Best sellers that know your vehicle', 'Every card shows fit, stock in Burnaby, rental price and install price, so a mobile shopper can decide without opening five product pages. With a saved vehicle, items that fit move to the front and a "only show what fits" switch hides the rest.', 'Add-to-cart rate from cards, use of the fit-only toggle, product page bounce rate.', 'Standard featured-collection section extended with metafields: rental_price, install_price, stock_location, fitment list.'],
-  6: ['Comparison before choosing', 'Cargo boxes look similar but differ in length, capacity and opening side. A short comparison with a "what do you carry" selector points to the right size and reduces wrong-size returns. "Rent it first" removes risk for the unsure buyer.', 'Use of the size selector, add-to-cart from the table, returns for "wrong size".', 'Section "product-compare" reading spec metafields (capacity, length, max load) from up to 4 chosen products.'],
-  7: ['GullWing gets its own stage', 'Truck caps are the highest-value orders, so they get a dark, premium block with a truck picker that answers fit straight away, the 3 real cap styles, and a showroom CTA for people who want to see it first.', 'Truck picker use, "Build my cap" clicks, custom-quote form leads, cap revenue from homepage sessions.', 'Section "truck-cap-finder" using the same Vehicle metaobject (bed length field). Cap styles are blocks. Links into the existing /pages/truck-cap-finder configurator.'],
+  4: ['Rack builder removes the most common confusion', 'Customers who want a cargo box often don\'t know they need a rack, and that the rack depends on the roof type. The builder picks the right Yakima FX rack for their roof and turns the whole system into 3 taps and adds the whole system at once, which raises order value and cuts "what do I need?" phone calls and returns.', 'Builder completion rate, "add system" average order value vs. single-item orders, fewer fitment support tickets.', 'Custom section using roof-type metafields + a product "system" metaobject (base rack + fit kit + add-on). Staff update parts per roof type without code.'],
+  5: ['Best sellers that know your vehicle', 'Every card shows fit, stock in Burnaby, rental price, install price and the cheaper used or pre-order price where the store has one (these variants already exist on the live store), so a mobile shopper can decide without opening five product pages. With a saved vehicle, items that fit move to the front and a "only show what fits" switch hides the rest.', 'Add-to-cart rate from cards, use of the fit-only toggle, product page bounce rate.', 'Standard featured-collection section extended with metafields: rental_price, install_price, stock_location, fitment list.'],
+  6: ['Comparison before choosing', 'The three AO × Roahtrip boxes look similar but suit different cars and budgets. A short comparison with a "what do you carry" selector points to the right size and reduces wrong-size returns. "Rent it first" removes risk for the unsure buyer.', 'Use of the size selector, add-to-cart from the table, returns for "wrong size".', 'Section "product-compare" reading spec metafields (capacity, length, max load) from up to 4 chosen products.'],
+  7: ['GullWing gets its own stage', 'Truck caps are the highest-value orders and GullWing has its own store, so this block is the bridge between the two: a truck picker that shows the real cap and price for that truck, the 3 cap styles with real photos, and a link to the GullWing Caps store.', 'Truck picker use, clicks to the GullWing store, custom-quote form leads, cap revenue from homepage sessions.', 'Section "truck-cap-finder" using the same Vehicle metaobject (bed length field). Cap styles are blocks. Links into the existing /pages/truck-cap-finder configurator.'],
   8: ['Rentals with real dates and a price', 'A date picker with an instant total turns "maybe" into a reservation. Pre-filled to the coming weekend because most rentals are weekend trips. Rent-to-own is framed as the bridge to buying.', 'Rental searches, reservations, and rent-to-purchase conversions.', 'Section "rental-estimator" with item blocks (name, daily rate, product link). Booking hands off to FareHarbor (current tool) with dates prefilled.'],
   9: ['Install booking you can finish on your phone', 'Installation is a key reason people choose AO. Showing real next-available days and time slots (with scarcity) makes booking feel easy and urgent, and the saved vehicle means parts are prepped in advance.', 'Install bookings started/completed, install attach rate in cart.', 'Section "install-booking" — slots can come from a booking app (e.g. Sesami / BookThatApp) or a simple form to start. Services and prices are blocks.'],
   10: ['Social proof by job type', '1,300+ five-star reviews is a big asset. A filter by Installation / Rentals / Truck caps / Fitment help lets each visitor see proof for the thing they\'re worried about, with their kind of vehicle shown on each review.', 'Review filter use; conversion for sessions that see reviews.', 'Reviews app (Judge.me / Okendo) with a custom "vehicle" and "service" field, or Google reviews widget.'],
@@ -692,7 +683,7 @@ function motion() {
   tl.from('.hero__h .ln', { yPercent: 105, duration: 1, stagger: .09 })
     .from('.hero__sub, .finder, .hero .eyebrow', { y: 24, opacity: 0, duration: .8, stagger: .08 }, '-=.6')
     .from('.stage', { x: 40, opacity: 0, duration: 1 }, '-=.9')
-    .from('#vehLayer', { x: -120, opacity: 0, duration: 1.1, ease: 'power3.out' }, '-=.7')
+    .from('#stageMedia', { scale: 1.08, duration: 1.4, ease: 'power3.out' }, '-=.9')
     .add(() => renderStage(true), '-=.2')
     .from('.trust__item', { y: 16, opacity: 0, stagger: .06, duration: .6 }, '-=.6');
   gsap.to('.hero__bg img', { yPercent: 12, scale: 1.14, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
