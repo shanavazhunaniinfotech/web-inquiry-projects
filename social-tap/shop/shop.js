@@ -11,8 +11,8 @@
   const money = (n, keep) => '£' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, keep ? '.00' : '');
   const gbp = n => '£' + (Math.round(n * 100) / 100).toFixed(2);   // always 2dp (money tables)
 
-  /* ---------- demo clock: the prototype runs on Fri 18 Dec 2026, 2:05pm UK time ---------- */
-  const NOW = new Date(2026, 11, 18, 14, 5);
+  /* ---------- demo clock: the prototype runs on Fri 20 Mar 2026, 2:05pm UK time (same as the dashboards) ---------- */
+  const NOW = new Date(2026, 2, 20, 14, 5);
   const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const DAYS_L = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -23,9 +23,9 @@
   const addH = (d, h) => new Date(d.getTime() + h * 3600e3);
   const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const fromYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-  // UK clocks go forward on Sun 28 Mar 2027 (GMT → BST)
-  const ukZone = d => (d >= new Date(2027, 2, 28) && d < new Date(2027, 9, 31)) ? 'BST' : 'GMT';
-  // the same wall-clock UK time shown in New York (US clocks change on 14 Mar 2027, two weeks before the UK)
+  // UK clocks go forward on Sun 29 Mar 2026 and back on Sun 25 Oct 2026 (GMT ↔ BST)
+  const ukZone = d => (d >= new Date(2026, 2, 29) && d < new Date(2026, 9, 25)) ? 'BST' : 'GMT';
+  // the same wall-clock UK time shown in New York (US clocks changed on 8 Mar 2026, three weeks before the UK)
   const nyTime = (day, h, m) => {
     const ukOff = ukZone(day) === 'BST' ? 1 : 0;
     const utc = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), h - ukOff, m);
@@ -53,7 +53,7 @@
       opt: { label: 'Size', list: [['UK 4', 4], ['UK 5', 9], ['UK 6', 12], ['UK 7', 6], ['UK 8', 2], ['UK 9', 5], ['UK 10', 3], ['UK 11', 0]] } },
     jacket: { id: 'jacket', seller: 'spring', name: 'Harbour leather jacket', price: 150, ref: 'SE-HLJ-02', imgs: ['p12.jpg', 'post10.jpg'], pos: 'center 25%',
       desc: 'A relaxed biker jacket in buttery leather with a quilted lining. Black is in stock; Camel is a pre-order.',
-      opt: { label: 'Colour', list: [['Black', 5], ['Camel', -1]] }, pre: { opt: 'Camel', ships: '15 Jan 2027' } },
+      opt: { label: 'Colour', list: [['Black', 5], ['Camel', -1]] }, pre: { opt: 'Camel', ships: '17 Apr 2026' } },
     sample: { id: 'sample', seller: 'spring', name: 'Leather care sample', price: 0, ref: 'SE-SMP-01', imgs: ['feed5.jpg'], pos: 'center',
       desc: 'A free 30 ml leather balm so you can try it first. One per household, while stocks last.', sample: true, opt: null },
     serum: { id: 'serum', seller: 'halo', name: 'Halo repair serum, 30 ml', price: 18, ref: 'HH-SER-30', imgs: ['post8.jpg'], pos: 'center',
@@ -61,7 +61,7 @@
     beans: { id: 'beans', seller: 'grind', name: 'House blend coffee beans, 250g', price: 9.5, ref: 'GC-HB-250', imgs: ['post6.jpg'], pos: 'center',
       desc: 'Our chocolatey house blend, roasted in Manchester every Tuesday.', opt: { label: 'Grind', list: [['Whole bean', 40], ['Espresso', 18], ['Filter', 22]] } }
   };
-  const CODES = { MAYA10: { code: 'MAYA10', pct: 10, creator: 'maya', seller: 'spring', ends: '31 Jan 2027', status: 'Live' } };
+  const CODES = { MAYA10: { code: 'MAYA10', pct: 10, creator: 'maya', seller: 'spring', ends: '3 May 2026', status: 'Live' } };
   const SRC = 'Maya • MAYA10 • Spring Edit page • Instagram story';
 
   /* ---------- storage (orders, bookings, tickets…) ---------- */
@@ -194,7 +194,7 @@
     const sub = who && who.sub ? who.sub : seller ? seller.where : cr ? cr.handle : '';
     const bar = document.createElement('div');
     bar.className = 'sh-demo';
-    bar.innerHTML = `<span>Design demo · example data · today is <strong>Fri 18 Dec 2026</strong></span>${demo}`;
+    bar.innerHTML = `<span>Design demo · example data · today is <strong>Fri 20 Mar 2026</strong></span>${demo}`;
     const head = document.createElement('header');
     head.className = 'sh-head';
     head.innerHTML = `<div class="sh-wrap sh-head-in"><a class="sh-seller" href="${who && who.home ? who.home : '#'}">${mark}<span><b>${esc(title)}</b><small>${esc(sub)}</small></span></a>

@@ -1302,6 +1302,9 @@
       if (f.dataset.folder) { st.folder = f.dataset.folder; st.label = ''; } else { st.label = st.label === f.dataset.label ? '' : f.dataset.label; st.folder = 'inbox'; }
       $$('.adm-folders .f').forEach(x => x.classList.toggle('is-on', x.dataset.folder ? x.dataset.folder === st.folder && !st.label : x.dataset.label === st.label));
       apply();
+      // phones: the folder row scrolls sideways, so bring the chosen folder into view
+      const fc = $('.adm-folders'), on = $('.adm-folders .f.is-on');
+      if (fc && on && fc.scrollWidth > fc.clientWidth) fc.scrollLeft += on.getBoundingClientRect().left - fc.getBoundingClientRect().left - (fc.clientWidth - on.offsetWidth) / 2;
     });
     // ?folder=sent (e.g. from Sales → Support cases) opens on that folder
     if (Q.get('folder')) setTimeout(() => { const fb = $(`.adm-folders [data-folder="${Q.get('folder')}"]`); if (fb) fb.click(); }, 0);

@@ -21,7 +21,7 @@
   const parseItems = s => (s || '').split('|').filter(Boolean).map(x => { const [p, opt, q] = x.split('~'); return { p, opt: opt || '', q: Math.max(1, +q || 1) }; }).filter(l => PRODUCTS[l.p]);
   const itemsParam = items => items.map(l => [l.p, l.opt, l.q].join('~')).join('|');
   const lineName = l => PRODUCTS[l.p].name + (l.opt ? ' · ' + l.opt : '') + (l.q > 1 ? ' × ' + l.q : '');
-  const ETA = 'Wed 23 – Thu 24 Dec';
+  const ETA = 'Wed 25 – Thu 26 Mar';
 
   /* ---------- orders ---------- */
   const DEMO_ORDER = { id: 'ST-118', at: NOW.getTime(), items: [{ p: 'handbag', opt: 'Tan', q: 1 }], code: 'MAYA10', method: 'delivery', first: 'Sarah', name: 'Sarah Jones', email: 'sarah.jones@example.com', addr: '22 Albert Road, Manchester M20 4PL', card: 'Visa ending 4242', src: S.SRC };
@@ -83,7 +83,7 @@
           <li><i class="ph-fill ph-check-circle"></i>You pay when you order. Spring Edit accepts within 24 hours, or you get a full refund automatically.</li></ul></div>
         <div class="sh-card"><h2 class="sh-h2">Already ordered or booked?</h2><p class="sh-p">Track an order, ask for a return or change a booking. These links keep working after this offer ends.</p>
           <div class="sh-btns"><a class="btn btn--ghost btn--sm" href="../help/index.html"><i class="ph-bold ph-package"></i>Help with an order</a><a class="btn btn--ghost btn--sm" href="../manage-booking/index.html"><i class="ph-bold ph-calendar-check"></i>Manage my booking</a></div>
-          <p class="sh-small sh-muted" style="margin:14px 0 0">Page version 3 · approved by Spring Edit on 2 Dec 2026.</p></div>
+          <p class="sh-small sh-muted" style="margin:14px 0 0">Page version 3 · approved by Spring Edit on 4 Mar 2026.</p></div>
       </div></section></div>`;
     // story player (auto-advances; pause/play; reduced motion = no auto-advance)
     const imgs = $$('#story > img'), bars = $$('#story .sh-story-bars i'), cap = $('#story-cap'), btn = $('#story-btn');
@@ -141,7 +141,7 @@
       }
       const max = pre ? 2 : Math.min(stock, 5);
       if ($('#qty')) { $('#qty').textContent = qty; $('#qm').disabled = qty <= 1; $('#qp').disabled = qty >= max; }
-      $('#eta').innerHTML = `<i class="ph-duotone ph-calendar"></i><p>${pre ? `<b>Pre-order:</b> ships from ${p.pre.ships}. You pay now; ${esc(sel.name)} accepts within 24 hours.` : method === 'collect' ? `<b>Collect from Tue 22 Dec</b> at ${esc(sel.name)}, ${esc(sel.addr)}. Bring your order email.` : `<b>Estimated delivery ${ETA}</b> once ${esc(sel.name)} accepts your order.`}</p>`;
+      $('#eta').innerHTML = `<i class="ph-duotone ph-calendar"></i><p>${pre ? `<b>Pre-order:</b> ships from ${p.pre.ships}. You pay now; ${esc(sel.name)} accepts within 24 hours.` : method === 'collect' ? `<b>Collect from Tue 24 Mar</b> at ${esc(sel.name)}, ${esc(sel.addr)}. Bring your order email.` : `<b>Estimated delivery ${ETA}</b> once ${esc(sel.name)} accepts your order.`}</p>`;
       $('#buy').innerHTML = p.sample ? 'Request free sample <i class="ph-bold ph-arrow-right"></i>' : (pre ? 'Pre-order now' : 'Buy now') + ' <i class="ph-bold ph-arrow-right"></i>';
     }
     main().addEventListener('click', e => {
@@ -177,7 +177,7 @@
             <label class="sh-opt"><input type="radio" name="m" value="collect"><span class="sh-opt-ic"><i class="ph-duotone ph-storefront"></i></span><span><b>Collect in store</b><small>Free · ${esc(seller.name)}, Manchester</small></span></label>`}</div>
           <div id="addr"><div class="sh-row2">${field('Address', '<input class="sh-in" id="a-1" autocomplete="address-line1" data-req>', 'Enter your address')}${field('Town or city', '<input class="sh-in" id="a-2" autocomplete="address-level2" data-req>', 'Enter your town')}</div>
             ${field('Postcode', '<input class="sh-in" id="a-3" autocomplete="postal-code" data-req style="max-width:200px">', 'Enter your postcode')}</div>
-          <div id="collect" class="sh-note" hidden><i class="ph-duotone ph-storefront"></i><p><b>Collect from ${esc(seller.name)}, ${esc(seller.addr)}.</b> Ready from Tue 22 Dec, 10am–6pm. We'll email you when it's ready. No address needed.</p></div></section>
+          <div id="collect" class="sh-note" hidden><i class="ph-duotone ph-storefront"></i><p><b>Collect from ${esc(seller.name)}, ${esc(seller.addr)}.</b> Ready from Tue 24 Mar, 10am–6pm. We'll email you when it's ready. No address needed.</p></div></section>
         <section class="sh-card" id="s-pay"${free ? ' hidden' : ''}><h2 class="sh-h2">3. Payment</h2>
           <div class="sh-opts sh-opts--3" style="margin-bottom:12px"><label class="sh-opt is-on"><input type="radio" name="pm" value="card" checked><span><b>Card</b><small>Visa, Mastercard, Amex</small></span></label><label class="sh-opt"><input type="radio" name="pm" value="apple"><span><b>Apple Pay</b><small>On supported devices</small></span></label><label class="sh-opt"><input type="radio" name="pm" value="google"><span><b>Google Pay</b><small>On supported devices</small></span></label></div>
           <div class="sh-note"><i class="ph-duotone ph-credit-card"></i><p><b>Demo card ending 4242.</b> This is a design demo, so no card details are needed and nothing is charged.</p></div></section>
@@ -248,12 +248,12 @@
         paid: ['clock-countdown', 'amber', `Paid. Waiting for ${sel.name} to accept.`, `${sel.name} must accept by <b>${dt(deadline)}</b>. If they decline or don't respond, we'll automatically request a full refund of ${total}.`],
         accepted: ['check-circle', 'green', 'Accepted. Your order is being prepared.', `${sel.name} accepted your order on ${dt(addH(placed, 2.1))}. Estimated delivery ${ETA}.`],
         dispatched: ['truck', 'green', 'Dispatched. It\'s on its way.', 'Royal Mail Tracked 48 · RM 4821 9930 6GB. Estimated delivery ' + ETA + '.'],
-        delivered: ['package', 'green', 'Delivered.', 'Delivered on Wed 23 Dec at 11:42am. Not right? You can ask for a return until Fri 22 Jan 2027.'],
-        overdue: ['warning-circle', 'amber', 'Accepted, but not dispatched on time.', `${sel.name} should have dispatched by Tue 22 Dec. We've asked them to dispatch or explain within 24 hours. You can cancel for a full refund now.`],
+        delivered: ['package', 'green', 'Delivered.', 'Delivered on Wed 25 Mar at 11:42am. Not right? You can ask for a return until Fri 24 Apr 2026.'],
+        overdue: ['warning-circle', 'amber', 'Accepted, but not dispatched on time.', `${sel.name} should have dispatched by Tue 24 Mar. We've asked them to dispatch or explain within 24 hours. You can cancel for a full refund now.`],
         declined: ['x-circle', 'red', `${sel.name} declined your order.`, `They couldn't fulfil it. We've requested a full refund of ${total} to your card.`],
         timeout: ['x-circle', 'red', `${sel.name} didn't accept in time.`, `The deadline was ${dt(deadline)}. We've requested a full refund of ${total} to your card.`],
-        refunded: ['check-circle', 'green', 'Refund complete.', `Your bank confirmed the refund of ${total} on Wed 23 Dec.`],
-        refundfail: ['warning-circle', 'amber', 'Your refund is taking longer than usual.', 'Your bank hasn\'t confirmed it yet. Our finance team is checking it with the payment provider and will email you by Wed 30 Dec. You don\'t need to do anything.']
+        refunded: ['check-circle', 'green', 'Refund complete.', `Your bank confirmed the refund of ${total} on Wed 25 Mar.`],
+        refundfail: ['warning-circle', 'amber', 'Your refund is taking longer than usual.', 'Your bank hasn\'t confirmed it yet. Our finance team is checking it with the payment provider and will email you by Wed 1 Apr. You don\'t need to do anything.']
       }[st];
       if (F) Object.assign(head, {
         paid: ['clock-countdown', 'amber', `Requested. Waiting for ${sel.name} to confirm.`, `${sel.name} will confirm by <b>${dt(deadline)}</b>. It's free, so there's nothing to pay. If they can't send it, we'll email you.`],
@@ -263,20 +263,20 @@
       }[st] || head);
       const steps = F ? [
         ['done', 'Free sample requested', dt(placed), mail('sample-requested')],
-        st === 'paid' ? ['now', `Waiting for ${sel.name} to confirm`, 'By ' + dt(deadline)] : st === 'declined' ? ['bad', sel.name + ' can\'t send it', 'Sat 19 Dec, 9:30am · out of samples'] : st === 'timeout' ? ['bad', 'No response by the deadline', dt(deadline)] : ['done', 'Confirmed by ' + sel.name, dt(addH(placed, 2.1))],
-        st === 'declined' || st === 'timeout' ? ['done', 'Request closed', 'Nothing was charged'] : st === 'dispatched' || st === 'delivered' ? ['done', 'Dispatched', 'Mon 21 Dec, 4:30pm · RM 4821 9930 6GB', mail('order-dispatched')] : [st === 'accepted' ? 'now' : '', 'Dispatched', 'You\'ll get tracking by email'],
-        st === 'declined' || st === 'timeout' ? null : st === 'delivered' ? ['done', 'Delivered', 'Wed 23 Dec, 11:42am'] : ['', 'Delivered', 'Estimated ' + ETA]
+        st === 'paid' ? ['now', `Waiting for ${sel.name} to confirm`, 'By ' + dt(deadline)] : st === 'declined' ? ['bad', sel.name + ' can\'t send it', 'Sat 21 Mar, 9:30am · out of samples'] : st === 'timeout' ? ['bad', 'No response by the deadline', dt(deadline)] : ['done', 'Confirmed by ' + sel.name, dt(addH(placed, 2.1))],
+        st === 'declined' || st === 'timeout' ? ['done', 'Request closed', 'Nothing was charged'] : st === 'dispatched' || st === 'delivered' ? ['done', 'Dispatched', 'Mon 23 Mar, 4:30pm · RM 4821 9930 6GB', mail('order-dispatched')] : [st === 'accepted' ? 'now' : '', 'Dispatched', 'You\'ll get tracking by email'],
+        st === 'declined' || st === 'timeout' ? null : st === 'delivered' ? ['done', 'Delivered', 'Wed 25 Mar, 11:42am'] : ['', 'Delivered', 'Estimated ' + ETA]
       ].filter(Boolean) : refund ? [
         ['done', 'Paid ' + total, dt(placed), mail('order-paid')],
-        st === 'declined' ? ['bad', sel.name + ' declined', 'Sat 19 Dec, 9:30am · reason: item no longer available'] : ['bad', 'No response by the deadline', dt(deadline)],
-        st === 'timeout' ? ['done', sel.name + ' tried to accept late', 'Sat 19 Dec, 2:07pm · not accepted: the refund had already started, so it stands'] : null,
-        ['done', 'Full refund requested', (st === 'declined' ? 'Sat 19 Dec, 9:30am' : dt(deadline)) + ' · reference RF-' + o.id.slice(3) + '-01', mail('order-declined')],
-        st === 'refunded' ? ['done', 'Refund complete', 'Wed 23 Dec, 10:15am · confirmed by your bank', mail('refund-complete')] : st === 'refundfail' ? ['bad', 'Refund delayed: passed to our finance team', 'Tue 29 Dec · we\'ll update you by Wed 30 Dec'] : ['now', 'Waiting for your bank to confirm', 'Usually 5–10 working days']
+        st === 'declined' ? ['bad', sel.name + ' declined', 'Sat 21 Mar, 9:30am · reason: item no longer available'] : ['bad', 'No response by the deadline', dt(deadline)],
+        st === 'timeout' ? ['done', sel.name + ' tried to accept late', 'Sat 21 Mar, 2:07pm · not accepted: the refund had already started, so it stands'] : null,
+        ['done', 'Full refund requested', (st === 'declined' ? 'Sat 21 Mar, 9:30am' : dt(deadline)) + ' · reference RF-' + o.id.slice(3) + '-01', mail('order-declined')],
+        st === 'refunded' ? ['done', 'Refund complete', 'Wed 25 Mar, 10:15am · confirmed by your bank', mail('refund-complete')] : st === 'refundfail' ? ['bad', 'Refund delayed: passed to our finance team', 'Tue 31 Mar · we\'ll update you by Wed 1 Apr'] : ['now', 'Waiting for your bank to confirm', 'Usually 5–10 working days']
       ].filter(Boolean) : [
         ['done', 'Paid ' + total, dt(placed), mail('order-paid')],
         st === 'paid' ? ['now', `Waiting for ${sel.name} to accept`, 'By ' + dt(deadline)] : ['done', 'Accepted by ' + sel.name, dt(addH(placed, 2.1)), mail('order-accepted')],
-        st === 'dispatched' || st === 'delivered' ? ['done', 'Dispatched', 'Mon 21 Dec, 4:30pm · RM 4821 9930 6GB', mail('order-dispatched')] : st === 'overdue' ? ['bad', 'Not dispatched on time', 'Was due by Tue 22 Dec · we\'ve chased ' + sel.name] : [st === 'accepted' ? 'now' : '', 'Dispatched', 'You\'ll get tracking by email'],
-        st === 'delivered' ? ['done', 'Delivered', 'Wed 23 Dec, 11:42am'] : ['', o.method === 'collect' ? 'Collected' : 'Delivered', o.method === 'collect' ? 'From Tue 22 Dec' : 'Estimated ' + ETA]
+        st === 'dispatched' || st === 'delivered' ? ['done', 'Dispatched', 'Mon 23 Mar, 4:30pm · RM 4821 9930 6GB', mail('order-dispatched')] : st === 'overdue' ? ['bad', 'Not dispatched on time', 'Was due by Tue 24 Mar · we\'ve chased ' + sel.name] : [st === 'accepted' ? 'now' : '', 'Dispatched', 'You\'ll get tracking by email'],
+        st === 'delivered' ? ['done', 'Delivered', 'Wed 25 Mar, 11:42am'] : ['', o.method === 'collect' ? 'Collected' : 'Delivered', o.method === 'collect' ? 'From Tue 24 Mar' : 'Estimated ' + ETA]
       ];
       const ic = { done: 'check', now: 'dot-outline', bad: 'x', '': 'circle' };
       main().innerHTML = `<div class="sh-wrap">${qs.get('new') ? `<div class="sh-note sh-note--green"><i class="ph-duotone ph-check-circle"></i><p><b>Thanks, ${esc(o.first)}. ${F ? `Your free sample request ${o.id} is in.` : `Your order ${o.id} is paid.`}</b> We've emailed ${esc(o.email)}.</p></div>` : ''}
@@ -325,7 +325,7 @@
     S.shell({ who: { creator: cid, title: 'My picks', sub: 'Local favourites in Manchester', home: '#' } });
     // collections the creator curates in their dashboard (shared demo storage); otherwise the starting set
     let mine = null; try { mine = ((JSON.parse(localStorage.getItem('st-sx')) || {}).cr || {}).picksBy; mine = mine && mine[cid]; } catch (e) { mine = null; }
-    const DEF = [['cosy', 'Cosy winter mornings', ['beans', 'latte', 'grind-gift']], ['treat', 'Treat yourself', ['handbag', 'halo-cut', 'halo-gift']]];
+    const DEF = [['cosy', 'Slow weekend mornings', ['beans', 'latte', 'grind-gift']], ['treat', 'Treat yourself', ['handbag', 'halo-cut', 'halo-gift']]];
     const COLS = (mine ? mine.map(m => [m.id, m.name, m.items]) : DEF).filter(col => col[2].length).map(col => [col[0], col[1], col[2].filter(k => PICK_LIB[k]).map(k => Object.assign({}, PICK_LIB[k], PICK_LIB[k].href ? { href: PICK_LIB[k].href.replace('{c}', cid) } : {}))]);
     let basket = store.get('picks-basket', []);
     main().innerHTML = `<div class="sh-wrap">
@@ -388,13 +388,13 @@
       const o = getOrder(id) || Object.assign({}, DEMO_ORDER, { id });
       const pr = price(o.items, o.code, o.method), sel = SELLERS[pr.seller];
       $('#find').hidden = true; $('#verify').hidden = true;
-      $('#found').innerHTML = `<div class="sh-card"><div class="sh-section-head"><h2 class="sh-h2">Order ${o.id}</h2><span class="sh-chip sh-chip--green">Delivered Wed 23 Dec</span></div>
+      $('#found').innerHTML = `<div class="sh-card"><div class="sh-section-head"><h2 class="sh-h2">Order ${o.id}</h2><span class="sh-chip sh-chip--green">Delivered Wed 25 Mar</span></div>
         <div class="sh-item"><img src="${img(PRODUCTS[o.items[0].p])}" alt=""><div><b>${esc(lineName(o.items[0]))}</b><small>Sold by ${esc(sel.legal)} · paid ${gbp(pr.total)}</small></div></div>
         <div class="sh-opts sh-opts--2">
           <a class="sh-opt" href="../order/index.html?id=${o.id}&st=delivered"><span class="sh-opt-ic"><i class="ph-duotone ph-map-pin-line"></i></span><span><b>Track this order</b><small>See every step and email</small></span></a>
           <button class="sh-opt" data-chat="About my order ${o.id}"><span class="sh-opt-ic"><i class="ph-duotone ph-chat-circle-dots"></i></span><span><b>Message ${esc(sel.name)}</b><small>Usually replies within a few hours</small></span></button>
           <button class="sh-opt" id="do-problem"><span class="sh-opt-ic"><i class="ph-duotone ph-warning"></i></span><span><b>Report a problem</b><small>Damaged, missing or wrong item</small></span></button>
-          <button class="sh-opt" id="do-return"><span class="sh-opt-ic"><i class="ph-duotone ph-arrow-u-up-left"></i></span><span><b>Request a return</b><small>Free returns until Fri 22 Jan 2027</small></span></button></div></div>`;
+          <button class="sh-opt" id="do-return"><span class="sh-opt-ic"><i class="ph-duotone ph-arrow-u-up-left"></i></span><span><b>Request a return</b><small>Free returns until Fri 24 Apr 2026</small></span></button></div></div>`;
       $('#do-problem').addEventListener('click', () => problem(o, sel));
       $('#do-return').addEventListener('click', () => ret(o, sel, pr));
       if (act === 'problem') problem(o, sel); else if (act === 'return') ret(o, sel, pr);
@@ -414,7 +414,7 @@
         } });
     }
     function ret(o, sel, pr) {
-      modal({ title: 'Request a return', sub: 'Order ' + o.id + ' · free returns until Fri 22 Jan 2027', body: `<div class="sh-item"><img src="${img(PRODUCTS[o.items[0].p])}" alt=""><div><b>${esc(lineName(o.items[0]))}</b><small>Refund ${gbp(pr.total)} to ${esc(o.card)}</small></div></div>
+      modal({ title: 'Request a return', sub: 'Order ' + o.id + ' · free returns until Fri 24 Apr 2026', body: `<div class="sh-item"><img src="${img(PRODUCTS[o.items[0].p])}" alt=""><div><b>${esc(lineName(o.items[0]))}</b><small>Refund ${gbp(pr.total)} to ${esc(o.card)}</small></div></div>
         ${field('Why are you returning it?', '<select class="sh-in" id="r-why" data-req><option value="">Choose a reason</option><option>Doesn\'t fit</option><option>Not as described</option><option>Changed my mind</option><option>Faulty</option></select>', 'Choose a reason')}
         <div class="sh-field"><span>How will you send it back?</span><div class="sh-opts sh-opts--2 sh-opts--stack"><label class="sh-opt is-on"><input type="radio" name="rm" checked><span><b>Post Office drop-off</b><small>Free · QR label, no printer needed</small></span></label><label class="sh-opt"><input type="radio" name="rm"><span><b>Return in store</b><small>Free · ${esc(sel.addr)}</small></span></label></div></div>`,
         foot: '<button class="btn btn--ghost btn--sm" data-x>Cancel</button><button class="btn btn--pink btn--sm" id="r-go">Request return</button>',

@@ -21,7 +21,7 @@
      ====================================================================== */
   S.pages['events'] = function () {
     S.shell({ who: { seller: 'grind', home: '#' } });
-    const SES = [['2027-01-09', 10, 0, 12, 7], ['2027-01-16', 10, 0, 12, 11], ['2027-01-23', 10, 0, 12, 12], ['2027-01-28', 18, 30, 10, 2]];
+    const SES = [['2026-04-11', 10, 0, 12, 7], ['2026-04-18', 10, 0, 12, 11], ['2026-04-25', 10, 0, 12, 12], ['2026-04-30', 18, 30, 10, 2]];
     const TIERS = [['std', 'Standard ticket', 35, 1, '2-hour class, coffee and pastries'], ['duo', 'Bring a friend (2 people)', 60, 2, 'Two places, save £10'], ['kit', 'Class + barista kit', 55, 1, 'Take home a milk jug and latte art pen']];
     let s = 0, q = { std: 1, duo: 0, kit: 0 };
     const left = i => SES[i][3] - SES[i][4], places = () => TIERS.reduce((a, t) => a + q[t[0]] * t[3], 0), total = () => TIERS.reduce((a, t) => a + q[t[0]] * t[2], 0);
@@ -56,12 +56,12 @@
       if (e.target.closest('#wl-go')) {
         if (!S.check($('#side'))) return;
         const d = fromYmd(SES[s][0]);
-        S.emailData = () => ({ to: $('#wl-name') ? $('#wl-name').value : 'You', seller: 'Grind & Co.', what: 'Latte art masterclass, ' + dLong(d), until: 'Mon 21 Dec, 4:05pm', link: '#' });
+        S.emailData = () => ({ to: $('#wl-name') ? $('#wl-name').value : 'You', seller: 'Grind & Co.', what: 'Latte art masterclass, ' + dLong(d), until: 'Mon 23 Mar, 4:05pm', link: '#' });
         $('#wl-out').innerHTML = `<div class="sh-note sh-note--green"><i class="ph-duotone ph-check-circle"></i><p><b>You're on the list, number 3.</b> We'll email you if a place frees up.</p></div><button type="button" class="sh-link" id="wl-demo"><i class="ph-bold ph-magic-wand"></i>Demo: a place frees up</button>`;
         $('#wl-go').disabled = true;
       }
       if (e.target.closest('#wl-demo')) {
-        $('#wl-out').innerHTML = `<div class="sh-note sh-note--pink"><i class="ph-duotone ph-bell-ringing"></i><div><p><b>A place is free and it's held for you until Mon 21 Dec, 4:05pm.</b> After that it goes to the next person.</p><p>${emailLink('waitlist-offer')}</p><button class="btn btn--pink btn--sm" id="wl-claim" style="margin-top:8px">Claim and pay £35</button></div></div>`;
+        $('#wl-out').innerHTML = `<div class="sh-note sh-note--pink"><i class="ph-duotone ph-bell-ringing"></i><div><p><b>A place is free and it's held for you until Mon 23 Mar, 4:05pm.</b> After that it goes to the next person.</p><p>${emailLink('waitlist-offer')}</p><button class="btn btn--pink btn--sm" id="wl-claim" style="margin-top:8px">Claim and pay £35</button></div></div>`;
       }
       if (e.target.closest('#wl-claim')) { SES[s][4]--; q = { std: 1, duo: 0, kit: 0 }; paint(); $('#ev-name').value = $('#wl-name') ? '' : ''; toast('Place held for you. Add your details to pay.'); $('#who-card').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     });
@@ -74,14 +74,14 @@
   S.pages['table'] = function () {
     S.shell({ who: { seller: 'grind', home: '../events/index.html' } });
     let size = 2, day = null, time = null, seat = 'inside';
-    const days = [...Array(10)].map((_, i) => new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + i));
-    const closed = d => ['2026-12-25', '2026-12-26'].includes(ymd(d));
+    const days = [...Array(20)].map((_, i) => new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + i));   // 4 full rows, past Easter Sunday
+    const closed = d => ['2026-04-05'].includes(ymd(d));   // Easter Sunday
     const tablesLeft = (d, h, m) => { let x = 0; for (const c of ymd(d) + h + m + seat) x = (x * 33 + c.charCodeAt(0)) >>> 0; return x % 5; };
     const dep = () => size >= 6 ? size * 5 : 0;
-    main().innerHTML = `<div class="sh-wrap"><h1 class="sh-h1">Book a table at <em>Grind &amp; Co.</em></h1><p class="sh-p sh-muted">8 Tib Street, Manchester · open 8am–5pm, closed 25–26 Dec</p>
+    main().innerHTML = `<div class="sh-wrap"><h1 class="sh-h1">Book a table at <em>Grind &amp; Co.</em></h1><p class="sh-p sh-muted">8 Tib Street, Manchester · open 8am–5pm, closed Easter Sunday 5 Apr</p>
       <div class="sh-main-side"><div>
         <section class="sh-card"><h2 class="sh-h2">1. How many people?</h2><div class="sh-swatch" id="size">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button class="sh-sw" data-size="${n}">${n}</button>`).join('')}</div><p class="sh-small sh-muted" style="margin:10px 0 0">More than 8? <button type="button" class="sh-link" data-chat="I'd like to book a table for a large group at Grind & Co.">Message us</button> and we'll arrange it.</p></section>
-        <section class="sh-card"><h2 class="sh-h2">2. Where would you like to sit?</h2><div class="sh-opts sh-opts--3">${[['inside', 'Inside', 'Sofas and tables'], ['window', 'Window bar', 'Up to 2 people'], ['terrace', 'Terrace', 'Closed until March']].map(x => `<label class="sh-opt${x[0] === 'terrace' ? ' is-off' : ''}"><input type="radio" name="seat" value="${x[0]}"${x[0] === 'terrace' ? ' disabled' : ''}><span><b>${x[1]}</b><small>${x[2]}</small></span></label>`).join('')}</div></section>
+        <section class="sh-card"><h2 class="sh-h2">2. Where would you like to sit?</h2><div class="sh-opts sh-opts--3">${[['inside', 'Inside', 'Sofas and tables'], ['window', 'Window bar', 'Up to 2 people'], ['terrace', 'Terrace', 'Closed until May']].map(x => `<label class="sh-opt${x[0] === 'terrace' ? ' is-off' : ''}"><input type="radio" name="seat" value="${x[0]}"${x[0] === 'terrace' ? ' disabled' : ''}><span><b>${x[1]}</b><small>${x[2]}</small></span></label>`).join('')}</div></section>
         <section class="sh-card"><h2 class="sh-h2">3. When?</h2><div class="sh-days-track" id="tdays" style="grid-template-columns:repeat(5,minmax(0,1fr))"></div><div id="ttimes" style="margin-top:14px"></div></section>
         <section class="sh-card" id="tw"><h2 class="sh-h2">4. Your details</h2>${contact('tb')}${fill('tb')}<div id="tdep"></div></section></div>
       <aside class="sh-side-sticky"><div class="sh-card" id="tside"></div></aside></div></div>`;
@@ -122,14 +122,14 @@
       ${tabs([['quote', 'Request a quote'], ['comp', 'Enter a competition'], ['survey', 'Quick survey']], tab)}
       <section data-pane="quote"${tab === 'quote' ? '' : ' hidden'}><div class="sh-card" id="q">
         <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="sh-mark" style="background:#E31276">H</span><div><h2 class="sh-h2" style="margin:0">Bridal hair quote · Halo Hair Studio</h2><small class="sh-muted">Halo replies within 2 working days</small></div></div>
-        ${contact('q')}<div class="sh-row2">${field('Wedding date', '<input class="sh-in" id="q-date" type="date" min="2027-01-01" data-req>', 'Choose the date')}${field('How many people need styling?', '<select class="sh-in" id="q-n" data-req><option value="">Choose</option><option>1 (just me)</option><option>2–3</option><option>4–6</option><option>7 or more</option></select>', 'Choose a number')}</div>
+        ${contact('q')}<div class="sh-row2">${field('Wedding date', '<input class="sh-in" id="q-date" type="date" min="2026-04-03" data-req>', 'Choose the date')}${field('How many people need styling?', '<select class="sh-in" id="q-n" data-req><option value="">Choose</option><option>1 (just me)</option><option>2–3</option><option>4–6</option><option>7 or more</option></select>', 'Choose a number')}</div>
         <div class="sh-row2">${field('Where?', '<select class="sh-in" id="q-where" data-req><option value="">Choose</option><option>At the salon</option><option>At my venue (Greater Manchester)</option></select>', 'Choose where')}${field('Budget', '<select class="sh-in" id="q-b"><option>Not sure yet</option><option>Under £150</option><option>£150–£300</option><option>£300+</option></select>')}</div>
         ${field('Anything else?', '<textarea class="sh-in" id="q-msg" placeholder="Style ideas, timings, trial needed?"></textarea>', '', 'optional')}${perms('q')}${fill('q')}
         <div class="sh-note"><i class="ph-duotone ph-info"></i><p>Halo reviews every request. They'll accept it and send a quote, or explain why they can't help (for example, the date is fully booked).</p></div>
         <button class="btn btn--pink btn--md" data-send="q">Send request</button><span class="sh-err" data-dup="q">You've already sent a request with this email. Halo will reply to that one.</span></div></section>
       <section data-pane="comp"${tab === 'comp' ? '' : ' hidden'}><div class="sh-card" id="c">
         <div style="border-radius:16px;overflow:hidden;aspect-ratio:16/6;margin-bottom:14px"><img src="${IMG}post10.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div>
-        <h2 class="sh-h2">Win the Spring Edit wardrobe, worth £330</h2><p class="sh-p">The Willow handbag, Cloud runner trainers and Harbour jacket. Closes <b>Sun 31 Jan 2027 at 11:59pm UK time</b>. Winner picked at random on 3 Feb.</p>
+        <h2 class="sh-h2">Win the Spring Edit wardrobe, worth £330</h2><p class="sh-p">The Willow handbag, Cloud runner trainers and Harbour jacket. Closes <b>Sun 3 May 2026 at 11:59pm UK time</b>. Winner picked at random on 6 May.</p>
         <ul class="sh-list sh-small" style="margin-bottom:14px"><li><i class="ph-fill ph-check-circle"></i>UK residents aged 18 or over.</li><li><i class="ph-fill ph-check-circle"></i>One entry per person. Free to enter, no purchase needed.</li><li><i class="ph-fill ph-check-circle"></i>Promoted by Spring Edit Ltd. <button type="button" class="sh-link" id="c-tc">Full terms</button></li></ul>
         ${contact('c')}${field('Which piece would you wear first?', '<select class="sh-in" id="c-a" data-req><option value="">Choose one</option><option>Willow leather handbag</option><option>Cloud runner trainers</option><option>Harbour leather jacket</option></select>', 'Choose an answer')}
         <label class="sh-check"><input type="checkbox" id="c-18" data-req><span>I'm 18 or over and live in the UK.<span class="sh-err">You must be 18+ and in the UK to enter.</span></span></label>${perms('c')}${fill('c', 'Sarah Jones', 'sarah.jones@example.com')}
@@ -144,7 +144,7 @@
     let nps = null;
     main().addEventListener('click', e => {
       const n = e.target.closest('[data-nps]'); if (n) { nps = +n.dataset.nps; $$('[data-nps]').forEach(b => b.classList.toggle('is-on', b === n)); $('#v-2e').classList.remove('is-on'); }
-      if (e.target.closest('#c-tc')) modal({ title: 'Competition terms', sub: 'Spring Edit Ltd', body: '<ul class="sh-list sh-small"><li><i class="ph-fill ph-check-circle"></i>Open to UK residents aged 18+, except Spring Edit and Social Tap staff.</li><li><i class="ph-fill ph-check-circle"></i>Closes 31 Jan 2027, 11:59pm UK time. Late entries don\'t count.</li><li><i class="ph-fill ph-check-circle"></i>One entry per person; extra entries with the same email are ignored.</li><li><i class="ph-fill ph-check-circle"></i>One winner, picked at random on 3 Feb 2027 and emailed within 7 days.</li><li><i class="ph-fill ph-check-circle"></i>Prize as described, no cash alternative.</li></ul>', foot: '<button class="btn btn--pink btn--sm" data-x>Close</button>' });
+      if (e.target.closest('#c-tc')) modal({ title: 'Competition terms', sub: 'Spring Edit Ltd', body: '<ul class="sh-list sh-small"><li><i class="ph-fill ph-check-circle"></i>Open to UK residents aged 18+, except Spring Edit and Social Tap staff.</li><li><i class="ph-fill ph-check-circle"></i>Closes 3 May 2026, 11:59pm UK time. Late entries don\'t count.</li><li><i class="ph-fill ph-check-circle"></i>One entry per person; extra entries with the same email are ignored.</li><li><i class="ph-fill ph-check-circle"></i>One winner, picked at random on 6 May 2026 and emailed within 7 days.</li><li><i class="ph-fill ph-check-circle"></i>Prize as described, no cash alternative.</li></ul>', foot: '<button class="btn btn--pink btn--sm" data-x>Close</button>' });
       const sb = e.target.closest('[data-send]'); if (!sb) return;
       const id = sb.dataset.send, box = $('#' + id), dup = $(`[data-dup="${id}"]`); dup.classList.remove('is-on');
       let ok = S.check(box);
@@ -155,8 +155,8 @@
       seen[id + email] = 1; store.set('entries', seen);
       const ref = { q: 'HH-Q', c: 'SE-C', v: 'GC-S' }[id] + S.nextId('entry', 840);
       box.innerHTML = id === 'q' ? done('paper-plane-tilt', 'Request sent to Halo', `Reference ${ref}. Halo will reply by email within 2 working days, with a quote or a reason if they can't help.`)
-        : id === 'c' ? done('confetti', 'You\'re entered!', `Reference ${ref}. Good luck: the winner is picked on 3 Feb 2027 and we'll email you if it's you.`)
-        : done('gift', 'Thanks for your answers', 'Here\'s £2 off your next coffee. Show this at the till.', `<div class="sh-qr" style="margin:0 auto 10px">${qr(ref)}</div><p class="sh-small sh-muted">${ref} · valid until 31 Jan 2027</p>`);
+        : id === 'c' ? done('confetti', 'You\'re entered!', `Reference ${ref}. Good luck: the winner is picked on 6 May 2026 and we'll email you if it's you.`)
+        : done('gift', 'Thanks for your answers', 'Here\'s £2 off your next coffee. Show this at the till.', `<div class="sh-qr" style="margin:0 auto 10px">${qr(ref)}</div><p class="sh-small sh-muted">${ref} · valid until 3 May 2026</p>`);
     });
   };
 
@@ -170,13 +170,13 @@
       ${tabs([['claim', 'Claim a voucher'], ['gift', 'Buy a gift card'], ['download', 'Digital download'], ['member', 'Membership trial']], tab)}
       <section data-pane="claim"${tab === 'claim' ? '' : ' hidden'}><div class="sh-card" id="cl">
         <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="sh-mark" style="background:#2A2A34">G&amp;</span><div><h2 class="sh-h2" style="margin:0">£5 off your first visit to Grind &amp; Co.</h2><small class="sh-muted">Free to claim · 8 Tib Street, Manchester</small></div></div>
-        <ul class="sh-list sh-small" style="margin-bottom:14px"><li><i class="ph-fill ph-check-circle"></i>Spend £10 or more. One voucher per person, first visit only.</li><li><i class="ph-fill ph-check-circle"></i>Use by Sun 31 Jan 2027. Show the code at the till.</li><li><i class="ph-fill ph-check-circle"></i>It counts once, when you use it in store.</li></ul>
+        <ul class="sh-list sh-small" style="margin-bottom:14px"><li><i class="ph-fill ph-check-circle"></i>Spend £10 or more. One voucher per person, first visit only.</li><li><i class="ph-fill ph-check-circle"></i>Use by Sun 3 May 2026. Show the code at the till.</li><li><i class="ph-fill ph-check-circle"></i>It counts once, when you use it in store.</li></ul>
         ${contact('cl')}${fill('cl')}<button class="btn btn--pink btn--md" id="cl-go">Claim my voucher</button><span class="sh-err" id="cl-dup">You've already claimed this voucher. We've emailed it to you again.</span></div></section>
       <section data-pane="gift"${tab === 'gift' ? '' : ' hidden'}><div class="sh-card" id="gf">
         <h2 class="sh-h2">${gs === 'grind' ? 'Grind &amp; Co.' : 'Halo Hair Studio'} gift card</h2><p class="sh-p sh-small sh-muted">Sent by email on the date you choose. Valid for 12 months; can be used across more than one visit.</p>
         <div class="sh-field"><span>Amount</span><div class="sh-opts sh-opts--4" id="gf-amt">${(gs === 'grind' ? [10, 25, 50, 75] : [25, 50, 75, 100]).map((a, i) => `<label class="sh-opt${i === 1 ? ' is-on' : ''}"><input type="radio" name="amt" value="${a}"${i === 1 ? ' checked' : ''}><span><b>£${a}</b></span></label>`).join('')}</div></div>
-        ${contact('gf', 'Their')}<div class="sh-row2">${field('Send it on', '<input class="sh-in" id="gf-on" type="date" min="2026-12-18" value="2026-12-25" data-req>', 'Choose a date')}${field('From', '<input class="sh-in" id="gf-from" data-req>', 'Add your name')}</div>
-        ${field('Message', '<textarea class="sh-in" id="gf-msg" maxlength="200" placeholder="Happy Christmas!"></textarea>', '', 'optional, up to 200 characters')}${fill('gf', 'Lily Khan', 'lily.khan@example.com')}${demoCard}
+        ${contact('gf', 'Their')}<div class="sh-row2">${field('Send it on', '<input class="sh-in" id="gf-on" type="date" min="2026-03-20" value="2026-04-05" data-req>', 'Choose a date')}${field('From', '<input class="sh-in" id="gf-from" data-req>', 'Add your name')}</div>
+        ${field('Message', '<textarea class="sh-in" id="gf-msg" maxlength="200" placeholder="Happy Easter!"></textarea>', '', 'optional, up to 200 characters')}${fill('gf', 'Lily Khan', 'lily.khan@example.com')}${demoCard}
         <button class="btn btn--pink btn--md" id="gf-go">Pay £${gs === 'grind' ? 25 : 50}</button></div></section>
       <section data-pane="download"${tab === 'download' ? '' : ' hidden'}><div class="sh-card" id="dl">
         <div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:12px"><img src="${IMG}post10.jpg" alt="" style="width:120px;height:120px;border-radius:16px;object-fit:cover"><div><span class="sh-chip sh-chip--grey">PDF · 24 pages · no delivery needed</span><h2 class="sh-h2" style="margin-top:8px">Spring styling guide</h2><div class="sh-price"><b>£5</b></div><small class="sh-muted">Sold by Spring Edit Ltd</small></div></div>
@@ -184,7 +184,7 @@
         ${contact('dl')}${fill('dl', 'Sarah Jones', 'sarah.jones@example.com')}${demoCard}<button class="btn btn--pink btn--md" id="dl-go">Pay £5 and download</button></div></section>
       <section data-pane="member"${tab === 'member' ? '' : ' hidden'}><div class="sh-card" id="mb">
         <h2 class="sh-h2">Grind &amp; Co. Coffee Club: first month free</h2><p class="sh-p">A free drink every week and 10% off beans. Free for 1 month, then £12 a month. Cancel any time.</p>
-        <ul class="sh-list sh-small" style="margin-bottom:14px"><li><i class="ph-fill ph-check-circle"></i>We'll remind you 3 days before your first payment on Mon 18 Jan 2027.</li><li><i class="ph-fill ph-check-circle"></i>Your sign-up counts once you confirm your email.</li></ul>
+        <ul class="sh-list sh-small" style="margin-bottom:14px"><li><i class="ph-fill ph-check-circle"></i>We'll remind you 3 days before your first payment on Mon 20 Apr 2026.</li><li><i class="ph-fill ph-check-circle"></i>Your sign-up counts once you confirm your email.</li></ul>
         ${contact('mb')}${fill('mb')}${demoCard}<button class="btn btn--pink btn--md" id="mb-go">Start my free month</button></div></section></div>`;
     bindTabs();
     main().addEventListener('change', e => { if (e.target.name === 'amt') { $$('#gf-amt .sh-opt').forEach(l => l.classList.toggle('is-on', l.contains(e.target))); $('#gf-go').textContent = 'Pay £' + e.target.value; } });
@@ -194,7 +194,7 @@
         const em = $('#cl-email').value.trim().toLowerCase(), seen = store.get('claims', {});
         if (seen[em]) { $('#cl-dup').classList.add('is-on'); return; }
         const code = 'GC5-' + Math.random().toString(36).slice(2, 6).toUpperCase(); seen[em] = code; store.set('claims', seen);
-        $('#cl').innerHTML = done('ticket', 'Your £5 voucher', 'Show this at the till at Grind &amp; Co. It works once, on a spend of £10 or more, until 31 Jan 2027.', `<div class="sh-qr" style="margin:0 auto 10px">${qr(code)}</div><p><span class="sh-chip sh-chip--ink" style="font-size:1rem">${code}</span></p><p class="sh-small sh-muted">This code is unique to you.</p>`);
+        $('#cl').innerHTML = done('ticket', 'Your £5 voucher', 'Show this at the till at Grind &amp; Co. It works once, on a spend of £10 or more, until 3 May 2026.', `<div class="sh-qr" style="margin:0 auto 10px">${qr(code)}</div><p><span class="sh-chip sh-chip--ink" style="font-size:1rem">${code}</span></p><p class="sh-small sh-muted">This code is unique to you.</p>`);
       }
       if (e.target.closest('#gf-go')) {
         if (!S.check($('#gf'))) return;
@@ -203,14 +203,14 @@
       }
       if (e.target.closest('#dl-go')) {
         if (!S.check($('#dl'))) return;
-        $('#dl').innerHTML = done('download-simple', 'Your guide is ready', 'Paid £5.00. Your download link works 3 times over the next 30 days, and it\'s in your email too.', '<button class="btn btn--pink btn--md" id="dl-file"><i class="ph-bold ph-file-pdf"></i>Download the guide</button><p class="sh-small sh-muted" id="dl-left" style="margin-top:10px">3 downloads left · until 17 Jan 2027</p>');
+        $('#dl').innerHTML = done('download-simple', 'Your guide is ready', 'Paid £5.00. Your download link works 3 times over the next 30 days, and it\'s in your email too.', '<button class="btn btn--pink btn--md" id="dl-file"><i class="ph-bold ph-file-pdf"></i>Download the guide</button><p class="sh-small sh-muted" id="dl-left" style="margin-top:10px">3 downloads left · until 19 Apr 2026</p>');
       }
-      if (e.target.closest('#dl-file')) { const l = $('#dl-left'), n = +(l.dataset.n || 3) - 1; l.dataset.n = n; l.textContent = n > 0 ? n + ' download' + (n > 1 ? 's' : '') + ' left · until 17 Jan 2027' : 'No downloads left. Message Spring Edit if you need it again.'; if (n <= 0) $('#dl-file').disabled = true; toast('Demo: the guide would download now'); }
+      if (e.target.closest('#dl-file')) { const l = $('#dl-left'), n = +(l.dataset.n || 3) - 1; l.dataset.n = n; l.textContent = n > 0 ? n + ' download' + (n > 1 ? 's' : '') + ' left · until 19 Apr 2026' : 'No downloads left. Message Spring Edit if you need it again.'; if (n <= 0) $('#dl-file').disabled = true; toast('Demo: the guide would download now'); }
       if (e.target.closest('#mb-go')) {
         if (!S.check($('#mb'))) return;
         $('#mb').innerHTML = done('envelope-simple-open', 'Check your email', `We've sent a link to ${esc($('#mb-email').value)}. Click it to start your free month.`, '<button type="button" class="sh-link" id="mb-ok"><i class="ph-bold ph-magic-wand"></i>Demo: I clicked the link</button>');
       }
-      if (e.target.closest('#mb-ok')) $('#mb').innerHTML = done('coffee', 'Welcome to the Coffee Club', 'Your free month has started. Show your membership QR at the till for your weekly drink. First payment of £12 on Mon 18 Jan 2027, with a reminder 3 days before.', `<div class="sh-qr" style="margin:0 auto 10px">${qr('club-' + Date.now())}</div><p class="sh-small sh-muted">Cancel any time from your account.</p>`);
+      if (e.target.closest('#mb-ok')) $('#mb').innerHTML = done('coffee', 'Welcome to the Coffee Club', 'Your free month has started. Show your membership QR at the till for your weekly drink. First payment of £12 on Mon 20 Apr 2026, with a reminder 3 days before.', `<div class="sh-qr" style="margin:0 auto 10px">${qr('club-' + Date.now())}</div><p class="sh-small sh-muted">Cancel any time from your account.</p>`);
     });
   };
 })();

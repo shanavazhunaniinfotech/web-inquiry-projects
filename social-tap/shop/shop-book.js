@@ -22,11 +22,11 @@
     deansgate: { id: 'deansgate', name: 'Deansgate', addr: '41 Deansgate, Manchester M3 2AY' },
     didsbury: { id: 'didsbury', name: 'Didsbury', addr: '12 Wilmslow Road, Didsbury M20 3BW' }
   };
-  const CLOSED = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-29', '2027-01-01'];
+  const CLOSED = ['2026-04-03', '2026-04-04'];   // Easter: Good Friday and Saturday
   const hours = d => { const w = d.getDay(); if (w === 0 || w === 1 || CLOSED.includes(ymd(d))) return null; return w === 4 ? [9, 20] : w === 6 ? [9, 17] : [9, 18]; };
   const priceOn = (sv, d) => sv.sat && d.getDay() === 6 ? sv.sat : sv.price;
   // taken slots: stable per day/person/time so the calendar looks real
-  const FREE = ['2027-01-05priya140', '2027-01-08priya140', '2027-01-08tom140'];   // demo times kept free
+  const FREE = ['2026-04-07priya140', '2026-04-10priya140', '2026-04-10tom140'];   // demo times kept free
   const busy = (d, s, h, m) => { if (FREE.includes(ymd(d) + s + h + m)) return false; let x = 0; const k = ymd(d) + s + h + m; for (const c of k) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x % 100 < 38; };
   const DEMO_TAKEN = {};                 // slots taken during this visit (two buyers, one slot)
   function slots(day, sv, loc, staff) {
@@ -45,8 +45,8 @@
 
   /* ---------- bookings ---------- */
   const DEMO_BK = {
-    'HH-2041': { ref: 'HH-2041', sv: 'cutcolour', loc: 'deansgate', staff: 'priya', date: '2027-01-05', h: 14, m: 0, name: 'Amira Khan', first: 'Amira', email: 'amira.khan@example.com', tel: '07700 900456', paid: 15, status: 'confirmed', via: 'maya', token: 'k7Qp2' },
-    'HH-2042': { ref: 'HH-2042', sv: 'cutfinish', loc: 'didsbury', staff: 'tom', date: '2027-01-07', h: 10, m: 30, name: 'Daniel Okafor', first: 'Daniel', email: 'daniel.o@example.com', tel: '', paid: 0, status: 'confirmed', repeat: 'Every 6 weeks', token: 'r2Lm9' }
+    'HH-2041': { ref: 'HH-2041', sv: 'cutcolour', loc: 'deansgate', staff: 'priya', date: '2026-04-07', h: 14, m: 0, name: 'Amira Khan', first: 'Amira', email: 'amira.khan@example.com', tel: '07700 900456', paid: 15, status: 'confirmed', via: 'maya', token: 'k7Qp2' },
+    'HH-2042': { ref: 'HH-2042', sv: 'cutfinish', loc: 'didsbury', staff: 'tom', date: '2026-04-09', h: 10, m: 30, name: 'Daniel Okafor', first: 'Daniel', email: 'daniel.o@example.com', tel: '', paid: 0, status: 'confirmed', repeat: 'Every 6 weeks', token: 'r2Lm9' }
   };
   const allBk = () => Object.assign({}, DEMO_BK, store.get('bookings', {}));
   const getBk = ref => allBk()[ref];
@@ -56,7 +56,7 @@
     const sv = SV[b.sv], d = fromYmd(b.date);
     return Object.assign({ to: b.name + ' <' + b.email + '>', from: 'Halo Hair Studio via Social Tap', seller: 'Halo Hair Studio', first: b.first, ref: b.ref, service: sv.name, when: whenTxt(b), time: t12(b.h, b.m), tz: ukZone(d),
       staff: ST[b.staff].name, where: 'Halo Hair Studio, ' + LOC[b.loc].addr, paid: gbp(b.paid), due: gbp(due(b)), price: gbp(priceOn(sv, d)), cutoff: dLong(new Date(d.getTime() - 2 * 864e5)) + ', ' + t12(b.h, b.m),
-      deadline: 'Sat 19 Dec, 2:05pm', link: '../manage-booking/index.html?t=' + b.token, old: b.old || '' }, extra || {});
+      deadline: 'Sat 21 Mar, 2:05pm', link: '../manage-booking/index.html?t=' + b.token, old: b.old || '' }, extra || {});
   }
 
   /* ---------- shared calendar picker (book + reschedule) ---------- */
@@ -73,7 +73,7 @@
         <div class="sh-days-track">${days.map(d => { const open = hours(d) && d >= new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()) && d <= maxDay; const any = open && slots(d, opts.sv, opts.loc, opts.staff()).some(s => s.ok);
           return `<button class="sh-day${!any ? ' is-off' : ''}${day && ymd(d) === ymd(day) ? ' is-on' : ''}" data-day="${ymd(d)}"${!any ? ' aria-disabled="true"' : ''} aria-label="${dFull(d)}${!any ? ', no times' : ''}"><small>${DAYS[d.getDay()]}</small><b>${d.getDate()}</b><em>${!hours(d) ? (CLOSED.includes(ymd(d)) ? 'Holiday' : 'Closed') : !any ? 'Full' : MON[d.getMonth()]}</em></button>`; }).join('')}</div>
         <button class="sh-iconbtn" data-wk="1" aria-label="Next week"><i class="ph-bold ph-caret-right"></i></button></div>
-        <p class="sh-small sh-muted" style="margin:10px 0 12px">${days[0].getDate()} ${MON[days[0].getMonth()]} – ${days[6].getDate()} ${MON[days[6].getMonth()]} ${days[6].getFullYear()} · <span class="sh-tz"><i class="ph-bold ph-globe-hemisphere-west"></i>Times in ${day ? tzTxt(day) : 'UK time'}${opts.ny() ? ', with New York time underneath' : ''}</span>${day && ukZone(day) === 'BST' ? ' · UK clocks went forward on Sun 28 Mar' : ''}</p>
+        <p class="sh-small sh-muted" style="margin:10px 0 12px">${days[0].getDate()} ${MON[days[0].getMonth()]} – ${days[6].getDate()} ${MON[days[6].getMonth()]} ${days[6].getFullYear()} · <span class="sh-tz"><i class="ph-bold ph-globe-hemisphere-west"></i>Times in ${day ? tzTxt(day) : 'UK time'}${opts.ny() ? ', with New York time underneath' : ''}</span>${day && ukZone(day) === 'BST' ? ' · UK clocks went forward on Sun 29 Mar' : ''}</p>
         ${!day ? '<div class="sh-empty sh-small">Choose a day to see times.</div>' : !list.some(s => s.ok) ? '<div class="sh-empty sh-small">No times left on this day. Try another day.</div>'
           : `<div class="sh-slots" role="radiogroup" aria-label="Times on ${dFull(day)}">${list.map(s => `<button class="sh-slot${!s.ok ? ' is-off' : ''}${chosen && chosen.h === s.h && chosen.m === s.m ? ' is-on' : ''}" data-h="${s.h}" data-m="${s.m}" role="radio" aria-checked="${!!(chosen && chosen.h === s.h && chosen.m === s.m)}"${!s.ok ? ' aria-disabled="true"' : ''}>${t12(s.h, s.m)}${opts.ny() ? `<small>${nyTime(day, s.h, s.m)} NY</small>` : ''}</button>`).join('')}</div>`}`;
     }
@@ -101,7 +101,7 @@
         <section class="sh-card"><h2 class="sh-h2">2. Where and who</h2>
           <div class="sh-opts sh-opts--2 sh-opts--stack" style="margin-bottom:14px">${Object.values(LOC).map(l => `<label class="sh-opt"><input type="radio" name="loc" value="${l.id}"><span class="sh-opt-ic"><i class="ph-duotone ph-map-pin"></i></span><span><b>${l.name}</b><small>${l.addr}</small></span></label>`).join('')}</div>
           <div class="sh-opts sh-opts--2 sh-opts--stack" id="staff"></div></section>
-        <section class="sh-card"><div class="sh-section-head" style="margin-bottom:10px"><h2 class="sh-h2">3. Choose a time</h2><button type="button" class="sh-link" id="demo-pick"><i class="ph-bold ph-magic-wand"></i>Demo: Tue 5 Jan, 2pm with Priya</button></div><div id="cal"></div>
+        <section class="sh-card"><div class="sh-section-head" style="margin-bottom:10px"><h2 class="sh-h2">3. Choose a time</h2><button type="button" class="sh-link" id="demo-pick"><i class="ph-bold ph-magic-wand"></i>Demo: Tue 7 Apr, 2pm with Priya</button></div><div id="cal"></div>
           <div id="taken" class="sh-note sh-note--amber" hidden></div></section>
         <section class="sh-card" id="details"><h2 class="sh-h2">4. Your details</h2>
           <div class="sh-row2">${field('Full name', '<input class="sh-in" id="b-name" autocomplete="name" data-req>', 'Enter your name')}${field('Email', '<input class="sh-in" id="b-email" type="email" autocomplete="email" data-req>', 'Enter a valid email', 'for your confirmation')}</div>
@@ -142,7 +142,7 @@
       paint();
     });
     $('#demo-tz').addEventListener('change', () => { cal.draw(); paint(); });
-    $('#demo-pick').addEventListener('click', () => { sel.sv = 'cutcolour'; sel.loc = 'deansgate'; sel.staff = 'priya'; staffHTML(); cal.setSv(SV.cutcolour); cal.setLoc('deansgate'); const s = { date: '2027-01-05', h: 14, m: 0, staff: 'priya', ok: true }; cal.set(s); sel.slot = s; paint(); });
+    $('#demo-pick').addEventListener('click', () => { sel.sv = 'cutcolour'; sel.loc = 'deansgate'; sel.staff = 'priya'; staffHTML(); cal.setSv(SV.cutcolour); cal.setLoc('deansgate'); const s = { date: '2026-04-07', h: 14, m: 0, staff: 'priya', ok: true }; cal.set(s); sel.slot = s; paint(); });
     $('#b-fill').addEventListener('click', () => { $('#b-name').value = 'Amira Khan'; $('#b-email').value = 'amira.khan@example.com'; $('#b-tel').value = '07700 900456'; $$('.is-bad').forEach(x => x.classList.remove('is-bad')); $$('.sh-err.is-on').forEach(x => x.classList.remove('is-on')); });
     $('#b-see').addEventListener('click', () => modal({ title: 'Booking terms', sub: 'Halo Hair Studio', body: '<ul class="sh-list"><li><i class="ph-fill ph-check-circle"></i>Change or cancel free of charge up to 48 hours before your appointment.</li><li><i class="ph-fill ph-check-circle"></i>Within 48 hours, or if you miss your appointment, the deposit is kept.</li><li><i class="ph-fill ph-check-circle"></i>The rest is paid at the salon on the day.</li><li><i class="ph-fill ph-check-circle"></i>If Halo has to cancel, your deposit is refunded in full.</li><li><i class="ph-fill ph-check-circle"></i>Think a fee is wrong? Ask from your booking page and we\'ll review it.</li></ul>', foot: '<button class="btn btn--pink btn--sm" data-x>Close</button>' }));
     $('#go').addEventListener('click', () => {
@@ -184,7 +184,7 @@
     const cal = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Social Tap//Bookings//EN\r\nBEGIN:VEVENT\r\nUID:${b.ref}@socialtap\r\nDTSTAMP:${ics(NOW)}\r\nDTSTART:${ics(start)}\r\nDTEND:${ics(end)}\r\nSUMMARY:${sv.name} at Halo Hair Studio\r\nLOCATION:${LOC[b.loc].addr}\r\nEND:VEVENT\r\nEND:VCALENDAR`);
     main().innerHTML = `<div class="sh-narrow"><div class="sh-card sh-center"><div class="sh-big-ic sh-big-ic--${req ? 'amber' : 'green'}"><i class="ph-duotone ph-${req ? 'hourglass-medium' : 'calendar-check'}"></i></div>
       <h1 class="sh-h1">${req ? 'Request <em>received</em>' : 'You\'re <em>booked in</em>'}</h1>
-      <p class="sh-p">${req ? `This isn't confirmed yet. Halo will reply by <b>Sat 19 Dec, 2:05pm</b>. If they can't do it, your ${gbp(b.paid)} deposit is refunded in full.` : `See you on <b>${dFull(d)} at ${t12(b.h, b.m)}</b>. We've emailed ${esc(b.email)}.`}</p>
+      <p class="sh-p">${req ? `This isn't confirmed yet. Halo will reply by <b>Sat 21 Mar, 2:05pm</b>. If they can't do it, your ${gbp(b.paid)} deposit is refunded in full.` : `See you on <b>${dFull(d)} at ${t12(b.h, b.m)}</b>. We've emailed ${esc(b.email)}.`}</p>
       <p>${emailLink(req ? 'booking-request' : 'booking-confirmed')}</p></div>
       <div class="sh-card"><h2 class="sh-h2">Booking ${b.ref}</h2>${sumRows([['Service', sv.name + ' · ' + sv.mins + ' min'], ['When', whenTxt(b) + ` <small class="sh-muted">(${tzTxt(d)})</small>`], b.ny ? ['In New York', nyTime(d, b.h, b.m)] : null, ['With', ST[b.staff].name], ['Where', 'Halo ' + LOC[b.loc].name + ', ' + LOC[b.loc].addr], ['Paid', b.paid ? gbp(b.paid) + ' deposit' : 'Nothing yet'], sv.pay !== 'none' ? ['To pay at the salon', gbp(due(b)), 'is-total'] : null].filter(Boolean))}
         <div class="sh-btns" style="margin-top:16px"><a class="btn btn--pink btn--md" href="../manage-booking/index.html?t=${b.token}&ref=${b.ref}"><i class="ph-bold ph-calendar-check"></i>Manage my booking</a><a class="btn btn--ghost btn--md" href="${cal}" download="halo-${b.ref}.ics"><i class="ph-bold ph-calendar-plus"></i>Add to calendar</a></div>
@@ -196,7 +196,7 @@
      P7 · Manage my booking (§10: find → review → change → costs → save → done; cancel; M1–M8)
      ====================================================================== */
   S.pages['manage-booking'] = function () {
-    S.shell({ who: { seller: 'halo', sub: 'Manage my booking', home: '../halo-hair-studio/index.html' }, demo: `<label>Demo: today is <select id="demo-now"><option value="far">Fri 18 Dec (over 48h before)</option><option value="near">Mon 4 Jan, 3pm (within 48h)</option></select></label><label>Demo: when I save <select id="demo-save"><option value="ok">it works</option><option value="fail">the new time is taken</option></select></label>` });
+    S.shell({ who: { seller: 'halo', sub: 'Manage my booking', home: '../halo-hair-studio/index.html' }, demo: `<label>Demo: today is <select id="demo-now"><option value="far">Fri 20 Mar (over 48h before)</option><option value="near">Mon 6 Apr, 3pm (within 48h)</option></select></label><label>Demo: when I save <select id="demo-save"><option value="ok">it works</option><option value="fail">the new time is taken</option></select></label>` });
     const CODE = '482913';
     let b = null, step = 'find', pick = null, scope = 'one', cal = null, msg = '';
     const near = () => $('#demo-now').value === 'near';
@@ -248,7 +248,7 @@
         return;
       }
       if (step === 'change') {
-        m.innerHTML = head + `<div class="sh-card"><div class="sh-section-head" style="margin-bottom:6px"><h2 class="sh-h2">Pick a new time</h2><button type="button" class="sh-link" id="demo-fri"><i class="ph-bold ph-magic-wand"></i>Demo: Fri 8 Jan, 2pm</button></div>
+        m.innerHTML = head + `<div class="sh-card"><div class="sh-section-head" style="margin-bottom:6px"><h2 class="sh-h2">Pick a new time</h2><button type="button" class="sh-link" id="demo-fri"><i class="ph-bold ph-magic-wand"></i>Demo: Fri 10 Apr, 2pm</button></div>
           <p class="sh-p sh-small sh-muted">Now: ${whenTxt(b)} with ${ST[b.staff].name}${b.repeat ? ' · changing ' + (scope === 'one' ? 'this appointment only' : 'this and future appointments') : ''}. These times are live.</p>
           <div class="sh-field"><span>Who</span><select class="sh-in" id="ch-staff"><option value="${b.staff}">${ST[b.staff].name} (same as now)</option><option value="any">Anyone available</option>${Object.values(ST).filter(s => s.id !== b.staff && s.locs.includes(b.loc)).map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
           <div id="cal"></div><span class="sh-err" id="ch-err">Choose a new day and time.</span>
@@ -256,7 +256,7 @@
         let staff = b.staff;
         cal = picker($('#cal'), { sv, loc: b.loc, staff: () => staff, ny: () => !!b.ny, start: d, onPick: s => { pick = s; $('#ch-err').classList.remove('is-on'); } });
         $('#ch-staff').addEventListener('change', e => { staff = e.target.value; pick = null; cal.reset(); });
-        $('#demo-fri').addEventListener('click', () => { const s = { date: '2027-01-08', h: 14, m: 0, staff: b.staff, ok: true }; cal.set(s); pick = s; $('#ch-err').classList.remove('is-on'); });
+        $('#demo-fri').addEventListener('click', () => { const s = { date: '2026-04-10', h: 14, m: 0, staff: b.staff, ok: true }; cal.set(s); pick = s; $('#ch-err').classList.remove('is-on'); });
         $('#ch-back').addEventListener('click', () => { step = 'review'; render(); });
         $('#ch-next').addEventListener('click', () => { if (!pick) { $('#ch-err').classList.add('is-on'); return; } step = 'costs'; render(); });
         return;
@@ -370,7 +370,7 @@
         <section class="sh-card"><h2 class="sh-h2">Questions</h2>${[['Do I need a patch test?', 'Yes, for any colour if you haven\'t had one with us in the last 6 months. Book a free consultation and we\'ll do it then.'], ['Can I change my booking?', 'Yes. Use Manage my booking: free changes and cancellation up to 48 hours before.'], ['Is there parking?', 'Deansgate: NCP Bridge Street, 3 minutes\' walk. Didsbury: free street parking on School Lane.']].map(f => `<details class="faq-item"><summary>${f[0]}<i class="ph-bold ph-plus"></i></summary><p>${f[1]}</p></details>`).join('')}</section>
       </div>
       <aside class="sh-side-sticky"><div class="sh-card"><h2 class="sh-h2">Find us</h2>${Object.values(LOC).map(l => `<div style="margin-bottom:14px"><div class="sh-map" aria-hidden="true"><i class="ph-fill ph-map-pin"></i></div><b style="display:block;margin-top:8px;color:var(--ink)">Halo ${l.name}</b><small class="sh-muted">${l.addr}</small><br><a class="sh-link sh-small" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.addr)}" target="_blank" rel="noopener">Get directions <i class="ph-bold ph-arrow-square-out"></i></a></div>`).join('')}
-        <h3 class="sh-h3">Opening hours</h3><dl class="sh-kv sh-small"><dt>Tue, Wed, Fri</dt><dd>9am – 6pm</dd><dt>Thu</dt><dd>9am – 8pm</dd><dt>Sat</dt><dd>9am – 5pm</dd><dt>Sun, Mon</dt><dd>Closed</dd><dt>Christmas</dt><dd>Closed 24–26 &amp; 29 Dec, 1 Jan</dd></dl></div></aside></div></div>`;
+        <h3 class="sh-h3">Opening hours</h3><dl class="sh-kv sh-small"><dt>Tue, Wed, Fri</dt><dd>9am – 6pm</dd><dt>Thu</dt><dd>9am – 8pm</dd><dt>Sat</dt><dd>9am – 5pm</dd><dt>Sun, Mon</dt><dd>Closed</dd><dt>Easter</dt><dd>Closed Fri 3 &amp; Sat 4 Apr</dd></dl></div></aside></div></div>`;
     paintRevs();
     $('#rev-pg').addEventListener('click', e => { const b = e.target.closest('[data-rp]'); if (!b || b.disabled) return; revPage = Math.max(1, Math.min(REV_PAGES, revPage + Number(b.dataset.rp))); paintRevs(); });
   };
