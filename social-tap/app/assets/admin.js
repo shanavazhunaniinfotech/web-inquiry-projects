@@ -25,13 +25,15 @@
     finance: { n: 'Finance', d: 'Payments, payouts, refunds, disputes and reports.' },
     verification: { n: 'Verification', d: 'AI flags and creator checks.' },
   };
-  const ALL_PAGES = ['overview', 'alerts', 'tickets', 'course-requests', 'messages', 'brands', 'creators', 'verification', 'campaigns', 'content', 'disputes', 'payments', 'reports', 'prompts', 'team', 'activity', 'settings'];
+  const ALL_PAGES = ['overview', 'alerts', 'tickets', 'course-requests', 'messages', 'brands', 'creators', 'verification', 'campaigns', 'content', 'disputes', 'payments', 'reports', 'prompts', 'team', 'activity', 'settings',
+    // Sales & Bookings (Phase 3b)
+    'sales', 'sales-orders', 'sales-support', 'sales-refunds', 'sales-payouts', 'sales-fees', 'sales-attribution', 'sales-approvals', 'sales-integrations', 'sales-emails'];
   const BASE = ['overview', 'alerts', 'tickets', 'messages', 'activity'];
   const PAGES = {
     super: ALL_PAGES,
-    support: BASE.concat(['course-requests', 'brands', 'creators', 'campaigns', 'content', 'disputes']),
-    moderator: BASE.concat(['brands', 'creators', 'verification', 'campaigns', 'content']),
-    finance: BASE.concat(['brands', 'creators', 'payments', 'disputes', 'reports']),
+    support: BASE.concat(['course-requests', 'brands', 'creators', 'campaigns', 'content', 'disputes', 'sales', 'sales-orders', 'sales-support', 'sales-emails']),
+    moderator: BASE.concat(['brands', 'creators', 'verification', 'campaigns', 'content', 'sales-approvals']),
+    finance: BASE.concat(['brands', 'creators', 'payments', 'disputes', 'reports', 'sales', 'sales-orders', 'sales-refunds', 'sales-payouts', 'sales-fees', 'sales-attribution', 'sales-integrations']),
     verification: BASE.concat(['brands', 'creators', 'verification']),
   };
   // actions: accounts (suspend, edit), moderate (campaigns, content), verify, money (refund, retry), disputes, admin (team, prompts, settings)
@@ -50,6 +52,7 @@
     ['Prompts', 'super'], ['Team and roles', 'super'], ['Platform settings', 'super'],
   ];
   const AS = ROLES[LS.get('st-adm-as', 'super')] ? LS.get('st-adm-as', 'super') : 'super';
+  window.ST_ADM = { as: AS, name: ROLES[AS].n, pages: PAGES[AS] };
   const can = p => PERMS[AS].includes(p);
   (function permStyle() {
     const off = ['accounts', 'moderate', 'verify', 'money', 'disputes', 'admin'].filter(p => !can(p));
@@ -1246,7 +1249,7 @@
       <section class="adm-read" id="mb-read" aria-live="polite"><div class="adm-empty" style="margin:auto"><i class="ph-duotone ph-envelope-open"></i>Choose a message to read it.</div></section>
     </div>`;
   P.inbox.init = () => {
-    const all = MAILS.concat(LS.get('st-adm-sent', []));
+    const all = LS.get('st-adm-sent', []).concat(MAILS); // newest sent first
     const st = { folder: 'inbox', label: '', box: '', fk: '', fs: '' };
     const L2 = $('#mb-list'), R = $('#mb-read'), IN = $('#inbox');
     const lab = m => m.state === 'new' ? '<span class="badge b-pink">New</span>' : m.state === 'needs' ? '<span class="badge b-amber">Reply needed</span>' : m.state === 'pending' ? '<span class="badge b-blue">Pending reply</span>' : '';
@@ -1300,6 +1303,8 @@
       $$('.adm-folders .f').forEach(x => x.classList.toggle('is-on', x.dataset.folder ? x.dataset.folder === st.folder && !st.label : x.dataset.label === st.label));
       apply();
     });
+    // ?folder=sent (e.g. from Sales → Support cases) opens on that folder
+    if (Q.get('folder')) setTimeout(() => { const fb = $(`.adm-folders [data-folder="${Q.get('folder')}"]`); if (fb) fb.click(); }, 0);
     $('#mb-boxes').addEventListener('click', e => { const b = e.target.closest('[data-mbox]'); if (!b) return; st.box = st.box === b.dataset.mbox ? '' : b.dataset.mbox; st.folder = 'inbox'; $$('[data-mbox]').forEach(x => x.classList.toggle('is-on', x.dataset.mbox === st.box)); $$('.adm-folders .f').forEach(x => x.classList.toggle('is-on', x.dataset.folder === 'inbox')); apply(); });
     $('#mb-fk').onchange = e => { st.fk = e.target.value; apply(); };
     $('#mb-fs').onchange = e => { st.fs = e.target.value; apply(); };

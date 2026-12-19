@@ -52,6 +52,8 @@ p { margin: 0; }
 .nav a.is-active { background: var(--ink); color: #fff; font-weight: 600; }
 .nav a.is-active i { color: var(--tap-pink); }
 .nav .count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--pink); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.nav-group { font-family: var(--f-label); font-size: 15px; letter-spacing: .05em; color: var(--muted); padding: 6px 12px 2px; }
+.mb-12 { margin-bottom: 12px; }
 .nav-sep { height: 1px; background: var(--line); margin: 8px 6px; }
 .side-promo { margin-top: auto; background: linear-gradient(150deg, var(--pink-50), var(--pink-100)); border-radius: 18px; padding: 16px; position: relative; overflow: hidden; }
 .side-promo i.ph-sparkle { font-size: 26px; color: var(--pink); }
@@ -732,3 +734,10 @@ a.is-locked { opacity: .55; cursor: not-allowed; }
 body:has(.modal.is-on) .stc-fab { display: none; }
 .field-err { display: block; color: #C21F4A; font-size: 13px; font-weight: 600; margin-top: 6px; }
 .input[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: #C21F4A; }
+
+/* Top bar: labels never wrap (QA 3 round 1, O). The search box gives up space first; the "All screens" and name labels drop to icons when space runs out. */
+@media (min-width: 681px) { .top > * { flex-shrink: 0; } }
+.top > .top-search { flex: 1 1 140px; min-width: 0; }
+.top a, .top button, .top label, .top span, .top b { white-space: nowrap; }
+@media (max-width: 1100px) { .proto-link span { display: none; } }
+@media (max-width: 860px) { .top-me span { display: none; } .top-me { padding: 4px; } }

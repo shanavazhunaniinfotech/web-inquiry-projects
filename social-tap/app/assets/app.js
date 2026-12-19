@@ -25,6 +25,16 @@
       ['payments', 'Payments', 'credit-card'],
       ['training', 'Training', 'graduation-cap'],
       '-',
+      // Sales & Bookings menu group (Neil's 18 Dec brief, Phase 2)
+      ['@', 'Sales & Bookings'],
+    ['sales', 'Overview', 'cash-register'],
+    ['sales-catalogue', 'Catalogue & pages', 'tag'],
+    ['sales-proposals', 'Campaigns', 'megaphone-simple'],
+    ['sales-orders', 'Orders & bookings', 'package'],
+    ['sales-customers', 'Customers', 'address-book'],
+    ['sales-statements', 'Money & reports', 'wallet'],
+    ['sales-locations', 'Sales settings', 'sliders-horizontal'],
+    '-',
       ['profile', 'Brand profile', 'storefront'],
       ['settings', 'Settings', 'gear-six'],
     ],
@@ -38,6 +48,12 @@
       ['analytics', 'Analytics', 'chart-line-up'],
       ['earnings', 'Earnings', 'coins'],
       ['training', 'Training', 'graduation-cap'],
+      '-',
+      ['@', 'Sales & Bookings'],
+      ['sales', 'Overview', 'cash-register'],
+      ['sales-services', 'Sell with brands', 'storefront'],
+      ['sales-performance', 'Sales & earnings', 'wallet'],
+      ['sales-gifts', 'Gifts & my shop', 'gift'],
       '-',
       ['profile', 'My profile', 'user-circle'],
       ['settings', 'Settings', 'gear-six'],
@@ -57,6 +73,12 @@
       ['content', 'Content', 'images'],
       ['disputes', 'Disputes', 'scales', 0],
       ['payments', 'Payments', 'credit-card'],
+      '-',
+      ['@', 'Sales & Bookings'],
+      ['sales', 'Overview', 'cash-register'],
+      ['sales-refunds', 'Money & payouts', 'wallet'],
+      ['sales-attribution', 'Trust & approvals', 'shield-check'],
+      ['sales-emails', 'Email templates', 'envelope-open'],
       '-',
       ['reports', 'Reports', 'chart-bar'],
       ['prompts', 'Prompts', 'sparkle'],
@@ -90,14 +112,18 @@
     if (!role || !content) return;
     const adm = role === 'admin';
     const sub = { collaboration: 'collaborations', 'campaign-new': 'campaigns', campaign: 'campaigns', 'campaign-results': 'campaigns', brand: 'brands', creator: 'creators', member: 'team' };
-    const nav = NAV[role].map(n => n === '-' ? '<div class="nav-sep"></div>' :
-      `<a href="${L(n[0])}" data-nav="${n[0]}" class="${n[0] === page || (sub[page] === n[0] && (adm || page === 'collaboration' || page === 'campaign-new' || page === 'campaign' || page === 'campaign-results')) ? 'is-active' : ''}"><i class="ph-duotone ph-${n[2]}"></i>${n[1]}${n[3] !== undefined ? `<span class="count">${n[3]}</span>` : ''}</a>`).join('');
+    // every Sales & Bookings screen lights up its menu item (data-sx-nav on <body> overrides)
+    const sxNav = document.body.dataset.sxNav;
+    if (sxNav) sub[page] = sxNav;
+    const nav = NAV[role].map(n => n === '-' ? '<div class="nav-sep"></div>' : n[0] === '@' ? `<div class="nav-group">${n[1]}</div>` :
+      `<a href="${L(n[0])}" data-nav="${n[0]}" class="${n[0] === page || (sub[page] === n[0] && (adm || sxNav || page === 'collaboration' || page === 'campaign-new' || page === 'campaign' || page === 'campaign-results')) ? 'is-active' : ''}"><i class="ph-duotone ph-${n[2]}"></i>${n[1]}${n[3] !== undefined ? `<span class="count">${n[3]}</span>` : ''}</a>`).join('');
     if (adm) {
       const a = ACCT.admin;
       const side = `
       <aside class="side" id="side" aria-label="Main menu">
         <div class="side-logo"><a href="${L('overview')}" aria-label="Social Tap admin home"><img src="${IMG}logo.svg" alt="Social Tap"></a><button class="side-close" data-nav-close aria-label="Close menu"><i class="ph-bold ph-x"></i></button></div>
         <a class="acct" href="${L('member')}?id=t1">${a.pic}<div><b>${a.name}</b><small data-adm-me-role>${a.sub}</small></div><span class="badge b-ink no-dot" style="margin-left:auto;height:22px;font-size:11px">ADMIN</span></a>
+        <div class="role-switch adm-rs-side" role="group" aria-label="View as"><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'brand')}"><i class="ph-bold ph-storefront"></i><span>Brand</span></a><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'creator')}"><i class="ph-bold ph-user"></i><span>Creator</span></a><a href="${L(page)}" class="is-on" aria-current="page"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a></div>
         <nav class="nav">${nav}</nav>
         <a class="side-out" href="${L('login')}" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a>
       </aside>`;
@@ -108,6 +134,7 @@
         <label class="top-search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" placeholder="Search brands, creators, tickets…" aria-label="Search"></label>
         <div class="top-right">
           <a class="proto-link" href="${APP}" title="All prototype screens"><i class="ph-bold ph-squares-four"></i><span>All screens</span></a>
+          <div class="role-switch adm-rs" role="group" aria-label="View as"><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'brand')}" aria-label="Brand"><i class="ph-bold ph-storefront"></i><span>Brand</span></a><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'creator')}" aria-label="Creator"><i class="ph-bold ph-user"></i><span>Creator</span></a><a href="${L(page)}" class="is-on" aria-label="Admin" aria-current="page"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a></div>
           <label class="adm-viewas" title="Preview the portal as another role"><i class="ph-bold ph-eye"></i><span>Viewing as</span><select id="adm-viewas" aria-label="Viewing as"></select></label>
           <a class="icon-btn" href="${L('alerts')}" aria-label="Alerts"><i class="ph-bold ph-bell"></i><span class="dot"></span></a>
           <div class="top-me-wrap"><button type="button" class="top-me" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${a.mini}<span>Hannah C.</span><i class="ph-bold ph-caret-down"></i></button>
@@ -131,7 +158,7 @@
     }
     const a = ACCT[role], p = PROMO[role];
     const other = role === 'brand' ? 'creator' : 'brand';
-    const target = (SWAP[role][page]) || (NAV[other].some(n => n[0] === page) ? page : 'overview');
+    const target = (SWAP[role][page]) || (NAV[other].some(n => n[0] === page) ? page : /^sales/.test(page) ? 'sales' : 'overview');
     const side = `
       <aside class="side" id="side" aria-label="Main menu">
         <div class="side-logo"><a href="${L('overview')}" aria-label="Social Tap home"><img src="${IMG}logo.svg" alt="Social Tap"></a><button class="side-close" data-nav-close aria-label="Close menu"><i class="ph-bold ph-x"></i></button></div>
@@ -149,6 +176,7 @@
           <div class="role-switch" role="group" aria-label="View as">
             <a href="${role === 'brand' ? L(page) : L(target, 'brand')}" class="${role === 'brand' ? 'is-on' : ''}"><i class="ph-bold ph-storefront"></i><span>Brand</span></a>
             <a href="${role === 'creator' ? L(page) : L(target, 'creator')}" class="${role === 'creator' ? 'is-on' : ''}"><i class="ph-bold ph-user"></i><span>Creator</span></a>
+            <a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'admin')}"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a>
           </div>
           <div class="top-me-wrap st-bell-wrap"><button type="button" class="icon-btn" data-bell aria-haspopup="true" aria-expanded="false" aria-label="Notifications"><i class="ph-bold ph-bell"></i><span class="dot"></span></button><div class="top-menu st-bell" hidden></div></div>
           <a class="top-me" href="${L('settings')}" aria-label="Account">${a.mini}<span>${role === 'brand' ? 'Grind &amp; Co.' : 'Sarah M.'}</span></a>

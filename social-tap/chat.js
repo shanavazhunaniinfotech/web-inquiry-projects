@@ -18,10 +18,10 @@
   var ANSWERS = [
     [/^brand help$|brand|business|campaign|advertis/i, 'Brands post a campaign, we match you with local creators, and you only pay for approved work. You can start a campaign with AI from your dashboard, or invite creators directly. What would you like to do?'],
     [/^creator help$|creator|join|sign ?up|followers|community/i, 'Joining is free and you need 50+ followers. Connect your socials, finish your profile and apply for opportunities. Brands see your AI-checked profile and can invite you too.'],
-    [/^payments?$|pay|payout|money|invoice|fee|refund|earn/i, 'Creators are paid automatically 7 days after the brand approves the content. Brands pay when a campaign goes live, plus a 10% platform fee. Refunds go back to the original card within 5–10 working days.'],
+    [/^payments?$|pay|payout|money|invoice|fee|refund|earn/i, 'Creators are paid automatically 7 days after the brand approves the content. Brands pay when a campaign goes live. For content jobs, Social Tap takes a 10% fee and there\'s a 1.5% card fee. For Sales & bookings, Social Tap takes 5% of what the buyer pays, and you agree each creator\'s commission with them, often 10%. Refunds go back to the original card within 5–10 working days.'],
     [/verif|id check|18|age/i, 'We check every creator is 18+ and read their social numbers with AI. If AI can\'t read an account, the creator adds the numbers themselves and they\'re marked "Self-reported".'],
     [/training|course|learn/i, 'Our free training covers briefs, content tips and getting paid. You\'ll find it under Training on the website and in your dashboard.'],
-    [/price|pricing|cost|plan/i, 'There\'s no subscription. Brands pay per piece of content plus a 10% platform fee. See Pricing for examples.'],
+    [/price|pricing|cost|plan/i, 'There\'s no subscription. For content jobs, Social Tap takes a 10% fee and there\'s a 1.5% card fee. For Sales & bookings, Social Tap takes 5% of what the buyer pays, and you agree each creator\'s commission with them, often 10%. See Pricing for examples.'],
     [/password|log ?in|two-step|code/i, 'You can reset your password from the log-in page with "Forgot password". Every log-in also asks for a 6-digit code sent to your email.']
   ];
   // Priority trigger words: urgent and safeguarding/safety topics (PM ruling, the same on every project)

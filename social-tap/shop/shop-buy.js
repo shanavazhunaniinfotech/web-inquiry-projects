@@ -223,7 +223,7 @@
       const name = $('#c-name').value.trim();
       const o = { id: 'ST-' + S.nextId('order', 118), at: NOW.getTime(), items, code, method, first: name.split(' ')[0], name, email: $('#c-email').value.trim(),
         addr: method === 'collect' ? 'Collect in store' : [$('#a-1').value, $('#a-2').value, $('#a-3').value.toUpperCase()].map(s => s.trim()).join(', '), card: free ? '' : 'Visa ending 4242',
-        src: via === 'maya' ? S.SRC : via === 'sarah' ? 'Sarah M. • My picks link' : 'Direct', free };
+        src: via === 'maya' ? S.SRC : CREATORS[via] ? CREATORS[via].name + ' • My picks link' : 'Direct', free };
       saveOrder(o);
       $('#pay').innerHTML = '<i class="ph-bold ph-spinner-gap"></i> ' + (free ? 'Sending request…' : 'Paying securely…'); $('#pay').disabled = true;
       setTimeout(() => location.href = '../order/index.html?id=' + o.id + '&new=1', 700);
@@ -308,17 +308,30 @@
   /* ======================================================================
      P9 · Creator shop "My picks" (§04, §19): several brands, one checkout per seller
      ====================================================================== */
+  // every item a creator can add in their dashboard (creator/sales-picks: same keys)
+  const PICK_LIB = {
+    beans: { k: 'p', p: 'beans', opt: 'Whole bean', note: 'My Saturday bag of beans.' },
+    handbag: { k: 'p', p: 'handbag', opt: 'Tan', note: 'Worth every penny.' },
+    trainers: { k: 'p', p: 'trainers', opt: 'UK 6', note: 'Comfy from day one.' },
+    jacket: { k: 'p', p: 'jacket', opt: 'Black', note: 'The one I reach for every day.' },
+    serum: { k: 'p', p: 'serum', opt: '30 ml', note: 'Keeps my colour shiny.' },
+    latte: { k: 'l', img: 'post12.jpg', t: 'Latte art masterclass', s: 'grind', price: '£35', href: '../events/index.html?via={c}', cta: 'Book a ticket', note: 'Did this in November. So fun.' },
+    'grind-gift': { k: 'l', img: 'post4.jpg', t: 'Grind & Co. gift card', s: 'grind', price: 'From £10', href: '../voucher/index.html?tab=gift&s=grind&via={c}', cta: 'Buy a gift card', note: 'The easiest present.' },
+    'halo-cut': { k: 'l', img: 'p9.jpg', t: 'Cut & colour at Halo Hair Studio', s: 'halo', price: '£65', href: '../book/index.html?via={c}', cta: 'Book a time', note: 'Ask for Priya.' },
+    'halo-gift': { k: 'l', img: 'post4.jpg', t: 'Halo Hair Studio gift card', s: 'halo', price: 'From £25', href: '../voucher/index.html?tab=gift&via={c}', cta: 'Buy a gift card', note: 'For the person who has everything.' }
+  };
   S.pages['picks'] = function () {
-    const c = CREATORS.sarah;
-    S.shell({ who: { creator: 'sarah', title: 'My picks', sub: 'Local favourites in Manchester', home: '#' } });
-    const COLS = [
-      ['cosy', 'Cosy winter mornings', [{ k: 'p', p: 'beans', opt: 'Whole bean', note: 'My Saturday bag of beans.' }, { k: 'l', img: 'post12.jpg', t: 'Latte art masterclass', s: 'grind', price: '£35', href: '../events/index.html?via=sarah', cta: 'Book a ticket', note: 'Did this in November. So fun.' }, { k: 'l', img: 'post4.jpg', t: 'Grind & Co. gift card', s: 'grind', price: 'From £10', href: '../voucher/index.html?tab=gift&s=grind&via=sarah', cta: 'Buy a gift card', note: 'The easiest present.' }]],
-      ['treat', 'Treat yourself', [{ k: 'p', p: 'handbag', opt: 'Tan', note: 'Worth every penny.' }, { k: 'l', img: 'p9.jpg', t: 'Cut & colour at Halo Hair Studio', s: 'halo', price: '£65', href: '../book/index.html?via=sarah', cta: 'Book a time', note: 'Ask for Priya.' }, { k: 'l', img: 'post4.jpg', t: 'Halo Hair Studio gift card', s: 'halo', price: 'From £25', href: '../voucher/index.html?tab=gift&via=sarah', cta: 'Buy a gift card', note: 'For the person who has everything.' }]]
-    ];
+    const cid = CREATORS[new URLSearchParams(location.search).get('c')] ? new URLSearchParams(location.search).get('c') : 'sarah', c = CREATORS[cid], fn = c.name.split(' ')[0];
+    S.shell({ who: { creator: cid, title: 'My picks', sub: 'Local favourites in Manchester', home: '#' } });
+    // collections the creator curates in their dashboard (shared demo storage); otherwise the starting set
+    let mine = null; try { mine = ((JSON.parse(localStorage.getItem('st-sx')) || {}).cr || {}).picksBy; mine = mine && mine[cid]; } catch (e) { mine = null; }
+    const DEF = [['cosy', 'Cosy winter mornings', ['beans', 'latte', 'grind-gift']], ['treat', 'Treat yourself', ['handbag', 'halo-cut', 'halo-gift']]];
+    const COLS = (mine ? mine.map(m => [m.id, m.name, m.items]) : DEF).filter(col => col[2].length).map(col => [col[0], col[1], col[2].filter(k => PICK_LIB[k]).map(k => Object.assign({}, PICK_LIB[k], PICK_LIB[k].href ? { href: PICK_LIB[k].href.replace('{c}', cid) } : {}))]);
     let basket = store.get('picks-basket', []);
     main().innerHTML = `<div class="sh-wrap">
-      <div class="sh-ad" role="note"><b>AD</b><span>Some links are paid. Sarah M. earns commission when you buy or book through this page. Each business sells, ships and handles its own orders.</span></div>
-      <section style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:22px"><img class="sh-avatar" src="${c.img}" alt="" style="width:88px;height:88px"><div style="flex:1;min-width:220px"><h1 class="sh-h1" style="margin:0 0 4px">Sarah's <em>picks</em></h1><p class="sh-p sh-muted">Things I actually use from local businesses I love. Updated monthly.</p></div><button class="btn btn--ink btn--md" id="open-basket" style="background:var(--ink);color:#fff"><i class="ph-bold ph-shopping-bag"></i>Basket <span id="bcount"></span></button></section>
+      <div class="sh-ad" role="note"><b>AD</b><span>Some links are paid. ${esc(c.name)} earns commission when you buy or book through this page. Each business sells, ships and handles its own orders.</span></div>
+      <section style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:22px"><img class="sh-avatar" src="${c.img}" alt="" style="width:88px;height:88px"><div style="flex:1;min-width:220px"><h1 class="sh-h1" style="margin:0 0 4px">${esc(fn)}'s <em>picks</em></h1><p class="sh-p sh-muted">Things I actually use from local businesses I love. Updated monthly.</p></div><button class="btn btn--ink btn--md" id="open-basket" style="background:var(--ink);color:#fff"><i class="ph-bold ph-shopping-bag"></i>Basket <span id="bcount"></span></button></section>
+      ${COLS.length ? '' : '<div class="sh-empty"><i class="ph-duotone ph-heart" style="font-size:2.4rem"></i><p>' + esc(fn) + ' hasn\'t added any picks yet. Check back soon.</p></div>'}
       <div class="sh-tabs" role="tablist">${COLS.map((col, i) => `<button class="sh-tab${i ? '' : ' is-on'}" role="tab" aria-selected="${!i}" data-col="${col[0]}">${col[1]}</button>`).join('')}</div>
       ${COLS.map((col, i) => `<div class="sh-grid3" data-pane="${col[0]}"${i ? ' hidden' : ''}>${col[2].map(it => {
         if (it.k === 'p') { const p = PRODUCTS[it.p]; return `<div class="sh-prod"><div class="sh-prod-img"><img src="${img(p)}" alt="" style="object-position:${p.pos}"><span class="sh-chip sh-chip--grey">${esc(SELLERS[p.seller].name)}</span></div><div class="sh-prod-body"><h3 class="sh-h3">${esc(p.name)}</h3><div class="sh-price"><b>${money(p.price, true)}</b></div><p class="sh-small sh-muted" style="margin:0">"${esc(it.note)}"</p><button class="btn btn--pink btn--sm btn--block" style="margin-top:10px" data-add="${p.id}~${esc(it.opt)}~1">Add to basket</button></div></div>`; }
@@ -331,7 +344,7 @@
         : `<div class="sh-note"><i class="ph-duotone ph-info"></i><p>You check out separately with each business. Each one accepts, ships and refunds its own order.</p></div>` + Object.keys(groups).map(s => {
           const tot = groups[s].reduce((a, l) => a + PRODUCTS[l.p].price * l.q, 0);
           return `<div class="sh-card" style="margin-top:12px"><h3 class="sh-h3">${esc(SELLERS[s].name)}</h3>${groups[s].map(l => `<div class="sh-item"><img src="${img(PRODUCTS[l.p])}" alt=""><div><b>${esc(PRODUCTS[l.p].name)}</b><small>${esc(l.opt)} · qty ${l.q}</small></div><span class="sh-item-r">${gbp(PRODUCTS[l.p].price * l.q)}</span><button class="sh-iconbtn" data-rm="${l.p}" aria-label="Remove ${esc(PRODUCTS[l.p].name)}"><i class="ph-bold ph-trash"></i></button></div>`).join('')}
-            <a class="btn btn--pink btn--sm btn--block" href="../checkout/index.html?items=${encodeURIComponent(itemsParam(groups[s]))}&via=sarah">Check out with ${esc(SELLERS[s].name)} · ${gbp(tot)}</a></div>`;
+            <a class="btn btn--pink btn--sm btn--block" href="../checkout/index.html?items=${encodeURIComponent(itemsParam(groups[s]))}&via=${cid}">Check out with ${esc(SELLERS[s].name)} · ${gbp(tot)}</a></div>`;
         }).join('');
       modal({ title: 'Your basket', sub: basket.length ? Object.keys(groups).length + ' business' + (Object.keys(groups).length > 1 ? 'es' : '') : '', body, after: m => m.addEventListener('click', e => { const r = e.target.closest('[data-rm]'); if (r) { basket = basket.filter(l => l.p !== r.dataset.rm); store.set('picks-basket', basket); cnt(); showBasket(); } }) });
     }

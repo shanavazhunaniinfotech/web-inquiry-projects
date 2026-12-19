@@ -40,7 +40,9 @@
   };
   const CREATORS = {
     maya: { id: 'maya', name: 'Maya R.', full: 'Maya Rose', img: IMG + 'p3.jpg', handle: '@maya.rose.style', code: 'MAYA10' },
-    sarah: { id: 'sarah', name: 'Sarah M.', full: 'Sarah M.', img: IMG + 'ds-sarah.jpg', handle: '@sarahm.local' }
+    sarah: { id: 'sarah', name: 'Sarah M.', full: 'Sarah M.', img: IMG + 'ds-sarah.jpg', handle: '@sarahm.local' },
+    ben: { id: 'ben', name: 'Ben K.', full: 'Ben K.', img: IMG + 'p6.jpg', handle: '@benkfits' },
+    aisha: { id: 'aisha', name: 'Aisha K.', full: 'Aisha K.', img: IMG + 'hp2-main.jpg', handle: '@aisha.k' }
   };
   const PRODUCTS = {
     handbag: { id: 'handbag', seller: 'spring', name: 'Willow leather handbag', price: 100, ref: 'SE-WLH-01', imgs: ['goal-sales.jpg', 'post10.jpg'], pos: 'center 30%',
