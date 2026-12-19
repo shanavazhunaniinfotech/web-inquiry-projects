@@ -147,7 +147,7 @@
     general: { t: 'your situation', cost: 'Many problems can start with free advice services. A solicitor typically charges about £150–£300 an hour, with fixed fees of around £100–£500 for a single letter or document. Court action can cost £1,500 or more.', best: 'The issue is settled early and cheaply, in writing.', worst: 'The matter reaches court and takes longer and costs more than you expected.' }
   };
   function topicOf(t) { for (var i = 0; i < REPLIES.length; i++) if (REPLIES[i][1].test(t)) return REPLIES[i][0]; return 'general'; }
-  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.msgs) return s; } catch (e) { } return { msgs: [], step: null, data: {}, done: false, priority: false, turns: 0, answered: false, big: false, topic: 'general', after: null, q: '' }; }
+  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.msgs) { s.view = s.view || 'chat'; return s; } } catch (e) { } return { msgs: [], step: null, data: {}, done: false, priority: false, turns: 0, answered: false, big: false, topic: 'general', after: null, q: '' }; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(chat.s)); } catch (e) { } }
   function buildChat() {
     chat.s = load();
@@ -158,19 +158,28 @@
     p.id = 'fx-panel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', NAME + ' chat'); p.hidden = true;
     p.innerHTML =
       '<div class="fx-hd"><div class="fx-av">' + ICON_CHAT + '</div><div class="fx-ht"><b>' + esc(NAME) + ' Assistant</b><small><i></i>AI assistant · a person can join</small></div>' +
+      '<button type="button" class="fx-hb fx-asb" data-a="assess" aria-label="Open your legal assessment" title="Open your legal assessment" hidden>' + I('<path d="M7 3h8l4 4v14H7zM10 12h6M10 16h6"/>') + '</button>' +
       '<button type="button" class="fx-hb fx-size" data-a="size" aria-label="Make chat bigger" title="Make chat bigger" hidden>' + ICON_BIG + '</button>' +
       '<button type="button" class="fx-hb" data-a="min" aria-label="Minimise chat">' + ICON_MIN + '</button><button type="button" class="fx-hb" data-a="close" aria-label="Close chat">' + ICON_X + '</button></div>' +
-      '<div class="fx-msgs" role="log" aria-live="polite"></div><div class="fx-chips"></div>' +
-      '<form class="fx-in" autocomplete="off"><textarea rows="1" aria-label="Type your message" placeholder="Type your message"></textarea><button type="submit" class="fx-send" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>';
+      '<div class="fx-tag" hidden></div><div class="fx-msgs" role="log" aria-live="polite"></div><div class="fx-chips"></div>' +
+      '<form class="fx-in" autocomplete="off"><button type="button" class="fx-clip" data-a="clip" aria-label="Attach a document (prototype: nothing is uploaded)">' + I_CLIP + '</button><input type="file" class="fx-file" hidden><textarea rows="1" aria-label="Type your message" placeholder="Type your message"></textarea><button type="submit" class="fx-send" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form><div class="fx-assess" hidden></div>';
     document.body.appendChild(btn); document.body.appendChild(p);
-    chat.dom = { btn: btn, p: p, msgs: $('.fx-msgs', p), chips: $('.fx-chips', p), ta: $('textarea', p), form: $('form', p), size: $('.fx-size', p) };
+    chat.dom = { btn: btn, p: p, msgs: $('.fx-msgs', p), chips: $('.fx-chips', p), ta: $('textarea', p), form: $('form', p), size: $('.fx-size', p), asb: $('.fx-asb', p), tag: $('.fx-tag', p), assess: $('.fx-assess', p) };
     btn.addEventListener('click', function () { openChat(); });
     p.addEventListener('click', function (e) {
+      if (e.target.closest('.fx-assess')) { assessClick(e); return; }
       var o = e.target.closest('[data-opt]'); if (o) { option(o.getAttribute('data-opt')); return; }
       var b = e.target.closest('[data-a]'); if (!b) return;
-      if (b.getAttribute('data-a') === 'size') { setBig(!chat.s.big); return; }
+      var act = b.getAttribute('data-a');
+      if (act === 'size') { if (chat.s.assessed && chat.s.view === 'assess') setView('chat'); else setBig(!chat.s.big); return; }
+      if (act === 'assess') { setView('assess'); return; }
+      if (act === 'untag') { chat.s.tag = ''; save(); renderTag(); return; }
+      if (act === 'clip') { $('.fx-file', chat.dom.form).click(); return; }
       closeChat();
     });
+    p.addEventListener('change', function (e) { if (e.target.classList.contains('fx-file')) { attachFile(e.target.files && e.target.files[0]); e.target.value = ''; } });
+    p.addEventListener('submit', function (e) { var f = e.target.closest('.fx-ass-in'); if (f) { e.preventDefault(); var i = $('input[type=text]', f); var v = i.value; i.value = ''; assessSend(v); } });
+    p.addEventListener('input', function (e) { if (e.target.id === 'fx-lvl') { var v = +e.target.value, t = $('#fx-lvt', p); if (t) t.textContent = SUPPORT[v < 34 ? 0 : v < 67 ? 1 : 2]; } });
     chat.dom.form.addEventListener('submit', function (e) { e.preventDefault(); send(chat.dom.ta.value); });
     chat.dom.ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(chat.dom.ta.value); } });
     chat.dom.ta.addEventListener('input', function () { this.style.height = 'auto'; this.style.height = Math.min(110, this.scrollHeight) + 'px'; });
@@ -188,10 +197,12 @@
     chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
   }
   function showSize() {
-    var s = chat.s; chat.dom.size.hidden = !s.answered;
-    chat.dom.p.classList.toggle('fx-big', !!(s.answered && s.big));
-    var lab = s.big ? 'Make chat smaller' : 'Make chat bigger';
-    chat.dom.size.innerHTML = s.big ? ICON_SMALL : ICON_BIG; chat.dom.size.setAttribute('aria-label', lab); chat.dom.size.title = lab;
+    var s = chat.s, as = !!(s.assessed && s.view === 'assess'), p = chat.dom.p;
+    chat.dom.size.hidden = !s.answered; chat.dom.asb.hidden = !(s.assessed && !as);
+    p.classList.toggle('fx-big', !!(s.answered && s.big && !as)); p.classList.toggle('fx-as', as);
+    var small = as || s.big, lab = small ? 'Make chat smaller' : 'Make chat bigger';
+    chat.dom.size.innerHTML = small ? ICON_SMALL : ICON_BIG; chat.dom.size.setAttribute('aria-label', lab); chat.dom.size.title = lab;
+    renderTag();
   }
   function bubble(m) {
     var d = el('div', 'fx-m ' + (m.r === 'u' ? 'u' : 'b'));
@@ -202,6 +213,9 @@
         '<div class="fx-row best"><b>Best possible outcome</b>' + esc(c.best) + '</div>' +
         '<div class="fx-row worst"><b>Worst possible outcome</b>' + esc(c.worst) + '</div>' +
         '<p class="fx-fine">These are general, illustrative figures for this prototype, not a quote or legal advice. No solicitor is live in this chat.</p>';
+    } else if (m.kind === 'assessready') {
+      d.className += ' fx-card2';
+      d.innerHTML = '<b class="fx-ct">Your legal assessment is ready</b><p>A summary of your situation, the key issues, the best and worst cases and your next steps.</p><button type="button" class="fx-opt go" data-a="assess">Open your legal assessment</button>';
     } else if (m.kind === 'options') {
       d.className += ' fx-card2';
       d.innerHTML = '<b class="fx-ct">How would you like to take this forward?</b><button type="button" class="fx-opt" data-opt="sub"><b>Purchase a monthly subscription</b><small>Cancel any time</small></button><button type="button" class="fx-opt" data-opt="bc"><b>Broadcast your enquiry to our network</b><small>Share a short summary with advisers in our network</small></button>';
@@ -231,17 +245,18 @@
       s.msgs.push({ r: 'b', t: 'Hi! I’m the ' + NAME + ' assistant, an AI. What’s happened, or what do you need help with?' }); save();
     }
     s.msgs.forEach(function (m) { box.appendChild(bubble(m)); });
-    showSize(); chips(); box.scrollTop = box.scrollHeight;
+    showSize(); chips(); box.scrollTop = box.scrollHeight; if (s.assessed && s.view === 'assess') applyView();
   }
   function chips() {
     var s = chat.s, c = chat.dom.chips; c.innerHTML = '';
     var list = [];
     if (s.step) { chat.dom.ta.placeholder = s.step === 'name' ? 'Your name' : s.step === 'email' ? 'Your email address' : 'Your phone number'; chat.dom.ta.setAttribute('inputmode', s.step === 'phone' ? 'tel' : s.step === 'email' ? 'email' : 'text'); }
     else { chat.dom.ta.placeholder = 'Type your message'; chat.dom.ta.setAttribute('inputmode', 'text'); }
-    if (!s.step && s.msgs.length <= 1) list = ['I’ve received a letter', 'Housing problem', 'Debt or money', 'Work problem', 'Talk to a person'];
+    if (!s.step && s.msgs.length <= 1 && !s.tag) list = ['I’ve received a letter', 'Housing problem', 'Debt or money', 'Work problem', 'Talk to a person'];
     else if (!s.step && !s.done) list = ['Talk to a person'];
     if (s.step === 'email' && s.after === 'answer') list = ['Continue without email'];
     if (s.step === 'name' && s.after === 'answer') list = ['Continue without name'];
+    if (s.step === 'phone' && s.after === 'answer') list = ['Continue without phone'];
     list.forEach(function (t) { var b = el('button', 'fx-chip' + (t === 'Talk to a person' ? ' hl' : ''), esc(t)); b.type = 'button'; b.onclick = function () { send(t); }; c.appendChild(b); });
     chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
   }
@@ -257,14 +272,16 @@
   }
   function askStep() {
     var s = chat.s;
-    if (s.step === 'email') say('Before we get started, what’s the best email for you, in case we get cut off or you need to go? We can carry on our chat any time.');
+    if (s.step === 'email') say(s.after === 'request' ? 'What is the best email address to reach you on?' : 'Before we get started, what’s the best email for you, in case we get cut off or you need to go? We can carry on our chat any time.');
     else if (s.step === 'name') say('Thanks. Can I take your name?');
-    else if (s.step === 'phone') say('And a phone number, in case it is easier to call? (You can type "skip" if you would rather not say.)');
+    else if (s.step === 'phone') say(s.after === 'request' ? 'And a phone number, so we can reach you if we need to.' : 'And a phone number, in case it is easier to call? You can continue without it.');
     chips();
   }
-  function beginContact(after) { var s = chat.s; s.after = after; s.step = s.data.email ? (s.data.name ? null : 'name') : 'email'; save(); if (s.step) askStep(); else afterContact(); }
+  function nextStep() { var d = chat.s.data; return !d.email ? 'email' : !d.name ? 'name' : d.phone == null ? 'phone' : null; }
+  function beginContact(after) { var s = chat.s; s.after = after; s.step = nextStep(); save(); if (s.step) askStep(); else afterContact(); }
   function afterContact() {
     var s = chat.s; s.step = null; save();
+    if (s.after === 'request') { finishRequest(); return; }
     if (s.after === 'handover') { s.after = null; finish(); return; }
     s.after = null; s.answered = true; s.turns = 1; save();
     answer(s.q);
@@ -272,8 +289,9 @@
   function answer(text) {
     var s = chat.s, r = null, first = (s.data.name || '').trim().split(/\s+/)[0];
     for (var i = 0; i < REPLIES.length; i++) if (REPLIES[i][1].test(text)) { r = REPLIES[i]; s.topic = r[0]; break; }
-    say((first ? 'Thanks, ' + first + '. ' : 'Thanks. ') + (r ? r[2] : GENERIC) + '\n\nThis answer is from an AI and is general information, not legal advice. Is there anything you would like to add?');
-    showSize(); save();
+    if (!r && s.tagTopic) { for (var j = 0; j < REPLIES.length; j++) if (REPLIES[j][0] === s.tagTopic) { r = REPLIES[j]; s.topic = r[0]; } }
+    say((first ? 'Thanks, ' + first + '. ' : 'Thanks. ') + (r ? r[2] : GENERIC) + '\n\nThis answer is from an AI and is general information, not legal advice. Your full legal assessment is ready.');
+    openAssessment(); showSize(); save();
   }
   function followUp(text) {
     var s = chat.s; s.turns = (s.turns || 1) + 1; save();
@@ -317,7 +335,7 @@
     if (step === 'name') return /^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ'’. -]*$/.test(v) && v.replace(/[^A-Za-zÀ-ɏ]/g, '').length >= 2 ? '' : 'Please enter your name using letters only (at least 2 letters).';
     if (step === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'That email address does not look right. Please check it and try again.';
     if (step === 'phone') {
-      if (/^skip$/i.test(v)) return '';
+      if (/^skip$/i.test(v)) return chat.s.after === 'request' ? 'We do need a phone number for this request, so we can reach you.' : '';
       return /^\+?[\d\s()\-]+$/.test(v) && digits(v) >= 10 && digits(v) <= 13 ? '' : 'Please enter a phone number with 10 to 13 digits. You may use spaces, brackets and dashes, with a + at the start.';
     }
     return '';
@@ -329,13 +347,13 @@
     ta.value = ''; ta.style.height = 'auto'; chat.dom.chips.innerHTML = '';
     chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
     if (s.step) {
-      var skip = /^continue without (email|name)$/i.test(text) && s.after === 'answer' && (s.step === 'email' || s.step === 'name');
+      var skip = /^continue without (email|name|phone)$/i.test(text) && s.after === 'answer' && (s.step === 'email' || s.step === 'name' || s.step === 'phone');
       var err = skip ? '' : validate(s.step, text);
       typing(function () {
         if (err) { say(err); return; }
-        if (skip) { /* polite ask, not a gate: carry on */ }
+        if (skip) { if (s.step === 'phone') s.data.phone = ''; }
         else if (s.step === 'phone' && /^skip$/i.test(text)) { s.data.phone = ''; } else s.data[s.step] = text;
-        s.step = s.step === 'email' ? 'name' : (s.step === 'name' && s.after === 'handover') ? 'phone' : null; save();
+        s.step = s.step === 'email' ? 'name' : s.step === 'name' ? 'phone' : null; save();
         if (s.step) askStep(); else afterContact();
       });
       return;
@@ -349,8 +367,8 @@
       }
       if (isHuman) { say('Of course. I’ll bring a person in. First I need a few details.'); startHandover(); return; }
       if (s.done) { say('Thanks, I’ve added that. A member of the team will see it and reply here.'); return; }
-      if (!s.answered) { s.q = text; s.topic = topicOf(text); save(); beginContact('answer'); return; }
-      if (s.journey) { say('Thanks. ' + (s.journey === 'offered' ? 'Whenever you are ready, choose one of the two options above.' : 'I’ve noted that. You can keep chatting with me, and I am an AI. No solicitor is live in this chat.')); return; }
+      if (!s.answered) { s.q = text; s.topic = topicOf(text); if (s.topic === 'general' && s.tagTopic) s.topic = s.tagTopic; save(); beginContact('answer'); return; }
+      if (s.journey && s.journey !== 'assess') { say('Thanks. ' + (s.journey === 'offered' ? 'Whenever you are ready, choose one of the two options above.' : 'I’ve noted that. You can keep chatting with me, and I am an AI. No solicitor is live in this chat.')); return; }
       followUp(text);
     });
   }
@@ -360,9 +378,9 @@
     chat.open = true; chat.dom.p.hidden = false; chat.dom.btn.classList.add('hide');
     document.body.classList.add('fx-chat-open');
     if (window.matchMedia('(max-width:600px)').matches) document.body.classList.add('fx-lock');
-    showSize();
+    applyView();
     chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
-    setTimeout(function () { chat.dom.ta.focus(); }, 30);
+    setTimeout(function () { if (!(chat.s.assessed && chat.s.view === 'assess')) chat.dom.ta.focus(); }, 30);
     if (prefill) send(prefill);
   }
   function closeChat() {
@@ -389,24 +407,8 @@
     b.addEventListener('click', function (e) { if (e.target.closest('[data-chat]')) { closeModal(true); openChat(); } });
   }
   function authModal(mode) {
-    var up = mode === 'up';
-    var b = modal(up ? 'Create your free account' : 'Sign in',
-      '<form class="fx-form" novalidate>' + (up ? '<label>Your name<input name="n" autocomplete="name" required></label>' : '') +
-      '<label>Email<input name="e" type="email" autocomplete="email" required></label>' +
-      '<label>Password<input name="p" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="8" required></label>' +
-      '<p class="fx-err" role="alert" hidden></p><button class="fx-btn" type="submit">' + (up ? 'Create free account' : 'Sign in') + '</button>' +
-      '<p class="fx-sm">' + (up ? 'Already have an account? <a href="#" data-sw="in">Sign in</a>' : 'New here? <a href="#" data-sw="up">Create a free account</a>') + '</p></form>');
-    var f = $('form', b), er = $('.fx-err', b);
-    b.addEventListener('click', function (e) { var s = e.target.closest('[data-sw]'); if (s) { e.preventDefault(); authModal(s.dataset.sw); } if (e.target.closest('[data-chat]')) { closeModal(true); openChat(); } });
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = function (n) { var i = f.elements[n]; return i ? i.value.trim() : ''; }, m = '';
-      if (up && v('n').replace(/[^A-Za-zÀ-ɏ]/g, '').length < 2) m = 'Please enter your name.';
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('e'))) m = 'Please enter a valid email address.';
-      else if (v('p').length < 8) m = 'Your password needs at least 8 characters.';
-      if (m) { er.textContent = m; er.hidden = false; return; }
-      $('.fx-mb', b).innerHTML = '<p><b>This is a prototype, so accounts are not switched on yet.</b> Nothing was saved. You can get help now with a free chat.</p><div class="fx-row"><button type="button" class="fx-btn" data-chat="1">Start live chat</button></div>';
-    });
+    var b = modal(mode === 'up' ? 'Create your free account' : 'Sign in', '<div id="fx-auth"></div>');
+    authFlow($('#fx-auth', b), mode, { close: function () { closeModal(true); }, onMode: function (st) { var h = $('h3', b); if (h) h.textContent = st.step === 'done' ? 'All done' : (st.step === 'start' || st.step === 'login') ? (st.mode === 'up' ? 'Create your free account' : 'Sign in') : 'Your account'; } });
   }
   function searchModal() {
     var b = modal('Search ' + NAME, '<form class="fx-form" role="search"><label>What are you looking for?<input type="search" autocomplete="off" placeholder="e.g. eviction, refund, debt letter"></label></form><div class="fx-qs fx-res" aria-live="polite"></div>');
@@ -521,6 +523,10 @@
     var text = (a.getAttribute('aria-label') || a.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
     var href = a.getAttribute('href');
     var raw = href === '' || href === '#';
+    if (a.closest('header .dd, header .fx-dd') && /legal-help\//.test(href || '') && /[?&](topic|task)=/.test(href)) {
+      e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); var m0 = $('#menu'); if (m0) m0.classList.remove('open');
+      tagChat((($('b', a) || a).textContent || '').trim()); return true;
+    }
     if (a.hasAttribute('data-real')) return false;
     if (a.hasAttribute('data-fx-skip')) { e.preventDefault(); return true; }
     if (a.dataset.auth) { e.preventDefault(); authModal(a.dataset.auth); return true; }
@@ -633,10 +639,219 @@
     }
   }
 
+  /* ---------- 19 Dec: tagging, legal assessment, category request ---------- */
+  var TAGKEY = { 'employment': 'work', 'housing & tenancy': 'housing', 'family & relationships': 'family', 'money & debt': 'debt', 'consumer rights': 'consumer', 'criminal matters': 'crime', 'letters & official notices': 'letter', 'benefits & universal credit': 'letter' };
+  var ASSESS = {
+    housing: { type: 'Illustrative housing dispute · England & Wales', sit: 'A housing problem, such as a notice, repairs or a deposit. Some key facts and documents are still missing.', issues: ['Your type of tenancy and what the agreement says', 'Whether any notice is valid, and the dates on it', 'Evidence: letters, messages, photos and payment records'], need: 'Tenancy agreement, any notice, key dates and messages with your landlord or agent.', steps: ['Gather your tenancy agreement, notices and messages', 'Check the dates and deadlines on anything you have been sent', 'Get free advice from a housing service before you reply'], p: [60, 70], pos: 50 },
+    debt: { type: 'Illustrative money and debt matter · England & Wales', sit: 'A debt or payment problem. Some key facts, amounts and documents are still missing.', issues: ['Whether the debt is yours and the amount is right', 'What you can genuinely afford to pay', 'Any court papers and the deadlines on them'], need: 'Letters from the creditor, the amount claimed, your income and outgoings.', steps: ['Gather every letter and any court papers', 'Check the debt and the amount, and note any deadline', 'Speak to a free debt advice charity before you agree to pay'], p: [65, 75], pos: 30 },
+    work: { type: 'Illustrative workplace dispute · England & Wales', sit: 'A problem at work. Some key facts and documents are still missing.', issues: ['Your contract and the reason you were given', 'Time limits for raising a claim, which are often short', 'Evidence: dates, messages and pay records'], need: 'Contract, any letters or emails from your employer, key dates and pay slips.', steps: ['Write down dates and what was said', 'Raise the issue in writing and keep copies', 'Ask ACAS or a union about early conciliation and time limits'], p: [55, 65], pos: 50 },
+    crime: { type: 'Illustrative criminal matter · England & Wales', sit: 'A police or court matter. Some key facts and documents are still missing.', issues: ['What you are charged with, or asked about', 'Your first hearing date and your right to free advice', 'What was said, and any evidence'], need: 'Charge sheet or police paperwork, hearing date and any bail conditions.', steps: ['Note your hearing date and what you are charged with', 'Ask for a duty solicitor or free advice before answering questions', 'Gather the paperwork and write down what happened'], p: [50, 60], pos: 85 },
+    family: { type: 'Illustrative family matter · England & Wales', sit: 'A family or relationship matter. Some key facts and arrangements are still missing.', issues: ['Arrangements for the children', 'Money, and where each of you will live', 'Whether mediation could help before court'], need: 'Dates of the separation, details of the children, and a summary of money and property.', steps: ['Write down what you would like for the children and for money', 'Look at mediation, which courts usually expect you to consider', 'Gather basic financial documents'], p: [60, 70], pos: 50 },
+    consumer: { type: 'Illustrative consumer dispute · England & Wales', sit: 'A problem with something you bought. Some key facts and documents are still missing.', issues: ['What you bought, when, and how you paid', 'Your right to a repair, replacement or refund', 'Card options such as a chargeback or Section 75'], need: 'Receipt or order confirmation, photos of the problem, and messages with the seller.', steps: ['Gather the receipt, photos and messages', 'Ask the seller in writing for the remedy you want', 'If they refuse, look at a chargeback, an ombudsman or small claims'], p: [70, 80], pos: 20 },
+    letter: { type: 'Illustrative official letter · England & Wales', sit: 'An official letter or decision. Some key facts and the letter itself are still missing.', issues: ['Who the letter is from and what it asks', 'The deadline on it', 'Whether you need to reply, pay or appeal'], need: 'The letter, the date it arrived, and any earlier correspondence.', steps: ['Note the deadline and who it is from', 'Decide whether to reply, pay or appeal', 'Ask for free help to check your reply before you send it'], p: [70, 80], pos: 25 },
+    general: { type: 'Illustrative legal matter · England & Wales', sit: 'A legal problem. Some key facts and documents are still missing.', issues: ['The key facts and dates', 'The documents you already have', 'Who else is involved'], need: 'Any letters, messages, dates and documents that relate to the problem.', steps: ['Write down what happened and when', 'Gather the letters, messages and receipts', 'Consider the free and paid help that is available'], p: [60, 70], pos: 50 }
+  };
+  var SUPPORT = ['Self-help: free guides, templates and advice services may be enough to start.', 'A legal review may help clarify your options.', 'Lawyer support is worth considering, given what may be at stake.'];
+  var I = function (p, w) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+  var I_PRINT = I('<path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/>');
+  var I_DL = I('<path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/>');
+  var I_CLIP = I('<path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.500 3.500 0 0 1 5 5l-8.500 8.500a2 2 0 0 1-3-3L15 7"/>');
+  var I_SEND = I('<path d="M5 12h14M13 6l6 6-6 6"/>', 2.2);
+  var I_WARN = I('<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.500v.5"/>');
+  var I_OK = I('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>');
+  var I_NO = I('<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>');
+  var I_SPARK = I('<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/>');
+  var COMP = [['Understand your case', I('<circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/>')], ['Review documents & evidence', I('<path d="M7 3h8l4 4v14H7zM10 12h6M10 16h6"/>')], ['Prepare letters & responses', I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')], ['Track actions & deadlines', I('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>')], ['Support through to resolution', I('<path d="M6 21V4m0 0h11l-2 4 2 4H6"/>')]];
+
+  function assessInfo() { var s = chat.s, k = s.topic && ASSESS[s.topic] ? s.topic : 'general'; return { k: k, A: ASSESS[k], C: COSTS[k] || COSTS.general }; }
+  function fupList() {
+    var s = chat.s, out = [], from = s.asIdx || 0, cur = null;
+    for (var i = from; i < s.msgs.length; i++) {
+      var m = s.msgs[i]; if (m.kind) continue;
+      if (m.r === 'u') { cur = { q: m.t, a: '' }; out.push(cur); } else if (cur) { cur.a += (cur.a ? '\n' : '') + m.t; }
+    }
+    return out.slice(-3);
+  }
+  function assessHTML() {
+    var s = chat.s, d = assessInfo(), A = d.A, C = d.C, mid = (A.p[0] + A.p[1]) / 2, circ = 2 * Math.PI * 38, off = circ * (1 - mid / 100);
+    var q = (s.q || '').trim(); if (q.length > 160) q = q.slice(0, 157) + '…';
+    var contact = [s.data.email, s.data.phone].filter(Boolean).join(' · ');
+    var lvl = A.pos < 34 ? 0 : A.pos < 67 ? 1 : 2;
+    var ol = function (a) { return '<ol class="fx-nl">' + a.map(function (x, i) { return '<li><i>' + (i + 1) + '</i>' + esc(x) + '</li>'; }).join('') + '</ol>'; };
+    var fu = fupList();
+    return '<div class="fx-as-scroll" tabindex="-1"><div class="fx-as-grid"><div class="fx-as-l">' +
+      '<div class="fx-as-top"><div><h2>Your legal assessment</h2><p>' + esc(A.type) + '</p></div><div class="fx-as-btns"><button type="button" class="fx-pill" data-x="print">' + I_PRINT + 'Print</button><button type="button" class="fx-pill" data-x="dl">' + I_DL + 'Download</button></div></div>' +
+      '<section class="fx-c"><h3>Your situation</h3><p>' + esc(A.sit) + '</p>' + (q ? '<p class="fx-you">You told us: “' + esc(q) + '”</p>' : '') + (s.tag ? '<p class="fx-you">Topic: ' + esc(s.tag) + '</p>' : '') + (contact ? '<p class="fx-you">We will use ' + esc(contact) + ' to carry on this conversation.</p>' : '') + '</section>' +
+      '<section class="fx-c"><h3>Key legal issues &amp; context</h3>' + ol(A.issues) + '</section>' +
+      '<section class="fx-c warn"><span class="fx-ic">' + I_WARN + '</span><div><h3>Information still needed</h3><p>' + esc(A.need) + '</p></div></section>' +
+      '<div class="fx-2"><section class="fx-c ok"><span class="fx-ic">' + I_OK + '</span><div><h3>Best-case scenario</h3><p>' + esc(C.best) + '</p></div></section><section class="fx-c bad"><span class="fx-ic">' + I_NO + '</span><div><h3>Worst-case scenario</h3><p>' + esc(C.worst) + '</p></div></section></div>' +
+      '<section class="fx-c"><h3>Your next steps</h3>' + ol(A.steps) + '</section>' +
+      '<section class="fx-c"><h3>What getting help could cost</h3><p>' + esc(C.cost) + '</p><p class="fx-fine">Example figures for this prototype, not a quote.</p></section>' +
+      (fu.length ? '<section class="fx-c"><h3>Your follow-up questions</h3>' + fu.map(function (f) { return '<div class="fx-fq"><b>' + esc(f.q) + '</b><p>' + (f.a ? esc(f.a).replace(/\n/g, '<br>') : 'Thinking…') + '</p></div>'; }).join('') + '</section>' : '') +
+      '</div><aside class="fx-as-r">' +
+      '<section class="fx-c pr"><h3>Prospects of resolution</h3><div class="fx-pr"><div class="fx-ring"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="38" class="t"/><circle cx="45" cy="45" r="38" class="v" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 45 45)"/></svg><b>' + A.p[0] + '–' + A.p[1] + '%</b></div><div><b>Confidence: limited</b><p>Not a reliable prediction of a court outcome.</p></div></div><p class="fx-fine">Illustrative estimate only</p></section>' +
+      '<section class="fx-c sup"><h3>Recommended level of support</h3><input type="range" min="0" max="100" value="' + A.pos + '" aria-label="Level of support, from self-help to lawyer support" id="fx-lvl"><div class="fx-lv"><span>Self-help</span><span>Legal review</span><span>Lawyer support</span></div><p id="fx-lvt" aria-live="polite">' + SUPPORT[lvl] + '</p><button type="button" class="fx-big-btn" data-x="lawyer">Find Me A Lawyer</button></section>' +
+      '<section class="fx-c comp"><div class="fx-ch"><span class="fx-sp">' + I_SPARK + '</span><div><h3>Your AI Companion: from start to finish</h3><p>Ongoing AI support at every stage of your legal journey.</p></div></div><ol class="fx-co">' + COMP.map(function (c) { return '<li><i>' + c[1] + '</i><span>' + esc(c[0]) + '</span></li>'; }).join('') + '</ol><p class="fx-it">Your case stays together as new information is added.</p><button type="button" class="fx-big-btn" data-x="support">Get Ongoing AI Support</button><small>Monthly subscription</small></section>' +
+      '</aside></div></div>' +
+      '<form class="fx-ass-in" autocomplete="off"><button type="button" class="fx-clip" data-x="clip" aria-label="Attach a document (prototype: nothing is uploaded)">' + I_CLIP + '</button><input type="file" class="fx-file" hidden><input type="text" aria-label="Ask a follow-up question" placeholder="Ask a follow-up question or upload a document…"><button type="submit" class="fx-send" aria-label="Send">' + I_SEND + '</button></form>' +
+      '<p class="fx-ass-disc">AI-generated information, not legal advice. Uploads are optional; in this prototype nothing is uploaded or saved.</p>';
+  }
+  function renderAssess() {
+    var box = chat.dom.assess, keep = $('.fx-as-scroll', box), st = keep ? keep.scrollTop : 0, typed = $('.fx-ass-in input[type=text]', box); var tv = typed ? typed.value : '';
+    box.innerHTML = assessHTML();
+    var sc = $('.fx-as-scroll', box); if (sc) sc.scrollTop = st; var t2 = $('.fx-ass-in input[type=text]', box); if (t2) t2.value = tv;
+  }
+  function setView(v) {
+    var s = chat.s; s.view = v; if (v === 'chat') { s.big = false; document.body.classList.remove('fx-printing'); } save(); applyView();
+    if (v === 'chat') chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
+  }
+  function applyView() {
+    var s = chat.s, p = chat.dom.p, as = !!(s.assessed && s.view === 'assess');
+    p.classList.toggle('fx-as', as); chat.dom.assess.hidden = !as;
+    if (as) { renderAssess(); if (window.matchMedia('(max-width:600px)').matches) document.body.classList.add('fx-lock'); }
+    showSize();
+  }
+  function openAssessment() {
+    var s = chat.s; if (!s.journey) s.journey = 'assess';
+    s.assessed = true; s.view = 'assess'; say('', { kind: 'assessready' }); s.asIdx = s.msgs.length; save(); applyView();
+  }
+  function sheet(kind) {
+    var box = chat.dom.assess; var old = $('.fx-sheet', box); if (old) old.remove();
+    var d = el('div', 'fx-sheet'); var inner = bubble({ r: 'b', kind: kind, topic: chat.s.topic }); inner.className = 'fx-sh-in';
+    d.appendChild(inner); var x = el('button', 'fx-sh-x', 'Close'); x.type = 'button'; x.setAttribute('data-x', 'sheetx'); d.appendChild(x); box.appendChild(d);
+    var f = $('button', inner); if (f) f.focus();
+  }
+  function assessClick(e) {
+    var s = chat.s, b = e.target.closest('[data-x],[data-opt]'); if (!b) return;
+    var o = b.getAttribute('data-opt');
+    if (o) {
+      var sh = $('.fx-sheet .fx-sh-in', chat.dom.assess);
+      if (o === 'subok') { s.journey = 'subscribed'; save(); if (sh) sh.innerHTML = '<span class="fx-ai">Demo</span><b class="fx-ct">You are subscribed (demo)</b><p>Normally you would get a confirmation at ' + esc(s.data.email || 'your email') + ' and could cancel any time from your account. Nothing was charged.</p>'; }
+      else if (o === 'bcok') { s.journey = 'broadcast'; save(); if (sh) sh.innerHTML = '<span class="fx-ai">Demo</span><b class="fx-ct">Your enquiry was broadcast (demo)</b><p>Normally, advisers who can help would reply to ' + esc(s.data.email || 'your email') + ' within one working day, and you choose who to talk to. I am an AI, and no solicitor is live in this chat.</p>'; }
+      else { var f = $('.fx-sheet', chat.dom.assess); if (f) f.remove(); }
+      return;
+    }
+    var x = b.getAttribute('data-x');
+    if (x === 'print') { document.body.classList.add('fx-printing'); window.print(); setTimeout(function () { document.body.classList.remove('fx-printing'); }, 500); }
+    else if (x === 'dl') downloadAssessment();
+    else if (x === 'lawyer') sheet('bcast');
+    else if (x === 'support') sheet('checkout');
+    else if (x === 'sheetx') { var f2 = $('.fx-sheet', chat.dom.assess); if (f2) f2.remove(); }
+    else if (x === 'clip') $('.fx-file', chat.dom.assess).click();
+  }
+  function downloadAssessment() {
+    var d = assessInfo(), A = d.A, C = d.C, s = chat.s, li = function (a) { return '<ol>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>'; };
+    var html = '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Your legal assessment</title><style>body{font:16px/1.5 Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#101C3A}h1{font-size:28px}h2{font-size:18px;margin:20px 0 6px}.f{color:#52617A;font-size:13px}</style></head><body><h1>Your legal assessment</h1><p class="f">' + esc(A.type) + '. Free Lawyer. Prototype with example content.</p>' +
+      '<h2>Your situation</h2><p>' + esc(A.sit) + '</p>' + (s.q ? '<p>You told us: “' + esc(s.q) + '”</p>' : '') + '<h2>Key legal issues &amp; context</h2>' + li(A.issues) + '<h2>Information still needed</h2><p>' + esc(A.need) + '</p>' +
+      '<h2>Best-case scenario</h2><p>' + esc(C.best) + '</p><h2>Worst-case scenario</h2><p>' + esc(C.worst) + '</p><h2>Your next steps</h2>' + li(A.steps) + '<h2>What getting help could cost</h2><p>' + esc(C.cost) + '</p>' +
+      '<h2>Prospects of resolution</h2><p>' + A.p[0] + '–' + A.p[1] + '% (illustrative estimate only). Confidence: limited. Not a reliable prediction of a court outcome.</p><p class="f">AI-generated information, not legal advice.</p></body></html>';
+    var url = URL.createObjectURL(new Blob([html], { type: 'text/html' })), a = document.createElement('a');
+    a.href = url; a.download = 'free-lawyer-assessment.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('Your assessment was downloaded.');
+  }
+  function afterBusy(cb) { var n = 0, t = setInterval(function () { if (!chat.busy || ++n > 40) { clearInterval(t); cb(); } }, 150); }
+  function assessSend(text) {
+    text = (text || '').trim(); if (!text || chat.busy) return; var s = chat.s;
+    send(text); renderAssess();
+    afterBusy(function () { if (s.step) setView('chat'); else { renderAssess(); var sc = $('.fx-as-scroll', chat.dom.assess); if (sc) sc.scrollTop = sc.scrollHeight; } });
+  }
+  function attachFile(file) {
+    if (!file) return; var s = chat.s; s.files = (s.files || []).concat(file.name); save();
+    var name = file.name.length > 60 ? file.name.slice(0, 57) + '…' : file.name;
+    s.msgs.push({ r: 'u', t: 'Attached: ' + name }); chat.dom.msgs.appendChild(bubble({ r: 'u', t: 'Attached: ' + name })); save(); if (s.assessed && s.view === 'assess') renderAssess();
+    typing(function () {
+      say('Thanks, I can see you added “' + name + '”. In this prototype, files are not uploaded or read, so please type a short summary of what it says and I will carry on from there.');
+      if (s.assessed && s.view === 'assess') renderAssess();
+    });
+  }
+  function renderTag() {
+    var s = chat.s, t = chat.dom.tag; if (!t) return;
+    if (!s.tag) { t.hidden = true; t.innerHTML = ''; return; }
+    t.hidden = false; t.innerHTML = '<span class="fx-tg"><i aria-hidden="true">' + I('<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.500" cy="8.500" r="1"/>') + '</i>Topic: <b>' + esc(s.tag) + '</b></span><button type="button" data-a="untag" aria-label="Remove topic tag">' + ICON_X + '</button>';
+  }
+  function resetCase(keep) {
+    var s = chat.s, data = s.data || {};
+    chat.s = { msgs: [], step: null, data: data, done: false, priority: false, turns: 0, answered: false, big: false, topic: 'general', after: null, q: '', tag: '', view: 'chat', assessed: false, files: [], journey: null };
+    return chat.s;
+  }
+  function tagChat(name) {
+    if (!chat.dom.p) return; closeModal(true);
+    var s = chat.s; if (s.answered || s.done || s.msgs.length > 1 || s.step) s = resetCase();
+    s.tag = name; s.tagTopic = TAGKEY[name.toLowerCase()] || ''; if (s.tagTopic) s.topic = s.tagTopic;
+    s.msgs = [{ r: 'b', t: 'Hi! I’m the ' + NAME + ' assistant, an AI. You picked ' + name + '. Please tell us what’s happened in your own words. You can also add a letter or document with the paperclip (in this prototype nothing is uploaded).' }]; save();
+    render(); openChat();
+  }
+  function requestCategory(text) {
+    if (!chat.dom.p) return; closeModal(true);
+    var s = chat.s; if (s.answered || s.done || s.msgs.length > 1 || s.step) s = resetCase();
+    s.tag = ''; s.q = text; s.after = 'request';
+    s.msgs = [{ r: 'u', t: 'I can’t find my category: ' + text }, { r: 'b', t: 'Thanks. We don’t cover that as a topic yet, so I’ll log it as a request for our team to look at. They may add it. I just need a few details so we can tell you what happens.' }];
+    s.step = !s.data.email ? 'email' : !s.data.name ? 'name' : (s.data.phone == null ? 'phone' : null); save();
+    render(); openChat();
+    if (s.step) askStep(); else finishRequest();
+  }
+  function finishRequest() {
+    var s = chat.s, first = (s.data.name || '').trim().split(/\s+/)[0];
+    s.step = null; s.after = null; s.reqDone = true; save();
+    say('Thanks' + (first ? ', ' + first : '') + '. Your request for a new category (“' + (s.q.length > 80 ? s.q.slice(0, 77) + '…' : s.q) + '”) has been submitted (demo). We will email ' + (s.data.email || 'you') + (s.data.phone ? ' or call ' + s.data.phone : '') + ' to let you know. I am an AI, and no person is live in this chat. You can ask me a question now if you like.');
+    s.q = ''; save(); chips();
+  }
+
+  /* ---------- sign in / create account: email or social, a one-time code, then a password ---------- */
+  var PROV = { Google: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.600 12.230c0-.700-.060-1.400-.180-2.050H12v3.870h5.400a4.620 4.620 0 0 1-2 3.030v2.500h3.240c1.900-1.750 2.960-4.320 2.960-7.350z"/><path fill="#34A853" d="M12 22c2.700 0 4.960-.900 6.620-2.420l-3.240-2.500c-.900.600-2.040.960-3.380.960-2.600 0-4.810-1.760-5.600-4.120H3.050v2.590A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.400 13.920a6 6 0 0 1 0-3.840V7.490H3.050a10 10 0 0 0 0 9.020z"/><path fill="#EA4335" d="M12 5.960c1.470 0 2.790.500 3.830 1.500l2.870-2.870A10 10 0 0 0 3.050 7.490l3.350 2.590C7.190 7.720 9.400 5.960 12 5.960z"/></svg>', Apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.400 12.700c0-2.400 2-3.500 2.100-3.600-1.100-1.700-2.900-1.900-3.500-1.900-1.500-.200-2.900.900-3.700.900-.800 0-1.900-.900-3.200-.800-1.600 0-3.200 1-4 2.400-1.700 3-.400 7.400 1.200 9.800.800 1.200 1.800 2.500 3 2.400 1.200 0 1.700-.800 3.100-.800 1.500 0 1.900.800 3.200.800 1.300 0 2.100-1.200 2.900-2.400.9-1.300 1.300-2.700 1.300-2.700-.100 0-2.400-.900-2.400-3.700zM14 5.600c.700-.800 1.100-1.900 1-3-1 0-2.100.600-2.800 1.400-.600.700-1.200 1.800-1 2.900 1.100.100 2.100-.500 2.800-1.300z"/></svg>', Microsoft: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M3 3h8.500v8.500H3z"/><path fill="#7FBA00" d="M12.500 3H21v8.500h-8.500z"/><path fill="#00A4EF" d="M3 12.500h8.500V21H3z"/><path fill="#FFB900" d="M12.500 12.500H21V21h-8.500z"/></svg>' };
+  function authFlow(root, mode, opts) {
+    opts = opts || {}; var st = { mode: mode === 'up' ? 'up' : 'in', step: 'start', email: '', prov: '', reset: false };
+    var okEmail = function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); };
+    function social() { return '<div class="fa-soc">' + Object.keys(PROV).map(function (p) { return '<button type="button" class="fa-sb" data-p="' + p + '">' + PROV[p] + '<span>Continue with ' + p + '</span></button>'; }).join('') + '</div>'; }
+    function note() { return '<p class="fa-note">' + I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>') + 'Prototype: accounts are not switched on yet, so nothing you enter is saved. Use the code 123456.</p>'; }
+    function eye(n) { return '<span class="fa-pw"><input name="' + n + '" type="password" autocomplete="' + (n === 'pw' && st.step === 'login' ? 'current-password' : 'new-password') + '"><button type="button" data-eye aria-pressed="false">Show</button></span>'; }
+    function draw(err) {
+      var h = '', e = err ? '<p class="fa-err" role="alert">' + esc(err) + '</p>' : '';
+      var tabs = st.step === 'start' || st.step === 'login' ? '<div class="fa-tabs" role="tablist"><button type="button" role="tab" data-m="in" aria-selected="' + (st.mode === 'in') + '">Sign in</button><button type="button" role="tab" data-m="up" aria-selected="' + (st.mode === 'up') + '">Create account</button></div>' : '';
+      if (st.step === 'start' && st.mode === 'up') h = tabs + social() + '<p class="fa-or"><span>or use your email</span></p><form data-f="send" novalidate><label>Email<input name="email" type="email" autocomplete="email" inputmode="email" value="' + esc(st.email) + '"></label>' + e + '<button class="fa-go" type="submit">Email me a code</button></form><p class="fa-sm">Already have an account? <a href="#" data-m="in">Sign in</a></p>' + note();
+      else if (st.step === 'start') h = tabs + social() + '<p class="fa-or"><span>or sign in with your email</span></p><form data-f="login" novalidate><label>Email<input name="email" type="email" autocomplete="email" inputmode="email" value="' + esc(st.email) + '"></label><label>Password' + eye('pw') + '</label><div class="fa-row"><label class="fa-keep"><input type="checkbox" name="keep"> Keep me signed in</label><a href="#" data-forgot>Forgot password?</a></div>' + e + '<button class="fa-go" type="submit">Sign in</button></form><p class="fa-sm">New to Free Lawyer? <a href="#" data-m="up">Create a free account</a></p>' + note();
+      else if (st.step === 'social') h = '<h4>Continue with ' + esc(st.prov) + '</h4><p>On the live site you would be sent to ' + esc(st.prov) + ' to approve. Here, enter the email on your ' + esc(st.prov) + ' account to carry on.</p><form data-f="social" novalidate><label>Email<input name="email" type="email" autocomplete="email" inputmode="email" value="' + esc(st.email) + '"></label>' + e + '<button class="fa-go" type="submit">Continue</button><button type="button" class="fa-back" data-back>Back</button></form>';
+      else if (st.step === 'otp') h = '<h4>Check your email</h4><p>We sent a 6-digit code to <b>' + esc(st.email) + '</b>. Enter it below.</p><form data-f="otp" novalidate><div class="fa-code" role="group" aria-label="6-digit code">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<input inputmode="numeric" maxlength="1" autocomplete="' + (i ? 'off' : 'one-time-code') + '" aria-label="Digit ' + (i + 1) + '">'; }).join('') + '</div>' + e + '<button class="fa-go" type="submit">Verify code</button><div class="fa-row"><button type="button" class="fa-back" data-back>Change email</button><a href="#" data-resend>Send a new code</a></div></form><p class="fa-note">Prototype: use the code 123456.</p>';
+      else if (st.step === 'pass') h = '<h4>' + (st.reset ? 'Choose a new password' : 'Now set a password') + '</h4><p>You will use it, or ' + esc(st.prov || 'a social account') + ', to sign in next time.</p><form data-f="pass" novalidate><label>Password' + eye('pw') + '</label><label>Confirm password' + eye('pw2') + '</label><ul class="fa-rules"><li data-r="len">At least 8 characters</li><li data-r="let">A letter</li><li data-r="num">A number</li></ul>' + e + '<button class="fa-go" type="submit">' + (st.reset ? 'Save password' : 'Create account') + '</button></form>';
+      else if (st.step === 'forgot') h = '<h4>Reset your password</h4><p>Enter your email and we will send you a code.</p><form data-f="forgot" novalidate><label>Email<input name="email" type="email" autocomplete="email" inputmode="email" value="' + esc(st.email) + '"></label>' + e + '<button class="fa-go" type="submit">Email me a code</button><button type="button" class="fa-back" data-back>Back to sign in</button></form>';
+      else if (st.step === 'done') h = '<div class="fa-done"><span class="fa-tick">' + I_OK + '</span><h4>' + (st.did === 'in' ? 'You are signed in (prototype)' : st.did === 'reset' ? 'Password updated (prototype)' : 'Your account is ready (prototype)') + '</h4><p>Accounts are not switched on yet, so nothing was saved. You can get help now with a free chat.</p><button type="button" class="fa-go" data-chat>Start a chat</button></div>';
+      root.innerHTML = '<div class="fa" data-step="' + st.step + '">' + h + '</div>'; root.setAttribute('data-auth-step', st.step);
+      if (opts.onMode) opts.onMode(st);
+      var f = $('input:not([type=checkbox]),button.fa-go', root); if (f && opts.focus !== false) { try { f.focus(); } catch (x) { } }
+    }
+    function go(step, err) { st.step = step; draw(err); }
+    root.onclick = function (ev) {
+      var t = ev.target;
+      var m = t.closest('[data-m]'); if (m) { ev.preventDefault(); st.mode = m.getAttribute('data-m'); st.step = 'start'; draw(); return; }
+      var p = t.closest('[data-p]'); if (p) { st.prov = p.getAttribute('data-p'); go('social'); return; }
+      if (t.closest('[data-forgot]')) { ev.preventDefault(); st.reset = true; go('forgot'); return; }
+      if (t.closest('[data-resend]')) { ev.preventDefault(); toast('A new code was sent (prototype: use 123456).'); return; }
+      if (t.closest('[data-back]')) { var prev = { social: 'start', forgot: 'start', otp: st.prov ? 'social' : (st.reset ? 'forgot' : 'start') }[st.step] || 'start'; if (st.step === 'forgot') st.reset = false; go(prev); return; }
+      var eb = t.closest('[data-eye]'); if (eb) { var i = $('input', eb.parentNode), show = i.type === 'password'; i.type = show ? 'text' : 'password'; eb.textContent = show ? 'Hide' : 'Show'; eb.setAttribute('aria-pressed', show); return; }
+      if (t.closest('[data-chat]')) { if (opts.close) opts.close(); openChat(); }
+    };
+    root.oninput = function (ev) {
+      var i = ev.target;
+      if (i.closest('.fa-code')) { i.value = i.value.replace(/\D/g, '').slice(0, 1); if (i.value && i.nextElementSibling) i.nextElementSibling.focus(); }
+      if (i.name === 'pw' && st.step === 'pass') { var v = i.value; [['len', v.length >= 8], ['let', /[A-Za-z]/.test(v)], ['num', /\d/.test(v)]].forEach(function (r) { var li = $('[data-r="' + r[0] + '"]', root); if (li) li.classList.toggle('ok', r[1]); }); }
+    };
+    root.onkeydown = function (ev) { var i = ev.target; if (i.closest && i.closest('.fa-code') && ev.key === 'Backspace' && !i.value && i.previousElementSibling) i.previousElementSibling.focus(); };
+    root.onpaste = function (ev) { var i = ev.target; if (i.closest && i.closest('.fa-code')) { var d = (ev.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (d) { ev.preventDefault(); $$('.fa-code input', root).forEach(function (x, k) { x.value = d.charAt(k) || ''; }); } } };
+    root.onsubmit = function (ev) {
+      ev.preventDefault(); var f = ev.target, k = f.getAttribute('data-f'), v = function (n) { var x = f.elements[n]; return x ? x.value.trim() : ''; };
+      if (k === 'send' || k === 'social' || k === 'forgot') { if (!okEmail(v('email'))) { st.email = v('email'); return draw('Please enter a valid email address.'); } st.email = v('email'); st.reset = k === 'forgot'; if (k === 'social' && st.mode === 'in') { st.did = 'in'; return go('done'); } return go('otp'); }
+      if (k === 'login') { if (!okEmail(v('email'))) { st.email = v('email'); return draw('Please enter a valid email address.'); } st.email = v('email'); if (v('pw').length < 8) return draw('Your password needs at least 8 characters.'); st.did = 'in'; return go('done'); }
+      if (k === 'otp') { var code = $$('.fa-code input', f).map(function (x) { return x.value; }).join(''); if (code.length < 6) return draw('Please enter all 6 digits.'); if (code !== '123456') return draw('That code is not right. In this prototype, use 123456.'); return go('pass'); }
+      if (k === 'pass') { var a = v('pw'), b = v('pw2'); if (a.length < 8 || !/[A-Za-z]/.test(a) || !/\d/.test(a)) return draw('Your password needs at least 8 characters, a letter and a number.'); if (a !== b) return draw('The two passwords do not match.'); st.did = st.reset ? 'reset' : 'up'; return go('done'); }
+    };
+    draw();
+  }
+
   /* ---------- go ---------- */
   function init() {
     buildChat(); buildNav(); buildTemplates(); wireExtras(); wireLinks();
-    window.FXApi = { openChat: openChat, toast: toast, modal: modal, closeModal: closeModal, catModal: catModal, authModal: authModal, contactModal: contactModal, tplModal: tplModal, templates: TEMPLATES };
+    $$('[data-authflow]').forEach(function (n) { authFlow(n, 'in', { focus: false, onMode: function (st) { var h = $('#auth-h'); if (h) h.textContent = st.step === 'done' ? 'You are all set' : st.mode === 'up' ? 'Create your free account' : 'Sign in to your cases'; } }); });
+    window.FXApi = { openChat: openChat, toast: toast, modal: modal, closeModal: closeModal, catModal: catModal, tag: tagChat, request: requestCategory, authFlow: authFlow, authModal: authModal, contactModal: contactModal, tplModal: tplModal, templates: TEMPLATES };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -47,11 +47,24 @@
     'Benefits & Universal Credit': { h: 'What’s happened with your claim?', q: ['My claim was refused', 'My payments were reduced or stopped', 'I want to appeal a decision', 'I’m not sure which one applies'], urgent: 'Appeal deadlines are usually short, so check yours as soon as you can.' }
   };
   var GENERIC = { h: 'What would you like to do?', q: ['I’ve received a letter about this', 'I want to understand my rights', 'I want to write a letter', 'I’m not sure which one applies'], urgent: 'If you are worried about a deadline, tell us and we will help you check it.' };
+  var GCOL = { work: '#315CF5', homes: '#D6364B', family: '#7955EB', money: '#00806D', health: '#0B84C6', crime: '#B7650A', courts: '#1E8E5A', rights: '#C2308A' };
+  var GICO = {
+    work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    homes: '<path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/>',
+    family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.700-6 6-6s6 2.500 6 6M15 14c3 0 6 1.500 6 5"/>',
+    money: '<circle cx="12" cy="12" r="9"/><path d="M14.500 9.200c-.4-1-1.400-1.700-2.500-1.700-1.400 0-2.500.8-2.500 2s1 1.700 2.500 2 2.500.8 2.500 2-1.100 2-2.500 2c-1.200 0-2.200-.6-2.600-1.600M12 6v1.500M12 16.500V18"/>',
+    health: '<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>',
+    crime: '<path d="M12 3 4 6v6c0 5 3.400 8.400 8 9 4.600-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+    courts: '<path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',
+    rights: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
+  };
+  function coin(gid, big) { return '<span class="lh-coin' + (big ? ' big' : '') + '" style="--gc:' + (GCOL[gid] || '#315CF5') + '" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (GICO[gid] || GICO.work) + '</svg></span>'; }
   var ALLTOPICS = [];
   GROUPS.forEach(function (g) { g.main.forEach(function (n) { ALLTOPICS.push({ n: n, g: g.id, spec: false }); }); g.spec.forEach(function (n) { ALLTOPICS.push({ n: n, g: g.id, spec: true }); }); });
 
   var GUIDE = { 'Employment': 'employment', 'Housing & tenancy': 'housing', 'Family & relationships': 'family', 'Money & debt': 'money-debt', 'Consumer rights': 'consumer', 'Criminal matters': 'criminal' };
   var state = { topic: '', view: 'groups', open: '' };
+  function groupOf(name) { for (var i = 0; i < ALLTOPICS.length; i++) if (ALLTOPICS[i].n === name) return ALLTOPICS[i].g; return ''; }
   function slugOf(n) { return n.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function topicFromSlug(s) { if (SLUG[s]) return SLUG[s]; for (var i = 0; i < ALLTOPICS.length; i++) if (slugOf(ALLTOPICS[i].n) === s) return ALLTOPICS[i].n; return ''; }
   function match(text) {
@@ -65,12 +78,27 @@
   }
 
   /* ---- topic panel ---- */
-  var panel = $('#lh-topic'), guide = $('#lh-guide');
+  var panel = $('#lh-topic'), guide = $('#lh-guide'), q = $('#lhq');
+  function renderTag() {
+    var slot = $('#lh-tagslot'), n = state.topic;
+    if (n) {
+      var gid = groupOf(n);
+      slot.innerHTML = '<span class="lh-tagchip" style="--gc:' + (GCOL[gid] || '#315CF5') + '">' + coin(gid) + '<b>' + esc(n) + '</b><button type="button" id="lh-untag" aria-label="Remove the ' + esc(n) + ' tag">×</button></span>';
+      $('#lh-untag').onclick = function () { selectTopic('', { quiet: true }); };
+      $('#lh-prompt').innerHTML = 'You picked <b>' + esc(n) + '</b>. Tell us what’s happened below, and add any letters or documents that go with it.';
+      q.placeholder = 'Tell us what’s happened with ' + n.toLowerCase() + '…';
+    } else {
+      slot.innerHTML = '<span class="lh-tagempty">Not tagged yet. Pick one below or just describe it.</span>';
+      $('#lh-prompt').textContent = 'Tell us what happened, upload a letter or ask a question. Free Lawyer AI is an AI service, and no person is live in the chat unless it says so.';
+      q.placeholder = 'For example: My landlord says I have to leave on Friday.';
+    }
+    $$('#lh-tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tag') === n); });
+  }
   function selectTopic(name, opts) {
     state.topic = name; opts = opts || {};
     try { history.replaceState(null, '', name ? ('?topic=' + (Object.keys(SLUG).filter(function (k) { return SLUG[k] === name; })[0] || slugOf(name))) : location.pathname); } catch (e) { }
-    renderTopic(opts.note);
-    if (name && !opts.quiet) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    renderTopic(opts.note); renderTag();
+    if (name && !opts.quiet) { window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(function () { try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); } }, 450); }
   }
   function renderTopic(note) {
     guide.innerHTML = ''; guide.hidden = true;
@@ -86,7 +114,7 @@
       '<a href="#urgent" class="lh-urgent-link" id="lh-ul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2.500 20h19zM12 10v4.500M12 17.500v.5"/></svg><span>' + esc(d.urgent) + '</span></a>' +
       '<p class="lh-guidelink"><a href="' + (GUIDE[n] ? '../get-advice/' + GUIDE[n] + '/' : '../get-advice/') + '" data-real>' + (GUIDE[n] ? 'Read the full guide: ' + esc(n) : 'Browse all advice guides') + ' <span aria-hidden="true">→</span></a></p>' +
       '</div></div>';
-    $('#lh-change').onclick = function () { selectTopic('', {}); $('#lh-browse').scrollIntoView({ behavior: 'smooth' }); };
+    $('#lh-change').onclick = function () { selectTopic('', { quiet: true }); $('#lh-browse').scrollIntoView({ behavior: 'smooth' }); };
     $('#lh-ul').onclick = function (e) { e.preventDefault(); openUrgent(true); };
     $$('.lh-qb', panel).forEach(function (b) { b.onclick = function () { startGuide(n, d.q[+b.getAttribute('data-q')], +b.getAttribute('data-q') === d.q.length - 1); }; });
   }
@@ -154,17 +182,51 @@
   $('#lh-exit').onclick = quickExit;
 
   /* ---- 01: describe the problem ---- */
-  var q = $('#lhq');
   $('#lh-find').onclick = function () {
     var v = q.value.trim(), err = $('#lh-err');
-    if (!v) { err.hidden = false; err.textContent = 'Tell us a little about what has happened, or choose a topic below.'; q.focus(); return; }
+    if (!v && !state.topic) { err.hidden = false; err.textContent = 'Tell us a little about what has happened, or pick a category.'; q.focus(); return; }
     err.hidden = true;
-    var m = match(v);
-    if (m) selectTopic(m, { note: 'We think this is about ' + m + '. Not right? Use Change topic.' });
-    else { noMatch(); }
+    var m = state.topic || match(v);
+    if (m && m !== state.topic) selectTopic(m, { quiet: true, note: 'We think this is about ' + m + '. Not right? Use Change topic.' });
+    if (m && api().tag) api().tag(m);
+    chat(v);
   };
-  $('#lh-up').onclick = function () { taskModal('letter'); };
+  var files = [];
+  function drawFiles() {
+    $('#lh-files').innerHTML = files.map(function (f, i) { return '<span class="lh-fchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h8l4 4v14H7z"/></svg>' + esc(f) + ' <i>added (prototype: not uploaded)</i><button type="button" data-i="' + i + '" aria-label="Remove ' + esc(f) + '">×</button></span>'; }).join('');
+    $$('#lh-files button').forEach(function (b) { b.onclick = function () { files.splice(+b.getAttribute('data-i'), 1); drawFiles(); }; });
+  }
+  [['#lh-up', '#lh-file'], ['#lh-photo', '#lh-cam']].forEach(function (p) {
+    $(p[0]).onclick = function () { $(p[1]).click(); };
+    $(p[1]).onchange = function () { var f = this.files && this.files[0]; if (f) { files.push(f.name.length > 40 ? f.name.slice(0, 37) + '…' : f.name); drawFiles(); } this.value = ''; };
+  });
+  q.addEventListener('input', function () { $('#lh-count').textContent = q.value.length.toLocaleString('en-GB') + ' / 2,000'; });
+  $$('#lh-tabs button').forEach(function (b) { b.onclick = function () { var n = b.getAttribute('data-tag'); selectTopic(state.topic === n ? '' : n, { quiet: true }); try { q.focus({ preventScroll: true }); } catch (e) { } }; });
   $('#lh-choose').onclick = function (e) { e.preventDefault(); $('#lh-browse').scrollIntoView({ behavior: 'smooth' }); };
+
+  /* ---- Can't find your category? The AI checks it against what we already cover ---- */
+  (function () {
+    var form = $('#lh-cant-form'), out = $('#lh-cant-out'), inp = $('#lh-cant-in');
+    function none(v) {
+      out.innerHTML = '<div class="lh-cant-no"><b>We don’t have a category for that yet.</b><p>You can send us a request. A short chat takes your name, email and phone number, so the team can let you know if we add it.</p><button type="button" class="btn btn-pink" id="lh-c-req">Send a request</button></div>';
+      $('#lh-c-req').onclick = function () { if (api().request) api().request(v); };
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); var v = inp.value.trim();
+      if (v.length < 3) { out.innerHTML = '<p class="lh-error" role="alert">Describe it in a few words, so we can check.</p>'; inp.focus(); return; }
+      out.innerHTML = '<p class="lh-checking" role="status">Free Lawyer AI is checking…</p>';
+      setTimeout(function () {
+        var m = match(v);
+        if (m) {
+          var gid = groupOf(m), g = GROUPS.filter(function (x) { return x.id === gid; })[0];
+          out.innerHTML = '<div class="lh-cant-yes">' + coin(gid, true) + '<div><b>Good news: we already cover this.</b><p>It looks like <b>' + esc(m) + '</b>' + (g ? ' (in ' + esc(g.t) + ')' : '') + '. Open it and we will tag it for you.</p><div class="lh-cant-acts"><button type="button" class="btn btn-pink" id="lh-c-open">Open ' + esc(m) + '</button><button type="button" class="lh-linkbtn" id="lh-c-no">That’s not what I mean</button></div></div></div>';
+          $('#lh-c-open').onclick = function () { selectTopic(m); };
+          $('#lh-c-no').onclick = function () { none(v); };
+        } else none(v);
+      }, 700);
+    });
+  })();
+  function noopFind() { }
   function noMatch() {
     state.topic = ''; renderTopic(); panel.hidden = false;
     panel.innerHTML = '<div class="wrap"><div class="lh-topic-card"><h2>We couldn’t match that to a topic yet</h2><p>That’s fine. Answer a few short questions, browse every topic below, or talk to a person.</p>' +
@@ -223,7 +285,7 @@
 
   /* ---- 03: browse by topic + A–Z + search ---- */
   var browseBody = $('#lh-browse-body');
-  function topicBtn(x) { return '<button type="button" class="lh-tb' + (x.spec ? ' spec' : '') + '" data-t="' + esc(x.n) + '">' + esc(x.n) + (x.spec ? '<small>Specialist</small>' : '') + '</button>'; }
+  function topicBtn(x) { var g = x.g || groupOf(x.n); return '<button type="button" class="lh-tb' + (x.spec ? ' spec' : '') + '" style="--gc:' + (GCOL[g] || '#315CF5') + '" data-t="' + esc(x.n) + '">' + coin(g) + '<span>' + esc(x.n) + (x.spec ? '<small>Specialist</small>' : '') + '</span></button>'; }
   function drawBrowse() {
     var v = ($('#lh-search').value || '').trim().toLowerCase(), h = '';
     var list = ALLTOPICS.filter(function (x) { return !v || (x.n + ' ' + (ALIAS[x.n] || '')).toLowerCase().indexOf(v) > -1 || match(v) === x.n; });
@@ -236,8 +298,8 @@
     } else {
       h = GROUPS.map(function (g) {
         var open = state.open === g.id || state.open === 'all';
-        return '<div class="lh-group' + (open ? ' open' : '') + '"><button type="button" class="lh-gh" data-g="' + g.id + '" aria-expanded="' + open + '"><span><b>' + esc(g.t) + '</b><small>' + g.ex.map(esc).join(' · ') + '</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
-          '<div class="lh-gb"' + (open ? '' : ' hidden') + '><div class="lh-tbs">' + g.main.map(function (n) { return topicBtn({ n: n }); }).join('') + g.spec.map(function (n) { return topicBtn({ n: n, spec: true }); }).join('') + '</div></div></div>';
+        return '<div class="lh-group' + (open ? ' open' : '') + '"><button type="button" class="lh-gh" data-g="' + g.id + '" aria-expanded="' + open + '">' + coin(g.id, true) + '<span class="lh-gt"><b>' + esc(g.t) + '</b><small>' + g.ex.map(esc).join(' · ') + '</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
+          '<div class="lh-gb"' + (open ? '' : ' hidden') + '><div class="lh-tbs">' + g.main.map(function (n) { return topicBtn({ n: n, g: g.id }); }).join('') + g.spec.map(function (n) { return topicBtn({ n: n, spec: true, g: g.id }); }).join('') + '</div></div></div>';
       }).join('');
     }
     browseBody.innerHTML = h;
@@ -286,7 +348,10 @@
   /* ---- start-up: ?topic=… , ?task=… , #urgent ---- */
   var qp = new URLSearchParams(location.search), tp = qp.get('topic');
   drawBrowse();
-  if (tp) { var tn = topicFromSlug(tp); if (tn) { selectTopic(tn, { quiet: true }); setTimeout(function () { var t = $('#lh-topic'); if (t && !t.hidden) { var y = t.getBoundingClientRect().top + window.pageYOffset - 84; window.scrollTo(0, y); } }, 350); } }
+  if (tp) { var tn = topicFromSlug(tp); if (tn) selectTopic(tn, { quiet: true }); }
+  function showBrowse() { state.open = 'all'; state.view = 'groups'; $('#lh-search').value = ''; drawBrowse(); setTimeout(function () { var y = $('#lh-browse').getBoundingClientRect().top + window.pageYOffset - 84; window.scrollTo({ top: y, behavior: 'smooth' }); }, 60); }
+  if (location.hash === '#lh-browse') setTimeout(showBrowse, 200);
+  window.addEventListener('hashchange', function () { if (location.hash === '#lh-browse') showBrowse(); });
   if (qp.get('task')) setTimeout(function () { taskModal(qp.get('task')); }, 600);
   if (location.hash === '#urgent') setTimeout(function () { openUrgent(true); }, 300);
   window.addEventListener('hashchange', function () { if (location.hash === '#urgent') openUrgent(true); });
