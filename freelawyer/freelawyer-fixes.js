@@ -595,7 +595,7 @@
         var c = ctas[i].getBoundingClientRect();
         if (c.width && c.bottom > r.top - 6 && c.top < r.bottom + 6 && c.right > r.left - 6 && c.left < r.right + 6) hit = true;
       }
-      l.classList.toggle('dim', hit);
+      l.classList.remove('dim'); /* the button stays fixed and is never dimmed or unclickable; the page layout gives controls room beside it */
     }
     ctas = $$('a,button').filter(function (x) { return /^(get my legal advice|find help|start my case|decode my letter|create free account|upload a letter|take a photo|speak)/i.test(x.textContent.replace(/\s+/g, ' ').trim()); });
     ['scroll', 'resize'].forEach(function (ev) { window.addEventListener(ev, function () { if (!tick) { tick = true; requestAnimationFrame(dim); } }, { passive: true }); });
@@ -866,6 +866,7 @@
     };
     draw();
   }
+
 
   /* ---------- go ---------- */
   function init() {

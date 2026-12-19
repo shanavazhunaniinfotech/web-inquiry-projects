@@ -217,7 +217,7 @@
     function run() {
       tick = false; if (l.classList.contains('hide')) return;
       var r = l.getBoundingClientRect(); if (!r.width) return;
-      l.classList.toggle('dim', hits(r));
+      l.classList.remove('dim'); /* the chat button stays fixed and is never dimmed or unclickable; layout gives controls room beside it */
     }
     ['scroll', 'resize'].forEach(function (ev) { window.addEventListener(ev, function () { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true }); });
     document.addEventListener('click', function () { setTimeout(run, 50); });
