@@ -70,7 +70,7 @@
   /* ---------------- announcement + countdown ---------------- */
   const msgs = $$('.announce__msg');
   let mi = 0;
-  setInterval(() => {
+  if (msgs.length > 1) setInterval(() => {
     const cur = msgs[mi];
     cur.classList.remove('is-active'); cur.classList.add('is-out');
     setTimeout(() => cur.classList.remove('is-out'), 700);
@@ -82,6 +82,7 @@
   let deadline = new Date(now0.getFullYear(), 11, 20, 23, 59, 59);
   if (now0 > deadline) deadline = new Date(now0.getTime() + 36e5 * 30);
   const tick = () => {
+    if (!cd) return;
     let s = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
     const d = Math.floor(s / 86400); s %= 86400;
     const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
@@ -95,6 +96,7 @@
   let lastY = 0;
   const onScroll = () => {
     const y = window.scrollY;
+    if (!header) return;
     header.classList.toggle('is-scrolled', y > 10);
     const cartOpen = document.body.classList.contains('cart-open');
     header.classList.toggle('is-hidden', y > 600 && y > lastY + 4 && !cartOpen);
@@ -107,16 +109,18 @@
   /* mobile menu */
   const mm = $('#mmenu');
   const burger = $('[data-menu-open]');
-  burger.addEventListener('click', () => { mm.classList.add('is-open'); mm.setAttribute('aria-hidden', 'false'); burger.setAttribute('aria-expanded', 'true'); document.body.classList.add('menu-open'); lenis && lenis.stop(); });
-  const closeMenu = () => { mm.classList.remove('is-open'); mm.setAttribute('aria-hidden', 'true'); burger.setAttribute('aria-expanded', 'false'); document.body.classList.remove('menu-open'); lenis && lenis.start(); };
+  if (burger) burger.addEventListener('click', () => { mm.classList.add('is-open'); mm.setAttribute('aria-hidden', 'false'); burger.setAttribute('aria-expanded', 'true'); document.body.classList.add('menu-open'); lenis && lenis.stop(); });
+  const closeMenu = () => { if (!mm) return; mm.classList.remove('is-open'); mm.setAttribute('aria-hidden', 'true'); burger.setAttribute('aria-expanded', 'false'); document.body.classList.remove('menu-open'); lenis && lenis.start(); };
   $$('[data-menu-close]').forEach(b => b.addEventListener('click', closeMenu));
-  mm.addEventListener('click', e => { if (e.target === mm) closeMenu(); });
+  if (mm) mm.addEventListener('click', e => { if (e.target === mm) closeMenu(); });
 
   /* ---------------- product grid ---------------- */
   const grid = $('.js-grid');
   const wish = new Set(JSON.parse(localStorage.getItem('sok-wish') || '[]'));
   const stars = r => '★★★★★'.slice(0, Math.round(r));
+  const pdp = id => window.SOK_PDP ? window.SOK_PDP + id : '';
   const cardHTML = p => {
+    const href = pdp(p.id);
     const save = p.compare ? Math.round((1 - p.price / p.compare) * 100) : 0;
     const badges = [save ? `<span class="badge badge--sale">Save ${save}%</span>` : '', p.badge ? `<span class="badge${p.badge === 'Bestseller' ? ' badge--dark' : ''}">${p.badge}</span>` : ''].join('');
     return `<article class="pcard">
@@ -129,7 +133,7 @@
       </div>
       <div class="pcard__info">
         <div class="pcard__rating"><span class="stars">${stars(p.rating)}</span>${p.rating.toFixed(1)} (${p.rc})</div>
-        <h3 class="pcard__title">${p.name}</h3>
+        <h3 class="pcard__title">${href ? `<a class="pcard__link" href="${href}">${p.name}</a>` : p.name}</h3>
         <p class="pcard__meta">${p.meta}</p>
         <div class="pcard__price">${money(p.price)}${p.compare ? ` <s>${money(p.compare)}</s>` : ''}</div>
       </div>
@@ -138,6 +142,7 @@
   let currentFilter = 'best';
   function renderGrid(f) {
     const list = P.filter(p => f === 'care' ? (p.tags.includes('care') || p.tags.includes('handpan')) : p.tags.includes(f)).slice(0, 8);
+    if (!grid) return;
     grid.innerHTML = list.map(cardHTML).join('');
     if (hasGSAP && !reduce) gsap.fromTo($$('.pcard', grid), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: .8, stagger: .06, ease: 'expo.out', clearProps: 'transform' });
   }
@@ -147,7 +152,7 @@
     renderGrid(f);
   }
   $$('.tab').forEach(t => t.addEventListener('click', () => setFilter(t.dataset.filter)));
-  grid.addEventListener('click', e => {
+  document.addEventListener('click', e => {
     const w = e.target.closest('[data-wish]');
     if (!w) return;
     const id = w.dataset.wish;
@@ -156,7 +161,7 @@
     localStorage.setItem('sok-wish', JSON.stringify([...wish]));
     toast(wish.has(id) ? '♥ Saved to your wishlist' : 'Removed from wishlist');
   });
-  renderGrid('best');
+  if (grid) renderGrid('best');
 
   /* ---------------- cart ---------------- */
   const SHIP = 50, GIFT = 4;
@@ -259,11 +264,13 @@
   /* ---------------- ritual builder ---------------- */
   const groups = { hat: ['original', 'unisex', 'cotton', 'miss'], oil: ['euca', 'pepper', 'teatree', 'grape'], tool: ['guasha', 'lift'] };
   const pick = { hat: 'original', oil: null, tool: null };
-  Object.entries(groups).forEach(([g, ids]) => {
+  const ritualEl = $('.ritual__builder');
+  if (ritualEl) Object.entries(groups).forEach(([g, ids]) => {
     const wrap = $(`.opts[data-group="${g}"]`);
     wrap.innerHTML = ids.map(id => { const p = byId[id]; return `<button class="opt" data-g="${g}" data-id="${id}" aria-pressed="false"><img src="${img(p.img)}" alt="" loading="lazy"><b>${p.short || p.name}</b><span>${money(p.price)}</span></button>`; }).join('');
   });
   function renderRitual() {
+    if (!ritualEl) return;
     $$('.opt').forEach(o => { const on = pick[o.dataset.g] === o.dataset.id; o.classList.toggle('is-on', on); o.setAttribute('aria-pressed', on); });
     const ids = Object.values(pick).filter(Boolean);
     const n = ids.length;
@@ -277,13 +284,13 @@
     $('.js-ritual-add').disabled = n === 0;
     $('.js-ritual-add').textContent = n >= 2 ? `Add ritual to cart · save ${disc}%` : 'Add to cart';
   }
-  $('.ritual__builder').addEventListener('click', e => {
+  if (ritualEl) ritualEl.addEventListener('click', e => {
     const o = e.target.closest('.opt');
     if (!o) return;
     pick[o.dataset.g] = pick[o.dataset.g] === o.dataset.id ? null : o.dataset.id;
     renderRitual();
   });
-  $('.js-ritual-add').addEventListener('click', () => {
+  if (ritualEl) $('.js-ritual-add').addEventListener('click', () => {
     const ids = Object.values(pick).filter(Boolean);
     const disc = ids.length >= 3 ? 15 : ids.length === 2 ? 10 : 0;
     ids.forEach((id, i) => add(id, { disc, silent: i < ids.length - 1 }));
@@ -292,14 +299,17 @@
 
   /* ---------------- reviews slider ---------------- */
   const rt = $('.js-rev-track');
-  $('.js-rev-prev').addEventListener('click', () => rt.scrollBy({ left: -400, behavior: 'smooth' }));
-  $('.js-rev-next').addEventListener('click', () => rt.scrollBy({ left: 400, behavior: 'smooth' }));
+  if (rt) {
+    $('.js-rev-prev').addEventListener('click', () => rt.scrollBy({ left: -400, behavior: 'smooth' }));
+    $('.js-rev-next').addEventListener('click', () => rt.scrollBy({ left: 400, behavior: 'smooth' }));
+  }
 
   /* ---------------- sticky ATC (mobile) ---------------- */
   const sATC = $('.sticky-atc');
   const hero = $('.hero');
   const footer = $('.footer');
   function stickyAtc() {
+    if (!sATC || !hero || !footer) return;
     const past = hero.getBoundingClientRect().bottom < 0;
     const nearEnd = footer.getBoundingClientRect().top < window.innerHeight;
     const on = past && !nearEnd;
@@ -314,36 +324,41 @@
   function toast(msg) { tEl.textContent = msg; tEl.classList.add('is-on'); clearTimeout(tT); tT = setTimeout(() => tEl.classList.remove('is-on'), 2600); }
 
   /* ---------------- signup ---------------- */
-  $('.js-signup').addEventListener('submit', e => {
+  $$('.js-signup').forEach(form => form.addEventListener('submit', e => {
     e.preventDefault();
     const f = e.currentTarget, inp = $('input', f);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.value)) { f.classList.add('is-error'); inp.focus(); toast('Please enter a valid email'); return; }
     f.classList.remove('is-error');
     f.innerHTML = '<p style="padding:14px 20px;font-weight:700">🎉 Welcome to the club! Your code: <span style="color:#f07a3d">SAUNA10</span></p>';
     sessionStorage.setItem('sok-exit', '1');
-  });
+  }));
 
   /* ---------------- exit intent ---------------- */
   const modal = $('#exit');
   function openModal() {
+    if (!modal) return;
     if (sessionStorage.getItem('sok-exit') || document.body.classList.contains('cart-open')) return;
     sessionStorage.setItem('sok-exit', '1');
     modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.classList.add('modal-open'); lenis && lenis.stop();
   }
   function closeModal() {
-    if (!modal.classList.contains('is-open')) return;
+    if (!modal || !modal.classList.contains('is-open')) return;
     modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); document.body.classList.remove('modal-open'); lenis && lenis.start();
   }
   $$('[data-modal-close]').forEach(b => b.addEventListener('click', closeModal));
-  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  if (modal) modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
   setTimeout(() => {
     document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY < 10) openModal(); });
   }, 8000);
   if (window.matchMedia('(max-width:760px)').matches) setTimeout(openModal, 45000);
-  $('.js-copy').addEventListener('click', e => {
+  const copyBtn = $('.js-copy');
+  if (copyBtn) copyBtn.addEventListener('click', e => {
     const code = e.currentTarget.dataset.code;
     (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => toast('Code SAUNA10 copied ✓'), () => toast('Your code: SAUNA10'));
   });
+
+  /* ---------------- shared API for page scripts ---------------- */
+  window.SOK = { P, byId, img, money, stars, cardHTML, add, openCart, toast, scrollToEl };
 
   /* ---------------- steam canvas ---------------- */
   (function steam() {
