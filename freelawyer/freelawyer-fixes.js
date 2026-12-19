@@ -173,6 +173,7 @@
       var act = b.getAttribute('data-a');
       if (act === 'size') { if (chat.s.assessed && chat.s.view === 'assess') setView('chat'); else setBig(!chat.s.big); return; }
       if (act === 'assess') { setView('assess'); return; }
+      if (act === 'details') { enterDetails(); return; }
       if (act === 'untag') { chat.s.tag = ''; save(); renderTag(); return; }
       if (act === 'clip') { $('.fx-file', chat.dom.form).click(); return; }
       closeChat();
@@ -213,6 +214,9 @@
         '<div class="fx-row best"><b>Best possible outcome</b>' + esc(c.best) + '</div>' +
         '<div class="fx-row worst"><b>Worst possible outcome</b>' + esc(c.worst) + '</div>' +
         '<p class="fx-fine">These are general, illustrative figures for this prototype, not a quote or legal advice. No solicitor is live in this chat.</p>';
+    } else if (m.kind === 'needdetails') {
+      d.className += ' fx-card2';
+      d.innerHTML = '<b class="fx-ct">Your full assessment is waiting</b><p>To see your full assessment we need your name, email and phone, in case we get cut off.</p><button type="button" class="fx-opt go" data-a="details">Enter my details</button>';
     } else if (m.kind === 'assessready') {
       d.className += ' fx-card2';
       d.innerHTML = '<b class="fx-ct">Your legal assessment is ready</b><p>A summary of your situation, the key issues, the best and worst cases and your next steps.</p><button type="button" class="fx-opt go" data-a="assess">Open your legal assessment</button>';
@@ -254,9 +258,9 @@
     else { chat.dom.ta.placeholder = 'Type your message'; chat.dom.ta.setAttribute('inputmode', 'text'); }
     if (!s.step && s.msgs.length <= 1 && !s.tag) list = ['I’ve received a letter', 'Housing problem', 'Debt or money', 'Work problem', 'Talk to a person'];
     else if (!s.step && !s.done) list = ['Talk to a person'];
-    if (s.step === 'email' && s.after === 'answer') list = ['Continue without email'];
-    if (s.step === 'name' && s.after === 'answer') list = ['Continue without name'];
-    if (s.step === 'phone' && s.after === 'answer') list = ['Continue without phone'];
+    if (s.step === 'email' && (s.after === 'answer' || s.after === 'details')) list = ['Continue without email'];
+    if (s.step === 'name' && (s.after === 'answer' || s.after === 'details')) list = ['Continue without name'];
+    if (s.step === 'phone' && (s.after === 'answer' || s.after === 'details')) list = ['Continue without phone'];
     list.forEach(function (t) { var b = el('button', 'fx-chip' + (t === 'Talk to a person' ? ' hl' : ''), esc(t)); b.type = 'button'; b.onclick = function () { send(t); }; c.appendChild(b); });
     chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
   }
@@ -274,15 +278,28 @@
     var s = chat.s;
     if (s.step === 'email') say(s.after === 'request' ? 'What is the best email address to reach you on?' : 'Before we get started, what’s the best email for you, in case we get cut off or you need to go? We can carry on our chat any time.');
     else if (s.step === 'name') say('Thanks. Can I take your name?');
-    else if (s.step === 'phone') say(s.after === 'request' ? 'And a phone number, so we can reach you if we need to.' : 'And a phone number, in case it is easier to call? You can continue without it.');
+    else if (s.step === 'phone') say(s.after === 'request' ? 'And a phone number, so we can reach you if we need to.' : 'And a phone number, in case it is easier to call? You can skip it, but we need it for your full assessment.');
     chips();
   }
   function nextStep() { var d = chat.s.data; return !d.email ? 'email' : !d.name ? 'name' : d.phone == null ? 'phone' : null; }
   function beginContact(after) { var s = chat.s; s.after = after; s.step = nextStep(); save(); if (s.step) askStep(); else afterContact(); }
+  function hasAll() { var d = chat.s.data; return !!(d.email && d.name && d.phone); }
+  function nextMissing(from) { var ord = ['email', 'name', 'phone'], d = chat.s.data; for (var i = from; i < 3; i++) if (!d[ord[i]]) return ord[i]; return null; }
+  function needDetails() { say('', { kind: 'needdetails' }); }
+  function enterDetails() {
+    var s = chat.s; if (chat.busy) return; s.after = 'details'; s.step = nextMissing(0); save();
+    if (s.step) askStep(); else detailsDone();
+  }
+  function detailsDone() {
+    var s = chat.s, first = (s.data.name || '').trim().split(/\s+/)[0]; s.step = null; s.after = null; save();
+    if (hasAll()) { say('Thanks' + (first ? ', ' + first : '') + '. Here is your full legal assessment.'); openAssessment(); showSize(); save(); } else { needDetails(); }
+    chips();
+  }
   function afterContact() {
     var s = chat.s; s.step = null; save();
     if (s.after === 'request') { finishRequest(); return; }
     if (s.after === 'handover') { s.after = null; finish(); return; }
+    if (s.after === 'details') { detailsDone(); return; }
     s.after = null; s.answered = true; s.turns = 1; save();
     answer(s.q);
   }
@@ -290,8 +307,9 @@
     var s = chat.s, r = null, first = (s.data.name || '').trim().split(/\s+/)[0];
     for (var i = 0; i < REPLIES.length; i++) if (REPLIES[i][1].test(text)) { r = REPLIES[i]; s.topic = r[0]; break; }
     if (!r && s.tagTopic) { for (var j = 0; j < REPLIES.length; j++) if (REPLIES[j][0] === s.tagTopic) { r = REPLIES[j]; s.topic = r[0]; } }
-    say((first ? 'Thanks, ' + first + '. ' : 'Thanks. ') + (r ? r[2] : GENERIC) + '\n\nThis answer is from an AI and is general information, not legal advice. Your full legal assessment is ready.');
-    openAssessment(); showSize(); save();
+    say((first ? 'Thanks, ' + first + '. ' : 'Thanks. ') + (r ? r[2] : GENERIC) + '\n\nThis answer is from an AI and is general information, not legal advice. ');
+    if (hasAll()) { say('Your full legal assessment is ready.'); openAssessment(); } else needDetails();
+    showSize(); save();
   }
   function followUp(text) {
     var s = chat.s; s.turns = (s.turns || 1) + 1; save();
@@ -347,13 +365,15 @@
     ta.value = ''; ta.style.height = 'auto'; chat.dom.chips.innerHTML = '';
     chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
     if (s.step) {
-      var skip = /^continue without (email|name|phone)$/i.test(text) && s.after === 'answer' && (s.step === 'email' || s.step === 'name' || s.step === 'phone');
+      var skip = /^continue without (email|name|phone)$/i.test(text) && (s.after === 'answer' || s.after === 'details') && (s.step === 'email' || s.step === 'name' || s.step === 'phone');
       var err = skip ? '' : validate(s.step, text);
       typing(function () {
         if (err) { say(err); return; }
         if (skip) { if (s.step === 'phone') s.data.phone = ''; }
         else if (s.step === 'phone' && /^skip$/i.test(text)) { s.data.phone = ''; } else s.data[s.step] = text;
-        s.step = s.step === 'email' ? 'name' : s.step === 'name' ? 'phone' : null; save();
+        var cur = s.step; s.step = cur === 'email' ? 'name' : cur === 'name' ? 'phone' : null;
+        if (s.after === 'details') s.step = nextMissing(['email', 'name', 'phone'].indexOf(cur) + 1);
+        save();
         if (s.step) askStep(); else afterContact();
       });
       return;
@@ -691,7 +711,7 @@
       '</div><aside class="fx-as-r">' +
       '<section class="fx-c pr"><h3>Prospects of resolution</h3><div class="fx-pr"><div class="fx-ring"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="38" class="t"/><circle cx="45" cy="45" r="38" class="v" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 45 45)"/></svg><b>' + A.p[0] + '–' + A.p[1] + '%</b></div><div><b>Confidence: limited</b><p>Not a reliable prediction of a court outcome.</p></div></div><p class="fx-fine">Illustrative estimate only</p></section>' +
       '<section class="fx-c sup"><h3>Recommended level of support</h3><input type="range" min="0" max="100" value="' + A.pos + '" aria-label="Level of support, from self-help to lawyer support" id="fx-lvl"><div class="fx-lv"><span>Self-help</span><span>Legal review</span><span>Lawyer support</span></div><p id="fx-lvt" aria-live="polite">' + SUPPORT[lvl] + '</p><button type="button" class="fx-big-btn" data-x="lawyer">Find Me A Lawyer</button></section>' +
-      '<section class="fx-c comp"><div class="fx-ch"><span class="fx-sp">' + I_SPARK + '</span><div><h3>Your AI Companion: from start to finish</h3><p>Ongoing AI support at every stage of your legal journey.</p></div></div><ol class="fx-co">' + COMP.map(function (c) { return '<li><i>' + c[1] + '</i><span>' + esc(c[0]) + '</span></li>'; }).join('') + '</ol><p class="fx-it">Your case stays together as new information is added.</p><button type="button" class="fx-big-btn" data-x="support">Get Ongoing AI Support</button><small>Monthly subscription</small></section>' +
+      '<section class="fx-c comp"><div class="fx-ch"><span class="fx-sp">' + I_SPARK + '</span><div><h3>Your AI Companion: from start to finish</h3><p>Ongoing AI support at every stage of your legal journey.</p></div></div><ol class="fx-co">' + COMP.map(function (c) { return '<li><i>' + c[1] + '</i><span>' + esc(c[0]) + '</span></li>'; }).join('') + '</ol><p class="fx-it">Your case stays together as new information is added.</p><div class="fx-cta"><button type="button" class="fx-big-btn" data-x="support">Get Ongoing AI Support</button><small>Monthly subscription</small></div></section>' +
       '</aside></div></div>' +
       '<form class="fx-ass-in" autocomplete="off"><button type="button" class="fx-clip" data-x="clip" aria-label="Attach a document (prototype: nothing is uploaded)">' + I_CLIP + '</button><input type="file" class="fx-file" hidden><input type="text" aria-label="Ask a follow-up question" placeholder="Ask a follow-up question or upload a document…"><button type="submit" class="fx-send" aria-label="Send">' + I_SEND + '</button></form>' +
       '<p class="fx-ass-disc">AI-generated information, not legal advice. Uploads are optional; in this prototype nothing is uploaded or saved.</p>';
