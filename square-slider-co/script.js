@@ -1,0 +1,710 @@
+{
+/* ---------------- colours ---------------- */
+const C={milk:"#fbf6ea",oil:"#f2cf55",vin:"#e9f0de",lemon:"#f6e77a",salt:"#ffffff",sugar:"#fffdf6",mustP:"#e6b22d",mayo:"#f7eed3",creamy:"#f3e4b8",water:"#d8ecf6",mpow:"#fbf7ee",garlic:"#efe2c0",onion:"#eadab6",wpep:"#e2d6c0",bpep:"#3b3330",kash:"#d2381f",hot:"#a81a12",tomato:"#c1271b",gpaste:"#f1e4c4",fire:"#c9361f",flakes:"#b11d14",corn:"#f7f5ef",chick:"#f0c3ae",thigh:"#e2a58f",crumbs:"#dcb373",maida:"#f6f1e6",rice:"#f3eee4",ginger:"#d6b578",bpow:"#f8f8f4",msg:"#ffffff",egg:"#f2d9b6",oregano:"#6c7a34",fries:"#f4d27a"};
+
+/* ---------------- recipes ----------------
+ add: n name, s short label, q qty, u unit, k kind (liquid|powder|paste|egg|chunks), c colour, d level delta
+ do : a action, n title, txt text, plus effects */
+const A=(n,s,q,u,k,c,d,txt,x={})=>Object.assign({t:"add",n,s,q,u,k,c,d,txt},x);
+const D=(a,n,txt,x={})=>Object.assign({t:"do",a,n,txt},x);
+
+const RECIPES=[
+{id:"mayo",g:"Sauces",n:"Egg-free mayo",dot:C.mayo,v:"jug",steps:[
+ A("Chilled milk","MILK",200,"ml","liquid",C.milk,.2,"Pour the cold full-cream milk into a tall, narrow jug."),
+ A("Salt","SALT",6,"g","powder",C.salt,.004,"Add the salt."),
+ A("Sugar","SUGAR",15,"g","powder",C.sugar,.01,"Add the sugar."),
+ A("Mustard powder","MUSTARD",3,"g","powder",C.mustP,.003,"Add the mustard powder. It helps the mayo stay thick."),
+ A("Sunflower oil","OIL",400,"ml","liquid",C.oil,.45,"Run the stick blender on the bottom of the jug and pour the oil in a thin, slow stream. It turns thick and white.",{blend:true,mc:C.mayo,tags:[["time","about 2 min"]]}),
+ A("White vinegar","VINEGAR",25,"ml","liquid",C.vin,.03,"Add the vinegar."),
+ A("Lemon juice","LEMON",10,"ml","liquid",C.lemon,.015,"Add the lemon juice."),
+ D("blend","Blend once more","Blend for 10 seconds until smooth and glossy.",{c:C.mayo,tags:[["time","10 s"]]}),
+ D("chill","Into the fridge","Put it in a clean box with a lid, write today's date on it and put it in the fridge.",{tags:[["temp","5°C or less"]]})]},
+
+{id:"creamy",g:"Sauces",n:"Creamy sauce",dot:C.creamy,v:"bowl",steps:[
+ A("Egg-free mayo","MAYO",350,"g","paste",C.mayo,.5,"Spoon in the egg-free mayo you just made."),
+ A("Water","WATER",60,"g","liquid",C.water,.07,"Add the water to loosen it."),
+ A("Sugar","SUGAR",20,"g","powder",C.sugar,.02,"Add the sugar for a mild sweetness."),
+ A("White vinegar","VINEGAR",15,"g","liquid",C.vin,.02,"Add the vinegar for tang."),
+ A("Milk powder","MILK PWD",15,"g","powder",C.mpow,.015,"Add the milk powder. It makes the sauce rich and creamy."),
+ A("Mild mustard","MUSTARD",10,"g","paste",C.mustP,.01,"Add the mild prepared mustard."),
+ A("Garlic powder","GARLIC",3,"g","powder",C.garlic,.003,"Add the garlic powder."),
+ A("Onion powder","ONION",3,"g","powder",C.onion,.003,"Add the onion powder."),
+ A("Salt","SALT",2,"g","powder",C.salt,.002,"Add the salt."),
+ A("White pepper","PEPPER",1,"g","powder",C.wpep,.001,"Add the white pepper."),
+ D("whisk","Whisk it smooth","Whisk until completely smooth, with no milk-powder lumps.",{c:C.creamy,tags:[["time","30 s"]]}),
+ D("chill","Into the fridge","Put the lid on and refrigerate. Use within 3 days.",{tags:[["temp","5°C or less"],["time","use in 3 days"]]})]},
+
+{id:"fire",g:"Sauces",n:"Fire Sauce",dot:C.fire,v:"pan",steps:[
+ A("Sunflower oil","OIL",15,"ml","liquid",C.oil,.04,"Pour the oil into a small pan."),
+ D("heat","Low heat","Put the pan on low heat and let the oil warm up.",{flame:1,heat:"warm"}),
+ A("Garlic paste","GARLIC",10,"g","paste",C.gpaste,.02,"Add the garlic paste and stir for 1 minute. Don't let it brown.",{tags:[["time","1 min"]]}),
+ A("Kashmiri chilli","KASHMIRI",10,"g","powder",C.kash,.01,"Add the Kashmiri chilli powder for the red colour."),
+ A("Hot chilli powder","HOT CHILLI",5,"g","powder",C.hot,.005,"Add the hot chilli powder. This is the heat. Mild 2.5 g, medium 5 g, hot 9 g.",{mc:"#b8321c"}),
+ D("stir","Stir 20 seconds","Stir the chilli in the oil for 20 seconds to wake up the flavour.",{tags:[["time","20 s"]]}),
+ A("Water","WATER",100,"ml","liquid",C.water,.32,"Pour in the water.",{mc:"#d65a32"}),
+ A("White vinegar","VINEGAR",40,"ml","liquid",C.vin,.12,"Pour in the vinegar.",{mc:"#d4532f"}),
+ A("Sugar","SUGAR",30,"g","powder",C.sugar,.03,"Add the sugar to balance the heat."),
+ A("Tomato paste","TOMATO",20,"g","paste",C.tomato,.03,"Add the tomato paste for body and colour."),
+ A("Salt","SALT",6,"g","powder",C.salt,.004,"Add the salt."),
+ D("boil","Boil 5 minutes","Bring it to the boil and let it bubble for 5 minutes.",{flame:2,c:C.fire,tags:[["time","5 min"]]}),
+ A("Corn flour + 10 ml water","CORN FLOUR",5,"g","liquid",C.corn,.03,"Mix the corn flour with 10 ml of water and stir it in."),
+ D("boil","Boil until glossy","Boil 1 more minute until thick and shiny.",{flame:2,c:"#c4301b",tags:[["time","1 min"]]}),
+ D("chill","Cool, then fridge","Spread it in a flat dish to cool fast, then put it in the fridge. Use within 7 days.",{flame:0,tags:[["temp","5°C or less"],["time","use in 7 days"]]})]},
+
+{id:"firemayo",g:"Sauces",n:"Fire Mayo",dot:"#ec7a45",v:"bowl",steps:[
+ A("Creamy sauce","CREAMY",150,"g","paste",C.creamy,.5,"Spoon in the creamy sauce."),
+ A("Fire Sauce, cold","FIRE",55,"g","paste",C.fire,.18,"Add the Fire Sauce. It must be fully cold or it will split the sauce."),
+ A("Chilli flakes","FLAKES",2,"g","powder",C.flakes,.004,"Sprinkle in the red chilli flakes."),
+ A("Lemon juice","LEMON",4,"ml","liquid",C.lemon,.01,"Add the lemon juice."),
+ D("stir","Stir until even","Stir until it's one even orange-red colour.",{c:"#e9834c"}),
+ D("chill","Into the fridge","Lid on, into the fridge. Use within 3 days.",{tags:[["temp","5°C or less"]]})]},
+
+{id:"brine",g:"Chicken",n:"Brine",dot:C.water,v:"bowl",steps:[
+ A("Cold water","WATER",500,"ml","liquid",C.water,.5,"Pour the cold water into a bowl."),
+ A("Salt","SALT",25,"g","powder",C.salt,.01,"Add the salt."),
+ A("Sugar","SUGAR",10,"g","powder",C.sugar,.006,"Add the sugar."),
+ A("Garlic powder","GARLIC",2.5,"g","powder",C.garlic,.002,"Add the garlic powder."),
+ A("White pepper","PEPPER",1,"g","powder",C.wpep,.001,"Add the white pepper."),
+ D("stir","Stir until it dissolves","Stir until the salt and sugar disappear.",{c:"#dcecf3"}),
+ A("Fillet squares","CHICKEN",300,"g","chunks",C.chick,.12,"Put in the Version B fillet squares so they're fully covered.",{obj:"chunks"}),
+ D("chill","Brine in the fridge","Cover and leave in the fridge for 1½ hours.",{timer:"1½ h",tags:[["temp","5°C or less"],["time","1½ hours"]]}),
+ D("drain","Drain and dry","Drain, pat dry with paper towel and throw the brine away. Never reuse it.",{lvl:0})]},
+
+{id:"pattyA",g:"Chicken",n:"Patty A: pressed",dot:C.thigh,v:"bowl",steps:[
+ A("Boneless thigh","THIGH",300,"g","chunks",C.thigh,.0,"Cut the thigh into 3 cm pieces and put them in the bowl.",{obj:"chunks"}),
+ A("Boneless breast","BREAST",200,"g","chunks",C.chick,.0,"Add the breast, also in 3 cm pieces.",{obj:"chunks"}),
+ D("freeze","Chill it hard","Put it in the freezer until very cold but not frozen.",{timer:"15 min",tags:[["time","15 min"]]}),
+ D("blend","Pulse, don't purée","Pulse in a food processor 6–8 short times. You want it chopped, not a paste.",{obj:"mince",lvl:.32,c:"#e9b3a0"}),
+ A("Salt","SALT",6,"g","powder",C.salt,.004,"Add the salt. It helps the meat stick together."),
+ A("Ice-cold water","WATER",40,"g","liquid",C.water,.03,"Add the ice-cold water for juiciness."),
+ A("Breadcrumbs","CRUMBS",20,"g","powder",C.crumbs,.02,"Add the fine breadcrumbs."),
+ A("Garlic powder","GARLIC",2,"g","powder",C.garlic,.002,"Add the garlic powder."),
+ A("Onion powder","ONION",2,"g","powder",C.onion,.002,"Add the onion powder."),
+ A("White pepper","PEPPER",1.5,"g","powder",C.wpep,.001,"Add the white pepper."),
+ A("Sugar","SUGAR",1.5,"g","powder",C.sugar,.001,"Add the sugar."),
+ D("stir","Mix until sticky","Mix by hand for 1–2 minutes until it feels sticky.",{c:"#e7ad98",tags:[["time","1–2 min"]]}),
+ D("press","Press into squares","Weigh 70 g, press it into the oiled 8 cm square mould 1 cm thick, and lay it on baking paper.",{v:"tray",obj:"squares",lvl:0,tags:[["time","70 g each"]]}),
+ D("freeze","Freeze firm","Freeze for 2 hours so the square shape holds in the fryer.",{timer:"2 h",tags:[["time","2 hours"]]})]},
+
+{id:"filletB",g:"Chicken",n:"Fillet B: square-cut",dot:C.chick,v:"board",steps:[
+ A("Boneless breast","BREAST",300,"g","chunks",C.chick,0,"Lay the chicken breast on the raw-chicken board.",{obj:"fillet"}),
+ D("roll","Open and flatten","Slice it open like a book, cover with cling film and flatten with a rolling pin to an even 1 cm.",{obj:"flat"}),
+ D("cut","Cut squares","Cut 8 × 8 cm squares of about 70 g each. Keep the offcuts for popcorn chicken.",{obj:"cut"}),
+ D("timer","Into the brine","Put the squares in the brine for 1½ hours in the fridge (see the Brine recipe).",{timer:"1½ h",tags:[["time","1½ hours"],["temp","5°C or less"]]})]},
+
+{id:"flour",g:"Coat & fry",n:"Coating flour",dot:C.maida,v:"bowl",steps:[
+ A("Maida","MAIDA",350,"g","powder",C.maida,.38,"Add the maida. It's the main body of the coating."),
+ A("Corn flour","CORN FLOUR",100,"g","powder",C.corn,.11,"Add the corn flour for extra crispness."),
+ A("Rice flour","RICE FLOUR",50,"g","powder",C.rice,.06,"Add the rice flour for a light, glassy crunch."),
+ A("Salt","SALT",14,"g","powder",C.salt,.01,"Add the salt."),
+ A("Black pepper","BLACK PEP",4,"g","powder",C.bpep,.004,"Add the black pepper."),
+ A("White pepper","WHITE PEP",4,"g","powder",C.wpep,.004,"Add the white pepper."),
+ A("Garlic powder","GARLIC",8,"g","powder",C.garlic,.008,"Add the garlic powder."),
+ A("Onion powder","ONION",8,"g","powder",C.onion,.008,"Add the onion powder."),
+ A("Kashmiri chilli","KASHMIRI",6,"g","powder",C.kash,.006,"Add the Kashmiri chilli for the golden-red colour."),
+ A("Dry ginger","GINGER",2,"g","powder",C.ginger,.002,"Add the dry ginger powder."),
+ A("Sugar","SUGAR",3,"g","powder",C.sugar,.003,"Add the sugar for browning."),
+ A("Baking powder","BAKING PWD",5,"g","powder",C.bpow,.005,"Add the baking powder. It makes tiny crispy bubbles."),
+ A("MSG (optional)","MSG",4,"g","powder",C.msg,.004,"Optional: add the MSG. Use only a halal-certified one."),
+ D("whisk","Whisk it even","Whisk for 1 minute until the colour is the same all through.",{c:"#efdfc2",tags:[["time","1 min"]]}),
+ D("scoop","Take some out","Scoop out 25 g. That goes into the wet dip.",{dl:-.02,tags:[["time","25 g"]]})]},
+
+{id:"dip",g:"Coat & fry",n:"Wet dip",dot:"#f6e9c6",v:"bowl",steps:[
+ A("Cold milk","MILK",250,"ml","liquid",C.milk,.45,"Pour the cold milk into a bowl."),
+ A("Egg","EGG",1,"pc","egg",C.egg,.05,"Crack in the egg."),
+ A("Coating flour","FLOUR",25,"g","powder","#efdfc2",.03,"Add the 25 g of coating flour you scooped out."),
+ A("Salt","SALT",1.5,"g","powder",C.salt,.002,"Add the salt."),
+ D("whisk","Whisk smooth","Whisk until smooth with no lumps.",{c:"#f6e9c6"}),
+ D("chill","Keep it cold","Keep it cold while you coat. Throw away what's left at the end of the day.",{tags:[["temp","5°C or less"]]})]},
+
+{id:"fry",g:"Coat & fry",n:"Coat and fry",dot:C.red||"#d0281c",v:"fryer",steps:[
+ D("heat","Heat the oil","Heat the frying oil, about 8 cm deep, to 170–175°C. Use a thermometer and don't guess.",{flame:2,heat:"175°C",tags:[["temp","170–175°C"]]}),
+ D("coat","Into the flour","Toss the chicken square in the coating flour.",{piece:"floured"}),
+ D("dip","Into the wet dip","Dip it in the wet dip and let it drip for 3 seconds.",{piece:"wet",tags:[["time","drip 3 s"]]}),
+ D("coat","Flour again, press hard","Press it into the flour again for 10 seconds, turning it over. This double layer is the crunch.",{piece:"floured",tags:[["time","10 s"]]}),
+ D("timer","Let it rest","Rest it on a rack so the coating sets before frying.",{timer:"5–10 min",tags:[["time","5–10 min"]]}),
+ D("fry","Fry it","Version A straight from frozen: 170°C for 5–6 min. Version B: 175°C for 4–5 min.",{flame:2,piece:"fried",tags:[["temp","170–175°C"],["time","4–6 min"]]}),
+ D("probe","Check 74°C","Probe the centre. It must read 74°C or more. If not, fry again and check again.",{piece:"fried",tags:[["temp","74°C inside"]]}),
+ D("drain","Drain on the rack","Lift it out and drain on the rack for 1 minute.",{piece:"rack",tags:[["time","1 min"]]})]},
+
+{id:"season",g:"Fries",n:"Fries seasoning",dot:"#e07a3c",v:"bowl",steps:[
+ A("Fine salt","SALT",17,"g","powder",C.salt,.06,"Add the fine salt."),
+ A("Kashmiri chilli","KASHMIRI",10,"g","powder",C.kash,.04,"Add the Kashmiri chilli powder.",{mc:"#e46a4a"}),
+ A("Garlic powder","GARLIC",6,"g","powder",C.garlic,.025,"Add the garlic powder."),
+ A("Onion powder","ONION",6,"g","powder",C.onion,.025,"Add the onion powder."),
+ A("Sugar","SUGAR",3,"g","powder",C.sugar,.012,"Add the sugar."),
+ A("Black pepper","PEPPER",2,"g","powder",C.bpep,.008,"Add the black pepper."),
+ A("Dried oregano","OREGANO",1.5,"g","powder",C.oregano,.006,"Crush the oregano fine and add it."),
+ A("MSG (optional)","MSG",4,"g","powder",C.msg,.016,"Optional: add the MSG (halal-certified)."),
+ D("stir","Mix well","Mix well and keep it in a dry jar. Use 1.5 g for every 100 g of cooked fries.",{c:"#da7a4a"})]},
+
+{id:"fries",g:"Fries",n:"Fries",dot:C.fries,v:"fryer",steps:[
+ D("heat","Heat the oil","Heat the oil to 175°C.",{flame:2,heat:"175°C",tags:[["temp","175°C"]]}),
+ A("Frozen fries","FRIES",500,"g","chunks",C.fries,0,"Fry straight from frozen with the basket no more than half full. Don't thaw them.",{obj:"friesRaw"}),
+ D("fry","Fry until golden","Fry until golden and crisp.",{flame:2,obj:"friesCooked",tags:[["time","3–3½ min"]]}),
+ D("toss","Season straight away","Tip into a steel bowl and season while hot: 1.5 g of seasoning for every 100 g.",{v:"bowl",lvl:0,obj:"friesBowl",tags:[["time","1.5 g / 100 g"]]}),
+ D("timer","Serve fast","Serve within 5 minutes, while they're still crisp.",{timer:"5 min",tags:[["time","within 5 min"]]})]},
+];
+const BUILD_FLAV=[
+ {id:"classic",n:"Classic Slider",dot:C.creamy,sauce:"cream",cheese:0},
+ {id:"fireS",n:"Fire Slider",dot:"#ec7a45",sauce:"fire",cheese:0},
+ {id:"cheese",n:"Cheese Slider",dot:"#ffc93c",sauce:"cream",cheese:1},
+ {id:"firecheese",n:"Fire Cheese Slider",dot:"#f39a2c",sauce:"fire",cheese:1}];
+for(const f of BUILD_FLAV){
+ const sauceStep=f.sauce==="fire"
+  ?D("layer","Fire Mayo","Spread 8 g of Fire Mayo on the bottom bun.",{layer:"fire",q:8,u:"g"})
+  :D("layer","Creamy sauce","Spread 8 g of creamy sauce on the bottom bun.",{layer:"cream",q:8,u:"g"});
+ const s=[
+  D("toast","Toast the bun","Toast the cut side of both bun halves on a hot tawa.",{flame:1,tags:[["time","30–40 s"]]}),
+  D("layer","Bottom bun","Bottom bun goes down first, cut side up.",{layer:"bunB",q:1,u:"pc"}),
+  sauceStep,
+  D("layer","Chicken patty","Add the hot chicken, fresh from the rack.",{layer:"patty",q:1,u:"pc",tags:[["temp","74°C checked"]]})];
+ if(f.cheese) s.push(D("layer","Cheese slice","Lay the cheese on the hot chicken and wait 30 seconds for it to melt.",{layer:"cheese",q:18,u:"g",tags:[["time","melt 30 s"]]}));
+ s.push(D("layer","Pickle slice","One pickle slice on top.",{layer:"pickle",q:5,u:"g"}));
+ s.push(D("layer","Top bun","Top bun on. Serve within 10 minutes.",{layer:"bunT",q:1,u:"pc",tags:[["time","serve in 10 min"]]}));
+ RECIPES.push({id:f.id,g:"Build",n:f.n,dot:f.dot,v:"board",steps:s,build:1});
+}
+
+/* ---------------- helpers ---------------- */
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sv=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,w)=>{const A=hex(a),B=hex(b);return"#"+A.map((x,i)=>Math.round(x+(B[i]-x)*w).toString(16).padStart(2,"0")).join("")};
+let token=0;const STOP={stop:1};
+addEventListener("unhandledrejection",e=>{if(e.reason===STOP)e.preventDefault()});
+const guard=pr=>{const my=token;return pr.then(v=>{if(my!==token)throw STOP;return v})};
+const sleep=ms=>guard(new Promise(r=>setTimeout(r,ms)));
+const anim=(el,kf,o)=>guard(RM?Promise.resolve():el.animate(kf,Object.assign({fill:"forwards",easing:"ease-in-out"},o)).finished.catch(()=>{}));
+function tween(ms,fn){if(RM){fn(1);return guard(Promise.resolve())}const t0=performance.now(),my=token;return guard(new Promise(r=>{const f=t=>{if(my!==token)return r();const p=Math.min(1,(t-t0)/ms);fn(p);p<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)}))}
+const fmtQ=(q,u,s)=>{let x=q*s;if(u==="pc")return [Math.ceil(x),Math.ceil(x)>1?"pcs":"pc"];x=x<10?Math.round(x*10)/10:Math.round(x);return [x,u]};
+
+/* ---------------- vessels ---------------- */
+const V={
+ jug:{top:150,bot:470,path:"M230 140 L410 140 L400 462 Q398 478 382 478 L258 478 Q242 478 240 462 Z",
+  back:g=>{sv("path",{d:"M230 140 L410 140 L400 462 Q398 478 382 478 L258 478 Q242 478 240 462 Z",fill:"#ffffff14"},g)},
+  front:g=>{sv("path",{d:"M224 134 L416 134 L405 464 Q402 486 382 486 L258 486 Q238 486 235 464 Z",fill:"none",stroke:"#e9f1f4",["stroke-width"]:6,"stroke-linejoin":"round",opacity:.85},g);
+   sv("path",{d:"M416 180 Q482 186 478 270 Q474 352 408 352",fill:"none",stroke:"#e9f1f4","stroke-width":14,opacity:.8,"stroke-linecap":"round"},g);
+   sv("path",{d:"M252 170 L262 440",stroke:"#ffffff70","stroke-width":8,"stroke-linecap":"round"},g);
+   for(let i=0;i<4;i++)sv("line",{x1:392-i*1.2,y1:420-i*70,x2:372-i*1.2,y2:420-i*70,stroke:"#ffffff80","stroke-width":3},g)}},
+ bowl:{top:258,bot:298,path:"M120 270 H520 Q512 462 320 476 Q128 462 120 270Z",
+  back:g=>{sv("ellipse",{cx:320,cy:270,rx:206,ry:34,fill:"#3a2b23"},g)},
+  front:g=>{sv("path",{d:"M108 268 H532 Q524 478 320 492 Q116 478 108 268Z",fill:"none",stroke:"#fff",["stroke-width"]:0},g);
+   sv("path",{d:"M108 270 Q116 478 320 492 Q524 478 532 270 Q520 300 320 304 Q120 300 108 270Z",fill:"#d0281c"},g);
+   sv("path",{d:"M108 270 Q116 478 320 492 Q524 478 532 270",fill:"none",stroke:"#a81a12","stroke-width":6},g);
+   sv("path",{d:"M150 330 Q170 420 240 450",fill:"none",stroke:"#ffffff40","stroke-width":10,"stroke-linecap":"round"},g);
+   sv("ellipse",{cx:320,cy:270,rx:212,ry:36,fill:"none",stroke:"#f04a3c","stroke-width":8},g)},
+  inside:true},
+ pan:{top:318,bot:462,path:"M180 318 H460 V448 Q460 470 438 470 H202 Q180 470 180 448Z",
+  back:g=>{sv("ellipse",{cx:320,cy:318,rx:142,ry:22,fill:"#2b2b2b"},g)},
+  front:g=>{sv("path",{d:"M176 316 H464 V448 Q464 476 438 476 H202 Q176 476 176 448Z M184 330 V448 Q184 466 202 466 H438 Q456 466 456 448 V330 Q440 340 320 342 Q200 340 184 330Z",fill:"url(#steel)","fill-rule":"evenodd"},g);
+   sv("rect",{x:462,y:330,width:130,height:22,rx:11,fill:"#2a201b"},g);
+   sv("ellipse",{cx:320,cy:316,rx:146,ry:24,fill:"none",stroke:"#cfd6da","stroke-width":6},g)},
+  burner:true},
+ fryer:{top:250,bot:468,path:"M150 250 H490 V452 Q490 474 468 474 H172 Q150 474 150 452Z",
+  back:g=>{sv("rect",{x:150,y:230,width:340,height:40,fill:"#2b2b2b"},g)},
+  front:g=>{sv("path",{d:"M140 226 H500 V456 Q500 484 472 484 H168 Q140 484 140 456Z M152 240 V452 Q152 472 172 472 H468 Q488 472 488 452 V240Z",fill:"url(#steel)","fill-rule":"evenodd"},g);
+   sv("rect",{x:132,y:220,width:376,height:14,rx:7,fill:"#cfd6da"},g);
+   sv("rect",{x:300,y:440,width:40,height:10,rx:5,fill:"#d0281c"},g)},
+  burner:true,startLvl:.75,startCol:"#e8b53c"},
+ tray:{top:430,bot:452,path:"M110 430 H530 V452 H110Z",
+  back:g=>{},
+  front:g=>{sv("path",{d:"M100 438 H540 L528 462 H112Z",fill:"url(#steel)"},g);sv("rect",{x:120,y:430,width:400,height:10,fill:"#f3efe6"},g)}},
+ board:{top:440,bot:470,path:"M0 0Z",
+  front:g=>{},
+  back:g=>{sv("rect",{x:90,y:446,width:460,height:30,rx:14,fill:"url(#wood)"},g);sv("rect",{x:90,y:446,width:460,height:8,rx:4,fill:"#e0a76c"},g);sv("circle",{cx:520,cy:461,r:7,fill:"#6d4321"},g)}}
+};
+
+/* ---------------- state ---------------- */
+let R=RECIPES[0], idx=0, scale=1, autoOn=false;
+const st=$("st"), content=$("content"), objs=$("objs"), fx=$("fx"), hud=$("hud"), inside=$("inside"), under=$("under");
+
+function stateAt(rec,i){
+ const vs=V[rec.v];
+ const s={v:rec.v,lvl:vs.startLvl||0,col:vs.startCol||"#ffffff",obj:null,piece:null,flame:0,stack:[]};
+ for(let k=0;k<i;k++){
+  const p=rec.steps[k];
+  if(p.v){s.v=p.v}
+  if(p.t==="add"){const w=s.lvl<=0?1:p.d/(s.lvl+p.d);if(p.d>0)s.col=mix(s.col,p.c,Math.min(1,w*1.4));s.lvl=Math.min(.92,s.lvl+p.d)}
+  if(p.t==="do"&&p.c)s.col=p.c;
+  if(p.mc)s.col=p.mc;
+  if(p.lvl!==undefined)s.lvl=p.lvl;
+  if(p.dl)s.lvl=Math.max(0,s.lvl+p.dl);
+  if(p.obj)s.obj=p.obj;
+  if(p.piece)s.piece=p.piece;
+  if(p.flame!==undefined)s.flame=p.flame;
+  if(p.layer)s.stack.push(p.layer);
+ }
+ return s;
+}
+
+let curV=null;
+function surf(v,l){const x=V[v];return x.bot-l*(x.bot-x.top)}
+function drawVessel(v){
+ if(curV===v)return;curV=v;
+ const vb=$("vBack"),vf=$("vFront");vb.innerHTML="";vf.innerHTML="";under.innerHTML="";
+ V[v].back(vb);V[v].front(vf);
+ $("clipPath").setAttribute("d",V[v].path);
+ if(V[v].burner){
+  sv("rect",{x:190,y:480,width:260,height:16,rx:8,fill:"#2a2a2a"},under);
+  const f=sv("g",{id:"flames"},under);
+  for(let i=0;i<7;i++){sv("path",{d:`M${226+i*30} 482 q-10 -16 0 -34 q10 18 0 34z`,fill:i%2?"#ffb02e":"#4aa3ff"},f)}
+ }
+}
+function setFlame(n){const f=$("flames");if(!f)return;f.style.opacity=n?1:0;f.style.transform=`scaleY(${n===2?1.25:.75})`;f.style.transformOrigin="320px 482px"}
+function setLevel(v,l,c){content.setAttribute("y",surf(v,l));content.setAttribute("fill",c);const e=$("surfE");if(v==="bowl"&&l>0.005){e.style.display="";e.setAttribute("cy",surf(v,l));e.setAttribute("fill",c)}else e.style.display="none"}
+
+/* objects */
+function drawObj(s){
+ objs.innerHTML="";inside.innerHTML="";$("surfO").innerHTML="";
+ const o=s.obj;
+ if(o==="chunks"&&s.v==="bowl"){for(let i=0;i<11;i++){const x=180+((i*53)%280),y=surf("bowl",Math.max(s.lvl,.18))-30+((i*17)%24);sv("rect",{x,y,width:46,height:34,rx:12,fill:i%2?C.thigh:C.chick,stroke:"#00000022"},objs)}}
+ if(o==="mince"&&s.v==="bowl"){for(let i=0;i<70;i++){const x=130+((i*37)%380),y=surf("bowl",s.lvl)-14+((i*23)%46);sv("circle",{cx:x,cy:y,r:3+(i%3),fill:i%3?"#d9917a":"#f4c8b6"},$("surfO"))}}
+ if(o==="squares"){for(let i=0;i<4;i++){patty(140+i*95,372,80,"#eaa996",objs)}}
+ if(o==="fillet"){sv("path",{d:"M170 440 Q150 380 230 360 Q330 330 430 370 Q500 400 470 440Z",fill:C.chick,stroke:"#d89c87","stroke-width":3},objs);sv("path",{d:"M210 410 Q300 380 420 400",stroke:"#ffffff66","stroke-width":5,fill:"none"},objs)}
+ if(o==="flat"){sv("rect",{x:140,y:418,width:360,height:26,rx:13,fill:C.chick,stroke:"#d89c87","stroke-width":3},objs)}
+ if(o==="cut"){for(let i=0;i<4;i++)sv("rect",{x:132+i*96,y:418,width:84,height:26,rx:6,fill:C.chick,stroke:"#d89c87","stroke-width":3},objs)}
+ if(o==="friesRaw"||o==="friesCooked"){basket(o==="friesCooked"?260:150,o==="friesCooked"?"#e7a43a":"#f6e3a8")}
+ if(o==="friesBowl"){for(let i=0;i<26;i++){const x=150+((i*41)%330),y=214+((i*29)%46);sv("rect",{x,y,width:12,height:60,rx:4,fill:"#eaa83c",transform:`rotate(${(i*37)%80-40} ${x} ${y})`},objs)}}
+ if(s.piece)drawPiece(s.piece);
+ if(s.stack.length)drawStack(s.stack);
+}
+function patty(x,y,w,col,parent,crumb,h){h=h||w*0.5;const g=sv("g",{},parent);sv("path",{d:`M${x} ${y} l14 -10 h${w} l-14 10z`,fill:mix(col,"#ffffff",.35)},g);sv("rect",{x,y,width:w,height:h,rx:6,fill:col},g);sv("path",{d:`M${x+w} ${y} l14 -10 v${h} l-14 10z`,fill:mix(col,"#000000",.25)},g);if(crumb)for(let i=0;i<9;i++)sv("circle",{cx:x+8+((i*23)%(w-14)),cy:y+6+((i*13)%Math.max(4,h-10)),r:2.5,fill:mix(col,"#ffffff",.45)},g);return g}
+function basket(y,col){const g=sv("g",{id:"basket"},objs);sv("rect",{x:230,y,width:180,height:110,rx:10,fill:"#00000000",stroke:"#cfd6da","stroke-width":5},g);for(let i=0;i<6;i++)sv("line",{x1:230+i*30,y1:y,x2:230+i*30,y2:y+110,stroke:"#cfd6da88","stroke-width":2},g);sv("path",{d:`M410 ${y+10} H560`,stroke:"#2a201b","stroke-width":14,"stroke-linecap":"round"},g);for(let i=0;i<16;i++)sv("rect",{x:240+((i*29)%160),y:y+40+((i*13)%55),width:10,height:58,rx:3,fill:col,transform:`rotate(${(i*31)%50-25} ${245+((i*29)%160)} ${y+60})`},g);return g}
+const PIECE={raw:"#eaa996",floured:"#f3ead8",wet:"#f2e2bd",fried:"#c9802f",rack:"#c9802f"};
+function drawPiece(p){
+ if(p==="floured"){sv("ellipse",{cx:320,cy:222,rx:110,ry:16,fill:"#efdfc2"},objs)}
+ const y=p==="fried"?380:p==="rack"?150:190;
+ const g=patty(260,y,120,PIECE[p],objs,p==="fried"||p==="rack");g.id="piece";
+ if(p==="rack"){for(let i=0;i<7;i++)sv("line",{x1:220+i*30,y1:y+62,x2:220+i*30,y2:y+76,stroke:"#cfd6da","stroke-width":3},objs);sv("rect",{x:210,y:y+74,width:220,height:6,rx:3,fill:"#cfd6da"},objs)}
+}
+const LAYER={bunB:{h:36,c:"#e3a25a"},cream:{h:8,c:C.creamy},fire:{h:8,c:"#e2552b"},patty:{h:40,c:"#c27a31"},cheese:{h:7,c:"#ffc93c"},pickle:{h:9,c:"#8cc063"},bunT:{h:58,c:"#d98f3f"}};
+function layerShape(type,y,parent){
+ const L=LAYER[type],x=210,w=220,g=sv("g",{},parent);
+ if(type==="bunT"){sv("path",{d:`M${x} ${y} q0 -${L.h} 60 -${L.h} h${w-120} q60 0 60 ${L.h}z`,fill:L.c},g);sv("path",{d:`M${x+w} ${y} l14 -10 q-2 -${L.h-10} -50 -${L.h-4} q40 ${L.h*.4} 36 ${L.h+6}z`,fill:"#a9661f"},g);sv("path",{d:`M${x+40} ${y-L.h+16} q40 -14 90 -10`,stroke:"#ffffff66","stroke-width":6,fill:"none","stroke-linecap":"round"},g)}
+ else if(type==="pickle"){sv("ellipse",{cx:320,cy:y-4,rx:52,ry:9,fill:"#6fa246"},g);sv("ellipse",{cx:320,cy:y-6,rx:44,ry:6,fill:"#a9d27c"},g)}
+ else if(type==="cream"||type==="fire"){sv("path",{d:`M${x+6} ${y} h${w-12} c-14 10 -30 0 -46 8 c-18 8 -34 -4 -52 4 c-18 6 -36 -4 -54 4 c-18 6 -30 -6 -40 -2z`,fill:mix(L.c,"#000000",.12)},g);sv("path",{d:`M${x+6} ${y} l12 -8 h${w-12} l-12 8z`,fill:L.c},g)}
+ else if(type==="cheese"){sv("path",{d:`M${x-8} ${y} l14 -9 h${w+12} l-14 9z`,fill:"#ffd45a"},g);sv("path",{d:`M${x-8} ${y} h${w+12} v5 h-20 q-4 18 -9 0 h-120 q-5 22 -10 0 h-60 q-4 12 -9 0 h-12z`,fill:"#f5b82a"},g)}
+ else{patty(x,y-L.h,w,L.c,g,type==="patty",L.h);if(type==="bunB")sv("rect",{x,y:y-L.h,width:w,height:7,fill:"#f2c98f"},g)}
+ return g;
+}
+function drawStack(stack){let y=446;for(const t of stack){layerShape(t,y,objs);y-=LAYER[t].h+(t==="pickle"?0:2)}}
+
+/* ---------------- real products & videos ---------------- */
+const PACKS={milk:"Amul Gold full-cream milk",oil:"Fortune Sunlite sunflower oil",vinegar:"Nice synthetic white vinegar",salt:"Tata Salt",sugar:"Madhur sugar",mustard:"Veeba American mustard",garlic:"Keya garlic powder",onion:"Keya onion powder",kash:"Everest Kashmirilal chilli powder",hot:"Everest Tikhalal chilli powder",tomato:"Kissan tomato purée",maida:"Fortune maida",corn:"Weikfield corn flour",bpow:"Weikfield baking powder",oregano:"Keya oregano",cheese:"Amul cheese slices",bpep:"Keya black pepper powder",ginger:"Good Life dry ginger powder",flakes:"Keya red chilli flakes",garlicpaste:"Smith & Jones garlic paste",msg:"Ajinomoto MSG",fries:"McCain French Fries",wpep:"Keya white pepper powder",buns:"The Health Factory burger buns",rice:"Bhagirathi rice atta",mpow:"Amulya milk powder (Amul)",crumbs:"Abbie's bread crumbs",mustp:"Subhash mustard powder",pickle:"Tify gherkins"};
+const PNAME={"Chilled milk":"milk","Cold milk":"milk","Sunflower oil":"oil","White vinegar":"vinegar","Salt":"salt","Fine salt":"salt","Sugar":"sugar","Mild mustard":"mustard","Garlic powder":"garlic","Onion powder":"onion","Kashmiri chilli":"kash","Hot chilli powder":"hot","Tomato paste":"tomato","Maida":"maida","Corn flour":"corn","Corn flour + 10 ml water":"corn","Baking powder":"bpow","Dried oregano":"oregano","Cheese slice":"cheese","Black pepper":"bpep","Dry ginger":"ginger","Chilli flakes":"flakes","Garlic paste":"garlicpaste","MSG (optional)":"msg","Frozen fries":"fries","White pepper":"wpep","Bottom bun":"buns","Top bun":"buns","Rice flour":"rice","Milk powder":"mpow","Breadcrumbs":"crumbs","Mustard powder":"mustp","Pickle slice":"pickle"};
+const packOf=p=>PNAME[p.n]||null;
+const VIDS={"mayo:Chilled milk":50533,"mayo:Sugar":12909,"mayo:Blend once more":3803,"creamy:Sugar":12909,"creamy:Whisk it smooth":50026,"fire:Sunflower oil":24825,"fire:Kashmiri chilli":28392,"fire:Hot chilli powder":28392,"fire:Sugar":12909,"fire:Boil 5 minutes":3804,"fire:Boil until glossy":3804,"firemayo:Stir until even":50026,"brine:Salt":22024,"brine:Sugar":12909,"filletB:Boneless breast":26634,"filletB:Open and flatten":26634,"flour:Maida":42464,"flour:Black pepper":52462,"flour:Sugar":12909,"flour:Whisk it even":1669,"dip:Cold milk":8425,"dip:Egg":43047,"dip:Whisk smooth":50026,"fry:Heat the oil":13935,"fry:Fry it":32507,"season:Kashmiri chilli":28392,"season:Sugar":12909,"season:Black pepper":52462,"fries:Heat the oil":13935,"fries:Fry until golden":9278,"fries:Serve fast":47159,"classic:Top bun":3537,"fireS:Top bun":3537,"cheese:Top bun":3537,"firecheese:Top bun":3537};
+const vidOf=p=>VIDS[R.id+":"+p.n]||null;
+let pcN=0;
+function packCard(k,x,y,w,h){
+ const g=sv("g",{},fx),id="pc"+(++pcN);
+ const cp=sv("clipPath",{id},g);sv("rect",{x,y,width:w,height:h,rx:14},cp);
+ sv("rect",{x:x-6,y:y-6,width:w+12,height:h+12,rx:19,fill:"#ffffff"},g);
+ const im=sv("image",{x,y,width:w,height:h,preserveAspectRatio:"xMidYMid slice","clip-path":`url(#${id})`},g);im.setAttribute("href","p/"+k+".webp");
+ g.style.transformOrigin=`${x+w/2}px ${y+h/2}px`;
+ return g;
+}
+
+/* ---------------- source objects ---------------- */
+function bottle(label,col){
+ const g=sv("g",{},fx);
+ sv("rect",{x:380,y:30,width:90,height:130,rx:16,fill:"#ffffff"},g);
+ sv("rect",{x:384,y:60,width:82,height:96,rx:12,fill:col,opacity:.95},g);
+ sv("rect",{x:408,y:6,width:34,height:30,rx:6,fill:"#ffffff"},g);
+ sv("rect",{x:404,y:0,width:42,height:12,rx:5,fill:"#d0281c"},g);
+ sv("rect",{x:384,y:86,width:82,height:38,fill:"#1b1411"},g);
+ const t=sv("text",{x:425,y:111,"text-anchor":"middle",fill:"#ffc72e","font-size":label.length>7?11:14},g);t.textContent=label;
+ g.style.transformOrigin="425px 90px";
+ return g;
+}
+function spoon(col){
+ const g=sv("g",{},fx);
+ sv("rect",{x:400,y:94,width:150,height:14,rx:7,fill:"#cfd6da"},g);
+ sv("ellipse",{cx:368,cy:101,rx:44,ry:24,fill:"#e6ebee"},g);
+ sv("ellipse",{cx:368,cy:94,rx:36,ry:15,fill:col,stroke:"#00000022"},g);
+ g.style.transformOrigin="470px 101px";
+ return g;
+}
+function tag(text,x,y){
+ const g=sv("g",{},hud);const w=Math.max(90,text.length*15+28);
+ sv("rect",{x:x-w/2,y:y-26,width:w,height:46,rx:23,fill:"#ffc72e"},g);
+ const t=sv("text",{x,y:y+6,"text-anchor":"middle",fill:"#1b1411","font-size":22},g);t.textContent=text;
+ anim(g,[{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"translateY(0)"}],{duration:300});
+ return g;
+}
+
+/* ---------------- step animations ---------------- */
+async function playAdd(p,before,after,my){
+ const v=after.v, sY=surf(v,Math.max(after.lvl,.04));
+ const q=fmtQ(p.q,p.u,scale);
+ tag(`${q[0]} ${q[1]}`,180,70);
+ if(p.k==="liquid"){
+  const pk=packOf(p);
+  const b=pk?packCard(pk,372,10,110,150):bottle(p.s,p.c);
+  if(pk){await anim(b,[{transform:"translate(60px,-30px) scale(1.25)",opacity:0},{transform:"translate(0,0) scale(1.25)",opacity:1,offset:.4},{transform:"translate(0,0) scale(1.25)",offset:.75},{transform:"translate(0,0) rotate(-72deg)"}],{duration:1500})}
+  else await anim(b,[{transform:"translate(60px,-40px) rotate(0)"},{transform:"translate(0,0) rotate(-72deg)"}],{duration:650});
+  if(my!==token)return;
+  const sx=pk?344:356,sy0=pk?104:64;
+  const stream=sv("path",{d:`M${sx} ${sy0} Q340 ${(sy0+sY)/2} 336 ${sY}`,stroke:p.c,"stroke-width":12,fill:"none","stroke-linecap":"round",opacity:.95},fx);
+  const L=stream.getTotalLength?stream.getTotalLength():400;stream.style.strokeDasharray=L;stream.style.strokeDashoffset=L;
+  await anim(stream,[{strokeDashoffset:L},{strokeDashoffset:0}],{duration:350,easing:"ease-in"});
+  if(p.blend)blender(after,1800);
+  await tween(p.blend?1800:1100,t=>{setLevel(v,before.lvl+(after.lvl-before.lvl)*t,mix(before.col,after.col,t))});
+  if(my!==token)return;
+  await anim(stream,[{strokeDashoffset:0},{strokeDashoffset:-L}],{duration:300});
+  await anim(b,[{transform:"translate(0,0) rotate(-72deg)"},{transform:"translate(80px,-60px) rotate(0)",opacity:0}],{duration:450});
+ }else if(p.k==="powder"){
+  const pk=packOf(p);
+  if(pk){const c=packCard(pk,486,22,104,136);await anim(c,[{transform:"translateY(-40px) scale(.8)",opacity:0},{transform:"translateY(0) scale(1)",opacity:1}],{duration:600})}
+  const sp=spoon(p.c);
+  await anim(sp,[{transform:"translate(60px,-30px) rotate(0)"},{transform:"translate(0,0) rotate(0)"}],{duration:450});
+  await anim(sp,[{transform:"rotate(0)"},{transform:"rotate(-32deg)"}],{duration:350});
+  const n=Math.min(46,10+p.q*scale/3|0);
+  const parts=[];
+  for(let i=0;i<n;i++){const c=sv("circle",{cx:340+(i%7)*4,cy:110,r:2+(i%3),fill:p.c,stroke:p.c==="#ffffff"||p.c==="#fffdf6"?"#d8c8b0":"none","stroke-width":.6},fx);parts.push(anim(c,[{transform:"translate(0,0)",opacity:1},{transform:`translate(${(i*37%90)-45}px,${sY-112}px)`,opacity:.9}],{duration:650+(i%5)*90,delay:i*22,easing:"cubic-bezier(.5,0,1,1)"}))}
+  tween(900,t=>setLevel(v,before.lvl+(after.lvl-before.lvl)*t,mix(before.col,after.col,t)));
+  await Promise.all(parts);
+  await anim(sp,[{transform:"rotate(-32deg)"},{transform:"translate(80px,-40px) rotate(0)",opacity:0}],{duration:400});
+ }else if(p.k==="paste"){
+  const pk=packOf(p);
+  if(pk){const c=packCard(pk,486,22,104,136);await anim(c,[{transform:"translateY(-40px) scale(.8)",opacity:0},{transform:"translateY(0) scale(1)",opacity:1}],{duration:600})}
+  const g=sv("g",{},fx);
+  sv("path",{d:"M290 70 q30 -36 60 0 q22 26 -6 44 q-24 14 -48 0 q-28 -18 -6 -44z",fill:p.c,stroke:"#00000022"},g);
+  sv("path",{d:"M304 78 q14 -12 28 -2",stroke:"#ffffff88","stroke-width":5,fill:"none","stroke-linecap":"round"},g);
+  g.style.transformOrigin="320px 110px";
+  await anim(g,[{transform:"translateY(-80px)"},{transform:`translateY(${sY-110}px) scale(1.1,.6)`}],{duration:700,easing:"cubic-bezier(.5,0,1,1)"});
+  await tween(700,t=>setLevel(v,before.lvl+(after.lvl-before.lvl)*t,mix(before.col,after.col,t)));
+  await anim(g,[{opacity:1},{opacity:0}],{duration:250});
+ }else if(p.k==="egg"){
+  const e=sv("ellipse",{cx:320,cy:80,rx:30,ry:40,fill:"#f3e2c9",stroke:"#d9b98f","stroke-width":3},fx);
+  await anim(e,[{transform:"translateY(-60px)"},{transform:"translateY(0)"}],{duration:450});
+  const crack=sv("path",{d:"M292 80 l10 -8 l8 10 l10 -10 l8 10 l10 -8 l12 8",stroke:"#8a6a45","stroke-width":3,fill:"none"},fx);
+  await sleep(RM?0:300);crack.remove();e.remove();
+  const y=sv("g",{},fx);sv("ellipse",{cx:320,cy:100,rx:30,ry:16,fill:"#fffaf0"},y);sv("circle",{cx:320,cy:98,r:13,fill:"#f2a51c"},y);
+  await anim(y,[{transform:"translateY(0)"},{transform:`translateY(${sY-104}px)`}],{duration:550,easing:"cubic-bezier(.5,0,1,1)"});
+  await tween(500,t=>setLevel(v,before.lvl+(after.lvl-before.lvl)*t,mix(before.col,after.col,t)));
+ }else if(p.k==="chunks"){
+  const parts=[];const col=p.c;
+  if(after.obj==="fillet"){const f=sv("path",{d:"M170 440 Q150 380 230 360 Q330 330 430 370 Q500 400 470 440Z",fill:col},fx);parts.push(anim(f,[{transform:"translateY(-340px)"},{transform:"translateY(0)"}],{duration:700,easing:"cubic-bezier(.4,0,.6,1.3)"}))}
+  else if(after.obj==="friesRaw"){const g=sv("g",{},fx);for(let i=0;i<16;i++)sv("rect",{x:240+((i*29)%160),y:60+((i*13)%55),width:10,height:58,rx:3,fill:"#f6e3a8"},g);parts.push(anim(g,[{transform:"translateY(-60px)",opacity:0},{transform:"translateY(90px)",opacity:1}],{duration:700}))}
+  else{for(let i=0;i<9;i++){const r=sv("rect",{x:290+(i%3)*24,y:60,width:42,height:30,rx:10,fill:i%2?C.thigh:col,stroke:"#00000022"},fx);parts.push(anim(r,[{transform:"translate(0,-40px) rotate(0)"},{transform:`translate(${(i*53%220)-110}px,${surf(v,Math.max(after.lvl,.18))-70}px) rotate(${i*40}deg)`}],{duration:700+i*40,delay:i*60,easing:"cubic-bezier(.5,0,1,1)"}))}}
+  tween(800,t=>setLevel(v,before.lvl+(after.lvl-before.lvl)*t,mix(before.col,after.col,t)));
+  await Promise.all(parts);
+ }
+}
+function blender(s,ms){
+ const g=sv("g",{},fx);const y=surf(s.v,Math.max(s.lvl,.2));
+ sv("rect",{x:306,y:-20,width:28,height:y-30,rx:8,fill:"#e6ebee"},g);
+ sv("rect",{x:296,y:-60,width:48,height:80,rx:14,fill:"#d0281c"},g);
+ sv("path",{d:`M292 ${y-30} h56 l-8 24 h-40z`,fill:"#cfd6da"},g);
+ anim(g,[{transform:"translateY(-260px)"},{transform:"translateY(60px)"}],{duration:350});
+ const sw=sv("g",{},inside);for(let i=0;i<3;i++)sv("ellipse",{cx:320,cy:y+30+i*30,rx:120-i*25,ry:10,fill:"none",stroke:"#ffffff66","stroke-width":4,"stroke-dasharray":"30 20"},sw);
+ sw.style.transformOrigin="320px 380px";
+ anim(sw,[{transform:"scaleX(1)"},{transform:"scaleX(-1)"},{transform:"scaleX(1)"}],{duration:500,iterations:Math.ceil(ms/500)});
+ const myb=token;setTimeout(()=>{if(myb!==token)return;anim(g,[{transform:"translateY(60px)"},{transform:"translateY(-300px)"}],{duration:350});sw.remove()},RM?0:ms);
+}
+function thermo(target,x=470,y=120){
+ const g=sv("g",{},hud);
+ sv("rect",{x,y,width:120,height:64,rx:16,fill:"#ffffff"},g);
+ const t=sv("text",{x:x+60,y:y+43,"text-anchor":"middle","font-size":30,fill:"#d0281c"},g);
+ sv("rect",{x:x+56,y:y+64,width:8,height:120,rx:4,fill:"#cfd6da"},g);
+ return {g,t};
+}
+async function count(t,from,to,ms,suffix="°C"){await tween(ms,p=>{t.textContent=Math.round(from+(to-from)*p)+suffix})}
+function timer(label){
+ const g=sv("g",{},hud);
+ sv("circle",{cx:520,cy:110,r:62,fill:"#1b1411",stroke:"#ffffff22","stroke-width":12},g);
+ const ring=sv("circle",{cx:520,cy:110,r:62,fill:"none",stroke:"#ffc72e","stroke-width":12,"stroke-linecap":"round",transform:"rotate(-90 520 110)"},g);
+ const L=2*Math.PI*62;ring.style.strokeDasharray=L;ring.style.strokeDashoffset=L;
+ const t=sv("text",{x:520,y:120,"text-anchor":"middle","font-size":label.length>7?18:label.length>5?22:30,fill:"#fff"},g);t.textContent=label;
+ return anim(ring,[{strokeDashoffset:L},{strokeDashoffset:0}],{duration:1800,easing:"linear"});
+}
+async function playDo(p,before,after,my){
+ const v=after.v;
+ if(p.a==="blend"){blender(before,1600);await tween(1600,t=>setLevel(v,before.lvl+(after.lvl-before.lvl)*t,mix(before.col,after.col,t)));await sleep(RM?0:400);drawObj(after)}
+ else if(p.a==="whisk"||p.a==="stir"||p.a==="toss"){
+  const g=sv("g",{},fx);const y=surf(v,Math.max(before.lvl,.25));
+  if(p.a==="whisk"){sv("rect",{x:316,y:y-200,width:10,height:150,rx:5,fill:"#2a201b"},g);for(let i=0;i<4;i++)sv("ellipse",{cx:321,cy:y-20,rx:10+i*8,ry:40,fill:"none",stroke:"#e6ebee","stroke-width":3},g)}
+  else{sv("rect",{x:314,y:y-210,width:14,height:200,rx:7,fill:"#c98b4f"},g);sv("ellipse",{cx:321,cy:y-6,rx:22,ry:12,fill:"#c98b4f"},g)}
+  g.style.transformOrigin=`321px ${y-200}px`;
+  const n=RM?0:4;
+  if(p.a==="toss"){const items=[...objs.children];items.forEach((e,i)=>anim(e,[{transform:"translateY(0)"},{transform:`translateY(-${40+(i%4)*20}px)`},{transform:"translateY(0)"}],{duration:500,iterations:2,delay:i*15}));
+   const parts=[];for(let i=0;i<40;i++){const c=sv("circle",{cx:250+(i*13)%140,cy:120,r:2.5,fill:"#e46a4a"},fx);parts.push(anim(c,[{transform:"translateY(0)"},{transform:`translateY(${200+(i%5)*10}px)`}],{duration:700,delay:i*20,easing:"cubic-bezier(.5,0,1,1)"}))}
+   g.remove();await Promise.all(parts)}
+  else{const a=anim(g,[{transform:"rotate(-14deg) translateX(-60px)"},{transform:"rotate(14deg) translateX(60px)"}],{duration:380,iterations:n,direction:"alternate"});
+   await Promise.all([a,tween(1500,t=>setLevel(v,before.lvl+(after.lvl-before.lvl)*t,mix(before.col,after.col,t)))]);
+   await anim(g,[{opacity:1},{opacity:0}],{duration:250})}
+ }
+ else if(p.a==="heat"){setFlame(after.flame);const th=thermo(0);await count(th.t,20,p.heat==="warm"?60:175,1700);if(p.heat==="warm")th.t.textContent="warm"}
+ else if(p.a==="boil"){setFlame(2);
+  const bub=[];const y=surf(v,before.lvl);
+  for(let i=0;i<18;i++){const c=sv("circle",{cx:200+(i*31)%240,cy:V[v].bot-8,r:4+(i%4)*2,fill:"#ffffff55"},inside);bub.push(anim(c,[{transform:"translateY(0)",opacity:1},{transform:`translateY(${y-V[v].bot}px)`,opacity:0}],{duration:900,delay:(i%6)*140,iterations:2}))}
+  for(let i=0;i<3;i++){const s=sv("path",{d:`M${270+i*50} ${y-20} q-14 -30 0 -60 q14 -30 0 -60`,stroke:"#ffffff55","stroke-width":6,fill:"none","stroke-linecap":"round"},fx);anim(s,[{transform:"translateY(0)",opacity:.8},{transform:"translateY(-40px)",opacity:0}],{duration:1200,iterations:2,delay:i*200})}
+  await Promise.all([tween(1800,t=>setLevel(v,before.lvl,mix(before.col,after.col,t))),...bub]);
+  if(p.timer)await timer(p.timer)}
+ else if(p.a==="chill"||p.a==="freeze"){
+  if(after.flame===0)setFlame(0);
+  const g=sv("g",{},hud);
+  sv("rect",{x:0,y:0,width:640,height:540,fill:p.a==="freeze"?"#9fd2ff":"#bfe3ff",opacity:.18},g);
+  const fl=sv("g",{},g);for(let i=0;i<6;i++)sv("line",{x1:320,y1:110,x2:320+Math.cos(i*Math.PI/3)*44,y2:110+Math.sin(i*Math.PI/3)*44,stroke:"#ffffff","stroke-width":7,"stroke-linecap":"round"},fl);
+  sv("circle",{cx:320,cy:110,r:10,fill:"#fff"},fl);fl.style.transformOrigin="320px 110px";
+  const t=sv("text",{x:320,y:200,"text-anchor":"middle","font-size":30,fill:"#fff"},g);t.textContent=p.a==="freeze"?"Freezer":"Fridge · 5°C";
+  anim(g,[{opacity:0},{opacity:1}],{duration:400});
+  const a=anim(fl,[{transform:"rotate(0) scale(.6)"},{transform:"rotate(120deg) scale(1)"}],{duration:1400});
+  if(p.timer){await sleep(RM?0:500);await timer(p.timer)}else await a}
+ else if(p.a==="timer"){await timer(p.timer||"")}
+ else if(p.a==="drain"){
+  if(after.piece==="rack"){const pc=$("piece");if(pc)await anim(pc,[{transform:"translateY(0)"},{transform:"translateY(-230px)"}],{duration:900});drawObj(after);const d=[];for(let i=0;i<5;i++){const c=sv("ellipse",{cx:260+i*30,cy:236,rx:4,ry:7,fill:"#e8b53c"},fx);d.push(anim(c,[{transform:"translateY(0)",opacity:1},{transform:"translateY(80px)",opacity:0}],{duration:700,delay:i*120,iterations:2}))}await Promise.all(d)}
+  else{await tween(1400,t=>setLevel(v,before.lvl*(1-t),before.col))}}
+ else if(p.a==="press"){
+  drawVessel("tray");setLevel("tray",0,before.col);objs.innerHTML="";
+  for(let i=0;i<4;i++){
+   const blob=sv("path",{d:`M${150+i*95} 420 q20 -40 50 -20 q30 -10 26 20 q4 20 -36 20 q-46 4 -40 -20z`,fill:"#eaa996"},fx);
+   const m=sv("rect",{x:136+i*95,y:330,width:88,height:60,rx:4,fill:"none",stroke:"#e6ebee","stroke-width":6},fx);
+   await anim(m,[{transform:"translateY(-120px)"},{transform:"translateY(40px)"}],{duration:RM?0:320});
+   blob.remove();patty(140+i*95,372,80,"#eaa996",objs);
+   await anim(m,[{transform:"translateY(40px)"},{transform:"translateY(-200px)",opacity:0}],{duration:RM?0:260});
+  }}
+ else if(p.a==="roll"){
+  const pin=sv("g",{},fx);sv("rect",{x:150,y:330,width:300,height:36,rx:18,fill:"#d9a066"},pin);sv("rect",{x:100,y:340,width:56,height:16,rx:8,fill:"#a86d36"},pin);sv("rect",{x:444,y:340,width:56,height:16,rx:8,fill:"#a86d36"},pin);
+  const f=objs.firstChild;
+  await anim(pin,[{transform:"translateX(-60px)"},{transform:"translateX(80px)"},{transform:"translateX(-40px)"}],{duration:1400});
+  drawObj(after);await anim(pin,[{opacity:1},{opacity:0}],{duration:300})}
+ else if(p.a==="cut"){
+  const k=sv("g",{},fx);sv("path",{d:"M0 0 h22 v150 l-22 30z",fill:"#e6ebee"},k);sv("rect",{x:0,y:-70,width:22,height:70,rx:6,fill:"#1b1411"},k);
+  for(const x of [222,318,414]){k.setAttribute("transform",`translate(${x-11} 240)`);await anim(k,[{transform:"translateY(-60px)"},{transform:"translateY(20px)"}],{duration:RM?0:300});sv("line",{x1:x,y1:416,x2:x,y2:446,stroke:"#1b1411","stroke-width":4},objs)}
+  k.remove();await sleep(RM?0:250);drawObj(after)}
+ else if(p.a==="coat"||p.a==="dip"){
+  const bowl=sv("g",{},under);sv("ellipse",{cx:320,cy:250,rx:150,ry:30,fill:p.a==="dip"?"#f6e9c6":"#efdfc2"},bowl);
+  const pc=$("piece")||patty(260,190,120,"#eaa996",objs);
+  await anim(pc,[{transform:"translateY(0)"},{transform:"translateY(50px)"},{transform:"translateY(0)"}],{duration:900});
+  drawObj(after);
+  const parts=[];for(let i=0;i<24;i++){const c=sv(p.a==="dip"?"ellipse":"circle",p.a==="dip"?{cx:270+(i*9)%110,cy:260,rx:3,ry:6,fill:"#f2e2bd"}:{cx:270+(i*9)%110,cy:240,r:3,fill:"#f6f1e6"},fx);parts.push(anim(c,p.a==="dip"?[{transform:"translateY(0)",opacity:1},{transform:"translateY(60px)",opacity:0}]:[{transform:"translate(0,0)",opacity:1},{transform:`translate(${(i%7)*8-24}px,-${30+(i%5)*10}px)`,opacity:0}],{duration:700,delay:i*25}))}
+  await Promise.all(parts);bowl.remove()}
+ else if(p.a==="fry"){
+  setFlame(2);
+  if(before.obj==="friesRaw"){const b=$("basket");if(b)await anim(b,[{transform:"translateY(0)"},{transform:"translateY(110px)"}],{duration:700})}
+  else{const pc=$("piece");if(pc)await anim(pc,[{transform:"translateY(0)"},{transform:"translateY(190px)"}],{duration:700})}
+  drawObj(after);
+  const bub=[];for(let i=0;i<26;i++){const c=sv("circle",{cx:180+(i*23)%280,cy:450,r:3+(i%3)*2,fill:"#fff3c4aa"},fx);bub.push(anim(c,[{transform:"translateY(0)",opacity:1},{transform:`translateY(-${150+(i%4)*20}px)`,opacity:0}],{duration:600,delay:(i%9)*80,iterations:3}))}
+  await Promise.all([timer(p.tags?.find(t=>t[0]==="time")?.[1]||""),...bub])}
+ else if(p.a==="probe"){
+  const pr=sv("g",{},fx);sv("rect",{x:316,y:120,width:8,height:200,rx:4,fill:"#cfd6da"},pr);sv("rect",{x:290,y:70,width:60,height:60,rx:14,fill:"#fff"},pr);
+  const t=sv("text",{x:320,y:110,"text-anchor":"middle","font-size":22,fill:"#d0281c"},pr);
+  await anim(pr,[{transform:"translateY(-120px)"},{transform:"translateY(40px)"}],{duration:600});
+  await count(t,30,74,1400,"°");t.setAttribute("fill","#2f9d4a");
+  const ok=tag("74°C ✓ SAFE",180,70);await sleep(RM?0:500)}
+ else if(p.a==="scoop"){
+  const sp=spoon("#efdfc2");await anim(sp,[{transform:"translate(-40px,160px) rotate(10deg)"},{transform:"translate(40px,-40px) rotate(0)"}],{duration:900});
+  await tween(500,t=>setLevel(v,before.lvl+(after.lvl-before.lvl)*t,before.col));tag("25 g",180,70)}
+ else if(p.a==="toast"){
+  drawVessel("pan");setLevel("pan",0,"#000000");setFlame(1);
+  const a=patty(220,280,90,"#e7b06a",fx),b=patty(330,280,90,"#e7b06a",fx);
+  await tween(1600,t=>{const c=mix("#e7b06a","#c98236",t);[a,b].forEach(g=>g.children[1].setAttribute("fill",c))});
+  await timer("30–40 s")}
+ else if(p.a==="layer"){
+  drawVessel("board");setFlame(0);setLevel("board",0,"#000000");
+  drawObj(before);
+  let y=446;for(const t of before.stack)y-=LAYER[t].h+(t==="pickle"?0:2);
+  const g=layerShape(p.layer,y,fx);
+  await anim(g,[{transform:"translateY(-380px)"},{transform:"translateY(6px)"},{transform:"translateY(0)"}],{duration:750,easing:"cubic-bezier(.3,0,.4,1)"});
+ }
+}
+
+/* ---------------- UI ---------------- */
+const FRESH={"Boneless thigh":"chicken","Boneless breast":"chicken","Fillet squares":"chicken","Chicken patty":"patty","Egg":"egg","Lemon juice":"lemon","Water":"water","Cold water":"water","Ice-cold water":"water"};
+const MADE=new Set(["Egg-free mayo","Creamy sauce","Fire Sauce, cold","Fire Mayo","Coating flour","Chicken patty","Fillet squares"]);
+const FRESHN={chicken:"Fresh halal chicken",patty:"From your fry step",egg:"Fresh egg",lemon:"Fresh lemon",water:"From the tap or fridge"};
+const TIME={mayo:"10 min",creamy:"5 min",fire:"15 min",firemayo:"3 min",brine:"5 min + 1½ h",pattyA:"20 min + 2 h",filletB:"15 min",flour:"5 min",dip:"3 min",fry:"15 min",season:"3 min",fries:"6 min",classic:"2 min",fireS:"2 min",cheese:"2 min",firecheese:"2 min"};
+const GROUPN={Sauces:"Sauces",Chicken:"Chicken","Coat & fry":"Coat and fry",Fries:"Fries",Build:"Build the slider"};
+const GCOL={Sauces:"#ffc12e",Chicken:"#f0a58c","Coat & fry":"#d7261c",Fries:"#f4b93a",Build:"#1d1410"};
+let phase="ready", F={}, PROG={}, TICK={};
+const stage=$("stage"), vid=$("vid");
+
+function renderStatic(s){drawVessel(s.v);setLevel(s.v,s.lvl,s.col);setFlame(s.flame);drawObj(s)}
+const showName=p=>p.n==="Bottom bun"?"Square bun":p.n;
+function photo(p,cls){
+ const pk=packOf(p),fr=FRESH[p.n];
+ if(pk)return `<img src="p/${pk}.webp" alt="${esc(PACKS[pk])}">`;
+ if(fr)return `<img class="cover" src="f/${fr}.webp" alt="">`;
+ const col=p.c||(p.layer&&LAYER[p.layer]?LAYER[p.layer].c:"#e7b06a");
+ return `<span class="sw" style="background:${col}"></span>`;
+}
+const qtxt=p=>p.q!=null?fmtQ(p.q,p.u,scale).join(" "):"";
+function miseOf(r){
+ const out=[],seen={};
+ r.steps.forEach((p,i)=>{
+  if(p.q==null||p.n==="Top bun")return;
+  const key=(packOf(p)||p.n)+"|"+p.u;
+  if(seen[key]!=null){out[seen[key]].q+=p.q;return}
+  seen[key]=out.length;out.push(Object.assign({},p,{i}));
+ });
+ return out;
+}
+
+/* ---------- home ---------- */
+function rimg(r){
+ const v=r.steps.map(vidOf2(r)).find(Boolean);
+ if(v)return `<img src="v/${v}.jpg" alt="" loading="lazy">`;
+ const ph=r.steps.filter(p=>packOf(p)||FRESH[p.n]).slice(0,3);
+ return `<div class="coll">${ph.map(p=>{const pk=packOf(p);return pk?`<img src="p/${pk}.webp" alt="">`:`<img src="f/${FRESH[p.n]}.webp" alt="" style="object-fit:cover">`}).join("")||`<span class="sw" style="background:${r.dot}"></span>`}</div>`;
+}
+const vidOf2=r=>p=>VIDS[r.id+":"+p.n]||null;
+function status(r){const g=PROG[r.id];if(g==="done")return `<span class="pill done">Done ✓</span>`;if(g!=null&&g>=0)return `<span class="pill">Step ${g+1} of ${r.steps.length}</span>`;return ""}
+function home(){
+ $("nPacks").textContent=Object.keys(PACKS).length;
+ const groups=[...new Set(RECIPES.map(r=>r.g))];
+ $("groups").innerHTML=groups.map(g=>{const rs=RECIPES.filter(r=>r.g===g);return `<div class="group"><h3><i style="background:${GCOL[g]}"></i>${esc(GROUPN[g]||g)} <small>${rs.length} recipe${rs.length>1?"s":""}</small></h3><div class="cards">${rs.map(r=>`<button class="rcard" data-id="${r.id}" id="card-${r.id}"><div class="rimg">${rimg(r)}${status(r)}</div><div class="rbody"><b>${esc(r.n)}</b><span>${r.steps.length} steps · ${esc(TIME[r.id]||"")}</span></div></button>`).join("")}</div></div>`}).join("");
+ const done=RECIPES.filter(r=>PROG[r.id]==="done").length;
+ $("ovTxt").textContent=`${done} of ${RECIPES.length} done`;$("ovBar").style.width=(done/RECIPES.length*100)+"%";
+ const nx=RECIPES.find(r=>PROG[r.id]!=="done")||RECIPES[0];
+ $("heroSub").textContent=(PROG[nx.id]!=null&&PROG[nx.id]!=="done"?"Continue: ":"")+nx.n;$("heroGo").dataset.id=nx.id;
+}
+
+/* ---------- cook mode ---------- */
+function openCook(id,resume){
+ R=RECIPES.find(r=>r.id===id)||RECIPES[0];curV=null;
+ const g=PROG[R.id];
+ if(resume&&g!=null&&g!=="done"&&g>=0){phase="step";idx=g}else{phase="ready";idx=0}
+ $("cook").classList.add("open");document.body.style.overflow="hidden";
+ $("cTitle").textContent=R.n;
+ show();save();
+}
+function closeCook(){setAuto(false);token++;vid.pause();$("cook").classList.remove("open");document.body.style.overflow="";home();save();
+ const c=$("card-"+R.id);if(c)c.focus({preventScroll:false})}
+function bar(){
+ $("bar").innerHTML=R.steps.map((_,i)=>`<button class="${phase==="done"||(phase==="step"&&i<idx)?"d":phase==="step"&&i===idx?"n":""}" data-i="${i}" aria-label="Step ${i+1}"></button>`).join("");
+}
+function show(){
+ $("vReady").hidden=phase!=="ready";$("vStep").hidden=phase!=="step";$("vDone").hidden=phase!=="done";
+ $("vStep").style.display=phase==="step"?"":"none";
+ $("auto").style.visibility=phase==="step"?"visible":"hidden";
+ bar();$("cmain").scrollTop=0;
+ if(phase==="ready"){token++;vid.pause();ready()}
+ else if(phase==="step"){if(PROG[R.id]!=="done")PROG[R.id]=idx;play()}
+ else{token++;vid.pause();finish()}
+ $("back").disabled=phase==="ready";
+ $("next").innerHTML=phase==="ready"?"Start cooking →":phase==="done"?"Next recipe →":idx===R.steps.length-1?"Finish ✓":"Next step →";
+}
+function ready(){
+ const m=miseOf(R),t=TICK[R.id]||[];
+ $("vReady").innerHTML=`<h2>Get these ready</h2><p>${m.length} things for ${esc(R.n)}. Tap each one as you put it on the counter.</p>
+ <div class="mise">${m.map(p=>{const pk=packOf(p),on=t.includes(p.i);return `<button class="mi${on?" on":""}" data-i="${p.i}" aria-pressed="${on}"><span class="ck">✓</span><span class="ph">${photo(p)}</span><b>${esc(showName(p))}</b><small>${esc(pk?PACKS[pk]:MADE.has(p.n)||p.layer==="cream"||p.layer==="fire"||p.layer==="patty"?"You made this earlier":FRESHN[FRESH[p.n]]||"Any good brand")}</small><em>${esc(qtxt(p))}</em></button>`}).join("")}</div>`;
+}
+function stepCard(){
+ const p=R.steps[idx],pk=packOf(p),q=p.q!=null?fmtQ(p.q,p.u,scale):null,hasPh=pk||FRESH[p.n]||p.t==="add"||p.layer;
+ $("scard").innerHTML=`<div class="snum">Step <b>${idx+1}</b> of ${R.steps.length}</div>
+ <div class="prod">${hasPh?`<span class="ph">${photo(p)}</span>`:""}<div><small>${p.t==="add"?"Add":"Now"}</small><h2>${esc(showName(p))}</h2>${pk?`<span class="brand">${esc(PACKS[pk])}</span>`:""}</div></div>
+ ${q?`<div class="qty">${esc(q[0])}<small>${esc(q[1])}</small></div>`:""}
+ <p class="txt">${esc(p.txt)}</p>
+ ${p.tags?`<div class="tags">${p.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>`:""}`;
+}
+function finish(){
+ PROG[R.id]="done";
+ const k=RECIPES.indexOf(R),nx=RECIPES[(k+1)%RECIPES.length];
+ $("vDone").innerHTML=`<div class="big">✓</div><h2>${esc(R.n)} is done</h2><p>Nice work. Taste it now and write down anything you'd change.</p>
+ <button class="nextr" id="nextCard" data-id="${nx.id}"><div class="rimg">${rimg(nx)}</div><div><small>Up next</small><b>${esc(nx.n)}</b><small>${nx.steps.length} steps · ${esc(TIME[nx.id]||"")}</small></div></button>`;
+ save();
+}
+async function play(){
+ const my=++token;
+ document.getAnimations().forEach(a=>{if(st.contains(a.effect?.target))a.cancel()});
+ fx.innerHTML="";hud.innerHTML="";
+ const before=stateAt(R,idx),after=stateAt(R,idx+1);
+ renderStatic(before);
+ stepCard();save();
+ const p=R.steps[idx],vi=vidOf(p);
+ if(vi){
+  const pk=packOf(p),q=p.q!=null?fmtQ(p.q,p.u,scale):null;
+  $("vov").classList.toggle("nopack",!pk);
+  if(pk)$("vovImg").src="p/"+pk+".webp";
+  $("vovLbl").textContent=pk?"Use this":"Watch";
+  $("vovName").textContent=pk?PACKS[pk]:p.n;
+  $("vovQty").textContent=q?q.join(" "):"";
+  if(!vid.src.endsWith("v/"+vi+".mp4")){vid.src="v/"+vi+".mp4";vid.poster="v/"+vi+".jpg"}
+  stage.classList.add("vid");
+  try{vid.currentTime=0}catch(e){}
+  if(!RM)vid.play().catch(()=>{});
+  renderStatic(after);
+  await new Promise(r=>setTimeout(r,RM?0:4500));
+  if(my!==token)return;
+  if(autoOn)advance();
+  return;
+ }
+ stage.classList.remove("vid");vid.pause();
+ try{if(p.t==="add")await playAdd(p,before,after,my);else await playDo(p,before,after,my)}catch(e){}
+ if(my!==token)return;
+ await new Promise(r=>setTimeout(r,RM?0:250));
+ if(my!==token)return;
+ fx.innerHTML="";renderStatic(after);
+ if(autoOn){await new Promise(r=>setTimeout(r,1400));if(my===token&&autoOn)advance()}
+}
+function advance(){
+ if(phase==="ready"){phase="step";idx=0}
+ else if(phase==="step"){if(idx<R.steps.length-1)idx++;else{phase="done";setAuto(false)}}
+ else{const k=RECIPES.indexOf(R);openCook(RECIPES[(k+1)%RECIPES.length].id);return}
+ show();
+}
+function retreat(){
+ if(phase==="step"){if(idx>0)idx--;else phase="ready"}
+ else if(phase==="done"){phase="step";idx=R.steps.length-1}
+ show();
+}
+function setAuto(on){autoOn=on;$("auto").setAttribute("aria-pressed",String(on));$("auto").textContent=on?"Pause":"Auto play"}
+
+/* plan */
+const PLAN=[["Egg-free mayo + creamy sauce",[[0,25]]],["Fire Sauce, cool, Fire Mayo",[[25,60]]],["Patty A: mix, shape, freeze",[[60,85],[85,205,"freezing 2 h"]]],["Fillet B: cut, then brine",[[85,100],[100,190,"brining 1½ h"]]],["Coating flour + wet dip",[[190,205]]],["Coat, fry, check 74°C",[[205,245]]],["Fries",[[245,260]]],["Build and taste",[[260,290]]]];
+$("planRows").innerHTML=PLAN.map(p=>`<div class="prow"><b>${esc(p[0])}</b><div class="track">${p[1].map(s=>`<div class="seg${s[2]?" wait":""}" style="left:${s[0]/300*100}%;width:${(s[1]-s[0])/300*100}%">${s[2]?esc(s[2]):""}</div>`).join("")}</div></div>`).join("");
+
+/* taste */
+const TASTE=[{id:"classic",n:"Classic Slider"},{id:"fire",n:"Fire Slider"},{id:"cheese",n:"Cheese Slider"},{id:"firecheese",n:"Fire Cheese Slider"},{id:"fries",n:"Fries"}];
+const SC=[["crunch","Crunch",5],["juicy","Juiciness",5],["salt","Saltiness balance",5],["sauce","Sauce taste",5],["like","Overall liking",5],["close","Closeness to Chicken Licken",10]];
+$("g-taste").innerHTML=TASTE.map(t=>`<div class="tcard"><h3>${esc(t.n)}</h3>${SC.filter(s=>!(t.id==="fries"&&(s[0]==="sauce"||s[0]==="juicy"))).map(s=>{const id=`f-${t.id}-${s[0]}`;return `<div class="sc"><label for="${id}">${esc(s[1])} <span class="note">1–${s[2]}</span></label><input type="number" inputmode="numeric" min="1" max="${s[2]}" id="${id}"></div>`}).join("")}<label for="f-${t.id}-note" class="note">Notes</label><textarea id="f-${t.id}-note" placeholder="What would you change?"></textarea></div>`).join("");
+
+/* persistence */
+const KEY="ssc-kitchen-v3";
+function snapshot(){return {r:R.id,i:idx,phase,open:$("cook").classList.contains("open"),scale,F,PROG,TICK}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(snapshot()))}catch(e){}}
+function start(data){
+ let s=data&&data.r?data:null;
+ if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
+ if(!s){try{const o=JSON.parse(localStorage.getItem("ssc-kitchen-v2")||"null");if(o)s={F:o.F,scale:o.scale}}catch(e){}}
+ if(s){F=s.F||{};scale=s.scale||1;PROG=s.PROG||{};TICK=s.TICK||{}}
+ document.querySelectorAll("#g-taste input,#g-taste textarea").forEach(e=>{if(F[e.id]!=null)e.value=F[e.id]});
+ document.querySelectorAll(".batch button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.s===scale)));
+ home();
+ if(s&&s.open&&s.r){R=RECIPES.find(r=>r.id===s.r)||RECIPES[0];phase=s.phase||"ready";idx=Math.min(s.i||0,R.steps.length-1);curV=null;$("cook").classList.add("open");document.body.style.overflow="hidden";$("cTitle").textContent=R.n;show()}
+ const hv=$("heroVid");if(!RM)hv.play().catch(()=>{});
+ window.claude?.hot?.snapshot?.(snapshot);
+}
+
+/* events */
+$("groups").addEventListener("click",e=>{const c=e.target.closest(".rcard");if(c)openCook(c.dataset.id,true)});
+$("heroGo").addEventListener("click",()=>openCook($("heroGo").dataset.id,true));
+$("close").addEventListener("click",closeCook);
+$("next").addEventListener("click",advance);
+$("back").addEventListener("click",retreat);
+$("again").addEventListener("click",()=>play());
+$("auto").addEventListener("click",()=>{setAuto(!autoOn);if(autoOn)play()});
+$("bar").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){phase="step";idx=+b.dataset.i;show()}});
+$("vReady").addEventListener("click",e=>{const m=e.target.closest(".mi");if(!m)return;const i=+m.dataset.i,t=TICK[R.id]=TICK[R.id]||[];const k=t.indexOf(i);k<0?t.push(i):t.splice(k,1);m.classList.toggle("on",k<0);m.setAttribute("aria-pressed",String(k<0));save()});
+$("vDone").addEventListener("click",e=>{const c=e.target.closest("#nextCard");if(c)openCook(c.dataset.id)});
+document.querySelectorAll(".batch button").forEach(b=>b.addEventListener("click",()=>{scale=+b.dataset.s;document.querySelectorAll(".batch button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if($("cook").classList.contains("open")){if(phase==="ready")ready();else if(phase==="step")stepCard()}save()}));
+addEventListener("keydown",e=>{if(!$("cook").classList.contains("open")||e.target.matches("input,textarea"))return;
+ if(e.key==="ArrowRight"){e.preventDefault();advance()}else if(e.key==="ArrowLeft"){e.preventDefault();if(phase!=="ready")retreat()}else if(e.key==="Escape")closeCook()});
+let tx=null,ty=null;
+$("cmain").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$("cmain").addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx<0)advance();else if(phase!=="ready")retreat()}},{passive:true});
+$("g-taste").addEventListener("input",e=>{F[e.target.id]=e.target.value;save()});
+$("copyBtn").addEventListener("click",async()=>{
+ const L=["The Square Slider Co. — test batch 1 tasting notes"];
+ for(const t of TASTE){L.push("",t.n+":");for(const s of SC){const v=F[`f-${t.id}-${s[0]}`];if(v)L.push(`  ${s[1]}: ${v}/${s[2]}`)}const n=F[`f-${t.id}-note`];if(n)L.push("  Notes: "+n)}
+ try{await navigator.clipboard.writeText(L.join("\n"));$("copyMsg").textContent="Copied. Paste it into the chat."}catch(e){$("copyMsg").textContent="Copy was blocked here. Select the text and copy it by hand."}
+});
+addEventListener("claude:export",e=>{const rows=[];for(const r of RECIPES)for(const p of r.steps){const pk=packOf(p);rows.push({Recipe:r.n,Step:p.n,Product:pk?PACKS[pk]:"",Amount:qtxt(p),Instruction:p.txt})}e.detail?.setRows?.("#groups",rows)});
+
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}

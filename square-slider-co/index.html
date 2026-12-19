@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slider test kitchen</title>
+<meta name="claude:search" content="A cook-along test kitchen for square chicken sliders. Pick one of 16 recipes, tick off the real product packs you need, then follow one step at a time with real cooking video clips, animated pours and big quantities, ending with the four sliders stacked. Bright red, mustard and cream food-brand design, like a premium recipe app's cook mode, with a cook order timeline and a tasting score sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <div class="logo"><i></i><span><span class="the">The </span>Square Slider Co.</span><small>Test kitchen</small></div>
+  <nav class="nav" aria-label="Sections"><a href="#recipes">Recipes</a><a href="#plan">Cook order</a><a href="#taste">Taste test</a><a href="#safety">Safety</a></nav>
+  <div class="batch" role="group" aria-label="Batch size"><span>Batch</span><button data-s="1" aria-pressed="true">×1</button><button data-s="2" aria-pressed="false">×2</button><button data-s="3" aria-pressed="false">×3</button></div>
+ </div>
+</header>
+
+<section class="band hero">
+ <div class="wrap hgrid">
+  <div>
+   <h1>Cook the square slider, <span>one step at a time.</span></h1>
+   <p class="lead">Pick a recipe, put the real packs on your counter, then press Next. Every step shows what to add, exactly how much, and how it should look.</p>
+   <div class="facts"><div><b>16</b>recipes</div><div><b id="nPacks">30</b>real products</div><div><b>19</b>real videos</div></div>
+   <div class="ctas"><button class="cta" id="heroGo">Start cooking <small id="heroSub">Egg-free mayo</small></button><a class="ghost" href="#recipes">See all recipes</a></div>
+  </div>
+  <div class="hmedia">
+   <img class="poster" src="v/3537.jpg" alt="">
+   <video id="heroVid" src="v/3537.mp4" poster="v/3537.jpg" muted loop playsinline aria-label="Crispy chicken burger with fries"></video>
+   <div class="float f1"><img src="p/milk.webp" alt=""><span>Amul Gold</span></div>
+   <div class="float f2"><img src="p/kash.webp" alt=""><span>Kashmirilal</span></div>
+   <div class="float f3"><img src="p/oil.webp" alt=""><span>Fortune Sunlite</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="recipes">
+ <div class="wrap">
+  <div class="rhead">
+   <div><h2>Pick a recipe</h2><p class="lead2">Sauces first, then the chicken, then frying, then build. Each card remembers where you stopped.</p></div>
+   <div class="overall"><div><span>Your progress</span><span id="ovTxt">0 of 16</span></div><div class="pbar"><i id="ovBar" style="width:0"></i></div></div>
+  </div>
+  <div id="groups"></div>
+ </div>
+</section>
+
+<section class="band" id="plan" style="padding-top:0">
+ <div class="wrap">
+  <h2>Cook in this order, because the chicken waits 2 hours</h2>
+  <p class="lead2">The patties freeze and the fillets brine at the same time, so sauces go first and frying comes last. Striped bars are waiting time.</p>
+  <div class="plan" id="planRows"></div>
+  <div class="axis"><div></div><div><span>0 h</span><span>1 h</span><span>2 h</span><span>3 h</span><span>4 h</span><span>5 h</span></div></div>
+  <p class="note">Times are about right for one person cooking alone.</p>
+ </div>
+</section>
+
+<section class="band" id="taste" style="padding-top:0">
+ <div class="wrap">
+  <h2>Score it while it's hot</h2>
+  <p class="lead2">1 to 5, where 5 is best. Closeness is 1 to 10: how near it tastes to the Chicken Licken slider your taster remembers. Leave it blank if they've never had it.</p>
+  <div class="tgrid" id="g-taste"></div>
+  <button class="copy" id="copyBtn">Copy my notes</button> <span id="copyMsg" class="note" role="status"></span>
+  <p class="note">Scores stay on this device only. Copy them and paste them into the chat.</p>
+ </div>
+</section>
+
+<section class="band safe" id="safety">
+ <div class="wrap">
+  <h2>Four rules that never change</h2>
+  <div class="rules">
+   <div><strong>74°C</strong>Probe the centre of every piece of chicken. Below 74°C, fry it again.</div>
+   <div><strong>5°C</strong>Raw chicken, mayo and sauces stay in the fridge at 5°C or colder until you use them.</div>
+   <div><strong>2 boards</strong>One board, knife and tongs only for raw chicken. Wash your hands after touching it.</div>
+   <div><strong>No raw egg</strong>Never in a sauce that isn't cooked. The egg in the wet dip is fine because it gets fried.</div>
+  </div>
+ </div>
+</section>
+<footer>The Square Slider Co. test recipes, version 1: starting points to taste and adjust. Pack photos from brand websites and Open Food Facts contributors (CC BY-SA). Cooking videos from Mixkit. For private kitchen use.</footer>
+
+<!-- cook mode -->
+<div class="cook" id="cook" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+ <div class="cbar">
+  <button class="x" id="close">← Recipes</button>
+  <h2 id="cTitle"></h2>
+  <button class="auto" id="auto" aria-pressed="false">Auto play</button>
+ </div>
+ <div class="steps" id="bar"></div>
+ <div class="cmain" id="cmain">
+  <div class="cin">
+   <div class="ready" id="vReady"></div>
+   <div class="sgrid" id="vStep">
+    <div class="stage" id="stage">
+     <video id="vid" muted loop playsinline preload="metadata"></video>
+     <span class="real">Real video</span>
+     <button class="again" id="again" aria-label="Replay this step">↻</button>
+     <div class="vov" id="vov"><img id="vovImg" alt=""><div><small id="vovLbl">Use this</small><b id="vovName"></b><span id="vovQty"></span></div></div>
+     <svg id="st" viewBox="0 0 640 540" role="img" aria-label="Animated cooking step">
+      <defs>
+       <clipPath id="clip"><path id="clipPath"/></clipPath>
+       <clipPath id="rimClip"><ellipse cx="320" cy="270" rx="203" ry="31"/></clipPath>
+       <linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#9aa3a8"/><stop offset=".45" stop-color="#e6ebee"/><stop offset="1" stop-color="#7d868b"/></linearGradient>
+       <linearGradient id="wood" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c98b4f"/><stop offset="1" stop-color="#8e5a2c"/></linearGradient>
+      </defs>
+      <ellipse cx="320" cy="500" rx="250" ry="22" fill="#00000055"/>
+      <g id="under"></g>
+      <g id="vBack"></g>
+      <g clip-path="url(#clip)"><rect id="content" x="60" width="520" y="540" height="600"/><g id="inside"></g></g>
+      <g id="vFront"></g>
+      <g clip-path="url(#rimClip)"><ellipse id="surfE" cx="320" rx="215" ry="40" style="display:none"/><g id="surfO"></g></g>
+      <g id="objs"></g>
+      <g id="fx"></g>
+      <g id="hud"></g>
+     </svg>
+    </div>
+    <div class="scard" id="scard"></div>
+   </div>
+   <div class="done" id="vDone"></div>
+  </div>
+ </div>
+ <div class="cfoot"><div class="wrapf"><button class="prev" id="back" aria-label="Previous step">←</button><button class="go" id="next">Next step →</button></div></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
