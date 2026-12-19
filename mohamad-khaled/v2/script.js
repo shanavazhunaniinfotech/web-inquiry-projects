@@ -18,14 +18,25 @@
   const onScroll = () => nav.classList.toggle('is-scrolled', scrollY > 30);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  /* real Christmas delivery cutoff */
-  const cutoff = new Date(2026, 11, 18, 23, 59, 59);
+  /* daily dispatch cutoff: weekdays 2pm (real, resets every day) */
   const pad = n => String(n).padStart(2, '0');
+  const nextCutoff = () => {
+    const d = new Date(); const t = new Date(d); t.setHours(14, 0, 0, 0);
+    while (t <= d || t.getDay() % 6 === 0) { t.setDate(t.getDate() + 1); t.setHours(14, 0, 0, 0); }
+    return t;
+  };
+  const shipDay = t => {
+    const now = new Date(), tom = new Date(now); tom.setDate(now.getDate() + 1);
+    if (t.toDateString() === now.toDateString()) return 'today';
+    if (t.toDateString() === tom.toDateString()) return 'tomorrow';
+    return t.toLocaleDateString('en-US', { weekday: 'long' });
+  };
   const tick = () => {
-    const d = cutoff - new Date();
-    const txt = d <= 0 ? 'passed: next-day dispatch still on'
-      : `${Math.floor(d / 864e5)}d ${pad(Math.floor(d % 864e5 / 36e5))}h ${pad(Math.floor(d % 36e5 / 6e4))}m ${pad(Math.floor(d % 6e4 / 1e3))}s`;
-    $$('.js-cutoff').forEach(e => e.textContent = txt);
+    const t = nextCutoff(), d = t - new Date();
+    const h = Math.floor(d / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1e3);
+    const txt = h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h ${pad(m)}m` : `${h}h ${pad(m)}m ${pad(s)}s`;
+    $$('.js-dispatch').forEach(e => e.textContent = txt);
+    $$('.js-shipday').forEach(e => e.textContent = shipDay(t));
   };
   tick(); setInterval(tick, 1000);
 
@@ -171,7 +182,7 @@
 
   /* CRO notes */
   const CRO = [
-    ['Offer strip', 'A slim, calm bar with the offer and a <em>real</em> Christmas delivery cutoff. It creates urgency without the "cheap dropship store" feel.'],
+    ['Offer strip', 'A slim, calm bar with the offer and a <em>real</em> daily dispatch cutoff that resets every weekday at 2pm. It creates urgency without the "cheap dropship store" feel.'],
     ['Hero: the product IS the headline', 'The floating lamp sits <em>inside</em> the headline ("Money, [product] suspended."), so the eye lands on the product first. Faces, the rating, the price, the saving and risk-free points all sit around a single black CTA. The spec bar (2 cm · 0 dB · 3 moods · 60 s) answers the "is it good?" question in numbers.'],
     ['Trust row', 'The five promises that remove first-purchase fear, placed right where the first scroll lands.'],
     ['Bento grid', 'An Apple-style bento packs 6 selling points into one screen: an interactive light switcher, a lifestyle photo, "real levitation", a review, any-currency and gift-ready. Different tile sizes make it <em>scannable</em>, and the interaction builds engagement.'],
@@ -179,7 +190,7 @@
     ['Live configurator (buy box)', 'Instead of a plain product block, visitors "build" their HOVR and the preview updates live with model, light mood and quantity. People value what they help create (<em>IKEA effect</em>). "Most popular" steers to the higher-margin Glow, "Gift one" lifts order value, and the total always shows the saving.'],
     ['HOVR vs knock-offs', 'Two clear columns, ours bold and theirs muted. It justifies the price before the visitor goes shopping around elsewhere.'],
     ['Two-row review wall', 'Moving rows of reviews feel like endless proof. The big "4.8" and the rating bars give instant credibility. On the live store this is powered by Judge.me or Loox with verified reviews.'],
-    ['Gift + guarantee duo', 'December buyers are mostly gift buyers, so we speak to them with the cutoff. The guarantee sits right next to it, so risk reversal comes just before the final ask.'],
+    ['Gift + guarantee duo', 'A big share of buyers are buying a gift, so we speak to them directly with the dispatch countdown. The guarantee sits right next to it, so risk reversal comes just before the final ask.'],
     ['FAQ', 'The heading stays visible on desktop while the answers open in clean cards, with a live chat link so no question turns into a lost sale.'],
     ['Final CTA', 'A huge "Float yours." with the product floating over the words. People who scroll this far are high intent, so we give them one button, the price and the deadline.'],
     ['Footer + 10% email capture', 'Captures visitors who don\'t buy yet for abandoned-cart and browse emails. The oversized wordmark finishes the premium brand feel.'],

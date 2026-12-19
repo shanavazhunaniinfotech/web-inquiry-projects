@@ -19,18 +19,25 @@
   const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 40);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  /* ---------- Christmas delivery cutoff countdown (real date, not a fake timer) ---------- */
-  const cutoff = new Date(2026, 11, 18, 23, 59, 59);
+  /* daily dispatch cutoff: weekdays 2pm (real, resets every day) */
   const pad = n => String(n).padStart(2, '0');
+  const nextCutoff = () => {
+    const d = new Date(); const t = new Date(d); t.setHours(14, 0, 0, 0);
+    while (t <= d || t.getDay() % 6 === 0) { t.setDate(t.getDate() + 1); t.setHours(14, 0, 0, 0); }
+    return t;
+  };
+  const shipDay = t => {
+    const now = new Date(), tom = new Date(now); tom.setDate(now.getDate() + 1);
+    if (t.toDateString() === now.toDateString()) return 'today';
+    if (t.toDateString() === tom.toDateString()) return 'tomorrow';
+    return t.toLocaleDateString('en-US', { weekday: 'long' });
+  };
   const tick = () => {
-    const d = cutoff - new Date();
-    let txt;
-    if (d <= 0) txt = 'passed: next-day dispatch still on';
-    else {
-      const days = Math.floor(d / 864e5), h = Math.floor(d % 864e5 / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1e3);
-      txt = `${days}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
-    }
-    $$('.js-cutoff').forEach(e => e.textContent = txt);
+    const t = nextCutoff(), d = t - new Date();
+    const h = Math.floor(d / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1e3);
+    const txt = h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h ${pad(m)}m` : `${h}h ${pad(m)}m ${pad(s)}s`;
+    $$('.js-dispatch').forEach(e => e.textContent = txt);
+    $$('.js-shipday').forEach(e => e.textContent = shipDay(t));
   };
   tick(); setInterval(tick, 1000);
 
@@ -211,7 +218,7 @@
 
   /* ---------- CRO notes mode ---------- */
   const CRO = [
-    ['Announcement bar', 'Leads with the offer (45% off) and a <em>real deadline</em>, the Christmas delivery cutoff. That is honest urgency, not a fake looping timer. Free shipping starts at $79, just above one lamp, so people add an add-on to reach it (<em>higher order value</em>).'],
+    ['Announcement bar', 'Leads with the offer (45% off) and a <em>real daily dispatch cutoff</em> that resets every weekday at 2pm. That is honest urgency, not a fake looping timer. Free shipping starts at $79, just above one lamp, so people add an add-on to reach it (<em>higher order value</em>).'],
     ['Hero: the 5-second test', 'In 5 seconds a visitor knows what it is, why it is cool and what the deal is. The rating sits <em>above</em> the headline so trust comes first. There is one main CTA, and "Free shipping · 90-day returns" right under it handles risk before anyone has to ask. The animated product shows it floats even before videos are added.'],
     ['Trust marquee', 'Answers the three biggest first-time-buyer worries straight after the first CTA: shipping cost, returns and checkout safety.'],
     ['4 benefits, not features', 'Four short cards are easy to scan on mobile. Each one answers a silent question: Is it real? Will my note fit? Will it suit my room? Is it hard?'],
@@ -221,7 +228,7 @@
     ['Made for every space', 'Helps visitors picture it in <em>their own</em> room (gamers, office, home, shops). Imagining owning something is a strong buying trigger.'],
     ['Comparison table', 'Handles the "I can get one cheaper elsewhere" objection and justifies the price before reviews back it up.'],
     ['Reviews with filters', 'Placed right after the price justification, when visitors are most sceptical. The rating breakdown, photo reviews and filters (gift, setup) let each visitor find someone like them. On the live store this is powered by Judge.me or Loox.'],
-    ['Gifting angle', 'December traffic is mostly gift buyers. This section speaks to them directly, repeats the delivery cutoff and points to the "Gift one" bundle.'],
+    ['Gifting angle', 'A big share of buyers are buying a gift. This section speaks to them directly, repeats the dispatch countdown and points to the "Gift one" bundle.'],
     ['90-day guarantee', 'Risk reversal right before the final ask. 90 days is longer than competitors and removes the last reason to wait.'],
     ['FAQ', 'Handles the remaining objections (noise, power cuts, setup) and offers live chat, so a question never turns into a lost sale.'],
     ['Final CTA', 'People who scroll to the bottom are high intent. We repeat the price, the saving and the deadline with one big button.'],
