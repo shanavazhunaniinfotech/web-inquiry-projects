@@ -347,7 +347,8 @@
     if (y > heroEnd && y > lastY + 4 && !document.body.classList.contains('is-locked')) nav.classList.add('is-hidden');
     if (y < lastY - 4 || y < heroEnd) nav.classList.remove('is-hidden');
     var c = $('#contact').getBoundingClientRect();
-    mbar.classList.toggle('is-on', y > window.innerHeight * .9 && c.top > window.innerHeight * .5);
+    var mOn = y > window.innerHeight * .9 && c.top > window.innerHeight * .5;
+    mbar.classList.toggle('is-on', mOn); document.body.classList.toggle('mbar-on', mOn);
     lastY = y;
   }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
