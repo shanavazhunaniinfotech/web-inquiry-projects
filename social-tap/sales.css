@@ -1,0 +1,105 @@
+/* Social Tap · Sales & Bookings sections on the website (new pages + sections added to existing pages)
+   Built on the tokens and components in style.css / pages.css. */
+
+.sb-grid { display: grid; gap: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sb-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sb-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sb-grid--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .sb-grid--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sb-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .sb-grid, .sb-grid--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .sb-grid, .sb-grid--2, .sb-grid--4, .sb-grid--5 { grid-template-columns: minmax(0, 1fr); } }
+
+.sb-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; box-shadow: 0 14px 34px -26px rgba(14,14,18,.4); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sb-card h3 { font-family: var(--f-display); font-weight: 800; font-size: 1.12rem; color: var(--ink); margin: 0; line-height: 1.2; }
+.sb-card p { margin: 0; color: var(--text); font-size: .95rem; }
+.sb-card .sb-link { margin-top: auto; padding-top: 6px; }
+a.sb-card { color: inherit; transition: transform .2s, box-shadow .2s, border-color .2s; }
+a.sb-card:hover { transform: translateY(-3px); border-color: var(--pink-100); box-shadow: var(--shadow); }
+.sb-card--dark { background: var(--ink); border-color: var(--ink); color: #D7D7E0; }
+.sb-card--dark h3 { color: #fff; }
+.sb-card--dark p { color: #C9C9D3; }
+.sb-card--soft { background: var(--pink-50); border-color: var(--pink-100); box-shadow: none; }
+.sb-link { color: var(--pink); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.sb-link:hover { color: var(--pink-600); }
+.sb-card--dark .sb-link { color: var(--tap-pink); }
+.sb-tag { align-self: flex-start; font-family: var(--f-label); font-size: 1.05rem; letter-spacing: .04em; background: var(--tap-pink); color: var(--ink); padding: 2px 10px 0; border-radius: 6px; }
+
+/* numbered steps */
+.sb-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: sb; }
+.sb-steps li { counter-increment: sb; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px 20px 20px 70px; position: relative; min-width: 0; }
+.sb-steps li::before { content: counter(sb, decimal-leading-zero); position: absolute; left: 18px; top: 18px; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--ink); color: #fff; font-family: var(--f-display); font-style: italic; font-weight: 900; font-size: .95rem; }
+.sb-steps strong { display: block; color: var(--ink); font-family: var(--f-display); font-weight: 800; margin-bottom: 4px; }
+.sb-steps span { color: var(--muted); font-size: .92rem; }
+.sb-steps--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .sb-steps, .sb-steps--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .sb-steps, .sb-steps--4 { grid-template-columns: minmax(0, 1fr); } }
+
+/* money tables (worked examples) */
+.sb-money { width: 100%; border-collapse: collapse; font-size: .98rem; }
+.sb-money th, .sb-money td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.sb-money th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+.sb-money td:last-child, .sb-money th:last-child { text-align: right; white-space: nowrap; font-weight: 700; color: var(--ink); }
+.sb-money tr.is-total td { border-top: 2px solid var(--ink); border-bottom: 0; font-family: var(--f-display); font-weight: 900; font-size: 1.1rem; color: var(--ink); }
+.sb-money tr.is-minus td:last-child { color: var(--pink-600); }
+.sb-money small { display: block; color: var(--muted); font-size: .8rem; font-weight: 500; }
+.sb-table-wrap { overflow-x: auto; }
+
+/* stat tiles */
+.sb-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.sb-stat { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+.sb-stat small { display: block; color: var(--muted); font-size: .82rem; font-weight: 600; }
+.sb-stat b { display: block; font-family: var(--f-display); font-weight: 900; font-size: 1.8rem; color: var(--ink); line-height: 1.1; margin-top: 4px; }
+@media (max-width: 760px) { .sb-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* status pills row (money journey) */
+.sb-flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sb-flow span { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line); font-weight: 700; color: var(--ink); font-size: .9rem; }
+.sb-flow i.ph-arrow-right { color: var(--muted); }
+.sb-flow .is-good { border-color: #BDE8D2; background: #EEFAF4; color: #08734A; }
+.sb-flow .is-warn { border-color: #F4E2B0; background: #FFF8E6; color: #8A5A00; }
+.sb-flow .is-bad { border-color: #F7CFCB; background: #FEF1F0; color: #B42318; }
+
+/* integration chips */
+.sb-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.sb-chips span { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-weight: 600; color: var(--ink); }
+.sb-chips i { color: var(--pink); font-size: 1.1rem; }
+
+/* split: copy + visual */
+.sb-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.sb-split--rev > :first-child { order: 2; }
+@media (max-width: 900px) { .sb-split { grid-template-columns: minmax(0, 1fr); gap: 26px; } .sb-split--rev > :first-child { order: 0; } }
+.sb-ticks { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+.sb-ticks li { display: flex; gap: 10px; align-items: flex-start; }
+.sb-ticks i { color: var(--pink); font-size: 1.2rem; margin-top: 2px; flex: none; }
+
+/* phone mock of a customer page */
+.sb-phone { width: min(330px, 100%); margin-inline: auto; border-radius: 34px; background: var(--ink); padding: 10px; box-shadow: var(--shadow-lg); }
+.sb-phone-in { border-radius: 26px; overflow: hidden; background: #FAF8FA; }
+.sb-phone-img { aspect-ratio: 4 / 3.2; position: relative; }
+.sb-phone-img img { width: 100%; height: 100%; object-fit: cover; }
+.sb-phone-img .sb-ad { position: absolute; left: 10px; top: 10px; background: var(--ink); color: #fff; font-size: .68rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+.sb-phone-body { padding: 14px; display: grid; gap: 10px; }
+.sb-phone-body b { font-family: var(--f-display); font-weight: 800; color: var(--ink); }
+.sb-phone-row { display: flex; justify-content: space-between; font-size: .86rem; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.sb-phone-row:last-of-type { border-bottom: 0; }
+.sb-phone-btn { background: var(--pink); color: #fff; text-align: center; font-weight: 700; border-radius: 999px; padding: 11px; font-size: .9rem; }
+.sb-phone-note { font-size: .74rem; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+
+/* band on existing pages */
+.sb-band { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 34px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 28px; padding: 34px; box-shadow: var(--shadow); }
+.sb-band .display { margin: 10px 0 12px; }
+.sb-band-cards { display: grid; gap: 12px; }
+.sb-band-cards a { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 16px; background: var(--pink-50); border: 1px solid var(--pink-100); color: var(--ink); font-weight: 600; }
+.sb-band-cards a:hover { border-color: var(--pink); }
+.sb-band-cards a strong { display: block; font-family: var(--f-display); font-weight: 800; }
+.sb-band-cards a small { color: var(--muted); font-weight: 500; }
+.sb-band-cards a > i { margin-left: auto; color: var(--pink); }
+@media (max-width: 900px) { .sb-band { grid-template-columns: minmax(0, 1fr); padding: 24px; border-radius: 22px; } }
+.sb-new { display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: #fff; font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+.sb-new i { color: var(--tap-pink); }
+
+/* Sales & bookings hero: "RECOMMENDATIONS" is one long word, so on phones size it from the screen width (QA C) */
+@media (max-width: 600px) {
+  [data-page="sales-bookings"] .ph-title { font-size: min(2.7rem, calc((100vw - 48px) / 10.4)); }
+  .ph-copy { min-width: 0; }
+}

@@ -337,11 +337,11 @@
     $('#pvLike').addEventListener('click', () => setLike(cur, !liked.has(cur)));
     const open = i => {
       lastFocus = document.activeElement; fill(i);
-      pv.classList.add('is-on'); pv.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('pv-open');
+      pv.classList.add('is-on'); pv.setAttribute('aria-hidden', 'false'); pv.setAttribute('role', 'dialog'); document.documentElement.classList.add('pv-open');
       if (DATA[i].fmt === 'video') play();
       setTimeout(() => $('.pv-close', pv).focus(), 60);
     };
-    const close = () => { stopVideo(); pv.classList.remove('is-on'); pv.setAttribute('aria-hidden', 'true'); document.documentElement.classList.remove('pv-open'); if (lastFocus) lastFocus.focus(); };
+    const close = () => { stopVideo(); pv.classList.remove('is-on'); pv.setAttribute('aria-hidden', 'true'); pv.removeAttribute('role'); document.documentElement.classList.remove('pv-open'); if (lastFocus) lastFocus.focus(); };
     const step = dir => { const order = list.map(p => +p.dataset.i); const k = order.indexOf(cur); const n = order[(k + dir + order.length) % order.length]; fill(n); if (DATA[n].fmt === 'video') play(); };
     $('.pv-close', pv).addEventListener('click', close);
     $('.pv-prev', pv).addEventListener('click', () => step(-1));

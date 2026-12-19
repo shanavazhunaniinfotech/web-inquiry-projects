@@ -383,11 +383,11 @@
     $('#planSteps').innerHTML = p.steps.map(s => `<li><strong>${s[0]}</strong>${s[1]}</li>`).join('');
     const chips = a => a.map(c => `<span><i class="ph-duotone ${c[0]}"></i>${c[1]}</span>`).join('');
     $('#planPromo').innerHTML = chips(p.promo); $('#planStudio').innerHTML = chips(p.studio);
-    modal.classList.add('is-on'); modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    modal.classList.add('is-on'); modal.setAttribute('aria-hidden', 'false'); modal.setAttribute('role', 'dialog'); document.body.style.overflow = 'hidden';
     $('.modal-box').scrollTop = 0;
     setTimeout(() => $('[data-close-modal]').focus(), 200);
   }
-  const closeModal = () => { modal.classList.remove('is-on'); modal.setAttribute('aria-hidden', 'true'); if (!panel.classList.contains('is-on')) document.body.style.overflow = ''; };
+  const closeModal = () => { modal.classList.remove('is-on'); modal.setAttribute('aria-hidden', 'true'); modal.removeAttribute('role'); if (!panel.classList.contains('is-on')) document.body.style.overflow = ''; };
   $('[data-close-modal]').addEventListener('click', closeModal);
   modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
   $('#planForm').addEventListener('submit', e => {

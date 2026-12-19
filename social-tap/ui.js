@@ -17,15 +17,14 @@
     if (logo) head.appendChild(logo.cloneNode(true));
     head.insertAdjacentHTML('beforeend', '<button class="icon-btn mnav-close" aria-label="Close menu"><i class="ph-bold ph-x"></i></button>');
     mnav.prepend(head);
-    mnav.setAttribute('role', 'dialog');
-    mnav.setAttribute('aria-label', 'Menu');
+    mnav.setAttribute('aria-label', 'Menu'); // role=dialog only while open (set in setMenu), so a closed drawer never counts as an open dialog
     $$('.mobile-nav > a').forEach(a => a.insertAdjacentHTML('beforeend', '<i class="ph-bold ph-caret-right"></i>'));
     // For Brands / For Community open like the desktop dropdown (Neil, 12 Dec)
     const SUBS = {
       'for-brands': [['ph-magnifying-glass', 'Tell us about your business', '#search', 'brand'], ['ph-target', 'Campaign goals', '#goals', 'brand'],
-        ['ph-sparkle', 'Simulate my brand', '#content', 'brand'], ['ph-film-slate', 'Creative Studio', '#studio', 'brand'], ['ph-storefront', 'All about brands', 'brands/index.html']],
+        ['ph-sparkle', 'Simulate my brand', '#content', 'brand'], ['ph-film-slate', 'Creative Studio', '#studio', 'brand'], ['ph-shopping-bag', 'Sales & bookings', 'sales-bookings/index.html'], ['ph-storefront', 'All about brands', 'brands/index.html']],
       'for-community': [['ph-users-three', 'Join the community', '#join', 'person'], ['ph-coins', 'Earnings estimator', '#earnings', 'person'],
-        ['ph-hand-heart', 'Make a difference', '#difference', 'person'], ['ph-users-three', 'All about our community', 'community/index.html']]
+        ['ph-hand-heart', 'Make a difference', '#difference', 'person'], ['ph-coins', 'Sell & earn', 'sell-and-earn/index.html'], ['ph-users-three', 'All about our community', 'community/index.html']]
     };
     $$('.mobile-nav > a').forEach((a, n) => {
       const key = (a.getAttribute('href') || '').split('#')[1];
@@ -50,6 +49,7 @@
       mnav.classList.toggle('is-open', open); scrim.classList.toggle('is-on', open);
       document.documentElement.classList.toggle('menu-open', open);
       burger.setAttribute('aria-expanded', open); mnav.setAttribute('aria-hidden', !open);
+      if (open) { mnav.setAttribute('role', 'dialog'); mnav.setAttribute('aria-modal', 'true'); } else { mnav.removeAttribute('role'); mnav.removeAttribute('aria-modal'); }
       if (open) setTimeout(() => $('.mnav-close', mnav).focus(), 50);
     };
     burger.addEventListener('click', () => setMenu(!mnav.classList.contains('is-open')));
