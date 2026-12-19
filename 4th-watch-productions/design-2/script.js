@@ -210,18 +210,13 @@
       var wio = new IntersectionObserver(function (es) { es.forEach(function (e) { var v = $('video', e.target); if (e.isIntersecting) playV(v); else stopV(v); }); }, { threshold: .4 });
       $$('.wk__m').forEach(function (m) { wio.observe(m); });
     }
-    var rv = $('.reel__v');
-    new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) playV(rv); else rv.pause(); }); }).observe(rv);
   } else { $$('.js-lazy').forEach(playV); }
 
   /* =========================================================
      HERO: full-video with "now playing" project switcher
-     (classic hero kept as backup: add ?hero=classic to the URL)
      ========================================================= */
-  var classic = document.documentElement.classList.contains('hero-classic');
   var vh = $('.vh');
-  if (classic && vh) { vh.id = ''; var oh = $('.hero'); if (oh) oh.id = 'top'; }
-  if (!classic && vh) {
+  if (vh) {
     var vhV = $$('.vh__v'), vhT = $$('.vh__tab'), vhI = 0;
     var vhSet = function (i) {
       if (i === vhI && vhT[i].classList.contains('is-on')) return;
@@ -390,7 +385,7 @@
     nav.classList.toggle('is-hidden', down && $('#menu').hidden);
     if (mbar) mbar.classList.toggle('is-hidden', y < 400);
     document.body.classList.toggle('is-scrolled', y >= 400);
-    if (vh && !classic) document.body.classList.toggle('on-vh', y < vh.offsetHeight - 90);
+    if (vh) document.body.classList.toggle('on-vh', y < vh.offsetHeight - 90);
     lastY = y;
   }
   window.addEventListener('scroll', function () { onScroll(window.scrollY); }, { passive: true });
@@ -436,11 +431,10 @@
     var cx = 0, cy = 0, tx = 0, ty = 0;
     window.addEventListener('mousemove', function (e) { tx = e.clientX; ty = e.clientY; }, { passive: true });
     (function loop() { cx += (tx - cx) * .2; cy += (ty - cy) * .2; cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px) scale(' + (cur.classList.contains('is-on') ? 1 : 0) + ')'; requestAnimationFrame(loop); })();
-    $$('.wk__m, .reel__media, .tst__media').forEach(function (el) {
-      el.addEventListener('mouseenter', function () { $('.cursor__t').textContent = el.classList.contains('reel__media') ? 'Play reel' : el.classList.contains('tst__media') ? 'Watch' : 'Play'; cur.classList.add('is-on'); });
+    $$('.wk__m, .tst__media').forEach(function (el) {
+      el.addEventListener('mouseenter', function () { $('.cursor__t').textContent = el.classList.contains('tst__media') ? 'Watch' : 'Play'; cur.classList.add('is-on'); });
       el.addEventListener('mouseleave', function () { cur.classList.remove('is-on'); });
     });
-    $('.reel__media').addEventListener('click', function (e) { if (!e.target.closest('.reel__play')) $('.reel__play').click(); });
     $('.tst__media').addEventListener('click', function () { var q = QUOTES[tIdx]; openLB(M + q.v + '.mp4', M + q.v + '.jpg', q.n + ' · ' + q.r, q.tag.split(' · ')[0], ''); });
   }
 
@@ -508,18 +502,7 @@
     if (!window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger); if (window.Flip) gsap.registerPlugin(Flip);
 
-    if (classic) {
-      /* Classic hero intro */
-      gsap.from('.hero .ln__i', { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: .1, delay: .55 });
-      gsap.from('.hero__top > *, .hero__lead, .hero__row > *', { y: 24, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .08, delay: .9 });
-      gsap.from('.reel', { y: 80, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 1 });
-
-      /* Reel card grows to full-bleed as you scroll */
-      var rm = $('.js-reel-media'), hw = $('.hero .wrap');
-      var edge = function () { return hw.getBoundingClientRect().left + parseFloat(getComputedStyle(hw).paddingLeft); };
-      gsap.fromTo(rm, { '--i': function () { return edge() + 'px'; }, '--rr': '24px' }, { '--i': '0px', '--rr': '0px', ease: 'none', scrollTrigger: { trigger: '.reel', start: 'top 80%', end: 'top 10%', scrub: true, invalidateOnRefresh: true } });
-      gsap.fromTo('.reel__v', { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.reel', start: 'top bottom', end: 'bottom top', scrub: true } });
-    } else if (vh) {
+    if (vh) {
       /* Full-video hero intro */
       gsap.from('.vh .ln__i', { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: .12, delay: .55 });
       gsap.from('.vh__top > *, .vh__side > *, .vh__bar > *', { y: 24, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .08, delay: .9 });
