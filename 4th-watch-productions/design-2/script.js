@@ -215,6 +215,41 @@
   } else { $$('.js-lazy').forEach(playV); }
 
   /* =========================================================
+     HERO: full-video with "now playing" project switcher
+     (classic hero kept as backup: add ?hero=classic to the URL)
+     ========================================================= */
+  var classic = document.documentElement.classList.contains('hero-classic');
+  var vh = $('.vh');
+  if (classic && vh) { vh.id = ''; var oh = $('.hero'); if (oh) oh.id = 'top'; }
+  if (!classic && vh) {
+    var vhV = $$('.vh__v'), vhT = $$('.vh__tab'), vhI = 0;
+    var vhSet = function (i) {
+      if (i === vhI && vhT[i].classList.contains('is-on')) return;
+      vhI = i;
+      vhV.forEach(function (v, k) { v.classList.toggle('is-on', k === i); if (k === i) { try { v.currentTime = 0; } catch (e) {} playV(v); } });
+      setTimeout(function () { vhV.forEach(function (v, k) { if (k !== vhI) stopV(v); }); }, 1300);
+      vhT.forEach(function (t, k) {
+        t.classList.remove('is-on');
+        t.classList.toggle('is-done', k < i);
+        t.setAttribute('aria-selected', k === i ? 'true' : 'false');
+      });
+      void vhT[i].offsetWidth; // restart the progress animation
+      vhT[i].classList.add('is-on');
+      var nx = vhV[(i + 1) % vhV.length]; if (!nx.getAttribute('src') && nx.dataset.src) { nx.src = nx.dataset.src; nx.preload = 'auto'; }
+    };
+    vhT.forEach(function (t, k) {
+      t.addEventListener('click', function () { vhSet(k); });
+      $('.vh__prog i', t).addEventListener('animationend', function () { vhSet((k + 1) % vhT.length); });
+    });
+    // warm up the second clip once the first is playing
+    setTimeout(function () { var v = vhV[1]; if (!v.getAttribute('src')) { v.src = v.dataset.src; v.preload = 'auto'; } }, 2500);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      es.forEach(function (e) { vh.classList.toggle('is-paused', !e.isIntersecting); if (e.isIntersecting) playV(vhV[vhI]); else stopV(vhV[vhI]); });
+    }, { threshold: .15 }).observe(vh);
+    document.addEventListener('visibilitychange', function () { vh.classList.toggle('is-paused', document.hidden); });
+  }
+
+  /* =========================================================
      SERVICES: sticky camera monitor follows the active card
      ========================================================= */
   var scs = $$('.sc'), monV = $$('.mon__v'), monCur = 0, scOn = null, monVisible = false, tcTimer = null, tcF = 0;
@@ -355,6 +390,7 @@
     nav.classList.toggle('is-hidden', down && $('#menu').hidden);
     if (mbar) mbar.classList.toggle('is-hidden', y < 400);
     document.body.classList.toggle('is-scrolled', y >= 400);
+    if (vh && !classic) document.body.classList.toggle('on-vh', y < vh.offsetHeight - 90);
     lastY = y;
   }
   window.addEventListener('scroll', function () { onScroll(window.scrollY); }, { passive: true });
@@ -472,16 +508,29 @@
     if (!window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger); if (window.Flip) gsap.registerPlugin(Flip);
 
-    /* Hero intro */
-    gsap.from('.ln__i', { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: .1, delay: .55 });
-    gsap.from('.hero__top > *, .hero__lead, .hero__row > *', { y: 24, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .08, delay: .9 });
-    gsap.from('.reel', { y: 80, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 1 });
+    if (classic) {
+      /* Classic hero intro */
+      gsap.from('.hero .ln__i', { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: .1, delay: .55 });
+      gsap.from('.hero__top > *, .hero__lead, .hero__row > *', { y: 24, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .08, delay: .9 });
+      gsap.from('.reel', { y: 80, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 1 });
 
-    /* Reel card grows to full-bleed as you scroll */
-    var rm = $('.js-reel-media'), hw = $('.hero .wrap');
-    function edge() { return hw.getBoundingClientRect().left + parseFloat(getComputedStyle(hw).paddingLeft); }
-    gsap.fromTo(rm, { '--i': function () { return edge() + 'px'; }, '--rr': '24px' }, { '--i': '0px', '--rr': '0px', ease: 'none', scrollTrigger: { trigger: '.reel', start: 'top 80%', end: 'top 10%', scrub: true, invalidateOnRefresh: true } });
-    gsap.fromTo('.reel__v', { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.reel', start: 'top bottom', end: 'bottom top', scrub: true } });
+      /* Reel card grows to full-bleed as you scroll */
+      var rm = $('.js-reel-media'), hw = $('.hero .wrap');
+      var edge = function () { return hw.getBoundingClientRect().left + parseFloat(getComputedStyle(hw).paddingLeft); };
+      gsap.fromTo(rm, { '--i': function () { return edge() + 'px'; }, '--rr': '24px' }, { '--i': '0px', '--rr': '0px', ease: 'none', scrollTrigger: { trigger: '.reel', start: 'top 80%', end: 'top 10%', scrub: true, invalidateOnRefresh: true } });
+      gsap.fromTo('.reel__v', { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.reel', start: 'top bottom', end: 'bottom top', scrub: true } });
+    } else if (vh) {
+      /* Full-video hero intro */
+      gsap.from('.vh .ln__i', { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: .12, delay: .55 });
+      gsap.from('.vh__top > *, .vh__side > *, .vh__bar > *', { y: 24, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .08, delay: .9 });
+      gsap.from('.vh__media', { scale: 1.18, duration: 2.4, ease: 'expo.out', delay: .2 });
+
+      /* On scroll the full-bleed frame shrinks into a rounded card */
+      var vw = $('.vh__in');
+      var vEdge = function () { return innerWidth <= 640 ? 10 : vw.getBoundingClientRect().left + parseFloat(getComputedStyle(vw).paddingLeft); };
+      gsap.fromTo(vh, { '--fi': '0px', '--fr': '0px' }, { '--fi': function () { return vEdge() + 'px'; }, '--fr': '28px', ease: 'none', scrollTrigger: { trigger: vh, start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
+      gsap.to(vw, { yPercent: -10, opacity: 0, ease: 'none', scrollTrigger: { trigger: vh, start: 'top top', end: '70% top', scrub: true } });
+    }
 
     /* Studio statement fills word by word */
     if (words.length) {
@@ -534,7 +583,7 @@
     $$('.head, .wk, .tst > *, .laurels li, .prom li, .faq__list details, .foot__top').forEach(function (el) { el.classList.add('rv'); });
     var rvIO = new IntersectionObserver(function (ents) {
       var els = ents.filter(function (e) { return e.isIntersecting || e.boundingClientRect.bottom < 0; }).map(function (e) { rvIO.unobserve(e.target); return e.target; });
-      if (els.length) gsap.to(els, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: .07, overwrite: 'auto', clearProps: 'transform' });
+      if (els.length) gsap.to(els, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: .07, overwrite: 'auto', onComplete: function () { els.forEach(function (el) { el.classList.add('is-in'); }); } });
     }, { rootMargin: '0px 0px -6% 0px' });
     $$('.rv').forEach(function (el) { rvIO.observe(el); });
 
