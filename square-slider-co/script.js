@@ -521,7 +521,7 @@ const FRESHN={chicken:"Fresh halal chicken",patty:"From your fry step",egg:"Fres
 const TIME={mayo:"10 min",creamy:"5 min",fire:"15 min",firemayo:"3 min",brine:"5 min + 1½ h",pattyA:"20 min + 2 h",filletB:"15 min",flour:"5 min",dip:"3 min",fry:"15 min",season:"3 min",fries:"6 min",classic:"2 min",fireS:"2 min",cheese:"2 min",firecheese:"2 min"};
 const GROUPN={Sauces:"Sauces",Chicken:"Chicken","Coat & fry":"Coat and fry",Fries:"Fries",Build:"Build the slider"};
 const GCOL={Sauces:"#ffc12e",Chicken:"#f0a58c","Coat & fry":"#d7261c",Fries:"#f4b93a",Build:"#1d1410"};
-let phase="ready", F={}, PROG={}, TICK={};
+let phase="ready", F={}, PROG={}, TICK={}, TAB="cook", TT="classic", wl=null;
 const stage=$("stage"), vid=$("vid");
 
 function renderStatic(s){drawVessel(s.v);setLevel(s.v,s.lvl,s.col);setFlame(s.flame);drawObj(s)}
@@ -554,10 +554,11 @@ function rimg(r){
 }
 const vidOf2=r=>p=>VIDS[r.id+":"+p.n]||null;
 function status(r){const g=PROG[r.id];if(g==="done")return `<span class="pill done">Done ✓</span>`;if(g!=null&&g>=0)return `<span class="pill">Step ${g+1} of ${r.steps.length}</span>`;return ""}
+function rst(r){const g=PROG[r.id];if(g==="done")return `<em class="rst done">Done ✓</em>`;if(g!=null&&g>=0)return `<em class="rst">Step ${g+1} of ${r.steps.length}</em>`;return ""}
 function home(){
  $("nPacks").textContent=Object.keys(PACKS).length;
  const groups=[...new Set(RECIPES.map(r=>r.g))];
- $("groups").innerHTML=groups.map(g=>{const rs=RECIPES.filter(r=>r.g===g);return `<div class="group"><h3><i style="background:${GCOL[g]}"></i>${esc(GROUPN[g]||g)} <small>${rs.length} recipe${rs.length>1?"s":""}</small></h3><div class="cards">${rs.map(r=>`<button class="rcard" data-id="${r.id}" id="card-${r.id}"><div class="rimg">${rimg(r)}${status(r)}</div><div class="rbody"><b>${esc(r.n)}</b><span>${r.steps.length} steps · ${esc(TIME[r.id]||"")}</span></div></button>`).join("")}</div></div>`}).join("");
+ $("groups").innerHTML=groups.map(g=>{const rs=RECIPES.filter(r=>r.g===g);return `<div class="group"><h3><i style="background:${GCOL[g]}"></i>${esc(GROUPN[g]||g)} <small>${rs.length} recipe${rs.length>1?"s":""}</small></h3><div class="cards">${rs.map(r=>`<button class="rcard" data-id="${r.id}" id="card-${r.id}"><div class="rimg">${rimg(r)}${status(r)}</div><div class="rbody"><b>${esc(r.n)}</b><span>${r.steps.length} steps · ${esc(TIME[r.id]||"")}</span>${rst(r)}</div></button>`).join("")}</div></div>`}).join("");
  const done=RECIPES.filter(r=>PROG[r.id]==="done").length;
  $("ovTxt").textContent=`${done} of ${RECIPES.length} done`;$("ovBar").style.width=(done/RECIPES.length*100)+"%";
  const nx=RECIPES.find(r=>PROG[r.id]!=="done")||RECIPES[0];
@@ -571,9 +572,11 @@ function openCook(id,resume){
  if(resume&&g!=null&&g!=="done"&&g>=0){phase="step";idx=g}else{phase="ready";idx=0}
  $("cook").classList.add("open");document.body.style.overflow="hidden";
  $("cTitle").textContent=R.n;
- show();save();
+ show();save();keepOn();
 }
-function closeCook(){setAuto(false);token++;vid.pause();$("cook").classList.remove("open");document.body.style.overflow="";home();save();
+async function keepOn(){try{if(navigator.wakeLock&&!wl&&document.visibilityState==="visible"){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){}}
+function letOff(){try{wl&&wl.release()}catch(e){}wl=null}
+function closeCook(){setAuto(false);letOff();token++;vid.pause();$("cook").classList.remove("open");document.body.style.overflow="";home();save();
  const c=$("card-"+R.id);if(c)c.focus({preventScroll:false})}
 function bar(){
  $("bar").innerHTML=R.steps.map((_,i)=>`<button class="${phase==="done"||(phase==="step"&&i<idx)?"d":phase==="step"&&i===idx?"n":""}" data-i="${i}" aria-label="Step ${i+1}"></button>`).join("");
@@ -583,6 +586,7 @@ function show(){
  $("vStep").style.display=phase==="step"?"":"none";
  $("auto").style.visibility=phase==="step"?"visible":"hidden";
  bar();$("cmain").scrollTop=0;
+ $("cCount").textContent=phase==="ready"?"Get ready":phase==="done"?"Done":`Step ${idx+1} of ${R.steps.length}`;
  if(phase==="ready"){token++;vid.pause();ready()}
  else if(phase==="step"){if(PROG[R.id]!=="done")PROG[R.id]=idx;play()}
  else{token++;vid.pause();finish()}
@@ -591,14 +595,16 @@ function show(){
 }
 function ready(){
  const m=miseOf(R),t=TICK[R.id]||[];
+ const nOn=m.filter(p=>t.includes(p.i)).length;
  $("vReady").innerHTML=`<h2>Get these ready</h2><p>${m.length} things for ${esc(R.n)}. Tap each one as you put it on the counter.</p>
- <div class="mise">${m.map(p=>{const pk=packOf(p),on=t.includes(p.i);return `<button class="mi${on?" on":""}" data-i="${p.i}" aria-pressed="${on}"><span class="ck">✓</span><span class="ph">${photo(p)}</span><b>${esc(showName(p))}</b><small>${esc(pk?PACKS[pk]:MADE.has(p.n)||p.layer==="cream"||p.layer==="fire"||p.layer==="patty"?"You made this earlier":FRESHN[FRESH[p.n]]||"Any good brand")}</small><em>${esc(qtxt(p))}</em></button>`}).join("")}</div>`;
+ <div class="rtop"><button class="all" id="tickAll">${nOn===m.length?"Clear all":"I have everything ✓"}</button><span class="rcount" id="rcount">${nOn} of ${m.length} ready</span></div>
+ <div class="mise">${m.map(p=>{const pk=packOf(p),on=t.includes(p.i);return `<button class="mi${on?" on":""}" data-i="${p.i}" aria-pressed="${on}"><span class="ck">✓</span><span class="ph">${photo(p)}</span><span class="mt"><b>${esc(showName(p))}</b><small>${esc(pk?PACKS[pk]:MADE.has(p.n)||p.layer==="cream"||p.layer==="fire"||p.layer==="patty"?"You made this earlier":FRESHN[FRESH[p.n]]||"Any good brand")}</small></span><em>${esc(qtxt(p))}</em></button>`}).join("")}</div>`;
 }
 function stepCard(){
  const p=R.steps[idx],pk=packOf(p),q=p.q!=null?fmtQ(p.q,p.u,scale):null,hasPh=pk||FRESH[p.n]||p.t==="add"||p.layer;
  $("scard").innerHTML=`<div class="snum">Step <b>${idx+1}</b> of ${R.steps.length}</div>
- <div class="prod">${hasPh?`<span class="ph">${photo(p)}</span>`:""}<div><small>${p.t==="add"?"Add":"Now"}</small><h2>${esc(showName(p))}</h2>${pk?`<span class="brand">${esc(PACKS[pk])}</span>`:""}</div></div>
- ${q?`<div class="qty">${esc(q[0])}<small>${esc(q[1])}</small></div>`:""}
+ <div class="pq"><div class="prod">${hasPh?`<span class="ph">${photo(p)}</span>`:""}<div><small>${p.t==="add"?"Add":"Now"}</small><h2>${esc(showName(p))}</h2>${pk?`<span class="brand">${esc(PACKS[pk])}</span>`:""}</div></div>
+ ${q?`<div class="qty">${esc(q[0])}<small>${esc(q[1])}</small></div>`:""}</div>
  <p class="txt">${esc(p.txt)}</p>
  ${p.tags?`<div class="tags">${p.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>`:""}`;
 }
@@ -657,27 +663,34 @@ function setAuto(on){autoOn=on;$("auto").setAttribute("aria-pressed",String(on))
 
 /* plan */
 const PLAN=[["Egg-free mayo + creamy sauce",[[0,25]]],["Fire Sauce, cool, Fire Mayo",[[25,60]]],["Patty A: mix, shape, freeze",[[60,85],[85,205,"freezing 2 h"]]],["Fillet B: cut, then brine",[[85,100],[100,190,"brining 1½ h"]]],["Coating flour + wet dip",[[190,205]]],["Coat, fry, check 74°C",[[205,245]]],["Fries",[[245,260]]],["Build and taste",[[260,290]]]];
-$("planRows").innerHTML=PLAN.map(p=>`<div class="prow"><b>${esc(p[0])}</b><div class="track">${p[1].map(s=>`<div class="seg${s[2]?" wait":""}" style="left:${s[0]/300*100}%;width:${(s[1]-s[0])/300*100}%">${s[2]?esc(s[2]):""}</div>`).join("")}</div></div>`).join("");
+const hm=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
+$("planRows").innerHTML=PLAN.map((p,k)=>`<div class="prow"><span class="pn">${k+1}</span><b>${esc(p[0])}</b><span class="when">${hm(p[1][0][0])} – ${hm(p[1][0][1])} · ${p[1][0][1]-p[1][0][0]} min${p[1][1]?`<br><i>then ${esc(p[1][1][2])}</i>`:""}</span><div class="track">${p[1].map(s=>`<div class="seg${s[2]?" wait":""}" style="left:${s[0]/300*100}%;width:${(s[1]-s[0])/300*100}%">${s[2]?esc(s[2]):""}</div>`).join("")}</div></div>`).join("");
 
 /* taste */
 const TASTE=[{id:"classic",n:"Classic Slider"},{id:"fire",n:"Fire Slider"},{id:"cheese",n:"Cheese Slider"},{id:"firecheese",n:"Fire Cheese Slider"},{id:"fries",n:"Fries"}];
 const SC=[["crunch","Crunch",5],["juicy","Juiciness",5],["salt","Saltiness balance",5],["sauce","Sauce taste",5],["like","Overall liking",5],["close","Closeness to Chicken Licken",10]];
-$("g-taste").innerHTML=TASTE.map(t=>`<div class="tcard"><h3>${esc(t.n)}</h3>${SC.filter(s=>!(t.id==="fries"&&(s[0]==="sauce"||s[0]==="juicy"))).map(s=>{const id=`f-${t.id}-${s[0]}`;return `<div class="sc"><label for="${id}">${esc(s[1])} <span class="note">1–${s[2]}</span></label><input type="number" inputmode="numeric" min="1" max="${s[2]}" id="${id}"></div>`}).join("")}<label for="f-${t.id}-note" class="note">Notes</label><textarea id="f-${t.id}-note" placeholder="What would you change?"></textarea></div>`).join("");
+$("g-taste").innerHTML=TASTE.map(t=>`<div class="tcard" id="tc-${t.id}" role="tabpanel"><h3>${esc(t.n)}</h3>${SC.filter(s=>!(t.id==="fries"&&(s[0]==="sauce"||s[0]==="juicy"))).map(s=>{const id=`f-${t.id}-${s[0]}`;return `<div class="sc"><span class="lab" id="${id}-l">${esc(s[1])} <span class="note">1–${s[2]}</span></span><div class="chips" role="radiogroup" aria-labelledby="${id}-l" data-f="${id}">${Array.from({length:s[2]},(_,n)=>`<button role="radio" aria-checked="false" data-v="${n+1}">${n+1}</button>`).join("")}</div></div>`}).join("")}<label for="f-${t.id}-note" class="note">Notes</label><textarea id="f-${t.id}-note" placeholder="What would you change?"></textarea></div>`).join("");
 
+function paintTaste(){
+ document.querySelectorAll("#g-taste .chips").forEach(c=>{const v=F[c.dataset.f];c.querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.v===String(v))))});
+ $("ttabs").innerHTML=TASTE.map(t=>`<button role="tab" data-t="${t.id}" aria-selected="${t.id===TT}" class="${Object.keys(F).some(k=>k.startsWith("f-"+t.id+"-")&&F[k])?"has":""}">${esc(t.n.replace(" Slider",""))}</button>`).join("");
+ TASTE.forEach(t=>$("tc-"+t.id).classList.toggle("on",t.id===TT));
+}
+function setTab(t,noScroll){TAB=t;document.body.dataset.tab=t;document.querySelectorAll("#tabbar button").forEach(x=>{if(x.dataset.tab===t)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});if(!noScroll)scrollTo(0,0);save()}
 /* persistence */
 const KEY="ssc-kitchen-v3";
-function snapshot(){return {r:R.id,i:idx,phase,open:$("cook").classList.contains("open"),scale,F,PROG,TICK}}
+function snapshot(){return {r:R.id,i:idx,phase,open:$("cook").classList.contains("open"),scale,F,PROG,TICK,TAB,TT}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(snapshot()))}catch(e){}}
 function start(data){
  let s=data&&data.r?data:null;
  if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
  if(!s){try{const o=JSON.parse(localStorage.getItem("ssc-kitchen-v2")||"null");if(o)s={F:o.F,scale:o.scale}}catch(e){}}
- if(s){F=s.F||{};scale=s.scale||1;PROG=s.PROG||{};TICK=s.TICK||{}}
- document.querySelectorAll("#g-taste input,#g-taste textarea").forEach(e=>{if(F[e.id]!=null)e.value=F[e.id]});
+ if(s){F=s.F||{};scale=s.scale||1;PROG=s.PROG||{};TICK=s.TICK||{};TAB=s.TAB||"cook";TT=s.TT||"classic"}
+ document.querySelectorAll("#g-taste textarea").forEach(e=>{if(F[e.id]!=null)e.value=F[e.id]});paintTaste();setTab(TAB,true);
  document.querySelectorAll(".batch button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.s===scale)));
  home();
  if(s&&s.open&&s.r){R=RECIPES.find(r=>r.id===s.r)||RECIPES[0];phase=s.phase||"ready";idx=Math.min(s.i||0,R.steps.length-1);curV=null;$("cook").classList.add("open");document.body.style.overflow="hidden";$("cTitle").textContent=R.n;show()}
- const hv=$("heroVid");if(!RM)hv.play().catch(()=>{});
+ const hv=$("heroVid");if(!RM&&matchMedia("(min-width:761px)").matches)hv.play().catch(()=>{});
  window.claude?.hot?.snapshot?.(snapshot);
 }
 
@@ -685,12 +698,15 @@ function start(data){
 $("groups").addEventListener("click",e=>{const c=e.target.closest(".rcard");if(c)openCook(c.dataset.id,true)});
 $("heroGo").addEventListener("click",()=>openCook($("heroGo").dataset.id,true));
 $("close").addEventListener("click",closeCook);
-$("next").addEventListener("click",advance);
+$("next").addEventListener("click",()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}advance()});
 $("back").addEventListener("click",retreat);
 $("again").addEventListener("click",()=>play());
 $("auto").addEventListener("click",()=>{setAuto(!autoOn);if(autoOn)play()});
 $("bar").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){phase="step";idx=+b.dataset.i;show()}});
-$("vReady").addEventListener("click",e=>{const m=e.target.closest(".mi");if(!m)return;const i=+m.dataset.i,t=TICK[R.id]=TICK[R.id]||[];const k=t.indexOf(i);k<0?t.push(i):t.splice(k,1);m.classList.toggle("on",k<0);m.setAttribute("aria-pressed",String(k<0));save()});
+$("vReady").addEventListener("click",e=>{
+ if(e.target.closest("#tickAll")){const m=miseOf(R),t=TICK[R.id]||[];TICK[R.id]=m.every(p=>t.includes(p.i))?[]:m.map(p=>p.i);ready();save();return}
+ const m=e.target.closest(".mi");if(!m)return;const i=+m.dataset.i,t=TICK[R.id]=TICK[R.id]||[];const k=t.indexOf(i);k<0?t.push(i):t.splice(k,1);m.classList.toggle("on",k<0);m.setAttribute("aria-pressed",String(k<0));
+ const all=miseOf(R),n=all.filter(p=>t.includes(p.i)).length;$("rcount").textContent=`${n} of ${all.length} ready`;$("tickAll").textContent=n===all.length?"Clear all":"I have everything ✓";save()});
 $("vDone").addEventListener("click",e=>{const c=e.target.closest("#nextCard");if(c)openCook(c.dataset.id)});
 document.querySelectorAll(".batch button").forEach(b=>b.addEventListener("click",()=>{scale=+b.dataset.s;document.querySelectorAll(".batch button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if($("cook").classList.contains("open")){if(phase==="ready")ready();else if(phase==="step")stepCard()}save()}));
 addEventListener("keydown",e=>{if(!$("cook").classList.contains("open")||e.target.matches("input,textarea"))return;
@@ -699,6 +715,10 @@ let tx=null,ty=null;
 $("cmain").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 $("cmain").addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx<0)advance();else if(phase!=="ready")retreat()}},{passive:true});
 $("g-taste").addEventListener("input",e=>{F[e.target.id]=e.target.value;save()});
+$("g-taste").addEventListener("click",e=>{const c=e.target.closest(".chips button");if(!c)return;const f=c.parentNode.dataset.f;F[f]=F[f]===c.dataset.v?"":c.dataset.v;paintTaste();save()});
+$("ttabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;TT=b.dataset.t;paintTaste();save()});
+$("tabbar").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
+document.addEventListener("visibilitychange",()=>{if($("cook").classList.contains("open"))keepOn()});
 $("copyBtn").addEventListener("click",async()=>{
  const L=["The Square Slider Co. — test batch 1 tasting notes"];
  for(const t of TASTE){L.push("",t.n+":");for(const s of SC){const v=F[`f-${t.id}-${s[0]}`];if(v)L.push(`  ${s[1]}: ${v}/${s[2]}`)}const n=F[`f-${t.id}-note`];if(n)L.push("  Notes: "+n)}
