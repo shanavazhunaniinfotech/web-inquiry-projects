@@ -85,11 +85,11 @@
       var gid = groupOf(n);
       slot.innerHTML = '<span class="lh-tagchip" style="--gc:' + (GCOL[gid] || '#315CF5') + '">' + coin(gid) + '<b>' + esc(n) + '</b><button type="button" id="lh-untag" aria-label="Remove the ' + esc(n) + ' tag">×</button></span>';
       $('#lh-untag').onclick = function () { selectTopic('', { quiet: true }); };
-      $('#lh-prompt').innerHTML = 'You picked <b>' + esc(n) + '</b>. Tell us what’s happened below, and add any letters or documents that go with it.';
+      $('#lh-prompt').innerHTML = 'You picked <b>' + esc(n) + '</b>. Tell us what’s happened below, and add any letters or documents that go with it. Your answer will arrive in the live chat.';
       q.placeholder = 'Tell us what’s happened with ' + n.toLowerCase() + '…';
     } else {
       slot.innerHTML = '<span class="lh-tagempty">Not tagged yet. Pick one below or just describe it.</span>';
-      $('#lh-prompt').textContent = 'Tell us what happened, upload a letter or ask a question. Free Lawyer AI is an AI service, and no person is live in the chat unless it says so.';
+      $('#lh-prompt').textContent = 'Tell us what happened, upload a letter or ask a question. Your answer will arrive in the live chat. Free Lawyer AI is an AI service, and no person is live in the chat unless it says so.';
       q.placeholder = 'For example: My landlord says I have to leave on Friday.';
     }
     $$('#lh-tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tag') === n); });
@@ -137,7 +137,7 @@
       var total = steps.length;
       if (i >= total) return result();
       var s = steps[i], title = typeof s.t === 'function' ? s.t() : s.t;
-      guide.innerHTML = '<div class="wrap"><div class="lh-guide-card">' + (urgentNow ? '<p class="lh-alert">Urgent help is open at the top of the page. <a href="#urgent" id="lh-seeurg">Show it</a>. If you are in danger now, call 999.</p>' : '') + '<p class="lh-step">Step ' + (i - (unsure ? 0 : 1) + 1) + ' of ' + (total - (unsure ? 0 : 1)) + '</p><h3>' + esc(title) + '</h3><div class="lh-opts">' +
+      guide.innerHTML = '<div class="wrap"><div class="lh-guide-card">' + (urgentNow ? '<p class="lh-alert">If this is urgent, or you are in danger, say so in your message so we can give you the right support guidance. <a href="#urgent" id="lh-seeurg">See the notice</a>. If you are in immediate danger, call 999.</p>' : '') + '<p class="lh-step">Step ' + (i - (unsure ? 0 : 1) + 1) + ' of ' + (total - (unsure ? 0 : 1)) + '</p><h3>' + esc(title) + '</h3><div class="lh-opts">' +
         s.o.map(function (o, k) { return '<button type="button" class="lh-opt" data-k="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div>' +
         '<div class="lh-guide-actions">' + (i > (unsure ? 0 : 1) ? '<button type="button" class="lh-btn ghost" id="lh-back">Back</button>' : '') + '<button type="button" class="lh-btn ghost" id="lh-person">Talk to a person instead</button></div></div></div>';
       $$('.lh-opt', guide).forEach(function (b) {
@@ -173,11 +173,9 @@
     draw();
   }
 
-  /* ---- urgent help + quick exit ---- */
+  /* ---- urgent notice + quick exit ---- */
   var urgent = $('#urgent');
-  function openUrgent(scroll) { urgent.classList.add('open'); $('#lh-urgent-btn').setAttribute('aria-expanded', 'true'); if (scroll) urgent.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  $('#lh-urgent-btn').onclick = function () { var o = urgent.classList.toggle('open'); this.setAttribute('aria-expanded', o ? 'true' : 'false'); };
-  $('#lh-urgent-chat').onclick = function () { chat('I need urgent help'); };
+  function openUrgent(scroll) { if (scroll && urgent) urgent.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   function quickExit() { try { window.open('https://www.google.co.uk', '_blank', 'noopener'); } catch (e) { } location.replace('https://www.google.co.uk'); }
   $('#lh-exit').onclick = quickExit;
 
@@ -188,6 +186,7 @@
     err.hidden = true;
     var m = state.topic || match(v);
     if (m && m !== state.topic) selectTopic(m, { quiet: true, note: 'We think this is about ' + m + '. Not right? Use Change topic.' });
+    var nt = $('#lh-notice'); nt.textContent = 'Thanks. Your answer will appear in the live chat. It is opening now and will ask for your name, email and phone first.'; nt.hidden = false;
     if (m && api().tag) api().tag(m);
     chat(v);
   };
@@ -237,6 +236,8 @@
     panel.scrollIntoView({ behavior: 'smooth' });
   }
 
+  $('#lh-reqbtn').onclick = function () { if (api().request) api().request('', 'Browse by topic'); };
+
   /* ---- 02: task shortcuts ---- */
   function taskModal(kind) {
     if (!api().modal) return;
@@ -264,7 +265,7 @@
         e.preventDefault();
         var nation = $('#tk-n', b).value, urgentOn = /Very/.test($('#tk-u', b).value);
         var org = { England: 'Citizens Advice and your local Law Centre', Wales: 'Citizens Advice Cymru and Advice Hub Wales', Scotland: 'Citizens Advice Scotland and Scottish Legal Aid Board', 'Northern Ireland': 'Advice NI and the Law Centre NI' }[nation];
-        $('#tk-out', b).innerHTML = (urgentOn ? '<p class="lh-alert">Very urgent? Use the urgent help section at the top of this page, or talk to a person now.</p>' : '') + '<h4>Free advice for ' + esc($('#tk-sub', b).value.toLowerCase()) + ' in ' + esc(nation) + '</h4><ul class="fx-ul"><li><b>' + esc(org) + '</b>: free, independent advice. Contact methods and opening hours are on their websites.</li><li>Check whether you can get legal aid on the GOV.UK “Check if you can get legal aid” page.</li></ul><p class="fx-sm">Example list for this prototype. The final site will show advice services by location, subject and urgency, with contact methods and eligibility links.</p>';
+        $('#tk-out', b).innerHTML = (urgentOn ? '<p class="lh-alert">Very urgent? Say so in your message, or talk to a person now. If you are in immediate danger, call 999.</p>' : '') + '<h4>Free advice for ' + esc($('#tk-sub', b).value.toLowerCase()) + ' in ' + esc(nation) + '</h4><ul class="fx-ul"><li><b>' + esc(org) + '</b>: free, independent advice. Contact methods and opening hours are on their websites.</li><li>Check whether you can get legal aid on the GOV.UK “Check if you can get legal aid” page.</li></ul><p class="fx-sm">Example list for this prototype. The final site will show advice services by location, subject and urgency, with contact methods and eligibility links.</p>';
       };
     }
   }
@@ -355,6 +356,33 @@
   if (qp.get('task')) setTimeout(function () { taskModal(qp.get('task')); }, 600);
   if (location.hash === '#urgent') setTimeout(function () { openUrgent(true); }, 300);
   window.addEventListener('hashchange', function () { if (location.hash === '#urgent') openUrgent(true); });
+
+
+  /* on phones, keep the AI box controls clear of the fixed chat button at first load (page scrolled to the top): add only the space that is actually needed */
+  (function () {
+    var box = $('.lh-ask2'); if (!box) return;
+    var blocks = ['.cat-tabs', '.field', '.ask-actions'].map(function (q) { return $(q, box); }).filter(Boolean), tm = null;
+    function fit() {
+      blocks.forEach(function (bl) { bl.style.paddingTop = ''; });
+      if (!window.matchMedia('(max-width:700px)').matches) return;
+      var L = $('.fx-launch'); if (!L) return;
+      var l = L.getBoundingClientRect(), bandTop = l.top, bandBottom = l.bottom, used = 0;
+      blocks.forEach(function (bl) {
+        var need = 0;
+        $$('button,textarea,a[href],input', bl).forEach(function (c) {
+          if (!c.offsetParent) return;
+          var r = c.getBoundingClientRect(), top = r.top + window.pageYOffset, bottom = top + r.height;
+          if (r.left < l.right + 6 && r.right > l.left - 6 && top < bandBottom + 6 && bottom > bandTop - 6) need = Math.max(need, Math.ceil(bandBottom + 8 - top));
+        });
+        if (need > 0 && used + need <= 220) { var base = parseFloat(getComputedStyle(bl).paddingTop) || 0; bl.style.paddingTop = (base + need) + 'px'; used += need; }
+      });
+    }
+    function later() { clearTimeout(tm); tm = setTimeout(fit, 250); }
+    window.addEventListener('resize', later); window.addEventListener('load', later); window.addEventListener('orientationchange', later);
+    document.addEventListener('click', later);
+    var n = 0, iv = setInterval(function () { fit(); if (++n > 14) clearInterval(iv); }, 600); /* images and fonts shift the layout while the page settles */
+    window.lhFit = later;
+  })();
 
   /* links to sections that live on the home page */
   document.addEventListener('click', function (e) {

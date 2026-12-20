@@ -118,6 +118,7 @@
   /* ---------- live chat (G1) ---------- */
   var KEY = 'fx-chat-v2:' + NAME;
   var chat = { open: false, s: null, dom: {} };
+  var NOTICE = 'Thanks. Your answer will appear in the live chat. It is opening now and will ask for your name, email and phone first.';
   var PRIORITY = /danger|violen|abus|threat|suicid|self.?harm|hurt (me|myself)|afraid for|homeless tonight|evict(ed)? (today|now|tonight)|bailiffs? (are )?(at|outside)|arrest|emergency|urgent|immediately|999|locked out/i;
   var HUMAN = /(person|human|someone|adviser|advisor|solicitor|agent|team|call me|ring me|speak to|talk to)/i;
   var ICON_BIG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
@@ -254,13 +255,13 @@
   function chips() {
     var s = chat.s, c = chat.dom.chips; c.innerHTML = '';
     var list = [];
-    if (s.step) { chat.dom.ta.placeholder = s.step === 'name' ? 'Your name' : s.step === 'email' ? 'Your email address' : 'Your phone number'; chat.dom.ta.setAttribute('inputmode', s.step === 'phone' ? 'tel' : s.step === 'email' ? 'email' : 'text'); }
+    if (s.step) { chat.dom.ta.placeholder = s.step === 'name' ? 'Your name' : s.step === 'email' ? 'Your email address' : s.step === 'cat' ? 'The category you need' : 'Your phone number'; chat.dom.ta.setAttribute('inputmode', s.step === 'phone' ? 'tel' : s.step === 'email' ? 'email' : 'text'); }
     else { chat.dom.ta.placeholder = 'Type your message'; chat.dom.ta.setAttribute('inputmode', 'text'); }
     if (!s.step && s.msgs.length <= 1 && !s.tag) list = ['I’ve received a letter', 'Housing problem', 'Debt or money', 'Work problem', 'Talk to a person'];
     else if (!s.step && !s.done) list = ['Talk to a person'];
     if (s.step === 'email' && (s.after === 'answer' || s.after === 'details')) list = ['Continue without email'];
     if (s.step === 'name' && (s.after === 'answer' || s.after === 'details')) list = ['Continue without name'];
-    if (s.step === 'phone' && (s.after === 'answer' || s.after === 'details')) list = ['Continue without phone'];
+    if (s.step === 'phone' && (s.after === 'answer' || s.after === 'details' || s.after === 'request')) list = ['Continue without phone'];
     list.forEach(function (t) { var b = el('button', 'fx-chip' + (t === 'Talk to a person' ? ' hl' : ''), esc(t)); b.type = 'button'; b.onclick = function () { send(t); }; c.appendChild(b); });
     chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
   }
@@ -275,19 +276,25 @@
     setTimeout(function () { d.remove(); chat.busy = false; cb(); chips(); }, 800);
   }
   function askStep() {
-    var s = chat.s;
-    if (s.step === 'email') say(s.after === 'request' ? 'What is the best email address to reach you on?' : 'Before we get started, what’s the best email for you, in case we get cut off or you need to go? We can carry on our chat any time.');
-    else if (s.step === 'name') say('Thanks. Can I take your name?');
-    else if (s.step === 'phone') say(s.after === 'request' ? 'And a phone number, so we can reach you if we need to.' : 'And a phone number, in case it is easier to call? You can skip it, but we need it for your full assessment.');
+    var s = chat.s, af = s.after, first = (s.data.name || '').trim().split(/\s+/)[0];
+    if (s.step === 'cat') say('What category do you need? A few words is fine.');
+    else if (s.step === 'name') say(af === 'answer' ? 'Thanks. Your answer will appear right here in the live chat, in a bigger window with your full legal assessment. First, can I take your name?' : af === 'details' ? 'Can I take your name? We need it to show your full assessment.' : af === 'request' ? 'Can I take your name, so we know who to tell?' : 'Of course. First, can I take your name?');
+    else if (s.step === 'email') say(af === 'request' ? 'What is the best email address to notify you on?' : (first ? 'Thanks, ' + first + '. ' : 'Thanks. ') + 'What’s the best email for you, in case we get cut off or you need to go? We can carry on our chat any time.');
+    else if (s.step === 'phone') say(af === 'request' ? 'And a phone number? This is optional, so you can skip it.' : 'And a phone number, in case it is easier to call? You can skip it, but we need it for your full assessment.');
     chips();
   }
-  function nextStep() { var d = chat.s.data; return !d.email ? 'email' : !d.name ? 'name' : d.phone == null ? 'phone' : null; }
+  function missingKey(k) { var s = chat.s, d = s.data; return k === 'cat' ? !s.q : k === 'phone' ? (s.after === 'details' ? !d.phone : d.phone == null) : !d[k]; }
+  function nextAfter(cur) {
+    var ord = chat.s.after === 'request' ? ['cat', 'name', 'email', 'phone'] : ['name', 'email', 'phone'];
+    for (var i = ord.indexOf(cur) + 1; i < ord.length; i++) if (missingKey(ord[i])) return ord[i];
+    return null;
+  }
+  function nextStep() { return nextAfter(''); }
   function beginContact(after) { var s = chat.s; s.after = after; s.step = nextStep(); save(); if (s.step) askStep(); else afterContact(); }
   function hasAll() { var d = chat.s.data; return !!(d.email && d.name && d.phone); }
-  function nextMissing(from) { var ord = ['email', 'name', 'phone'], d = chat.s.data; for (var i = from; i < 3; i++) if (!d[ord[i]]) return ord[i]; return null; }
   function needDetails() { say('', { kind: 'needdetails' }); }
   function enterDetails() {
-    var s = chat.s; if (chat.busy) return; s.after = 'details'; s.step = nextMissing(0); save();
+    var s = chat.s; if (chat.busy) return; s.after = 'details'; s.step = nextStep(); save();
     if (s.step) askStep(); else detailsDone();
   }
   function detailsDone() {
@@ -350,10 +357,11 @@
   function digits(v) { return v.replace(/\D/g, '').length; }
   function validate(step, v) {
     v = v.trim();
+    if (step === 'cat') return v.length >= 3 ? '' : 'Please tell us the category in a few words.';
     if (step === 'name') return /^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ'’. -]*$/.test(v) && v.replace(/[^A-Za-zÀ-ɏ]/g, '').length >= 2 ? '' : 'Please enter your name using letters only (at least 2 letters).';
     if (step === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'That email address does not look right. Please check it and try again.';
     if (step === 'phone') {
-      if (/^skip$/i.test(v)) return chat.s.after === 'request' ? 'We do need a phone number for this request, so we can reach you.' : '';
+      if (/^skip$/i.test(v)) return '';
       return /^\+?[\d\s()\-]+$/.test(v) && digits(v) >= 10 && digits(v) <= 13 ? '' : 'Please enter a phone number with 10 to 13 digits. You may use spaces, brackets and dashes, with a + at the start.';
     }
     return '';
@@ -365,14 +373,13 @@
     ta.value = ''; ta.style.height = 'auto'; chat.dom.chips.innerHTML = '';
     chat.dom.msgs.scrollTop = chat.dom.msgs.scrollHeight;
     if (s.step) {
-      var skip = /^continue without (email|name|phone)$/i.test(text) && (s.after === 'answer' || s.after === 'details') && (s.step === 'email' || s.step === 'name' || s.step === 'phone');
+      var skip = /^continue without (email|name|phone)$/i.test(text) && (((s.after === 'answer' || s.after === 'details') && (s.step === 'email' || s.step === 'name' || s.step === 'phone')) || (s.after === 'request' && s.step === 'phone'));
       var err = skip ? '' : validate(s.step, text);
       typing(function () {
         if (err) { say(err); return; }
         if (skip) { if (s.step === 'phone') s.data.phone = ''; }
-        else if (s.step === 'phone' && /^skip$/i.test(text)) { s.data.phone = ''; } else s.data[s.step] = text;
-        var cur = s.step; s.step = cur === 'email' ? 'name' : cur === 'name' ? 'phone' : null;
-        if (s.after === 'details') s.step = nextMissing(['email', 'name', 'phone'].indexOf(cur) + 1);
+        else if (s.step === 'phone' && /^skip$/i.test(text)) { s.data.phone = ''; } else if (s.step === 'cat') { s.q = text; } else s.data[s.step] = text;
+        s.step = nextAfter(s.step);
         save();
         if (s.step) askStep(); else afterContact();
       });
@@ -526,12 +533,12 @@
     var host = ta.closest('.field,.askbox,.ask,.wiz,.panebox') || ta.parentNode;
     var h = $('.fx-hint', host) || host.appendChild(el('p', 'fx-hint'));
     h.setAttribute('role', 'alert'); h.textContent = msg; h.hidden = false;
-    clearTimeout(showHint.t); showHint.t = setTimeout(function () { h.hidden = true; }, 6000);
+    clearTimeout(showHint.t); showHint.t = setTimeout(function () { h.hidden = true; }, 12000);
   }
   function cta() {
     var ta = heroTextarea(); if (!ta) { openChat(); return; }
     var v = ta.value.trim();
-    if (v) { openChat(v); ta.value = ''; ta.dispatchEvent(new Event('input')); return; }
+    if (v) { showHint(NOTICE); openChat(v); ta.value = ''; ta.dispatchEvent(new Event('input')); return; }
     openChat();
   }
   function catKeyFrom(t) { for (var i = 0; i < CATKEYS.length; i++) if (CATKEYS[i][1].test(t)) return CATKEYS[i][0]; return null; }
@@ -801,19 +808,22 @@
     s.msgs = [{ r: 'b', t: 'Hi! I’m the ' + NAME + ' assistant, an AI. You picked ' + name + '. Please tell us what’s happened in your own words. You can also add a letter or document with the paperclip (in this prototype nothing is uploaded).' }]; save();
     render(); openChat();
   }
-  function requestCategory(text) {
+  var REQKEY = 'fl-admin-category-requests';
+  function saveRequest(rec) { try { var a = JSON.parse(localStorage.getItem(REQKEY) || '[]'); a.unshift(rec); localStorage.setItem(REQKEY, JSON.stringify(a.slice(0, 300))); } catch (e) { } }
+  function requestCategory(text, source) {
     if (!chat.dom.p) return; closeModal(true);
     var s = chat.s; if (s.answered || s.done || s.msgs.length > 1 || s.step) s = resetCase();
-    s.tag = ''; s.q = text; s.after = 'request';
-    s.msgs = [{ r: 'u', t: 'I can’t find my category: ' + text }, { r: 'b', t: 'Thanks. We don’t cover that as a topic yet, so I’ll log it as a request for our team to look at. They may add it. I just need a few details so we can tell you what happens.' }];
-    s.step = !s.data.email ? 'email' : !s.data.name ? 'name' : (s.data.phone == null ? 'phone' : null); save();
+    text = (text || '').trim(); s.tag = ''; s.q = text; s.after = 'request'; s.src = source || (text ? 'Can’t find your category' : 'Browse by topic');
+    s.msgs = text ? [{ r: 'u', t: 'I can’t find my category: ' + text }, { r: 'b', t: 'Thanks. We don’t cover that as a topic yet, so I’ll log it as a request. We will make sure it is available within 24 hours, and we will notify you by email. I just need a few details.' }] : [{ r: 'b', t: 'Hi! You are asking us for a category we do not have yet. Tell us what you need, and we will make sure it is available within 24 hours. We will notify you by email.' }];
+    s.step = nextStep(); save();
     render(); openChat();
-    if (s.step) askStep(); else finishRequest();
+    if (s.step === 'cat') { /* the greeting already asks for it */ chips(); } else if (s.step) askStep(); else finishRequest();
   }
   function finishRequest() {
-    var s = chat.s, first = (s.data.name || '').trim().split(/\s+/)[0];
+    var s = chat.s, first = (s.data.name || '').trim().split(/\s+/)[0], cat = s.q || '';
+    saveRequest({ id: 'REQ-' + Date.now().toString(36).toUpperCase(), ts: new Date().toISOString(), category: cat, name: s.data.name || '', email: s.data.email || '', phone: s.data.phone || '', source: s.src || 'Live chat', status: 'New' });
     s.step = null; s.after = null; s.reqDone = true; save();
-    say('Thanks' + (first ? ', ' + first : '') + '. Your request for a new category (“' + (s.q.length > 80 ? s.q.slice(0, 77) + '…' : s.q) + '”) has been submitted (demo). We will email ' + (s.data.email || 'you') + (s.data.phone ? ' or call ' + s.data.phone : '') + ' to let you know. I am an AI, and no person is live in this chat. You can ask me a question now if you like.');
+    say('Thanks' + (first ? ', ' + first : '') + '. Your request for “' + (cat.length > 80 ? cat.slice(0, 77) + '…' : cat) + '” has been logged (demo). We will make sure it is available within 24 hours, and we will notify you at ' + (s.data.email || 'your email') + '. I am an AI, and no person is live in this chat. You can ask me a question now if you like.');
     s.q = ''; save(); chips();
   }
 
@@ -872,7 +882,7 @@
   function init() {
     buildChat(); buildNav(); buildTemplates(); wireExtras(); wireLinks();
     $$('[data-authflow]').forEach(function (n) { authFlow(n, 'in', { focus: false, onMode: function (st) { var h = $('#auth-h'); if (h) h.textContent = st.step === 'done' ? 'You are all set' : st.mode === 'up' ? 'Create your free account' : 'Sign in to your cases'; } }); });
-    window.FXApi = { openChat: openChat, toast: toast, modal: modal, closeModal: closeModal, catModal: catModal, tag: tagChat, request: requestCategory, authFlow: authFlow, authModal: authModal, contactModal: contactModal, tplModal: tplModal, templates: TEMPLATES };
+    window.FXApi = { openChat: openChat, toast: toast, modal: modal, closeModal: closeModal, catModal: catModal, tag: tagChat, request: requestCategory, nameAskNotice: NOTICE, authFlow: authFlow, authModal: authModal, contactModal: contactModal, tplModal: tplModal, templates: TEMPLATES };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

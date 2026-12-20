@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Super admin: Category requests | Free Lawyer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--navy:#101C3A;--blue:#315CF5;--teal:#00B89C;--purple:#7955EB;--soft:#F7F9FC;--ink:#101C3A;--mut:#52617A;--line:rgba(16,28,58,.16);--coral:#F05264}
+*{box-sizing:border-box}
+body{margin:0;font:16px/24px Inter,system-ui,sans-serif;background:var(--soft);color:var(--ink)}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;margin:0}
+a{color:var(--blue)}
+.top{background:var(--navy);color:#fff;padding:16px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top b{font:700 20px/28px Manrope,Inter,sans-serif}
+.top span{font-size:14px;color:#C9D2E8}
+.pill{margin-left:auto;background:#FFF3D6;color:#3F2B00;border:1.5px solid #E8A317;border-radius:999px;padding:4px 12px;font:700 13px/20px Inter,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:#fff;font:700 15px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs button:disabled{opacity:.55;cursor:not-allowed}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.bar h1{font-size:28px;line-height:36px;margin-right:auto}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:#fff;font:700 15px Inter,sans-serif;cursor:pointer}
+.btn.g{background:#fff;color:var(--blue)}
+.btn.d{background:#fff;color:#8A1424;border-color:var(--coral)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px;line-height:22px}
+th{font:700 13px/20px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);background:#EEF2FA}
+td b{display:block}
+td small{color:var(--mut)}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font:700 13px/20px Inter,sans-serif}
+.st.New{background:#EAF0FF;color:#233f9e}.st.Reviewing{background:#FFF3D6;color:#6B4500}.st.Added{background:#DDF6F0;color:#00594B}.st.Declined{background:#FFE6EA;color:#8A1424}
+select{min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);font:15px Inter,sans-serif;background:#fff}
+.empty{padding:40px 24px;text-align:center;color:var(--mut)}
+.note{margin-top:16px;font-size:14px;line-height:22px;color:var(--mut)}
+.ex{background:#FFF9EC}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font:800 28px/36px Manrope,Inter,sans-serif}
+.kpi span{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:16px}}
+:focus-visible{outline:3px solid #8FA8FF;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="top"><b>Free Lawyer</b><span>Super admin</span><span class="pill">Prototype: shows requests made in this browser</span></header>
+<main class="wrap">
+<div class="tabs" role="tablist" aria-label="Admin sections"><button role="tab" aria-selected="true">Category requests</button><button role="tab" aria-selected="false" disabled>Enquiries</button><button role="tab" aria-selected="false" disabled>Subscriptions</button></div>
+<div class="bar"><h1>Category requests</h1><button class="btn g" id="csv" type="button">Download CSV</button><button class="btn d" id="clear" type="button">Clear my test requests</button></div>
+<div class="kpis" id="kpis"></div>
+<div class="card"><table><thead><tr><th>Requested</th><th>Category</th><th>Who</th><th>Came from</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="empty" hidden>No requests yet. Send one from the Free Lawyer chat (“Request Help” in Browse by topic, or “Can’t find your category?”) and it appears here.</div></div>
+<p class="note">Each request is promised a reply by email within 24 hours. In this prototype the list is kept in this browser only, and the example rows are marked. The live site would store requests in a database and email the person when the category is added.</p>
+</main>
+<script>
+(function () {
+  var KEY = 'fl-admin-category-requests', EX = [
+    { id: 'EXAMPLE-1', ts: '2026-12-19T10:12:00Z', category: 'Problems with a pet insurance claim', name: 'Example Person', email: 'person@example.com', phone: '', source: 'Browse by topic', status: 'New', example: true },
+    { id: 'EXAMPLE-2', ts: '2026-12-18T16:40:00Z', category: 'Disputes with a tradesperson', name: 'Sample Name', email: 'sample@example.com', phone: '07700 900000', source: 'Can’t find your category', status: 'Added', example: true }
+  ];
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { } }
+  function when(t) { var d = new Date(t); return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+  function draw() {
+    var mine = load(), all = mine.concat(EX), rows = document.getElementById('rows');
+    var count = function (s) { return all.filter(function (r) { return r.status === s; }).length; };
+    document.getElementById('kpis').innerHTML = [['All requests', all.length], ['New', count('New')], ['Reviewing', count('Reviewing')], ['Added', count('Added')]].map(function (k) { return '<div class="kpi"><b>' + k[1] + '</b><span>' + k[0] + '</span></div>'; }).join('');
+    rows.innerHTML = all.map(function (r, i) {
+      var sel = r.example ? '<span class="st ' + esc(r.status) + '">' + esc(r.status) + '</span> <small>(example)</small>' : '<select data-i="' + i + '" aria-label="Status for ' + esc(r.category) + '">' + ['New', 'Reviewing', 'Added', 'Declined'].map(function (o) { return '<option' + (o === r.status ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
+      return '<tr class="' + (r.example ? 'ex' : '') + '"><td>' + esc(when(r.ts)) + '<br><small>' + esc(r.id) + '</small></td><td><b>' + esc(r.category || '(not given)') + '</b></td><td>' + esc(r.name) + '<br><small>' + esc(r.email) + (r.phone ? ' · ' + esc(r.phone) : '') + '</small></td><td>' + esc(r.source) + '</td><td>' + sel + '</td></tr>';
+    }).join('');
+    document.getElementById('empty').hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('select[data-i]'), function (s) { s.onchange = function () { var a = load(), i = +s.getAttribute('data-i'); if (a[i]) { a[i].status = s.value; save(a); draw(); } }; });
+  }
+  document.getElementById('clear').onclick = function () { if (load().length && confirm('Clear the test requests made in this browser?')) { save([]); draw(); } };
+  document.getElementById('csv').onclick = function () {
+    var all = load().concat(EX), q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var csv = ['id,requested,category,name,email,phone,source,status'].concat(all.map(function (r) { return [r.id, r.ts, r.category, r.name, r.email, r.phone, r.source, r.status].map(q).join(','); })).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'category-requests.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+  window.addEventListener('storage', draw); draw();
+})();
+</script>
+</body>
+</html>
