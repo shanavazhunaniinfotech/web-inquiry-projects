@@ -9,7 +9,8 @@
   var IMG = '../../../img/';
   var Q = new URLSearchParams(location.search), S = window.stCamp;
   var id = Q.get('c') || 'discover-our-new-menu';
-  var C = S.find(id) || (Q.get('t') ? { id: id, title: Q.get('t'), status: 'live', img: 'post12.jpg' } : S.seeds['discover-our-new-menu']);
+  var K = window.stLink, KC = K ? K.camp(id) : null;
+  var C = S.find(id) || (KC ? { id: KC.id, title: KC.title, status: KC.status === 'scheduled' ? 'live' : (KC.status || 'live'), img: KC.img, desc: 'Sales campaign for ' + (K.BIZ[KC.biz] || '') + '.' } : null) || (Q.get('t') ? { id: id, title: Q.get('t'), status: 'live', img: 'post12.jpg' } : S.seeds['discover-our-new-menu']);
   id = C.id;
   var KEY = 'st-cd-' + id;
   var st; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { st = null; }
@@ -58,12 +59,21 @@
   $('#cd-title').textContent = title; $('#cd-crumb').textContent = title;
   $('#cd-impact').href = '../campaign-results/?c=' + encodeURIComponent(id);
   var SB = { live: ['b-green', 'Live'], private: ['b-blue', 'Private: invited people only'], submitted: ['b-blue', 'Submitted for review'], completed: ['', 'Completed'], draft: ['', 'Draft'], paused: ['', 'Paused'] };
+  var salesOnly = !!KC && !S.find(id);
+  // ST2/ST3: the page creators' tracking links open, with a way to connect or change it
+  function linkCard() {
+    if (!K) return '';
+    var c = K.camp(id), p = c && c.page ? K.page(c.page) : null, conn = '../sales-connections/?camp=' + encodeURIComponent(id) + (c ? '' : '&t=' + encodeURIComponent(title));
+    return p ? '<div class="cx-page cd-link"><span class="cx-lbl">Linked page</span><img class="cx-thumb" src="' + IMG + esc(p.img) + '" alt=""><div class="cx-pm"><b>' + esc(p.name) + '</b><small>' + esc(p.type) + ' · ' + esc(K.BIZ[p.biz]) + ' · creators\' tracking links open this page</small></div><div class="cx-acts"><a class="btn btn-sm btn-ghost" href="' + esc(K.url(p.path)) + '" target="_blank" rel="noopener"><i class="ph-bold ph-arrow-square-out"></i>Open page</a><a class="btn btn-sm btn-ghost" href="' + conn + '"><i class="ph-bold ph-swap"></i>Change in Campaign connections</a></div></div>'
+      : '<div class="cx-page cx-page--none cd-link"><i class="ph-duotone ph-link-break"></i><div class="cx-pm"><b>Not linked to a page</b><small>Connect a shop or booking page so people who see the content can buy or book.</small></div><div class="cx-acts"><a class="btn btn-sm btn-primary" href="' + conn + '"><i class="ph-bold ph-link"></i>Connect</a></div></div>';
+  }
   function hero() {
     var b = SB[status] || SB.live, obj = (C.strategy && C.strategy.objective && C.strategy.objective.v) || C.desc || C.text || '';
     $('#cd-hero').innerHTML = '<img src="' + IMG + (C.img || 'post12.jpg') + '" alt=""><div><div class="row wrap" style="gap:8px"><span class="badge ' + b[0] + '">' + esc(b[1]) + '</span>' + (C.when ? '<span class="xs muted">' + esc(C.when) + '</span>' : '') + '</div><h2 style="font-size:20px;font-weight:900;margin:6px 0 2px">' + esc(title) + '</h2><p class="muted small" style="margin:0">' + esc(obj) + '</p></div>'
-      + '<div class="row wrap" style="gap:8px"><a class="btn btn-ghost btn-sm" href="../campaign-new/?c=' + encodeURIComponent(id) + '#step-7">View brief</a><a class="btn btn-ghost btn-sm" href="../messages/"><i class="ph-bold ph-chats-circle"></i>Messages</a></div>';
+      + '<div class="row wrap" style="gap:8px"><a class="btn btn-ghost btn-sm" href="' + (salesOnly ? '../sales-connections/?camp=' + encodeURIComponent(id) : '../campaign-new/?c=' + encodeURIComponent(id) + '#step-7') + '">' + (salesOnly ? 'Creators and links' : 'View brief') + '</a><a class="btn btn-ghost btn-sm" href="../messages/"><i class="ph-bold ph-chats-circle"></i>Messages</a></div>';
   }
   hero();
+  if (K) { var lc = document.createElement('div'); lc.id = 'cd-linkpage'; lc.innerHTML = linkCard(); $('#cd-hero').insertAdjacentElement('afterend', lc); }
   var nw = Q.get('new');
   if (nw) $('#cd-new').innerHTML = '<div class="note mb-16" style="margin-bottom:16px"><i class="ph-duotone ph-confetti"></i><div><b class="strong">' + (nw === 'publish' ? 'Your opportunity is live.' : nw === 'private' ? 'Your private campaign is ready. Only the people you invited can see it.' : 'Your invitations are on their way.') + '</b> Nobody is hired and nothing is paid until you both accept a work order. The numbers below are sample data to show how this dashboard fills up.</div></div>';
 

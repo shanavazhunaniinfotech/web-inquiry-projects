@@ -61,6 +61,8 @@
     beans: { id: 'beans', seller: 'grind', name: 'House blend coffee beans, 250g', price: 9.5, ref: 'GC-HB-250', imgs: ['post6.jpg'], pos: 'center',
       desc: 'Our chocolatey house blend, roasted in Manchester every Tuesday.', opt: { label: 'Grind', list: [['Whole bean', 40], ['Espresso', 18], ['Filter', 22]] } }
   };
+  // products a brand made in the builder ("Create a new page" in Create a campaign) live in the shared demo state
+  if (window.stLink) window.stLink.pages().forEach(p => { if (p.prod && !PRODUCTS[p.id]) PRODUCTS[p.id] = { id: p.id, seller: p.biz, name: p.name, price: +p.prod.price || 0, ref: p.id.toUpperCase(), imgs: [p.img], pos: 'center', desc: p.prod.desc || 'New from ' + p.biz + '.', opt: null }; });
   const CODES = { MAYA10: { code: 'MAYA10', pct: 10, creator: 'maya', seller: 'spring', ends: '3 May 2026', status: 'Live' } };
   const SRC = 'Maya • MAYA10 • Spring Edit page • Instagram story';
 
@@ -187,7 +189,22 @@
   const emailLink = (id, txt = 'Email sent – view') => `<button type="button" class="sh-link" data-email="${id}"><i class="ph-bold ph-envelope-simple"></i>${txt}</button>`;
 
   /* ---------- shell ---------- */
-  function shell({ who, links = 'default', demo = '' }) {
+  /* ---------- connected demo (../../app/assets/st-link.js): who sent this customer, and the sale record ---------- */
+  // the creator link this customer arrived through, if it was for one of the businesses on this page
+  function cameFrom(biz) {
+    try {
+      const a = window.stLink && window.stLink.attr();
+      if (!a || !a.camp || ![].concat(biz || []).includes(a.camp.biz)) return null;
+      return a;
+    } catch (e) { return null; }
+  }
+  // one call per thing a customer completes (order, booking, ticket, claim, enquiry); the ref keeps it to one record
+  function sale(o) { try { return window.stLink ? window.stLink.sale(o) : null; } catch (e) { return null; } }
+  // date text and number for the sales record: 'Tue 7 Apr 2026, 2:00pm' and 20260407
+  const saleWhen = (d, h, m) => DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + (h == null ? '' : ', ' + t12(h, m || 0));
+  const saleTs = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+
+  function shell({ who, links = 'default', demo = '', biz }) {
     const seller = who && who.seller ? SELLERS[who.seller] : null, cr = who && who.creator ? CREATORS[who.creator] : null;
     const mark = cr ? `<span class="sh-mark sh-mark--round"><img src="${cr.img}" alt=""></span>` : `<span class="sh-mark" style="background:${seller ? seller.bg : 'var(--ink)'}">${seller ? esc(seller.mark) : 'ST'}</span>`;
     const title = cr ? cr.name + (who.title ? ' · ' + who.title : '') : seller ? seller.name : 'Social Tap';
@@ -197,7 +214,7 @@
     bar.innerHTML = `<span>Design demo · example data · today is <strong>Fri 20 Mar 2026</strong></span>${demo}`;
     const head = document.createElement('header');
     head.className = 'sh-head';
-    head.innerHTML = `<div class="sh-wrap sh-head-in"><a class="sh-seller" href="${who && who.home ? who.home : '#'}">${mark}<span><b>${esc(title)}</b><small>${esc(sub)}</small></span></a>
+    head.innerHTML = `<div class="sh-wrap sh-head-in">${who && who.home && who.home !== '#' ? `<a class="sh-seller" href="${who.home}">` : '<div class="sh-seller">'}${mark}<span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${who && who.home && who.home !== '#' ? '</a>' : '</div>'}
       <nav class="sh-head-links" aria-label="Customer links"><a href="../manage-booking/index.html"><i class="ph-bold ph-calendar-check"></i><span>Manage my booking</span></a>
       <a href="../help/index.html"><i class="ph-bold ph-package"></i><span>Help with an order</span></a>
       <span class="sh-by"><span>Powered by</span><img src="${IMG}logo.svg" alt="Social Tap" width="34" height="30"></span></nav></div>`;
@@ -206,6 +223,13 @@
     foot.innerHTML = `<div class="sh-wrap sh-foot-in"><span class="sh-foot-logo"><img src="${IMG}logo.svg" alt="Social Tap" width="34" height="30">Secure checkout and bookings by Social Tap</span>
       <nav aria-label="Footer"><a href="../manage-booking/index.html">Manage my booking</a><a href="../help/index.html">Help with an order</a><a href="${R}fees-payouts/index.html">How payments work</a><a href="#" data-chat="I need help with a purchase">Chat to us</a></nav></div>`;
     document.body.prepend(head); document.body.prepend(bar); document.body.appendChild(foot);
+    const a = cameFrom(biz || (seller ? seller.id : ''));
+    if (a) {
+      const c = document.createElement('div');
+      c.className = 'sh-credit'; c.setAttribute('role', 'note');
+      c.innerHTML = `<div class="sh-wrap sh-credit-in"><i class="ph-bold ph-link-simple" aria-hidden="true"></i><span>You came from <b>${esc(a.name)}</b>'s link · ${esc(a.camp.title)} campaign</span></div>`;
+      head.after(c);
+    }
     return bar;
   }
 
@@ -239,7 +263,7 @@
   const SHOP = window.SHOP = {
     $, $$, R, IMG, esc, money, gbp, NOW, DAYS, DAYS_L, MON, t12, dLong, dFull, dt, addH, ymd, fromYmd, ukZone, nyTime,
     SELLERS, CREATORS, PRODUCTS, CODES, SRC, store, nextId, qs, toast, modal, closeModal, qr, EMAILS, emailHTML, showEmail, emailLink,
-    shell, check, field, sumRows, pages: {}, emailData: null
+    shell, check, field, sumRows, cameFrom, sale, saleWhen, saleTs, pages: {}, emailData: null
   };
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -667,7 +667,8 @@
   P.brand.init = () => {
     const b = br(body.dataset.bid);
     const camps = CAMPS.filter(c => c.bid === b.id);
-    mount('bp-camps', { noun: 'campaigns', per: 8, rows: camps, filters: [{ l: 'Type', k: 'type', opts: ['Invite', 'Broadcast'] }], cols: campCols(false), open: campOpen });
+    const capi = mount('bp-camps', { noun: 'campaigns', per: 8, rows: camps, filters: [{ l: 'Type', k: 'type', opts: ['Invite', 'Broadcast'] }], cols: campCols(false), open: campOpen });
+    onActs(capi, (a, c) => campAct(a, c, capi));
     const conn = CREATORS.slice(0, 6 + (+b.id.slice(1) % 5)).map((c, i) => ({ id: 'cn' + c.id, c, st: i % 4 === 3 ? 'Requested' : 'Connected', since: (i + 2) + ' Dec', camp: camps[i % Math.max(1, camps.length)] ? camps[i % camps.length].t : '—' }));
     mount('bp-conn', { noun: 'connections', per: 8, rows: conn, filters: [{ l: 'Status', k: 'st', opts: ['Connected', 'Requested'] }],
       cols: [{ h: 'Creator', f: r => creatorCell(r.c), csv: r => r.c.n }, { h: 'Through', f: r => esc(r.camp) }, { h: 'Since', f: r => r.since }, { h: 'Status', f: r => badge(r.st), csv: r => r.st }] });
@@ -905,7 +906,7 @@
         c.st === 'Pending review' || c.st === 'Flagged' ? [{ l: 'Approve', c: 'btn-primary', i: 'check', perm: 'moderate', fn: () => campAct('approve', c, api) }] : []) });
   }
   const CC_RULES = [['Bad language', 'chat-centered-slash', 'Swearing, insults or hate speech in the title or brief.'], ['Contact details', 'address-book', 'Emails, phone numbers, @handles to contact them, or links that take the deal off Social Tap.'], ['Prohibited products', 'prohibit', 'Anything on the banned industries list in Settings, such as vapes, gambling or weight-loss pills.'], ['Misleading claims', 'warning-diamond', 'Health or money promises, "guaranteed" results or hidden costs.']];
-  P.campaigns = () => head('Admin · Moderation', 'Campaigns &amp; <span class="pk">opportunities</span>', 'Every campaign, Invite or Broadcast. Broadcast campaigns need approval before every creator can see them.') + `<section class="card adm-cc"><div class="card-head"><div><h2><i class="ph-duotone ph-shield-check"></i>Campaign check</h2><p>Runs on every campaign when the brand submits it. If it finds a problem, the campaign is blocked (<b>Blocked: fix needed</b>) and the brand sees the reason. It can't go live until they edit it and it passes, or an admin clears the block.</p></div><a class="link" href="../prompts/?open=pcc">Edit the prompt <i class="ph-bold ph-arrow-right"></i></a></div>
+  P.campaigns = () => head('Admin · Moderation', 'Campaigns &amp; <span class="pk">opportunities</span>', 'Every campaign, Invite or Broadcast. Broadcast campaigns need approval before every creator can see them.') + lkCamps() + `<section class="card adm-cc"><div class="card-head"><div><h2><i class="ph-duotone ph-shield-check"></i>Campaign check</h2><p>Runs on every campaign when the brand submits it. If it finds a problem, the campaign is blocked (<b>Blocked: fix needed</b>) and the brand sees the reason. It can't go live until they edit it and it passes, or an admin clears the block.</p></div><a class="link" href="../prompts/?open=pcc">Edit the prompt <i class="ph-bold ph-arrow-right"></i></a></div>
       <div class="adm-cc-grid">${CC_RULES.map(r => `<div><i class="ph-duotone ph-${r[1]}"></i><b>${r[0]}</b><small>${r[2]}</small></div>`).join('')}</div></section>` + '<div id="camps"></div>';
   P.campaigns.init = () => {
     const api = mount('camps', { noun: 'campaigns', title: 'Campaigns', search: 'Search campaigns or brands…', per: 10, rows: CAMPS, minw: 980,
@@ -914,6 +915,22 @@
       filters: [{ l: 'Status', k: 'st', opts: ['Live', 'Pending review', 'Blocked: fix needed', 'Flagged', 'Hidden', 'Ended'] }, { l: 'Brand', k: c => br(c.bid).n }],
       cols: campCols(), open: campOpen });
     onActs(api, (a, c) => campAct(a, c, api));
+  };
+
+  /* ---------- Connected demo (ST1): notes and campaigns from app/assets/st-link.js, shared with Brand, Creator and Customer ---------- */
+  const LK = window.stLink || null;
+  const lkFeed = () => {
+    const f = LK ? LK.feed('admin') : [];
+    return `<section class="card adm-live" id="adm-live"><div class="card-head"><div><h2><i class="ph-duotone ph-lightning"></i>Live from the demo</h2><p>What brands, creators and customers just did in this browser, newest first.</p></div>${f.length ? `<span class="badge b-pink no-dot">${f.length} new</span>` : ''}</div>`
+      + (f.length ? `<ul class="list">${f.map(n => `<li class="li"><div class="li-ic"><i class="ph-duotone ph-${/campaign/i.test(n.subj) ? 'megaphone-simple' : 'receipt'}"></i></div><div class="li-main"><b>${esc(n.subj)}</b><small>${esc(n.body)} · ${esc(n.at)}</small></div>${n.href ? `<a class="btn btn-xs btn-ghost" href="../../../${esc(n.href)}">Open</a>` : ''}</li>`).join('')}</ul>`
+        : '<p class="small muted">Nothing yet. When a brand publishes a campaign or a customer buys or books through a creator\'s link, it shows here.</p>') + '</section>';
+  };
+  const lkCamps = () => {
+    const cs = LK ? LK.camps().filter(c => !c.seed) : [];
+    const st = { accepted: 'b-green', invited: 'b-amber', declined: 'b-red' }, stw = { accepted: 'Accepted', invited: 'Invited', declined: 'Declined' };
+    return `<section class="card adm-live" id="adm-live-camps"><div class="card-head"><div><h2><i class="ph-duotone ph-lightning"></i>Published in the demo</h2><p>Campaigns brands have published in this browser, with the page each one is linked to and the creators invited.</p></div></div>`
+      + (cs.length ? `<ul class="list">${cs.map(c => { const pg = c.page ? LK.page(c.page) : null; return `<li class="li" style="flex-wrap:wrap;row-gap:8px"><div class="li-ic"><i class="ph-duotone ph-megaphone-simple"></i></div><div class="li-main"><b>${esc(c.title)}</b><small>${esc(LK.BIZ[c.biz] || '')} · ${pg ? 'linked to ' + esc(pg.name) : 'not linked to a page yet'} · ${c.flat ? '£' + c.comm + ' per accepted enquiry' : c.comm ? c.comm + '% commission' : 'no commission'}</small></div><div class="row wrap" style="gap:6px">${(c.people || []).map(p => `<span class="badge ${st[p.st] || ''}">${esc(p.name)}: ${stw[p.st] || p.st}</span>`).join('') || '<span class="muted small">No creators invited</span>'}</div></li>`; }).join('')}</ul>`
+        : '<p class="small muted">None yet. When a brand publishes a campaign in Create a campaign, it shows here.</p>') + '</section>';
   };
 
   /* ---------- Content ---------- */
@@ -1325,7 +1342,7 @@
   };
 
   /* ---------- Alerts ---------- */
-  P.alerts = () => head('Admin · Alerts', 'Alerts', 'Things the system spotted that need someone to look at them.') + '<div id="alerts"></div>';
+  P.alerts = () => head('Admin · Alerts', 'Alerts', 'Things the system spotted that need someone to look at them.') + lkFeed() + '<div id="alerts"></div>';
   P.alerts.init = () => {
     const api = mount('alerts', { noun: 'alerts', title: 'Alerts', search: 'Search alerts…', per: 10, rows: ALERTS, minw: 900,
       boxes: [{ l: 'High', i: 'warning-octagon', c: '', t: a => a.sev === 'High' && a.st === 'Open' }, { l: 'Open', i: 'bell-ringing', c: 'amber', t: a => a.st === 'Open' }, { l: 'Unassigned', i: 'user-circle-dashed', c: 'blue', t: a => !a.as && a.st === 'Open' }],

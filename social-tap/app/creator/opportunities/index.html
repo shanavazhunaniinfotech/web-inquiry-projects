@@ -66,6 +66,33 @@
     .op-closed { background: #EDEDF0; color: #55556A; }
     .op-card:has(.op-closed) .thumb img { filter: grayscale(.6); }
     .op-new { box-shadow: 0 0 0 2px var(--pink); }
+    /* ST1 connected demo: campaign invites from brands (app/assets/st-link.js) */
+    .ci-head { align-items: flex-start; }
+    .ci-who { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .ci-who .select { height: 38px; font-size: 13.5px; }
+    .ci-list { display: flex; flex-direction: column; gap: 12px; }
+    .ci-item { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px 16px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; scroll-margin-top: 90px; transition: box-shadow .3s; }
+    .ci-item.is-hi { box-shadow: 0 0 0 3px var(--pink); }
+    .ci-img { width: 96px; height: 96px; border-radius: 12px; object-fit: cover; display: block; }
+    .ci-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .ci-main h3 { font-size: 17px; font-weight: 800; }
+    .ci-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+    .ci-facts span { display: inline-flex; align-items: center; gap: 5px; }
+    .ci-facts i { color: var(--pink); }
+    .ci-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .ci-link { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 14px; background: var(--pink-50); border: 1px solid var(--pink-100); min-width: 0; }
+    .ci-link svg { flex: none; border-radius: 8px; display: block; }
+    .ci-link > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .ci-link small { font-size: 12px; font-weight: 700; color: var(--pink); text-transform: uppercase; letter-spacing: .04em; }
+    .ci-link code { font-size: 13.5px; word-break: break-all; color: var(--ink); }
+    .ci-paused { grid-column: 1 / -1; font-size: 13.5px; padding: 10px 12px; border-radius: 12px; background: #FFF6E5; color: #7A5200; display: flex; gap: 8px; align-items: flex-start; }
+    .ci-empty { font-size: 14px; color: var(--muted); }
+    @media (max-width: 680px) {
+      .ci-item { grid-template-columns: 64px minmax(0, 1fr); padding: 12px; }
+      .ci-img { width: 64px; height: 64px; }
+      .ci-link { flex-direction: column; align-items: flex-start; }
+      .ci-who { width: 100%; } .ci-who .select { flex: 1; }
+    }
 </style>
 </head>
 <body data-role="creator" data-page="opportunities">
@@ -81,6 +108,17 @@
       <button class="btn btn-ghost" data-open="m-prefs"><i class="ph-bold ph-sliders-horizontal"></i>AI match settings</button>
     </div>
   </div>
+
+  <section class="card" id="camp-invites" aria-labelledby="ci-title">
+    <div class="card-head ci-head">
+      <div>
+        <h2 id="ci-title"><i class="ph-duotone ph-envelope-simple-open"></i>Campaign invites</h2>
+        <p>Campaigns brands have invited you to. Accept one to get your own tracking link to share.</p>
+      </div>
+      <label class="ci-who"><span>Viewing as</span><select class="select" id="ci-as" aria-label="Viewing as creator"></select></label>
+    </div>
+    <div class="ci-list" id="ci-list"></div>
+  </section>
 
   <div class="op-welcome" id="op-welcome" hidden>
     <i class="ph-fill ph-rocket-launch"></i>
@@ -403,6 +441,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/st-link.js"></script>
 <script src="../../assets/app.js"></script>
 <script>
   document.addEventListener('click', function (e) {
@@ -570,6 +609,81 @@
       if (e.target.closest('[data-obp-back]')) backToCampaign();
       if (e.target.closest('[data-obp-apply]')) { bp.classList.remove('is-on'); var btn = $('[data-opp]', bp._card); if (btn && !$('#m-apply').classList.contains('is-on')) btn.click(); }
     });
+  })();
+</script>
+<script>
+  // ST1 connected demo (Neil, 19 Dec: "fully connected so I can test it all"): invites from campaigns brands publish,
+  // Accept / Decline, then the creator's own tracking link with Copy, QR and Open. Shared state: app/assets/st-link.js.
+  (function () {
+    var K = window.stLink; if (!K) return;
+    var $ = function (q, r) { return (r || document).querySelector(q); };
+    var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var toast = function (t) { if (window.stToast) stToast(t); };
+    var IDS = ['sarah', 'maya', 'ben', 'aisha'];
+    function sx() { try { return JSON.parse(localStorage.getItem('st-sx')) || {}; } catch (e) { return {}; } }
+    function me() { var v = sx().crAs; return IDS.indexOf(v) > -1 ? v : 'sarah'; }
+    // drawn QR, same look as the Sales & Bookings sharing pack
+    function qr(seed, size) {
+      var n = 21, c = size / n, h = 0, out = '';
+      for (var i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+      var rnd = function () { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; };
+      var f = function (x, y) { return '<rect x="' + x * c + '" y="' + y * c + '" width="' + 7 * c + '" height="' + 7 * c + '" fill="#0E0E12"/><rect x="' + (x + 1) * c + '" y="' + (y + 1) * c + '" width="' + 5 * c + '" height="' + 5 * c + '" fill="#fff"/><rect x="' + (x + 2) * c + '" y="' + (y + 2) * c + '" width="' + 3 * c + '" height="' + 3 * c + '" fill="#0E0E12"/>'; };
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) { if ((x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12)) continue; if (rnd() > 0.52) out += '<rect x="' + x * c + '" y="' + y * c + '" width="' + c + '" height="' + c + '" fill="#0E0E12"/>'; }
+      return '<svg viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size + '" role="img" aria-label="QR code for ' + esc(seed) + '"><rect width="' + size + '" height="' + size + '" fill="#fff"/>' + out + f(0, 0) + f(14, 0) + f(0, 14) + '</svg>';
+    }
+    // ?as=<creator> (from the brand's "Open as Maya to approve"): switch the demo to that creator first
+    (function () { var as = new URLSearchParams(location.search).get('as'); if (as && IDS.indexOf(as) > -1 && as !== me()) { var s0 = sx(); s0.crAs = as; try { localStorage.setItem('st-sx', JSON.stringify(s0)); } catch (e) { /* private mode */ } location.reload(); } })();
+    var sel = $('#ci-as'), list = $('#ci-list');
+    sel.innerHTML = IDS.map(function (k) { return '<option value="' + k + '"' + (k === me() ? ' selected' : '') + '>' + esc(K.CREATORS[k]) + '</option>'; }).join('');
+    sel.addEventListener('change', function () {
+      var s = sx(); s.crAs = sel.value; try { localStorage.setItem('st-sx', JSON.stringify(s)); } catch (e) { /* private mode */ }
+      toast('Viewing as ' + K.CREATORS[sel.value]); setTimeout(function () { location.reload(); }, 450);
+    });
+    var ORDER = { approve: 0, invited: 0, accepted: 1, declined: 2 };
+    var BADGE = { approve: ['b-amber', 'Waiting for your approval'], invited: ['b-amber', 'Invite waiting'], accepted: ['b-green', 'Accepted'], declined: ['', 'Declined'] };
+    function reward(c) { return c.flat ? '£' + c.comm + ' per accepted enquiry' : c.comm ? c.comm + '% commission' : 'No commission, paid per result'; }
+    var showAll = false, MAX = 3;
+    function render() {
+      var id = me();
+      var cs = K.camps().filter(function (c) { return (c.people || []).some(function (p) { return p.id === id; }); })
+        .map(function (c) { c.st = c.people.filter(function (p) { return p.id === id; })[0].st; return c; })
+        .sort(function (a, b) { return (ORDER[a.st] - ORDER[b.st]) || ((a.seed ? 1 : 0) - (b.seed ? 1 : 0)); });
+      if (!cs.length) { list.innerHTML = '<p class="ci-empty">No campaign invites for ' + esc(K.CREATORS[id]) + ' yet. When a brand publishes a campaign and picks you, it shows here.</p>'; return; }
+      var want = new URLSearchParams(location.search).get('camp');
+      var cut = !showAll && cs.length > MAX + 1 && !cs.slice(MAX).some(function (c) { return c.id === want; });
+      var more = cut ? cs.length - MAX : 0; if (cut) cs = cs.slice(0, MAX);
+      list.innerHTML = cs.map(function (c) {
+        var pg = c.page ? K.page(c.page) : null, b = BADGE[c.st] || ['', c.st], lab = K.trackLabel(c.id, id);
+        var h = '<article class="ci-item" id="ci-' + esc(c.id) + '" data-camp="' + esc(c.id) + '"><img class="ci-img" src="../../../img/' + esc(c.img || 'post12.jpg') + '" alt="">'
+          + '<div class="ci-main"><div class="row wrap" style="gap:8px"><b class="small">' + esc(K.BIZ[c.biz] || '') + '</b><span class="badge ' + b[0] + '">' + b[1] + '</span>' + (c.seed ? '' : '<span class="badge b-pink no-dot">New</span>') + '</div>'
+          + '<h3>' + esc(c.title) + '</h3><div class="ci-facts"><span><i class="ph-bold ph-browser"></i>' + (pg ? esc(pg.name) + ' (' + esc(pg.type) + ')' : 'No page linked yet') + '</span><span><i class="ph-bold ph-coins"></i>' + esc(reward(c)) + '</span></div>';
+        if (c.st === 'approve') h += '<p class="small muted mt-8">' + esc(K.BIZ[c.biz] || 'The brand') + ' wants you to approve these terms before the campaign goes live. Link credit window: ' + c.win + ' days.</p><div class="ci-acts"><button type="button" class="btn btn-sm btn-primary" data-ci="accepted"><i class="ph-bold ph-check"></i>Approve &amp; accept</button><button type="button" class="btn btn-sm btn-ghost" data-ci="declined">Decline</button></div>';
+        if (c.st === 'invited') h += '<div class="ci-acts"><button type="button" class="btn btn-sm btn-primary" data-ci="accepted"><i class="ph-bold ph-check"></i>Accept</button><button type="button" class="btn btn-sm btn-ghost" data-ci="declined">Decline</button></div>';
+        if (c.st === 'declined') h += '<div class="ci-acts"><button type="button" class="btn btn-sm btn-ghost" data-ci="accepted">Changed your mind? Accept</button></div>';
+        h += '</div>';
+        if (c.st === 'accepted') {
+          h += pg ? '<div class="ci-link">' + qr(lab, 88) + '<div><small>Your tracking link</small><code>' + esc(lab) + '</code><div class="ci-acts"><button type="button" class="btn btn-sm btn-primary" data-ci-copy="' + esc(K.trackUrl(c.id, id)) + '"><i class="ph-bold ph-copy"></i>Copy link</button><button type="button" class="btn btn-sm btn-ghost" data-ci-qr="' + esc(lab) + '"><i class="ph-bold ph-download-simple"></i>Download QR</button><a class="btn btn-sm btn-ghost" data-ci-open href="../../../' + esc(K.trackPath(c.id, id)) + '" target="_blank" rel="noopener"><i class="ph-bold ph-arrow-square-out"></i>Open link</a></div><span class="small muted">' + (function (n) { return n + (n === 1 ? ' click' : ' clicks'); })(K.clicks(c.id, id)) + ' so far · anyone who buys or books through it is credited to you for ' + c.win + ' days</span></div></div>'
+            : '<p class="ci-paused"><i class="ph-bold ph-pause-circle"></i><span>Your link is paused until ' + esc(K.BIZ[c.biz] || 'the brand') + ' connects a page to this campaign. Nothing to do for now; we\'ll let you know.</span></p>';
+        }
+        return h + '</article>';
+      }).join('') + (more ? '<button type="button" class="btn btn-ghost" data-ci-more style="align-self:flex-start">Show ' + more + ' more campaign' + (more > 1 ? 's' : '') + '</button>' : '');
+    }
+    render();
+    list.addEventListener('click', function (e) {
+      if (e.target.closest('[data-ci-more]')) { showAll = true; render(); return; }
+      var b = e.target.closest('[data-ci]');
+      if (b) { var art = b.closest('[data-camp]'), cid = art.dataset.camp, st = b.dataset.ci, c = K.join(cid, me(), st);
+        render(); var a2 = document.getElementById('ci-' + cid); if (a2) { a2.classList.add('is-hi'); var f = a2.querySelector('[data-ci-copy],[data-ci]'); if (f) f.focus({ preventScroll: true }); }
+        toast(st === 'declined' ? 'Invite declined. ' + (K.BIZ[c.biz] || 'The brand') + ' has been told.' : c.status === 'approval' ? 'Approved. ' + (K.BIZ[c.biz] || 'The brand') + ' has been told, and your tracking link is ready.' : 'Accepted. Your tracking link is ready to share.'); return; }
+      var cp = e.target.closest('[data-ci-copy]');
+      if (cp) { try { navigator.clipboard.writeText(cp.dataset.ciCopy); } catch (er) { /* not allowed */ } toast('Link copied. Remember to label your post #ad.'); return; }
+      var q = e.target.closest('[data-ci-qr]');
+      if (q) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([qr(q.dataset.ciQr, 600).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')], { type: 'image/svg+xml' })); a.download = 'social-tap-qr-' + q.dataset.ciQr.split('/').slice(-2).join('-') + '.svg'; document.body.appendChild(a); a.click(); a.remove(); toast('QR downloaded'); }
+    });
+    // ?camp=<id> (from the bell or a notification): scroll to that invite and highlight it
+    var want = new URLSearchParams(location.search).get('camp');
+    if (want) setTimeout(function () { var el = document.getElementById('ci-' + want); if (el) { el.classList.add('is-hi'); el.scrollIntoView({ block: 'center' }); } }, 300);
+    else if (location.hash === '#camp-invites') setTimeout(function () { $('#camp-invites').scrollIntoView({ block: 'start' }); }, 300);
   })();
 </script>
 </body>

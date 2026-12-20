@@ -25,7 +25,8 @@ body.shop { background: #FAF8FA; color: var(--text); min-height: 100vh; display:
 .sh-mark--round { border-radius: 50%; }
 .sh-seller b { display: block; font-family: var(--f-display); font-weight: 800; font-size: 1.02rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sh-seller small { display: block; color: var(--muted); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sh-head-links { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.sh-head-links { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.sh-seller > span { min-width: 0; } /* long names shorten with … instead of running under the icons */
 .sh-head-links a { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 999px; font-weight: 600; font-size: .88rem; color: var(--ink); }
 .sh-head-links a:hover { background: var(--pink-50); }
 .sh-head-links i { font-size: 1.1rem; color: var(--pink); }
@@ -38,6 +39,13 @@ body.shop { background: #FAF8FA; color: var(--text); min-height: 100vh; display:
 
 /* ---------- footer ---------- */
 .sh-foot { background: #fff; border-top: 1px solid var(--line); padding: 26px 0 30px; font-size: .86rem; color: var(--muted); }
+/* phones: the chat launcher sits 16px from the bottom-right (56px), so the footer ends with room for it */
+@media (max-width: 599px) { .sh-foot { padding-bottom: 92px; } }
+/* creator link credit (connected demo): slim line under the header */
+.sh-credit { background: var(--pink-50); border-bottom: 1px solid var(--line); font-size: .84rem; color: var(--ink); }
+.sh-credit-in { display: flex; align-items: center; gap: 8px; min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
+.sh-credit i { color: var(--pink); font-size: 1rem; flex: none; }
+.sh-credit b { font-weight: 700; }
 .sh-foot-in { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; justify-content: space-between; }
 .sh-foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .sh-foot a { color: var(--ink); font-weight: 600; }
@@ -80,6 +88,9 @@ body.shop { background: #FAF8FA; color: var(--text); min-height: 100vh; display:
 .sh-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .sh-main-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 22px; align-items: start; }
 .sh-side-sticky { position: sticky; top: 92px; }
+/* product page: photo and details side by side on tablet and desktop, stacked on phones */
+.sh-main-side.sh-main-side--half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 680px) { .sh-main-side.sh-main-side--half { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 960px) {
   .sh-main-side { grid-template-columns: minmax(0, 1fr); }
   .sh-side-sticky { position: static; }
@@ -246,7 +257,8 @@ select.sh-in { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 .sh-story-who { position: absolute; left: 14px; top: 26px; display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; font-size: .88rem; z-index: 2; text-shadow: 0 1px 6px rgba(0,0,0,.4); }
 .sh-story-who img { position: static; opacity: 1; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; }
 .sh-story-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 18px 18px; background: linear-gradient(0deg, rgba(14,14,18,.8), transparent); color: #fff; z-index: 2; font-weight: 600; }
-.sh-story-btn { position: absolute; right: 14px; bottom: 14px; z-index: 3; width: 46px; height: 46px; border-radius: 50%; background: rgba(14,14,18,.55); color: #fff; display: grid; place-items: center; font-size: 1.2rem; border: 1.5px solid rgba(255,255,255,.6); }
+/* pause/play sits top right, under the progress bars, so the floating chat button never covers it on phones */
+.sh-story-btn { position: absolute; right: 14px; top: 24px; z-index: 3; width: 46px; height: 46px; border-radius: 50%; background: rgba(14,14,18,.55); color: #fff; display: grid; place-items: center; font-size: 1.2rem; border: 1.5px solid rgba(255,255,255,.6); }
 .sh-quote { font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 1.2rem; line-height: 1.35; color: var(--ink); margin: 0 0 16px; padding-left: 16px; border-left: 4px solid var(--pink); }
 .sh-code { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 2px dashed var(--pink); background: #fff; flex-wrap: wrap; }
 .sh-code b { font-family: var(--f-display); font-weight: 900; font-size: 1.35rem; letter-spacing: .04em; color: var(--ink); }
@@ -364,4 +376,15 @@ body.sh-lock { overflow: hidden; }
   .sh-rec { grid-template-columns: 84px minmax(0, 1fr); gap: 12px 14px; align-items: start; }
   .sh-rec > img { width: 84px; height: 84px; }
   .sh-rec > .btn { grid-column: 1 / -1; justify-self: stretch; text-align: center; justify-content: center; }
+}
+
+/* ---------- phones: room for the floating chat button (QA-RULEBOOK §4) ----------
+   The chat button stays fixed bottom-right (16px in, 56px wide). On phones, form fields, option chips and day pickers
+   stop 48px short of the right edge, so whatever sits at the bottom of the first screen is never under it. */
+@media (max-width: 599px) {
+  .sh-in { max-width: calc(100% - 48px); }
+  .sh-modal .sh-in { max-width: 100%; }
+  .sh-days-track--gutter { padding-right: 48px; }
+  .sh-swatch { padding-right: 64px; }   /* product options sit outside a card, so they need a little more */
+  .sh-opts--rows { grid-template-columns: minmax(0, 1fr); }
 }

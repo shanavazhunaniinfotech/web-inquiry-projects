@@ -13,7 +13,13 @@
   var alog = function (t) { AD.alog.unshift({ t: t, by: ADM.name === 'Super admin' ? 'Hannah C.' : ADM.name, at: X.stamp() }); X.save(); };
   var reload = function (ms) { setTimeout(function () { location.reload(); }, ms || 500); };
   var bizN = function (k) { return D.BIZ[k] ? D.BIZ[k].name : k; };
-  var allR = function () { return X.all(); };
+  // connected demo (ST1): orders and bookings customers made through a creator's tracking link (live) come first, newest first
+  var allR = function () { var rs = X.all(), live = rs.filter(function (r) { return r.live; }).reverse(); return live.concat(rs.filter(function (r) { return !r.live; })); };
+  var liveCard = function () {
+    var lv = allR().filter(function (r) { return r.live; }).slice(0, 5);
+    if (!lv.length) return '';
+    return '<section class="card mt-16 sx-live"><div class="card-head"><h2><i class="ph-duotone ph-lightning"></i>Just in from the demo</h2><a class="link" href="' + L('sales-orders') + '">All orders &amp; bookings</a></div><ul class="list">' + lv.map(function (r) { var c = D.CREATORS[r.creator]; return '<li class="li"><div class="li-ic"><i class="ph-duotone ph-' + (r.kind === 'order' ? 'package' : r.kind === 'ticket' ? 'ticket' : r.kind === 'enquiry' ? 'chat-circle-text' : 'calendar-check') + '"></i></div><div class="li-main"><b>' + esc(r.id) + ' · ' + esc(r.item) + '</b><small>' + esc(bizN(r.biz)) + ' · ' + (c ? 'via ' + esc(c.name) + (r.camp ? ', "' + esc(r.camp) + '"' : '') : 'no creator') + ' · ' + esc(r.date) + '</small></div>' + X.stB(r) + '</li>'; }).join('') + '</ul></section>';
+  };
   var gross = function () { return allR().filter(X.isSale).reduce(function (a, r) { return a + r.paid - (r.refund || 0); }, 0); };
   var RULES0 = { fee: '5', card: '1.5', period: '14', accept: '24', window: '7', wd: '10' };
   var rules = function () { return Object.assign({}, RULES0, AD.rules); };
@@ -23,7 +29,7 @@
     var rs = allR(), sales = rs.filter(function (r) { return r.ts >= 20260219 && r.ts <= 20260320 && X.isSale(r); }), paid = sales.reduce(function (a, r) { return a + r.paid; }, 0), fees = sales.reduce(function (a, r) { return a + X.fee(r); }, 0);
     var open = rs.filter(function (r) { return r.st === 'awaiting' || r.st === 'request' || r.st === 'new'; }).length, refunds = rs.filter(function (r) { return /refund/.test(r.pay); }).length;
     var by = {}; sales.forEach(function (r) { by[r.biz] = (by[r.biz] || 0) + r.paid - (r.refund || 0); });
-    return head('ad-ops', { title: 'Sales <span class="pk">overview</span>', sub: 'All businesses on Social Tap, last 30 days. Clock: ' + esc(D.NOW) + '.' }) +
+    return head('ad-ops', { title: 'Sales <span class="pk">overview</span>', sub: 'All businesses on Social Tap, last 30 days. Clock: ' + esc(D.NOW) + '.' }) + liveCard() +
       '<div class="grid g-4 mt-16">' + stat('currency-gbp', 'green', 'Paid by buyers', money(paid), 'Last 30 days · before refunds · ' + sales.length + ' paid orders and bookings') + stat('percent', 'purple', 'Social Tap fees', money(fees), rules().fee + '% of paid sales after refunds') + stat('hourglass-medium', 'amber', 'Waiting on sellers', open, 'Orders, requests and enquiries') + stat('arrow-u-up-left', 'red', 'Refunds', refunds, 'Requested or done') + '</div>' +
       '<div class="grid g-main mt-16"><section class="card card-pad-0"><div class="card-head sx-pad"><h2><i class="ph-duotone ph-storefront"></i>By business</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Business</th><th>Net sales</th><th>Store</th></tr></thead><tbody>' +
       Object.keys(D.BIZ).map(function (k) { return '<tr><td>' + esc(bizN(k)) + '</td><td class="num">' + money(by[k] || 0) + '</td><td>' + (k === 'spring' && ST.demo.disc ? '<span class="badge b-red">Disconnected</span>' : '<span class="badge b-green">Healthy</span>') + '</td></tr>'; }).join('') + '</tbody></table></div></section>' +
@@ -37,7 +43,7 @@
     return head('ad-ops', { title: 'All orders <span class="pk">&amp; bookings</span>', sub: 'Every order, booking, ticket, enquiry and claim across all businesses.', actions: '<button type="button" class="btn btn-ghost" id="ao-ex"><i class="ph-bold ph-download-simple"></i>Export</button>' }) +
       '<div class="toolbar mt-16"><label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="ao-q" placeholder="Search ref, item, business or creator…" aria-label="Search orders"></label></div>' +
       '<section class="card card-pad-0 mt-12"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ref</th><th>Business</th><th>Item</th><th>Creator</th><th>Paid</th><th>Status</th><th>Payment</th><th>Commission</th></tr></thead><tbody data-paginate="10" data-noun="records" data-pg-search="#ao-q">' +
-      rs.map(function (r) { var c = D.CREATORS[r.creator]; return '<tr><td><code>' + esc(r.id) + '</code><small class="muted"> ' + esc(X.KIND[r.kind] || r.kind) + '</small></td><td>' + esc(bizN(r.biz)) + '</td><td>' + esc(r.item) + '</td><td>' + (c ? esc(c.name) : '<span class="muted">None</span>') + '</td><td class="num">' + money(r.paid) + '</td><td>' + X.stB(r) + '</td><td>' + X.payB(r) + '</td><td>' + X.outB(r) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
+      rs.map(function (r) { var c = D.CREATORS[r.creator]; return '<tr' + (r.live ? ' class="sx-live-row"' : '') + '><td><code>' + esc(r.id) + '</code><small class="muted"> ' + esc(X.KIND[r.kind] || r.kind) + '</small>' + (r.live ? ' <span class="badge b-pink no-dot">New</span>' : '') + '</td><td>' + esc(bizN(r.biz)) + '</td><td>' + esc(r.item) + '</td><td>' + (c ? esc(c.name) + (r.camp ? '<small class="muted"> · ' + esc(r.camp) + '</small>' : '') : '<span class="muted">None</span>') + '</td><td class="num">' + money(r.paid) + '</td><td>' + X.stB(r) + '</td><td>' + X.payB(r) + '</td><td>' + X.outB(r) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
   };
   X.AFTER['sales-orders'] = function () {
     var b = $('#ao-ex'); if (b) b.addEventListener('click', function () { X.exportDialog({ report: 'all orders', name: 'admin-orders', filters: 'All businesses', rows: function () { return [['Ref', 'Business', 'Item', 'Creator', 'Paid', 'Status']].concat(allR().map(function (r) { return [r.id, bizN(r.biz), r.item, (D.CREATORS[r.creator] || {}).name || '', r.paid.toFixed(2), (X.STL[r.st] || [r.st])[0]]; })); } }); });

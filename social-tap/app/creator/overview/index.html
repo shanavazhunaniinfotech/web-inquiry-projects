@@ -52,7 +52,13 @@
       .co-plat .delta { display: none; }
       .co-hero > .av { display: none; }
     }
-  </style>
+      .co-inv { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; border-color: var(--pink-100); background: var(--pink-50); }
+    .co-inv[hidden] { display: none; }
+    .co-inv > i { font-size: 30px; color: var(--pink); flex: none; }
+    .co-inv > div { flex: 1 1 260px; min-width: 0; }
+    .co-inv b { display: block; font-size: 16px; }
+    .co-inv span { font-size: 14px; color: var(--muted); }
+</style>
 </head>
 <body data-role="creator" data-page="overview">
 <main class="content">
@@ -75,6 +81,8 @@
       <a class="btn btn-primary" href="../opportunities/"><i class="ph-bold ph-megaphone-simple"></i>Find opportunities</a>
     </div>
   </div>
+
+  <section class="card co-inv" id="co-invites" hidden></section>
 
   <section class="ai">
     <div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div>
@@ -191,6 +199,7 @@
 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/st-link.js"></script>
 <script src="../../assets/app.js"></script>
 <script>
   document.querySelectorAll('#co-todo input').forEach(function (c) {
@@ -199,6 +208,22 @@
       if (c.checked && window.stToast) stToast('Task done. Nice work!');
     });
   });
+</script>
+<script>
+  // ST1 connected demo: campaign invites waiting for the creator you're viewing as (app/assets/st-link.js)
+  (function () {
+    var K = window.stLink, box = document.getElementById('co-invites'); if (!K || !box) return;
+    var id = 'sarah'; try { id = (JSON.parse(localStorage.getItem('st-sx')) || {}).crAs || 'sarah'; } catch (e) { /* */ }
+    if (!K.CREATORS[id]) id = 'sarah';
+    var h1 = document.querySelector('.co-hero h1 .pk'); if (h1) h1.textContent = K.CREATORS[id];
+    var mine = K.camps().map(function (c) { return (c.people || []).filter(function (p) { return p.id === id; })[0] ? Object.assign(c, { st: c.people.filter(function (p) { return p.id === id; })[0].st }) : null; }).filter(Boolean);
+    var inv = mine.filter(function (c) { return c.st === 'invited'; }), acc = mine.filter(function (c) { return c.st === 'accepted'; });
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    box.innerHTML = inv.length
+      ? '<i class="ph-duotone ph-envelope-simple-open"></i><div><b>' + inv.length + ' campaign invite' + (inv.length > 1 ? 's' : '') + ' waiting</b><span>' + esc(inv.slice(0, 2).map(function (c) { return K.BIZ[c.biz] + ': "' + c.title + '"'; }).join(', ')) + (inv.length > 2 ? ' and more' : '') + '. Accept to get your tracking link.</span></div><a class="btn btn-primary" href="../opportunities/?camp=' + encodeURIComponent(inv[0].id) + '">See invites <i class="ph-bold ph-arrow-right"></i></a>'
+      : '<i class="ph-duotone ph-link"></i><div><b>No invites waiting</b><span>You have ' + acc.length + ' campaign link' + (acc.length === 1 ? '' : 's') + ' to share.</span></div><a class="btn btn-ghost" href="../opportunities/#camp-invites">Campaign invites</a><a class="btn btn-ghost" href="../sales-sharing/#camp-links">My campaign links</a>';
+    box.hidden = false;
+  })();
 </script>
 </body>
 </html>

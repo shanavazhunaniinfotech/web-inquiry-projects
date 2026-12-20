@@ -25,6 +25,32 @@
   if (!C || !sp.has('sales')) C = C && C.step && /#sx-\d/.test(S.hash) ? C : blank();
   function save() { C.saved = D.NOW.replace(/^\w+ /, ''); try { localStorage.setItem(KEY, JSON.stringify(C)); } catch (e) { /* private mode */ } var s = $('#sxc-saved'); if (s) s.innerHTML = '<i class="ph-bold ph-cloud-check"></i>Saved ' + esc(C.saved.replace(/^.*, /, '')); }
   var G = function () { return GOALS[C.goal] || null; };
+  // ------------------------------------------------------------------ ST2 · "Link to a page": which page the campaign sends customers to
+  var K = window.stLink, LINK = 'st-cw-link';
+  var KIND2GOAL = { order: 'buy', appointment: 'book', reservation: 'book', ticket: 'register', claim: 'claim', enquiry: 'enquire' };
+  function linked() { return K && C.page ? K.page(C.page) : null; }
+  function setGoal(k) { if (C.goal !== k) { C.items = []; C.biz = GOALS[k][5]; C.qs = k === 'enquire' ? ['people', 'postcode'] : ['phone']; C.payMode = ''; if (k === 'signup') C.model = 'lead'; } C.goal = k; }
+  function linkPage(p) {
+    C.page = p ? p.id : '';
+    try { localStorage.setItem(LINK, C.page); } catch (e) { /* private mode */ }
+    if (p) { var g = KIND2GOAL[p.kind]; if (g && C.goal !== 'content') setGoal(g); C.biz = p.biz;
+      // a page the brand made here is also the offer: add it to the catalogue list and tick it
+      if (p.mine && p.price != null) { C.added = (C.added || []).filter(function (x) { return x.id !== p.id; }); C.added.push({ id: p.id, biz: p.biz, type: p.cat || 'product', name: p.name, price: p.price, stock: 'New', st: 'Live', src: 'Social Tap', img: p.img, isNew: true }); if (C.items.indexOf(p.id) < 0) C.items.push(p.id); } }
+  }
+  if (K && sp.get('linked') && K.page(sp.get('linked'))) { linkPage(K.page(sp.get('linked'))); }
+  function linkBlock() {
+    var p = linked();
+    return '<section class="card sxc-link" aria-labelledby="sxc-link-h"><div class="card-head"><h2 id="sxc-link-h"><i class="ph-duotone ph-link"></i>Link to a page</h2>' + (p ? '<span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Linked</span>' : '<span class="badge no-dot">Recommended</span>') + '</div>' +
+      '<p class="small muted">The product, shop or booking page people land on when they tap a creator\'s link. You can change it later in Campaign connections.</p>' +
+      (p ? '<div class="cx-page"><img class="cx-thumb" src="' + X.IMG + esc(p.img) + '" alt=""><div class="cx-pm"><b>' + esc(p.name) + '</b><small>' + esc(p.type) + ' · ' + esc(D.BIZ[p.biz].name) + '</small></div><div class="cx-acts"><a class="btn btn-sm btn-ghost" href="' + esc(K.url(p.path)) + '" target="_blank" rel="noopener"><i class="ph-bold ph-arrow-square-out"></i>Open page</a><button type="button" class="btn btn-sm btn-ghost" id="sxc-link-pick"><i class="ph-bold ph-swap"></i>Change</button><button type="button" class="btn btn-sm btn-ghost" id="sxc-link-rm"><i class="ph-bold ph-x"></i>Remove</button></div></div>'
+        : '<div class="row wrap mt-8" style="gap:8px"><button type="button" class="btn btn-sm btn-dark" id="sxc-link-pick"><i class="ph-bold ph-list-magnifying-glass"></i>Choose one of my pages</button><button type="button" class="btn btn-sm btn-ghost" id="sxc-link-new"><i class="ph-bold ph-plus"></i>Create a new page</button></div>') + '</section>';
+  }
+  function wireLink() {
+    var pick = $('#sxc-link-pick'), nw = $('#sxc-link-new'), rm = $('#sxc-link-rm');
+    if (pick) pick.addEventListener('click', function () { window.stPagePicker({ biz: C.biz || X.biz(), current: C.page, returnTo: 'campaign-new', beforeCreate: save, onPick: function (p) { linkPage(p); save(); go(1, false); X.toast('Linked to ' + p.name + (KIND2GOAL[p.kind] ? '. Goal set to ' + GOALS[KIND2GOAL[p.kind]][1] + '.' : '')); } }); });
+    if (nw) nw.addEventListener('click', function () { window.stPageCreate({ biz: C.biz || (X.biz() !== 'all' ? X.biz() : ''), returnTo: 'campaign-new', before: save }); });
+    if (rm) rm.addEventListener('click', function () { linkPage(null); save(); go(1, false); X.toast('Page removed. You can link one later in Campaign connections.'); });
+  }
   function cat() { return D.CATALOGUE.concat(C.added || []); }
   var items = function () { return cat().filter(function (c) { return C.items.indexOf(c.id) > -1; }); };
   function ovr(isDef) { return isDef ? '' : ' <span class="badge b-purple no-dot">Changed for this campaign</span>'; }
@@ -80,7 +106,7 @@
   // ------------------------------------------------------------------ steps
   var R = {};
   R[1] = function () {
-    return sh('What should <span class="pk">customers do?</span>', 'Pick one. We\'ll only ask what that goal needs.') +
+    return (K && window.stPagePicker ? linkBlock() : '') + sh('What should <span class="pk">customers do?</span>', 'Pick one. We\'ll only ask what that goal needs.') +
       '<div class="sxc-goals" role="radiogroup" aria-label="What should customers do?">' + Object.keys(GOALS).map(function (k) { var g = GOALS[k]; return '<button type="button" class="sxc-goal' + (C.goal === k ? ' is-on' : '') + '" role="radio" aria-checked="' + (C.goal === k) + '" data-goal="' + k + '"><i class="ph-duotone ph-' + g[0] + '"></i><b>' + g[1] + '</b><small>' + g[2] + '</small></button>'; }).join('') +
       '<button type="button" class="sxc-goal sxc-goal--content" data-goal="content"><i class="ph-duotone ph-camera"></i><b>Just create content</b><small>Creators make videos and posts. No customer payment. Opens the content campaign steps.</small></button></div>' +
       '<span class="field-err" id="sxc-goal-err" hidden></span>' +
@@ -124,7 +150,9 @@
   };
   R[5] = function () {
     var g = G();
+    var lp = linked();
     return sh('Where to <span class="pk">send people</span>', 'Each placement gets its own reference, so you can see which post worked.') +
+      (lp ? '<div class="sx-banner sx-banner--info mb-12"><i class="ph-duotone ph-link"></i><div><b>Creators\' tracking links open ' + esc(lp.name) + '.</b> ' + esc(lp.type) + ' · ' + esc(D.BIZ[lp.biz].name) + '</div><a class="btn btn-sm btn-ghost" href="#sx-1">Change page</a></div>' : '<div class="sx-banner sx-banner--warn mb-12"><i class="ph-duotone ph-link-break"></i><div><b>No page linked yet.</b> Tracking links show a holding message until you link one.</div><a class="btn btn-sm btn-ghost" href="#sx-1">Link a page</a></div>') +
       '<fieldset class="field"><legend class="sxc-legend">Send customers to</legend><div class="sxc-opts">' + opt('send', 'page', C.send, 'A landing page for this campaign', 'The creator\'s video, your offer and the ' + g[3].toLowerCase() + ' button') + opt('send', 'business', C.send, 'Your business page', 'Everything you sell, in one place') + opt('send', 'external', C.send, 'Your own website', 'Send people to a page on your site. Tracking needs the store connected or orders imported.') + opt('send', 'code', C.send, 'Code only, no page', 'Customers type the code at your checkout or till. Page design is skipped.') + '</div></fieldset>' +
       '<div id="sxc-pagebox">' + (C.send === 'external' ? '<div class="field"><label for="sxc-url">Web address</label><input class="input" id="sxc-url" type="url" value="' + esc(C.url) + '" placeholder="https://www.yourshop.co.uk/spring"><span class="field-err" hidden></span></div>' : C.send === 'code' ? '<p class="note"><i class="ph-duotone ph-skip-forward"></i>Page design skipped. Results come from code uses only.</p>' : '<p class="small"><a class="link" href="../sales-landing/?p=maya-spring">Design the page</a> <span class="muted">opens the page editor; this draft is saved.</span></p>') + '</div>' +
       '<div class="grid g-2 mt-16"><div class="field"><label for="sxc-code">Creator code</label><input class="input" id="sxc-code" value="' + esc(C.code) + '" autocomplete="off" spellcheck="false"><span class="hint">Letters and numbers, 4–15. Spaces and case are ignored at checkout.</span><span class="field-err" hidden></span></div>' +
@@ -140,6 +168,7 @@
     if (!Array.isArray(st)) st = ['Draft', ''];
     return sh('Review <span class="pk">&amp; publish</span>', 'Check it reads right, test it, then ask the creator to approve.') +
       '<div class="grid g-main"><div class="stack"><section class="card"><div class="card-head"><h3><i class="ph-duotone ph-clipboard-text"></i>' + esc(C.title || 'Your campaign') + '</h3><span class="badge ' + st[1] + '">' + st[0] + '</span></div><dl class="sx-kv">' +
+      row('Linked page', linked() ? '<a class="link" href="' + esc(K.url(linked().path)) + '" target="_blank" rel="noopener">' + esc(linked().name) + '</a> · ' + esc(linked().type) : '<span class="muted">Not linked to a page yet</span>', 1) +
       row('Customers', esc(g[1]) + ' · ' + esc(g[2]), 1) + row('Offer', it.map(function (c) { return esc(c.name); }).join(', ') + (C.goal === 'enquire' ? '' : ' · ' + (C.disc ? C.disc + '% off with the code' : 'no discount')) + (C.goal === 'buy' ? ' · ' + (C.deliver === 'delivery' ? 'delivery' : 'collection') : ''), 2) +
       row('Rules', (PAYM.filter(function (m) { return m[0] === payMode(); })[0][1]) + (C.goal === 'claim' || C.goal === 'enquire' || C.goal === 'signup' ? '' : ' · accept within ' + esc(C.accept)) + (paysNow() ? ' · payout ' + C.term + ' days after ' + (C.goal === 'buy' ? C.deliver : C.goal === 'register' ? 'the event' : 'the visit') : ''), 3) +
       row('Rewards', esc(cr.name) + ' · ' + ({ sale: C.comm + '% commission per sale', post: money(C.postFee) + ' per post', lead: money(C.lead) + ' per qualified lead', booking: C.comm + '% per attended booking', hybrid: money(C.postFee) + ' per post + ' + C.comm + '% commission' })[model()] + ' · ' + esc(C.win) + ' link window' + (C.invited.length ? ' · +' + C.invited.length + ' invited' : ''), 4) +
@@ -155,13 +184,22 @@
     var cr = D.CREATORS[C.creator];
     if (changed() && C.status !== 'draft') return '<p class="small">You changed the campaign after ' + esc(cr.name) + ' approved it, so it needs approving again.</p><button type="button" class="btn btn-primary mt-12" id="sxc-ask">Request approval again</button>';
     if (C.status === 'draft') return '<p class="small">' + esc(cr.name) + ' approves the terms, page and code before anything goes live.</p><button type="button" class="btn btn-primary mt-12" id="sxc-ask">Request approval</button>';
-    if (C.status === 'awaiting') return '<p class="small">Sent to ' + esc(cr.name) + ' on ' + esc(C.asked || '') + '.</p><p class="mt-8">' + X.mailLink('approval', { id: C.id, title: C.title }) + '</p><button type="button" class="btn btn-ghost btn-sm mt-12" id="sxc-approve">Demo: creator approves</button>';
+    if (C.status === 'awaiting') return '<p class="small">Sent to ' + esc(cr.name) + ' on ' + esc(C.asked || '') + '. It\'s waiting in their <b>Campaign invites</b> (Creator › Opportunities) with <b>Approve &amp; accept</b>. One click approves it and gives them their tracking link.</p><p class="mt-8"><a class="btn btn-primary btn-sm" href="../../creator/opportunities/index.html?camp=' + encodeURIComponent(C.id) + '&as=' + encodeURIComponent(C.creator || 'maya') + '"><i class="ph-bold ph-user"></i>Open as ' + esc(cr.name) + ' to approve</a></p><p class="mt-8">' + X.mailLink('approval', { id: C.id, title: C.title }) + '</p>';
     if (C.status === 'approved') return '<p class="small">' + esc(cr.name) + ' approved it. Publish now or pick a start date.</p><div class="field mt-12"><label for="sxc-when">Start</label><select class="select" id="sxc-when"><option value="now">Now</option><option>Mon 23 Mar 2026, 9:00am</option><option>Fri 27 Mar 2026, 9:00am</option></select></div><button type="button" class="btn btn-primary mt-12" id="sxc-pub">Publish</button>';
-    return '<div class="sx-banner sx-banner--ok"><i class="ph-duotone ph-check-circle"></i><div><b>' + (C.status === 'live' ? 'Live now.' : 'Scheduled for ' + esc(C.when) + '.') + '</b> The sharing pack is ready for ' + esc(cr.name) + '.</div></div><div class="row mt-12"><a class="btn btn-primary" href="../sales-sharing/?p=maya-spring">Open the sharing pack</a><a class="btn btn-ghost" href="../sales/">Sales home</a></div>';
+    return '<div class="sx-banner sx-banner--ok"><i class="ph-duotone ph-check-circle"></i><div><b>' + (C.status === 'live' ? 'Live now.' : 'Scheduled for ' + esc(C.when) + '.') + '</b> The sharing pack is ready for ' + esc(cr.name) + '.</div></div><div class="row mt-12"><a class="btn btn-primary" href="../sales-connections/?camp=' + encodeURIComponent(C.id) + '">See it in Campaign connections</a><a class="btn btn-ghost" href="../campaigns/">My campaigns</a><a class="btn btn-ghost" href="../sales-sharing/?p=maya-spring">Sharing pack</a></div>';
   }
 
   // ------------------------------------------------------------------ navigation
+  // shared demo payload; the creator's approval comes back through st-link (Campaign invites -> Approve & accept)
+  function kpay(status) { var md = model(), it0 = items()[0]; return { id: C.id, title: C.title || 'New campaign', biz: C.biz || 'grind', goal: C.goal, comm: md === 'lead' ? +C.lead : md === 'post' ? 0 : +C.comm, flat: md === 'lead', win: C.win, page: C.page || '', creators: [C.creator || 'maya'].concat(C.invited.filter(function (k) { return k !== C.creator; })), img: (it0 && it0.img) || 'post12.jpg', status: status }; }
+  function syncApproval() {
+    if (!K || !C || C.status !== 'awaiting') return;
+    var c = K.camp(C.id), p = c && c.people.filter(function (x) { return x.id === (C.creator || 'maya'); })[0];
+    if (p && p.st === 'accepted') { C.status = 'approved'; save(); }
+    else if (p && p.st === 'declined') { C.status = 'draft'; save(); X.toast(D.CREATORS[C.creator].name + ' turned it down. Change the terms and ask again.'); }
+  }
   function go(n, focus) {
+    syncApproval();
     n = Math.max(1, Math.min(6, n | 0)); if (n > 1 && !C.goal) n = 1;
     C.step = n; if (C.goal) save(); mode(true); stepsNav();
     $('#sxc-pane').innerHTML = R[n]();
@@ -170,6 +208,7 @@
     wire(n);
   }
   function toContent() {
+    try { localStorage.setItem(LINK, C.page || ''); } catch (e) { /* private mode */ }
     mode(false);
     history.replaceState(null, '', location.pathname + '#step-0');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -198,10 +237,11 @@
     if (n === 1) {
       $$('[data-goal]').forEach(function (b) { b.addEventListener('click', function () {
         var k = b.dataset.goal; if (k === 'content') { toContent(); return; }
-        if (C.goal !== k) { C.items = []; C.biz = GOALS[k][5]; C.qs = k === 'enquire' ? ['people', 'postcode'] : ['phone']; C.payMode = ''; if (k === 'signup') C.model = 'lead'; }
-        C.goal = k; save(); go(1, false); $('[data-goal="' + k + '"]').focus();
+        var keepBiz = linked() ? C.biz : '';
+        setGoal(k); if (keepBiz) C.biz = keepBiz; save(); go(1, false); $('[data-goal="' + k + '"]').focus();
       }); });
       $('#sxc-prev').addEventListener('click', prevDialog);
+      wireLink();
     }
     if (n === 2) {
       $('#sxc-title').addEventListener('input', function (e) { C.title = e.target.value; save(); });
@@ -215,7 +255,7 @@
       var refreshSetup = function () { $('#sxc-setupbox').innerHTML = setupPanel(); bindSetup(); var dv = $('#sxc-deliv'); if (dv) dv.hidden = onlyDigital(); var pt = $('#sxc-post'); if (pt) pt.textContent = postTxt(); };
       bindSetup();
       $$('.sxc-item input').forEach(function (i) { i.addEventListener('change', function () { setTimeout(refreshSetup, 0); }); });
-      $('#sxc-biz').addEventListener('change', function (e) { C.biz = e.target.value; C.items = []; save(); go(2, false); });
+      $('#sxc-biz').addEventListener('change', function (e) { C.biz = e.target.value; C.items = []; var lp = linked(); if (lp && lp.biz !== C.biz) { linkPage(null); X.toast(lp.name + ' belongs to ' + D.BIZ[lp.biz].name + ', so it was unlinked. Pick a page on step 1.'); } save(); go(2, false); });
       $('#sxc-q').addEventListener('input', function (e) { var q = e.target.value.trim().toLowerCase(); $$('.sxc-item').forEach(function (l) { l.hidden = q && l.textContent.toLowerCase().indexOf(q) < 0; }); });
       $('#sxc-add').addEventListener('click', addDialog);
       $$('input[name="deliver"]').forEach(function (r) { r.addEventListener('change', function () {
@@ -249,13 +289,15 @@
     if (n === 6) {
       $('#sxc-preview').addEventListener('click', preview);
       $('#sxc-run').addEventListener('click', runTest);
-      var a = $('#sxc-ask'); if (a) a.addEventListener('click', function () { C.status = 'awaiting'; C.asked = D.NOW.replace(/^\w+ /, ''); C.snap = snapOf(); save(); X.toast('Approval requested from ' + D.CREATORS[C.creator].name); go(6, false); });
-      var ap = $('#sxc-approve'); if (ap) ap.addEventListener('click', function () { C.status = 'approved'; C.snap = snapOf(); save(); go(6, false); });
+      var a = $('#sxc-ask'); if (a) a.addEventListener('click', function () { C.status = 'awaiting'; C.asked = D.NOW.replace(/^\w+ /, ''); C.snap = snapOf(); save(); if (K) { var pl = kpay('approval'); pl.creators = [C.creator || 'maya']; pl.approve = pl.creators; K.publish(pl); } X.toast('Approval requested from ' + D.CREATORS[C.creator].name + '. It\'s waiting in their Campaign invites.'); go(6, false); });
+      var ap = $('#sxc-approve'); if (ap) ap.addEventListener('click', function () { if (K && K.camp(C.id)) K.join(C.id, C.creator || 'maya', 'accepted'); C.status = 'approved'; C.snap = snapOf(); save(); go(6, false); });
       var pb = $('#sxc-pub'); if (pb) pb.addEventListener('click', function () {
         var chg = C.snap && JSON.stringify(snapOf()) !== JSON.stringify(C.snap);
         if (chg) { C.status = 'draft'; save(); X.toast('Changes since approval: ask the creator again'); go(6, false); return; }
         var w = $('#sxc-when').value; C.status = w === 'now' ? 'live' : 'scheduled'; C.when = w; save();
-        X.log('campaign', '"' + (C.title || 'Campaign') + '" ' + (w === 'now' ? 'published' : 'scheduled for ' + w) + '. Code ' + C.code + '.', ''); go(6, false);
+        X.log('campaign', '"' + (C.title || 'Campaign') + '" ' + (w === 'now' ? 'published' : 'scheduled for ' + w) + '. Code ' + C.code + '.', '');
+        if (K) K.publish(kpay(w === 'now' ? 'live' : 'scheduled'));
+        go(6, false);
       });
     }
   }

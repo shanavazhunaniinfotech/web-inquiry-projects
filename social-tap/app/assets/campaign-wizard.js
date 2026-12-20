@@ -470,9 +470,22 @@
     btn.disabled = !R.vis || (!draft && !allOk);
     if (R.vis === 'save' || !R.vis) btn.removeAttribute('data-done'); else btn.setAttribute('data-done', '../campaigns/');
   }
+  // ST2: the page this campaign sends people to (picked at the top of Create a campaign, or changed here)
+  var K = window.stLink;
+  function linkId() { if (R.page !== undefined) return R.page; var v = ''; try { v = localStorage.getItem('st-cw-link') || ''; } catch (e) { v = ''; } return v; }
+  function linkRow() {
+    if (!K) return '';
+    var p = linkId() ? K.page(linkId()) : null;
+    return '<div class="cn-kv"><span>Linked page</span><b>' + (p ? '<a class="link" href="' + esc(K.url(p.path)) + '" target="_blank" rel="noopener">' + esc(p.name) + '</a> · ' + esc(p.type) : '<span class="muted">Not linked to a page yet</span>') + ' <button type="button" class="link" data-cw-link>' + (p ? 'Change' : 'Link a page') + '</button></b></div>';
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-cw-link]') || !window.stPagePicker) return;
+    window.stPagePicker({ biz: 'grind', current: linkId(), returnTo: 'campaign-new', beforeCreate: function () { save(true); }, onPick: function (p) { R.page = p.id; try { localStorage.setItem('st-cw-link', p.id); } catch (er) { /* private mode */ } save(true); summary(); toast('Linked to ' + p.name); } });
+  });
   function summary() {
     var st = function (k) { return (R.strategy[k] && R.strategy[k].v) || '—'; };
     $('#cw-summary').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-clipboard-text"></i>' + esc(R.title || 'Your campaign') + '</h3><a class="link" href="#step-7" data-jump="7">Edit brief</a></div>'
+      + linkRow()
       + '<div class="cn-kv"><span>Goals</span><b>' + esc(R.goals.join(', ') || '—') + '</b></div>'
       + '<div class="cn-kv"><span>Objective</span><b>' + esc(st('objective')) + '</b></div>'
       + '<div class="cn-kv"><span>Where</span><b>' + esc(st('geo')) + '</b></div>'
@@ -672,7 +685,9 @@
         deliv: bv('deliv'), posting: bv('posting'), restrict: bv('restrict'), dates: bv('dates'), usage: [bv('rights'), bv('rightsDur')].filter(Boolean).join(' · '), channels: bv('channels') });
       try { localStorage.setItem('st-broadcast', JSON.stringify(list.slice(0, 5))); } catch (er) { /* private mode */ }
     }
+    R.page = linkId();
     save(true);
+    if (K) K.publish({ id: R.id, title: R.title || (R.brief.title && R.brief.title.v) || 'New campaign', biz: 'grind', goal: 'content', comm: 10, page: R.page || '', creators: (R.invited || []).filter(function (k) { return K.CREATORS[k]; }).concat((R.invited || []).some(function (k) { return K.CREATORS[k]; }) ? [] : ['maya']), img: 'post12.jpg', status: R.status });
     location.href = '../campaign/?c=' + encodeURIComponent(R.id) + '&new=' + v;
   });
 

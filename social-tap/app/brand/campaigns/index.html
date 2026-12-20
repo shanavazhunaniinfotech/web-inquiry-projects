@@ -55,6 +55,9 @@
       .cp-stats .num { font-size: 19px; }
       .cp-stats { gap: 10px 0; padding-top: 12px; border-top: 1px solid var(--line); }
     }
+    .cp-link { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .cp-link a { color: var(--ink); font-weight: 600; }
+    .cp-link a:hover, .cp-link.is-none a, .cp-link .cp-link-ch { color: var(--pink); }
   </style>
 </head>
 <body data-role="brand" data-page="campaigns">
@@ -373,6 +376,27 @@
 <script src="../../assets/dispute-lists.js"></script>
 <script src="../../assets/campaign-check.js"></script>
 <script src="../../assets/campaign-store.js"></script>
+<script src="../../assets/st-link.js"></script>
+<script>
+// Sales campaigns published in Create a campaign (shared demo state, st-link.js) join this list too (ST2/ST3)
+(function () {
+  const K = window.stLink, S = window.stCamp, list = document.querySelector('.cp-list'); if (!K || !list) return;
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const GOAL = { buy: 'Buy', book: 'Book', register: 'Register', claim: 'Claim', enquire: 'Enquire', signup: 'Sign up', content: 'Content' };
+  const bump = (sel, by) => { const n = document.querySelector(sel); if (n) n.textContent = (parseInt(n.textContent, 10) || 0) + by; };
+  K.camps().filter(c => !c.seed && !S.get(c.id) && !S.seeds[c.id]).reverse().forEach(c => {
+    const a = document.createElement('article'), live = c.status !== 'scheduled';
+    a.className = 'card cp-row cp-sales'; a.dataset.cat = 'live'; a.dataset.camp = c.id;
+    const acc = c.people.filter(x => x.st === 'accepted').length;
+    a.innerHTML = `<a class="thumb" href="#"><img src="../../../img/${esc(c.img || 'post12.jpg')}" alt=""></a>
+      <div class="cp-title"><h3><a href="#">${esc(c.title)}</a></h3><p>Sales campaign for ${esc(K.BIZ[c.biz] || '')} · customers ${esc((GOAL[c.goal] || 'buy').toLowerCase())}.</p>
+      <div class="meta"><span class="badge ${live ? 'b-green' : 'b-blue'}">${live ? 'Live' : 'Scheduled'}</span><span><i class="ph-bold ph-calendar-blank"></i>Published ${esc(c.at || '20 Mar 2026')}</span></div></div>
+      <div class="cp-stats"><div><small>Creators</small><span class="num">${c.people.length}</span></div><div><small>Accepted</small><span class="num">${acc}</span></div><div><small>Link clicks</small><span class="num">${K.clicks(c.id)}</span></div><div><small>Commission</small><span class="num">${c.flat ? '£' + c.comm : (c.comm || 0) + '%'}</span></div></div>
+      <div class="cp-acts"></div>`;
+    list.prepend(a); bump('[data-tab="all"] .n', 1); bump('[data-tab="live"] .n', 1);
+  });
+})();
+</script>
 <script>
 // Each campaign opens its own dashboard (screen 09); completed ones also show results (screen 10); drafts resume the wizard.
 // Campaigns made in the new Create Campaign flow are added to the top of this list.
@@ -420,6 +444,16 @@
   });
   const edit = document.querySelector('#m-more a.li');
   if (edit) edit.addEventListener('click', () => { if (moreRow) edit.href = `../campaign-new/?c=${encodeURIComponent(moreRow.id)}${moreRow.draft ? '' : '#step-7'}`; });
+  // ST2/ST3: each campaign shows the page its creators' links open, or a way to connect one
+  if (window.stLink) document.querySelectorAll('.cp-row').forEach(row => {
+    if (row.classList.contains('cp-direct') || row.dataset.cat === 'completed') return;
+    const K = window.stLink, name = row.querySelector('h3').textContent.trim(), id = row.dataset.camp || S.slug(name), c = K.camp(id), p = c && c.page ? K.page(c.page) : null;
+    const conn = `../sales-connections/?camp=${encodeURIComponent(id)}${c ? '' : '&t=' + encodeURIComponent(name)}`;
+    const d = document.createElement('div'); d.className = 'cp-link' + (p ? '' : ' is-none');
+    d.innerHTML = p ? `<i class="ph-bold ph-link"></i>Linked page: <a href="${esc(K.url(p.path))}" target="_blank" rel="noopener">${esc(p.name)}</a><span>· ${esc(p.type)}</span><a href="${conn}" class="cp-link-ch">Change</a>`
+      : `<i class="ph-bold ph-link-break"></i>Not linked to a page · <a href="${conn}">Connect</a>`;
+    row.querySelector('.cp-title').appendChild(d);
+  });
   const saved = new URLSearchParams(location.search).get('saved');
   if (saved && window.stToast) setTimeout(() => window.stToast('Saved. Continue setup from this list any time.'), 300);
 })();

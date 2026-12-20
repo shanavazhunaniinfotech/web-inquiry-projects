@@ -49,11 +49,13 @@
   function editor(key) {
     var c = ED[key], i = D.CATALOGUE.filter(function (x) { return x.id === (X.Q.get('id') || c.id); })[0] || D.CATALOGUE.filter(function (x) { return x.id === c.id; })[0];
     var isNew = X.Q.get('new') === '1';
-    if (isNew) i = Object.assign({}, i, { name: '', price: 0, st: 'Draft' });
+    if (isNew) i = Object.assign({}, i, { name: '', price: 0, st: 'Draft' }, D.BIZ[X.Q.get('biz')] ? { biz: X.Q.get('biz') } : {});
+    var ret = X.Q.get('return'), back = ret === 'sales-connections' ? L('sales-connections', X.Q.get('camp') ? '?camp=' + encodeURIComponent(X.Q.get('camp')) : '') : L('campaign-new', '?sales=1#sx-1');
     if (i.type !== c.type && TYPE[i.type]) c = Object.assign({}, c, { h: TYPE[i.type][0] });
     var desc = (X.ST.ai || {})[key];
     return X.head({ sec: 'catalogue', crumbs: '<a href="' + L('sales-catalogue') + '"><i class="ph-bold ph-arrow-left"></i>Catalogue</a><span>/</span><span>' + esc(i.name || 'New ' + c.h.toLowerCase()) + '</span>', title: (isNew ? 'New ' : 'Edit ') + '<span class="pk">' + esc(c.h.toLowerCase()) + '</span>', sub: esc(D.BIZ[i.biz].name) + ' · <span class="badge ' + stc(i.st) + '">' + esc(i.st) + '</span> · Used by ' + (i.st === 'Live' ? '2 campaigns' : 'no campaigns yet'), noBiz: true,
       actions: '<button type="button" class="btn btn-ghost" data-ed-save="draft">Save draft</button><button type="button" class="btn btn-primary" data-ed-save="publish"><i class="ph-bold ph-check"></i>' + (i.st === 'Live' ? 'Save changes' : 'Publish') + '</button>' }) +
+      (ret && window.stLink ? '<div class="sx-banner sx-banner--info"><i class="ph-duotone ph-link"></i><div><b>You\'re building a page for ' + (ret === 'sales-connections' ? 'a campaign' : 'your new campaign') + '.</b> Publish it and we\'ll link it and take you back.</div><a class="btn btn-sm btn-ghost" href="' + back + '">Back without a page</a></div>' : '') +
       '<div class="grid g-side mt-16"><form class="card sx-form" id="sx-ed" novalidate>' + c.fields(i) +
       '<h3 class="sx-h3">Description</h3><div class="field"><label for="e-desc">What customers read</label><textarea class="textarea" id="e-desc" rows="4">' + esc(desc && desc.ok ? desc.v : 'A ' + (i.name || 'new item').toLowerCase() + ' from ' + D.BIZ[i.biz].name + '.') + '</textarea></div>' +
       '<div class="sx-ai" id="sx-ai">' + (desc && !desc.ok ? aiBox(desc.v) : '<button type="button" class="btn btn-sm btn-soft" id="sx-ai-go"><i class="ph-bold ph-sparkle"></i>Draft with AI</button><small class="muted">AI drafts are never published until you approve them.</small>') + '</div>' +
@@ -74,6 +76,18 @@
           [nm, pr].forEach(function (el) { if (!el) return; var er = el.parentNode.querySelector('.field-err'), ok = el === nm ? el.value.trim().length > 1 : !isNaN(parseFloat(el.value)) && parseFloat(el.value) >= 0; er.hidden = ok; er.textContent = ok ? '' : (el === nm ? 'Add a name customers will recognise.' : 'Enter a price in pounds, e.g. 65.00'); el.setAttribute('aria-invalid', String(!ok)); if (!ok) bad.push(el); });
           if (bad.length) { $('#sx-ed-err').textContent = 'Check the highlighted field' + (bad.length > 1 ? 's' : '') + '.'; bad[0].focus(); return; }
           $('#sx-ed-err').textContent = '';
+          var ret = X.Q.get('return'), K = window.stLink;
+          if (ret && K && s.dataset.edSave === 'publish') {
+            var biz = D.BIZ[X.Q.get('biz')] ? X.Q.get('biz') : (D.CATALOGUE.filter(function (x) { return x.id === (X.Q.get('id') || ED[k].id); })[0] || {}).biz;
+            var pim = $('.sx-prev img'), pg = K.addPage({ name: nm.value.trim(), biz: biz, cat: X.Q.get('cat') || ED[k].type, price: pr ? parseFloat(pr.value) : null, desc: ($('#e-desc') || {}).value || '', img: pim ? pim.getAttribute('src').split('/').pop() : '' });
+            X.log('page', pg.name + ' published (' + pg.type + ').', '');
+            var camp = X.Q.get('camp');
+            if (ret === 'sales-connections' && camp) { if (K.camp(camp)) K.connect(camp, pg.id); else K.publish({ id: camp, title: X.Q.get('t') || 'Campaign', biz: pg.biz, goal: 'content', page: pg.id, creators: [] }); }
+            try { localStorage.setItem('st-cw-link', pg.id); } catch (er) { /* private mode */ }
+            X.toast('Published. Linking ' + pg.name + '…');
+            setTimeout(function () { location.href = ret === 'sales-connections' ? L('sales-connections', camp ? '?camp=' + encodeURIComponent(camp) : '') : L('campaign-new', '?sales=1&linked=' + encodeURIComponent(pg.id) + '#sx-1'); }, 500);
+            return;
+          }
           X.toast(s.dataset.edSave === 'draft' ? 'Draft saved' : 'Saved. Live everywhere it\'s used.');
         }
         if (e.target.closest('#sx-ai-go')) { var v = 'Our ' + (nm.value || 'item').toLowerCase() + ', picked for spring. Made to last, easy to wear, and ready to go in 2 working days.'; X.ST.ai = X.ST.ai || {}; X.ST.ai[k] = { v: v, ok: false }; X.save(); $('#sx-ai').innerHTML = aiBox(v); $('#sx-ai-ok').focus(); }

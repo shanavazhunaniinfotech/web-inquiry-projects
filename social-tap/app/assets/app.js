@@ -29,7 +29,7 @@
       ['@', 'Sales & Bookings'],
     ['sales', 'Overview', 'cash-register'],
     ['sales-catalogue', 'Catalogue & pages', 'tag'],
-    ['sales-proposals', 'Campaigns', 'megaphone-simple'],
+    ['sales-connections', 'Campaign connections', 'megaphone-simple'],
     ['sales-orders', 'Orders & bookings', 'package'],
     ['sales-customers', 'Customers', 'address-book'],
     ['sales-statements', 'Money & reports', 'wallet'],
@@ -97,6 +97,10 @@
     admin: { name: 'Hannah C.', sub: 'Super admin', pic: '<span class="adm-ini" style="width:42px;height:42px">HC</span>', mini: '<span class="adm-ini" style="width:32px;height:32px;font-size:12px">HC</span>' },
     creator: { name: 'Sarah M. <i class="ph-fill ph-seal-check verified"></i>', sub: 'Creator account', pic: `<img src="${IMG}ds-sarah.jpg" alt="">`, mini: `<img src="${IMG}ds-sarah.jpg" alt="">` },
   };
+  // Demo: the creator shell follows the creator chosen in the demo ("Viewing as")
+  const CR_AS = { sarah: ['Sarah M.', 'ds-sarah.jpg'], maya: ['Maya R.', 'p3.jpg'], ben: ['Ben K.', 'p6.jpg'], aisha: ['Aisha K.', 'hp2-main.jpg'] };
+  let crName = 'Sarah M.';
+  try { const k = (JSON.parse(localStorage.getItem('st-sx') || '{}').crAs) || 'sarah'; const c = CR_AS[k]; if (c) { crName = c[0]; ACCT.creator.name = c[0] + ' <i class="ph-fill ph-seal-check verified"></i>'; ACCT.creator.pic = ACCT.creator.mini = `<img src="${IMG}${c[1]}" alt="">`; } } catch (e) { /* keep Sarah */ }
   const PROMO = {
     brand: ['Need campaign ideas?', 'Tell our AI your goal and get a ready-to-go campaign in minutes.', 'campaign-new', 'Create with AI'],
     creator: ['8 new matches this week', 'Our AI found brand opportunities that fit your audience.', 'opportunities', 'View matches'],
@@ -179,7 +183,7 @@
             <a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'admin')}"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a>
           </div>
           <div class="top-me-wrap st-bell-wrap"><button type="button" class="icon-btn" data-bell aria-haspopup="true" aria-expanded="false" aria-label="Notifications"><i class="ph-bold ph-bell"></i><span class="dot"></span></button><div class="top-menu st-bell" hidden></div></div>
-          <a class="top-me" href="${L('settings')}" aria-label="Account">${a.mini}<span>${role === 'brand' ? 'Grind &amp; Co.' : 'Sarah M.'}</span></a>
+          <a class="top-me" href="${L('settings')}" aria-label="Account">${a.mini}<span>${role === 'brand' ? 'Grind &amp; Co.' : crName}</span></a>
         </div>
       </header>`;
     const app = document.createElement('div');
@@ -205,7 +209,10 @@
       let bc = []; try { bc = JSON.parse(localStorage.getItem('st-adm-bc') || '[]'); } catch (e) { bc = []; }
       const due = b => b.st === 'Sent' || (b.st === 'Scheduled' && b.ts && b.ts <= Date.now());
       const mine = bc.filter(b => due(b) && /In-app/.test(b.ch) && (b.aud === 'All' || b.aud === ME.aud) && (!b.f || ((!b.f.plan || (role === 'brand' && b.f.plan === ME.plan)) && (!b.f.town || b.f.town === ME.town) && (!b.f.cat || b.f.cat === ME.cat))));
-      return mine.concat(SEED);
+      // connected demo (st-link): campaign invites, sales and acceptances for this account
+      let lk = []; try { lk = (JSON.parse(localStorage.getItem('st-link') || '{}').feed || []).filter(n => n.to === (role === 'brand' ? 'brand' : 'creator:' + ((JSON.parse(localStorage.getItem('st-sx') || '{}').crAs) || 'sarah'))); } catch (e) { lk = []; }
+      const base = new URL('../../', document.querySelector('script[src*="assets/app.js"]').src).href;
+      return lk.map(n => Object.assign({}, n, { url: n.href ? new URL(n.href, base).href : '' })).concat(mine, SEED);
     };
     const first = role === 'brand' ? 'Tom' : 'Sarah';
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -213,7 +220,7 @@
     const open = on => {
       btn.setAttribute('aria-expanded', String(on)); menu.hidden = !on; if (!on) return;
       const { r, l } = paint();
-      menu.innerHTML = `<div class="st-bell-h"><b>Notifications</b><small>From Social Tap</small></div>` + (l.length ? l.map(b => `<div class="st-bell-i${r.includes(b.id) ? '' : ' is-new'}"><b>${esc(b.subj)}</b><p>${esc(b.body).replace(/\{\{first_name\}\}/g, first).replace(/\n/g, '<br>')}</p><small>${esc(b.at)}</small></div>`).join('') : '<p class="st-bell-i">You\'re all caught up.</p>');
+      menu.innerHTML = `<div class="st-bell-h"><b>Notifications</b><small>From Social Tap</small></div>` + (l.length ? l.map(b => `<${b.url ? `a href="${esc(b.url)}"` : 'div'} class="st-bell-i${r.includes(b.id) ? '' : ' is-new'}"><b>${esc(b.subj)}</b><p>${esc(b.body).replace(/\{\{first_name\}\}/g, first).replace(/\n/g, '<br>')}</p><small>${esc(b.at)}</small></${b.url ? 'a' : 'div'}>`).join('') : '<p class="st-bell-i">You\'re all caught up.</p>');
       try { localStorage.setItem(RK, JSON.stringify(Array.from(new Set(r.concat(l.map(b => b.id)))))); } catch (e) { /* private mode */ }
       setTimeout(paint, 1500);
     };

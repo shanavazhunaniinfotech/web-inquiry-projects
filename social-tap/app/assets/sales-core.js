@@ -23,7 +23,7 @@ window.SX = (function () {
     return base ? Object.assign({}, base, ST.rec[id] || {}) : null;
   }
   function all() { return D.R.map(function (r) { return rec(r.id); }).concat(ST.extra.map(function (r) { return rec(r.id); })); }
-  function set(id, patch) { ST.rec[id] = Object.assign(ST.rec[id] || {}, patch); save(); }
+  function set(id, patch) { if (patch.st && patch.st !== (ST.rec[id] || {}).st && !patch.stAt) patch.stAt = D.NOW.replace(/^.*, /, ''); ST.rec[id] = Object.assign(ST.rec[id] || {}, patch); save(); }
   function stamp() { return D.NOW.replace(/^\w+ /, ''); }
   var SYS = { store: 'Shopify connection', replay: 'Payment provider', payfail: 'Payment provider', timeout: 'System' };
   function log(type, text, ref, by) { ST.log.unshift({ type: type, text: text, ref: ref || '', at: stamp(), by: by || SYS[type] || ({ owner: 'Neil D.', finance: 'Hannah L.', fulfil: 'Callum D.', desk: 'Jess' })[ST.role || 'owner'] }); ST.log = ST.log.slice(0, 80); save(); }
@@ -144,7 +144,7 @@ window.SX = (function () {
   var SECTIONS = {
     orders: [['sales-orders', 'All orders & bookings'], ['sales-calendar', 'Calendar'], ['sales-inbox', 'Order inbox'], ['sales-enquiries', 'Enquiries'], ['sales-refunds', 'Refunds & problems'], ['sales-redeem', 'In-store redemption'], ['sales-import', 'Order import']],
     catalogue: [['sales-catalogue', 'Catalogue'], ['sales-business-page', 'Business page'], ['sales-gifting', 'Gifting'], ['sales-growth', 'Growth offers']],
-    campaigns: [['sales-proposals', 'Creator proposals'], ['sales-code', 'Codes'], ['sales-landing', 'Landing pages'], ['sales-sharing', 'Sharing pack'], ['sales-page-report', 'Page report']],
+    campaigns: [['sales-connections', 'Campaign connections'], ['sales-proposals', 'Creator proposals'], ['sales-code', 'Codes'], ['sales-landing', 'Landing pages'], ['sales-sharing', 'Sharing pack'], ['sales-page-report', 'Page report']],
     money: [['sales-performance', 'Sales & performance'], ['sales-statements', 'Statements & withdrawals'], ['sales-commissions', 'Commissions'], ['sales-exports', 'Exports']],
     settings: [['sales-locations', 'Locations, hours & resources'], ['sales-payment-setup', 'Payment set-up'], ['sales-integrations', 'Integrations'], ['sales-team', 'Team permissions'], ['sales-notifications', 'Notifications & terms']],
     perf: null,
@@ -230,7 +230,7 @@ window.SX = (function () {
       toast(DEMO.filter(function (d) { return d[0] === k; })[0][1] + (e.target.checked ? ': on' : ': off'));
       setTimeout(function () { location.reload(); }, 700);
     });
-    $('[data-demo-reset]', panel).addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (er) { /* */ } toast('Demo data reset'); setTimeout(function () { location.reload(); }, 600); });
+    $('[data-demo-reset]', panel).addEventListener('click', function () { try { if (window.stLink) window.stLink.reset(); else { localStorage.removeItem(KEY); localStorage.removeItem('st-link'); } } catch (er) { /* */ } toast('Demo data reset'); setTimeout(function () { location.reload(); }, 600); });
   }
 
   // ------------------------------------------------------------------ export (§18: every report, row count + filters before download, logged)

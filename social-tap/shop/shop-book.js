@@ -166,6 +166,10 @@
       const name = $('#b-name').value.trim();
       const b = { ref: 'HH-' + S.nextId('bk', 2050), sv: sel.sv, loc: sel.loc, staff: s.staff, date: s.date, h: s.h, m: s.m, name, first: name.split(' ')[0], email: $('#b-email').value.trim(), tel: $('#b-tel').value.trim(), paid: sv.pay === 'deposit' ? sv.dep : 0, status: sv.confirm === 'manual' ? 'requested' : 'confirmed', via: via || '', token: Math.random().toString(36).slice(2, 7), ny: ny() };
       saveBk(b);
+      // connected demo: the new booking goes to Sales & Bookings (changes made later in Manage my booking keep this one record)
+      const full = priceOn(sv, d);
+      S.sale({ kind: 'appointment', biz: 'halo', ref: b.ref, item: sv.name, list: full, paid: b.paid, due: full - b.paid, value: full, buyer: name,
+        when: S.saleWhen(d, s.h, s.m), ts: S.saleTs(d), staff: ST[s.staff].name, loc: LOC[sel.loc].name, st: b.status === 'requested' ? 'request' : 'confirmed', pay: b.paid ? 'paid' : sv.pay === 'venue' ? 'at-venue' : 'none' });
       $('#go').disabled = true; $('#go').innerHTML = '<i class="ph-bold ph-spinner-gap"></i> Booking…';
       setTimeout(() => location.href = '../booking-confirmed/index.html?ref=' + b.ref, 600);
     });
@@ -234,7 +238,7 @@
         m.innerHTML = head + `${msg}<div class="sh-card"><div class="sh-section-head"><h2 class="sh-h2">${sv.name} · ${b.ref}</h2><span class="sh-chip ${cancelled ? 'sh-chip--red' : b.status === 'requested' ? 'sh-chip--amber' : 'sh-chip--green'}">${cancelled ? 'Cancelled' : b.status === 'requested' ? 'Request received' : 'Confirmed'}</span></div>
           ${sumRows([['Business', 'Halo Hair Studio'], ['Where', 'Halo ' + LOC[b.loc].name + ', ' + LOC[b.loc].addr], ['With', ST[b.staff].name], ['When', whenTxt(b)], ['Time zone', tzTxt(d)], b.repeat ? ['Repeats', b.repeat] : null, ['Paid', gbp(b.paid)], sv.pay !== 'none' ? ['Still to pay', gbp(cancelled ? 0 : due(b))] : null, ['Free changes until', cancelled ? '–' : dLong(cutoff) + ', ' + t12(b.h, b.m)]].filter(Boolean))}
           ${cancelled ? `<p>${emailLink('booking-cancelled')}</p>` : near() ? `<div class="sh-note sh-note--amber"><i class="ph-duotone ph-clock-countdown"></i><p><b>Your appointment is within 48 hours, so it can't be moved online.</b> You can still cancel here, but the ${gbp(b.paid)} deposit is kept. To ask about a change, message Halo and they'll help if they can.</p></div>` : ''}
-          ${cancelled ? '' : `<div class="sh-opts sh-opts--2" style="margin-top:14px">
+          ${cancelled ? '' : `<div class="sh-opts sh-opts--2 sh-opts--rows" style="margin-top:14px">
             <button class="sh-opt${near() ? ' is-off' : ''}" id="a-move"${near() ? ' aria-disabled="true"' : ''}><span class="sh-opt-ic"><i class="ph-duotone ph-calendar-dots"></i></span><span><b>Reschedule</b><small>${near() ? 'Not online within 48 hours' : 'Pick another day or time'}</small></span></button>
             <button class="sh-opt" id="a-edit"><span class="sh-opt-ic"><i class="ph-duotone ph-pencil-simple"></i></span><span><b>Edit my details</b><small>Name, mobile, notes</small></span></button>
             <button class="sh-opt" id="a-cancel"><span class="sh-opt-ic"><i class="ph-duotone ph-x-circle"></i></span><span><b>Cancel</b><small>See your refund first</small></span></button>

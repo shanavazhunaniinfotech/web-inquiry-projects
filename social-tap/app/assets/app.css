@@ -76,7 +76,7 @@ p { margin: 0; }
 .top-me img, .top-me .logo-mark { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
 .proto-link { font-size: 12.5px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; }
 .proto-link:hover { color: var(--pink); background: var(--pink-50); }
-.content { padding: 8px 28px 48px; display: flex; flex-direction: column; gap: 22px; max-width: 1480px; width: 100%; }
+.content { padding: 8px 28px 96px; /* bottom room so the chat launcher never covers the last control (QA §4) */ display: flex; flex-direction: column; gap: 22px; max-width: 1480px; width: 100%; }
 .scrim { position: fixed; inset: 0; background: rgba(14,14,18,.45); z-index: 35; opacity: 0; pointer-events: none; transition: opacity .25s; }
 
 /* ---------- Page header ---------- */
@@ -431,7 +431,7 @@ a.stat:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -18px rgba(1
 @media (max-width: 680px) {
   body { font-size: 14.5px; }
   .top { padding: 0 14px; gap: 8px; }
-  .content { padding: 4px 14px 40px; gap: 16px; }
+  .content { padding: 4px 14px 96px; gap: 16px; }
   .g-2, .g-3, .g-5, .g-6, .g-4.one { grid-template-columns: minmax(0, 1fr); }
   .g-4, .g-6.keep-2, .g-5.keep-2, .g-3.keep-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .stat { flex-direction: column; }
@@ -545,6 +545,11 @@ a.is-locked { opacity: .55; cursor: not-allowed; }
 .st-bell-i b { display: block; font-size: 14px; }
 .st-bell-i p { margin: 4px 0; color: var(--ink); line-height: 1.45; }
 .st-bell-i.is-new { background: var(--pink-50, #FFF1F7); }
+/* notes that open a page are links: keep them wrapping like the plain ones (menu links are single-line flex rows) */
+.st-bell a.st-bell-i { display: block; white-space: normal; color: inherit; text-decoration: none; height: auto; border-radius: 0; }
+.st-bell a.st-bell-i b, .st-bell a.st-bell-i p, .st-bell a.st-bell-i small { white-space: normal; overflow-wrap: anywhere; }
+.st-bell a.st-bell-i p, .st-bell a.st-bell-i small { font-weight: 400; }
+.st-bell a.st-bell-i:hover, .st-bell a.st-bell-i:focus-visible { background: var(--pink-50, #FFF1F7); }
 .st-bell-wrap .dot[hidden] { display: none; }
 
 /* Campaign cards in Messages (Neil, 15 Dec 8:13 PM) */

@@ -11,7 +11,8 @@
   var stat = function (ic, cls, l, v, f) { return '<div class="stat"><div class="stat-ic ' + cls + '"><i class="ph-duotone ph-' + ic + '"></i></div><div><div class="stat-label">' + l + '</div><div class="stat-val">' + v + '</div>' + (f ? '<div class="stat-foot">' + f + '</div>' : '') + '</div></div>'; };
   var head = function (o) { o.noBiz = true; o.eyebrow = o.eyebrow || 'Sales & Bookings · ' + C.name; return X.head(o); };
   var save = function () { X.save(); };
-  var mine = function () { return X.all().filter(X.mine); };
+  // connected demo (ST1): sales made through a tracking link (live) come first, newest first, so they're on page 1
+  var mine = function () { var rs = X.all().filter(X.mine), live = rs.filter(function (r) { return r.live; }).reverse(); return live.concat(rs.filter(function (r) { return !r.live; })); };
   var assists = function () { return X.all().filter(function (r) { return r.assist === ME; }); };
   var PERIOD = ((ST.ad || {}).rules || {}).period || '14';
   var hold = function () { var h = ((ST.ad || {}).holds || []).filter(function (x) { return x.c === ME; })[0]; return h ? (h.on ? h.why : null) : (ME === 'ben' ? 'Checking an unusual refund pattern' : null); };
@@ -49,6 +50,7 @@
     if (r.out === 'awaiting-brand') return 'Paid on the brand\'s own website. We collect your commission from the brand first.';
     if (r.out === 'pending') return r.st === 'dispatched' || r.st === 'accepted' ? 'No delivery confirmed yet, so the ' + PERIOD + '-day clock hasn\'t started. With no proof of delivery after 30 days, it goes to manual review.' : 'In its ' + PERIOD + '-day period after ' + (r.kind === 'order' ? 'delivery' : 'the visit') + '.';
     if (r.out === 'available') return 'Cleared: you can withdraw this.';
+    if (r.live && r.camp) return 'Came through your "' + esc(r.camp) + '" tracking link. Expected until it\'s complete.';
     return '';
   }
   function release(r) {
@@ -209,11 +211,23 @@
 
   // ---------------------------------------------------------------- C7 · sharing pack
   var PLATS = [['ig', 'Instagram', 'instagram-logo'], ['tt', 'TikTok', 'tiktok-logo'], ['fb', 'Facebook', 'facebook-logo'], ['qr', 'Offline QR', 'qr-code']];
+  // ST1 connected demo: one tracking link per campaign this creator has accepted (stLink, app/assets/st-link.js)
+  function campLinks() {
+    var K = window.stLink; if (!K) return '';
+    var cs = K.camps().filter(function (c) { return (c.people || []).some(function (p) { return p.id === ME && p.st === 'accepted'; }); });
+    var top = '<section class="card mt-16 sx-camplinks" id="camp-links"><div class="card-head"><h2><i class="ph-duotone ph-link"></i>My campaign links</h2><a class="link" href="../opportunities/#camp-invites">Campaign invites</a></div><p class="small muted">One tracking link for each campaign you\'ve accepted. Anyone who opens it and buys or books is credited to you within that campaign\'s link credit window, shown on each link.</p>';
+    if (!cs.length) return top + X.empty('link', 'No campaign links yet. Accept a campaign invite in Opportunities to get one.') + '</section>';
+    return top + '<div class="grid g-2 mt-12">' + cs.map(function (c) {
+      var pg = K.page(c.page), lab = K.trackLabel(c.id, ME), n = K.clicks(c.id, ME), rew = c.flat ? '£' + c.comm + ' per accepted enquiry' : c.comm ? c.comm + '% commission' : 'No commission';
+      return '<div class="card card-soft sx-cl" data-camp-link="' + esc(c.id) + '" style="display:flex;flex-direction:column;gap:10px;min-width:0"><div style="display:flex;gap:12px;align-items:flex-start;min-width:0">' + X.qr(lab, 84) + '<div style="min-width:0;display:flex;flex-direction:column;gap:3px"><b>' + esc(c.title) + '</b><small class="muted">' + esc(K.BIZ[c.biz] || '') + ' · ' + esc(rew) + ' · ' + c.win + '-day credit window</small><code class="small" style="white-space:normal;word-break:break-all;overflow-wrap:anywhere">' + esc(lab) + '</code><small>' + (pg ? 'Opens <b>' + esc(pg.name) + '</b>' : '<span class="badge b-amber">Paused</span> The brand hasn\'t connected a page yet') + ' · ' + n + ' click' + (n === 1 ? '' : 's') + '</small></div></div>'
+        + '<div class="row wrap" style="gap:8px"><button type="button" class="btn btn-sm btn-primary" data-copy="' + esc(K.trackUrl(c.id, ME)) + '"><i class="ph-bold ph-copy"></i>Copy link</button><button type="button" class="btn btn-sm btn-ghost" data-qr="' + esc(lab) + '" data-qr-url="' + esc(lab) + '"><i class="ph-bold ph-qr-code"></i>QR code</button><a class="btn btn-sm btn-ghost" href="../../../' + esc(K.trackPath(c.id, ME)) + '" target="_blank" rel="noopener"><i class="ph-bold ph-arrow-square-out"></i>Open link</a></div></div>';
+    }).join('') + '</div></section>';
+  }
   X.R['creator:sales-sharing'] = function () {
     var live = codes().filter(function (c) { return c.st === 'Live'; }), c = live[0], ps = pages(), p = ps.filter(function (x) { return x.id === X.Q.get('p'); })[0] || ps[0];
-    if (!c) return X.subnav('cr-sell') + head({ title: 'Sharing <span class="pk">pack</span>' }) + '<section class="card mt-16">' + X.empty('share-network', 'Nothing to share yet. Sharing switches on once a code passes its test checkout.') + '</section>';
+    if (!c) return X.subnav('cr-sell') + head({ title: 'Sharing <span class="pk">pack</span>' }) + campLinks() + '<section class="card mt-16">' + X.empty('share-network', 'Nothing to share yet. Sharing switches on once a code passes its test checkout.') + '</section>';
     var base = p ? p.url : 'socialtap.co.uk/' + ME;
-    return X.subnav('cr-sell') + head({ title: 'Sharing <span class="pk">pack</span>', sub: 'One link per place you post, so you can see which post sold. Every link carries your code <code>' + esc(c.code) + '</code>.' }) +
+    return X.subnav('cr-sell') + head({ title: 'Sharing <span class="pk">pack</span>', sub: 'One link per place you post, so you can see which post sold. Every link carries your code <code>' + esc(c.code) + '</code>.' }) + campLinks() +
       '<label class="check mt-16 sx-discl"><input type="checkbox" id="sh-ok"' + (CR.discl ? ' checked' : '') + '><span>I\'ll label every post <b>#ad</b> or "Paid partnership", as the ASA and CMA require.</span></label>' + '<p class="small muted mt-8" id="sh-lock"' + (CR.discl ? ' hidden' : '') + '><i class="ph-bold ph-lock-simple"></i> Tick the box above to unlock your links.</p>' +
       '<div class="grid g-2 mt-16">' + PLATS.map(function (pl) { var url = base + '?ref=' + c.code + '-' + pl[0].toUpperCase() + '1'; return '<section class="card sx-share"><div class="card-head"><h3><i class="ph-duotone ph-' + pl[2] + '"></i>' + pl[1] + '</h3></div>' + (pl[0] === 'qr' ? X.qr(url, 120) : '') + '<p class="small"><code class="sx-url">' + esc(url) + '</code></p><div class="row mt-8"><button type="button" class="btn btn-sm btn-primary" data-sh-copy="' + esc(url) + '"' + (CR.discl ? '' : ' disabled') + '><i class="ph-bold ph-copy"></i>Copy link</button>' + (pl[0] === 'qr' ? '<button type="button" class="btn btn-sm btn-ghost" data-sh-qr="' + esc(url) + '"' + (CR.discl ? '' : ' disabled') + '><i class="ph-bold ph-download-simple"></i>Download QR</button>' : '') + '</div></section>'; }).join('') + '</div>' +
       '<p class="note mt-12"><i class="ph-duotone ph-info"></i>Each order keeps the page version it was placed on. If the brand changes price, products or commission, they need your approval again.</p>';
@@ -312,12 +326,12 @@
 
   // ---------------------------------------------------------------- C11 · earnings & withdrawals
   X.R['creator:sales-earnings'] = function () {
-    var b = bal(), rs = mine().filter(function (r) { return r.comm && r.out !== 'n/a'; }), wds = CR.wd.filter(function (w) { return w.cr === ME; }), held = hold();
+    var b = bal(), rs = mine().filter(function (r) { return r.comm && (r.out !== 'n/a' || r.live); }), wds = CR.wd.filter(function (w) { return w.cr === ME; }), held = hold();
     if (held) { b.hold += b.avail; b.avail = 0; }
     return X.subnav('cr-money') + head({ title: 'Earnings <span class="pk">&amp; withdrawals</span>', sub: 'Commission becomes available ' + PERIOD + ' days after delivery, collection or the completed visit. You can only withdraw available money, to your verified bank account.', actions: b.avail > 0 ? '<button type="button" class="btn btn-primary" id="er-wd"><i class="ph-bold ph-bank"></i>Withdraw ' + money(b.avail) + '</button>' : '<button type="button" class="btn btn-ghost" id="er-wd" disabled><i class="ph-bold ph-bank"></i>' + (held ? 'Withdrawals paused' : 'Nothing to withdraw yet') + '</button>' }) + holdBanner() +
       '<div class="grid g-6 sx-bal mt-16">' + [['Pending', b.pend, 'amber'], ['Available', b.avail, 'green'], ['Withdrawal requested', b.req, 'blue'], ['Paid', ME === 'maya' ? 112 : 0, ''], ['On hold', b.hold, 'red'], ['Reversed', b.rev, '']].map(function (x) { return '<div class="stat"><div><div class="stat-label">' + x[0] + '</div><div class="stat-val">' + money(x[1]) + '</div></div></div>'; }).join('') + '</div>' +
       '<section class="card card-pad-0 mt-16"><div class="card-head sx-pad"><h2><i class="ph-duotone ph-calendar"></i>Release dates</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ref</th><th>Item</th><th>Commission</th><th>Status</th><th>Release</th><th>Why</th></tr></thead><tbody data-paginate="8" data-noun="entries">' +
-      (rs.length ? rs.map(function (r) { return '<tr><td><code>' + esc(X.mask(r.id)) + '</code></td><td>' + esc(r.item) + '</td><td class="num">' + money(r.comm) + '</td><td>' + X.outB(r) + '</td><td>' + release(r) + '</td><td class="small">' + why(r) + '</td></tr>'; }).join('') : '<tr><td colspan="6" class="muted">No commission yet.</td></tr>') + '</tbody></table></div></section>' +
+      (rs.length ? rs.map(function (r) { return '<tr><td><code>' + esc(X.mask(r.id)) + '</code></td><td>' + esc(r.item) + '</td><td class="num">' + (r.out === 'n/a' ? amt(r) : money(r.comm)) + '</td><td>' + X.outB(r) + '</td><td>' + release(r) + '</td><td class="small">' + why(r) + '</td></tr>'; }).join('') : '<tr><td colspan="6" class="muted">No commission yet.</td></tr>') + '</tbody></table></div></section>' +
       (wds.length ? '<section class="card mt-16"><div class="card-head"><h2><i class="ph-duotone ph-bank"></i>Withdrawals</h2></div><ul class="list">' + wds.map(function (w) { return '<li class="li"><div class="li-main"><b>' + money(w.amount) + ' to Monzo •••• 2290</b><small>Requested ' + esc(w.at) + '</small></div><span class="badge b-blue">Withdrawal requested</span></li>'; }).join('') + '</ul></section>' : '');
   };
   X.AFTER['sales-earnings'] = function () {

@@ -40,7 +40,7 @@
      ====================================================================== */
   S.pages['creator-page'] = function () {
     const m = CREATORS.maya, sel = SELLERS.spring;
-    S.shell({ who: { creator: 'maya', title: 'Spring Edit', sub: 'Paid partnership with Spring Edit', home: '#' } });
+    S.shell({ who: { creator: 'maya', title: 'Spring Edit', sub: 'Paid partnership with Spring Edit', home: '#' }, biz: 'spring' });
     const prods = ['handbag', 'trainers', 'jacket'].map(k => PRODUCTS[k]);
     const story = [['p3.jpg', 'center 20%', 'My go-to pieces for spring, all from Spring Edit.'], ['goal-sales.jpg', 'center 30%', 'The Willow bag goes with everything.'], ['p12.jpg', 'center 25%', 'The Harbour jacket, worn every day for a month.'], ['post5.jpg', 'center 70%', 'Cloud runners: comfy enough for the school run.']];
     main().innerHTML = `<div class="sh-wrap">
@@ -103,13 +103,13 @@
      ====================================================================== */
   S.pages['product'] = function () {
     const p = PRODUCTS[qs.get('p')] || PRODUCTS.handbag, sel = SELLERS[p.seller], via = qs.get('via') === 'maya' && CODES.MAYA10.seller === p.seller;
-    S.shell({ who: via ? { creator: 'maya', title: 'Spring Edit', sub: 'Paid partnership with Spring Edit', home: '../maya-spring-edit/index.html' } : { seller: p.seller } });
+    S.shell({ who: via ? { creator: 'maya', title: 'Spring Edit', sub: 'Paid partnership with Spring Edit', home: '../maya-spring-edit/index.html' } : { seller: p.seller }, biz: p.seller });
     const opts = p.opt ? p.opt.list : [];
     let opt = (opts.find(o => o[1] !== 0) || [''])[0], qty = 1, method = 'delivery', gi = 0;
     const back = via ? `<a href="../maya-spring-edit/index.html">Maya's Spring Edit</a><i class="ph-bold ph-caret-right"></i>` : '';
     main().innerHTML = `<div class="sh-wrap">${via ? (p.sample ? '<div class="sh-ad" role="note"><b>AD</b><span>You came from Maya R.\'s page (paid partnership with Spring Edit). This sample is free: no code or payment needed.</span></div>' : '<div class="sh-ad" role="note"><b>AD</b><span>You came from Maya R.\'s page. Maya earns commission if you buy. Code MAYA10 is already added.</span></div>') : ''}
       <nav class="sh-crumbs" aria-label="Breadcrumb">${back}<span>${esc(p.name)}</span></nav>
-      <div class="sh-main-side" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div class="sh-main-side sh-main-side--half">
         <div class="sh-gal"><div class="sh-gal-main"><img id="gal" src="${img(p)}" alt="${esc(p.name)}" style="object-position:${p.pos}"></div>
           ${p.imgs.length > 1 ? `<div class="sh-gal-thumbs">${p.imgs.map((x, i) => `<button class="${i ? '' : 'is-on'}" data-g="${i}" aria-label="Photo ${i + 1}"><img src="${IMG + x}" alt=""></button>`).join('')}</div>` : ''}</div>
         <div>
@@ -225,6 +225,9 @@
         addr: method === 'collect' ? 'Collect in store' : [$('#a-1').value, $('#a-2').value, $('#a-3').value.toUpperCase()].map(s => s.trim()).join(', '), card: free ? '' : 'Visa ending 4242',
         src: via === 'maya' ? S.SRC : CREATORS[via] ? CREATORS[via].name + ' • My picks link' : 'Direct', free };
       saveOrder(o);
+      // connected demo: one sales record per seller order (list = full price, paid = what the customer paid after any code)
+      const pr = price(items, code, method);
+      S.sale({ kind: 'order', biz: seller.id, ref: o.id, item: items.map(lineName).join(', '), list: pr.sub, paid: free ? 0 : pr.total, value: free ? 0 : pr.sub - (pr.disc || 0), buyer: name, fulfil: method === 'collect' ? 'Collection from ' + seller.name + ', ' + seller.addr : method === 'express' ? 'Express delivery · ' + gbp(pr.del) + ' paid by buyer' : 'Standard delivery · free' /* commission on the goods after the code, not delivery, like every other sale */ });
       $('#pay').innerHTML = '<i class="ph-bold ph-spinner-gap"></i> ' + (free ? 'Sending request…' : 'Paying securely…'); $('#pay').disabled = true;
       setTimeout(() => location.href = '../order/index.html?id=' + o.id + '&new=1', 700);
     });
