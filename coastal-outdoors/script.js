@@ -35,7 +35,7 @@
     const longT = isOpen ? `Open now · closes at ${fmt(close)} today` : (h < open ? 'Closed now · opens today at 10 AM' : 'Closed now · opens tomorrow at 10 AM');
     $$('[data-open-status]').forEach(el => { el.textContent = shortT; el.classList.toggle('is-closed', !isOpen); });
     $$('[data-open-status-long]').forEach(el => { el.textContent = longT; el.parentElement.classList.toggle('is-closed', !isOpen); });
-    $$('#hours tr').forEach(tr => tr.classList.toggle('is-today', +tr.dataset.day === d));
+    $$('#week [data-day]').forEach(el => el.classList.toggle('is-today', +el.dataset.day === d));
   }
   openStatus(); setInterval(openStatus, 60000);
 
@@ -51,12 +51,13 @@
   }, { passive: true });
 
   /* ---------- product card ---------- */
-  function card(p, badge) {
+  function card(p, badge, opts) {
     const sizes = p.s.length ? p.s : [];
     return `<article class="card" data-id="${p.id}" data-kind="${isGear(p) ? 'gear' : 'apparel'}">
       <div class="card__media">
         ${badge ? `<span class="badge ${badge[1] || ''}">${badge[0]}</span>` : ''}
         <button class="wish" aria-label="Save to wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></button>
+        <button class="card__plus" ${sizes.length ? `data-qv="${p.id}"` : `data-add="${p.id}"`} aria-label="Add ${esc(p.t)} to bag"><svg><use href="#i-plus"/></svg></button>
         <img class="img1 ${p.i2 ? 'has2' : ''}" src="${p.i}" alt="${esc(p.t)}" loading="lazy">
         ${p.i2 ? `<img class="img2" src="${p.i2}" alt="" loading="lazy">` : ''}
         <div class="quick">
@@ -69,18 +70,22 @@
         <h3 class="card__title"><a href="#" data-qv="${p.id}">${esc(p.t)}</a></h3>
         <div class="card__row"><span class="card__price">${money(p.p)}</span>
           <span class="swatches">${p.co.slice(0, 4).map(c => `<i style="background:${sw(c)}" title="${esc(c)}"></i>`).join('')}${p.co.length > 4 ? `<em>+${p.co.length - 4}</em>` : ''}</span></div>
+        ${opts && opts.stock ? `<div class="card__stock">In stock in South Haven</div>` : ''}
       </div>
     </article>`;
   }
 
   /* best sellers */
   const bestBadges = [['Local favorite', 'badge--pine'], ['Best seller', 'badge--sun'], ['Best seller'], null, ['Trail pick', 'badge--pine'], null, ['Best seller', 'badge--sun'], null, null];
-  $('#bestGrid').innerHTML = (D.best || []).map((p, i) => card(p, bestBadges[i])).join('');
+  $('#bestGrid').innerHTML = `<a href="#" class="promo"><img src="img/store-aisle.jpg" alt="" loading="lazy"><small>Staff picks</small><h3>Hand-picked at 412 Phoenix St.</h3><p>The gear our team grabs first for lake days, trails and camp.</p><span class="btn btn--sun">Shop all best sellers <svg><use href="#i-arrow"/></svg></span></a>`
+    + (D.best || []).map((p, i) => card(p, bestBadges[i], { stock: true })).join('');
+  const bc = { all: (D.best || []).length, apparel: (D.best || []).filter(p => !isGear(p)).length, gear: (D.best || []).filter(isGear).length };
+  $$('[data-n]').forEach(el => el.textContent = bc[el.dataset.n]);
   /* new arrivals */
   $('#newGrid').innerHTML = (D.new || []).map((p, i) => card(p, [i === 0 ? 'New · Pendleton' : 'New', i === 0 ? 'badge--sun' : ''])).join('');
 
   /* category tile images from product data */
-  const catImg = { drink: (D.best || []).find(p => /tumbler/i.test(p.t)), hats: (D.up || []).find(p => /hat/i.test(p.t)) };
+  const catImg = { men: (D.new || []).find(p => /transcendent/i.test(p.t)), women: (D.new || []).find(p => /turtleneck/i.test(p.t)), drink: (D.best || []).find(p => /tumbler/i.test(p.t)), hats: (D.up || []).find(p => /hat/i.test(p.t)) };
   $$('[data-cat-img]').forEach(img => { const p = catImg[img.dataset.catImg]; if (p) img.src = p.i; });
 
   /* filter chips */
@@ -89,6 +94,7 @@
     $$('.chip', group).forEach(c => c.classList.toggle('is-active', c === b));
     const f = b.dataset.filter, rail = $('#' + group.dataset.filterFor);
     $$('.card', rail).forEach(c => c.classList.toggle('is-hidden', f !== 'all' && c.dataset.kind !== f));
+    $$('.promo', rail).forEach(c => c.style.display = f === 'all' ? '' : 'none');
     rail.scrollTo({ left: 0, behavior: 'smooth' }); railProgress(rail);
   }));
 
@@ -106,63 +112,63 @@
   $$('.rail').forEach(r => { r.addEventListener('scroll', () => railProgress(r), { passive: true }); railProgress(r); });
   addEventListener('resize', () => $$('.rail').forEach(railProgress));
 
-  /* ---------- hero ---------- */
-  const hero = $('#hero'), slides = $$('.slide'), tabs = $$('.htab'), heroCard = $('#heroCard');
-  const DUR = 7000; let cur = 0, timer, remaining = DUR, started;
+  /* ---------- hero (auto-advances continuously, no pause on hover) ---------- */
+  const hero = $('#hero'), slides = $$('.slide'), dots = $$('.hdot');
+  const DUR = 6500; let cur = 0, timer;
   hero.style.setProperty('--dur', DUR + 'ms');
-  const heroLabels = ['Lake day essential', 'Trail ready', 'Camp favorite', 'In store now'];
-  function renderHeroCard(i) {
-    const p = (D.hero || [])[i]; if (!p) return;
-    heroCard.classList.add('is-swap');
-    setTimeout(() => {
-      heroCard.innerHTML = `<span class="hc__label">${heroLabels[i]}</span><div class="hc__img"><img src="${p.i}" alt=""></div>
-        <div><small>${esc(p.b)}</small><h4>${esc(p.t)}</h4><div class="hc__row"><b>${money(p.p)}</b>
-        <button class="hc__add" ${p.s.length ? `data-qv="${p.id}"` : `data-add="${p.id}"`} aria-label="Add ${esc(p.t)}"><svg><use href="#i-plus"/></svg></button></div></div>`;
-      heroCard.classList.remove('is-swap');
-    }, 300);
-  }
   function go(i) {
-    slides[cur].classList.remove('is-active'); tabs[cur].classList.remove('is-active');
+    slides[cur].classList.remove('is-active'); dots[cur].classList.remove('is-active');
     cur = (i + slides.length) % slides.length;
-    const img = $('.slide__bg', slides[cur]); img.loading = 'eager';
     slides[cur].classList.add('is-active');
-    tabs[cur].classList.remove('is-active'); void tabs[cur].offsetWidth; tabs[cur].classList.add('is-active');
-    renderHeroCard(cur);
-    clearTimeout(timer); remaining = DUR; started = Date.now(); timer = setTimeout(() => go(cur + 1), DUR);
+    void dots[cur].offsetWidth; dots[cur].classList.add('is-active');
+    clearTimeout(timer); timer = setTimeout(() => go(cur + 1), DUR);
   }
-  tabs.forEach(t => t.addEventListener('click', () => go(+t.dataset.go)));
-  hero.addEventListener('mouseenter', () => { hero.classList.add('is-paused'); clearTimeout(timer); remaining -= Date.now() - started; });
-  hero.addEventListener('mouseleave', () => { hero.classList.remove('is-paused'); started = Date.now(); timer = setTimeout(() => go(cur + 1), Math.max(remaining, 800)); });
+  dots.forEach(t => t.addEventListener('click', () => go(+t.dataset.go)));
   let tx = 0;
   hero.addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
   hero.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1)); });
-  slides.forEach((s, i) => { if (i) $('.slide__bg', s).loading = 'eager'; });
+  slides.forEach(sl => { $('.slide__bg', sl).loading = 'eager'; });
   go(0);
 
-  /* ---------- shop the look ---------- */
-  const look = D.look || [];
-  $('#lookList').innerHTML = look.map((p, i) => `<li data-hot="${i}"><div class="look__thumb"><img src="${p.i}" alt=""></div><div><small>${esc(p.b)}</small><strong>${esc(p.t)}</strong></div><b>${money(p.p)}</b></li>`).join('');
-  $('#lookTotal').textContent = money(look.reduce((a, p) => a + p.p, 0));
-  function hot(i) { $$('[data-hot]').forEach(el => el.classList.toggle('is-active', +el.dataset.hot === i)); }
-  $$('.hotspot').forEach(h => { h.addEventListener('mouseenter', () => hot(+h.dataset.hot)); h.addEventListener('click', () => openQV(look[+h.dataset.hot].id)); });
-  $$('#lookList li').forEach(li => { li.addEventListener('mouseenter', () => hot(+li.dataset.hot)); li.addEventListener('click', () => openQV(look[+li.dataset.hot].id)); });
-  hot(0);
-  $('#lookAdd').addEventListener('click', () => { look.forEach(p => addToCart(p.id, p.s[1] || p.s[0] || '', true)); openCart(); toast('Full kit added to your bag'); });
-
-  /* ---------- brands ---------- */
-  const brands = window.CO_BRANDS || [];
-  $('#brandList').innerHTML = brands.map((b, i) => `<li><a href="#" data-b="${i}"><span><strong>${esc(b.n)}</strong><small>${esc(b.d)}</small></span><em>${b.c ? b.c + ' items' : 'Shop'}</em><svg><use href="#i-arrow"/></svg></a></li>`).join('');
-  const prev = $('#brandPreview'), pImg = $('img', prev), pTxt = $('span', prev);
+  /* ---------- brands: spotlight + logo wall ---------- */
+  const brands = (window.CO_BRANDS || []).slice(0, 20);
   const fine = matchMedia('(hover:hover)').matches;
-  if (fine) {
-    $$('#brandList a').forEach(a => {
-      a.addEventListener('mouseenter', () => { const b = brands[+a.dataset.b]; pImg.src = b.i; pTxt.textContent = 'Shop ' + b.n; prev.classList.add('is-on'); });
-      a.addEventListener('mouseleave', () => prev.classList.remove('is-on'));
-      a.addEventListener('mousemove', e => { prev.style.left = (e.clientX + 30) + 'px'; prev.style.top = (e.clientY - 140) + 'px'; });
-    });
+  $('#bWall').innerHTML = brands.map((b, i) => `<a href="#" class="btile ${/kuhl|helly/.test(b.logo) ? 'is-dark' : ''}" data-b="${i}" aria-label="Shop ${esc(b.n)}"><img src="${b.logo}" alt="${esc(b.n)} logo" loading="lazy"><small>${b.c} products</small></a>`).join('');
+  const bfImg = $('#bfImg'), bfImg2 = $('#bfImg2'), bar = $('#bfBar');
+  const BDUR = 3800; let bi = -1, bT, wallHover = false;
+  function spot(i, manual) {
+    if (i === bi) return; bi = i; const b = brands[i];
+    $$('.btile').forEach(t => t.classList.toggle('is-active', +t.dataset.b === i));
+    const pair = bfImg.classList.contains('is-out') ? [bfImg, bfImg2] : [bfImg2, bfImg];
+    pair[0].src = b.i || 'img/store-apparel.jpg'; pair[0].alt = b.n; pair[0].classList.remove('is-out'); pair[1].classList.add('is-out');
+    $('#bfLogo').src = b.logo; $('#bfLogo').alt = b.n + ' logo';
+    $('#bfDesc').textContent = b.d; $('#bfCount').textContent = b.c; $('#bfCta').textContent = 'Shop ' + b.n;
+    bar.classList.remove('is-run'); void bar.offsetWidth;
+    clearTimeout(bT);
+    if (!manual) { bar.style.setProperty('--bdur', BDUR + 'ms'); bar.classList.add('is-run'); bT = setTimeout(() => { if (!wallHover) spot((bi + 1) % 12); }, BDUR); }
   }
-  const mq = $('.brand-marquee__track'); mq.innerHTML += mq.innerHTML;
+  $$('.btile').forEach(t => {
+    if (fine) t.addEventListener('mouseenter', () => spot(+t.dataset.b, true));
+    t.addEventListener('click', e => { if (!fine) { e.preventDefault(); spot(+t.dataset.b, true); $('#bFeat').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+  });
+  $('#bWall').addEventListener('mouseenter', () => { wallHover = true; });
+  $('#bWall').addEventListener('mouseleave', () => { wallHover = false; const n = bi; bi = -1; spot(n); });
+  spot(0);
   const tq = $('.trust__track'); tq.innerHTML += tq.innerHTML;
+
+  /* ---------- reviews wall ---------- */
+  const REVIEWS = [
+    { t: 'Great fit', b: 'Great fit, soft, comfortable. All around good shirt. The store was really great to work with as well... very helpful.', n: 'Thomas Frank', d: 'Nov 2026' },
+    { t: 'Great shorts!', b: "Medium length, strong stretchy fabric, lovely color. I'm 64 years old and they look better on me than they do on the model, so if you don't have super muscular legs they will probably work on you too.", n: 'Meggie', d: 'Feb 2026', light: true },
+    { t: 'Awesome top', b: 'Awesome top, great for hiking. Arrived just in time for my next outdoor trip.', n: 'Anonymous', d: 'Jul 2025' },
+    { t: 'Exactly as described', b: 'Shoes were exactly as described. Reasonable price and shipping cost. Fast ship to correct address. Will use again.', n: 'Adrian Petty', d: 'Jul 2025', light: true },
+    { t: 'Beautiful color!!', b: 'Beautiful color, just like the photos. Happy with my order.', n: 'Elycia', d: 'May 2025' }
+  ];
+  const ini = n => n.split(' ').map(w => w[0]).join('').slice(0, 2);
+  const rcard = r => `<article class="rcard ${r.light ? 'rcard--light' : ''}"><div class="rcard__stars">★★★★★</div><h4>"${esc(r.t)}"</h4><p>${esc(r.b)}</p><footer><span class="rcard__av">${ini(r.n)}</span><div><strong>${esc(r.n)}</strong><small><svg><use href="#i-check"/></svg>Verified buyer · ${r.d}</small></div></footer></article>`;
+  const colA = REVIEWS, colB = [REVIEWS[3], REVIEWS[4], REVIEWS[0], REVIEWS[2], REVIEWS[1]].map((r, i) => Object.assign({}, r, { light: i % 2 === 0 }));
+  $('[data-col="up"]').innerHTML = colA.map(rcard).join('').repeat(2);
+  $('[data-col="down"]').innerHTML = colB.map(rcard).join('').repeat(2);
 
   /* ---------- map tabs ---------- */
   const MAPS = {
@@ -300,7 +306,7 @@
   big.addEventListener('mouseleave', () => chs.forEach(c => c.classList.remove('is-near')));
 
   /* ---------- reveal + counters ---------- */
-  const rvEls = $$('.sec-head, .reviews__head, .bento .tile, .card, .review, .visit__info, .visit__gallery, .map, .about__media, .about__copy, .look__media, .look__panel, .new__intro, .news__box, .brand-list li, .footer__top');
+  const rvEls = $$('.sec-head, .vhead, .cat, .card, .promo, .bfeat, .vphoto, .ticket, .map, .rv2__summary, .rv2__wall, .about2__media, .about2__copy, .new__intro, .news__box, .footer__top');
   rvEls.forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = ((i % 4) * 80) + 'ms'; });
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (!en.isIntersecting) return; en.target.classList.add('is-in'); io.unobserve(en.target);
