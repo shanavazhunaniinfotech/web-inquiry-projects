@@ -30,10 +30,23 @@
       id: 'c' + n, t: t, s: s, img: '../../img/hub/' + pic + '.jpg', cat: cat,
       lvl: 'Level ' + (i % 3 + 1), mins: [60, 90, 120, 45][n % 4], layers: 30 + (n * 7) % 40,
       venue: n % 5 !== 3, virtual: n % 4 !== 1, credits: 1 + (n % 3 === 2 ? 1 : 0),
-      free: cat !== 'vocational' ? i === 0 : (s === ANY ? i > 12 : i < 2), weekly: s === ANY ? i === 3 : i === 2, comp: n % 3 !== 1
+      free: cat !== 'vocational' ? i === 0 : (s === ANY ? i > 12 : i < 2), weekly: s === ANY ? i === 3 : i === 2, comp: n % 3 !== 1, online: true
     });
   }
-  SECT.forEach(function (s, k) { s.topics.forEach(function (t, i) { add(t, s, i, 'vocational', s.slug + '/' + PICS[(i + k) % PICS.length]); }); });
+  /* VW1 (Neil 19 Dec): each sector lists 8 REAL courses read from the live catalogue (courses.js), each with the live
+     "Course Outcomes" fields; live's own course count per sector is shown on the list. The sample topics stay as a fallback. */
+  var REAL = window.VTH_COURSES || null, LIVE_TOTAL = 0;
+  function addReal(r, s, i, k) {
+    var n = ALL.length;
+    ALL.push({ id: 'c' + n, t: r.title, s: s, img: '../../img/hub/' + s.slug + '/' + PICS[(i + k) % PICS.length] + '.jpg', cat: 'vocational',
+      lvl: r.level, mins: r.minutes, layers: r.layers, online: r.online, venue: r.venue, virtual: r.virtual, credits: 1,
+      free: false, weekly: false, comp: true, real: r });
+  }
+  SECT.forEach(function (s, k) {
+    var d = REAL && REAL[s.slug];
+    if (d) { s.liveTotal = d.total; LIVE_TOTAL += d.total; d.courses.forEach(function (r, i) { addReal(r, s, i, k); }); }
+    else s.topics.forEach(function (t, i) { add(t, s, i, 'vocational', s.slug + '/' + PICS[(i + k) % PICS.length]); });
+  });
   var pic = function (i) { var s = SECT[i % SECT.length]; return s ? s.slug + '/' + PICS[(i * 3) % PICS.length] : ''; };
   CORE.forEach(function (t, i) { add(t, ANY, i, 'vocational', pic(i)); });
   WELL.forEach(function (t, i) { add(t, ANY, i, 'wellbeing', pic(i + 5)); });
@@ -61,9 +74,13 @@
     var lv = $('#aLevel').value, dl = $('#aDel').value, paid = ($('input[name="aPaid"]:checked') || {}).value || 'all';
     return (ignoreCat || st.cat === 'all' || c.cat === st.cat) && (sel.value === 'all' || c.s === ANY || c.s.slug === sel.value) &&
       kwMatch(c, kw()) && (lv === 'all' || c.lvl === lv) && (paid === 'all' || (paid === 'free') === c.free) &&
-      (dl === 'all' || dl === 'online' || (dl === 'virtual' && c.virtual) || (dl === 'venue' && c.venue)) &&
+      (dl === 'all' || (dl === 'online' && c.online) || (dl === 'virtual' && c.virtual) || (dl === 'venue' && c.venue)) && countryOk(c) &&
       (!$('#aWeekly').checked || c.weekly) && (!$('#aFav').checked || favs[c.id]);
   }
+  /* a course for "UK" is open in all four nations */
+  function countryOk(c) { var v = $('#aCountry').value; if (v === 'all' || !c.real) return true; var l = c.real.countries; return !l.length || l.indexOf(v) > -1 || l.indexOf('UK') > -1; }
+  function countries(c) { return c.real ? c.real.countries : ['England', 'Scotland', 'Wales', 'Northern Ireland']; }
+  function plain(h) { var d = document.createElement('div'); d.innerHTML = h; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
   function sorter() {
     var v = $('#aSort').value;
     return function (a, b) {
@@ -99,7 +116,7 @@
   };
   function card(c) {
     var book = c.venue || c.virtual;
-    var del = '<li>' + IC.laptop + 'Online</li>' + (c.virtual ? '<li>' + IC.video + 'Virtual</li>' : '') + (c.venue ? '<li>' + IC.users + 'At Venue</li>' : '');
+    var del = (c.online ? '<li>' + IC.laptop + 'Online</li>' : '') + (c.virtual ? '<li>' + IC.video + 'Virtual</li>' : '') + (c.venue ? '<li>' + IC.users + 'At Venue</li>' : '');
     return '<li class="ac2">' +
       '<div class="ac2__media"><img src="' + c.img + '" alt="" width="360" height="270">' +
         '<button type="button" class="ac__heart" data-fav="' + c.id + '" aria-pressed="' + !!favs[c.id] + '" aria-label="Save ' + esc(c.t) + ' to favourites"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>' +
@@ -108,9 +125,11 @@
       '<div class="ac2__main">' +
         '<p class="ac2__tags"><span class="ac2__sec">' + esc(c.s.name) + '</span>' + (c.cat !== 'vocational' ? '<span class="ac2__cat ac2__cat--' + c.cat + '">' + CAT[c.cat] + '</span>' : '') + '</p>' +
         '<h3 class="ac2__t">' + esc(c.t) + '</h3>' +
-        '<p class="ac2__d">' + esc(blurb(c)) + '</p>' +
-        '<ul class="ac2__meta"><li>' + IC.bars + c.lvl + '</li><li class="ac2__mins">' + IC.clock + c.mins + ' mins (CPD)</li><li>' + IC.pin + 'England <i class="apl__plus" title="Also Scotland, Wales and Northern Ireland">+3</i></li>' + del + '</ul>' +
-        '<p class="ac2__price">Online: <b>' + (c.free ? 'Free' : c.credits + ' credit' + (c.credits > 1 ? 's' : '')) + '</b>' + (book ? ' · Virtual &amp; at venue: price on request' : '') + '</p>' +
+        '<p class="ac2__d">' + esc(c.real ? c.real.desc : blurb(c)) + '</p>' +
+        '<ul class="ac2__meta">' + (c.lvl ? '<li>' + IC.bars + esc(c.lvl) + '</li>' : '') + (c.mins ? '<li class="ac2__mins">' + IC.clock + c.mins + ' mins (CPD)</li>' : '') +
+          (c.real ? (c.real.countries.length ? '<li>' + IC.pin + esc(c.real.countries.join(', ')) + '</li>' : '') : '<li>' + IC.pin + 'England <i class="apl__plus" title="Also Scotland, Wales and Northern Ireland">+3</i></li>') + del + '</ul>' +
+        '<p class="ac2__price">' + (c.real ? (c.real.price ? 'Online: <b>' + esc(c.real.price) + '</b>' + (book ? ' · ' : '') : '') + (book ? 'Virtual &amp; at venue: price on request' : '')
+          : 'Online: <b>' + (c.free ? 'Free' : c.credits + ' credit' + (c.credits > 1 ? 's' : '')) + '</b>' + (book ? ' · Virtual &amp; at venue: price on request' : '')) + '</p>' +
       '</div>' +
       '<div class="ac2__side">' +
         (c.comp ? '<span class="ac2__comp"><svg aria-hidden="true"><use href="#i-check"/></svg>Competency Assessment</span>' : '<span class="ac2__comp ac2__comp--no">Certificate on completion</span>') +
@@ -140,7 +159,10 @@
     $('#aHeadN').textContent = res.length + ' course' + (res.length === 1 ? '' : 's');
     var secName = sel.value === 'all' ? 'All sectors' : sel.options[sel.selectedIndex].text;
     $('#aHeadS').textContent = secName + ' · ' + (st.cat === 'all' ? 'all categories' : CAT[st.cat]) + (kw() ? ' · “' + kw() + '”' : '');
-    $('#aMeta').textContent = res.length ? 'Showing ' + (from + 1) + '–' + Math.min(from + PER, res.length) + ' of ' + res.length + ' · example list for this preview' : '';
+    var cur = sel.value !== 'all' && SECT.filter(function (s) { return s.slug === sel.value; })[0];
+    var live = REAL ? (cur && cur.liveTotal ? ' · ' + cur.liveTotal.toLocaleString('en-GB') + ' ' + cur.name + ' courses on the live site, 8 shown in this preview'
+      : ' · ' + LIVE_TOTAL.toLocaleString('en-GB') + ' courses on the live site across these 9 sectors, 8 per sector shown in this preview') : ' · example list for this preview';
+    $('#aMeta').textContent = res.length ? 'Showing ' + (from + 1) + '–' + Math.min(from + PER, res.length) + ' of ' + res.length + live : '';
     list.innerHTML = res.length ? res.slice(from, from + PER).map(card).join('') :
       '<li class="aempty-sm">No courses match these filters. Try clearing a filter, or ask <b>Find my training</b> above and we’ll create it for you.</li>';
     $('#aPager').innerHTML = pager(res.length);
@@ -187,11 +209,16 @@
   var toast = document.createElement('div'); toast.className = 'atoast2'; toast.setAttribute('role', 'status'); toast.hidden = true; document.body.appendChild(toast);
   function say(t) { toast.innerHTML = t; toast.hidden = false; clearTimeout(say.t); say.t = setTimeout(function () { toast.hidden = true; }, 3600); }
 
+  function delivery(c) { return [c.online && 'Online', c.virtual && 'Virtual', c.venue && 'At your venue'].filter(Boolean).join(', '); }
+  function outlineText(h) {   /* the live outcomes text, as plain lines (list items become "- ") */
+    var d = document.createElement('div'); d.innerHTML = h.replace(/<li>/g, '<li>- ').replace(/<\/(p|li|h\d)>/g, '</$1>\n').replace(/<br>/g, '\n');
+    return d.textContent.split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n');
+  }
   function byId(id) { return ALL.filter(function (x) { return x.id === id; })[0]; }
   function download(c) {
-    var txt = c.t + '\n' + c.s.name + ' · ' + CAT[c.cat] + ' · ' + c.lvl + ' · ' + c.mins + ' CPD minutes\n\n' + blurb(c) + '\n\nBy the end of this course, learners will be able to:\n' +
-      outcomes(c).map(function (o) { return '- ' + o; }).join('\n') + '\n\nDelivery: Online' + (c.virtual ? ', Virtual' : '') + (c.venue ? ', At your venue' : '') +
-      '\nCountries: England, Scotland, Wales, Northern Ireland\n\nVocational Training Hub · vocationaltraininghub.com\n';
+    var txt = c.t + '\n' + c.s.name + ' · ' + CAT[c.cat] + (c.lvl ? ' · ' + c.lvl : '') + (c.mins ? ' · ' + c.mins + ' CPD minutes' : '') + '\n\n' +
+      (c.real ? outlineText(c.real.html) : blurb(c) + '\n\nBy the end of this course, learners will be able to:\n' + outcomes(c).map(function (o) { return '- ' + o; }).join('\n')) +
+      '\n\nDelivery: ' + delivery(c) + '\nCountries: ' + countries(c).join(', ') + '\n\nVocational Training Hub · vocationaltraininghub.com\n';
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
     a.download = c.t.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') + '-course-outline.txt';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -218,25 +245,94 @@
   document.body.appendChild(om);
   var omLast = null;
   function openModal(btn, mode) {
-    var c = byId(btn.dataset.out || btn.dataset.info); if (!c) return;
-    omLast = btn;
+    var c = byId(btn.dataset.out || btn.dataset.info || btn.dataset.omPop); if (!c) return;
+    if (!btn.dataset.omPop) omLast = btn;
+    om.firstChild.classList.toggle('omodal__box--wide', !!(c.real && mode === 'out'));
+    if (c.real && mode === 'out') { outView(c); return; }
     $('#omK').textContent = mode === 'out' ? 'Course outcomes' : 'Course details';
     $('#omTitle').textContent = c.t;
     $('#omBody').innerHTML = mode === 'out' ?
       '<p class="omodal__lede">By the end of this course, learners will be able to:</p><ul class="ticks">' + outcomes(c).map(function (x) { return '<li><svg><use href="#i-check"/></svg>' + esc(x) + '</li>'; }).join('') + '</ul>' :
-      '<p class="omodal__lede">' + esc(blurb(c)) + '</p><dl class="omodal__dl">' +
-        '<dt>Sector</dt><dd>' + esc(c.s.name) + '</dd><dt>Category</dt><dd>' + CAT[c.cat] + '</dd><dt>Level</dt><dd>' + c.lvl + '</dd>' +
-        '<dt>Length</dt><dd>' + c.mins + ' minutes (CPD)</dd><dt>Delivery</dt><dd>Online' + (c.virtual ? ', Virtual' : '') + (c.venue ? ', At your venue' : '') + '</dd>' +
-        '<dt>Price</dt><dd>Online: ' + (c.free ? 'Free' : c.credits + ' credit' + (c.credits > 1 ? 's' : '')) + ((c.venue || c.virtual) ? '; virtual and at venue: price on request' : '') + '</dd>' +
-        '<dt>Countries</dt><dd>England, Scotland, Wales, Northern Ireland</dd><dt>Assessment</dt><dd>' + (c.comp ? 'Competency Assessment and certificate' : 'Certificate on completion') + '</dd></dl>';
+      '<p class="omodal__lede">' + esc(c.real ? c.real.desc : blurb(c)) + '</p><dl class="omodal__dl">' +
+        '<dt>Sector</dt><dd>' + esc(c.s.name) + '</dd><dt>Category</dt><dd>' + CAT[c.cat] + '</dd>' + (c.lvl ? '<dt>Level</dt><dd>' + esc(c.lvl) + '</dd>' : '') +
+        (c.mins ? '<dt>Length</dt><dd>' + c.mins + ' minutes (CPD)</dd>' : '') + '<dt>Delivery</dt><dd>' + delivery(c) + '</dd>' +
+        '<dt>Price</dt><dd>' + (c.real ? [c.real.price && 'Online: ' + esc(c.real.price) + ' per learner', (c.venue || c.virtual) && 'virtual and at venue: price on request'].filter(Boolean).join('; ')
+          : 'Online: ' + (c.free ? 'Free' : c.credits + ' credit' + (c.credits > 1 ? 's' : '')) + ((c.venue || c.virtual) ? '; virtual and at venue: price on request' : '')) + '</dd>' +
+        (countries(c).length ? '<dt>Countries</dt><dd>' + esc(countries(c).join(', ')) + '</dd>' : '') + '<dt>Assessment</dt><dd>' + (c.comp ? 'Competency Assessment and certificate' : 'Certificate on completion') + '</dd></dl>';
     $('#omFoot').innerHTML = (c.venue || c.virtual ? '<button type="button" class="btn btn--primary" data-book-request data-course="' + esc(c.t) + '">Book Virtual / At Venue</button>' : '<a class="btn btn--primary" href="../signup/">Book this course online</a>') +
       '<button type="button" class="btn btn--white" data-om-x>Close</button>';
     om.hidden = false; document.body.style.overflow = 'hidden';
     om.querySelector('[data-om-x]').focus();
   }
+  /* VW1: same information as the live "Course Outcomes" pop-out; text copied from live (courses.js), nothing added */
+  var COMP_HELP = '<p>This course has been developed using evidence-based learning methodologies. In addition to the interactive content, learners will engage in reflective practice and complete an assessment aligned with the key learning outcomes detailed in the course breakdown.</p>' +
+    '<p>During the assessment, the interactive format allows learners to revisit relevant slides to reinforce their understanding and support accurate responses. Upon completion of the course, learners are also required to complete a Learning Outcome Review (LOR), in which they will articulate what they have learned and how they intend to apply this knowledge in their day-to-day practice.</p>' +
+    '<p><b>Tailor &amp; Enhance this Course.</b> Policy Integration: add your own specific organizational policies and procedures to the curriculum. Module Expansion: incorporate additional niche modules to meet specific professional standards. Outcome Customization: adjust the learning objectives to better fit your team\u2019s specific role requirements. Expert Support: reach out to support@vocationaltraininghub.com for expert tailoring assistance.</p>';
+  var INCLUDED = ['Unlimited access', 'Course badge', 'Course certificate', 'Include extensive handbook', 'Include learning outcome report'];
+  function shareUrl(c) { return location.origin + location.pathname + '?q=' + encodeURIComponent(c.t); }
+  function outView(c) {
+    var r = c.real, book = c.venue || c.virtual, u = encodeURIComponent(shareUrl(c)), t = encodeURIComponent(c.t);
+    var same = ALL.filter(function (x) { return x.real && x.s === c.s; }), at = same.indexOf(c);
+    var pop = [1, 2, 3].map(function (k) { return same[(at + k) % same.length]; }).filter(function (x) { return x && x !== c; });
+    var chip = function (h, cls) { return '<li class="omx__chip' + (cls ? ' ' + cls : '') + '">' + h + '</li>'; };
+    om.dataset.cid = c.id;
+    $('#omK').textContent = 'Course outcomes';
+    $('#omTitle').textContent = c.t;
+    $('#omBody').innerHTML =
+      '<div class="omx__acts"><button type="button" class="omx__act" data-om-fav aria-pressed="' + !!favs[c.id] + '"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Save to favourites</span></button>' +
+        '<button type="button" class="omx__act" data-om-share aria-expanded="false" aria-controls="omShare">' + I('M4 12v7h16v-7M12 3v12M7 8l5-5 5 5') + '<span>Share this course</span></button></div>' +
+      '<div class="omx__share" id="omShare" hidden><p><b>Share this course:</b> ' + esc(c.t) + '</p><ul>' +
+        '<li><button type="button" data-om-copy>Copy link</button></li>' +
+        '<li><a href="https://wa.me/?text=' + t + '%20' + u + '" target="_blank" rel="noopener">WhatsApp</a></li>' +
+        '<li><a href="mailto:?subject=' + t + '&amp;body=' + u + '">Email</a></li>' +
+        '<li><a href="https://www.linkedin.com/shareArticle?mini=true&amp;url=' + u + '" target="_blank" rel="noopener">LinkedIn</a></li>' +
+        '<li><a href="https://twitter.com/share?url=' + u + '" target="_blank" rel="noopener">X</a></li>' +
+        '<li><a href="https://www.facebook.com/sharer/sharer.php?u=' + u + '" target="_blank" rel="noopener">Facebook</a></li></ul></div>' +
+      '<div class="omx__top"><figure class="omx__ph"><img src="' + c.img + '" alt="" width="360" height="270"><figcaption>' +
+          (r.sector ? '<span class="ac2__sec">' + esc(r.sector) + '</span>' : '') + (r.pill ? '<span class="omx__pill">' + esc(r.pill) + '</span>' : '') + '</figcaption></figure>' +
+        '<div class="omx__facts"><ul class="omx__chips">' +
+          (r.level ? chip(IC.bars + esc(r.level)) : '') + r.countries.map(function (n) { return chip(IC.pin + esc(n)); }).join('') +
+          (r.minutes ? chip(IC.clock + 'CPD Minutes: ' + r.minutes) : '') +
+          '<li><button type="button" class="omx__chip omx__chip--comp" data-om-comp aria-expanded="false" aria-controls="omComp"><svg aria-hidden="true"><use href="#i-check"/></svg>Competency Assessment<span class="sr-only">: What is a Competency Assessment?</span>' + IC.info + '</button></li>' +
+          (r.layers ? chip(esc(r.layers) + ' Educational Layers', 'omx__chip--soft') : '') + '</ul>' +
+        '<div class="omx__help" id="omComp" hidden><p class="omx__hh">What is a Competency Assessment? <span>Evidence-based learning for professional excellence</span></p>' + COMP_HELP + '</div>' +
+        '<p class="omx__desc">' + esc(r.desc) + '</p>' +
+        '<ul class="omx__fmt">' + (c.online ? '<li>' + IC.laptop + 'Online</li>' : '') + (c.venue ? '<li>' + IC.users + 'At your venue</li>' : '') + (c.virtual ? '<li>' + IC.video + 'Virtual</li>' : '') + '</ul>' +
+        '<div class="omx__prices">' + (r.price ? '<p class="omx__pr"><small>Online</small><b>' + esc(r.price) + '</b><span>Per learner</span></p>' : '') +
+          (book ? '<p class="omx__pr omx__pr--q"><small>Virtual &amp; at your venue</small><b>Price on Request</b><span>Quoted per session</span></p>' : '') + '</div>' +
+        '<p class="omx__btns">' + (book ? '<button type="button" class="btn btn--primary btn--sm" data-book-request data-course="' + esc(c.t) + '">Book At Venue or Virtual <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>' : '') +
+          (c.online ? '<a class="btn btn--white btn--sm" href="../login/">Access Online Version With Credits</a>' : '') + '</p>' +
+        '<p class="omx__tc"><a href="../terms/">Terms and conditions</a> apply. This course is intended for personal development and does not provide a regulated qualification.</p></div></div>' +
+      '<div class="omx__cols"><section class="omx__lo" aria-labelledby="omLoH"><h3 id="omLoH">Learning Outcome</h3><div class="omx__rich">' + r.html + '</div>' +
+          '<div class="omx__note"><h4>Important note</h4><p>This course is intended for personal development only and does not provide a regulated qualification.</p></div>' +
+          '<div class="omx__note omx__note--soft"><h4>Discussed at booking</h4><p>Day-by-day structure, venue requirements and delegate numbers are agreed with your account manager when the session is booked.</p></div></section>' +
+        '<aside class="omx__inc" aria-labelledby="omIncH"><h3 id="omIncH">What\u2019s included</h3><ul class="ticks">' + INCLUDED.map(function (x) { return '<li><svg><use href="#i-check"/></svg>' + x + '</li>'; }).join('') + '</ul></aside></div>' +
+      (pop.length ? '<section class="omx__pop" aria-labelledby="omPopH"><h3 id="omPopH">Popular courses</h3><ul>' + pop.map(function (x) {
+        return '<li><button type="button" data-om-pop="' + x.id + '" aria-haspopup="dialog"><b>' + esc(x.t) + '</b><small>' + [x.lvl, x.layers ? x.layers + ' Educational Layers' : ''].filter(Boolean).map(esc).join(' \u00b7 ') + '</small></button></li>';
+      }).join('') + '</ul></section>' : '');
+    $('#omFoot').innerHTML = '<button type="button" class="btn btn--white" data-om-x>Close</button>';
+    om.hidden = false; document.body.style.overflow = 'hidden'; om.scrollTop = 0;
+    om.querySelector('[data-om-x]').focus();
+  }
   function closeOut() { if (om.hidden) return; om.hidden = true; document.body.style.overflow = ''; if (omLast) omLast.focus(); }
   om.addEventListener('click', function (e) {
     if (e.target === om || e.target.closest('[data-om-x]')) { closeOut(); return; }
+    var pp = e.target.closest('[data-om-pop]'); if (pp) { openModal(pp, 'out'); return; }
+    var fv = e.target.closest('[data-om-fav]');
+    if (fv) {
+      var cur = byId(om.dataset.cid); if (!cur) return;
+      favs[cur.id] = !favs[cur.id]; saveFavs(); fv.setAttribute('aria-pressed', String(!!favs[cur.id]));
+      if (favs[cur.id] && !USER) say('Saved for this visit. <a href="../signup/">Sign up free</a> to keep your favourites.');
+      render(true); return;
+    }
+    var sh = e.target.closest('[data-om-share], [data-om-comp]');
+    if (sh) { var pnl = $('#' + sh.getAttribute('aria-controls')); var o2 = sh.getAttribute('aria-expanded') !== 'true'; sh.setAttribute('aria-expanded', String(o2)); pnl.hidden = !o2; return; }
+    if (e.target.closest('[data-om-copy]')) {
+      var curC = byId(om.dataset.cid);
+      var url = curC ? shareUrl(curC) : location.href;
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { say('Link copied.'); }, function () { say('Copy this link: ' + esc(url)); }); else say('Copy this link: ' + esc(url));
+      return;
+    }
     var bk = e.target.closest('[data-book-request]');
     if (bk) {   /* hand over to the booking request; focus later returns to the card's own Book button */
       e.preventDefault(); e.stopPropagation(); om.hidden = true; document.body.style.overflow = '';
