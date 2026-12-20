@@ -41,11 +41,6 @@
     lastY = y;
   }, { passive: true });
 
-  /* design switch stays out of the way while the hero is on screen */
-  const vs = $('.vswitch');
-  const vsCheck = () => vs && vs.classList.toggle('is-away', scrollY < $('#hero').offsetHeight * .7);
-  addEventListener('scroll', vsCheck, { passive: true }); vsCheck();
-
   /* ---------- hero: continuous auto-play, never pauses on hover ---------- */
   const hero = $('#hero'), slides = $$('.hs'), chaps = $$('.chap');
   const DUR = 6500; let cur = 0, timer;
