@@ -535,10 +535,17 @@
     h.setAttribute('role', 'alert'); h.textContent = msg; h.hidden = false;
     clearTimeout(showHint.t); showHint.t = setTimeout(function () { h.hidden = true; }, 12000);
   }
+  function liveNotice(ta) {
+    if ($('#lh-notice')) return; /* legal-help shows its own notice */
+    var box = ta.closest('.ask,.askbox') || ta.parentNode, n = $('.fx-live-note');
+    if (!n) { n = el('p', 'fx-live-note'); n.setAttribute('role', 'status'); box.parentNode.insertBefore(n, box.nextSibling); ta.addEventListener('input', function () { if (ta.value) n.hidden = true; }); }
+    n.textContent = NOTICE; n.hidden = false;
+    try { n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { }
+  }
   function cta() {
     var ta = heroTextarea(); if (!ta) { openChat(); return; }
     var v = ta.value.trim();
-    if (v) { showHint(NOTICE); openChat(v); ta.value = ''; ta.dispatchEvent(new Event('input')); return; }
+    if (v) { liveNotice(ta); openChat(v); ta.value = ''; ta.dispatchEvent(new Event('input')); return; }
     openChat();
   }
   function catKeyFrom(t) { for (var i = 0; i < CATKEYS.length; i++) if (CATKEYS[i][1].test(t)) return CATKEYS[i][0]; return null; }
@@ -589,7 +596,7 @@
     document.addEventListener('click', function (e) {
       var a = e.target.closest('a'); if (a) { handleAnchor(a, e); return; }
       var b = e.target.closest('button'); if (!b) return;
-      if (/^(get my legal advice|find help)/i.test(b.textContent.trim()) && !b.closest('.lh-ask')) { e.preventDefault(); cta(); }
+      if (/^(get my legal advice|find help)/i.test(b.textContent.trim()) && !b.closest('.lh-ask,.lh-ask2')) { e.preventDefault(); cta(); }
       else if (b.getAttribute('aria-label') === 'Search') { e.preventDefault(); searchModal(); }
       else if (b.getAttribute('aria-label') === 'Notifications') { e.preventDefault(); toast('No new notifications.'); }
     });
@@ -740,6 +747,7 @@
   }
   function openAssessment() {
     var s = chat.s; if (!s.journey) s.journey = 'assess';
+    var ln = $('.fx-live-note'); if (ln) ln.hidden = true;
     s.assessed = true; s.view = 'assess'; say('', { kind: 'assessready' }); s.asIdx = s.msgs.length; save(); applyView();
   }
   function sheet(kind) {
