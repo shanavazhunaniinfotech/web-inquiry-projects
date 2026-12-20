@@ -80,7 +80,7 @@
   D.best = FIRST.map(id => (D.best || []).find(p => p.id === id)).filter(Boolean).concat((D.best || []).filter(p => !FIRST.includes(p.id)));
   const bestBadges = [null, ['Trail pick', 'badge--pine'], null, ['Local favorite', 'badge--pine'], ['Best seller', 'badge--sun'], ['Best seller'], ['Best seller', 'badge--sun'], null];
   const bestCards = (D.best || []).map((p, i) => card(p, bestBadges[i], { stock: true }));
-  bestCards.splice(3, 0, `<a href="#" class="promo"><img src="img/store-aisle.jpg" alt="" loading="lazy"><small>Staff picks</small><h3>Hand-picked at 412 Phoenix St.</h3><p>The gear our team grabs first for lake days, trails and camp.</p><span class="btn btn--sun">Shop all best sellers <svg><use href="#i-arrow"/></svg></span></a>`);
+  bestCards.splice(0, 0, `<a href="#" class="promo"><img src="img/store-aisle.jpg" alt="" loading="lazy"><small>Staff picks</small><h3>Hand-picked at 412 Phoenix St.</h3><p>The gear our team grabs first for lake days, trails and camp.</p><span class="btn btn--sun">Shop all best sellers <svg><use href="#i-arrow"/></svg></span></a>`);
   $('#bestGrid').innerHTML = bestCards.join('');
   const bc = { all: (D.best || []).length, apparel: (D.best || []).filter(p => !isGear(p)).length, gear: (D.best || []).filter(isGear).length };
   $$('[data-n]').forEach(el => el.textContent = bc[el.dataset.n]);
