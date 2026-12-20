@@ -35,12 +35,12 @@
   }
   /* VW1 (Neil 19 Dec): each sector lists 8 REAL courses read from the live catalogue (courses.js), each with the live
      "Course Outcomes" fields; live's own course count per sector is shown on the list. The sample topics stay as a fallback. */
-  var REAL = window.VTH_COURSES || null, LIVE_TOTAL = 0;
-  function addReal(r, s, i, k) {
+  var REAL = window.VTH_COURSES || null, LIVE_TOTAL = 0, LIVE_SHARED = 0;
+  function addReal(r, s, i, k, cat, img) {
     var n = ALL.length;
-    ALL.push({ id: 'c' + n, t: r.title, s: s, img: '../../img/hub/' + s.slug + '/' + PICS[(i + k) % PICS.length] + '.jpg', cat: 'vocational',
+    ALL.push({ id: 'c' + n, t: r.title, s: s, img: img || '../../img/hub/' + s.slug + '/' + PICS[(i + k) % PICS.length] + '.jpg', cat: cat || 'vocational',
       lvl: r.level, mins: r.minutes, layers: r.layers, online: r.online, venue: r.venue, virtual: r.virtual, credits: 1,
-      free: false, weekly: false, comp: true, real: r });
+      free: r.price === 'Free', weekly: false, comp: true, real: r });
   }
   SECT.forEach(function (s, k) {
     var d = REAL && REAL[s.slug];
@@ -48,9 +48,17 @@
     else s.topics.forEach(function (t, i) { add(t, s, i, 'vocational', s.slug + '/' + PICS[(i + k) % PICS.length]); });
   });
   var pic = function (i) { var s = SECT[i % SECT.length]; return s ? s.slug + '/' + PICS[(i * 3) % PICS.length] : ''; };
-  CORE.forEach(function (t, i) { add(t, ANY, i, 'vocational', pic(i)); });
-  WELL.forEach(function (t, i) { add(t, ANY, i, 'wellbeing', pic(i + 5)); });
-  LIFE.forEach(function (t, i) { add(t, ANY, i, 'life', pic(i + 8)); });
+  /* PM 20 Dec: the shared (not sector-specific) entries are real live Well-being and Life Skills courses too (11 each, A-Z) */
+  var SHARED = REAL && REAL._well_being && REAL._life_skills;
+  if (SHARED) {
+    REAL._well_being.courses.forEach(function (r, i) { addReal(r, ANY, i, 0, 'wellbeing', '../../img/hub/' + pic(i + 5) + '.jpg'); });
+    REAL._life_skills.courses.forEach(function (r, i) { addReal(r, ANY, i, 0, 'life', '../../img/hub/' + pic(i + 8) + '.jpg'); });
+    LIVE_SHARED = REAL._well_being.total + REAL._life_skills.total;
+  } else {
+    CORE.forEach(function (t, i) { add(t, ANY, i, 'vocational', pic(i)); });
+    WELL.forEach(function (t, i) { add(t, ANY, i, 'wellbeing', pic(i + 5)); });
+    LIFE.forEach(function (t, i) { add(t, ANY, i, 'life', pic(i + 8)); });
+  }
 
   /* favourites: kept for signed-in users, for this visit only for guests (the banner invites them to sign up) */
   var favs = {};
@@ -123,7 +131,7 @@
         (c.weekly ? '<span class="ac2__flag">Free this week</span>' : '') +
       '</div>' +
       '<div class="ac2__main">' +
-        '<p class="ac2__tags"><span class="ac2__sec">' + esc(c.s.name) + '</span>' + (c.cat !== 'vocational' ? '<span class="ac2__cat ac2__cat--' + c.cat + '">' + CAT[c.cat] + '</span>' : '') + '</p>' +
+        '<p class="ac2__tags"><span class="ac2__sec">' + esc(c.real && c.real.sector ? c.real.sector : c.s.name) + '</span>' + (c.cat !== 'vocational' && !(c.real && c.real.sector === CAT[c.cat]) ? '<span class="ac2__cat ac2__cat--' + c.cat + '">' + CAT[c.cat] + '</span>' : '') + '</p>' +
         '<h3 class="ac2__t">' + esc(c.t) + '</h3>' +
         '<p class="ac2__d">' + esc(c.real ? c.real.desc : blurb(c)) + '</p>' +
         '<ul class="ac2__meta">' + (c.lvl ? '<li>' + IC.bars + esc(c.lvl) + '</li>' : '') + (c.mins ? '<li class="ac2__mins">' + IC.clock + c.mins + ' mins (CPD)</li>' : '') +
@@ -161,7 +169,7 @@
     $('#aHeadS').textContent = secName + ' · ' + (st.cat === 'all' ? 'all categories' : CAT[st.cat]) + (kw() ? ' · “' + kw() + '”' : '');
     var cur = sel.value !== 'all' && SECT.filter(function (s) { return s.slug === sel.value; })[0];
     var live = REAL ? (cur && cur.liveTotal ? ' · ' + cur.liveTotal.toLocaleString('en-GB') + ' ' + cur.name + ' courses on the live site, 8 shown in this preview'
-      : ' · ' + LIVE_TOTAL.toLocaleString('en-GB') + ' courses on the live site across these 9 sectors, 8 per sector shown in this preview') : ' · example list for this preview';
+      : ' · ' + (LIVE_TOTAL + LIVE_SHARED).toLocaleString('en-GB') + ' courses on the live site (9 sectors' + (LIVE_SHARED ? ', Well-being and Life Skills' : '') + '), ' + ALL.length + ' shown in this preview') : ' · example list for this preview';
     $('#aMeta').textContent = res.length ? 'Showing ' + (from + 1) + '–' + Math.min(from + PER, res.length) + ' of ' + res.length + live : '';
     list.innerHTML = res.length ? res.slice(from, from + PER).map(card).join('') :
       '<li class="aempty-sm">No courses match these filters. Try clearing a filter, or ask <b>Find my training</b> above and we’ll create it for you.</li>';
@@ -272,7 +280,7 @@
   function shareUrl(c) { return location.origin + location.pathname + '?q=' + encodeURIComponent(c.t); }
   function outView(c) {
     var r = c.real, book = c.venue || c.virtual, u = encodeURIComponent(shareUrl(c)), t = encodeURIComponent(c.t);
-    var same = ALL.filter(function (x) { return x.real && x.s === c.s; }), at = same.indexOf(c);
+    var same = ALL.filter(function (x) { return x.real && x.s === c.s && x.cat === c.cat; }), at = same.indexOf(c);
     var pop = [1, 2, 3].map(function (k) { return same[(at + k) % same.length]; }).filter(function (x) { return x && x !== c; });
     var chip = function (h, cls) { return '<li class="omx__chip' + (cls ? ' ' + cls : '') + '">' + h + '</li>'; };
     om.dataset.cid = c.id;
@@ -289,7 +297,7 @@
         '<li><a href="https://twitter.com/share?url=' + u + '" target="_blank" rel="noopener">X</a></li>' +
         '<li><a href="https://www.facebook.com/sharer/sharer.php?u=' + u + '" target="_blank" rel="noopener">Facebook</a></li></ul></div>' +
       '<div class="omx__top"><figure class="omx__ph"><img src="' + c.img + '" alt="" width="360" height="270"><figcaption>' +
-          (r.sector ? '<span class="ac2__sec">' + esc(r.sector) + '</span>' : '') + (r.pill ? '<span class="omx__pill">' + esc(r.pill) + '</span>' : '') + '</figcaption></figure>' +
+          (r.sector ? '<span class="ac2__sec">' + esc(r.sector) + '</span>' : '') + (r.pill && r.pill !== r.sector ? '<span class="omx__pill">' + esc(r.pill) + '</span>' : '') + '</figcaption></figure>' +
         '<div class="omx__facts"><ul class="omx__chips">' +
           (r.level ? chip(IC.bars + esc(r.level)) : '') + r.countries.map(function (n) { return chip(IC.pin + esc(n)); }).join('') +
           (r.minutes ? chip(IC.clock + 'CPD Minutes: ' + r.minutes) : '') +
