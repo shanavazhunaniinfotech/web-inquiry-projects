@@ -76,9 +76,12 @@
   }
 
   /* best sellers */
-  const bestBadges = [['Local favorite', 'badge--pine'], ['Best seller', 'badge--sun'], ['Best seller'], null, ['Trail pick', 'badge--pine'], null, ['Best seller', 'badge--sun'], null, null];
-  $('#bestGrid').innerHTML = `<a href="#" class="promo"><img src="img/store-aisle.jpg" alt="" loading="lazy"><small>Staff picks</small><h3>Hand-picked at 412 Phoenix St.</h3><p>The gear our team grabs first for lake days, trails and camp.</p><span class="btn btn--sun">Shop all best sellers <svg><use href="#i-arrow"/></svg></span></a>`
-    + (D.best || []).map((p, i) => card(p, bestBadges[i], { stock: true })).join('');
+  const FIRST = ['menss-renegade™-pants-klassik', 'womens-ferrosi-shorts-7', 'crew-hooded-midlayer-jacket-2'];
+  D.best = FIRST.map(id => (D.best || []).find(p => p.id === id)).filter(Boolean).concat((D.best || []).filter(p => !FIRST.includes(p.id)));
+  const bestBadges = [null, ['Trail pick', 'badge--pine'], null, ['Local favorite', 'badge--pine'], ['Best seller', 'badge--sun'], ['Best seller'], ['Best seller', 'badge--sun'], null];
+  const bestCards = (D.best || []).map((p, i) => card(p, bestBadges[i], { stock: true }));
+  bestCards.splice(3, 0, `<a href="#" class="promo"><img src="img/store-aisle.jpg" alt="" loading="lazy"><small>Staff picks</small><h3>Hand-picked at 412 Phoenix St.</h3><p>The gear our team grabs first for lake days, trails and camp.</p><span class="btn btn--sun">Shop all best sellers <svg><use href="#i-arrow"/></svg></span></a>`);
+  $('#bestGrid').innerHTML = bestCards.join('');
   const bc = { all: (D.best || []).length, apparel: (D.best || []).filter(p => !isGear(p)).length, gear: (D.best || []).filter(isGear).length };
   $$('[data-n]').forEach(el => el.textContent = bc[el.dataset.n]);
   /* new arrivals */
@@ -130,30 +133,10 @@
   slides.forEach(sl => { $('.slide__bg', sl).loading = 'eager'; });
   go(0);
 
-  /* ---------- brands: spotlight + logo wall ---------- */
+  /* ---------- brands: logo wall ---------- */
   const brands = (window.CO_BRANDS || []).slice(0, 20);
   const fine = matchMedia('(hover:hover)').matches;
-  $('#bWall').innerHTML = brands.map((b, i) => `<a href="#" class="btile ${/kuhl|helly/.test(b.logo) ? 'is-dark' : ''}" data-b="${i}" aria-label="Shop ${esc(b.n)}"><img src="${b.logo}" alt="${esc(b.n)} logo" loading="lazy"><small>${b.c} products</small></a>`).join('');
-  const bfImg = $('#bfImg'), bfImg2 = $('#bfImg2'), bar = $('#bfBar');
-  const BDUR = 3800; let bi = -1, bT, wallHover = false;
-  function spot(i, manual) {
-    if (i === bi) return; bi = i; const b = brands[i];
-    $$('.btile').forEach(t => t.classList.toggle('is-active', +t.dataset.b === i));
-    const pair = bfImg.classList.contains('is-out') ? [bfImg, bfImg2] : [bfImg2, bfImg];
-    pair[0].src = b.i || 'img/store-apparel.jpg'; pair[0].alt = b.n; pair[0].classList.remove('is-out'); pair[1].classList.add('is-out');
-    $('#bfLogo').src = b.logo; $('#bfLogo').alt = b.n + ' logo';
-    $('#bfDesc').textContent = b.d; $('#bfCount').textContent = b.c; $('#bfCta').textContent = 'Shop ' + b.n;
-    bar.classList.remove('is-run'); void bar.offsetWidth;
-    clearTimeout(bT);
-    if (!manual) { bar.style.setProperty('--bdur', BDUR + 'ms'); bar.classList.add('is-run'); bT = setTimeout(() => { if (!wallHover) spot((bi + 1) % 12); }, BDUR); }
-  }
-  $$('.btile').forEach(t => {
-    if (fine) t.addEventListener('mouseenter', () => spot(+t.dataset.b, true));
-    t.addEventListener('click', e => { if (!fine) { e.preventDefault(); spot(+t.dataset.b, true); $('#bFeat').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
-  });
-  $('#bWall').addEventListener('mouseenter', () => { wallHover = true; });
-  $('#bWall').addEventListener('mouseleave', () => { wallHover = false; const n = bi; bi = -1; spot(n); });
-  spot(0);
+  $('#bWall').innerHTML = brands.map((b, i) => `<a href="#" class="btile ${/kuhl/.test(b.logo) ? 'is-dark' : ''}" data-b="${i}" aria-label="Shop ${esc(b.n)}"><img src="${b.logo}" alt="${esc(b.n)} logo" loading="lazy"><small>${b.c} products</small></a>`).join('');
   const tq = $('.trust__track'); tq.innerHTML += tq.innerHTML;
 
   /* ---------- reviews wall ---------- */
@@ -306,7 +289,7 @@
   big.addEventListener('mouseleave', () => chs.forEach(c => c.classList.remove('is-near')));
 
   /* ---------- reveal + counters ---------- */
-  const rvEls = $$('.sec-head, .vhead, .cat, .card, .promo, .bfeat, .vphoto, .ticket, .map, .rv2__summary, .rv2__wall, .about2__media, .about2__copy, .new__intro, .news__box, .footer__top');
+  const rvEls = $$('.sec-head, .vhead, .cat, .card, .promo, .btile, .vphoto, .ticket, .map, .rv2__summary, .rv2__wall, .about2__media, .about2__copy, .new__intro, .news__box, .footer__top');
   rvEls.forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = ((i % 4) * 80) + 'ms'; });
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (!en.isIntersecting) return; en.target.classList.add('is-in'); io.unobserve(en.target);
