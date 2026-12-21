@@ -1,6 +1,6 @@
 /* Wees Voorbereid · V2 shop / collection page */
 (() => {
-  const { $, $$, P, PACKS, SINGLES, eur, pic, photo, url, FREE, cut, pad } = WV;
+  const { BASE, I, $, $$, P, PACKS, SINGLES, eur, pic, photo, url, FREE, cut, pad } = WV;
 
   const C = {
     all: { chip: 'Alles', t: 'Alle <em>producten.</em>', d: 'Complete 72-uurs noodpakketten en losse producten om je eigen kit aan te vullen.', title: 'Shop noodpakketten & losse producten', f: () => true },
@@ -26,7 +26,7 @@
   /* ---------- Cards ---------- */
   const save = p => p.c ? Math.round((1 - p.p / p.c) * 100) : 0;
   function card(k, i) {
-    const p = P[k], alt = p.pack ? (k === 'premium' ? '../img/couple.webp' : '') : photo(k);
+    const p = P[k], alt = p.pack ? (k === 'premium' ? I + 'couple.webp' : '') : photo(k);
     const badge = p.soldout ? '<span class="sc-b sc-out">Tijdelijk uitverkocht</span>' : p.hot ? '<span class="sc-b sc-hot">★ Meest gekozen</span>' : p.promo ? '<span class="sc-b">Promo</span>' : p.pack ? `<span class="sc-b sc-w">${p.badge}</span>` : '';
     return `<article class="sc ${p.pack ? 'sc-pack' : ''} ${p.hot ? 'sc-hotc' : ''}" style="--i:${i}">
       <a href="${url(k)}" class="sc-img ${p.pack ? 'ph' : ''} ${alt ? 'has-alt' : ''}">${badge}${save(p) ? `<span class="sc-pct">−${save(p)}%</span>` : ''}
@@ -42,7 +42,7 @@
       </div>
     </article>`;
   }
-  const tileFinder = `<a href="index.html#keuzehulp" class="sc sc-tile sc-tile-dk"><span class="kicker light">Keuzehulp</span><b>Welk pakket<br><em>past bij jou?</em></b><span class="sc-tile-s">3 vragen · 20 seconden</span><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>`;
+  const tileFinder = `<a href="${BASE}#keuzehulp" class="sc sc-tile sc-tile-dk"><span class="kicker light">Keuzehulp</span><b>Welk pakket<br><em>past bij jou?</em></b><span class="sc-tile-s">3 vragen · 20 seconden</span><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>`;
   const tileShip = `<div class="sc sc-tile sc-tile-y"><span class="kicker ink">Vandaag verzonden</span><b class="sc-clock" id="tileClock">--:--</b><span class="sc-tile-s" id="tileTxt">Besteld voor 15:00 op een werkdag = dezelfde dag de deur uit.</span><span class="sc-tile-f">Gratis verzending vanaf €49 · Bpost &amp; PostNL</span></div>`;
 
   /* ---------- Draw ---------- */
@@ -70,7 +70,7 @@
     $('#crumbC').innerHTML = st.c === 'all' ? '' : `<span>/</span>${c.chip}`;
     document.title = `${c.title} | Wees Voorbereid`;
     const q = new URLSearchParams(); if (st.c !== 'all') q.set('c', st.c); if (st.sort !== 'aanbevolen') q.set('sort', st.sort);
-    history.replaceState(null, '', 'shop.html' + (q.toString() ? '?' + q : ''));
+    history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
     if (user) { const top = $('#producten').offsetTop - 70; if (scrollY > top) WV.lenis ? WV.lenis.scrollTo(top, { immediate: true }) : scrollTo(0, top); }
     tick();
   }

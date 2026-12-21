@@ -6,7 +6,9 @@
   const eur = n => '€' + n.toFixed(2).replace('.', ',');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer:fine)').matches;
-  const I = '../img/';
+  /* absolute paths, so the same code works on /versie-2/, /versie-2/shop/ and /versie-2/product/ */
+  const BASE = new URL('.', document.currentScript.src).href;
+  const I = new URL('../img/', BASE).href;
   const FREE = 49;
 
   /* ---------- Catalogue: real products + prices from weesvoorbereid.be (check in Webnode before import) ---------- */
@@ -41,7 +43,7 @@
   const SINGLES = ['radiosolar', 'ehbo', 'powerbank', 'zaklampsolar', 'zonnepaneel', 'zak', 'nooddeken', 'zakmes', 'radio', 'batterijen', 'survivalmes', 'aanstekers', 'zaklamp', 'powerbanksmall'];
   const pic = k => P[k].img ? `${I}${P[k].img}.webp` : `${I}cut/${P[k].cut}.webp`;
   const photo = k => P[k].img ? `${I}${P[k].img}.webp` : `${I}${P[k].cut}.webp`;
-  const url = k => `product.html?p=${k}`;
+  const url = k => `${BASE}product/?p=${k}`;
 
   /* Real reviews from the current site, word for word. k = product they are about */
   const R = [
@@ -227,6 +229,6 @@
     lenis ? lenis.scrollTo(el, { offset: -80 }) : el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   });
 
-  window.WV = { $, $$, P, PACKS, SINGLES, R, eur, pic, photo, url, FREE, reduce, fine, add, openCart, closeCart, toast, flash, cut, delivery, day, pad, reviewCard, initAcc, sub, count, onCart: f => { hooks.push(f); f(sub(), count()); }, get lenis() { return lenis; } };
+  window.WV = { BASE, I, $, $$, P, PACKS, SINGLES, R, eur, pic, photo, url, FREE, reduce, fine, add, openCart, closeCart, toast, flash, cut, delivery, day, pad, reviewCard, initAcc, sub, count, onCart: f => { hooks.push(f); f(sub(), count()); }, get lenis() { return lenis; } };
   render();
 })();

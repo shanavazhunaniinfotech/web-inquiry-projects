@@ -1,12 +1,12 @@
 /* Wees Voorbereid · V2 product page (one template for packs and loose products, like a Shopify product template)
-   product.html?p=premium | plus | basis | ehbo | radio ...   Preview the sold-out state with &demo=uitverkocht */
+   product/?p=premium | plus | basis | ehbo | radio ...   Preview the sold-out state with &demo=uitverkocht */
 (() => {
-  const { $, $$, P, PACKS, R, eur, pic, photo, url, FREE, add, flash, cut, delivery, day, pad, initAcc, toast } = WV;
+  const { BASE, I, $, $$, P, PACKS, R, eur, pic, photo, url, FREE, add, flash, cut, delivery, day, pad, initAcc, toast } = WV;
   const qs = new URLSearchParams(location.search);
   let k = P[qs.get('p')] ? qs.get('p') : 'premium';
   if (qs.get('demo') === 'uitverkocht') P[k].soldout = true;
 
-  const CUT = n => `../img/cut/${n}.webp`;
+  const CUT = n => `${I}cut/${n}.webp`;
   const ico = {
     clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/></svg>',
@@ -25,7 +25,7 @@
   function slides(p) {
     if (!p.pack) return [{ src: pic(k), alt: p.n, ct: 1 }, { src: photo(k), alt: p.n + ' in gebruik', cv: 1 }];
     const S = [{ src: pic(k), alt: p.n + ': de doos', cv: 1 }, { col: 1 }];
-    if (k === 'premium') S.push({ src: '../img/couple.webp', alt: 'Gezin thuis met het PREMIUM noodpakket', cv: 1 });
+    if (k === 'premium') S.push({ src: I + 'couple.webp', alt: 'Gezin thuis met het PREMIUM noodpakket', cv: 1 });
     p.inc.filter(i => i[3] || ['radio', 'zaklamp', 'ehbo'].includes(i[0])).slice(0, 3).forEach(i => S.push({ src: CUT(i[0]), alt: `${i[1]} ${i[2]}`, ct: 1, cap: `${i[1]} · ${i[2]}` }));
     return S;
   }
@@ -144,7 +144,7 @@
         ${(p.miss || []).map(() => `<figure class="in-it in-miss"><span class="in-up">Niet in BASIS</span><span class="in-img"><img src="${CUT('waterdichte-zak')}" alt="Waterdichte opbergzak" loading="lazy"></span><figcaption><b>Opbergzak</b>los te koop · ${eur(P.zak.p)}</figcaption><button class="btn btn-ink btn-sm" data-up="zak">+ Voeg toe</button></figure>`).join('')}</div>
         <div class="in-add"><div class="in-add-t"><b>Zelf nog toevoegen</b><p>Het pakket bevat de toestellen en hulpmiddelen. Dit leg je er zelf bij:</p></div>
           <ul><li>Water: 3 liter per persoon per dag</li><li>Houdbare voeding</li><li>Je medicatie</li><li>Contant geld &amp; kopieën van documenten</li></ul>
-          <a href="index.html#checklist" class="btn btn-ink">Gratis 72u-checklist</a></div>`;
+          <a href="${BASE}#checklist" class="btn btn-ink">Gratis 72u-checklist</a></div>`;
     } else {
       const L = IN[k] && IN[k].length ? IN[k] : PACKS;
       const has = IN[k] && IN[k].length;
@@ -212,7 +212,7 @@
     const p = P[k];
     document.title = `${p.n}${p.pack ? ' voor 72 uur' : ''} | Wees Voorbereid`;
     $('meta[name=description]').content = p.lead;
-    $('#crumbs').innerHTML = `<a href="index.html">Home</a><span>/</span><a href="shop.html?c=${p.pack ? 'noodpakketten' : p.cat.toLowerCase()}">${p.pack ? 'Noodpakketten' : p.cat}</a><span>/</span><span aria-current="page">${p.s || p.n}</span>`;
+    $('#crumbs').innerHTML = `<a href="${BASE}">Home</a><span>/</span><a href="${BASE}shop/?c=${p.pack ? 'noodpakketten' : p.cat.toLowerCase()}">${p.pack ? 'Noodpakketten' : p.cat}</a><span>/</span><span aria-current="page">${p.s || p.n}</span>`;
     $('#galBadge').textContent = p.c ? `−${Math.round((1 - p.p / p.c) * 100)}%` : '';
     $('#galBadge').hidden = !p.c;
     gallery(p); buybox(); acc(); inside(); compare(); reviews(); cross(); faq();
