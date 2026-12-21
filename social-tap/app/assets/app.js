@@ -473,3 +473,14 @@
   charts();
   entrance();
 })();
+// Toggle buttons say which one is selected (aria-pressed), and a view toggle highlights the one clicked.
+// Clicking the option that is already selected changes nothing, by design.
+(function () {
+  var SEL = '.view-toggle > button, .chip[data-toggle], .adm-folders button[data-folder], button.f[data-folder]';
+  function sync() { document.querySelectorAll(SEL).forEach(function (b) { b.setAttribute('aria-pressed', b.classList.contains('is-on') ? 'true' : 'false'); }); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.view-toggle > button'); if (b) Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('is-on', x === b); });
+  }, true);
+  var t = 0; new MutationObserver(function () { if (!t) t = requestAnimationFrame(function () { t = 0; sync(); }); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  sync();
+})();

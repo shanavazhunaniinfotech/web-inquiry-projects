@@ -8,7 +8,7 @@
   ['holds', 'fixes', 'cases', 'appr', 'rules', 'alog', 'replays'].forEach(function (k) { AD[k] = AD[k] || (k === 'rules' ? {} : []); });
   var ADM = window.ST_ADM || { as: 'super', name: 'Super admin', pages: [] };
   var page = document.body.dataset.page, canMoney = ADM.as === 'super' || ADM.as === 'finance';
-  var stat = function (ic, cls, l, v, f) { return '<div class="stat"><div class="stat-ic ' + cls + '"><i class="ph-duotone ph-' + ic + '"></i></div><div><div class="stat-label">' + l + '</div><div class="stat-val">' + v + '</div>' + (f ? '<div class="stat-foot">' + f + '</div>' : '') + '</div></div>'; };
+  var stat = function (ic, cls, l, v, f, h) { return '<' + (h ? 'a href="' + h + '"' : 'div') + ' class="stat"><div class="stat-ic ' + cls + '"><i class="ph-duotone ph-' + ic + '"></i></div><div><div class="stat-label">' + l + '</div><div class="stat-val">' + v + '</div>' + (f ? '<div class="stat-foot">' + f + '</div>' : '') + '</div></' + (h ? 'a' : 'div') + '>'; };
   var head = function (sec, o) { o.noBiz = true; o.eyebrow = 'Admin · Sales & Bookings'; return (sec ? X.subnav(sec) : '') + X.head(o); };
   var alog = function (t) { AD.alog.unshift({ t: t, by: ADM.name === 'Super admin' ? 'Hannah C.' : ADM.name, at: X.stamp() }); X.save(); };
   var reload = function (ms) { setTimeout(function () { location.reload(); }, ms || 500); };
@@ -30,7 +30,7 @@
     var open = rs.filter(function (r) { return r.st === 'awaiting' || r.st === 'request' || r.st === 'new'; }).length, refunds = rs.filter(function (r) { return /refund/.test(r.pay); }).length;
     var by = {}; sales.forEach(function (r) { by[r.biz] = (by[r.biz] || 0) + r.paid - (r.refund || 0); });
     return head('ad-ops', { title: 'Sales <span class="pk">overview</span>', sub: 'All businesses on Social Tap, last 30 days. Clock: ' + esc(D.NOW) + '.' }) + liveCard() +
-      '<div class="grid g-4 mt-16">' + stat('currency-gbp', 'green', 'Paid by buyers', money(paid), 'Last 30 days · before refunds · ' + sales.length + ' paid orders and bookings') + stat('percent', 'purple', 'Social Tap fees', money(fees), rules().fee + '% of paid sales after refunds') + stat('hourglass-medium', 'amber', 'Waiting on sellers', open, 'Orders, requests and enquiries') + stat('arrow-u-up-left', 'red', 'Refunds', refunds, 'Requested or done') + '</div>' +
+      '<div class="grid g-4 mt-16">' + stat('currency-gbp', 'green', 'Paid by buyers', money(paid), 'Last 30 days · before refunds · ' + sales.length + ' paid orders and bookings', L('sales-orders', '?f=paid')) + stat('percent', 'purple', 'Social Tap fees', money(fees), rules().fee + '% of paid sales after refunds', L('sales-fees')) + stat('hourglass-medium', 'amber', 'Waiting on sellers', open, 'Orders, requests and enquiries', L('sales-orders', '?f=waiting')) + stat('arrow-u-up-left', 'red', 'Refunds', refunds, 'Requested or done', L('sales-refunds')) + '</div>' +
       '<div class="grid g-main mt-16"><section class="card card-pad-0"><div class="card-head sx-pad"><h2><i class="ph-duotone ph-storefront"></i>By business</h2></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Business</th><th>Net sales</th><th>Store</th></tr></thead><tbody>' +
       Object.keys(D.BIZ).map(function (k) { return '<tr><td>' + esc(bizN(k)) + '</td><td class="num">' + money(by[k] || 0) + '</td><td>' + (k === 'spring' && ST.demo.disc ? '<span class="badge b-red">Disconnected</span>' : '<span class="badge b-green">Healthy</span>') + '</td></tr>'; }).join('') + '</tbody></table></div></section>' +
       '<section class="card"><div class="card-head"><h2><i class="ph-duotone ph-warning-circle"></i>Needs attention</h2></div><ul class="list">' +
@@ -39,9 +39,9 @@
 
   // ---------------------------------------------------------------- A2 · all orders
   X.R['admin:sales-orders'] = function () {
-    var rs = allR();
+    var kf = X.kf(), rs = allR().filter(function (r) { return !kf || kf[1](r); });
     return head('ad-ops', { title: 'All orders <span class="pk">&amp; bookings</span>', sub: 'Every order, booking, ticket, enquiry and claim across all businesses.', actions: '<button type="button" class="btn btn-ghost" id="ao-ex"><i class="ph-bold ph-download-simple"></i>Export</button>' }) +
-      '<div class="toolbar mt-16"><label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="ao-q" placeholder="Search ref, item, business or creator…" aria-label="Search orders"></label></div>' +
+      '<div class="toolbar mt-16"><label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="ao-q" placeholder="Search ref, item, business or creator…" aria-label="Search orders"></label></div>' + X.kfBar(kf, rs.length, L('sales-orders')) +
       '<section class="card card-pad-0 mt-12"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ref</th><th>Business</th><th>Item</th><th>Creator</th><th>Paid</th><th>Status</th><th>Payment</th><th>Commission</th></tr></thead><tbody data-paginate="10" data-noun="records" data-pg-search="#ao-q">' +
       rs.map(function (r) { var c = D.CREATORS[r.creator]; return '<tr' + (r.live ? ' class="sx-live-row"' : '') + '><td><code>' + esc(r.id) + '</code><small class="muted"> ' + esc(X.KIND[r.kind] || r.kind) + '</small>' + (r.live ? ' <span class="badge b-pink no-dot">New</span>' : '') + '</td><td>' + esc(bizN(r.biz)) + '</td><td>' + esc(r.item) + '</td><td>' + (c ? esc(c.name) + (r.camp ? '<small class="muted"> · ' + esc(r.camp) + '</small>' : '') : '<span class="muted">None</span>') + '</td><td class="num">' + money(r.paid) + '</td><td>' + X.stB(r) + '</td><td>' + X.payB(r) + '</td><td>' + X.outB(r) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
   };

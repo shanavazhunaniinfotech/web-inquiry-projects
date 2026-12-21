@@ -42,10 +42,22 @@
     if (a) { setAs(a.dataset.as); location.href = '../app/creator/sales/'; return; }
     if (e.target.closest('[data-admin]')) { try { localStorage.removeItem('st-adm-out'); } catch (er) { /* private mode */ } }
   });
-  $('#sd-reset').addEventListener('click', function () {
+  // Reset asks once: the button turns into a confirm step, and the result shows next to it
+  var armed = false, btn = $('#sd-reset'), label = btn.innerHTML;
+  function disarm() { armed = false; btn.innerHTML = label; btn.classList.remove('is-armed'); var k = $('#sd-keep'); if (k) k.remove(); }
+  btn.addEventListener('click', function () {
+    if (!armed) {
+      armed = true; btn.classList.add('is-armed'); btn.innerHTML = '<i class="ph-bold ph-warning"></i>Yes, clear everything';
+      $('#sd-msg').textContent = 'This clears all campaigns, orders and accounts made in this browser. Click again to confirm.';
+      btn.insertAdjacentHTML('afterend', '<button type="button" class="sd-btn" id="sd-keep">Keep my demo</button>');
+      $('#sd-keep').addEventListener('click', function () { disarm(); $('#sd-msg').textContent = 'Nothing was cleared.'; btn.focus(); });
+      return;
+    }
+    disarm();
     if (K) K.reset();
     try { localStorage.removeItem('st-adm-out'); } catch (er) { /* private mode */ }
     $('#sd-msg').textContent = 'Demo reset. Everything is back to the start, so you can try it again from step 1.';
     custLinks(); status(); step4();
+    $('#sd-msg').scrollIntoView({ block: 'center', behavior: 'smooth' });
   });
 })();

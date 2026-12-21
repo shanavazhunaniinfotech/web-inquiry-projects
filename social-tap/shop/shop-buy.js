@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const S = window.SHOP;
-  const { $, $$, IMG, esc, gbp, money, NOW, dt, dLong, addH, SELLERS, CREATORS, PRODUCTS, CODES, store, qs, toast, modal, closeModal, field, sumRows, emailLink } = S;
+  const { $, $$, IMG, esc, gbp, money, NOW, dt, dLong, addH, SELLERS, CREATORS, PRODUCTS, CODES, linkCode, store, qs, toast, modal, closeModal, field, sumRows, emailLink } = S;
   const main = () => $('main');
   const img = (p, i = 0) => IMG + p.imgs[i];
 
@@ -41,7 +41,8 @@
   S.pages['creator-page'] = function () {
     const m = CREATORS.maya, sel = SELLERS.spring;
     S.shell({ who: { creator: 'maya', title: 'Spring Edit', sub: 'Paid partnership with Spring Edit', home: '#' }, biz: 'spring' });
-    const prods = ['handbag', 'trainers', 'jacket'].map(k => PRODUCTS[k]);
+    const LC = linkCode('spring'), CODE = LC ? LC.code : 'MAYA10', PCT = LC ? LC.pct : 10, ENDS = LC ? LC.ends : CODES.MAYA10.ends;
+    const prods = (LC && LC.items.length ? LC.items : ['handbag', 'trainers', 'jacket']).map(k => PRODUCTS[k]);
     const story = [['p3.jpg', 'center 20%', 'My go-to pieces for spring, all from Spring Edit.'], ['goal-sales.jpg', 'center 30%', 'The Willow bag goes with everything.'], ['p12.jpg', 'center 25%', 'The Harbour jacket, worn every day for a month.'], ['post5.jpg', 'center 70%', 'Cloud runners: comfy enough for the school run.']];
     main().innerHTML = `<div class="sh-wrap">
       <div class="sh-ad" role="note"><b>AD</b><span>Paid partnership. Maya R. earns commission on sales from this page. You buy from <strong>${sel.legal}</strong>, who sells, ships and handles returns.</span></div>
@@ -55,18 +56,18 @@
         </div>
         <div>
           <span class="sh-chip"><i class="ph-fill ph-sparkle"></i>Maya's Spring Edit</span>
-          <h1 class="sh-h1" style="margin-top:12px">Three pieces I've <em>actually</em> worn all spring.</h1>
+          <h1 class="sh-h1" style="margin-top:12px">${prods.length === 3 ? 'Three pieces' : prods.length === 1 ? 'The piece' : 'The pieces'} I've <em>actually</em> worn all spring.</h1>
           <p class="sh-quote">"I bought the Willow bag with my own money first. Then Spring Edit asked me to share it. Everything here I'd buy again."</p>
-          <div class="sh-code"><div><small>Maya's code · 10% off everything on this page</small><b>MAYA10</b></div><button class="btn btn--ghost btn--sm" data-copy="MAYA10"><i class="ph-bold ph-copy"></i>Copy</button></div>
-          <p class="sh-small sh-muted" style="margin:10px 0 0">Already added when you buy from this page. One use per customer, ends ${CODES.MAYA10.ends}.</p>
+          <div class="sh-code"><div><small>Maya's code · ${PCT}% off everything on this page</small><b>${CODE}</b></div><button class="btn btn--ghost btn--sm" data-copy="${CODE}"><i class="ph-bold ph-copy"></i>Copy</button></div>
+          <p class="sh-small sh-muted" style="margin:10px 0 0">Already added when you buy from this page. One use per customer, ends ${ENDS}.</p>
           <div class="sh-btns" style="margin-top:18px"><a class="btn btn--pink btn--md" href="#picks">Shop the picks <i class="ph-bold ph-arrow-down"></i></a><a class="btn btn--ghost btn--md" href="#terms">Offer terms</a></div>
         </div>
       </section>
-      <section id="picks" class="sh-section"><div class="sh-section-head"><h2 class="sh-h2">Shop Maya's picks</h2><span class="sh-muted sh-small">Prices include 10% off with MAYA10</span></div>
+      <section id="picks" class="sh-section"><div class="sh-section-head"><h2 class="sh-h2">Shop Maya's picks</h2><span class="sh-muted sh-small">Prices include ${PCT}% off with ${CODE}</span></div>
         <div class="sh-grid3">${prods.map(p => {
           const low = p.opt.list.filter(o => o[1] > 0 && o[1] <= 3).length;
           return `<a class="sh-prod" href="../product/index.html?p=${p.id}&via=maya"><div class="sh-prod-img"><img src="${img(p)}" alt="${esc(p.name)}" style="object-position:${p.pos}">${p.pre ? '<span class="sh-chip sh-chip--amber">Camel: pre-order</span>' : low ? '<span class="sh-chip sh-chip--amber">Low stock</span>' : ''}</div>
-            <div class="sh-prod-body"><h3 class="sh-h3">${esc(p.name)}</h3><div class="sh-price"><b>${money(p.price * .9, true)}</b><s>${money(p.price)}</s><span>with MAYA10</span></div><span class="sh-small sh-muted">Sold by ${sel.name} · free UK delivery</span>
+            <div class="sh-prod-body"><h3 class="sh-h3">${esc(p.name)}</h3><div class="sh-price"><b>${money(p.price * (1 - PCT / 100), true)}</b><s>${money(p.price, true)}</s><span>with ${CODE}</span></div><span class="sh-small sh-muted">Sold by ${sel.name} · free UK delivery</span>
             <span class="btn btn--pink btn--sm btn--block" style="margin-top:10px">Buy now</span></div></a>`;
         }).join('')}</div>
         <div class="sh-card sh-card--soft" style="margin-top:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="${img(PRODUCTS.sample)}" alt="" style="width:76px;height:76px;border-radius:16px;object-fit:cover"><div style="flex:1;min-width:200px"><h3 class="sh-h3">Try before you buy: free leather care sample</h3><p class="sh-p sh-small">Nothing to pay. One per household, while stocks last.</p></div><a class="btn btn--ghost btn--sm" href="../product/index.html?p=sample&via=maya">Get a free sample</a></div>
@@ -76,8 +77,8 @@
       </section>
       <section id="terms" class="sh-section"><div class="sh-grid2">
         <div class="sh-card"><h2 class="sh-h2">Offer terms</h2><ul class="sh-list">
-          <li><i class="ph-fill ph-check-circle"></i>10% off Spring Edit products on this page with code MAYA10.</li>
-          <li><i class="ph-fill ph-check-circle"></i>Ends ${CODES.MAYA10.ends} at 11:59pm UK time. One use per customer. Can't be used with other codes.</li>
+          <li><i class="ph-fill ph-check-circle"></i>${PCT}% off Spring Edit products on this page with code ${CODE}.</li>
+          <li><i class="ph-fill ph-check-circle"></i>Ends ${ENDS} at 11:59pm UK time. One use per customer. Can't be used with other codes.</li>
           <li><i class="ph-fill ph-check-circle"></i>Free UK delivery in 3–5 working days, or free collection in Manchester.</li>
           <li><i class="ph-fill ph-check-circle"></i>30-day returns. Spring Edit pays return postage.</li>
           <li><i class="ph-fill ph-check-circle"></i>You pay when you order. Spring Edit accepts within 24 hours, or you get a full refund automatically.</li></ul></div>
@@ -102,16 +103,17 @@
      P2 · Product page (§07 Route B: variants, stock, delivery or collection, returns, named seller)
      ====================================================================== */
   S.pages['product'] = function () {
-    const p = PRODUCTS[qs.get('p')] || PRODUCTS.handbag, sel = SELLERS[p.seller], via = qs.get('via') === 'maya' && CODES.MAYA10.seller === p.seller;
+    if (qs.get('p') && !PRODUCTS[qs.get('p')]) { S.shell({ who: { seller: 'spring' } }); main().innerHTML = `<div class="sh-wrap"><div class="sh-card" style="text-align:center;padding:40px 20px"><div class="sh-big-ic sh-big-ic--amber"><i class="ph-duotone ph-magnifying-glass"></i></div><h1 class="sh-h1">We can't find that product</h1><p class="sh-p">The link may be old or mistyped.</p><div class="sh-btns" style="justify-content:center;margin-top:14px"><a class="btn btn--pink" href="../index.html">Back to the shop</a></div></div></div>`; return; }
+    const p = PRODUCTS[qs.get('p')] || PRODUCTS.handbag, sel = SELLERS[p.seller], via = qs.get('via') === 'maya' && CODES.MAYA10.seller === p.seller, VC = via ? (linkCode(p.seller) || CODES.MAYA10) : null;
     S.shell({ who: via ? { creator: 'maya', title: 'Spring Edit', sub: 'Paid partnership with Spring Edit', home: '../maya-spring-edit/index.html' } : { seller: p.seller }, biz: p.seller });
     const opts = p.opt ? p.opt.list : [];
     let opt = (opts.find(o => o[1] !== 0) || [''])[0], qty = 1, method = 'delivery', gi = 0;
     const back = via ? `<a href="../maya-spring-edit/index.html">Maya's Spring Edit</a><i class="ph-bold ph-caret-right"></i>` : '';
-    main().innerHTML = `<div class="sh-wrap">${via ? (p.sample ? '<div class="sh-ad" role="note"><b>AD</b><span>You came from Maya R.\'s page (paid partnership with Spring Edit). This sample is free: no code or payment needed.</span></div>' : '<div class="sh-ad" role="note"><b>AD</b><span>You came from Maya R.\'s page. Maya earns commission if you buy. Code MAYA10 is already added.</span></div>') : ''}
+    main().innerHTML = `<div class="sh-wrap">${via ? (p.sample ? '<div class="sh-ad" role="note"><b>AD</b><span>You came from Maya R.\'s page (paid partnership with Spring Edit). This sample is free: no code or payment needed.</span></div>' : '<div class="sh-ad" role="note"><b>AD</b><span>You came from Maya R.\'s page. Maya earns commission if you buy. Code ' + esc(VC.code) + ' is already added.</span></div>') : ''}
       <nav class="sh-crumbs" aria-label="Breadcrumb">${back}<span>${esc(p.name)}</span></nav>
       <div class="sh-main-side sh-main-side--half">
         <div class="sh-gal"><div class="sh-gal-main"><img id="gal" src="${img(p)}" alt="${esc(p.name)}" style="object-position:${p.pos}"></div>
-          ${p.imgs.length > 1 ? `<div class="sh-gal-thumbs">${p.imgs.map((x, i) => `<button class="${i ? '' : 'is-on'}" data-g="${i}" aria-label="Photo ${i + 1}"><img src="${IMG + x}" alt=""></button>`).join('')}</div>` : ''}</div>
+          ${p.imgs.length > 1 ? `<div class="sh-gal-thumbs">${p.imgs.map((x, i) => `<button class="${i ? '' : 'is-on'}" data-g="${i}" aria-label="Photo ${i + 1}"${i ? '' : ' aria-current="true"'}><img src="${IMG + x}" alt=""></button>`).join('')}</div>` : ''}</div>
         <div>
           <span class="sh-chip sh-chip--grey">Sold by ${esc(sel.legal)}</span>
           <h1 class="sh-h1" style="margin-top:10px">${esc(p.name)}</h1>
@@ -132,11 +134,11 @@
         </div></div></div>`;
     function paint() {
       const o = opts.find(x => x[0] === opt), stock = o ? o[1] : 99, pre = p.pre && p.pre.opt === opt;
-      const full = p.price * qty, now = via ? full * .9 : full;
-      $('#price').innerHTML = p.sample ? '<b>Free</b><span>sample</span>' : `<b>${money(now, true)}</b>${via ? `<s>${money(full)}</s><span>with MAYA10</span>` : ''}`;
+      const full = p.price * qty, now = via ? full * (1 - VC.pct / 100) : full;
+      $('#price').innerHTML = p.sample ? '<b>Free</b><span>sample</span>' : `<b>${money(now, true)}</b>${via ? `<s>${money(full, true)}</s><span>with ${VC.code}</span>` : ''}`;
       if (p.opt) {
         $('#opt-name').textContent = opt;
-        $$('[data-opt]').forEach(b => { b.classList.toggle('is-on', b.dataset.opt === opt); b.setAttribute('aria-checked', b.dataset.opt === opt); });
+        $$('[data-opt]').forEach(b => { b.classList.toggle('is-on', b.dataset.opt === opt); b.setAttribute('aria-checked', b.dataset.opt === opt); b.toggleAttribute('aria-current', b.dataset.opt === opt); });
         $('#stock').innerHTML = pre ? `<span class="sh-chip sh-chip--amber">Pre-order · ships ${p.pre.ships}</span>` : stock <= 3 ? `<span class="sh-chip sh-chip--amber">Only ${stock} left</span>` : `<span class="sh-chip sh-chip--green">In stock</span>`;
       }
       const max = pre ? 2 : Math.min(stock, 5);
@@ -145,9 +147,9 @@
       $('#buy').innerHTML = p.sample ? 'Request free sample <i class="ph-bold ph-arrow-right"></i>' : (pre ? 'Pre-order now' : 'Buy now') + ' <i class="ph-bold ph-arrow-right"></i>';
     }
     main().addEventListener('click', e => {
-      const g = e.target.closest('[data-g]'); if (g) { gi = +g.dataset.g; $('#gal').src = IMG + p.imgs[gi]; $$('[data-g]').forEach(b => b.classList.toggle('is-on', b === g)); }
+      const g = e.target.closest('[data-g]'); if (g) { gi = +g.dataset.g; $('#gal').src = IMG + p.imgs[gi]; $$('[data-g]').forEach(b => { b.classList.toggle('is-on', b === g); b.toggleAttribute('aria-current', b === g); }); }
       const b = e.target.closest('[data-opt]');
-      if (b) { if (b.classList.contains('is-off')) { $('#stock').innerHTML = `<span class="sh-chip sh-chip--red">${esc(b.dataset.opt)} is sold out</span> <span class="sh-muted">Please choose another ${p.opt.label.toLowerCase()}.</span>`; return; } opt = b.dataset.opt; qty = 1; paint(); }
+      if (b) { if (b.classList.contains('is-off')) { $('#stock').innerHTML = `<span class="sh-chip sh-chip--red">${esc(b.dataset.opt)} is sold out</span> <span class="sh-muted">Still selected: ${esc(opt)}. Please choose another ${p.opt.label.toLowerCase()}.</span>`; return; } opt = b.dataset.opt; qty = 1; paint(); }
       if (e.target.closest('#qm')) { qty = Math.max(1, qty - 1); paint(); }
       if (e.target.closest('#qp')) { qty++; paint(); }
       if (e.target.closest('#buy')) location.href = `../checkout/index.html?items=${encodeURIComponent(itemsParam([{ p: p.id, opt, q: qty }]))}&m=${method}${via ? '&via=maya' : ''}`;
@@ -160,16 +162,20 @@
      P3 · Checkout (guest) · pay before seller acceptance (§07B, §11 P1)
      ====================================================================== */
   S.pages['checkout'] = function () {
-    let items = parseItems(qs.get('items')); if (!items.length) items = [{ p: 'handbag', opt: 'Tan', q: 1 }];
+    let items = parseItems(qs.get('items'));
+    if (!items.length) { S.shell({ who: { seller: 'spring', sub: 'Secure checkout' } }); main().innerHTML = `<div class="sh-wrap"><div class="sh-card" style="text-align:center;padding:40px 20px"><div class="sh-big-ic sh-big-ic--amber"><i class="ph-duotone ph-shopping-bag"></i></div><h1 class="sh-h1">Your basket is empty</h1><p class="sh-p">Pick something from the shop first.</p><div class="sh-btns" style="justify-content:center;margin-top:14px"><a class="btn btn--pink" href="../index.html">Back to the shop</a></div></div></div>`; return; }
+    // never more than the stock left for that option (a quantity typed into the address is capped)
+    let capped = '';
+    items.forEach(l => { const pp = PRODUCTS[l.p], o = pp.opt && pp.opt.list.find(x => x[0] === l.opt), left = o ? o[1] : pp.pre ? 2 : 5; if (left > 0 && l.q > left) { l.q = left; capped = `Only ${left} left of ${pp.name}${l.opt ? ' (' + l.opt + ')' : ''}, so we've set the quantity to ${left}.`; } });
     const via = qs.get('via'), seller = SELLERS[PRODUCTS[items[0].p].seller], free = items.every(l => PRODUCTS[l.p].price === 0);
-    let method = qs.get('m') === 'collect' ? 'collect' : 'delivery', code = via === 'maya' && seller.id === 'spring' ? 'MAYA10' : '';
+    let method = qs.get('m') === 'collect' ? 'collect' : 'delivery', code = via === 'maya' && seller.id === 'spring' ? (linkCode(seller.id) || CODES.MAYA10).code : '';
     const bar = S.shell({ who: { seller: seller.id, sub: 'Secure checkout' }, demo: free ? '' : '<label>Demo: payment <select id="demo-pay"><option value="ok">succeeds</option><option value="fail">is declined by the bank</option></select></label>' });
     const deadline = dt(addH(NOW, 24));
     main().innerHTML = `<div class="sh-wrap"><h1 class="sh-h1">Checkout</h1><p class="sh-muted" style="margin:0 0 18px">You're buying from <b>${esc(seller.legal)}</b>. No account needed.</p>
       <div class="sh-main-side"><div>
         <section class="sh-card" id="s-contact"><div class="sh-section-head" style="margin-bottom:8px"><h2 class="sh-h2">1. Your details</h2><button type="button" class="sh-link" id="demo-fill"><i class="ph-bold ph-magic-wand"></i>Demo: fill example details</button></div>
-          <div class="sh-row2">${field('Full name', '<input class="sh-in" id="c-name" autocomplete="name" data-req>', 'Enter your name')}${field('Email', '<input class="sh-in" id="c-email" type="email" autocomplete="email" data-req>', 'Enter a valid email', 'for your receipt')}</div>
-          ${field('Mobile', '<input class="sh-in" id="c-tel" type="tel" autocomplete="tel">', '', 'optional, for delivery texts')}</section>
+          <div class="sh-row2">${field('Full name', '<input class="sh-in" id="c-name" autocomplete="name" data-req data-fmt="name" maxlength="80">', 'Enter your full name')}${field('Email', '<input class="sh-in" id="c-email" type="email" autocomplete="email" data-req>', 'Enter a valid email', 'for your receipt')}</div>
+          ${field('Mobile', '<input class="sh-in" id="c-tel" type="tel" autocomplete="tel" data-fmt="tel" maxlength="20">', 'Enter a UK mobile number, like 07700 900123', 'optional, for delivery texts')}</section>
         <section class="sh-card" id="s-del"><h2 class="sh-h2">2. ${free ? 'Delivery' : 'Delivery or collection'}</h2>
           <div class="sh-opts${free ? '' : ' sh-opts--2 sh-opts--stack'}" style="margin-bottom:14px">
             <label class="sh-opt"><input type="radio" name="m" value="delivery"><span class="sh-opt-ic"><i class="ph-duotone ph-truck"></i></span><span><b>Standard delivery</b><small>Free · 3–5 working days</small></span></label>
@@ -198,17 +204,19 @@
       $$('#addr [data-req]').forEach(i => i.toggleAttribute('data-req', method !== 'collect'));
       const pr = price(items, code, method);
       $('#lines').innerHTML = items.map(l => `<div class="sh-item"><img src="${img(PRODUCTS[l.p])}" alt="" style="object-position:${PRODUCTS[l.p].pos}"><div><b>${esc(PRODUCTS[l.p].name)}</b><small>${esc(l.opt || '')}${l.q > 1 ? ' · qty ' + l.q : ''}</small></div><span class="sh-item-r">${PRODUCTS[l.p].price ? gbp(PRODUCTS[l.p].price * l.q) : 'Free'}</span></div>`).join('');
-      $('#sum').innerHTML = sumRows([['Subtotal', gbp(pr.sub)], pr.disc ? ['Code ' + pr.code + ' (10%)', '−' + gbp(pr.disc), 'is-minus'] : null, ['Delivery', pr.del ? gbp(pr.del) : method === 'collect' ? 'Free collection' : 'Free'], [free ? 'To pay' : 'Total to pay now', gbp(pr.total), 'is-total']].filter(Boolean));
+      $('#sum').innerHTML = sumRows([['Subtotal', gbp(pr.sub)], pr.disc ? ['Code ' + pr.code + ' (' + CODES[pr.code].pct + '%)', '−' + gbp(pr.disc), 'is-minus'] : null, ['Delivery', pr.del ? gbp(pr.del) : method === 'collect' ? 'Free collection' : 'Free'], [free ? 'To pay' : 'Total to pay now', gbp(pr.total), 'is-total']].filter(Boolean));
       $('#pay').innerHTML = free ? 'Request free sample <i class="ph-bold ph-arrow-right"></i>' : `<i class="ph-bold ph-lock-simple"></i> Pay ${gbp(pr.total)}`;
     }
     function applyCode() {
-      const raw = $('#code').value, v = raw.trim().toUpperCase(), msg = $('#code-msg');
-      if (!v) { code = ''; msg.textContent = ''; paint(); return; }
+      const raw = $('#code').value, v = raw.replace(/\s+/g, '').toUpperCase(), msg = $('#code-msg');
+      // a wrong or empty code never removes a valid one that's already applied
+      const keep = () => { $('#code').value = code; return code ? ` ${code} is still applied.` : ''; };
+      if (!v) { msg.innerHTML = `<span class="sh-err is-on">Enter a code first.${keep()}</span>`; return; }
       const c = CODES[v];
-      if (!c) { code = ''; msg.innerHTML = '<span class="sh-err is-on">We don\'t recognise that code. Check the spelling and try again.</span>'; }
-      else if (c.seller !== seller.id) { code = ''; msg.innerHTML = `<span class="sh-err is-on">${v} is for ${SELLERS[c.seller].name} only.</span>`; }
+      if (!c) { msg.innerHTML = `<span class="sh-err is-on">We don't recognise that code. Check the spelling and try again.${keep()}</span>`; }
+      else if (c.seller !== seller.id) { msg.innerHTML = `<span class="sh-err is-on">${v} is for ${SELLERS[c.seller].name} only.${keep()}</span>`; }
       else if (free) { code = ''; msg.innerHTML = '<span class="sh-muted">Codes don\'t apply to free samples.</span>'; }
-      else { code = v; $('#code').value = v; msg.innerHTML = `<span style="color:#08734A;font-weight:700"><i class="ph-bold ph-check-circle"></i> ${v} applied: 10% off.</span>`; }
+      else { code = v; $('#code').value = v; msg.innerHTML = `<span style="color:#08734A;font-weight:700"><i class="ph-bold ph-check-circle"></i> ${v} applied: ${c.pct}% off.</span>`; }
       paint();
     }
     main().addEventListener('change', e => { if (e.target.name === 'm') { method = e.target.value; paint(); } if (e.target.name === 'pm') $$('input[name=pm]').forEach(r => r.closest('.sh-opt').classList.toggle('is-on', r.checked)); });
@@ -227,17 +235,19 @@
       saveOrder(o);
       // connected demo: one sales record per seller order (list = full price, paid = what the customer paid after any code)
       const pr = price(items, code, method);
-      S.sale({ kind: 'order', biz: seller.id, ref: o.id, item: items.map(lineName).join(', '), list: pr.sub, paid: free ? 0 : pr.total, value: free ? 0 : pr.sub - (pr.disc || 0), buyer: name, fulfil: method === 'collect' ? 'Collection from ' + seller.name + ', ' + seller.addr : method === 'express' ? 'Express delivery · ' + gbp(pr.del) + ' paid by buyer' : 'Standard delivery · free' /* commission on the goods after the code, not delivery, like every other sale */ });
+      S.sale({ kind: 'order', biz: seller.id, ref: o.id, code: pr.code, codeBy: pr.code && CODES[pr.code] ? CODES[pr.code].creator : '', viaCreator: via || '', item: items.map(lineName).join(', '), list: pr.sub, paid: free ? 0 : pr.total, value: free ? 0 : pr.sub - (pr.disc || 0), buyer: name, fulfil: method === 'collect' ? 'Collection from ' + seller.name + ', ' + seller.addr : method === 'express' ? 'Express delivery · ' + gbp(pr.del) + ' paid by buyer' : 'Standard delivery · free' /* commission on the goods after the code, not delivery, like every other sale */ });
       $('#pay').innerHTML = '<i class="ph-bold ph-spinner-gap"></i> ' + (free ? 'Sending request…' : 'Paying securely…'); $('#pay').disabled = true;
-      setTimeout(() => location.href = '../order/index.html?id=' + o.id + '&new=1', 700);
+      setTimeout(() => location.replace('../order/index.html?id=' + o.id + '&new=1'), 700);
     });
     paint();
+    if (capped) toast(capped);
   };
 
   /* ======================================================================
      P4 · Order status (§11: paid · awaiting seller → accepted / declined / timeout → refund)
      ====================================================================== */
   S.pages['order'] = function () {
+    if (qs.get('id') && !getOrder(qs.get('id'))) { S.shell({ who: { seller: 'spring', sub: 'Order' } }); main().innerHTML = `<div class="sh-wrap"><div class="sh-card" style="text-align:center;padding:40px 20px"><div class="sh-big-ic sh-big-ic--amber"><i class="ph-duotone ph-magnifying-glass"></i></div><h1 class="sh-h1">Order not found</h1><p class="sh-p">We can't find order ${esc(qs.get('id'))}. Check the reference in your confirmation email.</p><div class="sh-btns" style="justify-content:center;margin-top:14px"><a class="btn btn--pink" href="../help/index.html">Help with an order</a><a class="btn btn--ghost" href="../index.html">Back to the shop</a></div></div></div>`; return; }
     const o = getOrder(qs.get('id') || store.get('lastOrder')) || DEMO_ORDER;
     const pr = price(o.items, o.code, o.method), sel = SELLERS[pr.seller], placed = new Date(o.at), deadline = addH(placed, 24);
     const F = !!o.free || pr.total === 0;

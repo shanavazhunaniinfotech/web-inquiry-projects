@@ -71,6 +71,10 @@
     .lg-trust input { accent-color: var(--pink); width: 16px; height: 16px; }
     .lg-change { border: 0; background: none; padding: 0; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; font-size: 13.5px; margin-bottom: 18px; }
     .lg-change:hover { color: var(--pink); }
+    .lg-sso-note { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); font-size: 13.5px; }
+    .lg-sso-note i { color: var(--pink); font-size: 18px; flex: none; }
+    .field-err[hidden] { display: none; }
+    #lg-code-err { margin-top: 0; }
     @media (max-width: 900px) {
       .au-burst::after { display: none; }
       .auth-art { gap: 22px; padding-top: 24px; }
@@ -205,14 +209,16 @@
       <div id="lg-email-step">
         <h2>Log in to <span class="pk">Social Tap</span></h2>
         <p class="au-sub">Welcome back. Log in with your email and password.</p>
-        <form class="au-form" id="lg-form">
+        <form class="au-form" id="lg-form" novalidate>
           <div class="field">
             <label for="lg-mail">Email address</label>
-            <div class="input-ic"><i class="ph-duotone ph-envelope-simple"></i><input class="input" id="lg-mail" type="email" placeholder="Enter your email address" autocomplete="email"></div>
+            <div class="input-ic"><i class="ph-duotone ph-envelope-simple"></i><input class="input" id="lg-mail" type="email" placeholder="Enter your email address" autocomplete="email" aria-describedby="lg-mail-err"></div>
+            <span class="field-err" id="lg-mail-err" role="alert" hidden></span>
           </div>
           <div class="field">
-            <div class="row-between"><label for="lg-pw">Password</label><button class="link lg-forgot" type="button" data-toast="Password reset link sent to your email">Forgot password?</button></div>
-            <div class="input-ic lg-pw"><i class="ph-duotone ph-lock-key"></i><input class="input" id="lg-pw" type="password" placeholder="Enter your password" autocomplete="current-password"><button type="button" class="lg-eye" id="lg-eye" aria-label="Show password"><i class="ph-bold ph-eye"></i></button></div>
+            <div class="row-between"><label for="lg-pw">Password</label><button class="link lg-forgot" type="button" id="lg-forgot">Forgot password?</button></div>
+            <div class="input-ic lg-pw"><i class="ph-duotone ph-lock-key"></i><input class="input" id="lg-pw" type="password" placeholder="Enter your password" autocomplete="current-password" aria-describedby="lg-pw-err"><button type="button" class="lg-eye" id="lg-eye" aria-label="Show password"><i class="ph-bold ph-eye"></i></button></div>
+            <span class="field-err" id="lg-pw-err" role="alert" hidden></span>
           </div>
           <button class="btn btn-primary btn-lg btn-block" type="submit">Log in <i class="ph-bold ph-arrow-right"></i></button>
           <p class="au-nopw"><i class="ph-fill ph-shield-check"></i>Protected by two-step verification.</p>
@@ -223,6 +229,7 @@
           <a class="btn btn-ghost" href="../brand/overview/" data-sso><i class="ph-fill ph-apple-logo"></i>Apple</a>
           <a class="btn btn-ghost" href="../brand/overview/" data-sso><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</a>
         </div>
+        <p class="lg-sso-note" id="lg-sso-note" role="status" hidden></p>
         <p class="au-alt">New to Social Tap? <a class="link" href="../join/">Join now</a></p>
         <p class="au-terms">By continuing, you agree to our <a href="../../index.html" data-toast="Terms of Use open on the live site">Terms of Use</a> and <a href="../../index.html" data-toast="Privacy Policy opens on the live site">Privacy Policy</a>.</p>
       </div>
@@ -238,6 +245,7 @@
           <div class="otp lg-otp" aria-label="6-digit code">
             <input inputmode="numeric" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6">
           </div>
+          <span class="field-err" id="lg-code-err" role="alert" hidden></span>
           <p class="xs muted mt-8" data-demo-code><i class="ph-bold ph-info"></i> Demo: any 6-digit code works</p>
           <a class="btn btn-primary btn-lg btn-block" href="../brand/overview/">Verify code <i class="ph-bold ph-arrow-right"></i></a>
           <p class="lg-resend">Didn't get a code? <button class="link" type="button" data-toast="New code sent. Check your inbox">Resend code</button></p>
@@ -266,26 +274,76 @@
     // two-step is on unless the brand turned it off in Settings → Security (prototype: localStorage)
     var twoStep = function () { try { return localStorage.getItem('st-2fa') !== 'off'; } catch (e) { return true; } };
     var dest = '../brand/overview/';
+    var mailIn = document.getElementById('lg-mail'), pw = document.getElementById('lg-pw');
+    // same email rule as the Join page
+    function mailProblem(m) {
+      if (!m) return 'Enter your email address';
+      if (m.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(m)) return 'Enter a valid email address, like name@example.com';
+      return '';
+    }
+    function fieldErr(inp, id, msg) {
+      var e = document.getElementById(id); e.textContent = msg || ''; e.hidden = !msg;
+      if (msg) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+    }
+    // creators go to the creator dashboard: the creator demo account, or an email that joined as Community on this device
+    function isCreator(m) {
+      m = (m || '').toLowerCase();
+      if (m === 'sarah@sarahm.co.uk') return true;
+      var j = null;
+      [sessionStorage, localStorage].some(function (s) { try { j = JSON.parse(s.getItem('st-join') || 'null'); } catch (er) { j = null; } return j; });
+      return !!(j && j.type === 'Community' && (j.mail || '').toLowerCase() === m);
+    }
     function toCode(mail) {
       if (!twoStep()) { location.href = dest; return; }
       document.getElementById('lg-sent-to').textContent = mail || 'neil@grindandco.co.uk';
+      fieldErr(otp[0], 'lg-code-err', ''); otp.forEach(function (i) { i.value = ''; });
       show(b);
       var first = b.querySelector('.otp input'); if (first) first.focus();
     }
     document.getElementById('lg-form').addEventListener('submit', function (e) {
       e.preventDefault();
-      toCode(document.getElementById('lg-mail').value.trim());
+      var m = mailIn.value.trim(), mp = mailProblem(m), pp = pw.value ? '' : 'Enter your password';
+      fieldErr(mailIn, 'lg-mail-err', mp); fieldErr(pw, 'lg-pw-err', pp);
+      if (mp) { mailIn.focus(); return; }
+      if (pp) { pw.focus(); return; }
+      dest = isCreator(m) ? '../creator/overview/' : '../brand/overview/';
+      toCode(m);
     });
-    document.querySelectorAll('[data-sso]').forEach(function (s) { s.addEventListener('click', function (e) { e.preventDefault(); toCode('neil@grindandco.co.uk'); }); });
-    var eye = document.getElementById('lg-eye'), pw = document.getElementById('lg-pw');
+    mailIn.addEventListener('input', function () { fieldErr(mailIn, 'lg-mail-err', ''); });
+    pw.addEventListener('input', function () { fieldErr(pw, 'lg-pw-err', ''); });
+    document.getElementById('lg-forgot').addEventListener('click', function () {
+      var mp = mailProblem(mailIn.value.trim());
+      if (mp) { fieldErr(mailIn, 'lg-mail-err', mp === 'Enter your email address' ? 'Enter your email first, then choose Forgot password?' : mp); mailIn.focus(); return; }
+      fieldErr(mailIn, 'lg-mail-err', '');
+      if (window.stToast) stToast('Password reset link sent to ' + mailIn.value.trim());
+    });
+    // Google / Apple / Facebook are not connected in the prototype: say so, don't sign in
+    document.querySelectorAll('[data-sso]').forEach(function (s) { s.addEventListener('click', function (e) {
+      e.preventDefault();
+      var name = s.textContent.trim(), msg = 'Demo: ' + name + ' sign-in isn\u2019t connected in this prototype. Use your email instead.';
+      var n = document.getElementById('lg-sso-note'); n.innerHTML = '<i class="ph-duotone ph-info"></i><span></span>'; n.querySelector('span').textContent = msg; n.hidden = false;
+    }); });
+    var eye = document.getElementById('lg-eye');
     eye.addEventListener('click', function () { var on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; eye.innerHTML = '<i class="ph-bold ph-eye' + (on ? '-slash' : '') + '"></i>'; eye.setAttribute('aria-label', on ? 'Hide password' : 'Show password'); });
     document.getElementById('lg-change').addEventListener('click', function () { show(a); });
-    document.getElementById('lg-code-form').addEventListener('submit', function (e) { e.preventDefault(); location.href = dest; });
+    var otp = [].slice.call(document.querySelectorAll('#lg-code-form .otp input'));
+    // the code must have all 6 digits (same as the Join page)
+    function verify() {
+      var gap = otp.find(function (i) { return !/^\d$/.test(i.value); });
+      if (gap) { fieldErr(otp[0], 'lg-code-err', 'Enter all 6 digits of the code we sent you'); gap.focus(); return; }
+      fieldErr(otp[0], 'lg-code-err', '');
+      location.href = dest;
+    }
+    otp.forEach(function (inp, k) {
+      inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(-1); fieldErr(otp[0], 'lg-code-err', ''); if (inp.value && otp[k + 1]) otp[k + 1].focus(); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !inp.value && otp[k - 1]) otp[k - 1].focus(); if (e.key === 'Enter') { e.preventDefault(); verify(); } });
+      inp.addEventListener('paste', function (e) { var d = ((e.clipboardData && e.clipboardData.getData('text')) || '').replace(/\D/g, '').slice(0, 6); if (d.length === 6) { e.preventDefault(); d.split('').forEach(function (c, n) { otp[n].value = c; }); fieldErr(otp[0], 'lg-code-err', ''); } });
+    });
+    document.getElementById('lg-code-form').addEventListener('submit', function (e) { e.preventDefault(); verify(); });
     // the demo buttons show the code step too (with its fill button), then open that dashboard
     document.querySelectorAll('[data-demo-to]').forEach(function (d) { d.addEventListener('click', function (e) { e.preventDefault(); dest = d.dataset.demoTo; toCode(d.dataset.demoMail || 'neil@grindandco.co.uk'); }); });
-    var vb = document.querySelector('#lg-code-form .btn-primary'); if (vb) vb.addEventListener('click', function (e) { e.preventDefault(); location.href = dest; });
-    var otp = [].slice.call(document.querySelectorAll('#lg-code-form .otp input'));
-    if (otp.length && !document.getElementById('lg-fill')) { var fb = document.createElement('button'); fb.type = 'button'; fb.id = 'lg-fill'; fb.className = 'link mt-8'; fb.style.cssText = 'border:0;background:none'; fb.textContent = 'Prototype: fill a code'; var hint = document.querySelector('#lg-code-form [data-demo-code]'); hint.parentNode.insertBefore(fb, hint); fb.addEventListener('click', function () { '415203'.split('').forEach(function (n, i) { otp[i].value = n; }); if (vb) vb.focus(); }); }
+    var vb = document.querySelector('#lg-code-form .btn-primary'); if (vb) vb.addEventListener('click', function (e) { e.preventDefault(); verify(); });
+    if (otp.length && !document.getElementById('lg-fill')) { var fb = document.createElement('button'); fb.type = 'button'; fb.id = 'lg-fill'; fb.className = 'link mt-8'; fb.style.cssText = 'border:0;background:none'; fb.textContent = 'Prototype: fill a code'; var hint = document.querySelector('#lg-code-form [data-demo-code]'); hint.parentNode.insertBefore(fb, hint); fb.addEventListener('click', function () { '415203'.split('').forEach(function (n, i) { otp[i].value = n; }); fieldErr(otp[0], 'lg-code-err', ''); if (vb) vb.focus(); }); }
   })();
 </script>
 </body>

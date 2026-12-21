@@ -8,8 +8,8 @@
   const R = '../../';                       // site root (pages live at shop/<slug>/)
   const IMG = R + 'img/';
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const money = (n, keep) => '£' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, keep ? '.00' : '');
-  const gbp = n => '£' + (Math.round(n * 100) / 100).toFixed(2);   // always 2dp (money tables)
+  const money = (n, keep) => '£' + (Math.round(n * 100) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\.00$/, keep ? '.00' : '');
+  const gbp = n => '£' + (Math.round(n * 100) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });   // always 2dp (money tables)
 
   /* ---------- demo clock: the prototype runs on Fri 20 Mar 2026, 2:05pm UK time (same as the dashboards) ---------- */
   const NOW = new Date(2026, 2, 20, 14, 5);
@@ -64,6 +64,11 @@
   // products a brand made in the builder ("Create a new page" in Create a campaign) live in the shared demo state
   if (window.stLink) window.stLink.pages().forEach(p => { if (p.prod && !PRODUCTS[p.id]) PRODUCTS[p.id] = { id: p.id, seller: p.biz, name: p.name, price: +p.prod.price || 0, ref: p.id.toUpperCase(), imgs: [p.img], pos: 'center', desc: p.prod.desc || 'New from ' + p.biz + '.', opt: null }; });
   const CODES = { MAYA10: { code: 'MAYA10', pct: 10, creator: 'maya', seller: 'spring', ends: '3 May 2026', status: 'Live' } };
+  // codes a brand set in Create a campaign work at checkout once the campaign is published (approval/draft codes don't)
+  const CAT2SHOP = { 'P-01': 'handbag', 'P-02': 'trainers', 'P-03': 'jacket' };
+  try { if (window.stLink) window.stLink.camps().forEach(c => { const k = String(c.code || '').replace(/\s+/g, '').toUpperCase(); if (k && !CODES[k] && c.status !== 'approval' && c.status !== 'draft') CODES[k] = { code: k, pct: +c.disc || 0, creator: (c.creators || [])[0], seller: c.biz, ends: c.end || '19 Apr 2026', status: 'Live', camp: c.id, items: (c.items || []).map(i => CAT2SHOP[i]).filter(Boolean) }; }); } catch (e) { /* demo state unreadable */ }
+  // the code that belongs to the tracking link this customer arrived on (if that campaign has one)
+  function linkCode(seller) { try { const a = window.stLink && window.stLink.attr(); if (a && a.camp && a.camp.biz === seller) { const k = String(a.camp.code || '').replace(/\s+/g, '').toUpperCase(); if (CODES[k]) return CODES[k]; } } catch (e) { /* none */ } return null; }
   const SRC = 'Maya • MAYA10 • Spring Edit page • Instagram story';
 
   /* ---------- storage (orders, bookings, tickets…) ---------- */
@@ -238,15 +243,21 @@
     const em = e.target.closest('[data-email]');
     if (em) { e.preventDefault(); const d = (SHOP.emailData && SHOP.emailData(em.dataset.email, em)) || {}; showEmail(em.dataset.email, d); return; }
     const cp = e.target.closest('[data-copy]');
-    if (cp) { e.preventDefault(); try { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.copy); } catch (er) { /* blocked */ } toast('Copied: ' + cp.dataset.copy); }
+    if (cp) { e.preventDefault(); try { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.copy).catch(function () { /* clipboard not allowed */ }); } catch (er) { /* blocked */ } toast('Copied: ' + cp.dataset.copy); }
   });
 
   /* inline field check (no alert): returns true if all good */
   function check(scope) {
     let ok = true, first = null;
-    $$('[data-req]', scope).forEach(inp => {
+    $$('[data-req], [data-fmt]', scope).forEach(inp => {
       const v = inp.type === 'checkbox' ? inp.checked : inp.value.trim();
+      if (!v && !inp.hasAttribute('data-req')) { inp.classList.remove('is-bad'); const e0 = inp.closest('.sh-field') && inp.closest('.sh-field').querySelector('.sh-err'); if (e0) e0.classList.remove('is-on'); return; }
       let bad = !v;
+      const f = inp.dataset.fmt;
+      if (!bad && f === 'name') bad = !/[A-Za-zÀ-ɏ].*[A-Za-zÀ-ɏ]/.test(v) || /\d/.test(v);
+      if (!bad && f === 'tel') bad = !/^[+()\d\s-]+$/.test(v) || v.replace(/\D/g, '').length < 10 || v.replace(/\D/g, '').length > 13;
+      if (!bad && inp.type === 'date') { const d = new Date(v + 'T12:00:00'); bad = isNaN(d) || (inp.min && v < inp.min) || (inp.max && v > inp.max); }
+      if (!bad && f === 'future') { const d = new Date(v + 'T23:59:59'); bad = isNaN(d) || d < NOW; }
       if (!bad && inp.type === 'email') bad = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(inp.value.trim());
       if (!bad && inp.dataset.min) bad = inp.value.trim().length < +inp.dataset.min;
       inp.classList.toggle('is-bad', bad);
@@ -262,7 +273,7 @@
 
   const SHOP = window.SHOP = {
     $, $$, R, IMG, esc, money, gbp, NOW, DAYS, DAYS_L, MON, t12, dLong, dFull, dt, addH, ymd, fromYmd, ukZone, nyTime,
-    SELLERS, CREATORS, PRODUCTS, CODES, SRC, store, nextId, qs, toast, modal, closeModal, qr, EMAILS, emailHTML, showEmail, emailLink,
+    SELLERS, CREATORS, PRODUCTS, CODES, linkCode, SRC, store, nextId, qs, toast, modal, closeModal, qr, EMAILS, emailHTML, showEmail, emailLink,
     shell, check, field, sumRows, cameFrom, sale, saleWhen, saleTs, pages: {}, emailData: null
   };
 

@@ -163,6 +163,9 @@ window.SX = (function () {
   function mine(r) { return r.creator === me(); }
   function mask(id) { return String(id).replace(/^([A-Z]+-\d)\d+$/, '$1••'); }
   function L(p, q) { return '../' + p + '/' + (q || ''); }
+  var KF = { paid: ['Paid orders and bookings, last 30 days', function (r) { return r.ts >= 20260219 && r.ts <= 20260320 && isSale(r); }], waiting: ['Waiting on sellers', function (r) { return r.st === 'awaiting' || r.st === 'request' || r.st === 'new'; }] };
+  function kf() { return KF[Q.get('f')] || null; }
+  function kfBar(f, n, base) { return f ? '<div class="sx-banner sx-banner--info mt-12" id="sx-kf"><i class="ph-duotone ph-funnel"></i><div><b>' + f[0] + ': ' + n + '.</b> Filtered from the dashboard card. <a class="link" href="' + base + '">Show all</a></div></div>' : ''; }
   function subnav(sec) {
     if (sec === 'perf') sec = 'money';
     var page = document.body.dataset.page, list = SECTIONS[sec]; if (!list) return '';
@@ -275,7 +278,7 @@ window.SX = (function () {
     var m = e.target.closest('[data-mail]'); if (m) { e.preventDefault(); showMail(m.dataset.mail); return; }
     var q = e.target.closest('[data-qr]'); if (q) { e.preventDefault(); open({ tag: 'QR code', title: 'QR for ' + esc(q.dataset.qr), body: '<div class="sx-qr-big">' + qr(q.dataset.qr, 220) + '<p class="small muted">' + esc(q.dataset.qrUrl || '') + '</p></div><p class="note"><i class="ph-duotone ph-info"></i>Each QR has its own reference, so printed flyers are counted apart from social posts.</p>', foot: '<button type="button" class="btn btn-ghost" data-close>Close</button><button type="button" class="btn btn-primary" data-sx-dlqr="' + esc(q.dataset.qr) + '"><i class="ph-bold ph-download-simple"></i>Download QR (SVG)</button>' }); return; }
     var dq = e.target.closest('[data-sx-dlqr]'); if (dq) { download('qr-' + dq.dataset.sxDlqr.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.svg', qr(dq.dataset.sxDlqr, 600).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '), 'image/svg+xml'); toast('QR downloaded'); return; }
-    var cp = e.target.closest('[data-copy]'); if (cp) { e.preventDefault(); try { navigator.clipboard.writeText(cp.dataset.copy); } catch (er) { /* */ } toast('Copied: ' + cp.dataset.copy); return; }
+    var cp = e.target.closest('[data-copy]'); if (cp) { e.preventDefault(); try { navigator.clipboard.writeText(cp.dataset.copy).catch(function () { /* clipboard not allowed */ }); } catch (er) { /* */ } toast('Copied: ' + cp.dataset.copy); return; }
     var pop = e.target.closest('[data-sx-popbtn]');
     if (pop) { e.stopPropagation(); var p = document.getElementById(pop.dataset.sxPopbtn), was = p.hidden; closeAll(); p.hidden = !was; pop.setAttribute('aria-expanded', String(was)); return; }
     if (!e.target.closest('[data-sx-pop]')) $$('[data-sx-pop]').forEach(function (p) { if (!p.hidden) { p.hidden = true; var b = $('[data-sx-popbtn="' + p.id + '"]'); if (b) b.setAttribute('aria-expanded', 'false'); } });
@@ -319,5 +322,5 @@ window.SX = (function () {
   }
   return { D: D, $: $, $$: $$, esc: esc, money: money, toast: toast, Q: Q, IMG: IMG, ST: ST, save: save, rec: rec, all: all, set: set, log: log, stamp: stamp, biz: biz, inBiz: inBiz,
     KIND: KIND, STL: STL, PAYL: PAYL, OUTL: OUTL, badge: badge, stB: stB, payB: payB, outB: outB, who: who, bizMark: bizMark, isSale: isSale, fee: fee, canMoney: canMoney, ROLE: ROLE, me: me, mine: mine, mask: mask, MAILS: MAILS, showMail: showMail, SECTIONS: SECTIONS,
-    open: open, close: close, closeAll: closeAll, mailLink: mailLink, qr: qr, L: L, head: head, subnav: subnav, empty: empty, kv: kv, exportDialog: exportDialog, csv: csv, R: R, AFTER: AFTER, run: run };
+    open: open, close: close, closeAll: closeAll, mailLink: mailLink, qr: qr, L: L, kf: kf, kfBar: kfBar, head: head, subnav: subnav, empty: empty, kv: kv, exportDialog: exportDialog, csv: csv, R: R, AFTER: AFTER, run: run };
 })();

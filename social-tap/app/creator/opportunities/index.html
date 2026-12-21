@@ -671,12 +671,15 @@
     render();
     list.addEventListener('click', function (e) {
       if (e.target.closest('[data-ci-more]')) { showAll = true; render(); return; }
+      if (e.target.closest('[data-ci-keep]')) { render(); return; }
       var b = e.target.closest('[data-ci]');
-      if (b) { var art = b.closest('[data-camp]'), cid = art.dataset.camp, st = b.dataset.ci, c = K.join(cid, me(), st);
+      // declining asks once first, and the declined invite stays in the list (under "Declined")
+      if (b && b.dataset.ci === 'declined' && !b.dataset.sure) { var c0 = K.camp(b.closest('[data-camp]').dataset.camp), bz = esc(K.BIZ[c0 && c0.biz] || 'The brand'); b.closest('.ci-acts').innerHTML = '<p class="small" style="flex-basis:100%;margin:0 0 6px"><b>Decline this invite?</b> ' + bz + ' is told, and the invite moves to Declined. You can still accept it later.</p><button type="button" class="btn btn-sm btn-danger" data-ci="declined" data-sure="1">Yes, decline</button><button type="button" class="btn btn-sm btn-ghost" data-ci-keep>Keep it</button>'; var y = document.querySelector('[data-sure]'); if (y) y.focus(); return; }
+      if (b) { var art = b.closest('[data-camp]'), cid = art.dataset.camp, st = b.dataset.ci, c = K.join(cid, me(), st); if (st === 'declined') showAll = true;
         render(); var a2 = document.getElementById('ci-' + cid); if (a2) { a2.classList.add('is-hi'); var f = a2.querySelector('[data-ci-copy],[data-ci]'); if (f) f.focus({ preventScroll: true }); }
         toast(st === 'declined' ? 'Invite declined. ' + (K.BIZ[c.biz] || 'The brand') + ' has been told.' : c.status === 'approval' ? 'Approved. ' + (K.BIZ[c.biz] || 'The brand') + ' has been told, and your tracking link is ready.' : 'Accepted. Your tracking link is ready to share.'); return; }
       var cp = e.target.closest('[data-ci-copy]');
-      if (cp) { try { navigator.clipboard.writeText(cp.dataset.ciCopy); } catch (er) { /* not allowed */ } toast('Link copied. Remember to label your post #ad.'); return; }
+      if (cp) { try { navigator.clipboard.writeText(cp.dataset.ciCopy).catch(function () { /* clipboard not allowed */ }); } catch (er) { /* not allowed */ } toast('Link copied. Remember to label your post #ad.'); return; }
       var q = e.target.closest('[data-ci-qr]');
       if (q) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([qr(q.dataset.ciQr, 600).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')], { type: 'image/svg+xml' })); a.download = 'social-tap-qr-' + q.dataset.ciQr.split('/').slice(-2).join('-') + '.svg'; document.body.appendChild(a); a.click(); a.remove(); toast('QR downloaded'); }
     });

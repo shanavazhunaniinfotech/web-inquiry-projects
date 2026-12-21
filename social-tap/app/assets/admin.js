@@ -127,7 +127,7 @@
     Cleared: 'b-green', Completed: 'b-green', 'Blocked: fix needed': 'b-red', Login: 'b-blue', Action: '', New: 'b-pink', Resubmitted: 'b-purple', 'Response needed': 'b-amber', Open: 'b-amber', 'Changes requested': 'b-amber', 'Under review': 'b-amber',
     Flagged: 'b-red', Failed: 'b-red', Suspended: 'b-red', Rejected: 'b-red', Reported: 'b-red', Overdue: 'b-red', Hidden: '', Ended: '', Refunded: '', Removed: 'b-red' };
   const badge = s => `<span class="badge ${SB[s] || ''}">${esc(s)}</span>`;
-  const money = n => '£' + Number(n).toLocaleString('en-GB');
+  const money = n => '£' + Number(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const k = n => n >= 1 ? n.toFixed(1).replace(/\.0$/, '') + 'k' : Math.round(n * 1000);
 
   const VERIF = [
@@ -186,11 +186,11 @@
   ].map(a => ({ id: a[0], t: a[1], cid: a[2], bid: a[3], kid: a[4], type: a[5], img: a[6], at: a[7], score: a[8], issues: a[9], st: a[10] }));
 
   const DISPUTES = [
-    ['D-1041', 'b2', 'c7', 'k4', 'Content not as briefed', 400, '15 Dec', 'New', '', ['Kerry (FitPulse)', 'them', 'The video doesn\'t show our promo code, which was the main ask. We don\'t want to pay the full £400.', '15 Dec, 09:10']],
+    ['D-1041', 'b2', 'c7', 'k4', 'Content not as briefed', 400, '15 Dec', 'New', '', ['Kerry (FitPulse)', 'them', 'The video doesn\'t show our promo code, which was the main ask. We don\'t want to pay the full £400.00.', '15 Dec, 09:10']],
     ['D-1040', 'b5', 'c15', 'k7', 'Brand rejected after posting', 70, '14 Dec', 'Response needed', 't2', ['Ben A.', 'them', 'I posted it on the day they approved and now they say it breaks the rules. I want to be paid.', '14 Dec, 18:32']],
     ['D-1039', 'b1', 'c2', 'k2', 'Late delivery', 60, '13 Dec', 'Pending reply', 't3', ['James R.', 'them', 'I was ill for two days and posted one day late. I told the brand on chat.', '13 Dec, 10:05']],
     ['D-1038', 'b9', 'c9', 'k11', 'Free product not sent', 300, '12 Dec', 'Response needed', 't1', ['Lily P.', 'them', 'The trainers never arrived, so I bought a pair to film. I want the cost back.', '12 Dec, 16:22']],
-    ['D-1037', 'b3', 'c3', 'k5', 'Payment amount wrong', 120, '11 Dec', 'New', '', ['Aisha K.', 'them', 'I was paid £90, not £120. The brief said £120 for a Reel plus a Story.', '11 Dec, 12:01']],
+    ['D-1037', 'b3', 'c3', 'k5', 'Payment amount wrong', 120, '11 Dec', 'New', '', ['Aisha K.', 'them', 'I was paid £90.00, not £120.00. The brief said £120.00 for a Reel plus a Story.', '11 Dec, 12:01']],
     ['D-1036', 'b8', 'c12', 'k10', 'Content used after the end date', 75, '10 Dec', 'Pending reply', 't6', ['Priya D.', 'them', 'The Pasta Bar is still using my photo in paid ads. That wasn\'t in the deal.', '10 Dec, 09:40']],
     ['D-1035', 'b10', 'c5', 'k12', 'Brand asked for extra posts', 45, '9 Dec', 'New', 't3', ['Chloe B.', 'them', 'They now want 3 Stories, not 1, for the same reward.', '9 Dec, 19:15']],
     ['D-1034', 'b6', 'c4', 'k8', 'Content not as briefed', 50, '8 Dec', 'Response needed', 't2', ['Jo (Little Oak)', 'them', 'We asked for no children\'s faces. The photo shows two.', '8 Dec, 11:30']],
@@ -236,7 +236,7 @@
 
   const TICKETS = [
     ['T-2215', 'Can\'t connect my TikTok', 'c4', 'Technical', 'Medium', '15 Dec, 16:02', 'Today 18:00', 'New', '', 0, 'It keeps saying "something went wrong" after I log in to TikTok.'],
-    ['T-2214', 'Payout failed twice', 'c7', 'Payments', 'High', '15 Dec, 14:40', 'Today 16:40', 'In progress', 't6', 1, 'My £400 payout failed again. I changed banks last month.'],
+    ['T-2214', 'Payout failed twice', 'c7', 'Payments', 'High', '15 Dec, 14:40', 'Today 16:40', 'In progress', 't6', 1, 'My £400.00 payout failed again. I changed banks last month.'],
     ['T-2213', 'How do Broadcast campaigns work?', 'b4', 'Campaign', 'Low', '15 Dec, 11:15', '17 Dec', 'New', '', 0, 'If we broadcast, who sees it? Can we limit it to Salford?'],
     ['T-2212', 'Account still pending', 'b11', 'Account', 'Medium', '14 Dec, 17:30', '15 Dec, 17:30', 'New', 't2', 1, 'We signed up two days ago and still can\'t launch anything.'],
     ['T-2211', 'Report: inappropriate DM', 'c5', 'Safety', 'High', '14 Dec, 22:10', '15 Dec, 10:10', 'In progress', 't1', 1, 'A brand contact sent me messages that made me uncomfortable. Screenshots attached.'],
@@ -249,7 +249,7 @@
     ['T-2204', 'Brand ghosted me after posting', 'c9', 'Campaign', 'High', '11 Dec, 09:22', '12 Dec, 09:22', 'In progress', 't1', 1, 'Kicks Lab hasn\'t replied for 6 days and my payout is waiting.'],
     ['T-2203', 'Two-step code not arriving', 'b5', 'Technical', 'High', '10 Dec, 08:15', '10 Dec, 12:15', 'Resolved', 't2', 0, 'The email code never comes through.'],
     ['T-2202', 'Can I promote vapes?', 'b14', 'Campaign', 'Medium', '9 Dec, 16:40', '11 Dec', 'Resolved', 't4', 0, 'We sell e-bikes and want to add vapes to our shop. Can we promote them?'],
-    ['T-2201', 'Refund for cancelled event', 'b3', 'Payments', 'Medium', '8 Dec, 11:00', '12 Dec', 'Resolved', 't6', 0, 'Our pop-up was cancelled. Can we get the £120 back?'],
+    ['T-2201', 'Refund for cancelled event', 'b3', 'Payments', 'Medium', '8 Dec, 11:00', '12 Dec', 'Resolved', 't6', 0, 'Our pop-up was cancelled. Can we get the £120.00 back?'],
   ].map(a => ({ id: a[0], t: a[1], from: a[2], type: a[3], pri: a[4], at: a[5], due: a[6], st: a[7], as: a[8], late: !!a[9], thread: [[a[2][0] === 'b' ? br(a[2]).n : cr(a[2]).n, 'them', a[10], a[5]]] }));
   // Course requests (Neil, 17 Dec 1:55 PM): asked on brand Training → "What do you need help with?" when no course matched.
   // Requests made in this browser (localStorage st-course-reqs) come first, then the sample ones.
@@ -294,7 +294,7 @@
   MAILS.push({ id: 'm16', from: 'Spin City Bikes', kind: 'Brand', subj: 'Thanks!', body: 'All sorted, thank you.', time: '9 Dec', state: 'done', star: false, folder: 'archived', thread: [['Ruth Kemp · Spin City Bikes', 'them', 'All sorted, thank you.', '9 Dec']] });
 
   const ALERTS = [
-    ['A-781', 'Payout failed: James T. (£400)', 'Bank details closed. Second failure this week.', 'Payments', 'High', '15 Dec, 14:38', 't6', 'Open', '../payments/#payouts'],
+    ['A-781', 'Payout failed: James T. (£400.00)', 'Bank details closed. Second failure this week.', 'Payments', 'High', '15 Dec, 14:38', 't6', 'Open', '../payments/#payouts'],
     ['A-780', 'Possible bought followers: Ben A.', 'TikTok followers jumped 9,000 in 3 days.', 'Safety', 'High', '15 Dec, 12:10', 't1', 'Open', '../verification/?open=V-308'],
     ['A-779', 'Under-18 risk: Zara Q.', 'Instagram birthday suggests 17. Account paused until ID check.', 'Verification', 'High', '14 Dec, 18:06', 't8', 'Open', '../verification/?open=V-302'],
     ['A-778', 'Guideline check failed: Taproom pint pour', 'AI score 41%. Alcohol rules not met.', 'Campaigns', 'Medium', '14 Dec, 17:20', 't4', 'Open', '../content/?open=n5'],
@@ -303,10 +303,10 @@
     ['A-775', 'Ticket overdue: Inappropriate DM report', 'Safety ticket past its 12 hour target.', 'Safety', 'High', '13 Dec, 10:10', 't1', 'Open', '../tickets/?open=T-2211'],
     ['A-774', 'Health claim flagged: Back Pain Myths', 'Campaign brief says "cures back pain".', 'Campaigns', 'Medium', '12 Dec, 15:44', 't5', 'Open', '../campaigns/?open=k9'],
     ['A-773', 'New brand waiting: Vinyl Corner', 'Business check needed before they can launch.', 'Verification', 'Low', '13 Dec, 09:30', 't2', 'Open', '../brands/?open=b11'],
-    ['A-772', 'Dispute over 3 days old: D-1038', 'Lily P. vs Kicks Lab, £300.', 'Payments', 'Medium', '15 Dec, 08:00', 't1', 'Open', '../disputes/?open=D-1038'],
+    ['A-772', 'Dispute over 3 days old: D-1038', 'Lily P. vs Kicks Lab, £300.00.', 'Payments', 'Medium', '15 Dec, 08:00', 't1', 'Open', '../disputes/?open=D-1038'],
     ['A-771', 'Login from a new country: Grace L.', 'Admin login from Spain. Two-step passed.', 'System', 'Low', '12 Dec, 07:55', 't1', 'Resolved', '../team/'],
-    ['A-770', 'AI cost over daily limit', 'Spent £41 of the £40 daily AI budget.', 'AI', 'Low', '11 Dec, 23:59', 't1', 'Resolved', '../reports/'],
-    ['A-769', 'Payout failed: Chloe B. (£45)', 'Sort code doesn\'t match the account name.', 'Payments', 'Medium', '13 Dec, 14:02', 't7', 'Open', '../payments/#payouts'],
+    ['A-770', 'AI cost over daily limit', 'Spent £41.00 of the £40.00 daily AI budget.', 'AI', 'Low', '11 Dec, 23:59', 't1', 'Resolved', '../reports/'],
+    ['A-769', 'Payout failed: Chloe B. (£45.00)', 'Sort code doesn\'t match the account name.', 'Payments', 'Medium', '13 Dec, 14:02', 't7', 'Open', '../payments/#payouts'],
     ['A-768', 'Spam sign-ups blocked', '14 sign-ups from one IP address in 5 minutes.', 'System', 'Low', '10 Dec, 03:12', '', 'Resolved', '../activity/'],
     ['A-767', 'Banned industry attempt: vapes', 'Spin City Bikes asked to promote vapes.', 'Safety', 'Low', '9 Dec, 16:45', 't4', 'Resolved', '../tickets/?open=T-2202'],
   ].map(a => ({ id: a[0], t: a[1], d: a[2], type: a[3], sev: a[4], at: a[5], as: a[6], st: a[7], link: a[8] }));
@@ -373,9 +373,9 @@
     ['15 Dec, 10:05', 't3', 'Assigned dispute', 'D-1039 → Priya N.', 'Disputes'], ['15 Dec, 09:40', 't7', 'Exported', 'Brand transactions (CSV)', 'Payments'],
     ['14 Dec, 18:10', 't8', 'Paused account', 'Zara Q. (age check)', 'Verification'], ['14 Dec, 17:25', 't5', 'Requested changes', 'Nursery open day tour', 'Moderation'],
     ['14 Dec, 16:00', 't1', 'Suspended brand', 'Revive Physio', 'Accounts'], ['14 Dec, 12:30', 't2', 'Resolved ticket', 'T-2205 · Manchester Food Fest', 'Support'],
-    ['14 Dec, 11:11', 't6', 'Issued refund', 'RF-210 · Little Oak Nursery (£100)', 'Payments'], ['14 Dec, 09:02', 't1', 'Invited team member', 'Ella Wright (Verification)', 'Team'],
+    ['14 Dec, 11:11', 't6', 'Issued refund', 'RF-210 · Little Oak Nursery (£100.00)', 'Payments'], ['14 Dec, 09:02', 't1', 'Invited team member', 'Ella Wright (Verification)', 'Team'],
     ['13 Dec, 17:45', 't4', 'Hid campaign', 'Record Store Day', 'Moderation'], ['13 Dec, 15:15', 't1', 'Changed setting', 'Platform fee 12% → 10%', 'Settings'],
-    ['13 Dec, 12:00', 't3', 'Resolved dispute', 'D-1033 · part refund £25', 'Disputes'], ['13 Dec, 10:30', 't8', 'Approved', 'V-311 · James R. (Strava)', 'Verification'],
+    ['13 Dec, 12:00', 't3', 'Resolved dispute', 'D-1033 · part refund £25.00', 'Disputes'], ['13 Dec, 10:30', 't8', 'Approved', 'V-311 · James R. (Strava)', 'Verification'],
     ['12 Dec, 18:20', 't1', 'Added banned industry', 'Vapes and e-cigarettes', 'Settings'], ['12 Dec, 16:45', 't2', 'Reset two-step', 'Northern Brew Co. owner', 'Accounts'],
     ['12 Dec, 09:15', 't1', 'Duplicated prompt', 'Match ranking → Match ranking (events)', 'Prompts'], ['11 Dec, 14:30', 't9', 'Approved', 'V-312 · Lily P. (business name)', 'Verification'],
   ].map((a, i) => ({ id: 'L' + (900 - i), at: a[0], by: a[1], act: a[2], target: a[3], type: a[4] }));
@@ -543,7 +543,7 @@
             <div class="li"><div class="li-main"><b>Active creators</b><small>Applied or posted in the last 30 days</small></div><span class="num">${CREATORS.filter(c => c.st === 'Active').length}</span></div>
             <div class="li"><div class="li-main"><b>Live campaigns</b><small>${CAMPS.filter(c => c.st === 'Live' && c.type === 'Broadcast').length} broadcast, ${CAMPS.filter(c => c.st === 'Live' && c.type === 'Invite').length} invite</small></div><span class="num">${CAMPS.filter(c => c.st === 'Live').length}</span></div>
             <div class="li"><div class="li-main"><b>Brand spend this month</b><small>Payouts sent: ${money(PAYOUTS.filter(p => p.st === 'Paid').reduce((s, p) => s + p.amt, 0))}</small></div><span class="num">${money(TX.filter(t => t.st !== 'Refunded').reduce((s, t) => s + t.amt, 0))}</span></div>
-            <div class="li"><div class="li-main"><b>AI calls today</b><small>£31.40 of the £40 daily budget</small></div><span class="num">2,184</span></div>
+            <div class="li"><div class="li-main"><b>AI calls today</b><small>£31.40 of the £40.00 daily budget</small></div><span class="num">2,184</span></div>
           </div></div>
       </section>`;
   };
@@ -563,7 +563,7 @@
   // logins and actions for a brand or creator account (prototype data, stable per account)
   const activityOf = (seed, people, kind) => {
     const acts = kind === 'brand'
-      ? [['Logged in', 'Login'], ['Created a campaign', 'Action', 'Weekend Brunch Buzz'], ['Approved content', 'Action', 'Flat white pour, slow-mo'], ['Paid an invoice', 'Action', 'TX-8841 · £150'], ['Messaged a creator', 'Action', 'Sarah M.'], ['Logged in', 'Login'], ['Updated brand guidelines', 'Action', 'Brand guidelines 2026.pdf'], ['Invited a team member', 'Action', 'Sam Lee (Viewer)'], ['Requested changes', 'Action', 'Brunch board flat-lay'], ['Logged in', 'Login'], ['Downloaded a report', 'Action', 'November results'], ['Changed plan', 'Action', 'Starter → Growth']]
+      ? [['Logged in', 'Login'], ['Created a campaign', 'Action', 'Weekend Brunch Buzz'], ['Approved content', 'Action', 'Flat white pour, slow-mo'], ['Paid an invoice', 'Action', 'TX-8841 · £150.00'], ['Messaged a creator', 'Action', 'Sarah M.'], ['Logged in', 'Login'], ['Updated brand guidelines', 'Action', 'Brand guidelines 2026.pdf'], ['Invited a team member', 'Action', 'Sam Lee (Viewer)'], ['Requested changes', 'Action', 'Brunch board flat-lay'], ['Logged in', 'Login'], ['Downloaded a report', 'Action', 'November results'], ['Changed plan', 'Action', 'Starter → Growth']]
       : [['Logged in', 'Login'], ['Applied to a campaign', 'Action', 'Weekend Brunch Buzz'], ['Uploaded content', 'Action', 'Reel v2'], ['Updated their profile', 'Action', 'About you'], ['Logged in', 'Login'], ['Connected an account', 'Action', 'TikTok'], ['Messaged a brand', 'Action', 'Grind & Co.'], ['Changed bank details', 'Action', 'Ending 4471'], ['Logged in', 'Login'], ['Accepted an invite', 'Action', 'Discover Our New Menu']];
     const dev = ['Chrome on Mac · Manchester', 'Safari on iPhone · Manchester', 'Edge on Windows · Salford', 'Chrome on Android · Stockport'];
     const days = ['Today', 'Today', 'Today', 'Yesterday', 'Yesterday', '13 Dec', '12 Dec', '11 Dec', '10 Dec', '9 Dec', '8 Dec', '6 Dec', '5 Dec', '3 Dec', '2 Dec', '30 Nov', '28 Nov', '27 Nov'];
@@ -980,7 +980,7 @@
           + `<div data-perm="disputes"><p class="lbl">Message</p><div class="adm-seg mt-8" id="dp-to" role="radiogroup" aria-label="Send the message to"><button type="button" role="radio" aria-checked="true" class="is-on" data-to="both"><i class="ph-bold ph-users"></i>Both sides</button><button type="button" role="radio" aria-checked="false" data-to="brand"><i class="ph-bold ph-storefront"></i>${esc(b.n)} only</button><button type="button" role="radio" aria-checked="false" data-to="creator"><i class="ph-bold ph-user"></i>${esc(c.n)} only</button></div>
             <textarea class="textarea mt-8" id="dp-r" aria-label="Message" placeholder="e.g. Thanks both. Please share the original brief and the posted link."></textarea>
             <p class="lbl mt-16">Resolve</p><div class="grid g-4 adm-dp-out mt-8" style="gap:10px" data-single id="dp-out"><div class="opt opt-sm" data-o="creator"><i class="ph-duotone ph-user"></i><b>Pay the creator</b></div><div class="opt opt-sm" data-o="brand"><i class="ph-duotone ph-storefront"></i><b>Refund the brand</b></div><div class="opt opt-sm" data-o="split"><i class="ph-duotone ph-scales"></i><b>Split 50 / 50</b></div><div class="opt opt-sm" data-o="custom"><i class="ph-duotone ph-currency-gbp"></i><b>Offer a custom amount</b></div></div>
-            <div class="grid g-2 mt-12" id="dp-custom" style="gap:14px" hidden>${field('To ' + esc(c.n) + ' (£)', `<input class="input" id="dp-amt" inputmode="decimal" placeholder="e.g. ${Math.round(d.amt * .6)}">`, 'Between £0 and ' + money(d.amt))}<div><p class="lbl">Back to ${esc(b.n)}</p><p class="stat-val mt-8" id="dp-back">—</p></div></div>
+            <div class="grid g-2 mt-12" id="dp-custom" style="gap:14px" hidden>${field('To ' + esc(c.n) + ' (£)', `<input class="input" id="dp-amt" inputmode="decimal" placeholder="e.g. ${Math.round(d.amt * .6)}">`, 'Between £0.00 and ' + money(d.amt))}<div><p class="lbl">Back to ${esc(b.n)}</p><p class="stat-val mt-8" id="dp-back">—</p></div></div>
             <p class="xs muted mt-8">Money moves automatically when you resolve: the payout or refund goes out the same day.</p><p class="adm-err" id="dp-e"></p></div>`,
         after: m => {
           $('#dp-as', m).onchange = e => { save('dispute', d, { as: e.target.value }); syncCD(d); a.refresh(d); toast(e.target.value ? 'Assigned to ' + tm(e.target.value).n : 'Unassigned'); log('Assigned dispute', d.id + ' → ' + (e.target.value ? tm(e.target.value).n : 'Unassigned'), 'Disputes'); };
@@ -1001,7 +1001,7 @@
           { l: 'Resolve dispute', c: 'btn-primary', i: 'check', perm: 'disputes', fn: m => {
             const o = $('#dp-out .opt.is-on', m); if (!o) { $('#dp-e', m).textContent = 'Choose how to resolve it.'; return false; }
             let toC = { creator: d.amt, brand: 0, split: d.amt / 2 }[o.dataset.o];
-            if (o.dataset.o === 'custom') { toC = parseFloat($('#dp-amt', m).value); if (!(toC >= 0) || toC > d.amt) { $('#dp-e', m).textContent = `Enter an amount between £0 and ${money(d.amt)}.`; return false; } toC = Math.round(toC * 100) / 100; }
+            if (o.dataset.o === 'custom') { toC = parseFloat($('#dp-amt', m).value); if (!(toC >= 0) || toC > d.amt) { $('#dp-e', m).textContent = `Enter an amount between £0.00 and ${money(d.amt)}.`; return false; } toC = Math.round(toC * 100) / 100; }
             resolve(toC, { creator: `${money(d.amt)} paid to ${c.n}`, brand: `${money(d.amt)} refunded to ${b.n}`, split: `${money(d.amt / 2)} each to ${c.n} and ${b.n}`, custom: 'Custom amount: ' + split(toC).replace(/<[^>]+>/g, '') }[o.dataset.o]);
           } }] });
       // pay the creator toC, refund the rest to the brand; both rows show in Payments
@@ -1045,7 +1045,7 @@
       foot: [{ l: 'Cancel' }, { l: 'Issue refund', c: 'btn-primary', i: 'arrow-counter-clockwise', fn: m => {
         const t = TX.find(x => x.id === $('#rf-tx', m).value), amt = parseFloat($('#rf-amt', m).value), why = $('#rf-why', m).value.trim();
         if (left(t) <= 0) { $('#rf-e', m).textContent = `${t.id} has already been refunded in full.`; return false; }
-        if (!(amt >= 1) || amt > left(t)) { $('#rf-e', m).textContent = `Enter an amount between £1 and ${money(left(t))}.`; return false; }
+        if (!(amt >= 1) || amt > left(t)) { $('#rf-e', m).textContent = `Enter an amount between £1.00 and ${money(left(t))}.`; return false; }
         if (why.length < 5) { $('#rf-e', m).textContent = 'Add a reason.'; return false; }
         const r = { id: 'RF-' + (211 + LS.get('st-adm-refunds', []).length), bid: t.bid, tx: t.id, amt, why, by: ME, at: 'Today', st: 'Pending' };
         LS.set('st-adm-refunds', [r].concat(LS.get('st-adm-refunds', []))); rf.add(r);
@@ -1470,7 +1470,7 @@
     + `<section class="grid g-3" id="rp-stats"></section>
       <section class="grid g-2">
         <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-user-plus"></i>Sign-ups</h2><p>Brands and creators per week</p></div></div><div class="chart" data-points="18,22,21,27,30,29,35,33,39,41,44,48" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="48"></div></div>
-        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-currency-gbp"></i>Brand spend</h2><p>£ per week</p></div></div><div class="chart" data-points="820,940,880,1100,1260,1190,1420,1380,1650,1720,1900,2240" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="£2,240"></div></div>
+        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-currency-gbp"></i>Brand spend</h2><p>£ per week</p></div></div><div class="chart" data-points="820,940,880,1100,1260,1190,1420,1380,1650,1720,1900,2240" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="£2,240.00"></div></div>
       </section>
       <section class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-table"></i>Month by month</h2></div></div><div id="rp-month"></div></section>
       <section class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-sparkle"></i>AI usage by feature</h2><p>Calls, speed, success and cost per prompt this month</p></div><a class="link" href="../prompts/">Manage prompts <i class="ph-bold ph-arrow-right"></i></a></div><div id="rp-ai"></div></section>`;
@@ -1500,7 +1500,7 @@
         <section class="card" id="set-platform"><div class="card-head"><h2><i class="ph-duotone ph-sliders"></i>Platform</h2></div>
           <div class="adm-row"><div><b>Platform fee</b><small>Taken from what brands pay creators</small></div><select class="select" id="s-fee">${[8, 10, 12, 15].map(v => `<option ${(S.fee || 10) == v ? 'selected' : ''} value="${v}">${v}%</option>`).join('')}</select></div>
           <div class="adm-row"><div><b>Payout delay</b><small>Days after the brand approves content</small></div><select class="select" id="s-delay">${[3, 7, 14].map(v => `<option ${(S.delay || 7) == v ? 'selected' : ''} value="${v}">${v} days</option>`).join('')}</select></div>
-          <div class="adm-row"><div><b>Minimum payout</b><small>Smaller amounts roll over to the next payout</small></div><input class="input" id="s-min" value="${S.min || '£10'}"></div>
+          <div class="adm-row"><div><b>Minimum payout</b><small>Smaller amounts roll over to the next payout</small></div><input class="input" id="s-min" value="${S.min || '£10.00'}"></div>
           <div class="adm-row"><div><b>Broadcast campaigns need approval</b><small>An admin checks them before every creator can see them</small></div>${sw('s-bc', S.bc !== false)}</div>
           <div class="adm-row"><div><b>Creators must be 18+</b><small>Required by law for paid promotion</small></div>${sw('s-age', true, true)}</div>
           <div class="adm-row"><div><b>Self-reported numbers need a check</b><small>Adds them to the verification queue</small></div>${sw('s-self', S.self !== false)}</div>

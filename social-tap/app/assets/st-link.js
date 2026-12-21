@@ -164,15 +164,18 @@
   var WORD = { order: 'order', appointment: 'booking', reservation: 'table booking', ticket: 'ticket sale', enquiry: 'enquiry', claim: 'offer claim' };
   var AN = { order: 'an order', appointment: 'a booking', reservation: 'a table booking', ticket: 'a ticket sale', enquiry: 'an enquiry', claim: 'an offer claim' };
   function sale(o) {
-    var a = attr(); var c = a && a.camp && a.camp.biz === o.biz ? a.camp : null; var cid = c ? a.creator : '';
+    var a = attr(); var c = a && a.camp && a.camp.biz === o.biz ? a.camp : null, how = c ? 'link' : '';
+    // no tracking link in this browser: a creator's code (or their own page) still credits them, as the campaign promises
+    if (!c) { var who = o.codeBy || o.viaCreator; if (who && CREATORS[who]) { var cc = camps(o.biz).filter(function (x) { return x.status === 'live' && (x.creators || []).indexOf(who) > -1; })[0]; if (cc) { c = cc; a = { creator: who, name: CREATORS[who] }; how = o.codeBy === who ? 'code' : 'page'; } } }
+    var cid = c ? a.creator : '';
     var list = +o.list || 0, paid = +o.paid || 0, value = o.value != null ? (+o.value || 0) : (list || paid);
     var comm = c ? (c.flat ? (o.kind === 'enquiry' ? c.comm : 0) : Math.round(value * (c.comm || 0)) / 100) : 0;
     var r = {
       id: o.ref, biz: o.biz, kind: o.kind, buyer: o.buyer || 'Demo customer', cust: 'CU-DEMO', item: o.item, list: list, paid: paid,
-      comm: comm, creator: cid, code: '', page: '', landing: c ? c.page : '', ch: c ? 'Tracking link' : 'Direct (no creator link)', camp: c ? c.title : '',
+      comm: comm, creator: cid, code: o.code || '', page: '', landing: c ? c.page : '', ch: how === 'code' ? 'Code ' + o.code : how === 'page' ? 'Creator page' : c ? 'Tracking link' : 'Direct (no creator link)', camp: c ? c.title : '',
       st: o.st || ST0[o.kind] || 'new', pay: o.pay || (paid > 0 ? 'paid' : o.kind === 'reservation' ? 'at-venue' : 'none'), out: 'n/a',
       date: o.when || TODAY, ts: o.ts || TS, isNew: true, live: true,
-      match: c ? 'Came through ' + a.name + '\'s tracking link for "' + c.title + '" and bought on the linked page, so ' + a.name + ' is credited.' : 'No creator link was used, so no commission is due.'
+      match: how === 'code' ? 'Used ' + a.name + '\'s code ' + o.code + ' for "' + c.title + '", so ' + a.name + ' is credited.' : how === 'page' ? 'Bought from ' + a.name + '\'s own page for "' + c.title + '", so ' + a.name + ' is credited.' : c ? 'Came through ' + a.name + '\'s tracking link for "' + c.title + '" and bought on the linked page, so ' + a.name + ' is credited.' : 'No creator link was used, so no commission is due.'
     };
     if (o.due) r.due = +o.due;
     if (o.fulfil) r.fulfil = o.fulfil;
@@ -186,7 +189,7 @@
     var money = '£' + (paid || value).toFixed(2);
     note('brand', 'New ' + WORD[o.kind] + ' ' + r.id, r.item + (paid ? ' · ' + money + ' paid' : '') + (c ? ' · via ' + a.name + ', "' + c.title + '"' : ' · direct') + '.', 'app/brand/sales-order/index.html?id=' + encodeURIComponent(r.id));
     if (c) note('creator:' + cid, 'You made ' + AN[o.kind] + ' for ' + BIZ[o.biz], r.item + ' through your "' + c.title + '" link. ' + (comm ? '£' + comm.toFixed(2) + ' commission, ' + (r.st === 'awaiting' ? 'expected once the seller accepts' : 'expected once it is complete') + '.' : 'No commission on this one.'), 'app/creator/sales-transactions/index.html');
-    note('admin', 'New ' + WORD[o.kind] + ' ' + r.id, BIZ[o.biz] + ' · ' + r.item + (c ? ' · credited to ' + a.name : ' · no creator') + '.', 'app/admin/sales-orders/index.html');
+    note('admin', 'New ' + WORD[o.kind] + ' ' + r.id, BIZ[o.biz] + ' · ' + r.item + (c ? ' · credited to ' + a.name.replace(/\.$/, '') : ' · no creator') + '.', 'app/admin/sales-orders/index.html');
     return r;
   }
 

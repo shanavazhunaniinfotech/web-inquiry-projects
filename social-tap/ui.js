@@ -156,5 +156,34 @@
     const c = document.createElement('script'); c.src = new URL('chat.js', me ? me.src : location.href).href; document.body.appendChild(c);
   })();
 
+  /* ---------- Header bell: a small panel. Visitors have no account here, so it points them to log in ---------- */
+  (() => {
+    const me = document.currentScript || $$('script').find(x => /(^|\/)ui\.js(\?|$)/.test(x.getAttribute('src') || ''));
+    const at = f => new URL(f, me ? me.src : location.href).href;
+    let panel = null, owner = null;
+    const close = () => { if (!panel) return; panel.remove(); panel = null; if (owner) { owner.setAttribute('aria-expanded', 'false'); owner.focus(); } owner = null; };
+    $$('header .icon-btn[aria-label="Notifications"]').forEach(btn => {
+      btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (panel) { const was = owner; close(); if (was === btn) return; }
+        owner = btn; btn.setAttribute('aria-expanded', 'true');
+        panel = document.createElement('div'); panel.className = 'st-bell'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Notifications');
+        panel.style.cssText = 'position:fixed;z-index:200;width:min(320px,calc(100vw - 24px));background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(14,14,18,.18),0 0 0 1px rgba(14,14,18,.08);padding:16px;font-size:.92rem;color:#0E0E12';
+        panel.innerHTML = '<b style="display:block;font-size:1rem;margin-bottom:10px">Notifications</b>'
+          + '<a href="' + at('sales-bookings/index.html') + '" style="display:block;padding:10px 12px;border-radius:12px;background:#FFF0F7;color:inherit;text-decoration:none;margin-bottom:10px"><b>New: Sell &amp; Book</b><br><span style="color:#5B5B6B">Turn posts into sales and bookings.</span></a>'
+          + '<p style="margin:0 0 12px;color:#5B5B6B">Log in to see updates on your campaigns, orders and payouts.</p>'
+          + '<a class="btn btn--pink btn--sm" href="' + at('app/login/index.html') + '">Log in</a>';
+        document.body.appendChild(panel);
+        const r = btn.getBoundingClientRect(), w = panel.offsetWidth;
+        panel.style.top = (r.bottom + 8) + 'px'; panel.style.left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12)) + 'px';
+        panel.querySelector('a').focus();
+      });
+    });
+    document.addEventListener('click', e => { if (panel && !panel.contains(e.target)) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    addEventListener('scroll', () => { if (panel && owner) { const r = owner.getBoundingClientRect(); panel.style.top = (r.bottom + 8) + 'px'; } }, { passive: true });
+  })();
+
   $$('.steps').forEach(s => STSlider(s, { autoplay: 3500, loop: true }));
 })();

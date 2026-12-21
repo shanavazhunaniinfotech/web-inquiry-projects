@@ -299,7 +299,11 @@
     function type() { var on = $('.jn-opts .opt.is-on'); return on ? on.querySelector('b').textContent : 'Brand'; }
     function sendCode() {
       var m = mail.value.trim();
+      if (!m) { fail('Enter your email address', mail); return; }
+      if (m.length > 254) { fail('That email address is too long. Use one with 254 characters or fewer', mail); return; }
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(m)) { fail('Enter a valid email address, e.g. name@example.com', mail); return; }
+      // the two demo accounts already exist (prototype)
+      if (['neil@grindandco.co.uk', 'sarah@sarahm.co.uk'].indexOf(m.toLowerCase()) > -1) { err.innerHTML = 'You already have an account. <a class="link" href="../login/">Log in instead</a>'; mail.focus(); return; }
       err.textContent = ''; $('#jn-sent-to').textContent = m; $('#jn-code').hidden = false; stage = 'code'; label('Verify email');
       if (window.stToast) stToast('Code sent to ' + m); otp[0].focus();
     }
@@ -322,7 +326,7 @@
     $('#jn-resend').addEventListener('click', function () { if (window.stToast) stToast('A new code is on its way to ' + mail.value.trim()); });
     $('#jn-fillpw').addEventListener('click', function () { $('#jn-pw').value = $('#jn-pw2').value = 'Prototype' + (2026 + Math.floor(Math.random() * 90)); rules(); go.focus(); if (window.stToast) stToast('Test password filled in (prototype only)'); });
     $('#jn-pw').addEventListener('input', rules); $('#jn-pw2').addEventListener('input', rules);
-    mail.addEventListener('input', function () { if (stage !== 'mail') { stage = 'mail'; $('#jn-code').hidden = true; $('#jn-pwbox').hidden = true; $('#jn-verified').hidden = true; otp.forEach(function (i) { i.value = ''; }); label(via === 'email' ? 'Continue with email' : 'Send me a code'); } });
+    mail.addEventListener('input', function () { if (err.textContent) err.textContent = ''; if (stage !== 'mail') { stage = 'mail'; $('#jn-code').hidden = true; $('#jn-pwbox').hidden = true; $('#jn-verified').hidden = true; otp.forEach(function (i) { i.value = ''; }); label(via === 'email' ? 'Continue with email' : 'Send me a code'); } });
     $('#jn-form').addEventListener('submit', function (e) {
       e.preventDefault();
       if (stage === 'mail') return sendCode();
@@ -338,7 +342,7 @@
       b.addEventListener('click', function () {
         via = b.textContent.trim(); var v = $('#jn-via'); v.hidden = false;
         v.innerHTML = '<b>Signing up with ' + via + '.</b> Please confirm your email address with a one-time code.';
-        if (!mail.value) mail.value = via === 'Apple' ? 'neil@icloud.com' : 'neil@grindandco.co.uk';
+        if (!mail.value) mail.value = via === 'Apple' ? 'neil@icloud.com' : 'hello@grindandco.co.uk';
         $('#jn-pwbox').hidden = true; stage = 'mail'; sendCode();
       });
     });

@@ -8,7 +8,7 @@
   ['codes', 'props', 'wd', 'disputes', 'picks', 'acts'].forEach(function (k) { CR[k] = CR[k] || []; });
   CR.gifts = CR.gifts || {}; CR.svc = CR.svc || {}; CR.pageSt = CR.pageSt || {}; CR.notif = CR.notif || { sale: 'instant', payout: 'instant', lead: 'daily', gift: 'instant' };
   var ME = X.me(), C = D.CREATORS[ME], first = C.name.split(' ')[0];
-  var stat = function (ic, cls, l, v, f) { return '<div class="stat"><div class="stat-ic ' + cls + '"><i class="ph-duotone ph-' + ic + '"></i></div><div><div class="stat-label">' + l + '</div><div class="stat-val">' + v + '</div>' + (f ? '<div class="stat-foot">' + f + '</div>' : '') + '</div></div>'; };
+  var stat = function (ic, cls, l, v, f, h) { return '<' + (h ? 'a href="' + h + '"' : 'div') + ' class="stat"><div class="stat-ic ' + cls + '"><i class="ph-duotone ph-' + ic + '"></i></div><div><div class="stat-label">' + l + '</div><div class="stat-val">' + v + '</div>' + (f ? '<div class="stat-foot">' + f + '</div>' : '') + '</div></' + (h ? 'a' : 'div') + '>'; };
   var head = function (o) { o.noBiz = true; o.eyebrow = o.eyebrow || 'Sales & Bookings · ' + C.name; return X.head(o); };
   var save = function () { X.save(); };
   // connected demo (ST1): sales made through a tracking link (live) come first, newest first, so they're on page 1
@@ -75,7 +75,7 @@
     var b = bal(), rs = mine(), sales = rs.filter(X.isSale);
     if (hold()) { b.hold += b.avail; b.avail = 0; }
     return head({ title: 'Sales <span class="pk">&amp; bookings</span>', sub: 'What you\'ve earned from codes, links and pages that sold something. You only see your own sales, never the buyers\' details.', actions: '<a class="btn btn-primary" href="' + L('sales-codes', '?new=1') + '"><i class="ph-bold ph-plus"></i>Create a code</a>' }) + holdBanner() +
-      '<div class="grid g-4 mt-16">' + stat('hourglass-medium', 'amber', 'Pending', money(b.pend), 'Waiting for delivery or the visit') + stat('wallet', 'green', 'Available', money(b.avail), 'Ready to withdraw') + stat('lock-key', 'red', 'On hold', money(b.hold), 'Being checked') + stat('arrow-u-up-left', '', 'Reversed', money(b.rev), 'Refunds and cancellations') + '</div>' +
+      '<div class="grid g-4 mt-16">' + stat('hourglass-medium', 'amber', 'Pending', money(b.pend), 'Waiting for delivery or the visit', L('sales-earnings')) + stat('wallet', 'green', 'Available', money(b.avail), 'Ready to withdraw', L('sales-earnings')) + stat('lock-key', 'red', 'On hold', money(b.hold), 'Being checked', L('sales-earnings')) + stat('arrow-u-up-left', '', 'Reversed', money(b.rev), 'Refunds and cancellations', L('sales-transactions')) + '</div>' +
       '<div class="grid g-main mt-16"><section class="card"><div class="card-head"><h2><i class="ph-duotone ph-receipt"></i>Latest sales</h2><a class="link" href="' + L('sales-transactions') + '">All transactions</a></div>' +
       (rs.length ? '<ul class="list" data-paginate="5" data-noun="sales" data-pg-compact>' + rs.map(function (r) { return '<li class="li"><div class="li-ic"><i class="ph-duotone ph-' + (r.kind === 'order' ? 'package' : r.kind === 'ticket' ? 'ticket' : 'calendar-check') + '"></i></div><div class="li-main"><b>' + esc(X.mask(r.id)) + ' · ' + esc(r.item) + '</b><small>' + esc(place(r)) + ' · ' + esc(r.date) + '</small></div><span class="num">' + amt(r) + '</span></li>'; }).join('') + '</ul>' : X.empty('receipt', 'No sales yet. Share your code to get started.')) + '</section>' +
       '<div class="stack"><section class="card card-soft"><div class="card-head"><h3><i class="ph-duotone ph-chart-line-up"></i>This month</h3></div>' + X.kv([['Paid sales', String(sales.length)], ['Codes live', String(codes().filter(function (c) { return c.st === 'Live'; }).length)], ['Pages live', String(pages().filter(function (p) { return p.status === 'Live'; }).length)], ['Payout period', '14 days after delivery or the visit']]) + '</section>' +
@@ -235,7 +235,7 @@
   X.AFTER['sales-sharing'] = function () {
     var ok = $('#sh-ok'); if (!ok) return;
     ok.addEventListener('change', function () { CR.discl = ok.checked; save(); $$('[data-sh-copy],[data-sh-qr]').forEach(function (b) { b.disabled = !ok.checked; }); $('#sh-lock').hidden = ok.checked; });
-    $$('[data-sh-copy]').forEach(function (b) { b.addEventListener('click', function () { try { navigator.clipboard.writeText('https://' + b.dataset.shCopy); } catch (e) { /* not allowed */ } X.toast('Link copied. Remember #ad.'); }); });
+    $$('[data-sh-copy]').forEach(function (b) { b.addEventListener('click', function () { try { navigator.clipboard.writeText('https://' + b.dataset.shCopy).catch(function () { /* clipboard not allowed */ }); } catch (e) { /* not allowed */ } X.toast('Link copied. Remember #ad.'); }); });
     $$('[data-sh-qr]').forEach(function (b) { b.addEventListener('click', function () {
       var svg = X.qr(b.dataset.shQr, 600), a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); a.download = 'social-tap-qr-' + ME + '.svg'; document.body.appendChild(a); a.click(); a.remove();

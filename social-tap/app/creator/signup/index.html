@@ -30,6 +30,7 @@
     .cs-sec i { color: var(--pink); font-size: 20px; }
     .cs-sec small { font-family: var(--f-body); font-weight: 500; color: var(--muted); font-size: 13px; }
     .cs-req { color: var(--pink); }
+    .field-err[hidden] { display: none; }
     .cs-side { grid-template-columns: minmax(0, 1fr) 320px; }
     .cs-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cs-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -696,6 +697,22 @@ function looksJunk(w) {
     var me = {}; try { me = JSON.parse(sessionStorage.getItem('st-creator') || '{}'); } catch (e) { /* private mode */ }
     if (me.fn) { $('#c-dn').value = me.fn + ' ' + (me.sn ? me.sn.charAt(0) + '.' : ''); }
     if (me.town) { $('#c-loc').value = me.town + (me.co === 'Ireland' ? ', Ireland' : ', UK'); }
+
+    // ---------- Step 1 · required fields (Display name *, Location *) must be filled before Continue ----------
+    function reqErr(inp, msg) {
+      var id = inp.id + '-err', e = document.getElementById(id);
+      if (!e) { e = document.createElement('span'); e.id = id; e.className = 'field-err'; e.setAttribute('role', 'alert'); (inp.closest('.input-ic') || inp).insertAdjacentElement('afterend', e); inp.setAttribute('aria-describedby', id); inp.addEventListener('input', function () { if (inp.value.trim()) { e.textContent = ''; e.hidden = true; inp.removeAttribute('aria-invalid'); } }); }
+      e.textContent = msg; e.hidden = !msg;
+      if (msg) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+    }
+    // capture phase: runs before the shared step handler, so a missing field stops the move to step 2
+    document.addEventListener('click', function (e) {
+      var nx = e.target.closest('.step-pane[data-step="1"] [data-next], .steps a[data-goto]'); if (!nx) return;
+      var on = $('.step-pane.is-on'); if (!on || on.dataset.step !== '1') return;
+      if (nx.dataset.goto && +nx.dataset.goto <= 1) return;
+      var bad = [[$('#c-dn'), 'Enter your display name'], [$('#c-loc'), 'Enter your location']].filter(function (f) { var miss = !f[0].value.trim(); reqErr(f[0], miss ? f[1] : ''); return miss; });
+      if (bad.length) { e.preventDefault(); e.stopImmediatePropagation(); bad[0][0].scrollIntoView({ block: 'center', behavior: 'smooth' }); bad[0][0].focus({ preventScroll: true }); }
+    }, true);
 
     // ---------- Step 1 · About you: AI drafts the profile from text + documents ----------
     var docs = [], dbox = $('#cs-docs'), ain = $('#cs-ai-in'), amsg = $('#cs-ai-msg'), bio = $('#c-bio');

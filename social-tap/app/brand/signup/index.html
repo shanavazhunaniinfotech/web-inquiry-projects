@@ -146,6 +146,8 @@
       .bs-match .row .btn { flex: 1; }
       .step-foot .btn { flex: 1; }
     }
+    /* phones and tablets: room under the step buttons so the chat launcher never covers them when scrolled to the bottom */
+    @media (max-width: 900px) { .flow .step-foot { margin-bottom: 76px; } }
     /* ---------- Neil, 15 Dec: account step, AI checks, goals box, content step, matches ---------- */
     .bs-acc { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
     .bs-n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--pink); color: #fff; font-size: 13px; font-style: normal; margin-right: 8px; vertical-align: 2px; }
@@ -863,10 +865,14 @@ function looksJunk(w) {
       el.hidden = false; showUnderHead(el, true);
       if (focusEl) focusEl.focus({ preventScroll: true });
     }
-    $$('.step-pane[data-step="1"] input').forEach(function (i) { i.addEventListener('input', function () { scanned = false; sneed.hidden = true; }); });
+    $$('.step-pane[data-step="1"] input').forEach(function (i) { i.addEventListener('input', function () { scanned = false; sneed.hidden = true; i.removeAttribute('aria-invalid'); }); });
     gate(gen, function () {
       if (scanned) return;
-      if (!/\w\.\w/.test(web.value.trim())) { needMsg(sneed, 'Add your website first. The AI builds your profile from your links.', web); return true; }
+      var wv = web.value.trim();
+      if (!wv) { needMsg(sneed, 'Add your website first. The AI builds your profile from your links.', web); return true; }
+      // with or without https://, no other schemes (javascript:, ftp: …), no spaces
+      if (wv.length > 2048 || !/^(https?:\/\/)?([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d{1,5})?([\/?#][^\s]*)?$/i.test(wv)) { web.setAttribute('aria-invalid', 'true'); needMsg(sneed, 'Enter a valid web address, like https://yourbusiness.co.uk', web); return true; }
+      web.removeAttribute('aria-invalid');
       sneed.hidden = true;
       var scan = $('.bs-scan'), lis = $$('.bs-find li', scan), html = gen.innerHTML, step = matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : 320;
       gen.disabled = true; gen.innerHTML = '<i class="ph-bold ph-circle-notch bs-spin"></i>Reading your links…';
