@@ -211,16 +211,22 @@
     if (!el) return;
     let d = el.nextElementSibling;
     if (!d || !d.classList.contains('dots')) { d = document.createElement('div'); d.className = 'dots'; d.setAttribute('aria-hidden', 'true'); el.after(d); }
-    const items = [...el.children];
-    d.innerHTML = items.map((_, i) => `<button tabindex="-1" class="${i ? '' : 'on'}"></button>`).join('');
+    const items = () => [...el.children].filter(c => c.offsetParent !== null || getComputedStyle(c).display !== 'none');
+    const left = c => c.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft;
+    const pad = () => parseFloat(getComputedStyle(el).scrollPaddingLeft) || 0;
     const sync = () => {
-      const x = el.scrollLeft + el.clientWidth * .35; let i = 0;
-      items.forEach((c, j) => { if (c.offsetLeft - el.offsetLeft <= x) i = j; });
-      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 4) i = items.length - 1;
+      const L = items(); if (d.children.length !== L.length) d.innerHTML = L.map(() => '<button tabindex="-1"></button>').join('');
+      let i = 0; const x = el.scrollLeft + pad() + 10;
+      L.forEach((c, j) => { if (left(c) <= x) i = j; });
+      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 4) i = L.length - 1;
       [...d.children].forEach((b, j) => b.classList.toggle('on', j === i));
     };
-    if (!el.dataset.sl) { el.dataset.sl = 1; el.addEventListener('scroll', sync, { passive: true }); }
-    d.onclick = e => { const b = e.target.closest('button'); if (!b) return; const c = items[[...d.children].indexOf(b)]; el.scrollTo({ left: c.offsetLeft - el.offsetLeft - parseFloat(getComputedStyle(el).scrollPaddingLeft || 0), behavior: 'smooth' }); };
+    if (!el.dataset.sl) {
+      el.dataset.sl = 1;
+      el.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+      addEventListener('resize', sync);
+      d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const c = items()[[...d.children].indexOf(b)]; c && el.scrollTo({ left: left(c) - pad(), behavior: 'smooth' }); });
+    }
     el.scrollLeft = 0; sync();
   }
   $$('[data-slider]').forEach(slider);

@@ -84,7 +84,7 @@
   $('#rvB').innerHTML = [...rowB, ...rowB].map((r, i) => reviewCard(r, i + 1)).join('');
 
   /* ---------- Singles shelf ---------- */
-  const singles = ['radiosolar', 'ehbo', 'powerbank', 'zaklampsolar', 'zonnepaneel', 'zak', 'nooddeken', 'zakmes', 'radio', 'batterijen', 'survivalmes', 'aanstekers'];
+  const singles = ['radiosolar', 'ehbo', 'powerbank', 'zaklampsolar', 'zonnepaneel', 'zak', 'nooddeken', 'thermometer', 'zakmes', 'klapmes', 'radio', 'batterijen', 'survivalmes', 'aanstekers', 'bigsolar'];
   $('#gridP').innerHTML = singles.map(k => { const p = P[k];
     return `<article class="pc" data-cat="${p.cat}"><a href="${url(k)}" class="pc-img" draggable="false">${p.promo ? '<span class="pc-tag">Promo</span>' : ''}<img src="${pic(k)}" alt="${p.n}" loading="lazy" draggable="false"></a><div class="pc-b"><span class="pc-cat">${p.cat}</span><h3><a href="${url(k)}" draggable="false">${p.n}</a></h3><div class="pc-f"><span class="pc-p">${p.from ? '<small>vanaf</small>' : ''}${eur(p.p)}${p.c ? `<s>${eur(p.c)}</s>` : ''}</span><button class="qadd" data-qadd="${k}" aria-label="${p.n} toevoegen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div></article>`; }).join('')
     + `<a href="shop/?c=losse" class="pc pc-more"><span>Bekijk alle<br><em>losse producten</em></span><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>`;
@@ -160,11 +160,11 @@
     ScrollTrigger.create({ trigger: '.hours', start: 'top 40%', end: 'bottom bottom', onUpdate: s => {
       const p = s.progress; hoursSec.style.backgroundColor = p < .6 ? night(p / .6) : p < .85 ? dawn((p - .6) / .25) : '#FFC315'; hoursSec.classList.toggle('dawn', p > .74); } });
 
-    $$('.sec-head, .flat-copy, .faq-l, .lead-copy, .f-intro').forEach(h => gsap.from(h.children, { y: 40, opacity: 0, duration: 1.1, stagger: .08, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } }));
+    $$('.sec-head, .flat-copy, .faq-l, .lead-copy, .f-intro').forEach(h => gsap.from(h.children, { y: 24, clearProps: 'transform', opacity: 0, duration: 1.1, stagger: .08, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } }));
     gsap.from('.stat', { y: 40, opacity: 0, duration: 1, stagger: .08, ease: 'expo.out', scrollTrigger: { trigger: '.stats', start: 'top 88%' } });
     gsap.from('.pk', { y: 30, opacity: 0, duration: 1.2, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: '.pk-grid', start: 'top 82%' } });
     gsap.from('.w', { y: 30, opacity: 0, duration: 1, stagger: .07, ease: 'expo.out', scrollTrigger: { trigger: '.w-grid', start: 'top 85%' } });
-    gsap.from('.shelf .pc', { x: 80, opacity: 0, duration: 1.1, stagger: .05, ease: 'expo.out', scrollTrigger: { trigger: '.shelf', start: 'top 88%' } });
+    gsap.from('.shelf .pc', { y: 24, opacity: 0, duration: 1, stagger: .05, ease: 'expo.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.shelf', start: 'top 88%' } });
     gsap.from('.f-box', { y: 60, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.finder', start: 'top 80%' } });
     gsap.fromTo('.paper', { rotate: 10, y: 80 }, { rotate: -3, y: 0, ease: 'none', scrollTrigger: { trigger: '.lead', start: 'top bottom', end: 'center center', scrub: true } });
     gsap.fromTo('.final-bg', { yPercent: -10 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.final-box', start: 'top bottom', end: 'bottom top', scrub: true } });
