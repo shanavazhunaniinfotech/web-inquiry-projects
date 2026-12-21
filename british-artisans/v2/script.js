@@ -457,11 +457,52 @@
     new IntersectionObserver(([en]) => { clearInterval(autoT); if (en.isIntersecting) autoT = setInterval(() => auto && next(true), 4000); }, { threshold: 0.35 }).observe($("#map"));
   })();
 
-  /* =================== CATEGORY ACCORDION =================== */
-  $$(".acc4__item").forEach((a) => {
-    const on = () => { if (desktop()) $$(".acc4__item").forEach((x) => x.classList.toggle("is-on", x === a)); };
-    a.addEventListener("mouseenter", on); a.addEventListener("focus", on);
+  /* =================== GIFT JOURNEY (how it works) =================== */
+  const jWrap = $("#jsteps"), jBg = $("#jpathBg"), jFg = $("#jpathFg"), jTok = $("#jtoken"), jSteps = $$(".jstep");
+  let jLen = 0, jStops = [], jProg = 0;
+  const buildJourney = () => {
+    if (!jWrap) return;
+    const r = jWrap.getBoundingClientRect(), vertical = innerWidth <= 1024;
+    const pts = jSteps.map((s) => { const b = s.querySelector(".jstep__img").getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]; });
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      if (vertical) { const k = (y1 - y0) * 0.5, sw = i % 2 ? 70 : -70; d += ` C${x0 + sw},${y0 + k} ${x1 + sw},${y1 - k} ${x1},${y1}`; }
+      else { const k = (x1 - x0) * 0.55; d += ` C${x0 + k},${y0} ${x1 - k},${y1} ${x1},${y1}`; }
+    }
+    jBg.setAttribute("d", d); jFg.setAttribute("d", d);
+    jLen = jFg.getTotalLength();
+    // where along the path each step centre sits
+    jStops = pts.map(([x, y]) => { let best = 0, bd = 1e9; for (let l = 0; l <= jLen; l += 4) { const p = jFg.getPointAtLength(l), dd = (p.x - x) ** 2 + (p.y - y) ** 2; if (dd < bd) { bd = dd; best = l; } } return best / jLen; });
+    jFg.style.strokeDasharray = jLen; setJourney(jProg);
+  };
+  const setJourney = (t) => {
+    jProg = t; if (!jLen) return;
+    jFg.style.strokeDashoffset = jLen * (1 - t);
+    const p = jFg.getPointAtLength(jLen * t);
+    jTok.style.transform = `translate(${p.x}px,${p.y}px)`;
+    jSteps.forEach((s, i) => s.classList.toggle("is-on", t >= jStops[i] - 0.02));
+  };
+  if (jWrap) {
+    buildJourney();
+    addEventListener("resize", () => requestAnimationFrame(buildJourney));
+    addEventListener("load", buildJourney);
+    $$(".jstep img").forEach((im) => im.addEventListener("load", buildJourney, { once: true }));
+    if (hasGSAP && !reduced) {
+      ScrollTrigger.create({ trigger: jWrap, start: "top 70%", end: "bottom 60%", scrub: 0.6, onUpdate: (st) => setJourney(st.progress) });
+    } else setJourney(1);
+  }
+
+  /* =================== SHOPFRONT HOUSES (categories) =================== */
+  $$("[data-peek]").forEach((box) => {
+    const top = P.filter((p) => p.cat === box.dataset.peek).sort((a, b) => b.saves - a.saves).slice(0, 3);
+    box.innerHTML = top.map((p) => `<button type="button" class="peek" data-quick="${p.id}" aria-label="Quick view: ${p.name}"><img src="${U(p.img, 160)}" alt="" loading="lazy"><span>${gbp(p.price)}</span></button>`).join("");
   });
+  const houses = $("#houses");
+  const hStep = (dir) => { const h = houses.querySelector(".house"); houses.scrollBy({ left: dir * (h.offsetWidth + 16), behavior: "smooth" }); };
+  $("#catPrev")?.addEventListener("click", () => hStep(-1));
+  $("#catNext")?.addEventListener("click", () => hStep(1));
+
 
   /* =================== MAKER OF MONTH =================== */
   $("#motmShop").innerHTML = ["p1", "p13", "p6"].map((id) => { const p = byId[id]; return `<button class="mini" type="button" data-quick="${id}"><span class="mini__img"><img src="${U(p.img, 420)}" alt="${p.name}" loading="lazy"></span><b>${p.name}</b><span>${gbp(p.price)}</span></button>`; }).join("");
@@ -503,9 +544,7 @@
       const kids = el.matches(".mapbox__side > *") ? [el] : [...el.children];
       gsap.from(kids, { y: 40, opacity: 0, duration: 1.1, stagger: 0.08, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 86%" } });
     });
-    ScrollTrigger.batch(".gtile, .stat, .ocard, .rcard, .acc details, .acc4__item, .chips--lg a", { start: "top 92%", once: true, onEnter: (els) => gsap.from(els, { y: 50, opacity: 0, duration: 1.1, stagger: 0.07, ease: "expo.out", clearProps: "transform,opacity" }) });
-    const cards = $$(".scard");
-    cards.forEach((c, i) => { if (cards[i + 1]) gsap.to(c, { scale: 0.94, ease: "none", scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 30%", scrub: true } }); });
+    ScrollTrigger.batch(".gtile, .stat, .ocard, .rcard, .acc details, .house, .chips--lg a", { start: "top 92%", once: true, onEnter: (els) => gsap.from(els, { y: 50, opacity: 0, duration: 1.1, stagger: 0.07, ease: "expo.out", clearProps: "transform,opacity" }) });
     gsap.from(".foot__word", { yPercent: 40, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: ".foot", start: "top 75%" } });
     gsap.from(".mapbox, .motm__card, .letter__card", { y: 60, duration: 1.4, ease: "expo.out", stagger: 0, scrollTrigger: { trigger: ".mapbox", start: "top 92%" } });
     addEventListener("load", () => ScrollTrigger.refresh());
@@ -525,8 +564,8 @@
     ["Most-loved gifts", "Products appear much earlier than in Version 1, within two scrolls of the top. This suits visitors from Google, Pinterest and ads who want to see products straight away.", ["A modern segmented filter with a sliding pill switches instantly.", "Hover shows Quick look and View at maker. On mobile, “View at maker” is always visible.", "Badges and saves add social proof. The heart captures visitors who aren’t ready to buy yet."]],
     ["Our promise + numbers", "Once people have seen the products, we explain why they can trust us: who we pick, no paid placements, buy direct at the maker’s price. Big numbers make it believable at a glance."],
     ["Map of makers", "Our signature feature in a new form: a maker list beside a live map. Tap a maker (or a pin) to see their story and gifts. Filter by nation.", ["On mobile the list becomes a swipeable row, so it’s easy to use with a thumb.", "It tours the makers on its own until someone interacts."]],
-    ["How it works: stacking cards", "Four cards stack on top of each other as you scroll: Made by hand, Chosen by us, Bought direct, Given with love. It explains the link-out model clearly, so nobody is surprised when they land on the maker’s site. The last card ends with a call to action."],
-    ["Category accordion", "The four categories open like an accordion as you hover, with big imagery. It’s interactive and premium, but still one tap to shop. Category names are placeholders until the client confirms them."],
+    ["How it works: the gift journey", "A gold path draws itself as you scroll, and a little gift box travels from the workshop to your door, lighting up each step on the way: Made by hand, Chosen by us, Bought direct, Given with love. It makes the link-out model easy to understand, so nobody is surprised when they land on the maker’s site.", ["The strip underneath repeats the three big trust points: maker’s price, every maker checked, one gift list.", "Ends with a Find your gift button that opens the gift finder."]],
+    ["Shop by category: shopfronts", "Each category is an arched shop window, like a British high street. Hover one and its three most-saved gifts pop up, so people can quick-view a product without leaving the homepage. One tap on the window opens the full category.", ["On mobile the shopfronts swipe sideways, with arrow buttons for desktop-sized tablets.", "Category names and counts are placeholders until the client confirms them."]],
     ["Maker of the month", "An editorial story card with a founder quote and three shoppable products. People buy stories, and it gives returning visitors something new each month."],
     ["Coming up: occasions", "Cards count down to the next gifting dates automatically, with the nearest one highlighted. This turns “someday” browsing into “I need to sort this now”. Other occasions sit below as quick chips."],
     ["Review wall", "A modern masonry wall that mixes written reviews with product photos (like user posts). Each review names a real buying situation, so visitors can picture themselves. Reviews are placeholders until launch."],
