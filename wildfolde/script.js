@@ -64,7 +64,11 @@
 
   /* ---------- Header ---------- */
   const hdr = $('[data-header]');
-  const onScroll = () => hdr.classList.toggle('is-scrolled', scrollY > 40);
+  let ticking = false;
+  const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => {
+    const y = scrollY, on = hdr.classList.contains('is-scrolled');
+    if (!on && y > 140) hdr.classList.add('is-scrolled'); else if (on && y < 16) hdr.classList.remove('is-scrolled');
+    ticking = false; }); };
   addEventListener('scroll', onScroll, { passive:true }); onScroll();
   $('[data-menu-toggle]').addEventListener('click', e => { const o = hdr.classList.toggle('menu-open'); e.currentTarget.setAttribute('aria-expanded', o); });
   $$('[data-mobile-nav] a').forEach(a => a.addEventListener('click', () => hdr.classList.remove('menu-open')));
