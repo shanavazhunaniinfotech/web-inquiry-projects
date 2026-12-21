@@ -142,19 +142,6 @@ track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') retu
 addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 6) { track.dataset.moved = '1'; track.classList.add('is-drag'); } track.scrollLeft = sl - dx; });
 addEventListener('pointerup', () => { if (!down) return; down = false; track.classList.remove('is-drag'); setTimeout(() => { track.dataset.moved = '0'; }, 30); });
 
-/* ---------------- countdown ---------------- */
-(() => {
-  const end = new Date(new Date().getFullYear(), 11, 31, 23, 59, 59);
-  if (end < new Date()) end.setFullYear(end.getFullYear() + 1);
-  const pad = n => String(n).padStart(2, '0');
-  const tick = () => {
-    let s = Math.max(0, Math.floor((end - new Date()) / 1000));
-    const v = { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
-    for (const k in v) $(`[data-cd="${k}"]`).textContent = pad(v[k]);
-  };
-  tick(); setInterval(tick, 1000);
-})();
-
 /* ---------------- forms ---------------- */
 $$('[data-form]').forEach(f => f.addEventListener('submit', e => {
   e.preventDefault();
@@ -188,28 +175,6 @@ $('#bundleAdd').addEventListener('click', () => {
   picks.forEach(id => { const l = cart.find(x => x.id === id); l ? l.q++ : cart.push({ id, q: 1 }); });
   picks = []; renderBundle(); save(); renderCart(); openCart(); toast('🎉 Squish squad added, 15% off applied');
 });
-
-/* ---------------- reviews ---------------- */
-const REV = [
-  { t: 'My son took the Jumbo Cheese squishy to school and now the whole class wants one.', n: 'Danielle R.', id: 'bopzi-cheese', p: 'Jumbo Cheese Squishy' },
-  { t: 'My twins built a whole ocean on the coffee table. Strong magnets, and it arrived in two days.', n: 'Marcus T.', id: 'mt-coral-reef', p: 'Coral Reef 25-Piece Set' },
-  { t: 'The Nice Cube is her go-to when she\'s overwhelmed. Checkout with Apple Pay took 20 seconds.', n: 'Priya S.', id: 'needoh-nice-cube', p: 'NeeDoh Nice Cube' },
-  { t: 'Bought four for my nieces. The strawberry one is ridiculously soft. Best stocking stuffers.', n: 'Kayla L.', id: 'bopzi-strawberry', p: 'Jumbo Strawberry Squishy' }
-];
-let ri = 0;
-function showRev(d) {
-  ri = (ri + d + REV.length) % REV.length; const r = REV[ri];
-  const c = $('#revCard'), im = $('#revImg');
-  c.classList.add('is-swap'); im.classList.add('is-swap');
-  setTimeout(() => {
-    $('#revText').textContent = r.t; $('#revName').textContent = r.n;
-    const pb = $('#revProd'); pb.dataset.add = r.id; pb.textContent = `Reviewed: ${r.p} · Add +`;
-    im.src = img(r.id); $('#revNum').textContent = `${ri + 1} / ${REV.length}`;
-    c.classList.remove('is-swap'); im.classList.remove('is-swap');
-  }, 320);
-}
-$$('[data-rev]').forEach(b => b.addEventListener('click', () => showRev(+b.dataset.rev)));
-setInterval(() => { if (!document.hidden) showRev(1); }, 7000);
 
 /* ---------------- cart ---------------- */
 let cart = JSON.parse(localStorage.getItem('bopzi-v3-cart') || '[]').filter(l => byId(l.id));
@@ -291,7 +256,7 @@ addEventListener('keydown', e => {
 });
 
 /* ---------------- reveal on scroll ---------------- */
-$$('.sec-head, .accordion, .shop__grid, .ways__track, .drop__grid, .bundle__card, .story__big, .story__grid, .stats, .reviews__grid, .news__card, .ftr__top').forEach(el => el.classList.add('reveal'));
+$$('.trust__list, .sec-head, .accordion, .shop__grid, .ways__track, .bundle__card, .story__big, .story__grid, .facts, .rv-grid, .post, .ftr__top').forEach(el => el.classList.add('reveal'));
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { threshold: .08 });
 $$('.reveal').forEach(el => io.observe(el));
 
