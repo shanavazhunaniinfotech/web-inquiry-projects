@@ -1,4 +1,4 @@
-/* Wildfolde — homepage concept · Version 2 ("The Unfold") */
+/* Wildfolde — homepage concept · Version 2 */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -94,12 +94,7 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); closeCart(); } });
 
-  /* ---------- Tapes ---------- */
-  const TAPE = [['i-cotton', '100% cotton'], ['i-double', 'Double-sided prints'], ['i-tag', 'Tag-free & sensory friendly'], ['i-planet', '1% for the Planet'], ['i-ship', 'Free shipping over $50'], ['i-cotton', '95 GSM breathable weave']];
-  const tapeHTML = TAPE.map(([i, t]) => `<span><svg><use href="#${i}"/></svg>${t}<svg class="tm"><use href="#wf-emblem"/></svg></span>`).join('');
-  $$('[data-tape]').forEach(el => el.innerHTML = tapeHTML + tapeHTML);
-
-  /* ---------- Collections (horizontal) ---------- */
+  /* ---------- Shop the folds (drag slider) ---------- */
   const FOLDS = [
     { t:'Bandanas', s:'25 prints', d:'The everyday hero. Soft, sturdy, double-sided cotton.', img:I.honeyModel, c:'#8d3b7b' },
     { t:'Bandana Splits', s:'13 prints', d:'Two prints split on the diagonal — fold it one way or the other.', img:I.splitLife, c:'#7a762f' },
@@ -114,13 +109,43 @@
       <span class="col__tag">${f.s}</span>
       <div class="col__body"><div><h3>${f.t}</h3><p>${f.d}</p></div><span class="col__go"><svg><use href="#i-arrow"/></svg></span></div>
     </a>`).join('') + `<a href="#prints" class="col col--all" data-cur="Shop"><svg class="col__mark"><use href="#wf-emblem"/></svg><h3>See every<span class="hand">print we make</span></h3><span class="btn btn--limon">Shop all <svg><use href="#i-arrow"/></svg></span></a>`);
-  const hz = $('[data-hz]'), hzBar = $('[data-hz-bar]');
-  let hzMax = 0;
-  function sizeHz() {
-    if (!desktop()) { hz.style.height = ''; track.style.transform = ''; return; }
-    hzMax = Math.max(0, track.scrollWidth - innerWidth);
-    hz.style.height = (hzMax + innerHeight) + 'px';
+  const hzBar = $('[data-hz-bar]'), hzPrev = $('[data-hz-prev]'), hzNext = $('[data-hz-next]');
+  const hzStep = () => { const c = $('.col', track); return c ? c.offsetWidth + 22 : 320; };
+  function hzUpdate() {
+    const max = track.scrollWidth - track.clientWidth, x = track.scrollLeft;
+    const vis = track.clientWidth / track.scrollWidth;
+    hzBar.style.width = (Math.min(1, vis + (max > 0 ? x / max : 1) * (1 - vis)) * 100) + '%';
+    hzPrev.disabled = x <= 4; hzNext.disabled = x >= max - 4;
   }
+  hzPrev.addEventListener('click', () => track.scrollBy({ left:-hzStep(), behavior:'smooth' }));
+  hzNext.addEventListener('click', () => track.scrollBy({ left:hzStep(), behavior:'smooth' }));
+  track.addEventListener('scroll', hzUpdate, { passive:true });
+  addEventListener('resize', hzUpdate);
+  /* mouse drag (touch scrolls natively) */
+  let drag = null, moved = false;
+  track.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x:e.clientX, s:track.scrollLeft }; moved = false;
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!moved && Math.abs(dx) > 5) { moved = true; track.classList.add('is-drag'); }
+    if (moved) { track.scrollLeft = drag.s - dx; e.preventDefault(); }
+  });
+  const endDrag = () => {
+    if (!drag) return; drag = null;
+    if (moved) {
+      const st = hzStep();
+      const target = Math.round(track.scrollLeft / st) * st;
+      track.classList.remove('is-drag');
+      track.scrollTo({ left:target, behavior:'smooth' });
+    }
+  };
+  addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+  track.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  track.addEventListener('dragstart', e => e.preventDefault());
+  hzUpdate();
 
   /* ---------- Print index ---------- */
   const list = $('[data-index-list]');
@@ -295,12 +320,6 @@
     picks.length = 0; renderBundle();
   });
 
-  /* ---------- Story: word-by-word read ---------- */
-  const read = $('[data-read]');
-  const HL = ['bandanas', 'good', 'multitudes:', 'wild.', 'rooted.'];
-  read.innerHTML = read.textContent.trim().split(/\s+/).map(w => `<span class="${HL.includes(w.toLowerCase().replace(/[—,]/g, '')) ? 'hl' : ''}">${w}</span>`).join(' ');
-  const words = $$('span', read);
-
   /* ---------- Reviews ---------- */
   const REV = [
     { t:'I absolutely love this!', n:'Katelin', p:'Base Balm', img:I.balm, cap:'trail-ready' },
@@ -349,52 +368,13 @@
   const snaps = $$('.snap');
 
   /* ---------- Scroll engine ---------- */
-  const unfold = $('[data-unfold]'), frame = $('[data-unfold-frame]'), uimg = $('[data-unfold-img]'), copy = $('[data-unfold-copy]');
+  const hero = $('.hero');
   const nav = $('[data-nav]');
   const darkEls = $$('[data-dark], section, footer');
   const parallax = $$('[data-parallax]');
-  let S1 = 0, lastY = scrollY;
-  function sizeUnfold() {
-    S1 = Math.max(innerWidth, innerHeight) * 1.02;
-    frame.style.width = frame.style.height = S1 + 'px';
-    uimg.style.width = uimg.style.height = (S1 * Math.SQRT2) + 'px';
-  }
-  if (reduced) unfold.classList.add('unfold--static');
-
+  let lastY = scrollY;
   function frameUpdate() {
-    const vh = innerHeight, vw = innerWidth, y = scrollY;
-    /* Unfold */
-    let p = 1;
-    if (!reduced) { const r = unfold.getBoundingClientRect(); p = clamp(-r.top / (r.height - vh)); }
-    const e = ease(clamp(p / .72));
-    const s0 = desktop() ? Math.min(vw * .36, vh * .5) : Math.min(vw * .6, vh * .4);
-    const s = lerp(s0, S1, e), k = s / S1, rot = 45 * (1 - e), rad = rot * Math.PI / 180;
-    const f = (Math.cos(rad) + Math.sin(rad)) / Math.SQRT2;
-    frame.style.transform = `translate(-50%,-50%) rotate(${rot}deg) scale(${k})`;
-    frame.style.setProperty('--r', rot + 'deg');
-    frame.style.borderRadius = (28 * (1 - e) / Math.max(k, .01)) + 'px';
-    uimg.style.transform = `translate(-50%,-50%) rotate(${-rot}deg) scale(${f})`;
-    unfold.style.setProperty('--wp', e);
-    unfold.style.setProperty('--wo', clamp(1 - e * 1.7));
-    unfold.style.setProperty('--fo', clamp(1 - e * 1.5));
-    unfold.style.setProperty('--zs', lerp(1.3, 1, e));
-    unfold.style.setProperty('--sh', clamp((p - .4) / .3));
-    const co = clamp((p - .55) / .25);
-    unfold.style.setProperty('--co', co); copy.classList.toggle('is-live', co > .5);
-    unfold.style.setProperty('--ho', clamp(1 - p * 6));
-
-    /* Horizontal */
-    if (desktop() && hzMax) {
-      const r = hz.getBoundingClientRect(), q = clamp(-r.top / (r.height - vh));
-      track.style.transform = `translate3d(${-q * hzMax}px,0,0)`; hzBar.style.width = (q * 100) + '%';
-    }
-
-    /* Story words */
-    const rr = read.getBoundingClientRect();
-    const rp = clamp((vh * .85 - rr.top) / (rr.height + vh * .35));
-    const on = Math.round(rp * words.length);
-    words.forEach((w, i) => w.classList.toggle('on', i < on));
-
+    const vh = innerHeight, y = scrollY;
     /* Parallax */
     parallax.forEach(el => { const b = el.getBoundingClientRect(); if (b.bottom < -200 || b.top > vh + 200) return; el.style.transform = `translate3d(0,${(b.top + b.height / 2 - vh / 2) * +el.dataset.parallax}px,0)`; });
     if (desktop()) snaps.forEach(el => { const b = el.getBoundingClientRect(); if (b.bottom < -200 || b.top > vh + 200) return; el.style.setProperty('--py', ((b.top + b.height / 2 - vh / 2) * +el.dataset.speed) + 'px'); });
@@ -403,7 +383,7 @@
     let dark = true;
     for (const el of darkEls) { const b = el.getBoundingClientRect(); if (b.top <= 46 && b.bottom > 46) { dark = el.hasAttribute('data-dark'); } }
     nav.classList.toggle('nav--light', !dark);
-    const pastHero = y > unfold.offsetTop + unfold.offsetHeight - vh;
+    const pastHero = y > hero.offsetHeight - 80;
     if (!body.classList.contains('menu-open')) {
       if (pastHero && y > lastY + 6) nav.classList.add('is-hidden');
       else if (y < lastY - 6 || !pastHero) nav.classList.remove('is-hidden');
@@ -413,14 +393,14 @@
   let raf = 0;
   const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; frameUpdate(); }); };
   addEventListener('scroll', onScroll, { passive:true });
-  const onResize = () => { sizeUnfold(); sizeHz(); frameUpdate(); };
+  const onResize = () => { hzUpdate(); frameUpdate(); };
   addEventListener('resize', onResize);
   addEventListener('load', onResize);
-  sizeUnfold(); sizeHz(); frameUpdate();
+  frameUpdate();
   document.fonts && document.fonts.ready.then(onResize);
 
   /* ---------- Reveal ---------- */
-  const rv = $$('.index__head, .index__grid, .dial__head, .dial__grid, .drop__copy, .drop__stage, .stack__visual, .stack__copy, .story__duo, .stats, .voices__grid, .wall__head, .postcard, .foot__top');
+  const rv = $$('.index__head, .index__grid, .dial__head, .dial__grid, .drop__copy, .drop__stage, .stack__visual, .stack__copy, .trust__band, .hz__head, .story__grid, .stats, .voices__grid, .wall__head, .postcard, .foot__top');
   rv.forEach(el => el.classList.add('rv'));
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { threshold:.12 });
   rv.forEach(el => io.observe(el));
