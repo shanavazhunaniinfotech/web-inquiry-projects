@@ -46,7 +46,7 @@ const byId = id => ALL.find(p => p.id === id);
 const FREE_SHIP = 49;
 
 /* ---------------- announcement ---------------- */
-const msgs = $$('.annc p'); let mi = 0;
+const msgs = $$('.annc__msgs p'); let mi = 0;
 setInterval(() => { msgs[mi].classList.remove('is-on'); mi = (mi + 1) % msgs.length; msgs[mi].classList.add('is-on'); }, 4000);
 
 const header = $('.header');
@@ -64,6 +64,7 @@ const BR = { BOPZI: { t: '#FFEAF4', c: 'var(--pink-d)' }, NeeDoh: { t: '#E2F7F6'
 const ADD = '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Add to cart';
 const PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+const ARRIVE = (() => { const d = new Date(); let n = 0; while (n < 3) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n++; } return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); })();
 const stars = r => '★★★★★'.slice(0, Math.round(r)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(r));
 function cardHTML(p) {
   const off = p.was ? Math.round((1 - p.price / p.was) * 100) : 0;
@@ -78,7 +79,8 @@ function cardHTML(p) {
       <p class="card__brand">${p.brand}</p>
       <h3 class="card__name">${p.name}</h3>
       ${p.rating ? `<p class="card__rate"><span class="stars">${stars(p.rating)}</span> ${p.rating} (${p.reviews.toLocaleString()})</p>` : '<p class="card__rate">✨ New arrival</p>'}
-      <p class="card__price">${fmt(p.price)}${p.was ? ` <s>${fmt(p.was)}</s> <em>-${off}%</em>` : ''}</p>
+      <p class="card__price"><b>${fmt(p.price)}</b>${p.was ? ` <s>${fmt(p.was)}</s> <em>-${off}%</em>` : ''}</p>
+      <p class="card__ship"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>Arrives ${ARRIVE}</p>
       <button class="card__add" data-add="${p.id}">${ADD}</button>
     </div>
   </article>`;
@@ -94,16 +96,19 @@ function renderGrid() {
   const shown = F.all ? list : list.slice(0, 8);
   $('#grid').innerHTML = shown.map(cardHTML).join('');
   $('#moreBtn').hidden = F.all || list.length <= 8;
+  const total = F.brand === 'all' && !F.age ? P.length : list.length;
+  $('#bestCount').textContent = `Showing ${shown.length} of ${total} toys`;
+  if (F.brand === 'all' && !F.age && !F.all) $('#moreBtn').hidden = false;
   const chip = $('#ageChip');
   chip.hidden = !F.age;
   if (F.age) chip.innerHTML = `Showing toys for ${({ 3: 'ages 3–4', 5: 'ages 5–7', 8: 'ages 8–12', 13: 'teens & up' })[F.age]} <button aria-label="Clear age filter">✕</button>`;
 }
 function setBrand(b) {
   F.brand = b; F.all = false;
-  $$('.tabs button').forEach(t => t.classList.toggle('is-on', t.dataset.tab === b));
+  $$('.seg button').forEach(t => t.classList.toggle('is-on', t.dataset.tab === b));
   renderGrid();
 }
-$$('.tabs button').forEach(t => t.addEventListener('click', () => setBrand(t.dataset.tab)));
+$$('.seg button').forEach(t => t.addEventListener('click', () => setBrand(t.dataset.tab)));
 $$('[data-brand]').forEach(a => a.addEventListener('click', () => { F.age = 0; setBrand(a.dataset.brand); }));
 $$('[data-age]').forEach(a => a.addEventListener('click', () => {
   F.age = +a.dataset.age; setBrand('all');
@@ -116,7 +121,7 @@ $('#grid').addEventListener('click', e => {
   const id = f.dataset.fav;
   favs.has(id) ? favs.delete(id) : favs.add(id);
   f.classList.toggle('is-on', favs.has(id));
-  localStorage.setItem('bopzi-v3-favs', JSON.stringify([...favs])); $('#favCount').hidden = !favs.size;
+  localStorage.setItem('bopzi-v3-favs', JSON.stringify([...favs])); $('#favDot').hidden = !favs.size;
   toast(favs.has(id) ? '♥ Saved to your wishlist' : 'Removed from wishlist');
 });
 
@@ -128,7 +133,7 @@ function add(id, btn) {
   const l = cart.find(x => x.id === id);
   l ? l.q++ : cart.push({ id, q: 1 });
   save(); renderCart();
-  const cb = $('.cart-btn'); cb.classList.remove('bump'); void cb.offsetWidth; cb.classList.add('bump');
+  const cb = $('.bagbtn'); cb.classList.remove('bump'); void cb.offsetWidth; cb.classList.add('bump');
   if (btn && btn.classList.contains('card__add')) {
     btn.innerHTML = CHECK + 'Added'; btn.classList.add('is-done');
     setTimeout(() => { btn.innerHTML = ADD; btn.classList.remove('is-done'); }, 1400);
@@ -137,7 +142,7 @@ function add(id, btn) {
 }
 function renderCart() {
   const n = cart.reduce((s, l) => s + l.q, 0), s = sub();
-  $('#cartCount').textContent = n; $('#cartN').textContent = `(${n})`;
+  $('#cartCount').textContent = n; $('#cartTot').textContent = fmt(s); $('#cartN').textContent = `(${n})`;
   $('#mbarCount').hidden = !n;
   $('#cartItems').innerHTML = cart.map(l => { const p = byId(l.id); return `
     <div class="ci">
@@ -201,7 +206,7 @@ addEventListener('keydown', e => {
 
 /* ---------------- hero slider (keeps running on hover) ---------------- */
 (() => {
-  const slides = $$('.sl'), dots = $$('.slider__dots button'), DUR = 7000;
+  const slides = $$('.sl'), dots = $$('.hero__tabs button'), DUR = 7000;
   if (!slides.length) return;
   let cur = 0, t;
   document.documentElement.style.setProperty('--dur', DUR / 1000 + 's');
@@ -215,7 +220,7 @@ addEventListener('keydown', e => {
   }
   dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
   $$('[data-sl]').forEach(b => b.addEventListener('click', () => go(cur + +b.dataset.sl)));
-  let x0 = null; const box = $('.slider');
+  let x0 = null; const box = $('.hero');
   box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   box.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) go(cur + (dx < 0 ? 1 : -1)); x0 = null; });
   t = setTimeout(() => go(1), DUR);
@@ -231,9 +236,10 @@ $('#clubForm').addEventListener('submit', e => {
 });
 
 /* ---------------- reveal on scroll ---------------- */
-$$('.head, .brands__grid, .grid, .feature__panel, .ages__grid, .rgrid, .club__panel').forEach(el => el.classList.add('rvl'));
+$$('.head, .brands__grid, .grid, .squad, .ages__grid, .rsum, .rcards, .news__card, .footer__top').forEach(el => el.classList.add('rvl'));
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { threshold: .08 });
 $$('.rvl').forEach(el => io.observe(el));
 
-renderGrid(); renderCart(); $('#favCount').hidden = !favs.size;
+$$('[data-count]').forEach(e => { e.textContent = P.filter(p => p.ages.includes(+e.dataset.count)).length + ' toys'; });
+renderGrid(); renderCart(); $('#favDot').hidden = !favs.size;
 })();
