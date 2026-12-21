@@ -1,4 +1,4 @@
-/* British Artisans — v2 homepage concept */
+/* British Artisans — Version 2 “The Atelier” homepage concept */
 (() => {
   "use strict";
   const $ = (s, c = document) => c.querySelector(s);
@@ -60,7 +60,6 @@
     lenis = new Lenis({ duration: 1.15, smoothWheel: true });
     if (hasGSAP) { lenis.on("scroll", ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
     else { const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
-    lenis.stop();
   }
   const hdr = $("#hdr");
   function scrollToEl(target, cb) {
@@ -76,29 +75,6 @@
     const l = locks > 0;
     document.body.style.overflow = l ? "hidden" : "";
     if (lenis) l ? lenis.stop() : lenis.start();
-  }
-
-  /* =================== PRELOADER =================== */
-  const loadNum = $("#loadNum");
-  const seen = (() => { try { return sessionStorage.getItem("ba2_seen") === "1"; } catch (e) { return false; } })();
-  const minT = seen || reduced ? 350 : 1500;
-  const t0 = performance.now();
-  let loaded = false;
-  addEventListener("load", () => (loaded = true));
-  setTimeout(() => (loaded = true), 3500);
-  (function tick() {
-    const pct = Math.min(100, Math.round(((performance.now() - t0) / minT) * 100));
-    loadNum.textContent = String(loaded ? pct : Math.min(pct, 92)).padStart(3, "0");
-    if (pct >= 100 && loaded) return finishLoad();
-    requestAnimationFrame(tick);
-  })();
-  function finishLoad() {
-    try { sessionStorage.setItem("ba2_seen", "1"); } catch (e) {}
-    document.body.classList.add("is-loaded");
-    document.body.classList.remove("is-loading");
-    if (lenis) lenis.start();
-    setTimeout(() => $("#loader").remove(), 1300);
-    heroIntro();
   }
 
   /* =================== HEADER =================== */
@@ -139,92 +115,45 @@
     if (!mmenu.hidden) { mmenu.hidden = true; burger.setAttribute("aria-expanded", false); lock(false); onScroll(); }
   }
 
-  /* =================== CURSOR =================== */
-  const cursor = $("#cursor"), cLabel = $("#cursorLabel");
-  if (mq("(hover:hover) and (pointer:fine)")) {
-    let cx = innerWidth / 2, cy = innerHeight / 2, tx = cx, ty = cy;
-    addEventListener("mousemove", (e) => { tx = e.clientX; ty = e.clientY; cursor.classList.add("is-on"); });
-    document.addEventListener("mouseleave", () => cursor.classList.remove("is-on"));
-    (function loop() { cx += (tx - cx) * 0.2; cy += (ty - cy) * 0.2; cursor.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
-    document.addEventListener("mouseover", (e) => {
-      const t = e.target.closest("[data-cursor], .card__media img, .arch, .mini__img");
-      if (t) { cursor.classList.add("is-big"); cLabel.textContent = t.dataset?.cursor || (t.closest(".arch") ? "Gift" : "View"); }
-      else cursor.classList.remove("is-big");
-    });
+  /* =================== SEASONAL COUNTDOWN + OCCASIONS =================== */
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const yr = today.getFullYear();
+  const nextDate = (m, d) => { let t = new Date(yr, m, d); if (t < today) t = new Date(yr + 1, m, d); return t; };
+  const fromTable = (tab) => { for (const y of [yr, yr + 1]) { const v = tab[y]; if (v) { const t = new Date(y, v[0], v[1]); if (t >= today) return t; } } return null; };
+  const OCC = [
+    { name: "Christmas", date: nextDate(11, 25), f: "all" },
+    { name: "Burns Night", date: nextDate(0, 25), f: "food" },
+    { name: "Valentine’s Day", date: nextDate(1, 14), f: "her" },
+    { name: "Mother’s Day", date: fromTable({ 2026: [2, 15], 2027: [2, 7], 2028: [2, 26] }), f: "her" },
+    { name: "Father’s Day", date: fromTable({ 2026: [5, 21], 2027: [5, 20], 2028: [5, 18] }), f: "him" }
+  ].filter((o) => o.date).map((o) => ({ ...o, days: Math.round((o.date - today) / 864e5) })).sort((a, b) => a.days - b.days).slice(0, 4);
+  const inDays = (n) => (n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`);
+  if (OCC[0]) {
+    const o = OCC[0];
+    $("#countdown").innerHTML = o.days === 0 ? `Happy ${o.name}! Gifts for next time are below.` : `${o.name} is in <b>${o.days} day${o.days > 1 ? "s" : ""}</b>. Many makers still ship in time.`;
+  }
+  $("#occRow").innerHTML = OCC.map((o, i) => `<a class="ocard ${i ? "" : "ocard--next"}" href="#gifts" data-filter-link="${o.f}">
+      <div class="ocard__date"><b>${o.date.getDate()}</b><span>${o.date.toLocaleString("en-GB", { month: "short" })}</span></div>
+      <h3>${o.name}</h3><span class="ocard__left">${inDays(o.days)}</span><span class="ocard__go">Shop gifts →</span></a>`).join("");
+
+  /* =================== HERO INTRO + PARALLAX =================== */
+  if (hasGSAP && !reduced) {
+    gsap.set("[data-line]", { yPercent: 110 });
+    gsap.set("[data-rise]", { opacity: 0, y: 24 });
+    gsap.set("[data-tile]", { opacity: 0, scale: 0.94 });
+    const tl = gsap.timeline({ defaults: { ease: "expo.out" }, delay: 0.1 });
+    tl.to("[data-line]", { yPercent: 0, duration: 1.3, stagger: 0.1 })
+      .to("[data-tile]", { opacity: 1, scale: 1, duration: 1.4, stagger: 0.08, clearProps: "transform" }, 0.1)
+      .to("[data-rise]", { opacity: 1, y: 0, duration: 1, stagger: 0.07, clearProps: "transform" }, 0.35);
+    gsap.utils.toArray("[data-par]").forEach((img) => gsap.fromTo(img, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: img.parentNode, start: "top bottom", end: "bottom top", scrub: true } }));
   }
 
-  /* =================== HERO =================== */
-  // split characters
-  $$(".split:not(.foil)").forEach((el) => {
-    const words = el.textContent.split(" ");
-    el.innerHTML = words.map((w) => `<span style="display:inline-block;white-space:nowrap">${[...w].map((c) => `<span class="ch">${c}</span>`).join("")}</span>`).join(" ");
+  /* =================== COUNTERS =================== */
+  $$("[data-count]").forEach((c) => {
+    if (!hasGSAP || reduced) { c.textContent = c.dataset.count; return; }
+    const o = { v: 0 };
+    ScrollTrigger.create({ trigger: c, start: "top 95%", once: true, onEnter: () => gsap.to(o, { v: +c.dataset.count, duration: 2, ease: "power2.out", onUpdate: () => (c.textContent = Math.round(o.v)) }) });
   });
-  if (hasGSAP && !reduced) {
-    gsap.set([".hero__title .ch", ".hero__title .foil"], { yPercent: 115 });
-    gsap.set([".arch", ".concierge", ".hero__trust", ".hero__side", ".hero__pick"], { opacity: 0 });
-  }
-  function heroIntro() {
-    if (!hasGSAP || reduced) return;
-    const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-    tl.to(".hero__title .ht--1 .ch", { yPercent: 0, duration: 1.4, stagger: 0.025 }, 0.15)
-      .to(".hero__title .foil", { yPercent: 0, duration: 1.5 }, 0.4)
-      .to(".hero__title .ht--3 .ch", { yPercent: 0, duration: 1.4, stagger: 0.02 }, 0.6)
-      .fromTo(".arch", { opacity: 0, y: 80, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 1.6 }, 0.2)
-      .fromTo(".hero__pick", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 1 }, 1)
-      .fromTo(".concierge", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.2 }, 0.7)
-      .fromTo([".hero__trust", ".hero__side"], { opacity: 0 }, { opacity: 1, duration: 1.2 }, 1.1);
-  }
-  // arch slideshow
-  const archImgs = $$(".arch__img");
-  const archCaps = ["Hand-thrown in Dorset", "Hand-poured in Perthshire", "Distilled in Speyside", "Woven in Belfast"];
-  let ai = 0;
-  setInterval(() => {
-    if (document.hidden) return;
-    const prev = archImgs[ai];
-    ai = (ai + 1) % archImgs.length;
-    archImgs.forEach((im) => im.classList.remove("is-out"));
-    prev.classList.remove("is-on"); prev.classList.add("is-out");
-    archImgs[ai].classList.add("is-on");
-    $("#archNo").textContent = "Nº 0" + (ai + 1);
-    $("#archCap").textContent = archCaps[ai];
-  }, 4200);
-  // mouse glow + arch parallax
-  hero.addEventListener("mousemove", (e) => {
-    const r = hero.getBoundingClientRect();
-    hero.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
-    hero.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
-    if (hasGSAP && desktop()) {
-      const dx = (e.clientX / innerWidth - 0.5), dy = (e.clientY / innerHeight - 0.5);
-      gsap.to(".arch__frame", { x: dx * 18, y: dy * 14, rotateY: dx * 4, duration: 1.2, ease: "power3.out" });
-      gsap.to(".hero__title", { x: dx * -14, duration: 1.4, ease: "power3.out" });
-    }
-  });
-  // gold dust
-  (function dust() {
-    const cv = $("#dust"); if (!cv || reduced) return;
-    const ctx = cv.getContext("2d");
-    let W, H, parts = [], dpr = Math.min(devicePixelRatio || 1, 2), mx = -999, my = -999, run = true;
-    const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-    size(); addEventListener("resize", size);
-    const n = Math.round(Math.min(110, (W * H) / 14000));
-    for (let i = 0; i < n; i++) parts.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + 0.3, vx: (Math.random() - 0.5) * 0.15, vy: -Math.random() * 0.25 - 0.05, a: Math.random() * 0.6 + 0.2, t: Math.random() * 6 });
-    hero.addEventListener("mousemove", (e) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
-    new IntersectionObserver(([en]) => (run = en.isIntersecting)).observe(hero);
-    (function frame() {
-      requestAnimationFrame(frame);
-      if (!run) return;
-      ctx.clearRect(0, 0, W, H);
-      for (const p of parts) {
-        p.t += 0.02; p.x += p.vx + Math.sin(p.t) * 0.08; p.y += p.vy;
-        const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy);
-        if (d < 120) { p.x += (dx / d) * 1.2; p.y += (dy / d) * 1.2; }
-        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
-        if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283);
-        ctx.fillStyle = `rgba(230,207,150,${p.a * (0.6 + Math.sin(p.t * 2) * 0.4)})`; ctx.fill();
-      }
-    })();
-  })();
 
   /* =================== GIFT CONCIERGE =================== */
   const answers = { who: "her", love: "cosy", budget: "75" };
@@ -272,28 +201,6 @@
     };
     if (scrollY < 60) go(); else scrollToEl("#top", go);
   }
-
-  /* =================== MANIFESTO + COUNTERS =================== */
-  const mt = $("#manifestoText");
-  (function splitWords(node) {
-    [...node.childNodes].forEach((n) => {
-      if (n.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach((t) => { if (!t) return; if (/^\s+$/.test(t)) frag.append(t); else { const s = document.createElement("span"); s.className = "w"; s.textContent = t; frag.append(s); } });
-        n.replaceWith(frag);
-      }
-    });
-  })(mt);
-  const words = $$(".w", mt);
-  if (hasGSAP && !reduced) {
-    ScrollTrigger.create({ trigger: mt, start: "top 80%", end: "bottom 45%", scrub: true, onUpdate: (s) => { const n = Math.round(s.progress * words.length); words.forEach((w, i) => w.classList.toggle("is-lit", i < n)); } });
-    gsap.from(".pill", { width: 0, duration: 1.2, ease: "expo.out", stagger: 0.15, scrollTrigger: { trigger: mt, start: "top 75%" } });
-  } else words.forEach((w) => w.classList.add("is-lit"));
-  $$("[data-count]").forEach((c) => {
-    if (!hasGSAP || reduced) { c.textContent = c.dataset.count; return; }
-    const o = { v: 0 };
-    ScrollTrigger.create({ trigger: c, start: "top 92%", once: true, onEnter: () => gsap.to(o, { v: +c.dataset.count, duration: 2, ease: "power2.out", onUpdate: () => (c.textContent = Math.round(o.v)) }) });
-  });
 
   /* =================== GIFT GRID =================== */
   function card(p, flag) {
@@ -498,114 +405,107 @@
   sInput.addEventListener("input", () => renderSearch(sInput.value));
   $$(".search__tags button").forEach((b) => b.addEventListener("click", () => { sInput.value = b.textContent; renderSearch(b.textContent); }));
 
-  /* =================== GUIDES (horizontal pin) =================== */
-  if (hasGSAP && !reduced) {
-    ScrollTrigger.matchMedia({
-      "(min-width:1025px)": () => {
-        const track = $("#guidesTrack"), vp = $(".guides__viewport");
-        const dist = () => Math.max(0, track.scrollWidth - vp.clientWidth);
-        const tw = gsap.to(track, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: "#guidesPin", start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1 } });
-        $$(".guide img", track).forEach((img) => gsap.fromTo(img, { xPercent: -6, scale: 1.12 }, { xPercent: 6, ease: "none", scrollTrigger: { trigger: img.parentNode, containerAnimation: tw, start: "left right", end: "right left", scrub: true } }));
-        return () => {};
-      }
-    });
-  }
-
-  /* =================== MAP OF MAKERS =================== */
+  /* =================== MAP OF MAKERS (list + map) =================== */
   (function map() {
-    const svg = $("#ukmap"), D = window.BA_MAP; if (!D) return;
+    const svg = $("#ukmap"), D = window.BA_MAP, mlist = $("#mlist"); if (!D) return;
     const k = Math.cos((55.5 * Math.PI) / 180), S = 1000 / (60.95 - 49.8);
     const proj = ([lon, lat]) => [((lon + 10.6) * k) * S, (60.95 - lat) * S];
-    const dots = (str, cls) => str.split(" ").map((p) => { const [x, y] = p.split(","); return `<circle class="d ${cls}" cx="${x}" cy="${y}" r="2.6" style="--dl:${Math.round(y * 1.3 + (x % 7) * 20)}ms"/>`; }).join("");
-    let html = `<g>${dots(D.ie, "ie")}${dots(D.uk, "uk")}</g><g id="pins">`;
+    const dots = (str, cls) => str.split(" ").map((p) => { const [x, y] = p.split(","); return `<circle class="d ${cls}" cx="${x}" cy="${y}" r="2.6" style="--dl:${Math.round(y * 1.2 + (x % 7) * 20)}ms"/>`; }).join("");
+    let html = `<g>${dots(D.ie, "ie")}${dots(D.uk, "uk")}</g><g>`;
     Object.entries(MAKERS).forEach(([key, m]) => {
       const [x, y] = proj(m.ll);
-      const left = x > 420;
-      html += `<g class="pin" data-key="${key}" data-nation="${m.nation}" transform="translate(${x.toFixed(0)},${y.toFixed(0)})" tabindex="0" role="button" aria-label="${m.name}, ${m.place}"><circle class="p" r="7"/><circle class="c" r="7"/><text x="${left ? -16 : 16}" y="5" text-anchor="${left ? "end" : "start"}">${m.name}</text></g>`;
+      html += `<g class="pin" data-key="${key}" data-nation="${m.nation}" transform="translate(${x.toFixed(0)},${y.toFixed(0)})" tabindex="0" role="button" aria-label="${m.name}, ${m.place}"><circle class="p" r="7"/><circle class="c" r="7"/></g>`;
     });
     svg.innerHTML = html + "</g>";
-    const pins = $$(".pin", svg), dotsEls = $$(".d.uk", svg);
+    mlist.innerHTML = Object.entries(MAKERS).map(([key, m]) => `<li data-key="${key}" data-nation="${m.nation}"><button type="button"><img src="${U(m.img, 120)}" alt="" loading="lazy"><span><b>${m.name}</b><small>${m.place.split(",")[0]}</small></span><i>${m.nation === "Northern Ireland" ? "N. Ireland" : m.nation}</i></button></li>`).join("");
+    const pins = $$(".pin", svg), items = $$("li", mlist), dotsEls = $$(".d.uk", svg);
     let cur = null, auto = true, autoT;
-    function show(key) {
+    function show(key, fromAuto) {
       cur = key; const m = MAKERS[key];
       pins.forEach((p) => p.classList.toggle("is-on", p.dataset.key === key));
+      items.forEach((li) => li.classList.toggle("is-on", li.dataset.key === key));
       const [px, py] = proj(m.ll);
       dotsEls.forEach((d) => d.classList.toggle("lit", Math.hypot(d.cx.baseVal.value - px, d.cy.baseVal.value - py) < 42));
       const count = P.filter((p) => p.maker === key).length;
       const c = $("#mcard");
       c.classList.remove("swap"); void c.offsetWidth; c.classList.add("swap");
-      c.innerHTML = `<div class="mcard__img"><img src="${U(m.img, 400)}" alt="Work by ${m.name}"></div>
-        <div><small>${m.nation} · Est. ${m.est}</small><h3>${m.name}</h3><p class="mcard__loc">◆ ${m.place}</p><p class="mcard__blurb">${m.blurb}</p>
-        <div class="mcard__btns"><a class="btn btn--brass" href="#gifts" data-filter-link="maker:${key}">See ${count} gift${count > 1 ? "s" : ""}</a><button class="ulink" type="button" data-next-maker>Next maker →</button></div></div>`;
+      c.innerHTML = `<div class="mcard__img"><img src="${U(m.img, 300)}" alt="Work by ${m.name}"></div>
+        <div><small>${m.nation} · Est. ${m.est}</small><h3>${m.name}</h3><p>${m.blurb}</p></div>
+        <div class="mcard__btns"><a class="btn btn--dark" href="#gifts" data-filter-link="maker:${key}">See ${count} gift${count > 1 ? "s" : ""}</a><button class="ulink" type="button" data-next-maker>Next maker →</button></div>`;
+      const li = items.find((x) => x.dataset.key === key);
+      if (li && fromAuto) mlist.scrollTo({ top: li.offsetTop - 8, left: li.offsetLeft - 8, behavior: "smooth" });
     }
     const visible = () => pins.filter((p) => !p.classList.contains("is-off")).map((p) => p.dataset.key);
-    const next = () => { const v = visible(); show(v[(v.indexOf(cur) + 1) % v.length]); };
+    const next = (a) => { const v = visible(); show(v[(v.indexOf(cur) + 1) % v.length], a); };
+    const pick = (key) => { auto = false; show(key); };
     pins.forEach((p) => {
-      p.addEventListener("click", () => { auto = false; show(p.dataset.key); });
-      p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); auto = false; show(p.dataset.key); } });
+      p.addEventListener("click", () => pick(p.dataset.key));
+      p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(p.dataset.key); } });
     });
-    $("#mcard").addEventListener("click", (e) => { if (e.target.closest("[data-next-maker]")) { auto = false; next(); } });
+    items.forEach((li) => $("button", li).addEventListener("click", () => pick(li.dataset.key)));
+    $("#mcard").addEventListener("click", (e) => { if (e.target.closest("[data-next-maker]")) { auto = false; next(true); } });
     $$("#nations button").forEach((b) => b.addEventListener("click", () => {
       auto = false;
       $$("#nations button").forEach((x) => x.classList.toggle("is-on", x === b));
       const n = b.dataset.nation;
       pins.forEach((p) => p.classList.toggle("is-off", n !== "all" && p.dataset.nation !== n));
-      const v = visible(); show(v[0]);
+      items.forEach((li) => li.classList.toggle("is-off", n !== "all" && li.dataset.nation !== n));
+      show(visible()[0], true);
     }));
     show("thornbury");
-    new IntersectionObserver(([en]) => { clearInterval(autoT); if (en.isIntersecting) autoT = setInterval(() => auto && next(), 3800); }, { threshold: 0.3 }).observe($("#map"));
     new IntersectionObserver(([en], o) => { if (en.isIntersecting) { svg.classList.add("is-in"); o.disconnect(); } }, { threshold: 0.15 }).observe(svg);
+    new IntersectionObserver(([en]) => { clearInterval(autoT); if (en.isIntersecting) autoT = setInterval(() => auto && next(true), 4000); }, { threshold: 0.35 }).observe($("#map"));
   })();
 
-  /* =================== STORY (pinned steps) =================== */
-  const sImgs = $$(".story__img"), sSteps = $$(".story__step");
-  function setStory(i) {
-    sImgs.forEach((im, k) => im.classList.toggle("is-on", k <= i));
-    sSteps.forEach((s, k) => s.classList.toggle("is-on", k === i));
-    $("#storyNum").textContent = "0" + (i + 1);
-    $("#storyBar").style.width = ((i + 1) / 4) * 100 + "%";
-  }
-  if (hasGSAP && !reduced) {
-    ScrollTrigger.matchMedia({
-      "(min-width:1025px)": () => {
-        let last = -1;
-        ScrollTrigger.create({ trigger: "#storyPin", start: "top top", end: "+=220%", pin: true, scrub: true, anticipatePin: 1, onUpdate: (s) => { const i = Math.min(3, Math.floor(s.progress * 4)); if (i !== last) { last = i; setStory(i); } } });
-      },
-      "(max-width:1024px)": () => {
-        sSteps.forEach((s, i) => ScrollTrigger.create({ trigger: s, start: "top 70%", end: "bottom 30%", onToggle: (st) => st.isActive && sImgs.forEach((im, k) => im.classList.toggle("is-on", k <= i)) }));
-      }
-    });
+  /* =================== GIFT JOURNEY (how it works) =================== */
+  const jWrap = $("#jsteps"), jBg = $("#jpathBg"), jFg = $("#jpathFg"), jTok = $("#jtoken"), jSteps = $$(".jstep");
+  let jLen = 0, jStops = [], jProg = 0;
+  const buildJourney = () => {
+    if (!jWrap) return;
+    const r = jWrap.getBoundingClientRect(), vertical = innerWidth <= 1024;
+    const pts = jSteps.map((s) => { const b = s.querySelector(".jstep__img").getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]; });
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      if (vertical) { const k = (y1 - y0) * 0.5, sw = i % 2 ? 70 : -70; d += ` C${x0 + sw},${y0 + k} ${x1 + sw},${y1 - k} ${x1},${y1}`; }
+      else { const k = (x1 - x0) * 0.55; d += ` C${x0 + k},${y0} ${x1 - k},${y1} ${x1},${y1}`; }
+    }
+    jBg.setAttribute("d", d); jFg.setAttribute("d", d);
+    jLen = jFg.getTotalLength();
+    // where along the path each step centre sits
+    jStops = pts.map(([x, y]) => { let best = 0, bd = 1e9; for (let l = 0; l <= jLen; l += 4) { const p = jFg.getPointAtLength(l), dd = (p.x - x) ** 2 + (p.y - y) ** 2; if (dd < bd) { bd = dd; best = l; } } return best / jLen; });
+    jFg.style.strokeDasharray = jLen; setJourney(jProg);
+  };
+  const setJourney = (t) => {
+    jProg = t; if (!jLen) return;
+    jFg.style.strokeDashoffset = jLen * (1 - t);
+    const p = jFg.getPointAtLength(jLen * t);
+    jTok.style.transform = `translate(${p.x}px,${p.y}px)`;
+    jSteps.forEach((s, i) => s.classList.toggle("is-on", t >= jStops[i] - 0.02));
+  };
+  if (jWrap) {
+    buildJourney();
+    addEventListener("resize", () => requestAnimationFrame(buildJourney));
+    addEventListener("load", buildJourney);
+    $$(".jstep img").forEach((im) => im.addEventListener("load", buildJourney, { once: true }));
+    if (hasGSAP && !reduced) {
+      ScrollTrigger.create({ trigger: jWrap, start: "top 70%", end: "bottom 60%", scrub: 0.6, onUpdate: (st) => setJourney(st.progress) });
+    } else setJourney(1);
   }
 
-  /* =================== CATEGORY HOVER IMAGE =================== */
-  const cf = $("#cfloat"), cfi = $("#cfloatImg");
-  if (mq("(hover:hover)")) {
-    let fx = 0, fy = 0, tx = 0, ty = 0, on = false;
-    $$("#clist a").forEach((a) => {
-      a.addEventListener("mouseenter", () => { cfi.src = a.dataset.img; cf.classList.add("is-on"); on = true; cursor.classList.add("is-big"); cLabel.textContent = "Shop"; });
-      a.addEventListener("mouseleave", () => { cf.classList.remove("is-on"); on = false; });
-      a.addEventListener("mousemove", (e) => { tx = e.clientX; ty = e.clientY; });
-    });
-    (function loop() { fx += (tx - fx) * 0.12; fy += (ty - fy) * 0.12; if (on) cf.style.left = fx + "px", cf.style.top = fy + "px"; requestAnimationFrame(loop); })();
-  }
+  /* =================== SHOPFRONT HOUSES (categories) =================== */
+  $$("[data-peek]").forEach((box) => {
+    const top = P.filter((p) => p.cat === box.dataset.peek).sort((a, b) => b.saves - a.saves).slice(0, 3);
+    box.innerHTML = top.map((p) => `<button type="button" class="peek" data-quick="${p.id}" aria-label="Quick view: ${p.name}"><img src="${U(p.img, 160)}" alt="" loading="lazy"><span>${gbp(p.price)}</span></button>`).join("");
+  });
+  const houses = $("#houses");
+  const hStep = (dir) => { const h = houses.querySelector(".house"); houses.scrollBy({ left: dir * (h.offsetWidth + 16), behavior: "smooth" }); };
+  $("#catPrev")?.addEventListener("click", () => hStep(-1));
+  $("#catNext")?.addEventListener("click", () => hStep(1));
+
 
   /* =================== MAKER OF MONTH =================== */
   $("#motmShop").innerHTML = ["p1", "p13", "p6"].map((id) => { const p = byId[id]; return `<button class="mini" type="button" data-quick="${id}"><span class="mini__img"><img src="${U(p.img, 420)}" alt="${p.name}" loading="lazy"></span><b>${p.name}</b><span>${gbp(p.price)}</span></button>`; }).join("");
-
-  /* =================== REVIEWS =================== */
-  const revs = $$(".rev"), dotsWrap = $("#revDots");
-  let ri = 0, rT;
-  dotsWrap.innerHTML = revs.map((_, i) => `<button type="button" aria-label="Review ${i + 1}" class="${i ? "" : "is-on"}"></button>`).join("");
-  const rDots = $$("button", dotsWrap);
-  const goRev = (i) => { ri = (i + revs.length) % revs.length; revs.forEach((r, k) => r.classList.toggle("is-on", k === ri)); rDots.forEach((d, k) => d.classList.toggle("is-on", k === ri)); clearInterval(rT); rT = setInterval(() => goRev(ri + 1), 6500); };
-  $("#revNext").addEventListener("click", () => goRev(ri + 1));
-  $("#revPrev").addEventListener("click", () => goRev(ri - 1));
-  rDots.forEach((d, i) => d.addEventListener("click", () => goRev(i)));
-  goRev(0);
-
-  /* =================== ENVELOPE =================== */
-  const env = $("#envelope");
-  new IntersectionObserver(([en]) => { if (en.isIntersecting) setTimeout(() => env.classList.add("is-open"), 500); }, { threshold: 0.6 }).observe(env);
 
   /* =================== FORMS =================== */
   $$("form[data-form]").forEach((f) => f.addEventListener("submit", (e) => {
@@ -640,42 +540,40 @@
 
   /* =================== SCROLL REVEALS =================== */
   if (hasGSAP && !reduced) {
-    gsap.to("#bigmarq", { xPercent: -50, ease: "none", repeat: -1, duration: 40 });
-    const vel = { v: 0 };
-    ScrollTrigger.create({ onUpdate: (s) => { const v = gsap.utils.clamp(-6, 6, s.getVelocity() / 300); gsap.to(vel, { v, duration: 0.4, onUpdate: () => gsap.set("#bigmarq", { skewX: -vel.v * 0.6 }) }); } });
-    $$(".shead, .guides__intro, .mapsec__copy, .faq__grid > div:first-child, .letter__copy, .join__in").forEach((el) => gsap.from([...el.children].filter((c) => !c.classList.contains("display")), { y: 50, opacity: 0, duration: 1.2, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 82%" } }));
-    $$(".display").forEach((d) => gsap.from(d, { clipPath: "inset(0 0 100% 0)", y: 30, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: d, start: "top 88%" } }));
-    ScrollTrigger.batch(".clist li, .occ__cloud a, .acc details, .mini", { start: "top 92%", once: true, onEnter: (els) => gsap.from(els, { y: 40, opacity: 0, duration: 1, stagger: 0.06, ease: "expo.out", clearProps: "all" }) });
-    gsap.fromTo("[data-parallax]", { yPercent: -7 }, { yPercent: 7, ease: "none", scrollTrigger: { trigger: ".motm", start: "top bottom", end: "bottom top", scrub: true } });
-    gsap.from(".motm__arch", { clipPath: "inset(100% 0 0 0)", duration: 1.6, ease: "expo.inOut", scrollTrigger: { trigger: ".motm", start: "top 70%" } });
-    gsap.from(".foot__giant", { yPercent: 60, opacity: 0, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: ".foot", start: "top 70%" } });
-    gsap.from(".mcard", { y: 40, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: "#map", start: "top 70%" } });
+    $$(".shead, .promise__copy, .mapbox__side > :not(.mlist), .faq__grid > div:first-child, .letter__copy, .join__card > *").forEach((el) => {
+      const kids = el.matches(".mapbox__side > *") ? [el] : [...el.children];
+      gsap.from(kids, { y: 40, opacity: 0, duration: 1.1, stagger: 0.08, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 86%" } });
+    });
+    ScrollTrigger.batch(".gtile, .stat, .ocard, .rcard, .acc details, .house, .chips--lg a", { start: "top 92%", once: true, onEnter: (els) => gsap.from(els, { y: 50, opacity: 0, duration: 1.1, stagger: 0.07, ease: "expo.out", clearProps: "transform,opacity" }) });
+    gsap.from(".foot__word", { yPercent: 40, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: ".foot", start: "top 75%" } });
+    gsap.from(".mapbox, .motm__card, .letter__card", { y: 60, duration: 1.4, ease: "expo.out", stagger: 0, scrollTrigger: { trigger: ".mapbox", start: "top 92%" } });
     addEventListener("load", () => ScrollTrigger.refresh());
   }
 
   /* =================== INIT =================== */
   renderGrid(false); requestAnimationFrame(moveLine);
+  if (document.fonts) document.fonts.ready.then(moveLine);
   renderList(); syncHearts();
 
   /* =================== CRO NOTES (?notes=1) =================== */
   const NOTES = [
-    ["Announcement ticker", "A slow, premium ticker that repeats our 3 promises (British-made, buy direct, gift-wrap). It also links straight to the Gift Concierge, for visitors who arrive with no idea what to buy."],
-    ["Header", "Centred crest logo, the classic luxury-house layout. The right side holds the only two actions that matter: the Gift Concierge, and a brass Gift List button with a live counter (our side cart).", ["The header hides as you scroll down and returns when you scroll up, so it stays out of the way while reading.", "The Gift Guides mega menu is organised by who it's for, occasion and budget: how people actually shop for gifts."]],
-    ["Hero + Gift Concierge", "The big headline sells the feeling (British craft, given with love). The arch window rotates real maker moments, so it feels like a museum display rather than a template.", ["The conversion engine is the Gift Concierge sentence: “I'm looking for a gift for my partner who loves cosy nights in, under £75.” Three taps, no typing, no sign-up.", "It answers the #1 gifting problem (“I don't know what to buy”) above the fold, and returns 4 personal matches that can all be saved in one tap.", "The trust line underneath (100% British, direct, zero paid placements) removes doubt before the first click."]],
-    ["Manifesto + numbers", "Words light up as you scroll, with small product images inside the sentence. It tells the brand story in 10 seconds and explains the business model (you buy direct, at the maker's price) in a way that builds trust instead of confusion."],
-    ["Gift Guides (horizontal)", "Gifting is the client's main focus, so the guides get the most dramatic moment on the page: the section pins and the cards glide sideways as you scroll.", ["“For Her” is first and tagged “Most popular” because it's the biggest gifting search.", "“Under £50” is its own guide, for budget and secret-Santa shoppers."]],
-    ["Most-loved gifts", "The money section: every “View at maker” click is a future affiliate click.", ["Tabs filter instantly, with no reloads. Sort by most saved or price.", "Hover shows Quick look and View at maker. On mobile the button is always visible.", "Badges and save counts add social proof. The heart saves to the Gift List, so visitors who aren't ready yet are captured."]],
-    ["Map of Makers", "Our signature feature, and the strongest proof that everything is British. An interactive dot map of Britain with a pin for every maker, filterable by England, Scotland, Wales and Northern Ireland.", ["Each maker card shows when they were founded and where, then links to their gifts.", "It auto-tours the makers until the visitor interacts, so the section is never static.", "In Shopify each maker is a Metaobject (name, town, nation, coordinates, story, logo, website)."]],
-    ["Workshop → doorstep", "A pinned storytelling section that explains how the site works in four steps: Made by hand, Chosen by us, Bought direct, Given with love.", ["Visitors leave our site to buy, so explaining it clearly here means no one is surprised at click-out."]],
-    ["Shop by category", "A large editorial list for the 4 categories (placeholder names until the client confirms). On hover a photo follows the cursor, a signature award-site interaction that's still very easy to use."],
-    ["Maker of the month", "An editorial feature with the founder's quote and story. People buy stories, and this gives repeat visitors something new each month. The maker's products are shoppable right inside the story."],
-    ["Occasions", "Big tappable pills for the occasions people search for (birthday, anniversary, wedding…), with product counts that show there's plenty of choice. Corporate gifting is a future revenue line."],
-    ["Reviews", "One large quote at a time, like a magazine pull-quote. Each review names a real buying situation (Dad's 70th, housewarming) so visitors can picture themselves. Placeholder reviews until launch."],
-    ["Gift Letter + reminders", "Most visitors aren't buying today, so we capture them for later.", ["The envelope opens to reveal the free guide “50 British Gifts Under £50”, a lead magnet that converts far better than “subscribe”.", "Gift reminders bring visitors back exactly when they need to buy. Repeat visits drive affiliate income."]],
-    ["FAQ", "Answers the 5 questions that stop clicks (Do I buy here? Will I pay more? Who delivers? How are makers chosen? What's the Gift List?), including an honest affiliate disclosure."],
-    ["For makers", "A bold brass band asking makers to apply. It grows the supply side and signals that the site is selective, which raises perceived quality."],
-    ["Footer", "A giant wordmark finish, the main routes repeated, and the affiliate disclosure required for UK affiliate links."],
-    ["Gift List drawer (premium side cart)", "This replaces a normal cart: visitors build a Gift List and buy each item from its maker.", ["“Who's it for?” tags plan gifts for the whole family.", "Reward bar: 3 saves unlock free printable gift tags, 5 unlock a hand-wrapping guide. This drives more saves and email capture.", "“Pairs beautifully with” upsells use each product's pairings, with a one-tap + to add.", "Share list, plus email-me-my-list, which captures leads."]]
+    ["Seasonal countdown bar", "Instead of a generic announcement, the top bar counts down to the next big gifting date (it updates itself: Christmas now, then Burns Night, Valentine’s and so on). Honest urgency is one of the strongest gifting triggers, and the link opens the 3-tap gift finder."],
+    ["Floating header", "A clean glass “pill” header that floats over the page. It hides while you read and comes back the moment you scroll up.", ["Only two actions stand out: “Find a gift” and the Gift List with a live counter (our side cart).", "The Gift guides menu is organised by who it’s for, budget and how to explore."]],
+    ["Hero: finder + bento", "Version 2 is shopping-led. The left side sells the idea in one line and puts the gift finder right under it, styled like a search bar people already know (Airbnb style): who, what they love, budget, go.", ["“Popular” quick links under the finder catch people who already know what they want.", "The bento on the right is instant proof: a real maker’s story, a one-tap editor’s pick and “42 independent makers”.", "Four trust tiles answer the big questions before anyone asks: British-made, buy direct, no paid placements, save a Gift List."]],
+    ["Gift guides bento", "Right after the maker logos (social proof), we show the five gift guides as a bento grid. “For Her” is the biggest tile because it’s the biggest gifting search, and “Under £50” gets its own bold tile for budget shoppers."],
+    ["Most-loved gifts", "Products appear early, within two scrolls of the top. This suits visitors from Google, Pinterest and ads who want to see products straight away.", ["A modern segmented filter with a sliding pill switches instantly.", "Hover shows Quick look and View at maker. On mobile, “View at maker” is always visible.", "Badges and saves add social proof. The heart captures visitors who aren’t ready to buy yet."]],
+    ["Our promise + numbers", "Once people have seen the products, we explain why they can trust us: who we pick, no paid placements, buy direct at the maker’s price. Big numbers make it believable at a glance."],
+    ["Map of makers", "Our signature feature in a new form: a maker list beside a live map. Tap a maker (or a pin) to see their story and gifts. Filter by nation.", ["On mobile the list becomes a swipeable row, so it’s easy to use with a thumb.", "It tours the makers on its own until someone interacts."]],
+    ["How it works: the gift journey", "A gold path draws itself as you scroll, and a little gift box travels from the workshop to your door, lighting up each step on the way: Made by hand, Chosen by us, Bought direct, Given with love. It makes the link-out model easy to understand, so nobody is surprised when they land on the maker’s site.", ["The strip underneath repeats the three big trust points: maker’s price, every maker checked, one gift list.", "Ends with a Find your gift button that opens the gift finder."]],
+    ["Shop by category: shopfronts", "Each category is a clean square shop window with its own soft colour. Hover one and its three most-saved gifts pop up, so people can quick-view a product without leaving the homepage. One tap on the window opens the full category.", ["On mobile the shopfronts swipe sideways, with arrow buttons for desktop-sized tablets.", "Category names and counts are placeholders until the client confirms them."]],
+    ["Maker of the month", "An editorial story card with a founder quote and three shoppable products. People buy stories, and it gives returning visitors something new each month."],
+    ["Coming up: occasions", "Cards count down to the next gifting dates automatically, with the nearest one highlighted. This turns “someday” browsing into “I need to sort this now”. Other occasions sit below as quick chips."],
+    ["Review wall", "A modern masonry wall that mixes written reviews with product photos (like user posts). Each review names a real buying situation, so visitors can picture themselves. Reviews are placeholders until launch."],
+    ["Free guide + reminders", "Most visitors aren’t buying today, so we capture them for later.", ["The guide “50 British Gifts Under £50” is a lead magnet that converts much better than a plain “subscribe”.", "Birthday reminders bring people back exactly when they need to buy."]],
+    ["FAQ", "Answers the 5 questions that stop clicks, including an honest note about affiliate commission, which builds trust."],
+    ["For makers", "A calm band inviting makers to apply. It grows the catalogue and shows the site is selective."],
+    ["Footer", "Clear routes, the affiliate disclosure needed for UK affiliate links, and a large wordmark finish."],
+    ["Gift List drawer (premium side cart)", "A floating rounded drawer that replaces a normal cart.", ["Reward bar: 3 saves unlock free printable gift tags, 5 unlock a hand-wrapping guide.", "“Who’s it for?” tags help plan for the whole family.", "“Pairs beautifully with” upsells come from each product’s pairings, one tap to add.", "Share list and email-me-my-list capture leads."]]
   ];
   if (params.get("notes") === "1") {
     const panel = $("#notes"), body = $("#notesBody"), fab = $("#notesFab");
@@ -694,6 +592,6 @@
     $("#notesClose").addEventListener("click", () => { panel.hidden = true; fab.hidden = false; });
     fab.addEventListener("click", () => show(0));
     fab.hidden = false;
-    setTimeout(() => show(0), minT + 900);
+    setTimeout(() => show(0), 1400);
   }
 })();
