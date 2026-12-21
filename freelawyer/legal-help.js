@@ -36,7 +36,7 @@
     'Tax & HMRC': 'tax hmrc self assessment',
     'Discrimination & equality': 'discriminate discrimination unfair treated equality harassment'
   };
-  var SLUG = { employment: 'Employment', housing: 'Housing & tenancy', family: 'Family & relationships', money: 'Money & debt', consumer: 'Consumer rights', crime: 'Criminal matters', benefits: 'Benefits & Universal Credit' };
+  var SLUG = { employment: 'Employment', housing: 'Housing & tenancy', family: 'Family & relationships', money: 'Money & debt', consumer: 'Consumer rights', crime: 'Criminal matters', benefits: 'Benefits & Universal Credit', letters: 'Letters & official notices' };
   var DATA = {
     'Employment': { h: 'What’s happening at work?', q: ['I’ve been dismissed, or I’m afraid I will be', 'I haven’t been paid what I’m owed', 'I’m being treated unfairly at work', 'I’m not sure which one applies'], urgent: 'Facing a deadline to appeal or make a claim? Time limits can be short, so start early.' },
     'Housing & tenancy': { h: 'What’s happening with your home?', q: ['I’ve been asked to leave', 'My landlord won’t make repairs', 'I can’t get my deposit back', 'I’m not sure which one applies'], urgent: 'Need somewhere safe tonight? Find urgent housing support.' },
@@ -62,7 +62,7 @@
   var ALLTOPICS = [];
   GROUPS.forEach(function (g) { g.main.forEach(function (n) { ALLTOPICS.push({ n: n, g: g.id, spec: false }); }); g.spec.forEach(function (n) { ALLTOPICS.push({ n: n, g: g.id, spec: true }); }); });
 
-  var GUIDE = { 'Employment': 'employment', 'Housing & tenancy': 'housing', 'Family & relationships': 'family', 'Money & debt': 'money-debt', 'Consumer rights': 'consumer', 'Criminal matters': 'criminal' };
+  var GUIDE = { 'Letters & official notices': 'letters-notices', 'Employment': 'employment', 'Housing & tenancy': 'housing', 'Family & relationships': 'family', 'Money & debt': 'money-debt', 'Consumer rights': 'consumer', 'Criminal matters': 'criminal' };
   var state = { topic: '', view: 'groups', open: '' };
   function groupOf(name) { for (var i = 0; i < ALLTOPICS.length; i++) if (ALLTOPICS[i].n === name) return ALLTOPICS[i].g; return ''; }
   function slugOf(n) { return n.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
@@ -349,7 +349,11 @@
   /* ---- start-up: ?topic=… , ?task=… , #urgent ---- */
   var qp = new URLSearchParams(location.search), tp = qp.get('topic');
   drawBrowse();
-  if (tp) { var tn = topicFromSlug(tp); if (tn) selectTopic(tn, { quiet: true }); }
+  if (tp) { var tn = topicFromSlug(tp); if (tn) { selectTopic(tn, { quiet: true }); var fromMenu = false; try { fromMenu = sessionStorage.getItem('fl-focus') === '1'; sessionStorage.removeItem('fl-focus'); } catch (er) { }
+    if (fromMenu) setTimeout(function () { try { q.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { q.focus({ preventScroll: true }); }, 450); } catch (er) { } }, 500);
+    else setTimeout(function () { if (window.pageYOffset > 40) return; var r = q.getBoundingClientRect(); if (r.top < window.innerHeight - 40 && r.bottom > 0) { try { q.focus({ preventScroll: true }); } catch (e) { } } }, 700); } }
+  /* the header menu tags a category in this box (no live chat) */
+  window.FXHero = { tag: function (name) { var low = String(name).toLowerCase(), n = name; ALLTOPICS.forEach(function (x) { if (x.n.toLowerCase() === low) n = x.n; }); if (low.indexOf('letters') === 0) n = 'Letters & official notices'; selectTopic(n); } };
   function showBrowse() { state.open = 'all'; state.view = 'groups'; $('#lh-search').value = ''; drawBrowse(); setTimeout(function () { var y = $('#lh-browse').getBoundingClientRect().top + window.pageYOffset - 84; window.scrollTo({ top: y, behavior: 'smooth' }); }, 60); }
   if (location.hash === '#lh-browse') setTimeout(showBrowse, 200);
   window.addEventListener('hashchange', function () { if (location.hash === '#lh-browse') showBrowse(); });

@@ -118,6 +118,7 @@
   /* ---------- live chat (G1) ---------- */
   var KEY = 'fx-chat-v2:' + NAME;
   var chat = { open: false, s: null, dom: {} };
+  function fn() { var n = ((chat.s && chat.s.data && chat.s.data.name) || '').trim().split(/\s+/)[0]; return n ? n.charAt(0).toUpperCase() + n.slice(1) : ''; }
   var NOTICE = 'Thanks. Your answer will appear in the live chat. It is opening now and will ask for your name, email and phone first.';
   var PRIORITY = /danger|violen|abus|threat|suicid|self.?harm|hurt (me|myself)|afraid for|homeless tonight|evict(ed)? (today|now|tonight)|bailiffs? (are )?(at|outside)|arrest|emergency|urgent|immediately|999|locked out/i;
   var HUMAN = /(person|human|someone|adviser|advisor|solicitor|agent|team|call me|ring me|speak to|talk to)/i;
@@ -220,7 +221,7 @@
       d.innerHTML = '<b class="fx-ct">Your full assessment is waiting</b><p>To see your full assessment we need your name, email and phone, in case we get cut off.</p><button type="button" class="fx-opt go" data-a="details">Enter my details</button>';
     } else if (m.kind === 'assessready') {
       d.className += ' fx-card2';
-      d.innerHTML = '<b class="fx-ct">Your legal assessment is ready</b><p>A summary of your situation, the key issues, the best and worst cases and your next steps.</p><button type="button" class="fx-opt go" data-a="assess">Open your legal assessment</button>';
+      d.innerHTML = '<b class="fx-ct">Your legal assessment is ready' + (fn() ? ', ' + esc(fn()) : '') + '</b><p>A summary of your situation, the key issues, the best and worst cases and your next steps.</p><button type="button" class="fx-opt go" data-a="assess">Open your legal assessment</button>';
     } else if (m.kind === 'options') {
       d.className += ' fx-card2';
       d.innerHTML = '<b class="fx-ct">How would you like to take this forward?</b><button type="button" class="fx-opt" data-opt="sub"><b>Purchase a monthly subscription</b><small>Cancel any time</small></button><button type="button" class="fx-opt" data-opt="bc"><b>Broadcast your enquiry to our network</b><small>Share a short summary with advisers in our network</small></button>';
@@ -247,7 +248,7 @@
   function render() {
     var s = chat.s, box = chat.dom.msgs; box.innerHTML = '';
     if (!s.msgs.length) {
-      s.msgs.push({ r: 'b', t: 'Hi! I’m the ' + NAME + ' assistant, an AI. What’s happened, or what do you need help with?' }); save();
+      s.msgs.push({ r: 'b', t: 'Hi' + (fn() ? ' ' + fn() : '') + '! I’m the ' + NAME + ' assistant, an AI. What’s happened, or what do you need help with?' }); save();
     }
     s.msgs.forEach(function (m) { box.appendChild(bubble(m)); });
     showSize(); chips(); box.scrollTop = box.scrollHeight; if (s.assessed && s.view === 'assess') applyView();
@@ -328,7 +329,7 @@
       return;
     }
     var r = null; for (var i = 0; i < REPLIES.length; i++) if (REPLIES[i][1].test(text)) { r = REPLIES[i]; s.topic = r[0]; break; }
-    say((r ? r[2] : FOLLOW[(s.turns - 2) % FOLLOW.length]) + '\n\nThis is general information from an AI, not legal advice.');
+    say('Thanks' + (fn() ? ', ' + fn() : '') + '. ' + (r ? r[2] : FOLLOW[(s.turns - 2) % FOLLOW.length]) + '\n\nThis is general information from an AI, not legal advice.');
   }
   function option(o) {
     if (chat.busy) return; var s = chat.s;
@@ -535,6 +536,22 @@
     h.setAttribute('role', 'alert'); h.textContent = msg; h.hidden = false;
     clearTimeout(showHint.t); showHint.t = setTimeout(function () { h.hidden = true; }, 12000);
   }
+  var TAGNAMES = { 'employment': 'Employment', 'housing & tenancy': 'Housing & tenancy', 'family & relationships': 'Family & relationships', 'money & debt': 'Money & debt', 'consumer rights': 'Consumer rights', 'criminal matters': 'Criminal matters', 'letters & official notices': 'Letters & official notices' };
+  function tagBox(name) {
+    var ta = $('#q'); if (!ta) return;
+    var box = ta.closest('.ask'), fld = $('.field', box); name = TAGNAMES[name.toLowerCase()] || name;
+    var row = $('.fx-tagrow', box), note = $('.fx-tagnote', box), tabs = $$('#tabs button', box), act = $('#tabs button.on', box);
+    if (!row) { row = el('div', 'fx-tagrow'); note = el('p', 'fx-tagnote'); fld.parentNode.insertBefore(row, fld); fld.parentNode.insertBefore(note, fld); }
+    row.innerHTML = '<span class="fx-taglab">Category</span><span class="fx-tagchip"><i>' + I('<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.500" cy="8.500" r="1"/>') + '</i><b>' + esc(name) + '</b><button type="button" aria-label="Remove the ' + esc(name) + ' tag">×</button></span>';
+    note.textContent = 'You picked ' + name + '. Type what’s going on below, then press Find help. Your answer will arrive in the live chat.';
+    box.setAttribute('data-tag', name); box.setAttribute('data-p0', box.getAttribute('data-p0') || ta.placeholder);
+    var hit = false; tabs.forEach(function (t) { var on = name.toLowerCase().indexOf(t.textContent.trim().toLowerCase()) > -1; if (on) hit = true; t.classList.toggle('on', on); });
+    if (!hit && act) act.classList.add('on');
+    ta.placeholder = 'Tell us what’s happened with ' + name.toLowerCase() + '…';
+    $('button', row).onclick = function () { row.remove(); note.remove(); box.removeAttribute('data-tag'); ta.placeholder = box.getAttribute('data-p0'); };
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () { try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); } }, 450);
+  }
   function liveNotice(ta) {
     if ($('#lh-notice')) return; /* legal-help shows its own notice */
     var box = ta.closest('.ask,.askbox') || ta.parentNode, n = $('.fx-live-note');
@@ -545,7 +562,9 @@
   function cta() {
     var ta = heroTextarea(); if (!ta) { openChat(); return; }
     var v = ta.value.trim();
-    if (v) { liveNotice(ta); openChat(v); ta.value = ''; ta.dispatchEvent(new Event('input')); return; }
+    var tg = ta.closest('.ask') && ta.closest('.ask').getAttribute('data-tag');
+    if (v) { liveNotice(ta); if (tg) tagChat(tg); openChat(v); ta.value = ''; ta.dispatchEvent(new Event('input')); return; }
+    if (tg) { tagChat(tg); return; }
     openChat();
   }
   function catKeyFrom(t) { for (var i = 0; i < CATKEYS.length; i++) if (CATKEYS[i][1].test(t)) return CATKEYS[i][0]; return null; }
@@ -558,8 +577,12 @@
     var href = a.getAttribute('href');
     var raw = href === '' || href === '#';
     if (a.closest('header .dd, header .fx-dd') && /legal-help\//.test(href || '') && /[?&](topic|task)=/.test(href)) {
-      e.preventDefault(); $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); var m0 = $('#menu'); if (m0) m0.classList.remove('open');
-      tagChat((($('b', a) || a).textContent || '').trim()); return true;
+      var nm = (($('b', a) || a).textContent || '').trim();
+      var closeMenus = function () { $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); var m0 = $('#menu'); if (m0) { m0.classList.remove('open'); $$('li', m0).forEach(function (li) { li.classList.add('fx-dd-hide'); li.addEventListener('mouseleave', function () { li.classList.remove('fx-dd-hide'); }, { once: true }); }); } };
+      if (window.FXHero && window.FXHero.tag) { e.preventDefault(); closeMenus(); window.FXHero.tag(nm); return true; }
+      if ($('#q') && $('#ask')) { e.preventDefault(); closeMenus(); tagBox(nm); return true; }
+      try { sessionStorage.setItem('fl-focus', '1'); } catch (er) { }
+      return false; /* other pages: the link opens the legal help page with the category tagged and the text box ready */
     }
     if (a.hasAttribute('data-real')) return false;
     if (a.hasAttribute('data-fx-skip')) { e.preventDefault(); return true; }
@@ -697,6 +720,18 @@
   var I_SPARK = I('<path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/>');
   var COMP = [['Understand your case', I('<circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/>')], ['Review documents & evidence', I('<path d="M7 3h8l4 4v14H7zM10 12h6M10 16h6"/>')], ['Prepare letters & responses', I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')], ['Track actions & deadlines', I('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>')], ['Support through to resolution', I('<path d="M6 21V4m0 0h11l-2 4 2 4H6"/>')]];
 
+  var SOURCES = {
+    housing: ['GOV.UK: renting and tenancy guidance', 'Citizens Advice: housing advice', 'Housing Act 1988 and Housing Act 2004 (legislation.gov.uk)', 'Protection from Eviction Act 1977 (legislation.gov.uk)'],
+    debt: ['MoneyHelper: debt advice and budgeting', 'GOV.UK: dealing with debt and bailiffs', 'Citizens Advice: debt and money', 'Taking Control of Goods Regulations 2013 (legislation.gov.uk)'],
+    work: ['Acas: dismissal, pay and grievances', 'GOV.UK: employment rights and tribunals', 'Employment Rights Act 1996 (legislation.gov.uk)', 'Citizens Advice: work'],
+    crime: ['GOV.UK: police, criminal records and courts', 'Crown Prosecution Service: public legal guidance', 'Police and Criminal Evidence Act 1984 (legislation.gov.uk)', 'Citizens Advice: legal advice at the police station'],
+    family: ['GOV.UK: divorce, separation and child arrangements', 'Citizens Advice: family and relationships', 'Children Act 1989 (legislation.gov.uk)', 'Matrimonial Causes Act 1973 (legislation.gov.uk)'],
+    consumer: ['Consumer Rights Act 2015 (legislation.gov.uk)', 'GOV.UK: consumer rights and complaints', 'Citizens Advice: consumer', 'Financial Ombudsman Service: public guidance'],
+    letter: ['GOV.UK: official letters and deadlines', 'Citizens Advice: letters and notices', 'HMRC: public guidance', 'HM Courts & Tribunals Service: guidance for court users (GOV.UK)'],
+    general: ['GOV.UK', 'Citizens Advice', 'legislation.gov.uk', 'The Law Society: finding legal help (public pages)']
+  };
+  var DOCCAT = { housing: 'Housing', debt: 'Money & Debt', work: 'Employment', crime: 'Criminal', family: 'Family', consumer: 'Consumer', letter: 'Letters', general: 'Letters' };
+  function docsFor(k) { var out = []; TEMPLATES.forEach(function (t, i) { if (t[2] === DOCCAT[k] && out.length < 3) out.push([t, i]); }); return out; }
   function assessInfo() { var s = chat.s, k = s.topic && ASSESS[s.topic] ? s.topic : 'general'; return { k: k, A: ASSESS[k], C: COSTS[k] || COSTS.general }; }
   function fupList() {
     var s = chat.s, out = [], from = s.asIdx || 0, cur = null;
@@ -714,13 +749,15 @@
     var ol = function (a) { return '<ol class="fx-nl">' + a.map(function (x, i) { return '<li><i>' + (i + 1) + '</i>' + esc(x) + '</li>'; }).join('') + '</ol>'; };
     var fu = fupList();
     return '<div class="fx-as-scroll" tabindex="-1"><div class="fx-as-grid"><div class="fx-as-l">' +
-      '<div class="fx-as-top"><div><h2>Your legal assessment</h2><p>' + esc(A.type) + '</p></div><div class="fx-as-btns"><button type="button" class="fx-pill" data-x="print">' + I_PRINT + 'Print</button><button type="button" class="fx-pill" data-x="dl">' + I_DL + 'Download</button></div></div>' +
+      '<div class="fx-as-top"><div><h2>Your legal assessment</h2><p>' + esc(A.type) + '</p>' + (fn() ? '<p class="fx-hello">Hello ' + esc(fn()) + ', thank you for telling us. Here is where things stand, in plain English.</p>' : '') + '</div><div class="fx-as-btns"><button type="button" class="fx-pill" data-x="print">' + I_PRINT + 'Print</button><button type="button" class="fx-pill" data-x="dl">' + I_DL + 'Download</button></div></div>' +
       '<section class="fx-c"><h3>Your situation</h3><p>' + esc(A.sit) + '</p>' + (q ? '<p class="fx-you">You told us: “' + esc(q) + '”</p>' : '') + (s.tag ? '<p class="fx-you">Topic: ' + esc(s.tag) + '</p>' : '') + (contact ? '<p class="fx-you">We will use ' + esc(contact) + ' to carry on this conversation.</p>' : '') + '</section>' +
       '<section class="fx-c"><h3>Key legal issues &amp; context</h3>' + ol(A.issues) + '</section>' +
       '<section class="fx-c warn"><span class="fx-ic">' + I_WARN + '</span><div><h3>Information still needed</h3><p>' + esc(A.need) + '</p></div></section>' +
       '<div class="fx-2"><section class="fx-c ok"><span class="fx-ic">' + I_OK + '</span><div><h3>Best-case scenario</h3><p>' + esc(C.best) + '</p></div></section><section class="fx-c bad"><span class="fx-ic">' + I_NO + '</span><div><h3>Worst-case scenario</h3><p>' + esc(C.worst) + '</p></div></section></div>' +
       '<section class="fx-c"><h3>Your next steps</h3>' + ol(A.steps) + '</section>' +
       '<section class="fx-c"><h3>What getting help could cost</h3><p>' + esc(C.cost) + '</p><p class="fx-fine">Example figures for this prototype, not a quote.</p></section>' +
+      '<section class="fx-c"><h3>Sources</h3><p>Where this information comes from.</p><ul class="fx-src">' + (SOURCES[d.k] || SOURCES.general).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="fx-fine">Example sources for this prototype. The live site would link the exact pages used.</p></section>' +
+      '<section class="fx-c"><h3>Suitable documents</h3><p>Templates and forms that fit your situation.</p><ul class="fx-docs">' + docsFor(d.k).map(function (x) { return '<li><div><b>' + esc(x[0][0]) + '</b><span>' + esc(x[0][1]) + '</span></div><button type="button" class="fx-pill" data-x="doc" data-i="' + x[1] + '">View</button></li>'; }).join('') + '</ul></section>' +
       (fu.length ? '<section class="fx-c"><h3>Your follow-up questions</h3>' + fu.map(function (f) { return '<div class="fx-fq"><b>' + esc(f.q) + '</b><p>' + (f.a ? esc(f.a).replace(/\n/g, '<br>') : 'Thinking…') + '</p></div>'; }).join('') + '</section>' : '') +
       '</div><aside class="fx-as-r">' +
       '<section class="fx-c pr"><h3>Prospects of resolution</h3><div class="fx-pr"><div class="fx-ring"><svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="38" class="t"/><circle cx="45" cy="45" r="38" class="v" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90 45 45)"/></svg><b>' + A.p[0] + '–' + A.p[1] + '%</b></div><div><b>Confidence: limited</b><p>Not a reliable prediction of a court outcome.</p></div></div><p class="fx-fine">Illustrative estimate only</p></section>' +
@@ -769,6 +806,7 @@
     var x = b.getAttribute('data-x');
     if (x === 'print') { document.body.classList.add('fx-printing'); window.print(); setTimeout(function () { document.body.classList.remove('fx-printing'); }, 500); }
     else if (x === 'dl') downloadAssessment();
+    else if (x === 'doc') { var ti = +b.getAttribute('data-i'); if (TEMPLATES[ti]) tplModal(TEMPLATES[ti]); }
     else if (x === 'lawyer') sheet('bcast');
     else if (x === 'support') sheet('checkout');
     else if (x === 'sheetx') { var f2 = $('.fx-sheet', chat.dom.assess); if (f2) f2.remove(); }
@@ -776,10 +814,10 @@
   }
   function downloadAssessment() {
     var d = assessInfo(), A = d.A, C = d.C, s = chat.s, li = function (a) { return '<ol>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>'; };
-    var html = '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Your legal assessment</title><style>body{font:16px/1.5 Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#101C3A}h1{font-size:28px}h2{font-size:18px;margin:20px 0 6px}.f{color:#52617A;font-size:13px}</style></head><body><h1>Your legal assessment</h1><p class="f">' + esc(A.type) + '. Free Lawyer. Prototype with example content.</p>' +
+    var html = '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Your legal assessment</title><style>body{font:16px/1.5 Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#101C3A}h1{font-size:28px}h2{font-size:18px;margin:20px 0 6px}.f{color:#52617A;font-size:13px}</style></head><body><h1>Your legal assessment' + (fn() ? ' for ' + esc(fn()) : '') + '</h1><p class="f">' + esc(A.type) + '. Free Lawyer. Prototype with example content.</p>' +
       '<h2>Your situation</h2><p>' + esc(A.sit) + '</p>' + (s.q ? '<p>You told us: “' + esc(s.q) + '”</p>' : '') + '<h2>Key legal issues &amp; context</h2>' + li(A.issues) + '<h2>Information still needed</h2><p>' + esc(A.need) + '</p>' +
       '<h2>Best-case scenario</h2><p>' + esc(C.best) + '</p><h2>Worst-case scenario</h2><p>' + esc(C.worst) + '</p><h2>Your next steps</h2>' + li(A.steps) + '<h2>What getting help could cost</h2><p>' + esc(C.cost) + '</p>' +
-      '<h2>Prospects of resolution</h2><p>' + A.p[0] + '–' + A.p[1] + '% (illustrative estimate only). Confidence: limited. Not a reliable prediction of a court outcome.</p><p class="f">AI-generated information, not legal advice.</p></body></html>';
+      '<h2>Sources</h2>' + li(SOURCES[d.k] || SOURCES.general) + '<h2>Suitable documents</h2>' + li(docsFor(d.k).map(function (x) { return x[0][0]; })) + '<h2>Prospects of resolution</h2><p>' + A.p[0] + '–' + A.p[1] + '% (illustrative estimate only). Confidence: limited. Not a reliable prediction of a court outcome.</p><p class="f">AI-generated information, not legal advice.</p></body></html>';
     var url = URL.createObjectURL(new Blob([html], { type: 'text/html' })), a = document.createElement('a');
     a.href = url; a.download = 'free-lawyer-assessment.html'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     toast('Your assessment was downloaded.');
@@ -813,7 +851,7 @@
     if (!chat.dom.p) return; closeModal(true);
     var s = chat.s; if (s.answered || s.done || s.msgs.length > 1 || s.step) s = resetCase();
     s.tag = name; s.tagTopic = TAGKEY[name.toLowerCase()] || ''; if (s.tagTopic) s.topic = s.tagTopic;
-    s.msgs = [{ r: 'b', t: 'Hi! I’m the ' + NAME + ' assistant, an AI. You picked ' + name + '. Please tell us what’s happened in your own words. You can also add a letter or document with the paperclip (in this prototype nothing is uploaded).' }]; save();
+    s.msgs = [{ r: 'b', t: 'Hi' + (fn() ? ' ' + fn() : '') + '! I’m the ' + NAME + ' assistant, an AI. You picked ' + name + '. Please tell us what’s happened in your own words. You can also add a letter or document with the paperclip (in this prototype nothing is uploaded).' }]; save();
     render(); openChat();
   }
   var REQKEY = 'fl-admin-category-requests';
