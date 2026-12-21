@@ -135,26 +135,28 @@ const bw = $('[data-breath]'); let inh = true;
 setInterval(() => { inh = !inh; bw.textContent = inh ? 'Breathe in' : 'Breathe out'; }, 4000);
 
 /* ---------------- Guides ---------------- */
-const gtrack = $('[data-gtrack]');
-gtrack.innerHTML = GUIDES.map((g, i) => `
-  <article class="gc">
-    <a class="gc__img" href="${g.href}" data-cursor="Read"><img src="${g.img}" alt="" loading="lazy"><span class="gc__tag mono">${g.tag}</span><span class="gc__n">0${i + 1}</span></a>
-    <div class="gc__meta mono"><span>Guide ${i + 1} of 5</span><span>${g.time}</span></div>
-    <h3>${g.t}</h3>
-    <p>${g.d}</p>
-    <ol>${g.steps.map((s, k) => `<li><span class="mono">0${k + 1}</span>${s}</li>`).join('')}</ol>
-    <div class="gc__ctas"><a class="btn btn--ink btn--sm" href="${g.href}">Read guide <span class="arr">→</span></a><button class="btn btn--line btn--sm gc__add" data-add="${g.id}">+ Save</button></div>
-  </article>`).join('') + `
-  <article class="gc gc--end"><p class="mono" style="color:#e9c3b8">All five, in one place</p><h3>Your free <em>Planning Kit</em></h3><p>Save the checklists you need and we'll email them as one printable pack.</p><button class="btn btn--line btn--sm" data-open="kit">Open my kit <span class="arr">→</span></button></article>`;
-const gnow = $('[data-gnow]'), gbar = $('[data-gbar]');
-const setGProg = p => { gbar.style.width = (20 + p * 80) + '%'; gnow.textContent = '0' + Math.min(5, 1 + Math.floor(p * 5)); };
-let gST = null;
-function focusGuide(i) {
-  const card = $$('.gc', gtrack)[i]; if (!card) return;
-  if (gST) { const max = gtrack.scrollWidth - innerWidth; const x = Math.min(max, card.offsetLeft - 32); const y = gST.start + (gST.end - gST.start) * (x / max); lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo(0, y); }
-  else { scrollToEl($('#guides')); setTimeout(() => gtrack.scrollTo({ left: card.offsetLeft - 20, behavior: 'smooth' }), 700); }
-}
-gtrack.addEventListener('scroll', () => { const m = gtrack.scrollWidth - gtrack.clientWidth; if (m > 0) setGProg(gtrack.scrollLeft / m); }, { passive: true });
+const tlList = $('[data-tllist]');
+tlList.innerHTML = GUIDES.map((g, i) => `
+  <li class="tl__i" id="guide-${g.id}">
+    <div class="tl__n"><span class="mono">Chapter</span><b>0${i + 1}</b></div>
+    <div class="tl__c">
+      <div class="tl__meta mono"><em>${g.tag}</em><span>·</span><span>${g.time}</span><span>·</span><span>Guide ${i + 1} of 5</span></div>
+      <h3><a href="${g.href}">${g.t}</a></h3>
+      <p>${g.d}</p>
+      <ol class="tl__steps">${g.steps.map((st, k) => `<li><span class="mono">0${k + 1}</span>${st}</li>`).join('')}</ol>
+      <div class="tl__ctas"><a class="btn btn--ink" href="${g.href}">Read the guide <span class="arr">→</span></a><button class="btn btn--line tl__add" data-add="${g.id}">+ Save checklist</button></div>
+    </div>
+    <a class="tl__img" href="${g.href}" data-cursor="Read" aria-label="${g.t}"><img src="${g.img}" alt="" loading="lazy"><span class="mono">${g.time}</span><i>↗</i></a>
+  </li>`).join('');
+const tlItems = $$('.tl__i', tlList);
+const tlNav = $('[data-tlnav]');
+tlNav.innerHTML = GUIDES.map((g, i) => `<button aria-label="Guide ${i + 1}: ${g.t}">0${i + 1}</button>`).join('');
+const tlBtns = $$('button', tlNav);
+const setTl = i => { tlItems.forEach((el, k) => el.classList.toggle('is-on', k <= i)); tlBtns.forEach((b, k) => b.classList.toggle('is-on', k === i)); };
+setTl(0);
+function focusGuide(i) { const el = tlItems[i]; if (el) scrollToEl(el); }
+tlBtns.forEach((b, i) => b.addEventListener('click', () => focusGuide(i)));
+$('[data-addall]').addEventListener('click', () => { const add = GUIDES.filter(g => !kit.includes(g.id)); add.forEach(g => kit.push(g.id)); renderKit(); if (add.length) toast(`<b>✦</b> Saved ${add.length} guide checklist${add.length > 1 ? 's' : ''}`); openDrawer(); });
 
 /* ---------------- Ebook tilt ---------------- */
 const book = $('[data-tilt]');
@@ -213,10 +215,10 @@ function renderKit() {
   $$('button[data-add]:not([data-inkit])').forEach(b => {
     const on = kit.includes(b.dataset.add);
     if (!b.dataset.label) b.dataset.label = b.textContent;
-    b.classList.toggle('gc__add', b.classList.contains('gc__add'));
     b.textContent = on ? '✓ Saved' : b.dataset.label;
-    if (b.classList.contains('gc__add')) b.classList.toggle('is-saved', on);
+    if (b.classList.contains('tl__add')) b.classList.toggle('is-saved', on);
   });
+  const all = $('[data-addall]'); if (all) { const done = GUIDES.every(g => kit.includes(g.id)); all.textContent = done ? '✓ All 5 saved' : 'Save all 5 guides'; all.classList.toggle('is-saved', done); }
   store.set('sp_kit', kit);
 }
 function addKit(id, inDrawer) {
@@ -337,13 +339,17 @@ const fillW = (() => { const t = fillEl.textContent.trim(); fillEl.innerHTML = t
 function setupMotion() {
   if (!anim) { fillW.forEach(w => w.classList.add('on')); return; }
   const mm = G.matchMedia();
+  // Guides timeline: rail fills with scroll, chapters light up as they pass the middle
+  G.to('[data-tlfill]', { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '[data-tl]', start: 'top 55%', end: 'bottom 60%', scrub: .4 } });
+  tlItems.forEach((el, i) => ST.create({ trigger: el, start: 'top 55%', end: 'bottom 55%', onToggle: st => { if (st.isActive) setTl(i); }, onLeaveBack: () => { if (i === 0) setTl(0); } }));
+  tlItems.forEach(el => { const n = $('.tl__n b', el); G.from(n, { yPercent: 60, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 80%' } }); });
   // Headline words
   $$('[data-split]').forEach(el => {
     const ws = splitWords(el);
     G.from(ws, { yPercent: 118, duration: 1.3, ease: 'expo.out', stagger: .04, scrollTrigger: { trigger: el, start: 'top 86%' } });
   });
   // Gentle rise-ins
-  const rise = '.eyebrow, .lede, .pc, .pcs__hint, .toc li, .urgent__card, .check li, .ebook__list li, .capture, .finder, .finder__pop, .bento li, .join, .tabs, .evc, .events__f, .story, .sub, .say__nav, .p3 li, .faq__list details, .footer__g > div, .gc, .lib, .quote__k, .quote cite, .urgent__help, .breath, .seal';
+  const rise = '.eyebrow, .lede, .pc, .pcs__hint, .toc li, .urgent__card, .check li, .ebook__list li, .capture, .finder, .finder__pop, .bento li, .join, .tabs, .evc, .events__f, .story, .sub, .say__nav, .p3 li, .faq__list details, .footer__g > div, .tl__c, .tl__end, .lib, .quote__k, .quote cite, .urgent__help, .breath, .seal';
   $$(rise).forEach(el => {
     if (el.closest('.hero') || el.closest('.drawer') || el.closest('.modal') || el.closest('.notes')) return;
     G.from(el, { y: 36, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' } });
@@ -353,18 +359,13 @@ function setupMotion() {
   // Parallax
   $$('[data-speed]').forEach(img => G.fromTo(img, { yPercent: -(+img.dataset.speed * 100) }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
   // Image reveals
-  $$('.story__img, .partners__img, .gc__img, .contents__frame').forEach(w => G.from(w, { clipPath: 'inset(100% 0 0 0)', duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: w, start: 'top 88%' } }));
+  $$('.story__img, .partners__img, .tl__img, .contents__frame').forEach(w => G.from(w, { clipPath: 'inset(100% 0 0 0)', duration: 1.5, ease: 'expo.out', scrollTrigger: { trigger: w, start: 'top 88%' } }));
   G.from('.book', { y: 80, rotateY: -40, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.ebook', start: 'top 70%' } });
 
   mm.add('(min-width:721px)', () => {
     // Plate expands from a framed print to full-bleed
     G.fromTo('.plate__frame', { clipPath: 'inset(0% 16% 0% 16% round 14px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '.plate', start: 'top 85%', end: 'center 45%', scrub: true } });
     G.fromTo('.plate__frame img', { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.plate', start: 'top bottom', end: 'bottom top', scrub: true } });
-    // Guides: pinned horizontal scroll
-    const dist = () => gtrack.scrollWidth - innerWidth;
-    const tw = G.to(gtrack, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '.guides', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .6, invalidateOnRefresh: true, onUpdate: s => setGProg(s.progress) } });
-    gST = tw.scrollTrigger;
-    return () => { gST = null; };
   });
   mm.add('(max-width:720px)', () => {
     G.fromTo('.plate__frame', { clipPath: 'inset(0% 6% 0% 6% round 10px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '.plate', start: 'top 90%', end: 'center 50%', scrub: true } });
@@ -380,7 +381,7 @@ const NOTES = [
   ['Where are you today?', 'Five photo cards, one per situation. Hover (or tap) and the card opens wide to show 3 gentle next steps, one clear button and "Save to my kit". Visual, calm and one tap to the right help, instead of a confusing menu.', 'Every visitor finds their own path in seconds; more clicks into guides and the kit.'],
   ['Inside SevenPonds', 'The 7 areas of the site shown like a magazine table of contents, with the photo changing on hover. The text fills in as you scroll.', 'Shows how much the site offers, in a calm, premium way.'],
   ['First 48 hours', 'Many visitors come from Google in a crisis. A calm checklist that remembers progress, with a real phone number next to it.', 'Trust and return visits; first "Save to kit" moment.'],
-  ['Planning guides', 'The core product. Pinned side-scroll, like turning pages of a book. Each guide shows its steps and can be saved to the kit.', 'Main engagement point; feeds the kit, which feeds email sign-ups.'],
+  ['Planning guides', 'The core product, told as five numbered chapters on a timeline. The line fills as you scroll, so people always know where they are and how much is left. Each chapter shows its steps, a photo, and a one-tap save; "Save all 5" at the end fills the kit in one go.', 'Main engagement point; feeds the kit, which feeds email sign-ups.'],
   ['Free ebook', 'We ask for the email only after we have helped. Clear list of what is inside, a 3D book and a privacy line.', 'Highest-converting form on the page.'],
   ['Venues & services', 'Search comes first (highest intent), with one-tap popular cities. Categories are big photo tiles in a magazine-style grid, with listing counts to show how much is there.', 'Drives directory traffic, which is listing revenue for SevenPonds.'],
   ['Events', 'The next event is featured large with a live countdown and "seats left", the rest sit beside it as cards with date badges and prices. The online / in-person filter re-picks the featured event.', 'Urgency and clear dates get more sign-ups; promotes partner events.'],

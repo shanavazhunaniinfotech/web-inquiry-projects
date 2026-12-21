@@ -127,26 +127,54 @@ updU();
 const bw = $('[data-breath]'); let inh = true;
 setInterval(() => { inh = !inh; bw.textContent = inh ? 'Breathe in' : 'Breathe out'; }, 4000);
 
-/* ---------------- Guides (stacked cards) ---------------- */
-const stack = $('[data-stack]');
-stack.innerHTML = GUIDES.map((g, i) => `
-  <article class="gs" style="--i:${i}">
-    <a class="gs__img" href="${g.href}"><img src="${g.img}" alt="" loading="lazy"><span class="gs__tag" style="background:${TAG_BG[i]}">${g.tag}</span><span class="gs__n">0${i + 1}</span></a>
-    <div class="gs__c">
-      <p class="gs__meta"><span>Guide ${i + 1} of 5</span><i></i><span>${g.time}</span><i></i><span>Free checklist</span></p>
+/* ---------------- Guides (explorer) ---------------- */
+const gx = $('[data-gx]'), gxList = $('[data-gxlist]'), gxView = $('[data-gxview]');
+gxList.innerHTML = GUIDES.map((g, i) => `<li><button class="gx__t" role="tab" id="gxt-${i}" aria-controls="gxv" aria-selected="false"><span class="gx__num">0${i + 1}</span><span class="gx__tt"><b>${g.t}</b><small>${g.time} · ${g.tag}</small></span><i class="gx__go">→</i><span class="gx__bar"><i></i></span></button></li>`).join('');
+gxView.id = 'gxv';
+const gxTabs = $$('.gx__t', gxList);
+let gxI = -1;
+function setGuide(i, user) {
+  if (i === gxI) return; gxI = i;
+  const g = GUIDES[i];
+  gxTabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
+  gxView.setAttribute('aria-labelledby', 'gxt-' + i);
+  gxView.innerHTML = `
+    <a class="gx__img" href="${g.href}"><img src="${g.img}" alt=""><span class="gx__tag" style="background:${TAG_BG[i]}">${g.tag}</span><span class="gx__cnt">0${i + 1} / 05</span><span class="gx__n">0${i + 1}</span><span class="gx__time">${g.time}</span></a>
+    <div class="gx__c">
       <h3>${g.t}</h3>
       <p>${g.d}</p>
-      <ol class="gs__steps">${g.steps.map((s, k) => `<li><span>0${k + 1}</span>${s}</li>`).join('')}</ol>
-      <div class="gs__ctas"><a class="btn btn--ink" href="${g.href}">Read the guide <span class="arr">→</span></a><button class="btn btn--soft gs__add" data-add="${g.id}">+ Save to my kit</button></div>
-    </div>
-  </article>`).join('');
-function focusGuide(i) {
-  const cards = $$('.gs', stack); if (!cards[i]) return;
-  let y = stack.getBoundingClientRect().top + scrollY;
-  for (let k = 0; k < i; k++) y += cards[k].offsetHeight + 22;
-  y -= innerWidth > 720 ? 100 + i * 16 : 90;
-  lenis ? lenis.scrollTo(y, { duration: 1.5 }) : scrollTo({ top: y, behavior: 'smooth' });
+      <ol class="gx__steps">${g.steps.map((st, k) => `<li><span>Step 0${k + 1}</span>${st}</li>`).join('')}</ol>
+      <div class="gx__ctas"><a class="btn btn--ink" href="${g.href}">Read the guide <span class="arr">→</span></a><button class="btn btn--soft" data-add="${g.id}">+ Save checklist</button><small>Free · printable</small></div>
+    </div>`;
+  renderKitButtons();
+  const tab = gxTabs[i], row = gxList;
+  if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: tab.parentElement.offsetLeft - 8, behavior: 'smooth' });
+  if (G && !reduced) {
+    G.fromTo($('.gx__img img', gxView), { scale: 1.12 }, { scale: 1, duration: 1.4, ease: 'expo.out', clearProps: 'transform' });
+    G.from($$('.gx__n, .gx__c > *, .gx__steps li', gxView), { y: 18, opacity: 0, duration: .8, stagger: .05, ease: 'expo.out', clearProps: 'transform,opacity' });
+  }
 }
+// Autoplay: advances every 7s while the section is on screen; pauses on hover/focus; stops for good once someone picks a guide
+const gxAuto = !reduced && 'IntersectionObserver' in window;
+if (gxAuto) {
+  gx.classList.add('is-auto');
+  new IntersectionObserver(([en]) => gx.classList.toggle('is-live', en.isIntersecting), { threshold: .35 }).observe(gx);
+  gx.addEventListener('animationend', e => { if (e.animationName === 'gxfill') setGuide((gxI + 1) % GUIDES.length); });
+  gx.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') gx.classList.add('is-hold'); });
+  gx.addEventListener('pointerleave', () => gx.classList.remove('is-hold'));
+  gx.addEventListener('focusin', () => gx.classList.add('is-hold'));
+  gx.addEventListener('focusout', e => { if (!gx.contains(e.relatedTarget)) gx.classList.remove('is-hold'); });
+}
+const stopAuto = () => gx.classList.remove('is-auto');
+gxTabs.forEach((t, i) => {
+  t.addEventListener('click', () => { stopAuto(); setGuide(i, true); });
+  t.addEventListener('keydown', e => {
+    const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!k) return;
+    e.preventDefault(); stopAuto(); const n = (gxI + k + 5) % 5; setGuide(n, true); gxTabs[n].focus();
+  });
+});
+$('[data-addall]').addEventListener('click', () => { const add = GUIDES.filter(g => !kit.includes(g.id)); add.forEach(g => kit.push(g.id)); renderKit(); if (add.length) toast(`<b>✦</b> Saved ${add.length} guide checklist${add.length > 1 ? 's' : ''}`); openDrawer(); });
+function focusGuide(i) { stopAuto(); setGuide(i, true); scrollToEl ? scrollToEl($('#guides')) : $('#guides').scrollIntoView({ behavior: 'smooth' }); }
 
 /* ---------------- Ebook tilt ---------------- */
 const book = $('[data-tilt]');
@@ -196,6 +224,7 @@ function renderKitButtons() {
     b.textContent = on ? '✓ Saved to kit' : b.dataset.label;
     b.classList.toggle('is-saved', on);
   });
+  const all = $('[data-addall]'); if (all) { const done = GUIDES.every(g => kit.includes(g.id)); all.textContent = done ? '✓ All 5 saved' : 'Save all 5'; all.classList.toggle('is-saved', done); }
 }
 function renderKit() {
   const n = kit.length;
@@ -317,12 +346,6 @@ function setupMotion() {
     G.fromTo('.stage__img', { scale: .9 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.hero__stage', start: 'top 95%', end: 'top 25%', scrub: true } });
     // Floating cards drift at different depths
     $$('.float').forEach(f => G.to(f, { y: -40 * +f.dataset.depth, ease: 'none', scrollTrigger: { trigger: '.hero__stage', start: 'top bottom', end: 'bottom top', scrub: true } }));
-    // Stacked guide cards: earlier cards scale back as the next one arrives
-    const cards = $$('.gs', stack);
-    cards.forEach((c, i) => {
-      if (i === cards.length - 1) return;
-      G.to(c, { scale: .94 + i * .01, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: `top ${100 + (i + 1) * 16}px`, scrub: true } });
-    });
   });
 }
 
@@ -333,7 +356,7 @@ const NOTES = [
   ['Where are you today?', 'A simple switch with five situations. Pick one and the panel shows a photo, 3 numbered next steps, one clear button and "Save to my kit".', 'Every visitor finds their own path in one tap.'],
   ['Inside SevenPonds', 'The seven "ponds" as a bento grid: photo tiles, a list of the five guides, a search tile and a dark community tile. Each tile links to its part of the site.', 'Shows how much the site offers at a glance, in a modern, tidy way.'],
   ['First 48 hours', 'A soft gradient panel with a breathing circle, a real phone number and a checklist with a progress ring that remembers your ticks. The same progress shows in the hero card.', 'Trust and return visits; first "Save to kit" moment.'],
-  ['Planning guides', 'The five guides as large cards that stack on top of each other as you scroll, like a deck of cards. Each shows its steps, reading time and a save button.', 'Main engagement point; feeds the kit, which feeds email sign-ups.'],
+  ['Planning guides', 'A guide explorer: the five guides listed on the left, a big preview on the right. It moves to the next guide every few seconds while on screen (with a small progress bar), and stops the moment someone picks one. Each preview shows the steps, reading time and a save button, with "Save all 5" below the list.', 'Main engagement point; feeds the kit, which feeds email sign-ups.'],
   ['Free ebook', 'A pastel panel with a 3D book you can tilt, a short list of what is inside and one email field.', 'Highest-converting form on the page.'],
   ['Venues & services', 'A big, app-style search bar comes first, with one-tap popular cities. Below, six clean category cards with photos and listing counts, plus a slim banner for professionals.', 'Drives directory traffic, which is listing revenue.'],
   ['Events', 'A side-scrolling rail of event cards (drag, swipe or use the arrows) with date badges, prices and "seats left". The next event shows a live countdown, and the last card invites hosts to list an event.', 'Urgency gets more sign-ups; also brings in new event partners.'],
@@ -359,7 +382,7 @@ if (params.get('notes') === '1') {
 }
 
 /* ---------------- Init ---------------- */
-setPath(0);
+setPath(0); setGuide(0);
 renderKit();
 setupMotion();
 addEventListener('load', () => { moveInd(); ST && ST.refresh(); });
