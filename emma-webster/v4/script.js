@@ -131,31 +131,44 @@
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   }));
 
-  /* ---------------- concerns gallery ---------------- */
+  /* ---------------- concerns: picker + routine stage ---------------- */
   const CZ = {
-    dull: { img: '../img/glow-face.jpg', lab: 'Dullness & dark spots', title: 'Bring back your glow', lead: 'Vitamin C to fade spots by day, SPF so they don\'t come back.', ids: ['serum', 'spf'] },
-    dry: { img: '../img/c-dry.jpg', lab: 'Dryness & tightness', title: 'Soft, bouncy skin by tomorrow', lead: 'Layer water, then lock it in with rich barrier repair.', ids: ['toner', 'cream'] },
-    age: { img: '../img/c-age.jpg', lab: 'Fine lines', title: 'Smooth, without the sting', lead: 'A gentle retinol alternative at night, with rich repair on top.', ids: ['oil', 'cream'] },
-    breakout: { img: '../img/c-sens.jpg', lab: 'Breakouts & pores', title: 'Clearer skin, calmly', lead: 'Clear pores without stripping or over-drying.', ids: ['cleanser', 'clarify'] },
-    sens: { img: '../img/a6.jpg', lab: 'Redness & sensitivity', title: 'Calm in a week', lead: 'Fragrance-free care that soothes and never stings.', ids: ['cleanser', 'mask'] }
+    dull: { img: '../img/glow-face.jpg', ic: '☀️', lab: 'Dullness & dark spots', title: 'Bring back your glow', lead: 'Vitamin C fades spots by day, SPF stops new ones forming.', stat: ['92%', 'saw brighter skin in 4 weeks'], ids: ['serum', 'spf'], why: ['Fades spots', 'Protects'] },
+    dry: { img: '../img/c-dry.jpg', ic: '💧', lab: 'Dryness & tightness', title: 'Soft, bouncy skin by tomorrow', lead: 'Layer water first, then lock it in with rich barrier repair.', stat: ['72h', 'of hydration, clinically tested'], ids: ['toner', 'cream'], why: ['Hydrates', 'Locks it in'] },
+    age: { img: '../img/c-age.jpg', ic: '🌙', lab: 'Fine lines', title: 'Smooth, without the sting', lead: 'A gentle retinol alternative at night, with rich repair on top.', stat: ['3×', 'smoother-feeling texture'], ids: ['oil', 'cream'], why: ['Smooths lines', 'Repairs'] },
+    breakout: { img: '../img/c-sens.jpg', ic: '🌿', lab: 'Breakouts & pores', title: 'Clearer skin, calmly', lead: 'Clear pores without stripping or over-drying your skin.', stat: ['81%', 'had fewer breakouts in 3 weeks'], ids: ['cleanser', 'clarify'], why: ['Cleans gently', 'Refines pores'] },
+    sens: { img: '../img/a6.jpg', ic: '🌸', lab: 'Redness & sensitivity', title: 'Calm in a week', lead: 'Fragrance-free care that soothes and never stings.', stat: ['0', 'fragrance, alcohol or essential oils'], ids: ['cleanser', 'mask'], why: ['Soothes', 'Calms redness'] }
   };
-  const czG = $('#czG');
-  czG.innerHTML = Object.entries(CZ).map(([k, c], i) => {
-    const was = c.ids.reduce((s, id) => s + P[id].price, 0);
-    return `<div class="czp${i ? '' : ' is-on'}" data-cz="${k}" role="tab" tabindex="0" aria-selected="${!i}">
-      <img src="${c.img}" alt="" loading="lazy"><div class="czp__lab"><span>0${i + 1}</span><b>${c.lab}</b></div>
-      <div class="czp__card"><p class="kicker">For ${c.lab.toLowerCase()}</p><h3>${c.title}</h3><p>${c.lead}</p>
-        <ul class="czp__items">${c.ids.map((id, j) => `<li>${th(id)}<div><small>Step ${j + 1}</small><b>${P[id].name}</b></div><em>${m0(P[id].price)}</em></li>`).join('')}</ul>
-        <div class="czp__tot"><span>Routine price</span><span><s>${m0(was)}</s><b>${money(was * .9)}</b></span></div>
-        <button class="btn btn--accent btn--full" data-czadd="${k}"><span>Add routine · save 10%</span><svg><use href="#i-plus"/></svg></button></div></div>`;
-  }).join('');
-  const setCz = el => { $$('.czp', czG).forEach(p => { const on = p === el; p.classList.toggle('is-on', on); p.setAttribute('aria-selected', on); }); };
-  czG.addEventListener('click', e => {
-    const a = e.target.closest('[data-czadd]'); if (a) return addMany(CZ[a.dataset.czadd].ids);
-    const p = e.target.closest('.czp'); if (p && !p.classList.contains('is-on')) setCz(p);
+  const czT = $('#czT'), czS = $('#czS');
+  const czWas = k => CZ[k].ids.reduce((s, id) => s + P[id].price, 0);
+  czT.innerHTML = Object.entries(CZ).map(([k, c], i) => `<button class="czx__tab${i ? '' : ' is-on'}" data-cz="${k}" role="tab" aria-selected="${!i}" aria-controls="czS">
+      <i class="czx__ic" aria-hidden="true">${c.ic}</i><span><b>${c.lab}</b><small>2-step routine · ${money(czWas(k) * .9)}</small></span><svg class="czx__go"><use href="#i-arrow"/></svg></button>`).join('');
+  const czRender = k => {
+    const c = CZ[k], was = czWas(k);
+    czS.innerHTML = `<figure class="czx__img"><img src="${c.img}" alt="${c.lab} routine result" loading="lazy">
+        <figcaption class="czx__match"><svg><use href="#i-check"/></svg>Matched for ${c.lab.toLowerCase()}</figcaption>
+        <div class="czx__stat"><b>${c.stat[0]}</b><span>${c.stat[1]}</span></div></figure>
+      <div class="czx__panel"><p class="kicker">Your routine</p><h3>${c.title}</h3><p class="czx__lead">${c.lead}</p>
+        <ol class="czx__steps">${c.ids.map((id, j) => `<li class="czx__step"><div class="czx__th">${th(id)}<em>${j + 1}</em></div>
+          <div class="czx__si"><small>${c.why[j]}</small><b>${P[id].name}</b><span><svg><use href="#i-star"/></svg>${P[id].rate} · ${P[id].size}</span></div><strong>${m0(P[id].price)}</strong></li>`).join('')}</ol>
+        <div class="czx__tot"><div><span>Routine price</span><p><s>${m0(was)}</s> <b>${money(was * .9)}</b></p></div><i>You save ${money(was * .1)}</i></div>
+        <button class="btn btn--ink btn--full" data-czadd="${k}"><span>Add both · save 10%</span><svg><use href="#i-plus"/></svg></button>
+        <p class="czx__trust"><span><svg><use href="#i-truck"/></svg>Free shipping over $79</span><span><svg><use href="#i-shield"/></svg>60-day guarantee</span></p></div>`;
+  };
+  const setCz = btn => {
+    if (btn.classList.contains('is-on')) return;
+    $$('.czx__tab', czT).forEach(t => { const on = t === btn; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on); });
+    czS.classList.add('is-out');
+    setTimeout(() => { czRender(btn.dataset.cz); czS.classList.remove('is-out'); }, 260);
+  };
+  czRender('dull');
+  czT.addEventListener('click', e => { const t = e.target.closest('.czx__tab'); if (t) setCz(t); });
+  czT.addEventListener('keydown', e => {
+    if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    const tabs = $$('.czx__tab', czT), i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    e.preventDefault(); const n = tabs[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); setCz(n);
   });
-  czG.addEventListener('keydown', e => { const p = e.target.closest('.czp'); if (p && (e.key === 'Enter' || e.key === ' ') && e.target === p) { e.preventDefault(); setCz(p); } });
-  if (fine) $$('.czp', czG).forEach(p => { let t; p.addEventListener('mouseenter', () => { t = setTimeout(() => setCz(p), 180); }); p.addEventListener('mouseleave', () => clearTimeout(t)); });
+  czS.addEventListener('click', e => { const a = e.target.closest('[data-czadd]'); if (a) addMany(CZ[a.dataset.czadd].ids); });
 
 
   /* ---------------- ritual builder ---------------- */
@@ -407,7 +420,7 @@
     const f = t => { const k = Math.min((t - t0) / dur, 1), v = from + (to - from) * (1 - Math.pow(1 - k, 4)); el.textContent = to >= 10000 ? Math.round(v).toLocaleString('en-AU') : String(Math.round(v)); if (k < 1) requestAnimationFrame(f); };
     requestAnimationFrame(f);
   }
-  $$('.sh, .trust__g>div, .pc, .ba, .ringt, .buy, .rstep, .rit__bar, .qz__panel, .rvh>*, .fd__imgs, .fd__t, .gtee, .faq details, .fin__card, .czp').forEach(el => {
+  $$('.sh, .trust__g>div, .pc, .ba, .ringt, .buy, .rstep, .rit__bar, .qz__panel, .rvh>*, .fd__imgs, .fd__t, .gtee, .faq details, .fin__card, .czx__nav, .czx__stage').forEach(el => {
     el.classList.add('rv'); const i = [...el.parentElement.children].indexOf(el); el.style.transitionDelay = (i % 5) * 70 + 'ms';
   });
   const io = new IntersectionObserver(es => es.forEach(e => {
