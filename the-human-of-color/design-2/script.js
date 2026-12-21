@@ -158,7 +158,44 @@
   function renderSteps() {
     $$("[data-sp]").forEach((el) => { const id = el.dataset.sp, p = P[id]; el.innerHTML = `<img src="${U(p.img, 120, 120)}" alt="${p.name}" data-qv="${id}"><div><b>${p.name}</b><small>${p.size} · ★ ${p.rating} (${p.rev})</small></div><button data-add="${id}" aria-label="Add ${p.name}"><span>${isB2B() ? money2(unitPrice(id)) + "/unit" : money(p.price)}</span><i>+</i></button>`; });
   }
-  $("#steps").addEventListener("click", (e) => { const q = e.target.closest("img[data-qv]"); if (q) openQV(q.dataset.qv); });
+  $("#rp").addEventListener("click", (e) => { const q = e.target.closest("img[data-qv]"); if (q) openQV(q.dataset.qv); });
+
+  /* ============ RITUAL (routine player) ============ */
+  const RIT = [
+    { t: "Cleanse", d: "The Shea Cleansing Bar lifts build-up without stripping, so hair stays soft from the very first step.", time: "2 min", where: "In the shower", tint: "#EFE4D6", p: "cleanse-bar", img: "1590439471364-192aa70c0b53", tips: ["Soak hair and scalp completely", "Glide the bar from roots to mid-lengths", "Massage, then rinse with lukewarm water"] },
+    { t: "Hydrate", d: "Baobab Shine Elixir pours slip and moisture into every strand. Detangling takes minutes, not hours.", time: "3 min", where: "On soaking-wet hair", tint: "#E6DDCC", p: "hair-elixir", img: "1617897903246-719242758050", tips: ["Apply to soaking-wet hair", "Work it through in four sections", "Finger-detangle from the ends up"] },
+    { t: "Define", d: "Hibiscus Curl Cream clumps and seals for soft, frizz-free definition that lasts up to five days.", time: "5 min", where: "Section by section", tint: "#F1DCD2", p: "curl-cream", img: "1599305090598-fe179d501227", tips: ["Rake a nickel-size amount through each section", "Shingle or twist for bigger clumps", "Air-dry or diffuse, then hands off"] }
+  ];
+  let rpI = 0, rpTimer, rpAuto = true, rpVisible = false;
+  function showStep(i, user) {
+    rpI = (i + RIT.length) % RIT.length; const r = RIT[rpI];
+    if (user) rpAuto = false;
+    $$("#rp .rp__tabs button").forEach((b, k) => { b.classList.toggle("is-on", k === rpI); b.classList.toggle("is-done", k < rpI); b.setAttribute("aria-selected", k === rpI); });
+    $("#rp").style.setProperty("--tint", r.tint);
+    const body = $("#rpBody"), media = $("#rpMedia"), img = $("#rpImg");
+    body.classList.add("is-swap"); media.classList.add("is-swap");
+    setTimeout(() => {
+      $("#rpN").textContent = `Step 0${rpI + 1}`; $("#rpT").textContent = r.t; $("#rpD").textContent = r.d;
+      $("#rpTips").innerHTML = r.tips.map((x) => `<li>${x}</li>`).join("");
+      $("#rpProd").dataset.sp = r.p; renderSteps();
+      $("#rpTime").textContent = r.time; $("#rpWhere").textContent = r.where; $("#rpBig").textContent = `0${rpI + 1}`; $("#rpCount").textContent = `Step ${rpI + 1} of ${RIT.length}`;
+      body.classList.remove("is-swap");
+      img.src = U(r.img, 1100, 1200); img.alt = P[r.p].name;
+      const done = () => media.classList.remove("is-swap"); img.complete ? done() : (img.onload = done);
+    }, 320);
+    queueStep();
+  }
+  function queueStep() {
+    clearTimeout(rpTimer); const bar = $("#rp .rp__tabs .is-on b"); $$("#rp .rp__tabs b").forEach((b) => b.classList.remove("run"));
+    if (!rpAuto || !rpVisible || reduced || !bar) return;
+    void bar.offsetWidth; bar.classList.add("run");
+    rpTimer = setTimeout(() => showStep(rpI + 1), 6000);
+  }
+  $$("#rp .rp__tabs button").forEach((b) => b.addEventListener("click", () => showStep(+b.dataset.s, true)));
+  $("#rpPrev").addEventListener("click", () => showStep(rpI - 1, true));
+  $("#rpNext").addEventListener("click", () => showStep(rpI + 1, true));
+  new IntersectionObserver(([en]) => { rpVisible = en.isIntersecting; queueStep(); }, { threshold: .4 }).observe($("#rp"));
+  $("#rpTips").innerHTML = RIT[0].tips.map((x) => `<li>${x}</li>`).join("");
 
   /* ============ CROWNS (routine switcher) ============ */
   const CROWNS = [
@@ -439,7 +476,7 @@
     ["Values + numbers", "A big moving line of what's NOT in the products, then four quick numbers. Ingredient worries get answered before the product section starts.", null, null],
     ["Best sellers (spotlight grid)", "The #1 product gets a big spotlight tile with its rating, short benefit and one-click add, and the rest sit in a clean grid around it. Shoppers see all 8 products at once with no extra scrolling, and the order tells them what's most popular.", ["Real photos with a second image on hover, quick view and wishlist", "Tabs filter by need; the first product in each tab becomes the spotlight", "Ends with a quiz tile for undecided shoppers, plus a trust strip (shipping, promise, pay in 4, clean)"], "Shopify collections sorted by best selling + quantity rules for case packs."],
     ["Shop by hair type", "Pick your texture and the routine changes instantly: photo, problem, three products and a routine price with 10% off. Turns browsing into a ready-made basket.", null, "Collections + hair-type metafields, bundle discount."],
-    ["Wash-day ritual (3-step timeline)", "The routine is laid out as a simple 1-2-3 timeline: arch photo, how long each step takes, and the exact product, each with its own add button. All three steps are visible at once, so the routine is easy to understand at a glance.", ["The kit bar underneath turns three separate buys into one box and shows the $10 saving", "Prices switch to wholesale in Business mode"], "Shopify Bundles for the ritual kit."],
+    ["Wash-day ritual (routine player)", "One large card walks shoppers through the routine like a story: the step tabs fill up and move on by themselves, and the photo, colour, how-to tips and product change with each step. One focused step at a time is easier to follow than a wall of three cards, and every step has its own Add button.", ["The kit bar underneath turns three separate buys into one box and shows the $10 saving", "Prices switch to wholesale in Business mode"], "Shopify Bundles for the ritual kit; step content from a metaobject so the brand can edit it."],
     ["Ingredients (orbit)", "Five hero botanicals circle a large photo. Tap or hover one to see what it does, where it's from, what hair it's best for and which products it's in, with links into quick view. It plays on its own until someone interacts.", ["The 'Always free from' row answers the clean-beauty question straight away", "Claims, origins and 'best for' notes are placeholders until we have the brand's real data"], "Product metafields for ingredients, so this section updates itself."],
     ["Kits & bundle builder", "A bento of the two ready-made kits plus a build-your-own with tiered savings. Bundles are the fastest way to raise average order value.", null, "Shopify Bundles + automatic volume discounts."],
     ["Routine quiz", "Quizzes are one of the strongest converters in beauty. Three questions turn 'I don't know what to buy' into a 3-product basket with 10% off.", ["Answers can feed email segments for personalised follow-ups"], "Native section or Octane AI, synced to Klaviyo / Shopify Email."],
@@ -473,13 +510,11 @@
     if (window.ScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
   }
   // reveals (IntersectionObserver: robust to jump-scrolling)
-  const RV = [".sec__head > *", ".shop__head > *", ".val", ".sw", ".kb", ".build", ".step", ".rkit", ".orbit", ".free", ".shop__trust", ".quiz__box", ".rev__head > *", ".ugc", ".story__grid > *", ".pro__head > *", ".pb", ".faq__grid > div:first-child > *", ".qa", ".foot__top", ".join__c > *"];
+  const RV = [".sec__head > *", ".shop__head > *", ".val", ".sw", ".kb", ".build", ".rp", ".rkit", ".orbit", ".free", ".shop__trust", ".quiz__box", ".rev__head > *", ".ugc", ".story__grid > *", ".pro__head > *", ".pb", ".faq__grid > div:first-child > *", ".qa", ".foot__top", ".join__c > *"];
   if (!reduced) {
     $$(RV.join(",")).forEach((el) => { el.classList.add(el.matches(".kb,.pb,.sw,.quiz__box,.build") ? "rv-sc" : "rv"); el.style.transitionDelay = Math.min([...el.parentElement.children].indexOf(el), 6) * 70 + "ms"; });
     const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting || en.boundingClientRect.top < 0) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
     $$(".rv, .rv-sc").forEach((el) => io.observe(el));
-    const sio = new IntersectionObserver(([en]) => { if (en.isIntersecting) { en.target.classList.add("in"); sio.disconnect(); } }, { threshold: .25 }); sio.observe($("#steps"));
-  } else { $("#steps").classList.add("in");
   }
   if (window.gsap && window.ScrollTrigger && !reduced) {
     gsap.registerPlugin(ScrollTrigger);
