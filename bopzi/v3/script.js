@@ -46,73 +46,79 @@ const byId = id => ALL.find(p => p.id === id);
 const FREE_SHIP = 49;
 
 /* ---------------- announcement ---------------- */
-const msgs = $$('.annc__msgs p'); let mi = 0;
-setInterval(() => { msgs[mi].classList.remove('is-on'); mi = (mi + 1) % msgs.length; msgs[mi].classList.add('is-on'); }, 4000);
+const MSGS = ['Free US shipping on orders over $49', 'Order by 2pm ET and it ships today', 'Easy 30-day returns on every toy', 'Shop Pay, Apple Pay & Google Pay accepted'];
+let mi = 0; const at = $('#anncText');
+const rot = d => { mi = (mi + d + MSGS.length) % MSGS.length; at.classList.add('is-out'); setTimeout(() => { at.textContent = MSGS[mi]; at.classList.remove('is-out'); }, 280); };
+let aT = setInterval(() => rot(1), 4500);
+$$('[data-annc]').forEach(b => b.addEventListener('click', () => { clearInterval(aT); rot(+b.dataset.annc); aT = setInterval(() => rot(1), 4500); }));
 
-const header = $('.header');
-addEventListener('scroll', () => header.classList.toggle('is-stuck', scrollY > 10), { passive: true });
+const hdr = $('.hdr');
+addEventListener('scroll', () => hdr.classList.toggle('is-scrolled', scrollY > 20), { passive: true });
 
 /* ---------------- toast ---------------- */
 let tT;
-function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('is-on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('is-on'), 2200); }
-$$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('is-on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('is-on'), 2300); }
+$$('[data-toast]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); toast(b.dataset.toast); }));
+
+/* ---------------- brand accordion ---------------- */
+const accs = $$('.acc');
+accs.forEach(a => {
+  a.addEventListener('click', e => { if (a.classList.contains('is-open')) return; e.preventDefault(); accs.forEach(x => x.classList.toggle('is-open', x === a)); });
+  a.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover) and (min-width: 900px)').matches) accs.forEach(x => x.classList.toggle('is-open', x === a)); });
+});
 
 /* ---------------- bestsellers grid ---------------- */
 const F = { brand: 'all', age: 0, all: false };
 const favs = new Set(JSON.parse(localStorage.getItem('bopzi-v3-favs') || '[]'));
-const BR = { BOPZI: { t: '#FFEAF4', c: 'var(--pink-d)' }, NeeDoh: { t: '#E2F7F6', c: '#0E8E95' }, 'MAGNA-TILES': { t: '#F3EAFD', c: 'var(--purple)' } };
-const ADD = '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Add to cart';
-const PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
-const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+const TINT = { BOPZI: '#FFE6F1', NeeDoh: '#DDF4F5', 'MAGNA-TILES': '#EFE4FA' };
 const ARRIVE = (() => { const d = new Date(); let n = 0; while (n < 3) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n++; } return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); })();
 const stars = r => '★★★★★'.slice(0, Math.round(r)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(r));
-function cardHTML(p) {
-  const off = p.was ? Math.round((1 - p.price / p.was) * 100) : 0;
-  const B = BR[p.brand];
-  return `<article class="card" style="--t:${B.t};--c:${B.c}">
+const short = n => n.replace(/^(BOPZI|NeeDoh|MAGNA-TILES)\s/, '');
+function cardHTML(p, i) {
+  return `<article class="card" style="--t:${TINT[p.brand]};animation-delay:${(i % 6) * 60}ms">
     <div class="card__media">
-      ${p.badge ? `<span class="badge badge--${p.badge[0]}">${p.badge[1]}</span>` : ''}
-      <button class="fav ${favs.has(p.id) ? 'is-on' : ''}" data-fav="${p.id}" aria-label="Save ${p.name}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+      ${p.badge ? `<span class="mono badge badge--${p.badge[0]}">${p.badge[1]}</span>` : ''}
+      <button class="fav ${favs.has(p.id) ? 'is-on' : ''}" data-fav="${p.id}" aria-label="Save ${p.name}"><svg><use href="#i-heart"/></svg></button>
       <img src="${img(p.id)}" alt="${p.name}" loading="lazy">
+      <button class="card__add" data-add="${p.id}" aria-label="Add ${p.name} to bag"><svg><use href="#i-plus"/></svg><span>Add to bag</span></button>
     </div>
     <div class="card__info">
-      <p class="card__brand">${p.brand}</p>
-      <h3 class="card__name">${p.name}</h3>
+      <div class="card__row"><h3>${short(p.name)}</h3><b class="mono">${fmt(p.price)}</b></div>
+      <p class="card__sub">${p.brand}${p.was ? ` · <s>${fmt(p.was)}</s>` : ''}</p>
       ${p.rating ? `<p class="card__rate"><span class="stars">${stars(p.rating)}</span> ${p.rating} (${p.reviews.toLocaleString()})</p>` : '<p class="card__rate">✨ New arrival</p>'}
-      <p class="card__price"><b>${fmt(p.price)}</b>${p.was ? ` <s>${fmt(p.was)}</s> <em>-${off}%</em>` : ''}</p>
-      <p class="card__ship"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>Arrives ${ARRIVE}</p>
-      <button class="card__add" data-add="${p.id}">${ADD}</button>
+      <p class="mono card__ship"><svg><use href="#i-truck"/></svg>Arrives ${ARRIVE}</p>
     </div>
   </article>`;
 }
 function renderGrid() {
   let list = P.filter(p => (F.brand === 'all' || p.brand === F.brand) && (!F.age || p.ages.includes(F.age)));
-  if (F.brand === 'all' && !F.age && !F.all) {
-    // mixed bestsellers: interleave brands
-    const by = b => P.filter(p => p.brand === b);
+  if (F.brand === 'all' && !F.age) {
+    const by = b => list.filter(p => p.brand === b);
     const [a, b, c] = [by('BOPZI'), by('NeeDoh'), by('MAGNA-TILES')];
     list = []; for (let i = 0; i < 9; i++) [a[i], b[i], c[i]].forEach(x => x && list.push(x));
   }
-  const shown = F.all ? list : list.slice(0, 8);
+  const shown = F.all ? list : list.slice(0, 6);
   $('#grid').innerHTML = shown.map(cardHTML).join('');
-  $('#moreBtn').hidden = F.all || list.length <= 8;
-  const total = F.brand === 'all' && !F.age ? P.length : list.length;
-  $('#bestCount').textContent = `Showing ${shown.length} of ${total} toys`;
-  if (F.brand === 'all' && !F.age && !F.all) $('#moreBtn').hidden = false;
+  $('#moreBtn').hidden = F.all || list.length <= 6;
+  $('#bestCount').textContent = `Showing ${shown.length} of ${list.length} toys`;
   const chip = $('#ageChip');
   chip.hidden = !F.age;
-  if (F.age) chip.innerHTML = `Showing toys for ${({ 3: 'ages 3–4', 5: 'ages 5–7', 8: 'ages 8–12', 13: 'teens & up' })[F.age]} <button aria-label="Clear age filter">✕</button>`;
+  if (F.age) chip.innerHTML = `Showing toys for ${({ 3: 'ages 3–4', 5: 'ages 5–7', 8: 'ages 8–12', 13: '13 & up' })[F.age]} <button aria-label="Clear age filter">✕</button>`;
 }
+const ink = $('.tabs__ink');
+function moveInk() { const on = $('.tabs .is-active'); if (on) { ink.style.left = on.offsetLeft + 'px'; ink.style.width = on.offsetWidth + 'px'; } }
 function setBrand(b) {
   F.brand = b; F.all = false;
-  $$('.seg button').forEach(t => t.classList.toggle('is-on', t.dataset.tab === b));
-  renderGrid();
+  $$('.tabs button').forEach(t => t.classList.toggle('is-active', t.dataset.tab === b));
+  moveInk(); renderGrid();
 }
-$$('.seg button').forEach(t => t.addEventListener('click', () => setBrand(t.dataset.tab)));
-$$('[data-brand]').forEach(a => a.addEventListener('click', () => { F.age = 0; setBrand(a.dataset.brand); }));
+addEventListener('resize', moveInk);
+$$('.tabs button').forEach(t => t.addEventListener('click', () => setBrand(t.dataset.tab)));
+$$('a[data-brand], button[data-brand]').forEach(a => a.addEventListener('click', () => { F.age = 0; setBrand(a.dataset.brand); if (a.tagName === 'BUTTON') $('#shop').scrollIntoView({ behavior: 'smooth' }); }));
 $$('[data-age]').forEach(a => a.addEventListener('click', () => {
+  if ($('#waysTrack').dataset.moved === '1') return;
   F.age = +a.dataset.age; setBrand('all');
-  $('#bestsellers').scrollIntoView({ behavior: 'smooth' });
+  $('#shop').scrollIntoView({ behavior: 'smooth' });
 }));
 $('#ageChip').addEventListener('click', e => { if (e.target.closest('button')) { F.age = 0; renderGrid(); } });
 $('#moreBtn').addEventListener('click', () => { F.all = true; renderGrid(); });
@@ -124,6 +130,86 @@ $('#grid').addEventListener('click', e => {
   localStorage.setItem('bopzi-v3-favs', JSON.stringify([...favs])); $('#favDot').hidden = !favs.size;
   toast(favs.has(id) ? '♥ Saved to your wishlist' : 'Removed from wishlist');
 });
+$$('[data-count]').forEach(e => { e.textContent = P.filter(p => p.ages.includes(+e.dataset.count)).length + ' toys'; });
+
+/* ---------------- age carousel ---------------- */
+const track = $('#waysTrack'), bar = $('#waysBar');
+const upd = () => { const m = track.scrollWidth - track.clientWidth; bar.style.width = (m > 0 ? 18 + 82 * track.scrollLeft / m : 100) + '%'; };
+track.addEventListener('scroll', upd, { passive: true }); upd();
+$$('[data-ways]').forEach(b => b.addEventListener('click', () => track.scrollBy({ left: +b.dataset.ways * 360, behavior: 'smooth' })));
+let down = false, sx = 0, sl = 0;
+track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; sx = e.clientX; sl = track.scrollLeft; track.dataset.moved = '0'; });
+addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 6) { track.dataset.moved = '1'; track.classList.add('is-drag'); } track.scrollLeft = sl - dx; });
+addEventListener('pointerup', () => { if (!down) return; down = false; track.classList.remove('is-drag'); setTimeout(() => { track.dataset.moved = '0'; }, 30); });
+
+/* ---------------- countdown ---------------- */
+(() => {
+  const end = new Date(new Date().getFullYear(), 11, 31, 23, 59, 59);
+  if (end < new Date()) end.setFullYear(end.getFullYear() + 1);
+  const pad = n => String(n).padStart(2, '0');
+  const tick = () => {
+    let s = Math.max(0, Math.floor((end - new Date()) / 1000));
+    const v = { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
+    for (const k in v) $(`[data-cd="${k}"]`).textContent = pad(v[k]);
+  };
+  tick(); setInterval(tick, 1000);
+})();
+
+/* ---------------- forms ---------------- */
+$$('[data-form]').forEach(f => f.addEventListener('submit', e => {
+  e.preventDefault();
+  const em = $('input', f);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())) { em.focus(); toast('Please enter a valid email address'); return; }
+  f.hidden = true; f.nextElementSibling.hidden = false;
+}));
+
+/* ---------------- bundle builder ---------------- */
+const SQ = P.filter(p => p.brand === 'BOPZI').slice(0, 6);
+let picks = [];
+$('#picks').innerHTML = SQ.map(p => `<button class="pick" data-pick="${p.id}"><span class="pick__img"><img src="${img(p.id)}" alt="" loading="lazy"></span><b>${short(p.name).replace('Jumbo ', '').replace(' Squishy', '')}</b><small class="mono">${fmt(p.price)}</small><i><svg><use href="#i-plus"/></svg></i></button>`).join('');
+function renderBundle() {
+  $$('.pick').forEach(b => b.classList.toggle('is-on', picks.includes(b.dataset.pick)));
+  $$('#slots span').forEach((s, i) => { const id = picks[i]; s.innerHTML = id ? `<img src="${img(id)}" alt="">` : i + 1; s.classList.toggle('is-full', !!id); });
+  const raw = picks.reduce((s, id) => s + byId(id).price, 0), full = picks.length === 3;
+  $('#bTotal').innerHTML = full ? `${fmt(raw * .85)} <s>${fmt(raw)}</s>` : fmt(raw);
+  $('#bNote').textContent = full ? '15% off unlocked 🎉' : `Pick ${3 - picks.length} more to unlock 15% off`;
+  $('#bundleAdd').disabled = !full;
+  $$('.steps li').forEach((l, i) => l.classList.toggle('is-on', i === (full ? 1 : 0)));
+}
+$('#picks').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  const id = b.dataset.pick;
+  if (picks.includes(id)) picks = picks.filter(x => x !== id);
+  else if (picks.length < 3) picks.push(id);
+  else toast('Your squad is full. Tap one to swap it out.');
+  renderBundle();
+});
+$('#bundleAdd').addEventListener('click', () => {
+  picks.forEach(id => { const l = cart.find(x => x.id === id); l ? l.q++ : cart.push({ id, q: 1 }); });
+  picks = []; renderBundle(); save(); renderCart(); openCart(); toast('🎉 Squish squad added, 15% off applied');
+});
+
+/* ---------------- reviews ---------------- */
+const REV = [
+  { t: 'My son took the Jumbo Cheese squishy to school and now the whole class wants one.', n: 'Danielle R.', id: 'bopzi-cheese', p: 'Jumbo Cheese Squishy' },
+  { t: 'My twins built a whole ocean on the coffee table. Strong magnets, and it arrived in two days.', n: 'Marcus T.', id: 'mt-coral-reef', p: 'Coral Reef 25-Piece Set' },
+  { t: 'The Nice Cube is her go-to when she\'s overwhelmed. Checkout with Apple Pay took 20 seconds.', n: 'Priya S.', id: 'needoh-nice-cube', p: 'NeeDoh Nice Cube' },
+  { t: 'Bought four for my nieces. The strawberry one is ridiculously soft. Best stocking stuffers.', n: 'Kayla L.', id: 'bopzi-strawberry', p: 'Jumbo Strawberry Squishy' }
+];
+let ri = 0;
+function showRev(d) {
+  ri = (ri + d + REV.length) % REV.length; const r = REV[ri];
+  const c = $('#revCard'), im = $('#revImg');
+  c.classList.add('is-swap'); im.classList.add('is-swap');
+  setTimeout(() => {
+    $('#revText').textContent = r.t; $('#revName').textContent = r.n;
+    const pb = $('#revProd'); pb.dataset.add = r.id; pb.textContent = `Reviewed: ${r.p} · Add +`;
+    im.src = img(r.id); $('#revNum').textContent = `${ri + 1} / ${REV.length}`;
+    c.classList.remove('is-swap'); im.classList.remove('is-swap');
+  }, 320);
+}
+$$('[data-rev]').forEach(b => b.addEventListener('click', () => showRev(+b.dataset.rev)));
+setInterval(() => { if (!document.hidden) showRev(1); }, 7000);
 
 /* ---------------- cart ---------------- */
 let cart = JSON.parse(localStorage.getItem('bopzi-v3-cart') || '[]').filter(l => byId(l.id));
@@ -133,33 +219,33 @@ function add(id, btn) {
   const l = cart.find(x => x.id === id);
   l ? l.q++ : cart.push({ id, q: 1 });
   save(); renderCart();
-  const cb = $('.bagbtn'); cb.classList.remove('bump'); void cb.offsetWidth; cb.classList.add('bump');
-  if (btn && btn.classList.contains('card__add')) {
-    btn.innerHTML = CHECK + 'Added'; btn.classList.add('is-done');
-    setTimeout(() => { btn.innerHTML = ADD; btn.classList.remove('is-done'); }, 1400);
-  }
+  const cc = $('#cartCount'); cc.classList.remove('bump'); void cc.offsetWidth; cc.classList.add('bump');
+  if (btn && btn.classList.contains('card__add')) { btn.classList.add('is-done'); setTimeout(() => btn.classList.remove('is-done'), 1400); }
   openCart();
 }
 function renderCart() {
-  const n = cart.reduce((s, l) => s + l.q, 0), s = sub();
-  $('#cartCount').textContent = n; $('#cartTot').textContent = fmt(s); $('#cartN').textContent = `(${n})`;
+  const n = cart.reduce((s, l) => s + l.q, 0);
+  const sqUnits = cart.filter(l => byId(l.id).brand === 'BOPZI').flatMap(l => Array(l.q).fill(byId(l.id).price)).sort((a, b) => a - b);
+  const sets = Math.floor(sqUnits.length / 3), disc = sqUnits.slice(0, sets * 3).reduce((a, b) => a + b, 0) * .15;
+  const s = sub() - disc;
+  const dEl = $('#cartDisc'); dEl.hidden = !disc; $('b', dEl).textContent = '−' + fmt(disc);
+  $('#cartCount').textContent = n; $('#cartN').textContent = `(${n})`;
   $('#mbarCount').hidden = !n;
   $('#cartItems').innerHTML = cart.map(l => { const p = byId(l.id); return `
     <div class="ci">
       <img src="${img(p.id)}" alt="">
-      <div><b>${p.name}</b><p class="ci__price">${fmt(p.price * l.q)}</p>
+      <div><b>${p.name}</b><p class="mono ci__price">${fmt(p.price * l.q)}</p>
         <div class="qty"><button data-q="-1" data-id="${p.id}" aria-label="Less">−</button><span>${l.q}</span><button data-q="1" data-id="${p.id}" aria-label="More">+</button></div></div>
-      <button class="ci__rm" data-rm="${p.id}" aria-label="Remove ${p.name}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="ci__rm" data-rm="${p.id}" aria-label="Remove ${p.name}"><svg><use href="#i-x"/></svg></button>
     </div>`; }).join('');
   $('#cartEmpty').hidden = !!cart.length;
   $('#cartSub').textContent = fmt(s);
   $('#shipMsg').innerHTML = s >= FREE_SHIP ? '🎉 You unlocked <b>free shipping</b>!' : `You're <b>${fmt(FREE_SHIP - s)}</b> away from free shipping`;
   $('#shipBar').style.width = Math.min(100, s / FREE_SHIP * 100) + '%';
-  // upsells: items not already in cart, cheapest add-ons first so they help reach free shipping
   const inCart = new Set(cart.map(l => l.id));
   const ups = ['mt-cars', 'bopzi-glitter-coin', 'needoh-nice-ice-baby', 'mt-cubes', 'mt-bin', 'bopzi-gold-coin'].map(byId).filter(p => !inCart.has(p.id)).slice(0, 3);
-  $('#upsRow').innerHTML = ups.map(p => `<div class="up"><img src="${img(p.id)}" alt=""><b>${p.name}</b><span>${fmt(p.price)}</span><button data-add="${p.id}">Add</button></div>`).join('');
-  $('#checkout').disabled = !cart.length; $('#checkout').style.opacity = cart.length ? 1 : .45;
+  $('#upsRow').innerHTML = ups.map(p => `<div class="up"><img src="${img(p.id)}" alt=""><b>${p.name}</b><span class="mono">${fmt(p.price)}</span><button data-add="${p.id}">+ Add</button></div>`).join('');
+  $('#checkout').disabled = !cart.length;
 }
 $('#cartItems').addEventListener('click', e => {
   const q = e.target.closest('[data-q]'), r = e.target.closest('[data-rm]');
@@ -167,7 +253,7 @@ $('#cartItems').addEventListener('click', e => {
   if (r) cart = cart.filter(x => x.id !== r.dataset.rm);
   if (q || r) { save(); renderCart(); }
 });
-document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) add(b.dataset.add, b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) { e.preventDefault(); add(b.dataset.add, b); } });
 const cartEl = $('#cart'), scrim = $('#scrim');
 function openCart() { cartEl.classList.add('is-open'); scrim.classList.add('is-on'); cartEl.setAttribute('aria-hidden', 'false'); }
 function closeCart() { cartEl.classList.remove('is-open'); scrim.classList.remove('is-on'); cartEl.setAttribute('aria-hidden', 'true'); }
@@ -204,42 +290,12 @@ addEventListener('keydown', e => {
   if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
 });
 
-/* ---------------- hero slider (keeps running on hover) ---------------- */
-(() => {
-  const slides = $$('.sl'), dots = $$('.hero__tabs button'), DUR = 7000;
-  if (!slides.length) return;
-  let cur = 0, t;
-  document.documentElement.style.setProperty('--dur', DUR / 1000 + 's');
-  function go(n) {
-    slides[cur].classList.remove('is-on'); dots[cur].classList.remove('is-on'); dots[cur].setAttribute('aria-selected', 'false');
-    cur = (n + slides.length) % slides.length;
-    slides[cur].classList.add('is-on');
-    const d = dots[cur]; void d.offsetWidth; d.classList.add('is-on'); d.setAttribute('aria-selected', 'true');
-    $$('img[loading="lazy"]', slides[(cur + 1) % slides.length]).forEach(i => i.loading = 'eager');
-    clearTimeout(t); t = setTimeout(() => go(cur + 1), DUR);
-  }
-  dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
-  $$('[data-sl]').forEach(b => b.addEventListener('click', () => go(cur + +b.dataset.sl)));
-  let x0 = null; const box = $('.hero');
-  box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-  box.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) go(cur + (dx < 0 ? 1 : -1)); x0 = null; });
-  t = setTimeout(() => go(1), DUR);
-})();
-
-/* ---------------- newsletter ---------------- */
-$$('[data-chip]').forEach(c => c.addEventListener('click', () => { c.classList.toggle('is-on'); c.setAttribute('aria-pressed', c.classList.contains('is-on')); }));
-$('#clubForm').addEventListener('submit', e => {
-  e.preventDefault();
-  const em = $('#clubEmail');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())) { $('#clubErr').hidden = false; em.focus(); return; }
-  $('#clubErr').hidden = true; e.target.hidden = true; $('#clubOk').hidden = false;
-});
-
 /* ---------------- reveal on scroll ---------------- */
-$$('.head, .brands__grid, .grid, .squad, .ages__grid, .rsum, .rcards, .news__card, .footer__top').forEach(el => el.classList.add('rvl'));
+$$('.sec-head, .accordion, .shop__grid, .ways__track, .drop__grid, .bundle__card, .story__big, .story__grid, .stats, .reviews__grid, .news__card, .ftr__top').forEach(el => el.classList.add('reveal'));
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { threshold: .08 });
-$$('.rvl').forEach(el => io.observe(el));
+$$('.reveal').forEach(el => io.observe(el));
 
-$$('[data-count]').forEach(e => { e.textContent = P.filter(p => p.ages.includes(+e.dataset.count)).length + ' toys'; });
-renderGrid(); renderCart(); $('#favDot').hidden = !favs.size;
+renderGrid(); renderCart(); renderBundle(); $('#favDot').hidden = !favs.size;
+requestAnimationFrame(moveInk);
+document.fonts && document.fonts.ready.then(moveInk);
 })();
