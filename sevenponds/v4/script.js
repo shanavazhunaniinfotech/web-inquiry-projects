@@ -78,24 +78,27 @@ const PAIRS = { 'when-dies': ['contacts', 'funeral'], 'funeral': ['obituary', 'c
 /* ---------------- Router (Where are you today?) ---------------- */
 const pathsEl = $('[data-paths]');
 pathsEl.innerHTML = PATHS.map((p, i) => `
-  <li class="path${i === 0 ? ' is-open' : ''}">
-    <button class="path__h" aria-expanded="${i === 0}" data-img="${p.img}">
-      <span class="mono">0${i + 1}</span><b>${p.t}</b><span class="path__s">${p.s}</span><i aria-hidden="true">→</i>
-    </button>
-    <div class="path__b"><div><div class="path__in">
-      <span></span>
-      ${p.steps.map((s, k) => `<div class="step"><span class="mono">Step 0${k + 1}</span><p><b>${s[0]}</b>${s[1]}</p></div>`).join('')}
-      <div class="path__go"><a class="btn btn--ink btn--sm" href="${p.href}" data-guide="${p.guide ?? ''}">${p.cta} <span class="arr">→</span></a><button class="btn btn--line btn--sm" data-add="${p.add}">+ Save to my kit</button></div>
-    </div></div></div>
+  <li class="pc${i === 0 ? ' is-open' : ''}">
+    <img class="pc__img" src="${p.img}" alt="" loading="lazy">
+    <button class="pc__h" aria-expanded="${i === 0}" aria-controls="pc-${i}"><span class="mono">0${i + 1}</span><b>${p.t}</b></button>
+    <div class="pc__c" id="pc-${i}">
+      <p class="pc__s mono">0${i + 1} · ${p.s}</p>
+      <h3 class="pc__t">${p.t}</h3>
+      <ol class="pc__steps">${p.steps.map((s, k) => `<li><span class="mono">Step 0${k + 1}</span><b>${s[0]}</b><p>${s[1]}</p></li>`).join('')}</ol>
+      <div class="pc__go"><a class="btn btn--light btn--sm" href="${p.href}" data-guide="${p.guide ?? ''}">${p.cta} <span class="arr">→</span></a><button class="btn btn--glass btn--sm" data-add="${p.add}">+ Save to my kit</button></div>
+    </div>
   </li>`).join('');
-$$('.path').forEach(li => {
-  const h = $('.path__h', li);
-  h.addEventListener('click', () => {
-    const open = !li.classList.contains('is-open');
-    $$('.path').forEach(x => { x.classList.remove('is-open'); $('.path__h', x).setAttribute('aria-expanded', 'false'); });
-    if (open) { li.classList.add('is-open'); h.setAttribute('aria-expanded', 'true'); }
-    setTimeout(() => ST && ST.refresh(), 850);
-  });
+const pcs = $$('.pc');
+function openPc(li) {
+  if (li.classList.contains('is-open')) return;
+  pcs.forEach(x => { const on = x === li; x.classList.toggle('is-open', on); $('.pc__h', x).setAttribute('aria-expanded', on); });
+  clearTimeout(openPc.t); openPc.t = setTimeout(() => ST && ST.refresh(), 950);
+}
+const fine = matchMedia('(hover:hover) and (pointer:fine) and (min-width:861px)');
+pcs.forEach(li => {
+  $('.pc__h', li).addEventListener('click', () => openPc(li));
+  li.addEventListener('mouseenter', () => { if (fine.matches) { clearTimeout(li._t); li._t = setTimeout(() => openPc(li), 120); } });
+  li.addEventListener('mouseleave', () => clearTimeout(li._t));
 });
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-guide]');
@@ -162,14 +165,26 @@ if (book && !isTouch) {
 }
 
 /* ---------------- Services / events ---------------- */
-$$('.index a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast(`Showing <b>${$('b', a).textContent}</b> near you`); }));
 $('.finder').addEventListener('submit', () => { const w = $('#f-what').value, where = $('#f-where').value.trim().replace(/[<>]/g, ''); toast(`Searching <b>${w}</b>${where ? ' near ' + where : ''}…`); });
+$$('.finder__pop button').forEach(b => b.addEventListener('click', () => { $('#f-where').value = b.dataset.city; $('.finder').requestSubmit(); }));
+$$('.bento a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast(`Showing <b>${$('b', a).textContent}</b> near you`); }));
+const evs = $$('.evc');
+function markFeat() { const vis = evs.filter(li => !li.classList.contains('is-out')); evs.forEach(li => li.classList.toggle('is-feat', li === vis[0])); $('.evgrid').classList.toggle('is-few', vis.length < 4); tickCd(); }
+function tickCd() {
+  const f = $('.evc.is-feat'); if (!f) return;
+  const ms = Math.max(0, new Date(f.dataset.date) - Date.now());
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, sec = Math.floor(ms / 1e3) % 60;
+  $('[data-cd]', f).innerHTML = [['Days', d], ['Hrs', h], ['Min', m], ['Sec', sec]].map(([k, v]) => `<span><b>${String(v).padStart(2, '0')}</b>${k}</span>`).join('');
+}
+markFeat(); setInterval(tickCd, 1000);
 $$('.tabs button').forEach(b => b.addEventListener('click', () => {
   $$('.tabs button').forEach(x => x.classList.toggle('is-on', x === b));
-  $$('.evlist li').forEach(li => li.classList.toggle('is-out', b.dataset.ev !== 'all' && li.dataset.type !== b.dataset.ev));
+  evs.forEach(li => li.classList.toggle('is-out', b.dataset.ev !== 'all' && li.dataset.type !== b.dataset.ev));
+  markFeat();
+  if (window.gsap) gsap.fromTo(evs.filter(li => !li.classList.contains('is-out')), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .7, stagger: .06, ease: 'power3.out' });
   ST && ST.refresh();
 }));
-$$('.evlist a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast(`Reserved a spot: <b>${$('.ev__t b', a).textContent}</b>`); }));
+evs.forEach(li => $('a', li).addEventListener('click', e => { e.preventDefault(); toast(`Reserved a spot: <b>${$('.evc__t', li).textContent}</b>`); }));
 
 /* ---------------- Stories ---------------- */
 const says = $$('.say__i'), sayN = $('[data-say-n]'); let sI = 0, sT;
@@ -328,7 +343,7 @@ function setupMotion() {
     G.from(ws, { yPercent: 118, duration: 1.3, ease: 'expo.out', stagger: .04, scrollTrigger: { trigger: el, start: 'top 86%' } });
   });
   // Gentle rise-ins
-  const rise = '.eyebrow, .lede, .path, .toc li, .urgent__card, .check li, .ebook__list li, .capture, .finder, .index li, .join, .tabs, .evlist li, .events__f, .story, .sub, .say__nav, .p3 li, .faq__list details, .footer__g > div, .gc, .lib, .quote__k, .quote cite, .urgent__help, .breath, .seal';
+  const rise = '.eyebrow, .lede, .pc, .pcs__hint, .toc li, .urgent__card, .check li, .ebook__list li, .capture, .finder, .finder__pop, .bento li, .join, .tabs, .evc, .events__f, .story, .sub, .say__nav, .p3 li, .faq__list details, .footer__g > div, .gc, .lib, .quote__k, .quote cite, .urgent__help, .breath, .seal';
   $$(rise).forEach(el => {
     if (el.closest('.hero') || el.closest('.drawer') || el.closest('.modal') || el.closest('.notes')) return;
     G.from(el, { y: 36, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' } });
@@ -362,13 +377,13 @@ function setupMotion() {
 const NOTES = [
   ['Announcement bar', 'The free ebook is the best lead magnet on the site, so it sits at the very top of every page. One click opens a short email form.', 'Captures emails from people who never scroll.'],
   ['Hero', 'Their own brand line, "The end of life can be beautiful.", set very large like a magazine cover, with small photo shapes inside the words. The most urgent action ("Someone just died: start here") is the first button.', 'Strong first impression, and the most stressed visitors get help in one click.'],
-  ['Where are you today?', 'Five plain-language choices. Each opens 3 gentle next steps, one clear button and "Save to my kit". This replaces a confusing menu with a guided path.', 'Every visitor gets a personal path; more clicks into guides.'],
+  ['Where are you today?', 'Five photo cards, one per situation. Hover (or tap) and the card opens wide to show 3 gentle next steps, one clear button and "Save to my kit". Visual, calm and one tap to the right help, instead of a confusing menu.', 'Every visitor finds their own path in seconds; more clicks into guides and the kit.'],
   ['Inside SevenPonds', 'The 7 areas of the site shown like a magazine table of contents, with the photo changing on hover. The text fills in as you scroll.', 'Shows how much the site offers, in a calm, premium way.'],
   ['First 48 hours', 'Many visitors come from Google in a crisis. A calm checklist that remembers progress, with a real phone number next to it.', 'Trust and return visits; first "Save to kit" moment.'],
   ['Planning guides', 'The core product. Pinned side-scroll, like turning pages of a book. Each guide shows its steps and can be saved to the kit.', 'Main engagement point; feeds the kit, which feeds email sign-ups.'],
   ['Free ebook', 'We ask for the email only after we have helped. Clear list of what is inside, a 3D book and a privacy line.', 'Highest-converting form on the page.'],
-  ['Venues & services', 'Directory search comes first (highest intent). Each category shows a photo that follows the cursor.', 'Drives directory traffic, which is listing revenue.'],
-  ['Events', 'A clean, date-led list like a printed programme, with an online / in-person filter.', 'Community and repeat visits; promotes partner events.'],
+  ['Venues & services', 'Search comes first (highest intent), with one-tap popular cities. Categories are big photo tiles in a magazine-style grid, with listing counts to show how much is there.', 'Drives directory traffic, which is listing revenue for SevenPonds.'],
+  ['Events', 'The next event is featured large with a live countdown and "seats left", the rest sit beside it as cards with date badges and prices. The online / in-person filter re-picks the featured event.', 'Urgency and clear dates get more sign-ups; promotes partner events.'],
   ['The Journal', 'Their magazine as a real editorial spread with a masthead, plus an inline subscribe line.', 'Second email capture; keeps SEO visitors reading.'],
   ['Healing Library quote', 'A full-width pastel dawn photo and one quote: a quiet pause before the final asks.', 'Emotional pacing keeps people scrolling.'],
   ['Reader stories', 'Social proof just before the business asks.', 'Trust before conversion.'],
