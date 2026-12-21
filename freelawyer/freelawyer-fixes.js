@@ -578,7 +578,16 @@
     var raw = href === '' || href === '#';
     if (a.closest('header .dd, header .fx-dd') && /legal-help\//.test(href || '') && /[?&](topic|task)=/.test(href)) {
       var nm = (($('b', a) || a).textContent || '').trim();
-      var closeMenus = function () { $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); var m0 = $('#menu'); if (m0) { m0.classList.remove('open'); $$('li', m0).forEach(function (li) { li.classList.add('fx-dd-hide'); li.addEventListener('mouseleave', function () { li.classList.remove('fx-dd-hide'); }, { once: true }); }); } };
+      var closeMenus = function () { $$('li.fx-open').forEach(function (x) { x.classList.remove('fx-open'); }); var m0 = $('#menu'); if (m0) { m0.classList.remove('open'); $$('li', m0).forEach(function (li) {
+        var dd = $('.dd,.fx-dd', li); if (!dd) return;
+        var r1 = li.getBoundingClientRect(), r2 = dd.getBoundingClientRect(); /* measure before it is hidden */
+        var box = { l: Math.min(r1.left, r2.left) - 6, t: Math.min(r1.top, r2.top) - 6, r: Math.max(r1.right, r2.right) + 6, b: Math.max(r1.bottom, r2.bottom) + 6 };
+        li.classList.add('fx-dd-hide');
+        var back = function () { li.classList.remove('fx-dd-hide'); document.removeEventListener('mousemove', mv); li.removeEventListener('focusin', back); var tp = $('a', li); if (tp) tp.removeEventListener('click', back, true); };
+        var mv = function (ev) { if (ev.clientX < box.l || ev.clientX > box.r || ev.clientY < box.t || ev.clientY > box.b) back(); };
+        document.addEventListener('mousemove', mv); li.addEventListener('focusin', back);
+        var tp = $('a', li); if (tp) tp.addEventListener('click', back, { once: true, capture: true });
+      }); } };
       if (window.FXHero && window.FXHero.tag) { e.preventDefault(); closeMenus(); window.FXHero.tag(nm); return true; }
       if ($('#q') && $('#ask')) { e.preventDefault(); closeMenus(); tagBox(nm); return true; }
       try { sessionStorage.setItem('fl-focus', '1'); } catch (er) { }
