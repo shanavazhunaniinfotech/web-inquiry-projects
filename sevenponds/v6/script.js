@@ -165,12 +165,16 @@ document.addEventListener('click', e => {
 });
 
 /* ---------------- Seven ponds panels ---------------- */
-const pp = $$('.pp__i');
-const setPond = el => pp.forEach(x => x.classList.toggle('is-on', x === el));
-pp.forEach(el => {
-  if (!isTouch) el.addEventListener('mouseenter', () => setPond(el));
-  el.addEventListener('focus', () => setPond(el));
-  el.addEventListener('click', e => { if (!el.classList.contains('is-on')) { e.preventDefault(); e.stopPropagation(); setPond(el); } }, true);
+// Bento cards: soft 3D tilt, glare and image parallax that follow the cursor (desktop only)
+if (!isTouch && !reduced) $$('.bc').forEach(card => {
+  const img = $('.bc__img', card);
+  card.addEventListener('pointermove', e => {
+    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    card.style.transform = `rotateX(${(.5 - y) * 7}deg) rotateY(${(x - .5) * 9}deg)`;
+    card.style.setProperty('--gx', x * 100 + '%'); card.style.setProperty('--gy', y * 100 + '%');
+    img.style.transform = `translate(${(.5 - x) * 14}px,${(.5 - y) * 14}px)`;
+  });
+  card.addEventListener('pointerleave', () => { card.style.transform = ''; img.style.transform = ''; });
 });
 
 /* ---------------- Urgent checklist ---------------- */
@@ -244,18 +248,7 @@ if (book && !isTouch) {
 /* ---------------- Services ---------------- */
 $('.finder').addEventListener('submit', () => { const w = $('#f-what').value, where = $('#f-where').value.trim().replace(/[<>]/g, ''); toast(`Searching <b>${w}</b>${where ? ' near ' + where : ''}…`); });
 $$('.pop button').forEach(b => b.addEventListener('click', () => { $('#f-where').value = b.dataset.city; $('.finder').requestSubmit(); }));
-$$('.srow').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast(`Showing <b>${$('b', a).textContent}</b> near you`); }));
-const hov = $('.hover-img'), hovImg = $('img', hov);
-if (!isTouch && innerWidth > 720) {
-  let hx = 0, hy = 0, tx = 0, ty = 0, on = false;
-  const loop = () => { hx += (tx - hx) * .16; hy += (ty - hy) * .16; hov.style.left = hx + 'px'; hov.style.top = hy + 'px'; if (on || Math.abs(tx - hx) > .5) requestAnimationFrame(loop); };
-  $$('.srow').forEach(a => {
-    a.addEventListener('mouseenter', e => { hovImg.src = a.dataset.img; if (!on) { hx = tx = e.clientX; hy = ty = e.clientY; } on = true; hov.classList.add('is-on'); requestAnimationFrame(loop); });
-    a.addEventListener('mousemove', e => { tx = e.clientX + 170; ty = e.clientY; });
-    a.addEventListener('mouseleave', () => { on = false; hov.classList.remove('is-on'); });
-  });
-  addEventListener('scroll', () => { if (on) { on = false; hov.classList.remove('is-on'); } }, { passive: true });
-}
+$$('.sc').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast(`Showing <b>${$('b', a).textContent}</b> near you`); }));
 
 /* ---------------- Events agenda ---------------- */
 const aItems = $$('.alist li[data-type]');
@@ -416,7 +409,7 @@ function setupMotion() {
   ST.create({ trigger: introT, start: 'top 82%', end: 'bottom 45%', scrub: true, onUpdate: s => { const n = Math.round(s.progress * words.length); words.forEach((w, i) => w.classList.toggle('is-on', i < n)); } });
   // Reveals
   $$('.h2, .final__t, .quote blockquote').forEach(el => G.from(el, { y: 44, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
-  const rise = '.kick, .head .lede, .guides__r, .stats li, .rlist li, .rcard, .pp__i, .ucard, .breath, .help, .gcard, .gall, .ebook__c, .finder, .pop, .srow, .join, .pills, .feat, .alist li, .jlead, .jcard, .jsub, .lib, .quote cite, .tstage, .tdots, .p3 li, .faq__list details, .contact, .final__l, .capture--glass, .footer__g > div';
+  const rise = '.kick, .head .lede, .guides__r, .stats li, .rlist li, .rcard, .ucard, .breath, .help, .gcard, .gall, .ebook__c, .shero, .scards li, .join, .pills, .feat, .alist li, .jlead, .jcard, .jsub, .lib, .quote cite, .tstage, .tdots, .p3 li, .faq__list details, .contact, .final__l, .capture--glass, .footer__g > div';
   $$(rise).forEach(el => {
     if (el.closest('.hero') || el.closest('.drawer') || el.closest('.modal') || el.closest('.notes')) return;
     G.from(el, { y: 36, opacity: 0, duration: 1.2, ease: 'expo.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: el, start: 'top 92%' } });
@@ -426,10 +419,9 @@ function setupMotion() {
   // Parallax
   $$('[data-speed]').forEach(img => G.fromTo(img, { yPercent: -(+img.dataset.speed * 40) }, { yPercent: +img.dataset.speed * 40, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
   G.from('.book', { y: 80, rotateY: -50, opacity: 0, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: '.ebook__frame', start: 'top 70%' } });
-  mm.add('(min-width:1101px)', () => {
-    // Seven ponds panels fan out on entry
-    G.from('.pp__i', { flexGrow: 1, duration: 1.6, ease: 'expo.out', stagger: .05, scrollTrigger: { trigger: '.pp', start: 'top 80%' }, clearProps: 'flexGrow' });
-  });
+  // Bento cards rise in a staggered wave
+  G.from('.bc', { y: 60, opacity: 0, duration: 1.3, ease: 'expo.out', stagger: .07, clearProps: 'transform,opacity', scrollTrigger: { trigger: '.bn', start: 'top 82%' } });
+  G.from('.shero__in > *', { y: 30, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: .08, clearProps: 'transform,opacity', scrollTrigger: { trigger: '.shero', start: 'top 75%' } });
 }
 
 /* ---------------- Design notes (?notes=1) ---------------- */
@@ -438,11 +430,11 @@ const NOTES = [
   ['Hero', 'A full-screen photo of a still lake with a gentle, live water ripple (it follows the mouse on desktop). Their brand line "The end of life can be beautiful." is set very large, with two clear buttons, three trust points and a glass card that shows the 48-hour checklist progress.', 'A calm, cinematic first impression that sets the mood and builds trust in seconds.'],
   ['Intro statement', 'One sentence about what SevenPonds does. The words light up as you scroll, then three simple numbers count up.', 'Explains the site in five seconds and adds quiet proof.'],
   ['Where are you today?', 'A full-width scene: five situations as a big list on the left, a glass card with three next steps on the right, and the background photo changes to match each choice.', 'Every visitor finds their own path in one tap; feels personal, not like a menu.'],
-  ['Seven ponds', 'The seven parts of the site as tall photo panels. Hover or tap one and it opens wide to show the text and a button.', 'Shows how much the site offers without a wall of text.'],
+  ['Seven ponds', 'A bento of seven photo cards in different sizes, each with a frosted glass label. Cards tilt gently in 3D and catch the light as you move the mouse. Plan shows the five guides as chips and Find shows a search pill, so each card hints at what is inside.', 'Shows how much the site offers at a glance and invites a click on every card.'],
   ['First 48 hours', 'A calm mist-coloured section with a slow breathing circle, a real phone number and a checklist with a progress bar that remembers your ticks.', 'Trust and return visits; the first "Save to kit" moment.'],
   ['Planning guides', 'A film strip of five large guide cards you can swipe, drag or move with the arrows, with a counter and progress line. "Save all 5 guides" sits right under it.', 'Main engagement point; feeds the kit, which feeds email sign-ups.'],
   ['Free ebook', 'A full-width floral photo with a 3D book you can tilt and a frosted glass card holding the form.', 'Highest-converting form on the page, given a premium stage.'],
-  ['Venues & services', 'A large search bar with popular cities, then the six categories as clean rows. On desktop a photo follows your mouse over each row.', 'Drives directory traffic, which is listing revenue.'],
+  ['Venues & services', 'A full-width photo of an outdoor ceremony with the search bar floating on top in glass, plus one-tap popular cities. Below, six photo cards with listing counts and tags like "Most booked", then a slim banner for professionals.', 'Search comes first for people with intent; the cards drive directory traffic, which is listing revenue.'],
   ['Events', 'An agenda layout: one big featured event with a live countdown, and the other events listed as date rows. Click a row to feature it. Filters for online and in person.', 'Urgency gets more sign-ups; the host row brings in new event partners.'],
   ['The Journal', 'One wide cover story with a dark panel, then two stories and a subscribe card in a row.', 'Second email capture; keeps SEO visitors reading.'],
   ['Healing Library quote', 'A full-width dawn photo with one large quote and the six library categories as glass buttons.', 'Emotional pause before the final asks.'],
