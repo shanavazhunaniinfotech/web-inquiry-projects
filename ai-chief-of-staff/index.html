@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>AI Chief of Staff | 24-Hour Live Build Proposal</title>
+  <meta name="description" content="A Chief of Staff orchestrator agent with Inbox &amp; Calendar, Odoo, Briefing &amp; Research and Follow-up sub-agents. Built live in 24 hours on Claude Agent SDK + MCP, in your own cloud, reachable on Telegram.">
+  <meta name="theme-color" content="#0A0D12">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230A0D12'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23D4AF6A' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23D4AF6A'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav" id="top">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="AI Chief of Staff, back to top">
+      <span class="brand__mark" aria-hidden="true"><i></i></span>
+      <span class="brand__txt">Chief of Staff <em>AI</em></span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#demo">Live demo</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#agents">Agents</a>
+      <a href="#plan">24h plan</a>
+      <a href="#security">Security</a>
+    </nav>
+    <a class="btn btn--gold btn--sm" href="#demo">Try the demo</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero__glow" aria-hidden="true"></div>
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="eyebrow"><span class="dot"></span> Proposal · 24-hour live build · London / Lisbon / Abu Dhabi</p>
+      <h1>Your AI Chief of Staff.<br><em>Working for you by tomorrow.</em></h1>
+      <p class="lead">One orchestrator that understands your priorities, and a small team of specialist agents for your inbox, calendar, Odoo and research. You talk to it on Telegram by text or voice note. Nothing gets sent or changed until you say yes.</p>
+      <div class="hero__ctas">
+        <a class="btn btn--gold" href="#demo">See it work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+        <a class="btn btn--ghost" href="#plan">The 24-hour plan</a>
+      </div>
+      <ul class="hero__meta">
+        <li><strong>Claude Agent SDK</strong><span>+ MCP connectors</span></li>
+        <li><strong>Your cloud</strong><span>Azure, in your name</span></li>
+        <li><strong>Your GitHub</strong><span>from commit #1</span></li>
+      </ul>
+    </div>
+
+    <div class="hero__phone">
+      <div class="phone" aria-label="Example Telegram conversation with the Chief of Staff">
+        <div class="phone__bar">
+          <span class="ava">CS</span>
+          <div><strong>Chief of Staff</strong><small id="heroStatus">online</small></div>
+          <span class="phone__time">07:00</span>
+        </div>
+        <div class="phone__chat" id="heroChat" aria-live="polite"></div>
+        <div class="phone__input"><span>Message or hold to record…</span><i class="mic" aria-hidden="true"></i></div>
+      </div>
+      <div class="float float--a"><span class="pill pill--green">Draft only</span> 2 replies ready for approval</div>
+      <div class="float float--b"><span class="pill pill--gold">Odoo</span> 4 items waiting on you</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STRIP ============ -->
+<section class="strip" aria-label="What is included">
+  <div class="wrap strip__in">
+    <span>Orchestrator agent</span><i></i>
+    <span>Inbox &amp; Calendar · Microsoft 365</span><i></i>
+    <span>Odoo ERP</span><i></i>
+    <span>Morning brief &amp; research</span><i></i>
+    <span>Follow-ups</span><i></i>
+    <span>Telegram text + voice</span><i></i>
+    <span>Runs 24/7 in your cloud</span>
+  </div>
+</section>
+
+<!-- ============ DEMO ============ -->
+<section class="sec" id="demo">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="eyebrow">Interactive demo · sample data</p>
+      <h2>This is how your day will feel.</h2>
+      <p>Tap a message below. The phone shows what you see on Telegram. The trace panel shows what happens behind the scenes: which agent the Chief of Staff picks, which tools it uses, and where it stops to ask you.</p>
+    </div>
+
+    <div class="demo">
+      <div class="demo__phone">
+        <div class="phone phone--lg">
+          <div class="phone__bar">
+            <span class="ava">CS</span>
+            <div><strong>Chief of Staff</strong><small id="demoStatus">online</small></div>
+            <button class="reset" id="demoReset" type="button" aria-label="Clear the chat">Clear</button>
+          </div>
+          <div class="phone__chat" id="demoChat" aria-live="polite">
+            <div class="sys">Pick a message below to start ↓</div>
+          </div>
+          <div class="phone__input"><span>Message or hold to record…</span><i class="mic" aria-hidden="true"></i></div>
+        </div>
+      </div>
+
+      <div class="demo__side">
+        <div class="chips" role="group" aria-label="Demo messages">
+          <button class="chip" data-s="brief" type="button">☀️ “Morning brief”</button>
+          <button class="chip" data-s="inbox" type="button">✉️ “Anything urgent in my inbox?”</button>
+          <button class="chip" data-s="odoo" type="button">📋 “What's waiting on me in Odoo?”</button>
+          <button class="chip" data-s="meeting" type="button">📅 “Book 45 min with the Abu Dhabi team”</button>
+          <button class="chip" data-s="voice" type="button">🎙️ Voice note</button>
+          <button class="chip" data-s="follow" type="button">🔁 “Who owes me what?”</button>
+          <button class="chip" data-s="research" type="button">🔎 “Research a target company”</button>
+        </div>
+
+        <div class="trace" aria-label="Behind the scenes">
+          <div class="trace__head">
+            <span><i class="live"></i> Behind the scenes</span>
+            <small>orchestrator trace</small>
+          </div>
+          <ol class="trace__list" id="trace">
+            <li class="trace__empty">Agent activity will appear here as it runs.</li>
+          </ol>
+          <div class="trace__foot">
+            <span class="pill pill--green">read-only</span>
+            <span class="pill pill--gold">draft</span>
+            <span class="pill pill--red">needs your approval</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARCHITECTURE ============ -->
+<section class="sec sec--alt" id="architecture">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="eyebrow">Architecture</p>
+      <h2>One brain. Specialist hands. <em>You hold the keys.</em></h2>
+      <p>Simple on purpose, so you can understand and maintain it yourself. Every box below is a single folder in your GitHub repo.</p>
+    </div>
+
+    <div class="arch">
+      <div class="arch__row">
+        <div class="node node--you">
+          <small>You</small>
+          <strong>Telegram</strong>
+          <span>Text · voice notes · approve buttons</span>
+        </div>
+      </div>
+      <div class="arch__line" aria-hidden="true"><i></i></div>
+      <div class="arch__row">
+        <div class="node node--soft">
+          <small>Gateway</small>
+          <strong>Telegram bot + voice transcription</strong>
+          <span>Only your Telegram user ID is allowed in</span>
+        </div>
+      </div>
+      <div class="arch__line" aria-hidden="true"><i></i></div>
+      <div class="arch__row">
+        <div class="node node--brain">
+          <small>Orchestrator</small>
+          <strong>Chief of Staff agent</strong>
+          <span>Reads your priorities, plans the work, hands tasks to specialists, merges the answers</span>
+          <em class="node__tag">Claude Agent SDK</em>
+        </div>
+      </div>
+      <div class="arch__fork" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="arch__row arch__row--4">
+        <div class="node"><small>Sub-agent</small><strong>Inbox &amp; Calendar</strong><span>Triage · drafts · meeting slots</span></div>
+        <div class="node"><small>Sub-agent</small><strong>Odoo</strong><span>Tasks · approvals · logs</span></div>
+        <div class="node"><small>Sub-agent</small><strong>Briefing &amp; Research</strong><span>7:00 brief · on-demand research</span></div>
+        <div class="node"><small>Sub-agent</small><strong>Follow-up</strong><span>Who owes what · polite chasers</span></div>
+      </div>
+      <div class="arch__line arch__line--short" aria-hidden="true"><i></i></div>
+      <div class="arch__row arch__row--4 arch__tools">
+        <div class="tool">MCP · Microsoft Graph<br><small>Outlook mail + calendar</small></div>
+        <div class="tool">MCP · Odoo<br><small>JSON-RPC, read-only user</small></div>
+        <div class="tool">Web search + fetch<br><small>research with sources</small></div>
+        <div class="tool">Memory store<br><small>commitments + priorities</small></div>
+      </div>
+
+      <div class="guard">
+        <div class="guard__item"><b>Approval gate</b><span>Send, book, change: every write stops and asks you on Telegram first</span></div>
+        <div class="guard__item"><b>Secret Manager</b><span>Keys live in Azure Key Vault, never in code</span></div>
+        <div class="guard__item"><b>Audit log</b><span>Every tool call is logged in your own cloud</span></div>
+        <div class="guard__item"><b>24/7 hosting</b><span>Container in your Azure account + daily scheduler</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AGENTS ============ -->
+<section class="sec" id="agents">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="eyebrow">The team</p>
+      <h2>Four specialists, each with <em>a clear job and clear limits.</em></h2>
+    </div>
+
+    <div class="agents">
+      <article class="agent">
+        <header><span class="agent__ic">✉️</span><span class="pill pill--gold">Drafts only</span></header>
+        <h3>Inbox &amp; Calendar</h3>
+        <p>Microsoft 365 / Outlook. Sorts your inbox into <b>act now</b>, <b>reply today</b>, <b>FYI</b> and <b>ignore</b>. Writes replies in your tone. Finds meeting slots across time zones and proposes them.</p>
+        <ul>
+          <li>Reads mail and calendar through Microsoft Graph</li>
+          <li>Saves replies as Outlook drafts, which you approve</li>
+          <li>Sends invites only after you tap Approve</li>
+        </ul>
+      </article>
+      <article class="agent">
+        <header><span class="agent__ic">📋</span><span class="pill pill--green">Read-only</span></header>
+        <h3>Odoo</h3>
+        <p>Checks your Odoo ERP for tasks, approvals and activity logs, and tells you exactly what is waiting on you, how long it has waited and who is blocked.</p>
+        <ul>
+          <li>Separate Odoo user with read-only rights</li>
+          <li>Approvals, purchase orders, expenses, project tasks</li>
+          <li>Changing records can be switched on later, with approval</li>
+        </ul>
+      </article>
+      <article class="agent">
+        <header><span class="agent__ic">☀️</span><span class="pill pill--green">Read-only</span></header>
+        <h3>Briefing &amp; Research</h3>
+        <p>A morning brief at 07:00 Lisbon time: today's meetings with context, urgent mail, Odoo items and open follow-ups. Plus research on demand, with sources.</p>
+        <ul>
+          <li>Scheduled daily, works while your laptop is off</li>
+          <li>Company and person research with links</li>
+          <li>Prep notes before each meeting</li>
+        </ul>
+      </article>
+      <article class="agent">
+        <header><span class="agent__ic">🔁</span><span class="pill pill--red">Approval to chase</span></header>
+        <h3>Follow-up <small>(optional)</small></h3>
+        <p>Picks up promises from your emails and meetings, such as “I'll send the deck Friday”, and tracks who owes what. When something is late it drafts a polite chaser for you to approve.</p>
+        <ul>
+          <li>Simple tracker you can read and edit</li>
+          <li>Due dates and overdue alerts</li>
+          <li>Chasers are drafts until you approve</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAN ============ -->
+<section class="sec sec--alt" id="plan">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="eyebrow">24-hour live build</p>
+      <h2>Built with you on screen-share, <em>hour by hour.</em></h2>
+      <p>You see every step as it happens. At the end of each block you get something working and a short explanation of how it works.</p>
+    </div>
+
+    <ol class="plan">
+      <li>
+        <span class="plan__h">Hours 0–2</span>
+        <div><h3>Kick-off and foundations</h3><p>NDA signed. You create the GitHub repo and the Azure subscription and add me as a collaborator. We agree your priorities and approval rules.</p><small>You get: empty repo, project structure, architecture walkthrough</small></div>
+      </li>
+      <li>
+        <span class="plan__h">Hours 2–5</span>
+        <div><h3>Orchestrator + Telegram</h3><p>Chief of Staff agent and its system prompt, connected to your Telegram bot (text + voice). Locked to your Telegram account only.</p><small>You get: you can chat with your Chief of Staff</small></div>
+      </li>
+      <li>
+        <span class="plan__h">Hours 5–9</span>
+        <div><h3>Inbox &amp; Calendar agent</h3><p>You log in to Microsoft 365 yourself and approve the app with read + draft permissions. Triage, draft replies, find slots, approval buttons.</p><small>You get: inbox triage and drafts on Telegram</small></div>
+      </li>
+      <li>
+        <span class="plan__h">Hours 9–12</span>
+        <div><h3>Odoo agent</h3><p>Read-only Odoo user, connector for tasks, approvals and logs. A “waiting on you” report sorted by urgency.</p><small>You get: “What's waiting on me in Odoo?” works</small></div>
+      </li>
+      <li>
+        <span class="plan__h">Hours 12–15</span>
+        <div><h3>Briefing &amp; Research agent</h3><p>Morning brief template you approve, web research with sources, meeting prep.</p><small>You get: your first real morning brief</small></div>
+      </li>
+      <li>
+        <span class="plan__h">Hours 15–18</span>
+        <div><h3>Follow-up agent</h3><p>Commitment tracking from mail and notes, overdue alerts, chaser drafts.</p><small>You get: “Who owes me what?” works</small></div>
+      </li>
+      <li>
+        <span class="plan__h">Hours 18–21</span>
+        <div><h3>Deploy 24/7 in your cloud</h3><p>Container on Azure, secrets in Key Vault, daily scheduler, logs and alerts. We switch off my laptop and test that it still runs.</p><small>You get: live on your cloud, no computer needed</small></div>
+      </li>
+      <li>
+        <span class="plan__h">Hours 21–24</span>
+        <div><h3>Testing + handover</h3><p>End-to-end tests with you, README, agent diagram, and a live “add a new agent” exercise that you do yourself. Then I remove my access.</p><small>You get: you can maintain and extend it alone</small></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ SECURITY ============ -->
+<section class="sec" id="security">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="eyebrow">Security · your non-negotiables, built in</p>
+      <h2>Your data stays in your accounts. <em>Always.</em></h2>
+    </div>
+    <div class="secgrid">
+      <div class="sc"><b>01</b><h3>NDA before kick-off</h3><p>Signed before any access is shared.</p></div>
+      <div class="sc"><b>02</b><h3>I never see your passwords</h3><p>You log in yourself on screen. Apps use OAuth consent that you grant and can revoke.</p></div>
+      <div class="sc"><b>03</b><h3>Secrets in Key Vault</h3><p>API keys and tokens live in your cloud's secret manager. The code only has their names.</p></div>
+      <div class="sc"><b>04</b><h3>Read-only first</h3><p>Test or read-only access to start. More permissions only when you decide.</p></div>
+      <div class="sc"><b>05</b><h3>Human approval on every write</h3><p>No email sent, meeting booked or record changed without your tap on Approve.</p></div>
+      <div class="sc"><b>06</b><h3>Nothing copied to my side</h3><p>Code in your GitHub, runtime in your Azure, logs in your account. Access removed at the end.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOUD + CODE ============ -->
+<section class="sec sec--alt" id="cloud">
+  <div class="wrap twocol">
+    <div>
+      <p class="eyebrow">Which cloud</p>
+      <h2>Microsoft Azure, <em>because you already live in Microsoft 365.</em></h2>
+      <p class="muted">Same Microsoft login and admin centre you already use. The Outlook app permission, the secret store and the hosting all sit in one place you control.</p>
+      <ul class="ticks">
+        <li><b>Entra ID</b>: the app that reads Outlook is registered in your own tenant</li>
+        <li><b>Key Vault</b>: secret manager for every key and token</li>
+        <li><b>Container Apps</b>: runs 24/7, scales down to low cost</li>
+        <li><b>UK South / West Europe region</b>: data stays in Europe</li>
+      </ul>
+      <p class="muted small">Prefer AWS or Google Cloud? The code is a standard container, so it runs on either with the same steps.</p>
+    </div>
+
+    <div class="code">
+      <div class="code__bar"><i></i><i></i><i></i><span>agents/odoo.ts · adding an agent is one small file</span></div>
+<pre><code><span class="c">// Each specialist is one definition. The orchestrator
+// reads the description to decide when to use it.</span>
+<span class="k">export const</span> odooAgent = {
+  description: <span class="s">"Reads Odoo tasks, approvals and logs.
+    Use when the user asks what is waiting on them."</span>,
+  prompt: <span class="s">"You report only. Never change records.
+    Sort by urgency and say who is blocked."</span>,
+  tools: [<span class="s">"mcp__odoo__search_approvals"</span>,
+          <span class="s">"mcp__odoo__read_tasks"</span>],
+};
+
+<span class="c">// orchestrator.ts: register it, done.</span>
+agents: { inbox, odoo: odooAgent, briefing, followup },
+
+<span class="c">// Approval gate: every write waits for your tap.</span>
+canUseTool: <span class="k">async</span> (tool, input) =&gt;
+  isWrite(tool) ? <span class="k">await</span> askOnTelegram(tool, input)
+                : { behavior: <span class="s">"allow"</span>, updatedInput: input },</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HANDOVER ============ -->
+<section class="sec" id="handover">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="eyebrow">What you own at the end</p>
+      <h2>Deliverables</h2>
+    </div>
+    <div class="deliv">
+      <div><span>01</span><h3>Working system</h3><p>Chief of Staff + sub-agents, live in your Azure, reachable on Telegram.</p></div>
+      <div><span>02</span><h3>All source code</h3><p>In your GitHub from the first commit, with clean history.</p></div>
+      <div><span>03</span><h3>README + diagram</h3><p>How it works, how to run it, the agent diagram.</p></div>
+      <div><span>04</span><h3>“Add an agent” guide</h3><p>Step by step, and you do one yourself during handover.</p></div>
+      <div><span>05</span><h3>Runbook</h3><p>Change a prompt, rotate a key, check logs, pause an agent.</p></div>
+      <div><span>06</span><h3>Recording</h3><p>The handover session, so you can come back to it anytime.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta">
+  <div class="wrap cta__in">
+    <h2>Ready when you are.<br><em>One continuous block, live with you.</em></h2>
+    <p>Kick-off as soon as the NDA is signed. Your Chief of Staff running in your cloud within 24 hours.</p>
+    <a class="btn btn--gold" href="#demo">Replay the demo</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <span>Concept prepared for this proposal. The demo uses sample data and does not connect to any real account.</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
