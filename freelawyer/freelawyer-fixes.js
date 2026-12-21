@@ -797,13 +797,45 @@
   function applyView() {
     var s = chat.s, p = chat.dom.p, as = !!(s.assessed && s.view === 'assess');
     p.classList.toggle('fx-as', as); chat.dom.assess.hidden = !as;
-    if (as) { renderAssess(); if (window.matchMedia('(max-width:600px)').matches) document.body.classList.add('fx-lock'); }
+    if (as) { if (s.gen === 'run') startGen(); else renderAssess(); if (window.matchMedia('(max-width:600px)').matches) document.body.classList.add('fx-lock'); }
+    else stopGen();
     showSize();
+  }
+  /* ---------- FL5: "generating your report" screen before the assessment ---------- */
+  var GEN_STEPS = ['Reading what you told us', 'Checking the law that applies', 'Weighing up your options', 'Writing your plain-English report'];
+  function genReduced() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches; }
+  function genHTML() {
+    var fnm = (chat.s.data.name || '').trim().split(/\s+/)[0];
+    return '<div class="fx-as-scroll fx-gen" tabindex="-1"><div class="fx-gen-in">' +
+      '<div class="fx-gen-hd"><span class="fx-gen-ic" aria-hidden="true"><i></i><i></i><i></i></span><div><h2>Generating your legal assessment</h2><p>' + (fnm ? esc(fnm) + ', this' : 'This') + ' only takes a moment. We are putting your report together.</p></div></div>' +
+      '<div class="fx-gen-bar" role="progressbar" aria-label="Report progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>' +
+      '<ol class="fx-gen-steps">' + GEN_STEPS.map(function (t) { return '<li><span class="fx-gen-dot" aria-hidden="true"></span>' + esc(t) + '</li>'; }).join('') + '</ol>' +
+      '<p class="fx-gen-live" role="status" aria-live="polite">Starting…</p>' +
+      '<div class="fx-gen-next"><h3>What happens next</h3><p>When your report is ready, you can choose one of two routes. Both are optional, and you can just read your report first.</p>' +
+      '<div class="fx-gen-routes">' +
+      '<div class="fx-gen-route"><span class="fx-gen-tag">Route 1</span><h4>AI Companion</h4><p>Your AI expert helps you end to end with your case. Monthly subscription, cancel any time.</p><ul><li>Understand your case</li><li>Review documents</li><li>Prepare letters</li><li>Track deadlines</li><li>Support through to resolution</li></ul></div>' +
+      '<div class="fx-gen-route"><span class="fx-gen-tag">Route 2</span><h4>We reach out to legal support for you</h4><p>We connect you with a lawyer or legal support, so you do not have to search.</p><ul><li>A matched lawyer</li><li>A no-obligation first contact</li><li>A human who handles it</li></ul></div>' +
+      '</div></div></div></div>';
+  }
+  function stopGen() { if (chat.genT) { clearInterval(chat.genT); chat.genT = null; } }
+  function startGen() {
+    var s = chat.s, box = chat.dom.assess, total = genReduced() ? 3000 : 6500; stopGen();
+    box.innerHTML = genHTML();
+    var bar = $('.fx-gen-bar', box), fill = $('.fx-gen-bar i', box), lis = $$('.fx-gen-steps li', box), live = $('.fx-gen-live', box);
+    function tick() {
+      if (!chat.s || chat.s !== s || !s.assessed || s.view !== 'assess' || !$('.fx-gen', box)) { stopGen(); return; }
+      var el = Date.now() - (s.genAt || Date.now()), pct = Math.min(100, Math.round(el / total * 100)), idx = Math.min(GEN_STEPS.length - 1, Math.floor(pct / (100 / GEN_STEPS.length)));
+      fill.style.width = pct + '%'; bar.setAttribute('aria-valuenow', pct);
+      lis.forEach(function (li, i) { li.className = pct >= 100 || i < idx ? 'done' : (i === idx ? 'now' : ''); });
+      if (live.getAttribute('data-i') !== String(idx)) { live.setAttribute('data-i', idx); live.textContent = pct >= 100 ? 'Your report is ready.' : GEN_STEPS[idx] + '…'; }
+      if (pct >= 100) { stopGen(); setTimeout(function () { if (chat.s !== s) return; s.gen = 'done'; s.genDone = true; save(); if (s.assessed && s.view === 'assess') { renderAssess(); var sc = $('.fx-as-scroll', box); if (sc) { sc.scrollTop = 0; try { sc.focus({ preventScroll: true }); } catch (e) {} } } }, genReduced() ? 0 : 450); }
+    }
+    tick(); chat.genT = setInterval(tick, 120);
   }
   function openAssessment() {
     var s = chat.s; if (!s.journey) s.journey = 'assess';
     var ln = $('.fx-live-note'); if (ln) ln.hidden = true;
-    s.assessed = true; s.view = 'assess'; say('', { kind: 'assessready' }); s.asIdx = s.msgs.length; save(); applyView();
+    if (!s.genDone) { s.gen = 'run'; s.genAt = Date.now(); } s.assessed = true; s.view = 'assess'; say('', { kind: 'assessready' }); s.asIdx = s.msgs.length; save(); applyView();
   }
   function sheet(kind) {
     var box = chat.dom.assess; var old = $('.fx-sheet', box); if (old) old.remove();
