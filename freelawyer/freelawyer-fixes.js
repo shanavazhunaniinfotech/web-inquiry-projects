@@ -552,8 +552,8 @@
     row.innerHTML = '<span class="fx-taglab">Category</span><span class="fx-tagchip"><i>' + I('<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.500" cy="8.500" r="1"/>') + '</i><b>' + esc(name) + '</b><button type="button" aria-label="Remove the ' + esc(name) + ' tag">×</button></span>';
     note.textContent = 'You picked ' + name + '. Type what’s going on below, then press Find help. Your answer will arrive in the live chat.';
     box.setAttribute('data-tag', name); box.setAttribute('data-p0', box.getAttribute('data-p0') || ta.placeholder);
-    var hit = false; tabs.forEach(function (t) { var on = name.toLowerCase().indexOf(t.textContent.trim().toLowerCase()) > -1; if (on) hit = true; t.classList.toggle('on', on); });
-    if (!hit && act) act.classList.add('on');
+    var hit = false; tabs.forEach(function (t) { var on = name.toLowerCase().indexOf(t.textContent.trim().toLowerCase()) > -1; if (on) hit = true; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (!hit && act) { act.classList.add('on'); act.setAttribute('aria-pressed', 'true'); }
     ta.placeholder = 'Tell us what’s happened with ' + name.toLowerCase() + '…';
     $('button', row).onclick = function () { row.remove(); note.remove(); box.removeAttribute('data-tag'); ta.placeholder = box.getAttribute('data-p0'); };
     if (quiet) return;
@@ -680,15 +680,16 @@
   function wireExtras() {
     $$('button,a').forEach(function (b) {
       var t = b.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
-      if (t === 'upload a letter' || t === 'take a photo') {
+      if (t.indexOf('upload a letter') === 0 || t === 'take a photo') {
         var cam = t === 'take a photo';
         b.addEventListener('click', function (e) {
           e.preventDefault();
+          var host = b.closest('.ask,.lh-ask2,.lh-ask') || b.parentNode, nt = $('.fx-attnote', host) || host.appendChild(el('p', 'fx-attnote')); nt.setAttribute('role', 'status'); nt.textContent = cam ? 'Take a photo of your letter or document. In this prototype nothing is uploaded.' : 'Choose a letter, photo or PDF to attach. In this prototype nothing is uploaded.';
           var i = el('input'); i.type = 'file'; i.accept = cam ? 'image/*' : 'image/*,.pdf'; if (cam) i.setAttribute('capture', 'environment');
           i.onchange = function () {
             if (!i.files[0]) return;
             var ta = heroTextarea(); if (ta && !ta.value.trim()) ta.value = '';
-            toast('Attached: ' + i.files[0].name + ' (prototype: nothing is uploaded)');
+            nt.textContent = 'Attached: ' + i.files[0].name + ' (prototype: nothing is uploaded)'; toast('Attached: ' + i.files[0].name + ' (prototype: nothing is uploaded)');
           };
           i.click();
         });

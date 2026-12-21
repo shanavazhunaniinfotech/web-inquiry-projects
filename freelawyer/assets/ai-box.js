@@ -5,11 +5,18 @@
   function mount(host) {
     host.innerHTML = HTML; host.classList.add('ai-box-host');
     var q = host.querySelector('#q'), tabs = host.querySelectorAll('#tabs button'), cnt = host.querySelector('#count'), mic = host.querySelector('#mic');
-    tabs.forEach(function (b) { b.onclick = function () { tabs.forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); q.placeholder = b.dataset.p; q.focus(); }; });
+    tabs.forEach(function (b) { b.onclick = function () { tabs.forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); q.placeholder = b.dataset.p; q.focus(); }; b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false'); });
     q.addEventListener('input', function () { cnt.textContent = q.value.length.toLocaleString() + ' / 2,000'; });
     mic.onclick = function (e) { e.currentTarget.classList.toggle('rec'); };
     var topic = host.getAttribute('data-topic');
     if (topic) window.addEventListener('load', function () { var A = window.FXApi; if (A && A.tagBox) A.tagBox(topic, true); });
   }
   var hosts = document.querySelectorAll('[data-ai-box]'); for (var i = 0; i < hosts.length; i++) mount(hosts[i]);
+})();
+
+/* static boxes (the homepage): expose which topic tab is selected */
+(function () {
+  var t = document.querySelectorAll('#tabs button'); if (!t.length || document.querySelector('[data-ai-box]')) return;
+  function sync() { t.forEach(function (b) { b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false'); }); }
+  sync(); document.addEventListener('click', function (e) { if (e.target.closest('#tabs button')) setTimeout(sync, 0); });
 })();

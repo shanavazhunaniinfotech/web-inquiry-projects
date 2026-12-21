@@ -61,7 +61,7 @@ select.stsel{min-height:44px;padding:6px 10px;border-radius:10px;border:2px soli
 <header class="top"><img class="top-logo" src="../assets/fl-logo-dark.svg" alt="Free Lawyer" width="115" height="36"/><span class="sub">Super admin</span><span class="pill">Prototype: category requests made in this browser, plus labelled examples</span></header>
 <main class="wrap">
 <div class="tabs" role="tablist" aria-label="Admin sections" id="tabs"></div>
-<div class="bar"><h1 id="title"></h1><button class="btn g" id="csv" type="button">Download CSV</button><button class="btn d" id="clear" type="button">Clear my test requests</button></div>
+<p class="admin-stat" id="stat" role="status" aria-live="polite"></p><div class="bar"><h1 id="title"></h1><button class="btn g" id="csv" type="button">Download CSV</button><button class="btn d" id="clear" type="button">Clear my test requests</button></div>
 <div class="kpis" id="kpis"></div>
 <div class="filters"><label class="sr" for="q" style="position:absolute;left:-9999px">Search</label><input id="q" type="search" placeholder="Search" autocomplete="off"><label class="sr" for="f" style="position:absolute;left:-9999px">Filter by status</label><select id="f"></select></div>
 <div class="card"><table><thead id="thead"></thead><tbody id="rows"></tbody></table><div class="empty" id="empty" hidden></div></div>
@@ -134,11 +134,11 @@ select.stsel{min-height:44px;padding:6px 10px;border-radius:10px;border:2px soli
   document.getElementById('pages').onclick = function (e) { var b = e.target.closest('[data-p]'); if (b && !b.disabled) { page = +b.getAttribute('data-p'); draw(); } };
   document.getElementById('q').oninput = function () { page = 1; draw(); };
   document.getElementById('f').onchange = function () { page = 1; draw(); };
-  document.getElementById('clear').onclick = function () { if (loadMine().length && confirm('Clear the test requests made in this browser?')) { saveMine([]); draw(); } };
+  document.getElementById('clear').onclick = function () { var st = document.getElementById('stat'); if (!loadMine().length) { st.textContent = 'There are no test requests in this browser to clear.'; return; } if (confirm('Clear the test requests made in this browser?')) { saveMine([]); draw(); st.textContent = 'Your test requests were cleared.'; } else st.textContent = 'Nothing was cleared.'; };
   document.getElementById('csv').onclick = function () {
     var T = TABS[tab], q = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
     var csv = [T.csvHead].concat(filtered().map(function (r) { return T.csv(r).map(q).join(','); })).join('\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = tab + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = tab + '.csv'; document.body.appendChild(a); a.click(); a.remove(); document.getElementById('stat').textContent = 'Downloaded ' + tab + '.csv with ' + filtered().length + ' rows.';
   };
   window.addEventListener('storage', draw); draw();
 })();
