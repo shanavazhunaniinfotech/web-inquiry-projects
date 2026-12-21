@@ -60,7 +60,8 @@ $$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.datase
 /* ---------------- bestsellers grid ---------------- */
 const F = { brand: 'all', age: 0, all: false };
 const favs = new Set(JSON.parse(localStorage.getItem('bopzi-v3-favs') || '[]'));
-const BR = { BOPZI: { t: 'var(--pink-50)', c: 'var(--pink)' }, NeeDoh: { t: 'var(--teal-50)', c: 'var(--teal)' }, 'MAGNA-TILES': { t: 'var(--purple-50)', c: 'var(--purple)' } };
+const BR = { BOPZI: { t: '#FFEAF4', c: 'var(--pink-d)' }, NeeDoh: { t: '#E2F7F6', c: '#0E8E95' }, 'MAGNA-TILES': { t: '#F3EAFD', c: 'var(--purple)' } };
+const ADD = '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Add to cart';
 const PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
 const stars = r => '★★★★★'.slice(0, Math.round(r)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(r));
@@ -72,14 +73,13 @@ function cardHTML(p) {
       ${p.badge ? `<span class="badge badge--${p.badge[0]}">${p.badge[1]}</span>` : ''}
       <button class="fav ${favs.has(p.id) ? 'is-on' : ''}" data-fav="${p.id}" aria-label="Save ${p.name}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
       <img src="${img(p.id)}" alt="${p.name}" loading="lazy">
-      <button class="card__quick" data-add="${p.id}">Quick add</button>
     </div>
-    <p class="card__brand"><i></i>${p.brand}</p>
-    <h3 class="card__name">${p.name}</h3>
-    ${p.rating ? `<p class="card__rate"><span class="stars">${stars(p.rating)}</span> ${p.rating} (${p.reviews.toLocaleString()})</p>` : '<p class="card__rate">New arrival</p>'}
-    <div class="card__row">
+    <div class="card__info">
+      <p class="card__brand">${p.brand}</p>
+      <h3 class="card__name">${p.name}</h3>
+      ${p.rating ? `<p class="card__rate"><span class="stars">${stars(p.rating)}</span> ${p.rating} (${p.reviews.toLocaleString()})</p>` : '<p class="card__rate">✨ New arrival</p>'}
       <p class="card__price">${fmt(p.price)}${p.was ? ` <s>${fmt(p.was)}</s> <em>-${off}%</em>` : ''}</p>
-      <button class="card__add" data-add="${p.id}" aria-label="Add ${p.name} to cart">${PLUS}</button>
+      <button class="card__add" data-add="${p.id}">${ADD}</button>
     </div>
   </article>`;
 }
@@ -94,7 +94,6 @@ function renderGrid() {
   const shown = F.all ? list : list.slice(0, 8);
   $('#grid').innerHTML = shown.map(cardHTML).join('');
   $('#moreBtn').hidden = F.all || list.length <= 8;
-  $('#bestCount').textContent = `Showing ${shown.length} of ${list.length} toys`;
   const chip = $('#ageChip');
   chip.hidden = !F.age;
   if (F.age) chip.innerHTML = `Showing toys for ${({ 3: 'ages 3–4', 5: 'ages 5–7', 8: 'ages 8–12', 13: 'teens & up' })[F.age]} <button aria-label="Clear age filter">✕</button>`;
@@ -117,7 +116,7 @@ $('#grid').addEventListener('click', e => {
   const id = f.dataset.fav;
   favs.has(id) ? favs.delete(id) : favs.add(id);
   f.classList.toggle('is-on', favs.has(id));
-  localStorage.setItem('bopzi-v3-favs', JSON.stringify([...favs]));
+  localStorage.setItem('bopzi-v3-favs', JSON.stringify([...favs])); $('#favCount').hidden = !favs.size;
   toast(favs.has(id) ? '♥ Saved to your wishlist' : 'Removed from wishlist');
 });
 
@@ -131,12 +130,8 @@ function add(id, btn) {
   save(); renderCart();
   const cb = $('.cart-btn'); cb.classList.remove('bump'); void cb.offsetWidth; cb.classList.add('bump');
   if (btn && btn.classList.contains('card__add')) {
-    btn.innerHTML = CHECK; btn.classList.add('is-done');
-    setTimeout(() => { btn.innerHTML = PLUS; btn.classList.remove('is-done'); }, 1400);
-  }
-  if (btn && btn.classList.contains('card__quick')) {
-    btn.textContent = '✓ Added'; btn.classList.add('is-done');
-    setTimeout(() => { btn.textContent = 'Quick add'; btn.classList.remove('is-done'); }, 1400);
+    btn.innerHTML = CHECK + 'Added'; btn.classList.add('is-done');
+    setTimeout(() => { btn.innerHTML = ADD; btn.classList.remove('is-done'); }, 1400);
   }
   openCart();
 }
@@ -189,6 +184,7 @@ function openSearch() { search.classList.add('is-open'); search.setAttribute('ar
 function closeSearch() { search.classList.remove('is-open'); search.setAttribute('aria-hidden', 'true'); }
 function runSearch() {
   const q = sIn.value.trim().toLowerCase();
+  $('#searchLabel').textContent = q ? 'Results' : 'Popular right now';
   const hits = (q ? P.filter(p => (p.name + ' ' + p.brand).toLowerCase().includes(q)) : P.filter(p => p.badge && p.badge[0] === 'best')).slice(0, 8);
   $('#searchRes').innerHTML = hits.length
     ? hits.map(p => `<button class="sr" data-add="${p.id}"><img src="${img(p.id)}" alt=""><span><b>${p.name}</b><small>${fmt(p.price)} · tap to add</small></span></button>`).join('')
@@ -205,7 +201,7 @@ addEventListener('keydown', e => {
 
 /* ---------------- hero slider (keeps running on hover) ---------------- */
 (() => {
-  const slides = $$('.hs'), dots = $$('.hero__nav button'), DUR = 7000;
+  const slides = $$('.sl'), dots = $$('.slider__dots button'), DUR = 7000;
   if (!slides.length) return;
   let cur = 0, t;
   document.documentElement.style.setProperty('--dur', DUR / 1000 + 's');
@@ -218,31 +214,12 @@ addEventListener('keydown', e => {
     clearTimeout(t); t = setTimeout(() => go(cur + 1), DUR);
   }
   dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
-  let x0 = null; const box = $('.hero__box');
+  $$('[data-sl]').forEach(b => b.addEventListener('click', () => go(cur + +b.dataset.sl)));
+  let x0 = null; const box = $('.slider');
   box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   box.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) go(cur + (dx < 0 ? 1 : -1)); x0 = null; });
   t = setTimeout(() => go(1), DUR);
 })();
-
-/* ---------------- age counts ---------------- */
-$$('[data-count]').forEach(el => { const n = P.filter(p => p.ages.includes(+el.dataset.count)).length; el.textContent = `${n} toys →`; });
-
-/* ---------------- BOPZI picker ---------------- */
-$$('[data-pick]').forEach(b => b.addEventListener('click', () => {
-  const p = byId(b.dataset.pick), im = $('#pickImg');
-  $$('[data-pick]').forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', x === b); });
-  im.classList.add('is-swap');
-  setTimeout(() => { im.src = img(p.id); im.alt = p.name; im.classList.remove('is-swap'); }, 180);
-  $('#pickAdd').dataset.add = p.id;
-  $('#pickName').textContent = b.querySelector('img').alt;
-  $('#pickPrice').textContent = fmt(p.price);
-}));
-
-/* ---------------- reviews arrows ---------------- */
-$$('[data-rnav]').forEach(b => b.addEventListener('click', () => {
-  const tr = $('#rtrack'), card = tr.querySelector('.rv');
-  tr.scrollBy({ left: +b.dataset.rnav * (card.offsetWidth + 22), behavior: 'smooth' });
-}));
 
 /* ---------------- newsletter ---------------- */
 $$('[data-chip]').forEach(c => c.addEventListener('click', () => { c.classList.toggle('is-on'); c.setAttribute('aria-pressed', c.classList.contains('is-on')); }));
@@ -254,9 +231,9 @@ $('#clubForm').addEventListener('submit', e => {
 });
 
 /* ---------------- reveal on scroll ---------------- */
-$$('.head, .bento, .grid, .feature__card, .ages__grid, .rwrap, .club__card').forEach(el => el.classList.add('rvl'));
+$$('.head, .brands__grid, .grid, .feature__panel, .ages__grid, .rgrid, .club__panel').forEach(el => el.classList.add('rvl'));
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { threshold: .08 });
 $$('.rvl').forEach(el => io.observe(el));
 
-renderGrid(); renderCart();
+renderGrid(); renderCart(); $('#favCount').hidden = !favs.size;
 })();
