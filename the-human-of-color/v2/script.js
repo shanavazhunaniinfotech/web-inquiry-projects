@@ -1,5 +1,5 @@
 /* =========================================================
-   The Human of Color · Design 2 "Bento" (script)
+   The Human of Color · Version 2 "Atelier" (script)
    ========================================================= */
 (() => {
   "use strict";
@@ -93,38 +93,48 @@
   $("#menuClose").addEventListener("click", closeMenu);
   menu.addEventListener("click", (e) => { if (e.target === menu || e.target.closest("a")) closeMenu(); });
 
+  /* ============ ANNOUNCEMENT ============ */
+  (() => {
+    const msgs = $$("#annMsgs p"); let ai = 0, at;
+    const show = (i) => { ai = (i + msgs.length) % msgs.length; msgs.forEach((m, k) => m.classList.toggle("is-on", k === ai)); clearTimeout(at); at = setTimeout(() => show(ai + 1), 4500); };
+    $$("[data-an]").forEach((b) => b.addEventListener("click", () => show(ai + +b.dataset.an)));
+    show(0);
+  })();
+
   /* ============ HERO ============ */
   function heroIn() {
     if (!window.gsap || reduced) return;
     const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-    tl.from(".b-main", { clipPath: "inset(6% 6% 6% 6% round 40px)", duration: 1.6, ease: "expo.inOut" })
-      .from(".b-main__img", { scale: 1.3, duration: 2.2 }, 0)
-      .from(".hero__h .ln>span", { yPercent: 115, duration: 1.4, stagger: .1 }, .5)
-      .from(".b-main__copy .chip, .hero__row", { y: 24, opacity: 0, duration: 1.1, stagger: .1 }, .8)
-      .from(".b-side > *, .b-row > *", { y: 60, opacity: 0, duration: 1.3, stagger: .08 }, .4);
+    tl.from(".hero__chip", { y: 20, opacity: 0, duration: 1 })
+      .from(".hero__h .ln>span", { yPercent: 110, duration: 1.5, stagger: .12 }, .1)
+      .from(".hero__sub, .hero__cta", { y: 24, opacity: 0, duration: 1.1, stagger: .1 }, .5)
+      .from(".tri__b", { clipPath: "inset(12% 12% 12% 12% round 22px)", duration: 1.8, ease: "expo.inOut" }, .2)
+      .from(".tri__b img", { scale: 1.25, duration: 2.2 }, .2)
+      .from(".tri__a, .tri__c", { y: 120, opacity: 0, duration: 1.6, stagger: .1 }, .6)
+      .from(".tri__rev, .tri__prod, .tri__quiz", { y: 20, opacity: 0, duration: 1, stagger: .1 }, 1.3);
   }
   requestAnimationFrame(heroIn);
 
-  /* ============ PRODUCT RAIL (horizontal scroll) ============ */
-  const track = $("#products"); let activeTab = "all";
+  /* ============ PRODUCT SLIDER ============ */
+  const track = $("#products"), slider = $("#slider"); let activeTab = "all";
   const wish = new Set(JSON.parse(localStorage.getItem("hoc-wish") || "[]"));
+  const TINT = { "curl-cream": "#F3E0D5", "growth-oil": "#EFE3D0", "hair-elixir": "#E7E9DE", "scalp-serum": "#ECE6E1", "butter": "#F1E7DA", "cleanse-bar": "#EEE5DA", "clay-wash": "#F2DCD2", "edge-oil": "#E9E4DC" };
   function renderProducts() {
     const b2b = isB2B();
-    track.innerHTML = SHOP.map((id) => { const p = P[id]; return `<article class="pc" data-tags="${p.tags.join(" ")}">
-      <div class="pc__media" data-qv="${id}" data-cursor="View">
-        ${p.badge ? `<span class="chip pc__badge">${p.badge}</span>` : ""}
-        <button class="pc__wish ${wish.has(id) ? "is-on" : ""}" data-wish="${id}" aria-label="Save ${p.name}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
-        <img class="main" src="${U(p.img, 760, 820)}" alt="${p.name}" loading="lazy">
-        <img class="alt" src="${U(p.alt, 760, 820)}" alt="" loading="lazy">
-        <span class="pc__qv">Quick view</span>
+    track.innerHTML = SHOP.map((id) => { const p = P[id]; return `<article class="pd" data-tags="${p.tags.join(" ")}">
+      <div class="pd__media" data-qv="${id}" data-cursor="View" style="--tint:${TINT[id]}">
+        ${p.badge ? `<span class="chip pd__badge">${p.badge}</span>` : ""}
+        <button class="pd__wish ${wish.has(id) ? "is-on" : ""}" data-wish="${id}" aria-label="Save ${p.name}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+        <img class="main" src="${U(p.img, 700, 875)}" alt="${p.name}" loading="lazy">
+        <img class="alt" src="${U(p.alt, 700, 875)}" alt="" loading="lazy">
+        <button class="pd__add" data-add="${id}">${b2b ? "Add case of 12" : "Add to bag"} · ${b2b ? money2(unitPrice(id) * 12) : money(p.price)}</button>
       </div>
-      <div class="pc__info">
-        <div class="pc__meta"><span><span class="st">★★★★★</span> ${p.rating} (${p.rev})</span><span>${p.size}</span></div>
-        <h3 class="pc__name">${p.name}</h3>
-        <p class="pc__short">${p.short}</p>
-        <div class="pc__row"><span class="pc__price">${b2b ? money2(unitPrice(id)) + `<small>/unit · MSRP ${money(p.price)}</small>` : money(p.price)}</span><button class="pc__add" data-add="${id}">${b2b ? "Case of 12" : "Add"} <i>+</i></button></div>
+      <div class="pd__info">
+        <div class="pd__top"><h3 class="pd__name">${p.name}</h3><span class="pd__price">${b2b ? money2(unitPrice(id)) + `<small>/unit · MSRP ${money(p.price)}</small>` : money(p.price)}</span></div>
+        <p class="pd__short">${p.short}</p>
+        <span class="pd__meta"><span class="st">★★★★★</span> ${p.rating} (${p.rev}) · ${p.size}</span>
       </div></article>`; }).join("") +
-      `<article class="pc pc--end"><h3>Not sure which one? <em>Ask your hair.</em></h3><p>Take the 60-second quiz and get a routine built for your texture, with 10% off the set.</p><a href="#quiz" class="btn btn--light"><span>Take the quiz</span><i>↗</i></a></article>`;
+      `<article class="pd pd--end"><h3>Not sure which one? <em>Ask your hair.</em></h3><p>Take the 60-second quiz and get a routine built for your texture, with 10% off the set.</p><a href="#quiz" class="btn btn--ink btn--sm"><span>Take the quiz</span><i>↗</i></a></article>`;
     filterProducts(activeTab, true);
     if (typeof renderCrown === "function" && crownReady) renderCrown(crownI, true);
     if (typeof renderSteps === "function") renderSteps();
@@ -132,13 +142,24 @@
   function filterProducts(tab, instant) {
     activeTab = tab;
     $$("#shopTabs button").forEach((b) => b.classList.toggle("is-on", b.dataset.tab === tab));
-    const cards = $$(".pc:not(.pc--end)", track);
+    const cards = $$(".pd:not(.pd--end)", track);
     cards.forEach((c) => c.classList.toggle("is-hidden", tab !== "all" && !c.dataset.tags.split(" ").includes(tab)));
     const n = cards.filter((c) => !c.classList.contains("is-hidden")).length; $("#shopCount").textContent = `${String(n).padStart(2, "0")} products`;
-    markFeature();
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
+    slider.scrollLeft = 0; shopProg();
     if (!instant && window.gsap && !reduced) gsap.fromTo(cards.filter((c) => !c.classList.contains("is-hidden")), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .9, stagger: .05, ease: "expo.out", clearProps: "all" });
   }
+  function shopProg() { const m = slider.scrollWidth - slider.clientWidth; const vis = slider.clientWidth / slider.scrollWidth; $("#shopProg").style.width = Math.min(100, (vis + (m > 0 ? slider.scrollLeft / m : 0) * (1 - vis)) * 100) + "%"; }
+  slider.addEventListener("scroll", shopProg, { passive: true }); addEventListener("resize", shopProg);
+  const step = () => { const c = $(".pd:not(.is-hidden)", track); return c ? c.offsetWidth + 16 : 300; };
+  $("#shopPrev").addEventListener("click", () => slider.scrollBy({ left: -step() * 2, behavior: "smooth" }));
+  $("#shopNext").addEventListener("click", () => slider.scrollBy({ left: step() * 2, behavior: "smooth" }));
+  // drag to scroll (desktop)
+  (() => { let down = false, sx = 0, sl = 0, moved = false;
+    slider.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.target.closest("button")) return; down = true; moved = false; sx = e.clientX; sl = slider.scrollLeft; slider.style.scrollSnapType = "none"; });
+    addEventListener("pointermove", (e) => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; slider.scrollLeft = sl - dx; });
+    addEventListener("pointerup", () => { if (!down) return; down = false; slider.style.scrollSnapType = ""; });
+    slider.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  })();
   $$("#shopTabs button").forEach((b) => b.addEventListener("click", () => filterProducts(b.dataset.tab)));
   track.addEventListener("click", (e) => {
     const w = e.target.closest("[data-wish]");
@@ -146,83 +167,54 @@
     if (e.target.closest("[data-add]")) return;
     const q = e.target.closest("[data-qv]"); if (q) openQV(q.dataset.qv);
   });
-  // first visible product becomes the spotlight tile
-  function markFeature() {
-    const vis = $$(".pc:not(.pc--end):not(.is-hidden)", track);
-    $$(".pc", track).forEach((c) => { c.classList.remove("pc--feat"); const r = $(".pc__rank", c); if (r) r.remove(); });
-    const f = vis[0]; if (!f) return;
-    f.classList.add("pc--feat");
-    $(".pc__media", f).insertAdjacentHTML("beforeend", `<span class="pc__rank">No.1<small>${activeTab === "all" ? "Best seller" : "In " + $("#shopTabs .is-on").textContent}</small></span>`);
-  }
   // ritual step products (re-rendered for Business pricing)
   function renderSteps() {
     $$("[data-sp]").forEach((el) => { const id = el.dataset.sp, p = P[id]; el.innerHTML = `<img src="${U(p.img, 120, 120)}" alt="${p.name}" data-qv="${id}"><div><b>${p.name}</b><small>${p.size} · ★ ${p.rating} (${p.rev})</small></div><button data-add="${id}" aria-label="Add ${p.name}"><span>${isB2B() ? money2(unitPrice(id)) + "/unit" : money(p.price)}</span><i>+</i></button>`; });
+    $$("[data-acc-price]").forEach((el) => { const id = el.dataset.accPrice; el.textContent = isB2B() ? money2(unitPrice(id)) + "/unit" : money(P[id].price); });
   }
-  $("#rp").addEventListener("click", (e) => { const q = e.target.closest("img[data-qv]"); if (q) openQV(q.dataset.qv); });
 
-  /* ============ RITUAL (routine player) ============ */
+  /* ============ RITUAL (accordion) ============ */
   const RIT = [
-    { t: "Cleanse", d: "The Shea Cleansing Bar lifts build-up without stripping, so hair stays soft from the very first step.", time: "2 min", where: "In the shower", tint: "#EFE4D6", p: "cleanse-bar", img: "1590439471364-192aa70c0b53", tips: ["Soak hair and scalp completely", "Glide the bar from roots to mid-lengths", "Massage, then rinse with lukewarm water"] },
-    { t: "Hydrate", d: "Baobab Shine Elixir pours slip and moisture into every strand. Detangling takes minutes, not hours.", time: "3 min", where: "On soaking-wet hair", tint: "#E6DDCC", p: "hair-elixir", img: "1617897903246-719242758050", tips: ["Apply to soaking-wet hair", "Work it through in four sections", "Finger-detangle from the ends up"] },
-    { t: "Define", d: "Hibiscus Curl Cream clumps and seals for soft, frizz-free definition that lasts up to five days.", time: "5 min", where: "Section by section", tint: "#F1DCD2", p: "curl-cream", img: "1599305090598-fe179d501227", tips: ["Rake a nickel-size amount through each section", "Shingle or twist for bigger clumps", "Air-dry or diffuse, then hands off"] }
+    { t: "Cleanse", d: "The Shea Cleansing Bar lifts build-up without stripping, so hair stays soft from the very first step.", time: "2 min", where: "In the shower", p: "cleanse-bar", img: "1590439471364-192aa70c0b53", tips: ["Soak hair and scalp completely", "Glide the bar from roots to mid-lengths", "Massage, then rinse with lukewarm water"] },
+    { t: "Hydrate", d: "Baobab Shine Elixir pours slip and moisture into every strand. Detangling takes minutes, not hours.", time: "3 min", where: "On soaking-wet hair", p: "hair-elixir", img: "1617897903246-719242758050", tips: ["Apply to soaking-wet hair", "Work it through in four sections", "Finger-detangle from the ends up"] },
+    { t: "Define", d: "Hibiscus Curl Cream clumps and seals for soft, frizz-free definition that lasts up to five days.", time: "5 min", where: "Section by section", p: "curl-cream", img: "1599305090598-fe179d501227", tips: ["Rake a nickel-size amount through each section", "Shingle or twist for bigger clumps", "Air-dry or diffuse, then hands off"] }
   ];
-  let rpI = 0, rpTimer, rpAuto = true, rpVisible = false;
-  function showStep(i, user) {
-    rpI = (i + RIT.length) % RIT.length; const r = RIT[rpI];
-    if (user) rpAuto = false;
-    $$("#rp .rp__tabs button").forEach((b, k) => { b.classList.toggle("is-on", k === rpI); b.classList.toggle("is-done", k < rpI); b.setAttribute("aria-selected", k === rpI); });
-    $("#rp").style.setProperty("--tint", r.tint);
-    const body = $("#rpBody"), media = $("#rpMedia"), img = $("#rpImg");
-    body.classList.add("is-swap"); media.classList.add("is-swap");
-    setTimeout(() => {
-      $("#rpN").textContent = `Step 0${rpI + 1}`; $("#rpT").textContent = r.t; $("#rpD").textContent = r.d;
-      $("#rpTips").innerHTML = r.tips.map((x) => `<li>${x}</li>`).join("");
-      $("#rpProd").dataset.sp = r.p; renderSteps();
-      $("#rpTime").textContent = r.time; $("#rpWhere").textContent = r.where; $("#rpBig").textContent = `0${rpI + 1}`; $("#rpCount").textContent = `Step ${rpI + 1} of ${RIT.length}`;
-      body.classList.remove("is-swap");
-      img.src = U(r.img, 1100, 1200); img.alt = P[r.p].name;
-      const done = () => media.classList.remove("is-swap"); img.complete ? done() : (img.onload = done);
-    }, 320);
-    queueStep();
-  }
-  function queueStep() {
-    clearTimeout(rpTimer); const bar = $("#rp .rp__tabs .is-on b"); $$("#rp .rp__tabs b").forEach((b) => b.classList.remove("run"));
-    if (!rpAuto || !rpVisible || reduced || !bar) return;
-    void bar.offsetWidth; bar.classList.add("run");
-    rpTimer = setTimeout(() => showStep(rpI + 1), 6000);
-  }
-  $$("#rp .rp__tabs button").forEach((b) => b.addEventListener("click", () => showStep(+b.dataset.s, true)));
-  $("#rpPrev").addEventListener("click", () => showStep(rpI - 1, true));
-  $("#rpNext").addEventListener("click", () => showStep(rpI + 1, true));
-  new IntersectionObserver(([en]) => { rpVisible = en.isIntersecting; queueStep(); }, { threshold: .4 }).observe($("#rp"));
-  $("#rpTips").innerHTML = RIT[0].tips.map((x) => `<li>${x}</li>`).join("");
+  $("#ritAcc").innerHTML = RIT.map((r, i) => `<article class="acc__item ${i === 0 ? "is-open" : ""}">
+    <button class="acc__head" aria-expanded="${i === 0}"><span class="acc__n">0${i + 1}</span><span class="acc__t">${r.t}</span><span class="acc__meta"><b>${r.time}</b>${r.where}</span><span class="acc__price" data-acc-price="${r.p}">${money(P[r.p].price)}</span><i class="acc__ico">+</i></button>
+    <div class="acc__body"><div><div class="acc__in">
+      <div class="acc__img"><img src="${U(r.img, 1100, 690)}" alt="${P[r.p].name}" loading="lazy"></div>
+      <div class="acc__copy"><p>${r.d}</p><ol class="acc__tips">${r.tips.map((x) => `<li>${x}</li>`).join("")}</ol><div class="sp" data-sp="${r.p}"></div></div>
+    </div></div></div></article>`).join("");
+  $("#ritAcc").addEventListener("click", (e) => {
+    const q = e.target.closest("img[data-qv]"); if (q) return openQV(q.dataset.qv);
+    const h = e.target.closest(".acc__head"); if (!h) return;
+    const item = h.parentElement, open = !item.classList.contains("is-open");
+    $$("#ritAcc .acc__item").forEach((x) => { x.classList.toggle("is-open", x === item && open); $(".acc__head", x).setAttribute("aria-expanded", x === item && open); });
+  });
 
-  /* ============ CROWNS (routine switcher) ============ */
+  /* ============ CROWNS (avatars + routine card) ============ */
   const CROWNS = [
-    { t: "Coily, 4A–4C", d: "Shrinkage, dryness and breakage. Your hair drinks moisture fast, so seal it in.", img: "1589156191108-c762ff4b96ab", r: ["cleanse-bar", "butter", "curl-cream"] },
-    { t: "Curly, 3A–3C", d: "Frizz and lost definition. Light moisture plus a cream that clumps without crunch.", img: "1517365830460-955ce3ccd263", r: ["cleanse-bar", "hair-elixir", "curl-cream"] },
-    { t: "Locs & braids", d: "Build-up and itchy scalp under styles. Detox monthly, soothe and refresh weekly.", img: "1507152832244-10d45c7eda57", r: ["clay-wash", "scalp-serum", "hair-elixir"] },
-    { t: "Growth & edges", d: "Thinning edges and slow length. Feed the scalp and protect the hairline.", img: "1531123897727-8f129e1688ce", r: ["growth-oil", "scalp-serum", "edge-oil"] },
-    { t: "For him", d: "Beards, waves and short coils. Soft, clean and sharp without the grease.", img: "1625019030820-e4ed970a6c95", r: ["cleanse-bar", "growth-oil", "butter"] }
+    { t: "Coily, 4A–4C", d: "Shrinkage, dryness and breakage. Your hair drinks moisture fast, so seal it in.", r: ["cleanse-bar", "butter", "curl-cream"] },
+    { t: "Curly, 3A–3C", d: "Frizz and lost definition. Light moisture plus a cream that clumps without crunch.", r: ["cleanse-bar", "hair-elixir", "curl-cream"] },
+    { t: "Locs & braids", d: "Build-up and itchy scalp under styles. Detox monthly, soothe and refresh weekly.", r: ["clay-wash", "scalp-serum", "hair-elixir"] },
+    { t: "Growth & edges", d: "Thinning edges and slow length. Feed the scalp and protect the hairline.", r: ["growth-oil", "scalp-serum", "edge-oil"] },
+    { t: "For him", d: "Beards, waves and short coils. Soft, clean and sharp without the grease.", r: ["cleanse-bar", "growth-oil", "butter"] }
   ];
   let crownI = 0, crownReady = false;
   function renderCrown(i, instant) {
     crownI = i; const c = CROWNS[i], b2b = isB2B();
-    $$("#crownTabs button").forEach((b) => b.classList.toggle("is-on", +b.dataset.c === i));
-    const box = $("#crownImg"), img = $("img", box);
-    if (instant) img.src = U(c.img, 1000, 1100);
-    else { box.classList.add("is-swap"); setTimeout(() => { img.src = U(c.img, 1000, 1100); img.onload = () => box.classList.remove("is-swap"); }, 350); }
-    $("#crownCap").innerHTML = `<b>${c.t}</b><span>${c.d}</span>`;
-    $("#crownProds").innerHTML = c.r.map((id, k) => `<div class="cp"><img src="${U(P[id].img, 160, 160)}" alt="${P[id].name}" data-qv="${id}"><div><small>Step ${k + 1} · ${P[id].step}</small><b>${P[id].name}</b><span>${b2b ? money2(unitPrice(id)) + "/unit" : money(P[id].price)} · ★ ${P[id].rating}</span></div><button data-add="${id}" aria-label="Add ${P[id].name}">+</button></div>`).join("");
+    $$("#crownTabs button").forEach((b) => { b.classList.toggle("is-on", +b.dataset.c === i); b.setAttribute("aria-selected", +b.dataset.c === i); });
+    $("#crownName").textContent = c.t; $("#crownDesc").textContent = c.d;
+    $("#crownProds").innerHTML = c.r.map((id, k) => `<div class="rpc"><div class="rpc__img" data-qv="${id}"><img src="${U(P[id].img, 500, 500)}" alt="${P[id].name}" loading="lazy"><span>Step ${k + 1} · ${P[id].step}</span></div><div class="rpc__b"><div><b>${P[id].name}</b><small>${b2b ? money2(unitPrice(id)) + "/unit" : money(P[id].price)} · ★ ${P[id].rating}</small></div><button data-add="${id}" aria-label="Add ${P[id].name}">+</button></div></div>`).join("");
     const tot = c.r.reduce((s, id) => s + P[id].price, 0);
-    $("#crownTotal").innerHTML = b2b ? `${money2(c.r.reduce((s, id) => s + unitPrice(id), 0))}<small style="font-size:.8rem;color:var(--ink-3)"> /unit set</small>` : `<s>${money2(tot)}</s> ${money2(tot * .9)}`;
+    $("#crownTotal").innerHTML = b2b ? `${money2(c.r.reduce((s, id) => s + unitPrice(id), 0))}<small style="font-size:.8rem;color:var(--ink-3);font-weight:500"> /unit set</small>` : `<s>${money2(tot)}</s>${money2(tot * .9)} <span class="save">−10%</span>`;
   }
   $$("#crownTabs button").forEach((b) => b.addEventListener("click", () => renderCrown(+b.dataset.c)));
-  $("#crownProds").addEventListener("click", (e) => { const q = e.target.closest("img[data-qv]"); if (q) openQV(q.dataset.qv); });
+  $("#crownProds").addEventListener("click", (e) => { if (e.target.closest("[data-add]")) return; const q = e.target.closest("[data-qv]"); if (q) openQV(q.dataset.qv); });
   $("#crownAdd").addEventListener("click", () => { CROWNS[crownI].r.forEach((id) => addToCart(id, isB2B() ? 12 : 1, isB2B() ? { silent: true } : { pct: .1, tag: "Routine −10%", silent: true })); openCart(); });
   crownReady = true;
 
-  /* ============ INGREDIENTS (orbit) ============ */
+  /* ============ INGREDIENTS (index list) ============ */
   const INGS = [
     { n: "Shea butter", t: "Seals hydration into thirsty 4C strands and keeps it there for days.", from: "West Africa", best: "4B–4C, dry ends", img: "1624454002302-36b824d7bd0a", in: ["butter", "cleanse-bar"] },
     { n: "Baobab oil", t: "Featherlight omegas that soften and add shine without weighing hair down.", from: "Senegal", best: "All textures, shine", img: "1608571423902-eed4a5ad8108", in: ["hair-elixir"] },
@@ -230,29 +222,17 @@
     { n: "Rosemary", t: "A scalp-stimulating classic for fuller-looking edges and length.", from: "Mediterranean", best: "Edges & length", img: "1515377905703-c4788e51af15", in: ["growth-oil", "edge-oil"] },
     { n: "Aloe vera", t: "Soothes itchy scalps and adds slip for gentler detangling.", from: "Sun-grown", best: "Itchy, flaky scalp", img: "1573461160327-b450ce3d8e7f", in: ["scalp-serum", "clay-wash"] }
   ];
-  let ingI = 0, ingTimer, ingAuto = true, ingVisible = false;
-  function showIng(i, user) {
-    ingI = (i + INGS.length) % INGS.length; const g = INGS[ingI];
-    if (user) ingAuto = false;
-    $$("#ingStage .obub").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === ingI));
-    $("#ingN").textContent = `0${ingI + 1} / 0${INGS.length}`;
-    $("#ingName").textContent = g.n; $("#ingTxt").textContent = g.t; $("#ingFrom").textContent = g.from; $("#ingFor").textContent = g.best;
+  $("#ingList").innerHTML = INGS.map((g, i) => `<li class="${i === 0 ? "is-on" : ""}"><button data-i="${i}" aria-expanded="${i === 0}"><span class="ing__n">0${i + 1}</span><span class="ing__name">${g.n}</span><span class="ing__from">${g.from}</span></button><div class="ing__more"><div><p>${g.t}</p><small>Best for: <b>${g.best}</b></small></div></div></li>`).join("");
+  let ingI = -1;
+  function showIng(i) {
+    if (i === ingI) return; ingI = i; const g = INGS[i];
+    $$("#ingList li").forEach((li, k) => { li.classList.toggle("is-on", k === i); $("button", li).setAttribute("aria-expanded", k === i); });
     $("#ingProds").innerHTML = g.in.map((id) => `<button data-qv="${id}"><img src="${U(P[id].img, 80, 80)}" alt="">${P[id].name}</button>`).join("");
-    const core = $(".orbit__core"), img = $("#ingImg");
-    core.classList.add("is-swap"); setTimeout(() => { img.src = U(g.img, 900, 900); img.alt = g.n; const done = () => core.classList.remove("is-swap"); img.complete ? done() : (img.onload = done); }, 300);
-    queueIng();
+    const fr = $("#ingFrame"), img = $("#ingImg");
+    fr.classList.add("is-swap"); setTimeout(() => { img.src = U(g.img, 1000, 1100); img.alt = g.n; const done = () => fr.classList.remove("is-swap"); img.complete ? done() : (img.onload = done); }, 300);
   }
-  function queueIng() {
-    clearTimeout(ingTimer); const bar = $("#ingBar"); bar.classList.remove("run");
-    if (!ingAuto || !ingVisible || reduced) return;
-    void bar.offsetWidth; bar.classList.add("run");
-    ingTimer = setTimeout(() => showIng(ingI + 1), 5000);
-  }
-  $$("#ingStage .obub").forEach((b) => { b.addEventListener("click", () => showIng(+b.dataset.i, true)); if (fine) b.addEventListener("mouseenter", () => showIng(+b.dataset.i, true)); });
-  $("#ingPrev").addEventListener("click", () => showIng(ingI - 1, true));
-  $("#ingNext").addEventListener("click", () => showIng(ingI + 1, true));
+  $$("#ingList button").forEach((b) => { b.addEventListener("click", () => showIng(+b.dataset.i)); if (fine) b.addEventListener("mouseenter", () => showIng(+b.dataset.i)); });
   $("#ingProds").addEventListener("click", (e) => { const q = e.target.closest("[data-qv]"); if (q) openQV(q.dataset.qv); });
-  new IntersectionObserver(([en]) => { ingVisible = en.isIntersecting; queueIng(); }, { threshold: .35 }).observe($("#orbit"));
   showIng(0);
 
   /* ============ BUNDLE BUILDER ============ */
@@ -298,7 +278,7 @@
     $("#quizAdd").addEventListener("click", () => { routine.forEach((id) => addToCart(id, 1, { pct: .1, tag: "Quiz ritual −10%", silent: true })); openCart(); });
   })();
 
-  /* ============ REVIEWS (moving walls) ============ */
+  /* ============ REVIEWS (score + grid) ============ */
   const REVS = [
     { n: "Aaliyah M.", t: "4", h: "4C · high porosity", q: "First curl cream that doesn't leave my 4C crunchy or white. Day four and it's still soft.", p: "curl-cream", img: "1530785602389-07594beb8b73" },
     { n: "Keisha D.", t: "biz", h: "Salon owner, Atlanta", q: "Clients kept asking what I used, so we started retailing it. We reorder every month, and wholesale was easy to set up.", p: "kit-washday", img: "1611432579402-7037e3e2c1e4" },
@@ -312,15 +292,15 @@
   ];
   const PH = ["1619451334792-150fd785ee74", "1599305090598-fe179d501227", "1573461160327-b450ce3d8e7f", "1608571423539-e951b9b3871e"];
   const rc = (r) => `<article class="rc"><div class="rc__top"><span class="st">★★★★★</span><span>✓ Verified ${r.t === "biz" ? "business" : "buyer"}</span></div><q>${r.q}</q><div class="rc__who"><img src="${U(r.img, 80, 80)}" alt=""><div><b>${r.n}</b><small>${r.h}</small></div><button class="rc__prod" data-qv="${r.p}">${P[r.p].name}</button></div></article>`;
-  function renderRevs(f = "all") {
-    let list = REVS.filter((r) => f === "all" || r.t === f);
-    while (list.length < 5) list = list.concat(list);
-    const half = Math.ceil(list.length / 2), a = list.slice(0, half), b = list.slice(half).length ? list.slice(half) : list;
-    const mix = (arr, k) => arr.map((r, i) => rc(r) + (i % 2 === k ? `<article class="rc rc--photo"><img src="${U(PH[(i + k) % PH.length], 560, 520)}" alt="" loading="lazy"></article>` : "")).join("");
-    $("#wallA").innerHTML = mix(a, 0) + mix(a, 0);
-    $("#wallB").innerHTML = mix(b, 1) + mix(b, 1);
+  const REV0 = matchMedia("(max-width: 640px)").matches ? 3 : 6; let revF = "all", revN = REV0;
+  function renderRevs(f = revF) {
+    if (f !== revF) revN = REV0; revF = f;
+    const list = REVS.filter((r) => f === "all" || r.t === f);
+    $("#revList").innerHTML = list.slice(0, revN).map((r, i) => rc(r) + (i === 1 ? `<article class="rc rc--photo"><img src="${U(PH[0], 700, 560)}" alt="Customer photo" loading="lazy"></article>` : i === 4 ? `<article class="rc rc--photo"><img src="${U(PH[2], 700, 560)}" alt="Customer photo" loading="lazy"></article>` : "")).join("");
+    $("#revMore").hidden = list.length <= revN;
   }
-  $("#revWalls").addEventListener("click", (e) => { const b = e.target.closest("[data-qv]"); if (b) openQV(b.dataset.qv); });
+  $("#revList").addEventListener("click", (e) => { const b = e.target.closest("[data-qv]"); if (b) openQV(b.dataset.qv); });
+  $("#revMore").addEventListener("click", () => { revN += 6; renderRevs(); });
   $$("#revFilters button").forEach((b) => b.addEventListener("click", () => { $$("#revFilters button").forEach((x) => x.classList.remove("is-on")); b.classList.add("is-on"); renderRevs(b.dataset.f); }));
   renderRevs();
 
@@ -459,7 +439,7 @@
   exit.addEventListener("click", (e) => { if (e.target === exit) closeExit(); });
   $("#exitForm").addEventListener("submit", (e) => { e.preventDefault(); e.target.outerHTML = `<p class="join__ok" style="margin:14px 0">Your code: <b>CROWN15</b> ✿</p>`; setTimeout(closeExit, 2400); });
   if (params.get("popup") === "1") setTimeout(() => (exit.hidden = false), 1500);
-  else if (fine && !sessionStorage.getItem("hoc3-exit")) document.addEventListener("mouseout", (e) => { if (!e.relatedTarget && e.clientY < 8 && scrollY > innerHeight && !sessionStorage.getItem("hoc3-exit")) { sessionStorage.setItem("hoc3-exit", 1); exit.hidden = false; } });
+  else if (fine && !sessionStorage.getItem("hoc-v2-exit")) document.addEventListener("mouseout", (e) => { if (!e.relatedTarget && e.clientY < 8 && scrollY > innerHeight && !sessionStorage.getItem("hoc-v2-exit")) { sessionStorage.setItem("hoc-v2-exit", 1); exit.hidden = false; } });
   let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("is-on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("is-on"), 2600); }
   document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!qv.hidden) return closeQV(); if (!exit.hidden) return closeExit(); if (cartEl.classList.contains("is-open")) return closeCart(); if (!search.hidden) return closeSearch(); if (!menu.hidden) closeMenu(); });
   (() => { const bar = $("#stickyBar"), hero = $(".hero"), foot = $(".foot"); addEventListener("scroll", () => { bar.classList.toggle("is-on", hero.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight && !cartEl.classList.contains("is-open")); }, { passive: true }); })();
@@ -471,20 +451,20 @@
 
   /* ============ NOTES (?notes=1) ============ */
   const NOTES = [
-    ["Announcement bar + header", "A slim moving ribbon answers the top questions (shipping, quiz discount, wholesale, guarantee). The floating pill header stays out of the way but keeps the <b>Personal / Business switch</b> and bag one tap away.", ["Business mode swaps every price to wholesale, adds by the case and turns the cart into a volume-tier tracker"], "Shopify B2B catalogs and company price lists power Business mode."],
-    ["Bento hero", "Instead of one banner, the first screen is a bento grid that does four jobs at once: emotion (big portrait + headline), a buyable best seller, social proof (4.9 from 1,248) and a guided path (quiz).", ["Shoppers can add the #1 product without scrolling", "The quiz tile catches people who don't know what to buy"], "Custom Online Store 2.0 sections, editable blocks."],
-    ["Values + numbers", "A big moving line of what's NOT in the products, then four quick numbers. Ingredient worries get answered before the product section starts.", null, null],
-    ["Best sellers (spotlight grid)", "The #1 product gets a big spotlight tile with its rating, short benefit and one-click add, and the rest sit in a clean grid around it. Shoppers see all 8 products at once with no extra scrolling, and the order tells them what's most popular.", ["Real photos with a second image on hover, quick view and wishlist", "Tabs filter by need; the first product in each tab becomes the spotlight", "Ends with a quiz tile for undecided shoppers, plus a trust strip (shipping, promise, pay in 4, clean)"], "Shopify collections sorted by best selling + quantity rules for case packs."],
-    ["Shop by hair type", "Pick your texture and the routine changes instantly: photo, problem, three products and a routine price with 10% off. Turns browsing into a ready-made basket.", null, "Collections + hair-type metafields, bundle discount."],
-    ["Wash-day ritual (routine player)", "One large card walks shoppers through the routine like a story: the step tabs fill up and move on by themselves, and the photo, colour, how-to tips and product change with each step. One focused step at a time is easier to follow than a wall of three cards, and every step has its own Add button.", ["The kit bar underneath turns three separate buys into one box and shows the $10 saving", "Prices switch to wholesale in Business mode"], "Shopify Bundles for the ritual kit; step content from a metaobject so the brand can edit it."],
-    ["Ingredients (orbit)", "Five hero botanicals circle a large photo. Tap or hover one to see what it does, where it's from, what hair it's best for and which products it's in, with links into quick view. It plays on its own until someone interacts.", ["The 'Always free from' row answers the clean-beauty question straight away", "Claims, origins and 'best for' notes are placeholders until we have the brand's real data"], "Product metafields for ingredients, so this section updates itself."],
-    ["Kits & bundle builder", "A bento of the two ready-made kits plus a build-your-own with tiered savings. Bundles are the fastest way to raise average order value.", null, "Shopify Bundles + automatic volume discounts."],
-    ["Routine quiz", "Quizzes are one of the strongest converters in beauty. Three questions turn 'I don't know what to buy' into a 3-product basket with 10% off.", ["Answers can feed email segments for personalised follow-ups"], "Native section or Octane AI, synced to Klaviyo / Shopify Email."],
-    ["Reviews (moving walls)", "Two rows of reviews glide in opposite directions, mixed with customer photos. It feels like a busy community. Hover pauses it, and filters let people find their hair type or professionals.", ["All names, quotes and numbers are placeholders"], "Judge.me or Okendo with hair-type fields."],
-    ["Our story", "A giant photo-filled 'ROOTED' word and a short founder quote build the emotional connection after the proof sections.", ["Copy is a draft for the founder to personalise"], null],
-    ["Wholesale hub", "A dark bento section so pros instantly know 'this part is for me': tiers, a profit calculator, perks and a short 3-step application.", ["'Switch to wholesale prices' sends pros straight into Business mode"], "Shopify B2B: company accounts, price lists, Net 30, quantity rules + Shopify Forms."],
-    ["FAQ", "Shopper and business tabs handle the last objections, with a real-person help card.", null, null],
-    ["Crown Club signup", "A full-width photo card turns not-ready visitors into subscribers with 15% off. The exit popup (?popup=1) makes the same offer.", null, "Shopify Email or Klaviyo welcome flow."],
+    ["Announcement bar + header", "A calm rotating message bar answers the top questions one at a time (shipping, quiz discount, wholesale, guarantee). The centered logo header keeps the brand front and center, with the <b>Personal / Business switch</b> and bag always one tap away.", ["Business mode swaps every price to wholesale, adds by the case and turns the cart into a volume-tier tracker"], "Shopify B2B catalogs and company price lists power Business mode."],
+    ["Hero (big type + image triptych)", "A confident editorial headline sits on top, with three images underneath: real people on the left and center, the #1 product on the right. Each image also does a job: social proof (4.9 from 1,248), a guided path (quiz) and a one-click add for the best seller.", ["Shoppers can buy without scrolling", "The quiz card catches people who don't know what to buy"], "Custom Online Store 2.0 section with editable image blocks."],
+    ["Numbers strip", "Four quick facts in a clean ruled row answer 'does it work and is it clean?' before the shop starts.", null, null],
+    ["Best sellers (product slider)", "A classic, familiar shop row that's easy to use on any device: drag, swipe or use the arrows. Each card has a soft colour, a second photo on hover and an 'Add to bag' button that slides up, so buying takes one click.", ["Tabs filter by need; a progress bar shows how much is left", "Ends with a quiz card so undecided shoppers aren't lost"], "Shopify collections sorted by best selling + quantity rules for case packs."],
+    ["Shop by hair type", "Shoppers tap the photo that looks like their hair, and a routine card shows three matched products with a 10% routine price. Faces make it personal and easy to choose.", null, "Collections + hair-type metafields, bundle discount."],
+    ["Wash-day ritual (editorial accordion)", "Big, magazine-style rows for each step. Opening a step shows the photo, how-to tips and the product with its own add button. It reads like a guide, not an ad, and the kit bar underneath turns three buys into one box.", null, "Shopify Bundles for the ritual kit; step content from a metaobject."],
+    ["Ingredients (index list)", "An elegant list of the five hero botanicals. Hover or tap one to change the large photo and see what it does, what hair it's best for and which products contain it.", ["Claims, origins and 'best for' notes are placeholders until we have the brand's real data"], "Product metafields for ingredients."],
+    ["Kits & bundle builder", "Two side-by-side kit cards with clear savings, then a build-your-own bundle with tiered discounts. Bundles are the fastest way to raise average order value.", null, "Shopify Bundles + automatic volume discounts."],
+    ["Routine quiz", "A warm, light card with a real photo next to the quiz. Three questions turn 'I don't know what to buy' into a 3-product basket with 10% off.", ["Answers can feed email segments for personalised follow-ups"], "Native section or Octane AI, synced to Klaviyo / Shopify Email."],
+    ["Reviews (score + grid)", "A rating summary with star bars builds instant trust, and filters let people find reviews from their own hair type or from professionals. Review cards mix with customer photos, with 'Show more' to keep the page tidy.", ["All names, quotes and numbers are placeholders"], "Judge.me or Okendo with hair-type fields."],
+    ["Our story", "A layered photo collage with the logo badge and a short founder quote builds an emotional connection after the proof sections.", ["Copy is a draft for the founder to personalise"], null],
+    ["Wholesale hub", "A soft green section so pros instantly know 'this part is for me': tiers, perks, a profit calculator and a short 3-step application, all side by side.", ["'Switch to wholesale prices' sends pros straight into Business mode"], "Shopify B2B: company accounts, price lists, Net 30, quantity rules + Shopify Forms."],
+    ["FAQ", "A clean centered list with shopper and business tabs handles the last objections, with a real-person help row.", null, null],
+    ["Crown Club signup", "A bold split card turns not-ready visitors into subscribers with 15% off. The exit popup (?popup=1) makes the same offer.", null, "Shopify Email or Klaviyo welcome flow."],
     ["Footer", "Clear paths for shoppers, businesses and help, plus a large wordmark and payment icons as a final trust signal.", null, null]
   ];
   if (params.get("notes") === "1") {
@@ -510,19 +490,25 @@
     if (window.ScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
   }
   // reveals (IntersectionObserver: robust to jump-scrolling)
-  const RV = [".sec__head > *", ".shop__head > *", ".val", ".sw", ".kb", ".build", ".rp", ".rkit", ".orbit", ".free", ".shop__trust", ".quiz__box", ".rev__head > *", ".ugc", ".story__grid > *", ".pro__head > *", ".pb", ".faq__grid > div:first-child > *", ".qa", ".foot__top", ".join__c > *"];
+  const RV = [".head > *", ".head > div > *", ".val", ".avatars", ".routine", ".acc__item", ".kitbar", ".ing__media", ".ing__list li", ".free", ".kit", ".bld", ".qz", ".score", ".ugc", ".story2__media", ".story2__copy > *", ".pro2__copy > *", ".pro2__side > *", ".faq2__tabs", ".qa", ".help", ".join2", ".foot__top > *"];
   if (!reduced) {
-    $$(RV.join(",")).forEach((el) => { el.classList.add(el.matches(".kb,.pb,.sw,.quiz__box,.build") ? "rv-sc" : "rv"); el.style.transitionDelay = Math.min([...el.parentElement.children].indexOf(el), 6) * 70 + "ms"; });
+    $$(RV.join(",")).forEach((el) => { if (el.classList.contains("rv") || el.classList.contains("rv-sc")) return; el.classList.add(el.matches(".routine,.kit,.bld,.qz,.join2,.ing__media,.story2__media,.pro2__side > *") ? "rv-sc" : "rv"); el.style.transitionDelay = Math.min([...el.parentElement.children].indexOf(el), 6) * 70 + "ms"; });
     const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting || en.boundingClientRect.top < 0) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
     $$(".rv, .rv-sc").forEach((el) => io.observe(el));
   }
   if (window.gsap && window.ScrollTrigger && !reduced) {
     gsap.registerPlugin(ScrollTrigger);
-    gsap.to(".b-main__img", { yPercent: -10, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-    gsap.to(".join__bg", { yPercent: -14, ease: "none", scrollTrigger: { trigger: ".join", start: "top bottom", end: "bottom top", scrub: true } });
-    gsap.fromTo(".story__word", { backgroundPosition: "50% 20%" }, { backgroundPosition: "50% 80%", ease: "none", scrollTrigger: { trigger: ".story", start: "top bottom", end: "bottom top", scrub: true } });
-    gsap.from(".story__word", { yPercent: 30, opacity: 0, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: ".story__word", start: "top 90%", once: true } });
-    gsap.from(".foot__word", { yPercent: 50, opacity: 0, duration: 1.8, ease: "expo.out", scrollTrigger: { trigger: ".foot__word", start: "top 98%", once: true } });
+    ScrollTrigger.matchMedia({
+      "(min-width: 961px)": () => {
+        const a = gsap.to(".tri__a", { y: -110, ease: "none", scrollTrigger: { trigger: ".tri", start: "top bottom", end: "bottom top", scrub: true } });
+        const c = gsap.to(".tri__c", { y: -170, ease: "none", scrollTrigger: { trigger: ".tri", start: "top bottom", end: "bottom top", scrub: true } });
+        const b = gsap.to(".tri__b img", { scale: 1.08, ease: "none", scrollTrigger: { trigger: ".tri", start: "top bottom", end: "bottom top", scrub: true } });
+        return () => { a.kill(); c.kill(); b.kill(); };
+      }
+    });
+    gsap.to(".join__bg", { yPercent: -14, ease: "none", scrollTrigger: { trigger: ".join2", start: "top bottom", end: "bottom top", scrub: true } });
+    gsap.to(".story2__media .s-b", { yPercent: -18, ease: "none", scrollTrigger: { trigger: ".story2", start: "top bottom", end: "bottom top", scrub: true } });
+    gsap.from(".foot__word", { yPercent: 40, opacity: 0, duration: 1.8, ease: "expo.out", scrollTrigger: { trigger: ".foot__word", start: "top 98%", once: true } });
     $$("[data-count]").forEach((el) => { const end = +el.dataset.count, dec = +(el.dataset.dec || 0); ScrollTrigger.create({ trigger: el, start: "top 95%", once: true, onEnter: () => { const o = { v: 0 }; gsap.to(o, { v: end, duration: 2, ease: "expo.out", onUpdate: () => (el.textContent = end >= 1000 ? Math.round(o.v).toLocaleString() : o.v.toFixed(dec)) }); } }); });
     addEventListener("load", () => ScrollTrigger.refresh());
   } else {
