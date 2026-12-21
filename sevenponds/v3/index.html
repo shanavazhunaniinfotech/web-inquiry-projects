@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SevenPonds | Embracing the End-of-Life Experience</title>
+<meta name="description" content="Calm, expert guidance for every step of the end-of-life journey: free planning guides, trusted venues and services, events, and the SevenPonds Magazine.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0a1f">
+<link rel="icon" href="../images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body class="is-loading">
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- The living pond: fixed 3D scene behind the whole page -->
+<canvas class="scene" aria-hidden="true"></canvas>
+<div class="scene-fallback" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- Loader -->
+<div class="loader" aria-hidden="true">
+  <div class="loader__in">
+    <img src="../images/logo.svg" alt="" class="loader__logo">
+    <p class="loader__line"><span>A gentle place for life's</span> <em>most meaningful transition</em></p>
+    <div class="loader__bar"><i></i></div>
+  </div>
+</div>
+
+<!-- Cursor -->
+<div class="cursor" aria-hidden="true"><span class="cursor__ring"><em></em></span><span class="cursor__dot"></span></div>
+
+<!-- Chapter rail (desktop) -->
+<aside class="rail" aria-hidden="true">
+  <span class="rail__k">Night</span>
+  <div class="rail__line"><i class="rail__sun"></i></div>
+  <span class="rail__k">Dawn</span>
+  <span class="rail__now"><b data-rail-n>00</b><span data-rail-t>Welcome</span></span>
+</aside>
+
+<!-- Announcement -->
+<div class="announce" data-note="1">
+  <span class="announce__tag">Free ebook</span>
+  <span class="announce__t">7 Ways to Create an Amazing Celebration of Life</span>
+  <button class="announce__a" data-open="ebook">Get it free →</button>
+</div>
+
+<!-- Header -->
+<header class="header">
+  <a href="#top" class="logo" aria-label="SevenPonds home"><img src="../images/logo.svg" alt="SevenPonds" width="170" height="28"></a>
+  <nav class="nav" aria-label="Main">
+    <a href="#guides">Guides</a><a href="#ponds">Learn</a><a href="#services">Venues &amp; Services</a><a href="#events">Events</a><a href="#magazine">Magazine</a><a href="#library">Library</a>
+  </nav>
+  <div class="header__r">
+    <button class="hbtn hbtn--icon" data-open="search" aria-label="Search"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button class="hbtn" data-open="kit" aria-label="Open my planning kit"><span>My Kit</span><b class="kit-count" data-kit-count>0</b></button>
+    <a href="#urgent" class="hbtn hbtn--solid">Someone just died?</a>
+    <button class="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="mnav" aria-hidden="true">
+  <nav>
+    <a href="#guides"><i>I</i>Planning Guides</a><a href="#ponds"><i>II</i>Learn</a><a href="#services"><i>III</i>Venues &amp; Services</a><a href="#events"><i>IV</i>Events</a><a href="#magazine"><i>V</i>Magazine</a><a href="#library"><i>VI</i>Healing Library</a>
+  </nav>
+  <div class="mnav__f"><a href="#urgent" class="btn btn--dawn btn--block">Someone just died? Start here</a><a class="mnav__tel" href="tel:14154313717">Talk to us · 1 (415) 431-3717</a></div>
+</div>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top" data-chapter="00|Welcome" data-note="2">
+  <p class="hero__k"><span class="hero__line"></span>SevenPonds · Embracing the end-of-life experience<span class="hero__line"></span></p>
+  <h1 class="hero__t" aria-label="The end of life can be beautiful.">
+    <span class="hero__row" data-letters>The end of life</span>
+    <span class="hero__row hero__row--it" data-letters>can be beautiful.</span>
+  </h1>
+  <p class="hero__sub">Expert guidance, step-by-step planning guides and trusted local services. All in one calm place, free to read, at your own pace.</p>
+
+  <div class="intent" role="group" aria-labelledby="intent-q">
+    <p class="intent__q" id="intent-q">Tell us where you are. We'll show you where to begin.</p>
+    <div class="intent__opts">
+      <button class="intent__o is-on" data-path="died"><i>01</i>I've just lost someone</button>
+      <button class="intent__o" data-path="celebrate"><i>02</i>I'm planning a memorial</button>
+      <button class="intent__o" data-path="grief"><i>03</i>I'm grieving</button>
+      <button class="intent__o" data-path="ahead"><i>04</i>I'm planning ahead</button>
+      <button class="intent__o" data-path="ill"><i>05</i>I'm caring for someone</button>
+    </div>
+    <div class="intent__card" aria-live="polite">
+      <ol class="intent__steps"></ol>
+      <a href="#urgent" class="btn btn--dawn intent__cta magnetic">Show me where to start <span class="arr">→</span></a>
+    </div>
+  </div>
+
+  <div class="hero__foot">
+    <span class="hero__hint"><span class="hero__ring"></span>Touch the water</span>
+    <span class="hero__scroll">Scroll from night to dawn <i></i></span>
+  </div>
+</section>
+
+<!-- ================= I. URGENT ================= -->
+<section class="sec urgent" id="urgent" data-chapter="I|If today is the day" data-note="3">
+  <div class="wrap urgent__in">
+    <div class="urgent__l">
+      <p class="kicker"><span>Chapter I</span>If someone has just died</p>
+      <h2 class="display" data-split>Breathe. You don't have to do <em>everything today.</em></h2>
+      <p class="lead">Only a few things matter in the first 24 to 48 hours. Tick them off as you go. This page remembers your place.</p>
+      <div class="breath" aria-hidden="true"><span class="breath__c"></span><span class="breath__w">breathe in</span></div>
+      <p class="urgent__tel">Need a real person? <a href="tel:14154313717">1 (415) 431-3717</a></p>
+    </div>
+    <div class="glass urgent__card">
+      <div class="urgent__top">
+        <div><p class="mini">The first 48 hours</p><p class="urgent__t">Your gentle checklist</p></div>
+        <div class="prog"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="prog__bar" cx="22" cy="22" r="19"/></svg><b data-urgent-count>0/6</b></div>
+      </div>
+      <ol class="check">
+        <li><label><input type="checkbox"><span class="check__b"></span><span><b>Get a legal pronouncement of death</b><small>A doctor or hospice nurse. At home, call 911 if unexpected.</small></span></label></li>
+        <li><label><input type="checkbox"><span class="check__b"></span><span><b>Tell close family and friends</b><small>Ask one person to help share the news.</small></span></label></li>
+        <li><label><input type="checkbox"><span class="check__b"></span><span><b>Look for a will or end-of-life wishes</b><small>Pre-arranged plans, organ donation or burial wishes.</small></span></label></li>
+        <li><label><input type="checkbox"><span class="check__b"></span><span><b>Choose a funeral home or cremation provider</b><small>Compare options and prices. Take your time.</small></span></label></li>
+        <li><label><input type="checkbox"><span class="check__b"></span><span><b>Care for dependents, pets and the home</b><small>Secure the house, car and valuables.</small></span></label></li>
+        <li><label><input type="checkbox"><span class="check__b"></span><span><b>Order death certificates</b><small>Usually 8–12 copies for banks, insurance and benefits.</small></span></label></li>
+      </ol>
+      <div class="urgent__ctas">
+        <a href="https://sevenponds.com/planning-guides/when-someone-dies" class="btn btn--dawn">Open the full guide <span class="arr">→</span></a>
+        <button class="btn btn--line" data-add="when-dies">+ Save to my kit</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= II. SEVEN PONDS ================= -->
+<section class="sec ponds" id="ponds" data-chapter="II|Seven ponds" data-note="4">
+  <div class="wrap">
+    <div class="ponds__head">
+      <p class="kicker"><span>Chapter II</span>All of your end-of-life needs</p>
+      <h2 class="display" data-split>Seven ponds. <em>One gentle place.</em></h2>
+    </div>
+    <div class="pondfield">
+      <div class="pondfield__center" aria-live="polite">
+        <span class="pf__n">01</span>
+        <h3 class="pf__t">Learn</h3>
+        <p class="pf__d">Plain-English answers on serious illness, hospice, advance directives, funerals and grief.</p>
+        <a class="btn btn--dawn btn--sm pf__a" href="https://sevenponds.com/learn-about-end-of-life">Explore topics <span class="arr">→</span></a>
+      </div>
+      <button class="pond is-on" style="--x:12%;--y:14%;--s:190px;--d:0s" data-i="0"><img src="../images/p-learn.jpg" alt="" loading="lazy"><span>Learn</span></button>
+      <button class="pond" style="--x:4%;--y:58%;--s:150px;--d:-2s" data-i="1"><img src="../images/p-plan.jpg" alt="" loading="lazy"><span>Plan</span></button>
+      <button class="pond" style="--x:26%;--y:76%;--s:170px;--d:-4s" data-i="2"><img src="../images/p-gather.jpg" alt="" loading="lazy"><span>Gather</span></button>
+      <button class="pond" style="--x:74%;--y:6%;--s:160px;--d:-1s" data-i="3"><img src="../images/p-find.jpg" alt="" loading="lazy"><span>Find</span></button>
+      <button class="pond" style="--x:86%;--y:44%;--s:190px;--d:-3s" data-i="4"><img src="../images/denmark.jpg" alt="" loading="lazy"><span>Read</span></button>
+      <button class="pond" style="--x:66%;--y:76%;--s:150px;--d:-5s" data-i="5"><img src="../images/p-heal.jpg" alt="" loading="lazy"><span>Heal</span></button>
+      <button class="pond" style="--x:44%;--y:0%;--s:130px;--d:-2.5s" data-i="6"><img src="../images/p-connect.jpg" alt="" loading="lazy"><span>Connect</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= III. GUIDES ================= -->
+<section class="sec guides paper" id="guides" data-chapter="III|Planning guides" data-note="5">
+  <div class="wrap">
+    <div class="head-split">
+      <div>
+        <p class="kicker kicker--ink"><span>Chapter III</span>Step-by-step planning guides</p>
+        <h2 class="display display--ink" data-split>Know exactly <em>what comes next.</em></h2>
+      </div>
+      <p class="lead lead--ink">Each guide turns a hard task into small, clear steps, with a free checklist you can print or share with family.</p>
+    </div>
+    <div class="acc5" data-guides></div>
+  </div>
+</section>
+
+<!-- ================= IV. EBOOK ================= -->
+<section class="sec ebook" id="ebook" data-chapter="IV|A gift for you" data-note="6">
+  <div class="wrap ebook__in">
+    <div class="ebook__copy">
+      <p class="kicker"><span>Chapter IV</span>Our most-loved free guide</p>
+      <h2 class="display" data-split>Plan a memorial that feels <em>truly like them.</em></h2>
+      <ul class="ebook__list">
+        <li><b>01</b>Choosing a meaningful venue and theme</li>
+        <li><b>02</b>Music, readings and rituals that tell their story</li>
+        <li><b>03</b>Keepsakes for guests + a printable checklist</li>
+      </ul>
+      <form class="capture" data-form="ebook" novalidate>
+        <label class="sr" for="eb-email">Email address</label>
+        <input id="eb-email" type="email" placeholder="Your email address" required autocomplete="email">
+        <button class="btn btn--dawn" type="submit">Send me the free ebook</button>
+        <p class="capture__fine">🔒 Instant download, plus our monthly magazine. Unsubscribe any time.</p>
+        <p class="capture__ok" hidden>Thank you. It's on its way to your inbox.</p>
+      </form>
+    </div>
+    <div class="ebook__art" data-tilt>
+      <div class="book">
+        <div class="book__face">
+          <img src="../images/flowers.jpg" alt="" loading="lazy">
+          <div class="book__txt"><img src="../images/logo.svg" alt=""><p>7 Ways to Create an</p><h3>Amazing Celebration of Life</h3></div>
+        </div>
+        <i class="book__edge"></i>
+      </div>
+      <div class="ebook__free"><span>Free</span><small>PDF · 24 pages</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= V. SERVICES ================= -->
+<section class="sec services paper" id="services" data-chapter="V|Find caring help" data-note="7">
+  <div class="wrap">
+    <div class="services__head">
+      <p class="kicker kicker--ink kicker--c"><span>Chapter V</span>Venues, vendors &amp; services</p>
+      <h2 class="display display--ink" data-split>Find caring help, <em>near you.</em></h2>
+    </div>
+    <form class="finder" onsubmit="return false">
+      <label class="finder__f"><span>I'm looking for</span>
+        <select id="f-what"><option>All services</option><option>Celebrants &amp; Officiants</option><option>Ceremony &amp; Memorial Venues</option><option>Memorial Service Musicians</option><option>Cremation Scattering Services</option><option>Cremation &amp; Burial Products</option><option>Healing Spas &amp; Grief Retreats</option><option>Estate Liquidation &amp; Moving</option></select>
+      </label>
+      <label class="finder__f"><span>Near</span><input id="f-where" type="text" placeholder="City or ZIP code"></label>
+      <button class="btn btn--ink finder__go" type="submit">Search <span class="arr">→</span></button>
+    </form>
+    <div class="cat-list">
+      <a href="#"><b>Celebrants &amp; Officiants</b><span>Personal, meaningful ceremonies</span><img src="../images/p-connect.jpg" alt="" loading="lazy"></a>
+      <a href="#"><b>Ceremony &amp; Memorial Venues</b><span>Gardens, halls and quiet spaces</span><img src="../images/p-find.jpg" alt="" loading="lazy"></a>
+      <a href="#"><b>Memorial Musicians</b><span>Live music they would have loved</span><img src="https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=600&q=70&auto=format&fit=crop" alt="" loading="lazy"></a>
+      <a href="#"><b>Cremation Scattering</b><span>On land, at sea, by air</span><img src="../images/lake.jpg" alt="" loading="lazy"></a>
+      <a href="#"><b>Green Burial &amp; Products</b><span>Natural, earth-friendly options</span><img src="../images/p-plan.jpg" alt="" loading="lazy"></a>
+      <a href="#"><b>Healing Spas &amp; Retreats</b><span>Rest and renewal for grieving hearts</span><img src="../images/waves.jpg" alt="" loading="lazy"></a>
+    </div>
+    <div class="join-strip">
+      <p><b>Do you serve families at the end of life?</b> Join the SevenPonds Partner Network.</p>
+      <a href="#partners" class="btn btn--ink btn--sm">List your service <span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VI. EVENTS ================= -->
+<section class="sec events" id="events" data-chapter="VI|Gather" data-note="8">
+  <div class="wrap">
+    <div class="head-split">
+      <div>
+        <p class="kicker"><span>Chapter VI</span>Upcoming events</p>
+        <h2 class="display" data-split>You don't have to <em>do this alone.</em></h2>
+      </div>
+      <div class="seg-wrap" role="tablist" aria-label="Filter events"><button class="seg is-on" data-ev="all">All</button><button class="seg" data-ev="online">Online</button><button class="seg" data-ev="person">In person</button></div>
+    </div>
+  </div>
+  <div class="tickets" data-drag>
+    <a class="ticket" href="#" data-type="online"><div class="ticket__stub"><b>14</b><span>Jan</span><small>Wed · 6pm PT</small></div><div class="ticket__b"><p class="ticket__tag">Grief support · Online</p><h3>Grief Support Circle: The First Year</h3><p>A gentle, guided circle for anyone in their first year after a loss.</p><div class="ticket__f"><span>Free</span><span class="ticket__go">Reserve →</span></div></div></a>
+    <a class="ticket" href="#" data-type="person"><div class="ticket__stub"><b>22</b><span>Jan</span><small>Sat · 10am</small></div><div class="ticket__b"><p class="ticket__tag">Workshop · San Francisco</p><h3>Planning a Green Burial: What Families Should Know</h3><p>Natural burial, costs and options, with time for questions.</p><div class="ticket__f"><span>$15</span><span class="ticket__go">Tickets →</span></div></div></a>
+    <a class="ticket" href="#" data-type="online"><div class="ticket__stub"><b>05</b><span>Feb</span><small>Thu · 5pm PT</small></div><div class="ticket__b"><p class="ticket__tag">Death Café · Online</p><h3>Death Café: Talking About What Matters</h3><p>An open, friendly conversation about life, death and living well.</p><div class="ticket__f"><span>Free</span><span class="ticket__go">Reserve →</span></div></div></a>
+    <a class="ticket" href="#" data-type="person"><div class="ticket__stub"><b>18</b><span>Feb</span><small>Fri–Sun</small></div><div class="ticket__b"><p class="ticket__tag">Retreat · Big Sur</p><h3>A Weekend Healing Retreat for Grieving Hearts</h3><p>Rest, nature and gentle support, two days away from it all.</p><div class="ticket__f"><span>From $240</span><span class="ticket__go">Details →</span></div></div></a>
+    <a class="ticket ticket--more" href="https://sevenponds.com/events"><div class="ticket__b"><h3>See every event</h3><p>Seminars, conferences, retreats and support groups, near you and online.</p><span class="btn btn--dawn btn--sm">All events →</span></div></a>
+  </div>
+  <div class="wrap events__foot"><span class="drag-hint">← Drag to explore →</span><a href="https://sevenponds.com/list-your-event" class="ulink">Hosting an event? List it free →</a></div>
+</section>
+
+<!-- ================= VII. MAGAZINE ================= -->
+<section class="sec magazine paper" id="magazine" data-chapter="VII|Read" data-note="9">
+  <div class="wrap">
+    <div class="head-split">
+      <div>
+        <p class="kicker kicker--ink"><span>Chapter VII</span>Highlights from SevenPonds Magazine</p>
+        <h2 class="display display--ink" data-split>Stories that help us <em>reflect and heal.</em></h2>
+      </div>
+      <a href="https://sevenponds.com/magazine-page" class="ulink ulink--ink">Read the magazine →</a>
+    </div>
+    <div class="mag">
+      <a class="mag__lead" href="https://sevenponds.com/cultural-perspectives/why-leave-the-window-open-a-danish-death-tradition">
+        <div class="mag__img"><img src="../images/denmark.jpg" alt="A snowy street in Denmark" loading="lazy"></div>
+        <div class="mag__over"><p class="mag__cat">Cultural Perspectives · 5 min</p><h3>Why Leave the Window Open? A Danish Death Tradition</h3></div>
+      </a>
+      <a class="mag__card" href="https://sevenponds.com/saying-goodbye-with-love/our-monthly-tip-choose-a-modern-spin-on-memorial-flowers">
+        <div class="mag__img"><img src="../images/flowers.jpg" alt="Modern memorial flowers" loading="lazy"></div>
+        <p class="mag__cat">Saying Goodbye With Love</p><h3>Choose a Modern Spin on Memorial Flowers</h3>
+      </a>
+      <a class="mag__card" href="https://sevenponds.com/expressive-music/who-wrote-the-saddest-song-of-the-century">
+        <div class="mag__img"><img src="../images/saddest-song.jpg" alt="Album art" loading="lazy"></div>
+        <p class="mag__cat">New &amp; Noteworthy</p><h3>Who Wrote the Saddest Song of the Century?</h3>
+      </a>
+      <div class="mag__sub">
+        <p class="mag__sub-t">The best of the magazine, <em>once a month.</em></p>
+        <form class="capture capture--sm" data-form="mag" novalidate>
+          <label class="sr" for="mg-email">Email address</label>
+          <input id="mg-email" type="email" placeholder="Your email" required autocomplete="email">
+          <button class="btn btn--ink btn--sm" type="submit">Subscribe</button>
+          <p class="capture__ok" hidden>You're subscribed. Welcome.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LIBRARY (over the dawn) ================= -->
+<section class="sec library" id="library" data-chapter="VIII|Heal" data-note="10">
+  <div class="wrap">
+    <p class="kicker kicker--c"><span>From the Healing Library</span></p>
+    <blockquote class="quote"><p data-fill>“What we have once enjoyed we can never lose. All that we love deeply becomes a part of us.”</p><cite>Helen Keller</cite></blockquote>
+    <div class="lib">
+      <a href="https://sevenponds.com/healing-library-category/books">Books</a><a href="https://sevenponds.com/healing-library-category/films">Films</a><a href="https://sevenponds.com/healing-library-category/music">Music</a><a href="https://sevenponds.com/healing-library-category/poetry">Poetry</a><a href="https://sevenponds.com/healing-library-category/sayings">Sayings</a><a href="https://sevenponds.com/healing-library-category/humor">Humor</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STORIES ================= -->
+<section class="sec stories paper" data-chapter="IX|Kind words" data-note="11">
+  <div class="wrap">
+    <p class="kicker kicker--ink kicker--c"><span>From our readers</span></p>
+    <div class="say" aria-live="polite">
+      <figure class="say__i is-on"><blockquote>“When my father died I didn't know where to begin. The checklist got me through that first week, one small step at a time.”</blockquote><figcaption><b>Maria R.</b> · used <em>What to Do When Someone Dies</em></figcaption></figure>
+      <figure class="say__i"><blockquote>“We found our celebrant and a scattering boat through SevenPonds. Mom's service felt exactly like her.”</blockquote><figcaption><b>James &amp; Leah T.</b> · used <em>Venues &amp; Services</em></figcaption></figure>
+      <figure class="say__i"><blockquote>“The magazine is the one email I always open. It makes grief feel a little less lonely.”</blockquote><figcaption><b>Priya S.</b> · magazine reader</figcaption></figure>
+    </div>
+    <div class="say__nav"><button data-say="-1" aria-label="Previous">←</button><span class="say__dots"><i class="is-on"></i><i></i><i></i></span><button data-say="1" aria-label="Next">→</button></div>
+    <p class="sample">Sample stories for layout. We'll swap in real reader quotes.</p>
+  </div>
+</section>
+
+<!-- ================= PARTNERS ================= -->
+<section class="sec partners paper paper--sand" id="partners" data-chapter="X|For professionals" data-note="12">
+  <div class="wrap partners__in">
+    <div class="partners__img"><img src="../images/peony-hands.jpg" alt="Hands held over a painted peony" loading="lazy"></div>
+    <div>
+      <p class="kicker kicker--ink"><span>For professionals</span>Partner Network</p>
+      <h2 class="display display--ink" data-split>Be there when families <em>need you most.</em></h2>
+      <p class="lead lead--ink">Celebrants, venues, musicians, hospices and end-of-life professionals: be found by families who are actively planning.</p>
+      <ol class="p3"><li><b>Create your listing</b>in the Venues &amp; Services directory</li><li><b>Promote your events</b>to a caring, engaged audience</li><li><b>Manage it all</b>from your own dashboard</li></ol>
+      <div class="row"><a href="https://sevenponds.com/sevenponds-partner-network" class="btn btn--ink magnetic">Become a partner <span class="arr">→</span></a><a href="https://sevenponds.com/list-your-event" class="ulink ulink--ink">Or list an event</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="sec faq paper" data-chapter="XI|Questions" data-note="13">
+  <div class="wrap faq__in">
+    <div>
+      <p class="kicker kicker--ink"><span>Questions</span></p>
+      <h2 class="display display--ink" data-split>Good to <em>know.</em></h2>
+      <p class="lead lead--ink">Can't find what you need? We're real people, happy to help.</p>
+      <div class="row"><a href="https://sevenponds.com/contact-us" class="btn btn--ink">Contact us</a><a href="tel:14154313717" class="ulink ulink--ink">1 (415) 431-3717</a></div>
+    </div>
+    <div class="faq__list">
+      <details open><summary>Is SevenPonds free to use?<i></i></summary><p>Yes. All guides, articles, the Healing Library and the events calendar are free to read. You don't need an account.</p></details>
+      <details><summary>Someone just died. Where do I start?<i></i></summary><p>Start with our <a href="#urgent">first steps checklist</a>, then the guide “What to Do When Someone Dies”.</p></details>
+      <details><summary>How do I plan a celebration of life?<i></i></summary><p>Download our free ebook, then follow the step-by-step guide. Find celebrants, venues and musicians in our directory.</p></details>
+      <details><summary>Are the venues and services vetted?<i></i></summary><p>Every Partner Network listing is reviewed by our team before it goes live. [Client to confirm wording.]</p></details>
+      <details><summary>How do I list my business or event?<i></i></summary><p>Join the Partner Network for a listing, or use “List Your Event” to add an event.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL: SUNRISE ================= -->
+<section class="sec final" data-chapter="XII|Dawn" data-note="14">
+  <div class="wrap final__in">
+    <p class="kicker kicker--c"><span>Join our community</span></p>
+    <h2 class="final__t" data-split>We care. <em>And we know you do too.</em></h2>
+    <p class="lead final__l">The best of SevenPonds Magazine each month: gentle guidance, ideas and stories.</p>
+    <form class="capture capture--glass" data-form="final" novalidate>
+      <label class="sr" for="fn-email">Email address</label>
+      <input id="fn-email" type="email" placeholder="Your email address" required autocomplete="email">
+      <button class="btn btn--light" type="submit">Join the community</button>
+      <p class="capture__ok" hidden>Thank you for joining us.</p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__g">
+    <div><p class="footer__big">Embracing the end-of-life experience.</p><a class="footer__tel" href="tel:14154313717">1 (415) 431-3717</a><p class="footer__so"><a href="https://www.instagram.com/sevenponds_/">Instagram ↗</a><a href="https://www.youtube.com/@sevenponds_">YouTube ↗</a></p></div>
+    <div><h4>About</h4><a href="https://sevenponds.com/about-seven-ponds">About SevenPonds</a><a href="https://sevenponds.com/meet-our-writers">Meet Our Team</a><a href="https://sevenponds.com/media">Press &amp; Media</a><a href="https://sevenponds.com/contact-us">Contact Us</a></div>
+    <div><h4>Resources</h4><a href="https://sevenponds.com/meet-our-writers-2">Our Experts</a><a href="https://sevenponds.com/definitions">Definitions</a><a href="https://sevenponds.com/faq">FAQs</a><a href="https://sevenponds.com/events-help-desk">Events Help Desk</a></div>
+    <div><h4>Get involved</h4><a href="https://sevenponds.com/sevenponds-partner-network">Join Our Network</a><a href="https://sevenponds.com/list-your-event">List Your Event</a><a href="https://sevenponds.com/job-listings">Job Listings</a></div>
+    <div><h4>Legal</h4><a href="https://sevenponds.com/terms-of-use">Terms</a><a href="https://sevenponds.com/privacy-policy">Privacy</a><a href="https://sevenponds.com/cookie-policy">Cookies</a></div>
+  </div>
+  <div class="footer__mark"><img src="../images/logo.svg" alt=""></div>
+  <div class="wrap footer__b"><span>© Copyright SevenPonds, Inc.</span><a href="#top" class="ulink">Back to the surface ↑</a></div>
+</footer>
+
+<div class="mbar"><a href="#urgent" class="btn btn--line btn--sm">Someone just died?</a><button class="btn btn--dawn btn--sm" data-open="ebook">Free ebook</button></div>
+
+<!-- Planning Kit drawer -->
+<div class="scrim" data-close></div>
+<aside class="drawer" aria-label="My planning kit" aria-hidden="true">
+  <div class="drawer__h"><div><p class="mini mini--ink">Your free</p><h2>Planning Kit</h2></div><button class="x" data-close aria-label="Close kit">×</button></div>
+  <div class="drawer__p">
+    <div class="drawer__pt"><span><b data-kit-n>0</b> of 5 essentials saved</span><span data-kit-gift class="gift">✦</span></div>
+    <div class="dbar"><i data-kit-bar></i><span style="left:60%"></span></div>
+    <p data-kit-msg>Save 3 to unlock the printable binder cover.</p>
+  </div>
+  <div class="drawer__b">
+    <ul class="kit" data-kit-list></ul>
+    <div class="kit-empty" data-kit-empty><span>✦</span><p><b>Your kit is empty</b>Save guides and checklists as you read, then send them all to yourself in one email.</p></div>
+    <div class="ups"><p class="ups__h">Families often add these too</p><div class="ups__row" data-upsell></div></div>
+  </div>
+  <form class="drawer__f capture" data-form="kit" novalidate>
+    <label class="sr" for="kit-email">Email address</label>
+    <input id="kit-email" type="email" placeholder="Email address" required autocomplete="email">
+    <button class="btn btn--ink btn--block" type="submit">Email me my kit, free <span class="arr">→</span></button>
+    <p class="capture__fine">Every checklist as a printable PDF, in one email.</p>
+    <p class="capture__ok" hidden>Sent! Check your inbox for your kit.</p>
+  </form>
+</aside>
+
+<!-- Modal -->
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-t" aria-hidden="true">
+  <div class="modal__c">
+    <button class="x modal__x" data-close aria-label="Close">×</button>
+    <div class="modal__img"><img src="../images/peony-hands.jpg" alt=""></div>
+    <div class="modal__b">
+      <p class="mini mini--ink" data-modal-k>Before you go</p>
+      <h2 id="modal-t">Take our free guide with you.</h2>
+      <p>“7 Ways to Create an Amazing Celebration of Life”, with a printable planning checklist.</p>
+      <form class="capture capture--stack" data-form="modal" novalidate>
+        <label class="sr" for="md-email">Email address</label>
+        <input id="md-email" type="email" placeholder="Your email address" required autocomplete="email">
+        <button class="btn btn--ink btn--block" type="submit">Send me the free ebook</button>
+        <p class="capture__ok" hidden>It's on its way. Take care of yourself.</p>
+      </form>
+      <button class="modal__no" data-close>No thanks, I'll keep reading</button>
+    </div>
+  </div>
+</div>
+
+<!-- Search -->
+<div class="search" aria-hidden="true">
+  <div class="wrap search__in">
+    <label class="sr" for="s-in">Search SevenPonds</label>
+    <input id="s-in" type="search" placeholder="Search guides, topics, services…">
+    <button class="x" data-close aria-label="Close search">×</button>
+    <p class="search__pop">Popular: <a href="#urgent">What to do when someone dies</a><a href="#guides">Celebration of life</a><a href="#services">Green burial</a><a href="#guides">Settling an estate</a></p>
+  </div>
+</div>
+
+<div class="toast" role="status" aria-live="polite"></div>
+<button class="notes-btn" hidden>Why this layout?</button>
+<aside class="notes" aria-label="Design notes" aria-hidden="true"><div class="notes__h"><h2>Design notes</h2><button class="x" data-notes-close aria-label="Close notes">×</button></div><ol class="notes__l"></ol></aside>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="module" src="script.js"></script>
+</body>
+</html>
