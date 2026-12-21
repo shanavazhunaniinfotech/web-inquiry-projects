@@ -165,7 +165,7 @@
     var team = state.needs[0] && state.needs[0] !== '1';
     var pts = [
       s ? COUNTS[s.slug] || (s.courses + ' ' + s.name + ' Courses') : '3000+ Vocational Courses',
-      s && s.slug === 'adult-care' ? 'Free Care Certificate Access' : 'Free Core Mandatory Courses',
+      s && s.slug === 'adult-care' ? 'All 16 Care Certificate Course Free' /* J4 VW1: Neil's card wording */ : 'Free Core Mandatory Courses',
       'New Free Course Every 6 Weeks',
       '200+ Well-Being Courses'
     ];
@@ -177,7 +177,7 @@
     $('#quizBtns').innerHTML =
       '<a class="btn btn--primary btn--block" href="' + sectorHref + '">Go To My Sector Page <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>' +
       '<a class="btn btn--dark btn--block" href="' + SIGNUP + '">Sign Up For Free</a>' +
-      (team ? '<a class="btn btn--white btn--block" href="' + CALL + '">Book A Call</a>' : '');
+      (team || (s && s.slug === 'adult-care') ? '<a class="btn btn--yellow btn--block" href="' + CALL + '">Book A Call</a>' : '');
     show(4, true);
     if (window.gsap && !reduce) {
       gsap.from('#matches .qpt', { y: 20, opacity: 0, stagger: .08, duration: .5, ease: 'back.out(1.8)' });

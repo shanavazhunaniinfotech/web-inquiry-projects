@@ -30,7 +30,7 @@
   txt('secTopicsLead', s.topicsLead); txt('secWhy0', s.why0); txt('secCta', s.cta);
   txt('quizKick', 'Your ' + s.name + ' plan');
   txt('secQuote', '"' + s.quote + '"'); txt('secQby', s.qby); txt('secQrole', s.qrole); txt('secQav', s.qby.charAt(0));
-  $('secDesc').textContent = s.desc;
+  txt('secDesc', s.desc);
   src('secLogo', '../../img/logos/' + s.slug + '.svg');
   src('secPhoto', H + 'mission1.jpg', 'A ' + s.name.toLowerCase() + ' professional at work');
   /* 14 Dec (Neil): his sector image + his pill word; the plan box over it is the live quiz */
@@ -63,7 +63,7 @@
   var maxLen = Math.max.apply(null, s.words.map(function (w) { return w.length; }));
   $('secWords').style.setProperty('--rs', Math.min(1, 13 / maxLen).toFixed(3));
   $('secWords').innerHTML = s.words.map(function (w, i) { return '<span class="rotator__word' + (i ? '' : ' is-on') + '">' + esc(w) + '</span>'; }).join('');
-  $('secStats').innerHTML = s.st.map(function (x) { return '<li class="rv"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>'; }).join('');
+  if ($('secStats')) $('secStats').innerHTML = s.st.map(function (x) { return '<li class="rv"><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></li>'; }).join('');
 
   var ICO = ['i-shield', 'i-heart', 'i-cert', 'i-star', 'i-bolt', 'i-book', 'i-check', 'i-sparkle'];
   var allC = $('secAll'); if (allC) { allC.href = '../training/?s=' + s.slug + '#catalogue'; allC.firstChild.nodeValue = 'View all ' + s.name + ' courses '; }
