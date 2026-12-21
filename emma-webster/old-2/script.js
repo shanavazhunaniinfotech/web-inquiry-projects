@@ -73,8 +73,8 @@
     oil:      { name: 'Bakuchiol Night Oil', size: '30 ml', price: 72, cat: 'serum', bg: '#3A1426', dark: true, rate: 4.7, revs: 388, badge: ['New', 'ochre'], ben: 'Gentle retinol alternative for fine lines', concerns: ['age', 'dry'], tags: 'bakuchiol retinol alternative anti ageing night oil', look: ['dropper', { glass: '#4A1C33', liquid: '#14050B', cap: '#C9A15E', bulb: '#14050B', label: '#E9C9A8', name: 'Bakuchiol', sub: 'Night Oil', no: '07' }] },
     mask:     { name: 'Overnight Recovery Mask', size: '75 ml', price: 54, was: 62, cat: 'moist', bg: '#F3D0C4', rate: 4.8, revs: 296, badge: ['Save $8', 'ochre'], ben: 'Wake up to calm, bouncy skin', concerns: ['dry', 'sens', 'dull'], tags: 'mask overnight sleeping recovery sensitive', look: ['jar', { glass: '#F2C6B8', cap: '#3A1426', name: 'Overnight', sub: 'Recovery Mask', ml: '75 ML', no: '08' }] },
     lip:      { name: 'Kakadu Lip Treatment', size: '15 ml', price: 19, cat: 'tool', bg: '#F6D5CC', rate: 4.8, revs: 340, ben: 'Overnight lip repair', concerns: [], tags: 'lip balm treatment', look: ['tube', { glass: '#E99A86', cap: '#C9A15E', name: 'Kakadu', sub: 'Lip Treatment', ml: '15 ML', no: '09' }] },
-    guasha:   { name: 'Rose Quartz Gua Sha', size: 'Tool', price: 34, cat: 'tool', bg: '#EEDFD8', rate: 4.9, revs: 210, ben: 'Depuffs, boosts glow', concerns: [], tags: 'gua sha tool facial massage', img: 'img/guasha.jpg' },
-    mini:     { name: 'Travel Discovery Kit', size: '4 minis', price: 29, cat: 'tool', bg: '#EEDFD8', rate: 4.9, revs: 618, ben: 'Try 4 bestsellers', concerns: [], tags: 'mini travel kit trial discovery gift', img: 'img/ritual.jpg' }
+    guasha:   { name: 'Rose Quartz Gua Sha', size: 'Tool', price: 34, cat: 'tool', bg: '#EEDFD8', rate: 4.9, revs: 210, ben: 'Depuffs, boosts glow', concerns: [], tags: 'gua sha tool facial massage', img: '../img/guasha.jpg' },
+    mini:     { name: 'Travel Discovery Kit', size: '4 minis', price: 29, cat: 'tool', bg: '#EEDFD8', rate: 4.9, revs: 618, ben: 'Try 4 bestsellers', concerns: [], tags: 'mini travel kit trial discovery gift', img: '../img/ritual.jpg' }
   };
   P.serum60 = { ...P.serum, size: '60 ml', price: 98, hidden: true };
   const GRID = ['serum', 'cream', 'cleanser', 'spf', 'clarify', 'toner', 'oil', 'mask'];
@@ -325,14 +325,14 @@
 
   /* ---------------- reviews wall ---------------- */
   const R = [
-    { n: 'Sophie M.', l: 'Bondi, NSW', a: 'img/a1.jpg', s: 'Dry skin', t: "My skin finally doesn't feel tight", b: 'Two weeks with the Barrier Cloud and my makeup sits properly again. The texture is gorgeous.', p: 'cream' },
-    { n: 'Priya K.', l: 'Melbourne, VIC', a: 'img/a2.jpg', s: 'Oily skin', t: 'Pores look half the size', b: 'Niacinamide plus the gel cleanser is my combo now. Fewer breakouts and no shine by 2pm.', p: 'clarify' },
-    { n: 'Jacqui L.', l: 'Noosa, QLD', a: 'img/a3.jpg', s: 'Mature skin', t: "People keep asking what I'm doing", b: "At 52 I didn't expect much. The night oil has softened my lines and I glow again.", p: 'oil' },
-    { n: 'Amara O.', l: 'Perth, WA', a: 'img/a4.jpg', s: 'Sensitive skin', t: 'No sting. Not even once.', b: 'Vitamin C always burned my skin. This one doesn\'t, and my dark marks are fading.', p: 'serum' },
-    { n: 'Hannah R.', l: 'Adelaide, SA', a: 'img/a5.jpg', s: 'Combination', t: "Best SPF I've ever used", b: 'No white cast, no pilling under makeup, no stinging eyes at the beach. Third tube already.', p: 'spf' },
-    { n: 'Mia T.', l: 'Hobart, TAS', a: 'img/a6.jpg', s: 'Sensitive skin', t: 'Calmed my redness in a week', b: 'I have rosacea and the cleanser and cream are so gentle. The quiz nailed my routine.', p: 'cleanser' },
-    { n: 'Chloe B.', l: 'Brisbane, QLD', a: 'img/a2.jpg', s: 'Oily skin', t: 'Glow without the grease', b: "The toner is so light, my skin looks dewy not oily. Love that it's Aussie made.", p: 'toner' },
-    { n: 'Lauren P.', l: 'Canberra, ACT', a: 'img/a3.jpg', s: 'Dry skin', t: 'Worth every cent', b: "Built a 3-product shelf, the 15% off made it easy to try everything. Not going back.", p: 'mask' }
+    { n: 'Sophie M.', l: 'Bondi, NSW', a: '../img/a1.jpg', s: 'Dry skin', t: "My skin finally doesn't feel tight", b: 'Two weeks with the Barrier Cloud and my makeup sits properly again. The texture is gorgeous.', p: 'cream' },
+    { n: 'Priya K.', l: 'Melbourne, VIC', a: '../img/a2.jpg', s: 'Oily skin', t: 'Pores look half the size', b: 'Niacinamide plus the gel cleanser is my combo now. Fewer breakouts and no shine by 2pm.', p: 'clarify' },
+    { n: 'Jacqui L.', l: 'Noosa, QLD', a: '../img/a3.jpg', s: 'Mature skin', t: "People keep asking what I'm doing", b: "At 52 I didn't expect much. The night oil has softened my lines and I glow again.", p: 'oil' },
+    { n: 'Amara O.', l: 'Perth, WA', a: '../img/a4.jpg', s: 'Sensitive skin', t: 'No sting. Not even once.', b: 'Vitamin C always burned my skin. This one doesn\'t, and my dark marks are fading.', p: 'serum' },
+    { n: 'Hannah R.', l: 'Adelaide, SA', a: '../img/a5.jpg', s: 'Combination', t: "Best SPF I've ever used", b: 'No white cast, no pilling under makeup, no stinging eyes at the beach. Third tube already.', p: 'spf' },
+    { n: 'Mia T.', l: 'Hobart, TAS', a: '../img/a6.jpg', s: 'Sensitive skin', t: 'Calmed my redness in a week', b: 'I have rosacea and the cleanser and cream are so gentle. The quiz nailed my routine.', p: 'cleanser' },
+    { n: 'Chloe B.', l: 'Brisbane, QLD', a: '../img/a2.jpg', s: 'Oily skin', t: 'Glow without the grease', b: "The toner is so light, my skin looks dewy not oily. Love that it's Aussie made.", p: 'toner' },
+    { n: 'Lauren P.', l: 'Canberra, ACT', a: '../img/a3.jpg', s: 'Dry skin', t: 'Worth every cent', b: "Built a 3-product shelf, the 15% off made it easy to try everything. Not going back.", p: 'mask' }
   ];
   const rc = r => `<article class="rc"><div class="rc__top"><span class="stars">★★★★★</span><span class="rc__v"><svg><use href="#i-check"/></svg>Verified buyer</span></div><h3>${r.t}</h3><p>${r.b}</p>
     <div class="rc__who"><img src="${r.a}" alt="" loading="lazy"><div><b>${r.n}</b><span>${r.l} · ${r.s}</span></div></div>
