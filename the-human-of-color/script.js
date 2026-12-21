@@ -377,7 +377,7 @@
     }
     const nudge = $("#cartNudge"), ids = cart.map((l) => l.id);
     const kitHit = ["kit-washday", "kit-growth"].find((k) => !ids.includes(k) && P[k].items.filter((i) => ids.includes(i)).length >= 2);
-    if (!b2b && kitHit) { const k = P[kitHit], miss = k.items.find((i) => !ids.includes(i)); nudge.hidden = false; nudge.innerHTML = `<span>Add <b>${P[miss].name}</b> and switch to <b>${k.name}</b> to save <b>$${k.compare - k.price}</b></span><button data-kit="${kitHit}">Upgrade</button>`; }
+    if (!b2b && kitHit) { const k = P[kitHit], miss = k.items.find((i) => !ids.includes(i)); nudge.hidden = false; nudge.innerHTML = miss ? `<span>Add <b>${P[miss].name}</b> and switch to <b>${k.name}</b> to save <b>$${k.compare - k.price}</b></span><button data-kit="${kitHit}">Upgrade</button>` : `<span>You have the full <b>${k.name}</b>. Switch to the kit and pay <b>${money(k.price)}</b> instead.</span><button data-kit="${kitHit}">Switch</button>`; }
     else if (b2b && cart.length && units() < 48) { nudge.hidden = false; nudge.innerHTML = `<span>Most salons open with <b>48+ units</b> for <b>45% off</b>. Want help building your first order?</span><button data-scroll="wholesale">Talk to us</button>`; }
     else nudge.hidden = true;
     $("#upsTrack").innerHTML = upsells().map((id) => `<div class="up"><div class="up__img"><img src="${U(P[id].img, 280, 350)}" alt="" loading="lazy"><button data-up="${id}" aria-label="Add ${P[id].name}">+</button></div><small>${WHY[id] || "Pairs well"}</small><b>${P[id].name}</b><span>${b2b ? money2(unitPrice(id)) + "/unit" : money(P[id].price)}</span></div>`).join("");
@@ -392,7 +392,7 @@
     const r = e.target.closest("[data-rm]"); if (r) { cart = cart.filter((x) => x.key !== r.dataset.rm); save(); renderCart(); return; }
     const u = e.target.closest("[data-up]"); if (u) { addToCart(u.dataset.up, null, { silent: true }); toast("Added to your ritual ✿"); return; }
     const k = e.target.closest("[data-kit]");
-    if (k) { const kit = P[k.dataset.kit]; cart.forEach((l) => { if (kit.items.includes(l.id) && !l.pct) l.qty -= 1; }); cart = cart.filter((l) => l.qty > 0); addToCart(k.dataset.kit, 1, { silent: true }); toast(`Upgraded to ${kit.name} · saved $${kit.compare - kit.price}`); return; }
+    if (k) { const kit = P[k.dataset.kit]; kit.items.forEach((i) => { const l = cart.find((x) => x.id === i); if (l) l.qty -= 1; }); cart = cart.filter((l) => l.qty > 0); addToCart(k.dataset.kit, 1, { silent: true }); toast(`Upgraded to ${kit.name} · saved $${kit.compare - kit.price}`); return; }
     const s = e.target.closest("[data-scroll]"); if (s) { closeCart(); goTo("#" + s.dataset.scroll); }
   });
   $$(".cart__ups-h button").forEach((b) => b.addEventListener("click", () => $("#upsTrack").scrollBy({ left: +b.dataset.u * 150, behavior: "smooth" })));
