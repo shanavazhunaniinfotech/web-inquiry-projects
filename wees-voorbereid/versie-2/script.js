@@ -128,6 +128,7 @@
   /* ---------- GSAP ---------- */
   if (window.gsap && !reduce) {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
     if (WV.lenis) WV.lenis.on('scroll', ScrollTrigger.update);
 
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
@@ -141,24 +142,28 @@
     ScrollTrigger.create({ trigger: st, start: 'top 80%', end: 'bottom 45%', scrub: true,
       onUpdate: s => { const n = Math.round(s.progress * words.length); words.forEach((w, i) => w.classList.toggle('on', i < n)); } });
 
-    const items = $$('.it'), flatN = $('#flatN');
-    const scatter = items.map(() => ({ x: gsap.utils.random(-260, 260), y: gsap.utils.random(-180, 180), r: gsap.utils.random(-50, 50), s: gsap.utils.random(.7, 1.05) }));
-    const ftl = gsap.timeline({ scrollTrigger: { trigger: '#flatPin', start: 'top top', end: () => '+=' + (isM() ? 1100 : 1500), pin: true, scrub: .8, anticipatePin: 1,
+    const items = $$('.it'), flatN = $('#flatN'), board = $('#board');
+    // the messy pile sits in the middle of the board, so no item ever leaves the box
+    const rnd = items.map(() => ({ x: gsap.utils.random(-.18, .18), y: gsap.utils.random(-.14, .14), r: gsap.utils.random(-40, 40), s: gsap.utils.random(.72, .95) }));
+    const toMid = (i, axis) => { const it = items[i], W = board.offsetWidth, H = board.offsetHeight;   // layout offsets: not changed by the animation itself
+      return axis === 'x' ? (W / 2 - (it.offsetLeft + it.offsetWidth / 2)) * .62 + rnd[i].x * W : (H / 2 - (it.offsetTop + it.offsetHeight / 2)) * .62 + rnd[i].y * H; };
+    const pinIt = !isM();   // pinning on phones makes scrolling feel stuck, so on mobile it just plays while you scroll past
+    const ftl = gsap.timeline({ scrollTrigger: { trigger: pinIt ? '#flatPin' : '#board', start: pinIt ? 'top top' : 'top 85%', end: () => pinIt ? '+=1500' : 'bottom 45%', pin: pinIt, scrub: .8, anticipatePin: 1, invalidateOnRefresh: true,
       onUpdate: s => { flatN.textContent = Math.round(Math.min(1, s.progress * 1.15) * 410); } } });
-    ftl.fromTo(items, { x: i => scatter[i].x * (isM() ? .45 : 1), y: i => scatter[i].y * (isM() ? .6 : 1), rotation: i => scatter[i].r, scale: i => scatter[i].s, backgroundColor: 'rgba(255,255,255,0)', boxShadow: '0 0 0 rgba(0,0,0,0)' },
-      { x: 0, y: 0, rotation: 0, scale: 1, backgroundColor: '#ffffff', boxShadow: '0 18px 30px -24px rgba(0,0,0,.3)', stagger: .06, ease: 'power3.inOut', duration: 1 })
+    ftl.fromTo(items, { x: i => toMid(i, 'x'), y: i => toMid(i, 'y'), rotation: i => rnd[i].r, scale: i => rnd[i].s, backgroundColor: 'rgba(255,255,255,0)', boxShadow: '0 0 0 rgba(0,0,0,0)' },
+      { x: 0, y: 0, rotation: 0, scale: 1, backgroundColor: '#ffffff', boxShadow: '0 18px 30px -24px rgba(0,0,0,.3)', stagger: .06, ease: 'power3.inOut', duration: 1, immediateRender: true })
       .fromTo('.it figcaption', { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: .04, duration: .4 }, .7)
       .fromTo('.board', { backgroundColor: '#F4F2EC' }, { backgroundColor: '#EAE6DC', duration: .6 }, .5);
 
-    hcs.forEach((c, i) => ScrollTrigger.create({ trigger: c, start: 'top 60%', end: i === hcs.length - 1 ? 'bottom -200%' : 'bottom 60%', onToggle: s => s.isActive && setHour(+c.dataset.h, i) }));
+    if (!isM()) hcs.forEach((c, i) => ScrollTrigger.create({ trigger: c, start: 'top 60%', end: i === hcs.length - 1 ? 'bottom -200%' : 'bottom 60%', onToggle: s => s.isActive && setHour(+c.dataset.h, i) }));
     const night = gsap.utils.interpolate('#0F1729', '#3A2E14'), dawn = gsap.utils.interpolate('#3A2E14', '#FFC315');
     ScrollTrigger.create({ trigger: '.hours', start: 'top 40%', end: 'bottom bottom', onUpdate: s => {
       const p = s.progress; hoursSec.style.backgroundColor = p < .6 ? night(p / .6) : p < .85 ? dawn((p - .6) / .25) : '#FFC315'; hoursSec.classList.toggle('dawn', p > .74); } });
 
     $$('.sec-head, .flat-copy, .faq-l, .lead-copy, .f-intro').forEach(h => gsap.from(h.children, { y: 40, opacity: 0, duration: 1.1, stagger: .08, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } }));
     gsap.from('.stat', { y: 40, opacity: 0, duration: 1, stagger: .08, ease: 'expo.out', scrollTrigger: { trigger: '.stats', start: 'top 88%' } });
-    gsap.from('.pk', { y: 80, opacity: 0, duration: 1.2, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: '.pk-grid', start: 'top 82%' } });
-    gsap.from('.w', { y: 50, opacity: 0, duration: 1, stagger: .07, ease: 'expo.out', scrollTrigger: { trigger: '.w-grid', start: 'top 85%' } });
+    gsap.from('.pk', { y: 30, opacity: 0, duration: 1.2, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: '.pk-grid', start: 'top 82%' } });
+    gsap.from('.w', { y: 30, opacity: 0, duration: 1, stagger: .07, ease: 'expo.out', scrollTrigger: { trigger: '.w-grid', start: 'top 85%' } });
     gsap.from('.shelf .pc', { x: 80, opacity: 0, duration: 1.1, stagger: .05, ease: 'expo.out', scrollTrigger: { trigger: '.shelf', start: 'top 88%' } });
     gsap.from('.f-box', { y: 60, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.finder', start: 'top 80%' } });
     gsap.fromTo('.paper', { rotate: 10, y: 80 }, { rotate: -3, y: 0, ease: 'none', scrollTrigger: { trigger: '.lead', start: 'top bottom', end: 'center center', scrub: true } });

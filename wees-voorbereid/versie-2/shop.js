@@ -45,6 +45,9 @@
   const tileFinder = `<a href="${BASE}#keuzehulp" class="sc sc-tile sc-tile-dk"><span class="kicker light">Keuzehulp</span><b>Welk pakket<br><em>past bij jou?</em></b><span class="sc-tile-s">3 vragen · 20 seconden</span><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>`;
   const tileShip = `<div class="sc sc-tile sc-tile-y"><span class="kicker ink">Vandaag verzonden</span><b class="sc-clock" id="tileClock">--:--</b><span class="sc-tile-s" id="tileTxt">Besteld voor 15:00 op een werkdag = dezelfde dag de deur uit.</span><span class="sc-tile-f">Gratis verzending vanaf €49 · Bpost &amp; PostNL</span></div>`;
 
+  const tileFill = `<a href="${BASE}#checklist" class="sc sc-tile sc-tile-y sc-fill"><span class="kicker ink">Gratis</span><b>72u-<br>checklist</b><span class="sc-tile-s">Wat moet je zelf nog in huis hebben?</span></a>`;
+  const tileFinderFill = `<a href="${BASE}#keuzehulp" class="sc sc-tile sc-tile-dk sc-fill"><span class="kicker light">Twijfel je?</span><b>Doe de <em>keuzehulp</em></b><span class="sc-tile-s">3 vragen · 20 seconden</span></a>`;
+
   /* ---------- Draw ---------- */
   const grid = $('#grid');
   function list() {
@@ -60,6 +63,9 @@
       if (L.length >= 5 && (st.c === 'all' || st.c === 'losse')) h.splice(3, 0, tileFinder);
       if (L.length >= 8) h.splice(8, 0, tileShip);
     }
+    // phones show 2 columns and the tiles take a full row: fill a half-empty last row with a small helper tile
+    const tiles = h.length - L.length;
+    if (L.length && (L.length + tiles * 2) % 2) h.push(tiles ? tileFill : tileFinderFill);
     grid.innerHTML = h.join('');
     grid.classList.remove('in'); void grid.offsetWidth; grid.classList.add('in');
     $('#shEmpty').hidden = !!L.length;

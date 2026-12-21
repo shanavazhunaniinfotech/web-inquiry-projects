@@ -15,7 +15,7 @@
     check: '<svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></svg>'
   };
   /* which packs contain a loose product (from the pack contents) */
-  const IN = { radiosolar: ['premium'], ehbo: PACKS, powerbank: ['premium'], zaklampsolar: ['plus', 'premium'], zonnepaneel: PACKS, zak: ['plus', 'premium'], nooddeken: PACKS, survivalmes: PACKS, radio: ['basis', 'plus'], zaklamp: ['basis'], aanstekers: PACKS, powerbanksmall: ['basis', 'plus'], batterijen: ['basis', 'plus'], zakmes: [] };
+  const IN = { radiosolar: ['premium'], ehbo: PACKS, powerbank: ['premium'], zaklampsolar: ['plus', 'premium'], zonnepaneel: PACKS, zak: ['plus', 'premium'], nooddeken: PACKS, survivalmes: PACKS, radio: ['basis', 'plus'], zaklamp: ['basis'], aanstekers: PACKS, powerbanksmall: ['basis', 'plus'], batterijen: ['basis', 'plus'], zakmes: [], bigsolar: [], thermometer: [], klapmes: [] };
   const NEXT = { basis: ['plus', 'Alles uit BASIS + zaklamp op zonne-energie en opbergzak'], plus: ['premium', 'De beste toestellen, voor gezinnen tot 4'], premium: ['plus', 'Alles voor kleine gezinnen, voor minder'] };
 
   let qty = 1; const bumps = new Set();
@@ -139,7 +139,7 @@
     const p = P[k], w = $('#inWrap');
     if (p.pack) {
       const ups = p.inc.some(i => i[3]);
-      w.innerHTML = `<div class="sec-head split"><div><p class="kicker">Wat zit erin?</p><h2 class="h2">Alles in<br><em>één doos.</em></h2></div><p class="sec-p">${p.inc.length} producten, ${p.items} stuks in totaal.${ups ? ' Upgrades ten opzichte van BASIS zijn geel gemarkeerd.' : ''}</p></div>
+      w.innerHTML = `<div class="sec-head split"><div><p class="kicker">Wat zit erin?</p><h2 class="h2">Alles in <br><em>één doos.</em></h2></div><p class="sec-p">${p.inc.length} producten, ${p.items} stuks in totaal.${ups ? ' Upgrades ten opzichte van BASIS zijn geel gemarkeerd.' : ''}</p></div>
         <div class="in-grid">${p.inc.map(([c, t, s, u]) => `<figure class="in-it ${u ? 'up' : ''}">${u ? '<span class="in-up">Upgrade</span>' : ''}<span class="in-img"><img src="${CUT(c)}" alt="${t}" loading="lazy"></span><figcaption><b>${t}</b>${s}</figcaption></figure>`).join('')}
         ${(p.miss || []).map(() => `<figure class="in-it in-miss"><span class="in-up">Niet in BASIS</span><span class="in-img"><img src="${CUT('waterdichte-zak')}" alt="Waterdichte opbergzak" loading="lazy"></span><figcaption><b>Opbergzak</b>los te koop · ${eur(P.zak.p)}</figcaption><button class="btn btn-ink btn-sm" data-up="zak">+ Voeg toe</button></figure>`).join('')}</div>
         <div class="in-add"><div class="in-add-t"><b>Zelf nog toevoegen</b><p>Het pakket bevat de toestellen en hulpmiddelen. Dit leg je er zelf bij:</p></div>
@@ -148,7 +148,7 @@
     } else {
       const L = IN[k] && IN[k].length ? IN[k] : PACKS;
       const has = IN[k] && IN[k].length;
-      w.innerHTML = `<div class="po"><div class="po-l"><p class="kicker light">Liever alles in één keer?</p><h2 class="h2">${has ? 'Dit zit ook in<br><em>onze noodpakketten.</em>' : 'Kies een compleet<br><em>noodpakket.</em>'}</h2><p class="f-p">Licht, radio, warmte, EHBO en stroom voor je gsm, samen in één doos. Klaar voor 72 uur, en vandaag nog verzonden.</p></div>
+      w.innerHTML = `<div class="po"><div class="po-l"><p class="kicker light">Liever alles in één keer?</p><h2 class="h2">${has ? 'Dit zit ook in <br><em>onze noodpakketten.</em>' : 'Kies een compleet <br><em>noodpakket.</em>'}</h2><p class="f-p">Licht, radio, warmte, EHBO en stroom voor je gsm, samen in één doos. Klaar voor 72 uur, en vandaag nog verzonden.</p></div>
         <div class="po-r">${L.map(x => { const q = P[x]; return `<a href="${url(x)}" class="hp ${q.hot ? 'on' : ''}"><img src="${pic(x)}" alt="" loading="lazy"><span class="hp-t"><b>${q.s}${q.hot ? ' <i>Meest gekozen</i>' : ''}</b><small>${q.d}</small></span><span class="hp-p">${eur(q.p)}<s>${eur(q.c)}</s></span><span class="hp-a"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`; }).join('')}</div></div>`;
     }
   }
@@ -158,7 +158,7 @@
   function compare() {
     const sec = $('#vergelijk'); sec.hidden = !P[k].pack; if (!P[k].pack) return;
     const col = i => PACKS[i] === k ? 'f' : '';
-    $('#cmpWrap').innerHTML = `<div class="sec-head center"><p class="kicker">Vergelijk</p><h2 class="h2">Welk pakket<br><em>past bij jou?</em></h2></div>
+    $('#cmpWrap').innerHTML = `<div class="sec-head center"><p class="kicker">Vergelijk</p><h2 class="h2">Welk pakket <br><em>past bij jou?</em></h2></div>
       <div class="compare pd-compare"><table><thead><tr><th></th>${PACKS.map((x, i) => `<th class="${col(i)}"><img src="${pic(x)}" alt="" loading="lazy"><b>${P[x].s}</b><span>${eur(P[x].p)}</span>${x === k ? '<em>Je bekijkt dit</em>' : `<button class="btn-txt" data-sw="${x}">Bekijk ${P[x].s}</button>`}</th>`).join('')}</tr></thead>
       <tbody>${ROWS.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map((v, i) => `<td class="${col(i)}">${v}</td>`).join('')}</tr>`).join('')}
       <tr class="tp"><td></td>${PACKS.map((x, i) => `<td class="${col(i)}">${P[x].soldout ? '<span class="tag-out">Uitverkocht</span>' : `<button class="btn ${x === k ? 'btn-y' : 'btn-line'} btn-sm" data-add="${x}">In winkelwagen</button>`}</td>`).join('')}</tr></tbody></table></div>`;
@@ -168,7 +168,9 @@
   function reviews() {
     const p = P[k], rel = r => r[3] === k ? 2 : (p.pack ? r[3] === 'pack' : r[3] === 'single') ? 1 : 0;
     const L = [...R].sort((a, b) => rel(b) - rel(a));
-    $('#rvGrid').innerHTML = L.map((r, i) => `<figure class="rc ${i === 0 ? 'dk' : ''}">${rel(r) === 2 ? '<span class="rc-tag">Over dit product</span>' : ''}<span class="stars">★★★★★</span><q>${r[0]}</q><figcaption class="rc-f"><span class="rc-a">${r[1].split(' ').map(w => w[0]).join('').slice(0, 2)}</span><span><b>${r[1]}</b><span>${r[2]}</span></span></figcaption></figure>`).join('');
+    const g = $('#rvGrid');
+    g.innerHTML = L.map((r, i) => `<figure class="rc ${i === 0 ? 'dk' : ''}">${rel(r) === 2 ? '<span class="rc-tag">Over dit product</span>' : ''}<span class="stars">★★★★★</span><q>${r[0]}</q><figcaption class="rc-f"><span class="rc-a">${r[1].split(' ').map(w => w[0]).join('').slice(0, 2)}</span><span><b>${r[1]}</b><span>${r[2]}</span></span></figcaption></figure>`).join('');
+    WV.slider(g);
   }
 
   /* ---------- Cross-sell ---------- */

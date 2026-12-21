@@ -36,11 +36,14 @@
     radio: { n: 'Noodradio met batterijen', p: 15.95, cut: 'radio', cat: 'Elektronica', lead: 'Hoor officiële berichten als internet en gsm-netwerk wegvallen. Werkt op batterijen, die meegeleverd worden.' },
     zaklamp: { n: 'Zaklamp met batterijen', p: 11.50, cut: 'zaklamp', cat: 'Elektronica', lead: 'Een betrouwbare zaklamp, met batterijen. Altijd licht bij een stroomuitval.' },
     aanstekers: { n: 'Aanstekers & lucifers', p: 4.50, cut: 'aanstekers', cat: 'Survival', from: 1, lead: 'Aanstekers en lucifers voor licht en warmte. Bewaar ze droog, bijvoorbeeld in een waterdichte zak.' },
-    powerbanksmall: { n: 'Powerbank 2.200 mAh met USB-kabel', p: 8.50, cut: 'powerbank-small', cat: 'Elektronica', from: 1, lead: 'Een compacte powerbank met USB-kabel, om je gsm onderweg of bij een stroomuitval bij te laden.' }
+    powerbanksmall: { n: 'Powerbank 2.200 mAh met USB-kabel', p: 8.50, cut: 'powerbank-small', cat: 'Elektronica', from: 1, lead: 'Een compacte powerbank met USB-kabel, om je gsm onderweg of bij een stroomuitval bij te laden.' },
+    bigsolar: { n: 'BigSolar zonnepaneel opvouwbaar, hoge capaciteit', p: 135.00, cut: 'bigsolar', cat: 'Elektronica', solar: 1, lead: 'Een opvouwbaar zonnepaneel met hoog vermogen dat toch compact blijft. Met 2 USB-poorten (USB-A en USB-C) en een DC-uitgang, zodat je powerbanks en toestellen rechtstreeks oplaadt. IP68 waterdicht, met pootjes om het naar de zon te richten.' },
+    thermometer: { n: 'Digitale thermometer', p: 8.50, cut: 'thermometer', cat: 'EHBO', lead: 'Een betrouwbare digitale thermometer, een goede aanvulling op je EHBO-set. Geschikt voor volwassenen en kinderen, met een resultaat binnen de minuut. Zonder kwik of glas, en de LR41-batterij is inbegrepen.' },
+    klapmes: { n: 'Titanium klapmes 3‑in‑1', p: 36.00, cut: 'klapmes', cat: 'Survival', lead: 'Een klapmes van Bergkvist® met een titanium mes, een gordelsnijder en een glasbreker, en een houten handgreep. Je krijgt er gratis een vuursteen bij.' }
   };
   Object.entries(P).forEach(([k, v]) => { v.k = k; v.soldout = !!v.soldout; });
   const PACKS = ['basis', 'plus', 'premium'];
-  const SINGLES = ['radiosolar', 'ehbo', 'powerbank', 'zaklampsolar', 'zonnepaneel', 'zak', 'nooddeken', 'zakmes', 'radio', 'batterijen', 'survivalmes', 'aanstekers', 'zaklamp', 'powerbanksmall'];
+  const SINGLES = ['radiosolar', 'ehbo', 'powerbank', 'zaklampsolar', 'zonnepaneel', 'zak', 'nooddeken', 'zakmes', 'radio', 'batterijen', 'survivalmes', 'aanstekers', 'zaklamp', 'powerbanksmall', 'bigsolar', 'thermometer', 'klapmes'];
   const pic = k => P[k].img ? `${I}${P[k].img}.webp` : `${I}cut/${P[k].cut}.webp`;
   const photo = k => P[k].img ? `${I}${P[k].img}.webp` : `${I}${P[k].cut}.webp`;
   const url = k => `${BASE}product/?p=${k}`;
@@ -203,6 +206,25 @@
   const initAcc = (root = document) => $$('.acc details', root).forEach(d => { if (!d.dataset.acc) { d.dataset.acc = 1; accordion(d); } });
   initAcc();
 
+  /* ---------- Dot sliders (mobile): any [data-slider] row of cards gets dots that follow the swipe ---------- */
+  function slider(el) {
+    if (!el) return;
+    let d = el.nextElementSibling;
+    if (!d || !d.classList.contains('dots')) { d = document.createElement('div'); d.className = 'dots'; d.setAttribute('aria-hidden', 'true'); el.after(d); }
+    const items = [...el.children];
+    d.innerHTML = items.map((_, i) => `<button tabindex="-1" class="${i ? '' : 'on'}"></button>`).join('');
+    const sync = () => {
+      const x = el.scrollLeft + el.clientWidth * .35; let i = 0;
+      items.forEach((c, j) => { if (c.offsetLeft - el.offsetLeft <= x) i = j; });
+      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 4) i = items.length - 1;
+      [...d.children].forEach((b, j) => b.classList.toggle('on', j === i));
+    };
+    if (!el.dataset.sl) { el.dataset.sl = 1; el.addEventListener('scroll', sync, { passive: true }); }
+    d.onclick = e => { const b = e.target.closest('button'); if (!b) return; const c = items[[...d.children].indexOf(b)]; el.scrollTo({ left: c.offsetLeft - el.offsetLeft - parseFloat(getComputedStyle(el).scrollPaddingLeft || 0), behavior: 'smooth' }); };
+    el.scrollLeft = 0; sync();
+  }
+  $$('[data-slider]').forEach(slider);
+
   /* ---------- Smooth scroll ---------- */
   if (!reduce && window.Lenis) {
     lenis = new Lenis({ lerp: .1 });
@@ -215,6 +237,6 @@
     lenis ? lenis.scrollTo(el, { offset: -80 }) : el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   });
 
-  window.WV = { BASE, I, $, $$, P, PACKS, SINGLES, R, eur, pic, photo, url, FREE, reduce, fine, add, openCart, closeCart, toast, flash, cut, delivery, day, pad, reviewCard, initAcc, sub, count, onCart: f => { hooks.push(f); f(sub(), count()); }, get lenis() { return lenis; } };
+  window.WV = { BASE, I, $, $$, P, PACKS, SINGLES, R, eur, pic, photo, url, FREE, reduce, fine, add, openCart, closeCart, toast, flash, cut, delivery, day, pad, reviewCard, initAcc, slider, sub, count, onCart: f => { hooks.push(f); f(sub(), count()); }, get lenis() { return lenis; } };
   render();
 })();
