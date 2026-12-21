@@ -1,5 +1,5 @@
 /* =========================================================
-   The Human of Color — v2 "Night Garden" (script)
+   The Human of Color · v3 "Rooted" (script)
    ========================================================= */
 (() => {
   "use strict";
@@ -8,173 +8,71 @@
   const money = (n) => "$" + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, "");
   const money2 = (n) => "$" + (Math.round(n * 100) / 100).toFixed(2);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const U = (id, w = 800, h) => `https://images.unsplash.com/photo-${id}?w=${w}${h ? `&h=${h}&fit=crop` : ""}&q=75&auto=format`;
   const params = new URLSearchParams(location.search);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const isDesk = () => innerWidth > 960;
   if (reduced) document.documentElement.classList.add("reduced");
 
-  /* =============== PRODUCTS (placeholder range) =============== */
+  /* ============ PRODUCTS (placeholders until the real catalog) ============ */
   const P = {
-    "curl-cream": { name: "Hibiscus Curl Defining Cream", hero: "Hibiscus", sub: "Curl Defining Cream", short: "Soft definition for 3A–4C, zero crunch", price: 24, size: "8 fl oz", pack: "jar", c: "#E64A2E", bg: "#F7C9A8", ink: "#F5EDE2", cap: "black", tags: ["define", "moisture"], badge: "Best seller", rating: 4.9, rev: 412, ing: "Hibiscus extract, shea butter, baobab oil, aloe, flaxseed gel.", step: "Define" },
-    "leave-in":   { name: "Shea & Baobab Leave-In", hero: "Shea", sub: "Leave-In Conditioner", short: "All-day slip, softness & detangling", price: 22, size: "8 fl oz", pack: "pump", c: "#F2A51E", bg: "#F6E1B5", ink: "#160A0E", cap: "black", tags: ["moisture", "define"], badge: "Most loved", rating: 4.9, rev: 351, ing: "Shea butter, baobab oil, marshmallow root, glycerin.", step: "Hydrate" },
-    "oil":        { name: "Rosemary & Mint Growth Oil", hero: "Rosemary", sub: "Growth Oil", short: "Scalp-first growth for edges & ends", price: 19, size: "2 fl oz", pack: "dropper", c: "#1F5B3F", bg: "#CFE0CF", ink: "#F5EDE2", cap: "gold", tags: ["growth"], badge: "Trending", rating: 4.9, rev: 538, ing: "Rosemary, peppermint, Jamaican black castor oil, jojoba.", step: "Nourish" },
-    "shampoo":    { name: "Moisture Rich Shampoo", hero: "Moisture", sub: "Hydrating Shampoo", short: "Cleans without stripping", price: 18, size: "12 fl oz", pack: "bottle", c: "#6B1A2B", bg: "#EBC9C6", ink: "#F5EDE2", cap: "gold", tags: ["moisture"], badge: "", rating: 4.8, rev: 286, ing: "Aloe vera, African black soap, coconut-derived cleansers.", step: "Cleanse" },
-    "butter":     { name: "Whipped Mango Hair Butter", hero: "Mango", sub: "Whipped Hair Butter", short: "Seals moisture into 4C for days", price: 20, size: "6 oz", pack: "jar", c: "#F08A3C", bg: "#F9D9B8", ink: "#160A0E", cap: "black", tags: ["moisture"], badge: "", rating: 4.8, rev: 176, ing: "Mango butter, shea butter, avocado oil, aloe.", step: "Seal" },
-    "mask":       { name: "Avocado Deep Repair Mask", hero: "Avocado", sub: "Deep Repair Mask", short: "Weekly strength for breakage", price: 28, size: "8 oz", pack: "tub", c: "#5E6B2A", bg: "#DCE2BE", ink: "#F5EDE2", cap: "cream", tags: ["moisture"], badge: "New", rating: 4.8, rev: 97, ing: "Avocado oil, quinoa protein, mango butter, honey.", step: "Repair" },
-    "edge":       { name: "Silk Hold Edge Control", hero: "Silk", sub: "Edge Control", short: "Sleek, flake-free edges", price: 14, size: "2.5 oz", pack: "mini", c: "#35122B", bg: "#DCC4D6", ink: "#F5EDE2", cap: "gold", tags: ["growth", "define"], badge: "", rating: 4.8, rev: 220, ing: "Castor oil, beeswax, flaxseed, vitamin E.", step: "Style" },
-    "serum":      { name: "Soothing Scalp Serum", hero: "Calm", sub: "Scalp Serum", short: "Calms itch & flakes under styles", price: 26, size: "2 fl oz", pack: "dropper", c: "#C2336A", bg: "#F2C6D6", ink: "#F5EDE2", cap: "gold", tags: ["growth"], badge: "", rating: 4.7, rev: 144, ing: "Tea tree, niacinamide, aloe, chamomile.", step: "Soothe" },
-    "mist":       { name: "Locs Refresh Mist", hero: "Refresh", sub: "Locs & Braids Mist", short: "Light moisture, zero build-up", price: 16, size: "8 fl oz", pack: "spray", c: "#1C6F75", bg: "#C5E1E0", ink: "#F5EDE2", cap: "cream", tags: ["growth", "moisture"], badge: "", rating: 4.7, rev: 88, ing: "Rose water, aloe, peppermint, vegetable glycerin.", step: "Refresh" },
-    "bonnet":     { name: "Satin-Lined Bonnet", hero: "Bonnet", sub: "Satin", short: "Protects your wash-day results", price: 16, size: "One size", pack: "bonnet", c: "#6B1A2B", bg: "#EBD3C3", ink: "#F5EDE2", cap: "gold", tags: ["acc"], badge: "", rating: 4.9, rev: 203, ing: "Double-layer satin, soft adjustable band.", step: "Protect" },
-    "brush":      { name: "Flex Detangling Brush", hero: "Brush", sub: "Detangle", short: "Glides through 4C knots", price: 12, size: "", pack: "brush", c: "#F2A51E", bg: "#F3E3CC", ink: "#160A0E", cap: "black", tags: ["acc"], badge: "", rating: 4.8, rev: 167, ing: "Flexible vented bristles, non-slip handle.", step: "Detangle" },
-    "pillow":     { name: "Satin Pillowcase", hero: "Pillow", sub: "Satin", short: "Less frizz, less breakage", price: 22, size: "Standard", pack: "pillow", c: "#E9B9A8", bg: "#F4E4DA", ink: "#6B1A2B", cap: "gold", tags: ["acc"], badge: "", rating: 4.8, rev: 95, ing: "Silky satin weave, hidden zip.", step: "Protect" },
-    "kit-washday":{ name: "Wash Day Kit", hero: "Wash Day", sub: "Ritual Kit", short: "Shampoo + Leave-In + Curl Cream", price: 54, compare: 64, size: "3 full sizes", pack: "kit", items: ["shampoo", "leave-in", "curl-cream"], c: "#6B1A2B", bg: "#F6D9A6", ink: "#F5EDE2", kit: true, tags: [], rating: 4.9, rev: 189, ing: "Moisture Rich Shampoo, Shea Leave-In, Hibiscus Curl Cream." },
-    "kit-growth": { name: "Growth & Edges Kit", hero: "Growth", sub: "Ritual Kit", short: "Growth Oil + Scalp Serum + Edge Control", price: 49, compare: 59, size: "3 full sizes", pack: "kit", items: ["oil", "serum", "edge"], c: "#1F5B3F", bg: "#CFE0CF", ink: "#F5EDE2", kit: true, tags: [], rating: 4.8, rev: 121, ing: "Rosemary Growth Oil, Calm Scalp Serum, Silk Edge Control." }
+    "curl-cream":  { name: "Hibiscus Curl Cream", short: "Soft, frizz-free definition for 3A–4C", price: 24, size: "8 fl oz", img: "1599305090598-fe179d501227", alt: "1619451334792-150fd785ee74", tags: ["define", "moisture"], badge: "Best seller", rating: 4.9, rev: 412, ing: "Hibiscus extract, shea butter, baobab oil, aloe, flaxseed gel.", step: "Define" },
+    "growth-oil":  { name: "Rosemary Growth Oil", short: "Scalp-first growth for edges and ends", price: 19, size: "2 fl oz", img: "1608571423539-e951b9b3871e", alt: "1515377905703-c4788e51af15", tags: ["growth"], badge: "#1 Trending", rating: 4.9, rev: 538, ing: "Rosemary, peppermint, Jamaican black castor oil, jojoba.", step: "Nourish" },
+    "hair-elixir": { name: "Baobab Shine Elixir", short: "Leave-in slip, softness and shine", price: 22, size: "4 fl oz", img: "1617897903246-719242758050", alt: "1620916297397-a4a5402a3c6c", tags: ["moisture", "define"], badge: "Most loved", rating: 4.9, rev: 351, ing: "Baobab oil, shea butter, marshmallow root, glycerin.", step: "Hydrate" },
+    "scalp-serum": { name: "Calm Scalp Serum", short: "Soothes itch and flakes under styles", price: 26, size: "2 fl oz", img: "1576426863848-c21f53c60b19", alt: "1573461160327-b450ce3d8e7f", tags: ["growth"], badge: "", rating: 4.8, rev: 144, ing: "Tea tree, niacinamide, aloe, chamomile.", step: "Soothe" },
+    "butter":      { name: "Whipped Shea Butter", short: "Seals moisture into 4C for days", price: 20, size: "6 oz", img: "1624454002302-36b824d7bd0a", alt: "1619451334792-150fd785ee74", tags: ["moisture"], badge: "", rating: 4.8, rev: 176, ing: "Shea butter, mango butter, avocado oil, aloe.", step: "Seal" },
+    "cleanse-bar": { name: "Shea Cleansing Bar", short: "Gentle, sulfate-free wash-day cleanse", price: 16, size: "4.5 oz", img: "1590439471364-192aa70c0b53", alt: "1517487881594-2787fef5ebf7", tags: ["moisture"], badge: "", rating: 4.8, rev: 286, ing: "Shea butter, African black soap, coconut oil, oat.", step: "Cleanse" },
+    "clay-wash":   { name: "Rhassoul Clay Detox", short: "Monthly reset for build-up and locs", price: 18, size: "5 oz", img: "1503236823255-94609f598e71", alt: "1590439471364-192aa70c0b53", tags: ["define", "growth"], badge: "New", rating: 4.7, rev: 88, ing: "Moroccan rhassoul clay, rose water, aloe, hibiscus.", step: "Detox" },
+    "edge-oil":    { name: "Silk Edge Oil", short: "Fuller-looking edges and brows", price: 14, size: "1 fl oz", img: "1600428877878-1a0fd85beda8", alt: "1608571423902-eed4a5ad8108", tags: ["growth"], badge: "", rating: 4.8, rev: 220, ing: "Castor oil, rosemary, biotin, vitamin E.", step: "Edges" },
+    "kit-washday": { name: "The Wash Day Ritual", short: "Cleansing Bar + Shine Elixir + Curl Cream", price: 52, compare: 62, size: "3 full sizes", img: "1590439471364-192aa70c0b53", alt: "1599305090598-fe179d501227", items: ["cleanse-bar", "hair-elixir", "curl-cream"], kit: true, tags: [], rating: 4.9, rev: 189, ing: "Shea Cleansing Bar, Baobab Shine Elixir, Hibiscus Curl Cream." },
+    "kit-growth":  { name: "The Growth Ritual", short: "Growth Oil + Scalp Serum + Edge Oil", price: 49, compare: 59, size: "3 full sizes", img: "1608571423539-e951b9b3871e", alt: "1576426863848-c21f53c60b19", items: ["growth-oil", "scalp-serum", "edge-oil"], kit: true, tags: [], rating: 4.8, rev: 121, ing: "Rosemary Growth Oil, Calm Scalp Serum, Silk Edge Oil." }
   };
-  const SHOP = ["curl-cream", "leave-in", "oil", "shampoo", "butter", "mask", "edge", "serum", "mist", "bonnet", "brush", "pillow"];
+  const SHOP = ["curl-cream", "growth-oil", "hair-elixir", "scalp-serum", "butter", "cleanse-bar", "clay-wash", "edge-oil"];
 
-  /* =============== PREMIUM PACKAGING (SVG) =============== */
-  const capFill = (p) => (p.cap === "gold" ? "url(#gGold)" : p.cap === "cream" ? "#F5EDE2" : "url(#gBlack)");
-  const flower = (cx, cy, r, col) => [0, 72, 144, 216, 288].map((a) => { const rad = (a - 90) * Math.PI / 180; return `<ellipse cx="${cx + Math.cos(rad) * r}" cy="${cy + Math.sin(rad) * r}" rx="${r * .62}" ry="${r * .9}" transform="rotate(${a} ${cx + Math.cos(rad) * r} ${cy + Math.sin(rad) * r})" fill="${col}" opacity=".9"/>`; }).join("") + `<circle cx="${cx}" cy="${cy}" r="${r * .45}" fill="${col}"/>`;
-  function print(cx, y, p, k = 1) {
-    const ink = p.ink;
-    return `<g font-family="Inter Tight,sans-serif" fill="${ink}" text-anchor="middle">
-      ${flower(cx, y, 3.2 * k, ink)}
-      <text x="${cx}" y="${y + 15 * k}" font-size="${4.6 * k}" font-weight="700" letter-spacing="${1.7 * k}">THE HUMAN OF COLOR</text>
-      <text x="${cx}" y="${y + 40 * k}" font-family="Bodoni Moda,serif" font-style="italic" font-size="${(p.hero.length > 8 ? 17 : 21) * k}" letter-spacing="-.3">${p.hero}</text>
-      <text x="${cx}" y="${y + 52 * k}" font-size="${5.4 * k}" font-weight="600" letter-spacing="${1.1 * k}">${p.sub.toUpperCase()}</text>
-      ${p.size ? `<text x="${cx}" y="${y + 64 * k}" font-size="${4.4 * k}" font-weight="500" opacity=".7" letter-spacing=".6">${p.size.toUpperCase()}</text>` : ""}
-    </g>`;
-  }
-  const shadow = (cx, y, rx) => `<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="8" fill="#160A0E" opacity=".32" filter="url(#fBlur)"/>`;
-  const shade = (shape) => `${shape.replace("FILL", "url(#gShine)")}${shape.replace("FILL", "url(#gTop)")}`;
-
-  function packSVG(id) {
-    const p = P[id]; if (!p) return "";
-    let b = "";
-    switch (p.pack) {
-      case "bottle": {
-        const s = `<rect x="56" y="66" width="88" height="176" rx="36" fill="FILL"/>`;
-        b = `${shadow(100, 244, 46)}<rect x="74" y="26" width="52" height="46" rx="12" fill="${capFill(p)}"/><rect x="74" y="26" width="52" height="46" rx="12" fill="url(#gTop)"/>
-          ${s.replace("FILL", p.c)}${shade(s)}${print(100, 122, p)}`; break;
-      }
-      case "pump": {
-        const s = `<rect x="58" y="92" width="84" height="150" rx="28" fill="FILL"/>`;
-        b = `${shadow(100, 244, 44)}<path d="M93 30h44a4 4 0 0 1 0 8h-30v8H93z" fill="${capFill(p)}"/><rect x="94" y="42" width="12" height="34" rx="3" fill="${capFill(p)}"/><rect x="82" y="72" width="36" height="24" rx="6" fill="${capFill(p)}"/><rect x="82" y="72" width="36" height="24" rx="6" fill="url(#gTop)"/>
-          ${s.replace("FILL", p.c)}${shade(s)}${print(100, 136, p, .95)}`; break;
-      }
-      case "spray": {
-        const s = `<rect x="62" y="86" width="76" height="156" rx="26" fill="FILL"/>`;
-        b = `${shadow(100, 244, 42)}<rect x="84" y="36" width="32" height="30" rx="8" fill="${capFill(p)}"/><rect x="72" y="42" width="14" height="8" rx="3" fill="${capFill(p)}"/><rect x="84" y="36" width="32" height="30" rx="8" fill="url(#gShine)"/><rect x="80" y="64" width="40" height="24" rx="5" fill="url(#gGold)"/>
-          ${s.replace("FILL", p.c)}${shade(s)}${print(100, 128, p, .9)}`; break;
-      }
-      case "jar": {
-        const s = `<rect x="34" y="150" width="132" height="92" rx="24" fill="FILL"/>`;
-        b = `${shadow(100, 244, 66)}${s.replace("FILL", p.c)}${shade(s)}
-          <rect x="30" y="112" width="140" height="42" rx="14" fill="${capFill(p)}"/><rect x="30" y="112" width="140" height="42" rx="14" fill="url(#gShine)"/><rect x="30" y="148" width="140" height="6" fill="#000" opacity=".18"/>
-          ${print(100, 166, p, .82)}`; break;
-      }
-      case "tub": {
-        const s = `<path d="M30 152h140l-9 82a10 10 0 0 1-10 9H49a10 10 0 0 1-10-9z" fill="FILL"/>`;
-        b = `${shadow(100, 244, 68)}${s.replace("FILL", p.c)}${shade(s)}
-          <rect x="24" y="122" width="152" height="34" rx="12" fill="${capFill(p)}"/><rect x="24" y="122" width="152" height="34" rx="12" fill="url(#gShine)"/>
-          ${print(100, 166, p, .8)}`; break;
-      }
-      case "mini": {
-        const s = `<rect x="44" y="176" width="112" height="66" rx="22" fill="FILL"/>`;
-        b = `${shadow(100, 244, 56)}${s.replace("FILL", p.c)}${shade(s)}<rect x="40" y="148" width="120" height="32" rx="12" fill="${capFill(p)}"/><rect x="40" y="148" width="120" height="32" rx="12" fill="url(#gTop)"/>
-          <g font-family="Inter Tight" fill="${p.ink}" text-anchor="middle">${flower(100, 190, 2.6, p.ink)}<text x="100" y="214" font-family="Bodoni Moda" font-style="italic" font-size="17">${p.hero}</text><text x="100" y="226" font-size="5" font-weight="600" letter-spacing="1">${p.sub.toUpperCase()}</text></g>`; break;
-      }
-      case "dropper": {
-        const s = `<rect x="64" y="94" width="72" height="148" rx="22" fill="FILL"/>`;
-        b = `${shadow(100, 244, 40)}<ellipse cx="100" cy="44" rx="15" ry="22" fill="url(#gBlack)"/><rect x="82" y="58" width="36" height="38" rx="6" fill="url(#gGold)"/>
-          ${s.replace("FILL", p.c)}${shade(s)}<rect x="72" y="100" width="6" height="130" rx="3" fill="#fff" opacity=".22"/>${print(100, 136, p, .86)}`; break;
-      }
-      case "bonnet": {
-        const s = `<path d="M20 176c0-74 38-120 80-120s80 46 80 120z" fill="FILL"/>`;
-        b = `${shadow(100, 222, 80)}${s.replace("FILL", p.c)}${shade(s)}<path d="M64 98c22-20 50-20 72 0" stroke="#fff" stroke-opacity=".28" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <rect x="12" y="170" width="176" height="30" rx="15" fill="url(#gGold)"/><g text-anchor="middle" fill="${p.ink}">${flower(100, 132, 4, p.ink)}<text x="100" y="156" font-family="Inter Tight" font-size="5" font-weight="700" letter-spacing="1.6">THE HUMAN OF COLOR</text></g>`; break;
-      }
-      case "brush": {
-        b = `${shadow(100, 244, 40)}<rect x="88" y="136" width="24" height="104" rx="12" fill="${p.c}"/><rect x="88" y="136" width="24" height="104" rx="12" fill="url(#gShine)"/>
-          <rect x="48" y="24" width="104" height="124" rx="48" fill="${p.c}"/><rect x="48" y="24" width="104" height="124" rx="48" fill="url(#gShine)"/><rect x="58" y="34" width="84" height="104" rx="40" fill="#160A0E" opacity=".85"/>
-          ${Array.from({ length: 6 }, (_, r) => Array.from({ length: 4 }, (_, c) => `<circle cx="${73 + c * 18}" cy="${48 + r * 16}" r="3.2" fill="${p.c}"/>`).join("")).join("")}`; break;
-      }
-      case "pillow": {
-        const s = `<path d="M16 96q84-20 168 0v96q-84 20-168 0z" fill="FILL"/>`;
-        b = `${shadow(100, 222, 86)}${s.replace("FILL", p.c)}${shade(s)}<path d="M36 124q64-12 128 0M36 164q64 12 128 0" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none"/>
-          <g text-anchor="middle" fill="${p.ink}">${flower(100, 134, 3.4, p.ink)}<text x="100" y="154" font-family="Bodoni Moda" font-style="italic" font-size="16">Satin</text></g>`; break;
-      }
-      case "kit": {
-        const one = (pid, x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${packSVG(pid).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}</g>`;
-        const [a, c2, d] = p.items;
-        const s = `<path d="M8 168h184l-8 76a8 8 0 0 1-8 7H24a8 8 0 0 1-8-7z" fill="FILL"/>`;
-        b = `${shadow(100, 252, 90)}<path d="M18 150h164l10 18H8z" fill="${p.c}" opacity=".7"/>
-          ${one(a, -6, 36, .56)}${one(d, 94, 40, .56)}${one(c2, 42, 14, .6)}
-          ${s.replace("FILL", p.c)}${shade(s)}<g text-anchor="middle" fill="${p.ink}">${flower(100, 186, 3, p.ink)}<text x="100" y="216" font-family="Bodoni Moda" font-style="italic" font-size="20">${p.hero}</text><text x="100" y="230" font-family="Inter Tight" font-size="5.4" font-weight="700" letter-spacing="1.6">THE HUMAN OF COLOR · RITUAL</text></g>`; break;
-      }
-    }
-    return `<svg viewBox="0 0 200 260" role="img" aria-label="${p.name}">${b}</svg>`;
-  }
-  function paint(root = document) {
-    $$("[data-pack]", root).forEach((el) => {
-      if (el.dataset.painted) return;
-      el.innerHTML = packSVG(el.dataset.pack); el.dataset.painted = 1;
-      if (el.classList.contains("bl") || el.classList.contains("qr__art") || el.classList.contains("ci__art") || el.classList.contains("up__art-in") || el.classList.contains("sres__art")) el.style.background = P[el.dataset.pack].bg;
-    });
-  }
-  // fonts inside SVG text need to be loaded before first paint for crisp labels
-  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-
-  /* =============== LOADER =============== */
-  const loader = $("#loader");
-  const skipLoader = sessionStorage.getItem("hoc2-seen") || params.get("notes") === "1" || params.get("nopreload") === "1" || reduced;
-  function finishLoader() { loader.classList.add("is-done"); document.body.classList.remove("is-loading"); setTimeout(() => loader.remove(), 1100); introHero(); }
-  if (skipLoader) { loader.remove(); requestAnimationFrame(introHero); }
+  /* ============ INTRO ============ */
+  const intro = $("#intro");
+  const skip = sessionStorage.getItem("hoc3-seen") || params.get("notes") === "1" || params.get("nopreload") === "1" || reduced;
+  function done() { intro.classList.add("is-done"); document.body.classList.remove("is-loading"); setTimeout(() => intro.remove(), 1300); heroIn(); }
+  if (skip) { intro.remove(); document.body.classList.remove("is-loading"); requestAnimationFrame(heroIn); }
   else {
-    document.body.classList.add("is-loading"); sessionStorage.setItem("hoc2-seen", 1);
-    const cnt = $("#loaderCount"); const t0 = performance.now(); const dur = 1300;
-    const tick = (t) => { const k = clamp((t - t0) / dur, 0, 1); cnt.textContent = Math.round((1 - Math.pow(1 - k, 3)) * 100); k < 1 ? requestAnimationFrame(tick) : setTimeout(finishLoader, 150); };
+    sessionStorage.setItem("hoc3-seen", 1);
+    const bar = $("#introBar"); const t0 = performance.now(), dur = 1500;
+    const tick = (t) => { const k = clamp((t - t0) / dur, 0, 1); bar.style.transform = `scaleX(${1 - Math.pow(1 - k, 3)})`; k < 1 ? requestAnimationFrame(tick) : setTimeout(done, 200); };
     requestAnimationFrame(tick);
-    setTimeout(() => document.body.contains(loader) && !loader.classList.contains("is-done") && finishLoader(), 4000);
+    setTimeout(() => document.body.contains(intro) && !intro.classList.contains("is-done") && done(), 4500);
   }
 
-  /* =============== CURSOR, MAGNETIC, TILT =============== */
-  if (finePointer && !reduced) {
+  /* ============ CURSOR + MAGNETIC ============ */
+  if (fine && !reduced) {
     document.documentElement.classList.add("has-cursor");
     const cur = $("#cursor"), lab = $("#cursorLabel");
-    let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
-    cur.style.opacity = 0;
+    let x = -100, y = -100, cx = x, cy = y;
     addEventListener("mousemove", (e) => { x = e.clientX; y = e.clientY; cur.style.opacity = 1; }, { passive: true });
-    const loop = () => { rx += (x - rx) * .18; ry += (y - ry) * .18; cur.style.setProperty("--x", x + "px"); cur.style.setProperty("--y", y + "px"); cur.style.setProperty("--rx", rx + "px"); cur.style.setProperty("--ry", ry + "px"); requestAnimationFrame(loop); };
+    const loop = () => { cx += (x - cx) * .22; cy += (y - cy) * .22; cur.style.setProperty("--x", cx + "px"); cur.style.setProperty("--y", cy + "px"); requestAnimationFrame(loop); };
     loop();
     document.addEventListener("mouseover", (e) => {
-      const l = e.target.closest("[data-cursor]");
-      const btnInside = e.target.closest("button,a,input,select,textarea,label");
-      if (l && !(btnInside && l.contains(btnInside) && btnInside !== l)) { lab.textContent = l.dataset.cursor; cur.classList.add("is-label"); cur.classList.remove("is-link"); }
-      else { cur.classList.remove("is-label"); cur.classList.toggle("is-link", !!btnInside); }
+      const l = e.target.closest("[data-cursor]"), b = e.target.closest("button,a,input,select,label");
+      if (l && !(b && l.contains(b) && b !== l)) { lab.textContent = l.dataset.cursor; cur.classList.add("is-label"); cur.classList.remove("is-link"); }
+      else { cur.classList.remove("is-label"); cur.classList.toggle("is-link", !!b); }
     });
-    document.addEventListener("mouseleave", () => cur.style.opacity = 0);
-    document.addEventListener("mouseenter", () => cur.style.opacity = 1);
+    document.addEventListener("mouseleave", () => (cur.style.opacity = 0));
     $$(".magnetic").forEach((m) => {
-      m.addEventListener("mousemove", (e) => { const r = m.getBoundingClientRect(); const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2; m.style.transform = `translate(${dx * .22}px,${dy * .3}px)`; });
-      m.addEventListener("mouseleave", () => { m.style.transform = ""; });
-    });
-    $$(".tilt").forEach((t) => {
-      t.addEventListener("mousemove", (e) => { const r = t.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; t.style.transform = `perspective(900px) rotateY(${px * 8}deg) rotateX(${-py * 8}deg)`; });
-      t.addEventListener("mouseleave", () => { t.style.transform = ""; });
+      m.addEventListener("mousemove", (e) => { const r = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .2}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; });
+      m.addEventListener("mouseleave", () => (m.style.transform = ""));
     });
   }
 
-  /* =============== MODE (Personal / Business) =============== */
+  /* ============ ANNOUNCEMENT ============ */
+  (() => { const ps = $$("#ann p"); let i = 0; if (reduced) return; setInterval(() => { const c = ps[i]; c.classList.remove("is-on"); c.classList.add("is-out"); setTimeout(() => c.classList.remove("is-out"), 900); i = (i + 1) % ps.length; ps[i].classList.add("is-on"); }, 3600); })();
+
+  /* ============ MODE ============ */
   const TIERS = [{ min: 144, pct: .5 }, { min: 48, pct: .45 }, { min: 0, pct: .4 }];
   const tierFor = (u) => TIERS.find((t) => u >= t.min);
   let mode = params.get("mode") === "business" ? "business" : (localStorage.getItem("hoc-mode") || "personal");
   const isB2B = () => mode === "business";
   const unitPrice = (id) => (isB2B() ? P[id].price * .6 : P[id].price);
-  function placePill() {
-    $$(".mode").forEach((g) => { const on = $(".mode__btn.is-on", g), pill = $(".mode__pill", g); if (!on || !on.offsetWidth) return; pill.style.setProperty("--pw", on.offsetWidth + "px"); pill.style.setProperty("--px", on.offsetLeft - 4 + "px"); });
-  }
+  function placePill() { $$(".mode").forEach((g) => { const on = $(".mode__btn.is-on", g), pill = $(".mode__pill", g); if (!on || !on.offsetWidth) return; pill.style.setProperty("--pw", on.offsetWidth + "px"); pill.style.setProperty("--px", on.offsetLeft - 3 + "px"); }); }
   function setMode(m, silent) {
     mode = m; localStorage.setItem("hoc-mode", m);
     document.body.classList.toggle("is-b2b", m === "business");
@@ -182,33 +80,25 @@
     placePill(); renderProducts(); updatePrices(); renderCart();
     if (!silent) toast(m === "business" ? "Business pricing on · wholesale prices shown" : "Personal shopping · retail prices");
   }
-  $$(".mode__btn").forEach((b) => b.addEventListener("click", () => { setMode(b.dataset.mode); if (b.closest(".mmenu")) setTimeout(closeMenu, 500); }));
+  $$(".mode__btn").forEach((b) => b.addEventListener("click", () => { setMode(b.dataset.mode); if (b.closest(".menu")) setTimeout(closeMenu, 500); }));
   $$("[data-setmode]").forEach((b) => b.addEventListener("click", () => { setMode(b.dataset.setmode); goTo("#shop"); }));
   addEventListener("resize", placePill);
-  function updatePrices() { $$(".price-js").forEach((el) => { const id = el.dataset.id; el.textContent = isB2B() ? money2(unitPrice(id)) + "/u" : money(P[id].price); }); }
+  function updatePrices() { $$(".price-js").forEach((el) => { const id = el.dataset.id; el.textContent = isB2B() ? money2(unitPrice(id)) : money(P[id].price); }); }
 
-  /* =============== HEADER / MEGA / SEARCH / MENU =============== */
-  const hdr = $("#hdr"), hero = $(".hero");
-  const onScrollHdr = () => hdr.classList.toggle("is-light", hero.getBoundingClientRect().bottom < hdr.offsetHeight + 10);
-  addEventListener("scroll", onScrollHdr, { passive: true }); onScrollHdr();
-  const mega = $("#mega"), shopBtn = $("#shopBtn"), search = $("#search");
-  const setMega = (o) => { mega.hidden = !o; shopBtn.setAttribute("aria-expanded", o); if (o) search.hidden = true; };
-  shopBtn.addEventListener("click", () => setMega(mega.hidden));
-  $(".hdr__mega-wrap").addEventListener("mouseenter", () => finePointer && setMega(true));
-  hdr.addEventListener("mouseleave", () => finePointer && setMega(false));
-  mega.addEventListener("click", (e) => { const a = e.target.closest("a"); if (!a) return; if (a.dataset.tab) filterProducts(a.dataset.tab); setMega(false); });
-  document.addEventListener("click", (e) => { if (!e.target.closest(".hdr")) setMega(false); });
-  const sIn = $("#searchInput"), sRes = $("#searchResults");
-  const openSearch = () => { search.hidden = false; setMega(false); runSearch(""); setTimeout(() => sIn.focus(), 60); };
+  /* ============ HEADER / SEARCH / MENU ============ */
+  const hdr = $("#hdr");
+  const onHdr = () => hdr.classList.toggle("is-scrolled", scrollY > 40);
+  addEventListener("scroll", onHdr, { passive: true }); onHdr();
+  const search = $("#search"), sIn = $("#searchInput"), sRes = $("#searchResults");
+  const openSearch = () => { search.hidden = false; runSearch(""); setTimeout(() => sIn.focus(), 60); };
   const closeSearch = () => (search.hidden = true);
   $("#searchBtn").addEventListener("click", () => (search.hidden ? openSearch() : closeSearch()));
   $("#searchClose").addEventListener("click", closeSearch);
   function runSearch(q) {
     q = q.trim().toLowerCase();
-    if (/wholesale|bulk|salon|b2b/.test(q)) { sRes.innerHTML = `<a class="sres" href="#wholesale"><span class="sres__art" data-pack="kit-washday"></span><span><b>Wholesale &amp; bulk ordering</b><small>Up to 50% off retail →</small></span></a>`; paint(sRes); return; }
-    const hit = Object.keys(P).filter((id) => { const p = P[id]; const hay = `${p.name} ${p.short} ${p.ing} ${p.tags.join(" ")} ${p.tags.includes("moisture") ? "4c 4a 4b coily dry" : ""} ${p.tags.includes("define") ? "3a 3b 3c curly frizz" : ""} ${p.tags.includes("growth") ? "edges scalp locs" : ""}`.toLowerCase(); return !q || q.split(/\s+/).every((w) => hay.includes(w)); }).slice(0, 6);
-    sRes.innerHTML = hit.length ? hit.map((id) => `<button class="sres" data-qv="${id}"><span class="sres__art" data-pack="${id}"></span><span><b>${P[id].name}</b><small>${isB2B() ? money2(unitPrice(id)) + "/unit" : money(P[id].price)} · ★ ${P[id].rating}</small></span></button>`).join("") : `<p class="tiny">No matches yet. Try “curl cream” or “4C”.</p>`;
-    paint(sRes);
+    if (/wholesale|bulk|salon|b2b/.test(q)) { sRes.innerHTML = `<a class="sres" href="#wholesale"><img src="${U("1567894340315-735d7c361db0", 120, 140)}" alt=""><span><b>Wholesale & bulk ordering</b><small>Up to 50% off retail →</small></span></a>`; return; }
+    const hit = Object.keys(P).filter((id) => { const p = P[id]; const hay = `${p.name} ${p.short} ${p.ing} ${p.tags.join(" ")} ${p.tags.includes("moisture") ? "4c 4a 4b coily dry" : ""} ${p.tags.includes("define") ? "3a 3b 3c curly frizz curl cream" : ""} ${p.tags.includes("growth") ? "edges scalp locs" : ""}`.toLowerCase(); return !q || q.split(/\s+/).every((w) => hay.includes(w)); }).slice(0, 6);
+    sRes.innerHTML = hit.length ? hit.map((id) => `<button class="sres" data-qv="${id}"><img src="${U(P[id].img, 120, 140)}" alt=""><span><b>${P[id].name}</b><small>${isB2B() ? money2(unitPrice(id)) + "/unit" : money(P[id].price)} · ★ ${P[id].rating}</small></span></button>`).join("") : `<p class="tiny">No matches yet. Try “curl cream” or “4C”.</p>`;
   }
   sIn.addEventListener("input", () => runSearch(sIn.value));
   $$(".search__chips button").forEach((b) => b.addEventListener("click", () => { sIn.value = b.textContent; runSearch(b.textContent); }));
@@ -219,148 +109,108 @@
   $("#menuClose").addEventListener("click", closeMenu);
   menu.addEventListener("click", (e) => { if (e.target === menu || e.target.closest("a")) closeMenu(); });
 
-  /* =============== HERO: word swap + petals + intro =============== */
-  (() => {
-    const ems = $$("#swap em"); let i = 0;
-    if (reduced) return;
-    setInterval(() => { const cur = ems[i]; cur.classList.remove("is-on"); cur.classList.add("is-out"); setTimeout(() => cur.classList.remove("is-out"), 900); i = (i + 1) % ems.length; ems[i].classList.add("is-on"); }, 2400);
-  })();
-  (() => {
-    const cv = $("#petals"); if (!cv || reduced) return;
-    const ctx = cv.getContext("2d"); const cols = ["#F2A51E", "#E64A2E", "#C2336A", "#6FB58A", "#F08A3C", "#F3D9CC"];
-    let W, H, dpr, petals = [], mx = -999, my = -999, running = true;
-    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.offsetWidth; H = cv.offsetHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-    size(); addEventListener("resize", size);
-    const n = innerWidth < 700 ? 14 : 28;
-    for (let k = 0; k < n; k++) petals.push({ x: Math.random() * W, y: Math.random() * H, s: 4 + Math.random() * 9, r: Math.random() * 6.28, vr: (Math.random() - .5) * .02, vy: .25 + Math.random() * .55, vx: (Math.random() - .5) * .3, c: cols[k % cols.length], a: .25 + Math.random() * .45, ph: Math.random() * 6.28 });
-    hero.addEventListener("mousemove", (e) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
-    hero.addEventListener("mouseleave", () => { mx = my = -999; });
-    new IntersectionObserver(([en]) => { running = en.isIntersecting; if (running) draw(); }).observe(hero);
-    function draw() {
-      if (!running) return;
-      ctx.clearRect(0, 0, W, H);
-      for (const p of petals) {
-        p.ph += .01; p.x += p.vx + Math.sin(p.ph) * .35; p.y += p.vy; p.r += p.vr;
-        const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy);
-        if (d < 120) { p.x += dx / d * 2.2; p.y += dy / d * 2.2; }
-        if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
-        if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = p.a; ctx.fillStyle = p.c;
-        ctx.beginPath(); ctx.moveTo(0, -p.s); ctx.bezierCurveTo(p.s * .9, -p.s * .5, p.s * .7, p.s * .7, 0, p.s); ctx.bezierCurveTo(-p.s * .7, p.s * .7, -p.s * .9, -p.s * .5, 0, -p.s); ctx.fill(); ctx.restore();
-      }
-      requestAnimationFrame(draw);
-    }
-    draw();
-  })();
-  function introHero() {
+  /* ============ HERO ============ */
+  // split hero letters for the intro
+  $$(".hero__h .sp").forEach((sp) => {
+    const walk = (node) => [...node.childNodes].map((n) => n.nodeType === 3 ? [...n.textContent].map((c) => c === " " ? " " : `<span class="ch">${c}</span>`).join("") : `<em>${walk(n)}</em>`).join("");
+    sp.innerHTML = walk(sp);
+  });
+  function heroIn() {
     if (!window.gsap || reduced) return;
     const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-    tl.from(".hero__h .ln>span", { yPercent: 115, duration: 1.4, stagger: .09 })
-      .from(".hero .pill", { y: 20, opacity: 0, duration: 1 }, .1)
-      .from(".hero__sub:not([style]), .hero__cta, .hero__proof", { y: 30, opacity: 0, duration: 1.1, stagger: .08 }, .45)
-      .from(".hero__frame", { clipPath: "inset(100% 0% 0% 0% round 400px 400px 32px 32px)", duration: 1.6, ease: "expo.inOut" }, 0)
-      .from(".hero__frame img", { scale: 1.3, duration: 2.2 }, 0)
-      .from(".hero__bloom", { scale: .5, rotate: -40, opacity: 0, duration: 2 }, .3)
-      .from(".seal", { scale: 0, rotate: -90, duration: 1.2 }, .9)
-      .from(".hcard", { y: 60, opacity: 0, duration: 1.2 }, 1);
+    tl.from(".hero__h .ch", { yPercent: 120, rotate: 6, duration: 1.5, stagger: .035 })
+      .from(".hero__arch", { clipPath: "inset(100% 0% 0% 0% round 999px 999px 4px 4px)", duration: 1.8, ease: "expo.inOut" }, 0)
+      .from(".hero__img", { scale: 1.35, duration: 2.4 }, 0)
+      .from(".hero__eye, .hero__sub:not([style]), .hero__cta, .hero__proof", { y: 30, opacity: 0, duration: 1.2, stagger: .08 }, .5)
+      .from(".badge, .badge__c", { scale: 0, opacity: 0, duration: 1.4 }, 1)
+      .from(".hcard", { y: 50, opacity: 0, duration: 1.3 }, 1.1)
+      .from(".hero__trust li", { y: 16, opacity: 0, duration: 1, stagger: .05 }, 1.2);
   }
 
-  /* =============== PRODUCT RAIL =============== */
-  const railEl = $("#rail"), track = $("#products");
-  let activeTab = "all";
+  /* ============ MANIFESTO word lighting ============ */
+  (() => {
+    const el = $("#manifesto"); const EM = ["crown.", "shea,", "baobab", "hibiscus,"];
+    el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="w${EM.includes(w) ? " is-em" : ""}">${w}</span>`).join(" ");
+    const ws = $$(".w", el);
+    const onS = () => { const r = el.getBoundingClientRect(); const p = clamp((innerHeight * .8 - r.top) / (r.height + innerHeight * .3), 0, 1); const n = Math.round(p * ws.length); ws.forEach((w, i) => w.classList.toggle("is-lit", i < n)); };
+    if (reduced) ws.forEach((w) => w.classList.add("is-lit")); else { addEventListener("scroll", onS, { passive: true }); onS(); }
+  })();
+
+  /* ============ PRODUCT GRID ============ */
+  const grid = $("#products"); let activeTab = "all";
   const wish = new Set(JSON.parse(localStorage.getItem("hoc-wish") || "[]"));
-  const tagNames = { define: "Definition", moisture: "Moisture", growth: "Growth", acc: "Satin & tools" };
   function renderProducts() {
     const b2b = isB2B();
-    track.innerHTML = SHOP.map((id) => {
-      const p = P[id];
-      return `<article class="pcard" data-tags="${p.tags.join(" ")}">
-        <div class="pcard__media" style="--bg:${p.bg}" data-cursor="View">
-          ${p.badge ? `<span class="pcard__badge">${p.badge}</span>` : ""}
-          <button class="pcard__wish ${wish.has(id) ? "is-on" : ""}" data-wish="${id}" aria-label="Save ${p.name}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
-          <div class="pcard__pack" data-pack="${id}"></div>
-          <div class="pcard__quick"><button data-qv="${id}">Quick view</button><button data-add="${id}">${b2b ? "+ Case of 12" : "Quick add +"}</button></div>
-        </div>
-        <div class="pcard__info">
-          <span class="pcard__meta"><span class="stars">★★★★★</span>${p.rating} · ${p.rev} reviews</span>
-          <h3 class="pcard__name">${p.name}</h3>
-          <span class="pcard__price">${b2b ? money2(unitPrice(id)) + `<small>/unit · MSRP ${money(p.price)}</small>` : money(p.price) + `<small>${p.size}</small>`}</span>
-          <p class="pcard__short">${p.short}</p>
-          <button class="pcard__add" data-add="${id}"><span>${b2b ? "Add case of 12" : "Add to bag"}</span><span>${b2b ? money2(unitPrice(id) * 12) : money(p.price)}</span></button>
-        </div>
-      </article>`;
-    }).join("");
-    paint(track); filterProducts(activeTab, true);
+    grid.innerHTML = SHOP.map((id) => { const p = P[id]; return `<article class="card" data-tags="${p.tags.join(" ")}">
+      <div class="card__media" data-qv="${id}" data-cursor="View">
+        ${p.badge ? `<span class="card__badge">${p.badge}</span>` : ""}
+        <button class="card__wish ${wish.has(id) ? "is-on" : ""}" data-wish="${id}" aria-label="Save ${p.name}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+        <img class="main" src="${U(p.img, 640, 800)}" alt="${p.name}" loading="lazy">
+        <img class="alt" src="${U(p.alt, 640, 800)}" alt="" loading="lazy">
+        <div class="card__quick"><button data-qv="${id}">Quick view</button><button data-add="${id}">${b2b ? "+ Case of 12" : "Add to bag +"}</button></div>
+      </div>
+      <div class="card__info">
+        <div class="card__meta"><span><span class="stars">★★★★★</span> ${p.rating} (${p.rev})</span><span>${p.size}</span></div>
+        <div class="card__row"><h3 class="card__name">${p.name}</h3><span class="card__price">${b2b ? money2(unitPrice(id)) + `<small>/unit · MSRP ${money(p.price)}</small>` : money(p.price)}</span></div>
+        <p class="card__short">${p.short}</p>
+      </div></article>`; }).join("");
+    filterProducts(activeTab, true);
   }
   function filterProducts(tab, instant) {
     activeTab = tab;
-    $$("#shopChips button").forEach((b) => b.classList.toggle("is-on", b.dataset.tab === tab));
-    const cards = $$(".pcard", track);
+    $$("#shopTabs button").forEach((b) => b.classList.toggle("is-on", b.dataset.tab === tab));
+    const cards = $$(".card", grid);
     cards.forEach((c) => c.classList.toggle("is-hidden", tab !== "all" && !c.dataset.tags.split(" ").includes(tab)));
-    railEl.scrollTo({ left: 0, behavior: instant ? "auto" : "smooth" }); railProg();
-    if (!instant && window.gsap && !reduced) gsap.fromTo(cards.filter((c) => !c.classList.contains("is-hidden")), { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: .9, stagger: .06, ease: "expo.out" });
+    if (!instant && window.gsap && !reduced) gsap.fromTo(cards.filter((c) => !c.classList.contains("is-hidden")), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: .06, ease: "expo.out", clearProps: "all" });
   }
-  $$("#shopChips button").forEach((b) => b.addEventListener("click", () => filterProducts(b.dataset.tab)));
-  $$("[data-tab]").forEach((a) => a.tagName === "A" && a.addEventListener("click", () => filterProducts(a.dataset.tab)));
-  function railProg() { const max = railEl.scrollWidth - railEl.clientWidth; const w = railEl.clientWidth / railEl.scrollWidth; const bar = $("#railBar"); bar.style.width = w * 100 + "%"; bar.style.transform = `translateX(${max > 0 ? (railEl.scrollLeft / max) * ((1 - w) / w) * 100 : 0}%)`; }
-  new IntersectionObserver(([en], o) => { if (en.isIntersecting) { railEl.classList.add("is-in"); o.disconnect(); } }, { threshold: .15 }).observe(railEl);
-  railEl.addEventListener("scroll", railProg, { passive: true }); addEventListener("resize", railProg);
-  $$("[data-rail]").forEach((b) => b.addEventListener("click", () => railEl.scrollBy({ left: +b.dataset.rail * (railEl.clientWidth * .7), behavior: "smooth" })));
-  (() => { // drag to scroll
-    let down = false, sx = 0, sl = 0, moved = 0;
-    railEl.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" || e.target.closest("button")) return; down = true; moved = 0; sx = e.clientX; sl = railEl.scrollLeft; });
-    addEventListener("pointermove", (e) => { if (!down) return; const dx = e.clientX - sx; moved = Math.abs(dx); if (moved > 5) railEl.classList.add("is-drag"); railEl.scrollLeft = sl - dx; });
-    addEventListener("pointerup", () => { if (!down) return; down = false; setTimeout(() => railEl.classList.remove("is-drag"), 0); });
-  })();
-  track.addEventListener("click", (e) => {
+  $$("#shopTabs button").forEach((b) => b.addEventListener("click", () => filterProducts(b.dataset.tab)));
+  grid.addEventListener("click", (e) => {
     const w = e.target.closest("[data-wish]");
-    if (w) { const id = w.dataset.wish; wish.has(id) ? wish.delete(id) : wish.add(id); w.classList.toggle("is-on"); localStorage.setItem("hoc-wish", JSON.stringify([...wish])); toast(wish.has(id) ? "Saved to wishlist ♥" : "Removed from wishlist"); return; }
-    const q = e.target.closest("[data-qv]"); if (q) return openQV(q.dataset.qv);
-    const m = e.target.closest(".pcard__media"); if (m && !e.target.closest("button")) openQV($("[data-pack]", m).dataset.pack);
+    if (w) { const id = w.dataset.wish; wish.has(id) ? wish.delete(id) : wish.add(id); w.classList.toggle("is-on"); localStorage.setItem("hoc-wish", JSON.stringify([...wish])); toast(wish.has(id) ? "Saved to your wishlist" : "Removed from wishlist"); return; }
+    if (e.target.closest("[data-add]")) return;
+    const q = e.target.closest("[data-qv]"); if (q) openQV(q.dataset.qv);
   });
 
-  /* =============== CROWNS ACCORDION =============== */
-  $$(".acc__p").forEach((p) => {
-    const open = () => { if (p.classList.contains("is-on")) return; $$(".acc__p").forEach((x) => x.classList.remove("is-on")); p.classList.add("is-on"); };
-    p.addEventListener("click", (e) => { if (!e.target.closest("a")) open(); });
-    if (finePointer) p.addEventListener("mouseenter", open);
-    p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-    const a = $("a[data-tab]", p); a && a.addEventListener("click", () => filterProducts(a.dataset.tab));
-  });
-
-  /* =============== RITUAL (pinned scroll) =============== */
+  /* ============ CROWNS (hover image follows cursor) ============ */
   (() => {
-    const sec = $("#ritual"), steps = $$("#ritualSteps li"), prods = $$(".ritual__prod"), dots = $$(".ritual__dots i"), num = $("#ritualNum"), bg = $("#ritualBg");
-    const COLS = ["#6B1A2B", "#8E5410", "#A8331C"]; let cur = -1;
-    const set = (i) => {
-      if (i === cur) return; cur = i;
-      steps.forEach((s, k) => s.classList.toggle("is-on", k === i));
-      prods.forEach((p, k) => { p.classList.toggle("is-on", k === i); p.classList.toggle("is-past", k < i); });
-      dots.forEach((d, k) => d.classList.toggle("is-on", k === i));
-      num.textContent = "0" + (i + 1); bg.style.background = COLS[i];
-    };
-    const onS = () => {
-      if (!isDesk()) { set(0); return; }
-      const r = sec.getBoundingClientRect(); const p = clamp(-r.top / (r.height - innerHeight), 0, .999);
-      set(Math.floor(p * 3));
-    };
-    addEventListener("scroll", onS, { passive: true }); addEventListener("resize", onS); onS();
-    steps.forEach((s, k) => s.addEventListener("click", () => { if (!isDesk()) return; const top = sec.getBoundingClientRect().top + scrollY + (sec.offsetHeight - innerHeight) * (k + .5) / 3; scrollToY(top); }));
+    const fl = $("#crownFloat"), img = $("#crownFloatImg");
+    let tx = 0, ty = 0, x = 0, y = 0, raf;
+    const loop = () => { x += (tx - x) * .14; y += (ty - y) * .14; fl.style.left = x + "px"; fl.style.top = y + "px"; raf = requestAnimationFrame(loop); };
+    $$("#crownList a").forEach((a) => {
+      a.addEventListener("click", () => filterProducts(a.dataset.tab));
+      if (!fine) return;
+      a.addEventListener("mouseenter", (e) => { img.src = U(a.dataset.img, 560, 700); fl.classList.add("is-on"); if (!raf) { x = tx = e.clientX; y = ty = e.clientY; loop(); } });
+      a.addEventListener("mousemove", (e) => { tx = e.clientX; ty = e.clientY; });
+    });
+    $("#crownList").addEventListener("mouseleave", () => { fl.classList.remove("is-on"); cancelAnimationFrame(raf); raf = null; });
   })();
 
-  /* =============== BUNDLE BUILDER =============== */
+  /* ============ RITUAL (sticky image swap) ============ */
   (() => {
-    const pool = ["shampoo", "leave-in", "curl-cream", "butter", "mask", "oil", "serum", "edge", "mist", "bonnet"];
+    const steps = $$("#ritualSteps li"), imgs = $$("#ritualStack img"), num = $("#ritualNum"); let cur = 0;
+    const set = (i) => { if (i === cur) return; cur = i; steps.forEach((s, k) => s.classList.toggle("is-on", k === i)); imgs.forEach((im, k) => { im.classList.toggle("is-on", k === i); im.classList.toggle("is-past", k < i); }); num.textContent = "0" + (i + 1); };
+    const onS = () => { if (!isDesk()) return; let i = 0; steps.forEach((s, k) => { if (s.getBoundingClientRect().top < innerHeight * .55) i = k; }); set(i); };
+    addEventListener("scroll", onS, { passive: true }); onS();
+  })();
+
+  /* ============ BOTANICALS ============ */
+  (() => {
+    const D = ["Rich, ethically sourced moisture that seals hydration into thirsty 4C strands and keeps it there for days.", "Featherlight omegas from the African “tree of life” that soften and add shine without weighing hair down.", "Nature's curl definer. Helps coils clump and gives a glossy, healthy finish.", "A scalp-stimulating classic, loved for supporting fuller-looking edges and length.", "Soothes itchy scalps and adds slip for gentler, faster detangling."];
+    const d = $("#botanDesc");
+    $$("#botanList button").forEach((b) => { const go = () => { $$("#botanList button").forEach((x) => x.classList.remove("is-on")); b.classList.add("is-on"); d.style.opacity = 0; setTimeout(() => { d.textContent = D[+b.dataset.i]; d.style.opacity = 1; }, 200); }; b.addEventListener("click", go); if (fine) b.addEventListener("mouseenter", go); });
+  })();
+
+  /* ============ BUNDLE BUILDER ============ */
+  (() => {
     let picks = [];
     const slots = $("#builderSlots"), list = $("#builderList"), msg = $("#builderMsg"), btn = $("#builderAdd"), meter = $("#builderMeter");
     const pct = () => (picks.length >= 4 ? .2 : picks.length === 3 ? .15 : 0);
     function draw() {
-      slots.innerHTML = [0, 1, 2, 3].map((i) => picks[i] ? `<div class="slot is-full" style="--sbg:${P[picks[i]].bg}"><div data-pack="${picks[i]}"></div><button class="slot__x" data-x="${i}" aria-label="Remove ${P[picks[i]].name}">×</button></div>` : `<div class="slot">${i + 1}</div>`).join("");
-      list.innerHTML = pool.map((id) => `<button data-pick="${id}" class="${picks.includes(id) ? "is-in" : ""}"><span class="bl" data-pack="${id}"></span><span>${P[id].hero} ${P[id].sub.split(" ").slice(-1)}<small>${money(P[id].price)}</small></span></button>`).join("");
-      paint(slots); paint(list);
+      slots.innerHTML = [0, 1, 2, 3].map((i) => picks[i] ? `<div class="slot is-full"><img src="${U(P[picks[i]].img, 200, 250)}" alt="${P[picks[i]].name}"><button class="slot__x" data-x="${i}" aria-label="Remove ${P[picks[i]].name}">×</button></div>` : `<div class="slot">${i + 1}</div>`).join("");
+      list.innerHTML = SHOP.map((id) => `<button data-pick="${id}" class="${picks.includes(id) ? "is-in" : ""}"><img src="${U(P[id].img, 90, 110)}" alt=""><span>${P[id].name}<small>${money(P[id].price)}</small></span></button>`).join("");
       const tot = picks.reduce((s, id) => s + P[id].price, 0);
       meter.style.width = picks.length * 25 + "%";
-      msg.innerHTML = picks.length < 3 ? `Pick ${3 - picks.length} more to unlock 15% off` : `${pct() * 100}% off · ${money2(tot * (1 - pct()))} <s style="opacity:.5">${money2(tot)}</s>${picks.length === 3 ? " · add 1 for 20%" : ""}`;
+      msg.innerHTML = picks.length < 3 ? `Pick ${3 - picks.length} more to unlock 15% off` : `${pct() * 100}% off · ${money2(tot * (1 - pct()))} <s style="opacity:.5">${money2(tot)}</s>${picks.length === 3 ? " · add 1 more for 20%" : ""}`;
       btn.disabled = picks.length < 3;
     }
     list.addEventListener("click", (e) => { const b = e.target.closest("[data-pick]"); if (!b) return; const id = b.dataset.pick; if (picks.includes(id)) picks = picks.filter((x) => x !== id); else if (picks.length < 4) picks.push(id); else toast("Bundles hold up to 4 items"); draw(); });
@@ -369,24 +219,23 @@
     draw();
   })();
 
-  /* =============== QUIZ =============== */
+  /* ============ QUIZ ============ */
   (() => {
     const steps = $$(".qstep"), bar = $("#quizBar"), back = $("#quizBack"), txt = $("#quizStepTxt");
     const ans = []; let cur = 0, routine = [];
-    const show = (i) => { cur = i; steps.forEach((s) => s.classList.toggle("is-on", +s.dataset.step === i)); bar.style.width = [10, 42, 74, 100][i] + "%"; back.hidden = i === 0 || i === 3; txt.textContent = i < 3 ? `0${i + 1} / 03` : "Done ✿"; };
+    const show = (i) => { cur = i; steps.forEach((s) => s.classList.toggle("is-on", +s.dataset.step === i)); bar.style.width = [10, 42, 74, 100][i] + "%"; back.hidden = i === 0 || i === 3; txt.textContent = i < 3 ? `0${i + 1} / 03` : "Your match ✿"; };
     steps.forEach((s, i) => $$(".qopts button", s).forEach((b) => b.addEventListener("click", () => { $$(".qopts button", s).forEach((x) => x.classList.remove("is-sel")); b.classList.add("is-sel"); ans[i] = b.dataset.v; setTimeout(() => (i < 2 ? show(i + 1) : result()), 320); })));
     back.addEventListener("click", () => show(Math.max(0, cur - 1)));
     $("#quizRestart").addEventListener("click", () => { $$(".qopts button").forEach((x) => x.classList.remove("is-sel")); show(0); });
     function result() {
       const [type, goal, por] = ans;
-      let r2 = por === "high" || goal === "repair" ? "mask" : "leave-in";
-      let r3 = goal === "definition" ? "curl-cream" : goal === "growth" ? "oil" : goal === "repair" ? "leave-in" : type === "coily" ? "butter" : "curl-cream";
-      if (type === "locs") { r2 = "mist"; r3 = goal === "growth" ? "oil" : goal === "repair" ? "mask" : "butter"; }
-      if (type === "wavy" && r3 === "butter") r3 = "curl-cream";
-      routine = [...new Set(["shampoo", r2, r3])]; if (routine.length < 3) routine.push(goal === "growth" ? "serum" : "bonnet");
+      let a = type === "locs" ? "clay-wash" : "cleanse-bar";
+      let b = por === "high" || type === "coily" ? "butter" : "hair-elixir";
+      let c = goal === "definition" ? "curl-cream" : goal === "growth" ? "growth-oil" : goal === "repair" ? "hair-elixir" : type === "coily" ? "curl-cream" : "hair-elixir";
+      if (type === "locs") { b = "scalp-serum"; c = goal === "growth" ? "growth-oil" : "hair-elixir"; }
+      routine = [...new Set([a, b, c])]; if (routine.length < 3) routine.push(goal === "growth" ? "edge-oil" : "curl-cream");
       $("#quizTitle").textContent = `Your ${{ wavy: "Wavy", curly: "Curly", coily: "Coily", locs: "Locs" }[type]} ${{ moisture: "Moisture", definition: "Definition", growth: "Growth", repair: "Repair" }[goal]} Ritual`;
-      $("#quizRoutine").innerHTML = routine.map((id, i) => `<div class="qr"><div class="qr__art" data-pack="${id}"></div><div><small>Step ${i + 1} · ${P[id].step}</small><b>${P[id].name}</b></div><span class="qr__p">${money(P[id].price)}</span></div>`).join("");
-      paint($("#quizRoutine"));
+      $("#quizRoutine").innerHTML = routine.map((id, i) => `<div class="qr"><img src="${U(P[id].img, 120, 140)}" alt=""><div><small>Step ${i + 1} · ${P[id].step}</small><b>${P[id].name}</b></div><span class="qr__p">${money(P[id].price)}</span></div>`).join("");
       const tot = routine.reduce((s, id) => s + P[id].price, 0);
       $("#quizWas").textContent = money2(tot); $("#quizNow").textContent = money2(tot * .9);
       show(3);
@@ -394,53 +243,38 @@
     $("#quizAdd").addEventListener("click", () => { routine.forEach((id) => addToCart(id, 1, { pct: .1, tag: "Quiz ritual −10%", silent: true })); openCart(); });
   })();
 
-  /* =============== GARDEN =============== */
-  (() => {
-    const BOT = [["Hibiscus", "Nature's curl definer. Helps coils clump and adds a glossy, healthy shine."], ["Shea butter", "Rich, ethically sourced moisture that seals hydration into thirsty 4C strands."], ["Baobab oil", "Featherlight omegas from the African “tree of life” that soften without weighing hair down."], ["Rosemary", "A scalp-stimulating classic, loved for supporting fuller-looking edges and growth."], ["Aloe vera", "Soothes itchy scalps and gives slip for gentler, faster detangling."]];
-    const card = $("#gardenCard");
-    $$(".bot").forEach((b) => {
-      const show = () => { $$(".bot").forEach((x) => x.classList.remove("is-on")); b.classList.add("is-on"); const [t, d] = BOT[+b.dataset.bot]; card.innerHTML = `<small>Key botanical</small><b>${t}</b><p>${d}</p>`; card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); };
-      b.addEventListener("click", show); if (finePointer) b.addEventListener("mouseenter", show);
-    });
-    new IntersectionObserver(([en], o) => { if (en.isIntersecting) { $("#garden").classList.add("is-in"); o.disconnect(); } }, { threshold: .25 }).observe($("#garden"));
-  })();
-
-  /* =============== REVIEWS =============== */
+  /* ============ REVIEWS ============ */
   const REVS = [
-    { n: "Aaliyah M.", t: "4", h: "4C · high porosity", q: "First curl cream that doesn't leave my 4C crunchy or white. Day four and still soft.", p: "curl-cream", c: "#6B1A2B", img: "1530785602389-07594beb8b73" },
-    { n: "Keisha D.", t: "biz", h: "Salon owner · Atlanta", q: "Clients kept asking what I used, so we started retailing it. Reorders every month, and wholesale was easy to set up.", p: "kit-washday", c: "#1F5B3F" },
-    { n: "Jasmine R.", t: "3", h: "3B · fine strands", q: "Defined, bouncy and light. My curls finally clump without feeling heavy.", p: "curl-cream", c: "#E64A2E", img: "1517365830460-955ce3ccd263" },
-    { n: "Nia W.", t: "4", h: "4A · thinning edges", q: "Three months on the growth oil and my edges are filling back in. Not going back.", p: "oil", c: "#35122B" },
-    { n: "Marcus T.", t: "locs", h: "Locs · 6 years", q: "The mist keeps my locs fresh between washes with zero build-up. Smells incredible.", p: "mist", c: "#1C6F75", img: "1507152832244-10d45c7eda57" },
-    { n: "Tasha L.", t: "3", h: "3C · mom of two", q: "I use the leave-in on me and both my girls. Gentle, and detangling takes minutes now.", p: "leave-in", c: "#F08A3C" },
-    { n: "Dr. Renée P.", t: "biz", h: "Cosmetology instructor", q: "Our students learn textured-hair care with these kits. Finally, products that match what we teach.", p: "kit-growth", c: "#C2336A", img: "1611432579402-7037e3e2c1e4" },
-    { n: "Brianna S.", t: "4", h: "4B · wigs & braids", q: "Mango butter plus the bonnet is my wash-day combo. Moisture lasts all week under my wigs.", p: "butter", c: "#6B1A2B" },
-    { n: "Imani K.", t: "locs", h: "Starter locs", q: "The scalp serum stopped the itch in about a week. Love that it's not greasy at all.", p: "serum", c: "#5E6B2A" }
+    { n: "Aaliyah M.", t: "4", h: "4C · high porosity", q: "First curl cream that doesn't leave my 4C crunchy or white. Day four and it's still soft.", p: "curl-cream", img: "1530785602389-07594beb8b73" },
+    { n: "Keisha D.", t: "biz", h: "Salon owner, Atlanta", q: "Clients kept asking what I used, so we started retailing it. We reorder every month, and wholesale was easy to set up.", p: "kit-washday", img: "1611432579402-7037e3e2c1e4" },
+    { n: "Jasmine R.", t: "3", h: "3B · fine strands", q: "Defined, bouncy and light. My curls finally clump without feeling heavy.", p: "hair-elixir", img: "1517365830460-955ce3ccd263" },
+    { n: "Nia W.", t: "4", h: "4A · thinning edges", q: "Three months on the growth oil and my edges are filling back in. I'm not going back.", p: "growth-oil", img: "1531123897727-8f129e1688ce" },
+    { n: "Marcus T.", t: "locs", h: "Locs · 6 years", q: "The clay detox keeps my locs fresh with zero build-up. My scalp has never felt this clean.", p: "clay-wash", img: "1507152832244-10d45c7eda57" },
+    { n: "Tasha L.", t: "3", h: "3C · mom of two", q: "I use the elixir on me and both my girls. It's gentle, and detangling takes minutes now.", p: "hair-elixir", img: "1611432579699-484f7990b127" },
+    { n: "Dr. Renée P.", t: "biz", h: "Cosmetology instructor", q: "Our students learn textured-hair care with these kits. Finally, products that match what we teach.", p: "kit-growth", img: "1589156280159-27698a70f29e" },
+    { n: "Brianna S.", t: "4", h: "4B · wigs & braids", q: "Shea butter plus the cleansing bar is my wash-day combo. Moisture lasts all week.", p: "butter", img: "1523824921871-d6f1a15151f1" },
+    { n: "Imani K.", t: "locs", h: "Starter locs", q: "The scalp serum stopped the itch in about a week, and it isn't greasy at all.", p: "scalp-serum", img: "1531384441138-2736e62e0919" }
   ];
+  let revList = REVS, revI = 0, revTimer;
   function renderRevs(f = "all") {
-    const list = REVS.filter((r) => f === "all" || r.t === f);
-    $("#revTrack").innerHTML = list.map((r, i) => `<article class="rv" style="animation-delay:${i * 60}ms">
-      ${r.img ? `<div class="rv__img"><img src="https://images.unsplash.com/photo-${r.img}?w=640&q=72&auto=format&fit=crop" alt="Photo from ${r.n}" loading="lazy"></div>` : ""}
-      <div class="rv__b"><div class="rv__top"><span class="stars">★★★★★</span><span>✓ Verified ${r.t === "biz" ? "business" : "buyer"}</span></div>
-      <q>${r.q}</q>
-      <div class="rv__who"><span class="rv__av" style="background:${r.c}">${r.n[0]}</span><div><b>${r.n}</b><small>${r.h}</small></div><span class="rv__prod">${P[r.p].name}</span></div></div></article>`).join("") +
-      (f === "all" ? `<div class="rmore"><button class="btn btn--dark btn--sm" id="revMore"><span>Read all 1,248 reviews</span><i>→</i></button></div>` : "");
-    const m = $("#revMore"); m && m.addEventListener("click", () => { $("#revTrack").classList.add("is-all"); toast("Full reviews page connects to Judge.me / Okendo"); });
+    revList = REVS.filter((r) => f === "all" || r.t === f); revI = 0;
+    $("#revTrack").innerHTML = revList.map((r, i) => `<article class="rq ${i === 0 ? "is-on" : ""}">
+      <div class="rq__img"><img src="${U(r.img, 400, 500)}" alt="Photo of ${r.n}" loading="lazy"></div>
+      <div><span class="stars">★★★★★</span><q>${r.q}</q>
+      <div class="rq__who"><b>${r.n}</b><span>${r.h}</span><span class="rq__v">✓ Verified ${r.t === "biz" ? "business" : "buyer"}</span></div>
+      <button class="rq__prod" data-qv="${r.p}"><img src="${U(P[r.p].img, 80, 80)}" alt="">${P[r.p].name} →</button></div></article>`).join("");
+    showRev(0);
   }
+  function showRev(i) { const items = $$(".rq"); if (!items.length) return; revI = (i + items.length) % items.length; items.forEach((x, k) => x.classList.toggle("is-on", k === revI)); $("#revCount").textContent = `${String(revI + 1).padStart(2, "0")} / ${String(items.length).padStart(2, "0")}`; clearInterval(revTimer); if (!reduced) revTimer = setInterval(() => showRev(revI + 1), 7000); }
+  $("#revPrev").addEventListener("click", () => showRev(revI - 1));
+  $("#revNext").addEventListener("click", () => showRev(revI + 1));
+  $("#revTrack").addEventListener("click", (e) => { const b = e.target.closest("[data-qv]"); if (b) openQV(b.dataset.qv); });
   $$("#revFilters button").forEach((b) => b.addEventListener("click", () => { $$("#revFilters button").forEach((x) => x.classList.remove("is-on")); b.classList.add("is-on"); renderRevs(b.dataset.f); }));
   renderRevs();
 
-  /* =============== STORY word lighting =============== */
+  /* ============ WHOLESALE ============ */
   (() => {
-    const el = $("#storyText"); el.innerHTML = el.textContent.split(" ").map((w) => `<span class="w">${w}</span>`).join(" ");
-    const ws = $$(".w", el);
-    const onS = () => { const r = el.getBoundingClientRect(); const p = clamp((innerHeight * .85 - r.top) / (r.height + innerHeight * .35), 0, 1); const n = Math.round(p * ws.length); ws.forEach((w, i) => w.classList.toggle("is-lit", i < n)); };
-    if (reduced) ws.forEach((w) => w.classList.add("is-lit")); else { addEventListener("scroll", onS, { passive: true }); onS(); }
-  })();
-
-  /* =============== WHOLESALE =============== */
-  (() => {
-    const r = $("#calcUnits"), AVG = 20.5;
+    const r = $("#calcUnits"), AVG = 20;
     const draw = () => { const u = +r.value, t = tierFor(u), unit = AVG * (1 - t.pct); $("#calcU").textContent = u; $("#calcUnit").textContent = money2(unit); $("#calcTotal").textContent = "$" + Math.round(unit * u).toLocaleString(); $("#calcMargin").textContent = "$" + Math.round((AVG - unit) * u).toLocaleString(); $$(".tier").forEach((el, i) => el.classList.toggle("is-active", TIERS[2 - i] === t)); };
     r.addEventListener("input", draw); draw();
     const f = $("#applyForm"), st = $$(".apply__step", f), dots = $$(".apply__steps i", f); let s = 0;
@@ -455,39 +289,40 @@
     f.addEventListener("submit", (e) => { e.preventDefault(); st.forEach((x) => x.classList.remove("is-on")); $(".apply__head", f).hidden = true; $(".apply__done", f).hidden = false; });
   })();
 
-  /* =============== FAQ =============== */
+  /* ============ FAQ ============ */
   const FAQ = {
-    shop: [["Will this work on my hair type?", "Our range is formulated first for 3A–4C curls and coils, plus locs and protective styles. Not sure where to start? The 60-second quiz builds your routine."], ["How fast is shipping?", "Orders before 3pm ET ship the same day. US delivery takes 2–5 business days, and it's free over $50."], ["What if it doesn't work for me?", "Our 30-day happy hair promise: if you don't love it, we'll refund or exchange it, even opened."], ["Is it safe for kids and color-treated hair?", "Yes. Every formula is free from sulfates, silicones and parabens, and gentle enough for kids and color-treated hair."], ["Can I pay in installments?", "Yes. Split any order into 4 interest-free payments with Shop Pay Installments at checkout."]],
-    biz: [["What's the minimum order?", "12 units in total, mixed across any products. Discounts start at 40% off retail and go up to 50%."], ["Who can open a wholesale account?", "Salons, barbers, stylists, cosmetology schools, retailers, boutiques, nonprofits and organizations. Approval takes about 1 business day."], ["Do you offer payment terms?", "Approved accounts can pay by card or request Net 30 invoicing after their first order."], ["Can we try samples first?", "Yes. Tick “send me a sample box” in the application and we'll ship a free sampler."], ["Do you make custom kits for schools or events?", "Yes: student kits, gift sets and event bundles. Tell us your numbers in the application."]]
+    shop: [["Will this work on my hair type?", "Our range is made first for 3A–4C curls and coils, plus locs and protective styles. Not sure where to start? The 60-second quiz builds your routine."], ["How fast is shipping?", "Orders placed before 3pm ET ship the same day. US delivery takes 2–5 business days and is free over $50."], ["What if it doesn't work for me?", "Our 30-day happy hair promise: if you don't love it, we'll refund or exchange it, even if it's opened."], ["Is it safe for kids and color-treated hair?", "Yes. Every formula is free from sulfates, silicones and parabens, and gentle enough for kids and color-treated hair."], ["Can I pay in installments?", "Yes. Split any order into 4 interest-free payments with Shop Pay Installments at checkout."]],
+    biz: [["What's the minimum order?", "12 units in total, mixed across any products. Discounts start at 40% off retail and go up to 50%."], ["Who can open a wholesale account?", "Salons, barbers, stylists, cosmetology schools, retailers, boutiques, nonprofits and organizations. Approval takes about one business day."], ["Do you offer payment terms?", "Approved accounts can pay by card or request Net 30 invoicing after their first order."], ["Can we try samples first?", "Yes. Tick “send me a free sample box” in the application and we'll ship a sampler."], ["Do you make custom kits for schools or events?", "Yes: student kits, gift sets and event bundles. Tell us your numbers in the application."]]
   };
   const renderFAQ = (k) => { $("#faqList").innerHTML = FAQ[k].map(([q, a], i) => `<div class="qa ${i === 0 ? "is-open" : ""}"><button aria-expanded="${i === 0}">${q}<i>+</i></button><div class="qa__a"><div><p>${a}</p></div></div></div>`).join(""); };
   $("#faqList").addEventListener("click", (e) => { const b = e.target.closest(".qa button"); if (!b) return; const o = b.parentElement.classList.toggle("is-open"); b.setAttribute("aria-expanded", o); });
   $$("#faqTabs button").forEach((b) => b.addEventListener("click", () => { $$("#faqTabs button").forEach((x) => x.classList.remove("is-on")); b.classList.add("is-on"); renderFAQ(b.dataset.ft); }));
   renderFAQ("shop");
 
-  /* =============== QUICK VIEW =============== */
+  /* ============ QUICK VIEW ============ */
   const qv = $("#qv"); let qvQty = 1, qvLast;
   function openQV(id) {
-    const p = P[id]; qvQty = isB2B() ? 12 : 1; qvLast = document.activeElement;
-    const art = $("#qvArt"); art.style.background = p.bg; art.innerHTML = `<div data-pack="${id}" style="height:100%"></div>`; paint(art);
-    $("#qvCopy").innerHTML = `<span class="pcard__meta"><span class="stars">★★★★★</span>${p.rating} · ${p.rev} reviews</span>
+    const p = P[id]; qvQty = isB2B() && !p.kit ? 12 : 1; qvLast = document.activeElement;
+    $("#qvMedia").innerHTML = `<div class="qv__main"><img id="qvMain" src="${U(p.img, 900, 1125)}" alt="${p.name}"></div><div class="qv__thumbs"><button class="is-on" data-src="${p.img}"><img src="${U(p.img, 130, 150)}" alt=""></button><button data-src="${p.alt}"><img src="${U(p.alt, 130, 150)}" alt=""></button></div>`;
+    $("#qvCopy").innerHTML = `<span class="tiny"><span class="stars">★★★★★</span> ${p.rating} · ${p.rev} reviews</span>
       <h3 id="qvTitle">${p.name}</h3><p style="color:var(--ink-2);margin:0">${p.short}. ${p.size}</p>
-      <p class="qv__price">${isB2B() ? money2(unitPrice(id)) + ` <small>per unit · MSRP ${money(p.price)}</small>` : money(p.price)}</p>
+      <p class="qv__price">${isB2B() && !p.kit ? money2(unitPrice(id)) + ` <small>per unit · MSRP ${money(p.price)}</small>` : (p.compare ? `<s style="color:var(--ink-3);font-size:1.2rem">${money(p.compare)}</s> ` : "") + money(p.price)}</p>
       <div class="qv__ing"><b>Key ingredients:</b> ${p.ing}</div>
-      <div class="qv__tags" style="margin-bottom:18px">${p.tags.map((t) => `<span>${tagNames[t]}</span>`).join("")}<span>Sulfate-free</span><span>Silicone-free</span></div>
-      <div class="qv__row"><div class="qv__q"><button data-q="-1" aria-label="Less">−</button><span id="qvQ">${qvQty}</span><button data-q="1" aria-label="More">+</button></div><button class="btn btn--dark" style="flex:1" id="qvAdd"><span>Add to bag</span><i>→</i></button></div>
+      <div class="qv__tags"><span>Sulfate-free</span><span>Silicone-free</span><span>Paraben-free</span><span>Cruelty-free</span></div>
+      <div class="qv__row"><div class="qv__q"><button data-q="-1" aria-label="Less">−</button><span id="qvQ">${qvQty}</span><button data-q="1" aria-label="More">+</button></div><button class="btn btn--ink" style="flex:1" id="qvAdd"><span>Add to bag</span><i>→</i></button></div>
       <p class="tiny" style="margin-top:14px">Free US shipping $50+ · 30-day happy hair promise · Pay in 4</p>`;
     qv.hidden = false; $("#qvClose").focus();
-    $("#qvCopy").onclick = (e) => { const b = e.target.closest("[data-q]"); if (b) { const st = isB2B() ? 12 : 1; qvQty = Math.max(st, qvQty + +b.dataset.q * st); $("#qvQ").textContent = qvQty; } if (e.target.closest("#qvAdd")) { addToCart(id, qvQty); closeQV(); } };
+    $("#qvMedia").onclick = (e) => { const t = e.target.closest("[data-src]"); if (!t) return; $$(".qv__thumbs button").forEach((x) => x.classList.toggle("is-on", x === t)); $("#qvMain").src = U(t.dataset.src, 900, 1125); };
+    $("#qvCopy").onclick = (e) => { const b = e.target.closest("[data-q]"); if (b) { const st = isB2B() && !p.kit ? 12 : 1; qvQty = Math.max(st, qvQty + +b.dataset.q * st); $("#qvQ").textContent = qvQty; } if (e.target.closest("#qvAdd")) { addToCart(id, qvQty); closeQV(); } };
   }
   const closeQV = () => { qv.hidden = true; qvLast && qvLast.focus && qvLast.focus(); };
   $("#qvClose").addEventListener("click", closeQV);
   qv.addEventListener("click", (e) => { if (e.target === qv) closeQV(); });
 
-  /* =============== CART =============== */
-  let cart = JSON.parse(localStorage.getItem("hoc2-cart") || "[]").filter((l) => P[l.id]);
+  /* ============ CART ============ */
+  let cart = JSON.parse(localStorage.getItem("hoc3-cart") || "[]").filter((l) => P[l.id]);
   const cartEl = $("#cart"), veil = $("#cartOverlay");
-  const save = () => localStorage.setItem("hoc2-cart", JSON.stringify(cart));
+  const save = () => localStorage.setItem("hoc3-cart", JSON.stringify(cart));
   const units = () => cart.reduce((s, l) => s + l.qty * (P[l.id].kit ? 3 : 1), 0);
   function linePrice(l) {
     const p = P[l.id];
@@ -506,17 +341,17 @@
     if (!o.silent) openCart();
   }
   let lastFocus;
-  function openCart() { lastFocus = document.activeElement; veil.hidden = false; cartEl.classList.add("is-open"); cartEl.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; window.lenis && lenis.stop(); setTimeout(() => $("#cartClose").focus(), 350); $("#stickyBar").classList.remove("is-on"); }
+  function openCart() { lastFocus = document.activeElement; veil.hidden = false; cartEl.classList.add("is-open"); cartEl.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; window.lenis && lenis.stop(); setTimeout(() => $("#cartClose").focus(), 400); $("#stickyBar").classList.remove("is-on"); }
   function closeCart() { veil.hidden = true; cartEl.classList.remove("is-open"); cartEl.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; window.lenis && lenis.start(); lastFocus && lastFocus.focus && lastFocus.focus(); }
   $("#cartBtn").addEventListener("click", openCart); $("#cartClose").addEventListener("click", closeCart); veil.addEventListener("click", closeCart);
   $("#optGift").addEventListener("change", renderCart); $("#optNet").addEventListener("change", renderCart);
-  const PAIRS = { "shampoo": ["leave-in", "curl-cream", "mask"], "leave-in": ["curl-cream", "bonnet", "shampoo"], "curl-cream": ["leave-in", "bonnet", "brush"], "mask": ["shampoo", "leave-in", "pillow"], "oil": ["serum", "edge", "bonnet"], "serum": ["oil", "shampoo"], "edge": ["oil", "bonnet", "brush"], "butter": ["leave-in", "bonnet", "pillow"], "mist": ["oil", "bonnet"], "bonnet": ["pillow", "curl-cream"], "brush": ["leave-in", "curl-cream"], "pillow": ["bonnet", "mask"], "kit-washday": ["bonnet", "mask", "brush"], "kit-growth": ["bonnet", "shampoo"] };
-  const WHY = { bonnet: "Protects results", pillow: "Less overnight frizz", brush: "Pairs with any styler", "leave-in": "Step 2 of your ritual", "curl-cream": "Most re-ordered", mask: "Weekly boost", shampoo: "Start wash day right", serum: "Completes scalp care", oil: "Bestseller", edge: "Finish the look", butter: "Seals in moisture" };
+  const PAIRS = { "cleanse-bar": ["hair-elixir", "curl-cream", "butter"], "hair-elixir": ["curl-cream", "cleanse-bar", "butter"], "curl-cream": ["hair-elixir", "cleanse-bar", "edge-oil"], "butter": ["hair-elixir", "curl-cream"], "growth-oil": ["scalp-serum", "edge-oil", "clay-wash"], "scalp-serum": ["growth-oil", "clay-wash"], "edge-oil": ["growth-oil", "curl-cream"], "clay-wash": ["scalp-serum", "hair-elixir"], "kit-washday": ["butter", "growth-oil", "edge-oil"], "kit-growth": ["clay-wash", "curl-cream"] };
+  const WHY = { "hair-elixir": "Step 2 of your ritual", "curl-cream": "Most re-ordered", "cleanse-bar": "Start wash day right", "butter": "Seals in moisture", "growth-oil": "Best seller", "scalp-serum": "Completes scalp care", "edge-oil": "Finish the look", "clay-wash": "Monthly reset" };
   function upsells() {
     const inC = new Set(cart.map((l) => l.id)); cart.forEach((l) => P[l.id].items && P[l.id].items.forEach((i) => inC.add(i)));
     const sc = {}; cart.forEach((l, i) => (PAIRS[l.id] || []).forEach((u, j) => { if (!inC.has(u)) sc[u] = (sc[u] || 0) + 10 - j + i; }));
     const list = Object.keys(sc).sort((a, b) => sc[b] - sc[a]);
-    ["curl-cream", "leave-in", "oil", "bonnet", "edge", "brush"].forEach((d) => !inC.has(d) && !list.includes(d) && list.push(d));
+    ["curl-cream", "growth-oil", "hair-elixir", "edge-oil", "butter"].forEach((d) => !inC.has(d) && !list.includes(d) && list.push(d));
     return list.slice(0, 6);
   }
   function renderCart() {
@@ -525,29 +360,27 @@
     const prog = $("#cartProgress");
     if (b2b) {
       const u = units(), max = 144, t = tierFor(u), next = [...TIERS].reverse().find((x) => x.min > u && x.min > 0);
-      const msg = u < 12 ? `Add <b>${12 - u} more units</b> to reach the 12-unit minimum` : next ? `<b>${t.pct * 100}% off</b> unlocked · add <b>${next.min - u} units</b> for <b>${next.pct * 100}% off</b>` : `Top tier: <b>50% off</b> everything ✿`;
+      const msg = u < 12 ? `Add <b>${12 - u} more units</b> to reach the 12-unit minimum` : next ? `<b>${t.pct * 100}% off</b> unlocked · add <b>${next.min - u} units</b> for <b>${next.pct * 100}% off</b>` : `Top tier unlocked: <b>50% off</b> everything`;
       prog.innerHTML = `<p class="cp__msg">${msg}</p><div class="cp__bar"><div class="cp__fill" style="width:${Math.min(100, u / max * 100)}%"></div>${[12, 48, 144].map((m) => `<span class="cp__m ${u >= m ? "is-hit" : ""}" style="left:${m / max * 100}%">${u >= m ? "✓" : ""}</span>`).join("")}</div><div class="cp__lab"><span style="left:${12 / max * 100}%">40%</span><span style="left:${48 / max * 100}%">45%</span><span style="left:100%">50%</span></div>`;
     } else {
-      const G = [{ at: 50, l: "free shipping", i: "🚚" }, { at: 75, l: "a free satin scrunchie", i: "🎁" }], max = 75, next = G.find((g) => sub < g.at);
-      const msg = !cart.length ? `Free US shipping on orders <b>$50+</b>` : next ? `You're <b>${money2(next.at - sub)}</b> away from <b>${next.l}</b>` : `You've unlocked <b>free shipping + a free gift</b> ✿`;
-      prog.innerHTML = `<p class="cp__msg">${msg}</p><div class="cp__bar"><div class="cp__fill" style="width:${Math.min(100, sub / max * 100)}%"></div>${G.map((g) => `<span class="cp__m ${sub >= g.at ? "is-hit" : ""}" style="left:${g.at / max * 100}%">${g.i}</span>`).join("")}</div><div class="cp__lab"><span style="left:${50 / max * 100}%">Free shipping</span><span style="left:100%">Free gift</span></div>`;
+      const G = [{ at: 50, l: "free shipping" }, { at: 75, l: "a free satin scrunchie" }], max = 75, next = G.find((g) => sub < g.at);
+      const msg = !cart.length ? `Free US shipping on orders over <b>$50</b>` : next ? `You're <b>${money2(next.at - sub)}</b> away from <b>${next.l}</b>` : `You've unlocked <b>free shipping + a free gift</b> ✿`;
+      prog.innerHTML = `<p class="cp__msg">${msg}</p><div class="cp__bar"><div class="cp__fill" style="width:${Math.min(100, sub / max * 100)}%"></div>${G.map((g) => `<span class="cp__m ${sub >= g.at ? "is-hit" : ""}" style="left:${g.at / max * 100}%">${sub >= g.at ? "✓" : ""}</span>`).join("")}</div><div class="cp__lab"><span style="left:${50 / max * 100}%">Free shipping</span><span style="left:100%">Free gift</span></div>`;
     }
     const items = $("#cartItems");
     if (!cart.length) {
-      items.innerHTML = `<div class="cart__empty"><div class="ce-art" data-pack="curl-cream"></div><h4>Your bag is waiting</h4><p>Start with our #1 best seller, or let the quiz build your ritual.</p><a href="#quiz" class="btn btn--dark btn--sm" id="emptyQuiz"><span>Take the 60-sec quiz</span><i>→</i></a></div>`;
+      items.innerHTML = `<div class="cart__empty"><img src="${U("1599305090598-fe179d501227", 280, 340)}" alt=""><h4>Your bag is waiting</h4><p>Start with our best seller, or let the quiz build your ritual.</p><a href="#quiz" class="btn btn--ink btn--sm" id="emptyQuiz"><span>Take the 60-sec quiz</span><i>→</i></a></div>`;
       $("#emptyQuiz").addEventListener("click", closeCart);
     } else {
-      items.innerHTML = cart.map((l) => { const p = P[l.id], { unit, compare } = linePrice(l); return `<div class="ci"><div class="ci__art" data-pack="${l.id}" style="background:${p.bg}"></div><div><b>${p.name}</b><small>${p.size}${l.tag ? " · " + l.tag : ""}${b2b ? " · " + money2(unit) + "/unit" : ""}</small><div class="ci__q"><button data-cq="-1" data-k="${l.key}" aria-label="Decrease">−</button><span>${l.qty}</span><button data-cq="1" data-k="${l.key}" aria-label="Increase">+</button></div></div><div class="ci__r"><span class="ci__p">${compare && compare > unit ? `<s>${money2(compare * l.qty)}</s>` : ""}${money2(unit * l.qty)}</span><button class="ci__rm" data-rm="${l.key}">Remove</button></div></div>`; }).join("") +
-        (!b2b && sub >= 75 ? `<div class="ci"><div class="ci__art" style="background:var(--blush);display:grid;place-items:center;font-size:2rem">🎁</div><div><b>Satin Scrunchie</b><small>Free gift unlocked</small></div><div class="ci__r"><span class="ci__p" style="color:var(--leaf)">FREE</span></div></div>` : "");
+      items.innerHTML = cart.map((l) => { const p = P[l.id], { unit, compare } = linePrice(l); return `<div class="ci"><div class="ci__img"><img src="${U(p.img, 160, 190)}" alt=""></div><div><b>${p.name}</b><small>${p.size}${l.tag ? " · " + l.tag : ""}${b2b ? " · " + money2(unit) + "/unit" : ""}</small><div class="ci__q"><button data-cq="-1" data-k="${l.key}" aria-label="Decrease">−</button><span>${l.qty}</span><button data-cq="1" data-k="${l.key}" aria-label="Increase">+</button></div></div><div class="ci__r"><span class="ci__p">${compare && compare > unit ? `<s>${money2(compare * l.qty)}</s>` : ""}${money2(unit * l.qty)}</span><button class="ci__rm" data-rm="${l.key}">Remove</button></div></div>`; }).join("") +
+        (!b2b && sub >= 75 ? `<div class="ci"><div class="ci__img" style="display:grid;place-items:center;font-family:var(--serif);font-size:1.6rem;color:var(--wine)">✿</div><div><b>Satin Scrunchie</b><small>Free gift unlocked</small></div><div class="ci__r"><span class="ci__p" style="color:var(--leaf)">FREE</span></div></div>` : "");
     }
-    paint(items);
     const nudge = $("#cartNudge"), ids = cart.map((l) => l.id);
     const kitHit = ["kit-washday", "kit-growth"].find((k) => !ids.includes(k) && P[k].items.filter((i) => ids.includes(i)).length >= 2);
-    if (!b2b && kitHit) { const k = P[kitHit], miss = k.items.find((i) => !ids.includes(i)); nudge.hidden = false; nudge.innerHTML = `<span>Add <b>${P[miss].name}</b> and switch to the <b>${k.name}</b> to save <b>$${k.compare - k.price}</b></span><button data-kit="${kitHit}">Upgrade</button>`; }
+    if (!b2b && kitHit) { const k = P[kitHit], miss = k.items.find((i) => !ids.includes(i)); nudge.hidden = false; nudge.innerHTML = `<span>Add <b>${P[miss].name}</b> and switch to <b>${k.name}</b> to save <b>$${k.compare - k.price}</b></span><button data-kit="${kitHit}">Upgrade</button>`; }
     else if (b2b && cart.length && units() < 48) { nudge.hidden = false; nudge.innerHTML = `<span>Most salons open with <b>48+ units</b> for <b>45% off</b>. Want help building your first order?</span><button data-scroll="wholesale">Talk to us</button>`; }
     else nudge.hidden = true;
-    $("#upsTrack").innerHTML = upsells().map((id) => `<div class="up"><div class="up__art" style="background:${P[id].bg}"><div data-pack="${id}" style="height:100%"></div><button data-up="${id}" aria-label="Add ${P[id].name}">+</button></div><small>${WHY[id] || "Pairs well"}</small><b>${P[id].name}</b><span>${b2b ? money2(unitPrice(id)) + "/u" : money(P[id].price)}</span></div>`).join("");
-    paint($("#upsTrack"));
+    $("#upsTrack").innerHTML = upsells().map((id) => `<div class="up"><div class="up__img"><img src="${U(P[id].img, 280, 350)}" alt="" loading="lazy"><button data-up="${id}" aria-label="Add ${P[id].name}">+</button></div><small>${WHY[id] || "Pairs well"}</small><b>${P[id].name}</b><span>${b2b ? money2(unitPrice(id)) + "/unit" : money(P[id].price)}</span></div>`).join("");
     $("#cartSub").textContent = money2(sub); $("#cartBtnTotal").textContent = money2(sub); $("#cartPay4").textContent = money2(sub / 4);
     $("#cartSaveRow").hidden = sv <= 0; $("#cartSave").textContent = "−" + money2(sv);
     $("#checkout").disabled = !cart.length;
@@ -562,48 +395,45 @@
     if (k) { const kit = P[k.dataset.kit]; cart.forEach((l) => { if (kit.items.includes(l.id) && !l.pct) l.qty -= 1; }); cart = cart.filter((l) => l.qty > 0); addToCart(k.dataset.kit, 1, { silent: true }); toast(`Upgraded to ${kit.name} · saved $${kit.compare - kit.price}`); return; }
     const s = e.target.closest("[data-scroll]"); if (s) { closeCart(); goTo("#" + s.dataset.scroll); }
   });
-  $$(".cart__ups-h button").forEach((b) => b.addEventListener("click", () => $("#upsTrack").scrollBy({ left: +b.dataset.u * 200, behavior: "smooth" })));
+  $$(".cart__ups-h button").forEach((b) => b.addEventListener("click", () => $("#upsTrack").scrollBy({ left: +b.dataset.u * 150, behavior: "smooth" })));
   $("#checkout").addEventListener("click", () => toast("Concept checkout · hands off to Shopify Checkout & Shop Pay"));
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest("[data-add]"); if (!a || a.closest("#cart")) return;
-    addToCart(a.dataset.add);
-    if (a.classList.contains("pcard__add")) { const s = a.firstElementChild; const o = s.textContent; a.classList.add("is-done"); s.textContent = "Added ✓"; setTimeout(() => { a.classList.remove("is-done"); s.textContent = o; }, 1500); }
-  });
+  document.addEventListener("click", (e) => { const a = e.target.closest("[data-add]"); if (!a || a.closest("#cart")) return; e.stopPropagation(); addToCart(a.dataset.add); });
   (() => { const el = $("#cutoff"); const t = () => { const now = new Date(), c = new Date(now); c.setHours(15, 0, 0, 0); if (now > c) c.setDate(c.getDate() + 1); const m = Math.floor((c - now) / 60000); el.textContent = `${Math.floor(m / 60)}h ${m % 60}m`; }; t(); setInterval(t, 30000); })();
 
-  /* =============== JOIN / EXIT / TOAST / STICKY =============== */
+  /* ============ JOIN / EXIT / TOAST / STICKY ============ */
   $("#newsForm").addEventListener("submit", (e) => { e.preventDefault(); e.target.hidden = true; $("#newsOk").hidden = false; });
   const exit = $("#exit"); const closeExit = () => (exit.hidden = true);
   $("#exitClose").addEventListener("click", closeExit); $("#exitNo").addEventListener("click", closeExit);
   exit.addEventListener("click", (e) => { if (e.target === exit) closeExit(); });
-  $("#exitForm").addEventListener("submit", (e) => { e.preventDefault(); e.target.outerHTML = `<p class="join__ok" style="margin-top:18px">Your code: <b>CROWN15</b> ✿</p>`; setTimeout(closeExit, 2400); });
+  $("#exitForm").addEventListener("submit", (e) => { e.preventDefault(); e.target.outerHTML = `<p class="join__ok" style="margin:14px 0">Your code: <b>CROWN15</b> ✿</p>`; setTimeout(closeExit, 2400); });
   if (params.get("popup") === "1") setTimeout(() => (exit.hidden = false), 1500);
+  else if (fine && !sessionStorage.getItem("hoc3-exit")) document.addEventListener("mouseout", (e) => { if (!e.relatedTarget && e.clientY < 8 && scrollY > innerHeight && !sessionStorage.getItem("hoc3-exit")) { sessionStorage.setItem("hoc3-exit", 1); exit.hidden = false; } });
   let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("is-on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("is-on"), 2600); }
-  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!qv.hidden) return closeQV(); if (!exit.hidden) return closeExit(); if (cartEl.classList.contains("is-open")) return closeCart(); if (!search.hidden) return closeSearch(); if (!mega.hidden) return setMega(false); if (!menu.hidden) closeMenu(); });
-  (() => { const bar = $("#stickyBar"), foot = $(".foot"); addEventListener("scroll", () => { bar.classList.toggle("is-on", hero.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight && !cartEl.classList.contains("is-open")); }, { passive: true }); })();
+  document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!qv.hidden) return closeQV(); if (!exit.hidden) return closeExit(); if (cartEl.classList.contains("is-open")) return closeCart(); if (!search.hidden) return closeSearch(); if (!menu.hidden) closeMenu(); });
+  (() => { const bar = $("#stickyBar"), hero = $(".hero"), foot = $(".foot"); addEventListener("scroll", () => { bar.classList.toggle("is-on", hero.getBoundingClientRect().bottom < 0 && foot.getBoundingClientRect().top > innerHeight && !cartEl.classList.contains("is-open")); }, { passive: true }); })();
 
-  /* =============== SCROLL HELPERS =============== */
+  /* ============ SCROLL HELPERS ============ */
   function scrollToY(y) { window.lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo({ top: y, behavior: "smooth" }); }
   function goTo(hash) { const el = $(hash); if (!el) return; scrollToY(el.getBoundingClientRect().top + scrollY - hdr.offsetHeight + 1); }
-  document.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const h = a.getAttribute("href"); if (h.length < 2) return; e.preventDefault(); closeMenu(); setMega(false); goTo(h); });
+  document.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const h = a.getAttribute("href"); if (h.length < 2) return; e.preventDefault(); closeMenu(); goTo(h); });
 
-  /* =============== NOTES (?notes=1) =============== */
+  /* ============ NOTES (?notes=1) ============ */
   const NOTES = [
-    ["Announcement bar + header", "A moving ribbon answers the top questions before anyone scrolls: shipping cost, the quiz discount, wholesale and the guarantee. The header holds the <b>Personal / Business switch</b>, the core idea of this redesign: one store, two shopping experiences.", ["Business mode swaps every price to wholesale, adds by the case and turns the cart into a volume-tier tracker", "Mega menu lets people shop by need or by hair type, plus two promo tiles (ritual kit + wholesale)", "Bag button with live count is always one tap away"], "Shopify B2B catalogs and company price lists power Business mode; Search & Discovery powers search and filters."],
-    ["Hero", "Dark, editorial and emotional, built around the brand's own artwork: the floral crown blooms behind a real customer portrait. The headline rotates through curl, coil, kink, loc and crown, so every visitor sees their own texture.", ["Two CTAs for two mindsets: buy now, or get guided (quiz)", "Rating, faces and free-shipping proof sit right under the buttons", "The best-seller card lets people add the #1 product without scrolling", "Petals react to the cursor: a memorable, on-brand detail"], "Custom Online Store 2.0 section, editable in the theme editor."],
-    ["Benefits marquee", "Big editorial words with inline imagery set the premium tone. The four proof points below answer what textured-hair shoppers check first: what's NOT in it, who it's made for, how long it lasts and what happens if it doesn't work.", null, null],
-    ["Best sellers rail", "Products come straight after the hero because most visitors arrive ready to shop. Each product sits on its own colour from the logo's flower palette, so the range feels like a garden.", ["Drag or swipe through, filter by need", "Quick view and quick add on every card, plus a wishlist", "Price, rating and review count visible without clicking", "Business mode shows per-unit wholesale, MSRP and case pricing"], "Shopify quantity rules and volume pricing handle case packs natively."],
-    ["Shop by crown", "Textured-hair customers shop by hair type first. This interactive accordion makes choosing your texture feel personal, then recommends the three products for it.", ["Hover (desktop) or tap (mobile) to expand", "Each panel links into the filtered product rail"], "Collections + hair-type metafields."],
-    ["The wash-day ritual", "A scroll-driven story: the section pins and walks through Cleanse → Hydrate → Define as you scroll, with the product and background changing at each step. It teaches the routine and ends with one button to buy all three as a kit.", ["Turns three separate products into one bigger order", "Kit price and savings always visible"], "Shopify Bundles app for the kit."],
-    ["Rituals & bundle builder", "Bundles are the fastest way to raise average order value. Ready-made kits for quick deciders, a build-your-own for people who like to choose, with tiered savings that nudge one more item.", null, "Shopify Bundles + automatic volume discounts."],
-    ["Routine quiz", "Quizzes are one of the best converters in beauty: they turn 'I don't know what to buy' into a 3-product basket with 10% off the full set.", ["Three questions only, so completion stays high", "Answers can feed email segments for personalised follow-ups"], "Native section or Octane AI, synced to Klaviyo / Shopify Email."],
-    ["Ingredient garden", "Ingredient-conscious buyers want to know what's inside. Hand-drawn botanicals tie back to the logo and explain each key ingredient in one line.", ["Claims are placeholders until we have the brand's test data"], null],
-    ["Reviews & community", "Big rating and score breakdown first, then real-person reviews with photos, filterable by hair type and by professionals (which supports B2B). The Instagram grid brings the community into the store.", ["All names, quotes and numbers here are placeholders"], "Judge.me or Okendo with custom hair-type fields."],
-    ["Our story", "Placed after the proof sections, the founder story builds loyalty once interest is there. Words light up as you scroll, which slows people down so the message lands.", ["Copy is a draft for the founder to personalise"], null],
-    ["Wholesale hub", "Replaces 'email us for wholesale' with a self-serve path: who it's for, clear tier pricing, a margin calculator showing buyers their profit, and a short 3-step application.", ["'Switch to wholesale prices' sends pros straight into Business mode", "Free sample box option lowers the barrier"], "Shopify B2B: company accounts, price lists, Net 30 terms, quantity rules + a Shopify Forms application."],
-    ["FAQ", "Separate tabs for shoppers and businesses handle the last objections (shipping, returns, minimums, terms), with a real-person help card.", null, null],
-    ["Crown Club signup", "A bold full-width block turns visitors who aren't ready yet into subscribers with 15% off. The exit popup (?popup=1) makes the same offer.", null, "Shopify Email or Klaviyo welcome flow."],
-    ["Footer", "Clear paths for shoppers, businesses and help, a giant wordmark to close on brand, and payment icons as a final trust signal.", null, null]
+    ["Announcement bar + header", "A calm rotating line answers the top questions before anyone scrolls: shipping, the quiz discount, wholesale and the guarantee. The header holds the <b>Personal / Business switch</b>, the core idea of this redesign: one store, two shopping experiences.", ["Business mode swaps every price to wholesale, adds by the case and turns the cart into a volume-tier tracker", "The bag with a live count is always one tap away"], "Shopify B2B catalogs and company price lists power Business mode."],
+    ["Hero", "Luxury-minimal and emotional: a big editorial headline, a real customer portrait in an arch, and lots of breathing room so the brand feels premium from the first second.", ["Two CTAs for two mindsets: shop now, or get guided (quiz)", "Faces, rating and free-shipping proof sit right under the buttons", "The best-seller card lets people add the #1 product without scrolling", "Free-from row answers ingredient worries instantly"], "Custom Online Store 2.0 section, editable in the theme editor."],
+    ["Brand promise", "One clear sentence that lights up as you scroll. It slows people down so the positioning lands, then three numbers back it up.", null, null],
+    ["Best sellers", "Products come early because many visitors arrive ready to buy. Real photography, a second image on hover, and price, rating and size visible without clicking.", ["Filter by need: moisture, definition, growth", "Quick view and quick add on every card, plus a wishlist", "Business mode shows per-unit wholesale, MSRP and case pricing"], "Shopify quantity rules and volume pricing handle case packs."],
+    ["Shop by crown", "Textured-hair customers shop by hair type first. Large editorial rows with an image that follows the cursor make choosing your texture feel personal, then link straight into the right products.", null, "Collections + hair-type metafields."],
+    ["The wash-day ritual", "Teaches the routine step by step while the image changes on scroll, then ends with one button to buy all three as a kit. This turns single-item orders into bigger baskets.", null, "Shopify Bundles for the ritual kit."],
+    ["Ingredients", "A full-screen editorial moment that builds trust for ingredient-conscious buyers. Each botanical explains itself in one line.", ["Claims are placeholders until we have the brand's test data"], null],
+    ["Rituals & bundle builder", "Bundles are the fastest way to raise average order value: ready-made kits for quick deciders, and a build-your-own with tiered savings that nudges one more item.", null, "Shopify Bundles + automatic volume discounts."],
+    ["Routine quiz", "Quizzes are one of the strongest converters in beauty. They turn 'I don't know what to buy' into a 3-product basket with 10% off.", ["Three questions only, so completion stays high", "Answers can feed email segments for personalised follow-ups"], "Native section or Octane AI, synced to Klaviyo / Shopify Email."],
+    ["Reviews & community", "A big rating with its breakdown, then one large review at a time with a real face and the product it's about (one click to quick view). Filters by hair type and by professionals, plus an Instagram row.", ["All names, quotes and numbers here are placeholders"], "Judge.me or Okendo with custom hair-type fields."],
+    ["Our story", "The founder story comes after the proof, when interest is high. It builds loyalty and gives the brand a human voice.", ["Copy is a draft for the founder to personalise"], null],
+    ["Wholesale hub", "Replaces 'email us for wholesale' with a self-serve path: who it's for, clear tier pricing, a profit calculator for buyers, and a short 3-step application.", ["'Switch to wholesale prices' sends pros straight into Business mode", "Free sample box lowers the barrier"], "Shopify B2B: company accounts, price lists, Net 30 terms, quantity rules + Shopify Forms."],
+    ["FAQ", "Separate tabs for shoppers and businesses handle the last objections, with a real-person help card.", null, null],
+    ["Crown Club signup", "Turns visitors who aren't ready yet into subscribers with 15% off. The exit popup (?popup=1) makes the same offer to people leaving.", null, "Shopify Email or Klaviyo welcome flow."],
+    ["Footer", "Clear paths for shoppers, businesses and help, a large wordmark to close on brand, and payment icons as a final trust signal.", null, null]
   ];
   if (params.get("notes") === "1") {
     document.body.classList.add("notes-on");
@@ -617,34 +447,33 @@
     show(0);
   }
 
-  /* =============== INIT =============== */
+  /* ============ INIT ============ */
   setMode(mode, true);
-  paint();
-  fontsReady.then(() => { $$("[data-painted]").forEach((el) => { el.dataset.painted = ""; }); paint(); placePill(); railProg(); });
+  if (document.fonts) document.fonts.ready.then(placePill);
 
-  /* =============== MOTION =============== */
+  /* ============ MOTION ============ */
   if (window.Lenis && !reduced) {
-    window.lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: .95 });
+    window.lenis = new Lenis({ duration: 1.2, smoothWheel: true });
     const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf);
     if (window.ScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
   }
   if (window.gsap && window.ScrollTrigger && !reduced) {
     gsap.registerPlugin(ScrollTrigger);
-    gsap.to(".hero__frame img", { yPercent: -12, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-    gsap.to(".hero__bloom", { rotate: 25, scale: 1.12, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-    gsap.to(".hcard", { y: -60, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-    const rv = [".sec__head > *", ".mq__usp li", ".kit", ".build", ".tiers", ".apply", ".pro__who", ".faq__list .qa", ".ig__grid a", ".story__vals > div", ".rscore > *", ".acc__p", ".qcard", ".quiz__intro > *"];
-    $$(rv.join(",")).forEach((el) => el.classList.add("rv-up"));
-    ScrollTrigger.batch(".rv-up", { start: "top 90%", once: true, onEnter: (els) => gsap.to(els, { y: 0, opacity: 1, duration: 1.2, stagger: .08, ease: "expo.out", clearProps: "transform" }) });
-    gsap.from(".pro__img1", { clipPath: "inset(100% 0 0 0 round 220px 220px 28px 28px)", duration: 1.6, ease: "expo.inOut", scrollTrigger: { trigger: ".pro__imgs", start: "top 80%", once: true } });
-    gsap.from(".pro__img2", { y: 80, opacity: 0, duration: 1.4, ease: "expo.out", delay: .3, scrollTrigger: { trigger: ".pro__imgs", start: "top 80%", once: true } });
-    gsap.from(".story__art img", { scale: .6, rotate: -30, opacity: 0, duration: 1.8, ease: "expo.out", scrollTrigger: { trigger: ".story", start: "top 70%", once: true } });
-    gsap.from(".garden__center", { scale: .7, opacity: 0, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: ".garden__stage", start: "top 75%", once: true } });
-    gsap.from(".bot", { scale: 0, opacity: 0, duration: 1.2, stagger: .1, ease: "back.out(1.6)", scrollTrigger: { trigger: ".garden__stage", start: "top 70%", once: true } });
-    gsap.from(".join__h", { y: 80, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: ".join", start: "top 75%", once: true } });
-    gsap.from(".foot__word", { yPercent: 60, opacity: 0, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: ".foot__word", start: "top 95%", once: true } });
-    gsap.to(".mq__track", { x: () => -120, ease: "none", scrollTrigger: { trigger: ".mq", start: "top bottom", end: "bottom top", scrub: true } });
-    $$("[data-count]").forEach((el) => { const end = +el.dataset.count, dec = +(el.dataset.dec || 0); ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => { const o = { v: 0 }; gsap.to(o, { v: end, duration: 1.8, ease: "expo.out", onUpdate: () => (el.textContent = o.v.toFixed(dec)) }); } }); });
+    // hero parallax
+    gsap.to(".hero__img", { yPercent: -12, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+    gsap.to(".hcard", { y: -50, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+    // text + image reveals (IntersectionObserver: robust to jump-scrolling)
+    const rv = [".head > *", ".stats li", ".kit", ".build", ".qcard", ".quiz__intro > *", ".rev__score > *", ".story__copy > *", ".pro__copy > *", ".tiers", ".apply", ".faq__list", ".faq__grid > div:first-child > *", ".join__copy > *", ".foot__top > *", ".crowns__list li", ".botan__in > *"];
+    $$(rv.join(",")).forEach((el) => { el.classList.add("rv"); el.style.transitionDelay = Math.min([...el.parentElement.children].indexOf(el), 6) * 70 + "ms"; });
+    $$(".card__media, .ugc__row a, .pro__i1, .pro__i2, .story__art, .quiz__img, .join__img").forEach((el) => el.classList.add("rv-img"));
+    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting || en.boundingClientRect.top < 0) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    $$(".rv, .rv-img").forEach((el) => io.observe(el));
+    gsap.to(".join__img img", { yPercent: -12, ease: "none", scrollTrigger: { trigger: ".join", start: "top bottom", end: "bottom top", scrub: true } });
+    // ingredients: zoom-out on scroll
+    gsap.fromTo("#botanImg", { scale: 1.3 }, { scale: 1, ease: "none", scrollTrigger: { trigger: ".botan", start: "top bottom", end: "bottom bottom", scrub: true } });
+    gsap.from(".story__art img", { rotate: -25, scale: .8, opacity: 0, duration: 2, ease: "expo.out", scrollTrigger: { trigger: ".story", start: "top 70%", once: true } });
+    gsap.from(".foot__word", { yPercent: 50, opacity: 0, duration: 1.8, ease: "expo.out", scrollTrigger: { trigger: ".foot__word", start: "top 98%", once: true } });
+    $$("[data-count]").forEach((el) => { const end = +el.dataset.count, dec = +(el.dataset.dec || 0); ScrollTrigger.create({ trigger: el, start: "top 92%", once: true, onEnter: () => { const o = { v: 0 }; gsap.to(o, { v: end, duration: 2, ease: "expo.out", onUpdate: () => (el.textContent = o.v.toFixed(dec)) }); } }); });
     addEventListener("load", () => ScrollTrigger.refresh());
   } else {
     $$("[data-count]").forEach((el) => (el.textContent = el.dataset.count));
