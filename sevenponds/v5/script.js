@@ -1,5 +1,5 @@
 /* =========================================================
-   SevenPonds — Version 2 "Soft Modern"
+   SevenPonds — Version 1 "Soft Modern"
    ========================================================= */
 (() => {
 const $ = (s, r = document) => r.querySelector(s);
