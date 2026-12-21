@@ -287,13 +287,6 @@
   /* ---------- Toast ---------- */
   let tt; function toast(m) { const tEl = $('#toast'); tEl.textContent = m; tEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => tEl.classList.remove('on'), 2600); }
 
-  /* ---------- CRO notes ---------- */
-  $$('[data-note]').forEach(s => { const [n, ti, x] = s.dataset.note.split('|'); s.insertAdjacentHTML('afterbegin', `<div class="note"><i>${n}</i><b>${ti}</b>${x}</div>`); });
-  $('#croToggle').addEventListener('click', function () {
-    const on = document.body.classList.toggle('cro-on'); this.classList.toggle('on', on); this.setAttribute('aria-pressed', on);
-    $('.cro-label', this).textContent = on ? 'Hide CRO notes' : 'Show CRO notes';
-  });
-  if (location.hash === '#notes') $('#croToggle').click();
 
   /* ---------- Smooth scroll ---------- */
   if (!reduce && window.Lenis) {
