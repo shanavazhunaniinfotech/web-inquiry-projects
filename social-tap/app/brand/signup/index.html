@@ -352,7 +352,14 @@
     .bs-next-n { position: absolute; right: 14px; top: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
     @media (max-width: 760px) { .bs-next-grid { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 560px) { .bs-sug-list li { flex-direction: column; align-items: stretch; } .bs-sug-act { justify-content: flex-end; } }
-  </style>
+      .bs-sell-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .bs-sell-grid .opt { padding: 12px 36px 12px 14px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 2px; align-items: center; }
+    .bs-sell-grid .opt > i { font-size: 22px; color: var(--pink); grid-row: 1 / span 2; grid-column: 1; position: static; }
+    .bs-sell-grid .opt b { font-size: 14px; font-family: var(--f-body); }
+    .bs-sell-grid .opt b { grid-column: 2; } .bs-sell-grid .opt span { grid-column: 2; min-width: 0; white-space: normal; font-size: 12px; color: var(--muted); }
+    .bs-sell-grid .opt { min-width: 0; }
+    @media (max-width: 640px) { .bs-sell-grid { grid-template-columns: 1fr; } }
+</style>
 </head>
 <body class="flow-page">
 
@@ -575,6 +582,14 @@
         <div class="opt bs-goal"><div class="ph"><img src="../../../img/step-engage.jpg" alt=""><i class="ph-duotone ph-target"></i></div><b>Reach new communities</b></div>
       </div>
 
+      <div class="card mt-16" id="bs-sell">
+        <h2 class="bs-sec"><i class="ph-duotone ph-shopping-bag"></i> Sell &amp; Book <small>(optional) how should customers buy or book from a creator's post?</small></h2>
+        <p class="small muted">Each creator post can link to your own landing page. Pick what customers can do there. You can change this any time in Sales &amp; Bookings.</p>
+        <div class="bs-sell-grid mt-12"><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-shopping-cart"></i><b>Buy products</b></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-calendar-check"></i><b>Book services</b><span>with times to pick</span></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-ticket"></i><b>Events &amp; classes</b></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-fork-knife"></i><b>Table bookings</b></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-gift"></i><b>Vouchers &amp; gift cards</b></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-tag"></i><b>Discount codes</b><span>one per creator</span></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-chat-circle-dots"></i><b>Enquiries, competitions &amp; surveys</b></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-package"></i><b>Free samples &amp; claims</b></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-storefront"></i><b>In-store redemption</b></div></div>
+        <h3 class="strong mt-16" style="font-size:14px">Where should customers check out?</h3>
+        <div class="bs-sell-grid bs-sell-grid--3 mt-8" data-single><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-desktop"></i><b>On my website</b><span>tracked links to my shop or booking system</span></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-stack"></i><b>On Social Tap</b><span>no website needed</span></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-question"></i><b>Not sure yet</b></div></div>
+        <p class="small mt-12"><a class="link" href="../../../sales-bookings/index.html#preview" target="_blank" rel="noopener">Preview my landing page <i class="ph-bold ph-arrow-square-out"></i></a> <span class="muted">· opens in a new tab</span></p>
+      </div>
       <div class="card mt-16">
         <h2 class="bs-sec">A few more details <small>(optional)</small></h2>
         <div class="grid g-3">
@@ -1379,6 +1394,18 @@ function looksJunk(w) {
     document.addEventListener('click', function (e) { if (e.target.closest('[data-next],[data-prev],[data-goto]')) setTimeout(showActive, 60); });
     setTimeout(showActive, 100);
   })();
+</script>
+<script>
+/* Sell & Book choices (J6): keyboard + pressed state, kept in this browser */
+(function () {
+  var box = document.getElementById('bs-sell'); if (!box) return;
+  var K = 'st-signup-sell-brand', opts = [].slice.call(box.querySelectorAll('.opt'));
+  try { var saved = JSON.parse(localStorage.getItem(K) || '[]'); opts.forEach(function (o, i) { if (saved.indexOf(i) > -1) o.classList.add('is-on'); }); } catch (e) {}
+  function sync() { opts.forEach(function (o) { o.setAttribute('aria-pressed', String(o.classList.contains('is-on'))); }); try { localStorage.setItem(K, JSON.stringify(opts.map(function (o, i) { return o.classList.contains('is-on') ? i : -1; }).filter(function (i) { return i > -1; }))); } catch (e) {} }
+  box.addEventListener('click', function (e) { if (e.target.closest('.opt')) setTimeout(sync, 0); });
+  box.addEventListener('keydown', function (e) { var o = e.target.closest('.opt'); if (o && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); o.click(); } });
+  sync();
+})();
 </script>
 </body>
 </html>

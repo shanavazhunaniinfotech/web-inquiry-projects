@@ -466,6 +466,12 @@
         <div class="bs-aimsg" id="cs-svc-msg" hidden></div>
         <p class="small muted mt-12"><i class="ph-duotone ph-eye"></i> Brands see these under <b>Additional services</b> on your profile, with <b>View all</b>.</p>
       </div>
+      <div class="card mt-16" id="cs-sell">
+        <h2 class="cs-sec"><i class="ph-duotone ph-shopping-bag"></i>Sell &amp; Book <small>(optional) offer brands more than a post</small></h2>
+        <p class="small muted">We give you the tools: a landing page for each brand, where your followers can buy, book and use your own code. You earn commission on what they spend.</p>
+        <div class="cs-help cs-sell mt-12"><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-storefront"></i><b>Product sales</b><span>through my link</span></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-calendar-dots"></i><b>Service bookings</b><span>followers pick a time</span></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-tag"></i><b>Exclusive codes</b><span>my own discount code</span></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-ticket"></i><b>Events &amp; tickets</b><span>sell places</span></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-shopping-bag-open"></i><b>My picks shop</b><span>a page of favourites</span></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-package"></i><b>Sell my own</b><span>products or services</span></div><div class="opt" role="button" tabindex="0" aria-pressed="false"><i class="ph-duotone ph-paper-plane-tilt"></i><b>Propose to brands</b><span>with a page preview</span></div></div>
+        <p class="small mt-12"><a class="link" href="../../../sell-and-earn/index.html#preview" target="_blank" rel="noopener">Create a preview <i class="ph-bold ph-arrow-square-out"></i></a> <span class="muted">· see what a brand page could look like (new tab)</span></p>
+      </div>
       <div class="note mt-16"><i class="ph-duotone ph-lightbulb"></i>Creators who pick 4 or more types get around twice as many invites in their first month.</div>
       <div class="step-foot"><button class="btn btn-ghost" data-prev><i class="ph-bold ph-arrow-left"></i>Back</button><button class="btn btn-primary btn-lg" data-next>Continue <i class="ph-bold ph-arrow-right"></i></button></div>
     </section>
@@ -898,5 +904,17 @@ function looksJunk(w) {
   })();
 </script>
 
+<script>
+/* Sell & Book choices (J6): keyboard + pressed state, kept in this browser */
+(function () {
+  var box = document.getElementById('cs-sell'); if (!box) return;
+  var K = 'st-signup-sell-creator', opts = [].slice.call(box.querySelectorAll('.opt'));
+  try { var saved = JSON.parse(localStorage.getItem(K) || '[]'); opts.forEach(function (o, i) { if (saved.indexOf(i) > -1) o.classList.add('is-on'); }); } catch (e) {}
+  function sync() { opts.forEach(function (o) { o.setAttribute('aria-pressed', String(o.classList.contains('is-on'))); }); try { localStorage.setItem(K, JSON.stringify(opts.map(function (o, i) { return o.classList.contains('is-on') ? i : -1; }).filter(function (i) { return i > -1; }))); } catch (e) {} }
+  box.addEventListener('click', function (e) { if (e.target.closest('.opt')) setTimeout(sync, 0); });
+  box.addEventListener('keydown', function (e) { var o = e.target.closest('.opt'); if (o && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); o.click(); } });
+  sync();
+})();
+</script>
 </body>
 </html>

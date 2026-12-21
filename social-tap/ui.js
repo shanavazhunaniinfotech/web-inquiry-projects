@@ -22,9 +22,9 @@
     // For Brands / For Community open like the desktop dropdown (Neil, 12 Dec)
     const SUBS = {
       'for-brands': [['ph-magnifying-glass', 'Tell us about your business', '#search', 'brand'], ['ph-target', 'Campaign goals', '#goals', 'brand'],
-        ['ph-sparkle', 'Simulate my brand', '#content', 'brand'], ['ph-film-slate', 'Creative Studio', '#studio', 'brand'], ['ph-shopping-bag', 'Sales & bookings', 'sales-bookings/index.html'], ['ph-storefront', 'All about brands', 'brands/index.html']],
+        ['ph-sparkle', 'Simulate my brand', '#content', 'brand'], ['ph-film-slate', 'Creative Studio', '#studio', 'brand'], ['ph-shopping-bag', 'Sell & Book', 'sales-bookings/index.html'], ['ph-storefront', 'All about brands', 'brands/index.html']],
       'for-community': [['ph-users-three', 'Join the community', '#join', 'person'], ['ph-coins', 'Earnings estimator', '#earnings', 'person'],
-        ['ph-hand-heart', 'Make a difference', '#difference', 'person'], ['ph-coins', 'Sell & earn', 'sell-and-earn/index.html'], ['ph-users-three', 'All about our community', 'community/index.html']]
+        ['ph-hand-heart', 'Make a difference', '#difference', 'person'], ['ph-coins', 'Sell & Book', 'sell-and-earn/index.html'], ['ph-users-three', 'All about our community', 'community/index.html']]
     };
     $$('.mobile-nav > a').forEach((a, n) => {
       const key = (a.getAttribute('href') || '').split('#')[1];
