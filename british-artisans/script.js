@@ -1,580 +1,699 @@
-/* British Artisans — homepage concept interactions */
+/* British Artisans — v2 homepage concept */
 (() => {
   "use strict";
-  document.documentElement.classList.add("js");
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const U = (id, w = 800) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&auto=format&fit=crop`;
   const params = new URLSearchParams(location.search);
-  const isMobile = () => matchMedia("(max-width:720px)").matches;
+  const mq = (q) => matchMedia(q).matches;
+  const reduced = mq("(prefers-reduced-motion: reduce)");
+  const desktop = () => mq("(min-width:1025px)");
+  const gbp = (n) => "£" + n.toLocaleString("en-GB");
+  const hasGSAP = !!(window.gsap && window.ScrollTrigger);
+  if (hasGSAP) gsap.registerPlugin(ScrollTrigger);
 
-  /* ---------------- DATA (placeholder makers & products) ---------------- */
+  /* =================== DATA (placeholders until client content) =================== */
   const MAKERS = {
-    thornbury: { name: "Thornbury Pottery", place: "Bridport, Dorset", est: 1998, mono: "TP", img: "1610701596007-11502861dcfa", blurb: "Hand-thrown stoneware made in a converted Dorset dairy, using clay dug twelve miles away.", count: 14 },
-    ashcombe: { name: "Ashcombe Leather", place: "Northampton", est: 1921, mono: "AL", img: "1600857062241-98e5dba7f214", blurb: "Four generations of saddlers making bridle-leather bags and wallets that last a lifetime.", count: 11 },
-    hearth: { name: "Highland Hearth", place: "Perthshire, Scotland", est: 2016, mono: "HH", img: "1603006905003-be475563bc59", blurb: "Small-batch candles hand-poured in a stone bothy, scented with Scottish botanicals.", count: 9 },
-    kestrel: { name: "Kestrel Distillery", place: "Speyside, Scotland", est: 1887, mono: "KD", img: "1470337458703-46ad1756a187", blurb: "A family-run Speyside distillery, still using its original copper stills.", count: 6 },
-    wren: { name: "Wren & Bramble", place: "Herefordshire", est: 2009, mono: "W&B", img: "1558642452-9d2a7deb7f62", blurb: "Raw wildflower honey and all-butter shortbread from a working Herefordshire farm.", count: 12 },
-    harlow: { name: "Harlow Studio", place: "Jewellery Quarter, Birmingham", est: 2012, mono: "HS", img: "1617038220319-276d3cfab638", blurb: "Recycled gold and freshwater pearls, hand-finished in Birmingham's historic Jewellery Quarter.", count: 18 },
-    penrose: { name: "Penrose Stationers", place: "Falmouth, Cornwall", est: 1974, mono: "PS", img: "1517842645767-c639042777db", blurb: "Cloth-bound notebooks and fountain pens, made by hand by the Cornish coast.", count: 8 },
-    coppice: { name: "Coppice Workshop", place: "Lake District, Cumbria", est: 2005, mono: "CW", img: "1611486212557-88be5ff6f941", blurb: "Furniture made from fallen Cumbrian oak and ash, finished with natural oils.", count: 7 },
-    skye: { name: "Sea & Heather", place: "Isle of Skye", est: 2018, mono: "S&H", img: "1608571423902-eed4a5ad8108", blurb: "Botanical bath and body oils, blended in small batches on the Isle of Skye.", count: 10 },
-    brindle: { name: "Brindle Chocolate", place: "Bristol", est: 2014, mono: "BC", img: "1606312619070-d48b4c652a52", blurb: "Bean-to-bar chocolate made in a Bristol railway arch, wrapped by hand.", count: 9 }
+    thornbury: { name: "Thornbury Pottery", place: "Bridport, Dorset", nation: "England", est: 1998, img: "1610701596007-11502861dcfa", ll: [-2.76, 50.73], blurb: "Hand-thrown stoneware made in a converted Dorset dairy, with clay dug twelve miles away." },
+    ashcombe: { name: "Ashcombe Leather", place: "Northampton", nation: "England", est: 1921, img: "1600857062241-98e5dba7f214", ll: [-0.9, 52.24], blurb: "Four generations of saddlers making bridle-leather goods built to last a lifetime." },
+    hearth: { name: "Highland Hearth", place: "Perthshire, Scotland", nation: "Scotland", est: 2016, img: "1603006905003-be475563bc59", ll: [-3.9, 56.6], blurb: "Small-batch candles hand-poured in a stone bothy, scented with Scottish botanicals." },
+    kestrel: { name: "Kestrel Distillery", place: "Speyside, Scotland", nation: "Scotland", est: 1887, img: "1470337458703-46ad1756a187", ll: [-3.2, 57.45], blurb: "A family-run Speyside distillery still using its original copper stills." },
+    wren: { name: "Wren & Bramble", place: "Herefordshire", nation: "England", est: 2009, img: "1558642452-9d2a7deb7f62", ll: [-2.72, 52.06], blurb: "Raw wildflower honey and all-butter shortbread from a working Herefordshire farm." },
+    harlow: { name: "Harlow Studio", place: "Jewellery Quarter, Birmingham", nation: "England", est: 2012, img: "1617038220319-276d3cfab638", ll: [-1.9, 52.49], blurb: "Recycled gold and freshwater pearls, hand-finished in Birmingham’s Jewellery Quarter." },
+    penrose: { name: "Penrose Stationers", place: "Falmouth, Cornwall", nation: "England", est: 1974, img: "1517842645767-c639042777db", ll: [-5.07, 50.15], blurb: "Cloth-bound notebooks and brass fountain pens, made by the Cornish coast." },
+    coppice: { name: "Coppice Workshop", place: "Lake District, Cumbria", nation: "England", est: 2005, img: "1611486212557-88be5ff6f941", ll: [-3.05, 54.45], blurb: "Furniture made from fallen Cumbrian oak and ash, finished with natural oils." },
+    skye: { name: "Sea & Heather", place: "Isle of Skye", nation: "Scotland", est: 2018, img: "1608571423902-eed4a5ad8108", ll: [-6.2, 57.3], blurb: "Botanical bath oils blended in small batches on the Isle of Skye." },
+    brindle: { name: "Brindle Chocolate", place: "Bristol", nation: "England", est: 2014, img: "1606312619070-d48b4c652a52", ll: [-2.59, 51.45], blurb: "Bean-to-bar chocolate made in a Bristol railway arch, wrapped by hand." },
+    lagan: { name: "Lagan Linen Co.", place: "Belfast, Northern Ireland", nation: "Northern Ireland", est: 1897, img: "1616627561950-9f746e330187", ll: [-5.93, 54.6], blurb: "Irish linen woven on restored Victorian looms beside the River Lagan." },
+    tygwyn: { name: "Tŷ Gwyn Lighting", place: "Snowdonia, Wales", nation: "Wales", est: 2011, img: "1540932239986-30128078f3c5", ll: [-3.9, 52.95], blurb: "Spun-brass pendant lights, turned by hand in a slate workshop in Snowdonia." },
+    withy: { name: "Withy & Wool", place: "Somerset Levels", nation: "England", est: 1956, img: "1600369671236-e74521d4b6ad", ll: [-2.9, 51.08], blurb: "Willow baskets and dog beds woven from withies grown on the Somerset Levels." }
   };
-
   const P = [
-    { id: "p1", name: "Hand-thrown Stoneware Mug Set", maker: "thornbury", price: 48, img: "1610701596007-11502861dcfa", cat: "home", for: ["her", "home"], saves: 412, badge: ["Most saved", "gold"], wrap: true, desc: "A set of four speckled stoneware mugs, each thrown and glazed by hand. No two are quite the same.", why: "The thumbprint left in every glaze makes them feel like a personal gift, not a shop-bought one.", pairs: ["p13", "p6"] },
-    { id: "p2", name: "Bridle Leather Crossbody Bag", maker: "ashcombe", price: 165, img: "1600857062241-98e5dba7f214", cat: "style", for: ["her"], saves: 356, badge: ["Heritage since 1921", "green"], wrap: true, desc: "Full-grain bridle leather, saddle-stitched by hand in Northampton. Ages beautifully with use.", why: "Made by a fourth-generation saddler. It will still look good in twenty years.", pairs: ["p7", "p8"] },
-    { id: "p3", name: "Fig & Cedar Candle", maker: "hearth", price: 34, img: "1602874801007-bd458bb1b8b6", cat: "home", for: ["her", "home"], saves: 389, badge: ["Editor's pick", "gold"], wrap: true, desc: "A 60-hour soy candle poured by hand in Perthshire, with notes of ripe fig, cedar and wood smoke.", why: "Smells like a fireside in a Highland lodge. Our team's most re-bought gift.", pairs: ["p10", "p1"] },
-    { id: "p4", name: "Wildflower Honey Trio", maker: "wren", price: 24, img: "1558642452-9d2a7deb7f62", cat: "food", for: ["food", "her"], saves: 241, badge: ["Under £25", ""], wrap: false, desc: "Three raw honeys from different Herefordshire meadows, from spring blossom to late heather.", why: "A tasting flight in a box. Brilliant as a thank-you gift.", pairs: ["p15", "p6"] },
-    { id: "p5", name: "Speyside Single Malt Gift Set", maker: "kestrel", price: 72, img: "1470337458703-46ad1756a187", cat: "food", for: ["him", "food"], saves: 298, badge: ["Bestseller", "green"], wrap: true, desc: "A 12-year single malt with two hand-cut crystal tumblers, in a presentation box.", why: "From a distillery still using its 1887 copper stills. A real conversation piece.", pairs: ["p11", "p14"] },
-    { id: "p6", name: "Yorkshire Breakfast Tea & Pot", maker: "thornbury", price: 39, img: "1564890369478-c89ca6d9cde9", cat: "food", for: ["home", "food", "her"], saves: 187, badge: null, wrap: true, desc: "A hand-glazed stoneware teapot paired with a caddy of loose-leaf breakfast tea.", why: "The most British gift there is, made properly.", pairs: ["p4", "p1"] },
-    { id: "p7", name: "Freshwater Pearl Necklace", maker: "harlow", price: 120, img: "1515562141207-7a88fb7ce338", cat: "style", for: ["her"], saves: 334, badge: ["Gift boxed", ""], wrap: true, desc: "Hand-knotted freshwater pearls on silk, finished with a recycled gold clasp.", why: "Timeless, and made a few streets from where it's designed.", pairs: ["p12", "p3"] },
-    { id: "p8", name: "Fountain Pen & Notebook Set", maker: "penrose", price: 58, img: "1517842645767-c639042777db", cat: "style", for: ["him", "her"], saves: 176, badge: null, wrap: true, desc: "A brass fountain pen with a cloth-bound, hand-stitched notebook made in Cornwall.", why: "For the letter-writer, the journaller or the graduate.", pairs: ["p14", "p6"] },
-    { id: "p9", name: "Cumbrian Oak Side Table", maker: "coppice", price: 295, img: "1611486212557-88be5ff6f941", cat: "home", for: ["home", "him"], saves: 143, badge: ["Heirloom", "green"], wrap: false, desc: "Made from a single fallen oak, finished with natural oils. Each grain pattern is unique.", why: "A gift that becomes a family piece. Perfect for weddings and new homes.", pairs: ["p13", "p3"] },
-    { id: "p10", name: "Skye Botanical Bath Oil", maker: "skye", price: 28, img: "1608571423902-eed4a5ad8108", cat: "well", for: ["her"], saves: 205, badge: ["Under £30", ""], wrap: true, desc: "Seaweed, heather and wild rose oils, blended in small batches on the Isle of Skye.", why: "Turns an ordinary bath into an island escape.", pairs: ["p3", "p11"] },
-    { id: "p11", name: "Dark Chocolate Collection", maker: "brindle", price: 22, img: "1606312619070-d48b4c652a52", cat: "food", for: ["food", "her", "him"], saves: 268, badge: ["Stocking filler", ""], wrap: true, desc: "Six single-origin bars made bean-to-bar in Bristol, wrapped in hand-printed paper.", why: "The easiest yes of any gift on this site.", pairs: ["p5", "p4"] },
-    { id: "p12", name: "Recycled Gold Hoop Earrings", maker: "harlow", price: 85, img: "1617038220319-276d3cfab638", cat: "style", for: ["her"], saves: 221, badge: null, wrap: true, desc: "Chunky hoops cast in recycled 9ct gold and hand-polished in Birmingham.", why: "Everyday luxury with a clear conscience.", pairs: ["p7", "p10"] },
-    { id: "p13", name: "Stoneware Bud Vase", maker: "thornbury", price: 42, img: "1612196808214-b8e1d6145a8c", cat: "home", for: ["home", "her"], saves: 159, badge: null, wrap: true, desc: "A tall, chalk-white bud vase thrown on the wheel and finished with a satin glaze.", why: "Simple, sculptural and at home anywhere.", pairs: ["p1", "p3"] },
-    { id: "p14", name: "Field Watch, Brass & Leather", maker: "ashcombe", price: 245, img: "1524592094714-0f0654e20314", cat: "style", for: ["him"], saves: 197, badge: ["Engravable", "green"], wrap: true, desc: "A brass field watch on an Ashcombe bridle-leather strap. Can be engraved on the back.", why: "A milestone gift that gets more meaningful each year.", pairs: ["p8", "p5"] },
-    { id: "p15", name: "All-Butter Shortbread Tin", maker: "wren", price: 14, img: "1558961363-fa8fdf82db35", cat: "food", for: ["food", "him"], saves: 133, badge: ["Under £15", ""], wrap: false, desc: "Rich, crumbly shortbread baked with farm butter, packed in a keepsake tin.", why: "The little extra that makes any gift feel complete.", pairs: ["p4", "p6"] },
-    { id: "p16", name: "Leather Weekend Backpack", maker: "ashcombe", price: 189, img: "1491637639811-60e2756cc1c7", cat: "style", for: ["him"], saves: 174, badge: null, wrap: false, desc: "Waxed canvas and bridle leather, built for country weekends.", why: "Made in the same workshop as their 1921 saddles.", pairs: ["p14", "p8"] }
+    { id: "p1", name: "Hand-thrown Stoneware Mug Set", maker: "thornbury", price: 48, img: "1610701596007-11502861dcfa", cat: "home", for: ["her", "home"], saves: 412, badge: ["Most saved", "brass"], wrap: true, desc: "Four speckled stoneware mugs, each thrown and glazed by hand. No two are quite the same.", why: "The thumbprint in every glaze makes it feel personal, not shop-bought.", pairs: ["p13", "p6"] },
+    { id: "p2", name: "Bridle Leather Crossbody", maker: "ashcombe", price: 165, img: "1600857062241-98e5dba7f214", cat: "style", for: ["her"], saves: 356, badge: ["Since 1921", "green"], wrap: true, desc: "Full-grain bridle leather, saddle-stitched by hand in Northampton. Ages beautifully.", why: "Made by a fourth-generation saddler. It will still look good in twenty years.", pairs: ["p7", "p8"] },
+    { id: "p3", name: "Fig & Cedar Candle", maker: "hearth", price: 34, img: "1602874801007-bd458bb1b8b6", cat: "home", for: ["her", "home"], saves: 389, badge: ["Editor’s pick", "brass"], wrap: true, desc: "A 60-hour soy candle hand-poured in Perthshire, with ripe fig, cedar and wood smoke.", why: "Smells like a fireside in a Highland lodge. Our most re-bought gift.", pairs: ["p10", "p17"] },
+    { id: "p4", name: "Wildflower Honey Trio", maker: "wren", price: 24, img: "1558642452-9d2a7deb7f62", cat: "food", for: ["food", "her"], saves: 241, badge: null, wrap: false, desc: "Three raw honeys from different Herefordshire meadows, from spring blossom to heather.", why: "A tasting flight in a box. Perfect as a thank-you.", pairs: ["p15", "p6"] },
+    { id: "p5", name: "Speyside Single Malt Set", maker: "kestrel", price: 72, img: "1470337458703-46ad1756a187", cat: "food", for: ["him", "food"], saves: 298, badge: ["Bestseller", "green"], wrap: true, desc: "A 12-year single malt with two hand-cut crystal tumblers, in a presentation box.", why: "From a distillery still using its 1887 copper stills.", pairs: ["p11", "p14"] },
+    { id: "p6", name: "Breakfast Tea & Stoneware Pot", maker: "thornbury", price: 39, img: "1564890369478-c89ca6d9cde9", cat: "food", for: ["home", "food", "her"], saves: 187, badge: null, wrap: true, desc: "A hand-glazed stoneware teapot with a caddy of loose-leaf breakfast tea.", why: "The most British gift there is, made properly.", pairs: ["p4", "p1"] },
+    { id: "p7", name: "Freshwater Pearl Necklace", maker: "harlow", price: 120, img: "1515562141207-7a88fb7ce338", cat: "style", for: ["her"], saves: 334, badge: ["Gift boxed", ""], wrap: true, desc: "Hand-knotted freshwater pearls on silk with a recycled gold clasp.", why: "Timeless, and made a few streets from where it’s designed.", pairs: ["p12", "p3"] },
+    { id: "p8", name: "Fountain Pen & Notebook", maker: "penrose", price: 58, img: "1517842645767-c639042777db", cat: "style", for: ["him", "her"], saves: 176, badge: null, wrap: true, desc: "A brass fountain pen with a cloth-bound, hand-stitched Cornish notebook.", why: "For the letter-writer, the journaller or the graduate.", pairs: ["p14", "p6"] },
+    { id: "p9", name: "Cumbrian Oak Side Table", maker: "coppice", price: 295, img: "1611486212557-88be5ff6f941", cat: "home", for: ["home", "him"], saves: 143, badge: ["Heirloom", "green"], wrap: false, desc: "Made from a single fallen oak, finished with natural oils. Every grain is unique.", why: "A gift that becomes a family piece.", pairs: ["p18", "p13"] },
+    { id: "p10", name: "Skye Botanical Bath Oil", maker: "skye", price: 28, img: "1608571423902-eed4a5ad8108", cat: "well", for: ["her"], saves: 205, badge: null, wrap: true, desc: "Seaweed, heather and wild rose oils, blended in small batches on Skye.", why: "Turns an ordinary bath into an island escape.", pairs: ["p3", "p11"] },
+    { id: "p11", name: "Dark Chocolate Collection", maker: "brindle", price: 22, img: "1606312619070-d48b4c652a52", cat: "food", for: ["food", "her", "him"], saves: 268, badge: ["Stocking filler", ""], wrap: true, desc: "Six single-origin bars made bean-to-bar in Bristol, wrapped in hand-printed paper.", why: "The easiest yes on the whole site.", pairs: ["p5", "p4"] },
+    { id: "p12", name: "Recycled Gold Hoops", maker: "harlow", price: 85, img: "1617038220319-276d3cfab638", cat: "style", for: ["her"], saves: 221, badge: null, wrap: true, desc: "Chunky hoops cast in recycled 9ct gold and hand-polished in Birmingham.", why: "Everyday luxury with a clear conscience.", pairs: ["p7", "p10"] },
+    { id: "p13", name: "Stoneware Bud Vase", maker: "thornbury", price: 42, img: "1612196808214-b8e1d6145a8c", cat: "home", for: ["home", "her"], saves: 159, badge: null, wrap: true, desc: "A tall chalk-white bud vase, thrown on the wheel with a satin glaze.", why: "Simple, sculptural and at home anywhere.", pairs: ["p1", "p17"] },
+    { id: "p14", name: "Field Watch, Brass & Leather", maker: "ashcombe", price: 245, img: "1524592094714-0f0654e20314", cat: "style", for: ["him"], saves: 197, badge: ["Engravable", "green"], wrap: true, desc: "A brass field watch on a bridle-leather strap. Can be engraved on the back.", why: "A milestone gift that means more every year.", pairs: ["p8", "p5"] },
+    { id: "p15", name: "All-Butter Shortbread Tin", maker: "wren", price: 14, img: "1558961363-fa8fdf82db35", cat: "food", for: ["food", "him"], saves: 133, badge: null, wrap: false, desc: "Rich, crumbly shortbread baked with farm butter, in a keepsake tin.", why: "The little extra that completes any gift.", pairs: ["p4", "p6"] },
+    { id: "p16", name: "Waxed Canvas Weekender", maker: "ashcombe", price: 189, img: "1491637639811-60e2756cc1c7", cat: "style", for: ["him"], saves: 174, badge: null, wrap: false, desc: "Waxed canvas and bridle leather, built for country weekends.", why: "Made in the same workshop as their 1921 saddles.", pairs: ["p14", "p8"] },
+    { id: "p17", name: "Irish Linen Cushion Pair", maker: "lagan", price: 55, img: "1616627561950-9f746e330187", cat: "home", for: ["home", "her"], saves: 192, badge: ["Woven since 1897", "green"], wrap: true, desc: "A pair of striped Irish linen cushion covers, woven on restored Victorian looms.", why: "Softens with every wash. A proper heirloom textile.", pairs: ["p3", "p13"] },
+    { id: "p18", name: "Spun Brass Pendant Light", maker: "tygwyn", price: 145, img: "1540932239986-30128078f3c5", cat: "home", for: ["home"], saves: 128, badge: ["Made in Wales", ""], wrap: false, desc: "A spun-brass pendant, hand-turned in Snowdonia. Develops a warm patina with age.", why: "The housewarming gift they’ll see every single day.", pairs: ["p9", "p17"] },
+    { id: "p19", name: "Woven Willow Dog Bed", maker: "withy", price: 78, img: "1600369671236-e74521d4b6ad", cat: "home", for: ["dog", "home"], saves: 164, badge: ["For the dog lover", ""], wrap: false, desc: "A deep willow basket woven on the Somerset Levels, with a wool cushion.", why: "The only gift the dog will thank you for.", pairs: ["p15", "p17"] },
+    { id: "p20", name: "The Great British Hamper", maker: "wren", price: 150, img: "1607344645866-009c320b63e0", cat: "food", for: ["food", "him", "her"], saves: 151, badge: ["Hand-packed", "green"], wrap: true, desc: "Honey, shortbread, tea, chocolate and a single malt miniature, hand-packed in a willow hamper.", why: "Six makers in one box. The ultimate thank-you.", pairs: ["p5", "p11"] }
   ];
   const byId = Object.fromEntries(P.map((p) => [p.id, p]));
-  const gbp = (n) => "£" + n.toLocaleString("en-GB");
   const heartSVG = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0112 6a5.3 5.3 0 019.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg>';
-  const extSVG = '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>';
+  const extSVG = '<svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>';
 
-  /* ---------------- GIFT LIST STATE ---------------- */
-  const KEY = "ba_giftlist_v1";
-  let list = [];
-  try { list = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { list = []; }
-  list = list.filter((x) => byId[x.id]);
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
-  const inList = (id) => list.some((x) => x.id === id);
-
-  function toggleList(id, force) {
-    const has = inList(id);
-    const want = force === undefined ? !has : force;
-    if (want && !has) list.push({ id, for: "" });
-    if (!want && has) list = list.filter((x) => x.id !== id);
-    save();
-    syncHearts();
-    renderList();
-    if (want && !has) {
-      $$(".giftlist-count").forEach((b) => { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); });
-    }
-    return want;
+  /* =================== SMOOTH SCROLL =================== */
+  let lenis = null;
+  if (window.Lenis && !reduced) {
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    if (hasGSAP) { lenis.on("scroll", ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+    else { const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
+    lenis.stop();
   }
-  function syncHearts() {
-    $$("[data-heart]").forEach((h) => {
-      const on = inList(h.dataset.heart);
-      h.classList.toggle("is-on", on);
-      h.setAttribute("aria-pressed", on);
-      h.setAttribute("aria-label", on ? "Remove from Gift List" : "Save to Gift List");
+  const hdr = $("#hdr");
+  function scrollToEl(target, cb) {
+    const el = typeof target === "string" ? $(target) : target;
+    if (!el) return;
+    const off = -(hdr.offsetHeight - 1);
+    if (lenis) lenis.scrollTo(el, { offset: off, duration: 1.4, onComplete: cb });
+    else { scrollTo({ top: el.getBoundingClientRect().top + scrollY + off, behavior: "smooth" }); if (cb) setTimeout(cb, 700); }
+  }
+  let locks = 0;
+  function lock(on) {
+    locks = Math.max(0, locks + (on ? 1 : -1));
+    const l = locks > 0;
+    document.body.style.overflow = l ? "hidden" : "";
+    if (lenis) l ? lenis.stop() : lenis.start();
+  }
+
+  /* =================== PRELOADER =================== */
+  const loadNum = $("#loadNum");
+  const seen = (() => { try { return sessionStorage.getItem("ba2_seen") === "1"; } catch (e) { return false; } })();
+  const minT = seen || reduced ? 350 : 1500;
+  const t0 = performance.now();
+  let loaded = false;
+  addEventListener("load", () => (loaded = true));
+  setTimeout(() => (loaded = true), 3500);
+  (function tick() {
+    const pct = Math.min(100, Math.round(((performance.now() - t0) / minT) * 100));
+    loadNum.textContent = String(loaded ? pct : Math.min(pct, 92)).padStart(3, "0");
+    if (pct >= 100 && loaded) return finishLoad();
+    requestAnimationFrame(tick);
+  })();
+  function finishLoad() {
+    try { sessionStorage.setItem("ba2_seen", "1"); } catch (e) {}
+    document.body.classList.add("is-loaded");
+    document.body.classList.remove("is-loading");
+    if (lenis) lenis.start();
+    setTimeout(() => $("#loader").remove(), 1300);
+    heroIntro();
+  }
+
+  /* =================== HEADER =================== */
+  const hero = $(".hero"), mbar = $("#mbar");
+  let lastY = 0;
+  function onScroll() {
+    const y = scrollY;
+    const heroEnd = hero.offsetHeight;
+    const megaOpen = hdr.classList.contains("mega-open");
+    hdr.classList.toggle("is-solid", y > 40 || megaOpen || !$("#mmenu").hidden);
+    hdr.classList.toggle("is-hidden", y > heroEnd && y > lastY + 2 && !megaOpen && $("#mmenu").hidden);
+    if (y < lastY - 2) hdr.classList.remove("is-hidden");
+    mbar.classList.toggle("is-on", y > heroEnd * 0.55);
+    lastY = y;
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  const megaBtn = $("#megaBtn"), mega = $("#mega");
+  let megaT;
+  const setMega = (o) => { hdr.classList.toggle("mega-open", o); megaBtn.setAttribute("aria-expanded", o); onScroll(); };
+  [megaBtn, mega].forEach((el) => {
+    el.addEventListener("mouseenter", () => { if (!desktop()) return; clearTimeout(megaT); setMega(true); });
+    el.addEventListener("mouseleave", () => { megaT = setTimeout(() => setMega(false), 180); });
+  });
+  megaBtn.addEventListener("click", () => setMega(!hdr.classList.contains("mega-open")));
+
+  const burger = $("#burger"), mmenu = $("#mmenu");
+  burger.addEventListener("click", () => {
+    const open = mmenu.hidden;
+    mmenu.hidden = !open;
+    burger.setAttribute("aria-expanded", open);
+    lock(open);
+    onScroll();
+  });
+  function closeMenus() {
+    setMega(false);
+    if (!mmenu.hidden) { mmenu.hidden = true; burger.setAttribute("aria-expanded", false); lock(false); onScroll(); }
+  }
+
+  /* =================== CURSOR =================== */
+  const cursor = $("#cursor"), cLabel = $("#cursorLabel");
+  if (mq("(hover:hover) and (pointer:fine)")) {
+    let cx = innerWidth / 2, cy = innerHeight / 2, tx = cx, ty = cy;
+    addEventListener("mousemove", (e) => { tx = e.clientX; ty = e.clientY; cursor.classList.add("is-on"); });
+    document.addEventListener("mouseleave", () => cursor.classList.remove("is-on"));
+    (function loop() { cx += (tx - cx) * 0.2; cy += (ty - cy) * 0.2; cursor.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
+    document.addEventListener("mouseover", (e) => {
+      const t = e.target.closest("[data-cursor], .card__media img, .arch, .mini__img");
+      if (t) { cursor.classList.add("is-big"); cLabel.textContent = t.dataset?.cursor || (t.closest(".arch") ? "Gift" : "View"); }
+      else cursor.classList.remove("is-big");
     });
-    $$("[data-list-count]").forEach((c) => (c.textContent = list.length));
-    const qs = $("#qvSave");
-    if (qs && qs.dataset.id) qs.innerHTML = inList(qs.dataset.id) ? "&#9829; Saved to your Gift List" : "&#9825; Save to Gift List";
   }
 
-  /* ---------------- PRODUCT CARDS ---------------- */
-  const card = (p) => {
+  /* =================== HERO =================== */
+  // split characters
+  $$(".split:not(.foil)").forEach((el) => {
+    const words = el.textContent.split(" ");
+    el.innerHTML = words.map((w) => `<span style="display:inline-block;white-space:nowrap">${[...w].map((c) => `<span class="ch">${c}</span>`).join("")}</span>`).join(" ");
+  });
+  if (hasGSAP && !reduced) {
+    gsap.set([".hero__title .ch", ".hero__title .foil"], { yPercent: 115 });
+    gsap.set([".arch", ".concierge", ".hero__trust", ".hero__side", ".hero__pick"], { opacity: 0 });
+  }
+  function heroIntro() {
+    if (!hasGSAP || reduced) return;
+    const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+    tl.to(".hero__title .ht--1 .ch", { yPercent: 0, duration: 1.4, stagger: 0.025 }, 0.15)
+      .to(".hero__title .foil", { yPercent: 0, duration: 1.5 }, 0.4)
+      .to(".hero__title .ht--3 .ch", { yPercent: 0, duration: 1.4, stagger: 0.02 }, 0.6)
+      .fromTo(".arch", { opacity: 0, y: 80, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 1.6 }, 0.2)
+      .fromTo(".hero__pick", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 1 }, 1)
+      .fromTo(".concierge", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.2 }, 0.7)
+      .fromTo([".hero__trust", ".hero__side"], { opacity: 0 }, { opacity: 1, duration: 1.2 }, 1.1);
+  }
+  // arch slideshow
+  const archImgs = $$(".arch__img");
+  const archCaps = ["Hand-thrown in Dorset", "Hand-poured in Perthshire", "Distilled in Speyside", "Woven in Belfast"];
+  let ai = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    const prev = archImgs[ai];
+    ai = (ai + 1) % archImgs.length;
+    archImgs.forEach((im) => im.classList.remove("is-out"));
+    prev.classList.remove("is-on"); prev.classList.add("is-out");
+    archImgs[ai].classList.add("is-on");
+    $("#archNo").textContent = "Nº 0" + (ai + 1);
+    $("#archCap").textContent = archCaps[ai];
+  }, 4200);
+  // mouse glow + arch parallax
+  hero.addEventListener("mousemove", (e) => {
+    const r = hero.getBoundingClientRect();
+    hero.style.setProperty("--mx", ((e.clientX - r.left) / r.width) * 100 + "%");
+    hero.style.setProperty("--my", ((e.clientY - r.top) / r.height) * 100 + "%");
+    if (hasGSAP && desktop()) {
+      const dx = (e.clientX / innerWidth - 0.5), dy = (e.clientY / innerHeight - 0.5);
+      gsap.to(".arch__frame", { x: dx * 18, y: dy * 14, rotateY: dx * 4, duration: 1.2, ease: "power3.out" });
+      gsap.to(".hero__title", { x: dx * -14, duration: 1.4, ease: "power3.out" });
+    }
+  });
+  // gold dust
+  (function dust() {
+    const cv = $("#dust"); if (!cv || reduced) return;
+    const ctx = cv.getContext("2d");
+    let W, H, parts = [], dpr = Math.min(devicePixelRatio || 1, 2), mx = -999, my = -999, run = true;
+    const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    size(); addEventListener("resize", size);
+    const n = Math.round(Math.min(110, (W * H) / 14000));
+    for (let i = 0; i < n; i++) parts.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + 0.3, vx: (Math.random() - 0.5) * 0.15, vy: -Math.random() * 0.25 - 0.05, a: Math.random() * 0.6 + 0.2, t: Math.random() * 6 });
+    hero.addEventListener("mousemove", (e) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+    new IntersectionObserver(([en]) => (run = en.isIntersecting)).observe(hero);
+    (function frame() {
+      requestAnimationFrame(frame);
+      if (!run) return;
+      ctx.clearRect(0, 0, W, H);
+      for (const p of parts) {
+        p.t += 0.02; p.x += p.vx + Math.sin(p.t) * 0.08; p.y += p.vy;
+        const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy);
+        if (d < 120) { p.x += (dx / d) * 1.2; p.y += (dy / d) * 1.2; }
+        if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+        if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283);
+        ctx.fillStyle = `rgba(230,207,150,${p.a * (0.6 + Math.sin(p.t * 2) * 0.4)})`; ctx.fill();
+      }
+    })();
+  })();
+
+  /* =================== GIFT CONCIERGE =================== */
+  const answers = { who: "her", love: "cosy", budget: "75" };
+  const labels = { who: "my partner", love: "cosy nights in", budget: "£75" };
+  $$(".pick").forEach((pk) => {
+    const btn = $(".pick__btn", pk), key = pk.dataset.pick;
+    $$("li", pk)[0] && $$("li", pk).forEach((li) => { if (li.textContent === labels[key]) li.classList.add("is-sel"); });
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !pk.classList.contains("is-open");
+      $$(".pick").forEach((x) => { x.classList.remove("is-open"); $(".pick__btn", x).setAttribute("aria-expanded", false); });
+      pk.classList.toggle("is-open", open); btn.setAttribute("aria-expanded", open);
+    });
+    $$("li", pk).forEach((li) => li.addEventListener("click", (e) => {
+      e.stopPropagation();
+      answers[key] = li.dataset.v; labels[key] = li.textContent;
+      $("span", btn).textContent = li.textContent;
+      $$("li", pk).forEach((x) => x.classList.toggle("is-sel", x === li));
+      pk.classList.remove("is-open"); btn.setAttribute("aria-expanded", false);
+      if (hasGSAP) gsap.fromTo($("span", btn), { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" });
+    }));
+  });
+  document.addEventListener("click", () => $$(".pick.is-open").forEach((x) => x.classList.remove("is-open")));
+
+  let cMatches = [];
+  $("#concierge").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const max = +answers.budget, who = answers.who;
+    const loveCat = { cosy: ["home", "well"], style: ["style"], taste: ["food"], craft: ["home", "style"], well: ["well", "home"] }[answers.love];
+    const score = (p) => (p.for.includes(who) ? 4 : 0) + (loveCat.includes(p.cat) ? 3 : 0) + (p.price <= max ? 3 + (p.price / max) : -6) + p.saves / 1000;
+    cMatches = P.slice().sort((a, b) => score(b) - score(a)).slice(0, 4);
+    $("#cresTitle").innerHTML = `Four gifts for <em>${labels.who}</em>, who loves <em>${labels.love}</em>${max < 999 ? `, all under <em>${labels.budget}</em>` : ""}.`;
+    $("#cresGrid").innerHTML = cMatches.map((p, i) => card(p, i === 0 ? "Best match" : "")).join("");
+    syncHearts();
+    openModal($("#cres"));
+  });
+  $("#cresSave").addEventListener("click", () => { cMatches.forEach((p) => toggleList(p.id, true)); closeModal($("#cres")); toast(`<b>${cMatches.length} gifts saved</b> to your Gift List <button type="button" data-open-list-toast>View list</button>`, 3600); });
+  $("#cresEdit").addEventListener("click", () => { closeModal($("#cres")); setTimeout(() => focusConcierge(), 400); });
+  function focusConcierge() {
+    closeMenus(); closeAllModals(); if (drawer.classList.contains("is-open")) closeDrawer();
+    const go = () => {
+      const c = $("#concierge");
+      if (hasGSAP) gsap.fromTo(c, { boxShadow: "0 0 0 0 rgba(201,164,92,.7)" }, { boxShadow: "0 0 0 18px rgba(201,164,92,0)", duration: 1.2, repeat: 1 });
+      setTimeout(() => $(".pick__btn").click(), 250);
+    };
+    if (scrollY < 60) go(); else scrollToEl("#top", go);
+  }
+
+  /* =================== MANIFESTO + COUNTERS =================== */
+  const mt = $("#manifestoText");
+  (function splitWords(node) {
+    [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((t) => { if (!t) return; if (/^\s+$/.test(t)) frag.append(t); else { const s = document.createElement("span"); s.className = "w"; s.textContent = t; frag.append(s); } });
+        n.replaceWith(frag);
+      }
+    });
+  })(mt);
+  const words = $$(".w", mt);
+  if (hasGSAP && !reduced) {
+    ScrollTrigger.create({ trigger: mt, start: "top 80%", end: "bottom 45%", scrub: true, onUpdate: (s) => { const n = Math.round(s.progress * words.length); words.forEach((w, i) => w.classList.toggle("is-lit", i < n)); } });
+    gsap.from(".pill", { width: 0, duration: 1.2, ease: "expo.out", stagger: 0.15, scrollTrigger: { trigger: mt, start: "top 75%" } });
+  } else words.forEach((w) => w.classList.add("is-lit"));
+  $$("[data-count]").forEach((c) => {
+    if (!hasGSAP || reduced) { c.textContent = c.dataset.count; return; }
+    const o = { v: 0 };
+    ScrollTrigger.create({ trigger: c, start: "top 92%", once: true, onEnter: () => gsap.to(o, { v: +c.dataset.count, duration: 2, ease: "power2.out", onUpdate: () => (c.textContent = Math.round(o.v)) }) });
+  });
+
+  /* =================== GIFT GRID =================== */
+  function card(p, flag) {
     const m = MAKERS[p.maker];
-    const badges = [];
-    if (p.badge) badges.push(`<span class="badge ${p.badge[1] ? "badge--" + p.badge[1] : ""}">${p.badge[0]}</span>`);
-    return `<article class="pcard" data-id="${p.id}">
-      <div class="pcard__media">
+    return `<article class="card" data-id="${p.id}">
+      <div class="card__media">
         <img src="${U(p.img, 700)}" alt="${p.name} by ${m.name}" loading="lazy">
-        <div class="pcard__badges">${badges.join("")}</div>
+        ${flag ? `<span class="cres__match">${flag}</span>` : p.badge ? `<span class="card__badge ${p.badge[1] ? "b-" + p.badge[1] : ""}">${p.badge[0]}</span>` : ""}
         <button class="heart" type="button" data-heart="${p.id}" aria-pressed="false" aria-label="Save to Gift List">${heartSVG}</button>
-        <button class="pcard__quick" type="button" data-quick="${p.id}">Quick look</button>
+        <span class="card__made">◆ ${m.place.split(",")[0]}</span>
+        <div class="card__hover"><button type="button" data-quick="${p.id}">Quick look</button><button type="button" data-buy="${p.id}">View at maker</button></div>
       </div>
-      <div class="pcard__body">
-        <p class="pcard__maker">${m.name} <span>&middot; ${m.place.split(",")[0]}</span></p>
-        <h3 class="pcard__name"><button type="button" data-quick="${p.id}" style="text-align:left">${p.name}</button></h3>
-        <p class="pcard__proof">${heartSVG} Saved ${p.saves} times<span class="hide-m">&nbsp;this month</span></p>
-        <div class="pcard__row">
-          <span class="pcard__price">${gbp(p.price)}</span>
-          <button class="pcard__buy" type="button" data-buy="${p.id}">View at maker ${extSVG}</button>
-        </div>
+      <div class="card__body">
+        <p class="card__maker">${m.name}</p>
+        <h3 class="card__name"><button type="button" data-quick="${p.id}">${p.name}</button></h3>
+        <div class="card__row"><span class="card__price">${gbp(p.price)}</span><span class="card__proof">${heartSVG} ${p.saves} saves</span><button class="card__buy" type="button" data-buy="${p.id}">View at maker ${extSVG}</button></div>
       </div>
     </article>`;
-  };
-
-  const grid = $("#pgrid");
-  let filter = "all", sort = "pop", expanded = false;
-  function matches(p, f) {
+  }
+  const grid = $("#grid");
+  let filter = "all", sort = "pop", shown = 8;
+  function match(p, f) {
     if (f === "all") return true;
     if (f === "u50") return p.price < 50;
-    if (["home", "food", "style", "well"].includes(f) && p.cat === f) return true;
+    if (f === "u100") return p.price < 100;
+    if (f === "lux") return p.price >= 150;
+    if (f.startsWith("maker:")) return p.maker === f.slice(6);
+    if (["style", "well"].includes(f)) return p.cat === f;
+    if (["home", "food"].includes(f)) return p.cat === f || p.for.includes(f);
     return p.for.includes(f);
   }
-  function renderGrid(animate) {
-    let items = P.filter((p) => matches(p, filter));
+  function renderGrid(anim) {
+    let items = P.filter((p) => match(p, filter));
     if (sort === "pop") items.sort((a, b) => b.saves - a.saves);
     if (sort === "low") items.sort((a, b) => a.price - b.price);
     if (sort === "high") items.sort((a, b) => b.price - a.price);
     const total = items.length;
-    if (!expanded) items = items.slice(0, 8);
-    grid.innerHTML = items.map(card).join("");
+    items = items.slice(0, shown);
+    grid.innerHTML = items.map((p) => card(p)).join("");
     $("[data-shown]").textContent = items.length;
-    $("#loadMore").hidden = expanded || total <= 8;
+    $("#meterBar").style.width = (items.length / Math.max(total, 1)) * 100 + "%";
+    $("#loadMore").hidden = items.length >= total;
     syncHearts();
-    if (animate && window.gsap) gsap.from(".pcard", { y: 24, opacity: 0, duration: .6, stagger: .05, ease: "power3.out", clearProps: "all" });
+    if (anim && hasGSAP && !reduced) gsap.from(".grid .card", { y: 40, opacity: 0, duration: 0.8, stagger: 0.06, ease: "expo.out", clearProps: "all" });
+    if (hasGSAP) ScrollTrigger.refresh();
   }
+  const tabLine = $("#tabLine");
+  function moveLine() { const on = $(".tab.is-on"); if (!on) { tabLine.style.width = 0; return; } tabLine.style.width = on.offsetWidth + "px"; tabLine.style.transform = `translateX(${on.offsetLeft}px)`; }
   function setFilter(f, scroll) {
-    filter = f; expanded = false;
-    $$(".chip").forEach((c) => c.classList.toggle("is-on", c.dataset.filter === f));
-    renderGrid(true);
+    filter = f; shown = 8;
+    $$(".tab").forEach((t) => t.classList.toggle("is-on", t.dataset.filter === f));
+    moveLine(); renderGrid(true);
     if (scroll) scrollToEl("#gifts");
   }
-  $$(".chip").forEach((c) => c.addEventListener("click", () => setFilter(c.dataset.filter)));
+  $$(".tab").forEach((t) => t.addEventListener("click", () => setFilter(t.dataset.filter)));
   $("#sortSel").addEventListener("change", (e) => { sort = e.target.value; renderGrid(true); });
-  $("#loadMore").addEventListener("click", () => { expanded = true; renderGrid(true); });
-  renderGrid(false);
+  $("#loadMore").addEventListener("click", () => { shown += 8; renderGrid(true); });
+  addEventListener("resize", moveLine);
 
-  /* ---------------- SMOOTH SCROLL ---------------- */
-  let lenis = null;
-  if (window.Lenis && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    lenis = new Lenis({ duration: 1.1, smoothWheel: true });
-    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-    if (window.ScrollTrigger) lenis.on("scroll", ScrollTrigger.update);
-  }
-  function scrollToEl(sel) {
-    const el = typeof sel === "string" ? $(sel) : sel;
-    if (!el) return;
-    const off = -($("#header").offsetHeight - 2);
-    if (lenis) lenis.scrollTo(el, { offset: off });
-    else window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + off, behavior: "smooth" });
-  }
+  /* =================== GLOBAL CLICK DELEGATION =================== */
   document.addEventListener("click", (e) => {
-    const fl = e.target.closest("[data-filter-link]");
-    if (fl) { e.preventDefault(); closeMenus(); setFilter(fl.dataset.filterLink, true); return; }
-    const a = e.target.closest('a[href^="#"]');
-    if (a && a.getAttribute("href").length > 1) {
-      const t = $(a.getAttribute("href"));
-      if (t) { e.preventDefault(); closeMenus(); scrollToEl(t); }
-    }
+    const t = e.target;
+    const fl = t.closest("[data-filter-link]");
+    if (fl) { e.preventDefault(); closeMenus(); closeAllModals(); if (drawer.classList.contains("is-open")) closeDrawer(); setFilter(fl.dataset.filterLink, true); return; }
+    if (t.closest("[data-open-concierge]")) { e.preventDefault(); focusConcierge(); return; }
+    if (t.closest("[data-open-list]") || t.closest("[data-open-list-toast]")) { openDrawer(); return; }
+    const h = t.closest("[data-heart]");
+    if (h) { const on = toggleList(h.dataset.heart); h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop"); toast(on ? `<b>Saved</b> to your Gift List <button type="button" data-open-list-toast>View list</button>` : "Removed from your Gift List"); return; }
+    const b = t.closest("[data-buy]"); if (b) { clickOut(b.dataset.buy); return; }
+    const q = t.closest("[data-quick]"); if (q) { if (!$("#cres").hidden) closeModal($("#cres")); closeSearch(); openQuick(q.dataset.quick); return; }
+    const a = t.closest('a[href^="#"]');
+    if (a && a.getAttribute("href").length > 1) { const el = $(a.getAttribute("href")); if (el) { e.preventDefault(); closeMenus(); scrollToEl(el); } }
   });
 
-  /* ---------------- ANNOUNCEMENT ---------------- */
-  const msgs = $$(".announce__msg");
-  let mi = 0;
-  setInterval(() => { msgs[mi].classList.remove("is-on"); mi = (mi + 1) % msgs.length; msgs[mi].classList.add("is-on"); }, 4500);
-  $(".announce__close").addEventListener("click", () => { $("#announce").remove(); });
-
-  /* ---------------- HEADER ---------------- */
-  const header = $("#header");
-  const hero = $(".hero");
-  const onScroll = () => {
-    const y = scrollY;
-    const heroEnd = hero.offsetTop + hero.offsetHeight - header.offsetHeight;
-    header.classList.toggle("is-solid", y > 40 || $("#mnav").hidden === false);
-    $("#mbar").classList.toggle("is-on", y > heroEnd * .6);
-  };
-  addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  const mega = $(".has-mega");
-  const megaBtn = $(".nav__link", mega);
-  let megaT;
-  const openMega = (o) => { mega.classList.toggle("is-open", o); megaBtn.setAttribute("aria-expanded", o); if (o) header.classList.add("is-solid"); else onScroll(); };
-  mega.addEventListener("mouseenter", () => { clearTimeout(megaT); openMega(true); });
-  mega.addEventListener("mouseleave", () => { megaT = setTimeout(() => openMega(false), 160); });
-  megaBtn.addEventListener("click", () => openMega(!mega.classList.contains("is-open")));
-
-  const burger = $("#burger"), mnav = $("#mnav");
-  burger.addEventListener("click", () => {
-    const o = mnav.hidden;
-    mnav.hidden = !o;
-    burger.setAttribute("aria-expanded", o);
-    document.body.style.overflow = o ? "hidden" : "";
-    if (lenis) o ? lenis.stop() : lenis.start();
-    onScroll();
-  });
-  function closeMenus() {
-    openMega(false);
-    if (!mnav.hidden) { mnav.hidden = true; burger.setAttribute("aria-expanded", false); document.body.style.overflow = ""; if (lenis) lenis.start(); onScroll(); }
+  /* =================== GIFT LIST =================== */
+  const KEY = "ba2_giftlist";
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  list = list.filter((x) => byId[x.id]);
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+  const inList = (id) => list.some((x) => x.id === id);
+  function toggleList(id, force) {
+    const has = inList(id), want = force === undefined ? !has : force;
+    if (want && !has) list.push({ id, for: "" });
+    if (!want && has) list = list.filter((x) => x.id !== id);
+    save(); syncHearts(); renderList();
+    if (want && !has) $$(".bagcount, .mbar__b b").forEach((b) => { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); });
+    return want;
   }
-
-  /* ---------------- DRAWER ---------------- */
+  function syncHearts() {
+    $$("[data-heart]").forEach((h) => { const on = inList(h.dataset.heart); h.classList.toggle("is-on", on); h.setAttribute("aria-pressed", on); h.setAttribute("aria-label", on ? "Remove from Gift List" : "Save to Gift List"); });
+    $$("[data-list-count]").forEach((c) => (c.textContent = list.length));
+    const qs = $("#qvSave"); if (qs.dataset.id) qs.innerHTML = inList(qs.dataset.id) ? "♥ Saved to your Gift List" : "♡ Save to Gift List";
+  }
   const drawer = $("#drawer"), scrim = $("#scrim");
-  let lastFocus = null;
-  function lockScroll(on) { document.body.style.overflow = on ? "hidden" : ""; if (lenis) on ? lenis.stop() : lenis.start(); }
+  let lastFocus;
   function openDrawer() {
     closeMenus(); closeAllModals();
+    if (drawer.classList.contains("is-open")) return;
     lastFocus = document.activeElement;
-    scrim.hidden = false;
-    requestAnimationFrame(() => scrim.classList.add("is-on"));
-    drawer.classList.add("is-open");
-    drawer.setAttribute("aria-hidden", "false");
+    scrim.hidden = false; requestAnimationFrame(() => scrim.classList.add("is-on"));
+    drawer.classList.add("is-open"); drawer.setAttribute("aria-hidden", "false");
     document.body.classList.add("drawer-open");
-    lockScroll(true);
-    setTimeout(() => $(".drawer__close").focus(), 300);
+    lock(true);
+    if (hasGSAP && !reduced) gsap.from("#drawer .ditem, #drawer .drawer__empty", { x: 40, opacity: 0, duration: 0.8, stagger: 0.07, delay: 0.25, ease: "expo.out", clearProps: "all" });
+    setTimeout(() => $(".xbtn", drawer).focus(), 350);
   }
   function closeDrawer() {
-    drawer.classList.remove("is-open");
-    drawer.setAttribute("aria-hidden", "true");
+    if (!drawer.classList.contains("is-open")) return;
+    drawer.classList.remove("is-open"); drawer.setAttribute("aria-hidden", "true");
     document.body.classList.remove("drawer-open");
-    scrim.classList.remove("is-on");
-    setTimeout(() => (scrim.hidden = true), 400);
-    lockScroll(false);
-    if (lastFocus) lastFocus.focus();
+    scrim.classList.remove("is-on"); setTimeout(() => (scrim.hidden = true), 500);
+    lock(false);
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
-  $$("[data-open-list]").forEach((b) => b.addEventListener("click", openDrawer));
   $("[data-close]", drawer).addEventListener("click", closeDrawer);
   scrim.addEventListener("click", closeDrawer);
-
   function renderList() {
     const items = list.map((x) => ({ ...byId[x.id], for_: x.for }));
     drawer.classList.toggle("is-empty", !items.length);
     $("#listEmpty").hidden = !!items.length;
     $("#listItems").innerHTML = items.map((p) => {
       const m = MAKERS[p.maker];
-      return `<li class="ditem">
-        <img src="${U(p.img, 200)}" alt="">
+      return `<li class="ditem"><img src="${U(p.img, 240)}" alt="">
         <div>
-          <div class="ditem__top"><div><small>${m.name}</small><h4>${p.name}</h4></div><button class="ditem__rm" type="button" data-rm="${p.id}">Remove</button></div>
-          <div class="ditem__row">
-            <select class="ditem__for" data-for="${p.id}" aria-label="Who is this gift for?">
-              ${["", "Partner", "Mum", "Dad", "Friend", "Sibling", "Colleague", "Me!"].map((o) => `<option value="${o}" ${o === p.for_ ? "selected" : ""}>${o || "Gift for…"}</option>`).join("")}
-            </select>
-            <span class="ditem__price">${gbp(p.price)}</span>
-          </div>
-          <div class="ditem__row"><small style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted)">${p.wrap ? "🎁 Gift wrap available" : "Ships from " + m.place.split(",")[0]}</small><button class="ditem__buy" type="button" data-buy="${p.id}">Buy from maker &rarr;</button></div>
-        </div>
-      </li>`;
+          <div class="ditem__top"><div><small>${m.name}</small><h4>${p.name}</h4></div><button class="ditem__rm" type="button" data-rm="${p.id}" aria-label="Remove ${p.name}">×</button></div>
+          <div class="ditem__mid"><select class="ditem__for" data-for="${p.id}" aria-label="Who is this gift for?">${["", "Partner", "Mum", "Dad", "Sister", "Brother", "Friend", "Colleague", "Me"].map((o) => `<option value="${o}" ${o === p.for_ ? "selected" : ""}>${o ? "For " + o : "Who’s it for?"}</option>`).join("")}</select><span class="ditem__price">${gbp(p.price)}</span></div>
+          <div class="ditem__bot"><span class="ditem__note">${p.wrap ? "✦ Gift wrap available" : "◆ " + m.place.split(",")[0]}</span><button class="ditem__buy" type="button" data-buy="${p.id}">Buy from maker →</button></div>
+        </div></li>`;
     }).join("");
-
-    const total = items.reduce((s, p) => s + p.price, 0);
-    $("#listTotal").textContent = gbp(total);
-
-    // Progress incentive: 3 gifts unlocks printable gift tags (email capture)
-    const n = items.length, goal = 3;
-    $("#progBar").style.width = Math.min(100, (n / goal) * 100) + "%";
-    $("#progTxt").innerHTML = n >= goal
-      ? "<b>Unlocked!</b> Email yourself this list below to get our free printable gift-tag set."
-      : `Save <b>${goal - n} more gift${goal - n > 1 ? "s" : ""}</b> to unlock our free printable gift-tag set`;
-
-    // Upsells: pairings of saved items not already saved; fallback to popular
+    $("#listTotal").textContent = gbp(items.reduce((s, p) => s + p.price, 0));
+    const n = items.length;
+    $("#goalBar").style.width = Math.min(100, (n / 5) * 100) + "%";
+    $$(".goal__track i").forEach((i, k) => i.classList.toggle("hit", n >= (k ? 5 : 3)));
+    $("#goalTxt").innerHTML = n >= 5 ? "<b>Both rewards unlocked!</b> Email your list below to receive them." : n >= 3 ? `<b>Gift tags unlocked!</b> Save ${5 - n} more for our hand-wrapping guide.` : `Save <b>${3 - n} more gift${3 - n > 1 ? "s" : ""}</b> to unlock free printable gift tags`;
     let ups = [];
     items.forEach((p) => p.pairs.forEach((id) => { if (!inList(id) && !ups.includes(id)) ups.push(id); }));
-    if (ups.length < 4) P.slice().sort((a, b) => b.saves - a.saves).forEach((p) => { if (!inList(p.id) && !ups.includes(p.id)) ups.push(p.id); });
-    ups = ups.slice(0, 6);
-    $(".drawer__upsell h3").textContent = items.length ? "Pairs beautifully with" : "Most-loved right now";
-    $("#upsellRail").innerHTML = ups.map((id) => {
-      const p = byId[id];
-      return `<div class="ups"><img src="${U(p.img, 300)}" alt="${p.name}" loading="lazy"><b>${p.name}</b><small>${MAKERS[p.maker].name} &middot; ${gbp(p.price)}</small><button type="button" data-add="${p.id}">+ Add</button></div>`;
-    }).join("");
+    P.slice().sort((a, b) => b.saves - a.saves).forEach((p) => { if (ups.length < 6 && !inList(p.id) && !ups.includes(p.id)) ups.push(p.id); });
+    $("#upsTitle").textContent = n ? "Pairs beautifully with" : "Most-loved right now";
+    $("#upsRail").innerHTML = ups.slice(0, 6).map((id) => { const p = byId[id]; return `<div class="up"><div class="up__img"><img src="${U(p.img, 320)}" alt="${p.name}" loading="lazy"><button type="button" data-add="${p.id}" aria-label="Add ${p.name}">+</button></div><b>${p.name}</b><small>${MAKERS[p.maker].name} · ${gbp(p.price)}</small></div>`; }).join("");
   }
   drawer.addEventListener("click", (e) => {
     const rm = e.target.closest("[data-rm]"); if (rm) toggleList(rm.dataset.rm, false);
-    const add = e.target.closest("[data-add]"); if (add) { toggleList(add.dataset.add, true); toast(`<b>Added</b> to your Gift List`); }
+    const add = e.target.closest("[data-add]"); if (add) { toggleList(add.dataset.add, true); toast("<b>Added</b> to your Gift List"); }
   });
-  drawer.addEventListener("change", (e) => {
-    const s = e.target.closest("[data-for]");
-    if (s) { const it = list.find((x) => x.id === s.dataset.for); if (it) { it.for = s.value; save(); } }
-  });
+  drawer.addEventListener("change", (e) => { const s = e.target.closest("[data-for]"); if (s) { const it = list.find((x) => x.id === s.dataset.for); if (it) { it.for = s.value; save(); } } });
   $("#shareList").addEventListener("click", async () => {
-    const text = "My British Artisans gift list:\n" + list.map((x) => `• ${byId[x.id].name} (${MAKERS[byId[x.id].maker].name}) ${gbp(byId[x.id].price)}`).join("\n");
-    try {
-      if (navigator.share) await navigator.share({ title: "My Gift List", text });
-      else { await navigator.clipboard.writeText(text); toast("<b>Copied!</b> Paste your Gift List anywhere to share it"); }
-    } catch (e) { /* cancelled */ }
+    const text = "My British Artisans Gift List:\n" + list.map((x) => { const p = byId[x.id]; return `• ${p.name} (${MAKERS[p.maker].name}) ${gbp(p.price)}${x.for ? " for " + x.for : ""}`; }).join("\n");
+    try { if (navigator.share) await navigator.share({ title: "My Gift List", text }); else { await navigator.clipboard.writeText(text); toast("<b>Copied.</b> Paste your Gift List anywhere to share it"); } } catch (e) {}
   });
-  $("#buyAll").addEventListener("click", () => {
-    const makers = [...new Set(list.map((x) => MAKERS[byId[x.id].maker].name))];
-    toast(`<span class="spin"></span>Opening <b>${makers.length} maker shop${makers.length > 1 ? "s" : ""}</b> in new tabs&hellip;`, 3200);
-  });
-
-  /* ---------------- HEART / BUY / QUICK (delegated) ---------------- */
-  document.addEventListener("click", (e) => {
-    const h = e.target.closest("[data-heart]");
-    if (h) {
-      const on = toggleList(h.dataset.heart);
-      h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop");
-      toast(on ? `<b>Saved</b> to your Gift List &middot; <button type="button" data-open-list-toast>View list</button>` : "Removed from your Gift List");
-      return;
-    }
-    const b = e.target.closest("[data-buy]");
-    if (b) { clickOut(b.dataset.buy); return; }
-    const q = e.target.closest("[data-quick]");
-    if (q) { openQuick(q.dataset.quick); return; }
-    if (e.target.closest("[data-open-list-toast]")) { openDrawer(); return; }
-    if (e.target.closest("[data-open-finder]")) { e.preventDefault(); closeAllModals(); if (drawer.classList.contains("is-open")) closeDrawer(); closeMenus(); scrollToEl("#finder"); }
-  });
-
+  $("#buyAll").addEventListener("click", () => { const n = new Set(list.map((x) => byId[x.id].maker)).size; toast(`<span class="spin"></span>Opening <b>${n} maker shop${n > 1 ? "s" : ""}</b> in new tabs…`, 3200); });
   function clickOut(id) {
     const p = byId[id], m = MAKERS[p.maker];
     if (!inList(id)) toggleList(id, true);
-    toast(`<span class="spin"></span>Taking you to <b>${m.name}</b>&hellip; saved to your Gift List so you can find it again`, 3400);
-    // Live site: window.open(p.url, "_blank", "noopener") — product metafield custom.external_url (affiliate-ready)
+    toast(`<span class="spin"></span>Taking you to <b>${m.name}</b>… saved to your Gift List so you can find it again`, 3400);
+    // Live build: window.open(product.metafields.custom.external_url, "_blank", "noopener") — affiliate-ready
   }
 
-  /* ---------------- TOAST ---------------- */
-  const toastEl = $("#toast");
-  let toastT;
-  function toast(html, ms = 2600) {
-    toastEl.innerHTML = html;
-    toastEl.classList.add("is-on");
-    clearTimeout(toastT);
-    toastT = setTimeout(() => toastEl.classList.remove("is-on"), ms);
-  }
+  /* =================== TOAST =================== */
+  const toastEl = $("#toast"); let toastT;
+  function toast(html, ms = 2600) { toastEl.innerHTML = html; toastEl.classList.add("is-on"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("is-on"), ms); }
 
-  /* ---------------- MODALS ---------------- */
-  function openModal(m) {
-    lastFocus = document.activeElement;
-    m.hidden = false;
-    requestAnimationFrame(() => m.classList.add("is-on"));
-    lockScroll(true);
-    setTimeout(() => { const c = $(".modal__close", m); if (c) c.focus(); }, 200);
-  }
-  function closeModal(m) {
-    if (m.hidden) return;
-    m.classList.remove("is-on");
-    setTimeout(() => (m.hidden = true), 350);
-    lockScroll(false);
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-  function closeAllModals() { $$(".modal").forEach((m) => { if (!m.hidden) closeModal(m); }); closeSearch(); }
-  $$(".modal").forEach((m) => {
-    m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) closeModal(m); });
-  });
-  addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    $$(".modal").forEach((m) => !m.hidden && closeModal(m));
-    if (drawer.classList.contains("is-open")) closeDrawer();
-    closeSearch(); closeMenus();
-  });
-
+  /* =================== MODALS =================== */
+  function openModal(m) { if (!m.hidden) return; lastFocus = document.activeElement; m.hidden = false; requestAnimationFrame(() => m.classList.add("is-on")); lock(true); setTimeout(() => $(".modal__x", m)?.focus(), 250); }
+  function closeModal(m) { if (m.hidden) return; m.classList.remove("is-on"); setTimeout(() => (m.hidden = true), 420); lock(false); lastFocus?.focus?.({ preventScroll: true }); }
+  function closeAllModals() { $$(".modal").forEach((m) => !m.hidden && closeModal(m)); closeSearch(); }
+  $$(".modal").forEach((m) => m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) closeModal(m); }));
+  addEventListener("keydown", (e) => { if (e.key !== "Escape") return; $$(".modal").forEach((m) => !m.hidden && closeModal(m)); closeDrawer(); closeSearch(); closeMenus(); $$(".pick.is-open").forEach((x) => x.classList.remove("is-open")); });
   function openQuick(id) {
     const p = byId[id], m = MAKERS[p.maker];
-    $("#qvImg").src = U(p.img, 1000);
-    $("#qvImg").alt = p.name;
-    $("#qvMaker").textContent = `${m.name} · ${m.place}`;
+    $("#qvImg").src = U(p.img, 1100); $("#qvImg").alt = p.name;
+    $("#qvMade").textContent = "◆ Made in " + m.place;
+    $("#qvMaker").textContent = m.name;
     $("#qvTitle").textContent = p.name;
     $("#qvPrice").textContent = gbp(p.price);
     $("#qvDesc").textContent = p.desc;
     $("#qvWhy").textContent = p.why;
-    $("#qvMeta").innerHTML = [`Made in ${m.place}`, `${m.name}, est. ${m.est}`, p.wrap ? "Gift wrapping offered by the maker" : "Ships direct from the maker", `Saved ${p.saves} times this month`].map((t) => `<li>${t}</li>`).join("");
-    $("#qvBuy").innerHTML = `View at ${m.name} ${extSVG.replace("<svg", '<svg style="width:16px;height:16px"')}`;
-    $("#qvBuy").dataset.buy = id;
+    $("#qvMeta").innerHTML = [`${m.name}, est. ${m.est}`, m.nation, p.wrap ? "Maker offers gift-wrap" : "Ships direct from maker", `${p.saves} saves this month`].map((t) => `<li>${t}</li>`).join("");
+    $("#qvBuy").innerHTML = `View at ${m.name} ${extSVG}`; $("#qvBuy").dataset.buy = id;
     $("#qvSave").dataset.id = id;
+    $("#qvPairs").innerHTML = p.pairs.map((pid) => { const q = byId[pid]; return `<button class="qpair" type="button" data-quick="${pid}"><img src="${U(q.img, 120)}" alt=""><span><b>${q.name}</b><span>${gbp(q.price)}</span></span></button>`; }).join("");
     syncHearts();
-    openModal($("#qv"));
+    const m2 = $("#qv"); if (!m2.hidden) { $(".modal__box", m2).scrollTop = 0; return; }
+    openModal(m2);
   }
   $("#qvSave").addEventListener("click", (e) => { const on = toggleList(e.currentTarget.dataset.id); toast(on ? "<b>Saved</b> to your Gift List" : "Removed from your Gift List"); });
 
-  /* ---------------- SEARCH ---------------- */
-  const search = $("#search"), sInput = $("#searchInput");
-  function openSearch() { closeMenus(); search.hidden = false; lockScroll(true); renderSearch(""); setTimeout(() => sInput.focus(), 50); }
-  function closeSearch() { if (search.hidden) return; search.hidden = true; lockScroll(false); }
+  /* =================== SEARCH =================== */
+  const search = $("#search"), sInput = $("#sInput");
+  function openSearch() { closeMenus(); search.hidden = false; lock(true); renderSearch(""); setTimeout(() => sInput.focus(), 60); }
+  function closeSearch() { if (search.hidden) return; search.hidden = true; lock(false); }
   $("#searchBtn").addEventListener("click", openSearch);
   search.addEventListener("click", (e) => { if (e.target === search || e.target.closest("[data-close]")) closeSearch(); });
   function renderSearch(q) {
     q = q.trim().toLowerCase();
     let res;
     if (!q) res = P.slice().sort((a, b) => b.saves - a.saves).slice(0, 4);
-    else if (q.includes("under") || q.includes("£50")) res = P.filter((p) => p.price < 50);
-    else res = P.filter((p) => (p.name + " " + MAKERS[p.maker].name + " " + MAKERS[p.maker].place + " " + p.cat + " " + p.desc).toLowerCase().includes(q.replace(/s$/, "")));
-    $("#searchRes").innerHTML = (q ? "" : '<p class="search__empty" style="grid-column:1/-1;margin:0 0 -4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800">Trending gifts</p>') +
-      (res.length ? res.slice(0, 8).map((p) => `<button class="sres" type="button" data-quick="${p.id}"><img src="${U(p.img, 300)}" alt="" loading="lazy"><b>${p.name}</b><small>${MAKERS[p.maker].name} &middot; ${gbp(p.price)}</small></button>`).join("")
-        : `<p class="search__empty">No matches for “${q}” yet. Try the <button class="link-btn" type="button" data-open-finder>Gift Finder</button>.</p>`);
+    else if (/under|£50/.test(q)) res = P.filter((p) => p.price < 50);
+    else { const k = q.replace(/s$/, ""); res = P.filter((p) => { const m = MAKERS[p.maker]; return (p.name + " " + m.name + " " + m.place + " " + m.nation + " " + p.cat + " " + p.desc).toLowerCase().includes(k); }); }
+    $("#sRes").innerHTML = (q ? "" : '<p class="search__lbl">Trending gifts</p>') + (res.length ? res.slice(0, 8).map((p) => `<button class="sres" type="button" data-quick="${p.id}"><img src="${U(p.img, 320)}" alt="" loading="lazy"><b>${p.name}</b><small>${MAKERS[p.maker].name} · ${gbp(p.price)}</small></button>`).join("") : `<p class="search__empty">No matches for “${q.replace(/[<>&]/g, "")}” yet. Try the <button class="ulink" type="button" data-open-concierge>Gift Concierge</button>.</p>`);
   }
   sInput.addEventListener("input", () => renderSearch(sInput.value));
   $$(".search__tags button").forEach((b) => b.addEventListener("click", () => { sInput.value = b.textContent; renderSearch(b.textContent); }));
-  $("#searchRes").addEventListener("click", (e) => { if (e.target.closest("[data-quick]")) closeSearch(); });
 
-  /* ---------------- GIFT FINDER QUIZ ---------------- */
-  const quiz = $("#quiz"), steps = $$(".quiz__step", quiz), back = $("#quizBack");
-  let qStep = 1; const ans = {};
-  function goStep(n) {
-    qStep = n;
-    steps.forEach((s) => s.classList.toggle("is-on", +s.dataset.step === n));
-    $("#quizBar").style.width = Math.min(100, n * 33.4) + "%";
-    back.hidden = n === 1 || n === 4;
+  /* =================== GUIDES (horizontal pin) =================== */
+  if (hasGSAP && !reduced) {
+    ScrollTrigger.matchMedia({
+      "(min-width:1025px)": () => {
+        const track = $("#guidesTrack"), vp = $(".guides__viewport");
+        const dist = () => Math.max(0, track.scrollWidth - vp.clientWidth);
+        const tw = gsap.to(track, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: "#guidesPin", start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true, anticipatePin: 1 } });
+        $$(".guide img", track).forEach((img) => gsap.fromTo(img, { xPercent: -6, scale: 1.12 }, { xPercent: 6, ease: "none", scrollTrigger: { trigger: img.parentNode, containerAnimation: tw, start: "left right", end: "right left", scrub: true } }));
+        return () => {};
+      }
+    });
   }
-  $$(".quiz__opts button", quiz).forEach((b) => b.addEventListener("click", () => {
-    const st = +b.closest("[data-step]").dataset.step;
-    $$("button", b.parentNode).forEach((x) => x.classList.remove("is-picked"));
-    b.classList.add("is-picked");
-    ans[st] = b.dataset.v;
-    setTimeout(() => { if (st < 3) goStep(st + 1); else showResults(); }, 260);
-  }));
-  back.addEventListener("click", () => goStep(Math.max(1, qStep - 1)));
-  $("#quizRestart").addEventListener("click", () => { $$(".is-picked", quiz).forEach((x) => x.classList.remove("is-picked")); goStep(1); });
-  let qMatches = [];
-  function showResults() {
-    const who = ans[1], max = +ans[2], love = ans[3];
-    const loveCat = { cosy: ["home", "well"], style: ["style"], taste: ["food"], make: ["home"] }[love] || [];
-    const min = { 30: 0, 75: 25, 150: 60, 999: 140 }[max] || 0;
-    const score = (p) => (p.for.includes(who) ? 3 : 0) + (loveCat.includes(p.cat) ? 2 : 0) + (p.price <= max && p.price >= min ? 3 : p.price <= max ? 1 : -2) + p.saves / 1000;
-    qMatches = P.slice().sort((a, b) => score(b) - score(a)).slice(0, 3);
-    $("#quizRes").innerHTML = qMatches.map((p) => `<div class="qres">
-      <div class="qres__img"><img src="${U(p.img, 400)}" alt="${p.name}" loading="lazy"><button class="heart" type="button" data-heart="${p.id}" aria-label="Save to Gift List">${heartSVG}</button></div>
-      <b>${p.name}</b><small>${MAKERS[p.maker].name} &middot; ${gbp(p.price)}</small>
-      <button class="link-btn" type="button" data-quick="${p.id}">Quick look</button></div>`).join("");
-    syncHearts();
-    goStep(4);
+
+  /* =================== MAP OF MAKERS =================== */
+  (function map() {
+    const svg = $("#ukmap"), D = window.BA_MAP; if (!D) return;
+    const k = Math.cos((55.5 * Math.PI) / 180), S = 1000 / (60.95 - 49.8);
+    const proj = ([lon, lat]) => [((lon + 10.6) * k) * S, (60.95 - lat) * S];
+    const dots = (str, cls) => str.split(" ").map((p) => { const [x, y] = p.split(","); return `<circle class="d ${cls}" cx="${x}" cy="${y}" r="2.6" style="--dl:${Math.round(y * 1.3 + (x % 7) * 20)}ms"/>`; }).join("");
+    let html = `<g>${dots(D.ie, "ie")}${dots(D.uk, "uk")}</g><g id="pins">`;
+    Object.entries(MAKERS).forEach(([key, m]) => {
+      const [x, y] = proj(m.ll);
+      const left = x > 420;
+      html += `<g class="pin" data-key="${key}" data-nation="${m.nation}" transform="translate(${x.toFixed(0)},${y.toFixed(0)})" tabindex="0" role="button" aria-label="${m.name}, ${m.place}"><circle class="p" r="7"/><circle class="c" r="7"/><text x="${left ? -16 : 16}" y="5" text-anchor="${left ? "end" : "start"}">${m.name}</text></g>`;
+    });
+    svg.innerHTML = html + "</g>";
+    const pins = $$(".pin", svg), dotsEls = $$(".d.uk", svg);
+    let cur = null, auto = true, autoT;
+    function show(key) {
+      cur = key; const m = MAKERS[key];
+      pins.forEach((p) => p.classList.toggle("is-on", p.dataset.key === key));
+      const [px, py] = proj(m.ll);
+      dotsEls.forEach((d) => d.classList.toggle("lit", Math.hypot(d.cx.baseVal.value - px, d.cy.baseVal.value - py) < 42));
+      const count = P.filter((p) => p.maker === key).length;
+      const c = $("#mcard");
+      c.classList.remove("swap"); void c.offsetWidth; c.classList.add("swap");
+      c.innerHTML = `<div class="mcard__img"><img src="${U(m.img, 400)}" alt="Work by ${m.name}"></div>
+        <div><small>${m.nation} · Est. ${m.est}</small><h3>${m.name}</h3><p class="mcard__loc">◆ ${m.place}</p><p class="mcard__blurb">${m.blurb}</p>
+        <div class="mcard__btns"><a class="btn btn--brass" href="#gifts" data-filter-link="maker:${key}">See ${count} gift${count > 1 ? "s" : ""}</a><button class="ulink" type="button" data-next-maker>Next maker →</button></div></div>`;
+    }
+    const visible = () => pins.filter((p) => !p.classList.contains("is-off")).map((p) => p.dataset.key);
+    const next = () => { const v = visible(); show(v[(v.indexOf(cur) + 1) % v.length]); };
+    pins.forEach((p) => {
+      p.addEventListener("click", () => { auto = false; show(p.dataset.key); });
+      p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); auto = false; show(p.dataset.key); } });
+    });
+    $("#mcard").addEventListener("click", (e) => { if (e.target.closest("[data-next-maker]")) { auto = false; next(); } });
+    $$("#nations button").forEach((b) => b.addEventListener("click", () => {
+      auto = false;
+      $$("#nations button").forEach((x) => x.classList.toggle("is-on", x === b));
+      const n = b.dataset.nation;
+      pins.forEach((p) => p.classList.toggle("is-off", n !== "all" && p.dataset.nation !== n));
+      const v = visible(); show(v[0]);
+    }));
+    show("thornbury");
+    new IntersectionObserver(([en]) => { clearInterval(autoT); if (en.isIntersecting) autoT = setInterval(() => auto && next(), 3800); }, { threshold: 0.3 }).observe($("#map"));
+    new IntersectionObserver(([en], o) => { if (en.isIntersecting) { svg.classList.add("is-in"); o.disconnect(); } }, { threshold: 0.15 }).observe(svg);
+  })();
+
+  /* =================== STORY (pinned steps) =================== */
+  const sImgs = $$(".story__img"), sSteps = $$(".story__step");
+  function setStory(i) {
+    sImgs.forEach((im, k) => im.classList.toggle("is-on", k <= i));
+    sSteps.forEach((s, k) => s.classList.toggle("is-on", k === i));
+    $("#storyNum").textContent = "0" + (i + 1);
+    $("#storyBar").style.width = ((i + 1) / 4) * 100 + "%";
   }
-  $("#quizSaveAll").addEventListener("click", () => {
-    qMatches.forEach((p) => toggleList(p.id, true));
-    toast(`<b>3 gifts saved</b> to your Gift List &middot; <button type="button" data-open-list-toast>View list</button>`, 3600);
-  });
+  if (hasGSAP && !reduced) {
+    ScrollTrigger.matchMedia({
+      "(min-width:1025px)": () => {
+        let last = -1;
+        ScrollTrigger.create({ trigger: "#storyPin", start: "top top", end: "+=220%", pin: true, scrub: true, anticipatePin: 1, onUpdate: (s) => { const i = Math.min(3, Math.floor(s.progress * 4)); if (i !== last) { last = i; setStory(i); } } });
+      },
+      "(max-width:1024px)": () => {
+        sSteps.forEach((s, i) => ScrollTrigger.create({ trigger: s, start: "top 70%", end: "bottom 30%", onToggle: (st) => st.isActive && sImgs.forEach((im, k) => im.classList.toggle("is-on", k <= i)) }));
+      }
+    });
+  }
 
-  /* ---------------- MAKERS RAIL ---------------- */
-  const rail = $("#makersRail");
-  rail.innerHTML = Object.entries(MAKERS).map(([k, m]) => `<a class="maker" href="#gifts" data-maker="${k}">
-    <div class="maker__img"><img src="${U(m.img, 700)}" alt="Work by ${m.name}" loading="lazy"><span class="maker__est">EST. ${m.est}</span></div>
-    <div class="maker__body"><span class="maker__mono">${m.mono}</span><h3>${m.name}</h3><p class="maker__loc"><span class="pin"></span>${m.place}</p><p>${m.blurb}</p>
-    <div class="maker__foot"><span><b>${m.count}</b> gifts featured</span><span>Meet the maker &rarr;</span></div></div></a>`).join("");
-  const step = () => (rail.querySelector(".maker")?.offsetWidth || 340) + 22;
-  $("#mkNext").addEventListener("click", () => rail.scrollBy({ left: step(), behavior: "smooth" }));
-  $("#mkPrev").addEventListener("click", () => rail.scrollBy({ left: -step(), behavior: "smooth" }));
-  const prog = $("#mkProg");
-  const railProg = () => {
-    const max = rail.scrollWidth - rail.clientWidth;
-    const vis = rail.clientWidth / rail.scrollWidth;
-    prog.style.width = vis * 100 + "%";
-    prog.style.transform = `translateX(${max ? (rail.scrollLeft / max) * ((1 - vis) / vis) * 100 : 0}%)`;
-  };
-  rail.addEventListener("scroll", railProg, { passive: true });
-  addEventListener("resize", railProg);
-  railProg();
-  // drag to scroll on desktop
-  let drag = null;
-  rail.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") return; drag = { x: e.clientX, s: rail.scrollLeft, moved: false }; });
-  addEventListener("pointermove", (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) drag.moved = true; rail.scrollLeft = drag.s - dx; });
-  addEventListener("pointerup", () => { setTimeout(() => (drag = null), 0); });
-  rail.addEventListener("click", (e) => { if (drag && drag.moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+  /* =================== CATEGORY HOVER IMAGE =================== */
+  const cf = $("#cfloat"), cfi = $("#cfloatImg");
+  if (mq("(hover:hover)")) {
+    let fx = 0, fy = 0, tx = 0, ty = 0, on = false;
+    $$("#clist a").forEach((a) => {
+      a.addEventListener("mouseenter", () => { cfi.src = a.dataset.img; cf.classList.add("is-on"); on = true; cursor.classList.add("is-big"); cLabel.textContent = "Shop"; });
+      a.addEventListener("mouseleave", () => { cf.classList.remove("is-on"); on = false; });
+      a.addEventListener("mousemove", (e) => { tx = e.clientX; ty = e.clientY; });
+    });
+    (function loop() { fx += (tx - fx) * 0.12; fy += (ty - fy) * 0.12; if (on) cf.style.left = fx + "px", cf.style.top = fy + "px"; requestAnimationFrame(loop); })();
+  }
 
-  /* ---------------- SPOTLIGHT PRODUCTS ---------------- */
-  $("#spotProducts").innerHTML = ["p1", "p13", "p6"].map((id) => { const p = byId[id]; return `<button class="sp" type="button" data-quick="${id}"><img src="${U(p.img, 400)}" alt="${p.name}" loading="lazy"><b>${p.name}</b><span>${gbp(p.price)}</span></button>`; }).join("");
+  /* =================== MAKER OF MONTH =================== */
+  $("#motmShop").innerHTML = ["p1", "p13", "p6"].map((id) => { const p = byId[id]; return `<button class="mini" type="button" data-quick="${id}"><span class="mini__img"><img src="${U(p.img, 420)}" alt="${p.name}" loading="lazy"></span><b>${p.name}</b><span>${gbp(p.price)}</span></button>`; }).join("");
 
-  /* ---------------- FORMS ---------------- */
+  /* =================== REVIEWS =================== */
+  const revs = $$(".rev"), dotsWrap = $("#revDots");
+  let ri = 0, rT;
+  dotsWrap.innerHTML = revs.map((_, i) => `<button type="button" aria-label="Review ${i + 1}" class="${i ? "" : "is-on"}"></button>`).join("");
+  const rDots = $$("button", dotsWrap);
+  const goRev = (i) => { ri = (i + revs.length) % revs.length; revs.forEach((r, k) => r.classList.toggle("is-on", k === ri)); rDots.forEach((d, k) => d.classList.toggle("is-on", k === ri)); clearInterval(rT); rT = setInterval(() => goRev(ri + 1), 6500); };
+  $("#revNext").addEventListener("click", () => goRev(ri + 1));
+  $("#revPrev").addEventListener("click", () => goRev(ri - 1));
+  rDots.forEach((d, i) => d.addEventListener("click", () => goRev(i)));
+  goRev(0);
+
+  /* =================== ENVELOPE =================== */
+  const env = $("#envelope");
+  new IntersectionObserver(([en]) => { if (en.isIntersecting) setTimeout(() => env.classList.add("is-open"), 500); }, { threshold: 0.6 }).observe(env);
+
+  /* =================== FORMS =================== */
   $$("form[data-form]").forEach((f) => f.addEventListener("submit", (e) => {
     e.preventDefault();
     let ok = true;
-    $$("input[required]", f).forEach((i) => {
-      const bad = !i.value.trim() || (i.type === "email" && !/^\S+@\S+\.\S+$/.test(i.value));
-      i.classList.toggle("is-invalid", bad);
-      if (bad) ok = false;
-    });
-    if (!ok) { const first = $(".is-invalid", f); if (first) first.focus(); return; }
-    const msg = {
-      letter: "You're in! Your free guide is on its way.",
-      remind: "Reminder set. We'll email you two weeks before, with ideas.",
-      list: "Gift List sent! Check your inbox (and your free gift tags).",
-      exit: "Your guide is on its way. Happy gifting!"
-    }[f.dataset.form];
-    f.outerHTML = `<div class="form-ok" style="${f.dataset.form === "letter" || f.dataset.form === "exit" ? "color:var(--cream)" : ""}">${msg}</div>`;
+    $$("input[required]", f).forEach((i) => { const bad = !i.value.trim() || (i.type === "email" && !/^\S+@\S+\.\S+$/.test(i.value)); i.classList.toggle("is-invalid", bad); if (bad) ok = false; });
+    if (!ok) { $(".is-invalid", f)?.focus(); return; }
+    const msg = { letter: "You’re in. Your free guide is on its way.", remind: "Reminder set. We’ll email you two weeks before, with ideas.", list: "Sent! Check your inbox for your list and free gift tags.", exit: "Your guide is on its way. Happy gifting!" }[f.dataset.form];
+    const ok_ = document.createElement("div"); ok_.className = "form-ok"; ok_.textContent = msg;
+    if (f.dataset.form === "list") ok_.style.color = "var(--ink)";
+    f.replaceWith(ok_);
     if (f.dataset.form === "exit") setTimeout(() => closeModal($("#exitPop")), 1800);
   }));
-  document.addEventListener("input", (e) => { if (e.target.classList.contains("is-invalid")) e.target.classList.remove("is-invalid"); });
+  document.addEventListener("input", (e) => e.target.classList?.remove("is-invalid"));
 
-  /* ---------------- EXIT INTENT ---------------- */
+  /* =================== EXIT INTENT =================== */
   const exitPop = $("#exitPop");
-  let exitShown = false;
-  try { exitShown = sessionStorage.getItem("ba_exit") === "1"; } catch (e) {}
-  const showExit = () => {
-    if (exitShown || drawer.classList.contains("is-open") || !$("#qv").hidden) return;
-    exitShown = true;
-    try { sessionStorage.setItem("ba_exit", "1"); } catch (e) {}
+  let exitShown = (() => { try { return sessionStorage.getItem("ba2_exit") === "1"; } catch (e) { return false; } })();
+  function showExit(force) {
+    if ((exitShown && !force) || drawer.classList.contains("is-open") || $$(".modal").some((m) => !m.hidden)) return;
+    exitShown = true; try { sessionStorage.setItem("ba2_exit", "1"); } catch (e) {}
     openModal(exitPop);
-  };
-  if (params.get("popup") === "1") setTimeout(() => { exitShown = false; showExit(); }, 900);
-  setTimeout(() => {
-    document.addEventListener("mouseout", (e) => { if (!e.relatedTarget && e.clientY < 8 && !isMobile()) showExit(); });
-  }, 8000);
+  }
+  if (params.get("popup") === "1") setTimeout(() => showExit(true), 2600);
+  setTimeout(() => document.addEventListener("mouseout", (e) => { if (!e.relatedTarget && e.clientY < 6 && desktop()) showExit(); }), 10000);
 
-  /* ---------------- MAGNETIC BUTTONS ---------------- */
-  if (matchMedia("(hover:hover)").matches) {
-    $$(".magnetic").forEach((b) => {
-      b.addEventListener("mousemove", (e) => {
-        const r = b.getBoundingClientRect();
-        b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .3}px)`;
-      });
-      b.addEventListener("mouseleave", () => (b.style.transform = ""));
-    });
+  /* =================== MAGNETIC =================== */
+  if (mq("(hover:hover)")) $$(".magnetic").forEach((b) => {
+    b.addEventListener("mousemove", (e) => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.2}px,${(e.clientY - r.top - r.height / 2) * 0.32}px)`; });
+    b.addEventListener("mouseleave", () => (b.style.transform = ""));
+  });
+
+  /* =================== SCROLL REVEALS =================== */
+  if (hasGSAP && !reduced) {
+    gsap.to("#bigmarq", { xPercent: -50, ease: "none", repeat: -1, duration: 40 });
+    const vel = { v: 0 };
+    ScrollTrigger.create({ onUpdate: (s) => { const v = gsap.utils.clamp(-6, 6, s.getVelocity() / 300); gsap.to(vel, { v, duration: 0.4, onUpdate: () => gsap.set("#bigmarq", { skewX: -vel.v * 0.6 }) }); } });
+    $$(".shead, .guides__intro, .mapsec__copy, .faq__grid > div:first-child, .letter__copy, .join__in").forEach((el) => gsap.from([...el.children].filter((c) => !c.classList.contains("display")), { y: 50, opacity: 0, duration: 1.2, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 82%" } }));
+    $$(".display").forEach((d) => gsap.from(d, { clipPath: "inset(0 0 100% 0)", y: 30, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: d, start: "top 88%" } }));
+    ScrollTrigger.batch(".clist li, .occ__cloud a, .acc details, .mini", { start: "top 92%", once: true, onEnter: (els) => gsap.from(els, { y: 40, opacity: 0, duration: 1, stagger: 0.06, ease: "expo.out", clearProps: "all" }) });
+    gsap.fromTo("[data-parallax]", { yPercent: -7 }, { yPercent: 7, ease: "none", scrollTrigger: { trigger: ".motm", start: "top bottom", end: "bottom top", scrub: true } });
+    gsap.from(".motm__arch", { clipPath: "inset(100% 0 0 0)", duration: 1.6, ease: "expo.inOut", scrollTrigger: { trigger: ".motm", start: "top 70%" } });
+    gsap.from(".foot__giant", { yPercent: 60, opacity: 0, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: ".foot", start: "top 70%" } });
+    gsap.from(".mcard", { y: 40, opacity: 0, duration: 1.2, ease: "expo.out", scrollTrigger: { trigger: "#map", start: "top 70%" } });
+    addEventListener("load", () => ScrollTrigger.refresh());
   }
 
-  /* ---------------- GSAP ANIMATIONS ---------------- */
-  const counters = () => $$("[data-count]").forEach((c) => (c.textContent = c.dataset.count));
-  if (window.gsap && window.ScrollTrigger && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    gsap.registerPlugin(ScrollTrigger);
-    const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-    tl.from(".hero__title .line > span", { yPercent: 110, duration: 1.2, stagger: .12 })
-      .from(".hero .reveal-up", { y: 24, opacity: 0, duration: .9, stagger: .08 }, "-=.8")
-      .from(".hero__img--main", { clipPath: "inset(100% 0 0 0)", duration: 1.4, ease: "expo.inOut" }, 0.1)
-      .from(".hero__img--main img", { scale: 1.25, duration: 1.8, ease: "expo.out" }, 0.3)
-      .from(".hero__img--side", { y: 60, opacity: 0, duration: 1.1 }, 0.6)
-      .from(".seal", { scale: 0, rotate: -90, duration: 1, ease: "back.out(1.6)" }, 0.9)
-      .from(".hero__pick", { x: 40, opacity: 0, duration: .9 }, 1.1);
+  /* =================== INIT =================== */
+  renderGrid(false); requestAnimationFrame(moveLine);
+  renderList(); syncHearts();
 
-    gsap.to(".hero__img--main img", { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-    gsap.to(".hero__img--side", { y: -40, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-
-    $$(".sec-head, .how__head").forEach((h) => gsap.from(h.children, { y: 34, opacity: 0, duration: 1, stagger: .1, ease: "power3.out", scrollTrigger: { trigger: h, start: "top 85%" } }));
-    const batch = (sel, opts = {}) => ScrollTrigger.batch(sel, { start: "top 88%", once: true, onEnter: (els) => gsap.from(els, { y: 40, opacity: 0, duration: .9, stagger: .09, ease: "power3.out", clearProps: "transform,opacity", ...opts }) });
-    batch(".how__step"); batch(".bento__card"); batch(".cat"); batch(".occ__item", { y: 24 }); batch(".stds__list li"); batch(".review"); batch(".letter__card"); batch(".acc details", { y: 20 }); batch(".maker", { x: 60, y: 0 });
-    gsap.from(".quiz", { y: 60, opacity: 0, duration: 1.1, ease: "power3.out", scrollTrigger: { trigger: ".finder", start: "top 75%" } });
-    gsap.from(".spot__copy > *", { y: 30, opacity: 0, duration: .9, stagger: .07, ease: "power3.out", scrollTrigger: { trigger: ".spot", start: "top 70%" } });
-    gsap.fromTo("[data-parallax]", { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: ".spot", start: "top bottom", end: "bottom top", scrub: true } });
-    gsap.from(".spot__img", { clipPath: "inset(0 0 100% 0)", duration: 1.4, ease: "expo.inOut", scrollTrigger: { trigger: ".spot", start: "top 75%" } });
-    gsap.fromTo(".stds__bg img", { scale: 1.15 }, { scale: 1, ease: "none", scrollTrigger: { trigger: ".stds", start: "top bottom", end: "bottom top", scrub: true } });
-    $$("[data-count]").forEach((c) => {
-      const o = { v: 0 };
-      ScrollTrigger.create({ trigger: c, start: "top 90%", once: true, onEnter: () => gsap.to(o, { v: +c.dataset.count, duration: 1.8, ease: "power2.out", onUpdate: () => (c.textContent = Math.round(o.v)) }) });
-    });
-    gsap.from(".join__inner > *", { y: 30, opacity: 0, duration: 1, stagger: .12, ease: "power3.out", scrollTrigger: { trigger: ".join", start: "top 80%" } });
-    addEventListener("load", () => ScrollTrigger.refresh());
-  } else counters();
-
-  /* ---------------- INIT ---------------- */
-  renderList();
-  syncHearts();
-
-  /* ---------------- CRO DESIGN NOTES (?notes=1) ---------------- */
+  /* =================== CRO NOTES (?notes=1) =================== */
   const NOTES = [
-    ["Announcement bar", "Three rotating messages that each push a different action: browse guides, use the Gift Finder, or look for gift wrap.", ["Sits above everything, so every visitor sees our main promise: every brand is made in Britain.", "One message opens the Gift Finder directly, for visitors who arrive with no idea what to buy."]],
-    ["Header & mega menu", "The menu is built around how people shop for gifts: who it's for, the occasion and the budget. It is not organised by product type.", ["A gold “Gift Finder” button stays in the header on every scroll.", "The Gift List icon with a counter works like a cart. Visitors can see their shortlist growing.", "The mega menu has a featured guide card, which gives a visual nudge into a curated edit."]],
-    ["Hero", "Answers 3 questions in 3 seconds: what is this (British-made gifts), why trust it (hand-picked, buy direct), and what do I do (find a gift).", ["Main CTA “Find a gift in 60 seconds” targets the biggest gifting pain: not knowing what to buy.", "“Shopping for” chips give a one-click route into a filtered grid.", "Three trust points under the CTAs answer doubts before they come up.", "The floating Editor's Pick card shows a real product and price above the fold."]],
-    ["How it works", "Because visitors buy on the maker's website, we explain this early. No one should be surprised when they leave our site.", ["Clear expectations mean more people click through and fewer bounce.", "Saving to the Gift List is shown as a step, which encourages a second, saved visit."]],
-    ["Gift guides (bento)", "Gift guides are the client's main focus, so they come first and are biggest. “For Her” is the largest tile because it is usually the busiest gifting search.", ["Product counts on each tile show there's plenty of choice.", "The “Under £50” tile catches price-sensitive visitors and secret-Santa shoppers."]],
-    ["Shop by category", "This covers the client's 4 categories. The names are placeholders until the client sends their list.", ["Visitors who know what they want (e.g. “a candle”) skip the guides and go straight here.", "The line “buy at their price, direct from them” removes worries about paying more."]],
-    ["Most-loved gifts grid", "This is where we make money: every “View at maker” click is a future affiliate click.", ["Filter chips and sorting, with no page reloads.", "“Saved X times this month” and badges add social proof.", "The heart saves to the Gift List, so visitors who aren't ready yet are captured.", "Quick look opens product details without leaving the page.", "Clicking out also saves the item to the Gift List, so visitors can find it again later."]],
-    ["Gift Finder quiz", "A quiz is the strongest converter for undecided gift buyers. Three taps take them to three personal matches.", ["No sign-up wall, so it feels helpful, not salesy.", "“Save all 3” fills the Gift List in one tap and opens the email-capture moment."]],
-    ["Featured makers", "People buy into stories. Each maker card shows when they were founded, where they are and what they make, so visitors build trust before they click out.", ["Draggable rail with a progress bar. Mobile-friendly swipe.", "Shopify: one Metaobject per brand (logo, story, location, website)."]],
-    ["Maker spotlight", "An editorial feature (“Maker of the month”) gives the site a magazine feel and a reason to come back.", ["The founder quote adds a personal, human voice.", "Three of the maker's products sit right inside the story, so interest turns into a click straight away."]],
-    ["Shop by occasion", "Many visitors search by occasion (“anniversary gift”). These tiles are quick, scannable shortcuts. Corporate gifts is a future revenue line."],
-    ["Our standards", "This section explains why the site exists, and it is the client's main point of difference from Etsy or Amazon.", ["Four clear standards turn “curated” into something believable.", "“0 paid placements” builds trust for an affiliate site.", "Numbers are placeholders to update at launch."]],
-    ["Reviews", "Social proof just before we ask for an email. The quotes name a real use (Dad's 70th, housewarming) so visitors can see themselves in them. Placeholder reviews; we replace them with real ones after launch."],
-    ["Newsletter & reminders", "Most gift-browsers aren't ready to buy today, so we capture them for later.", ["A lead magnet (“50 British Gifts Under £50”) gets far more sign-ups than “subscribe”.", "Gift reminders bring visitors back at the exact moment they need to buy. This repeat traffic is what drives affiliate income."]],
-    ["FAQ", "Answers the 5 questions that stop clicks: Do I buy here? Will I pay more? Who delivers? How are makers chosen? What is the Gift List? It also covers the affiliate disclosure honestly."],
-    ["For makers", "This builds the supply side, with more brands applying to be featured. It also signals that the site is selective, which raises perceived quality."],
-    ["Footer", "Repeats the main routes and includes the affiliate disclosure, which UK advertising rules require for affiliate links."],
-    ["Gift List drawer (our “side cart”)", "Instead of a normal cart, visitors build a Gift List. It works like a premium side cart for an affiliate site.", ["Items are grouped with a “Buy from maker” button on each.", "“Who is it for?” tags help people plan gifts for the whole family.", "“Pairs beautifully with” upsells come from each product's pairings.", "A progress bar (save 3 gifts → free printable gift tags) encourages more saves and email capture.", "Share list, plus email-me-my-list, which captures leads. Open it with the gift-box icon in the header."]]
+    ["Announcement ticker", "A slow, premium ticker that repeats our 3 promises (British-made, buy direct, gift-wrap). It also links straight to the Gift Concierge, for visitors who arrive with no idea what to buy."],
+    ["Header", "Centred crest logo, the classic luxury-house layout. The right side holds the only two actions that matter: the Gift Concierge, and a brass Gift List button with a live counter (our side cart).", ["The header hides as you scroll down and returns when you scroll up, so it stays out of the way while reading.", "The Gift Guides mega menu is organised by who it's for, occasion and budget: how people actually shop for gifts."]],
+    ["Hero + Gift Concierge", "The big headline sells the feeling (British craft, given with love). The arch window rotates real maker moments, so it feels like a museum display rather than a template.", ["The conversion engine is the Gift Concierge sentence: “I'm looking for a gift for my partner who loves cosy nights in, under £75.” Three taps, no typing, no sign-up.", "It answers the #1 gifting problem (“I don't know what to buy”) above the fold, and returns 4 personal matches that can all be saved in one tap.", "The trust line underneath (100% British, direct, zero paid placements) removes doubt before the first click."]],
+    ["Manifesto + numbers", "Words light up as you scroll, with small product images inside the sentence. It tells the brand story in 10 seconds and explains the business model (you buy direct, at the maker's price) in a way that builds trust instead of confusion."],
+    ["Gift Guides (horizontal)", "Gifting is the client's main focus, so the guides get the most dramatic moment on the page: the section pins and the cards glide sideways as you scroll.", ["“For Her” is first and tagged “Most popular” because it's the biggest gifting search.", "“Under £50” is its own guide, for budget and secret-Santa shoppers."]],
+    ["Most-loved gifts", "The money section: every “View at maker” click is a future affiliate click.", ["Tabs filter instantly, with no reloads. Sort by most saved or price.", "Hover shows Quick look and View at maker. On mobile the button is always visible.", "Badges and save counts add social proof. The heart saves to the Gift List, so visitors who aren't ready yet are captured."]],
+    ["Map of Makers", "Our signature feature, and the strongest proof that everything is British. An interactive dot map of Britain with a pin for every maker, filterable by England, Scotland, Wales and Northern Ireland.", ["Each maker card shows when they were founded and where, then links to their gifts.", "It auto-tours the makers until the visitor interacts, so the section is never static.", "In Shopify each maker is a Metaobject (name, town, nation, coordinates, story, logo, website)."]],
+    ["Workshop → doorstep", "A pinned storytelling section that explains how the site works in four steps: Made by hand, Chosen by us, Bought direct, Given with love.", ["Visitors leave our site to buy, so explaining it clearly here means no one is surprised at click-out."]],
+    ["Shop by category", "A large editorial list for the 4 categories (placeholder names until the client confirms). On hover a photo follows the cursor, a signature award-site interaction that's still very easy to use."],
+    ["Maker of the month", "An editorial feature with the founder's quote and story. People buy stories, and this gives repeat visitors something new each month. The maker's products are shoppable right inside the story."],
+    ["Occasions", "Big tappable pills for the occasions people search for (birthday, anniversary, wedding…), with product counts that show there's plenty of choice. Corporate gifting is a future revenue line."],
+    ["Reviews", "One large quote at a time, like a magazine pull-quote. Each review names a real buying situation (Dad's 70th, housewarming) so visitors can picture themselves. Placeholder reviews until launch."],
+    ["Gift Letter + reminders", "Most visitors aren't buying today, so we capture them for later.", ["The envelope opens to reveal the free guide “50 British Gifts Under £50”, a lead magnet that converts far better than “subscribe”.", "Gift reminders bring visitors back exactly when they need to buy. Repeat visits drive affiliate income."]],
+    ["FAQ", "Answers the 5 questions that stop clicks (Do I buy here? Will I pay more? Who delivers? How are makers chosen? What's the Gift List?), including an honest affiliate disclosure."],
+    ["For makers", "A bold brass band asking makers to apply. It grows the supply side and signals that the site is selective, which raises perceived quality."],
+    ["Footer", "A giant wordmark finish, the main routes repeated, and the affiliate disclosure required for UK affiliate links."],
+    ["Gift List drawer (premium side cart)", "This replaces a normal cart: visitors build a Gift List and buy each item from its maker.", ["“Who's it for?” tags plan gifts for the whole family.", "Reward bar: 3 saves unlock free printable gift tags, 5 unlock a hand-wrapping guide. This drives more saves and email capture.", "“Pairs beautifully with” upsells use each product's pairings, with a one-tap + to add.", "Share list, plus email-me-my-list, which captures leads."]]
   ];
   if (params.get("notes") === "1") {
-    document.body.classList.add("notes-on");
     const panel = $("#notes"), body = $("#notesBody"), fab = $("#notesFab");
-    const sections = $$("[data-note]").sort((a, b) => a.dataset.note - b.dataset.note);
-    sections.forEach((s) => { const pin = document.createElement("button"); pin.className = "note-pin"; pin.type = "button"; pin.textContent = s.dataset.note; pin.addEventListener("click", () => show(+s.dataset.note - 1)); if (getComputedStyle(s).position === "static") s.style.position = "relative"; s.appendChild(pin); });
+    const secs = $$("[data-note]").sort((a, b) => a.dataset.note - b.dataset.note);
+    secs.forEach((s) => { const b = document.createElement("button"); b.type = "button"; b.className = "npin"; b.textContent = s.dataset.note; b.addEventListener("click", (e) => { e.stopPropagation(); show(+s.dataset.note - 1); }); if (getComputedStyle(s).position === "static") s.style.position = "relative"; s.appendChild(b); });
     const show = (n) => {
-      panel.hidden = false;
+      panel.hidden = false; fab.hidden = true;
       const [t, p, l] = NOTES[n];
-      body.innerHTML = `<h3>${n + 1}. ${t}</h3><p>${p}</p>${l ? `<ul>${l.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}<div class="notes__nav"><button type="button" ${n ? "" : "disabled"} data-nn="${n - 1}">&larr; Previous</button><span style="align-self:center;font-size:12px;color:#777">${n + 1} / ${NOTES.length}</span><button type="button" ${n < NOTES.length - 1 ? "" : "disabled"} data-nn="${n + 1}">Next &rarr;</button></div>`;
+      body.innerHTML = `<h3>${n + 1}. ${t}</h3><p>${p}</p>${l ? `<ul>${l.map((x) => `<li>${x}</li>`).join("")}</ul>` : ""}<div class="notes__nav"><button type="button" data-nn="${n - 1}" ${n ? "" : "disabled"}>← Prev</button><span style="font-size:12px;color:#888">${n + 1} / ${NOTES.length}</span><button type="button" data-nn="${n + 1}" ${n < NOTES.length - 1 ? "" : "disabled"}>Next →</button></div>`;
       $$(".note-active").forEach((x) => x.classList.remove("note-active"));
       if (n === NOTES.length - 1) { openDrawer(); return; }
-      if (drawer.classList.contains("is-open")) closeDrawer();
-      const sec = sections[n];
-      if (sec) { sec.classList.add("note-active"); scrollToEl(sec); }
+      closeDrawer();
+      const sec = secs[n]; if (sec) { sec.classList.add("note-active"); scrollToEl(sec); }
     };
     body.addEventListener("click", (e) => { const b = e.target.closest("[data-nn]"); if (b) show(+b.dataset.nn); });
     $("#notesClose").addEventListener("click", () => { panel.hidden = true; fab.hidden = false; });
-    fab.addEventListener("click", () => { fab.hidden = true; show(0); });
-    setTimeout(() => show(0), 1200);
+    fab.addEventListener("click", () => show(0));
+    fab.hidden = false;
+    setTimeout(() => show(0), minT + 900);
   }
 })();
