@@ -586,6 +586,95 @@
   }
   function openNow() { $$('[data-open]').forEach(function (e) { var o = ukNow().open; e.innerHTML = '<i class="' + (o ? 'on' : 'off') + '"></i>' + (o ? 'Team online now' : 'Office hours Mon–Fri 9–5'); e.classList.add('wv-open'); }); }
 
+
+  /* ---------------- learning demos (course builder, role-play, admin assistant, translation) ---------------- */
+  var CB = {
+    safe: ['Safeguarding essentials', ['Recognising the signs', 'Reporting a concern', 'Keeping good records', 'Your role and the law'], 12, 25],
+    onb: ['Welcome to the team', ['Who we are', 'Your first week', 'Policies you need to know', 'Tools and systems'], 10, 30],
+    comp: ['Handling complaints well', ['Listen first', 'Calm the conversation', 'Agree next steps', 'Follow up in writing'], 8, 20],
+    fire: ['Fire safety at work', ['Preventing fires', 'Raising the alarm', 'Safe evacuation', 'Using extinguishers'], 10, 20],
+    file: ['Medication administration', ['Safe storage', 'Giving medicines', 'MAR records', 'Errors and reporting'], 14, 35]
+  };
+  function courseBuilder() {
+    $$('[data-cb]').forEach(function (w) {
+      var out = $('[data-cbout]', w), t;
+      function show(k, label) {
+        var c = CB[k]; if (!c || !out) return;
+        $$('[data-cbt]', w).forEach(function (b) { b.classList.toggle('on', b.dataset.cbt === k); b.setAttribute('aria-pressed', b.dataset.cbt === k); });
+        out.innerHTML = '<div class="cb-busy"><i></i><i></i><i></i><span>' + esc(label) + '</span></div>';
+        clearTimeout(t);
+        t = setTimeout(function () {
+          out.innerHTML = '<div class="cb-res"><p class="cb-h"><b>' + esc(c[0]) + '</b><span class="ex">Example</span></p>' +
+            '<p class="cb-m">' + c[1].length + ' modules · ' + c[2] + ' quiz questions · about ' + c[3] + ' minutes</p>' +
+            '<ol class="cb-l">' + c[1].map(function (m, i) { return '<li><i>' + (i + 1) + '</i>' + esc(m) + '<small>' + (3 + (i % 2)) + ' pages</small></li>'; }).join('') + '</ol>' +
+            '<p class="cb-x"><span>' + ICON.check + 'AI tutor ready</span><span>' + ICON.check + 'Key takeaways added</span><span>' + ICON.check + 'Ready to translate</span></p>' +
+            '<div class="cb-a"><button type="button" class="wv-btn sm" data-demo="learn">Edit this course</button><small>You review and edit before anything is published.</small></div></div>';
+        }, 900);
+      }
+      w.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-cbt]'); if (!b) return;
+        show(b.dataset.cbt, b.dataset.cbt === 'file' ? 'Reading Medication policy.pdf…' : 'Writing your outline, pages and quiz…');
+      });
+      var first = $('[data-cbt]', w); if (first) show(first.dataset.cbt, 'Writing your outline, pages and quiz…');
+    });
+  }
+  var RP = {
+    comp: ['A relative is unhappy their mum missed lunch', 'I’ve come in and Mum hasn’t eaten. Nobody told me anything!', 'I’m sorry, that must be worrying. Let me check her notes and find out what happened, then I’ll come straight back to you.', 82, ['You said sorry early', 'You promised a clear next step'], 'Give a time for when you’ll come back']
+    , talk: ['A team member is often late for handover', 'Sorry I’m late again, the bus was a nightmare.', 'Thanks for telling me. Handover matters for safety, so can we look at what would help you get here on time?', 76, ['You stayed calm and kind', 'You explained why it matters'], 'Agree a clear plan and a date to check in']
+    , call: ['A parent asks why their child was upset', 'She came home crying today. What happened?', 'I understand. She was upset after a disagreement at lunch. We talked it through and she settled. Shall I tell you what we did?', 88, ['You were open and honest', 'You offered more detail'], 'Ask how she seems at home now']
+  };
+  function rolePlay() {
+    $$('[data-rp]').forEach(function (w) {
+      var out = $('[data-rpout]', w);
+      function show(k) {
+        var r = RP[k]; if (!r || !out) return;
+        $$('[data-rps]', w).forEach(function (b) { b.classList.toggle('on', b.dataset.rps === k); b.setAttribute('aria-pressed', b.dataset.rps === k); });
+        out.innerHTML = '<p class="rp-s">Scenario: ' + esc(r[0]) + '</p><div class="rp-c"><p class="rp-b">' + esc(r[1]) + '</p><p class="rp-u">' + esc(r[2]) + '</p></div>' +
+          '<div class="rp-f"><div class="rp-sc" style="--s:' + r[3] + '"><b>' + r[3] + '</b><small>/100</small></div><div><p><b>What went well</b></p><ul>' + r[4].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p><b>Try next time:</b> ' + esc(r[5]) + '</p></div></div><p class="rp-n">Example feedback. Practise by chat or voice.</p>';
+      }
+      w.addEventListener('click', function (e) { var b = e.target.closest('[data-rps]'); if (b) show(b.dataset.rps); });
+      var f = $('[data-rps]', w); if (f) show(f.dataset.rps);
+    });
+  }
+  var ADM = {
+    enrol: ['Enrol all new starters in Induction and remind them on Friday', ['Find 7 people who started in the last 30 days', 'Enrol them in the Induction program', 'Send a reminder on Friday at 9am']],
+    report: ['Show completion rate by team this quarter', ['Build a bar chart of completion by team', 'Use courses due between 1 October and 31 December', 'Add it to your dashboard']],
+    cert: ['Who has a first aid certificate expiring next month?', ['Find 4 people with certificates expiring in January', 'List them with their manager', 'Offer to book a refresher session']]
+  };
+  function adminAsk() {
+    $$('[data-adm]').forEach(function (w) {
+      var out = $('[data-admout]', w);
+      function show(k) {
+        var a = ADM[k]; if (!a || !out) return;
+        $$('[data-admq]', w).forEach(function (b) { b.classList.toggle('on', b.dataset.admq === k); b.setAttribute('aria-pressed', b.dataset.admq === k); });
+        out.innerHTML = '<p class="ad-q">' + esc(a[0]) + '</p><p class="ad-t">Preview of what will happen <span class="ex">Example</span></p><ol class="ad-l">' + a[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><div class="ad-a"><button type="button" class="wv-btn sm" data-admok>Approve</button><button type="button" class="wv-btn ghost sm" data-admq="' + k + '">Change request</button></div>';
+      }
+      w.addEventListener('click', function (e) {
+        if (e.target.closest('[data-admok]')) { toast('Prototype: nothing was changed. In Workiverse, this runs only after you approve.'); return; }
+        var b = e.target.closest('[data-admq]'); if (b) show(b.dataset.admq);
+      });
+      var f = $('[data-admq]', w); if (f) show(f.dataset.admq);
+    });
+  }
+  var TR = {
+    en: ['English', 'Wash your hands before and after giving any medicine, and check the name on the chart every time.'],
+    pl: ['Polski', 'Umyj ręce przed i po podaniu każdego leku i za każdym razem sprawdź imię i nazwisko w karcie.'],
+    ro: ['Română', 'Spălați-vă pe mâini înainte și după administrarea oricărui medicament și verificați de fiecare dată numele din fișă.'],
+    es: ['Español', 'Lávate las manos antes y después de dar cualquier medicamento y comprueba el nombre en la ficha cada vez.'],
+    cy: ['Cymraeg', 'Golchwch eich dwylo cyn ac ar ôl rhoi unrhyw feddyginiaeth, a gwiriwch yr enw ar y siart bob tro.']
+  };
+  function translate() {
+    $$('[data-tr]').forEach(function (w) {
+      var out = $('[data-trout]', w);
+      w.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-lang]'); if (!b || !out) return; var l = TR[b.dataset.lang];
+        $$('[data-lang]', w).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+        out.innerHTML = '<small>' + esc(l[0]) + (b.dataset.lang === 'en' ? ' · original' : ' · AI translation, ready to review') + '</small><p>' + esc(l[1]) + '</p>';
+      });
+      var f = $('[data-lang]', w); if (f) f.click();
+    });
+  }
+
   /* ---------------- one click handler for data-actions ---------------- */
   function actions() {
     document.addEventListener('click', function (e) {
@@ -611,6 +700,7 @@
 
   function init() {
     buildChat(); nav(); actions(); buildFeatures(); buildLibrary(); picker(); aiDemo(); sectorChips(); inlineDemo();
+    courseBuilder(); rolePlay(); adminAsk(); translate();
     faqs(); newsletter(); steps(); tabsets(); reveal(); mbar(); openNow();
     launcherGuard();
     window.WV = { openChat: openChat, modal: modal, closeModal: closeModal, demoModal: demoModal, chat: chat };
