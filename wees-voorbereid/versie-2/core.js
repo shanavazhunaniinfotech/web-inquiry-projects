@@ -1,5 +1,5 @@
 /* Wees Voorbereid · V2 "Daylight" · shared core for home, shop and product pages
-   Catalogue, cart drawer with upsells + free-shipping bar, header, smooth FAQ, CRO notes, dispatch clock. */
+   Catalogue, cart drawer with upsells + free-shipping bar, header, smooth FAQ, dispatch clock. */
 (() => {
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -203,20 +203,6 @@
   const initAcc = (root = document) => $$('.acc details', root).forEach(d => { if (!d.dataset.acc) { d.dataset.acc = 1; accordion(d); } });
   initAcc();
 
-  /* ---------- CRO notes ---------- */
-  function notes(root = document) {
-    $$('[data-note]', root).forEach(s => { if (s.dataset.noted) return; s.dataset.noted = 1; const [n, ti, x] = s.dataset.note.split('|'); s.insertAdjacentHTML('afterbegin', `<div class="note"><i>${n}</i><b>${ti}</b>${x}</div>`); });
-  }
-  const cro = $('#croToggle');
-  if (cro) {
-    cro.addEventListener('click', function () {
-      notes();
-      const on = document.body.classList.toggle('cro-on'); this.classList.toggle('on', on); this.setAttribute('aria-pressed', on);
-      $('.cro-label', this).textContent = on ? 'Hide CRO notes' : 'Show CRO notes';
-    });
-    if (location.hash === '#notes') requestAnimationFrame(() => cro.click());
-  }
-
   /* ---------- Smooth scroll ---------- */
   if (!reduce && window.Lenis) {
     lenis = new Lenis({ lerp: .1 });
@@ -224,7 +210,7 @@
   }
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]'); if (!a) return;
-    const id = a.getAttribute('href'); if (id.length < 2 || id === '#notes') return;
+    const id = a.getAttribute('href'); if (id.length < 2) return;
     const el = $(id); if (!el) return; e.preventDefault();
     lenis ? lenis.scrollTo(el, { offset: -80 }) : el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   });
