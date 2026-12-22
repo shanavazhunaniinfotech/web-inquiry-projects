@@ -243,6 +243,6 @@
     lenis ? lenis.scrollTo(el, { offset: -80 }) : el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   });
 
-  window.WV = { BASE, I, $, $$, P, PACKS, SINGLES, R, eur, pic, photo, url, FREE, reduce, fine, add, openCart, closeCart, toast, flash, cut, delivery, day, pad, reviewCard, initAcc, slider, sub, count, onCart: f => { hooks.push(f); f(sub(), count()); }, get lenis() { return lenis; } };
+  window.WV = { BASE, I, $, $$, P, PACKS, SINGLES, R, eur, pic, photo, url, FREE, reduce, fine, add, openCart, closeCart, toast, flash, cut, delivery, day, pad, reviewCard, initAcc, slider, sub, count, lines: () => cart.map(l => ({ k: l.k, q: l.q })), onCart: f => { hooks.push(f); f(sub(), count()); }, get lenis() { return lenis; } };
   render();
 })();
