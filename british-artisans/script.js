@@ -550,6 +550,27 @@
     addEventListener("load", () => ScrollTrigger.refresh());
   }
 
+  /* =================== SMALL UI: drawer slider, footer accordion, review dots =================== */
+  document.addEventListener("click", (e) => {
+    const u = e.target.closest("[data-ups]");
+    if (u) { const r = $("#upsRail"), c = $(".up", r); r.scrollBy({ left: +u.dataset.ups * ((c ? c.offsetWidth : 136) + 10) * 2, behavior: "smooth" }); return; }
+    const t = e.target.closest(".foot__tog");
+    if (t && innerWidth <= 720) { const col = t.closest(".foot__col"), on = !col.classList.contains("is-open"); col.classList.toggle("is-open", on); t.setAttribute("aria-expanded", on); }
+  });
+  const wall = $("#wall"), wallDots = $("#wallDots");
+  if (wall && wallDots) {
+    const cardsW = $$(".rcard", wall);
+    wallDots.innerHTML = cardsW.map((_, i) => `<button type="button" aria-label="Review ${i + 1}"${i ? "" : ' class="is-on"'}></button>`).join("");
+    const dots = $$("button", wallDots);
+    dots.forEach((d, i) => d.addEventListener("click", () => wall.scrollTo({ left: cardsW[i].offsetLeft - wall.offsetLeft - 16, behavior: "smooth" })));
+    let wt;
+    wall.addEventListener("scroll", () => { cancelAnimationFrame(wt); wt = requestAnimationFrame(() => {
+      const mid = wall.scrollLeft + wall.clientWidth / 2; let best = 0, bd = 1e9;
+      cardsW.forEach((c, i) => { const d = Math.abs(c.offsetLeft - wall.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+      dots.forEach((d, i) => d.classList.toggle("is-on", i === best));
+    }); }, { passive: true });
+  }
+
   /* =================== INIT =================== */
   renderGrid(false); requestAnimationFrame(moveLine);
   if (document.fonts) document.fonts.ready.then(moveLine);
