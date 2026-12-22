@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing & revenue · Sufra Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../addons.css">
+<style>.dside{background:#14110f}.dside a.on,.dside a:hover{background:#26201c}</style>
+</head>
+<body data-root="../../" data-page="admin">
+<div class="dash">
+  <aside class="dside">
+    <a class="logo" href="../../"><i>س</i>Sufra <small style="color:#cdbfb1">Admin</small></a>
+    <a href="../"><i>◎</i>Platform overview</a>
+    <a href="../approvals/"><i>☑</i>Applications<em>4</em></a>
+    <a href="../#rest"><i>⌂</i>Restaurants</a>
+    <a href="#"><i>♙</i>Restaurant owners</a>
+    <a href="#"><i>♥</i>Users</a>
+    <a href="#"><i>▤</i>All reservations</a>
+    <a class="on" href="../billing/"><i>＄</i>Billing &amp; revenue</a>
+    <a href="../#langs"><i>文</i>Languages &amp; content</a>
+    <a href="#"><i>✉</i>Notifications</a>
+    <a href="#"><i>★</i>Reviews moderation</a>
+    <a href="#"><i>⚙</i>Roles &amp; permissions</a>
+    <div class="dside__f"><b>System status</b>All services operational<br>Last backup 02:00</div>
+  </aside>
+  <main class="dmain">
+    <div class="dtop">
+      <div><h1>Billing &amp; revenue</h1><p>What the platform earns, and what each restaurant owes.</p></div>
+      <div class="dtop__end">
+        <div class="lang"><button class="lang__btn" type="button"><span data-lang-current>EN</span> ▾</button><div class="lang__menu"></div></div>
+        <button class="btn btn--ink btn--sm" type="button" onclick="SufraToast('Report exported')">Export report</button>
+        <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=70" alt="">
+      </div>
+    </div>
+    <span class="addon-tag">Add-on 27 · Commission &amp; subscription billing</span>
+    <div class="kp">
+      <div class="kpi"><span>Your revenue (Dec)</span><b id="kR"></b><em>Plans + booking fees</em></div>
+      <div class="kpi"><span>Subscriptions</span><b id="kS"></b><em id="kSn"></em></div>
+      <div class="kpi"><span>Booking fees</span><b id="kB"></b><em id="kBn"></em></div>
+      <div class="kpi"><span>Overdue invoices</span><b>2</b><em class="dn">$901 outstanding</em></div>
+    </div>
+    <div class="dg">
+      <div class="dcard">
+        <div class="dcard__h"><b>Your plans</b><span class="muted" style="font-size:13px">Change a price and see the effect above</span></div>
+        <div class="tbl-wrap"><table class="t"><thead><tr><th>Plan</th><th>Restaurants</th><th>Monthly price</th><th>Fee per guest</th><th>Covers (Dec)</th><th>Revenue</th></tr></thead><tbody id="plans"></tbody></table></div>
+        <p class="fineprint">Example prices and numbers. You set the real ones, and invoices follow automatically.</p>
+      </div>
+      <div class="dcard">
+        <div class="dcard__h"><b>Where revenue comes from</b></div>
+        <div class="bars" id="bars"></div>
+        <div style="margin-top:18px">
+          <div class="sw">Send invoices on the 1st of the month<button class="tg on" type="button" aria-label="toggle"></button></div>
+          <div class="sw">Remind restaurants when overdue<button class="tg on" type="button" aria-label="toggle"></button></div>
+          <div class="sw">First 30 days free for new restaurants<button class="tg on" type="button" aria-label="toggle"></button></div>
+        </div>
+      </div>
+    </div>
+    <div class="dcard">
+      <div class="dcard__h"><b>Latest invoices</b><button class="btn btn--ghost btn--sm" type="button" onclick="SufraToast('Invoices exported as Excel')">Export</button></div>
+      <div class="tbl-wrap"><table class="t"><thead><tr><th>Invoice</th><th>Restaurant</th><th>Plan</th><th>Covers</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="inv"></tbody></table></div>
+    </div>
+  </main>
+</div>
+<script src="../../../shared/i18n.js"></script>
+<script src="../../../shared/data.js"></script>
+<script src="../../site.js"></script>
+<script>
+(function () {
+  document.querySelector('.lang__menu').innerHTML = SUFRA_LANGS.map(function (l) { return '<button type="button" data-lang-btn="' + l.code + '">' + l.label + '</button>'; }).join('');
+  var P = [{ n: 'Starter', r: 180, m: 0, f: 1.5, c: 9400 }, { n: 'Pro', r: 96, m: 149, f: .75, c: 21600 }, { n: 'Premium', r: 24, m: 349, f: 0, c: 11200 }];
+  var $ = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+  document.getElementById('plans').innerHTML = P.map(function (p, i) { return '<tr><td><b>' + p.n + '</b></td><td>' + p.r + '</td><td><span class="ratebox">$<input type="number" min="0" step="1" value="' + p.m + '" data-i="' + i + '" data-k="m" aria-label="' + p.n + ' monthly price"></span></td><td><span class="ratebox">$<input type="number" min="0" step="0.05" value="' + p.f + '" data-i="' + i + '" data-k="f" aria-label="' + p.n + ' fee per guest"></span></td><td>' + p.c.toLocaleString('en-US') + '</td><td><b data-rev="' + i + '"></b></td></tr>'; }).join('');
+  function calc() {
+    var S = 0, B = 0; P.forEach(function (p, i) { var s = p.r * p.m, b = p.c * p.f; S += s; B += b; p.t = s + b; document.querySelector('[data-rev="' + i + '"]').textContent = $(p.t); });
+    var T = S + B; document.getElementById('kR').textContent = $(T); document.getElementById('kS').textContent = $(S); document.getElementById('kB').textContent = $(B);
+    document.getElementById('kSn').textContent = P.filter(function (p) { return p.m > 0; }).reduce(function (a, p) { return a + p.r; }, 0) + ' paying restaurants';
+    document.getElementById('kBn').textContent = P.filter(function (p) { return p.f > 0; }).reduce(function (a, p) { return a + p.c; }, 0).toLocaleString('en-US') + ' guests seated';
+    var cl = ['#e3a13a', '#b8432f', '#55633f'];
+    var used = 0;
+    document.getElementById('bars').innerHTML = P.map(function (p, i) { var v = T ? Math.round(p.t / T * 100) : 0; if (T && i === P.length - 1) v = 100 - used; used += v; return '<div class="hbar"><span>' + p.n + '</span><i style="--v:' + v + '%;--c:' + cl[i] + '"></i><b>' + v + '%</b></div>'; }).join('');
+  }
+  document.getElementById('plans').addEventListener('input', function (e) { var i = e.target; if (i.dataset.k) { P[+i.dataset.i][i.dataset.k] = Math.max(0, +i.value || 0); calc(); } });
+  calc();
+  var I = [['INV-1207', 'Olivo Trattoria', 'Pro', 416, 461, 'pe', 'Due 1 Jan'], ['INV-1208', 'Sakura Omakase', 'Premium', 290, 349, 'ok', 'Paid'], ['INV-1209', 'Saffron House', 'Starter', 268, 402, 'no', 'Overdue'], ['INV-1210', 'Ember Grill', 'Pro', 467, 499, 'no', 'Overdue'], ['INV-1211', 'Layali Mezze', 'Pro', 508, 530, 'ok', 'Paid']];
+  document.getElementById('inv').innerHTML = I.map(function (r) { return '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td><b>$' + r[4] + '</b></td><td><span class="st ' + r[5] + '">' + r[6] + '</span></td><td><div class="act">' + (r[5] === 'no' ? '<button type="button" class="y" data-rem="' + r[1] + '">Remind</button>' : '<button type="button" data-pdf>PDF</button>') + '</div></td></tr>'; }).join('');
+  document.addEventListener('click', function (e) { var g = e.target.closest('.tg'); if (g) g.classList.toggle('on'); var r = e.target.closest('[data-rem]'); if (r) SufraToast('Reminder sent to ' + r.dataset.rem); if (e.target.closest('[data-pdf]')) SufraToast('Invoice PDF downloaded'); });
+})();
+</script>
+</body>
+</html>

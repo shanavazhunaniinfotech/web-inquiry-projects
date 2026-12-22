@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floor plan editor · Sufra for business</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../addons.css">
+</head>
+<body data-root="../../" data-page="owner">
+<div class="dash">
+  <aside class="dside">
+    <a class="logo" href="../../"><i>س</i>Sufra</a>
+    <a href="../"><i>◎</i>Overview</a>
+    <a href="../#res"><i>▤</i>Reservations<em>6</em></a>
+    <a class="on" href="../floor/"><i>▦</i>Floor plan</a>
+    <a href="../#avail"><i>◷</i>Availability</a>
+    <a href="#"><i>✎</i>Restaurant profile</a>
+    <a href="#"><i>☰</i>Menu &amp; photos</a>
+    <a href="#"><i>★</i>Reviews</a>
+    <a href="#"><i>♥</i>Guests (CRM)</a>
+    <a href="#"><i>↗</i>Insights</a>
+    <a href="../billing/"><i>＄</i>Billing &amp; payouts</a>
+    <a href="#"><i>⚙</i>Settings</a>
+    <div class="dside__f"><b>Olivo Trattoria</b>Old Town · Plan: Pro<br>Staff on shift: 7</div>
+  </aside>
+  <main class="dmain">
+    <div class="dtop">
+      <div><h1>Floor plan editor</h1><p>Draw your real layout. Bookings are placed on it automatically.</p></div>
+      <div class="dtop__end">
+        <div class="lang"><button class="lang__btn" type="button"><span data-lang-current>EN</span> ▾</button><div class="lang__menu"></div></div>
+        <button class="btn btn--brand btn--sm" type="button" id="save">Save layout</button>
+        <img class="avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=70" alt="">
+      </div>
+    </div>
+    <span class="addon-tag">Add-on 17 · Drag &amp; drop floor plan</span>
+    <div class="fe-bar">
+      <div class="seg" id="zones"><button class="on" type="button" data-z="terrace">Terrace</button><button type="button" data-z="main">Main room</button><button type="button" data-z="private">Private room</button></div>
+      <div class="fe-stats"><span><b id="nT">0</b> tables</span><span><b id="nS">0</b> seats</span><span><b id="nO">0</b> bookable online</span></div>
+    </div>
+    <div class="fe">
+      <div class="dcard">
+        <div class="dcard__h"><b>Add a table</b></div>
+        <div class="fe-pal" id="pal">
+          <button type="button" data-add="sq2"><i><span style="width:20px;height:20px;border-radius:5px"></span></i>Table for 2</button>
+          <button type="button" data-add="rd4"><i><span style="width:26px;height:26px;border-radius:50%"></span></i>Round for 4</button>
+          <button type="button" data-add="sq6"><i><span style="width:34px;height:20px;border-radius:5px"></span></i>Long for 6</button>
+          <button type="button" data-add="bo4"><i><span style="width:30px;height:22px;border-radius:10px 10px 4px 4px"></span></i>Booth for 4</button>
+          <button type="button" data-add="bar"><i><span style="width:16px;height:16px;border-radius:50%"></span></i>Bar stool</button>
+        </div>
+        <p class="fineprint">Tap to add, then drag it into place. Tables snap to the grid.</p>
+      </div>
+      <div class="fe-wrap" id="cw"><div class="fe-canvas" id="cv" aria-label="Floor plan canvas"></div></div>
+      <div class="dcard fe-props" id="props"></div>
+    </div>
+  </main>
+</div>
+<script src="../../../shared/i18n.js"></script>
+<script src="../../../shared/data.js"></script>
+<script src="../../site.js"></script>
+<script>
+(function () {
+  document.querySelector('.lang__menu').innerHTML = SUFRA_LANGS.map(function (l) { return '<button type="button" data-lang-btn="' + l.code + '">' + l.label + '</button>'; }).join('');
+  var K = { sq2: ['sq', 60, 60, 2], rd4: ['rd', 80, 80, 4], sq6: ['sq', 140, 60, 6], bo4: ['bo', 100, 70, 4], bar: ['rd', 40, 40, 1] };
+  var Z = {
+    terrace: { walls: [[0, 0, 100, 6, 1]], label: 'Garden side', t: [['T1', 'sq2', 40, 60], ['T2', 'sq2', 140, 60], ['T3', 'sq2', 240, 60], ['T4', 'rd4', 40, 180], ['T5', 'rd4', 160, 180], ['T6', 'sq6', 280, 200], ['T7', 'bo4', 40, 320], ['T8', 'bo4', 180, 320]] },
+    main: { walls: [[0, 0, 100, 6, 1]], label: 'Open kitchen', t: [['M1', 'bar', 40, 40], ['M2', 'bar', 100, 40], ['M3', 'bar', 160, 40], ['M4', 'bar', 220, 40], ['M5', 'rd4', 40, 140], ['M6', 'rd4', 160, 140], ['M7', 'sq6', 280, 140], ['M8', 'sq2', 40, 280], ['M9', 'sq2', 140, 280], ['M10', 'sq6', 240, 280]] },
+    private: { walls: [[0, 0, 100, 6, 1]], label: 'Private dining', t: [['P1', 'sq6', 60, 100], ['P2', 'sq6', 60, 200], ['P3', 'sq6', 60, 300]] }
+  };
+  Object.keys(Z).forEach(function (z) { Z[z].t = Z[z].t.map(function (a) { var k = K[a[1]]; return { n: a[0], s: k[0], w: k[1], h: k[2], c: k[3], x: a[2], y: a[3], on: true }; }); });
+  var zone = 'terrace', sel = null, cv = document.getElementById('cv'), pr = document.getElementById('props');
+  var sc = 1, cw = document.getElementById('cw');
+  function size() { sc = Math.min(1, cw.clientWidth / 440); cv.style.transform = sc < 1 ? 'scale(' + sc + ')' : ''; cw.style.height = 560 * sc + 'px'; }
+  window.addEventListener('resize', size); size();
+  function T() { return Z[zone].t; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function draw() {
+    cv.innerHTML = '<div class="wall" style="left:0;top:0;width:100%;height:6px"></div><span class="zone-l" style="left:14px;top:16px">' + Z[zone].label + '</span><span class="zone-l" style="right:14px;bottom:12px">Entrance →</span>' +
+      T().map(function (t, i) { return '<div class="ft ' + t.s + (i === sel ? ' sel' : '') + (t.on ? '' : ' off') + '" data-i="' + i + '" style="left:' + t.x + 'px;top:' + t.y + 'px;width:' + t.w + 'px;height:' + t.h + 'px"><div>' + esc(t.n) + (t.w > 40 ? '<small>' + t.c + ' seats</small>' : '') + '</div></div>'; }).join('');
+    document.getElementById('nT').textContent = T().length;
+    document.getElementById('nS').textContent = T().reduce(function (a, t) { return a + t.c; }, 0);
+    document.getElementById('nO').textContent = T().filter(function (t) { return t.on; }).length;
+  }
+  function props() {
+    var t = T()[sel];
+    if (!t) { pr.innerHTML = '<div class="dcard__h"><b>Table settings</b></div><div class="fe-empty">Select a table on the plan to edit its name, seats and online booking.</div>'; return; }
+    pr.innerHTML = '<div class="dcard__h"><b>Table settings</b></div><div class="row"><label class="inp">Name<input id="pn" maxlength="4"></label><label class="inp">Seats<input id="ps" type="number" min="1" max="12"></label></div><div class="sw" style="margin-top:10px">Bookable online<button class="tg' + (t.on ? ' on' : '') + '" type="button" id="po" aria-label="Bookable online"></button></div><div class="sw">Can be joined with neighbours<button class="tg on" type="button" aria-label="toggle"></button></div><div class="acts"><button class="btn btn--ghost btn--sm" type="button" id="rot">Rotate</button><button class="btn btn--ghost btn--sm" type="button" id="dup">Duplicate</button><button class="btn btn--ghost btn--sm" type="button" id="del" style="color:var(--brand)">Remove</button></div>';
+    var pn = document.getElementById('pn'), ps = document.getElementById('ps'); pn.value = t.n; ps.value = t.c;
+    pn.oninput = function () { t.n = pn.value; draw(); };
+    ps.oninput = function () { t.c = Math.max(1, Math.min(12, +ps.value || 1)); draw(); };
+    document.getElementById('po').onclick = function () { t.on = !t.on; this.classList.toggle('on', t.on); draw(); };
+    document.getElementById('rot').onclick = function () { var a = t.w; t.w = t.h; t.h = a; clamp(t); draw(); };
+    document.getElementById('dup').onclick = function () { var c = JSON.parse(JSON.stringify(t)); c.x += 20; c.y += 20; c.n = next(); clamp(c); T().push(c); sel = T().length - 1; draw(); props(); };
+    document.getElementById('del').onclick = function () { T().splice(sel, 1); sel = null; draw(); props(); SufraToast('Table removed'); };
+  }
+  function next() { var p = zone[0].toUpperCase(), n = 1, names = T().map(function (t) { return t.n; }); while (names.indexOf(p + n) > -1) n++; return p + n; }
+  function clamp(t) { t.x = Math.max(0, Math.min(cv.clientWidth - t.w, t.x)); t.y = Math.max(20, Math.min(cv.clientHeight - t.h, t.y)); }
+  cv.addEventListener('pointerdown', function (e) {
+    var el = e.target.closest('.ft');
+    if (!el) { sel = null; draw(); props(); return; }
+    sel = +el.dataset.i; var t = T()[sel], sx = e.clientX, sy = e.clientY, ox = t.x, oy = t.y; draw(); props();
+    el = cv.querySelector('[data-i="' + sel + '"]'); el.classList.add('drag');
+    function mv(ev) { t.x = Math.round((ox + (ev.clientX - sx) / sc) / 20) * 20; t.y = Math.round((oy + (ev.clientY - sy) / sc) / 20) * 20; clamp(t); el.style.left = t.x + 'px'; el.style.top = t.y + 'px'; }
+    function up() { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); draw(); }
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
+  document.getElementById('pal').addEventListener('click', function (e) { var b = e.target.closest('[data-add]'); if (!b) return; var k = K[b.dataset.add], t = { n: next(), s: k[0], w: k[1], h: k[2], c: k[3], x: Math.round((cv.clientWidth - k[1]) / 40) * 20, y: 420, on: true }; clamp(t); T().push(t); sel = T().length - 1; draw(); props(); });
+  document.getElementById('zones').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); zone = b.dataset.z; sel = null; draw(); props(); });
+  document.addEventListener('click', function (e) { var g = e.target.closest('.tg'); if (g && g.id !== 'po') g.classList.toggle('on'); });
+  document.getElementById('save').addEventListener('click', function () { SufraToast('Floor plan saved. Guests now see the new layout'); });
+  sel = 4; draw(); props();
+})();
+</script>
+</body>
+</html>

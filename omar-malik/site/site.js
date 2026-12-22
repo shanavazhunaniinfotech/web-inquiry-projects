@@ -38,8 +38,8 @@
     hdr.outerHTML = '<header class="hdr"><div class="wrap hdr__in">' +
       '<a class="logo" href="' + ROOT + '"><i>س</i>Sufra <small>سُفرة</small></a>' +
       '<nav class="nav"><a' + on('discover') + ' href="' + ROOT + 'restaurants/" data-i18n="nav.discover">Discover</a><a href="' + ROOT + 'restaurants/" data-i18n="nav.offers">Offers</a><a' + on('owner') + ' href="' + ROOT + 'owner/" data-i18n="nav.owners">For restaurants</a><a' + on('account') + ' href="' + ROOT + 'account/" data-i18n="nav.bookings">My bookings</a></nav>' +
-      '<div class="hdr__end">' + langMenu() + '<a class="btn btn--ghost btn--sm hide-t" href="' + ROOT + 'account/" data-i18n="nav.signin">Sign in</a><a class="btn btn--brand btn--sm" href="' + ROOT + 'restaurants/" data-i18n="common.book">Book a table</a><button class="burger" type="button" aria-label="Menu"><span></span><span></span><span></span></button></div>' +
-      '</div></header><nav class="mnav"><a href="' + ROOT + 'restaurants/" data-i18n="nav.discover">Discover</a><a href="' + ROOT + 'restaurants/" data-i18n="nav.offers">Offers</a><a href="' + ROOT + 'owner/" data-i18n="nav.owners">For restaurants</a><a href="' + ROOT + 'account/" data-i18n="nav.bookings">My bookings</a><a href="' + ROOT + 'account/" data-i18n="nav.signin">Sign in</a></nav>';
+      '<div class="hdr__end">' + langMenu() + '<a class="btn btn--ghost btn--sm hide-t" href="' + ROOT + 'signin/" data-i18n="nav.signin">Sign in</a><a class="btn btn--brand btn--sm" href="' + ROOT + 'restaurants/" data-i18n="common.book">Book a table</a><button class="burger" type="button" aria-label="Menu"><span></span><span></span><span></span></button></div>' +
+      '</div></header><nav class="mnav"><a href="' + ROOT + 'restaurants/" data-i18n="nav.discover">Discover</a><a href="' + ROOT + 'restaurants/" data-i18n="nav.offers">Offers</a><a href="' + ROOT + 'owner/" data-i18n="nav.owners">For restaurants</a><a href="' + ROOT + 'account/" data-i18n="nav.bookings">My bookings</a><a href="' + ROOT + 'signin/" data-i18n="nav.signin">Sign in</a></nav>';
   }
   var ftr = document.getElementById('ftr');
   if (ftr) {

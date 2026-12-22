@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../addons.css">
 </head>
 <body data-root="../" data-page="reserve">
 <div id="hdr"></div>
@@ -17,7 +18,7 @@
 
   <div class="flow">
     <div>
-      <ol class="steps" id="steps"><li class="on" data-i18n="b.s1">Date & time</li><li data-i18n="b.s2">Seating</li><li data-i18n="b.s3">Extras</li><li data-i18n="b.s4">Your details</li></ol>
+      <ol class="steps" id="steps"><li class="on" data-i18n="b.s1">Date & time</li><li data-i18n="b.s2">Seating</li><li data-i18n="b.s3">Extras</li><li data-i18n="b.s4">Your details</li><li data-i18n="b.s5">Secure</li></ol>
 
       <!-- step 1 -->
       <section class="panel" data-step="1">
@@ -78,8 +79,30 @@
         </div>
       </section>
 
+      <!-- step 5 · secure (add-on: deposits & no-show protection) -->
+      <section class="panel" data-step="5" hidden>
+        <span class="addon-tag">Add-on 01 · 02</span>
+        <h2 class="h3" data-i18n="b.pay">Secure your table</h2>
+        <p>This restaurant asks for a card to protect busy evenings. Choose how you'd like to secure it.</p>
+        <div class="pol"><i data-ic="clock" data-s="18"></i><div><b>Free cancellation until <span class="s-cut">Thu 17 Dec, 20:15</span></b><small>After that, or if nobody shows up, a fee of $20 per guest applies. Running late? Tap "I'm on my way" in your booking and we'll tell the restaurant.</small></div></div>
+        <div class="payopt" id="payopt">
+          <button type="button" class="po on" data-po="hold"><span class="po__r"></span><div><b data-i18n="b.hold">Hold my card</b><small>Nothing is charged today. Only used for a late cancellation or no-show.</small></div><em>$0 today</em></button>
+          <button type="button" class="po" data-po="dep"><span class="po__r"></span><div><b data-i18n="b.deposit">Pay a deposit</b><small>$20 per guest now, taken off your final bill at the restaurant.</small></div><em class="po-dep">$40 today</em></button>
+        </div>
+        <div class="wallet"><button type="button" class="wbtn wbtn--a" data-wallet>Apple Pay</button><button type="button" class="wbtn wbtn--g" data-wallet><b style="color:#4285f4">G</b>&nbsp;Google Pay</button></div>
+        <div class="or">or pay by card</div>
+        <div class="form">
+          <label class="inp full"><span>Card number</span><span class="cardf"><input value="4242 4242 4242 4242" inputmode="numeric"><i class="cbrand">VISA</i></span></label>
+          <label class="inp"><span>Expiry</span><input value="08 / 29"></label>
+          <label class="inp"><span>Security code</span><input value="•••"></label>
+          <label class="chk full"><input type="checkbox" checked> Save this card for faster booking next time</label>
+        </div>
+        <div class="secure"><span>🔒 Encrypted payment</span><span>3-D Secure</span><span>Card details never stored by the restaurant</span></div>
+        <div class="paysum"><span>Due today</span><b id="due">$0.00</b></div>
+      </section>
+
       <!-- done -->
-      <section class="panel done" data-step="5" hidden>
+      <section class="panel done" data-step="6" hidden>
         <div class="done__ic">✓</div>
         <span class="eyebrow">Booking ref · SF-48219</span>
         <h2 class="h2" style="margin-top:8px" data-i18n="b.done">Your table is confirmed</h2>
@@ -96,6 +119,18 @@
         </div>
         <div class="done__acts"><a class="btn btn--brand" href="../account/"><span data-i18n="b.manage">Manage booking</span></a><button class="btn btn--ghost" type="button"><i data-ic="cal" data-s="16"></i><span data-i18n="b.calendar">Add to calendar</span></button><button class="btn btn--ghost" type="button"><i data-ic="pin" data-s="16"></i><span data-i18n="b.directions">Directions</span></button></div>
         <div class="notifs"><span>✉ Email sent</span><span>💬 SMS sent</span><span>🔔 Push reminder set for 3h before</span><span>🍽 Restaurant notified</span></div>
+        <div class="wa-prev" id="wa">
+          <span class="addon-tag">Add-on 04 · WhatsApp confirmations</span>
+          <div class="wa">
+            <div class="wa__top"><b>س</b><div><strong>Sufra</strong><small>Business account</small></div></div>
+            <div class="wa__body">
+              <div class="wa__m">✅ <b>Booking confirmed</b><br><span class="rname">Olivo Trattoria</span><br>📅 <span class="s-date">Fri 18 Dec</span> · <span class="s-time">20:15</span><br>👥 <span class="s-guests">2</span> · <span class="s-area">Terrace</span><br>Ref <b>SF-48219</b><small>Now ✓✓</small></div>
+              <div class="wa__m">⏰ Reminder: your table is in 3 hours. Reply <b>1</b> to confirm, <b>2</b> to change, <b>3</b> to cancel.<small><span class="s-rem">17:15</span> ✓✓</small></div>
+              <div class="wa__m me">1<small class="s-rem">17:15</small></div>
+              <div class="wa__m">Perfect, see you at <span class="s-time">20:15</span>! 🍝 Directions: sufra.app/d/olivo<small><span class="s-rem">17:15</span> ✓✓</small></div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <div class="navbtns" id="navbtns"><button class="btn btn--ghost" type="button" id="back" data-i18n="b.back">Back</button><button class="btn btn--brand" type="button" id="next"><span data-i18n="b.continue">Continue</span> <i data-ic="arrow" data-s="16"></i></button></div>
@@ -160,6 +195,7 @@
   }
   document.getElementById('occ').addEventListener('click', function (e) { var b = e.target.closest('.pill'); if (!b) return; this.querySelectorAll('.pill').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); });
 
+  var po = 'hold';
   function sync() {
     document.querySelectorAll('.s-date').forEach(function (e) { e.textContent = S.date; });
     document.querySelectorAll('.s-time').forEach(function (e) { e.textContent = S.time; });
@@ -168,7 +204,7 @@
     document.getElementById('gn').textContent = S.guests;
     var names = S.addons.map(function (id) { return SUFRA_ADDONS.filter(function (a) { return a.id === id; })[0].name; });
     document.getElementById('s-extras').textContent = names.length ? names.join(', ') + ' · $' + SufraTotal() : '—';
-    renderAddons(); SufraSave();
+    renderAddons(); SufraSave(); due();
   }
   document.addEventListener('sufra:state', function () { if (!syncing) { syncing = true; sync(); syncing = false; } });
   var syncing = false;
@@ -176,19 +212,31 @@
   // steps
   var step = 1;
   function go(n) {
-    step = Math.max(1, Math.min(5, n));
+    step = Math.max(1, Math.min(6, n));
     document.querySelectorAll('[data-step]').forEach(function (p) { p.hidden = +p.dataset.step !== step; });
     document.querySelectorAll('#steps li').forEach(function (li, i) { li.className = i + 1 < step ? 'past' : i + 1 === step ? 'on' : ''; });
-    document.getElementById('navbtns').style.display = step === 5 ? 'none' : '';
-    document.getElementById('steps').style.display = step === 5 ? 'none' : '';
+    document.getElementById('navbtns').style.display = step === 6 ? 'none' : '';
+    document.getElementById('steps').style.display = step === 6 ? 'none' : '';
     document.getElementById('back').style.visibility = step === 1 ? 'hidden' : '';
     var nx = document.getElementById('next');
-    nx.innerHTML = step === 4 ? '<span>' + SufraI18n.t('b.confirm') + '</span>' : '<span>' + SufraI18n.t('b.continue') + '</span> ' + SufraIc('arrow', 16);
-    if (step === 5) SufraToast('Confirmation sent by email & SMS');
+    nx.innerHTML = step === 5 ? '<span>' + SufraI18n.t('b.confirm') + '</span>' : '<span>' + SufraI18n.t('b.continue') + '</span> ' + SufraIc('arrow', 16);
+    if (step === 6) SufraToast('Confirmation sent by email, SMS & WhatsApp');
   }
   document.getElementById('next').addEventListener('click', function () { go(step + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   document.getElementById('back').addEventListener('click', function () { go(step - 1); });
   document.addEventListener('sufra:lang', function () { sync(); go(step); });
+
+  // secure step: card hold vs deposit
+  function due() {
+    var at = new Date(S.date.replace(/^\w+ /, '') + ' 2026 ' + S.time), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    if (!isNaN(at)) {
+      var cut = new Date(at - 864e5), rem = new Date(at - 108e5);
+      document.querySelector('.s-cut').textContent = wd[cut.getDay()] + ' ' + cut.getDate() + ' Dec, ' + S.time;
+      document.querySelectorAll('.s-rem').forEach(function (e) { e.textContent = p2(rem.getHours()) + ':' + p2(rem.getMinutes()); });
+    }
+    var dep = 20 * S.guests; document.querySelector('.po-dep').textContent = '$' + dep + ' today'; document.getElementById('due').textContent = '$' + (po === 'dep' ? dep : 0) + '.00'; }
+  document.getElementById('payopt').addEventListener('click', function (e) { var b = e.target.closest('.po'); if (!b) return; this.querySelectorAll('.po').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); po = b.dataset.po; due(); });
+  document.querySelectorAll('[data-wallet]').forEach(function (b) { b.addEventListener('click', function () { SufraToast('Wallet sheet opens here, then the booking is confirmed'); }); });
 
   // QR (decorative pattern)
   var q = '', seed = 7;
@@ -199,7 +247,8 @@
   document.getElementById('qr').innerHTML = q;
 
   sync();
-  var st = qs.get('step'); go(st === 'done' ? 5 : +st || 1);
+  var st = qs.get('step'); go(st === 'done' ? 6 : +st || 1);
+  if (new URLSearchParams(location.search).get('show') === 'chat') { var toWa = function () { window.scrollTo({ top: document.getElementById('wa').getBoundingClientRect().top + window.scrollY - 100, behavior: 'instant' }); }; toWa(); window.addEventListener('load', toWa); }
 })();
 </script>
 </body>

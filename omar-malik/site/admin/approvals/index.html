@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Restaurant applications · Sufra Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../addons.css">
+<style>.dside{background:#14110f}.dside a.on,.dside a:hover{background:#26201c}</style>
+</head>
+<body data-root="../../" data-page="admin">
+<div class="dash">
+  <aside class="dside">
+    <a class="logo" href="../../"><i>س</i>Sufra <small style="color:#cdbfb1">Admin</small></a>
+    <a href="../"><i>◎</i>Platform overview</a>
+    <a class="on" href="../approvals/"><i>☑</i>Applications<em>4</em></a>
+    <a href="../#rest"><i>⌂</i>Restaurants</a>
+    <a href="#"><i>♙</i>Restaurant owners</a>
+    <a href="#"><i>♥</i>Users</a>
+    <a href="#"><i>▤</i>All reservations</a>
+    <a href="../billing/"><i>＄</i>Billing &amp; revenue</a>
+    <a href="../#langs"><i>文</i>Languages &amp; content</a>
+    <a href="#"><i>✉</i>Notifications</a>
+    <a href="#"><i>★</i>Reviews moderation</a>
+    <a href="#"><i>⚙</i>Roles &amp; permissions</a>
+    <div class="dside__f"><b>System status</b>All services operational<br>Last backup 02:00</div>
+  </aside>
+  <main class="dmain">
+    <div class="dtop">
+      <div><h1>Restaurant applications</h1><p>Check every restaurant before it goes live on your platform.</p></div>
+      <div class="dtop__end">
+        <div class="lang"><button class="lang__btn" type="button"><span data-lang-current>EN</span> ▾</button><div class="lang__menu"></div></div>
+        <a class="btn btn--ink btn--sm" href="../../partner/">See the sign-up form</a>
+        <img class="avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=70" alt="">
+      </div>
+    </div>
+    <span class="addon-tag">Add-on 26 · Restaurant onboarding &amp; approval</span>
+    <div class="kp">
+      <div class="kpi"><span>Waiting for review</span><b id="kW">4</b><em class="dn">Oldest: 19h</em></div>
+      <div class="kpi"><span>Approved this month</span><b id="kA">27</b><em>▲ 8 vs November</em></div>
+      <div class="kpi"><span>Average review time</span><b>14h</b><em>Target: 24h</em></div>
+      <div class="kpi"><span>Live restaurants</span><b id="kL">2,418</b><em>In 4 languages</em></div>
+    </div>
+    <div class="aq">
+      <div class="aq-list" id="list"></div>
+      <div class="aq-d" id="det"></div>
+    </div>
+  </main>
+</div>
+<script src="../../../shared/i18n.js"></script>
+<script src="../../../shared/data.js"></script>
+<script src="../../site.js"></script>
+<script>
+(function () {
+  document.querySelector('.lang__menu').innerHTML = SUFRA_LANGS.map(function (l) { return '<button type="button" data-lang-btn="' + l.code + '">' + l.label + '</button>'; }).join('');
+  var A = [
+    { n: 'Casa Marisol', c: 'Spanish', a: 'Marina', o: 'Lucia Ferrer', s: 72, p: 'Pro', w: '2h ago', st: 'pe', l: 'New', img: '1414235077428-338989a2e8c0', d: [1, 1, 1, 1] },
+    { n: 'Beit Zaytoun', c: 'Lebanese', a: 'Old Town', o: 'Karim Haddad', s: 54, p: 'Starter', w: '6h ago', st: 'pe', l: 'New', img: '1555396273-367ea4eb4db5', d: [1, 1, 0, 1] },
+    { n: 'Maison Lumi\u00e8re', c: 'French', a: 'Garden District', o: 'Claire Dubois', s: 38, p: 'Premium', w: '11h ago', st: 'se', l: 'In review', img: '1517248135467-4c7edcad34c4', d: [1, 1, 1, 0] },
+    { n: 'Kumo Ramen', c: 'Japanese', a: 'Downtown', o: 'Kenji Mori', s: 30, p: 'Starter', w: '19h ago', st: 'se', l: 'In review', img: '1552566626-52f8b828add9', d: [1, 1, 1, 1] }
+  ];
+  var D = ['Trade licence', 'Owner ID', 'Food safety certificate', 'Bank account for payouts'], cur = 0, ok = 27, live = 2418;
+  function P(id, w) { return 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=' + w + '&q=70'; }
+  function open_() { return A.filter(function (x) { return x.st === 'pe' || x.st === 'se'; }).length; }
+  function list() {
+    document.getElementById('list').innerHTML = A.map(function (x, i) { return '<button type="button" class="aq-it' + (i === cur ? ' on' : '') + '" data-i="' + i + '"><img src="' + P(x.img, 120) + '" alt=""><div><b>' + x.n + '</b><small>' + x.c + ' · ' + x.a + ' · ' + x.w + '</small></div><span class="st ' + x.st + '">' + x.l + '</span></button>'; }).join('');
+    document.getElementById('kW').textContent = open_(); document.getElementById('kA').textContent = ok; document.getElementById('kL').textContent = live.toLocaleString('en-US');
+    var em = document.querySelector('.dside a.on em'); if (em) em.textContent = open_();
+  }
+  function det() {
+    var x = A[cur], miss = x.d.indexOf(0) > -1, done = x.st === 'ok' || x.st === 'no';
+    document.getElementById('det').innerHTML = '<div class="aq-cover"><img src="' + P(x.img, 1000) + '" alt=""><div><h2>' + x.n + '</h2>' + x.c + ' · ' + x.a + '</div></div><div class="aq-b"><div><h3>Restaurant details</h3><div class="kv"><span>Owner</span><b>' + x.o + '</b></div><div class="kv"><span>Seats</span><b>' + x.s + '</b></div><div class="kv"><span>Plan chosen</span><b>' + x.p + '</b></div><div class="kv"><span>Menu languages</span><b>EN · AR · FR · ES</b></div></div><div><h3>Documents</h3><div class="chkl">' + D.map(function (n, i) { return '<div><i class="' + (x.d[i] ? 'y">✓' : 'n">!') + '</i>' + n + (x.d[i] ? '' : ' <span class="muted">(missing)</span>') + '</div>'; }).join('') + '</div><h3 style="margin-top:16px">Photos</h3><div class="gal4">' + ['1414235077428-338989a2e8c0', '1555396273-367ea4eb4db5', '1552566626-52f8b828add9', '1600565193348-f74bd3c7ccdf'].map(function (p) { return '<img src="' + P(p, 160) + '" alt="">'; }).join('') + '</div></div></div><div class="aq-acts">' + (done ? '<span class="st ' + x.st + '">' + x.l + '</span>' : '<button class="btn btn--brand btn--sm" type="button" data-do="ok"' + (miss ? ' disabled style="opacity:.45;cursor:not-allowed"' : '') + '>Approve &amp; go live</button><button class="btn btn--ghost btn--sm" type="button" data-do="info">Ask for more info</button><button class="btn btn--ghost btn--sm" type="button" data-do="no" style="color:var(--brand)">Decline</button><span class="muted">' + (miss ? 'One document is still missing' : 'All documents received') + '</span>') + '</div>';
+  }
+  document.getElementById('list').addEventListener('click', function (e) { var b = e.target.closest('.aq-it'); if (!b) return; cur = +b.dataset.i; list(); det(); });
+  document.getElementById('det').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-do]'); if (!b || b.disabled) return; var x = A[cur];
+    if (b.dataset.do === 'ok') { x.st = 'ok'; x.l = 'Live'; ok++; live++; SufraToast(x.n + ' is live. The owner has been notified'); }
+    if (b.dataset.do === 'no') { x.st = 'no'; x.l = 'Declined'; SufraToast('Application declined. The owner has been notified'); }
+    if (b.dataset.do === 'info') { x.st = 'se'; x.l = 'In review'; SufraToast('Request sent to ' + x.o); }
+    list(); det();
+  });
+  list(); det();
+})();
+</script>
+</body>
+</html>
