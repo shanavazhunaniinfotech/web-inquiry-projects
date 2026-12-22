@@ -1,4 +1,4 @@
-/* Design 10: the stacked W from the brand guide cover opens into three layers as you scroll. */
+/* Version 6: the stacked W from the brand guide cover opens into three layers as you scroll. */
 (function () {
   var sec = document.querySelector('.stack'), w = document.querySelector('.w3'), sps = [].slice.call(document.querySelectorAll('.sp')), nav = [].slice.call(document.querySelectorAll('[data-go]')), D = 'M0 0 12.16 30.72 23.04 8.32 33.92 30.72 46.08 0', N = 20, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // back to front: deep gold, logo gold, champagne gold; the second colour is the edge

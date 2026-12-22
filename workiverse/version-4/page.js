@@ -1,4 +1,4 @@
-/* Design 9: menu, prompt demo, particle network, reveals */
+/* Version 4: menu, prompt demo, particle network, reveals */
 (function () {
   var d = document, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var burger = d.querySelector('.burger'), menu = d.getElementById('menu');

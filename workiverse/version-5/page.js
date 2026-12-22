@@ -1,4 +1,4 @@
-/* Design 8: menu, auto-rotating tabs, 3D stack tilt, count-up, reveals */
+/* Version 5: menu, auto-rotating tabs, 3D stack tilt, count-up, reveals */
 (function () {
   var d = document, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var burger = d.querySelector('.burger'), menu = d.getElementById('menu');

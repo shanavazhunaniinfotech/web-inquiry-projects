@@ -1,4 +1,4 @@
-/* Design 12: a field of points that forms the W, then a record, a graduation cap and a team. */
+/* Version 7: a field of points that forms the W, then a record, a graduation cap and a team. */
 (function () {
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, cv = document.getElementById('cos'), sec = document.querySelector('.cos'), nav = [].slice.call(document.querySelectorAll('[data-c]')), cps = [].slice.call(document.querySelectorAll('.cp'));
   var N = innerWidth < 821 ? 5200 : 11000, gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false });
