@@ -60,11 +60,19 @@ let tT;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('is-on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('is-on'), 2300); }
 $$('[data-toast]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); toast(b.dataset.toast); }));
 
-/* ---------------- brand accordion ---------------- */
-const accs = $$('.acc');
-accs.forEach(a => {
-  a.addEventListener('click', e => { if (a.classList.contains('is-open')) return; e.preventDefault(); accs.forEach(x => x.classList.toggle('is-open', x === a)); });
-  a.addEventListener('mouseenter', () => { if (matchMedia('(hover:hover) and (min-width: 900px)').matches) accs.forEach(x => x.classList.toggle('is-open', x === a)); });
+/* ---------------- brand worlds: cursor light + depth ---------------- */
+if (matchMedia('(hover:hover)').matches) $$('.bw').forEach(card => {
+  const layers = $$('[data-depth]', card);
+  let raf = 0;
+  card.addEventListener('pointermove', e => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--mx', `${x * 100}%`); card.style.setProperty('--my', `${y * 100}%`);
+      layers.forEach(l => { const d = +l.dataset.depth; l.style.setProperty('--tx', `${(x - .5) * d}px`); l.style.setProperty('--ty', `${(y - .5) * d}px`); });
+    });
+  });
+  card.addEventListener('pointerleave', () => { cancelAnimationFrame(raf); layers.forEach(l => { l.style.setProperty('--tx', '0px'); l.style.setProperty('--ty', '0px'); }); });
 });
 
 /* ---------------- bestsellers grid ---------------- */
@@ -256,7 +264,7 @@ addEventListener('keydown', e => {
 });
 
 /* ---------------- reveal on scroll ---------------- */
-$$('.trust__list, .sec-head, .accordion, .shop__grid, .ways__track, .bundle__card, .story__big, .story__grid, .facts, .rv-grid, .post, .ftr__top').forEach(el => el.classList.add('reveal'));
+$$('.trust__list, .sec-head, .bw-grid, .bw-more, .shop__grid, .ways__track, .bundle__card, .story__big, .story__grid, .facts, .rv-grid, .post, .ftr__top').forEach(el => el.classList.add('reveal'));
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { threshold: .08 });
 $$('.reveal').forEach(el => io.observe(el));
 
