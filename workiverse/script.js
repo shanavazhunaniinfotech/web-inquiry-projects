@@ -562,7 +562,7 @@
   function launcherGuard() {
     var l = chat.l, tick = false;
     function hits(r) {
-      var pts = [[r.left + 4, r.top + 4], [r.right - 4, r.top + 4], [r.left + 4, r.bottom - 4], [r.right - 4, r.bottom - 4], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]], seen = [];
+      var pts = [[r.left + 4, r.top + 4], [r.right - 4, r.top + 4], [r.left + 4, r.bottom - 4], [r.right - 4, r.bottom - 4], [(r.left + r.right) / 2, (r.top + r.bottom) / 2], [r.left + 4, (r.top + r.bottom) / 2], [r.right - 4, (r.top + r.bottom) / 2], [(r.left + r.right) / 2, r.top + 4], [(r.left + r.right) / 2, r.bottom - 4]], seen = [];
       l.style.visibility = 'hidden';
       pts.forEach(function (p) { (document.elementsFromPoint(p[0], p[1]) || []).forEach(function (e) { if (seen.indexOf(e) < 0) seen.push(e); }); });
       l.style.visibility = '';
