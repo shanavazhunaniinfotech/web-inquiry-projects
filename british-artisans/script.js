@@ -107,12 +107,14 @@
     const open = mmenu.hidden;
     mmenu.hidden = !open;
     burger.setAttribute("aria-expanded", open);
+    document.documentElement.classList.toggle("menu-open", open);
+    if (open) mmenu.style.top = hdr.offsetHeight + "px";
     lock(open);
     onScroll();
   });
   function closeMenus() {
     setMega(false);
-    if (!mmenu.hidden) { mmenu.hidden = true; burger.setAttribute("aria-expanded", false); lock(false); onScroll(); }
+    if (!mmenu.hidden) { mmenu.hidden = true; burger.setAttribute("aria-expanded", false); document.documentElement.classList.remove("menu-open"); lock(false); onScroll(); }
   }
 
   /* =================== SEASONAL COUNTDOWN + OCCASIONS =================== */
