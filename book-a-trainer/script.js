@@ -93,7 +93,7 @@
   function buildChat() {
     var l = document.createElement('button'); l.type = 'button'; l.className = 'b-launch'; l.setAttribute('aria-label', 'Open live chat'); l.innerHTML = IC.chat + '<i></i>';
     var p = document.createElement('section'); p.className = 'b-chat'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Live chat');
-    p.innerHTML = '<header><img src="../img/logo-mark.svg" alt="" width="34" height="34"><div><b>Book A Trainer</b><small></small></div><button type="button" class="b-x" aria-label="Close chat">' + IC.x + '</button></header><div class="msgs" aria-live="polite"></div><div class="chips"></div><form><label class="vh" for="b-ci">Type your message</label><textarea id="b-ci" rows="1" placeholder="Type your message…"></textarea><button type="submit" aria-label="Send">' + IC.send + '</button></form><p>Prototype chat: messages are not sent or stored.</p>';
+    p.innerHTML = '<header><img src="../img/logo-mark-gold.svg" alt="" width="34" height="34"><div><b>Book A Trainer</b><small></small></div><button type="button" class="b-x" aria-label="Close chat">' + IC.x + '</button></header><div class="msgs" aria-live="polite"></div><div class="chips"></div><form><label class="vh" for="b-ci">Type your message</label><textarea id="b-ci" rows="1" placeholder="Type your message…"></textarea><button type="submit" aria-label="Send">' + IC.send + '</button></form><p>Prototype chat: messages are not sent or stored.</p>';
     document.body.appendChild(l); document.body.appendChild(p); C.l = l; C.p = p; C.m = $('.msgs', p); C.c = $('.chips', p); C.t = $('textarea', p);
     l.addEventListener('click', function () { openChat(); }); $('.b-x', p).addEventListener('click', function () { closeChat(); });
     $('form', p).addEventListener('submit', function (e) { e.preventDefault(); say(C.t.value); });
@@ -280,7 +280,7 @@
       var t = e.target.closest('[data-close],[data-chat],[data-contact],[data-auth],[data-add],[data-session],[data-request],[data-basket],[data-info],[data-goto],[data-only],[data-sector]'); 
       if (t) {
         var d = t.dataset;
-        if ('close' in d) { closeModal(); closeBasket(); } else if ('chat' in d) openChat(d.chat); else if ('contact' in d) contact(); else if ('auth' in d) auth(d.auth, d.role); else if ('add' in d) add(+d.add); else if ('session' in d) sessionModal(+d.session); else if ('request' in d) requestModal(d.request); else if ('basket' in d) openBasket(); else if ('info' in d) info(d.info);
+        if ('close' in d) { closeModal(); closeBasket(); } else if ('chat' in d) openChat(d.chat); else if ('contact' in d) contact(); else if ('auth' in d) auth(d.auth, d.role); else if ('add' in d) add(+d.add, +d.n); else if ('session' in d) sessionModal(+d.session); else if ('request' in d) requestModal(d.request); else if ('basket' in d) openBasket(); else if ('info' in d) info(d.info);
         else if ('goto' in d) { closeModal(true); closeMenus(); go(d.goto); } else if ('only' in d) { F = { sec: 'All', fmt: '', q: '', ids: d.only.split(',').map(Number) }; redraw(); go('#sessions'); } else if ('sector' in d) { closeMenus(); F = { sec: d.sector, fmt: '', q: '', ids: null }; redraw(); go('#sessions'); }
       }
       if (!e.target.closest('#menu,.burger')) closeMenus(); else { var a = e.target.closest('#menu a'); if (a) closeMenus(); }
