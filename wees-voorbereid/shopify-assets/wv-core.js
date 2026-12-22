@@ -23,7 +23,8 @@
     if (!P[k].s) P[k].s = x.n;
   });
   const PACKS = ['basis', 'plus', 'premium'].filter(k => P[k]);
-  const SINGLES = Object.keys(P).filter(k => !P[k].pack);
+  const ORDER = ['radiosolar', 'ehbo', 'powerbank', 'zaklampsolar', 'zonnepaneel', 'zak', 'nooddeken', 'zakmes', 'radio', 'batterijen', 'survivalmes', 'aanstekers', 'zaklamp', 'powerbanksmall', 'bigsolar', 'thermometer', 'klapmes'];
+  const SINGLES = Object.keys(P).filter(k => !P[k].pack).sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
   const pic = k => P[k] ? (P[k].cut || P[k].img) : '';
   const photo = k => P[k] ? P[k].img : '';
   const url = k => P[k] ? P[k].url : '/collections/all';
