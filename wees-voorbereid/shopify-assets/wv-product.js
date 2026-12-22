@@ -89,7 +89,7 @@
       $('#pdBuy').innerHTML = `<form class="pd-notify" id="notify"><label class="sr" for="nEm">E-mailadres</label><input id="nEm" type="email" placeholder="jouw@email.be" required><button class="btn btn-ink" type="submit">Mail mij als hij terug is</button></form>
         <a class="pd-alt" href="${url(alt[0])}" data-sw="${P[alt[0]].pack ? alt[0] : ''}"><img src="${pic(alt[0])}" alt=""><span><small>Niet wachten?</small><b>${P[alt[0]].n}</b><em>${alt[1]}</em></span><strong>${eur(P[alt[0]].p)}</strong></a>`;
       $('#notify').addEventListener('submit', e => { e.preventDefault(); const f = new FormData(); f.append('form_type', 'contact'); f.append('utf8', '✓'); f.append('contact[email]', $('#nEm').value); f.append('contact[body]', 'Terug op voorraad melding: ' + p.n);
-        fetch('/contact', { method: 'POST', body: f }).finally(() => { e.target.outerHTML = '<p class="pd-notified">✓ Top! We mailen je zodra hij terug op voorraad is.</p>'; }); });
+        fetch(WV.ROOT + 'contact', { method: 'POST', body: f }).finally(() => { e.target.outerHTML = '<p class="pd-notified">✓ Top! We mailen je zodra hij terug op voorraad is.</p>'; }); });
     } else {
       $('#pdBuy').innerHTML = `<div class="qty pd-qty"><button data-d="-1" aria-label="Minder">−</button><span id="qtyN">${qty}</span><button data-d="1" aria-label="Meer">+</button></div><button class="btn btn-y btn-lg pd-atc" id="atc"></button>`;
     }
@@ -151,7 +151,7 @@
         ${(P.zak ? p.miss || [] : []).map(() => `<figure class="in-it in-miss"><span class="in-up">Niet in BASIS</span><span class="in-img"><img src="${CUT('zak')}" alt="Waterdichte opbergzak" loading="lazy"></span><figcaption><b>Opbergzak</b>los te koop · ${eur(P.zak.p)}</figcaption><button class="btn btn-ink btn-sm" data-up="zak">+ Voeg toe</button></figure>`).join('')}</div>
         <div class="in-add"><div class="in-add-t"><b>Zelf nog toevoegen</b><p>Het pakket bevat de toestellen en hulpmiddelen. Dit leg je er zelf bij:</p></div>
           <ul><li>Water: 3 liter per persoon per dag</li><li>Houdbare voeding</li><li>Je medicatie</li><li>Contant geld &amp; kopieën van documenten</li></ul>
-          <a href="/#checklist" class="btn btn-ink">Gratis 72u-checklist</a></div>`;
+          <a href="${WV.ROOT}#checklist" class="btn btn-ink">Gratis 72u-checklist</a></div>`;
     } else {
       const L = (IN[k] && IN[k].length ? IN[k] : PACKS).filter(x => P[x]);
       const has = IN[k] && IN[k].length;
@@ -221,7 +221,7 @@
     const p = P[k];
     document.title = `${p.n}${p.pack ? ' voor 72 uur' : ''} | Wees Voorbereid`;
     const md = document.querySelector('meta[name=description]'); if (md && p.lead) md.content = p.lead;
-    $('#crumbs').innerHTML = `<a href="/">Home</a><span>/</span><a href="/collections/${p.pack ? 'noodpakketten' : (p.cat || 'all').toLowerCase()}">${p.pack ? 'Noodpakketten' : p.cat}</a><span>/</span><span aria-current="page">${p.s || p.n}</span>`;
+    $('#crumbs').innerHTML = `<a href="${WV.ROOT}">Home</a><span>/</span><a href="${WV.ROOT}collections/${p.pack ? 'noodpakketten' : (p.cat || 'all').toLowerCase()}">${p.pack ? 'Noodpakketten' : p.cat}</a><span>/</span><span aria-current="page">${p.s || p.n}</span>`;
     $('#galBadge').textContent = p.c ? `−${Math.round((1 - p.p / p.c) * 100)}%` : '';
     $('#galBadge').hidden = !p.c;
     gallery(p); buybox(); acc(); inside(); compare(); reviews(); cross(); faq();

@@ -95,7 +95,7 @@
   const singles = (window.WV_SHELF && window.WV_SHELF.length ? window.WV_SHELF.map(WV.key) : WV.SINGLES).filter(k => P[k] && !P[k].pack);
   $('#gridP').innerHTML = singles.map(k => { const p = P[k];
     return `<article class="pc" data-cat="${p.cat}"><a href="${url(k)}" class="pc-img" draggable="false">${p.promo ? '<span class="pc-tag">Promo</span>' : ''}<img src="${pic(k)}" alt="${p.n}" loading="lazy" draggable="false"></a><div class="pc-b"><span class="pc-cat">${p.cat}</span><h3><a href="${url(k)}" draggable="false">${p.n}</a></h3><div class="pc-f"><span class="pc-p">${p.from ? '<small>vanaf</small>' : ''}${eur(p.p)}${p.c ? `<s>${eur(p.c)}</s>` : ''}</span><button class="qadd" data-qadd="${k}" aria-label="${p.n} toevoegen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div></div></article>`; }).join('')
-    + `<a href="${window.WV_SHELF_URL || '/collections/losse-producten'}" class="pc pc-more"><span>Bekijk alle<br><em>losse producten</em></span><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>`;
+    + `<a href="${window.WV_SHELF_URL || WV.ROOT + 'collections/losse-producten'}" class="pc pc-more"><span>Bekijk alle<br><em>losse producten</em></span><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>`;
   const shelf = $('#shelf');
   $$('#chips button').forEach(b => b.addEventListener('click', () => {
     $$('#chips button').forEach(x => x.classList.remove('on')); b.classList.add('on');

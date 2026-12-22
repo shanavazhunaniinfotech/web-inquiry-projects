@@ -80,7 +80,7 @@
     $('#crumbC').innerHTML = st.c === 'all' ? '' : `<span>/</span>${c.chip}`;
     document.title = `${c.title} | Wees Voorbereid`;
     const q = new URLSearchParams(); if (st.c !== 'all') q.set('c', st.c); if (st.sort !== 'aanbevolen') q.set('sort', st.sort);
-    q.delete('c'); history.replaceState(null, '', '/collections/' + C2H[st.c] + (q.toString() ? '?' + q : ''));
+    q.delete('c'); history.replaceState(null, '', WV.ROOT + 'collections/' + C2H[st.c] + (q.toString() ? '?' + q : ''));
     if (user) { const top = $('#producten').offsetTop - 70; if (scrollY > top) WV.lenis ? WV.lenis.scrollTo(top, { immediate: true }) : scrollTo(0, top); }
     tick();
   }

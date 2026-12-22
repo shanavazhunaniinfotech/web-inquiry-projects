@@ -7,7 +7,9 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer:fine)').matches;
   /* absolute paths, so the same code works on /versie-2/, /versie-2/shop/ and /versie-2/product/ */
-  const BASE = '/';
+  const ROOT = (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
+  const BASE = ROOT;
+  const LANG = (document.documentElement.lang || 'nl').slice(0, 2);
 
   /* ---------- Catalogue: built by Shopify (snippets/wv-data.liquid) from the real products ---------- */
   const D = window.WV_DATA || { products: [] };
@@ -27,7 +29,7 @@
   const SINGLES = Object.keys(P).filter(k => !P[k].pack).sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
   const pic = k => P[k] ? (P[k].cut || P[k].img) : '';
   const photo = k => P[k] ? P[k].img : '';
-  const url = k => P[k] ? P[k].url : '/collections/all';
+  const url = k => P[k] ? P[k].url : ROOT + 'collections/all';
   const I = D.img || {};
   /* Real reviews from the current site, word for word. k = product they are about */
   const R = [
@@ -57,7 +59,7 @@
     const k = cut(), now = bxl(), ship = k.open ? now : plusWork(now, 1);
     return { ship, be: plusWork(ship, 1), nl: plusWork(ship, 2, ['12-26']) };
   }
-  const day = d => d.toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const day = d => d.toLocaleDateString({ fr: 'fr-BE', en: 'en-GB' }[LANG] || 'nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
   const pad = n => String(n).padStart(2, '0');
 
   /* ---------- Announcement ---------- */
@@ -133,7 +135,7 @@
     $('#drCount').textContent = n;
     const body = $('#drBody');
     if (!cart.length) {
-      body.innerHTML = P.premium ? `<div class="empty"><b>Nog niets in je winkelwagen</b>De meeste gezinnen kiezen PREMIUM.<br><button class="btn btn-ink" data-add="premium">PREMIUM toevoegen · ${eur(P.premium.p)}</button></div>` : `<div class="empty"><b>Nog niets in je winkelwagen</b><a class="btn btn-ink" href="/collections/all">Naar de shop</a></div>`;
+      body.innerHTML = P.premium ? `<div class="empty"><b>Nog niets in je winkelwagen</b>De meeste gezinnen kiezen PREMIUM.<br><button class="btn btn-ink" data-add="premium">PREMIUM toevoegen · ${eur(P.premium.p)}</button></div>` : `<div class="empty"><b>Nog niets in je winkelwagen</b><a class="btn btn-ink" href="${ROOT}collections/all">Naar de shop</a></div>`;
     } else {
       body.innerHTML = cart.map(l => { const p = P[l.k] || {};
         return `<div class="cl"><a href="${l.url}" class="cl-img ${p.cut ? 'cut' : ''}"><img src="${p.cut || l.img}" alt=""></a><div><h4><a href="${l.url}">${l.n}</a></h4><small>${l.vt || p.d || p.cat || ''}</small><br><div class="qty"><button data-q="-1" data-key="${l.key}" aria-label="Minder">−</button><span>${l.q}</span><button data-q="1" data-key="${l.key}" aria-label="Meer">+</button></div></div><div class="cl-r"><b>${eur(l.line)}</b>${l.cmp > l.line ? `<s>${eur(l.cmp)}</s>` : ''}<button class="rm" data-rm="${l.key}">Verwijder</button></div></div>`; }).join('');
@@ -177,7 +179,7 @@
     if (qa) { e.preventDefault(); add(qa.dataset.qadd); qa.classList.add('added'); setTimeout(() => qa.classList.remove('added'), 1500); }
   });
   function flash(b, txt = '✓ Toegevoegd') { if (!b.classList.contains('btn')) return; const t = b.innerHTML; b.classList.add('added'); b.innerHTML = txt; setTimeout(() => { b.classList.remove('added'); b.innerHTML = t; }, 1500); }
-  $('#checkout') && $('#checkout').addEventListener('click', () => { location.href = '/checkout'; });
+  $('#checkout') && $('#checkout').addEventListener('click', () => { location.href = ROOT + 'checkout'; });
 
   /* ---------- Toast ---------- */
   let tt; function toast(m) { const tEl = $('#toast'); if (!tEl) return; tEl.textContent = m; tEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => tEl.classList.remove('on'), 2600); }
@@ -238,7 +240,7 @@
     lenis ? lenis.scrollTo(el, { offset: -80 }) : el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   });
 
-  window.WV = { BASE, I, $, $$, P, KEY, key, PACKS, SINGLES, R, eur, pic, photo, url, FREE, reduce, fine, add, addMany, refresh, variantOf, openCart, closeCart, toast, flash, cut, delivery, day, pad, reviewCard, initAcc, slider, sub, count, lines: () => cart.slice(), change, onCart: f => { hooks.push(f); f(sub(), count()); }, get lenis() { return lenis; } };
+  window.WV = { ROOT, LANG, BASE, I, $, $$, P, KEY, key, PACKS, SINGLES, R, eur, pic, photo, url, FREE, reduce, fine, add, addMany, refresh, variantOf, openCart, closeCart, toast, flash, cut, delivery, day, pad, reviewCard, initAcc, slider, sub, count, lines: () => cart.slice(), change, onCart: f => { hooks.push(f); f(sub(), count()); }, get lenis() { return lenis; } };
   cartData ? setCart(cartData) : refresh();
   addEventListener('pageshow', e => e.persisted && refresh());
 })();

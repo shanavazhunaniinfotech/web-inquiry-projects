@@ -95,6 +95,6 @@
     const eta = () => { const k = cut(), d = delivery(); $('#cpEta').innerHTML = k.open ? `Bestel binnen <b>${k.h}u ${pad(k.m)}m</b> · vandaag verzonden` : `Verwacht in België: <b>${day(d.be)}</b>`; };
     eta(); setInterval(eta, 30000);
     WV.onCart(draw);
-    $('#cpCheckout').addEventListener('click', () => { location.href = '/checkout'; });
+    $('#cpCheckout').addEventListener('click', () => { location.href = WV.ROOT + 'checkout'; });
   }
 })();
