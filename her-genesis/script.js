@@ -82,7 +82,7 @@
       stars = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H * .8, r: Math.random() * 1.2 + .2, p: Math.random() * 6.28, s: .5 + Math.random() * 1.5 })); };
     size(); addEventListener('resize', size);
     new IntersectionObserver(e => vis = e[0].isIntersecting).observe(c);
-    const draw = t => { if (vis) { x.clearRect(0, 0, W, H); stars.forEach(s => { const a = reduce ? .5 : .25 + .45 * (.5 + .5 * Math.sin(t / 1000 * s.s + s.p)); x.fillStyle = `rgba(255,236,226,${a})`; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.28); x.fill(); }); } if (!reduce) requestAnimationFrame(draw); };
+    const draw = t => { if (vis) { x.clearRect(0, 0, W, H); stars.forEach(s => { const a = reduce ? .5 : .25 + .45 * (.5 + .5 * Math.sin(t / 1000 * s.s + s.p)); x.fillStyle = `rgba(242,232,217,${a})`; x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.28); x.fill(); }); } if (!reduce) requestAnimationFrame(draw); };
     requestAnimationFrame(draw);
   })();
 
