@@ -637,7 +637,7 @@
     });
   }
   var ADM = {
-    enrol: ['Enrol all new starters in Induction and remind them on Friday', ['Find 7 people who started in the last 30 days', 'Enrol them in the Induction program', 'Send a reminder on Friday at 9am']],
+    enrol: ['Enrol all new starters in Induction and remind them on Friday', ['Find 7 people who started in the last 30 days', 'Enrol them in the Induction programme', 'Send a reminder on Friday at 9am']],
     report: ['Show completion rate by team this quarter', ['Build a bar chart of completion by team', 'Use courses due between 1 October and 31 December', 'Add it to your dashboard']],
     cert: ['Who has a first aid certificate expiring next month?', ['Find 4 people with certificates expiring in January', 'List them with their manager', 'Offer to book a refresher session']]
   };
