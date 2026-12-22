@@ -160,6 +160,16 @@
   /* =================== GIFT CONCIERGE =================== */
   const answers = { who: "her", love: "cosy", budget: "75" };
   const labels = { who: "my partner", love: "cosy nights in", budget: "£75" };
+  // Open the list upwards when there is not enough room below it
+  function placeList(pk) {
+    const ul = $(".pick__list", pk), r = pk.getBoundingClientRect(), bar = $(".mbar");
+    const floor = bar && bar.offsetHeight ? Math.min(innerHeight, bar.getBoundingClientRect().top) : innerHeight;
+    const below = floor - r.bottom - 30, above = r.top - Math.max(0, hdr.getBoundingClientRect().bottom) - 50;
+    ul.style.maxHeight = "";
+    const up = ul.offsetHeight > below && above > below;
+    pk.classList.toggle("is-up", up);
+    ul.style.maxHeight = Math.max(150, up ? above : below) + "px";
+  }
   $$(".pick").forEach((pk) => {
     const btn = $(".pick__btn", pk), key = pk.dataset.pick;
     $$("li", pk)[0] && $$("li", pk).forEach((li) => { if (li.textContent === labels[key]) li.classList.add("is-sel"); });
@@ -167,6 +177,7 @@
       e.stopPropagation();
       const open = !pk.classList.contains("is-open");
       $$(".pick").forEach((x) => { x.classList.remove("is-open"); $(".pick__btn", x).setAttribute("aria-expanded", false); });
+      if (open) placeList(pk);
       pk.classList.toggle("is-open", open); btn.setAttribute("aria-expanded", open);
     });
     $$("li", pk).forEach((li) => li.addEventListener("click", (e) => {
@@ -187,8 +198,15 @@
     const loveCat = { cosy: ["home", "well"], style: ["style"], taste: ["food"], craft: ["home", "style"], well: ["well", "home"] }[answers.love];
     const score = (p) => (p.for.includes(who) ? 4 : 0) + (loveCat.includes(p.cat) ? 3 : 0) + (p.price <= max ? 3 + (p.price / max) : -6) + p.saves / 1000;
     cMatches = P.slice().sort((a, b) => score(b) - score(a)).slice(0, 4);
-    $("#cresTitle").innerHTML = `Four gifts for <em>${labels.who}</em>, who loves <em>${labels.love}</em>${max < 999 ? `, all under <em>${labels.budget}</em>` : ""}.`;
-    $("#cresGrid").innerHTML = cMatches.map((p, i) => card(p, i === 0 ? "Best match" : "")).join("");
+    const under = max < 999 ? `, all under <em>${labels.budget}</em>` : "";
+    const fits = cMatches.some((p) => p.for.includes(who)), note = $("#cresNote");
+    $("#cresTitle").innerHTML = fits ? `Four gifts for <em>${labels.who}</em>, who loves <em>${labels.love}</em>${under}.` : `Four other ideas${under}.`;
+    note.hidden = fits;
+    if (!fits) {
+      const near = P.filter((p) => p.for.includes(who)).sort((a, b) => a.price - b.price)[0];
+      note.innerHTML = `We do not have a gift for ${labels.who} under ${labels.budget} yet.` + (near ? ` The closest is the <button class="ulink" type="button" data-quick="${near.id}">${near.name}</button> at ${gbp(near.price)}.` : "");
+    }
+    $("#cresGrid").innerHTML = cMatches.map((p, i) => card(p, i === 0 && fits ? "Best match" : "")).join("");
     syncHearts();
     openModal($("#cres"));
   });
@@ -397,12 +415,26 @@
   function closeSearch() { if (search.hidden) return; search.hidden = true; lock(false); }
   $("#searchBtn").addEventListener("click", openSearch);
   search.addEventListener("click", (e) => { if (e.target === search || e.target.closest("[data-close]")) closeSearch(); });
+  // Words shoppers use that are not in the product text
+  const SYN = { whisky: ["malt"], whiskey: ["malt"], scotch: ["malt"], bag: ["crossbody", "weekender"], handbag: ["crossbody"], earring: ["hoop"], jewellery: ["pearl", "gold"], jewelry: ["pearl", "gold"], lamp: ["pendant"], biscuit: ["shortbread"], sweet: ["chocolate", "honey"] };
+  const WHO = { him: "him", his: "him", men: "him", man: "him", dad: "him", father: "him", brother: "him", husband: "him", boyfriend: "him", grandad: "him", her: "her", women: "her", woman: "her", mum: "her", mother: "her", sister: "her", wife: "her", girlfriend: "her", gran: "her", foodie: "food" };
+  const SKIP = new Set("a an and the for of in from to with my or some gift present idea something under below less than up lover".split(" "));
+  const plain = (t) => " " + t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’']/g, "").replace(/[^a-z0-9]+/g, " ").trim() + " ";
+  const single = (w) => (/(ch|sh|ss|x)es$/.test(w) ? w.slice(0, -2) : w.length > 3 ? w.replace(/s$/, "") : w);
+  const HAY = Object.fromEntries(P.map((p) => { const m = MAKERS[p.maker]; return [p.id, plain([p.name, m.name, m.place, m.nation, p.cat, p.desc].join(" "))]; }));
+  function findGifts(q) {
+    const price = q.match(/(?:under|below|less than|up to)\s*£?\s*(\d+)|£\s*(\d+)/);
+    const max = price ? +(price[1] || price[2]) : Infinity;
+    const words = plain(price ? q.replace(price[0], " ") : q).trim().split(" ").map((w) => (WHO[w] ? w : single(w))).filter((w) => w && !SKIP.has(w));
+    const hit = (p, w) => { const who = WHO[w]; return who ? p.for.includes(who) : [w, ...(SYN[w] || [])].some((x) => HAY[p.id].includes(" " + x)); };
+    const pool = P.filter((p) => p.price < max).map((p) => ({ p, n: words.filter((w) => hit(p, w)).length }));
+    const all = pool.filter((x) => x.n === words.length);
+    // No gift matches every word: show the ones that match the most
+    return (all.length ? all : pool.filter((x) => x.n).sort((a, b) => b.n - a.n)).map((x) => x.p);
+  }
   function renderSearch(q) {
     q = q.trim().toLowerCase();
-    let res;
-    if (!q) res = P.slice().sort((a, b) => b.saves - a.saves).slice(0, 4);
-    else if (/under|£50/.test(q)) res = P.filter((p) => p.price < 50);
-    else { const k = q.replace(/s$/, ""); res = P.filter((p) => { const m = MAKERS[p.maker]; return (p.name + " " + m.name + " " + m.place + " " + m.nation + " " + p.cat + " " + p.desc).toLowerCase().includes(k); }); }
+    const res = q ? findGifts(q) : P.slice().sort((a, b) => b.saves - a.saves).slice(0, 4);
     $("#sRes").innerHTML = (q ? "" : '<p class="search__lbl">Trending gifts</p>') + (res.length ? res.slice(0, 8).map((p) => `<button class="sres" type="button" data-quick="${p.id}"><img src="${U(p.img, 320)}" alt="" loading="lazy"><b>${p.name}</b><small>${MAKERS[p.maker].name} · ${gbp(p.price)}</small></button>`).join("") : `<p class="search__empty">No matches for “${q.replace(/[<>&]/g, "")}” yet. Try the <button class="ulink" type="button" data-open-concierge>Gift Concierge</button>.</p>`);
   }
   sInput.addEventListener("input", () => renderSearch(sInput.value));
