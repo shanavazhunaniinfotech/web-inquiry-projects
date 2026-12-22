@@ -1,6 +1,7 @@
 /* Loud Hours: shared logic for the three homepage concepts.
    Everything in DATA would come from WordPress (artists, stages, days, set times, tickets). */
 (() => {
+const ROOT = document.currentScript.src.replace(/core\.js.*$/, '');
 const DATA = {
   open: '2027-06-18T14:00:00-07:00',
   dayStart: { fri: '2027-06-18', sat: '2027-06-19', sun: '2027-06-20' },
@@ -67,7 +68,7 @@ const DATA = {
   ]
 };
 const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-const A = DATA.artists.map(([id, name, genre, day, stage, s, e, head, ph]) => ({ id, name, genre, day, stage, s: mins(s), e: mins(e), head: !!head, img: `../img/ph${ph}.webp`, stageName: DATA.stages[stage] }));
+const A = DATA.artists.map(([id, name, genre, day, stage, s, e, head, ph]) => ({ id, name, genre, day, stage, s: mins(s), e: mins(e), head: !!head, img: `${ROOT}img/ph${ph}.webp`, wide: `${ROOT}img/hw${ph}.webp`, stageName: DATA.stages[stage] }));
 const byId = Object.fromEntries(A.map(a => [a.id, a]));
 const dayOf = id => DATA.days.find(d => d[0] === id);
 const clock = m => { const h = Math.floor(m / 60) % 24; return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; };
@@ -92,7 +93,7 @@ const when = a => `${dayOf(a.day)[1]} ${clock(a.s)}`;
 const base = {
   head: a => `<article class="hl s-${a.stage}"><img src="${a.img}" alt="" width="640" height="800" loading="lazy" draggable="false"><div class="hl-b"><h3>${a.name}</h3><p class="hl-m"><span class="tag">${a.stageName}</span><span>${a.genre}</span></p><p class="hl-t">${when(a)}</p>${addBtn(a, 1)}</div></article>`,
   line: a => `<article class="ar s-${a.stage}"><img src="${a.img}" alt="" width="640" height="800" loading="lazy"><div><h3>${a.name}</h3><p>${a.genre}</p><p class="ar-t"><span class="tag">${a.stageName}</span> ${clock(a.s)}</p></div>${addBtn(a)}</article>`,
-  slot: a => `<div class="slot s-${a.stage}"><time>${clock(a.s)}</time><div><b>${a.name}</b><small><span class="st">${a.stageName} · </span>${a.genre} · until ${clock(a.e)}</small></div>${addBtn(a)}</div>`
+  slot: a => `<div class="slot s-${a.stage}"><time>${clock(a.s)}</time><div><b>${a.name}</b><small><span class="st">${a.stageName}</span><span class="sp"> · </span>${a.genre} · until ${clock(a.e)}</small></div>${addBtn(a)}</div>`
 };
 const toastEl = document.createElement('div');
 toastEl.className = 'toast'; toastEl.setAttribute('role', 'status');
@@ -114,6 +115,12 @@ const tables = {
     const lanes = Object.entries(DATA.stages).filter(([k]) => stage === 'all' || stage === k).map(([k, n]) =>
       `<div class="lane s-${k}"><h3>${n}</h3><div class="lane-t">${list.filter(a => a.stage === k).sort((a, b) => a.s - b.s).map(a => `<button type="button" class="bar" data-add="${a.id}" data-name="${a.name}" style="left:${pct(a.s)}%;width:${pct(a.e) - pct(a.s)}%"><b>${a.name}</b><small>${clock(a.s)}</small><i>${icon.plus}${icon.check}</i></button>`).join('')}</div></div>`).join('');
     return `<div class="tg-s" tabindex="0" role="region" aria-label="Timetable, scroll sideways for later sets"><div class="tg"><div class="hours">${hours.join('')}</div>${lanes}</div></div>`;
+  },
+  // stages side by side, time runs down
+  columns(list) {
+    const ks = Object.keys(DATA.stages).filter(k => stage === 'all' || stage === k), from = 15 * 60, H = [];
+    for (let h = 15; h <= 24; h++) H.push(`<span style="--y:${h * 60 - from}">${clock(h * 60).replace(':00', '')}</span>`);
+    return `<div class="tc" style="--n:${ks.length}"><div class="tc-h">${ks.map(k => `<h3 class="s-${k}">${DATA.stages[k]}</h3>`).join('')}</div><div class="tc-b"><div class="tc-t" aria-hidden="true">${H.join('')}</div>${ks.map(k => `<div class="tc-c s-${k}">${list.filter(a => a.stage === k).sort((a, b) => a.s - b.s).map(a => `<button type="button" class="blk" data-add="${a.id}" data-name="${a.name}" style="--y:${a.s - from};--d:${a.e - a.s}"><b>${a.name}</b><small>${clock(a.s)}</small><i>${icon.plus}${icon.check}</i></button>`).join('')}</div>`).join('')}</div></div>`;
   },
   // one list in time order, grouped by hour
   agenda(list) {
@@ -152,17 +159,18 @@ function drawNow() {
     const cur = l.find(a => a.s <= n.m && n.m < a.e), nx = l.find(a => a.s > n.m);
     const main = cur || nx;
     const wait = nx && nx.s - n.m, w = wait >= 60 ? `${Math.floor(wait / 60)} hr${wait % 60 ? ` ${wait % 60} min` : ''}` : `${wait} min`;
-    return `<article class="nw s-${k}${cur ? ' on' : ''}"><p class="nw-s"><span class="tag">${name}</span><em>${cur ? 'On now' : nx ? `In ${w}` : 'Closed'}</em></p>
+    return `<article class="nw s-${k}${cur ? ' on' : ''}" style="--p:${cur ? (n.m - cur.s) / (cur.e - cur.s) * 100 : 0}%"><p class="nw-s"><span class="tag">${name}</span><em>${cur ? 'On now' : nx ? `In ${w}` : 'Closed'}</em></p>
       <div class="nw-m"><div><h3>${main ? main.name : 'That’s all for tonight'}</h3><p>${cur ? `${cur.genre} · ${cur.e - n.m} min left` : nx ? `${nx.genre} · ${clock(nx.s)}` : 'See you tomorrow'}</p></div>${main ? addBtn(main) : ''}</div>
       <div class="nw-p"><i style="width:${cur ? (n.m - cur.s) / (cur.e - cur.s) * 100 : 0}%"></i></div>
       <p class="nw-n">${cur && nx ? `Next: <b>${nx.name}</b>, ${clock(nx.s)}` : cur ? 'Last act of the night here' : '&nbsp;'}</p></article>`;
   }).join('');
+  dispatchEvent(new CustomEvent('lh:now', { detail: n.m }));
   sync();
 }
 function initNow() {
   const box = $('[data-now-ctrl]'); if (!box) return;
   // on festival days this section moves to the top of the page
-  if (festivalNow()) { $('main > section').after($('#now')); box.hidden = true; setInterval(drawNow, 3e4); return drawNow(); }
+  if (festivalNow()) { if ($('main > section') !== $('#now')) $('main > section').after($('#now')); box.hidden = true; setInterval(drawNow, 3e4); return drawNow(); }
   box.innerHTML = `<label for="now-r">Slide to preview any time on Saturday</label><input id="now-r" type="range" min="900" max="1435" step="5" value="${sim.m}"><p>During the festival this follows the real time by itself.</p>`;
   $('#now-r').addEventListener('input', e => { sim.m = +e.target.value; e.target.setAttribute('aria-valuetext', clock(sim.m)); drawNow(); });
   drawNow();
@@ -273,14 +281,17 @@ function carousel(box) {
   let down = null, moved = false;
   const at = () => { const c = tr.scrollLeft + tr.clientWidth / 2; return cards.reduce((b, k, i) => Math.abs(k.offsetLeft + k.offsetWidth / 2 - c) < Math.abs(cards[b].offsetLeft + cards[b].offsetWidth / 2 - c) ? i : b, 0); };
   const go = i => { const k = cards[Math.max(0, Math.min(cards.length - 1, i))]; tr.scrollTo({ left: k.offsetLeft + k.offsetWidth / 2 - tr.clientWidth / 2, behavior: calm ? 'auto' : 'smooth' }); };
-  tr.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; down = { x: e.clientX, l: tr.scrollLeft }; moved = false; });
+  tr.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; down = { x: e.clientX, l: tr.scrollLeft, i: at() }; moved = false; });
   addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x; if (Math.abs(dx) > 5) { moved = true; tr.classList.add('drag'); } if (moved) tr.scrollLeft = down.l - dx; });
-  addEventListener('pointerup', e => { if (!down) return; const dx = e.clientX - down.x; down = null; if (moved) { let i = at(); tr.classList.remove('drag'); go(i); } });
+  addEventListener('pointerup', e => { if (!down) return; const dx = e.clientX - down.x; if (moved) { let i = at(); if (i === down.i && Math.abs(dx) > 60) i += dx < 0 ? 1 : -1; tr.classList.remove('drag'); go(i); } down = null; });
   tr.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   const step = d => { const max = tr.scrollWidth - tr.clientWidth, w = cards[1].offsetLeft - cards[0].offsetLeft; tr.scrollTo({ left: Math.max(0, Math.min(max, tr.scrollLeft + d * w)), behavior: calm ? 'auto' : 'smooth' }); };
   $('[data-prev]', box)?.addEventListener('click', () => step(-1));
   $('[data-next]', box)?.addEventListener('click', () => step(1));
-  const paint = () => { const m = at(); cards.forEach((c, i) => c.classList.toggle('mid', i === m)); const p = $('[data-prog]', box); if (p) p.style.transform = `translateX(${tr.scrollLeft / Math.max(1, tr.scrollWidth - tr.clientWidth) * 300}%)`; };
+  const paint = () => { const m = at(); cards.forEach((c, i) => c.classList.toggle('mid', i === m)); const p = $('[data-prog]', box); if (p) p.style.transform = `translateX(${tr.scrollLeft / Math.max(1, tr.scrollWidth - tr.clientWidth) * 300}%)`; idx.forEach((b, i) => b.setAttribute('aria-pressed', i === m)); };
+  // optional list of names that jumps to a card
+  const ix = $('[data-index]', box); if (ix) ix.innerHTML = A.filter(a => a.head).map(a => `<button type="button" class="s-${a.stage}"><b>${a.name}</b><small>${when(a)}</small></button>`).join('');
+  const idx = ix ? [...ix.children] : []; idx.forEach((b, i) => b.addEventListener('click', () => go(i)));
   tr.addEventListener('scroll', () => requestAnimationFrame(paint), { passive: true });
   if (cfg.centre) tr.scrollLeft = cards[2].offsetLeft + cards[2].offsetWidth / 2 - tr.clientWidth / 2;
   paint();
@@ -296,7 +307,8 @@ function count() {
 /* ---------- preview bar and design notes ---------- */
 function preview() {
   const bar = $('.pv');
-  bar.innerHTML = `<nav aria-label="Design options"><a href="../">All</a>${[['night-poster', 'A'], ['sunset-heat', 'B'], ['bold-print', 'C']].map(([u, n]) => `<a href="../${u}/"${cfg.id === u ? ' aria-current="page"' : ''} aria-label="Design ${n}">${n}</a>`).join('')}</nav><span>Homepage concept, sample content</span><button type="button" data-notes aria-pressed="false">Why this layout?</button>`;
+  const v = cfg.v || 1, to = (u, n) => `${ROOT}${u}/${n === 2 ? 'v2/' : ''}`;
+  bar.innerHTML = `<nav aria-label="Design options"><a href="${ROOT}">All</a>${[['night-poster', 'A'], ['sunset-heat', 'B'], ['bold-print', 'C']].map(([u, n]) => `<a href="${to(u, v)}"${cfg.id === u ? ' aria-current="page"' : ''} aria-label="Design ${n}">${n}</a>`).join('')}<i></i>${[1, 2].map(n => `<a href="${to(cfg.id, n)}"${v === n ? ' aria-current="page"' : ''} aria-label="Version ${n}">V${n}</a>`).join('')}</nav><span>Homepage concept, sample content</span><button type="button" data-notes aria-pressed="false">Why this layout?</button>`;
   $$('[data-why]').forEach(s => { const [t, ...p] = s.dataset.why.split('|'); const n = document.createElement('aside'); n.className = 'why'; n.innerHTML = `<b>${t}</b><p>${p.join('|')}</p>`; s.append(n); });
   const set = on => { document.body.classList.toggle('notes', on); $('[data-notes]').setAttribute('aria-pressed', on); $('[data-notes]').textContent = on ? 'Hide notes' : 'Why this layout?'; dispatchEvent(new Event('lh:layout')); };
   $('[data-notes]').onclick = () => { const on = !document.body.classList.contains('notes'); set(on); if (on) toast('Notes are on. Scroll to read why each section is there'); };
