@@ -51,6 +51,8 @@
     { id: "p20", name: "The Great British Hamper", maker: "wren", price: 150, img: "1607344645866-009c320b63e0", cat: "food", for: ["food", "him", "her"], saves: 151, badge: ["Hand-packed", "green"], wrap: true, desc: "Honey, shortbread, tea, chocolate and a single malt miniature, hand-packed in a willow hamper.", why: "Six makers in one box. The ultimate thank-you.", pairs: ["p5", "p11"] }
   ];
   const byId = Object.fromEntries(P.map((p) => [p.id, p]));
+  const XMAS = ["p20", "p5", "p11", "p3", "p15", "p1", "p4", "p17"]; // gifts in the Christmas guide
+  const BRANDS = ["thornbury", "ashcombe", "hearth", "kestrel", "harlow", "wren", "lagan", "tygwyn"]; // brands in the Featured brands grid
   const heartSVG = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0112 6a5.3 5.3 0 019.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg>';
   const extSVG = '<svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>';
 
@@ -244,6 +246,7 @@
   let filter = "all", sort = "pop", shown = 8;
   function match(p, f) {
     if (f === "all") return true;
+    if (f === "xmas") return XMAS.includes(p.id);
     if (f === "u50") return p.price < 50;
     if (f === "u100") return p.price < 100;
     if (f === "lux") return p.price >= 150;
@@ -269,16 +272,29 @@
   }
   const tabLine = $("#tabLine");
   function moveLine() { const on = $(".tab.is-on"); if (!on) { tabLine.style.width = 0; return; } tabLine.style.width = on.offsetWidth + "px"; tabLine.style.transform = `translateX(${on.offsetLeft}px)`; }
+  // Filters that have no tab of their own show their name above the grid
+  const FNAMES = { xmas: "Christmas gifts", dog: "gifts for dog lovers", u100: "gifts under £100", lux: "heirloom gifts, £150+", well: "wellbeing & grooming" };
   function setFilter(f, scroll) {
     filter = f; shown = 8;
     $$(".tab").forEach((t) => t.classList.toggle("is-on", t.dataset.filter === f));
+    const name = f.startsWith("maker:") ? MAKERS[f.slice(6)].name : FNAMES[f];
+    $("#gfilter").hidden = !name; $("#gfilterName").textContent = name || "";
     moveLine(); renderGrid(true);
     if (scroll) scrollToEl("#gifts");
   }
   $$(".tab").forEach((t) => t.addEventListener("click", () => setFilter(t.dataset.filter)));
+  $("#gfilterClear").addEventListener("click", () => setFilter("all"));
   $("#sortSel").addEventListener("change", (e) => { sort = e.target.value; renderGrid(true); });
   $("#loadMore").addEventListener("click", () => { shown += 8; renderGrid(true); });
   addEventListener("resize", moveLine);
+
+  /* =================== FEATURED BRANDS =================== */
+  $("#brandGrid").innerHTML = BRANDS.map((key) => {
+    const m = MAKERS[key], n = P.filter((p) => p.maker === key).length;
+    return `<a class="brand" href="#gifts" data-filter-link="maker:${key}">
+      <span class="brand__img"><img src="${U(m.img, 600)}" alt="" loading="lazy"><span class="brand__logo"><b>${m.name}</b><small>Est. ${m.est}</small></span></span>
+      <span class="brand__row"><span>${m.place.split(",")[0]}</span><span class="brand__go">${n} gift${n > 1 ? "s" : ""} →</span></span></a>`;
+  }).join("");
 
   /* =================== GLOBAL CLICK DELEGATION =================== */
   document.addEventListener("click", (e) => {
@@ -421,7 +437,7 @@
   const SKIP = new Set("a an and the for of in from to with my or some gift present idea something under below less than up lover".split(" "));
   const plain = (t) => " " + t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f’']/g, "").replace(/[^a-z0-9]+/g, " ").trim() + " ";
   const single = (w) => (/(ch|sh|ss|x)es$/.test(w) ? w.slice(0, -2) : w.length > 3 ? w.replace(/s$/, "") : w);
-  const HAY = Object.fromEntries(P.map((p) => { const m = MAKERS[p.maker]; return [p.id, plain([p.name, m.name, m.place, m.nation, p.cat, p.desc].join(" "))]; }));
+  const HAY = Object.fromEntries(P.map((p) => { const m = MAKERS[p.maker]; return [p.id, plain([p.name, m.name, m.place, m.nation, p.cat, p.desc, XMAS.includes(p.id) ? "christmas" : ""].join(" "))]; }));
   function findGifts(q) {
     const price = q.match(/(?:under|below|less than|up to)\s*£?\s*(\d+)|£\s*(\d+)/);
     const max = price ? +(price[1] || price[2]) : Infinity;
@@ -579,7 +595,7 @@
       const kids = el.matches(".mapbox__side > *") ? [el] : [...el.children];
       gsap.from(kids, { y: 40, opacity: 0, duration: 1.1, stagger: 0.08, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 86%" } });
     });
-    ScrollTrigger.batch(".gtile, .stat, .ocard, .rcard, .acc details, .house, .chips--lg a", { start: "top 92%", once: true, onEnter: (els) => gsap.from(els, { y: 50, opacity: 0, duration: 1.1, stagger: 0.07, ease: "expo.out", clearProps: "transform,opacity" }) });
+    ScrollTrigger.batch(".gtile, .brand, .stat, .ocard, .rcard, .acc details, .house, .chips--lg a", { start: "top 92%", once: true, onEnter: (els) => gsap.from(els, { y: 50, opacity: 0, duration: 1.1, stagger: 0.07, ease: "expo.out", clearProps: "transform,opacity" }) });
     gsap.from(".foot__word", { yPercent: 40, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: ".foot", start: "top 75%" } });
     gsap.from(".mapbox, .motm__card, .letter__card", { y: 60, duration: 1.4, ease: "expo.out", stagger: 0, scrollTrigger: { trigger: ".mapbox", start: "top 92%" } });
     addEventListener("load", () => ScrollTrigger.refresh());
@@ -614,9 +630,10 @@
   /* =================== CRO NOTES (?notes=1) =================== */
   const NOTES = [
     ["Seasonal countdown bar", "Instead of a generic announcement, the top bar counts down to the next big gifting date (it updates itself: Christmas now, then Burns Night, Valentine’s and so on). Honest urgency is one of the strongest gifting triggers, and the link opens the 3-tap gift finder."],
-    ["Floating header", "A clean glass “pill” header that floats over the page. It hides while you read and comes back the moment you scroll up.", ["Only two actions stand out: “Find a gift” and the Gift List with a live counter (our side cart).", "The Gift guides menu is organised by who it’s for, budget and how to explore."]],
-    ["Hero: finder + bento", "Version 2 is shopping-led. The left side sells the idea in one line and puts the gift finder right under it, styled like a search bar people already know (Airbnb style): who, what they love, budget, go.", ["“Popular” quick links under the finder catch people who already know what they want.", "The bento on the right is instant proof: a real maker’s story, a one-tap editor’s pick and “42 independent makers”.", "Four trust tiles answer the big questions before anyone asks: British-made, buy direct, no paid placements, save a Gift List."]],
-    ["Gift guides bento", "Right after the maker logos (social proof), we show the five gift guides as a bento grid. “For Her” is the biggest tile because it’s the biggest gifting search, and “Under £50” gets its own bold tile for budget shoppers."],
+    ["Floating header", "A clean glass “pill” header that floats over the page. It hides while you read and comes back the moment you scroll up.", ["Only two actions stand out: “Find a gift” and the Gift List with a live counter (our side cart).", "The menu is Brands, Categories, Gift Guides and About. Gift Guides opens by who it’s for, season, budget and how to explore."]],
+    ["Hero: finder + bento", "Version 2 is shopping-led. The left side sells the idea in one line, gives two clear buttons (Shop Gift Guides and Discover Brands) and puts the gift finder right under them, styled like a search bar people already know (Airbnb style): who, what they love, budget, go.", ["“Popular” quick links under the finder catch people who already know what they want.", "The bento on the right is instant proof: a real maker’s story, a one-tap editor’s pick and “42 independent makers”.", "Four trust tiles answer the big questions before anyone asks: British-made, buy direct, no paid placements, save a Gift List."]],
+    ["Gift guides bento", "Right after the maker logos (social proof), we show the six gift guides as a bento grid, with a wide seasonal tile for Christmas. “For Her” is the biggest tile because it’s the biggest gifting search, and “Under £50” gets its own bold tile for budget shoppers."],
+    ["Featured brands", "A grid of eight brands with their name on a photo of their work. Tapping one shows that brand’s gifts. Later, each one can link to its own brand page."],
     ["Most-loved gifts", "Products appear early, within two scrolls of the top. This suits visitors from Google, Pinterest and ads who want to see products straight away.", ["A modern segmented filter with a sliding pill switches instantly.", "Hover shows Quick look and View at maker. On mobile, “View at maker” is always visible.", "Badges and saves add social proof. The heart captures visitors who aren’t ready to buy yet."]],
     ["Our promise + numbers", "Once people have seen the products, we explain why they can trust us: who we pick, no paid placements, buy direct at the maker’s price. Big numbers make it believable at a glance."],
     ["Map of makers", "Our signature feature in a new form: a maker list beside a live map. Tap a maker (or a pin) to see their story and gifts. Filter by nation.", ["On mobile the list becomes a swipeable row, so it’s easy to use with a thumb.", "It tours the makers on its own until someone interacts."]],
