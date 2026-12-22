@@ -303,6 +303,10 @@
     'Klant van Wees Voorbereid': ['Client de Wees Voorbereid', 'Wees Voorbereid customer'],
     'Wees Voorbereid – België & Nederland': ['Wees Voorbereid – Belgique et Pays-Bas', 'Wees Voorbereid – Belgium & the Netherlands']
   };
+  /* day and month names from the delivery dates */
+  'maandag dinsdag woensdag donderdag vrijdag zaterdag zondag januari februari maart april mei juni juli augustus september oktober november december'.split(' ').forEach((w, i) => {
+    D[w] = [['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][i], ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][i]];
+  });
   /* Dutch product types used as labels */
   D['Survival'] = ['Survie', 'Survival'];
   D['Noodpakket'] = ['Kit d’urgence', 'Emergency kit'];
@@ -328,14 +332,20 @@
     root.querySelectorAll && root.querySelectorAll('[aria-label],[placeholder],[title]').forEach(e => ATTR.forEach(a => { if (e.hasAttribute(a)) { const v = tr(e.getAttribute(a)); if (v !== e.getAttribute(a)) e.setAttribute(a, v); } }));
     let n; while ((n = w.nextNode())) { const v = tr(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
   }
+  /* keep the language in links and in the address bar (/fr/..., /en/...) */
+  const ROOT = (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
+  const fix = h => (ROOT !== '/' && h && h[0] === '/' && h[1] !== '/' && !h.startsWith(ROOT) && !/^\/(cart|checkout|account|policies|cdn|s\/)/.test(h)) ? ROOT + h.slice(1) : h;
+  const links = root => root.querySelectorAll && root.querySelectorAll('a[href^="/"]').forEach(a => { const h = fix(a.getAttribute('href')); if (h !== a.getAttribute('href')) a.setAttribute('href', h); });
+  const rs = history.replaceState.bind(history);
+  history.replaceState = (st, t, u) => rs(st, t, typeof u === 'string' ? fix(u) : u);
   let busy = false;
   const run = muts => {
     if (busy) return; busy = true;
-    muts.forEach(m => m.type === 'characterData' ? walk(m.target) : m.addedNodes.forEach(walk));
+    muts.forEach(m => m.type === 'characterData' ? walk(m.target) : m.addedNodes.forEach(n => { walk(n); n.nodeType === 1 && (n.matches('a[href^="/"]') ? links(n.parentNode || n) : links(n)); }));
     busy = false;
   };
   const start = () => {
-    walk(document.body);
+    walk(document.body); links(document);
     new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true });
     const t = document.querySelector('title');
     t && new MutationObserver(() => { const v = tr(document.title); if (v !== document.title) document.title = v; }).observe(t, { childList: true });
