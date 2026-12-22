@@ -133,6 +133,7 @@
   function acc() {
     const p = P[k], d = delivery();
     const A = [];
+    if (window.WV_DESC && k === WV.key(window.WV_PRODUCT)) A.push(['Productinformatie', `<div class="rte">${window.WV_DESC}</div>`]);
     if (p.pack) A.push(['Wat zit erin?', `<ul class="acc-list">${p.inc.map(i => `<li>${i[1]} <span>${i[2]}</span></li>`).join('')}${(p.miss || []).map(m => `<li class="x">${m}</li>`).join('')}</ul><a href="#inhoud" class="acc-link">Bekijk alles in detail</a>`]);
     A.push(['Verzending &amp; levering', `<p>Besteld op een werkdag voor 15:00 = dezelfde dag verzonden via Bpost of PostNL. Nu besteld verwachten we de levering op <b>${day(d.be)}</b> in België en <b>${day(d.nl)}</b> in Nederland. Gratis vanaf €49, anders €5,95 (BE) of €6,95 (NL). Levering kan ook naar een afhaalpunt.</p>`]);
     A.push(['Retourneren', '<p>Je hebt 14 dagen bedenktijd na ontvangst, en daarna nog 14 dagen om terug te sturen. Ongeopend en in de originele verpakking krijg je het volledige bedrag terug.</p>']);
