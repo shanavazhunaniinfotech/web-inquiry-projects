@@ -216,12 +216,12 @@
   /* ---------- quiz ---------- */
   const qs = $$('.q'), qStep = $('#qStep'), qSteps = $$('#qSteps span'), answers = [];
   const results = {
-    begin: { t: 'The Seed Path', p: 'A gentle, no-pressure place to start: our online community, a daily devotional and a sister to pray with you.', l: ['7-day “New Beginnings” devotional', 'Monthly online gathering', 'A prayer partner within 7 days'], add: 'seed', cta: 'Join free as a Seed member' },
-    restore: { t: 'The Restoration Circle', p: 'A small, safe circle of 8–10 women who meet weekly to pray, share honestly and heal together.', l: ['Weekly Rooted Circle', 'Monday night prayer calls', 'Optional 1:1 check-ins'], add: 'rooted', cta: 'Start Rooted — free for 14 days' },
-    grow: { t: 'The Rooted Journey', p: 'Go deeper with a 12-week discipleship journey through Scripture, with workbooks and a small group.', l: ['12-week discipleship journey', 'Weekly Rooted Circle', 'Spiritual formation library'], add: 'rooted', cta: 'Start Rooted — free for 14 days' },
-    lead: { t: 'The Flourish Track', p: 'You’re ready to pour into others. Be mentored, grow in leadership, and prepare to mentor a younger sister.', l: ['1:1 mentorship match', 'Leadership & calling track', 'Quarterly in-person gatherings'], add: 'flourish', cta: 'Become a Flourish member' }
+    begin: { t: 'The Genesis Sisterhood', p: 'A gentle, no-pressure place to start: our free private community where women share testimonies, prayer requests and daily encouragement.', l: ['Free private online community', 'Daily devotionals', 'Monday Morning Prayer Call'], add: 'seed', cta: 'Join the Genesis Sisterhood — free' },
+    restore: { t: 'Restore: Prayer & Sisterhood', p: 'We meet you where the hurt is. Start your week grounded with our Monday prayer call and sisters who check in, pray and sit with the hard stuff.', l: ['Monday Morning Prayer Call', 'Genesis Sisterhood community', '“Refining the Community” Bible study'], add: 'rooted', cta: 'Start Rooted — free for 14 days' },
+    grow: { t: 'The Spiritual Formation Masterclass', p: 'Spiritual formation is more than attending church or knowing Scripture. Before you can fully walk in who God called you to be, let Him form you.', l: ['Spiritual Formation Masterclass', 'Genesis Takeover Bible Study', 'Daily devotionals'], add: 'rooted', cta: 'Start Rooted — free for 14 days' },
+    lead: { t: 'The Women’s Mentorship Program', p: 'You’re ready to walk boldly in your purpose. Be mentored for a full season, grow in leadership, and prepare to pour into the next woman.', l: ['1:1 mentorship for a full season', 'Identity & confidence coaching', 'Leadership & calling track'], add: 'flourish', cta: 'Become a Flourish member' }
   };
-  const where = { online: 'Meets online — join from anywhere.', person: 'Includes in-person brunches and local circles.', both: 'Online each week, plus in-person gatherings each season.' };
+  const where = { online: 'Meets online — join from anywhere.', person: 'Includes in-person gatherings and Bible study pop-ups in Richmond, VA.', both: 'Online each week, plus in-person gatherings in Richmond, VA.' };
   const showQ = n => { qs.forEach(q => q.classList.toggle('is-on', +q.dataset.q === n)); qSteps.forEach((s, i) => s.classList.toggle('on', i <= Math.min(n, 2))); qStep.textContent = n < 3 ? `Question ${n + 1} of 3` : 'Your result'; };
   $$('.q .opts button').forEach(b => b.addEventListener('click', () => {
     const q = +b.closest('.q').dataset.q; answers[q] = b.dataset.v;
@@ -275,8 +275,8 @@
   const candles = $('#candles');
   candles.innerHTML = Array.from({ length: 10 }, () => '<span class="candle"><span class="flame"></span></span>').join('');
   const impacts = {
-    monthly: [[5, 'keeps the prayer wall and weekly devotional free for every woman.'], [25, 'gives a woman a month of Rooted membership and her own workbook.'], [50, 'gives a woman a full year of Rooted membership and a mentor.'], [100, 'sends a woman to our Spring Retreat on scholarship every season.'], [250, 'launches and sustains a new Rooted Circle for 10 women.']],
-    once: [[5, 'helps keep the prayer wall and weekly devotional free.'], [25, 'gives a new sister her Genesis Journal and discipleship workbook.'], [50, 'covers a sister’s seat at a Sisterhood Brunch.'], [100, 'gives a woman three months of mentorship.'], [250, 'covers a full retreat scholarship for a sister in need.']]
+    monthly: [[5, 'keeps the Genesis Sisterhood and daily devotionals free for every woman.'], [25, 'brings care, prayer and resources to women in local shelters every month.'], [50, 'Seed Sower — plants seeds of hope, healing and restoration every month.'], [100, 'Foundation Builder — strengthens mothers and daughters for generations to come.'], [250, 'Legacy Builder — restores family legacies and creates lasting impact.']],
+    once: [[5, 'helps keep the Genesis Sisterhood free for every woman.'], [25, 'brings a care pack and prayer to a woman in a local shelter.'], [50, 'Seed Sower — plants seeds of hope, healing and restoration.'], [100, 'Foundation Builder — strengthens mothers and daughters for generations.'], [250, 'Legacy Builder — restores a family legacy and creates lasting impact.'], [350, 'sponsors a woman for a full season of mentorship.']]
   };
   const impactFor = a => { let t = impacts[gFreq][0][1]; impacts[gFreq].forEach(([v, s]) => { if (a >= v) t = s; }); return t; };
   const amtBig = $('#amtBig'); let shown = 50;
@@ -304,17 +304,17 @@
 
   /* ---------- bag ---------- */
   const catalog = {
-    seed: () => ({ name: 'Seed Membership', note: 'Free forever · online community', price: 0, mark: 'S', qtyless: true, group: 'plan' }),
+    seed: () => ({ name: 'Genesis Sisterhood', note: 'Free · private online community', price: 0, mark: 'S', qtyless: true, group: 'plan' }),
     rooted: () => ({ name: 'Rooted Membership', note: billing === 'y' ? '14 days free, then $150/year' : '14 days free, then $15/month', price: 0, after: billing === 'y' ? 150 : 15, recur: billing === 'y' ? 'yr' : 'mo', mark: 'R', qtyless: true, group: 'plan' }),
-    flourish: () => ({ name: 'Flourish Membership', note: 'Includes a mentor + Genesis Journal', price: billing === 'y' ? 350 : 35, recur: billing === 'y' ? 'yr' : 'mo', mark: 'F', qtyless: true, group: 'plan' }),
-    'ev-mercies': () => ({ name: 'New Year, New Mercies', note: 'Online · Jan 14 · Free', price: 0, img: U('1517487881594-2787fef5ebf7'), qtyless: true }),
-    'ev-brunch': () => ({ name: 'Sisterhood Brunch', note: 'Atlanta · Feb 6 · per seat', price: 25, img: U('1528605248644-14dd04022da1') }),
-    'ev-retreat': () => ({ name: '“Rooted” Spring Retreat', note: 'Mar 20–22 · per seat', price: 295, img: U('1478131143081-80f7f84ca84d') })
+    flourish: () => ({ name: 'Flourish Membership', note: 'Includes the Women’s Mentorship Program', price: billing === 'y' ? 350 : 35, recur: billing === 'y' ? 'yr' : 'mo', mark: 'F', qtyless: true, group: 'plan' }),
+    'ev-mercies': () => ({ name: 'Monday Morning Prayer Call', note: 'Online · Mondays 7am EST · Free', price: 0, img: U('1517487881594-2787fef5ebf7'), qtyless: true }),
+    'ev-brunch': () => ({ name: 'Genesis Takeover Bible Study', note: 'Online · every other Thu 7pm EST · Free', price: 0, img: U('1528605248644-14dd04022da1'), qtyless: true }),
+    'ev-retreat': () => ({ name: 'Generations Being Restored', note: 'Richmond, VA · Mar 20 · per seat', price: 295, img: U('1478131143081-80f7f84ca84d') })
   };
   const upsells = [
     { id: 'journal', name: 'Genesis Journal', note: 'Guided prayer journal', price: 28, img: U('1455390582262-044cdead277a') },
-    { id: 'sponsor', name: 'Sponsor a Sister', note: 'Her membership', price: 15, recur: 'mo', img: U('1604881991720-f91add269bed'), qtyless: true },
-    { id: 'scholar', name: 'Retreat Scholarship', note: 'Help a sister attend', price: 50, img: U('1511632765486-a01980e01a18'), qtyless: true },
+    { id: 'sponsor', name: 'Sponsor a Sister', note: 'Her monthly membership', price: 15, recur: 'mo', img: U('1604881991720-f91add269bed'), qtyless: true },
+    { id: 'scholar', name: 'Sponsor a Mentee', note: 'A full season, virtual', price: 50, img: U('1511632765486-a01980e01a18'), qtyless: true },
     { id: 'candle', name: 'Abide Prayer Candle', note: 'Fig & rose, hand-poured', price: 22, img: U('1602874801007-bd458bb1b8b6') }
   ];
   const GOAL = 75;

@@ -69,7 +69,7 @@
     const o = { v: 0 }; gsap.to(o, { v: end, duration: 1.8, ease: 'power2.out', onUpdate: () => el.textContent = Math.round(o.v) });
   };
   const ringFg = $('#ringFg');
-  const fillRing = () => { ringFg.style.strokeDashoffset = 326.7 * (1 - 137 / 500); };
+  const fillRing = () => { ringFg.style.strokeDashoffset = 326.7 * (1 - 0.8); };
 
   /* hero intro */
   if (G) {
@@ -118,10 +118,10 @@
   const steps = $$('.qstep'), qFg = $('#qringFg'), qStep = $('#qStep');
   let qi = 0, answers = [];
   const results = {
-    begin: { t: 'The Seed Path', d: 'A gentle, no-pressure place to start: our online community, a daily devotional and a sister to pray with you.', l: ['7-day “New Beginnings” devotional', 'Monthly online gathering', 'A prayer partner within 7 days', 'Free, join from anywhere'], add: 'seed', b: 'Join free as a Seed member' },
-    restore: { t: 'The Restoration Path', d: 'Rest and healing in community. A small Rooted Circle and Monday night prayer, with women who will simply stay.', l: ['A weekly Rooted Circle (8–10 women)', 'Monday night prayer calls', 'Restoration journey: 6 weeks', '14 days free, cancel any time'], add: 'rooted', b: 'Start Rooted · 14 days free' },
-    grow: { t: 'The Rooted Path', d: 'Structure, Scripture and accountability. A 12-week discipleship journey with a small group walking beside you.', l: ['12-week discipleship journey', 'Weekly small group', 'Course library & live teaching', '14 days free, cancel any time'], add: 'rooted', b: 'Start Rooted · 14 days free' },
-    lead: { t: 'The Flourish Path', d: 'You are ready to pour out. A 1:1 mentor, a leadership track and a place to serve and lead other women.', l: ['1:1 mentorship match', 'Leadership & calling track', 'Quarterly in-person gatherings', 'Genesis Journal, shipped free'], add: 'flourish', b: 'Become a Flourish member' }
+    begin: { t: 'The Genesis Sisterhood', d: 'A gentle, no-pressure place to start: our free private community where women share testimonies, prayer requests and daily encouragement.', l: ['Free private online community', 'Daily devotionals', 'Monday Morning Prayer Call', 'Free, join from anywhere'], add: 'seed', b: 'Join the Genesis Sisterhood — free' },
+    restore: { t: 'Restore: Prayer & Sisterhood', d: 'We meet you where the hurt is. Start your week grounded with our Monday prayer call and sisters who check in, pray and stay.', l: ['Monday Morning Prayer Call', 'Genesis Sisterhood community', '“Refining the Community” Bible study', '14 days free, cancel any time'], add: 'rooted', b: 'Start Rooted · 14 days free' },
+    grow: { t: 'Spiritual Formation Masterclass', d: 'Spiritual formation is more than attending church or knowing Scripture. Before you can fully walk in who God called you to be, let Him form you.', l: ['Spiritual Formation Masterclass', 'Genesis Takeover Bible Study', 'Full course library', '14 days free, cancel any time'], add: 'rooted', b: 'Start Rooted · 14 days free' },
+    lead: { t: 'Women’s Mentorship Program', d: 'You are ready to walk boldly in your purpose. A mentor for a full season, a leadership track and a place to serve other women.', l: ['1:1 mentorship for a full season', 'Identity & confidence coaching', 'School & shelter outreach team', 'Leadership & calling track'], add: 'flourish', b: 'Become a Flourish member' }
   };
   const setRing = n => { qFg.style.strokeDashoffset = 276.5 * (1 - n / 3); qStep.textContent = n >= 3 ? '✓' : `${n + 1}/3`; };
   const showStep = n => { steps.forEach(s => s.classList.toggle('is-on', +s.dataset.step === n)); };
@@ -183,11 +183,12 @@
   const flower = '<svg class="bloom" viewBox="0 0 40 40"><g fill="#E7A3AE"><ellipse cx="20" cy="10" rx="6" ry="9"/><ellipse cx="20" cy="30" rx="6" ry="9"/><ellipse cx="10" cy="20" rx="9" ry="6"/><ellipse cx="30" cy="20" rx="9" ry="6"/></g><g fill="#C2667A" opacity=".55"><ellipse cx="13" cy="13" rx="5" ry="7" transform="rotate(-45 13 13)"/><ellipse cx="27" cy="27" rx="5" ry="7" transform="rotate(-45 27 27)"/><ellipse cx="27" cy="13" rx="5" ry="7" transform="rotate(45 27 13)"/><ellipse cx="13" cy="27" rx="5" ry="7" transform="rotate(45 13 27)"/></g><circle cx="20" cy="20" r="5" fill="#C9A26B"/></svg>';
   blooms.innerHTML = flower.repeat(10);
   const impactFor = a => {
-    if (a < 25) return `<b>$${a}</b> sends the 7-day devotional and a welcome kit to a woman just beginning.`;
-    if (a < 50) return `<b>$${a}</b> covers a month of Rooted membership for a woman who can’t afford it.`;
-    if (a < 100) return `<b>$${a}</b> gives a woman a full year of Rooted membership and a mentor.`;
-    if (a < 250) return `<b>$${a}</b> sponsors a Sisterhood Brunch seat for four women.`;
-    return `<b>$${a}</b> sends a woman to the “Rooted” Spring Retreat, all expenses covered.`;
+    if (a < 25) return `<b>$${a}</b> keeps the Genesis Sisterhood and daily devotionals free for every woman.`;
+    if (a < 50) return `<b>$${a}</b> brings a care pack and prayer to a woman in a local shelter.`;
+    if (a < 100) return `<b>Seed Sower · $${a}</b> plants seeds of hope, healing and restoration.`;
+    if (a < 250) return `<b>Foundation Builder · $${a}</b> strengthens mothers and daughters for generations to come.`;
+    if (a < 350) return `<b>Legacy Builder · $${a}</b> restores family legacies and creates lasting impact.`;
+    return `<b>$${a}</b> sponsors a woman for a full season of mentorship, outings included.`;
   };
   function renderGive(animate = true) {
     $('#amtNum').textContent = gAmt;
@@ -212,17 +213,17 @@
 
   /* ---------- bag ---------- */
   const catalog = {
-    seed: () => ({ name: 'Seed Membership', note: 'Free forever · online community', price: 0, mark: '🌱', qtyless: true, group: 'plan' }),
+    seed: () => ({ name: 'Genesis Sisterhood', note: 'Free · private online community', price: 0, mark: '🌱', qtyless: true, group: 'plan' }),
     rooted: () => ({ name: 'Rooted Membership', note: billing === 'y' ? '14 days free, then $150/year' : '14 days free, then $15/month', price: 0, after: billing === 'y' ? 150 : 15, recur: billing === 'y' ? 'yr' : 'mo', mark: '🌿', qtyless: true, group: 'plan' }),
-    flourish: () => ({ name: 'Flourish Membership', note: 'Includes a mentor + Genesis Journal', price: billing === 'y' ? 350 : 35, recur: billing === 'y' ? 'yr' : 'mo', mark: '🌸', qtyless: true, group: 'plan' }),
-    'ev-mercies': () => ({ name: 'New Year, New Mercies', note: 'Online · Jan 14 · Free', price: 0, img: U('1517487881594-2787fef5ebf7'), qtyless: true }),
-    'ev-brunch': () => ({ name: 'Sisterhood Brunch', note: 'Atlanta · Feb 6 · per seat', price: 25, img: U('1528605248644-14dd04022da1') }),
-    'ev-retreat': () => ({ name: '“Rooted” Spring Retreat', note: 'Mar 20–22 · per seat', price: 295, img: U('1478131143081-80f7f84ca84d') })
+    flourish: () => ({ name: 'Flourish Membership', note: 'Includes the Women’s Mentorship Program', price: billing === 'y' ? 350 : 35, recur: billing === 'y' ? 'yr' : 'mo', mark: '🌸', qtyless: true, group: 'plan' }),
+    'ev-mercies': () => ({ name: 'Monday Morning Prayer Call', note: 'Online · Mondays 7am EST · Free', price: 0, img: U('1517487881594-2787fef5ebf7'), qtyless: true }),
+    'ev-brunch': () => ({ name: 'Genesis Takeover Bible Study', note: 'Online · every other Thu 7pm EST · Free', price: 0, img: U('1528605248644-14dd04022da1'), qtyless: true }),
+    'ev-retreat': () => ({ name: 'Generations Being Restored', note: 'Richmond, VA · Mar 20 · per seat', price: 295, img: U('1478131143081-80f7f84ca84d') })
   };
   const upsells = [
     { id: 'journal', name: 'Genesis Journal', note: 'Guided prayer journal', price: 28, img: U('1455390582262-044cdead277a') },
-    { id: 'sponsor', name: 'Sponsor a Sister', note: 'Her membership', price: 15, recur: 'mo', img: U('1604881991720-f91add269bed'), qtyless: true },
-    { id: 'scholar', name: 'Retreat Scholarship', note: 'Help a sister attend', price: 50, img: U('1511632765486-a01980e01a18'), qtyless: true },
+    { id: 'sponsor', name: 'Sponsor a Sister', note: 'Her monthly membership', price: 15, recur: 'mo', img: U('1604881991720-f91add269bed'), qtyless: true },
+    { id: 'scholar', name: 'Sponsor a Mentee', note: 'Toward her mentorship season', price: 50, img: U('1511632765486-a01980e01a18'), qtyless: true },
     { id: 'candle', name: 'Abide Prayer Candle', note: 'Fig & rose, hand-poured', price: 22, img: U('1602874801007-bd458bb1b8b6') }
   ];
   const GOAL = 75, KEY = 'hg-d2-bag';
