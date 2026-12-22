@@ -2,8 +2,10 @@
 (function () {
   var d = document, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var burger = d.querySelector('.burger'), menu = d.getElementById('menu');
-  function close() { menu.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); burger.setAttribute('aria-label', 'Open menu'); }
-  burger.addEventListener('click', function () { var o = !menu.classList.contains('open'); menu.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); });
+  /* ../script.js opens and closes the menu; this keeps the button label in step */
+  function label() { var o = menu.classList.contains('open'); burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); }
+  function close() { menu.classList.remove('open'); d.documentElement.classList.remove('wv-menu'); label(); }
+  burger.addEventListener('click', function () { setTimeout(label, 0); });
   menu.addEventListener('click', function (e) { if (e.target.closest('a,button')) close(); });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
