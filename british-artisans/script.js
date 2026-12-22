@@ -306,6 +306,7 @@
     scrim.hidden = false; requestAnimationFrame(() => scrim.classList.add("is-on"));
     drawer.classList.add("is-open"); drawer.setAttribute("aria-hidden", "false");
     document.body.classList.add("drawer-open");
+    clearTimeout(toastT); toastEl.classList.remove("is-on"); // the list is open now, so drop any "Saved" message
     lock(true);
     if (hasGSAP && !reduced) gsap.from("#drawer .ditem, #drawer .drawer__empty", { x: 40, opacity: 0, duration: 0.8, stagger: 0.07, delay: 0.25, ease: "expo.out", clearProps: "all" });
     setTimeout(() => $(".xbtn", drawer).focus(), 350);
@@ -363,7 +364,7 @@
 
   /* =================== TOAST =================== */
   const toastEl = $("#toast"); let toastT;
-  function toast(html, ms = 2600) { toastEl.innerHTML = html; toastEl.classList.add("is-on"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("is-on"), ms); }
+  function toast(html, ms = 2600) { toastEl.innerHTML = html; toastEl.style.setProperty("--foot", $(".drawer__foot").offsetHeight + "px"); toastEl.classList.add("is-on"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("is-on"), ms); }
 
   /* =================== MODALS =================== */
   function openModal(m) { if (!m.hidden) return; lastFocus = document.activeElement; m.hidden = false; requestAnimationFrame(() => m.classList.add("is-on")); lock(true); setTimeout(() => $(".modal__x", m)?.focus(), 250); }
