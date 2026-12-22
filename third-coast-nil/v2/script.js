@@ -133,7 +133,7 @@
 
   /* ---------- header + mobile bar ---------- */
   let inForm = false;
-  const onScroll = () => { head.classList.toggle("on", scrollY > 30); $("#bar").classList.toggle("on", scrollY > innerHeight * .9 && !inForm); };
+  const onScroll = () => { head.classList.toggle("on", scrollY > 30); $("#bar").classList.toggle("on", scrollY > innerHeight * .9 && !inForm && $(".foot").getBoundingClientRect().top > innerHeight * .6); };
   new IntersectionObserver(([x]) => { inForm = x.isIntersecting; onScroll(); }, { rootMargin: "0px 0px -15% 0px" }).observe($("#contact"));
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
@@ -150,7 +150,7 @@
     ["Faces and a phone number", "People choose people, most of all when it involves their child.", "Real photos and short bios from both of you will make this one of the most important parts of the page. The spaces are ready for them."],
     ["Answer doubts before the form", "The last worries are rules, eligibility, cost and parents.", "Being open about the Michigan high school rules shows you are careful. The questions change for athletes and brands. You should approve all rules wording before launch."],
     ["Two forms, one place", "Athletes and brands each get their own short form, and each can go to its own email address.", "Only the needed fields are asked. If the athlete is in high school, the form asks for a parent's details. On phones, two buttons stay at the bottom so the form is always one tap away."],
-    ["Simple ending", "The footer repeats the main links and social pages for people who scroll to the end.", "Nothing here pulls attention away from the form just above it."],
+    ["An ending people remember", "The dune grass comes from your own posts, and your name rises behind it like the sun over the lake.", "The links, phone number and email are repeated here for anyone who scrolls past the form."],
   ];
   if (params.get("notes") === "1") {
     const box = $("#notes"), secs = $$("[data-note]"); body.classList.add("notes-on"); box.hidden = false; let at = -1, hold = 0;
@@ -184,6 +184,7 @@
   gsap.fromTo(".band img", { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: st(".band") });
   $$(".cards").forEach((c) => gsap.from(c.children, { opacity: 0, duration: .7, stagger: .08, ease: "power3.out", clearProps: "all", scrollTrigger: { trigger: ".serv", start: "top 45%", once: true } }));
   gsap.from(".spot figure", { yPercent: 14, rotate: -4, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".spot", start: "top 70%", once: true } });
+  gsap.fromTo(".foot__scene b", { yPercent: 95 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: ".foot__scene", start: "top 95%", end: "bottom bottom", scrub: .6 } });
   addEventListener("load", () => ScrollTrigger.refresh());
 })();
 
