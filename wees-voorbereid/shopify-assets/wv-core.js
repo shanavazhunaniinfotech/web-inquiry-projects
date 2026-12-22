@@ -92,9 +92,10 @@
     render();
   }
   const refresh = () => api('/cart.js').then(setCart);
-  const variantOf = k => { const p = P[k]; return p && (p.v.find(v => v.a) || p.v[0]); };
+  const nk = k => P[k] ? k : key(k);
+  const variantOf = k => { const p = P[nk(k)]; return p && (p.v.find(v => v.a) || p.v[0]); };
   function add(k, q = 1, open = true, vid) {
-    const p = P[k]; if (!p) return Promise.resolve();
+    k = nk(k); const p = P[k]; if (!p) return Promise.resolve();
     const id = vid || (variantOf(k) || {}).id; if (!id) return Promise.resolve();
     return addMany([{ id, quantity: q }], open);
   }
@@ -170,7 +171,7 @@
     const r = e.target.closest('[data-rm]');
     if (r) { change(r.dataset.rm, 0); return; }
     const u = e.target.closest('[data-up]');
-    if (u) { add(u.dataset.up, 1, false).then(() => toast(`${P[u.dataset.up].n} toegevoegd`)); return; }
+    if (u) { add(u.dataset.up, 1, false).then(() => toast(`${(P[nk(u.dataset.up)] || {}).n || 'Product'} toegevoegd`)); return; }
     const qa = e.target.closest('[data-qadd]');
     if (qa) { e.preventDefault(); add(qa.dataset.qadd); qa.classList.add('added'); setTimeout(() => qa.classList.remove('added'), 1500); }
   });
