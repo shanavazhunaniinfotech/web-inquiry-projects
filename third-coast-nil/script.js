@@ -1,0 +1,192 @@
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const body = document.body, params = new URLSearchParams(location.search);
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const say = (t) => { $("#live").textContent = t; };
+
+  /* ---------- services ---------- */
+  const S = [
+    ["brandme", "athlete", "Build your personal brand", "Your story, your photos and your social pages, so people know who you are off the field too.", "lift", ["sponsor", "content"]],
+    ["sponsor", "athlete", "Land local sponsorships", "Introductions to West Michigan businesses that fit your values and your schedule.", "counter", ["brandme", "basics"]],
+    ["camp", "athlete", "Run a camp and get paid", "Teach younger players what you know. We help you plan it and fill it.", "gym", ["content", "sponsor"]],
+    ["content", "athlete", "Create content people like", "Simple video and photo ideas you can make between practice and class.", "football", ["brandme", "camp"]],
+    ["basics", "athlete", "Learn the NIL basics", "The rules, the paperwork and the right questions, explained to you and your parents.", "table", ["brandme", "sponsor"]],
+    ["partner", "brand", "Partner with a local athlete", "We match you with someone your customers will be happy to see.", "cafe", ["social", "visit"]],
+    ["loyal", "brand", "Build community loyalty", "Back a hometown athlete and be the business people talk about for it.", "shop", ["campb", "visit"]],
+    ["social", "brand", "Social posts and videos", "Real content from a real athlete, made for your pages and theirs.", "football", ["partner", "visit"]],
+    ["visit", "brand", "Athlete visits and events", "An opening day, a meet and greet or a product launch with a face people know.", "counter", ["social", "campb"]],
+    ["campb", "brand", "Sponsor a camp", "Put your name behind a youth skills camp led by a local athlete.", "gym", ["loyal", "social"]],
+  ].map(([id, path, title, text, img, sug]) => ({ id, path, title, text, img, sug }));
+  const by = Object.fromEntries(S.map((s) => [s.id, s]));
+  const plan = new Set();
+  const cardHtml = (s, i) => `<label class="card">${i < 2 ? `<img src="img/${s.img}.webp" alt="" loading="lazy" width="600" height="400">` : ""}<input type="checkbox" data-id="${s.id}" aria-label="Add ${s.title} to my game plan"><h3>${s.title}</h3><p>${s.text}</p><span class="card__add"><i><svg viewBox="0 0 24 24"><path d="M4 13l6 6L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><em style="font-style:normal">Add to game plan</em></span></label>`;
+  $("#cardsA").innerHTML = S.filter((s) => s.path === "athlete").map(cardHtml).join("");
+  $("#cardsB").innerHTML = S.filter((s) => s.path === "brand").map(cardHtml).join("");
+
+  const current = () => [...plan].map((id) => by[id]).filter((s) => s.path === body.dataset.path);
+  function drawPlan() {
+    const mine = current(), path = body.dataset.path;
+    $$("[data-count]").forEach((e) => (e.textContent = mine.length));
+    $$("[data-id]").forEach((c) => { c.checked = plan.has(c.dataset.id); $("em", c.parentNode).textContent = c.checked ? "In your game plan" : "Add to game plan"; });
+    $("#planList").innerHTML = mine.map((s) => `<li><img src="img/${s.img}.webp" alt=""><div><strong>${s.title}</strong><small>${path === "brand" ? "For your brand" : "For the athlete"}</small></div><button type="button" data-drop="${s.id}" aria-label="Remove ${s.title}">&times;</button></li>`).join("");
+    $("#planEmpty").hidden = mine.length > 0;
+    let sug = [...new Set(mine.flatMap((s) => s.sug))].filter((id) => !plan.has(id));
+    if (!mine.length) sug = path === "brand" ? ["partner", "social"] : ["brandme", "sponsor"];
+    $("#planMore").hidden = !sug.length;
+    $("#planMoreT").textContent = mine.length ? "Goes well with this" : "A good place to start";
+    $("#planSug").innerHTML = sug.slice(0, 2).map((id) => `<div class="sug"><img src="img/${by[id].img}.webp" alt=""><strong>${by[id].title}</strong><button type="button" data-add="${id}" aria-label="Add ${by[id].title}">Add</button></div>`).join("");
+    const fp = $("#formPlan"); fp.hidden = !mine.length;
+    fp.innerHTML = `<b>Your game plan goes with this message</b>${mine.map((s) => s.title).join(", ")}`;
+  }
+  function toggle(id, on) {
+    on ? plan.add(id) : plan.delete(id); drawPlan();
+    say(`${by[id].title} ${on ? "added to" : "removed from"} your game plan`);
+    const b = $(".planbtn"); b.classList.remove("bump"); void b.offsetWidth; if (on) b.classList.add("bump");
+  }
+  document.addEventListener("change", (e) => { if (e.target.dataset.id) toggle(e.target.dataset.id, e.target.checked); });
+
+  /* ---------- one switch for the whole page ---------- */
+  function setPath(p) {
+    const changed = body.dataset.path !== p;
+    body.dataset.path = p;
+    $$("button[data-set]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.set === p));
+    drawPlan();
+    if (changed && window.ScrollTrigger) ScrollTrigger.refresh();
+  }
+
+  /* ---------- drawer ---------- */
+  const drawer = $("#plan"), veil = $("#veil"); let last;
+  function openPlan(from) { last = from; drawer.inert = false; drawer.classList.add("on"); veil.hidden = false; body.style.overflow = "hidden"; $(".x", drawer).focus({ preventScroll: true }); }
+  function closePlan(back = true) { if (!drawer.classList.contains("on")) return; drawer.classList.remove("on"); drawer.inert = true; veil.hidden = true; body.style.overflow = ""; if (back && last) last.focus({ preventScroll: true }); }
+  veil.addEventListener("click", () => closePlan());
+  drawer.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const f = $$("button,a", drawer).filter((x) => x.offsetParent), a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
+  const head = $("#head"), burger = $(".burger");
+  const menu = (o) => { head.classList.toggle("open", o); burger.setAttribute("aria-expanded", o); };
+  burger.addEventListener("click", () => menu(!head.classList.contains("open")));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePlan(); menu(false); } });
+
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-set],[data-open-plan],[data-close-plan],[data-drop],[data-add],[data-prefill],.head__nav a"); if (!t) return;
+    const d = t.dataset;
+    if (d.set) setPath(d.set);
+    if (d.prefill) $("[name=msg]").value = d.prefill;
+    if ("openPlan" in d) openPlan(t);
+    if ("closePlan" in d) closePlan(t.tagName !== "A");
+    if (d.drop) { toggle(d.drop, false); $(".x", drawer).focus(); }
+    if (d.add) { toggle(d.add, true); $(".x", drawer).focus(); }
+    if (t.closest(".head__nav")) menu(false);
+  });
+
+  /* ---------- idea builder ---------- */
+  const BIZ = [["cafe", "Coffee shop", "cafe"], ["shop", "Local store", "shop"], ["gym", "Gym or studio", "lift"], ["food", "Restaurant", "table"]];
+  const SPORT = ["Softball", "Baseball", "Basketball", "Football", "Volleyball", "Soccer"];
+  const GOAL = [["door", "More visits"], ["reach", "More followers"], ["town", "Help the community"]];
+  const IDEA = {
+    cafe: { door: ["The game day order", "Put the athlete's favorite drink on the menu for a month and have them serve the first ones on a Saturday morning."], reach: ["Coffee before practice", "Three short videos of a {s} player's morning, starting at your counter. Post them on both pages."], town: ["A cup for the kids", "For one week, part of each drink goes to youth {s} gear. The athlete helps spread the word."] },
+    shop: { door: ["Picked by a player", "A shelf of the athlete's own favorites, with a meet and greet on the day it opens."], reach: ["Try it on camera", "A {s} player tests five things from your store and gives an honest take on each one."], town: ["Gear swap Saturday", "Families bring {s} gear that's too small and take home what fits. You host, the athlete runs it."] },
+    gym: { door: ["Train with me", "One open {s} workout led by the athlete. Everyone who comes gets a free trial week."], reach: ["Five moves in 30 seconds", "A short video series of {s} drills filmed on your floor, with your trainers in it."], town: ["Free first rep", "A free beginner {s} session for local kids, coached by an athlete they look up to."] },
+    food: { door: ["The after-game plate", "A meal named after the athlete, on the menu through {s} season."], reach: ["Rate my plate", "The athlete tries your top five dishes and ranks them. Your followers vote too."], town: ["Dinner for a cause", "One evening, a share of sales goes to a youth {s} program. The athlete welcomes guests at the door."] },
+  };
+  const chips = (el, name, list, on) => { $(el).innerHTML = list.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}" ${v === on ? "checked" : ""}><span>${l}</span></label>`).join(""); };
+  chips("#pBiz", "biz", BIZ, "cafe"); chips("#pSport", "spt", SPORT.map((s) => [s, s]), "Softball"); chips("#pGoal", "gol", GOAL, "door");
+  const val = (n) => $(`[name=${n}]:checked`).value; let ideaText = "";
+  function drawIdea(anim) {
+    const b = BIZ.find((x) => x[0] === val("biz")), s = val("spt"), [t, d] = IDEA[b[0]][val("gol")], text = d.replace("{s}", s.toLowerCase());
+    ideaText = `I like the idea "${t}" (${b[1]} + ${s}): ${text}`;
+    const put = () => { $("#fImg").src = `img/${b[2]}.webp`; $("#fMix").textContent = `${s} + ${b[1].toLowerCase()}`; $("#fTitle").textContent = t; $("#fText").textContent = text; };
+    if (anim && window.gsap && !calm) { gsap.killTweensOf(".flyer"); gsap.timeline().to(".flyer", { rotate: -3, y: 16, opacity: 0, duration: .16 }).add(put).to(".flyer", { rotate: 1.6, y: 0, opacity: 1, duration: .5, ease: "back.out(1.8)" }); } else put();
+  }
+  $("#ideas").addEventListener("change", () => drawIdea(true));
+  $("#fNext").addEventListener("click", () => {
+    const was = ideaText.split(":")[0]; const pick = (n) => { const r = $$(`[name=${n}]`); r[Math.floor(Math.random() * r.length)].checked = true; };
+    do { pick("biz"); pick("spt"); pick("gol"); } while (`I like the idea "${IDEA[val("biz")][val("gol")][0]}"` === was.split(" (")[0]);
+    drawIdea(true);
+  });
+  $("#fSend").addEventListener("click", () => { setPath("brand"); $("[name=msg]").value = ideaText; });
+  drawIdea();
+
+  /* ---------- form ---------- */
+  const form = $("#form"), done = $("#done");
+  const msgs = { sport: "Please choose a sport", level: "Please choose a level", business: "Please add your business name", goal: "Please choose one, or 'Not sure yet'", name: "Please add your name", email: "Please add an email like name@example.com" };
+  const clear = (f) => { f.classList.remove("bad"); f.removeAttribute("aria-invalid"); f.removeAttribute("aria-describedby"); $(`#e-${f.name}`)?.remove(); };
+  const check = (f) => { clear(f); if (f.checkValidity() && (f.value || "").trim()) return true; f.classList.add("bad"); f.setAttribute("aria-invalid", "true"); f.setAttribute("aria-describedby", `e-${f.name}`); f.insertAdjacentHTML("afterend", `<span class="err" id="e-${f.name}">${msgs[f.name]}</span>`); return false; };
+  form.addEventListener("input", (e) => { if (e.target.classList.contains("bad")) check(e.target); });
+  form.level.addEventListener("change", () => { $("#minor").hidden = form.level.value !== "High school"; });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault(); if (form.website.value) return;
+    const bad = $$("[required]", form).filter((f) => f.offsetParent).filter((f) => !check(f));
+    if (bad.length) { bad[0].focus(); return; }
+    $("#doneName").textContent = $("[name=name]", form).value.trim().split(" ")[0];
+    $("#doneText").textContent = body.dataset.path === "brand" ? "Your inquiry goes straight to the brand partnerships inbox. We'll come back to you with a few athlete ideas." : "Your message goes straight to the athlete inbox. We'll be in touch to set up a first chat.";
+    form.hidden = true; done.hidden = false; done.focus({ preventScroll: true }); done.scrollIntoView({ block: "center" });
+    if (window.gsap && !calm) gsap.from(done.children, { y: 16, opacity: 0, stagger: .08, duration: .5 });
+  });
+  $("#again").addEventListener("click", () => { form.reset(); $("#minor").hidden = true; form.hidden = false; done.hidden = true; });
+
+  /* ---------- header + mobile bar ---------- */
+  let inForm = false;
+  const onScroll = () => { head.classList.toggle("on", scrollY > 30); $("#bar").classList.toggle("on", scrollY > innerHeight * .9 && !inForm); };
+  new IntersectionObserver(([x]) => { inForm = x.isIntersecting; onScroll(); }, { rootMargin: "0px 0px -15% 0px" }).observe($("#contact"));
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  /* ---------- design notes: ?notes=1 ---------- */
+  const NOTES = [
+    ["Two clear doors", "Athletes and brands want different things, so the first choice on the page is who you are.", "One tap changes the services, steps, questions and form for that visitor. Nobody has to hunt for their part. The headline is your own line from Facebook, and Nevaeh's card and the dune grass come from your own posts."],
+    ["Quick trust, only true facts", "Parents and business owners look for a reason to trust you in the first few seconds.", "You are new, so we show what is already true: local, all levels, both sides, and a real phone number. When you have results, they go here."],
+    ["Explain NIL before selling it", "Many parents and shop owners have heard of NIL but can't explain it.", "Three small examples make it clear fast. People who understand something are more likely to ask about it."],
+    ["Services they can pick", "Visitors tick what they like and it goes into a side panel called the game plan.", "The panel suggests what goes well together, then attaches the list to the form. A small tick is an easy first yes, and you see what each lead wants before you call."],
+    ["A real athlete as proof", "Nevaeh is real, and her words say what brands need to hear.", "This sits right after the services so the promise is followed by proof. The button opens the brand form with her name already filled in. Please confirm she is happy to be on the site."],
+    ["Let them imagine the deal", "A business owner's first question is usually 'but what would we actually do?'", "This tool answers it in three taps with an idea for their type of business. The idea can be sent with one click, which makes starting the conversation easy."],
+    ["A pause with a feeling", "This is your own message: NIL is for every athlete, not only D1 stars.", "It removes the biggest doubt an athlete has, 'am I good enough for this?', halfway down the page when energy often drops."],
+    ["Show the next steps", "People hesitate when they don't know what happens after they press send.", "Four short steps for each side make it feel safe. The last athlete step says the family decides, because parents need to read that. Please check these match how you work."],
+    ["Faces and a phone number", "People choose people, most of all when it involves their child.", "Real photos and short bios from both of you will make this one of the most important parts of the page. The spaces are ready for them."],
+    ["Answer doubts before the form", "The last worries are rules, eligibility, cost and parents.", "Being open about the Michigan high school rules shows you are careful. The questions change for athletes and brands. You should approve all rules wording before launch."],
+    ["Two forms, one place", "Athletes and brands each get their own short form, and each can go to its own email address.", "Only the needed fields are asked. If the athlete is in high school, the form asks for a parent's details. On phones, two buttons stay at the bottom so the form is always one tap away."],
+    ["Simple ending", "The footer repeats the main links and social pages for people who scroll to the end.", "Nothing here pulls attention away from the form just above it."],
+  ];
+  if (params.get("notes") === "1") {
+    const box = $("#notes"), secs = $$("[data-note]"); body.classList.add("notes-on"); box.hidden = false; let at = -1, hold = 0;
+    const show = (n, go) => {
+      if (n === at) return; at = n; const [t, why, more] = NOTES[n];
+      box.innerHTML = `<button class="x" type="button" aria-label="Close notes">&times;</button><small>Why this layout, ${n + 1} of ${NOTES.length}</small><h3>${t}</h3><p>${why}</p><p>${more}</p><div class="notes__nav"><button type="button" data-n="${n - 1}" ${n ? "" : "disabled"}>Back</button><button type="button" data-n="${n + 1}" ${n < NOTES.length - 1 ? "" : "disabled"}>Next</button></div>`;
+      secs.forEach((s) => s.classList.toggle("lit", +s.dataset.note === n));
+      if (go) { hold = Date.now() + 1200; secs[n].scrollIntoView(); }
+    };
+    box.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.classList.contains("x")) { box.hidden = true; body.classList.remove("notes-on"); secs.forEach((s) => s.classList.remove("lit")); removeEventListener("scroll", spy); } else show(+b.dataset.n, true); });
+    const spy = () => { if (Date.now() < hold) return; const y = innerHeight * .4; const s = secs.filter((x) => x.getBoundingClientRect().top <= y).pop(); show(s ? +s.dataset.note : 0); };
+    addEventListener("scroll", spy, { passive: true }); show(0);
+  }
+
+  const start = params.get("for"); setPath(start === "brand" ? "brand" : "athlete");
+
+  /* ---------- motion ---------- */
+  if (!window.gsap || calm) return;
+  gsap.registerPlugin(ScrollTrigger);
+  const draw = (p, o) => { const l = p.getTotalLength(); return gsap.fromTo(p, { strokeDasharray: l, strokeDashoffset: l }, { strokeDashoffset: 0, ease: "power2.inOut", duration: .9, ...o }); };
+  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+  tl.from("h1 span", { yPercent: 40, opacity: 0, duration: .8, stagger: .09 })
+    .from(".hero__lake", { xPercent: 12, opacity: 0, duration: .9 }, 0)
+    .from(".pol--n", { y: -120, rotate: 24, opacity: 0, duration: .9, ease: "back.out(1.3)" }, .25)
+    .from(".cut--v", { x: -70, opacity: 0, duration: .8 }, .4)
+    .from(".cut--s", { x: 220, y: 90, rotate: 14, opacity: 0, duration: 1.05, ease: "back.out(1.2)" }, .5)
+    .from(".tag", { scale: 0, duration: .5, stagger: .12, ease: "back.out(2)" }, 1.15);
+  $$(".hero .pen").forEach((p, i) => tl.add(draw(p), 1 + i * .25));
+  gsap.to(".dunes img+img", { skewX: 2.6, duration: 3.4, repeat: -1, yoyo: true, ease: "sine.inOut" });
+  if (matchMedia("(hover:hover)").matches) {
+    const m = $$("[data-depth]").map((el) => ({ d: +el.dataset.depth, x: gsap.quickTo(el, "x", { duration: .9, ease: "power3" }), y: gsap.quickTo(el, "y", { duration: .9, ease: "power3" }) }));
+    tl.eventCallback("onComplete", () => $(".hero").addEventListener("pointermove", (e) => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; m.forEach((o) => { o.x(-x * o.d); o.y(-y * o.d); }); }));
+  }
+  gsap.to(".dunes", { yPercent: 10, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+  gsap.fromTo(".band img", { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: ".band", scrub: true } });
+  gsap.fromTo(".steps__line", { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", ease: "none", scrollTrigger: { trigger: ".steps__row", start: "top 78%", end: "top 28%", scrub: .6 } });
+  const once = (t) => ({ trigger: t, start: "top 86%", once: true });
+  gsap.from(".nilc__art", { y: 70, rotate: 9, opacity: 0, duration: .8, stagger: .13, ease: "back.out(1.5)", clearProps: "all", scrollTrigger: once(".nil__row") });
+  gsap.from(".spot__card", { y: 80, rotate: -12, opacity: 0, duration: .9, ease: "back.out(1.4)", scrollTrigger: once(".spot__in") });
+  gsap.from(".note", { x: 60, opacity: 0, duration: .7, stagger: .16, ease: "power3.out", scrollTrigger: once(".note--1") });
+  gsap.from(".person", { y: 60, opacity: 0, duration: .8, stagger: .14, ease: "back.out(1.4)", scrollTrigger: once(".team__cards") });
+  addEventListener("load", () => ScrollTrigger.refresh());
+})();
