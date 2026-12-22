@@ -190,3 +190,10 @@
   gsap.from(".person", { y: 60, opacity: 0, duration: .8, stagger: .14, ease: "back.out(1.4)", scrollTrigger: once(".team__cards") });
   addEventListener("load", () => ScrollTrigger.refresh());
 })();
+
+/* Version switcher: shown at the top and bottom of the page, out of the way while reading */
+(() => {
+  const v = document.querySelector(".ver"); if (!v) return;
+  const f = () => v.classList.toggle("away", scrollY > innerHeight * .5 && scrollY + innerHeight < document.documentElement.scrollHeight - 160);
+  addEventListener("scroll", f, { passive: true }); f();
+})();
