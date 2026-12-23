@@ -166,6 +166,21 @@ three();
 /* pieces swing in as if they were just hung up */
 if (!calm) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('hung'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }); $$('.item').forEach(i => { i.classList.add('swing'); io.observe(i); }); }
 
+/* ---------- the thread through the three photos ---------- */
+(() => {
+  const box = $('#string'), path = $('#thread'), tiny = $('#tiny'), pics = $$('img', box), COL = ['#067a58', '#ff3d92', '#0a8f6c', '#ffc02e', '#7a45ec', '#1c9a5a', '#2d6cff', '#067a58']; let len = 0, spots = [];
+  function lay() {
+    const b = box.getBoundingClientRect(), tall = innerWidth < 821, c = pics.map(i => { const x = i.offsetLeft + i.offsetWidth / 2, y = i.offsetTop + i.offsetHeight / 2; return [x, y, i.offsetWidth / 2]; });
+    const pts = tall ? [[c[0][0], -40], ...c, [c[2][0], b.height + 40]] : [[-90, c[0][1] - 70], ...c, [b.width + 90, c[2][1] - 90]];
+    path.setAttribute('d', pts.slice(1).reduce((d, p, i) => { const a = pts[i], mx = (a[0] + p[0]) / 2, my = (a[1] + p[1]) / 2; return d + (tall ? `C${a[0]} ${my} ${p[0]} ${my} ${p[0]} ${p[1]}` : `C${mx} ${a[1]} ${mx} ${p[1]} ${p[0]} ${p[1]}`); }, `M${pts[0][0]} ${pts[0][1]}`));
+    len = path.getTotalLength(); path.style.strokeDasharray = len; tiny.innerHTML = ''; spots = [];
+    for (let d = 14, k = 0; d < len; k++) { const s = [24, 14, 19, 11][k % 4], p = path.getPointAtLength(d); if (!c.some(q => Math.hypot(q[0] - p.x, q[1] - p.y) < q[2] + s * .7)) { const i = document.createElement('i'); i.style.cssText = `--s:${s}px;--c:${COL[k % 8]};left:${p.x}px;top:${p.y}px`; tiny.append(i); spots.push([d, i]); } d += s + 7; }
+    draw();
+  }
+  function draw() { const b = box.getBoundingClientRect(), t = calm ? 1 : Math.max(0, Math.min(1, (innerHeight * .92 - b.top) / (b.height * .5 + innerHeight * .3))); path.style.strokeDashoffset = len * (1 - t); spots.forEach(([d, i]) => i.classList.toggle('on', d <= len * t)); }
+  lay(); new ResizeObserver(lay).observe(box); addEventListener('scroll', draw, { passive: true });
+})();
+
 /* ---------- design notes for the client call: add ?notes=1 ---------- */
 const WHY = {
   hero: ['Why it opens like this', 'Glass sells when light goes through it, and a flat photo cannot show that. The bead curtain makes people stop and touch, and the price and Shop button are there from the first second.'],
