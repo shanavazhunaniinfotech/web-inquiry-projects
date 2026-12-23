@@ -277,19 +277,40 @@
   let tT;
   function toast(msg) { const t = $('#toast'); $('span', t).textContent = msg; t.classList.add('is-on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('is-on'), 2400); }
 
-  /* ---------- footer big name ---------- */
-  let n = 0;
-  $$('#bigname [data-word]').forEach(row => {
-    row.innerHTML = [...row.textContent].map(ch => `<span class="ch" style="--i:${n++}">${ch}</span>`).join('');
+  /* ---------- live beach cam (loads only on click) ---------- */
+  $('#camPlay').addEventListener('click', () => {
+    $('#cam').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/G-tlKF32_p4?autoplay=1&mute=1&rel=0" title="Live South Beach camera, South Haven" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
   });
-  const big = $('#bigname'), chs = $$('.ch', big);
-  if (fine) big.addEventListener('mousemove', e => {
-    chs.forEach(c => { const r = c.getBoundingClientRect(); c.classList.toggle('is-near', Math.abs(e.clientX - (r.left + r.width / 2)) < r.width * .7 && Math.abs(e.clientY - (r.top + r.height / 2)) < r.height); });
+
+  /* ---------- donation form ---------- */
+  $('#giveFile').addEventListener('change', e => {
+    const f = e.target.files[0]; $('#dropName').textContent = f ? f.name : 'Upload your completed form'; $('#drop').classList.toggle('has-file', !!f);
   });
-  big.addEventListener('mouseleave', () => chs.forEach(c => c.classList.remove('is-near')));
+  $('#giveForm').addEventListener('submit', e => {
+    e.preventDefault(); const f = e.target;
+    if (!f.checkValidity()) { f.classList.add('was-checked'); const bad = f.querySelector(':invalid'); bad && bad.focus(); return; }
+    f.classList.add('is-sent');
+  });
+
+  /* ---------- 10% off popup + tab ---------- */
+  const pop = $('#pop'), tab = $('#offerTab');
+  const POPKEY = 'co_pop_seen';
+  function openPop() { pop.classList.add('is-on'); pop.setAttribute('aria-hidden', 'false'); tab.classList.remove('is-on'); sessionStorage.setItem(POPKEY, '1'); }
+  function closePop() { if (!pop.classList.contains('is-on')) return; pop.classList.remove('is-on'); pop.setAttribute('aria-hidden', 'true'); if (!sessionStorage.getItem('co_tab_off')) tab.classList.add('is-on'); }
+  pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('[data-pop-close]')) closePop(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+  $('#offerOpen').addEventListener('click', openPop);
+  $('#offerHide').addEventListener('click', () => { tab.classList.remove('is-on'); sessionStorage.setItem('co_tab_off', '1'); });
+  $('#popForm').addEventListener('submit', e => { e.preventDefault(); $('.pop__box').classList.add('is-done'); sessionStorage.setItem('co_tab_off', '1'); });
+  if (!sessionStorage.getItem(POPKEY)) {
+    const autoPop = () => { clearTimeout(popT); removeEventListener('scroll', onScroll); if (!sessionStorage.getItem(POPKEY)) openPop(); };
+    const onScroll = () => { if (scrollY > innerHeight * 1.4) autoPop(); };
+    const popT = setTimeout(autoPop, 6000);
+    addEventListener('scroll', onScroll, { passive: true });
+  } else if (!sessionStorage.getItem('co_tab_off')) tab.classList.add('is-on');
 
   /* ---------- reveal + counters ---------- */
-  const rvEls = $$('.sec-head, .vhead, .cat, .card, .promo, .btile, .vphoto, .ticket, .map, .rv2__summary, .rv2__wall, .about2__media, .about2__copy, .new__intro, .news__box, .footer__top');
+  const rvEls = $$('.sec-head, .vhead, .cat, .card, .promo, .btile, .vphoto, .ticket, .map, .rv2__summary, .rv2__wall, .about2__media, .about2__copy, .new__intro, .cam, .xtile, .xplan, .give__copy, .give__card, .news__box, .foot__cta, .foot__grid');
   rvEls.forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = ((i % 4) * 80) + 'ms'; });
   const io = new IntersectionObserver(es => es.forEach(en => {
     if (!en.isIntersecting) return; en.target.classList.add('is-in'); io.unobserve(en.target);
