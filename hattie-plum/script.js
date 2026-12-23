@@ -23,7 +23,7 @@ const hero=$('.hero');hero.onpointerenter=e=>{if(e.pointerType==='mouse'&&e.targ
 
 /* a morning in the kitchen: hover, tap or focus a time to change the photo */
 const am=$$('#morning li'),shots=$$('#stage img');
-const hour=i=>am.forEach((l,j)=>{l.classList.toggle('on',i===j);l.firstElementChild.setAttribute('aria-expanded',i===j);shots[j].classList.toggle('on',i===j)});
+const hour=i=>am.forEach((l,j)=>{l.classList.toggle('on',i===j);l.firstElementChild.setAttribute('aria-pressed',i===j);shots[j].classList.toggle('on',i===j)});
 am.forEach((l,i)=>{const b=l.firstElementChild;b.onclick=()=>hour(i);b.onfocus=()=>hour(i);l.onpointerenter=e=>{if(e.pointerType==='mouse')hour(i)}});
 
 /* services */
@@ -59,7 +59,8 @@ render();
 
 /* reviews over film */
 let r=0;const say=()=>{const q=$('#quote');q.textContent=words[r][0];$('#who').textContent=`${words[r][1]}. Sample review.`;q.classList.remove('fadein');void q.offsetWidth;q.classList.add('fadein')};say();$$('[data-r]').forEach(b=>b.onclick=()=>{r=(r+ +b.dataset.r+3)%3;say()});
-const film=$('.words video');if(!still)new IntersectionObserver(e=>e[0].isIntersecting?film.play().catch(()=>{}):film.pause(),{threshold:.1}).observe(film);
+/* every film plays only while it is on screen */
+if(!still){const fo=new IntersectionObserver(es=>es.forEach(({target:v,isIntersecting:o})=>o?v.play().catch(()=>{}):v.pause()),{threshold:.1});$$('main video').forEach(v=>fo.observe(v))}
 
 /* forms */
 let tt;const toast=t=>{const o=$('#toast');o.textContent=t;o.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>o.classList.remove('on'),3600)};
@@ -68,5 +69,5 @@ $('#news').onsubmit=e=>{e.preventDefault();e.target.reset();toast('Design previe
 
 /* reveals */
 if(!still){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pre');io.unobserve(e.target)}}),{threshold:.08});
- $$('.rv,.stage,.tiers,.aimg').forEach(x=>{if(x.getBoundingClientRect().top>innerHeight){x.classList.add('pre');io.observe(x)}})}
+ $$('.rv,.stage,.aimg').forEach(x=>{if(x.getBoundingClientRect().top>innerHeight){x.classList.add('pre');io.observe(x)}})}
 }
