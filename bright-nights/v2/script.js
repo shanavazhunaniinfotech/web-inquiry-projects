@@ -70,7 +70,7 @@ const rev=i=>{ri=(i+RV.length)%RV.length;$('#rq').innerHTML=`<div><span role="im
 rev(0);$('#rPrev').onclick=()=>rev(ri-1);$('#rNext').onclick=()=>rev(ri+1);
 
 /* ---------- Three steps: plays through once, then the visitor is in charge ---------- */
-const hw=$$('.hw');let hT;const how=i=>hw.forEach((l,n)=>{l.classList.toggle('on',n===i);l.classList.toggle('lit',n<=i);$('button',l).setAttribute('aria-expanded',n===i)});
+const hw=$$('.hw');let hT;const how=i=>hw.forEach((l,n)=>{l.classList.toggle('on',n===i);l.classList.toggle('lit',n<=i);$('button',l).setAttribute('aria-pressed',n===i)});
 how(0);hw.forEach((l,i)=>$('button',l).onclick=()=>{clearTimeout(hT);how(i)});
 if(!calm)new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();const go=i=>hT=setTimeout(()=>{how(i);if(i<2)go(i+1)},4500);go(1)},{threshold:.5}).observe($('.wire'));
 ['pointerdown','focusin'].forEach(t=>$('.wire').addEventListener(t,()=>clearTimeout(hT)));
