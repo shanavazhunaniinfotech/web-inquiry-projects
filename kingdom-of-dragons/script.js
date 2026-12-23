@@ -46,13 +46,13 @@ const PR=[
  {id:'print',n:'Solenne art print',s:'12 x 15 in, ready to frame',p:28,h:'light',t:'Merch',v:'frame'},
  {id:'cards',n:'Seven dragons card set',s:'Seven art cards',p:15,h:'aether',t:'Merch',v:'fan'},
  {id:'pin',n:'House of Fire pin',s:'Enamel, gold finish',p:12,h:'fire',t:'Merch',v:'pin'}];
-const by=id=>PR.find(p=>p.id===id),$m=n=>'$'+n.toFixed(2);
+const by=id=>PR.find(p=>p.id===id),$m=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const cov=p=>`<div class="cv" style="background-image:url(img/${p.id}.webp);--t:${p.tc}"><b>${p.n}</b></div>`,pin=h=>`<div class="pin" style="--cut:var(--red)"><i>${em(h)}</i></div>`;
 const pic=p=>p.v==='set'?`<div class="set">${cov(by('ashes'))}${cov(by('lantern'))}${pin('fire')}</div>`:p.v==='frame'?`<div class="frame" style="background-image:url(${pt0('light')})"></div>`:p.v==='pin'?pin(p.h):p.v==='fan'?`<div class="fan">${['water','dark','fire','wind','aether'].map((h,n)=>`<i style="--n:${n};background-image:url(${pt0(h)})"></i>`).join('')}</div>`:cov(p);
 const thumb=p=>`<div class="th">${pic(p)}</div>`;
 let filt='All';
 function shop(){$('#filters').innerHTML=['All','Books','Merch'].map(x=>`<button aria-pressed="${x===filt}">${x}</button>`).join('');
- $('#goods').innerHTML=PR.filter(p=>filt==='All'||p.t===filt).map(p=>`<article class="good"><div class="pic">${pic(p)}</div><h3>${p.n}</h3><p class="s">${p.tag?`<span class="tag">${p.tag}</span>`:''}${p.s}</p><div class="b"><strong>${$m(p.p)}</strong><button class="add" data-add="${p.id}" aria-label="Add ${p.n} to cart">Add to cart</button></div></article>`).join('')}
+ $('#goods').innerHTML=PR.filter(p=>filt==='All'||p.t===filt).map(p=>`<article class="good"><div class="pic">${pic(p)}</div><h3>${p.n}</h3><p class="s">${p.tag?`<span class="tag">${p.tag}</span>`:''}${p.s}</p><div class="b"><strong>${$m(p.p)}</strong><button class="add" data-add="${p.id}" aria-label="Add to cart: ${p.n}">Add to cart</button></div></article>`).join('')}
 $('#filters').onclick=e=>{const b=e.target.closest('button');if(b){filt=b.textContent;shop();$('#filters [aria-pressed=true]').focus()}};shop();
 
 /* ---------- character test: numbers are points for each house ---------- */
@@ -66,8 +66,8 @@ const first={fire:'ashes',water:'tide',dark:'lantern',wind:'wander',earth:'wande
 let step=0,score={},past=[],mine=store.get('house',null);if(!H[mine])mine=null;
 function quiz(f){const q=$('#quiz');
  if(step<5)q.innerHTML=`<div class="box">${step?'':'<h2>Which dragon are you?</h2><p class="lead">Five quick questions. No sign up needed.</p>'}<div class="bar"><b style="width:${(step+1)*20}%"></b></div><p class="cnt">Question ${step+1} of 5</p><h3 class="ask" tabindex="-1">${Q[step][0]}</h3><div class="ans">${Q[step][1].map((a,i)=>`<button data-a="${i}">${a[0]}</button>`).join('')}</div>${step?'<button class="back" data-back>Go back</button>':''}</div>`;
- else{const s=K.map(h=>[h,score[h]||0]).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]),tot=s.reduce((a,b)=>a+b[1],0),h=s[0][0],o=H[h],pc=s.map(x=>Math.floor(x[1]/tot*100));pc[0]+=100-pc.reduce((a,b)=>a+b);mine=h;store.set('house',h);renderCart();const b=by(first[h]);
-  q.innerHTML=`<div class="panel res"><img src="${pt0(h)}" width="1000" height="1000" alt="${o.d}, the ${o.n.toLowerCase()} dragon"><div class="txt"><h2 tabindex="-1">You are House of ${o.n}</h2><p class="lead">${o.d} is your guide. ${o.t}${s[1]?` You also carry a little ${s.slice(1).map(x=>H[x[0]].n).join(' and ')}.`:''}</p><div class="bars">${s.map((x,i)=>`<div style="--c:${H[x[0]].c}">${H[x[0]].n}<i><b style="width:${pc[i]}%"></b></i><span>${pc[i]}%</span></div>`).join('')}</div><div class="pick">${thumb(b)}<div><p>Read this first</p><h4>${b.n}</h4><p>${b.s}, ${$m(b.p)}</p></div></div><div class="row"><button class="btn" data-add="${b.id}">Add to cart</button><button class="btn line" data-again>Try again</button></div></div></div>`}
+ else{const s=['aether','light','dark','water','wind','earth','fire'].map(h=>[h,score[h]||0]).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]),tot=s.reduce((a,b)=>a+b[1],0),h=s[0][0],o=H[h],pc=s.map(x=>Math.floor(x[1]/tot*100));pc[0]+=100-pc.reduce((a,b)=>a+b);mine=h;store.set('house',h);renderCart();const b=by(first[h]);
+  q.innerHTML=`<div class="panel res"><img src="${pt0(h)}" width="1000" height="1000" alt="${o.d}, the ${o.n.toLowerCase()} dragon"><div class="txt"><h2 tabindex="-1">You are House of ${o.n}</h2><p class="lead">${o.d} is your guide. ${o.t}${s[1]?` You also carry a little ${s.slice(1).map(x=>H[x[0]].n).join(' and ')}.`:''}</p><div class="bars">${s.map((x,i)=>`<div style="--c:${H[x[0]].c}">${H[x[0]].n}<i><b style="width:${pc[i]}%"></b></i><span>${pc[i]}%</span></div>`).join('')}</div><div class="pick">${thumb(b)}<div><p>Read this first</p><h3>${b.n}</h3><p>${b.s}, ${$m(b.p)}</p></div></div><div class="row"><button class="btn" data-add="${b.id}">Add to cart</button><button class="btn line" data-again>Try again</button></div></div></div>`}
  if(f){$('[tabindex]',q)?.focus({preventScroll:true});const r=$('#test').getBoundingClientRect();if(r.top<0||step===5)scrollTo({top:scrollY+r.top-(innerWidth>860?72:64)+(step===5?50:20),behavior:still?'auto':'smooth'})}}
 const tally=()=>{score={};past.forEach((a,i)=>{const p=Q[i][1][a][1];for(const k in p)score[k]=(score[k]||0)+p[k]})};
 $('#quiz').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('again'in b.dataset){step=0;past=[];quiz(1)}else if('back'in b.dataset){past.pop();step--;quiz(1)}else if(b.dataset.a){past.push(+b.dataset.a);tally();step++;quiz(1)}};
@@ -89,7 +89,7 @@ $('#works').innerHTML=WK.map(w=>`<div class="wk"><img src="${sm(w.h)}" alt="${H[
 $('.rv input').oninput=e=>e.target.parentNode.style.setProperty('--v',e.target.value);
 
 /* ---------- side cart ---------- */
-const FREE=50;let cart=store.get('cart',{}),back=null;for(const k in cart)if(!by(k))delete cart[k];
+const FREE=50;let cart=store.get('cart',{}),back=null;if(!cart||typeof cart!=='object')cart={};for(const k in cart){const n=Math.min(99,Math.floor(+cart[k]));if(by(k)&&n>0)cart[k]=n;else delete cart[k]}
 function renderCart(){store.set('cart',cart);const ids=Object.keys(cart),n=ids.reduce((a,k)=>a+cart[k],0),sub=ids.reduce((a,k)=>a+cart[k]*by(k).p,0);
  $('#cartCount').textContent=n;$('#cartCount').classList.toggle('on',!!n);$('#sub').textContent=$m(sub);$('#checkout').disabled=!n;$('#shipMsg').textContent=sub>=FREE?'Your order ships free.':`${$m(FREE-sub)} away from free shipping`;$('#shipBar').style.width=Math.min(100,sub/FREE*100)+'%';
  $('#lines').innerHTML=n?ids.map(k=>{const p=by(k);return`<div class="ln">${thumb(p)}<div><h3>${p.n}</h3><small>${p.s}</small><div class="qty"><button data-q="${k}" data-d="-1" aria-label="One less ${p.n}">−</button><span>${cart[k]}</span><button data-q="${k}" data-d="1" aria-label="One more ${p.n}">+</button><button class="rm" data-q="${k}" data-d="0">Remove</button></div></div><strong>${$m(cart[k]*p.p)}</strong></div>`}).join(''):`<div class="empty"><h3>Your cart is empty</h3><p>Here are some good first picks.</p></div>`;
@@ -97,14 +97,14 @@ function renderCart(){store.set('cart',cart);const ids=Object.keys(cart),n=ids.r
  const why=p=>hs.includes(p.h)?`Also from the House of ${H[p.h].n}`:p.h===mine?`From your house, ${H[p.h].n}`:sub<FREE&&sub+p.p>=FREE&&n?'Gets you free shipping':p.t==='Merch'?'Goes with your books':'Something new to read';
  const u=PR.filter(p=>!cart[p.id]&&!(p.id==='set'&&(cart.ashes||cart.lantern))).map(p=>[p,(hs.includes(p.h)?4:0)+(p.h===mine?3:0)+(n&&sub<FREE&&sub+p.p>=FREE?1.5:0)+((p.t==='Merch')===book?2:0)-p.p/100]).sort((a,b)=>b[1]-a[1]).slice(0,3);
  $('#ups').innerHTML=u.length?`<h3>${n?'Goes well with your order':'Popular picks'}</h3>`+u.map(([p])=>`<div class="up">${thumb(p)}<div><h4>${p.n}</h4><p>${why(p)}<br><b>${$m(p.p)}</b></p></div><button class="add" data-add="${p.id}" aria-label="Add ${p.n}">Add</button></div>`).join(''):''}
-$('#lines').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.q,d=+b.dataset.d;cart[k]=d?cart[k]+d:0;if(cart[k]<1)delete cart[k];renderCart();($(`#lines [data-q="${k}"][data-d="${d}"]`)||$('#cartClose')).focus()};
-document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){const id=a.dataset.add;cart[id]=(cart[id]||0)+1;renderCart();$('#cart').classList.contains('open')?$('#cartClose').focus():openCart(a)}});
+$('#lines').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.q,d=+b.dataset.d;cart[k]=d?Math.min(99,cart[k]+d):0;if(cart[k]<1)delete cart[k];renderCart();($(`#lines [data-q="${k}"][data-d="${d}"]`)||$('#cartClose')).focus()};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){const id=a.dataset.add;cart[id]=Math.min(99,(cart[id]||0)+1);renderCart();$('#cart').classList.contains('open')?$('#cartClose').focus():openCart(a)}});
 function openCart(f){back=f||document.activeElement;$('#cart').inert=false;$('#cart').classList.add('open');$('#shade').hidden=false;document.body.style.overflow='hidden';$('#cartClose').focus()}
 function closeCart(){$('#cart').classList.remove('open');$('#cart').inert=true;$('#shade').hidden=true;document.body.style.overflow='';back&&back.isConnected&&back.focus({preventScroll:true})}
 $('#cartOpen').onclick=()=>openCart();$('#cartClose').onclick=$('#shade').onclick=closeCart;
 addEventListener('keydown',e=>{if(!$('#cart').classList.contains('open'))return;if(e.key==='Escape')closeCart();if(e.key==='Tab'){const f=$$('button:not(:disabled)',$('#cart')),a=f[0],z=f.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
 $('#checkout').onclick=()=>$('#coMsg').textContent='In the finished site this opens the secure payment page.';
 $('#joinForm').onsubmit=e=>{e.preventDefault();$('#joinMsg').textContent='Welcome in. (Sample form, nothing was sent.)';e.target.reset()};
-$('#menuBtn').onclick=()=>{const o=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',o);$('#menuBtn').textContent=o?'Close':'Menu'};$('#nav').onclick=()=>{$('#nav').classList.remove('open');$('#menuBtn').textContent='Menu';$('#menuBtn').setAttribute('aria-expanded',false)};
+$('#menuBtn').onclick=()=>{const o=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',o);$('#menuBtn').textContent=o?'Close':'Menu'};addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#nav').classList.contains('open')){$('#menuBtn').click();$('#menuBtn').focus()}});$('#nav').onclick=()=>{$('#nav').classList.remove('open');$('#menuBtn').textContent='Menu';$('#menuBtn').setAttribute('aria-expanded',false)};
 renderCart();quiz();
 })();
