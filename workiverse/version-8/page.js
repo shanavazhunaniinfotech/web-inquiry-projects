@@ -10,15 +10,15 @@
 
   /* ---------- content ---------- */
   var SECTORS = [
-    { k: 'adult-care', t: 'Adult Care', i: 'hand-heart', p: '50% 0%', h: 'More time with people, less time on forms.', d: 'Care plans, medicines and staff training stay in step with every visit.', l: [['clipboard-check', 'Care plans due for review, in one list'], ['pill', 'Medication records with sign-off'], ['graduation-cap', 'Moving and handling renewals before they lapse']], alt: 'A care worker and an older woman laughing together' },
-    { k: 'early-years', t: 'Early Years', i: 'sprout', p: '60% 25%', h: 'Keep the paperwork out of the playroom.', d: 'Incident forms, ratios and first aid certificates sorted before the doors open.', l: [['users', 'Shifts planned around your ratios'], ['file-text', 'Accident and incident forms'], ['graduation-cap', 'Paediatric first aid reminders']], alt: 'An early years worker showing a picture card to a waving child' },
-    { k: 'childminders', t: 'Childminders', i: 'baby', p: '50% 30%', h: 'A whole office, in one simple app.', d: 'Records, training and policies for a team of one, without the folders.', l: [['book-open', 'Short CPD you can do in the evening'], ['file-text', 'Children’s records and permissions'], ['clipboard-check', 'An inspection checklist to work through']], alt: 'A childminder sitting on the grass with four children' },
-    { k: 'education', t: 'Education', i: 'graduation-cap', p: '50% 40%', h: 'Safeguarding and training, ready for the new term.', d: 'Give every member of staff the right training, and leaders a clear view.', l: [['shield-check', 'Safeguarding concerns with clear follow-up'], ['graduation-cap', 'Annual updates assigned by role'], ['chart-column', 'Reports for governors and trust leads']], alt: 'A teacher pointing to a map in front of a class' },
-    { k: 'fostering', t: 'Fostering', i: 'house-heart', p: '60% 25%', h: 'Carers and social workers, on the same page.', d: 'Visit notes, carer training and support plans around each placement.', l: [['heart-handshake', 'Placement notes shared with the right people'], ['graduation-cap', 'Carer training and pathways'], ['calendar-days', 'Visits and reviews in one calendar']], alt: 'A carer helping a child at a laptop' },
-    { k: 'childrens-homes', t: 'Children’s Homes', i: 'house', p: '50% 25%', h: 'Hold on to every young person’s story.', d: 'Daily records written with care, and evidence ready when an inspector calls.', l: [['file-text', 'Daily records in the young person’s own words'], ['shield-check', 'Incidents and safeguarding with sign-off'], ['chart-column', 'Inspection evidence kept together']], alt: 'An adult helping a boy with his homework at a kitchen table' },
-    { k: 'leaving-care', t: 'Leaving Care', i: 'key-round', p: '60% 20%', h: 'Pathway plans that keep moving.', d: 'Goals, housing and life skills in one plan the young person can recognise as theirs.', l: [['route', 'Pathway plans with clear next steps'], ['book-open', 'Life-skills courses'], ['calendar-days', 'Personal adviser visits and reminders']], alt: 'A young person talking with an adviser' },
-    { k: 'childrens-services', t: 'Children’s Services', i: 'users-round', p: '50% 40%', h: 'One clear picture across many teams.', d: 'See training, caseload actions and outcomes without chasing five systems.', l: [['chart-column', 'Service-wide reports'], ['waypoints', 'Connections to other systems, where agreed'], ['user-check', 'Access set by role and team']], alt: 'Two colleagues talking with a laptop open between them' },
-    { k: 'social-workers', t: 'Social Workers', i: 'briefcase', p: '50% 30%', h: 'Less typing up. More time for the visit.', d: 'Actions, notes and CPD in one place, with only the records you’re permitted to see.', l: [['clipboard-check', 'Actions due today'], ['file-text', 'Visit notes and plans'], ['graduation-cap', 'CPD log for your registration']], alt: 'A social worker listening to a young woman' }
+    { k: 'adult-care', c: '#EE4D9C', t: 'Adult Care', i: 'hand-heart', p: '50% 0%', h: 'More time with people, less time on forms.', d: 'Care plans, medicines and staff training stay in step with every visit.', l: [['clipboard-check', 'Care plans due for review, in one list'], ['pill', 'Medication records with sign-off'], ['graduation-cap', 'Moving and handling renewals before they lapse']], alt: 'A care worker and an older woman laughing together' },
+    { k: 'early-years', c: '#11BBA9', t: 'Early Years', i: 'sprout', p: '50% 35%', h: 'Keep the paperwork out of the playroom.', d: 'Incident forms, ratios and first aid certificates sorted before the doors open.', l: [['users', 'Shifts planned around your ratios'], ['file-text', 'Accident and incident forms'], ['graduation-cap', 'Paediatric first aid reminders']], alt: 'An early years teacher and a girl playing with bricks on a green rug' },
+    { k: 'childminders', c: '#F1BC57', t: 'Childminders', i: 'baby', p: '50% 0%', h: 'A whole office, in one simple app.', d: 'Records, training and policies for a team of one, without the folders.', l: [['book-open', 'Short CPD you can do in the evening'], ['file-text', 'Children’s records and permissions'], ['clipboard-check', 'An inspection checklist to work through']], alt: 'A childminder lifting a laughing toddler while a girl helps' },
+    { k: 'education', c: '#246AFF', t: 'Education', i: 'graduation-cap', p: '50% 40%', h: 'Safeguarding and training, ready for the new term.', d: 'Give every member of staff the right training, and leaders a clear view.', l: [['shield-check', 'Safeguarding concerns with clear follow-up'], ['graduation-cap', 'Annual updates assigned by role'], ['chart-column', 'Reports for governors and trust leads']], alt: 'A teacher pointing to a map in front of a class' },
+    { k: 'fostering', c: '#EE4D9C', t: 'Fostering', i: 'house-heart', p: '30% 0%', h: 'Carers and social workers, on the same page.', d: 'Visit notes, carer training and support plans around each placement.', l: [['heart-handshake', 'Placement notes shared with the right people'], ['graduation-cap', 'Carer training and pathways'], ['calendar-days', 'Visits and reviews in one calendar']], alt: 'A foster carer cuddling two smiling children on a sofa' },
+    { k: 'childrens-homes', c: '#F1BC57', t: 'Children’s Homes', i: 'house', p: '50% 25%', h: 'Hold on to every young person’s story.', d: 'Daily records written with care, and evidence ready when an inspector calls.', l: [['file-text', 'Daily records in the young person’s own words'], ['shield-check', 'Incidents and safeguarding with sign-off'], ['chart-column', 'Inspection evidence kept together']], alt: 'An adult helping a boy with his homework at a kitchen table' },
+    { k: 'leaving-care', c: '#11BBA9', t: 'Leaving Care', i: 'key-round', p: '40% 20%', h: 'Pathway plans that keep moving.', d: 'Goals, housing and life skills in one plan the young person can recognise as theirs.', l: [['route', 'Pathway plans with clear next steps'], ['book-open', 'Life-skills courses'], ['calendar-days', 'Personal adviser visits and reminders']], alt: 'Two young adults holding the keys to a new home' },
+    { k: 'childrens-services', c: '#246AFF', t: 'Children’s Services', i: 'users-round', p: '50% 20%', h: 'One clear picture across many teams.', d: 'See training, caseload actions and outcomes without chasing five systems.', l: [['chart-column', 'Service-wide reports'], ['waypoints', 'Connections to other systems, where agreed'], ['user-check', 'Access set by role and team']], alt: 'A smiling service manager at her laptop' },
+    { k: 'social-workers', c: '#EE4D9C', t: 'Social Workers', i: 'briefcase', p: '50% 20%', h: 'Less typing up. More time for the visit.', d: 'Actions, notes and CPD in one place, with only the records you’re permitted to see.', l: [['clipboard-check', 'Actions due today'], ['file-text', 'Visit notes and plans'], ['graduation-cap', 'CPD log for your registration']], alt: 'A social worker holding an older woman’s hands on a sofa' }
   ];
   var AREAS = {
     learning: { t: 'AI Learning & Development', img: 'laptop', c: '#8243E8', d: 'Create, assign and track training without starting from a blank page.', l: ['AI-drafted courses from your approved documents', 'An AI tutor that shows its sources', 'Learning pathways for each role', 'Assigned training, completion and certificates'], x: 'course' },
@@ -154,11 +154,13 @@
   var tab = function (label, on, attr) { return '<button type="button" role="tab" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '" ' + attr + '>' + label + '</button>'; };
 
   /* ---------- sectors ---------- */
+  var dark = function (c) { return { '#EE4D9C': '#c42a78', '#11BBA9': '#0b7d72', '#F1BC57': '#a86c00' }[c] || c; };
   var cur = 0, tiles = $('[data-tiles]');
   function sector(n) {
     cur = n; var s = SECTORS[n];
-    tiles.innerHTML = SECTORS.map(function (x, k) { return tab(I(x.i) + '<span>' + x.t + '</span>', k === n, 'data-pick="' + k + '" aria-controls="sectorpanel"'); }).join('');
-    $('[data-panel]').innerHTML = '<img src="img/' + s.k + '.jpg" alt="' + s.alt + '" style="--p:' + s.p + '"><div class="pt"><h3>' + s.h + '</h3><p>' + s.d + '</p><ul>' + s.l.map(function (l) { return '<li>' + I(l[0]) + l[1] + '</li>'; }).join('') + '</ul><button type="button" class="btn navy big" data-act="demo" data-topic="Workiverse for ' + s.t + '">See Workiverse for ' + s.t + ' ' + I('arrow-right') + '</button></div>';
+    tiles.innerHTML = SECTORS.map(function (x, k) { return tab('<img src="img/' + x.k + '.jpg" alt=""><span>' + I(x.i) + x.t + '</span>', k === n, 'style="--c:' + dark(x.c) + ';--p:' + x.p + '" data-pick="' + k + '" aria-controls="sectorpanel"'); }).join('');
+    var pn = $('[data-panel]'); pn.style.setProperty('--c', dark(s.c)); pn.style.setProperty('--p', s.p);
+    pn.innerHTML = '<img src="img/' + s.k + '.jpg" alt="' + s.alt + '"><div class="st"><i class="orb">' + I(s.i) + '</i><h3>' + s.h + '</h3><p>' + s.d + '</p><ul>' + s.l.map(function (l) { return '<li>' + I(l[0]) + l[1] + '</li>'; }).join('') + '</ul><button type="button" class="btn gold big" data-act="demo" data-topic="Workiverse for ' + s.t + '">See Workiverse for ' + s.t + ' ' + I('arrow-right') + '</button></div>';
   }
   tiles.addEventListener('click', function (e) { var b = e.target.closest('[data-pick]'); if (b) { sector(+b.dataset.pick); $$('button', tiles)[cur].focus({ preventScroll: true }); } });
   tabKeys(tiles); sector(0);
@@ -172,7 +174,9 @@
   rl.addEventListener('click', function (e) { var b = e.target.closest('[data-r2]'); if (b) { role(b.dataset.r2); $('[aria-selected=true]', rl).focus({ preventScroll: true }); } });
   tabKeys(rl); role('Social worker');
 
-  $('[data-move]').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+  $('[data-move]').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); flow(); } });
+  function flow() { $$('[data-move] button').forEach(function (b, n) { var on = b.getAttribute('aria-pressed') === 'true'; $$('[data-flow] > span')[n].classList.toggle('on', on); $$('[data-flow] path')[n].classList.toggle('on', on); }); }
+  $$('[data-flow] > span')[0] && flow();
 
   /* ---------- extras and plan ---------- */
   var plan = [], team = 25, cat = 'All', pg = 0, xt = $('[data-xtabs]');
@@ -180,20 +184,22 @@
   function extras() {
     xt.innerHTML = ['All', 'Learning', 'People', 'Care'].map(function (c) { return tab(c === 'Learning' ? 'Learning & booking' : c, c === cat, 'data-cat="' + c + '"'); }).join('');
     var l = EXTRAS.filter(function (e) { return cat === 'All' || e.c === cat; }), from = pg * 4, v = l.slice(from, from + 4);
-    $('[data-xs]').innerHTML = v.map(function (e) { return '<article class="x' + (e.ai ? ' ai' : '') + '">' + I(e.i) + '<b>' + e.t + '</b><p>' + e.d + '</p><div><span>' + cost(e) + '</span>' + addBtn(e) + '</div></article>'; }).join('');
+    $('[data-xs]').innerHTML = v.map(function (e) { return '<article class="x" style="--c:' + (e.ai ? '#8243E8' : { Learning: '#0b7d72', People: '#246AFF', Care: '#c42a78' }[e.c]) + '">' + I(e.i) + '<b>' + e.t + '</b><p>' + e.d + '</p><div><span>' + cost(e) + '</span>' + addBtn(e) + '</div></article>'; }).join('');
     $('[data-xinfo]').textContent = 'Showing ' + (from + 1) + '–' + (from + v.length) + ' of ' + l.length; $('[data-xprev]').disabled = !pg; $('[data-xnext]').disabled = from + 4 >= l.length;
   }
   var total = function () { return plan.reduce(function (s, k) { return s + X(k).p * team; }, 0); };
+  function planline() { var people = team + (team === 1 ? ' person' : ' people'); $('[data-planline]').textContent = plan.length ? plan.map(function (k) { return X(k).t; }).join(', ') + ' for ' + people + '.' : 'Add an extra to see your monthly cost.'; $('[data-tm2]').textContent = team; $('#tm2').value = team; $('[data-tot2]').textContent = '£' + total(); }
+  $('#tm2').addEventListener('input', function () { team = +this.value; planline(); });
   function draw() {
     extras(); $('[data-count]').textContent = plan.length;
-    $('[data-planline]').textContent = plan.length ? plan.length + (plan.length > 1 ? ' extras' : ' extra') + ' for ' + team + ' people: £' + total() + ' a month (example)' : 'Build your Workiverse: add an extra to see your monthly cost.';
+    planline();
     var rec = []; plan.slice().reverse().forEach(function (k) { rec = rec.concat(PAIR[k]); }); rec = rec.concat(['course', 'care', 'shifts']).filter(function (k, n, a) { return a.indexOf(k) === n && plan.indexOf(k) < 0; }).slice(0, 2);
     $('[data-cart]').innerHTML = '<div class="cl">' + I('blocks') + '<span><b>Core platform</b><small>Always included</small></span><b>£0</b></div>' + plan.map(function (k) { var e = X(k); return '<div class="cl">' + I(e.i) + '<span><b>' + e.t + '</b><small>' + cost(e) + '</small></span><button type="button" class="ico rm" data-add="' + k + '" aria-label="Remove ' + e.t + '">' + I('x') + '</button></div>'; }).join('') +
       '<div class="team"><label for="tm">People in your team <b data-tm>' + team + '</b></label><input id="tm" type="range" min="1" max="250" value="' + team + '"></div>' +
       (rec.length ? '<div class="up"><h3>' + (plan.length ? 'Works well with your plan' : 'Popular places to start') + '</h3>' + rec.map(function (k) { var e = X(k); return '<div class="cl">' + I(e.i) + '<span><b>' + e.t + '</b><small>' + e.d + ' ' + cost(e) + '.</small></span>' + addBtn(e, 'gold') + '</div>'; }).join('') + '</div>' : '<p>You’ve added every extra.</p>');
     $('[data-cartf]').innerHTML = '<div class="tot"><span>Example monthly total</span><b data-tot>£' + total() + '</b></div><button type="button" class="btn gold big" data-act="plandemo">Continue to demo ' + I('arrow-right') + '</button>';
   }
-  $('[data-cart]').addEventListener('input', function (e) { if (e.target.id !== 'tm') return; team = +e.target.value; $('[data-tm]').textContent = team; $('[data-tot]').textContent = '£' + total(); $('[data-planline]').textContent = plan.length ? plan.length + (plan.length > 1 ? ' extras' : ' extra') + ' for ' + team + ' people: £' + total() + ' a month (example)' : 'Build your Workiverse: add an extra to see your monthly cost.'; });
+  $('[data-cart]').addEventListener('input', function (e) { if (e.target.id !== 'tm') return; team = +e.target.value; $('[data-tm]').textContent = team; $('[data-tot]').textContent = '£' + total(); planline(); });
   xt.addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; pg = 0; extras(); $('[aria-selected=true]', xt).focus({ preventScroll: true }); } });
   tabKeys(xt); $('[data-xprev]').addEventListener('click', function () { pg--; extras(); }); $('[data-xnext]').addEventListener('click', function () { pg++; extras(); });
   function openCart() { if (dlg.open) dlg.close(); closeNav(); draw(); if (!cart.open) cart.showModal(); lock(); }
@@ -247,9 +253,9 @@
       x.clearRect(0, 0, w, h); x.globalCompositeOperation = 'lighter'; var R = full ? 30 : 20, C = Math.round(Math.min(190, w / 7.5));
       for (var r = 0; r < R; r++) { var z = r / R; for (var k = 0; k <= C; k++) {
         var u = k / C, e = Math.abs(u - .5) * 2, lift = full ? Math.pow(e, 1.6) : 1 - u * .7;
-        var y = h * (full ? .74 : .78) + z * z * h * .3 - lift * h * (full ? .46 : .2) * (1 - z * .55) + Math.sin(u * 9 + z * 5 + t) * h * .035 + Math.sin(u * 17 - z * 7 - t * .7) * h * .016;
-        var gold = full ? Math.max(0, (u - .52) * 2) : Math.max(0, .5 - u) * .7, a = Math.min(1, (.32 + .8 * z) * (full ? .22 + .95 * e : .8)), s = .9 + z * 1.8;
-        x.fillStyle = 'rgba(' + Math.round(72 + 169 * gold) + ',' + Math.round(118 + 70 * gold) + ',' + Math.round(255 - 160 * gold) + ',' + a.toFixed(2) + ')'; x.fillRect(u * w + (r % 2) * 3, y, s, s);
+        var y = h * (full ? .74 : .78) + z * z * h * .3 - lift * h * (full ? .6 : .2) * (1 - z * .55) + Math.sin(u * 9 + z * 5 + t) * h * .035 + Math.sin(u * 17 - z * 7 - t * .7) * h * .016;
+        var gold = full ? Math.max(0, (u - .52) * 2) : Math.max(0, .5 - u) * .7, a = Math.min(1, (.32 + .8 * z) * (full ? .25 + 1.3 * e : .8)), s = (full ? 1.2 : .9) + z * 1.9, pu = full ? Math.max(0, 1 - Math.abs(u - .3) * 4) : 0;
+        x.fillStyle = 'rgba(' + Math.round(72 + 169 * gold + 80 * pu) + ',' + Math.round(118 + 70 * gold - 30 * pu) + ',' + Math.round(255 - 160 * gold) + ',' + a.toFixed(2) + ')'; x.fillRect(u * w + (r % 2) * 3, y, s, s);
       } }
     }
     function size() { var b = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = b.width; h = b.height; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); paint(); }
