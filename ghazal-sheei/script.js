@@ -131,7 +131,7 @@ const prog=()=>cl(-route.getBoundingClientRect().top/(route.offsetHeight-innerHe
 measure();drive(prog());
 addEventListener('resize',()=>{measure();drive(prog())});
 rail.forEach((b,i)=>b.onclick=()=>scrollTo({top:route.offsetTop+(route.offsetHeight-innerHeight)*i/5,behavior:calm?'auto':'smooth'}));
-if(window.gsap&&!calm){gsap.registerPlugin(ScrollTrigger);const o={p:0};
+if(window.gsap&&window.ScrollTrigger&&!calm){gsap.registerPlugin(ScrollTrigger);const o={p:0};
  gsap.to(o,{p:1,ease:'none',onUpdate:()=>drive(o.p),scrollTrigger:{trigger:route,start:'top top',end:'bottom bottom',scrub:.5}});
  ScrollTrigger.addEventListener('refresh',()=>measure());
  gsap.from('.ln>span',{yPercent:105,duration:1.2,ease:'power4.out',stagger:.12});gsap.from('.hero-t>p,.sky,.ask',{y:26,opacity:0,duration:1,ease:'power3.out',stagger:.1,delay:.35});
