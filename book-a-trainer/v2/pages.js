@@ -26,7 +26,7 @@
   /* ---------- example sessions (same order and ids as ../../script.js, so the basket works) ---------- */
   var RAW = [
     ['Safeguarding Adults, Level 2', 'Adult care', 'At venue', 'Leeds', 16, 4, 6, 3, '7551617', 'Safeguarding'],
-    ['Paediatric First Aid', 'Early years', 'At venue', 'Manchester', 19, 6, 5, 4, '8613089', 'First aid'],
+    ['Paediatric First Aid', 'Early years', 'At venue', 'Manchester', 19, 6, 5, 4, '8613088', 'First aid'],
     ['Moving and Handling People', 'Adult care', 'At venue', 'Birmingham', 21, 4, 8, 3, 'carers-assisting', 'Moving and handling'],
     ['Therapeutic Parenting', 'Children’s homes', 'Virtual', 'Online', 22, 2, 12, 2, '3769981', 'Attachment and parenting'],
     ['Emergency First Aid at Work', 'Health & safety', 'At venue', 'Bristol', 23, 6, 7, 4, 'cpr-workshop', 'First aid'],
@@ -46,7 +46,7 @@
     ['Managing Difficult Conversations', 'Children’s homes', 'At venue', 'Leeds', 41, 4, 7, 3, '3184338', 'Behaviour support'],
     ['Risk Assessment Essentials', 'Health & safety', 'Virtual', 'Online', 42, 2, 17, 2, '7868982', 'Health and safety'],
     ['End of Life Care', 'Adult care', 'At venue', 'Glasgow', 43, 4, 6, 3, '37894674', 'End of life care'],
-    ['Outdoor Learning for Under Fives', 'Early years', 'At venue', 'York', 44, 4, 9, 3, '8613089', 'Child development'],
+    ['Outdoor Learning for Under Fives', 'Early years', 'At venue', 'York', 44, 4, 9, 3, '8613316', 'Child development'],
     ['Supporting Learners with SEND', 'Education', 'Virtual', 'Online', 45, 2, 12, 2, 'trainer-class', 'SEND and autism'],
     ['Manual Handling of Loads', 'Health & safety', 'At venue', 'Derby', 47, 2, 10, 2, '7868971', 'Moving and handling'],
     // finished and cancelled examples (not bookable, so not in the basket list)
@@ -64,7 +64,7 @@
     { n: 'Example trainer 3', img: '27086761', town: 'London', head: 'SEND and education trainer', yrs: 9, sectors: ['Education', 'Early years'], subj: ['SEND and autism', 'Safeguarding', 'Mental health', 'Child development', 'Behaviour support'], quals: ['Qualified Teacher Status (QTS)', 'National Award for SEN Coordination', 'Mental Health First Aid instructor'], bio: 'A former primary school SENCO who helps teaching assistants, teachers and nursery staff support children with special educational needs, autism and anxiety, in plain and practical steps. Sessions run in London, Cardiff, Nottingham and York, and online.' },
     { n: 'Example trainer 4', img: '29995649', town: 'Sheffield', head: 'Children’s homes and behaviour support trainer', yrs: 12, sectors: ['Children’s homes', 'Education'], subj: ['Behaviour support', 'Attachment and parenting', 'Safeguarding'], quals: ['Level 5 Diploma in Leadership for Residential Childcare', 'Accredited restorative practice trainer', 'Level 3 Award in Education and Training'], bio: 'A former children’s home manager who trains residential and fostering teams in restorative practice, attachment and how to keep calm when things get difficult, in Sheffield, Leeds and online.' }
   ];
-  var BIG = ['7551617', '8613089', 'carers-assisting', 'cpr-workshop', '8199166', 'cpr-practice', '8199562']; // photos that also have a large size
+  var BIG = ['7551617', '8613088', '8613316', 'carers-assisting', 'cpr-workshop', '8199166', 'cpr-practice', '8199562']; // photos that also have a large size
   var ORG = { n: 'Example organisation', town: 'Leeds' };
   var VENUE = { Leeds: 'Park Row Training Rooms, 14 Park Row, Leeds LS1 5HD', Manchester: 'Northern Quarter Learning Hub, 22 Dale Street, Manchester M1 1EZ', Birmingham: 'Digbeth Community Centre, 3 High Street, Birmingham B12 0LD', Bristol: 'Harbourside Training Centre, 8 Canons Road, Bristol BS1 5UH', London: 'Southbank Learning Rooms, 40 Stamford Street, London SE1 9LN', Sheffield: 'Kelham Island Studios, 5 Alma Street, Sheffield S3 8SA', Newcastle: 'Quayside Training Rooms, 18 Broad Chare, Newcastle NE1 3DQ', Nottingham: 'Lace Market Rooms, 9 Stoney Street, Nottingham NG1 1LG', Liverpool: 'Baltic Triangle Hub, 12 Jamaica Street, Liverpool L1 0AF', Cardiff: 'Bay Learning Centre, 6 Bute Place, Cardiff CF10 5AL', Glasgow: 'Merchant City Training Rooms, 30 Albion Street, Glasgow G1 1LH', York: 'Riverside Rooms, 2 Skeldergate, York YO1 6DH', Derby: 'Cathedral Quarter Centre, 11 Sadler Gate, Derby DE1 3NL' };
   var trainerFor = function (sec, subj) { return sec === 'Adult care' ? 0 : sec === 'Health & safety' ? 1 : sec === 'Education' ? 2 : sec === 'Children’s homes' ? 3 : subj === 'First aid' ? 1 : 2; };

@@ -24,7 +24,7 @@
   // title, sector, format, town, days from today, hours, places left, credits per place, photo
   var S = [
     ['Safeguarding Adults, Level 2', 'Adult care', 'At venue', 'Leeds', 16, 4, 6, 3, '7551617'],
-    ['Paediatric First Aid', 'Early years', 'At venue', 'Manchester', 19, 6, 5, 4, '8613089'],
+    ['Paediatric First Aid', 'Early years', 'At venue', 'Manchester', 19, 6, 5, 4, '8613088'],
     ['Moving and Handling People', 'Adult care', 'At venue', 'Birmingham', 21, 4, 8, 3, 'carers-assisting'],
     ['Therapeutic Parenting', 'Children’s homes', 'Virtual', 'Online', 22, 2, 12, 2, '3769981'],
     ['Emergency First Aid at Work', 'Health & safety', 'At venue', 'Bristol', 23, 6, 7, 4, 'cpr-workshop'],
@@ -44,7 +44,7 @@
     ['Managing Difficult Conversations', 'Children’s homes', 'At venue', 'Leeds', 41, 4, 7, 3, '3184338'],
     ['Risk Assessment Essentials', 'Health & safety', 'Virtual', 'Online', 42, 2, 17, 2, '7868982'],
     ['End of Life Care', 'Adult care', 'At venue', 'Glasgow', 43, 4, 6, 3, '37894674'],
-    ['Outdoor Learning for Under Fives', 'Early years', 'At venue', 'York', 44, 4, 9, 3, '8613089'],
+    ['Outdoor Learning for Under Fives', 'Early years', 'At venue', 'York', 44, 4, 9, 3, '8613316'],
     ['Supporting Learners with SEND', 'Education', 'Virtual', 'Online', 45, 2, 12, 2, 'trainer-class'],
     ['Manual Handling of Loads', 'Health & safety', 'At venue', 'Derby', 47, 2, 10, 2, '7868971']
   ].map(function (a, i) {
