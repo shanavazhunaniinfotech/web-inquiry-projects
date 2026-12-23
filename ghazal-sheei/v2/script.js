@@ -16,7 +16,7 @@ sell:[['Day 1','We talk','Fifteen minutes about your home, your timing and what 
 const NOTES=[
  ['#tour','Walk in through the front door','The page opens at a house, and scrolling takes the visitor through the door, across the living room and out to the city. People remember it, and it says "homes" without a word. The search bar is there from the first second, so a visitor in a hurry never has to scroll.'],
  ['#about','Your promises, next to your face','People choose an agent they trust. Your portrait and three plain promises come before any listing.'],
- ['#route','Step into each neighborhood','One full-screen photo sets the mood, and tapping a stop slides it open like glass doors to the next place. Every stop has one clear button, already filled in with that area. The text describes homes, never who lives there, which keeps the wording in line with fair housing rules.'],
+ ['#route','All six places at a glance','Visitors see every neighborhood at once, so they can go straight to the one they care about. The photo they choose grows, its story opens beside it, and one clear button is already filled in with that area.'],
  ['#homes','One home at a time','The home in front gets all the attention, and the next one slides in by itself. The shortlist turns three saved homes into one tour request.'],
  ['#sell','A pool that shows what you keep','Sellers want one number. The water rises and falls as they move the price, so the result is felt before it is read. It includes the LA mansion tax, and the button offers the exact figure.'],
  ['#how','One line from the call to the keys','Not knowing what comes next stops people from calling. Here a single line travels past every step and turns into a key at the end, right above the button. Buyers and sellers each get their own version.'],
@@ -135,23 +135,18 @@ if(new URLSearchParams(location.search).get('notes')==='1')open('notes');
 /* gentle auto play: runs only while the section is on screen, stops for buttons, keyboard, dialogs and the Pause button */
 function auto(k,ms,next,tick){const sec=$('#'+k),b=$(`[data-pp=${k}]`),o={t:0,off:calm,see:false,reset(){o.t=0;tick&&tick(0)}};
  const lab=()=>{b.textContent=o.off?'Play':'Pause';b.setAttribute('aria-label',(o.off?'Play':'Pause')+' automatic slides')};b.removeAttribute('aria-pressed');b.onclick=()=>{o.off=!o.off;lab()};lab();
- let last=0,run=false;const busy=()=>o.off||document.hidden||o.hold||$('dialog[open]')||$(':focus-visible',sec)||$('button:hover:not(.pp),select:hover',sec);
+ let last=0,run=false;const busy=()=>o.off||document.hidden||o.hold||$('dialog[open]')||$(':focus-visible',sec)||$('button:hover:not(.pp,.tile[aria-pressed=true]),select:hover',sec);
  const f=t=>{if(!o.see){run=false;return}const d=Math.min(60,t-last);last=t;if(!busy()){o.t+=d;if(o.t>=ms){o.t=0;next()}tick&&tick(o.t/ms)}requestAnimationFrame(f)};
  new IntersectionObserver(x=>{o.see=x[0].isIntersecting;if(o.see&&!run){run=true;last=performance.now();requestAnimationFrame(f)}},{threshold:.45}).observe(sec);return o}
-/* neighborhoods: the photo slides open like glass doors, the sun drives along the boulevard */
-{const sec=$('#route'),box=$('[data-shots]'),im=$$('img',box),st=$$('[data-stops] li'),bt=$$('[data-area-i]'),dr=$('[data-drive]'),sun=$('[data-sun]'),pa=$('path',dr);let cur=0,sx=0,raf=0,au;
- const tab=[],len=pa.getTotalLength();for(let i=0;i<=240;i++)tab.push(pa.getPointAtLength(len*i/240));
- const yAt=x=>{let k=tab.findIndex(p=>p.x>=x);if(k<1)k=1;const a=tab[k-1],b=tab[k];return a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x||1)},X=i=>parseFloat(bt[i].style.left)*10;
- const put=x=>{sx=x;sun.style.left=x/10+'%';sun.style.top=yAt(x)/1.2+'%';dr.style.setProperty('--lit',x/10+'%')};put(X(0));
- const doors=old=>{$$('.leaf',box).forEach(l=>l.remove());[0,1].forEach(s=>{const l=document.createElement('div');l.className='leaf';l.style.clipPath=s?'inset(0 0 0 50%)':'inset(0 50% 0 0)';l.append(old.cloneNode());l.firstChild.className='on';box.append(l);
-  l.animate([{transform:'none'},{transform:`translateX(${s?51:-51}%)`}],{duration:1150,easing:'cubic-bezier(.76,0,.18,1)',fill:'forwards'}).onfinish=()=>l.remove()})};
- const go=n=>{n=(n+st.length)%st.length;if(n===cur)return;au&&au.reset();const old=im[cur];cur=n;im.forEach((x,k)=>x.classList.toggle('on',k===n));st.forEach((x,k)=>{x.classList.toggle('on',k===n);x.inert=k!==n});bt.forEach((x,k)=>x.setAttribute('aria-pressed',k===n));
-  if(calm)return put(X(n));doors(old);im[n].animate([{transform:'scale(1.28)'},{transform:'none'}],{duration:1700,easing:'cubic-bezier(.2,.7,.1,1)'});
-  cancelAnimationFrame(raf);const a=sx,b=X(n),t0=performance.now(),f=t=>{const q=sm(cl((t-t0)/1150));put(a+(b-a)*q);if(q<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
- bt.forEach((b,i)=>b.onclick=()=>go(i));$$('[data-stop]').forEach(a=>a.addEventListener('click',()=>go(+a.dataset.stop)));$$('[data-go]').forEach(b=>b.onclick=()=>go(cur+ +b.dataset.go));
- au=auto('route',6000,()=>go(cur+1));
- let x0=null;sec.addEventListener('pointerdown',e=>{x0=e.target.closest('button')?null:e.clientX});sec.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>50)go(cur+(d<0?1:-1))});
- if(!calm)sec.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=sec.getBoundingClientRect();box.style.transform=`translate(${(.5-(e.clientX-r.left)/r.width)*22}px,${(.5-(e.clientY-r.top)/r.height)*16}px)`})}
+/* neighborhoods: a photo wall. The chosen photo grows into the big place, the old one flies back to its small place */
+{const sec=$('#route'),tl=$$('[data-tile]'),st=$$('[data-stops] li'),card=$('[data-card]'),wash=$('.wash',card),TONE=['#ff7350','#8fd3de','#ffc9b3','#ff7350','#8fd3de','#ffc9b3'];let cur=0,au;card.style.backgroundColor=TONE[0];
+ const go=n=>{n=(n+st.length)%st.length;if(n===cur)return;au&&au.reset();const old=tl[cur],now=tl[n],s=now.dataset.slot;tl.forEach(t=>t.style.zIndex=1);old.style.zIndex=2;now.style.zIndex=3;now.dataset.slot=0;old.dataset.slot=s;cur=n;
+  tl.forEach((t,k)=>t.setAttribute('aria-pressed',k===n));st.forEach((x,k)=>{x.classList.toggle('on',k===n);x.inert=k!==n});
+  if(calm)return card.style.backgroundColor=TONE[n];
+  wash.style.backgroundColor=TONE[n];wash.getAnimations().forEach(a=>a.cancel());wash.animate([{clipPath:'circle(0% at 0% 100%)'},{clipPath:'circle(150% at 0% 100%)'}],{duration:950,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'}).onfinish=e=>{card.style.backgroundColor=TONE[n];e.target.cancel()}};
+ tl.forEach((b,i)=>b.onclick=()=>go(i));$$('[data-stop]').forEach(a=>a.addEventListener('click',()=>go(+a.dataset.stop)));$$('[data-go]').forEach(b=>b.onclick=()=>go(cur+ +b.dataset.go));
+ au=auto('route',5500,()=>go(cur+1),p=>sec.style.setProperty('--p',p));
+ let x0=null;sec.addEventListener('pointerdown',e=>{x0=e.clientX});sec.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>50)go(cur+(d<0?1:-1))})}
 /* homes in depth: an endless loop of cards */
 const ringEl=$('[data-grid]');let cards=[],pos=0,to=0,live=false,grab=null,moved=0,aH;
 const mod=(v,n)=>((v%n)+n)%n,loop=()=>cards.length>2;
@@ -223,7 +218,7 @@ if(!calm&&window.gsap&&window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);
  gsap.from('.u0 .ln>span',{yPercent:110,duration:1.2,ease:'power4.out',stagger:.1,delay:.15});gsap.from('.u0-t>p,.ask,.u0-f',{opacity:0,y:26,duration:1,delay:.55,stagger:.1,ease:'power3.out'});gsap.from('.head',{yPercent:-180,duration:1,ease:'power3.out',delay:.3,clearProps:'all'});
  $$('[data-rise]').forEach(e=>gsap.from(e,{y:46,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:e,start:'top 88%'}}));
  [['.about figure','.about figure img']].forEach(([t,i])=>gsap.fromTo(i,{yPercent:-10},{yPercent:0,ease:'none',scrollTrigger:{trigger:t,start:'top bottom',end:'bottom top',scrub:true}}));
- gsap.fromTo('.shots',{clipPath:'inset(16% 24% round 36px)'},{clipPath:'inset(0% 0% round 0px)',ease:'none',scrollTrigger:{trigger:'.route',start:'top 85%',end:'top 15%',scrub:true}});
+ gsap.from('.tile img',{scale:1.5,duration:1.5,ease:'power3.out',stagger:.07,clearProps:'all',scrollTrigger:{trigger:'.wall',start:'top 80%'}});gsap.from('.route .card',{yPercent:14,opacity:0,duration:1,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:'.wall',start:'top 80%'}});
  gsap.fromTo('.sky-f img',{yPercent:-16},{yPercent:0,ease:'none',scrollTrigger:{trigger:'.foot',start:'top bottom',end:'bottom bottom',scrub:true}});gsap.from('.f-name span',{yPercent:115,duration:1.1,ease:'power4.out',stagger:.045,scrollTrigger:{trigger:'.f-name',start:'top 97%'}});
  gsap.from('.deck',{x:-120,rotate:-10,opacity:0,duration:1.2,ease:'power3.out',scrollTrigger:{trigger:'.words',start:'top 65%'}})}
 })();
