@@ -16,11 +16,11 @@ sell:[['Day 1','We talk','Fifteen minutes about your home, your timing and what 
 const NOTES=[
  ['#tour','Walk in through the front door','The page opens at a house, and scrolling takes the visitor through the door, across the living room and out to the city. People remember it, and it says "homes" without a word. The search bar is there from the first second, so a visitor in a hurry never has to scroll.'],
  ['#about','Your promises, next to your face','People choose an agent they trust. Your portrait and three plain promises come before any listing.'],
- ['#route','Six doors to open','Each neighborhood is a tall door that opens to a photo and one clear button. The text describes homes, never who lives there, which keeps the wording in line with fair housing rules.'],
- ['#homes','One home at a time','The home in front gets all the attention, and the next one is waiting at the side. The shortlist turns three saved homes into one tour request.'],
+ ['#route','Step into each neighborhood','One full-screen photo sets the mood, and tapping a stop slides it open like glass doors to the next place. Every stop has one clear button, already filled in with that area. The text describes homes, never who lives there, which keeps the wording in line with fair housing rules.'],
+ ['#homes','One home at a time','The home in front gets all the attention, and the next one slides in by itself. The shortlist turns three saved homes into one tour request.'],
  ['#sell','A pool that shows what you keep','Sellers want one number. The water rises and falls as they move the price, so the result is felt before it is read. It includes the LA mansion tax, and the button offers the exact figure.'],
- ['#how','Clear lanes from call to keys','Not knowing what comes next stops people from calling. Four lanes show every step, with separate versions for buyers and sellers.'],
- ['#reviews','One review at a time','A single large quote gets read. A wall of small ones gets skipped.'],
+ ['#how','Every step on its own card','Not knowing what comes next stops people from calling. Four bright cards stack up while the visitor scrolls, one step at a time, and the last one ends with a button. Buyers and sellers each get their own version.'],
+ ['#reviews','One happy client at a time','The coral color wakes people up right before they decide. Each quote comes with a photo of the home, because a story with a place in it is easier to believe.'],
  ['#questions','Real questions, direct answers','These are written the way people type them into Google or ChatGPT. The answer comes first, and the code behind it helps search and AI tools read it.'],
  ['#talk','Four easy ways to start','The page ends in the pool, calm and simple. One tap says what they need, and the form then asks only what fits that choice.']];
 
@@ -125,28 +125,56 @@ function run(){const p=+cf.price.value,loan=+cf.loan.value,fee=+cf.fee.value,la=
 $('[data-calc]').addEventListener('input',run);$('[data-calc]').addEventListener('submit',e=>e.preventDefault());run();
 
 /* steps + notes */
-const steps=w=>{$('[data-steps]').innerHTML=STEPS[w].map(s=>`<li><span>${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></li>`).join('');$$('[data-way]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.way===w))};
+const SIMG={buy:['c-talk','c-kitchen','c-look','c-keys'],sell:['c-talk','c-price','c-ready','c-keys']};
+const steps=w=>{$('[data-steps]').innerHTML=STEPS[w].map((s,i)=>`<li style="--i:${i}"><div class="card"><div class="ct"><span>${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p>${i===3?`<button class="btn big" type="button" data-book="${w}">Start with a free call</button>`:''}</div><img src="../img/${SIMG[w][i]}.webp" alt=""></div></li>`).join('');$$('[data-way]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.way===w));document.dispatchEvent(new Event('steps'))};
 $$('[data-way]').forEach(b=>b.onclick=()=>steps(b.dataset.way));steps('buy');
 $('[data-notes]').innerHTML=NOTES.map(n=>`<li><button type="button" data-to="${n[0]}"><strong>${n[1]}</strong><span>${n[2]}</span></button></li>`).join('');
 $('[data-notes]').onclick=e=>{const b=e.target.closest('[data-to]');if(!b)return;$('#notes').close();requestAnimationFrame(()=>$(b.dataset.to).scrollIntoView())};
 if(new URLSearchParams(location.search).get('notes')==='1')open('notes');
 
-/* neighborhoods */
-$$('[data-doors] li').forEach((l,i)=>l.addEventListener('click',e=>{if(e.target.closest('.btn'))return;$$('[data-doors] li').forEach((x,k)=>{x.classList.toggle('on',k===i);$('h3 button',x).setAttribute('aria-expanded',k===i)})}));
-/* homes in depth */
-const ringEl=$('[data-grid]');let cards=[],pos=0,to=0,live=false;
-const place=()=>{const w=cards[0]?cards[0].offsetWidth:0,small=innerWidth<=700;cards.forEach((c,i)=>{const d=i-pos,a=Math.min(Math.abs(d),3),s=Math.sign(d);
-  c.style.transform=`translateX(calc(-50% + ${s*(Math.min(a,1)*w*(small?.9:.84)+Math.max(0,a-1)*w*.42)}px)) translateZ(${-a*(small?90:260)}px) rotateY(${-s*Math.min(a,1)*(small?14:38)}deg)`;c.style.opacity=a>2.6?0:1;c.style.zIndex=10-Math.round(a*2);c.style.setProperty('--dim',Math.min(a,1.6)*.42)})};
-const mark=()=>{to=cl(Math.round(to),0,Math.max(0,cards.length-1));cards.forEach((c,i)=>{c.classList.toggle('act',i===to);$('.hi',c).inert=i!==to});$('[data-slide="-1"]').disabled=to<=0;$('[data-slide="1"]').disabled=to>=cards.length-1;go()};
-const go=()=>{if(calm){pos=to;return place()}if(live)return;live=true;const f=()=>{pos+=(to-pos)*.12;if(Math.abs(to-pos)<.001&&!grab){pos=to;live=false;return place()}place();requestAnimationFrame(f)};f()};
+/* gentle auto play: runs only while the section is on screen, stops for buttons, keyboard, dialogs and the Pause button */
+function auto(k,ms,next,tick){const sec=$('#'+k),b=$(`[data-pp=${k}]`),o={t:0,off:calm,see:false,reset(){o.t=0;tick&&tick(0)}};
+ const lab=()=>{b.textContent=o.off?'Play':'Pause';b.setAttribute('aria-label',(o.off?'Play':'Pause')+' automatic slides')};b.removeAttribute('aria-pressed');b.onclick=()=>{o.off=!o.off;lab()};lab();
+ let last=0,run=false;const busy=()=>o.off||document.hidden||o.hold||$('dialog[open]')||$(':focus-visible',sec)||$('button:hover:not(.pp),select:hover',sec);
+ const f=t=>{if(!o.see){run=false;return}const d=Math.min(60,t-last);last=t;if(!busy()){o.t+=d;if(o.t>=ms){o.t=0;next()}tick&&tick(o.t/ms)}requestAnimationFrame(f)};
+ new IntersectionObserver(x=>{o.see=x[0].isIntersecting;if(o.see&&!run){run=true;last=performance.now();requestAnimationFrame(f)}},{threshold:.45}).observe(sec);return o}
+/* neighborhoods: the photo slides open like glass doors, the sun drives along the boulevard */
+{const sec=$('#route'),box=$('[data-shots]'),im=$$('img',box),st=$$('[data-stops] li'),bt=$$('[data-area-i]'),dr=$('[data-drive]'),sun=$('[data-sun]'),pa=$('path',dr);let cur=0,sx=0,raf=0,au;
+ const tab=[],len=pa.getTotalLength();for(let i=0;i<=240;i++)tab.push(pa.getPointAtLength(len*i/240));
+ const yAt=x=>{let k=tab.findIndex(p=>p.x>=x);if(k<1)k=1;const a=tab[k-1],b=tab[k];return a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x||1)},X=i=>parseFloat(bt[i].style.left)*10;
+ const put=x=>{sx=x;sun.style.left=x/10+'%';sun.style.top=yAt(x)/1.2+'%';dr.style.setProperty('--lit',x/10+'%')};put(X(0));
+ const doors=old=>{$$('.leaf',box).forEach(l=>l.remove());[0,1].forEach(s=>{const l=document.createElement('div');l.className='leaf';l.style.clipPath=s?'inset(0 0 0 50%)':'inset(0 50% 0 0)';l.append(old.cloneNode());l.firstChild.className='on';box.append(l);
+  l.animate([{transform:'none'},{transform:`translateX(${s?51:-51}%)`}],{duration:1150,easing:'cubic-bezier(.76,0,.18,1)',fill:'forwards'}).onfinish=()=>l.remove()})};
+ const go=n=>{n=(n+st.length)%st.length;if(n===cur)return;au&&au.reset();const old=im[cur];cur=n;im.forEach((x,k)=>x.classList.toggle('on',k===n));st.forEach((x,k)=>{x.classList.toggle('on',k===n);x.inert=k!==n});bt.forEach((x,k)=>x.setAttribute('aria-pressed',k===n));
+  if(calm)return put(X(n));doors(old);im[n].animate([{transform:'scale(1.28)'},{transform:'none'}],{duration:1700,easing:'cubic-bezier(.2,.7,.1,1)'});
+  cancelAnimationFrame(raf);const a=sx,b=X(n),t0=performance.now(),f=t=>{const q=sm(cl((t-t0)/1150));put(a+(b-a)*q);if(q<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+ bt.forEach((b,i)=>b.onclick=()=>go(i));$$('[data-stop]').forEach(a=>a.addEventListener('click',()=>go(+a.dataset.stop)));$$('[data-go]').forEach(b=>b.onclick=()=>go(cur+ +b.dataset.go));
+ au=auto('route',6000,()=>go(cur+1));
+ let x0=null;sec.addEventListener('pointerdown',e=>{x0=e.target.closest('button')?null:e.clientX});sec.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>50)go(cur+(d<0?1:-1))});
+ if(!calm)sec.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=sec.getBoundingClientRect();box.style.transform=`translate(${(.5-(e.clientX-r.left)/r.width)*22}px,${(.5-(e.clientY-r.top)/r.height)*16}px)`})}
+/* homes in depth: an endless loop of cards */
+const ringEl=$('[data-grid]');let cards=[],pos=0,to=0,live=false,grab=null,moved=0,aH;
+const mod=(v,n)=>((v%n)+n)%n,loop=()=>cards.length>2;
+const place=()=>{const n=cards.length,w=n?cards[0].offsetWidth:0,small=innerWidth<=700;cards.forEach((c,i)=>{const d=loop()?mod(i-pos+n/2,n)-n/2:i-pos,a=Math.min(Math.abs(d),3),s=Math.sign(d);
+  c.style.transform=`translateX(calc(-50% + ${s*(Math.min(a,1)*w*(small?.9:.84)+Math.max(0,a-1)*w*.42)}px)) translateZ(${-a*(small?90:260)}px) rotateY(${-s*Math.min(a,1)*(small?14:38)}deg)`;c.style.opacity=cl((n/2-a)*3+(loop()?0:9));c.style.zIndex=10-Math.round(a*2);c.style.setProperty('--dim',Math.min(a,1.6)*.42)})};
+const go=()=>{if(calm){pos=to;return place()}if(live)return;live=true;const f=()=>{pos+=(to-pos)*(grab?.25:.085);if(Math.abs(to-pos)<.001&&!grab){pos=to;live=false;return place()}place();requestAnimationFrame(f)};f()};
+const mark=()=>{const n=cards.length;to=Math.round(to);if(!loop())to=cl(to,0,Math.max(0,n-1));const k=mod(to,n||1);cards.forEach((c,i)=>{c.classList.toggle('act',i===k);$('.hi',c).inert=i!==k});$('[data-slide="-1"]').disabled=!loop()&&to<=0;$('[data-slide="1"]').disabled=!loop()&&to>=n-1;aH&&aH.reset();go()};
 const deal=()=>{cards=$$('.home',ringEl);to=Math.min(1,cards.length-1);pos=to;mark();place()};document.addEventListener('homes',deal);addEventListener('resize',place);
-$$('[data-slide]').forEach(b=>b.onclick=()=>{to+=+b.dataset.slide;mark()});let grab=null,moved=0;
-ringEl.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;grab={x:e.clientX,p:to};moved=0});
-addEventListener('pointermove',e=>{if(!grab)return;moved=e.clientX-grab.x;to=cl(grab.p-moved/(cards[0].offsetWidth*.7),-.3,cards.length-.7);go()});
-const drop=()=>{if(!grab)return;const g=grab;grab=null;to=Math.abs(moved)>45?g.p-Math.sign(moved)*Math.max(1,Math.round(Math.abs(moved)/(cards[0].offsetWidth*.7))):g.p;mark()};addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
-ringEl.addEventListener('click',e=>{const c=e.target.closest('.home');if(c&&Math.abs(moved)<6&&!c.classList.contains('act')){to=cards.indexOf(c);mark()}});deal();
-/* reviews */
-const qs=$$('.qs blockquote');let qi=0;$$('[data-q]').forEach(b=>b.onclick=()=>{qi=(qi+ +b.dataset.q+qs.length)%qs.length;qs.forEach((q,i)=>q.classList.toggle('on',i===qi))});
+$$('[data-slide]').forEach(b=>b.onclick=()=>{to+=+b.dataset.slide;mark()});
+ringEl.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;grab={x:e.clientX,p:to};moved=0;aH.hold=true});
+addEventListener('pointermove',e=>{if(!grab)return;moved=e.clientX-grab.x;to=grab.p-moved/(cards[0].offsetWidth*.7);if(!loop())to=cl(to,-.3,cards.length-.7);go()});
+const drop=()=>{if(!grab)return;const g=grab;grab=null;aH.hold=false;to=Math.abs(moved)>45?g.p-Math.sign(moved)*Math.max(1,Math.round(Math.abs(moved)/(cards[0].offsetWidth*.7))):g.p;mark()};addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+ringEl.addEventListener('click',e=>{const c=e.target.closest('.home');if(c&&Math.abs(moved)<6&&!c.classList.contains('act')){const n=cards.length,d=cards.indexOf(c)-mod(to,n);to+=loop()?mod(d+n/2,n)-n/2:d;to=Math.round(to);mark()}});deal();
+aH=auto('homes',3800,()=>{if(cards.length<2)return;if(loop())to+=1;else to=to>=cards.length-1?0:to+1;mark()});
+/* reviews: the front photo slides to the back of the deck while the words arrive */
+const qs=$$('.qs blockquote'),dk=$$('[data-deck] figure'),bars=$$('[data-bars] i');let qi=0;
+qs.forEach(q=>{const p=$('p',q),s=p.textContent;p.setAttribute('aria-label',s);p.innerHTML=s.split(' ').map((w,i)=>`<span aria-hidden="true" style="--n:${i}">${w}</span>`).join(' ')});
+const POSE=['translate(0,0) rotate(-3deg)','translate(13%,-4%) rotate(5deg) scale(.95)','translate(25%,-7%) rotate(12deg) scale(.9)'];
+const stack=()=>dk.forEach((f,i)=>{const d=mod(i-qi,3);f.style.transform=POSE[d];f.style.zIndex=3-d});stack();
+const turn=s=>{const old=dk[qi];qi=mod(qi+s,qs.length);qs.forEach((q,i)=>q.classList.toggle('on',i===qi));stack();
+ if(!calm){const lead=s>0?old:dk[qi];lead.animate(s>0?[{transform:POSE[0],zIndex:5},{transform:'translate(-62%,6%) rotate(-19deg)',zIndex:5,offset:.45},{transform:'translate(-50%,2%) rotate(-10deg) scale(.93)',zIndex:0,offset:.46},{transform:POSE[2],zIndex:0}]:[{transform:'translate(-62%,6%) rotate(-19deg)',zIndex:5},{transform:POSE[0],zIndex:5}],{duration:s>0?1100:700,easing:'cubic-bezier(.4,0,.15,1)'})}aR&&aR.reset()};
+let aR;aR=auto('reviews',6500,()=>turn(1),p=>bars.forEach((b,i)=>b.style.setProperty('--p',i<qi?1:i===qi?(calm?1:p):0)));aR.reset();
+$$('[data-q]').forEach(b=>b.onclick=()=>turn(+b.dataset.q));$('[data-deck]').onclick=()=>turn(1);
 /* pool water: one shader, used behind the seller number and at the end */
 const FS=`precision highp float;uniform vec2 R;uniform float T,L,S;uniform vec4 P[6];
 float ca(vec2 u){vec2 p=mod(u*6.2832,6.2832)-250.,i=p;float c=1.;for(int n=0;n<4;n++){float t=T*.55*(1.-3.5/float(n+1));i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x));c+=1./length(vec2(p.x/(sin(i.x+t)/.005),p.y/(cos(i.y+t)/.005)));}c=1.17-pow(c/4.,1.4);return pow(abs(c),8.);}
@@ -172,13 +200,16 @@ $$('[data-pool]').forEach(cv=>{const full=cv.dataset.pool==='full',gl=cv.getCont
 /* pool ring drifts away from the pointer */
 {const fl=$('[data-float]'),par=fl.parentElement;let x=0,y=0,vx=0,vy=0,r=0,on=false;const f=t=>{if(!on)return;vx+=-x*.0004+Math.sin(t*.0004)*.012;vy+=-y*.0004+Math.cos(t*.0005)*.012;vx*=.975;vy*=.975;x+=vx;y+=vy;r+=.05+vx*.12;fl.style.transform=`translate(${x}px,${y}px) rotate(${r}deg)`;requestAnimationFrame(f)};
  if(!calm){par.addEventListener('pointermove',e=>{const b=fl.getBoundingClientRect(),dx=b.left+b.width/2-e.clientX,dy=b.top+b.height/2-e.clientY,d=Math.hypot(dx,dy);if(d<b.width*.9){vx+=dx/d*1.1;vy+=dy/d*1.1}});new IntersectionObserver(e=>{const v=e[0].isIntersecting;if(v&&!on){on=true;requestAnimationFrame(f)}else if(!v)on=false}).observe(par)}}
+{const c=()=>$('[data-clock2]').textContent=new Date().toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'})+' in Los Angeles';c();setInterval(c,20000)}
 /* phone bar + motion */
-const mob=$('.mob'),onS=()=>mob.classList.toggle('off',scrollY<innerHeight*.6);addEventListener('scroll',onS,{passive:true});onS();
+const mob=$('.mob'),onS=()=>{mob.classList.toggle('off',scrollY<innerHeight*.6);$('.head').classList.toggle('away',$('.foot').getBoundingClientRect().top<150)};addEventListener('scroll',onS,{passive:true});onS();
 if(!calm&&window.Lenis){window.lenis=new Lenis({lerp:.11,anchors:true,prevent:n=>!!n.closest('dialog')});const rf=t=>{lenis.raf(t);requestAnimationFrame(rf)};requestAnimationFrame(rf)}
 if(!calm&&window.gsap&&window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);
- gsap.from('.u0 .ln>span',{yPercent:110,duration:1.2,ease:'power4.out',stagger:.1,delay:.15});gsap.from('.u0-t>p,.ask,.u0-f',{opacity:0,y:26,duration:1,delay:.55,stagger:.1,ease:'power3.out'});gsap.from('.head',{yPercent:-180,duration:1,ease:'power3.out',delay:.3,clearProps:'transform'});
+ gsap.from('.u0 .ln>span',{yPercent:110,duration:1.2,ease:'power4.out',stagger:.1,delay:.15});gsap.from('.u0-t>p,.ask,.u0-f',{opacity:0,y:26,duration:1,delay:.55,stagger:.1,ease:'power3.out'});gsap.from('.head',{yPercent:-180,duration:1,ease:'power3.out',delay:.3,clearProps:'all'});
  $$('[data-rise]').forEach(e=>gsap.from(e,{y:46,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:e,start:'top 88%'}}));
- [['.about figure','.about figure img'],['.words','.words>img']].forEach(([t,i])=>gsap.fromTo(i,{yPercent:-10},{yPercent:0,ease:'none',scrollTrigger:{trigger:t,start:'top bottom',end:'bottom top',scrub:true}}));
- gsap.from('.doors li',{yPercent:18,opacity:0,duration:1,ease:'power3.out',stagger:.07,scrollTrigger:{trigger:'.doors',start:'top 85%'}});
- gsap.fromTo('.steps ol',{'--rope':0},{'--rope':1,ease:'none',scrollTrigger:{trigger:'.steps ol',start:'top 85%',end:'top 30%',scrub:.6}})}
+ [['.about figure','.about figure img']].forEach(([t,i])=>gsap.fromTo(i,{yPercent:-10},{yPercent:0,ease:'none',scrollTrigger:{trigger:t,start:'top bottom',end:'bottom top',scrub:true}}));
+ gsap.fromTo('.shots',{clipPath:'inset(16% 24% round 36px)'},{clipPath:'inset(0% 0% round 0px)',ease:'none',scrollTrigger:{trigger:'.route',start:'top 85%',end:'top 15%',scrub:true}});
+ const pile=()=>{ScrollTrigger.getAll().forEach(s=>s.vars.id==='pile'&&s.kill());const L=$$('.steps li');L.slice(0,-1).forEach((l,i)=>gsap.fromTo($('.card',l),{scale:1},{scale:.9+i*.025,ease:'none',scrollTrigger:{id:'pile',trigger:L[i+1],start:'top bottom',end:'top 140px',scrub:true}}));ScrollTrigger.refresh()};pile();document.addEventListener('steps',pile);
+ gsap.fromTo('.sky-f img',{yPercent:-16},{yPercent:0,ease:'none',scrollTrigger:{trigger:'.foot',start:'top bottom',end:'bottom bottom',scrub:true}});gsap.from('.f-name span',{yPercent:115,duration:1.1,ease:'power4.out',stagger:.045,scrollTrigger:{trigger:'.f-name',start:'top 97%'}});
+ gsap.from('.deck',{x:-120,rotate:-10,opacity:0,duration:1.2,ease:'power3.out',scrollTrigger:{trigger:'.words',start:'top 65%'}})}
 })();
