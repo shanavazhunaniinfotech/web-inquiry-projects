@@ -20,8 +20,8 @@ const ADD = {
   sun: { id: 'sun', name: 'Mini suncatcher', price: 18, line: 'Leftover beads, one small strand', svg: '<path d="M12 1v5"/><circle cx="12" cy="8.5" r="2.5"/><circle cx="12" cy="13.5" r="2"/><path d="m12 16 3 3.500-3 3.500-3-3.500z"/>' }
 };
 for (const k in ADD) ADD[k].svg = ADD[k].svg.replace(/\.500/g, '.5');
-const IMG = new URL('../img/', import.meta.url).href, FREE = 100, find = id => P.find(p => p.id === id) || ADD[id];
-const thumb = p => p.img ? `<img src="${p.shot || `${IMG}${p.img}.webp`}" alt="" ${p.op ? `style="object-position:${p.op}"` : ''}>` : p.shot ? `<img src="${p.shot}" alt="">` : `<span class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${p.svg || ''}</svg></span>`;
+const IMG = new URL('../img/', import.meta.url).href, FREE = 100, find = id => P.find(p => p.id === id) || ADD[id] || P.find(p => id.startsWith(p.id + '-')), ROOM = new URL('img/', import.meta.url).href, room = id => `${ROOM}room-${id}.webp`;
+const thumb = p => p.type && !p.shot ? `<img src="${room(find(p.id).id)}" alt="">` : p.img ? `<img src="${p.shot || `${IMG}${p.img}.webp`}" alt="" ${p.op ? `style="object-position:${p.op}"` : ''}>` : p.shot ? `<img src="${p.shot}" alt="">` : `<span class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${p.svg || ''}</svg></span>`;
 
 /* ---------- cart ---------- */
 let cart = [], gift = false, opener = null; const KEY = 'pga-cart-v1';
@@ -77,4 +77,7 @@ $('#checkout').onclick = () => { $('#coHint').textContent = 'This is a design pr
 $$('[data-cart-open]').forEach(b => b.onclick = () => openCart(b));
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2400); }
 
-export { $, $$, money, calm, C, P, ADD, FREE, IMG, find, thumb, add, has, sub, sync, openCart, closeCart, drawer, toast };
+/* first order offer in the footer */
+$('#offerForm').onsubmit = e => { e.preventDefault(); const m = $('#offerMail'); if (!/^\S+@\S+\.\S+$/.test(m.value.trim())) { $('#offerErr').textContent = 'Enter an email address like you@example.com.'; return m.focus(); } $('.of-in').innerHTML = '<p class="of-ok" role="status">Thank you. On the live site your code lands in your inbox within a minute.</p>'; };
+
+export { $, $$, money, calm, C, P, ADD, FREE, IMG, find, room, thumb, add, has, sub, sync, openCart, closeCart, drawer, toast };

@@ -1,11 +1,14 @@
-import { $, $$, money, calm, C, P, FREE, IMG, PHOTO, find, add, has, sync, openCart, drawer } from './cart.js';
+import { $, $$, money, calm, C, P, FREE, IMG, PHOTO, find, room, add, has, sync, openCart, drawer } from './cart.js';
 import { pc, swatches, hang, notes } from './wall.js';
+import './flecks.js';
 
 /* ---------- shop ---------- */
-$('#grid').innerHTML = P.map(p => `<li class="item" data-type="${p.type}"><button class="tile ${p.type === 'Bouquets' || p.dark ? 'mid' : ''}" style="--t:${p.tint}" data-view="${p.id}" aria-label="Look closer at ${p.name}">${pc(p.img, `${p.name}: ${p.line}`)}<img class="real" src="${PHOTO}${p.photo}.webp" alt="" loading="lazy" style="object-position:${p.op || '50% 50%'}"></button><div class="lab"><h3>${p.name}</h3><b>${money(p.price)}</b><p>${p.line}</p><button class="btn sm" data-add="${p.id}">Add</button></div></li>`).join('');
+$('#grid').innerHTML = P.map(p => `<li class="item" data-type="${p.type}"><button class="tile" style="--t:${p.tint}" data-view="${p.id}" aria-label="Look closer at ${p.name}"><img class="room" src="${room(p.id)}" alt="${p.name}: ${p.line}" width="800" height="1000" loading="lazy"><span class="flag">${p.type === 'Bouquets' ? 'Made to order' : 'One made'}</span><img class="real" src="${PHOTO}${p.photo}.webp" alt="" loading="lazy" style="object-position:${p.op || '50% 50%'}"></button><div class="lab"><h3>${p.name}</h3><b>${money(p.price)}</b><p>${p.line}</p><button class="btn sm" data-add="${p.id}">Add</button></div></li>`).join('');
 const types = ['Everything', ...new Set(P.map(p => p.type))];
 $('#chips').innerHTML = types.map((t, i) => `<button aria-pressed="${!i}">${t}</button>`).join('');
-$('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; $$('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.item').forEach(i => i.hidden = b.textContent !== types[0] && i.dataset.type !== b.textContent); };
+$('#chips').onclick = e => { let b = e.target.closest('button'); if (!b) return; if (b.className === 'now') b = $('#chips button'); pick(b, i => b.textContent === types[0] || i.type === b.textContent); };
+function pick(b, keep) { $$('#chips button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#chips .now')?.remove(); $$('.item').forEach((el, i) => el.hidden = !keep(P[i])); }
+$$('[data-price]').forEach(a => a.addEventListener('click', () => { const [lo, hi] = a.dataset.price.split('-').map(Number); pick(null, p => p.price >= lo && p.price < hi); $('#chips').insertAdjacentHTML('beforeend', `<button class="now" aria-pressed="true">${$('b', a).textContent}</button>`); }));
 $('#flip').onclick = e => { const b = e.currentTarget, o = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', o); $('#grid').classList.toggle('real-on', o); };
 const FROM = money(Math.min(...P.map(p => p.price))); $$('[data-from]').forEach(e => e.textContent = FROM);
 document.addEventListener('click', e => {
@@ -15,7 +18,7 @@ document.addEventListener('click', e => {
 const view = $('#view');
 function look(id) {
   const p = find(id);
-  view.innerHTML = `<button class="x" aria-label="Close">&#215;</button><div class="v-pics"><div class="tile ${p.type === 'Bouquets' || p.dark ? 'mid' : ''}" style="--t:${p.tint}">${pc(p.img, p.name, 1)}</div><figure><img src="${PHOTO}${p.photo}.webp" alt="${p.name}, the real piece" style="object-position:${p.op || '50% 50%'}"><figcaption>The real piece</figcaption></figure></div><div class="info"><h2 id="vName">${p.name}</h2><p class="price">${money(p.price)}</p><p>${p.text}</p><dl><div><dt>Style</dt><dd>${p.line}</dd></div><div><dt>Made</dt><dd>By hand, ${p.type === 'Bouquets' ? 'to order' : 'one only'}</dd></div><div><dt>Ships</dt><dd>Wrapped and boxed, free from ${money(FREE)}</dd></div></dl><button class="btn full" data-add="${p.id}">Add to cart</button>${p.c ? `<a class="lnk" href="planter/?piece=${p.id}">See it in your light</a>` : `<button class="lnk" data-ask="${p.id}">Ask for it in other colors</button>`}</div>`;
+  view.innerHTML = `<button class="x" aria-label="Close">&#215;</button><div class="v-pics"><div class="tile"><img class="room" src="${room(p.id)}" alt="${p.name} in window light"></div><figure><img src="${PHOTO}${p.photo}.webp" alt="${p.name}, the real piece" style="object-position:${p.op || '50% 50%'}"><figcaption>The real piece</figcaption></figure></div><div class="info"><h2 id="vName">${p.name}</h2><p class="price">${money(p.price)}</p><p>${p.text}</p><dl><div><dt>Style</dt><dd>${p.line}</dd></div><div><dt>Made</dt><dd>By hand, ${p.type === 'Bouquets' ? 'to order' : 'one only'}</dd></div><div><dt>Ships</dt><dd>Wrapped and boxed, free from ${money(FREE)}</dd></div></dl><button class="btn full" data-add="${p.id}">Add to cart</button>${p.c ? `<a class="lnk" href="planter/?piece=${p.id}">See it in your light</a>` : `<button class="lnk" data-ask="${p.id}">Ask for it in other colors</button>`}</div>`;
   view.showModal(); sync();
 }
 view.onclick = e => { if (e.target === view || e.target.closest('.x')) view.close(); const a = e.target.closest('[data-ask]'); if (a) { const p = find(a.dataset.ask); view.close(); ask({ 'Hanging planters': 'Hanging planter', 'Hanging strands': 'Hanging strand', Bouquets: 'Bouquet' }[p.type] || p.type, `Like ${p.name}, but in `); } };
@@ -61,7 +64,7 @@ function shot() {   /* the picture of their own bouquet for the cart */
   drawn.map((el, i) => [el, ...SEAT[i]]).sort((a, b) => a[2] - b[2]).forEach(([el, a, y]) => { g.save(); g.rotate(a * Math.PI / 180); g.drawImage(el, -1.13 * u, (-3.315 + y) * u, 2.26 * u, 4.63 * u); g.restore(); });
   g.restore(); g.drawImage($('#potImg'), -2.315 * u, -1.593 * u, 4.63 * u, 4.096 * u); return c.toDataURL('image/webp', .85);
 }
-$('#bqAdd').onclick = e => { let s = ''; try { s = shot(); } catch (x) { } bqN = Date.now(); add('bq' + bqN, { id: 'bq' + bqN, name: 'Your bouquet', price: bqPrice(), line: `${stems.length} stems, ${pot.toLowerCase()} pot`, shot: s || `${IMG}posy.webp`, tint: '#efeaff' }); openCart(e.currentTarget); };
+$('#bqAdd').onclick = e => { let s = ''; try { s = shot(); } catch (x) { } bqN = Date.now(); add('bq' + bqN, { id: 'bq' + bqN, name: 'Your bouquet', price: bqPrice(), line: `${stems.length} stems, ${pot.toLowerCase()} pot`, shot: s || `${IMG}posy.webp`, tint: '#e6e2ea' }); openCart(e.currentTarget); };
 bq();
 
 /* ---------- dot art ---------- */
@@ -86,11 +89,14 @@ $$('[data-cat]').forEach(a => a.addEventListener('click', () => $$('#chips butto
 
 /* ---------- design notes for the client call: add ?notes=1 ---------- */
 const WHY = {
-  hero: ['Why it opens like this', 'On a plain white wall the glass is the only color, so the work gets all the attention. The colored shadows move with the light, which is exactly what buyers get at home. The price and Shop button are there from the first second.'],
+  hero: ['Why it opens like this', 'All four sites you sent open with a piece hanging in real window light, because that is the moment people fall for it. Here the small rainbows also move when the visitor moves. The price and Shop button are there from the first second.'],
+  gifts: ['Why gifts by price', 'BobbleSprig and BeadLeaves both do this. Many buyers are looking for a present and start from a budget, so one tap shows only the pieces that fit it.'],
+  maker: ['Why the maker gets a section', 'Elisan Arts sells the person as much as the piece. Your photo and a few lines in your own words go here. It is the one thing a bigger shop cannot copy.'],
+  homes: ['Why buyers get this space', 'All four of your reference shops show reviews. We left the cards empty on purpose and will fill them with your real ones. Five kind words from Instagram messages are enough to start.'],
   planter: ['Why the planter is next', 'This is your best known piece. People change the flowers, see the whole room change with them, and buy in one tap. Today the only way to order is a message on Instagram.'],
   end: ['Why it ends like this', 'Most pages end in small print. This one hangs the pieces up again and gives a last clear step to people who read everything and are ready to buy.'],
   insta: ['Why Instagram sits here', 'Her audience lives there, and most first-time visitors will not buy today. Following keeps them close for the next piece. It comes after the shop and custom orders so it never pulls ready buyers away.'],
-  shop: ['Why the shop comes this early', 'People coming from Instagram already like the work. They want to know what is available and how much it costs. Price and Add to cart are always visible, and one button swaps every clean studio picture for your real photo, so nobody feels tricked.'],
+  shop: ['Why the shop comes this early', 'People coming from Instagram already like the work. They want to know what is available and how much it costs. Price and Add to cart are always visible, and one button swaps every sunlit picture for your real photo, so nobody feels tricked.'],
   bouquet: ['Why the bouquet builder is here', 'This is your Pick, Mix, Create table from the markets, brought online. It opens with six stems so nobody faces an empty pot, and the price updates with every tap. Things people make themselves are harder to leave behind.'],
   close: ['Why this follows the products', 'By now the question is "will it reach me in one piece, and how do I hang it?". These three answers sit right where that doubt starts.'],
   dots: ['Why dot art has its own space', 'It is a different craft at a higher price, so it needs a moment to show the work behind it. Choosing a palette leads straight into a custom request.'],

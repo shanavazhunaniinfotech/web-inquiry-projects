@@ -31,4 +31,4 @@ burger.onclick = () => menu(!nav.classList.contains('on')); nav.addEventListener
 const head = () => $('#top').classList.toggle('stuck', scrollY > 30); addEventListener('scroll', head, { passive: true }); head();
 
 /* design notes for the client call: ?notes=1 */
-export function notes(W) { if (new URLSearchParams(location.search).has('notes')) $$('[data-why]').forEach(s => { const w = W[s.dataset.why], d = document.createElement('div'); d.className = 'why'; d.innerHTML = `<b>${w[0]}</b>${w[1]}`; s.prepend(d); }); }
+export function notes(W) { if (new URLSearchParams(location.search).has('notes')) $$('[data-why]').forEach(s => { const w = W[s.dataset.why] || ['', ''], d = document.createElement('div'); d.className = 'why'; d.innerHTML = `<b>${w[0]}</b>${w[1]}`; s.prepend(d); }); }

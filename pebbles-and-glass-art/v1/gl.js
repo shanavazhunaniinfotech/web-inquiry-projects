@@ -63,13 +63,17 @@ function lit(m) { m.onBeforeCompile = s => { s.uniforms.uGlow = GLOW; s.fragment
 
 /* ---------- sky: one sun, five times of day ---------- */
 const SKY = [
-  { top: '#ff5fa2', bot: '#ffc27a', sun: '#fff0c2', halo: '#ffd9a0', r: .37, x: 0, y: -.02, e: 0 },
-  { top: '#ffa51f', bot: '#ffe07a', sun: '#fff9e0', halo: '#fff0b0', r: .35, x: 0, y: .03, e: 0 },
-  { top: '#3f179c', bot: '#ff6d8d', sun: '#ffb45e', halo: '#ff8f7a', r: .33, x: 0, y: -.02, e: 0 },
-  { top: '#0d0418', bot: '#2b0b4a', sun: '#ffd9a0', halo: '#ff8a5c', r: .4, x: 0, y: 0, e: 1 },
-  { top: '#7a2bd0', bot: '#ff7a5c', sun: '#ffe3a8', halo: '#ffb27a', r: .4, x: 0, y: -.12, e: 0 }
+  { top: '#06170f', bot: '#1f4a35', sun: '#f7dfa8', halo: '#6d5426', r: .37, x: 0, y: -.02, e: 1 },
+  { top: '#0a281c', bot: '#3f6244', sun: '#f6dda6', halo: '#d9a552', r: .35, x: 0, y: .03, e: 0 },
+  { top: '#0a231b', bot: '#6b4a24', sun: '#e9b461', halo: '#c98a45', r: .33, x: 0, y: -.02, e: 0 },
+  { top: '#04100b', bot: '#0c2a1e', sun: '#ffdf9f', halo: '#d59b4a', r: .4, x: 0, y: 0, e: 1 },
+  { top: '#0a281c', bot: '#8a5d2b', sun: '#f7dfa8', halo: '#e0aa5a', r: .4, x: 0, y: -.12, e: 0 },
+  /* product page: morning, noon, dusk */
+  { top: '#7fa08c', bot: '#f0d7a4', sun: '#fff6da', halo: '#ffe2a8', r: .37, x: 0, y: 0, e: 0 },
+  { top: '#5f9283', bot: '#e8e2b8', sun: '#fffbe9', halo: '#fff0c4', r: .35, x: 0, y: 0, e: 0 },
+  { top: '#0f3527', bot: '#c9843d', sun: '#ffca7a', halo: '#e79a4d', r: .33, x: 0, y: 0, e: 0 }
 ].map(s => ({ ...s, top: new T.Color(s.top), bot: new T.Color(s.bot), sun: new T.Color(s.sun), halo: new T.Color(s.halo) }));
-function sky(canvas) {
+function sky(canvas, base = 0) {
   const r = new T.WebGLRenderer({ canvas, antialias: false }); r.setPixelRatio(1); r.outputColorSpace = T.LinearSRGBColorSpace;
   const u = { a: { value: 1 }, t: { value: 0 }, top: { value: new T.Color() }, bot: { value: new T.Color() }, sun: { value: new T.Color() }, halo: { value: new T.Color() }, s: { value: new T.Vector3() }, e: { value: 0 } };
   const m = new T.ShaderMaterial({ uniforms: u, depthTest: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `
@@ -88,7 +92,7 @@ function sky(canvas) {
       c+=(h(gl_FragCoord.xy+fract(t))-.5)*.022;gl_FragColor=vec4(c,1.);}` });
   const sc = new T.Scene(), cam = new T.Camera(), q = new T.Mesh(new T.PlaneGeometry(2, 2), m); q.frustumCulled = false; sc.add(q);
   const srgb = c => c.clone().convertLinearToSRGB(), K = SKY.map(k => ({ top: srgb(k.top), bot: srgb(k.bot), sun: srgb(k.sun), halo: srgb(k.halo) }));
-  return { size(w, h) { r.setSize(Math.ceil(w * .6), Math.ceil(h * .6), false); u.a.value = w / h; }, draw(p, t, pos) { const i = Math.min(3, Math.floor(p)), f = p - i, A = K[i], B = K[i + 1]; ['top', 'bot', 'sun', 'halo'].forEach(k => u[k].value.copy(A[k]).lerp(B[k], f)); const a = pos[i], b = pos[i + 1], L = (x, y) => x + (y - x) * f; u.s.value.set(L(a.x, b.x), L(a.y, b.y), L(a.r, b.r)); u.e.value = L(SKY[i].e, SKY[i + 1].e); u.t.value = t; r.render(sc, cam); } };
+  return { size(w, h) { r.setSize(Math.ceil(w * .6), Math.ceil(h * .6), false); u.a.value = w / h; }, draw(p, t, pos) { const i = Math.min(3, Math.floor(p)), f = p - i, A = K[base + i], B = K[Math.min(7, base + i + 1)]; ['top', 'bot', 'sun', 'halo'].forEach(k => u[k].value.copy(A[k]).lerp(B[k], f)); const a = pos[i], b = pos[i + 1], L = (x, y) => x + (y - x) * f; u.s.value.set(L(a.x, b.x), L(a.y, b.y), L(a.r, b.r)); u.e.value = L(SKY[base + i].e, SKY[Math.min(7, base + i + 1)].e); u.t.value = t; r.render(sc, cam); } };
 }
 
 const PALS = { Gold: ['#e2a42f', '#fff6e2', '#ffd83f', '#b8741c'], Emerald: ['#12b07a', '#eafff5', '#8bf0c0', '#0b7e64'], Lagoon: ['#1f9fe0', '#ffffff', '#7fe8ee', '#3a62e0'], Orchid: ['#ff4b9f', '#fff0f7', '#ffb46b', '#9a50f0'] };
@@ -107,7 +111,7 @@ function dots() {
 export function stage({ sky: skyCanvas, beads: canvas, solo = false }) {
   const R = rng(11), renderer = makeRenderer(canvas), scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 60), CZ = 5 / Math.tan(15 * Math.PI / 180);
   cam.position.z = CZ; scene.environment = makeEnv(renderer); const key = lights(scene);
-  const S = sky(skyCanvas), M = new T.Object3D(), col = new T.Color(), q = new T.Quaternion(), q2 = new T.Quaternion(), up = new T.Vector3(0, 1, 0), zed = new T.Vector3(0, 0, 1), out = new T.Vector3();
+  const S = sky(skyCanvas, solo ? 5 : 0), M = new T.Object3D(), col = new T.Color(), q = new T.Quaternion(), q2 = new T.Quaternion(), up = new T.Vector3(0, 1, 0), zed = new T.Vector3(0, 0, 1), out = new T.Vector3();
   const PER = 36, STR = 50, N = PER * STR;
   let W = 17, vw = 1440, vh = 900, small = false, P = [];      /* P: where the hero object of each scene sits, in world units */
 
@@ -192,7 +196,7 @@ export function stage({ sky: skyCanvas, beads: canvas, solo = false }) {
       : [{ x: 0, y: 0 }, { x: W * .035, y: 1.3, s: 2.05 }, { x: W * .012, y: -.95, s: 2.05 }, { x: -W * .22, y: -.25, s: Math.min(3.75, W * .235) }, { x: 0, y: 0 }];
     S.pos = [{ x: 0, y: small ? .06 : .0, r: small ? .27 : .4 }, { x: P[1].x / 10, y: (P[1].y - (small ? .9 : 1.5)) / 10, r: small ? .2 : .36 }, { x: P[2].x / 10, y: (P[2].y + (small ? .9 : 1.5)) / 10, r: small ? .2 : .34 }, { x: P[3].x / 10, y: P[3].y / 10, r: P[3].s / 10 * 1.012 }, { x: 0, y: -.02, r: small ? .27 : .42 }];
   }
-  const DAY = [['#ffd3dc', 1.1], ['#fff4e0', 1.16], ['#ffb27d', .98]].map(d => [new T.Color(d[0]), d[1]]);
+  const DAY = [['#ffe6c4', 1.1], ['#fff4e0', 1.16], ['#ffb27d', .98]].map(d => [new T.Color(d[0]), d[1]]);
   let day = .2, dayGoal = .2; const sunPos = {};
   const place1 = () => { if (solo) P[1] = { x: 0, y: 1.05, s: Math.min(1.95, W * .285) }; };
   size(); place1(); if (solo) new ResizeObserver(() => { size(); place1(); if (still) frame(1); }).observe(canvas); else addEventListener('resize', () => { size(); if (still) frame(1); });

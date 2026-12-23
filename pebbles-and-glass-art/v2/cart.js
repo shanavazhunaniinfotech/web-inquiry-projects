@@ -5,23 +5,23 @@ const C = { pink: ['Pink', '#ff4fae'], red: ['Red', '#e01840'], blue: ['Blue', '
 
 /* sample catalogue: the photos are the real pieces, names and prices are to be confirmed */
 const P = [
-  { id: 'orchid', type: 'Hanging planters', name: 'Orchid Spill', price: 58, img: 'orchid', photo: 'planter-pink', tint: '#ffe9f0', op: '20% 30%', line: 'Pink flowers, clay pot', text: 'Emerald trails spilling over a small clay pot, with glassy pink flowers and a tuft of moss on top.', c: 'pink' },
-  { id: 'ruby', type: 'Hanging planters', name: 'Ruby Trail', price: 58, img: 'ruby', photo: 'planter-red', tint: '#ffe7e4', op: '62% 50%', line: 'Red flowers, black pot', text: 'Deep green trails with bright red flowers. The black pot disappears, so the beads do all the talking.', c: 'red' },
-  { id: 'sky', type: 'Hanging planters', name: 'Sky Cascade', price: 64, img: 'sky', photo: 'planter-blue', tint: '#e3f2ff', op: '40% 60%', line: 'Blue flowers, sky blue pot', text: 'The fullest of the planters. Blue flowers all the way down the trails, on a soft blue pot and cord.', c: 'blue' },
-  { id: 'ivory', type: 'Hanging planters', name: 'Ivory Fall', price: 62, img: 'ivory', photo: 'planter-cream', tint: '#fff3d3', op: '50% 60%', line: 'Cream flowers, black pot', text: 'Dark green trails with cream flowers that look lit from inside when the sun is low.', c: 'cream' },
-  { id: 'coral', type: 'Hanging strands', name: 'Coral Spiral', price: 46, img: 'coral', photo: 'strand-coral', tint: '#ffece6', op: '45% 40%', line: 'Coral beads on spiral wire', text: 'Coral and rose beads wound around a spiral that turns slowly in a breeze.' },
-  { id: 'green', type: 'Hanging planters', name: 'Evergreen', price: 48, img: 'green', photo: 'strand-green', tint: '#e2f6ec', op: '50% 40%', line: 'All green, no flowers', text: 'Just trails, in every green from bottle to jade. An easy one for a shelf, a porch or a small window.' },
-  { id: 'posy', type: 'Bouquets', name: 'Market Posy', price: 42, img: 'posy', photo: 'posy', tint: '#efeaff', fit: 1, line: 'Seven bead stems in a pot', text: 'A ready-made bunch of seven stems in mixed colors, for when you want to skip the choosing.' },
-  { id: 'gold', type: 'Dot art', name: 'Gold Mandala', price: 85, img: 'dotGold', photo: 'mandala', tint: '#fff3d3', dark: 1, line: 'Gold, white and yellow on black', text: 'Raised dots in gold, white and yellow, worked outward from the centre of a black disc.' }
+  { id: 'orchid', type: 'Hanging planters', name: 'Orchid Spill', price: 58, img: 'orchid', photo: 'planter-pink', tint: '#f4ddd6', op: '20% 30%', line: 'Pink flowers, clay pot', text: 'Emerald trails spilling over a small clay pot, with glassy pink flowers and a tuft of moss on top.', c: 'pink' },
+  { id: 'ruby', type: 'Hanging planters', name: 'Ruby Trail', price: 58, img: 'ruby', photo: 'planter-red', tint: '#f1d9cb', op: '62% 50%', line: 'Red flowers, black pot', text: 'Deep green trails with bright red flowers. The black pot disappears, so the beads do all the talking.', c: 'red' },
+  { id: 'sky', type: 'Hanging planters', name: 'Sky Cascade', price: 64, img: 'sky', photo: 'planter-blue', tint: '#dbe5e2', op: '40% 60%', line: 'Blue flowers, sky blue pot', text: 'The fullest of the planters. Blue flowers all the way down the trails, on a soft blue pot and cord.', c: 'blue' },
+  { id: 'ivory', type: 'Hanging planters', name: 'Ivory Fall', price: 62, img: 'ivory', photo: 'planter-cream', tint: '#f2e6c9', op: '50% 60%', line: 'Cream flowers, black pot', text: 'Dark green trails with cream flowers that look lit from inside when the sun is low.', c: 'cream' },
+  { id: 'coral', type: 'Hanging strands', name: 'Coral Spiral', price: 46, img: 'coral', photo: 'strand-coral', tint: '#f5e0d5', op: '45% 40%', line: 'Coral beads on spiral wire', text: 'Coral and rose beads wound around a spiral that turns slowly in a breeze.' },
+  { id: 'green', type: 'Hanging planters', name: 'Evergreen', price: 48, img: 'green', photo: 'strand-green', tint: '#dfe6d3', op: '50% 40%', line: 'All green, no flowers', text: 'Just trails, in every green from bottle to jade. An easy one for a shelf, a porch or a small window.' },
+  { id: 'posy', type: 'Bouquets', name: 'Market Posy', price: 42, img: 'posy', photo: 'posy', tint: '#e6e2ea', fit: 1, line: 'Seven bead stems in a pot', text: 'A ready-made bunch of seven stems in mixed colors, for when you want to skip the choosing.' },
+  { id: 'gold', type: 'Dot art', name: 'Gold Mandala', price: 85, img: 'dotGold', photo: 'mandala', tint: '#f2e6c9', dark: 1, line: 'Gold, white and yellow on black', text: 'Raised dots in gold, white and yellow, worked outward from the centre of a black disc.' }
 ];
 const ADD = {
   hook: { id: 'hook', name: 'Swivel ceiling hook', price: 9, line: 'Lets your piece turn on its own', svg: '<path d="M12 2v5M8 2h8M12 7a2 2 0 0 1 0 4v2a4 4 0 1 1-4 4" />' },
   chain: { id: 'chain', name: 'Extra 12 inch chain', price: 8, line: 'For high ceilings', svg: '<rect x="9.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M12 7v6"/><rect x="9.5" y="11" width="5" height="8" rx="2.5"/><path d="M12 17v5"/>' },
-  sun: { id: 'sun', name: 'Mini suncatcher', price: 18, img: 'sun', tint: '#e9f6ff', line: 'Leftover beads, one small strand', svg: '<path d="M12 1v5"/><circle cx="12" cy="8.5" r="2.5"/><circle cx="12" cy="13.5" r="2"/><path d="m12 16 3 3.500-3 3.500-3-3.500z"/>' }
+  sun: { id: 'sun', name: 'Mini suncatcher', price: 18, img: 'sun', tint: '#e4ebe6', line: 'Leftover beads, one small strand', svg: '<path d="M12 1v5"/><circle cx="12" cy="8.5" r="2.5"/><circle cx="12" cy="13.5" r="2"/><path d="m12 16 3 3.500-3 3.500-3-3.500z"/>' }
 };
 for (const k in ADD) ADD[k].svg = ADD[k].svg.replace(/\.500/g, '.5');
-const IMG = new URL('img/', import.meta.url).href, PHOTO = new URL('../img/', import.meta.url).href, FREE = 100, find = id => P.find(p => p.id === id) || ADD[id];
-const thumb = p => `<span class="th" style="--t:${p.tint || '#eef4f1'}">${p.shot || p.img ? `<img src="${p.shot || `${IMG}${p.img}.webp`}" alt="">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${p.svg || ''}</svg>`}</span>`;
+const IMG = new URL('img/', import.meta.url).href, PHOTO = new URL('../img/', import.meta.url).href, FREE = 100, find = id => P.find(p => p.id === id) || ADD[id] || P.find(p => id.startsWith(p.id + '-'));
+const room = id => `${IMG}room-${id}.webp`, thumb = p => `<span class="th${p.type && !p.shot ? ' rm1' : ''}" style="--t:${p.tint || '#efe8da'}">${p.shot || p.img ? `<img src="${p.shot || (p.type ? room(find(p.id).id) : `${IMG}${p.img}.webp`)}" alt="">` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${p.svg || ''}</svg>`}</span>`;
 
 /* ---------- cart ---------- */
 let cart = [], gift = false, opener = null; const KEY = 'pga-second-cart';
@@ -77,4 +77,7 @@ $('#checkout').onclick = () => { $('#coHint').textContent = 'This is a design pr
 $$('[data-cart-open]').forEach(b => b.onclick = () => openCart(b));
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2400); }
 
-export { $, $$, money, calm, C, P, ADD, FREE, IMG, PHOTO, find, thumb, add, has, sub, sync, openCart, closeCart, drawer, toast };
+/* first order offer in the footer */
+$('#offerForm').onsubmit = e => { e.preventDefault(); const m = $('#offerMail'); if (!/^\S+@\S+\.\S+$/.test(m.value.trim())) { $('#offerErr').textContent = 'Enter an email address like you@example.com.'; return m.focus(); } $('.of-in').innerHTML = '<p class="of-ok" role="status">Thank you. On the live site your code lands in your inbox within a minute.</p>'; };
+
+export { $, $$, money, calm, C, P, ADD, FREE, IMG, PHOTO, find, room, thumb, add, has, sub, sync, openCart, closeCart, drawer, toast };
