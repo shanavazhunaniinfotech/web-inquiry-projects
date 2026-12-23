@@ -261,21 +261,34 @@
   tabKeys(rl); role('Social worker');
 
   /* ---------- migration: slide the files into the cloud ---------- */
-  var FILES = [['Staff records', 'users', 2, 8, 1], ['Training history', 'graduation-cap', 66, 3, 1], ['Care plans', 'heart-handshake', -2, 40, 1], ['Rotas', 'calendar-days', 82, 34, 1], ['Policies', 'file-text', 3, 72, 1]], fb = $('[data-files]'), mvr = $('#mvr');
-  fb.innerHTML = FILES.map(function (f, n) { return '<button type="button" data-f="' + n + '" aria-pressed="true" style="' + (f[2] > 50 ? 'right:' + (f[1] === 'calendar-days' ? 0 : 4) : 'left:' + f[2]) + '%;top:' + f[3] + '%">' + I(f[1]) + f[0] + '</button>'; }).join('');
+  var FILES = [['Staff records', 'users', 11, 14, 1], ['Training history', 'graduation-cap', 86, 10, 1], ['Care plans', 'heart-handshake', 3, 47, 1], ['Rotas', 'calendar-days', 95, 45, 1], ['Policies', 'file-text', 13, 80, 1]], fb = $('[data-files]'), mvr = $('#mvr'), road = $('[data-road]'), orb9 = $('[data-orb]');
+  fb.innerHTML = FILES.map(function (f, n) { return '<button type="button" data-f="' + n + '" aria-pressed="true" style="left:clamp(46px,' + f[2] + '%,calc(100% - 46px));top:' + f[3] + '%"><i>' + I(f[1]) + '</i>' + f[0] + '</button>'; }).join('');
+  // the road of light: one curve, shared by the line, the four steps and the gold light
+  var RW = 0, RL = 0, RI = 0, PAD = 30;
+  function roadY(x) { return 74 + Math.sin((x - RL) / RI * Math.PI * 3) * (RI < 700 ? 12 : 26); }
+  function curve(a, b, off) { var d = ''; for (var x = a; x <= b; x += 8) d += (d ? 'L' : 'M') + x + ' ' + (roadY(x + (off || 0)) + (off ? 9 : 0)).toFixed(1); return d || 'M0 0'; }
+  function lines(svg, pts) { svg.innerHTML = pts.map(function (p) { return '<path d="' + p.d + '" style="--c:' + p.c + '" class="' + (p.k || '') + '"/>'; }).join(''); }
+  function layRoad() {
+    var r = road.getBoundingClientRect(), d = $('.mz-d').getBoundingClientRect(); RW = r.width; RL = d.left - r.left; RI = d.width;
+    var p = $$('path', road.querySelector('svg')); p[0].setAttribute('d', curve(0, RW)); p[1].setAttribute('d', curve(0, RW, 90));
+    $$('[data-st4] li').forEach(function (l, n) { l.style.setProperty('--x', (PAD + (RI - PAD * 2) * (n + .5) / 4).toFixed(1) + 'px'); l.style.setProperty('--y', (roadY(RL + PAD + (RI - PAD * 2) * (n + .5) / 4)).toFixed(1) + 'px'); });
+    var w = fb.offsetWidth, h = fb.offsetHeight;
+    lines($('[data-mzl]'), $$('button', fb).map(function (b) { var x = b.offsetLeft, y = b.offsetTop, s = x < w / 2 ? 1 : -1, ex = w / 2 - s * w * .17, ey = h * .36; return { c: '#8fc0ff', d: 'M' + (x + s * 32) + ' ' + (y - 12) + 'C' + (x + s * w * .16) + ' ' + (y - 34) + ' ' + (ex - s * w * .1) + ' ' + (ey + (y - ey) * .15) + ' ' + ex + ' ' + ey }; }));
+  }
   function move9() {
-    var v = +mvr.value / 100, on = FILES.filter(function (f) { return f[4]; }), box9 = fb.getBoundingClientRect(), k = 0;
+    var v = +mvr.value / 100, on = FILES.filter(function (f) { return f[4]; }), w = fb.offsetWidth, h = fb.offsetHeight, k = 0, ln = $$('[data-mzl] path');
     $$('button', fb).forEach(function (b, n) {
-      var f = FILES[n]; b.setAttribute('aria-pressed', String(!!f[4])); if (!f[4]) { b.style.transform = ''; b.style.opacity = ''; b.style.pointerEvents = ''; return; }
-      var p = Math.max(0, Math.min(1, (v * 1.05 - k * .14) / .42)); k++; var q = p * p * (3 - 2 * p), dx = box9.width * .5 - b.offsetLeft - b.offsetWidth / 2, dy = box9.height * .3 - b.offsetTop - b.offsetHeight / 2;
-      b.style.transform = 'translate(' + (dx * q).toFixed(1) + 'px,' + (dy * q - Math.sin(p * Math.PI) * 40).toFixed(1) + 'px) scale(' + (1 - q * .75).toFixed(2) + ')'; b.style.opacity = p > .85 ? ((1 - p) / .15).toFixed(2) : 1; b.style.pointerEvents = p > .5 ? 'none' : '';
+      var f = FILES[n]; b.setAttribute('aria-pressed', String(!!f[4])); if (!f[4]) { b.style.transform = ''; b.style.opacity = ''; b.style.pointerEvents = ''; if (ln[n]) ln[n].style.opacity = 0; return; }
+      var p = Math.max(0, Math.min(1, (v * 1.05 - k * .14) / .42)); k++; var q = p * p * (3 - 2 * p), dx = w * .5 - b.offsetLeft, dy = h * .34 - b.offsetTop;
+      b.style.transform = 'translate(-50%,-50%) translate(' + (dx * q).toFixed(1) + 'px,' + (dy * q - Math.sin(p * Math.PI) * 40).toFixed(1) + 'px) scale(' + (1 - q * .7).toFixed(2) + ')'; b.style.opacity = p > .8 ? ((1 - p) / .2).toFixed(2) : 1; b.style.pointerEvents = p > .5 ? 'none' : ''; if (ln[n]) ln[n].style.opacity = (1 - p).toFixed(2);
     });
-    $('[data-mv]').style.setProperty('--v', v); $('[data-mvp]').textContent = mvr.value + '%'; mvr.style.setProperty('--p', mvr.value + '%');
-    var st = !on.length ? -1 : v === 0 ? -1 : Math.min(3, Math.floor(v * 4)); $$('[data-st4] li').forEach(function (l, n) { l.classList.toggle('on', n <= st); l.classList.toggle('now', n === st); });
-    var t = !on.length ? 'Tap at least one item to bring it across.' : v === 0 ? 'Tap an item to leave it out of the move.' : v === 1 ? on.length + (on.length === 1 ? ' item is' : ' items are') + ' across. Your old system stays until you’re happy.' : ['Mapping what you have.', 'Test copy ready for your check.', 'Waiting for your lead to approve.', 'Switching over on your chosen date.'][st];
+    var x = RL + PAD + (RI - PAD * 2) * v, lit = $$('path', road.querySelector('svg')); lit[2].setAttribute('d', curve(0, x)); lit[3].setAttribute('d', curve(0, x)); orb9.style.transform = 'translate(' + (x - RL).toFixed(1) + 'px,' + roadY(x).toFixed(1) + 'px)';
+    $('[data-mv]').style.setProperty('--v', v); $('[data-mvp]').textContent = mvr.value + '%';
+    var st = !on.length ? -1 : Math.min(3, Math.floor(v * 4 - .5)); $$('[data-st4] li').forEach(function (l, n) { l.classList.toggle('on', n <= st); l.classList.toggle('now', n === st); });
+    var t = !on.length ? 'Tap at least one item to bring it across.' : v === 0 ? 'Tap an item to leave it out of the move.' : v === 1 ? on.length + (on.length === 1 ? ' item is' : ' items are') + ' across. Your old system stays until you’re happy.' : st < 0 ? 'Getting your files ready.' : ['Mapping what you have.', 'Test copy ready for your check.', 'Waiting for your lead to approve.', 'Switching over on your chosen date.'][st];
     if ($('[data-mvs]').textContent !== t) $('[data-mvs]').textContent = t;
   }
-  mvr.addEventListener('input', move9); addEventListener('resize', move9); fb.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { FILES[b.dataset.f][4] ^= 1; move9(); } }); move9();
+  mvr.addEventListener('input', move9); fb.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { FILES[b.dataset.f][4] ^= 1; move9(); } });
 
   /* ---------- test the guardrails ---------- */
   var QS = [
@@ -285,11 +298,17 @@
     ['Should we change her dose?', 3, '#F1BC57', 'That needs a clinical decision. I can pass this to the right person with the latest notes attached.', 'Passed to a person to decide', 'user-check']
   ], ql = $('[data-qs]');
   function quiz(n) {
-    var q = QS[n]; ql.innerHTML = QS.map(function (x, k) { return '<button type="button" aria-pressed="' + (k === n) + '" data-q="' + k + '" style="--c:' + x[2] + '">' + x[0] + '</button>'; }).join('');
-    $$('[data-gr] li').forEach(function (l, k) { l.classList.toggle('lit', k === q[1]); }); $('.gd').style.setProperty('--g', q[2]);
-    $('[data-ga]').innerHTML = '<p class="me">' + q[0] + '</p><p class="ai">' + I('sparkles') + '<span>' + q[3] + '</span></p><p class="by" style="--c:' + q[2] + '">' + I(q[5]) + q[4] + '</p><small>Example conversation</small>';
+    var q = QS[n]; ql.innerHTML = QS.map(function (x, k) { return '<button type="button" aria-pressed="' + (k === n) + '" data-q="' + k + '" style="--c:' + x[2] + '"><i></i>' + x[0] + '</button>'; }).join('');
+    $$('[data-gr] li').forEach(function (l, k) { l.classList.toggle('lit', k === q[1]); }); $('[data-gd]').style.setProperty('--g', q[2]); $$('[data-gzl] path').forEach(function (l, k) { l.classList.toggle('lit', k === q[1]); });
+    $('[data-ga]').innerHTML = '<p class="ask9">“' + q[0] + '”</p><p class="ans9">' + q[3] + '</p><p class="by">' + I(q[5]) + q[4] + '</p><small>Example conversation</small>';
   }
   ql.addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (b) { quiz(+b.dataset.q); $('[aria-pressed=true]', ql).focus({ preventScroll: true }); } }); quiz(0);
+  function layGuard() {
+    var s = $('[data-gzl]').getBoundingClientRect(), cx = s.width / 2, cy = s.height * .42, was = $$('[data-gzl] path').findIndex(function (p) { return p.classList.contains('lit'); });
+    lines($('[data-gzl]'), $$('[data-gr] li').map(function (l, n) { var r = l.querySelector('i').getBoundingClientRect(), x = r.left - s.left + r.width / 2, y = r.top - s.top + r.height / 2, d = x < cx ? 1 : -1, ex = cx - d * 130, ey = cy + (y - cy) * .3; return { c: QS[n][2], k: n === (was < 0 ? 0 : was) ? 'lit' : '', d: 'M' + (x + d * 34) + ' ' + y + 'C' + (x + d * 90) + ' ' + y + ' ' + (ex - d * 60) + ' ' + ey + ' ' + ex + ' ' + ey }; }));
+  }
+  function lay9() { layRoad(); move9(); layGuard(); }
+  addEventListener('resize', lay9); addEventListener('load', lay9); if (document.fonts) document.fonts.ready.then(lay9); lay9();
 
   /* ---------- before and after ---------- */
   $('[data-bar]').addEventListener('input', function () { $('[data-ba]').style.setProperty('--x', this.value + '%'); });
