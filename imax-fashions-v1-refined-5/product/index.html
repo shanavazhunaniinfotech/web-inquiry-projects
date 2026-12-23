@@ -116,15 +116,16 @@
   function sizes(){
     var h=p.sizes.map(function(s){var o=p.oos&&p.oos.indexOf(s)>-1;return '<button type="button" role="radio" aria-checked="'+(s===sel)+'" data-ps="'+s+'"'+(o?' class="oos" disabled aria-label="'+s+', sold out" title="Sold out"':(s===sel?' class="on" aria-label="'+s+', selected"':' aria-label="'+s+'"'))+'>'+s+'</button>'}).join('');
     document.getElementById('pSizes').innerHTML=h;document.getElementById('sSz').innerHTML=h;
+    var one=p.sizes.length===1;['pSizes','sSz'].forEach(function(i){document.getElementById(i).classList.toggle('is-one',one)});document.getElementById('pSizes').previousElementSibling.classList.toggle('is-one',one);
     document.getElementById('pSel').textContent=sel||'Select a size';
-    var st=document.getElementById('pStock');st.innerHTML='<i></i>'+(sel==='L'?'Only 3 left in L, order soon':sel?'In stock in '+sel+', ready to ship':'In stock, ready to ship');
+    var st=document.getElementById('pStock');st.innerHTML='<i></i>'+(sel==='L'?'Only 3 left in L, order soon':sel&&sel!=='One size'?'In stock in '+sel+', ready to ship':'In stock, ready to ship');
     document.getElementById('sP').textContent=m(p.p)+' · '+p.cv[ci].n+(sel?' · Size '+sel:'');
     document.getElementById('pSizeNote').textContent=p.oos&&p.oos.length?p.oos.join(', ')+' sold out online · check in store':'';
     document.getElementById('sAdd').textContent=sel?'Add to bag · '+m(p.p):'Select a size';
     document.getElementById('pAddT').textContent=sel?'Add to bag · '+m(p.p):'Select a size';
     sku();
   }
-  function sku(){var e=document.getElementById('pSku');if(!e)return;var c=p.cv[ci].n.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase();e.textContent='IMX-'+p.id.toUpperCase()+'-'+c+(sel?'-'+sel:'')+(sel?'':' (select a size for the full SKU)');}
+  function sku(){var e=document.getElementById('pSku');if(!e)return;var c=p.cv[ci].n.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase();e.textContent='IMX-'+p.id.toUpperCase()+'-'+c+(sel?'-'+(sel==='One size'?'OS':sel):'')+(sel?'':' (select a size for the full SKU)');}
   if(window.rvRender){rvRender(p.id);rvRecord(p.id);}
   sizes();
   document.getElementById('sT').textContent=p.v+' '+p.t;setColor(ci);

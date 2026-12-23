@@ -293,6 +293,7 @@
     });
     document.getElementById('qvSizes').innerHTML = p.sizes.map(function (s) { var o = p.oos && p.oos.indexOf(s) > -1; return '<button type="button" data-qvs="' + s + '"' + (o ? ' class="oos" disabled' : (s === qvState.s ? ' class="on"' : '')) + '>' + s + '</button>'; }).join('');
     document.getElementById('qvSel').textContent = qvState.s || 'Select a size';
+    var one = p.sizes.length === 1; document.getElementById('qvSizes').classList.toggle('is-one', one); document.getElementById('qvSizes').previousElementSibling.classList.toggle('is-one', one);
     var h = document.getElementById('qvHint'); h.className = 'hint'; h.textContent = p.oos ? 'Size ' + p.oos.join(', ') + ' sold out online · check in store.' : '';
     qvLabel();
     qvColor();

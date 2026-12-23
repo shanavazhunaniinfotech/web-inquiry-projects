@@ -43,7 +43,7 @@
       <label class="instock d-only"><i class="tg" data-instock></i>In stock only</label>
       <span class="grow d-only"></span>
       <span class="ct d-only" data-results></span>
-      <select class="sortsel d-only" aria-label="Sort"><option>Sort: Featured</option><option>Best selling</option><option>Newest</option><option>Price, low to high</option><option>Price, high to low</option></select>
+      <select class="sortsel d-only" aria-label="Sort" id="sortSel"><option value="featured">Sort: Featured</option><option value="best">Best selling</option><option value="new">Newest</option><option value="asc">Price, low to high</option><option value="desc">Price, high to low</option></select>
     </div>
   </div>
 
@@ -58,7 +58,7 @@
 <aside class="drawer fsheet" id="fsheet" aria-label="Filters">
   <div class="dh"><h3>Filter &amp; sort</h3><button class="x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="db">
-    <div class="acc open"><button>Sort by<em>Featured</em><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pane"><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip on">Featured</span><span class="chip">Best selling</span><span class="chip">Newest</span><span class="chip">Price ↑</span><span class="chip">Price ↓</span></div></div></div>
+    <div class="acc open"><button>Sort by<em>Featured</em><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pane"><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="chip on" data-sort="featured">Featured</button><button type="button" class="chip" data-sort="best">Best selling</button><button type="button" class="chip" data-sort="new">Newest</button><button type="button" class="chip" data-sort="asc">Price ↑</button><button type="button" class="chip" data-sort="desc">Price ↓</button></div></div></div>
     <div class="acc open"><button>Size<em data-fsize-n></em><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pane"><div class="sizes" data-fsize></div></div></div>
     <div class="acc open"><button>Brand<em data-fbrand-n></em><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pane"><div class="checks" data-fbrand></div></div></div>
     <div class="acc"><button>Price<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pane"><div class="price-r"><label>Min<b>$25</b></label><span>–</span><label>Max<b>$200</b></label></div><div class="range"><i></i><b style="left:8%"></b><b style="left:65%"></b></div></div></div>
@@ -73,15 +73,22 @@
 <script>
 (function(){
   var PR=IMX.PR, ic=IC;
-  var state={cat:'',sizes:[],brands:[],colors:[],instock:false};
+  var state={cat:'',sizes:[],brands:[],colors:[],instock:false,sort:'featured'};
   var qs=new URLSearchParams(location.search).get('c');
   var titles={women:"Women's New Arrivals",shoes:'Sneakers & Boots',acc:'Hats, Beanies & Belts',new:'New Arrivals',sale:'Sale'};
   if(qs&&titles[qs]){document.getElementById('cTitle').textContent=titles[qs];document.getElementById('cCrumb').textContent=titles[qs];document.title='V1 Refined 5 · '+titles[qs]+' | I-Max Fashions Brooklyn';}
   var SIZES=['XS','S','M','L','XL','XXL','3XL'];
   var BRANDS=[];PR.forEach(function(p){if(BRANDS.indexOf(p.v)<0)BRANDS.push(p.v)});
   var COLORS=[['Black','#1d1d1d'],['Navy','#1f2a4a'],['Green','#55593f'],['Brown','#6a4b33'],['Blue','#7d9ab8'],['White','#f3f1ea'],['Red','#8a2c2c'],['Yellow','#efe08a']];
+  var SL={featured:'Featured',best:'Best selling',new:'Newest',asc:'Price ↑',desc:'Price ↓'};
+  function sortL(L){var o=PR.slice();var r=L.slice();
+    if(state.sort==='asc')r.sort(function(a,b){return a.p-b.p});
+    else if(state.sort==='desc')r.sort(function(a,b){return b.p-a.p});
+    else if(state.sort==='new')r.sort(function(a,b){return (b.badge==='New')-(a.badge==='New')||o.indexOf(b)-o.indexOf(a)});
+    else if(state.sort==='best')r.sort(function(a,b){return (b.badge==='Bestseller')-(a.badge==='Bestseller')||(b.oos?1:0)-(a.oos?1:0)});
+    return r;}
   function list(){
-    return PR.filter(function(p){
+    return sortL(PR.filter(function(p){
       if(BASE.indexOf(p)<0)return false;
       if(qs==='women'&&p.g!=='women'&&p.g!=='acc')return false;
       if(qs==='shoes'&&p.g!=='shoes')return false;
@@ -92,7 +99,7 @@
       if(state.colors.length&&!state.colors.some(function(c){return p.col===c||p.cv.some(function(v){return v.n.toLowerCase().indexOf(c.toLowerCase())>-1})}))return false;
       if(state.sizes.length&&!state.sizes.some(function(s){return p.sizes.indexOf(s)>-1}))return false;
       return true;
-    });
+    }));
   }
   function render(){
     var L=list(), n=L.length, total=n+36;
@@ -101,6 +108,8 @@
     document.querySelectorAll('[data-results]').forEach(function(e){e.textContent=total+' styles'});
     document.querySelectorAll('[data-results2]').forEach(function(e){e.textContent='Showing '+n+' of '+total+' styles'});
     document.querySelectorAll('[data-show]').forEach(function(e){e.textContent='Show '+total+' results'});
+    document.querySelectorAll('[data-sort]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-sort')===state.sort)});var ss=document.getElementById('sortSel');if(ss)ss.value=state.sort;
+    document.querySelectorAll('.acc button em').forEach(function(e,i){if(i===0)e.textContent=SL[state.sort]});
     var act=[];state.sizes.forEach(function(s){act.push(['sizes',s,'Size '+s])});state.brands.forEach(function(s){act.push(['brands',s,s])});state.colors.forEach(function(s){act.push(['colors',s,s])});
     if(state.instock)act.push(['instock','1','In stock']);
     document.getElementById('activeF').innerHTML=act.map(function(a){return '<button class="chip" data-rmf="'+a[0]+'|'+a[1]+'">'+a[2]+ic('x')+'</button>'}).join('')+(act.length?'<button class="clr" data-clear>Clear all</button>':'');
@@ -140,6 +149,7 @@
   function tog(arr,v){var i=arr.indexOf(v);if(i>-1)arr.splice(i,1);else arr.push(v);}
   document.addEventListener('click',function(e){
     var el;
+    if((el=e.target.closest('[data-sort]'))){state.sort=el.getAttribute('data-sort');render();return;}
     if((el=e.target.closest('[data-fs]'))){tog(state.sizes,el.getAttribute('data-fs'));render();return;}
     if((el=e.target.closest('[data-fb]'))){tog(state.brands,el.getAttribute('data-fb'));render();return;}
     if((el=e.target.closest('[data-fc]'))){tog(state.colors,el.getAttribute('data-fc'));render();return;}
@@ -148,6 +158,7 @@
     if(e.target.closest('[data-clear]')){state.sizes=[];state.brands=[];state.colors=[];state.instock=false;render();return;}
     if((el=e.target.closest('[data-cat]'))){state.cat=el.getAttribute('data-cat');document.querySelectorAll('[data-cat]').forEach(function(b){b.classList.toggle('on',b===el)});render();return;}
   });
+  document.getElementById('sortSel').addEventListener('change',function(){state.sort=this.value;render();});
   render();
 })();
 </script>
