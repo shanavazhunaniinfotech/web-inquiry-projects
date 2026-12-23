@@ -31,7 +31,7 @@ const WHY=[
  ['services','Three clear choices','The clean, simple flow you liked on Dirty Mint. All three services show at once, so nothing is hidden. The lights come on one by one, and visitors can flip each switch themselves. Businesses get their own strip below.'],
  ['year','One install, every occasion','This answers "is it worth it?" The same house and the whole panel change color through the year. This is the movement you liked on Ember.'],
  ['work','Your real projects as proof','Your own photos, shown large. Saving a look tells you what the customer wants before you call them.'],
- ['how','Three steps you can picture','The cards stack as you scroll, which is the kind of movement you liked on Ember. Each one shows what happens: a quick chat, a design with a price, then your own team on the lift.'],
+ ['how','Three steps on one string of lights','People want to know how much work this is for them. The bulbs light up one by one as the steps move on, and the picture shows what happens: a quick chat, a design with a price, then your own team on the lift.'],
  ['about','You first, then your customers','Your work, your story as a deputy and local owner, and your number, all in one look. Bigger companies cannot copy that. Then one large review at a time, so people read it.'],
  ['areas','A map of where you work','People look for their own town first. A map of the coast feels local in a way a list does not, and each light starts a quote. On the full site each town links to its own page, which helps local Google searches.'],
  ['faq','Questions before the form','Cost, daytime look and salt air are common worries. Answering them here means fewer people leave before asking for a quote.'],
@@ -69,8 +69,11 @@ const RV=['Your Google review goes here. Best pick: someone who talks about how 
 const rev=i=>{ri=(i+RV.length)%RV.length;$('#rq').innerHTML=`<div><span role="img" aria-label="5 stars">★★★★★</span><p>${RV[ri]}</p><b>Customer name</b><em>Town, and what we lit</em></div>`;$('#rd').innerHTML=RV.map((_,n)=>`<i class="${n===ri?'on':''}"></i>`).join('')};
 rev(0);$('#rPrev').onclick=()=>rev(ri-1);$('#rNext').onclick=()=>rev(ri+1);
 
-/* ---------- The design draws itself when it comes into view ---------- */
-const planV=$('.plan');if(calm)planV.classList.add('go');else new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){planV.classList.add('go');o.disconnect()}},{threshold:.5}).observe(planV);
+/* ---------- Three steps: plays through once, then the visitor is in charge ---------- */
+const hw=$$('.hw');let hT;const how=i=>hw.forEach((l,n)=>{l.classList.toggle('on',n===i);l.classList.toggle('lit',n<=i);$('button',l).setAttribute('aria-expanded',n===i)});
+how(0);hw.forEach((l,i)=>$('button',l).onclick=()=>{clearTimeout(hT);how(i)});
+if(!calm)new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();const go=i=>hT=setTimeout(()=>{how(i);if(i<2)go(i+1)},4500);go(1)},{threshold:.5}).observe($('.wire'));
+['pointerdown','focusin'].forEach(t=>$('.wire').addEventListener(t,()=>clearTimeout(hT)));
 
 /* ---------- Scroll ---------- */
 const bar=$('#bar'),quoteS=$('#quote');let tick=false;
