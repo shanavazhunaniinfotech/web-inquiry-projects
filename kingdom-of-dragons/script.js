@@ -12,7 +12,7 @@ const H={
  wind:{n:'Wind',d:'Sylvane',c:'#e6c9a0',q:'Quick, turn the page before it blows away.',t:'Restless, curious, gone by morning.',g:'Poetry, comedy and coming of age.',fx:.72,y:[.3,.62]},
  light:{n:'Light',d:'Solenne',c:'#f5b06a',q:'There you are. I left a light on for you.',t:'Warm, honest, first to forgive.',g:'Hopeful tales, all ages and faith.',fx:.4,y:[.16,.4]},
  dark:{n:'Darkness',d:'Umbrax',c:'#d5d9b8',q:'Do not be afraid. Only the endings bite.',t:'Quiet, watchful, kinder than it looks.',g:'Horror, mystery and thriller.',fx:.55,y:[.22,.62]},
- aether:{n:'Aether',d:'Ethrael',c:'#e8d46a',q:'I have read your story already. You will love it.',t:'Dreamer of worlds that do not exist yet.',g:'Fantasy, science fiction and epics.',fx:.2,y:[.55,1],rt:1}};
+ aether:{n:'Aether',d:'Ethrael',c:'#e8d46a',q:'I have read your story already. You will love it.',t:'Dreamer of worlds that do not exist yet.',g:'Fantasy, science fiction and epics.',fx:.2,y:[.55,1],my:1,rt:1}};
 const K=Object.keys(H),art=h=>`art/${h}.webp`,sm=h=>`art/s/${h}.webp`;
 const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('near');near.unobserve(e.target)}}),{rootMargin:'900px 0px'});$$('.houses,.shop,.blend,.join').forEach(s=>near.observe(s));
 
@@ -85,7 +85,7 @@ const boot=new IntersectionObserver(async es=>{if(!es[0].isIntersecting)return;b
  vec3 x=mix(A,B,k);x*=1.-.28*pow(length(v-.5)*1.25,3.);x+=(h(v*r+t)-.5)*.035;o=vec4(x,1);}`);if(!G)return;G.i('a',0);G.i('b',1);
  const T={},want=i=>{if(i<0||i>6||T[i])return;T[i]={};load(art(K[i])).then(m=>{T[i]={t:G.tex(m),r:m.width/m.height}})};want(0);want(1);
  add(cv,t=>{const f=pos(),i=Math.floor(f),u=f-i;want(i);want(i+1);want(i-1);const j=Math.min(6,i+1),X=T[i],Y=T[j]?.t?T[j]:X;if(!X?.t){cv.style.opacity=0;return}cv.style.opacity=1;
-  const [w,h]=G.size(small()?1.25:1),q=clamp((u-.6)/.4),p=j===i?0:q*q*(3-2*q),F=(k,l)=>{const o=H[K[k]],s=clamp(l);return[o.fx+(o.pan||0)*s,small()?o.y[0]*.5+o.y[1]*.5:o.y[0]+(o.y[1]-o.y[0])*s]};
+  const [w,h]=G.size(small()?1.25:1),q=clamp((u-.6)/.4),p=j===i?0:q*q*(3-2*q),F=(k,l)=>{const o=H[K[k]],s=clamp(l);return[o.fx+(o.pan||0)*s,small()?o.my??(o.y[0]+o.y[1])/2:o.y[0]+(o.y[1]-o.y[0])*s]};
   G.bind(0,X.t);G.bind(1,Y.t);G.u('p',p);G.u('t',t);G.u('ia',X.r);G.u('ib',Y.r);G.u('r',w,h);G.u('fa',...F(i,u));G.u('fb',...F(j,u-1));G.u('za',1.02+u*.08);G.u('zb',1.02);const c=parseInt(H[K[j]].c.slice(1),16);G.u('c',(c>>16)/255,(c>>8&255)/255,(c&255)/255);G.draw()})}catch(e){console.warn(e)}},{rootMargin:'100% 0px'});boot.observe(sec);
 
 /* ---------- products: edit titles, prices and covers here ----------
@@ -126,7 +126,7 @@ let step=-1,score={},mine=store.get('house',null);if(!H[mine])mine=null;
 function quiz(f){const q=$('#quiz');
  if(step<0)q.innerHTML=`<div class="t0"><div><h2>Which dragon keeps your story?</h2><p>Five questions, about a minute. You leave with your house, the two others you carry in you, and the first book to read.</p><button class="btn red" data-go>Begin the character test</button></div><div class="wheel" aria-hidden="true"><div>${K.map((h,n)=>`<i style="--n:${n};--c:var(--b)">${em(h)}</i>`).join('')}</div><img src="art/dragon.webp" alt=""></div></div>`;
  else if(step<5){q.innerHTML=`<div class="bar" role="img" aria-label="Question ${step+1} of 5">${Q.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><h2 class="ask" tabindex="-1">${Q[step][0]}</h2><div class="ans">${Q[step][1].map((a,i)=>`<button class="rise" style="animation-delay:${i*.07}s" data-a="${i}"><i style="background-image:url(${sm(from[a[2]]||a[2])});--z:${crop[a[2]][0]};--p:${crop[a[2]][1]}"></i><span>${a[0]}</span></button>`).join('')}</div>`}
- else{const s=K.map(h=>[h,score[h]||0]).sort((a,b)=>b[1]-a[1]).slice(0,3),tot=s.reduce((a,b)=>a+b[1],0),h=s[0][0],o=H[h],pc=s.map(x=>Math.round(x[1]/tot*100));pc[0]+=100-pc.reduce((a,b)=>a+b);mine=h;store.set('house',h);renderCart();
+ else{const s=K.map(h=>[h,score[h]||0]).sort((a,b)=>b[1]-a[1]).slice(0,3),tot=s.reduce((a,b)=>a+b[1],0),h=s[0][0],o=H[h],pc=s.map(x=>Math.floor(x[1]/tot*100));pc[0]+=100-pc.reduce((a,b)=>a+b);mine=h;store.set('house',h);renderCart();
   const b=PR.find(p=>p.h===h&&p.l),z=s.slice(1).filter(x=>x[1]).map(x=>H[x[0]].n);
   q.innerHTML=`<div class="res" style="--c:${o.c}"><div class="pic rise" style="background-image:url(${art(h)});background-position:${o.fx*100}% ${o.y[1]*100}%"><div>${em(h)}</div></div><div><h2 tabindex="-1">You belong to the House of ${o.n}</h2><p class="lead">${o.d} is your guide. ${o.t} That is your foundation, and you carry ${z.join(' and ')} with you too.</p><div class="bars">${s.map((x,i)=>x[1]?`<div style="--c:${H[x[0]].c}">${H[x[0]].n}<i><b style="width:${pc[i]}%"></b></i><span>${pc[i]}%</span></div>`:'').join('')}</div><div class="pick">${cov(b)}<div><p>Your first book</p><h3>${b.n}</h3><p>${b.s}, ${$m(b.p)}</p></div><button class="btn red" data-add="${b.id}">Add to cart</button></div><div class="row"><a class="btn bone" href="#shop" data-shelf="${h}">See my shelf</a><button class="link" data-again>Take it again</button></div></div></div>`}
  if(f){const e=$('[tabindex]',q);e&&e.focus({preventScroll:true});const r=$('#test').getBoundingClientRect();if(r.top<-20||small())scrollTo({top:scrollY+r.top,behavior:still?'auto':'smooth'})}}
