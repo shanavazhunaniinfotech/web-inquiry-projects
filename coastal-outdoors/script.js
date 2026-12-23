@@ -7,6 +7,8 @@
   const FREE_SHIP = 99;
   const ALL = {};
   Object.values(D).flat().forEach(p => { ALL[p.id] = p; });
+  (window.CO_CAT || []).forEach(p => { if (!ALL[p.id]) ALL[p.id] = p; });
+  const PURL = id => 'product/?p=' + encodeURIComponent(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const COLORS = { black: '#1d1d1d', navy: '#22304a', 'naval academy': '#22304a', olive: '#6b6b3a', tan: '#c8a67a', 'tan/brown': '#a07850', grey: '#9aa0a6', 'heather grey': '#a9adb1', green: '#2f5d43', 'ranger green': '#47533a', 'jungle green': '#2f5d43', red: '#b5332e', 'rescue red': '#c4302b', 'oxblood red': '#6e2027', magenta: '#a8326e', java: '#5a4636', 'firefly yellow': '#e5e14a', white: '#f2f2f2', 'winter sky': '#9fb6c9', 'pro khaki': '#a89a7c', 'glacier ivory': '#efe7d7', 'black heather': '#3b3b3d', 'dark grey heather': '#5a5b5e', 'camel heather': '#b8946a' };
@@ -67,7 +69,7 @@
       </div>
       <div class="card__info">
         <div class="card__brand">${esc(p.b)}</div>
-        <h3 class="card__title"><a href="#" data-qv="${p.id}">${esc(p.t)}</a></h3>
+        <h3 class="card__title"><a href="${PURL(p.id)}">${esc(p.t)}</a></h3>
         <div class="card__row"><span class="card__price">${money(p.p)}</span>
           <span class="swatches">${p.co.slice(0, 4).map(c => `<i style="background:${sw(c)}" title="${esc(c)}"></i>`).join('')}${p.co.length > 4 ? `<em>+${p.co.length - 4}</em>` : ''}</span></div>
         ${opts && opts.stock ? `<div class="card__stock">In stock in South Haven</div>` : ''}
@@ -80,7 +82,7 @@
   D.best = FIRST.map(id => (D.best || []).find(p => p.id === id)).filter(Boolean).concat((D.best || []).filter(p => !FIRST.includes(p.id)));
   const bestBadges = [null, ['Trail pick', 'badge--pine'], null, ['Local favorite', 'badge--pine'], ['Best seller', 'badge--sun'], ['Best seller'], ['Best seller', 'badge--sun'], null];
   const bestCards = (D.best || []).map((p, i) => card(p, bestBadges[i], { stock: true }));
-  bestCards.splice(0, 0, `<a href="#" class="promo"><img src="img/store-aisle.jpg" alt="" loading="lazy"><small>Staff picks</small><h3>Hand-picked at 412 Phoenix St.</h3><p>The gear our team grabs first for lake days, trails and camp.</p><span class="btn btn--sun">Shop all best sellers <svg><use href="#i-arrow"/></svg></span></a>`);
+  bestCards.splice(0, 0, `<a href="collections/?c=best" class="promo"><img src="img/store-aisle.jpg" alt="" loading="lazy"><small>Staff picks</small><h3>Hand-picked at 412 Phoenix St.</h3><p>The gear our team grabs first for lake days, trails and camp.</p><span class="btn btn--sun">Shop all best sellers <svg><use href="#i-arrow"/></svg></span></a>`);
   $('#bestGrid').innerHTML = bestCards.join('');
   const bc = { all: (D.best || []).length, apparel: (D.best || []).filter(p => !isGear(p)).length, gear: (D.best || []).filter(isGear).length };
   $$('[data-n]').forEach(el => el.textContent = bc[el.dataset.n]);
@@ -136,7 +138,7 @@
   /* ---------- brands: logo wall ---------- */
   const brands = (window.CO_BRANDS || []).slice(0, 20);
   const fine = matchMedia('(hover:hover)').matches;
-  $('#bWall').innerHTML = brands.map((b, i) => `<a href="#" class="btile ${/kuhl/.test(b.logo) ? 'is-dark' : ''}" data-b="${i}" aria-label="Shop ${esc(b.n)}"><img src="${b.logo}" alt="${esc(b.n)} logo" loading="lazy"><small>${b.c} products</small></a>`).join('');
+  $('#bWall').innerHTML = brands.map((b, i) => `<a href="collections/?b=${encodeURIComponent(b.n)}" class="btile ${/kuhl/.test(b.logo) ? 'is-dark' : ''}" data-b="${i}" aria-label="Shop ${esc(b.n)}"><img src="${b.logo}" alt="${esc(b.n)} logo" loading="lazy"><small>${b.c} products</small></a>`).join('');
   const tq = $('.trust__track'); tq.innerHTML += tq.innerHTML;
 
   /* ---------- reviews wall ---------- */
@@ -242,7 +244,7 @@
     const p = ALL[id]; if (!p) return;
     closeAll();
     qvSel = { id, color: p.co[0] || '', size: p.s[0] || '' };
-    $('#qvImg').src = p.i; $('#qvImg').alt = p.t;
+    $('#qvImg').src = p.i; $('#qvImg').alt = p.t; $('#qvMore').href = PURL(id);
     $('#qvBrand').textContent = p.b; $('#qvTitle').textContent = p.t; $('#qvPrice').textContent = money(p.p);
     $('#qvColors').innerHTML = opts('Color', p.co, 'color');
     $('#qvSizes').innerHTML = opts('Size', p.s, 'size');
@@ -264,6 +266,7 @@
       : (q ? `<p style="color:var(--muted)">No matches in this preview. The live store would search all 400+ products.</p>` : '');
   }
   $('#searchInput').addEventListener('input', e => doSearch(e.target.value));
+  $('#searchInput').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) location.href = 'search/?q=' + encodeURIComponent(e.target.value.trim()); });
   $$('.search__pop button').forEach(b => b.addEventListener('click', () => { const t = b.textContent.split(' ')[0]; $('#searchInput').value = t; doSearch(t); }));
 
   /* ---------- newsletter ---------- */
