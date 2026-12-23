@@ -41,7 +41,7 @@
     ['Basic Life Support', 'Health & safety', 'At venue', 'Liverpool', 37, 2, 10, 2, 'cpr-practice'],
     ['Safer Sleep and Welfare', 'Early years', 'Virtual', 'Online', 38, 1, 13, 1, '8613320'],
     ['Mental Health First Response', 'Education', 'At venue', 'Cardiff', 40, 6, 5, 4, '8199562'],
-    ['Managing Difficult Conversations', 'Children’s homes', 'At venue', 'Leeds', 41, 4, 7, 3, '3184338'],
+    ['Managing Difficult Conversations', 'Children’s homes', 'At venue', 'Leeds', 41, 4, 7, 3, '7490850'],
     ['Risk Assessment Essentials', 'Health & safety', 'Virtual', 'Online', 42, 2, 17, 2, '7868982'],
     ['End of Life Care', 'Adult care', 'At venue', 'Glasgow', 43, 4, 6, 3, '37894674'],
     ['Outdoor Learning for Under Fives', 'Early years', 'At venue', 'York', 44, 4, 9, 3, '8613316'],
