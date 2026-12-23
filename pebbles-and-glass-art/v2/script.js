@@ -181,11 +181,17 @@ if (!calm) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.i
   lay(); new ResizeObserver(lay).observe(box); addEventListener('scroll', draw, { passive: true });
 })();
 
+/* ---------- instagram flower, footer beads, footer shop links ---------- */
+if (!calm) { const bl = $('#bloom'), turn = () => { const b = bl.getBoundingClientRect(); if (b.bottom > -80 && b.top < innerHeight + 80) bl.style.setProperty('--r', ((b.top + b.height / 2 - innerHeight / 2) / innerHeight * -50).toFixed(1) + 'deg'); }; addEventListener('scroll', turn, { passive: true }); turn(); }
+$('#drip').innerHTML = Array.from({ length: Math.min(70, Math.round(innerWidth / 27)) }, (_, k) => `<div style="animation-delay:${-(k * .37 % 5)}s">${Array.from({ length: 2 + Math.round(1.6 + 1.6 * Math.sin(k * .62) + (k * 7 % 3) * .5) }, (_, j) => `<i style="--s:${[20, 9, 16, 8][(j + k) % 4]}px;--c:${['#0a8f6c', '#ff3d92', '#1fae7c', '#ffc02e', '#7a45ec', '#2d6cff', '#ff8f5c'][(j * 3 + k * 2) % 7]}"></i>`).join('')}</div>`).join('');
+$$('[data-cat]').forEach(a => a.addEventListener('click', () => $$('#chips button').find(b => b.textContent.trim() === a.dataset.cat)?.click()));
+
 /* ---------- design notes for the client call: add ?notes=1 ---------- */
 const WHY = {
   hero: ['Why it opens like this', 'Glass sells when light goes through it, and a flat photo cannot show that. The bead curtain makes people stop and touch, and the price and Shop button are there from the first second.'],
   planter: ['Why the planter is next', 'The same beads become your best known piece. People can spin it, change the flowers, see the real photo and buy it in one tap. Today the only way to order is a message on Instagram.'],
   end: ['Why it ends like this', 'Most pages end in small print. This one closes the curtain and gives a last clear step to people who read everything and are ready to buy.'],
+  insta: ['Why Instagram sits here', 'Her audience lives there, and most first-time visitors will not buy today. Following keeps them close for the next piece. It comes after the shop and custom orders so it never pulls ready buyers away.'],
   shop: ['Why the shop comes this early', 'People coming from Instagram already like the work. They want to know what is available and how much it costs. Price and Add to cart are always visible, and "One made" gives an honest reason not to wait.'],
   bouquet: ['Why the bouquet builder is here', 'This is your Pick, Mix, Create table from the markets, brought online. It opens with six stems so nobody faces an empty pot, and the price updates with every tap. Things people make themselves are harder to leave behind.'],
   close: ['Why this follows the products', 'By now the question is "will it reach me in one piece, and how do I hang it?". These three answers sit right where that doubt starts.'],
