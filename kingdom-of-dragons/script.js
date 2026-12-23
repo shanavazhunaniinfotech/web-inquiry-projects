@@ -33,6 +33,8 @@ $('#tabs').innerHTML=K.map(h=>`<button data-h="${h}"><img src="${sm(h)}" alt="" 
 function house(h){const o=H[h];$$('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===h));
  $('#panel').innerHTML=`<img src="${pt0(h)}" width="1000" height="1000" alt="${o.d}, the ${o.n.toLowerCase()} dragon"><div class="txt"><div class="crest" style="color:${o.c};--cut:#f5f4f6">${em(h)}</div><h3>House of ${o.n}</h3><p class="q">“${o.q}”</p><dl class="facts"><div><dt>Dragon</dt><dd>${o.d}</dd></div><div><dt>Nature</dt><dd>${o.t}</dd></div><div><dt>Stories</dt><dd>${o.g}</dd></div></dl><a class="btn" href="#test">Is this my house?</a></div>`}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)house(b.dataset.h)};house('fire');
+$('#fSeven').innerHTML=K.map(h=>`<a href="#houses" data-house="${h}"><img src="${pt0(h)}" alt="${H[h].d}" loading="lazy" width="1000" height="1000"><span>${H[h].n}</span></a>`).join('');
+$('footer').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.dataset.house)house(a.dataset.house);if(a.dataset.filter){filt=a.dataset.filter;shop()}});
 
 /* ---------- products: edit titles, prices and covers here ---------- */
 const PR=[
