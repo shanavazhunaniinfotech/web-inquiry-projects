@@ -21,6 +21,11 @@ const go=i=>{cur=i;pics.forEach((p,j)=>{p.classList.toggle('on',i===j);if(i===j)
 hb.forEach((b,i)=>{b.onclick=()=>go(i);b.querySelector('i').addEventListener('animationend',()=>go((cur+1)%3))});
 const hero=$('.hero');hero.onpointerenter=e=>{if(e.pointerType==='mouse'&&e.target.closest('.hnav'))hero.classList.add('paused')};$('#hnav').onpointerenter=()=>hero.classList.add('paused');$('#hnav').onpointerleave=()=>hero.classList.remove('paused');
 
+/* a morning in the kitchen: hover, tap or focus a time to change the photo */
+const am=$$('#morning li'),shots=$$('#stage img');
+const hour=i=>am.forEach((l,j)=>{l.classList.toggle('on',i===j);l.firstElementChild.setAttribute('aria-expanded',i===j);shots[j].classList.toggle('on',i===j)});
+am.forEach((l,i)=>{const b=l.firstElementChild;b.onclick=()=>hour(i);b.onfocus=()=>hour(i);l.onpointerenter=e=>{if(e.pointerType==='mouse')hour(i)}});
+
 /* services */
 $('#svcs').innerHTML=services.map(s=>`<a class="svc" href="#contact" data-occ="${s[4]}"><img src="${I(s[0])}" alt="" loading="lazy"><div><h3>${s[1]}</h3><div class="d"><div><p>${s[2]}</p><strong>${s[3]}</strong></div></div></div></a>`).join('');
 document.addEventListener('click',e=>{const a=e.target.closest('[data-occ]');if(a)$('#o').value=a.dataset.occ;const c=e.target.closest('[data-close]');if(c)c.closest('dialog').close()});
@@ -63,5 +68,5 @@ $('#news').onsubmit=e=>{e.preventDefault();e.target.reset();toast('Design previe
 
 /* reveals */
 if(!still){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('pre');io.unobserve(e.target)}}),{threshold:.08});
- $$('.rv,.intro .im,.aimg').forEach(x=>{if(x.getBoundingClientRect().top>innerHeight){const s=x.classList.contains('im')?x:x;s.classList.add('pre');io.observe(s)}})}
+ $$('.rv,.stage,.tiers,.aimg').forEach(x=>{if(x.getBoundingClientRect().top>innerHeight){x.classList.add('pre');io.observe(x)}})}
 }
