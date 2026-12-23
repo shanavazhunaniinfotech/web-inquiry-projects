@@ -132,6 +132,11 @@ render();
 const T=['Santa Rosa Beach','Seaside','Miramar Beach','Destin','Fort Walton Beach','Niceville','Crestview','DeFuniak Springs'],sel=$('#town');
 T.forEach(t=>{sel.add(new Option(t));const l=document.createElement('li'),a=document.createElement('a');a.href='#quote';a.textContent=t;a.onclick=()=>{sel.value=t;$$('#towns a').forEach(x=>x.classList.toggle('lit',x==a))};l.append(a);$('#towns').append(l)});
 sel.add(new Option('Somewhere else nearby','other'));
+$$('[data-town]').forEach(a=>a.onclick=()=>{sel.value=a.dataset.town;$$('#towns a').forEach(x=>x.classList.toggle('lit',x.textContent==sel.value))});
+
+/* Footer name lights up letter by letter */
+const mark=$('#mark');mark.innerHTML=[...'Bright Nights'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
+new IntersectionObserver(e=>mark.classList.toggle('on',e[0].isIntersecting),{threshold:.35}).observe(mark);
 $('#form').onsubmit=e=>{e.preventDefault();const bad=$$('[required]',e.target).filter(f=>{const b=!f.value.trim()||!f.checkValidity();f.setAttribute('aria-invalid',b);return b});
   if(bad.length){$('#err').textContent='Please check the highlighted boxes so we can reach you.';bad[0].focus();return}
   e.target.hidden=true;const d=$('#done');d.hidden=false;d.focus()};

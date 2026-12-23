@@ -81,6 +81,10 @@ $$('[data-towns]').forEach(s=>{T.forEach(t=>s.add(new Option(t)));s.add(new Opti
 const town=$('#town'),st=$('#st'),lit=()=>$$('#street a').forEach(a=>a.classList.toggle('lit',a.dataset.t==town.value));
 $('#street').innerHTML=T.map((t,i)=>{const h=Hh[i],y=66;return `<a href="#quote" data-t="${t}">${t}<svg viewBox="0 0 160 ${h}" aria-hidden="true"><path d="M14 ${y} 80 14l66 ${y-14}V${h}H14z" fill="${C[i]}"/><path d="M4 74 80 13l76 61" fill="none" stroke="#0a2f2e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path class="w" d="M66 ${h-46}h28v46H66zM32 ${y+18}h24v26H32zM104 ${y+18}h24v26h-24z"/>${[...pts(6,82,80,23,6),...pts(80,23,154,82,6)].map(p=>`<circle class="bu" cx="${p[0]}" cy="${p[1]}" r="4.2"/>`).join('')}</svg></a>`}).join('');
 $('#street').onclick=e=>{const a=e.target.closest('a');if(a){town.value=a.dataset.t;lit()}};town.onchange=lit;
+$$('[data-town]').forEach(a=>a.onclick=()=>{town.value=a.dataset.town;lit()});
+/* Footer skyline: a row of roofs with their lights on */
+{let x=0,d='M0 131',b='';for(const[w,h]of[[210,92],[150,60],[240,104],[170,70],[200,88],[260,112],[150,58],[220,96],[180,72],[200,90]]){const y=124-h,m=x+w/2;d+=`L${x} 124L${m} ${y}L${x+w} 124`;const n=Math.round(w/26);b+=bulbs([...pts(x+5,118,m,y+2,n),...pts(m,y+2,x+w-5,118,n)],3.6);x+=w}
+$('#sky').innerHTML=`<path d="${d}V131z" fill="#0a2f2e"/>`+b}
 $('#start').onsubmit=e=>{e.preventDefault();if(st.value)town.value=st.value;lit();$('#quote').scrollIntoView();$('#form input').focus({preventScroll:true})};
 $('#form').onsubmit=e=>{e.preventDefault();const bad=$$('[required]',e.target).filter(f=>{const b=!f.value.trim()||!f.checkValidity();f.setAttribute('aria-invalid',b);return b});
  if(bad.length){$('#err').textContent='Please check the highlighted boxes so we can reach you.';bad[0].focus();return}
