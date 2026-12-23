@@ -27,13 +27,13 @@ const PJ=[
  ['gables-wreath','Double gables with a wreath','home color',''],['lit-trees','Three trees by the drive','tree',''],['lawn-home','Full roofline on a brick home','home','']];
 const WHY=[
  ['hero','A dimmer instead of a photo','You loved the day and night slider on Glow. Here the visitor turns the lights up and the whole page goes from afternoon to dusk. It is hard to forget, and the quote button sits right beside it.'],
- ['starter','A quote that reads like a sentence','Filling in "I\'d like permanent lights for my place in Destin" feels like talking, not like a form. The answers carry into the quote.'],
- ['services','All services in one row','The clean, simple flow you liked on Dirty Mint. Permanent lighting is open first, and the others are one tap away.'],
+ ['starter','A quote that starts with one tap','Visitors see all four choices at once and tap a picture, with no menus to open. Their choice and town carry into the quote, so they never fill in the same thing twice.'],
+ ['services','Three clear choices','The clean, simple flow you liked on Dirty Mint. All three services show at once, so nothing is hidden. The lights come on one by one, and visitors can flip each switch themselves. Businesses get their own strip below.'],
  ['year','One install, every occasion','This answers "is it worth it?" The same house and the whole panel change color through the year. This is the movement you liked on Ember.'],
  ['work','Your real projects as proof','Your own photos, shown large. Saving a look tells you what the customer wants before you call them.'],
- ['how','Three simple steps','It takes away the worry about ladders, mess and surprise costs. The lift photo shows you handle the hard part.'],
- ['about','You, in big words','Your story as a deputy and local owner is something bigger companies cannot copy, so it gets the most space. Reviews sit right under it.'],
- ['areas','Towns you serve','Easy to scan, and each town starts a quote. On the full site each one links to its own page, which helps local Google searches.'],
+ ['how','Three steps you can picture','The cards stack as you scroll, which is the kind of movement you liked on Ember. Each one shows what happens: a quick chat, a design with a price, then your own team on the lift.'],
+ ['about','You first, then your customers','Your work, your story as a deputy and local owner, and your number, all in one look. Bigger companies cannot copy that. Then one large review at a time, so people read it.'],
+ ['areas','A map of where you work','People look for their own town first. A map of the coast feels local in a way a list does not, and each light starts a quote. On the full site each town links to its own page, which helps local Google searches.'],
  ['faq','Questions before the form','Cost, daytime look and salt air are common worries. Answering them here means fewer people leave before asking for a quote.'],
  ['quote','End with the lights on','The last thing they see is a glowing home and a short form. Contact details come at the end, and your phone number stays close by.']];
 const IMG=n=>`../images/${n}.webp`;
@@ -47,9 +47,10 @@ let intro=0;const stopIntro=()=>cancelAnimationFrame(intro);
 drag.addEventListener('input',()=>{stopIntro();setX(+drag.value)});drag.addEventListener('pointerdown',stopIntro);
 if(calm){drag.value=100;setX(100)}else{setX(0);let t0;const run=t=>{t0??=t+1100;const p=Math.min(1,Math.max(0,(t-t0)/3800)),v=p*p*(3-2*p)*100;setX(v);drag.value=v;if(p<1)intro=requestAnimationFrame(run)};intro=requestAnimationFrame(run)}
 
-/* ---------- Services: one open at a time ---------- */
-const pans=$$('.pan');const openPan=p=>pans.forEach(x=>{const on=x===p;x.classList.toggle('on',on);$('h3 button',x).setAttribute('aria-expanded',on)});
-pans.forEach(p=>p.addEventListener('click',e=>{if(!e.target.closest('.add'))openPan(p)}));
+/* ---------- Services: each card has its own light switch ---------- */
+const flip=(b,on)=>{b.setAttribute('aria-pressed',on);$('span',b).textContent=on?'On':'Off';b.closest('.svc').classList.toggle('on',on)};
+$$('.sw').forEach((b,i)=>{b.onclick=()=>{b.dataset.used=1;flip(b,b.getAttribute('aria-pressed')!=='true')};
+ if(calm)flip(b,true);else new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();setTimeout(()=>{if(!b.dataset.used)flip(b,true)},500+i*380)}},{threshold:.55}).observe(b.parentNode)});
 
 /* ---------- One install, every occasion ---------- */
 const pics=$('#pics'),moods=$('#moods'),stage=$('#stage'),play=$('#play');let mood=-1,auto=!calm,loaded=false,seen=false,timer=0;
@@ -63,13 +64,17 @@ new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()},{threshold:.35}).o
 moods.addEventListener('click',e=>{const b=e.target.closest('button');if(b){auto=false;loadYear();setMood(+b.dataset.i);run()}});
 play.onclick=()=>{auto=!auto;loadYear();if(auto)setMood((mood+1)%YEAR.length);run()};
 
-/* ---------- Tristan's story lights up as you scroll ---------- */
-const glow=$('#glow');if(!calm)glow.innerHTML=glow.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');const words=$$('span',glow);
+/* ---------- Reviews, one at a time ---------- */
+const RV=['Your Google review goes here. Best pick: someone who talks about how the house looks now.','Your Google review goes here. Best pick: someone who mentions how easy the install was.','Your Google review goes here. Best pick: a business owner, or someone with a rental.'];let ri=0;
+const rev=i=>{ri=(i+RV.length)%RV.length;$('#rq').innerHTML=`<div><span role="img" aria-label="5 stars">★★★★★</span><p>${RV[ri]}</p><b>Customer name</b><em>Town, and what we lit</em></div>`;$('#rd').innerHTML=RV.map((_,n)=>`<i class="${n===ri?'on':''}"></i>`).join('')};
+rev(0);$('#rPrev').onclick=()=>rev(ri-1);$('#rNext').onclick=()=>rev(ri+1);
+
+/* ---------- The design draws itself when it comes into view ---------- */
+const planV=$('.plan');if(calm)planV.classList.add('go');else new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){planV.classList.add('go');o.disconnect()}},{threshold:.5}).observe(planV);
 
 /* ---------- Scroll ---------- */
 const bar=$('#bar'),quoteS=$('#quote');let tick=false;
 const onScroll=()=>{tick=false;const y=scrollY;document.body.classList.toggle('stuck',y>40);
- if(words.length){const r=glow.getBoundingClientRect(),p=(innerHeight*.88-r.top)/(innerHeight*.45+r.height*.5);words.forEach((w,i)=>w.classList.toggle('on',i/words.length<p))}
  const q=quoteS.getBoundingClientRect();bar.classList.toggle('on',y>innerHeight*.9&&!(q.top<innerHeight*.75&&q.bottom>120))};
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(onScroll)}},{passive:true});addEventListener('resize',onScroll);
 
@@ -111,7 +116,7 @@ $('#planGo').onclick=()=>{$('#plan').close();goQuote(plan.items.length?1:0)};
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()}));
 
 /* ---------- Quote form ---------- */
-$$('.towns').forEach(s=>s.innerHTML=`<option value="">${s.id==='stTown'?'my town':'Choose a town'}</option>`+[...COAST,...INLAND,'Somewhere else nearby'].map(t=>`<option>${t}</option>`).join(''));
+$$('.towns').forEach(s=>s.innerHTML=`<option value="">${s.id==='stTown'?'Choose your town':'Choose a town'}</option>`+[...COAST,...INLAND,'Somewhere else nearby'].map(t=>`<option>${t}</option>`).join(''));
 $('#svcOpts').innerHTML=['permanent','landscape','christmas','business'].map(k=>`<label><input type="checkbox" name="svc" value="${k}"><span class="pic"><img src="${IMG(SV[k].i)}" alt="" loading="lazy">${SV[k].n}</span></label>`).join('');
 $('#svcOpts').addEventListener('change',e=>{e.target.checked?put(e.target.value):drop(e.target.value)});
 const form=$('#qform'),steps=$$('[data-step]');let st=0;
@@ -131,9 +136,8 @@ form.addEventListener('submit',e=>{e.preventDefault();if(!check())return;if(st<2
  steps.forEach(s=>s.hidden=true);$('.ctl').style.display='none';$('#stepno').textContent='All done';
  const l=plan.items.map(k=>SV[k].n.toLowerCase()),names=l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0]||'outdoor lighting';
  $('#sum').textContent=`${$('#qName').value.trim().split(' ')[0]}, we have you down for ${names} in ${$('#qTown').value==='Somewhere else nearby'?'your area':$('#qTown').value}. We'll be in touch to talk it through.`;$('#done').hidden=false;$('#done').focus({preventScroll:true});toCard()});
-$('#starter').addEventListener('submit',e=>{e.preventDefault();put($('#stService').value);const t=$('#stTown').value;$('#qTown').value=t;goQuote(t?2:1)});
-const strand=(id,l)=>{$(id).innerHTML=l.map(t=>`<button type="button" aria-label="Start a quote for ${t}"><span>${t}</span><em>Get a quote</em></button>`).join('');$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#qTown').value=$('span',b).textContent;goQuote(plan.items.length?1:0);toast($('span',b).textContent+' added to your quote')}})};
-strand('#coast',COAST);strand('#inland',INLAND);
+$('#starter').addEventListener('submit',e=>{e.preventDefault();put($('#starter input:checked').value);const t=$('#stTown').value;$('#qTown').value=t;goQuote(t?2:1)});
+$('#areas').addEventListener('click',e=>{const b=e.target.closest('[data-town]');if(b){$('#qTown').value=b.dataset.town;goQuote(plan.items.length?1:0);toast(b.dataset.town+' added to your quote')}});
 
 /* ---------- Layout notes ---------- */
 $('#whyList').innerHTML=WHY.map(w=>`<li><button type="button" data-go="${w[0]}"><b>${w[1]}</b><span>${w[2]}</span></button></li>`).join('');
@@ -143,5 +147,5 @@ $('#whyList').addEventListener('click',e=>{const b=e.target.closest('button');if
 drawGrid();drawPlan();step(0,false);onScroll();
 /* gentle reveals: only for things still below the screen */
 if(!calm){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
- $$('.head,.fold,.stage,.how figure,.steps li,.trust,.rev,.towns-l button,.qs details,.side,.card').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('rv');io.observe(el)}})}
+ $$('.sbox,.head,.svc,.biz,.stage,.meet figure,.info,.sh,.rq,.sea,.qs details,.side,.card').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('rv');io.observe(el)}})}
 })();
