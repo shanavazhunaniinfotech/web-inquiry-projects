@@ -32,8 +32,8 @@ const WHY=[
  ['year','One install, every occasion','This answers "is it worth it?" The same house and the whole panel change color through the year. This is the movement you liked on Ember.'],
  ['work','Your real projects as proof','Your own photos, shown large. Saving a look tells you what the customer wants before you call them.'],
  ['how','Three steps on one string of lights','People want to know how much work this is for them. The bulbs light up one by one as the steps move on, and the picture shows what happens: a quick chat, a design with a price, then your own team on the lift.'],
- ['about','You first, then your customers','Your work, your story as a deputy and local owner, and your number, all in one look. Bigger companies cannot copy that. Then one large review at a time, so people read it.'],
- ['areas','A map of where you work','People look for their own town first. A map of the coast feels local in a way a list does not, and each light starts a quote. On the full site each town links to its own page, which helps local Google searches.'],
+ ['about','You first, then your customers','Your work, your story as a deputy and local owner, and your number, all in one look. Bigger companies cannot copy that. Then three short reviews over a real home you lit, so the praise and the proof sit together.'],
+ ['areas','Their town, on their coast','People look for their own town first. Point at one and its name appears over the beach, tap it and the quote starts with the town filled in. On the full site each town links to its own page, which helps local Google searches.'],
  ['faq','Questions before the form','Cost, daytime look and salt air are common worries. Answering them here means fewer people leave before asking for a quote.'],
  ['quote','End with the lights on','The last thing they see is a glowing home and a short form. Contact details come at the end, and your phone number stays close by.']];
 const IMG=n=>`../images/${n}.webp`;
@@ -63,11 +63,6 @@ new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){loadYear();o.disconnect
 new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()},{threshold:.35}).observe(stage);
 moods.addEventListener('click',e=>{const b=e.target.closest('button');if(b){auto=false;loadYear();setMood(+b.dataset.i);run()}});
 play.onclick=()=>{auto=!auto;loadYear();if(auto)setMood((mood+1)%YEAR.length);run()};
-
-/* ---------- Reviews, one at a time ---------- */
-const RV=['Your Google review goes here. Best pick: someone who talks about how the house looks now.','Your Google review goes here. Best pick: someone who mentions how easy the install was.','Your Google review goes here. Best pick: a business owner, or someone with a rental.'];let ri=0;
-const rev=i=>{ri=(i+RV.length)%RV.length;$('#rq').innerHTML=`<div><span role="img" aria-label="5 stars">★★★★★</span><p>${RV[ri]}</p><b>Customer name</b><em>Town, and what we lit</em></div>`;$('#rd').innerHTML=RV.map((_,n)=>`<i class="${n===ri?'on':''}"></i>`).join('')};
-rev(0);$('#rPrev').onclick=()=>rev(ri-1);$('#rNext').onclick=()=>rev(ri+1);
 
 /* ---------- Three steps: plays through once, then the visitor is in charge ---------- */
 const hw=$$('.hw');let hT;const how=i=>hw.forEach((l,n)=>{l.classList.toggle('on',n===i);l.classList.toggle('lit',n<=i);$('button',l).setAttribute('aria-pressed',n===i)});
@@ -140,6 +135,7 @@ form.addEventListener('submit',e=>{e.preventDefault();if(!check())return;if(st<2
  const l=plan.items.map(k=>SV[k].n.toLowerCase()),names=l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0]||'outdoor lighting';
  $('#sum').textContent=`${$('#qName').value.trim().split(' ')[0]}, we have you down for ${names} in ${$('#qTown').value==='Somewhere else nearby'?'your area':$('#qTown').value}. We'll be in touch to talk it through.`;$('#done').hidden=false;$('#done').focus({preventScroll:true});toCard()});
 $('#starter').addEventListener('submit',e=>{e.preventDefault();put($('#starter input:checked').value);const t=$('#stTown').value;$('#qTown').value=t;goQuote(t?2:1)});
+['pointerover','focusin'].forEach(t=>$('#areas').addEventListener(t,e=>{const b=e.target.closest('[data-town]'),n=$('#tName');if(b&&n.textContent!==b.dataset.town){n.textContent=b.dataset.town;if(!calm)n.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.2,.8,.2,1)'})}}));
 $('#areas').addEventListener('click',e=>{const b=e.target.closest('[data-town]');if(b){$('#qTown').value=b.dataset.town;goQuote(plan.items.length?1:0);toast(b.dataset.town+' added to your quote')}});
 
 /* ---------- Layout notes ---------- */
@@ -150,5 +146,5 @@ $('#whyList').addEventListener('click',e=>{const b=e.target.closest('button');if
 drawGrid();drawPlan();step(0,false);onScroll();
 /* gentle reveals: only for things still below the screen */
 if(!calm){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
- $$('.sbox,.head,.svc,.biz,.stage,.meet figure,.info,.sh,.rq,.sea,.qs details,.side,.card').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('rv');io.observe(el)}})}
+ $$('.sbox,.head,.svc,.biz,.stage,.meet figure,.info,.says h2,.rvs li,.tx2,.shore,.qs details,.side,.card').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('rv');io.observe(el)}})}
 })();
