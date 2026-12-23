@@ -55,8 +55,8 @@ function particles(g,w,h,t){const P=D.HOUSES[cur];if(!bits.length)bits=Array.fro
 add($('#heroCv'),t=>{const c=$('#heroCv'),[w,h]=size(c),g=D.fit(c,w,h);pt.x+=(ptr.x-pt.x)*.06;pt.y+=(ptr.y-pt.y)*.06;
  const m=w<=860,S=(a,b,k)=>Math.sin(t*a+b)*k;particles(g,w,h,t);
  const X=v=>m?w*(.02+v*.96):w*.4+v*w*.6,Y=v=>m?h*v*.92-10:h*v,u=m?Math.min(w,470):Math.min(w*.6,h*1.25);
- const hx=X(m?.47:w>1600?.45:.4)+pt.x*50,hy=Y(m?.25:.37)+pt.y*46;
- const c1=m?[[1.12,.98],[.8,.9],[.3,.86],[.06,.62],[.4,.52],[.8,.6],[1,.36],[.8,.1]]:[[.62,1.08],[.3,.98],[.02,.8],[.2,.62],[.55,.72],[.86,.7],[.97,.42],[.78,.14],[.54,.16]];
+ const hx=X(m?.47:w>1600?.45:.4)+pt.x*50,hy=Y(m?.28:.37)+pt.y*46;
+ const c1=m?[[1.12,.98],[.8,.9],[.3,.86],[.06,.62],[.4,.52],[.8,.6],[1,.4],[.8,.21]]:[[.62,1.08],[.3,.98],[.02,.8],[.2,.62],[.55,.72],[.86,.7],[.97,.42],[.78,.14],[.54,.16]];
  const ctrl=c1.map(([a,b],i)=>[X(a)+S(.8,i*1.1,u*.014),Y(b)+S(1,i*.9,u*.018)]);
  ctrl.push([hx+u*(m?.2:.13),hy-u*.045+S(1.1,2,4)],[hx,hy+S(1.1,1,6)]);
  D.draw(g,ctrl,cur,u*(m?.062:.062),{t,side:-1,head:1.62,legs:[.36,.7],look:Math.max(-1,Math.min(1,-pt.x*2)),nod:-pt.y*.25})});
