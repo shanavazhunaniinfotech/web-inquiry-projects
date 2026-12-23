@@ -49,7 +49,7 @@ const petalMat = (c = '#fff') => new T.MeshPhysicalMaterial({ color: c, vertexCo
 function lights(s) {
   s.add(new T.HemisphereLight('#ffffff', '#6d5b98', 1.15));
   const k = new T.DirectionalLight('#fff4e0', 3); k.position.set(-3, 5, 6); s.add(k);
-  const b = new T.DirectionalLight('#b9e6ff', 1.6); b.position.set(4, 1, -4); s.add(b);
+  const b = new T.DirectionalLight('#b9e6ff', 1.6); b.position.set(4, 1, -4); s.add(b); return k;
 }
 function softDot() {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -103,9 +103,10 @@ function dots() {
 }
 
 /* ================================================= stage */
-export function stage({ sky: skyCanvas, beads: canvas }) {
+/* solo: only the planter, sized to its own canvas, with a sun you can move through the day */
+export function stage({ sky: skyCanvas, beads: canvas, solo = false }) {
   const R = rng(11), renderer = makeRenderer(canvas), scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 60), CZ = 5 / Math.tan(15 * Math.PI / 180);
-  cam.position.z = CZ; scene.environment = makeEnv(renderer); lights(scene);
+  cam.position.z = CZ; scene.environment = makeEnv(renderer); const key = lights(scene);
   const S = sky(skyCanvas), M = new T.Object3D(), col = new T.Color(), q = new T.Quaternion(), q2 = new T.Quaternion(), up = new T.Vector3(0, 1, 0), zed = new T.Vector3(0, 0, 1), out = new T.Vector3();
   const PER = 36, STR = 50, N = PER * STR;
   let W = 17, vw = 1440, vh = 900, small = false, P = [];      /* P: where the hero object of each scene sits, in world units */
@@ -118,8 +119,9 @@ export function stage({ sky: skyCanvas, beads: canvas }) {
 
   /* ---------- the planter: rope physics as in the real thing ---------- */
   const pl = new T.Group(), spin = new T.Group(); pl.add(spin); scene.add(pl);
+  const clay = new T.MeshStandardMaterial({ color: '#c8683f', roughness: .8, envMapIntensity: .6 }), clayGoal = clay.color.clone();
   const prof = [[0, -.78], [.36, -.78], [.385, -.75], [.5, -.17], [.51, -.15], [.585, -.15], [.6, -.12], [.6, .06], [.58, .08], [.52, .08], [.5, 0], [0, -.04]].map(p => new T.Vector2(p[0], p[1]));
-  spin.add(new T.Mesh(new T.LatheGeometry(prof, 56), new T.MeshStandardMaterial({ color: '#c8683f', roughness: .8, envMapIntensity: .6 })));
+  spin.add(new T.Mesh(new T.LatheGeometry(prof, 56), clay));
   const moss = new T.InstancedMesh(new T.TorusGeometry(.075, .0075, 4, 10, 4), new T.MeshStandardMaterial({ roughness: .9, envMapIntensity: .6 }), 420);
   for (let i = 0; i < 420; i++) { const a = R() * 6.283, r = Math.sqrt(R()) * .56; M.position.set(Math.cos(a) * r, .1 + (.3 - r * .42) * R(), Math.sin(a) * r); M.rotation.set(R() * 6, R() * 6, R() * 6); M.scale.setScalar(.6 + R() * .8); M.updateMatrix(); moss.setMatrixAt(i, M.matrix); moss.setColorAt(i, col.set(['#a9bd2f', '#7f9a22', '#c9d24a', '#5d7a1e'][R() * 4 | 0])); } spin.add(moss);
   const L = 52, chain = new T.InstancedMesh(new T.TorusGeometry(.043, .0115, 8, 18), new T.MeshStandardMaterial({ color: '#dfe3ea', metalness: 1, roughness: .2 }), L * 3);
@@ -183,19 +185,22 @@ export function stage({ sky: skyCanvas, beads: canvas }) {
 
   /* ---------- layout ---------- */
   function size() {
-    vw = innerWidth; vh = canvas.clientHeight || innerHeight; renderer.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); S.size(vw, vh); W = 10 * vw / vh; small = vw < 821;
+    vw = solo ? canvas.clientWidth : innerWidth; vh = canvas.clientHeight || innerHeight; renderer.setSize(vw, vh, false); cam.aspect = vw / vh; cam.updateProjectionMatrix(); solo ? S.size(skyCanvas.clientWidth, skyCanvas.clientHeight) : S.size(vw, vh); W = 10 * vw / vh; small = !solo && vw < 821;
     const per = Math.ceil(W * 1.06 / .37), lay = Math.max(1, Math.floor(STR / per)), cnt = lay > 1 ? per : STR;
     strands.forEach((s, i) => { const l = Math.min(lay - 1, Math.floor(i / cnt)), k = i - l * cnt; s.hide = lay > 1 && i >= lay * cnt; s.x = ((k + .5 + (l % 2) * .5) / cnt - .5) * W * 1.05; s.z = -l * .75 + (s.jit - .5) * .35; });
     P = small ? [{ x: 0, y: 0 }, { x: 0, y: 2.55, s: 1.28 }, { x: 0, y: 1.2, s: 1.12 }, { x: 0, y: 2.35, s: Math.min(2.05, W * .43) }, { x: 0, y: 0 }]
       : [{ x: 0, y: 0 }, { x: W * .035, y: 1.3, s: 2.05 }, { x: W * .012, y: -.95, s: 2.05 }, { x: -W * .22, y: -.25, s: Math.min(3.75, W * .235) }, { x: 0, y: 0 }];
     S.pos = [{ x: 0, y: small ? .06 : .0, r: small ? .27 : .4 }, { x: P[1].x / 10, y: (P[1].y - (small ? .9 : 1.5)) / 10, r: small ? .2 : .36 }, { x: P[2].x / 10, y: (P[2].y + (small ? .9 : 1.5)) / 10, r: small ? .2 : .34 }, { x: P[3].x / 10, y: P[3].y / 10, r: P[3].s / 10 * 1.012 }, { x: 0, y: -.02, r: small ? .27 : .42 }];
   }
-  size(); addEventListener('resize', () => { size(); if (still) frame(1); });
+  const DAY = [['#ffd3dc', 1.1], ['#fff4e0', 1.16], ['#ffb27d', .98]].map(d => [new T.Color(d[0]), d[1]]);
+  let day = .2, dayGoal = .2; const sunPos = {};
+  const place1 = () => { if (solo) P[1] = { x: 0, y: 1.05, s: Math.min(1.95, W * .285) }; };
+  size(); place1(); if (solo) new ResizeObserver(() => { size(); place1(); if (still) frame(1); }).observe(canvas); else addEventListener('resize', () => { size(); if (still) frame(1); });
 
   /* ---------- motion ---------- */
-  let p = 0, goalP = 0, intro = still ? 1 : 0, th = -.35, vth = 0, sway = 0, vs = 0, time = 0, drag = false, lx = 0, mth = 0, live = true, pal = 'Gold', palC = PALS.Gold.map(c => new T.Color(c)), palG = palC.map(c => c.clone());
+  let p = solo ? 1 : 0, goalP = p, intro = still || solo ? 1 : 0, th = -.35, vth = 0, sway = 0, vs = 0, time = 0, drag = false, lx = 0, mth = 0, live = true, pal = 'Gold', palC = PALS.Gold.map(c => new T.Color(c)), palG = palC.map(c => c.clone());
   const ptr = { x: 99, y: 99, vx: 0, on: false, t: 0 };
-  addEventListener('pointermove', e => { const x = (e.clientX / vw - .5) * W, y = (.5 - e.clientY / vh) * 10, t = performance.now(), d = Math.max(8, t - ptr.t) / 1000; if (ptr.on) ptr.vx = T.MathUtils.clamp((x - ptr.x) / d, -30, 30); ptr.x = x; ptr.y = y; ptr.t = t; ptr.on = true; if (drag) { const dx = e.clientX - lx; vth = T.MathUtils.clamp(dx * -.3, -5, 5); bth += dx * .009; mth += dx * .004; lx = e.clientX; } }, { passive: true });
+  addEventListener('pointermove', e => { const bx = solo ? canvas.getBoundingClientRect() : { left: 0, top: 0 }, x = ((e.clientX - bx.left) / vw - .5) * W, y = (.5 - (e.clientY - bx.top) / vh) * 10, t = performance.now(), d = Math.max(8, t - ptr.t) / 1000; if (ptr.on) ptr.vx = T.MathUtils.clamp((x - ptr.x) / d, -30, 30); ptr.x = x; ptr.y = y; ptr.t = t; ptr.on = true; if (drag) { const dx = e.clientX - lx; vth = T.MathUtils.clamp(dx * -.3, -5, 5); bth += dx * .009; mth += dx * .004; lx = e.clientX; } }, { passive: true });
   addEventListener('pointerup', () => { drag = false; }); addEventListener('pointercancel', () => { drag = false; ptr.on = false; ptr.x = 99; });
   document.addEventListener('pointerleave', () => { ptr.x = 99; ptr.on = false; });
   const potR = y => y > .1 ? 0 : y > -.16 ? .6 : y > -.78 ? .5 - (-.16 - y) * .2 : 0;
@@ -246,7 +251,7 @@ export function stage({ sky: skyCanvas, beads: canvas }) {
         if (sA < 0) { sA = at(b, 0, A, ca); }
         const order = i0 === 2 && b.dot ? b.dot[0] : b.w, t = ease(f * 1.9 - order * .9), arc = Math.sin(t * Math.PI);
         size = sA + (sB - sA) * t; A.lerp(C, t); const sw = arc * (1.1 + b.w * 1.6), an = b.w * 19 + t * 4; A.x += Math.cos(an) * sw; A.y += Math.sin(an) * sw * .7; A.z += arc * (b.w * 5 - 1); ca.lerp(cb, t);
-      } else if (sA < 0) size = at(b, 0, A, ca);
+      } else if (sA < 0) size = solo ? 0 : at(b, 0, A, ca);
       M.position.copy(A); const fl = 1 - wm; M.rotation.set((b.rx + A.x * .5) * fl, (b.ry + time * .1 + A.y * .4) * fl, 0); M.scale.setScalar(Math.max(.0001, size)); M.scale.z *= 1 - wm * .4; M.updateMatrix(); bm.setMatrixAt(i, M.matrix); bm.setColorAt(i, ca); b.X = A.x; b.Y = A.y; b.Z = A.z; b.S = size;
     }
     /* flowers */
@@ -274,7 +279,14 @@ export function stage({ sky: skyCanvas, beads: canvas }) {
     spark.forEach((g, i) => { g.t += dt * g.v; if (g.t > 1) { g.t = 0; g.i = R() * N | 0; } const b = B[g.i], s = Math.pow(Math.sin(g.t * Math.PI), 6) * Math.min(1, b.S * 7) * (still ? 0 : 1); M.position.set(b.X - b.S * .3, b.Y + b.S * .35, b.Z + b.S + .05); M.rotation.set(0, 0, g.t * .6); M.scale.setScalar(Math.max(.0001, s * (.7 + g.v))); M.updateMatrix(); gl.setMatrixAt(i, M.matrix); });
     [bm, fm, cm, gl].forEach(m => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
     cam.position.x += ((still || !ptr.on ? 0 : ptr.x / W * .7) - cam.position.x) * Math.min(1, dt * 2); cam.position.y += ((still || !ptr.on ? 0 : ptr.y * .03) - cam.position.y) * Math.min(1, dt * 2); cam.lookAt(0, 0, 0);
-    S.draw(p, time, S.pos); renderer.render(scene, cam); painted++;
+    clay.color.lerp(clayGoal, Math.min(1, dt * 5));
+    if (solo) {   /* sunrise, noon and dusk are the first three skies */
+      day += (dayGoal - day) * (still ? 1 : Math.min(1, dt * 6)); const a = skyCanvas.clientWidth / skyCanvas.clientHeight, sp = day * 2, i = Math.min(1, Math.floor(sp)), f1 = sp - i;
+      sunPos.x = (day - .5) * a * .74; sunPos.y = -.2 + Math.sin(day * Math.PI) * .4; sunPos.r = .17 - Math.sin(day * Math.PI) * .03;
+      key.color.copy(DAY[i][0]).lerp(DAY[i + 1][0], f1); renderer.toneMappingExposure = DAY[i][1] + (DAY[i + 1][1] - DAY[i][1]) * f1; key.position.set((day - .5) * 9, 2 + Math.sin(day * Math.PI) * 4, 6);
+      GLOW.value = .3 + .22 * Math.max(0, 1 - Math.abs(sunPos.x) * 3); S.draw(sp, time, [sunPos, sunPos, sunPos, sunPos, sunPos]);
+    } else S.draw(p, time, S.pos);
+    renderer.render(scene, cam); painted++;
   }
   for (let i = 0; i < 200; i++) { time += 1 / 60; ropeStep(1 / 60); }
   let last = 0, id = 0, slow = 16, seen = 0; const tick = t => { id = 0; if (!live || document.hidden) return; const dt = Math.max(.001, Math.min(.05, (t - last) / 1000)); last = t; frame(dt);
@@ -286,6 +298,7 @@ export function stage({ sky: skyCanvas, beads: canvas }) {
   return {
     progress(v) { goalP = Math.max(0, Math.min(4, v)); refresh(); }, live(v) { if (v !== live) { live = v; kick(); } }, grab(x) { drag = true; lx = x; }, get p() { return p; }, skip(n) { for (let i = 0; i < n; i++) frame(.08); },
     color(k) { goal.set(FLOWERS[k]); vth -= 1.8; refresh(); }, palette(k) { palG = PALS[k].map(c => new T.Color(c)); refresh(); },
+    clay(c) { clayGoal.set(c); refresh(); }, day(v) { dayGoal = v; refresh(); },
     max: seats.length, add(type, color) { const used = stems.map(s => s.seat), seat = seats.find(s => !used.includes(s)); if (!seat) return false; const o = { g: build(type, color), seat, k: still ? 1 : 0, leaf: glass({ color: '#0a8f6c' }) }; place(o); root.add(o.g); stems.push(o); refresh(); return true; },
     remove(i) { const o = stems.splice(i, 1)[0]; if (o) drop(o); refresh(); }, clear() { stems.splice(0).forEach(drop); refresh(); }, pot(c) { pc.set(c); refresh(); },
     shot() {   /* photograph the bouquet on its own for the cart */
