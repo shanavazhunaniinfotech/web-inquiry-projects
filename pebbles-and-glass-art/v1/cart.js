@@ -24,7 +24,7 @@ const IMG = new URL('../img/', import.meta.url).href, FREE = 100, find = id => P
 const thumb = p => p.img ? `<img src="${p.shot || `${IMG}${p.img}.webp`}" alt="" ${p.op ? `style="object-position:${p.op}"` : ''}>` : p.shot ? `<img src="${p.shot}" alt="">` : `<span class="thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${p.svg || ''}</svg></span>`;
 
 /* ---------- cart ---------- */
-let cart = [], gift = false, opener = null; const KEY = 'pga-cart-v2';
+let cart = [], gift = false, opener = null; const KEY = 'pga-cart-v1';
 try { cart = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { cart = []; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) { } };
 const has = id => cart.some(l => l.id === id);
