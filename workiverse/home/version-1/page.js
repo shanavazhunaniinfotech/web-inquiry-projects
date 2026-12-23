@@ -1,4 +1,4 @@
-/* Workiverse version 9. Prototype: nothing typed here is sent or saved. */
+/* Workiverse version 1. Prototype: nothing typed here is sent or saved. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };

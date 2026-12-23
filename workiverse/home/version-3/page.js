@@ -1,4 +1,4 @@
-/* Workiverse version 10, photo and glow. Prototype: nothing typed here is sent or saved. */
+/* Workiverse version 3, photo and glow. Prototype: nothing typed here is sent or saved. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -131,7 +131,7 @@
     if (!a) { ans.innerHTML = '<h3>Let’s get a person to help with that</h3><p>We don’t have an example answer for “' + esc(q) + '” in this prototype.</p><button type="button" class="btn navy big" data-act="chat">Chat with the team</button>'; return; }
     ans.innerHTML = '<p class="k">Example answer</p><h3>' + a[1] + '</h3><ol>' + a[2].map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol><button type="button" class="btn gold big" data-' + a[4] + '="' + a[5] + '">' + a[3] + ' ' + I('arrow-right') + '</button><small>A person reviews anything about care or safeguarding.</small>';
   }
-  $('#askform').addEventListener('submit', function (e) { e.preventDefault(); ask($('#askq').value || $('#askq').placeholder); });
+  $('#askform').addEventListener('submit', function (e) { e.preventDefault(); ask($('#askq').value || $('#askq').dataset.full || $('#askq').placeholder); });
   $('[data-askchips]').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { $('#askq').value = b.textContent; ask(b.textContent); } });
 
   /* ---------- sectors: a row of photo cards ---------- */

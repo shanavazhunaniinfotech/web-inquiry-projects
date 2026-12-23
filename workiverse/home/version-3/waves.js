@@ -1,4 +1,4 @@
-/* Workiverse version 11: the dotted waves, drawn live so they stay sharp on every screen */
+/* Workiverse version 3: the dotted waves, drawn live so they stay sharp on every screen */
 (function () {
   'use strict';
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, R = document.documentElement, waves = [];

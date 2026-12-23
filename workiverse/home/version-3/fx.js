@@ -1,4 +1,4 @@
-/* Workiverse version 11: small motion only. Off when the visitor asks for reduced motion, or presses "Pause animations". */
+/* Workiverse version 3: small motion only. Off when the visitor asks for reduced motion, or presses "Pause animations". */
 (function () {
   'use strict';
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
