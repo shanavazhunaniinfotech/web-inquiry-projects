@@ -33,7 +33,7 @@ const WHY=[
  ['work','Your real projects as proof','Your own photos, shown large. Saving a look tells you what the customer wants before you call them.'],
  ['how','Three steps on one string of lights','People want to know how much work this is for them. The bulbs light up one by one as the steps move on, and the picture shows what happens: a quick chat, a design with a price, then your own team on the lift.'],
  ['about','You first, then your customers','Your work, your story as a deputy and local owner, and your number, all in one look. Bigger companies cannot copy that. Then three short reviews over a real home you lit, so the praise and the proof sit together.'],
- ['areas','Their town, on their coast','People look for their own town first. Point at one and its name appears over the beach, tap it and the quote starts with the town filled in. On the full site each town links to its own page, which helps local Google searches.'],
+ ['areas','Their town, on their coast','People look for their own town first. Point at one and its name appears over a real home you lit, tap it and the quote starts with the town filled in. On the full site each town links to its own page, which helps local Google searches.'],
  ['faq','Questions before the form','Cost, daytime look and salt air are common worries. Answering them here means fewer people leave before asking for a quote.'],
  ['quote','End with the lights on','The last thing they see is a glowing home and a short form. Contact details come at the end, and your phone number stays close by.']];
 const IMG=n=>`../images/${n}.webp`;
