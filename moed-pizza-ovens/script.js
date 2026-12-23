@@ -36,7 +36,7 @@ if (pre && !calm) {
 }
 
 /* ---------- nav, menu ---------- */
-const nav = $('[data-nav]'), hero = $('.hero'), sticky = $('[data-sticky]'), watch = $('[data-watch]'), fin = $('.fin'), bnd = $('.bund');
+const nav = $('[data-nav]'), hero = $('.hero'), sticky = $('[data-sticky]'), watch = $('[data-watch]'), fin = $('.fin'), bnd = $('.kit');
 const onScroll = () => {
   nav.classList.toggle('solid', scrollY > hero.offsetHeight - 60);
   const on = watch.getBoundingClientRect().bottom < 0 && fin.getBoundingClientRect().top > innerHeight * .8 && !(bnd.getBoundingClientRect().top < innerHeight * .7 && bnd.getBoundingClientRect().bottom > innerHeight * .4);
@@ -126,30 +126,126 @@ function radios(box, cb) {
   new IntersectionObserver(e => { vis = e[0].isIntersecting; go(cur); }).observe($('[data-parts]')); go(0);
 }
 
-/* ---------- bundles ---------- */
+/* ---------- drawn pizza, six slices to match the cutting lines on the MOED plate ---------- */
+const slice = i => {
+  const pt = (r, a) => { const t = a * Math.PI / 180; return `${(r * Math.cos(t)).toFixed(1)} ${(r * Math.sin(t)).toFixed(1)}`; };
+  const wob = [3, -2, 4, 0, -3, 2], a0 = -30, a1 = 30, R = 214 + wob[i % 6];
+  const wedge = (r, g) => `M${pt(g, 0)}L${pt(r, a0 + g / 4)}A${r} ${r} 0 0 1 ${pt(r, a1 - g / 4)}Z`;
+  const m = [[[92, -8, 25], [148, 14, 22], [150, -17, 17]], [[78, 6, 19], [142, -14, 26], [154, 16, 16]], [[104, 10, 25], [152, -12, 20], [62, -6, 12]]][i % 3];
+  const l = [[118, 17, 40], [116, -19, -30], [158, 3, 80]][i % 3];
+  return `<path d="${wedge(R, 3)}" fill="#dc9a50"/>
+    ${[[-21, 13], [-9, 7], [6, 12], [20, 8]].map(([a, r], k) => `<ellipse cx="${pt(R - 9, a + wob[(i + k) % 6]).split(' ')[0]}" cy="${pt(R - 9, a + wob[(i + k) % 6]).split(' ')[1]}" rx="6" ry="${r}" transform="rotate(${a} ${pt(R - 9, a + wob[(i + k) % 6])})" fill="${k % 2 ? '#8d4f22' : '#5b2f16'}" opacity=".85"/>`).join('')}
+    <path d="${wedge(R - 25, 5)}" fill="#b92c12"/><path d="${wedge(R - 34, 9)}" fill="#d9431f"/>
+    ${m.map(([r, a, s]) => `<ellipse cx="${pt(r, a).split(' ')[0]}" cy="${pt(r, a).split(' ')[1]}" rx="${s}" ry="${s * .8}" transform="rotate(${a * 5} ${pt(r, a)})" fill="#fbf0d4"/><ellipse cx="${pt(r - 4, a).split(' ')[0]}" cy="${pt(r, a).split(' ')[1]}" rx="${s * .45}" ry="${s * .3}" fill="#f1cf8a"/>`).join('')}
+    <g transform="translate(${pt(l[0], l[1])}) rotate(${l[2]})"><path d="M-23 0Q0-19 23 0Q0 19-23 0Z" fill="#3c6b3f"/><path d="M-18 0H18" stroke="#89ad72" stroke-width="2"/></g>`;
+};
+const pizza = () => [0, 1, 2, 3, 4, 5].map(i => `<g transform="rotate(${i * 60 - 60})">${slice(i)}</g>`).join('');
+
+/* ---------- trust arches ---------- */
+$$('[data-in]').forEach(e => seenIO.observe(e));
+
+/* ---------- cold to crust ---------- */
 {
-  const ids = ['b1', 'b2', 'b3'], tabs = $('[data-tabs]'), pics = $$('[data-bund-pic] img'), stamp = $('.stamp'), add = $('[data-bund-add]');
-  const names = [['oven', 'Vulcano oven'], ['table', 'Oven table'], ['cover', 'Weather cover'], ['peel', 'Pizza peel'], ['rotator', 'Pizza rotator'], ['rocker', 'Pizza rocker'], ['plate', 'Pizza plate']];
-  tabs.innerHTML = ids.map(k => `<button role="radio" data-b="${k}"><span><b>${P[k].s}</b><small>${P[k].d}</small></span><span>${chf(P[k].p)}<s>${chf(P[k].was)}</s></span></button>`).join('');
-  let cur = 'b1';
-  const go = k => {
-    cur = k; const b = P[k];
-    $$('button', tabs).forEach(x => { const on = x.dataset.b === k; x.setAttribute('aria-checked', on); x.tabIndex = on ? 0 : -1; });
-    pics.forEach((p, i) => p.classList.toggle('on', ids[i] === k));
-    $('[data-bund-save]').textContent = chf(b.was - b.p); stamp.classList.add('pop'); setTimeout(() => stamp.classList.remove('pop'), 260);
-    $('[data-incl]').innerHTML = names.map(([id, n]) => { const c = b.has.filter(x => x === id).length; return `<li class="${c ? '' : 'no'}">${icon(c ? 'check' : 'plus')}${c > 1 ? c + ' × ' : ''}${n}${c ? '' : '<span class="sprite"> not included</span>'}</li>`; }).join('');
-    add.innerHTML = `Add ${b.s} for ${chf(b.p)} ${icon('arrow')}`;
+  const box = $('[data-run]'), r = $('[data-range]'), clock = $('[data-clock]'), temp = $('[data-temp]'), stage = $('[data-stage]');
+  $('[data-puck]').innerHTML = `<svg viewBox="-222 -222 444 444">${pizza()}</svg>`; $('[data-pizza]').innerHTML = pizza();
+  let raf;
+  const set = m => {
+    box.style.setProperty('--k', m / 16.5); const s = Math.round(m * 60);
+    clock.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    temp.textContent = Math.round(20 + 480 * Math.min(1, m / 15)) + '°';
+    const st = m < .05 ? 'Turn the dial' : m < 15 ? 'Heating up' : m < 16.5 ? 'Ninety seconds of baking' : 'Pizza’s out';
+    if (stage.textContent !== st) stage.textContent = st;
+    r.setAttribute('aria-valuetext', `${clock.textContent}, ${temp.textContent}`);
   };
-  radios(tabs, b => go(b.dataset.b)); add.onclick = () => addItem(cur); go('b1');
+  r.addEventListener('input', () => { cancelAnimationFrame(raf); set(+r.value); });
+  set(0);
+  new IntersectionObserver((e, o) => {
+    if (!e[0].isIntersecting) return; o.disconnect();
+    if (calm) { r.value = 16.5; return set(16.5); }
+    const t0 = performance.now();
+    (function f(t) { const x = Math.max(0, t - t0) / 1000, m = x < 2.8 ? 15 * (1 - (1 - x / 2.8) ** 2) : Math.min(16.5, 15 + (x - 2.8) * .8); r.value = m; set(m); if (m < 16.5) raf = requestAnimationFrame(f); })(t0);
+  }, { threshold: .5 }).observe(box);
 }
 
-/* ---------- tools ---------- */
+/* ---------- setup builder ---------- */
 {
-  const box = $('[data-strips]');
-  box.innerHTML = ['table', 'peel', 'rotator', 'rocker', 'plate', 'cover'].map((k, i) => `<article class="strip${i ? '' : ' on'}"><img src="images/${P[k].img}.webp" alt="${P[k].n}" loading="lazy"><h3 class="strip__v" aria-hidden="true">${P[k].s}</h3><div class="strip__in"><div><h3>${P[k].s}</h3><p>${P[k].t}</p></div><button class="btn btn--butter btn--s" data-add="${k}" aria-label="Add ${P[k].n}, ${chf(P[k].p)}">${icon('plus')} ${chf(P[k].p)}</button></div></article>`).join('');
-  const all = $$('.strip', box), wide = matchMedia('(min-width:761px)');
-  const go = s => all.forEach(x => x.classList.toggle('on', x === s));
-  all.forEach(s => { s.addEventListener('mouseenter', () => wide.matches && go(s)); s.addEventListener('click', () => go(s)); s.tabIndex = 0; s.addEventListener('focus', () => go(s)); s.setAttribute('aria-label', P[$('[data-add]', s).dataset.add].n); });
+  const ids = ['oven', 'b1', 'b2', 'b3'], stage = $('[data-kit-stage]'), steps = $('[data-kit-steps]'), price = $('[data-kit-price]'), was = $('[data-kit-was]'), line = $('[data-kit-line]'), add = $('[data-kit-add]');
+  const items = [['oven', 'Vulcano oven', 'turn-3'], ['table', 'Table', 'cut-table'], ['cover', 'Cover', 'cut-cover'], ['peel', 'Peel', 'cut-peel'], ['rotator', 'Rotator', 'cut-rotator'], ['rocker', 'Rocker', 'cut-rocker'], ['plate', 'Plate', 'cut-plate']];
+  const say = {
+    oven: 'The Vulcano on its own. It comes in two boxes and takes minutes to put together.',
+    b1: 'Table and cover for CHF 130 more. On their own they cost CHF 334.',
+    b2: 'All four tools for another CHF 130. On their own they cost CHF 162.',
+    b3: 'A second plate for CHF 30, so nobody waits for a slice.'
+  };
+  stage.innerHTML = items.map(([k, n, img], i) => `<li style="--n:${i}" data-k="${k}"><img src="images/${img}.webp" alt="" loading="lazy"><span>${n}</span>${k === 'plate' ? '<u>2×</u>' : ''}</li>`).join('');
+  steps.innerHTML = [['oven', 'Just the oven'], ['b1', 'Ultimate'], ['b2', 'Deluxe'], ['b3', 'For two']].map(([k, n]) => `<button role="radio" data-b="${k}"><b>${n}</b>${chf(P[k].p)}</button>`).join('');
+  let cur, shown = 699, id = 0;
+  const go = k => {
+    cur = k; const b = P[k], from = shown, me = ++id, t0 = performance.now();
+    $$('button', steps).forEach(x => { const on = x.dataset.b === k; x.setAttribute('aria-checked', on); x.tabIndex = on ? 0 : -1; });
+    steps.style.setProperty('--s', ids.indexOf(k));
+    $$('li', stage).forEach(l => { const c = b.has.filter(x => x === l.dataset.k).length; l.classList.toggle('on', c > 0); l.classList.toggle('two', c > 1); $('span', l).title = c ? '' : 'Not included'; });
+    was.textContent = b.was ? chf(b.was) : ''; line.textContent = say[k];
+    add.innerHTML = `${b.was ? `Add it and save ${chf(b.was - b.p)}` : 'Add the oven'} ${icon('arrow')}`;
+    (function f(t) { if (me !== id) return; const q = calm ? 1 : Math.min(1, Math.max(0, t - t0) / 500); shown = Math.round(from + (b.p - from) * (1 - (1 - q) ** 3)); price.textContent = chf(shown); if (q < 1) requestAnimationFrame(f); })(t0);
+  };
+  radios(steps, b => go(b.dataset.b)); add.onclick = () => addItem(cur);
+  stage.onclick = e => { const l = e.target.closest('li:not(.on)'); if (l) go(['table', 'cover'].includes(l.dataset.k) ? 'b1' : 'b2'); };
+  go('oven');
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (cur === 'oven') go('b1'); } }, { threshold: .5 }).observe(stage);
+}
+
+/* ---------- tools on the rail ---------- */
+{
+  const tag = (k, r = 0) => `<button class="tag" style="--r:${r}deg" data-add="${k}" aria-label="Add ${P[k].n}, ${chf(P[k].p)}"><span><b>${P[k].s}</b>${chf(P[k].p)}</span><i>${icon('plus')}</i></button>`;
+  const hang = $('[data-hang]'), words = $('[data-words]');
+  hang.innerHTML = [['peel', -3], ['rotator', 2], ['rocker', -2], ['plate', 3]].map(([k, r]) => `<article class="tool tool--${k}" data-t="${k}"><div class="tool__sw"><svg viewBox="0 0 22 46"><path d="M4 14C4 0 18 0 18 10S4 28 4 36s14 8 14-2"/></svg><img src="images/cut-${k}.webp" alt="${P[k].n}" loading="lazy"></div>${tag(k, r)}</article>`).join('');
+  $('[data-side]').innerHTML = ['table', 'cover'].map(k => `<article><img src="images/cut-${k}.webp" alt="${P[k].n}" loading="lazy">${tag(k)}</article>`).join('');
+  const swing = t => { t.classList.remove('sw'); void t.offsetWidth; t.classList.add('sw'); };
+  $$('.tool', hang).forEach((t, i) => {
+    const w = $(`[data-w=${t.dataset.t}]`, words);
+    t.addEventListener('mouseenter', () => { w.classList.add('hot'); swing(t); }); t.addEventListener('mouseleave', () => w.classList.remove('hot'));
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(() => swing(t), i * 130); } }, { threshold: .4 }).observe(t);
+  });
+  $('[data-add-all]').onclick = () => { ['peel', 'rotator', 'rocker', 'plate'].forEach(k => cart[k] = (cart[k] || 0) + 1); render(); cBody.scrollTop = 0; setCart(true); };
+}
+
+/* ---------- story chapters ---------- */
+{
+  const sec = $('[data-tale]'), v = $('video', sec), bs = $$('.tale__ch button', sec), T = [0, 3.9, 7.8, 11.7, 15.5];
+  const tick = () => { const t = v.currentTime; bs.forEach((b, i) => { const p = Math.max(0, Math.min(1, (t - T[i]) / (T[i + 1] - T[i]))); b.style.setProperty('--p', p); b.classList.toggle('on', t >= T[i] && t < T[i + 1]); }); if (!v.paused) requestAnimationFrame(tick); };
+  v.addEventListener('playing', tick); v.addEventListener('seeked', tick);
+  bs.forEach((b, i) => b.onclick = () => { const go = () => { v.currentTime = T[i] + .02; play(v); }; if (v.readyState) go(); else { v.addEventListener('loadedmetadata', go, { once: true }); v.load(); } });
+  vidIO.observe(v);
+}
+
+/* ---------- burning questions ---------- */
+{
+  const Q = [
+    ['Delivery', 'When will my oven arrive?', 'Batch 1 leaves our EU warehouse in mid-January with FedEx tracking, then takes 3 to 5 days. The Vulcano comes in two boxes, so they can arrive a day apart.'],
+    ['Gas hose', 'Is the hose and regulator included?', 'No. Gas fittings differ from country to country, so you buy a certified hose and regulator locally that fits your bottle. Our guide shows exactly what to ask for.', ['Open the guide', 'https://moedpizzaovens.com/pages/gashose-regulator-information']],
+    ['Setup', 'Is it hard to set up?', 'It takes a few minutes. Attach the four feet, set the dome on the base, slide in the stone, then connect gas and a USB power bank. You also need one AA battery for the igniter.', ['Watch the unboxing', 'https://moedpizzaovens.com/pages/unboxing-video-moed-vulcano']],
+    ['Not just pizza', 'Can I cook more than pizza?', 'Yes. Sear a ribeye in a preheated cast-iron skillet, roast whole fish, char vegetables, or bake bread in the heat that is left.'],
+    ['Warranty', 'How does 2+1 years work?', 'Every MOED product has a full two-year warranty. Register it within 60 days of purchase and you get the third year free.', ['Extend my warranty', 'https://moedpizzaovens.com/pages/extend-your-warranty']],
+    ['Pizza parties', 'How long between pizzas?', 'About as long as it takes to stretch the next dough ball. The stone is back at temperature 60 to 90 seconds after each pizza.']
+  ];
+  const svg = $('[data-slices]'), tabs = $('[data-tabs]'), slip = $('[data-slip]');
+  svg.innerHTML = Q.map((q, i) => { const a = i * 60 - 60, t = a * Math.PI / 180; return `<g class="slice" data-i="${i}" style="--x:${Math.cos(t).toFixed(3)};--y:${Math.sin(t).toFixed(3)}"><g transform="rotate(${a})">${slice(i)}</g><circle class="pin" r="22" cx="${(112 * Math.cos(t)).toFixed(1)}" cy="${(112 * Math.sin(t)).toFixed(1)}"/><text x="${(112 * Math.cos(t)).toFixed(1)}" y="${(112 * Math.sin(t) + 9.5).toFixed(1)}">${i + 1}</text></g>`; }).join('');
+  svg.setAttribute('aria-hidden', 'true');
+  tabs.innerHTML = Q.map((q, i) => `<button role="tab" id="q${i}" aria-controls="slip" data-i="${i}">${i + 1}. ${q[0]}</button>`).join('');
+  const bs = $$('button', tabs), sl = $$('.slice', svg);
+  let cur = 0;
+  const go = (i, move) => {
+    cur = (i + 6) % 6; const q = Q[cur];
+    bs.forEach((b, k) => { b.setAttribute('aria-selected', k === cur); b.tabIndex = k === cur ? 0 : -1; }); sl.forEach((s, k) => s.classList.toggle('on', k === cur));
+    slip.setAttribute('aria-labelledby', 'q' + cur);
+    slip.innerHTML = `<h3>${q[1]}</h3><p>${q[2]}</p>${q[3] ? `<a class="link" href="${q[3][1]}" target="_blank" rel="noopener">${q[3][0]} ${icon('arrow')}</a>` : ''}`;
+    if (move) tabs.scrollTo({ left: bs[cur].offsetLeft - tabs.offsetLeft - 20, behavior: calm ? 'auto' : 'smooth' });
+  };
+  tabs.onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i, 1); };
+  tabs.onkeydown = e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); go(cur + d, 1); bs[cur].focus(); } };
+  svg.onclick = e => { const g = e.target.closest('.slice'); if (g) go(+g.dataset.i, 1); };
+  go(0);
 }
 
 /* ---------- cart ---------- */
