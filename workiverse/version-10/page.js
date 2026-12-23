@@ -1,4 +1,4 @@
-/* Workiverse version 10. Prototype: nothing typed here is sent or saved. */
+/* Workiverse version 10, photo and glow. Prototype: nothing typed here is sent or saved. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -36,6 +36,7 @@
     { k: 'sup', c: 'People', t: 'Supervision and performance', d: 'Reviews, goals and reminders.', p: 1, i: 'trending-up' },
     { k: 'path', c: 'Learning', t: 'Learning pathways', d: 'The right training for each role.', p: 1, i: 'route' }
   ];
+  var ALT = { course: 'A trainer presenting beside a screen', care: 'A nurse in blue scrubs', shifts: 'A manager checking a tablet by a planning board', trainer: 'A smiling trainer with her arms folded in a classroom', tutor: 'A student with headphones holding a red folder', meds: 'A smiling nurse opening a door', sup: 'Two colleagues talking on a sofa', path: 'A smiling woman with a phone and a laptop' };
   var PAIR = { course: ['tutor', 'path'], care: ['meds', 'shifts'], shifts: ['sup', 'trainer'], trainer: ['path', 'course'], tutor: ['course', 'path'], meds: ['care', 'shifts'], sup: ['shifts', 'path'], path: ['course', 'trainer'] };
   var X = function (k) { return EXTRAS.filter(function (e) { return e.k === k; })[0]; };
   var cost = function (e) { return e.p ? '£' + e.p + ' a person, a month' : 'Pay per booking'; };
@@ -94,7 +95,7 @@
       $('.res', box).innerHTML = r.length ? r.map(function (a) { return '<button type="button" data-k="' + a[2] + '" data-v="' + a[3] + '">' + I(a[1]) + a[0] + '</button>'; }).join('') : '<p>No match for “' + esc(q.value) + '”. <button type="button" data-act="chat" style="display:inline;padding:0;text-decoration:underline">Ask the team</button></p>';
     };
     q.addEventListener('input', draw); draw();
-    $('.res', box).addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; var k = b.dataset.k, v = b.dataset.v; if (k === 'area') return area(v); dlg.close(); if (k === 'act') return openChat(); if (k === 'sector') { sector(+v); return $('[data-win="' + SECTORS[cur].k + '"]').scrollIntoView({ block: 'center' }); } go(v); });
+    $('.res', box).addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; var k = b.dataset.k, v = b.dataset.v; if (k === 'area') return area(v); dlg.close(); if (k === 'act') return openChat(); if (k === 'sector') { sector(+v); return $('[data-win="' + SECTORS[cur].k + '"]').scrollIntoView({ block: 'center', inline: 'nearest' }); } go(v); });
   }
   function go(id) { document.getElementById(id).scrollIntoView(); }
 
@@ -133,14 +134,38 @@
   $('#askform').addEventListener('submit', function (e) { e.preventDefault(); ask($('#askq').value || $('#askq').placeholder); });
   $('[data-askchips]').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { $('#askq').value = b.textContent; ask(b.textContent); } });
 
-  /* ---------- sectors: the menu lights up that window ---------- */
-  var cur = 0;
-  function sector(n) { cur = n; $$('[data-win]').forEach(function (w) { w.classList.toggle('lit', w.dataset.win === SECTORS[n].k); }); }
+  /* ---------- sectors: a row of photo cards ---------- */
+  var cur = 0, rail = $('[data-rail]');
+  function railstate() { var c = $$('li', rail), w = c[1].offsetLeft - c[0].offsetLeft, v = Math.max(1, Math.round(rail.clientWidth / w)), f = Math.min(Math.round(rail.scrollLeft / w), c.length - v); $('[data-rc]').textContent = 'Showing ' + (f + 1) + (v > 1 ? '–' + (f + v) : '') + ' of ' + c.length; $('[data-rp]').disabled = f < 1; $('[data-rn]').disabled = f >= c.length - v; return { w: w, v: v, f: f }; }
+  function slide(d) { var r = railstate(); rail.scrollTo({ left: (r.f + d * r.v) * r.w, behavior: calm ? 'auto' : 'smooth' }); }
+  $('[data-rp]').addEventListener('click', function () { slide(-1); }); $('[data-rn]').addEventListener('click', function () { slide(1); });
+  rail.addEventListener('scroll', function () { clearTimeout(rail.t); rail.t = setTimeout(railstate, 60); }); addEventListener('resize', railstate); railstate();
+  function sector(n) { cur = n; $$('[data-win]').forEach(function (w) { w.classList.toggle('lit', w.dataset.win === SECTORS[n].k); }); var c = $$('li', rail); rail.scrollLeft = c[n].offsetLeft - c[0].offsetLeft; railstate(); }
+  function sectorbox(n) { cur = n; var a = SECTORS[n]; show('<img class="sbi" src="img/' + a.k + '.jpg" alt="' + a.alt + '"><h2 id="dlgh">' + a.t + '</h2><p><b>' + a.h + '</b> ' + a.d + '</p><ul class="tk">' + a.l.map(function (l) { return '<li>' + I(l[0]) + l[1] + '</li>'; }).join('') + '</ul><div class="acts"><button type="button" class="btn gold big" data-act="demo" data-topic="Workiverse for ' + a.t + '" autofocus>Book a demo</button><button type="button" class="btn lite big" data-act="start">Get started free</button></div>'); }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-sec]'); if (b) sectorbox(+b.dataset.sec); });
+
+  /* ---------- move steps ---------- */
+  $$('[data-st]').forEach(function (b) { b.addEventListener('click', function () { $$('[data-st]').forEach(function (x) { x.setAttribute('aria-expanded', String(x === b)); x.closest('li').classList.toggle('on', x === b); }); $('[data-sn]').textContent = 'Step ' + (+b.dataset.st + 1); $('[data-stt]').textContent = $('b', b).textContent; }); });
+
+  /* ---------- email bars ---------- */
+  $$('[data-mail]').forEach(function (f) { f.addEventListener('submit', function (e) { e.preventDefault(); var i = $('input', f), ok = EMAIL.test(i.value.trim()); i.setAttribute('aria-invalid', String(!ok)); f.nextElementSibling.textContent = ok ? '' : 'Please check your email address, for example you@organisation.co.uk.'; if (!ok) return i.focus(); start(); $('[name=email]', box).value = i.value.trim(); }); });
 
   /* ---------- extras and plan ---------- */
   var plan = [], team = 25;
   function addBtn(e, cls) { var on = plan.indexOf(e.k) > -1; return '<button type="button" class="btn ' + (on ? 'added' : cls || 'navy') + '" data-add="' + e.k + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Add ') + e.t + '">' + (on ? I('check') + 'Added' : I('plus') + 'Add') + '</button>'; }
-  function extras() { $('[data-lst]').innerHTML = EXTRAS.map(function (e) { var on = plan.indexOf(e.k) > -1; return '<div class="ex9' + (on ? ' on' : '') + '"><b>' + e.t + '</b><i></i><span>' + (e.p ? '£' + e.p + ' a person' : 'Per booking') + '</span><button type="button" data-add="' + e.k + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Remove ' : 'Add ') + e.t + '">' + I(on ? 'check' : 'plus') + '</button></div>'; }).join(''); }
+  var cat = 'All', pg = 0;
+  function extras() {
+    var a = EXTRAS.filter(function (e) { return cat === 'All' || e.c === cat; }), n = innerWidth > 1120 ? 4 : innerWidth > 600 ? 2 : 1, m = Math.ceil(a.length / n) - 1; pg = Math.max(0, Math.min(pg, m));
+    $('[data-pills]').innerHTML = ['All', 'Learning', 'Care', 'People'].map(function (c) { return '<button type="button" data-cat="' + c + '" aria-pressed="' + (c === cat) + '">' + c + '</button>'; }).join('');
+    var v = a.slice(pg * n, pg * n + n), f = pg * n + 1, l = pg * n + v.length;
+    $('[data-xs]').innerHTML = v.map(function (e) { var on = plan.indexOf(e.k) > -1; return '<article class="xc' + (on ? ' on' : '') + '"><img src="img/x-' + e.k + '.jpg" alt="' + ALT[e.k] + '" width="720" height="540"><h3>' + e.t + '</h3><p>' + e.d + '</p><div><b>' + (e.p ? '£' + e.p : 'Per booking') + '</b><small>' + (e.p ? 'a person, a month' : 'pay as you go') + '</small>' + addBtn(e, 'line') + '</div></article>'; }).join('');
+    $('[data-xc]').textContent = 'Showing ' + f + (l > f ? '–' + l : '') + ' of ' + a.length; $('[data-xp]').disabled = pg < 1; $('[data-xn]').disabled = pg >= m;
+  }
+  $('[data-pills]').addEventListener('click', function (e) { var b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; pg = 0; extras(); $('[data-cat="' + cat + '"]').focus(); } });
+  $('[data-xp]').addEventListener('click', function () { pg--; extras(); }); $('[data-xn]').addEventListener('click', function () { pg++; extras(); });
+  var vw = innerWidth; addEventListener('resize', function () { if (innerWidth !== vw) { vw = innerWidth; extras(); } });
+  var BUN = { learning: ['course', 'tutor', 'path'], care: ['care', 'meds', 'shifts'], all: EXTRAS.map(function (e) { return e.k; }) };
+  $$('[data-bundle]').forEach(function (b) { b.addEventListener('click', function () { plan = BUN[b.dataset.bundle].slice(); openCart(); }); });
   var total = function () { return plan.reduce(function (s, k) { return s + X(k).p * team; }, 0); };
   function planline() { $('[data-tline]').textContent = plan.length ? 'Example total: £' + total() + ' a month for ' + team + (team === 1 ? ' person' : ' people') : 'Example prices, per month. To be confirmed before launch.'; }
   function draw() {
@@ -192,8 +217,8 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act],[data-area],[data-add],[data-tour],[data-legal],[data-sector]'); if (!b) return; var d = b.dataset;
     if (d.act) ACT[d.act](b); else if (d.area) area(d.area); else if (d.tour) tour(+d.tour); else if (d.legal) show('<h2 id="dlgh">' + LEGAL[d.legal][0] + '</h2><p>' + LEGAL[d.legal][1] + '</p><div class="acts"><button type="button" class="btn navy big" data-x autofocus>Close</button></div>');
-    else if (d.sector) { closeMenus(); closeNav(); sector(+d.sector); $('[data-win="' + SECTORS[cur].k + '"]').scrollIntoView({ block: 'center' }); }
-    else if (d.add) { var n = plan.indexOf(d.add), inCart = b.closest('.cart'); if (n < 0) plan.push(d.add); else if (!('open' in d)) plan.splice(n, 1); draw(); if ('open' in d || (n < 0 && !inCart)) openCart(); else if (inCart) $('.cart header .ico').focus(); else { var r = $('[data-lst] [data-add="' + d.add + '"]'); if (r) r.focus({ preventScroll: true }); } }
+    else if (d.sector) { closeMenus(); closeNav(); sector(+d.sector); $('[data-win="' + SECTORS[cur].k + '"]').scrollIntoView({ block: 'center', inline: 'nearest' }); }
+    else if (d.add) { var n = plan.indexOf(d.add), inCart = b.closest('.cart'); if (n < 0) plan.push(d.add); else if (!('open' in d)) plan.splice(n, 1); draw(); if ('open' in d || (n < 0 && !inCart)) openCart(); else if (inCart) $('.cart header .ico').focus(); else { var r = $('[data-xs] [data-add="' + d.add + '"]'); if (r) r.focus({ preventScroll: true }); } }
   });
   $('#news').addEventListener('submit', function (e) { e.preventDefault(); var i = $('#ne'), ok = EMAIL.test(i.value.trim()); i.setAttribute('aria-invalid', String(!ok)); $('#nm').textContent = ok ? 'Thank you, you’re on the list. (Prototype: nothing was sent.)' : 'Please check your email address.'; if (ok) i.value = ''; else i.focus(); });
 
