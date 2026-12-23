@@ -43,9 +43,7 @@ $('#cast').onclick=e=>{const b=e.target.closest('button');if(b)meet(b.dataset.h,
 if(matchMedia('(hover:hover)').matches){let t;$('#cast').onpointerover=e=>{const b=e.target.closest('button');clearTimeout(t);if(b)t=setTimeout(()=>meet(b.dataset.h,1),90)};$('#cast').onpointerleave=()=>clearTimeout(t)}
 
 /* ---------- houses ---------- */
-$('#hs').innerHTML=K.map(h=>{const o=H[h];return`<article data-h="${h}" style="--b:${B[h]}"><button aria-expanded="false" aria-controls="i-${h}">${art(h,'(max-width:860px) 92vw, 620px',1,'loading="lazy"')}<span>${o.n}</span></button><div class="inf" id="i-${h}"><div><i class="crest" style="--cut:${B[h]}">${em(h)}</i><h3>House of ${o.n}</h3><p class="q">“${o.q}”</p><dl><div><dt>Dragon</dt><dd>${o.d}</dd></div><div><dt>Nature</dt><dd>${o.t}</dd></div><div><dt>Stories</dt><dd>${o.g}</dd></div></dl><a class="btn" href="#test">Is this my house?</a></div></div></article>`}).join('');
-function house(h){$$('#hs article').forEach(a=>{const on=a.dataset.h===h;a.classList.toggle('on',on);$('button',a).setAttribute('aria-expanded',on);$('.inf',a).inert=!on})}
-$('#hs').onclick=e=>{const b=e.target.closest('article>button');if(!b)return;const a=b.parentNode,y=b.getBoundingClientRect().top;house(a.dataset.h);if(innerWidth<861&&y>0){const keep=()=>scrollBy({top:b.getBoundingClientRect().top-y,behavior:'instant'});keep()}};house('fire');
+$('#hs').innerHTML=K.map(h=>{const o=H[h];return`<article id="house-${h}" style="--b:${B[h]};--cut:${B[h]}"><div class="hp">${art(h,'(max-width:860px) 46vw, 320px',1,'loading="lazy"')}</div><h3><i class="crest">${em(h)}</i>${o.n}</h3><p><b>${o.d}.</b> ${o.t}</p><p class="gs">${o.g}</p></article>`}).join('')+`<a class="hq" href="#test"><h3>Not sure which house is yours?</h3><span class="btn">Take the test</span></a>`;
 
 /* ---------- products: edit titles, prices and covers here ---------- */
 const PR=[
@@ -105,8 +103,8 @@ $('#works').innerHTML=WK.map(w=>{const k=ST.indexOf(w.s);return`<article><img sr
 $('.rv input').oninput=e=>e.target.parentNode.style.setProperty('--v',e.target.value);
 
 /* ---------- footer crests ---------- */
-$('#crests').innerHTML=K.map(h=>`<a href="#houses" data-house="${h}"><i style="--b:${B[h]};--cut:${B[h]}">${em(h)}</i>${H[h].n}</a>`).join('');
-$('footer').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.dataset.house)house(a.dataset.house);if(a.dataset.filter){filt=a.dataset.filter;shop()}});
+$('#crests').innerHTML=K.map(h=>`<a href="#house-${h}"><i style="--b:${B[h]};--cut:${B[h]}">${em(h)}</i>${H[h].n}</a>`).join('');
+$('footer').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.dataset.filter){filt=a.dataset.filter;shop()}});
 
 /* ---------- side cart ---------- */
 const FREE=50;let cart=store.get('cart',{}),back=null;for(const k in cart)if(!by(k))delete cart[k];
