@@ -19,7 +19,7 @@ const NOTES=[
  ['#route','Step into each neighborhood','One full-screen photo sets the mood, and tapping a stop slides it open like glass doors to the next place. Every stop has one clear button, already filled in with that area. The text describes homes, never who lives there, which keeps the wording in line with fair housing rules.'],
  ['#homes','One home at a time','The home in front gets all the attention, and the next one slides in by itself. The shortlist turns three saved homes into one tour request.'],
  ['#sell','A pool that shows what you keep','Sellers want one number. The water rises and falls as they move the price, so the result is felt before it is read. It includes the LA mansion tax, and the button offers the exact figure.'],
- ['#how','Every step on its own card','Not knowing what comes next stops people from calling. Four bright cards stack up while the visitor scrolls, one step at a time, and the last one ends with a button. Buyers and sellers each get their own version.'],
+ ['#how','One line from the call to the keys','Not knowing what comes next stops people from calling. Here a single line travels past every step and turns into a key at the end, right above the button. Buyers and sellers each get their own version.'],
  ['#reviews','One happy client at a time','The coral color wakes people up right before they decide. Each quote comes with a photo of the home, because a story with a place in it is easier to believe.'],
  ['#questions','Real questions, direct answers','These are written the way people type them into Google or ChatGPT. The answer comes first, and the code behind it helps search and AI tools read it.'],
  ['#talk','Four easy ways to start','The page ends in the pool, calm and simple. One tap says what they need, and the form then asks only what fits that choice.']];
@@ -126,7 +126,7 @@ $('[data-calc]').addEventListener('input',run);$('[data-calc]').addEventListener
 
 /* steps + notes */
 const SIMG={buy:['c-talk','c-kitchen','c-look','c-keys'],sell:['c-talk','c-price','c-ready','c-keys']};
-const steps=w=>{$('[data-steps]').innerHTML=STEPS[w].map((s,i)=>`<li style="--i:${i}"><div class="card"><div class="ct"><span>${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p>${i===3?`<button class="btn big" type="button" data-book="${w}">Start with a free call</button>`:''}</div><img src="../img/${SIMG[w][i]}.webp" alt=""></div></li>`).join('');$$('[data-way]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.way===w));document.dispatchEvent(new Event('steps'))};
+const steps=w=>{$('[data-steps]').innerHTML=STEPS[w].map((s,i)=>`<li><figure><img src="../img/${SIMG[w][i]}.webp" alt=""></figure><div class="ct"><span>${s[0]}</span><h3>${s[1]}</h3><p>${s[2]}</p></div></li>`).join('');$('[data-start]').dataset.book=w;$$('[data-way]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.way===w));document.dispatchEvent(new Event('steps'))};
 $$('[data-way]').forEach(b=>b.onclick=()=>steps(b.dataset.way));steps('buy');
 $('[data-notes]').innerHTML=NOTES.map(n=>`<li><button type="button" data-to="${n[0]}"><strong>${n[1]}</strong><span>${n[2]}</span></button></li>`).join('');
 $('[data-notes]').onclick=e=>{const b=e.target.closest('[data-to]');if(!b)return;$('#notes').close();requestAnimationFrame(()=>$(b.dataset.to).scrollIntoView())};
@@ -175,6 +175,21 @@ const turn=s=>{const old=dk[qi];qi=mod(qi+s,qs.length);qs.forEach((q,i)=>q.class
  if(!calm){const lead=s>0?old:dk[qi];lead.animate(s>0?[{transform:POSE[0],zIndex:5},{transform:'translate(-62%,6%) rotate(-19deg)',zIndex:5,offset:.45},{transform:'translate(-50%,2%) rotate(-10deg) scale(.93)',zIndex:0,offset:.46},{transform:POSE[2],zIndex:0}]:[{transform:'translate(-62%,6%) rotate(-19deg)',zIndex:5},{transform:POSE[0],zIndex:5}],{duration:s>0?1100:700,easing:'cubic-bezier(.4,0,.15,1)'})}aR&&aR.reset()};
 let aR;aR=auto('reviews',6500,()=>turn(1),p=>bars.forEach((b,i)=>b.style.setProperty('--p',i<qi?1:i===qi?(calm?1:p):0)));aR.reset();
 $$('[data-q]').forEach(b=>b.onclick=()=>turn(+b.dataset.q));$('[data-deck]').onclick=()=>turn(1);
+/* steps: one line is drawn from the first call to the keys while the road moves sideways */
+{const sec=$('#how'),pin=$('.pin',sec),road=$('[data-road]'),tr=$('[data-track]'),ln=$('[data-line]'),tip=$('[data-tip]'),N=700,D=ln.getAttribute('d'),lp=x=>`C${x+440} 175 ${x+505} 170 ${x+500} 130C${x+495} 92 ${x+435} 92 ${x+440} 130C${x+445} 172 ${x+505} 150 ${x+540} 100`;
+ /* phones get their own shorter road: photo above, words below, one step per screen */
+ const PH='M-80 60C100 40 300 150 400 170'+[0,500,1000].map(x=>lp(x)+`C${x+640} 30 ${x+780} 150 ${x+900} 170`).join('')+'C1960 182 1960 130 2000 130A55 55 0 1 1 2110 130A55 55 0 1 1 2000 130A55 55 0 1 1 2110 130L2285 130L2285 180L2285 130L2238 130L2238 168';
+ let phone=null,len=0,tb=[],W=4330,gap=960,u=1,max=0,want=0,cur=0,run=false;
+ const lay=()=>{const f=innerWidth<=700;if(f===phone)return;phone=f;W=f?2320:4330;gap=f?500:960;ln.setAttribute('d',f?PH:D);ln.ownerSVGElement.setAttribute('viewBox',`0 0 ${W} 560`);len=ln.getTotalLength();ln.style.strokeDasharray=len+' '+len;tb=[];cur=0;let mx=-1e9;for(let i=0;i<=N;i++){const q=ln.getPointAtLength(len*i/N);mx=Math.max(mx,q.x);tb.push({m:mx})}};
+ const C=[[230,244,246],[201,233,241],[255,226,212],[255,212,193]];
+ const paint=()=>{ln.style.strokeDashoffset=len-cur;const q=ln.getPointAtLength(cur);tip.style.left=q.x*u+'px';tip.style.top=q.y*u+'px'};
+ const chase=()=>{cur+=(want-cur)*.09;if(Math.abs(want-cur)<.6){cur=want;run=false;return paint()}paint();requestAnimationFrame(chase)};
+ const move=()=>{const r=sec.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;const p=cl((48-r.top)/max);tr.style.transform=`translate3d(${-p*max}px,0,0)`;$$('figure img',tr).forEach((m,i)=>m.style.transform=`translateX(${cl((i*gap*u+200*u-p*max)/innerWidth,-.4,1.4)*-9+4}%)`);
+  const X=(p*max+innerWidth*(.5+.45*p))/u,k=p>.985?N:tb.findIndex(q=>q.m>=X);want=len*(k<0?N:k)/N;if(!run){run=true;requestAnimationFrame(chase)}
+  const c=p*3,a=Math.min(2,Math.floor(c));sec.style.backgroundColor=`rgb(${C[a].map((v,j)=>Math.round(v+(C[a+1][j]-v)*(c-a)))})`};
+ const size=()=>{lay();u=phone?innerWidth/430:Math.min(road.clientHeight/560,innerWidth/640);sec.style.setProperty('--u',u+'px');if(calm){ln.style.strokeDashoffset=0;cur=len;return paint()}max=W*u-innerWidth;sec.style.height=pin.offsetHeight+max+parseFloat(getComputedStyle(sec).paddingBottom)+'px';move();paint()};
+ if(calm)sec.classList.add('flat');new ResizeObserver(size).observe(road);size();if(!calm)addEventListener('scroll',move,{passive:true});document.addEventListener('steps',()=>{calm||move()});
+ $('[data-start]').addEventListener('focus',()=>{if(calm)return;const y=sec.offsetTop+max-46;if(scrollY<y-60)window.lenis?lenis.scrollTo(y,{immediate:true}):scrollTo(0,y)})}
 /* pool water: one shader, used behind the seller number and at the end */
 const FS=`precision highp float;uniform vec2 R;uniform float T,L,S;uniform vec4 P[6];
 float ca(vec2 u){vec2 p=mod(u*6.2832,6.2832)-250.,i=p;float c=1.;for(int n=0;n<4;n++){float t=T*.55*(1.-3.5/float(n+1));i=p+vec2(cos(t-i.x)+sin(t+i.y),sin(t-i.y)+cos(t+i.x));c+=1./length(vec2(p.x/(sin(i.x+t)/.005),p.y/(cos(i.y+t)/.005)));}c=1.17-pow(c/4.,1.4);return pow(abs(c),8.);}
@@ -209,7 +224,6 @@ if(!calm&&window.gsap&&window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);
  $$('[data-rise]').forEach(e=>gsap.from(e,{y:46,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:e,start:'top 88%'}}));
  [['.about figure','.about figure img']].forEach(([t,i])=>gsap.fromTo(i,{yPercent:-10},{yPercent:0,ease:'none',scrollTrigger:{trigger:t,start:'top bottom',end:'bottom top',scrub:true}}));
  gsap.fromTo('.shots',{clipPath:'inset(16% 24% round 36px)'},{clipPath:'inset(0% 0% round 0px)',ease:'none',scrollTrigger:{trigger:'.route',start:'top 85%',end:'top 15%',scrub:true}});
- const pile=()=>{ScrollTrigger.getAll().forEach(s=>s.vars.id==='pile'&&s.kill());const L=$$('.steps li');L.slice(0,-1).forEach((l,i)=>gsap.fromTo($('.card',l),{scale:1},{scale:.9+i*.025,ease:'none',scrollTrigger:{id:'pile',trigger:L[i+1],start:'top bottom',end:'top 140px',scrub:true}}));ScrollTrigger.refresh()};pile();document.addEventListener('steps',pile);
  gsap.fromTo('.sky-f img',{yPercent:-16},{yPercent:0,ease:'none',scrollTrigger:{trigger:'.foot',start:'top bottom',end:'bottom bottom',scrub:true}});gsap.from('.f-name span',{yPercent:115,duration:1.1,ease:'power4.out',stagger:.045,scrollTrigger:{trigger:'.f-name',start:'top 97%'}});
  gsap.from('.deck',{x:-120,rotate:-10,opacity:0,duration:1.2,ease:'power3.out',scrollTrigger:{trigger:'.words',start:'top 65%'}})}
 })();
