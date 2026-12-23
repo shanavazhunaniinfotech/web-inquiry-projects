@@ -15,6 +15,8 @@
     screen: sv('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>')
   };
   var CREDIT = 20;
+  // photos are found next to this script, so pages in deeper folders (v2/find-training/) work too
+  var IMG = (function () { var c = document.currentScript; return c && c.src ? c.src.replace(/script\.js(\?.*)?$/, '') + 'img/' : '../img/'; })();
   var gbp = function (n) { return '£' + Number(n).toLocaleString('en-GB'); };
   var cr = function (n) { return n + (n === 1 ? ' credit' : ' credits'); };
 
@@ -47,7 +49,7 @@
     ['Manual Handling of Loads', 'Health & safety', 'At venue', 'Derby', 47, 2, 10, 2, '7868971']
   ].map(function (a, i) {
     var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + a[4]); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
-    return { id: i, t: a[0], sec: a[1], fmt: a[2], town: a[3], date: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }), hrs: a[5], left: a[6], c: a[7], img: '../img/' + a[8] + '-m.jpg' };
+    return { id: i, t: a[0], sec: a[1], fmt: a[2], town: a[3], date: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }), hrs: a[5], left: a[6], c: a[7], img: IMG + a[8] + '-m.jpg' };
   });
   var SECTORS = ['Adult care', 'Children’s homes', 'Early years', 'Education', 'Health & safety'];
   var KEYS = [
@@ -90,10 +92,25 @@
   var TOPICS = ['Find training', 'Find a trainer', 'Become a trainer', 'Credits and plans', 'A booking I have', 'Technical help'];
   var ASK = { 'Find training': 'What training do you need, and how many people is it for?', 'Find a trainer': 'What subject should the trainer cover, and is it at your venue or online?', 'Become a trainer': 'Great. Which subjects and sectors do you train in?', 'Credits and plans': '1 credit is £20 and covers places and extra listings. What would you like to know?', 'A booking I have': 'Which session is it, and what do you need to change?', 'Technical help': 'Sorry about that. What’s going wrong, and on which page?' };
   var C = { step: 'topic', d: {} };
+  // v2: answer from the shared FAQ list (window.BAT.FAQ, v2/common.js) before handing over to the team
+  // Strict: an FAQ answer needs the same question, or that FAQ's distinctive words (BAT.FAQ[i][3]).
+  // Common words (training, trainer, session, book, team) never match on their own. After a request
+  // topic (Find training, Find a trainer, A booking I have, Technical help) only a clear question can.
+  var REQ = ['Find training', 'Find a trainer', 'A booking I have', 'Technical help'];
+  var ISQ = /\?\s*$|^(what|whats|how|can|could|do|does|is|are|who|when|where|why|will|would|should|which)\b/i;
+  function norm(x) { return String(x).toLowerCase().replace(/[\u2019']/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function faqMatch(x, strict) {
+    var F = window.BAT && window.BAT.FAQ; if (!F) return null;
+    var n = norm(x), t = String(x).toLowerCase().replace(/\u2019/g, "'"), hit = [];
+    for (var i = 0; i < F.length; i++) if (norm(F[i][1]) === n) return F[i];
+    if (strict && !ISQ.test(String(x).trim())) return null;
+    F.forEach(function (f) { if (f[3] && f[3].test(t)) hit.push(f); });
+    return hit.length === 1 ? hit[0] : null;
+  }
   function buildChat() {
     var l = document.createElement('button'); l.type = 'button'; l.className = 'b-launch'; l.setAttribute('aria-label', 'Open live chat'); l.innerHTML = IC.chat + '<i></i>';
     var p = document.createElement('section'); p.className = 'b-chat'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Live chat');
-    p.innerHTML = '<header><img src="../img/logo-mark-gold.svg" alt="" width="34" height="34"><div><b>Book A Trainer</b><small></small></div><button type="button" class="b-x" aria-label="Close chat">' + IC.x + '</button></header><div class="msgs" aria-live="polite"></div><div class="chips"></div><form><label class="vh" for="b-ci">Type your message</label><textarea id="b-ci" rows="1" placeholder="Type your message…"></textarea><button type="submit" aria-label="Send">' + IC.send + '</button></form><p>Prototype chat: messages are not sent or stored.</p>';
+    p.innerHTML = '<header><img src="' + IMG + 'logo-mark-gold.svg" alt="" width="34" height="34"><div><b>Book A Trainer</b><small></small></div><button type="button" class="b-x" aria-label="Close chat">' + IC.x + '</button></header><div class="msgs" aria-live="polite"></div><div class="chips"></div><form><label class="vh" for="b-ci">Type your message</label><textarea id="b-ci" rows="1" placeholder="Type your message…"></textarea><button type="submit" aria-label="Send">' + IC.send + '</button></form><p>Prototype chat: messages are not sent or stored.</p>';
     document.body.appendChild(l); document.body.appendChild(p); C.l = l; C.p = p; C.m = $('.msgs', p); C.c = $('.chips', p); C.t = $('textarea', p);
     l.addEventListener('click', function () { openChat(); }); $('.b-x', p).addEventListener('click', function () { closeChat(); });
     $('form', p).addEventListener('submit', function (e) { e.preventDefault(); say(C.t.value); });
@@ -106,8 +123,14 @@
   function say(x) {
     x = String(x || '').trim(); if (!x || C.busy) return; bub(esc(x), 'u'); C.t.value = ''; var s = C.step, d = C.d;
     if ((s === 'topic' || s === 'detail') && URGENT.test(x) && !d.urgent) { d.urgent = true; C.step = 'name'; return bot('<b class="flag">Priority</b> This sounds urgent, so I’ve marked it for the team to see first. ' + (DANGER.test(x) ? '<b>If anyone is in immediate danger, call 999 now.</b> ' : '') + esc(hoursLine()) + '<br>What’s your name?'); }
+    if (s === 'topic' || s === 'detail' || s === 'faq' || s === 'done') {
+      if (s === 'faq' && /^that answers it$/i.test(x)) { C.step = 'topic'; return bot('Good. Ask me anything else, or pick a topic.', TOPICS); }
+      if (s === 'faq' && /^talk to the team$/i.test(x)) { C.step = 'name'; return bot('Of course. ' + esc(hoursLine()) + '<br>What’s your name?'); }
+      var f = TOPICS.indexOf(x) < 0 && !/^start again$/i.test(x) && faqMatch(x, s === 'detail' && REQ.indexOf(d.topic) > -1); if (f) { C.step = 'faq'; return bot(esc(f[2]) + '<br><small>From our FAQs: “' + esc(f[1]) + '”</small>', ['That answers it', 'Talk to the team']); }
+      if (s === 'faq') s = C.step = 'detail';
+    }
     if (s === 'topic') { d.topic = x; C.step = 'detail'; return bot(ASK[x] || 'Thanks. Could you tell me a little more?'); }
-    if (s === 'detail') { C.step = 'name'; return bot('Thanks. What’s your name?'); }
+    if (s === 'detail') { C.step = 'name'; return bot((REQ.indexOf(d.topic) > -1 ? 'Thanks. I’ll pass this to the team so they can sort it out with you. ' : window.BAT && window.BAT.FAQ ? 'I couldn’t find that in our FAQs, so I’ll pass it to the team. ' : 'Thanks. ') + 'What’s your name?'); }
     if (s === 'name') { if (letters(x) < 2) return bot('Please type your name using letters.'); d.name = x; C.step = 'email'; return bot('And the best email address for you?'); }
     if (s === 'email') { if (!EMAIL.test(x)) return bot('That email doesn’t look right. Could you check it?'); C.step = 'phone'; return bot('Would you like a call back? Leave a UK phone number, or type “skip”.', ['Skip']); }
     if (s === 'phone') { var n = x.replace(/\D/g, '').length; if (!/^skip$/i.test(x) && (n < 10 || n > 13)) return bot('Please enter a UK phone number (10 to 13 digits), or type “skip”.', ['Skip']); C.step = 'done'; return bot('Thanks, ' + esc(d.name.split(/\s+/)[0]) + '. ' + (d.urgent ? 'Your message is marked <b>priority</b>. ' : '') + 'The team will reply by email. ' + esc(hoursLine()) + '<br><small>Prototype: nothing has been sent.</small>', ['Start again']); }
@@ -124,6 +147,10 @@
 
   /* ---------- booking basket ---------- */
   var B = [], bk;
+  // v2 keeps the basket (and gift choices) for 7 days in the bat_basket cookie. window.BAT comes from v2/common.js; v1, v3 and v4 don't load it, so they keep the basket in memory as before.
+  var KEEP = window.BAT && window.BAT.store;
+  function loadB() { var v = KEEP ? KEEP.get('bat_basket') : null; return Array.isArray(v) ? v.filter(function (x) { return x && S[x.id] && x.n > 0; }).map(function (x) { return { id: x.id, n: Math.min(S[x.id].left, x.n), g: !!x.g }; }) : []; }
+  if (KEEP) { B = loadB(); window.addEventListener('pageshow', function (e) { if (e.persisted) { B = loadB(); draw(); } }); }
   function buildBasket() {
     bk = document.createElement('div'); bk.className = 'b-bk'; bk.hidden = true;
     bk.innerHTML = '<aside role="dialog" aria-modal="true" aria-label="Your booking basket"></aside>'; document.body.appendChild(bk);
@@ -140,6 +167,7 @@
   function count() { return B.reduce(function (n, x) { return n + x.n; }, 0); }
   function total() { return B.reduce(function (n, x) { return n + x.n * S[x.id].c; }, 0); }
   function draw() {
+    if (KEEP) KEEP.set('bat_basket', B.map(function (x) { return { id: x.id, n: x.n, g: x.g ? 1 : 0 }; }), 7);
     $$('[data-count]').forEach(function (e) { e.textContent = count(); e.hidden = !count(); });
     var has = B.map(function (x) { return x.id; }), secs = B.map(function (x) { return S[x.id].sec; });
     var ups = S.filter(function (s) { return has.indexOf(s.id) < 0 && (!secs.length || secs.indexOf(s.sec) > -1); }).slice(0, 3), t = total();

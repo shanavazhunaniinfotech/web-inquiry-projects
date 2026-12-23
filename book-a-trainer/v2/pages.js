@@ -1,0 +1,443 @@
+/* Book A Trainer, Design 2 public pages: page behaviour. Loads before ../../script.js, which adds the chat, basket, menu and pop-ups.
+   Example content only. Nothing here is sent or stored. */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var sv = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+  var IC = {
+    x: sv('<path d="M6 6l12 12M18 6 6 18"/>'), arrow: sv('<path d="M5 12h14M13 6l6 6-6 6"/>'), check: sv('<path d="m5 12 5 5 9-10"/>'),
+    pin: sv('<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'), cal: sv('<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+    clock: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'), screen: sv('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
+    left: sv('<path d="m15 18-6-6 6-6"/>'), right: sv('<path d="m9 18 6-6-6-6"/>'), down: sv('<path d="M12 4v12M6 10l6 6 6-6M5 20h14"/>'),
+    share: sv('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'),
+    mail: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'), doc: sv('<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'),
+    shield: sv('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'), users: sv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>'),
+    star: sv('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'), link: sv('<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>'),
+    info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>')
+  };
+  var CREDIT = 20;
+  var gbp = function (n) { return '£' + Number(n).toLocaleString('en-GB'); };
+  var cr = function (n) { return n + (n === 1 ? ' credit' : ' credits'); };
+  var hrsTxt = function (h) { return h + (h === 1 ? ' hour' : ' hours'); };
+  var URLP = new URLSearchParams(location.search);
+
+  /* ---------- example sessions (same order and ids as ../../script.js, so the basket works) ---------- */
+  var RAW = [
+    ['Safeguarding Adults, Level 2', 'Adult care', 'At venue', 'Leeds', 16, 4, 6, 3, '7551617', 'Safeguarding'],
+    ['Paediatric First Aid', 'Early years', 'At venue', 'Manchester', 19, 6, 5, 4, '8613089', 'First aid'],
+    ['Moving and Handling People', 'Adult care', 'At venue', 'Birmingham', 21, 4, 8, 3, 'carers-assisting', 'Moving and handling'],
+    ['Therapeutic Parenting', 'Children’s homes', 'Virtual', 'Online', 22, 2, 12, 2, '3769981', 'Attachment and parenting'],
+    ['Emergency First Aid at Work', 'Health & safety', 'At venue', 'Bristol', 23, 6, 7, 4, 'cpr-workshop', 'First aid'],
+    ['Autism Awareness', 'Education', 'Virtual', 'Online', 24, 2, 15, 1, '5212345', 'SEND and autism'],
+    ['Medication Awareness', 'Adult care', 'Virtual', 'Online', 26, 2, 14, 2, '7551646', 'Medication'],
+    ['Designated Safeguarding Lead', 'Education', 'At venue', 'London', 28, 6, 4, 5, '8199166', 'Safeguarding'],
+    ['Restorative Practice', 'Children’s homes', 'At venue', 'Sheffield', 29, 4, 9, 3, '7743259', 'Behaviour support'],
+    ['Fire Safety Awareness', 'Health & safety', 'Virtual', 'Online', 30, 1, 20, 1, '8761334', 'Health and safety'],
+    ['Dementia Care in Practice', 'Adult care', 'At venue', 'Newcastle', 31, 4, 6, 3, '3768131', 'Dementia'],
+    ['Early Speech and Language', 'Early years', 'Virtual', 'Online', 33, 2, 11, 2, '8613100', 'Child development'],
+    ['Behaviour Support in Class', 'Education', 'At venue', 'Nottingham', 34, 4, 8, 3, '5212336', 'Behaviour support'],
+    ['Child Exploitation Awareness', 'Children’s homes', 'Virtual', 'Online', 35, 2, 16, 2, '4260325', 'Safeguarding'],
+    ['Infection Prevention and Control', 'Adult care', 'Virtual', 'Online', 36, 2, 18, 1, '6129507', 'Infection control'],
+    ['Basic Life Support', 'Health & safety', 'At venue', 'Liverpool', 37, 2, 10, 2, 'cpr-practice', 'First aid'],
+    ['Safer Sleep and Welfare', 'Early years', 'Virtual', 'Online', 38, 1, 13, 1, '8613320', 'Child development'],
+    ['Mental Health First Response', 'Education', 'At venue', 'Cardiff', 40, 6, 5, 4, '8199562', 'Mental health'],
+    ['Managing Difficult Conversations', 'Children’s homes', 'At venue', 'Leeds', 41, 4, 7, 3, '3184338', 'Behaviour support'],
+    ['Risk Assessment Essentials', 'Health & safety', 'Virtual', 'Online', 42, 2, 17, 2, '7868982', 'Health and safety'],
+    ['End of Life Care', 'Adult care', 'At venue', 'Glasgow', 43, 4, 6, 3, '37894674', 'End of life care'],
+    ['Outdoor Learning for Under Fives', 'Early years', 'At venue', 'York', 44, 4, 9, 3, '8613089', 'Child development'],
+    ['Supporting Learners with SEND', 'Education', 'Virtual', 'Online', 45, 2, 12, 2, 'trainer-class', 'SEND and autism'],
+    ['Manual Handling of Loads', 'Health & safety', 'At venue', 'Derby', 47, 2, 10, 2, '7868971', 'Moving and handling'],
+    // finished and cancelled examples (not bookable, so not in the basket list)
+    ['Safeguarding Adults, Level 2', 'Adult care', 'At venue', 'Leeds', -12, 4, 0, 3, '7551617', 'Safeguarding', 'done'],
+    ['Emergency First Aid at Work', 'Health & safety', 'At venue', 'Bristol', -19, 6, 0, 4, 'cpr-workshop', 'First aid', 'done'],
+    ['Autism Awareness', 'Education', 'Virtual', 'Online', -26, 2, 0, 1, '5212345', 'SEND and autism', 'done'],
+    ['Dementia Care in Practice', 'Adult care', 'At venue', 'Newcastle', -33, 4, 0, 3, '3768131', 'Dementia', 'done'],
+    ['Mental Health First Response', 'Education', 'At venue', 'Cardiff', -40, 6, 0, 4, '8199562', 'Mental health', 'done'],
+    ['Medication Awareness', 'Adult care', 'Virtual', 'Online', -6, 2, 0, 2, '7551646', 'Medication', 'off'],
+    ['Basic Life Support', 'Health & safety', 'At venue', 'Liverpool', 9, 2, 0, 2, 'cpr-practice', 'First aid', 'off']
+  ];
+  var TR = [
+    { n: 'Grace Okafor', img: '31043311', town: 'Leeds', head: 'Nurse and safeguarding trainer', yrs: 14, org: 1, sectors: ['Adult care', 'Health & safety'], subj: ['Safeguarding', 'Medication', 'Dementia', 'Infection control', 'End of life care', 'Moving and handling'], quals: ['Registered Nurse (Adult)', 'Level 4 Certificate in Education and Training', 'Safeguarding Adults Lead, Level 5'], bio: 'Grace spent ten years as a nurse in care homes and hospital wards before moving into training. She now trains care teams for Oakfield Care Group and runs open sessions in Leeds, Birmingham, Newcastle and Glasgow, and online. Her sessions use real situations from care work, so people leave knowing what to do on their next shift.' },
+    { n: 'Daniel Hughes', img: '12311567', town: 'Bristol', head: 'First aid and health and safety trainer', yrs: 11, sectors: ['Health & safety', 'Early years'], subj: ['First aid', 'Health and safety', 'Moving and handling'], quals: ['Qualsafe approved first aid trainer', 'NEBOSH National General Certificate', 'Level 3 Award in Education and Training'], bio: 'Daniel was a paramedic for eight years. He runs first aid, life support and health and safety sessions for nurseries, schools and care providers in Bristol, Manchester, Liverpool and Derby, and online.' },
+    { n: 'Priya Shah', img: '27086761', town: 'London', head: 'SEND and education trainer', yrs: 9, sectors: ['Education', 'Early years'], subj: ['SEND and autism', 'Safeguarding', 'Mental health', 'Child development', 'Behaviour support'], quals: ['Qualified Teacher Status (QTS)', 'National Award for SEN Coordination', 'Mental Health First Aid instructor'], bio: 'Priya was a SENCO in a London primary school. She helps teaching assistants, teachers and nursery staff support children with special educational needs, autism and anxiety, in plain and practical steps. Her sessions run in London, Cardiff, Nottingham and York, and online.' },
+    { n: 'Michael Tran', img: '29995649', town: 'Sheffield', head: 'Children’s homes and behaviour support trainer', yrs: 12, sectors: ['Children’s homes', 'Education'], subj: ['Behaviour support', 'Attachment and parenting', 'Safeguarding'], quals: ['Level 5 Diploma in Leadership for Residential Childcare', 'Accredited restorative practice trainer', 'Level 3 Award in Education and Training'], bio: 'Michael managed a children’s home for six years. He trains residential and fostering teams in restorative practice, attachment and how to keep calm when things get difficult, in Sheffield, Leeds and online.' }
+  ];
+  var BIG = ['7551617', '8613089', 'carers-assisting', 'cpr-workshop', '8199166', 'cpr-practice', '8199562']; // photos that also have a large size
+  var ORG = { n: 'Oakfield Care Group', town: 'Leeds' };
+  var VENUE = { Leeds: 'Park Row Training Rooms, 14 Park Row, Leeds LS1 5HD', Manchester: 'Northern Quarter Learning Hub, 22 Dale Street, Manchester M1 1EZ', Birmingham: 'Digbeth Community Centre, 3 High Street, Birmingham B12 0LD', Bristol: 'Harbourside Training Centre, 8 Canons Road, Bristol BS1 5UH', London: 'Southbank Learning Rooms, 40 Stamford Street, London SE1 9LN', Sheffield: 'Kelham Island Studios, 5 Alma Street, Sheffield S3 8SA', Newcastle: 'Quayside Training Rooms, 18 Broad Chare, Newcastle NE1 3DQ', Nottingham: 'Lace Market Rooms, 9 Stoney Street, Nottingham NG1 1LG', Liverpool: 'Baltic Triangle Hub, 12 Jamaica Street, Liverpool L1 0AF', Cardiff: 'Bay Learning Centre, 6 Bute Place, Cardiff CF10 5AL', Glasgow: 'Merchant City Training Rooms, 30 Albion Street, Glasgow G1 1LH', York: 'Riverside Rooms, 2 Skeldergate, York YO1 6DH', Derby: 'Cathedral Quarter Centre, 11 Sadler Gate, Derby DE1 3NL' };
+  var trainerFor = function (sec, subj) { return sec === 'Adult care' ? 0 : sec === 'Health & safety' ? 1 : sec === 'Education' ? 2 : sec === 'Children’s homes' ? 3 : subj === 'First aid' ? 1 : 2; };
+  var S = RAW.map(function (a, i) {
+    var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + a[4]); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + (a[4] < 0 ? -1 : 1));
+    var tr = trainerFor(a[1], a[9]), h = a[5], st = h >= 6 ? [9, 0] : h === 4 ? [9, 30] : h === 2 ? (i % 2 ? [10, 0] : [13, 30]) : [14, 0];
+    return { id: i, t: a[0], sec: a[1], fmt: a[2], town: a[3], d: d, date: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }), long: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }), hrs: h, left: a[6], c: a[7], img: '../../img/' + a[8] + '-m.jpg', big: '../../img/' + a[8] + (BIG.indexOf(a[8]) > -1 ? '-l.jpg' : '-m.jpg'), subj: a[9], status: a[10] || 'up', tr: tr, kind: TR[tr].org ? 'Organisation trainer' : 'Freelance trainer', prov: TR[tr].org ? ORG.n : TR[tr].n, book: i % 4 === 3 ? 'Group booking' : 'Open places', st: st };
+  });
+  var UP = S.filter(function (s) { return s.status === 'up'; });
+  var SECTORS = ['Adult care', 'Children’s homes', 'Early years', 'Education', 'Health & safety'];
+  var t12 = function (h, m) { return (h % 12 || 12) + (m ? ':' + (m < 10 ? '0' : '') + m : '') + (h < 12 ? 'am' : 'pm'); };
+  var startTxt = function (s) { return t12(s.st[0], s.st[1]); };
+  var endHM = function (s) { var e = s.st[0] * 60 + s.st[1] + s.hrs * 60 + (s.hrs >= 6 ? 30 : 0); return [Math.floor(e / 60), e % 60]; };
+  var timeTxt = function (s) { var e = endHM(s); return startTxt(s) + ' to ' + t12(e[0], e[1]); };
+  var place = function (s) { return s.fmt === 'Virtual' ? 'Virtual' : s.town; };
+  var url = function (s) { return '../session/?id=' + s.id; };
+
+  /* ---------- small pop-ups and messages ---------- */
+  var tst, ov, last;
+  function toast(t) { if (!tst) { tst = document.createElement('div'); tst.className = 'b-toast'; tst.setAttribute('role', 'status'); document.body.appendChild(tst); } tst.textContent = t; tst.classList.add('on'); clearTimeout(tst.t); tst.t = setTimeout(function () { tst.classList.remove('on'); }, 2600); }
+  function pop(title, body) {
+    close(); last = document.activeElement;
+    ov = document.createElement('div'); ov.className = 'b-ov pg-ov';
+    ov.innerHTML = '<div class="b-modal" role="dialog" aria-modal="true" aria-labelledby="pg-mt"><div class="b-mh"><h3 id="pg-mt">' + title + '</h3><button type="button" class="b-x" data-pgclose aria-label="Close">' + IC.x + '</button></div><div class="b-mb">' + body + '</div></div>';
+    document.body.appendChild(ov); document.documentElement.classList.add('b-lock');
+    ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); });
+    setTimeout(function () { var x = $('.b-x', ov); if (x) x.focus({ preventScroll: true }); }, 30);
+    return ov;
+  }
+  function close() { if (!ov) return; ov.remove(); ov = null; if (!$('.b-ov:not(.pg-ov)') && ($('.b-bk') || {}).hidden !== false) document.documentElement.classList.remove('b-lock'); if (last && last.focus) last.focus({ preventScroll: true }); }
+  document.addEventListener('keydown', function (e) {
+    if (!ov) return;
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); }
+    if (e.key === 'Tab') { var f = $$('button,a[href],input,select,textarea', ov).filter(function (x) { return x.offsetParent; }); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } }
+  }, true);
+  // One message for everything that belongs to the dashboard stage (sign in, accounts, booking checkout).
+  function next(what) {
+    pop('Coming in the next stage', '<p class="nx-i">' + IC.info + '<span><b>' + esc(what) + ' is part of the dashboard stage.</b> We build accounts, sign-in and booking checkout next.</span></p><p class="b-sub">In this preview you can look around every page, add places to your basket and ask us anything in the live chat.</p><div class="b-row"><button type="button" class="b-btn" data-chat>Ask in live chat</button><button type="button" class="b-btn ghost" data-pgclose>Back to the page</button></div>');
+  }
+  function share(title, link) {
+    link = link || location.href;
+    if (navigator.share) { navigator.share({ title: title, url: link }).catch(function () {}); return; }
+    var done = function () { toast('Link copied'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { pop('Share this page', '<label class="b-form"><span>Copy this link</span><input value="' + esc(link) + '" readonly onfocus="this.select()"></label>'); });
+    else pop('Share this page', '<label class="b-form"><span>Copy this link</span><input value="' + esc(link) + '" readonly onfocus="this.select()"></label>');
+  }
+  function save(name, text, type) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400); toast('Downloaded ' + name);
+  }
+
+  /* ---------- calendar files and links ---------- */
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var stamp = function (d, hm) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(hm[0]) + pad(hm[1]) + '00'; };
+  var iso = function (d, hm) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(hm[0]) + ':' + pad(hm[1]) + ':00'; };
+  var where = function (s) { return s.fmt === 'Virtual' ? 'Online (joining link sent after booking)' : VENUE[s.town]; };
+  var abs = function (s) { return new URL(url(s), location.href).href; };
+  function vevent(s) { return ['BEGIN:VEVENT', 'UID:bat-example-' + s.id + '@bookatrainer.example', 'DTSTAMP:' + stamp(new Date(), [9, 0]), 'DTSTART;TZID=Europe/London:' + stamp(s.d, s.st), 'DTEND;TZID=Europe/London:' + stamp(s.d, endHM(s)), 'SUMMARY:' + s.t + ' (example)', 'LOCATION:' + where(s).replace(/,/g, '\\,'), 'DESCRIPTION:Example Book A Trainer session. ' + abs(s), 'END:VEVENT'].join('\r\n'); }
+  function ics(list) { return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Book A Trainer//Prototype//EN', 'CALSCALE:GREGORIAN'].concat(list.map(vevent)).concat(['END:VCALENDAR']).join('\r\n'); }
+  function gcal(s) { return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(s.t + ' (example)') + '&dates=' + stamp(s.d, s.st) + '/' + stamp(s.d, endHM(s)) + '&ctz=Europe/London&location=' + encodeURIComponent(where(s)) + '&details=' + encodeURIComponent('Example Book A Trainer session. ' + abs(s)); }
+  function ocal(s, host) { return 'https://' + host + '/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=' + encodeURIComponent(s.t + ' (example)') + '&startdt=' + encodeURIComponent(iso(s.d, s.st)) + '&enddt=' + encodeURIComponent(iso(s.d, endHM(s))) + '&location=' + encodeURIComponent(where(s)) + '&body=' + encodeURIComponent('Example Book A Trainer session. ' + abs(s)); }
+  function calPop(s) {
+    var f = 'book-a-trainer-' + s.t.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.ics';
+    var b = pop('Add to your calendar', '<p class="b-sub">' + esc(s.t) + ' · ' + esc(s.long) + ', ' + timeTxt(s) + '</p><div class="cal-o"><a class="b-btn ghost" href="' + esc(gcal(s)) + '" target="_blank" rel="noopener">Google Calendar</a><a class="b-btn ghost" href="' + esc(ocal(s, 'outlook.office.com')) + '" target="_blank" rel="noopener">Outlook and Microsoft 365</a><a class="b-btn ghost" href="' + esc(ocal(s, 'outlook.live.com')) + '" target="_blank" rel="noopener">Outlook.com</a><button type="button" class="b-btn ghost" data-ics>Apple Calendar</button><button type="button" class="b-btn ghost" data-ics>Samsung Calendar</button><button type="button" class="b-btn ghost" data-ics>Download .ics file</button></div><p class="b-sm">Apple and Samsung calendars open the .ics file. Once you’ve booked, your dashboard calendar keeps every session in sync.</p>');
+    $$('[data-ics]', b).forEach(function (x) { x.addEventListener('click', function () { save(f, ics([s]), 'text/calendar;charset=utf-8'); }); });
+  }
+
+  /* ---------- cards and paged lists ---------- */
+  function meta(s) { return '<ul><li>' + IC.cal + esc(s.date) + '</li><li>' + (s.fmt === 'Virtual' ? IC.screen : IC.pin) + esc(place(s)) + '</li><li>' + IC.clock + hrsTxt(s.hrs) + '</li></ul>'; }
+  function card(s) {
+    var foot = s.status === 'up' ? '<p><b>' + cr(s.c) + '</b><small>' + gbp(s.c * CREDIT) + ' a place · ' + s.left + ' left</small></p><button type="button" class="b-btn sm" data-add="' + s.id + '" aria-label="Book a place on ' + esc(s.t) + '">Book</button>'
+      : '<p><b>' + (s.status === 'done' ? 'Finished' : 'Cancelled') + '</b><small>' + (s.status === 'done' ? 'Certificates issued' : 'Places refunded in credits') + '</small></p><a class="b-btn sm ghost" href="' + url(s) + '">View</a>';
+    return '<article class="ses' + (s.status === 'up' ? '' : ' past') + '"><a class="ses-p" href="' + url(s) + '" tabindex="-1" aria-hidden="true"><img src="' + s.img + '" alt="" loading="lazy" width="640" height="427"><span class="fm">' + esc(s.status === 'off' ? 'Cancelled' : s.status === 'done' ? 'Finished' : s.fmt) + '</span></a><div class="ses-b"><small class="sc">' + esc(s.sec) + '</small><h3><a href="' + url(s) + '">' + esc(s.t) + '</a></h3>' + meta(s) + '<div class="ses-f">' + foot + '</div></div></article>';
+  }
+  function pager(host, label, per, render, after) {
+    var P = { page: 0, items: [] }, box = $('.sl', host) || $('[data-items]', host), pg = $('.b-pg', host);
+    P.draw = function (keep) {
+      var n = typeof per === 'function' ? per() : per, all = P.items, pages = Math.max(1, Math.ceil(all.length / n)); if (!keep) P.page = 0; P.page = Math.min(P.page, pages - 1);
+      var part = all.slice(P.page * n, P.page * n + n); box.innerHTML = render(part, all);
+      $('p', pg).textContent = all.length ? 'Showing ' + (part.length === 1 ? (P.page * n + 1) : (P.page * n + 1) + '–' + (P.page * n + part.length)) + ' of ' + all.length + ' ' + (all.length === 1 ? label.replace(/s$/, '') : label) : '';
+      var h = ''; if (all.length > n) { h = '<button type="button" data-p="' + (P.page - 1) + '"' + (P.page ? '' : ' disabled') + '>Prev</button>'; for (var i = 0; i < pages; i++) h += '<button type="button" data-p="' + i + '" class="n' + (i === P.page ? ' on' : '') + '" aria-label="Page ' + (i + 1) + '"' + (i === P.page ? ' aria-current="page"' : '') + '>' + (i + 1) + '</button>'; h += '<span class="pof" aria-hidden="true">Page ' + (P.page + 1) + ' of ' + pages + '</span>'; h += '<button type="button" data-p="' + (P.page + 1) + '"' + (P.page < pages - 1 ? '' : ' disabled') + '>Next</button>'; }
+      $('nav', pg).innerHTML = h; pg.hidden = !all.length; if (after) after(part);
+    };
+    pg.addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (!b || b.disabled) return; P.page = +b.dataset.p; P.draw(true); var r = host.getBoundingClientRect(); if (r.top < 80) window.scrollTo({ top: r.top + scrollY - 100, behavior: 'smooth' }); });
+    return P;
+  }
+  // [data-cards="up|trainer:0|org|sector:Adult care|ids:1,2"] small session lists with pagination
+  function cardList(h) {
+    var k = h.dataset.cards, id = +URLP.get('id') || 0, items;
+    if (k === 'up') items = UP;
+    else if (k === 'trainer') items = UP.filter(function (s) { return s.tr === (TR[id] ? id : 0); });
+    else if (k === 'org') items = UP.filter(function (s) { return s.prov === ORG.n; });
+    else if (k.indexOf('ids:') === 0) items = k.slice(4).split(',').map(function (i) { return S[+i]; });
+    else items = UP.filter(function (s) { return s.sec === k; });
+    if (h.dataset.not) items = items.filter(function (s) { return s.id !== +h.dataset.not; });
+    var P = pager(h, h.dataset.label || 'example sessions', +h.dataset.per || 3, function (part) { return part.map(card).join(''); });
+    P.items = items; P.draw();
+  }
+
+  /* ---------- Find training ---------- */
+  function finder(h) {
+    var f = $('form', h), box = $('.sl', h), cal = $('.cal', h), sortS = $('[name=sort]', h), st = 'up', view = 'list', ids = null, month = null;
+    var per = function () { return window.innerWidth < 700 ? 6 : 9; };
+    var P = pager(h, 'example sessions', per, function (part) { return part.length ? part.map(card).join('') : ''; }, function () {});
+    function val(n) { return f.elements[n] ? f.elements[n].value : ''; }
+    function checked(n) { return $$('[name="' + n + '"]:checked', f).map(function (x) { return x.value; }); }
+    function match(s, skipStatus) {
+      var q = val('q').trim().toLowerCase(), when = val('when'), from = val('from'), to = val('to'), now = new Date(); now.setHours(0, 0, 0, 0);
+      if (!skipStatus && s.status !== st) return false;
+      if (ids && ids.indexOf(s.id) < 0) return false;
+      if (q && (s.t + ' ' + s.sec + ' ' + s.subj + ' ' + s.town + ' ' + s.fmt + ' ' + TR[s.tr].n + ' ' + s.prov).toLowerCase().indexOf(q) < 0) return false;
+      if (val('sec') && s.sec !== val('sec')) return false;
+      if (val('subj') && s.subj !== val('subj')) return false;
+      if (val('town') && s.town !== val('town')) return false;
+      if (val('tr') && s.tr !== +val('tr')) return false;
+      var fm = checked('fmt'), bk = checked('book'), kd = checked('kind');
+      if (fm.length && fm.indexOf(s.fmt) < 0) return false; if (bk.length && bk.indexOf(s.book) < 0) return false; if (kd.length && kd.indexOf(s.kind) < 0) return false;
+      var day = new Date(s.d); day.setHours(0, 0, 0, 0);
+      if (/^\d+$/.test(when)) { var lim = new Date(now); lim.setDate(lim.getDate() + +when); if (day < now || day > lim) return false; }
+      if (when === 'past' && day >= now) return false;
+      if (when === 'day' && from && iso(day, [0, 0]).slice(0, 10) !== from) return false;
+      if (when === 'range') { var k = iso(day, [0, 0]).slice(0, 10); if (from && k < from) return false; if (to && k > to) return false; }
+      return true;
+    }
+    function list() {
+      var l = S.filter(function (s) { return match(s); }), o = sortS.value;
+      l.sort(function (a, b) { return o === 'late' ? b.d - a.d : o === 'az' ? a.t.localeCompare(b.t) || a.d - b.d : a.d - b.d; });
+      return l;
+    }
+    function count() {
+      var n = 0, act = [];
+      ['q', 'sec', 'subj', 'town', 'tr', 'when'].forEach(function (k) { if (val(k)) n++; }); n += checked('fmt').length + checked('book').length + checked('kind').length; if (ids) n++;
+      $('[data-fcount]', h).textContent = n ? ' (' + n + ')' : '';
+      $('[data-only-note]', h).hidden = !ids;
+      return n;
+    }
+    function draw(keep) {
+      var l = list(); P.items = l; count();
+      $$('[data-st]', h).forEach(function (b) { var k = b.dataset.st, c = S.filter(function (s) { return s.status === k && match(s, true); }).length; $('em', b).textContent = c; b.classList.toggle('on', k === st); b.setAttribute('aria-pressed', k === st); });
+      var none = $('.sl-none', h); none.hidden = !!l.length;
+      if (view === 'cal') { box.hidden = true; $('.b-pg', h).hidden = true; cal.hidden = false; drawCal(l); $('[data-rcount]', h).textContent = l.length ? l.length + (l.length === 1 ? ' example session' : ' example sessions') + ' match' : ''; }
+      else { cal.hidden = true; box.hidden = !l.length; P.draw(keep); $('[data-rcount]', h).textContent = ''; }
+      $('[data-icsall]', h).disabled = !l.length; $('.fr-e', h).hidden = !l.length;
+      // say why nothing matches when it's the dates
+      var w = val('when'), hint = '', fr = val('from'), to = val('to'), today = iso(new Date(), [0, 0]).slice(0, 10);
+      if (w === 'range' && fr && to && to < fr) hint = 'The end date is before the start date. Change one of them.';
+      else if (w === 'past' && st === 'up') hint = 'Upcoming sessions can’t be in the past. Look at Completed or Cancelled.';
+      else if (st === 'up' && (w === 'day' || w === 'range') && (to || fr) && (to || fr) < today) hint = 'That date has passed. Look at Completed or Cancelled.';
+      var hp = $('[data-hint]', h); hp.textContent = hint; hp.hidden = !hint;
+      syncURL();
+    }
+    // keep every filter in the address, so Back, reload and shared links show the same list
+    function syncURL() {
+      var q = new URLSearchParams();
+      ['q', 'sec', 'subj', 'town', 'tr', 'when'].forEach(function (k) { if (val(k)) q.set(k, val(k)); });
+      if (val('when') === 'day' || val('when') === 'range') { if (val('from')) q.set('from', val('from')); if (val('when') === 'range' && val('to')) q.set('to', val('to')); }
+      ['fmt', 'book', 'kind'].forEach(function (k) { var c = checked(k); if (c.length) q.set(k, c.join('|')); });
+      if (st !== 'up') q.set('st', st); if (sortS.value !== 'soon') q.set('sort', sortS.value); if (view !== 'list') q.set('view', view); if (ids) q.set('ids', ids.join(','));
+      var nu = location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash;
+      if (nu !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', nu);
+    }
+    function drawCal(l) {
+      if (!month) { var first = l[0] ? l[0].d : new Date(); month = new Date(first.getFullYear(), first.getMonth(), 1); }
+      var y = month.getFullYear(), m = month.getMonth(), start = new Date(y, m, 1), off = (start.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), today = new Date();
+      var byDay = {}; l.forEach(function (s) { if (s.d.getFullYear() === y && s.d.getMonth() === m) (byDay[s.d.getDate()] = byDay[s.d.getDate()] || []).push(s); });
+      var inMonth = Object.keys(byDay).length;
+      var g = '<div class="cal-h"><button type="button" data-mon="-1" aria-label="Previous month">' + IC.left + '</button><h3 aria-live="polite">' + start.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + '</h3><button type="button" data-mon="1" aria-label="Next month">' + IC.right + '</button></div>';
+      g += '<div class="cal-g" role="grid"><div class="cal-w" role="row">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(function (d) { return '<span role="columnheader">' + d + '</span>'; }).join('') + '</div><div class="cal-d">';
+      for (var i = 0; i < off; i++) g += '<div class="cal-c x" aria-hidden="true"></div>';
+      for (var d = 1; d <= days; d++) { var ss = byDay[d] || [], isT = today.getFullYear() === y && today.getMonth() === m && today.getDate() === d; g += '<div class="cal-c' + (ss.length ? ' has' : ' none') + (isT ? ' today' : '') + '"><b>' + d + '<i> ' + new Date(y, m, d).toLocaleDateString('en-GB', { weekday: 'long' }) + '</i></b>' + ss.map(function (s) { return '<a href="' + url(s) + '"><small>' + startTxt(s) + '</small>' + esc(s.t) + '</a>'; }).join('') + '</div>'; }
+      g += '</div></div>' + (inMonth ? '' : '<p class="cal-e">No matching example sessions this month. Use the arrows to look at other months.</p>');
+      cal.innerHTML = g;
+    }
+    // read the address: every filter, the status tab, sort and view (see syncURL)
+    function fromURL() {
+      var U = new URLSearchParams(location.search); f.reset();
+      ['q', 'sec', 'subj', 'town', 'tr', 'when', 'from', 'to'].forEach(function (k) { var v = U.get(k), el = f.elements[k]; if (v == null || !el) return; el.value = v; if (el.tagName === 'SELECT' && el.value !== v) el.value = ''; });
+      ['fmt', 'book', 'kind'].forEach(function (k) { var v = U.get(k); if (v) { var on = v.split('|'); $$('[name="' + k + '"]', f).forEach(function (x) { x.checked = on.indexOf(x.value) > -1; }); } });
+      st = ['up', 'done', 'off'].indexOf(U.get('st')) > -1 ? U.get('st') : 'up';
+      sortS.value = ['soon', 'late', 'az'].indexOf(U.get('sort')) > -1 ? U.get('sort') : 'soon';
+      view = U.get('view') === 'cal' ? 'cal' : 'list'; $$('[data-view]', h).forEach(function (x) { x.classList.toggle('on', x.dataset.view === view); x.setAttribute('aria-pressed', x.dataset.view === view); });
+      ids = U.get('ids') ? U.get('ids').split(',').map(Number).filter(function (n) { return n >= 0 && n < UP.length; }) : null; if (ids && !ids.length) ids = null;
+    }
+    fromURL();
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { fromURL(); rng(); month = null; draw(true); } });
+    function rng() { var w = val('when'); $('[data-range]', h).hidden = !(w === 'day' || w === 'range'); $('[data-to]', h).hidden = w !== 'range'; $('[data-from-l]', h).textContent = w === 'day' ? 'Date' : 'From'; }
+    f.addEventListener('input', function (e) { if (e.target.name === 'when') rng(); month = null; draw(); });
+    f.addEventListener('change', function (e) { if (e.target.name === 'when') { rng(); if (e.target.value === 'past' && st === 'up') { st = 'done'; toast('Showing completed sessions'); } else if (e.target.value !== 'past' && e.target.value && st !== 'up') st = 'up'; } month = null; draw(); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); });
+    sortS.addEventListener('change', function () { draw(); });
+    h.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.st) { st = b.dataset.st; month = null; draw(); }
+      if (b.dataset.view) { view = b.dataset.view; $$('[data-view]', h).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); draw(); }
+      if (b.dataset.mon) { month = new Date(month.getFullYear(), month.getMonth() + +b.dataset.mon, 1); drawCal(list()); $('[data-mon="' + b.dataset.mon + '"]', h).focus(); }
+      if ('clearall' in b.dataset) { f.reset(); ids = null; st = 'up'; rng(); month = null; draw(); toast('Filters cleared'); }
+      if ('allids' in b.dataset) { ids = null; draw(); }
+      if ('ftoggle' in b.dataset) { var o = h.classList.toggle('fl-open'); b.setAttribute('aria-expanded', o); if (o) $('#filters').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if ('fdone' in b.dataset) { h.classList.remove('fl-open'); $('[data-ftoggle]', h).setAttribute('aria-expanded', 'false'); $('[data-ftoggle]', h).focus(); }
+      if ('icsall' in b.dataset) save('book-a-trainer-sessions.ics', ics(list()), 'text/calendar;charset=utf-8');
+    });
+    // the AI finder's "See in the full list" button filters this list
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-only]'); if (!b) return; e.stopPropagation(); e.preventDefault(); f.reset(); rng(); st = 'up'; ids = b.dataset.only.split(',').map(Number); view = 'list'; $$('[data-view]', h).forEach(function (x) { x.classList.toggle('on', x.dataset.view === 'list'); }); draw(); h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, true);
+    var t; window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (view === 'list') P.draw(true); }, 200); });
+    rng(); draw();
+  }
+
+  /* ---------- FAQs (the same answers the AI Training Assistant uses) ---------- */
+  var FAQ = (window.BAT && window.BAT.FAQ) || []; // one list, shared with the chat (v2/common.js)
+  var FCAT = { all: 'All', start: 'Getting started', credits: 'Credits and plans', orgs: 'Organisations', trainers: 'Trainers', learners: 'Learners', safety: 'Safety and disputes' };
+  var chev = sv('<path d="m6 9 6 6 6-6"/>');
+  function faqs(h) {
+    var cat = 'all', q = $('input[type=search]', h);
+    var P = pager(h, 'questions', 8, function (part) { return part.map(function (x, i) { return '<details' + (i === 0 && !q.value ? ' open' : '') + '><summary>' + esc(x[1]) + '<i>' + chev + '</i></summary><p>' + esc(x[2]) + '</p></details>'; }).join(''); });
+    $('.b-tabs', h).innerHTML = Object.keys(FCAT).map(function (k) { return '<button type="button" data-cat="' + k + '">' + FCAT[k] + ' <em>' + (k === 'all' ? FAQ.length : FAQ.filter(function (x) { return x[0] === k; }).length) + '</em></button>'; }).join('');
+    function draw() {
+      var s = q.value.trim().toLowerCase();
+      P.items = FAQ.filter(function (x) { return (cat === 'all' || x[0] === cat) && (!s || (x[1] + ' ' + x[2]).toLowerCase().indexOf(s) > -1); });
+      $$('[data-cat]', h).forEach(function (b) { b.classList.toggle('on', b.dataset.cat === cat); b.setAttribute('aria-pressed', b.dataset.cat === cat); });
+      $('.sl-none', h).hidden = !!P.items.length; P.draw();
+      var hint = $('[data-fhint]', h); if (!hint) { hint = document.createElement('p'); hint.className = 'sl-hint'; hint.setAttribute('data-fhint', ''); $('.sl-none b', h).insertAdjacentElement('afterend', hint); }
+      var other = cat !== 'all' && s ? FAQ.filter(function (x) { return (x[1] + ' ' + x[2]).toLowerCase().indexOf(s) > -1; }).length : 0;
+      hint.innerHTML = cat !== 'all' ? 'You’re looking in “' + esc(FCAT[cat]) + '” only.' + (other ? ' ' + other + (other === 1 ? ' answer matches' : ' answers match') + ' in other topics. <button type="button" class="lnk" data-cat="all">Search all topics</button>' : '') : '';
+      hint.hidden = !hint.innerHTML;
+    }
+    h.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.cat) { cat = b.dataset.cat; draw(); } if ('fclear' in b.dataset) { q.value = ''; cat = 'all'; draw(); q.focus(); } });
+    q.addEventListener('input', draw); $('form', h).addEventListener('submit', function (e) { e.preventDefault(); draw(); var n = P.items.length; toast(n ? n + (n === 1 ? ' question found' : ' questions found') : 'No questions match that'); var f = $('[data-items] summary', h); if (f) f.focus(); });
+    if (URLP.get('cat') && FCAT[URLP.get('cat')]) cat = URLP.get('cat');
+    draw();
+  }
+
+  /* ---------- session page ---------- */
+  var OUTC = {
+    'Safeguarding': ['Recognise the signs that someone may be at risk of harm or abuse', 'Know who to tell, how quickly, and what to write down', 'Understand the law and your local procedures in plain words', 'Practise what to say when someone tells you something worrying', 'Know how to look after yourself after a difficult disclosure'],
+    'First aid': ['Check the scene is safe and call for help the right way', 'Give CPR and use a defibrillator with confidence', 'Help someone who is choking, bleeding or in shock', 'Treat burns, sprains and common injuries', 'Record what happened and what you did'],
+    'Moving and handling': ['Plan a move with a quick risk check', 'Use slide sheets, hoists and frames safely', 'Protect your back with good posture and teamwork', 'Keep the person you support involved and comfortable', 'Know when to stop and ask for help'],
+    'default': ['Explain the key ideas in plain words', 'Spot common situations in your own setting', 'Practise with real examples and short role plays', 'Know what to record and who to tell', 'Leave with a simple plan to use at work']
+  };
+  var outc = function (s) { return OUTC[s.subj] || OUTC['default']; };
+  function breakdown(s) {
+    var rows = [['Welcome and what we’ll cover', 15], ['Key ideas and the law, in plain words', 35], ['Real examples from your sector', 40], ['Practice in small groups', 45], ['Questions, short check and next steps', 25]];
+    if (s.hrs >= 4) rows.splice(3, 0, ['Break', 15]); if (s.hrs >= 6) rows.splice(5, 0, ['Lunch', 30], ['Case studies and practice', 90]);
+    var tot = rows.reduce(function (n, r) { return n + r[1]; }, 0), k = s.hrs * 60 / tot, t = s.st[0] * 60 + s.st[1];
+    return rows.map(function (r) { var a = t; t += Math.round(r[1] * k / 5) * 5; return '<li><b>' + t12(Math.floor(a / 60), a % 60) + '</b><span>' + r[0] + '</span></li>'; }).join('');
+  }
+  function notFound(h, what, back, backTxt) {
+    document.title = what + ' not found | Book A Trainer';
+    var c = $('[data-crumb] [aria-current]'); if (c) c.textContent = what + ' not found';
+    h.innerHTML = '<section class="phd np nf"><div class="wrap"><p class="nf-c" aria-hidden="true">404</p><h1>We can’t find that ' + what.toLowerCase() + '</h1><p class="ld">The link may be wrong, or the ' + what.toLowerCase() + ' may have been removed.</p><div class="b-row"><a class="b-btn" href="' + back + '">' + backTxt + ' ' + IC.arrow + '</a><a class="b-btn ghost" href="../">Go to the home page</a><button type="button" class="b-btn ghost" data-chat>Ask in the chat</button></div></div></section>';
+  }
+  function validId(list) { var v = URLP.get('id'); return v !== null && /^\d+$/.test(v) && list[+v] ? +v : -1; }
+  function sessionPage(h) {
+    if (validId(S) < 0) return notFound(h, 'Session', '../find-training/', 'Find training');
+    var s = S[+URLP.get('id')], T = TR[s.tr], up = s.status === 'up', ago = function (n) { var d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+    document.title = s.t + ' | Book A Trainer';
+    var crumb = $('[data-crumb]'); if (crumb) crumb.innerHTML = '<a href="../">Home</a><span aria-hidden="true">/</span><a href="../find-training/">Find training</a><span aria-hidden="true">/</span><a href="../find-training/?sec=' + encodeURIComponent(s.sec) + '">' + esc(s.sec) + '</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(s.t) + '</span>';
+    var status = up ? '' : '<p class="st-b">' + IC.info + (s.status === 'done' ? 'This example session has finished. Certificates have been issued to everyone who attended.' : 'This example session was cancelled by the provider. Everyone booked got their credits back.') + '</p>';
+    var venue = s.fmt === 'Virtual' ? '<p><b>Online</b> The joining link is sent by email 24 hours before the session, and appears on your dashboard once you’ve booked.</p><p class="b-sm">Join from a laptop or tablet with a camera and microphone.</p>'
+      : '<p><b>' + esc(VENUE[s.town].split(',')[0]) + '</b> ' + esc(VENUE[s.town].split(',').slice(1).join(',').trim()) + '</p><a class="b-btn ghost sm" href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(VENUE[s.town]) + '" target="_blank" rel="noopener">' + IC.pin + 'Open in Google Maps</a><p class="b-sm">Example address for this prototype.</p>';
+    var files = [['Course outline', 'outline'], ['Pre-course reading', 'reading'], [s.fmt === 'Virtual' ? 'How to join online' : 'Venue and parking', 'venue']];
+    h.innerHTML =
+      '<section class="sp-h"><div class="wrap two"><div><p class="b-tag">Example session · ' + esc(s.sec) + '</p><h1>' + esc(s.t) + '</h1>' + status +
+      '<ul class="sp-m"><li>' + IC.cal + '<span><b>' + esc(s.long) + '</b><small>' + timeTxt(s) + '</small></span></li><li>' + (s.fmt === 'Virtual' ? IC.screen : IC.pin) + '<span><b>' + (s.fmt === 'Virtual' ? 'Virtual' : 'At venue, ' + esc(s.town)) + '</b><small>' + (s.fmt === 'Virtual' ? 'Live online session' : esc(VENUE[s.town].split(',')[0])) + '</small></span></li><li>' + IC.clock + '<span><b>' + hrsTxt(s.hrs) + '</b><small>' + esc(s.book) + '</small></span></li></ul>' +
+      '<p class="sp-by">Provided by <a href="' + (T.org ? '../organisation/' : '../trainer/?id=' + s.tr) + '">' + esc(s.prov) + '</a> · Trainer <a href="../trainer/?id=' + s.tr + '">' + esc(T.n) + '</a></p>' +
+      '<div class="b-row"><button type="button" class="b-btn" ' + (up ? 'data-add="' + s.id + '">Book a place ' + IC.arrow : 'data-similar>Find similar sessions ' + IC.arrow) + '</button><button type="button" class="b-btn ghost" data-sshare>' + IC.share + 'Share</button>' + (up ? '<button type="button" class="b-btn ghost" data-scal>' + IC.cal + 'Add to calendar</button>' : '') + '</div></div>' +
+      '<div class="tall"><img src="' + s.big + '" alt="Photo for ' + esc(s.t) + '" width="1600" height="1067"></div></div></section>' +
+      '<section class="t0"><div class="wrap sp-g"><div class="sp-c">' +
+      '<div class="tb" data-tabs><div class="tb-b sp-t" role="group" aria-label="Session information"><button type="button" data-tab="d">Session details</button><button type="button" data-tab="f">Downloads</button><button type="button" data-tab="l">Information for learners</button><button type="button" data-tab="b">Course breakdown</button></div>' +
+      '<div class="pn" data-panel="d"><h2 class="h3">About this session</h2><p>' + esc(s.t) + ' is a practical ' + s.hrs + '-hour session for people working in ' + esc(s.sec.toLowerCase()) + '. ' + esc(T.n.split(' ')[0]) + ' uses real situations from ' + esc(s.sec.toLowerCase()) + ' settings, so everyone leaves knowing what to do at work. Written by the provider, checked by AI for plain English.</p>' +
+      '<h3>Learning outcomes</h3><ol class="lo">' + outc(s).map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ol>' +
+      '<h3>Course information</h3><dl class="dl"><div><dt>Subject</dt><dd>' + esc(s.subj) + '</dd></div><div><dt>Sector</dt><dd>' + esc(s.sec) + '</dd></div><div><dt>Level</dt><dd>' + (s.c >= 4 ? 'Level 3' : 'Level 2') + '</dd></div><div><dt>Length</dt><dd>' + hrsTxt(s.hrs) + '</dd></div><div><dt>Booking</dt><dd>' + esc(s.book) + '</dd></div><div><dt>Trainer</dt><dd>' + esc(s.kind) + '</dd></div><div><dt>Certificate</dt><dd>Issued when the register is signed off</dd></div><div><dt>Renewal</dt><dd>Recommended every ' + (s.subj === 'First aid' ? '3 years' : 'year') + '</dd></div></dl>' +
+      '<h3>' + (s.fmt === 'Virtual' ? 'Joining link' : 'Venue') + '</h3><div class="ven">' + venue + '</div>' +
+      '<h3>Special instructions</h3><p>' + (s.subj === 'First aid' || s.subj === 'Moving and handling' ? 'Wear comfortable clothes you can kneel and move in. Tell the trainer before the day about any injury or health condition.' : s.fmt === 'Virtual' ? 'Please join 5 minutes early to test your sound. Keep your camera on if you can, as there is group work.' : 'Please arrive 10 minutes early and bring photo ID. Tea and coffee are provided.') + '</p></div>' +
+      '<div class="pn" data-panel="f"><h2 class="h3">Downloads</h2><p class="b-sub">Sample files for this prototype. On the live site the provider adds their own.</p><ul class="dlf">' + files.map(function (x) { return '<li>' + IC.doc + '<span><b>' + x[0] + '</b><small>Text file · sample</small></span><button type="button" class="b-btn ghost sm" data-file="' + x[1] + '">' + IC.down + 'Download</button></li>'; }).join('') + '</ul></div>' +
+      '<div class="pn" data-panel="l"><h2 class="h3">Information for learners</h2><ul class="ck lc"><li>' + IC.check + '<span><b>Before the day</b><small>Read the pre-course notes in Downloads. It takes about 15 minutes.</small></span></li><li>' + IC.check + '<span><b>What to bring</b><small>' + (s.fmt === 'Virtual' ? 'A laptop or tablet with a camera, and a quiet space.' : 'Photo ID, a pen, and any glasses you need for reading.') + '</small></span></li><li>' + IC.check + '<span><b>Access needs</b><small>Tell us in the chat and we’ll pass it to the trainer. ' + (s.fmt === 'Virtual' ? 'Live captions are on for every online session.' : 'The venue has step-free access and an accessible toilet.') + '</small></span></li><li>' + IC.check + '<span><b>Your certificate</b><small>Issued automatically when the trainer signs off the register. It has a renewal date and a code employers can check.</small></span></li><li>' + IC.check + '<span><b>Can’t make it?</b><small>Change or cancel from your dashboard. Cancelling 7 days or more before gives your credits back.</small></span></li><li>' + IC.check + '<span><b>Running late</b><small>Message the trainer from your dashboard on the day.</small></span></li></ul></div>' +
+      '<div class="pn" data-panel="b"><h2 class="h3">Course breakdown</h2><p class="b-sub">' + esc(s.long) + ', ' + timeTxt(s) + '</p><ol class="tt">' + breakdown(s) + '</ol></div></div>' +
+      '<div class="sp-x"><h2>Your trainer and provider</h2><div class="who"><a class="tp" href="../trainer/?id=' + s.tr + '"><img src="../../img/' + T.img + '-m.jpg" alt="' + esc(T.n) + '" width="700" height="1050" loading="lazy"><span><b>' + esc(T.n) + '</b><small>' + esc(T.head) + ' · ' + T.yrs + ' years’ experience</small><em>' + IC.shield + 'ID, DBS and 3 references checked</em></span></a>' +
+      '<div class="tp pv"><span><small>Provided by</small><b>' + esc(s.prov) + '</b><small>' + (T.org ? 'Care homes and home care in ' + ORG.town : 'Freelance trainer · ' + esc(T.town)) + '</small></span><a class="b-btn ghost sm" href="' + (T.org ? '../organisation/' : '../trainer/?id=' + s.tr) + '">View profile</a></div></div></div>' +
+      '<div class="sp-x"><h2>Questions about this session</h2><div class="ac">' + [['Is lunch provided?', s.hrs >= 6 ? 'There’s a 30-minute lunch break. Tea and coffee are provided; please bring your own lunch.' : 'This session is short enough that there’s no lunch break. Tea and coffee are provided at venues.'], ['Will I get a certificate?', 'Yes. When the trainer signs off the register, your certificate is issued automatically, with a renewal date and its own code.'], ['Can my whole team come?', s.book === 'Group booking' ? 'Yes. This is a group booking, so you can book places for your whole team in one go.' : 'Yes, as long as there are places left. For a session just for your team, request a trainer.'], ['What if I need to cancel?', 'Cancel from your dashboard. If you cancel 7 days or more before the session, your credits go back to your balance.']].map(function (x) { return '<details><summary>' + x[0] + '<i>' + chev + '</i></summary><p>' + x[1] + '</p></details>'; }).join('') + '</div></div>' +
+      '<div class="sp-x"><h2>Session updates</h2><ol class="log">' + (up ? [[30, 'Session listed by ' + s.prov], [21, s.fmt === 'Virtual' ? 'Joining details set up' : 'Venue confirmed'], [14, 'Learning outcomes updated'], [6, '2 places booked'], [2, 'Downloads added']] : s.status === 'done' ? [[50, 'Session listed by ' + s.prov], [-1, 'Register signed off by ' + T.n], [-1, 'Certificates issued']] : [[40, 'Session listed by ' + s.prov], [3, 'Session cancelled by the provider'], [3, 'Credits returned to everyone booked']]).map(function (x) { return '<li><time>' + (x[0] < 0 ? s.d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ago(x[0])) + '</time><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ol><p class="b-sm">Example activity. On the live site this log updates as things change.</p></div>' +
+      '<div class="sp-x dsp" id="dispute"><h2>If something goes wrong</h2><ol class="steps"><li><b>Raise a dispute</b><span>From this session’s page, say what happened.</span></li><li><b>Talk it through</b><span>Agree a fair outcome with the other side, such as a refund in credits.</span></li><li><b>We step in</b><span>Pass it to Book A Trainer, or it moves to us automatically after 7 days with no reply.</span></li></ol><button type="button" class="b-btn ghost" data-next="Raising a dispute">Raise a dispute</button></div>' +
+      '</div><aside class="bkc"><p class="bkc-p"><b>' + cr(s.c) + '</b> <small>' + gbp(s.c * CREDIT) + ' a place</small></p>' + (up ? '<p class="bkc-l">' + IC.users + s.left + ' places left' + (s.book === 'Group booking' ? ' · group booking' : '') + '</p><button type="button" class="b-btn" data-add="' + s.id + '">Book a place ' + IC.arrow + '</button><button type="button" class="b-btn ghost" data-info="gift">Gift a place</button>' : '<p class="bkc-l">' + (s.status === 'done' ? 'This session has finished.' : 'This session was cancelled.') + '</p><button type="button" class="b-btn" data-similar>Find similar sessions</button>') +
+      '<button type="button" class="b-btn ghost" data-chat="Find training">Ask a question</button><div class="bkc-s"><b>Share</b><button type="button" data-sshare>' + IC.share + 'Share session</button><a href="mailto:?subject=' + encodeURIComponent(s.t + ' on Book A Trainer') + '&amp;body=' + encodeURIComponent('I thought this might be useful: ' + s.t + ', ' + s.long + '. ' + abs(s)) + '">' + IC.mail + 'Share by email</a>' + (up ? '<button type="button" data-scal>' + IC.cal + 'Add to calendar</button>' : '') + '</div><p class="b-sm">1 credit = £20. Prices exclude VAT. Example session.</p></aside></div></section>' +
+      '<section class="t0"><div class="wrap" data-cards="' + esc(s.sec) + '" data-not="' + s.id + '" data-per="4" data-label="sessions in ' + esc(s.sec.toLowerCase()) + '"><h2>More in ' + esc(s.sec.toLowerCase()) + '</h2><div class="sl sl4"></div><div class="b-pg"><p></p><nav aria-label="More sessions pages"></nav></div></div></section>';
+    h.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if ('sshare' in b.dataset) share(s.t + ' on Book A Trainer');
+      if ('scal' in b.dataset) calPop(s);
+      if ('similar' in b.dataset) location.href = '../find-training/?sec=' + encodeURIComponent(s.sec);
+      if (b.dataset.file) { var k = b.dataset.file, n = { outline: 'Course outline', reading: 'Pre-course reading', venue: s.fmt === 'Virtual' ? 'How to join online' : 'Venue and parking' }[k]; save(s.t.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + k + '.txt', n + ' (SAMPLE)\r\n' + s.t + '\r\n' + s.long + ', ' + timeTxt(s) + '\r\n\r\n' + (k === 'outline' ? 'Learning outcomes:\r\n' + outc(s).map(function (o, i) { return (i + 1) + '. ' + o; }).join('\r\n') : k === 'reading' ? 'Please read your organisation’s policy on ' + s.subj.toLowerCase() + ' before the session, and think of one situation from work you would like to talk about.' : where(s) + '\r\n' + (s.fmt === 'Virtual' ? 'The joining link is sent 24 hours before.' : 'Parking: pay and display nearby. Nearest station: city centre.')) + '\r\n\r\nExample file from the Book A Trainer prototype.\r\n'); }
+    });
+  }
+
+  /* ---------- trainer and organisation profiles ---------- */
+  function trainerPage(h) {
+    if (validId(TR) < 0) return notFound(h, 'Trainer', '../for-trainers/#trainers', 'See our trainers');
+    var id = +URLP.get('id'), T = TR[id], n = UP.filter(function (s) { return s.tr === id; }).length;
+    document.title = T.n + ', trainer | Book A Trainer';
+    var crumb = $('[data-crumb]'); if (crumb) crumb.innerHTML = '<a href="../">Home</a><span aria-hidden="true">/</span><a href="../for-trainers/">Trainers</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(T.n) + '</span>';
+    h.innerHTML = '<section class="pf-h"><div class="wrap pf"><div class="pf-i"><img src="../../img/' + T.img + '-l.jpg" alt="' + esc(T.n) + '" width="1100" height="1650"></div><div><p class="b-tag">Example trainer profile</p><h1>' + esc(T.n) + '</h1><p class="ld">' + esc(T.head) + ' · ' + esc(T.town) + ' and online</p><ul class="pf-s"><li><b>' + T.yrs + '</b><small>years training</small></li><li><b>' + n + '</b><small>open sessions</small></li><li><b>' + (T.org ? 'Organisation' : 'Freelance') + '</b><small>' + (T.org ? 'trainer at ' + ORG.n : 'trainer') + '</small></li></ul><div class="b-row"><button type="button" class="b-btn" data-request="' + esc(T.subj[0]) + ' with ' + esc(T.n) + '">Request this trainer ' + IC.arrow + '</button><button type="button" class="b-btn ghost" data-pshare>' + IC.share + 'Share profile</button></div></div></div></section>' +
+      '<section class="t0"><div class="wrap two pf-b"><div><h2>About ' + esc(T.n.split(' ')[0]) + '</h2><p class="ld">' + esc(T.bio) + '</p><h3>Subjects</h3><p class="chips">' + T.subj.map(function (x) { return '<a href="../find-training/?subj=' + encodeURIComponent(x) + '">' + esc(x) + '</a>'; }).join('') + '</p><h3>Sectors</h3><p class="chips">' + T.sectors.map(function (x) { return '<a href="../find-training/?sec=' + encodeURIComponent(x) + '">' + esc(x) + '</a>'; }).join('') + '</p><h3>Qualifications</h3><ul class="ql">' + T.quals.map(function (x) { return '<li>' + IC.check + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="card ckd"><h3>Checked by Book A Trainer</h3><ul class="ck one">' + [['Identity (KYC)', 'Photo ID checked'], ['Terms accepted', 'Agreed to the trainer terms and code of conduct'], ['DBS', 'Enhanced check, renewed every year'], ['Three references', 'From people they’ve trained or worked for'], ['Right to work', 'Checked when they joined'], ['Insurance', 'Public and professional liability'], ['Qualifications', 'Certificates seen by our team']].map(function (x) { return '<li>' + IC.shield + '<span><b>' + x[0] + '</b><small>' + x[1] + '</small></span></li>'; }).join('') + '</ul><p class="b-sm">Example checks for this prototype. Referee names are never shown in public.</p></div></div></section>' +
+      '<section class="t0"><div class="wrap" data-cards="trainer" data-per="4" data-label="sessions with ' + esc(T.n.split(' ')[0]) + '"><h2>Open sessions with ' + esc(T.n.split(' ')[0]) + '</h2><div class="sl sl4"></div><div class="b-pg"><p></p><nav aria-label="Session pages"></nav></div></div></section>' +
+      '<section class="t0"><div class="wrap"><h2>Other trainers</h2><div class="oth">' + TR.map(function (x, i) { return i === id ? '' : '<a class="tp" href="../trainer/?id=' + i + '"><img src="../../img/' + x.img + '-m.jpg" alt="" width="700" height="1050" loading="lazy"><span><b>' + esc(x.n) + '</b><small>' + esc(x.head) + '</small><em>' + IC.shield + 'Checked trainer</em></span></a>'; }).join('') + '</div></div></section>';
+    h.addEventListener('click', function (e) { if (e.target.closest('[data-pshare]')) share(T.n + ' on Book A Trainer'); });
+  }
+  function orgPage(h) {
+    h.addEventListener('click', function (e) { if (e.target.closest('[data-pshare]')) share(ORG.n + ' on Book A Trainer'); });
+  }
+
+  /* ---------- legal pages, contact, cookies ---------- */
+  function docPage(h) {
+    var doc = $('.doc-b', h), title = $('h1').textContent.trim();
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if ('ddown' in b.dataset) save('book-a-trainer-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-sample.txt', title + ' (SAMPLE TEXT, not legal advice)\r\nBook A Trainer prototype\r\n\r\n' + doc.innerText.replace(/\n{3,}/g, '\n\n').replace(/\n/g, '\r\n') + '\r\n');
+      if ('dprint' in b.dataset) { toast('Opening the print view'); setTimeout(function () { window.print(); }, 300); }
+      if ('dshare' in b.dataset) share(title + ' | Book A Trainer');
+    });
+  }
+  function cookiePop() {
+    var store = window.BAT && window.BAT.store, ck = (store && store.prefs().ck) || {};
+    var b = pop('Cookie settings', '<p class="b-sub">Choose which cookies we can use. Your choice is saved in this browser for 6 months.</p><div class="ckset"><label><input type="checkbox" checked disabled><span><b>Strictly necessary</b><small>Keep you signed in and your basket working. Always on.</small></span></label><label><input type="checkbox" name="an"' + (ck.an ? ' checked' : '') + '><span><b>Analytics</b><small>Help us see which pages people use, so we can improve them.</small></span></label><label><input type="checkbox" name="pr"' + (ck.pr ? ' checked' : '') + '><span><b>Preferences</b><small>Remember your language for your next visit (cookie bat_prefs). When this is off, your language is kept for this visit only.</small></span></label></div><div class="b-row"><button type="button" class="b-btn" data-cksave>Save my choices</button><button type="button" class="b-btn ghost" data-ckno>Necessary only</button></div>');
+    b.addEventListener('click', function (e) { var x = e.target.closest('[data-cksave],[data-ckno]'); if (!x) return; var all = 'ckno' in x.dataset ? false : null, an = $('[name=an]', b), pr = $('[name=pr]', b); var v = { an: all === false ? false : an.checked, pr: all === false ? false : pr.checked }; if (store) store.prefs({ ck: v }); if (window.BAT && window.BAT.keepLang) window.BAT.keepLang(); close(); toast('Cookie choices saved'); });
+  }
+  function hours(h) {
+    var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()), wd = '', hr = 0;
+    p.forEach(function (x) { if (x.type === 'weekday') wd = x.value; if (x.type === 'hour') hr = +x.value; });
+    var open = ['Sat', 'Sun'].indexOf(wd) < 0 && hr >= 9 && hr < 17;
+    h.innerHTML = '<i class="' + (open ? 'on' : '') + '"></i><span><b>' + (open ? 'We’re open now.' : 'We’re closed right now.') + '</b> Monday to Friday, 9am to 5pm UK time. ' + (open ? 'The team usually replies within a few minutes.' : 'Leave a message in the chat and we’ll reply when we open.') + '</span>';
+  }
+
+  /* ---------- plans: organisation / trainer switch and the credit calculator ---------- */
+  function planTabs(h) {
+    h.addEventListener('click', function (e) { var b = e.target.closest('[data-who]'); if (!b) return; $$('[data-who]', h).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $$('[data-who-p]').forEach(function (p) { p.hidden = p.dataset.whoP !== b.dataset.who; }); });
+  }
+  function calc(h) {
+    var i = $('input', h);
+    function d() { var n = Math.max(1, Math.min(500, Math.round(+i.value) || 1)); $('[data-ctot]', h).textContent = gbp(n * CREDIT); var pl = Math.floor(n / 3); $('[data-cnote]', h).textContent = pl ? 'That’s about ' + pl + (pl === 1 ? ' place' : ' places') + ' at 3 credits each.' : 'Enough for a short 1-credit session.'; return n; }
+    h.addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (!b) return; i.value = Math.max(1, Math.min(500, d() + +b.dataset.q)); d(); });
+    i.addEventListener('input', d); i.addEventListener('blur', function () { i.value = d(); }); d();
+  }
+  function trList(h) { h.innerHTML = TR.map(function (x, i) { return '<a class="tp" href="../trainer/?id=' + i + '"><img src="../../img/' + x.img + '-m.jpg" alt="" width="700" height="1050" loading="lazy"><span><b>' + esc(x.n) + '</b><small>' + esc(x.head) + '</small><em>' + IC.shield + 'Checked trainer</em></span></a>'; }).join(''); }
+
+  /* ---------- clicks: the dashboard stage, and links to the full list from other pages ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pgclose],[data-next],[data-auth],[data-checkout],[data-goto],[data-browse],[data-only],[data-chat]');
+    if (!b) return;
+    if ('pgclose' in b.dataset) { e.preventDefault(); close(); return; }
+    if ('chat' in b.dataset) { if (ov && ov.contains(b)) close(); return; }
+    var hasList = !!document.getElementById('sessions');
+    if ('next' in b.dataset || 'auth' in b.dataset || 'checkout' in b.dataset) {
+      e.preventDefault(); e.stopPropagation();
+      var bk = $('.b-bk'); if (bk && !bk.hidden && 'checkout' in b.dataset) { /* keep the basket open behind the message */ }
+      next(b.dataset.next || ('checkout' in b.dataset ? 'Booking checkout' : b.dataset.auth === 'in' ? 'Signing in' : 'Creating an account'));
+      return;
+    }
+    if (!hasList && ('browse' in b.dataset || b.dataset.goto === '#sessions')) { e.preventDefault(); e.stopPropagation(); location.href = '../find-training/'; return; }
+    if (!hasList && 'only' in b.dataset) { e.preventDefault(); e.stopPropagation(); location.href = '../find-training/?ids=' + encodeURIComponent(b.dataset.only); }
+  }, true);
+
+  /* ---------- start: runs before script.js, so its tabs, pop-ups and forms see this content ---------- */
+  $$('[data-sp]').forEach(sessionPage);
+  $$('[data-tp]').forEach(trainerPage);
+  $$('[data-op]').forEach(orgPage);
+  $$('[data-find]').forEach(finder);
+  $$('[data-faq]').forEach(faqs);
+  $$('[data-cards]').forEach(cardList);
+  $$('[data-doc]').forEach(docPage);
+  $$('[data-hours]').forEach(hours);
+  $$('[data-plantab]').forEach(planTabs);
+  $$('[data-calc]').forEach(calc);
+  $$('[data-trlist]').forEach(trList);
+  $$('[data-cookies]').forEach(function (b) { b.addEventListener('click', cookiePop); });
+  $$('[data-share]').forEach(function (b) { b.addEventListener('click', function () { share(document.title); }); });
+})();
