@@ -74,65 +74,87 @@ function showSlide(n, user) {
   si = (n + SN) % SN;
   slides.forEach((s, i) => s.classList.toggle('is-on', i === si));
   copies.forEach((c, i) => { c.classList.toggle('is-on', i === si); c.setAttribute('aria-hidden', i !== si); });
-  stabs.forEach((t, i) => { t.classList.remove('is-on'); t.classList.toggle('is-done', i < si); });
+  stabs.forEach((t, i) => { t.classList.remove('is-on'); t.classList.toggle('is-done', i < si); t.setAttribute('aria-selected', i === si); });
   void stabs[si].offsetWidth; stabs[si].classList.add('is-on');
-  $('#slNow').textContent = String(si + 1).padStart(2, '0');
   if (user) startSlides();
 }
 function startSlides() { clearInterval(sTimer); sTimer = setInterval(() => showSlide(si + 1), SDUR); }
 stabs.forEach((t, i) => t.addEventListener('click', () => showSlide(i, true)));
-$('#slNext').addEventListener('click', () => showSlide(si + 1, true));
-$('#slPrev').addEventListener('click', () => showSlide(si - 1, true));
 let tx = 0;
 heroEl.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
 heroEl.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) showSlide(si + (dx < 0 ? 1 : -1), true); });
 showSlide(0); startSlides();
 
-/* ---------------- brands rail ---------------- */
-const rail = $('#rail');
+/* ---------------- brands rail: arrows, drag, progress ---------------- */
+const rail = $('#rail'), dot = $('#dragDot');
 const railStep = () => ($('.cat', rail).offsetWidth + 22) * (innerWidth > 1100 ? 2 : 1);
-const railBtns = () => { $('#railPrev').disabled = rail.scrollLeft < 8; $('#railNext').disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8; };
+const railUI = () => {
+  const max = rail.scrollWidth - rail.clientWidth, f = max > 0 ? rail.scrollLeft / max : 0, w = Math.max(.15, rail.clientWidth / rail.scrollWidth);
+  $('#railBar').style.width = w * 100 + '%'; $('#railBar').style.left = f * (1 - w) * 100 + '%';
+  $('#railPrev').disabled = rail.scrollLeft < 8; $('#railNext').disabled = rail.scrollLeft > max - 8;
+};
 $('#railPrev').addEventListener('click', () => rail.scrollBy({ left: -railStep(), behavior: 'smooth' }));
 $('#railNext').addEventListener('click', () => rail.scrollBy({ left: railStep(), behavior: 'smooth' }));
-rail.addEventListener('scroll', railBtns, { passive: true }); railBtns();
+rail.addEventListener('scroll', railUI, { passive: true }); addEventListener('resize', railUI); railUI();
+let drag = null, moved = false;
+rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; drag = { x: e.clientX, s: rail.scrollLeft }; moved = false; dot.classList.add('is-press'); });
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'mouse') { dot.style.translate = `${e.clientX}px ${e.clientY}px`; }
+  if (!drag) return; const dx = e.clientX - drag.x;
+  if (Math.abs(dx) > 5) { moved = true; rail.classList.add('is-drag'); }
+  if (moved) rail.scrollLeft = drag.s - dx;
+});
+addEventListener('pointerup', () => {
+  if (!drag) return; drag = null; dot.classList.remove('is-press');
+  if (moved) { const w = $('.cat', rail).offsetWidth + 22, t = Math.round(rail.scrollLeft / w) * w; rail.classList.remove('is-drag'); rail.scrollTo({ left: t, behavior: 'smooth' }); }
+});
+rail.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+rail.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') dot.classList.add('is-on'); });
+rail.addEventListener('pointerleave', () => dot.classList.remove('is-on'));
 
-/* ---------------- bestsellers ---------------- */
-const F = { brand: 'all', age: 0, show: 8 };
+/* ---------------- bestsellers: rank grid ---------------- */
+const F = { brand: 'all', age: 0, show: 9 };
 let favs = new Set(JSON.parse(localStorage.getItem('bopzi-v4-favs') || '[]'));
-const SEGS = [['all', 'All toys'], ['BOPZI', 'Squishies'], ['NeeDoh', 'NeeDoh'], ['MAGNA-TILES', 'MAGNA‑TILES']];
+const SEGS = [['all', 'All'], ['BOPZI', 'Squishies'], ['NeeDoh', 'NeeDoh'], ['MAGNA-TILES', 'MAGNA‑TILES']];
+const BLURB = { squish: 'Jumbo, super soft and slow to rise. The squishy kids carry everywhere.', fidget: 'A calming squeeze for busy hands, at home, in the car or at school.', build: 'Magnetic tiles that click into anything they dream up. Real STEM play.' };
 const list = () => P.filter(p => (F.brand === 'all' || p.brand === F.brand) && (!F.age || p.ages.includes(F.age))).sort((a, b) => rank(b) - rank(a));
 function renderTabs() {
   const byAge = P.filter(p => !F.age || p.ages.includes(F.age));
-  $('#ftabs').innerHTML = SEGS.map(([k, l]) => `<button class="${F.brand === k ? 'is-on' : ''}" data-seg="${k}" role="tab" aria-selected="${F.brand === k}">${l}<sup>${k === 'all' ? byAge.length : byAge.filter(p => p.brand === k).length}</sup></button>`).join('');
+  $('#ftabs').innerHTML = '<span class="seg__pill" id="segPill"></span>' + SEGS.map(([k, l]) => `<button class="${F.brand === k ? 'is-on' : ''}" data-seg="${k}" role="tab" aria-selected="${F.brand === k}">${l}<sup>${k === 'all' ? byAge.length : byAge.filter(p => p.brand === k).length}</sup></button>`).join('');
+  movePill();
 }
+function movePill() { const b = $('#ftabs .is-on'), pill = $('#segPill'); if (b && pill) { pill.style.left = b.offsetLeft + 'px'; pill.style.width = b.offsetWidth + 'px'; } }
+addEventListener('resize', movePill);
 function cardHTML(p, i) {
-  const [t, c] = TINT[p.brand];
-  return `<article class="pc" style="--t:${t};--c:${c};--s:${SOFT[p.brand]};--k:${i % 8}">
-    <div class="pc__img">
-      ${p.badge ? `<span class="pc__tag pc__tag--${p.badge[0]}">${p.badge[1]}</span>` : ''}
+  const [t, c] = TINT[p.brand], hero = i === 0, rk = String(i + 1).padStart(2, '0');
+  return `<article class="bk${hero ? ' bk--hero' : ''}" style="--t:${t};--c:${c};--s:${SOFT[p.brand]};--k:${i % 9}">
+    <div class="bk__img">
+      <span class="bk__rank">${hero ? '#1' : rk}</span>
+      ${hero ? '<span class="bk__badge">No.1<br>pick!</span>' : ''}
       <button class="pc__fav${favs.has(p.id) ? ' is-on' : ''}" data-fav="${p.id}" aria-label="Save ${short(p.name)}"><svg><use href="#i-heart"/></svg></button>
-      <img src="${img(p.id)}" alt="${p.name}" loading="lazy">
-      <span class="pc__note">${NOTE[i % NOTE.length]}</span>
+      <img src="${img(p.id)}" alt="${p.name}" loading="lazy" draggable="false">
+      ${p.badge && !hero ? `<span class="bk__tag bk__tag--${p.badge[0]}">${p.badge[1]}</span>` : ''}
+      <button class="bk__quick" data-add="${p.id}" aria-label="Add ${short(p.name)} to bag"><svg><use href="#i-bag"/></svg>Quick add · ${fmt(p.price)}</button>
     </div>
-    <div class="pc__body">
-      <span class="pc__brand">${brandLbl(p.brand)} · Ages ${Math.min(...p.ages)}+</span>
+    <div class="bk__body">
+      <span class="bk__brand">${brandLbl(p.brand)} · Ages ${Math.min(...p.ages)}+</span>
       <h3>${short(p.name)}</h3>
-      <span class="pc__rate">${p.rating ? `<i class="stars">★</i> ${p.rating} · ${p.reviews.toLocaleString()} reviews` : 'New this season'}</span>
-      <div class="pc__foot"><span class="pc__price"><b>${fmt(p.price)}</b>${p.was ? `<s>${fmt(p.was)}</s>` : ''}</span><button class="pc__add" data-add="${p.id}" aria-label="Add ${short(p.name)} to bag"><svg><use href="#i-plus"/></svg><span>Add</span></button></div>
+      ${hero ? `<p class="bk__blurb">${BLURB[TYPE[p.brand]]}</p>` : ''}
+      <div class="bk__row"><span class="bk__price"><b>${fmt(p.price)}</b>${p.was ? `<s>${fmt(p.was)}</s>` : ''}</span><span class="bk__rate">${p.rating ? `<i class="stars">★</i> ${p.rating} (${p.reviews.toLocaleString()})` : 'New'}</span>${hero ? `<button class="btn btn--ink bk__cta" data-add="${p.id}"><svg><use href="#i-bag"/></svg>Add to bag</button>` : ''}</div>
     </div>
   </article>`;
 }
 function renderGrid() {
   const all = list(), shown = all.slice(0, F.show);
-  $('#grid').innerHTML = shown.map(cardHTML).join('');
+  $('#grid').innerHTML = shown.length ? shown.map(cardHTML).join('') : '<p class="empty">No toys match that filter yet. Try another age.</p>';
   $('#shopCount').textContent = `Showing ${shown.length} of ${all.length} toys`;
   $('#moreBtn').hidden = shown.length >= all.length;
 }
-function setBrand(b) { F.brand = b; F.show = 8; renderTabs(); renderGrid(); }
+function setBrand(b) { F.brand = b; F.show = 9; renderTabs(); renderGrid(); }
 $('#ftabs').addEventListener('click', e => { const b = e.target.closest('[data-seg]'); if (b) setBrand(b.dataset.seg); });
 $('#ages').addEventListener('click', e => {
   const b = e.target.closest('[data-age]'); if (!b) return;
-  F.age = +b.dataset.age; F.show = 8;
+  F.age = +b.dataset.age; F.show = 9;
   $$('#ages button').forEach(x => x.classList.toggle('is-on', x === b));
   renderTabs(); renderGrid();
 });
@@ -143,37 +165,26 @@ document.addEventListener('click', e => {
   if (f) { const id = f.dataset.fav; favs.has(id) ? favs.delete(id) : favs.add(id); f.classList.toggle('is-on'); localStorage.setItem('bopzi-v4-favs', JSON.stringify([...favs])); toast(favs.has(id) ? '♥ Saved to your wishlist' : 'Removed from your wishlist'); }
 });
 
-/* ---------------- gift finder: live picks ---------------- */
-const Q = { age: null, type: null, budget: null };
-const AGE_LBL = { 3: '3–4', 5: '5–7', 8: '8–12', 13: '13+' };
-const TYPE_LBL = { squish: 'squishing', fidget: 'fidgeting', build: 'building' };
-const inBudget = p => Q.budget == null || Q.budget === 999 || (Q.budget === 20 ? p.price < 20 : p.price <= 40);
+/* ---------------- gift finder: sentence builder ---------------- */
+const Q = { age: 5, type: 'squish', budget: 20 };
+const inBudget = p => Q.budget === 999 || (Q.budget === 20 ? p.price < 20 : p.price >= 20 && p.price <= 40);
 function picks() {
-  if (!Q.age && !Q.type && !Q.budget) return ['bopzi-strawberry', 'needoh-nice-cube', 'mt-classic32'].map(byId);
-  const base = P.filter(p => (!Q.type || TYPE[p.brand] === Q.type));
-  let m = base.filter(p => (!Q.age || p.ages.includes(Q.age)) && inBudget(p));
-  if (m.length < 3) m = m.concat(base.filter(p => (!Q.age || p.ages.includes(Q.age)) && !m.includes(p)).sort((a, b) => a.price - b.price));
-  if (m.length < 3) m = m.concat(base.filter(p => !m.includes(p)));
-  const exact = m.filter(p => inBudget(p) && (!Q.age || p.ages.includes(Q.age))).sort((a, b) => rank(b) - rank(a));
-  return exact.concat(m.filter(p => !exact.includes(p))).slice(0, 3);
+  const base = P.filter(p => TYPE[p.brand] === Q.type);
+  const fit = base.filter(p => p.ages.includes(Q.age));
+  const exact = fit.filter(inBudget).sort((a, b) => rank(b) - rank(a));
+  const near = fit.filter(p => !exact.includes(p)).sort((a, b) => a.price - b.price);
+  const rest = base.filter(p => !fit.includes(p));
+  return exact.concat(near, rest).slice(0, 3);
 }
+const LBL = ['Top pick', 'Runner-up', 'Wildcard'];
 function renderGift() {
   const ps = picks();
-  $('#giftPicks').innerHTML = ps.map((p, k) => `<figure class="gpol" style="--k:${k}"><img src="${img(p.id)}" alt=""><figcaption><b>${short(p.name)}</b><span>${fmt(p.price)}<button data-add="${p.id}" aria-label="Add ${short(p.name)}"><svg><use href="#i-plus"/></svg></button></span></figcaption></figure>`).join('');
+  $('#giftPicks').innerHTML = ps.map((p, k) => `<article class="gc" style="--k:${k};--t:${TINT[p.brand][0]}"><span class="gc__n">${LBL[k]}</span><div class="gc__img"><img src="${img(p.id)}" alt=""></div><b>${short(p.name)}</b><small>${brandLbl(p.brand)} · Ages ${Math.min(...p.ages)}+</small><div class="gc__row"><span>${fmt(p.price)}</span><button data-add="${p.id}" aria-label="Add ${short(p.name)}"><svg><use href="#i-plus"/></svg></button></div></article>`).join('');
   $('#giftAll').dataset.ids = ps.map(p => p.id).join(',');
-  const bits = [Q.age && `ages ${AGE_LBL[Q.age]}`, Q.type && `loves ${TYPE_LBL[Q.type]}`, Q.budget && (Q.budget === 999 ? 'going big' : Q.budget === 20 ? 'under $20' : '$20–$40')].filter(Boolean);
-  $('#giftSum').textContent = bits.length ? `perfect for: ${bits.join(', ')} ↓` : 'our top picks right now ↓';
+  $('#giftTotal').textContent = fmt(ps.reduce((s, p) => s + p.price, 0));
 }
-$$('.gq').forEach(g => g.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const k = g.dataset.k, v = k === 'type' ? b.dataset.v : +b.dataset.v;
-  Q[k] = Q[k] === v ? null : v;
-  $$('button', g).forEach(x => x.classList.toggle('is-on', x === b && Q[k] != null));
-  g.classList.toggle('is-done', Q[k] != null);
-  renderGift();
-}));
+[['#gAge', 'age', Number], ['#gType', 'type', String], ['#gBudget', 'budget', Number]].forEach(([s, k, f]) => $(s).addEventListener('change', e => { Q[k] = f(e.target.value); renderGift(); }));
 $('#giftAll').addEventListener('click', e => { e.currentTarget.dataset.ids.split(',').forEach(addLine); save(); renderCart(); bump(); openCart(); toast('✓ All 3 gifts added to your bag'); });
-$('#giftReset').addEventListener('click', () => { Q.age = Q.type = Q.budget = null; $$('.gq button').forEach(x => x.classList.remove('is-on')); $$('.gq').forEach(x => x.classList.remove('is-done')); renderGift(); });
 
 /* ---------------- squish pack builder ---------------- */
 const BZ = P.filter(p => p.brand === 'BOPZI');
@@ -191,7 +202,9 @@ function renderPack() {
   $('#pkWas').textContent = packRate(n) ? fmt(was) : '';
   $('#pkAdd').disabled = !n;
   $$('#stamps .stp').forEach(s => s.classList.toggle('is-on', n >= +s.dataset.n));
-  $('#pkPick').innerHTML = BZ.map(p => { const c = pack.filter(x => x === p.id).length; return `<button class="pp2" data-pick="${p.id}" aria-label="Add ${nick(p)} to pack"><img src="${img(p.id)}" alt=""><span class="pp2__plus"><svg><use href="#i-plus"/></svg></span>${c ? `<span class="pp2__in">In pack ×${c}</span>` : ''}<figcaption><b>${nick(p)}</b><span>${fmt(p.price)}<s>${fmt(p.was)}</s></span></figcaption></button>`; }).join('');
+  $('#pkBar').style.width = n / 5 * 100 + '%';
+  $$('.tray__prog span').forEach(s => s.classList.toggle('is-on', n >= +s.dataset.n));
+  $('#pkPick').innerHTML = '<p class="board__hint hand">tap a squishy to add it to your pack ↓</p>' + BZ.map(p => { const c = pack.filter(x => x === p.id).length; return `<button class="pp2" data-pick="${p.id}" aria-label="Add ${nick(p)} to pack"><img src="${img(p.id)}" alt=""><span class="pp2__plus"><svg><use href="#i-plus"/></svg></span>${c ? `<span class="pp2__in">In pack ×${c}</span>` : ''}<figcaption><b>${nick(p)}</b><span>${fmt(p.price)}<s>${fmt(p.was)}</s></span></figcaption></button>`; }).join('');
 }
 $('#pkPick').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; if (pack.length >= 5) { toast('Your pack is full. Add it to your bag!'); return; } pack.push(b.dataset.pick); renderPack(); });
 $('#pkSlots').addEventListener('click', e => { const b = e.target.closest('[data-unslot]'); if (b) { pack.splice(+b.dataset.unslot, 1); renderPack(); } });
@@ -203,41 +216,75 @@ $('#pkAdd').addEventListener('click', () => {
   toast(`✓ Pack added${r ? `, ${r * 100}% off applied` : ''}`); pack = []; renderPack();
 });
 
-/* ---------------- reviews: polaroid stack + quote (auto, never pauses) ---------------- */
+/* ---------------- reviews: tags + polaroid stack + quote (auto, never pauses) ---------------- */
 const REV = [
-  { t: 'My son took the Jumbo Cheese to school and now the whole class wants one. It is ridiculously soft.', n: 'Danielle R.', loc: 'Ohio', id: 'bopzi-cheese', cap: 'lunchbox hero' },
-  { t: 'My twins built a whole ocean on the coffee table. Strong magnets, and it arrived in two days.', n: 'Marcus T.', loc: 'Texas', id: 'mt-coral-reef', cap: 'coffee table reef' },
-  { t: 'The Nice Cube is her go-to when she feels overwhelmed. Checkout with Apple Pay took seconds.', n: 'Priya S.', loc: 'New Jersey', id: 'needoh-nice-cube', cap: 'calm-down cube' },
-  { t: 'Bought four for my nieces. The strawberry is unbelievably squishy. Best stocking stuffers ever.', n: 'Kayla L.', loc: 'Florida', id: 'bopzi-strawberry', cap: 'stocking stuffer' },
-  { t: 'The ghost with the bow is the cutest thing. It rises so slowly, my daughter just sits and watches.', n: 'Jen M.', loc: 'Oregon', id: 'bopzi-ghost-bow', cap: 'bedtime buddy' },
-  { t: 'Classic 32 was the best gift this year. Our 4-year-old builds something new every single morning.', n: 'Omar K.', loc: 'Illinois', id: 'mt-classic32', cap: 'morning builds' }
+  { t: 'My son took the Jumbo Cheese to school and now the whole class wants one. It is ridiculously soft.', n: 'Danielle R.', loc: 'Ohio', id: 'bopzi-cheese', cap: 'lunchbox hero', tags: ['soft', 'gift'] },
+  { t: 'My twins built a whole ocean on the coffee table. Strong magnets, and it arrived in two days.', n: 'Marcus T.', loc: 'Texas', id: 'mt-coral-reef', cap: 'coffee table reef', tags: ['ship', 'stem'] },
+  { t: 'The Nice Cube is her go-to when she feels overwhelmed. Checkout with Apple Pay took seconds.', n: 'Priya S.', loc: 'New Jersey', id: 'needoh-nice-cube', cap: 'calm-down cube', tags: ['calm'] },
+  { t: 'Bought four for my nieces. The strawberry is unbelievably squishy. Best stocking stuffers ever.', n: 'Kayla L.', loc: 'Florida', id: 'bopzi-strawberry', cap: 'stocking stuffer', tags: ['soft', 'gift'] },
+  { t: 'The ghost with the bow is the cutest thing. It rises so slowly, my daughter just sits and watches.', n: 'Jen M.', loc: 'Oregon', id: 'bopzi-ghost-bow', cap: 'bedtime buddy', tags: ['soft', 'calm'] },
+  { t: 'Classic 32 was the best gift this year. Our 4-year-old builds something new every single morning.', n: 'Omar K.', loc: 'Illinois', id: 'mt-classic32', cap: 'morning builds', tags: ['gift', 'stem'] },
+  { t: 'Ordered at lunch, it shipped the same day and was here in three. Packed so nicely too.', n: 'Rachel B.', loc: 'Georgia', id: 'bopzi-peach', cap: 'peachy keen', tags: ['ship', 'soft'] }
 ];
-let ri = 0, rTimer;
-$('#revStack').innerHTML = REV.map((r, i) => `<figure class="rpol" data-i="${i}"><img src="${img(r.id)}" alt="" loading="lazy"><figcaption>${r.cap}</figcaption></figure>`).join('');
-$('#revDots').innerHTML = REV.map((_, i) => `<button data-r="${i}" aria-label="Review ${i + 1}"></button>`).join('');
-const rpols = $$('.rpol');
-function showRev(n, user) {
-  const prev = ri; ri = (n + REV.length) % REV.length;
-  rpols.forEach((p, i) => { const d = (i - ri + REV.length) % REV.length; p.dataset.d = d > 3 ? 3 : d; p.style.opacity = d > 3 ? 0 : 1; p.classList.remove('is-out'); });
-  if (prev !== ri && user !== 'init') { const o = rpols[prev]; o.classList.add('is-out'); setTimeout(() => o.classList.remove('is-out'), 700); }
-  const r = REV[ri], q = $('#revT');
-  q.classList.add('is-swap');
-  setTimeout(() => { q.textContent = r.t; $('#revN').textContent = `${r.n} · ${r.loc}`; $('#revP').textContent = `Reviewed: ${short(byId(r.id).name)}`; q.classList.remove('is-swap'); }, user === 'init' ? 0 : 300);
-  $$('#revDots button').forEach((b, i) => b.classList.toggle('is-on', i === ri));
-  if (user === true) { clearInterval(rTimer); rTimer = setInterval(() => showRev(ri + 1), 6000); }
+const RTAGS = [['all', 'All'], ['soft', 'So soft'], ['gift', 'Great gift'], ['ship', 'Fast shipping'], ['calm', 'Calming'], ['stem', 'STEM fun']];
+let rTag = 'all', rSet = REV, ri = 0, rTimer;
+$('#revTags').innerHTML = RTAGS.map(([k, l]) => `<button data-tag="${k}" class="${k === 'all' ? 'is-on' : ''}">${l}<em>${k === 'all' ? REV.length : REV.filter(r => r.tags.includes(k)).length}</em></button>`).join('');
+function buildRev() {
+  $('#revStack').innerHTML = rSet.map((r, i) => `<figure class="rpol" data-i="${i}"><img src="${img(r.id)}" alt="" loading="lazy"><figcaption>${r.cap}</figcaption></figure>`).join('');
+  $('#revDots').innerHTML = rSet.map((_, i) => `<button data-r="${i}" aria-label="Review ${i + 1}"></button>`).join('');
+  ri = 0; showRev(0, 'init');
 }
+function showRev(n, user) {
+  const pols = $$('.rpol'), L = rSet.length, prev = ri; ri = (n + L) % L;
+  pols.forEach((p, i) => { const d = (i - ri + L) % L; p.dataset.d = Math.min(d, 3); p.style.opacity = d > 3 ? 0 : 1; p.classList.remove('is-out'); });
+  if (prev !== ri && user !== 'init' && pols[prev]) { const o = pols[prev]; o.classList.add('is-out'); setTimeout(() => o.classList.remove('is-out'), 700); }
+  const r = rSet[ri], q = $('#revT'), pr = byId(r.id);
+  q.classList.add('is-swap');
+  setTimeout(() => {
+    q.textContent = r.t; $('#revN').textContent = `${r.n} · ${r.loc}`;
+    $('#revP').innerHTML = `<img src="${img(r.id)}" alt="" style="--t:${TINT[pr.brand][0]}"><span>${short(pr.name)} <small>· ${fmt(pr.price)}</small></span>`;
+    $('#revP').dataset.brand = pr.brand;
+    q.classList.remove('is-swap');
+  }, user === 'init' ? 0 : 300);
+  $$('#revDots button').forEach((b, i) => b.classList.toggle('is-on', i === ri));
+  $('#revCt').textContent = `${String(ri + 1).padStart(2, '0')} / ${String(L).padStart(2, '0')}`;
+  if (user === true || user === 'init') { clearInterval(rTimer); rTimer = setInterval(() => showRev(ri + 1), 6000); }
+}
+$('#revTags').addEventListener('click', e => {
+  const b = e.target.closest('[data-tag]'); if (!b) return;
+  rTag = b.dataset.tag; rSet = rTag === 'all' ? REV : REV.filter(r => r.tags.includes(rTag));
+  $$('#revTags button').forEach(x => x.classList.toggle('is-on', x === b)); buildRev();
+});
 $('#revPrev').addEventListener('click', () => showRev(ri - 1, true));
 $('#revNext').addEventListener('click', () => showRev(ri + 1, true));
 $('#revDots').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) showRev(+b.dataset.r, true); });
 $('#revStack').addEventListener('click', () => showRev(ri + 1, true));
-showRev(0, 'init'); rTimer = setInterval(() => showRev(ri + 1), 6000);
+buildRev();
 
-/* ---------------- FAQ accordion ---------------- */
-$$('.qa__q').forEach(q => q.addEventListener('click', () => {
-  const it = q.parentElement, open = !it.classList.contains('is-open');
-  $$('.qa').forEach(x => { x.classList.remove('is-open'); $('.qa__q', x).setAttribute('aria-expanded', 'false'); });
-  if (open) { it.classList.add('is-open'); q.setAttribute('aria-expanded', 'true'); }
-}));
+/* ---------------- FAQ: chat ---------------- */
+const FAQ = [
+  ['How fast will my order arrive?', 'Orders placed by 2pm ET ship the same business day. Most US orders arrive in 2–5 days, and shipping is free over $49. 📦'],
+  ['Are your toys safe for little kids?', 'Yes! Every toy meets US toy safety standards. Each product shows its age guide, and squishies are best for ages 3 and up.'],
+  ['How do Squish Packs work?', 'Add any 2, 3 or 5 BOPZI squishies to your bag and you save 10%, 15% or 20%. No code needed, it applies for you. 🍓'],
+  ['What if they don\'t love it?', 'Send it back within 30 days for a full refund. Returns are free and simple.'],
+  ['Are NeeDoh and MAGNA‑TILES® genuine?', 'Always. We only stock 100% genuine NeeDoh and MAGNA‑TILES® products from official channels.'],
+  ['Which payment methods do you take?', 'All major cards, PayPal, Shop Pay, Apple Pay and Google Pay. Checkout is secure and takes seconds.']
+];
+const log = $('#faqLog');
+const bub = (cls, html) => { const d = document.createElement('div'); d.className = 'bub ' + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+let faqBusy = false;
+function ask(i, instant) {
+  if (faqBusy) return; const [q, a] = FAQ[i];
+  $$('#faqChips button')[i].classList.add('is-asked');
+  bub('bub--q', q);
+  if (instant) { bub('bub--a', a); return; }
+  faqBusy = true; const t = bub('bub--a bub--typing', '<i></i><i></i><i></i>');
+  setTimeout(() => { t.remove(); bub('bub--a', a); faqBusy = false; }, 750);
+}
+$('#faqChips').innerHTML = FAQ.map(([q], i) => `<button data-q="${i}">${q}</button>`).join('');
+$('#faqChips').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) ask(+b.dataset.q); });
+bub('bub--a', 'Hi! 👋 I\'m here to help. Tap any question below.');
+ask(0, true);
 
 /* ---------------- forms ---------------- */
 $$('[data-form]').forEach(f => f.addEventListener('submit', e => {
@@ -247,13 +294,6 @@ $$('[data-form]').forEach(f => f.addEventListener('submit', e => {
   f.hidden = true; f.nextElementSibling.hidden = false; sessionStorage.setItem('bopzi-v4-nudge', '1');
 }));
 
-/* ---------------- soft email nudge ---------------- */
-const nudge = $('#nudge');
-let nudged = sessionStorage.getItem('bopzi-v4-nudge');
-function showNudge() { if (nudged || cartEl.classList.contains('is-open')) return; nudged = '1'; sessionStorage.setItem('bopzi-v4-nudge', '1'); nudge.hidden = false; }
-setTimeout(showNudge, 20000);
-addEventListener('scroll', () => { if (!nudged && scrollY > document.body.scrollHeight * .55) showNudge(); }, { passive: true });
-$('[data-nudge-x]').addEventListener('click', () => { nudge.hidden = true; });
 
 /* ---------------- cart ---------------- */
 let cart = JSON.parse(localStorage.getItem('bopzi-v4-cart') || '[]').filter(l => byId(l.id));
@@ -306,7 +346,7 @@ $('#cartItems').addEventListener('click', e => {
   if (q || r) { save(); renderCart(); }
 });
 document.addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) { e.preventDefault(); add(b.dataset.add, b); } });
-function openCart() { cartEl.classList.add('is-open'); scrim.classList.add('is-on'); cartEl.setAttribute('aria-hidden', 'false'); nudge.hidden = true; }
+function openCart() { cartEl.classList.add('is-open'); scrim.classList.add('is-on'); cartEl.setAttribute('aria-hidden', 'false'); }
 function closeCart() { cartEl.classList.remove('is-open'); scrim.classList.remove('is-on'); cartEl.setAttribute('aria-hidden', 'true'); }
 $$('[data-open-cart]').forEach(b => b.addEventListener('click', openCart));
 $$('[data-close-cart]').forEach(b => b.addEventListener('click', closeCart));
@@ -344,10 +384,13 @@ addEventListener('scroll', () => {
 
 
 /* ---------------- reveal ---------------- */
-$$('.trust__band, .brands .shead, .rail, .best .shead, .pgrid, .gift__form, .gift__board, .packs__side, .board, .about__art, .about__copy, .stats, .revs__stack, .revs__copy, .ugc .shead, .ugc__wall, .faq__side, .acc, .pcard, .ft__top').forEach(el => el.classList.add('reveal'));
+$$('.brands .shead, .rail, .best .shead, .bgrid, .gx, .packs__side, .board, .why__art, .why__copy, .rsum, .revs__stack, .revs__copy, .ugc .shead, .steps, .faq__side, .chatw, .air, .ft__top').forEach(el => el.classList.add('reveal'));
+const qio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-on'); qio.unobserve(e.target); } }), { threshold: .5 });
+qio.observe($('.qtag'));
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .12 });
 $$('.reveal').forEach(el => io.observe(el));
 
 /* ---------------- init ---------------- */
 renderTabs(); renderGrid(); renderGift(); renderPack(); renderCart();
+if (document.fonts) document.fonts.ready.then(() => { movePill(); railUI(); });
 })();
