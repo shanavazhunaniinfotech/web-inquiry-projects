@@ -41,7 +41,7 @@
     addEventListener('resize', size); size();
     waves.push(function (t) { if (!on) return; ml += (mt - ml) * .08; if (ml < .003) ml = 0; draw(t); });
   }
-  ['.safe', '.close'].forEach(function (s) { var e = document.querySelector(s); if (e) make(e); });
+  [].slice.call(document.querySelectorAll('.safe,.close,.waves')).forEach(make);
   if (calm) return;
   var last = 0; waves.t = 0;
   requestAnimationFrame(function loop(ts) { requestAnimationFrame(loop); var d = ts - last; if (d < 30) return; last = ts; if (R.classList.contains('still')) return; waves.t += Math.min(d, 60) / 1000; waves.forEach(function (f) { f(waves.t); }); });
