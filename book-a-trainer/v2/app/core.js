@@ -77,7 +77,7 @@ F.s = (l, k, opts, o = {}) => { const s = cur(); if (s[k] == null && o.v != null
   const op = x => { const [a, b] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(a)}" ${String(a) === v ? 'selected' : ''}>${esc(b)}</option>`; };
   return `<label class="a-f ${o.c || ''}">${lab(l, o)}<select data-b="${k}" ${o.on ? `data-on="${fn(o.on)}"` : ''} ${o.dis ? 'disabled' : ''} ${inv(s, k)} ${l ? '' : `aria-label="${esc(o.al || o.ph || k)}"`}>${o.ph != null ? `<option value="">${esc(o.ph)}</option>` : ''}${opts.map(x => x && x.g ? `<optgroup label="${esc(x.g)}">${x.o.map(op).join('')}</optgroup>` : op(x)).join('')}</select>${o.hint ? `<small>${o.hint}</small>` : ''}${errOf(s, k)}</label>`; };
 F.c = (l, k, o = {}) => { const s = cur(); if (s[k] == null && o.v) s[k] = true; return `<label class="a-ck"><input type="checkbox" data-b="${k}" ${s[k] ? 'checked' : ''} ${o.dis ? 'disabled' : ''} ${o.on ? `data-on="${fn(o.on)}"` : ''}><span>${l}${o.hint ? `<small>${o.hint}</small>` : ''}${errOf(s, k)}</span></label>`; };
-F.sw = (l, on, f, hint) => `<div class="a-sw"><span><b>${l}</b>${hint ? `<small>${hint}</small>` : ''}</span><button type="button" role="switch" aria-checked="${!!on}" aria-label="${esc(l)}" data-a="${fn(f)}"><i></i></button></div>`;
+F.sw = (l, on, f, hint) => `<div class="a-sw"><span><b>${l}</b>${hint ? `<small>${hint}</small>` : ''}</span><button type="button" role="switch" aria-checked="${!!on}" aria-label="${esc(String(l).replace(/<[^>]*>/g, '').trim())}" data-a="${fn(f)}"><i></i></button></div>`;
 F.file = (l, k, o = {}) => { const s = cur(), v = s[k]; return `<label class="a-up ${v ? 'on' : ''}"><input type="file" class="vh" data-b="${k}" data-file ${o.accept ? `accept="${o.accept}"` : ''} ${o.on ? `data-on="${fn(o.on)}"` : ''}>${ic(v ? 'check' : 'doc')}<span>${v ? esc(v) + '<small>Click to replace</small>' : l + (o.hint ? `<small>${o.hint}</small>` : '')}${errOf(s, k)}</span></label>`; };
 F.seg = (k, opts, l, o = {}) => { const s = cur(); if (s[k] == null && o.v != null) s[k] = o.v; return `<div class="a-f">${l ? `<span>${l}</span>` : ''}<div class="a-tabs in" role="group" aria-label="${esc(l || k)}">${opts.map(x => { const [a, b] = Array.isArray(x) ? x : [x, x]; return `<button type="button" class="${s[k] === a ? 'on' : ''}" aria-pressed="${s[k] === a}" data-a="${fn(() => { s[k] = a; o.on && o.on(a); })}">${b}</button>`; }).join('')}</div>${o.hint ? `<small>${o.hint}</small>` : ''}${errOf(s, k)}</div>`; };
 F.cards = (k, opts, o = {}) => { const s = cur(); return `<div class="a-f">${o.l ? `<span>${o.l}</span>` : ''}<div class="a-oc ${o.c || ''}" role="group">${opts.map(x => `<button type="button" class="${s[k] === x[0] ? 'on' : ''}" aria-pressed="${s[k] === x[0]}" data-a="${fn(() => { s[k] = x[0]; if (s._e) delete s._e[k]; o.on && o.on(x[0]); })}">${x[3] ? ic(x[3]) : ''}<b>${x[1]}</b>${x[2] ? `<span>${x[2]}</span>` : ''}</button>`).join('')}</div>${errOf(s, k)}</div>`; };
@@ -111,7 +111,7 @@ A.list = o => {
   const ctl = f => f.t === 'date' ? `<div class="a-fg"><span>${f.l || 'Date'}</span><div class="a-fd">${A.period(K(f.k), f.back)}</div></div>` : f.t === 'multi' ? `<div class="a-fg"><span>${f.l}</span><details class="a-ms" data-ms="${K(f.k)}" ${s['ms_' + K(f.k)] ? 'open' : ''}><summary>${(s[K(f.k)] || []).length ? (s[K(f.k)] || []).length + ' chosen' : 'Any'}</summary><div>${f.o.map(x => { const [a, b] = Array.isArray(x) ? x : [x, x], v = s[K(f.k)] || [], c = v.includes(a); return `<label class="a-ck"><input type="checkbox" ${c ? 'checked' : ''} data-a="${fn(top(() => { s[K(f.k)] = c ? v.filter(y => y !== a) : [...v, a]; }))}"><span>${esc(b)}</span></label>`; }).join('')}</div></details></div>` : f.t === 'tick' ? `<div class="a-fg tk">${F.c(f.l, K(f.k), { hint: f.hint })}</div>` : `<div class="a-fg"><span>${f.l}</span>${F.s('', K(f.k), f.o, { ph: 'Any', al: f.l })}</div>`;
   const tools = o.find || fl.length || o.sorts || o.right ? `<div class="a-lb">${o.find ? `<label class="a-sr">${ic('search')}<input type="search" data-b="${K('q')}" data-live data-pg="${K('p')}" value="${esc(s[K('q')] || '')}" placeholder="${esc(o.ph || 'Search')}" aria-label="${esc(o.ph || 'Search')}"></label>` : ''}${fl.length ? `<button type="button" class="a-fb ${open ? 'on' : ''}" aria-expanded="${!!open}" data-a="${fn(() => { s[K('open')] = !open; })}">${ic('filter')}Filters${on.length ? `<em>${on.length}</em>` : ''}</button>` : ''}${o.sorts ? `<label class="a-so"><span>Sort</span><select data-b="${K('s')}" aria-label="Sort by">${o.sorts.map(x => `<option ${x[0] === (s[K('s')] || o.sorts[0][0]) ? 'selected' : ''}>${x[0]}</option>`).join('')}</select></label>` : ''}${o.right || ''}</div>${open && fl.length ? `<div class="a-fp">${fl.map(ctl).join('')}</div>` : ''}${on.length ? `<div class="a-on">${on.map(x => `<button type="button" data-a="${fn(top(x[1]))}" aria-label="Remove filter ${esc(x[0])}">${esc(x[0])}${ic('x')}</button>`).join('')}${A.lnk('Clear all', () => { fl.forEach(f => { s[K(f.k)] = f.t === 'multi' ? [] : ''; }); s[K('q')] = ''; s[K('p')] = 1; })}</div>` : ''}` : '';
   let body, sel = s[K('sel')] = (s[K('sel')] || []).filter(i => o.rows.some(r => r.id === i));
-  const tick = r => o.sel ? `<label class="a-tk"><input type="checkbox" ${sel.includes(r.id) ? 'checked' : ''} aria-label="Select ${esc(o.nm ? o.nm(r) : r.n || r.title)}" data-a="${fn(() => { s[K('sel')] = sel.includes(r.id) ? sel.filter(i => i !== r.id) : [...sel, r.id]; })}"></label>` : '';
+  const tick = r => o.sel ? `<label class="a-tk"><input type="checkbox" ${sel.includes(r.id) ? 'checked' : ''} aria-label="Select ${esc(o.nm ? o.nm(r) : r.n || r.title || (r.l && r.sub ? A.nm(r.l) + ', ' + r.sub : 'this row'))}" data-a="${fn(() => { s[K('sel')] = sel.includes(r.id) ? sel.filter(i => i !== r.id) : [...sel, r.id]; })}"></label>` : '';
   const allOn = shown.length && shown.every(r => sel.includes(r.id));
   const allBox = o.sel && total ? `<label class="a-ck a-all"><input type="checkbox" ${allOn ? 'checked' : ''} data-a="${fn(() => { s[K('sel')] = allOn ? sel.filter(i => !shown.some(r => r.id === i)) : [...new Set([...sel, ...shown.map(r => r.id)])]; })}"><span>Select all on this page</span></label>` : '';
   if (!total) body = q || on.length ? A.empty(o.none || 'Nothing matches', 'Try a different word, or clear the filters.', A.btn('Clear search and filters', () => { fl.forEach(f => { s[K(f.k)] = f.t === 'multi' ? [] : ''; }); s[K('q')] = ''; }, 'wh')) : A.empty(o.empty || 'Nothing here yet', o.emptySub || '', o.emptyBtn || '');
@@ -165,7 +165,7 @@ const fill = (el, html) => { if (el._h === html) return; const m = mark(el), sc 
 A.fill = fill;
 function drawLayer(fresh) {
   const L = $('#layer'); document.documentElement.classList.toggle('b-lock', stack.length > 0);
-  if (!stack.length) { L.innerHTML = ''; L._h = ''; reg.m = {}; return; }
+  if (!stack.length) { const m = A._ret; A._ret = null; if (L.innerHTML && m) { L.innerHTML = ''; back($(m.r), m.m); } L.innerHTML = ''; L._h = ''; reg.m = {}; return; }
   const d = stack[stack.length - 1], sc = $('.b-modal', L), top = sc && !fresh ? sc.scrollTop : 0;
   const h = within('m', () => { const t = typeof d.t === 'function' ? d.t(d.s) : d.t, f = d.f ? d.f(d.s) : ''; const b = d.b(d.s); return `<div class="b-ov"><div class="b-modal a-m ${d.w || ''}" role="dialog" aria-modal="true" aria-labelledby="mt">${d.nohead ? '' : `<div class="b-mh"><h3 id="mt">${t}</h3><button type="button" class="b-x" data-x aria-label="Close">${ic('x')}</button></div>`}<div class="b-mb a-mb">${b}</div>${f ? `<div class="a-mf">${f}</div>` : ''}</div></div>`; });
   if (fresh) L._h = ''; fill(L, h); const box = $('.b-modal', L); box.scrollTop = top;
@@ -175,7 +175,7 @@ function drawLayer(fresh) {
 A.draw = () => {
   const pg = A.now; if (!pg) return; let h;
   A.st = A.vs[A.path] = A.vs[A.path] || {};
-  h = within('p', () => pg.f(...A.args));
+  A.scope(); A.syncDb(); h = within('p', () => pg.f(...A.args));
   A.shell(pg); const M = $('#main'); fill(M, h); if (pg.after) pg.after(M);
   drawLayer(false); A.chat && A.chat(); A.save();
 };
@@ -184,12 +184,12 @@ A.route = () => {
   if (p.length === 1 && A.ROLES[p[0]]) { location.replace('#/' + p[0] + '/dashboard'); return; }
   let key = p.slice(0, 2).join('/'), args = p.slice(2), pg = A.pages[key];
   if (!pg && A.pages['auth/' + p[0]]) { key = 'auth/' + p[0]; args = p.slice(1); pg = A.pages[key]; A.role = ''; } else A.role = A.ROLES[p[0]] ? p[0] : '';
-  A.closeAll(); A.ss.menu = false; A.ss.acct = false; A.ss.bell = false; A.ss.find = false; const same = A.path === p.join('/');
+  A.closeAll(); A._ret = null; A.ss.menu = false; A.ss.acct = false; A.ss.bell = false; A.ss.find = false; const same = A.path === p.join('/');
   A.path = p.join('/'); A.slug = p[1] || ''; A.args = args; A.now = pg || A.pages['auth/not-found']; A.draw();
   const t = typeof A.now.title === 'function' ? A.now.title(...args) : A.now.title; document.title = t + ' | Book A Trainer';
   if (!same) { window.scrollTo(0, 0); const f = $('#main h1'); if (f && A._ran) f.focus({ preventScroll: true }); } A._ran = true;
 };
-const run = (id, el, ev) => { const f = (reg[id[0]] || {})[id]; if (!f) return; busy = true; later = false; const n = stack.length, d0 = stack[n - 1]; let r; try { r = f(el, ev); } finally { busy = false; } if (r === false) return; const d1 = stack[stack.length - 1]; if (d1 !== d0) { A.draw(); drawLayer(true); } else A.draw(); };
+const run = (id, el, ev) => { const f = (reg[id[0]] || {})[id]; if (!f) return; busy = true; later = false; const n = stack.length, d0 = stack[n - 1], from = !n && el && ['#main', '#top', '#side'].find(q => $(q) && $(q).contains(el)), m0 = from && mark($(from)); let r; try { r = f(el, ev); } finally { busy = false; } if (r === false) return; const d1 = stack[stack.length - 1]; if (!n && stack.length && m0) A._ret = { r: from, m: m0 }; if (d1 !== d0) { A.draw(); drawLayer(true); } else A.draw(); };
 A.run = run;
 document.addEventListener('click', e => {
   const sk = e.target.closest('[data-skip]'); if (sk) { e.preventDefault(); const m = $('#main'); m.tabIndex = -1; m.focus(); return; }
