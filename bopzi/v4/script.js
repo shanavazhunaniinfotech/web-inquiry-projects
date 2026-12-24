@@ -210,36 +210,6 @@ $('#gbSteps').addEventListener('click', e => { const b = e.target.closest('[data
 $('#giftReset').addEventListener('click', () => { QK.forEach(k => Q[k] = null); $$('.tiles button').forEach(x => x.classList.remove('is-on')); goStep(0); renderGift(); });
 $('#giftAll').addEventListener('click', e => { e.currentTarget.dataset.ids.split(',').forEach(addLine); save(); renderCart(); bump(); openCart(); toast('🎁 Gift box added to your bag'); });
 
-/* ---------------- squish pack builder ---------------- */
-const BZ = P.filter(p => p.brand === 'BOPZI');
-const PRESET = { duo: ['bopzi-peach', 'bopzi-peanut'], trio: ['bopzi-strawberry', 'bopzi-cheese', 'bopzi-ghost-bow'], squad: ['bopzi-dumpling-jumbo', 'bopzi-gold-coin', 'bopzi-glitter-coin', 'bopzi-strawberry', 'bopzi-cheese'] };
-let pack = [];
-const packRate = n => n >= 5 ? .2 : n >= 3 ? .15 : n >= 2 ? .1 : 0;
-const MSG = ['pick 2 to unlock 10% off', 'add 1 more for 10% off', '10% off! add 1 more for 15%', '15% off! add 2 more for 20%', 'so close! 1 more for 20% off', 'max savings: 20% off! 🎉'];
-const nick = p => short(p.name).replace(/^Jumbo\s|\sSquishy.*$|\sSlow-Rising.*$/g, '');
-function renderPack() {
-  const n = pack.length, was = pack.reduce((s, id) => s + byId(id).price, 0), now = was * (1 - packRate(n));
-  $('#pkSlots').innerHTML = Array.from({ length: 5 }, (_, i) => pack[i] ? `<button class="slot is-full" data-unslot="${i}" aria-label="Remove ${nick(byId(pack[i]))}"><img src="${img(pack[i])}" alt=""></button>` : '<span class="slot"><svg><use href="#i-plus"/></svg></span>').join('');
-  $('#pkCount').textContent = `${n} of 5`;
-  $('#pkMsg').textContent = MSG[n];
-  $('#pkNow').textContent = fmt(now);
-  $('#pkWas').textContent = packRate(n) ? fmt(was) : '';
-  $('#pkAdd').disabled = !n;
-  $$('#stamps .stp').forEach(s => s.classList.toggle('is-on', n >= +s.dataset.n));
-  $('#pkBar').style.width = n / 5 * 100 + '%';
-  $$('.tray__prog span').forEach(s => s.classList.toggle('is-on', n >= +s.dataset.n));
-  $('#pkPick').innerHTML = '<p class="board__hint hand">tap a squishy to add it to your pack ↓</p>' + BZ.map(p => { const c = pack.filter(x => x === p.id).length; return `<button class="pp2" data-pick="${p.id}" aria-label="Add ${nick(p)} to pack"><img src="${img(p.id)}" alt=""><span class="pp2__plus"><svg><use href="#i-plus"/></svg></span>${c ? `<span class="pp2__in">In pack ×${c}</span>` : ''}<figcaption><b>${nick(p)}</b><span>${fmt(p.price)}<s>${fmt(p.was)}</s></span></figcaption></button>`; }).join('');
-}
-$('#pkPick').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; if (pack.length >= 5) { toast('Your pack is full. Add it to your bag!'); return; } pack.push(b.dataset.pick); renderPack(); });
-$('#pkSlots').addEventListener('click', e => { const b = e.target.closest('[data-unslot]'); if (b) { pack.splice(+b.dataset.unslot, 1); renderPack(); } });
-$('#pkClear').addEventListener('click', () => { pack = []; renderPack(); });
-$$('[data-preset]').forEach(b => b.addEventListener('click', () => { pack = [...PRESET[b.dataset.preset]]; renderPack(); }));
-$('#pkAdd').addEventListener('click', () => {
-  const r = packRate(pack.length);
-  pack.forEach(addLine); save(); renderCart(); bump(); openCart();
-  toast(`✓ Pack added${r ? `, ${r * 100}% off applied` : ''}`); pack = []; renderPack();
-});
-
 /* ---------------- reviews: tags + polaroid stack + quote (auto, never pauses) ---------------- */
 const REV = [
   { t: 'My son took the Jumbo Cheese to school and now the whole class wants one. It is ridiculously soft.', n: 'Danielle R.', loc: 'Ohio', id: 'bopzi-cheese', cap: 'lunchbox hero', tags: ['soft', 'gift'] },
@@ -408,13 +378,13 @@ addEventListener('scroll', () => {
 
 
 /* ---------------- reveal ---------------- */
-$$('.brands .shead, .rail, .best .shead, .bgrid, .gift .shead, .gb, .packs__side, .board, .why__art, .why__copy, .rsum, .revs__stack, .revs__copy, .ugc .shead, .steps, .faq__side, .chatw, .air, .ft__top').forEach(el => el.classList.add('reveal'));
+$$('.brands .shead, .rail, .best .shead, .bgrid, .gift .shead, .gb, .why__art, .why__copy, .rsum, .revs__stack, .revs__copy, .ugc .shead, .steps, .faq__side, .chatw, .air, .ft__top').forEach(el => el.classList.add('reveal'));
 const qio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-on'); qio.unobserve(e.target); } }), { threshold: .5 });
 qio.observe($('.qtag'));
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .12 });
 $$('.reveal').forEach(el => io.observe(el));
 
 /* ---------------- init ---------------- */
-renderTabs(); renderGrid(); renderGift(); renderPack(); renderCart();
+renderTabs(); renderGrid(); renderGift(); renderCart();
 if (document.fonts) document.fonts.ready.then(() => { movePill(); railUI(); });
 })();
