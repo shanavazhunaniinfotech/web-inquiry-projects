@@ -100,9 +100,9 @@
     if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); }
     if (e.key === 'Tab') { var f = $$('button,a[href],input,select,textarea', ov).filter(function (x) { return x.offsetParent; }); if (!f.length) return; if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } }
   }, true);
-  // One message for everything that belongs to the dashboard stage (dashboards, booking checkout).
+  // Booking, checkout and disputes need an account, so they open the account pages.
   function next(what) {
-    pop('Coming in the next stage', '<p class="nx-i">' + IC.info + '<span><b>' + esc(what) + ' is part of the dashboard stage.</b> We build dashboards and booking checkout next.</span></p><p class="b-sub">In this preview you can look around every page, add places to your basket and ask us anything in the live chat.</p><div class="b-row"><button type="button" class="b-btn" data-chat>Ask in live chat</button><button type="button" class="b-btn ghost" data-pgclose>Back to the page</button></div>');
+    pop('Log in to carry on', '<p class="nx-i">' + IC.info + '<span><b>' + esc(what) + ' needs an account.</b> It is free to create one.</span></p><div class="b-row"><a class="b-btn" href="' + BAT.app + '#/welcome">Create an account</a><a class="b-btn ghost" href="' + BAT.app + '#/welcome/in">Log in</a><button type="button" class="b-btn ghost" data-pgclose>Back to the page</button></div>');
   }
   function share(title, link) {
     link = link || location.href;
@@ -409,7 +409,7 @@
   }
   function trList(h) { h.innerHTML = TR.map(function (x, i) { return '<a class="tp" href="../trainer/?id=' + i + '"><img src="../../img/' + x.img + '-m.jpg" alt="" width="700" height="1050" loading="lazy"><span><b>' + esc(x.n) + '</b><small>' + esc(x.head) + '</small><em>' + IC.shield + 'Checked trainer</em></span></a>'; }).join(''); }
 
-  /* ---------- clicks: the dashboard stage, and links to the full list from other pages ---------- */
+  /* ---------- clicks: steps that need an account, and links to the full list from other pages ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-pgclose],[data-next],[data-checkout],[data-goto],[data-browse],[data-only],[data-chat]');
     if (!b) return;
