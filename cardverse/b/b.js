@@ -35,6 +35,14 @@
       [].slice.call(col.children).forEach(function (x) { var y = x.cloneNode(true), im = y.querySelector('img'), k = im.getAttribute('data-img').split(','); im.src = CV.img(k[0], +k[1], +k[2]); y.classList.add('dup'); y.tabIndex = -1; y.setAttribute('aria-hidden', 'true'); col.appendChild(y); });
     });
     reviews();
+    // protection case: pointing at or tapping a protection lights its screw and updates the card
+    var ps = document.getElementById('pStage');
+    if (ps) { var its = [].slice.call(ps.querySelectorAll('.p-it')), pick = function (n) {
+      if (ps.getAttribute('data-on') === String(n + 1)) return; var x = its[n];
+      ps.setAttribute('data-on', n + 1); its.forEach(function (y, k) { y.setAttribute('aria-pressed', k === n); });
+      document.getElementById('pIc').innerHTML = x.querySelector('.p-ic').innerHTML; document.getElementById('pT').textContent = x.getAttribute('data-t'); document.getElementById('pS').textContent = x.getAttribute('data-s');
+    };
+      its.forEach(function (x, n) { ['click', 'focus', 'mouseenter'].forEach(function (e) { x.addEventListener(e, function () { pick(n); }); }); }); }
     window.dispatchEvent(new Event('resize'));
   }
 
