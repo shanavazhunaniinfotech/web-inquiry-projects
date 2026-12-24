@@ -85,6 +85,9 @@ heroEl.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { pas
 heroEl.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) showSlide(si + (dx < 0 ? 1 : -1), true); });
 showSlide(0); startSlides();
 
+/* ---------------- trust ribbon: seamless loop ---------------- */
+{ const t = $('#tTrack'), one = t.innerHTML; t.innerHTML = one + one + one.replace(/<li /g, '<li aria-hidden="true" ') + one.replace(/<li /g, '<li aria-hidden="true" '); }
+
 /* ---------------- brands rail: arrows, drag, progress ---------------- */
 const rail = $('#rail'), dot = $('#dragDot');
 const railStep = () => ($('.cat', rail).offsetWidth + 22) * (innerWidth > 1100 ? 2 : 1);
@@ -165,26 +168,47 @@ document.addEventListener('click', e => {
   if (f) { const id = f.dataset.fav; favs.has(id) ? favs.delete(id) : favs.add(id); f.classList.toggle('is-on'); localStorage.setItem('bopzi-v4-favs', JSON.stringify([...favs])); toast(favs.has(id) ? '♥ Saved to your wishlist' : 'Removed from your wishlist'); }
 });
 
-/* ---------------- gift finder: sentence builder ---------------- */
-const Q = { age: 5, type: 'squish', budget: 20 };
-const inBudget = p => Q.budget === 999 || (Q.budget === 20 ? p.price < 20 : p.price >= 20 && p.price <= 40);
+/* ---------------- gift finder: gift box builder ---------------- */
+const Q = { age: null, type: null, budget: null }, QK = ['age', 'type', 'budget'];
+const AGE_LBL = { 3: 'Ages 3–4', 5: 'Ages 5–7', 8: 'Ages 8–12', 13: 'Teens' }, TYPE_LBL = { squish: 'Squishing', fidget: 'Fidgeting', build: 'Building' }, BUD_LBL = { 20: 'Under $20', 40: '$20–$40', 999: 'Go big' };
+const inBudget = p => Q.budget == null || Q.budget === 999 || (Q.budget === 20 ? p.price < 20 : p.price <= 40);
 function picks() {
-  const base = P.filter(p => TYPE[p.brand] === Q.type);
-  const fit = base.filter(p => p.ages.includes(Q.age));
+  if (!Q.age && !Q.type && !Q.budget) return ['bopzi-strawberry', 'needoh-nice-cube', 'mt-classic32'].map(byId);
+  const base = P.filter(p => !Q.type || TYPE[p.brand] === Q.type);
+  const fit = base.filter(p => !Q.age || p.ages.includes(Q.age));
   const exact = fit.filter(inBudget).sort((a, b) => rank(b) - rank(a));
   const near = fit.filter(p => !exact.includes(p)).sort((a, b) => a.price - b.price);
-  const rest = base.filter(p => !fit.includes(p));
-  return exact.concat(near, rest).slice(0, 3);
+  return exact.concat(near, base.filter(p => !fit.includes(p))).slice(0, 3);
 }
-const LBL = ['Top pick', 'Runner-up', 'Wildcard'];
+let gStep = 0;
+function goStep(n) {
+  gStep = n;
+  $$('.gb__pane').forEach((p, i) => p.classList.toggle('is-on', i === n));
+  $$('#gbSteps button').forEach((b, i) => b.classList.toggle('is-on', i === n));
+}
 function renderGift() {
-  const ps = picks();
-  $('#giftPicks').innerHTML = ps.map((p, k) => `<article class="gc" style="--k:${k};--t:${TINT[p.brand][0]}"><span class="gc__n">${LBL[k]}</span><div class="gc__img"><img src="${img(p.id)}" alt=""></div><b>${short(p.name)}</b><small>${brandLbl(p.brand)} · Ages ${Math.min(...p.ages)}+</small><div class="gc__row"><span>${fmt(p.price)}</span><button data-add="${p.id}" aria-label="Add ${short(p.name)}"><svg><use href="#i-plus"/></svg></button></div></article>`).join('');
+  const ps = picks(), done = QK.filter(k => Q[k] != null).length;
+  $('#giftPicks').innerHTML = ps.map((p, k) => `<li style="--k:${k};--t:${TINT[p.brand][0]}"><span class="gbox__img"><img src="${img(p.id)}" alt=""></span><span class="gbox__txt"><b>${short(p.name)}</b><small>${brandLbl(p.brand)} · Ages ${Math.min(...p.ages)}+</small></span><span class="gbox__p">${fmt(p.price)}</span><button data-add="${p.id}" aria-label="Add ${short(p.name)}"><svg><use href="#i-plus"/></svg></button></li>`).join('');
   $('#giftAll').dataset.ids = ps.map(p => p.id).join(',');
   $('#giftTotal').textContent = fmt(ps.reduce((s, p) => s + p.price, 0));
+  $('#gbBar').style.width = done / 3 * 100 + '%';
+  $('[data-sum="age"]').textContent = Q.age ? AGE_LBL[Q.age] : 'Pick one';
+  $('[data-sum="type"]').textContent = Q.type ? TYPE_LBL[Q.type] : 'Pick one';
+  $('[data-sum="budget"]').textContent = Q.budget ? BUD_LBL[Q.budget] : 'Pick one';
+  $$('#gbSteps button').forEach((b, i) => b.classList.toggle('is-done', Q[QK[i]] != null));
+  $('#giftSum').textContent = done === 3 ? 'packed and ready! 🎁' : done ? `${3 - done} more tap${done === 2 ? '' : 's'} to go…` : 'our top picks right now';
+  $('.gbox').classList.toggle('is-full', done === 3);
 }
-[['#gAge', 'age', Number], ['#gType', 'type', String], ['#gBudget', 'budget', Number]].forEach(([s, k, f]) => $(s).addEventListener('change', e => { Q[k] = f(e.target.value); renderGift(); }));
-$('#giftAll').addEventListener('click', e => { e.currentTarget.dataset.ids.split(',').forEach(addLine); save(); renderCart(); bump(); openCart(); toast('✓ All 3 gifts added to your bag'); });
+$$('.gb__pane').forEach((pane, i) => pane.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = pane.dataset.k; Q[k] = k === 'type' ? b.dataset.v : +b.dataset.v;
+  $$('button', pane).forEach(x => x.classList.toggle('is-on', x === b));
+  renderGift();
+  if (i < 2) setTimeout(() => goStep(i + 1), 380);
+}));
+$('#gbSteps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) goStep(+b.dataset.step); });
+$('#giftReset').addEventListener('click', () => { QK.forEach(k => Q[k] = null); $$('.tiles button').forEach(x => x.classList.remove('is-on')); goStep(0); renderGift(); });
+$('#giftAll').addEventListener('click', e => { e.currentTarget.dataset.ids.split(',').forEach(addLine); save(); renderCart(); bump(); openCart(); toast('🎁 Gift box added to your bag'); });
 
 /* ---------------- squish pack builder ---------------- */
 const BZ = P.filter(p => p.brand === 'BOPZI');
@@ -384,7 +408,7 @@ addEventListener('scroll', () => {
 
 
 /* ---------------- reveal ---------------- */
-$$('.brands .shead, .rail, .best .shead, .bgrid, .gx, .packs__side, .board, .why__art, .why__copy, .rsum, .revs__stack, .revs__copy, .ugc .shead, .steps, .faq__side, .chatw, .air, .ft__top').forEach(el => el.classList.add('reveal'));
+$$('.brands .shead, .rail, .best .shead, .bgrid, .gift .shead, .gb, .packs__side, .board, .why__art, .why__copy, .rsum, .revs__stack, .revs__copy, .ugc .shead, .steps, .faq__side, .chatw, .air, .ft__top').forEach(el => el.classList.add('reveal'));
 const qio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-on'); qio.unobserve(e.target); } }), { threshold: .5 });
 qio.observe($('.qtag'));
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .12 });
