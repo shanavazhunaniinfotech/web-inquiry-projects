@@ -5,7 +5,8 @@ document.documentElement.classList.add('js');
 if(new URLSearchParams(location.search).has('clean'))document.body.classList.add('clean');
 
 /* ---------- Data ---------- */
-const COAST=['Fort Walton Beach','Destin','Miramar Beach','Santa Rosa Beach','Seaside'],INLAND=['Crestview','Niceville','DeFuniak Springs'];
+const MK={fl:['Florida',['Destin','Miramar Beach','Panama City','Niceville','Freeport','Crestview']],ky:['Kentucky & Southern Indiana',['Louisville','Crestwood','Shelbyville','New Albany','Jeffersonville','Floyds Knobs']]};
+const TOWNS=Object.values(MK).map(m=>`<optgroup label="${m[0]}">${m[1].map(t=>`<option>${t}</option>`).join('')}</optgroup>`).join('')+'<option>Somewhere else nearby</option>';
 const SV={
  permanent:{n:'Permanent lighting',d:'Roofline lights that stay up all year',i:'year-warm',up:['landscape','palms','path']},
  landscape:{n:'Landscape lighting',d:'Palms, garden beds and paths',i:'garden-palms',up:['path','permanent','palms']},
@@ -33,7 +34,7 @@ const WHY=[
  ['work','Your real projects as proof','Your own photos, shown large. Saving a look tells you what the customer wants before you call them.'],
  ['how','Three steps on one string of lights','People want to know how much work this is for them. The bulbs light up one by one as the steps move on, and the picture shows what happens: a quick chat, a design with a price, then your own team on the lift.'],
  ['about','You first, then your customers','Your work, your story as a deputy and local owner, and your number, all in one look. Bigger companies cannot copy that. Then three short reviews over a real home you lit, so the praise and the proof sit together.'],
- ['areas','Their town, on their coast','People look for their own town first. Point at one and its name appears over a real home you lit, tap it and the quote starts with the town filled in. On the full site each town links to its own page, which helps local Google searches.'],
+ ['areas','Two markets, one switch','Florida and Kentucky each get their own towns and their own photo, so a visitor in Louisville never feels like they landed on a beach company. Tap a town and the quote starts with it filled in. Destin and Louisville already link to their own sample pages. On the full site, every town gets one.'],
  ['faq','Questions before the form','Cost, daytime look and salt air are common worries. Answering them here means fewer people leave before asking for a quote.'],
  ['quote','End with the lights on','The last thing they see is a glowing home and a short form. Contact details come at the end, and your phone number stays close by.']];
 const IMG=n=>`../images/${n}.webp`;
@@ -114,7 +115,7 @@ $('#planGo').onclick=()=>{$('#plan').close();goQuote(plan.items.length?1:0)};
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()}));
 
 /* ---------- Quote form ---------- */
-$$('.towns').forEach(s=>s.innerHTML=`<option value="">${s.id==='stTown'?'Choose your town':'Choose a town'}</option>`+[...COAST,...INLAND,'Somewhere else nearby'].map(t=>`<option>${t}</option>`).join(''));
+$$('.towns').forEach(s=>s.innerHTML=`<option value="">${s.id==='stTown'?'Choose your town':'Choose a town'}</option>`+TOWNS);
 $('#svcOpts').innerHTML=['permanent','landscape','christmas','business'].map(k=>`<label><input type="checkbox" name="svc" value="${k}"><span class="pic"><img src="${IMG(SV[k].i)}" alt="" loading="lazy">${SV[k].n}</span></label>`).join('');
 $('#svcOpts').addEventListener('change',e=>{e.target.checked?put(e.target.value):drop(e.target.value)});
 const form=$('#qform'),steps=$$('[data-step]');let st=0;
@@ -135,7 +136,9 @@ form.addEventListener('submit',e=>{e.preventDefault();if(!check())return;if(st<2
  const l=plan.items.map(k=>SV[k].n.toLowerCase()),names=l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0]||'outdoor lighting';
  $('#sum').textContent=`${$('#qName').value.trim().split(' ')[0]}, we have you down for ${names} in ${$('#qTown').value==='Somewhere else nearby'?'your area':$('#qTown').value}. We'll be in touch to talk it through.`;$('#done').hidden=false;$('#done').focus({preventScroll:true});toCard()});
 $('#starter').addEventListener('submit',e=>{e.preventDefault();put($('#starter input:checked').value);const t=$('#stTown').value;$('#qTown').value=t;goQuote(t?2:1)});
-['pointerover','focusin'].forEach(t=>$('#areas').addEventListener(t,e=>{const b=e.target.closest('[data-town]'),n=$('#tName');if(b&&n.textContent!==b.dataset.town){n.textContent=b.dataset.town;if(!calm)n.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.2,.8,.2,1)'})}}));
+const tName=t=>{const n=$('#tName');if(n.textContent===t)return;n.textContent=t;if(!calm)n.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.2,.8,.2,1)'})};
+$$('[data-mk]').forEach(b=>b.onclick=()=>{const k=b.dataset.mk;$$('[data-mk]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('[data-pan]').forEach(p=>p.hidden=p.dataset.pan!==k);$('#shore').classList.toggle('ky',k==='ky');tName(MK[k][1][0])});
+['pointerover','focusin'].forEach(t=>$('#areas').addEventListener(t,e=>{const b=e.target.closest('[data-town]');if(b)tName(b.dataset.town)}));
 $('#areas').addEventListener('click',e=>{const b=e.target.closest('[data-town]');if(b){$('#qTown').value=b.dataset.town;goQuote(plan.items.length?1:0);toast(b.dataset.town+' added to your quote')}});
 
 /* ---------- Layout notes ---------- */
