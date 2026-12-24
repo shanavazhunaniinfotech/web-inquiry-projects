@@ -7,24 +7,56 @@ const CLOSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const head=$('#top'),nav=$$('.top nav>a,.top .dd>a'),secs=[['#contact',4],['#studio',1],['#testimonials',3],['#projects',2]];let tick=false;
 function frame(){tick=false;head.classList.toggle('fix',scrollY>innerHeight*.75);
   let on=0;const y=innerHeight*.4;for(const[s,i]of secs)if($(s).getBoundingClientRect().top<y){on=i;break}
-  if(on===2&&$('#process').getBoundingClientRect().top<y&&$('#gallery').getBoundingClientRect().top>y)on=2;nav.forEach((n,i)=>n.classList.toggle('on',i===on))}
+  nav.forEach((n,i)=>n.classList.toggle('on',i===on))}
 addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});frame();
-new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){$('.prw').classList.add('in');o.disconnect()}},{threshold:.35}).observe($('.prw'));
 
 /* Menu */
 const mnav=$('#mnav'),menu=o=>{mnav.classList.toggle('on',o);document.body.classList.toggle('lock',o);(o?$('.x',mnav):$('.menu-btn')).focus()};
 $('.menu-btn').onclick=()=>menu(true);$('.x',mnav).onclick=()=>menu(false);
 $$('a',mnav).forEach(a=>a.addEventListener('click',()=>{mnav.classList.remove('on');document.body.classList.remove('lock')}));
 
-/* Sliders: arrows and dots */
-const slide={};$$('.ctl').forEach(c=>{const items=[...$('.'+c.dataset.for).children],dt=$$('.dt',c);let n=0;
-  const go=slide[c.dataset.for]=i=>{n=(i+items.length)%items.length;items.forEach((s,k)=>s.classList.toggle('on',k===n));dt.forEach((d,k)=>{d.classList.toggle('on',k===n);d.setAttribute('aria-current',k===n)})};
-  dt.forEach((d,i)=>d.onclick=()=>go(i));$$('.arw',c).forEach(a=>a.onclick=()=>go(n+ +a.dataset.d));go(0)});
-$$('[data-press]').forEach(a=>a.addEventListener('click',()=>slide.tests(1)));
+/* Announcement bar: messages roll every six seconds, with a pause button */
+const ann=$('.ann'),am=$$('.amsg li'),ap=$('.apause');let an=0,off=calm;
+const say=i=>{am.forEach((m,k)=>{m.classList.toggle('out',k===an&&k!==i);m.classList.toggle('on',k===i)});an=i;ap.classList.remove('run');void ap.offsetWidth;if(!off)ap.classList.add('run')};
+$('.rg',ap).addEventListener('animationend',()=>say((an+1)%am.length));
+ap.onclick=()=>{off=!off;ap.setAttribute('aria-pressed',off);off?ap.classList.remove('run'):say(an)};
+['mouseenter','focusin'].forEach(t=>ann.addEventListener(t,()=>ann.classList.add('held')));['mouseleave','focusout'].forEach(t=>ann.addEventListener(t,()=>ann.classList.remove('held')));
+$('.ax').onclick=()=>{ann.remove();document.body.classList.add('noann')};say(0);
 
-/* Case study: a small photo swaps with the large one */
-const big=$('.cmain img');$$('.cth button').forEach(b=>b.onclick=()=>{const i=$('img',b),s=big.getAttribute('src'),a=big.alt;big.classList.add('sw');
-  setTimeout(()=>{big.src=i.getAttribute('src');big.alt=i.alt;i.src=s;i.alt=a;b.setAttribute('aria-label','Show larger: '+a);big.classList.remove('sw')},calm?0:250)});
+/* Trust bar pause */
+const sp=$('.spause');sp.onclick=()=>sp.setAttribute('aria-pressed',$('.street').classList.toggle('stop'));
+
+/* Things that wake up when they come into view */
+const wake=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');wake.unobserve(x.target)}}),{threshold:.35});$$('.mapc,.night').forEach(x=>wake.observe(x));
+
+/* Services: one door open at a time */
+const doors=$$('.door'),fine=matchMedia('(hover:hover) and (min-width:1001px)');let ht;
+const openDoor=d=>doors.forEach(x=>{const o=x===d;x.classList.toggle('on',o);$('.dh',x).setAttribute('aria-expanded',o)});
+doors.forEach(d=>{$('.dh',d).onclick=()=>openDoor(d);d.addEventListener('mouseenter',()=>{if(fine.matches)ht=setTimeout(()=>openDoor(d),140)});d.addEventListener('mouseleave',()=>clearTimeout(ht))});
+
+/* Featured projects */
+const show=$('.show'),sl=$$('.show li');let sn=0;
+function stage(i){const N=sl.length,was=sn;sn=(i+N)%N;sl.forEach((l,k)=>{const p=(k-sn+N)%N;l.dataset.p=k===was&&was!==sn?-1:p;$$('.shi button',l).forEach(b=>b.tabIndex=p?-1:0);$('.pick',l).tabIndex=p>0&&p<4?0:-1});$('.shb i').style.transform=`scaleX(${(sn+1)/N})`;$('.shn').textContent=`${sn+1} / ${N}`}
+stage(0);$$('.arw',show).forEach(a=>a.onclick=()=>stage(sn+ +a.dataset.d));$$('.pick',show).forEach((b,i)=>b.onclick=()=>{stage(i);$('.arw[data-d="1"]',show).focus({preventScroll:true})});
+const swipe=(el,fn)=>{let x=null,y=0;el.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY});el.addEventListener('pointerup',e=>{if(x===null)return;const d=e.clientX-x;if(Math.abs(d)>50&&Math.abs(d)>Math.abs(e.clientY-y))fn(d<0?1:-1);x=null});el.addEventListener('pointercancel',()=>x=null)};
+show.style.touchAction='pan-y';show.addEventListener('dragstart',e=>e.preventDefault());swipe(show,d=>stage(sn+d));
+
+/* Process: the drawing follows the step you are reading */
+const site=$('.site'),st=$$('.bsteps li');
+const build=n=>{site.dataset.step=n;$$('.house g[data-a]').forEach(g=>g.classList.toggle('on',+g.dataset.a<=n&&n<=+g.dataset.b));$('.blab b').textContent='0'+n;$('.blab span').textContent=$('h3',st[n-1]).textContent;st.forEach((s,i)=>s.classList.toggle('on',i===n-1))};
+build(1);const seeStep=()=>{const y=innerHeight*(small.matches?.66:.5);let n=1;st.forEach((s,i)=>{if(s.getBoundingClientRect().top<y)n=i+1});if(+site.dataset.step!==n)build(n)};
+addEventListener('scroll',()=>requestAnimationFrame(seeStep),{passive:true});
+
+/* Case study: each point shows its own photograph */
+const cf=$$('.cz figure'),cb=$$('.cbs button');cb.forEach((b,i)=>b.onclick=()=>{cb.forEach((x,k)=>{x.classList.toggle('on',k===i);x.setAttribute('aria-pressed',k===i)});cf.forEach((f,k)=>f.classList.toggle('on',k===i));if(innerWidth<1181)$('.cz').scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})});
+
+/* Reviews: a stack of cards */
+const deck=$$('.deck li');let dn=0,busy=false;const lay=()=>deck.forEach((l,k)=>{const p=(k-dn+deck.length)%deck.length;l.dataset.k=p;l.toggleAttribute('inert',p>0)});lay();
+const deal=d=>{if(busy)return;busy=true;const top=deck[dn];if(d>0){top.classList.add('go');setTimeout(()=>{dn=(dn+1)%deck.length;lay();top.classList.remove('go');busy=false},calm?0:380)}else{dn=(dn-1+deck.length)%deck.length;lay();setTimeout(()=>busy=false,300)}};
+$$('.tct .arw').forEach(a=>a.onclick=()=>deal(+a.dataset.d));swipe($('.deck'),deal);
+
+/* Offices light up on the map */
+$$('.ofc').forEach(o=>{const m=$(`.mp[data-o="${o.dataset.o}"]`);['mouseenter','focusin'].forEach(t=>o.addEventListener(t,()=>m.classList.add('on')));['mouseleave','focusout'].forEach(t=>o.addEventListener(t,()=>m.classList.remove('on')))});
 
 /* Gallery filter */
 const gal=$('.gal'),gi=$$('.gal li'),tabs=$$('.tabs button'),more=$('.more');let cat='all',all=false;
@@ -75,5 +107,7 @@ form.onsubmit=e=>{e.preventDefault();const bn=!F.name.value.trim(),be=!okMail(F.
   if(bn||be){err.textContent=bn?'Add your name so we know who to ask for.':'Check your email address so we can reply.';(bn?F.name:F.email).focus();return}
   err.textContent='Your email app should open with this filled in. If it does not, write to info@ocarchitects.ie.';
   mail('New project enquiry: '+F.type.value,`Name: ${F.name.value.trim()}\nEmail: ${F.email.value.trim()}\nService: ${F.type.value}\nLocation: ${F.where.value}\n${list.length?'Projects I like: '+list.map(i=>DATA[i].n).join(', ')+'\n':''}\n${F.msg.value.trim()}`)};
+/* The sentence in the contact section fills in the form */
+$('.bf').onsubmit=e=>{e.preventDefault();const b=e.target.elements,t=n=>b[n].selectedOptions[0].textContent;F.where.value=b.b2.value;F.msg.value=`I am planning ${t('b1')} in ${t('b2')} and I would like to start ${t('b3')}.`;ask(b.b1.value.trim())};
 $('.news').onsubmit=e=>{e.preventDefault();const v=e.target.elements.email.value,m=$('.nmsg');if(!okMail(v)){m.textContent='Check your email address.';return}m.textContent='Your email app should open to confirm.';mail('Newsletter sign-up','Please add '+v.trim()+' to the newsletter.')};
 paint();
