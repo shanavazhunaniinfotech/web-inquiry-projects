@@ -116,7 +116,7 @@ rail.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') dot.
 rail.addEventListener('pointerleave', () => dot.classList.remove('is-on'));
 
 /* ---------------- bestsellers: rank grid ---------------- */
-const F = { brand: 'all', age: 0, show: 9 };
+const F = { brand: 'all', age: 0, show: 11 };
 let favs = new Set(JSON.parse(localStorage.getItem('bopzi-v4-favs') || '[]'));
 const SEGS = [['all', 'All'], ['BOPZI', 'Squishies'], ['NeeDoh', 'NeeDoh'], ['MAGNA-TILES', 'MAGNA‑TILES']];
 const BLURB = { squish: 'Jumbo, super soft and slow to rise. The squishy kids carry everywhere.', fidget: 'A calming squeeze for busy hands, at home, in the car or at school.', build: 'Magnetic tiles that click into anything they dream up. Real STEM play.' };
@@ -153,11 +153,11 @@ function renderGrid() {
   $('#shopCount').textContent = `Showing ${shown.length} of ${all.length} toys`;
   $('#moreBtn').hidden = shown.length >= all.length;
 }
-function setBrand(b) { F.brand = b; F.show = 9; renderTabs(); renderGrid(); }
+function setBrand(b) { F.brand = b; F.show = 11; renderTabs(); renderGrid(); }
 $('#ftabs').addEventListener('click', e => { const b = e.target.closest('[data-seg]'); if (b) setBrand(b.dataset.seg); });
 $('#ages').addEventListener('click', e => {
   const b = e.target.closest('[data-age]'); if (!b) return;
-  F.age = +b.dataset.age; F.show = 9;
+  F.age = +b.dataset.age; F.show = 11;
   $$('#ages button').forEach(x => x.classList.toggle('is-on', x === b));
   renderTabs(); renderGrid();
 });
