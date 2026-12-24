@@ -15,16 +15,17 @@ new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(!seen)hero.classList.ad
 addEventListener('load',()=>setTimeout(()=>pics.forEach(load),1500));
 
 /* Header, mobile bar, process line */
-const head=$('#top'),bar=$('.bar'),con=$('#contact'),steps=$('.steps'),li=$$('.steps li'),stage=$$('.pstage figure'),navs=$$('.top nav a');let last=0,tick=false;
+const head=$('#top'),bar=$('.bar'),con=$('#contact'),steps=$('.steps'),li=$$('.steps li'),navs=$$('.top nav a');let last=0,tick=false;
 function frame(){tick=false;const y=scrollY,vh=innerHeight;
   head.classList.toggle('solid',y>vh*.7);if(Math.abs(y-last)>6){head.classList.toggle('hide',y>last&&y>vh&&!head.matches(':focus-within'));last=y}
   bar.classList.toggle('on',y>vh*.8&&con.getBoundingClientRect().top>vh*.7);
   const r=steps.getBoundingClientRect();
-  if(r.top<vh&&r.bottom>0){let on=0;li.forEach((l,i)=>{if($('.no',l).getBoundingClientRect().top<vh*.56)on=i});
-    li.forEach((l,i)=>{l.classList.toggle('on',i===on);l.classList.toggle('done',i<on)});stage.forEach((f,i)=>{f.classList.toggle('on',i===on);f.classList.toggle('done',i<on)});
-    const a=$('.no',li[0]).getBoundingClientRect().top,b=$('.no',li[li.length-1]).getBoundingClientRect().top;steps.style.setProperty('--p',Math.min(1,Math.max(0,(vh*.56-a)/(b-a))))}
+  if(r.top<vh&&r.bottom>0){                                  // the row lights up from left to right
+    const p=small.matches?(steps.scrollLeft+innerWidth*.62)/steps.scrollWidth*li.length:r.height>640?li.filter(l=>l.getBoundingClientRect().top<vh*.66).length:Math.max(0,(vh*.82-r.top)/(vh*.4)*li.length);
+    li.forEach((l,i)=>{l.classList.toggle('done',calm||i<p);l.classList.toggle('next',calm||i+1<p)})}
   navs.forEach(n=>{const b=$(n.hash).getBoundingClientRect();n.classList.toggle('on',b.top<vh*.4&&b.bottom>vh*.4)})}
-addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});addEventListener('resize',frame);frame();
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});addEventListener('resize',frame);steps.addEventListener('scroll',frame,{passive:true});
+const gap=()=>{const a=li[0].getBoundingClientRect(),b=li[1].getBoundingClientRect();steps.style.setProperty('--gap',b.left-a.left-74+'px')};addEventListener('resize',gap);gap();frame();
 
 /* Menu */
 const mnav=$('#mnav'),menu=o=>{mnav.classList.toggle('on',o);document.body.classList.toggle('lock',o);(o?$('.x',mnav):$('.menu-btn')).focus()};
@@ -44,10 +45,6 @@ const gal=$('.gal'),gi=$$('.gal li'),tabs=$$('.tabs button'),more=$('.more');let
 function filter(){const run=()=>{gi.forEach((g,k)=>g.hidden=cat==='all'?!all&&k>8:!g.dataset.c.split(' ').includes(cat));tabs.forEach(t=>t.setAttribute('aria-pressed',t.dataset.c===cat));more.hidden=cat==='all'&&all;gal.classList.toggle('full',cat==='all'&&!all)};
   document.startViewTransition&&!calm&&!small.matches?document.startViewTransition(run):run()}
 tabs.forEach(t=>t.onclick=()=>{cat=t.dataset.c;filter()});more.onclick=()=>{cat='all';all=true;filter()};gal.classList.add('full');
-
-/* Offices and map */
-const pins=$$('[data-pin]'),pin=id=>pins.forEach(p=>p.classList.toggle('on',p.dataset.pin===id));pin('dublin');
-pins.forEach(p=>{p.addEventListener('pointerenter',()=>pin(p.dataset.pin));p.addEventListener('click',()=>pin(p.dataset.pin));p.addEventListener('focusin',()=>pin(p.dataset.pin))});
 
 /* Shortlist drawer */
 const KEY='oc-shortlist';let list=[];try{list=(JSON.parse(localStorage.getItem(KEY))||[]).filter(i=>DATA[i])}catch(e){}
