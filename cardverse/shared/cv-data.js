@@ -10,13 +10,14 @@ window.CV = window.CV || {};
     parcel: [6348095, 4568726, 9594502, 4464823, 6169019, 4464483],
     prize: [6250969, 6532380, 38249219, 6699470, 34972173, 5740575],
     people: [5253859, 10843136, 7213646, 6146928, 5702302, 13222558],
-    chart: [12969403, 577210, 10020092, 106344]
+    chart: [12969403, 577210, 10020092, 106344],
+    hero: [7783414, 8111363]
   };
   CV.ALT = {
     cards: 'Collectable cards and memorabilia', slabs: 'Collectable cards and memorabilia',
     hobby: 'Collector looking through trading cards', live: 'Live stream set-up with camera and lighting',
     parcel: 'Parcels packed for posting', prize: 'Prize trophy and gifts', people: 'Collectors enjoying their cards',
-    chart: 'Price chart on a screen'
+    chart: 'Price chart on a screen', hero: 'Collector holding trading cards'
   };
   CV.img = function (g, i, w) {
     var a = CV.PH[g] || []; if (!a.length) return '';
