@@ -7,15 +7,6 @@
   'use strict';
   var BAT = window.BAT = window.BAT || {};
 
-  /* ---------- Log in, Get started and plan buttons open the account pages ---------- */
-  BAT.app = new URL('app/', document.currentScript.src).href;
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-auth]'); if (!b) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    var r = { org: 'signup/organisation', trainer: 'signup/individual/trainer', learner: 'signup/individual/learner' }[b.dataset.role];
-    location.href = BAT.app + '#/' + (b.dataset.auth === 'in' ? 'welcome/in' : r || 'welcome');
-  }, true);
-
   /* ---------- cookies ---------- */
   BAT.store = {
     get: function (name) {
