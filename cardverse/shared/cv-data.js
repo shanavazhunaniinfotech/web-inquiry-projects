@@ -11,7 +11,7 @@ window.CV = window.CV || {};
     prize: [6250969, 6532380, 38249219, 6699470, 34972173, 5740575],
     people: [5253859, 10843136, 7213646, 6146928, 5702302, 13222558],
     chart: [12969403, 577210, 10020092, 106344],
-    hero: [7783414, 8111363]
+    hero: [7783414, 8111363, 8111366, 8111364]
   };
   CV.ALT = {
     cards: 'Collectable cards and memorabilia', slabs: 'Collectable cards and memorabilia',

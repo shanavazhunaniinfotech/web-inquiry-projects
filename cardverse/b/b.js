@@ -30,6 +30,10 @@
     var faq = document.getElementById('faq');
     if (faq) { faq.innerHTML = CV.faq.map(function (q, i) { return '<details' + (i === 0 ? ' open' : '') + '><summary><i>0' + (i + 1) + '</i>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('');
       faq.addEventListener('toggle', function (e) { if (e.target.open) [].forEach.call(faq.querySelectorAll('details'), function (d) { if (d !== e.target) d.open = false; }); }, true); }
+    // hero slider: repeat each column once so the loop has no gap
+    [].forEach.call(document.querySelectorAll('.b-col'), function (col) {
+      [].slice.call(col.children).forEach(function (x) { var y = x.cloneNode(true), im = y.querySelector('img'), k = im.getAttribute('data-img').split(','); im.src = CV.img(k[0], +k[1], +k[2]); y.classList.add('dup'); y.tabIndex = -1; y.setAttribute('aria-hidden', 'true'); col.appendChild(y); });
+    });
     reviews();
     window.dispatchEvent(new Event('resize'));
   }
