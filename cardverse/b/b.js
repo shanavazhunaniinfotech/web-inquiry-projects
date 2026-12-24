@@ -27,9 +27,7 @@
     }
     if (list) { pv.addEventListener('click', function () { pg--; paint(); }); nx.addEventListener('click', function () { pg++; paint(); }); paint(); }
 
-    var faq = document.getElementById('faq');
-    if (faq) { faq.innerHTML = CV.faq.map(function (q, i) { return '<details' + (i === 0 ? ' open' : '') + '><summary><i>0' + (i + 1) + '</i>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('');
-      faq.addEventListener('toggle', function (e) { if (e.target.open) [].forEach.call(faq.querySelectorAll('details'), function (d) { if (d !== e.target) d.open = false; }); }, true); }
+    ask();
     // hero slider: repeat each column once so the loop has no gap
     [].forEach.call(document.querySelectorAll('.b-col'), function (col) {
       [].slice.call(col.children).forEach(function (x) { var y = x.cloneNode(true), im = y.querySelector('img'), k = im.getAttribute('data-img').split(','); im.src = CV.img(k[0], +k[1], +k[2]); y.classList.add('dup'); y.tabIndex = -1; y.setAttribute('aria-hidden', 'true'); col.appendChild(y); });
@@ -44,6 +42,33 @@
     };
       its.forEach(function (x, n) { ['click', 'focus', 'mouseenter'].forEach(function (e) { x.addEventListener(e, function () { pick(n); }); }); }); }
     window.dispatchEvent(new Event('resize'));
+  }
+
+  /* Questions: the host answers on screen (wide), or right under the question (narrow) */
+  function ask() {
+    var box = document.getElementById('faq'), talk = document.getElementById('hTalk'); if (!box) return;
+    // icon, button action and text for each question, in the order of CV.faq
+    var X = [
+      ['user', 'data-open="signup"', 'Join free'], ['shield', 'data-go="marketplace"', 'Browse protected listings'], ['trophy', 'data-go="competitions"', 'See competitions'],
+      ['layers', 'data-open="shared"', 'See the concept'], ['play', 'data-open="watch:1"', 'Watch a live show'], ['tag', 'data-go="comps"', 'See prices in £']
+    ];
+    var wide = window.matchMedia('(min-width:901px)');
+    var act = function (i) { var x = X[i % X.length]; return '<button type="button" class="cv-btn" ' + x[1] + '>' + x[2] + '</button>'; };
+    box.innerHTML = CV.faq.map(function (q, i) {
+      return '<div class="h-q"><button type="button" class="h-b" aria-controls="ha' + i + '"><span class="h-ic">' + CV.icon(X[i % X.length][0]) + '</span><b>' + q[0] + '</b><i></i></button><div class="h-a" id="ha' + i + '"><div><p>' + q[1] + '</p>' + act(i) + '</div></div></div>';
+    }).join('');
+    var rows = [].slice.call(box.children);
+    function open(n) {
+      rows.forEach(function (r, i) { r.classList.toggle('on', i === n); r.firstChild.setAttribute('aria-expanded', i === n); });
+      if (n >= 0) talk.innerHTML = '<p class="h-you">' + CV.faq[n][0] + '</p><div class="h-say"><p>' + CV.faq[n][1] + '</p>' + act(n) + '</div>';
+    }
+    rows.forEach(function (r, i) { r.firstChild.addEventListener('click', function () { if (r.classList.contains('on')) { if (!wide.matches) open(-1); return; } open(i); }); });
+    wide.addEventListener('change', function () { if (wide.matches && !box.querySelector('.on')) open(0); });
+    document.getElementById('hAsk').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = document.getElementById('hIn'), v = f.value.trim(); CV.chat.open(); if (!v) return;
+      f.value = ''; var m = document.getElementById('cvmsg'); m.value = v; m.form.requestSubmit();
+    });
+    open(0);
   }
 
   /* Reviews: each reviewer is a collector card, matched to the service they talk about */
