@@ -30,7 +30,42 @@
     var faq = document.getElementById('faq');
     if (faq) { faq.innerHTML = CV.faq.map(function (q, i) { return '<details' + (i === 0 ? ' open' : '') + '><summary><i>0' + (i + 1) + '</i>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('');
       faq.addEventListener('toggle', function (e) { if (e.target.open) [].forEach.call(faq.querySelectorAll('details'), function (d) { if (d !== e.target) d.open = false; }); }, true); }
+    reviews();
     window.dispatchEvent(new Event('resize'));
+  }
+
+  /* Reviews: each reviewer is a collector card, matched to the service they talk about */
+  function reviews() {
+    var $ = function (id) { return document.getElementById(id); }; if (!$('rStage')) return;
+    // service shown, icon, colours, phrase to highlight, button action, button text
+    var M = [
+      ['Comps', 'bars', '#1ddcc7', '#1467a8', 'Comps saved me from underpricing', 'data-go', 'comps', 'Check a card’s value'],
+      ['Protected selling', 'shield', '#40d18d', '#0f7a5c', 'I post with confidence', 'data-open', 'signup', 'Start selling free'],
+      ['Live shows', 'play', '#ff4fa8', '#7c2bd6', 'like being in a card shop with a hundred mates', 'data-open', 'watch:1', 'Watch a live show'],
+      ['Getting started', 'sparkles', '#9b6bff', '#4a35d8', 'Joining took a minute', 'data-open', 'signup', 'Join free'],
+      ['Rip & Ship', 'box', '#fba424', '#d6452f', 'built for UK collectors', 'data-go', 'rip-and-ship', 'See Rip & Ship'],
+      ['Price alerts', 'bell', '#5f8bff', '#3a2fb8', 'the moment a card I wanted dropped', 'data-open', 'alert', 'Set a price alert']
+    ];
+    var esc = function (s) { return s.replace(/&/g, '&amp;'); }, R = CV.testimonials, n = 0, hand = $('rHand'), go = $('rGo');
+    hand.innerHTML = R.map(function (r, i) {
+      var m = M[i];
+      return '<button type="button" class="r-pick" data-r="' + i + '" style="--c1:' + m[2] + ';--c2:' + m[3] + '"><i>' + CV.icon(m[1]) + '</i><span><b>' + r[0] + '</b><small>' + esc(m[0]) + '</small></span></button>';
+    }).join('');
+    function show(i, moved) {
+      n = (i + R.length) % R.length; var r = R[n], m = M[n], st = $('rStage'), c = $('rCard');
+      st.style.setProperty('--c1', m[2]); st.style.setProperty('--c2', m[3]);
+      c.innerHTML = '<div class="r-in"><div class="r-top"><b>' + r[0] + '</b><span>5<small>/5</small></span></div><div class="r-art">' + CV.icon(m[1]) + '<em>' + r[0].charAt(0) + '</em></div><div class="r-info"><b>' + r[1] + '</b><span>' + esc(r[2]) + '</span></div></div>';
+      $('rSay').innerHTML = '<p class="r-used">On ' + esc(m[0]) + '</p><blockquote>“' + r[3].replace(m[4], '<mark>' + m[4] + '</mark>') + '”</blockquote><figcaption><span class="r-stars" role="img" aria-label="5 out of 5 stars"></span><b>' + r[0] + '</b> ' + r[1] + '</figcaption>';
+      go.removeAttribute('data-go'); go.removeAttribute('data-open'); go.setAttribute(m[5], m[6]); go.textContent = m[7];
+      $('rCount').textContent = (n + 1) + ' of ' + R.length;
+      [].forEach.call(hand.children, function (b, k) { b.setAttribute('aria-pressed', k === n); });
+      if (!moved) return;
+      var p = hand.children[n]; hand.scrollTo({ left: p.offsetLeft - hand.offsetLeft - 20, behavior: 'smooth' });
+      st.classList.remove('deal'); void st.offsetWidth; st.classList.add('deal');
+    }
+    hand.addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (b) show(+b.getAttribute('data-r'), true); });
+    $('rPrev').addEventListener('click', function () { show(n - 1, true); }); $('rNext').addEventListener('click', function () { show(n + 1, true); });
+    show(0);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })(window.CV);
