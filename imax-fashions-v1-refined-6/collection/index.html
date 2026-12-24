@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V1 Refined 6 · Men | I-Max Fashions Brooklyn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-root="../" data-page="collection">
+<div id="top"></div>
+<main>
+  <!-- Concept: Collection banner (native). Image, text and visibility set per collection in Shopify; separate "Show on mobile" toggle. Never inside the product grid. -->
+  <section class="wrap c-banner-wrap" id="cBannerWrap">
+    <a class="c-banner" id="cBanner" href="./?brand=carhartt">
+      <img src="../img/edit-cold.jpg" alt="">
+      <div class="c-banner-tx"><span class="eyebrow">Brand spotlight</span><b>Carhartt. Built to work.</b><span class="c-banner-cta">Shop Carhartt</span></div>
+    </a>
+  </section>
+
+  <!-- Concept: Collection header (title, short description) + Subcollections (only this collection's subcategories) -->
+  <section class="wrap c-head">
+    <nav class="crumbs"><a href="../">Home</a><span>/</span><span style="color:var(--ink)" id="cCrumb">Men</span></nav>
+    <div class="c-title-row"><h1 id="cTitle">Men</h1><span class="c-count" data-results></span></div>
+    <div class="c-desc" id="cDesc"><p id="cDescT">Carhartt duck, North Face fleece, heavyweight hoodies from Pro Club and True Religion, plus Levi's, Lacoste and the sneakers to match. All authentic and in stock in Brooklyn, with free U.S. shipping over $50 and in-store pickup at 1466 Rockaway Pkwy.</p><button type="button" class="c-more" id="cMore" aria-expanded="false">Read more</button></div>
+    <div class="subcols" id="subcols" aria-label="Categories"></div>
+  </section>
+
+  <!-- Concept 7.0: Horizontal filter bar (desktop) / Filter drawer + Sort sheet (mobile).
+       Order (Morris): In stock only > Size > Brand > Price > Color. Category only on search results. Only filters relevant to the products shown. -->
+  <div class="fbar">
+    <div class="wrap">
+      <button class="chip m-only m-f" data-open="fsheet"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Filter <b data-fcount></b></button>
+      <button class="chip m-only m-f m-s" data-open="ssheet"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>Sort</button>
+      <label class="instock d-only"><i class="tg" data-instock></i>In stock only</label>
+      <div class="fdd d-only" data-fgroup="size"><button class="chip" data-fdd="size">Size<b class="fdd-n"></b> <svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="fpanel fpanel-sz" data-fsize></div></div>
+      <div class="fdd d-only" data-fgroup="brand"><button class="chip" data-fdd="brand">Brand<b class="fdd-n"></b> <svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="fpanel"><div class="checks" data-fbrand></div></div></div>
+      <div class="fdd d-only"><button class="chip">Price <svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="fpanel"><div class="price-r"><label>Min<b>$25</b></label><span>–</span><label>Max<b>$200</b></label></div><div class="range"><i></i><b style="left:8%"></b><b style="left:65%"></b></div></div></div>
+      <div class="fdd d-only" data-fgroup="color"><button class="chip" data-fdd="color">Color<b class="fdd-n"></b> <svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="fpanel" style="min-width:320px"><div class="colors" data-fcolor></div></div></div>
+      <div class="fdd d-only" data-fgroup="cat" hidden><button class="chip" data-fdd="cat">Category<b class="fdd-n"></b> <svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="fpanel"><div class="checks" data-fcat></div></div></div>
+      <span class="grow d-only"></span>
+      <span class="ct d-only" data-results></span>
+      <select class="sortsel d-only" aria-label="Sort" id="sortSel"></select>
+    </div>
+  </div>
+
+  <section class="wrap c-grid">
+    <div class="active-f" id="activeF"></div>
+    <div class="grid" id="cgrid"></div>
+    <div class="more" id="cMoreWrap"><p data-results2></p><div class="bar"><i style="width:35%"></i></div><button class="btn btn-line" type="button" onclick="toast('Loading 12 more styles… (your filters and sort stay applied)')">Load more</button></div>
+  </section>
+</main>
+
+<!-- mobile filter sheet: same order as desktop -->
+<aside class="drawer fsheet" id="fsheet" aria-label="Filters">
+  <div class="dh"><h3>Filter</h3><button class="x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="db">
+    <label class="instock fs-stock"><span>In stock only</span><i class="tg" data-instock></i></label>
+    <div class="acc open" data-fgroup="size"><button>Size<em data-fsize-n></em><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pane" data-fsize></div></div>
+    <div class="acc open" data-fgroup="brand"><button>Brand<em data-fbrand-n></em><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pane"><div class="checks" data-fbrand></div></div></div>
+    <div class="acc"><button>Price<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pane"><div class="price-r"><label>Min<b>$25</b></label><span>–</span><label>Max<b>$200</b></label></div><div class="range"><i></i><b style="left:8%"></b><b style="left:65%"></b></div></div></div>
+    <div class="acc" data-fgroup="color"><button>Color<em data-fcolor-n></em><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pane"><div class="colors" data-fcolor></div></div></div>
+    <div class="acc" data-fgroup="cat" hidden><button>Category<em data-fcat-n></em><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pane"><div class="checks" data-fcat></div></div></div>
+  </div>
+  <div class="df"><button class="btn btn-line" data-clear>Clear all</button><button class="btn btn-dark" data-close data-show></button></div>
+</aside>
+
+<!-- mobile sort sheet -->
+<aside class="drawer ssheet" id="ssheet" aria-label="Sort">
+  <div class="dh"><h3>Sort by</h3><button class="x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="db"><div class="sort-list" id="sortList" role="radiogroup" aria-label="Sort by"></div></div>
+</aside>
+
+<div id="foot"></div>
+<script src="../script.js"></script>
+<script>
+(function(){
+  var PR=IMX.PR, ic=IC;
+  var sp=new URLSearchParams(location.search), qs=sp.get('c'), bq=sp.get('brand'), sq=(sp.get('q')||'').trim();
+  var mode=sq?'search':(bq?'brand':'coll');
+  var state={cat:'',sizes:[],brands:[],colors:[],cats:[],instock:false,sort:mode==='search'?'relevance':'featured'};
+  var titles={women:"Women",shoes:'Shoes',acc:'Accessories',new:'New Arrivals',sale:'Sale'};
+  var BN={'47brand':'47 Brand',billionaireboysclub:'Billionaire Boys Club',carhartt:'Carhartt',champion:'Champion',gstarraw:'G-Star Raw',hunter:'Hunter',keds:'Keds',lacoste:'Lacoste',levis:"Levi's",merrell:'Merrell',mitchellness:'Mitchell & Ness',poloralphlauren:'Polo Ralph Lauren',proclub:'Pro Club',psychobunny:'Psycho Bunny',puma:'Puma',reebok:'Reebok',rothco:'Rothco',skechers:'Skechers',smokerise:'Smoke Rise',sprayground:'Sprayground',stevemadden:'Steve Madden',thenorthface:'The North Face',timberland:'Timberland',truereligion:'True Religion',uspoloassn:'U.S. Polo Assn.'};
+  function vslug(v){return v.toLowerCase().replace(/[^a-z0-9]/g,'')}
+  var $=function(id){return document.getElementById(id)};
+  function setHead(title,crumbHTML,desc){ $('cTitle').textContent=title; document.querySelector('.c-head .crumbs').innerHTML=crumbHTML; if(desc!==undefined){$('cDescT').textContent=desc;} document.title='V1 Refined 6 · '+title+' | I-Max Fashions Brooklyn'; }
+  var BASE;
+  if(mode==='search'){
+    BASE=searchMatch(sq);
+    setHead('Results for “'+sq+'”','<a href="../">Home</a><span>/</span><span style="color:var(--ink)">Search</span>');
+    $('cDesc').hidden=true; $('cBannerWrap').hidden=true; $('subcols').hidden=true;
+  } else if(mode==='brand'){
+    var name=BN[bq]||null; BASE=PR.filter(function(p){return vslug(p.v)===bq}); if(!name&&BASE.length)name=BASE[0].v; name=name||bq;
+    setHead(name,'<a href="../">Home</a><span>/</span><a href="../brands/">Brands</a><span>/</span><span style="color:var(--ink)">'+name+'</span>','Shop '+name+' at I-Max Fashions. All authentic and in stock in Brooklyn, with free U.S. shipping over $50 and in-store pickup at 1466 Rockaway Pkwy.');
+    $('cBannerWrap').hidden=true;
+  } else {
+    BASE=PR.filter(function(p){
+      if(qs==='women')return p.g==='women'||p.g==='acc';
+      if(qs==='shoes')return p.g==='shoes'; if(qs==='acc')return p.g==='acc'; if(qs==='sale')return !!p.was;
+      if(!qs)return p.g==='men'||p.g==='shoes'||p.g==='acc';
+      return true;});
+    if(qs&&titles[qs])setHead(titles[qs],'<a href="../">Home</a><span>/</span><span style="color:var(--ink)">'+titles[qs]+'</span>');
+  }
+  // relevant subcategory chips (collections only); Category filter only on search
+  var LBL={Hats:'Hats & beanies'};
+  function cats(){var c=[];BASE.forEach(function(p){if(p.cat&&c.indexOf(p.cat)<0)c.push(p.cat)});return c;}
+  if(mode!=='search') $('subcols').innerHTML=['<button class="chip on" data-cat="">All</button>'].concat(cats().map(function(c){return '<button class="chip" data-cat="'+c+'">'+(LBL[c]||c)+'</button>'})).join('');
+  if(cats().length<2)$('subcols').hidden=true;
+  document.querySelectorAll('[data-fgroup=cat]').forEach(function(e){e.hidden=mode!=='search'||cats().length<2});
+  // sizes adapt to the products shown: clothing letters, jeans waist, shoe sizes (incl. halves), one size
+  var LET=['XS','S','M','L','XL','XXL','3XL'];
+  function sizeGroups(){
+    var g={Clothing:[],'Jeans (waist)':[],Shoes:[],Accessories:[]};
+    BASE.forEach(function(p){p.sizes.forEach(function(sz){var k=p.g==='shoes'?'Shoes':(p.cat==='Jeans'?'Jeans (waist)':(p.g==='acc'?'Accessories':'Clothing'));if(g[k].indexOf(sz)<0)g[k].push(sz)})});
+    g.Clothing.sort(function(a,b){return LET.indexOf(a)-LET.indexOf(b)}); g.Shoes.sort(function(a,b){return a-b}); g['Jeans (waist)'].sort(function(a,b){return a-b});
+    g.Accessories.sort(function(a,b){return (a==='One size')-(b==='One size')||LET.indexOf(a)-LET.indexOf(b)});
+    return Object.keys(g).filter(function(k){return g[k].length}).map(function(k){return [k,g[k]]});
+  }
+  var SG=sizeGroups();
+  if(!SG.length)document.querySelectorAll('[data-fgroup=size]').forEach(function(e){e.hidden=true});
+  var BRANDS=[];BASE.forEach(function(p){if(BRANDS.indexOf(p.v)<0)BRANDS.push(p.v)});BRANDS.sort();
+  if(BRANDS.length<2)document.querySelectorAll('[data-fgroup=brand]').forEach(function(e){e.hidden=true});
+  var CMAP={Black:'#1d1d1d',Navy:'#1f2a4a',Green:'#55593f',Brown:'#6a4b33',Blue:'#7d9ab8',White:'#f3f1ea',Red:'#8a2c2c',Yellow:'#efe08a'};
+  var COLORS=Object.keys(CMAP).filter(function(c){return BASE.some(function(p){return p.col===c})});
+  if(COLORS.length<2)document.querySelectorAll('[data-fgroup=color]').forEach(function(e){e.hidden=true});
+  // sort options in agreed order
+  var SORTS=[[mode==='search'?'relevance':'featured',mode==='search'?'Relevance':'Featured'],['best','Best selling'],['new','Newest'],['asc','Price: Low to High'],['desc','Price: High to Low']];
+  $('sortSel').innerHTML=SORTS.map(function(o){return '<option value="'+o[0]+'">Sort: '+o[1]+'</option>'}).join('');
+  function sortL(L){var o=PR.slice(),r=L.slice();
+    if(state.sort==='asc')r.sort(function(a,b){return a.p-b.p});
+    else if(state.sort==='desc')r.sort(function(a,b){return b.p-a.p});
+    else if(state.sort==='new')r.sort(function(a,b){return (b.badge==='New')-(a.badge==='New')||o.indexOf(b)-o.indexOf(a)});
+    else if(state.sort==='best')r.sort(function(a,b){return (b.badge==='Bestseller')-(a.badge==='Bestseller')||(b.badge==='Few left')-(a.badge==='Few left')});
+    return r;}
+  function list(){
+    return sortL(BASE.filter(function(p){
+      if(state.cat&&p.cat!==state.cat)return false;
+      if(state.cats.length&&state.cats.indexOf(p.cat)<0)return false;
+      if(state.brands.length&&state.brands.indexOf(p.v)<0)return false;
+      if(state.colors.length&&state.colors.indexOf(p.col)<0)return false;
+      if(state.sizes.length&&!state.sizes.some(function(s){return p.sizes.indexOf(s)>-1&&!(p.oos&&p.oos.indexOf(s)>-1)}))return false;
+      if(state.instock&&p.badge==='Sold out')return false;
+      return true;
+    }));
+  }
+  function render(){
+    var L=list(), n=L.length, total=mode==='coll'?n+36:n;
+    var empty;
+    if(!BASE.length&&mode==='search') empty='<div class="c-empty"><h3>No results for “'+sq+'”</h3><p>Check the spelling, or try a brand or product, like “Carhartt” or “hoodie”.</p><div class="s-pop">'+['Carhartt jacket','North Face puffer','Pro Club hoodie',"Levi's 501"].map(function(q){return '<a class="chip" href="?q='+encodeURIComponent(q)+'">'+q+'</a>'}).join('')+'</div></div>';
+    else if(!BASE.length) empty='<div class="c-empty"><h3>'+$('cTitle').textContent+' products show here</h3><p>This preview only has sample products. In the live store, this page lists every '+$('cTitle').textContent+' product automatically from Shopify.</p><a class="btn btn-line btn-sm" href="../brands/">Back to all brands</a></div>';
+    else empty='<div class="c-empty"><h3>No styles match those filters</h3><p>Try removing a filter.</p><button class="btn btn-line btn-sm" data-clear>Clear all filters</button></div>';
+    $('cgrid').innerHTML=L.map(function(p){return cardHTML(p)}).join('')||empty;
+    $('cMoreWrap').hidden=mode!=='coll'||!n;
+    document.querySelectorAll('[data-results]').forEach(function(e){e.textContent=total+(total===1?' style':' styles')});
+    document.querySelectorAll('[data-results2]').forEach(function(e){e.textContent='Showing '+n+' of '+total+' styles'});
+    document.querySelectorAll('[data-show]').forEach(function(e){e.textContent='Show '+total+' results'});
+    // sort UI
+    var sl=SORTS.filter(function(o){return o[0]===state.sort})[0][1];
+    $('sortSel').value=state.sort;
+    $('sortList').innerHTML=SORTS.map(function(o){var on=o[0]===state.sort;return '<button type="button" role="radio" aria-checked="'+on+'" class="sort-o'+(on?' on':'')+'" data-sort="'+o[0]+'"><span>'+o[1]+'</span>'+(on?ic('check'):'')+'</button>'}).join('');
+    document.querySelectorAll('.m-s').forEach(function(b){b.lastChild.textContent=state.sort===SORTS[0][0]?'Sort':sl;b.classList.toggle('active',state.sort!==SORTS[0][0])});
+    // active filters
+    var act=[];if(state.instock)act.push(['instock','1','In stock']);
+    state.sizes.forEach(function(s){act.push(['sizes',s,'Size '+s])});state.brands.forEach(function(s){act.push(['brands',s,s])});state.colors.forEach(function(s){act.push(['colors',s,s])});state.cats.forEach(function(s){act.push(['cats',s,LBL[s]||s])});
+    $('activeF').innerHTML=act.map(function(a){return '<button class="chip" data-rmf="'+a[0]+'|'+a[1]+'">'+a[2]+ic('x')+'</button>'}).join('')+(act.length?'<button class="clr" data-clear>Clear all</button>':'');
+    var fc=act.length;
+    var cnt={size:state.sizes.length,brand:state.brands.length,color:state.colors.length,cat:state.cats.length};
+    document.querySelectorAll('[data-fdd]').forEach(function(b){var k=cnt[b.getAttribute('data-fdd')];b.classList.toggle('active',!!k);b.querySelector('.fdd-n').textContent=k?' · '+k:'';});
+    document.querySelectorAll('.m-f[data-open=fsheet]').forEach(function(b){b.classList.toggle('active',!!fc)});
+    document.querySelectorAll('[data-fcount]').forEach(function(e){e.textContent=fc?fc:'';e.classList.toggle('on',!!fc)});
+    document.querySelectorAll('[data-fsize-n]').forEach(function(e){e.textContent=state.sizes.join(', ')});
+    document.querySelectorAll('[data-fbrand-n]').forEach(function(e){e.textContent=state.brands.length?state.brands.length+' selected':''});
+    document.querySelectorAll('[data-fcolor-n]').forEach(function(e){e.textContent=state.colors.join(', ')});
+    document.querySelectorAll('[data-fcat-n]').forEach(function(e){e.textContent=state.cats.length?state.cats.length+' selected':''});
+    // controls
+    document.querySelectorAll('[data-fsize]').forEach(function(el){el.innerHTML=SG.map(function(g){return (SG.length>1?'<p class="fs-g">'+g[0]+'</p>':'')+'<div class="sizes">'+g[1].map(function(s){return '<button type="button" data-fs="'+s+'"'+(state.sizes.indexOf(s)>-1?' class="on"':'')+'>'+s+'</button>'}).join('')+'</div>'}).join('')});
+    document.querySelectorAll('[data-fbrand]').forEach(function(el){el.innerHTML=BRANDS.map(function(b){var c=BASE.filter(function(p){return p.v===b}).length;return '<div class="ck'+(state.brands.indexOf(b)>-1?' on':'')+'" data-fb="'+b+'"><i></i>'+b+'<small>'+c+'</small></div>'}).join('')});
+    document.querySelectorAll('[data-fcolor]').forEach(function(el){el.innerHTML=COLORS.map(function(c){return '<button type="button" data-fc="'+c+'"'+(state.colors.indexOf(c)>-1?' class="on"':'')+'><i style="background:'+CMAP[c]+'"></i>'+c+'</button>'}).join('')});
+    document.querySelectorAll('[data-fcat]').forEach(function(el){el.innerHTML=cats().map(function(c){var k=BASE.filter(function(p){return p.cat===c}).length;return '<div class="ck'+(state.cats.indexOf(c)>-1?' on':'')+'" data-fk="'+c+'"><i></i>'+(LBL[c]||c)+'<small>'+k+'</small></div>'}).join('')});
+    document.querySelectorAll('[data-instock]').forEach(function(e){e.classList.toggle('on',state.instock)});
+  }
+  function tog(arr,v){var i=arr.indexOf(v);if(i>-1)arr.splice(i,1);else arr.push(v);}
+  document.addEventListener('click',function(e){
+    var el;
+    if((el=e.target.closest('[data-sort]'))){state.sort=el.getAttribute('data-sort');render();if(el.closest('#ssheet'))setTimeout(closeAll,180);return;}
+    if((el=e.target.closest('[data-fs]'))){tog(state.sizes,el.getAttribute('data-fs'));render();return;}
+    if((el=e.target.closest('[data-fb]'))){tog(state.brands,el.getAttribute('data-fb'));render();return;}
+    if((el=e.target.closest('[data-fc]'))){tog(state.colors,el.getAttribute('data-fc'));render();return;}
+    if((el=e.target.closest('[data-fk]'))){tog(state.cats,el.getAttribute('data-fk'));render();return;}
+    if((el=e.target.closest('[data-instock]'))||(el=e.target.closest('.instock'))){e.preventDefault();state.instock=!state.instock;render();return;}
+    if((el=e.target.closest('[data-rmf]'))){var a=el.getAttribute('data-rmf').split('|');if(a[0]==='instock')state.instock=false;else tog(state[a[0]],a[1]);render();return;}
+    if(e.target.closest('[data-clear]')){state.sizes=[];state.brands=[];state.colors=[];state.cats=[];state.instock=false;render();return;}
+    if((el=e.target.closest('[data-cat]'))){state.cat=el.getAttribute('data-cat');document.querySelectorAll('[data-cat]').forEach(function(b){b.classList.toggle('on',b===el)});render();return;}
+  });
+  $('sortSel').addEventListener('change',function(){state.sort=this.value;render();});
+  var more=$('cMore'),desc=$('cDesc');
+  function chkMore(){if(desc.classList.contains('open'))return;var p=$('cDescT');more.hidden=p.scrollHeight<=p.clientHeight+2;}
+  chkMore();addEventListener('resize',chkMore);
+  more.addEventListener('click',function(){var o=desc.classList.toggle('open');more.textContent=o?'Read less':'Read more';more.setAttribute('aria-expanded',o)});
+  if(sp.get('banner')==='off')$('cBannerWrap').hidden=true;
+  if(sp.get('mbanner')==='off')$('cBannerWrap').classList.add('hide-m');
+  render();
+})();
+</script>
+</body>
+</html>

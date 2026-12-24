@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V1 Refined 6 · All Brands A–Z | I-Max Fashions Brooklyn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+.az-head{padding-top:44px;padding-bottom:8px}
+.az-head h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:10px 0 6px}
+.az-head p{color:var(--muted);margin:0}
+.az-jump{position:sticky;top:76px;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:22px}
+.az-jump .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;height:52px;align-items:center}
+.az-jump .wrap::-webkit-scrollbar{display:none}
+.az-jump a,.az-jump span{flex:none;min-width:30px;height:34px;display:grid;place-items:center;font-size:14px;font-weight:600;border-radius:8px}
+.az-jump a:hover,.az-jump a:focus-visible{background:var(--surface)}
+.az-jump span{color:#c9c6c0;font-weight:500}
+.az{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:36px 32px;padding-top:36px;padding-bottom:var(--sec)}
+.az-l{scroll-margin-top:150px}
+.az-l h2{font-size:22px;font-weight:700;padding-bottom:10px;border-bottom:1px solid var(--line);margin:0 0 10px}
+.az-l ul{list-style:none;margin:0;padding:0}
+.az-l li a{display:block;padding:6px 0;font-size:15px;color:var(--ink-2)}
+.az-l li a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.az-l li small{color:var(--faint);font-size:12.5px;margin-left:6px}
+@media(max-width:1023px){.az{grid-template-columns:repeat(3,minmax(0,1fr))}.az-jump{top:64px}}
+@media(max-width:767px){
+  .az-head{padding-top:20px}.az-head h1{font-size:26px;margin:4px 0 4px}.az-head .crumbs{display:none}
+  .az-jump{margin-top:14px}.az-jump .wrap{height:48px}
+  .az{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px;padding-top:22px}
+  .az-l{scroll-margin-top:124px}
+  .az-l h2{font-size:19px}
+  .az-l li a{padding:9px 0;font-size:15px}
+}
+</style>
+</head>
+<body data-root="../" data-page="brands">
+<div id="top"></div>
+<main>
+  <!-- Concept: page with an A–Z brand list. Brands come from one Shopify menu ("Brands"), so adding or removing a brand is a menu edit. Each name links to that brand's collection. -->
+  <section class="wrap az-head">
+    <nav class="crumbs"><a href="../">Home</a><span>/</span><span style="color:var(--ink)">Brands</span></nav>
+    <h1>All Brands</h1>
+    <p id="azCount">Every brand we carry, A–Z. All authentic, in stock in Brooklyn.</p>
+  </section>
+  <nav class="az-jump" aria-label="Jump to letter"><div class="wrap" id="azJump"></div></nav>
+  <section class="wrap az" id="az"></section>
+</main>
+<div id="foot"></div>
+<script src="../script.js"></script>
+<script>
+(function(){
+  var B=['47 Brand','Billionaire Boys Club','Carhartt','Champion','G-Star Raw','Hunter','Keds','Lacoste',"Levi's",'Merrell','Mitchell & Ness','Polo Ralph Lauren','Pro Club','Psycho Bunny','Puma','Reebok','Rothco','Skechers','Smoke Rise','Sprayground','Steve Madden','The North Face','Timberland','True Religion','U.S. Polo Assn.'];
+  function slug(i){return i.toLowerCase().replace(/[^a-z0-9]/g,'')}
+  var groups={};B.forEach(function(b){var k=/[0-9]/.test(b[0])?'#':b[0].toUpperCase();(groups[k]=groups[k]||[]).push(b)});
+  var letters=['#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
+  document.getElementById('azJump').innerHTML=letters.map(function(l){var id=l==='#'?'num':l;return groups[l]?'<a href="#az-'+id+'" aria-label="Brands starting with '+(l==='#'?'a number':l)+'">'+l+'</a>':'<span aria-hidden="true">'+l+'</span>'}).join('');
+  document.getElementById('az').innerHTML=letters.filter(function(l){return groups[l]}).map(function(l){var id=l==='#'?'num':l;return '<div class="az-l" id="az-'+id+'"><h2>'+l+'</h2><ul>'+groups[l].sort(function(a,b){return a.localeCompare(b)}).map(function(b){return '<li><a href="../collection/?brand='+slug(b)+'">'+b+'</a></li>'}).join('')+'</ul></div>'}).join('');
+  document.getElementById('azCount').textContent=B.length+' brands, A–Z. All authentic, in stock in Brooklyn.';
+})();
+</script>
+</body>
+</html>
