@@ -76,7 +76,35 @@
 .bjoin p{max-width:440px;color:rgba(247,241,227,.84)}
 .bjoin .btn{margin-top:8px}
 
+/* how we choose: four stamped marks */
+.bmarks{padding:60px 56px 56px;border-radius:40px;background:var(--sand)}
+.bmarks__head{display:grid;grid-template-columns:1.2fr 1fr;gap:16px 60px;align-items:end;margin-bottom:52px}
+.bmarks__head h2{font-size:clamp(42px,5.2vw,76px)}
+.bmarks__head em{display:inline-block}
+.bmarks__head p{max-width:460px;font-size:17px;color:var(--ink2)}
+.bmarks__list{display:grid;grid-template-columns:repeat(4,1fr)}
+.bmarks__list li{padding:0 28px;border-left:1px solid rgba(23,61,44,.2)}
+.bmarks__list li:first-child{padding-left:0;border:0}
+.bmarks__list li:last-child{padding-right:0}
+.bmarks__list h3{margin:28px 0 10px;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05}
+.bmarks__list p{color:var(--ink2)}
+.bmarks__list a{font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.bseal{display:block;width:132px;height:132px;overflow:visible;transform:rotate(-5deg);transition:transform .7s var(--ease)}
+li:nth-child(even) .bseal{transform:rotate(4deg)}
+.bmarks__list li:hover .bseal{transform:rotate(0) scale(1.05)}
+.bseal .o{fill:var(--forest)}
+.bseal .i{fill:none;stroke:#f0d49a;stroke-width:1.3;transform:scale(.89);transform-origin:60px 60px}
+.bseal g{fill:none;stroke:#f0d49a;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bmarks__list.is-wait .bseal{opacity:0}
+.bmarks__list.is-in .bseal{animation:bstamp .55s cubic-bezier(.2,1.2,.4,1) backwards}
+.is-in li:nth-child(2) .bseal{animation-delay:.18s}
+.is-in li:nth-child(3) .bseal{animation-delay:.36s}
+.is-in li:nth-child(4) .bseal{animation-delay:.54s}
+@keyframes bstamp{from{opacity:0;transform:scale(1.7) rotate(-16deg)}}
+
 @media (max-width:1240px){
+  .bmarks__list li{padding:0 20px}
+  .bmarks__list h3{font-size:27px}
   .bhead__row{gap:26px;padding:0 30px}
   .brand__logo--big{width:220px;padding:32px 16px 28px}
   .brand__logo--big b{font-size:30px}
@@ -99,7 +127,12 @@
   .gset3--two .card__media{aspect-ratio:4/3;min-height:0}
   .bplace__copy{padding:40px 32px}
   .bplace .mk__map{min-height:420px}
-  .bhub__head{grid-template-columns:1fr}
+  .bhub__head,.bmarks__head{grid-template-columns:1fr}
+  .bmarks{padding:44px 36px}
+  .bmarks__head{margin-bottom:36px}
+  .bmarks__list{grid-template-columns:1fr 1fr;gap:40px 0}
+  .bmarks__list li:nth-child(odd){padding-left:0;border:0}
+  .bmarks__list li:nth-child(even){padding-right:0}
   .brandgrid,.brandgrid--all{grid-template-columns:1fr 1fr}
   .bjoin{grid-column:auto;padding:32px 28px}
 }
@@ -123,6 +156,13 @@
   .bplace__card{grid-template-columns:1fr;border-radius:28px}
   .bplace__copy{padding:34px 22px}
   .bhub__head{margin-top:20px}
+  .bmarks{padding:34px 20px 30px;border-radius:28px}
+  .bmarks__head{margin-bottom:26px}
+  .bmarks__head p{font-size:16px}
+  .bmarks__list{grid-template-columns:1fr;gap:0}
+  .bmarks__list li,.bmarks__list li:nth-child(odd){display:grid;grid-template-columns:76px 1fr;gap:18px;padding:22px 0;border:0;border-top:1px solid rgba(23,61,44,.2)}
+  .bmarks__list h3{margin:0 0 6px;font-size:25px}
+  .bseal{width:76px;height:76px}
   .bfilter{margin:0 -16px 18px;padding:3px 16px}
   .brandgrid--all{grid-template-columns:1fr;gap:12px}
   .brand__img{aspect-ratio:4/3}
@@ -132,5 +172,5 @@
   .bmore .brand{scroll-snap-align:start}
 }
 @media (prefers-reduced-motion:reduce){
-  .bhead__banner img,.brandgrid--all.is-new>*{animation:none}
+  .bhead__banner img,.brandgrid--all.is-new>*,.bmarks__list.is-in .bseal{animation:none}
 }

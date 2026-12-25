@@ -2,7 +2,7 @@
    The words are in each HTML page. This file adds the gifts, the map and the brand filter */
 (() => {
   "use strict";
-  const { $, $$, MAKERS, P, card, featureCard, syncHearts, productUrl, ROOT, toast, proj, mapDots, runNotes } = window.BA;
+  const { $, $$, MAKERS, P, card, featureCard, syncHearts, productUrl, ROOT, reduced, toast, proj, mapDots, runNotes } = window.BA;
   const abs = (u) => new URL(u, location.href).href, url = abs("./");
   const key = $("[data-brand]")?.dataset.brand, m = MAKERS[key];
   const graph = [];
@@ -34,6 +34,12 @@
       $("#bAll").classList.remove("is-new"); void $("#bAll").offsetWidth; $("#bAll").classList.add("is-new");
     };
     btns.forEach((b) => b.addEventListener("click", () => show(b.dataset.show)));
+    // The four marks are stamped on when you scroll to them
+    const marks = $("#bMarks");
+    if (!reduced && marks.getBoundingClientRect().top > innerHeight) {
+      marks.classList.add("is-wait");
+      new IntersectionObserver(([e], io) => { if (e.isIntersecting) { marks.classList.replace("is-wait", "is-in"); io.disconnect(); } }, { rootMargin: "0px 0px -18% 0px" }).observe(marks);
+    }
     graph.push({ "@type": "CollectionPage", name: document.title.split(" | ")[0], description: $('meta[name="description"]').content, url, mainEntity: { "@type": "ItemList", numberOfItems: tiles.length, itemListElement: tiles.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: $(".brand__logo b", t).textContent, url: t.href })) } });
   }
   syncHearts();
@@ -58,7 +64,7 @@
   ] : [
     ["Heading", "Uses the words people search for: British brands and independent makers."],
     ["All brands", "Each card shows the logo, what they make and where. The buttons filter by nation.", ["The green card invites new makers to join, as asked for in the brief."]],
-    ["How we choose", "Builds trust, and links to the map, guides and gifts."],
+    ["How we choose", "Four stamped marks, like the marks on old British silver. They build trust, and the text links to the map, guides and gifts."],
     ["Questions", "Explains that people buy direct, and that no brand pays to be here."]
   ]);
 })();
