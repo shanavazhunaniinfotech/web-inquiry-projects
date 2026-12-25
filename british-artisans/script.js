@@ -1,7 +1,7 @@
 /* British Artisans: homepage only. Shared code is in core.js */
 (() => {
   "use strict";
-  const { $, $$, U, params, reduced, desktop, gbp, hasGSAP, MAKERS, P, byId, BRANDS, OCC, inDays, shopUrl, drawer, scrollToEl, closeMenus, card, toggleList, syncHearts, closeDrawer, toast, openModal, closeModal, closeAllModals, proj, mapDots, hdr, runNotes } = window.BA;
+  const { $, $$, U, params, reduced, desktop, gbp, hasGSAP, MAKERS, P, byId, BRANDS, OCC, inDays, shopUrl, brandUrl, drawer, scrollToEl, closeMenus, card, toggleList, syncHearts, closeDrawer, toast, openModal, closeModal, closeAllModals, proj, mapDots, hdr, runNotes } = window.BA;
 
   /* =================== OCCASIONS =================== */
   $("#occRow").innerHTML = OCC.map((o, i) => `<a class="ocard ${i ? "" : "ocard--next"}" href="${shopUrl(o.q)}">
@@ -135,7 +135,7 @@
   /* =================== FEATURED BRANDS =================== */
   $("#brandGrid").innerHTML = BRANDS.map((key) => {
     const m = MAKERS[key], n = P.filter((p) => p.maker === key).length;
-    return `<a class="brand" href="${shopUrl("brand=" + key)}">
+    return `<a class="brand" href="${brandUrl(key)}">
       <span class="brand__img"><img src="${U(m.img, 600)}" alt="" loading="lazy"><span class="brand__logo"><b>${m.name}</b><small>Est. ${m.est}</small></span></span>
       <span class="brand__row"><span>${m.place.split(",")[0]}</span><span class="brand__go">${n} gift${n > 1 ? "s" : ""} →</span></span></a>`;
   }).join("");
@@ -163,7 +163,7 @@
       c.classList.remove("swap"); void c.offsetWidth; c.classList.add("swap");
       c.innerHTML = `<div class="mcard__img"><img src="${U(m.img, 300)}" alt="Work by ${m.name}"></div>
         <div><small>${m.nation} · Est. ${m.est}</small><h3>${m.name}</h3><p>${m.blurb}</p></div>
-        <div class="mcard__btns"><a class="btn btn--dark" href="${shopUrl("brand=" + key)}">See ${count} gift${count > 1 ? "s" : ""}</a><button class="ulink" type="button" data-next-maker>Next maker →</button></div>`;
+        <div class="mcard__btns"><a class="btn btn--dark" href="${brandUrl(key)}">See ${count} gift${count > 1 ? "s" : ""}</a><button class="ulink" type="button" data-next-maker>Next maker →</button></div>`;
       const li = items.find((x) => x.dataset.key === key);
       if (li && fromAuto) mlist.scrollTo({ top: li.offsetTop - 8, left: li.offsetLeft - 8, behavior: "smooth" });
     }

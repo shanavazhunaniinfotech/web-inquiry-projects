@@ -1,7 +1,7 @@
 /* British Artisans: product page. Shared code is in ../core.js */
 (() => {
   "use strict";
-  const { $, $$, U, params, gbp, MAKERS, P, byId, OCC, ROOT, extSVG, heartSVG, productUrl, shopUrl, recent, addRecent, card, toggleList, inList, syncHearts, scrollToEl, toast, openModal, proj, mapDots, runNotes } = window.BA;
+  const { $, $$, U, params, gbp, MAKERS, P, byId, OCC, ROOT, extSVG, heartSVG, productUrl, shopUrl, brandUrl, recent, addRecent, card, toggleList, inList, syncHearts, scrollToEl, toast, openModal, proj, mapDots, runNotes } = window.BA;
 
   /* =================== WHICH GIFT =================== */
   const want = params.get("item");
@@ -52,7 +52,7 @@
 
   /* =================== BUY BOX =================== */
   $("#crumbs").innerHTML = `<li><a href="${ROOT}">Home</a></li><li><a href="${shopUrl()}">Shop</a></li><li><a href="${shopUrl("category=" + catKey)}">${catName}</a></li><li aria-current="page">${p.name}</li>`;
-  $("#pMaker").innerHTML = `<a href="${shopUrl("brand=" + p.maker)}">${m.name}</a><span>${m.place}</span>`;
+  $("#pMaker").innerHTML = `<a href="${brandUrl(p.maker)}">${m.name}</a><span>${m.place}</span>`;
   $("#pTitle").textContent = p.name;
   $("#pPrice").textContent = gbp(p.price);
   $("#pSaves").innerHTML = `${heartSVG} ${p.saves} saves this month`;
@@ -133,7 +133,7 @@
   $("#mName").innerHTML = `Made by <em>${m.name}.</em>`;
   $("#mBlurb").textContent = m.blurb;
   $("#mFacts").innerHTML = `<li><b>${m.est}</b>established</li><li><b>${town}</b>${m.nation}</li><li><b>${others.length + 1}</b>gift${others.length ? "s" : ""} with us</li>`;
-  $("#mLink").href = shopUrl("brand=" + p.maker); $("#mLink").textContent = others.length ? `See all ${others.length + 1} gifts from this maker` : `More about ${m.name}`;
+  $("#mLink").href = brandUrl(p.maker); $("#mLink").textContent = others.length ? `See all ${others.length + 1} gifts from this maker` : `More about ${m.name}`;
   $("#mImg").src = U(m.img, 900); $("#mImg").alt = `Work by ${m.name}`;
   const D = window.BA_MAP, [mx, my] = proj(m.ll);
   $("#mMap").innerHTML = `<g>${mapDots(D.ie, "ie")}${mapDots(D.uk, "uk")}</g><g class="pin is-on" transform="translate(${mx.toFixed(0)},${my.toFixed(0)})"><circle class="p" r="16"/><circle class="c" r="14"/></g>`;

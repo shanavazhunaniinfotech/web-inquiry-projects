@@ -1,7 +1,7 @@
 /* British Artisans: shop page. Shared code is in ../core.js */
 (() => {
   "use strict";
-  const { $, $$, U, gbp, hasGSAP, reduced, MAKERS, P, byId, XMAS, ROOT, productUrl, shopUrl, recent, scrollToEl, lock, card, syncHearts, runNotes, desktop } = window.BA;
+  const { $, $$, U, gbp, hasGSAP, reduced, MAKERS, P, byId, XMAS, ROOT, productUrl, shopUrl, brandUrl, recent, scrollToEl, lock, card, syncHearts, runNotes, desktop } = window.BA;
 
   /* =================== FILTER GROUPS =================== */
   const key = (t) => t.toLowerCase().replace(/ /g, "-");
@@ -72,7 +72,7 @@
   const grid = $("#grid");
   const promo = {
     finder: `<div class="ptile ptile--finder"><p class="eyebrow eyebrow--light">Not sure yet?</p><h3>Find the right gift <em>in 3 taps.</em></h3><p>Tell us who it’s for, what they love and your budget.</p><button class="btn btn--cream" type="button" data-open-concierge>Find a gift →</button></div>`,
-    maker: `<a class="ptile ptile--maker" href="${shopUrl("brand=thornbury")}"><img src="${U("1493106641515-6b5631de4bb9", 700)}" alt="A potter shaping clay on a wheel" loading="lazy"><span class="glass"><small>Maker of the month</small><b>Thornbury Pottery</b><span>See the pottery →</span></span></a>`
+    maker: `<a class="ptile ptile--maker" href="${brandUrl("thornbury")}"><img src="${U("1493106641515-6b5631de4bb9", 700)}" alt="A potter shaping clay on a wheel" loading="lazy"><span class="glass"><small>Maker of the month</small><b>Thornbury Pottery</b><span>See the pottery →</span></span></a>`
   };
   function render(anim) {
     const items = found();
@@ -127,7 +127,8 @@
     $("#cImg img").src = U(T.img || img || top.img, 900); $("#cImg img").alt = T.img ? "A gold bauble on a Christmas tree" : top.name;
     $("#cImg .glass").innerHTML = `<small>Most saved here</small><b>${top.name}</b><span>${MAKERS[top.maker].name} · ${gbp(top.price)}</span>`;
     // One filter gets its own Google page. A mix of filters points back to the main shop page
-    const own = abs(shopUrl(on.length === 1 ? query() : ""));
+    // One brand points to its own brand page, so Google does not see the same thing twice
+    const own = abs(on.length === 1 && on[0][0] === "brand" ? brandUrl(on[0][1]) : shopUrl(on.length === 1 ? query() : ""));
     document.title = T.t;
     $('meta[name="description"]').content = T.d;
     $('link[rel="canonical"]').href = own;

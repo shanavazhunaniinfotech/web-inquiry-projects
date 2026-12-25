@@ -2,10 +2,9 @@
    The words are in each HTML page. This file adds the gifts, using the ids in data-gifts and data-picks */
 (() => {
   "use strict";
-  const { $, $$, U, gbp, MAKERS, P, byId, OCC, inDays, ROOT, heartSVG, extSVG, productUrl, shopUrl, card, syncHearts, runNotes } = window.BA;
+  const { $, $$, U, gbp, MAKERS, P, byId, OCC, inDays, ROOT, productUrl, brandUrl, featureCard, card, syncHearts, runNotes } = window.BA;
   const ids = [...new Set($$("[data-gifts]").flatMap((x) => x.dataset.gifts.split(",")))];
   const gifts = ids.map((id) => byId[id]);
-  const heart = (p) => `<button class="heart" type="button" data-heart="${p.id}" aria-pressed="false" aria-label="Save ${p.name} to Gift List">${heartSVG}</button>`;
 
   /* =================== ONE GUIDE =================== */
   if (gifts.length) {
@@ -20,20 +19,15 @@
     }).join("");
 
     // The first gift in each group is shown big, with the reason we chose it
-    const feature = (p) => {
-      const m = MAKERS[p.maker];
-      return `<article class="gfeat"><div class="gfeat__img"><a href="${productUrl(p)}" tabindex="-1" aria-hidden="true"><img src="${U(p.img, 900)}" alt="${p.name} by ${m.name}" loading="lazy"></a>${heart(p)}</div>
-        <div class="gfeat__copy"><p class="gfeat__maker">${m.name}, ${m.place.split(",")[0]}</p><h3><a href="${productUrl(p)}">${p.name}</a></h3><p>${p.desc}</p><p class="gfeat__why"><b>Why we love it</b>${p.why}</p><p class="gfeat__price">${gbp(p.price)}${p.wrap ? "<small>Gift wrap offered</small>" : ""}</p><div class="gfeat__btns"><button class="btn btn--dark" type="button" data-buy="${p.id}">View at maker ${extSVG}</button><a class="ulink" href="${productUrl(p)}">Full details</a></div></div></article>`;
-    };
     const finder = `<div class="ptile ptile--finder"><h3>Find the right gift <em>in 3 taps.</em></h3><p>Tell us who it is for and your budget.</p><button class="btn btn--cream" type="button" data-open-concierge>Find a gift</button></div>`;
     $$("[data-gifts]").forEach((box) => {
       const [first, ...rest] = box.dataset.gifts.split(",").map((id) => byId[id]);
-      box.innerHTML = feature(first) + rest.map((p) => card(p)).join("") + (rest.length < 2 ? finder : "");
+      box.innerHTML = featureCard(first) + rest.map((p) => card(p)).join("") + (rest.length < 2 ? finder : "");
     });
 
     $("#gTable").innerHTML = `<table class="gtable"><thead><tr><th scope="col">Gift</th><th scope="col">Made by</th><th scope="col">Made in</th><th scope="col">Price</th></tr></thead><tbody>${[...gifts].sort((a, b) => a.price - b.price).map((p) => {
       const m = MAKERS[p.maker];
-      return `<tr><th scope="row"><a href="${productUrl(p)}"><img src="${U(p.img, 120)}" alt="" width="52" height="52" loading="lazy"><span>${p.name}</span></a></th><td><a href="${shopUrl("brand=" + p.maker)}">${m.name}</a></td><td>${m.place}</td><td>${gbp(p.price)}</td></tr>`;
+      return `<tr><th scope="row"><a href="${productUrl(p)}"><img src="${U(p.img, 120)}" alt="" width="52" height="52" loading="lazy"><span>${p.name}</span></a></th><td><a href="${brandUrl(p.maker)}">${m.name}</a></td><td>${m.place}</td><td>${gbp(p.price)}</td></tr>`;
     }).join("")}</tbody></table>`;
   }
 
