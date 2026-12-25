@@ -34,11 +34,13 @@
       $("#bAll").classList.remove("is-new"); void $("#bAll").offsetWidth; $("#bAll").classList.add("is-new");
     };
     btns.forEach((b) => b.addEventListener("click", () => show(b.dataset.show)));
-    // The four marks are stamped on when you scroll to them
-    const marks = $("#bMarks");
-    if (!reduced && marks.getBoundingClientRect().top > innerHeight) {
-      marks.classList.add("is-wait");
-      new IntersectionObserver(([e], io) => { if (e.isIntersecting) { marks.classList.replace("is-wait", "is-in"); io.disconnect(); } }, { rootMargin: "0px 0px -18% 0px" }).observe(marks);
+    // The four checks: a map with a pin for every maker, and cards that slide in when you scroll to them
+    const D = window.BA_MAP;
+    $("#hubMap").innerHTML = mapDots(D.ie, "ie") + mapDots(D.uk, "uk") + Object.values(MAKERS).map((x) => { const [a, b] = proj(x.ll); return `<g class="pin" transform="translate(${a.toFixed(0)},${b.toFixed(0)})"><circle class="p" r="13"/><circle class="c" r="9"/></g>`; }).join("");
+    const why = $("#bWhy");
+    if (!reduced && why.getBoundingClientRect().top > innerHeight) {
+      why.classList.add("is-wait");
+      new IntersectionObserver(([e], io) => { if (e.isIntersecting) { why.classList.replace("is-wait", "is-in"); io.disconnect(); } }, { rootMargin: "0px 0px -12% 0px" }).observe(why);
     }
     graph.push({ "@type": "CollectionPage", name: document.title.split(" | ")[0], description: $('meta[name="description"]').content, url, mainEntity: { "@type": "ItemList", numberOfItems: tiles.length, itemListElement: tiles.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: $(".brand__logo b", t).textContent, url: t.href })) } });
   }
@@ -64,7 +66,7 @@
   ] : [
     ["Heading", "Uses the words people search for: British brands and independent makers."],
     ["All brands", "Each card shows the logo, what they make and where. The buttons filter by nation.", ["The green card invites new makers to join, as asked for in the brief."]],
-    ["How we choose", "Four stamped marks, like the marks on old British silver. They build trust, and the text links to the map, guides and gifts."],
+    ["How we choose", "Four checks, each shown with a picture instead of only text: the real maker map, brand logos and photos. It builds trust, and links to the map and guides."],
     ["Questions", "Explains that people buy direct, and that no brand pays to be here."]
   ]);
 })();

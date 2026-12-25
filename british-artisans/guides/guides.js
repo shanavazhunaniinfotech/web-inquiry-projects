@@ -36,13 +36,6 @@
   /* =================== ALL GUIDES =================== */
   const GUIDE = { "guide=christmas": "christmas-gifts", "category=food": "gifts-for-foodies", "for=her": "gifts-for-her", "for=him": "gifts-for-him" };
   if ($("#gDates")) {
-    // The guide you point at (or reach with the keyboard) opens up
-    const panels = $$("#gAll .gx__a"), open = (a) => panels.forEach((x) => x.classList.toggle("is-on", x === a));
-    panels.forEach((a) => {
-      a.addEventListener("pointermove", (e) => e.pointerType === "mouse" && innerWidth > 720 && open(a));
-      a.addEventListener("focus", () => a.matches(":focus-visible") && open(a));
-    });
-
     // Which guide: one tab for each way to finish the sentence
     const tabs = $$("#gTabs [role=tab]");
     const pick = (t) => tabs.forEach((x) => {
@@ -68,7 +61,7 @@
   const abs = (u) => new URL(u, location.href).href, url = abs("./");
   $('link[rel="canonical"]').href = url; $('meta[property="og:url"]').content = url;
   const name = document.title.split(" | ")[0], description = $('meta[name="description"]').content;
-  const list = gifts.length ? gifts.map((p) => [p.name, abs(productUrl(p))]) : $$("#gAll .gx__a").map((a) => [$("h2", a).textContent, a.href]);
+  const list = gifts.length ? gifts.map((p) => [p.name, abs(productUrl(p))]) : $$("#gAll .ghc").map((a) => [$("h2", a).textContent, a.href]);
   const trail = $$("#crumbs li").map((li) => [li.textContent, $("a", li) ? $("a", li).href : url]);
   $("#ld").textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [
     { "@type": "CollectionPage", name, description, url, inLanguage: "en-GB", image: $('meta[property="og:image"]').content, isPartOf: { "@type": "WebSite", name: "British Artisans", url: abs(ROOT) }, mainEntity: { "@type": "ItemList", numberOfItems: list.length, itemListElement: list.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, url: u })) } },
@@ -85,8 +78,8 @@
     ["Questions", "Written the way people search on Google, and shared with Google as FAQ data."],
     ["More guides", "Keeps people on the site, and links all of the guides together."]
   ] : [
-    ["Heading", "Says what the page is in a few words, using the words people search for."],
-    ["All guides", "Six guides side by side. The one you point at opens up, so all six fit on one screen. Each guide has its own page and address, so each one can rank on its own."],
+    ["Heading", "Says what the page is, using the words people search for. The gift finder button is right there for people in a hurry."],
+    ["All guides", "Six clear cards. Each one shows how many gifts are inside and the lowest price. Each guide has its own page and address, so each one can rank on its own."],
     ["Dates coming up", "Uses the real next gifting dates, and links each one to the right guide."],
     ["Most saved gifts", "Shows popular gifts to people who do not want to read a guide."],
     ["Which guide", "People finish the sentence “I know…” and see the guides that fit. All the text and links are in the page for Google."],
