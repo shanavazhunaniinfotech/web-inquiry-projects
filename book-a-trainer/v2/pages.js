@@ -6,6 +6,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var sv = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+  var ROOT = window.BAT.app.replace(/app\/$/, ''), IMG = new URL('../img/', ROOT).href; // works from Home and from every page folder
   var IC = {
     x: sv('<path d="M6 6l12 12M18 6 6 18"/>'), arrow: sv('<path d="M5 12h14M13 6l6 6-6 6"/>'), check: sv('<path d="m5 12 5 5 9-10"/>'),
     pin: sv('<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'), cal: sv('<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
@@ -15,6 +16,7 @@
     mail: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'), doc: sv('<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>'),
     shield: sv('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'), users: sv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>'),
     star: sv('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'), link: sv('<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>'),
+    heart: sv('<path d="M12 20s-8-4.600-8-10.300A4.400 4.400 0 0 1 12 7a4.400 4.400 0 0 1 8 2.700C20 15.400 12 20 12 20z"/>'), trio: sv('<circle cx="12" cy="8" r="3"/><path d="M6.500 19c0-3.300 2.400-5.200 5.500-5.200s5.500 1.900 5.500 5.200z"/><circle cx="4.800" cy="9.500" r="1.900"/><circle cx="19.200" cy="9.500" r="1.900"/><path d="M1.500 17c0-2 1-3.500 2.800-3.900M22.500 17c0-2-1-3.500-2.800-3.900"/>'), coins: sv('<ellipse cx="15" cy="6" rx="6" ry="2.500"/><path d="M9 6v4M21 6v9c0 1.400-2.400 2.500-5.500 2.500M21 10.500c0 1.400-2.400 2.500-5.500 2.500"/><ellipse cx="9" cy="12.500" rx="6" ry="2.500"/><path d="M3 12.500V18c0 1.400 2.700 2.500 6 2.500s6-1.100 6-2.500v-5.500M3 15.300c0 1.400 2.700 2.500 6 2.500s6-1.100 6-2.500"/>'), trainer: sv('<circle cx="12" cy="6.500" r="3.500"/><path d="M5 13.500h14l1.500 7.500h-17zM12 17v.500"/>'), org: sv('<path d="M7 21V4.500L15 3v18M15 9l5 1.500V21M4 21V11l3-1M2 21h20M10 8h2M10 12h2M10 16h2M17.500 14v0M17.500 17.500v0"/>'), learner: sv('<path d="M12 4 1.500 9 12 14l10.500-5z"/><path d="M6 11.500V16c1.600 1.700 3.600 2.500 6 2.500s4.400-.8 6-2.500v-4.500M21 10v6"/>'), mega: sv('<path d="M4 10v4l3 .500L8.500 20H11l-1-5 8 3.500v-13L8 10z"/><path d="M21 10.500v3"/>'), spark: sv('<path d="m10 4 1.800 5.200L17 11l-5.200 1.800L10 18l-1.800-5.200L3 11l5.200-1.800z"/><path d="M18.500 3v4M16.500 5h4M19 16v4M17 18h4"/>'), layers: sv('<path d="m12 3 9 4.500-9 4.500-9-4.500z"/><path d="m3 12 9 4.500 9-4.500M3 16.500 12 21l9-4.500"/>'), aid: sv('<rect x="3" y="7" width="18" height="13" rx="2.500"/><path d="M9 7V4.500h6V7M12 10.500v6M9 13.500h6"/>'), lift: sv('<circle cx="7" cy="6" r="2.200"/><path d="M7 9v5l4-1.500 3 1.500M3 19v-4.500M3 17h18v2M14 15.500h6"/>'), brain: sv('<path d="M11 5a3 3 0 0 0-5.500 1.200A3.200 3.200 0 0 0 4 12a3.300 3.300 0 0 0 2.500 5A3 3 0 0 0 11 18.500zM11 5a3 3 0 0 1 5.500 1.200A3.200 3.200 0 0 1 18.500 10"/><path d="M17 20s-3.500-2-3.500-4.400a1.900 1.900 0 0 1 3.500-.900 1.900 1.900 0 0 1 3.500.900C20.500 18 17 20 17 20z"/>'), chev: sv('<path d="m6 9 6 6 6-6"/>'),
     info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>')
   };
   var CREDIT = 20;
@@ -71,7 +73,8 @@
   var S = RAW.map(function (a, i) {
     var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + a[4]); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + (a[4] < 0 ? -1 : 1));
     var tr = trainerFor(a[1], a[9]), h = a[5], st = h >= 6 ? [9, 0] : h === 4 ? [9, 30] : h === 2 ? (i % 2 ? [10, 0] : [13, 30]) : [14, 0];
-    return { id: i, t: a[0], sec: a[1], fmt: a[2], town: a[3], d: d, date: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }), long: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }), hrs: h, left: a[6], c: a[7], img: '../../img/' + a[8] + '-m.jpg', big: '../../img/' + a[8] + (BIG.indexOf(a[8]) > -1 ? '-l.jpg' : '-m.jpg'), subj: a[9], status: a[10] || 'up', tr: tr, kind: TR[tr].org ? 'Organisation trainer' : 'Freelance trainer', prov: TR[tr].org ? ORG.n : TR[tr].n, book: i % 4 === 3 ? 'Group booking' : 'Open places', st: st };
+    return { id: i, t: a[0], sec: a[1], fmt: a[2], town: a[3], d: d, date: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }), long: d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }), hrs: h, left: a[6], c: a[7], img: IMG + a[8] + '-m.jpg', big: IMG + a[8] + (BIG.indexOf(a[8]) > -1 ? '-l.jpg' : '-m.jpg'), subj: a[9], status: a[10] || 'up', tr: tr, kind: TR[tr].org ? 'Organisation trainer' : 'Freelance trainer', prov: TR[tr].org ? ORG.n : TR[tr].n, book: i % 4 === 3 ? 'Group booking' : 'Open places', st: st, blend: i % 3 === 1 ? 'Yes' : 'No',
+      acc: (a[2] === 'Virtual' ? ['Captions', 'Screen reader'] : ['Step-free venue', 'Hearing loop']).concat(i % 2 ? [] : ['Easy read materials']), lang: [].concat(i % 3 === 0 ? ['British Sign Language (BSL)'] : [], a[3] === 'Cardiff' || i % 5 === 3 ? ['Welsh'] : [], i % 6 === 2 ? ['Polish'] : [], i % 8 === 5 ? ['French'] : [], i % 9 === 4 ? ['Urdu'] : []) };
   });
   var UP = S.filter(function (s) { return s.status === 'up'; });
   var SECTORS = ['Adult care', 'Children’s homes', 'Early years', 'Education', 'Health & safety'];
@@ -80,7 +83,7 @@
   var endHM = function (s) { var e = s.st[0] * 60 + s.st[1] + s.hrs * 60 + (s.hrs >= 6 ? 30 : 0); return [Math.floor(e / 60), e % 60]; };
   var timeTxt = function (s) { var e = endHM(s); return startTxt(s) + ' to ' + t12(e[0], e[1]); };
   var place = function (s) { return s.fmt === 'Virtual' ? 'Virtual' : s.town; };
-  var url = function (s) { return '../session/?id=' + s.id; };
+  var url = function (s) { return ROOT + 'session/?id=' + s.id; };
 
   /* ---------- small pop-ups and messages ---------- */
   var tst, ov, last;
@@ -132,12 +135,32 @@
     $$('[data-ics]', b).forEach(function (x) { x.addEventListener('click', function () { save(f, ics([s]), 'text/calendar;charset=utf-8'); }); });
   }
 
+  /* ---------- what each session covers, and saved sessions ---------- */
+  var COVERS = {
+    'Safeguarding': ['Recognise abuse & neglect', 'Respond and report concerns', 'Roles & responsibilities', 'UK legislation & guidance'], 'First aid': ['Check the scene & call for help', 'CPR and using a defibrillator', 'Bleeding, burns & injuries', 'Incident response & recording'],
+    'Moving and handling': ['Safe moving & handling techniques', 'Risk assessment & care planning', 'Equipment and safe use', 'Legal, health & safety responsibilities'], 'Attachment and parenting': ['Building positive relationships', 'Trauma-informed approaches', 'Behaviour and emotional regulation', 'Practical strategies & real scenarios'],
+    'SEND and autism': ['Understand different needs', 'Communication & sensory support', 'Adapting everyday routines', 'Working with families'], 'Medication': ['Safe storage & administration', 'Recording and MAR charts', 'Errors and near misses', 'Your role and its limits'],
+    'Behaviour support': ['Understand what drives behaviour', 'Calm and restorative conversations', 'De-escalation in practice', 'Reflect, record and repair'], 'Health and safety': ['Spot hazards at work', 'Assess and reduce the risk', 'What to do in an emergency', 'Legal duties made simple'],
+    'Dementia': ['How dementia affects people', 'Communicating with confidence', 'Person-centred daily care', 'Supporting families'], 'Child development': ['Key stages from birth to five', 'Play, language & learning', 'Safe and caring routines', 'When to ask for extra help'],
+    'Infection control': ['How infection spreads', 'Hand hygiene and PPE', 'Cleaning and waste', 'Managing an outbreak'], 'Mental health': ['Notice the early signs', 'Start a supportive conversation', 'Respond to someone in crisis', 'Where to find further help'],
+    'End of life care': ['Planning ahead with the person', 'Comfort, dignity & choice', 'Talking with families', 'Looking after yourself'], '': ['Key ideas in plain words', 'Practice with real examples', 'Roles & responsibilities', 'A simple plan to use at work']
+  };
+  var CICON = { 'Safeguarding': 'shield', 'First aid': 'aid', 'Moving and handling': 'lift', 'Attachment and parenting': 'brain', 'Mental health': 'brain', 'Behaviour support': 'brain', 'Dementia': 'brain', 'Medication': 'aid', 'Infection control': 'shield', 'Health and safety': 'shield', 'SEND and autism': 'trio', 'Child development': 'trio', 'End of life care': 'heart' };
+  function covers(s) { return s.t === 'Paediatric First Aid' ? ['CPR (infant & child)', 'Choking, bleeding & injuries', 'Common childhood emergencies', 'Incident response & recording'] : COVERS[s.subj] || COVERS['']; }
+  var BOOKL = { 'Open places': 'Open session', 'Group booking': 'Group session' };
+  var saved = function () { var v = window.BAT.store.prefs().saved; return Array.isArray(v) ? v : []; };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-save]'); if (!b) return; var id = +b.dataset.save, l = saved(), on = l.indexOf(id) < 0;
+    window.BAT.store.prefs({ saved: on ? l.concat(id) : l.filter(function (x) { return x !== id; }) });
+    $$('[data-save="' + id + '"]').forEach(function (x) { x.setAttribute('aria-pressed', on); }); toast(on ? 'Saved. Find it under Advanced search' : 'Removed from your saved sessions'); document.dispatchEvent(new Event('bat:saved'));
+  });
+
   /* ---------- cards and paged lists ---------- */
   function meta(s) { return '<ul><li>' + IC.cal + esc(s.date) + '</li><li>' + (s.fmt === 'Virtual' ? IC.screen : IC.pin) + esc(place(s)) + '</li><li>' + IC.clock + hrsTxt(s.hrs) + '</li></ul>'; }
   function card(s) {
-    var foot = s.status === 'up' ? '<p><b>' + cr(s.c) + '</b><small>' + gbp(s.c * CREDIT) + ' a place · ' + s.left + ' left</small></p><button type="button" class="b-btn sm" data-add="' + s.id + '" aria-label="Book a place on ' + esc(s.t) + '">Book</button>'
+    var foot = s.status === 'up' ? '<p><b>' + cr(s.c) + '</b><small>' + gbp(s.c * CREDIT) + ' a place · ' + s.left + ' left</small></p><span class="ses-a"><button type="button" class="b-btn sm ghost" data-request="' + esc(s.t) + '" aria-label="Request a trainer for ' + esc(s.t) + '">' + IC.trio + '<span>Request trainer</span></button><button type="button" class="b-btn sm" data-add="' + s.id + '" aria-label="Book a place on ' + esc(s.t) + '">Book</button></span>'
       : '<p><b>' + (s.status === 'done' ? 'Finished' : 'Cancelled') + '</b><small>' + (s.status === 'done' ? 'Certificates issued' : 'Places refunded in credits') + '</small></p><a class="b-btn sm ghost" href="' + url(s) + '">View</a>';
-    return '<article class="ses' + (s.status === 'up' ? '' : ' past') + '"><a class="ses-p" href="' + url(s) + '" tabindex="-1" aria-hidden="true"><img src="' + s.img + '" alt="" loading="lazy" width="640" height="427"><span class="fm">' + esc(s.status === 'off' ? 'Cancelled' : s.status === 'done' ? 'Finished' : s.fmt) + '</span></a><div class="ses-b"><small class="sc">' + esc(s.sec) + '</small><h3><a href="' + url(s) + '">' + esc(s.t) + '</a></h3>' + meta(s) + '<div class="ses-f">' + foot + '</div></div></article>';
+    return '<article class="ses' + (s.status === 'up' ? '' : ' past') + '"><a class="ses-p" href="' + url(s) + '" tabindex="-1" aria-hidden="true"><img src="' + s.img + '" alt="" loading="lazy" width="640" height="427"><span class="fm">' + (s.status === 'off' ? 'Cancelled' : s.status === 'done' ? 'Finished' : (s.fmt === 'Virtual' ? IC.screen : IC.pin) + esc(s.fmt)) + '</span></a><div class="ses-b"><div class="sc-r"><small class="sc">' + esc(s.sec) + '</small>' + (s.status === 'up' ? '<button type="button" class="sv" data-save="' + s.id + '" aria-pressed="' + (saved().indexOf(s.id) > -1) + '" aria-label="Save ' + esc(s.t) + '">' + IC.heart + '</button>' : '') + '</div><h3><a href="' + url(s) + '">' + esc(s.t) + '</a></h3>' + meta(s) + '<div class="cov"><b>Covers</b><ul>' + covers(s).map(function (x) { return '<li>' + IC.check + esc(x) + '</li>'; }).join('') + '</ul><i>' + IC[CICON[s.subj] || 'shield'] + '</i></div><div class="ses-f">' + foot + '</div></div></article>';
   }
   function pager(host, label, per, render, after) {
     var P = { page: 0, items: [] }, box = $('.sl', host) || $('[data-items]', host), pg = $('.b-pg', host);
@@ -164,10 +187,11 @@
     P.items = items; P.draw();
   }
 
-  /* ---------- Find training ---------- */
+  /* ---------- Find training (the same filters and cards are used on Home) ---------- */
+  var SECG = { edu: ['Education', 'Early years'], care: ['Adult care', 'Health & safety'], cla: ['Children’s homes'] };
   function finder(h) {
     var f = $('form', h), box = $('.sl', h), cal = $('.cal', h), sortS = $('[name=sort]', h), st = 'up', view = 'list', ids = null, month = null;
-    var per = function () { return window.innerWidth < 700 ? 6 : 9; };
+    var per = document.querySelector('.hero2') && matchMedia('(max-width:640px)').matches ? 3 : 9, chipB = $('[data-chips]', h);
     var P = pager(h, 'example sessions', per, function (part) { return part.length ? part.map(card).join('') : ''; }, function () {});
     function val(n) { return f.elements[n] ? f.elements[n].value : ''; }
     function checked(n) { return $$('[name="' + n + '"]:checked', f).map(function (x) { return x.value; }); }
@@ -176,12 +200,15 @@
       if (!skipStatus && s.status !== st) return false;
       if (ids && ids.indexOf(s.id) < 0) return false;
       if (q && (s.t + ' ' + s.sec + ' ' + s.subj + ' ' + s.town + ' ' + s.fmt + ' ' + TR[s.tr].n + ' ' + s.prov).toLowerCase().indexOf(q) < 0) return false;
-      if (val('sec') && s.sec !== val('sec')) return false;
+      if (val('sec') && (SECG[val('sec')] || [val('sec')]).indexOf(s.sec) < 0) return false;
+      if (val('fmt') && s.fmt !== val('fmt')) return false; if (val('book') && s.book !== val('book')) return false; if (val('blend') && s.blend !== val('blend')) return false;
+      if (checked('acc').some(function (x) { return s.acc.indexOf(x) < 0; })) return false; var lg = checked('lang'); if (lg.length && !lg.some(function (x) { return s.lang.indexOf(x) > -1; })) return false;
+      if (checked('saved').length && saved().indexOf(s.id) < 0) return false;
       if (val('subj') && s.subj !== val('subj')) return false;
       if (val('town') && s.town !== val('town')) return false;
       if (val('tr') && s.tr !== +val('tr')) return false;
-      var fm = checked('fmt'), bk = checked('book'), kd = checked('kind');
-      if (fm.length && fm.indexOf(s.fmt) < 0) return false; if (bk.length && bk.indexOf(s.book) < 0) return false; if (kd.length && kd.indexOf(s.kind) < 0) return false;
+      var kd = checked('kind');
+      if (kd.length && kd.indexOf(s.kind) < 0) return false;
       var day = new Date(s.d); day.setHours(0, 0, 0, 0);
       if (/^\d+$/.test(when)) { var lim = new Date(now); lim.setDate(lim.getDate() + +when); if (day < now || day > lim) return false; }
       if (when === 'past' && day >= now) return false;
@@ -194,12 +221,14 @@
       l.sort(function (a, b) { return o === 'late' ? b.d - a.d : o === 'az' ? a.t.localeCompare(b.t) || a.d - b.d : a.d - b.d; });
       return l;
     }
+    // every filter in use shows as a small tag that can be removed on its own
     function count() {
-      var n = 0, act = [];
-      ['q', 'sec', 'subj', 'town', 'tr', 'when'].forEach(function (k) { if (val(k)) n++; }); n += checked('fmt').length + checked('book').length + checked('kind').length; if (ids) n++;
-      $('[data-fcount]', h).textContent = n ? ' (' + n + ')' : '';
+      var t = []; ['sec', 'town', 'fmt', 'book', 'blend', 'q', 'subj', 'when', 'tr'].forEach(function (k) { if (!val(k)) return; var el = f.elements[k]; t.push([k, '', k === 'blend' ? 'Blended learning: ' + val(k) : el.tagName === 'SELECT' ? el.options[el.selectedIndex].text : '“' + val(k) + '”']); });
+      ['acc', 'lang', 'kind', 'saved'].forEach(function (k) { checked(k).forEach(function (v) { t.push([k, v, v === '1' ? 'Saved' : v]); }); });
+      chipB.innerHTML = t.map(function (x) { return '<button type="button" data-chip="' + x[0] + '" data-v="' + esc(x[1]) + '" aria-label="Remove ' + esc(x[2]) + '">' + IC.x + esc(x[2]) + '</button>'; }).join('');
+      $$('.fclr', h).forEach(function (b) { b.hidden = !t.length && !ids; });
+      $$('[data-dd]', h).forEach(function (d) { var n = $$('input:checked', d).length, m = $('[data-ddn]', d); m.textContent = n ? n + ' chosen' : m.dataset.dft; });
       $('[data-only-note]', h).hidden = !ids;
-      return n;
     }
     function draw(keep) {
       var l = list(); P.items = l; count();
@@ -207,7 +236,7 @@
       var none = $('.sl-none', h); none.hidden = !!l.length;
       if (view === 'cal') { box.hidden = true; $('.b-pg', h).hidden = true; cal.hidden = false; drawCal(l); $('[data-rcount]', h).textContent = l.length ? l.length + (l.length === 1 ? ' example session' : ' example sessions') + ' match' : ''; }
       else { cal.hidden = true; box.hidden = !l.length; P.draw(keep); $('[data-rcount]', h).textContent = ''; }
-      $('[data-icsall]', h).disabled = !l.length; $('.fr-e', h).hidden = !l.length;
+      $('[data-icsall]', h).disabled = !l.length; $('.fr-e', h).hidden = !l.length || 'off' in $('.fr-e', h).dataset;
       // say why nothing matches when it's the dates
       var w = val('when'), hint = '', fr = val('from'), to = val('to'), today = iso(new Date(), [0, 0]).slice(0, 10);
       if (w === 'range' && fr && to && to < fr) hint = 'The end date is before the start date. Change one of them.';
@@ -219,9 +248,9 @@
     // keep every filter in the address, so Back, reload and shared links show the same list
     function syncURL() {
       var q = new URLSearchParams();
-      ['q', 'sec', 'subj', 'town', 'tr', 'when'].forEach(function (k) { if (val(k)) q.set(k, val(k)); });
+      ['q', 'sec', 'subj', 'town', 'tr', 'when', 'fmt', 'book', 'blend'].forEach(function (k) { if (val(k)) q.set(k, val(k)); });
       if (val('when') === 'day' || val('when') === 'range') { if (val('from')) q.set('from', val('from')); if (val('when') === 'range' && val('to')) q.set('to', val('to')); }
-      ['fmt', 'book', 'kind'].forEach(function (k) { var c = checked(k); if (c.length) q.set(k, c.join('|')); });
+      ['kind', 'acc', 'lang', 'saved'].forEach(function (k) { var c = checked(k); if (c.length) q.set(k, c.join('|')); });
       if (st !== 'up') q.set('st', st); if (sortS.value !== 'soon') q.set('sort', sortS.value); if (view !== 'list') q.set('view', view); if (ids) q.set('ids', ids.join(','));
       var nu = location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash;
       if (nu !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', nu);
@@ -241,8 +270,8 @@
     // read the address: every filter, the status tab, sort and view (see syncURL)
     function fromURL() {
       var U = new URLSearchParams(location.search); f.reset();
-      ['q', 'sec', 'subj', 'town', 'tr', 'when', 'from', 'to'].forEach(function (k) { var v = U.get(k), el = f.elements[k]; if (v == null || !el) return; el.value = v; if (el.tagName === 'SELECT' && el.value !== v) el.value = ''; });
-      ['fmt', 'book', 'kind'].forEach(function (k) { var v = U.get(k); if (v) { var on = v.split('|'); $$('[name="' + k + '"]', f).forEach(function (x) { x.checked = on.indexOf(x.value) > -1; }); } });
+      ['q', 'sec', 'subj', 'town', 'tr', 'when', 'from', 'to', 'fmt', 'book', 'blend'].forEach(function (k) { var v = U.get(k), el = f.elements[k]; if (v == null || !el) return; el.value = v; if (el.tagName === 'SELECT' && el.value !== v) el.value = ''; });
+      ['kind', 'acc', 'lang', 'saved'].forEach(function (k) { var v = U.get(k); if (v) { var on = v.split('|'); $$('[name="' + k + '"]', f).forEach(function (x) { x.checked = on.indexOf(x.value) > -1; }); } });
       st = ['up', 'done', 'off'].indexOf(U.get('st')) > -1 ? U.get('st') : 'up';
       sortS.value = ['soon', 'late', 'az'].indexOf(U.get('sort')) > -1 ? U.get('sort') : 'soon';
       view = U.get('view') === 'cal' ? 'cal' : 'list'; $$('[data-view]', h).forEach(function (x) { x.classList.toggle('on', x.dataset.view === view); x.setAttribute('aria-pressed', x.dataset.view === view); });
@@ -253,7 +282,15 @@
     function rng() { var w = val('when'); $('[data-range]', h).hidden = !(w === 'day' || w === 'range'); $('[data-to]', h).hidden = w !== 'range'; $('[data-from-l]', h).textContent = w === 'day' ? 'Date' : 'From'; }
     f.addEventListener('input', function (e) { if (e.target.name === 'when') rng(); month = null; draw(); });
     f.addEventListener('change', function (e) { if (e.target.name === 'when') { rng(); if (e.target.value === 'past' && st === 'up') { st = 'done'; toast('Showing completed sessions'); } else if (e.target.value !== 'past' && e.target.value && st !== 'up') st = 'up'; } month = null; draw(); });
-    f.addEventListener('submit', function (e) { e.preventDefault(); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); dds(); var n = list().length; toast(n ? n + (n === 1 ? ' session found' : ' sessions found') : 'No sessions match that'); var r = ($('.sl', h).hidden ? $('.sl-none', h) : $('.sl', h)).getBoundingClientRect(); if (r.top > innerHeight * .5 || r.top < 0) window.scrollTo({ top: r.top + scrollY - 110, behavior: 'smooth' }); });
+    function dds(keep) { $$('[data-dd]', h).forEach(function (d) { if (d === keep) return; $('.fdd-p', d).hidden = true; $('[data-ddb]', d).setAttribute('aria-expanded', 'false'); }); }
+    function adv(on) { $('.fadv', h).hidden = !on; $('[data-adv]', h).setAttribute('aria-expanded', on); }
+    document.addEventListener('click', function (e) { dds(e.target.closest('[data-dd]')); });
+    h.addEventListener('keydown', function (e) { var d = e.key === 'Escape' && e.target.closest('[data-dd]'); if (d) { dds(); $('[data-ddb]', d).focus(); } });
+    document.addEventListener('bat:saved', function () { if (checked('saved').length) draw(true); });
+    // the sector cards on Home
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-secg]'); if (!b) return; f.reset(); ids = null; rng(); f.elements.sec.value = b.dataset.secg; draw(); h.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    if (['q', 'subj', 'when', 'tr'].some(val) || checked('kind').length || checked('saved').length) adv(true);
     sortS.addEventListener('change', function () { draw(); });
     h.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -262,8 +299,9 @@
       if (b.dataset.mon) { month = new Date(month.getFullYear(), month.getMonth() + +b.dataset.mon, 1); drawCal(list()); $('[data-mon="' + b.dataset.mon + '"]', h).focus(); }
       if ('clearall' in b.dataset) { f.reset(); ids = null; st = 'up'; rng(); month = null; draw(); toast('Filters cleared'); }
       if ('allids' in b.dataset) { ids = null; draw(); }
-      if ('ftoggle' in b.dataset) { var o = h.classList.toggle('fl-open'); b.setAttribute('aria-expanded', o); if (o) $('#filters').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      if ('fdone' in b.dataset) { h.classList.remove('fl-open'); $('[data-ftoggle]', h).setAttribute('aria-expanded', 'false'); $('[data-ftoggle]', h).focus(); }
+      if ('adv' in b.dataset) adv($('.fadv', h).hidden);
+      if ('ddb' in b.dataset) { var dp = $('.fdd-p', b.parentNode); dp.hidden = !dp.hidden; b.setAttribute('aria-expanded', !dp.hidden); }
+      if (b.dataset.chip) { var ck = b.dataset.chip; if (b.dataset.v) $$('[name="' + ck + '"]', f).forEach(function (x) { if (x.value === b.dataset.v) x.checked = false; }); else f.elements[ck].value = ''; rng(); month = null; draw(); var nx = $('[data-chip]', h) || $('[data-adv]', h); nx.focus(); }
       if ('icsall' in b.dataset) save('book-a-trainer-sessions.ics', ics(list()), 'text/calendar;charset=utf-8');
     });
     // the AI finder's "See in the full list" button filters this list
@@ -274,26 +312,28 @@
 
   /* ---------- FAQs (the same answers the AI Training Assistant uses) ---------- */
   var FAQ = (window.BAT && window.BAT.FAQ) || []; // one list, shared with the chat (v2/common.js)
-  var FCAT = { all: 'All', start: 'Getting started', credits: 'Credits and plans', orgs: 'Organisations', trainers: 'Trainers', learners: 'Learners', safety: 'Safety and disputes' };
+  var FCAT = window.BAT.FCAT, FTOPIC = window.BAT.FTOPIC, TIC = { start: 'info', credits: 'coins', orgs: 'trio', trainers: 'trainer', learners: 'learner', safety: 'shield' };
   var chev = sv('<path d="m6 9 6 6 6-6"/>');
+  function faqItem(x, open) { return '<details' + (open ? ' open' : '') + '><summary>' + esc(x[1]) + '<i>' + chev + '</i></summary><div class="fq-a"><span class="it">' + IC[TIC[x[4]]] + '</span><p>' + esc(x[2]) + '</p></div></details>'; }
   function faqs(h) {
-    var cat = 'all', q = $('input[type=search]', h);
-    var P = pager(h, 'questions', 8, function (part) { return part.map(function (x, i) { return '<details' + (i === 0 && !q.value ? ' open' : '') + '><summary>' + esc(x[1]) + '<i>' + chev + '</i></summary><p>' + esc(x[2]) + '</p></details>'; }).join(''); });
-    $('.b-tabs', h).innerHTML = Object.keys(FCAT).map(function (k) { return '<button type="button" data-cat="' + k + '">' + FCAT[k] + ' <em>' + (k === 'all' ? FAQ.length : FAQ.filter(function (x) { return x[0] === k; }).length) + '</em></button>'; }).join('');
+    var cat = 'all', q = $('input[type=search]', h), tp = $('[data-topic]', h), tb = $('.fqb-t', h), has = function (x, k) { return k === 'all' || x[0].split(' ').indexOf(k) > -1; };
+    var P = pager(h, 'questions', 10, function (part) { return part.map(function (x, i) { return faqItem(x, i === 0 && !q.value); }).join(''); });
+    tb.innerHTML = Object.keys(FCAT).map(function (k) { return '<button type="button" data-cat="' + k + '">' + IC[{ all: 'info', orgs: 'trio', learners: 'learner', trainers: 'trainer' }[k]] + FCAT[k] + ' <em>' + FAQ.filter(function (x) { return has(x, k); }).length + '</em></button>'; }).join('');
+    tp.innerHTML = '<option value="">Any topic</option>' + Object.keys(FTOPIC).map(function (k) { return '<option value="' + k + '">' + FTOPIC[k] + '</option>'; }).join('');
     function draw() {
-      var s = q.value.trim().toLowerCase();
-      P.items = FAQ.filter(function (x) { return (cat === 'all' || x[0] === cat) && (!s || (x[1] + ' ' + x[2]).toLowerCase().indexOf(s) > -1); });
-      $$('[data-cat]', h).forEach(function (b) { b.classList.toggle('on', b.dataset.cat === cat); b.setAttribute('aria-pressed', b.dataset.cat === cat); });
+      var s = q.value.trim().toLowerCase(), hit = function (x) { return !s || (x[1] + ' ' + x[2]).toLowerCase().indexOf(s) > -1; }, nar = cat !== 'all' || tp.value;
+      P.items = FAQ.filter(function (x) { return has(x, cat) && (!tp.value || x[4] === tp.value) && hit(x); });
+      $$('.fqb-t [data-cat]', h).forEach(function (b) { b.classList.toggle('on', b.dataset.cat === cat); b.setAttribute('aria-pressed', b.dataset.cat === cat); });
       $('.sl-none', h).hidden = !!P.items.length; P.draw();
       var hint = $('[data-fhint]', h); if (!hint) { hint = document.createElement('p'); hint.className = 'sl-hint'; hint.setAttribute('data-fhint', ''); $('.sl-none b', h).insertAdjacentElement('afterend', hint); }
-      var other = cat !== 'all' && s ? FAQ.filter(function (x) { return (x[1] + ' ' + x[2]).toLowerCase().indexOf(s) > -1; }).length : 0;
-      hint.innerHTML = cat !== 'all' ? 'You’re looking in “' + esc(FCAT[cat]) + '” only.' + (other ? ' ' + other + (other === 1 ? ' answer matches' : ' answers match') + ' in other topics. <button type="button" class="lnk" data-cat="all">Search all topics</button>' : '') : '';
-      hint.hidden = !hint.innerHTML;
+      var other = nar ? FAQ.filter(hit).length : 0;
+      hint.innerHTML = other ? other + (other === 1 ? ' answer matches' : ' answers match') + ' in all FAQs. <button type="button" class="lnk" data-cat="all">Search all FAQs</button>' : ''; hint.hidden = !other;
     }
-    h.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.cat) { cat = b.dataset.cat; draw(); } if ('fclear' in b.dataset) { q.value = ''; cat = 'all'; draw(); q.focus(); } });
+    h.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.cat) { cat = b.dataset.cat; if (b.classList.contains('lnk')) tp.value = ''; draw(); } if ('fclear' in b.dataset) { q.value = ''; cat = 'all'; tp.value = ''; draw(); q.focus(); } });
+    tp.addEventListener('change', draw);
     q.addEventListener('input', draw); $('form', h).addEventListener('submit', function (e) { e.preventDefault(); draw(); var n = P.items.length; toast(n ? n + (n === 1 ? ' question found' : ' questions found') : 'No questions match that'); var f = $('[data-items] summary', h); if (f) f.focus(); });
-    if (URLP.get('cat') && FCAT[URLP.get('cat')]) cat = URLP.get('cat');
-    draw();
+    var c0 = URLP.get('cat'); if (c0 && FCAT[c0]) cat = c0; else if (c0 && FTOPIC[c0]) tp.value = c0;
+    draw(); if (c0) setTimeout(function () { $('#faqs').scrollIntoView(); }, 0);
   }
 
   /* ---------- session page ---------- */
@@ -317,7 +357,7 @@
   }
   function validId(list) { var v = URLP.get('id'); return v !== null && /^\d+$/.test(v) && list[+v] ? +v : -1; }
   function sessionPage(h) {
-    if (validId(S) < 0) return notFound(h, 'Session', '../find-training/', 'Find training');
+    if (validId(S) < 0) return notFound(h, 'Session', ROOT + 'find-training/', 'Find training');
     var s = S[+URLP.get('id')], T = TR[s.tr], up = s.status === 'up', ago = function (n) { var d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
     document.title = s.t + ' | Book A Trainer';
     var crumb = $('[data-crumb]'); if (crumb) crumb.innerHTML = '<a href="../">Home</a><span aria-hidden="true">/</span><a href="../find-training/">Find training</a><span aria-hidden="true">/</span><a href="../find-training/?sec=' + encodeURIComponent(s.sec) + '">' + esc(s.sec) + '</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(s.t) + '</span>';
@@ -327,21 +367,21 @@
     var files = [['Course outline', 'outline'], ['Pre-course reading', 'reading'], [s.fmt === 'Virtual' ? 'How to join online' : 'Venue and parking', 'venue']];
     h.innerHTML =
       '<section class="sp-h"><div class="wrap two"><div><p class="b-tag">Example session · ' + esc(s.sec) + '</p><h1>' + esc(s.t) + '</h1>' + status +
-      '<ul class="sp-m"><li>' + IC.cal + '<span><b>' + esc(s.long) + '</b><small>' + timeTxt(s) + '</small></span></li><li>' + (s.fmt === 'Virtual' ? IC.screen : IC.pin) + '<span><b>' + (s.fmt === 'Virtual' ? 'Virtual' : 'At venue, ' + esc(s.town)) + '</b><small>' + (s.fmt === 'Virtual' ? 'Live online session' : esc(VENUE[s.town].split(',')[0])) + '</small></span></li><li>' + IC.clock + '<span><b>' + hrsTxt(s.hrs) + '</b><small>' + esc(s.book) + '</small></span></li></ul>' +
-      '<p class="sp-by">Provided by <a href="' + (T.org ? '../organisation/' : '../trainer/?id=' + s.tr) + '">' + esc(s.prov) + '</a> · Trainer <a href="../trainer/?id=' + s.tr + '">' + esc(T.n) + '</a></p>' +
+      '<ul class="sp-m"><li>' + IC.cal + '<span><b>' + esc(s.long) + '</b><small>' + timeTxt(s) + '</small></span></li><li>' + (s.fmt === 'Virtual' ? IC.screen : IC.pin) + '<span><b>' + (s.fmt === 'Virtual' ? 'Virtual' : 'At venue, ' + esc(s.town)) + '</b><small>' + (s.fmt === 'Virtual' ? 'Live online session' : esc(VENUE[s.town].split(',')[0])) + '</small></span></li><li>' + IC.clock + '<span><b>' + hrsTxt(s.hrs) + '</b><small>' + BOOKL[s.book] + (s.blend === 'Yes' ? ', blended learning' : '') + '</small></span></li></ul>' +
+      '<p class="sp-by">Provided by <a href="' + (T.org ? '../organisation/' : '../trainer/?id=' + s.tr) + '">' + esc(s.prov) + '</a> · Trainer <a href="' + ROOT + 'trainer/?id=' + s.tr + '">' + esc(T.n) + '</a></p>' +
       '<div class="b-row"><button type="button" class="b-btn" ' + (up ? 'data-add="' + s.id + '">Book a place ' + IC.arrow : 'data-similar>Find similar sessions ' + IC.arrow) + '</button><button type="button" class="b-btn ghost" data-sshare>' + IC.share + 'Share</button>' + (up ? '<button type="button" class="b-btn ghost" data-scal>' + IC.cal + 'Add to calendar</button>' : '') + '</div></div>' +
       '<div class="tall"><img src="' + s.big + '" alt="Photo for ' + esc(s.t) + '" width="1600" height="1067"></div></div></section>' +
       '<section class="t0"><div class="wrap sp-g"><div class="sp-c">' +
       '<div class="tb" data-tabs><div class="tb-b sp-t" role="group" aria-label="Session information"><button type="button" data-tab="d">Session details</button><button type="button" data-tab="f">Downloads</button><button type="button" data-tab="l">Information for learners</button><button type="button" data-tab="b">Course breakdown</button></div>' +
       '<div class="pn" data-panel="d"><h2 class="h3">About this session</h2><p>' + esc(s.t) + ' is a practical ' + s.hrs + '-hour session for people working in ' + esc(s.sec.toLowerCase()) + '. The trainer uses real situations from ' + esc(s.sec.toLowerCase()) + ' settings, so everyone leaves knowing what to do at work. Written by the provider, checked by AI for plain English.</p>' +
       '<h3>Learning outcomes</h3><ol class="lo">' + outc(s).map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ol>' +
-      '<h3>Course information</h3><dl class="dl"><div><dt>Subject</dt><dd>' + esc(s.subj) + '</dd></div><div><dt>Sector</dt><dd>' + esc(s.sec) + '</dd></div><div><dt>Level</dt><dd>' + (s.c >= 4 ? 'Level 3' : 'Level 2') + '</dd></div><div><dt>Length</dt><dd>' + hrsTxt(s.hrs) + '</dd></div><div><dt>Booking</dt><dd>' + esc(s.book) + '</dd></div><div><dt>Trainer</dt><dd>' + esc(s.kind) + '</dd></div><div><dt>Certificate</dt><dd>Issued when the register is signed off</dd></div><div><dt>Renewal</dt><dd>Recommended every ' + (s.subj === 'First aid' ? '3 years' : 'year') + '</dd></div></dl>' +
+      '<h3>Course information</h3><dl class="dl"><div><dt>Subject</dt><dd>' + esc(s.subj) + '</dd></div><div><dt>Sector</dt><dd>' + esc(s.sec) + '</dd></div><div><dt>Level</dt><dd>' + (s.c >= 4 ? 'Level 3' : 'Level 2') + '</dd></div><div><dt>Length</dt><dd>' + hrsTxt(s.hrs) + '</dd></div><div><dt>Format</dt><dd>' + BOOKL[s.book] + '</dd></div><div><dt>Blended learning</dt><dd>' + s.blend + '</dd></div><div><dt>Accessibility</dt><dd>' + esc(s.acc.join(', ')) + '</dd></div><div><dt>Languages</dt><dd>' + esc(['English'].concat(s.lang).join(', ')) + '</dd></div><div><dt>Trainer</dt><dd>' + esc(s.kind) + '</dd></div><div><dt>Certificate</dt><dd>Issued when the register is signed off</dd></div><div><dt>Renewal</dt><dd>Recommended every ' + (s.subj === 'First aid' ? '3 years' : 'year') + '</dd></div></dl>' +
       '<h3>' + (s.fmt === 'Virtual' ? 'Joining link' : 'Venue') + '</h3><div class="ven">' + venue + '</div>' +
       '<h3>Special instructions</h3><p>' + (s.subj === 'First aid' || s.subj === 'Moving and handling' ? 'Wear comfortable clothes you can kneel and move in. Tell the trainer before the day about any injury or health condition.' : s.fmt === 'Virtual' ? 'Please join 5 minutes early to test your sound. Keep your camera on if you can, as there is group work.' : 'Please arrive 10 minutes early and bring photo ID. Tea and coffee are provided.') + '</p></div>' +
       '<div class="pn" data-panel="f"><h2 class="h3">Downloads</h2><p class="b-sub">Sample files for this prototype. On the live site the provider adds their own.</p><ul class="dlf">' + files.map(function (x) { return '<li>' + IC.doc + '<span><b>' + x[0] + '</b><small>Text file · sample</small></span><button type="button" class="b-btn ghost sm" data-file="' + x[1] + '">' + IC.down + 'Download</button></li>'; }).join('') + '</ul></div>' +
       '<div class="pn" data-panel="l"><h2 class="h3">Information for learners</h2><ul class="ck lc"><li>' + IC.check + '<span><b>Before the day</b><small>Read the pre-course notes in Downloads. It takes about 15 minutes.</small></span></li><li>' + IC.check + '<span><b>What to bring</b><small>' + (s.fmt === 'Virtual' ? 'A laptop or tablet with a camera, and a quiet space.' : 'Photo ID, a pen, and any glasses you need for reading.') + '</small></span></li><li>' + IC.check + '<span><b>Access needs</b><small>Tell us in the chat and we’ll pass it to the trainer. ' + (s.fmt === 'Virtual' ? 'Live captions are on for every online session.' : 'The venue has step-free access and an accessible toilet.') + '</small></span></li><li>' + IC.check + '<span><b>Your certificate</b><small>Issued automatically when the trainer signs off the register. It has a renewal date and a code employers can check.</small></span></li><li>' + IC.check + '<span><b>Can’t make it?</b><small>Change or cancel from your dashboard. Cancelling 7 days or more before gives your credits back.</small></span></li><li>' + IC.check + '<span><b>Running late</b><small>Message the trainer from your dashboard on the day.</small></span></li></ul></div>' +
       '<div class="pn" data-panel="b"><h2 class="h3">Course breakdown</h2><p class="b-sub">' + esc(s.long) + ', ' + timeTxt(s) + '</p><ol class="tt">' + breakdown(s) + '</ol></div></div>' +
-      '<div class="sp-x"><h2>Your trainer and provider</h2><div class="who"><a class="tp" href="../trainer/?id=' + s.tr + '"><img src="../../img/' + T.img + '-m.jpg" alt="' + esc(T.n) + '" width="700" height="1050" loading="lazy"><span><b>' + esc(T.n) + '</b><small>' + esc(T.head) + ' · ' + T.yrs + ' years’ experience</small><em>' + IC.shield + 'ID, DBS and 3 references checked</em></span></a>' +
+      '<div class="sp-x"><h2>Your trainer and provider</h2><div class="who"><a class="tp" href="' + ROOT + 'trainer/?id=' + s.tr + '"><img src="' + IMG + '' + T.img + '-m.jpg" alt="' + esc(T.n) + '" width="700" height="1050" loading="lazy"><span><b>' + esc(T.n) + '</b><small>' + esc(T.head) + ' · ' + T.yrs + ' years’ experience</small><em>' + IC.shield + 'ID, DBS and 3 references checked</em></span></a>' +
       '<div class="tp pv"><span><small>Provided by</small><b>' + esc(s.prov) + '</b><small>' + (T.org ? 'Care homes and home care in ' + ORG.town : 'Freelance trainer · ' + esc(T.town)) + '</small></span><a class="b-btn ghost sm" href="' + (T.org ? '../organisation/' : '../trainer/?id=' + s.tr) + '">View profile</a></div></div></div>' +
       '<div class="sp-x"><h2>Questions about this session</h2><div class="ac">' + [['Is lunch provided?', s.hrs >= 6 ? 'There’s a 30-minute lunch break. Tea and coffee are provided; please bring your own lunch.' : 'This session is short enough that there’s no lunch break. Tea and coffee are provided at venues.'], ['Will I get a certificate?', 'Yes. When the trainer signs off the register, your certificate is issued automatically, with a renewal date and its own code.'], ['Can my whole team come?', s.book === 'Group booking' ? 'Yes. This is a group booking, so you can book places for your whole team in one go.' : 'Yes, as long as there are places left. For a session just for your team, request a trainer.'], ['What if I need to cancel?', 'Cancel from your dashboard. If you cancel 7 days or more before the session, your credits go back to your balance.']].map(function (x) { return '<details><summary>' + x[0] + '<i>' + chev + '</i></summary><p>' + x[1] + '</p></details>'; }).join('') + '</div></div>' +
       '<div class="sp-x"><h2>Session updates</h2><ol class="log">' + (up ? [[30, 'Session listed by ' + s.prov], [21, s.fmt === 'Virtual' ? 'Joining details set up' : 'Venue confirmed'], [14, 'Learning outcomes updated'], [6, '2 places booked'], [2, 'Downloads added']] : s.status === 'done' ? [[50, 'Session listed by ' + s.prov], [-1, 'Register signed off by ' + T.n], [-1, 'Certificates issued']] : [[40, 'Session listed by ' + s.prov], [3, 'Session cancelled by the provider'], [3, 'Credits returned to everyone booked']]).map(function (x) { return '<li><time>' + (x[0] < 0 ? s.d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ago(x[0])) + '</time><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ol><p class="b-sm">Example activity. On the live site this log updates as things change.</p></div>' +
@@ -353,7 +393,7 @@
       var b = e.target.closest('button'); if (!b) return;
       if ('sshare' in b.dataset) share(s.t + ' on Book A Trainer');
       if ('scal' in b.dataset) calPop(s);
-      if ('similar' in b.dataset) location.href = '../find-training/?sec=' + encodeURIComponent(s.sec);
+      if ('similar' in b.dataset) location.href = ROOT + 'find-training/?sec=' + encodeURIComponent(s.sec);
       if (b.dataset.file) { var k = b.dataset.file, n = { outline: 'Course outline', reading: 'Pre-course reading', venue: s.fmt === 'Virtual' ? 'How to join online' : 'Venue and parking' }[k]; save(s.t.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + k + '.txt', n + ' (SAMPLE)\r\n' + s.t + '\r\n' + s.long + ', ' + timeTxt(s) + '\r\n\r\n' + (k === 'outline' ? 'Learning outcomes:\r\n' + outc(s).map(function (o, i) { return (i + 1) + '. ' + o; }).join('\r\n') : k === 'reading' ? 'Please read your organisation’s policy on ' + s.subj.toLowerCase() + ' before the session, and think of one situation from work you would like to talk about.' : where(s) + '\r\n' + (s.fmt === 'Virtual' ? 'The joining link is sent 24 hours before.' : 'Parking: pay and display nearby. Nearest station: city centre.')) + '\r\n\r\nExample file from the Book A Trainer prototype.\r\n'); }
     });
   }
@@ -364,11 +404,11 @@
     var id = +URLP.get('id'), T = TR[id], n = UP.filter(function (s) { return s.tr === id; }).length;
     document.title = T.n + ', trainer | Book A Trainer';
     var crumb = $('[data-crumb]'); if (crumb) crumb.innerHTML = '<a href="../">Home</a><span aria-hidden="true">/</span><a href="../for-trainers/">Trainers</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(T.n) + '</span>';
-    h.innerHTML = '<section class="pf-h"><div class="wrap pf"><div class="pf-i"><img src="../../img/' + T.img + '-l.jpg" alt="' + esc(T.n) + '" width="1100" height="1650"></div><div><p class="b-tag">Example trainer profile</p><h1>' + esc(T.n) + '</h1><p class="ld">' + esc(T.head) + ' · ' + esc(T.town) + ' and online</p><ul class="pf-s"><li><b>' + T.yrs + '</b><small>years training</small></li><li><b>' + n + '</b><small>open sessions</small></li><li><b>' + (T.org ? 'Organisation' : 'Freelance') + '</b><small>' + (T.org ? 'trainer at ' + ORG.n : 'trainer') + '</small></li></ul><div class="b-row"><button type="button" class="b-btn" data-request="' + esc(T.subj[0]) + ' with ' + esc(T.n) + '">Request this trainer ' + IC.arrow + '</button><button type="button" class="b-btn ghost" data-pshare>' + IC.share + 'Share profile</button></div></div></div></section>' +
+    h.innerHTML = '<section class="pf-h"><div class="wrap pf"><div class="pf-i"><img src="' + IMG + '' + T.img + '-l.jpg" alt="' + esc(T.n) + '" width="1100" height="1650"></div><div><p class="b-tag">Example trainer profile</p><h1>' + esc(T.n) + '</h1><p class="ld">' + esc(T.head) + ' · ' + esc(T.town) + ' and online</p><ul class="pf-s"><li><b>' + T.yrs + '</b><small>years training</small></li><li><b>' + n + '</b><small>open sessions</small></li><li><b>' + (T.org ? 'Organisation' : 'Freelance') + '</b><small>' + (T.org ? 'trainer at ' + ORG.n : 'trainer') + '</small></li></ul><div class="b-row"><button type="button" class="b-btn" data-request="' + esc(T.subj[0]) + ' with ' + esc(T.n) + '">Request this trainer ' + IC.arrow + '</button><button type="button" class="b-btn ghost" data-pshare>' + IC.share + 'Share profile</button></div></div></div></section>' +
       '<section class="t0"><div class="wrap two pf-b"><div><h2>About this trainer</h2><p class="ld">' + esc(T.bio) + '</p><h3>Subjects</h3><p class="chips">' + T.subj.map(function (x) { return '<a href="../find-training/?subj=' + encodeURIComponent(x) + '">' + esc(x) + '</a>'; }).join('') + '</p><h3>Sectors</h3><p class="chips">' + T.sectors.map(function (x) { return '<a href="../find-training/?sec=' + encodeURIComponent(x) + '">' + esc(x) + '</a>'; }).join('') + '</p><h3>Qualifications</h3><ul class="ql">' + T.quals.map(function (x) { return '<li>' + IC.check + esc(x) + '</li>'; }).join('') + '</ul></div>' +
       '<div class="card ckd"><h3>Checked by Book A Trainer</h3><ul class="ck one">' + [['Identity (KYC)', 'Photo ID checked'], ['Terms accepted', 'Agreed to the trainer terms and code of conduct'], ['DBS', 'Enhanced check, renewed every year'], ['Three references', 'From people they’ve trained or worked for'], ['Right to work', 'Checked when they joined'], ['Insurance', 'Public and professional liability'], ['Qualifications', 'Certificates seen by our team']].map(function (x) { return '<li>' + IC.shield + '<span><b>' + x[0] + '</b><small>' + x[1] + '</small></span></li>'; }).join('') + '</ul><p class="b-sm">Example checks for this prototype. Referee names are never shown in public.</p></div></div></section>' +
       '<section class="t0"><div class="wrap" data-cards="trainer" data-per="4" data-label="sessions with this trainer"><h2>Open sessions with this trainer</h2><div class="sl sl4"></div><div class="b-pg"><p></p><nav aria-label="Session pages"></nav></div></div></section>' +
-      '<section class="t0"><div class="wrap"><h2>Other trainers</h2><div class="oth">' + TR.map(function (x, i) { return i === id ? '' : '<a class="tp" href="../trainer/?id=' + i + '"><img src="../../img/' + x.img + '-m.jpg" alt="" width="700" height="1050" loading="lazy"><span><b>' + esc(x.n) + '</b><small>' + esc(x.head) + '</small><em>' + IC.shield + 'Checked trainer</em></span></a>'; }).join('') + '</div></div></section>';
+      '<section class="t0"><div class="wrap"><h2>Other trainers</h2><div class="oth">' + TR.map(function (x, i) { return i === id ? '' : '<a class="tp" href="' + ROOT + 'trainer/?id=' + i + '"><img src="' + IMG + '' + x.img + '-m.jpg" alt="" width="700" height="1050" loading="lazy"><span><b>' + esc(x.n) + '</b><small>' + esc(x.head) + '</small><em>' + IC.shield + 'Checked trainer</em></span></a>'; }).join('') + '</div></div></section>';
     h.addEventListener('click', function (e) { if (e.target.closest('[data-pshare]')) share(T.n + ' on Book A Trainer'); });
   }
   function orgPage(h) {
@@ -397,17 +437,14 @@
     h.innerHTML = '<i class="' + (open ? 'on' : '') + '"></i><span><b>' + (open ? 'We’re open now.' : 'We’re closed right now.') + '</b> Monday to Friday, 9am to 5pm UK time. ' + (open ? 'Start a live chat and we’ll help.' : 'Leave a message in the chat and we’ll reply when we open.') + '</span>';
   }
 
-  /* ---------- plans: organisation / trainer switch and the credit calculator ---------- */
-  function planTabs(h) {
-    h.addEventListener('click', function (e) { var b = e.target.closest('[data-who]'); if (!b) return; $$('[data-who]', h).forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $$('[data-who-p]').forEach(function (p) { p.hidden = p.dataset.whoP !== b.dataset.who; }); });
-  }
+  /* ---------- plans: the credit calculator ---------- */
   function calc(h) {
     var i = $('input', h);
     function d() { var n = Math.max(1, Math.min(500, Math.round(+i.value) || 1)); $('[data-ctot]', h).textContent = gbp(n * CREDIT); var pl = Math.floor(n / 3); $('[data-cnote]', h).textContent = pl ? 'That’s about ' + pl + (pl === 1 ? ' place' : ' places') + ' at 3 credits each.' : 'Enough for a short 1-credit session.'; return n; }
     h.addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (!b) return; i.value = Math.max(1, Math.min(500, d() + +b.dataset.q)); d(); });
     i.addEventListener('input', d); i.addEventListener('blur', function () { i.value = d(); }); d();
   }
-  function trList(h) { h.innerHTML = TR.map(function (x, i) { return '<a class="tp" href="../trainer/?id=' + i + '"><img src="../../img/' + x.img + '-m.jpg" alt="" width="700" height="1050" loading="lazy"><span><b>' + esc(x.n) + '</b><small>' + esc(x.head) + '</small><em>' + IC.shield + 'Checked trainer</em></span></a>'; }).join(''); }
+  function trList(h) { h.innerHTML = TR.map(function (x, i) { return '<a class="tp" href="' + ROOT + 'trainer/?id=' + i + '"><img src="' + IMG + '' + x.img + '-m.jpg" alt="" width="700" height="1050" loading="lazy"><span><b>' + esc(x.n) + '</b><small>' + esc(x.head) + '</small><em>' + IC.shield + 'Checked trainer</em></span></a>'; }).join(''); }
 
   /* ---------- clicks: steps that need an account, and links to the full list from other pages ---------- */
   document.addEventListener('click', function (e) {
@@ -422,9 +459,12 @@
       next(b.dataset.next || ('checkout' in b.dataset ? 'Booking checkout' : 'This step'));
       return;
     }
-    if (!hasList && ('browse' in b.dataset || b.dataset.goto === '#sessions')) { e.preventDefault(); e.stopPropagation(); location.href = '../find-training/'; return; }
-    if (!hasList && 'only' in b.dataset) { e.preventDefault(); e.stopPropagation(); location.href = '../find-training/?ids=' + encodeURIComponent(b.dataset.only); }
+    if (!hasList && ('browse' in b.dataset || b.dataset.goto === '#sessions')) { e.preventDefault(); e.stopPropagation(); location.href = ROOT + 'find-training/'; return; }
+    if (!hasList && 'only' in b.dataset) { e.preventDefault(); e.stopPropagation(); location.href = ROOT + 'find-training/?ids=' + encodeURIComponent(b.dataset.only); }
   }, true);
+
+  /* ---------- shared with sections.js ---------- */
+  window.BAT.pg = { $: $, $$: $$, esc: esc, IC: IC, IMG: IMG, UP: UP, cr: cr, gbp: gbp, hrsTxt: hrsTxt, covers: covers, faq: faqItem };
 
   /* ---------- start: runs before script.js, so its tabs, pop-ups and forms see this content ---------- */
   $$('[data-sp]').forEach(sessionPage);
@@ -435,7 +475,6 @@
   $$('[data-cards]').forEach(cardList);
   $$('[data-doc]').forEach(docPage);
   $$('[data-hours]').forEach(hours);
-  $$('[data-plantab]').forEach(planTabs);
   $$('[data-calc]').forEach(calc);
   $$('[data-trlist]').forEach(trList);
   $$('[data-cookies]').forEach(function (b) { b.addEventListener('click', cookiePop); });
