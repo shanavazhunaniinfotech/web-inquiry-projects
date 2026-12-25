@@ -72,21 +72,21 @@
     ['trainers', 'Can I switch between Pay-As-You-Go and the subscription?', 'Yes. There’s no long-term contract. Upgrades start straight away, and cancelling takes effect at your next renewal date.', null, 'credits'],
     ['trainers', 'Can I record a virtual session?', 'Yes. Recording is an optional add-on for virtual sessions and costs extra. You’ll see the price before you add it.', /\brecord(ing|ed)?\b/i, 'trainers'],
     ['trainers', 'How do I find work?', 'The opportunities page lists sessions that need a trainer. AI Opportunity Match shows the ones near you, or online, that fit your experience. Apply in a couple of clicks.', /\b((find|get|looking for) (work|jobs?|clients|more bookings)|opportunit\w*)\b/i, 'trainers'],
-    ['trainers', 'Can I refer another trainer?', 'Yes. Invite them, and when they join you both get free credits. The number of credits will be confirmed before launch.', /\b(refer|referral|referring)\b/i, 'trainers'],
+    ['trainers', 'Can I refer another trainer?', 'Yes. Every trainer you refer pays 0% platform fees on their first 5 sessions. If you’re a trainer, you pay 0% platform fees on your next 3 sessions once they deliver their first one. Organisations get 3 free credits for internal sessions. Card fees and add-ons still apply.', /\b(refer|referral|referring)\b/i, 'trainers'],
     ['learners trainers orgs', 'Can I be a learner and a trainer?', 'Yes. Trainers and learners share one individual account. Any learner can apply to become a trainer, and every trainer can book training too.', /\b(both a learner and|learner and (a )?trainer|trainer and (a )?learner|become a trainer)\b/i, 'start'],
     ['learners', 'How do I get 50% off my first session?', 'Sign up as a learner and the offer comes off the first place you book. The full terms will be confirmed before launch.', /\b(50%|half price|discount)\b/i, 'credits'],
     ['learners', 'How do I join a virtual session?', 'We email you a joining link when you book, and remind you before it starts. You need a phone, tablet or computer with sound. There’s nothing to install.', /\b(join(ing)? (a |the )?(virtual|online)|joining link)\b/i, 'learners'],
     ['learners orgs', 'What is blended learning?', 'A mix of learning on your own and time with a trainer. For example, a short online course first, then a practical session. Use the Blended learning filter to find sessions like this.', /\bblended\b/i, 'learners'],
     ['learners orgs', 'Can I ask for captions, BSL or other support?', 'Yes. Use the Accessibility and Languages filters to find sessions that offer it, or tell the provider what you need when you book.', /\b(captions?|bsl|sign language|hearing loop|screen reader|wheelchair|accessib\w+)\b/i, 'learners'],
-    ['learners', 'Is training available in other languages?', 'Some sessions are offered in Welsh, Polish, French or Urdu, or with British Sign Language. Choose the language in the filters above the sessions.', /\b(languages?|welsh|polish|urdu)\b/i, 'learners'],
+    ['learners', 'Is training available in other languages?', 'Yes. Sessions can be offered in many languages, including Welsh, Polish, French and Urdu, and with British Sign Language. Choose the language in the filters above the sessions.', /\b(languages?|welsh|polish|urdu)\b/i, 'learners'],
     ['learners', 'Can I work for more than one employer?', 'Yes. One login links to several employers or agencies, and you can see each organisation’s profile and the training they’ve booked for you.', /\b((more than one|several|multiple|two|different) (employers?|agenc\w+)|agency work)\b/i, 'learners'],
     ['learners', 'Do I keep my certificates if I change jobs?', 'Yes. Certificates belong to your own account, so they stay with you wherever you work.', /\b(change|changing|leave|new) jobs?\b/i, 'learners'],
     ['learners orgs trainers', 'How do certificates work?', 'When the trainer signs off the register, certificates are issued automatically. Each one has a renewal date and a code that an employer can check. You can download them as PDFs and share them.', /\b((how do|how does|when do i get|where (are|is|do i find)|download)( my| the)? certificates?|certificates? (work|issued|renewal)|renewal dates?)\b/i, 'learners'],
     ['learners', 'How do I know when to renew my training?', 'Your account shows the renewal date for every certificate, and we remind you before it runs out so you can book a refresher.', null, 'learners'],
     ['learners', 'Can I gift a place?', 'Yes. Add a place to your basket and tap “Make this a gift”. We’ll ask who it’s for when you book.', /\bgift/i, 'learners'],
     ['orgs learners', 'Can I check a certificate is real?', 'Yes. Enter the certificate code on the For learners page, or follow the learner’s certificate link. Try the example code BAT-7Q4K-2M9X.', /\bcertificate\b.*\b(real|genuine|fake|verify|valid|code)\b|\b(real|genuine|fake|verify|check)\b.*\bcertificate\b/i, 'safety'],
-    ['orgs learners trainers', 'What if a session doesn’t go to plan?', 'Raise a dispute on the session and agree a fair outcome together. If you can’t, pass it to Book A Trainer. It also moves to us automatically after 7 days with no reply.', /\b(dispute|complain\w*|went wrong|goes wrong|go wrong|didn.?t go (well|to plan)|not go(ing)? to plan|unhappy with (a|the|my) session)\b/i, 'safety'],
-    ['orgs learners trainers', 'Are payments protected?', 'Yes. Every payment goes through the platform and is held securely until the session has taken place, so both sides are covered.', /\b(payments? (safe|secure|protected)|money.?protect\w*)\b/i, 'safety'],
+    ['orgs learners trainers', 'What if a session doesn’t go to plan?', 'Either party can raise a dispute at any time and discuss it directly with the other party. You can also ask Book A Trainer to review it at any time. Our team looks at both sides and makes a fair decision.', /\b(dispute|complain\w*|went wrong|goes wrong|go wrong|didn.?t go (well|to plan)|not go(ing)? to plan|unhappy with (a|the|my) session)\b/i, 'safety'],
+    ['orgs learners trainers', 'Are payments protected?', 'Yes. We hold your payment in escrow and only release it once the trainer and buyer both confirm they’re satisfied with the session.', /\b(payments? (safe|secure|protected)|money.?protect\w*)\b/i, 'safety'],
     ['orgs learners trainers', 'What if someone is in danger?', 'Call 999 straight away. If you tell the chat something is urgent, it flags your message as a priority for our team.', /\b(danger|unsafe|at risk|emergency)\b/i, 'safety'],
     ['orgs learners trainers', 'How do you look after my data?', 'We only collect what we need to run your account and bookings. Learners choose whether organisations can see their contact details. Read the Privacy page for more.', /\b(data|privacy|gdpr|personal (information|details))\b/i, 'safety']
   ];
@@ -94,7 +94,7 @@
   BAT.FTOPIC = { start: 'Getting started', credits: 'Credits, plans and payments', orgs: 'Running training', trainers: 'Working as a trainer', learners: 'Learning and certificates', safety: 'Checks and safety' };
   BAT.FAQTOP = {
     orgs: ['What is a credit?', 'How are trainers checked?', 'Can we use our own trainers?', 'How do certificates work?', 'What if a session doesn’t go to plan?', 'Can I be a learner and a trainer?'],
-    learners: ['What is a credit?', 'How do I get 50% off my first session?', 'How do I join a virtual session?', 'How do certificates work?', 'Can I be a learner and a trainer?', 'What happens if I cancel a booking?'],
+    learners: ['What is a credit?', 'How do I get 50% off my first session?', 'How do I join a virtual session?', 'How do certificates work?', 'What happens if I cancel a booking?', 'Can I be a learner and a trainer?'],
     trainers: ['What is a credit?', 'How much do trainers keep?', 'When do I get paid?', 'What do I need to apply as a trainer?', 'What is in the Trainer Subscription?', 'Can I be a learner and a trainer?']
   };
 
@@ -103,7 +103,7 @@
   var LANGS = [['en', 'English', 'EN', 'en-GB'], ['cy', 'Cymraeg', 'CY', 'cy'], ['fr', 'Français', 'FR', 'fr'], ['pl', 'Polski', 'PL', 'pl']];
   var T = {
     cy: {
-      'Find training': 'Hyfforddiant', 'Who it’s for': 'I bwy mae e', 'Organisations': 'Sefydliadau', 'Find trainers and keep your team up to date': 'Dod o hyd i hyfforddwyr a chadw eich tîm yn gyfredol',
+      'Find training': 'Hyfforddiant', 'View Trainers': 'Gweld hyfforddwyr', 'Open sessions near you or online': 'Sesiynau agored yn eich ardal neu ar-lein', 'See trainers and their full profiles': 'Gweld hyfforddwyr a’u proffiliau llawn', 'Who it’s for': 'I bwy mae e', 'Organisations': 'Sefydliadau', 'Find trainers and keep your team up to date': 'Dod o hyd i hyfforddwyr a chadw eich tîm yn gyfredol',
       'Trainers': 'Hyfforddwyr', 'Offer sessions and get paid': 'Cynnig sesiynau a chael eich talu', 'Learners': 'Dysgwyr', 'Book places and keep every certificate': 'Archebu lleoedd a chadw pob tystysgrif',
       'How it works': 'Sut mae’n gweithio', 'Plans': 'Cynlluniau', 'FAQs': 'Cwestiynau', 'Sign in': 'Mewngofnodi', 'Get started': 'Dechrau', 'Language': 'Iaith',
       'The UK’s training marketplace for care, support and education.': 'Marchnad hyfforddiant y DU ar gyfer gofal, cymorth ac addysg.', 'New sessions by email': 'Sesiynau newydd drwy e-bost', 'Sign up': 'Cofrestru', 'Your email': 'Eich e-bost',
@@ -113,7 +113,7 @@
       note: 'Cyfieithiad ar y ffordd: dim ond y ddewislen a’r troedyn sydd yn Gymraeg am y tro.'
     },
     fr: {
-      'Find training': 'Formations', 'Who it’s for': 'Pour qui', 'Organisations': 'Organisations', 'Find trainers and keep your team up to date': 'Trouvez des formateurs et gardez votre équipe à jour',
+      'Find training': 'Formations', 'View Trainers': 'Voir les formateurs', 'Open sessions near you or online': 'Sessions ouvertes près de chez vous ou en ligne', 'See trainers and their full profiles': 'Voir les formateurs et leurs profils complets', 'Who it’s for': 'Pour qui', 'Organisations': 'Organisations', 'Find trainers and keep your team up to date': 'Trouvez des formateurs et gardez votre équipe à jour',
       'Trainers': 'Formateurs', 'Offer sessions and get paid': 'Proposez des sessions et soyez payé', 'Learners': 'Apprenants', 'Book places and keep every certificate': 'Réservez des places et gardez tous vos certificats',
       'How it works': 'Comment ça marche', 'Plans': 'Offres', 'FAQs': 'FAQ', 'Sign in': 'Se connecter', 'Get started': 'Commencer', 'Language': 'Langue',
       'The UK’s training marketplace for care, support and education.': 'La place de marché de la formation au Royaume-Uni pour le soin, l’accompagnement et l’éducation.', 'New sessions by email': 'Nouvelles sessions par e-mail', 'Sign up': 'S’inscrire', 'Your email': 'Votre e-mail',
@@ -123,7 +123,7 @@
       note: 'Traduction à venir : seuls le menu et le pied de page sont en français pour l’instant.'
     },
     pl: {
-      'Find training': 'Znajdź szkolenie', 'Who it’s for': 'Dla kogo', 'Organisations': 'Organizacje', 'Find trainers and keep your team up to date': 'Znajduj trenerów i dbaj o aktualne szkolenia zespołu',
+      'Find training': 'Znajdź szkolenie', 'View Trainers': 'Zobacz trenerów', 'Open sessions near you or online': 'Otwarte sesje w pobliżu lub online', 'See trainers and their full profiles': 'Zobacz trenerów i ich pełne profile', 'Who it’s for': 'Dla kogo', 'Organisations': 'Organizacje', 'Find trainers and keep your team up to date': 'Znajduj trenerów i dbaj o aktualne szkolenia zespołu',
       'Trainers': 'Trenerzy', 'Offer sessions and get paid': 'Oferuj sesje i zarabiaj', 'Learners': 'Uczestnicy', 'Book places and keep every certificate': 'Rezerwuj miejsca i przechowuj wszystkie certyfikaty',
       'How it works': 'Jak to działa', 'Plans': 'Plany', 'FAQs': 'FAQ', 'Sign in': 'Zaloguj się', 'Get started': 'Zacznij', 'Language': 'Język',
       'The UK’s training marketplace for care, support and education.': 'Brytyjski rynek szkoleń dla opieki, wsparcia i edukacji.', 'New sessions by email': 'Nowe sesje e-mailem', 'Sign up': 'Zapisz się', 'Your email': 'Twój e-mail',
