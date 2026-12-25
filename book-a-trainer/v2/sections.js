@@ -213,6 +213,23 @@
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-outc]'); if (b) outcomes(+b.dataset.outc); });
 
+  /* ---------- a trainer's full profile inside the pop-up, with a way back to the course ---------- */
+  function profile(i, link) {
+    var t = G.TR[i], box = ov.firstChild, top = box.scrollTop, back = link.closest('.dlg-m') ? 'Back to your results' : 'Back to the course', m = document.createElement('div');
+    var open = G.S.filter(function (s) { return s.tr === i && s.status === 'up'; });
+    var bk = function (c) { return '<button type="button" class="b-btn ' + c + '" data-tback>' + IC.left + back + '</button>'; };
+    m.className = 'b-modal dlg tpv'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', t.n + ', trainer profile');
+    m.innerHTML = '<div class="tpv-t">' + bk('ghost sm') + '<button type="button" class="b-x" data-shut aria-label="Close">' + IC.x + '</button></div><div class="dlg-p tpv-p"><img src="' + IMG + t.img + '-m.jpg" alt="' + esc(t.n) + '"><div><p class="dlg-k">Example trainer profile</p><h3>' + esc(t.n) + '</h3><p>' + esc(t.head) + '</p><ul class="dlg-d"><li>' + IC.pin + esc(t.town) + ' and online</li><li>' + IC.star + t.yrs + ' years training</li><li>' + IC.cal + open.length + (open.length === 1 ? ' open session' : ' open sessions') + '</li><li>' + (t.org ? IC.org + 'Trainer at ' + esc(G.ORG.n) : IC.learner + 'Freelance trainer') + '</li></ul></div></div><div class="dlg-b"><h4>About this trainer</h4><p class="tpv-a">' + esc(t.bio) + '</p>'
+      + '<div class="ouc tpv-c"><div><h4 class="sp">Subjects</h4><p class="chips">' + t.subj.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</p><h4 class="sp">Sectors</h4><p class="chips">' + t.vs.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</p><h4 class="sp">Qualifications</h4><ul class="as-k">' + t.quals.map(function (x) { return '<li>' + IC.check + esc(x) + '</li>'; }).join('') + '</ul></div><div><h4 class="sp">Checked by Book A Trainer</h4><ul class="as-k">' + ['Identity (KYC)', 'Terms accepted', 'DBS', 'Three references', 'Right to work', 'Insurance', 'Qualifications'].map(function (x) { return '<li>' + IC.check + x + '</li>'; }).join('') + '</ul></div></div>'
+      + '<p class="tpv-l"><a href="' + ROOT + 'trainer/?id=' + i + '">Open the full profile page</a></p><div class="ouf">' + bk('ghost') + '<button type="button" class="b-btn ghost" data-next="Discussing your requirements with ' + esc(t.n) + '">Discuss Requirements</button><button type="button" class="b-btn" data-next="Booking ' + esc(t.n) + '">Book ' + esc(t.n) + '</button></div></div>';
+    m.addEventListener('click', function (e) { if (!e.target.closest('[data-tback]')) return; ov.replaceChild(box, m); box.scrollTop = top; link.focus({ preventScroll: true }); });
+    ov.replaceChild(m, box); m.scrollTop = 0; $('[data-tback]', m).focus({ preventScroll: true });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('.dl-ov a.tp'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var i = +new URL(a.href).searchParams.get('id'); if (!G.TR[i]) return; e.preventDefault(); profile(i, a);
+  });
+
   /* ---------- Refer a trainer ---------- */
   function refer() {
     var m = dlg('Refer a trainer', '<div class="rf-h">' + IC.gift + '<h3>Refer a trainer</h3></div><div class="rf-b"><p class="rf-l">Every trainer you refer pays <strong>0%</strong> platform fees <span>on their first <b>5</b> sessions.</span></p><div class="rf-g"><div><p>' + IC.learner.replace(/<path.*<\/svg>/, '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c0-4 3.400-6 7.500-6s7.500 2 7.500 6z"/></svg>') + 'For trainers</p><p class="rf-n"><strong>0%</strong> platform fees</p><p>on your next <b>3</b> sessions</p><small>Your reward starts when the trainer you refer delivers their first session.</small></div><div><p>' + IC.org + 'For organisations</p><p class="rf-n"><strong>3</strong> free credits</p><p>for internal sessions</p><small>Refer a member of your team. You earn the credits when they deliver their first session to the community.</small></div></div><button type="button" class="b-btn" data-rfs>' + IC.share + 'Share my referral link</button><small class="rf-t">Card processing fees and optional add-ons still apply.</small></div>', 'sm rf');
