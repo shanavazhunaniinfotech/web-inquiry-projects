@@ -10,7 +10,7 @@
       if (!e.isIntersecting) return;
       e.target.classList.replace("is-wait", "is-in"); seen.unobserve(e.target);
     }), { rootMargin: "0px 0px -10% 0px" });
-    $$(".abstory__pics img, .abn, .abdiff__new, .abend__grid > div").forEach((el) => {
+    $$(".abstory__pics img, .abn, .abw__grid > div, .abend__grid > div").forEach((el) => {
       if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("is-wait"); seen.observe(el); }
     });
   }
@@ -38,7 +38,7 @@
     ["Our story", "People trust a site more when they know why it was started.", ["This is sample text. The client’s own story will be even stronger here."]],
     ["Three promises", "The main worries are paid places, extra cost and fake “British” products. Each promise has a photo and a small card with real proof, such as the price with £0 added."],
     ["Four nations", "Shows that the site covers the whole UK, and links to every brand page. Good for people and for Google."],
-    ["What is different", "Two cards side by side, so people see the difference in a few seconds. Our card is brighter and in front, so the eye goes there first."],
+    ["What is different", "Photos do the work here. The heading sits in a large photo, and three real makers are one tap away, so people see the difference and do not only read about it."],
     ["Next step", "Two clear choices: one for people who need a gift, and one for brands who want to join."]
   ]);
 })();
