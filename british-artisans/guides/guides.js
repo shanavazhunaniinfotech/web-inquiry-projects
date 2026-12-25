@@ -10,6 +10,8 @@
   if (gifts.length) {
     $$("[data-gift]").forEach((a) => (a.href = productUrl(byId[a.dataset.gift])));
 
+    $$(".gtip").forEach((a) => { const p = byId[a.dataset.gift]; a.innerHTML = `<img src="${U(p.img, 140)}" alt="" width="60" height="60" loading="lazy"><span>${p.name}</span><small>${gbp(p.price)}</small>`; });
+
     const prices = gifts.map((p) => p.price), makers = new Set(gifts.map((p) => p.maker)).size;
     $("#gFacts").innerHTML = `<li><b>${gifts.length}</b>gift ideas</li><li><b>${gbp(Math.min(...prices))}</b>and up</li><li><b>${makers}</b>British makers</li>`;
 
@@ -34,6 +36,29 @@
   /* =================== ALL GUIDES =================== */
   const GUIDE = { "guide=christmas": "christmas-gifts", "category=food": "gifts-for-foodies", "for=her": "gifts-for-her", "for=him": "gifts-for-him" };
   if ($("#gDates")) {
+    // The guide you point at (or reach with the keyboard) opens up
+    const panels = $$("#gAll .gx__a"), open = (a) => panels.forEach((x) => x.classList.toggle("is-on", x === a));
+    panels.forEach((a) => {
+      a.addEventListener("pointermove", (e) => e.pointerType === "mouse" && innerWidth > 720 && open(a));
+      a.addEventListener("focus", () => a.matches(":focus-visible") && open(a));
+    });
+
+    // Which guide: one tab for each way to finish the sentence
+    const tabs = $$("#gTabs [role=tab]");
+    const pick = (t) => tabs.forEach((x) => {
+      const on = x === t, panel = document.getElementById(x.getAttribute("aria-controls"));
+      x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
+      panel.hidden = !on; panel.classList.toggle("is-new", on);
+    });
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => pick(t));
+      t.addEventListener("keydown", (e) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault(); const n = tabs[(i + step + tabs.length) % tabs.length]; pick(n); n.focus();
+      });
+    });
+
     $("#gDates").innerHTML = OCC.filter((o) => o.days > 0).map((o) => `<li><a href="${GUIDE[o.q]}/"><time datetime="${o.date.toLocaleDateString("en-CA")}"><b>${o.date.getDate()}</b>${o.date.toLocaleDateString("en-GB", { month: "long" })}</time><span><b>${o.name}</b><small>${inDays(o.days)}</small></span></a></li>`).join("");
     $("#topGrid").innerHTML = [...P].sort((a, b) => b.saves - a.saves).slice(0, 4).map((p) => card(p)).join("");
   }
@@ -43,7 +68,7 @@
   const abs = (u) => new URL(u, location.href).href, url = abs("./");
   $('link[rel="canonical"]').href = url; $('meta[property="og:url"]').content = url;
   const name = document.title.split(" | ")[0], description = $('meta[name="description"]').content;
-  const list = gifts.length ? gifts.map((p) => [p.name, abs(productUrl(p))]) : $$(".gbig").map((a) => [$("h2", a).textContent, a.href]);
+  const list = gifts.length ? gifts.map((p) => [p.name, abs(productUrl(p))]) : $$("#gAll .gx__a").map((a) => [$("h2", a).textContent, a.href]);
   const trail = $$("#crumbs li").map((li) => [li.textContent, $("a", li) ? $("a", li).href : url]);
   $("#ld").textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [
     { "@type": "CollectionPage", name, description, url, inLanguage: "en-GB", image: $('meta[property="og:image"]').content, isPartOf: { "@type": "WebSite", name: "British Artisans", url: abs(ROOT) }, mainEntity: { "@type": "ItemList", numberOfItems: list.length, itemListElement: list.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, url: u })) } },
@@ -56,15 +81,15 @@
     ["Top picks", "Three quick answers for people in a hurry. Each one has a clear reason, such as “Best under £50”."],
     ["Gifts in groups", "Gifts are grouped by how people really shop. Each group has its own heading and text for Google, with links to the products.", ["The first gift is shown big, with the reason we love it.", "Every gift can be saved or opened at the maker."]],
     ["Compare prices", "A simple table, lowest price first. It helps people decide and is easy for Google to read."],
-    ["Buying advice", "Real help that a normal product list does not give. This is what helps a guide rank."],
+    ["Buying advice", "Real help that a normal product list does not give. Each tip has a gift that fits, so people can act on it right away."],
     ["Questions", "Written the way people search on Google, and shared with Google as FAQ data."],
     ["More guides", "Keeps people on the site, and links all of the guides together."]
   ] : [
     ["Heading", "Says what the page is in a few words, using the words people search for."],
-    ["All guides", "Six guides with large photos. Each guide has its own page and address, so each one can rank on its own."],
+    ["All guides", "Six guides side by side. The one you point at opens up, so all six fit on one screen. Each guide has its own page and address, so each one can rank on its own."],
     ["Dates coming up", "Uses the real next gifting dates, and links each one to the right guide."],
     ["Most saved gifts", "Shows popular gifts to people who do not want to read a guide."],
-    ["Which guide", "Helps people choose, and gives Google clear text links to every guide."],
+    ["Which guide", "People finish the sentence “I know…” and see the guides that fit. All the text and links are in the page for Google."],
     ["Gift finder", "Catches people who still cannot decide."],
     ["Questions", "Answers the main worries, and is shared with Google as FAQ data."]
   ]);
