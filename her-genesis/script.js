@@ -340,7 +340,7 @@
       <div class="item"><div class="item__img">${i.img ? `<img src="${i.img}" alt="">` : i.mark || '✦'}</div>
       <div><h4>${i.name}</h4><p>${i.note || ''}</p>${i.qtyless ? '' : `<span class="qty"><button data-q="-1" data-n="${n}" aria-label="Less">−</button>${i.qty}<button data-q="1" data-n="${n}" aria-label="More">+</button></span>`}</div>
       <div class="item__right"><p class="item__price">${i.price ? money(i.price * i.qty) + (i.recur ? `<small>/${i.recur}</small>` : '') : 'Free'}</p><button class="item__rm" data-rm="${n}">Remove</button></div></div>`).join('')
-      : `<div class="bag__empty"><img src="img/emblem-sm.webp" alt=""><h4>Your beginning<br>starts here</h4><p>Join the sisterhood, reserve a seat, or give a gift.</p><a href="#membership" class="btn btn--rose btn--sm" data-close>Explore membership</a></div>`;
+      : `<div class="bag__empty"><img src="img/hg-emblem-sm.webp" alt=""><h4>Your beginning<br>starts here</h4><p>Join the sisterhood, reserve a seat, or give a gift.</p><a href="#membership" class="btn btn--rose btn--sm" data-close>Explore membership</a></div>`;
     const has = id => items.some(i => i.id === id);
     let ups = upsells.filter(u => !has(u.id));
     if (has('ev-retreat') || has('ev-brunch')) ups.sort((a, b) => (b.id === 'scholar') - (a.id === 'scholar'));
