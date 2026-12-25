@@ -80,7 +80,7 @@ def footer(b):
     <div class="b-foot-g">
       {cols.rstrip()}
     </div>
-    <div class="b-foot-b"><p>© <span data-year>2026</span> CardVerse. Prototype for review. Sample data only.</p><p><a href="{b}terms/">Terms</a> · <a href="{b}privacy/">Privacy</a> · <a href="{b}cookies/">Cookies</a> · <a href="{b}competition-rules/">Competition rules</a> · <a href="{b}photo-credits/">Photo credits</a></p></div>
+    <div class="b-foot-b"><p>© <span data-year>2026</span> CardVerse. Prototype for review. Sample data only.</p><p><a href="{b}terms/">Terms</a> · <a href="{b}privacy/">Privacy</a> · <a href="{b}cookies/">Cookies</a> · <a href="{b}competition-rules/">Competition rules</a> · <a href="{b}photo-credits/">Photo credits</a> · <a href="{b}all-pages/">All pages</a></p></div>
   </div>
 </footer>'''
 

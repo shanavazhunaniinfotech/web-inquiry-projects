@@ -56,6 +56,7 @@
   // Page addresses. Pages in a sub-folder set <html data-root="../">
   const ROOT = document.documentElement.dataset.root || "./";
   const productUrl = (p) => `${ROOT}product/?item=${p.slug}`;
+  const brandUrl = (key) => `${ROOT}brands/${slug(MAKERS[key].name)}/`;
   const shopUrl = (q) => `${ROOT}shop/${q ? "?" + q : ""}`;
   const byId = Object.fromEntries(P.map((p) => [p.id, p]));
   const XMAS = ["p20", "p5", "p11", "p3", "p15", "p1", "p4", "p17"]; // gifts in the Christmas guide
@@ -163,6 +164,12 @@
         <div class="card__row"><span class="card__price">${gbp(p.price)}</span><span class="card__proof">${heartSVG} ${p.saves} saves</span><button class="card__buy" type="button" data-buy="${p.id}">View at maker ${extSVG}</button></div>
       </div>
     </article>`;
+  }
+  // A large card with the reason we chose it (gift guides and brand pages)
+  function featureCard(p) {
+    const m = MAKERS[p.maker];
+    return `<article class="gfeat"><div class="gfeat__img"><a href="${productUrl(p)}" tabindex="-1" aria-hidden="true"><img src="${U(p.img, 900)}" alt="${p.name} by ${m.name}" loading="lazy"></a><button class="heart" type="button" data-heart="${p.id}" aria-pressed="false" aria-label="Save ${p.name} to Gift List">${heartSVG}</button></div>
+      <div class="gfeat__copy"><p class="gfeat__maker">${m.name}, ${m.place.split(",")[0]}</p><h3><a href="${productUrl(p)}">${p.name}</a></h3><p>${p.desc}</p><p class="gfeat__why"><b>Why we love it</b>${p.why}</p><p class="gfeat__price">${gbp(p.price)}${p.wrap ? "<small>Gift wrap offered</small>" : ""}</p><div class="gfeat__btns"><button class="btn btn--dark" type="button" data-buy="${p.id}">View at maker ${extSVG}</button><a class="ulink" href="${productUrl(p)}">Full details</a></div></div></article>`;
   }
   /* =================== GLOBAL CLICK DELEGATION =================== */
   document.addEventListener("click", (e) => {
@@ -394,6 +401,6 @@
   }
 
   /* =================== INIT =================== */
-  const BA = (window.BA = { $, $$, U, params, mq, reduced, desktop, gbp, hasGSAP, MAKERS, P, byId, XMAS, BRANDS, OCC, inDays, heartSVG, extSVG, slug, ROOT, productUrl, shopUrl, recent, addRecent, drawer, hdr, scrollToEl, lock, closeMenus, card, toggleList, inList, syncHearts, openDrawer, closeDrawer, toast, openModal, closeModal, closeAllModals, proj, mapDots, runNotes });
+  const BA = (window.BA = { $, $$, U, params, mq, reduced, desktop, gbp, hasGSAP, MAKERS, P, byId, XMAS, BRANDS, OCC, inDays, heartSVG, extSVG, slug, ROOT, productUrl, shopUrl, brandUrl, featureCard, recent, addRecent, drawer, hdr, scrollToEl, lock, closeMenus, card, toggleList, inList, syncHearts, openDrawer, closeDrawer, toast, openModal, closeModal, closeAllModals, proj, mapDots, runNotes });
   renderList(); syncHearts();
 })();
