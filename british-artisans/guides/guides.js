@@ -1,0 +1,77 @@
+/* British Artisans: gift guides (the main page and every guide). Shared code is in ../core.js
+   The words are in each HTML page. This file adds the gifts, using the ids in data-gifts and data-picks */
+(() => {
+  "use strict";
+  const { $, $$, U, gbp, MAKERS, P, byId, OCC, inDays, ROOT, heartSVG, extSVG, productUrl, shopUrl, card, syncHearts, runNotes } = window.BA;
+  const ids = [...new Set($$("[data-gifts]").flatMap((x) => x.dataset.gifts.split(",")))];
+  const gifts = ids.map((id) => byId[id]);
+  const heart = (p) => `<button class="heart" type="button" data-heart="${p.id}" aria-pressed="false" aria-label="Save ${p.name} to Gift List">${heartSVG}</button>`;
+
+  /* =================== ONE GUIDE =================== */
+  if (gifts.length) {
+    $$("[data-gift]").forEach((a) => (a.href = productUrl(byId[a.dataset.gift])));
+
+    const prices = gifts.map((p) => p.price), makers = new Set(gifts.map((p) => p.maker)).size;
+    $("#gFacts").innerHTML = `<li><b>${gifts.length}</b>gift ideas</li><li><b>${gbp(Math.min(...prices))}</b>and up</li><li><b>${makers}</b>British makers</li>`;
+
+    $("[data-picks]").innerHTML = $("[data-picks]").dataset.picks.split("|").map((x) => {
+      const [label, id] = x.split(":"), p = byId[id];
+      return `<article class="gpick"><a class="gpick__img" href="${productUrl(p)}" tabindex="-1" aria-hidden="true"><img src="${U(p.img, 500)}" alt="" loading="lazy"></a><div><p>${label}</p><h3><a href="${productUrl(p)}">${p.name}</a></h3><span>${gbp(p.price)} · ${MAKERS[p.maker].name}</span></div></article>`;
+    }).join("");
+
+    // The first gift in each group is shown big, with the reason we chose it
+    const feature = (p) => {
+      const m = MAKERS[p.maker];
+      return `<article class="gfeat"><div class="gfeat__img"><a href="${productUrl(p)}" tabindex="-1" aria-hidden="true"><img src="${U(p.img, 900)}" alt="${p.name} by ${m.name}" loading="lazy"></a>${heart(p)}</div>
+        <div class="gfeat__copy"><p class="gfeat__maker">${m.name}, ${m.place.split(",")[0]}</p><h3><a href="${productUrl(p)}">${p.name}</a></h3><p>${p.desc}</p><p class="gfeat__why"><b>Why we love it</b>${p.why}</p><p class="gfeat__price">${gbp(p.price)}${p.wrap ? "<small>Gift wrap offered</small>" : ""}</p><div class="gfeat__btns"><button class="btn btn--dark" type="button" data-buy="${p.id}">View at maker ${extSVG}</button><a class="ulink" href="${productUrl(p)}">Full details</a></div></div></article>`;
+    };
+    const finder = `<div class="ptile ptile--finder"><h3>Find the right gift <em>in 3 taps.</em></h3><p>Tell us who it is for and your budget.</p><button class="btn btn--cream" type="button" data-open-concierge>Find a gift</button></div>`;
+    $$("[data-gifts]").forEach((box) => {
+      const [first, ...rest] = box.dataset.gifts.split(",").map((id) => byId[id]);
+      box.innerHTML = feature(first) + rest.map((p) => card(p)).join("") + (rest.length < 2 ? finder : "");
+    });
+
+    $("#gTable").innerHTML = `<table class="gtable"><thead><tr><th scope="col">Gift</th><th scope="col">Made by</th><th scope="col">Made in</th><th scope="col">Price</th></tr></thead><tbody>${[...gifts].sort((a, b) => a.price - b.price).map((p) => {
+      const m = MAKERS[p.maker];
+      return `<tr><th scope="row"><a href="${productUrl(p)}"><img src="${U(p.img, 120)}" alt="" width="52" height="52" loading="lazy"><span>${p.name}</span></a></th><td><a href="${shopUrl("brand=" + p.maker)}">${m.name}</a></td><td>${m.place}</td><td>${gbp(p.price)}</td></tr>`;
+    }).join("")}</tbody></table>`;
+  }
+
+  /* =================== ALL GUIDES =================== */
+  const GUIDE = { "guide=christmas": "christmas-gifts", "category=food": "gifts-for-foodies", "for=her": "gifts-for-her", "for=him": "gifts-for-him" };
+  if ($("#gDates")) {
+    $("#gDates").innerHTML = OCC.filter((o) => o.days > 0).map((o) => `<li><a href="${GUIDE[o.q]}/"><time datetime="${o.date.toLocaleDateString("en-CA")}"><b>${o.date.getDate()}</b>${o.date.toLocaleDateString("en-GB", { month: "long" })}</time><span><b>${o.name}</b><small>${inDays(o.days)}</small></span></a></li>`).join("");
+    $("#topGrid").innerHTML = [...P].sort((a, b) => b.saves - a.saves).slice(0, 4).map((p) => card(p)).join("");
+  }
+  syncHearts();
+
+  /* =================== SEO (built from what is on the page, so it always matches) =================== */
+  const abs = (u) => new URL(u, location.href).href, url = abs("./");
+  $('link[rel="canonical"]').href = url; $('meta[property="og:url"]').content = url;
+  const name = document.title.split(" | ")[0], description = $('meta[name="description"]').content;
+  const list = gifts.length ? gifts.map((p) => [p.name, abs(productUrl(p))]) : $$(".gbig").map((a) => [$("h2", a).textContent, a.href]);
+  const trail = $$("#crumbs li").map((li) => [li.textContent, $("a", li) ? $("a", li).href : url]);
+  $("#ld").textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [
+    { "@type": "CollectionPage", name, description, url, inLanguage: "en-GB", image: $('meta[property="og:image"]').content, isPartOf: { "@type": "WebSite", name: "British Artisans", url: abs(ROOT) }, mainEntity: { "@type": "ItemList", numberOfItems: list.length, itemListElement: list.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, url: u })) } },
+    { "@type": "BreadcrumbList", itemListElement: trail.map(([n, item], i) => ({ "@type": "ListItem", position: i + 1, name: n, item })) },
+    { "@type": "FAQPage", mainEntity: $$("#faq details").map((d) => ({ "@type": "Question", name: $("summary", d).textContent, acceptedAnswer: { "@type": "Answer", text: $("p", d).textContent } })) }
+  ] });
+
+  runNotes(gifts.length ? [
+    ["Clear heading", "The main search words are in the heading, the page title and the address. The short facts tell people what they will get before they scroll.", ["The links under the photo jump to each part of the guide."]],
+    ["Top picks", "Three quick answers for people in a hurry. Each one has a clear reason, such as “Best under £50”."],
+    ["Gifts in groups", "Gifts are grouped by how people really shop. Each group has its own heading and text for Google, with links to the products.", ["The first gift is shown big, with the reason we love it.", "Every gift can be saved or opened at the maker."]],
+    ["Compare prices", "A simple table, lowest price first. It helps people decide and is easy for Google to read."],
+    ["Buying advice", "Real help that a normal product list does not give. This is what helps a guide rank."],
+    ["Questions", "Written the way people search on Google, and shared with Google as FAQ data."],
+    ["More guides", "Keeps people on the site, and links all of the guides together."]
+  ] : [
+    ["Heading", "Says what the page is in a few words, using the words people search for."],
+    ["All guides", "Six guides with large photos. Each guide has its own page and address, so each one can rank on its own."],
+    ["Dates coming up", "Uses the real next gifting dates, and links each one to the right guide."],
+    ["Most saved gifts", "Shows popular gifts to people who do not want to read a guide."],
+    ["Which guide", "Helps people choose, and gives Google clear text links to every guide."],
+    ["Gift finder", "Catches people who still cannot decide."],
+    ["Questions", "Answers the main worries, and is shared with Google as FAQ data."]
+  ]);
+})();
