@@ -52,15 +52,17 @@
       ['user', 'data-open="signup"', 'Join free'], ['shield', 'data-go="marketplace"', 'Browse protected listings'], ['trophy', 'data-go="competitions"', 'See competitions'],
       ['layers', 'data-open="shared"', 'See the concept'], ['play', 'data-open="watch:1"', 'Watch a live show'], ['tag', 'data-go="comps"', 'See prices in £']
     ];
+    var FQ = CV.faq, OWN = window.CV_ASK; // other pages bring their own questions
+    if (OWN) { FQ = OWN; X = OWN.map(function (q) { return [q[2], q[3], q[4]]; }); }
     var wide = window.matchMedia('(min-width:901px)');
-    var act = function (i) { var x = X[i % X.length]; return '<button type="button" class="cv-btn" ' + x[1] + '>' + x[2] + '</button>'; };
-    box.innerHTML = CV.faq.map(function (q, i) {
+    var act = function (i) { var x = X[i % X.length]; if (OWN && x[1].charAt(0) !== '@') return '<a class="cv-btn" href="' + x[1] + '">' + x[2] + '</a>'; if (OWN) return '<button type="button" class="cv-btn" ' + x[1].slice(1) + '>' + x[2] + '</button>'; return '<button type="button" class="cv-btn" ' + x[1] + '>' + x[2] + '</button>'; };
+    box.innerHTML = FQ.map(function (q, i) {
       return '<div class="h-q"><button type="button" class="h-b" aria-controls="ha' + i + '"><span class="h-ic">' + CV.icon(X[i % X.length][0]) + '</span><b>' + q[0] + '</b><i></i></button><div class="h-a" id="ha' + i + '"><div><p>' + q[1] + '</p>' + act(i) + '</div></div></div>';
     }).join('');
     var rows = [].slice.call(box.children);
     function open(n) {
       rows.forEach(function (r, i) { r.classList.toggle('on', i === n); r.firstChild.setAttribute('aria-expanded', i === n); });
-      if (n >= 0) talk.innerHTML = '<p class="h-you">' + CV.faq[n][0] + '</p><div class="h-say"><p>' + CV.faq[n][1] + '</p>' + act(n) + '</div>';
+      if (n >= 0) talk.innerHTML = '<p class="h-you">' + FQ[n][0] + '</p><div class="h-say"><p>' + FQ[n][1] + '</p>' + act(n) + '</div>';
     }
     rows.forEach(function (r, i) { r.firstChild.addEventListener('click', function () { if (r.classList.contains('on')) { if (!wide.matches) open(-1); return; } open(i); }); });
     wide.addEventListener('change', function () { if (wide.matches && !box.querySelector('.on')) open(0); });
