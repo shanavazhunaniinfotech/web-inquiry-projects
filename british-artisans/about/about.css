@@ -1,15 +1,23 @@
 /* British Artisans: About page (used with style.css and inner.css) */
 
 /* ---------- heading ---------- */
-.abhero{padding-top:18px}
-.abhero__pic{position:relative;display:flex;align-items:flex-end;height:640px;margin-top:16px;border-radius:40px;overflow:hidden;background:var(--forest);isolation:isolate}
-.abhero__pic img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;animation:abzoom 1.8s var(--ease)}
-@keyframes abzoom{from{transform:scale(1.1)}}
-.abhero__pic::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(200deg,rgba(10,25,17,.08) 25%,rgba(10,25,17,.88) 88%)}
-.abhero h1{padding:0 56px 128px;font-family:var(--serif);font-weight:400;font-size:clamp(60px,9vw,136px);line-height:.88;letter-spacing:-.03em;color:var(--cream)}
+.hdr__pill{background:rgba(255,253,248,.93)}
+.abhero{position:relative;display:grid;min-height:clamp(620px,calc(100svh - 38px),880px);margin-top:-96px;padding:116px 0 72px;overflow:hidden;isolation:isolate;background:#0f1311;color:var(--cream)}
+.abhero__bg{position:absolute;right:0;top:0;z-index:-2;width:82%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:70% 50%;animation:abzoom 2.4s var(--ease)}
+@keyframes abzoom{from{transform:scale(1.12)}}
+.abhero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0f1311 18%,rgba(15,19,17,.82) 38%,rgba(15,19,17,0) 68%),linear-gradient(0deg,rgba(15,19,17,.6),rgba(15,19,17,0) 40%)}
+.abhero .wrap{display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.abhero .crumbs :is(ol,a:hover,[aria-current]){color:var(--cream)}
+.abhero__copy>*{animation:abup 1s var(--ease) backwards}
+.abhero__copy>:nth-child(2){animation-delay:.12s}
+.abhero__copy>:nth-child(3){animation-delay:.24s}
+@keyframes abup{from{opacity:0;transform:translateY(36px)}}
+.abhero h1{font-family:var(--serif);font-weight:400;font-size:clamp(64px,min(9.4vw,17svh),144px);line-height:.9;letter-spacing:-.03em}
 .abhero h1 em{display:block;color:#f0d49a}
-.abhero__card{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:40px;width:min(980px,calc(100% - 112px));margin:-76px 0 0 auto;padding:36px 40px;border-radius:30px;background:var(--card);box-shadow:var(--shadow2)}
-.abhero__card p{font-family:var(--serif);font-size:27px;line-height:1.18}
+.abhero__copy p{max-width:540px;margin-top:28px;font-size:18px;line-height:1.55;color:rgba(247,241,227,.9);text-wrap:pretty}
+.abhero__btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.abhero__ghost{border:1px solid rgba(247,241,227,.5);color:var(--cream);transition:background .3s,color .3s}
+.abhero__ghost:hover{background:var(--cream);color:var(--forest)}
 
 /* ---------- our story ---------- */
 .abstory{padding-top:90px}
@@ -113,10 +121,9 @@
   .abstory__grid{gap:56px}
 }
 @media (max-width:1024px){
-  .abhero__pic{height:560px}
-  .abhero h1{padding:0 36px 112px}
-  .abhero__card{width:calc(100% - 64px);margin-inline:auto;padding:28px 30px;gap:28px}
-  .abhero__card p{font-size:23px}
+  .abhero{min-height:760px;margin-top:-90px;padding:110px 0 56px}
+  .abhero__bg{width:100%}
+  .abhero::before{background:linear-gradient(0deg,#0f1311 12%,rgba(15,19,17,.78) 48%,rgba(15,19,17,.1) 85%)}
   .abstory{padding-top:60px}
   .abstory__grid{grid-template-columns:1fr;gap:40px}
   .abstory__pics{padding-right:90px}
@@ -140,11 +147,13 @@
   .abend__grid>div{min-height:360px;padding:34px}
 }
 @media (max-width:720px){
-  .abhero__pic{height:470px;border-radius:28px;margin-top:12px}
-  .abhero h1{padding:0 22px 74px;font-size:clamp(42px,14vw,76px)}
-  .abhero__card{grid-template-columns:1fr;width:calc(100% - 24px);margin-top:-48px;padding:24px 22px;gap:20px;border-radius:26px}
-  .abhero__card p{font-size:22px}
-  .abhero__card .btn{width:100%}
+  .abhero{min-height:clamp(620px,calc(100svh - 72px),760px);margin-top:-80px;padding:98px 0 34px}
+  .abhero__bg{height:66%;object-position:42% 50%}
+  .abhero::before{background:linear-gradient(0deg,#0f1311 36%,rgba(15,19,17,.45) 62%,rgba(15,19,17,.1) 85%)}
+  .abhero h1{font-size:clamp(48px,14.8vw,84px)}
+  .abhero__copy p{margin-top:18px;font-size:16.5px}
+  .abhero__btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+  .abhero__btns .btn{padding-inline:10px}
   .abstory{padding-top:44px}
   .abstory__pics{padding:0 50px 60px 0}
   .abstory__pics img{height:350px;border-radius:28px}
@@ -180,6 +189,6 @@
   .abend .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){
-  .abhero__pic img{animation:none}
+  .abhero__bg,.abhero__copy>*{animation:none}
   .abg *,.abp *,.abp *::before{transition:none!important}
 }
