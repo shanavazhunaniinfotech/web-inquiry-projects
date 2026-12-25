@@ -1088,16 +1088,23 @@ function packHint(k,x,u){
 function perOne(id){
  const {acc,unit}=calc({[id]:1});
  const order=CATS.flatMap(c=>c[1]);
- const one=(x,u)=>u==="pc"?(x>=1?Math.round(x*10)/10:"⅒⅕¼⅓½⅔¾".charAt(0)&&+(x.toFixed(2)))+(x>1.05?" pcs":" pc"):x<0.15?"a pinch":amtTxt(x,u);
- return Object.keys(acc).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(k=>{const t=one(acc[k],unit[k]);return t==="a pinch"?`a pinch of ${(ING[k]||k).toLowerCase()}`:`${t} ${(ING[k]||k).toLowerCase().replace(/ \(.*\)/,"")}`}).join(" · ");
+ const one=(x,u)=>x<0.15&&u!=="pc"?"a pinch":amtTxt(x,u);
+ return Object.keys(acc).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(k=>{const nm=(ING[k]||k).toLowerCase().replace(/ \(.*\)/,"");
+  if(unit[k]==="pc"&&acc[k]<0.95)return `${nm}: 1 for every ${Math.round(1/acc[k])}`;
+  if(unit[k]==="pc")return `${Math.round(acc[k]*10)/10} ${nm}`;
+  const t=one(acc[k],unit[k]);return t==="a pinch"?`a pinch of ${nm}`:`${t} ${nm}`}).join("|");
 }
+const PHONE=()=>matchMedia("(max-width:760px)").matches;
+let BT={};
 function shopUI(){
  const groups=FOODS.map(f=>({f,rs:f.recipes.map(id=>RID[id]).filter(r=>r&&r.serve)})).filter(g=>g.rs.length);
  const seen=new Set();
  $("picks").innerHTML=groups.map(({f,rs})=>{rs=rs.filter(r=>!seen.has(r.id));rs.forEach(r=>seen.add(r.id));if(!rs.length)return "";
-  return `<div class="sgroup" id="sg-${f.id}"><div class="sghead"><img src="${BASE}m/${f.id}.webp" alt=""><div><b>${esc(f.n)}</b><a href="${BASE}${f.id}/index.html">How to make it →</a></div></div>
-  ${rs.map(r=>`<div class="srow" data-id="${r.id}"><div class="sname"><b>${esc(sn(r))}</b><details><summary>What 1 ${esc(r.serve.u.replace(/ \(.*\)/,""))} uses</summary><p>${esc(perOne(r.id))}</p></details></div>
-   <div class="stepper"><button class="minus" aria-label="One less ${esc(sn(r))}">−</button><input type="number" inputmode="numeric" min="0" max="999" value="${SH[r.id]||0}" aria-label="How many ${esc(r.serve.us)} of ${esc(sn(r))}"><button class="plus" aria-label="One more ${esc(sn(r))}">+</button></div></div>`).join("")}</div>`}).join("");
+  const open=!PHONE()||rs.some(r=>+SH[r.id]>0)||location.hash.includes("f="+f.id);
+  return `<details class="sgroup" id="sg-${f.id}"${open?" open":""}><summary class="sghead"><img src="${BASE}m/${f.id}.webp" alt=""><div><b>${esc(f.n)}</b><span class="gcount" data-g="${f.id}"></span></div><i class="chev" aria-hidden="true"></i></summary>
+  ${rs.map(r=>`<div class="srow" data-id="${r.id}"><div class="sname"><b>${esc(sn(r))}</b><small>per ${esc(r.serve.u.replace(/ \(.*\)/,""))}</small></div>
+   <details class="one"><summary>What 1 ${esc(r.serve.u.replace(/ \(.*\)/,""))} uses</summary><ul>${perOne(r.id).split("|").map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
+   <div class="stepper"><button class="minus" aria-label="One less ${esc(sn(r))}">−</button><input type="number" inputmode="numeric" min="0" max="999" value="${SH[r.id]||0}" aria-label="How many ${esc(r.serve.us)} of ${esc(sn(r))}"><button class="plus" aria-label="One more ${esc(sn(r))}">+</button></div></div>`).join("")}<a class="howto" href="${BASE}${f.id}/index.html">How to make ${esc(f.n)} →</a></details>`}).join("");
  shopCalc();
 }
 function shopCalc(){
@@ -1111,16 +1118,21 @@ function shopCalc(){
   if(cat==="Oil and vinegar"&&fried&&!ks.includes("fryfill"))ks.push("fryfill");
   if(!ks.length)continue;
   html+=`<div class="bcat"><h4>${esc(cat)}</h4>${ks.map(k=>{rows++;
-   if(k==="fryfill")return `<div class="brow"><span class="bph"><img src="${pimg("oil")}" alt=""></span><div class="bn"><b>Oil to fill the fryer</b><small>One time, about 8 cm deep. Change it every 2–3 days.</small></div><div class="ba"><b>3 L</b><small>${esc(packHint("oil",3000,"ml"))}</small></div></div>`;
+   if(k==="fryfill")return `<button class="brow${BT[k]?" got":""}" data-k="${k}" aria-pressed="${!!BT[k]}"><span class="bph"><img src="${pimg("oil")}" alt=""></span><span class="bn"><b>Oil to fill the fryer</b><small>One time, about 8 cm deep. Change it every 2–3 days.</small><em>${esc(packHint("oil",3000,"ml"))}</em></span><span class="ba"><b>3 L</b></span><span class="tick" aria-hidden="true">✓</span></button>`;
    const pk=PACKS[k]&&!["lettuce","tomatof","cabbage","carrot","onionf","gchilli","coriander"].includes(k)?PACKS[k]:"";
    const ph=PACKS[k]||PIMG[k]?`<img src="${pimg(k)}" alt="">`:FRESHIMG[k]?`<img class="cover" src="${fimg(FRESHIMG[k])}" alt="">`:`<span class="sw" style="background:#e7b06a"></span>`;
-   return `<div class="brow"><span class="bph">${ph}</span><div class="bn"><b>${esc(ING[k]||k)}</b>${pk?`<small>${esc(pk)}</small>`:""}</div><div class="ba"><b>${esc(amtTxt(acc[k],unit[k]))}</b><small>${esc(packHint(k,acc[k],unit[k]))}</small></div></div>`}).join("")}</div>`;
+   const hint=packHint(k,acc[k],unit[k]);
+   return `<button class="brow${BT[k]?" got":""}" data-k="${k}" aria-pressed="${!!BT[k]}"><span class="bph">${ph}</span><span class="bn"><b>${esc(ING[k]||k)}</b>${pk?`<small>${esc(pk)}</small>`:""}${hint?`<em>${esc(hint)}</em>`:""}</span><span class="ba"><b>${esc(amtTxt(acc[k],unit[k]))}</b></span><span class="tick" aria-hidden="true">✓</span></button>`}).join("")}</div>`;
  }
  $("buy").innerHTML=items?html:`<div class="empty"><b>Nothing yet.</b> Press + next to what you want to make, and everything you need to buy shows up here.</div>`;
  const mk=Object.keys(made).filter(k=>made[k]>0.0001&&!/Fry$|^fry$/.test(k)||k==="fries");
  const MADEN={mayo:"Egg-free mayo",creamy:"Creamy sauce",fire:"Fire Sauce",firemayo:"Fire Mayo",flour:"Coating flour",dip:"Wet dip",brine:"Brine (for this much chicken)",pattyA:"Chicken patties",filletB:"Fillet squares",season:"Fries seasoning",fries:"Fries",wingsMar:"Marinated wing pieces",piecesBrine:"Brined chicken pieces",popcornPrep:"Popcorn chicken cubes",bitesMar:"Marinated bites",filletPrep:"Burger fillets",steakPrep:"Chicken steaks",stripsPrep:"Chicken strips",slaw:"Coleslaw",salsa:"Tomato salsa"};
  $("make").innerHTML=items&&mk.length?mk.filter(k=>MADEN[k]).map(k=>`<li><b>${esc(MADEN[k])}</b><span>${esc(unit[k]==="portion"?(Math.round(made[k]*10)/10)+" portion"+(made[k]>1?"s":""):amtTxt(made[k],unit[k]))}</span></li>`).join(""):`<li class="note">Shows up when you add something.</li>`;
  $("sumN").textContent=items;$("sumR").textContent=rows;
+ document.querySelectorAll(".gcount").forEach(g=>{const f=FOODS.find(x=>x.id===g.dataset.g);const n=f.recipes.reduce((a,id)=>a+(RID[id]&&RID[id].serve?(+SH[id]||0):0),0);g.textContent=n?n+" picked":"";});
+ const got=[...document.querySelectorAll(".brow.got")].length;
+ $("gotN").textContent=items&&rows?(got?`${got} of ${rows} bought · tap to tick`:"Tap a row to tick it off in the shop"):"";
+ $("gotClr").hidden=!got;
  $("mSum").innerHTML=items?`<b>${items}</b> item${items>1?"s":""} · <b>${rows}</b> things to buy`:"Add what you want to make";
  save();
 }
@@ -1138,12 +1150,12 @@ const PRESETS={test:{classic:4,fireS:4,cheese:4,firecheese:4,serveFries:4},day1:
 
 /* ---------- persistence ---------- */
 const KEY="ssc-kitchen-v3";
-function snapshot(){return {FULL,r:R.id,i:idx,phase,open:$("cook").classList.contains("open"),page:PAGE,scale,F,PROG,TICK,TAB,TT,SH,tabs:Object.assign(window.__tabs||{},{[PAGE]:TAB})}}
+function snapshot(){return {FULL,BT,r:R.id,i:idx,phase,open:$("cook").classList.contains("open"),page:PAGE,scale,F,PROG,TICK,TAB,TT,SH,tabs:Object.assign(window.__tabs||{},{[PAGE]:TAB})}}
 function save(){try{const old=JSON.parse(localStorage.getItem(KEY)||"{}");const s=snapshot();if(!s.open&&old.open&&old.page!==PAGE){s.open=true;s.r=old.r;s.i=old.i;s.phase=old.phase;s.page=old.page}localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
 function start(data){
  let s=data&&data.r?data:null;
  if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
- if(s){F=s.F||{};scale=s.scale||1;PROG=s.PROG||{};TICK=s.TICK||{};TT=s.TT||"classic";SH=s.SH||{};FULL=!!s.FULL;window.__tabs=s.tabs||{};TAB=(s.tabs&&s.tabs[PAGE])||"cook"}
+ if(s){F=s.F||{};scale=s.scale||1;PROG=s.PROG||{};TICK=s.TICK||{};TT=s.TT||"classic";SH=s.SH||{};FULL=!!s.FULL;BT=s.BT||{};window.__tabs=s.tabs||{};TAB=(s.tabs&&s.tabs[PAGE])||"cook"}
  document.querySelectorAll("#g-taste textarea").forEach(e=>{if(F[e.id]!=null)e.value=F[e.id]});paintTaste();setTab(TAB,true);
  document.querySelectorAll(".batch button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.s===scale)));
  if(PAGE==="shop"){
@@ -1197,6 +1209,8 @@ on("presets","click",e=>{const b=e.target.closest("[data-p]");if(!b)return;SH=b.
 on("shopCopy","click",async()=>{try{await navigator.clipboard.writeText(shopText());$("shopMsg").textContent="Copied."}catch(e){$("shopMsg").textContent="Copy was blocked here."}});
 on("shopWa","click",()=>{open("https://wa.me/?text="+encodeURIComponent(shopText()),"_blank","noopener")});
 on("shopPrint","click",()=>print());
+on("buy","click",e=>{const r=e.target.closest(".brow");if(!r)return;const k=r.dataset.k;BT[k]=!BT[k];if(!BT[k])delete BT[k];r.classList.toggle("got",!!BT[k]);r.setAttribute("aria-pressed",String(!!BT[k]));try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}shopCalc()});
+on("gotClr","click",()=>{BT={};shopCalc()});
 on("fullB","change",e=>{FULL=e.target.checked;shopCalc()});
 on("mSumGo","click",()=>{$("results").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})});
 addEventListener("claude:export",e=>{const rows=[];for(const r of LIST)for(const p of r.steps){const pk=packOf(p);rows.push({Recipe:r.n,Step:p.n,Product:pk?PACKS[pk]:"",Amount:qtxt(p),Instruction:p.txt})}e.detail?.setRows?.("#groups",rows)});
