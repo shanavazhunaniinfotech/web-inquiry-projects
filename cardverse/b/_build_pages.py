@@ -65,7 +65,7 @@ def header(b, active):
     {nav}
   </div></nav>
   <div class="b-mobile" id="mobile-menu" hidden>
-    {mob}
+    {mob}<button type="button" class="b-mchat" data-chat>{ic("chat")}Chat with us</button>
     <div class="b-mrow out-only"><a class="cv-btn ghost" href="{b}login/">Log in</a><a class="cv-btn" href="{b}signup/">Sign up free</a></div>
     <div class="b-mrow in-only"><button type="button" class="cv-btn ghost" data-go="account">Your account</button><button type="button" class="cv-btn ghost" data-signout>Sign out</button></div>
   </div>
@@ -73,7 +73,7 @@ def header(b, active):
 
 
 def footer(b):
-    cols = ''.join(f'<nav aria-label="{t}"><h3>{t}</h3>' + ''.join(f'<a href="{b}{s}/">{n}</a>' for s, n in ls) + '</nav>\n      ' for t, ls in FOOT)
+    cols = ''.join(f'<nav aria-label="{t}"><h3>{t}</h3>' + ''.join(f'<a href="{b}{s}/">{n}</a>' for s, n in ls) + ('<button type="button" data-chat>Chat with us</button>' if t == 'CardVerse' else '') + '</nav>\n      ' for t, ls in FOOT)
     return f'''<footer class="b-foot">
   <div class="b-wrap">
     <p class="b-mega" aria-hidden="true">CardVerse</p>

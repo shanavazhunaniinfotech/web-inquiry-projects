@@ -279,22 +279,29 @@
     try { var f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: 'numeric', hour12: false }).formatToParts(new Date()), o = {}; f.forEach(function (p) { o[p.type] = p.value; });
       var h = parseInt(o.hour, 10) % 24; return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].indexOf(o.weekday) > -1 && h >= 9 && h < 17; } catch (e) { return true; }
   }
+  var HOURS = 'Monday to Friday, 9am to 5pm (UK time)', HELLO = 'Hi! I\'m the CardVerse assistant. How can I help?';
+  var URGENT = /urgent|emergency|asap|right now|immediately|hack|scam|fraud|stolen|charged twice|double charged|paid twice|(can.?t|cannot) (log|sign) ?in|locked out|(site|website|payment|checkout|app)s?\s*(is |are )?(down|not working|broken)/i;
+  var HARM = /gambl|addict|can.?t stop (spending|playing)|self.?harm|suicid/i;
+  function chatStatus() { var o = ukOpen(); $('.cv-chat-st', chat.el).innerHTML = '<i class="' + (o ? 'on' : '') + '"></i>' + (o ? 'Team online now' : 'Team offline. We reply next working day'); }
+  function chatStart() { return [{ f: 'bot', t: HELLO }, { f: 'bot', t: 'Team hours: ' + HOURS + '.' }]; }
+  function chatReset() { chat.st = { msgs: chatStart(), step: 'chat', visitor: {}, open: true }; chatSave(); chatPaint(); }
   function chatSave() { store.set('cv_chat', chat.st); }
   function chatPaint() {
-    var box = $('.cv-msgs', chat.el); box.innerHTML = chat.st.msgs.map(function (m) { return '<div class="cv-m ' + m.f + '">' + esc(m.t) + '</div>'; }).join('') + (chat.typing ? '<div class="cv-m bot typing" aria-label="Assistant is typing"><i></i><i></i><i></i></div>' : '');
-    var chips = $('.cv-qchips', chat.el); chips.innerHTML = (chat.st.step === 'chat' && !chat.st.msgs.some(function (m) { return m.f === 'me'; })) ? CHIPS.concat(['Talk to a person']).map(function (c) { return '<button type="button" class="cv-qc" data-q="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : '';
+    var box = $('.cv-msgs', chat.el); box.innerHTML = chat.st.msgs.map(function (m) { return '<div class="cv-m ' + m.f + '">' + (m.p ? '<b class="cv-pri">Priority</b>' : '') + esc(m.t) + '</div>'; }).join('') + (chat.typing ? '<div class="cv-m bot typing" aria-label="Assistant is typing"><i></i><i></i><i></i></div>' : '');
+    var chips = $('.cv-qchips', chat.el); chips.innerHTML = (chat.st.step === 'chat' && !chat.st.msgs.some(function (m) { return m.f === 'me'; })) ? CHIPS.concat(['Talk to a person']).map(function (c) { return '<button type="button" class="cv-qc" data-q="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : chat.st.step === 'phone' ? '<button type="button" class="cv-qc" data-q="Skip">Skip</button>' : chat.st.step === 'done' && !chat.typing ? '<button type="button" class="cv-qc" data-creset>Start again</button>' : '';
     var ta = $('textarea', chat.el); ta.setAttribute('inputmode', chat.st.step === 'phone' ? 'tel' : chat.st.step === 'email' ? 'email' : 'text');
     ta.placeholder = { name: 'Your name', email: 'Your email address', phone: 'Your phone number' }[chat.st.step] || 'Type your message…';
     box.scrollTop = box.scrollHeight;
   }
-  function say(t, f, delay) {
-    return new Promise(function (res) { chat.typing = f !== 'me'; chatPaint(); setTimeout(function () { chat.typing = false; chat.st.msgs.push({ f: f || 'bot', t: t }); chatSave(); chatPaint(); res(); }, f === 'me' ? 0 : (delay || 800)); });
+  function say(t, f, delay, pri) {
+    return new Promise(function (res) { chat.typing = f !== 'me'; chatPaint(); setTimeout(function () { chat.typing = false; chat.st.msgs.push({ f: f || 'bot', t: t, p: pri ? 1 : 0 }); chatSave(); chatPaint(); res(); }, f === 'me' ? 0 : (delay || 800)); });
   }
   function firstName(n) { return String(n).trim().split(/\s+/)[0]; }
   function finishHandover() {
     var nm = firstName(chat.st.visitor.name || (user() && user().name) || 'there');
     chat.st.step = 'done'; chatSave();
-    return say(ukOpen() ? 'Thanks, ' + nm + '. A member of the team will reply here.' : 'Thanks, ' + nm + '. We\'re offline now; we\'ll reply by email and here.');
+    var pr = chat.st.urgent ? ' Your message is marked as priority.' : '';
+    return say(ukOpen() ? 'Thanks, ' + nm + '.' + pr + ' A member of the team will reply here.' : 'Thanks, ' + nm + '.' + pr + ' We\'re offline now. We\'ll reply by email and here. Team hours: ' + HOURS + '.');
   }
   function handover() {
     var u = user(); chat.st.visitor = chat.st.visitor || {};
@@ -305,8 +312,10 @@
     text = text.trim(); if (!text) return; var st = chat.st.step;
     say(text, 'me').then(function () {
       if (st === 'name') { if (!/^[A-Za-z][A-Za-z' .-]*[A-Za-z.]$/.test(text) || /\d/.test(text) || text.replace(/[^A-Za-z]/g, '').length < 2) return say('Please enter your name (at least 2 letters, no numbers).'); chat.st.visitor.name = text; chat.st.step = 'email'; chatSave(); return say('Thanks, ' + firstName(text) + '. What\'s your email address?'); }
-      if (st === 'email') { if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text)) return say('That email doesn\'t look right. Please check it and try again.'); chat.st.visitor.email = text; chat.st.step = 'phone'; chatSave(); return say('And your phone number?'); }
-      if (st === 'phone') { var d = text.replace(/\D/g, ''); if (!/^\+?[\d\s()-]+$/.test(text) || d.length < 10 || d.length > 13) return say('Please enter a phone number with 10 to 13 digits.'); chat.st.visitor.phone = text; return finishHandover(); }
+      if (st === 'email') { if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text)) return say('That email doesn\'t look right. Please check it and try again.'); chat.st.visitor.email = text; chat.st.step = 'phone'; chatSave(); return say('Would you like a call back? Type your phone number, or skip this.'); }
+      if (st === 'phone') { if (/^(skip|no|no thanks)$/i.test(text)) return finishHandover(); var d = text.replace(/\D/g, ''); if (!/^\+?[\d\s()-]+$/.test(text) || d.length < 10 || d.length > 13) return say('Please enter a phone number with 10 to 13 digits.'); chat.st.visitor.phone = text; return finishHandover(); }
+      if (HARM.test(text)) return say('Thank you for telling us. You can talk to someone free, day or night, at the National Gambling Helpline on 0808 8020 133. If you are in danger, call 999.', 'bot', 800, true).then(function () { if (st !== 'done') return handover(); });
+      if (URGENT.test(text) && !chat.st.urgent) { chat.st.urgent = true; return say('This sounds urgent, so I\'ve marked it for the team to see first.', 'bot', 800, true).then(function () { if (st !== 'done') return handover(); }); }
       if (st === 'done') return say('A member of the team will reply here.');
       if (/person|human|agent|someone|talk to/i.test(text)) return handover();
       for (var i = 0; i < ANS.length; i++) if (ANS[i][0].test(text.toLowerCase())) return say(ANS[i][1]);
@@ -315,22 +324,45 @@
   }
   function chatOpen() {
     closeAll(); if (document.body.classList.contains('menu-open')) menuToggle(false);
-    chat.el.classList.add('open'); chat.st.open = true; chatSave(); chatPaint(); document.body.classList.toggle('cv-chat-lock', window.innerWidth < 600);
+    chat.el.classList.add('open'); chat.st.open = true; chatStatus(); chatSave(); chatPaint(); document.body.classList.toggle('cv-chat-lock', window.innerWidth < 600);
     $('.cv-chat-launch', chat.el.parentNode).setAttribute('aria-expanded', 'true'); setTimeout(function () { $('textarea', chat.el).focus(); }, 50);
   }
   function chatClose(ret) {
     chat.el.classList.remove('open'); chat.st.open = false; chatSave(); document.body.classList.remove('cv-chat-lock');
     var l = $('.cv-chat-launch'); l.setAttribute('aria-expanded', 'false'); if (ret !== false) l.focus();
   }
+  /* the chat button steps back whenever it would sit on text, a link, a button or a field */
+  function chatGuard(l) {
+    var tick = 0, PAD = 6;
+    function near(q, r) { return q.width > 1 && q.right > r.left - PAD && q.left < r.right + PAD && q.bottom > r.top - PAD && q.top < r.bottom + PAD; }
+    function hits(r) {
+      if ($$('main a,main button,main input,main select,main textarea,main summary,footer a,footer button').some(function (e) { return near(e.getBoundingClientRect(), r) && getComputedStyle(e).visibility !== 'hidden'; })) return true;
+      var seen = [], at = [0, .14, .28, .42, .56, .7, .85, 1];
+      l.style.visibility = 'hidden';
+      at.forEach(function (x) { at.forEach(function (y) { document.elementsFromPoint(r.left - PAD + (r.width + 2 * PAD) * x, r.top - PAD + (r.height + 2 * PAD) * y).forEach(function (e) { if (seen.indexOf(e) < 0) seen.push(e); }); }); });
+      l.style.visibility = '';
+      return seen.some(function (e) {
+        if (e === document.body || e === document.documentElement || e.closest('.cv-chat,.cv-sticky,[aria-hidden="true"]')) return false;
+        return [].some.call(e.childNodes, function (n) { if (n.nodeType !== 3 || !n.nodeValue.trim()) return false; var g = document.createRange(); g.selectNodeContents(n); return [].some.call(g.getClientRects(), function (q) { return near(q, r); }); });
+      });
+    }
+    function run() { tick = 0; var r = l.getBoundingClientRect(); if (r.width) l.classList.toggle('dim', !chat.st.open && !document.body.classList.contains('cv-stick') && hits(r)); }
+    function askRun() { if (!tick) tick = requestAnimationFrame(run); }
+    ['scroll', 'resize'].forEach(function (v) { window.addEventListener(v, askRun, { passive: true }); });
+    document.addEventListener('click', function () { setTimeout(askRun, 80); }); window.addEventListener('load', askRun);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(askRun);
+    if ('ResizeObserver' in window) new ResizeObserver(askRun).observe(document.body);
+    new MutationObserver(askRun).observe(document.body, { attributes: true, attributeFilter: ['class'] }); askRun();
+  }
   CV.chat = { open: function () { chatOpen(); }, close: chatClose };
   function chatInit() {
     var saved = store.get('cv_chat');
     chat.st = saved && saved.msgs ? saved : { msgs: [], step: 'chat', visitor: {}, open: false };
-    if (!chat.st.msgs.length) chat.st.msgs.push({ f: 'bot', t: 'Hi! I\'m the CardVerse assistant. How can I help?' });
+    if (!chat.st.msgs.length) chat.st.msgs = chatStart();
     var w = document.createElement('div'); w.className = 'cv-chat';
     w.innerHTML = '<button type="button" class="cv-chat-launch" aria-label="Open chat" aria-expanded="false">' + ic('chat') + '<i class="cv-dot" aria-hidden="true"></i></button>' +
-      '<section class="cv-chat-panel" role="dialog" aria-label="CardVerse Assistant chat" tabindex="-1"><header><div><strong>CardVerse Assistant</strong><span>AI assistant · a person can join</span></div><button type="button" data-cmin aria-label="Minimise chat">' + ic('min') + '</button><button type="button" data-cx aria-label="Close chat">' + ic('x') + '</button></header>' +
-      '<div class="cv-msgs" aria-live="polite"></div><div class="cv-qchips"></div><form class="cv-comp"><label class="cv-sr-only" for="cvmsg">Message</label><textarea id="cvmsg" rows="1" placeholder="Type your message…"></textarea><button type="submit" aria-label="Send message">' + ic('send') + '</button></form></section>';
+      '<section class="cv-chat-panel" role="dialog" aria-label="CardVerse Assistant chat" tabindex="-1"><header><div><strong>CardVerse Assistant</strong><span class="cv-chat-st"></span></div><button type="button" data-cmin aria-label="Minimise chat">' + ic('min') + '</button><button type="button" data-cx aria-label="Close chat">' + ic('x') + '</button></header>' +
+      '<div class="cv-msgs" aria-live="polite"></div><div class="cv-qchips"></div><form class="cv-comp"><label class="cv-sr-only" for="cvmsg">Message</label><textarea id="cvmsg" rows="1" placeholder="Type your message…"></textarea><button type="submit" aria-label="Send message">' + ic('send') + '</button></form><p class="cv-chat-note">Prototype chat. Messages are not sent.</p></section>';
     document.body.appendChild(w); chat.el = $('.cv-chat-panel', w);
     $('.cv-chat-launch', w).addEventListener('click', function () { chat.el.classList.contains('open') ? chatClose() : chatOpen(); });
     $('[data-cx]', w).addEventListener('click', function () { chatClose(); }); $('[data-cmin]', w).addEventListener('click', function () { chatClose(); });
@@ -338,9 +370,9 @@
     $('form', w).addEventListener('submit', function (e) { e.preventDefault(); var v = ta.value; ta.value = ''; ta.style.height = ''; chatInput(v); });
     ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('form', w).requestSubmit(); } });
     ta.addEventListener('input', function () { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 96) + 'px'; });
-    w.addEventListener('click', function (e) { var q = e.target.closest('[data-q]'); if (q) { chatInput(q.getAttribute('data-q')); } });
+    w.addEventListener('click', function (e) { var q = e.target.closest('[data-q]'); if (q) chatInput(q.getAttribute('data-q')); if (e.target.closest('[data-creset]')) chatReset(); });
     chat.el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); chatClose(); } });
-    chatPaint(); if (chat.st.open) { chat.el.classList.add('open'); document.body.classList.toggle('cv-chat-lock', window.innerWidth < 600); }
+    chatStatus(); chatGuard($('.cv-chat-launch', w)); chatPaint(); if (chat.st.open) { chat.el.classList.add('open'); document.body.classList.toggle('cv-chat-lock', window.innerWidth < 600); }
   }
 
   /* ---------- menus ---------- */
