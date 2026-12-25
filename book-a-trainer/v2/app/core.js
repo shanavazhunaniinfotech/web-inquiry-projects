@@ -161,7 +161,13 @@ A.copy = (t, msg) => { try { navigator.clipboard.writeText(t).catch(() => { }); 
 A.page = (roles, slug, title, f, o = {}) => [].concat(roles).forEach(r => { A.pages[r + '/' + slug] = { title, f, ...o }; });
 A.to = (slug = 'dashboard', role) => `#/${role || A.role}/${slug}`;
 A.go = h => { A.closeAll(); if (location.hash === h) A.draw(); else location.hash = h; };
-A.save = () => { try { sessionStorage.setItem(A.KEY, JSON.stringify(A.db)); } catch (e) { } };
+/* Example data lives in this browser. Tabs share it, so a message sent as one role in one tab shows in the tab open as another. */
+const line = window.BroadcastChannel ? new BroadcastChannel('bat_app') : null, tabId = Math.random().toString(36).slice(2); let last = null, held = null, ask = false, quiet = false;
+const store = j => { last = j; try { sessionStorage.setItem(A.KEY, j); } catch (e) { } };
+A.save = () => { const j = JSON.stringify(A.db); if (last === null) { let had; try { had = sessionStorage.getItem(A.KEY); } catch (e) { } store(j); if (!had && line) { ask = true; line.postMessage({ hi: tabId }); setTimeout(() => { ask = false; }, 1200); } return; }
+  if (j !== last) { store(j); if (!quiet) { held = null; if (line && !ask) line.postMessage({ j }); } } if (held && !stack.length) { const h = held; held = null; setTimeout(() => take(h), 0); } };
+const take = j => { let d; try { d = JSON.parse(j); } catch (e) { return; } if (d.v !== A.KEY || d.day !== A.today || j === last) return; if (stack.length) { held = j; return; } store(j); A.db = d; quiet = true; try { A.draw(); } finally { quiet = false; } };
+if (line) line.onmessage = e => { const m = e.data || {}; if (m.hi) { if (last && !ask) line.postMessage({ to: m.hi, j: last }); } else if (m.to) { if (m.to === tabId && ask) { ask = false; take(m.j); } } else if (m.j) take(m.j); };
 let busy = false, later = false;
 const mark = r => { const e = document.activeElement; if (!e || !r.contains(e)) return null; const c = e.dataset; let sel = null; try { sel = e.selectionStart; } catch (x) { } if (c.b) return { q: `[data-b="${CSS.escape(c.b)}"]`, sel }; const all = $$('button,a[href],input,select,textarea,summary', r); return { i: all.indexOf(e), txt: e.textContent, al: e.getAttribute('aria-label'), n: all.length }; };
 const back = (r, m) => { if (!m) return; let e; if (m.q) e = $(m.q, r); else { const all = $$('button,a[href],input,select,textarea,summary', r); e = all[m.i]; if (!e || (e.textContent !== m.txt && e.getAttribute('aria-label') !== m.al)) e = all.find(x => m.txt && x.textContent === m.txt) || (m.al && all.find(x => x.getAttribute('aria-label') === m.al)) || e; } if (e) { e.focus({ preventScroll: true }); if (m.sel != null) try { e.setSelectionRange(m.sel, m.sel); } catch (x) { } } };
