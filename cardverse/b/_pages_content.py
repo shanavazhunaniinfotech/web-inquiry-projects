@@ -325,3 +325,54 @@ legal('accessibility', 'Accessibility', ['Made for', 'g:everyone'], 'How CardVer
     ('What still needs work', P('This is a prototype. It has not had a full accessibility audit yet, and live video will need captions. We will list known problems here.')),
     ('Tell us', P('If something is hard to use, <a href="../contact/">tell us</a>. Say which page it was and what you use to browse, and we will try to fix it.'))], False)
 page('photo-credits', 'Photo credits', 'Thank you to the photographers.', f'<section class="x-hero tight lg-h"><div class="b-wrap">{h1("Photo", "g:credits")}<p class="b-lead">Photos from Pexels, used under the Pexels licence. Thank you to the photographers.</p></div></section>' + sec('<ul class="cr" id="creditList"></ul><p class="x-p">The CardVerse character and logo are from the CardVerse concept design. The card, box and slab artwork was drawn for this website, and all the card names are made up.</p>', True, '', 'x-top'))
+
+
+# ------------------------------------------------------------------ list of every page, for review
+LIST = [
+    ('Start', [('', 'Home', 'The design you chose')]),
+    ('Buy and sell', [
+        ('marketplace/', 'Marketplace', 'Every card and sealed box for sale'), ('auctions/', 'Auctions', 'Timed lots, ending soonest first'),
+        ('card/?id=L1', 'Card details', 'A card you can buy now'), ('card/?id=A1', 'Auction lot', 'Place a bid and see the price history'),
+        ('search/?q=drake', 'Search results', 'Example search for “drake”'), ('seller/?s=SlabCollector', 'Seller profile', 'Cards, shows and reviews for one seller'),
+        ('sell/', 'Sell your cards', 'Check a price and see how listing works'), ('super-offers/', 'Super Offers', 'Combine cards into one bigger listing'),
+        ('checkout/?demo=1', 'Checkout', 'Shown with a sample card in the basket')]),
+    ('Live', [
+        ('live-shows/', 'Live Shows', 'What is on now and coming up'), ('show/?id=1', 'Watch a show', 'Live video, chat and buying'),
+        ('host/', 'Become a host', 'Apply to run your own show'), ('rip-and-ship/', 'Rip &amp; Ship', 'Choose a pack, or rip a demo one'),
+        ('rip/?id=R1', 'Pack details', 'One pack and its show time'), ('breaks/', 'Breaks', 'Boxes shared between collectors'),
+        ('break/?id=B1', 'Break details', 'Pick your spots on the board')]),
+    ('Win and share', [
+        ('competitions/', 'Competitions', 'All prize draws and competitions'), ('competition/?id=C1', 'Competition details', 'Enter online or free by post'),
+        ('create-raffle/', 'Create a Raffle', 'Build a draw step by step'), ('shared-ownership/', 'Shared Ownership', 'A concept, shown as an idea for now')]),
+    ('Prices and community', [
+        ('comps/', 'Comps', 'What cards really sell for'), ('comp/?id=K1', 'Price history', 'Chart and recent sales for one card'),
+        ('grading-guide/', 'Grading guide', 'Move the slider to see each grade'), ('community/', 'Community', 'Topics and collectors to follow'),
+        ('thread/?id=0', 'Community topic', 'Read and reply to one topic')]),
+    ('Help and company', [
+        ('how-it-works/', 'How it works', 'Buy, sell, watch and win'), ('fees/', 'Fees', 'What is free and what is not'),
+        ('buyer-protection/', 'Buyer protection', 'How every order is kept safe'), ('help/', 'Help and support', 'Answers to common questions'),
+        ('about/', 'About', 'What CardVerse is for'), ('contact/', 'Contact', 'Chat or send a message')]),
+    ('Account', [
+        ('signup/', 'Sign up', 'Create a free account'), ('login/', 'Log in', 'For returning members'), ('forgot-password/', 'Reset password', 'Get a reset link by email')]),
+    ('Legal', [
+        ('terms/', 'Terms', 'Rules for using CardVerse'), ('privacy/', 'Privacy', 'How personal data is used'), ('cookies/', 'Cookies', 'What is saved on your device'),
+        ('competition-rules/', 'Competition rules', 'Free entry, draws and winners'), ('accessibility/', 'Accessibility', 'Making the site work for everyone'),
+        ('photo-credits/', 'Photo credits', 'Thanks to the photographers')]),
+]
+
+
+def all_pages():
+    n, out = 0, ''
+    for t, items in LIST:
+        rows = ''
+        for u, name, d in items:
+            n += 1
+            rows += f'<li><a href="../{u}"><i>{n:02d}</i><span><b>{name}</b><small>{d}</small></span>{ic("arrow")}</a></li>'
+        out += f'<div class="ap-g"><h2 class="x-h3">{t}</h2><ul>{rows}</ul></div>'
+    missing = set(PAGES) - {u.split('/')[0] for _, i in LIST for u, *_ in i}
+    assert not missing, f'not on the all-pages list: {missing}'
+    page('all-pages', 'All pages', 'Every page of the CardVerse website in one list.',
+         f'<section class="x-hero tight lg-h"><div class="b-wrap">{h1("Every page", "g:in one place")}<p class="b-lead">{n} pages to look through. Choose any one to open it.</p></div></section>' + sec(out, True, '', 'x-top'))
+
+
+all_pages()

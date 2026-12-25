@@ -209,6 +209,7 @@
 
   /* ---------- checkout ---------- */
   on('checkoutPage', function (el) {
+    if (/[?&]demo=1/.test(location.search) && !CV.cart.count()) CV.cart.add('L1', 1); // opened from the all-pages list
     var POST = [['Tracked 48', 3.5, '2 to 3 working days'], ['Tracked 24', 4.95, 'Next working day'], ['Special delivery', 8.5, 'Next day before 1pm, signed for']], ship = 0;
     function sum() {
       var rows = CV.cart.list(), t = CV.cart.total();
