@@ -10,7 +10,7 @@
       if (!e.isIntersecting) return;
       e.target.classList.replace("is-wait", "is-in"); seen.unobserve(e.target);
     }), { rootMargin: "0px 0px -10% 0px" });
-    $$(".abstory__pics img, .abn, .abw__grid > div, .abend__grid > div").forEach((el) => {
+    $$(".abstory__pics img, .abn, .abend__grid > div").forEach((el) => {
       if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("is-wait"); seen.observe(el); }
     });
   }
@@ -22,6 +22,21 @@
     $("button", li).addEventListener("click", () => show(li));
     $(".abp__txt", li).addEventListener("pointermove", (e) => e.pointerType === "mouse" && show(li));
     $(".abp__txt", li).addEventListener("focusin", () => show(li));
+  });
+
+  // One gift, its full story: choose a gift with a tap or the arrow keys
+  const tabs = $$(".abg__tabs button");
+  const pick = (tab) => tabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute("aria-controls")).classList.toggle("is-on", on);
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => pick(t));
+    t.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (step) { const next = tabs[(i + step + tabs.length) % tabs.length]; pick(next); next.focus(); }
+    });
   });
 
   /* =================== SEO (built from what is on the page, so it always matches) =================== */
@@ -38,7 +53,7 @@
     ["Our story", "People trust a site more when they know why it was started.", ["This is sample text. The client’s own story will be even stronger here."]],
     ["Three promises", "The main worries are paid places, extra cost and fake “British” products. Each promise has a photo and a small card with real proof, such as the price with £0 added."],
     ["Four nations", "Shows that the site covers the whole UK, and links to every brand page. Good for people and for Google."],
-    ["What is different", "Photos do the work here. The heading sits in a large photo, and three real makers are one tap away, so people see the difference and do not only read about it."],
+    ["What is different", "This shows the difference with a real gift, and does not only talk about it. People see who made it, where, how and the price, then they can open the gift."],
     ["Next step", "Two clear choices: one for people who need a gift, and one for brands who want to join."]
   ]);
 })();
