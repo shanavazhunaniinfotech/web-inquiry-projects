@@ -2,7 +2,7 @@
    Preview only: the forms check the answers and show a thank you, but nothing is sent yet */
 (() => {
   "use strict";
-  const { $, $$, ROOT, syncHearts, runNotes } = window.BA;
+  const { $, $$, U, MAKERS, ROOT, brandUrl, syncHearts, runNotes } = window.BA;
   syncHearts();
 
   /* =================== FORMS =================== */
@@ -23,21 +23,30 @@
       done(form.elements[nameField].value.trim().split(/\s+/)[0]);
     });
   };
-  const thank = (box, name) => { $(".who", box).textContent = `${name}.`; box.hidden = false; box.focus({ preventScroll: true }); };
+  // Swap a form for its thank you message
+  const thank = (form) => (name) => {
+    const box = form.nextElementSibling;
+    $(".who", box).textContent = `${name}.`; box.style.minHeight = `${Math.min(form.offsetHeight, 620)}px`;
+    form.hidden = true; box.hidden = false; box.focus({ preventScroll: true }); box.scrollIntoView({ block: "center" });
+  };
+  const message = $("#message"), feature = $("#feature");
+  setup(message, "name", thank(message)); setup(feature, "person", thank(feature));
+  $("[data-again]").addEventListener("click", () => { message.reset(); message.hidden = false; message.nextElementSibling.hidden = true; message.elements.name.focus(); });
 
-  // The postcard gets a postmark, then says thank you
-  const card = $("#postcard"), sent = $(".pcard__done", card);
-  setup(card, "name", (name) => {
-    card.classList.add("is-posted");
-    setTimeout(() => { card.classList.add("is-sent"); thank(sent, name); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100);
-  });
-  $("[data-again]").addEventListener("click", () => { card.reset(); sent.hidden = true; card.classList.remove("is-posted", "is-sent"); card.elements.msg.focus(); });
-
-  const feature = $("#feature"), thanks = $(".cform__done");
-  setup(feature, "person", (name) => { feature.hidden = true; thank(thanks, name); thanks.scrollIntoView({ block: "center" }); });
+  // Live preview of the brand card while people type
+  const PIC = { "Home and interiors": "1610701596061-2ecf227e85b2", "Food and drink": "1473973266408-ed4e27abdd47", "Style and accessories": "1617038220319-276d3cfab638", "Wellbeing and grooming": "1608571423902-eed4a5ad8108" };
+  const f = feature.elements;
+  f.brand.addEventListener("input", () => ($("#pvName").textContent = f.brand.value.trim() || "Your brand"));
+  f.town.addEventListener("input", () => ($("#pvTown").textContent = f.town.value.trim() || "your town"));
+  f.make.addEventListener("change", () => ($("#pvImg").src = U(PIC[f.make.value] || "1611021061285-16c871740efa", 900)));
 
   /* =================== ORDERS: go to the right maker =================== */
-  const maker = $("#cMaker"), sync = () => ($("#cGo").href = maker.value);
+  const maker = $("#cMaker");
+  const sync = () => {
+    const m = MAKERS[maker.value];
+    $("#cGo").href = brandUrl(maker.value); $("#cGo").textContent = `Go to ${m.name}`;
+    $("#cPic").src = U(m.img, 800); $("#cLogo b").textContent = m.name; $("#cLogo small").textContent = `Est. ${m.est}`;
+  };
   maker.addEventListener("change", sync); sync();
 
   /* =================== SEO =================== */
@@ -50,9 +59,9 @@
   ] });
 
   runNotes([
-    ["Heading", "Clear words that people search for, and an honest promise: we read every message."],
-    ["Postcard form", "Only four things to fill in, so more people finish it. The postcard look fits a gift site and is easy to remember."],
-    ["Orders", "People may ask about orders here, but the makers handle them. This sends people to the right maker and saves the client a lot of emails."],
-    ["Get featured", "The form from the brief for British brands. It shows what the site looks for first, so the client gets better requests.", ["The form asks for the brand, website, product type and town, so the client can check it quickly."]]
+    ["Heading", "Clear words that people search for. Two links send people with an order or a brand to the right place."],
+    ["Message form", "The form is right at the top, with only three things to fill in. The topic buttons help the client sort the messages."],
+    ["Get help faster", "Makers handle the orders, so this sends people to the right one and saves the client a lot of emails."],
+    ["Get featured", "The form from the brief for British brands. People see their own brand card while they type, which makes them want to finish.", ["The form asks for the brand, website, product type and town, so the client can check it quickly."]]
   ]);
 })();
