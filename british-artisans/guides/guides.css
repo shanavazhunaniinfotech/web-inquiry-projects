@@ -67,27 +67,36 @@
 
 /* ---------- all guides page ---------- */
 .ghub{padding:18px 0 34px}
-.ghub__head{display:grid;justify-items:center;gap:20px;margin-top:26px;text-align:center}
-.ghub h1{font-size:clamp(54px,8.6vw,132px)}
-.ghub h1 em{color:var(--moss)}
-.ghub__head p{max-width:640px;font-size:17.5px;color:var(--ink2);text-wrap:balance}
+.ghub{padding-bottom:0}
+.ghero{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);height:600px;margin-top:16px;border-radius:40px;overflow:hidden;background:var(--forest);color:var(--cream)}
+.ghero__copy{display:grid;align-content:center;justify-items:start;padding:0 20px 0 64px}
+.ghub h1{font-size:clamp(64px,8.2vw,122px);line-height:.88}
+.ghub h1 em{display:block;color:#f0d49a}
+.ghero__copy p{margin:28px 0 32px;max-width:480px;font-size:17.5px;color:rgba(247,241,227,.86)}
+.ghero__btns{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px}
+.ghero__pics{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 40px 0 36px}
+.ghero__pics div{display:grid;gap:16px;align-content:start;animation:gdrift 16s ease-in-out infinite alternate}
+.ghero__pics div:first-child{margin-top:-96px}
+.ghero__pics div:last-child{margin-top:-34px;animation-direction:alternate-reverse}
+.ghero__pics img{width:100%;height:340px;border-radius:28px;object-fit:cover}
+.ghero__pics div:first-child img:first-child,.ghero__pics div:last-child img:last-child{height:300px}
+.ghero__pics div:first-child img:last-child,.ghero__pics div:last-child img:first-child{height:420px}
+@keyframes gdrift{from{transform:translateY(-12px)}to{transform:translateY(14px)}}
 
-/* six photos side by side: the one you point at opens up */
-.gx{display:flex;gap:10px;height:580px}
-.gx__a{position:relative;flex:1 1 0;min-width:0;border-radius:32px;overflow:hidden;background:var(--forest);color:#fff;isolation:isolate;transition:flex-grow .9s var(--ease)}
-.gx__a.is-on{flex-grow:5.2}
-.gx__a img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
-.gx__a[href*=christmas] img{object-position:72% 50%}
-.gx__a::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,20,15,.12) 25%,rgba(10,20,15,.82));transition:background-color .5s}
-.gx__a:not(.is-on)::after{background-color:rgba(10,30,20,.28)}
-.gx__side{position:absolute;left:50%;bottom:30px;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-family:var(--serif);font-size:32px;line-height:1;white-space:nowrap;transition:opacity .4s .3s}
-.is-on .gx__side{opacity:0;transition-delay:0s}
-.gx__txt{position:absolute;left:36px;bottom:34px;width:460px;display:grid;justify-items:start;gap:14px;font-size:17px;opacity:0;transform:translateY(14px);transition:opacity .25s,transform .25s}
-.is-on .gx__txt{opacity:1;transform:none;transition:opacity .5s .35s,transform .7s .35s var(--ease)}
-.gx__txt h2{font-family:var(--serif);font-weight:400;font-size:clamp(48px,5vw,74px);line-height:.95;letter-spacing:-.02em}
-.gx__txt>span{max-width:400px}
-.gx__txt i{margin-top:6px;padding:14px 24px;border-radius:999px;background:var(--cream);color:var(--forest);font-style:normal;font-size:15px;font-weight:600;transition:background .3s}
-.gx__a:hover i{background:#f0d49a}
+/* the six guides */
+.gall{padding-top:60px}
+.ghcs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.ghc{position:relative;display:flex;flex-direction:column;padding:10px;border-radius:34px;background:var(--card);border:1px solid var(--line);transition:transform .6s var(--ease),box-shadow .4s}
+.ghc:hover{transform:translateY(-6px);box-shadow:var(--shadow2)}
+.ghc__img{position:relative;aspect-ratio:4/3;border-radius:25px;overflow:hidden}
+.ghc__img img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
+.ghc:hover img{transform:scale(1.05)}
+.ghc[href*=christmas] img{object-position:72% 50%}
+.ghc__img small{position:absolute;left:12px;top:12px;padding:8px 14px;border-radius:999px;background:var(--cream);color:var(--forest);font-size:14px;font-weight:600}
+.ghc__txt{display:grid;align-content:start;flex:1;gap:10px;padding:22px 84px 18px 14px;color:var(--ink2)}
+.ghc h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,2.9vw,42px);line-height:1;letter-spacing:-.01em;color:var(--ink)}
+.ghc__go{position:absolute;right:20px;bottom:22px;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--sage);color:var(--forest);font-style:normal;font-size:20px;transition:background .35s,color .35s}
+.ghc:hover .ghc__go{background:var(--forest);color:var(--cream)}
 
 /* which guide: finish the sentence */
 .gwhich{display:grid;grid-template-columns:1fr 1.75fr;gap:56px;padding:56px;border-radius:40px;background:var(--sage)}
@@ -162,12 +171,11 @@
   .gch__head{gap:14px}
   .gcomp{gap:28px}
   .gcomp>div:first-child{position:static}
-  .gx{height:520px;gap:8px}
-  .gx__a{border-radius:24px}
-  .gx__a.is-on{flex-grow:4.4}
-  .gx__side{font-size:27px}
-  .gx__txt{left:24px;bottom:26px;width:270px;font-size:15.5px}
-  .gx__txt h2{font-size:44px}
+  .ghero{height:520px}
+  .ghero__copy{padding:0 0 0 36px}
+  .ghero__copy p{font-size:16.5px;margin:22px 0 26px}
+  .ghero__pics{padding:0 20px 0 26px;gap:12px}
+  .ghcs{grid-template-columns:1fr 1fr;gap:14px}
   .gwhich{grid-template-columns:1fr;gap:30px;padding:40px 32px}
   .gwhich__tabs{grid-template-columns:1fr 1fr;column-gap:24px}
   .gway{min-height:300px}
@@ -197,17 +205,23 @@
   .gtable td{padding:0;text-align:right;font-size:13.5px}
   .gtable td:last-child{order:-1;font-size:16px}
   .gcards{grid-auto-columns:58%;gap:12px;margin:0 -16px;padding:0 16px;scroll-padding:0 16px}
-  .ghub{padding-bottom:26px}
-  .ghub__head{margin-top:20px;gap:14px}
-  .ghub__head p{font-size:16.5px}
-  .gx{flex-direction:column;height:auto}
-  .gx__a{flex:none;height:88px;border-radius:22px}
-  .gx__a.is-on{height:330px}
-  .gx__a::after{background:linear-gradient(90deg,rgba(10,20,15,.66),rgba(10,20,15,.1))}
-  .gx__a.is-on::after{background:linear-gradient(180deg,rgba(10,20,15,.05) 20%,rgba(10,20,15,.84))}
-  .gx__a:not(.is-on)::before{content:"→";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:22px}
-  .gx__side{left:20px;bottom:auto;top:50%;writing-mode:horizontal-tb;transform:translateY(-50%);font-size:29px}
-  .gx__txt{left:20px;right:20px;bottom:20px;width:auto;gap:10px}
+  .ghero{grid-template-columns:1fr;grid-template-rows:none;height:auto;border-radius:28px;margin-top:12px}
+  .ghero__copy{padding:34px 22px 30px}
+  .ghub h1{font-size:clamp(58px,19vw,84px)}
+  .ghero__btns .btn{width:100%}
+  .ghero__pics{height:290px;padding:0 14px;gap:10px;overflow:hidden}
+  .ghero__pics div{gap:10px;align-content:start}
+  .ghero__pics div:first-child{margin-top:-130px}
+  .ghero__pics div:last-child{margin-top:14px}
+  .ghero__pics img{border-radius:20px}
+  .ghero__pics div:first-child img:first-child,.ghero__pics div:last-child img:last-child{height:190px}
+  .ghero__pics div:first-child img:last-child,.ghero__pics div:last-child img:first-child{height:240px}
+  .gall{padding-top:40px}
+  .ghcs{grid-template-columns:1fr;gap:12px}
+  .ghc{border-radius:28px;padding:8px}
+  .ghc__img{aspect-ratio:16/10;border-radius:21px}
+  .ghc__txt{padding:18px 76px 16px 12px;gap:7px}
+  .ghc h2{font-size:32px}
   .gwhich{padding:30px 18px 18px;border-radius:28px;gap:22px}
   .gwhich__side>p{margin:12px 0 16px}
   .gwhich__tabs{column-gap:18px}
@@ -229,6 +243,5 @@
   .gfind__card{display:grid;padding:34px 22px;border-radius:28px}
 }
 @media (prefers-reduced-motion:reduce){
-  .ghead__img img,.is-new .gway{animation:none}
-  .gx__a,.gx__txt,.gx__side{transition:none!important}
+  .ghero__pics div,.ghead__img img,.is-new .gway{animation:none}
 }

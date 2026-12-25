@@ -150,21 +150,61 @@
     f.addEventListener('submit', function (e) { e.preventDefault(); if (!check(f)) return; if (!day || !time) { $('.err', f).textContent = 'Please choose a day and a time.'; return $('button', day ? times : days).focus(); } $('.fcard', bd).innerHTML = done('Thank you, ' + first(f) + '.', 'You asked for <b>' + day + ' at ' + time + '</b>, UK time. On the live site you would now get a confirmation and a video link. This is a prototype, so nothing has been sent.', '<ul class="tk"><li>' + I('check') + 'Have one real task in mind, such as a rota or a review</li><li>' + I('check') + 'Invite a colleague who does it every day</li></ul><div class="acts"><a class="btn gold big" href="' + L('tour/') + '">Take the tour while you wait</a><a class="btn line big" href="' + L('./') + '">Back to home</a></div>'); $('[data-done]').focus(); $('.fcard', bd).scrollIntoView({ block: 'center' }); });
   })();
 
+  /* 6-digit code boxes: typing, paste and phone autofill */
+  function otp(f) {
+    var b = $$('.otp input', f), t, left = 0, rs = $('[data-resend]', f), m = $('[data-rs]', f);
+    function fill(v, n) { v.replace(/\D/g, '').split('').forEach(function (d) { if (b[n]) b[n++].value = d; }); b[Math.min(n, 5)].focus(); }
+    b.forEach(function (x, n) {
+      x.addEventListener('input', function () { var v = x.value.replace(/\D/g, ''); x.value = ''; if (v) fill(v, n); });
+      x.addEventListener('paste', function (e) { e.preventDefault(); fill(e.clipboardData.getData('text'), 0); });
+      x.addEventListener('focus', function () { x.select(); });
+      x.addEventListener('keydown', function (e) { var d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (e.key === 'Backspace' && !x.value && n) { e.preventDefault(); b[n - 1].value = ''; b[n - 1].focus(); } if (d && b[n + d]) { e.preventDefault(); b[n + d].focus(); } });
+    });
+    function wait() { clearInterval(t); left = 30; rs.disabled = true; tick(); t = setInterval(tick, 1000); }
+    function tick() { rs.textContent = left ? 'Send a new code in ' + left + 's' : 'Send a new code'; if (!left) { rs.disabled = false; clearInterval(t); } left--; }
+    rs.addEventListener('click', function () { b.forEach(function (x) { x.value = ''; }); m.textContent = 'A new code is on its way. (Prototype: nothing was sent.)'; wait(); b[0].focus(); });
+    return { start: function (mail) { $('[data-to]', f).textContent = mail; b.forEach(function (x) { x.value = ''; x.removeAttribute('aria-invalid'); }); m.textContent = ''; wait(); b[0].focus({ preventScroll: true }); }, ok: function () { var bad = b.filter(function (x) { return !x.value; }); b.forEach(function (x) { x.setAttribute('aria-invalid', String(!x.value)); }); $$('.err', f).forEach(function (p) { p.textContent = bad.length ? 'Please enter all 6 digits.' : ''; }); if (bad.length) bad[0].focus(); return !bad.length; } };
+  }
+
   var su = $('[data-signup]');
   if (su) (function () {
-    var f = $('form', su), S = $$('[data-step]', f), n = 0, pick = 'Adult Care', want = 'Staff training', nx = $('[data-next]', f), bk = $('[data-back]', f);
-    f.elements.email.value = W.mem.get('email') || '';
-    function go(k) { n = k; S.forEach(function (x, i) { x.hidden = i !== n; }); $$('.prog li', su).forEach(function (x, i) { x.classList.toggle('on', i <= n); }); $('[data-sn]', su).textContent = 'Step ' + (n + 1) + ' of 3'; bk.hidden = !n; nx.textContent = n < 2 ? 'Continue' : 'Create my account'; side(); }
-    function side() { var o = f.elements.org.value.trim(); $('[data-po]', su).textContent = o || 'Your organisation'; $('[data-ps]', su).textContent = pick; $('[data-pw]', su).textContent = want; }
-    f.elements.org.addEventListener('input', side);
+    var f = $('form', su), S = $$('[data-step]', f), n = 0, via = '', pick = 'Adult Care', want = 'Staff training', nx = $('[data-next]', f), bk = $('[data-back]', f), code = otp(f), el = f.elements;
+    el.email.value = W.mem.get('email') || '';
+    function go(k, still) {
+      n = k; $('.err', f).textContent = ''; S.forEach(function (x, i) { x.hidden = i !== n; }); $$('.prog li', su).forEach(function (x, i) { x.classList.toggle('on', i <= n); });
+      $('[data-sn]', su).textContent = 'Step ' + (n + 1) + ' of 3'; bk.hidden = !n; nx.textContent = ['Continue', 'Confirm email', 'Create my account'][n]; side();
+      if (n === 1) code.start(el.email.value.trim());
+      if (n === 2) { $('[data-sm]', f).hidden = !via; $('[data-conf]', f).innerHTML = I('circle-check') + '<span>' + (via ? 'Demo: connected with ' + via + '. On the live site your name and email would be filled in for you.' : 'Email confirmed: ' + esc(el.email.value.trim())) + '</span>'; el.name.focus({ preventScroll: true }); }
+      if (!still) $('.fcard', su).scrollIntoView();
+    }
+    function side() { var o = el.org.value.trim(); $('[data-po]', su).textContent = o || 'Your organisation'; $('[data-ps]', su).textContent = pick; $('[data-pw]', su).textContent = want; }
+    el.org.addEventListener('input', side);
     $$('.pick', f).forEach(function (p) { p.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; press($$('button', p), b); if (p.dataset.f === 'sec') pick = b.textContent; else want = b.textContent; side(); }); });
-    bk.addEventListener('click', function () { $('.err', f).textContent = ''; go(n - 1); });
-    f.addEventListener('submit', function (e) { e.preventDefault(); if (!check(f)) return; if (n < 2) { go(n + 1); var i = $('input,.pick button', S[n]); return i && i.focus(); } W.show('<h2 id="dlgh">Welcome, ' + first(f) + '.</h2><p>This is a demo sign-up, so no account has been made. On the live site, <b>' + esc(f.elements.org.value.trim()) + '</b> would now open with ' + esc(pick) + ' templates, starting with ' + want.toLowerCase().replace('hr', 'HR') + '.</p><div class="acts"><a class="btn gold big" href="' + L('tour/') + '">See what’s inside</a><button type="button" class="btn line big" data-x>Close</button></div>'); });
-    go(0);
+    $$('[data-soc]', f).forEach(function (b) { b.addEventListener('click', function () { via = b.dataset.soc; go(2); }); });
+    function first1() { go(0); el.email.focus({ preventScroll: true }); }
+    bk.addEventListener('click', first1); $('[data-chg]', f).addEventListener('click', first1);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (n === 0) { if (check(f)) { via = ''; go(1); } return; }
+      if (n === 1) { if (code.ok()) go(2); return; }
+      if (!check(f)) return;
+      W.show('<h2 id="dlgh">Welcome, ' + first(f) + '.</h2><p>This is a demo sign-up, so no account has been made. On the live site, <b>' + esc(el.org.value.trim()) + '</b> would now open with ' + esc(pick) + ' templates, starting with ' + want.toLowerCase().replace('hr', 'HR') + '.</p><div class="acts"><a class="btn gold big" href="' + L('tour/') + '">See what’s inside</a><button type="button" class="btn line big" data-x>Close</button></div>');
+    });
+    go(0, true);
   })();
 
   var lg = $('[data-login]');
-  if (lg) { var lf = $('form', lg), rs = $('[data-reset]', lg); lf.addEventListener('submit', function (e) { e.preventDefault(); if (check(lf)) W.show('<h2 id="dlgh">You’re in the demo.</h2><p>This is a demo log-in, so nothing was checked or sent. On the live site you would now see your dashboard.</p><div class="acts"><a class="btn gold big" href="' + L('tour/') + '">Take the tour</a><button type="button" class="btn line big" data-x>Close</button></div>'); }); $('[data-forgot]', lg).addEventListener('click', function () { rs.hidden = !rs.hidden; this.setAttribute('aria-expanded', String(!rs.hidden)); if (!rs.hidden) $('input', rs).focus(); }); rs.addEventListener('submit', function (e) { e.preventDefault(); if (check(rs)) { $('.err', rs).textContent = ''; $('[data-rm]', rs).innerHTML = note('go2', 'check', 'If that address has an account, a reset link would arrive shortly. (Prototype: nothing was sent.)'); } }); }
+  if (lg) (function () {
+    var lf = $('[data-lf]', lg), l2 = $('[data-l2]', lg), rs = $('[data-reset]', lg), fg = $('[data-forgot]', lg), code = otp(l2);
+    function view(two) { l2.hidden = !two; lf.hidden = two; $('[data-l1]', lg).hidden = two; $('[data-fp]', lg).hidden = two; if (two) { rs.hidden = true; fg.setAttribute('aria-expanded', 'false'); } }
+    function done2(how) { W.show('<h2 id="dlgh">You’re in the demo.</h2><p>' + how + 'This is a demo log-in, so nothing was checked or sent. On the live site you would now see your dashboard.</p><div class="acts"><a class="btn gold big" href="' + L('tour/') + '">Take the tour</a><button type="button" class="btn line big" data-x>Close</button></div>'); }
+    lf.addEventListener('submit', function (e) { e.preventDefault(); if (check(lf)) { view(true); code.start(lf.elements.email.value.trim()); $('.fcard', lg).scrollIntoView(); } });
+    l2.addEventListener('submit', function (e) { e.preventDefault(); if (code.ok()) done2(''); });
+    $('[data-chg]', l2).addEventListener('click', function () { view(false); lf.elements.email.focus(); });
+    $$('[data-soc]', lg).forEach(function (b) { b.addEventListener('click', function () { done2('Connected with ' + b.dataset.soc + '. '); }); });
+    fg.addEventListener('click', function () { rs.hidden = !rs.hidden; this.setAttribute('aria-expanded', String(!rs.hidden)); if (!rs.hidden) $('input', rs).focus(); });
+    rs.addEventListener('submit', function (e) { e.preventDefault(); if (check(rs)) { $('.err', rs).textContent = ''; $('[data-rm]', rs).innerHTML = note('go2', 'check', 'If that address has an account, a reset link would arrive shortly. (Prototype: nothing was sent.)'); } });
+  })();
 
   var ct = $('[data-contact]');
   if (ct) { var on = W.openNow(), lv = $('.opn', ct), cf = $('form', ct); lv.textContent = on ? 'Open now' : 'Closed now'; lv.classList.toggle('on', on); cf.elements.msg.addEventListener('input', function () { $('[data-u]', ct).hidden = !W.urgent.test(this.value); }); cf.addEventListener('submit', function (e) { e.preventDefault(); if (!check(cf)) return; $('.fcard', ct).innerHTML = done('Thank you, ' + first(cf) + '.', 'On the live site the team would reply ' + (on ? 'today, before 5pm' : 'on the next working day, from 9am') + '. This is a prototype, so nothing has been sent.', '<div class="acts" style="margin-top:20px"><button type="button" class="btn gold big" data-act="chat">Chat with us now</button><a class="btn line big" href="' + L('tour/') + '">Take the tour</a></div>'); $('[data-done]').focus(); }); }
