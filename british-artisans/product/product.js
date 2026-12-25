@@ -1,7 +1,7 @@
 /* British Artisans: product page. Shared code is in ../core.js */
 (() => {
   "use strict";
-  const { $, $$, U, params, gbp, MAKERS, P, byId, OCC, ROOT, extSVG, heartSVG, productUrl, shopUrl, recent, addRecent, card, toggleList, inList, syncHearts, toast, openModal, proj, mapDots, runNotes } = window.BA;
+  const { $, $$, U, params, gbp, MAKERS, P, byId, OCC, ROOT, extSVG, heartSVG, productUrl, shopUrl, recent, addRecent, card, toggleList, inList, syncHearts, scrollToEl, toast, openModal, proj, mapDots, runNotes } = window.BA;
 
   /* =================== WHICH GIFT =================== */
   const want = params.get("item");
@@ -85,12 +85,48 @@
   $("#pWrap").textContent = p.wrap ? `${m.name} offers gift wrap. You can choose it, and add a message if they offer one, when you check out on their site.` : `${m.name} does not list gift wrap for this one. It is worth asking them, or you can have it sent to you and wrap it yourself.`;
 
   /* =================== GIFT SET =================== */
-  const set = [p, ...p.pairs.map((id) => byId[id])];
-  $("#setItems").innerHTML = set.map((x, i) => `<li class="sitem is-on"><label><input type="checkbox" checked data-set="${x.id}" aria-label="Include ${x.name}"><span class="fopt__box"></span></label><a href="${productUrl(x)}" ${i ? "" : 'aria-current="page"'}><img src="${U(x.img, 420)}" alt="${x.name}" loading="lazy"></a><div><small>${i ? MAKERS[x.maker].name : "This gift"}</small><b>${x.name}</b><span>${gbp(x.price)}</span></div></li>`).join("");
-  const picked = () => $$("[data-set]").filter((c) => c.checked).map((c) => byId[c.dataset.set]);
-  const setTotal = () => { const s = picked(); $$(".sitem").forEach((li) => li.classList.toggle("is-on", $("input", li).checked)); $("#setTotal").textContent = gbp(s.reduce((t, x) => t + x.price, 0)); $("#setAdd").disabled = !s.length; $("#setAdd").textContent = s.length ? `Save ${["", "this gift", "both gifts"][s.length] || "all " + s.length + " gifts"}` : "Choose a gift"; const n = new Set(s.map((x) => x.maker)).size; $("#setNote").textContent = n > 1 ? `From ${n} makers. You check out with each one on their own site.` : "You check out on the maker’s own site."; };
-  $("#setItems").addEventListener("change", setTotal); setTotal();
-  $("#setAdd").addEventListener("click", () => { const s = picked(); s.forEach((x) => toggleList(x.id, true)); window.BA.openDrawer(); });
+  // The two best matches come first, then small gifts for the same kind of person
+  const shared = (x) => x.for.filter((f) => p.for.includes(f)).length;
+  const small = P.filter((x) => x !== p && !p.pairs.includes(x.id) && x.price <= 60).sort((a, b) => shared(b) - shared(a) || b.saves - a.saves);
+  const options = [...p.pairs.map((id) => byId[id]), ...small].slice(0, 6);
+  let extra = [options[0]];
+  const board = $("#setBoard");
+  const gtag = (x, label) => `<a class="gpic__tag" href="${productUrl(x)}"><b>${label || x.name}</b><span>${gbp(x.price)}</span></a>`;
+  $("#setItems").innerHTML = options.map((x) => `<button class="gopt" type="button" data-opt="${x.id}"><img src="${U(x.img, 220)}" alt="" width="220" height="220" loading="lazy"><span><b>${x.name}</b><small>${gbp(x.price)}</small></span><i aria-hidden="true"></i></button>`).join("");
+  board.innerHTML = `<figure class="gpic gpic--main"><img src="${U(p.img, 900)}" alt="${p.name}" loading="lazy"><figcaption class="gpic__tag"><b>This gift</b><span>${gbp(p.price)}</span></figcaption></figure><div class="gslot"></div><div class="gslot"></div>`;
+  const drawSet = () => {
+    $$(".gslot", board).forEach((slot, i) => {
+      const x = extra[i], key = x ? x.id : "empty";
+      if (slot.dataset.has === key) return; // leave a photo alone if it has not changed
+      slot.dataset.has = key;
+      slot.innerHTML = x
+        ? `<figure class="gpic"><img src="${U(x.img, 600)}" alt="${x.name}">${gtag(x)}<button class="gpic__x" type="button" data-out="${x.id}" aria-label="Take out ${x.name}">×</button></figure>`
+        : '<button class="gempty" type="button" data-more><i aria-hidden="true"></i><span></span></button>';
+    });
+    const free = 2 - extra.length;
+    $$(".gempty span", board).forEach((x) => (x.textContent = free === 2 ? "Add a gift" : "Room for one more"));
+    $$(".gopt").forEach((b) => { const on = extra.some((x) => x.id === b.dataset.opt); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
+    const all = [p, ...extra], makers = new Set(all.map((x) => x.maker)).size;
+    $("#setCount").textContent = `${all.length} gift${all.length > 1 ? "s" : ""}`;
+    $("#setTotal").textContent = gbp(all.reduce((t, x) => t + x.price, 0));
+    $("#setAdd").textContent = ["Save this gift", "Save both to Gift List", "Save all 3 to Gift List"][all.length - 1];
+    $("#setNote").textContent = makers > 1 ? `From ${makers} makers. You check out with each one on their own site.` : "You check out on the maker’s own site.";
+  };
+  $("#setItems").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-opt]"); if (!b) return;
+    const x = byId[b.dataset.opt];
+    if (extra.includes(x)) extra = extra.filter((y) => y !== x);
+    else if (extra.length < 2) extra = [...extra, x];
+    else { toast(`Swapped in <b>${x.name}</b>`); extra = [extra[0], x]; }
+    drawSet();
+  });
+  board.addEventListener("click", (e) => {
+    const out = e.target.closest("[data-out]"), more = e.target.closest("[data-more]");
+    if (out) { extra = extra.filter((x) => x.id !== out.dataset.out); drawSet(); $(`[data-opt="${out.dataset.out}"]`).focus({ preventScroll: true }); }
+    if (more) { if (innerWidth <= 1024) scrollToEl("#setItems"); $(".gopt:not(.is-on)").focus({ preventScroll: true }); }
+  });
+  $("#setAdd").addEventListener("click", () => { [p, ...extra].forEach((x) => toggleList(x.id, true)); window.BA.openDrawer(); });
+  drawSet();
 
   /* =================== MAKER =================== */
   const others = P.filter((x) => x.maker === p.maker && x.id !== p.id);
@@ -104,6 +140,47 @@
   $("#mMap").setAttribute("aria-label", `Map of Britain with a pin on ${town}`);
   $$(".d.uk", $("#mMap")).forEach((d) => { if (Math.hypot(d.cx.baseVal.value - mx, d.cy.baseVal.value - my) < 60) d.classList.add("lit"); });
   $("#mPlace").textContent = m.place;
+
+  /* =================== REVIEWS (samples, see reviews.js) =================== */
+  const RV = window.BA_REVIEWS, first = P.indexOf(p) * 3;
+  const reviews = [RV.own[p.id], ...[0, 1, 2, 3, 4].map((i) => RV.any[(first + i) % RV.any.length])].map(([stars, title, text, name, place], i) => ({ stars, title, text, name, place, when: RV.months[i] }));
+  const avg = (reviews.reduce((t, r) => t + r.stars, 0) / reviews.length).toFixed(1);
+  const starRow = (n) => `<span class="srow" style="--fill:${n * 20}%" role="img" aria-label="${n} out of 5 stars">★★★★★</span>`;
+  $("#pMaker").insertAdjacentHTML("beforeend", `<a class="pmaker__rate" href="#reviews" aria-label="Rated ${avg} out of 5. Read ${reviews.length} reviews"><i aria-hidden="true">★</i> ${avg} (${reviews.length} reviews)</a>`);
+  $("#rFor").textContent = `Customer reviews of the ${p.name}`;
+  $("#rAvg").textContent = avg; $("#rStars").innerHTML = starRow(avg); $("#rCount").textContent = `From ${reviews.length} reviews`;
+  $("#rBars").innerHTML = [5, 4, 3, 2, 1].map((n) => { const c = reviews.filter((r) => r.stars === n).length; return `<li><span>${n}<span class="sr"> stars</span></span><i><em style="width:${(c / reviews.length) * 100}%"></em></i><span>${c}<span class="sr"> reviews</span></span></li>`; }).join("");
+  $("#rList").innerHTML = reviews.map((r) => `<article class="prcard"><header><span class="av" aria-hidden="true">${r.name.split(" ").map((x) => x[0]).join("")}</span><div><b>${r.name}</b><small>${r.place}, ${r.when}</small></div>${starRow(r.stars)}</header><h3>${r.title}</h3><p>${r.text}</p></article>`).join("");
+  $("#rMore").textContent = `Show all ${reviews.length} reviews`;
+  $("#rMore").addEventListener("click", (e) => { $("#rList").classList.add("is-all"); e.currentTarget.hidden = true; const c = $$(".prcard")[3]; c.tabIndex = -1; c.focus({ preventScroll: true }); });
+
+  // Write a review
+  const modal = $("#rModal"), form = $("#rForm"), done = $("#rDone"), WORDS = ["", "Not for me", "It was okay", "Good", "Really good", "Loved it"];
+  $("#rmImg").src = U(p.img, 200); $("#rmName").textContent = p.name;
+  $("#rPick").innerHTML = [1, 2, 3, 4, 5].map((n) => `<label><input type="radio" name="stars" value="${n}"><span aria-hidden="true">★</span><span class="sr">${n} star${n > 1 ? "s" : ""}</span></label>`).join("");
+  const setErr = (el, box, bad) => { box.hidden = !bad; [].concat(el).forEach((x) => { x.classList.toggle("is-invalid", bad); x.setAttribute("aria-invalid", bad); }); };
+  const checks = () => [[$$("[name=stars]", form), $("#rStarSet .rvform__err"), !form.stars.value], ...[["title", "#rErrTitle"], ["text", "#rErrText"], ["name", "#rErrName"]].map(([n, err]) => [form.elements[n], $(err), !form.elements[n].value.trim()])];
+  let tried = false;
+  $("#writeReview").addEventListener("click", () => {
+    if (!done.hidden) { form.reset(); $("#rWord").textContent = ""; tried = false; done.hidden = true; form.hidden = false; }
+    openModal(modal);
+  });
+  form.addEventListener("input", () => { $("#rWord").textContent = WORDS[+form.stars.value || 0]; if (tried) checks().forEach((c) => setErr(...c)); });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault(); tried = true;
+    const all = checks(); all.forEach((c) => setErr(...c));
+    const bad = all.find((c) => c[2]);
+    if (bad) { [].concat(bad[0])[0].focus(); return; }
+    // Preview only: nothing is sent. The Shopify review app takes over from here
+    $("#rThanks").textContent = `Thank you, ${form.elements.name.value.trim().split(" ")[0]}.`;
+    form.hidden = true; done.hidden = false; modal.firstElementChild.scrollTop = 0; done.focus();
+  });
+  // Keep the Tab key inside the pop-up
+  modal.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const f = $$("button,input,textarea", modal).filter((x) => x.offsetParent), a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
 
   /* =================== QUESTIONS (also given to Google) =================== */
   const QA = [
@@ -141,8 +218,9 @@
   runNotes([
     ["Photos first", "Large photo with close-up views. On mobile it is a swipe gallery with dots. Tap any photo to see it bigger."],
     ["Buy box", "Maker, name, price and one main button, all visible without scrolling on desktop. On mobile the button sits in a bar at the bottom until the main one comes into view.", ["The button names the maker, so nobody is surprised to land on another site.", "“Save to Gift List” catches people who are not ready to buy.", "“Drop a hint” lets someone share the gift with a partner or friend. It brings in new visitors for free.", "The date reminder uses the real next gifting date. There are no fake timers."]],
-    ["Gift set", "Suggests two gifts that go well with this one. One tap saves the whole set to the Gift List. This is the upsell."],
+    ["Gift set", "Shoppers build their own set. The photos and the total change as they pick, so it feels like making a present. One good match is already in, and one tap saves the whole set to the Gift List. This is the upsell."],
     ["Maker story", "People pay more when they know who made it. The map pin shows exactly where."],
+    ["Reviews", "The score, the spread of stars and real gifting stories, close to the point where people decide. The score also shows next to the maker name at the top. All reviews are samples until launch, so they are not shared with Google."],
     ["How buying works", "Three short steps explain that you check out on the maker’s site. This removes the main worry before the click."],
     ["Questions", "Written the way people search on Google, and shared with Google as FAQ data."],
     ["More gifts", "Keeps people on the site if this gift is not right. Links go to similar gifts and the full category."]

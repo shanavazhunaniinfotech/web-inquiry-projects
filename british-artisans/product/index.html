@@ -142,12 +142,17 @@
 
 <!-- ===================== GIFT SET ===================== -->
 <section class="section gset" id="set" data-note="3">
-  <div class="wrap">
-    <div class="shead shead--tight"><div><p class="eyebrow">Make it a gift set</p><h2 class="h2 h2--s">Lovely <em>together.</em></h2></div><p class="shead__side">Three gifts that go well together. Untick any you do not want.</p></div>
-    <div class="gset__grid">
-      <ul class="gset__items" id="setItems"></ul>
-      <div class="gset__sum"><span>Set total</span><b id="setTotal"></b><p id="setNote"></p><button class="btn btn--cream btn--block" type="button" id="setAdd"></button></div>
+  <div class="wrap gset__grid">
+    <div class="gset__head"><p class="eyebrow">Make it a gift set</p><h2 class="h2 h2--s">Lovely <em>together.</em></h2><p>Turn it into a British-made gift set. Pick up to two more gifts to go with it.</p></div>
+    <div class="gboard">
+      <div class="gboard__pics" id="setBoard"></div>
+      <div class="gboard__foot">
+        <p aria-live="polite"><span id="setCount"></span><b id="setTotal"></b></p>
+        <button class="btn btn--dark" type="button" id="setAdd"></button>
+      </div>
+      <p class="gboard__note" id="setNote"></p>
     </div>
+    <div class="gopts" id="setItems" role="group" aria-label="Gifts to add"></div>
   </div>
 </section>
 
@@ -162,8 +167,25 @@
   </div>
 </section>
 
+<!-- ===================== REVIEWS ===================== -->
+<section class="section prev" id="reviews" data-note="5">
+  <div class="wrap prev__grid">
+    <div class="psum">
+      <h2 class="h2 h2--s">What people <em>thought.</em></h2>
+      <p id="rFor"></p>
+      <div class="psum__score"><b id="rAvg"></b><span><span id="rStars"></span><small id="rCount"></small></span></div>
+      <ul class="psum__bars" id="rBars"></ul>
+      <button class="btn btn--dark btn--block" type="button" id="writeReview">Write a review</button>
+    </div>
+    <div>
+      <div class="prev__list" id="rList"></div>
+      <button class="btn btn--line btn--block prev__more" type="button" id="rMore"></button>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== HOW BUYING WORKS ===================== -->
-<section class="section" id="buying" data-note="5">
+<section class="section" id="buying" data-note="6">
   <div class="wrap">
     <div class="shead shead--tight"><div><p class="eyebrow">How buying works</p><h2 class="h2 h2--s">Straight from <em>the maker.</em></h2></div></div>
     <ol class="steps3">
@@ -175,7 +197,7 @@
 </section>
 
 <!-- ===================== QUESTIONS ===================== -->
-<section class="section faq" id="faq" data-note="6">
+<section class="section faq" id="faq" data-note="7">
   <div class="wrap faq__grid">
     <div><p class="eyebrow">Good to know</p><h2 class="h2 h2--s">Questions about <em>this gift.</em></h2></div>
     <div class="acc" id="qa"></div>
@@ -183,7 +205,7 @@
 </section>
 
 <!-- ===================== MORE GIFTS ===================== -->
-<section class="section like" id="more" data-note="7">
+<section class="section like" id="more" data-note="8">
   <div class="wrap">
     <div class="shead shead--tight"><div><p class="eyebrow">You may also like</p><h2 class="h2 h2--s">More gifts <em>like this.</em></h2></div><a class="ulink" id="likeAll" href="../shop/">See all gifts →</a></div>
     <div class="grid" id="likeGrid"></div>
@@ -206,6 +228,28 @@
   <button class="btn btn--dark" type="button" data-cta="short"></button>
 </div>
 <div data-lenis-prevent class="modal" id="zoom" role="dialog" aria-modal="true" aria-label="Large photo" hidden><div class="modal__box zoom"><button class="xbtn modal__x" type="button" data-close aria-label="Close">×</button><img id="zoomImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""></div></div>
+
+<!-- ===================== WRITE A REVIEW ===================== -->
+<div data-lenis-prevent class="modal" id="rModal" role="dialog" aria-modal="true" aria-labelledby="rmTitle" hidden>
+  <div class="modal__box rmodal">
+    <button class="xbtn modal__x" type="button" data-close aria-label="Close">×</button>
+    <header class="rmodal__head"><img id="rmImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""><div><h2 id="rmTitle">Write a review</h2><p id="rmName"></p></div></header>
+    <form class="rvform" id="rForm" novalidate>
+      <fieldset id="rStarSet"><legend>How many stars?</legend>
+        <div class="rstars" id="rPick"></div><span class="rstars__word" id="rWord" aria-live="polite"></span>
+        <p class="rvform__err" hidden>Please choose how many stars.</p>
+      </fieldset>
+      <label>Give your review a title<input type="text" name="title" maxlength="80" placeholder="For example, Even better than the photos" required aria-describedby="rErrTitle"></label><p class="rvform__err" id="rErrTitle" hidden>Please add a short title.</p>
+      <label>What did you think of it?<textarea name="text" rows="5" maxlength="1000" required aria-describedby="rErrText"></textarea></label><p class="rvform__err" id="rErrText" hidden>Please tell us what you thought.</p>
+      <div class="rvform__two">
+        <div><label>Your name<input type="text" name="name" maxlength="40" autocomplete="name" required aria-describedby="rErrName"></label><p class="rvform__err" id="rErrName" hidden>Please add your name.</p></div>
+        <div><label><span>Town <i>(optional)</i></span><input type="text" name="town" maxlength="40" autocomplete="address-level2"></label></div>
+      </div>
+      <button class="btn btn--dark" type="submit">Send review</button>
+    </form>
+    <div class="rmodal__done" id="rDone" hidden tabindex="-1"><span aria-hidden="true">✓</span><h3 id="rThanks"></h3><p>We read every review before it goes on the page, so it will show here soon.</p><button class="btn btn--dark" type="button" data-close>Back to the gift</button></div>
+  </div>
+</div>
 
 <!-- ===================== FOOTER ===================== -->
 <footer class="foot">
@@ -317,6 +361,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="../core.js"></script>
+<script src="reviews.js"></script>
 <script src="product.js"></script>
 </body>
 </html>
