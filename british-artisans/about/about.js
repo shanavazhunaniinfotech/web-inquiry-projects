@@ -49,7 +49,7 @@
   ] });
 
   runNotes([
-    ["Hero banner", "A full-width photo of a maker at work shows what the site is about in one second. The dark side keeps the words easy to read, and two buttons give a clear next step."],
+    ["Heading", "One line says what the site does, using the words people search for. It has the same look as the gift guides page, so the site feels like one brand."],
     ["Our story", "People trust a site more when they know why it was started.", ["This is sample text. The client’s own story will be even stronger here."]],
     ["Three promises", "The main worries are paid places, extra cost and fake “British” products. Each promise has a photo and a small card with real proof, such as the price with £0 added."],
     ["Four nations", "Shows that the site covers the whole UK, and links to every brand page. Good for people and for Google."],
