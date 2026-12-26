@@ -58,6 +58,7 @@ const PNOTES={
 ['#search','One line of filters','Everything sits in one bar that follows the visitor down the page. The count updates with every choice.'],
 ['#cards','Look inside without leaving the page','Move across a photo and it shows the rooms inside. On a phone you swipe. People see four times more photos, and they only open the homes they really like.'],
 ['.ask-tile','Help, in the middle of the list','Someone who has seen four homes and still scrolls needs a hand. This is where we offer the quiz or an adviser.'],
+['.else','A way out of a dead end','Someone who finds nothing here still wants a home. Six photos with the number of homes and the lowest price move them to another area instead of off the site.'],
 ['#view','List or map','The map gets the full width when somebody wants it. Everybody else gets a calm page.'],
 ['','Links that can be shared','Every filter is saved in the page address, so your team can send a buyer an exact list, and Google can index the useful ones.']],
 '2home':[
