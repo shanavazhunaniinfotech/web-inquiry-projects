@@ -151,11 +151,7 @@
       content.parentNode.insertBefore(app, content);
       $('.main', app).appendChild(content);
       app.appendChild($('.scrim', app));
-      const meB = $('.top-me', app), meM = $('.top-menu', app);
-      const meSet = o => { meM.hidden = !o; meB.setAttribute('aria-expanded', String(o)); };
-      meB.addEventListener('click', e => { e.stopPropagation(); meSet(meM.hidden); });
-      document.addEventListener('click', e => { if (!e.target.closest('.top-me-wrap')) meSet(false); });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !meM.hidden) { meSet(false); meB.focus(); } });
+      acctMenu(app);
       // log out: back to the login page, where the 6-digit code is asked again
       app.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { try { localStorage.removeItem('st-adm-as'); localStorage.setItem('st-adm-out', '1'); sessionStorage.clear(); } catch (err) { /* private mode */ } } });
       return;
@@ -169,6 +165,7 @@
         <a class="acct" href="${L('profile')}">${a.pic}<div><b>${a.name}</b><small>${a.sub}</small></div><i class="ph-bold ph-caret-up-down muted" style="margin-left:auto"></i></a>
         <nav class="nav">${nav}</nav>
         <div class="side-promo"><i class="ph-duotone ph-sparkle"></i><b>${p[0]}</b><p>${p[1]}</p><a class="btn btn-sm btn-ghost btn-block" href="${L(p[2])}">${p[3]} <i class="ph-bold ph-arrow-right"></i></a></div>
+        <a class="side-out" href="${APP}login/" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a>
       </aside>`;
     const top = `
       <header class="top">
@@ -183,7 +180,8 @@
             <a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'admin')}"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a>
           </div>
           <div class="top-me-wrap st-bell-wrap"><button type="button" class="icon-btn" data-bell aria-haspopup="true" aria-expanded="false" aria-label="Notifications"><i class="ph-bold ph-bell"></i><span class="dot"></span></button><div class="top-menu st-bell" hidden></div></div>
-          <a class="top-me" href="${L('settings')}" aria-label="Account">${a.mini}<span>${role === 'brand' ? 'Grind &amp; Co.' : crName}</span></a>
+          <div class="top-me-wrap top-acct"><button type="button" class="top-me" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${a.mini}<span>${role === 'brand' ? 'Grind &amp; Co.' : crName}</span><i class="ph-bold ph-caret-down"></i></button>
+            <div class="top-menu" role="menu" hidden><a role="menuitem" href="${L('profile')}"><i class="ph-bold ph-user"></i>My profile</a><a role="menuitem" href="${L('settings')}"><i class="ph-bold ph-gear-six"></i>Settings</a><a role="menuitem" href="${APP}login/" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a></div></div>
         </div>
       </header>`;
     const app = document.createElement('div');
@@ -193,6 +191,16 @@
     $('.main', app).appendChild(content);
     app.appendChild($('.scrim', app));
     bell(app);
+    acctMenu(app);
+  }
+
+  // account menu at the top right: My profile, Log out
+  function acctMenu(app) {
+    const meB = $('button.top-me', app), meM = meB.nextElementSibling;
+    const meSet = o => { meM.hidden = !o; meB.setAttribute('aria-expanded', String(o)); };
+    meB.addEventListener('click', () => meSet(meM.hidden));
+    document.addEventListener('click', e => { if (!meB.parentNode.contains(e.target)) meSet(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !meM.hidden) { meSet(false); meB.focus(); } });
   }
 
   // Notifications bell (brand and creator). In-app broadcasts from admin Messages → Broadcast land here (Neil, 15 Dec).
