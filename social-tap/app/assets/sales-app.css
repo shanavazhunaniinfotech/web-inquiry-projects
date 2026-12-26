@@ -464,3 +464,22 @@ fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
 .opt.sxc-opt::after { display: none; }
 #sxc-pagebox > *, #sxc-impact > * { margin-top: 14px; }
 fieldset.field:has(> .sxc-opt), fieldset.field:has(.sxc-opt) { margin-top: 18px; }
+/* ---------- QA round 12 ---------- */
+.sx-steps { list-style: none; margin: 0; padding: 0; counter-reset: st; }                /* C-037: seller set-up steps */
+.sx-steps li { counter-increment: st; position: relative; padding: 14px 0 14px 46px; border-top: 1px solid var(--line); min-height: 60px; }
+.sx-steps li:first-child { border-top: 0; }
+.sx-steps li::before { content: counter(st); position: absolute; left: 0; top: 16px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pink-50); color: var(--pink); font-weight: 800; font-size: 14px; }
+.sx-steps li.done::before { content: "\2713"; background: #E7F8EF; color: #12805C; }
+.sx-steps b { display: block; color: var(--ink); font-size: 14.5px; }
+.sx-steps small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.sx-steps .btn { margin-top: 12px; max-width: 100%; white-space: normal; }
+.li.sx-prop { flex-wrap: wrap; } .list > .li.sx-prop > .li-main { flex: 1 1 100%; }      /* C-039: text first, then status and button */
+div.sx-phone { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(20,16,24,.06); }  /* C-040 */
+.sx-phone > .badge { white-space: normal; } .sx-phone > b { display: block; margin-top: 12px; color: var(--ink); font-size: 17px; line-height: 1.3; }
+.sx-phone > small { display: block; margin-top: 4px; overflow-wrap: anywhere; } .sx-phone > p { padding-top: 12px; border-top: 1px solid var(--line); margin-top: 12px; }
+.tbl td > .btn + .btn { margin-left: 10px; }                                             /* A-019 */
+.sx-replays { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }  /* A-020 */
+@media (min-width: 681px) and (max-width: 1100px) {                                      /* A-021: rules in two columns on tablet */
+  .sx-form.sx-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+  .sx-form.sx-two > :not(.field) { grid-column: 1 / -1; } .sx-form.sx-two > .btn { justify-self: start; }
+}

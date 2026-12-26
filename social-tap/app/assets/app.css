@@ -918,3 +918,17 @@ button:disabled { cursor: not-allowed; }                                        
 .vp-ctl button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--pink); font-size: 20px; cursor: pointer; }
 .vp-bar { flex: 1; height: 5px; border-radius: 5px; background: rgba(255,255,255,.35); overflow: hidden; }
 .vp-bar span { display: block; width: 0; height: 100%; background: var(--pink); }
+/* ---------- QA round 12 ---------- */
+.note:has(> a.link) { display: block; position: relative; padding-left: 44px; }          /* C-038, C-042: a note with a link reads as one sentence */
+.note:has(> a.link) > i:first-child { position: absolute; left: 16px; top: 12px; }
+.ach-compact .ach-list { grid-template-columns: repeat(6, minmax(0, 1fr)); }             /* C-036: six badges fill whole rows at every width */
+@media (max-width: 1360px) { .ach-compact .ach-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 681px) and (max-width: 1100px) { .ach-wrap:not(.ach-compact) .ach-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1360px) and (min-width: 681px) {
+  .ach-compact .ach { position: relative; padding: 14px 14px 14px 78px; min-height: 86px; }
+  .ach-compact .ach-shield { position: absolute; left: 14px; top: 14px; margin: 0; }
+}
+@media (max-width: 680px) {
+  .ach-list, .ach-compact .ach-list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ach { position: relative; padding: 14px 14px 14px 78px; min-height: 86px; } .ach-shield { position: absolute; left: 14px; top: 14px; margin: 0; }
+}
