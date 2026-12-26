@@ -331,7 +331,7 @@
         panes.forEach(p => p.classList.toggle('is-on', +p.dataset.step === cur));
         $$('.steps a').forEach(a => { const s = +a.dataset.goto; a.classList.toggle('is-on', s === cur); a.classList.toggle('done', s < cur); });
         const on = $('.steps a.is-on'), bar = on && on.closest('.steps');
-        if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
+        if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: bar.scrollLeft + on.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - on.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
         $$('[data-step-label]').forEach(l => l.textContent = `${label} ${cur + off} of ${total + off}`);
         $$('.flow-prog .bar > span').forEach(b => b.style.setProperty('--w', ((cur + off) / (total + off) * 100) + '%'));
         $$('[data-prev]').forEach(b => b.style.visibility = cur === 1 && !b.dataset.prevHref ? 'hidden' : 'visible');
@@ -460,13 +460,78 @@
         items().forEach(el => el.classList.toggle('pg-nomatch', !!v && !el.textContent.toLowerCase().includes(v)));
         page = 1; render();
       });
+      list.addEventListener('pg-refresh', () => { page = 1; render(); });
       render();
+      // ?q=words from the top search
+      const start = q && new URLSearchParams(location.search).get('q');
+      if (start) { q.value = start; q.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => q.scrollIntoView({ block: 'center' }), 60); }
     });
   }
+
+
+  // ---------- top search (QA B-006): pages, people, campaigns, content; admin: brands, creators, campaigns, tickets ----------
+  function topSearch() {
+    const box = $('.top-search'), inp = box && $('input', box); if (!inp) return;
+    const rows = $$('.nav a[data-nav]').map(a => ({ t: a.textContent.replace(/\d+$/, '').trim(), k: 'Page', i: 'arrow-square-out', h: a.getAttribute('href') }));
+    const add = (kind, icon, list, href) => list.forEach(x => { const t = Array.isArray(x) ? x[0] : x; rows.push({ t, k: kind, i: icon, h: href(Array.isArray(x) ? x[1] : x) }); });
+    const q = encodeURIComponent;
+    if (role === 'brand') {
+      add('Person', 'user', [['Sarah M.', 'sarah'], ['James R.', 'james'], ['Aisha K.', 'aisha'], ['Matt T.', 'matt'], ['Chloe B.', 'chloe'], ['Daniel F.', 'daniel'], ['Amy L.', 'amy'], ['James T.', 'jamest'], ['Lily P.', 'lily'], ['Ravi S.', 'ravi'], ['Tom H.', 'tom'], ['Priya N.', 'priya'], ['Marcus D.', 'marcus'], ['Ella W.', 'ella'], ['Ben C.', 'ben']], x => L('people') + '?person=' + x);
+      add('Campaign', 'megaphone-simple', ['Discover Our New Menu', 'Weekend Brunch Buzz', 'Local Coffee Lovers', 'Summer Tasting Series', 'Autumn Menu Launch', 'Sunday Roast Pop-up', 'Christmas Gift Cards', 'Student Loyalty Week', 'Oat Milk Swap', 'Barista Takeover', 'Pumpkin Spice Return', 'Dog-Friendly Café', 'Open Mic Night'], x => L('campaigns') + '?q=' + q(x));
+    } else if (role === 'creator') {
+      add('Brand', 'storefront', ['Grind & Co.', 'FitPulse', 'Manchester Winter Market', 'PureSkin', 'EcoHome', 'Manchester Eats', 'StyleHub', 'Bean There', 'Urban Yoga', 'Northern Cinema', 'Peak Nutrition'], x => L('opportunities') + '?q=' + q(x));
+      add('Opportunity', 'megaphone-simple', ['New Winter Menu', 'January Wellness Campaign', 'Visit & share the Winter Market', 'Skincare Product Review', 'Sustainable Living at Home', 'Top Brunch Spots Guide', 'Spring Fashion Collaboration', 'Plastic-Free Kitchen Swap', 'Winter Outfit Haul', 'Latte Art Weekend', 'First Class Free', 'Student Night Launch', 'Street Food Market Tour', 'Protein Bar Taste Test'], x => L('opportunities') + '?q=' + q(x));
+      add('Content', 'images', ['Brunch Collection', 'Winter Skincare Range', 'Top Brunch Spots', 'Voiceover · Gym Promo', 'Campaign Script', 'Plastic-Free Kitchen', 'Street Food Tour', 'Yoga Class Promo', 'Student Night Story', 'Brunch Taste Test', 'Gift Card Reel'], x => L('library') + '?q=' + q(x));
+    } else (window.stAdmFind || []).forEach(x => { if (rows.some(r => r.h === L(x.page))) rows.push({ t: x.t, k: x.k, i: x.i, h: L(x.to) + x.q, s: x.s }); });
+    const more = role === 'brand' ? [['campaigns', 'campaigns'], ['library', 'content']] : role === 'creator' ? [['opportunities', 'opportunities'], ['library', 'your content']] : [];
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const menu = document.createElement('div'); menu.className = 'top-menu ts-menu'; menu.id = 'ts-menu'; menu.hidden = true; menu.setAttribute('role', 'listbox'); menu.setAttribute('aria-label', 'Search results');
+    box.after(menu); menu.parentNode.classList.add('has-ts');
+    inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-controls', 'ts-menu'); inp.setAttribute('aria-expanded', 'false'); inp.setAttribute('autocomplete', 'off');
+    let on = 0;
+    const links = () => $$('a', menu);
+    const mark = n => { const l = links(); if (!l.length) return; on = (n + l.length) % l.length; l.forEach((a, i) => { a.classList.toggle('is-on', i === on); a.setAttribute('aria-selected', i === on); }); inp.setAttribute('aria-activedescendant', l[on].id); l[on].scrollIntoView({ block: 'nearest' }); };
+    const show = o => { menu.hidden = !o; inp.setAttribute('aria-expanded', o); if (!o) inp.removeAttribute('aria-activedescendant'); };
+    const place = () => { menu.style.left = box.offsetLeft + 'px'; menu.style.width = Math.max(box.offsetWidth, 300) + 'px'; };
+    const draw = () => {
+      const v = inp.value.trim().toLowerCase(); if (!v) { show(false); return; }
+      const hit = rows.map(r => { const t = r.t.toLowerCase(), all = (r.t + ' ' + (r.s || '')).toLowerCase(); return [t.startsWith(v) ? 0 : t.includes(' ' + v) ? 1 : all.includes(v) ? 2 : 9, r]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 7).map(x => x[1]);
+      let h = hit.map(r => `<a href="${esc(r.h)}"><i class="ph-bold ph-${r.i}"></i><span>${esc(r.t)}</span><small>${r.k}</small></a>`).join('');
+      if (!hit.length) h += `<p>Nothing called “${esc(inp.value.trim())}”.</p>`;
+      h += more.map(m => `<a class="ts-all" href="${L(m[0])}?q=${q(inp.value.trim())}"><i class="ph-bold ph-magnifying-glass"></i><span>Search ${m[1]} for “${esc(inp.value.trim())}”</span></a>`).join('');
+      menu.innerHTML = h; links().forEach((a, i) => { a.id = 'ts-' + i; a.setAttribute('role', 'option'); a.tabIndex = -1; });
+      place(); show(true); mark(0);
+    };
+    inp.addEventListener('input', draw); inp.addEventListener('focus', draw);
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (menu.hidden) return; e.preventDefault(); mark(on + (e.key === 'ArrowDown' ? 1 : -1)); }
+      else if (e.key === 'Enter') { const a = !menu.hidden && links()[on]; if (a) { e.preventDefault(); location.href = a.href; } }
+      else if (e.key === 'Escape') show(false);
+    });
+    document.addEventListener('click', e => { if (!menu.contains(e.target) && !box.contains(e.target)) show(false); });
+    inp.addEventListener('blur', () => setTimeout(() => { if (!menu.contains(document.activeElement)) show(false); }, 150));
+    addEventListener('resize', () => { if (!menu.hidden) place(); });
+  }
+  // ---------- list filters and sort (QA B-008, B-009). Pages say how: stList(list, { test: row => bool, sort: () => compare or null })
+  window.stList = (sel, o) => {
+    const list = $(sel), order = new Map(); if (!list) return { apply() {}, count: () => 0 };
+    [...list.children].forEach((r, i) => order.set(r, i));
+    const at = r => order.has(r) ? order.get(r) : -1;
+    return {
+      count: () => [...list.children].filter(r => !r.hidden && !r.classList.contains('pg-nomatch') && o.test(r)).length, // inside the open tab and search
+      apply() {
+        const rows = [...list.children], cmp = o.sort && o.sort();
+        rows.forEach(r => r.classList.toggle('f-off', !o.test(r)));
+        rows.slice().sort((a, b) => (cmp ? cmp(a, b) : 0) || at(a) - at(b)).forEach(r => list.appendChild(r));
+        list.dispatchEvent(new Event('pg-refresh'));
+      },
+    };
+  };
 
   // Live AI chat on every brand, creator and sign-in screen (GLOBAL-FEATURES.md, G1); not in the admin portal
   if (!/\/admin\//.test(location.pathname) && document.body.dataset.role !== 'admin') { const c = document.createElement('script'); c.src = new URL('../../chat.js', SELF).href; document.body.appendChild(c); }
   buildShell();
+  topSearch();
   wire();
   hashTab();
   pagers();

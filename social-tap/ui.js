@@ -80,6 +80,30 @@
     sm.addEventListener('change', sync); sync();
   });
 
+  /* ---------- FAQs: open and close smoothly, one at a time (QA W-017) ---------- */
+  const faqs = $$('details.faq-item');
+  const faqSet = (d, open) => {
+    const from = d.offsetHeight, sum = $('summary', d);
+    if (d._a) d._a.cancel();
+    if (open) d.open = true;
+    d._want = open; d.classList.toggle('is-closing', !open);
+    const done = () => { d._a = null; d.style.overflow = ''; if (!open) d.open = false; d.classList.remove('is-closing'); };
+    if (reduced || !d.animate) { done(); return; }
+    const to = open ? d.offsetHeight : sum.offsetHeight;
+    d.style.overflow = 'hidden';
+    d._a = d.animate({ height: [from + 'px', to + 'px'] }, { duration: 280, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+    d._a.onfinish = done;
+  };
+  faqs.forEach(d => {
+    d._want = d.open;
+    $('summary', d).addEventListener('click', e => {
+      e.preventDefault();
+      const open = !d._want;
+      if (open) faqs.forEach(o => { if (o !== d && o._want) faqSet(o, false); });
+      faqSet(d, open);
+    });
+  });
+
   /* ---------- Section spacing: light sections next to each other share one gap ---------- */
   const fixSpacing = () => {
     const secs = $$('main > section').filter(s => !s.hidden && getComputedStyle(s).display !== 'none');

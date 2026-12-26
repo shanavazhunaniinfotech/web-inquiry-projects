@@ -72,6 +72,8 @@
 
   function stepsNav() {
     $('#sxc-steps').innerHTML = STEPS.map(function (t, i) { var n = i + 1, ok = n === 1 || !!C.goal; return '<a href="#sx-' + n + '" class="' + (n === C.step ? 'is-on' : n < C.step ? 'done' : '') + '"' + (n === C.step ? ' aria-current="step"' : '') + (ok ? '' : ' aria-disabled="true" tabindex="-1"') + '><span class="n">' + (n < C.step ? '<i class="ph-bold ph-check"></i>' : n) + '</span><span class="t">' + t + '</span></a>'; }).join('');
+    // keep the active step in the middle on small screens (QA B-013)
+    var bar = $('#sxc-steps'), on = $('.is-on', bar); if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft += on.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - on.offsetWidth) / 2;
     $('#sxc-label').textContent = 'Step ' + C.step + ' of 6 · ' + STEPS[C.step - 1];
     $('#sxc-bar').style.width = Math.round(C.step / 6 * 100) + '%';
   }
@@ -319,7 +321,7 @@
   }
   function prevDialog() {
     var P = [['Spring Edit launch', 'buy', ['P-01', 'P-02', 'P-03'], 'MAYA10', 'spring'], ['Halo spring colour', 'book', ['S-01'], 'SARAH10', 'halo'], ['Weekend brunch', 'claim', ['V-01'], 'AISHA15', 'grind']];
-    var b = X.open({ tag: 'Start from a previous campaign', title: 'Which one?', body: '<div class="sxc-opts">' + P.map(function (p, i) { return opt('prev', i, 0, esc(p[0]), GOALS[p[1]][1] + ' · ' + D.BIZ[p[4]].name + ' · code ' + p[3]); }).join('') + '</div><div class="note mt-12"><i class="ph-duotone ph-shield-check"></i>We copy the set-up into a <b>new draft with new references</b>. Customers, orders, payouts and live codes are never copied.</div>', foot: '<button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="button" class="btn btn-primary" id="sxc-copy">Copy into a new draft</button>' });
+    var b = X.open({ tag: 'Start from a previous campaign', title: 'Which one?', body: '<div class="sxc-opts">' + P.map(function (p, i) { return opt('prev', i, 0, esc(p[0]), GOALS[p[1]][1] + ' · ' + D.BIZ[p[4]].name + ' · code ' + p[3]); }).join('') + '</div><div class="note mt-12"><i class="ph-duotone ph-shield-check"></i><span>We copy the set-up into a <b>new draft with new references</b>. Customers, orders, payouts and live codes are never copied.</span></div>', foot: '<button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="button" class="btn btn-primary" id="sxc-copy">Copy into a new draft</button>' });
     $('#sxc-copy', b).addEventListener('click', function () {
       var p = P[+$('input[name="prev"]:checked', b).value], n = blank();
       n.goal = p[1]; n.items = p[2].slice(); n.biz = p[4]; n.title = p[0] + ' (copy)'; n.creator = p[1] === 'book' ? 'sarah' : p[1] === 'claim' ? 'aisha' : 'maya'; n.code = D.CREATORS[n.creator].code.replace(/\d+$/, '') + '20';

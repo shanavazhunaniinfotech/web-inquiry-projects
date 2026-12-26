@@ -389,6 +389,11 @@
   [['creq', CREQS], ['brand', BRANDS], ['creator', CREATORS], ['verif', VERIF], ['camp', CAMPS], ['content', CONTENT], ['dispute', DISPUTES], ['payout', PAYOUTS], ['ticket', TICKETS], ['mail', MAILS], ['chat', CHATS], ['alert', ALERTS], ['team', TEAM]].forEach(a => hydrate(a[0], a[1]));
   // Neil (15 Dec): nobody waits for a manual check. Brands and creators go live at sign-up;
   // AI checks run in the background and only flag issues for the team to look at.
+  // names the top search can find (app.js)
+  window.stAdmFind = BRANDS.map(b => ({ t: b.n, k: 'Brand', i: 'storefront', page: 'brands', to: 'brand', q: '?id=' + b.id, s: b.ind + ' ' + b.city + ' ' + b.contact }))
+    .concat(CREATORS.map(c => ({ t: c.n, k: 'Creator', i: 'user', page: 'creators', to: 'creator', q: '?id=' + c.id, s: c.niche + ' ' + c.city })))
+    .concat(CAMPS.map(c => ({ t: c.t, k: 'Campaign', i: 'megaphone-simple', page: 'campaigns', to: 'campaigns', q: '?open=' + c.id })))
+    .concat(TICKETS.map(t => ({ t: t.id + ' · ' + t.t, k: 'Ticket', i: 'lifebuoy', page: 'tickets', to: 'tickets', q: '?open=' + t.id })));
   BRANDS.forEach(b => { if (b.st === 'Pending review') b.st = 'Active'; });
   CREATORS.forEach(c => { if (c.st === 'Under review') c.st = 'Active'; });
   VERIF.forEach(v => { if (v.st === 'Approved') v.st = 'Cleared'; });

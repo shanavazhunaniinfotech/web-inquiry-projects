@@ -253,7 +253,7 @@
       if (n === s) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
     });
     var on = $('#cw-steps a.is-on'), bar = $('#cw-steps');
-    if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2;
+    if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft += on.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - on.offsetWidth) / 2;
     $('#cw-label').textContent = s === 0 ? 'Get started · Choose how to begin' : 'Step ' + s + ' of 8 · ' + STEP_LABEL[s];
     $('#cw-bar').style.setProperty('--w', (s / 8 * 100) + '%');
     history.replaceState(null, '', location.search + '#step-' + s);
@@ -419,12 +419,13 @@
   RENDER[7] = function () {
     var manual = R.route === 'manual', missing = missingTerms();
     $('#cw-brief-note').innerHTML = '<i class="ph-duotone ph-' + (missing.length ? 'warning' : 'sparkle') + '"></i><div>' + (manual ? '<b class="strong">Write your brief.</b> Fill in each section, or ask AI to draft a field. ' : '<b class="strong">Drafted from your approved choices.</b> Edit anything, regenerate one field, and confirm each section. Confirmed sections are kept. ') + (missing.length ? '<b>Missing commercial terms: ' + missing.join(', ') + '.</b> Add them before you publish.' : '') + '</div>';
+    var was = {}; $$('#cw-brief details').forEach(function (d) { was[d.dataset.sec] = d.open; }); // keep sections as the user left them
     $('#cw-brief').innerHTML = BRIEF.map(function (sec, i) {
       var ok = R.briefOk && R.briefOk[sec[0]], miss = sec[3].filter(function (f) { return f[2] && !((R.brief[f[0]] || {}).v || '').trim(); }).length;
-      return '<details class="card cw-sec-card"' + (i < 2 || miss || !ok && i === 4 ? ' open' : '') + ' data-sec="' + sec[0] + '"><summary><h3><i class="ph-duotone ph-' + sec[2] + '"></i>' + esc(sec[1]) + '</h3>' + (ok ? '<span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Confirmed</span>' : miss ? '<span class="cw-miss">' + miss + ' missing</span>' : '') + '<i class="ph-bold ph-caret-down"></i></summary><div class="cw-sec-body"><p class="xs muted" style="margin:0 0 4px">' + esc(SECDESC[sec[0]]) + '</p>'
+      return '<details class="card cw-sec-card"' + ((sec[0] in was ? was[sec[0]] : i < 2 || miss || !ok && i === 4) ? ' open' : '') + ' data-sec="' + sec[0] + '"><summary><h3><i class="ph-duotone ph-' + sec[2] + '"></i>' + esc(sec[1]) + '</h3>' + (ok ? '<span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Confirmed</span>' : miss ? '<span class="cw-miss">' + miss + ' missing</span>' : '') + '<i class="ph-bold ph-caret-down"></i></summary><div class="cw-sec-body"><p class="xs muted" style="margin:0 0 4px">' + esc(SECDESC[sec[0]]) + '</p>'
         + sec[3].map(function (f) {
           var v = (R.brief[f[0]] || {}).v || '', isMiss = f[2] && !v.trim();
-          return '<div class="cw-field' + (isMiss ? ' is-missing' : '') + '"><label for="bf-' + f[0] + '">' + esc(f[1]) + (isMiss ? ' <span class="cw-miss">Missing: needs your decision</span>' : '') + '</label><textarea class="textarea" id="bf-' + f[0] + '" data-bf="' + f[0] + '" rows="2"' + (ok ? ' readonly' : '') + '>' + esc(v) + '</textarea>'
+          return '<div class="cw-field' + (isMiss ? ' is-missing' : '') + '"><label for="bf-' + f[0] + '">' + esc(f[1]) + (isMiss ? ' <span class="cw-miss">Missing: needs your decision</span>' : '') + '</label><textarea class="textarea" id="bf-' + f[0] + '" data-bf="' + f[0] + '" rows="2">' + esc(v) + '</textarea>'
             + (ok ? '' : '<div class="row"><button type="button" class="btn btn-sm btn-ghost" data-bf-ai="' + f[0] + '"><i class="ph-bold ph-' + (v ? 'arrows-clockwise' : 'sparkle') + '"></i>' + (v ? 'Regenerate' : (isMiss ? 'Suggest terms' : 'Draft with AI')) + '</button></div>') + '</div>';
         }).join('')
         + '<div class="cw-acts"><button type="button" class="btn btn-sm ' + (ok ? 'btn-soft' : 'btn-dark') + '" data-sec-ok="' + sec[0] + '">' + (ok ? 'Edit this section' : '<i class="ph-bold ph-check"></i>Confirm section') + '</button></div></div></details>';
@@ -649,7 +650,10 @@
     if (t.dataset.pf === 'areas') { R.people.areas = t.value; save(); return; }
     if (t.dataset.pf === 'radius') { R.people.radius = +t.value; $('#cw-rv').textContent = t.value + (t.value === '1' ? ' mile' : ' miles'); matches(); save(); return; }
     if (t.id === 'cw-total') { R.budget.total = t.value ? +t.value : ''; costs(); save(); return; }
-    if (t.dataset.bf) { var b = R.brief[t.dataset.bf] || (R.brief[t.dataset.bf] = {}); b.v = t.value; b.edited = true; var fld = t.closest('.cw-field'); if (fld && t.value.trim()) { fld.classList.remove('is-missing'); var m = $('.cw-miss', fld); if (m) m.remove(); } save(); return; }
+    if (t.dataset.bf) {
+      // typing in a confirmed section reopens it, so it has to be confirmed again (QA B-015)
+      var bs = secOf(t.dataset.bf); if (bs && R.briefOk && R.briefOk[bs]) { R.briefOk[bs] = false; R.approved = false; var bv = t.value, bp = t.selectionStart, bid = t.id; (R.brief[t.dataset.bf] || (R.brief[t.dataset.bf] = {})).v = bv; RENDER[7](); t = $('#' + bid); t.focus({ preventScroll: true }); t.setSelectionRange(bp, bp); }
+      var b = R.brief[t.dataset.bf] || (R.brief[t.dataset.bf] = {}); b.v = t.value; b.edited = true; var fld = t.closest('.cw-field'); if (fld && t.value.trim()) { fld.classList.remove('is-missing'); var m = $('.cw-miss', fld); if (m) m.remove(); } save(); return; }
   });
   // keyboard: option cards act like buttons
   document.addEventListener('keydown', function (e) {

@@ -689,5 +689,20 @@
     else if (location.hash === '#camp-invites') setTimeout(function () { $('#camp-invites').scrollIntoView({ block: 'start' }); }, 300);
   })();
 </script>
+<script>
+// Location, type, date and sort (same fix as QA B-008 / B-009). The sample dates are set around 16 Dec 2026.
+(function () {
+  const bar = document.getElementById('op-q').closest('.toolbar'), s = n => bar.querySelector(`select[aria-label="${n}"]`), loc = s('Location'), ty = s('Type'), da = s('Date'), so = s('Sort');
+  const NOW = +new Date('16 Dec 2026'), t = (r, q) => ((r.querySelector(q) || {}).textContent || '').trim();
+  const due = r => +new Date((t(r, '.meta').match(/Due (\d+ \w+ \d+)/) || [])[1]) || 9e14, pay = r => parseFloat(t(r, '.op-reward b').replace(/[^\d.]/g, '')) || 0;
+  const place = r => { const m = t(r, '.meta'); return loc.value === 'UK (remote)' ? /UK \(remote\)|Product delivery/.test(m) : m.includes(loc.value); };
+  const kind = r => { const x = t(r, '.meta'); return ty.value === 'Content only' ? /Content only/.test(x) : ty.value === 'Visit & share' ? /Visit & share/.test(x) : /review|taste test/i.test(t(r, 'h3')); };
+  const L = stList('.op-list', {
+    test: r => (!loc.selectedIndex || place(r)) && (!ty.selectedIndex || kind(r)) && (!da.selectedIndex || (due(r) >= NOW && due(r) <= (da.selectedIndex === 1 ? NOW + 7 * 864e5 : +new Date('31 Dec 2026')))),
+    sort: () => [null, (a, b) => pay(b) - pay(a), (a, b) => (due(a) < NOW) - (due(b) < NOW) || due(a) - due(b)][so.selectedIndex],
+  });
+  [loc, ty, da, so].forEach(x => x.addEventListener('change', L.apply));
+})();
+</script>
 </body>
 </html>

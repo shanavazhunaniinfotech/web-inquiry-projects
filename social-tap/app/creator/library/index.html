@@ -375,6 +375,7 @@
       a._doc = d; return a;
     }
     docs.slice().reverse().forEach(function (d) { grid.insertBefore(docCard(d), grid.firstChild); });
+    if ($('#lb-q').value) $('#lb-q').dispatchEvent(new Event('input', { bubbles: true })); // search the added documents too
     var dt = $('[data-tabs="lb"] [data-tab="docs"] .n'); if (dt) dt.textContent = docs.length;
     var all = $('[data-tabs="lb"] [data-tab="all"] .n'); if (all) all.textContent = $$('#lb-grid > article').length;
     var up = $('[data-tabs="lb"] [data-tab="uploads"] .n'); if (up) up.textContent = $$('#lb-grid > article[data-cat~="uploads"]').length;
@@ -471,6 +472,17 @@
       f.chat.push(['You', 'I\'ve uploaded ' + v + ' with the changes.', 'Today ' + now()]); f.sent = true; saveFb(); draw(); cardState(cur); var fu = $('.fb-up'); if (fu) { fu.tabIndex = -1; fu.focus({ preventScroll: true }); } toast(v + ' sent to ' + f.b.replace(/&amp;/g, '&') + ' for approval');
     });
   })();
+</script>
+<script>
+// Brand, campaign, type and status filters (same fix as QA B-008 / B-009)
+(function () {
+  const s = n => document.querySelector(`.lb-tools select[aria-label="${n}"]`), F = ['Brand', 'Campaign', 'Content type', 'Status'].map(s);
+  const t = (r, q) => ((r.querySelector(q) || {}).textContent || '').trim();
+  const TYPE = { Video: /reel|video/i, Image: /image/i, Audio: /audio/i, Document: /document/i };
+  const L = stList('#lb-grid', { test: r => (!F[0].selectedIndex || t(r, '.who b') === F[0].value) && (!F[1].selectedIndex || t(r, 'h3') === F[1].value) && (!F[2].selectedIndex || TYPE[F[2].value].test(t(r, '.spec') + ' ' + t(r, '.badge')))
+    && (!F[3].selectedIndex || t(r, '.badge').replace('brand ', '') === F[3].value) });
+  F.forEach(x => x.addEventListener('change', L.apply));
+})();
 </script>
 </body>
 </html>
