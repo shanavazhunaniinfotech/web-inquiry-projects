@@ -772,3 +772,33 @@ html.pv-open, html.pv-open body { overflow: hidden; }
 .lib-cat { padding: 0; }
 .lib-cat select { width: 100%; padding: 0 48px 0 54px; border-radius: 999px; }
 .lib-cat > i:first-child { position: absolute; left: 20px; pointer-events: none; }
+/* ---------- QA round 4 ---------- */
+@media (min-width: 681px) and (max-width: 1024px) {
+  .stat-strip:not(.stat-strip--ticks) { grid-template-columns: repeat(4, 1fr); padding: 20px 18px 20px 28px; }   /* W-021 */
+  .stat-strip:not(.stat-strip--ticks) li { padding: 0 10px; }
+  .stat-strip:not(.stat-strip--ticks) li:nth-child(3) { border-left: 2px solid var(--pink-100); }
+}
+.page-hero { overflow: visible; overflow-x: clip; }   /* W-022: photo shadows were cut at the bottom edge */
+@media (max-width: 1024px) {
+  .fd-pills { margin: -10px -24px -6px; padding: 10px 24px 36px; scroll-padding-left: 24px; }
+  .pv-nav, .pv-prev, .pv-next { top: 50%; margin-top: -22px; }   /* W-023: centred on the popup */
+  .pv-prev { left: max(8px, calc(50% - 342px)); } .pv-next { right: max(8px, calc(50% - 342px)); }
+}
+@media (max-width: 680px) {
+  .fd-pills { margin: -10px -16px -6px; padding: 10px 16px 36px; }
+  /* phones: the popup fills the screen and the photo is its top part, so the arrows stay centred on the photo, clear of the text */
+  .pv-nav, .pv-prev, .pv-next { top: 21vh; }
+}
+/* Training category menu: roomy options in browsers that allow styling the list (B-027) */
+@supports (appearance: base-select) {
+  .lib-cat select, .lib-cat select::picker(select) { appearance: base-select; }
+  .lib-cat select { display: flex; align-items: center; width: 100%; min-width: 0; }
+  .lib-cat select::picker-icon { display: none; }
+  .lib-cat select::picker(select) { margin-top: 12px; padding: 8px; min-width: 240px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow-lg); }
+  .lib-cat option { padding: 11px 14px; border-radius: 12px; font-weight: 500; color: var(--ink); }
+  .lib-cat option:hover, .lib-cat option:focus-visible { background: var(--pink-50); outline: 0; }
+  .lib-cat option:checked { background: var(--pink); color: #fff; font-weight: 700; }
+  .lib-cat option::checkmark { display: none; }
+}
+html.pv-open .stc-fab { display: none; }   /* the chat button covered the popup's own button on phones */
+@media (max-width: 860px) { .ctx-tabs { margin: -8px -16px -10px; padding: 12px 16px 32px; } }

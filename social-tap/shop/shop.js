@@ -3,6 +3,26 @@
    Each page: <body class="shop" data-shop="<page>"> + shop.js + one page file that registers SHOP.pages[<page>]. */
 (function () {
   'use strict';
+  /* questions: open and close smoothly, one at a time, like the website (QA S-012, S-013) */
+  const faqSet = (d, open) => {
+    const from = d.offsetHeight, sum = d.querySelector('summary');
+    if (d._a) d._a.cancel();
+    if (open) d.open = true;
+    d._want = open; d.classList.toggle('is-closing', !open);
+    const done = () => { d._a = null; d.style.overflow = ''; if (!open) d.open = false; d.classList.remove('is-closing'); };
+    if (!d.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+    const to = open ? d.offsetHeight : sum.offsetHeight;
+    d.style.overflow = 'hidden';
+    d._a = d.animate({ height: [from + 'px', to + 'px'] }, { duration: 280, easing: 'cubic-bezier(.4, 0, .2, 1)' });
+    d._a.onfinish = done;
+  };
+  document.addEventListener('click', e => {
+    const sum = e.target.closest('details.faq-item > summary'); if (!sum) return;
+    e.preventDefault();
+    const d = sum.parentNode, want = x => x._want === undefined ? x.open : x._want, open = !want(d);
+    if (open) document.querySelectorAll('details.faq-item').forEach(o => { if (o !== d && want(o)) faqSet(o, false); });
+    faqSet(d, open);
+  });
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const R = '../../';                       // site root (pages live at shop/<slug>/)

@@ -78,7 +78,16 @@
     else if (location.hash === '#for-brands') goSide('brand', false, quiet);
     else if (/^#[\w-]+$/.test(location.hash)) {   // a section that belongs to one side (e.g. #join from the phone menu on another page)
       const t = document.querySelector(location.hash);
-      if (t && t.dataset.only) { setMode(t.dataset.only, true); requestAnimationFrame(() => t.scrollIntoView()); }
+      if (t && t.dataset.only) {
+        setMode(t.dataset.only, true); requestAnimationFrame(() => t.scrollIntoView());
+        // photos and sliders above still settle for a moment: keep the section in place until then, or until the visitor moves (QA W-019)
+        let moved = false, n = 0;
+        ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { moved = true; }, { once: true, passive: true }));
+        const hold = setInterval(() => {
+          if (moved || ++n > 14) { clearInterval(hold); return; }
+          if (n > 3 && Math.abs(t.getBoundingClientRect().top - 90) > 6) t.scrollIntoView({ behavior: 'instant' });
+        }, 250);
+      }
     }
   };
   fromHash(true); addEventListener('hashchange', () => fromHash(false));

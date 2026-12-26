@@ -52,7 +52,7 @@ p { margin: 0; }
 .nav a.is-active { background: var(--ink); color: #fff; font-weight: 600; }
 .nav a.is-active i { color: var(--tap-pink); }
 .nav .count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--pink); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
-.nav-group { font-family: var(--f-label); font-size: 15px; letter-spacing: .05em; color: var(--muted); padding: 6px 12px 2px; }
+.nav-group { font-family: var(--f-label); font-size: 16px; letter-spacing: .05em; color: var(--ink); padding: 8px 12px 10px; }   /* B-029 */
 .mb-12 { margin-bottom: 12px; }
 .nav-sep { height: 1px; background: var(--line); margin: 8px 6px; }
 .side-promo { margin-top: auto; background: linear-gradient(150deg, var(--pink-50), var(--pink-100)); border-radius: 18px; padding: 16px; position: relative; overflow: hidden; }
@@ -270,6 +270,7 @@ a.stat:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -18px rgba(1
 .sq { aspect-ratio: 1; } .thumb.wide { aspect-ratio: 16/9; } .thumb.tall { aspect-ratio: 4/5; }
 
 /* ---------- Lists and tables ---------- */
+:where(ul, ol).list { list-style: none; margin: 0; padding: 0; }   /* B-028: the browser's own bullet gap */
 .list { display: flex; flex-direction: column; }
 .list > .li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); min-width: 0; }
 .list > .li:first-child { border-top: 0; padding-top: 0; }
@@ -645,8 +646,8 @@ a.is-locked { opacity: .55; cursor: not-allowed; }
 .tr-row .tr-cont .tr-ic { width: 64px; height: 64px; font-size: 32px; border-radius: 18px; }
 @media (max-width: 1200px) { .tr-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .tr-row .tr-cont { grid-column: 1 / -1; } }
 @media (max-width: 700px) { .tr-row { grid-template-columns: minmax(0, 1fr); } }
-.tr-lib { border-radius: 22px; overflow: hidden; background: #FFF7FA; border: 1px solid var(--pink-100); }
-.tr-lib iframe { display: block; width: 100%; border: 0; min-height: 600px; }
+.tr-lib { border-radius: 22px; overflow: hidden; padding: 20px 0; background: #FFF7FA; border: 1px solid var(--pink-100); }
+.tr-lib iframe { display: block; width: 100%; border: 0; min-height: 320px; }
 
 /* Creator opportunities: full campaign pop-out + brand profile */
 .op-full-box { width: min(980px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
@@ -792,3 +793,54 @@ header img[src$="/logo.svg"], header img[src$="/logo-light.svg"], aside img[src$
   .cl-tbl td.dl-cell { text-align: right; vertical-align: middle; }
 }
 @media (max-width: 340px) { main h1.mt-8 { font-size: 26px; } }
+/* ---------- QA round 4 ---------- */
+.num { white-space: nowrap; }                                        /* B-026 */
+.chat-list > .pager { margin: 0; padding: 12px 16px 14px; }          /* B-019 */
+/* B-025: five boxes in a row are narrow, so the icon sits above the number */
+@media (min-width: 681px) and (max-width: 1720px) { .g-5 > .stat { flex-direction: column; gap: 10px; } }
+@media (max-width: 900px) and (min-width: 681px) { .g-5 > .stat .stat-val, .g-4 > .stat .stat-val { font-size: 23px; } }
+@media (min-width: 1101px) and (max-width: 1480px) { .g-4 > .stat { flex-direction: column; gap: 10px; } }
+.co-bal .stat-val { font-size: clamp(20px, 1.5vw, 28px); }
+@media (max-width: 1100px) { .co-bal .stat-val { font-size: 22px; } }
+/* small phones (320px): nothing pushes the page wider than the screen */
+@media (max-width: 380px) { .sx-bpv, .sx-bpframe { min-width: 0; } .sx-bpv { grid-template-columns: minmax(0, 1fr); padding: 10px; } .li.sx-prop { flex-wrap: wrap; } .lb-att { grid-template-columns: minmax(0, 1fr); } .lb-att-track, .lb-att > * { min-width: 0; } .mp-card { min-width: 0; flex-wrap: wrap; } }
+/* ---------- QA round 5 ---------- */
+/* B-031: the open list of every dropdown matches the rest of the design, in browsers that allow it */
+@supports (appearance: base-select) {
+  select.select, select#sx-biz, select#adm-viewas { appearance: base-select; }
+  select.select::picker(select), select#sx-biz::picker(select), select#adm-viewas::picker(select) { appearance: base-select; margin: 6px 0; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 18px 40px -16px rgba(14,14,18,.35); max-height: 320px; scrollbar-width: thin; }
+  select.select, select#sx-biz, select#adm-viewas { display: inline-flex; align-items: center; min-height: 0; }
+  select.select::picker-icon, select#sx-biz::picker-icon, select#adm-viewas::picker-icon { display: none; }
+  select#sx-biz { padding: 0 26px 0 0; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230E0E12' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center; }
+  :is(select.select, select#sx-biz, select#adm-viewas) option { padding: 9px 12px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--ink); white-space: normal; min-height: 0; }
+  :is(select.select, select#sx-biz, select#adm-viewas) option:is(:hover, :focus-visible) { background: var(--pink-50); outline: 0; }
+  :is(select.select, select#sx-biz, select#adm-viewas) option:checked { background: var(--pink); color: #fff; font-weight: 700; }
+  :is(select.select, select#sx-biz, select#adm-viewas) option::checkmark { display: none; }
+}
+/* B-032: rows that slide sideways show a thin scrollbar on tablet and phone */
+@media (max-width: 1100px) {
+  .tabs, .pills, .steps, .sx-subnav, .lb-att-track, .adm-folders, .adm-set-nav, .tbl-wrap { scrollbar-width: auto !important; }
+  :is(.tabs, .pills, .steps, .sx-subnav, .lb-att-track, .adm-folders, .adm-set-nav, .tbl-wrap)::-webkit-scrollbar { display: block !important; height: 4px; }
+  :is(.tabs, .pills, .steps, .sx-subnav, .lb-att-track, .adm-folders, .adm-set-nav, .tbl-wrap)::-webkit-scrollbar-track { background: #F1ECF0; border-radius: 4px; }
+  :is(.tabs, .pills, .steps, .sx-subnav, .lb-att-track, .adm-folders, .adm-set-nav, .tbl-wrap)::-webkit-scrollbar-thumb { background: var(--pink); border-radius: 4px; }
+  .pills { padding-bottom: 10px; }
+}
+/* B-030: codes and names in tables stay on one line */
+.tbl td:first-child > b, .tbl .who b { white-space: nowrap; }
+/* B-033: number boxes: two on a row on phones; the last one fills the row when it is alone */
+@media (max-width: 680px) {
+  .grid:has(> .stat) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid:has(> .stat) > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (min-width: 681px) { .cx-stats { grid-template-columns: repeat(3, minmax(0, 230px)); } .cx-stats .stat { padding: 14px 16px; } }
+.mp-card > div { min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 1101px) and (max-width: 1240px) { .g-4 > .stat .stat-val { font-size: 23px; } }
+@media (max-width: 400px) { .grid > .stat { padding: 12px; } .grid > .stat .stat-val { font-size: 18px; } }
+@media (max-width: 380px) { .badge { white-space: normal; } }
+/* ---------- QA round 6 ---------- */
+.sx-bpv { grid-template-columns: minmax(0, 1fr); } .sx-bpv .sx-bpframe { min-width: 0; }   /* B-035, B-036: the preview stays inside its box */
+.sx-prevwrap { align-self: start; }                                                          /* B-036: no empty space under it */
+/* B-038: opening a dropdown lights up the whole field, icon included, instead of drawing a line around the text */
+.sx-biz select:focus, .sx-biz select:focus-visible, .adm-viewas select:focus, .adm-viewas select:focus-visible { outline: 0; box-shadow: none; }
+.sx-biz:focus-within, .adm-viewas:focus-within { border-color: var(--pink); box-shadow: 0 0 0 4px var(--pink-50); }
+select.select:focus-visible { outline: 0; }

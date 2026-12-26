@@ -413,7 +413,10 @@
   const one = n => n.replace(/\bpeople$/, 'person').replace(/ies$/, 'y').replace(/(?<!s)s$/, '');
   function pagers() {
     $$('[data-paginate]').forEach(list => {
-      const per = +list.dataset.paginate || 9, noun = list.dataset.noun || 'items';
+      const base = +list.dataset.paginate || 9, noun = list.dataset.noun || 'items';
+      // card grids: fill the last row before starting the next page, whatever the number of columns (QA B-021)
+      let per = base;
+      const perPage = () => { const c = getComputedStyle(list); if (c.display !== 'grid' || !list.offsetParent) return per; const n = c.gridTemplateColumns.split(' ').length; return n > 1 ? Math.ceil(base / n) * n : base; };
       const items = () => [...list.children];
       const host = list.closest('.tbl-wrap') || list;
       const pg = document.createElement('div');
@@ -431,7 +434,7 @@
         if (a > 2) out.push('…'); for (let i = a; i <= b; i++) out.push(i); if (b < n - 1) out.push('…'); out.push(n); return out;
       };
       const render = () => {
-        busy = true;
+        busy = true; per = perPage();
         const all = items(), vis = all.filter(ok), total = vis.length, pages = Math.max(1, Math.ceil(total / per));
         page = Math.min(Math.max(1, page), pages);
         all.forEach(el => el.classList.remove('pg-off'));
@@ -462,6 +465,7 @@
       });
       list.addEventListener('pg-refresh', () => { page = 1; render(); });
       render();
+      if (window.ResizeObserver) new ResizeObserver(() => { if (perPage() !== per) render(); }).observe(list);
       // ?q=words from the top search
       const start = q && new URLSearchParams(location.search).get('q');
       if (start) { q.value = start; q.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => q.scrollIntoView({ block: 'center' }), 60); }
@@ -550,3 +554,8 @@
   var t = 0; new MutationObserver(function () { if (!t) t = requestAnimationFrame(function () { t = 0; sync(); }); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   sync();
 })();
+/* rows of tabs that slide: start with the open tab in view (QA B-032) */
+window.addEventListener('load', () => setTimeout(() => document.querySelectorAll('.sx-subnav, .tabs, .pills').forEach(r => {
+  const on = r.querySelector('.is-on, [aria-selected="true"]'); if (!on || r.scrollWidth <= r.clientWidth) return;
+  const a = on.getBoundingClientRect(), b = r.getBoundingClientRect(); r.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+}), 300));

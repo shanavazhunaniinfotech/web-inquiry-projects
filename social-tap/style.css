@@ -1819,3 +1819,29 @@ header img[src$="/logo.svg"], header img[src$="/logo-light.svg"], aside img[src$
   .guarantee { grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; padding: 18px; }
   .guarantee .shield { width: 44px; height: 44px; font-size: 1.5rem; border-radius: 13px; }
 }
+/* ---------- QA round 4 ---------- */
+/* shadows: the next section's background no longer paints over a card's shadow (W-022) */
+main > .section > .container { position: relative; z-index: 1; }
+.feed { padding-bottom: 46px; margin-bottom: -24px; }
+@media (max-width: 680px) {
+  .courses { margin: -8px -16px -22px; padding: 12px 16px 38px; scroll-padding-left: 16px; }
+}
+/* "Start learning today" and the same dark box on other pages: text left, buttons right on tablet (W-021) */
+@media (min-width: 681px) and (max-width: 1180px) {
+  .cta-row > .footer-cta:not(.footer-cta--people) { flex-direction: row; align-items: center; justify-content: space-between; gap: 34px; padding: 34px 40px; }
+  .cta-row > .footer-cta:not(.footer-cta--people) > :first-child { flex: 1; min-width: 0; }
+  .cta-row > .footer-cta:not(.footer-cta--people) .footer-cta-btns { flex: none; flex-direction: column; align-items: stretch; }
+  .cta-row > .footer-cta:not(.footer-cta--people) .footer-cta-btns .btn { justify-content: center; }
+}
+/* ---------- QA round 5: dark "get started" box ---------- */
+@media (min-width: 681px) and (max-width: 1180px) {
+  .cta-row > .footer-cta, .cta-row .footer-cta--people, .cta-row > .footer-cta:not(.footer-cta--people) { padding: 20px 118px 20px 20px; gap: 20px; }   /* W-032 */
+  .cta-row > .footer-cta::after { display: block; right: -56px; width: 130px; }   /* W-030: the pink shape on tablet */
+}
+@media (min-width: 681px) and (max-width: 760px) { .cta-row .footer-cta--people { grid-template-columns: minmax(0, 1fr); } .cta-row .footer-cta--people .cta-socials { justify-items: start; } }
+@media (max-width: 680px) {
+  .cta-row > .footer-cta::after { display: block; top: -88px; right: -34px; bottom: auto; width: 50px; height: 140px; transform: rotate(32deg); }   /* W-030: on phones it sits in the corner, clear of the text */
+}
+@media (max-width: 345px) { .footer-cta .btn { font-size: .88rem; padding-inline: 12px; } }
+/* ---------- QA round 6 ---------- */
+.sbk-grid .sbk-p { display: flex; flex-direction: column; } .sbk-grid .sbk-p > .sbk-buy { margin-top: auto; }   /* W-035: the buttons share one bottom line */
