@@ -80,7 +80,7 @@ $('.cart').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const { a, n } = b.dataset, l = bag[n];
   if (a === '+') l.q = Math.min(9, l.q + 1); if (a === '-') --l.q || bag.splice(n, 1); if (a === 'x') bag.splice(n, 1);
   if (a === 's') { l.sub = !l.sub; l.freq = l.freq || 0; const o = bag.find(x => x !== l && same(x, l)); if (o) { o.q = Math.min(9, o.q + l.q); bag.splice(n, 1); } }
-  if (a === 'u') return put({ i: n, q: 1 }), toast(`${ITEM[n].name} added`), $('.cart .x').focus();
+  if (a === 'u') return put({ i: n, q: 1 }), $('.cart .x').focus();
   if (a === 'stack') return addStack(); if (a === 'pay') return toast('Design preview: Shopify checkout opens here on the live store.');
   draw(); const f = $(`.cart [data-a="${a}"][data-n="${n}"]`) || $('.cart .x'); f.focus();
 });
