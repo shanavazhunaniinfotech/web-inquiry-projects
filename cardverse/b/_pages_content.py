@@ -308,7 +308,7 @@ legal('privacy', 'Privacy notice', ['Privacy', 'g:notice'], 'What information Ca
     ('Contact', P('To ask about your information, <a href="../contact/">contact us</a>.'))])
 legal('cookies', 'Cookies', ['Cookie', 'g:choices'], 'How CardVerse uses cookies and browser storage.', 'What is saved in your browser, and why.', [
     ('What this prototype uses', P('No advertising or tracking cookies. It saves three things in your browser so the demo works:') + U('Your demo sign-in', 'Your basket', 'Your chat with the assistant')),
-    ('Other companies', P('Photos load from Pexels and fonts load from Google Fonts. They receive your IP address when your browser asks for those files.')),
+    ('Other companies', P('Fonts load from Google Fonts. Google receives your IP address when your browser asks for them.')),
     ('What the full site may use', U('Essential: sign-in, basket and security. Always on.', 'Statistics: how pages are used. Only if you agree.', 'Marketing: only if you agree.')),
     ('Changing your mind', P('You can clear saved data in your browser settings at any time. The full site would also have a cookie choice panel on this page.'))])
 legal('competition-rules', 'Competition rules', ['Fair', 'g:and free'], 'Rules and the free entry route for CardVerse competitions.', 'The rules for every CardVerse competition, including how to enter free.', [
@@ -324,7 +324,7 @@ legal('accessibility', 'Accessibility', ['Made for', 'g:everyone'], 'How CardVer
     ('What we do', U('Pages work with a keyboard, and you can see where you are.', 'Buttons and forms have clear labels for screen readers.', 'Text can be enlarged without breaking the page.', 'Moving parts stop if your device asks for less motion.')),
     ('What still needs work', P('This is a prototype. It has not had a full accessibility audit yet, and live video will need captions. We will list known problems here.')),
     ('Tell us', P('If something is hard to use, <a href="../contact/">tell us</a>. Say which page it was and what you use to browse, and we will try to fix it.'))], False)
-page('photo-credits', 'Photo credits', 'Thank you to the photographers.', f'<section class="x-hero tight lg-h"><div class="b-wrap">{h1("Photo", "g:credits")}<p class="b-lead">Photos from Pexels, used under the Pexels licence. Thank you to the photographers.</p></div></section>' + sec('<ul class="cr" id="creditList"></ul><p class="x-p">The CardVerse character and logo are from the CardVerse concept design. The card, box and slab artwork was drawn for this website, and all the card names are made up.</p>', True, '', 'x-top'))
+page('photo-credits', 'Image credits', 'How the pictures on CardVerse were made.', f'<section class="x-hero tight lg-h"><div class="b-wrap">{h1("Image", "g:credits")}<p class="b-lead">The characters and scenes on this website were created for CardVerse with AI tools. No stock photos are used.</p></div></section>' + sec('<p class="x-p">The CardVerse character and logo are from the CardVerse concept design. The card, box and slab artwork was drawn for this website, and all the card names are made up.</p>', True, '', 'x-top'))
 
 
 # ------------------------------------------------------------------ list of every page, for review
@@ -357,7 +357,7 @@ LIST = [
     ('Legal', [
         ('terms/', 'Terms', 'Rules for using CardVerse'), ('privacy/', 'Privacy', 'How personal data is used'), ('cookies/', 'Cookies', 'What is saved on your device'),
         ('competition-rules/', 'Competition rules', 'Free entry, draws and winners'), ('accessibility/', 'Accessibility', 'Making the site work for everyone'),
-        ('photo-credits/', 'Photo credits', 'Thanks to the photographers')]),
+        ('photo-credits/', 'Image credits', 'How the pictures were made')]),
 ]
 
 

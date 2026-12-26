@@ -465,5 +465,4 @@
     function find() { var w = by('hq').value.trim().toLowerCase().split(/\s+/).filter(Boolean), n = 0; $$('section', el).forEach(function (s) { var c = 0; $$('details', s).forEach(function (d) { var t = ($('h2', s).textContent + ' ' + d.textContent).toLowerCase(), m = w.every(function (y) { return t.indexOf(y) > -1; }); d.hidden = !m; d.open = m && w.length > 0; c += m; }); s.hidden = !c; n += c; }); $('.ct-n', el).textContent = w.length ? n + (n === 1 ? ' answer' : ' answers') : ''; $('.ct-none', el).hidden = !!n; }
     by('hq').addEventListener('input', find); by('helpSearch').addEventListener('submit', function (e) { e.preventDefault(); find(); by('answers').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); });
   });
-  on('creditList', function (el) { el.innerHTML = CV.creditNames.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join(''); });
 })(window.CV);

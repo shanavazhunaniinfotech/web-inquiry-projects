@@ -87,7 +87,7 @@
   var TYPE = { fixed: 'Buy now', auction: 'Auction', offers: 'Open to offers' };
 
   function card(x, kind) {
-    var im = x.img ? '<img src="' + CV.img(x.img[0], x.img[1], 480) + '" alt="' + esc(CV.ALT[x.img[0]]) + '" loading="lazy" width="480" height="360">' : '';
+    var im = x.img ? '<img src="' + CV.img(x.img[0], x.img[1], 480) + '" alt="' + esc(CV.alt(x.img[0], x.img[1])) + '" loading="lazy" width="480" height="360">' : '';
     var badge = '', meta = '', price = '';
     if (kind === 'listing') { badge = x.type === 'auction' ? ic('clock') + ' ' + x.ends : TYPE[x.type]; meta = esc(x.grade) + ' · ' + esc(x.seller); price = gbp(x.price) + (x.type === 'auction' ? '<small>' + x.bids + ' bids</small>' : ''); }
     if (kind === 'rip') { badge = x.window; meta = 'Host: ' + esc(x.host) + ' · ' + x.spots + ' packs left'; price = gbp(x.price) + '<small>per pack</small>'; }
@@ -97,7 +97,7 @@
     return '<button type="button" class="cv-card" data-open="item:' + x.id + '"><span class="cv-card-img">' + im + '<span class="cv-badge">' + badge + '</span></span><span class="cv-card-b"><strong>' + esc(x.title) + '</strong><span class="cv-meta">' + meta + '</span><span class="cv-price">' + price + '</span></span></button>';
   }
   function showCard(s) {
-    return '<button type="button" class="cv-card cv-show" data-open="watch:' + s.id + '"><span class="cv-card-img"><img src="' + CV.img(s.img[0], s.img[1], 480) + '" alt="' + esc(CV.ALT[s.img[0]]) + '" loading="lazy" width="480" height="360">' +
+    return '<button type="button" class="cv-card cv-show" data-open="watch:' + s.id + '"><span class="cv-card-img"><img src="' + CV.img(s.img[0], s.img[1], 480) + '" alt="' + esc(CV.alt(s.img[0], s.img[1])) + '" loading="lazy" width="480" height="360">' +
       (s.live ? '<span class="cv-live">LIVE</span><span class="cv-view">' + ic('eye') + ' ' + s.viewers + '</span>' : '<span class="cv-soon">' + esc(s.when) + '</span>') + '</span><span class="cv-card-b"><strong>' + esc(s.title) + '</strong><span class="cv-meta">' + esc(s.kind) + ' · ' + esc(s.host) + '</span><span class="cv-price cv-join">' + (s.live ? 'Join Live' : 'Set reminder') + '</span></span></button>';
   }
   CV.showCard = showCard;
@@ -198,7 +198,7 @@
     var p = spec.split(':'), n = p[0], arg = p.slice(1).join(':');
     if (n === 'signup') return signup(null, opener);
     if (n === 'login') return login(null, opener);
-    if (n === 'how') return simple('How CardVerse works', '<div class="cv-poster"><img src="' + CV.img('live', 1, 900) + '" alt="' + esc(CV.ALT.live) + '"><button type="button" class="cv-playbig" data-toast="The demo video is coming next." aria-label="Play demo video">' + ic('play') + '</button></div><ol class="cv-steps">' +
+    if (n === 'how') return simple('How CardVerse works', '<div class="cv-poster"><img src="' + CV.img('live', 1, 900) + '" alt="' + esc(CV.alt('live', 1)) + '"><button type="button" class="cv-playbig" data-toast="The demo video is coming next." aria-label="Play demo video">' + ic('play') + '</button></div><ol class="cv-steps">' +
       ['<b>1</b><span>Join free in about a minute.</span>', '<b>2</b><span>Find cards, join live shows, enter competitions, or sell your own.</span>', '<b>3</b><span>Pay safely. Your payment is held until your cards arrive.</span>'].map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>', '<div class="cv-cta-row"><button class="cv-btn" data-open="signup">Get Started Free</button></div>', 'cv-wide', opener);
     if (n === 'raffle') return simple('Create a Raffle', '<p class="cv-sub">Run your own prize draw in compliant formats. <strong>Free entry route available</strong> on every one.</p><ul class="cv-opts"><li><b>Free prize draw</b><span>Everyone enters free. Winner drawn on a recorded, verified draw.</span></li><li><b>Prize competition</b><span>Entrants answer a skill question. A free entry route is always available.</span></li></ul><p class="cv-note">Entrants must be 18+. Paid-ticket raffles are not offered.</p>', '<div class="cv-cta-row"><button class="cv-btn" data-open="signup">Start a free draw</button><button class="cv-btn ghost" data-go="competitions">See live competitions</button></div>', '', opener);
     if (n === 'shared') return simple('Sell a % of Your Card', '<p class="cv-sub">Share ownership, trade your % or buy from other holders.</p><p class="cv-note"><strong>Not an investment.</strong> We do not promise or suggest any return. The value of a card can go down as well as up. This is a concept preview, subject to UK regulatory checks.</p>', '<div class="cv-cta-row"><button class="cv-btn" data-go="shared-ownership">Learn more</button><button class="cv-btn ghost" data-chat>Ask us about it</button></div>', '', opener);
@@ -208,7 +208,7 @@
     }
     if (n === 'notifications') return simple('Notifications', '<ul class="cv-rows tight">' + CV.notifications.slice(0, 4).map(function (t) { return '<li><button type="button" class="cv-row" data-toast="Opens the related page in the full build (demo)."><span class="cv-row-i">' + ic('bell') + '</span><span><strong>' + esc(t[0]) + '</strong><small>' + esc(t[1]) + '</small></span></button></li>'; }).join('') + '</ul>', '<div class="cv-cta-row"><button class="cv-btn ghost" data-go="notifications">View all</button><button class="cv-btn ghost" data-toast="All marked as read (demo).">Mark all read</button></div>', '', opener);
     if (n === 'contact') return simple('Contact details', '<p class="cv-sub">The quickest way to reach us is the live chat.</p><p><strong>Email:</strong> hello@cardverse.example <span class="cv-demo">(demo address)</span></p><p><strong>Hours:</strong> Monday to Friday, 9am to 5pm (UK time)</p>', '<div class="cv-cta-row"><button class="cv-btn" data-chat>Chat with us now</button></div>', '', opener);
-    if (n === 'credits') return simple('Photo credits', '<p>' + CV.credits + '</p><p class="cv-credits">' + CV.creditNames.map(esc).join(' · ') + '</p><p class="cv-sub">The CardVerse character and logo are from the CardVerse concept design.</p>', '', '', opener);
+    if (n === 'credits') return simple('Image credits', '<p>' + CV.credits + '</p><p class="cv-sub">The CardVerse character and logo are from the CardVerse concept design.</p>', '', '', opener);
     if (n === 'legal') return simple(esc(arg), '<p>' + esc(LEGAL[arg] || 'Coming next.') + '</p><p class="cv-demo">Prototype text.</p>', '', '', opener);
     if (n === 'item') return itemModal(arg, opener);
     if (n === 'watch') return watchModal(+arg, opener);
@@ -228,12 +228,12 @@
         rip ? '<button class="cv-btn" data-need="Log in to buy a pack." data-toast-after="Pack added (demo).">Buy a pack</button>' :
           brk ? '<button class="cv-btn" data-need="Log in to buy a spot." data-toast-after="Spot reserved (demo).">Buy a spot</button>' :
             x.type === 'auction' ? '<button class="cv-btn" data-need="Log in to place a bid." data-toast-after="Bid placed (demo).">Place a bid</button>' : '<button class="cv-btn" data-need="Log in to buy." data-toast-after="Added to your basket (demo).">Buy now</button><button class="cv-btn ghost" data-need="Log in to make an offer." data-toast-after="Offer sent (demo).">Make an offer</button>';
-    return modal(X + '<div class="cv-item"><div class="cv-item-img"><img src="' + CV.img(x.img[0], x.img[1], 800) + '" alt="' + esc(CV.ALT[x.img[0]]) + '"></div><div><h2>' + esc(x.title) + '</h2><p class="cv-bigprice">' + price + '</p><dl class="cv-dl">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl><div class="cv-cta-row">' + act + '</div>' +
+    return modal(X + '<div class="cv-item"><div class="cv-item-img"><img src="' + CV.img(x.img[0], x.img[1], 800) + '" alt="' + esc(CV.alt(x.img[0], x.img[1])) + '"></div><div><h2>' + esc(x.title) + '</h2><p class="cv-bigprice">' + price + '</p><dl class="cv-dl">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl><div class="cv-cta-row">' + act + '</div>' +
       (!comp && !comps ? '<p class="cv-note sm">' + ic('shield') + ' Payment is held until you confirm delivery.</p>' : '') + '<button class="cv-lnk" data-close>← Back to the list</button></div></div>', 'cv-wide', opener);
   }
   function watchModal(id, opener) {
     var s = CV.shows.filter(function (x) { return x.id === id; })[0]; if (!s) return;
-    return modal(X + '<div class="cv-item"><div class="cv-item-img cv-watch"><img src="' + CV.img(s.img[0], s.img[1], 900) + '" alt="' + esc(CV.ALT[s.img[0]]) + '">' + (s.live ? '<span class="cv-live">LIVE</span><span class="cv-view">' + ic('eye') + ' ' + s.viewers + '</span>' : '<span class="cv-soon">' + esc(s.when) + '</span>') + '</div><div><h2>' + esc(s.title) + '</h2><p class="cv-meta">' + esc(s.kind) + ' · hosted by ' + esc(s.host) + '</p>' +
+    return modal(X + '<div class="cv-item"><div class="cv-item-img cv-watch"><img src="' + CV.img(s.img[0], s.img[1], 900) + '" alt="' + esc(CV.alt(s.img[0], s.img[1])) + '">' + (s.live ? '<span class="cv-live">LIVE</span><span class="cv-view">' + ic('eye') + ' ' + s.viewers + '</span>' : '<span class="cv-soon">' + esc(s.when) + '</span>') + '</div><div><h2>' + esc(s.title) + '</h2><p class="cv-meta">' + esc(s.kind) + ' · hosted by ' + esc(s.host) + '</p>' +
       (s.live ? '<div class="cv-chat-prev" aria-label="Example chat"><p><b>NorthernPulls</b> that pull is huge</p><p><b>HoloHaven</b> bidding £60 on the next lot</p><p><b>MintCondition</b> shipping to the UK is quick</p></div>' : '<p class="cv-note">This show has not started yet.</p>') +
       '<div class="cv-cta-row">' + (s.live ? '<button class="cv-btn" data-need="Log in to chat and bid in the show." data-toast-after="You are in the show (demo).">Join the chat</button><button class="cv-btn ghost" data-need="Log in to place a bid." data-toast-after="Bid placed (demo).">Place a bid</button>' : '<button class="cv-btn" data-need="Log in to set a reminder." data-toast-after="Reminder set (demo).">Set reminder</button>') + '<button class="cv-btn ghost" data-go="live-shows">View all live shows</button></div><button class="cv-lnk" data-close>← Back</button></div></div>', 'cv-wide', opener);
   }
@@ -456,7 +456,7 @@
     $$('[data-carousel]').forEach(carousel);
     $$('[data-chart]').forEach(function (s) { CV.chart(s, '30D'); });
     $$('[data-year]').forEach(function (e) { e.textContent = new Date().getFullYear(); });
-    $$('[data-img]').forEach(function (i) { var p = i.getAttribute('data-img').split(','); i.src = CV.img(p[0], +p[1], +(p[2] || 640)); if (!i.alt) i.alt = i.hasAttribute('data-decor') ? '' : CV.ALT[p[0]]; });
+    $$('[data-img]').forEach(function (i) { var p = i.getAttribute('data-img').split(','); i.src = CV.img(p[0], +p[1], +(p[2] || 640)); if (!i.alt) i.alt = i.hasAttribute('data-decor') ? '' : CV.alt(p[0], +p[1]); });
     $$('[data-bg]').forEach(function (e) { var p = e.getAttribute('data-bg').split(','); e.style.backgroundImage = 'url("' + CV.img(p[0], +p[1], +(p[2] || 800)) + '")'; });
     $$('[data-show-cards]').forEach(function (t) { t.innerHTML = CV.shows.filter(function (s) { return s.live; }).map(showCard).join(''); });
     $$('[data-featured]').forEach(function (t) { t.innerHTML = CV.listings.slice(0, 12).map(function (x) { return card(x, 'listing'); }).join(''); });

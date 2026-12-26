@@ -1,29 +1,33 @@
 /* CardVerse prototype: shared sample data. All names, prices and users are EXAMPLE data. */
 window.CV = window.CV || {};
 (function (CV) {
-  /* Pexels photo IDs by group (filled from the checked contact sheet) */
+  /* Our own pictures (characters always wear the CardVerse logo). Files: shared/img/<name>-720.webp and -1400.webp */
+  var IMG = ((document.currentScript && document.currentScript.src) || '').replace(/[^\/]*$/, '') + 'img/';
   CV.PH = {
-    cards: [7783413, 7783409, 17522514, 11854580, 17120681, 26890859, 3329106, 7319198, 11901412],
-    slabs: [3329106, 7783409, 17120681, 26890866, 7783413, 17522514, 11901412],
-    hobby: [8111364, 8762256, 8111363, 4691554, 30109292, 33407489],
-    live: [7514831, 7676400, 6593771, 20040022, 34518967, 7676494, 6958419, 7180911],
-    parcel: [6348095, 4568726, 9594502, 4464823, 6169019, 4464483],
-    prize: [6250969, 6532380, 38249219, 6699470, 34972173, 5740575],
-    people: [5253859, 10843136, 7213646, 6146928, 5702302, 13222558],
-    chart: [12969403, 577210, 10020092, 106344],
-    hero: [7783414, 8111363, 8111366, 8111364]
+    cards: ['card-shop', 'card-fan', 'slab-stand', 'booster-boxes', 'table-of-cards', 'binder', 'hands-graded-card', 'auction', 'card-mailer'],
+    slabs: ['auction', 'hands-graded-card', 'slab-stand', 'hands-graded-card', 'hands-graded-card', 'table-of-cards', 'card-fan'],
+    hobby: ['card-fan', 'host-pack', 'booster-boxes', 'collector-binder', 'card-shop', 'studio'],
+    live: ['studio', 'host-woman', 'host-pack', 'host-man', 'studio', 'host-pointing', 'collector-binder', 'friends-trading'],
+    parcel: ['packer', 'card-mailer', 'booster-boxes', 'packer', 'card-mailer', 'booster-boxes'],
+    prize: ['trophy', 'prizes', 'booster-boxes', 'slab-stand', 'card-fan', 'table-of-cards'],
+    people: ['host-woman', 'friends-phone', 'woman-cheering', 'host-man', 'collector-binder', 'host-pack'],
+    chart: ['price-chart'],
+    hero: ['price-chart', 'host-woman', 'friends-trading', 'collector-binder'],
+    host: ['host-woman', 'host-pack', 'host-man', 'host-pointing']
   };
   CV.ALT = {
-    cards: 'Collectable cards and memorabilia', slabs: 'Collectable cards and memorabilia',
-    hobby: 'Collector looking through trading cards', live: 'Live stream set-up with camera and lighting',
-    parcel: 'Parcels packed for posting', prize: 'Prize trophy and gifts', people: 'Collectors enjoying their cards',
-    chart: 'Price chart on a screen', hero: 'Collector holding trading cards'
+    'card-shop': 'Neon-lit card shop with the CardVerse logo on the wall', 'card-fan': 'Fan of holographic creature cards', 'slab-stand': 'Graded card in a clear case on a stand',
+    'booster-boxes': 'Sealed booster boxes and packs', 'table-of-cards': 'Graded creature cards laid out on a table', 'binder': 'Open binder of creature cards',
+    'hands-graded-card': 'Hands holding a graded phoenix card', 'auction': 'Auction gavel beside a graded card', 'card-mailer': 'Card packed safely in a padded box',
+    'host-woman': 'CardVerse host holding up a card on a live show', 'host-man': 'CardVerse host showing a graded card on a live show', 'host-pack': 'CardVerse host opening a booster pack',
+    'host-pointing': 'CardVerse host pointing at the camera', 'collector-binder': 'Collector looking through a binder of cards', 'packer': 'CardVerse team member packing a card for posting',
+    'trophy': 'Winner in a CardVerse hoodie holding a trophy', 'prizes': 'Prize box with cards and packs', 'friends-trading': 'Friends in CardVerse clothing trading cards',
+    'friends-phone': 'Friends in CardVerse clothing looking at a phone', 'woman-cheering': 'Collector in a CardVerse jacket celebrating', 'studio': 'CardVerse live show studio and crew',
+    'price-chart': 'Rising price chart beside three graded cards'
   };
-  CV.img = function (g, i, w) {
-    var a = CV.PH[g] || []; if (!a.length) return '';
-    var id = a[((i % a.length) + a.length) % a.length];
-    return 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=' + (w || 640);
-  };
+  function pic(g, i) { var a = CV.PH[g] || []; return a.length ? a[((i % a.length) + a.length) % a.length] : ''; }
+  CV.img = function (g, i, w) { var n = pic(g, i); return n ? IMG + n + ((w || 640) > 720 ? '-1400' : '-720') + '.webp' : ''; };
+  CV.alt = function (g, i) { return CV.ALT[pic(g, i)] || ''; };
 
   /* Icons (24px line icons) */
   var I = {
@@ -183,6 +187,5 @@ window.CV = window.CV || {};
     ['Tom W.', 'Glasgow', 'Runs weekly Rip & Ship nights', 'Prices in pounds, tracked postage and clear rules. Finally a hub that is built for UK collectors.'],
     ['Chloe H.', 'Cardiff', 'Collects vintage cards', 'The price alerts told me the moment a card I wanted dropped below my number. I bought it in seconds.']
   ];
-  CV.credits = 'Photos from Pexels, used under the Pexels licence. Thank you to the photographers:';
-  CV.creditNames = ["Abdullahi Sow", "Adeniji Abdullahi A", "Ahmed Akeri", "Angela Roma", "Anntarazevich", "Antonius Ferret", "Asphotography", "Azis Alfariski", "Connorscottmcmanus", "Cottonbro", "Febrivsl", "Freestockpro", "Goumbik", "Gustavo Fring", "Introspectivedsgn", "Ivan S", "Jakubzerdzicki", "Jessbaileydesign", "Joaquinrr", "Kampus", "Karola G", "Keira Burton", "Kevin Malik", "Liza Summer", "Mickhaupt", "Musaortac", "N Voitkevich", "Pavel Danilyuk", "Ron Lach", "Sanlad", "Shvetsa", "Technobulka", "Thirdman", "Tima Miroshnichenko", "Wecare Media", "Zion"];
+  CV.credits = 'The characters, cards and scenes on this website were created for CardVerse with AI tools. No stock photos are used, and all the card names are made up.';
 })(window.CV);

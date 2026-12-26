@@ -20,10 +20,8 @@ window.CV = window.CV || {};
   var PR = [3190, 398, 865, 118, 72, 165, 640, 230, 36, 505, 18, 129, 3275, 138, 410, 155, 69, 148, 899, 95, 42, 176, 24, 134];
   CV.listings.forEach(function (x, i) { x.price = PR[i]; });
 
-  /* photos for this version: hosts and cards only */
-  CV.PH.host = [20040022, 20040023, 20040024, 7783415, 7676400];
-  CV.ALT.host = 'Show host at a desk with a ring light and microphone';
-  var SI = { 3: ['host', 0], 4: ['hero', 2], 5: ['hero', 0], 6: ['host', 2], 7: ['live', 1], 8: ['hobby', 2], 9: ['cards', 3], 10: ['host', 1], 11: ['hobby', 5], 12: ['host', 3] };
+  /* pictures for the shows in this version */
+  var SI = { 1: ['host', 1], 2: ['host', 2], 3: ['host', 0], 4: ['live', 7], 5: ['live', 6], 6: ['host', 3], 7: ['cards', 3], 8: ['cards', 7], 9: ['cards', 1], 10: ['prize', 1], 11: ['cards', 4], 12: ['cards', 2] };
   CV.shows.forEach(function (s) { if (SI[s.id]) s.img = SI[s.id]; });
 
   /* ---------- card artwork: one emblem and two colours for each set ---------- */
