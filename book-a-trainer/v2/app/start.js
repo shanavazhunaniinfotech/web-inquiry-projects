@@ -2,9 +2,9 @@
 (() => {
 'use strict';
 const { esc, ic, F, btn, lnk, badge, card, note, list, page, to } = A;
-const USERS = ['organisation', 'trainer', 'learner', 'member'], is = r => A.role === r, own = () => is('member') ? 'trainer' : A.role;
+const USERS = ['organisation', 'trainer', 'learner', 'member'], is = r => A.role === r, own = () => A.role;
 const GP = ['7551442-l', '7648476-l', '5756743-l', 'training-room-l', '8761514-l', 'cpr-practice-l'], AU = [['organisation', 'Organisation'], ['trainer', 'Trainer'], ['learner', 'Learner']], AN = Object.fromEntries(AU);
-const seen = () => A.db.reads[A.role] = A.db.reads[A.role] || [], rk = (au, id) => au === own() ? id : au + ':' + id, watched = x => seen().includes(rk(x.au, x.id));
+const seen = () => A.db.reads[A.rk()] = A.db.reads[A.rk()] || [], rk = (au, id) => au === own() ? id : au + ':' + id, watched = x => seen().includes(rk(x.au, x.id));
 /* every guide and video, this account's own first */
 const items = () => [...AU].sort((a, b) => (b[0] === own()) - (a[0] === own())).flatMap(([au]) => { const h = A.db.help[au]; return [...h.g.filter(x => x.pub).map((x, i) => ({ ...x, au, kind: 'Set-up guide', no: i + 1, pic: GP[i % GP.length], key: au + x.id })), ...h.v.filter(x => x.pub).map((x, i) => ({ ...x, au, kind: 'Video', pic: GP[(i + 3) % GP.length], key: au + x.id }))]; });
 const mark = x => { const r = seen(), k = rk(x.au, x.id); if (!r.includes(k)) r.push(k); A.did('guide'); if (A.gsPct() === 100) A.did('guides'); };

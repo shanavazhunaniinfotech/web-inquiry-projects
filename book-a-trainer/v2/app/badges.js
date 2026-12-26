@@ -51,24 +51,14 @@ const B = {
     ['ai', 'AI Explorer', 'Ask the AI Assistant for something', 'ai', 'community', 'Say what you want to learn and AI finds sessions.'],
     ['buy', 'Credit Ready', 'Buy credits', 'coin', 'credits', 'Credits are a quick way to pay for places.'],
     ['trainer', 'Next Step', 'Ask to become a trainer', 'user', 'become-a-trainer', 'Share what you know and earn from it.'],
-    ['idea', 'Bright Idea', 'Suggest an improvement', 'star', 'getting-started', 'Tell us what would make Book A Trainer better for you.']],
-  member: [
-    ['guide', 'First Steps', 'Watch your first set-up guide', 'play', 'getting-started', 'Short videos that show you round the platform.'],
-    ['guides', 'Set-up Star', 'Watch every set-up guide', 'flag', 'getting-started', 'Finish the guides and you are ready to deliver.'],
-    ['accept', 'Safe Hands', 'Accept a session allocated to you', 'check', 'dashboard', 'Say yes and it goes into My Deliveries.'],
-    ['register', 'Perfect Register', 'Sign off a register', 'edit', 'deliveries', 'Mark who came and certificates go out straight away.'],
-    ['doc', 'Library Keeper', 'Add a document to your Library', 'lib', 'library', 'Keep your notes and slides in one place.'],
-    ['share', 'Great Sharer', 'Share a document or video', 'share', 'library', 'Send it by email, WhatsApp or to another person here.'],
-    ['msg', 'Good Communicator', 'Send a message', 'chat', 'messages', 'Talk to trainers and organisations.'],
-    ['ai', 'AI Explorer', 'Ask the AI Assistant for something', 'ai', 'messages', 'Use AI to find a message or a guide.'],
     ['idea', 'Bright Idea', 'Suggest an improvement', 'star', 'getting-started', 'Tell us what would make Book A Trainer better for you.']]
 };
 A.BADGES = B;
 /* examples already earned in the prototype, as days ago */
 A.badgeSeed = () => ({ organisation: { guide: A.day(-40), create: A.day(-38), book: A.day(-30), msg: A.day(-29), buy: A.day(-120) }, trainer: { guide: A.day(-60), apply: A.day(-52), register: A.day(-33), msg: A.day(-31), conn: A.day(-30) }, learner: { guide: A.day(-50), book: A.day(-46), buy: A.day(-70) }, member: { guide: A.day(-28), accept: A.day(-6) } });
-const mine = () => { const d = A.db.bdg = A.db.bdg || A.badgeSeed(); return d[A.role] = d[A.role] || {}; };
+const mine = () => { const d = A.db.bdg = A.db.bdg || A.badgeSeed(); return d[A.rk()] = d[A.rk()] || {}; };
 const toast0 = A.toast, done0 = A.done, log0 = A.log, gain0 = A.gain;
-A.did = k => { const b = (B[A.role] || []).find(x => x[0] === k); if (!b || mine()[k]) return; mine()[k] = A.today; A.tell(A.role, 'You earned a badge', `${b[1]}: ${b[2].toLowerCase()}.`, to('badges')); setTimeout(() => { const el = document.querySelector('.a-bpop') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'a-bpop' })); el.setAttribute('role', 'status'); el.innerHTML = `${art(b, A.role, 1)}<div><small>New badge</small><b>${esc(b[1])}</b><a href="${to('badges')}">See your badges</a></div>`; el.classList.add('on'); clearTimeout(A._bp); A._bp = setTimeout(() => el.classList.remove('on'), 6000); }, 500); };
+A.did = k => { const b = (B[A.role] || []).find(x => x[0] === k); if (!b || mine()[k]) return; mine()[k] = A.today; A.tell(A.rk(), 'You earned a badge', `${b[1]}: ${b[2].toLowerCase()}.`, to('badges')); setTimeout(() => { const el = document.querySelector('.a-bpop') || document.body.appendChild(Object.assign(document.createElement('div'), { className: 'a-bpop' })); el.setAttribute('role', 'status'); el.innerHTML = `${art(b, A.role, 1)}<div><small>New badge</small><b>${esc(b[1])}</b><a href="${to('badges')}">See your badges</a></div>`; el.classList.add('on'); clearTimeout(A._bp); A._bp = setTimeout(() => el.classList.remove('on'), 6000); }, 500); };
 /* most features already end with a message on screen, so the badge listens for that message */
 const SAY = [[/^Group saved/, 'group'], [/^Document added|^Documents saved/, 'doc'], [/^Profile saved/, 'profile'], [/^Signed off\. Cert/, 'register'], [/^Accepted\. It is in/, 'accept'], [/^Dispute settled/, 'fair'], [/^Report downloaded/, 'report']], END = [[/^Shared|^Document shared|^Email sent/, 'share'], [/bought$|enrolled$|^You’re booked|^Enrolment confirmed/, 'book'], [/^Booking accepted/, 'accept'], [/^Applications? sent/, 'apply'], [/^Allocation sent/, 'alloc'], [/^Thank you$/, 'idea'], [/added to your Team$|links? sent$|^VTH connected/, 'group']];
 const hear = (L, t) => { const h = L.find(x => x[0].test(String(t))); if (h) A.did(h[1]); };
@@ -78,7 +68,7 @@ A.log = (s, t, w) => { if (/^Published/.test(t)) A.did('create'); return log0(s,
 A.gain = (c, t, k) => { if (!k || k === 'Purchased') A.did('buy'); return gain0(c, t, k); };
 
 /* ---------- the badge itself: a different shape for each kind of account ---------- */
-const SHAPE = { organisation: 'M60 6 104 22v34c0 28-18 48-44 58C34 104 16 84 16 56V22z', trainer: 'M60 4l13.500 11.500 17.500-2.500 6 16.600L113.500 36 111 53.500 122 67l-11 13.500L113.500 98 97 104.400 91 121l-17.500-2.500L60 130l-13.500-11.500L29 121l-6-16.600L6.500 98 9 80.500-2 67 9 53.500 6.500 36 23 29.600 29 13l17.500 2.500z', learner: 'M60 6a54 54 0 1 1 0 108A54 54 0 1 1 60 6z', member: 'M60 4 110 32v56L60 116 10 88V32z' };
+const SHAPE = { organisation: 'M60 6 104 22v34c0 28-18 48-44 58C34 104 16 84 16 56V22z', trainer: 'M60 4l13.500 11.500 17.500-2.500 6 16.600L113.500 36 111 53.500 122 67l-11 13.500L113.500 98 97 104.400 91 121l-17.500-2.500L60 130l-13.500-11.500L29 121l-6-16.600L6.500 98 9 80.500-2 67 9 53.500 6.500 36 23 29.600 29 13l17.500 2.500z', learner: 'M60 6a54 54 0 1 1 0 108A54 54 0 1 1 60 6z' };
 const art = (b, r, on) => { const big = r === 'trainer', g = 'bdg' + r + (on ? 1 : 0); return `<span class="a-bg ${on ? 'on' : ''}" aria-hidden="true"><svg class="s" viewBox="${big ? '-6 0 132 134' : '0 0 120 120'}"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">${on ? '<stop offset="0" stop-color="#FFF1C9"/><stop offset=".45" stop-color="#F1C65D"/><stop offset="1" stop-color="#C98F16"/>' : '<stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E8E4DA"/>'}</linearGradient></defs><path d="${SHAPE[r]}" fill="${on ? '#0B0B0C' : '#B9B4A6'}"/><path d="${SHAPE[r]}" fill="url(#${g})" transform="translate(60 ${big ? 67 : 60}) scale(.9) translate(-60 ${big ? -67 : -60})"/><circle cx="60" cy="${big ? 67 : 58}" r="31" fill="${on ? '#0B0B0C' : '#fff'}" stroke="${on ? '#0B0B0C' : '#B9B4A6'}" stroke-width="2"/></svg><i>${ic(b[3])}</i>${on ? '' : `<u>${ic('lock')}</u>`}</span>`; };
 A.badgeN = () => [Object.keys(mine()).filter(k => (B[A.role] || []).some(b => b[0] === k)).length, (B[A.role] || []).length];
 const got = () => B[A.role].filter(b => mine()[b[0]]).sort((a, b) => mine()[a[0]] < mine()[b[0]] ? 1 : -1), next = () => B[A.role].filter(b => !mine()[b[0]]);

@@ -152,15 +152,17 @@ A.ok = (t, text, btns) => ({ t: '', nohead: 1, b: () => `<div class="b-ok">${ic(
 A.done = (t, text, btns) => A.swap(A.ok(t, text, btns));
 let tt; A.toast = t => { const x = $('.b-toast'); x.textContent = t; x.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => x.classList.remove('on'), 4200); };
 A.busyThen = (s, k, ms, f) => { s[k] = true; setTimeout(() => { s[k] = false; f && f(); A.draw(); }, ms); };
-A.csvR = (label, name, cols, rows) => { A.csv(name, cols, rows); const d = A.db.dls = A.db.dls || {}, n = new Date(); (d[A.role] = d[A.role] || []).unshift({ id: A.id('dn'), label, name, cols, rows, at: `${A.d(A.today)}, ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}` }); };
-A.recentD = () => { const r = (A.db.dls || {})[A.role] || []; return A.card('Recent downloads', `<p class="a-mu">Every report you download is kept here so you can grab it again.</p>` + (r.length ? A.list({ k: 'rdl', rows: r, per: 5, card: x => `<div class="a-li">${ic('doc')}<span><b>${esc(x.label)} · ${A.pl(x.rows.length, 'row')}</b><small>Downloaded ${x.at}</small></span>${A.badge('Ready', 'g')}${A.btn('Download again', () => A.csv(x.name, x.cols, x.rows), 'wh')}</div>` }) : '<p>No downloads yet. Reports you download will appear here.</p>')); };
+A.csvR = (label, name, cols, rows) => { A.csv(name, cols, rows); const d = A.db.dls = A.db.dls || {}, n = new Date(); (d[A.rk()] = d[A.rk()] || []).unshift({ id: A.id('dn'), label, name, cols, rows, at: `${A.d(A.today)}, ${String(n.getHours()).padStart(2, '0')}:${String(n.getMinutes()).padStart(2, '0')}` }); };
+A.recentD = () => { const r = (A.db.dls || {})[A.rk()] || []; return A.card('Recent downloads', `<p class="a-mu">Every report you download is kept here so you can grab it again.</p>` + (r.length ? A.list({ k: 'rdl', rows: r, per: 5, card: x => `<div class="a-li">${ic('doc')}<span><b>${esc(x.label)} · ${A.pl(x.rows.length, 'row')}</b><small>Downloaded ${x.at}</small></span>${A.badge('Ready', 'g')}${A.btn('Download again', () => A.csv(x.name, x.cols, x.rows), 'wh')}</div>` }) : '<p>No downloads yet. Reports you download will appear here.</p>')); };
 A.csv = (name, cols, rows) => { const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + [cols, ...rows].map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); A.toast(name + ' downloaded'); };
 A.file = (name, text, type = 'text/plain') => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); A.toast(name + ' downloaded (demo)'); };
 A.copy = (t, msg) => { try { navigator.clipboard.writeText(t).catch(() => { }); } catch (e) { } A.toast(msg || 'Link copied'); };
 
 /* ---------- routes and drawing ---------- */
 A.page = (roles, slug, title, f, o = {}) => [].concat(roles).forEach(r => { A.pages[r + '/' + slug] = { title, f, ...o }; });
-A.to = (slug = 'dashboard', role) => `#/${role || A.role}/${slug}`;
+A.to = (slug = 'dashboard', role) => `#/${role || A.rk()}/${slug}`;
+/* A trainer's team member runs the trainer pages themselves (A.role is 'trainer' and A.mem is true), so the two accounts always match. A.rk() is the account whose own data is used. */
+A.mem = false; A.rk = () => A.mem ? 'member' : A.role;
 A.go = h => { A.closeAll(); if (location.hash === h) A.draw(); else location.hash = h; };
 /* Example data lives in this browser. Tabs share it, so a message sent as one role in one tab shows in the tab open as another. */
 const line = window.BroadcastChannel ? new BroadcastChannel('bat_app') : null, tabId = Math.random().toString(36).slice(2); let last = null, held = null, ask = false, quiet = false;
@@ -193,8 +195,8 @@ A.draw = () => {
 A.route = () => {
   let p = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('?')[0].split('/').filter(Boolean); if (!p.length) p = ['welcome'];
   if (p.length === 1 && A.ROLES[p[0]]) { location.replace('#/' + p[0] + '/dashboard'); return; }
-  let key = p.slice(0, 2).join('/'), args = p.slice(2), pg = A.pages[key];
-  if (!pg && A.pages['auth/' + p[0]]) { key = 'auth/' + p[0]; args = p.slice(1); pg = A.pages[key]; A.role = ''; } else A.role = A.ROLES[p[0]] ? p[0] : '';
+  let key = p.slice(0, 2).join('/'), args = p.slice(2), pg = A.pages[key] || (p[0] === 'member' ? A.pages['trainer/' + p[1]] : undefined);
+  A.mem = false; if (!pg && A.pages['auth/' + p[0]]) { key = 'auth/' + p[0]; args = p.slice(1); pg = A.pages[key]; A.role = ''; } else { A.mem = p[0] === 'member'; A.role = A.mem ? 'trainer' : A.ROLES[p[0]] ? p[0] : ''; }
   A.closeAll(); A._ret = null; A.ss.menu = false; A.ss.acct = false; A.ss.bell = false; A.ss.find = false; const same = A.path === p.join('/');
   A.path = p.join('/'); A.slug = p[1] || ''; A.args = args; A.now = pg || A.pages['auth/not-found']; A.draw();
   const t = typeof A.now.title === 'function' ? A.now.title(...args) : A.now.title; document.title = t + ' | Book A Trainer';

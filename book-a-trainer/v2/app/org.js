@@ -4,7 +4,7 @@
 const { esc, ic, F, btn, lnk, badge, card, note, dl2, list, page, to } = A, O = 'organisation';
 
 /* ---------- shared dashboard blocks ---------- */
-A.role1 = (s, me) => { const o = A.role === O, r = []; if (A.role === 'member') return ['Delivering']; if (o ? s.org === me : s.t === me) r.push('Delivering'); if (!o && s.b.some(b => b.p === me)) r.push('Attending'); if (o && s.org !== me && s.b.some(b => b.o === me)) r.push('Attending'); if (A.role === 'trainer' && s.t !== me && s.req.some(q => q.t === me && q.st === 'Pending')) r.push('Requested'); return r; };
+A.role1 = (s, me) => { const o = A.role === O, r = []; if (o ? s.org === me : s.t === me || A.dlv(s)) r.push('Delivering'); if (!o && s.b.some(b => b.p === me)) r.push('Attending'); if (o && s.org !== me && s.b.some(b => b.o === me)) r.push('Attending'); if (A.role === 'trainer' && s.t !== me && s.req.some(q => q.t === me && q.st === 'Pending')) r.push('Requested'); return r; };
 A.dList = (title, rows, all, empty, me) => card(title, `<p class="a-mu">${['trainer', O].includes(A.role) ? 'Find your next sessions to deliver or attend below' : 'Find your next due sessions below'}</p>` + list({ k: 'dl', rows, per: 5, card: s => A.li(to('session/' + s.id), A.dbox(s.d), esc(s.title), `${s.time} · ${A.place(s)}${s.t && A.role !== 'trainer' ? ' · ' + esc(A.nm(s.t)) : ''}`, `<span class="a-bds">${A.role1(s, me).map(x => badge(x, x === 'Attending' ? 'k' : 'g')).join('')}</span>`), empty: empty || 'Nothing coming up', emptyBtn: btn('Browse Community', to('community')) }), all ? lnk('View all ' + ic('right'), to(all)) : '');
 
 page(O, 'dashboard', 'Dashboard', () => {
