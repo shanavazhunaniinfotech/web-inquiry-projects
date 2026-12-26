@@ -65,13 +65,14 @@ const AGE = { rutu: 'Cycles still monthly, usually 18 to late 30s', rukh: 'Cycle
 $('[data-stages]').innerHTML = TINS.map(k => { const p = P[k]; return `<article class="stage" style="--c:${p.c};--t:${p.t}"><div class="im"><img src="${p.st}" alt="${p.n} tin with a glass of the drink and a sachet" width="1080" height="1296" loading="lazy"></div><div class="stage-b"><h3>${p.stage}</h3><p class="nm">${p.n} <span lang="hi">${p.dv}</span>, “${p.m}”</p><p class="de">${AGE[k]}. ${p.d}</p><button class="btn ${k === 'rutu' ? 'btn-white' : 'btn-ink'}" data-add="${k}">Add ${p.n}, ${inr(p.price)}</button><small>${inr(p.price * .8)} a month if you subscribe</small></div></article>`; }).join('');
 
 /* ---------- say it ---------- */
-const words = $$('.words button');
-words.forEach(b => b.addEventListener('click', () => {
-  b.classList.toggle('said'); const on = b.classList.contains('said');
-  $('.w-old', b).setAttribute('aria-hidden', on); $('.w-new', b).setAttribute('aria-hidden', !on);
+const words = $$('.words li'), say = $('.say');
+words.forEach(l => $('button', l).addEventListener('click', () => {
+  l.classList.add('said');
+  words.forEach(w => { w.classList.toggle('open', w === l); $('button', w).setAttribute('aria-expanded', w === l); });
   const c = words.filter(w => w.classList.contains('said')).length;
+  say.style.setProperty('--v', c); say.classList.toggle('done', c === 5);
+  if (c === 5) { $('[data-sayh]').textContent = 'Now we say it out\u00a0loud.'; $('[data-saycode]').hidden = false; }
   $('[data-saycount]').textContent = c === 5 ? 'All five. That wasn’t so hard.' : `${c} of 5 said out loud`;
-  if (c === 5) $('[data-saycode]').hidden = false;
 }));
 $('[data-saycode]').addEventListener('click', e => { S.code = true; draw(); e.target.textContent = 'SAYIT is on. 10% off added'; toast('10% off is waiting in your cart.'); });
 
@@ -183,7 +184,7 @@ new IntersectionObserver(([e]) => { const on = !e.isIntersecting; $('[data-stick
 const N = {
   hero: ['One idea, one button.', 'The capital U is your brand story, so it is the first thing people see. Each tin carries its own price and + button, so a returning buyer can add to cart without scrolling.'],
   shop: ['Shop by stage, right after the hero.', 'She knows her stage before she knows a product name. We lead with “Periods” or “Menopause” and put the brand name second. Only three choices, each with one button.'],
-  say: ['The taboo, made into something she does.', 'This is the part people remember and share. It comes after the shop so it never blocks a buyer, and finishing it earns a real discount.'],
+  say: ['The taboo, made into something she does.', 'This is the part people remember and share. The headline gets bolder with every word she says. It comes after the shop so it never blocks a buyer, and finishing it earns a real discount.'],
   years: ['She finds herself in the story.', 'Dragging to her own age makes it personal, and the matching drink sits right below. The age 46 fact is from an Indian Menopause Society survey, so this speaks to Indian women specifically.'],
   find: ['Help for anyone still unsure.', 'Three taps, no email wall. If she is pregnant we tell her to see a doctor. Turning one sale away earns trust with everyone else.'],
   inside: ['Proof before price doubts.', 'Exact amounts answer “what am I putting in my body?”. Biologica wins on this too. The buy button stays beside the label.'],
