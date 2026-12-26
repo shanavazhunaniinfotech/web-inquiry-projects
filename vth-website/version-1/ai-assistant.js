@@ -35,11 +35,12 @@
     ['AI at work', /\bai\b|artificial intell|chatgpt/i, /\bai\b/i],
     ['Sustainability', /sustainab|green workplace|recycl|environmental/i, /sustainable/i],
     ['Teaching and learning', /differentiat|lesson plan|science strand|active learning/i, /differentiated|science strand|active learning/i],
-    ['Activities and craft', /craft|activity ideas/i, /craft/i]
+    ['Activities and craft', /\bcraft|activity ideas/i, /\bcraft/i]
   ];
   var SECTS = [['adult-care', /adult care|care home|elderly|older people|domiciliary|adults? social/i], ['childminders', /childmind/i], ['children-services', /children.?s? services/i],
     ['childrens-home', /children.?s home|residential child/i], ['early-years', /early years|nurser(y|ies)|pre-?school|toddler|eyfs/i], ['education', /school|teacher|pupil|classroom|education|college/i],
     ['foster-care', /foster/i], ['leaving-care', /leaving care|care leaver/i], ['social-work', /social work/i]];
+  var NICHE = /witchcraft|belief/i;
   var STOP = /^(a|an|the|and|or|of|on|in|for|to|with|about|i|we|my|our|me|us|is|are|at|it|be|this|that|have|has|need|needs|want|looking|find|some|any|new|office|support|session|sessions|course|courses|training|train|staff|team|teams|learn|learning|skills|level|please|help|how|can|you|your|adult|child|children|young|person|people|care|work|working|free|well|being|know|awareness|online|virtual|venue|get|getting|keep|keeps|health|mental|school|schools|most|out|who|they|them|she|her|him|his|its|was|were|been|told|about|being|not|but|all|more|make|give|using|use|help|home|house|plan|day|year|years|guide|social|professional|practical|key|primary|secondary)$/;
   function words(q) {
     return q.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(function (w) { return w.length > 2 && !STOP.test(w); })
@@ -119,6 +120,8 @@
       var s = 0, ti = -1;
       topics.some(function (t, i) { if (t.re.test(o.c.title)) { s += 10 - i * 2; ti = i; return true; } return false; });
       tw.forEach(function (w) { if (o.tw.indexOf(w) > -1) s += 6; });
+      if (s && /safeguard/i.test(o.c.title) && /safeguard/i.test(both)) s += 2;
+      if (s && NICHE.test(o.c.title) && !NICHE.test(both)) s -= 6;   /* general courses before very specific ones */
       if (s && /young person/i.test(o.c.title) && !/young|child|teen|pupil|student/i.test(both)) s -= 4;
       if (s && sect) s += o.slugs.indexOf(sect) > -1 ? 5 : o.shared ? 1 : 0;
       return { o: o, s: s, ti: ti };
