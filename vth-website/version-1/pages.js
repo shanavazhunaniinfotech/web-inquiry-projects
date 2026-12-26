@@ -375,7 +375,7 @@
         setT('[data-pc="sub"]', 'Unlimited access to ' + cn + ' for 12 months');
         setT('[data-pc="venue"]', 'Specialist ' + nm + ' trainers to choose from');
         setT('#psectName', nm); note.hidden = !has;
-        hint.textContent = has ? 'Showing ' + nm + ' prices.' : nm + ' prices are on request. Tell us what your team needs and we’ll send a quote.';
+        hint.textContent = has ? 'See tailored training plans and prices for your sector.' : nm + ' prices are on request. Tell us what your team needs and we’ll send a quote.';
         try { localStorage.setItem(KEY, slug); } catch (e) {}
         /* keep the sector prices section below in step */
         if (fromUser !== 'below') { var chip = $('#pSect [data-s="' + slug + '"]'); if (chip && chip.getAttribute('aria-pressed') !== 'true') chip.click(); }

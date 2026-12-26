@@ -1,10 +1,11 @@
-/* AI Training Assistant (Neil 25 Dec): home page panel under the hero.
+/* AI Training Assistant (Neil 25 Dec): panel at the bottom of the home page and pricing/ (Neil 26 Dec).
    - Matches what the visitor types, and the words inside an uploaded document, to our real courses (training/courses.js, loaded on first use).
    - Documents are read in the visitor's own browser; nothing is uploaded or saved.
    - No match: saves a course request (vthCourseReqs) for the admin, same as the search on training/. */
 (function () {
   'use strict';
   var d = document, form = d.getElementById('aiaForm'); if (!form) return;
+  var ROOT = form.getAttribute('data-root') || '';   /* '' on the home page, '../' on pricing/ */
   var $ = function (id) { return d.getElementById(id); };
   var inp = $('aiaIn'), file = $('aiaFile'), drop = $('aiaDrop'), chip = $('aiaChip'), out = $('aiaOut'), go = $('aiaGo');
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -56,7 +57,7 @@
   }
   var ALL = null;
   function courses() {
-    return script('training/courses.js').then(function () {
+    return script(ROOT + 'training/courses.js').then(function () {
       if (ALL) return ALL;
       var seen = {}; ALL = [];
       Object.keys(window.VTH_COURSES).forEach(function (k) {
@@ -154,7 +155,7 @@
         (name ? 'From <b>' + esc(name) + '</b>' + (r.topics.length ? ' we picked out <b>' + r.topics.map(esc).join(', ') + '</b>.' : '.') : 'The closest courses to “' + esc(typed) + '”.') + '</p>' +
         '<ul class="aia__list">' + r.list.map(function (o) {
           var c = o.c, sc = o.shared ? c.pill || 'All sectors' : (sector(r.sect && o.slugs.indexOf(r.sect) > -1 ? r.sect : o.slugs[0]) || {}).name;
-          return '<li><a href="training/?q=' + encodeURIComponent(c.title.slice(0, 80)) + '#catalogue"><small>' + esc(sc || '') + '</small><b>' + esc(c.title) + '</b><span>' +
+          return '<li><a href="' + ROOT + 'training/?q=' + encodeURIComponent(c.title.slice(0, 80)) + '#catalogue"><small>' + esc(sc || '') + '</small><b>' + esc(c.title) + '</b><span>' +
             [c.level, c.minutes ? c.minutes + ' mins' : '', c.price].filter(Boolean).map(esc).join(' · ') + '</span><i>View course ' + ico('i-arrow') + '</i></a></li>';
         }).join('') + '</ul>';
     } else if (sos) {   /* a concern is never saved as a course request */
@@ -166,8 +167,8 @@
         'You can also browse all training or ask us in live chat.</p>';
     }
     var venue = /venue|face[- ]to[- ]face|in person|on[- ]site|session|workshop|team|group|whole staff/i.test(both);
-    h += '<div class="aia__next">' + (s ? '<a class="btn btn--white btn--sm" href="sector/?s=' + s.slug + '">See ' + esc(s.name) + ' training</a>' : '<a class="btn btn--white btn--sm" href="training/">Browse all training</a>') +
-      (venue ? '<a class="btn btn--primary btn--sm" href="face-to-face/#book">Book a team session</a>' : '') +
+    h += '<div class="aia__next">' + (s ? '<a class="btn btn--white btn--sm" href="' + ROOT + 'sector/?s=' + s.slug + '">See ' + esc(s.name) + ' training</a>' : '<a class="btn btn--white btn--sm" href="' + ROOT + 'training/">Browse all training</a>') +
+      (venue ? '<a class="btn btn--primary btn--sm" href="' + ROOT + 'face-to-face/#book">Book a team session</a>' : '') +
       '<button type="button" class="btn btn--outline-light btn--sm" data-chat>Ask our team</button></div>';
     out.innerHTML = h; out.hidden = false;
     var t = out.querySelector('h3'); if (t) t.focus({ preventScroll: true });
