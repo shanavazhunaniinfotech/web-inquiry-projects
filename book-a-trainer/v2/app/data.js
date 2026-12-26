@@ -1,7 +1,7 @@
 /* Example content only. Every person, organisation and figure here is made up for the prototype. Dates move with today's date. */
 (() => {
 'use strict';
-const D = A.day, KEY = A.KEY = 'bat_app_17';
+const D = A.day, KEY = A.KEY = 'bat_app_18';
 A.SECTORS = ['Care Providers', 'Education Providers', 'Local Authorities', 'Charities', 'Children’s Services & Fostering', 'Housing Associations', 'NHS & Healthcare', 'Hospices & Palliative Care', 'Mental Health Services', 'Learning Disability Services', 'Domiciliary Care', 'Supported Living', 'Early Years & Nurseries', 'Further & Higher Education', 'Youth Services', 'Faith & Community Groups', 'Emergency Services', 'Construction & Trades', 'Manufacturing & Warehousing', 'Hospitality & Catering', 'Retail', 'Transport & Logistics', 'Professional Services', 'Financial Services', 'Legal Services', 'Technology', 'Sports & Leisure', 'Agriculture & Environment', 'Security Services', 'Voluntary & Social Enterprise'];
 A.SUBJECTS = ['Safeguarding Adults', 'Safeguarding Children', 'First Aid at Work', 'Paediatric First Aid', 'Emergency First Aid at Work', 'Mental Health First Aid', 'Moving & Handling', 'Infection Prevention & Control', 'Medication Administration', 'Fire Safety', 'Dementia Awareness', 'End of Life Care', 'Mental Capacity Act', 'Food Hygiene', 'Autism Awareness', 'Positive Behaviour Support', 'Conflict Management', 'Equality & Diversity', 'Data Protection', 'Health & Safety', 'Lone Working', 'Leadership & Management', 'Care Planning', 'Epilepsy Awareness', 'Diabetes Awareness', 'Trauma Informed Practice'];
 A.LEVELS = [['Level 1', 'An introduction for people new to the subject.'], ['Level 2', 'Core knowledge and practical skills for frontline staff.'], ['Level 3', 'Applying the subject confidently in day-to-day practice.'], ['Level 4', 'Experienced practitioners, complex situations and supervising others.'], ['Level 5', 'Managers and leads who set standards for a service.'], ['Level 6', 'Specialist and advanced professional practice.']];
@@ -105,6 +105,8 @@ const seed = () => {
   /* the team member's own sessions, and two they attend */
   mk({ sub: 'Safeguarding Adults', title: 'Safeguarding Adults open session', host: 'm1', t: 'm1', d: 44, v: 1, vis: 'Community', b: L(6), xb: 2, cap: 14, price: 2, x: { fee: 235 } });
   mk({ sub: 'Moving & Handling', title: 'Moving & Handling open day', host: 'm1', t: 'm1', d: -20, st: 'Completed', vis: 'Community', b: L(2, 9, 12), cap: 12, x: { fee: 215 } });
+  /* one session today, so the day view on every dashboard has something in it */
+  mk({ sub: 'Infection Prevention & Control', title: 'Infection control update', org: 'o1', t: 't1', d: 0, v: 1, g: 1, vis: 'Internal', b: L(4, 6).concat(['l1']), cap: 12 });
   S.filter(s => (s.sub === 'Leadership & Management' && s.t === 't4' && s.st === 'Completed') || (s.sub === 'Autism Awareness' && s.st === 'Live')).slice(0, 2).forEach(s => s.b.push({ p: 'm1', o: 'm1', st: s.st === 'Live' ? 'Booked' : 'Attended', cr: s.price, by: 'm1' }));
 
   const f = (sub, org) => S.find(s => s.sub === sub && s.org === org);
