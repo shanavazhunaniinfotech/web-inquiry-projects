@@ -233,7 +233,7 @@
       if (!skipStatus && s.status !== st) return false;
       if (ids && ids.indexOf(s.id) < 0) return false;
       if (q && (s.t + ' ' + s.sec + ' ' + s.subj + ' ' + s.town + ' ' + s.fmt + ' ' + TR[s.tr].n + ' ' + s.prov).toLowerCase().indexOf(q) < 0) return false;
-      if (val('sec') && (SECG[val('sec')] || [val('sec')]).indexOf(s.sec) < 0) return false;
+      var sc = val('sec'); if (sc && (VSEC.indexOf(sc) > -1 ? s.vs.indexOf(sc) : (SECG[sc] || [sc]).indexOf(s.sec)) < 0) return false;
       if (val('fmt') && s.fmt !== val('fmt')) return false; if (val('book') && s.book !== val('book')) return false; if (val('blend') && s.blend !== val('blend')) return false;
       if (checked('acc').some(function (x) { return s.acc.indexOf(x) < 0; })) return false; var lg = checked('lang'); if (lg.length && !lg.some(function (x) { return s.lang.indexOf(x) > -1; })) return false;
       var vs = checked('vs'); if (vs.length && !vs.some(function (x) { return s.vs.indexOf(x) > -1; })) return false;
@@ -304,7 +304,7 @@
     // read the address: every filter, the status tab, sort and view (see syncURL)
     function fromURL() {
       var U = new URLSearchParams(location.search); f.reset();
-      ['q', 'sec', 'subj', 'town', 'tr', 'when', 'from', 'to', 'fmt', 'book', 'blend'].forEach(function (k) { var v = U.get(k), el = f.elements[k]; if (v == null || !el) return; el.value = v; if (el.tagName === 'SELECT' && el.value !== v) el.value = ''; });
+      ['q', 'sec', 'subj', 'town', 'tr', 'when', 'from', 'to', 'fmt', 'book', 'blend'].forEach(function (k) { var v = U.get(k), el = f.elements[k]; if (v == null || !el) return; if (k === 'sec' && v === 'Health & safety') el.add(new Option(v, v)); /* linked from other pages, not one of the nine */ el.value = v; if (el.tagName === 'SELECT' && el.value !== v) el.value = ''; });
       ['kind', 'vs', 'acc', 'lang', 'saved'].forEach(function (k) { var v = U.get(k); if (v) { var on = v.split('|'); $$('[name="' + k + '"]', f).forEach(function (x) { x.checked = on.indexOf(x.value) > -1; }); } });
       st = ['up', 'done', 'off'].indexOf(U.get('st')) > -1 ? U.get('st') : 'up';
       sortS.value = ['soon', 'late', 'az'].indexOf(U.get('sort')) > -1 ? U.get('sort') : 'soon';
