@@ -22,7 +22,11 @@ window.BA_REVIEWS = {
     p17: [5, "Softer after every wash.", "The stripes line up all the way round. Remember that you need to buy the pads yourself.", "Siobhan K.", "Belfast"],
     p18: [5, "Everyone asks where it came from.", "The light it gives is warm and golden. We hung it over the table and it changed the room.", "Rhys E.", "Conwy"],
     p19: [5, "Our spaniel moved in at once.", "It is very sturdy, and the cushion comes out for cleaning. It looks nice in the kitchen too.", "Emma G.", "Wells"],
-    p20: [5, "A proper hamper, full to the top.", "We sent it to my parents and they opened it on a video call. They use the basket for logs now.", "David O.", "Norwich"]
+    p20: [5, "A proper hamper, full to the top.", "We sent it to my parents and they opened it on a video call. They use the basket for logs now.", "David O.", "Norwich"],
+    p21: [5, "Too pretty to use, but I did.", "The smell is soft and natural. My mum put one in every bathroom.", "Helen P.", "Hereford"],
+    p22: [5, "A little bit of Skye at home.", "The sea salt one is great for hands after gardening. It lasts a long time too.", "Fiona R.", "Inverness"],
+    p23: [5, "He actually uses it.", "It is light and does not feel sticky. The cedar smell is lovely and not too strong.", "Amy T.", "Leeds"],
+    p24: [5, "A very relaxing gift.", "The towel is soft and the brush feels solid. It came beautifully packed.", "Orla D.", "Bangor"]
   },
   // Reviews that suit any gift. Each product page shows five of these
   any: [
