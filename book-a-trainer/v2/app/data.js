@@ -1,7 +1,7 @@
 /* Example content only. Every person, organisation and figure here is made up for the prototype. Dates move with today's date. */
 (() => {
 'use strict';
-const D = A.day, KEY = A.KEY = 'bat_app_12';
+const D = A.day, KEY = A.KEY = 'bat_app_13';
 A.SECTORS = ['Care Providers', 'Education Providers', 'Local Authorities', 'Charities', 'Children’s Services & Fostering', 'Housing Associations', 'NHS & Healthcare', 'Hospices & Palliative Care', 'Mental Health Services', 'Learning Disability Services', 'Domiciliary Care', 'Supported Living', 'Early Years & Nurseries', 'Further & Higher Education', 'Youth Services', 'Faith & Community Groups', 'Emergency Services', 'Construction & Trades', 'Manufacturing & Warehousing', 'Hospitality & Catering', 'Retail', 'Transport & Logistics', 'Professional Services', 'Financial Services', 'Legal Services', 'Technology', 'Sports & Leisure', 'Agriculture & Environment', 'Security Services', 'Voluntary & Social Enterprise'];
 A.SUBJECTS = ['Safeguarding Adults', 'Safeguarding Children', 'First Aid at Work', 'Paediatric First Aid', 'Emergency First Aid at Work', 'Mental Health First Aid', 'Moving & Handling', 'Infection Prevention & Control', 'Medication Administration', 'Fire Safety', 'Dementia Awareness', 'End of Life Care', 'Mental Capacity Act', 'Food Hygiene', 'Autism Awareness', 'Positive Behaviour Support', 'Conflict Management', 'Equality & Diversity', 'Data Protection', 'Health & Safety', 'Lone Working', 'Leadership & Management', 'Care Planning', 'Epilepsy Awareness', 'Diabetes Awareness', 'Trauma Informed Practice'];
 A.LEVELS = [['Level 1', 'An introduction for people new to the subject.'], ['Level 2', 'Core knowledge and practical skills for frontline staff.'], ['Level 3', 'Applying the subject confidently in day-to-day practice.'], ['Level 4', 'Experienced practitioners, complex situations and supervising others.'], ['Level 5', 'Managers and leads who set standards for a service.'], ['Level 6', 'Specialist and advanced professional practice.']];
@@ -43,6 +43,7 @@ const seed = () => {
     if (o.t) s.log.unshift([s.created, 'Trainer assigned: Example trainer ' + o.t.slice(1), o.org || 'o1']);
     (o.b || []).forEach(x => s.b.push({ p: x, o: 'o1', st: 'Booked', cr: s.org === 'o1' ? 0 : s.price }));
     for (let k = 0; k < (o.xb || 0); k++) s.b.push({ p: null, o: ['o2', 'o3', 'o4', 'o6'][k % 4], st: 'Booked', cr: s.price });
+    if (o.me) s.b.push({ p: 't1', o: 't1', st: 'Booked', cr: s.price, by: 't1' });
     if (s.st === 'Completed') { s.b.forEach((x, k) => { x.st = k === 3 ? 'No-show' : 'Attended'; }); s.cp = 20; s.log.unshift([s.d, 'Register signed off and certificates issued', o.t || 't1']); s.paid = true; }
     S.push(s); return s; };
   const L = (...a) => a.map(x => 'l' + x);
@@ -57,13 +58,13 @@ const seed = () => {
   mk({ sub: 'Mental Capacity Act', org: 'o1', d: 40, vis: 'Internal Plus', b: L(5), cap: 15 });
   mk({ sub: 'Infection Prevention & Control', org: 'o1', t: 't2', d: 2, b: L(1, 4, 7, 9, 16, 17), cap: 12, fee: 0, x: { sal: true } });
   /* bought from others */
-  mk({ sub: 'Autism Awareness', org: 'o2', t: 't8', d: 7, vis: 'Community', b: L(1, 6), xb: 5, cap: 15, sec: 'Local Authorities' });
+  mk({ sub: 'Autism Awareness', org: 'o2', t: 't8', d: 7, vis: 'Community', b: L(1, 6), xb: 5, me: 1, cap: 15, sec: 'Local Authorities' });
   mk({ sub: 'Conflict Management', host: 't1', t: 't1', d: 11, v: 1, vis: 'Community', b: L(4, 12), xb: 4, cap: 20 });
   mk({ sub: 'Mental Health First Aid', host: 't4', t: 't4', d: 16, vis: 'Community', b: L(1), xb: 6, cap: 12, price: 4 });
-  mk({ sub: 'Equality & Diversity', org: 'o13', t: 't6', d: 20, v: 1, vis: 'Community', xb: 8, cap: 30, price: 1, sec: 'Further & Higher Education' });
+  mk({ sub: 'Equality & Diversity', org: 'o13', t: 't6', d: 20, v: 1, vis: 'Community', me: 1, xb: 8, cap: 30, price: 1, sec: 'Further & Higher Education' });
   mk({ sub: 'Positive Behaviour Support', org: 'o4', t: 't7', d: 24, vis: 'Community', xb: 4, cap: 14, sec: 'Education Providers', price: 3 });
   mk({ sub: 'Paediatric First Aid', org: 'o7', t: 't11', d: 29, vis: 'Community', xb: 10, cap: 12, sec: 'Early Years & Nurseries', price: 3 });
-  mk({ sub: 'Data Protection', org: 'o13', t: 't6', d: 31, v: 1, vis: 'Community', xb: 12, cap: 40, price: 1, sec: 'Professional Services' });
+  mk({ sub: 'Data Protection', org: 'o13', t: 't6', d: 31, v: 1, vis: 'Community', me: 1, xb: 12, cap: 40, price: 1, sec: 'Professional Services' });
   mk({ sub: 'Trauma Informed Practice', host: 't1', t: 't1', d: 37, v: 1, vis: 'Community', xb: 3, cap: 18, price: 3, sec: 'Youth Services' });
   mk({ sub: 'Epilepsy Awareness', org: 'o3', t: 't8', d: 43, vis: 'Community', xb: 2, cap: 12 });
   mk({ sub: 'Leadership & Management', org: 'o2', t: 't12', d: 52, vis: 'Community', xb: 5, cap: 16, price: 5, sec: 'Local Authorities', lv: 'Level 4' });
