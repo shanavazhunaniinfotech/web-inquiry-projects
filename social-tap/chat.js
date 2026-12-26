@@ -31,6 +31,15 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
   function fresh() { return { id: 'LC-' + Date.now().toString(36).toUpperCase().slice(-5), msgs: [], stage: 'ai', open: false, topic: '', priority: false, name: USER ? USER.name : '', email: USER ? USER.email : '', phone: USER ? 'known' : '', handed: false }; }
   var S = load() || fresh();
+  // previous chats: ended conversations stay in this browser so people can read or continue them (QA W-047)
+  var OLD = KEY + '-old', view = '', seen = null; // view: '' = the open chat, 'list' = previous chats, 'old' = reading one
+  function olds() { try { var l = JSON.parse(localStorage.getItem(OLD)); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function setOlds(l) { try { localStorage.setItem(OLD, JSON.stringify(l.slice(0, 20))); } catch (e) { /* private mode */ } }
+  function keep(c) { // only chats where the person wrote something
+    if (!c.msgs.some(function (m) { return m.from === 'me'; })) return;
+    c.open = false; c.unread = 0; c.ended = c.ended || new Date().toISOString();
+    setOlds([c].concat(olds().filter(function (x) { return x.id !== c.id; })));
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } if (S.handed) publish(); }
   function now() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   // office hours are UK time (Europe/London), not the visitor's clock: Mon–Fri 9am–5pm
@@ -74,10 +83,10 @@
     '.stc.is-open .stc-fab{display:none}',
     '.stc-panel{position:fixed;right:20px;bottom:20px;z-index:97;width:380px;height:560px;max-height:calc(100vh - 40px);background:#fff;border-radius:20px;box-shadow:0 30px 60px -20px rgba(14,14,18,.4),0 0 0 1px rgba(14,14,18,.06);display:flex;flex-direction:column;overflow:hidden;font-family:var(--f-body,Inter,system-ui,sans-serif);color:var(--text,#2B2B33)}',
     '.stc-panel[hidden]{display:none}',
-    '.stc-head{display:flex;align-items:center;gap:10px;padding:14px 12px 14px 16px;background:var(--ink,#0E0E12);color:#fff}',
+    '.stc-head{display:flex;align-items:center;gap:7px;padding:14px 12px 14px 16px;background:var(--ink,#0E0E12);color:#fff}',
     '.stc-av{width:38px;height:38px;border-radius:50%;background:var(--pink,#E31276);display:grid;place-items:center;flex:none}.stc-av i{font-size:20px}',
     '.stc-head b{display:block;font-size:15px}.stc-head small{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.75)}.stc-head small:before{content:"";width:8px;height:8px;border-radius:50%;background:#12B76A}',
-    '.stc-head .stc-t{flex:1;min-width:0}.stc-hb{width:34px;height:34px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}.stc-hb:hover{background:rgba(255,255,255,.2)}',
+    '.stc-head .stc-t{flex:1;min-width:0}.stc-t small{font-size:11.5px}.stc-hb{width:32px;height:32px;flex:none;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}.stc-hb:hover{background:rgba(255,255,255,.2)}',
     '.stc-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg,#FAF7F9)}',
     '.stc-m{max-width:85%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}',
     '.stc-m.ai,.stc-m.team{align-self:flex-start;background:#fff;border:1px solid var(--line,#ECE7EC);border-bottom-left-radius:4px}',
@@ -94,6 +103,11 @@
     '.stc-form textarea{flex:1;resize:none;min-height:42px;max-height:110px;padding:10px 12px;border:1px solid var(--line,#ECE7EC);border-radius:12px;font:14px/1.4 Inter,system-ui,sans-serif;color:inherit}',
     '.stc-form textarea:focus{outline:2px solid var(--pink,#E31276);outline-offset:-1px;border-color:transparent}',
     '.stc-send{width:42px;height:42px;flex:none;border-radius:12px;border:0;background:var(--pink,#E31276);color:#fff;display:grid;place-items:center;cursor:pointer}.stc-send i{font-size:18px}',
+    '.stc-hist{display:flex;flex-direction:column;gap:8px}.stc-hist h3{margin:0 0 4px;font-size:15px;font-weight:800;color:var(--ink,#0E0E12)}.stc-hist p{margin:0;font-size:14px;color:var(--muted,#6B6B78)}',
+    '.stc-old{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line,#ECE7EC);border-radius:14px;padding:11px 13px;font:14px/1.4 Inter,system-ui,sans-serif;color:var(--ink,#0E0E12);cursor:pointer}.stc-old:hover,.stc-old:focus-visible{border-color:var(--pink,#E31276);outline:0}',
+    '.stc-old b,.stc-old small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stc-old small{font-size:12px;color:var(--muted,#6B6B78);margin-top:2px}',
+    '.stc-bar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line,#ECE7EC);background:#fff}.stc-bar[hidden],.stc-form[hidden],.stc-foot[hidden],.stc-his[hidden]{display:none}',
+    '.stc-bar button{flex:1;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line,#ECE7EC);background:#fff;color:var(--ink,#0E0E12);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}.stc-bar button.go{border-color:transparent;background:var(--pink,#E31276);color:#fff}',
     '.stc-foot{padding:0 12px 8px;background:#fff;font-size:11px;color:var(--muted,#6B6B78);text-align:center}',
     'body.stc-lock{overflow:hidden}',
     '@media (max-width:599px){.stc-fab{right:16px;bottom:16px}.stc-panel{inset:0;width:auto;height:auto;max-height:none;border-radius:0}}',
@@ -108,9 +122,11 @@
     '<button type="button" class="stc-fab" aria-label="Open chat" aria-expanded="false" aria-controls="stc-panel"><i class="ph-fill ph-chat-circle-dots" aria-hidden="true"></i><span class="stc-dot" aria-hidden="true"></span></button>' +
     '<section class="stc-panel" id="stc-panel" role="dialog" aria-modal="false" aria-labelledby="stc-title" hidden>' +
       '<header class="stc-head"><span class="stc-av"><i class="ph-fill ph-sparkle" aria-hidden="true"></i></span><div class="stc-t"><b id="stc-title">' + PROJECT + ' Assistant<span class="stc-hpri">Priority</span></b><small>AI assistant · a person can join</small></div>' +
+        '<button type="button" class="stc-hb stc-his" aria-label="Previous chats" title="Previous chats"><i class="ph-bold ph-clock-counter-clockwise"></i></button>' +
         '<button type="button" class="stc-hb stc-min" aria-label="Minimise chat"><i class="ph-bold ph-minus"></i></button><button type="button" class="stc-hb stc-x" aria-label="Close chat and end the conversation"><i class="ph-bold ph-x"></i></button></header>' +
       '<div class="stc-body" aria-live="polite"></div>' +
       '<form class="stc-form"><textarea rows="1" placeholder="Type your message…" aria-label="Type your message"></textarea><button type="submit" class="stc-send" aria-label="Send message"><i class="ph-fill ph-paper-plane-right"></i></button></form>' +
+      '<div class="stc-bar" hidden></div>' +
       '<div class="stc-foot">Enter to send · Shift+Enter for a new line</div>' +
     '</section>';
   document.body.appendChild(root);
@@ -123,7 +139,34 @@
     var who = m.from === 'team' ? (m.by || 'Social Tap team') : m.from === 'ai' ? 'Assistant' : '';
     return '<div class="stc-m ' + m.from + '">' + (who ? '<span class="stc-who">' + esc(who) + '</span>' : '') + esc(m.text) + '</div>';
   }
+  function when(c) {
+    var d = new Date(c.ended || ''); if (isNaN(d)) return '';
+    return d.toDateString() === new Date().toDateString() ? 'Today, ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function talk(list) { return list.filter(function (m) { return m.from !== 'chips'; }); }
+  // the previous chats screens, inside the same chat window
+  function renderOld() {
+    var list = olds(), bar = root.querySelector('.stc-bar');
+    root.querySelector('.stc-form').hidden = root.querySelector('.stc-foot').hidden = !!view; bar.hidden = !view;
+    if (!view) return false;
+    seen = view === 'old' ? list.find(function (c) { return c.id === seen; }) && seen : null;
+    if (view === 'old' && !seen) view = 'list';
+    if (view === 'list') {
+      body.innerHTML = '<div class="stc-hist"><h3 tabindex="-1">Previous chats</h3>' + (list.length ? list.map(function (c) {
+        var mine = c.msgs.filter(function (m) { return m.from === 'me' && TOPICS.indexOf(m.text) < 0 && m.text !== 'Talk to a person'; })[0] || c.msgs.filter(function (m) { return m.from === 'me'; })[0], n = talk(c.msgs).length;
+        return '<button type="button" class="stc-old" data-old="' + esc(c.id) + '"><b>' + esc(mine ? mine.text : 'Chat') + '</b><small>' + esc(when(c)) + ' · ' + n + (n === 1 ? ' message' : ' messages') + (c.handed ? ' · with the team' : '') + '</small></button>';
+      }).join('') : '<p>No previous chats yet. When you close a chat, you can find it here.</p>') + '</div>';
+      body.scrollTop = 0; bar.innerHTML = '<button type="button" data-hist="back">Back to chat</button>';
+    } else {
+      var c = list.find(function (x) { return x.id === seen; });
+      body.innerHTML = '<div class="stc-sys">Chat from ' + esc(when(c)) + '</div>' + talk(c.msgs).map(bubble).join('');
+      body.scrollTop = 0; bar.innerHTML = '<button type="button" data-hist="list">All chats</button><button type="button" class="go" data-hist="continue">Continue this chat</button>';
+    }
+    return true;
+  }
+  function show(v, id) { view = v; seen = id || null; render(); var f = v === 'list' ? body.querySelector('h3') : v === 'old' ? root.querySelector('.stc-bar .go') : ta; if (f) f.focus({ preventScroll: true }); }
   function render() {
+    if (renderOld()) return;
     // phone keypad on the phone step, email keyboard on the email step (G1)
     ta.inputMode = S.stage === 'phone' ? 'tel' : S.stage === 'email' ? 'email' : 'text';
     body.innerHTML = S.msgs.map(function (m, i) { return m.from === 'chips' && i !== S.msgs.length - 1 ? '' : bubble(m); }).join('');
@@ -219,16 +262,27 @@
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
   }
   function openChat(prefill) {
+    view = '';
     lastFocus = document.activeElement; setOpen(true);
     if (prefill) { ta.value = prefill; ta.setSelectionRange(prefill.length, prefill.length); }
   }
   fab.addEventListener('click', function () { openChat(); });
   root.querySelector('.stc-min').addEventListener('click', function () { setOpen(false); });
-  root.querySelector('.stc-x').addEventListener('click', function () { var o = S; S = fresh(); S.prev = o.handed ? o.id : ''; setOpen(false); render(); });
+  root.querySelector('.stc-x').addEventListener('click', function () { var o = S; keep(o); view = ''; S = fresh(); S.prev = o.handed ? o.id : ''; setOpen(false); render(); });
+  root.querySelector('.stc-his').addEventListener('click', function () { show(view === 'list' ? '' : 'list'); });
+  root.querySelector('.stc-bar').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-hist]'); if (!b) return;
+    if (b.dataset.hist === 'back') return show('');
+    if (b.dataset.hist === 'list') return show('list');
+    var c = olds().find(function (x) { return x.id === seen; }); if (!c) return show('list');
+    keep(S); setOlds(olds().filter(function (x) { return x.id !== c.id; }));
+    S = c; S.open = true; S.ended = ''; pullTeam(); save(); show('');
+  });
   root.querySelector('.stc-form').addEventListener('submit', function (e) { e.preventDefault(); send(ta.value); ta.value = ''; ta.style.height = ''; });
   ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(ta.value); ta.value = ''; ta.style.height = ''; } });
   ta.addEventListener('input', function () { ta.style.height = ''; ta.style.height = Math.min(ta.scrollHeight, 110) + 'px'; });
   body.addEventListener('click', function (e) {
+    var old = e.target.closest('[data-old]'); if (old) { show('old', old.dataset.old); return; }
     var b = e.target.closest('.stc-chips button'); if (!b) return;
     if (b.textContent === 'That helps') { S.msgs.pop(); push({ from: 'me', text: 'That helps, thanks' }); typing(function () { push({ from: 'ai', text: 'Great! Anything else?' }); push({ from: 'chips', chips: TOPICS.concat('Talk to a person') }); }); return; }
     send(b.textContent);

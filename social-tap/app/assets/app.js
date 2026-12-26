@@ -318,6 +318,48 @@
     $$('form').forEach(f => f.addEventListener('submit', e => e.preventDefault()));
   }
 
+  // videos: a photo with a play icon opens the player (QA C-004). Photos inside links and buttons keep their own action.
+  function videos() {
+    const can = t => t && $('.play', t) && $('img', t) && !t.closest('a, button');
+    const label = t => { const c = t.closest('article, .card, .lb-item'), h = c && $('h3', c); return (h && h.textContent.trim()) || $('img', t).alt || 'Video'; };
+    $$('.thumb').filter(can).forEach(t => {
+      t.removeAttribute('data-toast'); t.classList.add('vp-on'); t.tabIndex = 0;
+      t.setAttribute('role', 'button'); t.setAttribute('aria-label', 'Play video: ' + label(t));
+    });
+    let m = null, timer = 0, at = 0, total = 0, last = 0, from = null, under = null;
+    const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    const paint = () => { $('.vp-bar span', m).style.width = at / total * 100 + '%'; $('.vp-time', m).textContent = mmss(at) + ' / ' + mmss(total); };
+    function set(on) {
+      clearInterval(timer); m.classList.toggle('is-playing', on);
+      const b = $('.vp-pp', m); b.setAttribute('aria-label', on ? 'Pause video' : 'Play video'); b.innerHTML = `<i class="ph-fill ph-${on ? 'pause' : 'play'}"></i>`;
+      if (!on) return;
+      if (at >= total) at = 0;
+      last = Date.now();
+      timer = setInterval(() => { const n = Date.now(); at = Math.min(total, at + (n - last) / 1000); last = n; paint(); if (at >= total) set(false); }, 100);
+    }
+    function build() {
+      m = document.createElement('div'); m.className = 'modal vp'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'vp-t');
+      m.innerHTML = '<div class="modal-box vp-box"><button type="button" class="modal-x" data-close aria-label="Close video"><i class="ph-bold ph-x"></i></button><h2 id="vp-t"></h2><div class="vp-v"><img alt=""><div class="vp-ctl"><button type="button" class="vp-pp"></button><span class="vp-bar"><span></span></span><span class="vp-time"></span></div></div><p class="small muted mt-12">Demo preview: the real video plays here when the site is live.</p></div>';
+      document.body.appendChild(m);
+      $('.vp-pp', m).addEventListener('click', () => set(!m.classList.contains('is-playing')));
+      new MutationObserver(() => {
+        if (m.classList.contains('is-on') || !from) return;
+        set(false); if (under) under.classList.add('is-on');
+        const f = from; from = under = null; setTimeout(() => f.focus({ preventScroll: true }), 30);
+      }).observe(m, { attributes: true, attributeFilter: ['class'] });
+    }
+    function open(t) {
+      if (!m) build();
+      const d = /(\d+):(\d\d)/.exec(($('.dur', t) || {}).textContent || '');
+      total = d ? +d[1] * 60 + +d[2] : 30; at = 0; from = t;
+      under = t.closest('.modal'); if (under) under.classList.remove('is-on'); // one pop-out at a time
+      $('#vp-t', m).textContent = label(t); $('.vp-v img', m).src = $('img', t).src;
+      m.classList.add('is-on'); paint(); set(true); setTimeout(() => $('.vp-pp', m).focus({ preventScroll: true }), 30);
+    }
+    document.addEventListener('click', e => { const t = e.target.closest('.thumb'); if (can(t)) open(t); });
+    document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.thumb.vp-on')) { e.preventDefault(); open(e.target); } });
+  }
+
   // step flows: <div data-flow> with .step-pane[data-step="1.."], .steps a[data-goto], [data-next], [data-prev], .flow-prog .bar span, [data-step-label]
   function flows() {
     $$('[data-flow]').forEach(flow => {
@@ -537,6 +579,7 @@
   buildShell();
   topSearch();
   wire();
+  videos();
   hashTab();
   pagers();
   flows();

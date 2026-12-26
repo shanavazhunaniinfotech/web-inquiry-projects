@@ -642,10 +642,10 @@
         <div class="row wrap mt-8" id="bp-badges">${badge(b.st)}<span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Email verified</span><span class="badge b-green no-dot"><i class="ph-bold ph-sparkle"></i>Business checked by AI</span></div>${b.st === 'Suspended' ? `<p class="adm-why"><i class="ph-bold ph-pause-circle"></i><span><b>Suspended:</b> ${esc(b.why || 'Campaign broke our health claims rules twice')}</span></p>` : ''}</div>
         <div class="actions"><button class="btn btn-ghost" data-bp="public"><i class="ph-bold ph-arrow-square-out"></i>View public profile</button><button class="btn btn-ghost" data-bp="msg"><i class="ph-bold ph-envelope-simple"></i>Message</button>${b.st === 'Pending review' ? '<button class="btn btn-primary" data-bp="approve" data-perm="accounts"><i class="ph-bold ph-check"></i>Approve brand</button>' : ''}<button class="btn ${b.st === 'Suspended' ? 'btn-primary' : 'btn-ghost'}" data-bp="suspend" data-perm="accounts"><i class="ph-bold ph-${b.st === 'Suspended' ? 'play' : 'pause'}"></i>${b.st === 'Suspended' ? 'Reactivate' : 'Suspend'}</button></div></div></section>
       <section class="grid g-4">
-        <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-megaphone"></i></div><div><div class="stat-label">Campaigns</div><div class="stat-val">${CAMPS.filter(c => c.bid === b.id).length}</div></div></div>
-        <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-users-three"></i></div><div><div class="stat-label">Connections</div><div class="stat-val">${6 + (+b.id.slice(1) % 5)}</div></div></div>
+        <button type="button" class="stat adm-stat-btn" data-bp="go" data-go="campaigns"><div class="stat-ic"><i class="ph-duotone ph-megaphone"></i></div><div><div class="stat-label">Campaigns</div><div class="stat-val">${CAMPS.filter(c => c.bid === b.id).length}</div><div class="stat-foot">See the campaigns <i class="ph-bold ph-arrow-right"></i></div></div></button>
+        <button type="button" class="stat adm-stat-btn" data-bp="go" data-go="connections"><div class="stat-ic purple"><i class="ph-duotone ph-users-three"></i></div><div><div class="stat-label">Connections</div><div class="stat-val">${6 + (+b.id.slice(1) % 5)}</div><div class="stat-foot">See the connections <i class="ph-bold ph-arrow-right"></i></div></div></button>
         <button type="button" class="stat adm-stat-btn" data-bp="spend" aria-label="Total spend ${money(b.spend)}: see the payments"><div class="stat-ic green"><i class="ph-duotone ph-wallet"></i></div><div><div class="stat-label">Total spend</div><div class="stat-val">${money(b.spend)}</div><div class="stat-foot">See the payments <i class="ph-bold ph-arrow-right"></i></div></div></button>
-        <div class="stat"><div class="stat-ic amber"><i class="ph-duotone ph-scales"></i></div><div><div class="stat-label">Disputes</div><div class="stat-val">${DISPUTES.filter(d => d.bid === b.id).length}</div></div></div>
+        <button type="button" class="stat adm-stat-btn" data-bp="go" data-go="disputes"><div class="stat-ic amber"><i class="ph-duotone ph-scales"></i></div><div><div class="stat-label">Disputes</div><div class="stat-val">${DISPUTES.filter(d => d.bid === b.id).length}</div><div class="stat-foot">See the disputes <i class="ph-bold ph-arrow-right"></i></div></div></button>
       </section>
       <div class="tabs" data-tabs="bp" role="tablist">${tabs.map((t, i) => `<button class="tab${i ? '' : ' is-active'}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
       <div data-pane-of="bp" data-pane="details"><div class="grid g-main">
@@ -723,7 +723,8 @@
       const a = e.target.closest('[data-bp]'); if (!a) return;
       if (a.dataset.bp === 'msg') return compose(b.contact + ' · ' + b.n);
       if (a.dataset.bp === 'public') return publicProfile('brand', b);
-      if (a.dataset.bp === 'spend') { const t = $('[data-tabs="bp"] [data-tab="payments"]'); if (t) { t.click(); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); } return; }
+      if (a.dataset.go === 'disputes') { location.href = '../disputes/?q=' + encodeURIComponent(b.n); return; }
+      if (a.dataset.bp === 'spend' || a.dataset.bp === 'go') { const t = $('[data-tabs="bp"] [data-tab="' + (a.dataset.go || 'payments') + '"]'); if (t) { t.click(); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.focus({ preventScroll: true }); } return; }
       if (a.dataset.bp === 'approve') { save('brand', b, { st: 'Active' }); log('Approved brand', b.n, 'Accounts'); toast(b.n + ' approved'); setTimeout(() => location.reload(), 900); }
       if (a.dataset.bp === 'suspend') {
         if (b.st === 'Suspended') { save('brand', b, { st: 'Active', why: '' }); log('Reactivated brand', b.n, 'Accounts'); toast(b.n + ' reactivated'); setTimeout(() => location.reload(), 900); return; }
@@ -1627,6 +1628,7 @@
     document.addEventListener('click', e => { const v = e.target.closest('[data-viewas]'); if (v) { LS.set('st-adm-as', v.dataset.viewas); location.reload(); } });
     // ?open=ID opens that item's pop-out (links from the overview widgets and alerts)
     const o = Q.get('open');
+    const qs = Q.get('q'); if (qs) setTimeout(() => { const i = LISTS[0] && document.getElementById(LISTS[0].o.id + '-q'); if (i) { i.value = qs; i.dispatchEvent(new Event('input', { bubbles: true })); } }, 60);
     const bx = Q.get('box'); if (bx) setTimeout(() => { for (const l of LISTS) { const i = (l.o.boxes || []).findIndex(b => b.l.toLowerCase().replace(/[^a-z]+/g, '-') === bx); if (i > -1) { l.setBox(i); break; } } }, 140);
     if (o && (PAGE !== 'messages' || ['chats', 'broadcast'].includes(Q.get('view')))) setTimeout(() => { for (const l of LISTS) { const r = l.rows.find(x => x.id === o); if (r && l.o.open) { l.o.open(r, l); break; } } }, 120);
   });

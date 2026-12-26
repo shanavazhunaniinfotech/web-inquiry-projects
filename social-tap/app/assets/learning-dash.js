@@ -122,7 +122,9 @@
     '.ld-dot{width:14px;height:14px;border-radius:5px;flex:none}' +
     '.ld-total{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}' +
     '.ld-legend{margin-bottom:18px}' +
-    '@media (max-width:1100px){.ld-grid{grid-template-columns:minmax(0,1fr)}.ld-ring{width:180px}}' +
+    '@media (max-width:1100px){.ld-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-grid>:nth-child(3){grid-column:1/-1}.ld-ring{width:180px}}' +
+    '@media (min-width:681px) and (max-width:1100px){.ld-grid>:nth-child(3){display:grid;grid-template-columns:220px minmax(0,1fr);gap:0 32px;align-items:center}.ld-grid>:nth-child(3)>.ld-ch{grid-column:1/-1}}' +
+    '@media (max-width:680px){.ld-grid{grid-template-columns:minmax(0,1fr)}}' +
     '@media (max-width:480px){.ld-row{grid-template-columns:38px minmax(0,1fr) 60px 12px;gap:10px}}';
   document.head.appendChild(css);
   window.stLearn = stLearn;
