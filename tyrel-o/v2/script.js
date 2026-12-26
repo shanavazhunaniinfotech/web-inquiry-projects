@@ -118,9 +118,21 @@ $('#c-find').addEventListener('click',()=>{location.href=lurl({mode:'off',by:'fi
 
 /* ---------- areas, developers, faq ---------- */
 function statics(){
-  areas();
+  areas();flow();
   $('#dev-list').innerHTML=DEVS.map(d=>`<li><button type="button" data-dev="${d}">${bdi(d)}</button></li>`).join('');
   $('#faq-list').innerHTML=FAQ.map(([q,a],i)=>`<details${i&&innerWidth<=760?'':' open'}><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}
+/* where the money goes: one example home, four steps. Plays by itself until someone picks a step */
+const FLOW=[[20,'Your first payment. The home is held for you.'],[20,'Plus {v} once, for the registration.'],[60,'Released in stages, as the building goes up.'],[100,'The last part is due when the home is ready.']];
+let fs=0;
+function flow(){const h=byId('marsa'),[p,s]=FLOW[fs],c=$('#fw-card');
+  if(!c.firstChild)c.innerHTML='<span></span><b></b><i><u></u></i><p><strong></strong><em></em></p>';
+  $('span',c).innerHTML=t('Example: 1 bedroom at {v}',{v:bdi(money(h.price))});$('b',c).textContent=money(h.price*p/100);
+  $('u',c).style.width=p+'%';$('strong',c).textContent=t('{p}% paid',{p});$('em',c).innerHTML=t(s,{v:bdi(money(h.price*.04))})}
+function step(i){fs=i;$$('#fw-list li').forEach((x,k)=>x.classList.toggle('on',k===i));$$('.fw-pic img').forEach((x,k)=>x.classList.toggle('on',k===i));flow()}
+{const L=$('#fw-list');let tm,seen=0;const stop=()=>{clearInterval(tm);tm=0;L.classList.remove('auto')};
+  const pick=e=>{const b=e.target.closest('li');if(!b)return;stop();seen=1;const i=[...L.children].indexOf(b);if(i!==fs)step(i)};
+  L.addEventListener('click',pick);L.addEventListener('focusin',pick);L.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')pick(e)});
+  if(!calm)new IntersectionObserver(e=>{if(seen)return;if(e[0].isIntersecting){if(!tm){L.classList.add('auto');tm=setInterval(()=>step((fs+1)%4),5000)}}else stop()},{threshold:.45}).observe($('.flow'))}
 /* areas: six windows on one photo. The one you point at opens until it fills the wall */
 let ar=0,z=1;
 const P2={marina:'50% 62%',downtown:'50% 60%',palm:'50% 40%',bay:'50% 70%',hills:'50% 55%',abudhabi:'50% 60%'};
@@ -252,7 +264,7 @@ map:['List or map, one tap','Version 1 keeps a small map beside the list. Here t
 plan:['Payments you can see','Each circle is one payment, and its size matches the amount. In two seconds the buyer sees the shape of the whole plan: one bigger payment, several small ones, then the last one. Then the button turns that answer into matching homes.'],
 areas:['Six windows on the city','Point at a place and its window opens until it fills the whole wall. Name and lowest price are always visible, so nobody clicks into an area they can’t afford. One click filters the homes.'],
 feature:['Step inside the room','The photo is the hero here and the floor plan sits next to it, like a remote control. Asking for a floor plan is an easy first step, and the most natural moment to ask for a phone number.'],
-safe:['The building grows with each step','By now the visitor likes a home, and the next thought is “is my money safe?” Four steps, and the building gets taller with each one. It turns a legal topic into something people can follow.'],
+safe:['Follow one real example','By now the visitor likes a home, and the next thought is “is my money safe?” Instead of explaining rules, we follow one home and show what has been paid at each step. The amounts change with the chosen currency.'],
 devs:['Developers','Big names that are quick to scan. We kept them as text until you confirm which developers you work with and may show logos for.'],
 faq:['Every answer already open','On a computer nobody has to click to read an answer. On a phone they open one at a time to keep the page short. The answers are also marked up so search engines can read them.'],
 contact:['One short form, or WhatsApp','Only name and phone are required. The page ends with the same skyline idea it started with, so the last thing people see is what they came for.']};
@@ -261,6 +273,5 @@ $('#notes-body').innerHTML=`<p class="lead">The reason behind each part of the p
 if(new URLSearchParams(location.search).has('clean'))$$('.why,.why-link').forEach(b=>b.remove());
 new IntersectionObserver(e=>document.body.classList.toggle('past',!e[0].isIntersecting)).observe($('#search'));
 addEventListener('scroll',()=>document.body.classList.toggle('moved',scrollY>30),{passive:true});document.body.classList.toggle('moved',scrollY>30);
-new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();$('.steps').classList.add('go')}},{threshold:.2}).observe($('.steps'));
 apply();
 })();

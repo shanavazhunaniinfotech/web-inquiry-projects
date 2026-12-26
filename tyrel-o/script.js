@@ -114,8 +114,15 @@ $('#c-find').addEventListener('click',()=>{location.href=lurl({mode:'off',by:'fi
 /* ---------- areas, developers, faq ---------- */
 function statics(){
   places();
-  $('#dev-list').innerHTML=DEVS.map(d=>`<li><button type="button" data-dev="${d}">${bdi(d)}</button></li>`).join('');
+  devs();
   $('#faq-list').innerHTML=FAQ.map(([q,a],i)=>`<details${i?'':' open'}><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}
+/* developers: the name you point at shows its photo */
+function devs(){const im=d=>{const[,i,p]=DEVINFO[d];return `<img src="img/${i}.webp" alt="" loading="lazy" style="object-position:${p}">`};
+  const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $('#dev-list').innerHTML=DEVS.map(d=>`<li><button type="button" class="dv" data-dev="${d}"><span class="dv-i">${im(d)}</span><span class="dv-t"><b>${bdi(d)}</b><span>${t(DEVINFO[d][0])}</span></span><i>${arrow}</i></button></li>`).join('');
+  $('#dev-pic').innerHTML=DEVS.map(im).join('')+`<button type="button" class="dv-card"><span class="dv-c"><b></b><span></span></span><em class="btn btn-go">${t('See what’s open')}</em></button>`;setDev(DEVS[0])}
+function setDev(d){const k=DEVS.indexOf(d),c=$('.dv-card');$$('.dv').forEach((x,i)=>x.classList.toggle('on',i===k));$$('#dev-pic img').forEach((x,i)=>x.classList.toggle('on',i===k));c.dataset.dev=d;$('b',c).innerHTML=bdi(d);$('.dv-c span',c).textContent=t(DEVINFO[d][0])}
+['pointerover','focusin'].forEach(k=>$('#dev-list').addEventListener(k,e=>{const b=e.target.closest('.dv');if(b&&!b.classList.contains('on'))setDev(b.dataset.dev)}));
 /* places: two rows of photos; the one you point at opens wider */
 function places(){const open=[0,5];
   const c=(x,i)=>{const L=HOMES.filter(h=>match(h,{mode:'off',area:x.a})),n=t(x.n||x.a);

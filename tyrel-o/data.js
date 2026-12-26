@@ -26,6 +26,17 @@ const AREAS=[
 {a:'city:Abu Dhabi',n:'Abu Dhabi',img:'abudhabi',p:'72% 60%',t:'The capital. Island living, long waterfront walks and a calmer pace.'}
 ];
 const DEVS=['Emaar','Nakheel','DAMAC','Sobha Realty','Meraas','Aldar','Ellington','Binghatti','Select Group','Danube'];
+/* line, photo, crop: photos are stand-ins until each developer sends theirs */
+const DEVINFO={'Emaar':['Built Downtown Dubai around Burj Khalifa','place-downtown','60% 50%'],
+'Nakheel':['The company behind Palm Jumeirah','place-palm','50% 60%'],
+'DAMAC':['Villas and towers, many around golf','place-hills','60% 50%'],
+'Sobha Realty':['Builds with its own teams, start to finish','h-stone','35% 50%'],
+'Meraas':['Beach and city places like Bluewaters','h-marina','60% 60%'],
+'Aldar':['The big name in Abu Dhabi','place-abudhabi','72% 50%'],
+'Ellington':['Smaller buildings, design comes first','h-terrace','70% 50%'],
+'Binghatti':['Bold towers you notice from the road','place-bay','62% 50%'],
+'Select Group':['Waterfront towers in Dubai Marina','place-marina','50% 50%'],
+'Danube':['Known for small monthly payments','h-orange','50% 50%']};
 const PLANS={
 1:{w:80,h:80,rooms:[['Terrace','terrace',0,0,80,14],['Living room','living',0,14,46,38],['Bedroom','bed',46,14,34,38],['Kitchen','kitchen',0,52,34,28],['Hall','',34,52,46,10],['Entrance','',34,62,18,18],['Bathroom','bath',52,62,28,18]],doors:[[50,52,'u'],[53,62,'d']],open:[[36,52,10],[36,62,14]],win:[[6,14,34],[52,14,22]]},
 2:{w:110,h:85,rooms:[['Terrace','terrace',0,0,110,14],['Living room','living',0,14,50,38],['Main bedroom','bed',50,14,32,38],['Second bedroom','bed2',82,14,28,38],['Kitchen','kitchen',0,52,38,33],['Hall','',38,52,72,11],['Entrance','',38,63,24,22],['Bathroom','bath',62,63,24,22],['Bathroom','bath',86,63,24,22]],doors:[[56,52,'u'],[88,52,'u'],[63,63,'d'],[87,63,'d']],open:[[40,52,9],[42,63,16]],win:[[6,14,38],[56,14,20],[88,14,16]]},
@@ -50,7 +61,7 @@ const NOTES=[
 ['feature','Tap a room','This shows how one property page can work: layouts, room sizes and photos together. Asking for a floor plan is an easy first step, and it’s the most natural moment to ask for a phone number.'],
 ['quiz','A quiz that doesn’t block the page','The reference site opens a 9-question popup over the whole page. We ask 4 questions, inside the page, and show the results before asking for any details. People give a number more easily after they have received something.'],
 ['safe','Fear comes after interest','By now the visitor likes a home, and the next thought is “is my money safe?” So the escrow and registration steps sit here, not at the top where nobody is worried yet.'],
-['devs','Developers','Some buyers only want one developer. Names are kept as simple text until you confirm which developers you work with and may show logos for.'],
+['devs','Developers','Some buyers only want one developer. Names stay as text until you confirm who you work with and whose logos you may show. The line under each name helps buyers who only half remember it. Photos are stand-ins until each developer sends theirs.'],
 ['guides','Guides','These are for Google and for people who aren’t ready today. The topics are the worries buyers search for: cost, delays and which city.'],
 ['faq','Questions before the form','The last doubts are answered just before we ask for contact details. The answers are also marked up so search engines can read them.'],
 ['contact','One short form, or WhatsApp','Only name and phone are required. Buyers choose their language and how they want to be contacted. The form is ready to connect to your CRM.'],
