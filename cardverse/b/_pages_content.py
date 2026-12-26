@@ -11,7 +11,7 @@ page('marketplace', 'Marketplace', 'Browse graded cards, raw cards and sealed bo
     + ask([
         ['How do I make an offer?', 'Open any card and choose Make an offer. The seller has 24 hours to accept, decline or send a counter offer.', 'tag', '#browse', 'Browse the cards'],
         ['What do the grades mean?', 'Grading companies score a card from 1 to 10 on its corners, edges, surface and centring. A 10 is as close to perfect as it gets.', 'star', '../grading-guide/', 'Read the grading guide'],
-        ['When does the seller get paid?', 'After you confirm your card has arrived. Until then your payment is held.', 'lock', '../buyer-protection/', 'See buyer protection'],
+        ['When does the seller get paid?', 'When you and the seller are both happy with the sale. Until then your payment is held.', 'lock', '../buyer-protection/', 'See buyer protection'],
         ['How do I know a price is fair?', 'Every graded card shows recent sales for the same card and grade, so you can compare before you buy.', 'bars', '../comps/', 'Open Comps'],
         ['Can I sell here too?', 'Yes. Listing is free and any fee is shown before you publish.', 'bag', '../sell/', 'Start selling']])
     + JOIN, 'Marketplace')
@@ -24,7 +24,7 @@ page('auctions', 'Auctions', 'Timed card auctions with automatic bidding and fai
     + ask([
         ['What is a maximum bid?', 'It is the most you are happy to pay. We keep it private and raise your bid in small steps, only when someone bids against you.', 'gavel', '#lots', 'See live lots'],
         ['What if someone bids at the last second?', 'A bid in the final minutes adds extra time to the clock, so everyone gets a fair chance to reply.', 'clock', '#lots', 'See live lots'],
-        ['When do I pay if I win?', 'Within 48 hours. Your payment is then held until you confirm the card has arrived.', 'lock', '../buyer-protection/', 'See buyer protection'],
+        ['When do I pay if I win?', 'Within 48 hours. Your payment is then held until you and the seller are both happy.', 'lock', '../buyer-protection/', 'See buyer protection'],
         ['Can I cancel a bid?', 'A bid is a promise to buy, so please bid carefully. If you made a genuine typing mistake, contact support straight away.', 'chat', '../contact/', 'Contact support']])
     + JOIN, 'Marketplace')
 
@@ -34,8 +34,8 @@ page('search', 'Search', 'Search cards, sellers, shows and competitions.', '<div
 
 page('seller', 'Seller', 'A CardVerse seller: cards for sale, shows and reviews.', '<div id="sellerPage"></div>' + STRIP + JOIN, 'Community')
 
-page('sell', 'Sell your cards', 'List a card free, see what it sells for and get paid once your buyer confirms delivery.',
-    hero(['Your cards.', 'o:Their', 'g:grail.'], 'List free, price it with real sales, and get paid once your buyer confirms delivery.',
+page('sell', 'Sell your cards', 'List a card free, see what it sells for and get paid once you and your buyer are both happy.',
+    hero(['Your cards.', 'o:Their', 'g:grail.'], 'List free, price it with real sales, and get paid once you and your buyer are both happy.',
          btn('Start selling free', SU, arrow=True) + btn('See the fees', '../fees/', True), '<div class="v-check" id="valueCheck"></div>', 'tight',
          '<ul class="cv-trust-line"><li>Free to list</li><li>Fees shown first</li><li>Sell your way</li></ul>')
     + sec(sh('Pick how <span class="g">you sell.</span>') + f'''<div class="w-ways">
@@ -47,7 +47,7 @@ page('sell', 'Sell your cards', 'List a card free, see what it sells for and get
     + REVIEWS.replace(' b-dark', '')
     + ask([
         ['What does it cost to sell?', 'Joining and listing are free. If a selling fee applies, you see it before you publish.', 'tag', '../fees/', 'See the fees'],
-        ['When do I get paid?', 'When your buyer confirms the card arrived. The payment is held safely until then.', 'lock', '../how-it-works/', 'See how it works'],
+        ['When do I get paid?', 'When you and your buyer are both happy. The payment is held safely until then.', 'lock', '../how-it-works/', 'See how it works'],
         ['Can I sell a raw card?', 'Yes. Describe the condition honestly and show clear photos of the corners, edges and surface.', 'layers', '../grading-guide/', 'Judge the condition'],
         ['What if a buyer opens a dispute?', 'Our team looks at the listing, photos and messages from both sides, then helps you reach a fair result.', 'shield', '../buyer-protection/', 'How disputes work']])
     + final('Turn one card into <span class="g">the next.</span>', 'List your first card free in a few minutes.', btn('Start selling free', SU, arrow=True) + btn('Talk to us first', '@data-chat', True)), 'Sell')
@@ -65,7 +65,7 @@ page('live-shows', 'Live Shows', 'Watch card shows live, chat with hosts and buy
       <a href="../auctions/" class="w3"><span class="p-ic">{ic("gavel")}</span><h3>Live auctions</h3><p>Bid against the room while the host shows every card up close.</p><b>See the lots</b></a></div>''', True)
     + ask([
         ['Can I watch without an account?', 'Yes. Watching is free for everyone. You only need a free account to chat, bid or buy.', 'play', '#all', 'Pick a show'],
-        ['Is it safe to buy during a show?', 'Yes. It works like any other order: your payment is held until you confirm delivery.', 'lock', '../buyer-protection/', 'See buyer protection'],
+        ['Is it safe to buy during a show?', 'Yes. It works like any other order: your payment is held until you are both happy.', 'lock', '../buyer-protection/', 'See buyer protection'],
         ['How are orders from a show posted?', 'Everything you buy in one show ships together, tracked.', 'truck', '../how-it-works/', 'See how it works'],
         ['Can I run my own show?', 'Yes. Tell us what you collect and how you would like to sell, and our team will help you set up.', 'user', '../host/', 'Become a host']])
     + JOIN, 'Live Shows')
@@ -202,7 +202,7 @@ page('how-it-works', 'How it works', 'How buying, selling and watching works on 
     + STRIP
     + ask([
         ['Is CardVerse free to join?', 'Yes. Creating an account is free, and so is watching live shows.', 'user', SU, 'Join free'],
-        ['How is my payment protected?', 'It is held until you confirm your item arrived. If something is wrong you can open a dispute.', 'lock', '../buyer-protection/', 'See buyer protection'],
+        ['How is my payment protected?', 'It is held until you and the seller are both happy. If something is wrong you can open a dispute.', 'lock', '../buyer-protection/', 'See buyer protection'],
         ['Do you post outside the UK?', 'CardVerse is built for UK collectors, so sellers post tracked within the UK.', 'truck', '../help/', 'More on delivery']])
     + JOIN)
 
@@ -220,11 +220,11 @@ page('fees', 'Fees', 'What is free on CardVerse and when a fee is shown.',
 page('buyer-protection', 'Buyer protection', 'How your money and your cards are protected on every order.',
     f'''<section class="b-sec x-first" id="safety"><div class="b-wrap"><div class="p-head"><h1 class="x-ph">Protected on <span class="g">every corner.</span></h1><p>Your best card sits in a <span style="white-space:nowrap">screw-down</span> case. Your money and your order get the same care.</p></div>
     <div class="p-stage" id="pStage" data-on="1">
-      <button type="button" class="p-it p1" aria-pressed="true" data-t="Payment held" data-s="Until you confirm delivery"><span class="p-ic">{ic("lock")}</span><span><b>Payment held safely</b><small>Your money is held until you confirm your cards have arrived.</small></span></button>
+      <button type="button" class="p-it p1" aria-pressed="true" data-t="Payment held" data-s="Until you are both happy"><span class="p-ic">{ic("lock")}</span><span><b>Payment held safely</b><small>Your money is held until you and the seller are both happy.</small></span></button>
       <button type="button" class="p-it p2" aria-pressed="false" data-t="Not as described?" data-s="Our team steps in"><span class="p-ic">{ic("shield")}</span><span><b>Dispute help</b><small>If something is not as described, raise it and our team steps in.</small></span></button>
       <button type="button" class="p-it p3" aria-pressed="false" data-t="Posted and tracked" data-s="See where your order is"><span class="p-ic">{ic("truck")}</span><span><b>Tracked UK postage</b><small>Sellers post tracked, so you always know where your order is.</small></span></button>
       <button type="button" class="p-it p4" aria-pressed="false" data-t="Free entry route" data-s="18+ only, clear rules"><span class="p-ic">{ic("trophy")}</span><span><b>Fair competitions</b><small>18+ only, clear rules, and a free entry route on every competition.</small></span></button>
-      <div class="p-case" aria-hidden="true"><i class="p-sc s1"></i><i class="p-sc s2"></i><i class="p-sc s3"></i><i class="p-sc s4"></i><div class="p-card"><div class="p-art"><img src="../../shared/mascot-hd.webp" alt="" width="2200" height="1287"></div><div class="p-st"><span id="pIc">{ic("lock")}</span><div><b id="pT">Payment held</b><small id="pS">Until you confirm delivery</small></div></div></div></div>
+      <div class="p-case" aria-hidden="true"><i class="p-sc s1"></i><i class="p-sc s2"></i><i class="p-sc s3"></i><i class="p-sc s4"></i><div class="p-card"><div class="p-art"><img src="../../shared/mascot-hd.webp" alt="" width="2200" height="1287"></div><div class="p-st"><span id="pIc">{ic("lock")}</span><div><b id="pT">Payment held</b><small id="pS">Until you are both happy</small></div></div></div></div>
     </div></div></section>'''
     + sec(sh('Follow the <span class="g">money.</span>') + steps([('You pay', 'We hold the payment. The seller can see it is there.'), ('The seller posts', 'You get a tracking number.'), ('You check the card', 'Compare it with the photos and description.'), ('You confirm', 'Only now is the seller paid.')]), True)
     + sec(f'''<div class="x-two"><div><h2 class="x-h2">Something <span class="g">not right?</span></h2><p class="x-p">Tell us before you confirm delivery. The payment stays held while we look into it.</p>{steps([('Open a dispute', 'From your order, choose what went wrong.'), ('Add photos', 'Show the card and the packaging.'), ('We review it', 'Our team looks at both sides and helps you agree.')])}</div><ul class="rk"><li class="ok">{ic("check")}<div><b>Covered</b><span>It did not arrive</span></div></li><li class="ok">{ic("check")}<div><b>Covered</b><span>It is the wrong card or grade</span></div></li><li class="ok">{ic("check")}<div><b>Covered</b><span>It has damage that was not shown</span></div></li><li class="ok">{ic("check")}<div><b>Covered</b><span>You think it is fake</span></div></li><li>{ic("x")}<div><b>Not covered</b><span>Deals made outside CardVerse</span></div></li></ul></div>''')
@@ -247,14 +247,11 @@ page('about', 'About', 'CardVerse is a UK hub for collecting, trading and watchi
 page('help', 'Help and support', 'Answers about buying, selling, live shows, competitions and your account.',
     f'''<section class="x-hero tight"><div class="b-wrap x-hs">{h1("How can", "g:we help?")}<form class="hs" id="helpSearch" role="search">{ic("search")}<label class="cv-sr-only" for="hq">Search help</label><input id="hq" type="search" placeholder="Try “payment” or “grading”" autocomplete="off"></form></div></section>'''
     + sec('<div class="hp" id="helpList"></div>', True, 'answers', 'x-top')
-    + sec(sh('Still <span class="g">stuck?</span>') + f'''<div class="w-ways"><button type="button" class="w1" data-chat><span class="p-ic">{ic("chat")}</span><h3>Chat with us</h3><p>The assistant answers straight away and can pass you to a person.</p><b>Open the chat</b></button><a href="../contact/" class="w2"><span class="p-ic">{ic("send")}</span><h3>Send a message</h3><p>Tell us what happened and we will reply by email.</p><b>Go to contact</b></a><a href="../community/" class="w3"><span class="p-ic">{ic("users")}</span><h3>Ask collectors</h3><p>Someone in the community has probably had the same question.</p><b>Visit the community</b></a></div>'''))
+    + sec(sh('Still <span class="g">stuck?</span>') + f'''<div class="w-ways"><button type="button" class="w1" data-chat><span class="p-ic">{ic("chat")}</span><h3>Chat with us</h3><p>The assistant answers straight away and can pass you to a person.</p><b>Open the chat</b></button><a href="../app/#buy/problems" class="w2"><span class="p-ic">{ic("shield")}</span><h3>Problem with an order</h3><p>Tell us in your dashboard. The payment stays held while we help.</p><b>Open my problems</b></a><a href="../community/" class="w3"><span class="p-ic">{ic("users")}</span><h3>Ask collectors</h3><p>Someone in the community has probably had the same question.</p><b>Visit the community</b></a></div>'''))
 
-page('contact', 'Contact', 'Chat with us or send a message.',
-    hero(['Talk', 'o:to', 'g:us.'], 'Chat is the quickest way to reach us. If you would rather write, use the form and we will reply by email.', btn('Open the chat', '@data-chat'), '<div class="ab-v"><img src="../../shared/mascot-hd.webp" alt="The CardVerse mascot smiling" width="2200" height="1287"></div>', 'tight')
-    + sec(f'''<div class="x-two"><div><h2 class="x-h2">Send a <span class="g">message.</span></h2><p class="x-p">Add your order number if it is about something you bought or sold.</p>{tiles([('send', 'Email', 'hello@cardverse.example (demo address)'), ('clock', 'Hours', 'Monday to Friday, 9am to 5pm UK time'), ('flag', 'Report a listing', 'Choose “Report a problem” in the form.')], 'one')}</div>
-      <form class="x-form" data-xform="Thanks! We have your message and will reply by email."><div class="x-r2">{field('Your name', 'name', 'text', '', 'autocomplete="name" required')}{field('Email', 'email', 'email', '', 'autocomplete="email" required')}</div>
-      {field('What is it about?', 'topic', 'select', ['Buying', 'Selling', 'Live shows', 'Competitions', 'Report a problem', 'Something else'])}{field('Order number', 'order', 'text', 'Optional')}{field('Your message', 'msg', 'textarea', '', 'required')}
-      {btn('Send message', '@data-submit')}<p class="x-fine">Demo form. Nothing is sent or stored.</p></form></div>''', True))
+page('contact', 'Contact', 'Chat with the CardVerse team.',
+    hero(['Talk', 'o:to', 'g:us.'], 'Open the chat at any time. The assistant answers straight away and passes you to a person when you need one.', btn('Open the chat', '@data-chat', arrow=True), '<div class="ab-v"><img src="../../shared/mascot-hd.webp" alt="The CardVerse mascot smiling" width="2200" height="1287"></div>', 'tight')
+    + sec(sh('What can we <span class="g">help with?</span>') + f'''<div class="w-ways"><button type="button" class="w1" data-chat><span class="p-ic">{ic("chat")}</span><h3>Ask a question</h3><p>Buying, selling, live shows or competitions. Just type it in the chat.</p><b>Open the chat</b></button><a href="../app/#buy/problems" class="w2"><span class="p-ic">{ic("shield")}</span><h3>Problem with an order</h3><p>Report it in your dashboard. The payment stays held while we help.</p><b>Open my problems</b></a><button type="button" class="w3" data-chat><span class="p-ic">{ic("flag")}</span><h3>Report a listing</h3><p>Send us the listing name in the chat and our team will check it.</p><b>Tell us in the chat</b></button></div><p class="b-note">People are here Monday to Friday, 9am to 5pm UK time. The assistant is always on.</p>''', True))
 
 # ================================================================= ACCOUNT ENTRY
 SIDE = '<div class="au-v"><img src="../../shared/mascot-hd.webp" alt="" width="2200" height="1287"><div>%s</div></div>'
@@ -264,13 +261,13 @@ def auth(title, lead, form, side):
     return f'<section class="au"><div class="b-wrap au-g">{SIDE % side}<div class="au-f"><h1>{title}</h1><p>{lead}</p>{form}</div></div></section>'
 
 
-SOC = '<div class="cv-social"><button type="button" class="cv-btn ghost" data-xsocial="Google">Continue with Google</button><button type="button" class="cv-btn ghost" data-xsocial="Apple">Continue with Apple</button></div><p class="cv-or"><span>or use your email</span></p>'
+SOC = '<div class="cv-social"><button type="button" class="cv-btn ghost" data-xsocial="Google">Continue with Google</button><button type="button" class="cv-btn ghost" data-xsocial="Apple">Continue with Apple</button><button type="button" class="cv-btn ghost" data-xsocial="Facebook">Continue with Facebook</button></div><p class="cv-or"><span>or use your email</span></p>'
 PW = f'<div class="x-f"><label for="f-pw">Password</label><span class="cv-pw"><input id="f-pw" name="pw" type="password" autocomplete="%s" required %s><button type="button" class="cv-eye" data-eye aria-label="Show password">{ic("eye")}</button></span>%s<p class="cv-err" role="alert"></p></div>'
 page('signup', 'Sign up free', 'Create your free CardVerse account.', auth('Join <span class="g">free.</span>', 'It takes about a minute. No card needed.',
     f'<form class="x-form bare" data-auth="signup" novalidate>{SOC}{field("Email", "email", "email", "", "autocomplete=email required")}{PW % ("new-password", "minlength=8", "<small>At least 8 characters.</small>")}<div class="x-f"><label class="cv-ck"><input type="checkbox" name="age" required><span>I am 18 or over and agree to the <a href="../terms/">Terms</a> and <a href="../privacy/">Privacy notice</a>.</span></label><p class="cv-err" role="alert"></p></div>{btn("Create free account", "@data-submit")}<p class="x-fine">Demo: any email and a password of 8 or more characters will work.</p></form><p class="au-a">Already a member? <a href="../login/">Log in</a></p>',
     '<h2>Your collection starts here.</h2><ul><li>Bid, buy and make offers</li><li>Chat in live shows</li><li>Set price alerts</li><li>List your own cards</li></ul>'), '', False)
 page('login', 'Log in', 'Log in to CardVerse.', auth('Welcome <span class="g">back.</span>', 'Log in to bid, buy, chat and set alerts.',
-    f'<form class="x-form bare" data-auth="login" novalidate>{SOC}{field("Email", "email", "email", "", "autocomplete=email required")}{PW % ("current-password", "", "")}<p class="au-r"><a href="../forgot-password/">Forgotten your password?</a></p>{btn("Log in", "@data-submit")}<p class="x-fine">Demo: any email and password will work.</p></form><p class="au-a">New here? <a href="../signup/">Join free</a></p>',
+    f'<form class="x-form bare" data-auth="login" novalidate>{SOC}{field("Email", "email", "email", "", "autocomplete=email required")}{PW % ("current-password", "", "")}<p class="au-r"><a href="../forgot-password/">Forgotten your password?</a></p>{btn("Log in", "@data-submit")}<p class="x-fine">Demo: any email and password will work.</p></form><p class="au-a">New here? <a href="../signup/">Join free</a></p><div class="au-n au-demo"><p>Demo: open a dashboard straight away</p><a href="../app/#buy/home">{ic("bag")}<span><b>Collector</b></span></a><a href="../app/#sell/home">{ic("tag")}<span><b>Seller</b></span></a><a href="../app/#admin/home">{ic("shield")}<span><b>CardVerse team</b></span></a></div>',
     '<h2>6 shows are live.</h2><p>Log in and join the chat.</p>'), '', False)
 page('forgot-password', 'Reset your password', 'Get a link to reset your password.', auth('Reset your <span class="g">password.</span>', 'Enter your email and we will send you a link to choose a new one.',
     f'<form class="x-form bare" data-xform="Check your inbox. If that email has an account, a reset link is on its way.">{field("Email", "email", "email", "", "autocomplete=email required")}{btn("Send reset link", "@data-submit")}<p class="x-fine">Demo form. No email is sent.</p></form><p class="au-a">Remembered it? <a href="../login/">Log in</a></p>',
@@ -290,7 +287,7 @@ U = lambda *a: '<ul>' + ''.join(f'<li>{x}</li>' for x in a) + '</ul>'
 legal('terms', 'Terms of use', ['Terms', 'g:of use'], 'The rules for using CardVerse.', 'The rules for using CardVerse, in plain English.', [
     ('Who can use CardVerse', P('You must be 18 or over to create an account, buy, sell, bid or enter a competition. Anyone can browse and watch live shows.')),
     ('Your account', P('Keep your password private and your details up to date. You are responsible for what happens on your account. Tell us straight away if you think someone else has used it.')),
-    ('Buying', U('A bid or an accepted offer is a promise to buy.', 'Auction winners pay within 48 hours.', 'Payment is held until you confirm that your order arrived.')),
+    ('Buying', U('A bid or an accepted offer is a promise to buy.', 'Auction winners pay within 48 hours.', 'Payment is held until you and the seller are both happy.')),
     ('Selling', U('Only list cards you own and can post.', 'Describe the condition honestly and show clear photos.', 'Post tracked, and keep your proof of postage.', 'Do not sell fakes, copies or altered cards.')),
     ('Live shows, packs and breaks', P('What comes out of a sealed pack is random. Once a pack has been opened for you it cannot be returned. Every opening is recorded.')),
     ('Fees', P('Any fee is shown before you agree to it. See the <a href="../fees/">fees page</a>.')),
@@ -351,9 +348,25 @@ LIST = [
     ('Help and company', [
         ('how-it-works/', 'How it works', 'Buy, sell, watch and win'), ('fees/', 'Fees', 'What is free and what is not'),
         ('buyer-protection/', 'Buyer protection', 'How every order is kept safe'), ('help/', 'Help and support', 'Answers to common questions'),
-        ('about/', 'About', 'What CardVerse is for'), ('contact/', 'Contact', 'Chat or send a message')]),
+        ('about/', 'About', 'What CardVerse is for'), ('contact/', 'Contact', 'Live chat with the team')]),
     ('Account', [
-        ('signup/', 'Sign up', 'Create a free account'), ('login/', 'Log in', 'For returning members'), ('forgot-password/', 'Reset password', 'Get a reset link by email')]),
+        ('signup/', 'Sign up', 'Google, Apple, Facebook or email, then a one-time code'), ('login/', 'Log in', 'Opens any of the three dashboards'), ('forgot-password/', 'Reset password', 'Get a reset link by email')]),
+    ('Collector dashboard', [
+        ('app/#buy/home', 'Home', 'What needs you today'), ('app/#buy/collection', 'My collection', 'Every card and what it is worth'), ('app/#buy/watch', 'Watchlist', 'Saved cards and price drops'), ('app/#buy/alerts', 'Price alerts', 'Tell me when a price moves'),
+        ('app/#buy/orders', 'My orders', 'From paid to delivered'), ('app/#buy/bids', 'My bids', 'Winning, outbid and won'), ('app/#buy/offers', 'Offers', 'Offers and counter offers'), ('app/#buy/problems', 'Problems', 'Get help with an order'), ('app/#buy/spending', 'Payments and receipts', 'Every payment in one place'),
+        ('app/#buy/shows', 'Live shows and breaks', 'Reminders, packs and spots'), ('app/#buy/entries', 'Competition entries', 'Entries and results'), ('app/#buy/shared', 'Shared ownership', 'A demo, not an investment'),
+        ('app/#buy/messages', 'Messages', 'Talk to buyers and sellers'), ('app/#buy/community', 'Community', 'My topics and people I follow'), ('app/#buy/reviews', 'My reviews', 'Reviews I gave and got'), ('app/#buy/verify', 'Verification and limit', 'My buying limit and ID check'), ('app/#buy/notifications', 'Notifications', 'Everything new'), ('app/#buy/settings', 'Settings', 'Profile, addresses, cards and safety')]),
+    ('Seller dashboard', [
+        ('app/#sell/home', 'Home', 'My shop today'), ('app/#sell/listings', 'My listings', 'List, edit, pause and copy'), ('app/#sell/auctions', 'Auctions', 'Bids, reserves and results'), ('app/#sell/offers', 'Offers', 'Accept, decline or counter'), ('app/#sell/super', 'Super Offers', 'Sell together with others'),
+        ('app/#sell/shows', 'Live shows', 'Plan a show and see results'), ('app/#sell/studio/W20', 'Live studio', 'Go live with camera, chat and auctions'), ('app/#sell/packs', 'Rip &amp; Ship', 'Packs to open live'), ('app/#sell/breaks', 'Breaks', 'Spots and the random draw'),
+        ('app/#sell/orders', 'Orders', 'Everything sold'), ('app/#sell/postage', 'Postage', 'Pack, print labels and post'), ('app/#sell/problems', 'Problems', 'Reply to a buyer'), ('app/#sell/payouts', 'Money and payouts', 'Held, ready and paid'), ('app/#sell/sales', 'Sales report', 'What sells best'),
+        ('app/#sell/competitions', 'Competitions', 'Run a draw or skill question'), ('app/#sell/reviews', 'Reviews', 'What buyers say'), ('app/#sell/shop', 'My shop', 'The page buyers see'), ('app/#sell/messages', 'Messages', 'Buyers who wrote to me'), ('app/#sell/settings', 'Settings', 'Bank account, postage and safety')]),
+    ('CardVerse team dashboard', [
+        ('app/#admin/home', 'Overview', 'What needs a person today'), ('app/#admin/users', 'Members', 'Every account'), ('app/#admin/verify', 'Verification', 'Check ID and address'), ('app/#admin/hosts', 'Live hosts', 'Host applications'), ('app/#admin/team', 'Our team', 'Who can do what'),
+        ('app/#admin/chats', 'Live chats', 'The chat inbox'), ('app/#admin/problems', 'Problems', 'Decide disputes'), ('app/#admin/reports', 'Reports', 'Things members reported'),
+        ('app/#admin/listings', 'Listings', 'Check, hide or remove'), ('app/#admin/auctions', 'Auctions', 'Live bids and cancel requests'), ('app/#admin/orders', 'Orders and held money', 'Who is happy, who is not'), ('app/#admin/refunds', 'Refunds', 'Every refund'), ('app/#admin/payouts', 'Payouts', 'Send sellers their money'), ('app/#admin/fees', 'Fees and limits', 'Fees, buying limits and timings'),
+        ('app/#admin/shows', 'Live shows', 'Watch or stop a show'), ('app/#admin/draws', 'Draws and randomiser records', 'Proof of every result'), ('app/#admin/competitions', 'Competitions', 'Approve before they open'), ('app/#admin/super', 'Super Offers', 'Joint sales'), ('app/#admin/shared', 'Shared ownership', 'Demo only'), ('app/#admin/community', 'Community', 'Posts and topics'),
+        ('app/#admin/prices', 'Comps and prices', 'The sales behind the guide'), ('app/#admin/content', 'Website', 'Banner, featured cards and FAQs'), ('app/#admin/send', 'Messages to members', 'Send a notice'), ('app/#admin/prompts', 'AI prompts', 'What the AI is told to do'), ('app/#admin/insights', 'Insights', 'Sales, fees and members'), ('app/#admin/audit', 'Activity record', 'Who did what'), ('app/#admin/settings', 'Settings', 'Switches for the whole site')]),
     ('Legal', [
         ('terms/', 'Terms', 'Rules for using CardVerse'), ('privacy/', 'Privacy', 'How personal data is used'), ('cookies/', 'Cookies', 'What is saved on your device'),
         ('competition-rules/', 'Competition rules', 'Free entry, draws and winners'), ('accessibility/', 'Accessibility', 'Making the site work for everyone'),

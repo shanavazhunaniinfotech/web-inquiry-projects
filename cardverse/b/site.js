@@ -142,7 +142,7 @@ window.CV = window.CV || {};
       '<section class="c-up"><h3>' + (u.hit ? 'Post it together' : 'Collectors also like') + '</h3><p>' + (u.hit ? 'More from sellers already in your basket.' : 'Picked from the Marketplace.') + '</p><ul>' + u.same.map(function (x) { return up(x, x.grade + ' · ' + x.seller); }).join('') + '</ul></section>' +
       (u.add.length ? '<section class="c-up"><h3>Keep it mint</h3><p>Protection for when it arrives.</p><ul>' + u.add.map(function (x) { return up(x, x.add); }).join('') + '</ul></section>' : '');
     $('.c-w', dlg).innerHTML = '<header><h2 id="c-h">Your basket' + (n ? ' <span>' + n + '</span>' : '') + '</h2><button type="button" class="c-x" data-cclose aria-label="Close basket">' + CV.icon('x') + '</button></header><div class="c-body">' + body + '</div>' +
-      (rows.length ? '<footer><p class="c-sub"><span>Subtotal</span><strong>' + gbp(CV.cart.total()) + '</strong></p><a class="cv-btn b-bigbtn" href="' + CV.url('checkout/') + '">Go to checkout ' + CV.icon('arrow') + '</a><p class="c-safe">' + CV.icon('shield') + 'Payment is held until you confirm delivery. Postage is added at checkout.</p></footer>' : '');
+      (rows.length ? '<footer><p class="c-sub"><span>Subtotal</span><strong>' + gbp(CV.cart.total()) + '</strong></p><a class="cv-btn b-bigbtn" href="' + CV.url('checkout/') + '">Go to checkout ' + CV.icon('arrow') + '</a><p class="c-safe">' + CV.icon('shield') + 'Payment is held until you are both happy. Postage is added at checkout.</p></footer>' : '');
     if ($('.c-body', dlg)) $('.c-body', dlg).scrollTop = y;
   }
   function openCart() {

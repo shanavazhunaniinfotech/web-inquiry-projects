@@ -177,7 +177,7 @@
   function need(msg, after) { var m = login(msg); m._after = after; return m; }
   function signup(msg, opener) {
     var w = modal(X + '<h2>Join CardVerse free</h2><p class="cv-sub">' + (msg || 'Buy, sell, rip, trade, watch live and track real market prices. It takes about a minute.') + '</p>' +
-      '<div class="cv-social"><button type="button" class="cv-btn ghost" data-social="Google">Continue with Google</button><button type="button" class="cv-btn ghost" data-social="Apple">Continue with Apple</button></div><p class="cv-or"><span>or use your email</span></p>' +
+      '<div class="cv-social"><button type="button" class="cv-btn ghost" data-social="Google">Continue with Google</button><button type="button" class="cv-btn ghost" data-social="Apple">Continue with Apple</button><button type="button" class="cv-btn ghost" data-social="Facebook">Continue with Facebook</button></div><p class="cv-or"><span>or use your email</span></p>' +
       '<form class="cv-form" novalidate data-form="signup"><label>Email<input type="email" name="email" autocomplete="email" required data-autofocus></label><p class="cv-err" data-e="email" role="alert"></p>' +
       '<label>Password<span class="cv-pw"><input type="password" name="pw" autocomplete="new-password" minlength="8" required><button type="button" class="cv-eye" data-eye aria-label="Show password">' + ic('eye') + '</button></span></label><p class="cv-err" data-e="pw" role="alert"></p>' +
       '<label class="cv-ck"><input type="checkbox" name="age" required><span>I am 18 or over and agree to the <button type="button" class="cv-lnk" data-open="legal:Terms of use">Terms</button> and <button type="button" class="cv-lnk" data-open="legal:Privacy notice">Privacy notice</button>.</span></label><p class="cv-err" data-e="age" role="alert"></p>' +
@@ -190,6 +190,19 @@
       '<label>Password<span class="cv-pw"><input type="password" name="pw" autocomplete="current-password" required><button type="button" class="cv-eye" data-eye aria-label="Show password">' + ic('eye') + '</button></span></label><p class="cv-err" data-e="pw" role="alert"></p>' +
       '<button class="cv-btn lg" type="submit">Log in</button></form><p class="cv-demo">Demo: any email and password will work.</p>' +
       '<p class="cv-alt"><button type="button" class="cv-lnk" data-toast="Password reset is coming next (demo).">Forgotten your password?</button></p><p class="cv-alt">New here? <button type="button" class="cv-lnk" data-open="signup">Join free</button></p>', 'cv-auth', opener);
+  }
+  /* six numbers sent by email: the last check before an account is made */
+  CV.otp = function (box, to, done, back) {
+    box.innerHTML = '<form class="cv-form cv-otp" novalidate><h2>Enter your code</h2><p class="cv-sub">We sent 6 numbers to <b>' + esc(to) + '</b>.</p><label>Your code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-describedby="otp-e"></label><p class="cv-err" id="otp-e" role="alert"></p><button class="cv-btn lg" type="submit">Confirm</button><p class="cv-alt"><button type="button" class="cv-lnk" data-again>Send a new code</button><button type="button" class="cv-lnk" data-other>Change my email</button></p><p class="cv-demo">Demo: any 6 numbers work. No email is sent.</p></form>';
+    var f = $('form', box), i = f.elements.code, er = $('.cv-err', f), ag = $('[data-again]', f), t;
+    i.addEventListener('input', function () { i.value = i.value.replace(/\D/g, ''); er.textContent = ''; });
+    f.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); if (i.value.length < 6) { er.textContent = i.value ? 'The code has 6 numbers. Please check it.' : 'Please enter the code we sent you.'; i.focus(); return; } clearInterval(t); done(); });
+    ag.addEventListener('click', function () { var n = 30; toast('New code sent (demo).'); ag.disabled = true; ag.textContent = 'Send again in 30s'; t = setInterval(function () { n--; ag.textContent = n ? 'Send again in ' + n + 's' : 'Send a new code'; if (!n) { clearInterval(t); ag.disabled = false; } }, 1000); i.focus(); });
+    $('[data-other]', f).addEventListener('click', function () { clearInterval(t); back(); }); i.focus();
+  };
+  function codeStep(dlg, em) {
+    var d = $('.cv-dialog', dlg); d.innerHTML = X + '<div></div>';
+    CV.otp(d.lastChild, em, function () { signIn(/@/.test(em) ? null : 'Collector', em); $('.cv-dialog', dlg).innerHTML = X + '<h2>You\'re in, ' + esc(user().name) + '!</h2><p class="cv-sub">Welcome to CardVerse. Here\'s what to try first:</p><ol class="cv-steps"><li><b>1</b><span>Join a live show</span></li><li><b>2</b><span>Make an offer in the Marketplace</span></li><li><b>3</b><span>Set a price alert in Comps</span></li></ol><div class="cv-cta-row"><button class="cv-btn" data-go="live-shows">Explore live shows</button><button class="cv-btn ghost" data-close>Close</button></div>'; var b = $('button', dlg); if (b) b.focus(); }, function () { closeTop(); signup(); });
   }
   function simple(title, body, extra, cls, opener) { return modal(X + '<h2>' + title + '</h2>' + body + (extra || ''), cls, opener); }
   var LEGAL = { 'Terms of use': 'The full terms of use will be added here before launch. This is a prototype.', 'Privacy notice': 'The full privacy notice will be added here before launch. This prototype stores only a demo sign-in and chat history in your own browser.', 'Cookie settings': 'This prototype does not use tracking cookies. Cookie choices will be added here before launch.', 'Accessibility': 'We aim to make CardVerse usable with a keyboard and screen reader, with readable contrast. A full accessibility statement will be added before launch.', 'Fees': 'Joining is free. Selling fees will be shown clearly before you list anything. The fee levels have not been set yet.', 'About CardVerse': 'CardVerse is a UK collector hub for buying, selling, ripping, trading, watching live and tracking real market prices, all in one place. This prototype shows the homepage and the services coming next.' };
@@ -229,7 +242,7 @@
           brk ? '<button class="cv-btn" data-need="Log in to buy a spot." data-toast-after="Spot reserved (demo).">Buy a spot</button>' :
             x.type === 'auction' ? '<button class="cv-btn" data-need="Log in to place a bid." data-toast-after="Bid placed (demo).">Place a bid</button>' : '<button class="cv-btn" data-need="Log in to buy." data-toast-after="Added to your basket (demo).">Buy now</button><button class="cv-btn ghost" data-need="Log in to make an offer." data-toast-after="Offer sent (demo).">Make an offer</button>';
     return modal(X + '<div class="cv-item"><div class="cv-item-img"><img src="' + CV.img(x.img[0], x.img[1], 800) + '" alt="' + esc(CV.alt(x.img[0], x.img[1])) + '"></div><div><h2>' + esc(x.title) + '</h2><p class="cv-bigprice">' + price + '</p><dl class="cv-dl">' + rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl><div class="cv-cta-row">' + act + '</div>' +
-      (!comp && !comps ? '<p class="cv-note sm">' + ic('shield') + ' Payment is held until you confirm delivery.</p>' : '') + '<button class="cv-lnk" data-close>← Back to the list</button></div></div>', 'cv-wide', opener);
+      (!comp && !comps ? '<p class="cv-note sm">' + ic('shield') + ' Payment is held until you are both happy.</p>' : '') + '<button class="cv-lnk" data-close>← Back to the list</button></div></div>', 'cv-wide', opener);
   }
   function watchModal(id, opener) {
     var s = CV.shows.filter(function (x) { return x.id === id; })[0]; if (!s) return;
@@ -271,7 +284,7 @@
   /* ---------- live chat (global feature G1) ---------- */
   var chat = { el: null, st: null };
   var CHIPS = ['How do fees work?', 'Rip & Ship and Breaks', 'Competitions and free entry', 'Delivery and payment protection'];
-  var ANS = [[/fee|cost|price to|charge/, 'Joining is free. Selling fees are shown clearly before you list, so there are no surprises.'], [/ship|deliver|post|protect|payment|safe/, 'Sellers post tracked, and your payment is held until you confirm your item arrived. If anything is wrong you can raise a dispute from your order.'],
+  var ANS = [[/fee|cost|price to|charge/, 'Joining is free. Selling fees are shown clearly before you list, so there are no surprises.'], [/ship|deliver|post|protect|payment|safe/, 'Sellers post tracked, and your payment is held until you and the seller are both happy. If anything is wrong you can raise a dispute from your order.'],
     [/raffle|compet|prize|draw|free entry/, 'Competitions run as free prize draws or skill competitions, and a free entry route is available on every one. Entrants must be 18+.'], [/own|share|%|invest/, 'Shared Ownership is a concept preview. It is not an investment and no returns are promised or suggested.'],
     [/rip|break|live|show|stream/, 'Live shows, Rip & Ship and Breaks are in the Live Shows area. You can watch without an account; chatting, bidding and buying need a free account.'], [/sign|account|join|log|register/, 'You can create a free account with the Sign up button at the top of the page. It takes about a minute.'],
     [/comps|sales data|alert|trend/, 'Comps shows recent sales by grade, the 30-day trend, and lets you set price alerts.'], [/hello|hi\b|hey/, 'Hello! Ask me about fees, live shows, competitions or delivery.']];
@@ -304,12 +317,13 @@
     return say(ukOpen() ? 'Thanks, ' + nm + '.' + pr + ' A member of the team will reply here.' : 'Thanks, ' + nm + '.' + pr + ' We\'re offline now. We\'ll reply by email and here. Team hours: ' + HOURS + '.');
   }
   function handover() {
-    var u = user(); chat.st.visitor = chat.st.visitor || {};
+    var u = CV.chat.me || user(); chat.st.visitor = chat.st.visitor || {};
     if (u) { chat.st.visitor = { name: u.name, email: u.email }; return say('I\'ll pass this to the team.').then(finishHandover); }
     chat.st.step = 'name'; chatSave(); return say('I\'ll pass this to the team. First, what\'s your name?');
   }
   function chatInput(text) {
-    text = text.trim(); if (!text) return; var st = chat.st.step;
+    text = text.trim(); if (!text) return; var st = chat.st.step; chat.st.at = Date.now();
+    if (chat.st.team) { say(text, 'me'); return; } /* a person has joined, so the assistant stays quiet */
     say(text, 'me').then(function () {
       if (st === 'name') { if (!/^[A-Za-z][A-Za-z' .-]*[A-Za-z.]$/.test(text) || /\d/.test(text) || text.replace(/[^A-Za-z]/g, '').length < 2) return say('Please enter your name (at least 2 letters, no numbers).'); chat.st.visitor.name = text; chat.st.step = 'email'; chatSave(); return say('Thanks, ' + firstName(text) + '. What\'s your email address?'); }
       if (st === 'email') { if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text)) return say('That email doesn\'t look right. Please check it and try again.'); chat.st.visitor.email = text; chat.st.step = 'phone'; chatSave(); return say('Would you like a call back? Type your phone number, or skip this.'); }
@@ -354,10 +368,14 @@
     if ('ResizeObserver' in window) new ResizeObserver(askRun).observe(document.body);
     new MutationObserver(askRun).observe(document.body, { attributes: true, attributeFilter: ['class'] }); askRun();
   }
-  CV.chat = { open: function () { chatOpen(); }, close: chatClose };
+  CV.chat = { open: function () { chatOpen(); }, close: chatClose, state: function () { return chat.st; },
+    /* the team inbox writes here; other open tabs pick it up through the storage event */
+    staff: function (t, who) { if (!chat.st.team) chat.st.msgs.push({ f: 'bot', t: who + ' from the team has joined.' }); chat.st.team = who; chat.st.step = 'done'; chat.st.msgs.push({ f: 'bot', t: t, s: who }); chatSave(); chatPaint(); },
+    done: function () { chat.st.msgs.push({ f: 'bot', t: 'This chat was closed by the team. Write again any time.' }); chat.st.team = ''; chat.st.step = 'chat'; chat.st.closed = Date.now(); chatSave(); chatPaint(); } };
+  window.addEventListener('storage', function (e) { if (e.key !== 'cv_chat' || !e.newValue || !chat.el) return; var o = chat.st.open; chat.st = JSON.parse(e.newValue); chat.st.open = o; chatPaint(); });
   function chatInit() {
     var saved = store.get('cv_chat');
-    chat.st = saved && saved.msgs ? saved : { msgs: [], step: 'chat', visitor: {}, open: false };
+    chat.st = saved && saved.msgs ? saved : { msgs: [], step: 'chat', visitor: {}, open: false }; if (innerWidth < 700) chat.st.open = false; /* on a phone the chat fills the screen, so a new page starts with it closed */
     if (!chat.st.msgs.length) chat.st.msgs = chatStart();
     var w = document.createElement('div'); w.className = 'cv-chat';
     w.innerHTML = '<button type="button" class="cv-chat-launch" aria-label="Open chat" aria-expanded="false">' + ic('chat') + '<i class="cv-dot" aria-hidden="true"></i></button>' +
@@ -399,7 +417,7 @@
     if ((el = t.closest('[data-open]'))) { e.preventDefault(); closeDD(); if (document.body.classList.contains('menu-open')) menuToggle(false); if (chat.el && chat.el.classList.contains('open')) chatClose(false); var sp = el.getAttribute('data-open'); if (/^(signup|login)$/.test(sp)) { while (stack.length && stack[stack.length - 1].classList.contains('cv-auth')) closeTop(); } openModal(sp, el); return; }
     if ((el = t.closest('[data-need]'))) { var after = el.getAttribute('data-toast-after'); if (user()) { toast(after || 'Done (demo).'); return; } var w = login(el.getAttribute('data-need'), el); w._after = after; return; }
     if ((el = t.closest('[data-toast]'))) { toast(el.getAttribute('data-toast')); return; }
-    if ((el = t.closest('[data-social]'))) { signIn(null, 'collector@example.com'); closeAll(); toast('Signed in with ' + el.getAttribute('data-social') + ' (demo).'); return; }
+    if ((el = t.closest('[data-social]'))) { codeStep(el.closest('.cv-modal'), 'your ' + el.getAttribute('data-social') + ' email'); return; }
     if ((el = t.closest('[data-eye]'))) { var inp = el.parentNode.querySelector('input'); var show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; el.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); return; }
     if ((el = t.closest('[data-signout]'))) { signOut(); closeAll(); return; }
     if ((el = t.closest('[data-pick]'))) { $$('[data-pick]', el.parentNode).forEach(function (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); el.classList.add('on'); el.setAttribute('aria-pressed', 'true'); return; }
@@ -431,9 +449,8 @@
       if (kind === 'signup' && pw.length < 8) { err('pw', 'Use at least 8 characters.'); ok = false; } else if (kind === 'login' && !pw) { err('pw', 'Please enter your password.'); ok = false; }
       if (kind === 'signup' && !f.age.checked) { err('age', 'Please confirm you are 18 or over.'); ok = false; }
       if (!ok) { var bad = $('.cv-err:not(:empty)', f); if (bad) { var inp = bad.previousElementSibling && bad.previousElementSibling.querySelector('input'); if (inp) inp.focus(); } return; }
-      var dlg = f.closest('.cv-modal'), after = dlg && dlg._after; signIn(null, em);
-      if (kind === 'signup') { $('.cv-dialog', dlg).innerHTML = X + '<h2>You\'re in, ' + esc(user().name) + '!</h2><p class="cv-sub">Welcome to CardVerse. Here\'s what to try first:</p><ol class="cv-steps"><li><b>1</b><span>Join a live show</span></li><li><b>2</b><span>Make an offer in the Marketplace</span></li><li><b>3</b><span>Set a price alert in Comps</span></li></ol><div class="cv-cta-row"><button class="cv-btn" data-go="live-shows">Explore live shows</button><button class="cv-btn ghost" data-close>Close</button></div>'; var b = $('button', dlg); if (b) b.focus(); }
-      else { closeTop(); toast(after || 'Welcome back, ' + user().name + ' (demo).'); }
+      var dlg = f.closest('.cv-modal'), after = dlg && dlg._after; if (kind === 'signup') { codeStep(dlg, em); return; } signIn(null, em);
+      closeTop(); toast(after || 'Welcome back, ' + user().name + ' (demo).');
     }
     var s = e.target.closest('[data-search]'); if (s) { e.preventDefault(); var i = $('input', s); var q = i.value.trim(); closeAll(); if (document.body.classList.contains('menu-open')) menuToggle(false); location.hash = '#/marketplace'; setTimeout(function () { if (S) { S.q = q; var qi = $('[data-q]', S.root); if (qi) qi.value = q; renderList(S.root); } }, 30); }
   });

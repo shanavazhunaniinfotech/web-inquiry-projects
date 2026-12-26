@@ -52,12 +52,12 @@ def header(b, active):
     <a class="b-logo" href="{home}" aria-label="CardVerse home"><img src="{b}../shared/logo-mark.svg" alt="" width="40" height="40"><span>Card<b>Verse</b></span></a>
     <form class="b-search" data-search role="search">{ic("search")}<label class="cv-sr-only" for="q">Search cards, sets and sellers</label><input id="q" type="search" placeholder="Search cards, sets, sellers…" autocomplete="off"><button class="b-go" type="submit" aria-label="Search">{ic("arrow")}</button></form>
     <div class="b-right">
-      <button type="button" class="b-icon b-bell in-only" data-open="notifications" aria-label="Notifications, 3 new">{ic("bell")}<i class="b-red" aria-hidden="true"></i></button>
+      <a class="b-icon b-bell in-only" href="{b}app/#buy/notifications" aria-label="Notifications">{ic("bell")}<i class="b-red" aria-hidden="true"></i></a>
       <button type="button" class="b-icon" data-cart aria-label="Basket">{ic("bag")}<span class="b-cn" data-cart-n hidden>0</span></button>
       <a class="b-login out-only" href="{b}login/">Log in</a>
       <a class="cv-btn b-join out-only" href="{b}signup/">Sign up free</a>
       <div class="b-dd in-only"><button type="button" class="b-avatar" data-dd aria-expanded="false" aria-label="Your account menu"><span data-user-initial>U</span></button>
-        <div class="b-menu right" data-dd-panel hidden><a href="#/account" data-go="account">Your account</a><a href="#/notifications" data-go="notifications">Notifications</a><button type="button" data-signout>Sign out</button></div></div>
+        <div class="b-menu right" data-dd-panel hidden><a href="{b}app/#buy/home">Buying dashboard</a><a href="{b}app/#sell/home">Selling dashboard</a><a href="{b}app/#buy/notifications">Notifications</a><a href="{b}app/#buy/settings">Settings</a><button type="button" data-signout>Sign out</button></div></div>
       <button type="button" class="b-burger" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">{ic("menu")}</button>
     </div>
   </div>
@@ -67,7 +67,7 @@ def header(b, active):
   <div class="b-mobile" id="mobile-menu" hidden>
     {mob}<button type="button" class="b-mchat" data-chat>{ic("chat")}Chat with us</button>
     <div class="b-mrow out-only"><a class="cv-btn ghost" href="{b}login/">Log in</a><a class="cv-btn" href="{b}signup/">Sign up free</a></div>
-    <div class="b-mrow in-only"><button type="button" class="cv-btn ghost" data-go="account">Your account</button><button type="button" class="cv-btn ghost" data-signout>Sign out</button></div>
+    <div class="b-mrow in-only"><a class="cv-btn ghost" href="{b}app/#buy/home">My dashboard</a><button type="button" class="cv-btn ghost" data-signout>Sign out</button></div>
   </div>
 </header>'''
 
@@ -197,7 +197,7 @@ def ask(qs, title='Ask <span class="g">the host.</span>'):
 
 STRIP = sec(f'''<div class="x-case"><i class="p-sc s1"></i><i class="p-sc s2"></i><i class="p-sc s3"></i><i class="p-sc s4"></i>
   <div class="x-case-h"><h2>Every order is <span class="g">protected.</span></h2>{allk('See buyer protection', '../buyer-protection/')}</div>
-  <ul><li>{ic('lock')}<b>Payment held safely</b><span>Released when you confirm delivery.</span></li><li>{ic('truck')}<b>Tracked UK postage</b><span>Know where your order is.</span></li><li>{ic('shield')}<b>Dispute help</b><span>Our team steps in if it is not as described.</span></li></ul></div>''', cls='x-stripsec')
+  <ul><li>{ic('lock')}<b>Payment held safely</b><span>Released when you are both happy.</span></li><li>{ic('truck')}<b>Tracked UK postage</b><span>Know where your order is.</span></li><li>{ic('shield')}<b>Dispute help</b><span>Our team steps in if it is not as described.</span></li></ul></div>''', cls='x-stripsec')
 
 REVIEWS = f'''<section class="b-sec b-dark" id="reviews"><div class="b-wrap">
   <div class="b-sh"><h2>Collectors <span class="g">rate it.</span></h2><div class="r-score"><b>4.8</b><span><span class="r-stars" role="img" aria-label="4.8 out of 5 stars"></span>average review score</span></div></div>

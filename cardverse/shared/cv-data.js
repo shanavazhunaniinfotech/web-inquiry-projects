@@ -76,7 +76,7 @@ window.CV = window.CV || {};
   CV.modules = [
     { id: 'marketplace', title: 'Marketplace', sub: 'Buy, sell & make offers', icon: 'bag', c1: '#7155e3', c2: '#5a42d0', dark: false, photo: ['cards', 0],
       intro: 'Browse cards and sealed product from collectors across the UK. Buy now, make an offer, or list your own.',
-      steps: ['Search or filter by set, grade and price', 'Buy now or send an offer; sellers reply within 24 hours', 'Your payment is held until you confirm delivery'] },
+      steps: ['Search or filter by set, grade and price', 'Buy now or send an offer; sellers reply within 24 hours', 'Your payment is held until you are both happy'] },
     { id: 'auctions', title: 'Auctions', sub: 'Bid and win', icon: 'gavel', c1: '#c2379f', c2: '#9f2a88', dark: false, photo: ['slabs', 0],
       intro: 'Timed auctions with automatic bidding and a short extension if someone bids in the final minutes.',
       steps: ['Set a maximum bid and we bid for you', 'Bids in the last few minutes extend the clock', 'Pay within 48 hours of winning'] },
@@ -173,7 +173,7 @@ window.CV = window.CV || {};
   ];
   CV.faq = [
     ['Is CardVerse free to join?', 'Yes. Creating an account is free. Selling fees are shown before you list anything.'],
-    ['How is my payment protected?', 'Payment is held until you confirm your item arrived. If something is wrong, you can raise a dispute from your order.'],
+    ['How is my payment protected?', 'Payment is held until you and the seller are both happy. If something is wrong, you can raise a dispute from your order.'],
     ['Are competitions legal in the UK?', 'Every competition is run as a free prize draw or a skill competition, and a free entry route is available on all of them. Entrants must be 18+.'],
     ['What is Shared Ownership?', 'A concept for sharing ownership of a card with other collectors. It is not an investment and no returns are promised. It is a preview only, subject to UK regulatory checks.'],
     ['Can I watch live shows without an account?', 'Yes, you can watch. You will need a free account to chat, bid or buy.'],
@@ -181,7 +181,7 @@ window.CV = window.CV || {};
   ];
   CV.testimonials = [
     ['Sam P.', 'Leeds', 'Collects hockey and football cards', 'I could see what my card actually sold for before I listed it. Comps saved me from underpricing by a long way.'],
-    ['Priya K.', 'Birmingham', 'Sells graded singles', 'Payment is held until the buyer confirms delivery, so I post with confidence and buyers trust the listing.'],
+    ['Priya K.', 'Birmingham', 'Sells graded singles', 'Payment is held until we are both happy, so I post with confidence and buyers trust the listing.'],
     ['Dan R.', 'Bristol', 'Watches live shows most evenings', 'Watching a break live and chatting with the host is the best bit. It feels like being in a card shop with a hundred mates.'],
     ['Aisha M.', 'Manchester', 'New to the hobby', 'Joining took a minute and the guides made it easy to understand grades and what to look for. No pressure at all.'],
     ['Tom W.', 'Glasgow', 'Runs weekly Rip & Ship nights', 'Prices in pounds, tracked postage and clear rules. Finally a hub that is built for UK collectors.'],
