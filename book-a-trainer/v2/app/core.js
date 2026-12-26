@@ -11,6 +11,7 @@ A.img = n => String(n).startsWith('data:') ? n : '../../img/' + n + '.jpg';
 
 /* ---------- icons ---------- */
 const P = {
+  upl: '<path d="M12 15V4M8 8l4-4 4 4M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', go: '<path d="M5 12h14M13 6l6 6-6 6"/>', box: '<path d="M4 4h16v5H4zM5.500 9v11h13V9M10 13h4"/>', undo: '<path d="M4 9h10a6 6 0 0 1 0 12H8M8 5 4 9l4 4"/>', open: '<path d="M3 9l9-6 9 6v11H3zM3 9l9 6 9-6"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>', medal: '<circle cx="12" cy="15" r="6"/><path d="M8.500 10 5 3h5l2 4 2-4h5l-3.500 7"/>',
   home: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>', book: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.500 12h.010M12 12h.010M15.500 12h.010"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', team: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', lib: '<path d="M4 6a1 1 0 0 1 1-1h5l2 2.500h7a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>', chart: '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>', scale: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
