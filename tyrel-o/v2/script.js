@@ -17,7 +17,10 @@ const byId=id=>HOMES.find(h=>h.id===id);
 const F={mode:'off',area:'',type:'',beds:'',by:'price',max:0,sort:'new'};
 const TYPES={off:['Apartment','Penthouse','Townhouse','Villa'],ready:['Apartment','Villa'],rent:['Apartment'],com:['Office','Retail']};
 const BUD={price:[1e6,2e6,3e6,5e6,1e7,2e7],first:[1e5,2e5,3e5,5e5,1e6,3e6],rent:[1e5,1.5e5,2e5,3e5]};
-let showAll=false;
+/* links to the listing page and the detail page */
+const url=id=>`property/?id=${id}`;
+const lurl=o=>{const p=new URLSearchParams;for(const k in o)if(o[k]!==''&&o[k]!=null&&o[k]!==0)p.set(k,o[k]);return'listings/?'+p};
+const here=()=>lurl({mode:F.mode,area:F.area,type:F.type,beds:F.beds,by:F.max&&F.by==='first'?'first':'',max:F.max,sort:F.sort==='new'?'':F.sort});
 const TITLE={off:'New homes you can reserve now',ready:'Homes you can move into now',rent:'Homes to rent',com:'Offices and shops'};
 function match(h,o=F){
   if(h.mode!==o.mode)return false;
@@ -51,19 +54,19 @@ function split(h){if(!h.plan)return'';const L=h.plan[1]?['to reserve','while bui
 const rentSuffix=h=>h.mode==='rent'?`<small>${t('a year')}</small>`:'';
 const from=h=>h.size[0]!==h.size[1]?`<small>${t('From')}</small> `:'';
 function heart(h){const on=saved.includes(h.id);return `<button class="heart" type="button" data-save="${h.id}" aria-pressed="${on}" aria-label="${t(on?'Remove {n} from shortlist':'Save {n} to shortlist',{n:h.name})}">${icon('heart')}</button>`}
-function card(h){return `<article class="card" data-id="${h.id}"><div class="card-img"><button type="button" class="hit" data-home="${h.id}" tabindex="-1" aria-hidden="true"><img src="${pic(h)}" alt="" loading="lazy" width="1000" height="750"></button>${h.tag?`<span class="flag">${t(h.tag)}</span>`:''}${heart(h)}</div>
-<div class="card-r"><h3><button type="button" data-home="${h.id}">${bdi(h.name)}</button></h3><p class="price">${from(h)}${bdi(money(h.price))} ${rentSuffix(h)}</p></div>
+function card(h){return `<article class="card" data-id="${h.id}"><div class="card-img"><a class="hit" href="${url(h.id)}" tabindex="-1" aria-hidden="true"><img src="${pic(h)}" alt="" loading="lazy" width="1000" height="750"></a>${h.tag?`<span class="flag">${t(h.tag)}</span>`:''}${heart(h)}</div>
+<div class="card-r"><h3><a href="${url(h.id)}">${bdi(h.name)}</a></h3><p class="price">${from(h)}${bdi(money(h.price))} ${rentSuffix(h)}</p></div>
 <div class="card-r soft"><p>${t(h.area)}, ${t(h.city)}</p><p>${when(h)}</p></div>
 <p class="spec">${[beds(h),size(h)].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p>${split(h)}
-<div class="card-a"><button class="link" type="button" data-home="${h.id}">${t(h.mode==='off'?'Plans and prices':'See this home')}${icon('go')}</button><a class="wa" data-wa="${h.id}" href="#contact" aria-label="${t('Ask about {n} on WhatsApp',{n:h.name})}">${icon('wa')}</a></div></article>`}
-const mrow=h=>`<button type="button" class="mrow" data-id="${h.id}" data-home="${h.id}"><img src="${pic(h)}" alt="" loading="lazy"><span><b>${bdi(h.name)}</b><span>${t(h.area)}</span></span><em>${bdi(short(h.price))}</em></button>`;
+<div class="card-a"><a class="link" href="${url(h.id)}">${t(h.mode==='off'?'Plans and prices':'See this home')}${icon('go')}</a><a class="wa" data-wa="${h.id}" href="#contact" aria-label="${t('Ask about {n} on WhatsApp',{n:h.name})}">${icon('wa')}</a></div></article>`}
+const mrow=h=>`<a class="mrow" data-id="${h.id}" href="${url(h.id)}"><img src="${pic(h)}" alt="" loading="lazy"><span><b>${bdi(h.name)}</b><span>${t(h.area)}</span></span><em>${bdi(short(h.price))}</em></a>`;
 function render(){
   const r=results();fillSelects();
   $('#go-label').textContent=countLabel(r.length);
   $('#homes-title').textContent=t(TITLE[F.mode]);
-  const v=showAll?r:r.slice(0,7);$('#cards').innerHTML=v.map(card).join('');$('#cards').dataset.n=v.length;$('#map-list').innerHTML=r.map(mrow).join('');
+  const v=r.slice(0,7);$('#cards').innerHTML=v.map(card).join('');$('#cards').dataset.n=v.length;$('#map-list').innerHTML=r.map(mrow).join('');
   $('#empty').hidden=!!r.length;$('#homes-grid').classList.toggle('none',!r.length);
-  const m=$('#more');m.hidden=showAll||r.length<=7;m.textContent=t('Show {n} more',{n:r.length-7});
+  const m=$('#more');m.hidden=r.length<=7;m.textContent=t('See all {n} homes',{n:r.length});
   const C=[];
   if(F.area)C.push(['area',F.area.startsWith('city:')?t('All of {c}',{c:t(F.area.slice(5))}):t(F.area)]);
   if(F.type)C.push(['type',t(F.type)]);
@@ -72,7 +75,6 @@ function render(){
   $('#chips').innerHTML=`<span class="n">${t(r.length===1?'1 home':'{n} homes',{n:r.length})}</span>`+C.map(([k,l])=>`<button type="button" data-clear="${k}">${l}${icon('x')}</button>`).join('')+(C.length?`<button type="button" class="clr" data-clear="all">${t('Clear all')}</button>`:'');
   pins(r)}
 function reset(){Object.assign(F,{area:'',type:'',beds:'',max:0})}
-const goHomes=()=>$('#homes').scrollIntoView({behavior:calm?'auto':'smooth'});
 
 /* ---------- map ---------- */
 let map,layer,marks={};
@@ -80,7 +82,7 @@ function initMap(){if(map||!window.L)return;map=L.map('map',{scrollWheelZoom:fal
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',maxZoom:18}).addTo(map);
   layer=L.layerGroup().addTo(map);map.on('zoomend',spread);map.setView([25.12,55.22],11);pins(results())}
 function pins(r){if(!map)return;layer.clearLayers();marks={};
-  r.forEach(h=>{const m=L.marker(h.ll,{icon:L.divIcon({className:'pin',html:`<span dir="ltr">${short(h.price)}</span>`,iconSize:null}),title:h.name,alt:h.name,keyboard:true}).addTo(layer);m.on('click',()=>openHome(h.id));m.on('mouseover',()=>hot(h.id,1));m.on('mouseout',()=>hot(h.id,0));marks[h.id]=m});
+  r.forEach(h=>{const m=L.marker(h.ll,{icon:L.divIcon({className:'pin',html:`<span dir="ltr">${short(h.price)}</span>`,iconSize:null}),title:h.name,alt:h.name,keyboard:true}).addTo(layer);m.on('click',()=>location.href=url(h.id));m.on('mouseover',()=>hot(h.id,1));m.on('mouseout',()=>hot(h.id,0));marks[h.id]=m});
   const d=r.filter(h=>h.city==='Dubai'),s=F.area||!d.length?r:d;if(s.length&&$('#map').offsetWidth)map.fitBounds(L.latLngBounds(s.map(h=>h.ll)),{...(innerWidth>1000?(lang==='ar'?{paddingTopLeft:[70,70],paddingBottomRight:[420,50]}:{paddingTopLeft:[420,70],paddingBottomRight:[70,50]}):{padding:[45,55]}),maxZoom:13,animate:false});spread()}
 function spread(){const done=[];Object.values(marks).sort((a,b)=>b.getLatLng().lat-a.getLatLng().lat).forEach(m=>{const p=map.latLngToContainerPoint(m.getLatLng());let dx=0,dy=0,n=0;while(n++<12&&done.some(q=>Math.abs(q.x-p.x-dx)<96&&Math.abs(q.y-p.y-dy)<36))dy+=6;done.push({x:p.x+dx,y:p.y+dy});const e=m.getElement();e&&e.style.setProperty('--dy',dy+'px')})}
 function hot(id,on){marks[id]?.getElement()?.classList.toggle('hot',!!on);marks[id]?.setZIndexOffset(on?999:0);$(`.mrow[data-id="${id}"]`)?.classList.toggle('hot',!!on)}
@@ -112,7 +114,7 @@ function read(i){const[a,b,c]=PP[C.plan],n=C.years*4,each=b?C.price*b/100/(n-1):
 $('#c-range').addEventListener('input',e=>{C.price=+e.target.value;calc()});
 $('#chart').addEventListener('pointerover',e=>{const b=e.target.closest('.b');b&&read(+b.dataset.i)});
 ['click','focusin'].forEach(k=>$('#chart').addEventListener(k,e=>{const b=e.target.closest('.b');b&&read(+b.dataset.i)}));
-$('#c-find').addEventListener('click',()=>{reset();F.mode='off';F.by='first';F.max=C.price*PP[C.plan][0]/100;F.sort='low';showAll=true;render();goHomes()});
+$('#c-find').addEventListener('click',()=>{location.href=lurl({mode:'off',by:'first',max:Math.round(C.price*PP[C.plan][0]/100),sort:'low'})});
 
 /* ---------- areas, developers, faq ---------- */
 function statics(){
@@ -124,7 +126,7 @@ let ar=0,z=1;
 const P2={marina:'50% 62%',downtown:'50% 60%',palm:'50% 40%',bay:'50% 70%',hills:'50% 55%',abudhabi:'50% 60%'};
 $('#win-bg').innerHTML=AREAS.map((x,i)=>`<img alt="" ${i?'data-':''}src="img/${x.img}.webp" loading="lazy" style="object-position:${P2[x.img]}"${i?'':' class="on"'}>`).join('');
 function areas(){$('#win-cols').innerHTML=AREAS.map((x,i)=>{const L=HOMES.filter(h=>match(h,{mode:'off',area:x.a}));
-  return `<button type="button" class="col${i===ar?' on':''}" data-area="${x.a}" data-i="${i}"><img src="img/${x.img}.webp" alt="" loading="lazy" style="object-position:${P2[x.img]}"><span class="col-t"><b>${t(x.n||x.a)}</b><span class="col-d"><span>${t(x.t)}</span></span><em><span>${t('Homes from {x}',{x:bdi(short(Math.min(...L.map(h=>h.price))))})}</span>${icon('go')}</em></span></button>`}).join('')}
+  return `<a class="col${i===ar?' on':''}" href="${lurl({mode:'off',area:x.a})}" data-i="${i}"><img src="img/${x.img}.webp" alt="" loading="lazy" style="object-position:${P2[x.img]}"><span class="col-t"><b>${t(x.n||x.a)}</b><span class="col-d"><span>${t(x.t)}</span></span><em><span>${t('Homes from {x}',{x:bdi(short(Math.min(...L.map(h=>h.price))))})}</span>${icon('go')}</em></span></a>`}).join('')}
 const bg=()=>$$('#win-bg img');
 new IntersectionObserver((e,o)=>{if(e[0].isIntersecting&&innerWidth>1000){o.disconnect();bg().forEach(m=>{if(m.dataset.src)m.src=m.dataset.src})}},{rootMargin:'600px'}).observe($('#win'));
 function win(i){if(i===ar)return;ar=i;$$('.col').forEach((c,k)=>c.classList.toggle('on',k===i));const m=bg()[i];if(m.dataset.src&&!m.getAttribute('src'))m.src=m.dataset.src;
@@ -172,7 +174,7 @@ function quiz(focus){const box=$('#quiz-box');
   else{const sc=h=>{let s=0;if(!qa.type||(qa.type==='house'?['Villa','Townhouse'].includes(h.type):['Apartment','Penthouse'].includes(h.type)))s+=4;if(!+qa.first||first(h)<=+qa.first)s+=5;if(qa.when==='any'||+h.q.slice(3)<=2028)s+=2;if(qa.why==='visa'?h.price>=2e6:qa.why==='rent'?h.price<2.5e6:qa.why==='hol'?['Palm Jumeirah','Dubai Marina','Al Marjan Island'].includes(h.area):h.beds[1]>=3)s+=qa.why==='visa'?8:3;return s};
     const r=HOMES.filter(h=>h.mode==='off').map(h=>[sc(h),h]).sort((a,b)=>b[0]-a[0]||a[1].price-b[1].price).slice(0,3).map(x=>x[1]);qa.r=r.map(h=>h.id);
     const why=h=>[(!+qa.first||first(h)<=+qa.first)&&t('Start with {x}',{x:bdi(money(first(h)))}),qa.why==='visa'&&h.price>=2e6&&t('Over the Golden Visa minimum'),when(h)].filter(Boolean).slice(0,2).join(' · ');
-    box.innerHTML=`<div class="q-top"><h3 tabindex="-1">${t('Start with these three')}</h3><button type="button" class="txt" data-qre>${t('Start again')}</button></div><div class="q-r">${r.map(h=>`<button type="button" data-home="${h.id}"><img src="${pic(h)}" alt=""><span><b>${bdi(h.name)}</b><span>${t(h.area)}</span><em>${why(h)}</em></span></button>`).join('')}</div><button class="btn btn-go" type="button" data-qsave>${t('Save all three to my shortlist')}</button>`}
+    box.innerHTML=`<div class="q-top"><h3 tabindex="-1">${t('Start with these three')}</h3><button type="button" class="txt" data-qre>${t('Start again')}</button></div><div class="q-r">${r.map(h=>`<a href="${url(h.id)}"><img src="${pic(h)}" alt=""><span><b>${bdi(h.name)}</b><span>${t(h.area)}</span><em>${why(h)}</em></span></a>`).join('')}</div><button class="btn btn-go" type="button" data-qsave>${t('Save all three to my shortlist')}</button>`}
   if(focus)$('h3',box).focus({preventScroll:true})}
 $('#quiz-box').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if('q'in b.dataset){qa[QZ[qi][0]]=b.dataset.q;qi++;quiz(1)}else if('qback'in b.dataset){qi--;quiz(1)}else if('qre'in b.dataset){qi=0;qa={};quiz(1)}
@@ -182,7 +184,7 @@ $('#quiz-box').addEventListener('click',e=>{const b=e.target.closest('button');i
 function open(id){const d=$('#'+id);if(id==='shortlist')list();$$('dialog[open]').forEach(x=>x!==d&&x.close());if(!d.open)d.showModal();$('.d-body',d).scrollTop=0}
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]')||e.target.closest('.m-links a'))d.close()}));
 function list(){const L=saved.map(byId),B=$('#sl-body'),Ft=$('#sl-foot');
-  const row=(h,add)=>`<div class="li"><img src="${pic(h)}" alt=""><div><button type="button" class="txt" data-home="${h.id}">${bdi(h.name)}</button><p>${t(h.area)}</p><p class="li-p">${bdi(money(h.price))} ${rentSuffix(h)}</p></div>${add?`<button type="button" class="btn btn-line sm" data-save="${h.id}">${t('Add')}</button>`:`<button type="button" class="icon-btn" data-save="${h.id}" aria-label="${t('Remove {n} from shortlist',{n:h.name})}">${icon('x')}</button>`}</div>`;
+  const row=(h,add)=>`<div class="li"><img src="${pic(h)}" alt=""><div><a class="txt" href="${url(h.id)}">${bdi(h.name)}</a><p>${t(h.area)}</p><p class="li-p">${bdi(money(h.price))} ${rentSuffix(h)}</p></div>${add?`<button type="button" class="btn btn-line sm" data-save="${h.id}">${t('Add')}</button>`:`<button type="button" class="icon-btn" data-save="${h.id}" aria-label="${t('Remove {n} from shortlist',{n:h.name})}">${icon('x')}</button>`}</div>`;
   const areas=L.map(h=>h.area),avg=L.length?L.reduce((s,h)=>s+h.price,0)/L.length:0,md=L[0]?.mode||'off';
   const sug=HOMES.filter(h=>!saved.includes(h.id)&&h.mode===md).sort((a,b)=>(areas.includes(b.area)-areas.includes(a.area))||(L.length?Math.abs(a.price-avg)-Math.abs(b.price-avg):b.n-a.n)).slice(0,3);
   const buy=L.filter(h=>h.plan);
@@ -194,15 +196,11 @@ function sync(){store.set('saved',saved);$$('[data-count]').forEach(b=>{b.textCo
   $$('.heart').forEach(b=>{const on=saved.includes(b.dataset.save);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',t(on?'Remove {n} from shortlist':'Save {n} to shortlist',{n:byId(b.dataset.save).name}))});if($('#shortlist').open)list()}
 let tt;function toast(m){const e=$('#toast');e.innerHTML=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3800)}
 const lead=(btn,about)=>`<form class="form" data-form="lead" data-about="${about}" novalidate><label class="full"><span>${t('Your name')}</span><input name="name" autocomplete="name" required></label><label class="full"><span>${t('Phone or WhatsApp')}</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+971" dir="ltr" required></label><button class="btn btn-go full" type="submit">${t(btn)}</button><p class="form-msg full" role="status"></p></form>`;
-function openHome(id){const h=byId(id);$('#sh-title').textContent=h.name;const b=h.plan&&h.plan.map(p=>h.price*p/100);
-  $('#sh-body').innerHTML=`<div class="sh-img"><img src="${pic(h)}" alt="">${heart(h)}</div><p class="price">${from(h)}${bdi(money(h.price))} ${rentSuffix(h)}</p><p class="where">${t(h.area)}, ${t(h.city)} · ${bdi(t(h.dev))}</p><p class="spec">${[t(h.type),beds(h),size(h),when(h)].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</p>
-  ${b?`<h4>${t('What you pay')}</h4>${split(h)}<dl class="lines"><div><dt>${t(h.plan[1]?'To reserve':'Deposit')}</dt><dd>${bdi(money(b[0]))}</dd></div>${b[1]?`<div><dt>${t('While it’s being built')}</dt><dd>${bdi(money(b[1]))}</dd></div>`:''}<div><dt>${t(h.plan[1]?'At handover':'Balance')}</dt><dd>${bdi(money(b[2]))}</dd></div><div><dt>${t('Land registration fee, 4%')}</dt><dd>${bdi(money(h.price*.04))}</dd></div></dl>`:''}
-  <h4>${t(h.mode==='off'?'Get floor plans, brochure and unit prices':'Book a viewing or ask a question')}</h4>${lead(h.mode==='off'?'Send them to me':'Contact me about this home',h.name)}<a class="btn btn-line wide-b" data-wa="${h.id}" href="#contact">${icon('wa')}<span>${t('Ask on WhatsApp instead')}</span></a>`;open('sheet')}
 function sheet(k,dev){const T={ask:['Tell us what you want','Area, size, budget, or just a feeling. An adviser will look for it.','Find it for me'],plan:['Your payment plan','We’ll send this plan as a PDF, with homes that match it.','Send me this plan'],floor:['Marsa Row floor plan','We’ll send the {n} bedroom layout with exact sizes and current unit prices.','Send me this floor plan'],list:['Brochures for your shortlist','One message with every brochure and price list you saved.','Send me the brochures'],dev:['Homes by {d}','We’ll send what {d} has open now, with prices and payment plans.','Send me the list']}[k];
   const v={n:fp,d:dev};$('#sh-title').textContent=t(T[0],v);$('#sh-body').innerHTML=(k==='floor'?`<div class="sh-plan">${$('#fp-svg').innerHTML.replace(/tabindex="0"|role="button"/g,'')}</div>`:'')+`<p class="lead">${t(T[1],v)}</p>`+(k==='plan'?`<dl class="lines">${[['Home price',C.price],['To start',C.price*(PP[C.plan][0]/100+.04)],['At handover',C.price*PP[C.plan][2]/100]].map(([a,b])=>`<div><dt>${t(a)}</dt><dd>${bdi(money(b,1))}</dd></div>`).join('')}</dl>`:'')+lead(T[2],k);open('sheet')}
 
 /* ---------- forms ---------- */
-document.addEventListener('submit',e=>{const f=e.target;if(f.id==='search'){e.preventDefault();render();goHomes();return}if(!f.dataset.form)return;e.preventDefault();
+document.addEventListener('submit',e=>{const f=e.target;if(f.id==='search'){e.preventDefault();location.href=here();return}if(!f.dataset.form)return;e.preventDefault();
   let bad;$$('[required]',f).forEach(i=>{const v=i.value.trim(),ok=i.type==='tel'?(v.match(/\d/g)||[]).length>=7:v.length>1;i.setAttribute('aria-invalid',!ok);if(!ok&&!bad)bad=i});
   const m=$('.form-msg',f);if(bad){m.className='form-msg full err';m.textContent=t(bad.type==='tel'?'Add a phone number with the country code, so we can reach you.':'Add your name, so we know who to reply to.');bad.focus();return}
   const n=f.elements.name.value.trim().split(' ')[0];m.className='form-msg full ok';m.textContent=t('Thank you, {n}. This is a design preview, so nothing was sent. On the live site this goes to your CRM.',{n});f.querySelector('[type=submit]').disabled=true});
@@ -213,14 +211,11 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
   if(b=g('[data-wa]')){e.preventDefault();const k=b.dataset.wa,h=byId(k);const msg=k==='list'?t('Hi, I’d like details on these homes:')+'\n'+saved.map(i=>{const x=byId(i);return `• ${x.name}, ${x.area}, ${money(x.price)}`}).join('\n'):h?t('Hi, I’d like the floor plans and prices for {n} in {a}.',{n:h.name,a:h.area}):t('Hi, I’m looking for a home in the UAE. Can you help?');window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener');return}
   if(b=g('[data-save]')){const id=b.dataset.save,i=saved.indexOf(id);i<0?saved.push(id):saved.splice(i,1);sync();if(!$('#shortlist').open)toast(i<0?`${t('Saved to your shortlist')} <button type="button" data-open="shortlist">${t('View')}</button>`:t('Removed from your shortlist'));return}
   if(b=g('[data-open]')){open(b.dataset.open);return}
-  if(b=g('[data-home]')){openHome(b.dataset.home);return}
   if(b=g('[data-sheet]')){sheet(b.dataset.sheet);return}
   if(b=g('[data-dev]')){sheet('dev',b.dataset.dev);return}
-  if(b=g('[data-mode]')){setMode(b.dataset.mode);showAll=false;render();return}
+  if(b=g('[data-mode]')){setMode(b.dataset.mode);render();return}
   if(b=g('[data-by]')){F.by=b.dataset.by;F.max=0;render();return}
   if(b=g('[data-clear]')){const k=b.dataset.clear;k==='all'?reset():F[k]=k==='max'?0:'';render();return}
-  if(b=g('[data-area]')){reset();F.mode='off';F.area=b.dataset.area;render();goHomes();return}
-  if(b=g('[data-f]')){reset();F.mode='off';const[k,v]=b.dataset.f.split(':');F[k]=v;render();return}
   if(b=g('[data-pp]')){C.plan=+b.dataset.pp;calc();$(`[data-pp="${C.plan}"]`).focus();return}
   if(b=g('[data-yr]')){C.years=+b.dataset.yr;calc();$(`[data-yr="${C.years}"]`).focus();return}
   if(b=g('[data-fp]')){fp=+b.dataset.fp;room=1;plan();$(`[data-fp="${fp}"]`).focus();return}
@@ -229,7 +224,7 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
   if(b=g('[data-go]')){$('#notes').close();const s=$(`[data-note="${b.dataset.go}"]`);if(!s)return;if(b.dataset.go==='map')view('map');s.scrollIntoView({behavior:calm?'auto':'smooth',block:b.dataset.go==='search'||b.dataset.go==='map'?'center':'start'});s.classList.add('lit');setTimeout(()=>s.classList.remove('lit'),2200)}
 });
 [['#f-area','area'],['#f-type','type'],['#f-beds','beds'],['#f-budget','max'],['#sort','sort']].forEach(([s,k])=>$(s).addEventListener('change',e=>{F[k]=k==='max'?+e.target.value:e.target.value;render()}));
-$('#more').addEventListener('click',()=>{showAll=true;render();$$('.card h3 button')[7]?.focus({preventScroll:true})});
+$('#more').addEventListener('click',()=>location.href=here());
 $('#reset').addEventListener('click',()=>{reset();render()});
 $('#bar-search').addEventListener('click',()=>$('#search').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'}));
 function view(k){const on=k==='map';$('#homes-grid').classList.toggle('show-map',on);$$('#view button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===k));if(on){initMap();map?.invalidateSize();pins(results())}}
