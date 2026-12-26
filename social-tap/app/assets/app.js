@@ -358,7 +358,7 @@
       const pts = el.dataset.points.split(',').map(Number);
       const labels = (el.dataset.labels || '').split(',').filter(Boolean);
       function draw() {
-        const W = el.clientWidth || 600, H = (el.clientHeight || 220) - (labels.length ? 24 : 0);
+        const W = el.clientWidth || 600, H = (el._h = el._h || el.clientHeight || 220) - (labels.length ? 24 : 0); // keep the first height: re-measuring made the chart flatter on every resize (QA B-004)
         const lo = el.dataset.min !== undefined ? +el.dataset.min : Math.min(0, Math.min(...pts)); const hi = Math.max(...pts); const max = hi + (hi - lo) * .15, min = lo;
         const x = i => 8 + i * (W - 16) / (pts.length - 1), y = v => 10 + (H - 20) * (1 - (v - min) / (max - min));
         let d = `M${x(0)},${y(pts[0])}`;
@@ -368,7 +368,8 @@
         const grid = [0, .25, .5, .75, 1].map(f => `<line x1="0" x2="${W}" y1="${10 + (H - 20) * f}" y2="${10 + (H - 20) * f}" stroke="#F1EAF0"/>`).join('');
         const pk = pts.indexOf(Math.max(...pts));
         const dots = pts.length <= 16 ? pts.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="#fff" stroke="#E31276" stroke-width="2.5"/>`).join('') : '';
-        const peak = el.dataset.peak ? `<g><circle cx="${x(pk)}" cy="${y(pts[pk])}" r="7" fill="#fff" stroke="#E31276" stroke-width="3"/><rect x="${Math.min(W - 130, Math.max(0, x(pk) - 62))}" y="${Math.max(0, y(pts[pk]) - 40)}" width="124" height="26" rx="8" fill="#E31276"/><text x="${Math.min(W - 68, Math.max(62, x(pk)))}" y="${Math.max(17, y(pts[pk]) - 22)}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="Inter">${el.dataset.peak}</text></g>` : '';
+        const lw = W < 700 ? el.dataset.peak && el.dataset.peak.length * 6 + 16 : 124, lh = W < 700 ? 20 : 24, lx = Math.min(W - lw, Math.max(0, x(pk) - lw / 2)), ly = Math.max(0, y(pts[pk]) - lh - 12); // smaller label on tablets and phones, always clear of the line
+        const peak = el.dataset.peak ? `<g><circle cx="${x(pk)}" cy="${y(pts[pk])}" r="${W < 700 ? 5.5 : 7}" fill="#fff" stroke="#E31276" stroke-width="3"/><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" rx="${W < 700 ? 6 : 8}" fill="#E31276"/><text x="${lx + lw / 2}" y="${ly + lh / 2 + 4}" text-anchor="middle" fill="#fff" font-size="${W < 700 ? 10.5 : 12}" font-weight="700" font-family="Inter">${el.dataset.peak}</text></g>` : '';
         el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${el.getAttribute('aria-label') || 'Chart'}"><defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E31276" stop-opacity=".28"/><stop offset="1" stop-color="#E31276" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#${id})"/><path class="ln" d="${d}" fill="none" stroke="#E31276" stroke-width="3" stroke-linecap="round"/>${dots}${peak}</svg>` + (labels.length ? `<div class="x-labels">${labels.map(l => `<span>${l}</span>`).join('')}</div>` : '');
         const ln = $('.ln', el);
         if (ln && window.gsap && !reduced && !el.dataset.drawn) { const L = ln.getTotalLength(); gsap.fromTo(ln, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.out', delay: .3 }); }

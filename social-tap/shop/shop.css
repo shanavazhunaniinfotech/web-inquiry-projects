@@ -412,3 +412,15 @@ header img[src$="/logo.svg"], header img[src$="/logo-light.svg"], aside img[src$
   .sh-seller small { font-size: .85rem; }
   .sh-hero .sh-quote { font-size: 1.25rem; }
 }
+
+/* QA 26 Dec, second round. S-004: on phones the option icon sits above its text */
+@media (max-width: 620px) {
+  .sh-opts--2:not(.sh-opts--rows) > .sh-opt:has(> .sh-opt-ic) { flex-direction: column; gap: 8px; }
+  .sh-opts--2.sh-opts--stack:has(.sh-opt-ic) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* S-005: larger section titles on every screen size */
+.sh-section > .sh-h2, .sh-section > .sh-section-head .sh-h2 { font-size: clamp(1.5rem, 2.6vw, 1.9rem); }
+.sh-section > .sh-section-head .sh-small { font-size: .95rem; }
+/* the larger seller name shows in full: icons only on small tablets, two lines on phones */
+@media (max-width: 860px) { .sh-head-links a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 680px) { .sh-seller b { white-space: normal; font-size: 1.02rem; line-height: 1.15; } }

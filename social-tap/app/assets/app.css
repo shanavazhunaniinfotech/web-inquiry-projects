@@ -760,3 +760,15 @@ header img[src$="/logo.svg"], header img[src$="/logo-light.svg"], aside img[src$
 @media (max-width: 360px) { .top { padding: 0 8px; gap: 6px; } .top-right { gap: 4px; } }
 @media (max-width: 400px) { .top-right { min-width: 0; } .adm-viewas { min-width: 0; flex: 0 1 auto; max-width: 104px; overflow: hidden; } .adm-viewas select { min-width: 0; max-width: 100%; } }
 @media (max-width: 360px) { .role-switch { padding: 3px; } .role-switch a { padding: 6px 7px; } }
+
+/* ---------- QA 26 Dec: Brand, Creator and Admin dashboards ---------- */
+.side > * { flex: none; }   /* B-002: the AI box at the bottom of the menu was squashed on shorter screens */
+@media (max-width: 1100px) { :root { --top: 91px; } }   /* B-001: room above and below the logo */
+@media (max-width: 680px) {
+  :root { --top: 76px; }
+  /* B-003: person cards use the full width: person and followers on row 1, buttons on row 2 */
+  .g-people > .card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 10px; align-items: center; }
+  .g-people > .card > .socials { margin: 0; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .g-people > .card > .row { grid-column: 1 / -1; margin: 0; }
+  .g-people > .card > .row .btn { flex: 1; justify-content: center; }
+}

@@ -46,7 +46,7 @@
     return `<div class="sbk-browser" style="--bc:${esc(s.color || '#E31276')}"><div class="sbk-bar"><span class="sbk-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="sbk-url"><i class="ph-bold ph-lock-simple" aria-hidden="true"></i>socialtap.com/${esc(slug(s.creator))}/${esc(slug(s.name))}</span></div>` +
       `<div class="sbk-page"><div class="sbk-brand"><span class="sbk-logo">${mark}</span><b>${esc(s.name || 'Your brand')}</b></div>` +
       `<div class="sbk-grid sbk-grid--${Math.max(1, items.length)}">${items.map(card).join('') || '<p class="sbk-empty">Add a product or service to see it here.</p>'}</div>` +
-      (svc ? '<span class="sbk-manage">Manage booking</span>' : '') + '</div></div>';
+      (svc ? '<a class="sbk-manage" href="' + BASE + 'shop/manage-booking/index.html">Manage booking</a>' : '') + '</div></div>';
   }
   function post(s) {
     const p = (s.items || [])[0];
