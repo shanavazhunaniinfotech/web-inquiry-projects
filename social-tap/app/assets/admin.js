@@ -448,11 +448,14 @@
     const mk = r => { const tr = document.createElement('tr'); tr.dataset.id = r.id; if (o.open) tr.className = 'is-click'; tr.innerHTML = rowHtml(r); return tr; };
     o.rows.forEach(r => tb.appendChild(mk(r)));
     const get = (r, key) => typeof key === 'function' ? key(r) : r[key];
-    const pass = (r, skipBox) => base(r) && (o.filters || []).every((f, i) => !st.f[i] || String(get(r, f.k)) === st.f[i]) && (skipBox || st.box == null || o.boxes[st.box].t(r)) && (st.tab == null || o.tabs[st.tab].t(r));
+    const passF = r => base(r) && (o.filters || []).every((f, i) => !st.f[i] || String(get(r, f.k)) === st.f[i]) && (st.box == null || o.boxes[st.box].t(r));
+    const pass = r => passF(r) && (st.tab == null || o.tabs[st.tab].t(r));
     function apply() {
       $$('tr', tb).forEach(tr => { const r = o.rows.find(x => x.id === tr.dataset.id); tr.classList.toggle('f-off', !r || !pass(r)); });
       (o.boxes || []).forEach((b, i) => { $(`[data-bn="${i}"]`, el).textContent = o.rows.filter(r => base(r) && b.t(r)).length; });
-      (o.tabs || []).forEach((t, i) => { $(`[data-tn="${i}"]`, el).textContent = o.rows.filter(r => base(r) && t.t(r)).length; });
+      // the numbers on the tabs follow the chosen box, filters and search (QA A-005)
+      const missed = new Set($$('tr.pg-nomatch', tb).map(tr => tr.dataset.id));
+      (o.tabs || []).forEach((t, i) => { $(`[data-tn="${i}"]`, el).textContent = o.rows.filter(r => !missed.has(r.id) && passF(r) && t.t(r)).length; });
       $('[data-clear]', el).hidden = !(Object.values(st.f).some(Boolean) || st.box != null);
       setTimeout(() => { empty.hidden = $$('tr', tb).some(tr => !tr.classList.contains('f-off') && !tr.classList.contains('pg-nomatch')); }, 0);
       if (o.onApply) o.onApply();
