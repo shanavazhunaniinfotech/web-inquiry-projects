@@ -50,8 +50,17 @@ $('#buyForm').addEventListener('submit', e => { e.preventDefault(); add(new Form
 const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 $('#eta').textContent = `${day(5)} to ${day(8)}`;
 
-// who cards
-const cards = $$('.cards article'); cards.forEach(c => { const open = () => cards.forEach(x => { const on = x === c; x.classList.toggle('on', on); $('button', x).setAttribute('aria-expanded', on); }); $('button', c).onclick = open; c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(); }); });
+// who it's for: pick a driver, the photo follows, the link pre-fills the fit check
+const drivers = $$('.drivers li'), pics = $$('.pics img');
+drivers.forEach((d, i) => {
+  $('button', d).onclick = () => {
+    if (d.classList.contains('on')) return;
+    $('.pics').classList.add('moved');
+    pics.forEach((p, k) => { p.classList.toggle('was', p.classList.contains('on')); p.classList.toggle('on', k === i); });
+    drivers.forEach(x => { x.classList.toggle('on', x === d); $('button', x).setAttribute('aria-expanded', x === d); });
+  };
+  $('.link', d).addEventListener('click', e => $(`input[name=car][value="${e.currentTarget.dataset.car}"]`).click());
+});
 // light switch
 const seg = $$('.seg button'); seg.forEach(b => b.onclick = () => { seg.forEach(x => x.setAttribute('aria-pressed', x === b)); $$('[data-sky]').forEach(i => i.classList.toggle('on', i.dataset.sky === b.textContent)); });
 
@@ -129,7 +138,7 @@ if (window.gsap && !calm) {
     .fromTo('.macro h2,.macro p', { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.18, stagger: 0.05 }, 0.56).to({}, { duration: 0.12 });
   const li = $$('.parts li');
   gsap.timeline({ scrollTrigger: { trigger: '.parts', start: 'top top', end: () => '+=' + ($('.parts').offsetHeight - innerHeight), scrub: 0.4, onUpdate: s => { const p = Math.min(1, s.progress / 0.72), i = Math.round(p * (XF - 1)); if (i !== xn) xdraw(i); li.forEach((l, k) => l.classList.toggle('on', p > 0.35 + k * 0.2)); } } });
-  gsap.utils.toArray('.trip figure,.cards,.gallery,.quotes blockquote,.answer,table').forEach(el => gsap.from(el, { y: 70, opacity: 0, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
+  gsap.utils.toArray('.trip figure,.pics,.gallery,.quotes blockquote,.answer,table').forEach(el => gsap.from(el, { y: 70, opacity: 0, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
   gsap.fromTo('.last img', { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.last', scrub: true } });
   addEventListener('load', () => ScrollTrigger.refresh());
 } else $$('.parts li').forEach(l => l.classList.add('on'));
