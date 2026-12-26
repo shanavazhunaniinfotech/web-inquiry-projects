@@ -88,9 +88,9 @@ body.shop { background: #FAF8FA; color: var(--text); min-height: 100vh; display:
 .sh-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .sh-main-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 22px; align-items: start; }
 .sh-side-sticky { position: sticky; top: 108px; }
-/* product page: photo and details side by side on tablet and desktop, stacked on phones */
+/* product page: photo and details side by side on desktop, stacked on tablets and phones */
 .sh-main-side.sh-main-side--half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-@media (max-width: 680px) { .sh-main-side.sh-main-side--half { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) { .sh-main-side.sh-main-side--half { grid-template-columns: minmax(0, 1fr); } }   /* W-043 */
 @media (max-width: 960px) {
   .sh-main-side { grid-template-columns: minmax(0, 1fr); }
   .sh-side-sticky { position: static; }
@@ -378,13 +378,8 @@ body.sh-lock { overflow: hidden; }
   .sh-rec > .btn { grid-column: 1 / -1; justify-self: stretch; text-align: center; justify-content: center; }
 }
 
-/* ---------- phones: room for the floating chat button (QA-RULEBOOK §4) ----------
-   The chat button stays fixed bottom-right (16px in, 56px wide). On phones, form fields, option chips and day pickers
-   stop 48px short of the right edge, so whatever sits at the bottom of the first screen is never under it. */
+/* ---------- phones: option chips keep clear of the chat button; fields and day pickers use the full width (W-045) ---------- */
 @media (max-width: 599px) {
-  .sh-in { max-width: calc(100% - 48px); }
-  .sh-modal .sh-in { max-width: 100%; }
-  .sh-days-track--gutter { padding-right: 48px; }
   .sh-swatch { padding-right: 64px; }   /* product options sit outside a card, so they need a little more */
   .sh-opts--rows { grid-template-columns: minmax(0, 1fr); }
 }
@@ -468,7 +463,7 @@ button.sh-link { padding: 0; }                                                  
 [data-pane] .sh-link[data-fill] { display: flex; margin: 2px 0 18px; }                                  /* S-019 */
 /* ---------- QA round 7 ---------- */
 .sh-head .sh-seller .sh-mark img { width: 100% !important; height: 100% !important; min-width: 0; }     /* the whole logo shows in the small header square */
-@media (min-width: 681px) { .sh-main-side--half > .sh-gal { position: sticky; top: 106px; align-self: start; } }   /* W-042 */
+@media (min-width: 961px) { .sh-main-side--half > .sh-gal { position: sticky; top: 106px; align-self: start; } }   /* W-042 */
 @media (max-width: 599px) { .sh-foot { padding-bottom: 24px; } }                        /* W-037, W-040 */
 @media (max-width: 1300px) { .sh-foot nav { padding-right: 76px; } }                /* links stay clear of the chat button */
 @media (max-width: 680px) {
@@ -476,3 +471,10 @@ button.sh-link { padding: 0; }                                                  
   .sh-state .sh-big-ic { width: 46px; height: 46px; border-radius: 14px; font-size: 1.45rem; }   /* W-041 */
   .sh-state-t { font-size: 1.2rem !important; } .sh-state .sh-p { font-size: .92rem; }
 }
+/* ---------- QA round 8 ---------- */
+@media (min-width: 681px) and (max-width: 960px) { .sh-main-side--half .sh-gal-main { aspect-ratio: 3 / 2; } }   /* W-043 */
+.sh-prod--link { position: relative; }                                                 /* W-044: the whole card opens the product */
+.sh-prod--link h3 a { color: inherit; text-decoration: none; }
+.sh-prod--link h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 20px; }
+.sh-prod--link h3 a:focus-visible { outline: 0; } .sh-prod--link h3 a:focus-visible::after { outline: 3px solid var(--pink); outline-offset: -3px; }
+.sh-prod--link .btn { position: relative; z-index: 1; }

@@ -863,3 +863,26 @@ select.select:focus-visible { outline: 0; }
   .sx-tl .tl-item { grid-template-columns: 28px minmax(0, 1fr); }                     /* B-043 */
   .sx-tl .tl-item > small { grid-column: 2; margin-top: -8px; }
 }
+/* ---------- QA round 8 ---------- */
+.content > :is(.mt-8, .mt-12, .mt-16) { margin-top: 0; }                               /* B-046: the page already spaces its sections */
+.content > .toolbar + .card { margin-top: -6px; }
+.sx-chart { display: flex; flex-direction: column; } .sx-chart > .sx-bars { flex: 1 0 220px; height: auto; align-items: stretch; }   /* B-047: the chart fills its box */
+.sx-chart > .sx-bars .sx-bcol { height: auto; } .sx-chart > :last-child:not(.sx-bars) { margin-block: auto; }
+.sx-chart-note { margin: -6px 0 14px; }
+.hbars--top .hbar { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; }       /* B-048: name and amount on one line, bar below */
+.hbars--top .hbar .bar { grid-column: 1 / -1; grid-row: 2; }
+.tabs { overflow-y: hidden; }                                                          /* B-049: no stray pink block at the end of the tabs */
+.pg-btn, .pg-num { height: 34px; font-size: 13px; } .pg-num { min-width: 34px; }       /* B-050: smaller page numbers everywhere */
+.pager--compact .pg-btn, .pager--compact .pg-num { height: 30px; } .pager--compact .pg-num { min-width: 30px; } .pager--compact .pg-btn { width: 30px; }
+.card-pad-0 > p.sx-pad:last-child { padding-bottom: 20px; }                            /* B-051 */
+select.select { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }      /* B-053: the chosen answer stays on one line */
+@supports (appearance: base-select) { select.select { overflow: clip; overflow-clip-margin: content-box; } }   /* long answers stop before the arrow */
+@media (max-width: 680px) {
+  .tabs { flex-wrap: wrap; gap: 8px; overflow: visible; border-bottom: 0; }            /* B-049: every tab in view, no sideways sliding */
+  .tabs > .tab { margin: 0; padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13.5px; }
+  .tabs > .tab.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .pg-btn, .pg-num { height: 32px; } .pg-num { min-width: 32px; } .pg-btn { width: 32px; }
+  select.select { font-size: 13px; letter-spacing: -.02em; padding-right: 23px; background-position: right 8px center; }
+  .sx-reps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }            /* B-052 */
+  .sx-reps > .sx-rep { padding: 14px; justify-content: space-between; }
+}
