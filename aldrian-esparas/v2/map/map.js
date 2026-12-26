@@ -1,0 +1,12 @@
+import { Stage, VIEWS } from '../stage.js';
+import { mountDial } from '../dial.js';
+import { Atlas } from '../atlas.js';
+await document.fonts.load('800 40px Gabarito').catch(() => {});
+const tall = () => innerWidth < 860, over = { at: [0, 6, 40], yaw: 24, pitch: 40, span: 470 };
+let atlas; const canvas = document.getElementById('view');
+const stage = new Stage(canvas, { view: over, shift: () => (atlas?.open ? (tall() ? [0, 0.22] : [-0.15, 0]) : tall() ? [0, 0.12] : [-0.08, 0.05]) }); stage.spin = 0.06;
+const dial = mountDial(document.getElementById('dial'), stage, { from: 7, rest: 15, note: '9:09 PM' });
+atlas = new Atlas(stage, document.getElementById('atlas'), { overview: over });
+const show = atlas.show.bind(atlas); atlas.show = id => { show(id); document.body.classList.toggle('has-place', !!id); };
+stage.turnable(canvas); stage.onframe = dt => { dial.tick(dt); atlas.tick(); }; atlas.on = true; document.body.classList.add('ready');
+addEventListener('keydown', e => e.key === 'Escape' && atlas.show(null)); window.preview = { stage, atlas, VIEWS };
