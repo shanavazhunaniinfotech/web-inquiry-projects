@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ten Past Nine: a small town story game</title>
+<meta name="description" content="A playable preview of a story-driven roleplay town. Move in with your family, make friends, and find out why the lights go off at ten past nine.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Ten Past Nine: a small town story game">
+<meta property="og:description" content="Move in with your family, make friends, and find out why the lights go off at ten past nine.">
+<meta property="og:image" content="https://web-projects-final.vercel.app/aldrian-esparas/img/og.jpg">
+<meta name="theme-color" content="#16242d">
+<link rel="preload" href="fonts/lilita-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="game is-title">
+<canvas id="view" tabindex="0" aria-label="The town of Dunmere. Use W, A, S, D or the arrow keys to walk."></canvas>
+
+<main id="title">
+  <form id="setup" autocomplete="off">
+    <h1>Ten <br>past <br><b>nine</b></h1>
+    <p class="lead">You just moved to Dunmere with your mum and little brother. Make friends. Start school. Be indoors by ten past nine.</p>
+    <label class="field">Your name <input id="name" maxlength="14" value="Sam" required></label>
+    <div class="looks" id="looks"></div>
+    <button class="btn big" type="submit">Move in</button>
+    <p class="small">Chapter 1, about 5 minutes. A browser preview of the story and choices, made before building in Roblox. <a href="plan/index.html">Read the game plan</a></p>
+  </form>
+</main>
+
+<div id="hud" hidden>
+  <div class="goal"><span id="when"></span><strong id="goal"></strong><span class="way"><i id="arrow" aria-hidden="true"></i><span id="far"></span></span></div>
+  <div class="tools">
+    <button id="openMap" type="button">Map</button>
+    <button id="openBook" type="button">Journal <em id="clueCount">0</em></button>
+    <button id="sound" type="button" aria-pressed="true">Sound on</button>
+  </div>
+  <p class="keys" id="keys"></p>
+  <button id="prompt" class="btn" type="button" hidden></button>
+  <div id="stick" aria-hidden="true"><i></i></div>
+</div>
+
+<section id="talk" hidden aria-live="polite">
+  <div class="card"><h2 id="who"></h2><p id="line"></p><div id="choices"></div><button id="next" type="button">Next</button></div>
+</section>
+<div id="toasts" aria-live="polite"></div>
+<div id="cut" aria-hidden="true"><div><span id="cutWhen"></span><strong id="cutTitle"></strong></div></div>
+
+<div id="shade" hidden></div>
+<aside id="book" class="drawer" aria-label="Journal" inert>
+  <header><h2>Journal</h2><button class="x" type="button" data-close>Close</button></header>
+  <h3>Who trusts you</h3><div id="trust"></div>
+  <h3>What you know</h3><ul id="clues"></ul>
+  <h3>Endings found</h3><ul id="ends"></ul>
+</aside>
+<div id="map" class="sheet" role="dialog" aria-label="Map of Dunmere" inert><header><h2>Dunmere</h2><button class="x" type="button" data-close>Close</button></header><div id="mapview"></div></div>
+
+<section id="ending" hidden>
+  <div class="card">
+    <p id="eCount"></p><h2 id="eName"></h2><p id="eLine" class="lead"></p>
+    <h3>What you said</h3><ol id="ePicks"></ol>
+    <div class="row"><button class="btn" id="again" type="button">Replay the last evening</button><button class="btn plain" id="fresh" type="button">Start from moving day</button></div>
+    <p><a href="plan/index.html">See the full story and game plan</a></p>
+  </div>
+</section>
+<noscript><p class="nojs">This preview needs JavaScript. The <a href="plan/index.html">game plan</a> works without it.</p></noscript>
+<script type="module" src="game.js"></script>
+</body>
+</html>
