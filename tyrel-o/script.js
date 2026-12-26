@@ -72,7 +72,7 @@ function reset(){Object.assign(F,{area:'',type:'',beds:'',max:0})}
 const goHomes=()=>$('#homes').scrollIntoView({behavior:calm?'auto':'smooth'});
 
 /* ---------- map ---------- */
-let map,layer,marks={};
+let map,layer,marks={},pl=0,plT;
 function initMap(){if(map||!window.L)return;map=L.map('map',{scrollWheelZoom:false,zoomControl:false,attributionControl:true});L.control.zoom({position:'bottomright'}).addTo(map);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',maxZoom:18}).addTo(map);
   layer=L.layerGroup().addTo(map);map.on('zoomend',spread);map.setView([25.12,55.22],11);pins(results())}
@@ -111,13 +111,25 @@ $('#c-find').addEventListener('click',()=>{reset();F.mode='off';F.by='first';F.m
 
 /* ---------- areas, developers, faq ---------- */
 function statics(){
-  $('#area-row').innerHTML=AREAS.map((x,i)=>{const L=HOMES.filter(h=>h.area===x.a&&h.mode==='off');const lo=Math.min(...L.map(h=>h.price));
-    return `<button type="button" class="area${i===(statics.on??0)?' on':''}" data-area="${x.a}" data-i="${i}"><img src="img/${x.img}.webp" alt="" loading="lazy"><span class="area-t"><b>${t(x.a)}</b><span class="area-m"><span>${t(x.t)}</span><em>${t('Off-plan from {x}',{x:bdi(short(lo))})}</em><u>${t('See homes here')}</u></span></span></button>`}).join('');
+  places();
   $('#dev-list').innerHTML=DEVS.map(d=>`<li><button type="button" data-dev="${d}">${bdi(d)}</button></li>`).join('');
   $('#faq-list').innerHTML=FAQ.map(([q,a],i)=>`<details${i?'':' open'}><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}
-$('#area-row').addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const a=e.target.closest('.area');if(a)setArea(a)});
-$('#area-row').addEventListener('focusin',e=>{const a=e.target.closest('.area');if(a&&a.matches(':focus-visible'))setArea(a)});
-function setArea(a){statics.on=+a.dataset.i;$$('.area').forEach(x=>x.classList.toggle('on',x===a))}
+/* places: each scene draws itself as a blueprint, then the photo wipes in */
+
+const scene=$('#scene');scene.innerHTML=AREAS.map(x=>`<div class="sc"><img class="sc-plan" alt=""><img class="sc-photo" alt=""></div>`).join('')+'<i class="sc-line"></i>';
+function loadScene(i){const L=$$('img',scene.children[i]);if(!L[0].src){L[0].src=`img/a-${AREAS[i].img}-plan.webp`;L[1].src=`img/a-${AREAS[i].img}.webp`}return Promise.all(L.map(m=>m.decode().catch(()=>{})))}
+function place(i,first){if(i===pl&&!first)return;const old=pl;pl=i;placeUI();
+  loadScene(i).then(()=>{if(pl!==i)return;$$('.sc',scene).forEach((e,k)=>{e.classList.toggle('under',k===old&&k!==i);e.classList.remove('on')});void scene.offsetWidth;scene.children[i].classList.add('on');scene.classList.remove('run');void scene.offsetWidth;scene.classList.add('run')})}
+function places(){$('#place-names').innerHTML=AREAS.map((x,i)=>`<li><button type="button" data-place="${i}"><span>${t(x.n||x.a)}</span></button></li>`).join('');placeUI()}
+function placeUI(){const x=AREAS[pl],L=HOMES.filter(h=>match(h,{mode:'off',area:x.a})).sort((a,b)=>a.price-b.price),n=t(x.n||x.a);
+  $$('#place-names button').forEach((b,k)=>b.setAttribute('aria-pressed',k===pl));
+  $('#place-card').innerHTML=`<h3>${n}</h3><p>${t(x.t)}</p><dl><div><dt>${t('Off-plan from')}</dt><dd>${bdi(short(L[0].price))}</dd></div><div><dt>${t('Start with')}</dt><dd>${bdi(short(Math.min(...L.map(first))))}</dd></div></dl>
+  <div class="pc-h">${L.slice(0,2).map(h=>`<button type="button" data-home="${h.id}"><img src="img/${h.img}.webp" alt="" loading="lazy"><span><b>${bdi(h.name)}</b><span>${when(h)}</span></span><em>${bdi(short(h.price))}</em></button>`).join('')}</div>
+  <button type="button" class="btn btn-go" data-area="${x.a}">${t('See all homes in {a}',{a:n})}</button>`}
+$('#place-names').addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest('[data-place]');clearTimeout(plT);if(b)plT=setTimeout(()=>place(+b.dataset.place),130)});
+$('#place-names').addEventListener('pointerleave',()=>clearTimeout(plT));
+new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting)return;o.disconnect();place(pl,true);if(innerWidth>760)setTimeout(()=>AREAS.forEach((_,i)=>loadScene(i)),1500)},{threshold:.25}).observe(scene);
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();loadScene(pl)}},{rootMargin:'700px'}).observe(scene);
 const ld=document.createElement('script');ld.type='application/ld+json';ld.textContent=JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:FAQ.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});document.head.append(ld);
 
 /* ---------- floor plan ---------- */
@@ -205,7 +217,8 @@ document.addEventListener('click',e=>{const g=s=>e.target.closest(s);let b;
   if(b=g('[data-mode]')){setMode(b.dataset.mode);showAll=false;render();return}
   if(b=g('[data-by]')){F.by=b.dataset.by;F.max=0;render();return}
   if(b=g('[data-clear]')){const k=b.dataset.clear;k==='all'?reset():F[k]=k==='max'?0:'';render();return}
-  if(b=g('[data-area]')){if(!b.classList.contains('on')){setArea(b);return}reset();F.mode='off';F.area=b.dataset.area;render();goHomes();return}
+  if(b=g('[data-place]')){place(+b.dataset.place);if(innerWidth<=760)b.scrollIntoView({behavior:calm?'auto':'smooth',inline:'center',block:'nearest'});return}
+  if(b=g('[data-area]')){reset();F.mode='off';F.area=b.dataset.area;render();goHomes();return}
   if(b=g('[data-f]')){reset();F.mode='off';const[k,v]=b.dataset.f.split(':');F[k]=v;render();return}
   if(b=g('[data-pp]')){C.plan=+b.dataset.pp;calc();$(`[data-pp="${C.plan}"]`).focus();return}
   if(b=g('[data-yr]')){C.years=+b.dataset.yr;calc();$(`[data-yr="${C.years}"]`).focus();return}
