@@ -18,12 +18,12 @@ const HOMES=[
 {id:'com2',name:'Marina Walk shop',dev:'Sample Developer A',city:'Dubai',area:'Dubai Marina',ll:[25.0745,55.1325],type:'Retail',mode:'com',beds:null,size:[1150,1150],price:3900000,plan:[20,40,40],q:'Q2 2028',img:'p-retail',tag:'Off-plan',n:1}
 ];
 const AREAS=[
-{a:'Dubai Marina',img:'marina',t:'Towers around the water. Walk to the beach, the tram and dinner.'},
-{a:'Downtown Dubai',img:'downtown',t:'The Burj Khalifa, the opera and the mall, all on foot.'},
-{a:'Palm Jumeirah',img:'palm',t:'Villas and apartments with sand at the end of the garden.'},
-{a:'Business Bay',img:'bay',t:'Canal views and short commutes, next door to Downtown.'},
-{a:'Dubai Hills Estate',img:'hills',t:'Houses, parks and schools around a golf course.'},
-{a:'city:Abu Dhabi',n:'Abu Dhabi',img:'abudhabi',t:'The capital. Island living, long waterfront walks and a calmer pace.'}
+{a:'Dubai Marina',img:'marina',p:'50% 60%',t:'Towers around the water. Walk to the beach, the tram and dinner.'},
+{a:'Downtown Dubai',img:'downtown',p:'30% 42%',t:'The Burj Khalifa, the opera and the mall, all on foot.'},
+{a:'Palm Jumeirah',img:'palm',p:'50% 22%',t:'Villas and apartments with sand at the end of the garden.'},
+{a:'Business Bay',img:'bay',p:'62% 60%',t:'Canal views and short commutes, next door to Downtown.'},
+{a:'Dubai Hills Estate',img:'hills',p:'45% 60%',t:'Houses, parks and schools around a golf course.'},
+{a:'city:Abu Dhabi',n:'Abu Dhabi',img:'abudhabi',p:'72% 60%',t:'The capital. Island living, long waterfront walks and a calmer pace.'}
 ];
 const DEVS=['Emaar','Nakheel','DAMAC','Sobha Realty','Meraas','Aldar','Ellington','Binghatti','Select Group','Danube'];
 const PLANS={
@@ -46,7 +46,7 @@ const NOTES=[
 ['homes','Homes come straight after search','No long introduction. Each card shows price, size, handover date and how the payments are split. People can compare without opening ten tabs. Your team only fills in the fields and the card builds itself.'],
 ['map','The map stays beside the list','Location decides a lot of property purchases. Point at a card and its price lights up on the map. On a phone the map opens with one tap, so it doesn’t slow down scrolling.'],
 ['plan','The payment calculator','“Can I afford this?” is the question that stops most people. We answer it on the page. Then the button turns that answer into matching homes, and “Send me this plan” turns it into a lead with the budget already known.'],
-['areas','Areas with a reason to pick them','Many buyers choose the area before the building, so each place gets a full scene. Point at a name and it goes from blueprint to real photo, the same idea as the top of the page. The card shows the lowest price, the lowest first payment and real listings from that area, so the next click is easy. Each area will also be its own page for Google.'],
+['areas','Pick the place first','Many buyers choose the area before the building, so each place gets a large, clear photo. The one you point at opens wider and says in one line who it suits. The lowest price is always visible, so nobody clicks into an area they can’t afford. One click filters the homes to that area, and each area will also be its own page for Google.'],
 ['feature','Tap a room','This shows how one property page can work: layouts, room sizes and photos together. Asking for a floor plan is an easy first step, and it’s the most natural moment to ask for a phone number.'],
 ['quiz','A quiz that doesn’t block the page','The reference site opens a 9-question popup over the whole page. We ask 4 questions, inside the page, and show the results before asking for any details. People give a number more easily after they have received something.'],
 ['safe','Fear comes after interest','By now the visitor likes a home, and the next thought is “is my money safe?” So the escrow and registration steps sit here, not at the top where nobody is worried yet.'],
