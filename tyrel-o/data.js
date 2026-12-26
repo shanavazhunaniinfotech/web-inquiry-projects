@@ -51,7 +51,7 @@ const FAQ=[
 ['Can I get a mortgage on an off-plan home?','Some banks lend on approved projects, usually for the payment at handover. We can introduce you to a mortgage adviser early, so the last payment is no surprise.']
 ];
 const NOTES=[
-['hero','The drawing that becomes a city','The visitor is being asked to pay for something that isn’t built yet. This picture explains that in one second. The left side is the drawing, the right side is what they get. They can drag the line themselves. The reference site uses a dark night photo, so we look clearly different from it.'],
+['hero','The city first, then the search','Buyers fall for a place before they read a word, so the first screen is one large photo of Dubai. It moves through four areas, each with its lowest price and a link to the homes there. The headline sits right above the search, so the next step is always clear.'],
 ['search','Search is the first thing to touch','Most people arrive knowing an area or a budget, so the search sits in the first screen. The button always shows how many homes match, so nobody clicks into an empty page. Off-plan, ready, rent and commercial are all here, as you asked in the job post.'],
 ['search','Search by first payment','This is the biggest difference from other portals. Off-plan buyers often have a first payment in mind, not a full price. “I have AED 200,000 now” is a real question, and here it gets a real answer.'],
 ['homes','Homes come straight after search','No long introduction. Each card shows price, size, handover date and how the payments are split. People can compare without opening ten tabs. Your team only fills in the fields and the card builds itself.'],

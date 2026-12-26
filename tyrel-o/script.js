@@ -113,7 +113,7 @@ $('#c-find').addEventListener('click',()=>{location.href=lurl({mode:'off',by:'fi
 
 /* ---------- areas, developers, faq ---------- */
 function statics(){
-  places();
+  heroNav();places();
   devs();
   $('#faq-list').innerHTML=FAQ.map(([q,a],i)=>`<details${i?'':' open'}><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join('')}
 /* developers: the name you point at shows its photo */
@@ -227,16 +227,15 @@ $('#bar-search').addEventListener('click',()=>$('#search').scrollIntoView({behav
 $('#map-toggle').addEventListener('click',e=>{const on=$('#homes-grid').classList.toggle('show-map');e.currentTarget.setAttribute('aria-pressed',on);$('#map-toggle span').textContent=t(on?'List':'Map');initMap();map?.invalidateSize();if(on)pins(results())});
 $$('[data-cur]').forEach(s=>s.addEventListener('change',()=>{cur=s.value;store.set('cur',cur);$$('[data-cur]').forEach(x=>x.value=cur);all()}));
 
-/* ---------- hero split ---------- */
-const stage=$('#stage'),sp=$('#split');let x=50,touched=false;
-function setX(v){x=Math.max(0,Math.min(100,v));stage.style.setProperty('--x',x+'%');sp.setAttribute('aria-valuenow',Math.round(x))}
-const base=()=>innerWidth<=760?50:54;
-if(calm)setX(base());else{setX(100);const t0=performance.now()+450;(function f(n){if(touched)return;const p=Math.max(0,Math.min(1,(n-t0)/1700)),e=1-Math.pow(1-p,4);setX(100-(100-base())*e);p<1&&requestAnimationFrame(f)})(performance.now())}
-stage.addEventListener('pointerdown',e=>{if(!e.target.closest('#split'))return;e.preventDefault();touched=true;stage.classList.add('drag');sp.setPointerCapture(e.pointerId)});
-sp.addEventListener('pointermove',e=>{if(!stage.classList.contains('drag'))return;const r=stage.getBoundingClientRect(),p=(e.clientX-r.left)/r.width*100;setX(lang==='ar'?100-p:p)});
-stage.addEventListener('dragstart',e=>e.preventDefault());
-['pointerup','pointercancel'].forEach(k=>sp.addEventListener(k,()=>stage.classList.remove('drag')));
-sp.addEventListener('keydown',e=>{const d={ArrowLeft:-4,ArrowRight:4}[e.key];if(!d)return;e.preventDefault();touched=true;setX(x+(lang==='ar'?-d:d))});
+/* ---------- hero: four places, one after another, until someone picks one ---------- */
+const HS=[['Downtown Dubai','downtown'],['Dubai Marina','marina'],['Palm Jumeirah','palm'],['Dubai Hills Estate','hills']],stage=$('#stage');let hi=0,ht,hstop=calm;
+function heroNav(){const a=HS[hi][0],L=HOMES.filter(h=>match(h,{mode:'off',area:a}));
+  $('#hs').innerHTML=`<a href="${lurl({mode:'off',area:a})}"><span><b>${t(a)}</b><span>${t('Homes from {x}',{x:bdi(short(Math.min(...L.map(h=>h.price))))})}</span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div>${HS.map(([n,k],i)=>`<button type="button" data-hs="${i}" class="${i===hi?'on':''}" aria-label="${t(n)}" aria-pressed="${i===hi}"><img src="img/hs-${k}-m.webp" alt=""></button>`).join('')}</div>`}
+async function slide(i){const p=$$('picture',stage)[i],m=$('img',p),s=$('source',p);if(m.dataset.src){s.srcset=s.dataset.srcset;m.src=m.dataset.src;m.removeAttribute('data-src')}
+  hi=i;heroNav();await m.decode().catch(()=>{});if(hi===i)$$('picture',stage).forEach(x=>x.classList.toggle('on',x===p))}
+function heroPlay(on){clearInterval(ht);on=on&&!hstop;if(on)ht=setInterval(()=>slide((hi+1)%HS.length),6500);$('#hs').classList.toggle('play',on);if(on)stage.classList.add('play')}
+$('#hs').addEventListener('click',e=>{const b=e.target.closest('[data-hs]');if(!b)return;hstop=true;heroPlay(false);slide(+b.dataset.hs);$(`[data-hs="${hi}"]`).focus({preventScroll:true})});
+new IntersectionObserver(e=>heroPlay(e[0].isIntersecting)).observe($('#hero'));
 
 /* ---------- language ---------- */
 const texts=[],attrs=[];
