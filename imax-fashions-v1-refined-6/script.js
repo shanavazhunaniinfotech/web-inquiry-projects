@@ -424,3 +424,14 @@
     rail.innerHTML = ids.map(function (id) { return cardHTML(BY[id]); }).join('');
   };
 })();
+
+/* Shop by brand: on touch screens the tapped card's logo shows its original color while the page opens */
+(function(){
+  var clear=function(){document.querySelectorAll('.pbrand.is-tap').forEach(function(c){c.classList.remove('is-tap')})};
+  document.addEventListener('click',function(e){
+    var card=e.target.closest&&e.target.closest('.pbrand');
+    clear();
+    if(card)card.classList.add('is-tap');
+  });
+  window.addEventListener('pageshow',clear);
+})();

@@ -1132,8 +1132,12 @@ body.atc-on{padding-bottom:84px}
 .pbrand{gap:14px;background:transparent;border-radius:0;overflow:visible}
 .pb-img{border-radius:var(--r)}
 .pb-logo{height:52px;--k:1.08;padding:0}
-.pb-logo img{filter:grayscale(1);opacity:1;mix-blend-mode:multiply}
-.pbrand:hover .pb-logo img{filter:grayscale(1);opacity:1}
+.pb-logo img{--b:1;--c:1;filter:grayscale(1) brightness(var(--b)) contrast(var(--c));opacity:1;mix-blend-mode:multiply;transition:filter .25s}
+/* these two are pale in greyscale, so darken only their grey state */
+.pb-logo img[src$="carhartt.png"]{--b:.63;--c:3.9}
+.pb-logo img[src$="true-religion.png"]{--c:2}
+/* logo turns to its original color on hover, tap, click or keyboard focus */
+.pbrand:is(:hover,:active,:focus-visible,.is-tap) .pb-logo img{filter:grayscale(0) brightness(1) contrast(1);opacity:1}
 .pbrand:hover .pb-img img{transform:scale(1.03)}
 .pbrand:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:var(--r)}
 @media(max-width:767px){.pb-logo{height:46px;--k:.86}.pbrand{gap:10px}}
