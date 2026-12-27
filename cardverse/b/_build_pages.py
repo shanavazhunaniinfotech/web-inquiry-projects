@@ -49,7 +49,7 @@ def header(b, active):
     mob = ''.join(f'<a href="{b}{s}/"><i>{i:02d}</i>{t}</a>' for i, (s, t) in enumerate(MOBILE, 1))
     return f'''<header class="b-head">
   <div class="b-wrap b-top">
-    <a class="b-logo" href="{home}" aria-label="Hobby Index home"><img src="{b}../shared/logo.webp" alt="Hobby Index" width="60" height="60"></a>
+    <a class="b-logo" href="{home}" aria-label="Hobby Index home"><img class="lg-x" src="{b}../shared/icon.png" alt="" width="192" height="192"><img class="lg-l" src="{b}../shared/logo-line.webp" alt="" width="782" height="110"><img class="lg-s" src="{b}../shared/logo-stack.webp" alt="" width="395" height="180"></a>
     <form class="b-search" data-search role="search">{ic("search")}<label class="cv-sr-only" for="q">Search cards, sets and sellers</label><input id="q" type="search" placeholder="Search cards, sets, sellers…" autocomplete="off"><button class="b-go" type="submit" aria-label="Search">{ic("arrow")}</button></form>
     <div class="b-right">
       <a class="b-icon b-bell in-only" href="{b}app/#buy/notifications" aria-label="Notifications">{ic("bell")}<i class="b-red" aria-hidden="true"></i></a>

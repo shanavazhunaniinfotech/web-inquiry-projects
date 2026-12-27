@@ -180,6 +180,7 @@
       '<div class="s-t"><span>Try</span>' + KEYS.slice(0, 6).concat('PSA 10').map(function (k) { return '<a href="?q=' + encodeURIComponent(k) + '">' + k + '</a>'; }).join('') + '</div></div></section>' +
       (n ? '<section class="b-sec b-dark x-top"><div class="b-wrap">' + (ppl.length ? '<div class="s-g"><h2 class="x-h3">Sellers</h2><div class="cs">' + ppl.map(sellerCard).join('') + '</div></div>' : '') + '<div class="s-gs">' + G.map(function (g) { return '<div class="s-g" style="--n:' + Math.min(4, g.r.length) + '"><div class="s-h"><h2 class="x-h3">' + esc(g.n) + ' <small>' + g.r.length + '</small></h2><a href="' + url(g.u) + '" aria-label="Open ' + esc(g.n) + '">See all ' + ic('arrow') + '</a></div><div class="ct-grid">' + g.r.slice(0, 4).map(function (x) { return cardFor(x, g.k); }).join('') + '</div></div>'; }).join('') + '</div></div></section>' :
         '<section class="b-sec b-dark"><div class="b-wrap">' + (q ? '<div class="ct-none"><h2 class="x-h3">Nothing matched that.</h2><p>Check the spelling, try a set name, or browse what is popular below.</p></div>' : '') + '<h2 class="x-h3">Popular now</h2><div class="ct-grid">' + CV.listings.slice(0, 8).map(function (x) { return CV.kcard(x, 'listing'); }).join('') + '</div></div></section>');
+    if (!q && innerWidth < 561 && $('#sq')) $('#sq').focus({ preventScroll: true });
   });
 
   /* ---------- sellers ---------- */
