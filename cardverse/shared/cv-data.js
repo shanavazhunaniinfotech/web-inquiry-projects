@@ -1,7 +1,7 @@
-/* CardVerse prototype: shared sample data. All names, prices and users are EXAMPLE data. */
+/* Hobby Index prototype: shared sample data. All names, prices and users are EXAMPLE data. */
 window.CV = window.CV || {};
 (function (CV) {
-  /* Our own pictures (characters always wear the CardVerse logo). Files: shared/img/<name>-720.webp and -1400.webp */
+  /* Our own pictures (characters always wear the Hobby Index logo). Files: shared/img/<name>-720.webp and -1400.webp */
   var IMG = ((document.currentScript && document.currentScript.src) || '').replace(/[^\/]*$/, '') + 'img/';
   CV.PH = {
     cards: ['card-shop', 'card-fan', 'slab-stand', 'booster-boxes', 'table-of-cards', 'binder', 'hands-graded-card', 'auction', 'card-mailer'],
@@ -16,13 +16,13 @@ window.CV = window.CV || {};
     host: ['host-woman', 'host-pack', 'host-man', 'host-pointing']
   };
   CV.ALT = {
-    'card-shop': 'Neon-lit card shop with the CardVerse logo on the wall', 'card-fan': 'Fan of holographic creature cards', 'slab-stand': 'Graded card in a clear case on a stand',
+    'card-shop': 'Neon-lit card shop with the Hobby Index logo on the wall', 'card-fan': 'Fan of holographic creature cards', 'slab-stand': 'Graded card in a clear case on a stand',
     'booster-boxes': 'Sealed booster boxes and packs', 'table-of-cards': 'Graded creature cards laid out on a table', 'binder': 'Open binder of creature cards',
     'hands-graded-card': 'Hands holding a graded phoenix card', 'auction': 'Auction gavel beside a graded card', 'card-mailer': 'Card packed safely in a padded box',
-    'host-woman': 'CardVerse host holding up a card on a live show', 'host-man': 'CardVerse host showing a graded card on a live show', 'host-pack': 'CardVerse host opening a booster pack',
-    'host-pointing': 'CardVerse host pointing at the camera', 'collector-binder': 'Collector looking through a binder of cards', 'packer': 'CardVerse team member packing a card for posting',
-    'trophy': 'Winner in a CardVerse hoodie holding a trophy', 'prizes': 'Prize box with cards and packs', 'friends-trading': 'Friends in CardVerse clothing trading cards',
-    'friends-phone': 'Friends in CardVerse clothing looking at a phone', 'woman-cheering': 'Collector in a CardVerse jacket celebrating', 'studio': 'CardVerse live show studio and crew',
+    'host-woman': 'Hobby Index host holding up a card on a live show', 'host-man': 'Hobby Index host showing a graded card on a live show', 'host-pack': 'Hobby Index host opening a booster pack',
+    'host-pointing': 'Hobby Index host pointing at the camera', 'collector-binder': 'Collector looking through a binder of cards', 'packer': 'Hobby Index team member packing a card for posting',
+    'trophy': 'Winner in a Hobby Index hoodie holding a trophy', 'prizes': 'Prize box with cards and packs', 'friends-trading': 'Friends in Hobby Index clothing trading cards',
+    'friends-phone': 'Friends in Hobby Index clothing looking at a phone', 'woman-cheering': 'Collector in a Hobby Index jacket celebrating', 'studio': 'Hobby Index live show studio and crew',
     'price-chart': 'Rising price chart beside three graded cards'
   };
   function pic(g, i) { var a = CV.PH[g] || []; return a.length ? a[((i % a.length) + a.length) % a.length] : ''; }
@@ -168,11 +168,11 @@ window.CV = window.CV || {};
   CV.notifications = [
     ['SlabCollector just went live: Graded Card Auction', '2 min ago', 'live'], ['Your alert: Neon Drake Holo PSA 10 is up 12.4%', '1 hour ago', 'alert'],
     ['An offer on your Frostfang listing was countered', '3 hours ago', 'offer'], ['You were outbid on Galaxy Guardians Legend', 'Yesterday', 'bid'],
-    ['Competition closes tomorrow: Premier Strikers Hobby Box', 'Yesterday', 'comp'], ['Welcome to CardVerse. Finish your profile to start selling', '2 days ago', 'info'],
+    ['Competition closes tomorrow: Premier Strikers Hobby Box', 'Yesterday', 'comp'], ['Welcome to Hobby Index. Finish your profile to start selling', '2 days ago', 'info'],
     ['New listing from a seller you follow', '2 days ago', 'new'], ['Your order has been posted', '3 days ago', 'order']
   ];
   CV.faq = [
-    ['Is CardVerse free to join?', 'Yes. Creating an account is free. Selling fees are shown before you list anything.'],
+    ['Is Hobby Index free to join?', 'Yes. Creating an account is free. Selling fees are shown before you list anything.'],
     ['How is my payment protected?', 'Payment is held until you and the seller are both happy. If something is wrong, you can raise a dispute from your order.'],
     ['Are competitions legal in the UK?', 'Every competition is run as a free prize draw or a skill competition, and a free entry route is available on all of them. Entrants must be 18+.'],
     ['What is Shared Ownership?', 'A concept for sharing ownership of a card with other collectors. It is not an investment and no returns are promised. It is a preview only, subject to UK regulatory checks.'],
@@ -187,5 +187,5 @@ window.CV = window.CV || {};
     ['Tom W.', 'Glasgow', 'Runs weekly Rip & Ship nights', 'Prices in pounds, tracked postage and clear rules. Finally a hub that is built for UK collectors.'],
     ['Chloe H.', 'Cardiff', 'Collects vintage cards', 'The price alerts told me the moment a card I wanted dropped below my number. I bought it in seconds.']
   ];
-  CV.credits = 'The characters, cards and scenes on this website were created for CardVerse with AI tools. No stock photos are used, and all the card names are made up.';
+  CV.credits = 'The characters, cards and scenes on this website were created for Hobby Index with AI tools. No stock photos are used, and all the card names are made up.';
 })(window.CV);

@@ -32,7 +32,7 @@ page('card', 'Card', 'Card details, recent sale prices and buyer protection.', '
 
 page('search', 'Search', 'Search cards, sellers, shows and competitions.', '<div id="searchPage"></div>' + JOIN)
 
-page('seller', 'Seller', 'A CardVerse seller: cards for sale, shows and reviews.', '<div id="sellerPage"></div>' + STRIP + JOIN, 'Community')
+page('seller', 'Seller', 'A Hobby Index seller: cards for sale, shows and reviews.', '<div id="sellerPage"></div>' + STRIP + JOIN, 'Community')
 
 page('sell', 'Sell your cards', 'List a card free, see what it sells for and get paid once you and your buyer are both happy.',
     hero(['Your cards.', 'o:Their', 'g:grail.'], 'List free, price it with real sales, and get paid once you and your buyer are both happy.',
@@ -72,7 +72,7 @@ page('live-shows', 'Live Shows', 'Watch card shows live, chat with hosts and buy
 
 page('show', 'Live show', 'Watch the show, chat and bid.', '<div id="showPage"></div>' + rail('More shows <span class="g">to join.</span>', 'shows', allk('All live shows', '../live-shows/')) + STRIP, 'Live Shows', False)
 
-page('host', 'Become a host', 'Run your own live card show on CardVerse.',
+page('host', 'Become a host', 'Run your own live card show on Hobby Index.',
     hero(['Your table.', 'o:Your', 'g:show.'], 'Open packs, run breaks or auction singles to collectors who came to buy.', btn('Apply to host', '#apply', arrow=True) + btn('Watch a live show', '../show/?id=1', True),
          '<a class="o-screen" href="../show/?id=6"><img data-img="host,2,800" width="800" height="1000" alt="Show host sitting beside a ring light and microphone"><span class="cv-live">LIVE</span><span class="o-m m1"><b>NorthernPulls</b> that pull is huge</span><span class="o-m m2"><b>HoloHaven</b> bidding £60</span></a>', 'tight')
     + sec(sh('What you <span class="g">need.</span>') + tiles([('user', 'A clear camera', 'A recent phone on a stand is enough to start.'), ('sparkles', 'Good light', 'A ring light, or a desk lamp on each side.'), ('chat', 'A quiet room', 'Viewers stay longer when they can hear you.'), ('box', 'Cards to show', 'Sealed boxes, singles or your own collection.')], 'four'), True)
@@ -107,7 +107,7 @@ page('breaks', 'Breaks', 'Share a box, pack or case with other collectors and ke
     + sec(sh('Know your <span class="g">format.</span>') + '<div class="fm" id="formats"></div>')
     + STRIP
     + ask([
-        ['Will I definitely get a card?', 'On CardVerse every spot gets at least one card. What that card is depends on the box.', 'layers', '#breaks', 'Find a break'],
+        ['Will I definitely get a card?', 'On Hobby Index every spot gets at least one card. What that card is depends on the box.', 'layers', '#breaks', 'Find a break'],
         ['How do I know the draw is fair?', 'The randomiser runs live on screen and a record of the result is saved with your order.', 'shield', '../show/?id=3', 'Watch a break'],
         ['What if the break does not fill?', 'If the spots do not sell, the break is moved or cancelled. If it is cancelled you get your money back.', 'clock', '../help/', 'Read more'],
         ['When are my cards posted?', 'After the show, tracked. Spots from the same show are posted together.', 'truck', '../how-it-works/', 'See how it works']])
@@ -130,7 +130,7 @@ page('competition', 'Competition', 'Prize, closing time, rules and both ways to 
 page('create-raffle', 'Create a Raffle', 'Set up your own free prize draw or skill competition.',
     hero(['Run your', 'o:own', 'g:prize draw.'], 'Pick a format, add a prize and see it come together. We keep the free entry route and the 18+ rule built in.', '', '', 'tight')
     + sec('<div class="rb" id="raffleBuilder"></div>', True, 'build', 'x-top')
-    + sec(sh('Choose the right <span class="g">format.</span>') + f'''<div class="e-two"><div><span class="p-ic">{ic("gift")}</span><h3>Free prize draw</h3><p>Everyone enters free and the winner is picked at random. Good for thanking your followers.</p></div><i>or</i><div><span class="p-ic">{ic("star")}</span><h3>Skill competition</h3><p>People answer a question that takes real skill or knowledge. A free entry route is always included.</p></div></div><p class="cv-note">Paid-ticket raffles are not offered on CardVerse.</p>''')
+    + sec(sh('Choose the right <span class="g">format.</span>') + f'''<div class="e-two"><div><span class="p-ic">{ic("gift")}</span><h3>Free prize draw</h3><p>Everyone enters free and the winner is picked at random. Good for thanking your followers.</p></div><i>or</i><div><span class="p-ic">{ic("star")}</span><h3>Skill competition</h3><p>People answer a question that takes real skill or knowledge. A free entry route is always included.</p></div></div><p class="cv-note">Paid-ticket raffles are not offered on Hobby Index.</p>''')
     + STRIP.replace('Every order is', 'Every prize is')
     + ask([
         ['Is it legal to run a raffle?', 'Paid-ticket raffles need a licence or must meet strict rules, so we do not offer them. Free draws and genuine skill competitions are the two formats here.', 'shield', '../competition-rules/', 'Read the rules'],
@@ -191,22 +191,22 @@ page('community', 'Community', 'Share pulls, ask questions and meet other UK col
     f'<section class="x-hero tight"><div class="b-wrap x-hg"><div class="x-hl">{h1("Talk", "o:cards", "g:with us.")}<p class="b-lead">Share your pulls, ask anything and meet collectors who care about the same cards you do.</p><div class="b-ctas">{btn("Join the conversation", "#topics", arrow=True)}{btn("Create a free account", SU, True)}</div></div><div class="x-vis"><div class="cm-v" id="pullOfWeek"></div></div></div></section>'
     + sec('<div class="cm" id="communityList"></div>', True, 'topics', 'x-top')
     + sec(sh('Collectors <span class="g">to know.</span>') + '<div class="cs" id="topSellers"></div>')
-    + sec(sh('Good to talk <span class="g">to.</span>', 'Four house rules that keep it friendly.') + tiles([('heart', 'Be kind', 'Everyone was new once. Help people out.'), ('shield', 'Be honest', 'Say what you know, and what you are not sure about.'), ('tag', 'Trade safely', 'Keep deals on CardVerse so you are protected.'), ('flag', 'Report problems', 'See something wrong? Tell us and we will look.')], 'four'), True)
+    + sec(sh('Good to talk <span class="g">to.</span>', 'Four house rules that keep it friendly.') + tiles([('heart', 'Be kind', 'Everyone was new once. Help people out.'), ('shield', 'Be honest', 'Say what you know, and what you are not sure about.'), ('tag', 'Trade safely', 'Keep deals on Hobby Index so you are protected.'), ('flag', 'Report problems', 'See something wrong? Tell us and we will look.')], 'four'), True)
     + JOIN, 'Community')
 page('thread', 'Community topic', 'A conversation between collectors.', '<div id="threadPage"></div>' + JOIN, 'Community')
 
-page('how-it-works', 'How it works', 'How buying, selling and watching works on CardVerse, step by step.',
+page('how-it-works', 'How it works', 'How buying, selling and watching works on Hobby Index, step by step.',
     hero(['Join.', 'o:Play.', 'g:Delivered.'], 'Whether you buy, sell or just watch, this is what happens at every step.', btn('Get started free', SU, arrow=True) + btn('Ask a question', '@data-chat', True), slabs('L2', 'L10', 'L4'), 'tight')
     + sec('<div class="hw" id="howTabs"></div>', True, 'steps', 'x-top')
     + sec(sh('Nine ways <span class="g">to collect.</span>') + '<div class="nv" id="nineWays"></div>')
     + STRIP
     + ask([
-        ['Is CardVerse free to join?', 'Yes. Creating an account is free, and so is watching live shows.', 'user', SU, 'Join free'],
+        ['Is Hobby Index free to join?', 'Yes. Creating an account is free, and so is watching live shows.', 'user', SU, 'Join free'],
         ['How is my payment protected?', 'It is held until you and the seller are both happy. If something is wrong you can open a dispute.', 'lock', '../buyer-protection/', 'See buyer protection'],
-        ['Do you post outside the UK?', 'CardVerse is built for UK collectors, so sellers post tracked within the UK.', 'truck', '../help/', 'More on delivery']])
+        ['Do you post outside the UK?', 'Hobby Index is built for UK collectors, so sellers post tracked within the UK.', 'truck', '../help/', 'More on delivery']])
     + JOIN)
 
-page('fees', 'Fees', 'What is free on CardVerse and when a fee is shown.',
+page('fees', 'Fees', 'What is free on Hobby Index and when a fee is shown.',
     hero(['No', 'o:surprise', 'g:fees.'], 'Joining, watching and listing are free. If a fee applies, you always see it before you say yes.', btn('Join free', SU, arrow=True) + btn('Ask about fees', '@data-chat', True), f'<div class="fz"><b>£0</b><span>to join</span><b>£0</b><span>to watch live</span><b>£0</b><span>to list a card</span></div>', 'tight')
     + sec(sh('What it <span class="g">costs.</span>') + f'''<div class="ft"><table><thead><tr><th>What you do</th><th>Cost</th><th>When you see it</th></tr></thead><tbody>
       <tr><td><b>Create an account</b></td><td><em>Free</em></td><td>Always free</td></tr><tr><td><b>Watch live shows</b></td><td><em>Free</em></td><td>No account needed</td></tr><tr><td><b>List a card</b></td><td><em>Free</em></td><td>Always free</td></tr><tr><td><b>Enter a competition</b></td><td><em>Free route</em></td><td>On every competition page</td></tr>
@@ -227,18 +227,18 @@ page('buyer-protection', 'Buyer protection', 'How your money and your cards are 
       <div class="p-case" aria-hidden="true"><i class="p-sc s1"></i><i class="p-sc s2"></i><i class="p-sc s3"></i><i class="p-sc s4"></i><div class="p-card"><div class="p-art"><img src="../../shared/mascot-hd.webp" alt="" width="2200" height="1287"></div><div class="p-st"><span id="pIc">{ic("lock")}</span><div><b id="pT">Payment held</b><small id="pS">Until you are both happy</small></div></div></div></div>
     </div></div></section>'''
     + sec(sh('Follow the <span class="g">money.</span>') + steps([('You pay', 'We hold the payment. The seller can see it is there.'), ('The seller posts', 'You get a tracking number.'), ('You check the card', 'Compare it with the photos and description.'), ('You confirm', 'Only now is the seller paid.')]), True)
-    + sec(f'''<div class="x-two"><div><h2 class="x-h2">Something <span class="g">not right?</span></h2><p class="x-p">Tell us before you confirm delivery. The payment stays held while we look into it.</p>{steps([('Open a dispute', 'From your order, choose what went wrong.'), ('Add photos', 'Show the card and the packaging.'), ('We review it', 'Our team looks at both sides and helps you agree.')])}</div><ul class="rk"><li class="ok">{ic("check")}<div><b>Covered</b><span>It did not arrive</span></div></li><li class="ok">{ic("check")}<div><b>Covered</b><span>It is the wrong card or grade</span></div></li><li class="ok">{ic("check")}<div><b>Covered</b><span>It has damage that was not shown</span></div></li><li class="ok">{ic("check")}<div><b>Covered</b><span>You think it is fake</span></div></li><li>{ic("x")}<div><b>Not covered</b><span>Deals made outside CardVerse</span></div></li></ul></div>''')
+    + sec(f'''<div class="x-two"><div><h2 class="x-h2">Something <span class="g">not right?</span></h2><p class="x-p">Tell us before you confirm delivery. The payment stays held while we look into it.</p>{steps([('Open a dispute', 'From your order, choose what went wrong.'), ('Add photos', 'Show the card and the packaging.'), ('We review it', 'Our team looks at both sides and helps you agree.')])}</div><ul class="rk"><li class="ok">{ic("check")}<div><b>Covered</b><span>It did not arrive</span></div></li><li class="ok">{ic("check")}<div><b>Covered</b><span>It is the wrong card or grade</span></div></li><li class="ok">{ic("check")}<div><b>Covered</b><span>It has damage that was not shown</span></div></li><li class="ok">{ic("check")}<div><b>Covered</b><span>You think it is fake</span></div></li><li>{ic("x")}<div><b>Not covered</b><span>Deals made outside Hobby Index</span></div></li></ul></div>''')
     + ask([
         ['How long do I have to report a problem?', 'Tell us before you confirm delivery. The final time limit will be added to our terms before launch.', 'clock', '../contact/', 'Contact support'],
-        ['What if I pay outside CardVerse?', 'We cannot protect it. If a seller asks you to pay another way, please report them.', 'flag', '../contact/', 'Report a problem'],
+        ['What if I pay outside Hobby Index?', 'We cannot protect it. If a seller asks you to pay another way, please report them.', 'flag', '../contact/', 'Report a problem'],
         ['Are sellers protected too?', 'Yes. The payment is in place before you post, and tracking shows that it arrived.', 'truck', '../sell/', 'Sell your cards']])
     + JOIN)
 
 # ================================================================= COMPANY
-page('about', 'About', 'CardVerse is a UK hub for collecting, trading and watching cards.',
+page('about', 'About', 'Hobby Index is a UK hub for collecting, trading and watching cards.',
     hero(['Made for', 'o:people who', 'g:collect.'], 'One place to buy, sell, rip, trade and watch, built around the way UK collectors really collect.', btn('Join free', SU, arrow=True) + btn('Contact us', '../contact/', True),
-         '<div class="ab-v"><img src="../../shared/mascot-hd.webp" alt="The CardVerse mascot holding up three cards" width="2200" height="1287"></div>', 'tight')
-    + sec(f'''<div class="ab-s"><p>Collecting is spread out. You buy in one place, watch in another, check prices somewhere else and chat in a group on your phone.</p><p><strong>CardVerse brings it all <span class="g">to one table.</span></strong></p></div>''', True)
+         '<div class="ab-v"><img src="../../shared/mascot-hd.webp" alt="The Hobby Index mascot holding up three cards" width="2200" height="1287"></div>', 'tight')
+    + sec(f'''<div class="ab-s"><p>Collecting is spread out. You buy in one place, watch in another, check prices somewhere else and chat in a group on your phone.</p><p><strong>Hobby Index brings it all <span class="g">to one table.</span></strong></p></div>''', True)
     + sec(sh('What we <span class="g">stand for.</span>') + tiles([('lock', 'Safe by default', 'Payments are held until cards arrive. You do not have to ask.'), ('bars', 'Open prices', 'Everyone can see what cards really sell for.'), ('trophy', 'Fair play', 'Recorded draws, free entry routes and clear rules.'), ('users', 'Collectors first', 'New or experienced, there is a seat for you.')], 'four'))
     + REVIEWS
     + sec(sh('Nine ways <span class="g">to collect.</span>') + '<div class="nv" id="nineWays"></div>')
@@ -249,8 +249,8 @@ page('help', 'Help and support', 'Answers about buying, selling, live shows, com
     + sec('<div class="hp" id="helpList"></div>', True, 'answers', 'x-top')
     + sec(sh('Still <span class="g">stuck?</span>') + f'''<div class="w-ways"><button type="button" class="w1" data-chat><span class="p-ic">{ic("chat")}</span><h3>Chat with us</h3><p>The assistant answers straight away and can pass you to a person.</p><b>Open the chat</b></button><a href="../app/#buy/problems" class="w2"><span class="p-ic">{ic("shield")}</span><h3>Problem with an order</h3><p>Tell us in your dashboard. The payment stays held while we help.</p><b>Open my problems</b></a><a href="../community/" class="w3"><span class="p-ic">{ic("users")}</span><h3>Ask collectors</h3><p>Someone in the community has probably had the same question.</p><b>Visit the community</b></a></div>'''))
 
-page('contact', 'Contact', 'Chat with the CardVerse team.',
-    hero(['Talk', 'o:to', 'g:us.'], 'Open the chat at any time. The assistant answers straight away and passes you to a person when you need one.', btn('Open the chat', '@data-chat', arrow=True), '<div class="ab-v"><img src="../../shared/mascot-hd.webp" alt="The CardVerse mascot smiling" width="2200" height="1287"></div>', 'tight')
+page('contact', 'Contact', 'Chat with the Hobby Index team.',
+    hero(['Talk', 'o:to', 'g:us.'], 'Open the chat at any time. The assistant answers straight away and passes you to a person when you need one.', btn('Open the chat', '@data-chat', arrow=True), '<div class="ab-v"><img src="../../shared/mascot-hd.webp" alt="The Hobby Index mascot smiling" width="2200" height="1287"></div>', 'tight')
     + sec(sh('What can we <span class="g">help with?</span>') + f'''<div class="w-ways"><button type="button" class="w1" data-chat><span class="p-ic">{ic("chat")}</span><h3>Ask a question</h3><p>Buying, selling, live shows or competitions. Just type it in the chat.</p><b>Open the chat</b></button><a href="../app/#buy/problems" class="w2"><span class="p-ic">{ic("shield")}</span><h3>Problem with an order</h3><p>Report it in your dashboard. The payment stays held while we help.</p><b>Open my problems</b></a><button type="button" class="w3" data-chat><span class="p-ic">{ic("flag")}</span><h3>Report a listing</h3><p>Send us the listing name in the chat and our team will check it.</p><b>Tell us in the chat</b></button></div><p class="b-note">People are here Monday to Friday, 9am to 5pm UK time. The assistant is always on.</p>''', True))
 
 # ================================================================= ACCOUNT ENTRY
@@ -263,11 +263,11 @@ def auth(title, lead, form, side):
 
 SOC = '<div class="cv-social"><button type="button" class="cv-btn ghost" data-xsocial="Google">Continue with Google</button><button type="button" class="cv-btn ghost" data-xsocial="Apple">Continue with Apple</button><button type="button" class="cv-btn ghost" data-xsocial="Facebook">Continue with Facebook</button></div><p class="cv-or"><span>or use your email</span></p>'
 PW = f'<div class="x-f"><label for="f-pw">Password</label><span class="cv-pw"><input id="f-pw" name="pw" type="password" autocomplete="%s" required %s><button type="button" class="cv-eye" data-eye aria-label="Show password">{ic("eye")}</button></span>%s<p class="cv-err" role="alert"></p></div>'
-page('signup', 'Sign up free', 'Create your free CardVerse account.', auth('Join <span class="g">free.</span>', 'It takes about a minute. No card needed.',
+page('signup', 'Sign up free', 'Create your free Hobby Index account.', auth('Join <span class="g">free.</span>', 'It takes about a minute. No card needed.',
     f'<form class="x-form bare" data-auth="signup" novalidate>{SOC}{field("Email", "email", "email", "", "autocomplete=email required")}{PW % ("new-password", "minlength=8", "<small>At least 8 characters.</small>")}<div class="x-f"><label class="cv-ck"><input type="checkbox" name="age" required><span>I am 18 or over and agree to the <a href="../terms/">Terms</a> and <a href="../privacy/">Privacy notice</a>.</span></label><p class="cv-err" role="alert"></p></div>{btn("Create free account", "@data-submit")}<p class="x-fine">Demo: any email and a password of 8 or more characters will work.</p></form><p class="au-a">Already a member? <a href="../login/">Log in</a></p>',
     '<h2>Your collection starts here.</h2><ul><li>Bid, buy and make offers</li><li>Chat in live shows</li><li>Set price alerts</li><li>List your own cards</li></ul>'), '', False)
-page('login', 'Log in', 'Log in to CardVerse.', auth('Welcome <span class="g">back.</span>', 'Log in to bid, buy, chat and set alerts.',
-    f'<form class="x-form bare" data-auth="login" novalidate>{SOC}{field("Email", "email", "email", "", "autocomplete=email required")}{PW % ("current-password", "", "")}<p class="au-r"><a href="../forgot-password/">Forgotten your password?</a></p>{btn("Log in", "@data-submit")}<p class="x-fine">Demo: any email and password will work.</p></form><p class="au-a">New here? <a href="../signup/">Join free</a></p><div class="au-n au-demo"><p>Demo: open a dashboard straight away</p><a href="../app/#buy/home">{ic("bag")}<span><b>Collector</b></span></a><a href="../app/#sell/home">{ic("tag")}<span><b>Seller</b></span></a><a href="../app/#admin/home">{ic("shield")}<span><b>CardVerse team</b></span></a></div>',
+page('login', 'Log in', 'Log in to Hobby Index.', auth('Welcome <span class="g">back.</span>', 'Log in to bid, buy, chat and set alerts.',
+    f'<form class="x-form bare" data-auth="login" novalidate>{SOC}{field("Email", "email", "email", "", "autocomplete=email required")}{PW % ("current-password", "", "")}<p class="au-r"><a href="../forgot-password/">Forgotten your password?</a></p>{btn("Log in", "@data-submit")}<p class="x-fine">Demo: any email and password will work.</p></form><p class="au-a">New here? <a href="../signup/">Join free</a></p><div class="au-n au-demo"><p>Demo: open a dashboard straight away</p><a href="../app/#buy/home">{ic("bag")}<span><b>Collector</b></span></a><a href="../app/#sell/home">{ic("tag")}<span><b>Seller</b></span></a><a href="../app/#admin/home">{ic("shield")}<span><b>Hobby Index team</b></span></a></div>',
     '<h2>6 shows are live.</h2><p>Log in and join the chat.</p>'), '', False)
 page('forgot-password', 'Reset your password', 'Get a link to reset your password.', auth('Reset your <span class="g">password.</span>', 'Enter your email and we will send you a link to choose a new one.',
     f'<form class="x-form bare" data-xform="Check your inbox. If that email has an account, a reset link is on its way.">{field("Email", "email", "email", "", "autocomplete=email required")}{btn("Send reset link", "@data-submit")}<p class="x-fine">Demo form. No email is sent.</p></form><p class="au-a">Remembered it? <a href="../login/">Log in</a></p>',
@@ -284,18 +284,18 @@ def legal(slug, title, lines, desc, intro, parts, draft=True):
 
 P = lambda *a: ''.join(f'<p>{x}</p>' for x in a)
 U = lambda *a: '<ul>' + ''.join(f'<li>{x}</li>' for x in a) + '</ul>'
-legal('terms', 'Terms of use', ['Terms', 'g:of use'], 'The rules for using CardVerse.', 'The rules for using CardVerse, in plain English.', [
-    ('Who can use CardVerse', P('You must be 18 or over to create an account, buy, sell, bid or enter a competition. Anyone can browse and watch live shows.')),
+legal('terms', 'Terms of use', ['Terms', 'g:of use'], 'The rules for using Hobby Index.', 'The rules for using Hobby Index, in plain English.', [
+    ('Who can use Hobby Index', P('You must be 18 or over to create an account, buy, sell, bid or enter a competition. Anyone can browse and watch live shows.')),
     ('Your account', P('Keep your password private and your details up to date. You are responsible for what happens on your account. Tell us straight away if you think someone else has used it.')),
     ('Buying', U('A bid or an accepted offer is a promise to buy.', 'Auction winners pay within 48 hours.', 'Payment is held until you and the seller are both happy.')),
     ('Selling', U('Only list cards you own and can post.', 'Describe the condition honestly and show clear photos.', 'Post tracked, and keep your proof of postage.', 'Do not sell fakes, copies or altered cards.')),
     ('Live shows, packs and breaks', P('What comes out of a sealed pack is random. Once a pack has been opened for you it cannot be returned. Every opening is recorded.')),
     ('Fees', P('Any fee is shown before you agree to it. See the <a href="../fees/">fees page</a>.')),
     ('Disputes', P('If an order goes wrong, open a dispute before you confirm delivery. We look at the evidence from both sides. This does not affect your legal rights as a consumer.')),
-    ('Things you must not do', U('Take a deal outside CardVerse to avoid its protection.', 'Bid on your own items or ask a friend to.', 'Harass, threaten or mislead other people.')),
+    ('Things you must not do', U('Take a deal outside Hobby Index to avoid its protection.', 'Bid on your own items or ask a friend to.', 'Harass, threaten or mislead other people.')),
     ('Closing an account', P('You can close your account at any time once your open orders are finished. We may limit or close accounts that break these terms.')),
     ('Contact', P('Questions about these terms? <a href="../contact/">Contact us</a>.'))])
-legal('privacy', 'Privacy notice', ['Privacy', 'g:notice'], 'What information CardVerse uses and why.', 'What we collect, why we need it and the choices you have.', [
+legal('privacy', 'Privacy notice', ['Privacy', 'g:notice'], 'What information Hobby Index uses and why.', 'What we collect, why we need it and the choices you have.', [
     ('This prototype', P('This preview keeps a demo sign-in, your basket and your chat in your own browser. It does not send them to us. Clear your browser data to remove them.')),
     ('What the full site would collect', U('Account details: name, email and date of birth check.', 'Order details: address, what you bought or sold, and messages about it.', 'Payment details: handled by a payment provider. We would not store full card numbers.', 'Activity: shows you follow, alerts you set and posts you write.')),
     ('Why we need it', U('To run your account and orders.', 'To hold payments and help with disputes.', 'To keep competitions fair and 18+.', 'To prevent fraud and meet legal duties.')),
@@ -303,13 +303,13 @@ legal('privacy', 'Privacy notice', ['Privacy', 'g:notice'], 'What information Ca
     ('How long we keep it', P('Only as long as we need it for the reason we collected it, or as long as the law asks us to. Exact times will be listed here.')),
     ('Your rights', P('Under UK data protection law you can ask to see, correct or delete your information, or object to how it is used. You can also complain to the Information Commissioner’s Office.')),
     ('Contact', P('To ask about your information, <a href="../contact/">contact us</a>.'))])
-legal('cookies', 'Cookies', ['Cookie', 'g:choices'], 'How CardVerse uses cookies and browser storage.', 'What is saved in your browser, and why.', [
+legal('cookies', 'Cookies', ['Cookie', 'g:choices'], 'How Hobby Index uses cookies and browser storage.', 'What is saved in your browser, and why.', [
     ('What this prototype uses', P('No advertising or tracking cookies. It saves three things in your browser so the demo works:') + U('Your demo sign-in', 'Your basket', 'Your chat with the assistant')),
     ('Other companies', P('Fonts load from Google Fonts. Google receives your IP address when your browser asks for them.')),
     ('What the full site may use', U('Essential: sign-in, basket and security. Always on.', 'Statistics: how pages are used. Only if you agree.', 'Marketing: only if you agree.')),
     ('Changing your mind', P('You can clear saved data in your browser settings at any time. The full site would also have a cookie choice panel on this page.'))])
-legal('competition-rules', 'Competition rules', ['Fair', 'g:and free'], 'Rules and the free entry route for CardVerse competitions.', 'The rules for every CardVerse competition, including how to enter free.', [
-    ('Who can enter', U('UK residents aged 18 or over.', 'Hosts, CardVerse staff and their families cannot enter their own competitions.')),
+legal('competition-rules', 'Competition rules', ['Fair', 'g:and free'], 'Rules and the free entry route for Hobby Index competitions.', 'The rules for every Hobby Index competition, including how to enter free.', [
+    ('Who can enter', U('UK residents aged 18 or over.', 'Hosts, Hobby Index staff and their families cannot enter their own competitions.')),
     ('Two formats', U('<b>Free prize draw.</b> Everyone enters free and a winner is picked at random.', '<b>Skill competition.</b> Entrants answer a question that needs real skill, knowledge or judgement.') + P('Paid-ticket raffles are not offered.')),
     ('How to enter free', P('Every competition has a free entry route. To enter by post, send your full name, address, email, date of birth and the competition name to the address below. For a skill competition, include your answer.', '<b>Address:</b> to be added before launch.', 'Postal entries go into the same draw and have the same chance as online entries. One entry per envelope. It must arrive before the closing time.')),
     ('Closing time', P('It is shown on the competition page. We do not extend it to sell more entries.')),
@@ -317,11 +317,11 @@ legal('competition-rules', 'Competition rules', ['Fair', 'g:and free'], 'Rules a
     ('Prizes', P('The prize is the one shown on the page. It is posted tracked within the UK. There is no cash alternative unless the page says so.')),
     ('Telling the winner', P('We contact the winner by email. If they do not reply in the time shown on the page, we may draw again.')),
     ('Need help?', P('If competitions stop being fun, free and confidential support is available from the National Gambling Helpline on 0808 8020 133.'))])
-legal('accessibility', 'Accessibility', ['Made for', 'g:everyone'], 'How CardVerse works for people with different needs.', 'We want every collector to be able to use CardVerse comfortably.', [
+legal('accessibility', 'Accessibility', ['Made for', 'g:everyone'], 'How Hobby Index works for people with different needs.', 'We want every collector to be able to use Hobby Index comfortably.', [
     ('What we do', U('Pages work with a keyboard, and you can see where you are.', 'Buttons and forms have clear labels for screen readers.', 'Text can be enlarged without breaking the page.', 'Moving parts stop if your device asks for less motion.')),
     ('What still needs work', P('This is a prototype. It has not had a full accessibility audit yet, and live video will need captions. We will list known problems here.')),
     ('Tell us', P('If something is hard to use, <a href="../contact/">tell us</a>. Say which page it was and what you use to browse, and we will try to fix it.'))], False)
-page('photo-credits', 'Image credits', 'How the pictures on CardVerse were made.', f'<section class="x-hero tight lg-h"><div class="b-wrap">{h1("Image", "g:credits")}<p class="b-lead">The characters and scenes on this website were created for CardVerse with AI tools. No stock photos are used.</p></div></section>' + sec('<p class="x-p">The CardVerse character and logo are from the CardVerse concept design. The card, box and slab artwork was drawn for this website, and all the card names are made up.</p>', True, '', 'x-top'))
+page('photo-credits', 'Image credits', 'How the pictures on Hobby Index were made.', f'<section class="x-hero tight lg-h"><div class="b-wrap">{h1("Image", "g:credits")}<p class="b-lead">The characters and scenes on this website were created for Hobby Index with AI tools. No stock photos are used.</p></div></section>' + sec('<p class="x-p">The Hobby Index character and logo are from the Hobby Index concept design. The card, box and slab artwork was drawn for this website, and all the card names are made up.</p>', True, '', 'x-top'))
 
 
 # ------------------------------------------------------------------ list of every page, for review
@@ -348,7 +348,7 @@ LIST = [
     ('Help and company', [
         ('how-it-works/', 'How it works', 'Buy, sell, watch and win'), ('fees/', 'Fees', 'What is free and what is not'),
         ('buyer-protection/', 'Buyer protection', 'How every order is kept safe'), ('help/', 'Help and support', 'Answers to common questions'),
-        ('about/', 'About', 'What CardVerse is for'), ('contact/', 'Contact', 'Live chat with the team')]),
+        ('about/', 'About', 'What Hobby Index is for'), ('contact/', 'Contact', 'Live chat with the team')]),
     ('Account', [
         ('signup/', 'Sign up', 'Google, Apple, Facebook or email, then a one-time code'), ('login/', 'Log in', 'Opens any of the three dashboards'), ('forgot-password/', 'Reset password', 'Get a reset link by email')]),
     ('Collector dashboard', [
@@ -361,14 +361,14 @@ LIST = [
         ('app/#sell/shows', 'Live shows', 'Plan a show and see results'), ('app/#sell/studio/W20', 'Live studio', 'Go live with camera, chat and auctions'), ('app/#sell/packs', 'Rip &amp; Ship', 'Packs to open live'), ('app/#sell/breaks', 'Breaks', 'Spots and the random draw'),
         ('app/#sell/orders', 'Orders', 'Everything sold'), ('app/#sell/postage', 'Postage', 'Pack, print labels and post'), ('app/#sell/problems', 'Problems', 'Reply to a buyer'), ('app/#sell/payouts', 'Money and payouts', 'Held, ready and paid'), ('app/#sell/sales', 'Sales report', 'What sells best'),
         ('app/#sell/competitions', 'Competitions', 'Run a draw or skill question'), ('app/#sell/reviews', 'Reviews', 'What buyers say'), ('app/#sell/shop', 'My shop', 'The page buyers see'), ('app/#sell/messages', 'Messages', 'Buyers who wrote to me'), ('app/#sell/settings', 'Settings', 'Bank account, postage and safety')]),
-    ('CardVerse team dashboard', [
+    ('Hobby Index team dashboard', [
         ('app/#admin/home', 'Overview', 'What needs a person today'), ('app/#admin/users', 'Members', 'Every account'), ('app/#admin/verify', 'Verification', 'Check ID and address'), ('app/#admin/hosts', 'Live hosts', 'Host applications'), ('app/#admin/team', 'Our team', 'Who can do what'),
         ('app/#admin/chats', 'Live chats', 'The chat inbox'), ('app/#admin/problems', 'Problems', 'Decide disputes'), ('app/#admin/reports', 'Reports', 'Things members reported'),
         ('app/#admin/listings', 'Listings', 'Check, hide or remove'), ('app/#admin/auctions', 'Auctions', 'Live bids and cancel requests'), ('app/#admin/orders', 'Orders and held money', 'Who is happy, who is not'), ('app/#admin/refunds', 'Refunds', 'Every refund'), ('app/#admin/payouts', 'Payouts', 'Send sellers their money'), ('app/#admin/fees', 'Fees and limits', 'Fees, buying limits and timings'),
         ('app/#admin/shows', 'Live shows', 'Watch or stop a show'), ('app/#admin/draws', 'Draws and randomiser records', 'Proof of every result'), ('app/#admin/competitions', 'Competitions', 'Approve before they open'), ('app/#admin/super', 'Super Offers', 'Joint sales'), ('app/#admin/shared', 'Shared ownership', 'Demo only'), ('app/#admin/community', 'Community', 'Posts and topics'),
         ('app/#admin/prices', 'Comps and prices', 'The sales behind the guide'), ('app/#admin/content', 'Website', 'Banner, featured cards and FAQs'), ('app/#admin/send', 'Messages to members', 'Send a notice'), ('app/#admin/prompts', 'AI prompts', 'What the AI is told to do'), ('app/#admin/insights', 'Insights', 'Sales, fees and members'), ('app/#admin/audit', 'Activity record', 'Who did what'), ('app/#admin/settings', 'Settings', 'Switches for the whole site')]),
     ('Legal', [
-        ('terms/', 'Terms', 'Rules for using CardVerse'), ('privacy/', 'Privacy', 'How personal data is used'), ('cookies/', 'Cookies', 'What is saved on your device'),
+        ('terms/', 'Terms', 'Rules for using Hobby Index'), ('privacy/', 'Privacy', 'How personal data is used'), ('cookies/', 'Cookies', 'What is saved on your device'),
         ('competition-rules/', 'Competition rules', 'Free entry, draws and winners'), ('accessibility/', 'Accessibility', 'Making the site work for everyone'),
         ('photo-credits/', 'Image credits', 'How the pictures were made')]),
 ]
@@ -384,7 +384,7 @@ def all_pages():
         out += f'<div class="ap-g"><h2 class="x-h3">{t}</h2><ul>{rows}</ul></div>'
     missing = set(PAGES) - {u.split('/')[0] for _, i in LIST for u, *_ in i}
     assert not missing, f'not on the all-pages list: {missing}'
-    page('all-pages', 'All pages', 'Every page of the CardVerse website in one list.',
+    page('all-pages', 'All pages', 'Every page of the Hobby Index website in one list.',
          f'<section class="x-hero tight lg-h"><div class="b-wrap">{h1("Every page", "g:in one place")}<p class="b-lead">{n} pages to look through. Choose any one to open it.</p></div></section>' + sec(out, True, '', 'x-top'))
 
 

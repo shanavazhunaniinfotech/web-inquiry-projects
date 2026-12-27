@@ -1,4 +1,4 @@
-/* CardVerse Live: our own live tools. Planning shows, the live studio, Rip & Ship queues and break boards */
+/* Hobby Index Live: our own live tools. Planning shows, the live studio, Rip & Ship queues and break boards */
 (function (A, CV) {
   'use strict';
   var esc = A.esc, m = A.m, $ = A.$, btn = A.btn, fld = A.fld, tag = A.tag, page = A.page, card = A.card, head = A.head, dl = A.dl, ME = A.ME, D = function () { return A.D; };

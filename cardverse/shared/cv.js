@@ -1,4 +1,4 @@
-/* CardVerse prototype: shared behaviour (pop-ups, inner screens, pagination, carousel, chart, chat, menus). */
+/* Hobby Index prototype: shared behaviour (pop-ups, inner screens, pagination, carousel, chart, chat, menus). */
 (function (CV) {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -176,7 +176,7 @@
   /* ---------- modals ---------- */
   function need(msg, after) { var m = login(msg); m._after = after; return m; }
   function signup(msg, opener) {
-    var w = modal(X + '<h2>Join CardVerse free</h2><p class="cv-sub">' + (msg || 'Buy, sell, rip, trade, watch live and track real market prices. It takes about a minute.') + '</p>' +
+    var w = modal(X + '<h2>Join Hobby Index free</h2><p class="cv-sub">' + (msg || 'Buy, sell, rip, trade, watch live and track real market prices. It takes about a minute.') + '</p>' +
       '<div class="cv-social"><button type="button" class="cv-btn ghost" data-social="Google">Continue with Google</button><button type="button" class="cv-btn ghost" data-social="Apple">Continue with Apple</button><button type="button" class="cv-btn ghost" data-social="Facebook">Continue with Facebook</button></div><p class="cv-or"><span>or use your email</span></p>' +
       '<form class="cv-form" novalidate data-form="signup"><label>Email<input type="email" name="email" autocomplete="email" required data-autofocus></label><p class="cv-err" data-e="email" role="alert"></p>' +
       '<label>Password<span class="cv-pw"><input type="password" name="pw" autocomplete="new-password" minlength="8" required><button type="button" class="cv-eye" data-eye aria-label="Show password">' + ic('eye') + '</button></span></label><p class="cv-err" data-e="pw" role="alert"></p>' +
@@ -202,16 +202,16 @@
   };
   function codeStep(dlg, em) {
     var d = $('.cv-dialog', dlg); d.innerHTML = X + '<div></div>';
-    CV.otp(d.lastChild, em, function () { signIn(/@/.test(em) ? null : 'Collector', em); $('.cv-dialog', dlg).innerHTML = X + '<h2>You\'re in, ' + esc(user().name) + '!</h2><p class="cv-sub">Welcome to CardVerse. Here\'s what to try first:</p><ol class="cv-steps"><li><b>1</b><span>Join a live show</span></li><li><b>2</b><span>Make an offer in the Marketplace</span></li><li><b>3</b><span>Set a price alert in Comps</span></li></ol><div class="cv-cta-row"><button class="cv-btn" data-go="live-shows">Explore live shows</button><button class="cv-btn ghost" data-close>Close</button></div>'; var b = $('button', dlg); if (b) b.focus(); }, function () { closeTop(); signup(); });
+    CV.otp(d.lastChild, em, function () { signIn(/@/.test(em) ? null : 'Collector', em); $('.cv-dialog', dlg).innerHTML = X + '<h2>You\'re in, ' + esc(user().name) + '!</h2><p class="cv-sub">Welcome to Hobby Index. Here\'s what to try first:</p><ol class="cv-steps"><li><b>1</b><span>Join a live show</span></li><li><b>2</b><span>Make an offer in the Marketplace</span></li><li><b>3</b><span>Set a price alert in Comps</span></li></ol><div class="cv-cta-row"><button class="cv-btn" data-go="live-shows">Explore live shows</button><button class="cv-btn ghost" data-close>Close</button></div>'; var b = $('button', dlg); if (b) b.focus(); }, function () { closeTop(); signup(); });
   }
   function simple(title, body, extra, cls, opener) { return modal(X + '<h2>' + title + '</h2>' + body + (extra || ''), cls, opener); }
-  var LEGAL = { 'Terms of use': 'The full terms of use will be added here before launch. This is a prototype.', 'Privacy notice': 'The full privacy notice will be added here before launch. This prototype stores only a demo sign-in and chat history in your own browser.', 'Cookie settings': 'This prototype does not use tracking cookies. Cookie choices will be added here before launch.', 'Accessibility': 'We aim to make CardVerse usable with a keyboard and screen reader, with readable contrast. A full accessibility statement will be added before launch.', 'Fees': 'Joining is free. Selling fees will be shown clearly before you list anything. The fee levels have not been set yet.', 'About CardVerse': 'CardVerse is a UK collector hub for buying, selling, ripping, trading, watching live and tracking real market prices, all in one place. This prototype shows the homepage and the services coming next.' };
+  var LEGAL = { 'Terms of use': 'The full terms of use will be added here before launch. This is a prototype.', 'Privacy notice': 'The full privacy notice will be added here before launch. This prototype stores only a demo sign-in and chat history in your own browser.', 'Cookie settings': 'This prototype does not use tracking cookies. Cookie choices will be added here before launch.', 'Accessibility': 'We aim to make Hobby Index usable with a keyboard and screen reader, with readable contrast. A full accessibility statement will be added before launch.', 'Fees': 'Joining is free. Selling fees will be shown clearly before you list anything. The fee levels have not been set yet.', 'About Hobby Index': 'Hobby Index is a UK collector hub for buying, selling, ripping, trading, watching live and tracking real market prices, all in one place. This prototype shows the homepage and the services coming next.' };
 
   function openModal(spec, opener) {
     var p = spec.split(':'), n = p[0], arg = p.slice(1).join(':');
     if (n === 'signup') return signup(null, opener);
     if (n === 'login') return login(null, opener);
-    if (n === 'how') return simple('How CardVerse works', '<div class="cv-poster"><img src="' + CV.img('live', 1, 900) + '" alt="' + esc(CV.alt('live', 1)) + '"><button type="button" class="cv-playbig" data-toast="The demo video is coming next." aria-label="Play demo video">' + ic('play') + '</button></div><ol class="cv-steps">' +
+    if (n === 'how') return simple('How Hobby Index works', '<div class="cv-poster"><img src="' + CV.img('live', 1, 900) + '" alt="' + esc(CV.alt('live', 1)) + '"><button type="button" class="cv-playbig" data-toast="The demo video is coming next." aria-label="Play demo video">' + ic('play') + '</button></div><ol class="cv-steps">' +
       ['<b>1</b><span>Join free in about a minute.</span>', '<b>2</b><span>Find cards, join live shows, enter competitions, or sell your own.</span>', '<b>3</b><span>Pay safely. Your payment is held until your cards arrive.</span>'].map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>', '<div class="cv-cta-row"><button class="cv-btn" data-open="signup">Get Started Free</button></div>', 'cv-wide', opener);
     if (n === 'raffle') return simple('Create a Raffle', '<p class="cv-sub">Run your own prize draw in compliant formats. <strong>Free entry route available</strong> on every one.</p><ul class="cv-opts"><li><b>Free prize draw</b><span>Everyone enters free. Winner drawn on a recorded, verified draw.</span></li><li><b>Prize competition</b><span>Entrants answer a skill question. A free entry route is always available.</span></li></ul><p class="cv-note">Entrants must be 18+. Paid-ticket raffles are not offered.</p>', '<div class="cv-cta-row"><button class="cv-btn" data-open="signup">Start a free draw</button><button class="cv-btn ghost" data-go="competitions">See live competitions</button></div>', '', opener);
     if (n === 'shared') return simple('Sell a % of Your Card', '<p class="cv-sub">Share ownership, trade your % or buy from other holders.</p><p class="cv-note"><strong>Not an investment.</strong> We do not promise or suggest any return. The value of a card can go down as well as up. This is a concept preview, subject to UK regulatory checks.</p>', '<div class="cv-cta-row"><button class="cv-btn" data-go="shared-ownership">Learn more</button><button class="cv-btn ghost" data-chat>Ask us about it</button></div>', '', opener);
@@ -220,8 +220,8 @@
       return simple('Set an alert', '<p class="cv-sub">Example Card, PSA 10. We will tell you when:</p><div class="cv-chips" role="group" aria-label="Alert type"><button class="cv-chip on" data-pick aria-pressed="true">Price rises 5%</button><button class="cv-chip" data-pick aria-pressed="false">Price falls 5%</button><button class="cv-chip" data-pick aria-pressed="false">New listing</button></div><p class="cv-sub sm">Tell me by</p><div class="cv-chips" role="group" aria-label="Alert method"><button class="cv-chip on" data-pick aria-pressed="true">In the app</button><button class="cv-chip" data-pick aria-pressed="false">Email</button></div>', '<div class="cv-cta-row"><button class="cv-btn" data-make-alert>Create alert</button></div>', '', opener);
     }
     if (n === 'notifications') return simple('Notifications', '<ul class="cv-rows tight">' + CV.notifications.slice(0, 4).map(function (t) { return '<li><button type="button" class="cv-row" data-toast="Opens the related page in the full build (demo)."><span class="cv-row-i">' + ic('bell') + '</span><span><strong>' + esc(t[0]) + '</strong><small>' + esc(t[1]) + '</small></span></button></li>'; }).join('') + '</ul>', '<div class="cv-cta-row"><button class="cv-btn ghost" data-go="notifications">View all</button><button class="cv-btn ghost" data-toast="All marked as read (demo).">Mark all read</button></div>', '', opener);
-    if (n === 'contact') return simple('Contact details', '<p class="cv-sub">The quickest way to reach us is the live chat.</p><p><strong>Email:</strong> hello@cardverse.example <span class="cv-demo">(demo address)</span></p><p><strong>Hours:</strong> Monday to Friday, 9am to 5pm (UK time)</p>', '<div class="cv-cta-row"><button class="cv-btn" data-chat>Chat with us now</button></div>', '', opener);
-    if (n === 'credits') return simple('Image credits', '<p>' + CV.credits + '</p><p class="cv-sub">The CardVerse character and logo are from the CardVerse concept design.</p>', '', '', opener);
+    if (n === 'contact') return simple('Contact details', '<p class="cv-sub">The quickest way to reach us is the live chat.</p><p><strong>Email:</strong> hello@hobbyindex.example <span class="cv-demo">(demo address)</span></p><p><strong>Hours:</strong> Monday to Friday, 9am to 5pm (UK time)</p>', '<div class="cv-cta-row"><button class="cv-btn" data-chat>Chat with us now</button></div>', '', opener);
+    if (n === 'credits') return simple('Image credits', '<p>' + CV.credits + '</p><p class="cv-sub">The Hobby Index character and logo are from the Hobby Index concept design.</p>', '', '', opener);
     if (n === 'legal') return simple(esc(arg), '<p>' + esc(LEGAL[arg] || 'Coming next.') + '</p><p class="cv-demo">Prototype text.</p>', '', '', opener);
     if (n === 'item') return itemModal(arg, opener);
     if (n === 'watch') return watchModal(+arg, opener);
@@ -292,13 +292,13 @@
     try { var f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', hour: 'numeric', hour12: false }).formatToParts(new Date()), o = {}; f.forEach(function (p) { o[p.type] = p.value; });
       var h = parseInt(o.hour, 10) % 24; return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].indexOf(o.weekday) > -1 && h >= 9 && h < 17; } catch (e) { return true; }
   }
-  var HOURS = 'Monday to Friday, 9am to 5pm (UK time)', HELLO = 'Hi! I\'m the CardVerse assistant. How can I help?';
+  var HOURS = 'Monday to Friday, 9am to 5pm (UK time)', HELLO = 'Hi! I\'m the Hobby Index assistant. How can I help?';
   var URGENT = /urgent|emergency|asap|right now|immediately|hack|scam|fraud|stolen|charged twice|double charged|paid twice|(can.?t|cannot) (log|sign) ?in|locked out|(site|website|payment|checkout|app)s?\s*(is |are )?(down|not working|broken)/i;
   var HARM = /gambl|addict|can.?t stop (spending|playing)|self.?harm|suicid/i;
   function chatStatus() { var o = ukOpen(); $('.cv-chat-st', chat.el).innerHTML = '<i class="' + (o ? 'on' : '') + '"></i>' + (o ? 'Team online now' : 'Team offline. We reply next working day'); }
   function chatStart() { return [{ f: 'bot', t: HELLO }, { f: 'bot', t: 'Team hours: ' + HOURS + '.' }]; }
   function chatReset() { chat.st = { msgs: chatStart(), step: 'chat', visitor: {}, open: true }; chatSave(); chatPaint(); }
-  function chatSave() { store.set('cv_chat', chat.st); }
+  function chatSave() { store.set('cv_chat2', chat.st); }
   function chatPaint() {
     var box = $('.cv-msgs', chat.el); box.innerHTML = chat.st.msgs.map(function (m) { return '<div class="cv-m ' + m.f + '">' + (m.p ? '<b class="cv-pri">Priority</b>' : '') + esc(m.t) + '</div>'; }).join('') + (chat.typing ? '<div class="cv-m bot typing" aria-label="Assistant is typing"><i></i><i></i><i></i></div>' : '');
     var chips = $('.cv-qchips', chat.el); chips.innerHTML = (chat.st.step === 'chat' && !chat.st.msgs.some(function (m) { return m.f === 'me'; })) ? CHIPS.concat(['Talk to a person']).map(function (c) { return '<button type="button" class="cv-qc" data-q="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') : chat.st.step === 'phone' ? '<button type="button" class="cv-qc" data-q="Skip">Skip</button>' : chat.st.step === 'done' && !chat.typing ? '<button type="button" class="cv-qc" data-creset>Start again</button>' : '';
@@ -372,14 +372,14 @@
     /* the team inbox writes here; other open tabs pick it up through the storage event */
     staff: function (t, who) { if (!chat.st.team) chat.st.msgs.push({ f: 'bot', t: who + ' from the team has joined.' }); chat.st.team = who; chat.st.step = 'done'; chat.st.msgs.push({ f: 'bot', t: t, s: who }); chatSave(); chatPaint(); },
     done: function () { chat.st.msgs.push({ f: 'bot', t: 'This chat was closed by the team. Write again any time.' }); chat.st.team = ''; chat.st.step = 'chat'; chat.st.closed = Date.now(); chatSave(); chatPaint(); } };
-  window.addEventListener('storage', function (e) { if (e.key !== 'cv_chat' || !e.newValue || !chat.el) return; var o = chat.st.open; chat.st = JSON.parse(e.newValue); chat.st.open = o; chatPaint(); });
+  window.addEventListener('storage', function (e) { if (e.key !== 'cv_chat2' || !e.newValue || !chat.el) return; var o = chat.st.open; chat.st = JSON.parse(e.newValue); chat.st.open = o; chatPaint(); });
   function chatInit() {
-    var saved = store.get('cv_chat');
+    var saved = store.get('cv_chat2');
     chat.st = saved && saved.msgs ? saved : { msgs: [], step: 'chat', visitor: {}, open: false }; if (innerWidth < 700) chat.st.open = false; /* on a phone the chat fills the screen, so a new page starts with it closed */
     if (!chat.st.msgs.length) chat.st.msgs = chatStart();
     var w = document.createElement('div'); w.className = 'cv-chat';
     w.innerHTML = '<button type="button" class="cv-chat-launch" aria-label="Open chat" aria-expanded="false">' + ic('chat') + '<i class="cv-dot" aria-hidden="true"></i></button>' +
-      '<section class="cv-chat-panel" role="dialog" aria-label="CardVerse Assistant chat" tabindex="-1"><header><div><strong>CardVerse Assistant</strong><span class="cv-chat-st"></span></div><button type="button" data-cmin aria-label="Minimise chat">' + ic('min') + '</button><button type="button" data-cx aria-label="Close chat">' + ic('x') + '</button></header>' +
+      '<section class="cv-chat-panel" role="dialog" aria-label="Hobby Index Assistant chat" tabindex="-1"><header><div><strong>Hobby Index Assistant</strong><span class="cv-chat-st"></span></div><button type="button" data-cmin aria-label="Minimise chat">' + ic('min') + '</button><button type="button" data-cx aria-label="Close chat">' + ic('x') + '</button></header>' +
       '<div class="cv-msgs" aria-live="polite"></div><div class="cv-qchips"></div><form class="cv-comp"><label class="cv-sr-only" for="cvmsg">Message</label><textarea id="cvmsg" rows="1" placeholder="Type your message…"></textarea><button type="submit" aria-label="Send message">' + ic('send') + '</button></form><p class="cv-chat-note">Prototype chat. Messages are not sent.</p></section>';
     document.body.appendChild(w); chat.el = $('.cv-chat-panel', w);
     $('.cv-chat-launch', w).addEventListener('click', function () { chat.el.classList.contains('open') ? chatClose() : chatOpen(); });
@@ -460,7 +460,7 @@
   /* ---------- mobile sticky join bar (CRO) ---------- */
   function stickyInit() {
     if (document.querySelector('.cv-sticky')) return;
-    var b = document.createElement('div'); b.className = 'cv-sticky'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Join CardVerse');
+    var b = document.createElement('div'); b.className = 'cv-sticky'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Join Hobby Index');
     b.innerHTML = '<button type="button" class="cv-btn" data-open="signup">Join free</button><button type="button" class="cv-btn ghost" data-go="live-shows">Watch live</button>';
     document.body.appendChild(b);
     function chk() { var on = window.innerWidth <= 900 && window.scrollY > 700 && !document.body.classList.contains('cv-in') && !document.body.classList.contains('cv-ov') && !document.body.classList.contains('menu-open'); document.body.classList.toggle('cv-stick', on); }

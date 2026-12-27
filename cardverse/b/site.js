@@ -55,7 +55,7 @@ window.CV = window.CV || {};
   /* a graded slab, a raw card in a sleeve, or a sealed box */
   CV.slab = function (x, cls) {
     var t = x.title || '', pg = / \(((PSA|BGS|CGC) [\d.]+)\)/.exec(t), g = x.grade || (pg ? pg[1] : ''); if (pg) t = t.replace(pg[0], ''); var k = setOf(t);
-    if (isBox(t)) return '<span class="sbox ' + (cls || '') + '" style="' + vars(t) + '" aria-hidden="true"><span class="sb-f">' + CV.art(t) + '<b>' + esc(k || 'CardVerse') + '</b><i>' + (/Pack/.test(t) ? 'Packs' : /Tin/.test(t) ? 'Tin' : /Case/.test(t) ? 'Case' : 'Booster box') + '</i></span><span class="sb-s"></span></span>';
+    if (isBox(t)) return '<span class="sbox ' + (cls || '') + '" style="' + vars(t) + '" aria-hidden="true"><span class="sb-f">' + CV.art(t) + '<b>' + esc(k || 'Hobby Index') + '</b><i>' + (/Pack/.test(t) ? 'Packs' : /Tin/.test(t) ? 'Tin' : /Case/.test(t) ? 'Case' : 'Booster box') + '</i></span><span class="sb-s"></span></span>';
     var m = /(\d+(\.\d)?)/.exec(g), num = m ? m[1] : '', rest = k ? t.slice(k.length).trim() : t;
     return '<span class="slab ' + (num ? '' : 'raw ') + (cls || '') + '" style="' + vars(t) + '" aria-hidden="true">' + (num ? '<span class="sl-h"><span><b>' + esc(k || t) + '</b><i>' + esc(rest || 'Holo') + '</i></span><em>' + num + '<small>' + esc(g.replace(/[\d.\s]/g, '')) + '</small></em></span>' : '') +
       '<span class="sl-c"><span class="sl-n">' + esc(k || t) + '</span>' + CV.art(t) + '<span class="sl-b">' + esc(rest || 'Collectable') + '</span></span></span>';
@@ -63,9 +63,9 @@ window.CV = window.CV || {};
 
   /* ---------- finding items ---------- */
   var ADD = [
-    { id: 'X1', title: 'Screw-down case', price: 6, seller: 'CardVerse', icon: 'shield', add: 'Four corner screws, fits one card' },
-    { id: 'X2', title: 'Penny sleeves, 100', price: 3, seller: 'CardVerse', icon: 'layers', add: 'Soft sleeves for raw cards' },
-    { id: 'X3', title: 'Top loaders, 25', price: 5, seller: 'CardVerse', icon: 'box', add: 'Rigid holders for posting and storage' }
+    { id: 'X1', title: 'Screw-down case', price: 6, seller: 'Hobby Index', icon: 'shield', add: 'Four corner screws, fits one card' },
+    { id: 'X2', title: 'Penny sleeves, 100', price: 3, seller: 'Hobby Index', icon: 'layers', add: 'Soft sleeves for raw cards' },
+    { id: 'X3', title: 'Top loaders, 25', price: 5, seller: 'Hobby Index', icon: 'box', add: 'Rigid holders for posting and storage' }
   ];
   CV.find = function (id) {
     return [CV.listings, CV.auctions || [], CV.ripships, CV.breaks, CV.competitions, CV.comps, ADD].reduce(function (a, l) { return a || l.filter(function (x) { return x.id === id; })[0]; }, null);
@@ -160,7 +160,7 @@ window.CV = window.CV || {};
 
   /* ---------- links: every old pop-up preview now goes to its real page ---------- */
   var OPEN = { signup: 'signup/', login: 'login/', how: 'how-it-works/', raffle: 'create-raffle/', shared: 'shared-ownership/', 'super': 'super-offers/', contact: 'contact/', credits: 'photo-credits/' };
-  var LEGAL = { 'Fees': 'fees/', 'About CardVerse': 'about/', 'Accessibility': 'accessibility/', 'Terms of use': 'terms/', 'Privacy notice': 'privacy/', 'Cookie settings': 'cookies/' };
+  var LEGAL = { 'Fees': 'fees/', 'About Hobby Index': 'about/', 'Accessibility': 'accessibility/', 'Terms of use': 'terms/', 'Privacy notice': 'privacy/', 'Cookie settings': 'cookies/' };
   function dest(spec) {
     var i = spec.indexOf(':'), n = i < 0 ? spec : spec.slice(0, i), a = i < 0 ? '' : spec.slice(i + 1);
     if (OPEN[n]) return OPEN[n]; if (n === 'legal') return LEGAL[a]; if (n === 'watch') return 'show/?id=' + a;

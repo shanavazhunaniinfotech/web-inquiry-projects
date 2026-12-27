@@ -1,4 +1,4 @@
-/* CardVerse dashboards: the shared parts every page is built from.
+/* Hobby Index dashboards: the shared parts every page is built from.
    list() search, filters, sort, page numbers, export · pop() pop-outs with a way back · fld() forms · chart(), bars() · draw() */
 window.A = window.A || {};
 (function (A, CV) {
@@ -115,7 +115,7 @@ window.A = window.A || {};
     var c = o.xcols || o.cols; if (!rows.length) { A.toast('There is nothing to export.'); return; }
     A.save_as((o.file || o.k) + '.csv', '\ufeff' + [c.map(function (x) { return q(x[0]); }).join(',')].concat(rows.map(function (r) { return c.map(function (x) { return q((x[3] || x[1])(r)); }).join(','); })).join('\r\n'), 'text/csv'); A.toast(A.pl(rows.length, 'row') + ' exported.');
   };
-  A.save_as = function (name, text, type) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = 'cardverse-' + name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); };
+  A.save_as = function (name, text, type) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = 'hobby-index-' + name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); };
 
   /* ---------- charts: one series, one colour, words and a table beside them ---------- */
   A.chart = function (pts, o) {
@@ -143,7 +143,7 @@ window.A = window.A || {};
   A.draw = function () {
     var ae = document.activeElement, id = ae && ae.id, sel = null, keep = {}; try { if (ae && 'selectionStart' in ae) sel = [ae.selectionStart, ae.selectionEnd]; } catch (e) {}
     $$('[data-keep]').forEach(function (e) { keep[e.getAttribute('data-keep')] = e.scrollTop; });
-    var pg = A.pages[A.R.role][A.R.page]; cur = 'p'; clear('p'); scopes.p = PS; A.S = PS; PS.def = null; $('#shell-t').innerHTML = A.top_(); $('#side').innerHTML = A.side_(); $('#bar').innerHTML = A.bar_(); $('#main').innerHTML = pg.fn(PS); document.title = pg.t.replace(/&amp;/g, '&') + ' | CardVerse';
+    var pg = A.pages[A.R.role][A.R.page]; cur = 'p'; clear('p'); scopes.p = PS; A.S = PS; PS.def = null; $('#shell-t').innerHTML = A.top_(); $('#side').innerHTML = A.side_(); $('#bar').innerHTML = A.bar_(); $('#main').innerHTML = pg.fn(PS); document.title = pg.t.replace(/&amp;/g, '&') + ' | Hobby Index';
     var ls = layers(), host = $('#layer'), html = ''; Object.keys(H).forEach(function (k) { if (k.charAt(0) === 'm') delete H[k]; });
     ls.forEach(function (L, i) {
       cur = 'm' + i; scopes[cur] = L.S; A.S = L.S; var d = L.S.def = L.fn(L.S);
@@ -211,5 +211,5 @@ window.A = window.A || {};
     if (Object.keys(r.q).length) Object.keys(r.q).forEach(function (k) { var l = r.q.list || r.page; A.ui[l] = A.ui[l] && A.ui[l].hit === location.hash ? A.ui[l] : { q: '', f: {}, p: 1, s: 0, t: '', sel: [], hit: location.hash }; if (k === 'tab') A.ui[l].t = r.q[k]; else if (k === 'q') A.ui[l].q = r.q[k]; else if (k !== 'list') A.ui[l].f[k] = r.q[k]; });
     A.draw(); if (!same && !first) { scrollTo(0, 0); var h = $('#main h1'); if (h && !r.id) h.focus({ preventScroll: true }); }
   };
-  A.start = function () { A.load(); var me = A.u(A.ME); CV.chat.me = { name: me.n, email: me.email }; A.route(true); addEventListener('hashchange', function () { A.route(); }); addEventListener('storage', function (e) { if (e.key === A.KEY) { A.load(); A.draw(); } if (e.key === 'cv_chat' && A.R.role === 'admin') A.draw(); }); addEventListener('beforeunload', function (e) { if (dirty()) { e.preventDefault(); e.returnValue = ''; } }); };
+  A.start = function () { A.load(); var me = A.u(A.ME); CV.chat.me = { name: me.n, email: me.email }; A.route(true); addEventListener('hashchange', function () { A.route(); }); addEventListener('storage', function (e) { if (e.key === A.KEY) { A.load(); A.draw(); } if (e.key === 'cv_chat2' && A.R.role === 'admin') A.draw(); }); addEventListener('beforeunload', function (e) { if (dirty()) { e.preventDefault(); e.returnValue = ''; } }); };
 })(window.A, window.CV);
