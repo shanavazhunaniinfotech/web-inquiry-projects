@@ -26,6 +26,7 @@ A.work = () => { const d = D(), S = d.sessions, m = me(), O = is('organisation')
     if (ch) add('look', 'phone', `${A.pl(ch, 'live chat')} waiting`, 'A visitor asked to talk to the team', '', to('live-chats'), 'Open chats');
     if (un) add('look', 'chat', A.pl(un, 'unread message'), 'Waiting for the team', '', to('messages'), 'Read');
     if (low) add('look', 'coin', `${A.pl(low, 'organisation')} low on credits`, 'Fewer than 50 credits left', '', to('organisations'), 'View');
+    A.ocWork(add);
     return sort(out);
   }
   /* sessions coming up in the next two weeks */
@@ -49,6 +50,7 @@ A.work = () => { const d = D(), S = d.sessions, m = me(), O = is('organisation')
     if (so) add('do', 'chart', `${A.pl(so, 'training record')} due soon`, 'Book these before they expire', '', to('compliance'), 'View');
   }
   if (L) d.orgReq.forEach(r => add('look', 'link', `${A.nm(r.o)} wants to connect to your account`, `Asked on ${A.d(r.at)}`, '', to('my-organisations'), 'Reply'));
+  A.ocWork(add);
   /* the same for everyone */
   if (!O) d.certs.filter(c => c.p === m && c.ren && c.ren <= A.day(60) && !d.certs.some(y => y.p === m && y.iss > c.iss && A.S(y.s).sub === A.S(c.s).sub)).forEach(c => add('do', 'cert', `Renew ${A.S(c.s).sub}`, 'Book again before your certificate expires', c.ren, to('community'), 'Find training'));
   if (!L) { S.filter(s => s.st === 'Draft' && (O ? s.org === m : s.host === m)).forEach(s => add('do', 'edit', `Finish your draft: ${s.title}`, 'Not live yet, so nobody can book', '', to('create/draft/' + s.id), 'Continue'));

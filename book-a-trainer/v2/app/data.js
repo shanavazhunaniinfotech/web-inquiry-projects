@@ -1,7 +1,7 @@
 /* Example content only. Every person, organisation and figure here is made up for the prototype. Dates move with today's date. */
 (() => {
 'use strict';
-const D = A.day, KEY = A.KEY = 'bat_app_18';
+const D = A.day, KEY = A.KEY = 'bat_app_19';
 A.SECTORS = ['Care Providers', 'Education Providers', 'Local Authorities', 'Charities', 'Children’s Services & Fostering', 'Housing Associations', 'NHS & Healthcare', 'Hospices & Palliative Care', 'Mental Health Services', 'Learning Disability Services', 'Domiciliary Care', 'Supported Living', 'Early Years & Nurseries', 'Further & Higher Education', 'Youth Services', 'Faith & Community Groups', 'Emergency Services', 'Construction & Trades', 'Manufacturing & Warehousing', 'Hospitality & Catering', 'Retail', 'Transport & Logistics', 'Professional Services', 'Financial Services', 'Legal Services', 'Technology', 'Sports & Leisure', 'Agriculture & Environment', 'Security Services', 'Voluntary & Social Enterprise'];
 A.SUBJECTS = ['Safeguarding Adults', 'Safeguarding Children', 'First Aid at Work', 'Paediatric First Aid', 'Emergency First Aid at Work', 'Mental Health First Aid', 'Moving & Handling', 'Infection Prevention & Control', 'Medication Administration', 'Fire Safety', 'Dementia Awareness', 'End of Life Care', 'Mental Capacity Act', 'Food Hygiene', 'Autism Awareness', 'Positive Behaviour Support', 'Conflict Management', 'Equality & Diversity', 'Data Protection', 'Health & Safety', 'Lone Working', 'Leadership & Management', 'Care Planning', 'Epilepsy Awareness', 'Diabetes Awareness', 'Trauma Informed Practice'];
 A.LEVELS = [['Level 1', 'An introduction for people new to the subject.'], ['Level 2', 'Core knowledge and practical skills for frontline staff.'], ['Level 3', 'Applying the subject confidently in day-to-day practice.'], ['Level 4', 'Experienced practitioners, complex situations and supervising others.'], ['Level 5', 'Managers and leads who set standards for a service.'], ['Level 6', 'Specialist and advanced professional practice.']];
@@ -204,6 +204,7 @@ const seed = () => {
   db.addr = [{ t: 'Main training room', name: 'Example Training Centre', l1: '10 Example Street', l2: '', town: 'Leeds', pc: 'LS1 0AA', room: 'Training room 1' }, { t: 'North office', name: 'Example North Office', l1: '4 Example Lane', l2: '', town: 'York', pc: 'YO1 0AA', room: '' }];
   db.durs = []; db.levels = []; db.secX = []; db.subX = []; db.refs = [{ n: 'Example trainer 6', e: 'trainer6@example.org', st: 'Joined', d: D(-33) }, { n: 'Example trainer 13', e: 'trainer13@example.org', st: 'Invited', d: D(-6) }];
   db.prof = {}; db.seq = 500;
+  A.ocSeed(db);
   db.help = A.helpSeed(); db.chats = A.chatSeed(); db.prompts = A.promptSeed(); db.reads = { organisation: ['g0'], trainer: ['g0', 'g1'], learner: ['g0'], member: ['g0'] };
   return db;
 };
