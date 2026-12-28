@@ -229,7 +229,7 @@
       </div>
       <div class="bg-grid-2" style="margin-top:18px">
         <div class="bg-card"><h3>Corners &amp; shadows</h3><p>Cards and images use 20px rounded corners (12px for small items), buttons are fully rounded pills. Shadows are soft and low, never hard or dark.</p><div class="bg-radii"><span style="border-radius:12px">12</span><span style="border-radius:20px">20</span><span style="border-radius:999px">Pill</span></div></div>
-        <div class="bg-card"><h3>Spacing</h3><p>Every section has <b>75px</b> of space above and below. Content sits in a 1240px container with 24px side margins (16px on phones). Spacing steps: 4, 8, 12, 16, 24, 32, 48, 75.</p><div class="bg-space"><span style="height:4px"></span><span style="height:8px"></span><span style="height:12px"></span><span style="height:16px"></span><span style="height:24px"></span><span style="height:32px"></span><span style="height:48px"></span><span style="height:75px"></span></div></div>
+        <div class="bg-card"><h3>Spacing</h3><p>Every website section has <b>75px</b> of space above and below. Content sits in a 1400px container with 24px side margins (16px on phones). Spacing steps: 4, 8, 12, 16, 24, 32, 48, 75.</p><div class="bg-space"><span style="height:4px"></span><span style="height:8px"></span><span style="height:12px"></span><span style="height:16px"></span><span style="height:24px"></span><span style="height:32px"></span><span style="height:48px"></span><span style="height:75px"></span></div></div>
       </div>
     </section>
 
@@ -287,7 +287,11 @@
         </div>
         <div class="bg-card">
           <h4>Form field</h4>
-          <form class="search-bar" onsubmit="return false" style="box-shadow:0 0 0 1.5px #ECE7EC"><span class="search-ic"><i class="ph-bold ph-magnifying-glass"></i></span><div class="search-field"><span class="search-label">Describe your business</span><input placeholder="e.g. Café in Leeds" /></div></form>
+          <form class="bg-field" onsubmit="return false">
+            <label for="bg-demo">Describe your business</label>
+            <div class="bg-input"><i class="ph-duotone ph-storefront"></i><input id="bg-demo" type="text" placeholder="e.g. Café in Leeds" autocomplete="off" /></div>
+            <small>Label above, a short example inside. The outline turns Hot Pink when you type.</small>
+          </form>
         </div>
       </div>
       <div class="bg-grid-3" style="margin-top:18px">
@@ -344,10 +348,26 @@
 </div>
 
 <script>
-  // highlight current section in side nav
-  const links = [...document.querySelectorAll('.bg-nav a')];
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle('is-on', l.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
-  document.querySelectorAll('.bg-sec').forEach(s => io.observe(s));
+  // highlight the current section; on tablet and phone the active number slides to the centre of the bar
+  const nav = document.querySelector('.bg-nav'), links = [...nav.querySelectorAll('a')], secs = [...document.querySelectorAll('.bg-sec')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let now = -1, busy = false;
+  function centre(smooth) {
+    const a = links[now]; if (!a || nav.scrollWidth <= nav.clientWidth) return;
+    const n = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
+    nav.scrollTo({ left: nav.scrollLeft + r.left + r.width / 2 - n.left - n.width / 2, behavior: smooth && !still ? 'smooth' : 'auto' });
+  }
+  function mark() {
+    busy = false;
+    let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .4) k = i; });
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) k = secs.length - 1;
+    if (k === now) return;
+    now = k; links.forEach((l, i) => { l.classList.toggle('is-on', i === k); if (i === k) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
+    centre(true);
+  }
+  addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
+  addEventListener('resize', () => { mark(); centre(false); });
+  mark();
 </script>
 </body>
 </html>
