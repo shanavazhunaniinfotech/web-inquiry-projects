@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Pacific Rest: Campervan Hire on the Queensland Coast</title>
+<meta name="description" content="Hire a campervan or motorhome in Bundaberg, Brisbane, Cairns, Airlie Beach or Sydney. See the full trip price before you book.">
+<meta name="theme-color" content="#9fc6ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath d='M4 3h32v22c0 9-8 14-16 17C12 39 4 34 4 25z' fill='%2300573f'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%23ffc629'/%3E%3Cpath d='M4 23h32v3c0 8-8 13-16 16C12 39 4 34 4 26z' fill='%2300573f'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#vans">Skip to vans</a>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#top" aria-label="Pacific Rest, back to top">
+      <svg viewBox="0 0 40 44" aria-hidden="true"><path d="M4 3h32v22c0 9-8 14-16 17C12 39 4 34 4 25z" fill="#00573f"/><circle cx="20" cy="20" r="8" fill="#ffc629"/><path d="M4 23h32v3c0 8-8 13-16 16C12 39 4 34 4 26z" fill="#00573f"/><path d="M11 28q4.500-3 9 0t9 0M14 33q3-2 6 0t6 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Pacific Rest</span>
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="#vans">Vans</a><a href="#route">Plan a route</a><a href="#deals">Deals</a><a href="#depots">Depots</a><a href="#faq">Questions</a>
+    </nav>
+    <a class="ask" href="#quote">Ask for a quote</a>
+    <button class="trip-btn" type="button" data-open-trip>Your trip <b id="trip-count">0</b></button>
+  </div>
+</header>
+
+<main>
+<section class="hero" data-note="hero">
+  <picture class="hero-pic">
+    <source media="(max-width:760px)" srcset="img/hero-m.webp">
+    <img src="img/hero.webp" width="2400" height="1395" fetchpriority="high" alt="A green and white campervan parked beside a turquoise beach">
+  </picture>
+  <div class="wrap hero-in">
+    <h1>Hire a camper.<br>Take the coast road.</h1>
+    <p class="hero-sub">Campervans and motorhomes from Bundaberg, up and down the Queensland coast.</p>
+  </div>
+  <div class="wrap hero-form">
+    <form class="sign search" id="search" novalidate>
+      <label><span>Pick up</span><select id="f-from"></select></label>
+      <label><span>Drop off</span><select id="f-to"></select></label>
+      <label><span>From</span><input type="date" id="f-start" required></label>
+      <label><span>Until</span><input type="date" id="f-end" required></label>
+      <label class="s-people"><span>Travellers</span><select id="f-people"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+      <button class="btn gold" type="submit">See vans and prices</button>
+      <p class="err" id="f-err" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<section class="facts" aria-label="What every hire includes" data-note="facts">
+  <ul class="wrap">
+    <li><b>Full price up front</b><span>No fees added at the counter</span></li>
+    <li><b>Unlimited kilometres</b><span>Drive as far as you like</span></li>
+    <li><b>Free changes</b><span>Up to 14 days before pick-up</span></li>
+    <li><b>Roadside help 24/7</b><span>Anywhere on the route</span></li>
+  </ul>
+</section>
+
+<section class="sec vans" id="vans" data-note="vans">
+  <div class="wrap">
+    <div class="head">
+      <h2>Pick your van</h2>
+      <p class="trip-line" id="trip-line" aria-live="polite"></p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter vans">
+      <button type="button" data-f="all" aria-pressed="true">All vans</button>
+      <button type="button" data-f="shower" aria-pressed="false">Shower and toilet</button>
+      <button type="button" data-f="auto" aria-pressed="false">Automatic</button>
+      <button type="button" data-f="4wd" aria-pressed="false">Goes off road</button>
+      <button type="button" data-f="cheap" aria-pressed="false">Under $100 a night</button>
+      <button type="button" class="inside" id="inside" aria-pressed="false">Look inside</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="sec price" id="price" data-note="price">
+  <div class="wrap price-in">
+    <div>
+      <h2>The price you see is the price you pay</h2>
+      <p class="lead">Every dollar is here before you book, including the bond. Change the cover and watch the total move.</p>
+      <fieldset class="cover" id="cover">
+        <legend>Choose your cover</legend>
+        <label><input type="radio" name="cover" value="std" checked><span><b>Standard cover</b>Included. $3,000 bond held on your card, then released.</span></label>
+        <label><input type="radio" name="cover" value="zero"><span><b>Relaxed cover, $29 a night</b>Bond drops to $250. Windscreen and tyres included.</span></label>
+      </fieldset>
+    </div>
+    <div class="receipt" id="receipt" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="route" id="route" data-note="route">
+  <div class="route-bg" id="route-bg" aria-hidden="true"></div>
+  <div class="wrap route-in">
+    <div class="route-head">
+      <h2>How far will you go?</h2>
+      <div class="starts" role="group" aria-label="Start your trip in">
+        <span>Start in</span>
+        <button type="button" data-start="0">Sydney</button><button type="button" data-start="2">Brisbane</button><button type="button" data-start="4" aria-pressed="true">Bundaberg</button>
+      </div>
+    </div>
+    <div class="brown" id="stop" aria-live="polite"></div>
+    <div class="road" id="road">
+      <svg viewBox="0 0 1200 170" aria-hidden="true">
+        <path d="M20 120C110 40 180 40 260 90S420 160 520 105 690 30 790 72 960 150 1040 96 1130 40 1180 46" fill="none" stroke="#fff" stroke-width="37" stroke-linecap="round"/>
+        <path id="rd" d="M20 120C110 40 180 40 260 90S420 160 520 105 690 30 790 72 960 150 1040 96 1130 40 1180 46" fill="none" stroke="#2b3532" stroke-width="31" stroke-linecap="round"/>
+        <path d="M20 120C110 40 180 40 260 90S420 160 520 105 690 30 790 72 960 150 1040 96 1130 40 1180 46" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="14 14"/>
+        <path id="done" d="" fill="none" stroke="#ffc629" stroke-width="5" stroke-linecap="round"/>
+        <g id="dots"></g>
+        <g id="rvan"></g>
+      </svg>
+      <div class="road-names" id="road-names" aria-hidden="true"></div>
+      <input type="range" id="drive" min="0" max="7" step="1" value="4" aria-label="Drag the van to choose your furthest stop">
+    </div>
+    <p class="drag-tip">Drag the van along the road</p>
+  </div>
+</section>
+
+<section class="sec deals" id="deals" data-note="deals">
+  <div class="wrap">
+    <div class="head"><h2>Three deals, taken off for you</h2><p>No codes. We apply the best one that fits your dates.</p></div>
+    <div class="deal-row" id="deal-row"></div>
+  </div>
+</section>
+
+<section class="sec steps" data-note="steps">
+  <div class="wrap steps-in">
+    <h2>From here to the first beach</h2>
+    <ol>
+      <li><b>Hold your van</b><p>Pick your dates and pay 20% today. The rest is due 30 days before you leave.</p></li>
+      <li><b>Get your road plan</b><p>We send campsites, fuel stops and drive times that match your dates.</p></li>
+      <li><b>Collect the keys</b><p>We walk you through the van, from the gas stove to the grey water. Then you drive.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec reviews" data-note="reviews">
+  <div class="wrap">
+    <h2>Back from the road</h2>
+    <div class="rev">
+      <figure class="big"><blockquote>“We had never driven anything bigger than a hatchback. Twenty minutes in the yard with the team and we were fine all the way to Cairns.”</blockquote><figcaption><b>Couple, first campervan trip</b>Pelican, 12 nights, Bundaberg to Cairns<i>Sample review</i></figcaption></figure>
+      <figure><blockquote>“The total online was the total we paid. The bond came back the same week.”</blockquote><figcaption><b>Two friends on a gap year</b>Turtle, 21 nights, Sydney to Cairns<i>Sample review</i></figcaption></figure>
+      <figure><blockquote>“Shower on board and three kids still in good moods. I would do it again tomorrow.”</blockquote><figcaption><b>Family of five</b>Humpback, 8 nights, Brisbane loop<i>Sample review</i></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec depots" id="depots" data-note="depots">
+  <div class="wrap depots-in">
+    <div>
+      <h2>Pick up in one town, drop off in another</h2>
+      <p class="lead">Five depots on one highway. Choose where you want to start.</p>
+    </div>
+    <div class="sign dist" id="dist"></div>
+  </div>
+</section>
+
+<section class="sec faq" id="faq" data-note="faq">
+  <div class="wrap faq-in">
+    <div>
+      <h2>Before you book</h2>
+      <div class="qs">
+        <details open><summary>How old do I need to be?</summary><p>21 for every van, or 18 for the Turtle. There is no extra fee for young drivers.</p></details>
+        <details><summary>Can I drive on my overseas licence?</summary><p>Yes, if it is a full car licence in English. If it is in another language, bring an international permit or an official translation.</p></details>
+        <details><summary>When do I get my bond back?</summary><p>We release it when the van comes back clean and undamaged. Banks usually take 3 to 7 working days to show it.</p></details>
+        <details><summary>What if my plans change?</summary><p>Change your dates free up to 14 days before pick-up. Cancel more than 30 days out and you only lose the 20% deposit.</p></details>
+        <details><summary>Where can I sleep?</summary><p>Holiday parks, national park campgrounds and signed rest areas. Your road plan lists the ones on your route.</p></details>
+        <details><summary>Are the big ones hard to drive?</summary><p>No special licence is needed. They are automatic, have a reversing camera, and we do a practice lap with you first.</p></details>
+      </div>
+    </div>
+    <form class="quote" id="quote" novalidate data-note="quote">
+      <h3>Not ready to book? Get a quote</h3>
+      <p>Tell us roughly what you have in mind. A person replies with a price and a route.</p>
+      <label>Your name<input name="name" autocomplete="name" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Your trip<textarea name="trip" rows="3" placeholder="Two adults, ten days in June, want to see the reef"></textarea></label>
+      <button class="btn green" type="submit">Send my quote request</button>
+      <p class="form-msg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section class="end" data-note="end">
+  <img src="img/dusk.webp" alt="A campervan by a lake at sunset with its side door open" loading="lazy" width="1800" height="1200">
+  <div class="wrap end-in"><h2>Tonight could look like this.</h2><a class="btn gold" href="#search" data-to-search>Check dates and prices</a></div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div><b class="foot-name">Pacific Rest</b><p>Campervan and motorhome hire<br>Bundaberg, Queensland</p></div>
+    <nav aria-label="Vans"><b>Vans</b><span id="foot-vans"></span></nav>
+    <nav aria-label="Depots"><b>Depots</b><span id="foot-depots"></span></nav>
+    <nav aria-label="Help"><b>Help</b><a href="#faq">Questions</a><a href="#price">What it costs</a><a href="#quote">Ask for a quote</a></nav>
+  </div>
+  <p class="wrap fine">Design preview. Business details, vans, prices, policies, distances and reviews are samples until confirmed.</p>
+</footer>
+
+<div class="bar" id="bar"><div><b id="bar-t"></b><span id="bar-s"></span></div><button class="btn gold" type="button" id="bar-b"></button></div>
+
+<div class="shade" id="shade" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-h" inert>
+  <div class="dr-top"><h2 id="dr-h">Your trip</h2><button type="button" class="x" data-close-trip aria-label="Close your trip">&times;</button></div>
+  <div class="dr-body" id="dr-body"></div>
+  <div class="dr-foot" id="dr-foot"></div>
+</aside>
+
+<script src="lib/gsap.min.js"></script>
+<script src="lib/ScrollTrigger.min.js"></script>
+<script src="vans.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
