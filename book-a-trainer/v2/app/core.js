@@ -163,7 +163,9 @@ A.copy = (t, msg) => { try { navigator.clipboard.writeText(t).catch(() => { }); 
 A.page = (roles, slug, title, f, o = {}) => [].concat(roles).forEach(r => { A.pages[r + '/' + slug] = { title, f, ...o }; });
 A.to = (slug = 'dashboard', role) => `#/${role || A.rk()}/${slug}`;
 /* A trainer's team member runs the trainer pages themselves (A.role is 'trainer' and A.mem is true), so the two accounts always match. A.rk() is the account whose own data is used. */
-A.mem = false; A.rk = () => A.mem ? 'member' : A.role;
+A.mem = false; /* a real, working link to a page of this app */
+A.url = p => location.href.split(/[?#]/)[0] + '#/' + p;
+A.rk = () => A.mem ? 'member' : A.role;
 A.go = h => { A.closeAll(); if (location.hash === h) A.draw(); else location.hash = h; };
 /* Example data lives in this browser. Tabs share it, so a message sent as one role in one tab shows in the tab open as another. */
 const line = window.BroadcastChannel ? new BroadcastChannel('bat_app') : null, tabId = Math.random().toString(36).slice(2); let last = null, held = null, ask = false, quiet = false;
