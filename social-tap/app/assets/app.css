@@ -933,3 +933,15 @@ button:disabled { cursor: not-allowed; }                                        
   .ach { position: relative; padding: 14px 14px 14px 78px; min-height: 86px; } .ach-shield { position: absolute; left: 14px; top: 14px; margin: 0; }
 }
 .side-promo + .side-out { margin: 0; }                                                 /* Log out under the box in the brand and creator menus */
+/* ---------- QA round 14: tabs stay on one line and slide, with one bar below (B-032, C-007) ---------- */
+@media (max-width: 1100px) {
+  .tabs, .pills, .content .sx-subnav { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none !important; padding: 3px 0; border-bottom: 0; }
+  :is(.tabs, .pills, .sx-subnav)::-webkit-scrollbar { display: none !important; }
+  :is(.tabs, .pills, .sx-subnav) > * { flex: none; }
+  .chat-list .pills.pills { flex-wrap: nowrap; overflow-x: auto; padding: 3px 0; margin: 0 16px 12px; border-bottom: 0; }
+  .chat-list .pills.pills.is-slide { padding-bottom: 14px; }
+  :is(.tabs, .pills, .content .sx-subnav).is-slide {
+    padding-bottom: 16px; background-repeat: no-repeat; background-size: var(--sw, 50%) 4px, 100% 4px; background-position: var(--sx, 0%) 100%, 0 100%;
+    background-image: linear-gradient(var(--pink), var(--pink)), linear-gradient(#EFE8ED, #EFE8ED);
+  }
+}

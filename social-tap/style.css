@@ -37,7 +37,7 @@
   --f-label: "Bebas Neue", "Arial Narrow", sans-serif;  /* echoes the logo lettering */
 
   --section-pad: 75px;   /* client preference: 75px top & bottom on every section */
-  --container: 1240px;
+  --container: 1400px; /* W-004 */
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -1859,3 +1859,44 @@ main > .section > .container { position: relative; z-index: 1; }
   .cta-row > .footer-cta:not(.footer-cta--people) .footer-cta-btns { flex-direction: row; flex-wrap: wrap; align-items: center; }
 }
 @media (min-width: 681px) and (max-width: 780px) { .cta-row > .footer-cta:not(.footer-cta--people) .footer-cta-btns .btn { padding-inline: 18px; font-size: .95rem; } }
+/* ---------- QA round 14: rows of cards slide on tablet and phone (W-008, W-011, W-014, W-016, W-024, W-029, W-031, W-034, W-036, W-038) ---------- */
+@media (max-width: 1024px) {
+  .st-track.st-track:not(.st-track--late) { --g: 24px; display: flex; grid-template-columns: none; gap: 16px; max-width: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-left: var(--g); scrollbar-width: none; margin: -8px calc(-1 * var(--g)) -22px; padding: 12px var(--g) 38px; }
+  .st-track.st-track:not(.st-track--late)::-webkit-scrollbar { display: none; }
+  .st-track.st-track:not(.st-track--late) > * { flex: 0 0 44%; min-width: 0; scroll-snap-align: start; }
+  .st-track.st-track > .p-step::after, .st-track.st-track > .step::after { display: none; }
+  .why-grid.st-track.st-track.st-track { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: 44%; }   /* small cards: two rows */
+  .ctx-tabs.st-track.st-track.st-track { gap: 10px; }
+  .ctx-tabs.st-track.st-track.st-track > * { flex-basis: 132px; }
+  .ctx-tabs + .sl-nav { margin-bottom: 24px; }
+  .how-p > .sl-nav { margin-top: -16px; }
+  .stories.st-track > .story { display: flex; flex-direction: column; }
+  .stories.st-track > .story > :last-child { margin-top: auto; }
+  .sh-grid3.st-track.st-track.st-track { --g: 20px; }
+}
+@media (max-width: 860px) {
+  .st-track--late.st-track.st-track { --g: 24px; display: flex; grid-template-columns: none; gap: 16px; max-width: none; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-left: var(--g); scrollbar-width: none; margin: -8px calc(-1 * var(--g)) -22px; padding: 12px var(--g) 38px; }
+  .st-track--late.st-track.st-track::-webkit-scrollbar { display: none; }
+  .st-track--late.st-track.st-track > * { flex: 0 0 44%; min-width: 0; scroll-snap-align: start; }
+}
+@media (max-width: 680px) {
+  .st-track.st-track.st-track.st-track { --g: 16px; gap: 14px; }
+  .st-track.st-track.st-track.st-track > * { flex-basis: 84%; }
+  .why-grid.st-track.st-track.st-track.st-track { grid-auto-columns: 84%; }
+  .ctx-tabs.st-track.st-track.st-track.st-track { gap: 10px; }
+  .sh-grid3.st-track.st-track.st-track.st-track.st-track { --g: 14px; }
+  .ctx-tabs.st-track.st-track.st-track.st-track > * { flex-basis: 116px; }
+}
+@media (max-width: 680px) {
+  .brief-card .brief-chips > * { flex: none; }
+  .brief-card .brief-chips.is-slide {                                                  /* W-056: a thin bar shows there is more */
+    padding-bottom: 14px; background-repeat: no-repeat; background-size: var(--sw, 50%) 3px, 100% 3px; background-position: var(--sx, 0%) 100%, 0 100%;
+    background-image: linear-gradient(var(--pink), var(--pink)), linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18));
+  }
+  .ms-steps.ms-steps { grid-template-columns: 1fr; gap: 0; }                           /* W-055: the four steps read from top to bottom */
+  .ms-steps li { display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 14px; align-content: center; align-items: center; text-align: left; padding: 7px 0; }
+  .ms-steps .ms-step-ic { grid-row: 1 / 3; position: relative; z-index: 1; width: 42px; height: 42px; border-radius: 13px; font-size: 1.35rem; margin: 0; }
+  .ms-steps strong { align-self: end; font-size: .95rem; }
+  .ms-steps small { align-self: start; font-size: .84rem; margin-top: 2px; }
+  .ms-steps.ms-steps li:not(:last-child)::after { content: ""; position: absolute; left: 20px; top: 50%; bottom: -50%; width: 2px; background: var(--pink-100); }
+}

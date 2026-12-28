@@ -130,23 +130,29 @@
     const dotsEl = $('.sl-dots', nav), prev = $('.sl-prev', nav), next = $('.sl-next', nav);
     const items = () => [...track.children].filter(c => c.offsetParent !== null);
     const active = () => track.scrollWidth - track.clientWidth > 4;
+    // the places the row can stop at: one per card, less when several cards show at once
+    const stops = () => {
+      const its = items(), max = track.scrollWidth - track.clientWidth, out = [];
+      its.forEach(it => { const x = Math.min(it.offsetLeft - its[0].offsetLeft, max); if (!out.length || x - out[out.length - 1] > 12) out.push(x); });
+      if (out.length > 1 && max - out[out.length - 1] < 13) out[out.length - 1] = max;   // the last stop is the very end
+      return out;
+    };
     const index = () => {
-      const its = items(), x = track.scrollLeft;
+      const x = track.scrollLeft;
       let best = 0, d = Infinity;
-      its.forEach((it, i) => { const dd = Math.abs(it.offsetLeft - its[0].offsetLeft - x); if (dd < d) { d = dd; best = i; } });
-      if (x + track.clientWidth >= track.scrollWidth - 4) best = its.length - 1;
+      stops().forEach((s, i) => { const dd = Math.abs(s - x); if (dd < d) { d = dd; best = i; } });
       return best;
     };
     const go = i => {
-      const its = items(); if (!its.length) return;
-      i = (i + its.length) % its.length;
-      track.scrollTo({ left: its[i].offsetLeft - its[0].offsetLeft, behavior: reduced ? 'auto' : 'smooth' });
+      const st = stops(); if (!st.length) return;
+      i = (i + st.length) % st.length;
+      track.scrollTo({ left: st[i], behavior: reduced ? 'auto' : 'smooth' });
     };
     const update = () => {
       const on = active();
       nav.hidden = !on;
       if (!on) return;
-      const i = index(), its = items();
+      const i = index(), its = stops();
       if (dotsEl.children.length !== its.length) {
         dotsEl.innerHTML = its.map((_, k) => `<button class="sl-dot" role="tab" aria-label="Slide ${k + 1}"></button>`).join('');
         [...dotsEl.children].forEach((d, k) => d.addEventListener('click', () => { go(k); pause(); }));
@@ -162,6 +168,7 @@
     ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(ev => track.addEventListener(ev, pause, { passive: true }));
     let raf; track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
     addEventListener('resize', update);
+    if (window.ResizeObserver) new ResizeObserver(update).observe(track);   // also when its tab opens
     if (opts.autoplay && !reduced) {
       let visible = false;
       new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: .4 }).observe(track);
@@ -210,4 +217,32 @@
   })();
 
   $$('.steps').forEach(s => STSlider(s, { autoplay: 3500, loop: true }));
+
+  /* ---------- Rows of cards become sliders on tablet and phone (QA W-008 and the same requests) ---------- */
+  const cardRows = () => {
+    $$('.steps, .courses:not(.courses--lib)').forEach(t => t.classList.add('st-track'));
+    $$('.p-steps, .results, .stories, .tracks, .ctx-tabs, .why-grid, .sb-grid:not(.sb-grid--2), .sh-grid3--slide').forEach(t => {
+      if (t.dataset.track || t.children.length < 3 || (t.matches('.why-grid') && t.children.length < 5)) return;
+      t.dataset.track = '1';
+      t.classList.add('st-track');
+      if (t.matches('.sh-grid3, .sb-grid:not(.sb-grid--4):not(.sb-grid--5)')) t.classList.add('st-track--late');   // three fit side by side on large tablets
+      STSlider(t);
+    });
+  };
+  cardRows();
+  addEventListener('DOMContentLoaded', cardRows);
+  addEventListener('load', cardRows);
+
+  /* ---------- Example buttons that slide: a thin bar shows there is more (QA W-056) ---------- */
+  $$('.brief-chips').forEach(r => {
+    const bar = () => {
+      const max = r.scrollWidth - r.clientWidth, on = max > 3;
+      r.classList.toggle('is-slide', on); if (!on) return;
+      r.style.setProperty('--sw', (r.clientWidth / r.scrollWidth * 100).toFixed(1) + '%');
+      r.style.setProperty('--sx', (r.scrollLeft / max * 100).toFixed(1) + '%');
+    };
+    r.addEventListener('scroll', bar, { passive: true }); addEventListener('resize', bar); addEventListener('load', bar);
+    if (window.ResizeObserver) new ResizeObserver(bar).observe(r);
+    bar();
+  });
 })();

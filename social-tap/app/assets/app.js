@@ -606,7 +606,32 @@
   sync();
 })();
 /* rows of tabs that slide: start with the open tab in view (QA B-032) */
-window.addEventListener('load', () => setTimeout(() => document.querySelectorAll('.sx-subnav, .tabs, .pills').forEach(r => {
-  const on = r.querySelector('.is-on, [aria-selected="true"]'); if (!on || r.scrollWidth <= r.clientWidth) return;
-  const a = on.getBoundingClientRect(), b = r.getBoundingClientRect(); r.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
-}), 300));
+(() => {
+  const SEL = '.sx-subnav, .tabs, .pills', seen = new WeakSet();
+  const centre = (r, el, smooth) => {
+    if (!el || r.scrollWidth <= r.clientWidth) return;
+    const a = el.getBoundingClientRect(), b = r.getBoundingClientRect();
+    r.scrollTo({ left: r.scrollLeft + a.left - b.left - (b.width - a.width) / 2, behavior: smooth ? 'smooth' : 'auto' });
+  };
+  const start = r => { if (!r.dataset.moved) centre(r, r.querySelector('.is-on, .is-active, [aria-selected="true"]')); };   // until the person moves the row
+  // the bar under the row: how much is in view, and where you are
+  const bar = r => {
+    const max = r.scrollWidth - r.clientWidth, on = max > 3 && getComputedStyle(r).overflowX === 'auto';
+    const was = r.classList.contains('is-slide');
+    r.classList.toggle('is-slide', on); if (!on) return;
+    r.style.setProperty('--sw', (r.clientWidth / r.scrollWidth * 100).toFixed(1) + '%');
+    r.style.setProperty('--sx', (r.scrollLeft / max * 100).toFixed(1) + '%');
+    if (!was) start(r);
+  };
+  const ro = new ResizeObserver(es => es.forEach(e => bar(e.target)));
+  const scan = () => document.querySelectorAll(SEL).forEach(r => {
+    if (seen.has(r)) { bar(r); return; }
+    seen.add(r); ro.observe(r);
+    r.addEventListener('scroll', () => bar(r), { passive: true });
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(ev => r.addEventListener(ev, () => { r.dataset.moved = '1'; }, { passive: true }));
+    r.addEventListener('click', e => { const t = e.target.closest('.tab, a, button'); if (t && r.contains(t)) centre(r, t, true); });
+  });
+  let t = 0; new MutationObserver(() => { if (!t) t = requestAnimationFrame(() => { t = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
+  const settle = () => { scan(); document.querySelectorAll(SEL).forEach(start); };
+  scan(); window.addEventListener('load', () => { settle(); if (document.fonts) document.fonts.ready.then(settle); });
+})();

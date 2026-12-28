@@ -64,7 +64,7 @@
         </div>
       </section>
       <section id="picks" class="sh-section"><div class="sh-section-head"><h2 class="sh-h2">Shop Maya's picks</h2><span class="sh-muted sh-small">Prices include ${PCT}% off with ${CODE}</span></div>
-        <div class="sh-grid3">${prods.map(p => {
+        <div class="sh-grid3 sh-grid3--slide">${prods.map(p => {
           const low = p.opt.list.filter(o => o[1] > 0 && o[1] <= 3).length;
           return `<a class="sh-prod" href="../product/index.html?p=${p.id}&via=maya"><div class="sh-prod-img"><img src="${img(p)}" alt="${esc(p.name)}" style="object-position:${p.pos}">${p.pre ? '<span class="sh-chip sh-chip--amber">Camel: pre-order</span>' : low ? '<span class="sh-chip sh-chip--amber">Low stock</span>' : ''}</div>
             <div class="sh-prod-body"><h3 class="sh-h3">${esc(p.name)}</h3><div class="sh-price"><b>${money(p.price * (1 - PCT / 100), true)}</b><s>${money(p.price, true)}</s><span>with ${CODE}</span></div><span class="sh-small sh-muted">Sold by ${sel.name} · free UK delivery</span>

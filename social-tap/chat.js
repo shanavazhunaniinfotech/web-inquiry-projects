@@ -308,12 +308,14 @@
   // ---------- lift the launcher above a toast or a fixed bottom bar ----------
   function lift() {
     var h = 0;
-    [].forEach.call(document.querySelectorAll('.toast.is-on, .toast.show, .cookie, .cookie-bar, [data-bottom-bar]'), function (el) {
+    [].forEach.call(document.querySelectorAll('.toast.is-on, .toast.show, .cookie, .cookie-bar, .panel.is-on .panel-foot, [data-bottom-bar]'), function (el) {
       var r = el.getBoundingClientRect(); if (r.height && r.bottom > innerHeight - 90 && r.right > innerWidth - 90) h = Math.max(h, innerHeight - r.top + 8);
     });
     root.style.setProperty('--stc-lift', h + 'px');
   }
   new MutationObserver(lift).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('transitionend', function (e) { if (e.target.classList && e.target.classList.contains('panel')) lift(); });   // once the campaign popup has slid in (QA W-054)
+  addEventListener('resize', lift);
 
   window.STLiveChat = window.STChat = { open: openChat, close: function () { setOpen(false); } };
   pullTeam(); render();
