@@ -4,7 +4,9 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));let q=0,near=0;
 const show=i=>{rows.forEach((x,k)=>x.classList.toggle('on',k===i));views.forEach((x,k)=>x.classList.toggle('on',k===i))};
 rows.forEach((x,i)=>x.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&show(i)));
 function frame(){q=0;const h=innerHeight;
-  if(calm)grow.style.setProperty('--g',1);
+  if(!grow);
+  else if(!grow);
+  else if(calm)grow.style.setProperty('--g',1);
   else{
     grow.style.setProperty('--g',clamp(1-(grow.getBoundingClientRect().top-h*.25)/(h*.6)).toFixed(3));
   }
