@@ -12,7 +12,7 @@
   document.addEventListener('click', e => { const f = e.target.closest('[data-fill]'); if (!f) return; const [id, n, em] = f.dataset.fill.split('|'); const a = $('#' + id + '-name'), b = $('#' + id + '-email'), c = $('#' + id + '-from'); if (a) a.value = n; if (b) b.value = em; if (c) c.value = 'Sarah Jones'; [a, b, c].forEach(x => { if (!x) return; x.classList.remove('is-bad'); const er = x.closest('.sh-field') && x.closest('.sh-field').querySelector('.sh-err'); if (er) er.classList.remove('is-on'); }); });
   const tabs = (list, on) => `<div class="sh-tabs" role="tablist">${list.map(t => `<button class="sh-tab${t[0] === on ? ' is-on' : ''}" role="tab" aria-selected="${t[0] === on}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>`;
   function bindTabs(onSwitch) {
-    main().addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (!t) return; $$('[data-tab]').forEach(b => { b.classList.toggle('is-on', b === t); b.setAttribute('aria-selected', b === t); }); $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== t.dataset.tab); if (onSwitch) onSwitch(t.dataset.tab); });
+    main().addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (!t) return; S.switchTab(t, t.dataset.tab); if (onSwitch) onSwitch(t.dataset.tab); });
   }
   const done = (ic, title, body, extra = '') => `<div class="sh-card sh-center"><div class="sh-big-ic sh-big-ic--green"><i class="ph-duotone ph-${ic}"></i></div><h2 class="sh-h2">${title}</h2><p class="sh-p">${body}</p>${extra}</div>`;
 

@@ -506,3 +506,13 @@ button.sh-link { padding: 0; }                                                  
   #staff > .sh-opt:nth-child(3):last-child { grid-column: 1 / -1; }
 }
 @media (min-width: 621px) { #staff:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* S-025: smooth tabs */
+html:has(> body.shop) { scrollbar-gutter: stable; }   /* the page no longer moves sideways when the scrollbar comes and goes */
+.sh-tabs { position: relative; }
+.sh-tab { transition: color .25s, background-color .25s, border-color .25s; }
+@media (min-width: 681px) {
+  .sh-tabs.has-line .sh-tab.is-on { border-color: transparent; }
+  .sh-tabs.has-line::after { content: ""; position: absolute; left: 0; top: 0; width: var(--tw); height: 3px; background: var(--pink); transform: translate(var(--tx), var(--ty)); transition: transform .32s cubic-bezier(.3,.7,.3,1), width .32s cubic-bezier(.3,.7,.3,1); }
+}
+[data-pane].is-moving { overflow: clip; overflow-clip-margin: 40px; align-content: start; }
+@media (prefers-reduced-motion: reduce) { .sh-tab, .sh-tabs.has-line::after { transition: none; } }

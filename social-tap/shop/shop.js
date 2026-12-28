@@ -291,14 +291,38 @@
   document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('is-bad')) { e.target.classList.remove('is-bad'); const er = e.target.closest('.sh-field') && e.target.closest('.sh-field').querySelector('.sh-err'); if (er) er.classList.remove('is-on'); } });
   const field = (label, inner, err, sub) => `<label class="sh-field"><span>${label}${sub ? ' <small>' + sub + '</small>' : ''}</span>${inner}${err ? `<span class="sh-err">${err}</span>` : ''}</label>`;
 
+  // tabs: the pink line slides, the new content fades in and the page changes height smoothly (QA S-025)
+  function tabLine() {
+    document.querySelectorAll('.sh-tabs').forEach(r => {
+      const t = r.querySelector('.sh-tab.is-on'); if (!t) return;
+      r.style.setProperty('--tx', t.offsetLeft + 'px'); r.style.setProperty('--ty', (t.offsetTop + t.offsetHeight - 3) + 'px'); r.style.setProperty('--tw', t.offsetWidth + 'px');
+      if (!r.classList.contains('has-line')) { r.offsetWidth; r.classList.add('has-line'); }
+    });
+  }
+  function switchTab(btn, key) {
+    btn.parentNode.querySelectorAll('.sh-tab').forEach(b => { b.classList.toggle('is-on', b === btn); b.setAttribute('aria-selected', b === btn); });
+    tabLine();
+    const panes = [...document.querySelectorAll('[data-pane]')], was = panes.find(p => !p.hidden), now = panes.find(p => p.dataset.pane === key);
+    if (!now || was === now) return;
+    const from = was ? was.offsetHeight : 0;
+    panes.forEach(p => { if (p._anim) p._anim.cancel(); p.hidden = p !== now; });
+    if (!now.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = now.offsetHeight, o = { duration: 320, easing: 'cubic-bezier(.3,.7,.3,1)' };
+    now.classList.add('is-moving');
+    const a = now._anim = now.animate([{ height: from + 'px' }, { height: to + 'px' }], o);
+    [...now.children].forEach(c => c.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], o));
+    a.onfinish = a.oncancel = () => { if (now._anim === a) { now._anim = null; now.classList.remove('is-moving'); } };
+  }
+
   const SHOP = window.SHOP = {
     $, $$, R, IMG, esc, money, gbp, NOW, DAYS, DAYS_L, MON, t12, dLong, dFull, dt, addH, ymd, fromYmd, ukZone, nyTime,
     SELLERS, CREATORS, PRODUCTS, CODES, linkCode, SRC, store, nextId, qs, toast, modal, closeModal, qr, EMAILS, emailHTML, showEmail, emailLink,
-    shell, check, field, sumRows, cameFrom, sale, saleWhen, saleTs, pages: {}, emailData: null
+    shell, check, field, sumRows, cameFrom, sale, saleWhen, saleTs, switchTab, pages: {}, emailData: null
   };
 
   document.addEventListener('DOMContentLoaded', () => {
     const p = document.body.dataset.shop;
     if (SHOP.pages[p]) SHOP.pages[p]();
+    tabLine(); addEventListener('resize', tabLine); if (document.fonts) document.fonts.ready.then(tabLine);
   });
 })();

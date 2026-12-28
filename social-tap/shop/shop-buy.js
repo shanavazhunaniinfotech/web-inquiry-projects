@@ -363,7 +363,7 @@
     }
     main().addEventListener('click', e => {
       const t = e.target.closest('[data-col]');
-      if (t) { $$('[data-col]').forEach(b => { b.classList.toggle('is-on', b === t); b.setAttribute('aria-selected', b === t); }); $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== t.dataset.col); }
+      if (t) S.switchTab(t, t.dataset.col);
       const a = e.target.closest('[data-add]');
       if (a) { const [p, opt] = a.dataset.add.split('~'); const ex = basket.find(l => l.p === p); if (ex) ex.q++; else basket.push({ p, opt, q: 1 }); store.set('picks-basket', basket); cnt(); toast(PRODUCTS[p].name + ' added to your basket'); }
       if (e.target.closest('#open-basket')) showBasket();
