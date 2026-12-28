@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Australian Backpackers | Farm work, visas and road trips</title>
+<meta name="description" content="See what is being picked around Australia each month, work out your 88 or 120 days, check a postcode and plan the road trip after.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d3ebec">
+<link rel="icon" href="../img/favicon.png">
+<link rel="preload" href="fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/land.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="head">
+  <div class="wrap head-in">
+    <a href="#top" class="logo"><img src="../img/logo.webp" width="420" height="305" alt="Australian Backpackers"></a>
+    <nav id="nav" aria-label="Main"><a href="#days">Visa days</a><a href="#postcode">Postcodes</a><a href="#jobs">Jobs</a><a href="#road">Campervans</a><a href="#guides">Guides</a></nav>
+    <button class="btn trip-btn" data-trip>My trip <b class="count">0</b></button>
+    <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="copy">
+      <h1>Follow the harvest around Australia</h1>
+      <p class="lead" id="mSay" aria-live="polite"></p>
+    </div>
+    <div class="months" id="months" role="group" aria-label="Choose a month"></div>
+    <div class="map" id="map"></div>
+    <div class="town" id="town" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="days" id="days">
+  <div class="wrap days-in">
+    <div>
+      <h2>When will you have your days?</h2>
+      <form class="mad" id="mad" onsubmit="return false">
+        <p>I want my <select id="yr" aria-label="Which visa"><option value="2">second visa</option><option value="3">third visa</option></select> and I hold <select id="pp" aria-label="Your passport"><option value="other">a non-UK passport</option><option value="uk">a UK passport</option></select>.</p>
+        <p>I have <span class="step"><button type="button" data-s="-5" aria-label="5 fewer days">&minus;</button><input id="done" inputmode="numeric" value="0" maxlength="3" aria-label="Days already done"><button type="button" data-s="5" aria-label="5 more days">+</button></span> days done and can start on <input type="date" id="start" aria-label="Start date">.</p>
+      </form>
+    </div>
+    <div class="ans" id="ans" aria-live="polite"></div>
+  </div>
+  <div class="wrap facts">
+    <p><b>88 to 120 days</b>From 1 March 2027 a second visa takes 120 days of specified work. Days you finish before then still count.</p>
+    <p><b>Invitation first</b>Most people will need an invitation before they can apply. UK passport holders are exempt.</p>
+    <p><b>Check the source</b>Read the <a href="https://australianbackpackers.com.au/working-holiday-visa-changes-second-third-visas/" target="_blank" rel="noopener">full guide</a>, then confirm it with the <a href="https://immi.homeaffairs.gov.au/what-we-do/whm-program" target="_blank" rel="noopener">Department of Home Affairs</a>.</p>
+  </div>
+</section>
+
+<section class="post" id="postcode">
+  <div class="wrap">
+    <h2>Type the farm&rsquo;s postcode</h2>
+    <div class="post-in">
+      <div class="big"><input id="pc" inputmode="numeric" autocomplete="off" maxlength="4" value="4670" aria-label="Farm postcode" aria-describedby="pcRes"></div>
+      <div id="pcRes" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="jobs" id="jobs">
+  <div class="wrap jobs-in">
+    <div class="hire">
+      <img src="../img/farm.webp" width="900" height="1200" alt="Farm worker carrying a crate of vegetables" loading="lazy">
+      <div><h3>Need workers?</h3><p>Put your job first on this page.</p><a class="btn lite" href="https://mybackpackerjobs.com.au/post-a-job/" target="_blank" rel="noopener">Feature your job</a></div>
+    </div>
+    <div>
+      <h2>Jobs open now</h2>
+      <ul>
+        <li><a href="https://mybackpackerjobs.com.au/jobs/mango-farm-workers-required/" target="_blank" rel="noopener"><strong>Mango farm workers</strong><span>Queensland, farming, casual</span></a></li>
+        <li><a href="https://mybackpackerjobs.com.au/jobs/scaffold-labourer-fifo-from-brisbane-1-week/" target="_blank" rel="noopener"><strong>Scaffold labourer, FIFO</strong><span>From Brisbane, construction, casual</span></a></li>
+        <li><a href="https://mybackpackerjobs.com.au/jobs/house-keeper-menzies-hotel/" target="_blank" rel="noopener"><strong>Hotel housekeeper</strong><span>Queensland, hospitality, casual</span></a></li>
+      </ul>
+      <a class="btn" href="https://mybackpackerjobs.com.au/jobs/" target="_blank" rel="noopener">See every job</a>
+    </div>
+  </div>
+</section>
+
+<section class="road" id="road">
+  <div class="shot"><img src="img/road.webp" width="2000" height="1333" alt="Campervan on the Great Ocean Road beside turquoise water" loading="lazy"><div class="wrap"><h2>Then take the coast road</h2><p class="lead">Your days are done. Compare campervans by the full trip price.</p></div></div>
+  <div class="wrap">
+    <form class="vs" id="vs">
+      <label>From<select id="vFrom"></select></label>
+      <label>To<select id="vTo"></select></label>
+      <label>Pick up<input type="date" id="vDate" required></label>
+      <label>Nights<select id="vN"><option>5</option><option>7</option><option>10</option><option selected>14</option><option>21</option><option>28</option></select></label>
+      <label>People<select id="vP"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+      <button class="btn">Show prices</button>
+    </form>
+    <p class="deal" id="deal" aria-live="polite"></p>
+    <ul class="vans" id="vans"></ul>
+    <p class="fine">Vans, prices and deals are samples until rental partners are connected.</p>
+  </div>
+</section>
+
+<section class="guides" id="guides">
+  <div class="wrap">
+    <h2>Help for every part of the trip</h2>
+    <div class="fold" id="fold"></div>
+  </div>
+</section>
+
+<section class="news" id="news">
+  <div class="wrap news-in">
+    <a class="top" href="https://australianbackpackers.com.au/working-holiday-visa-changes-second-third-visas/" target="_blank" rel="noopener"><img src="../img/a-rules.webp" width="900" height="600" alt="Outback road signs for second and third year visas" loading="lazy"><h3>Big changes ahead for second and third working holiday visas</h3><p>The new process, the key dates and who is exempt.</p></a>
+    <div>
+      <h2>Worth reading</h2>
+      <a href="https://australianbackpackers.com.au/38-hours-week-7-days-myth-subclass-417/" target="_blank" rel="noopener"><img src="../img/a-hours.webp" width="900" height="600" alt="Orchard worker with a crate of apples" loading="lazy"><span><strong>Busting the 38 hours for 7 days myth</strong>How days are really counted.</span></a>
+      <a href="https://australianbackpackers.com.au/88-days-specified-work-payslip-proof-checklist/" target="_blank" rel="noopener"><img src="../img/a-payslip.webp" width="900" height="600" alt="Farm worker holding a payslip checklist" loading="lazy"><span><strong>How to count your days, and prove it</strong>The payslips and papers to keep.</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="questions">
+  <div class="wrap faq-in">
+    <div class="faq-l"><h2>Quick answers</h2><img src="img/friends.webp" width="1100" height="733" alt="Three friends playing cards beside a campervan" loading="lazy"></div>
+    <div class="faq-r">
+      <details name="q" open><summary>Does every job in a regional postcode count?</summary><p>No. The work must also meet the specified-work industry, activity and other visa requirements.</p></details>
+      <details name="q"><summary>Can I register before finishing my regional work?</summary><p>Yes. You can register before starting or completing your specified work. You must still meet all requirements before lodging your visa application.</p></details>
+      <details name="q"><summary>Does registering guarantee an invitation?</summary><p>No. Registrations are considered through selection rounds. An invitation is a chance to apply, not a visa grant.</p></details>
+      <details name="q"><summary>How long does a Tax File Number take?</summary><p>It is free, and the ATO says it can take up to 28 days. You must be in Australia with a valid work-rights visa to apply online.</p></details>
+      <details name="q"><summary>Can I get my super back when I leave?</summary><p>You may be able to claim it after you leave and your visa has ended. For working holiday visas the taxable part is generally taxed at 65%.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="end" id="alerts">
+  <img src="img/uluru.webp" width="2000" height="1333" alt="Uluru glowing red at sunset" loading="lazy">
+  <div class="wrap">
+    <h2>Know before the season starts</h2>
+    <form class="mail" data-done="On the finished site, this adds them to your harvest alerts list.">
+      <label for="am">Tell me when picking starts in</label>
+      <select id="am" aria-label="Region"></select>
+      <input type="email" placeholder="you@email.com" autocomplete="email" aria-label="Your email" required>
+      <button class="btn">Alert me</button>
+      <p class="msg" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a href="#top"><img src="../img/logo.webp" width="420" height="305" alt="Australian Backpackers, back to top" loading="lazy"></a>
+    <nav aria-label="Guides"><h3>Guides</h3><a href="https://australianbackpackers.com.au/specified-work-visa-rules/">Visa guide</a><a href="https://australianbackpackers.com.au/eligible-postcodes/">Regional work</a><a href="https://australianbackpackers.com.au/tfn-superannuation-guide/">Tax and super</a><a href="https://australianbackpackers.com.au/australian-bank-account-arrival-checklist/">Banking and arrival</a></nav>
+    <nav aria-label="Work"><h3>Work</h3><a href="https://mybackpackerjobs.com.au/jobs/">Find a job</a><a href="https://mybackpackerjobs.com.au/post-a-job/">Post a job</a><a href="#top">Harvest map</a></nav>
+    <nav aria-label="About"><h3>About</h3><a href="https://australianbackpackers.com.au/about-us/">About us</a><a href="https://australianbackpackers.com.au/contact/">Contact</a><a href="https://australianbackpackers.com.au/privacy-policy/">Privacy policy</a><a href="https://australianbackpackers.com.au/disclaimer/">Disclaimer</a></nav>
+  </div>
+  <div class="wrap legal"><p>General information only, not registered migration, tax or financial advice. Rules and seasons can change, so check with the Department of Home Affairs, the ATO and the farm. Some links may be partner offers. If you use one we may earn a commission, at no extra cost to you.</p><p>&copy; 2026 Australian Backpackers. Design preview: partner offers, vans, prices and deals are samples, and forms do not send yet.</p></div>
+</footer>
+
+<div class="shade" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dT" inert>
+  <div class="d-head"><h2 id="dT">My trip</h2><button class="x" aria-label="Close my trip"></button></div>
+  <div class="d-body" id="dBody"></div>
+  <form class="mail d-foot" data-done="On the finished site, this emails their plan with your partner links in it.">
+    <label for="dm">Email me this plan</label><div><input id="dm" type="email" placeholder="you@email.com" autocomplete="email" required><button class="btn">Send</button></div><p class="msg" role="status"></p>
+  </form>
+</aside>
+<script src="map.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
