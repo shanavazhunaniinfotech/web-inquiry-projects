@@ -66,7 +66,7 @@
     ['#cities h2', 'Why city pages', 'The reference site has a page for each city, and people search for things like campervan hire Cairns. Each tile would open its own page.', 'Brings Google visits.'],
     ['.pay-in > div', 'Why a checklist', 'It uses your own payslip article. People gladly share an email for something they need every payday.', 'Builds a list you can send offers and jobs to.'],
     ['#news h2', 'Why lower down', 'Tools bring people in, and articles keep them reading. New articles go here for Google.'],
-    ['.faq-in > div', 'Why last', 'It clears up the last doubts, and short answers like these can show up in Google results.']
+    ['.faq-r', 'Why last', 'It clears up the last doubts, and short answers like these can show up in Google results.']
   ];
 
   /* ---------- Helpers ---------- */
