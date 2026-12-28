@@ -26,6 +26,7 @@ const unit = (k, p, sub) => parts(k, p).reduce((a, c) => a + (sub ? subP(c) : c)
 /* buy block: everything on the page follows the chosen protein */
 function paint(swap) {
   const pr = PROTEIN[st.p], one = unit(key, st.p, false), sv = unit(key, st.p, true), now = st.sub ? sv : one, src = I + pr.img[st.f] + '.webp';
+  $$('[data-save]').forEach(e => e.textContent = $m(one - sv));
   $$('[data-pimg]').forEach(i => { i.src = src; i.alt = `GRIFFYS ${pr.name}, ${st.f}`; if (swap) { i.classList.remove('swap'); void i.offsetWidth; i.classList.add('swap'); } });
   $$('[data-g]').forEach(e => e.textContent = pr.g);
   $$('[data-pname]').forEach(e => e.textContent = pr.name);
