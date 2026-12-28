@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kasafone | Turn the circle, find your phone</title>
+<meta name="description" content="Turn the circle, set your budget and see the phones that fit. Homepage design concept 2 for Richmond Sam.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16'/%3E%3Cpath d='M9 20v-8M14 24V8M19 21V11M24 18v-4' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/wix.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="phones.glb" as="fetch" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#shop">Skip to phones</a>
+<header class="top" id="top">
+  <a class="logo" href="#hero" aria-label="Kasafone home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16"/><path d="M9 20v-8M14 24V8M19 21V11M24 18v-4"/></svg>kasafone</a>
+  <nav aria-label="Main"><a href="#shop">Phones</a><a href="#checked">Our checks</a><a href="#trade">Trade in</a><a href="#delivery">Delivery</a></nav>
+  <div class="acts"><button class="wa" data-wa>Ask on WhatsApp</button><button class="bag" data-open aria-label="Open cart">Cart <b data-count>0</b></button></div>
+</header>
+
+<main>
+<section class="hero" id="hero" aria-label="Find your phone" data-note="Shopping that feels like holding the phone|Visitors turn a circle of real 3D phones with a finger or mouse. When they choose a need or move the budget, the phones that do not fit leave the circle. It is fun, but it is also a filter: in a few seconds they are looking at phones they can afford, with the price and cart button right there.">
+  <h1>Your next phone is in this circle</h1>
+  <form class="find" id="find" onsubmit="return false">
+    <fieldset class="seg"><legend class="vh">What do you need it for?</legend>
+      <label><input type="radio" name="need" value="" checked><span>Any use</span></label><label><input type="radio" name="need" value="photos"><span>Photos</span></label><label><input type="radio" name="need" value="battery"><span>Battery</span></label><label><input type="radio" name="need" value="gaming"><span>Gaming</span></label>
+    </fieldset>
+    <label class="bud"><span>Up to <output id="maxT">any price</output></span><input type="range" id="max" min="0" max="5" step="1" value="5" aria-label="Your budget"></label>
+  </form>
+  <div class="ring" id="ring" role="group" aria-label="Phones that fit. Use the arrow buttons to turn the circle.">
+    <img id="still" src="../img/galaxy-a55-lilac.webp" width="840" height="900" alt="">
+    <canvas id="cv" aria-hidden="true"></canvas>
+    <button class="ar l" id="prev" aria-label="Previous phone"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="ar r" id="next" aria-label="Next phone"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="now" id="now"></div>
+</section>
+
+<div class="facts" role="group" aria-label="Why it is safe to buy here">
+  <p><b>12 months warranty</b> on new and like new phones. <b>MoMo, card or cash</b>, pay the way you already pay. <b>Same day in Accra</b>, 1 to 3 days everywhere else. <b>7 days to return it</b> if it is not right for you.</p>
+</div>
+
+<section class="shop" id="shop" data-note="Ten prices in one look|Most shops show a wall of boxes. This is a clear price list: names on one side, prices on the other. Tap a phone and it opens in place with colors, storage, facts and the cart button, while a large picture follows beside it. Buyers compare faster and never lose their place.">
+  <div class="head"><h2 id="shopTitle">Every phone, every price</h2>
+    <div class="tools"><div class="chips" id="brands" role="group" aria-label="Brand"></div>
+      <div class="sel"><label>Condition <select id="cond"><option value="">All</option><option>New</option><option>Like new</option></select></label><label>Sort <select id="sort"><option value="up">Lowest price</option><option value="down">Highest price</option></select></label></div></div>
+    <p id="shopSub" aria-live="polite"></p></div>
+  <div class="split"><div class="view" id="view"><img id="vImg" src="../img/galaxy-a55-lilac.webp" width="840" height="900" alt=""></div><div class="list" id="list"></div></div>
+</section>
+
+<section class="checked" id="checked" data-note="Let them see inside for themselves|Fear of fake parts stops people from buying phones online. Here the buyer drags the line and looks inside the phone. Each button shows one part and what we test. Seeing it builds more trust than a badge.">
+  <div class="head"><h2>Look inside before you buy</h2><p>Drag the line across the phone. We check every part you see.</p></div>
+  <div class="xray" id="xray"><img src="img/xr-out.webp" width="1500" height="760" alt="A phone lying on its side, screen on"><img class="in" src="img/xr-in.webp" width="1500" height="760" alt="The same phone without its screen, showing the board, battery and cameras"><i class="ln" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></i><span class="dot" id="dot" aria-hidden="true"></span><input type="range" id="xr" min="0" max="100" value="0" step=".1" aria-label="Show the inside of the phone"></div>
+  <div class="parts" id="parts"></div>
+</section>
+
+<section class="week" id="week" data-note="One clear recommendation|For visitors who do not want to choose, this is one confident answer shown like a poster. The case and glass are already ticked, which raises the order value, and the saving is shown in cedis.">
+  <div class="w1"><h2>Can't decide? Get this one.</h2><p>Galaxy A55. A bright 6.6 inch screen, a steady 50MP camera and a battery that lasts the day, for much less than a flagship.</p></div>
+  <div class="shot"><span aria-hidden="true">A55</span><img id="wImg" src="../img/galaxy-a55-lilac.webp" width="840" height="900" alt="Galaxy A55 in lilac, back and front" loading="lazy"></div>
+  <div class="w2">
+    <fieldset><legend>Color: <b id="wName">Lilac</b></legend><div class="sw" id="wSw"></div></fieldset>
+    <fieldset><legend>Storage</legend><div class="opts" id="wSt"></div></fieldset>
+    <label class="tog"><input type="checkbox" id="wSet" checked><i></i><span><b>Case and screen glass</b>Save GH₵30 as a set</span></label>
+    <p class="pr"><b id="wPrice"></b> <s id="wOld"></s></p><button class="btn" id="wAdd">Add to cart</button>
+  </div>
+</section>
+
+<section class="versus" id="versus" data-note="Show the size they will really hold|Online, nobody can feel how big a phone is. Here two phones stand at their true size next to each other, with a bank card to compare. Then a short, honest answer says which one to buy.">
+  <div class="head"><h2>See the real difference</h2><p>Two phones at the same scale, next to a bank card.</p></div>
+  <div class="duo"><div class="pk"><label for="va">First phone</label><select id="va" data-v="0"></select></div>
+    <div class="bench" id="bench"></div>
+    <div class="pk b"><label for="vb">Second phone</label><select id="vb" data-v="1"></select></div></div>
+  <div class="seg sm" role="group" aria-label="View"><button data-lay="0" aria-pressed="true">Side by side</button><button data-lay="1" aria-pressed="false">On top</button></div>
+  <div class="spec" id="spec"></div>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+</section>
+
+<section class="trade" id="trade" data-note="Make the price smaller in front of their eyes|The new phone's price, minus the old phone's value, equals what they really pay. A simple sum is easier to believe than a promise, and one button puts it all in the cart. If you do not buy used phones, this section can come out.">
+  <div class="head"><h2>Your old phone pays part of it</h2><p>Choose both phones. We check the old one when we deliver, then take it off your order.</p></div>
+  <form id="tform">
+    <div class="sum1">
+      <div class="term"><label for="tn">New phone</label><select id="tn"></select><b id="tnP"></b></div><i aria-hidden="true">−</i>
+      <div class="term"><label for="tm">Your old phone</label><select id="tm"></select><b id="tv"></b></div><i aria-hidden="true">=</i>
+      <div class="term pay"><span>You pay about</span><small>with delivery to be added</small><b id="tp" aria-live="polite"></b></div>
+    </div>
+    <div class="cond"><fieldset><legend>Old phone storage</legend><div class="opts" id="ts"></div></fieldset><fieldset><legend>Its condition</legend><div class="opts" id="tc"></div></fieldset><button class="btn">Add both to my order</button></div>
+  </form>
+</section>
+
+<section class="delivery" id="delivery" data-note="Show them you deliver to their city|A map of Ghana says it faster than any text. The buyer taps a city and sees the day and the cost before checkout, so there are no surprises at the end. The city stays in the cart.">
+  <div class="d1"><h2>From Accra to your door</h2><div class="chips" id="cities" role="group" aria-label="Your city"></div><div class="eta" aria-live="polite"><b id="eDay"></b><p id="eTxt"></p></div></div>
+  <div class="map" id="map"><svg viewBox="-60 0 620 720" aria-hidden="true"><path class="gh" d="M344 13.1L344.8 15L346.7 16.6L349 17.7L351 18.3L352.9 18.1L356.4 17.2L358.7 17.2L362.2 18.5L363.8 21L364.2 24.3L363.8 28.2L363.4 29.7L362.6 30.4L361.8 31L361.1 31.9L360.3 32.8L358 43.8L358.3 44.9L358.7 47L358.7 48.3L357.6 49L355.6 50.7L354.1 52.5L352.9 54.3L352.5 58.9L352.1 60.4L351.4 63.2L351.4 65.6L352.5 67.8L353.3 68.5L354.9 69L356 69.4L358.3 69.8L359.1 70.3L359.9 70.9L360.7 71.6L364.2 72.7L365.3 73.3L366.1 74.4L367.3 76.8L368.1 77.9L373.9 81.4L375.8 83.2L381.3 93.5L381.3 93.9L382.4 93.7L382.8 93.1L383.2 92.4L383.2 92L386.3 93.1L387.1 93.3L388.3 93L389.4 92.6L390.6 92.2L391.4 92.4L392.5 93.5L392.5 94.8L392.1 95.9L392.1 96.8L393.3 98.8L395.2 100.5L396.4 102.2L395.2 104.4L396.8 104.4L401.5 103.6L402.6 104.2L405 105.8L402.2 107.9L401.8 109.5L401.5 111.4L400.7 112.8L400.7 116.5L400.3 124.2L401.1 127L402.6 127.9L403.8 128.1L404.6 128.8L405 131L404.6 132.9L404.6 133.2L403.4 133.6L401.8 133.2L399.9 133.6L400.3 134.7L400.3 135.4L399.9 136L399.9 137.1L399.9 137.8L401.1 140.4L401.8 142.6L401.8 143.4L401.1 144.1L399.9 145.6L398.7 147.2L398.7 148.7L399.1 153.1L399.1 154.4L396.8 162.9L396.8 164.9L397.6 166L398.3 166.9L399.1 168L399.5 169.7L399.9 171.5L399.5 173.5L398.3 174.8L396.4 175L394.5 174.1L391.7 171L390.2 174.1L390.2 177.4L392.1 179.6L395.2 180L399.9 178.9L401.8 179.2L402.6 181.4L402.2 182.9L400.3 183.5L398.3 183.1L396.8 182.2L394.9 183.5L392.1 183.6L386.7 182.9L386.7 183.6L385.9 186.8L386.3 187.5L386.3 187.7L387.1 188.4L388.3 189.2L389.4 189.7L392.1 189.2L393.7 189.2L394.5 190.4L394.1 191.6L392.9 192.5L391 193.2L386.7 194.1L386.7 195.6L387.5 197.4L386.7 198.5L387.1 200L389 200.2L391 199.8L396 198.2L396.8 197.4L397.2 196.5L397.6 194.3L398 193.4L399.5 192.8L402.2 192.3L406.5 192.1L408.4 192.5L414.3 194.5L415 195.4L415 196.5L414.7 197.6L414.3 198.9L414.3 199.1L414.3 199.3L417.4 200.4L419.3 202L420.1 204.6L418.9 210.1L418.9 213.3L418.5 214.7L417.4 215.8L416.2 216.6L415 217.5L415 219.7L416.6 223.6L416.6 225.4L415 227.6L412.7 229.8L411.9 230.7L411.9 232.4L411.6 236.1L409.6 239.4L408.4 242.7L410 246L415 255L416.6 260.3L414.3 263.7L413.5 265.1L413.5 266.8L413.1 268.3L411.9 268.8L410.4 268.6L409.6 268.3L408.4 268.1L407.3 268.4L408.1 268.8L407.3 270.6L406.1 271.9L405 269.5L403.8 269L402.2 269.2L401.5 270.3L401.8 271.8L402.6 275.6L405.7 282.6L410 288.5L414.3 291.4L416.2 293.6L418.5 296L421.3 298.1L428.6 301.4L430.6 305.4L431.7 309.5L436 313L436 314.1L436 315.3L436.4 317L436.4 318.1L436.4 318.5L436.8 318.8L438 319.2L438.3 319.6L438.7 322.2L438 323.8L436.4 324.9L431.7 327.1L429.8 328.2L426.3 331.5L425.1 331.9L424.4 332.1L424 332.5L424 333.9L424.4 335L425.1 335.8L425.9 336.7L425.9 338.2L425.5 339.6L424.8 340.4L424 341.1L424.8 343.7L425.1 348.8L425.9 352.9L425.9 355.1L425.9 359.1L427.1 366.3L427.1 366.9L427.1 373.3L427.9 379.5L427.9 385.2L428.3 387.5L425.1 386.9L423.6 389.1L423.2 392.4L423.2 395.4L422.8 396.8L421.3 397.6L419.3 398.1L418.2 398.7L417 399.8L416.2 400.9L415.8 402.4L415.4 408.6L416.2 413.9L417.8 418.7L421.3 421.8L423.2 422L425.1 421.7L429.4 420.2L429.8 421.1L431.7 428.3L431.7 430.7L430.2 434.7L429 439.7L426.7 446.3L426.3 450.5L426.7 455.5L426.7 460.1L424.4 464L423.2 464.7L418.5 465.8L417 466L415.4 466.5L416.6 468.2L419.7 470.6L420.9 472.8L420.9 474.6L418.5 478.5L417.8 480.9L418.2 481.8L418.9 482.6L420.5 483.5L423.6 489.4L424.4 490.3L425.9 490.6L427.9 491.7L429.4 493.2L430.6 495.1L430.6 496.7L429.8 502.2L430.2 504.6L431.7 505.9L433.3 507L434.1 508.7L435.2 508.9L438 508.7L439.1 508.9L440.7 510.3L440.3 511.2L439.5 512.3L439.1 513.6L439.1 514.4L438.7 516.6L439.5 519.3L440.7 521.9L442.6 524.5L444.6 526.9L450 529.5L452.7 531.1L456.2 535.5L457.8 536.4L460.1 537.2L468.3 537.2L471 545.8L472.5 548.2L473.3 549L474.5 549.3L475.2 549.7L476 550.6L477.2 552.8L478.3 554.3L479.9 555L488.8 555.9L490 557.8L490 561.6L489.2 561.8L484.2 564.4L480.7 567.3L475.2 573.2L473.7 575.3L471.4 580.6L470.6 582.6L470.6 585L469.4 590L468.6 592L465.1 595.3L460.5 596.8L439.9 599.2L401.5 596.2L396.8 596.6L394.1 597.1L392.9 597.7L392.5 598.3L391.7 598.6L389 598.8L388.3 599L386.3 600.5L378.9 602.5L377.4 603.6L374.3 606.3L370.4 607.6L368.8 609.3L367.7 611.1L365.7 613L357.2 615.9L356.8 616.3L355.2 617.6L354.5 618.1L353.7 618.5L352.1 618.7L328.8 626.2L323.8 626.8L323.4 627.1L321.8 627.7L314.1 634.5L313.3 635.6L312.5 637.4L311.4 638.9L307.5 641.3L299.7 643.1L298.5 643.1L297.8 643.9L295.8 645.3L294.3 645.9L293.1 644.2L287.7 648.3L286.1 648.8L279.9 654L277.6 656.9L275.6 658L267.9 659.1L265.1 659.1L263.6 657.7L262.8 658.6L262 659L259.3 659.1L256.6 659.9L255.4 659.9L255 658.8L254.7 657.8L253.5 658L252.3 659.1L250.4 659.3L248.8 659.9L237.6 664.7L236.4 666.3L235.2 667.2L233.3 668.5L229 670.5L226.7 670.9L219.7 671.1L218.5 671.5L216.2 672.9L215 673.5L213.9 673.5L211.6 673.3L210.4 673.5L208.4 674L204.6 676.1L197.2 677.2L194.5 678.1L192.9 679.4L191.4 678.6L189.4 678.5L187.5 679L185.9 680.1L185.9 681L186.7 682.5L186.3 683.4L185.9 684.2L185.1 684.7L177.8 688.4L176.6 689.3L173.5 692.8L173.1 693.5L173.5 694.3L173.5 694.8L172.3 695L171.6 695L164.2 697.2L155.6 700.9L154.1 702.5L151.4 706.2L149.8 707.7L148.3 708.4L140.9 709.4L139.3 709.9L136.6 710.1L135.8 709.9L135 709.2L134.7 708.1L135 707L134.7 705.9L133.1 705.5L132.3 705.3L130.8 704.9L129.6 704.8L129.6 704.2L128.4 703.1L124.2 699.4L121.8 698.5L120.7 697.9L120.3 696.8L119.9 696.1L119.5 695.2L119.1 694.6L107.9 690.2L89.6 686.4L71.7 680.3L57.8 679.2L42.2 676.4L27.1 671.8L25.5 671.5L25.9 669.6L26.7 669.4L27.9 669.1L29 668.9L36.8 668.9L39.1 669.6L39.5 670.4L41.1 672.2L41.5 672.6L43 672.4L45.3 671.5L46.5 671.1L46.1 668.1L49.2 666.9L53.1 666.3L55.4 665.2L59.7 665.4L62 665L63.6 663.9L64.8 661.9L64 661.2L62.4 659.9L62.4 659.5L62 658.6L62.8 656.2L62.8 655.3L62 654.2L60.9 652L60.5 650.3L61.3 643.7L64.8 644.2L66.3 644.1L67.1 642.8L67.5 640.7L67.1 638.9L64 631.9L62 624L62 618.3L61.7 616.6L60.9 615.2L59.3 614.1L51.6 612L50 612.8L46.5 615L44.2 615.2L41.8 613.7L41.1 610.9L42.2 604.1L35.2 604.7L36.4 592.4L36 588.3L34.9 584.5L30.6 576.7L29 572.9L25.5 554.7L23.2 548.6L20.1 545.6L19.7 545.3L18.5 543.8L10 505.4L10.4 503.5L11.2 502.2L13.1 501.1L13.5 500.6L15.8 494.5L15.4 493.8L13.9 491L12.7 489.2L12.3 488.1L12.3 484.2L14.3 480L26.7 458.5L27.9 457.7L28.3 457.5L33.3 455.9L34.1 455L34.9 449.6L35.6 448.5L40.3 442.3L41.5 440.2L41.5 438.6L41.1 437.9L40.3 436.9L39.5 435.3L39.5 434.2L44.6 400.7L46.1 396.3L53.9 379.5L54.3 378.8L55.4 377.5L55.8 376.8L55.8 376.2L55.4 374.8L55.8 374.2L56.6 373.3L58.9 371.8L59.7 370.9L60.1 369.8L60.9 361.7L60.9 360.8L61.7 360.8L62.4 361.1L62.8 361.9L63.2 362.3L64.8 360.8L69.8 355.1L71.7 353.6L78.3 351.4L80.3 350.3L81.5 348.8L81.5 347L81.1 344.4L79.5 341.3L79.1 339.8L79.5 338.2L80.3 336.7L81.1 335.9L81.8 336.1L83.4 336.7L84.6 336.9L86.1 336.3L90.8 333.6L91.6 331.9L86.9 301.4L81.8 270.8L81.1 269.2L80.3 269.5L79.9 268.6L79.9 267.3L80.7 266.6L81.8 265.9L82.2 264.4L79.9 256.9L79.9 255L79.5 254.1L78.7 253.7L78 253.7L77.6 253.2L75.6 248L75.6 245.8L74.9 244.2L72.1 242.7L69.4 242L66.7 242L65.1 241.6L64.4 241L63.6 240.3L62.8 239.7L63.6 238.1L64 236.4L64.4 231.1L64.8 230.2L67.1 227.8L69 223.9L70.2 221.9L73.7 220.1L74.9 218L75.2 216L73.3 215.1L71.4 214.5L70.2 213.4L69 211.8L69.4 209.8L70.6 208.3L71.7 207.6L73.3 206.8L73.7 205L73.7 202L73.3 200.2L72.9 199.3L73.7 195.8L73.3 194.3L72.1 192.5L67.9 187.5L64.4 184L63.6 182.9L63.6 181.1L63.6 179.4L64 177.6L65.1 175.9L66.3 174.8L65.9 174.4L65.1 173.9L64.8 173L64.8 171.9L64.4 171L63.2 170.6L62.8 170.6L62 170.6L61.3 169.5L60.5 167.3L60.9 165.1L62.8 161.4L66.3 157.2L67.1 156.1L66.7 154.9L64.4 150.9L63.6 148.1L64.8 143.2L64.8 140.4L64.4 138.4L61.7 134.7L61.3 132.5L61.3 123.1L60.1 118.3L60.1 116.1L61.7 113.9L63.6 112.1L64.4 111.2L64.8 109.7L64.8 108.4L64.4 107.9L63.6 107.5L62.8 106.8L61.7 106.4L60.9 106.4L60.1 106.2L59.7 104.9L59.3 104.2L58.5 104L57.4 103.8L56.6 103.4L55.4 101.6L55.4 99.4L56.2 97.2L57 95.5L57.8 94.6L58.5 93.9L59.3 93.5L60.9 93.3L62 93L63.2 91.9L63.6 90.9L63.2 90.4L60.5 90.4L58.5 90L57.4 89.5L53.5 86L52.7 84.7L52.3 82.5L51.9 82.1L50.8 80.6L50 79.9L50 78.8L49.6 76.6L49.2 75.5L46.1 69.8L45.7 67.8L46.1 66.7L47.3 64.1L48.1 62.2L48.4 61.9L48.8 61.3L48.8 60.6L48.4 60L47.7 59.8L47.3 59.8L46.9 59.3L46.9 58.2L47.3 57.6L48.4 56.4L48.8 55.4L49.2 52.9L51.2 49.9L52.3 44.9L53.1 42.6L54.7 40.9L56.2 39.6L57.8 38L58.2 35.6L57.8 33.5L56.6 31.5L55.8 29.5L56.2 28.8L55.8 28L65.1 28.2L65.1 29.3L67.9 29.3L78 29.3L98.9 29.1L125 28.8L149 28.6L172.7 28.4L189.4 28.2L191 27.5L191.7 25.5L193.7 24.9L207.3 25.5L208.4 25.8L209.6 26.4L213.1 27.7L215.8 28.2L229.4 28.4L242.6 28.4L243.4 26.7L246.5 26.4L261.3 27.5L262.4 27.7L263.2 28.2L264 29.7L264.4 30L265.5 30L264.8 31.5L266.7 31.3L269 28.6L271.4 28.2L272.1 27.5L272.9 27.3L273.3 27.5L274.1 28.2L286.1 28.4L286.9 28.6L287.3 29.7L287.7 29.9L288.4 29.5L289.2 29.7L290 30.4L289.6 31.3L288.8 32.1L288.4 32.8L293.5 37.8L295.4 36.7L296.6 34.3L297.4 31.5L298.2 29.7L299.7 29.1L302 28.9L306.3 29.1L306.7 28.9L307.1 28.8L307.5 28.6L307.5 28.2L308.6 26.9L311.4 25.6L312.9 24.5L313.3 23.4L313.7 21L314.1 19.4L316 16.8L318.3 16.8L320.3 18.5L322.2 20.7L327.7 16.8L328.8 15.5L330 13.9L329.6 12.9L329.2 11.8L329.6 10L344 13.1Z"/><path class="rt" id="rt"/><g id="pins"></g><circle id="van" r="9"/></svg></div>
+  <div class="d2"><h3>Pay with Mobile Money</h3><ol class="momo"><li><b>Enter your number</b>MTN MoMo, Telecel Cash or AT Money</li><li><b>Approve on your phone</b>Type your PIN there, never on our site</li><li><b>We pack your phone</b>You get the rider's number on WhatsApp</li></ol><p class="also">Or pay with Visa, Mastercard, or cash when it arrives in Accra and Tema.</p></div>
+</section>
+
+<section class="voices" id="reviews" data-note="Worry first, then the answer|Reviews that only say “great” do not help. These are laid out like a chat: what the buyer was afraid of, then what happened. These are samples. Your customers' real words will replace them.">
+  <h2>What buyers were worried about</h2>
+  <div class="chats">
+    <figure><p>“Like new” probably means scratches.</p><blockquote>I checked every side when the rider came and could not find one.</blockquote><figcaption><img src="../img/iphone-13-midnight.webp" width="840" height="900" alt="" loading="lazy">Sample review<br>iPhone 13, Kumasi</figcaption></figure>
+    <figure><p>I will pay, then wait for days.</p><blockquote>I paid with MoMo at 10 in the morning. I was using the phone by 4.</blockquote><figcaption><img src="../img/camon-30-green.webp" width="840" height="900" alt="" loading="lazy">Sample review<br>Camon 30, Accra</figcaption></figure>
+    <figure><p>They will push the most expensive one.</p><blockquote>They told me the cheaper one was enough for me. That is why I came back.</blockquote><figcaption><img src="../img/redmi-note-13-mint.webp" width="840" height="900" alt="" loading="lazy">Sample review<br>Redmi Note 13, Tema</figcaption></figure>
+  </div>
+</section>
+
+<section class="help" id="help" data-note="No hidden answers|The five questions that stop a sale are answered in the open, with nothing to click. The last space invites anyone still unsure to message a person.">
+  <h2>Before you order</h2>
+  <div class="qa">
+    <div><h3>Are the phones original?</h3><p>Yes. We check the serial number and the parts of every phone. You can check the serial number yourself before you accept it.</p></div>
+    <div><h3>What does “like new” mean?</h3><p>It was used before, passed all our checks and has no marks you can see at arm's length. The battery has at least 85% health.</p></div>
+    <div><h3>Will it work with my SIM card?</h3><p>Yes. Every phone is unlocked and tested with MTN, Telecel and AT.</p></div>
+    <div><h3>What if I have a problem later?</h3><p>You have 12 months warranty. Message us, we collect the phone, then repair or replace it.</p></div>
+    <div><h3>Can I return it?</h3><p>You have 7 days. If it is in the same condition, we give your money back the same way you paid.</p></div>
+    <div><h3>Something else?</h3><p>Send us a message and a person will help you choose.</p><button class="btn" data-wa>Ask on WhatsApp</button></div>
+  </div>
+</section>
+
+<section class="drop" id="drop" data-note="Keep the ones who are not ready|Phone buyers often wait for payday. They choose the phone they want and leave a WhatsApp number, so your message is about the exact phone they like.">
+  <form id="dform"><h2>Tell me when the <span class="pick"><span id="dT"></span><select id="ds" aria-label="Phone to watch"></select></span> gets cheaper</h2><div><input id="dn" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your WhatsApp number" aria-label="Your WhatsApp number" required pattern="[0-9+ ]{9,16}"><button class="btn">Tell me</button></div><p>One message when the price drops. Nothing else.</p></form>
+</section>
+</main>
+
+<footer>
+  <a class="word" href="#hero" aria-label="Kasafone, back to top" id="word"></a>
+  <div class="f1">
+    <div class="fa"><p>Not sure yet? Tell us your budget and we will send you one or two good choices.</p><button class="btn inv" data-wa>Ask on WhatsApp</button></div>
+    <div><h3>By budget</h3><button data-fm="0">Under GH₵2,500</button><button data-fm="2">Under GH₵4,500</button><button data-fm="4">Under GH₵7,500</button><button data-all>All phones</button></div>
+    <div><h3>By brand</h3><button data-fb="Apple">iPhone</button><button data-fb="Samsung">Samsung</button><button data-fb="Tecno">Tecno</button><button data-fb="Infinix">Infinix</button><button data-fb="Xiaomi">Xiaomi</button><button data-fb="Google">Google Pixel</button></div>
+    <div><h3>Help</h3><a href="#checked">How we check</a><a href="#versus">Compare two phones</a><a href="#trade">Trade in your phone</a><a href="#delivery">Delivery and payment</a><a href="#help">Warranty and returns</a></div>
+  </div>
+  <p class="f2"><span>MTN MoMo, Telecel Cash, AT Money, Visa, Mastercard and cash on delivery in Accra and Tema.</span><span>Homepage design concept. The shop name, prices, stock, policies and reviews are samples. Phone pictures are illustrations made for this design.</span></p>
+</footer>
+
+<div class="mbar" id="mbar"><a class="btn" href="#shop">See phones and prices</a><button data-wa aria-label="Ask on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4A8 8 0 1 1 8.200 18.900z"/></svg></button></div>
+<button class="why" id="why" aria-pressed="false">Why this layout?</button>
+<div class="veil" data-close></div>
+<aside class="cart" id="cart" role="dialog" aria-modal="true" aria-label="Your cart" inert>
+  <header><h2>Your cart</h2><button data-close aria-label="Close cart"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="scroll" id="cBody" data-lenis-prevent></div><div class="sum" id="cSum"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<script src="../vendor.js"></script>
+<script src="ring.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
