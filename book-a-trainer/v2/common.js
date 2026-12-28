@@ -214,3 +214,24 @@ document.addEventListener('toggle', function (e) {
   var box = l.closest('section') || l;
   Array.prototype.forEach.call(box.querySelectorAll('details[open]'), function (x) { if (x !== d) x.open = false; });
 }, true);
+
+/* footer menus open and close on phones (480px and below); wider screens show them in full */
+(function () {
+  var mq = window.matchMedia('(max-width:480px)');
+  function set() {
+    Array.prototype.forEach.call(document.querySelectorAll('.ft-g>div:not(.ft-b)'), function (d) {
+      var h = d.querySelector('h4'); if (!h) return;
+      var b = h.querySelector('button');
+      if (mq.matches && !b) {
+        b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+        var s = document.createElement('span'); while (h.firstChild) s.appendChild(h.firstChild); b.appendChild(s); h.appendChild(b);
+        b.addEventListener('click', function () { b.setAttribute('aria-expanded', String(d.classList.toggle('on'))); });
+        d.classList.add('ft-ac');
+      } else if (!mq.matches && b) {
+        var t = b.firstChild; while (t.firstChild) h.appendChild(t.firstChild); h.removeChild(b); d.classList.remove('ft-ac', 'on');
+      }
+    });
+  }
+  function on() { set(); mq.addEventListener('change', set); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', on); else on();
+})();
