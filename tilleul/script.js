@@ -203,7 +203,7 @@ function setLang(l) {
   $$('[data-p]').forEach(b => b.textContent = eur(b.dataset.p));
   $('[data-rate]').textContent = fr ? '4,8 sur 5' : '4.8 out of 5'; $('[data-ratetxt]').innerHTML = `<b>${fr ? '4,8' : '4.8'}</b><span>${STARS}${fr ? 'sur 5, d’après 612 avis' : 'out of 5, from 612 reviews'}</span>`;
   document.title = fr ? 'Tilleul, bistrot à Lyon 2e | Réserver une table' : 'Tilleul, bistro in Lyon 2e | Book a table';
-  renderBook(); renderStatus(); renderHours(); renderGift(); renderVoices(); setTab(tab); if (cart.open) renderCart(); if (noteBox) showNote(noteI);
+  renderBook(); renderStatus(); renderHours(); renderGift(); renderVoices(); setTab(tab); $$('[data-ver]').forEach(a => a.search = '?lang=' + l + (params.has('notes') ? '&notes=1' : '')); if (cart.open) renderCart(); if (noteBox) showNote(noteI);
 }
 
 /* ---------- events ---------- */
