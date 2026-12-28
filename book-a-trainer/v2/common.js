@@ -199,3 +199,10 @@
   function start() { build(); show(); gCookie(cur); if (cur !== 'en') load(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+/* example text in the Request a trainer pop-up */
+(function () {
+  var ph = { what: 'e.g. Medication refresher for our night staff', email: 'e.g. you@example.org' };
+  function fill() { document.querySelectorAll('.b-ov .b-form').forEach(function (f) { if (f.elements.what) Object.keys(ph).forEach(function (k) { var e = f.elements[k]; if (e && !e.placeholder) e.placeholder = ph[k]; }); }); }
+  function on() { new MutationObserver(fill).observe(document.body, { childList: true }); }
+  if (document.body) on(); else document.addEventListener('DOMContentLoaded', on);
+})();
