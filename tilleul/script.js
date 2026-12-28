@@ -374,4 +374,6 @@ function head() { $('.head').classList.toggle('stuck', scrollY > 20); }
 
 placeSlots(); setLang(lang); syncService(); setPic(); motion();
 if (params.get('notes') !== null) initNotes();
+/* keep language and service when switching version */
+document.addEventListener('click', e => { const a = e.target.closest('[data-ver]'); if (a) { const u = new URL(a.getAttribute('href'), location.href); u.search = new URLSearchParams({ lang, service: st.service, ...(params.has('notes') ? { notes: 1 } : {}) }); a.href = u; } });
 })();
