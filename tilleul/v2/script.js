@@ -100,7 +100,7 @@ const optD = () => daysFor(st.service).map(d => `<option value="${d}" ${d === st
 function renderBook() {
   $('[data-bar] [data-guests]').innerHTML = optG();
   $('[data-bar] [data-date]').innerHTML = optD();
-  renderStrips();
+  renderTimes();
   const c = `${t().cta} ${hour(st.time)}`;
   $('[data-cta]').textContent = c;
   $('[data-cta2]').textContent = c;
@@ -113,21 +113,31 @@ const SCENE = {
   midi: [['veloute', 'Velouté de petits pois', 'Green pea velouté'], ['tartine', 'Tartine de tomates', 'Tomato tartine'], ['truite', 'Truite grillée', 'Grilled trout'], ['salade', 'Grande salade du jardin', 'Big garden salad'], ['cochon', 'Côte de cochon', 'Wood-fired pork chop'], ['fraises', 'Crème et fraises', 'Cream and strawberries']],
   soir: [['toast', 'Un verre pour commencer', 'A glass to start'], ['tartine', 'Tomates au feu', 'Fire-kissed tomatoes'], ['boeuf', 'Bœuf à la braise', 'Beef over embers'], ['poisson', 'Poisson du jour', 'Catch of the day'], ['tagliatelles', 'Tagliatelles fraîches', 'Fresh tagliatelle'], ['chocolat', 'Gâteau chaud au chocolat', 'Warm chocolate cake']]
 };
-const strips = $('[data-slots]');
-let stripKey = '';
-function renderStrips() {
-  const key = st.service + st.date + lang, first = !stripKey;
-  if (key !== stripKey) {
-    stripKey = key;
-    strips.innerHTML = HOURS[st.service].map((h, i) => {
-      const n = left(st.date, h), [img, fr, en] = SCENE[st.service][i];
-      return `<button type="button" class="strip" data-time="${h}" ${n ? '' : 'disabled'}><img src="${img === 'toast' ? '' : '../'}images/${img}.webp" width="880" height="1040" alt=""><span class="strip-t"><b>${hour(h)}</b><em>${lang === 'fr' ? fr : en}</em>${n === 0 ? `<small>${t().full}</small>` : n < 5 ? `<small>${t().few(n)}</small>` : ''}</span></button>`;
-    }).join('');
-  }
-  $$('.strip').forEach(b => b.setAttribute('aria-pressed', b.dataset.time === st.time));
-  const on = $('.strip[aria-pressed=true]');
-  if (small.matches && on) strips.scrollTo({ left: on.offsetLeft - (strips.clientWidth - on.offsetWidth) / 2, behavior: first || calm ? 'instant' : 'smooth' });
+const list = $('[data-slots]'), shot = $('[data-shot]');
+let listKey = '', shown = '';
+const sceneAt = h => SCENE[st.service][HOURS[st.service].indexOf(h)];
+const dish = s => lang === 'fr' ? s[1] : s[2];
+function show(h) {
+  const s = sceneAt(h), key = s[0] + lang; if (key === shown) return; shown = key;
+  const f = document.createElement('figure'), im = new Image(), c = document.createElement('figcaption');
+  im.alt = ''; im.width = 1700; im.height = 900; im.src = `images/w-${s[0]}.webp`; c.textContent = dish(s); f.append(im, c);
+  const add = () => { if (key !== shown) return; shot.append(f); setTimeout(() => { while (shot.lastElementChild === f && shot.children.length > 1) shot.firstElementChild.remove(); }, 850); };
+  shot.children.length ? im.decode().catch(() => {}).then(add) : add();
 }
+function renderTimes() {
+  const key = st.service + st.date + lang;
+  if (key !== listKey) {
+    listKey = key;
+    list.innerHTML = HOURS[st.service].map(h => { const n = left(st.date, h); return `<button type="button" class="t-row" data-time="${h}" ${n ? '' : 'disabled'}><b>${hour(h)}</b><em>${dish(sceneAt(h))}</em>${n === 0 ? `<small>${t().full}</small>` : n < 5 ? `<small>${t().few(n)}</small>` : ''}</button>`; }).join('');
+  }
+  $$('.t-row').forEach(b => b.setAttribute('aria-pressed', b.dataset.time === st.time));
+  show(st.time);
+}
+if (matchMedia('(hover:hover)').matches) {
+  list.addEventListener('mouseover', e => { const b = e.target.closest('.t-row:not(:disabled)'); b && show(b.dataset.time); });
+  list.addEventListener('mouseleave', () => show(st.time));
+}
+addEventListener('load', () => HOURS[st.service].forEach(h => { new Image().src = `images/w-${sceneAt(h)[0]}.webp`; }));
 function renderStatus() {
   const el = $('[data-status]'), d = dow(todayISO), late = d === 0 ? '14:30' : '14:00';
   const mid = isOpen(todayISO, 'midi') && clock >= '12:00' && clock < late, eve = isOpen(todayISO, 'soir') && clock >= '19:00' && clock < '22:00';
@@ -286,7 +296,6 @@ body.addEventListener('input', e => { const l = e.target.closest('.bad'); if (l)
 body.addEventListener('submit', e => { e.preventDefault(); finish(); });
 $$('.seat').forEach(s => ['mouseenter', 'focus'].forEach(n => s.addEventListener(n, () => $$('.seat').forEach(x => x.classList.toggle('is-on', x === s)))));
 $$('dialog').forEach(d => d.addEventListener('close', () => { lenis && lenis.start(); if (d === cart && st.step === 'done') { st.step = 'edit'; st.table = false; st.gifts = []; st.extras.clear(); } }));
-small.addEventListener('change', renderStrips);
 
 function finish() {
   const f = $('[data-form]'), n = f.elements.name, m = f.elements.mail, okN = n.value.trim(), okM = /^\S+@\S+\.\S+$/.test(m.value);
@@ -303,9 +312,9 @@ function ics() {
 
 /* ---------- design notes (?notes=1) ---------- */
 const NOTES = [
-  { fr: ['Chaque heure est une photo', 'Six horaires, six moments du repas. On choisit une heure en choisissant une envie : la photo s’ouvre et le bouton se met à jour. Le client réserve sans avoir l’impression de remplir un formulaire.'], en: ['Every time slot is a photo', 'Six times, six moments of the meal. People pick a time by picking a craving: the photo opens and the button updates. Guests book without feeling they are filling in a form.'] },
+  { fr: ['Chaque heure est une photo', 'Une grande photo et, à côté, la liste claire des heures avec un plat et les places restantes. Passer sur une heure change la photo, cliquer met le bouton à jour. Tout est lisible sans rien ouvrir.'], en: ['Every time slot is a photo', 'One large photo and, beside it, a clear list of times with a dish and the seats left. Moving over a time changes the photo, clicking updates the button. Everything is readable without opening anything.'] },
   { fr: ['Réserver en haut à droite', 'Couverts, jour et heure sont déjà remplis avec la prochaine bonne table. Le bouton dit l’heure exacte, et l’annulation gratuite est écrite juste dessous.'], en: ['Booking at the top right', 'Guests, day and time are already filled in with the next good table. The button gives the exact time, and free cancellation is written just below.'] },
-  { fr: ['Une seule phrase pour rassurer', 'Note, rapidité, terrasse, produits locaux. Une phrase se lit plus vite que quatre icônes, et les chiffres en couleur se repèrent en un coup d’œil.'], en: ['One sentence to reassure', 'Rating, speed, outdoor seats, local produce. One sentence reads faster than four icons, and the coloured figures stand out at a glance.'] },
+  { fr: ['Quatre preuves en un coup d’œil', 'Note, rapidité, terrasse, produits locaux. Chaque réponse a son grand chiffre et son image, donc on comprend sans vraiment lire.'], en: ['Four proofs at a glance', 'Rating, speed, outdoor seats, local produce. Each answer has its own big number and visual, so people understand without really reading.'] },
   { fr: ['Une carte qui se regarde', 'Chaque plat a sa photo, son prix et ses filtres. On voit toute la carte sans cliquer ni télécharger de PDF. La formule arrive à la fin, quand le choix est mûr.'], en: ['A menu you can see', 'Every dish has its photo, price and filters. The full menu is visible with no click and no PDF to download. The set menu comes last, once people are ready to choose.'] },
   { fr: ['Choisir sa place, c’est déjà réserver', 'La photo change en passant sur chaque lieu. Un clic ouvre la réservation avec la place déjà sélectionnée.'], en: ['Choosing a seat is already booking', 'The photo changes as you move over each place. One click opens the booking with that seat already selected.'] },
   { fr: ['Un mot que l’on retient', 'Le feu est ce qui distingue ce restaurant. Le mot est rempli de vraies flammes : une seule idée forte, sans vidéo lourde, donc la page reste rapide.'], en: ['One word people remember', 'Fire is what sets this restaurant apart. The word is filled with real flames: one strong idea with no heavy video, so the page stays fast.'] },
@@ -339,15 +348,17 @@ function motion() {
   const dock = $('[data-dock]');
   let barIn = true, lastIn = false; const upd = () => dock.classList.toggle('show', !barIn && !lastIn);
   new IntersectionObserver(([e]) => { barIn = e.isIntersecting || e.boundingClientRect.top > 0; upd(); }).observe($('[data-bar]'));
-  new IntersectionObserver(([e]) => { lastIn = e.isIntersecting; upd(); }).observe($('.last'));
+  const ends = new Set(), endIO = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? ends.add(e.target) : ends.delete(e.target)); lastIn = ends.size > 0; upd(); });
+  $$('.last, .foot').forEach(e => endIO.observe(e));
   if (calm || !window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
   if (window.Lenis && matchMedia('(pointer:fine)').matches) {
     lenis = new Lenis({ anchors: { offset: -70 } });
     lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(x => lenis.raf(x * 1000)); gsap.ticker.lagSmoothing(0);
   }
-  gsap.from('.strip', { clipPath: 'inset(100% 0% 0% 0% round 18px)', duration: 1, stagger: .07, ease: 'power4.out', clearProps: 'clipPath' });
-  gsap.from('.strip img', { scale: 1.35, duration: 1.5, stagger: .07, ease: 'power3.out', clearProps: 'transform' });
+  gsap.from('.shot', { clipPath: 'inset(0% 100% 0% 0% round 22px)', duration: 1.1, ease: 'power4.out', clearProps: 'clipPath' });
+  gsap.from('.t-row', { opacity: 0, x: 24, duration: .6, stagger: .05, delay: .2, ease: 'power3.out', clearProps: 'opacity,transform' });
+  gsap.from('.arc', { strokeDasharray: '0 100', duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '.facts', start: 'top 75%' } });
   gsap.fromTo('.fire h2', { '--fz': '190%' }, { '--fz': '112%', ease: 'none', scrollTrigger: { trigger: '.fire', start: 'top bottom', end: 'bottom 40%', scrub: true } });
   gsap.fromTo('.road', { '--grow': 0 }, { '--grow': 1, ease: 'none', scrollTrigger: { trigger: '.road', start: 'top 90%', end: 'top 25%', scrub: .4 } });
   gsap.fromTo('.seats', { clipPath: 'inset(0% 7% 0% 7% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 28px)', ease: 'none', scrollTrigger: { trigger: '.seats', start: 'top bottom', end: 'top 15%', scrub: true } });
