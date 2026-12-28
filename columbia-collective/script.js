@@ -42,4 +42,9 @@ if($('name')){
     document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches?document.startViewTransition(go):go();
   });
 }
-$('bookBtn').addEventListener('click',()=>{$('note').textContent='Preview only: on the real site this opens your booking page.'});
+$('bookBtn')?.addEventListener('click',()=>{$('note').textContent='Preview only: on the real site this opens your booking page.'});
+let timer;
+document.querySelectorAll('[data-to]').forEach(b=>b.addEventListener('click',()=>{
+  const t=$('toast');t.textContent=`Preview only: on the real site this opens your ${b.dataset.to} page.`;t.classList.add('on');
+  clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('on'),3500);
+}));
