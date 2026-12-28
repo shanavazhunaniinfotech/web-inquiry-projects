@@ -12,10 +12,10 @@
     { id: 'tax', when: 'Before you leave', name: 'Tax return and super help', why: 'Check for a refund and claim your super.', cta: 'Get tax help', link: '', i: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6' }
   ];
   var STAGES = [
-    { tab: 'Before you go', img: '../img/trail', alt: 'Two backpackers on a coastal trail', h: 'Pick the right visa first', p: 'Your passport decides whether you apply for subclass 417 or 462. Check that before you pay for flights.', todo: ['See if you need the 417 or the 462', 'Check your health cover', 'Copy your passport and visa papers'], guide: ['Read the visa guide', 'specified-work-visa-rules/'], add: 'cover' },
-    { tab: 'First week', img: '../img/cafe', alt: 'Backpacker using a phone at a cafe beside Sydney Harbour', h: 'Phone, bank, tax number', p: 'Do them in that order. The bank and most employers will ask for an Australian number.', todo: ['Get an Australian SIM card', 'Finish your bank identity check', 'Apply for your free Tax File Number'], guide: ['Read the arrival guide', 'australian-bank-account-arrival-checklist/'], add: 'sim' },
-    { tab: 'On the farm', img: 'img/picker', alt: 'Workers tipping apples into a bin in an orchard', h: 'Make every day count', p: 'The postcode and the type of work both have to qualify. Check them before your first shift.', todo: ['Use the postcode of the farm itself', 'Confirm the work is on the approved list', 'Keep every payslip and your contract'], guide: ['Read the regional work guide', 'eligible-postcodes/'], add: 'bank' },
-    { tab: 'Going home', img: '../img/sydney', alt: 'Sydney Opera House and Harbour Bridge', h: 'Take your money with you', p: 'Check your tax and find every super account your employers opened for you.', todo: ['Check your income statement in myGov', 'Find all of your super accounts', 'Claim your super once your visa has ended'], guide: ['Read the tax and super guide', 'tfn-superannuation-guide/'], add: 'tax' }
+    { tab: 'Before you go', img: '../img/trail', alt: 'Two backpackers on a coastal trail', h: 'Pick the right visa first', todo: ['See if you need the 417 or the 462', 'Check your health cover', 'Copy your passport and visa papers'], guide: ['Read the visa guide', 'specified-work-visa-rules/'], add: 'cover' },
+    { tab: 'First week', img: '../img/cafe', alt: 'Backpacker using a phone at a cafe beside Sydney Harbour', h: 'Phone, bank, tax number', todo: ['Get an Australian SIM card', 'Finish your bank identity check', 'Apply for your free Tax File Number'], guide: ['Read the arrival guide', 'australian-bank-account-arrival-checklist/'], add: 'sim' },
+    { tab: 'On the farm', img: 'img/picker', alt: 'Workers tipping apples into a bin in an orchard', h: 'Make every day count', todo: ['Use the postcode of the farm itself', 'Confirm the work is on the approved list', 'Keep every payslip and your contract'], guide: ['Read the regional work guide', 'eligible-postcodes/'], add: 'bank' },
+    { tab: 'Going home', img: '../img/sydney', alt: 'Sydney Opera House and Harbour Bridge', h: 'Take your money with you', todo: ['Check your income statement in myGov', 'Find all of your super accounts', 'Claim your super once your visa has ended'], guide: ['Read the tax and super guide', 'tfn-superannuation-guide/'], add: 'tax' }
   ];
   /* Sample vans, prices and deals until rental partners are connected. */
   var PLACES = ['Cairns', 'Airlie Beach', 'Bundaberg', 'Brisbane', 'Byron Bay', 'Sydney', 'Melbourne'];
@@ -35,11 +35,11 @@
   ];
   var NOTES = [
     ['.copy', 'Why this is first', 'Backpackers search for things like fruit picking in January. The map answers it straight away, and each town can later have its own page for Google.', 'Earns through job clicks and featured farms.'],
-    ['.days-in > div', 'Why here', 'Next they ask if the work will be enough for a visa. Writing it as a sentence makes it quick on a phone.', 'Brings people back before March 2027.'],
+    ['.days-h', 'Why here', 'Next they ask if the work will be enough for a visa. Four taps give a clear date and the days for each month.', 'Brings people back before March 2027.'],
     ['.post h2', 'Why one big number', 'It does one job, so it needs no instructions.'],
     ['.jobs-in > div + div', 'Why here', 'They know the season, the date and the postcode, so they are ready to apply.', 'Earns through featured jobs paid by farms.'],
     ['.vs', 'Why after jobs', 'The road trip is the reward. People see the full price, not just the night rate.', 'Earns a commission on each booking. Likely the highest value offer.'],
-    ['.guides h2', 'Why four photos', 'Each visitor opens only the part they are in, with one matching offer.', 'Earns through SIM, bank and insurance partners.'],
+    ['.guides h2', 'Why four steps', 'Everyone can spot where they are in one look, and each step has one matching offer.', 'Earns through SIM, bank and insurance partners.'],
     ['.end h2', 'Why last', 'A harvest alert is a real reason to leave an email.', 'Builds a list you can send jobs and offers to.']
   ];
 
@@ -102,17 +102,35 @@
     if (e.target.closest('[data-next]')) { var i = sel; do i = (i + 1) % TOWNS.length; while (!pins[i].classList.contains('on')); pick(i); $('[data-next]').focus(); } });
   setMonth(month); addEventListener('resize', labels); if (document.fonts) document.fonts.ready.then(labels);
 
+  /* Footer: small map and links to regions in season this month */
+  var nowM = now.getMonth() + 1, nowT = FIRST.map(function (n) { return TOWNS.map(function (t) { return t[0]; }).indexOf(n); }).filter(function (i) { return crops(TOWNS[i], nowM).length; }).slice(0, 4);
+  $('#fMon').textContent = 'In season in ' + MON[nowM - 1];
+  $('#fNow').innerHTML = nowT.map(function (i) { return '<a href="#top" data-town="' + i + '">' + TOWNS[i][0] + '</a>'; }).join('');
+  $('#fMap').innerHTML = '<svg viewBox="-20 -20 1040 ' + (LAND_H + 40) + '" aria-hidden="true"><path class="reef r2" d="' + LAND + '"/><path class="reef" d="' + LAND + '"/><g clip-path="url(#au)"><image href="img/land.webp" x="-10" y="-10" width="1020" height="' + (LAND_H + 20) + '" preserveAspectRatio="xMidYMid slice"/></g>' + nowT.map(function (i) { return '<circle cx="' + TOWNS[i][2] + '" cy="' + TOWNS[i][3] + '" r="17"/>'; }).join('') + '</svg>';
+  $('#fNow').addEventListener('click', function (e) { var a = e.target.closest('[data-town]'); if (a) { setMonth(nowM); pick(+a.dataset.town); } });
+
   /* ---------- Visa days ---------- */
+  var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], val = function (n) { return $('[name=' + n + ']:checked').value; };
   var dn = $('#done'), st = $('#start'); st.min = iso(today); st.value = iso(Math.max(today + 7 * DAY, today));
   function days() {
-    var uk = $('#pp').value === 'uk', third = $('#yr').value === '3', d = Math.min(200, +dn.value.replace(/\D/g, '') || 0), s = Date.parse(st.value), out = $('#ans');
-    if (!s || s < today) { s = today; }
-    if (uk) { out.innerHTML = '<p class="a-d">No farm days needed</p><p>UK passport holders do not have to do specified work for a second or third visa.</p>'; return; }
-    var need = third ? 179 : 88, fin = d >= need ? today : s + (need - d - 1) * DAY, late = fin > CUT;
-    if (late && !third) { need = 120; fin = d >= need ? today : s + (need - d - 1) * DAY; }
-    var ready = d >= need, span = Math.max(fin, CUT + DAY) - today || 1, pos = function (t) { return Math.max(0, Math.min(100, (t - today) / span * 100)); };
-    out.innerHTML = '<p class="a-d">' + (ready ? 'You have your ' + need + ' days' : say(fin, 1)) + '</p><p>' + (ready ? '' : 'That is day ' + need + ' if you work full time every week. ') + (late ? 'It is after the rules change, so you will also need an invitation. You can register now.' : 'Apply by 28 February 2027 to use the current rules.') + '</p>' +
-      '<div class="bar" aria-hidden="true"><i style="left:' + pos(ready ? today : s) + '%;right:' + (100 - pos(fin)) + '%"></i><u style="left:' + pos(CUT + DAY) + '%" class="' + (pos(CUT + DAY) > 60 ? 'r' : '') + '"><span>New rules, 1 Mar 2027</span></u></div>';
+    var uk = val('pp') === 'uk', third = val('yr') === '3', d = Math.min(200, +dn.value.replace(/\D/g, '') || 0), s = Date.parse(st.value), out = $('#ans');
+    if (!s || s < today) s = today;
+    $('#startSay').textContent = WD[new Date(s).getUTCDay()] + ' ' + say(s, 1);
+    $('.q2').classList.toggle('off', uk); $$('.q2 input,.q2 button').forEach(function (e) { e.disabled = uk; });
+    var guide = '<a class="btn ghost" href="' + SITE + 'working-holiday-visa-changes-second-third-visas/" target="_blank" rel="noopener">Read the visa guide</a>', job = '<a class="btn lite" href="https://mybackpackerjobs.com.au/jobs/" target="_blank" rel="noopener">Find farm work</a>';
+    if (uk) { out.innerHTML = '<p class="tag ok">Exempt</p><p class="a-k">With a UK passport</p><p class="a-d">No farm days needed</p><p class="a-t">You do not have to do specified work for a second or third visa, and you do not need an invitation.</p><div class="a-b">' + guide + '</div>'; return; }
+    var need = third ? 179 : 88, end = function () { return d >= need ? today : s + (need - d - 1) * DAY; }, fin = end(), late = fin > CUT;
+    if (late && !third) { need = 120; fin = end(); }
+    var ready = d >= need, cells = '';
+    if (!ready) {
+      var a = new Date(s), y = a.getUTCFullYear(), m = a.getUTCMonth(), t = Date.UTC(y, m, 1);
+      while (t <= fin) {
+        var nx = Date.UTC(y, ++m, 1), len = (nx - t) / DAY, from = Math.max(s, t), n = (Math.min(fin + DAY, nx) - from) / DAY;
+        cells += '<li><i><b style="left:' + (from - t) / DAY / len * 100 + '%;width:' + n / len * 100 + '%"></b></i><span>' + MON[new Date(t).getUTCMonth()].slice(0, 3) + '</span><em>' + n + '</em></li>'; t = nx;
+      }
+    }
+    out.innerHTML = '<p class="tag' + (late ? '' : ' ok') + '">' + (late ? 'New rules apply' : 'Current rules apply') + '</p><p class="a-k">' + (ready ? 'You can stop counting' : 'You reach ' + need + ' days on') + '</p><p class="a-d">' + (ready ? 'You have your ' + need + ' days' : say(fin, 1)) + '</p><p class="a-t">' + (late ? 'You will also need an invitation before you apply. You can register now.' : 'Apply by 28 February 2027 to use the current rules.') + '</p>' +
+      (cells ? '<div class="cal"><p>Days to work each month, if you work full time every week</p><ul>' + cells + '</ul></div>' : '') + '<div class="a-b">' + (ready ? '' : job) + guide + '</div>';
   }
   $('#mad').addEventListener('input', days); $('#mad').addEventListener('change', function () { dn.value = Math.min(200, +dn.value.replace(/\D/g, '') || 0); if (st.value && st.value < st.min) st.value = st.min; days(); });
   $$('.step button').forEach(function (b) { b.addEventListener('click', function () { dn.value = Math.max(0, Math.min(200, (+dn.value || 0) + +b.dataset.s)); days(); }); });
@@ -144,7 +162,7 @@
       return '<li class="' + (on ? 'on' : '') + (ok[s.id] ? ' ok' : '') + (s === next ? ' next' : '') + '">' + w + '<div class="card">' + icon(s) + '<div><h4>' + s.name + '</h4><p>' + (s.id === 'van' && on && van ? van : s.why) + '</p>' +
         (on ? '<div class="c-act"><button class="btn sm" data-go="' + s.id + '">' + s.cta + '</button><label><input type="checkbox" data-ok="' + s.id + '"' + (ok[s.id] ? ' checked' : '') + '>Done</label><button class="rm" data-rm="' + s.id + '" aria-label="Remove ' + s.name + '">Remove</button></div><p class="c-msg" role="status"></p>' : '<button class="btn sm ' + (s === next ? '' : 'line') + '" data-add="' + s.id + '" aria-label="Add ' + s.name + '">Add to my trip</button>') + '</div></div></li>';
     }).join('') + '</ol>';
-    $$('.p-add').forEach(function (b) { var on = trip.indexOf(b.dataset.add) > -1; b.textContent = on ? 'In my trip' : 'Add to my trip'; b.classList.toggle('in', on); });
+    $$('.p-add').forEach(function (b) { var on = trip.indexOf(b.dataset.add) > -1; b.textContent = on ? 'In my trip' : 'Add to my trip'; b.setAttribute('aria-label', step(b.dataset.add).name + ', ' + b.textContent.toLowerCase()); b.classList.toggle('in', on); });
   }
   var box = $('#drawer'), shade = $('.shade'), back;
   function open() { if (!box.inert) return; back = document.activeElement; box.inert = false; shade.hidden = false; void shade.offsetWidth; root.classList.add('open'); $('.x').focus(); }
@@ -184,13 +202,11 @@
   vans();
 
   /* ---------- Guides ---------- */
-  var fold = $('#fold');
-  fold.innerHTML = STAGES.map(function (s, i) {
-    return '<article><button class="f-tab" aria-expanded="false" aria-controls="f' + i + '"><img src="' + s.img + '.webp" alt="' + s.alt + '" width="900" height="1200" loading="lazy"><span>' + s.tab + '</span></button><div class="f-in" id="f' + i + '"><div><h3>' + s.h + '</h3><p>' + s.p + '</p><ul>' + s.todo.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><div class="f-act"><a class="btn" href="' + SITE + s.guide[1] + '" target="_blank" rel="noopener">' + s.guide[0] + '</a></div><div class="f-off">' + icon(step(s.add)) + '<p><b>' + step(s.add).name + '</b>' + step(s.add).why + '</p><button class="btn sm line p-add" data-add="' + s.add + '"></button></div></div></div></article>';
+  $('#fold').innerHTML = STAGES.map(function (s) {
+    var o = step(s.add);
+    return '<li><img src="' + s.img + '.webp" alt="' + s.alt + '" width="900" height="1200" loading="lazy"><div class="r-in"><h3>' + s.tab + '</h3><p>' + s.h + '</p><ul>' + s.todo.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul><a class="btn" href="' + SITE + s.guide[1] + '" target="_blank" rel="noopener">' + s.guide[0] + '</a></div><div class="r-off">' + icon(o) + '<b>' + o.name + '</b><button class="btn sm line p-add" data-add="' + s.add + '" aria-label="Add ' + o.name + ' to my trip"></button></div></li>';
   }).join('');
-  function show(i) { $$('article', fold).forEach(function (a, j) { a.classList.toggle('on', i === j); $('.f-tab', a).setAttribute('aria-expanded', i === j); $('.f-in', a).inert = i !== j; }); }
-  fold.addEventListener('click', function (e) { var b = e.target.closest('.f-tab'); if (b) show($$('.f-tab', fold).indexOf(b)); });
-  show(1); draw();
+  draw();
 
   /* ---------- Forms, menu, notes ---------- */
   document.addEventListener('submit', function (e) { var f = e.target; if (!f.matches('.mail')) return; e.preventDefault(); $('.msg', f).textContent = f.dataset.done; });
