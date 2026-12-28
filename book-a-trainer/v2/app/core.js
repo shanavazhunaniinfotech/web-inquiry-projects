@@ -34,7 +34,7 @@ A.d = (s, o) => s ? dt(s).toLocaleDateString('en-GB', o || { day: 'numeric', mon
 A.ds = s => A.d(s, { day: 'numeric', month: 'short' });
 A.dl = s => A.d(s, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 A.stamp = () => 'Today, ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-A.gbp = n => '£' + Number(n).toLocaleString('en-GB', { maximumFractionDigits: 2 });
+A.gbp = n => { const v = Math.round(Number(n) * 100) / 100; return (v < 0 ? '-£' : '£') + Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
 A.cr = n => `${n} credit${n === 1 ? '' : 's'}`;
 A.pl = (n, w, ws) => `${n} ${n === 1 ? w : ws || w + 's'}`;
 A.ini = n => { const q = /(\w)\w* (\d+)$/.exec(n); if (q) return q[1].toUpperCase() + q[2]; const w = String(n).split(' '); return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
@@ -137,7 +137,7 @@ A.cal = (k, items, legend, extra = '') => {
 };
 
 /* ---------- charts: always with words and numbers beside them ---------- */
-const CC = A.CC = ['c0', 'c1', 'c2', 'c3', 'c4'];
+const CC = A.CC = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'];
 A.donut = (seg, mid, sub, pick, on) => { const tot = seg.reduce((n, x) => n + x[1], 0) || 1; let a = 0; const R = 70, C = 2 * Math.PI * R;
   return `<div class="a-do"><div class="a-dw"><svg viewBox="0 0 180 180" role="img" aria-label="${esc(seg.map(x => x[0] + ' ' + x[1]).join(', '))}">${seg.map((x, i) => { const l = x[1] / tot * C, r = x[1] ? `<circle class="${CC[i]}" cx="90" cy="90" r="${R}" fill="none" stroke-width="${on === x[0] ? 32 : 26}" stroke-dasharray="${Math.max(0, l - 3)} ${C - Math.max(0, l - 3)}" stroke-dashoffset="${-a}" transform="rotate(-90 90 90)" ${pick ? `data-a="${fn(() => pick(x[0]))}" style="cursor:pointer"` : ''}><title>${esc(x[0])}: ${x[1]}</title></circle>` : ''; a += l; return r; }).join('')}</svg><div><b>${mid}</b><small>${sub}</small></div></div><ul>${seg.map((x, i) => `<li>${pick ? `<button type="button" class="${on === x[0] ? 'on' : ''}" aria-pressed="${on === x[0]}" data-a="${fn(() => pick(x[0]))}">` : '<span>'}<i class="${CC[i]}"></i>${x[0]}<b>${x[1]}</b>${pick ? '</button>' : '</span>'}</li>`).join('')}</ul></div>`; };
 A.stack = (keys, rows, pick, on) => `<div class="a-sk"><div class="a-lg">${keys.map((k, i) => `<span><i class="${CC[i]}"></i>${k}</span>`).join('')}</div>${rows.map(r => { const t = r[1].reduce((n, x) => n + x, 0) || 1; return `<button type="button" class="${on === r[0] ? 'on' : ''}" aria-pressed="${on === r[0]}" data-a="${fn(() => pick(r[0]))}"><span>${esc(r[0])}</span><span class="a-skb">${r[1].map((v, i) => v ? `<i class="${CC[i]}" style="flex:${v}" title="${esc(keys[i])}: ${v}"></i>` : '').join('')}</span><b>${Math.round(r[1][0] / t * 100)}%</b></button>`; }).join('')}</div>`;

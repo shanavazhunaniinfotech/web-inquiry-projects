@@ -1,7 +1,7 @@
 /* Example content only. Every person, organisation and figure here is made up for the prototype. Dates move with today's date. */
 (() => {
 'use strict';
-const D = A.day, KEY = A.KEY = 'bat_app_19';
+const D = A.day, KEY = A.KEY = 'bat_app_20';
 A.SECTORS = ['Care Providers', 'Education Providers', 'Local Authorities', 'Charities', 'Children’s Services & Fostering', 'Housing Associations', 'NHS & Healthcare', 'Hospices & Palliative Care', 'Mental Health Services', 'Learning Disability Services', 'Domiciliary Care', 'Supported Living', 'Early Years & Nurseries', 'Further & Higher Education', 'Youth Services', 'Faith & Community Groups', 'Emergency Services', 'Construction & Trades', 'Manufacturing & Warehousing', 'Hospitality & Catering', 'Retail', 'Transport & Logistics', 'Professional Services', 'Financial Services', 'Legal Services', 'Technology', 'Sports & Leisure', 'Agriculture & Environment', 'Security Services', 'Voluntary & Social Enterprise'];
 A.SUBJECTS = ['Safeguarding Adults', 'Safeguarding Children', 'First Aid at Work', 'Paediatric First Aid', 'Emergency First Aid at Work', 'Mental Health First Aid', 'Moving & Handling', 'Infection Prevention & Control', 'Medication Administration', 'Fire Safety', 'Dementia Awareness', 'End of Life Care', 'Mental Capacity Act', 'Food Hygiene', 'Autism Awareness', 'Positive Behaviour Support', 'Conflict Management', 'Equality & Diversity', 'Data Protection', 'Health & Safety', 'Lone Working', 'Leadership & Management', 'Care Planning', 'Epilepsy Awareness', 'Diabetes Awareness', 'Trauma Informed Practice'];
 A.LEVELS = [['Level 1', 'An introduction for people new to the subject.'], ['Level 2', 'Core knowledge and practical skills for frontline staff.'], ['Level 3', 'Applying the subject confidently in day-to-day practice.'], ['Level 4', 'Experienced practitioners, complex situations and supervising others.'], ['Level 5', 'Managers and leads who set standards for a service.'], ['Level 6', 'Specialist and advanced professional practice.']];
@@ -225,14 +225,14 @@ A.myA = s => A.mem ? A.db.alloc.find(a => a.s === s.id && a.m === A.me() && ['Pe
 A.dlv = s => A.role === 'trainer' && (s.t === A.me() || (A.myA(s) || {}).st === 'Accepted');
 A.left = s => Math.max(0, s.cap - s.b.length);
 A.prov = s => s.host ? A.nm(s.host) : A.nm(s.org);
-A.country = s => s.fmt === 'Virtual' ? '' : Object.keys(A.UK).find(k => A.UK[k].includes(s.venue.town)) || 'England';
+A.country = s => s.fmt !== 'At venue' ? '' : Object.keys(A.UK).find(k => A.UK[k].includes(s.venue.town)) || 'England';
 A.lngOf = s => s.lng || 'English';
 /* a new session starts in the language you read the site in */
 A.lngNow = () => { const c = window.BAT && BAT.lang ? BAT.lang.en(BAT.lang.cur()) : 'English'; return A.LNGS.find(l => l === c) || 'English'; };
 /* 9 website sectors: match the exact name or one of its detailed sectors */
 A.in9 = (sec, v) => sec === v || (A.SEC9[v] || []).includes(sec);
 A.cityOpts = () => [...new Set([...A.CITIES, ...A.db.sessions.filter(s => s.venue && s.venue.town).map(s => s.venue.town)])].sort((a, b) => a.localeCompare(b));
-A.place = s => s.fmt === 'Virtual' ? 'Online' : s.venue.town;
+A.place = s => s.fmt !== 'At venue' ? 'Online' : s.venue.town;
 A.durL = n => n >= 60 ? (n % 60 ? `${Math.floor(n / 60)} hr ${n % 60} min` : `${n / 60} hr${n > 60 ? 's' : ''}`) : n + ' min';
 A.past = s => s.d < A.today;
 A.mine = s => { const m = A.me(); return A.role === 'organisation' ? s.org === m || s.conn === m : A.role === 'trainer' ? A.dlv(s) || s.host === m : false; };
@@ -254,10 +254,12 @@ A.paid = s => { const c = s.b.filter(b => b.st !== 'Cancelled' && b.cr); return 
 A.comm = s => { const a = A.db.acct[s.host || s.org], k = a ? a.plan : (A.O(s.org) || {}).plan, l = A.db.pricing.plans[s.host ? 'trainer' : 'org']; return (l.find(p => p.k === k) || l[0]).c; };
 /* one source for facts shown in more than one account: balances, plans and training records */
 A.syncDb = () => { const d = A.db; Object.keys(d.acct).forEach(id => { const o = id[0] === 'o' && A.O(id); if (o) { o.cr = d.acct[id].bal; o.plan = d.acct[id].plan; } });
-  d.comp.forEach(c => { const at = d.sessions.filter(s => s.sub === c.sub && s.b.some(b => b.p === c.l)), ct = d.certs.filter(x => x.p === c.l && at.some(s => s.id === x.s)).sort((a, b) => a.iss < b.iss ? 1 : -1)[0], b = c.base; let st = b.st;
+  d.comp = d.comp.filter(c => !c.oc); d.comp.forEach((c, ci) => { const at = d.sessions.filter(s => s.sub === c.sub && s.b.some(b => b.p === c.l)), ct = d.certs.filter(x => x.p === c.l && at.some(s => s.id === x.s)).sort((a, b) => a.iss < b.iss ? 1 : -1)[0], b = c.base; let st = b.st;
     if (ct) { c.done = ct.iss; c.due = ct.ren; c.src = 'Book A Trainer'; c.code = ct.code; st = !ct.ren ? 'Up to date' : ct.ren < A.today ? 'Expired' : ct.ren <= A.day(30) ? 'Due soon' : 'Up to date'; } else { c.done = b.done; c.due = b.due; c.code = ''; c.src = b.done ? 'VTH' : 'Book A Trainer'; }
     if (st !== 'Up to date' && at.some(s => s.st === 'Live' && !A.past(s))) st = 'Booked';
-    c.st = st; c.out = ct || b.st === 'Up to date' ? 'Completed' : at.some(s => s.st === 'Completed' && s.b.some(x => x.p === c.l && x.st === 'No-show')) ? 'Did not attend' : 'Not completed'; }); };
+    c.st = st; c.out = ct || b.st === 'Up to date' ? 'Completed' : at.some(s => s.st === 'Completed' && s.b.some(x => x.p === c.l && x.st === 'No-show')) ? 'Did not attend' : 'Not completed';
+    const nx = st === 'Booked' && at.find(s => s.st === 'Live' && !A.past(s)); c.fm = ct ? A.S(ct.s).fmt : b.done ? ci % 3 ? 'At venue' : 'Virtual' : nx ? nx.fmt : ''; });
+  if (A.ocComp) A.ocComp(d); };
 /* each organisation keeps its own set-up; a new one starts empty */
 const SC = ['cset', 'groups', 'vth', 'orgAlloc', 'jobs', 'addr', 'tpl', 'ctpl', 'orgLog'];
 const part = (o, f) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => f(k)));
