@@ -507,7 +507,7 @@ button.sh-link { padding: 0; }                                                  
 }
 @media (min-width: 621px) { #staff:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* S-025: smooth tabs */
-html:has(> body.shop) { scrollbar-gutter: stable; }   /* the page no longer moves sideways when the scrollbar comes and goes */
+@media (min-width: 681px) { html:has(> body.shop) { scrollbar-gutter: stable; } }   /* the page no longer moves sideways when the scrollbar comes and goes */
 .sh-tabs { position: relative; }
 .sh-tab { transition: color .25s, background-color .25s, border-color .25s; }
 @media (min-width: 681px) {
@@ -516,3 +516,10 @@ html:has(> body.shop) { scrollbar-gutter: stable; }   /* the page no longer move
 }
 [data-pane].is-moving { overflow: clip; overflow-clip-margin: 40px; align-content: start; }
 @media (prefers-reduced-motion: reduce) { .sh-tab, .sh-tabs.has-line::after { transition: none; } }
+/* S-026: session boxes: the "places left" label stays on one line; on phones it sits under the date */
+.sh-opt-r .sh-chip { white-space: nowrap; }
+@media (max-width: 380px) { .sh-rec .sh-chip { border-radius: 14px; line-height: 1.35; } }
+@media (max-width: 520px) {
+  .sh-opt:has(> .sh-opt-r > .sh-chip) { flex-direction: column; gap: 9px; }
+  .sh-opt:has(> .sh-opt-r > .sh-chip) .sh-opt-r { margin-left: 0; text-align: left; }
+}
