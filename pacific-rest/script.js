@@ -29,6 +29,20 @@
       todo: ['Check your income statement in myGov', 'Find all of your super accounts', 'See if you need to lodge a tax return', 'Claim your super once your visa has ended'],
       guide: ['Read the tax and super guide', 'tfn-superannuation-guide/'], kit: ['tax', 'van'] }
   ];
+  /* Campervans. Sample vans, prices and deals until rental partners are connected. */
+  var PLACES = ['Cairns', 'Airlie Beach', 'Bundaberg', 'Brisbane', 'Byron Bay', 'Sydney', 'Melbourne']; /* north to south */
+  var VANS = [
+    { id: 'turtle', name: 'Pop-top campervan', sleeps: 2, rate: 69, note: 'Cheapest on fuel and easy to park', alt: 'Silver campervan with its roof raised beside a lake' },
+    { id: 'pelican', name: 'High-top campervan', sleeps: 3, rate: 95, note: 'Stand up inside to cook and dress', alt: 'High-roof campervan with its side door open' },
+    { id: 'goanna', name: '4WD with rooftop tent', sleeps: 4, rate: 139, note: 'For dirt roads and beach tracks', alt: 'White four-wheel drive with a yellow rooftop tent' },
+    { id: 'dugong', name: 'Motorhome', sleeps: 4, rate: 159, note: 'Your own shower and toilet', alt: 'Motorhome parked near palm trees' }
+  ];
+  var DEALS = [
+    { id: 'early', big: '10% off', t: 'Book 60 days ahead', d: 'Suits you if you already know your last day on the farm.' },
+    { id: 'long', big: '15% off', t: 'Hire for 21 nights or more', d: 'Taken off the van price instead of the early deal.' },
+    { id: 'south', big: '$0 fee', t: 'Cairns to anywhere south', d: 'No one-way fee when you drive the van back down the coast.' }
+  ];
+  var CITIES = [['Cairns', 'cairns', 'Coral reef and fish near Cairns'], ['Airlie Beach', 'airlie', 'Beach and blue water from above'], ['Bundaberg', 'bundaberg', 'Sea turtle swimming underwater'], ['Brisbane', 'brisbane', 'Brisbane skyline and river'], ['Byron Bay', 'byron', 'Surfer riding inside a wave'], ['Sydney', 'sydney', 'Sydney Opera House and Harbour Bridge']];
   /* Regional Australia list, from the Eligible Postcodes guide */
   var AREAS = [
     ['New South Wales', '2311-2312 2328-2411 2420-2490 2536-2551 2575-2594 2618-2739 2787-2898'],
@@ -44,10 +58,12 @@
   var NOTES = [
     ['.h-copy', 'Why this is first', 'Everyone doing regional work asks this question. Answering it straight away keeps people on the page, and it is a tool other sites and hostels can link to.', 'Earns through job clicks and email signups.'],
     ['.src-in > p', 'Why here', 'The site gives visa and tax information, so trust comes first. These are the real official sources your guides already link to.'],
-    ['#stages .top2', 'Why four stages', 'A visitor only sees what matters to them right now, instead of four equal guide boxes. The offer matches what they are doing that week.', 'Earns through partner offers. This is the main income section.'],
+    ['.v-top > div', 'Why here', 'This is the search from australianbackpackers.net, made simpler. People see the full trip price straight away, and a few good deals instead of 55.', 'Earns a commission on each booking. Likely the highest value offer on the site.'],
+    ['#stages .top2', 'Why four stages', 'A visitor only sees what matters to them right now, instead of four equal guide boxes. The offer matches what they are doing that week.', 'Earns through partner offers. SIM cards, bank accounts and cover sit here.'],
     ['.rules .jump', 'Why here', 'The March 2027 change is urgent and people will be searching for it. A clear date gives them a reason to act now.', 'Brings Google visits.'],
     ['.post-in > div', 'Why a checker', 'Your postcode table is useful but hard to use on a phone. A checker gives the answer in one second and brings people back before each new job.', 'Leads straight to the jobs.'],
     ['#jobs .top2', 'Why here', 'People have just checked their days and a postcode, so they are ready for work.', 'Earns through featured spots paid by employers.'],
+    ['#cities h2', 'Why city pages', 'The reference site has a page for each city, and people search for things like campervan hire Cairns. Each tile would open its own page.', 'Brings Google visits.'],
     ['.pay-in > div', 'Why a checklist', 'It uses your own payslip article. People gladly share an email for something they need every payday.', 'Builds a list you can send offers and jobs to.'],
     ['#news h2', 'Why lower down', 'Tools bring people in, and articles keep them reading. New articles go here for Google.'],
     ['.faq-in > div', 'Why last', 'It clears up the last doubts, and short answers like these can show up in Google results.']
@@ -130,18 +146,18 @@
   update();
 
   /* ---------- Kit ---------- */
-  var kit = load('kit', []).filter(function (k) { return KIT[k]; }), done = load('done', {});
+  var kit = load('kit', []).filter(function (k) { return KIT[k]; }), done = load('done', {}), trip = load('trip', '');
   function sticker(k, cls) { return '<span class="stk ' + (cls || '') + '" style="--c:' + KIT[k].c + '" aria-hidden="true"><span>' + KIT[k].word + '</span></span>'; }
   function addBtn(k) { var on = kit.indexOf(k) > -1; return '<button class="btn sm' + (on ? ' in' : '') + '" data-add="' + k + '" aria-label="' + (on ? 'Open my kit, it has ' : 'Add to my kit: ') + KIT[k].name + '">' + (on ? 'In my kit' : 'Add to my kit') + '</button>'; }
   function drawKit() {
-    save('kit', kit); save('done', done);
+    save('kit', kit); save('done', done); save('trip', trip);
     $$('.count').forEach(function (c) { c.textContent = kit.length; });
     var n = kit.filter(function (k) { return done[k]; }).length, h = '';
     if (!kit.length) h = '<p class="k-lead">Everything you need sorted, in one list. Start with these three.</p>';
     else h = '<div class="prog"><p>' + (n === kit.length ? 'All sorted. Enjoy the trip.' : n + ' of ' + kit.length + ' sorted') + '</p><i><b style="width:' + n / kit.length * 100 + '%"></b></i></div>';
     h += '<ul class="k-list">' + kit.map(function (k) {
       var v = KIT[k];
-      return '<li class="' + (done[k] ? 'ok' : '') + '">' + sticker(k) + '<div><h3>' + v.name + '</h3><p>' + v.why + '</p><div class="k-act"><button class="btn sm" data-offer="' + k + '">' + v.cta + '</button><label><input type="checkbox" data-done="' + k + '"' + (done[k] ? ' checked' : '') + '>Sorted</label><button class="rm" data-rm="' + k + '" aria-label="Remove ' + v.name + '">Remove</button></div><p class="k-msg" role="status"></p></div></li>';
+      return '<li class="' + (done[k] ? 'ok' : '') + '">' + sticker(k) + '<div><h3>' + v.name + '</h3><p>' + (k === 'van' && trip ? trip : v.why) + '</p><div class="k-act"><button class="btn sm" data-offer="' + k + '">' + v.cta + '</button><label><input type="checkbox" data-done="' + k + '"' + (done[k] ? ' checked' : '') + '>Sorted</label><button class="rm" data-rm="' + k + '" aria-label="Remove ' + v.name + '">Remove</button></div><p class="k-msg" role="status"></p></div></li>';
     }).join('') + '</ul>';
     var sug = [];
     (kit.length ? kit.slice().reverse() : []).forEach(function (k) { KIT[k].next.forEach(function (x) { if (kit.indexOf(x) < 0 && sug.indexOf(x) < 0) sug.push(x); }); });
@@ -179,6 +195,7 @@
     if (t.hasAttribute('data-kit')) return openKit();
     if ((k = t.dataset.add)) {
       if (kit.indexOf(k) > -1) return openKit();
+      if (k === 'van') trip = '';
       kit.push(k);
       if (box.contains(t)) { drawKit(); drawOffers(); $('.x', box).focus(); return; }
       t.classList.add('in'); t.textContent = 'In my kit'; t.setAttribute('aria-label', 'Open my kit, it has ' + KIT[k].name);
@@ -190,6 +207,56 @@
     } else if ((k = t.dataset.pc)) { pc.value = k; checkPc(); }
   });
   box.addEventListener('change', function (e) { var k = e.target.dataset.done; if (k) { done[k] = e.target.checked; drawKit(); var i = $('[data-done="' + k + '"]', box); if (i) i.focus(); } });
+
+  /* ---------- Campervans ---------- */
+  var vF = $('#vFrom'), vT = $('#vTo'), vD = $('#vDate'), vN = $('#vN'), vP = $('#vP');
+  var iso = function (t) { return new Date(t).toISOString().slice(0, 10); };
+  vF.innerHTML = vT.innerHTML = PLACES.map(function (p) { return '<option>' + p + '</option>'; }).join('');
+  vF.value = 'Cairns'; vT.value = 'Sydney'; vD.min = iso(today); vD.value = iso(today + 70 * DAY);
+  function money(n) { return '$' + Math.round(n).toLocaleString('en-AU'); }
+  function price(v) {
+    var n = +vN.value, base = v.rate * n, ahead = (Date.parse(vD.value) - today) / DAY, on = [];
+    var off = n >= 21 ? .15 : ahead >= 60 ? .1 : 0;
+    if (off) on.push(n >= 21 ? 'long' : 'early');
+    var oneWay = vF.value !== vT.value, south = vF.value === 'Cairns' && oneWay;
+    if (south) on.push('south');
+    var fee = oneWay && !south ? 165 : 0;
+    return { full: base + fee, total: base * (1 - off) + fee, fee: fee, on: on };
+  }
+  function drawVans() {
+    if (!vD.value || vD.value < vD.min) vD.value = vD.min;
+    var ppl = +vP.value, list = VANS.filter(function (v) { return v.sleeps >= ppl; }), n = vN.value, on = price(VANS[0]).on;
+    $('#vSum').textContent = list.length + (list.length === 1 ? ' van' : ' van types') + ', ' + vF.value + (vF.value === vT.value ? ' return' : ' to ' + vT.value) + ', ' + n + ' nights from ' + say(Date.parse(vD.value));
+    $('#vList').innerHTML = list.map(function (v) {
+      var q = price(v);
+      return '<li><img src="img/van-' + v.id + '.webp" width="960" height="640" loading="lazy" alt="' + v.alt + '"><div><h3>' + v.name + '</h3><p>Sleeps ' + v.sleeps + '. ' + v.note + '.</p><p class="pr"><b>' + money(q.total) + '</b>' + (q.total < q.full ? ' <s>' + money(q.full) + '</s>' : '') + '<span>' + n + ' nights in total' + (q.fee ? ', with $165 one-way fee' : '') + '</span></p><button class="btn" data-van="' + v.id + '">Add to my kit</button></div></li>';
+    }).join('');
+    $('#deals').innerHTML = DEALS.map(function (d) { var y = on.indexOf(d.id) > -1; return '<li class="' + (y ? 'on' : '') + '"><b>' + d.big + '</b><div><h4>' + d.t + '</h4><p>' + d.d + '</p>' + (y ? '<em>Included in your prices</em>' : '<button class="use" data-deal="' + d.id + '">Use this deal</button>') + '</div></li>'; }).join('');
+  }
+  $('#vs').addEventListener('change', drawVans);
+  $('#vs').addEventListener('submit', function (e) { e.preventDefault(); drawVans(); $('#vSum').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); });
+  $('#vList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-van]'); if (!b) return;
+    var v = VANS.filter(function (x) { return x.id === b.dataset.van; })[0];
+    trip = v.name + ', ' + $('#vSum').textContent.split(', ').slice(1).join(', ') + '. ' + money(price(v).total) + ' in total.';
+    if (kit.indexOf('van') < 0) kit.push('van');
+    delete done.van; drawKit(); drawOffers(); openKit();
+  });
+  $('#deals').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-deal]'); if (!b) return; var d = b.dataset.deal;
+    if (d === 'early') { vD.value = iso(today + 60 * DAY); if (+vN.value > 20) vN.value = '14'; }
+    if (d === 'long') vN.value = '21';
+    if (d === 'south') { vF.value = 'Cairns'; if (vT.value === 'Cairns') vT.value = 'Sydney'; }
+    drawVans(); $('#vSum').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  });
+  $('#cityList').innerHTML = CITIES.map(function (c) { return '<li><button data-city="' + c[0] + '"><img src="img/' + c[1] + '.webp" width="1300" height="900" loading="lazy" alt="' + c[2] + '"><span>' + c[0] + '</span></button></li>'; }).join('');
+  $('#cityList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-city]'); if (!b) return;
+    vF.value = b.dataset.city; if (vT.value === vF.value) vT.value = vF.value === 'Sydney' ? 'Cairns' : 'Sydney';
+    drawVans(); $('#vans').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  });
+  drawVans();
+
   $('#planBtn').addEventListener('click', function () { openKit(); $('#km').focus(); });
 
   /* ---------- Stages ---------- */
