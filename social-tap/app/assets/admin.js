@@ -1406,6 +1406,9 @@
   };
   P.member.init = () => {
     const t = tm(body.dataset.tid);
+    // A-030: the box of the open tab keeps the selected border
+    const tabs = $('[data-tabs="mp"]'), markBox = () => { const on = $('.tab.is-active', tabs); $$('[data-mtab]').forEach(x => { const y = !!on && x.dataset.mtab === on.dataset.tab; x.classList.toggle('is-on', y); x.setAttribute('aria-pressed', String(y)); }); };
+    markBox(); new MutationObserver(markBox).observe(tabs, { subtree: true, attributes: true, attributeFilter: ['class'] });
     mount('mp-tk', { noun: 'tickets', per: 8, rows: TICKETS.filter(x => x.as === t.id), filters: [{ l: 'Status', k: 'st', opts: ['New', 'In progress', 'Waiting', 'Resolved'] }], cols: [{ h: 'ID', f: x => `<b>${x.id}</b>` }, { h: 'Subject', f: x => esc(x.t) }, { h: 'Priority', f: x => sevDot(x.pri), csv: x => x.pri }, { h: 'Status', f: x => badge(x.st), csv: x => x.st }, { h: '', noexp: 1, cls: 'r', f: x => `<a class="btn btn-xs btn-ghost" href="../tickets/?open=${x.id}">Open</a>` }] });
     mount('mp-ds', { noun: 'disputes', per: 8, rows: DISPUTES.filter(x => x.as === t.id), cols: [{ h: 'ID', f: x => `<b>${x.id}</b>` }, { h: 'Between', f: x => esc(br(x.bid).n + ' vs ' + cr(x.cid).n) }, { h: 'Amount', f: x => money(x.amt) }, { h: 'Status', f: x => badge(x.st), csv: x => x.st }, { h: '', noexp: 1, cls: 'r', f: x => `<a class="btn btn-xs btn-ghost" href="../disputes/?open=${x.id}">Open</a>` }] });
     mount('mp-vf', { noun: 'checks', per: 8, rows: VERIF.filter(x => x.as === t.id), cols: [{ h: 'ID', f: x => `<b>${x.id}</b>` }, { h: 'Creator', f: x => esc(cr(x.cid).n) }, { h: 'Check', f: x => esc(x.claim) }, { h: 'Status', f: x => badge(x.st), csv: x => x.st }, { h: '', noexp: 1, cls: 'r', f: x => `<a class="btn btn-xs btn-ghost" href="../verification/?open=${x.id}">Open</a>` }] });
