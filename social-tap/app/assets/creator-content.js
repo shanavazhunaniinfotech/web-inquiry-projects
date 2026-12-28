@@ -45,7 +45,7 @@
     var all = el._stc, pages = Math.ceil(all.length / PER), page = Math.min(el._pg || 1, pages), from = (page - 1) * PER;
     el.innerHTML = '<div class="stc-grid">' + all.slice(from, from + PER).map(function (p) {
       return '<figure class="stc-post"><div class="stc-media"><img src="' + IMG + p.img + '.jpg" alt="' + esc(p.cap) + '" loading="lazy"><span class="stc-type"><i class="ph-fill ph-' + ICON[p.type] + '"></i>' + p.type + '</span>' +
-        (p.video ? '<span class="stc-play" aria-hidden="true"><i class="ph-fill ph-play"></i></span>' : '') +
+        (p.video ? '<button type="button" class="stc-play" aria-label="Play video: ' + esc(p.cap) + '"><i class="ph-fill ph-play"></i></button>' : '') +
         '<span class="stc-stat"><i class="ph-bold ph-' + (p.video ? 'eye' : 'heart') + '"></i>' + p.stat + '<span class="sr-only">' + (p.video ? ' views' : ' likes') + '</span></span></div>' +
         '<figcaption><span class="stc-cap">' + esc(p.cap) + '</span><small>' + p.when + '</small></figcaption></figure>';
     }).join('') + '</div>' +
@@ -76,7 +76,8 @@
     '.stc-media img{width:100%;height:100%;object-fit:cover;display:block}' +
     '.stc-media::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,rgba(14,14,18,.55));pointer-events:none}' +
     '.stc-type{position:absolute;left:8px;top:8px;z-index:1;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.95);color:var(--ink,#111);font-size:11.5px;font-weight:700}' +
-    '.stc-play{position:absolute;inset:0;margin:auto;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--pink,#e6007e);display:grid;place-items:center;font-size:17px;z-index:1}' +
+    '.stc-media:has(.stc-play){cursor:pointer}' +
+    '.stc-play{position:absolute;inset:0;margin:auto;padding:0;border:0;cursor:pointer;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--pink,#e6007e);display:grid;place-items:center;font-size:17px;z-index:1}' +
     '.stc-stat{position:absolute;left:8px;bottom:8px;z-index:1;display:inline-flex;align-items:center;gap:4px;color:#fff;font-size:12.5px;font-weight:700}' +
     '.stc-post figcaption{margin-top:6px;display:grid;gap:1px}' +
     '.stc-cap{font-size:13px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +

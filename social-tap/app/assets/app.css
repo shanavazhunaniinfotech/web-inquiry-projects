@@ -954,7 +954,7 @@ button:disabled { cursor: not-allowed; }                                        
 }
 .demo-code { display: flex; align-items: center; gap: 8px; margin: 12px 0 14px; padding: 10px 12px; border-radius: 12px; background: var(--pink-50); color: var(--ink); font-size: 13.5px; line-height: 1.4; text-align: left; }   /* J-001 */
 .demo-code i { flex: none; color: var(--pink); font-size: 17px; }
-body > .flow .step-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: space-between; }   /* J-005: Back and Continue are the same size */
+body > .flow .step-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }   /* J-005, J-009: Back and Continue are the same size, side by side */
 body > .flow .step-foot > .btn { width: 100%; height: auto; min-height: 52px; padding: 10px 16px; font-size: 15px; line-height: 1.25; white-space: normal; text-align: center; }
 .pg-empty.pg-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 28px 20px; text-align: center; }   /* J-006: icon on top, text in the middle */
 .pg-empty.pg-empty[hidden] { display: none; }
@@ -962,3 +962,8 @@ body > .flow .step-foot > .btn { width: 100%; height: auto; min-height: 52px; pa
 @media (max-width: 680px) { body > .flow .step-foot:has(> .btn:nth-child(2) > :first-child:not(.ph-arrow-right)) { grid-template-columns: minmax(0, 1fr); } }   /* long labels: one under the other */
 .bs-matches.bs-matches { padding-right: 14px; }                                        /* J-007: space between the content and the side scrollbar */
 .co-th-list.co-th-list, .cx-picks.cx-picks, .fb-chat.fb-chat, .sx-blk.sx-blk { padding-right: 12px; }
+@media (min-width: 681px) {                                                            /* J-009: the campaign steps match the sign-up steps */
+  .cn-flow .step-foot:has(> :nth-child(2)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cn-flow .step-foot > .row { flex-wrap: nowrap; } .cn-flow .step-foot > .row > .btn { flex: 1 1 0; }
+  .cn-flow .step-foot .btn { height: auto; min-height: 52px; padding-block: 10px; font-size: 15px; line-height: 1.25; white-space: normal; text-align: center; }
+}

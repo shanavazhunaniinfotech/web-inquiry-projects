@@ -328,8 +328,10 @@
 
   // videos: a photo with a play icon opens the player (QA C-004). Photos inside links and buttons keep their own action.
   function videos() {
-    const can = t => t && $('.play', t) && $('img', t) && !t.closest('a, button');
-    const label = t => { const c = t.closest('article, .card, .lb-item'), h = c && $('h3', c); return (h && h.textContent.trim()) || $('img', t).alt || 'Video'; };
+    const PLAY = '.play, .bs-cx-play, .stc-play', BOX = '.thumb, .bs-cx-media, .stc-media, .st-cr .pics'; // J-008: every photo with a play icon
+    const can = t => t && $(PLAY, t) && !$(PLAY, t).hidden && $('img', t) && !t.closest('a, button');
+    const pic = t => t.matches('.pics') ? $$('img', t).pop() : $('img', t);
+    const label = t => { if (t.matches('.bs-cx-media')) return $('#cx-h').textContent; if (t.matches('.stc-media')) return $('img', t).alt || 'Video'; if (t.matches('.pics')) return 'Video by ' + $('img', t).alt; const c = t.closest('article, .card, .lb-item'), h = c && $('h3', c); return (h && h.textContent.trim()) || $('img', t).alt || 'Video'; };
     $$('.thumb').filter(can).forEach(t => {
       t.removeAttribute('data-toast'); t.classList.add('vp-on'); t.tabIndex = 0;
       t.setAttribute('role', 'button'); t.setAttribute('aria-label', 'Play video: ' + label(t));
@@ -352,19 +354,19 @@
       $('.vp-pp', m).addEventListener('click', () => set(!m.classList.contains('is-playing')));
       new MutationObserver(() => {
         if (m.classList.contains('is-on') || !from) return;
-        set(false); if (under) under.classList.add('is-on');
+        set(false); if (under) { delete under.dataset.vpUnder; under.classList.add('is-on'); }
         const f = from; from = under = null; setTimeout(() => f.focus({ preventScroll: true }), 30);
       }).observe(m, { attributes: true, attributeFilter: ['class'] });
     }
     function open(t) {
       if (!m) build();
       const d = /(\d+):(\d\d)/.exec(($('.dur', t) || {}).textContent || '');
-      total = d ? +d[1] * 60 + +d[2] : 30; at = 0; from = t;
-      under = t.closest('.modal'); if (under) under.classList.remove('is-on'); // one pop-out at a time
-      $('#vp-t', m).textContent = label(t); $('.vp-v img', m).src = $('img', t).src;
+      total = d ? +d[1] * 60 + +d[2] : 30; at = 0; from = t.matches('.thumb') ? t : $(PLAY, t);
+      under = t.closest('.modal'); if (under) { under.dataset.vpUnder = '1'; under.classList.remove('is-on'); } // one pop-out at a time
+      $('#vp-t', m).textContent = label(t); $('.vp-v img', m).src = pic(t).src;
       m.classList.add('is-on'); paint(); set(true); setTimeout(() => $('.vp-pp', m).focus({ preventScroll: true }), 30);
     }
-    document.addEventListener('click', e => { const t = e.target.closest('.thumb'); if (can(t)) open(t); });
+    document.addEventListener('click', e => { const t = e.target.closest(BOX), b = e.target.closest('a, button'); if (can(t) && (!b || b.matches(PLAY))) open(t); });
     document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.thumb.vp-on')) { e.preventDefault(); open(e.target); } });
   }
 

@@ -325,7 +325,8 @@
     .bs-cx-media { position: relative; margin-top: 14px; border-radius: 16px; overflow: hidden; aspect-ratio: 4 / 3; background: var(--bg); }
     .bs-cx-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .bs-cx-kind { position: absolute; left: 12px; top: 12px; display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 999px; background: rgba(17,17,17,.78); color: #fff; font-size: 12.5px; font-weight: 700; }
-    .bs-cx-play { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+    .bs-cx-play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+    .bs-cx-play:focus-visible { outline: 3px solid var(--pink); outline-offset: -3px; border-radius: 16px; }
     .bs-cx-play i { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); display: grid; place-items: center; font-size: 26px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
     .bs-cx-cap { margin-top: 12px; font-size: 14.5px; }
     .bs-cx-why { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; }
@@ -786,7 +787,7 @@
     <span class="label-tag pink">Example</span>
     <h2 id="cx-h" class="mt-8" style="font-size:22px;font-weight:900"></h2>
     <p class="small muted mt-8" id="cx-sub"></p>
-    <div class="bs-cx-media"><img id="cx-img" alt=""><span class="bs-cx-kind" id="cx-kind"></span><span class="bs-cx-play" id="cx-play"><i class="ph-fill ph-play"></i></span></div>
+    <div class="bs-cx-media"><img id="cx-img" alt=""><span class="bs-cx-kind" id="cx-kind"></span><button type="button" class="bs-cx-play" id="cx-play" aria-label="Play video"><i class="ph-fill ph-play"></i></button></div>
     <p class="bs-cx-cap"><b id="cx-who"></b> <span id="cx-cap"></span></p>
     <h3>Why it works</h3>
     <ul class="bs-cx-why" id="cx-why"></ul>
@@ -1172,7 +1173,7 @@ function looksJunk(w) {
     }
     function cxPick() { var on = ctypes[cxCur].classList.contains('is-on'), p = $('#cx-pick'); p.innerHTML = on ? '<i class="ph-bold ph-check-circle"></i>In your list' : '<i class="ph-bold ph-plus"></i>Add to my content'; p.disabled = on; }
     $('#cx-pick').addEventListener('click', function () { ctypes[cxCur].classList.add('is-on'); cxPick(); toast('Added "' + $('b', ctypes[cxCur]).textContent + '" to your content'); cxM.classList.remove('is-on'); });
-    new MutationObserver(function () { if (!cxM.classList.contains('is-on') && cxM._from) { var f = cxM._from; cxM._from = null; f.focus({ preventScroll: true }); } }).observe(cxM, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(function () { if (!cxM.classList.contains('is-on') && cxM._from && !cxM.dataset.vpUnder) { var f = cxM._from; cxM._from = null; f.focus({ preventScroll: true }); } }).observe(cxM, { attributes: true, attributeFilter: ['class'] });
 
     // Neil, 16 Dec 4:31 PM: "I have my own content" opens an upload area; uploads show on the public brand profile
     var UP = 'st-brand-uploads', MAXUP = 12;
