@@ -95,8 +95,8 @@ const optD = () => daysFor(st.service).map(d => `<option value="${d}" ${d === st
 function renderBook() {
   $('[data-svc]').innerHTML = svcHTML(); $('[data-bk] [data-guests]').innerHTML = optG(); $('[data-bk] [data-date]').innerHTML = optD(); $('[data-slots]').innerHTML = slotHTML(st.service);
   const c = `${t().cta} ${hour(st.time)}, ${t().guest(st.guests)}`;
-  $('[data-cta]').textContent = c; $('[data-cta2]').textContent = c; $('[data-cta3]').textContent = `${t().cta} ${hour(st.time)}, ${t().g(st.guests)}`;
-  const d = dayName(st.date, 1); $('[data-next]').textContent = `${t().next}${lang === 'fr' || st.date <= plus(todayISO, 1) ? d.toLowerCase() : d}${t().at}${hour(st.time)}.`;
+  $('[data-cta]').textContent = c; $('[data-lslots]').innerHTML = HOURS[st.service].map(h => `<button type="button" data-final="${h}" ${left(st.date, h) ? '' : 'disabled'}>${hour(h)}</button>`).join(''); $('[data-cta3]').textContent = `${t().cta} ${hour(st.time)}, ${t().g(st.guests)}`;
+  $('[data-next]').textContent = `${dayName(st.date, 1)}, ${L(SVC[st.service]).toLowerCase()}, ${t().guest(st.guests)}`;
 }
 function renderStatus() {
   const d = dow(todayISO), late = d === 0 ? '14:30' : '14:00', fr = lang === 'fr';
@@ -118,8 +118,11 @@ const VOICE = [
   { fr: ['Déjeuner de travail', 'Assis à 12h30, café à 13h15. Mes clients ont parlé de la bavette pendant tout le trajet du retour.', 'Marc D., vient chaque mois'], en: ['Working lunch', 'Seated at 12:30, coffee at 13:15. My clients talked about the steak all the way back.', 'Marc D., here every month'], set: { service: 'midi', guests: 4, seat: 'salle' } },
   { fr: ['Repas en famille', 'Les enfants ont eu leur menu, mes parents leur place à l’ombre, et moi un repas chaud. Un petit miracle.', 'Inès B., un dimanche midi'], en: ['Family lunch', 'The kids had their own menu, my parents had their spot in the shade, and I had a hot meal. A small miracle.', 'Inès B., Sunday lunch'], set: { service: 'midi', guests: 5, seat: 'cour' } }
 ];
+const STARS = '<svg class="stars" viewBox="0 0 120 24" aria-hidden="true">' + [0, 1, 2, 3, 4].map(i => `<path transform="translate(${i * 24})" d="m12 2 3 6.300 6.900.900-5 4.800 1.200 6.900L12 17.600l-6.100 3.300 1.200-6.900-5-4.800 6.900-.900z"/>`).join('') + '</svg>';
+const VIMG = [['images/cochon.webp', 800, 600], ['images/bavette.webp', 1100, 800], ['images/famille.webp', 1100, 1000]];
 function renderVoices() {
-  $('[data-voices]').innerHTML = VOICE.map((v, i) => { const x = L(v); return `<article><h3>${x[0]}</h3><blockquote>${lang === 'fr' ? '«\u00a0' + x[1] + '\u00a0»' : '“' + x[1] + '”'}</blockquote><cite>${x[2]}</cite><button type="button" class="link" data-preset="${i}">${lang === 'fr' ? `Réserver la même table, pour ${v.set.guests}` : `Book the same table, for ${v.set.guests}`}</button></article>`; }).join('');
+  const fr = lang === 'fr';
+  $('[data-voices]').innerHTML = [2, 0, 1].map((i, k) => { const v = VOICE[i], x = L(v), m = VIMG[i]; return `<article class="${k ? 'rv' : 'rv rv-big'}"><img src="${m[0]}" width="${m[1]}" height="${m[2]}" loading="lazy" alt=""><div>${STARS}<blockquote>${fr ? '«\u00a0' + x[1] + '\u00a0»' : '“' + x[1] + '”'}</blockquote><p class="rv-by"><strong>${x[2]}</strong><span>${x[0]}</span></p><button type="button" class="btn ${k ? 'btn-line' : 'btn-w'}" data-preset="${i}">${fr ? 'Réserver la même table' : 'Book the same table'}</button></div></article>`; }).join('');
 }
 
 /* ---------- cart ---------- */
@@ -195,8 +198,10 @@ function setLang(l) {
   lang = l; root.lang = l; const fr = l === 'fr';
   $$('[data-en]').forEach(e => e.innerHTML = fr ? e._fr : e.dataset.en);
   $$('[data-lang-btn]').forEach(b => { b.textContent = t().langBtn; b.setAttribute('aria-label', t().langAria); });
+  $('[data-lang-btn2]').textContent = fr ? 'English' : 'Français';
+  $$('[data-fh]').forEach(b => b.textContent = b.dataset.fh.split(' ').map(hour).join(' – '));
   $$('[data-p]').forEach(b => b.textContent = eur(b.dataset.p));
-  $('[data-rate]').textContent = fr ? '4,8 sur 5' : '4.8 out of 5'; $('[data-ratetxt]').textContent = fr ? '4,8 sur 5, d’après 612 avis.' : '4.8 out of 5, from 612 reviews.';
+  $('[data-rate]').textContent = fr ? '4,8 sur 5' : '4.8 out of 5'; $('[data-ratetxt]').innerHTML = `<b>${fr ? '4,8' : '4.8'}</b><span>${STARS}${fr ? 'sur 5, d’après 612 avis' : 'out of 5, from 612 reviews'}</span>`;
   document.title = fr ? 'Tilleul, bistrot à Lyon 2e | Réserver une table' : 'Tilleul, bistro in Lyon 2e | Book a table';
   renderBook(); renderStatus(); renderHours(); renderGift(); renderVoices(); setTab(tab); if (cart.open) renderCart(); if (noteBox) showNote(noteI);
 }
@@ -206,8 +211,9 @@ document.addEventListener('click', e => {
   const q = s => e.target.closest(s); let b;
   if (b = q('[data-svcset]')) return setService(b.dataset.svcset);
   if (b = q('[data-tab]')) return setTab(b.dataset.tab);
-  if (q('[data-lang-btn]')) return setLang(lang === 'fr' ? 'en' : 'fr');
+  if (q('[data-lang-btn],[data-lang-btn2]')) return setLang(lang === 'fr' ? 'en' : 'fr');
   if (b = q('[data-time]')) { st.time = b.dataset.time; return refresh(); }
+  if (b = q('[data-final]')) { st.time = b.dataset.final; st.table = true; renderBook(); return openCart(); }
   if (b = q('[data-seat]')) { st.seat = b.dataset.seat; st.table = true; return openCart(); }
   if (b = q('[data-preset]')) { const s = VOICE[+b.dataset.preset].set; st.guests = s.guests; st.seat = s.seat; st.table = true; setService(s.service); return openCart(); }
   if (b = q('[data-book]')) { st.table = true; if (b.dataset.set && b.dataset.set !== st.service) setService(b.dataset.set); if (b.dataset.add) st.extras.add(b.dataset.add); return openCart(); }
@@ -240,6 +246,7 @@ body.addEventListener('submit', e => { e.preventDefault(); finish(); });
 $('.tools').addEventListener('keydown', e => { if (e.target.matches('[data-tab]') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) setTab(tab === 'midi' ? 'soir' : 'midi', true); });
 cart.addEventListener('close', () => { if (st.step === 'done') { st.step = 'edit'; st.table = false; st.gifts = []; st.extras.clear(); } });
 new IntersectionObserver(([e]) => $('[data-dock]').classList.toggle('hide', e.isIntersecting)).observe($('[data-cta]'));
+new IntersectionObserver(([e]) => $('[data-dock]').classList.toggle('low', e.isIntersecting)).observe($('[data-lslots]'));
 
 /* ---------- design notes (?notes=1) ---------- */
 const NOTES = [
