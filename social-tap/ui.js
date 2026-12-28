@@ -233,8 +233,8 @@
   addEventListener('DOMContentLoaded', cardRows);
   addEventListener('load', cardRows);
 
-  /* ---------- Example buttons that slide: a thin bar shows there is more (QA W-056) ---------- */
-  $$('.brief-chips').forEach(r => {
+  /* ---------- Example buttons that slide: a thin bar shows there is more (QA W-056, W-065) ---------- */
+  $$('.brief-chips, .fd-pills').forEach(r => {
     const bar = () => {
       const max = r.scrollWidth - r.clientWidth, on = max > 3;
       r.classList.toggle('is-slide', on); if (!on) return;
