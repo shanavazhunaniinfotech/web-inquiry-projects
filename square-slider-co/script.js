@@ -881,6 +881,58 @@ const PACKSIZE={milk:[500,"ml"],oil:[5000,"ml"],vinegar:[610,"ml"],salt:[1000,"g
 /* fresh items: how many of something that weighs this much */
 const EACH={lettuce:[300,"head","heads"],cabbage:[500,"head","heads"],tomatof:[100,"tomato","tomatoes"],onionf:[120,"onion","onions"],carrot:[80,"carrot","carrots"],gchilli:[5,"chilli","chillies"],coriander:[50,"bunch","bunches"],lemon:[30,"lemon","lemons"],cheese:[20,"slice","slices"]};
 
+/* ---------------- language + voice ---------------- */
+const LKEY="ssc-lang";
+let LANG="en";try{LANG=localStorage.getItem(LKEY)||"en"}catch(e){}
+if(!["en","hi","gu"].includes(LANG))LANG="en";
+const DICT={};
+const LCODE={en:"en-IN",hi:"hi-IN",gu:"gu-IN"};
+function loadDict(l){
+ if(l==="en"||DICT[l])return Promise.resolve(DICT[l]);
+ return fetch(BASE+"lang/"+l+".json").then(r=>r.json()).then(d=>{DICT[l]=d;return d}).catch(()=>{DICT[l]={};return DICT[l]});
+}
+function TL(l,s,v){let r=s==null?"":String(s);const d=DICT[l];if(l!=="en"&&d&&d[r]!=null)r=d[r];if(v)for(const k in v)r=r.split("{"+k+"}").join(v[k]);return r}
+const T=(s,v)=>TL(LANG,s,v);
+const U=u=>u==="pc"||u==="pcs"||u==="portion"||u==="portions"?T(u):u;
+const TIMEX=s=>s?LANG==="en"?s:s.replace(/overnight/g,T("overnight")).replace(/(\d[\d½]*) min/g,"$1 "+T("min")).replace(/(\d[\d½]*) h\b/g,"$1 "+T("h")):"";
+function fontFor(l){
+ if(l==="en"||document.getElementById("font-"+l))return;
+ const f=l==="hi"?"Noto+Sans+Devanagari:wght@500;700;900":"Noto+Sans+Gujarati:wght@500;700;900";
+ const k=document.createElement("link");k.id="font-"+l;k.rel="stylesheet";k.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";document.head.appendChild(k);
+}
+/* static text on the page: translated text node by text node */
+const ORIG=new WeakMap();
+const SKIPID=new Set(["groups","menu","planRows","g-taste","ttabs","picks","buy","make","vReady","scard","vDone","bar","cTitle","cCount","heroSub","ovTxt","mSum","gotN","sumN","sumR","nPacks","nRec","vovName","vovQty","vovLbl","next","auto","spk","lang","toast"]);
+function walkStatic(root){
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){let e=n.parentElement;while(e&&e!==root){if(e.id&&SKIPID.has(e.id))return NodeFilter.FILTER_REJECT;if(e.tagName==="SCRIPT"||e.tagName==="STYLE"||e.tagName==="svg")return NodeFilter.FILTER_REJECT;e=e.parentElement}return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+ const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(const n of ns){if(!ORIG.has(n))ORIG.set(n,n.nodeValue);const o=ORIG.get(n),t=o.trim();const tr=T(t);n.nodeValue=tr===t?o:o.replace(t,tr)}
+ document.querySelectorAll("[placeholder]").forEach(e=>{if(!e.dataset.ph)e.dataset.ph=e.placeholder;e.placeholder=T(e.dataset.ph)});
+ document.querySelectorAll("[data-al]").forEach(e=>e.setAttribute("aria-label",T(e.dataset.al)));
+}
+function applyLangAttr(){document.documentElement.lang=LANG==="en"?"en":LANG;document.body.dataset.lang=LANG;const s=$("lang");if(s)s.value=LANG}
+
+/* voice */
+const SY=window.speechSynthesis||null;
+let VOICE=false,voices=[],spkDone=Promise.resolve(),voiceNote={};
+function loadVoices(){if(SY)voices=SY.getVoices()||[]}
+if(SY){loadVoices();SY.addEventListener?.("voiceschanged",loadVoices)}
+const pickVoice=l=>{const c=LCODE[l].toLowerCase();return voices.find(v=>v.lang.toLowerCase().replace("_","-")===c)||voices.find(v=>v.lang.toLowerCase().startsWith(l))};
+function toast(msg){const t=$("toast");if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},6000)}
+async function say(build){
+ if(!SY||!VOICE)return;
+ SY.cancel();loadVoices();
+ let l=LANG,v=pickVoice(l);
+ if(!v&&l==="gu"){await loadDict("hi");if(pickVoice("hi")){l="hi";v=pickVoice("hi");if(!voiceNote.gu){voiceNote.gu=1;toast(T("This phone has no Gujarati voice, so steps are read in Hindi. You can add a Gujarati voice in your phone's text-to-speech settings."))}}}
+ if(!v&&l==="hi"&&!pickVoice("hi")){if(!voiceNote.hi){voiceNote.hi=1;toast(T("This phone has no Hindi voice, so steps are read in English. You can add a Hindi voice in your phone's text-to-speech settings."))}l="en";v=pickVoice("en")}
+ const text=build((s,vv)=>TL(l,s,vv));
+ const u=new SpeechSynthesisUtterance(text);u.lang=LCODE[l];if(v)u.voice=v;u.rate=l==="en"?1:.92;
+ spkDone=new Promise(r=>{u.onend=r;u.onerror=r;setTimeout(r,Math.max(4000,text.length*120))});
+ SY.speak(u);
+}
+function hush(){if(SY)SY.cancel();spkDone=Promise.resolve()}
+const SPU={g:"grams",ml:"millilitres",kg:"kilos",L:"litres",pc:"piece",pcs:"pieces",portion:"portion"};
+
 /* ---------------- UI ---------------- */
 const PAGE=document.body.dataset.page||"home";
 const FOOD=FOODS.find(f=>f.id===PAGE)||null;
@@ -899,7 +951,8 @@ const on=(id,ev,fn)=>{const e=$(id);if(e)e.addEventListener(ev,fn)};
 const fimg=k=>BASE+"f/"+k+".webp", vimg=k=>BASE+"v/"+k;
 
 function renderStatic(s){drawVessel(s.v);setLevel(s.v,s.lvl,s.col);setFlame(s.flame);drawObj(s)}
-const showName=p=>p.n;
+const showName=p=>T(p.n);
+const FQ=(q,u,sc)=>{const a=fmtQ(q,u,sc);return [a[0],U(a[1])]};
 const isMade=p=>!!MADEMAP[p.n]||p.layer==="cream"||p.layer==="fire"||p.layer==="patty";
 function photo(p){
  const pk=packOf(p),fr=FRESH[p.n];
@@ -908,7 +961,7 @@ function photo(p){
  const col=p.c||(p.layer&&LAYER[p.layer]?LAYER[p.layer].c:"#e7b06a");
  return `<span class="sw" style="background:${col}"></span>`;
 }
-const qtxt=p=>p.q!=null?fmtQ(p.q,p.u,scale).join(" "):"";
+const qtxt=p=>p.q!=null?FQ(p.q,p.u,scale).join(" "):"";
 function miseOf(r){
  const out=[],seen={};
  r.steps.forEach((p,i)=>{
@@ -928,24 +981,27 @@ function rimg(r){
  const ph=r.steps.filter(p=>packOf(p)||FRESH[p.n]).slice(0,3);
  return `<div class="coll">${ph.map(p=>{const pk=packOf(p);return pk?`<img src="${pimg(pk)}" alt="">`:`<img src="${fimg(FRESH[p.n])}" alt="" style="object-fit:cover">`}).join("")||`<span class="sw" style="background:${r.dot}"></span>`}</div>`;
 }
-function status(r){const g=PROG[r.id];if(g==="done")return `<span class="pill done">Done ✓</span>`;if(g!=null&&g>=0)return `<span class="pill">Step ${g+1} of ${r.steps.length}</span>`;return ""}
-function rst(r){const g=PROG[r.id];if(g==="done")return `<em class="rst done">Done ✓</em>`;if(g!=null&&g>=0)return `<em class="rst">Step ${g+1} of ${r.steps.length}</em>`;return ""}
+const stepOf=(a,b)=>T("Step {a} of {b}",{a,b});
+const nRec=n=>T(n===1?"{n} recipe":"{n} recipes",{n});
+const nSteps=n=>T("{n} steps",{n});
+function status(r){const g=PROG[r.id];if(g==="done")return `<span class="pill done">${T("Done ✓")}</span>`;if(g!=null&&g>=0)return `<span class="pill">${stepOf(g+1,r.steps.length)}</span>`;return ""}
+function rst(r){const g=PROG[r.id];if(g==="done")return `<em class="rst done">${T("Done ✓")}</em>`;if(g!=null&&g>=0)return `<em class="rst">${stepOf(g+1,r.steps.length)}</em>`;return ""}
 function home(){
  if($("nPacks"))$("nPacks").textContent=Object.keys(PACKS).length;
  if($("nRec"))$("nRec").textContent=RECIPES.length;
  if($("groups")){
   const groups=[...new Set(LIST.map(r=>r.g))];
-  $("groups").innerHTML=groups.map(g=>{const rs=LIST.filter(r=>r.g===g);return `<div class="group"><h3><i style="background:${GCOL[g]||"#d7261c"}"></i>${esc(GROUPN[g]||g)} <small>${rs.length} recipe${rs.length>1?"s":""}</small></h3><div class="cards">${rs.map(r=>`<button class="rcard" data-id="${r.id}" id="card-${r.id}"><div class="rimg">${rimg(r)}${status(r)}</div><div class="rbody"><b>${esc(r.n)}</b><span>${r.steps.length} steps · ${esc(TIME[r.id]||"")}</span>${rst(r)}</div></button>`).join("")}</div></div>`}).join("");
+  $("groups").innerHTML=groups.map(g=>{const rs=LIST.filter(r=>r.g===g);return `<div class="group"><h3><i style="background:${GCOL[g]||"#d7261c"}"></i>${esc(T(GROUPN[g]||g))} <small>${nRec(rs.length)}</small></h3><div class="cards">${rs.map(r=>`<button class="rcard" data-id="${r.id}" id="card-${r.id}"><div class="rimg">${rimg(r)}${status(r)}</div><div class="rbody"><b>${esc(T(r.n))}</b><span>${nSteps(r.steps.length)} · ${esc(TIMEX(TIME[r.id]))}</span>${rst(r)}</div></button>`).join("")}</div></div>`}).join("");
   const done=LIST.filter(r=>PROG[r.id]==="done").length;
-  $("ovTxt").textContent=`${done} of ${LIST.length} done`;$("ovBar").style.width=(done/LIST.length*100)+"%";
+  $("ovTxt").textContent=T("{a} of {b} done",{a:done,b:LIST.length});$("ovBar").style.width=(done/LIST.length*100)+"%";
   const nx=LIST.find(r=>PROG[r.id]!=="done")||LIST[0];
-  $("heroSub").textContent=(PROG[nx.id]!=null&&PROG[nx.id]!=="done"?"Continue: ":"")+nx.n;$("heroGo").dataset.id=nx.id;
+  $("heroSub").textContent=(PROG[nx.id]!=null&&PROG[nx.id]!=="done"?T("Continue:")+" ":"")+T(nx.n);$("heroGo").dataset.id=nx.id;
  }
  if($("menu"))menuGrid();
 }
 function foodDone(f){const rs=f.recipes;return rs.filter(id=>PROG[id]==="done").length}
 function menuGrid(){
- $("menu").innerHTML=FGRP.map(g=>{const fs=FOODS.filter(f=>f.grp===g);return `<div class="group"><h3><i style="background:${g==="Chicken"?"#f0a58c":g==="Sweet"?"#e0485c":g==="Sides & dips"?"#7cc24a":"#d7261c"}"></i>${esc(g)} <small>${fs.length}</small></h3><div class="fcards">${fs.map(f=>{const d=foodDone(f);return `<a class="fcard" href="${f.id}/index.html"><div class="fimg"><img src="m/${f.id}.webp" alt="" loading="lazy">${d?`<span class="pill${d===f.recipes.length?" done":""}">${d===f.recipes.length?"Done ✓":d+" of "+f.recipes.length+" done"}</span>`:""}</div><div class="fbody"><b>${esc(f.n)}</b><span>${esc(f.blurb)}</span><em>${f.recipes.length} recipe${f.recipes.length>1?"s":""} →</em></div></a>`}).join("")}</div></div>`}).join("");
+ $("menu").innerHTML=FGRP.map(g=>{const fs=FOODS.filter(f=>f.grp===g);return `<div class="group"><h3><i style="background:${g==="Chicken"?"#f0a58c":g==="Sweet"?"#e0485c":g==="Sides & dips"?"#7cc24a":"#d7261c"}"></i>${esc(T(g))} <small>${fs.length}</small></h3><div class="fcards">${fs.map(f=>{const d=foodDone(f);return `<a class="fcard" href="${f.id}/index.html"><div class="fimg"><img src="m/${f.id}.webp" alt="" loading="lazy">${d?`<span class="pill${d===f.recipes.length?" done":""}">${d===f.recipes.length?T("Done ✓"):T("{a} of {b} done",{a:d,b:f.recipes.length})}</span>`:""}</div><div class="fbody"><b>${esc(T(f.n))}</b><span>${esc(T(f.blurb))}</span><em>${nRec(f.recipes.length)} →</em></div></a>`}).join("")}</div></div>`}).join("");
 }
 
 /* ---------- cook mode ---------- */
@@ -954,49 +1010,49 @@ function openCook(id,resume){
  const g=PROG[R.id];
  if(resume&&g!=null&&g!=="done"&&g>=0){phase="step";idx=g}else{phase="ready";idx=0}
  $("cook").classList.add("open");document.body.style.overflow="hidden";
- $("cTitle").textContent=R.n;
+ $("cTitle").textContent=T(R.n);
  show();save();keepOn();
 }
 async function keepOn(){try{if(navigator.wakeLock&&!wl&&document.visibilityState==="visible"){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}catch(e){}}
 function letOff(){try{wl&&wl.release()}catch(e){}wl=null}
-function closeCook(){setAuto(false);letOff();token++;vid.pause();$("cook").classList.remove("open");document.body.style.overflow="";home();save();
+function closeCook(){setAuto(false);hush();letOff();token++;vid.pause();$("cook").classList.remove("open");document.body.style.overflow="";home();save();
  const c=$("card-"+R.id);if(c)c.focus({preventScroll:false})}
 function bar(){
- $("bar").innerHTML=R.steps.map((_,i)=>`<button class="${phase==="done"||(phase==="step"&&i<idx)?"d":phase==="step"&&i===idx?"n":""}" data-i="${i}" aria-label="Step ${i+1}"></button>`).join("");
+ $("bar").innerHTML=R.steps.map((_,i)=>`<button class="${phase==="done"||(phase==="step"&&i<idx)?"d":phase==="step"&&i===idx?"n":""}" data-i="${i}" aria-label="${T("Step")} ${i+1}"></button>`).join("");
 }
 function show(){
  $("vReady").hidden=phase!=="ready";$("vStep").hidden=phase!=="step";$("vDone").hidden=phase!=="done";
  $("vStep").style.display=phase==="step"?"":"none";
  $("auto").style.visibility=phase==="step"?"visible":"hidden";
  bar();$("cmain").scrollTop=0;
- $("cCount").textContent=phase==="ready"?"Get ready":phase==="done"?"Done":`Step ${idx+1} of ${R.steps.length}`;
- if(phase==="ready"){token++;vid.pause();ready()}
- else if(phase==="step"){if(PROG[R.id]!=="done")PROG[R.id]=idx;play()}
- else{token++;vid.pause();finish()}
+ $("cCount").textContent=phase==="ready"?T("Get ready"):phase==="done"?T("Done"):stepOf(idx+1,R.steps.length);
+ if(phase==="ready"){token++;vid.pause();ready();sayReady()}
+ else if(phase==="step"){if(PROG[R.id]!=="done")PROG[R.id]=idx;play();sayStep()}
+ else{token++;vid.pause();finish();say(t=>t("{x} is done",{x:t(R.n)})+". "+t("Nice work. Taste it now and write down anything you'd change."))}
  $("back").disabled=phase==="ready";
- $("next").innerHTML=phase==="ready"?"Start cooking →":phase==="done"?"Next recipe →":idx===R.steps.length-1?"Finish ✓":"Next step →";
+ $("next").innerHTML=T(phase==="ready"?"Start cooking →":phase==="done"?"Next recipe →":idx===R.steps.length-1?"Finish ✓":"Next step →");
 }
 function ready(){
  const m=miseOf(R),t=TICK[R.id]||[];
  const nOn=m.filter(p=>t.includes(p.i)).length;
- $("vReady").innerHTML=`<h2>Get these ready</h2><p>${m.length?`${m.length} things for ${esc(R.n)}. Tap each one as you put it on the counter.`:`Nothing to measure for ${esc(R.n)}. Just follow the steps.`}</p>
- ${m.length?`<div class="rtop"><button class="all" id="tickAll">${nOn===m.length?"Clear all":"I have everything ✓"}</button><span class="rcount" id="rcount">${nOn} of ${m.length} ready</span></div>`:""}
- <div class="mise">${m.map(p=>{const pk=packOf(p),on=t.includes(p.i);return `<button class="mi${on?" on":""}" data-i="${p.i}" aria-pressed="${on}"><span class="ck">✓</span><span class="ph">${photo(p)}</span><span class="mt"><b>${esc(showName(p))}</b><small>${esc(pk?PACKS[pk]:isMade(p)?"You made this earlier":FRESHN[FRESH[p.n]]||"Any good brand")}</small></span><em>${esc(qtxt(p))}</em></button>`}).join("")}</div>`;
+ $("vReady").innerHTML=`<h2>${T("Get these ready")}</h2><p>${m.length?T("{n} things for {x}. Tap each one as you put it on the counter.",{n:m.length,x:esc(T(R.n))}):T("Nothing to measure for {x}. Just follow the steps.",{x:esc(T(R.n))})}</p>
+ ${m.length?`<div class="rtop"><button class="all" id="tickAll">${T(nOn===m.length?"Clear all":"I have everything ✓")}</button><span class="rcount" id="rcount">${T("{a} of {b} ready",{a:nOn,b:m.length})}</span></div>`:""}
+ <div class="mise">${m.map(p=>{const pk=packOf(p),on=t.includes(p.i);return `<button class="mi${on?" on":""}" data-i="${p.i}" aria-pressed="${on}"><span class="ck">✓</span><span class="ph">${photo(p)}</span><span class="mt"><b>${esc(showName(p))}</b><small>${esc(pk?T(PACKS[pk]):T(isMade(p)?"You made this earlier":FRESHN[FRESH[p.n]]||"Any good brand"))}</small></span><em>${esc(qtxt(p))}</em></button>`}).join("")}</div>`;
 }
 function stepCard(){
- const p=R.steps[idx],pk=packOf(p),q=p.q!=null?fmtQ(p.q,p.u,scale):null,hasPh=pk||FRESH[p.n]||p.t==="add"||p.layer;
- $("scard").innerHTML=`<div class="snum">Step <b>${idx+1}</b> of ${R.steps.length}</div>
- <div class="pq"><div class="prod">${hasPh?`<span class="ph">${photo(p)}</span>`:""}<div><small>${p.t==="add"?"Add":"Now"}</small><h2>${esc(showName(p))}</h2>${pk?`<span class="brand">${esc(PACKS[pk])}</span>`:""}</div></div>
+ const p=R.steps[idx],pk=packOf(p),q=p.q!=null?FQ(p.q,p.u,scale):null,hasPh=pk||FRESH[p.n]||p.t==="add"||p.layer;
+ $("scard").innerHTML=`<div class="snum">${stepOf(`<b>${idx+1}</b>`,R.steps.length)}</div>
+ <div class="pq"><div class="prod">${hasPh?`<span class="ph">${photo(p)}</span>`:""}<div><small>${T(p.t==="add"?"Add":"Now")}</small><h2>${esc(showName(p))}</h2>${pk?`<span class="brand">${esc(T(PACKS[pk]))}</span>`:""}</div></div>
  ${q?`<div class="qty">${esc(q[0])}<small>${esc(q[1])}</small></div>`:""}</div>
- <p class="txt">${esc(p.txt)}</p>
- ${p.tags?`<div class="tags">${p.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</div>`:""}`;
+ <p class="txt">${esc(T(p.txt))}</p>
+ ${p.tags?`<div class="tags">${p.tags.map(t=>`<span class="tag ${t[0]}">${esc(T(t[1]))}</span>`).join("")}</div>`:""}`;
 }
 const nextOf=r=>{const k=LIST.indexOf(r);return LIST[(k+1)%LIST.length]};
 function finish(){
  PROG[R.id]="done";
  const nx=nextOf(R);
- $("vDone").innerHTML=`<div class="big">✓</div><h2>${esc(R.n)} is done</h2><p>Nice work. Taste it now and write down anything you'd change.</p>
- <button class="nextr" id="nextCard" data-id="${nx.id}"><div class="rimg">${rimg(nx)}</div><div><small>Up next</small><b>${esc(nx.n)}</b><small>${nx.steps.length} steps · ${esc(TIME[nx.id]||"")}</small></div></button>`;
+ $("vDone").innerHTML=`<div class="big">✓</div><h2>${T("{x} is done",{x:esc(T(R.n))})}</h2><p>${T("Nice work. Taste it now and write down anything you'd change.")}</p>
+ <button class="nextr" id="nextCard" data-id="${nx.id}"><div class="rimg">${rimg(nx)}</div><div><small>${T("Up next")}</small><b>${esc(T(nx.n))}</b><small>${nSteps(nx.steps.length)} · ${esc(TIMEX(TIME[nx.id]))}</small></div></button>`;
  save();
 }
 async function play(){
@@ -1008,11 +1064,11 @@ async function play(){
  stepCard();save();
  const p=R.steps[idx],vi=vidOf(p);
  if(vi){
-  const pk=packOf(p),q=p.q!=null?fmtQ(p.q,p.u,scale):null;
+  const pk=packOf(p),q=p.q!=null?FQ(p.q,p.u,scale):null;
   $("vov").classList.toggle("nopack",!pk);
   if(pk)$("vovImg").src=pimg(pk);
-  $("vovLbl").textContent=pk?"Use this":"Watch";
-  $("vovName").textContent=pk?PACKS[pk]:p.n;
+  $("vovLbl").textContent=T(pk?"Use this":"Watch");
+  $("vovName").textContent=pk?T(PACKS[pk]):T(p.n);
   $("vovQty").textContent=q?q.join(" "):"";
   if(!vid.src.endsWith("v/"+vi+".mp4")){vid.src=vimg(vi)+".mp4";vid.poster=vimg(vi)+".jpg"}
   stage.classList.add("vid");
@@ -1021,7 +1077,7 @@ async function play(){
   renderStatic(after);
   await new Promise(r=>setTimeout(r,RM?0:4500));
   if(my!==token)return;
-  if(autoOn)advance();
+  if(autoOn){await spkDone;if(my===token&&autoOn)advance()}
   return;
  }
  stage.classList.remove("vid");vid.pause();
@@ -1030,7 +1086,7 @@ async function play(){
  await new Promise(r=>setTimeout(r,RM?0:250));
  if(my!==token)return;
  fx.innerHTML="";renderStatic(after);
- if(autoOn){await new Promise(r=>setTimeout(r,1400));if(my===token&&autoOn)advance()}
+ if(autoOn){await new Promise(r=>setTimeout(r,1400));await spkDone;if(my===token&&autoOn)advance()}
 }
 function advance(){
  if(phase==="ready"){phase="step";idx=0}
@@ -1043,23 +1099,32 @@ function retreat(){
  else if(phase==="done"){phase="step";idx=R.steps.length-1}
  show();
 }
-function setAuto(on){autoOn=on;$("auto").setAttribute("aria-pressed",String(on));$("auto").textContent=on?"Pause":"Auto play"}
+function setAuto(on){autoOn=on;$("auto").setAttribute("aria-pressed",String(on));$("auto").textContent=T(on?"Pause":"Auto play")}
+/* voice: what to read */
+const spQ=(t,p)=>{if(p.q==null)return "";const a=fmtQ(p.q,p.u,scale);return a[0]+" "+t(SPU[a[1]]||a[1])};
+function sayStep(){if(!VOICE||phase!=="step")return;const p=R.steps[idx];
+ say(t=>{const q=spQ(t,p);return t("Step")+" "+(idx+1)+". "+(p.t==="add"?(t("Add")==="Add"?"Add ":"")+t(p.n)+(q?", "+q:"")+". ":t(p.n)+". ")+t(p.txt)})}
+function sayReady(){if(!VOICE||phase!=="ready")return;const m=miseOf(R);
+ say(t=>t(R.n)+". "+t("Get these ready")+": "+m.map(p=>t(p.n)+" "+spQ(t,p)).join(", ")+".")}
+function setVoice(on){VOICE=on&&!!SY;const b=$("spk");if(b){b.setAttribute("aria-pressed",String(VOICE));b.classList.toggle("on",VOICE)}
+ if(!VOICE)hush();try{localStorage.setItem("ssc-voice",VOICE?"1":"")}catch(e){}}
 
 /* plan (sliders page) */
 const PLAN=[["Egg-free mayo + creamy sauce",[[0,25]]],["Fire Sauce, cool, Fire Mayo",[[25,60]]],["Patty A: mix, shape, freeze",[[60,85],[85,205,"freezing 2 h"]]],["Fillet B: cut, then brine",[[85,100],[100,190,"brining 1½ h"]]],["Coating flour + wet dip",[[190,205]]],["Coat, fry, check 74°C",[[205,245]]],["Fries",[[245,260]]],["Build and taste",[[260,290]]]];
 const hm=m=>Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
-if($("planRows"))$("planRows").innerHTML=PLAN.map((p,k)=>`<div class="prow"><span class="pn">${k+1}</span><b>${esc(p[0])}</b><span class="when">${hm(p[1][0][0])} – ${hm(p[1][0][1])} · ${p[1][0][1]-p[1][0][0]} min${p[1][1]?`<br><i>then ${esc(p[1][1][2])}</i>`:""}</span><div class="track">${p[1].map(s=>`<div class="seg${s[2]?" wait":""}" style="left:${s[0]/300*100}%;width:${(s[1]-s[0])/300*100}%">${s[2]?esc(s[2]):""}</div>`).join("")}</div></div>`).join("");
+function renderPlan(){if($("planRows"))$("planRows").innerHTML=PLAN.map((p,k)=>`<div class="prow"><span class="pn">${k+1}</span><b>${esc(T(p[0]))}</b><span class="when">${hm(p[1][0][0])} – ${hm(p[1][0][1])} · ${p[1][0][1]-p[1][0][0]} ${T("min")}${p[1][1]?`<br><i>${T("then {x}",{x:esc(T(p[1][1][2]))})}</i>`:""}</span><div class="track">${p[1].map(s=>`<div class="seg${s[2]?" wait":""}" style="left:${s[0]/300*100}%;width:${(s[1]-s[0])/300*100}%">${s[2]?esc(T(s[2])):""}</div>`).join("")}</div></div>`).join("")}
 
 /* taste (home page) */
 const TASTE=[{id:"classic",n:"Classic Slider"},{id:"fire",n:"Fire Slider"},{id:"cheese",n:"Cheese Slider"},{id:"firecheese",n:"Fire Cheese Slider"},{id:"fillet",n:"Fillet Burger"},{id:"steak",n:"Steak Burger"},{id:"wings",n:"Hot Wings"},{id:"pieces",n:"Chicken Pieces"},{id:"popcorn",n:"Popcorn Chicken"},{id:"bites",n:"Boneless Bites"},{id:"wrap",n:"Strip Wrap"},{id:"fries",n:"Fries"},{id:"slaw",n:"Coleslaw"},{id:"salsa",n:"Tomato Salsa"},{id:"shake",n:"Thick Shake"}];
 const NOCHICK=new Set(["fries","slaw","salsa","shake"]);
 const SC=[["crunch","Crunch",5],["juicy","Juiciness",5],["salt","Saltiness balance",5],["sauce","Sauce taste",5],["like","Overall liking",5],["close","Closeness to Chicken Licken",10]];
 const scFor=t=>SC.filter(s=>!(NOCHICK.has(t.id)&&(s[0]==="sauce"||s[0]==="juicy"))&&!(t.id==="shake"&&s[0]==="crunch"));
-if($("g-taste"))$("g-taste").innerHTML=TASTE.map(t=>`<div class="tcard" id="tc-${t.id}" role="tabpanel"><h3>${esc(t.n)}</h3>${scFor(t).map(s=>{const id=`f-${t.id}-${s[0]}`;return `<div class="sc"><span class="lab" id="${id}-l">${esc(s[1])} <span class="note">1–${s[2]}</span></span><div class="chips" role="radiogroup" aria-labelledby="${id}-l" data-f="${id}">${Array.from({length:s[2]},(_,n)=>`<button role="radio" aria-checked="false" data-v="${n+1}">${n+1}</button>`).join("")}</div></div>`}).join("")}<label for="f-${t.id}-note" class="note">Notes</label><textarea id="f-${t.id}-note" placeholder="What would you change?"></textarea></div>`).join("");
+function renderTaste(){if($("g-taste"))$("g-taste").innerHTML=TASTE.map(t=>`<div class="tcard" id="tc-${t.id}" role="tabpanel"><h3>${esc(T(t.n))}</h3>${scFor(t).map(s=>{const id=`f-${t.id}-${s[0]}`;return `<div class="sc"><span class="lab" id="${id}-l">${esc(T(s[1]))} <span class="note">1–${s[2]}</span></span><div class="chips" role="radiogroup" aria-labelledby="${id}-l" data-f="${id}">${Array.from({length:s[2]},(_,n)=>`<button role="radio" aria-checked="false" data-v="${n+1}">${n+1}</button>`).join("")}</div></div>`}).join("")}<label for="f-${t.id}-note" class="note">${T("Notes")}</label><textarea id="f-${t.id}-note" placeholder="${esc(T("What would you change?"))}"></textarea></div>`).join("");
+ document.querySelectorAll("#g-taste textarea").forEach(e=>{if(F[e.id]!=null)e.value=F[e.id]})}
 function paintTaste(){
  if(!$("g-taste"))return;
  document.querySelectorAll("#g-taste .chips").forEach(c=>{const v=F[c.dataset.f];c.querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.v===String(v))))});
- $("ttabs").innerHTML=TASTE.map(t=>`<button role="tab" data-t="${t.id}" aria-selected="${t.id===TT}" class="${Object.keys(F).some(k=>k.startsWith("f-"+t.id+"-")&&F[k])?"has":""}">${esc(t.n.replace(" Slider",""))}</button>`).join("");
+ $("ttabs").innerHTML=TASTE.map(t=>`<button role="tab" data-t="${t.id}" aria-selected="${t.id===TT}" class="${Object.keys(F).some(k=>k.startsWith("f-"+t.id+"-")&&F[k])?"has":""}">${esc(T(t.n.replace(" Slider","")))}</button>`).join("");
  if(!TASTE.some(t=>t.id===TT))TT="classic";
  TASTE.forEach(t=>$("tc-"+t.id).classList.toggle("on",t.id===TT));
 }
@@ -1072,27 +1137,27 @@ const SERVE=RECIPES.filter(r=>r.serve);
 const fmtAmt=(x,u)=>{
  if(u==="g"&&x>=1000)return [+(x/1000).toFixed(x>=10000?1:2),"kg"];
  if(u==="ml"&&x>=1000)return [+(x/1000).toFixed(x>=10000?1:2),"L"];
- if(u==="pc")return [Math.ceil(x-1e-9),Math.ceil(x-1e-9)===1?"pc":"pcs"];
+ if(u==="pc")return [Math.ceil(x-1e-9),U(Math.ceil(x-1e-9)===1?"pc":"pcs")];
  return [x<10?Math.round(x*10)/10:Math.round(x),u];
 };
 const amtTxt=(x,u)=>fmtAmt(x,u).join(" ");
 let FULL=false;
 const calc=(counts,full)=>plan(counts,full);
 const SHOPN={serveWings:"Hot wings, box of 6",servePiece:"Chicken piece",fireDip:"Fire-dipped piece",servePopcorn:"Popcorn chicken",serveBites:"Boneless bites, box of 6",serveSlaw:"Coleslaw",serveSalsa:"Tomato salsa",serveAchaar:"Mango achaar",serveRoll:"Toasted soft roll",serveFries:"Regular fries",dipFire:"Fire Sauce pot",dipFireMayo:"Fire Mayo pot",dipCreamy:"Creamy sauce pot",dipKetchup:"Ketchup pot"};
-const sn=r=>SHOPN[r.id]||r.n;
+const sn=r=>T(SHOPN[r.id]||r.n);
 function packHint(k,x,u){
- if(EACH[k]){const e=EACH[k],n=Math.max(1,Math.ceil(x/e[0]-0.05));return `about ${n} ${n===1?e[1]:e[2]}`}
+ if(EACH[k]){const e=EACH[k],n=Math.max(1,Math.ceil(x/e[0]-0.05));return T("about {n} {u}",{n,u:T(n===1?e[1]:e[2])})}
  const ps=PACKSIZE[k];if(!ps)return "";
- const n=Math.max(1,Math.ceil(x/ps[0]-1e-9));return `${n} pack${n>1?"s":""} of ${amtTxt(ps[0],ps[1])}`;
+ const n=Math.max(1,Math.ceil(x/ps[0]-1e-9));return T(n>1?"{n} packs of {a}":"{n} pack of {a}",{n,a:amtTxt(ps[0],ps[1])});
 }
 function perOne(id){
  const {acc,unit}=calc({[id]:1});
  const order=CATS.flatMap(c=>c[1]);
  const one=(x,u)=>x<0.15&&u!=="pc"?"a pinch":amtTxt(x,u);
- return Object.keys(acc).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(k=>{const nm=(ING[k]||k).toLowerCase().replace(/ \(.*\)/,"");
-  if(unit[k]==="pc"&&acc[k]<0.95)return `${nm}: 1 for every ${Math.round(1/acc[k])}`;
+ return Object.keys(acc).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(k=>{const nm=T((ING[k]||k).replace(/ \(.*\)/,"")).toLowerCase().replace(/\bmsg\b/,"MSG");
+  if(unit[k]==="pc"&&acc[k]<0.95)return T("{x}: 1 for every {n}",{x:nm,n:Math.round(1/acc[k])});
   if(unit[k]==="pc")return `${Math.round(acc[k]*10)/10} ${nm}`;
-  const t=one(acc[k],unit[k]);return t==="a pinch"?`a pinch of ${nm}`:`${t} ${nm}`}).join("|");
+  const t=one(acc[k],unit[k]);return t==="a pinch"?T("a pinch of {x}",{x:nm}):`${t} ${nm}`}).join("|");
 }
 const PHONE=()=>matchMedia("(max-width:760px)").matches;
 let BT={};
@@ -1101,10 +1166,10 @@ function shopUI(){
  const seen=new Set();
  $("picks").innerHTML=groups.map(({f,rs})=>{rs=rs.filter(r=>!seen.has(r.id));rs.forEach(r=>seen.add(r.id));if(!rs.length)return "";
   const open=!PHONE()||rs.some(r=>+SH[r.id]>0)||location.hash.includes("f="+f.id);
-  return `<details class="sgroup" id="sg-${f.id}"${open?" open":""}><summary class="sghead"><img src="${BASE}m/${f.id}.webp" alt=""><div><b>${esc(f.n)}</b><span class="gcount" data-g="${f.id}"></span></div><i class="chev" aria-hidden="true"></i></summary>
-  ${rs.map(r=>`<div class="srow" data-id="${r.id}"><div class="sname"><b>${esc(sn(r))}</b><small>per ${esc(r.serve.u.replace(/ \(.*\)/,""))}</small></div>
-   <details class="one"><summary>What 1 ${esc(r.serve.u.replace(/ \(.*\)/,""))} uses</summary><ul>${perOne(r.id).split("|").map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
-   <div class="stepper"><button class="minus" aria-label="One less ${esc(sn(r))}">−</button><input type="number" inputmode="numeric" min="0" max="999" value="${SH[r.id]||0}" aria-label="How many ${esc(r.serve.us)} of ${esc(sn(r))}"><button class="plus" aria-label="One more ${esc(sn(r))}">+</button></div></div>`).join("")}<a class="howto" href="${BASE}${f.id}/index.html">How to make ${esc(f.n)} →</a></details>`}).join("");
+  return `<details class="sgroup" id="sg-${f.id}"${open?" open":""}><summary class="sghead"><img src="${BASE}m/${f.id}.webp" alt=""><div><b>${esc(T(f.n))}</b><span class="gcount" data-g="${f.id}"></span></div><i class="chev" aria-hidden="true"></i></summary>
+  ${rs.map(r=>`<div class="srow" data-id="${r.id}"><div class="sname"><b>${esc(sn(r))}</b><small>${T("per {u}",{u:esc(T(r.serve.u.replace(/ \(.*\)/,"")))})}</small></div>
+   <details class="one"><summary>${T("What 1 {u} uses",{u:esc(T(r.serve.u.replace(/ \(.*\)/,"")))})}</summary><ul>${perOne(r.id).split("|").map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
+   <div class="stepper"><button class="minus" aria-label="One less ${esc(sn(r))}">−</button><input type="number" inputmode="numeric" min="0" max="999" value="${SH[r.id]||0}" aria-label="How many ${esc(r.serve.us)} of ${esc(sn(r))}"><button class="plus" aria-label="One more ${esc(sn(r))}">+</button></div></div>`).join("")}<a class="howto" href="${BASE}${f.id}/index.html">${T("How to make {x} →",{x:esc(T(f.n))})}</a></details>`}).join("");
  shopCalc();
 }
 function shopCalc(){
@@ -1117,33 +1182,33 @@ function shopCalc(){
   const ks=keys.filter(k=>acc[k]>0.0001);
   if(cat==="Oil and vinegar"&&fried&&!ks.includes("fryfill"))ks.push("fryfill");
   if(!ks.length)continue;
-  html+=`<div class="bcat"><h4>${esc(cat)}</h4>${ks.map(k=>{rows++;
-   if(k==="fryfill")return `<button class="brow${BT[k]?" got":""}" data-k="${k}" aria-pressed="${!!BT[k]}"><span class="bph"><img src="${pimg("oil")}" alt=""></span><span class="bn"><b>Oil to fill the fryer</b><small>One time, about 8 cm deep. Change it every 2–3 days.</small><em>${esc(packHint("oil",3000,"ml"))}</em></span><span class="ba"><b>3 L</b></span><span class="tick" aria-hidden="true">✓</span></button>`;
-   const pk=PACKS[k]&&!["lettuce","tomatof","cabbage","carrot","onionf","gchilli","coriander"].includes(k)?PACKS[k]:"";
+  html+=`<div class="bcat"><h4>${esc(T(cat))}</h4>${ks.map(k=>{rows++;
+   if(k==="fryfill")return `<button class="brow${BT[k]?" got":""}" data-k="${k}" aria-pressed="${!!BT[k]}"><span class="bph"><img src="${pimg("oil")}" alt=""></span><span class="bn"><b>${T("Oil to fill the fryer")}</b><small>${T("One time, about 8 cm deep. Change it every 2–3 days.")}</small><em>${esc(packHint("oil",3000,"ml"))}</em></span><span class="ba"><b>3 L</b></span><span class="tick" aria-hidden="true">✓</span></button>`;
+   const pk=PACKS[k]&&!["lettuce","tomatof","cabbage","carrot","onionf","gchilli","coriander"].includes(k)?T(PACKS[k]):"";
    const ph=PACKS[k]||PIMG[k]?`<img src="${pimg(k)}" alt="">`:FRESHIMG[k]?`<img class="cover" src="${fimg(FRESHIMG[k])}" alt="">`:`<span class="sw" style="background:#e7b06a"></span>`;
    const hint=packHint(k,acc[k],unit[k]);
-   return `<button class="brow${BT[k]?" got":""}" data-k="${k}" aria-pressed="${!!BT[k]}"><span class="bph">${ph}</span><span class="bn"><b>${esc(ING[k]||k)}</b>${pk?`<small>${esc(pk)}</small>`:""}${hint?`<em>${esc(hint)}</em>`:""}</span><span class="ba"><b>${esc(amtTxt(acc[k],unit[k]))}</b></span><span class="tick" aria-hidden="true">✓</span></button>`}).join("")}</div>`;
+   return `<button class="brow${BT[k]?" got":""}" data-k="${k}" aria-pressed="${!!BT[k]}"><span class="bph">${ph}</span><span class="bn"><b>${esc(T(ING[k]||k))}</b>${pk?`<small>${esc(pk)}</small>`:""}${hint?`<em>${esc(hint)}</em>`:""}</span><span class="ba"><b>${esc(amtTxt(acc[k],unit[k]))}</b></span><span class="tick" aria-hidden="true">✓</span></button>`}).join("")}</div>`;
  }
- $("buy").innerHTML=items?html:`<div class="empty"><b>Nothing yet.</b> Press + next to what you want to make, and everything you need to buy shows up here.</div>`;
+ $("buy").innerHTML=items?html:`<div class="empty"><b>${T("Nothing yet.")}</b> ${T("Press + next to what you want to make, and everything you need to buy shows up here.")}</div>`;
  const mk=Object.keys(made).filter(k=>made[k]>0.0001&&!/Fry$|^fry$/.test(k)||k==="fries");
  const MADEN={mayo:"Egg-free mayo",creamy:"Creamy sauce",fire:"Fire Sauce",firemayo:"Fire Mayo",flour:"Coating flour",dip:"Wet dip",brine:"Brine (for this much chicken)",pattyA:"Chicken patties",filletB:"Fillet squares",season:"Fries seasoning",fries:"Fries",wingsMar:"Marinated wing pieces",piecesBrine:"Brined chicken pieces",popcornPrep:"Popcorn chicken cubes",bitesMar:"Marinated bites",filletPrep:"Burger fillets",steakPrep:"Chicken steaks",stripsPrep:"Chicken strips",slaw:"Coleslaw",salsa:"Tomato salsa"};
- $("make").innerHTML=items&&mk.length?mk.filter(k=>MADEN[k]).map(k=>`<li><b>${esc(MADEN[k])}</b><span>${esc(unit[k]==="portion"?(Math.round(made[k]*10)/10)+" portion"+(made[k]>1?"s":""):amtTxt(made[k],unit[k]))}</span></li>`).join(""):`<li class="note">Shows up when you add something.</li>`;
+ $("make").innerHTML=items&&mk.length?mk.filter(k=>MADEN[k]).map(k=>`<li><b>${esc(T(MADEN[k]))}</b><span>${esc(unit[k]==="portion"?(Math.round(made[k]*10)/10)+" "+U(made[k]>1?"portions":"portion"):amtTxt(made[k],unit[k]))}</span></li>`).join(""):`<li class="note">${T("Shows up when you add something.")}</li>`;
  $("sumN").textContent=items;$("sumR").textContent=rows;
- document.querySelectorAll(".gcount").forEach(g=>{const f=FOODS.find(x=>x.id===g.dataset.g);const n=f.recipes.reduce((a,id)=>a+(RID[id]&&RID[id].serve?(+SH[id]||0):0),0);g.textContent=n?n+" picked":"";});
+ document.querySelectorAll(".gcount").forEach(g=>{const f=FOODS.find(x=>x.id===g.dataset.g);const n=f.recipes.reduce((a,id)=>a+(RID[id]&&RID[id].serve?(+SH[id]||0):0),0);g.textContent=n?T("{n} picked",{n}):"";});
  const got=[...document.querySelectorAll(".brow.got")].length;
- $("gotN").textContent=items&&rows?(got?`${got} of ${rows} bought · tap to tick`:"Tap a row to tick it off in the shop"):"";
+ $("gotN").textContent=items&&rows?(got?T("{a} of {b} bought · tap to tick",{a:got,b:rows}):T("Tap a row to tick it off in the shop")):"";
  $("gotClr").hidden=!got;
- $("mSum").innerHTML=items?`<b>${items}</b> item${items>1?"s":""} · <b>${rows}</b> things to buy`:"Add what you want to make";
+ $("mSum").innerHTML=items?T(items>1?"{a} items · {b} things to buy":"{a} item · {b} things to buy",{a:`<b>${items}</b>`,b:`<b>${rows}</b>`}):T("Add what you want to make");
  save();
 }
 const FRESHIMG={thigh:"chicken",breast:"chicken",wings:"chicken",wholechk:"chicken",egg:"egg",lemon:"lemon"};
 function shopText(){
  const {acc,unit}=calc(SH,FULL);
- const L=["The Square Slider Co. — shopping list",""];
- L.push("Making:");for(const r of SERVE){const n=+SH[r.id]||0;if(n)L.push(`  ${n} × ${sn(r)}`)}
- if(FULL)L.push("  (sauces made in full batches)");
- for(const [cat,keys] of CATS){const ks=keys.filter(k=>acc[k]>0.0001);if(!ks.length)continue;L.push("",cat.toUpperCase()+":");for(const k of ks){const h=packHint(k,acc[k],unit[k]);L.push(`  • ${ING[k]||k}: ${amtTxt(acc[k],unit[k])}${h?" ("+h+")":""}`)}}
- if(acc.fryoil)L.push("  • Oil to fill the fryer: 3 L (one time)");
+ const L=["The Square Slider Co. — "+T("Shopping list"),""];
+ L.push(T("Making:"));for(const r of SERVE){const n=+SH[r.id]||0;if(n)L.push(`  ${n} × ${sn(r)}`)}
+ if(FULL)L.push("  ("+T("sauces made in full batches")+")");
+ for(const [cat,keys] of CATS){const ks=keys.filter(k=>acc[k]>0.0001);if(!ks.length)continue;L.push("",T(cat).toUpperCase()+":");for(const k of ks){const h=packHint(k,acc[k],unit[k]);L.push(`  • ${T(ING[k]||k)}: ${amtTxt(acc[k],unit[k])}${h?" ("+h+")":""}`)}}
+ if(acc.fryoil)L.push("  • "+T("Oil to fill the fryer")+": 3 L ("+T("one time")+")");
  return L.join("\n");
 }
 const PRESETS={test:{classic:4,fireS:4,cheese:4,firecheese:4,serveFries:4},day1:{classic:20,fireS:15,cheese:15,firecheese:10,fbClassic:10,fbHot:5,serveWings:8,servePiece:20,servePopcorn:8,serveBites:6,wrap:8,serveFries:30,serveSlaw:10,dipFire:10,dipKetchup:20,shakeChoc:5,shakeStraw:5,cone:10}};
@@ -1152,7 +1217,10 @@ const PRESETS={test:{classic:4,fireS:4,cheese:4,firecheese:4,serveFries:4},day1:
 const KEY="ssc-kitchen-v3";
 function snapshot(){return {FULL,BT,r:R.id,i:idx,phase,open:$("cook").classList.contains("open"),page:PAGE,scale,F,PROG,TICK,TAB,TT,SH,tabs:Object.assign(window.__tabs||{},{[PAGE]:TAB})}}
 function save(){try{const old=JSON.parse(localStorage.getItem(KEY)||"{}");const s=snapshot();if(!s.open&&old.open&&old.page!==PAGE){s.open=true;s.r=old.r;s.i=old.i;s.phase=old.phase;s.page=old.page}localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
-function start(data){
+async function start(data){
+ await loadDict(LANG);fontFor(LANG);applyLangAttr();walkStatic(document.body);renderPlan();renderTaste();
+ try{VOICE=localStorage.getItem("ssc-voice")==="1"&&!!SY}catch(e){}setVoice(VOICE);if(!SY&&$("spk"))$("spk").hidden=true;
+ setAuto(false);
  let s=data&&data.r?data:null;
  if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
  if(s){F=s.F||{};scale=s.scale||1;PROG=s.PROG||{};TICK=s.TICK||{};TT=s.TT||"classic";SH=s.SH||{};FULL=!!s.FULL;BT=s.BT||{};window.__tabs=s.tabs||{};TAB=(s.tabs&&s.tabs[PAGE])||"cook"}
@@ -1166,7 +1234,7 @@ function start(data){
   if(m)requestAnimationFrame(()=>{const g=$("sg-"+m[1]);if(g){g.classList.add("hl");g.scrollIntoView({block:"start"})}});
  }
  home();
- if(s&&s.open&&s.r&&(s.page||"sliders")===PAGE&&LIST.some(r=>r.id===s.r)){R=RID[s.r];phase=s.phase||"ready";idx=Math.min(s.i||0,R.steps.length-1);curV=null;$("cook").classList.add("open");document.body.style.overflow="hidden";$("cTitle").textContent=R.n;show()}
+ if(s&&s.open&&s.r&&(s.page||"sliders")===PAGE&&LIST.some(r=>r.id===s.r)){R=RID[s.r];phase=s.phase||"ready";idx=Math.min(s.i||0,R.steps.length-1);curV=null;$("cook").classList.add("open");document.body.style.overflow="hidden";$("cTitle").textContent=T(R.n);show()}
  const hv=$("heroVid");if(hv&&!RM&&matchMedia("(min-width:761px)").matches)hv.play().catch(()=>{});
  window.claude?.hot?.snapshot?.(snapshot);
 }
@@ -1177,13 +1245,13 @@ on("heroGo","click",()=>openCook($("heroGo").dataset.id,true));
 on("close","click",closeCook);
 on("next","click",()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}advance()});
 on("back","click",retreat);
-on("again","click",()=>play());
+on("again","click",()=>{play();sayStep()});
 on("auto","click",()=>{setAuto(!autoOn);if(autoOn)play()});
 on("bar","click",e=>{const b=e.target.closest("[data-i]");if(b){phase="step";idx=+b.dataset.i;show()}});
 on("vReady","click",e=>{
  if(e.target.closest("#tickAll")){const m=miseOf(R),t=TICK[R.id]||[];TICK[R.id]=m.every(p=>t.includes(p.i))?[]:m.map(p=>p.i);ready();save();return}
  const m=e.target.closest(".mi");if(!m)return;const i=+m.dataset.i,t=TICK[R.id]=TICK[R.id]||[];const k=t.indexOf(i);k<0?t.push(i):t.splice(k,1);m.classList.toggle("on",k<0);m.setAttribute("aria-pressed",String(k<0));
- const all=miseOf(R),n=all.filter(p=>t.includes(p.i)).length;$("rcount").textContent=`${n} of ${all.length} ready`;$("tickAll").textContent=n===all.length?"Clear all":"I have everything ✓";save()});
+ const all=miseOf(R),n=all.filter(p=>t.includes(p.i)).length;$("rcount").textContent=T("{a} of {b} ready",{a:n,b:all.length});$("tickAll").textContent=T(n===all.length?"Clear all":"I have everything ✓");save()});
 on("vDone","click",e=>{const c=e.target.closest("#nextCard");if(c)openCook(c.dataset.id)});
 document.querySelectorAll(".batch button").forEach(b=>b.addEventListener("click",()=>{scale=+b.dataset.s;document.querySelectorAll(".batch button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if($("cook").classList.contains("open")){if(phase==="ready")ready();else if(phase==="step")stepCard()}save()}));
 addEventListener("keydown",e=>{if(!$("cook").classList.contains("open")||e.target.matches("input,textarea"))return;
@@ -1198,23 +1266,27 @@ on("tabbar","click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dat
 document.addEventListener("visibilitychange",()=>{if($("cook").classList.contains("open"))keepOn()});
 on("copyBtn","click",async()=>{
  const L=["The Square Slider Co. — tasting notes"];
- for(const t of TASTE){const rows=[];for(const s of scFor(t)){const v=F[`f-${t.id}-${s[0]}`];if(v)rows.push(`  ${s[1]}: ${v}/${s[2]}`)}const n=F[`f-${t.id}-note`];if(n)rows.push("  Notes: "+n);if(rows.length)L.push("",t.n+":",...rows)}
- try{await navigator.clipboard.writeText(L.join("\n"));$("copyMsg").textContent="Copied. Paste it into the chat."}catch(e){$("copyMsg").textContent="Copy was blocked here. Select the text and copy it by hand."}
+ for(const t of TASTE){const rows=[];for(const s of scFor(t)){const v=F[`f-${t.id}-${s[0]}`];if(v)rows.push(`  ${T(s[1])}: ${v}/${s[2]}`)}const n=F[`f-${t.id}-note`];if(n)rows.push("  "+T("Notes")+": "+n);if(rows.length)L.push("",T(t.n)+":",...rows)}
+ try{await navigator.clipboard.writeText(L.join("\n"));$("copyMsg").textContent=T("Copied. Paste it into the chat.")}catch(e){$("copyMsg").textContent=T("Copy was blocked here. Select the text and copy it by hand.")}
 });
 /* shop events */
 on("picks","click",e=>{const b=e.target.closest(".minus,.plus");if(!b)return;const row=b.closest(".srow"),id=row.dataset.id,inp=row.querySelector("input");
  const n=Math.max(0,Math.min(999,(+SH[id]||0)+(b.classList.contains("plus")?1:-1)));SH[id]=n;inp.value=n;shopCalc()});
 on("picks","input",e=>{const row=e.target.closest(".srow");if(!row)return;const n=Math.max(0,Math.min(999,Math.floor(+e.target.value||0)));SH[row.dataset.id]=n;shopCalc()});
 on("presets","click",e=>{const b=e.target.closest("[data-p]");if(!b)return;SH=b.dataset.p==="clear"?{}:Object.assign({},PRESETS[b.dataset.p]);shopUI()});
-on("shopCopy","click",async()=>{try{await navigator.clipboard.writeText(shopText());$("shopMsg").textContent="Copied."}catch(e){$("shopMsg").textContent="Copy was blocked here."}});
+on("shopCopy","click",async()=>{try{await navigator.clipboard.writeText(shopText());$("shopMsg").textContent=T("Copied.")}catch(e){$("shopMsg").textContent=T("Copy was blocked here.")}});
 on("shopWa","click",()=>{open("https://wa.me/?text="+encodeURIComponent(shopText()),"_blank","noopener")});
 on("shopPrint","click",()=>print());
 on("buy","click",e=>{const r=e.target.closest(".brow");if(!r)return;const k=r.dataset.k;BT[k]=!BT[k];if(!BT[k])delete BT[k];r.classList.toggle("got",!!BT[k]);r.setAttribute("aria-pressed",String(!!BT[k]));try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}shopCalc()});
 on("gotClr","click",()=>{BT={};shopCalc()});
 on("fullB","change",e=>{FULL=e.target.checked;shopCalc()});
+on("lang","change",async e=>{LANG=e.target.value;try{localStorage.setItem(LKEY,LANG)}catch(x){}await loadDict(LANG);fontFor(LANG);applyLangAttr();walkStatic(document.body);
+ renderPlan();renderTaste();paintTaste();home();if(PAGE==="shop")shopUI();setAuto(autoOn);
+ if($("cook").classList.contains("open")){$("cTitle").textContent=T(R.n);show()}});
+on("spk","click",()=>{setVoice(!VOICE);if(VOICE){if(phase==="step")sayStep();else if(phase==="ready")sayReady()}});
 on("mSumGo","click",()=>{$("results").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})});
 addEventListener("claude:export",e=>{const rows=[];for(const r of LIST)for(const p of r.steps){const pk=packOf(p);rows.push({Recipe:r.n,Step:p.n,Product:pk?PACKS[pk]:"",Amount:qtxt(p),Instruction:p.txt})}e.detail?.setRows?.("#groups",rows)});
 
-window.SSC={SERVE,calc,perOne,ING,CATS,shopText,openCook,advance,closeCook,RECIPES,LIST,get R(){return R}};
+window.SSC={T,get LANG(){return LANG},walkStatic,SERVE,calc,perOne,ING,CATS,shopText,openCook,advance,closeCook,RECIPES,LIST,get R(){return R}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

@@ -506,3 +506,36 @@ a.logo{min-height:44px}
 @media(max-width:420px){.group h3 small{display:none}}
 @media(max-width:370px){.batch button{min-height:40px;min-width:40px;padding:0 8px}.fhero h1{font-size:32px}.hero h1{font-size:31px}.one ul{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px) and (min-height:601px){.stage{height:min(38svh,calc((100vw - 24px)*.84))}}
+
+/* ===== language + voice ===== */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.langw{position:relative;flex:none}
+.lang{appearance:none;-webkit-appearance:none;font:800 14px Archivo,"Noto Sans Devanagari","Noto Sans Gujarati",sans-serif;color:var(--ink);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23887766' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/12px;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 28px 0 14px;cursor:pointer}
+.top .langw{margin-left:12px}
+.nav+.langw{margin-left:12px}
+body[data-lang=hi]{font-family:Inter,"Noto Sans Devanagari",system-ui,sans-serif}
+body[data-lang=gu]{font-family:Inter,"Noto Sans Gujarati",system-ui,sans-serif}
+body[data-lang=hi] :is(h1,h2,h3,b,button,.cta,.ghost,.rbody b,.fbody b,.qty,.logo){font-family:Archivo,"Noto Sans Devanagari",sans-serif}
+body[data-lang=gu] :is(h1,h2,h3,b,button,.cta,.ghost,.rbody b,.fbody b,.qty,.logo){font-family:Archivo,"Noto Sans Gujarati",sans-serif}
+body[data-lang=hi] :is(h1,h2,h3),body[data-lang=gu] :is(h1,h2,h3){line-height:1.25;letter-spacing:0}
+body[data-lang=hi] .txt,body[data-lang=gu] .txt{line-height:1.6}
+.spk{flex:none;width:46px;min-height:46px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:50%;padding:0}
+.spk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spk svg path:first-child{fill:currentColor}
+.spk:not(.on) .w1,.spk:not(.on) .w2{opacity:.25}
+.spk.on{background:var(--red);border-color:var(--red);color:#fff}
+@media(prefers-reduced-motion:no-preference){.spk.on .w2{animation:wave 1.4s ease-in-out infinite}.spk.on .w1{animation:wave 1.4s ease-in-out infinite .2s}}
+@keyframes wave{50%{opacity:.3}}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;max-width:520px;margin:0 auto;background:var(--char);color:#fff;border-radius:16px;padding:12px 16px;font-size:14px;line-height:1.45;box-shadow:0 12px 30px #0005}
+@media(max-width:760px){
+ .top .langw{margin-left:auto}
+ .top .langw+.batch{margin-left:8px}
+ .lang{font-size:13px;padding:0 24px 0 11px;background-position:right 8px center;min-height:40px}
+ .cbar{gap:8px}
+ .spk{width:44px;min-height:44px}
+}
+@media(max-width:370px){
+ .lang{padding:0 20px 0 9px;font-size:12px;background-size:10px;background-position:right 6px center}
+ .cbar .auto{padding:0 10px;font-size:13px}
+}
+@media(max-height:700px){body[data-lang=hi] .txt,body[data-lang=gu] .txt{line-height:1.45}}
