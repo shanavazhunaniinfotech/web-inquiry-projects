@@ -300,6 +300,7 @@
 
   /* ---------- Payslip ---------- */
   $('#slip').innerHTML = SLIP.map(function (t) { return '<li><label><input type="checkbox"><span>' + t + '</span></label></li>'; }).join('');
+  $('.more-b').addEventListener('click', function () { this.parentNode.classList.add('all'); $$('#slip input')[5].focus(); });
   $('#slip').addEventListener('change', function () { $('#score').textContent = $$('#slip :checked').length; });
 
   /* ---------- Forms, menu, notes ---------- */

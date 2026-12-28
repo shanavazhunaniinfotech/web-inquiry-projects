@@ -40,6 +40,7 @@
     ['.jobs-in > div + div', 'Why here', 'They know the season, the date and the postcode, so they are ready to apply.', 'Earns through featured jobs paid by farms.'],
     ['.vs', 'Why after jobs', 'The road trip is the reward. People see the full price, not just the night rate.', 'Earns a commission on each booking. Likely the highest value offer.'],
     ['.guides h2', 'Why four steps', 'Everyone can spot where they are in one look, and each step has one matching offer.', 'Earns through SIM, bank and insurance partners.'],
+    ['.check > div', 'Why a free checklist', 'People gladly leave an email for something they need on the farm.', 'Brings them back for new jobs and offers.'],
     ['.end h2', 'Why last', 'A harvest alert is a real reason to leave an email.', 'Builds a list you can send jobs and offers to.']
   ];
 

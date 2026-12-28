@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Australian Backpackers | Farm work, visas and road trips</title>
 <meta name="description" content="See what is being picked around Australia each month, work out your 88 or 120 days, check a postcode and plan the road trip after.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Australian Backpackers | Follow the harvest around Australia">
+<meta property="og:description" content="See what is in season each month, count your visa days and plan the road trip after.">
+<meta property="og:url" content="https://web-projects-final.vercel.app/pacific-rest/v2/">
+<meta property="og:image" content="https://web-projects-final.vercel.app/pacific-rest/v2/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#d3ebec">
 <link rel="icon" href="../img/favicon.png">
@@ -18,7 +24,7 @@
 <header class="head">
   <div class="wrap head-in">
     <a href="#top" class="logo"><img src="../img/logo.webp" width="420" height="305" alt="Australian Backpackers"></a>
-    <nav id="nav" aria-label="Main"><a href="#days">Visa days</a><a href="#postcode">Postcodes</a><a href="#jobs">Jobs</a><a href="#road">Campervans</a><a href="#guides">Guides</a></nav>
+    <nav id="nav" aria-label="Main"><a href="#guides">Guides</a><a href="#days">Visa days</a><a href="#postcode">Postcodes</a><a href="#jobs">Jobs</a><a href="#road">Campervans</a></nav>
     <button class="btn trip-btn" data-trip>My trip <b class="count">0</b></button>
     <button class="burger" aria-expanded="false" aria-controls="nav">Menu</button>
   </div>
@@ -35,6 +41,7 @@
     <div class="map" id="map"></div>
     <div class="town" id="town" aria-live="polite"></div>
   </div>
+  <nav class="wrap" aria-label="Popular guides"><ul class="quick"><li><a href="https://australianbackpackers.com.au/specified-work-visa-rules/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M12 12a2.5 2.5 0 1 0 .1 0M9 18h6"/></svg><span><b>Visa guide</b>417 and 462 rules</span></a></li><li><a href="https://australianbackpackers.com.au/eligible-postcodes/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4-5 6-8 6-11a6 6 0 0 0-12 0c0 3 2 6 6 11zM12 8a2 2 0 1 0 .1 0"/></svg><span><b>Regional work</b>88 days and postcodes</span></a></li><li><a href="https://australianbackpackers.com.au/tfn-superannuation-guide/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span><b>Tax and TFN</b>Tax number and super</span></a></li><li><a href="https://australianbackpackers.com.au/australian-bank-account-arrival-checklist/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M6.5 14.500h4"/></svg><span><b>Banking</b>Open your account</span></a></li></ul></nav>
 </section>
 
 <section class="days" id="days">
@@ -51,11 +58,23 @@
       </form>
       <div class="ans" id="ans" aria-live="polite"></div>
     </div>
+    <form class="mail check" data-done="On the finished site, the checklist lands in their inbox and the address joins your email list.">
+      <div><h3>Free 88 days checklist</h3><p>What to check, count and keep, from your first shift to your visa.</p></div>
+      <label class="vh" for="cm">Your email</label><input id="cm" type="email" placeholder="you@email.com" autocomplete="email" required><button class="btn">Email it to me</button>
+      <p class="msg" role="status"></p>
+    </form>
     <ul class="facts">
       <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8.500 15l2.500 2.500 4.500-4.500"/></svg><div><h3>88 becomes 120 days</h3><p>From 1 March 2027, for a second visa. Days you finish before then still count.</p></div></li>
       <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></svg><div><h3>You need an invitation</h3><p>Most people must be invited before they can apply. UK passport holders are exempt.</p></div></li>
       <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.500c0 4.500-3 7.700-7 9.500-4-1.800-7-5-7-9.500V6zM9 12l2.200 2.200L15 10.500"/></svg><div><h3>Check it yourself</h3><p>Confirm the rules with the <a href="https://immi.homeaffairs.gov.au/what-we-do/whm-program" target="_blank" rel="noopener">Department of Home Affairs</a>.</p></div></li>
     </ul>
+  </div>
+</section>
+
+<section class="guides" id="guides">
+  <div class="wrap">
+    <div class="days-h"><h2>Help for every part of the trip</h2><p class="lead">Find where you are now. Each step has a short checklist and a full guide.</p></div>
+    <ol class="route" id="fold"></ol>
   </div>
 </section>
 
@@ -76,7 +95,7 @@
       <div><h3>Need workers?</h3><p>Put your job first on this page.</p><a class="btn lite" href="https://mybackpackerjobs.com.au/post-a-job/" target="_blank" rel="noopener">Feature your job</a></div>
     </div>
     <div>
-      <h2>Jobs open now</h2>
+      <h2>Latest jobs</h2>
       <ul>
         <li><a href="https://mybackpackerjobs.com.au/jobs/mango-farm-workers-required/" target="_blank" rel="noopener"><strong>Mango farm workers</strong><span>Queensland, farming, casual</span></a></li>
         <li><a href="https://mybackpackerjobs.com.au/jobs/scaffold-labourer-fifo-from-brisbane-1-week/" target="_blank" rel="noopener"><strong>Scaffold labourer, FIFO</strong><span>From Brisbane, construction, casual</span></a></li>
@@ -101,13 +120,6 @@
     <p class="deal" id="deal" aria-live="polite"></p>
     <ul class="vans" id="vans"></ul>
     <p class="fine">Vans, prices and deals are samples until rental partners are connected.</p>
-  </div>
-</section>
-
-<section class="guides" id="guides">
-  <div class="wrap">
-    <div class="days-h"><h2>Help for every part of the trip</h2><p class="lead">Find where you are now. Each step has a short checklist and a full guide.</p></div>
-    <ol class="route" id="fold"></ol>
   </div>
 </section>
 
