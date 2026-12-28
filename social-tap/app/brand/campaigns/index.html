@@ -15,27 +15,28 @@
   <link rel="stylesheet" href="../../assets/app.css" />
   <style>
     .cp-list { display: flex; flex-direction: column; gap: 14px; }
-    .cp-row { display: grid; grid-template-columns: 112px minmax(0, 1.2fr) minmax(0, 2.4fr) 180px; gap: 22px; align-items: center; padding: 14px 18px 14px 14px; }
+    .cp-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) minmax(0, 2.1fr) 212px; gap: 22px; align-items: center; padding: 14px 18px 14px 14px; }
     .cp-row .thumb { aspect-ratio: 1; border-radius: 14px; }
     .cp-title h3 { font-size: 18px; font-weight: 800; }
     .cp-title h3 a:hover { color: var(--pink); }
     .cp-title p { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
     .cp-title .meta { margin-top: 10px; align-items: center; }
-    .cp-stats { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, .75fr); gap: 0; }
+    .cp-stats { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); gap: 0; }
     .cp-stats > div { padding: 2px 16px; border-left: 1px solid var(--line); min-width: 0; }
     .cp-stats small { display: block; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
     .cp-stats .num { font-size: 22px; display: block; margin-top: 2px; }
     .cp-stats a.num:hover { color: var(--pink); }
     .cp-stats .cp-prog b { font-size: 13.5px; color: var(--ink); display: block; margin: 4px 0 8px; }
-    .cp-acts { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    .cp-acts { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+    .cp-acts .dl-btn { order: 9; } /* dispute sits under the main buttons, so nothing covers Spend (QA B-010) */
     .cp-list.is-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
     .cp-list.is-grid .cp-row { grid-template-columns: minmax(0, 1fr); padding: 14px; align-items: stretch; }
     .cp-list.is-grid .cp-row .thumb { aspect-ratio: 16/9; }
     .cp-list.is-grid .cp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 0; }
     .cp-list.is-grid .cp-stats > div:nth-child(odd) { border-left: 0; padding-left: 0; }
     .cp-list.is-grid .cp-acts .btn { flex: 1; }
-    @media (max-width: 1280px) {
-      .cp-row { grid-template-columns: 96px minmax(0, 1fr) 180px; }
+    @media (max-width: 1560px) {
+      .cp-row { grid-template-columns: 96px minmax(0, 1fr) 212px; }
       .cp-stats { grid-column: 2 / -1; grid-row: 2; }
       .cp-acts { grid-column: 3; grid-row: 1; }
       .cp-list.is-grid .cp-stats, .cp-list.is-grid .cp-acts { grid-column: auto; grid-row: auto; }
@@ -345,14 +346,14 @@
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
     <h2 style="font-size:22px;font-weight:900">Filter campaigns</h2>
     <p class="lbl mt-16" style="margin-bottom:8px">Platform</p>
-    <div class="chips"><button class="chip is-on" data-toggle><i class="ph-fill ph-instagram-logo c-ig"></i>Instagram</button><button class="chip" data-toggle><i class="ph-fill ph-tiktok-logo"></i>TikTok</button><button class="chip" data-toggle><i class="ph-fill ph-youtube-logo c-yt"></i>YouTube</button><button class="chip" data-toggle><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</button></div>
+    <div class="chips"><button class="chip" data-toggle><i class="ph-fill ph-instagram-logo c-ig"></i>Instagram</button><button class="chip" data-toggle><i class="ph-fill ph-tiktok-logo"></i>TikTok</button><button class="chip" data-toggle><i class="ph-fill ph-youtube-logo c-yt"></i>YouTube</button><button class="chip" data-toggle><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</button></div>
     <p class="lbl mt-16" style="margin-bottom:8px">Goal</p>
     <div class="chips"><button class="chip" data-toggle>Footfall</button><button class="chip" data-toggle>Awareness</button><button class="chip" data-toggle>Product launch</button><button class="chip" data-toggle>Event</button><button class="chip" data-toggle>Content</button></div>
     <div class="grid g-2 mt-16" style="gap:12px">
-      <div class="field"><label for="f-from">Started after</label><input id="f-from" class="input" type="date" value="2026-01-01"></div>
+      <div class="field"><label for="f-from">Started after</label><input id="f-from" class="input" type="date"></div>
       <div class="field"><label for="f-spend">Spend</label><select id="f-spend" class="select" style="height:48px"><option>Any</option><option>Under £250.00</option><option>£250.00 – £500.00</option><option>Over £500.00</option></select></div>
     </div>
-    <div class="row-between mt-16"><button class="btn btn-ghost" data-toast="Filters cleared">Clear</button><button class="btn btn-primary" data-close data-toast="Filters applied">Apply filters</button></div>
+    <div class="row-between mt-16"><button class="btn btn-ghost" id="cp-clear" data-toast="Filters cleared">Clear</button><button class="btn btn-primary" id="cp-apply" data-close>Apply filters</button></div>
   </div>
 </div>
 
@@ -467,6 +468,42 @@
     const j = e.target.closest('[data-tab-jump]');
     if (j) { const t = document.querySelector(`[data-tabs="cp"] [data-tab="${j.dataset.tabJump}"]`); if (t) { t.click(); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
   });
+})();
+</script>
+<script>
+// Filter and sort (QA B-009). Example platforms, goal and start date for the sample campaigns; the rest is read from each row.
+(function () {
+  const M = {
+    'Discover Our New Menu': ['Instagram,TikTok', 'Product launch', '2026-11-28'], 'Weekend Brunch Buzz': ['Instagram', 'Footfall', '2026-12-05'], 'Local Coffee Lovers': ['Instagram,Facebook', 'Awareness', ''],
+    'Summer Tasting Series': ['Instagram,YouTube', 'Event', '2026-05-15'], 'Autumn Menu Launch': ['Instagram,TikTok', 'Product launch', ''], 'Sunday Roast Pop-up': ['Facebook,Instagram', 'Event', '2026-11-30'],
+    'Christmas Gift Cards': ['Instagram,Facebook', 'Awareness', '2026-12-01'], 'Student Loyalty Week': ['TikTok', 'Footfall', ''], 'Oat Milk Swap': ['TikTok,YouTube', 'Content', '2026-05-20'], 'Barista Takeover': ['Instagram', 'Content', ''],
+    'Pumpkin Spice Return': ['TikTok,Instagram', 'Product launch', '2026-11-27'], 'Dog-Friendly Café': ['Instagram,Facebook', 'Footfall', '2026-12-04'], 'Open Mic Night': ['YouTube,Facebook', 'Event', ''], 'New Year Detox Menu': ['Instagram,TikTok', 'Product launch', '']
+  };
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const box = $('#m-filter'), groups = $$('.chips', box), from = $('#f-from'), spend = $('#f-spend'), so = $('.cp-tools select');
+  const cell = (r, l) => { const d = $$('.cp-stats > div', r).find(x => ($('small', x) || {}).textContent === l); return d ? parseFloat(($('.num', d) || d).textContent.replace(/[^\d.]/g, '')) || 0 : 0; };
+  const meta = r => M[$('h3', r).textContent.trim()] || ['', '', ''];
+  const end = r => { const m = $('.meta', r).textContent.match(/ends (\d+ \w+)/); if (!m) return Infinity; return +new Date(m[1] + (/Jan|Feb|Mar/.test(m[1]) ? ' 2027' : ' 2026')); };
+  const on = i => $$('.chip.is-on', groups[i]).map(x => x.textContent.trim());
+  const test = r => {
+    const m = meta(r), p = on(0), g = on(1), s = cell(r, 'Spend');
+    return (!p.length || p.some(x => m[0].split(',').includes(x))) && (!g.length || g.includes(m[1])) && (!from.value || (m[2] && m[2] >= from.value)) && [true, s < 250, s >= 250 && s <= 500, s > 500][spend.selectedIndex];
+  };
+  const by = { 'Ending soonest': (a, b) => { const x = end(a), y = end(b); return x === y ? 0 : x - y; }, 'Most applications': (a, b) => cell(b, 'Applications') - cell(a, 'Applications'), 'Highest spend': (a, b) => cell(b, 'Spend') - cell(a, 'Spend') };
+  const L = stList('.cp-list', { test, sort: () => by[so.value] || null });
+  const btn = $('.cp-tools [data-open="m-filter"]'), html = btn.innerHTML;
+  const apply = () => { saved = snap(); const n = on(0).length + on(1).length + (from.value ? 1 : 0) + (spend.selectedIndex ? 1 : 0); L.apply(); btn.innerHTML = html + (n ? ` (${n})` : ''); };
+  const label = () => { const n = L.count(); $('#cp-apply').textContent = 'Show ' + n + (n === 1 ? ' campaign' : ' campaigns'); };
+  so.addEventListener('change', apply);
+  btn.addEventListener('click', label); box.addEventListener('click', () => setTimeout(label, 0)); box.addEventListener('input', label);
+  // closing the box without the main button puts the choices back as they were
+  let saved; const fields = () => $$('.chip', box).concat($$('input, select', box));
+  const snap = () => fields().map(f => f.matches('.chip') ? f.classList.contains('is-on') : f.type === 'checkbox' ? f.checked : f.value);
+  const back = () => fields().forEach((f, i) => { if (f.matches('.chip')) f.classList.toggle('is-on', saved[i]); else if (f.type === 'checkbox') f.checked = saved[i]; else f.value = saved[i]; });
+  saved = snap();
+  new MutationObserver(() => { if (!box.classList.contains('is-on')) back(); }).observe(box, { attributes: true, attributeFilter: ['class'] });
+  $('#cp-apply').addEventListener('click', apply);
+  $('#cp-clear').addEventListener('click', () => { $$('.chip', box).forEach(c => c.classList.remove('is-on')); from.value = ''; spend.selectedIndex = 0; apply(); label(); });
 })();
 </script>
 </body>

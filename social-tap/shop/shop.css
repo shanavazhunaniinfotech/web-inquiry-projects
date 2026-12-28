@@ -88,9 +88,9 @@ body.shop { background: #FAF8FA; color: var(--text); min-height: 100vh; display:
 .sh-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .sh-main-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 22px; align-items: start; }
 .sh-side-sticky { position: sticky; top: 108px; }
-/* product page: photo and details side by side on tablet and desktop, stacked on phones */
+/* product page: photo and details side by side on desktop, stacked on tablets and phones */
 .sh-main-side.sh-main-side--half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-@media (max-width: 680px) { .sh-main-side.sh-main-side--half { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) { .sh-main-side.sh-main-side--half { grid-template-columns: minmax(0, 1fr); } }   /* W-043 */
 @media (max-width: 960px) {
   .sh-main-side { grid-template-columns: minmax(0, 1fr); }
   .sh-side-sticky { position: static; }
@@ -378,13 +378,8 @@ body.sh-lock { overflow: hidden; }
   .sh-rec > .btn { grid-column: 1 / -1; justify-self: stretch; text-align: center; justify-content: center; }
 }
 
-/* ---------- phones: room for the floating chat button (QA-RULEBOOK §4) ----------
-   The chat button stays fixed bottom-right (16px in, 56px wide). On phones, form fields, option chips and day pickers
-   stop 48px short of the right edge, so whatever sits at the bottom of the first screen is never under it. */
+/* ---------- phones: option chips keep clear of the chat button; fields and day pickers use the full width (W-045) ---------- */
 @media (max-width: 599px) {
-  .sh-in { max-width: calc(100% - 48px); }
-  .sh-modal .sh-in { max-width: 100%; }
-  .sh-days-track--gutter { padding-right: 48px; }
   .sh-swatch { padding-right: 64px; }   /* product options sit outside a card, so they need a little more */
   .sh-opts--rows { grid-template-columns: minmax(0, 1fr); }
 }
@@ -424,3 +419,77 @@ header img[src$="/logo.svg"], header img[src$="/logo-light.svg"], aside img[src$
 /* the larger seller name shows in full: icons only on small tablets, two lines on phones */
 @media (max-width: 860px) { .sh-head-links a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 680px) { .sh-seller b { white-space: normal; font-size: 1.02rem; line-height: 1.15; } }
+
+/* ---------- QA 26 Dec, round 3 ---------- */
+/* S-006: larger hero text on every screen */
+.sh-hero .sh-h1 { font-size: clamp(2.15rem, 4vw, 3rem); }
+.sh-hero .sh-quote { font-size: 1.42rem; }
+.sh-hero .sh-p { font-size: 1.08rem; }
+.sh-hero .sh-chip, .sh-hero .sh-small, .sh-hero small { font-size: 1.02rem; }
+.sh-hero .sh-code b { font-size: 1.55rem; }
+@media (max-width: 680px) { .sh-hero .sh-quote { font-size: 1.36rem; } }
+/* S-007: even space around the week, the date line and the times */
+.sh-days { margin-top: 14px; }
+.sh-days-note { margin: 16px 0; line-height: 1.5; }
+@media (max-width: 480px) { .sh-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+/* S-008, S-009, S-010: business page photos, under the text on phones and small tablets */
+.sh-gal--trio { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; height: 380px; }
+@media (max-width: 680px) { .sh-gal--trio { height: 330px; } }
+@media (min-width: 861px) and (max-width: 1130px) { .sh-hero .sh-code { flex-wrap: nowrap; } .sh-hero .sh-code b { font-size: 1.35rem; } .sh-hero .sh-code small { font-size: .92rem; } }
+/* ---------- QA round 4 ---------- */
+.sh-loc { display: grid; justify-items: start; gap: 8px; margin-bottom: 26px; }          /* S-014 */
+.sh-loc .sh-map { width: 100%; margin-bottom: 6px; }
+.sh-loc b { color: var(--ink); font-size: 1.02rem; }
+.sh-loc + .sh-h3 { padding-top: 20px; border-top: 1px solid var(--line); margin-bottom: 12px; }
+#go-err.is-on { margin-top: 14px; }                                                       /* S-016 */
+#go-err ~ p { margin-top: 18px !important; }
+button.sh-link { padding: 0; }                                                            /* S-015: lined up with the text around it */
+@media (max-width: 680px) {
+  .sh-section-head:has(#demo-pick) { row-gap: 6px; }
+  .sh-days { margin-top: 10px; } .sh-days-note { margin: 12px 0; }
+  .sh-days-note + .sh-empty { padding: 12px 16px 4px; }
+}
+/* ---------- QA round 5: vouchers and gift cards ---------- */
+@media (max-width: 680px) {
+  .sh-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-bottom: 0; }              /* S-017 */
+  .sh-tab { margin: 0; padding: 11px 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; font-size: .9rem; text-align: center; }
+  .sh-tab.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+}
+.sh-dl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; margin-bottom: 16px; }   /* S-018 */
+.sh-dl img { width: 120px; height: 120px; border-radius: 16px; object-fit: cover; }
+.sh-dl > div { display: grid; justify-items: start; gap: 6px; }
+.sh-dl .sh-h2, .sh-dl .sh-price { margin: 0; }
+@media (max-width: 480px) { .sh-dl { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: start; } .sh-dl img { width: 96px; height: 96px; } }
+[data-pane] .sh-link[data-fill] { display: flex; margin: 2px 0 18px; }                                  /* S-019 */
+/* ---------- QA round 7 ---------- */
+.sh-head .sh-seller .sh-mark img { width: 100% !important; height: 100% !important; min-width: 0; }     /* the whole logo shows in the small header square */
+@media (min-width: 961px) { .sh-main-side--half > .sh-gal { position: sticky; top: 106px; align-self: start; } }   /* W-042 */
+@media (max-width: 599px) { .sh-foot { padding-bottom: 24px; } }                        /* W-037, W-040 */
+@media (max-width: 1300px) { .sh-foot nav { padding-right: 76px; } }                /* links stay clear of the chat button */
+@media (max-width: 680px) {
+  .sh-hero .sh-quote { font-size: 1.1rem; }                                          /* W-039 */
+  .sh-state .sh-big-ic { width: 46px; height: 46px; border-radius: 14px; font-size: 1.45rem; }   /* W-041 */
+  .sh-state-t { font-size: 1.2rem !important; } .sh-state .sh-p { font-size: .92rem; }
+}
+/* ---------- QA round 8 ---------- */
+@media (min-width: 681px) and (max-width: 960px) { .sh-main-side--half .sh-gal-main { aspect-ratio: 3 / 2; } }   /* W-043 */
+.sh-prod--link { position: relative; }                                                 /* W-044: the whole card opens the product */
+.sh-prod--link h3 a { color: inherit; text-decoration: none; }
+.sh-prod--link h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 20px; }
+.sh-prod--link h3 a:focus-visible { outline: 0; } .sh-prod--link h3 a:focus-visible::after { outline: 3px solid var(--pink); outline-offset: -3px; }
+.sh-prod--link .btn { position: relative; z-index: 1; }
+/* ---------- QA round 12, C-041: creator picks page ---------- */
+.sh-pk-top { display: flex; gap: 18px; align-items: center; margin-bottom: 22px; }
+.sh-pk-top .sh-avatar { width: 88px; height: 88px; flex: none; } .sh-pk-top > div { flex: 1; min-width: 0; }
+@media (min-width: 681px) and (max-width: 1000px) { [data-shop="picks"] .sh-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+@media (max-width: 680px) {
+  .sh-pk-top { flex-wrap: wrap; gap: 14px; margin-bottom: 16px; } .sh-pk-top .sh-avatar { width: 64px; height: 64px; } .sh-pk-top .sh-p { font-size: .92rem; margin: 0; }
+  .sh-pk-top .btn { width: 100%; justify-content: center; }
+  [data-shop="picks"] .sh-grid3 { gap: 12px; }
+  [data-shop="picks"] .sh-prod { display: grid; grid-template-columns: 38% minmax(0, 1fr); }
+  [data-shop="picks"] .sh-prod-img { aspect-ratio: auto; min-height: 100%; } [data-shop="picks"] .sh-prod-img img { position: absolute; inset: 0; }
+  [data-shop="picks"] .sh-prod-img .sh-chip { left: 8px; top: 8px; max-width: calc(100% - 16px); font-size: .72rem; }
+  [data-shop="picks"] .sh-prod-body { padding: 14px; } [data-shop="picks"] .sh-prod-body .sh-h3 { font-size: 1rem; }
+  [data-shop="picks"] .sh-tab { font-size: .84rem; padding: 11px 6px; }
+}
+[data-shop="picks"] .sh-prod-body > p { flex: 1; }                                       /* the buttons in a row line up */

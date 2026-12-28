@@ -122,7 +122,7 @@ drawQuiz();
 
 /* ---------- label tabs ---------- */
 const tabs = $('[data-tabs]'), lab = $('[data-label]');
-tabs.innerHTML = TINS.map(k => `<button role="tab" id="t-${k}" data-t="${k}">${P[k].n} for ${P[k].who}</button>`).join('');
+tabs.innerHTML = TINS.map(k => `<button role="tab" id="t-${k}" data-t="${k}">${P[k].n}<span class="tl"> for ${P[k].who}</span></button>`).join('');
 lab.id = 'label-panel';
 function setTab(k, f) {
   const p = P[k];

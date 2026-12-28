@@ -189,7 +189,7 @@
         ${field('Message', '<textarea class="sh-in" id="gf-msg" maxlength="200" placeholder="Happy Easter!"></textarea>', '', 'optional, up to 200 characters')}${fill('gf', 'Lily Khan', 'lily.khan@example.com')}${demoCard}
         <button class="btn btn--pink btn--md" id="gf-go">Pay £${gs === 'grind' ? 25 : 50}</button></div></section>
       <section data-pane="download"${tab === 'download' ? '' : ' hidden'}><div class="sh-card" id="dl">
-        <div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:12px"><img src="${IMG}post10.jpg" alt="" style="width:120px;height:120px;border-radius:16px;object-fit:cover"><div><span class="sh-chip sh-chip--grey">PDF · 24 pages · no delivery needed</span><h2 class="sh-h2" style="margin-top:8px">Spring styling guide</h2><div class="sh-price"><b>£5</b></div><small class="sh-muted">Sold by Spring Edit Ltd</small></div></div>
+        <div class="sh-dl"><img src="${IMG}post10.jpg" alt=""><div><h2 class="sh-h2">Spring styling guide</h2><small class="sh-muted">PDF · 24 pages · no delivery needed</small><div class="sh-price"><b>£5</b></div><small class="sh-muted">Sold by Spring Edit Ltd</small></div></div>
         <p class="sh-p">Maya's 24-page guide to building a capsule wardrobe from 12 pieces. Download straight away; we also email you the link.</p>
         ${contact('dl')}${fill('dl', 'Sarah Jones', 'sarah.jones@example.com')}${demoCard}<button class="btn btn--pink btn--md" id="dl-go">Pay £5 and download</button></div></section>
       <section data-pane="member"${tab === 'member' ? '' : ' hidden'}><div class="sh-card" id="mb">

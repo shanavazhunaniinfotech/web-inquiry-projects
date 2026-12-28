@@ -15,6 +15,9 @@
   <link rel="stylesheet" href="../../assets/app.css" />
   <style>
     [hidden] { display: none !important; }
+    .op-wrap { display: flex; flex-direction: column; gap: 20px; } .op-wrap > .pager { margin-top: 0; }
+    @media (min-width: 1101px) { .op-aside { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .op-body > .row { flex-wrap: wrap; }
     .op-list { display: flex; flex-direction: column; gap: 16px; }
     .op-card { display: grid; grid-template-columns: 220px minmax(0, 1fr) 190px; gap: 20px; align-items: stretch; padding: 16px; }
     .op-card .thumb { aspect-ratio: auto; min-height: 180px; }
@@ -155,7 +158,7 @@
     </div>
   </div>
 
-  <section class="grid g-side" style="align-items:start">
+  <section class="op-wrap">
     <div class="op-list" data-paginate="8" data-noun="opportunities" data-pg-search="#op-q">
 
       <article class="card op-card" data-cat="local invite saved">
@@ -688,6 +691,21 @@
     if (want) setTimeout(function () { var el = document.getElementById('ci-' + want); if (el) { el.classList.add('is-hi'); el.scrollIntoView({ block: 'center' }); } }, 300);
     else if (location.hash === '#camp-invites') setTimeout(function () { $('#camp-invites').scrollIntoView({ block: 'start' }); }, 300);
   })();
+</script>
+<script>
+// Location, type, date and sort (same fix as QA B-008 / B-009). The sample dates are set around 16 Dec 2026.
+(function () {
+  const bar = document.getElementById('op-q').closest('.toolbar'), s = n => bar.querySelector(`select[aria-label="${n}"]`), loc = s('Location'), ty = s('Type'), da = s('Date'), so = s('Sort');
+  const NOW = +new Date('16 Dec 2026'), t = (r, q) => ((r.querySelector(q) || {}).textContent || '').trim();
+  const due = r => +new Date((t(r, '.meta').match(/Due (\d+ \w+ \d+)/) || [])[1]) || 9e14, pay = r => parseFloat(t(r, '.op-reward b').replace(/[^\d.]/g, '')) || 0;
+  const place = r => { const m = t(r, '.meta'); return loc.value === 'UK (remote)' ? /UK \(remote\)|Product delivery/.test(m) : m.includes(loc.value); };
+  const kind = r => { const x = t(r, '.meta'); return ty.value === 'Content only' ? /Content only/.test(x) : ty.value === 'Visit & share' ? /Visit & share/.test(x) : /review|taste test/i.test(t(r, 'h3')); };
+  const L = stList('.op-list', {
+    test: r => (!loc.selectedIndex || place(r)) && (!ty.selectedIndex || kind(r)) && (!da.selectedIndex || (due(r) >= NOW && due(r) <= (da.selectedIndex === 1 ? NOW + 7 * 864e5 : +new Date('31 Dec 2026')))),
+    sort: () => [null, (a, b) => pay(b) - pay(a), (a, b) => (due(a) < NOW) - (due(b) < NOW) || due(a) - due(b)][so.selectedIndex],
+  });
+  [loc, ty, da, so].forEach(x => x.addEventListener('change', L.apply));
+})();
 </script>
 </body>
 </html>

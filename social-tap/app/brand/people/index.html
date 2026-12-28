@@ -104,7 +104,7 @@
     </div>
 
     <div class="pp-filters" aria-label="Filters">
-      <label class="pp-f"><i class="ph-duotone ph-map-pin"></i><select class="select" aria-label="Location"><option>Location: Manchester</option><option>Salford</option><option>Stockport</option><option>Trafford</option></select></label>
+      <label class="pp-f"><i class="ph-duotone ph-map-pin"></i><select class="select" aria-label="Location"><option>Location: All areas</option><option>Manchester</option><option>Salford</option><option>Stockport</option><option>Trafford</option></select></label>
       <label class="pp-f"><i class="ph-duotone ph-users-three"></i><select class="select" aria-label="Audience location"><option>Audience location</option><option>Manchester</option><option>North West</option><option>UK-wide</option></select></label>
       <label class="pp-f"><i class="ph-duotone ph-tag"></i><select class="select" aria-label="Interests"><option>Interests</option><option>Food &amp; drink</option><option>Coffee</option><option>Lifestyle</option><option>Family</option><option>Wellbeing</option><option>Local events</option></select></label>
       <label class="pp-f"><i class="ph-duotone ph-stack"></i><select class="select" aria-label="Social platforms"><option>Platforms</option><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Facebook</option></select></label>
@@ -117,10 +117,10 @@
   <section class="stack" style="gap:18px">
     <div class="pp-head">
       <div>
-        <h2>Recommended for <span class="pk">Grind &amp; Co.</span> <i class="ph-bold ph-info" title="Ranked by match to your audience, location and goals"></i></h2>
+        <h2><span>Recommended for <span class="pk">Grind &amp; Co.</span></span> <i class="ph-bold ph-info" title="Ranked by match to your audience, location and goals"></i></h2>
         <p class="muted small mt-8">Ranked by AI on location, interests and how well their audience fits yours.</p>
       </div>
-      <div class="row wrap"><small class="muted">Illustrative results · 842 matches</small>
+      <div class="row wrap"><small class="muted" id="pp-count" aria-live="polite">Illustrative results · 842 matches</small>
         <select class="select" aria-label="Sort"><option>Sort: Best match</option><option>Closest first</option><option>Biggest audience</option><option>Highest engagement</option></select></div>
     </div>
 
@@ -529,20 +529,20 @@
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
     <h2 style="font-size:22px;font-weight:900">More filters</h2>
     <div class="pp-sec">Age range</div>
-    <div class="chips"><button class="chip" data-toggle>18–24</button><button class="chip is-on" data-toggle>25–34</button><button class="chip is-on" data-toggle>35–44</button><button class="chip" data-toggle>45+</button></div>
+    <div class="chips"><button class="chip" data-toggle>18–24</button><button class="chip" data-toggle>25–34</button><button class="chip" data-toggle>35–44</button><button class="chip" data-toggle>45+</button></div>
     <div class="pp-sec">Engagement rate</div>
-    <div class="chips" data-single><button class="chip" data-toggle>Any</button><button class="chip is-on" data-toggle>Over 3%</button><button class="chip" data-toggle>Over 5%</button></div>
+    <div class="chips" data-single><button class="chip is-on" data-toggle>Any</button><button class="chip" data-toggle>Over 4%</button><button class="chip" data-toggle>Over 5%</button></div>
     <div class="pp-sec">Content they make</div>
-    <div class="chips"><button class="chip is-on" data-toggle><i class="ph-bold ph-video-camera"></i>Short video</button><button class="chip" data-toggle><i class="ph-bold ph-camera"></i>Photos</button><button class="chip" data-toggle><i class="ph-bold ph-star"></i>Reviews</button><button class="chip" data-toggle><i class="ph-bold ph-broadcast"></i>Live</button></div>
+    <div class="chips"><button class="chip" data-toggle><i class="ph-bold ph-video-camera"></i>Short video</button><button class="chip" data-toggle><i class="ph-bold ph-camera"></i>Photos</button><button class="chip" data-toggle><i class="ph-bold ph-star"></i>Reviews</button><button class="chip" data-toggle><i class="ph-bold ph-broadcast"></i>Live</button></div>
     <div class="pp-sec">Other</div>
     <div class="stack">
-      <label class="row-between"><span>Verified only</span><span class="toggle"><input type="checkbox" checked><span></span></span></label>
+      <label class="row-between"><span>Verified only</span><span class="toggle"><input type="checkbox"><span></span></span></label>
       <label class="row-between"><span>Has worked with local businesses</span><span class="toggle"><input type="checkbox"><span></span></span></label>
-      <label class="row-between"><span>Available this month</span><span class="toggle"><input type="checkbox" checked><span></span></span></label>
+      <label class="row-between"><span>Available this month</span><span class="toggle"><input type="checkbox"><span></span></span></label>
     </div>
     <div class="row-between mt-16">
-      <button class="btn btn-ghost" data-toast="Filters cleared">Clear all</button>
-      <button class="btn btn-primary" data-close data-toast="Filters applied · 214 matches">Show 214 people</button>
+      <button class="btn btn-ghost" id="pp-clear" data-toast="Filters cleared">Clear all</button>
+      <button class="btn btn-primary" id="pp-apply" data-close>Show 15 people</button>
     </div>
   </div>
 </div>
@@ -624,6 +624,61 @@
     const j = e.target.closest('[data-tab-jump]');
     if (j) { const t = document.querySelector(`[data-tabs="ppl"] [data-tab="${j.dataset.tabJump}"]`); if (t) { t.click(); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
   }, true);
+})();
+</script>
+<script>
+// Filters, More filters and sort (QA B-008). Example data for what the cards don't show:
+// age, engagement %, where the audience lives, how they can help, what they make, worked with local businesses, available this month
+(function () {
+  const M = {
+    sarah: ['25–34', 4.8, 'Manchester', 'Visit & review,Make videos', 'Short video,Photos,Reviews', 1, 1], james: ['35–44', 5.2, 'Manchester', 'Visit & review,Spread the word', 'Photos,Reviews', 1, 1],
+    aisha: ['35–44', 6.1, 'North West', 'Spread the word,Events', 'Photos,Live', 1, 0], matt: ['25–34', 7.3, 'Manchester', 'Visit & review,Spread the word', 'Reviews,Photos', 0, 1],
+    chloe: ['25–34', 3.9, 'UK-wide', 'Make videos', 'Short video,Live', 1, 1], daniel: ['35–44', 4.4, 'North West', 'Events,Spread the word', 'Short video,Live', 1, 1],
+    amy: ['25–34', 4.5, 'Manchester', 'Make videos,Visit & review', 'Short video,Reviews', 1, 0], jamest: ['45+', 4.5, 'North West', 'Spread the word', 'Photos', 0, 1],
+    lily: ['18–24', 4.5, 'Manchester', 'Make videos,Events', 'Short video,Photos', 0, 1], ravi: ['18–24', 4.5, 'UK-wide', 'Visit & review', 'Reviews', 0, 1],
+    tom: ['45+', 4.5, 'UK-wide', 'Make videos,Spread the word', 'Short video', 1, 0], priya: ['25–34', 4.5, 'Manchester', 'Events,Visit & review', 'Photos,Live', 1, 1],
+    marcus: ['35–44', 4.5, 'North West', 'Make videos', 'Short video,Live', 0, 1], ella: ['18–24', 4.5, 'Manchester', 'Visit & review,Spread the word', 'Photos,Reviews', 1, 1],
+    ben: ['45+', 4.5, 'North West', 'Spread the word,Events', 'Photos,Reviews', 1, 0]
+  };
+  const INT = { 'Food & drink': /food|caf/i, Coffee: /coffee|caf/i, Lifestyle: /lifestyle/i, Family: /family/i, Wellbeing: /wellbeing|fitness/i, 'Local events': /local events|culture|experiences/i };
+  const CITY = ['Manchester', 'Chorlton', 'Didsbury', 'Ancoats', 'Levenshulme'];
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const sel = n => $(`.pp-filters select[aria-label="${n}"]`), val = n => { const s = sel(n); return s.selectedIndex > 0 ? s.value : ''; };
+  const num = t => /k/.test(t) ? parseFloat(t) * 1000 : parseFloat(t) || 0;
+  const info = new Map();
+  $$('.pp-card').forEach(c => { const loc = $('.pp-loc', c).textContent; info.set(c, { m: M[c.dataset.person], town: loc.split('·')[0].trim(), miles: parseFloat(loc.split('·')[1]), tags: $$('.chips .tag', c).map(x => x.textContent).join(' '),
+    nets: $$('.socials i', c).map(i => i.className).join(' '), fol: $$('.socials span', c).reduce((a, x) => a + num(x.textContent.trim()), 0), match: parseInt($('.badge.b-pink.no-dot', c).textContent, 10), ok: !!$('h3 .ph-seal-check', c) }); });
+  const box = $('#m-filters'), groups = $$('.chips', box), tog = $$('.toggle input', box);
+  const chosen = i => $$('.chip.is-on', groups[i]).map(x => x.textContent.trim());
+  const test = card => {
+    const d = info.get(card); if (!d) return true;
+    const m = d.m, loc = val('Location'), aud = val('Audience location'), int = val('Interests'), net = val('Social platforms'), help = val('How they can help'), size = val('Audience size');
+    const age = chosen(0), eng = parseFloat((chosen(1)[0] || '').replace(/\D/g, '')) || 0, make = chosen(2);
+    return (!loc || (loc === 'Manchester' ? CITY.includes(d.town) : d.town === loc)) && (!aud || m[2] === aud) && (!int || INT[int].test(d.tags)) && (!net || d.nets.includes('ph-' + net.toLowerCase() + '-logo'))
+      && (!help || m[3].split(',').includes(help)) && (!size || { U: d.fol < 5e3, '5': d.fol >= 5e3 && d.fol < 25e3, '2': d.fol >= 25e3 && d.fol < 1e5, '1': d.fol >= 1e5 }[size[0]])
+      && (!age.length || age.includes(m[0])) && m[1] > eng && (!make.length || make.some(x => m[4].split(',').includes(x))) && (!tog[0].checked || d.ok) && (!tog[1].checked || m[5]) && (!tog[2].checked || m[6]);
+  };
+  const so = $('.pp-head select'), by = { 'Closest first': (a, b) => a.miles - b.miles, 'Biggest audience': (a, b) => b.fol - a.fol, 'Highest engagement': (a, b) => b.m[1] - a.m[1], 0: (a, b) => b.match - a.match };
+  const L = stList('.pp-grid', { test, sort: () => (a, b) => so.selectedIndex ? by[so.value](info.get(a), info.get(b)) : 0 });
+  const cnt = $('#pp-count'), base = cnt.textContent, people = n => n + (n === 1 ? ' person' : ' people');
+  const extra = () => chosen(0).length + (chosen(1)[0] && chosen(1)[0] !== 'Any' ? 1 : 0) + chosen(2).length + tog.filter(x => x.checked).length;
+  const more = $('.pp-more'), moreHtml = more.innerHTML;
+  const apply = () => { saved = snap(); L.apply(); const n = L.count(), any = $$('.pp-filters select').some(s => s.selectedIndex > 0) || extra(); cnt.textContent = any ? people(n) + (n === 1 ? ' matches' : ' match') : base; more.innerHTML = moreHtml + (extra() ? ` (${extra()})` : ''); };
+  const label = () => { $('#pp-apply').textContent = 'Show ' + people(L.count()); };
+  $$('.pp-filters select').concat(so).forEach(s => s.addEventListener('change', apply));
+  box.addEventListener('click', () => setTimeout(label, 0)); more.addEventListener('click', label);
+  // closing the box without the main button puts the choices back as they were
+  let saved; const fields = () => $$('.chip', box).concat($$('input, select', box));
+  const snap = () => fields().map(f => f.matches('.chip') ? f.classList.contains('is-on') : f.type === 'checkbox' ? f.checked : f.value);
+  const back = () => fields().forEach((f, i) => { if (f.matches('.chip')) f.classList.toggle('is-on', saved[i]); else if (f.type === 'checkbox') f.checked = saved[i]; else f.value = saved[i]; });
+  saved = snap();
+  new MutationObserver(() => { if (!box.classList.contains('is-on')) back(); }).observe(box, { attributes: true, attributeFilter: ['class'] });
+  $('[data-tabs="ppl"]').addEventListener('click', () => setTimeout(apply, 0));
+  $('#pp-apply').addEventListener('click', apply);
+  $('#pp-clear').addEventListener('click', () => { $$('.chip', box).forEach(c => c.classList.remove('is-on')); $('.chip', groups[1]).classList.add('is-on'); tog.forEach(t => { t.checked = false; }); apply(); label(); });
+  // ?person=<id> from the top search opens that profile
+  const who = new URLSearchParams(location.search).get('person'), c = who && $(`.pp-card[data-person="${CSS.escape(who)}"]`);
+  if (c) setTimeout(() => $('[data-open="m-profile"]', c).click(), 300);
 })();
 </script>
 </body>

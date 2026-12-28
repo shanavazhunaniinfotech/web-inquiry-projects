@@ -1,29 +1,33 @@
-/* CardVerse prototype: shared sample data. All names, prices and users are EXAMPLE data. */
+/* Hobby Index prototype: shared sample data. All names, prices and users are EXAMPLE data. */
 window.CV = window.CV || {};
 (function (CV) {
-  /* Pexels photo IDs by group (filled from the checked contact sheet) */
+  /* Our own pictures (characters always wear the Hobby Index logo). Files: shared/img/<name>-720.webp and -1400.webp */
+  var IMG = ((document.currentScript && document.currentScript.src) || '').replace(/[^\/]*$/, '') + 'img/';
   CV.PH = {
-    cards: [7783413, 7783409, 17522514, 11854580, 17120681, 26890859, 3329106, 7319198, 11901412],
-    slabs: [3329106, 7783409, 17120681, 26890866, 7783413, 17522514, 11901412],
-    hobby: [8111364, 8762256, 8111363, 4691554, 30109292, 33407489],
-    live: [7514831, 7676400, 6593771, 20040022, 34518967, 7676494, 6958419, 7180911],
-    parcel: [6348095, 4568726, 9594502, 4464823, 6169019, 4464483],
-    prize: [6250969, 6532380, 38249219, 6699470, 34972173, 5740575],
-    people: [5253859, 10843136, 7213646, 6146928, 5702302, 13222558],
-    chart: [12969403, 577210, 10020092, 106344],
-    hero: [7783414, 8111363, 8111366, 8111364]
+    cards: ['card-shop', 'card-fan', 'slab-stand', 'booster-boxes', 'table-of-cards', 'binder', 'hands-graded-card', 'auction', 'card-mailer'],
+    slabs: ['auction', 'hands-graded-card', 'slab-stand', 'hands-graded-card', 'hands-graded-card', 'table-of-cards', 'card-fan'],
+    hobby: ['card-fan', 'host-pack', 'booster-boxes', 'collector-binder', 'card-shop', 'studio'],
+    live: ['studio', 'host-woman', 'host-pack', 'host-man', 'studio', 'host-pointing', 'collector-binder', 'friends-trading'],
+    parcel: ['packer', 'card-mailer', 'booster-boxes', 'packer', 'card-mailer', 'booster-boxes'],
+    prize: ['trophy', 'prizes', 'booster-boxes', 'slab-stand', 'card-fan', 'table-of-cards'],
+    people: ['host-woman', 'friends-phone', 'woman-cheering', 'host-man', 'collector-binder', 'host-pack'],
+    chart: ['price-chart'],
+    hero: ['price-chart', 'host-woman', 'friends-trading', 'collector-binder'],
+    host: ['host-woman', 'host-pack', 'host-man', 'host-pointing']
   };
   CV.ALT = {
-    cards: 'Collectable cards and memorabilia', slabs: 'Collectable cards and memorabilia',
-    hobby: 'Collector looking through trading cards', live: 'Live stream set-up with camera and lighting',
-    parcel: 'Parcels packed for posting', prize: 'Prize trophy and gifts', people: 'Collectors enjoying their cards',
-    chart: 'Price chart on a screen', hero: 'Collector holding trading cards'
+    'card-shop': 'Neon-lit card shop with the Hobby Index logo on the wall', 'card-fan': 'Fan of holographic creature cards', 'slab-stand': 'Graded card in a clear case on a stand',
+    'booster-boxes': 'Sealed booster boxes and packs', 'table-of-cards': 'Graded creature cards laid out on a table', 'binder': 'Open binder of creature cards',
+    'hands-graded-card': 'Hands holding a graded phoenix card', 'auction': 'Auction gavel beside a graded card', 'card-mailer': 'Card packed safely in a padded box',
+    'host-woman': 'Hobby Index host holding up a card on a live show', 'host-man': 'Hobby Index host showing a graded card on a live show', 'host-pack': 'Hobby Index host opening a booster pack',
+    'host-pointing': 'Hobby Index host pointing at the camera', 'collector-binder': 'Collector looking through a binder of cards', 'packer': 'Hobby Index team member packing a card for posting',
+    'trophy': 'Winner in a Hobby Index hoodie holding a trophy', 'prizes': 'Prize box with cards and packs', 'friends-trading': 'Friends in Hobby Index clothing trading cards',
+    'friends-phone': 'Friends in Hobby Index clothing looking at a phone', 'woman-cheering': 'Collector in a Hobby Index jacket celebrating', 'studio': 'Hobby Index live show studio and crew',
+    'price-chart': 'Rising price chart beside three graded cards'
   };
-  CV.img = function (g, i, w) {
-    var a = CV.PH[g] || []; if (!a.length) return '';
-    var id = a[((i % a.length) + a.length) % a.length];
-    return 'https://images.pexels.com/photos/' + id + '/pexels-photo-' + id + '.jpeg?auto=compress&cs=tinysrgb&w=' + (w || 640);
-  };
+  function pic(g, i) { var a = CV.PH[g] || []; return a.length ? a[((i % a.length) + a.length) % a.length] : ''; }
+  CV.img = function (g, i, w) { var n = pic(g, i); return n ? IMG + n + ((w || 640) > 720 ? '-1400' : '-720') + '.webp' : ''; };
+  CV.alt = function (g, i) { return CV.ALT[pic(g, i)] || ''; };
 
   /* Icons (24px line icons) */
   var I = {
@@ -72,7 +76,7 @@ window.CV = window.CV || {};
   CV.modules = [
     { id: 'marketplace', title: 'Marketplace', sub: 'Buy, sell & make offers', icon: 'bag', c1: '#7155e3', c2: '#5a42d0', dark: false, photo: ['cards', 0],
       intro: 'Browse cards and sealed product from collectors across the UK. Buy now, make an offer, or list your own.',
-      steps: ['Search or filter by set, grade and price', 'Buy now or send an offer; sellers reply within 24 hours', 'Your payment is held until you confirm delivery'] },
+      steps: ['Search or filter by set, grade and price', 'Buy now or send an offer; sellers reply within 24 hours', 'Your payment is held until you are both happy'] },
     { id: 'auctions', title: 'Auctions', sub: 'Bid and win', icon: 'gavel', c1: '#c2379f', c2: '#9f2a88', dark: false, photo: ['slabs', 0],
       intro: 'Timed auctions with automatic bidding and a short extension if someone bids in the final minutes.',
       steps: ['Set a maximum bid and we bid for you', 'Bids in the last few minutes extend the clock', 'Pay within 48 hours of winning'] },
@@ -164,12 +168,12 @@ window.CV = window.CV || {};
   CV.notifications = [
     ['SlabCollector just went live: Graded Card Auction', '2 min ago', 'live'], ['Your alert: Neon Drake Holo PSA 10 is up 12.4%', '1 hour ago', 'alert'],
     ['An offer on your Frostfang listing was countered', '3 hours ago', 'offer'], ['You were outbid on Galaxy Guardians Legend', 'Yesterday', 'bid'],
-    ['Competition closes tomorrow: Premier Strikers Hobby Box', 'Yesterday', 'comp'], ['Welcome to CardVerse. Finish your profile to start selling', '2 days ago', 'info'],
+    ['Competition closes tomorrow: Premier Strikers Hobby Box', 'Yesterday', 'comp'], ['Welcome to Hobby Index. Finish your profile to start selling', '2 days ago', 'info'],
     ['New listing from a seller you follow', '2 days ago', 'new'], ['Your order has been posted', '3 days ago', 'order']
   ];
   CV.faq = [
-    ['Is CardVerse free to join?', 'Yes. Creating an account is free. Selling fees are shown before you list anything.'],
-    ['How is my payment protected?', 'Payment is held until you confirm your item arrived. If something is wrong, you can raise a dispute from your order.'],
+    ['Is Hobby Index free to join?', 'Yes. Creating an account is free. Selling fees are shown before you list anything.'],
+    ['How is my payment protected?', 'Payment is held until you and the seller are both happy. If something is wrong, you can raise a dispute from your order.'],
     ['Are competitions legal in the UK?', 'Every competition is run as a free prize draw or a skill competition, and a free entry route is available on all of them. Entrants must be 18+.'],
     ['What is Shared Ownership?', 'A concept for sharing ownership of a card with other collectors. It is not an investment and no returns are promised. It is a preview only, subject to UK regulatory checks.'],
     ['Can I watch live shows without an account?', 'Yes, you can watch. You will need a free account to chat, bid or buy.'],
@@ -177,12 +181,11 @@ window.CV = window.CV || {};
   ];
   CV.testimonials = [
     ['Sam P.', 'Leeds', 'Collects hockey and football cards', 'I could see what my card actually sold for before I listed it. Comps saved me from underpricing by a long way.'],
-    ['Priya K.', 'Birmingham', 'Sells graded singles', 'Payment is held until the buyer confirms delivery, so I post with confidence and buyers trust the listing.'],
+    ['Priya K.', 'Birmingham', 'Sells graded singles', 'Payment is held until we are both happy, so I post with confidence and buyers trust the listing.'],
     ['Dan R.', 'Bristol', 'Watches live shows most evenings', 'Watching a break live and chatting with the host is the best bit. It feels like being in a card shop with a hundred mates.'],
     ['Aisha M.', 'Manchester', 'New to the hobby', 'Joining took a minute and the guides made it easy to understand grades and what to look for. No pressure at all.'],
     ['Tom W.', 'Glasgow', 'Runs weekly Rip & Ship nights', 'Prices in pounds, tracked postage and clear rules. Finally a hub that is built for UK collectors.'],
     ['Chloe H.', 'Cardiff', 'Collects vintage cards', 'The price alerts told me the moment a card I wanted dropped below my number. I bought it in seconds.']
   ];
-  CV.credits = 'Photos from Pexels, used under the Pexels licence. Thank you to the photographers:';
-  CV.creditNames = ["Abdullahi Sow", "Adeniji Abdullahi A", "Ahmed Akeri", "Angela Roma", "Anntarazevich", "Antonius Ferret", "Asphotography", "Azis Alfariski", "Connorscottmcmanus", "Cottonbro", "Febrivsl", "Freestockpro", "Goumbik", "Gustavo Fring", "Introspectivedsgn", "Ivan S", "Jakubzerdzicki", "Jessbaileydesign", "Joaquinrr", "Kampus", "Karola G", "Keira Burton", "Kevin Malik", "Liza Summer", "Mickhaupt", "Musaortac", "N Voitkevich", "Pavel Danilyuk", "Ron Lach", "Sanlad", "Shvetsa", "Technobulka", "Thirdman", "Tima Miroshnichenko", "Wecare Media", "Zion"];
+  CV.credits = 'The characters, cards and scenes on this website were created for Hobby Index with AI tools. No stock photos are used, and all the card names are made up.';
 })(window.CV);

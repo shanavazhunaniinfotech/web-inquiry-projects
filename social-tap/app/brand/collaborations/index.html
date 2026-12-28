@@ -50,6 +50,33 @@
       .cl-tbl td:nth-child(5) { grid-area: price; } .cl-tbl td:nth-child(6) { grid-area: prot; text-align: right; } .cl-tbl td:nth-child(7) { grid-area: prog; min-width: 0; } .cl-tbl td:nth-child(8) { grid-area: go; }
       .cl-tbl td:nth-child(5) .num { font-size: 20px; }
     }
+    /* QA B-017: two tidy lines per collaboration until the whole table fits, so nothing is cut off */
+    @media (min-width: 681px) and (max-width: 1700px) {
+      .cl-tbl { min-width: 0; }
+      .cl-tbl thead { display: none; }
+      .cl-tbl, .cl-tbl tbody { display: block; }
+      .cl-tbl tr { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 14px 18px; padding: 16px 18px; align-items: center; border-bottom: 1px solid var(--line); }
+      .cl-tbl tr:last-child { border-bottom: 0; }
+      .cl-tbl tr[hidden], .cl-tbl tr.f-off, .cl-tbl tr.pg-off { display: none; }
+      .cl-tbl td { padding: 0; border: 0; min-width: 0; }
+      .cl-tbl td:nth-child(4) { text-align: right; }
+      .cl-tbl .cl-camp b { white-space: normal; }
+      .cl-tbl td.dl-cell { min-width: 236px; }
+    }
+    @media (max-width: 680px) {
+      .cl-tbl td.dl-cell { display: flex; align-items: center; gap: 8px; }
+      .cl-tbl .dl-cell .dl-btn { margin: 0; }
+      .cl-tbl tr.f-off { display: none; }
+    }
+    @media (min-width: 681px) and (max-width: 1100px) {
+      .cl-tbl tr { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; grid-template-areas: "who camp go" "del prog due" "price prog prot"; }
+      .cl-tbl td:nth-child(1) { grid-area: who; } .cl-tbl td:nth-child(2) { grid-area: camp; } .cl-tbl td:nth-child(3) { grid-area: del; } .cl-tbl td:nth-child(4) { grid-area: due; }
+      .cl-tbl td:nth-child(5) { grid-area: price; } .cl-tbl td:nth-child(6) { grid-area: prot; text-align: right; } .cl-tbl td:nth-child(7) { grid-area: prog; } .cl-tbl td:nth-child(8) { grid-area: go; }
+    }
+    @media (max-width: 420px) {
+      .cl-tbl tr { grid-template-areas: "who who" "camp camp" "del due" "price prot" "prog prog" "go go"; }
+      .cl-tbl td.dl-cell { justify-content: space-between; }
+    }
   </style>
 </head>
 <body data-role="brand" data-page="collaborations">
@@ -88,8 +115,8 @@
       <button class="tab is-active" data-tab="all">All <span class="n">16</span></button>
       <button class="tab" data-tab="active">Active <span class="n">5</span></button>
       <button class="tab" data-tab="pending">Pending agreement <span class="n">3</span></button>
-      <button class="tab" data-tab="awaiting">Awaiting approval <span class="n">3</span></button>
-      <button class="tab" data-tab="completed">Completed <span class="n">5</span></button>
+      <button class="tab" data-tab="awaiting">Awaiting approval <span class="n">2</span></button>
+      <button class="tab" data-tab="completed">Completed <span class="n">6</span></button>
     </div>
     <div class="toolbar cl-tools">
       <label class="search"><i class="ph-bold ph-magnifying-glass"></i><input id="cl-q" type="search" placeholder="Search collaborations, people or campaigns…" aria-label="Search collaborations"></label>
@@ -243,7 +270,7 @@
               <td class="cl-prog"><span class="badge b-green">In progress</span><div class="bar thin green mt-8"><span style="--w:66%"></span></div><small>2 of 3 complete</small></td>
               <td><a class="cl-go" href="../collaboration/" aria-label="Open collaboration"><i class="ph-bold ph-caret-right"></i></a></td>
             </tr>
-            <tr data-cat="awaiting" data-href="../collaboration/">
+            <tr data-cat="completed" data-href="../collaboration/">
               <td><div class="who"><img class="av" src="../../../img/ds-daniel.jpg" alt=""><div><b>Daniel F. <i class="ph-fill ph-seal-check"></i></b><small>@danf.student</small><small><i class="ph-fill ph-instagram-logo c-ig"></i>28.7k followers</small></div></div></td>
               <td class="cl-camp"><b>Pumpkin Spice Return</b><span class="tag">Seasonal</span></td>
               <td><div class="cl-del"><span><i class="ph-bold ph-video-camera"></i>1× TikTok video</span><span><i class="ph-bold ph-image"></i>3× Instagram posts</span></div></td>
@@ -298,6 +325,21 @@
 <script src="../../assets/dispute-lists.js"></script>
 <script>
 document.querySelectorAll('tr[data-href]').forEach(tr => tr.addEventListener('click', e => { if (!e.target.closest('a,button')) location.href = tr.dataset.href; }));
+</script>
+<script>
+// Campaign, status and sort (same fix as QA B-008 / B-009)
+(function () {
+  const s = n => document.querySelector(`.cl-tools select[aria-label="${n}"]`), camp = s('Campaign'), st = s('Status'), so = s('Sort');
+  const CAT = { Active: 'active', 'Pending agreement': 'pending', 'Awaiting approval': 'awaiting', Completed: 'completed' };
+  const t = (r, q) => (r.querySelector(q) || {}).textContent || '';
+  const due = r => (+new Date(t(r, '.cl-due b')) || 9e14) + (r.dataset.cat === 'completed' ? 1e15 : 0), price = r => parseFloat(t(r, '.num').replace(/[^\d.]/g, '')) || 0;
+  const L = stList('.cl-tbl tbody', {
+    test: r => (!camp.selectedIndex || t(r, '.cl-camp b').trim() === camp.value) && (!st.selectedIndex || (r.dataset.cat || '').split(' ').includes(CAT[st.value])),
+    sort: () => [(a, b) => due(a) - due(b), (a, b) => price(b) - price(a), null][so.selectedIndex],
+  });
+  [camp, st, so].forEach(x => x.addEventListener('change', L.apply));
+  L.apply();
+})();
 </script>
 </body>
 </html>

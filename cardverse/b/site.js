@@ -20,10 +20,8 @@ window.CV = window.CV || {};
   var PR = [3190, 398, 865, 118, 72, 165, 640, 230, 36, 505, 18, 129, 3275, 138, 410, 155, 69, 148, 899, 95, 42, 176, 24, 134];
   CV.listings.forEach(function (x, i) { x.price = PR[i]; });
 
-  /* photos for this version: hosts and cards only */
-  CV.PH.host = [20040022, 20040023, 20040024, 7783415, 7676400];
-  CV.ALT.host = 'Show host at a desk with a ring light and microphone';
-  var SI = { 3: ['host', 0], 4: ['hero', 2], 5: ['hero', 0], 6: ['host', 2], 7: ['live', 1], 8: ['hobby', 2], 9: ['cards', 3], 10: ['host', 1], 11: ['hobby', 5], 12: ['host', 3] };
+  /* pictures for the shows in this version */
+  var SI = { 1: ['host', 1], 2: ['host', 2], 3: ['host', 0], 4: ['live', 7], 5: ['live', 6], 6: ['host', 3], 7: ['cards', 3], 8: ['cards', 7], 9: ['cards', 1], 10: ['prize', 1], 11: ['cards', 4], 12: ['cards', 2] };
   CV.shows.forEach(function (s) { if (SI[s.id]) s.img = SI[s.id]; });
 
   /* ---------- card artwork: one emblem and two colours for each set ---------- */
@@ -57,7 +55,7 @@ window.CV = window.CV || {};
   /* a graded slab, a raw card in a sleeve, or a sealed box */
   CV.slab = function (x, cls) {
     var t = x.title || '', pg = / \(((PSA|BGS|CGC) [\d.]+)\)/.exec(t), g = x.grade || (pg ? pg[1] : ''); if (pg) t = t.replace(pg[0], ''); var k = setOf(t);
-    if (isBox(t)) return '<span class="sbox ' + (cls || '') + '" style="' + vars(t) + '" aria-hidden="true"><span class="sb-f">' + CV.art(t) + '<b>' + esc(k || 'CardVerse') + '</b><i>' + (/Pack/.test(t) ? 'Packs' : /Tin/.test(t) ? 'Tin' : /Case/.test(t) ? 'Case' : 'Booster box') + '</i></span><span class="sb-s"></span></span>';
+    if (isBox(t)) return '<span class="sbox ' + (cls || '') + '" style="' + vars(t) + '" aria-hidden="true"><span class="sb-f">' + CV.art(t) + '<b>' + esc(k || 'Hobby Index') + '</b><i>' + (/Pack/.test(t) ? 'Packs' : /Tin/.test(t) ? 'Tin' : /Case/.test(t) ? 'Case' : 'Booster box') + '</i></span><span class="sb-s"></span></span>';
     var m = /(\d+(\.\d)?)/.exec(g), num = m ? m[1] : '', rest = k ? t.slice(k.length).trim() : t;
     return '<span class="slab ' + (num ? '' : 'raw ') + (cls || '') + '" style="' + vars(t) + '" aria-hidden="true">' + (num ? '<span class="sl-h"><span><b>' + esc(k || t) + '</b><i>' + esc(rest || 'Holo') + '</i></span><em>' + num + '<small>' + esc(g.replace(/[\d.\s]/g, '')) + '</small></em></span>' : '') +
       '<span class="sl-c"><span class="sl-n">' + esc(k || t) + '</span>' + CV.art(t) + '<span class="sl-b">' + esc(rest || 'Collectable') + '</span></span></span>';
@@ -65,9 +63,9 @@ window.CV = window.CV || {};
 
   /* ---------- finding items ---------- */
   var ADD = [
-    { id: 'X1', title: 'Screw-down case', price: 6, seller: 'CardVerse', icon: 'shield', add: 'Four corner screws, fits one card' },
-    { id: 'X2', title: 'Penny sleeves, 100', price: 3, seller: 'CardVerse', icon: 'layers', add: 'Soft sleeves for raw cards' },
-    { id: 'X3', title: 'Top loaders, 25', price: 5, seller: 'CardVerse', icon: 'box', add: 'Rigid holders for posting and storage' }
+    { id: 'X1', title: 'Screw-down case', price: 6, seller: 'Hobby Index', icon: 'shield', add: 'Four corner screws, fits one card' },
+    { id: 'X2', title: 'Penny sleeves, 100', price: 3, seller: 'Hobby Index', icon: 'layers', add: 'Soft sleeves for raw cards' },
+    { id: 'X3', title: 'Top loaders, 25', price: 5, seller: 'Hobby Index', icon: 'box', add: 'Rigid holders for posting and storage' }
   ];
   CV.find = function (id) {
     return [CV.listings, CV.auctions || [], CV.ripships, CV.breaks, CV.competitions, CV.comps, ADD].reduce(function (a, l) { return a || l.filter(function (x) { return x.id === id; })[0]; }, null);
@@ -144,7 +142,7 @@ window.CV = window.CV || {};
       '<section class="c-up"><h3>' + (u.hit ? 'Post it together' : 'Collectors also like') + '</h3><p>' + (u.hit ? 'More from sellers already in your basket.' : 'Picked from the Marketplace.') + '</p><ul>' + u.same.map(function (x) { return up(x, x.grade + ' · ' + x.seller); }).join('') + '</ul></section>' +
       (u.add.length ? '<section class="c-up"><h3>Keep it mint</h3><p>Protection for when it arrives.</p><ul>' + u.add.map(function (x) { return up(x, x.add); }).join('') + '</ul></section>' : '');
     $('.c-w', dlg).innerHTML = '<header><h2 id="c-h">Your basket' + (n ? ' <span>' + n + '</span>' : '') + '</h2><button type="button" class="c-x" data-cclose aria-label="Close basket">' + CV.icon('x') + '</button></header><div class="c-body">' + body + '</div>' +
-      (rows.length ? '<footer><p class="c-sub"><span>Subtotal</span><strong>' + gbp(CV.cart.total()) + '</strong></p><a class="cv-btn b-bigbtn" href="' + CV.url('checkout/') + '">Go to checkout ' + CV.icon('arrow') + '</a><p class="c-safe">' + CV.icon('shield') + 'Payment is held until you confirm delivery. Postage is added at checkout.</p></footer>' : '');
+      (rows.length ? '<footer><p class="c-sub"><span>Subtotal</span><strong>' + gbp(CV.cart.total()) + '</strong></p><a class="cv-btn b-bigbtn" href="' + CV.url('checkout/') + '">Go to checkout ' + CV.icon('arrow') + '</a><p class="c-safe">' + CV.icon('shield') + 'Payment is held until you are both happy. Postage is added at checkout.</p></footer>' : '');
     if ($('.c-body', dlg)) $('.c-body', dlg).scrollTop = y;
   }
   function openCart() {
@@ -162,7 +160,7 @@ window.CV = window.CV || {};
 
   /* ---------- links: every old pop-up preview now goes to its real page ---------- */
   var OPEN = { signup: 'signup/', login: 'login/', how: 'how-it-works/', raffle: 'create-raffle/', shared: 'shared-ownership/', 'super': 'super-offers/', contact: 'contact/', credits: 'photo-credits/' };
-  var LEGAL = { 'Fees': 'fees/', 'About CardVerse': 'about/', 'Accessibility': 'accessibility/', 'Terms of use': 'terms/', 'Privacy notice': 'privacy/', 'Cookie settings': 'cookies/' };
+  var LEGAL = { 'Fees': 'fees/', 'About Hobby Index': 'about/', 'Accessibility': 'accessibility/', 'Terms of use': 'terms/', 'Privacy notice': 'privacy/', 'Cookie settings': 'cookies/' };
   function dest(spec) {
     var i = spec.indexOf(':'), n = i < 0 ? spec : spec.slice(0, i), a = i < 0 ? '' : spec.slice(i + 1);
     if (OPEN[n]) return OPEN[n]; if (n === 'legal') return LEGAL[a]; if (n === 'watch') return 'show/?id=' + a;

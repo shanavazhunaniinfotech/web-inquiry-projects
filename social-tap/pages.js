@@ -175,7 +175,9 @@
   const favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; } })());
   const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) { /* private mode */ } };
   $$('.lib').forEach(lib => {
-    const PER = 9;
+    // fill the last row before starting the next page, whatever the number of columns (QA B-021)
+    let PER = 9;
+    const perPage = () => { const c = cards[0] && getComputedStyle(cards[0].parentNode); if (!c || c.display !== 'grid') return 9; const n = c.gridTemplateColumns.split(' ').length; return Math.ceil(9 / n) * n; };
     const audBtns = $$('[data-aud]', lib.closest('section') || document).filter(b => b.classList.contains('mode-btn') && !b.hidden);
     let aud = audBtns.length ? 'brand' : null;
     const cards = $$('.course', lib), q = $('.lib-search input', lib), cat = $('.lib-cat select', lib);
@@ -192,6 +194,7 @@
       countEl.textContent = cards.filter(c => inAud(c) && favs.has(c.dataset.id)).length;
     };
     const render = (scroll) => {
+      PER = perPage();
       const term = q.value.trim().toLowerCase(), c = cat.value;
       const match = cards.filter(el => inAud(el) && (!term || el._text.includes(term)) && (!c || el.dataset.cat === c) && (!onlySaved || favs.has(el.dataset.id)) && (!mine || myOf(el)));
       const pages = Math.max(1, Math.ceil(match.length / PER));
@@ -277,6 +280,7 @@
       box.addEventListener('change', () => { mine = box.checked; box.setAttribute('aria-checked', mine); lab.classList.toggle('is-on', mine); lib.classList.toggle('is-mine', mine); deck(mine); page = 1; render(); });
     }
     syncHearts(); render();
+    addEventListener('resize', () => { if (perPage() !== PER) render(); });
   });
 
   /* Community content feed: filter pills, likes and a full-post viewer */

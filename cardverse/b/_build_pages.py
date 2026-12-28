@@ -1,4 +1,4 @@
-"""Builds every CardVerse Version B page except the home page body.
+"""Builds every Hobby Index Version B page except the home page body.
 
 Run:  python3 cardverse/b/_build_pages.py
 Header, footer and page content live here; shared look is in b.css, site.css and pages.css.
@@ -33,7 +33,7 @@ FOOT = [
     ('Shop', [('marketplace', 'Marketplace'), ('auctions', 'Auctions'), ('rip-and-ship', 'Rip &amp; Ship'), ('breaks', 'Breaks'), ('super-offers', 'Super Offers'), ('sell', 'Sell your cards')]),
     ('Watch &amp; play', [('live-shows', 'Live Shows'), ('host', 'Become a host'), ('competitions', 'Competitions'), ('create-raffle', 'Create a Raffle'), ('shared-ownership', 'Shared Ownership')]),
     ('Learn', [('how-it-works', 'How it works'), ('comps', 'Comps'), ('grading-guide', 'Grading guide'), ('community', 'Community'), ('fees', 'Fees')]),
-    ('CardVerse', [('about', 'About'), ('buyer-protection', 'Buyer protection'), ('help', 'Help &amp; support'), ('contact', 'Contact'), ('accessibility', 'Accessibility')]),
+    ('Hobby Index', [('about', 'About'), ('buyer-protection', 'Buyer protection'), ('help', 'Help &amp; support'), ('contact', 'Contact'), ('accessibility', 'Accessibility')]),
 ]
 
 
@@ -49,15 +49,15 @@ def header(b, active):
     mob = ''.join(f'<a href="{b}{s}/"><i>{i:02d}</i>{t}</a>' for i, (s, t) in enumerate(MOBILE, 1))
     return f'''<header class="b-head">
   <div class="b-wrap b-top">
-    <a class="b-logo" href="{home}" aria-label="CardVerse home"><img src="{b}../shared/logo-mark.svg" alt="" width="40" height="40"><span>Card<b>Verse</b></span></a>
+    <a class="b-logo" href="{home}" aria-label="Hobby Index home"><img class="lg-x" src="{b}../shared/icon.png" alt="" width="192" height="192"><img class="lg-l" src="{b}../shared/logo-line.webp" alt="" width="782" height="110"><img class="lg-s" src="{b}../shared/logo-stack.webp" alt="" width="395" height="180"></a>
     <form class="b-search" data-search role="search">{ic("search")}<label class="cv-sr-only" for="q">Search cards, sets and sellers</label><input id="q" type="search" placeholder="Search cards, sets, sellers…" autocomplete="off"><button class="b-go" type="submit" aria-label="Search">{ic("arrow")}</button></form>
     <div class="b-right">
-      <button type="button" class="b-icon b-bell in-only" data-open="notifications" aria-label="Notifications, 3 new">{ic("bell")}<i class="b-red" aria-hidden="true"></i></button>
+      <a class="b-icon b-bell in-only" href="{b}app/#buy/notifications" aria-label="Notifications">{ic("bell")}<i class="b-red" aria-hidden="true"></i></a>
       <button type="button" class="b-icon" data-cart aria-label="Basket">{ic("bag")}<span class="b-cn" data-cart-n hidden>0</span></button>
       <a class="b-login out-only" href="{b}login/">Log in</a>
       <a class="cv-btn b-join out-only" href="{b}signup/">Sign up free</a>
       <div class="b-dd in-only"><button type="button" class="b-avatar" data-dd aria-expanded="false" aria-label="Your account menu"><span data-user-initial>U</span></button>
-        <div class="b-menu right" data-dd-panel hidden><a href="#/account" data-go="account">Your account</a><a href="#/notifications" data-go="notifications">Notifications</a><button type="button" data-signout>Sign out</button></div></div>
+        <div class="b-menu right" data-dd-panel hidden><a href="{b}app/#buy/home">Buying dashboard</a><a href="{b}app/#sell/home">Selling dashboard</a><a href="{b}app/#buy/notifications">Notifications</a><a href="{b}app/#buy/settings">Settings</a><button type="button" data-signout>Sign out</button></div></div>
       <button type="button" class="b-burger" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">{ic("menu")}</button>
     </div>
   </div>
@@ -67,20 +67,20 @@ def header(b, active):
   <div class="b-mobile" id="mobile-menu" hidden>
     {mob}<button type="button" class="b-mchat" data-chat>{ic("chat")}Chat with us</button>
     <div class="b-mrow out-only"><a class="cv-btn ghost" href="{b}login/">Log in</a><a class="cv-btn" href="{b}signup/">Sign up free</a></div>
-    <div class="b-mrow in-only"><button type="button" class="cv-btn ghost" data-go="account">Your account</button><button type="button" class="cv-btn ghost" data-signout>Sign out</button></div>
+    <div class="b-mrow in-only"><a class="cv-btn ghost" href="{b}app/#buy/home">My dashboard</a><button type="button" class="cv-btn ghost" data-signout>Sign out</button></div>
   </div>
 </header>'''
 
 
 def footer(b):
-    cols = ''.join(f'<nav aria-label="{t}"><h3>{t}</h3>' + ''.join(f'<a href="{b}{s}/">{n}</a>' for s, n in ls) + ('<button type="button" data-chat>Chat with us</button>' if t == 'CardVerse' else '') + '</nav>\n      ' for t, ls in FOOT)
+    cols = ''.join(f'<nav aria-label="{t}"><h3>{t}</h3>' + ''.join(f'<a href="{b}{s}/">{n}</a>' for s, n in ls) + ('<button type="button" data-chat>Chat with us</button>' if t == 'Hobby Index' else '') + '</nav>\n      ' for t, ls in FOOT)
     return f'''<footer class="b-foot">
   <div class="b-wrap">
-    <p class="b-mega" aria-hidden="true">CardVerse</p>
+    <p class="b-mega" aria-hidden="true">Hobby Index</p>
     <div class="b-foot-g">
       {cols.rstrip()}
     </div>
-    <div class="b-foot-b"><p>© <span data-year>2026</span> CardVerse. Prototype for review. Sample data only.</p><p><a href="{b}terms/">Terms</a> · <a href="{b}privacy/">Privacy</a> · <a href="{b}cookies/">Cookies</a> · <a href="{b}competition-rules/">Competition rules</a> · <a href="{b}photo-credits/">Photo credits</a> · <a href="{b}all-pages/">All pages</a></p></div>
+    <div class="b-foot-b"><p>© <span data-year>2026</span> Hobby Index. Prototype for review. Sample data only.</p><p><a href="{b}terms/">Terms</a> · <a href="{b}privacy/">Privacy</a> · <a href="{b}cookies/">Cookies</a> · <a href="{b}competition-rules/">Competition rules</a> · <a href="{b}photo-credits/">Image credits</a> · <a href="{b}all-pages/">All pages</a></p></div>
   </div>
 </footer>'''
 
@@ -97,10 +97,10 @@ def shell(slug, title, desc, body, active='', bars=True):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} | CardVerse</title>
+<title>{title} | Hobby Index</title>
 <meta name="description" content="{html.escape(desc)}">
 <meta name="robots" content="noindex">
-<link rel="icon" href="../../shared/logo-mark.svg" type="image/svg+xml">
+<link rel="icon" href="../../shared/icon.png" type="image/png">
 {FONTS}
 <link rel="stylesheet" href="../../shared/cv.css">
 <link rel="stylesheet" href="../b.css">
@@ -188,7 +188,7 @@ def ask(qs, title='Ask <span class="g">the host.</span>'):
 <section class="b-sec b-dark" id="questions"><div class="b-wrap">
   {sh(title, 'Pick a question and get a straight answer.')}
   <div class="h-g">
-    <div class="h-screen"><img src="../../shared/mascot-hd.webp" alt="CardVerse host holding up trading cards" loading="lazy" width="2200" height="1287"><div class="h-talk" id="hTalk" aria-live="polite"></div></div>
+    <div class="h-screen"><img src="../../shared/mascot-hd.webp" alt="Hobby Index host holding up trading cards" loading="lazy" width="2200" height="1287"><div class="h-talk" id="hTalk" aria-live="polite"></div></div>
     <div class="h-side"><div class="h-list" id="faq"></div>
       <form class="h-ask" id="hAsk"><label for="hIn">Something else on your mind?</label><div><input id="hIn" type="text" autocomplete="off" maxlength="300" placeholder="Type your question"><button type="submit" class="cv-btn">Ask</button></div></form></div>
   </div>
@@ -197,7 +197,7 @@ def ask(qs, title='Ask <span class="g">the host.</span>'):
 
 STRIP = sec(f'''<div class="x-case"><i class="p-sc s1"></i><i class="p-sc s2"></i><i class="p-sc s3"></i><i class="p-sc s4"></i>
   <div class="x-case-h"><h2>Every order is <span class="g">protected.</span></h2>{allk('See buyer protection', '../buyer-protection/')}</div>
-  <ul><li>{ic('lock')}<b>Payment held safely</b><span>Released when you confirm delivery.</span></li><li>{ic('truck')}<b>Tracked UK postage</b><span>Know where your order is.</span></li><li>{ic('shield')}<b>Dispute help</b><span>Our team steps in if it is not as described.</span></li></ul></div>''', cls='x-stripsec')
+  <ul><li>{ic('lock')}<b>Payment held safely</b><span>Released when you are both happy.</span></li><li>{ic('truck')}<b>Tracked UK postage</b><span>Know where your order is.</span></li><li>{ic('shield')}<b>Dispute help</b><span>Our team steps in if it is not as described.</span></li></ul></div>''', cls='x-stripsec')
 
 REVIEWS = f'''<section class="b-sec b-dark" id="reviews"><div class="b-wrap">
   <div class="b-sh"><h2>Collectors <span class="g">rate it.</span></h2><div class="r-score"><b>4.8</b><span><span class="r-stars" role="img" aria-label="4.8 out of 5 stars"></span>average review score</span></div></div>

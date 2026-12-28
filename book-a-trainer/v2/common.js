@@ -1,7 +1,7 @@
 /* Book A Trainer, Design 2: shared by the v2 home and every v2 page (loaded before script.js).
    - BAT.FAQ: the one FAQ list, used by the FAQs page and by the chat
    - BAT.store: the two cookies the Cookies page lists (bat_basket 7 days, bat_prefs 6 months)
-   - the language selector (English, Cymraeg, Français, Polski) in the header and the phone menu
+   - the language selector (over 100 languages, by Google Translate) in the header and the phone menu, also used by the dashboards
    Other designs (v1, v3, v4) don't load this file, so nothing changes for them. */
 (function () {
   'use strict';
@@ -98,52 +98,21 @@
     trainers: ['What is a credit?', 'How much do trainers keep?', 'When do I get paid?', 'What do I need to apply as a trainer?', 'What is in the Trainer Subscription?', 'Can I be a learner and a trainer?']
   };
 
-  /* ---------- language selector ---------- */
-  // Header and footer only, keyed by the English text. Page text stays in English, with a "Translation coming" note.
-  var LANGS = [['en', 'English', 'EN', 'en-GB'], ['cy', 'Cymraeg', 'CY', 'cy'], ['fr', 'Français', 'FR', 'fr'], ['pl', 'Polski', 'PL', 'pl']];
-  var T = {
-    cy: {
-      'Find training': 'Hyfforddiant', 'View Trainers': 'Gweld hyfforddwyr', 'Open sessions near you or online': 'Sesiynau agored yn eich ardal neu ar-lein', 'See trainers and their full profiles': 'Gweld hyfforddwyr a’u proffiliau llawn', 'Who it’s for': 'I bwy mae e', 'Organisations': 'Sefydliadau', 'Find trainers and keep your team up to date': 'Dod o hyd i hyfforddwyr a chadw eich tîm yn gyfredol',
-      'Trainers': 'Hyfforddwyr', 'Offer sessions and get paid': 'Cynnig sesiynau a chael eich talu', 'Learners': 'Dysgwyr', 'Book places and keep every certificate': 'Archebu lleoedd a chadw pob tystysgrif',
-      'How it works': 'Sut mae’n gweithio', 'Plans': 'Cynlluniau', 'FAQs': 'Cwestiynau', 'Sign in': 'Mewngofnodi', 'Get started': 'Dechrau', 'Language': 'Iaith',
-      'The UK’s training marketplace for care, support and education.': 'Marchnad hyfforddiant y DU ar gyfer gofal, cymorth ac addysg.', 'New sessions by email': 'Sesiynau newydd drwy e-bost', 'Sign up': 'Cofrestru', 'Your email': 'Eich e-bost',
-      'Book': 'Archebu', 'Request a trainer': 'Gofyn am hyfforddwr', 'Gift a place': 'Rhoi lle yn anrheg', 'Plans and credits': 'Cynlluniau a chredydau', 'Accounts': 'Cyfrifon', 'Refer a trainer': 'Argymell hyfforddwr',
-      'Help': 'Help', 'Contact us': 'Cysylltu â ni', 'How we check trainers': 'Sut rydym yn gwirio hyfforddwyr', 'If something goes wrong': 'Os aiff rhywbeth o’i le', 'About us': 'Amdanom ni',
-      '© 2026 Book A Trainer · Photos: Pexels': '© 2026 Book A Trainer · Lluniau: Pexels', 'Privacy': 'Preifatrwydd', 'Terms': 'Telerau', 'Cookies': 'Cwcis', 'Accessibility': 'Hygyrchedd',
-      note: 'Cyfieithiad ar y ffordd: dim ond y ddewislen a’r troedyn sydd yn Gymraeg am y tro.'
-    },
-    fr: {
-      'Find training': 'Formations', 'View Trainers': 'Voir les formateurs', 'Open sessions near you or online': 'Sessions ouvertes près de chez vous ou en ligne', 'See trainers and their full profiles': 'Voir les formateurs et leurs profils complets', 'Who it’s for': 'Pour qui', 'Organisations': 'Organisations', 'Find trainers and keep your team up to date': 'Trouvez des formateurs et gardez votre équipe à jour',
-      'Trainers': 'Formateurs', 'Offer sessions and get paid': 'Proposez des sessions et soyez payé', 'Learners': 'Apprenants', 'Book places and keep every certificate': 'Réservez des places et gardez tous vos certificats',
-      'How it works': 'Comment ça marche', 'Plans': 'Offres', 'FAQs': 'FAQ', 'Sign in': 'Se connecter', 'Get started': 'Commencer', 'Language': 'Langue',
-      'The UK’s training marketplace for care, support and education.': 'La place de marché de la formation au Royaume-Uni pour le soin, l’accompagnement et l’éducation.', 'New sessions by email': 'Nouvelles sessions par e-mail', 'Sign up': 'S’inscrire', 'Your email': 'Votre e-mail',
-      'Book': 'Réserver', 'Request a trainer': 'Demander un formateur', 'Gift a place': 'Offrir une place', 'Plans and credits': 'Offres et crédits', 'Accounts': 'Comptes', 'Refer a trainer': 'Recommander un formateur',
-      'Help': 'Aide', 'Contact us': 'Nous contacter', 'How we check trainers': 'Comment nous vérifions les formateurs', 'If something goes wrong': 'En cas de problème', 'About us': 'À propos',
-      '© 2026 Book A Trainer · Photos: Pexels': '© 2026 Book A Trainer · Photos : Pexels', 'Privacy': 'Confidentialité', 'Terms': 'Conditions', 'Cookies': 'Cookies', 'Accessibility': 'Accessibilité',
-      note: 'Traduction à venir : seuls le menu et le pied de page sont en français pour l’instant.'
-    },
-    pl: {
-      'Find training': 'Znajdź szkolenie', 'View Trainers': 'Zobacz trenerów', 'Open sessions near you or online': 'Otwarte sesje w pobliżu lub online', 'See trainers and their full profiles': 'Zobacz trenerów i ich pełne profile', 'Who it’s for': 'Dla kogo', 'Organisations': 'Organizacje', 'Find trainers and keep your team up to date': 'Znajduj trenerów i dbaj o aktualne szkolenia zespołu',
-      'Trainers': 'Trenerzy', 'Offer sessions and get paid': 'Oferuj sesje i zarabiaj', 'Learners': 'Uczestnicy', 'Book places and keep every certificate': 'Rezerwuj miejsca i przechowuj wszystkie certyfikaty',
-      'How it works': 'Jak to działa', 'Plans': 'Plany', 'FAQs': 'FAQ', 'Sign in': 'Zaloguj się', 'Get started': 'Zacznij', 'Language': 'Język',
-      'The UK’s training marketplace for care, support and education.': 'Brytyjski rynek szkoleń dla opieki, wsparcia i edukacji.', 'New sessions by email': 'Nowe sesje e-mailem', 'Sign up': 'Zapisz się', 'Your email': 'Twój e-mail',
-      'Book': 'Rezerwuj', 'Request a trainer': 'Poproś o trenera', 'Gift a place': 'Podaruj miejsce', 'Plans and credits': 'Plany i kredyty', 'Accounts': 'Konta', 'Refer a trainer': 'Poleć trenera',
-      'Help': 'Pomoc', 'Contact us': 'Kontakt', 'How we check trainers': 'Jak sprawdzamy trenerów', 'If something goes wrong': 'Gdy coś pójdzie nie tak', 'About us': 'O nas',
-      '© 2026 Book A Trainer · Photos: Pexels': '© 2026 Book A Trainer · Zdjęcia: Pexels', 'Privacy': 'Prywatność', 'Terms': 'Regulamin', 'Cookies': 'Pliki cookie', 'Accessibility': 'Dostępność',
-      note: 'Tłumaczenie w przygotowaniu: na razie po polsku są tylko menu i stopka.'
-    }
-  };
-  var GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
-  var texts = [], phs = [], cur = 'en';
-
-  function collect() {
-    ['header.hd', 'footer.ft'].forEach(function (sel) {
-      var root = document.querySelector(sel); if (!root) return;
-      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
-      while ((n = w.nextNode())) { var t = n.nodeValue.trim(); if (t && T.pl[t]) texts.push({ n: n, en: n.nodeValue, k: t }); }
-      root.querySelectorAll('[placeholder]').forEach(function (i) { if (T.pl[i.placeholder]) phs.push({ el: i, k: i.placeholder }); });
-    });
+  /* ---------- languages: every page can be read in any language Google Translate supports ----------
+     Nothing is loaded from Google until someone picks a language other than English. */
+  var CODES = 'en cy pl fr ur ar bn pa ro es pt it de so sq gu ta tr uk ru zh-CN zh-TW yo ig tl ' +
+    'af ak am as ay az be bg bho bm bs ca ceb ckb co cs da doi dv ee el eo et eu fa fi fy ga gd gl gn gom ha haw hi hmn hr ht hu hy id ilo is iw ja jw ka kk km kn ko kri ku ky la lb lg ln lo lt lus lv mai mg mi mk ml mn mni-Mtei mr ms mt my ne nl no nso ny om or ps qu rw sa sd si sk sl sm sn sr st su sv sw te tg th ti tk ts tt ug uz vi xh yi zu';
+  var FIX = { iw: 'he', jw: 'jv', 'zh-CN': 'zh-Hans', 'zh-TW': 'zh-Hant', 'mni-Mtei': 'mni' }, NAMES = { bho: 'Bhojpuri', ckb: 'Kurdish (Sorani)', doi: 'Dogri', gom: 'Konkani', hmn: 'Hmong', ilo: 'Ilocano', kri: 'Krio', lus: 'Mizo', mai: 'Maithili', mni: 'Meiteilon (Manipuri)', nso: 'Sepedi' };
+  var LIST = null, cur = 'en', loaded = false;
+  function nameIn(loc, c) { try { var n = new Intl.DisplayNames([loc], { type: 'language', fallback: 'none' }).of(c); return n || ''; } catch (e) { return ''; } }
+  function list() {
+    if (LIST) return LIST;
+    LIST = CODES.split(' ').map(function (c) { var f = FIX[c] || c, en = NAMES[f] || nameIn('en', f) || c, n = nameIn(f, f) || en; return [c, n.charAt(0).toUpperCase() + n.slice(1), en]; });
+    var top = LIST.slice(0, 25), rest = LIST.slice(25).sort(function (x, y) { return x[2].localeCompare(y[2]); });
+    return (LIST = top.concat(rest));
   }
+  function has(c) { return (' ' + CODES + ' ').indexOf(' ' + c + ' ') > -1; }
+  function row(c) { return list().filter(function (x) { return x[0] === c; })[0] || list()[0]; }
   // the language is kept for later visits only when Preferences cookies are on; otherwise for this visit only
   function prefsOn() { var c = BAT.store.prefs().ck; return !!(c && c.pr); }
   function saveLang() {
@@ -153,47 +122,67 @@
     else if (p.lang) { delete p.lang; BAT.store.set('bat_prefs', p, 182); }
   }
   BAT.keepLang = function () { saveLang(); };
-  function apply(code, save) {
-    var d = T[code] || {}; cur = T[code] ? code : 'en';
-    texts.forEach(function (x) { x.n.nodeValue = d[x.k] ? x.en.replace(x.k, d[x.k]) : x.en; });
-    phs.forEach(function (x) { x.el.placeholder = d[x.k] || x.k; });
-    var L = LANGS.filter(function (l) { return l[0] === cur; })[0];
-    ['header.hd', 'footer.ft'].forEach(function (s) { var r = document.querySelector(s); if (r) r.setAttribute('lang', L[3]); });
-    document.querySelectorAll('[data-lng]').forEach(function (b) { var on = b.dataset.lng === cur; b.setAttribute('aria-checked', on); b.classList.toggle('on', on); });
-    var lb = document.querySelector('.lng-b'); if (lb) { lb.querySelector('span').textContent = L[2]; lb.setAttribute('aria-label', 'Language: ' + L[1]); }
-    var ml = document.querySelector('.m-lng b'); if (ml) ml.textContent = d.Language || 'Language';
+  function gCookie(c) {
+    var v = c === 'en' ? 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' : 'googtrans=/en/' + c + '; path=/';
+    document.cookie = v; if (c === 'en') document.cookie = v + '; domain=.' + location.hostname;
+  }
+  function load(bad) {
+    var fail = function () { loaded = false; cur = 'en'; gCookie('en'); saveLang(); show(); if (bad) bad('Translation isn’t available right now. Please check your connection and try again.'); };
+    if (loaded) { var s = document.querySelector('select.goog-te-combo'); if (s && s.options.length) { s.value = cur; s.dispatchEvent(new Event('change')); } else setTimeout(function () { load(bad); }, 300); return; }
+    loaded = true;
+    var d = document.createElement('div'); d.id = 'gtx'; d.className = 'notranslate'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d);
+    window.batTranslate = function () { new window.google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'gtx'); setTimeout(fit, 1500); setTimeout(fit, 4000); };
+    var j = document.createElement('script'); j.src = 'https://translate.google.com/translate_a/element.js?cb=batTranslate'; j.onerror = fail; document.head.appendChild(j);
+  }
+  function setLang(code, bad) {
+    var was = cur; cur = has(code) ? code : 'en'; saveLang(); gCookie(cur);
+    if (cur === 'en') { if (loaded && was !== 'en') { location.reload(); return; } show(); return; }
+    show(); load(bad);
+  }
+  BAT.lang = { list: list, name: function (c) { return row(c)[1]; }, en: function (c) { return row(c)[2]; }, cur: function () { return cur; }, set: setLang };
+  // show the chosen language in the header, the phone menu and the strip under the header
+  function show() {
+    var hd = document.querySelector('header.hd'); if (!hd) return;
+    document.querySelectorAll('[data-lng]').forEach(function (b) { var on = b.dataset.lng === cur; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); });
+    var lb = document.querySelector('.lng-b'); if (lb) { lb.querySelector('span').textContent = cur.split('-')[0].toUpperCase(); lb.setAttribute('aria-label', 'Language: ' + row(cur)[2]); }
+    var ms = document.querySelector('.m-lng select'); if (ms) ms.value = cur;
     var note = document.querySelector('.lng-note');
     if (cur === 'en') { if (note) note.remove(); }
     else {
-      if (!note) { note = document.createElement('div'); note.className = 'lng-note'; note.setAttribute('role', 'status'); var hd = document.querySelector('header.hd'); hd.parentNode.insertBefore(note, hd.nextSibling); }
-      note.setAttribute('lang', L[3]); note.innerHTML = '<div class="wrap">' + GLOBE + '<span>' + d.note + '</span><button type="button" data-lng="en">English</button></div>';
+      if (!note) { note = document.createElement('div'); note.className = 'lng-note'; note.setAttribute('role', 'status'); hd.parentNode.insertBefore(note, hd.nextSibling); }
+      note.innerHTML = '<div class="wrap">' + GLOBE + '<span>This page is translated by Google Translate. The English version is the official one.</span><button type="button" class="notranslate" data-lng="en">English</button></div>';
     }
-    if (save) saveLang();
     fit();
   }
+  var GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+  function say(m) { var n = document.querySelector('.b-toast'); if (n) { n.textContent = m; n.classList.add('on'); setTimeout(function () { n.classList.remove('on'); }, 4500); } else window.alert(m); }
   function build() {
     var hd = document.querySelector('header.hd'); if (!hd) return;
     var act = hd.querySelector('.hd-a'), menu = hd.querySelector('#menu');
-    var items = LANGS.map(function (l) { return '<button type="button" role="menuitemradio" aria-checked="false" data-lng="' + l[0] + '" lang="' + l[3] + '">' + l[1] + '</button>'; }).join('');
-    var w = document.createElement('div'); w.className = 'lng';
-    w.innerHTML = '<button type="button" class="lng-b" aria-haspopup="true" aria-expanded="false" aria-label="Language: English">' + GLOBE + '<span>EN</span></button><div class="lng-m" role="menu" aria-label="Language" hidden>' + items + '</div>';
+    var w = document.createElement('div'); w.className = 'lng notranslate'; w.setAttribute('translate', 'no');
+    w.innerHTML = '<button type="button" class="lng-b" aria-haspopup="true" aria-expanded="false" aria-label="Language: English">' + GLOBE + '<span>EN</span></button><div class="lng-m" hidden><input type="search" placeholder="Search languages" aria-label="Search languages" autocomplete="off"><div class="lng-l"></div><small>Translation by Google</small></div>';
     act.insertBefore(w, act.firstChild);
-    if (menu) { var m = document.createElement('div'); m.className = 'm-lng'; m.setAttribute('role', 'group'); m.setAttribute('aria-label', 'Language'); m.innerHTML = '<b>Language</b><div>' + items.replace(/ role="menuitemradio"/g, '').replace(/aria-checked/g, 'aria-pressed') + '</div>'; menu.insertBefore(m, menu.querySelector('.m-act')); }
-    var btn = w.querySelector('.lng-b'), list = w.querySelector('.lng-m');
-    function shut(focus) { if (list.hidden) return; list.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (focus) btn.focus(); }
-    btn.addEventListener('click', function (e) { e.stopPropagation(); var o = list.hidden; list.hidden = !o; btn.setAttribute('aria-expanded', o); if (o) { var on = list.querySelector('.on') || list.querySelector('button'); on.focus(); } });
-    list.addEventListener('keydown', function (e) {
-      var b = Array.prototype.slice.call(list.querySelectorAll('button')), i = b.indexOf(document.activeElement);
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); b[(i + (e.key === 'ArrowDown' ? 1 : b.length - 1)) % b.length].focus(); }
+    if (menu) {
+      var m = document.createElement('div'); m.className = 'm-lng notranslate'; m.setAttribute('translate', 'no');
+      m.innerHTML = '<label><b>Language</b><select>' + list().map(function (l) { return '<option value="' + l[0] + '">' + l[1] + (l[1] === l[2] ? '' : ' (' + l[2] + ')') + '</option>'; }).join('') + '</select></label>';
+      menu.insertBefore(m, menu.querySelector('.m-act')); m.querySelector('select').addEventListener('change', function (e) { setLang(e.target.value, say); });
+    }
+    var btn = w.querySelector('.lng-b'), box = w.querySelector('.lng-m'), find = box.querySelector('input'), rows = box.querySelector('.lng-l');
+    function fill() { var q = find.value.trim().toLowerCase(), l = list().filter(function (x) { return !q || (x[0] + ' ' + x[1] + ' ' + x[2]).toLowerCase().indexOf(q) > -1; }); rows.innerHTML = l.map(function (x) { return '<button type="button" class="' + (x[0] === cur ? 'on' : '') + '" aria-pressed="' + (x[0] === cur) + '" data-lng="' + x[0] + '"><b lang="' + x[0] + '">' + x[1] + '</b>' + (x[1] === x[2] ? '' : '<i>' + x[2] + '</i>') + '</button>'; }).join('') || '<p>No language found. Try the English name.</p>'; }
+    function shut(focus) { if (box.hidden) return; box.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (focus) btn.focus(); }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); var o = box.hidden; box.hidden = !o; btn.setAttribute('aria-expanded', o); if (o) { find.value = ''; fill(); find.focus(); } });
+    find.addEventListener('input', fill);
+    box.addEventListener('keydown', function (e) {
+      var b = Array.prototype.slice.call(rows.querySelectorAll('button')), i = b.indexOf(document.activeElement);
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && b.length) { e.preventDefault(); b[(i + (e.key === 'ArrowDown' ? 1 : b.length - 1)) % b.length].focus(); }
       if (e.key === 'Escape') { e.stopPropagation(); shut(true); }
-      if (e.key === 'Tab') shut();
     });
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-lng]');
-      if (b) { apply(b.dataset.lng, true); if (b.closest('.lng-m')) shut(true); return; }
+      if (b) { setLang(b.dataset.lng, say); if (b.closest('.lng-m')) shut(true); return; }
       if (!e.target.closest('.lng')) shut();
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !list.hidden) shut(true); }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) shut(true); }, true);
   }
   // if the translated menu can't fit on one line, switch the header to the phone menu layout (html.hd-c)
   function fit() {
@@ -205,6 +194,8 @@
   }
   var ft; window.addEventListener('resize', function () { cancelAnimationFrame(ft); ft = requestAnimationFrame(fit); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-  function start() { build(); collect(); var p = BAT.store.prefs(), s = null; try { s = sessionStorage.getItem('bat_lang'); } catch (e) { } apply(s || (prefsOn() && p.lang) || 'en', false); }
+  // read straight away, so the dashboards can ask for the language before the page is drawn
+  (function () { var p = BAT.store.prefs(), s = null; try { s = sessionStorage.getItem('bat_lang'); } catch (e) { } s = s || (prefsOn() && p.lang) || 'en'; cur = has(s) ? s : 'en'; })();
+  function start() { build(); show(); gCookie(cur); if (cur !== 'en') load(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

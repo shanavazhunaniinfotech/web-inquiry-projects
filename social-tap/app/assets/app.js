@@ -151,11 +151,7 @@
       content.parentNode.insertBefore(app, content);
       $('.main', app).appendChild(content);
       app.appendChild($('.scrim', app));
-      const meB = $('.top-me', app), meM = $('.top-menu', app);
-      const meSet = o => { meM.hidden = !o; meB.setAttribute('aria-expanded', String(o)); };
-      meB.addEventListener('click', e => { e.stopPropagation(); meSet(meM.hidden); });
-      document.addEventListener('click', e => { if (!e.target.closest('.top-me-wrap')) meSet(false); });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !meM.hidden) { meSet(false); meB.focus(); } });
+      acctMenu(app);
       // log out: back to the login page, where the 6-digit code is asked again
       app.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { try { localStorage.removeItem('st-adm-as'); localStorage.setItem('st-adm-out', '1'); sessionStorage.clear(); } catch (err) { /* private mode */ } } });
       return;
@@ -169,6 +165,7 @@
         <a class="acct" href="${L('profile')}">${a.pic}<div><b>${a.name}</b><small>${a.sub}</small></div><i class="ph-bold ph-caret-up-down muted" style="margin-left:auto"></i></a>
         <nav class="nav">${nav}</nav>
         <div class="side-promo"><i class="ph-duotone ph-sparkle"></i><b>${p[0]}</b><p>${p[1]}</p><a class="btn btn-sm btn-ghost btn-block" href="${L(p[2])}">${p[3]} <i class="ph-bold ph-arrow-right"></i></a></div>
+        <a class="side-out" href="${APP}login/" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a>
       </aside>`;
     const top = `
       <header class="top">
@@ -183,7 +180,8 @@
             <a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'admin')}"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a>
           </div>
           <div class="top-me-wrap st-bell-wrap"><button type="button" class="icon-btn" data-bell aria-haspopup="true" aria-expanded="false" aria-label="Notifications"><i class="ph-bold ph-bell"></i><span class="dot"></span></button><div class="top-menu st-bell" hidden></div></div>
-          <a class="top-me" href="${L('settings')}" aria-label="Account">${a.mini}<span>${role === 'brand' ? 'Grind &amp; Co.' : crName}</span></a>
+          <div class="top-me-wrap top-acct"><button type="button" class="top-me" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${a.mini}<span>${role === 'brand' ? 'Grind &amp; Co.' : crName}</span><i class="ph-bold ph-caret-down"></i></button>
+            <div class="top-menu" role="menu" hidden><a role="menuitem" href="${L('profile')}"><i class="ph-bold ph-user"></i>My profile</a><a role="menuitem" href="${L('settings')}"><i class="ph-bold ph-gear-six"></i>Settings</a><a role="menuitem" href="${APP}login/" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a></div></div>
         </div>
       </header>`;
     const app = document.createElement('div');
@@ -193,6 +191,16 @@
     $('.main', app).appendChild(content);
     app.appendChild($('.scrim', app));
     bell(app);
+    acctMenu(app);
+  }
+
+  // account menu at the top right: My profile, Log out
+  function acctMenu(app) {
+    const meB = $('button.top-me', app), meM = meB.nextElementSibling;
+    const meSet = o => { meM.hidden = !o; meB.setAttribute('aria-expanded', String(o)); };
+    meB.addEventListener('click', () => meSet(meM.hidden));
+    document.addEventListener('click', e => { if (!meB.parentNode.contains(e.target)) meSet(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !meM.hidden) { meSet(false); meB.focus(); } });
   }
 
   // Notifications bell (brand and creator). In-app broadcasts from admin Messages → Broadcast land here (Neil, 15 Dec).
@@ -318,6 +326,48 @@
     $$('form').forEach(f => f.addEventListener('submit', e => e.preventDefault()));
   }
 
+  // videos: a photo with a play icon opens the player (QA C-004). Photos inside links and buttons keep their own action.
+  function videos() {
+    const can = t => t && $('.play', t) && $('img', t) && !t.closest('a, button');
+    const label = t => { const c = t.closest('article, .card, .lb-item'), h = c && $('h3', c); return (h && h.textContent.trim()) || $('img', t).alt || 'Video'; };
+    $$('.thumb').filter(can).forEach(t => {
+      t.removeAttribute('data-toast'); t.classList.add('vp-on'); t.tabIndex = 0;
+      t.setAttribute('role', 'button'); t.setAttribute('aria-label', 'Play video: ' + label(t));
+    });
+    let m = null, timer = 0, at = 0, total = 0, last = 0, from = null, under = null;
+    const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    const paint = () => { $('.vp-bar span', m).style.width = at / total * 100 + '%'; $('.vp-time', m).textContent = mmss(at) + ' / ' + mmss(total); };
+    function set(on) {
+      clearInterval(timer); m.classList.toggle('is-playing', on);
+      const b = $('.vp-pp', m); b.setAttribute('aria-label', on ? 'Pause video' : 'Play video'); b.innerHTML = `<i class="ph-fill ph-${on ? 'pause' : 'play'}"></i>`;
+      if (!on) return;
+      if (at >= total) at = 0;
+      last = Date.now();
+      timer = setInterval(() => { const n = Date.now(); at = Math.min(total, at + (n - last) / 1000); last = n; paint(); if (at >= total) set(false); }, 100);
+    }
+    function build() {
+      m = document.createElement('div'); m.className = 'modal vp'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'vp-t');
+      m.innerHTML = '<div class="modal-box vp-box"><button type="button" class="modal-x" data-close aria-label="Close video"><i class="ph-bold ph-x"></i></button><h2 id="vp-t"></h2><div class="vp-v"><img alt=""><div class="vp-ctl"><button type="button" class="vp-pp"></button><span class="vp-bar"><span></span></span><span class="vp-time"></span></div></div><p class="small muted mt-12">Demo preview: the real video plays here when the site is live.</p></div>';
+      document.body.appendChild(m);
+      $('.vp-pp', m).addEventListener('click', () => set(!m.classList.contains('is-playing')));
+      new MutationObserver(() => {
+        if (m.classList.contains('is-on') || !from) return;
+        set(false); if (under) under.classList.add('is-on');
+        const f = from; from = under = null; setTimeout(() => f.focus({ preventScroll: true }), 30);
+      }).observe(m, { attributes: true, attributeFilter: ['class'] });
+    }
+    function open(t) {
+      if (!m) build();
+      const d = /(\d+):(\d\d)/.exec(($('.dur', t) || {}).textContent || '');
+      total = d ? +d[1] * 60 + +d[2] : 30; at = 0; from = t;
+      under = t.closest('.modal'); if (under) under.classList.remove('is-on'); // one pop-out at a time
+      $('#vp-t', m).textContent = label(t); $('.vp-v img', m).src = $('img', t).src;
+      m.classList.add('is-on'); paint(); set(true); setTimeout(() => $('.vp-pp', m).focus({ preventScroll: true }), 30);
+    }
+    document.addEventListener('click', e => { const t = e.target.closest('.thumb'); if (can(t)) open(t); });
+    document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.thumb.vp-on')) { e.preventDefault(); open(e.target); } });
+  }
+
   // step flows: <div data-flow> with .step-pane[data-step="1.."], .steps a[data-goto], [data-next], [data-prev], .flow-prog .bar span, [data-step-label]
   function flows() {
     $$('[data-flow]').forEach(flow => {
@@ -331,7 +381,7 @@
         panes.forEach(p => p.classList.toggle('is-on', +p.dataset.step === cur));
         $$('.steps a').forEach(a => { const s = +a.dataset.goto; a.classList.toggle('is-on', s === cur); a.classList.toggle('done', s < cur); });
         const on = $('.steps a.is-on'), bar = on && on.closest('.steps');
-        if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: on.offsetLeft - bar.clientWidth / 2 + on.offsetWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
+        if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: bar.scrollLeft + on.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - on.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
         $$('[data-step-label]').forEach(l => l.textContent = `${label} ${cur + off} of ${total + off}`);
         $$('.flow-prog .bar > span').forEach(b => b.style.setProperty('--w', ((cur + off) / (total + off) * 100) + '%'));
         $$('[data-prev]').forEach(b => b.style.visibility = cur === 1 && !b.dataset.prevHref ? 'hidden' : 'visible');
@@ -413,7 +463,10 @@
   const one = n => n.replace(/\bpeople$/, 'person').replace(/ies$/, 'y').replace(/(?<!s)s$/, '');
   function pagers() {
     $$('[data-paginate]').forEach(list => {
-      const per = +list.dataset.paginate || 9, noun = list.dataset.noun || 'items';
+      const base = +list.dataset.paginate || 9, noun = list.dataset.noun || 'items';
+      // card grids: fill the last row before starting the next page, whatever the number of columns (QA B-021)
+      let per = base;
+      const perPage = () => { const c = getComputedStyle(list); if (c.display !== 'grid' || !list.offsetParent) return per; const n = c.gridTemplateColumns.split(' ').length; return n > 1 ? Math.ceil(base / n) * n : base; };
       const items = () => [...list.children];
       const host = list.closest('.tbl-wrap') || list;
       const pg = document.createElement('div');
@@ -431,7 +484,7 @@
         if (a > 2) out.push('…'); for (let i = a; i <= b; i++) out.push(i); if (b < n - 1) out.push('…'); out.push(n); return out;
       };
       const render = () => {
-        busy = true;
+        busy = true; per = perPage();
         const all = items(), vis = all.filter(ok), total = vis.length, pages = Math.max(1, Math.ceil(total / per));
         page = Math.min(Math.max(1, page), pages);
         all.forEach(el => el.classList.remove('pg-off'));
@@ -460,14 +513,81 @@
         items().forEach(el => el.classList.toggle('pg-nomatch', !!v && !el.textContent.toLowerCase().includes(v)));
         page = 1; render();
       });
+      list.addEventListener('pg-refresh', () => { page = 1; render(); });
       render();
+      if (window.ResizeObserver) new ResizeObserver(() => { if (perPage() !== per) render(); }).observe(list);
+      // ?q=words from the top search
+      const start = q && new URLSearchParams(location.search).get('q');
+      if (start) { q.value = start; q.dispatchEvent(new Event('input', { bubbles: true })); setTimeout(() => q.scrollIntoView({ block: 'center' }), 60); }
     });
   }
+
+
+  // ---------- top search (QA B-006): pages, people, campaigns, content; admin: brands, creators, campaigns, tickets ----------
+  function topSearch() {
+    const box = $('.top-search'), inp = box && $('input', box); if (!inp) return;
+    const rows = $$('.nav a[data-nav]').map(a => ({ t: a.textContent.replace(/\d+$/, '').trim(), k: 'Page', i: 'arrow-square-out', h: a.getAttribute('href') }));
+    const add = (kind, icon, list, href) => list.forEach(x => { const t = Array.isArray(x) ? x[0] : x; rows.push({ t, k: kind, i: icon, h: href(Array.isArray(x) ? x[1] : x) }); });
+    const q = encodeURIComponent;
+    if (role === 'brand') {
+      add('Person', 'user', [['Sarah M.', 'sarah'], ['James R.', 'james'], ['Aisha K.', 'aisha'], ['Matt T.', 'matt'], ['Chloe B.', 'chloe'], ['Daniel F.', 'daniel'], ['Amy L.', 'amy'], ['James T.', 'jamest'], ['Lily P.', 'lily'], ['Ravi S.', 'ravi'], ['Tom H.', 'tom'], ['Priya N.', 'priya'], ['Marcus D.', 'marcus'], ['Ella W.', 'ella'], ['Ben C.', 'ben']], x => L('people') + '?person=' + x);
+      add('Campaign', 'megaphone-simple', ['Discover Our New Menu', 'Weekend Brunch Buzz', 'Local Coffee Lovers', 'Summer Tasting Series', 'Autumn Menu Launch', 'Sunday Roast Pop-up', 'Christmas Gift Cards', 'Student Loyalty Week', 'Oat Milk Swap', 'Barista Takeover', 'Pumpkin Spice Return', 'Dog-Friendly Café', 'Open Mic Night'], x => L('campaigns') + '?q=' + q(x));
+    } else if (role === 'creator') {
+      add('Brand', 'storefront', ['Grind & Co.', 'FitPulse', 'Manchester Winter Market', 'PureSkin', 'EcoHome', 'Manchester Eats', 'StyleHub', 'Bean There', 'Urban Yoga', 'Northern Cinema', 'Peak Nutrition'], x => L('opportunities') + '?q=' + q(x));
+      add('Opportunity', 'megaphone-simple', ['New Winter Menu', 'January Wellness Campaign', 'Visit & share the Winter Market', 'Skincare Product Review', 'Sustainable Living at Home', 'Top Brunch Spots Guide', 'Spring Fashion Collaboration', 'Plastic-Free Kitchen Swap', 'Winter Outfit Haul', 'Latte Art Weekend', 'First Class Free', 'Student Night Launch', 'Street Food Market Tour', 'Protein Bar Taste Test'], x => L('opportunities') + '?q=' + q(x));
+      add('Content', 'images', ['Brunch Collection', 'Winter Skincare Range', 'Top Brunch Spots', 'Voiceover · Gym Promo', 'Campaign Script', 'Plastic-Free Kitchen', 'Street Food Tour', 'Yoga Class Promo', 'Student Night Story', 'Brunch Taste Test', 'Gift Card Reel'], x => L('library') + '?q=' + q(x));
+    } else (window.stAdmFind || []).forEach(x => { if (rows.some(r => r.h === L(x.page))) rows.push({ t: x.t, k: x.k, i: x.i, h: L(x.to) + x.q, s: x.s }); });
+    const more = role === 'brand' ? [['campaigns', 'campaigns'], ['library', 'content']] : role === 'creator' ? [['opportunities', 'opportunities'], ['library', 'your content']] : [];
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const menu = document.createElement('div'); menu.className = 'top-menu ts-menu'; menu.id = 'ts-menu'; menu.hidden = true; menu.setAttribute('role', 'listbox'); menu.setAttribute('aria-label', 'Search results');
+    box.after(menu); menu.parentNode.classList.add('has-ts');
+    inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-controls', 'ts-menu'); inp.setAttribute('aria-expanded', 'false'); inp.setAttribute('autocomplete', 'off');
+    let on = 0;
+    const links = () => $$('a', menu);
+    const mark = n => { const l = links(); if (!l.length) return; on = (n + l.length) % l.length; l.forEach((a, i) => { a.classList.toggle('is-on', i === on); a.setAttribute('aria-selected', i === on); }); inp.setAttribute('aria-activedescendant', l[on].id); l[on].scrollIntoView({ block: 'nearest' }); };
+    const show = o => { menu.hidden = !o; inp.setAttribute('aria-expanded', o); if (!o) inp.removeAttribute('aria-activedescendant'); };
+    const place = () => { menu.style.left = box.offsetLeft + 'px'; menu.style.width = Math.max(box.offsetWidth, 300) + 'px'; };
+    const draw = () => {
+      const v = inp.value.trim().toLowerCase(); if (!v) { show(false); return; }
+      const hit = rows.map(r => { const t = r.t.toLowerCase(), all = (r.t + ' ' + (r.s || '')).toLowerCase(); return [t.startsWith(v) ? 0 : t.includes(' ' + v) ? 1 : all.includes(v) ? 2 : 9, r]; }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).slice(0, 7).map(x => x[1]);
+      let h = hit.map(r => `<a href="${esc(r.h)}"><i class="ph-bold ph-${r.i}"></i><span>${esc(r.t)}</span><small>${r.k}</small></a>`).join('');
+      if (!hit.length) h += `<p>Nothing called “${esc(inp.value.trim())}”.</p>`;
+      h += more.map(m => `<a class="ts-all" href="${L(m[0])}?q=${q(inp.value.trim())}"><i class="ph-bold ph-magnifying-glass"></i><span>Search ${m[1]} for “${esc(inp.value.trim())}”</span></a>`).join('');
+      menu.innerHTML = h; links().forEach((a, i) => { a.id = 'ts-' + i; a.setAttribute('role', 'option'); a.tabIndex = -1; });
+      place(); show(true); mark(0);
+    };
+    inp.addEventListener('input', draw); inp.addEventListener('focus', draw);
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (menu.hidden) return; e.preventDefault(); mark(on + (e.key === 'ArrowDown' ? 1 : -1)); }
+      else if (e.key === 'Enter') { const a = !menu.hidden && links()[on]; if (a) { e.preventDefault(); location.href = a.href; } }
+      else if (e.key === 'Escape') show(false);
+    });
+    document.addEventListener('click', e => { if (!menu.contains(e.target) && !box.contains(e.target)) show(false); });
+    inp.addEventListener('blur', () => setTimeout(() => { if (!menu.contains(document.activeElement)) show(false); }, 150));
+    addEventListener('resize', () => { if (!menu.hidden) place(); });
+  }
+  // ---------- list filters and sort (QA B-008, B-009). Pages say how: stList(list, { test: row => bool, sort: () => compare or null })
+  window.stList = (sel, o) => {
+    const list = $(sel), order = new Map(); if (!list) return { apply() {}, count: () => 0 };
+    [...list.children].forEach((r, i) => order.set(r, i));
+    const at = r => order.has(r) ? order.get(r) : -1;
+    return {
+      count: () => [...list.children].filter(r => !r.hidden && !r.classList.contains('pg-nomatch') && o.test(r)).length, // inside the open tab and search
+      apply() {
+        const rows = [...list.children], cmp = o.sort && o.sort();
+        rows.forEach(r => r.classList.toggle('f-off', !o.test(r)));
+        rows.slice().sort((a, b) => (cmp ? cmp(a, b) : 0) || at(a) - at(b)).forEach(r => list.appendChild(r));
+        list.dispatchEvent(new Event('pg-refresh'));
+      },
+    };
+  };
 
   // Live AI chat on every brand, creator and sign-in screen (GLOBAL-FEATURES.md, G1); not in the admin portal
   if (!/\/admin\//.test(location.pathname) && document.body.dataset.role !== 'admin') { const c = document.createElement('script'); c.src = new URL('../../chat.js', SELF).href; document.body.appendChild(c); }
   buildShell();
+  topSearch();
   wire();
+  videos();
   hashTab();
   pagers();
   flows();
@@ -485,3 +605,8 @@
   var t = 0; new MutationObserver(function () { if (!t) t = requestAnimationFrame(function () { t = 0; sync(); }); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   sync();
 })();
+/* rows of tabs that slide: start with the open tab in view (QA B-032) */
+window.addEventListener('load', () => setTimeout(() => document.querySelectorAll('.sx-subnav, .tabs, .pills').forEach(r => {
+  const on = r.querySelector('.is-on, [aria-selected="true"]'); if (!on || r.scrollWidth <= r.clientWidth) return;
+  const a = on.getBoundingClientRect(), b = r.getBoundingClientRect(); r.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+}), 300));

@@ -268,6 +268,22 @@
   }
   BAT.TI = TI;
 
+  /* ---------- hero label: next wording every 3 seconds, stops while pointed at, still for reduced motion ---------- */
+  function rot(h) {
+    var w = h.dataset.rot.split('|'), t = $('i', h), n = 0, hold = false;
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    h.addEventListener('mouseenter', function () { hold = true; }); h.addEventListener('mouseleave', function () { hold = false; });
+    setInterval(function () {
+      if (hold || document.hidden) return;
+      n = (n + 1) % w.length; h.style.width = h.offsetWidth + 'px'; h.classList.add('out');
+      setTimeout(function () {
+        var from = h.offsetWidth; t.textContent = w[n]; h.classList.remove('out'); h.classList.add('in');
+        h.style.width = ''; var to = h.offsetWidth; h.style.width = from + 'px'; void h.offsetWidth; h.classList.remove('in'); h.style.width = to + 'px';
+        setTimeout(function () { h.style.width = ''; }, 500);
+      }, 320);
+    }, 3000);
+  }
+
   function bind(r) { $$('[data-bstart]', r).forEach(start); }
-  bind(document); $$('[data-ask]').forEach(ask); $$('[data-assist]').forEach(assist); $$('[data-faqb]').forEach(faqb); $$('[data-faq5]').forEach(faq5); $$('[data-prc]').forEach(prc); $$('[data-tai]').forEach(tai); $$('[data-trs-page]').forEach(trainers);
+  bind(document); $$('[data-rot]').forEach(rot); $$('[data-ask]').forEach(ask); $$('[data-assist]').forEach(assist); $$('[data-faqb]').forEach(faqb); $$('[data-faq5]').forEach(faq5); $$('[data-prc]').forEach(prc); $$('[data-tai]').forEach(tai); $$('[data-trs-page]').forEach(trainers);
 })();

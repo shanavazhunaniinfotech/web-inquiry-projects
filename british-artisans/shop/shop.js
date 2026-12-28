@@ -1,18 +1,31 @@
-/* British Artisans: shop page. Shared code is in ../core.js */
+/* British Artisans: shop page and the 4 category pages. Shared code is in ../core.js
+   A category page sets <html data-cat="food">, and then only shows gifts from that category */
 (() => {
   "use strict";
   const { $, $$, U, gbp, hasGSAP, reduced, MAKERS, P, byId, XMAS, ROOT, productUrl, shopUrl, brandUrl, recent, scrollToEl, lock, card, syncHearts, runNotes, desktop } = window.BA;
 
+  const CAT = document.documentElement.dataset.cat;
+  const inCat = (p, c) => p.cat === c || p.also === c; // a gift can be in more than one category
+  const ALL = CAT ? P.filter((p) => inCat(p, CAT)) : P;
+  const TYPES = [["pottery", "Pottery"], ["candles", "Candles"], ["linen", "Linen"], ["furniture", "Furniture & lighting"], ["baskets", "Baskets"], ["sweet", "Honey, chocolate & biscuits"], ["drinks", "Tea & whisky"], ["hampers", "Hampers"], ["bags", "Bags"], ["jewellery", "Jewellery"], ["watches", "Watches"], ["writing", "Pens & notebooks"], ["bath", "Bath"], ["soap", "Soap"], ["grooming", "Shaving & beard"]];
+
   /* =================== FILTER GROUPS =================== */
   const key = (t) => t.toLowerCase().replace(/ /g, "-");
-  const GROUPS = [
+  let GROUPS = [
     { k: "for", t: "Who it’s for", o: [["her", "For her"], ["him", "For him"], ["home", "A new home"], ["food", "Foodies"], ["dog", "Dog lovers"]], hit: (p, v) => p.for.includes(v) },
-    { k: "category", t: "Category", o: [["home", "Home & interiors"], ["food", "Food & drink"], ["style", "Style & accessories"], ["well", "Wellbeing & grooming"]], hit: (p, v) => p.cat === v },
+    { k: "category", t: "Category", o: [["home", "Home & interiors"], ["food", "Food & drink"], ["style", "Style & accessories"], ["well", "Wellbeing & grooming"]], hit: (p, v) => inCat(p, v) },
+    { k: "type", t: "Gift type", o: TYPES, hit: (p, v) => p.type === v },
     { k: "price", t: "Price", one: true, o: [["25", "Under £25"], ["50", "Under £50"], ["100", "Under £100"], ["150plus", "£150 and over"]], hit: (p, v) => (v === "150plus" ? p.price >= 150 : p.price < +v) },
     { k: "guide", t: "Gift ready", all: true, o: [["christmas", "Christmas gifts"], ["wrap", "Gift wrap available"]], hit: (p, v) => (v === "wrap" ? p.wrap : XMAS.includes(p.id)) },
     { k: "nation", t: "Made in", o: [...new Set(Object.values(MAKERS).map((m) => m.nation))].map((n) => [key(n), n]), hit: (p, v) => key(MAKERS[p.maker].nation) === v },
     { k: "brand", t: "Brand", o: Object.entries(MAKERS).map(([k, m]) => [k, m.name]).sort((a, b) => a[1].localeCompare(b[1])), hit: (p, v) => p.maker === v }
   ];
+  // Shop page: no gift type (the list would be too long). Category page: no category, and only options that have gifts
+  GROUPS = GROUPS.filter((g) => g.k !== (CAT ? "category" : "type"));
+  if (CAT) {
+    GROUPS = ["type", "price", "brand", "for", "guide", "nation"].map((k) => GROUPS.find((g) => g.k === k));
+    GROUPS.forEach((g) => (g.o = g.o.filter(([v]) => ALL.some((p) => g.hit(p, v)))));
+  }
   const labelOf = (k, v) => GROUPS.find((g) => g.k === k).o.find((x) => x[0] === v)[1];
 
   /* =================== COLLECTION TEXT (heading, intro, page title, Google description) =================== */
@@ -47,9 +60,9 @@
   const query = () => GROUPS.filter((g) => F[g.k].length).map((g) => g.k + "=" + F[g.k].join(",")).join("&");
   const active = () => GROUPS.flatMap((g) => F[g.k].map((v) => [g.k, v]));
   const okGroup = (g, p, vals) => !vals.length || (g.all ? vals.every((v) => g.hit(p, v)) : vals.some((v) => g.hit(p, v)));
-  const found = () => P.filter((p) => GROUPS.every((g) => okGroup(g, p, F[g.k])));
+  const found = () => ALL.filter((p) => GROUPS.every((g) => okGroup(g, p, F[g.k])));
   // How many gifts an option would show with the other groups as they are now
-  const countFor = (g, v) => P.filter((p) => GROUPS.every((o) => okGroup(o, p, o === g ? (g.all ? [...new Set([...F[g.k], v])] : [v]) : F[o.k]))).length;
+  const countFor = (g, v) => ALL.filter((p) => GROUPS.every((o) => okGroup(o, p, o === g ? (g.all ? [...new Set([...F[g.k], v])] : [v]) : F[o.k]))).length;
 
   /* =================== FILTER PANEL =================== */
   const panel = $("#filters"), fscrim = $("#fscrim");
@@ -78,7 +91,9 @@
     const items = found();
     items.sort(sort === "low" ? (a, b) => a.price - b.price : sort === "high" ? (a, b) => b.price - a.price : (a, b) => b.saves - a.saves);
     const list = items.slice(0, shown), cards = list.map((p) => card(p));
-    if (items.length > 8) { cards.splice(5, 0, promo.finder); if (!F.brand.length && list.length > 9) cards.splice(10, 0, promo.maker); }
+    // Category page: the extra tiles only fill empty places in the last row
+    if (CAT) { if (items.length > 4 && items.length % 3) { cards.splice(4, 0, promo.finder); if (items.length % 3 === 1) cards.push(promo.maker); } }
+    else if (items.length > 8) { cards.splice(5, 0, promo.finder); if (!F.brand.length && list.length > 9) cards.splice(10, 0, promo.maker); }
     grid.innerHTML = cards.join("");
     $("#empty").hidden = !!items.length;
     $("#shopFoot").hidden = !items.length;
@@ -110,6 +125,7 @@
   /* =================== HEADING + SEO =================== */
   const abs = (u) => new URL(u, location.href).href;
   function head(on, items) {
+    if (CAT) { headCat(items); return; }
     let T = DEF, crumb = null, img = null;
     if (on.length === 1) {
       const [k, v] = on[0];
@@ -141,6 +157,17 @@
     ] });
   }
 
+  // Category page: the words are in the HTML. A filtered view always points back to the main category page
+  function headCat(items) {
+    const url = abs("./"), name = document.title.split(" | ")[0];
+    $('link[rel="canonical"]').href = url; $('meta[property="og:url"]').content = url;
+    $("#ld").textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [
+      { "@type": "CollectionPage", name, description: $('meta[name="description"]').content, url, mainEntity: { "@type": "ItemList", numberOfItems: items.length, itemListElement: items.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: abs(productUrl(p)) })) } },
+      { "@type": "BreadcrumbList", itemListElement: $$("#crumbs li").map((li, i) => ({ "@type": "ListItem", position: i + 1, name: li.textContent, item: $("a", li)?.href || url })) },
+      { "@type": "FAQPage", mainEntity: $$("#faq details").map((d) => ({ "@type": "Question", name: $("summary", d).textContent, acceptedAnswer: { "@type": "Answer", text: $("p", d).textContent } })) }
+    ] });
+  }
+
   /* =================== CHANGES =================== */
   function update(push) {
     shown = STEP;
@@ -159,7 +186,7 @@
     if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && a.origin === location.origin && a.pathname === location.pathname && !a.getAttribute("href").startsWith("#")) {
       e.preventDefault(); window.BA.closeMenus();
       history.pushState(null, "", a.search || location.pathname); readUrl(); shown = STEP; render(true);
-      scrollToEl("#collection");
+      scrollToEl(CAT ? "#results" : "#collection");
     }
   });
   addEventListener("popstate", () => { readUrl(); shown = STEP; render(false); });
@@ -172,7 +199,16 @@
 
   readUrl(); render(false);
 
-  runNotes([
+  runNotes(CAT ? [
+    ["Category heading", "The heading, page title and Google description use the words people search for. The three arches are real gifts with a price, so people can shop from the first screen."],
+    ["Gift types", "One tap shows only one type of gift, for example candles. Most mobile shoppers never open a filter panel."],
+    ["Filters", "Gift type, price and brand come first, as asked in the brief.", ["Each option shows how many gifts it will give.", "Options with no gifts in this category are left out."]],
+    ["Product cards", "The same cards as the shop page, so people already know how they work."],
+    ["Quick picks", "Three good answers for people who do not know what to choose. Each one links to one gift."],
+    ["The makers", "Links to the brand pages. People trust a gift more when they know who made it."],
+    ["About this category", "Useful text for shoppers and for Google, with links to the matching gift guides."],
+    ["Questions", "Answers the questions people have about this type of gift, close to the end of the page."]
+  ] : [
     ["Clear heading for every collection", "The heading, intro and photo change with the filter. “Gifts for her” gets its own heading, page title and Google description, so each one can rank for its own search.", ["The breadcrumb helps shoppers and Google understand where they are.", "The photo shows the most-saved gift in that collection."]],
     ["Collection shortcuts", "One tap to the most common gift searches: for her, for him, home, food, under £50 and Christmas. Most mobile shoppers never open a filter panel, so the main choices are always visible."],
     ["Filters that never hit a dead end", "Each option shows how many gifts it will give, and options with no gifts are switched off.", ["On mobile the filters open as a sheet with a “Show 8 gifts” button.", "The page address updates, so any filtered view can be shared or used in an ad."]],
