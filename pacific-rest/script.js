@@ -5,11 +5,11 @@
 
   /* ---------- Sample data: change it here ---------- */
   var VANS = [
-    { id: 'turtle', name: 'Turtle', type: 'low', colour: '#2f9e8f', kind: 'Compact campervan', sleeps: 2, rate: 69, shower: 0, auto: 0, wd: 0, best: 'Cheapest way to go', specs: ['Double bed', 'Gas stove', 'Fridge', 'Manual'] },
-    { id: 'pelican', name: 'Pelican', type: 'high', colour: '#1f6fa8', kind: 'High-top campervan', sleeps: 3, rate: 95, shower: 0, auto: 1, wd: 0, best: 'Stand up inside', specs: ['Double bed plus single', 'Stove and sink', 'Fridge', 'Automatic'] },
-    { id: 'goanna', name: 'Goanna', type: 'pop', colour: '#b9783a', kind: '4WD pop-top', sleeps: 4, rate: 139, shower: 0, auto: 1, wd: 1, best: 'For sand and dirt roads', specs: ['Two double beds', 'Stove and fridge', 'Snorkel', 'Automatic'] },
-    { id: 'dugong', name: 'Dugong', type: 'moto', colour: '#6d8fa6', kind: 'Motorhome', sleeps: 4, rate: 159, shower: 1, auto: 1, wd: 0, best: 'Your own bathroom', specs: ['Double bed plus bunks', 'Full kitchen', 'Shower and toilet', 'Automatic'] },
-    { id: 'humpback', name: 'Humpback', type: 'big', colour: '#24506e', kind: 'Family motorhome', sleeps: 6, rate: 199, shower: 1, auto: 1, wd: 0, best: 'Room for the whole crew', specs: ['Three double beds', 'Full kitchen', 'Shower and toilet', 'Automatic'] }
+    { id: 'turtle', name: 'Turtle', alt: 'Silver campervan with its roof raised, parked beside a lake', inn: 'Flat double bed at the back of a campervan with windows on three sides', kind: 'Compact campervan', sleeps: 2, rate: 69, shower: 0, auto: 0, wd: 0, best: 'Cheapest way to go', specs: ['Double bed', 'Gas stove', 'Fridge', 'Manual'] },
+    { id: 'pelican', name: 'Pelican', alt: 'High-roof campervan with its side door open on a forest track', inn: 'Table, bench seat and front seats inside a campervan', kind: 'High-top campervan', sleeps: 3, rate: 95, shower: 0, auto: 1, wd: 0, best: 'Stand up inside', specs: ['Double bed plus single', 'Stove and sink', 'Fridge', 'Automatic'] },
+    { id: 'goanna', name: 'Goanna', alt: 'White four-wheel drive with a yellow rooftop tent beside a lake', inn: 'View out of a tent from the bed', kind: '4WD with rooftop tent', sleeps: 4, rate: 139, shower: 0, auto: 1, wd: 1, best: 'For sand and dirt roads', specs: ['Two double beds', 'Stove and fridge', 'Snorkel', 'Automatic'] },
+    { id: 'dugong', name: 'Dugong', alt: 'Motorhome with an over-cab bed, parked near palm trees', inn: 'Bed with cushions beside a window in a motorhome', kind: 'Motorhome', sleeps: 4, rate: 159, shower: 1, auto: 1, wd: 0, best: 'Your own bathroom', specs: ['Double bed plus bunks', 'Full kitchen', 'Shower and toilet', 'Automatic'] },
+    { id: 'humpback', name: 'Humpback', alt: 'Large motorhome parked at a campsite', inn: 'Dining table, sofa and kitchen bench inside a large motorhome', kind: 'Family motorhome', sleeps: 6, rate: 199, shower: 1, auto: 1, wd: 0, best: 'Room for the whole crew', specs: ['Three double beds', 'Full kitchen', 'Shower and toilet', 'Automatic'] }
   ];
   var EXTRAS = [
     { id: 'linen', name: 'Linen and towels', why: 'Made up and ready on day one', price: 45, freeAt: 7 },
@@ -39,7 +39,7 @@
   var NOTES = {
     hero: ['Search comes first', 'Most people arrive with dates in mind, so the search sits on the first screen, on phones too. The reference site does the same. We ask for five things only and fill them in already, so one tap shows real prices.'],
     facts: ['Answer the worries early', 'Hidden fees and kilometre limits are common worries when hiring a van. Answering them straight after the search keeps people reading.'],
-    vans: ['Fewer vans, full trip price', 'The reference returned 83 vans for one search. A short list is easier to choose from. Each card shows the total for the chosen dates, and "Look inside" shows where everyone sleeps. Your real photos will go here.'],
+    vans: ['Fewer vans, full trip price', 'The reference returned 83 vans for one search. A short list is easier to choose from. Each card shows the total for the chosen dates, and "Look inside" swaps to a photo of the interior. Your real photos will go here.'],
     price: ['Show the bond before checkout', 'The bond is usually the biggest surprise in van hire. Showing it here builds trust, and the cover choice is also your best upsell.'],
     route: ['For people still dreaming', 'Not every visitor has a plan. Dragging the van gives them a route, a number of nights and a button that fills in the search for them.'],
     deals: ['Three deals, not fifty-five', 'The reference has 55 deals in one slider. Three clear ones are quicker to read, and each button puts the deal straight into the search.'],
@@ -103,13 +103,14 @@
   function go(s) { $(s).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); }
 
   /* ---------- Van cards ---------- */
+  function pic(v, lazy) { return '<img class="ph" src="img/van-' + v.id + '.webp" width="960" height="640" alt="' + v.alt + '"' + (lazy ? ' loading="lazy"' : '') + '>'; }
   function shows(v) { var f = S.filter; return f === 'all' || (f === 'shower' && v.shower) || (f === 'auto' && v.auto) || (f === '4wd' && v.wd) || (f === 'cheap' && v.rate < 100); }
   function cards() {
     var fit = VANS.filter(function (v) { return v.sleeps >= S.people && shows(v); }), n = gap(S.start, S.end);
     $('#trip-line').textContent = S.from + (S.from === S.to ? ' and back' : ' to ' + S.to) + ', ' + day(S.start) + ' to ' + day(S.end) + ', ' + n + ' nights. ' + (fit.length === 1 ? '1 van fits' : fit.length + ' vans fit') + ' ' + (S.people === 1 ? '1 traveller.' : S.people + ' travellers.');
     $('#grid').innerHTML = fit.map(function (v) {
       var q = quote(v), full = q.base + q.way, on = S.van === v.id;
-      return '<article class="card' + (on ? ' on' : '') + '"><div class="stage">' + vanSVG(v.type, v.colour) + '<span class="tag">' + v.best + '</span></div><div class="info"><div class="nm"><h3>' + v.name + '</h3><span>' + v.kind + ', sleeps ' + v.sleeps + '</span></div><ul>' + v.specs.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul><div class="buy"><p><b>' + money(q.hire) + '</b>' + (full > q.hire ? ' <s>' + money(full) + '</s>' : '') + '<span>' + q.n + ' nights in total, ' + money(v.rate) + ' a night before deals</span></p><button type="button" class="btn ' + (on ? 'line' : 'green') + '" data-van="' + v.id + '">' + (on ? 'In your trip' : 'Choose ' + v.name) + '</button></div></div></article>';
+      return '<article class="card' + (on ? ' on' : '') + '"><div class="stage">' + pic(v, 1) + '<img class="ph inn" src="img/van-' + v.id + '-in.webp" width="960" height="640" loading="lazy" alt="' + v.inn + '"><span class="tag">' + v.best + '</span></div><div class="info"><div class="nm"><h3>' + v.name + '</h3><span>' + v.kind + ', sleeps ' + v.sleeps + '</span></div><ul>' + v.specs.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul><div class="buy"><p><b>' + money(q.hire) + '</b>' + (full > q.hire ? ' <s>' + money(full) + '</s>' : '') + '<span>' + q.n + ' nights in total, ' + money(v.rate) + ' a night before deals</span></p><button type="button" class="btn ' + (on ? 'line' : 'green') + '" data-van="' + v.id + '">' + (on ? 'In your trip' : 'Choose ' + v.name) + '</button></div></div></article>';
     }).join('') + '<article class="card help"><i aria-hidden="true">i</i><h3>' + (fit.length ? 'Not sure which one?' : 'No van matches that yet') + '</h3><p>' + (fit.length ? 'Tell us who is coming and where you are headed. We will suggest one van, with a price.' : 'Try fewer filters, or tell us what you need and we will help.') + '</p>' + (fit.length ? '' : '<button type="button" class="btn gold" data-f="all">Show all vans</button>') + '<a class="btn line-w" href="#quote">Ask us to pick</a></article>';
   }
 
@@ -133,23 +134,23 @@
     $('#trip-count').textContent = v ? 1 + Object.keys(S.extras).filter(function (k) { return S.extras[k]; }).length : 0;
     if (S.sent) { return; }
     if (!v) {
-      body.innerHTML = '<div class="empty">' + vanSVG('low', '#2f9e8f') + '<h3>No van here yet</h3><p>Choose one and we will add up the whole trip for you.</p><button type="button" class="btn green" data-see-vans>See the vans</button></div>'; foot.innerHTML = ''; return;
+      body.innerHTML = '<div class="empty">' + pic(VANS[0]) + '<h3>No van here yet</h3><p>Choose one and we will add up the whole trip for you.</p><button type="button" class="btn green" data-see-vans>See the vans</button></div>'; foot.innerHTML = ''; return;
     }
     var q = quote(v), left = 7 - q.n, bigger = VANS[VANS.indexOf(v) + 1];
     var up = bigger && !v.shower ? VANS.filter(function (x) { return x.shower && x.sleeps >= S.people; })[0] : null, diff = up ? quote(up).total - q.total : 0;
     var seats = EXTRAS.filter(function (e) { return e.id !== 'seat' || S.people > 2; });
-    body.innerHTML = '<div class="dr-van" style="--c:' + v.colour + '">' + vanSVG(v.type, v.colour) + '</div><div class="dr-nm"><h3>' + v.name + '</h3><button type="button" class="link" data-remove>Remove</button></div><p class="dr-trip">' + S.from + ' to ' + S.to + '<br>' + day(S.start) + ' to ' + day(S.end) + ', ' + q.n + ' nights</p>' +
+    body.innerHTML = '<div class="dr-van">' + pic(v) + '</div><div class="dr-nm"><h3>' + v.name + '</h3><button type="button" class="link" data-remove>Remove</button></div><p class="dr-trip">' + S.from + ' to ' + S.to + '<br>' + day(S.start) + ' to ' + day(S.end) + ', ' + q.n + ' nights</p>' +
       '<div class="prog"><p>' + (left > 0 ? 'Add ' + left + (left === 1 ? ' night' : ' nights') + ' and linen is free' : 'Linen is free on this trip') + '</p><i><u style="width:' + Math.min(100, q.n / 7 * 100) + '%"></u></i>' + (left > 0 ? '<button type="button" class="link" data-add-nights="' + left + '">Extend to 7 nights</button>' : '') + '</div>' +
       '<h4>Make it more comfortable</h4><ul class="ex">' + seats.map(function (e) { var free = e.freeAt && q.n >= e.freeAt; return '<li><label><input type="checkbox" data-ex="' + e.id + '"' + (S.extras[e.id] ? ' checked' : '') + '><span><b>' + e.name + '</b>' + e.why + '</span><em>' + (free ? '<s>' + money(e.price) + '</s> Free' : money(e.price)) + '</em></label></li>'; }).join('') +
       '<li><label><input type="checkbox" data-zero' + (S.cover === 'zero' ? ' checked' : '') + '><span><b>Relaxed cover</b>Bond drops from $3,000 to $250</span><em>' + money(COVER * q.n) + '</em></label></li></ul>' +
-      (up ? '<div class="up">' + vanSVG(up.type, up.colour) + '<p><b>Want your own bathroom?</b>Move up to the ' + up.name + ' for ' + money(diff / q.n) + ' more a night.</p><button type="button" class="btn line" data-van="' + up.id + '">Switch to ' + up.name + '</button></div>' : '') +
+      (up ? '<div class="up">' + pic(up) + '<p><b>Want your own bathroom?</b>Move up to the ' + up.name + ' for ' + money(diff / q.n) + ' more a night.</p><button type="button" class="btn line" data-van="' + up.id + '">Switch to ' + up.name + '</button></div>' : '') +
       '<details class="lines"><summary>See every line of the price</summary><dl>' + rows(q, v) + '</dl></details>';
     foot.innerHTML = '<div class="tot"><span>Total</span><b>' + money(q.total) + '</b></div><button type="button" class="btn gold" data-hold>Hold this van for ' + money(q.dep) + '</button><p>Free date changes up to 14 days before pick-up</p>';
   }
   function hold() {
     S.sent = true;
     var v = vanBy(S.van), q = quote(v);
-    $('#dr-body').innerHTML = '<div class="empty">' + vanSVG(v.type, v.colour) + '<h3 tabindex="-1">This is where payment opens</h3><p>On the finished site, customers pay ' + money(q.dep) + ' here by secure checkout and get their confirmation by email. Nothing has been booked or charged in this preview.</p><button type="button" class="btn green" data-back>Back to the trip</button></div>';
+    $('#dr-body').innerHTML = '<div class="empty">' + pic(v) + '<h3 tabindex="-1">This is where payment opens</h3><p>On the finished site, customers pay ' + money(q.dep) + ' here by secure checkout and get their confirmation by email. Nothing has been booked or charged in this preview.</p><button type="button" class="btn green" data-back>Back to the trip</button></div>';
     $('#dr-foot').innerHTML = ''; $('#dr-body h3').focus();
   }
   var last = null;
@@ -262,7 +263,7 @@
     gsap.from('.hero h1, .hero-sub', { y: 26, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out' });
     gsap.from('.search', { y: 60, duration: .9, ease: 'power3.out' });
     gsap.to('.hero-pic img', { yPercent: 5, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    ScrollTrigger.create({ trigger: '#grid', start: 'top 80%', once: true, onEnter: function () { gsap.from('#grid .stage .van', { xPercent: -115, duration: 1.3, stagger: .1, ease: 'power3.out', clearProps: 'transform' }); gsap.from('#grid .wh', { rotation: -540, duration: 1.3, ease: 'power3.out' }); } });
+    gsap.from('#grid .stage .ph:not(.inn)', { scale: 1.12, duration: 1.4, stagger: .08, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: '#grid', start: 'top 80%', once: true } });
     gsap.from('.dist button', { rotationX: -80, opacity: 0, transformOrigin: 'top', duration: .6, stagger: .08, scrollTrigger: { trigger: '.dist', start: 'top 80%', once: true } });
   }
 

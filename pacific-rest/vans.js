@@ -1,4 +1,4 @@
-/* Van drawings: side view, facing right. Replaced by real photos when the client sends them. */
+/* Draws the small van that drives along the route planner. */
 (function () {
   var INK = '#12231d', GLASS = '#bfe0ea';
   function wheel(x, y, r) {
