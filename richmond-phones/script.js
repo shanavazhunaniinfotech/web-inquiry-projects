@@ -22,8 +22,8 @@ const S={need:'photos',max:4500,brand:'',cond:'',sort:'up',from:true,city:'Accra
 const small=()=>innerWidth<=640;
 
 /* smooth scroll */
-let lenis;if(!calm&&window.Lenis&&matchMedia('(pointer:fine)').matches){lenis=new Lenis({lerp:.12,anchors:{offset:-70}});gsap.ticker.add(t=>lenis.raf(t*1e3));gsap.ticker.lagSmoothing(0)}
-const goTo=s=>{const e=$(s);lenis?lenis.scrollTo(e,{offset:-70}):e.scrollIntoView({behavior:calm?'auto':'smooth'})};
+let lenis;if(!calm&&window.Lenis&&matchMedia('(pointer:fine)').matches){lenis=new Lenis({lerp:.12,anchors:true});gsap.ticker.add(t=>lenis.raf(t*1e3));gsap.ticker.lagSmoothing(0)}
+const goTo=s=>{const e=$(s);lenis?(lenis.resize(),lenis.scrollTo(e,{duration:1.1,force:true})):e.scrollIntoView({behavior:calm?'auto':'smooth'})};
 
 /* hero line-up */
 const line=$('#line');
@@ -136,7 +136,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a,[data-c
   else if('nocredit'in d){S.credit=null;draw();$('header button',cart).focus()}
   else if('pay'in d)toast('This is a design preview. MoMo and card payment connect here.');
   else if('wa'in d)toast('Your WhatsApp chat opens here once we add your number.');
-  else if('clear'in d||'all'in d)all();
+  else if(d.fb||d.fm){Object.assign(S,{from:false,brand:d.fb||'',cond:''});if(d.fm){S.from=true;S.need='everyday';S.max=+d.fm;$('#need').value=S.need;$('#max').value=d.fm;$('#needT').textContent=NEED[S.need];$('#maxT').textContent=gh(S.max);lineup()}grid();goTo('#shop')}
+  else if('clear'in d||'all'in d){all();if('go'in d)goTo('#shop')}
 });
 $('#dform').onsubmit=e=>{e.preventDefault();e.target.reset();toast('Design preview. Numbers will be saved to your customer list.')};
 
@@ -157,6 +158,16 @@ function paint(force){const r=sec.getBoundingClientRect(),q=Math.max(0,Math.min(
 const bar=$('#mbar'),hd=$('.top'),shop=$('#shop');
 const onS=()=>{const y=scrollY;hd.classList.toggle('off',y>innerHeight*.75);const s=shop.getBoundingClientRect();bar.classList.toggle('on',y>innerHeight*.8&&(s.bottom<innerHeight*.4));const r=sec.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)paint()};
 addEventListener('scroll',onS,{passive:true});
+
+/* footer: the line-up comes back behind the name */
+const fl=$('#fline'),fw=$('#fword');
+fl.innerHTML=P.map(p=>`<i><img src="img/hero-${p.id}.webp" width="470" height="900" alt="" loading="lazy"></i>`).join('');
+const fi=$$('img',fl),FH=[.38,.2,.5,.26,.56,.14,.44,.22,.54,.32],fit=()=>{fw.style.fontSize='100px';const w=fw.getBoundingClientRect().width;fw.style.fontSize=100.9*fl.clientWidth/w+'px'};
+const frest=(d,e)=>fi.forEach((m,i)=>gsap.to(m,{y:()=>FH[i]*fl.clientHeight*.45,duration:calm?0:d,delay:calm?0:i*.05,ease:e,overwrite:true}));
+fit();document.fonts.ready.then(fit);addEventListener('resize',()=>{fit();frest(0,'none')});
+if(!calm)gsap.set(fi,{y:()=>fl.clientHeight});
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){frest(1.3,'elastic.out(1,.7)');o.disconnect()}},{threshold:.35}).observe(fl);
+if(!calm&&matchMedia('(hover:hover)').matches){$('#fmark').addEventListener('pointermove',e=>{const r=fl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*fi.length-.5;fi.forEach((m,i)=>{const k=Math.max(0,1-Math.abs(i-x)/2.2);gsap.to(m,{y:FH[i]*r.height*.45*(1-k),duration:.5,ease:'power3.out',overwrite:true})})});$('#fmark').addEventListener('pointerleave',()=>frest(.9,'elastic.out(1,.7)'))}
 
 /* design notes */
 $$('[data-note]').forEach(s=>{const [h,t]=s.dataset.note.split('|'),d=document.createElement('div');d.className='note';d.innerHTML=`<b>${h}</b>${t}`;(s.id=='checked'?$('.stick',s):s).prepend(d)});
