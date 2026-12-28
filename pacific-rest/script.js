@@ -1,281 +1,251 @@
 (function () {
   'use strict';
-  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---------- Sample data: change it here ---------- */
-  var VANS = [
-    { id: 'turtle', name: 'Turtle', alt: 'Silver campervan with its roof raised, parked beside a lake', inn: 'Flat double bed at the back of a campervan with windows on three sides', kind: 'Compact campervan', sleeps: 2, rate: 69, shower: 0, auto: 0, wd: 0, best: 'Cheapest way to go', specs: ['Double bed', 'Gas stove', 'Fridge', 'Manual'] },
-    { id: 'pelican', name: 'Pelican', alt: 'High-roof campervan with its side door open on a forest track', inn: 'Table, bench seat and front seats inside a campervan', kind: 'High-top campervan', sleeps: 3, rate: 95, shower: 0, auto: 1, wd: 0, best: 'Stand up inside', specs: ['Double bed plus single', 'Stove and sink', 'Fridge', 'Automatic'] },
-    { id: 'goanna', name: 'Goanna', alt: 'White four-wheel drive with a yellow rooftop tent beside a lake', inn: 'View out of a tent from the bed', kind: '4WD with rooftop tent', sleeps: 4, rate: 139, shower: 0, auto: 1, wd: 1, best: 'For sand and dirt roads', specs: ['Two double beds', 'Stove and fridge', 'Snorkel', 'Automatic'] },
-    { id: 'dugong', name: 'Dugong', alt: 'Motorhome with an over-cab bed, parked near palm trees', inn: 'Bed with cushions beside a window in a motorhome', kind: 'Motorhome', sleeps: 4, rate: 159, shower: 1, auto: 1, wd: 0, best: 'Your own bathroom', specs: ['Double bed plus bunks', 'Full kitchen', 'Shower and toilet', 'Automatic'] },
-    { id: 'humpback', name: 'Humpback', alt: 'Large motorhome parked at a campsite', inn: 'Dining table, sofa and kitchen bench inside a large motorhome', kind: 'Family motorhome', sleeps: 6, rate: 199, shower: 1, auto: 1, wd: 0, best: 'Room for the whole crew', specs: ['Three double beds', 'Full kitchen', 'Shower and toilet', 'Automatic'] }
-  ];
-  var EXTRAS = [
-    { id: 'linen', name: 'Linen and towels', why: 'Made up and ready on day one', price: 45, freeAt: 7 },
-    { id: 'chairs', name: 'Camp table and chairs', why: 'Dinner outside, every night', price: 35 },
-    { id: 'snorkel', name: 'Snorkel set for two', why: 'You are driving past a reef', price: 30 },
-    { id: 'seat', name: 'Child seat', why: 'Fitted before you arrive', price: 40 },
-    { id: 'wifi', name: 'Wi-Fi hotspot, 50 GB', why: 'Maps and music between towns', price: 49 }
-  ];
-  /* km = approximate road distance from Sydney */
-  var STOPS = [
-    { n: 'Sydney', km: 0, depot: 1, img: 'sydney', t: 'Harbour to highway', d: 'Collect in the morning and be on the beach road north by lunch.' },
-    { n: 'Byron Bay', km: 765, img: 'byron', t: 'Surf before breakfast', d: 'Walk to the lighthouse at sunrise, then find a wave at The Pass.' },
-    { n: 'Brisbane', km: 930, depot: 1, img: 'brisbane', t: 'One night in the city', d: 'Riverside dinner, a proper coffee, then back on the road.' },
-    { n: 'Noosa', km: 1070, img: 'noosa', t: 'Quiet coves on foot', d: 'Follow the coastal track through the national park and swim where you like.' },
-    { n: 'Bundaberg', km: 1295, depot: 1, img: 'bundaberg', t: 'Turtles on the beach', d: 'From November to March, see turtles nest and hatch at Mon Repos.' },
-    { n: 'Town of 1770', km: 1420, img: 'seventeen70', t: 'The end of the surf coast', d: 'Camp by the water and take a day boat out to the southern reef.' },
-    { n: 'Airlie Beach', km: 2045, depot: 1, img: 'airlie', t: 'Gateway to the Whitsundays', d: 'Park for two nights and sail out to Whitehaven Beach.' },
-    { n: 'Cairns', km: 2610, depot: 1, img: 'cairns', t: 'Reef on one side, rainforest on the other', d: 'Hand back the keys here, or turn around and do it again.' }
-  ];
-  var DEPOTS = STOPS.filter(function (s) { return s.depot; }).map(function (s) { return s.n; });
-  var ONEWAY = 165, COVER = 29, DEPOSIT = .2;
-  var DEALS = [
-    { id: 'early', big: '10%', t: 'Book 60 days ahead', d: 'Plan early and take 10% off the nightly rate on any van.', cta: 'Use early dates' },
-    { id: 'long', big: '15%', t: 'Stay 21 nights or more', d: 'Do the whole coast without rushing and pay less for every night.', cta: 'Plan 21 nights' },
-    { id: 'south', big: '$0', t: 'Head south for free', d: 'Start in Cairns or Airlie Beach, finish further south, and skip the $165 one-way fee.', cta: 'Start in Cairns' }
-  ];
-  var NOTES = {
-    hero: ['Search comes first', 'Most people arrive with dates in mind, so the search sits on the first screen, on phones too. The reference site does the same. We ask for five things only and fill them in already, so one tap shows real prices.'],
-    facts: ['Answer the worries early', 'Hidden fees and kilometre limits are common worries when hiring a van. Answering them straight after the search keeps people reading.'],
-    vans: ['Fewer vans, full trip price', 'The reference returned 83 vans for one search. A short list is easier to choose from. Each card shows the total for the chosen dates, and "Look inside" swaps to a photo of the interior. Your real photos will go here.'],
-    price: ['Show the bond before checkout', 'The bond is usually the biggest surprise in van hire. Showing it here builds trust, and the cover choice is also your best upsell.'],
-    route: ['For people still dreaming', 'Not every visitor has a plan. Dragging the van gives them a route, a number of nights and a button that fills in the search for them.'],
-    deals: ['Three deals, not fifty-five', 'The reference has 55 deals in one slider. Three clear ones are quicker to read, and each button puts the deal straight into the search.'],
-    steps: ['Make booking feel easy', 'First-time renters do not know what happens after they pay. Three short steps show how simple it is.'],
-    reviews: ['Proof after the offer', 'Each review answers a different doubt: driving a big van, getting the bond back, and travelling with children. Your real Google reviews go here.'],
-    depots: ['Every town is a way in', 'Each town can have its own page later, which helps people find you on Google. Choosing one here also sets the pick-up.'],
-    faq: ['Remove the last doubts', 'Age, licence, bond and cancellation are answered beside the quote form, so nobody has to leave the page to check.'],
-    quote: ['Catch people who are not ready', 'Many visitors need to talk to someone first. This short form means you still get a lead you can follow up.'],
-    end: ['One last clear step', 'People who scroll this far are interested. One picture, one button, straight back to the search.']
+  /* ---------- Content to edit ---------- */
+  var SITE = 'https://australianbackpackers.com.au/';
+  /* Partner offers. Set "link" to the partner's referral link once approved. */
+  var KIT = {
+    cover: { word: 'Cover', name: 'Travel and health cover', why: 'A working holiday visa does not automatically give you Medicare.', c: '#c8362b', cta: 'Compare cover', next: ['sim', 'bank'], link: '' },
+    sim:   { word: 'SIM', name: 'Australian SIM card', why: 'You need a local number for employers, banks and hostels.', c: '#2467a8', cta: 'See SIM plans', next: ['bank', 'bed'], link: '' },
+    bank:  { word: 'Bank', name: 'Australian bank account', why: 'Wages go in here. Some banks let you start before you fly.', c: '#17432f', cta: 'See accounts', next: ['sim', 'tax'], link: '' },
+    bed:   { word: 'Bed', name: 'First nights in a hostel', why: 'Somewhere to sleep, and an address while you get set up.', c: '#7a3f8f', cta: 'Find a hostel', next: ['sim', 'cover'], link: '' },
+    van:   { word: 'Van', name: 'Campervan hire', why: 'Get to the farm, then see the coast on the way back.', c: '#a8480f', cta: 'See campervans', next: ['cover', 'bed'], link: '' },
+    tax:   { word: 'Tax', name: 'Tax return and super help', why: 'Check for a refund, and claim your super after you leave.', c: '#0e6e6e', cta: 'Get tax help', next: ['bank', 'van'], link: '' }
   };
+  var STAGES = [
+    { id: 'plan', tab: 'Still at home', img: 'trail', alt: 'Two backpackers on a coastal trail near the Twelve Apostles', h: 'Pick your visa, then book',
+      p: 'Your passport decides whether you apply for subclass 417 or 462. Read the conditions before you pay for flights.',
+      todo: ['Check if you need the 417 or the 462', 'Check if you need health cover', 'See if your bank lets you start online', 'Copy your passport and visa papers'],
+      guide: ['Read the visa guide', 'specified-work-visa-rules/'], kit: ['cover', 'bed'] },
+    { id: 'land', tab: 'Just landed', img: 'cafe', alt: 'Backpacker using a phone at a cafe beside Sydney Harbour', h: 'Get set up in your first week',
+      p: 'Sort your phone first. The bank and most employers will want an Australian number.',
+      todo: ['Get an Australian SIM card', 'Finish your bank identity check', 'Apply for your Tax File Number, it is free', 'Write an Australian-style resume'],
+      guide: ['Read the arrival guide', 'australian-bank-account-arrival-checklist/'], kit: ['sim', 'bank'] },
+    { id: 'work', tab: 'Ready to work', img: 'farm', alt: 'Farm worker carrying a crate of vegetables', h: 'Make sure the job counts',
+      p: 'The postcode and the type of work both have to qualify. Check them before your first shift.',
+      todo: ['Confirm the postcode of the farm itself', 'Confirm the work is on the approved list', 'Check the rules for your own subclass', 'Keep your contract and every payslip'],
+      guide: ['Read the regional work guide', 'eligible-postcodes/'], kit: ['van', 'cover'] },
+    { id: 'leave', tab: 'Heading home', img: 'tax', alt: 'Tax papers, a calculator and a laptop on a desk by the harbour', h: 'Take what is yours with you',
+      p: 'Before you fly out, check your tax and find every super account your employers opened.',
+      todo: ['Check your income statement in myGov', 'Find all of your super accounts', 'See if you need to lodge a tax return', 'Claim your super once your visa has ended'],
+      guide: ['Read the tax and super guide', 'tfn-superannuation-guide/'], kit: ['tax', 'van'] }
+  ];
+  /* Regional Australia list, from the Eligible Postcodes guide */
+  var AREAS = [
+    ['New South Wales', '2311-2312 2328-2411 2420-2490 2536-2551 2575-2594 2618-2739 2787-2898'],
+    ['Norfolk Island', '2899'],
+    ['Victoria', '3139 3211-3334 3340-3424 3430-3649 3658-3749 3753 3756 3758 3762 3764 3778-3781 3783 3797 3799 3810-3909 3921-3925 3945-3974 3979 3981-3996'],
+    ['Queensland', '4124-4125 4133 4211 4270-4272 4275 4280 4285 4287 4307-4499 4510 4512 4515-4519 4522-4899'],
+    ['South Australia', '5000-5799'],
+    ['Western Australia', '6041-6044 6055-6056 6069 6076 6083-6084 6111 6121-6126 6200-6799'],
+    ['Tasmania', '7000-7799'],
+    ['the Northern Territory', '0800-0899']
+  ];
+  var SLIP = ["Employer's legal business name", "Employer's ABN", 'Your full name, as in your passport', 'Pay period start and end dates', 'Date of payment', 'Gross pay and net pay', 'Hourly rate and hours, or piece rate', 'Tax withheld', 'Super contribution and fund name', 'Work postcode, or a letter that shows it'];
+  var NOTES = [
+    ['.h-copy', 'Why this is first', 'Everyone doing regional work asks this question. Answering it straight away keeps people on the page, and it is a tool other sites and hostels can link to.', 'Earns through job clicks and email signups.'],
+    ['.src-in > p', 'Why here', 'The site gives visa and tax information, so trust comes first. These are the real official sources your guides already link to.'],
+    ['#stages .top2', 'Why four stages', 'A visitor only sees what matters to them right now, instead of four equal guide boxes. The offer matches what they are doing that week.', 'Earns through partner offers. This is the main income section.'],
+    ['.rules .jump', 'Why here', 'The March 2027 change is urgent and people will be searching for it. A clear date gives them a reason to act now.', 'Brings Google visits.'],
+    ['.post-in > div', 'Why a checker', 'Your postcode table is useful but hard to use on a phone. A checker gives the answer in one second and brings people back before each new job.', 'Leads straight to the jobs.'],
+    ['#jobs .top2', 'Why here', 'People have just checked their days and a postcode, so they are ready for work.', 'Earns through featured spots paid by employers.'],
+    ['.pay-in > div', 'Why a checklist', 'It uses your own payslip article. People gladly share an email for something they need every payday.', 'Builds a list you can send offers and jobs to.'],
+    ['#news h2', 'Why lower down', 'Tools bring people in, and articles keep them reading. New articles go here for Google.'],
+    ['.faq-in > div', 'Why last', 'It clears up the last doubts, and short answers like these can show up in Google results.']
+  ];
 
-  /* ---------- State ---------- */
-  var iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
-  var parse = function (s) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); };
-  var add = function (d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); };
-  var gap = function (a, b) { return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); };
-  var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  var S = { from: 'Bundaberg', to: 'Cairns', start: add(today, 70), end: add(today, 80), people: 2, van: null, extras: {}, cover: 'std', filter: 'all', sent: false };
-  var money = function (n) { return '$' + Math.round(n).toLocaleString('en-AU'); };
-  var day = function (d) { return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); };
-  var kmOf = function (n) { return STOPS.filter(function (s) { return s.n === n; })[0].km; };
-  var vanBy = function (id) { return VANS.filter(function (v) { return v.id === id; })[0]; };
+  /* ---------- Helpers ---------- */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DAY = 864e5;
+  function utc(y, m, d) { return Date.UTC(y, m, d); }
+  var now = new Date(), today = utc(now.getFullYear(), now.getMonth(), now.getDate());
+  var CUT = utc(2027, 1, 28);
+  var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function say(t) { var d = new Date(t); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+  function days(n) { return n + (n === 1 ? ' day' : ' days'); }
+  function load(k, f) { try { return JSON.parse(localStorage.getItem('ab-' + k)) || f; } catch (e) { return f; } }
+  function save(k, v) { try { localStorage.setItem('ab-' + k, JSON.stringify(v)); } catch (e) {} }
 
-  function quote(v) {
-    var n = gap(S.start, S.end), base = v.rate * n, pct = 0, why = '';
-    if (gap(today, S.start) >= 60) { pct = .1; why = 'Booked 60 days ahead, 10% off'; }
-    if (n >= 21) { pct = .15; why = '21 nights or more, 15% off'; }
-    var off = Math.round(base * pct), way = S.from !== S.to ? ONEWAY : 0, free = way && kmOf(S.from) >= 2000 && kmOf(S.to) < 2000;
-    var cover = S.cover === 'zero' ? COVER * n : 0, ex = 0, lines = [];
-    EXTRAS.forEach(function (e) { if (S.extras[e.id]) { var p = e.freeAt && n >= e.freeAt ? 0 : e.price; ex += p; lines.push([e.name, p]); } });
-    var hire = base - off + (free ? 0 : way), total = hire + cover + ex;
-    return { n: n, base: base, off: off, why: why, way: way, free: free, cover: cover, lines: lines, hire: hire, total: total, dep: Math.round(total * DEPOSIT), bond: S.cover === 'zero' ? 250 : 3000 };
-  }
-
-  /* ---------- Search form ---------- */
-  var opts = DEPOTS.map(function (d) { return '<option>' + d + '</option>'; }).join('');
-  $('#f-from').innerHTML = opts; $('#f-to').innerHTML = opts;
-  function fillForm() {
-    $('#f-from').value = S.from; $('#f-to').value = S.to; $('#f-start').value = iso(S.start); $('#f-end').value = iso(S.end); $('#f-people').value = S.people;
-    $('#f-start').min = iso(add(today, 1)); $('#f-end').min = iso(add(S.start, 3));
-  }
-  function readForm() {
-    var a = $('#f-start').value, b = $('#f-end').value, e = '';
-    if (!a || !b) e = 'Choose both dates to see prices.';
-    else if (parse(a) <= today) e = 'Pick-up needs to be from tomorrow onwards.';
-    else if (gap(parse(a), parse(b)) < 3) e = 'The shortest hire is 3 nights. Choose a later drop-off date.';
-    $('#f-err').textContent = e;
-    if (e) return false;
-    S.start = parse(a); S.end = parse(b); S.from = $('#f-from').value; S.to = $('#f-to').value; S.people = +$('#f-people').value;
-    if (S.van && vanBy(S.van).sleeps < S.people) S.van = null;
-    return true;
-  }
-  $('#f-start').addEventListener('change', function () {
-    if (!this.value) return;
-    var keep = gap(S.start, S.end), s = parse(this.value), e = $('#f-end').value;
-    if (!e || gap(s, parse(e)) < 3) $('#f-end').value = iso(add(s, keep));
-    $('#f-end').min = iso(add(s, 3));
-  });
-  $('#search').addEventListener('change', function () { if (readForm()) render(); });
-  $('#search').addEventListener('submit', function (e) { e.preventDefault(); if (readForm()) { render(); go('#vans'); } });
-  function go(s) { $(s).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); }
-
-  /* ---------- Van cards ---------- */
-  function pic(v, lazy) { return '<img class="ph" src="img/van-' + v.id + '.webp" width="960" height="640" alt="' + v.alt + '"' + (lazy ? ' loading="lazy"' : '') + '>'; }
-  function shows(v) { var f = S.filter; return f === 'all' || (f === 'shower' && v.shower) || (f === 'auto' && v.auto) || (f === '4wd' && v.wd) || (f === 'cheap' && v.rate < 100); }
-  function cards() {
-    var fit = VANS.filter(function (v) { return v.sleeps >= S.people && shows(v); }), n = gap(S.start, S.end);
-    $('#trip-line').textContent = S.from + (S.from === S.to ? ' and back' : ' to ' + S.to) + ', ' + day(S.start) + ' to ' + day(S.end) + ', ' + n + ' nights. ' + (fit.length === 1 ? '1 van fits' : fit.length + ' vans fit') + ' ' + (S.people === 1 ? '1 traveller.' : S.people + ' travellers.');
-    $('#grid').innerHTML = fit.map(function (v) {
-      var q = quote(v), full = q.base + q.way, on = S.van === v.id;
-      return '<article class="card' + (on ? ' on' : '') + '"><div class="stage">' + pic(v, 1) + '<img class="ph inn" src="img/van-' + v.id + '-in.webp" width="960" height="640" loading="lazy" alt="' + v.inn + '"><span class="tag">' + v.best + '</span></div><div class="info"><div class="nm"><h3>' + v.name + '</h3><span>' + v.kind + ', sleeps ' + v.sleeps + '</span></div><ul>' + v.specs.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul><div class="buy"><p><b>' + money(q.hire) + '</b>' + (full > q.hire ? ' <s>' + money(full) + '</s>' : '') + '<span>' + q.n + ' nights in total, ' + money(v.rate) + ' a night before deals</span></p><button type="button" class="btn ' + (on ? 'line' : 'green') + '" data-van="' + v.id + '">' + (on ? 'In your trip' : 'Choose ' + v.name) + '</button></div></div></article>';
-    }).join('') + '<article class="card help"><i aria-hidden="true">i</i><h3>' + (fit.length ? 'Not sure which one?' : 'No van matches that yet') + '</h3><p>' + (fit.length ? 'Tell us who is coming and where you are headed. We will suggest one van, with a price.' : 'Try fewer filters, or tell us what you need and we will help.') + '</p>' + (fit.length ? '' : '<button type="button" class="btn gold" data-f="all">Show all vans</button>') + '<a class="btn line-w" href="#quote">Ask us to pick</a></article>';
-  }
-
-  /* ---------- Receipt ---------- */
-  function rows(q, v) {
-    var r = [[v.name + ', ' + q.n + ' nights at ' + money(v.rate), money(q.base)]];
-    if (q.off) r.push([q.why, '-' + money(q.off), 'good']);
-    if (q.way) r.push(['One-way drop-off in ' + S.to, q.free ? 'Free' : money(q.way), q.free ? 'good' : '']);
-    r.push([S.cover === 'zero' ? 'Relaxed cover' : 'Standard cover', q.cover ? money(q.cover) : 'Included']);
-    q.lines.forEach(function (l) { r.push([l[0], l[1] ? money(l[1]) : 'Free', l[1] ? '' : 'good']); });
-    return r.map(function (x) { return '<div class="' + (x[2] || '') + '"><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('');
-  }
-  function receipt() {
-    var v = vanBy(S.van) || VANS.filter(function (x) { return x.sleeps >= S.people; })[S.people < 4 ? 1 : 0] || VANS[4], q = quote(v);
-    $('#receipt').innerHTML = '<h3>' + (S.van ? 'Your trip' : 'Example trip') + '</h3><p>' + S.from + ' to ' + S.to + ', ' + day(S.start) + ' to ' + day(S.end) + '</p><dl>' + rows(q, v) + '<div><dt>Kilometres</dt><dd>Unlimited</dd></div><div><dt>Booking and card fees</dt><dd>$0</dd></div></dl><div class="tot"><span>Total</span><b>' + money(q.total) + '</b></div><div class="split"><p><b>' + money(q.dep) + '</b>today</p><p><b>' + money(q.total - q.dep) + '</b>30 days before</p><p><b>' + money(q.bond) + '</b>bond, given back</p></div><button type="button" class="btn green" ' + (S.van ? 'data-open-trip' : 'data-van="' + v.id + '"') + '>' + (S.van ? 'Review my trip' : 'Start with the ' + v.name) + '</button>';
-  }
-
-  /* ---------- Trip drawer ---------- */
-  function drawer() {
-    var v = vanBy(S.van), body = $('#dr-body'), foot = $('#dr-foot');
-    $('#trip-count').textContent = v ? 1 + Object.keys(S.extras).filter(function (k) { return S.extras[k]; }).length : 0;
-    if (S.sent) { return; }
-    if (!v) {
-      body.innerHTML = '<div class="empty">' + pic(VANS[0]) + '<h3>No van here yet</h3><p>Choose one and we will add up the whole trip for you.</p><button type="button" class="btn green" data-see-vans>See the vans</button></div>'; foot.innerHTML = ''; return;
+  /* ---------- Fruit tray ---------- */
+  var range = $('#days'), tray = $('#tray'), wells = 0, filled = 0;
+  function drawTray(n) {
+    var cols = n > 120 ? 15 : 12, rows = Math.ceil(n / cols), s = 50, rh = 45, pad = 34;
+    var w = cols * s + s / 2 + pad * 2, h = (rows - 1) * rh + s + pad * 2, a = '', b = '', i;
+    for (i = 0; i < n; i++) {
+      var r = Math.floor(i / cols), x = pad + s / 2 + (i % cols) * s + (r % 2 ? s / 2 : 0), y = pad + s / 2 + r * rh, k = i + 1;
+      a += '<circle class="well' + (n === 120 && k > 88 ? ' ex' : '') + '" cx="' + x + '" cy="' + y + '" r="21.5"/>';
+      var turn = (i * 47) % 360;
+      b += '<g transform="translate(' + x + ' ' + y + ')"><g class="o"><circle class="sh" cx="2" cy="5" r="21"/><circle r="22" fill="url(#org)"/><circle r="22" fill="url(#pith)"/><g transform="rotate(' + turn + ')"><path d="M0-12.5l1.3 2.6 2.9.2-2.2 1.9.7 2.8L0-6.5l-2.7 1.5.7-2.8-2.2-1.9 2.9-.2z" fill="#4c6b2c"/></g>' +
+        (k % 10 === 0 || k === 88 ? '<ellipse cx="0" cy="3" rx="14" ry="10.5" fill="' + (k === 88 ? '#17432f' : '#fff') + '"/><text y="7.5" fill="' + (k === 88 ? '#fff' : '#17432f') + '">' + k + '</text>' : '') + '</g></g>';
     }
-    var q = quote(v), left = 7 - q.n, bigger = VANS[VANS.indexOf(v) + 1];
-    var up = bigger && !v.shower ? VANS.filter(function (x) { return x.shower && x.sleeps >= S.people; })[0] : null, diff = up ? quote(up).total - q.total : 0;
-    var seats = EXTRAS.filter(function (e) { return e.id !== 'seat' || S.people > 2; });
-    body.innerHTML = '<div class="dr-van">' + pic(v) + '</div><div class="dr-nm"><h3>' + v.name + '</h3><button type="button" class="link" data-remove>Remove</button></div><p class="dr-trip">' + S.from + ' to ' + S.to + '<br>' + day(S.start) + ' to ' + day(S.end) + ', ' + q.n + ' nights</p>' +
-      '<div class="prog"><p>' + (left > 0 ? 'Add ' + left + (left === 1 ? ' night' : ' nights') + ' and linen is free' : 'Linen is free on this trip') + '</p><i><u style="width:' + Math.min(100, q.n / 7 * 100) + '%"></u></i>' + (left > 0 ? '<button type="button" class="link" data-add-nights="' + left + '">Extend to 7 nights</button>' : '') + '</div>' +
-      '<h4>Make it more comfortable</h4><ul class="ex">' + seats.map(function (e) { var free = e.freeAt && q.n >= e.freeAt; return '<li><label><input type="checkbox" data-ex="' + e.id + '"' + (S.extras[e.id] ? ' checked' : '') + '><span><b>' + e.name + '</b>' + e.why + '</span><em>' + (free ? '<s>' + money(e.price) + '</s> Free' : money(e.price)) + '</em></label></li>'; }).join('') +
-      '<li><label><input type="checkbox" data-zero' + (S.cover === 'zero' ? ' checked' : '') + '><span><b>Relaxed cover</b>Bond drops from $3,000 to $250</span><em>' + money(COVER * q.n) + '</em></label></li></ul>' +
-      (up ? '<div class="up">' + pic(up) + '<p><b>Want your own bathroom?</b>Move up to the ' + up.name + ' for ' + money(diff / q.n) + ' more a night.</p><button type="button" class="btn line" data-van="' + up.id + '">Switch to ' + up.name + '</button></div>' : '') +
-      '<details class="lines"><summary>See every line of the price</summary><dl>' + rows(q, v) + '</dl></details>';
-    foot.innerHTML = '<div class="tot"><span>Total</span><b>' + money(q.total) + '</b></div><button type="button" class="btn gold" data-hold>Hold this van for ' + money(q.dep) + '</button><p>Free date changes up to 14 days before pick-up</p>';
-  }
-  function hold() {
-    S.sent = true;
-    var v = vanBy(S.van), q = quote(v);
-    $('#dr-body').innerHTML = '<div class="empty">' + pic(v) + '<h3 tabindex="-1">This is where payment opens</h3><p>On the finished site, customers pay ' + money(q.dep) + ' here by secure checkout and get their confirmation by email. Nothing has been booked or charged in this preview.</p><button type="button" class="btn green" data-back>Back to the trip</button></div>';
-    $('#dr-foot').innerHTML = ''; $('#dr-body h3').focus();
-  }
-  var last = null;
-  function open() { last = document.activeElement; S.sent = false; drawer(); $('#shade').hidden = false; $('#drawer').inert = false; document.documentElement.classList.add('trip-open'); $('.x').focus(); }
-  function close() { $('#drawer').inert = true; $('#shade').hidden = true; document.documentElement.classList.remove('trip-open'); if (last && document.contains(last)) last.focus({ preventScroll: true }); }
-  $('#shade').addEventListener('click', close);
-  document.addEventListener('keydown', function (e) {
-    if (!document.documentElement.classList.contains('trip-open')) return;
-    if (e.key === 'Escape') close();
-    if (e.key === 'Tab') { var f = $$('button,input,summary,a[href]', $('#drawer')).filter(function (x) { return x.offsetParent; }), a = document.activeElement; if (e.shiftKey && a === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } }
-  });
-
-  function bar() {
-    var v = vanBy(S.van), q = v && quote(v);
-    $('#bar-t').textContent = v ? v.name + ', ' + money(q.total) : 'From ' + money(Math.min.apply(null, VANS.map(function (x) { return x.rate; }))) + ' a night';
-    $('#bar-s').textContent = v ? q.n + ' nights, everything included' : 'Unlimited kilometres';
-    $('#bar-b').textContent = v ? 'Review trip' : 'Check dates';
-  }
-  $('#bar-b').addEventListener('click', function () { S.van ? open() : toSearch(); });
-  function toSearch() { go('#top'); setTimeout(function () { $('#f-from').focus({ preventScroll: true }); }, calm ? 0 : 700); }
-
-  function render() { fillForm(); cards(); receipt(); drawer(); bar(); deals(); $$('#cover input').forEach(function (i) { i.checked = i.value === S.cover; }); }
-
-  /* ---------- Clicks ---------- */
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest('button,a'); if (!t) return;
-    var d = t.dataset;
-    if ('openTrip' in d) open();
-    else if ('closeTrip' in d) close();
-    else if (d.van) { if (S.van === d.van && !t.closest('.drawer')) { open(); return; } var inside = t.closest('.drawer'); S.van = d.van; S.sent = false; render(); if (!inside) open(); else { $('#dr-body').scrollTop = 0; $('.x').focus(); } }
-    else if (d.f) { S.filter = d.f; $$('.filters [data-f]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.f === d.f); }); cards(); }
-    else if ('remove' in d) { S.van = null; S.extras = {}; S.cover = 'std'; render(); $('.x').focus(); }
-    else if ('hold' in d) hold();
-    else if ('back' in d) { S.sent = false; drawer(); $('.x').focus(); }
-    else if ('seeVans' in d) { close(); go('#vans'); }
-    else if (d.addNights) { S.end = add(S.end, +d.addNights); render(); $('.x').focus(); }
-    else if (d.deal) { deal(d.deal); }
-    else if (d.depot) { S.from = d.depot; render(); toSearch(); }
-    else if (d.plan) { var p = plan(); S.from = STOPS[start].n; S.to = p.to; S.end = add(S.start, p.nights); render(); go('#vans'); }
-    else if ('toSearch' in d) { e.preventDefault(); toSearch(); }
-  });
-  document.addEventListener('change', function (e) {
-    var d = e.target.dataset, id;
-    if (d.ex) { S.extras[d.ex] = e.target.checked; id = '[data-ex="' + d.ex + '"]'; }
-    else if ('zero' in d) { S.cover = e.target.checked ? 'zero' : 'std'; id = '[data-zero]'; }
-    else if (e.target.name === 'cover') S.cover = e.target.value;
-    else return;
-    var y = $('#dr-body').scrollTop; render(); $('#dr-body').scrollTop = y; if (id && $(id)) $(id).focus({ preventScroll: true });
-  });
-  $('#inside').addEventListener('click', function () { var on = this.getAttribute('aria-pressed') !== 'true'; this.setAttribute('aria-pressed', on); this.textContent = on ? 'Show outside' : 'Look inside'; $('#grid').classList.toggle('peek', on); });
-
-  /* ---------- Deals ---------- */
-  function active(id) { var n = gap(S.start, S.end); return id === 'long' ? n >= 21 : id === 'early' ? n < 21 && gap(today, S.start) >= 60 : kmOf(S.from) >= 2000 && kmOf(S.to) < 2000; }
-  function deals() { $('#deal-row').innerHTML = DEALS.map(function (d) { var on = active(d.id); return '<article class="deal"><b>' + d.big + '</b><div><h3>' + d.t + '</h3><p>' + d.d + '</p>' + (on ? '<span class="on">On your trip now</span>' : '<button type="button" class="link" data-deal="' + d.id + '">' + d.cta + '</button>') + '</div></article>'; }).join(''); }
-  function deal(id) {
-    var n = gap(S.start, S.end);
-    if (id === 'early') { if (n >= 21) n = 10; if (gap(today, S.start) < 60) S.start = add(today, 70); S.end = add(S.start, n); }
-    if (id === 'long') S.end = add(S.start, 21);
-    if (id === 'south') { S.from = 'Cairns'; S.to = 'Bundaberg'; }
-    render(); go('#vans');
-  }
-
-  /* ---------- Route: drag the van ---------- */
-  var start = 4, dest = 4, rd = $('#rd'), len = rd.getTotalLength(), pos = { v: 4 }, bg = $('#route-bg');
-  var at = function (i) { return rd.getPointAtLength(len * (.03 + .94 * i / 7)); };
-  $('#rvan').innerHTML = '<g class="rv" transform="translate(-47 -47) scale(.23)">' + vanSVG('high', '#ffc629').replace(/<svg[^>]*>/, '').replace('</svg>', '') + '</g>';
-  bg.innerHTML = STOPS.map(function (s) { return '<img data-src="img/' + s.img + '.webp" alt="" width="1300" height="900">'; }).join('');
-  $('#road-names').innerHTML = STOPS.map(function (s, i) { var p = at(i); return '<span style="left:' + p.x / 12 + '%;top:' + p.y / 1.7 + '%">' + s.n + '</span>'; }).join('');
-  function plan() {
-    var a = STOPS[start], b = STOPS[dest], one = Math.abs(b.km - a.km), km = b.depot ? one : one * 2;
-    return { km: km, to: b.depot ? b.n : a.n, nights: Math.max(4, Math.round(km / 150)), back: !b.depot };
-  }
-  function drawVan() {
-    var p = at(pos.v), q = at(Math.min(7, pos.v + .08)), o = at(Math.max(0, pos.v - .08)), ang = Math.atan2(q.y - o.y, q.x - o.x) * 180 / Math.PI;
-    $('#rvan').setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ') rotate(' + ang + ')' + (dest < start ? ' scale(-1 1)' : ''));
-    var a = Math.min(start, pos.v), b = Math.max(start, pos.v), s = ''; for (var i = 0; i <= 60; i++) { var c = at(a + (b - a) * i / 60); s += (i ? 'L' : 'M') + c.x.toFixed(1) + ' ' + c.y.toFixed(1); } $('#done').setAttribute('d', s);
-  }
-  function route() {
-    var s = STOPS[dest], p = plan(), same = dest === start;
-    $$('#road-names span').forEach(function (x, i) { x.className = (i === dest ? 'on' : '') + (i === start ? ' st' : ''); });
-    $('#dots').innerHTML = STOPS.map(function (x, i) { var c = at(i); return '<circle cx="' + c.x + '" cy="' + c.y + '" r="6" fill="' + (i === start ? '#ffc629' : '#fff') + '"/>'; }).join('');
-    $$('img', bg).forEach(function (im, i) { if (Math.abs(i - dest) < 2 && !im.src && bg.dataset.on) im.src = im.dataset.src; im.className = i === dest ? 'on' : ''; });
-    $('#drive').setAttribute('aria-valuetext', s.n);
-    $('#stop').innerHTML = '<h3>' + s.n + '</h3><b>' + s.t + '</b><p>' + s.d + '</p>' + (same ? '<p class="hint">You start here. Drag the van to see how far you could go.</p>' : '<dl><div><dt>' + (p.back ? 'There and back' : 'Distance') + '</dt><dd>' + p.km.toLocaleString('en-AU') + ' km</dd></div><div><dt>Good for</dt><dd>' + p.nights + ' nights</dd></div><div><dt>Drop off</dt><dd>' + p.to + '</dd></div></dl><button type="button" class="btn gold" data-plan="1">See vans for this trip</button>');
-  }
-  function drive(to) { dest = to; $('#drive').value = to; route(); if (window.gsap && !calm) gsap.to(pos, { v: to, duration: .7, ease: 'power2.out', overwrite: true, onUpdate: drawVan }); else { pos.v = to; drawVan(); } }
-  $('#drive').addEventListener('input', function () { touched = true; drive(+this.value); });
-  $$('[data-start]').forEach(function (b) { b.addEventListener('click', function () { touched = true; start = +b.dataset.start; $$('[data-start]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); drive(start === dest ? 7 : dest); }); });
-  var touched = false;
-  new IntersectionObserver(function (en, ob) { if (en[0].isIntersecting) { ob.disconnect(); bg.dataset.on = 1; route(); } }, { rootMargin: '600px' }).observe($('#route'));
-  new IntersectionObserver(function (en, ob) { if (en[0].isIntersecting) { ob.disconnect(); if (!touched) drive(6); } }, { threshold: .5 }).observe($('#road'));
-
-  /* ---------- Depots, footer, quote ---------- */
-  $('#dist').innerHTML = DEPOTS.slice().reverse().map(function (d) { var k = Math.abs(kmOf(d) - kmOf('Bundaberg')); return '<button type="button" data-depot="' + d + '"><span>' + d + '</span><b>' + (k || 'Home') + '</b></button>'; }).join('');
-  $('#foot-vans').innerHTML = VANS.map(function (v) { return '<a href="#vans">' + v.name + '</a>'; }).join('');
-  $('#foot-depots').innerHTML = DEPOTS.map(function (d) { return '<a href="#depots">' + d + '</a>'; }).join('');
-  $('#quote').addEventListener('submit', function (e) {
-    e.preventDefault(); var m = $('.form-msg', this), n = this.elements.name, em = this.elements.email;
-    [n, em].forEach(function (i) { i.removeAttribute('aria-invalid'); });
-    if (!n.value.trim()) { n.setAttribute('aria-invalid', true); n.focus(); m.textContent = 'Add your name so we know who to reply to.'; return; }
-    if (!/^\S+@\S+\.\S+$/.test(em.value)) { em.setAttribute('aria-invalid', true); em.focus(); m.textContent = 'Check the email address so our reply reaches you.'; return; }
-    m.textContent = 'The form works. On the finished site this arrives in your inbox. Nothing was sent from this preview.';
-  });
-
-  /* ---------- Sticky bar and motion ---------- */
-  new IntersectionObserver(function (en) { document.body.classList.toggle('past', !en[0].isIntersecting && en[0].boundingClientRect.top < 0); }).observe($('#search'));
-  fillForm(); render(); route(); drawVan();
-  if (window.gsap && window.ScrollTrigger && !calm) {
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.from('.hero h1, .hero-sub', { y: 26, opacity: 0, duration: .9, stagger: .12, ease: 'power3.out' });
-    gsap.from('.search', { y: 60, duration: .9, ease: 'power3.out' });
-    gsap.to('.hero-pic img', { yPercent: 5, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.from('#grid .stage .ph:not(.inn)', { scale: 1.12, duration: 1.4, stagger: .08, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: '#grid', start: 'top 80%', once: true } });
-    gsap.from('.dist button', { rotationX: -80, opacity: 0, transformOrigin: 'top', duration: .6, stagger: .08, scrollTrigger: { trigger: '.dist', start: 'top 80%', once: true } });
-  }
-
-  /* ---------- Layout notes: add ?notes=1 to the link ---------- */
-  if (new URLSearchParams(location.search).get('notes') === '1') {
-    var i = 0;
-    $$('[data-note]').forEach(function (s) {
-      var n = NOTES[s.dataset.note], b = document.createElement('aside'); i++;
-      b.className = 'note'; b.innerHTML = '<b>' + i + '</b><div><strong>' + n[0] + '</strong><p>' + n[1] + '</p></div>';
-      if (s.id === 'quote') s.prepend(b); else s.before(b);
+    tray.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Fruit tray with one orange for each day of work"><defs><radialGradient id="org" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffc069"/><stop offset=".45" stop-color="#f58a2c"/><stop offset="1" stop-color="#c9520f"/></radialGradient><radialGradient id="pith" cx=".32" cy=".24" r=".3"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="wl" cx=".5" cy=".65" r=".6"><stop offset="0" stop-color="#4a4796"/><stop offset="1" stop-color="#2a2863"/></radialGradient></defs>' +
+      '<rect class="rim" x="3" y="3" width="' + (w - 6) + '" height="' + (h - 6) + '" rx="26"/><rect class="bed" x="13" y="13" width="' + (w - 26) + '" height="' + (h - 26) + '" rx="18"/>' + a + b + '</svg>';
+    wells = n; filled = 0;
+    $('svg', tray).addEventListener('click', function (e) {
+      var p = this.getBoundingClientRect(), q = w / p.width, y = (e.clientY - p.top) * q, r = Math.max(0, Math.min(rows - 1, Math.round((y - pad - s / 2) / rh)));
+      var c = Math.max(0, Math.min(cols - 1, Math.round(((e.clientX - p.left) * q - pad - s / 2 - (r % 2 ? s / 2 : 0)) / s)));
+      if (range.disabled) return;
+      range.value = Math.min(n, r * cols + c + 1); update();
     });
-    document.body.classList.add('notes');
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
   }
+  function fill(n) {
+    var o = $$('.o', tray), lo = Math.min(n, filled), span = Math.abs(n - filled), step = calm || span < 4 ? 0 : Math.min(14, 600 / span);
+    o.forEach(function (el, i) {
+      var on = i < n;
+      if (on === el.classList.contains('on')) return;
+      el.style.transitionDelay = (on ? (i - lo) * step : 0) + 'ms';
+      el.classList.toggle('on', on);
+    });
+    filled = n;
+  }
+  function pick(n) { return $('input[name=' + n + ']:checked').value; }
+    function update() {
+    var uk = pick('pp') === 'uk', third = pick('yr') === '3', max = third ? 179 : 120, d;
+    if (wells !== max) { range.max = max; drawTray(max); void tray.offsetWidth; }
+    d = Math.min(+range.value, max);
+    range.disabled = uk; tray.classList.toggle('uk', uk);
+    $('.slide').classList.toggle('off', uk);
+    $('.key-l').style.visibility = uk || third ? 'hidden' : '';
+    range.style.setProperty('--p', d / max * 100 + '%');
+    $('#daysOut').textContent = uk ? 0 : d;
+    fill(uk ? 0 : d);
+    var big, txt;
+    if (uk) { big = 'No farm days needed'; txt = 'UK passport holders do not have to do specified work for a second or third visa, and are exempt from the new invitation process.'; }
+    else {
+      var direct = third ? 179 : 88, rem = Math.max(0, direct - d), fin = today + Math.max(0, rem - 1) * DAY, open = today <= CUT;
+      if (open && rem === 0) { big = 'You have your ' + direct + ' days'; txt = 'Lodge a valid application by 28 February 2027 to use the current process. Keep a few spare days in case one is questioned.'; }
+      else if (open && fin <= CUT) { big = days(rem) + ' to go'; txt = 'Work full time from today and you reach ' + direct + ' on ' + say(fin) + '. You also have to apply by 28 February 2027.'; }
+      else {
+        var left = Math.max(0, max - d);
+        big = left ? days(left) + ' to go' : 'You have your ' + max + ' days';
+        txt = (open ? 'You would not reach ' + direct + ' by 28 February 2027, so the new process applies. ' : '') + (left ? 'You need ' + max + ' days in total, and an invitation. ' : 'You still need an invitation before you apply. ') + 'You can register now, before you finish.';
+      }
+    }
+    $('#result').innerHTML = '<p class="r-big">' + big + '</p><p>' + txt + '</p>';
+    $('#heroJob').textContent = uk ? 'Find casual work' : 'Find regional work';
+  }
+  range.addEventListener('input', update);
+  $$('.seg input').forEach(function (i) { i.addEventListener('change', update); });
+  update();
+
+  /* ---------- Kit ---------- */
+  var kit = load('kit', []).filter(function (k) { return KIT[k]; }), done = load('done', {});
+  function sticker(k, cls) { return '<span class="stk ' + (cls || '') + '" style="--c:' + KIT[k].c + '" aria-hidden="true"><span>' + KIT[k].word + '</span></span>'; }
+  function addBtn(k) { var on = kit.indexOf(k) > -1; return '<button class="btn sm' + (on ? ' in' : '') + '" data-add="' + k + '" aria-label="' + (on ? 'Open my kit, it has ' : 'Add to my kit: ') + KIT[k].name + '">' + (on ? 'In my kit' : 'Add to my kit') + '</button>'; }
+  function drawKit() {
+    save('kit', kit); save('done', done);
+    $$('.count').forEach(function (c) { c.textContent = kit.length; });
+    var n = kit.filter(function (k) { return done[k]; }).length, h = '';
+    if (!kit.length) h = '<p class="k-lead">Everything you need sorted, in one list. Start with these three.</p>';
+    else h = '<div class="prog"><p>' + (n === kit.length ? 'All sorted. Enjoy the trip.' : n + ' of ' + kit.length + ' sorted') + '</p><i><b style="width:' + n / kit.length * 100 + '%"></b></i></div>';
+    h += '<ul class="k-list">' + kit.map(function (k) {
+      var v = KIT[k];
+      return '<li class="' + (done[k] ? 'ok' : '') + '">' + sticker(k) + '<div><h3>' + v.name + '</h3><p>' + v.why + '</p><div class="k-act"><button class="btn sm" data-offer="' + k + '">' + v.cta + '</button><label><input type="checkbox" data-done="' + k + '"' + (done[k] ? ' checked' : '') + '>Sorted</label><button class="rm" data-rm="' + k + '" aria-label="Remove ' + v.name + '">Remove</button></div><p class="k-msg" role="status"></p></div></li>';
+    }).join('') + '</ul>';
+    var sug = [];
+    (kit.length ? kit.slice().reverse() : []).forEach(function (k) { KIT[k].next.forEach(function (x) { if (kit.indexOf(x) < 0 && sug.indexOf(x) < 0) sug.push(x); }); });
+    if (!kit.length) sug = ['sim', 'bank', 'cover'];
+    sug = sug.slice(0, kit.length ? 2 : 3);
+    if (sug.length) h += (kit.length ? '<h3 class="k-sub">Goes well with your kit</h3>' : '') + '<ul class="k-sug">' + sug.map(function (k) { return '<li>' + sticker(k) + '<div><h3>' + KIT[k].name + '</h3><p>' + KIT[k].why + '</p>' + addBtn(k) + '</div></li>'; }).join('') + '</ul>';
+    $('#kitBody').innerHTML = h;
+  }
+  function drawFoot() {
+    $('#kitFoot').innerHTML = '<form class="mail" data-done="On the finished site, this emails their list with your partner links in it."><label for="km">Email me my kit and my day count</label><div><input id="km" type="email" placeholder="you@email.com" autocomplete="email" required><button class="btn">Send it</button></div><p class="msg" role="status"></p></form><p class="fine">We may earn a commission from partner offers, at no extra cost to you.</p>';
+  }
+  var box = $('#kit'), shade = $('.shade'), back;
+  function openKit() { if (!box.inert) return; back = document.activeElement; box.inert = false; shade.hidden = false; void shade.offsetWidth; document.documentElement.classList.add('kit-on'); $('.x', box).focus(); }
+  function closeKit() { if (box.inert) return; box.inert = true; document.documentElement.classList.remove('kit-on'); setTimeout(function () { if (box.inert) shade.hidden = true; }, 350); if (back && back.isConnected) back.focus(); else $('.kit-btn').focus(); }
+  shade.addEventListener('click', closeKit); $('.x', box).addEventListener('click', closeKit);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeKit(); menu(false); }
+    if (e.key === 'Tab' && !box.inert) {
+      var f = $$('button,input,a', box), a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
+  function fly(from, k, cb) {
+    var to = $$('[data-kit]').filter(function (b) { return b.offsetParent || getComputedStyle(b).position === 'fixed'; })[0];
+    if (calm || !from || !to || !from.animate) return cb();
+    var a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), g = from.cloneNode(true);
+    g.classList.add('fly'); g.style.left = a.left + 'px'; g.style.top = a.top + 'px'; document.body.appendChild(g);
+    var t = 'translate(' + (b.left + b.width / 2 - a.left - a.width / 2) + 'px,' + (b.top + b.height / 2 - a.top - a.height / 2) + 'px)';
+    g.animate([{ transform: 'none' }, { transform: 'scale(1.25) rotate(-8deg)', offset: .3 }, { transform: t + ' scale(.25) rotate(20deg)' }], { duration: 560, easing: 'cubic-bezier(.5,0,.3,1)' }).onfinish = function () { g.remove(); cb(); };
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-kit],[data-add],[data-rm],[data-offer],[data-pc]'); if (!t) return;
+    var k;
+    if (t.hasAttribute('data-kit')) return openKit();
+    if ((k = t.dataset.add)) {
+      if (kit.indexOf(k) > -1) return openKit();
+      kit.push(k);
+      if (box.contains(t)) { drawKit(); drawOffers(); $('.x', box).focus(); return; }
+      t.classList.add('in'); t.textContent = 'In my kit'; t.setAttribute('aria-label', 'Open my kit, it has ' + KIT[k].name);
+      fly($('.stk', t.closest('li')), k, function () { drawKit(); openKit(); });
+    } else if ((k = t.dataset.rm)) { kit.splice(kit.indexOf(k), 1); delete done[k]; drawKit(); drawOffers(); $('.x', box).focus(); }
+    else if ((k = t.dataset.offer)) {
+      if (KIT[k].link) window.open(KIT[k].link, '_blank', 'noopener');
+      else $('.k-msg', t.closest('li')).textContent = 'Your partner link opens here once it is approved.';
+    } else if ((k = t.dataset.pc)) { pc.value = k; checkPc(); }
+  });
+  box.addEventListener('change', function (e) { var k = e.target.dataset.done; if (k) { done[k] = e.target.checked; drawKit(); var i = $('[data-done="' + k + '"]', box); if (i) i.focus(); } });
+  $('#planBtn').addEventListener('click', function () { openKit(); $('#km').focus(); });
+
+  /* ---------- Stages ---------- */
+  var tabs = $('.tabs'), panel = $('#panel'), cur = 1, ticks = load('ticks', {});
+  tabs.innerHTML = STAGES.map(function (s, i) { return '<button role="tab" id="t-' + s.id + '" aria-controls="panel" data-i="' + i + '">' + s.tab + '</button>'; }).join('');
+  function drawOffers() { var o = $('.offers', panel); if (o) o.innerHTML = STAGES[cur].kit.map(function (k) { return '<li>' + sticker(k, 'lg') + '<div><h4>' + KIT[k].name + '</h4><p>' + KIT[k].why + '</p>' + addBtn(k) + '</div></li>'; }).join(''); }
+  function show(i) {
+    var s = STAGES[cur = i];
+    $$('button', tabs).forEach(function (b, j) { b.setAttribute('aria-selected', j === i); b.tabIndex = j === i ? 0 : -1; });
+    panel.setAttribute('aria-labelledby', 't-' + s.id);
+    panel.innerHTML = '<div class="p-img"><img src="img/' + s.img + '.webp" width="900" height="1200" alt="' + s.alt + '"></div><div class="p-main"><h3>' + s.h + '</h3><p>' + s.p + '</p><ul class="todo">' + s.todo.map(function (t, j) { var id = s.id + j; return '<li><label><input type="checkbox" data-tick="' + id + '"' + (ticks[id] ? ' checked' : '') + '><span>' + t + '</span></label></li>'; }).join('') + '</ul><a class="btn" href="' + SITE + s.guide[1] + '" target="_blank" rel="noopener">' + s.guide[0] + '</a></div><div class="p-off"><h3>Sort these now</h3><ul class="offers"></ul></div>';
+    drawOffers();
+  }
+  tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); });
+  tabs.addEventListener('keydown', function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); show((cur + d + 4) % 4); $$('button', tabs)[cur].focus(); } });
+  panel.addEventListener('change', function (e) { var t = e.target.dataset.tick; if (t) { ticks[t] = e.target.checked; save('ticks', ticks); } });
+  show(cur); drawKit(); drawFoot();
+
+  /* ---------- Dates ---------- */
+  var L = Math.round((CUT - today) / DAY);
+  $('#left').textContent = L > 1 ? L + ' days left' : L === 1 ? '1 day left' : L === 0 ? 'Today' : 'Closed';
+  $$('.tl li').forEach(function (li) { var p = li.dataset.d.split('-'); if (utc(p[0], p[1] - 1, +p[2]) <= today) li.classList.add('past'); });
+
+  /* ---------- Postcode ---------- */
+  var pc = $('#pc'), cells = $$('.boxes span');
+  function checkPc() {
+    var v = pc.value = pc.value.replace(/\D/g, '').slice(0, 4), out = $('#pcRes'), env = $('.env'), hit;
+    cells.forEach(function (c, i) { c.textContent = v[i] || ''; c.classList.toggle('cur', i === Math.min(v.length, 3)); });
+    env.classList.remove('yes', 'no');
+    if (v.length < 4) { out.innerHTML = '<p>Type four numbers and the answer shows here.</p>'; return; }
+    AREAS.forEach(function (a) { a[1].split(' ').forEach(function (r) { r = r.split('-'); if (+v >= +r[0] && +v <= +(r[1] || r[0])) hit = a[0]; }); });
+    env.classList.add(hit ? 'yes' : 'no');
+    out.innerHTML = hit
+      ? '<p class="pc-big">' + v + ' is on the list</p><p>It is in ' + hit + ', part of Regional Australia. Now check that the job itself is approved work for your visa.</p><a class="btn" href="https://mybackpackerjobs.com.au/jobs/" target="_blank" rel="noopener">Find work nearby</a>'
+      : '<p class="pc-big">' + v + ' is not on the list</p><p>It is not in the Regional Australia list. Some tourism and disaster recovery work has its own list, so check before you say no.</p><a class="btn" href="' + SITE + 'eligible-postcodes/" target="_blank" rel="noopener">See the other lists</a>';
+  }
+  pc.value = '4670'; checkPc();
+  pc.addEventListener('focus', function () { pc.select(); });
+  pc.addEventListener('input', checkPc);
+  $('#pcForm').addEventListener('submit', function (e) { e.preventDefault(); checkPc(); });
+
+  /* ---------- Payslip ---------- */
+  $('#slip').innerHTML = SLIP.map(function (t) { return '<li><label><input type="checkbox"><span>' + t + '</span></label></li>'; }).join('');
+  $('#slip').addEventListener('change', function () { $('#score').textContent = $$('#slip :checked').length; });
+
+  /* ---------- Forms, menu, notes ---------- */
+  document.addEventListener('submit', function (e) { var f = e.target; if (!f.matches('.mail')) return; e.preventDefault(); $('.msg', f).textContent = f.dataset.done; });
+  var bur = $('.burger');
+  function menu(on) { document.documentElement.classList.toggle('menu', on); bur.setAttribute('aria-expanded', on); bur.textContent = on ? 'Close' : 'Menu'; }
+  bur.addEventListener('click', function () { menu(!document.documentElement.classList.contains('menu')); });
+  $('#nav').addEventListener('click', function () { menu(false); });
+  var bar = $('.bar');
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { bar.classList.toggle('up', !e[0].isIntersecting); }).observe($('.hero'));
+  if (/[?&]notes=1/.test(location.search)) NOTES.forEach(function (n) {
+    var el = $(n[0]); if (!el) return;
+    var d = document.createElement('div'); d.className = 'note'; d.innerHTML = '<b>' + n[1] + '</b> ' + n[2] + (n[3] ? ' <strong>' + n[3] + '</strong>' : '');
+    if (el.matches('.top2,.jump')) el.parentNode.insertBefore(d, el); else if (/^H/.test(el.tagName)) el.insertAdjacentElement('afterend', d); else el.insertBefore(d, el.firstChild);
+  });
 })();
