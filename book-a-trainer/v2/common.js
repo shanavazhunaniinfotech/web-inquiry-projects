@@ -206,3 +206,11 @@
   function on() { new MutationObserver(fill).observe(document.body, { childList: true }); }
   if (document.body) on(); else document.addEventListener('DOMContentLoaded', on);
 })();
+
+/* FAQs: only one answer open at a time in each list, across all tabs */
+document.addEventListener('toggle', function (e) {
+  var d = e.target; if (!d.open || d.tagName !== 'DETAILS') return;
+  var l = d.closest('.ac'); if (!l) return;
+  var box = l.closest('section') || l;
+  Array.prototype.forEach.call(box.querySelectorAll('details[open]'), function (x) { if (x !== d) x.open = false; });
+}, true);
