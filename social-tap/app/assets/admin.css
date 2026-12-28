@@ -89,7 +89,7 @@
 .adm-modal .modal-box { width: min(720px, 100%); }
 .adm-modal.is-wide .modal-box { width: min(920px, 100%); }
 .adm-modal h2 { font-size: 22px; font-weight: 900; padding-right: 44px; }
-.adm-modal .adm-msub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.adm-modal .adm-msub { color: var(--muted); font-size: 14px; margin-top: 7px; }
 .adm-mbody { margin-top: 18px; display: flex; flex-direction: column; gap: 16px; }
 .adm-mfoot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
 .adm-thread { display: flex; flex-direction: column; gap: 12px; background: #FCFAFC; border: 1px solid var(--line); border-radius: 16px; padding: 14px; max-height: 300px; overflow-y: auto; }
@@ -312,3 +312,21 @@ tr[data-id^="D-"] td:first-child, tr[data-id^="BC-"] td:first-child { white-spac
   .adm-hero .meta { gap: 4px 12px; }
   .adm-hero .actions { grid-column: 1 / -1; }
 }
+/* A-026: photos in a review stay side by side and small on phones */
+@media (max-width: 680px) { .adm-evid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .adm-evid .thumb.tall { aspect-ratio: 1; } }
+/* A-028: campaign pop-out: photo and facts, then the two lists of checks side by side */
+.adm-mbody .adm-kv { margin: 0; }
+.adm-camp-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: start; }
+.adm-camp-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.adm-camp-checks > div { padding: 16px; border: 1px solid var(--line); border-radius: 16px; min-width: 0; }
+@media (min-width: 681px) {
+  .adm-mbody .g-2 .adm-kv, .adm-camp-top .adm-kv { grid-template-columns: 120px minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+  .adm-camp-top, .adm-camp-checks { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .adm-camp-top .adm-kv { grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; }
+  .adm-camp-top .adm-kv dd { margin-bottom: 0; }
+  .adm-mfoot > .btn { flex: 1 1 auto; justify-content: center; }
+}
+.adm-mbody > .g-2 > .thumb.tall { aspect-ratio: 1; }   /* A-026: content review photo */
+@media (max-width: 680px) { .adm-mbody > .g-2 > .thumb.tall { aspect-ratio: 4 / 3; } }
