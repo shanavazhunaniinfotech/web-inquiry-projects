@@ -187,7 +187,7 @@
   // if the translated menu can't fit on one line, switch the header to the phone menu layout (html.hd-c)
   function fit() {
     var root = document.documentElement, hi = document.querySelector('.hd-i'); if (!hi) return;
-    root.classList.remove('hd-c'); if (cur === 'en' || window.innerWidth <= 1080) return;
+    root.classList.remove('hd-c'); if (cur === 'en' || window.innerWidth <= 1000) return;
     var over = hi.scrollWidth > hi.clientWidth + 1 || Array.prototype.some.call(hi.querySelectorAll('#menu>a,.dd-w>button,.hd-a>*'), function (e) { return e.getBoundingClientRect().height > 60; });
     var a = hi.querySelector('.hd-a'); if (a && a.getBoundingClientRect().right > window.innerWidth) over = true;
     root.classList.toggle('hd-c', over);
