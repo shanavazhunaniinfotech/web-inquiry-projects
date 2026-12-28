@@ -356,7 +356,7 @@ function motion() {
   let barIn = true, lastIn = false; const upd = () => dock.classList.toggle('show', !barIn && !lastIn);
   new IntersectionObserver(([e]) => { barIn = e.isIntersecting || e.boundingClientRect.top > 0; upd(); }).observe($('[data-bar]'));
   new IntersectionObserver(([e]) => { lastIn = e.isIntersecting; upd(); }).observe($('.last'));
-  if (calm || !window.gsap) return;
+  if (calm || !window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
   if (window.Lenis && matchMedia('(pointer:fine)').matches) {
     lenis = new Lenis({ anchors: { offset: -70 } });
