@@ -1903,3 +1903,28 @@ main > .section > .container { position: relative; z-index: 1; }
 @media (max-width: 680px) {   /* W-060: 18px inside every card on phones */
   .sb-card:not(:has(> .sb-table-wrap)), .sb-band, .course, .split-card, .story, .fee-side, .help-box, .section-cta, .studio-card, .calc-out, .tl-item, .ctx-sim { padding: 18px !important; }
 }
+
+/* ---------- QA 29 Dec, W-073: nothing in the Creative Studio is cut off, at any width ---------- */
+@media (max-width: 1279px) { .studio { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) { .studio-cards { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 400px) {
+  .studio-card { gap: 10px; }
+  .studio-card > .ic--lg { width: 46px; height: 46px; font-size: 1.45rem; border-radius: 13px; }
+  .studio-card .btn { padding: 0 10px; font-size: .82rem; }
+}
+@media (max-width: 350px) { .studio .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } .studio-card { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1280px) and (max-width: 1365px) { /* both cards the same width */
+  .studio-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .studio-card { padding: 16px; gap: 12px; }
+  .studio-card .btn { padding: 0 14px; }
+}
+
+/* ---------- QA 29 Dec, W-074: text and buttons stay inside the Brands / Community cards and the brief box ---------- */
+.split-body { min-width: 0; }
+@media (min-width: 1025px) and (max-width: 1365px) {
+  .split--v7 .split-card { grid-template-columns: 30% minmax(0, 1fr); gap: 20px 24px; padding: 24px 26px 28px 22px; }
+  .split--v7 .display-sm { font-size: clamp(1.3rem, 2.05vw, 1.75rem); }
+  .split--v7 .split-body .btn { padding: 0 12px; font-size: .92rem; }
+}
+@media (max-width: 680px) { .split--v7 .split-card { grid-template-columns: minmax(0, 1fr); } .biz-row { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 400px) { .split--v7 .split-body .btn { padding: 0 10px; font-size: .88rem; } }
