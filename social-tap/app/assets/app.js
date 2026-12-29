@@ -280,6 +280,14 @@
       });
     });
 
+    // the Saved tab follows the heart (QA B-070)
+    const savedTab = (like, on) => {
+      const row = like.closest('[data-cat]'), tab = row && $$('[data-filter] [data-tab="saved"]').find(t => row.matches(t.closest('[data-filter]').dataset.filter)); if (!tab) return;
+      row.dataset.cat = row.dataset.cat.split(' ').filter(c => c && c !== 'saved').concat(on ? 'saved' : []).join(' ');
+      const n = $$(tab.closest('[data-filter]').dataset.filter).filter(r => (r.dataset.cat || '').split(' ').includes('saved')).length;
+      [$('.n', tab), ...$$('[data-saved-n]')].forEach(x => { if (x) x.textContent = n; });
+    };
+
     // chips (data-toggle) and option cards (.opt; parent [data-single] = only one)
     document.addEventListener('click', e => {
       const c = e.target.closest('.chip[data-toggle], .opt');
@@ -291,7 +299,7 @@
       const v = e.target.closest('.view-toggle button');
       if (v) $$('button', v.parentNode).forEach(x => x.classList.toggle('is-on', x === v));
       const like = e.target.closest('[data-like]');
-      if (like) { const i = $('i', like); const on = i.classList.toggle('ph-fill'); i.classList.toggle('ph-bold', !on); like.classList.toggle('pk', on); toast(on ? 'Saved' : 'Removed from saved'); }
+      if (like) { const i = $('i', like); const on = i.classList.toggle('ph-fill'); i.classList.toggle('ph-bold', !on); like.classList.toggle('pk', on); toast(on ? 'Saved' : 'Removed from saved'); savedTab(like, on); }
       const cn = e.target.closest('[data-connect]');
       if (cn && !cn.dataset.done) { e.preventDefault(); cn.dataset.done = 1; cn.className = 'badge b-green'; cn.innerHTML = 'Connected'; toast((cn.dataset.connect || 'Tool') + ' connected'); return; }
       const t = e.target.closest('[data-toast]');
