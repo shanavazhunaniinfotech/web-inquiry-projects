@@ -1510,8 +1510,9 @@
   P.reports.init = () => {
     const AB = BRANDS.filter(b => b.st === 'Active').length;
     const draw = m => {
-      const s = [['user-plus', '', 'Sign-ups', Math.round(186 * m), '74 brands · 112 creators'], ['storefront', 'purple', 'Active brands', Math.round(AB + (m - 1) * 0.6), 'Posted or paid'], ['users-three', 'blue', 'Active creators', Math.round(13 + m * 2), 'Applied or posted'], ['megaphone', 'amber', 'Campaigns launched', Math.round(15 * m), Math.round(7 * m) + ' broadcast'], ['wallet', 'green', 'Brand spend', money(Math.round(6840 * m)), '+18% on last period'], ['coins', '', 'Creator payouts', money(Math.round(5210 * m)), 'All automatic']];
-      $('#rp-stats').innerHTML = s.map(x => `<div class="stat"><div class="stat-ic ${x[1]}"><i class="ph-duotone ph-${x[0]}"></i></div><div><div class="stat-label">${x[2]}</div><div class="stat-val">${x[3]}</div><div class="stat-foot">${x[4]}</div></div></div>`).join('');
+      const s = [['user-plus', '', 'Sign-ups', Math.round(186 * m), '<a href="../brands/">74 brands</a> · <a href="../creators/">112 creators</a>', '../creators/'], ['storefront', 'purple', 'Active brands', Math.round(AB + (m - 1) * 0.6), 'Posted or paid', '../brands/?status=Active'], ['users-three', 'blue', 'Active creators', Math.round(13 + m * 2), 'Applied or posted', '../creators/?status=Active'], ['megaphone', 'amber', 'Campaigns launched', Math.round(15 * m), Math.round(7 * m) + ' broadcast', '../campaigns/'], ['wallet', 'green', 'Brand spend', money(Math.round(6840 * m)), '+18% on last period', '../payments/#transactions'], ['coins', '', 'Creator payouts', money(Math.round(5210 * m)), 'All automatic', '../payments/#payouts']];
+      $('#rp-stats').innerHTML = s.map(x => { const go = PAGES[AS].includes(x[5].split('/')[1]);   // QA A-066: each box opens its records, when the role can see them
+        return `<div class="stat${go ? ' adm-go' : ''}"><div class="stat-ic ${x[1]}"><i class="ph-duotone ph-${x[0]}"></i></div><div><div class="stat-label">${go ? `<a class="adm-go-a" href="${x[5]}">${x[2]}</a>` : x[2]}</div><div class="stat-val">${x[3]}</div><div class="stat-foot"><span>${go ? x[4] : x[4].replace(/<[^>]+>/g, '')}</span></div></div>${go ? '<i class="ph-bold ph-arrow-right adm-go-i" aria-hidden="true"></i>' : ''}</div>`; }).join('');
     };
     draw(1);
     $('#rp-range').onchange = e => { draw(+e.target.value); toast('Showing ' + e.target.selectedOptions[0].text.toLowerCase()); };
@@ -1656,6 +1657,7 @@
     // ?open=ID opens that item's pop-out (links from the overview widgets and alerts)
     const o = Q.get('open');
     const qs = Q.get('q'); if (qs) setTimeout(() => { const i = LISTS[0] && document.getElementById(LISTS[0].o.id + '-q'); if (i) { i.value = qs; i.dispatchEvent(new Event('input', { bubbles: true })); } }, 60);
+    const sv = Q.get('status'); if (sv) setTimeout(() => { const s = [...document.querySelectorAll('main select')].find(x => [...x.options].some(o => o.value === sv || o.text === sv)); if (s) { s.value = [...s.options].find(o => o.value === sv || o.text === sv).value; s.dispatchEvent(new Event('change', { bubbles: true })); } }, 60);
     const bx = Q.get('box'); if (bx) setTimeout(() => { for (const l of LISTS) { const i = (l.o.boxes || []).findIndex(b => b.l.toLowerCase().replace(/[^a-z]+/g, '-') === bx); if (i > -1) { l.setBox(i); break; } } }, 140);
     if (o && (PAGE !== 'messages' || ['chats', 'broadcast'].includes(Q.get('view')))) setTimeout(() => { for (const l of LISTS) { const r = l.rows.find(x => x.id === o); if (r && l.o.open) { l.o.open(r, l); break; } } }, 120);
   });

@@ -213,17 +213,75 @@
     ['Enquiries', [['enquiry-accepted', 'Enquiry accepted', 'Customer', RE.id ? RE : RH], ['enquiry-rejected', 'Lead not accepted', 'Creator', Object.assign({}, RE.id ? RE : RH, { reason: 'Outside the delivery area' })]]],
     ['Creators & sellers', [['approval', 'Approval requested', 'Creator', { id: 'camp', title: 'Spring Edit' }], ['code-approved', 'Code approved', 'Creator', { id: 'MAYA10', code: 'MAYA10', first: 'Maya', bizName: 'Spring Edit' }], ['page-approved', 'Page approved', 'Creator', { id: 'maya-spring', title: 'Maya\'s Spring Edit page', ver: 'v3', first: 'Maya', bizName: 'Spring Edit' }], ['commission-available', 'Commission available', 'Creator', { id: 'ST-101', amount: 9, ref: 'ST-1•• (Linen dress)', term: '14', first: 'Maya' }], ['withdrawal', 'Withdrawal requested', 'Seller', { id: 'wd', amount: 412.5, biz: 'spring' }], ['daily-summary', 'Daily summary', 'Seller', { id: 'sum', biz: 'spring' }]]]
   ];
+  // the built-in emails with the admin's changes on top, plus the ones admins added
+  var WHEN = ['An admin sends it', 'An order is paid', 'An order is dispatched', 'A booking is confirmed', 'The day before a booking', 'An enquiry is accepted', 'Commission is available'];
+  var TO = ['Buyer', 'Customer', 'Seller', 'Creator'], T = X.TPL, SAMPLE = Object.assign({}, RH, { track: 'JD0141 2209 GB', code: 'MAYA10', deadline: 'Sat 21 Mar 2026, 1:40pm', amount: 9 });
+  var emails = function () {
+    var all = []; TPL.forEach(function (g) { g[1].forEach(function (t) { var c = T.edit[t[0]]; all.push({ id: t[0], group: g[0], name: c ? c.name : t[1], to: t[2], r: t[3], own: false, edited: !!c }); }); });
+    T.add.forEach(function (c) { all.push({ id: c.id, group: c.group, name: c.name, to: c.to, r: SAMPLE, own: true, when: c.when, by: c.by }); });
+    return all;
+  };
+  var emLive = function (t) { return T.del.indexOf(t.id) < 0; };
+  var emList = function () {
+    var all = emails(), gone = all.filter(function (t) { return !emLive(t); });
+    return TPL.map(function (g) {
+      var l = all.filter(function (t) { return t.group === g[0] && emLive(t); });
+      return '<section class="card card-pad-0 mt-16" data-em-sec><div class="card-head sx-pad"><h2><i class="ph-duotone ph-envelope-open"></i>' + g[0] + '</h2><span class="muted small">' + l.length + '</span></div>' + (l.length ? '<div class="tbl-wrap"><table class="tbl sx-emt"><thead><tr><th>Email</th><th>Goes to</th><th>Subject (sample)</th><th></th></tr></thead><tbody>' +
+        l.map(function (t) { return '<tr data-em="' + esc(t.id) + '"><td><b>' + esc(t.name) + '</b>' + (t.edited ? ' <span class="badge b-purple no-dot">Edited</span>' : t.own ? ' <span class="badge b-pink no-dot">Added</span>' : '') + (t.own ? '<small class="sx-sub">Sent when: ' + esc(t.when) + ' · by ' + esc(t.by) + '</small>' : '') + '</td><td>' + esc(t.to) + '</td><td class="small">' + esc(X.mail(t.id, t.r)[1]) + '</td><td><div class="sx-emb"><button type="button" class="btn btn-xs btn-ghost" data-em-pv>Preview</button><button type="button" class="btn btn-xs btn-soft" data-em-ed>Edit</button><button type="button" class="btn btn-xs btn-ghost sx-emx" data-em-del aria-label="Delete ' + esc(t.name) + '" title="Delete"><i class="ph-bold ph-trash"></i></button></div></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="muted small sx-pad">No emails here.</p>') + '</section>'; }).join('') +
+      '<p class="sx-empty mt-16" id="em-none" hidden>No emails match your search.</p>' +
+      (gone.length ? '<section class="card mt-16"><div class="card-head"><h2><i class="ph-duotone ph-trash"></i>Deleted emails</h2><span class="muted small">' + gone.length + '</span></div><p class="small muted">Social Tap doesn\'t send these. Restore one to switch it back on.</p><ul class="list mt-12">' + gone.map(function (t) { return '<li class="li"><div class="li-main"><b>' + esc(t.name) + '</b><small>' + esc(t.group) + ' · goes to: ' + esc(t.to) + '</small></div><button type="button" class="btn btn-xs btn-ghost" data-em-back="' + esc(t.id) + '">Restore</button></li>'; }).join('') + '</ul></section>' : '');
+  };
+  var emSub = function () { return emails().filter(emLive).length + ' emails Social Tap sends for sales and bookings. Preview one with sample data, change its wording, or add your own.'; };
   X.R['admin:sales-emails'] = function () {
-    var n = TPL.reduce(function (a, g) { return a + g[1].length; }, 0);
-    return head(null, { title: 'Email <span class="pk">templates</span>', sub: n + ' emails Social Tap sends for sales and bookings. Open one to see it with sample data. Wording changes go through the Social Tap team.' }) +
-      '<div class="toolbar mt-16"><label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="em-q" placeholder="Search emails…" aria-label="Search email templates"></label></div>' +
-      TPL.map(function (g) { return '<section class="card card-pad-0 mt-16"><div class="card-head sx-pad"><h2><i class="ph-duotone ph-envelope-open"></i>' + g[0] + '</h2><span class="muted small">' + g[1].length + '</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Email</th><th>Goes to</th><th>Subject (sample)</th><th></th></tr></thead><tbody>' +
-        g[1].map(function (t) { var e = X.MAILS[t[0]] ? X.MAILS[t[0]](t[3]) : ['', '']; return '<tr data-em><td><b>' + esc(t[1]) + '</b></td><td>' + t[2] + '</td><td class="small">' + esc(e[1]) + '</td><td><button type="button" class="btn btn-xs btn-ghost" data-em-pv="' + t[0] + '">Preview</button></td></tr>'; }).join('') + '</tbody></table></div></section>'; }).join('');
+    return head(null, { title: 'Email <span class="pk">templates</span>', sub: '<span id="em-sub">' + emSub() + '</span>', actions: '<button type="button" class="btn btn-primary" id="em-new"><i class="ph-bold ph-plus"></i>New template</button>' }) +
+      '<div class="toolbar mt-16"><label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="em-q" placeholder="Search emails…" aria-label="Search email templates"></label></div><div id="em-list">' + emList() + '</div>';
   };
   X.AFTER['sales-emails'] = function () {
-    var all = {}; TPL.forEach(function (g) { g[1].forEach(function (t) { all[t[0]] = t[3]; }); });
-    $$('[data-em-pv]').forEach(function (b) { b.addEventListener('click', function () { var k = b.dataset.emPv, r = all[k], key = k + ':' + (r.id || 'x'); ST.mailCtx = ST.mailCtx || {}; ST.mailCtx[key] = r; X.save(); X.showMail(key); }); });
-    var q = $('#em-q'); q.addEventListener('input', function () { var v = q.value.trim().toLowerCase(); $$('[data-em]').forEach(function (tr) { tr.hidden = v && tr.textContent.toLowerCase().indexOf(v) < 0; }); });
+    var box = $('#em-list'), q = $('#em-q');
+    var find = function () { var v = q.value.trim().toLowerCase(), n = 0; $$('[data-em]').forEach(function (tr) { tr.hidden = !!v && tr.textContent.toLowerCase().indexOf(v) < 0; if (!tr.hidden) n++; }); $$('[data-em-sec]').forEach(function (s) { s.hidden = !!v && !s.querySelector('[data-em]:not([hidden])'); }); $('#em-none').hidden = n > 0; };
+    var paint = function () { X.save(); box.innerHTML = emList(); $('#em-sub').textContent = emSub(); find(); };
+    var show = function (e, t, foot) { return X.open({ tag: 'Email preview', title: esc(e[1]), body: X.mailBox(e, t.r.buyer && t.to !== 'Seller' && t.to !== 'Creator' ? t.r.buyer : 'the ' + t.to.toLowerCase()), foot: foot }); };
+    var opt = function (l, v) { return l.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join(''); };
+    var form = function (t, draft) {   // t = the email being changed, or null for a new one; draft = text kept while previewing
+      var c = draft || (t && (T.edit[t.id] || T.add.filter(function (x) { return x.id === t.id; })[0])), own = !t || t.own, r = t ? t.r : SAMPLE, was = t && !own ? X.mailDefault(t.id, r) : null;
+      c = c || (t ? { name: t.name, subj: was.subj, body: was.body } : { name: '', subj: '', body: 'Hi {{first name}},\n\n', to: 'Buyer', group: 'Orders', when: WHEN[0] });
+      var f = X.mailFields(r), keys = Object.keys(f).filter(function (k) { return f[k]; });
+      var b = X.open({ tag: t ? 'Edit template' : 'New template', title: t ? esc(t.name) : 'Add an email', wide: true, body:
+        '<div class="sx-form mt-12"><div class="field"><label for="em-n">Template name</label><input class="input" id="em-n" maxlength="70" value="' + esc(c.name) + '" placeholder="e.g. Thank you for your order"></div>' +
+        (own ? '<div class="grid g-3 sx-em3"><div class="field"><label for="em-to">Goes to</label><select class="select" id="em-to">' + opt(TO, c.to) + '</select></div><div class="field"><label for="em-g">Section</label><select class="select" id="em-g">' + opt(TPL.map(function (g) { return g[0]; }), c.group) + '</select></div><div class="field"><label for="em-w">Send it when</label><select class="select" id="em-w">' + opt(WHEN, c.when) + '</select></div></div>' : '') +
+        '<div class="field"><label for="em-s">Subject</label><input class="input" id="em-s" maxlength="120" value="' + esc(c.subj) + '" placeholder="What people see in their inbox"></div>' +
+        '<div class="field"><label for="em-b">Message</label><textarea class="textarea" id="em-b" rows="9">' + esc(c.body) + '</textarea></div>' +
+        '<div><p class="small muted">Tap a detail to add it where you\'re typing. Social Tap fills it in for each person.</p><div class="chips mt-8 sx-emf">' + keys.map(function (k) { return '<button type="button" class="chip" data-em-f="{{' + k + '}}">' + k + '</button>'; }).join('') + '<button type="button" class="chip" data-em-f="[Button: Open]">+ button</button></div><p class="small muted mt-8">Put **two stars** around words to make them bold.</p></div><p class="field-err" id="em-x" role="alert" hidden></p></div>',
+        foot: (t && t.edited ? '<button type="button" class="btn btn-ghost" id="em-reset">Use original wording</button>' : '') + '<button type="button" class="btn btn-ghost" id="em-pv">Preview</button><button type="button" class="btn btn-primary" id="em-ok"><i class="ph-bold ph-check"></i>' + (t ? 'Save changes' : 'Add template') + '</button>' });
+      var v = function (id) { var e = $('#' + id, b); return e ? e.value.trim() : ''; }, last = $('#em-b', b);
+      var read = function () { var o = { name: v('em-n'), subj: v('em-s'), body: v('em-b') }; if (own) { o.to = v('em-to'); o.group = v('em-g'); o.when = v('em-w'); } return o; };
+      ['em-s', 'em-b'].forEach(function (id) { $('#' + id, b).addEventListener('focus', function (e) { last = e.target; }); });
+      $$('[data-em-f]', b).forEach(function (k) { k.addEventListener('click', function () { var s = last.selectionStart, add = k.dataset.emF; last.setRangeText(add, s, last.selectionEnd, 'end'); last.focus(); }); });
+      $('#em-pv', b).addEventListener('click', function () { var o = read(), m = show(X.mailTry(o, r), t || { r: r, to: o.to }, '<button type="button" class="btn btn-primary" id="em-bk"><i class="ph-bold ph-arrow-left"></i>Back to editing</button>'); $('#em-bk', m).addEventListener('click', function () { form(t, o); }); });
+      var rs = $('#em-reset', b); if (rs) rs.addEventListener('click', function () { delete T.edit[t.id]; alog('Restored the original wording of the email "' + t.name + '"'); X.closeAll(); paint(); X.toast('Original wording is back'); });
+      $('#em-ok', b).addEventListener('click', function () {
+        var o = read(), x = $('#em-x', b), bad = !o.name ? ['em-n', 'Give the template a name.'] : !o.subj ? ['em-s', 'Write a subject.'] : o.body.replace(/^hi \{\{first name\}\},?$/i, '').length < 5 ? ['em-b', 'Write the message.'] : emails().some(function (e) { return e.name.toLowerCase() === o.name.toLowerCase() && (!t || e.id !== t.id); }) ? ['em-n', 'There is already an email with this name.'] : null;
+        if (bad) { x.hidden = false; x.textContent = bad[1]; $('#' + bad[0], b).focus(); return; }
+        if (!t) { o.id = 'own-' + Date.now(); o.by = ADM.name === 'Super admin' ? 'Hannah C.' : ADM.name; T.add.push(o); }
+        else if (t.own) Object.assign(T.add.filter(function (e) { return e.id === t.id; })[0], o);
+        else if (o.name !== t.name || o.subj !== c.subj || o.body !== c.body.trim() || draft) T.edit[t.id] = o;
+        alog((t ? 'Changed' : 'Added') + ' the email "' + o.name + '"'); X.closeAll(); paint(); X.toast(t ? 'Template saved' : 'Template added');
+      });
+    };
+    $('#em-new').addEventListener('click', function () { form(null); });
+    box.addEventListener('click', function (e) {
+      var bk = e.target.closest('[data-em-back]');
+      if (bk) { T.del = T.del.filter(function (k) { return k !== bk.dataset.emBack; }); X.TPL.del = T.del; alog('Restored a deleted email'); paint(); X.toast('Email restored'); return; }
+      var b = e.target.closest('button'), tr = b && b.closest('[data-em]'); if (!tr) return;
+      var t = emails().filter(function (x) { return x.id === tr.dataset.em; })[0];
+      if (b.hasAttribute('data-em-pv')) show(X.mail(t.id, t.r), t, '<button type="button" class="btn btn-ghost" data-close>Close</button>');
+      else if (b.hasAttribute('data-em-ed')) form(t);
+      else {
+        var m = X.open({ tag: 'Delete', title: 'Delete "' + esc(t.name) + '"?', body: '<p>Social Tap stops sending this email. You can restore it from "Deleted emails" at the bottom of this page.</p>', foot: '<button type="button" class="btn btn-ghost" data-close>Keep it</button><button type="button" class="btn btn-danger" id="em-dy"><i class="ph-bold ph-trash"></i>Delete</button>' });
+        $('#em-dy', m).addEventListener('click', function () { T.del.push(t.id); alog('Deleted the email "' + t.name + '"'); X.closeAll(); paint(); X.toast('Email deleted'); });
+      }
+    });
+    q.addEventListener('input', find);
   };
 
   // role check (admin "Viewing as"): pages outside the role show a lock card instead

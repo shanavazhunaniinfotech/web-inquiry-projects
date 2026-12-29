@@ -116,15 +116,49 @@ window.SX = (function () {
     'daily-summary': function (r) { return ['seller', 'Your day: 2 new orders, 1 to accept', '<p>Good evening ' + esc((D.BIZ[r.biz || 'spring'] || {}).name || '') + ',</p><ul><li>New paid orders: <b>2</b> (' + money(198) + ')</li><li>Waiting for you to accept: <b>1</b> (ST-104, by Sat 21 Mar, 9:40am)</li><li>Bookings tomorrow: <b>3</b></li><li>Refunds requested: <b>0</b></li></ul><p>You chose a daily summary in Notifications. Urgent items still come straight away.</p>']; },
     'waitlist': function (r) { return ['customer', 'A place has opened up', '<p>A slot for <b>' + esc(r.item) + '</b> on ' + esc(r.date) + ' is now free. It\'s held for you until <b>' + esc(r.expires || '') + '</b>.</p><p class="sx-mbtns"><span class="btn btn-sm btn-primary">Book this slot</span></p>']; }
   };
+  /* Admin › Email templates can change, add and delete emails (QA Admin A-067). Kept in ST.tpl: { edit: {key: {name, to, subj, body}}, del: [keys], add: [...] }.
+     The wording is plain text: {{name}} style fields, **bold**, "- " lists and [Button: text]. */
+  var TPL = ST.tpl = ST.tpl || {}; TPL.edit = TPL.edit || {}; TPL.del = TPL.del || []; TPL.add = TPL.add || [];
+  function fields(r) {
+    var m = function (v) { return typeof v === 'number' ? money(v) : ''; }, b = D.BIZ[r.biz];
+    return { 'first name': r.first || String(r.buyer || '').split(' ')[0], 'business': r.bizName || (b ? b.name : ''), 'item': r.item, 'order number': r.id, 'amount paid': m(r.paid), 'amount refunded': m(r.refundNow || r.refund), 'amount due': m(r.due), 'amount': m(r.amount),
+      'deadline': r.deadline, 'date': r.date, 'old date': r.was, 'staff': r.staff, 'tracking': r.track, 'reason': r.reason, 'code': r.code, 'title': r.title, 'version': r.ver, 'reference': r.ref, 'held until': r.expires };
+  }
+  function toText(html, r) {   // the built-in email as editable wording, with its sample details turned back into fields
+    var t = html.replace(/<span class="btn[^>]*>(.*?)<\/span>/g, '[Button: $1]').replace(/<li>(.*?)<\/li>/g, '- $1\n').replace(/<\/(p|ul)>/g, '\n\n').replace(/<\/?b>/g, '**').replace(/<[^>]+>/g, '');
+    t = t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
+    var f = fields(r), hold = [];
+    Object.keys(f).filter(function (k) { return f[k] && String(f[k]).length > 1; }).sort(function (a, b) { return String(f[b]).length - String(f[a]).length; }).forEach(function (k) {
+      var v = String(f[k]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      t = t.replace(new RegExp('(^|[^\\w£])' + v + '(?!\\w)', 'g'), function (x, a) { hold.push(k); return a + '\u0001' + (hold.length - 1) + '\u0002'; });
+    });
+    return t.replace(/\u0001(\d+)\u0002/g, function (x, i) { return '{{' + hold[+i] + '}}'; });
+  }
+  function fill(t, r) { var f = fields(r); return t.replace(/\{\{\s*([a-z ]+?)\s*\}\}/gi, function (x, k) { k = k.toLowerCase(); return k in f ? (f[k] == null ? '' : f[k]) : x; }); }
+  function toHtml(t, r) {
+    return t.trim().split(/\n\s*\n/).map(function (p) {
+      var h = esc(fill(p, r)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), n = 0;
+      h = h.replace(/\[Button: ?([^\]]+)\]/gi, function (x, b) { return '<span class="btn btn-sm ' + (n++ ? 'btn-ghost' : 'btn-primary') + '">' + b + '</span>'; });
+      var l = h.split('\n');
+      return l.every(function (x) { return /^- /.test(x); }) ? '<ul>' + l.map(function (x) { return '<li>' + x.slice(2) + '</li>'; }).join('') + '</ul>' : '<p' + (n ? ' class="sx-mbtns"' : '') + '>' + l.join('<br>') + '</p>';
+    }).join('');
+  }
+  // → [who, subject, body], with the admin's wording when there is one
+  function mail(key, r) {
+    var c = TPL.edit[key] || TPL.add.filter(function (x) { return x.id === key; })[0], m = MAILS[key];
+    if (c) return [m ? m(r)[0] : String(c.to).toLowerCase(), fill(c.subj, r), toHtml(c.body, r)];
+    return m ? m(r) : null;
+  }
+  function mailBox(e, who) { return '<div class="sx-mail-meta"><span>To: <b>' + esc(who) + '</b></span><span>From: Social Tap &lt;hello@socialtap.co.uk&gt;</span><span>Sent: ' + esc(stamp()) + '</span></div><div class="sx-mail-body"><img src="' + IMG + 'logo.svg" alt="Social Tap" class="sx-mail-logo">' + e[2] + '<p class="sx-mail-foot">Social Tap · You\'re getting this because of an order, booking or campaign on Social Tap.</p></div>'; }
   function mailLink(key, r) {
+    if (TPL.del.indexOf(key) > -1) return '';   // a deleted email is not sent
     ST.mailCtx = ST.mailCtx || {}; var k = key + ':' + (r && r.id || ''); ST.mailCtx[k] = r; save();
     return '<button type="button" class="link sx-mail" data-mail="' + esc(k) + '"><i class="ph-bold ph-envelope-simple"></i>Email sent – view</button>';
   }
   function showMail(k) {
-    var parts = k.split(':'), r = (ST.mailCtx || {})[k] || rec(parts[1]) || {}, m = MAILS[parts[0]];
-    if (!m) return;
-    var e = m(r);
-    open({ tag: 'Email preview', title: esc(e[1]), body: '<div class="sx-mail-meta"><span>To: <b>' + esc(e[0] === 'seller' ? D.BIZ[r.biz || 'spring'].name : e[0] === 'creator' ? 'the creator' : (r.buyer || 'the customer')) + '</b></span><span>From: Social Tap &lt;hello@socialtap.co.uk&gt;</span><span>Sent: ' + esc(stamp()) + '</span></div><div class="sx-mail-body"><img src="' + IMG + 'logo.svg" alt="Social Tap" class="sx-mail-logo">' + e[2] + '<p class="sx-mail-foot">Social Tap · You\'re getting this because of an order, booking or campaign on Social Tap.</p></div>', foot: '<button type="button" class="btn btn-ghost" data-close>Close</button>' });
+    var parts = k.split(':'), r = (ST.mailCtx || {})[k] || rec(parts[1]) || {}, e = mail(parts[0], r);
+    if (!e) return;
+    open({ tag: 'Email preview', title: esc(e[1]), body: mailBox(e, e[0] === 'seller' ? D.BIZ[r.biz || 'spring'].name : e[0] === 'creator' ? 'the creator' : (r.buyer || 'the customer')), foot: '<button type="button" class="btn btn-ghost" data-close>Close</button>' });
   }
 
   // ------------------------------------------------------------------ QR (drawn, not downloaded)
@@ -322,5 +356,5 @@ window.SX = (function () {
   }
   return { D: D, $: $, $$: $$, esc: esc, money: money, toast: toast, Q: Q, IMG: IMG, ST: ST, save: save, rec: rec, all: all, set: set, log: log, stamp: stamp, biz: biz, inBiz: inBiz,
     KIND: KIND, STL: STL, PAYL: PAYL, OUTL: OUTL, badge: badge, stB: stB, payB: payB, outB: outB, who: who, bizMark: bizMark, isSale: isSale, fee: fee, canMoney: canMoney, ROLE: ROLE, me: me, mine: mine, mask: mask, MAILS: MAILS, showMail: showMail, SECTIONS: SECTIONS,
-    open: open, close: close, closeAll: closeAll, mailLink: mailLink, qr: qr, L: L, kf: kf, kfBar: kfBar, head: head, subnav: subnav, empty: empty, kv: kv, exportDialog: exportDialog, csv: csv, R: R, AFTER: AFTER, run: run };
+    open: open, close: close, closeAll: closeAll, mailLink: mailLink, mail: mail, mailText: toText, mailFields: fields, mailBox: mailBox, mailTry: function (o, r) { return ['', fill(o.subj, r), toHtml(o.body, r)]; }, mailDefault: function (k, r) { var m = MAILS[k](r); return { subj: toText(esc(m[1]), r), body: toText(m[2], r) }; }, TPL: TPL, qr: qr, L: L, kf: kf, kfBar: kfBar, head: head, subnav: subnav, empty: empty, kv: kv, exportDialog: exportDialog, csv: csv, R: R, AFTER: AFTER, run: run };
 })();
