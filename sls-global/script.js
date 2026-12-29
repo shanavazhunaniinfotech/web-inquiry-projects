@@ -92,7 +92,7 @@ if (S3) {
 
 /* ---------- Scroll details ---------- */
 const quote = $('#quote'); quote.innerHTML = quote.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
-const words = $$('span', quote), voice = $('.voice'), giant = $$('#giant span');
+const words = $$('span', quote), voice = $('.voice'), giant = $$('#giant span'), path = $('#path'), steps = $$('li', path);
 const onScroll = () => {
   readFilm(); if (still) loop();
   const h = innerHeight; if (!still) {
@@ -100,24 +100,24 @@ const onScroll = () => {
     const v = voice.getBoundingClientRect(); if (v.bottom > 0 && v.top < h) voice.style.setProperty('--par', (v.top / h * -7).toFixed(2) + '%');
     const g = $('#stovall').getBoundingClientRect(); if (g.top < h && g.bottom > 0 && !small()) { const m = Math.max(0, g.top / h); giant[0].style.transform = `translateX(${-m * 14}%)`; giant[1].style.transform = `translateX(${m * 22}%)`; } else giant.forEach(x => x.style.transform = '');
   }
+  const pr = path.getBoundingClientRect(), pk = still ? 1 : Math.min(1, Math.max(0, (h * .82 - pr.top) / (innerWidth < 1021 ? pr.height * .92 : h * .5)));
+  path.style.setProperty('--p', pk); steps.forEach((li, i) => li.classList.toggle('go', pk > i / 4 + .03));
   $('.mbar').classList.toggle('on', scrollY > h * .8 && $('#contact').getBoundingClientRect().top > h * .6);
 };
 addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll(); loop();
 if (!still) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.head, .cols, .value-grid, .process>.wrap>h2, .stovall-grid, .check-copy, .bento, .faq-grid, .contact-grid').forEach(e => { e.classList.add('rv'); io.observe(e); }); }
+  $$('.head, .tabs, .sol, .value-grid, .path-head, .stovall-grid, .check-copy, .bento, .faq-grid, .contact-grid').forEach(e => { e.classList.add('rv'); io.observe(e); }); }
 
 /* ---------- Solutions columns ---------- */
-const cols = $$('.col'), openCol = i => cols.forEach((c, n) => { c.classList.toggle('on', n === i); $('h3 button', c).setAttribute('aria-expanded', n === i); });
-cols.forEach((c, i) => $('h3 button', c).addEventListener('click', () => { openCol(i); if (innerWidth < 1021) c.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); }));
+const tabs = $$('#tabs button'), pics = $$('.sol-img img'), count = $('.sol-count b');
+const openCol = i => { tabs.forEach((t, n) => { const on = n === i; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#c' + n).hidden = !on; pics[n].classList.toggle('on', on); }); count.textContent = $$(`#c${i} li`).length; };
+tabs.forEach((t, i) => { t.addEventListener('click', () => openCol(i));
+  t.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = (i + d + tabs.length) % tabs.length; openCol(n); tabs[n].focus(); }); });
 $$('[data-col]').forEach(a => a.addEventListener('click', () => openCol(+a.dataset.col)));
 $$('[data-soon]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast('This page is part of the next design stage'); }));
 
-/* ---------- Step 2 art: readings settle on one direction ---------- */
-new Field($('#measure'), { color: '#17191c', speed: .035,
-  layout(w, h) { const g = w < 500 ? 22 : 30, out = []; for (let y = g / 2; y < h; y += g) for (let x = g / 2; x < w; x += g) { const u = x / w, hit = Math.abs(y / h - (.5 - Math.sin(u * 5.2 + .6) * .24)) < .09; out.push({ x, y, len: g * .8, a: hit ? 1 : .3, w: hit ? 7 : 3, col: hit ? '#cc0000' : '#17191c', u, hit }); } return out; },
-  angle: (n, i, t) => n.hit ? Math.cos(n.u * 5.2 + .6) * -.9 : REST + (n.r - Math.PI) * .22 });
 /* ---------- Brief drawer ---------- */
-const P = {}; $$('.col-body li').forEach(li => P[li.dataset.id] = { t: $('h4', li).textContent, d: li.dataset.d });
+const P = {}; $$('.programs li').forEach(li => P[li.dataset.id] = { t: $('h4', li).textContent, d: li.dataset.d });
 const PAIR = { topgun: ['eq', 'ceo'], hipo: ['succession', 'eq'], onboard: ['eq', 'align'], develop: ['eq', 'topgun'], ceo: ['board', 'topgun'], align: ['hpteam', 'culture'], hpteam: ['align', 'eq'], board: ['ceo', 'senior'], managers: ['group', 'coach'], group: ['managers', 'eq'], change: ['culture', 'align'], succession: ['hipo', 'senior'], culture: ['change', 'employer'], employer: ['culture', 'managers'], coach: ['managers', 'group'], crisis: ['ceo', 'align'], eq: ['topgun', 'develop'], senior: ['succession', 'onboard'], engage: ['attract', 'managers'], global: ['align', 'culture'], elearn: ['group', 'managers'], attract: ['engage', 'employer'], learn: ['managers', 'elearn'] };
 let brief = (store.get('sls-brief') || []).filter(id => P[id]);
 const ICON = { add: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>', ok: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5 4.5 10 11 2.5"/></svg>' };
@@ -126,7 +126,7 @@ const dlg = $('#brief');
 function paint() {
   store.set('sls-brief', brief);
   $$('[data-count]').forEach(c => { c.textContent = brief.length; c.classList.toggle('on', brief.length > 0); });
-  $$('[data-add]').forEach(b => { const on = brief.includes(b.dataset.add); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', (on ? 'Remove from brief: ' : 'Add to brief: ') + P[b.dataset.add].t); b.innerHTML = on ? ICON.ok + 'Added' : ICON.add + 'Add'; });
+  $$('[data-add]').forEach(b => { const on = brief.includes(b.dataset.add); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', (on ? 'Remove from brief: ' : 'Add to brief: ') + P[b.dataset.add].t); b.innerHTML = on ? ICON.ok + '<span>Added</span>' : ICON.add + '<span>Add</span>'; });
   const line = $('[data-brief-line]'); if (line) { line.hidden = !brief.length; line.innerHTML = brief.length ? `Your brief: ${brief.map(i => P[i].t).join(', ')}. <button type="button" data-open-brief>Edit</button>` : ''; }
 }
 function paintDrawer() {
@@ -231,10 +231,10 @@ if (new URLSearchParams(location.search).get('notes') === '1') {
   const N = {
     hero: ["1. First screen: your logo becomes the story", "A busy executive decides in seconds, so the first screen has one promise and one red button. The red diamond is your own logo, standing in for the leader. When it turns, every other diamond follows, so visitors see your message before they read it. As they scroll, the camera moves from one leader, to the team, to the whole organization."],
     finder: ["2. Start with their problem, not your service names", "Visitors know what is going wrong. They do not know which program fixes it. CCL has a “Your Challenges” menu for the same reason. Here one click changes the picture, names the right service and gives a button. In a crisis, the button becomes a phone call."],
-    solutions: ["3. All your services, in your own four groups", "These are the four groups and the program names from your current website, so nothing is lost. The old menu showed more than 20 links at once. Four panels let a visitor find their place in seconds, and each program can be added to “Your brief”. Every program name is real text on the page, which also helps Google."],
+    solutions: ["3. All your services, in your own four groups", "These are the four groups and the program names from your current website, so nothing is lost. The old menu showed more than 20 links at once. Now all four groups sit side by side, each with a line that says who it is for, so a visitor finds their place in seconds. One click adds a program to “Your brief”. The photo is cut to the point of your logo diamond. Every program name is real text on the page, which also helps Google."],
     value: ["4. Who you are, in your own words", "“High value, high impact” and “the psychology of high performance” come from your current website. They sit here because a visitor who has found the right service now asks: why SLS Global? The pictures form your logo diamond."],
     voice: ["5. Proof from a real client", "This is the quote from your current website. The words light up as you scroll, so people read all of it."],
-    process: ["6. Remove the fear of the unknown", "Many people do not call because they do not know what happens next. Four cards answer that, one at a time. Please confirm these steps match how you work."],
+    process: ["6. Remove the fear of the unknown", "Many people do not call because they do not know what happens next. One path with four short steps answers that at a glance, and the button is right there when they feel ready. The drawings are made from your logo diamond. Please confirm these steps match how you work."],
     stovall: ["7. Dr. Stovall is the reason to choose you", "RHR, CCL and Blanchard are large companies. They cannot offer one trusted expert, and you can. That is why her name is the largest on the page. Please send a portrait and confirm the background details, which come from public profiles."],
     check: ["8. Something useful for people who are not ready", "Most visitors will not call on the first visit. Five quick answers give them a personal result and a relevant next step. It is clearly labeled as not a formal assessment."],
     insights: ["9. Thought leadership builds trust and Google traffic", "These are the same resources as your current menu: case studies, articles, white papers, research, podcasts and the EQ-i 2.0. They help companies in the US find you through search, and help HR teams make the case for you inside their company."],
