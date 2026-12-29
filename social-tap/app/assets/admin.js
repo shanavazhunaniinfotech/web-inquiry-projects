@@ -1657,7 +1657,12 @@
   /* ================= Render ================= */
   const pageOf = { brand: 'brands', creator: 'creators', member: 'overview' };
   const allowed = PAGE === 'login' || PAGES[AS].includes(pageOf[PAGE] || PAGE);
-  if (MAIN && P[PAGE]) {
+  // a wrong ID in the address says "not found" instead of showing another record (QA W-093)
+  const REC = { brand: ['Brand', 'brands', 'Brands', v => BRANDS.some(x => x.id === v)], creator: ['Creator', 'creators', 'Creators', v => CREATORS.some(x => x.id === v)], member: ['Team member', 'team', 'Team &amp; roles', v => !!tm(v)] }[PAGE], RID = Q.get('id');
+  if (MAIN && allowed && REC && RID && !REC[3](RID)) {
+    MAIN.innerHTML = `<div class="page-head"><div><div class="crumbs"><a href="../${REC[1]}/"><i class="ph-bold ph-arrow-left"></i>${REC[2]}</a><span>/ Not found</span></div><h1 class="mt-8">${REC[0]} <span class="pk">not found</span></h1></div></div>
+      <section class="card mt-16 st-nf"><i class="ph-duotone ph-magnifying-glass"></i><h2>We can't find “${esc(RID.slice(0, 40))}”</h2><p>The link may be old or mistyped. Check the ID, or pick one from the list.</p><a class="btn btn-primary" href="../${REC[1]}/">Back to ${REC[2]}</a></section>`;
+  } else if (MAIN && P[PAGE]) {
     if (allowed) { MAIN.innerHTML = P[PAGE](); if (P[PAGE].init) P[PAGE].init(); }
     else MAIN.innerHTML = `<div class="card adm-noaccess"><i class="ph-duotone ph-lock-key"></i><h2>The ${ROLES[AS].n} role can't open this page</h2><p>You're previewing the portal as ${ROLES[AS].n}. Switch "Viewing as" back to Super admin to see it.</p><button class="btn btn-primary" data-viewas="super">Back to Super admin</button></div>`;
   }

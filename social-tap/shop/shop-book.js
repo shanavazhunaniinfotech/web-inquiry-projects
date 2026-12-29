@@ -180,6 +180,7 @@
      P6 · Booking confirmed / request received (§09 B5, B6)
      ====================================================================== */
   S.pages['booking-confirmed'] = function () {
+    if (qs.get('ref') && !getBk(qs.get('ref'))) { S.shell({ who: { seller: 'halo', home: '../halo-hair-studio/index.html' } }); main().innerHTML = `<div class="sh-wrap"><div class="sh-card" style="text-align:center;padding:40px 20px"><div class="sh-big-ic sh-big-ic--amber"><i class="ph-duotone ph-magnifying-glass"></i></div><h1 class="sh-h1">Booking not found</h1><p class="sh-p">We can't find booking ${esc(qs.get('ref'))}. Check the reference in your confirmation email.</p><div class="sh-btns" style="justify-content:center;margin-top:14px"><a class="btn btn--pink" href="../manage-booking/index.html">Find my booking</a></div></div></div>`; return; }
     const b = getBk(qs.get('ref')) || DEMO_BK['HH-2041'], sv = SV[b.sv], d = fromYmd(b.date), req = b.status === 'requested';
     S.shell({ who: { seller: 'halo', home: '../halo-hair-studio/index.html' } });
     S.emailData = id => bkMail(b);

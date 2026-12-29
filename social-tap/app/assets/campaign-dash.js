@@ -10,6 +10,10 @@
   var Q = new URLSearchParams(location.search), S = window.stCamp;
   var id = Q.get('c') || 'discover-our-new-menu';
   var K = window.stLink, KC = K ? K.camp(id) : null;
+  if (!S.find(id) && !KC && !Q.get('t')) { // a wrong ID never shows another campaign (QA W-093)
+    document.querySelector('main.content').innerHTML = '<div class="page-head"><div><div class="crumbs"><a href="../campaigns/"><i class="ph-bold ph-arrow-left"></i>My campaigns</a><span>/</span><span>Not found</span></div><h1 class="mt-8">Campaign <span class="pk">not found</span></h1></div></div><section class="card mt-16 st-nf"><i class="ph-duotone ph-magnifying-glass"></i><h2>We can\'t find “' + esc(id.slice(0, 40)) + '”</h2><p>The link may be old or mistyped. Check the ID, or pick one from the list.</p><a class="btn btn-primary" href="../campaigns/">Back to My campaigns</a></section>';
+    document.title = 'Campaign not found · Social Tap'; return;
+  }
   var C = S.find(id) || (KC ? { id: KC.id, title: KC.title, status: KC.status === 'scheduled' ? 'live' : (KC.status || 'live'), img: KC.img, desc: 'Sales campaign for ' + (K.BIZ[KC.biz] || '') + '.' } : null) || (Q.get('t') ? { id: id, title: Q.get('t'), status: 'live', img: 'post12.jpg' } : S.seeds['discover-our-new-menu']);
   id = C.id;
   var KEY = 'st-cd-' + id;
@@ -57,7 +61,8 @@
   var title = C.title || 'New campaign', status = st.status || C.status || 'live';
   document.title = title + ' · My campaign · Social Tap';
   $('#cd-title').textContent = title; $('#cd-crumb').textContent = title;
-  $('#cd-impact').href = '../campaign-results/?c=' + encodeURIComponent(id);
+  var RES = '../campaign-results/?c=' + encodeURIComponent(id) + (S.find(id) ? '' : '&t=' + encodeURIComponent(title));
+  $('#cd-impact').href = RES;
   var SB = { live: ['b-green', 'Live'], private: ['b-blue', 'Private: invited people only'], submitted: ['b-blue', 'Submitted for review'], completed: ['', 'Completed'], draft: ['', 'Draft'], paused: ['', 'Paused'] };
   var salesOnly = !!KC && !S.find(id);
   // ST2/ST3: the page creators' tracking links open, with a way to connect or change it
@@ -162,7 +167,7 @@
     $('#cd-manage').innerHTML = [
       ['../campaign-new/?c=' + encodeURIComponent(id) + '#step-7', 'pencil-simple', 'Edit the brief', 'Changes go to people only after you confirm them'],
       ['', paused ? 'play' : 'pause', paused ? 'Resume campaign' : 'Pause new applications', paused ? 'People can apply again' : 'Agreed work carries on as normal', 'pause'],
-      ['../campaign-results/?c=' + encodeURIComponent(id), 'chart-line-up', 'Measure your impact', 'Spend, reach and results so far'],
+      [RES, 'chart-line-up', 'Measure your impact', 'Spend, reach and results so far'],
       ['../campaign-new/?from=' + encodeURIComponent(id), 'copy', 'Create follow-up campaign', 'Starts a new campaign from this one'],
       ['', 'flag-checkered', 'Close campaign', 'Stop new applications once agreed work is finished', 'close']
     ].map(function (m) { var inner = '<div class="li-ic"><i class="ph-duotone ph-' + m[1] + '"></i></div><div class="li-main"><b>' + m[2] + '</b><small>' + m[3] + '</small></div><i class="ph-bold ph-caret-right"></i>'; return m[0] ? '<a class="li" href="' + m[0] + '">' + inner + '</a>' : '<button type="button" class="li" style="width:100%;text-align:left;background:none;border:0;font:inherit;cursor:pointer" data-manage="' + m[4] + '">' + inner + '</button>'; }).join('');

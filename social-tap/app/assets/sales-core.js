@@ -351,13 +351,30 @@ window.SX = (function () {
       Object.assign(c, t);
     });
   }
+  function missing(key) {
+    var code = function (v) { return D.CODES.some(function (c) { return c.code === v; }); };
+    var page = function (v) { return Object.prototype.hasOwnProperty.call(D.PAGES, v); };
+    var own = function (v) { return page(v) && D.PAGES[v].creator === me(); };
+    var item = function (v) { return Q.get('new') === '1' || D.CATALOGUE.some(function (c) { return c.id === v; }); };
+    var T = {
+      'sales-order': ['id', rec, 'Order', 'sales-performance', 'Transactions', '#transactions'], 'sales-booking': ['id', rec, 'Booking', 'sales-calendar', 'Calendar'], 'sales-inbox': ['id', rec, 'Order', 'sales-inbox', 'Order inbox'],
+      'sales-code': ['c', code, 'Code', 'sales-performance', 'Codes', '#codes'], 'sales-landing': ['p', page, 'Page', 'sales-landing', 'Landing pages'], 'sales-page-report': ['p', page, 'Page', 'sales-performance', 'Codes and pages', '#codes'], 'sales-sharing': ['p', page, 'Page', 'sales-sharing', 'Sharing pack'],
+      'creator:sales-pages': ['p', own, 'Page', 'sales-pages', 'My pages'], 'creator:sales-sharing': ['p', own, 'Page', 'sales-sharing', 'Sharing pack']
+    };
+    ['product', 'service', 'event', 'voucher', 'bundle'].forEach(function (k) { T['sales-' + k] = ['id', item, 'Item', 'sales-catalogue', 'Catalogue']; });
+    var t = T[key], v = t && Q.get(t[0]); if (!v || t[1](v)) return '';
+    var to = L(t[3]) + (t[5] || '');
+    return head({ crumbs: '<a href="' + to + '"><i class="ph-bold ph-arrow-left"></i>' + t[4] + '</a><span>/</span><span>Not found</span>', title: t[2] + ' <span class="pk">not found</span>', noBiz: true }) +
+      '<section class="card mt-16 st-nf"><i class="ph-duotone ph-magnifying-glass"></i><h2>We can\'t find “' + esc(v.slice(0, 40)) + '”</h2><p>The link may be old or mistyped. Check the ID, or pick one from the list.</p><a class="btn btn-primary" href="' + to + '">Back to ' + t[4] + '</a></section>';
+  }
   function run() {
     codeTotals();
     var key = (ROLE === 'brand' ? '' : ROLE + ':') + document.body.dataset.page, main = $('.content');
     if (!main || !R[key]) return;
     var bl = blocked(document.body.dataset.page), who = ROLES.filter(function (r) { return r[0] === (ST.role || 'owner'); })[0][1];
-    main.innerHTML = bl ? head({ title: esc(bl[0]), noBiz: true }) + '<section class="card mt-16 sx-blocked"><i class="ph-duotone ph-lock-key"></i><h2>You don\'t have access to this</h2><p>' + esc(bl[1]) + ' You\'re viewing as <b>' + esc(who) + '</b>.</p><p class="small muted">Ask the owner, Neil D., to change your permissions in Sales settings → Team permissions.</p><div class="row mt-12"><a class="btn btn-primary" href="' + L('sales') + '">Back to Sales overview</a></div></section>' : R[key]();
-    if (bl) { document.addEventListener('DOMContentLoaded', demoBar); return; }
+    var gone = bl ? '' : missing(key); // a wrong ID in the address never shows someone else's record (QA W-093)
+    main.innerHTML = gone ? gone : bl ? head({ title: esc(bl[0]), noBiz: true }) + '<section class="card mt-16 sx-blocked"><i class="ph-duotone ph-lock-key"></i><h2>You don\'t have access to this</h2><p>' + esc(bl[1]) + ' You\'re viewing as <b>' + esc(who) + '</b>.</p><p class="small muted">Ask the owner, Neil D., to change your permissions in Sales settings → Team permissions.</p><div class="row mt-12"><a class="btn btn-primary" href="' + L('sales') + '">Back to Sales overview</a></div></section>' : R[key]();
+    if (bl || gone) { document.addEventListener('DOMContentLoaded', demoBar); return; }
     document.addEventListener('DOMContentLoaded', demoBar);
     var pg = document.body.dataset.page; if (AFTER[pg]) document.addEventListener('DOMContentLoaded', function () { AFTER[pg](); });
   }

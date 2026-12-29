@@ -439,7 +439,7 @@
     if (!main) { main = document.createElement('a'); main.className = 'btn btn-sm ' + (draft ? 'btn-primary' : 'btn-ghost'); acts.prepend(main); }
     main.href = draft ? wiz : dash;
     main.innerHTML = draft ? 'Continue setup <i class="ph-bold ph-arrow-right"></i>' : 'Manage <i class="ph-bold ph-arrow-right"></i>';
-    if (cat === 'completed' && !acts.querySelector('[data-results]')) main.insertAdjacentHTML('beforebegin', `<a class="btn btn-sm btn-ghost" data-results href="../campaign-results/?c=${encodeURIComponent(id)}"><i class="ph-bold ph-chart-line-up"></i>Results</a>`);
+    if (cat === 'completed' && !acts.querySelector('[data-results]')) main.insertAdjacentHTML('beforebegin', `<a class="btn btn-sm btn-ghost" data-results href="../campaign-results/?c=${encodeURIComponent(id)}${known ? '' : '&t=' + encodeURIComponent(name)}"><i class="ph-bold ph-chart-line-up"></i>Results</a>`);
     let dots = acts.querySelector('.dots');
     if (!dots) { dots = document.createElement('button'); dots.className = 'dots'; dots.innerHTML = '<i class="ph-bold ph-dots-three"></i>'; dots.setAttribute('data-open', 'm-more'); acts.appendChild(dots); }
     dots.setAttribute('aria-label', 'More options for ' + name);

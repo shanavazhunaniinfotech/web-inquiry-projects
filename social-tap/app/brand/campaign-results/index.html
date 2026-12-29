@@ -59,10 +59,14 @@
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var S = window.stCamp, Q = new URLSearchParams(location.search);
-  var C = S.find(Q.get('c') || '') || S.seeds['summer-tasting-series'], id = C.id, title = C.title || 'Campaign';
+  if (Q.get('c') && !S.find(Q.get('c')) && !Q.get('t')) { // a wrong ID never shows another campaign (QA W-093)
+    document.querySelector('main.content').innerHTML = '<div class="page-head"><div><div class="crumbs"><a href="../campaigns/"><i class="ph-bold ph-arrow-left"></i>My campaigns</a><span>/</span><span>Not found</span></div><h1 class="mt-8">Campaign <span class="pk">not found</span></h1></div></div><section class="card mt-16 st-nf"><i class="ph-duotone ph-magnifying-glass"></i><h2>We can\'t find “' + esc(Q.get('c').slice(0, 40)) + '”</h2><p>The link may be old or mistyped. Check the ID, or pick one from the list.</p><a class="btn btn-primary" href="../campaigns/">Back to My campaigns</a></section>';
+    document.title = 'Campaign not found · Social Tap'; return;
+  }
+  var C = S.find(Q.get('c') || '') || (Q.get('c') ? { id: Q.get('c'), title: Q.get('t') } : S.seeds['summer-tasting-series']), id = C.id, title = C.title || 'Campaign';
   document.title = title + ' · Measure your impact · Social Tap';
   $('#ci-title').textContent = title;
-  $('#ci-back').textContent = title; $('#ci-back').href = '../campaign/?c=' + encodeURIComponent(id);
+  $('#ci-back').textContent = title; $('#ci-back').href = '../campaign/?c=' + encodeURIComponent(id) + (S.find(id) ? '' : '&t=' + encodeURIComponent(title));
   $('#ci-follow').href = '../campaign-new/?from=' + encodeURIComponent(id);
   var SRC = { att: 'Attributed', cor: 'Correlation', mis: 'Missing' };
   var src = function (k) { return '<span class="ci-src ' + k + '">' + SRC[k] + '</span>'; };

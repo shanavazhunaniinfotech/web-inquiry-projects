@@ -334,6 +334,7 @@
     'halo-gift': { k: 'l', img: 'post4.jpg', t: 'Halo Hair Studio gift card', s: 'halo', price: 'From £25', href: '../voucher/index.html?tab=gift&via={c}', cta: 'Buy a gift card', note: 'For the person who has everything.' }
   };
   S.pages['picks'] = function () {
+    if (qs.get('c') && !CREATORS[qs.get('c')]) { S.shell({ who: { seller: 'spring' } }); main().innerHTML = `<div class="sh-wrap"><div class="sh-card" style="text-align:center;padding:40px 20px"><div class="sh-big-ic sh-big-ic--amber"><i class="ph-duotone ph-magnifying-glass"></i></div><h1 class="sh-h1">We can't find that page</h1><p class="sh-p">The link may be old or mistyped.</p><div class="sh-btns" style="justify-content:center;margin-top:14px"><a class="btn btn--pink" href="../index.html">Back to the shop</a></div></div></div>`; return; }
     const cid = CREATORS[new URLSearchParams(location.search).get('c')] ? new URLSearchParams(location.search).get('c') : 'sarah', c = CREATORS[cid], fn = c.name.split(' ')[0];
     S.shell({ who: { creator: cid, title: 'My picks', sub: 'Local favourites in Manchester', home: '#' } });
     // collections the creator curates in their dashboard (shared demo storage); otherwise the starting set
