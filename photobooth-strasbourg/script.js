@@ -317,7 +317,7 @@ if (new URLSearchParams(location.search).has('notes')) {
     ['[data-open-quote]', 'A side panel that raises the order value', 'The quote opens in a side panel. It suggests the next print package and a second machine at real prices, with only the difference shown (+100 €). Then name and email, the only two required fields. The PDF and WhatsApp buttons work.'],
     ['#evenements', 'Each visitor finds their own event', 'A bride and an HR manager need different reasons. Each event opens the quote with the right machine already chosen. In the full site each one links to its own local SEO page.'],
     ['#deroule', 'It removes the fear of extra work', 'The main worry is "who sets it up?". Four steps, drawn as a photo strip, show that you handle it.'],
-    ['#avis', 'Reviews after the offer', 'Your real reviews, word for word, with the strongest line as the title. Next step: connect your live Google rating here.'],
+    ['#avis', 'Reviews after the offer', 'Your real reviews, with only small spelling fixes, and the strongest line as the title. Next step: connect your live Google rating here.'],
     ['#alsace', 'Real photos and real places', 'Barr, McDonald’s, Canal+: this shows Google and visitors that you work here. It supports the local SEO goal better than another block of text.'],
     ['#faq', 'The last doubts, answered', 'Price, prints, space, delivery and staff. Answers are taken from your own pages and written so Google can quote them.'],
     ['.end', 'One last clear action', 'Same action as the first screen, plus WhatsApp for people who prefer to talk. On mobile, the total and "Mon devis" stay at the bottom of the screen.']
