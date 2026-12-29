@@ -2,24 +2,30 @@
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, hover=matchMedia('(hover:hover)').matches;
 
-/* ---------- hero: line up the eyes, step back to see the whole photo ---------- */
-const eyes=$('#eyes'),es=$$('.eye');let openEye=null;const LINE=.41,FACE=.46;
-function place(){
-  const vis=es.filter(e=>getComputedStyle(e).display!=='none'),W=eyes.clientWidth,H=eyes.clientHeight,gap=parseFloat(getComputedStyle(eyes).columnGap)||0,n=vis.length;
-  const free=W-gap*(n-1),min=W<700?34:80;
-  let big=0;if(vis.includes(openEye))big=Math.min(H*openEye.dataset.r,free-min*(n-1));
-  vis.forEach(e=>{const d=e.dataset,r=+d.r,on=e===openEye,w=big?(on?big:(free-big)/(n-1)):free/n,ref=free/n;
-    // zoom so the face fills the strip and the photo always covers it
-    let z=on?1:Math.max(FACE/d.f*Math.min(1,ref/(H*.4)),LINE/d.y,(1-LINE)/(1-d.y),w/(H*r));
-    let x=w/2-d.x*r*H*z,y=on?0:LINE*H-d.y*H*z;
-    x=Math.min(0,Math.max(w-r*H*z,x));
-    e.style.width=w+'px';$('img',e).style.transform=`translate(${x}px,${y}px) scale(${z})`;e.setAttribute('aria-pressed',on)});
+/* ---------- hero: a curved gallery you stand inside ---------- */
+const ring=$('#ring'),rp=$$('.rp'),rb=$('#ringP');
+let RW=0,Rr=1,Rl=1,pos=0,vel=calm?0:20,goal=null,held=false,seen=true,still=calm,rmove=0,at=[],ready=false;
+function ringSize(){
+  RW=ring.clientWidth;const H=ring.clientHeight,small=RW<700,h=Math.min(H*.71,RW*(small?.56:.34)),gap=small?10:16;
+  Rr=Math.max(RW*.62,430);ring.style.perspective=Math.max(RW*.74,520)+'px';
+  let x=0;at=rp.map(e=>{const w=h*e.dataset.r;e.style.width=w+'px';e.style.height=h+'px';e.style.margin=`${-h/2}px 0 0 ${-w/2}px`;const c=x+w/2;x+=w+gap;return c});Rl=x;if(!ready){ready=true;pos=at[1]+(calm?90:-310)}ringDraw();
 }
-const setEye=e=>{if(openEye!==e){openEye=e;place()}};
-eyes.classList.add('noanim');place();requestAnimationFrame(()=>requestAnimationFrame(()=>eyes.classList.remove('noanim')));
-new ResizeObserver(()=>place()).observe(eyes);setTimeout(()=>eyes.classList.add('awake'),1900);
-es.forEach(e=>{if(hover)e.addEventListener('pointerenter',()=>setEye(e));e.addEventListener('click',()=>setEye(!hover&&openEye===e?null:e));e.addEventListener('focus',()=>{if(e.matches(':focus-visible'))setEye(e)})});
-if(hover)eyes.addEventListener('pointerleave',()=>setEye(null));
+const near=d=>((d+Rl/2)%Rl+Rl)%Rl-Rl/2;
+function ringDraw(){rp.forEach((e,i)=>{const a=near(at[i]-pos)/Rr,on=Math.abs(a)<1.05;e.style.visibility=on?'visible':'hidden';
+  if(on)e.style.transform=`translate3d(${Math.sin(a)*Rr}px,0,${(1-Math.cos(a))*Rr}px) rotateY(${-a}rad)`})}
+let last=0;(function tick(t){requestAnimationFrame(tick);const k=Math.min(3,(t-last)/16.7||1);last=t;if(held||!seen||document.hidden)return;
+  if(goal!==null){const d=goal-pos;pos+=calm?d:d*Math.min(1,.09*k);if(Math.abs(d)<.5)goal=null;return ringDraw()}
+  const base=still?0:.55;vel+=(base-vel)*Math.min(1,.05*k);if(Math.abs(vel)>.03){pos+=vel*k;ringDraw()}})(0);
+new ResizeObserver(ringSize).observe(ring);ringSize();new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(ring);
+const setStill=o=>{still=o;rb.classList.toggle('off',o);rb.setAttribute('aria-label',o?'Start the movement':'Pause the movement')};setStill(still);
+rb.addEventListener('click',()=>setStill(!still));
+let rx=null,rt=0;ring.addEventListener('pointerdown',e=>{if(e.target.closest('.ring-p')||e.button)return;rx=e.clientX;rt=e.timeStamp;rmove=0;vel=0;goal=null;held=true});
+addEventListener('pointermove',e=>{if(rx===null)return;const d=e.clientX-rx,dt=Math.max(1,e.timeStamp-rt);if(!d)return;rmove+=Math.abs(d);if(rmove>5)ring.classList.add('drag');pos-=d;vel=vel*.5+Math.max(-40,Math.min(40,-d/dt*16.7))*.5;rx=e.clientX;rt=e.timeStamp;ringDraw()});
+const drop=()=>{if(rx===null)return;rx=null;held=false;ring.classList.remove('drag');if(calm)vel=0};addEventListener('pointerup',drop);addEventListener('pointercancel',drop);ring.addEventListener('dragstart',e=>e.preventDefault());
+const bring=i=>{goal=pos+near(at[i]-pos);vel=0};
+rp.forEach((e,i)=>{e.addEventListener('focus',()=>{ring.scrollLeft=0;if(e.matches(':focus-visible'))bring(i)});e.addEventListener('click',()=>{if(rmove>5){rmove=0;return}show(fig(e.dataset.slug))})});
+// arrow keys turn the room; every photo stays reachable even when it is behind you
+ring.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key],i=rp.indexOf(document.activeElement);if(d&&i>-1){e.preventDefault();const n=(i+d+rp.length)%rp.length;rp[n].style.visibility='visible';rp[n].focus({preventScroll:true});bring(n)}});
 
 /* ---------- saved session ---------- */
 const KEY='darcy-rae-v2-session';let st={s:null,ph:[],add:[],z:1,w:'border-collie-river-golden-light'};
@@ -78,8 +84,9 @@ ex.addEventListener('click',e=>{if(moved>5){e.preventDefault();e.stopPropagation
 /* ---------- lightbox ---------- */
 const box=$('#lb'),bi=$('#lbI');let cur;
 const view=x=>{cur=x;const m=$('img',x);bi.src=`../img/${x.dataset.slug}-1500.webp`;bi.alt=m.alt;$('#lbC').textContent=m.alt;$('#lbS').textContent=st.ph.includes(x.dataset.slug)?'Saved to your session':'I want one like this'};
-const step=d=>{const a=shown();view(a[(a.indexOf(cur)+d+a.length)%a.length])};
-figs.forEach(x=>{$('.pr-o',x).addEventListener('click',()=>{view(x);box.showModal();lock()});$('.pr-s',x).addEventListener('click',()=>save(x.dataset.slug));$('.pr-w',x).addEventListener('click',()=>{hang(x.dataset.slug);go('#wall')})});
+const step=d=>{let a=shown();if(!a.includes(cur))a=figs;view(a[(a.indexOf(cur)+d+a.length)%a.length])};
+const show=x=>{view(x);box.showModal();lock()};
+figs.forEach(x=>{$('.pr-o',x).addEventListener('click',()=>show(x));$('.pr-s',x).addEventListener('click',()=>save(x.dataset.slug));$('.pr-w',x).addEventListener('click',()=>{hang(x.dataset.slug);go('#wall')})});
 $('.prev').addEventListener('click',()=>step(-1));$('.next').addEventListener('click',()=>step(1));
 box.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 let tx;box.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});box.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)step(d<0?1:-1)});
@@ -116,18 +123,18 @@ draw();
 
 /* ---------- layout notes for the client: ?notes=1 ---------- */
 if(new URLSearchParams(location.search).has('notes')){
-  const N=[['.hero','Seven dogs, all at eye level','People stop when something looks back at them. Every pair of eyes sits on one line, and pointing at a dog steps back to show your whole photo. The headline says what you do and where, so Google can understand the page.'],
+  const N=[['.hero','A gallery that wraps around the visitor','The first thing people see is your real work, whole and never cropped, in a room that curves around them. They can drag to look around and open any photo. The headline says what you do and where, so Google can understand the page.'],
   ['.port','Your photos hang like a gallery','Every photo is shown whole, on one center line, like prints on a wall. Visitors can filter, save the ones they love, or see any photo on a wall.'],
-  ['.quote','A real client, word for word','This is the full review from your current site. The strongest part is darker, so people who only skim still read it.'],
+  ['.quote','A real client, word for word','This is the full review from your current site. The strongest line is big, so people who only skim still read it, and the photo keeps it warm.'],
   ['.sess','Three prices side by side','You asked for pricing. Side by side makes it easy to compare and choose. These are sample prices. Choosing one opens the session panel, where they can add more.'],
   ['.wall','This sells prints for you','Most people cannot imagine how big a print is. Here they see your photo on a wall, to scale, and add it to their session. It raises the value of each booking.'],
   ['.move','Answers the biggest worry','Many owners think their dog is too wild for photos. Your kennel and agility background is the best answer. Three short steps then show how easy it is.'],
   ['.about','Your story, in your own words','People book a person they trust with their dog. This is your text from the current About page, made shorter, with your photo.'],
   ['.faq','All answers open','Nobody has to click to find an answer, and each one removes a reason to wait. The questions also match what people type into Google.'],
-  ['.cont','A form that reads like a note','Filling in a sentence feels friendlier than a list of boxes. Only a name and email are required, and what they chose is shown beside it.']];
+  ['.cont','A short, friendly form','Your photo sets the mood while they write. Only a name and email are required, and the session and photos they chose are shown above the button.']];
   let i=0;const b=document.createElement('aside');b.className='notes';b.setAttribute('aria-label','Layout notes');document.body.append(b);
-  const show=k=>{i=k;b.innerHTML=`<h2>${N[k][1]}</h2><p>${N[k][2]}</p><div><button type="button" data-d="-1">Back</button><button type="button" data-d="1">Next</button><span>${k+1} of ${N.length}</span></div>`};
-  b.addEventListener('click',e=>{const d=e.target.dataset.d;if(d){const k=(i+ +d+N.length)%N.length;$(N[k][0]).scrollIntoView();show(k);$(`[data-d="${d}"]`,b).focus({preventScroll:true})}});
-  addEventListener('scroll',()=>{let k=0;N.forEach((n,j)=>{if($(n[0]).getBoundingClientRect().top<innerHeight*.5)k=j});if(k!==i)show(k)},{passive:true});show(0);bar.remove();
+  const note=k=>{i=k;b.innerHTML=`<h2>${N[k][1]}</h2><p>${N[k][2]}</p><div><button type="button" data-d="-1">Back</button><button type="button" data-d="1">Next</button><span>${k+1} of ${N.length}</span></div>`};
+  b.addEventListener('click',e=>{const d=e.target.dataset.d;if(d){const k=(i+ +d+N.length)%N.length;$(N[k][0]).scrollIntoView();note(k);$(`[data-d="${d}"]`,b).focus({preventScroll:true})}});
+  addEventListener('scroll',()=>{let k=0;N.forEach((n,j)=>{if($(n[0]).getBoundingClientRect().top<innerHeight*.5)k=j});if(k!==i)note(k)},{passive:true});note(0);bar.remove();
 }
 })();
