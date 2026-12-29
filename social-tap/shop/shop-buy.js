@@ -18,7 +18,7 @@
     const del = method === 'express' ? 4.95 : 0;
     return { sub, disc, del, total: sub - disc + del, code: ok ? code.code : '', seller };
   }
-  const parseItems = s => (s || '').split('|').filter(Boolean).map(x => { const [p, opt, q] = x.split('~'); return { p, opt: opt || '', q: Math.max(1, +q || 1) }; }).filter(l => PRODUCTS[l.p]);
+  const parseItems = s => (s || '').split('|').filter(Boolean).map(x => { const [p, opt, q] = x.split('~'); return { p, opt: opt || '', q: Math.max(1, Math.floor(+q) || 1) }; }).filter(l => Object.prototype.hasOwnProperty.call(PRODUCTS, l.p));
   const itemsParam = items => items.map(l => [l.p, l.opt, l.q].join('~')).join('|');
   const lineName = l => PRODUCTS[l.p].name + (l.opt ? ' · ' + l.opt : '') + (l.q > 1 ? ' × ' + l.q : '');
   const ETA = 'Wed 25 – Thu 26 Mar';
@@ -162,16 +162,29 @@
      P3 · Checkout (guest) · pay before seller acceptance (§07B, §11 P1)
      ====================================================================== */
   S.pages['checkout'] = function () {
-    let items = parseItems(qs.get('items'));
-    if (!items.length) { S.shell({ who: { seller: 'spring', sub: 'Secure checkout' } }); main().innerHTML = `<div class="sh-wrap"><div class="sh-card" style="text-align:center;padding:40px 20px"><div class="sh-big-ic sh-big-ic--amber"><i class="ph-duotone ph-shopping-bag"></i></div><h1 class="sh-h1">Your basket is empty</h1><p class="sh-p">Pick something from the shop first.</p><div class="sh-btns" style="justify-content:center;margin-top:14px"><a class="btn btn--pink" href="../index.html">Back to the shop</a></div></div></div>`; return; }
-    // never more than the stock left for that option (a quantity typed into the address is capped)
+    // a link can name anything, so every line is checked against what the seller really has (QA W-098)
+    const asked = parseItems(qs.get('items')), gone = [], items = [];
     let capped = '';
-    items.forEach(l => { const pp = PRODUCTS[l.p], o = pp.opt && pp.opt.list.find(x => x[0] === l.opt), left = o ? o[1] : pp.pre ? 2 : 5; if (left > 0 && l.q > left) { l.q = left; capped = `Only ${left} left of ${pp.name}${l.opt ? ' (' + l.opt + ')' : ''}, so we've set the quantity to ${left}.`; } });
+    asked.forEach(l => {
+      const pp = PRODUCTS[l.p], o = pp.opt && pp.opt.list.find(x => x[0] === l.opt), pre = !!(o && pp.pre && pp.pre.opt === l.opt);
+      if (pp.opt && !o) { gone.push(l.opt ? `${pp.name} doesn't come in "${l.opt}".` : `Choose an option for ${pp.name} first.`); return; }
+      if (!pp.opt && !(PICK_LIB[l.p] && PICK_LIB[l.p].opt === l.opt)) l.opt = '';
+      const left = pre ? 2 : o ? o[1] : 5;
+      if (left < 1) { gone.push(`${pp.name} (${l.opt}) is sold out.`); return; }
+      const same = items.find(x => x.p === l.p && x.opt === l.opt), line = same || l;
+      if (same) same.q += l.q; else items.push(l);
+      if (line.q > left) { line.q = left; capped = `Only ${left} left of ${pp.name}${l.opt ? ' (' + l.opt + ')' : ''}, so we've set the quantity to ${left}.`; }
+    });
+    if (!items.length) {
+      const p0 = asked.length ? PRODUCTS[asked[0].p] : null;
+      S.shell({ who: { seller: p0 ? p0.seller : 'spring', sub: 'Secure checkout' } });
+      main().innerHTML = `<div class="sh-wrap"><div class="sh-card" style="text-align:center;padding:40px 20px"><div class="sh-big-ic sh-big-ic--amber"><i class="ph-duotone ph-shopping-bag"></i></div><h1 class="sh-h1">${p0 ? 'You can\'t buy this one' : 'Your basket is empty'}</h1><p class="sh-p">${p0 ? gone.map(esc).join('<br>') + '<br>Nothing has been charged.' : 'Pick something from the shop first.'}</p><div class="sh-btns" style="justify-content:center;margin-top:14px">${p0 ? `<a class="btn btn--pink" href="../product/index.html?p=${p0.id}">See what's available</a><a class="btn btn--ghost" href="../index.html">Back to the shop</a>` : '<a class="btn btn--pink" href="../index.html">Back to the shop</a>'}</div></div></div>`; return;
+    }
     const via = qs.get('via'), seller = SELLERS[PRODUCTS[items[0].p].seller], free = items.every(l => PRODUCTS[l.p].price === 0);
     let method = qs.get('m') === 'collect' ? 'collect' : 'delivery', code = via === 'maya' && seller.id === 'spring' ? (linkCode(seller.id) || CODES.MAYA10).code : '';
     const bar = S.shell({ who: { seller: seller.id, sub: 'Secure checkout' }, demo: free ? '' : '<label>Demo: payment <select id="demo-pay"><option value="ok">succeeds</option><option value="fail">is declined by the bank</option></select></label>' });
     const deadline = dt(addH(NOW, 24));
-    main().innerHTML = `<div class="sh-wrap"><h1 class="sh-h1">Checkout</h1><p class="sh-muted" style="margin:0 0 18px">You're buying from <b>${esc(seller.legal)}</b>. No account needed.</p>
+    main().innerHTML = `<div class="sh-wrap"><h1 class="sh-h1">Checkout</h1><p class="sh-muted" style="margin:0 0 18px">You're buying from <b>${esc(seller.legal)}</b>. No account needed.</p>${gone.length ? `<div class="sh-note sh-note--amber" role="status" style="margin-bottom:16px"><i class="ph-duotone ph-warning-circle"></i><p>${gone.map(esc).join('<br>')} We've left it out of your order.</p></div>` : ''}
       <div class="sh-main-side"><div>
         <section class="sh-card" id="s-contact"><div class="sh-section-head" style="margin-bottom:8px"><h2 class="sh-h2">1. Your details</h2><button type="button" class="sh-link" id="demo-fill"><i class="ph-bold ph-magic-wand"></i>Demo: fill example details</button></div>
           <div class="sh-row2">${field('Full name', '<input class="sh-in" id="c-name" autocomplete="name" data-req data-fmt="name" maxlength="80">', 'Enter your full name')}${field('Email', '<input class="sh-in" id="c-email" type="email" autocomplete="email" data-req>', 'Enter a valid email', 'for your receipt')}</div>
