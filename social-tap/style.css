@@ -1939,3 +1939,11 @@ main > .section > .container { position: relative; z-index: 1; }
 
 /* ---------- QA 29 Dec, W-076: the text keeps clear of the pink shape ---------- */
 @media (min-width: 1025px) and (max-width: 1240px) { .why-bar { padding-right: 144px; } }
+
+/* ---------- QA 29 Dec, W-077: popups keep the same space on every side, and the chat button is hidden while one is open ---------- */
+body:has(:is(.modal, .pv, .sbk-modal, .panel, .matching).is-on) :is(.stc-fab, .stc-panel) { display: none; }
+@media (max-width: 680px) {
+  .modal { padding: 16px; }
+  .modal-box { height: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 22px; }
+  .modal-close { position: sticky; display: grid; top: 12px; right: auto; width: 44px; height: 44px; margin: 12px 12px -56px auto; }
+}

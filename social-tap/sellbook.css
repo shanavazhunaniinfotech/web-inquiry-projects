@@ -186,3 +186,18 @@ html.sbk-lock { overflow: hidden; }
 .sbk-p > .sbk-pimg { margin-bottom: 8px; }   /* W-053 */
 /* QA 29 Dec, W-068: on phones the shop picture uses the full width, so the space is the same on both sides */
 @media (max-width: 640px) { .sbk-mock, .sbk-sec-head .sbk-mock { max-width: 480px; margin-left: auto; margin-right: auto; width: 100%; } }
+
+/* QA 29 Dec, W-077: space around the preview popup on phones too */
+@media (max-width: 640px) {
+  .sbk-modal { padding: 16px; }
+  .sbk-sheet { border-radius: 22px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+}
+/* the X stays in view while the preview scrolls, on every size */
+.sbk-sheet > .sbk-side { grid-area: 1 / 1; }
+.sbk-sheet > .sbk-live { grid-area: 1 / 2; }
+.sbk-sheet > .sbk-x { grid-area: 1 / 2; position: sticky; top: 12px; right: auto; z-index: 3; justify-self: end; align-self: start; margin: 12px 12px 0 0; box-shadow: var(--shadow); }
+@media (max-width: 900px) {
+  .sbk-sheet > .sbk-live { grid-area: 1 / 1; }
+  .sbk-sheet > .sbk-side { grid-area: 2 / 1; }
+  .sbk-sheet > .sbk-x { grid-area: 1 / 1 / 3 / 2; }
+}
