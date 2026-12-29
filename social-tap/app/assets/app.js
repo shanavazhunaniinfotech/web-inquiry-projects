@@ -651,7 +651,7 @@
     const d = /(\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?(?: (20\d\d))?/i.exec(s); if (d) return Date.UTC(+(d[3] || 2026), MON[d[2].toLowerCase()], +d[1]) + at;
     const m = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (20\d\d)/i.exec(s); if (m) return Date.UTC(+m[2], MON[m[1].toLowerCase()], 1);
     if (/^(online )?now\b|^just now/i.test(s)) return today + DAY - 1;
-    const a = /(\d+) (minute|hour|day|week|month)s? ago/i.exec(s); if (a) return today + DAY - 2 - a[1] * { minute: 6e4, hour: 36e5, day: DAY, week: 7 * DAY, month: 30 * DAY }[a[2].toLowerCase()];
+    const a = /(\d+) (min|h(?:ou)?r|day|week|month)(?:ute)?s? ago/i.exec(s); if (a) return today + DAY - 2 - a[1] * { min: 6e4, hr: 36e5, hour: 36e5, day: DAY, week: 7 * DAY, month: 30 * DAY }[a[2].toLowerCase()];
     return /^today/i.test(s) ? today + at : /^yesterday/i.test(s) ? today - DAY + at : /^tomorrow/i.test(s) ? today + DAY + at : null;
   };
   const place = new WeakMap(), seen = new WeakMap(), kept = new Map(); let n = 0;

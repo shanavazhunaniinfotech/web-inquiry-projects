@@ -81,7 +81,7 @@
   css.textContent =
     '.ld{display:flex;flex-direction:column;gap:18px}' +
     '.ld-h{font-size:clamp(26px,2.6vw,34px);font-weight:900;font-style:italic;text-transform:uppercase;font-stretch:112%;line-height:1}' +
-    '.ld-head p{margin-top:6px;font-size:16px}' +
+    '.ld-head p{margin-top:6px;font-size:16px}@media(max-width:680px){.ld-head p{margin-top:10px}.ld-h{line-height:1.1}}' +
     '.ld-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.25fr) minmax(0,.8fr);gap:20px;align-items:stretch}' +
     '.ld-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius,20px);padding:20px;display:flex;flex-direction:column;min-width:0}' +
     '.ld-hero{position:relative;overflow:hidden;background:var(--ink);border-color:var(--ink);color:#fff;gap:14px}' +

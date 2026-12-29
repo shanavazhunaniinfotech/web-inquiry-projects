@@ -313,21 +313,26 @@ a.sx-ev:hover { filter: brightness(.97); }
 .sx-demo-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; }
 .sx-demo-row b { display: block; font-size: 14px; color: var(--ink); }
 .sx-demo-row small { display: block; font-size: 12.5px; color: var(--muted); }
-/* the panel is as wide as the screen (QA A-039), so its options sit side by side; an odd last row still fills the width */
+/* 855px wide on desktop, the full width below that (QA A-039, Creator's picks A-013); options sit two in a row and an odd last one fills its row */
 .top .sx-demo-panel :is(p, span, b, small) { white-space: normal; } /* the top bar keeps its own labels on one line; here the text wraps, so the switches stay in view */
 .sx-demo-row > span:first-child { flex: 1; min-width: 0; }
 .top:has(.sx-demo-panel:not([hidden])) { z-index: 45; } /* above the side menu while open */
 @media (min-width: 681px) {
-  .sx-demo-panel { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; padding: 20px; }
+  .sx-demo-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 20px; }
   .sx-demo-panel > * { grid-column: 1 / -1; }
-  .sx-demo-panel > .sx-demo-row { grid-column: span 2; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; }
+  .sx-demo-panel > .sx-demo-row { grid-column: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; }
   .sx-demo-panel > .sx-demo-row:hover { border-color: var(--pink); }
-  .sx-demo-panel > .sx-demo-row:nth-child(6):nth-last-child(3), .sx-demo-panel > .sx-demo-row:nth-child(7):nth-last-child(2) { grid-column: span 3; }
+  .sx-demo-panel > .sx-demo-row:nth-child(7):nth-last-child(2) { grid-column: 1 / -1; }
   .sx-demo-panel > .btn-block { width: auto; justify-self: end; }
 }
-@media (min-width: 681px) and (max-width: 1100px) {
-  .sx-demo-panel > .sx-demo-row { grid-column: span 3; }
-  .sx-demo-panel > .sx-demo-row:nth-child(7):nth-last-child(2) { grid-column: 1 / -1; }
+@media (min-width: 1101px) {
+  .sx-demo { position: static; } .top-right:has(> .sx-demo) { position: relative; }
+  .sx-demo-panel { position: absolute; left: auto; right: 0; top: calc(100% + 10px); width: min(855px, calc(100vw - 320px)); max-height: calc(100vh - 90px); }
+}
+@media (max-width: 680px) {
+  .sx-demo-panel { max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); padding: 0 14px 14px; gap: 6px; }
+  .sx-demo-h { position: sticky; top: 0; z-index: 2; background: #fff; padding: 12px 0 8px; }
+  .sx-demo-x { width: 40px; height: 40px; }
 }
 .sx-lg { width: 14px; height: 14px; border-radius: 4px; display: inline-block; background: var(--pink-50); border: 0; border-left: 3px solid var(--pink); }
 
@@ -498,3 +503,16 @@ div.sx-phone { background: #fff; border: 1px solid var(--line); border-radius: 1
   .sx-form.sx-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
   .sx-form.sx-two > :not(.field) { grid-column: 1 / -1; } .sx-form.sx-two > .btn { justify-self: start; }
 }
+/* 29 Dec QA: Creator's picks A-031 to A-033, Brand B-062, Admin A-067 */
+.card-pad-0 > div.sx-pad:last-child { padding-bottom: 20px; }
+@media (min-width: 681px) and (max-width: 1100px) {
+  .sx-gifts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sx-gifts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  body[data-page="sales-activity"] .sx-feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  body[data-page="sales-activity"] .sx-feed > .li:nth-child(2) { border-top: 0; padding-top: 0; }
+  body[data-page="sales-activity"] .sx-feed > .li:nth-last-child(2):nth-child(odd) { padding-bottom: 0; }
+  .li.sx-prop { flex-wrap: nowrap; } .list > .li.sx-prop > .li-main { flex: 1 1 0; }
+}
+.sx-emt { table-layout: fixed; min-width: 760px; } .sx-emt th:nth-child(1) { width: 34%; } .sx-emt th:nth-child(2) { width: 12%; } .sx-emt th:nth-child(4) { width: 212px; }
+.sx-emb { display: flex; gap: 6px; justify-content: flex-end; } .sx-emx:hover { color: var(--red); border-color: var(--red); }
+.sx-emf .chip { padding: 5px 11px; font-size: 13px; min-height: 0; } .sx-mail-body ul { padding-left: 20px; }
+@media (max-width: 680px) { .sx-em3 { grid-template-columns: minmax(0, 1fr); } }
