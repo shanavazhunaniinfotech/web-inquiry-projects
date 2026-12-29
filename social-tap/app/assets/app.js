@@ -284,8 +284,6 @@
     const savedTab = (like, on) => {
       const row = like.closest('[data-cat]'), tab = row && $$('[data-filter] [data-tab="saved"]').find(t => row.matches(t.closest('[data-filter]').dataset.filter)); if (!tab) return;
       row.dataset.cat = row.dataset.cat.split(' ').filter(c => c && c !== 'saved').concat(on ? 'saved' : []).join(' ');
-      const n = $$(tab.closest('[data-filter]').dataset.filter).filter(r => (r.dataset.cat || '').split(' ').includes('saved')).length;
-      [$('.n', tab), ...$$('[data-saved-n]')].forEach(x => { if (x) x.textContent = n; });
     };
 
     // chips (data-toggle) and option cards (.opt; parent [data-single] = only one)
@@ -616,6 +614,25 @@
   }, true);
   var t = 0; new MutationObserver(function () { if (!t) t = requestAnimationFrame(function () { t = 0; sync(); }); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   sync();
+})();
+/* the numbers on list tabs (and the boxes that open a tab) always match the rows in the list (QA B-071).
+   Messages are left out: their number counts messages, not conversations. */
+(() => {
+  document.querySelectorAll('[data-tabs][data-filter]').forEach(bar => {
+    const rows = () => [...document.querySelectorAll(bar.dataset.filter)].filter(r => r.dataset.cat !== undefined), first = rows()[0];
+    if (!first || first.matches('.conv')) return;
+    const put = (el, v) => { if (el && el.textContent !== String(v)) el.textContent = v; };
+    const count = () => {
+      const l = rows();
+      bar.querySelectorAll('[data-tab]').forEach(t => {
+        const k = t.dataset.tab, v = k === 'all' ? l.length : l.filter(r => r.dataset.cat.split(' ').includes(k)).length;
+        put(t.querySelector('.n'), v); document.querySelectorAll(`[data-tab-jump="${k}"] .stat-val`).forEach(x => put(x, v));
+        if (k === 'saved') document.querySelectorAll('[data-saved-n]').forEach(x => put(x, v));
+      });
+    };
+    new MutationObserver(count).observe(first.parentNode, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-cat'] });
+    count();
+  });
 })();
 /* rows of tabs that slide: start with the open tab in view (QA B-032) */
 (() => {
