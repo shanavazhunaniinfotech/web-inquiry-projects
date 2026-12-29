@@ -13,7 +13,7 @@ const M = {
     { n: '400 impressions', d: 'Photos illimitées', p: 499, q: 400 }, { n: 'Impressions illimitées', d: 'Pendant 6 heures', p: 699, q: 1e9 }] },
   v360: { name: 'Videobooth 360', img: 'video360', tag: 'Vidéo au ralenti, en musique', f: [
     { n: '2 h avec animatrice', d: 'Vidéos illimitées', p: 579 }, { n: '3 h avec animatrice', d: 'Vidéos illimitées', p: 619 },
-    { n: '6 h avec animatrice', d: 'Vidéos illimitées', p: 739 }, { n: '1 jour en libre-service', d: 'Après une formation, caution 2 500 €', p: 1399 }] }
+    { n: '6 h avec animatrice', d: 'Vidéos illimitées', p: 739 }, { n: '1 jour en libre-service', d: 'Après une formation, caution 2 500 €', p: 1399 }] }
 };
 const EV = {
   mariage: { n: 'Mariage', m: 'mirror', g: 120, img: 'signature', t: 'Vos invités signent leur photo du doigt sur le miroir, et repartent avec vos prénoms et votre date.', p: ['Léa & Tom', '12 juin 2027, Strasbourg'], tpl: 'village' },
@@ -307,6 +307,7 @@ new IntersectionObserver(async (x, o) => {
 
 /* ---------- design notes for the presentation: open the page with ?notes=1 ---------- */
 if (new URLSearchParams(location.search).has('notes')) {
+  $$('.ver a').forEach(a => a.search = '?notes=1');
   const N = [
     ['#accueil', 'The price is one click from the headline', 'Today the first screen only offers "Réservez !", which leads to a blank message form. Here a visitor picks event, machine and date, then sees a price. Instant Event asks for 11 details and gives no answer until later the same day. Answering first is how you win the enquiry.'],
     ['#stage', 'The page works like the product', 'Press the red button: 3, 2, 1, flash, and a print comes out. The visitor understands the product without reading. The photo is your own, taken at a real party with your mirror.'],
