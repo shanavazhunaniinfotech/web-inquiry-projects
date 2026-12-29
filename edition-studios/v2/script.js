@@ -3,11 +3,11 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => t * t * (3 - 2 * t);
 const P = window.PROJECTS, byId = Object.fromEntries(P.map(p => [p.id, p])), say = t => { $('#live').textContent = t; };
-const TYPES = { home: ['A home', 'corson-1'], condo: ['A condominium', 'corson-3'], retail: ['A shop', 'zim-3'], hospitality: ['A bar or restaurant', 'fogg-1'] };
+const TYPES = { home: ['A home', 'corson-1'], restaurant: ['A restaurant', 'max-1'], bar: ['A bar', 'fogg-1'], resort: ['A resort', 'fogg-11'] };
 const CARE = ['Architectural drawings and details', 'Material sampling', 'Procurement'];
 const saved = [], care = new Set(), pic = (n, s = '-s') => `../assets/${n}${s}.webp`;
 
-/* ---- Opening: walk through the doorway while the two halves of the logo meet in the header ---- */
+/* ---- Opening: the logo sits in the centre and moves into the header as you walk through the doorway ---- */
 const mark = $('#mark'), [mE, mS] = $$('svg', mark), hero = $('#hero'), room = $('.room'), walls = $('.walls'), orig = $('.orig'), cut = $('.cut'), veil = $('.veil'), copy = $('.intro0');
 const E = 154.450, G = 14.750, T = 181.090, LH = 28.690;            // logo proportions from the logo file
 const DX = .4637, DY = .62, DW = .2635;                          // where the doorway sits in the photo
@@ -17,26 +17,27 @@ function size() {
   const fh = $('.frame').offsetHeight, iw = Math.max(W, fh * 1.5), ih = iw / 1.5, x = clamp(W * (small ? .5 : DX) - iw * DX, W - iw, 0), y = (fh - ih) * .7;
   [room, orig, cut].forEach(i => { i.style.width = iw + 'px'; i.style.height = ih + 'px'; i.style.left = x + 'px'; i.style.top = y + 'px'; });
   const ox = x + iw * DX, oy = y + ih * DY; walls.style.transformOrigin = `${ox}px ${oy}px`; room.style.transformOrigin = `${iw * DX}px ${ih * DY}px`;
-  const pad = W <= 900 ? 20 : W <= 1180 ? 32 : 48, dl = ox - iw * DW / 2, dr = ox + iw * DW / 2, dk = (W < 350 ? 116 : W <= 640 ? 148 : W <= 1180 ? 200 : 236) / (E + G + T);
+  const pad = W <= 900 ? 20 : W <= 1180 ? 32 : 48, dk = (W < 350 ? 116 : W <= 640 ? 148 : W <= 1180 ? 200 : 236) / (E + G + T);
   to = { k: dk, ex: pad, sx: pad + (E + G) * dk, ey: (bar - LH * dk) / 2, sy: (bar - LH * dk) / 2 };
-  if (small) { const k = Math.min(W - pad * 2, 560) / T, base = copy.getBoundingClientRect().top - $('.frame').getBoundingClientRect().top - 26; from = { k, ex: pad, sx: pad, sy: base - LH * k, ey: base - LH * k * 2.350 }; }
-  else { const k = Math.min((dl - pad - 34) / E, (W - pad - dr - 34) / T), yy = fh * .47 - LH * k / 2; from = { k, ex: pad, sx: W - pad - T * k, ey: yy, sy: yy }; }
+  if (small) { const k = Math.min(W - pad * 2, 520) / T, mid = fh * .43; from = { k, ex: (W - E * k) / 2, sx: (W - T * k) / 2, ey: mid - LH * k * 1.200, sy: mid + LH * k * .200 }; }
+  else { const k = Math.min(W * .76, 1500) / (E + G + T), yy = fh * .47 - LH * k / 2, ex = (W - (E + G + T) * k) / 2; from = { k, ex, sx: ex + (E + G) * k, ey: yy, sy: yy }; }
   wall(); paint();
 }
 function paint() {
   const y = scrollY, len = hero.offsetHeight - H, p = calm ? +(y > H * .3) : clamp(y / len), q = ease(clamp((p - .03) / .4)), m = k => from[k] + (to[k] - from[k]) * q, k = from.k + (to.k - from.k) * (small ? clamp(q / .6) : q);
-  mark.style.width = (q > .5 ? (E + G + T) * k : E * k) + 'px'; mark.style.height = LH * k + 'px'; mark.style.transform = `translate(${m('ex')}px,${m('ey')}px)`;
-  mE.style.width = E * k + 'px'; mS.style.width = T * k + 'px'; mS.style.transform = `translate(${small ? Math.min((E + G) * k * clamp(q / .6), W - 2 * from.ex - T * k) : m('sx') - m('ex')}px,${m('sy') - m('ey')}px)`;
+  const ex = m('ex'), gap = from.sx - from.ex, sx = small ? Math.min(gap + ((E + G) * k - gap) * clamp(q / .35), W - ex - T * k - 8) : (E + G) * k;
+  mark.style.width = (small && q < .5 ? T : E + G + T) * k + 'px'; mark.style.height = LH * k + 'px'; mark.style.transform = `translate(${ex}px,${m('ey')}px)`;
+  mE.style.width = E * k + 'px'; mS.style.width = T * k + 'px'; mS.style.transform = `translate(${sx}px,${m('sy') - m('ey')}px)`;
   if (!calm && y < hero.offsetHeight) { const z = Math.pow(clamp(p / .88), 1.700); walls.style.transform = `scale(${1 + z * 5.200})`; walls.style.visibility = z >= 1 ? 'hidden' : ''; orig.style.opacity = 1 - clamp((p - .07) / .11); room.style.transform = `scale(${1 + clamp(p / .95) * .1})`; veil.style.opacity = 1 - clamp((p - .16) / .28); copy.style.opacity = 1 - clamp((p - .04) / .16); copy.style.visibility = p > .2 ? 'hidden' : ''; }
   document.body.classList.toggle('solid', calm ? y > H * .3 : p > .43);
-  walkTo(); drift();
+  walkTo(); drift(); swell();
 }
 
 /* ---- Gallery wall: scrolling down walks you along the projects ---- */
 const gal = $('#projects'), walk = $('#walk'), viewEl = $('#view'), pj = $$('.pj'), tabs = $$('#tabs button'); let dist = 0, at = [];
 function wall() { if (W <= 900) { gal.style.height = ''; dist = 0; return; } dist = Math.max(0, walk.scrollWidth - W); gal.style.height = dist + H - bar + 'px'; at = pj.map(p => p.offsetLeft - W * .09); }
 const gTop = () => gal.getBoundingClientRect().top + scrollY - bar;
-function walkTo() { if (!dist) return; const x = clamp(scrollY - gTop(), 0, dist); walk.style.transform = `translate3d(${-x}px,0,0)`; tabs.forEach((t, i) => { const a = i ? at[i] - W * .35 : 0, b = i < 4 ? at[i + 1] - W * .35 : dist; t.style.setProperty('--p', clamp((x - a) / (b - a))); t.classList.toggle('on', x >= a && x < b || (i === 4 && x >= b)); }); }
+function walkTo() { if (!dist) return; const x = clamp(scrollY - gTop(), 0, dist); walk.style.transform = `translate3d(${-x}px,0,0)`; tabs.forEach((t, i) => { const a = i ? at[i] - W * .35 : 0, b = i < pj.length - 1 ? at[i + 1] - W * .35 : dist; t.style.setProperty('--p', clamp((x - a) / (b - a))); t.classList.toggle('on', x >= a && x < b || (i === pj.length - 1 && x >= b)); }); }
 const goTo = i => scrollTo({ top: gTop() + Math.min(at[i], dist), behavior: calm ? 'instant' : 'smooth' });
 viewEl.addEventListener('scroll', () => { if (dist) viewEl.scrollLeft = 0; });
 walk.addEventListener('focusin', e => { if (!dist || !e.target.matches(':focus-visible')) return; viewEl.scrollLeft = 0; walkTo(); const r = e.target.getBoundingClientRect(); if (r.left < 40 || r.right > W - 40) scrollTo({ top: gTop() + clamp(r.left + clamp(scrollY - gTop(), 0, dist) - W * .15, 0, dist), behavior: 'instant' }); walkTo(); });
@@ -45,6 +46,9 @@ pj.forEach(p => { const c = $('.cap', p).cloneNode(true); c.className = 'capm'; 
 
 const sp = $('.sp'), spi = $('.sp img');
 function drift() { if (calm) return; const r = sp.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return; spi.style.transform = `translateY(${-clamp((H - r.top) / (H + r.height)) * 15}%)`; }
+// "Homes" starts small and grows to the full screen as you scroll
+const grow = $('#grow'), gcard = $('.gcard');
+function swell() { if (calm) return; const r = grow.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return; const p = ease(clamp((H * .7 - r.top) / (H * .7 - bar + (r.height - gcard.offsetHeight) * .8))), s = small ? .56 : .34; gcard.style.transform = `scale(${s + (1 - s) * p})`; }
 let tick = 0; addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; paint(); }); }, { passive: true });
 addEventListener('resize', size); addEventListener('load', size); document.fonts && document.fonts.ready.then(size);
 
@@ -57,7 +61,7 @@ new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect()
 
 /* ---- Your edition: saved projects, shown on the cover and sent with the enquiry ---- */
 function render() {
-  $$('[data-count]').forEach(b => b.textContent = saved.length); $('.ed').classList.toggle('has', saved.length > 0); $('.pill').hidden = !saved.length;
+  $$('[data-count]').forEach(b => b.textContent = saved.length); $('.ed').classList.toggle('has', saved.length > 0);
   $$('[data-save]').forEach(b => { const on = saved.includes(b.dataset.save); b.setAttribute('aria-pressed', on); $('span', b).textContent = on ? 'Saved' : 'Save'; });
   $('#saved').innerHTML = saved.length ? saved.map(id => { const p = byId[id]; return `<li><button class="im" type="button" data-view="${id}" aria-label="View ${p.name} photos"><img src="${pic(p.photos[0][0])}" alt=""></button><span class="t">${p.name}</span><button class="x" type="button" data-rm="${id}" aria-label="Remove ${p.name}"></button></li>`; }).join('') : '<li class="none">Nothing saved yet. Add the projects you like, so we understand your taste before we speak.</li>';
   const rest = P.filter(p => !saved.includes(p.id)), kinds = saved.map(i => byId[i].kind.split(',')[0]); rest.sort((a, b) => kinds.includes(b.kind.split(',')[0]) - kinds.includes(a.kind.split(',')[0]));
@@ -140,12 +144,12 @@ ask(0, false);
 /* ---- Layout notes for the client: add ?notes=1 to the link ---- */
 if (new URLSearchParams(location.search).get('notes') === '1') {
   const N = {
-    1: ['Opening', 'One wide photo with your logo over it, like the Acne Studios opening you liked. The logo sits on the two walls. As you scroll, you walk through the door and the logo moves into the header.'],
+    1: ['Opening', 'One wide photo with your logo in the centre, like Acne Studios. As you scroll, you walk through the door and the logo moves up into the header.'],
     2: ['Intro', 'The line from your logo file, with lots of space around it. It says who you are in one breath.'],
-    3: ['Projects', 'Your work hangs on a white wall, like a gallery. Scroll and you walk past it. The names below jump to any project.'],
-    4: ['Services', 'Each visitor picks their own type of space, and the enquiry starts with that answer already filled in.'],
+    3: ['Projects', 'Three projects now, so people reach the next part quickly. Your homes come first. The names below jump to any project.'],
+    4: ['What we design', 'From small to big with the words over the photos, like Kinfolk. Homes grow to the full screen because they are your main work.'],
     5: ['Process', 'Many people do not know what an interior architect does. Dragging the drawing into the real room shows it in one second. Your six steps are below.'],
-    6: ['Studio', 'After the work, a short note about the people behind it. It builds trust before the enquiry.'],
+    6: ['Studio', 'One more large photo further down the page, with the words over it. Your own studio text goes below.'],
     7: ['Enquiry', 'Three small questions feel easier than one long form. The framed photo and wall label change with each answer, so their project already feels real. Saved projects are sent with it.']
   };
   $$('[data-note]').forEach(x => { const n = N[x.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${n[0]}</b>${n[1]}${x.dataset.note === '1' ? ' <a href="./">See it without notes</a>' : ''}`; $('.intro0,.ghd,.wrap', x).prepend(d); });
