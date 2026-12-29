@@ -240,13 +240,14 @@
     if (['accepted', 'dispatched', 'delivered'].indexOf(r.st) > -1) tl.push(['check', 'Accepted by the seller', 'Terms v3 recorded', r.live ? (/\d:\d\d/.test(r.date) ? r.date.replace(/, [^,]*$/, '') : r.date) + ', ' + (r.stAt || r.time || '2:05pm') : r.date + ', 11:02', 'Neil D.', 1]);
     if (r.st === 'dispatched' || r.st === 'delivered') tl.push(['truck', 'Dispatched', r.track || 'Royal Mail · JD0098 4410 GB', r.date.replace(/^\d+/, function (d) { return +d + 1; }) + ', 09:30', 'Front desk', 1]);
     if (r.st === 'delivered') tl.push(['package', 'Proof of delivery', 'Signed for · photo on file', (r.delivered || '') + ', 13:20', 'Royal Mail', 1]);
-    if (r.refund) tl.push(['arrow-u-up-left', 'Part refund ' + money(r.refund), 'Reason: one item returned. Commission and fee adjusted.', '12 Mar 2026, 11:20', 'Neil D.', 1]);
+    var first = (D.R.filter(function (x) { return x.id === r.id; })[0] || {}).refund; // later refunds add their own line
+    if (first) tl.push(['arrow-u-up-left', 'Part refund ' + money(first), 'Reason: one item returned. Commission and fee adjusted.', '12 Mar 2026, 11:20', 'Neil D.', 1]);
     if (r.st === 'declined' || r.st === 'timed-out') tl.push(['arrow-u-up-left', 'Full refund requested', money(r.paid) + ' · ' + (r.reason || r.match), r.date + ', 16:00', r.st === 'timed-out' ? 'System (deadline)' : 'Neil D.', 1]);
     if (r.out === 'available') tl.push(['coins', 'Payout available', 'Eligible ' + r.release + ' · cleared and undisputed', r.release + ', 00:01', 'System', 1]);
     else if (r.release) tl.push(['hourglass-medium', 'Payout expected', 'Eligible ' + r.release + ' if cleared and undisputed', '', '', 0]);
     (X.ST.rec[r.id] && X.ST.rec[r.id].notes || []).forEach(function (n) { tl.push(['note-pencil', n.t, n.d, n.at, n.by, 1]); });
     var acts = r.st === 'awaiting' ? '<button type="button" class="btn btn-primary" data-decide="' + r.id + '"><i class="ph-bold ph-check"></i>Accept or decline</button>' :
-      (r.kind === 'order' && ['accepted', 'dispatched', 'delivered'].indexOf(r.st) > -1 ? '<button type="button" class="btn btn-ghost" data-refund="' + r.id + '"><i class="ph-bold ph-arrow-u-up-left"></i>Refund</button>' : '') + '<button type="button" class="btn btn-ghost" data-attr="' + r.id + '"><i class="ph-bold ph-pencil-simple"></i>Correct credit</button>';
+      (r.kind === 'order' && ['accepted', 'dispatched', 'delivered'].indexOf(r.st) > -1 && refundLeft(r) > 0 ? '<button type="button" class="btn btn-ghost" data-refund="' + r.id + '"><i class="ph-bold ph-arrow-u-up-left"></i>Refund</button>' : '') + '<button type="button" class="btn btn-ghost" data-attr="' + r.id + '"><i class="ph-bold ph-pencil-simple"></i>Correct credit</button>';
     return X.head({ sec: 'perf', crumbs: '<a href="' + L('sales-performance') + '#transactions"><i class="ph-bold ph-arrow-left"></i>Transactions</a><span>/</span><span>' + esc(r.id) + '</span>', title: 'Order <span class="pk">' + esc(r.id) + '</span>', sub: esc(r.buyer) + ' · ' + esc(r.item) + ' · ' + esc(D.BIZ[r.biz].name), noBiz: true, actions: acts }) +
       '<div class="sx-pills mt-12"><span>Payment ' + X.payB(r) + '</span><span>Order ' + X.stB(r) + '</span><span>Withdrawal ' + X.outB(r) + '</span></div>' +
       '<div class="grid g-main mt-16"><div class="stack">' +
@@ -263,16 +264,19 @@
   };
   function note(id, t, d) { var cur = X.ST.rec[id] && X.ST.rec[id].notes || []; cur.push({ t: t, d: d, at: X.stamp(), by: 'Neil D.' }); X.set(id, { notes: cur }); }
   X.note = note;
+  // what can still be refunded: nothing once the whole payment went back (QA A-069)
+  function refundLeft(r) { return r.pay === 'refunded' || r.pay === 'refund-requested' ? 0 : Math.max(0, Math.round((r.paid - (r.refund || 0)) * 100) / 100); }
   X.refundDialog = function (id, after) {
-    var r = X.rec(id), max = r.paid - (r.refund || 0);
+    var r = X.rec(id), max = refundLeft(r);
+    if (max <= 0) { X.toast(r.id + ' is already fully refunded'); return; }
     var b = X.open({ tag: 'Refund', title: 'Refund ' + esc(r.id), body: '<p class="muted">' + esc(r.item) + ' · ' + money(r.paid) + ' paid' + (r.refund ? ' · ' + money(r.refund) + ' already refunded' : '') + '</p><div class="field mt-12"><label>How much?</label><div class="chips" data-single id="sx-rf-amt"><button type="button" class="chip is-on" data-toggle data-v="' + max + '">Full: ' + money(max) + '</button><button type="button" class="chip" data-toggle data-v="' + (max / 2) + '">Half: ' + money(max / 2) + '</button></div></div>' +
       '<div class="field mt-12"><label for="sx-rf-why">Reason</label><select class="select" id="sx-rf-why"><option>Item returned</option><option>Damaged in transit</option><option>Not as described</option><option>Goodwill</option></select></div><div class="sx-ex-sum mt-12" id="sx-rf-calc"></div>', foot: '<button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="button" class="btn btn-primary" id="sx-rf-go">Request refund</button>' });
     var amt = function () { return +$('#sx-rf-amt .chip.is-on', b).dataset.v; };
-    var calc = function () { var a = amt(), share = a / r.paid; $('#sx-rf-calc', b).innerHTML = 'Creator commission goes down by <b>' + money(r.comm * share) + '</b>, Social Tap fee by <b>' + money(r.paid * 0.05 * share) + '</b>. The adjustment is shown to the creator with the reason.'; };
+    var calc = function () { var a = amt(), share = a / r.paid; $('#sx-rf-calc', b).innerHTML = 'Creator commission goes down by <b>' + money(r.comm * a / max) + '</b>, Social Tap fee by <b>' + money(r.paid * 0.05 * share) + '</b>. The adjustment is shown to the creator with the reason.'; };
     b.addEventListener('click', function (e) { if (e.target.closest('#sx-rf-amt .chip')) setTimeout(calc, 0); }); calc();
     $('#sx-rf-go', b).addEventListener('click', function () {
       var a = amt(), why = $('#sx-rf-why', b).value, full = a >= max - 0.001;
-      X.set(id, { refund: (r.refund || 0) + a, pay: full ? 'refund-requested' : 'part-refunded', comm: Math.round((r.comm - r.comm * a / r.paid) * 100) / 100, out: full ? 'reversed' : r.out, reason: why, refundNow: a });
+      X.set(id, { refund: (r.refund || 0) + a, pay: full ? 'refund-requested' : 'part-refunded', comm: Math.round((r.comm - r.comm * a / max) * 100) / 100, out: full ? 'reversed' : r.out, reason: why, refundNow: a });
       note(id, 'Refund requested ' + money(a), 'Reason: ' + why); X.log('refund', r.id + ' refund of ' + money(a) + ' requested (' + why + ').', r.id);
       X.open({ tag: 'Refund requested', title: money(a) + ' refund requested', body: '<p>It shows as "Refund requested" until the payment provider confirms it.</p><p class="mt-12">' + X.mailLink('refund', X.rec(id)) + '</p>', foot: '<button type="button" class="btn btn-primary" data-close>Done</button>' });
       if (after) after();
