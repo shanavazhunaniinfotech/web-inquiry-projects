@@ -739,7 +739,7 @@
 /* Invoices, statements and payment lists download as real files (QA B-091). Everything is made in the browser from the page's own demo data.
    <button data-doc="inv:INV-004829"> · inv-all · view:INV-… · brand-statement · brand-csv · my-inv · my-inv-all:Nov 2026 · my-statement · my-summary · my-csv */
 (() => {
-  const INV = [['INV-004829', 'Discover Our New Menu', '4 Dec 2026', '£2,100.00'], ['INV-004792', 'Weekend Brunch Buzz', '26 Nov 2026', '£1,680.00'], ['INV-004755', 'Local Coffee Lovers', '18 Nov 2026', '£2,450.00'], ['INV-004701', 'Coffee Lovers Content', '2 Nov 2026', '£900.00']];
+  const INV = [['INV-004829', 'Discover Our New Menu', '4 Dec 2026', '£150.00'], ['INV-004792', 'Weekend Brunch Buzz', '26 Nov 2026', '£90.00'], ['INV-004755', 'Coffee Lovers Content', '18 Nov 2026', '£120.00'], ['INV-004701', 'Autumn Bakes Takeover', '5 Nov 2026', '£150.00']];
   const GRIND = ['Grind & Co.', '14 Tib Street, Northern Quarter', 'Manchester M4 1SH', 'VAT number GB 123 4567 89'], SARAH = ['Sarah M.', 'Manchester', 'Not VAT registered'];
   const num = s => parseFloat(s.replace(/[^\d.]/g, '')) || 0, gbp = n => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const CODE = { '–': 150, '—': 151, '•': 149, '’': 146, '‘': 145, '“': 147, '”': 148, '−': 45, '€': 128 };

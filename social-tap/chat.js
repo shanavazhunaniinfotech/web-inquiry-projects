@@ -112,7 +112,11 @@
     'body.stc-lock{overflow:hidden}',
     '@media (max-width:599px){.stc-fab{right:16px;bottom:16px}.stc-panel{inset:0;width:auto;height:auto;max-height:none;border-radius:0}}',
     // keep clear of toasts / bottom bars: lifted by JS via --stc-lift
-    '.stc-fab{bottom:calc(20px + var(--stc-lift,0px))}@media (max-width:599px){.stc-fab{bottom:calc(16px + var(--stc-lift,0px))}}'
+    '.stc-fab{bottom:calc(20px + var(--stc-lift,0px))}@media (max-width:599px){.stc-fab{bottom:calc(16px + var(--stc-lift,0px))}}',
+    // QA W-100: the round button never covers a control. Hidden while any pop-up is open; on phones also on checkout, booking and log-in pages
+    'body:has(:is(.modal,.pv,.sbk-modal,.panel,.matching,.sh-modal).is-on) .stc-fab{display:none}',
+    '@media (max-width:680px){.stc.is-off .stc-fab{display:none}body .stc-room.stc-room,body.stc-room{padding-bottom:88px}}',
+    '.stc.is-away .stc-fab{opacity:0;visibility:hidden;pointer-events:none}'
   ].join('');
   document.head.appendChild(css);
 
@@ -130,6 +134,9 @@
       '<div class="stc-foot">Enter to send · Shift+Enter for a new line</div>' +
     '</section>';
   document.body.appendChild(root);
+  var OFF = /\/(checkout|book|table|events|voucher|enquire|manage-booking|login|join|signup)\/(index\.html)?$/.test(location.pathname);
+  root.classList.toggle('is-off', OFF); function room() { var all = document.querySelectorAll('.stc-room'), f = [].slice.call(document.querySelectorAll('footer')).filter(function (x) { return x.offsetHeight && !x.closest('.modal, .panel, .stc, main'); }).pop() || document.body; if (OFF || (all.length === 1 && all[0] === f)) return; [].forEach.call(all, function (x) { x.classList.remove('stc-room'); }); f.classList.add('stc-room'); }
+  room(); addEventListener('load', room);
   var fab = root.querySelector('.stc-fab'), panel = root.querySelector('.stc-panel'), body = root.querySelector('.stc-body'), ta = root.querySelector('textarea');
 
   // ---------- render ----------
@@ -316,6 +323,26 @@
   new MutationObserver(lift).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
   document.addEventListener('transitionend', function (e) { if (e.target.classList && e.target.classList.contains('panel')) lift(); });   // once the campaign popup has slid in (QA W-054)
   addEventListener('resize', lift);
+
+  // ---------- phones and tablets: step aside while a button or a field is underneath (QA W-100) ----------
+  var due = 0, HIT = '.btn, button, input, select, textarea, [role="button"]';
+  function clear() {
+    due = 0;
+    var away = false;
+    if (innerWidth <= 1024 && panel.hidden) {
+      var h = (innerWidth < 600 ? 16 : 20) + (parseFloat(root.style.getPropertyValue('--stc-lift')) || 0), x2 = document.documentElement.clientWidth - (innerWidth < 600 ? 16 : 20), y2 = innerHeight - h;
+      for (var i = 0; i < 25 && !away; i++) {
+        var x = x2 - 56 + 14 * (i % 5), y = y2 - 56 + 14 * Math.floor(i / 5);
+        away = document.elementsFromPoint(Math.min(x, x2 - 1), Math.min(y, y2 - 1)).some(function (el) { return !root.contains(el) && el.closest(HIT); });
+      }
+    }
+    root.classList.toggle('is-away', away);
+  }
+  function look() { if (!due) due = requestAnimationFrame(clear); }
+  addEventListener('scroll', look, { passive: true, capture: true }); addEventListener('resize', look); addEventListener('load', look);
+  document.addEventListener('click', function () { setTimeout(look, 350); });
+  if (window.ResizeObserver) new ResizeObserver(look).observe(document.body);
+  look(); setTimeout(look, 600);
 
   window.STLiveChat = window.STChat = { open: openChat, close: function () { setOpen(false); } };
   pullTeam(); render();
