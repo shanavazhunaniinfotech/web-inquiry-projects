@@ -23,7 +23,7 @@ class Field {
   }
   kick() { if (!this.raf && this.on) this.raf = requestAnimationFrame(t => { this.raf = 0; this.draw(still, t); }); }
   draw(snap, t = performance.now()) {
-    const { c, o } = this; let moving = 0; c.clearRect(0, 0, this.w, this.h); c.lineCap = 'round';
+    const { c, o } = this; let moving = 0; c.clearRect(0, 0, this.w, this.h);
     const groups = {};
     this.n.forEach((n, i) => {
       const goal = o.angle(n, i, t); let d = (goal - n.t) % Math.PI;               // a needle has no front or back
@@ -33,10 +33,10 @@ class Field {
       const k = (n.col || o.color) + '|' + Math.round(n.a * 10) / 10 + '|' + n.w; (groups[k] = groups[k] || []).push(n);
     });
     for (const k in groups) {
-      const [col, a, w] = k.split('|'); if (+a <= 0) continue;
-      c.strokeStyle = col; c.globalAlpha = +a; c.lineWidth = +w; c.beginPath();
-      for (const n of groups[k]) { const x = Math.cos(n.t) * n.len / 2, y = Math.sin(n.t) * n.len / 2; c.moveTo(n.x - x, n.y - y); c.lineTo(n.x + x, n.y + y); }
-      c.stroke();
+      const [col, a] = k.split('|'); if (+a <= 0) continue;
+      c.fillStyle = col; c.globalAlpha = +a; c.beginPath();
+      for (const n of groups[k]) { const x = Math.cos(n.t) * n.len / 2, y = Math.sin(n.t) * n.len / 2, q = n.w / n.len * 1.5; c.moveTo(n.x - x, n.y - y); c.lineTo(n.x + y * q, n.y - x * q); c.lineTo(n.x + x, n.y + y); c.lineTo(n.x - y * q, n.y + x * q); c.closePath(); }
+      c.fill();
     }
     if (!still && (moving || (o.live && o.live(t)))) this.kick();
   }
@@ -64,19 +64,20 @@ function state(p) {
   const a = KEYS[i], b = KEYS[i + 1], k = sm(Math.min(1, Math.max(0, (p - a.p) / (b.p - a.p)))), s = {};
   for (const n of ['eye', 'at', 'off']) s[n] = a[n].map((v, j) => lerp(v, b[n][j], k));
   for (const n of ['fov', 'align', 'far']) s[n] = lerp(a[n], b[n], k);
-  if (small()) { s.off = [0, p < .2 ? lerp(-.06, .3, sm(Math.max(0, (p - .1) / .1))) : .3]; s.fov *= 1.32; }
+  if (small()) { s.off = [0, p < .2 ? lerp(.2, .3, sm(Math.max(0, (p - .1) / .1))) : .3]; s.fov *= 1.32 + .3 * Math.max(0, 1 - Math.abs(p - .36) / .18); }
   return s;
 }
 let qual = small() ? 1.5 : 1.75, cost = 16, n60 = 0;
-let prog = 0, shown = 0, seen = true, raf = 0, clock = 1.2, last = 0; const mp = { x: 0, z: 0, on: 0, want: 0, sx: .7, sy: .7 };
+let prog = 0, shown = 0, seen = true, raf = 0, clock = 1.2, last = 0, dark = 0, night = 0; const mp = { x: 0, z: 0, on: 0, want: 0, sx: .7, sy: .7 };
 const readFilm = () => { const r = film.getBoundingClientRect(); prog = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); film.style.setProperty('--p', prog);
-  const i = prog < .15 ? 0 : prog < .46 ? 1 : prog < .73 ? 2 : 3; shots.forEach((s, n) => { s.classList.toggle('on', n === i); s.classList.toggle('off', n < i); });
-  top.classList.toggle('over', r.bottom > 80); };
+  const i = prog < .15 ? 0 : prog < .46 ? 1 : prog < .73 ? 2 : 3; night = +(i === 1 || i === 2); film.classList.toggle('night', !!night); shots.forEach((s, n) => { s.classList.toggle('on', n === i); s.classList.toggle('off', n < i); });
+  top.classList.toggle('over', r.bottom > 80); top.classList.toggle('night', r.bottom > 80 && !!night); };
 function frame(t) {
   raf = 0; const gap = t - last; if (gap < 400) { cost += (gap - cost) * .06; if (++n60 > 50 && cost > 27 && qual > .7) { qual = Math.max(.7, qual * .75); n60 = 0; cost = 16; } }  // slower machines get fewer pixels, not fewer frames
   const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (!still) clock += dt;
   shown = still ? prog : shown + (prog - shown) * Math.min(1, dt * 7);
-  const s = state(shown); mp.on += (mp.want - mp.on) * Math.min(1, dt * 5);
+  dark = still ? night : dark + (night - dark) * Math.min(1, dt * 5);
+  const s = state(shown); s.dark = dark; mp.on += (mp.want - mp.on) * Math.min(1, dt * 5);
   if (mp.want) { const g = S3.ground(mp.sx, mp.sy, s); if (g) { mp.x += (g[0] - mp.x) * .12; mp.z += (g[1] - mp.z) * .12; } }
   s.eye = [s.eye[0] + (mp.sx - .5) * mp.on * .9, s.eye[1], s.eye[2]];
   S3.resize(qual); S3.draw({ ...s, t: still ? 2.6 : clock, ptr: [mp.x, mp.on, mp.z] });
@@ -103,7 +104,7 @@ const onScroll = () => {
 };
 addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll(); loop();
 if (!still) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.head, .cols, .process>.wrap>h2, .stovall-grid, .check-copy, .bento, .faq-grid, .contact-grid').forEach(e => { e.classList.add('rv'); io.observe(e); }); }
+  $$('.head, .cols, .value-grid, .process>.wrap>h2, .stovall-grid, .check-copy, .bento, .faq-grid, .contact-grid').forEach(e => { e.classList.add('rv'); io.observe(e); }); }
 
 /* ---------- Solutions columns ---------- */
 const cols = $$('.col'), openCol = i => cols.forEach((c, n) => { c.classList.toggle('on', n === i); $('h3 button', c).setAttribute('aria-expanded', n === i); });
@@ -112,15 +113,12 @@ $$('[data-col]').forEach(a => a.addEventListener('click', () => openCol(+a.datas
 $$('[data-soon]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast('This page is part of the next design stage'); }));
 
 /* ---------- Step 2 art: readings settle on one direction ---------- */
-new Field($('#measure'), { color: '#561429', speed: .035,
-  layout(w, h) { const g = w < 500 ? 22 : 30, out = []; for (let y = g / 2; y < h; y += g) for (let x = g / 2; x < w; x += g) { const u = x / w, hit = Math.abs(y / h - (.5 - Math.sin(u * 5.2 + .6) * .24)) < .09; out.push({ x, y, len: g * .8, a: hit ? 1 : .3, w: hit ? 4 : 1.8, col: hit ? '#b3284c' : '#561429', u, hit }); } return out; },
+new Field($('#measure'), { color: '#17191c', speed: .035,
+  layout(w, h) { const g = w < 500 ? 22 : 30, out = []; for (let y = g / 2; y < h; y += g) for (let x = g / 2; x < w; x += g) { const u = x / w, hit = Math.abs(y / h - (.5 - Math.sin(u * 5.2 + .6) * .24)) < .09; out.push({ x, y, len: g * .8, a: hit ? 1 : .3, w: hit ? 7 : 3, col: hit ? '#cc0000' : '#17191c', u, hit }); } return out; },
   angle: (n, i, t) => n.hit ? Math.cos(n.u * 5.2 + .6) * -.9 : REST + (n.r - Math.PI) * .22 });
 /* ---------- Brief drawer ---------- */
-const P = {}; $$('.col-body li').forEach(li => P[li.dataset.id] = { t: $('h4', li).textContent, d: $('p', li).textContent });
-P.crisis = { t: 'Executive Crisis Advisement and Coaching', d: 'Steady, private counsel while the pressure is on.' };
-P.eq = { t: 'EQ-i 2.0 emotional intelligence assessment', d: 'A clear baseline before coaching starts.' };
-P.senior = { t: 'Specialized Senior Level Assessments', d: 'Evidence for a hiring, promotion or role decision.' };
-const PAIR = { topgun: ['eq', 'ceo'], hipo: ['succession', 'eq'], onboard: ['eq', 'align'], develop: ['eq', 'topgun'], ceo: ['board', 'topgun'], align: ['hpteam', 'culture'], hpteam: ['align', 'eq'], board: ['ceo', 'senior'], managers: ['group', 'coach'], group: ['managers', 'eq'], change: ['culture', 'align'], succession: ['hipo', 'senior'], culture: ['change', 'employer'], employer: ['culture', 'managers'], coach: ['managers', 'group'], crisis: ['ceo', 'align'], eq: ['topgun', 'develop'], senior: ['succession', 'onboard'] };
+const P = {}; $$('.col-body li').forEach(li => P[li.dataset.id] = { t: $('h4', li).textContent, d: li.dataset.d });
+const PAIR = { topgun: ['eq', 'ceo'], hipo: ['succession', 'eq'], onboard: ['eq', 'align'], develop: ['eq', 'topgun'], ceo: ['board', 'topgun'], align: ['hpteam', 'culture'], hpteam: ['align', 'eq'], board: ['ceo', 'senior'], managers: ['group', 'coach'], group: ['managers', 'eq'], change: ['culture', 'align'], succession: ['hipo', 'senior'], culture: ['change', 'employer'], employer: ['culture', 'managers'], coach: ['managers', 'group'], crisis: ['ceo', 'align'], eq: ['topgun', 'develop'], senior: ['succession', 'onboard'], engage: ['attract', 'managers'], global: ['align', 'culture'], elearn: ['group', 'managers'], attract: ['engage', 'employer'], learn: ['managers', 'elearn'] };
 let brief = (store.get('sls-brief') || []).filter(id => P[id]);
 const ICON = { add: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>', ok: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5 4.5 10 11 2.5"/></svg>' };
 const addBtn = id => `<button type="button" class="add" data-add="${id}"></button>`;
@@ -174,7 +172,6 @@ function showS(k) {
 $('#situations').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; showS(b.dataset.s); if (innerWidth < 821) $('.finder-stage').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); });
 ans.addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p && !brief.includes(p.dataset.pick)) { brief.push(p.dataset.pick); paint(); } });
 
-$$('[data-soon]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast('This page is part of the next design stage'); }));
 
 
 /* ---------- Self-check: one question at a time ---------- */
@@ -188,11 +185,11 @@ const R = {
   delegation: ['Start with letting go', 'If the work keeps coming back to you, your team stops growing. This often appears just after a promotion.', 'develop'],
   direction: ['Start with direction', 'If the team would give five different answers, it is working on five different companies. That is fixable, and quickly.', 'align']
 };
-const HUE = ['#8c1f3f', '#b3284c', '#561429', '#c4482f', '#3d0c1d'];
+const HUE = ['#cc0000', '#17191c', '#8f0000', '#5b6168', '#e2403a'];
 const dial = new Field($('#dial'), {
-  color: '#561429', speed: .075,
-  layout(w) { const out = [], C = w / 2; K.forEach((k, s) => { for (let r = 0; r < 9; r++) { const rad = C * (.17 + r * .095), m = 2 + r * 2; for (let i = 0; i < m; i++) { const th = -Math.PI / 2 + (s + (i + .5) / m * .88 + .06) * TAU / 5; out.push({ x: C + Math.cos(th) * rad, y: C + Math.sin(th) * rad, len: C * .08, a: .5, w: 2, th, k, ring: r, s }); } } }); return out; },
-  angle(n) { const v = val[n.k] ? (val[n.k] + .6) / 5.6 : 0, lit = v > n.ring / 9 ? 1 : 0; n.col = lit ? HUE[n.s] : '#561429'; n.a = lit ? 1 : .5; n.w = lit ? 4.4 : 2; return n.th + (n.r - Math.PI) * .5 * (1 - lit); }
+  color: '#17191c', speed: .075,
+  layout(w) { const out = [], C = w / 2; K.forEach((k, s) => { for (let r = 0; r < 9; r++) { const rad = C * (.17 + r * .095), m = 2 + r * 2; for (let i = 0; i < m; i++) { const th = -Math.PI / 2 + (s + (i + .5) / m * .88 + .06) * TAU / 5; out.push({ x: C + Math.cos(th) * rad, y: C + Math.sin(th) * rad, len: C * .08, a: .4, w: 3, th, k, ring: r, s }); } } }); return out; },
+  angle(n) { const v = val[n.k] ? (val[n.k] + .6) / 5.6 : 0, lit = v > n.ring / 9 ? 1 : 0; n.col = lit ? HUE[n.s] : '#17191c'; n.a = lit ? 1 : .4; n.w = lit ? 7.5 : 3; return n.th + (n.r - Math.PI) * .5 * (1 - lit); }
 });
 const quiz = $('#quiz'); let qi = 0;
 function ask(focus) {
@@ -232,16 +229,17 @@ paint(); showS('role'); ask();
 /* ---------- Layout notes for the client: add ?notes=1 to the link ---------- */
 if (new URLSearchParams(location.search).get('notes') === '1') {
   const N = {
-    hero: ["1. First screen: one idea, one action", "A busy executive decides in seconds, so the first screen has one promise and one marigold button. Behind it is a live 3D organization of about 2,000 blades. The golden one is the leader. When it turns, everyone follows, so the visitor sees your message before reading it. As they scroll, the camera moves from one leader, to the team, to the whole company. These are also your three service groups."],
+    hero: ["1. First screen: your logo becomes the story", "A busy executive decides in seconds, so the first screen has one promise and one red button. The red diamond is your own logo, standing in for the leader. When it turns, every other diamond follows, so visitors see your message before they read it. As they scroll, the camera moves from one leader, to the team, to the whole organization."],
     finder: ["2. Start with their problem, not your service names", "Visitors know what is going wrong. They do not know which program fixes it. CCL has a “Your Challenges” menu for the same reason. Here one click changes the picture, names the right service and gives a button. In a crisis, the button becomes a phone call."],
-    voice: ["3. Proof right after the first answer", "This is a real quote from your current website. It sits here because doubt usually comes just after interest. The words light up as you scroll, so people read all of it."],
-    solutions: ["4. Your services, grouped by who they help", "The current menu has more than 20 links. Three large panels let a visitor find their place in seconds. Each program can be added to “Your brief”, so one call can cover several needs. Each can later have its own page for Google."],
-    process: ["5. Remove the fear of the unknown", "Many people do not call because they do not know what happens next. Four cards answer that, one at a time. Please confirm these steps match how you work."],
-    stovall: ["6. Dr. Stovall is the reason to choose you", "RHR, CCL and Blanchard are large companies. They cannot offer one trusted expert, and you can. That is why her name is the largest on the page. Please send a portrait and confirm the background details, which come from public profiles."],
-    check: ["7. Something useful for people who are not ready", "Most visitors will not call on the first visit. Five quick answers give them a personal result and a relevant next step. It shows your psychology background in action, and it is clearly labeled as not a formal assessment."],
-    insights: ["8. Resources build trust and Google traffic", "Case studies, articles and white papers help companies find you through search, and help HR teams make the case for you inside their company. The podcast lets people hear Dr. Stovall before calling."],
-    faq: ["9. Answer the last doubts before the form", "Privacy, cost and “is this therapy?” stop people from calling. The therapy answer also keeps this site clearly separate from the clinical practice."],
-    contact: ["10. A short form with the phone beside it", "Only two fields are required, because every extra field loses people. If the visitor built a brief, it appears here automatically. The page ends on the same picture it opened with, now with everyone aligned."]
+    solutions: ["3. All your services, in your own four groups", "These are the four groups and the program names from your current website, so nothing is lost. The old menu showed more than 20 links at once. Four panels let a visitor find their place in seconds, and each program can be added to “Your brief”. Every program name is real text on the page, which also helps Google."],
+    value: ["4. Who you are, in your own words", "“High value, high impact” and “the psychology of high performance” come from your current website. They sit here because a visitor who has found the right service now asks: why SLS Global? The pictures form your logo diamond."],
+    voice: ["5. Proof from a real client", "This is the quote from your current website. The words light up as you scroll, so people read all of it."],
+    process: ["6. Remove the fear of the unknown", "Many people do not call because they do not know what happens next. Four cards answer that, one at a time. Please confirm these steps match how you work."],
+    stovall: ["7. Dr. Stovall is the reason to choose you", "RHR, CCL and Blanchard are large companies. They cannot offer one trusted expert, and you can. That is why her name is the largest on the page. Please send a portrait and confirm the background details, which come from public profiles."],
+    check: ["8. Something useful for people who are not ready", "Most visitors will not call on the first visit. Five quick answers give them a personal result and a relevant next step. It is clearly labeled as not a formal assessment."],
+    insights: ["9. Thought leadership builds trust and Google traffic", "These are the same resources as your current menu: case studies, articles, white papers, research, podcasts and the EQ-i 2.0. They help companies in the US find you through search, and help HR teams make the case for you inside their company."],
+    faq: ["10. Answer the last doubts before the form", "Privacy, cost and “is this therapy?” stop people from calling. The therapy answer also keeps this site clearly separate from the clinical practice."],
+    contact: ["11. A short form with the phone beside it", "Only two fields are required, because every extra field loses people. If the visitor built a brief, it appears here automatically."]
   };
   document.documentElement.classList.add('noted');
   $$('[data-note]').forEach(s => { const [t, b] = N[s.dataset.note], d = document.createElement('div'); d.className = 'why-wrap'; d.innerHTML = `<aside class="why"><b>${t}</b>${b}</aside>`; s.before(d); });
