@@ -39,7 +39,11 @@
 .adm-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .adm-bar .search { flex: 1 1 240px; }
 .adm-bar .select { flex: 0 1 auto; min-width: 140px; }
-.adm-bar .adm-clear { border: 0; background: none; color: var(--pink); font-weight: 600; font-size: 13.5px; padding: 0 4px; }
+/* A-033: Clear filters is a proper button on every list */
+.adm-clear { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 14px; border: 1px solid var(--pink-100); border-radius: 12px; background: var(--pink-50); color: var(--pink); font: 700 13.5px var(--f-body); white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s; }
+.adm-clear:hover { background: var(--pink-100); border-color: var(--pink); }
+.adm-clear[hidden] { display: none; }
+.adm-mbar .adm-clear { height: 38px; padding: 0 12px; font-size: 13px; }
 .adm-tabs { margin-top: -6px; }
 .adm-list-card { padding: 0; overflow: hidden; }
 .adm-list-card .tbl-wrap { border-radius: 0; }
@@ -331,3 +335,22 @@ tr[data-id^="D-"] td:first-child, tr[data-id^="BC-"] td:first-child { white-spac
 .adm-mbody > .g-2 > .thumb.tall { aspect-ratio: 1; }   /* A-026: content review photo */
 @media (max-width: 680px) { .adm-mbody > .g-2 > .thumb.tall { aspect-ratio: 4 / 3; } }
 @media (max-width: 480px) { .adm-dp-out { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; } }   /* A-029: one option per row, each on one line */
+/* ---------- QA 29 Dec, afternoon ---------- */
+@media (max-width: 900px) { .adm-inbox { min-height: 0; align-content: start; } }          /* A-032: no stretched gaps when a folder has few messages */
+/* A-034: the open message, with who wrote it, their type and a clear reply box */
+.adm-read { background: #FCFAFC; }
+.adm-read-top { background: #fff; }
+.adm-read-body { flex: 0 1 auto; padding: 18px 18px 14px; }
+.adm-read-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.adm-read-head h2 { min-width: 0; line-height: 1.25; }
+.adm-read-head .badge { flex: none; margin-top: 2px; }
+.adm-read-msg, .adm-read-msg:first-of-type { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 14px 16px; box-shadow: var(--shadow); }
+.adm-read-msg + .adm-read-msg { margin-top: 10px; }
+.adm-read-msg.me { background: var(--pink-50); border-color: var(--pink-100); }
+.adm-read-msg .row-between { align-items: flex-start; gap: 10px; }
+.adm-read-msg .row-between small { display: block; color: var(--muted); font-size: 12.5px; }
+.adm-read-msg .row-between .xs { flex: none; white-space: nowrap; }
+.adm-read-msg p { grid-column: 1 / -1; margin-top: 0; line-height: 1.6; }
+.adm-reply { margin: 0 18px 18px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
+.adm-reply .textarea { min-height: 96px; }
+@media (max-width: 680px) { .adm-read-body { padding: 14px 12px 12px; } .adm-reply { margin: 0 12px 12px; } }

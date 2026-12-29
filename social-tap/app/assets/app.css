@@ -710,7 +710,7 @@ a.is-locked { opacity: .55; cursor: not-allowed; }
 .lb-file .thumb { display: grid; place-items: center; background: #F3F0FA; color: #6B4BFF; font-size: 44px; }
 .fb-box { width: min(1000px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
 .fb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 20px; margin-top: 16px; }
-.fb-media { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 9/12; max-height: 380px; background: #111; }
+.fb-media { position: relative; border-radius: 16px; overflow: hidden; width: 100%; height: 380px; background: #111; }
 .fb-media img { width: 100%; height: 100%; object-fit: cover; opacity: .92; }
 .fb-media .play { position: absolute; inset: 0; margin: auto; }
 .fb-media .badge { position: absolute; left: 10px; top: 10px; }
@@ -733,8 +733,8 @@ a.is-locked { opacity: .55; cursor: not-allowed; }
 .fb-acts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 16px; }
 .fb-up { position: relative; overflow: hidden; }
 .fb-up input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-@media (max-width: 1100px) { .lb-att-track { grid-auto-columns: calc((100% - 16px) / 2); } }
-@media (max-width: 760px) { .lb-att-track { grid-auto-columns: 86%; } .fb-grid { grid-template-columns: minmax(0, 1fr); } .fb-media { aspect-ratio: 16/10; } }
+@media (max-width: 1280px) { .lb-att-track { grid-auto-columns: calc((100% - 16px) / 2); } }
+@media (max-width: 760px) { .lb-att-track { grid-auto-columns: 86%; } .fb-grid { grid-template-columns: minmax(0, 1fr); } .fb-media { height: clamp(220px, 62vw, 380px); } }
 
 /* QA round 2: the chat button never covers a pop-up (stc-fab while a modal is open) */
 body:has(.modal.is-on) .stc-fab { display: none; }
@@ -1000,3 +1000,11 @@ body > .flow .step-foot > .btn { width: 100%; height: auto; min-height: 52px; pa
 @media (max-width: 680px) { body > .flow .step-foot.is-xl > .btn { padding-inline: 8px; gap: 6px; font-size: clamp(12.5px, 3.6vw, 15px); white-space: nowrap; } }
 /* QA 29 Dec, J-018: four tall photos fit in one row on tablet */
 @media (min-width: 681px) and (max-width: 1100px) { .g-4:has(> .thumb.tall) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* ---------- QA 29 Dec, afternoon ---------- */
+.fb-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }   /* Creator's picks A-006: the photo and its buttons share one width */
+.fb-btns > .btn { width: 100%; padding-inline: 8px; }
+.fb-btns > .fb-up { grid-column: 1 / -1; }
+@media (max-width: 480px) { .fb-btns > .btn { gap: 5px; padding-inline: 4px; font-size: 12.5px; white-space: nowrap; } }
+@media (max-width: 1100px) { .lb-att-track { padding-bottom: 14px; } }                    /* Creator's picks A-008: space between the cards and the bar */
+@media (max-width: 680px) { .g-2.keep-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* Admin A-031 */
+@media (min-width: 681px) and (max-width: 1100px) { .sx-ed-side.stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; } .sx-ed-side > .card { margin: 0; } }   /* B-088 */

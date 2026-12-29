@@ -310,6 +310,7 @@
     ['A-768', 'Spam sign-ups blocked', '14 sign-ups from one IP address in 5 minutes.', 'System', 'Low', '10 Dec, 03:12', '', 'Resolved', '../activity/'],
     ['A-767', 'Banned industry attempt: vapes', 'Spin City Bikes asked to promote vapes.', 'Safety', 'Low', '9 Dec, 16:45', 't4', 'Resolved', '../tickets/?open=T-2202'],
   ].map(a => ({ id: a[0], t: a[1], d: a[2], type: a[3], sev: a[4], at: a[5], as: a[6], st: a[7], link: a[8] }));
+  ALERTS.unshift(...LS.get('st-adm-alerts', []));   // alerts the team made themselves (QA A-063)
 
   // Live chats handed over from the chat widget (GLOBAL-FEATURES.md, G2). Seed + the ones made in this browser.
   const cm = (from, text, at, by) => ({ from, text, at, by });
@@ -439,7 +440,7 @@
     if (o.tabs) h += `<div class="tabs adm-tabs" role="tablist">${o.tabs.map((t, i) => `<button type="button" class="tab${i ? '' : ' is-active'}" data-atab="${i}" role="tab" aria-selected="${!i}">${t.l} <span class="n" data-tn="${i}">0</span></button>`).join('')}</div>`;
     h += `<div class="adm-bar">${o.search === false ? '' : `<label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="${o.id}-q" placeholder="${o.search || 'Search'}" aria-label="Search ${o.noun}"></label>`}`
       + (o.filters || []).map((f, i) => `<select class="select" data-fi="${i}" aria-label="${f.l}"><option value="">${f.l}: all</option>${(f.opts || uniq(f.k)).map(v => Array.isArray(v) ? `<option value="${esc(v[0])}">${esc(v[1])}</option>` : `<option>${esc(v)}</option>`).join('')}</select>`).join('')
-      + `<button type="button" class="adm-clear" data-clear hidden>Clear filters</button>${o.extra || ''}`
+      + `<button type="button" class="adm-clear" data-clear hidden><i class="ph-bold ph-x"></i>Clear filters</button>${o.extra || ''}`
       + (o.exp === false ? '' : `<button type="button" class="btn btn-ghost" data-export><i class="ph-bold ph-download-simple"></i>Export</button>`) + '</div>';
     h += `<div class="card adm-list-card"><div class="tbl-wrap"><table class="tbl" ${o.minw ? `style="min-width:${o.minw}px"` : ''}><thead><tr>${o.cols.map(c => `<th class="${c.cls || ''}">${c.h}</th>`).join('')}</tr></thead><tbody data-paginate="${o.per || 10}" data-noun="${o.noun}" data-pg-noempty data-pg-search="#${o.id}-q"></tbody></table></div><div class="adm-empty" hidden><i class="ph-duotone ph-magnifying-glass"></i>Nothing matches. Try clearing the filters.</div></div>`;
     el.innerHTML = h;
@@ -601,6 +602,8 @@
       if (window.stContent) go(); else { const s = document.createElement('script'); s.src = '../../assets/creator-content.js'; s.onload = go; document.head.appendChild(s); }
     }
   }
+  // one message in the reading pane (QA A-034): who wrote it, where they're from, when, and what they said
+  const readMsg = t => { const me = t[1] === 'me', p = String(t[0]).replace(/^To: /, '').replace(' (Social Tap)', ' · Social Tap team').split(' · '); return `<div class="adm-read-msg${me ? ' me' : ''}"><span class="adm-ini${me ? ' pk' : ''}" aria-hidden="true">${esc(p[0].split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span><div class="row-between"><div><b class="strong">${esc(p[0])}</b>${p[1] ? `<small>${esc(p[1])}</small>` : ''}</div><span class="xs muted">${esc(t[3])}</span></div><p>${esc(t[2])}</p></div>`; };
   // the brand's own direct messages, laid out like the main inbox
   const miniInboxHtml = id => `<div class="adm-inbox adm-inbox-mini" id="${id}"><div class="adm-mlist"><label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="${id}-q" placeholder="Search messages" aria-label="Search messages"></label><div class="adm-mails" id="${id}-list" data-paginate="8" data-noun="messages" data-pg-search="#${id}-q" data-pg-compact></div></div><section class="adm-read" id="${id}-read" aria-live="polite"><div class="adm-empty" style="margin:auto"><i class="ph-duotone ph-envelope-open"></i>Choose a message to read it.</div></section></div>`;
   function miniInbox(id, msgs, to) {
@@ -614,7 +617,7 @@
       if (m.state === 'new') { m.state = 'needs'; const el = $(`.adm-mail[data-id="${m.id}"]`, L); el.classList.remove('is-unread'); el.innerHTML = row(m); }
       IN.classList.add('reading');
       R.innerHTML = `<div class="adm-read-top"><button class="icon-btn adm-back" data-r="back" aria-label="Back to the list"><i class="ph-bold ph-arrow-left"></i></button><span style="margin-left:auto">${lab(m)}</span></div>
-        <div class="adm-read-body"><h2>${esc(m.subj)}</h2>${m.thread.map(t => `<div class="adm-read-msg"><div class="row-between"><b class="strong">${esc(t[0])}</b><span class="xs muted">${esc(t[3])}</span></div><p>${esc(t[2])}</p></div>`).join('')}</div>
+        <div class="adm-read-body"><div class="adm-read-head"><h2>${esc(m.subj)}</h2></div>${m.thread.map(readMsg).join('')}</div>
         <div class="adm-reply"><textarea class="textarea" id="${id}-r" aria-label="Reply" placeholder="Reply to ${esc(to)}"></textarea><div class="row wrap"><button class="btn btn-primary btn-sm" data-r="send"><i class="ph-bold ph-paper-plane-tilt"></i>Send</button><button class="btn btn-soft btn-sm" data-r="ai"><i class="ph-bold ph-sparkle"></i>AI draft</button></div></div>`;
       R.onclick = e => {
         const b = e.target.closest('[data-r]'); if (!b) return;
@@ -1270,7 +1273,7 @@
         ${[['inbox', 'tray', 'Inbox'], ['starred', 'star', 'Starred'], ['sent', 'paper-plane-tilt', 'Sent'], ['archived', 'archive', 'Archived']].map((f, i) => `<button class="f${i ? '' : ' is-on'}" data-folder="${f[0]}"><i class="ph-duotone ph-${f[1]}"></i>${f[2]}<span data-fn="${f[0]}"></span></button>`).join('')}
         <div class="lbl">Labels</div>${[['Brand', 'storefront', 'Brands'], ['Creator', 'user', 'Creators'], ['Partner', 'newspaper', 'Press & partners']].map(f => `<button class="f" data-label="${f[0]}"><i class="ph-duotone ph-${f[1]}"></i>${f[2]}</button>`).join('')}</aside>
       <div class="adm-mlist"><label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="mb-q" placeholder="Search mail" aria-label="Search mail"></label>
-        <div class="adm-mbar"><select class="select" id="mb-fk" aria-label="From"><option value="">From: all</option><option value="Brand">Brands</option><option value="Creator">Creators</option><option value="Partner">Press &amp; partners</option></select><select class="select" id="mb-fs" aria-label="Status"><option value="">Status: all</option><option value="new">New</option><option value="needs">Reply needed</option><option value="pending">Pending reply</option><option value="done">Done</option></select><button type="button" class="adm-clear" id="mb-clear" hidden>Clear filters</button><button type="button" class="btn btn-ghost btn-sm" id="mb-exp"><i class="ph-bold ph-download-simple"></i>Export</button></div>
+        <div class="adm-mbar"><select class="select" id="mb-fk" aria-label="From"><option value="">From: all</option><option value="Brand">Brands</option><option value="Creator">Creators</option><option value="Partner">Press &amp; partners</option></select><select class="select" id="mb-fs" aria-label="Status"><option value="">Status: all</option><option value="new">New</option><option value="needs">Reply needed</option><option value="pending">Pending reply</option><option value="done">Done</option></select><button type="button" class="adm-clear" id="mb-clear" hidden><i class="ph-bold ph-x"></i>Clear filters</button><button type="button" class="btn btn-ghost btn-sm" id="mb-exp"><i class="ph-bold ph-download-simple"></i>Export</button></div>
         <div class="adm-mails" id="mb-list" data-paginate="10" data-noun="messages" data-pg-search="#mb-q" data-pg-compact></div></div>
       <section class="adm-read" id="mb-read" aria-live="polite"><div class="adm-empty" style="margin:auto"><i class="ph-duotone ph-envelope-open"></i>Choose a message to read it.</div></section>
     </div>`;
@@ -1292,6 +1295,8 @@
       $('[data-fn="inbox"]').textContent = all.filter(m => m.folder === 'inbox' && m.state === 'new').length || '';
       $('[data-fn="starred"]').textContent = all.filter(m => m.star && m.folder !== 'archived').length || '';
     }
+    // the open message closes when the chosen folder or filter no longer shows it (QA A-034)
+    function tidy() { const on = $('.adm-mail.is-on', L2); if (!on || !on.classList.contains('f-off')) return; on.classList.remove('is-on'); R.innerHTML = '<div class="adm-empty" style="margin:auto"><i class="ph-duotone ph-envelope-open"></i>Choose a message to read it.</div>'; IN.classList.remove('reading'); }
     function upd(m, patch) { save('mail', m, patch); const el = $(`.adm-mail[data-id="${m.id}"]`, L2); if (el) { el.innerHTML = row(m); el.classList.toggle('is-unread', m.state === 'new'); } apply(); }
     function read(m) {
       $$('.adm-mail', L2).forEach(el => el.classList.toggle('is-on', el.dataset.id === m.id));
@@ -1302,8 +1307,7 @@
         <button class="icon-btn" data-r="unread" title="Mark as unread" aria-label="Mark as unread"><i class="ph-bold ph-envelope-simple"></i></button>
         <button class="icon-btn" data-r="star" title="Star" aria-label="Star"><i class="ph-${m.star ? 'fill' : 'bold'} ph-star" ${m.star ? 'style="color:#F5B400"' : ''}></i></button>
         <span style="margin-left:auto">${lab(m)}</span></div>
-        <div class="adm-read-body"><h2>${esc(m.subj)}</h2><div class="row wrap mt-8"><span class="badge no-dot">${m.kind}</span></div>
-          ${m.thread.map(t => `<div class="adm-read-msg"><div class="row-between"><b class="strong">${esc(t[0])}</b><span class="xs muted">${esc(t[3])}</span></div><p>${esc(t[2])}</p></div>`).join('')}</div>
+        <div class="adm-read-body"><div class="adm-read-head"><h2>${esc(m.subj)}</h2><span class="badge no-dot">${m.kind}</span></div>${m.thread.map(readMsg).join('')}</div>
         <div class="adm-reply"><textarea class="textarea" id="mb-r" placeholder="Reply to ${esc(m.from.replace(/^To: /, ''))}"></textarea><div class="row wrap"><button class="btn btn-primary btn-sm" data-r="send"><i class="ph-bold ph-paper-plane-tilt"></i>Send</button><button class="btn btn-soft btn-sm" data-r="ai"><i class="ph-bold ph-sparkle"></i>AI draft</button></div></div>`;
       R.onclick = e => {
         const b = e.target.closest('[data-r]'); if (!b) return;
@@ -1327,16 +1331,16 @@
       const f = e.target.closest('[data-folder], [data-label]'); if (!f) return;
       if (f.dataset.folder) { st.folder = f.dataset.folder; st.label = ''; } else { st.label = st.label === f.dataset.label ? '' : f.dataset.label; st.folder = 'inbox'; }
       $$('.adm-folders .f').forEach(x => x.classList.toggle('is-on', x.dataset.folder ? x.dataset.folder === st.folder && !st.label : x.dataset.label === st.label));
-      apply();
+      apply(); tidy();
       // phones: the folder row scrolls sideways, so bring the chosen folder into view
       const fc = $('.adm-folders'), on = $('.adm-folders .f.is-on');
       if (fc && on && fc.scrollWidth > fc.clientWidth) fc.scrollLeft += on.getBoundingClientRect().left - fc.getBoundingClientRect().left - (fc.clientWidth - on.offsetWidth) / 2;
     });
     // ?folder=sent (e.g. from Sales → Support cases) opens on that folder
     if (Q.get('folder')) setTimeout(() => { const fb = $(`.adm-folders [data-folder="${Q.get('folder')}"]`); if (fb) fb.click(); }, 0);
-    $('#mb-boxes').addEventListener('click', e => { const b = e.target.closest('[data-mbox]'); if (!b) return; st.box = st.box === b.dataset.mbox ? '' : b.dataset.mbox; st.folder = 'inbox'; $$('[data-mbox]').forEach(x => x.classList.toggle('is-on', x.dataset.mbox === st.box)); $$('.adm-folders .f').forEach(x => x.classList.toggle('is-on', x.dataset.folder === 'inbox')); apply(); });
-    $('#mb-fk').onchange = e => { st.fk = e.target.value; apply(); };
-    $('#mb-fs').onchange = e => { st.fs = e.target.value; apply(); };
+    $('#mb-boxes').addEventListener('click', e => { const b = e.target.closest('[data-mbox]'); if (!b) return; st.box = st.box === b.dataset.mbox ? '' : b.dataset.mbox; st.folder = 'inbox'; $$('[data-mbox]').forEach(x => x.classList.toggle('is-on', x.dataset.mbox === st.box)); $$('.adm-folders .f').forEach(x => x.classList.toggle('is-on', x.dataset.folder === 'inbox')); apply(); tidy(); });
+    $('#mb-fk').onchange = e => { st.fk = e.target.value; apply(); tidy(); };
+    $('#mb-fs').onchange = e => { st.fs = e.target.value; apply(); tidy(); };
     $('#mb-clear').onclick = () => { st.fk = st.fs = st.box = st.label = ''; $('#mb-fk').value = $('#mb-fs').value = ''; $$('[data-mbox]').forEach(x => x.classList.remove('is-on')); $$('.adm-folders .f').forEach(x => x.classList.toggle('is-on', x.dataset.folder === st.folder)); apply(); };
     $('#mb-exp').onclick = () => {
       const vis = $$('.adm-mail', L2).filter(el => !el.classList.contains('f-off') && !el.classList.contains('pg-nomatch')).map(el => all.find(x => x.id === el.dataset.id));
@@ -1351,20 +1355,37 @@
   };
 
   /* ---------- Alerts ---------- */
-  P.alerts = () => head('Admin · Alerts', 'Alerts', 'Things the system spotted that need someone to look at them.') + lkFeed() + '<div id="alerts"></div>';
+  P.alerts = () => head('Admin · Alerts', 'Alerts', 'Things the system spotted, plus alerts your team adds, that need someone to look at them.', '<button type="button" class="btn btn-primary" id="al-new"><i class="ph-bold ph-plus"></i>Create alert</button>') + lkFeed() + '<div id="alerts"></div>';
   P.alerts.init = () => {
     const api = mount('alerts', { noun: 'alerts', title: 'Alerts', search: 'Search alerts…', per: 10, rows: ALERTS, minw: 900,
       boxes: [{ l: 'High', i: 'warning-octagon', c: '', t: a => a.sev === 'High' && a.st === 'Open' }, { l: 'Open', i: 'bell-ringing', c: 'amber', t: a => a.st === 'Open' }, { l: 'Unassigned', i: 'user-circle-dashed', c: 'blue', t: a => !a.as && a.st === 'Open' }],
       tabs: [{ l: 'All', t: () => true }, { l: 'Assigned to me', t: a => a.as === ME }],
       filters: [{ l: 'Type', k: 'type' }, { l: 'Severity', k: 'sev', opts: ['High', 'Medium', 'Low'] }, { l: 'Status', k: 'st', opts: ['Open', 'Resolved'] }],
-      cols: [{ h: 'Severity', f: a => sevDot(a.sev), csv: a => a.sev }, { h: 'Alert', f: a => `<b>${esc(a.t)}</b><span class="adm-sub">${esc(a.d)}</span>`, csv: a => a.t + ': ' + a.d }, { h: 'Type', f: a => a.type }, { h: 'Raised', f: a => a.at }, { h: 'Assigned', f: a => who(a.as), csv: a => a.as ? tm(a.as).n : '' }, { h: 'Status', f: a => badge(a.st), csv: a => a.st },
-        { h: '', noexp: 1, cls: 'r', f: a => acts(`<a class="btn btn-xs btn-ghost" href="${a.link}">Go to it</a>` + (a.st === 'Open' ? xbtn('Resolve', 'resolve', 'btn-soft') : '')) }],
+      cols: [{ h: 'Severity', f: a => sevDot(a.sev), csv: a => a.sev }, { h: 'Alert', f: a => `<b>${esc(a.t)}</b><span class="adm-sub">${esc(a.d)}${a.own ? `${a.d ? ' · ' : ''}Added by ${esc(a.by)}` : ''}</span>`, csv: a => a.t + (a.d ? ': ' + a.d : '') }, { h: 'Type', f: a => a.type }, { h: 'Raised', f: a => a.at }, { h: 'Assigned', f: a => who(a.as), csv: a => a.as ? tm(a.as).n : '' }, { h: 'Status', f: a => badge(a.st), csv: a => a.st },
+        { h: '', noexp: 1, cls: 'r', f: a => acts((a.link ? `<a class="btn btn-xs btn-ghost" href="${a.link}">Go to it</a>` : '') + (a.st === 'Open' ? xbtn('Resolve', 'resolve', 'btn-soft') : '')) }],
       open: (a, x) => openA(a, x) });
     onActs(api, (k4, a) => { if (k4 === 'resolve') { save('alert', a, { st: 'Resolved' }); api.refresh(a); toast('Alert resolved'); log('Resolved alert', a.t, 'Alerts'); } });
+    // an alert the admin writes themselves (QA A-063)
+    $('#al-new').onclick = () => {
+      const pages = [['', 'No link'], ['brands', 'Brands'], ['creators', 'Creators'], ['campaigns', 'Campaigns'], ['content', 'Content'], ['tickets', 'Tickets'], ['disputes', 'Disputes'], ['payments', 'Payments'], ['messages', 'Messages']].filter(p => !p[0] || PAGES[AS].includes(p[0]));
+      const opt = (a, on) => a.map(v => `<option${v === on ? ' selected' : ''}>${v}</option>`).join('');
+      modal({ title: 'Create an alert', sub: 'It joins the list below, with the alerts the system raises.',
+        body: field('What needs attention', '<input class="input" id="an-t" maxlength="90" placeholder="e.g. Check the refund for Spring Edit">')
+          + field('Details (optional)', '<textarea class="textarea" id="an-d" maxlength="300" placeholder="Anything that helps the person who picks it up"></textarea>')
+          + `<div class="grid g-2" style="gap:14px">${field('Type', `<select class="select" id="an-y">${opt(Array.from(new Set(ALERTS.map(a => a.type))).sort(), 'Campaigns')}</select>`)}${field('Severity', `<select class="select" id="an-s">${opt(['High', 'Medium', 'Low'], 'Medium')}</select>`)}${field('Assign to', `<select class="select" id="an-a">${teamOpts(ME, true)}</select>`)}${field('Link to a page', `<select class="select" id="an-l">${pages.map(p => `<option value="${p[0]}">${p[1]}</option>`).join('')}</select>`)}</div><p class="adm-err" id="an-e" role="alert"></p>`,
+        after: m => { [['an-t', 'What needs attention'], ['an-d', 'Details'], ['an-y', 'Type'], ['an-s', 'Severity'], ['an-a', 'Assign to'], ['an-l', 'Link to a page']].forEach(f => $('#' + f[0], m).setAttribute('aria-label', f[1])); setTimeout(() => $('#an-t', m).focus(), 60); },
+        foot: [{ l: 'Cancel' }, { l: 'Create alert', c: 'btn-primary', i: 'plus', fn: m => {
+          const t = $('#an-t', m).value.trim(), l = $('#an-l', m).value;
+          if (t.length < 3) { $('#an-e', m).textContent = 'Say what needs attention.'; $('#an-t', m).focus(); return false; }
+          const a = { id: 'A-U' + Date.now(), own: true, by: tm(ME).n, t, d: $('#an-d', m).value.trim(), type: $('#an-y', m).value, sev: $('#an-s', m).value, at: now(), as: $('#an-a', m).value, st: 'Open', link: l ? '../' + l + '/' : '' };
+          LS.set('st-adm-alerts', [a].concat(LS.get('st-adm-alerts', []))); api.add(a); if (window.__stNav) window.__stNav();
+          toast('Alert created'); log('Created alert', a.t, 'Alerts');
+        } }] });
+    };
     function openA(a, x) {
-      modal({ title: esc(a.t), sub: `${a.type} · ${a.sev} · raised ${a.at} · ${badge(a.st)}`, body: `<p>${esc(a.d)}</p>` + field('Assign to', `<select class="select" id="al-as">${teamOpts(a.as, true)}</select>`),
+      modal({ title: esc(a.t), sub: `${a.type} · ${a.sev} · raised ${a.at}${a.own ? ' by ' + esc(a.by) : ''} · ${badge(a.st)}`, body: (a.d ? `<p>${esc(a.d)}</p>` : '') + field('Assign to', `<select class="select" id="al-as">${teamOpts(a.as, true)}</select>`),
         after: m => { $('#al-as', m).onchange = e => { save('alert', a, { as: e.target.value }); x.refresh(a); toast(e.target.value ? 'Assigned to ' + tm(e.target.value).n : 'Unassigned'); log('Assigned alert', a.id + ' → ' + (e.target.value ? tm(e.target.value).n : 'Unassigned'), 'Alerts'); }; },
-        foot: [{ l: 'Go to it', i: 'arrow-right', fn: () => { location.href = a.link; } }].concat(a.st === 'Open' ? [{ l: 'Resolve', c: 'btn-primary', i: 'check', fn: () => { save('alert', a, { st: 'Resolved' }); x.refresh(a); toast('Alert resolved'); log('Resolved alert', a.t, 'Alerts'); } }] : []) });
+        foot: (a.own ? [{ l: 'Delete', c: 'btn-danger', i: 'trash', fn: () => { LS.set('st-adm-alerts', LS.get('st-adm-alerts', []).filter(y => y.id !== a.id)); x.remove(a); if (window.__stNav) window.__stNav(); toast('Alert deleted'); log('Deleted alert', a.t, 'Alerts'); } }] : []).concat(a.link ? [{ l: 'Go to it', i: 'arrow-right', fn: () => { location.href = a.link; } }] : []).concat(a.st === 'Open' ? [{ l: 'Resolve', c: 'btn-primary', i: 'check', fn: () => { save('alert', a, { st: 'Resolved' }); x.refresh(a); toast('Alert resolved'); log('Resolved alert', a.t, 'Alerts'); } }] : []) });
     }
   };
 

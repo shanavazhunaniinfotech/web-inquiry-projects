@@ -3,6 +3,7 @@
    Each page: <body class="shop" data-shop="<page>"> + shop.js + one page file that registers SHOP.pages[<page>]. */
 (function () {
   'use strict';
+  const cal = document.createElement('script'); cal.src = new URL('../date.js', document.currentScript.src).href; document.head.appendChild(cal);   // themed calendar (QA A-035)
   /* questions: open and close smoothly, one at a time, like the website (QA S-012, S-013) */
   const faqSet = (d, open) => {
     const from = d.offsetHeight, sum = d.querySelector('summary');

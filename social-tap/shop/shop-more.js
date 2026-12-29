@@ -51,13 +51,15 @@
         const ref = 'GC-E' + S.nextId('ev', 310), d = fromYmd(SES[s][0]), n = places();
         SES[s][4] += n;
         S.sale({ kind: 'ticket', biz: 'grind', ref, item: 'Latte art masterclass · ' + TIERS.filter(t => q[t[0]]).map(t => t[1] + (q[t[0]] > 1 ? ' × ' + q[t[0]] : '')).join(', '), list: total(), paid: total(), value: total(), buyer: $('#ev-name').value.trim(), when: S.saleWhen(d, SES[s][1], SES[s][2]), ts: S.saleTs(d) });
-        S.emailData = () => ({ to: $('#ev-name').value, seller: 'Grind & Co.', what: 'Latte art masterclass', when: dLong(d) + ', ' + t12(SES[s][1], SES[s][2]), qty: n + ' place' + (n > 1 ? 's' : ''), total: gbp(total()), ref });
+        const evTo = $('#ev-name').value.trim(), evPaid = gbp(total());   // kept now: the form is gone when the email opens (S-028)
+        S.emailData = () => ({ to: evTo, seller: 'Grind & Co.', what: 'Latte art masterclass', when: dLong(d) + ', ' + t12(SES[s][1], SES[s][2]), qty: n + ' place' + (n > 1 ? 's' : ''), total: evPaid, ref });
         main().innerHTML = `<div class="sh-narrow">${done('ticket', 'You\'re going!', `${n} place${n > 1 ? 's' : ''} on ${dFull(d)}, ${t12(SES[s][1], SES[s][2])}. We've emailed your tickets.`, `<div class="sh-qr" style="margin:0 auto 10px">${qr(ref)}</div><p class="sh-small sh-muted">Show this at the door to check in · ${ref}</p><p>${emailLink('ticket')}</p>`)}</div>`;
       }
       if (e.target.closest('#wl-go')) {
         if (!S.check($('#side'))) return;
         const d = fromYmd(SES[s][0]);
-        S.emailData = () => ({ to: $('#wl-name') ? $('#wl-name').value : 'You', seller: 'Grind & Co.', what: 'Latte art masterclass, ' + dLong(d), until: 'Mon 23 Mar, 4:05pm', link: '#' });
+        const wlTo = $('#wl-name') ? $('#wl-name').value.trim() : 'You';
+        S.emailData = () => ({ to: wlTo, seller: 'Grind & Co.', what: 'Latte art masterclass, ' + dLong(d), until: 'Mon 23 Mar, 4:05pm', link: '#' });
         $('#wl-out').innerHTML = `<div class="sh-note sh-note--green"><i class="ph-duotone ph-check-circle"></i><p><b>You're on the list, number 3.</b> We'll email you if a place frees up.</p></div><button type="button" class="sh-link" id="wl-demo"><i class="ph-bold ph-magic-wand"></i>Demo: a place frees up</button>`;
         $('#wl-go').disabled = true;
       }
@@ -105,7 +107,8 @@
         if (!S.check($('#tw'))) return;
         const ref = 'GC-T' + S.nextId('tb', 520);
         S.sale({ kind: 'reservation', biz: 'grind', ref, item: 'Table for ' + size + ' · ' + { inside: 'Inside', window: 'Window bar' }[seat], list: dep(), paid: dep(), value: dep(), buyer: $('#tb-name').value.trim(), when: S.saleWhen(day, time.h, time.m), ts: S.saleTs(day), pay: dep() ? 'paid' : 'at-venue' });
-        S.emailData = () => ({ to: $('#tb-name').value, from: 'Grind & Co. via Social Tap', seller: 'Grind & Co.', first: $('#tb-name').value.split(' ')[0], ref, service: 'Table for ' + size, when: dLong(day) + ', ' + t12(time.h, time.m), tz: 'GMT', staff: 'Grind & Co. team', where: 'Grind & Co., 8 Tib Street, Manchester', paid: gbp(dep()), due: 'Your bill on the day', cutoff: 'the day before', link: '../manage-booking/index.html' });
+        const tbTo = $('#tb-name').value.trim();
+        S.emailData = () => ({ to: tbTo, from: 'Grind & Co. via Social Tap', seller: 'Grind & Co.', first: tbTo.split(' ')[0], ref, service: 'Table for ' + size, when: dLong(day) + ', ' + t12(time.h, time.m), tz: 'GMT', staff: 'Grind & Co. team', where: 'Grind & Co., 8 Tib Street, Manchester', paid: gbp(dep()), due: 'Your bill on the day', cutoff: 'the day before', link: '../manage-booking/index.html' });
         main().innerHTML = `<div class="sh-narrow">${done('armchair', 'Table booked', `A table for ${size} on ${dFull(day)} at ${t12(time.h, time.m)}. Show this code when you arrive so we can check you in.`, `<div class="sh-qr" style="margin:0 auto 10px">${qr(ref)}</div><p class="sh-small sh-muted">${ref}</p><p>${emailLink('booking-confirmed')}</p><a class="btn btn--ghost btn--sm" href="../manage-booking/index.html">Manage my booking</a>`)}</div>`;
       }
     });

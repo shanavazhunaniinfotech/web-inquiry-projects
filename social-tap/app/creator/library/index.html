@@ -20,8 +20,10 @@
     .lb-att-intro i { font-size: 30px; color: var(--pink); }
     .lb-att-intro h2 { font-size: 20px; font-weight: 800; }
     .lb-att-item { background: #fff; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--pink-100); }
-    .lb-att-item .lb-top { display: flex; gap: 12px; align-items: flex-start; }
-    .lb-att-item .badge { margin-top: 8px; }
+    .lb-att-item .lb-top { display: flex; gap: 12px; align-items: stretch; flex: 1; }
+    .lb-att-item .lb-top .li-main { display: flex; flex-direction: column; }
+    .lb-att-item .lb-top .li-main small { margin-bottom: 8px; }
+    .lb-att-item .badge.badge { margin-top: auto; align-self: flex-start; }   /* A-007: badges and buttons line up on every card */
     .lb-att-item { min-width: 0; } .lb-att-item .li-main { min-width: 0; }
     .lb-att-item .thumb { width: 64px; aspect-ratio: 1; flex: none; border-radius: 12px; }
     .lb-att-item .btn { margin-top: auto; }
@@ -56,7 +58,7 @@
     .lb-ai small { color: var(--muted); font-size: 13px; }
     @media (max-width: 1280px) {
       .lb-att { grid-template-columns: minmax(0, 1fr); }
-      .lb-att-intro { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+      .lb-att-intro { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; }
       .lb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 900px) {
@@ -347,7 +349,7 @@
 
     // ---- Needs your attention: 3 at a time, arrows when there are more ----
     var track = $('#lb-att'), prev = $('#lb-att-prev'), next = $('#lb-att-next'), info = $('#lb-att-info');
-    function per() { return innerWidth <= 760 ? 1 : innerWidth <= 1100 ? 2 : 3; }
+    function per() { return innerWidth <= 760 ? 1 : innerWidth <= 1280 ? 2 : 3; }
     function nav() {
       var items = $$('.lb-att-item', track), step = track.clientWidth, first = Math.round(track.scrollLeft / Math.max(1, (items[0] ? items[0].offsetWidth + 16 : 1)));
       prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
@@ -445,7 +447,7 @@
       var f = FB[cur], open = f.hist.filter(function (h) { return !h[3]; }).length;
       $('#fb-title').innerHTML = f.b + ' · ' + f.c;
       $('#fb-list').innerHTML = '<div class="fb-grid"><div><div class="fb-media"><img src="../../../img/' + f.img + '" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="badge ' + (open ? 'b-red">Changes requested' : 'b-green">New version sent') + '</span></div>'
-        + '<div class="row wrap mt-12" style="gap:8px"><button class="btn btn-sm btn-ghost" type="button" data-fbx="view"><i class="ph-bold ph-play"></i>View content</button><a class="btn btn-sm btn-ghost" href="../studio/?edit=' + cur + '"><i class="ph-bold ph-magic-wand"></i>Open in AI studio</a>'
+        + '<div class="fb-btns mt-12"><button class="btn btn-sm btn-ghost" type="button" data-fbx="view"><i class="ph-bold ph-play"></i>View content</button><a class="btn btn-sm btn-ghost" href="../studio/?edit=' + cur + '"><i class="ph-bold ph-magic-wand"></i>Open in AI studio</a>'
         + '<label class="btn btn-sm btn-primary fb-up"><i class="ph-bold ph-upload-simple"></i>Upload new version<input type="file" accept="video/*,image/*" id="fb-file"></label></div>'
         + '<div class="fb-sec mt-12"><h3><i class="ph-duotone ph-clipboard-text"></i>The brief</h3><p class="small">' + f.brief + '</p><ul class="small mt-8" style="padding-left:18px;margin:0">' + f.del.map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul><p class="xs muted mt-8">' + f.fee + ' · due ' + f.due + '</p></div></div>'
         + '<div><div class="fb-sec"><h3><i class="ph-duotone ph-clock-counter-clockwise"></i>Feedback history <span class="badge ' + (open ? 'b-red' : 'b-green') + ' no-dot" style="margin-left:auto">' + (open ? open + ' to do' : 'All done') + '</span></h3><ul class="fb-hist">' + f.hist.map(function (h, i) { return '<li class="' + (h[3] === 2 ? 'is-new' : h[3] ? 'is-old is-done' : '') + '"><span class="v">' + h[0] + '</span><b>' + h[1] + '</b><small>' + h[2] + (h[3] ? '' : ' · <button class="link" type="button" style="border:0;background:none;font-size:12.5px" data-fbdone="' + i + '">Mark as done</button>') + '</small></li>'; }).join('') + '</ul></div>'

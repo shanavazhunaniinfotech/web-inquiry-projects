@@ -8,6 +8,7 @@
   const APP = new URL('../', S.src).href;           // .../social-tap/app/
   const SITE = new URL('../../', S.src).href;       // .../social-tap/
   const IMG = SITE + 'img/';
+  const cal = document.createElement('script'); cal.src = SITE + 'date.js'; document.head.appendChild(cal);   // themed calendar (QA A-035)
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
