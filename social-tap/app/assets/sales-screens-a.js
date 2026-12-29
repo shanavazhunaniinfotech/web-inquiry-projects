@@ -51,7 +51,7 @@
     ['order', 'MAYA10 was used on ST-101. £90.00 paid. £9.00 commission pending.', 'ST-101', '1 Mar 2026, 10:14'],
     ['delivery', 'ST-101 delivered on 4 March. Expected release on 18 March.', 'ST-101', '4 Mar 2026, 15:02'],
     ['available', '£9.00 commission is ready to withdraw. View earnings.', 'ST-101', '18 Mar 2026, 00:01'],
-    ['booking', 'HH-2041 moved by the customer from Tue 31 Mar to Fri 3 Apr 2026. £15.00 deposit carried forward, £50.00 due.', 'HH-2041', '19 Mar 2026, 18:40'],
+    ['booking', 'HH-2041 moved by the customer from Tue 7 Apr to Fri 10 Apr 2026. £15.00 deposit carried forward, £50.00 due.', 'HH-2041', '19 Mar 2026, 18:40'],
     ['refund', 'ST-108 part refund of £45.00. Commission cut to £4.50, platform fee to £2.25.', 'ST-108', '12 Mar 2026, 11:20'],
     ['booking', 'HB-2042 no-show recorded. Deposit kept; no creator reward.', 'HB-2042', '16 Mar 2026, 10:35'],
     ['payout', 'Payout SET-0313 of £612.40 sent to Barclays •••• 4821.', '', '13 Mar 2026, 09:00'],

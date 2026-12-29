@@ -232,6 +232,11 @@
       toast(on ? 'Saved to your favourites' : 'Removed from your favourites');
       if (onlySaved) render();
     }));
+    // inside a dashboard, "Start course" opens the dashboard's own course pop-up, so nobody leaves their dashboard (QA W-101)
+    cards.forEach(c => $('.course-go', c).addEventListener('click', e => {
+      let open = null; try { open = window.parent !== window && window.parent.stOpenCourse; } catch (er) { /* not same origin */ }
+      if (open && open($('h3', c).textContent.trim())) e.preventDefault();
+    }));
     // Brands | Community toggle (training page)
     if (aud) {
       const sec = lib.closest('section'), sw = $('.aud-switch', sec), pill = $('.mode-pill', sw);
@@ -279,14 +284,13 @@
       const box = $('input', lab);
       const deck = on => cards.forEach(el => {
         const m = myOf(el), go = $('.course-go', el); let pr = $('.course-prog', el);
-        if (!go._orig) { go._orig = go.innerHTML; go._toast = go.dataset.toast; }
+        if (!go._orig) go._orig = go.innerHTML;
         if (on && m) {
           const all = m.done >= m.n, pct = Math.round(m.done / m.n * 100);
           if (!pr) { pr = document.createElement('div'); pr.className = 'course-prog'; $('.course-foot', el).before(pr); }
           pr.innerHTML = `<div class="course-prog-top"><span class="course-state${all ? ' is-done' : ''}"><i class="ph-${all ? 'fill ph-check-circle' : 'bold ph-play-circle'}"></i>${all ? 'Completed' : 'In progress'}</span><b>${pct}%</b></div><span class="course-bar"><span style="width:${pct}%"></span></span><small>${m.done} of ${m.n} lessons done</small>`;
           go.innerHTML = (all ? 'Review course' : 'Continue') + ' <i class="ph-bold ph-arrow-right"></i>';
-          go.dataset.toast = all ? `Opening "${m.t}"` : `Opening lesson ${m.done + 1}: ${m.next}`;
-        } else { if (pr) pr.remove(); go.innerHTML = go._orig; go.dataset.toast = go._toast; }
+        } else { if (pr) pr.remove(); go.innerHTML = go._orig; }
       });
       // "Clear filters" in the empty state also turns "View my courses" off, so everything shows again (QA, 16 Dec)
       $('.lib-reset', lib).addEventListener('click', () => { if (box.checked) { box.checked = false; box.dispatchEvent(new Event('change')); } });

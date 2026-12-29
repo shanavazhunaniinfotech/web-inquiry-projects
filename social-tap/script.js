@@ -745,11 +745,11 @@
   const courseSlider = window.STSlider ? STSlider(coursesEl) : { refresh() {} };
   const showCourses = k => {
     $$('[data-train]').forEach(b => b.classList.toggle('is-active', b.dataset.train === k));
-    coursesEl.innerHTML = COURSES[k].map(c => `<article class="course">
+    coursesEl.innerHTML = COURSES[k].map((c, i) => `<article class="course">
       <div class="course-top"><span class="ic ic--${c[1]}"><i class="ph-duotone ${c[0]}"></i></span><span class="course-level">${c[6]}</span></div>
       <h3>${c[2]}</h3><p>${c[3]}</p>
       <div class="course-meta"><span><i class="ph-bold ph-list-checks"></i>${c[4]} lessons</span><span><i class="ph-bold ph-clock"></i>${c[5]} min</span></div>
-      <span class="course-go">Start course <i class="ph-bold ph-arrow-right"></i></span>
+      <a class="course-go" href="course/index.html?c=${k === 'brand' ? 'brand' : 'community'}-${i + 1}" aria-label="Start course: ${c[2]}">Start course <i class="ph-bold ph-arrow-right"></i></a>
     </article>`).join('');
     courseSlider.refresh();
     if (window.gsap && !reduced) gsap.fromTo('.course', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .07, ease: 'power3.out' });

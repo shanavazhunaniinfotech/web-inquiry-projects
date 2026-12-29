@@ -155,9 +155,8 @@
     stLearn(document.getElementById('my-learning'), C, { current: 1, img: '../../../img/hm-c-main.jpg' });
     window.stMyCourses = C.filter(c => c.done > 0).map(c => ({ t: c.t, done: c.done, n: c.l.length, next: c.l[Math.min(c.done, c.l.length - 1)] }));
     const m = document.getElementById('m-course'), q = s => m.querySelector(s);
-    document.addEventListener('click', e => {
-      const b = e.target.closest('[data-course]'); if (!b) return;
-      const c = C[+b.dataset.course], n = c.l.length, per = Math.round(c.m / n);
+    const openCourse = c => {
+      const n = c.l.length, per = Math.round(c.m / n);
       q('[data-m-ic]').style.cssText = 'background:' + c.bg + ';color:' + c.fg;
       q('[data-m-ic]').innerHTML = '<i class="ph-duotone ph-' + c.ic + '"></i>';
       q('[data-m-cat]').textContent = c.c;
@@ -169,7 +168,10 @@
       go.innerHTML = '<i class="ph-bold ph-' + (all ? 'arrow-counter-clockwise' : 'play') + '"></i>' + (all ? 'Review course' : (c.done ? 'Continue: lesson ' + (c.done + 1) : 'Start lesson 1'));
       go.dataset.toast = all ? 'Opening "' + c.l[0] + '"' : 'Opening lesson ' + (c.done + 1) + ': ' + c.l[c.done];
       m.classList.add('is-on');
-    });
+    };
+    document.addEventListener('click', e => { const b = e.target.closest('[data-course]'); if (b) openCourse(C[+b.dataset.course]); });
+    // the course library frame opens the same pop-up (QA W-101)
+    window.stOpenCourse = t => { const c = C.find(x => x.t === t); if (c) openCourse(c); return !!c; };
     // search within the course grid
     const s = document.querySelector('[data-search]'), empty = document.querySelector('[data-empty]');
     if (s) s.addEventListener('input', () => {

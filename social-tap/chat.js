@@ -338,7 +338,9 @@
     }
     root.classList.toggle('is-away', away);
   }
-  function look() { if (!due) due = requestAnimationFrame(clear); }
+  var late = 0;   // looks once more when things have stopped sliding into place
+  function look() { if (!due) due = requestAnimationFrame(clear); clearTimeout(late); late = setTimeout(clear, 450); }
+  document.addEventListener('transitionend', function (e) { if (!root.contains(e.target)) look(); });
   addEventListener('scroll', look, { passive: true, capture: true }); addEventListener('resize', look); addEventListener('load', look);
   document.addEventListener('click', function () { setTimeout(look, 350); });
   if (window.ResizeObserver) new ResizeObserver(look).observe(document.body);

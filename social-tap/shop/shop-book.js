@@ -26,7 +26,7 @@
   const hours = d => { const w = d.getDay(); if (w === 0 || w === 1 || CLOSED.includes(ymd(d))) return null; return w === 4 ? [9, 20] : w === 6 ? [9, 17] : [9, 18]; };
   const priceOn = (sv, d) => sv.sat && d.getDay() === 6 ? sv.sat : sv.price;
   // taken slots: stable per day/person/time so the calendar looks real
-  const FREE = ['2026-04-07priya140', '2026-04-10priya140', '2026-04-10tom140'];   // demo times kept free
+  const FREE = ['2026-04-07priya140', '2026-04-10priya140', '2026-04-14priya140', '2026-04-10tom140'];   // demo times kept free
   const busy = (d, s, h, m) => { if (FREE.includes(ymd(d) + s + h + m)) return false; let x = 0; const k = ymd(d) + s + h + m; for (const c of k) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x % 100 < 38; };
   const DEMO_TAKEN = {};                 // slots taken during this visit (two buyers, one slot)
   function slots(day, sv, loc, staff) {
@@ -45,12 +45,29 @@
 
   /* ---------- bookings ---------- */
   const DEMO_BK = {
-    'HH-2041': { ref: 'HH-2041', sv: 'cutcolour', loc: 'deansgate', staff: 'priya', date: '2026-04-07', h: 14, m: 0, name: 'Amira Khan', first: 'Amira', email: 'amira.khan@example.com', tel: '07700 900456', paid: 15, status: 'confirmed', via: 'maya', token: 'k7Qp2' },
+    'HH-2041': { ref: 'HH-2041', sv: 'cutcolour', loc: 'deansgate', staff: 'priya', date: '2026-04-10', h: 14, m: 0, old: 'Tue 7 Apr, 2:00pm', changes: 1, name: 'Amira Khan', first: 'Amira', email: 'amira.khan@example.com', tel: '07700 900456', paid: 15, status: 'confirmed', via: 'maya', token: 'k7Qp2' },
     'HH-2042': { ref: 'HH-2042', sv: 'cutfinish', loc: 'didsbury', staff: 'tom', date: '2026-04-09', h: 10, m: 30, name: 'Daniel Okafor', first: 'Daniel', email: 'daniel.o@example.com', tel: '', paid: 0, status: 'confirmed', repeat: 'Every 6 weeks', token: 'r2Lm9' }
   };
-  const allBk = () => Object.assign({}, DEMO_BK, store.get('bookings', {}));
+  // the business sees the same booking in its dashboard ("st-sx"), so a change on either side shows on both (QA W-095)
+  const SXK = 'st-sx', sx = () => { try { return JSON.parse(localStorage.getItem(SXK)) || {}; } catch (e) { return {}; } };
+  const fromBiz = b => {
+    const r = (sx().rec || {})[b.ref]; if (!r) return b;
+    const o = Object.assign({}, b), m = /(\d+) (\w{3}) (\d{4}), (\d+):(\d+)(am|pm)/.exec(r.date || ''), s = r.staff && ST[r.staff.toLowerCase()];
+    if (m) { const d = new Date(+m[3], MON.indexOf(m[2]), +m[1]), h = +m[4] % 12 + (m[6] === 'pm' ? 12 : 0); if (ymd(d) !== b.date || h !== b.h || +m[5] !== b.m) Object.assign(o, { old: whenTxt(b), date: ymd(d), h, m: +m[5] }); }
+    if (s) o.staff = s.id;
+    if (r.st === 'cancelled') o.status = 'cancelled'; else if (r.st === 'confirmed') o.status = 'confirmed';
+    return o;
+  };
+  const toBiz = (b, was) => {
+    const x = sx(), d = fromYmd(b.date), moved = was && (was.date !== b.date || was.h !== b.h || was.m !== b.m), gone = b.status === 'cancelled';
+    if (!moved && !gone) return;
+    const p = moved ? { was: S.saleWhen(fromYmd(was.date), was.h, was.m), date: S.saleWhen(d, b.h, b.m), ts: S.saleTs(d), staff: ST[b.staff].name, list: priceOn(SV[b.sv], d), due: due(b), match: 'Moved by the customer with Manage my booking. Counted as one booking.' } : { st: 'cancelled', out: 'reversed', comm: 0, pay: b.refunded ? 'refunded' : b.paid ? 'paid' : 'none', match: 'Cancelled by the customer with Manage my booking.' };
+    x.rec = x.rec || {}; x.rec[b.ref] = Object.assign(x.rec[b.ref] || {}, p);
+    try { localStorage.setItem(SXK, JSON.stringify(x)); } catch (e) { /* private mode */ }
+  };
+  const allBk = () => { const a = Object.assign({}, DEMO_BK, store.get('bookings', {})); Object.keys(a).forEach(k => { a[k] = fromBiz(a[k]); }); return a; };
   const getBk = ref => allBk()[ref];
-  const saveBk = b => { const a = store.get('bookings', {}); a[b.ref] = b; store.set('bookings', a); };
+  const saveBk = b => { const was = getBk(b.ref); toBiz(b, was); const a = store.get('bookings', {}); a[b.ref] = b; store.set('bookings', a); };
   const due = b => { const sv = SV[b.sv]; return priceOn(sv, fromYmd(b.date)) - b.paid; };
   function bkMail(b, extra) {
     const sv = SV[b.sv], d = fromYmd(b.date);
@@ -201,7 +218,7 @@
      P7 · Manage my booking (§10: find → review → change → costs → save → done; cancel; M1–M8)
      ====================================================================== */
   S.pages['manage-booking'] = function () {
-    S.shell({ who: { seller: 'halo', sub: 'Manage my booking', home: '../halo-hair-studio/index.html' }, demo: `<label>Demo: today is <select id="demo-now"><option value="far">Fri 20 Mar (over 48h before)</option><option value="near">Mon 6 Apr, 3pm (within 48h)</option></select></label><label>Demo: when I save <select id="demo-save"><option value="ok">it works</option><option value="fail">the new time is taken</option></select></label>` });
+    S.shell({ who: { seller: 'halo', sub: 'Manage my booking', home: '../halo-hair-studio/index.html' }, demo: `<label>Demo: today is <select id="demo-now"><option value="far">Fri 20 Mar (over 48h before)</option><option value="near">Thu 9 Apr, 3pm (within 48h)</option></select></label><label>Demo: when I save <select id="demo-save"><option value="ok">it works</option><option value="fail">the new time is taken</option></select></label>` });
     const CODE = '482913';
     let b = null, step = 'find', pick = null, scope = 'one', cal = null, msg = '';
     const near = () => $('#demo-now').value === 'near';
@@ -253,7 +270,7 @@
         return;
       }
       if (step === 'change') {
-        m.innerHTML = head + `<div class="sh-card"><div class="sh-section-head" style="margin-bottom:6px"><h2 class="sh-h2">Pick a new time</h2><button type="button" class="sh-link" id="demo-fri"><i class="ph-bold ph-magic-wand"></i>Demo: Fri 10 Apr, 2pm</button></div>
+        m.innerHTML = head + `<div class="sh-card"><div class="sh-section-head" style="margin-bottom:6px"><h2 class="sh-h2">Pick a new time</h2><button type="button" class="sh-link" id="demo-fri"><i class="ph-bold ph-magic-wand"></i>Demo: Tue 14 Apr, 2pm</button></div>
           <p class="sh-p sh-small sh-muted">Now: ${whenTxt(b)} with ${ST[b.staff].name}${b.repeat ? ' · changing ' + (scope === 'one' ? 'this appointment only' : 'this and future appointments') : ''}. These times are live.</p>
           <div class="sh-field"><span>Who</span><select class="sh-in" id="ch-staff"><option value="${b.staff}">${ST[b.staff].name} (same as now)</option><option value="any">Anyone available</option>${Object.values(ST).filter(s => s.id !== b.staff && s.locs.includes(b.loc)).map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
           <div id="cal"></div><span class="sh-err" id="ch-err">Choose a new day and time.</span>
@@ -261,7 +278,7 @@
         let staff = b.staff;
         cal = picker($('#cal'), { sv, loc: b.loc, staff: () => staff, ny: () => !!b.ny, start: d, onPick: s => { pick = s; $('#ch-err').classList.remove('is-on'); } });
         $('#ch-staff').addEventListener('change', e => { staff = e.target.value; pick = null; cal.reset(); });
-        $('#demo-fri').addEventListener('click', () => { const s = { date: '2026-04-10', h: 14, m: 0, staff: b.staff, ok: true }; cal.set(s); pick = s; $('#ch-err').classList.remove('is-on'); });
+        $('#demo-fri').addEventListener('click', () => { const s = { date: '2026-04-14', h: 14, m: 0, staff: b.staff, ok: true }; cal.set(s); pick = s; $('#ch-err').classList.remove('is-on'); });
         $('#ch-back').addEventListener('click', () => { step = 'review'; render(); });
         $('#ch-next').addEventListener('click', () => { if (!pick) { $('#ch-err').classList.add('is-on'); return; } step = 'costs'; render(); });
         return;
@@ -321,7 +338,7 @@
         foot: '<button class="btn btn--ghost btn--sm" data-x>Keep my booking</button><button class="btn btn--pink btn--sm" id="cx-go">Cancel booking</button>',
         after: m => $('#cx-go', m).addEventListener('click', () => {
           if (!S.check(m)) return;
-          b = Object.assign({}, b, { status: 'cancelled', refundTxt: refund ? `We've requested a refund of ${gbp(refund)} to your Visa ending 4242.` : b.paid ? `Your ${gbp(b.paid)} deposit is kept under the 48-hour terms.` : 'There was nothing to pay.' });
+          b = Object.assign({}, b, { status: 'cancelled', refunded: refund > 0, refundTxt: refund ? `We've requested a refund of ${gbp(refund)} to your Visa ending 4242.` : b.paid ? `Your ${gbp(b.paid)} deposit is kept under the 48-hour terms.` : 'There was nothing to pay.' });
           saveBk(b); closeModal(true);
           msg = `<div class="sh-note sh-note--green"><i class="ph-duotone ph-check-circle"></i><p><b>Cancelled.</b> ${b.refundTxt} The time has been released.</p></div>`;
           step = 'cancelled'; render();
