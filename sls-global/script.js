@@ -42,77 +42,81 @@ class Field {
   }
 }
 
-/* Hero: needles carry on the photo where it dissolves, and turn to face the pointer */
-const hero = $('.hero'), heroImg = $('#heroImg');
-let lum = null, ptr = null, ptrUntil = 0;
-const sample = () => {
-  const s = document.createElement('canvas'); s.width = 150; s.height = 110; const x = s.getContext('2d', { willReadFrequently: true });
-  try { x.drawImage(heroImg, 0, 0, 150, 110); lum = x.getImageData(0, 0, 150, 110).data; } catch { lum = null; }
-};
-const heroField = new Field($('#field'), {
-  color: '#d9e6ee', speed: .06,
-  layout(w, h) {
-    const out = [], g = w < 821 ? 15 : 17, small = w < 821;
-    const b = heroImg.getBoundingClientRect(), hb = hero.getBoundingClientRect(), box = { x: b.left - hb.left, y: b.top - hb.top, w: b.width, h: b.height };
-    const sc = Math.max(box.w / 150, box.h / 110), ox = (box.w - 150 * sc) * .52, oy = (box.h - 110 * sc) * .4;
-    for (let y = g / 2; y < h; y += g) for (let x = g / 2; x < w; x += g) {
-      let a = 0, l = .3;
-      if (lum && x > box.x && y > box.y && y < box.y + box.h) {
-        const ix = Math.min(149, Math.max(0, Math.round((x - box.x - ox) / sc))), iy = Math.min(109, Math.max(0, Math.round((y - box.y - oy) / sc))), p = (iy * 150 + ix) * 4;
-        l = (lum[p] * .3 + lum[p + 1] * .59 + lum[p + 2] * .11) / 255;
-      }
-      if (small) { if (y < box.y - 10 || y > box.y + box.h) continue; a = .15 + l * .55; }
-      else { const u = (x / w - .46) / .2; if (u <= 0) continue; a = Math.min(1, u) * (.12 + l * .7); if (x / w > .74) continue; }
-      out.push({ x, y, len: g * (.45 + l * .5), a, w: l > .6 ? 2 : 1.4 });
-    }
-    return out;
-  },
-  angle(n, i, t) {
-    const base = REST + Math.sin(n.x * .006 + n.y * .004 + t * .0004) * .28;
-    if (!ptr) return base;
-    const dx = ptr.x - n.x, dy = ptr.y - n.y, f = Math.exp(-(dx * dx + dy * dy) / 52000); if (f < .03) return base;
-    let d = (Math.atan2(dy, dx) - base) % Math.PI; if (d > Math.PI / 2) d -= Math.PI; if (d < -Math.PI / 2) d += Math.PI;
-    return base + d * f;
-  },
-  live: t => t < 9000 || t < ptrUntil
-});
-if (heroImg.complete && heroImg.naturalWidth) sample(); heroImg.addEventListener('load', () => { sample(); heroField.size(); });
-if (lum) heroField.size();
-if (matchMedia('(hover: hover)').matches) {
-  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); ptr = { x: e.clientX - r.left, y: e.clientY - r.top }; ptrUntil = performance.now() + 1500; heroField.kick(); });
-  hero.addEventListener('pointerleave', () => { ptr = null; ptrUntil = performance.now() + 1500; heroField.kick(); });
+
+/* ---------- Film: the 3D organization, driven by scroll ---------- */
+const film = $('#film'), cv = $('#scene'), shots = $$('.shot'), top = $('#top');
+const small = () => innerWidth < 821;
+const S3 = (() => { try { return window.SLSScene && SLSScene(cv, { rings: small() ? 18 : 26 }); } catch { return null; } })();
+if (S3) document.documentElement.classList.add('gl');
+const KEYS = [
+  { p: 0,   eye: [-5, 6.4, 16.5], at: [0, 2.4, 0], fov: .62, off: [.36, -.30], align: 1, far: 50 },
+  { p: .14, eye: [-5, 6.4, 16.5], at: [0, 2.4, 0], fov: .62, off: [.36, -.30], align: 1, far: 50 },
+  { p: .33, eye: [-2.4, 2.7, 6.0], at: [0, 1.5, 0], fov: .64, off: [.40, .02], align: -.1, far: 24 },
+  { p: .42, eye: [-1.2, 2.5, 6.2], at: [0, 1.5, 0], fov: .64, off: [.40, .02], align: -.1, far: 24 },
+  { p: .60, eye: [5.4, 6.2, 9.6], at: [0, .5, 0], fov: .62, off: [.38, 0], align: .16, far: 36 },
+  { p: .68, eye: [6.4, 6.6, 9.4], at: [0, .5, 0], fov: .62, off: [.38, 0], align: .2, far: 36 },
+  { p: .90, eye: [12, 30, 27], at: [0, 0, 0], fov: .70, off: [.26, 0], align: 1, far: 100 },
+  { p: 1,   eye: [7, 34, 27], at: [0, 0, 0], fov: .70, off: [.26, 0], align: 1, far: 110 }
+];
+const lerp = (a, b, k) => a + (b - a) * k, sm = k => k * k * (3 - 2 * k);
+function state(p) {
+  let i = 0; while (i < KEYS.length - 2 && p > KEYS[i + 1].p) i++;
+  const a = KEYS[i], b = KEYS[i + 1], k = sm(Math.min(1, Math.max(0, (p - a.p) / (b.p - a.p)))), s = {};
+  for (const n of ['eye', 'at', 'off']) s[n] = a[n].map((v, j) => lerp(v, b[n][j], k));
+  for (const n of ['fov', 'align', 'far']) s[n] = lerp(a[n], b[n], k);
+  if (small()) { s.off = [0, p < .2 ? lerp(-.06, .3, sm(Math.max(0, (p - .1) / .1))) : .3]; s.fov *= 1.32; }
+  return s;
+}
+let qual = small() ? 1.5 : 1.75, cost = 16, n60 = 0;
+let prog = 0, shown = 0, seen = true, raf = 0, clock = 1.2, last = 0; const mp = { x: 0, z: 0, on: 0, want: 0, sx: .7, sy: .7 };
+const readFilm = () => { const r = film.getBoundingClientRect(); prog = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); film.style.setProperty('--p', prog);
+  const i = prog < .15 ? 0 : prog < .46 ? 1 : prog < .73 ? 2 : 3; shots.forEach((s, n) => { s.classList.toggle('on', n === i); s.classList.toggle('off', n < i); });
+  top.classList.toggle('over', r.bottom > 80); };
+function frame(t) {
+  raf = 0; const gap = t - last; if (gap < 400) { cost += (gap - cost) * .06; if (++n60 > 50 && cost > 27 && qual > .7) { qual = Math.max(.7, qual * .75); n60 = 0; cost = 16; } }  // slower machines get fewer pixels, not fewer frames
+  const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; if (!still) clock += dt;
+  shown = still ? prog : shown + (prog - shown) * Math.min(1, dt * 7);
+  const s = state(shown); mp.on += (mp.want - mp.on) * Math.min(1, dt * 5);
+  if (mp.want) { const g = S3.ground(mp.sx, mp.sy, s); if (g) { mp.x += (g[0] - mp.x) * .12; mp.z += (g[1] - mp.z) * .12; } }
+  s.eye = [s.eye[0] + (mp.sx - .5) * mp.on * .9, s.eye[1], s.eye[2]];
+  S3.resize(qual); S3.draw({ ...s, t: still ? 2.6 : clock, ptr: [mp.x, mp.on, mp.z] });
+  if (seen && !still && !document.hidden) loop();
+}
+const loop = () => { if (S3 && !raf) raf = requestAnimationFrame(frame); };
+if (S3) {
+  new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) loop(); }).observe(film);
+  addEventListener('resize', loop); document.addEventListener('visibilitychange', loop);
+  if (matchMedia('(hover: hover)').matches && !still) { film.addEventListener('pointermove', e => { mp.sx = e.clientX / innerWidth; mp.sy = e.clientY / innerHeight; mp.want = 1; }); film.addEventListener('pointerleave', () => { mp.want = 0; }); }
 }
 
-/* Process: scattered needles line up, step by step */
-let order = 0;
-const alignField = new Field($('#align'), {
-  color: '#d9e6ee', speed: .08,
-  layout(w, h) { const g = w < 500 ? 20 : 26, out = [], nx = Math.floor(w / g), ny = Math.floor(h / g), ox = (w - (nx - 1) * g) / 2, oy = (h - (ny - 1) * g) / 2;
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const lead = i === Math.floor(nx / 2) && j === Math.floor(ny / 2); const dist = Math.hypot(i - nx / 2, j - ny / 2) / Math.hypot(nx / 2, ny / 2);
-      out.push({ x: ox + i * g, y: oy + j * g, len: g * .82, a: lead ? 1 : .8, w: lead ? 4 : 2, col: lead ? '#ffb53e' : '#d9e6ee', dist }); } return out; },
-  angle(n) { const k = Math.min(1, Math.max(0, order * 1.35 - n.dist * 1.05) * 3); return REST + (n.r - Math.PI) * .5 * (1 - k); }
-});
-const steps = $$('.steps li');
+/* ---------- Scroll details ---------- */
+const quote = $('#quote'); quote.innerHTML = quote.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
+const words = $$('span', quote), voice = $('.voice'), giant = $$('#giant span');
 const onScroll = () => {
-  const mid = innerHeight * (innerWidth < 821 ? .66 : .55); let cur = 0; steps.forEach((s, i) => { if (s.getBoundingClientRect().top < mid) cur = i; });
-  steps.forEach((s, i) => s.classList.toggle('on', i === cur));
-  const next = [.06, .38, .7, 1.6][cur]; if (next !== order) { order = next; alignField.kick(); }
-  $('.mbar').classList.toggle('on', scrollY > innerHeight * .7 && $('#contact').getBoundingClientRect().top > innerHeight * .6);
+  readFilm(); if (still) loop();
+  const h = innerHeight; if (!still) {
+    const q = quote.getBoundingClientRect(), k = (h * .86 - q.top) / (q.height + h * .3); words.forEach((w, i) => w.style.setProperty('--o', Math.min(1, Math.max(.22, .22 + (k * words.length * 1.1 - i) * .3))));
+    const v = voice.getBoundingClientRect(); if (v.bottom > 0 && v.top < h) voice.style.setProperty('--par', (v.top / h * -7).toFixed(2) + '%');
+    const g = $('#stovall').getBoundingClientRect(); if (g.top < h && g.bottom > 0 && !small()) { const m = Math.max(0, g.top / h); giant[0].style.transform = `translateX(${-m * 14}%)`; giant[1].style.transform = `translateX(${m * 22}%)`; } else giant.forEach(x => x.style.transform = '');
+  }
+  $('.mbar').classList.toggle('on', scrollY > h * .8 && $('#contact').getBoundingClientRect().top > h * .6);
 };
-addEventListener('scroll', onScroll, { passive: true }); onScroll();
+addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll(); loop();
+if (!still) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  $$('.head, .cols, .process>.wrap>h2, .stovall-grid, .check-copy, .bento, .faq-grid, .contact-grid').forEach(e => { e.classList.add('rv'); io.observe(e); }); }
 
-/* Portrait placeholder: rings of needles around a head-and-shoulders shape */
-new Field($('#portrait'), {
-  color: '#561429', speed: .05,
-  layout(w, h) { const g = 15, out = [], cx = w / 2, hy = h * .37, hr = w * .19;
-    for (let y = g / 2; y < h; y += g) for (let x = g / 2; x < w; x += g) {
-      const head = Math.hypot((x - cx) / hr, (y - hy) / (hr * 1.25)) < 1, sh = Math.hypot((x - cx) / (w * .4), (y - h * 1.02) / (h * .37)) < 1;
-      out.push({ x, y, len: g * (head || sh ? .95 : .6), a: head || sh ? .9 : .3, w: head || sh ? 2.4 : 1.2, ang: Math.atan2(y - hy, x - cx) + Math.PI / 2, in: head || sh }); } return out; },
-  angle: n => n.in ? REST : n.ang
-});
+/* ---------- Solutions columns ---------- */
+const cols = $$('.col'), openCol = i => cols.forEach((c, n) => { c.classList.toggle('on', n === i); $('h3 button', c).setAttribute('aria-expanded', n === i); });
+cols.forEach((c, i) => $('h3 button', c).addEventListener('click', () => { openCol(i); if (innerWidth < 1021) c.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); }));
+$$('[data-col]').forEach(a => a.addEventListener('click', () => openCol(+a.dataset.col)));
+$$('[data-soon]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast('This page is part of the next design stage'); }));
 
+/* ---------- Step 2 art: readings settle on one direction ---------- */
+new Field($('#measure'), { color: '#561429', speed: .035,
+  layout(w, h) { const g = w < 500 ? 22 : 30, out = []; for (let y = g / 2; y < h; y += g) for (let x = g / 2; x < w; x += g) { const u = x / w, hit = Math.abs(y / h - (.5 - Math.sin(u * 5.2 + .6) * .24)) < .09; out.push({ x, y, len: g * .8, a: hit ? 1 : .3, w: hit ? 4 : 1.8, col: hit ? '#b3284c' : '#561429', u, hit }); } return out; },
+  angle: (n, i, t) => n.hit ? Math.cos(n.u * 5.2 + .6) * -.9 : REST + (n.r - Math.PI) * .22 });
 /* ---------- Brief drawer ---------- */
-const P = {}; $$('.panel li').forEach(li => P[li.dataset.id] = { t: $('h3', li).textContent, d: $('p', li).textContent });
+const P = {}; $$('.col-body li').forEach(li => P[li.dataset.id] = { t: $('h4', li).textContent, d: $('p', li).textContent });
 P.crisis = { t: 'Executive Crisis Advisement and Coaching', d: 'Steady, private counsel while the pressure is on.' };
 P.eq = { t: 'EQ-i 2.0 emotional intelligence assessment', d: 'A clear baseline before coaching starts.' };
 P.senior = { t: 'Specialized Senior Level Assessments', d: 'Evidence for a hiring, promotion or role decision.' };
@@ -120,7 +124,6 @@ const PAIR = { topgun: ['eq', 'ceo'], hipo: ['succession', 'eq'], onboard: ['eq'
 let brief = (store.get('sls-brief') || []).filter(id => P[id]);
 const ICON = { add: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10"/></svg>', ok: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6.5 4.5 10 11 2.5"/></svg>' };
 const addBtn = id => `<button type="button" class="add" data-add="${id}"></button>`;
-$$('.panel li').forEach(li => li.insertAdjacentHTML('beforeend', addBtn(li.dataset.id)));
 const dlg = $('#brief');
 function paint() {
   store.set('sls-brief', brief);
@@ -163,23 +166,21 @@ const ans = $('#answer');
 function showS(k) {
   const [id, why, also] = S[k];
   $$('#situations button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === k));
+  $$('.finder-img img').forEach(i => i.classList.toggle('on', i.dataset.si === k));
   ans.classList.remove('swap'); void ans.offsetWidth; if (showS.ready) ans.classList.add('swap'); showS.ready = 1;
   ans.innerHTML = `<h3>${P[id].t}</h3><p class="why-this">${why}</p><div class="cta-row">${k === 'crisis' ? '<a class="btn" href="tel:+12023627594">Call 202-362-7594</a>' : `<a class="btn" href="#contact" data-pick="${id}">Request a call about this</a>`}</div><div class="also"><p>Often discussed together</p>${also.map(i => `<div class="pair"><span>${P[i].t}</span>${addBtn(i)}</div>`).join('')}</div>`;
   paint();
 }
-$('#situations').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; showS(b.dataset.s); if (innerWidth < 821) ans.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); });
+$('#situations').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; showS(b.dataset.s); if (innerWidth < 821) $('.finder-stage').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); });
 ans.addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p && !brief.includes(p.dataset.pick)) { brief.push(p.dataset.pick); paint(); } });
 
 $$('[data-soon]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast('This page is part of the next design stage'); }));
 
-/* ---------- Tabs ---------- */
-const tabs = $$('[role=tab]');
-const pick = (t, f) => { tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on; }); if (f) t.focus(); };
-tabs.forEach((t, i) => { t.addEventListener('click', () => pick(t)); t.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); pick(tabs[(i + d + 3) % 3], 1); } }); });
-$$('[data-tab]').forEach(a => a.addEventListener('click', () => pick($('#' + a.dataset.tab))));
 
-/* ---------- Self-check ---------- */
+/* ---------- Self-check: one question at a time ---------- */
 const K = ['candor', 'composure', 'awareness', 'delegation', 'direction'], val = {};
+const Q = { candor: 'I say what I really think in senior meetings', composure: 'I stay calm when the numbers are bad', awareness: 'I know how my mood affects the room', delegation: 'I hand over work and do not take it back', direction: 'My team could state our top priority today' };
+const A = ['Rarely', 'Some&shy;times', 'Half the time', 'Usually', 'Almost always'];
 const R = {
   candor: ['Start with candor', 'What goes unsaid in senior meetings usually comes back as a slow decision. This is a team habit as much as a personal one.', 'align'],
   composure: ['Start with composure', 'People copy the leader’s stress before they hear the plan. It is also one of the most coachable skills there is.', 'topgun'],
@@ -187,22 +188,30 @@ const R = {
   delegation: ['Start with letting go', 'If the work keeps coming back to you, your team stops growing. This often appears just after a promotion.', 'develop'],
   direction: ['Start with direction', 'If the team would give five different answers, it is working on five different companies. That is fixable, and quickly.', 'align']
 };
+const HUE = ['#8c1f3f', '#b3284c', '#561429', '#c4482f', '#3d0c1d'];
 const dial = new Field($('#dial'), {
-  color: '#561429', speed: .1,
-  layout(w) { const out = [], R0 = w / 2; K.forEach((k, s) => { for (let r = 0; r < 7; r++) { const rad = R0 * (.24 + r * .112), m = 3 + r * 2; for (let i = 0; i < m; i++) { const th = -Math.PI / 2 + (s + (i + .5) / m * .86 + .07) * TAU / 5; out.push({ x: R0 + Math.cos(th) * rad, y: R0 + Math.sin(th) * rad, len: R0 * .092, a: .9, w: 2.6, th, k, ring: r }); } } }); return out; },
-  angle(n) { const v = (val[n.k] - 1) / 4; const lit = Math.min(1, Math.max(0, v * 1.5 - n.ring / 6 * .55)); return n.th + (n.r - Math.PI) * .5 * (1 - lit); }
+  color: '#561429', speed: .075,
+  layout(w) { const out = [], C = w / 2; K.forEach((k, s) => { for (let r = 0; r < 9; r++) { const rad = C * (.17 + r * .095), m = 2 + r * 2; for (let i = 0; i < m; i++) { const th = -Math.PI / 2 + (s + (i + .5) / m * .88 + .06) * TAU / 5; out.push({ x: C + Math.cos(th) * rad, y: C + Math.sin(th) * rad, len: C * .08, a: .5, w: 2, th, k, ring: r, s }); } } }); return out; },
+  angle(n) { const v = val[n.k] ? (val[n.k] + .6) / 5.6 : 0, lit = v > n.ring / 9 ? 1 : 0; n.col = lit ? HUE[n.s] : '#561429'; n.a = lit ? 1 : .5; n.w = lit ? 4.4 : 2; return n.th + (n.r - Math.PI) * .5 * (1 - lit); }
 });
-function check() {
-  $$('#checkForm input').forEach(i => { val[i.dataset.k] = +i.value; i.style.setProperty('--v', (i.value - 1) * 25 + '%'); i.setAttribute('aria-valuetext', ['Rarely', 'Sometimes', 'About half the time', 'Usually', 'Almost always'][i.value - 1]); });
+const quiz = $('#quiz'); let qi = 0;
+function ask(focus) {
+  const k = K[qi]; quiz.innerHTML = `<div class="swap"><p>Question ${qi + 1} of 5</p><p class="q" tabindex="-1">${Q[k]}</p><div class="rate" role="group" aria-label="${Q[k]}">${A.map((a, i) => `<button type="button" data-v="${i + 1}" aria-pressed="${val[k] === i + 1}">${a}</button>`).join('')}</div><div class="qnav">${qi ? '<button type="button" class="lnk" data-back>Back</button>' : ''}</div></div>`;
+  if (focus) $('.q', quiz).focus({ preventScroll: true });
+}
+function result() {
   const low = K.reduce((a, b) => val[b] < val[a] ? b : a), top = Math.min(...K.map(k => val[k])) >= 4;
   const [h, p, id] = top ? ['You are well aligned', 'The next question is whether your team would score you the same way. An outside baseline will tell you.', 'eq'] : R[low];
-  if (!check.used) { $('#result').innerHTML = '<h3>Move the sliders to match you</h3><p>Your pattern forms in the middle, and a suggestion appears here.</p>'; dial.kick(); return; }
-  const key = h; if (check.k !== key) { check.k = key; $('#result').innerHTML = `<h3>${h}</h3><p>${p}</p><p><b>${P[id].t}</b></p>${addBtn(id)}`; paint(); }
-  dial.kick();
+  quiz.innerHTML = `<div class="swap res"><h3 tabindex="-1">${h}</h3><p>${p}</p><div class="rec"><span>${P[id].t}</span>${addBtn(id)}</div><div class="cta-row"><a class="btn" href="#contact" data-pick="${id}">Request a call about this</a><button type="button" class="lnk" data-again>Start again</button></div></div>`;
+  paint(); $('h3', quiz).focus({ preventScroll: true });
 }
-$('#checkForm').addEventListener('input', () => { check.used = 1; check(); });
-$('#checkForm').addEventListener('submit', e => e.preventDefault());
-
+quiz.addEventListener('click', e => {
+  const v = e.target.closest('[data-v]'), pk = e.target.closest('[data-pick]');
+  if (v) { val[K[qi]] = +v.dataset.v; dial.kick(); qi < 4 ? (qi++, ask(1)) : result(); }
+  else if (e.target.closest('[data-back]')) { qi--; ask(1); }
+  else if (e.target.closest('[data-again]')) { K.forEach(k => delete val[k]); qi = 0; dial.kick(); ask(1); }
+  else if (pk && !brief.includes(pk.dataset.pick)) { brief.push(pk.dataset.pick); paint(); }
+});
 /* ---------- Forms (preview only: nothing is sent) ---------- */
 $$('[data-demo]').forEach(f => f.addEventListener('submit', e => {
   e.preventDefault(); const n = f.elements.name, m = f.elements.email, bad = !n.value.trim() ? [n, 'Please add your name.'] : !/^\S+@\S+\.\S+$/.test(m.value) ? [m, 'Please check your email address, for example name@company.com.'] : null;
@@ -218,22 +227,23 @@ bg.addEventListener('click', () => menu(!nav.classList.contains('open')));
 nav.addEventListener('click', e => e.target.closest('a') && menu(false));
 addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { menu(false); bg.focus(); } });
 
-paint(); showS('role'); check();
+paint(); showS('role'); ask();
 
 /* ---------- Layout notes for the client: add ?notes=1 to the link ---------- */
 if (new URLSearchParams(location.search).get('notes') === '1') {
   const N = {
-    hero: ['1. First screen: what you do, who it is for, one next step', 'A busy executive decides in a few seconds. So the first screen gives the promise, the audience and one marigold button. That color is used only for actions, so the next step is always easy to spot. The photo shows a real conversation because that is what clients are buying. The small needles that turn together are the idea of the whole site: one leader moves and everyone moves. Like RHR, there is one strong message and not a slider.'],
-    finder: ['2. Start with their problem, not your service names', 'Visitors know what is going wrong. They do not know which program fixes it. CCL has a “Your Challenges” menu for the same reason. Here it takes one click and gives a direct answer with a button. In a crisis, the button changes to a phone call.'],
-    voice: ['3. Proof right after the first answer', 'This is a real quote from your current website. It sits here because doubt usually comes just after interest. It is large and alone so people actually read it.'],
-    solutions: ['4. Your services, grouped by who they help', 'The current menu has more than 20 links. We grouped them as leaders, teams and organizations so a visitor finds their place in seconds. Each one can be added to “Your brief”, so a person can ask about three things in one call. Each service can later have its own page for Google.'],
-    process: ['5. Remove the fear of the unknown', 'Many people do not call because they do not know what happens next. Four plain steps answer that. The needles go from scattered to aligned as you scroll, so the result is seen as well as read. Please confirm these steps match how you work.'],
-    stovall: ['6. Dr. Stovall is the reason to choose you', 'RHR, CCL and Blanchard are large companies. They cannot offer one trusted expert, and you can. This comes after the process because now the visitor asks “who will do this?”. Please send a portrait and confirm the background details, which come from public profiles.'],
-    check: ['7. Something useful for people who are not ready', 'Most visitors will not call on the first visit. This one-minute reflection gives them a personal result and a relevant next step. It also shows your psychology background in action. It is clearly labeled as not a formal assessment.'],
-    insights: ['8. Resources build trust and Google traffic', 'Your articles, case studies and white papers help companies find you through search, and help HR teams make the case for you internally. The podcast is a quick way to hear Dr. Stovall’s voice before calling.'],
-    faq: ['9. Answer the last doubts before the form', 'Privacy, cost and “is this therapy?” are the questions that stop people from calling. The therapy answer also keeps this site clearly separate from the clinical practice.'],
-    contact: ['10. A short form with the phone beside it', 'Only two fields are required, because every extra field loses people. If the visitor built a brief, it appears here automatically. The phone number is large for people who prefer to talk.']
+    hero: ["1. First screen: one idea, one action", "A busy executive decides in seconds, so the first screen has one promise and one marigold button. Behind it is a live 3D organization of about 2,000 blades. The golden one is the leader. When it turns, everyone follows, so the visitor sees your message before reading it. As they scroll, the camera moves from one leader, to the team, to the whole company. These are also your three service groups."],
+    finder: ["2. Start with their problem, not your service names", "Visitors know what is going wrong. They do not know which program fixes it. CCL has a “Your Challenges” menu for the same reason. Here one click changes the picture, names the right service and gives a button. In a crisis, the button becomes a phone call."],
+    voice: ["3. Proof right after the first answer", "This is a real quote from your current website. It sits here because doubt usually comes just after interest. The words light up as you scroll, so people read all of it."],
+    solutions: ["4. Your services, grouped by who they help", "The current menu has more than 20 links. Three large panels let a visitor find their place in seconds. Each program can be added to “Your brief”, so one call can cover several needs. Each can later have its own page for Google."],
+    process: ["5. Remove the fear of the unknown", "Many people do not call because they do not know what happens next. Four cards answer that, one at a time. Please confirm these steps match how you work."],
+    stovall: ["6. Dr. Stovall is the reason to choose you", "RHR, CCL and Blanchard are large companies. They cannot offer one trusted expert, and you can. That is why her name is the largest on the page. Please send a portrait and confirm the background details, which come from public profiles."],
+    check: ["7. Something useful for people who are not ready", "Most visitors will not call on the first visit. Five quick answers give them a personal result and a relevant next step. It shows your psychology background in action, and it is clearly labeled as not a formal assessment."],
+    insights: ["8. Resources build trust and Google traffic", "Case studies, articles and white papers help companies find you through search, and help HR teams make the case for you inside their company. The podcast lets people hear Dr. Stovall before calling."],
+    faq: ["9. Answer the last doubts before the form", "Privacy, cost and “is this therapy?” stop people from calling. The therapy answer also keeps this site clearly separate from the clinical practice."],
+    contact: ["10. A short form with the phone beside it", "Only two fields are required, because every extra field loses people. If the visitor built a brief, it appears here automatically. The page ends on the same picture it opened with, now with everyone aligned."]
   };
-  $$('[data-note]').forEach(s => { const [t, b] = N[s.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${t}</b>${b}`; if (s.dataset.note === 'hero') { const w = document.createElement('div'); w.className = 'wrap'; w.style.cssText = 'position:relative;z-index:2;width:100%'; w.append(d); s.prepend(w); } else $('.wrap', s).before(Object.assign(document.createElement('div'), { className: 'wrap' })), s.querySelector('.wrap').append(d); });
+  document.documentElement.classList.add('noted');
+  $$('[data-note]').forEach(s => { const [t, b] = N[s.dataset.note], d = document.createElement('div'); d.className = 'why-wrap'; d.innerHTML = `<aside class="why"><b>${t}</b>${b}</aside>`; s.before(d); });
 }
 })();
