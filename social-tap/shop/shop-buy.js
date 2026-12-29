@@ -205,7 +205,7 @@
     function paint() {
       $$('input[name=m]').forEach(r => { r.checked = r.value === method; r.closest('.sh-opt').classList.toggle('is-on', r.checked); });
       $('#addr').hidden = method === 'collect'; $('#collect').hidden = method !== 'collect';
-      $$('#addr [data-req]').forEach(i => i.toggleAttribute('data-req', method !== 'collect'));
+      ['a-1', 'a-2', 'a-3'].forEach(id => $('#' + id).toggleAttribute('data-req', method !== 'collect'));   // by id: after Collect they have no data-req left to find (QA W-102)
       const pr = price(items, code, method);
       $('#lines').innerHTML = items.map(l => `<div class="sh-item"><img src="${img(PRODUCTS[l.p])}" alt="" style="object-position:${PRODUCTS[l.p].pos}"><div><b>${esc(PRODUCTS[l.p].name)}</b><small>${esc(l.opt || '')}${l.q > 1 ? ' · qty ' + l.q : ''}</small></div><span class="sh-item-r">${PRODUCTS[l.p].price ? gbp(PRODUCTS[l.p].price * l.q) : 'Free'}</span></div>`).join('');
       $('#sum').innerHTML = sumRows([['Subtotal', gbp(pr.sub)], pr.disc ? ['Code ' + pr.code + ' (' + CODES[pr.code].pct + '%)', '−' + gbp(pr.disc), 'is-minus'] : null, ['Delivery', pr.del ? gbp(pr.del) : method === 'collect' ? 'Free collection' : 'Free'], [free ? 'To pay' : 'Total to pay now', gbp(pr.total), 'is-total']].filter(Boolean));
@@ -230,7 +230,7 @@
     $('#see-terms').addEventListener('click', () => modal({ title: 'Terms of sale', sub: seller.legal, body: `<ul class="sh-list"><li><i class="ph-fill ph-check-circle"></i>You pay when you order. ${esc(seller.name)} must accept within 24 hours. If they decline or don't respond, we request a full refund automatically, including delivery.</li><li><i class="ph-fill ph-check-circle"></i>You can cancel for free until your order is dispatched.</li><li><i class="ph-fill ph-check-circle"></i>30-day returns from delivery. ${esc(seller.name)} pays return postage for faulty or unwanted items.</li><li><i class="ph-fill ph-check-circle"></i>Refunds go back to the card you paid with within 5–10 working days.</li></ul>`, foot: '<button class="btn btn--pink btn--sm" data-x>Close</button>' }));
     $('#pay').addEventListener('click', () => {
       $('#pay-err').hidden = true;
-      if (!S.check(main())) return;
+      paint(); if (!S.check(main())) return;
       if (!free && $('#demo-pay') && $('#demo-pay').value === 'fail') { $('#pay-err').hidden = false; $('#pay-err').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       const name = $('#c-name').value.trim();
       const o = { id: 'ST-' + S.nextId('order', 118), at: NOW.getTime(), items, code, method, first: name.split(' ')[0], name, email: $('#c-email').value.trim(),
