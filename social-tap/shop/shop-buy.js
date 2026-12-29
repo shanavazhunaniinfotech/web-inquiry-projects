@@ -187,7 +187,7 @@
         <section class="sh-card" id="s-pay"${free ? ' hidden' : ''}><h2 class="sh-h2">3. Payment</h2>
           <div class="sh-opts sh-opts--3" style="margin-bottom:12px"><label class="sh-opt is-on"><input type="radio" name="pm" value="card" checked><span><b>Card</b><small>Visa, Mastercard, Amex</small></span></label><label class="sh-opt"><input type="radio" name="pm" value="apple"><span><b>Apple Pay</b><small>On supported devices</small></span></label><label class="sh-opt"><input type="radio" name="pm" value="google"><span><b>Google Pay</b><small>On supported devices</small></span></label></div>
           <div class="sh-note"><i class="ph-duotone ph-credit-card"></i><p><b>Demo card ending 4242.</b> This is a design demo, so no card details are needed and nothing is charged.</p></div></section>
-        <section class="sh-card"><h2 class="sh-h2">${free ? '3' : '4'}. Check and ${free ? 'request' : 'pay'}</h2>
+        <section class="sh-card" id="s-check"><h2 class="sh-h2">${free ? '3' : '4'}. Check and ${free ? 'request' : 'pay'}</h2>
           ${free ? `<div class="sh-note sh-note--pink"><i class="ph-duotone ph-gift"></i><p class="sh-pay-msg">Nothing to pay. ${esc(seller.name)} will confirm your sample by ${deadline}. If they can't send it, we'll email you.</p></div>`
             : `<div class="sh-note sh-note--pink" id="paymsg"><i class="ph-duotone ph-clock-countdown"></i><p class="sh-pay-msg">You'll pay now. The seller must accept by ${deadline}. If they decline or don't respond, we'll automatically request a full refund.</p></div>`}
           <label class="sh-check"><input type="checkbox" id="terms" data-req><span>I agree to ${esc(seller.name)}'s <button type="button" class="sh-link" id="see-terms">terms of sale</button>, including 30-day returns and the cancellation terms.<span class="sh-err">Please tick to agree to the terms.</span></span></label>
@@ -198,6 +198,10 @@
       <aside class="sh-side-sticky"><div class="sh-card"><h2 class="sh-h2">Your order</h2><div id="lines"></div>
         <div class="sh-field" style="margin-top:6px"${free ? " hidden" : ""}><span>Discount code</span><div style="display:flex;gap:8px"><input class="sh-in" id="code" value="${code}" autocomplete="off" aria-describedby="code-msg"><button class="btn btn--ghost btn--sm" id="code-go" style="height:48px">Apply</button></div><span id="code-msg" class="sh-small"></span></div>
         <div id="sum"></div><p class="sh-small sh-muted" style="margin:12px 0 0">Seller: <b>${esc(seller.legal)}</b>. ${method === 'collect' ? '' : 'Estimated delivery ' + ETA + ' after acceptance.'}</p></div></aside></div></div>`;
+    // on tablets and phones the order summary comes before the Pay button (QA W-099)
+    const side = $('.sh-side-sticky'), wide = side.parentElement, small = matchMedia('(max-width: 960px)');
+    const place = () => { if (small.matches) $('#s-check').before(side); else wide.append(side); };
+    place(); small.addEventListener('change', place);
     function paint() {
       $$('input[name=m]').forEach(r => { r.checked = r.value === method; r.closest('.sh-opt').classList.toggle('is-on', r.checked); });
       $('#addr').hidden = method === 'collect'; $('#collect').hidden = method !== 'collect';
