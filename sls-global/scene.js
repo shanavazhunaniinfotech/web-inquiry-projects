@@ -1,13 +1,14 @@
-/* The organization: rings of standing blades around one leader. Raw WebGL2, no library. */
+/* The organization: rings of standing diamonds around one leader, the red diamond from the SLS logo. Raw WebGL2, no library. */
 window.SLSScene = function (canvas, opts) {
   const gl = canvas.getContext('webgl2', { antialias: true, stencil: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.keep });
   if (!gl) return null;
 
   const COMMON = `#version 300 es
   precision highp float;
-  uniform mat4 uVP; uniform vec3 uEye; uniform vec2 uOff; uniform float uT, uAlign, uLift; uniform vec3 uPtr; uniform float uFar;
+  uniform mat4 uVP; uniform vec3 uEye; uniform vec2 uOff; uniform float uT, uAlign, uLift; uniform vec3 uPtr; uniform float uFar, uDark;
   const vec3 L = vec3(-.46,.62,.64);
-  vec3 bg = vec3(.165,.024,.070);`;
+  #define bg mix(vec3(.945,.949,.955), vec3(.062,.068,.078), uDark)
+`;
   const BLADE = `
   layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec4 inst; // x, z, random, ring distance
   float ease(float x){ x = clamp(x,0.,1.); return x*x*(3.-2.*x); }
@@ -21,10 +22,10 @@ window.SLSScene = function (canvas, opts) {
     float bump = flip * (1. - flip) * 4. * k;
     float d = distance(inst.xy, uPtr.xz), near = uPtr.y * exp(-d*d / 7.);
     yaw += near * 1.3;
-    float h = lead ? 2.7 : 1.02 + fract(rnd * 7.31) * .42;
-    h *= 1. + bump * .34 + near * .42;
-    vec3 s = lead ? vec3(.46, h, .13) : vec3(.36, h, .085);
-    vec3 q = vec3(p.x * s.x, (p.y + .5) * s.y, p.z * s.z);
+    float h = lead ? 2.9 : 1.0 + fract(rnd * 7.31) * .34;
+    h *= 1. + bump * .26 + near * .34;
+    vec3 s = lead ? vec3(h, h, .34) : vec3(h, h, .13);
+    vec3 q = vec3(p.x * s.x, (p.y + .5) * s.y + .05 + bump * .22, p.z * s.z);
     float c = cos(yaw), si = sin(yaw);
     vW = vec3(c*q.x + si*q.z + inst.x, q.y, -si*q.x + c*q.z + inst.y);
     vN = vec3(c*n.x + si*n.z, n.y, -si*n.x + c*n.z);
@@ -46,29 +47,30 @@ window.SLSScene = function (canvas, opts) {
       vec3 N = normalize(vN), V = normalize(uEye - vW), H = normalize(normalize(L) + V);
       float dif = max(dot(N, normalize(L)), 0.), spec = pow(max(dot(N, H), 0.), 26.), rim = pow(1. - max(dot(N, V), 0.), 3.);
       bool lead = vR < .1;
-      vec3 base = mix(vec3(.42,.09,.17), vec3(.62,.19,.25), vRand);
-      vec3 c = base * (.20 + .34 * vY) + vec3(1.,.64,.55) * dif * (.22 + .78 * vY) * .74 + vec3(1.,.86,.76) * spec * .75 + vec3(.72,.82,1.) * rim * .16;
-      float glow = exp(-vR * .42);
-      c += vec3(1.,.60,.16) * glow * (.42 + .5 * max(dot(N, normalize(vec3(-vW.x, .6, -vW.z) + 1e-4)), 0.)) * (1. - vY * .35);
-      c += vec3(1.,.66,.30) * vK * .42;                                             // the wave carries the leader's light
-      if (lead) c = vec3(1.,.62,.17) * (.62 + .30 * vY + dif * .55) + vec3(1.,.9,.7) * spec * .5;
+      vec3 lit = mix(vec3(.60,.62,.65), vec3(.74,.75,.77), vRand) * (.62 + .38 * vY) + vec3(.44,.43,.42) * dif + vec3(.25) * spec;
+      vec3 night = mix(vec3(.10,.108,.12), vec3(.17,.18,.195), vRand) * (.5 + .7 * vY) + vec3(.36,.38,.42) * dif * (.25 + .6 * vY) + vec3(.6) * spec * .6 + vec3(.5,.55,.62) * rim * .22;
+      vec3 c = mix(lit, night, uDark);
+      float glow = exp(-vR * .40) * (.35 + .65 * max(dot(N, normalize(vec3(-vW.x, .7, -vW.z) + 1e-4)), 0.));
+      c = mix(c, vec3(.86,.03,.03), clamp(glow * mix(.75, 1.25, uDark), 0., .85));
+      c = mix(c, vec3(.84,.02,.02), clamp(vK * .8, 0., .8));                       // the wave carries the leader's red
+      if (lead) c = vec3(.80,.0,.0) * (.70 + .10 * vY + dif * .30) + vec3(1.,.75,.7) * spec * .10;
       o = vec4(mix(c, bg, fogAt(vW)), 1.);
     }`);
   const shadow = mk(BLADE + `void main(){ place(); vec3 l = normalize(L); vec3 w = vW - l * (vW.y / l.y); w.y = .004; vW = w; gl_Position = uVP * vec4(w,1.); gl_Position.xy += uOff * gl_Position.w; }`,
-    FOG + `in vec3 vN, vW; in float vY, vR, vK, vRand; out vec4 o; void main(){ o = vec4(bg * .32, .62 * (1. - fogAt(vW))); }`);
+    FOG + `in vec3 vN, vW; in float vY, vR, vK, vRand; out vec4 o; void main(){ o = vec4(mix(vec3(.20,.22,.26), vec3(0.), uDark), mix(.26, .6, uDark) * (1. - fogAt(vW))); }`);
   const floor = mk(`layout(location=0) in vec3 p; out vec3 vW; void main(){ vW = vec3(p.x * 160., 0., p.y * 160.); gl_Position = uVP * vec4(vW,1.); gl_Position.xy += uOff * gl_Position.w; }`,
     FOG + `in vec3 vW; out vec4 o; void main(){
-      float r = length(vW.xz); vec3 c = vec3(.30,.055,.12) + vec3(.20,.06,.07) * exp(-r * .06) + vec3(1.,.56,.14) * exp(-r * .95) * .8 + vec3(.55,.22,.10) * exp(-r * .30) * .55;
-      float ph = mod(uT, 7.5) * 7.5 - 2.6; c += vec3(1.,.55,.25) * exp(-pow((r - ph) * .55, 2.)) * .17 * uAlign * exp(-r * .05);
+      float r = length(vW.xz); vec3 c = mix(vec3(.915,.92,.93), vec3(.105,.112,.125), uDark);
+      c = mix(c, vec3(.82,.02,.02), exp(-r * .62) * mix(.55, .95, uDark));
+      float ph = mod(uT, 7.5) * 7.5 - 2.6; c = mix(c, vec3(.84,.05,.05), exp(-pow((r - ph) * .55, 2.)) * .22 * uAlign * exp(-r * .04));
       o = vec4(mix(c, bg, fogAt(vW)), 1.); }`);
 
   /* geometry */
-  const box = []; [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0]].forEach(n => {
-    const u = n[1] ? [1, 0, 0] : [-n[2] || 0, 0, n[0]].map(v => -v), v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
-    [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => box.push(...[0, 1, 2].map(i => (n[i] + u[i] * a + v[i] * b) / 2), ...n));
-  });
+  const box = [], C = [[0, -.5], [.5, 0], [0, .5], [-.5, 0]], tri = (n, ...v) => v.forEach(q => box.push(...q, ...n));
+  [.5, -.5].forEach(z => tri([0, 0, z * 2], [...C[0], z], [...C[1], z], [...C[2], z], [...C[0], z], [...C[2], z], [...C[3], z]));
+  C.forEach((a, i) => { const b = C[(i + 1) % 4], n = [(a[0] + b[0]) * Math.SQRT2, (a[1] + b[1]) * Math.SQRT2, 0]; tri(n, [...a, .5], [...a, -.5], [...b, -.5], [...a, .5], [...b, -.5], [...b, .5]); });
   const inst = [0, 0, .5, 0]; const RINGS = opts.rings || 26;
-  for (let r = 1; r <= RINGS; r++) { const rad = r * 1.08, m = r === 1 ? 7 : Math.round(rad * 5.6); for (let i = 0; i < m; i++) { const a = (i + (r % 2) * .5) / m * Math.PI * 2; inst.push(Math.cos(a) * rad, Math.sin(a) * rad, Math.abs(Math.sin(r * 91.7 + i * 47.3) * 9871.13) % 1, rad); } }
+  for (let r = 1; r <= RINGS; r++) { const rad = .95 + r * 1.16, m = Math.round(rad * 4.9); for (let i = 0; i < m; i++) { const a = (i + (r % 2) * .5) / m * Math.PI * 2; inst.push(Math.cos(a) * rad, Math.sin(a) * rad, Math.abs(Math.sin(r * 91.7 + i * 47.3) * 9871.13) % 1, rad); } }
   const count = inst.length / 4;
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(box), gl.STATIC_DRAW);
@@ -96,8 +98,8 @@ window.SLSScene = function (canvas, opts) {
     ground(x, y, s) { if (!basis) return null; const nx = (x * 2 - 1 - s.off[0]) * basis.asp / basis.t, ny = (1 - y * 2 - s.off[1]) / basis.t, d = [0, 1, 2].map(i => basis.f[i] + basis.s[i] * nx + basis.u[i] * ny); if (d[1] > -.02) return null; const k = -s.eye[1] / d[1]; return [s.eye[0] + d[0] * k, s.eye[2] + d[2] * k]; },
     draw(s) { // s: eye, at, fov, off, align, t, ptr, far
       const vp = viewProj(s.eye, s.at, s.fov, canvas.width / canvas.height);
-      gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(.165, .024, .070, 1); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
-      const use = o => { gl.useProgram(o.p); const u = o.u; gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3fv(u.uEye, s.eye); gl.uniform2fv(u.uOff, s.off); gl.uniform1f(u.uT, s.t); gl.uniform1f(u.uAlign, s.align); gl.uniform3fv(u.uPtr, s.ptr); gl.uniform1f(u.uFar, s.far); };
+      gl.viewport(0, 0, canvas.width, canvas.height); const k = s.dark || 0; gl.clearColor(.945 - .883 * k, .949 - .881 * k, .955 - .877 * k, 1); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      const use = o => { gl.useProgram(o.p); const u = o.u; gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform3fv(u.uEye, s.eye); gl.uniform2fv(u.uOff, s.off); gl.uniform1f(u.uT, s.t); gl.uniform1f(u.uAlign, s.align); gl.uniform3fv(u.uPtr, s.ptr); gl.uniform1f(u.uFar, s.far); gl.uniform1f(u.uDark, s.dark || 0); };
       gl.disable(gl.BLEND); use(floor); gl.bindVertexArray(fvao); gl.drawArrays(gl.TRIANGLES, 0, 6);
       gl.bindVertexArray(vao); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.depthMask(false);
       gl.disable(gl.DEPTH_TEST); use(shadow); gl.drawArraysInstanced(gl.TRIANGLES, 0, box.length / 6, count);
