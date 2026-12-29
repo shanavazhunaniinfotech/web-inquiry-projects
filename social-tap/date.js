@@ -1,9 +1,9 @@
 /* Social Tap · calendar pop-out for date and date-and-time boxes (QA A-035).
    Loaded by app.js and shop.js. The box keeps its own value; only the browser's plain calendar is replaced.
-   Touch phones keep their own built-in date picker. */
+   iPhones keep their own date wheel, because it opens before a page can replace it. */
 (function () {
   if (window.stDate) return; window.stDate = true;
-  if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) return;
+  if (/iP(hone|ad|od)/.test(navigator.platform || '')) return;
   const css = document.createElement('style');
   css.textContent = `
   .st-cal { position: absolute; z-index: 400; background: #fff; border: 1px solid #ECE7EC; border-radius: 18px; padding: 14px; width: 304px; max-width: calc(100vw - 16px); box-shadow: 0 4px 12px rgba(14,14,18,.08), 0 24px 56px -12px rgba(14,14,18,.38); font-family: "Inter", system-ui, sans-serif; color: #2B2B33; }

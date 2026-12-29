@@ -580,7 +580,7 @@
         const rows = [...list.children], cmp = o.sort && o.sort();
         rows.forEach(r => r.classList.toggle('f-off', !o.test(r)));
         rows.slice().sort((a, b) => (cmp ? cmp(a, b) : 0) || at(a) - at(b)).forEach(r => list.appendChild(r));
-        list.dispatchEvent(new Event('pg-refresh'));
+        list.dispatchEvent(new CustomEvent('st-order', { detail: !!cmp })); list.dispatchEvent(new Event('pg-refresh'));
       },
     };
   };
@@ -637,4 +637,47 @@
   let t = 0; new MutationObserver(() => { if (!t) t = requestAnimationFrame(() => { t = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
   const settle = () => { scan(); document.querySelectorAll(SEL).forEach(start); };
   scan(); window.addEventListener('load', () => { settle(); if (document.fonts) document.fonts.ready.then(settle); });
+})();
+/* Date and money columns sort up and down on every table (QA A-064). One tap: lowest or oldest first; the next tap turns it round. */
+(() => {
+  const WHEN = /^(date|dates|when|raised|ends|joined|submitted|opened|created|due|deadline|pays on|since|latest|release|release date|month|last active|last edited|last sync)$/i;
+  const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  const DAY = 864e5, today = /\/sales-/.test(location.pathname) ? Date.UTC(2026, 2, 20) : Date.UTC(2026, 11, 15);   // the demo's own "today"
+  const text = (tr, i) => { const c = tr.cells[i]; return c ? c.innerText.replace(/\s+/g, ' ').trim() || c.textContent.replace(/\s+/g, ' ').trim() : ''; };
+  const money = s => { const m = /^free$/i.test(s) ? [0, '', '0'] : /^([−–+-]?)\s*£([\d,]+(?:\.\d+)?)(k?)/.exec(s); return !m || / off\b/.test(s) ? null : (m[1] && m[1] !== '+' ? -1 : 1) * parseFloat(m[2].replace(/,/g, '')) * (m[3] ? 1000 : 1); };
+  const date = s => {
+    const t = /(\d{1,2})[:.](\d{2})\s*(am|pm)?/i.exec(s), at = t ? ((+t[1] % (t[3] ? 12 : 24)) + (/pm/i.test(t[3] || '') ? 12 : 0)) * 36e5 + t[2] * 6e4 : 0;
+    const d = /(\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?(?: (20\d\d))?/i.exec(s); if (d) return Date.UTC(+(d[3] || 2026), MON[d[2].toLowerCase()], +d[1]) + at;
+    const m = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* (20\d\d)/i.exec(s); if (m) return Date.UTC(+m[2], MON[m[1].toLowerCase()], 1);
+    if (/^(online )?now\b|^just now/i.test(s)) return today + DAY - 1;
+    const a = /(\d+) (minute|hour|day|week|month)s? ago/i.exec(s); if (a) return today + DAY - 2 - a[1] * { minute: 6e4, hour: 36e5, day: DAY, week: 7 * DAY, month: 30 * DAY }[a[2].toLowerCase()];
+    return /^today/i.test(s) ? today + at : /^yesterday/i.test(s) ? today - DAY + at : /^tomorrow/i.test(s) ? today + DAY + at : null;
+  };
+  const place = new WeakMap(), seen = new WeakMap(), kept = new Map(); let n = 0;
+  const run = (tb, s) => {
+    const rows = [...tb.rows], val = new Map(rows.map(r => [r, s.read(text(r, s.i))]));
+    rows.sort((a, b) => { const x = val.get(a), y = val.get(b); return x === null || y === null ? (x === null) - (y === null) || place.get(a) - place.get(b) : (x - y) * s.dir || place.get(a) - place.get(b); });   // empty ones stay last
+    rows.forEach(r => tb.appendChild(r)); tb.dispatchEvent(new Event('pg-refresh'));
+  };
+  const mark = (t, s) => t.querySelectorAll('th[aria-sort]').forEach(th => { const on = s && th.cellIndex === s.i; th.setAttribute('aria-sort', !on ? 'none' : s.dir > 0 ? 'ascending' : 'descending'); th.querySelector('.th-sort > i').className = 'ph-bold ph-caret-' + (!on ? 'up-down' : s.dir > 0 ? 'up' : 'down'); });
+  const look = t => {
+    const tb = t.tBodies[0], hr = t.tHead && t.tHead.rows[0]; if (!tb || !hr) return;
+    const rows = [...tb.rows]; if (seen.get(t) === rows.length && rows.every(r => place.has(r))) return;
+    seen.set(t, rows.length); if (rows.some(r => [...r.cells].some(c => c.colSpan > 1))) return;
+    const fresh = rows.some(r => !place.has(r)); rows.forEach(r => { if (!place.has(r)) place.set(r, n++); });
+    const key = [...hr.cells].map(c => c.textContent.trim()).join('|') + (t.closest('[id]') ? t.closest('[id]').id : '');
+    if (rows.length > 1) [...hr.cells].forEach((th, i) => {
+      if (th.querySelector('.th-sort')) return;
+      const vals = rows.map(r => text(r, i)).filter(v => v && !/^[—–-]$/.test(v)), most = f => vals.length && vals.filter(v => f(v) !== null).length >= vals.length / 2;
+      const read = most(money) ? money : WHEN.test(th.textContent.trim()) && most(date) ? date : null; if (!read) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'th-sort'; b.append(...th.childNodes); b.insertAdjacentHTML('beforeend', '<i class="ph-bold ph-caret-up-down" aria-hidden="true"></i>');
+      th.append(b); th.setAttribute('aria-sort', 'none'); th._read = read;
+      b.addEventListener('click', () => { const was = kept.get(key), s = { i, read, dir: was && was.i === i ? -was.dir : 1 }; kept.set(key, s); run(t.tBodies[0], s); mark(t, s); });
+    });
+    if (!tb._so) { tb._so = 1; tb.addEventListener('st-order', e => { const s = kept.get(key); if (!s) return; if (e.detail) { kept.delete(key); mark(t, null); } else run(tb, s); }); }   // a filter keeps the order; the page's own sort list replaces it
+    const s = kept.get(key); if (fresh && s && hr.cells[s.i] && hr.cells[s.i]._read) { run(tb, s); mark(t, s); }   // a redrawn list keeps the chosen order
+  };
+  const scan = () => document.querySelectorAll('table.tbl').forEach(look);
+  let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
+  scan();
 })();
