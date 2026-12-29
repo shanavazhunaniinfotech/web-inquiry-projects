@@ -291,11 +291,11 @@
   document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('is-bad')) { e.target.classList.remove('is-bad'); const er = e.target.closest('.sh-field') && e.target.closest('.sh-field').querySelector('.sh-err'); if (er) er.classList.remove('is-on'); } });
   const field = (label, inner, err, sub) => `<label class="sh-field"><span>${label}${sub ? ' <small>' + sub + '</small>' : ''}</span>${inner}${err ? `<span class="sh-err">${err}</span>` : ''}</label>`;
 
-  // tabs: the pink line slides, the new content fades in and the page changes height smoothly (QA S-025)
+  // tabs: the dark box slides, the new content fades in and the page changes height smoothly (QA S-025)
   function tabLine() {
     document.querySelectorAll('.sh-tabs').forEach(r => {
       const t = r.querySelector('.sh-tab.is-on'); if (!t) return;
-      r.style.setProperty('--tx', t.offsetLeft + 'px'); r.style.setProperty('--ty', (t.offsetTop + t.offsetHeight - 3) + 'px'); r.style.setProperty('--tw', t.offsetWidth + 'px');
+      r.style.setProperty('--tx', t.offsetLeft + 'px'); r.style.setProperty('--ty', t.offsetTop + 'px'); r.style.setProperty('--th', t.offsetHeight + 'px'); r.style.setProperty('--tw', t.offsetWidth + 'px');
       if (!r.classList.contains('has-line')) { r.offsetWidth; r.classList.add('has-line'); }
     });
   }

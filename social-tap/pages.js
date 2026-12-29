@@ -182,7 +182,9 @@
     let aud = audBtns.length ? 'brand' : null;
     const cards = $$('.course', lib), q = $('.lib-search input', lib), cat = $('.lib-cat select', lib);
     const savedBtn = $('.lib-saved', lib), countEl = $('.lib-count', lib), pagesEl = $('.lib-pages', lib), empty = $('.lib-empty', lib);
-    let page = 1, onlySaved = false, mine = false;
+    let page = 1, onlySaved = false, mine = false, track = null;   // track: "Start track" shows only its three courses, in order (QA W-069)
+    const trackBar = document.createElement('div'); trackBar.className = 'lib-track'; trackBar.hidden = true; $('.lib-tools', lib).after(trackBar);
+    const endTrack = () => { track = null; trackBar.hidden = true; cards.forEach(el => { el.style.order = ''; }); };
     // dashboards only: "View my courses" shows just the courses this member has started or finished (Neil, 16 Dec 4:31 PM)
     const myList = () => { try { return window.parent !== window && window.parent.stMyCourses || null; } catch (e) { return null; } };
     const myOf = el => { const l = myList(); if (!l) return null; const t = $('h3', el).textContent.trim(); return l.filter(x => x.t === t)[0] || null; };
@@ -196,7 +198,7 @@
     const render = (scroll) => {
       PER = perPage();
       const term = q.value.trim().toLowerCase(), c = cat.value;
-      const match = cards.filter(el => inAud(el) && (!term || el._text.includes(term)) && (!c || el.dataset.cat === c) && (!onlySaved || favs.has(el.dataset.id)) && (!mine || myOf(el)));
+      const match = track ? track.map(id => cards.find(el => el.dataset.id === id)).filter(Boolean) : cards.filter(el => inAud(el) && (!term || el._text.includes(term)) && (!c || el.dataset.cat === c) && (!onlySaved || favs.has(el.dataset.id)) && (!mine || myOf(el)));
       const pages = Math.max(1, Math.ceil(match.length / PER));
       page = Math.min(page, pages);
       cards.forEach(el => { el.hidden = true; });
@@ -219,10 +221,10 @@
       page = b.dataset.p ? +b.dataset.p : page + (b.classList.contains('pg-next') ? 1 : -1);
       render(true);
     });
-    q.addEventListener('input', () => { page = 1; render(); });
-    cat.addEventListener('change', () => { page = 1; cat.parentElement.classList.toggle('is-set', !!cat.value); render(); });
-    savedBtn.addEventListener('click', () => { onlySaved = !onlySaved; savedBtn.classList.toggle('is-on', onlySaved); savedBtn.setAttribute('aria-pressed', onlySaved); page = 1; render(); });
-    $('.lib-reset', lib).addEventListener('click', () => { q.value = ''; cat.value = ''; cat.parentElement.classList.remove('is-set'); onlySaved = false; savedBtn.classList.remove('is-on'); savedBtn.setAttribute('aria-pressed', false); page = 1; render(); });
+    q.addEventListener('input', () => { endTrack(); page = 1; render(); });
+    cat.addEventListener('change', () => { endTrack(); page = 1; cat.parentElement.classList.toggle('is-set', !!cat.value); render(); });
+    savedBtn.addEventListener('click', () => { endTrack(); onlySaved = !onlySaved; savedBtn.classList.toggle('is-on', onlySaved); savedBtn.setAttribute('aria-pressed', onlySaved); page = 1; render(); });
+    $('.lib-reset', lib).addEventListener('click', () => { endTrack(); q.value = ''; cat.value = ''; cat.parentElement.classList.remove('is-set'); onlySaved = false; savedBtn.classList.remove('is-on'); savedBtn.setAttribute('aria-pressed', false); page = 1; render(); });
     cards.forEach(c => $('.course-fav', c).addEventListener('click', () => {
       const id = c.dataset.id, on = !favs.has(id);
       on ? favs.add(id) : favs.delete(id); saveFavs(); syncHearts();
@@ -240,6 +242,7 @@
         cat.parentElement.classList.remove('is-set');
       };
       const setAud = (a, scroll) => {
+        endTrack();
         aud = a;
         audBtns.forEach(b => { const on = b.dataset.aud === a; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on); });
         $$('[data-aud-show]', sec).forEach(el => { el.hidden = el.dataset.audShow !== a; });
@@ -247,8 +250,18 @@
         fillCats(); page = 1; placePill(); syncHearts(); render();
         if (scroll) sec.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       };
-      audBtns.forEach(b => b.addEventListener('click', () => { if (b.dataset.aud !== aud) setAud(b.dataset.aud); }));
+      audBtns.forEach(b => b.addEventListener('click', () => { if (b.dataset.aud !== aud || track) setAud(b.dataset.aud); }));
       $$('[data-aud-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setAud(a.dataset.audGo, true); }));
+      $$('[data-track-ids]').forEach(a => a.addEventListener('click', e => {
+        e.preventDefault();
+        q.value = ''; onlySaved = false; savedBtn.classList.remove('is-on'); savedBtn.setAttribute('aria-pressed', false);
+        setAud(a.dataset.trackAud);
+        track = a.dataset.trackIds.split(','); track.forEach((id, i) => { const c = cards.find(el => el.dataset.id === id); if (c) c.style.order = i + 1; });
+        trackBar.innerHTML = `<span><i class="ph-duotone ph-path"></i><span><b>${a.dataset.trackName}</b> Three courses, in this order.</span></span><button type="button">Show all courses</button>`;
+        $('button', trackBar).addEventListener('click', () => { endTrack(); page = 1; render(); });
+        trackBar.hidden = false; render();
+        sec.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      }));
       addEventListener('resize', placePill); addEventListener('load', placePill);
       if (document.fonts) document.fonts.ready.then(placePill);
       fillCats(); placePill();

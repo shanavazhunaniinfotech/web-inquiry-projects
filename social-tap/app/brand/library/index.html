@@ -75,6 +75,10 @@
     .lb-drop b { display: block; color: var(--ink); font-size: 16px; margin-top: 8px; }
     .lb-drop small { color: var(--muted); font-size: 13px; }
     .lb-prev .thumb { aspect-ratio: 16/10; }
+    /* QA A-051: photo sets show every photo */
+    .pv-nav { position: absolute; top: 50%; width: 40px; height: 40px; margin-top: -20px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--ink); font-size: 17px; box-shadow: 0 4px 14px rgba(14,14,18,.25); cursor: pointer; z-index: 2; }
+    .pv-nav:hover { color: var(--pink); } .pv-nav.is-prev { left: 12px; } .pv-nav.is-next { right: 12px; }
+    .lb-pc .thumb.is-set { cursor: pointer; }
     #pv-info img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
     @media (max-width: 1360px) and (min-width: 1101px) { .lb-pc { grid-template-columns: 100px minmax(0, 1fr); gap: 12px; } }
     @media (max-width: 680px) {
@@ -373,15 +377,30 @@
   }));
 
   // preview modal
-  $$('[data-preview]').forEach(b => b.addEventListener('click', () => {
-    const card = b.closest('.lb-item');
+  const SET = ['post11', 'post9', 'post2', 'post6', 'post12', 'post3'].map(n => '../../../img/' + n + '.jpg');
+  function photoSet(th) {   // QA A-051: a set of 5 shows 5 photos
+    const n = th.querySelector('.ph-images') ? parseInt(th.querySelector('.dur').textContent, 10) : 0;
+    if (n < 2) return;
+    const first = th.querySelector('img').getAttribute('src'), list = [first].concat(SET.filter(s => s !== first)).slice(0, n);
+    const box = $('#pv-thumb'), im = box.querySelector('img'), num = box.querySelector('.dur'); let i = 0;
+    const go = d => { i = (i + d + n) % n; im.src = list[i]; num.innerHTML = `<i class="ph-bold ph-images"></i>${i + 1} / ${n}`; };
+    [['prev', 'left', -1, 'Previous photo'], ['next', 'right', 1, 'Next photo']].forEach(a => {
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'pv-nav is-' + a[0]; x.setAttribute('aria-label', a[3]); x.innerHTML = `<i class="ph-bold ph-caret-${a[1]}"></i>`;
+      x.addEventListener('click', () => go(a[2])); box.appendChild(x);
+    });
+    go(0);
+  }
+  function preview(card, info) {
     $('#pv-title').textContent = card.querySelector('h3').textContent;
     const th = card.querySelector('.thumb');
     $('#pv-thumb').className = th.className + ' mt-16';
     $('#pv-thumb').innerHTML = th.innerHTML;
-    $('#pv-info').innerHTML = Array.from(card.querySelectorAll('.lb-info span')).map(s => `<span>${s.innerHTML}</span>`).join('');
+    $('#pv-info').innerHTML = Array.from(card.querySelectorAll(info)).map(s => `<span>${s.innerHTML}</span>`).join('');
+    photoSet(th);
     $('#m-prev').classList.add('is-on');
-  }));
+  }
+  $$('[data-preview]').forEach(b => b.addEventListener('click', () => preview(b.closest('.lb-item'), '.lb-info span')));
+  $$('.lb-pc .thumb').forEach(t => { if (!t.querySelector('.ph-images')) return; t.classList.add('is-set'); t.tabIndex = 0; t.setAttribute('role', 'button'); t.setAttribute('aria-label', 'View all photos'); const f = () => preview(t.closest('.lb-pc'), '.meta span'); t.addEventListener('click', f); t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
 })();
 </script>
 </body>
