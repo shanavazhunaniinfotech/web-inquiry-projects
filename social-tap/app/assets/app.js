@@ -576,6 +576,28 @@
     inp.addEventListener('blur', () => setTimeout(() => { if (!menu.contains(document.activeElement)) show(false); }, 150));
     addEventListener('resize', () => { if (!menu.hidden) place(); });
   }
+  // ---------- "Reset filters" beside the search and dropdowns of every list, shown once one of them is changed (QA B-073).
+  // data-reset-more names an extra control to put back: a chip, or the button that clears a filter box
+  $$('.toolbar').forEach(bar => {
+    const sels = $$('.select', bar), q = $('input[type="search"]', bar); if (!sels.length || !q) return;
+    const more = bar.dataset.resetMore && $(bar.dataset.resetMore), box = $('[data-open]', bar);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-soft tb-reset'; b.hidden = true;
+    b.innerHTML = '<i class="ph-bold ph-arrow-counter-clockwise"></i>Reset filters'; bar.appendChild(b);
+    const extra = () => !!more && (more.matches('.chip') ? !more.classList.contains('is-on') : !!box && /\(\d+\)/.test(box.textContent));
+    const paint = () => { b.hidden = !(q.value.trim() || sels.some(s => s.selectedIndex > 0) || extra()); };
+    b.addEventListener('click', () => {
+      sels.forEach(s => { if (s.selectedIndex > 0) { s.selectedIndex = 0; ['input', 'change'].forEach(t => s.dispatchEvent(new Event(t, { bubbles: true }))); } });
+      if (q.value) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
+      const x = extra(); if (x) more.click();
+      let p = bar.parentElement, tabs = null; for (let i = 0; i < 2 && p && !tabs; i++, p = p.parentElement) tabs = $('[data-tabs]', p);
+      const all = tabs && $('[data-tab="all"]', tabs); if (all && !all.classList.contains('is-active')) all.click();
+      paint(); sels[0].focus({ preventScroll: true }); if (!(x && box)) toast('Filters cleared');
+    });
+    ['input', 'change'].forEach(t => bar.addEventListener(t, paint));
+    if (more && more.matches('.chip')) more.parentElement.addEventListener('click', () => setTimeout(paint, 0));
+    if (box) new MutationObserver(paint).observe(box, { childList: true, characterData: true, subtree: true });
+    setTimeout(paint, 0); addEventListener('pageshow', paint);
+  });
   // ---------- list filters and sort (QA B-008, B-009). Pages say how: stList(list, { test: row => bool, sort: () => compare or null })
   window.stList = (sel, o) => {
     const list = $(sel), order = new Map(); if (!list) return { apply() {}, count: () => 0 };

@@ -251,7 +251,14 @@ window.SX = (function () {
       '<button type="button" class="btn btn-sm btn-ghost btn-block" data-demo-reset><i class="ph-bold ph-arrow-counter-clockwise"></i>Reset demo data</button></div>';
     var tr = $('.top-right'); if (tr) tr.insertBefore(b, tr.firstChild); else document.body.appendChild(b);
     var btn = $('#sx-demo-btn'), panel = $('#sx-demo-panel');
-    var set_ = function (on) { if (on) closeAll(); panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (!on && document.activeElement && panel.contains(document.activeElement)) btn.focus(); };
+    // the panel hangs under its button and stays inside the screen (Creator's picks A-018)
+    var place = function () {
+      if (panel.hidden) return;
+      var r = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, w = panel.offsetWidth, mid = r.left + r.width / 2, x = Math.max(12, Math.min(mid - w / 2, vw - w - 12));
+      panel.style.setProperty('--dx', x + 'px'); panel.style.setProperty('--dy', r.bottom + 10 + 'px'); panel.style.setProperty('--ox', mid - x + 'px');
+    };
+    addEventListener('resize', place);
+    var set_ = function (on) { if (on) closeAll(); panel.hidden = !on; place(); btn.setAttribute('aria-expanded', String(on)); if (!on && document.activeElement && panel.contains(document.activeElement)) btn.focus(); };
     btn.addEventListener('click', function (e) { e.stopPropagation(); set_(panel.hidden); });
     $('.sx-demo-x', panel).addEventListener('click', function () { set_(false); btn.focus(); });
     document.addEventListener('click', function (e) { if (!panel.hidden && !e.target.closest('.sx-demo')) set_(false); });
