@@ -80,6 +80,14 @@
     .pv-nav:hover { color: var(--pink); } .pv-nav.is-prev { left: 12px; } .pv-nav.is-next { right: 12px; }
     .lb-pc .thumb.is-set { cursor: pointer; }
     #pv-info img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+    /* B-094: tablets and small laptops slide two cards at a time, as in the creator library */
+    @media (min-width: 681px) and (max-width: 1280px) {
+      .lb-pend-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 16px) / 2); gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding-bottom: 14px; }
+      .lb-pend-row > * { scroll-snap-align: start; }
+      .lb-pend-row::-webkit-scrollbar { height: 4px; }
+      .lb-pend-row::-webkit-scrollbar-track { background: #fff; border-radius: 4px; }
+      .lb-pend-row::-webkit-scrollbar-thumb { background: var(--pink); border-radius: 4px; }
+    }
     @media (max-width: 1360px) and (min-width: 1101px) { .lb-pc { grid-template-columns: 100px minmax(0, 1fr); gap: 12px; } }
     @media (max-width: 680px) {
       .lb-pc { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
@@ -140,7 +148,7 @@
       <div><h2>Awaiting your approval (<span id="pend-n">3</span>)</h2><p>Content submitted by creators that needs to be reviewed and signed off.</p></div>
       <button class="btn btn-sm btn-ghost" id="view-pending">View all pending <i class="ph-bold ph-arrow-right"></i></button>
     </div>
-    <div class="grid g-3">
+    <div class="lb-pend-row grid g-3">
       <article class="lb-pc">
         <div class="thumb"><img src="../../../img/feed6.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:58</span></div>
         <div>
