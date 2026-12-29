@@ -344,69 +344,16 @@
   });
 
   /* ---------- Goal plans: each ends by asking about the business ---------- */
-  const PLANS = {
-    local: { title: 'Grow Your <em>Local Business</em>', img: 'goal-local', intro: 'Get your neighbourhood talking. Real locals share your business with the people who live, work and shop nearby.',
-      steps: [['Set your area', 'Pick a radius around your shop or venue'], ['Match local voices', '8–15 trusted locals with nearby followers'], ['Offer an experience', 'A free visit or product to share honestly'], ['Track footfall', 'Codes and check-ins show who came in']],
-      promo: [['ph-chat-circle-text', 'Local recommendations'], ['ph-camera', 'Stories & reels'], ['ph-star', 'Honest reviews'], ['ph-ticket', 'Discount codes']],
-      studio: [['ph-video-camera', 'UGC video'], ['ph-palette', 'Graphic pack']],
-      ask: 'e.g. We\'re a family-run café in Headingley, Leeds. We\'d love more locals in on weekday mornings…',
-      tips: ['What your business is and where you are', 'Who your ideal local customer is', 'What you could offer (a free visit, a discount…)', 'When you want more customers'] },
-    launch: { title: 'Launch a <em>New Product</em>', img: 'goal-launch', intro: 'Build buzz before and after launch day with real people trying your product first.',
-      steps: [['Seed early', 'Send product to matched niche fans'], ['Tease the drop', 'Countdown stories in their circles'], ['Launch day push', 'Coordinated posts and reviews'], ['Keep it going', 'Repost the best UGC in ads']],
-      promo: [['ph-package', 'Product seeding'], ['ph-star', 'Product reviews'], ['ph-video', 'Unboxing reels'], ['ph-gift', 'Giveaways']],
-      studio: [['ph-video-camera', 'UGC video'], ['ph-microphone', 'AI voiceover'], ['ph-image', 'Image creation']],
-      ask: 'e.g. We\'re launching a new vegan serum on 1 March and want beauty lovers to try it first…',
-      tips: ['What the product is and what makes it special', 'Your launch date', 'Who it\'s for (age, interests, lifestyle)', 'Content you\'d love: unboxing, reviews, tutorials'] },
-    event: { title: 'Promote an <em>Event</em>', img: 'goal-event', intro: 'Fill the room by getting people who\'d actually go to tell their friends.',
-      steps: [['Pick your crowd', 'Music fans, students or families nearby'], ['Early-bird push', 'Unique ticket links for each person'], ['Live on the day', 'Stories and clips from the event'], ['Recap & rebook', 'Highlights for next time']],
-      promo: [['ph-ticket', 'Ticket links'], ['ph-broadcast', 'Live stories'], ['ph-users-three', 'Group invites'], ['ph-megaphone', 'Event countdowns']],
-      studio: [['ph-scissors', 'Video editing'], ['ph-palette', 'Graphic pack']],
-      ask: 'e.g. Summer music night in Bristol on 12 July, 400 capacity, aimed at students…',
-      tips: ['The event, date and place', 'How many people you want there', 'Who it\'s for', 'Ticket links or offers to share'] },
-    sales: { title: 'Increase Your <em>Sales</em>', img: 'goal-sales', intro: 'Put your products in front of people who already love what you sell, with trackable links.',
-      steps: [['Choose products', 'Best sellers or new stock'], ['Match the right fans', 'Interest-based buyers'], ['Share with codes', 'Each person gets a tracked code'], ['Scale winners', 'Rebook the people who convert']],
-      promo: [['ph-link', 'Affiliate links'], ['ph-percent', 'Discount codes'], ['ph-star', 'Product reviews'], ['ph-shopping-bag', 'Try-on hauls']],
-      studio: [['ph-video-camera', 'UGC video'], ['ph-image', 'Image creation']],
-      ask: 'e.g. Online clothing boutique, we want more orders from fashion lovers in Manchester…',
-      tips: ['What you sell and where (online, in store)', 'Which products to push', 'Who buys from you today', 'Any offer or code you could give'] },
-    aware: { title: 'Build Brand <em>Awareness</em>', img: 'goal-aware', intro: 'Get noticed through lots of trusted circles at once, not one expensive celebrity post.',
-      steps: [['Define your audience', 'Lifestyles, interests, places'], ['Go wide', '20–50 everyday people'], ['Keep it authentic', 'Their words, their style'], ['Measure reach', 'Views, saves and mentions']],
-      promo: [['ph-share-network', 'Social sharing'], ['ph-handshake', 'Brand ambassadors'], ['ph-camera', 'Stories & reels'], ['ph-chat-circle-text', 'Word of mouth']],
-      studio: [['ph-palette', 'Graphic pack'], ['ph-microphone', 'AI voiceover']],
-      ask: 'e.g. New gym opening in Manchester, we want fitness fans in the city to know our name…',
-      tips: ['Who you are and what you stand for', 'Who should know about you', 'Where (town, city or UK-wide)', 'Key messages to get across'] },
-    content: { title: 'Create Standout <em>Content</em>', img: 'goal-content', intro: 'Get a library of scroll-stopping content made by real people and polished by our Creative Studio.',
-      steps: [['Share your brief', 'Style, message and formats'], ['Pick creators', 'Real customers and small creators'], ['Studio polish', 'Editing, voiceover, graphics'], ['Approve & use', 'Ready for socials and ads']],
-      promo: [['ph-video-camera', 'UGC creation'], ['ph-camera', 'Photo content'], ['ph-film-strip', 'Reels & shorts']],
-      studio: [['ph-play-circle', 'AI video'], ['ph-scissors', 'Video editing'], ['ph-microphone', 'AI voiceover'], ['ph-palette', 'Graphic design']],
-      ask: 'e.g. Coffee brand, we need 10 short UGC videos and some photos for Instagram and TikTok…',
-      tips: ['Your brand and its style', 'Content types and how many', 'Where you\'ll use it (socials, ads, website)', 'Any must-haves or no-gos'] }
-  };
-  const modal = $('#planModal'); let planKey;
-  $$('.goal').forEach(g => g.addEventListener('click', () => openPlan(g.dataset.goal)));
-  function openPlan(k) {
-    const p = PLANS[k]; planKey = k;
-    $('#planHero').style.backgroundImage = `url(img/${p.img}.jpg)`;
-    $('#planTitle').innerHTML = p.title;
-    $('#planIntro').textContent = p.intro;
-    $('#planSteps').innerHTML = p.steps.map(s => `<li><strong>${s[0]}</strong>${s[1]}</li>`).join('');
-    const chips = a => a.map(c => `<span><i class="ph-duotone ${c[0]}"></i>${c[1]}</span>`).join('');
-    $('#planPromo').innerHTML = chips(p.promo); $('#planStudio').innerHTML = chips(p.studio);
-    modal.classList.add('is-on'); modal.setAttribute('aria-hidden', 'false'); modal.setAttribute('role', 'dialog'); document.body.style.overflow = 'hidden';
-    $('.modal-box').scrollTop = 0;
-    setTimeout(() => $('[data-close-modal]').focus(), 200);
-  }
-  const closeModal = () => { modal.classList.remove('is-on'); modal.setAttribute('aria-hidden', 'true'); modal.removeAttribute('role'); if (!panel.classList.contains('is-on')) document.body.style.overflow = ''; };
-  $('[data-close-modal]').addEventListener('click', closeModal);
-  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-  $('#planForm').addEventListener('submit', e => {
-    e.preventDefault();
-    // Pre-fill the main brief box with a starter for this goal, then take them there to finish it
-    if (!brief.value.trim()) { brief.value = PLANS[planKey].ask.replace(/^e\.g\.\s*/, '').replace(/…$/, ' '); updBriefCount(); }
-    closeModal(); focusSearch();
+  // the plans and their popup live in plans.js, shared with the For Brands page (QA W-080)
+  const starter = k => {   // pre-fill the main brief box with a starter for this goal, then take them there to finish it
+    if (!brief.value.trim() && STPlans.PLANS[k]) { brief.value = STPlans.PLANS[k].ask.replace(/^e\.g\.\s*/, '').replace(/…$/, ' '); updBriefCount(); }
+    focusSearch();
     setTimeout(() => { brief.focus(); brief.setSelectionRange(brief.value.length, brief.value.length); }, reduced ? 50 : 700);
-  });
-  addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closePanel(); } });
+  };
+  STPlans.onBrief = starter;
+  const fromPlan = new URLSearchParams(location.search).get('plan');   // sent here from a plan on another page
+  if (fromPlan && STPlans.PLANS[fromPlan]) { history.replaceState(null, '', location.pathname); setTimeout(() => starter(fromPlan), 300); }
+  addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
 
   /* ---------- Community earnings estimator (keeps 88.5% after 10% fee + 1.5% card fee) ---------- */
   const fillRange = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
@@ -602,7 +549,16 @@
     };
     const open = on => {
       pop.hidden = !on; root.classList.toggle('is-open', on); btn.setAttribute('aria-expanded', on);
-      if (on) { input.value = ''; render(''); setTimeout(() => input.focus({ preventScroll: true }), 30); }
+      if (!on) { list.style.maxHeight = ''; return; }
+      input.value = ''; render('');
+      // the whole list stays on the screen: shorten it on small screens, then bring it into view (QA W-091)
+      const head = ($('.site-header') || root).offsetHeight + 12, r = btn.getBoundingClientRect();
+      const extra = pop.offsetHeight - list.offsetHeight + 10 + r.height;
+      list.style.maxHeight = Math.max(120, Math.min(280, innerHeight - head - extra - 16)) + 'px';
+      const p = pop.getBoundingClientRect(), over = p.bottom + 16 - innerHeight, up = r.top - head;
+      if (over > 0) scrollBy({ top: Math.min(over, Math.max(0, up)), behavior: reduced ? 'auto' : 'smooth' });
+      else if (up < 0) scrollBy({ top: up, behavior: reduced ? 'auto' : 'smooth' });
+      if (matchMedia('(hover: hover)').matches) setTimeout(() => input.focus({ preventScroll: true }), 30);   // on touch screens the keyboard would cover the list
     };
     btn.addEventListener('click', () => open(pop.hidden));
     input.addEventListener('input', () => render(input.value.trim()));
@@ -639,8 +595,15 @@
   let brandData = null, logoURL = null, fileName = '', cxIndex = 0, simOn = false;
   const brandText = $('#brandText'), brandLink = $('#brandLink'), drop = $('#drop');
   counter(brandText, $('#brandCount'));
+  const dropErr = $('#dropErr'), fileIn = $('#logoFile');
+  const showErr = msg => { dropErr.textContent = msg; dropErr.hidden = !msg; };
+  const LINK = /^(https?:\/\/)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d+)?([/?#]\S*)?$/i;
+  const linkOk = () => { const v = brandLink.value.trim(), ok = !v || LINK.test(v); brandLink.classList.toggle('is-bad', !ok); brandLink.setAttribute('aria-invalid', String(!ok)); return ok; };
+  const LINK_MSG = 'Enter a full web address, like https://yourbusiness.co.uk';
   function takeFile(f) {
     if (!f) return;
+    if (!STFile.ok(f, fileIn.accept)) { fileIn.value = ''; showErr('That file type doesn’t work here. Choose an image (PNG, JPG or SVG), a PDF or a Word file.'); return; }
+    showErr('');
     fileName = f.name;
     $('#dropTitle').textContent = f.name;
     if (f.type.startsWith('image/')) {
@@ -649,16 +612,18 @@
       rd.readAsDataURL(f);
     } else { logoURL = null; $('#dropPreview').hidden = true; drop.classList.add('has-file'); }
   }
-  $('#logoFile').addEventListener('change', e => takeFile(e.target.files[0]));
+  fileIn.addEventListener('change', e => takeFile(e.target.files[0]));
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('is-over'); }));
   ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('is-over'); }));
   drop.addEventListener('drop', e => takeFile(e.dataTransfer.files[0]));
   brandLink.addEventListener('click', e => e.preventDefault());
   brandLink.addEventListener('mousedown', e => e.stopPropagation());
+  brandLink.addEventListener('blur', () => { if (!linkOk()) showErr(LINK_MSG); });
+  brandLink.addEventListener('input', () => { if (brandLink.classList.contains('is-bad') && linkOk()) showErr(''); });
 
   const titleCase = s => s.replace(/[-_]+/g, ' ').replace(/\b(logo|final|v\d+|copy|img|image)\b/gi, '').replace(/\s+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
   function makeBrand() {
-    const text = brandText.value.trim(), link = brandLink.value.trim();
+    const text = brandText.value.trim(), link = linkOk() ? brandLink.value.trim() : '';
     if (!text && !link && !fileName && !bizPicked) return null;
     let name = (text.match(/^([A-Z][\w&'’]*(?:\s[A-Z][\w&'’]*){0,3})\s(?:is|are)\b/) || [])[1]
       || (text.match(/(?:called|named)\s+([A-Z][\w&'’]*(?:\s[A-Z][\w&'’]*){0,3})/) || [])[1]
@@ -719,6 +684,7 @@
   });
 
   $('#genPreviews').addEventListener('click', function () {
+    if (!linkOk()) { showErr(LINK_MSG); brandLink.focus(); return; }
     const B = makeBrand();
     if (!B) { toast('Upload your logo, paste a link or tell us about your business first'); brandText.focus(); return; }
     this.disabled = true; this.innerHTML = '<i class="ph-bold ph-spinner-gap spin"></i> Generating previews…';

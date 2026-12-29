@@ -246,3 +246,25 @@
     bar();
   });
 })();
+
+/* "And many more!" shows the other platforms; "Show fewer" hides them again, except the ones that are picked (QA W-082) */
+document.querySelectorAll('.plat-more').forEach(b => b.addEventListener('click', () => {
+  const on = b.getAttribute('aria-expanded') !== 'true', box = document.getElementById('platforms');
+  box.classList.toggle('is-all', on); b.setAttribute('aria-expanded', String(on)); b.classList.toggle('is-open', on);
+  b.querySelector('em').innerHTML = on ? 'Show <br />fewer' : 'And many <br />more!';
+}));
+
+/* A file must be one of the types the box asks for (QA W-092) */
+window.STFile = {
+  ok: (f, accept) => !accept || accept.split(',').some(a => {
+    a = a.trim().toLowerCase(); const n = f.name.toLowerCase(), t = (f.type || '').toLowerCase();
+    return a[0] === '.' ? n.endsWith(a) : a.endsWith('/*') ? t.startsWith(a.slice(0, -1)) : t === a;
+  })
+};
+document.addEventListener('change', e => {
+  const i = e.target; if (i.type !== 'file' || !i.accept || i.id === 'logoFile') return;   // the home page shows its own message in the box
+  if ([...i.files].every(f => STFile.ok(f, i.accept))) return;
+  e.stopImmediatePropagation(); i.value = '';
+  const t = document.getElementById('toast'); if (!t) return;
+  t.textContent = 'That file type doesn’t work here. Please choose another file.'; t.classList.add('is-on'); setTimeout(() => t.classList.remove('is-on'), 3200);
+}, true);

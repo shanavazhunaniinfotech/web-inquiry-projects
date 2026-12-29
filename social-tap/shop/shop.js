@@ -276,7 +276,8 @@
       let bad = !v;
       const f = inp.dataset.fmt;
       if (!bad && f === 'name') bad = !/[A-Za-zÀ-ɏ].*[A-Za-zÀ-ɏ]/.test(v) || /\d/.test(v);
-      if (!bad && f === 'tel') bad = !/^[+()\d\s-]+$/.test(v) || v.replace(/\D/g, '').length < 10 || v.replace(/\D/g, '').length > 13;
+      if (!bad && f === 'tel') bad = !/^(\+44|0044|0)7\d{9}$/.test(v.replace(/\(0\)/, '').replace(/[\s().-]/g, ''));   // UK mobiles only (QA W-097)
+      if (!bad && f === 'postcode') bad = !/^(GIR ?0AA|[A-PR-UWYZ]([0-9]{1,2}|[A-HK-Y][0-9]([0-9]|[ABEHMNPRV-Y])?|[0-9][A-HJKPS-UW]) ?[0-9][ABD-HJLNP-UW-Z]{2})$/i.test(v);
       if (!bad && inp.type === 'date') { const d = new Date(v + 'T12:00:00'); bad = isNaN(d) || (inp.min && v < inp.min) || (inp.max && v > inp.max); }
       if (!bad && f === 'future') { const d = new Date(v + 'T23:59:59'); bad = isNaN(d) || d < NOW; }
       if (!bad && inp.type === 'email') bad = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(inp.value.trim());

@@ -449,6 +449,13 @@
     t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 2400);
   }
   window.stToast = toast;
+  // a file must be one of the types the box asks for (QA W-092)
+  document.addEventListener('change', e => {
+    const i = e.target; if (i.type !== 'file' || !i.accept) return;
+    const ok = f => i.accept.split(',').some(a => { a = a.trim().toLowerCase(); const n = f.name.toLowerCase(), t = (f.type || '').toLowerCase(); return a[0] === '.' ? n.endsWith(a) : a.endsWith('/*') ? t.startsWith(a.slice(0, -1)) : t === a; });
+    if ([...i.files].every(ok)) return;
+    e.stopImmediatePropagation(); i.value = ''; toast('That file type doesn’t work here. Please choose another file');
+  }, true);
 
   function entrance() {
     if (!window.gsap || reduced) return;

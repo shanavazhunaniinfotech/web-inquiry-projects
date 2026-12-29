@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Social Tap · Real people, everyday connections</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Social Tap" />
+  <meta property="og:title" content="Social Tap · Real people, everyday connections" />
+  <meta property="og:description" content="Social Tap connects businesses with everyday people who share promotions with their friends, family and followers. Our community earns money or rewards; no big following needed." />
+  <meta property="og:url" content="https://web-projects-final.vercel.app/social-tap/" />
+  <meta property="og:image" content="https://web-projects-final.vercel.app/social-tap/img/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Social Tap: real people, everyday connections" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="description" content="Social Tap connects businesses with everyday people who share promotions with their friends, family and followers. Our community earns money or rewards; no big following needed." />
   <meta name="theme-color" content="#0E0E12" />
   <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
@@ -387,12 +397,13 @@
         <p class="cx-ai-sub">Upload your logo or blog, or tell us about your product or service.</p>
         <div class="cx-ai-inputs">
           <label class="drop" id="drop">
-            <input type="file" id="logoFile" accept="image/*,.pdf,.doc,.docx" />
+            <input type="file" id="logoFile" accept=".png,.jpg,.jpeg,.svg,.webp,.gif,.pdf,.doc,.docx" />
             <img class="drop-preview" id="dropPreview" alt="" hidden />
             <i class="ph-duotone ph-cloud-arrow-up drop-ic"></i>
             <strong id="dropTitle">Upload a logo or blog / product page</strong>
             <small>Drag &amp; drop a file or paste a link</small>
-            <input type="url" class="drop-link" id="brandLink" placeholder="https://yourbusiness.co.uk" aria-label="Paste a link" />
+            <input type="url" class="drop-link" id="brandLink" placeholder="https://yourbusiness.co.uk" aria-label="Paste a link" aria-describedby="dropErr" />
+            <span class="drop-err" id="dropErr" role="alert" hidden></span>
           </label>
           <span class="cx-or">or</span>
           <label class="cx-text">
@@ -655,8 +666,14 @@
             <button class="plat" data-rate="3" aria-pressed="false"><img src="img/logos/snapchat.svg" alt="" />Snapchat</button>
             <button class="plat" data-rate="2.5" aria-pressed="false"><img src="img/logos/pinterest.svg" alt="" />Pinterest</button>
             <button class="plat" data-rate="2" aria-pressed="false"><img src="img/logos/reddit.svg" alt="" />Reddit</button>
+            <button class="plat plat--x" data-rate="2.5" aria-pressed="false"><i class="ph-fill ph-threads-logo" style="--c:#0E0E12"></i>Threads</button>
+            <button class="plat plat--x" data-rate="2" aria-pressed="false"><i class="ph-fill ph-whatsapp-logo" style="--c:#25D366"></i>WhatsApp</button>
+            <button class="plat plat--x" data-rate="6" aria-pressed="false"><i class="ph-fill ph-twitch-logo" style="--c:#9146FF"></i>Twitch</button>
+            <button class="plat plat--x" data-rate="2" aria-pressed="false"><i class="ph-fill ph-messenger-logo" style="--c:#0084FF"></i>Messenger</button>
+            <button class="plat plat--x" data-rate="2" aria-pressed="false"><i class="ph-fill ph-telegram-logo" style="--c:#229ED9"></i>Telegram</button>
+            <button class="plat plat--x" data-rate="2.5" aria-pressed="false"><i class="ph-fill ph-discord-logo" style="--c:#5865F2"></i>Discord</button>
           </div>
-          <div class="plat-more" aria-hidden="true"><span class="plat-more-burst"><i></i><i></i><i></i></span><span class="plat-more-ic"><i class="ph-bold ph-plus"></i><b>···</b><i class="ph-bold ph-arrow-right"></i></span><em>And many<br />more!</em></div>
+          <button type="button" class="plat-more" aria-expanded="false" aria-controls="platforms"><span class="plat-more-burst" aria-hidden="true"><i></i><i></i><i></i></span><span class="plat-more-ic" aria-hidden="true"><i class="ph-bold ph-plus"></i><b>···</b><i class="ph-bold ph-arrow-right"></i></span><em>And many <br />more!</em></button>
           </div>
           <label class="range-label" for="followers">Followers (average per platform) <output id="follOut">1,200</output></label>
           <input type="range" id="followers" min="0" max="100" step="1" value="45" />
@@ -902,40 +919,12 @@
   </div>
 </aside>
 
-<!-- ============ GOAL PLAN MODAL ============ -->
-<div class="modal" id="planModal" aria-hidden="true" aria-labelledby="planTitle">
-  <div class="modal-box">
-    <button class="icon-btn modal-close" data-close-modal aria-label="Close"><i class="ph-bold ph-x"></i></button>
-    <div class="plan-hero" id="planHero"></div>
-    <div class="plan-body">
-      <span class="example-chip">Example plan</span>
-      <h3 class="display-sm" id="planTitle"></h3>
-      <p id="planIntro"></p>
-      <ol class="plan-steps" id="planSteps"></ol>
-      <div class="plan-cols">
-        <div><h4>Recommended promotion</h4><div class="plan-chips" id="planPromo"></div></div>
-        <div><h4>Suggested Creative Studio</h4><div class="plan-chips" id="planStudio"></div></div>
-      </div>
-      <form class="plan-brief plan-brief--cta" id="planForm" autocomplete="off">
-        <p class="plan-brief-note"><i class="ph-fill ph-sparkle"></i> Like this plan? Tell us about your business and our AI will turn it into your own brief.</p>
-        <div class="plan-foot">
-          <ul class="plan-perks">
-            <li><i class="ph-bold ph-check"></i> Free to sign up</li>
-            <li><i class="ph-bold ph-check"></i> 40k + community members</li>
-            <li><i class="ph-bold ph-check"></i> Only pay for completed work</li>
-          </ul>
-          <button class="btn btn--pink btn--lg" type="submit">Tell Us About Your Business <i class="ph-bold ph-arrow-right"></i></button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="ui.js"></script>
+<script src="plans.js"></script>
 <script src="script.js"></script>
 <script src="sellbook.js"></script>
 </body>

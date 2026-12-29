@@ -105,7 +105,7 @@
           <div id="taken" class="sh-note sh-note--amber" hidden></div></section>
         <section class="sh-card" id="details"><h2 class="sh-h2">4. Your details</h2>
           <div class="sh-row2">${field('Full name', '<input class="sh-in" id="b-name" autocomplete="name" data-req>', 'Enter your name')}${field('Email', '<input class="sh-in" id="b-email" type="email" autocomplete="email" data-req>', 'Enter a valid email', 'for your confirmation')}</div>
-          <div class="sh-row2">${field('Mobile', '<input class="sh-in" id="b-tel" type="tel" autocomplete="tel">', '', 'for a reminder text')}${field('Anything we should know?', '<input class="sh-in" id="b-note">', '', 'optional')}</div>
+          <div class="sh-row2">${field('Mobile', '<input class="sh-in" id="b-tel" type="tel" autocomplete="tel" data-fmt="tel" maxlength="20">', 'Enter a UK mobile number, like 07700 900456', 'for a reminder text')}${field('Anything we should know?', '<input class="sh-in" id="b-note">', '', 'optional')}</div>
           <button type="button" class="sh-link" id="b-fill"><i class="ph-bold ph-magic-wand"></i>Demo: fill example details</button>
           <div id="b-pay" class="sh-note" style="margin-top:14px"><i class="ph-duotone ph-credit-card"></i><p><b>Demo card ending 4242.</b> No card details needed in this demo.</p></div>
           <label class="sh-check"><input type="checkbox" id="b-terms" data-req><span>I agree to Halo's <button type="button" class="sh-link" id="b-see">booking and cancellation terms</button>.<span class="sh-err">Please tick to agree to the terms.</span></span></label></section>
@@ -308,7 +308,7 @@
         after: m => { m.addEventListener('change', e => $$('.sh-opt', m).forEach(l => l.classList.toggle('is-on', l.contains(e.target)))); $('#sc-go', m).addEventListener('click', () => { scope = $('input[name=sc]:checked', m).value; closeModal(true); step = 'change'; pick = null; render(); }); } });
     }
     function editDetails() {
-      modal({ title: 'Edit my details', sub: b.ref, body: field('Full name', `<input class="sh-in" id="e-name" value="${esc(b.name)}" data-req>`, 'Enter your name') + field('Mobile', `<input class="sh-in" id="e-tel" value="${esc(b.tel || '')}">`, '', 'for reminders') + field('Notes for Halo', '<textarea class="sh-in" id="e-note"></textarea>', '', 'optional') + '<p class="sh-small sh-muted">To use a different email, message Halo so they can check it\'s you.</p>',
+      modal({ title: 'Edit my details', sub: b.ref, body: field('Full name', `<input class="sh-in" id="e-name" value="${esc(b.name)}" data-req>`, 'Enter your name') + field('Mobile', `<input class="sh-in" id="e-tel" type="tel" data-fmt="tel" maxlength="20" value="${esc(b.tel || '')}">`, 'Enter a UK mobile number, like 07700 900456', 'for reminders') + field('Notes for Halo', '<textarea class="sh-in" id="e-note"></textarea>', '', 'optional') + '<p class="sh-small sh-muted">To use a different email, message Halo so they can check it\'s you.</p>',
         foot: '<button class="btn btn--ghost btn--sm" data-x>Cancel</button><button class="btn btn--pink btn--sm" id="e-go">Save</button>',
         after: m => $('#e-go', m).addEventListener('click', () => { if (!S.check(m)) return; b = Object.assign({}, b, { name: $('#e-name', m).value.trim(), tel: $('#e-tel', m).value.trim() }); saveBk(b); closeModal(); toast('Details saved. Halo can see the update.'); render(); }) });
     }
