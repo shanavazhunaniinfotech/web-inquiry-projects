@@ -70,6 +70,17 @@
       .grid.st-ints, .grid:has(> .st-int) { grid-template-columns: minmax(0, 1fr); }
       .st-plan > div:last-child { text-align: left !important; flex-basis: 100%; padding-left: 68px; }
     }
+    /* B-092: on tablets the logo and colours, then the font and switch, sit side by side */
+    @media (min-width: 681px) and (max-width: 1100px) {
+      .st-brand { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; align-items: center; }
+      .st-brand > .card-head { grid-column: 1 / -1; margin-bottom: 0; }
+      .st-brand > .mt-16 { margin-top: 0; }
+      /* B-093: names stay whole on one line beside a narrower list */
+      .st-row { gap: 10px; }
+      .st-row > .select { width: 142px; padding-left: 12px; padding-right: 30px; }
+      .st-row:has(> .select) .li-main b { white-space: nowrap; font-size: 14px; }
+      .st-2fa-acts { flex-wrap: wrap; }
+    }
     .st-2fa .li-main b { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .st-2fa-acts { display: flex; gap: 14px; margin-top: 4px; }
     .st-2fa-acts .link { border: 0; background: none; padding: 0; font-size: 13px; }
@@ -118,11 +129,11 @@
           <div class="field full"><label for="a-addr">Business address</label><input class="input" id="a-addr" value="14 Tib Street, Northern Quarter, Manchester M4 1SH"><span class="hint">Used for local matching and your invoices. Only your town is shown publicly.</span></div>
         </form>
       </div>
-      <div class="card">
+      <div class="card st-brand">
         <div class="card-head"><div><h2><i class="ph-duotone ph-storefront"></i>Brand settings</h2><p>How your brand looks across Social Tap.</p></div></div>
         <div class="st-logo"><span class="logo-mark">GRIND<br>&amp; CO.</span><div class="stack" style="gap:8px"><button class="btn btn-sm btn-ghost" data-toast="Upload a new logo"><i class="ph-bold ph-upload-simple"></i>Change logo</button><a class="link small" href="../profile/"><i class="ph-bold ph-eye"></i>Preview profile</a></div></div>
-        <div class="lbl mt-16">Brand colours</div>
-        <div class="st-sw mt-8"><span style="--c:#4A2C1D"></span><span style="--c:#6DBE45"></span><span style="--c:#FBF1DE"></span><span style="--c:#F7C6DF"></span><button data-toast="Add a brand colour" aria-label="Add colour"><i class="ph-bold ph-plus"></i></button></div>
+        <div class="st-cols mt-16"><div class="lbl">Brand colours</div>
+        <div class="st-sw mt-8"><span style="--c:#4A2C1D"></span><span style="--c:#6DBE45"></span><span style="--c:#FBF1DE"></span><span style="--c:#F7C6DF"></span><button data-toast="Add a brand colour" aria-label="Add colour"><i class="ph-bold ph-plus"></i></button></div></div>
         <div class="field mt-16"><label for="a-font">Brand style (font)</label><select class="select" id="a-font" style="height:48px"><option>Inter (primary)</option><option>Archivo (headlines)</option><option>Poppins</option></select></div>
         <label class="row-between mt-16"><span><b class="strong small">Visible to people on Social Tap</b><small class="muted xs" style="display:block">Turn off to hide your profile from search.</small></span><span class="toggle"><input type="checkbox" checked aria-label="Visible to people on Social Tap" data-say="Profile visibility"><span></span></span></label>
       </div>
@@ -200,11 +211,11 @@
       <div class="mt-16">
         <div class="st-kv" style="border-top:0"><span>Next statement</span><b>12 Jan 2027</b><span></span></div>
         <div class="st-kv"><span>Payment method</span><b>Visa •••• 4242</b><a class="link" href="../payments/">Update</a></div>
-        <div class="st-kv"><span>Latest invoice</span><b>INV-004829 (Dec 2026)</b><button class="link" style="border:0;background:none" data-toast="INV-004829.pdf downloaded">Download</button></div>
+        <div class="st-kv"><span>Latest invoice</span><b>INV-004829 (Dec 2026)</b><button class="link" style="border:0;background:none" data-doc="inv:INV-004829">Download</button></div>
         <div class="st-kv"><span>Billing email</span><b>accounts@grindandco.co.uk</b><button class="link" style="border:0;background:none" data-toast="Billing email can be edited in Account">Edit</button></div>
         <div class="st-kv"><span>VAT number</span><b>GB 123 4567 89</b><span></span></div>
       </div>
-      <div class="row wrap mt-16"><button class="btn btn-soft" data-toast="All 2026 invoices downloaded (ZIP)"><i class="ph-bold ph-download-simple"></i>Download invoices</button><a class="btn btn-ghost" href="../payments/"><i class="ph-bold ph-chart-bar"></i>Billing history</a></div>
+      <div class="row wrap mt-16"><button class="btn btn-soft" data-doc="inv-all"><i class="ph-bold ph-download-simple"></i>Download invoices</button><a class="btn btn-ghost" href="../payments/"><i class="ph-bold ph-chart-bar"></i>Billing history</a></div>
     </div>
     <div class="card">
       <div class="card-head"><h2><i class="ph-duotone ph-shield-check"></i>Payout rules</h2><a class="link" href="../payments/">Payments <i class="ph-bold ph-arrow-right"></i></a></div>

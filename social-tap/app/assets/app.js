@@ -434,6 +434,7 @@
   }
 
   let tt;
+  window.stToast = m => toast(m);
   function toast(msg) {
     let t = $('.toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
@@ -680,4 +681,70 @@
   const scan = () => document.querySelectorAll('table.tbl').forEach(look);
   let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
   scan();
+})();
+/* Invoices, statements and payment lists download as real files (QA B-091). Everything is made in the browser from the page's own demo data.
+   <button data-doc="inv:INV-004829"> · inv-all · view:INV-… · brand-statement · brand-csv · my-inv · my-inv-all:Nov 2026 · my-statement · my-summary · my-csv */
+(() => {
+  const INV = [['INV-004829', 'Discover Our New Menu', '4 Dec 2026', '£2,100.00'], ['INV-004792', 'Weekend Brunch Buzz', '26 Nov 2026', '£1,680.00'], ['INV-004755', 'Local Coffee Lovers', '18 Nov 2026', '£2,450.00'], ['INV-004701', 'Coffee Lovers Content', '2 Nov 2026', '£900.00']];
+  const GRIND = ['Grind & Co.', '14 Tib Street, Northern Quarter', 'Manchester M4 1SH', 'VAT number GB 123 4567 89'], SARAH = ['Sarah M.', 'Manchester', 'Not VAT registered'];
+  const num = s => parseFloat(s.replace(/[^\d.]/g, '')) || 0, gbp = n => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const CODE = { '–': 150, '—': 151, '•': 149, '’': 146, '‘': 145, '“': 147, '”': 148, '−': 45, '€': 128 };
+  const enc = s => [...s].map(c => { const n = CODE[c] || c.charCodeAt(0); return n > 255 ? '?' : (n === 40 || n === 41 || n === 92 ? '\\' : '') + String.fromCharCode(n); }).join('');
+  const cx = document.createElement('canvas').getContext('2d'), wide = (s, z, b) => { cx.font = (b ? 'bold ' : '') + z + 'px Helvetica, Arial, sans-serif'; return cx.measureText(s).width; };
+  const fit = (s, z, max, b) => { if (wide(s, z, b) <= max) return s; while (s && wide(s + '...', z, b) > max) s = s.slice(0, -1); return s + '...'; };
+  const INK = '.07 .07 .08', GREY = '.42 .4 .44', PINK = '.9 .06 .47', LINE = '.9 .88 .9';
+  // one page = a list of drawing commands; y counts down from the top of an A4 page (595 × 842)
+  const page = () => { const o = []; const p = {
+    t: (x, y, s, z = 10, b = 0, c = INK) => { o.push(`BT /F${b ? 2 : 1} ${z} Tf ${c} rg ${x.toFixed(1)} ${842 - y} Td (${enc(s)}) Tj ET`); return p; },
+    r: (x, y, s, z = 10, b = 0, c = INK) => p.t(x - wide(s, z, b), y, s, z, b, c),
+    box: (x, y, w, h, c) => { o.push(`${c} rg ${x} ${842 - y - h} ${w} ${h} re f`); return p; }, out: () => o.join('\n') }; return p; };
+  const pdf = pages => {
+    const ob = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => 5 + i * 2 + ' 0 R').join(' ')}] >>`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+    pages.forEach((p, i) => { const s = p.out(); ob.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`, `<< /Length ${s.length} >>\nstream\n${s}\nendstream`); });
+    let f = '%PDF-1.4\n'; const at = ob.map((x, i) => { const n = f.length; f += `${i + 1} 0 obj\n${x}\nendobj\n`; return n; }), x = f.length;
+    f += `xref\n0 ${ob.length + 1}\n0000000000 65535 f \n${at.map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${ob.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+    return new Blob([Uint8Array.from(f, c => c.charCodeAt(0))], { type: 'application/pdf' });
+  };
+  const head = (title, right) => { const p = page().box(0, 0, 595, 8, PINK).t(48, 62, 'SOCIAL TAP', 20, 1).t(48, 78, 'socialtap.co.uk', 9, 0, GREY).r(547, 62, title, 20, 1, PINK); right.forEach((s, i) => p.r(547, 79 + i * 14, s, 9.5, 0, GREY)); return p; };
+  const foot = p => p.box(48, 786, 499, .8, LINE).t(48, 802, 'Sample document from the Social Tap demo. It is not a real invoice or statement.', 8.5, 0, GREY);
+  const party = (p, x, l, a) => { p.t(x, 142, l, 9, 1, GREY); a.forEach((s, i) => p.t(x, 160 + i * 15, s, i ? 10 : 11.5, i ? 0 : 1)); };
+  const invoice = v => {   // { no, date, from, to, what, amt, note }
+    const p = head('INVOICE', [v.no, v.date]); party(p, 48, 'FROM', v.from); party(p, 310, 'BILLED TO', v.to);
+    p.box(48, 238, 499, 26, '.98 .95 .97').t(60, 255, 'Description', 9.5, 1).r(535, 255, 'Amount', 9.5, 1);
+    p.t(60, 287, fit(v.what, 10.5, 360), 10.5).r(535, 287, v.amt, 10.5).box(48, 304, 499, .8, LINE);
+    return foot(p.t(330, 332, 'Total', 12, 1).r(535, 332, v.amt, 14, 1).r(535, 350, v.note, 9, 0, GREY).box(48, 322, 52, 20, '.88 .97 .92').t(61, 336, 'PAID', 10, 1, '.04 .48 .29'));
+  };
+  const table = (title, sub, who, cols, rows, end) => {   // cols: [heading, x, width, right?]
+    const out = []; let i = 0;
+    do {
+      const p = head(title, [sub, 'Page ' + (out.length + 1)]); p.t(48, 128, who, 11.5, 1).box(48, 144, 499, 24, '.98 .95 .97');
+      cols.forEach(c => c[3] ? p.r(c[1], 160, c[0], 9, 1) : p.t(c[1], 160, c[0], 9, 1)); let y = 184;
+      for (; i < rows.length && y < 720; i++, y += 24) { rows[i].forEach((s, k) => { const c = cols[k], v = fit(s, 9, c[2]); c[3] ? p.r(c[1], y, v, 9) : p.t(c[1], y, v, 9); }); p.box(48, y + 9, 499, .6, LINE); }
+      if (i >= rows.length) end.forEach((e, k) => p.t(330, y + 14 + k * 18, e[0], 10.5, 1).r(535, y + 14 + k * 18, e[1], 11.5, 1));
+      out.push(foot(p));
+    } while (i < rows.length); return out;
+  };
+  const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); window.stToast(name + ' downloaded'); };
+  const cell = (r, i, q) => { const c = r.cells[i], e = q ? c.querySelector(q) : c; return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+  const csv = (h, rows, name) => save(new Blob(['\ufeff' + [h, ...rows].map(r => r.map(v => '"' + (/^[=+@-]/.test(v) && !/^[+-]£/.test(v) ? "'" : '') + v.replace(/"/g, '""') + '"').join(',')).join('\r\n')], { type: 'text/csv' }), name);
+  const shown = r => !r.hidden && r.style.display !== 'none' && !r.classList.contains('pg-nomatch') && !r.classList.contains('f-off');
+  const brandInv = v => invoice({ no: v[0], date: v[2], from: ['Social Tap', 'socialtap.co.uk'], to: GRIND, what: 'Campaign: ' + v[1], amt: v[3], note: 'Including any VAT' });
+  const TX = () => [...document.querySelectorAll('.pay-tx tbody tr')], ER = () => [...document.querySelectorAll('.er-rows > tr')];
+  const tx = r => [cell(r, 2), cell(r, 0, 'b'), cell(r, 0, 'small'), cell(r, 1), cell(r, 3), cell(r, 4)], er = r => [cell(r, 4), cell(r, 0, 'b'), cell(r, 1), cell(r, 2), cell(r, 3)];
+  const myInv = r => { const d = er(r), t = new Date(d[0]); return { no: 'SM-' + t.getFullYear() + String(t.getMonth() + 1).padStart(2, '0') + String(t.getDate()).padStart(2, '0'), date: d[0], from: SARAH, to: [d[1], 'Paid through Social Tap'], what: d[2], amt: d[3], note: 'No VAT charged' }; };
+  const paid = () => ER().filter(r => r.dataset.cat === 'paid'), ECOL = [['Date', 60, 95], ['Brand', 158, 92], ['Collaboration', 253, 147], ['Status', 405, 82], ['Amount', 535, 46, 1]], eRow = r => { const d = er(r); return [d[0], d[1], d[2], d[4], d[3]]; };
+  const sum = rows => gbp(rows.reduce((n, r) => n + num(cell(r, 2)), 0));
+  const DO = {
+    inv: (b, id) => save(pdf([brandInv(INV.find(v => v[0] === id))]), id + '.pdf'),
+    view: (b, id) => { const u = URL.createObjectURL(pdf([brandInv(INV.find(v => v[0] === id))])), w = window.open(u, '_blank'); if (!w) DO.inv(b, id); setTimeout(() => URL.revokeObjectURL(u), 60000); },
+    'inv-all': () => save(pdf(INV.map(brandInv)), 'Social-Tap-invoices-2026.pdf'),
+    'brand-statement': () => { const rows = TX().map(tx).filter(r => /Dec 2026/.test(r[0])); save(pdf(table('STATEMENT', 'December 2026', 'Grind & Co.', [['Date', 60, 70], ['Name', 135, 90], ['Details', 230, 160], ['Status', 395, 75], ['Amount', 535, 62, 1]], rows.map(r => [r[0], r[1], r[2], r[5], r[4]]), [['Added', gbp(rows.filter(r => /^\+/.test(r[4])).reduce((n, r) => n + num(r[4]), 0))], ['Payments', gbp(rows.filter(r => !/^\+/.test(r[4])).reduce((n, r) => n + num(r[4]), 0))]])), 'Social-Tap-statement-Dec-2026.pdf'); },
+    'brand-csv': () => csv(['Date', 'Name', 'Details', 'Type', 'Amount', 'Status'], TX().filter(shown).map(tx), 'Social-Tap-transactions.csv'),
+    'my-inv': b => { const v = myInv(b.closest('tr')); save(pdf([invoice(v)]), 'Invoice-' + v.no + '.pdf'); },
+    'my-inv-all': (b, m) => save(pdf(paid().filter(r => cell(r, 4).endsWith(m)).map(r => invoice(myInv(r)))), 'Invoices-' + m.replace(' ', '-') + '.pdf'),
+    'my-statement': () => { const rows = ER().filter(r => /Dec 2026/.test(cell(r, 4))); save(pdf(table('STATEMENT', 'December 2026', 'Sarah M.', ECOL, rows.map(eRow), [['Paid', sum(rows.filter(r => r.dataset.cat === 'paid'))], ['On its way', sum(rows.filter(r => r.dataset.cat !== 'paid'))]])), 'Statement-Dec-2026.pdf'); },
+    'my-summary': () => save(pdf(table('EARNINGS SUMMARY', 'Tax year 2026/27', 'Sarah M.', ECOL, paid().map(eRow), [['Total paid', sum(paid())]])), 'Earnings-summary-2026-27.pdf'),
+    'my-csv': () => csv(['Date', 'Brand', 'Collaboration', 'Amount', 'Status'], ER().filter(shown).map(er), 'Payments.csv'),
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-doc]'); if (!b) return; e.preventDefault(); const [k, ...a] = b.dataset.doc.split(':'); DO[k](b, a.join(':')); });
 })();
