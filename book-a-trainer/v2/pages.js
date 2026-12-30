@@ -496,4 +496,8 @@
   $$('[data-trlist]').forEach(trList);
   $$('[data-cookies]').forEach(function (b) { b.addEventListener('click', cookiePop); });
   $$('[data-share]').forEach(function (b) { b.addEventListener('click', function () { share(document.title); }); });
+  // the basket (script.js) lists the self-paced courses as Virtual with a date, so correct those lines
+  var ONL = S.filter(function (s) { return s.fmt === 'Online'; }).map(function (s) { return s.t; });
+  function fixB() { $$('.bk-i b, .bk-u b').forEach(function (b) { var m = b.nextElementSibling; if (!m || m.tagName !== 'SMALL' || ONL.indexOf(b.textContent) < 0) return; var a = m.textContent, n = a.replace(/^(.* · )?Virtual · /, function (x, d) { return (d ? ANY + ' · ' : '') + 'Online · '; }); if (n !== a) m.textContent = n; }); }
+  new MutationObserver(fixB).observe(document.body, { childList: true, subtree: true });
 })();
