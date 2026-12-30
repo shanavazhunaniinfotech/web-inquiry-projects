@@ -58,7 +58,7 @@ A.badge = (t, tone) => `<span class="a-bd ${tone || TONE[t] || 'c'}">${esc(t)}</
 A.av = (n, c = '') => `<span class="a-av ${c}" aria-hidden="true">${esc(A.ini(n))}</span>`;
 A.face = (p, c = '') => p.img ? `<img class="a-av ${c}" src="${A.img(p.img)}" alt="" width="48" height="48" loading="lazy">` : A.av(p.n, c);
 A.card = (h, body, right = '', c = '') => `<section class="card a-c ${c}">${h ? `<div class="a-ch"><h2 class="h3">${h}</h2>${right ? `<div class="a-chr">${right}</div>` : ''}</div>` : ''}${body}</section>`;
-A.note = (t, i = 'info', c = '') => `<div class="nx-i a-n ${c}">${ic(i)}<div>${t}</div></div>`;
+A.note = (t, i = 'info', c = '') => { const n = t.indexOf('<div class="b-row'); return `<div class="nx-i a-n ${c} ${n > 0 ? 'act' : ''}">${ic(i)}<div>${n > 0 ? `<div>${t.slice(0, n)}</div>${t.slice(n)}` : t}</div></div>`; };
 A.empty = (t, sub = '', b = '') => `<div class="a-em"><b>${t}</b>${sub ? `<p>${sub}</p>` : ''}${b}</div>`;
 A.dl2 = rows => `<dl class="a-dl">${rows.filter(Boolean).map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>`;
 A.head = (t, sub = '', right = '', back) => `${back ? `<a class="a-back" href="${esc(back[1])}">${ic('left')}${back[0]}</a>` : ''}<div class="a-h"><div><h1 tabindex="-1">${t}</h1>${sub ? `<p class="a-sub">${sub}</p>` : ''}</div>${right ? `<div class="a-hr">${right}</div>` : ''}</div>`;
@@ -95,7 +95,7 @@ A.mailok = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim());
 
 /* ---------- lists: search, filters, sort, tick boxes, page numbers ---------- */
 const FWD = [['7', 'Next 7 days'], ['30', 'Next 30 days'], ['90', 'Next 90 days'], ['on', 'On a specific date…'], ['cu', 'Custom range…'], ['past', 'Past sessions']];
-const BACK = [['-7', 'Last 7 days'], ['-30', 'Last 30 days'], ['-91', 'Last 3 months'], ['-183', 'Last 6 months'], ['-365', 'Last 12 months'], ['', 'All time'], ['cu', 'Custom dates…']];
+const BACK = A.BACK = [['-7', 'Last 7 days'], ['-30', 'Last 30 days'], ['-91', 'Last 3 months'], ['-183', 'Last 6 months'], ['-365', 'Last 12 months'], ['', 'All time'], ['cu', 'Custom dates…']];
 A.inPeriod = (v, d, from, to) => { if (!v) return true; if (!d) return false; if (v === 'on') return !from || d === from; if (v === 'cu') return (!from || d >= from) && (!to || d <= to); if (v === 'past') return d < A.today; const n = +v; return n > 0 ? d >= A.today && d <= A.day(n) : d <= A.today && d >= A.day(n); };
 A.period = (k, back) => { const s = cur(), v = s[k] || ''; return F.s('', k, back ? BACK : FWD, back ? { al: 'Period' } : { ph: 'Any date', al: 'Date' }) + (v === 'on' ? F.t('', k + '_a', { type: 'date', al: 'Date' }) : v === 'cu' ? F.t('', k + '_a', { type: 'date', al: 'From' }) + F.t('', k + '_b', { type: 'date', al: 'To' }) : ''); };
 A.periodName = v => (BACK.find(x => x[0] === (v || '')) || [, 'Custom dates'])[1].replace('…', '');

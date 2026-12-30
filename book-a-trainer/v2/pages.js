@@ -499,5 +499,19 @@
   // the basket (script.js) lists the self-paced courses as Virtual with a date, so correct those lines
   var ONL = S.filter(function (s) { return s.fmt === 'Online'; }).map(function (s) { return s.t; });
   function fixB() { $$('.bk-i b, .bk-u b').forEach(function (b) { var m = b.nextElementSibling; if (!m || m.tagName !== 'SMALL' || ONL.indexOf(b.textContent) < 0) return; var a = m.textContent, n = a.replace(/^(.* · )?Virtual · /, function (x, d) { return (d ? ANY + ' · ' : '') + 'Online · '; }); if (n !== a) m.textContent = n; }); }
+  // a remove button on every basket line. script.js already reads data-id and data-q, so this takes all its places out
+  var BIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+  function rmB() { $$('.bk-i').forEach(function (l) { if ($('.bk-rm', l)) return; var q = $('[data-q]', l), g = $('.bk-g', l); if (!q || !g) return; g.insertAdjacentHTML('afterend', '<button type="button" class="bk-rm" data-id="' + q.dataset.id + '" data-q="-999" aria-label="Remove ' + esc($('b', l).textContent) + ' from the basket">' + BIN + 'Remove</button>'); }); }
+  new MutationObserver(rmB).observe(document.body, { childList: true, subtree: true });
+  // questions open and close smoothly, on every page that has them
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest('summary'), d = s && s.parentNode; if (!d || d.tagName !== 'DETAILS' || !d.closest('.ac') || !d.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    e.preventDefault();
+    var from = d.offsetHeight, shut = d.open && !d.classList.contains('cls'), a = d._an; if (a) a.cancel();
+    d.classList.toggle('cls', shut); if (!shut) d.open = true;
+    var to = shut ? s.offsetHeight + d.offsetHeight - d.clientHeight : d.offsetHeight;
+    d.style.overflow = 'hidden'; a = d._an = d.animate({ height: [from + 'px', to + 'px'] }, { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    a.onfinish = function () { if (shut) d.open = false; d.classList.remove('cls'); d.style.overflow = ''; d._an = null; this.cancel(); };
+  });
   new MutationObserver(fixB).observe(document.body, { childList: true, subtree: true });
 })();
