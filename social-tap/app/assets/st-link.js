@@ -105,6 +105,10 @@
     if (c.status !== 'approval') note('admin', 'Campaign published', BIZ[c.biz] + ' published "' + c.title + '"' + (c.page ? ', linked to ' + ((page(c.page) || {}).name || 'a page') : ', not linked to a page yet') + '.', 'app/admin/campaigns/index.html');
     save(); return c;
   }
+  // the brand deletes a campaign nobody has accepted yet: its invites and connected page go too
+  function remove(id) {
+    fresh(); S.camps = S.camps.filter(function (x) { return x.id !== id; }); delete S.conn[id]; delete S.joined[id]; save();
+  }
   // Campaign connections: connect, change or disconnect a page ('' disconnects)
   function connect(campId, pageId) {
     fresh(); S.conn[campId] = pageId || ''; save();
@@ -212,7 +216,7 @@
   window.stLink = {
     NOW: NOW, ROOT: ROOT, url: url, BIZ: BIZ, CREATORS: CREATORS,
     pages: pages, page: page, addPage: addPage,
-    camps: camps, camp: camp, publish: publish, connect: connect, join: join, invite: invite,
+    camps: camps, camp: camp, publish: publish, remove: remove, connect: connect, join: join, invite: invite,
     trackPath: trackPath, trackUrl: trackUrl, trackLabel: trackLabel, arrive: arrive, attr: attr, clicks: clicks,
     sale: sale, note: note, feed: feed, reset: reset
   };

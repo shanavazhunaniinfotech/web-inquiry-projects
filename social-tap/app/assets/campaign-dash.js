@@ -170,7 +170,7 @@
       [RES, 'chart-line-up', 'Measure your impact', 'Spend, reach and results so far'],
       ['../campaign-new/?from=' + encodeURIComponent(id), 'copy', 'Create follow-up campaign', 'Starts a new campaign from this one'],
       ['', 'flag-checkered', 'Close campaign', 'Stop new applications once agreed work is finished', 'close']
-    ].map(function (m) { var inner = '<div class="li-ic"><i class="ph-duotone ph-' + m[1] + '"></i></div><div class="li-main"><b>' + m[2] + '</b><small>' + m[3] + '</small></div><i class="ph-bold ph-caret-right"></i>'; return m[0] ? '<a class="li" href="' + m[0] + '">' + inner + '</a>' : '<button type="button" class="li" style="width:100%;text-align:left;background:none;border:0;font:inherit;cursor:pointer" data-manage="' + m[4] + '">' + inner + '</button>'; }).join('');
+    ].concat(S.locked(id) ? [] : [['', 'trash', 'Delete campaign', 'Remove it for good', 'delete']]).map(function (m) { var inner = '<div class="li-ic"><i class="ph-duotone ph-' + m[1] + '"></i></div><div class="li-main"><b>' + m[2] + '</b><small>' + m[3] + '</small></div><i class="ph-bold ph-caret-right"></i>'; return m[0] ? '<a class="li" href="' + m[0] + '">' + inner + '</a>' : '<button type="button" class="li" style="width:100%;text-align:left;background:none;border:0;font:inherit;cursor:pointer" data-manage="' + m[4] + '">' + inner + '</button>'; }).join('');
   }
 
   // ---------------------------------------------------------------- tabs
@@ -201,6 +201,7 @@
     if (t.closest('[data-wo-new]')) { woModal('wo4'); return; }
     var ws = t.closest('[data-wo-send]'); if (ws) { var o = oState(ws.dataset.woSend); o.s = 'Sent: waiting for James T.'; save(); log('ph-paper-plane-tilt', 'You sent a work order to James T. (AI draft, checked by you)'); renderOrders(); renderAi(); $('#m-wo').classList.remove('is-on'); toast('Sent. James T. needs to accept before any work starts.'); return; }
     var mg = t.closest('[data-manage]'); if (mg) {
+      if (mg.dataset.manage === 'delete') { $('#m-manage').classList.remove('is-on'); S.askDelete(id, title, function () { location.href = '../campaigns/?deleted=1'; }); return; }
       if (mg.dataset.manage === 'pause') { status = status === 'paused' ? 'live' : 'paused'; log(status === 'paused' ? 'ph-pause' : 'ph-play', status === 'paused' ? 'You paused new applications' : 'You resumed the campaign'); toast(status === 'paused' ? 'Paused. Agreed work carries on.' : 'Campaign resumed'); }
       else { status = 'completed'; log('ph-flag-checkered', 'You closed the campaign to new applications'); toast('Closed to new applications. Agreed work carries on until it\'s finished.'); }
       st.status = status; save();

@@ -47,7 +47,35 @@
     var id = slug(r[0]);
     SEEDS[id] = { id: id, title: r[0], status: r[1], img: r[2], desc: r[3], apps: r[4], deals: r[5], spend: r[6], when: r[7], demo: true };
   });
-  function find(id) { return get(id) || SEEDS[id] || null; }
+  function find(id) { return get(id) || (gone().indexOf(id) < 0 && SEEDS[id]) || null; }
 
-  window.stCamp = { all: all, get: get, find: find, save: save, blank: blank, remove: remove, seeds: SEEDS, slug: slug };
+  // Delete a campaign (QA B-078). Allowed until a creator has agreed work in it: after that the agreements and payments must stay.
+  var GONE = 'st-camps-gone';
+  function gone() { try { return JSON.parse(localStorage.getItem(GONE)) || []; } catch (e) { return []; } }
+  function locked(id) {
+    var k = window.stLink && window.stLink.camp(id);
+    if (k && k.people.some(function (p) { return p.st === 'accepted'; })) return true;
+    if (get(id)) return false;
+    return SEEDS[id] ? SEEDS[id].deals > 0 : !k;
+  }
+  function drop(id) {
+    if (locked(id)) return false;
+    remove(id);
+    try { if (SEEDS[id]) localStorage.setItem(GONE, JSON.stringify(gone().concat(id))); localStorage.removeItem('st-cd-' + id); } catch (e) { /* private mode */ }
+    if (window.stLink) window.stLink.remove(id);
+    return true;
+  }
+  function askDelete(id, title, done) {
+    var old = document.getElementById('m-del'), back = document.activeElement, m = document.createElement('div'); if (old) old.remove();
+    m.className = 'modal'; m.id = 'm-del'; m.setAttribute('role', 'alertdialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'm-del-t'); m.setAttribute('aria-describedby', 'm-del-p');
+    m.innerHTML = '<div class="modal-box" style="width:min(420px,100%)"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>'
+      + '<h2 id="m-del-t" style="font-size:22px;font-weight:900">Delete this campaign?</h2><p id="m-del-p" class="mt-12" style="overflow-wrap:anywhere"><b class="strong"></b> will be removed for good, with its brief and any invites. You can\'t undo this.</p>'
+      + '<div class="row-between mt-16" style="gap:10px"><button type="button" class="btn btn-ghost" data-close style="flex:1">Keep it</button><button type="button" class="btn btn-danger" data-del-yes style="flex:1"><i class="ph-bold ph-trash"></i>Delete</button></div></div>';
+    m.querySelector('#m-del-p b').textContent = title; document.body.appendChild(m);
+    m.querySelector('[data-del-yes]').addEventListener('click', function () { m.classList.remove('is-on'); if (drop(id)) done(); });
+    requestAnimationFrame(function () { m.classList.add('is-on'); setTimeout(function () { m.querySelector('.btn-ghost').focus(); }, 40); });
+    new MutationObserver(function () { if (!m.classList.contains('is-on') && back && document.body.contains(back) && back.offsetParent) back.focus({ preventScroll: true }); }).observe(m, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  window.stCamp = { all: all, get: get, find: find, save: save, blank: blank, remove: remove, gone: gone, locked: locked, askDelete: askDelete, seeds: SEEDS, slug: slug };
 })();

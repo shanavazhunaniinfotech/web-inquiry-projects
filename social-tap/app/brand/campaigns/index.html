@@ -56,6 +56,9 @@
       .cp-stats .num { font-size: 19px; }
       .cp-stats { gap: 10px 0; padding-top: 12px; border-top: 1px solid var(--line); }
     }
+    .cp-del { border: 0; border-top: 1px solid var(--line); background: none; text-align: left; width: 100%; }
+    .cp-del b { color: var(--red); } .cp-del .li-ic { background: var(--red-50); color: var(--red); }
+    .cp-del:disabled { cursor: not-allowed; } .cp-del:disabled b { color: var(--muted); } .cp-del:disabled .li-ic { background: #F6F3F6; color: var(--muted); }
     .cp-link { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; color: var(--muted); }
     .cp-link a { color: var(--ink); font-weight: 600; }
     .cp-link a:hover, .cp-link.is-none a, .cp-link .cp-link-ch { color: var(--pink); }
@@ -367,6 +370,7 @@
       <button class="li" style="border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;width:100%" data-close data-toast="Campaign paused. No new applications."><div class="li-ic"><i class="ph-duotone ph-pause-circle"></i></div><div class="li-main"><b>Pause</b><small>Stop new applications for now</small></div></button>
       <button class="li" style="border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;width:100%" data-close data-toast="Link copied to clipboard"><div class="li-ic"><i class="ph-duotone ph-share-network"></i></div><div class="li-main"><b>Share link</b><small>Invite people outside Social Tap</small></div></button>
       <button class="li" style="border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;width:100%" data-close data-toast="Campaign archived"><div class="li-ic"><i class="ph-duotone ph-archive"></i></div><div class="li-main"><b>Archive</b><small>Hide it from this list</small></div></button>
+      <button class="li cp-del" id="cp-del" data-close><div class="li-ic"><i class="ph-duotone ph-trash"></i></div><div class="li-main"><b>Delete</b><small></small></div></button>
     </div>
   </div>
 </div>
@@ -420,6 +424,8 @@
       <div class="cp-acts"></div>`;
     list.prepend(a);
   });
+  // sample campaigns deleted earlier stay deleted (QA B-078)
+  document.querySelectorAll('.cp-row:not([data-camp]):not(.cp-direct)').forEach(r => { if (S.gone().includes(S.slug(r.querySelector('h3').textContent.trim()))) r.remove(); });
   let moreRow = null;
   document.querySelectorAll('.cp-row').forEach(row => {
     const name = row.querySelector('h3').textContent.trim(), id = row.dataset.camp || S.slug(name), cat = row.dataset.cat;
@@ -444,8 +450,17 @@
     let dots = acts.querySelector('.dots');
     if (!dots) { dots = document.createElement('button'); dots.className = 'dots'; dots.innerHTML = '<i class="ph-bold ph-dots-three"></i>'; dots.setAttribute('data-open', 'm-more'); acts.appendChild(dots); }
     dots.setAttribute('aria-label', 'More options for ' + name);
-    dots.addEventListener('click', () => { moreRow = { id, draft }; });
+    dots.addEventListener('click', () => { 
+      moreRow = { id, draft, name, row };
+      const del = document.getElementById('cp-del'), stay = row.classList.contains('cp-direct') || S.locked(id);
+      del.disabled = stay; del.querySelector('small').textContent = stay ? 'Not possible: creators have agreed work in it' : 'Remove it for good';
+    });
   });
+  document.getElementById('cp-del').addEventListener('click', () => {
+    const r = moreRow; if (!r) return;
+    S.askDelete(r.id, r.name, () => { r.row.remove(); list.dispatchEvent(new Event('pg-refresh')); window.stToast('Campaign deleted'); });
+  });
+  if (new URLSearchParams(location.search).has('deleted')) { history.replaceState(null, '', location.pathname); setTimeout(() => window.stToast('Campaign deleted'), 300); }
   const edit = document.querySelector('#m-more a.li');
   if (edit) edit.addEventListener('click', () => { if (moreRow) edit.href = `../campaign-new/?c=${encodeURIComponent(moreRow.id)}${moreRow.draft ? '' : '#step-7'}`; });
   // ST2/ST3: each campaign shows the page its creators' links open, or a way to connect one
