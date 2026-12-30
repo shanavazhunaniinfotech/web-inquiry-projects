@@ -251,6 +251,31 @@
     window.addEventListener('load', function () { B.forEach(function (b) { new Image().src = b.dataset.img; }); });
   }
 
+  /* ---------- earnings sliders: glide with the pointer, settle on whole numbers ---------- */
+  function glide(h) {
+    var P = $('[name=price]', h), N = $('[name=places]', h), raf = {}, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if (!P || !N) return;
+    function gbp(n) { return '£' + Math.round(n).toLocaleString('en-GB'); }
+    function show() {
+      var p = Math.round(P.value), n = Math.round(N.value), t = p * n * 20;
+      $('[data-e1]', h).textContent = p + (p === 1 ? ' credit (' : ' credits (') + gbp(p * 20) + ')'; $('[data-e2]', h).textContent = n;
+      $('[data-e3]', h).textContent = gbp(t * .9); $('[data-e4]', h).textContent = gbp(t);
+      P.setAttribute('aria-valuetext', p + (p === 1 ? ' credit' : ' credits')); N.setAttribute('aria-valuetext', n + (n === 1 ? ' place' : ' places'));
+      [P, N].forEach(function (e) { e.style.setProperty('--f', (e.value - e.min) / (e.max - e.min) * 100 + '%'); });
+    }
+    function to(e, v) {
+      v = Math.min(+e.max, Math.max(+e.min, Math.round(v))); cancelAnimationFrame(raf[e.name]); var a = +e.value, t0 = null;
+      if (still) { e.value = v; show(); return; }
+      raf[e.name] = requestAnimationFrame(function f(t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / 160); e.value = k === 1 ? v : a + (v - a) * (1 - Math.pow(1 - k, 3)); show(); if (k < 1) raf[e.name] = requestAnimationFrame(f); });
+    }
+    [P, N].forEach(function (e) {
+      e.step = 'any'; e.addEventListener('change', function () { to(e, +e.value); });
+      e.addEventListener('keydown', function (k) { var d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 2, PageDown: -2 }[k.key]; if (!d) return; k.preventDefault(); to(e, Math.round(e.value) + d); });
+    });
+    h.addEventListener('input', function (e) { if (e.target !== P && e.target !== N) return; e.stopPropagation(); cancelAnimationFrame(raf[e.target.name]); show(); }, true);
+    show();
+  }
+
   /* ---------- FAQs page: the five most popular questions, and add a new one ---------- */
   var TOP = function (k) { return BAT.FAQTOP[k].map(function (q) { return BAT.FAQ.filter(function (f) { return f[1] === q; })[0]; }); };
   function faq5(h) {
@@ -292,5 +317,5 @@
   }
 
   function bind(r) { $$('[data-bstart]', r).forEach(start); }
-  bind(document); $$('[data-rot]').forEach(rot); $$('[data-ask]').forEach(ask); $$('[data-assist]').forEach(assist); $$('[data-faqb]').forEach(faqb); $$('[data-faq5]').forEach(faq5); $$('[data-prc]').forEach(prc); $$('[data-tai]').forEach(tai); $$('[data-trs-page]').forEach(trainers);
+  bind(document); $$('[data-rot]').forEach(rot); $$('[data-ask]').forEach(ask); $$('[data-assist]').forEach(assist); $$('[data-faqb]').forEach(faqb); $$('[data-faq5]').forEach(faq5); $$('[data-prc]').forEach(prc); $$('[data-earn]').forEach(glide); $$('[data-tai]').forEach(tai); $$('[data-trs-page]').forEach(trainers);
 })();

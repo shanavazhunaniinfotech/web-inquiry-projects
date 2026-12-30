@@ -204,7 +204,7 @@ A.route = () => {
   let key = p.slice(0, 2).join('/'), args = p.slice(2), pg = A.pages[key] || (p[0] === 'member' ? A.pages['trainer/' + p[1]] : undefined);
   A.mem = false; if (!pg && A.pages['auth/' + p[0]]) { key = 'auth/' + p[0]; args = p.slice(1); pg = A.pages[key]; A.role = ''; } else { A.mem = p[0] === 'member'; A.role = A.mem ? 'trainer' : A.ROLES[p[0]] ? p[0] : ''; }
   /* a tab of the same page: only the content under the tabs changes, the page stays where it is */
-  const nav = A._tab; A._tab = null; const at = nav && A.now === (pg || 0) && document.contains(nav) ? nav.getBoundingClientRect().top : null;
+  const nav = A._tab; A._tab = null; const at = nav && A.now === (pg || 0) && document.contains(nav) ? A._tabY || nav.getBoundingClientRect().top : null; A._tabY = 0;
   A.closeAll(); A._ret = null; A.ss.menu = false; A.ss.acct = false; A.ss.bell = false; A.ss.find = false; const same = A.path === p.join('/');
   A.path = p.join('/'); A.slug = p[1] || ''; A.args = args; A.now = pg || A.pages['auth/not-found']; A.draw();
   const t = typeof A.now.title === 'function' ? A.now.title(...args) : A.now.title; document.title = t + ' | Book A Trainer';
@@ -215,6 +215,8 @@ A.route = () => {
 const run = (id, el, ev) => { const f = (reg[id[0]] || {})[id]; if (!f) return; busy = true; later = false; const n = stack.length, d0 = stack[n - 1], from = !n && el && ['#main', '#top', '#side'].find(q => $(q) && $(q).contains(el)), m0 = from && mark($(from)); let r; try { r = f(el, ev); } finally { busy = false; } if (r === false) return; const d1 = stack[stack.length - 1]; if (!n && stack.length && m0) A._ret = { r: from, m: m0 }; if (d1 !== d0) { A.draw(); drawLayer(true); } else A.draw(); };
 A.run = run;
 document.addEventListener('click', e => { const t = e.target.closest('#main nav.a-tabs a'); if (t && !e.ctrlKey && !e.metaKey && !e.shiftKey) A._tab = t.parentNode; }, true);
+/* Reports boxes open their tab: bring the tabs into view, also when that tab is already open */
+document.addEventListener('click', e => { const t = e.target.closest('#main a.a-t[href*="/reports"]'); if (!t || A.slug !== 'reports' || e.ctrlKey || e.metaKey || e.shiftKey) return; const n = $('#main nav.a-tabs'), h = $('#top'), y = (h ? h.getBoundingClientRect().height : 70) + 16; if (!n) return; if (t.getAttribute('href') !== location.hash) { A._tab = n; A._tabY = y; return; } window.scrollTo({ top: Math.max(0, scrollY + n.getBoundingClientRect().top - y), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth' }); }, true);
 document.addEventListener('click', e => {
   const sk = e.target.closest('[data-skip]'); if (sk) { e.preventDefault(); const m = $('#main'); m.tabIndex = -1; m.focus(); return; }
   if (e.target.classList.contains('b-ov')) return;
