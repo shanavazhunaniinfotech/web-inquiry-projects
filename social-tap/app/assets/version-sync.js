@@ -2,6 +2,7 @@
    and survives a reload: creator collaboration + list, brand collaboration + list.
    Reads st-fb-state (written by creator/library). Only the Grind & Co. × Sarah M. collaboration is wired in this demo. */
 (function () {
+  if (window.stCollab) return; // another collaboration is open (QA B-076)
   var s = null; try { s = JSON.parse(localStorage.getItem('st-fb-state') || 'null'); } catch (e) { s = null; }
   var g = s && s.grind; if (!g || !g.sent || !g.hist || !g.hist.length) return;
   var top = g.hist[0], v = top[0], num = v.replace(/\D/g, ''), file = (top[1] || '').replace(/^New version uploaded: /, '');

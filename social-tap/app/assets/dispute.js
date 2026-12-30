@@ -6,8 +6,9 @@
    Prototype: both sides share localStorage, so open the brand and creator pages in the same browser. */
 (function () {
   var BRAND = /\/brand\//.test(location.pathname);
-  var ME = BRAND ? 'Brand' : 'Creator', THEM = BRAND ? 'Sarah' : 'Grind & Co.', THEM_SIDE = BRAND ? 'creator' : 'brand';
-  var FEE = 150, MKEY = 'st-collab-msgs', DKEY = 'st-collab-dispute';
+  var ME = BRAND ? 'Brand' : 'Creator', C = window.stCollab, THEM = C ? C.first : BRAND ? 'Sarah' : 'Grind & Co.', THEM_SIDE = BRAND ? 'creator' : 'brand';
+  // C = the open collaboration when it isn't the demo one (QA B-076): its own messages and dispute, shared with the lists and admin
+  var FEE = C ? C.fee : 150, MKEY = C ? 'st-msgs:' + C.key : 'st-collab-msgs', DKEY = C ? 'st-list-disputes' : 'st-collab-dispute';
   var get = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   var put = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -15,6 +16,8 @@
   var toast = function (t) { if (window.stToast) window.stToast(t); };
   var money = function (n) { return '£' + (Math.round(n * 100) / 100).toLocaleString('en-GB', { minimumFractionDigits: n % 1 ? 2 : 0 }); };
   var now = function () { return new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
+
+  var BR = BRAND ? 'Grind & Co.' : THEM;
 
   // ---- the messages pane: give the creator side a composer too ----
   var pane = $('[data-pane="messages"]');
@@ -36,9 +39,10 @@
   btn.type = 'button'; btn.className = 'btn btn-ghost st-dispute-btn';
   bar.appendChild(btn);
 
-  var counts = function () { return get(MKEY, { brand: 0, creator: 0 }); };
+  var counts = function () { return C ? window.stCollabs.msgs(C.key) : get(MKEY, { brand: 0, creator: 0 }); };
   var n = function () { var c = counts(); return Math.min(2, c.brand, c.creator); };
-  var D = function () { return get(DKEY, null); };
+  var D = function () { return C ? get(DKEY, []).filter(function (x) { return x.key === C.key; })[0] || null : get(DKEY, null); };
+  var save = function (d) { if (!C) return put(DKEY, d); d.key = C.key; d.with = C.who; d.camp = C.camp; put(DKEY, get(DKEY, []).filter(function (x) { return x.key !== C.key; }).concat([d])); };
   var open = function () { var d = D(); return d && d.st !== 'Resolved'; };
 
   function paintBtn() {
@@ -53,7 +57,7 @@
   // count messages sent here; the other side answers (prototype)
   var REPLIES = BRAND
     ? ['Thanks Neil, I\'ll take a look and come back to you today.', 'I hear you. I followed the brief as I understood it, can we talk it through?', 'Okay, noted.']
-    : ['Thanks Sarah. We\'ll check and get back to you.', 'We\'re not happy with the Reel as it is. It\'s missing the menu board.', 'Noted.'];
+    : ['Thanks Sarah. We\'ll check and get back to you.', '' + (C ? 'We\'re not happy with the content as it is yet.' : 'We\'re not happy with the Reel as it is. It\'s missing the menu board.'), 'Noted.'];
   window.addEventListener('click', function (e) {
     var s = e.target.closest && e.target.closest('[data-send]');
     if (!s || !thread.contains(s)) return;
@@ -93,8 +97,9 @@
         var r = $('#dsp-r', m).value, w = $('#dsp-w', m).value.trim();
         if (!r) return 'Choose what\'s wrong.';
         if (w.length < 10) return 'Say what happened (at least 10 characters).';
-        put(DKEY, { id: 'D-1050', reason: r, by: ME, st: 'New', at: 'Today', as: '', props: [], thread: [[(BRAND ? 'Neil D. (Grind & Co.)' : 'Sarah M.') + ' · raised it', 'them', w + ' Wants: ' + $('#dsp-o', m).value + '.', 'Today, ' + now()]] });
-        toast('Dispute D-1050 raised. Social Tap will reply within 1 working day'); paint(); return '';
+        var no = C ? 'D-' + (1051 + get(DKEY, []).length) : 'D-1050';
+        save({ id: no, reason: r, by: ME, st: 'New', at: 'Today', as: '', props: [], thread: [[(BRAND ? 'Neil D. (Grind & Co.)' : 'Sarah M.') + ' · raised it', 'them', w + ' Wants: ' + $('#dsp-o', m).value + '.', 'Today, ' + now()]] });
+        toast('Dispute ' + no + ' raised. Social Tap will reply within 1 working day'); paint(); return '';
       }, 'Raise dispute');
   });
 
@@ -134,24 +139,24 @@
     var b = e.target.closest('[data-dp]'); if (!b) return;
     if (b.dataset.dp === 'prop') modal('m-dprop', 'Make a proposal',
       '<p class="muted mt-8">Suggest how the ' + money(FEE) + ' should be split. It goes to Social Tap, who accept or reject it. ' + THEM + ' is told either way.</p>'
-      + '<div class="field mt-16"><label for="dp-a">To Sarah (the creator), in £</label><input id="dp-a" class="input" inputmode="decimal" placeholder="e.g. 100"><span class="hint" id="dp-b">The rest goes back to Grind &amp; Co.</span></div>'
+      + '<div class="field mt-16"><label for="dp-a">To ' + esc(BRAND ? THEM : 'Sarah') + ' (the creator), in £</label><input id="dp-a" class="input" inputmode="decimal" placeholder="e.g. 100"><span class="hint" id="dp-b">The rest goes back to ' + esc(BR) + '.</span></div>'
       + '<div class="field mt-12"><label for="dp-n">Why is this fair?</label><textarea id="dp-n" class="textarea" placeholder="One or two sentences."></textarea></div>',
       function (m) {
         var a = parseFloat($('#dp-a', m).value), note = $('#dp-n', m).value.trim();
         if (!(a >= 0) || a > FEE) return 'Enter an amount between £0 and ' + money(FEE) + '.';
         if (note.length < 5) return 'Say briefly why it\'s fair.';
-        var d = D(); d.props = (d.props || []).concat([{ id: 'pc' + Date.now(), from: ME, amt: Math.round(a * 100) / 100, note: note, st: 'Open', at: 'Today, ' + now() }]); if (d.st === 'Pending reply') d.st = 'Response needed'; put(DKEY, d);
+        var d = D(); d.props = (d.props || []).concat([{ id: 'pc' + Date.now(), from: ME, amt: Math.round(a * 100) / 100, note: note, st: 'Open', at: 'Today, ' + now() }]); if (d.st === 'Pending reply') d.st = 'Response needed'; save(d);
         toast('Proposal sent to Social Tap'); paint(); return '';
       }, 'Send proposal');
     if (b.dataset.dp === 'msg') modal('m-dmsg', 'Message Social Tap',
       '<p class="muted mt-8">Only the Social Tap team sees this, not ' + THEM + '.</p><div class="field mt-16"><label for="dm-t">Your message</label><textarea id="dm-t" class="textarea" placeholder="e.g. Here\'s the link to the posted Reel."></textarea></div>',
       function (m) {
         var t = $('#dm-t', m).value.trim(); if (!t) return 'Write a message first.';
-        var d = D(); d.thread = (d.thread || []).concat([[(BRAND ? 'Neil D. (Grind & Co.)' : 'Sarah M.'), 'them', t, 'Today, ' + now()]]); if (d.st === 'Pending reply') d.st = 'Response needed'; put(DKEY, d);
+        var d = D(); d.thread = (d.thread || []).concat([[(BRAND ? 'Neil D. (Grind & Co.)' : 'Sarah M.'), 'them', t, 'Today, ' + now()]]); if (d.st === 'Pending reply') d.st = 'Response needed'; save(d);
         toast('Sent to Social Tap'); paint(); return '';
       }, 'Send');
   });
-  document.addEventListener('input', function (e) { if (e.target.id === 'dp-a') { var v = parseFloat(e.target.value), h = $('#dp-b'); h.textContent = v >= 0 && v <= FEE ? money(Math.round((FEE - v) * 100) / 100) + ' goes back to Grind & Co.' : 'Between £0 and ' + money(FEE) + '.'; } });
+  document.addEventListener('input', function (e) { if (e.target.id === 'dp-a') { var v = parseFloat(e.target.value), h = $('#dp-b'); h.textContent = v >= 0 && v <= FEE ? money(Math.round((FEE - v) * 100) / 100) + ' goes back to ' + BR + '.' : 'Between £0 and ' + money(FEE) + '.'; } });
   document.addEventListener('click', function (e) { var a = e.target.closest('a.is-locked'); if (a) { e.preventDefault(); toast('Messages with ' + THEM + ' are locked while the dispute is open. Message Social Tap instead.'); } }, true);
   // QA round 2: the Payments tab (brand) and the payment cards (creator) show the split, not "held / pending"
   function settled(d) {

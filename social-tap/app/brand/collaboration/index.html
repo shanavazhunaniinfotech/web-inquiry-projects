@@ -416,6 +416,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/approvals.js"></script>
+<script src="../../assets/collabs.js"></script>
 <script src="../../assets/app.js"></script>
 <script src="../../assets/version-sync.js"></script>
 <script src="../../assets/dispute.js"></script>
@@ -426,8 +428,11 @@
   const toast = t => window.stToast && stToast(t);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const now = () => 'Today ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  const state = { reel: 'submitted', story1: 'submitted' };
-  const ITEMS = {
+  // C = another creator's collaboration (assets/collabs.js, QA B-076); without it this is Sarah M.'s
+  const C = window.stCollab, F = C ? C.first : 'Sarah', TOTAL = C ? C.total : 4, PRE = C ? C.okd : 0;
+  const state = C ? Object.fromEntries(C.keys.map(k => [k, 'submitted'])) : { reel: 'submitted', story1: 'submitted' };
+  const KEYS = Object.keys(state);
+  const ITEMS = C ? C.items : {
     reel: { name: 'Instagram Reel', img: 'feed6', thread: [{ who: 'Sarah M.', t: "Here's the Reel! The spiced oat latte is the star. Let me know if you'd like anything changed.", time: '9 Dec 14:05' }] },
     story1: { name: 'Instagram Story', img: 'feed8', thread: [{ who: 'Sarah M.', t: 'Story 1 is the shopfront walk-in with the link sticker to your menu.', time: '10 Dec 09:40' }] }
   };
@@ -448,6 +453,7 @@
       ['fix', 'Music is too loud', 'Your style guide says voice first, music low in the background.']
     ]
   };
+  if (C) KEYS.forEach((k, i) => { CHECKS[k] = i % 2 ? CHECKS.story1 : CHECKS.reel; });
   const LABEL = { submitted: ['b-blue', 'Submitted'], approved: ['b-green', 'Approved'], changes: ['b-amber', 'Changes requested'] };
 
   function set(ids, st) {
@@ -460,8 +466,10 @@
     const n = document.querySelector('[data-pending-n]'); if (n) { n.textContent = waiting; n.hidden = !waiting; }
     const approved = Object.values(state).filter(s => s === 'approved').length;
     const ra = document.querySelector('[data-review-acts]');
-    if (approved === 2) { document.querySelector('[data-progress-txt]').textContent = '2 of 4 approved (50%)'; if (ra) ra.innerHTML = '<div class="note span-2" style="border-style:solid;background:var(--green-50);border-color:#C8EFD9"><i class="ph-fill ph-check-circle" style="color:var(--green)"></i>Both pieces approved. Sarah has been told she can post them.</div>'; }
-    else if (!waiting && ra) ra.innerHTML = '<div class="note span-2"><i class="ph-duotone ph-chat-teardrop-text"></i>Waiting for Sarah to send the changes. Your feedback is on each piece.</div>';
+    if (approved === KEYS.length) { document.querySelector('[data-progress-txt]').textContent = `${PRE + approved} of ${TOTAL} approved (${Math.round((PRE + approved) / TOTAL * 100)}%)`; if (ra) ra.innerHTML = '<div class="note span-2" style="border-style:solid;background:var(--green-50);border-color:#C8EFD9"><i class="ph-fill ph-check-circle" style="color:var(--green)"></i>' + (approved > 1 ? 'Both pieces approved. ' + F + ' has been told they can be posted.' : 'Approved. ' + F + ' has been told it can be posted.') + '</div>';
+      // the last piece: this collaboration is completed on every page
+      if (C && C.stage === 'awaiting' && PRE + approved === TOTAL) { stApprovals.approve(C.who); setTimeout(() => location.reload(), 1800); } }
+    else if (!waiting && ra) ra.innerHTML = '<div class="note span-2"><i class="ph-duotone ph-chat-teardrop-text"></i>Waiting for ' + F + ' to send the changes. Your feedback is on each piece.</div>';
   }
   function counts() { Object.keys(ITEMS).forEach(k => $$(`[data-cn="${k}"]`).forEach(n => n.textContent = ITEMS[k].thread.length)); }
 
@@ -477,18 +485,18 @@
   apGo.addEventListener('click', () => {
     if (!apTerms.checked) return;
     set(toApprove, 'approved'); $('#m-approve').classList.remove('is-on');
-    toast(toApprove.includes(' ') ? 'Content approved. Sarah has been notified.' : 'Approved. Sarah has been notified.');
+    toast(toApprove.includes(' ') ? `Content approved. ${F} has been notified.` : `Approved. ${F} has been notified.`);
   });
 
   // ---- feedback thread: one place for every comment on a piece ----
-  let cur = 'reel';
+  let cur = KEYS[0];
   function renderThread() {
     const it = ITEMS[cur];
     $('#th-title').textContent = it.name; $('#th-img').src = '../../../img/' + it.img + '.jpg';
     const st = $('#th-st'); st.className = 'badge ' + LABEL[state[cur]][0]; st.textContent = LABEL[state[cur]][1];
     $('#th-list').innerHTML = it.thread.map(c => {
       const me = c.who === 'You';
-      return `<div class="co-c${me ? ' me' : ''}">${me ? '<span class="logo-mark co-me">GRIND<br>&amp; CO.</span>' : '<img class="av" src="../../../img/ds-sarah.jpg" alt="">'}<div class="bub">${c.tag ? `<span class="tag${c.tag === 'AI brand check' ? ' ai' : ''}">${esc(c.tag)}</span>` : ''}<b>${esc(c.who === 'You' ? 'You (Grind & Co.)' : c.who)}</b>${c.html ? c.t : esc(c.t)}<time>${esc(c.time)}</time></div></div>`;
+      return `<div class="co-c${me ? ' me' : ''}">${me ? '<span class="logo-mark co-me">GRIND<br>&amp; CO.</span>' : '<img class="av" src="../../../img/' + (C ? C.img : 'ds-sarah') + '.jpg" alt="">'}<div class="bub">${c.tag ? `<span class="tag${c.tag === 'AI brand check' ? ' ai' : ''}">${esc(c.tag)}</span>` : ''}<b>${esc(c.who === 'You' ? 'You (Grind & Co.)' : c.who)}</b>${c.html ? c.t : esc(c.t)}<time>${esc(c.time)}</time></div></div>`;
     }).join('');
     const l = $('#th-list'); l.scrollTop = l.scrollHeight;
   }
@@ -496,12 +504,12 @@
   function addComment(k, t, tag, html) { ITEMS[k].thread.push({ who: 'You', t, time: now(), tag, html }); counts(); if (k === cur) renderThread(); }
   $('#th-send').addEventListener('click', () => {
     const v = $('#th-in').value.trim(); if (!v) { toast('Write your feedback first'); $('#th-in').focus(); return; }
-    addComment(cur, v); $('#th-in').value = ''; toast('Feedback sent to Sarah');
+    addComment(cur, v); $('#th-in').value = ''; toast('Feedback sent to ' + F);
   });
   $('#th-ai').addEventListener('click', () => { $('#m-thread').classList.remove('is-on'); openCheck(cur); });
 
   // ---- AI brand-guideline check ----
-  let checking = 'reel';
+  let checking = KEYS[0];
   function openCheck(k) {
     checking = k; const c = CHECKS[k], fixes = c.filter(x => x[0] === 'fix').length;
     $('#ac-what').textContent = ITEMS[k].name;
@@ -518,9 +526,9 @@
   });
 
   // ---- request changes: goes into the piece's thread ----
-  let changeFor = 'reel story1';
+  let changeFor = KEYS.join(' ');
   document.addEventListener('click', e => {
-    const oc = e.target.closest('[data-open="m-changes"]'); if (oc) changeFor = oc.dataset.item || 'reel story1';
+    const oc = e.target.closest('[data-open="m-changes"]'); if (oc) changeFor = oc.dataset.item || KEYS.join(' ');
   }, true);
 
   document.addEventListener('click', e => {
@@ -536,7 +544,7 @@
       set(ids.join(' '), 'changes');
       $('#chg').value = ''; $$('#m-changes .chip.is-on').forEach(x => x.classList.remove('is-on'));
       $('#m-changes').classList.remove('is-on');
-      toast('Change request sent to Sarah');
+      toast('Change request sent to ' + F);
       if (ids.length === 1) openThread(ids[0]);
     }
     const th = e.target.closest('[data-thread]'); if (th) openThread(th.dataset.thread);
