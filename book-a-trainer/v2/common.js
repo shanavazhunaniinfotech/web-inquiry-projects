@@ -184,13 +184,17 @@
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) shut(true); }, true);
   }
-  // if the translated menu can't fit on one line, switch the header to the phone menu layout (html.hd-c)
+  // a translated menu can be longer: first tighten it (hd-t), then give it its own row (hd-2), and only then use the phone menu (hd-c)
   function fit() {
     var root = document.documentElement, hi = document.querySelector('.hd-i'); if (!hi) return;
-    root.classList.remove('hd-c'); if (cur === 'en' || window.innerWidth <= 1000) return;
-    var over = hi.scrollWidth > hi.clientWidth + 1 || Array.prototype.some.call(hi.querySelectorAll('#menu>a,.dd-w>button,.hd-a>*'), function (e) { return e.getBoundingClientRect().height > 60; });
-    var a = hi.querySelector('.hd-a'); if (a && a.getBoundingClientRect().right > window.innerWidth) over = true;
-    root.classList.toggle('hd-c', over);
+    root.classList.remove('hd-c', 'hd-t', 'hd-2'); if (cur === 'en' || window.innerWidth <= 1000) return;
+    function over() {
+      var a = hi.querySelector('.hd-a'), m = hi.querySelector('#menu');
+      return hi.scrollWidth > hi.clientWidth + 1 || (m && m.scrollWidth > m.clientWidth + 1) || (a && a.getBoundingClientRect().right > window.innerWidth) || Array.prototype.some.call(hi.querySelectorAll('#menu>a,.dd-w>button,.hd-a>*'), function (e) { return e.getBoundingClientRect().height > 60; });
+    }
+    if (!over()) return; root.classList.add('hd-t');
+    if (!over()) return; root.classList.add('hd-2');
+    if (over()) { root.classList.remove('hd-t', 'hd-2'); root.classList.add('hd-c'); }
   }
   var ft; window.addEventListener('resize', function () { cancelAnimationFrame(ft); ft = requestAnimationFrame(fit); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
