@@ -130,7 +130,7 @@
   }, true);
   // Booking, checkout and disputes need an account, so they open the account pages.
   function next(what) {
-    pop('Log in to carry on', '<p class="nx-i">' + IC.info + '<span><b>' + esc(what) + ' needs an account.</b> It is free to create one.</span></p><div class="b-row"><a class="b-btn" href="' + BAT.app + '#/welcome">Create an account</a><a class="b-btn ghost" href="' + BAT.app + '#/welcome/in">Log in</a><button type="button" class="b-btn ghost" data-pgclose>Back to the page</button></div>');
+    pop('Log in to carry on', '<p class="nx-i">' + IC.info + '<span><b>' + esc(what) + ' needs an account.</b> It is free to create one.</span></p><div class="b-row"><button type="button" class="b-btn" data-acc="#/welcome">Create an account</button><button type="button" class="b-btn ghost" data-acc="#/welcome/in">Log in</button><button type="button" class="b-btn ghost" data-pgclose>Back to the page</button></div>');
   }
   function share(title, link) {
     link = link || location.href;
@@ -466,9 +466,10 @@
 
   /* ---------- clicks: steps that need an account, and links to the full list from other pages ---------- */
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-pgclose],[data-next],[data-checkout],[data-goto],[data-browse],[data-only],[data-chat]');
+    var b = e.target.closest('[data-pgclose],[data-acc],[data-next],[data-checkout],[data-goto],[data-browse],[data-only],[data-chat]');
     if (!b) return;
     if ('pgclose' in b.dataset) { e.preventDefault(); close(); return; }
+    if ('acc' in b.dataset) { e.preventDefault(); location.href = BAT.app + b.dataset.acc; return; }
     if ('chat' in b.dataset) { if (ov && ov.contains(b)) close(); return; }
     var hasList = !!document.getElementById('sessions');
     if ('next' in b.dataset || 'checkout' in b.dataset) {
