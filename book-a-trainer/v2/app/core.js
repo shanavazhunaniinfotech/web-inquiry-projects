@@ -203,13 +203,18 @@ A.route = () => {
   if (p.length === 1 && A.ROLES[p[0]]) { location.replace('#/' + p[0] + '/dashboard'); return; }
   let key = p.slice(0, 2).join('/'), args = p.slice(2), pg = A.pages[key] || (p[0] === 'member' ? A.pages['trainer/' + p[1]] : undefined);
   A.mem = false; if (!pg && A.pages['auth/' + p[0]]) { key = 'auth/' + p[0]; args = p.slice(1); pg = A.pages[key]; A.role = ''; } else { A.mem = p[0] === 'member'; A.role = A.mem ? 'trainer' : A.ROLES[p[0]] ? p[0] : ''; }
+  /* a tab of the same page: only the content under the tabs changes, the page stays where it is */
+  const nav = A._tab; A._tab = null; const at = nav && A.now === (pg || 0) && document.contains(nav) ? nav.getBoundingClientRect().top : null;
   A.closeAll(); A._ret = null; A.ss.menu = false; A.ss.acct = false; A.ss.bell = false; A.ss.find = false; const same = A.path === p.join('/');
   A.path = p.join('/'); A.slug = p[1] || ''; A.args = args; A.now = pg || A.pages['auth/not-found']; A.draw();
   const t = typeof A.now.title === 'function' ? A.now.title(...args) : A.now.title; document.title = t + ' | Book A Trainer';
-  if (!same) { window.scrollTo(0, 0); const f = $('#main h1'); if (f && A._ran) f.focus({ preventScroll: true }); } A._ran = true;
+  const tb = at !== null && [...document.querySelectorAll('#main nav.a-tabs')].find(n => n.querySelector('[aria-current]')); $('#main').style.minHeight = '';
+  if (tb) { const y = Math.max(0, window.scrollY + tb.getBoundingClientRect().top - at), M = $('#main'), gap = y + innerHeight - document.documentElement.scrollHeight; if (gap > 0) M.style.minHeight = M.offsetHeight + gap + 'px'; window.scrollTo({ top: y, behavior: 'instant' }); const c = tb.querySelector('[aria-current]'); c.focus({ preventScroll: true }); tb.scrollLeft = Math.max(0, c.offsetLeft - tb.offsetLeft - 40); }
+  else if (!same) { window.scrollTo(0, 0); const f = $('#main h1'); if (f && A._ran) f.focus({ preventScroll: true }); } A._ran = true;
 };
 const run = (id, el, ev) => { const f = (reg[id[0]] || {})[id]; if (!f) return; busy = true; later = false; const n = stack.length, d0 = stack[n - 1], from = !n && el && ['#main', '#top', '#side'].find(q => $(q) && $(q).contains(el)), m0 = from && mark($(from)); let r; try { r = f(el, ev); } finally { busy = false; } if (r === false) return; const d1 = stack[stack.length - 1]; if (!n && stack.length && m0) A._ret = { r: from, m: m0 }; if (d1 !== d0) { A.draw(); drawLayer(true); } else A.draw(); };
 A.run = run;
+document.addEventListener('click', e => { const t = e.target.closest('#main nav.a-tabs a'); if (t && !e.ctrlKey && !e.metaKey && !e.shiftKey) A._tab = t.parentNode; }, true);
 document.addEventListener('click', e => {
   const sk = e.target.closest('[data-skip]'); if (sk) { e.preventDefault(); const m = $('#main'); m.tabIndex = -1; m.focus(); return; }
   if (e.target.classList.contains('b-ov')) return;
