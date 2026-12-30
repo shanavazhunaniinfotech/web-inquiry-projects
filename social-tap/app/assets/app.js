@@ -622,6 +622,7 @@
     };
   };
 
+  if (/\/app\/(brand|admin)\//.test(location.pathname)) { const c = document.createElement('script'); c.src = new URL('people-links.js', SELF).href; document.body.appendChild(c); } // creators' names open their own profile
   // Live AI chat on every brand, creator and sign-in screen (GLOBAL-FEATURES.md, G1); not in the admin portal
   if (!/\/admin\//.test(location.pathname) && document.body.dataset.role !== 'admin') { const c = document.createElement('script'); c.src = new URL('../../chat.js', SELF).href; document.body.appendChild(c); }
   buildShell();

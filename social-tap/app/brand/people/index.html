@@ -30,6 +30,7 @@
     .pp-card:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -20px rgba(14,14,18,.35); }
     .pp-top { display: flex; gap: 16px; align-items: flex-start; }
     .pp-ph { width: 96px; height: 112px; border-radius: 16px; object-fit: cover; flex: none; }
+    .pp-card .pp-ph, .pp-card h3 { cursor: pointer; } .pp-card h3:hover { color: var(--pink); }
     .pp-id { min-width: 0; flex: 1; }
     .pp-id h3 { padding-right: 34px; }
     .pp-id h3 { font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
@@ -307,7 +308,7 @@
       <article class="card pp-card" data-cat="creators saved" data-person="lily">
         <button class="pp-heart pk" data-like aria-label="Save Lily P."><i class="ph-fill ph-heart"></i></button>
         <div class="pp-top">
-          <img class="pp-ph" src="../../../img/hiw2-blonde.jpg" alt="Lily P.">
+          <img class="pp-ph" src="../../../img/br-m2.jpg" alt="Lily P.">
           <div class="pp-id">
             <h3>Lily P. <i class="ph-fill ph-seal-check"></i></h3>
             <div class="pp-loc"><i class="ph-fill ph-map-pin"></i>Chorlton · 3 miles</div>
@@ -329,7 +330,7 @@
       <article class="card pp-card" data-cat="everyday" data-person="ravi">
         <button class="pp-heart" data-like aria-label="Save Ravi S."><i class="ph-bold ph-heart"></i></button>
         <div class="pp-top">
-          <img class="pp-ph" src="../../../img/hero-p2.jpg" alt="Ravi S.">
+          <img class="pp-ph" src="../../../img/hm-b-m3.jpg" alt="Ravi S.">
           <div class="pp-id">
             <h3>Ravi S.</h3>
             <div class="pp-loc"><i class="ph-fill ph-map-pin"></i>Didsbury · 5 miles</div>
@@ -581,6 +582,16 @@
       socials: [['instagram', 'ig', '6.3k'], ['facebook', 'fb', '4.9k'], ['tiktok', 'tt', '3.2k']], thumbs: ['goal-event.jpg', 'feed1.jpg', 'hero-p2.jpg'],
       why: ['Champions local venues and community events', 'Great fit for a launch night or tasting', 'Big Facebook following among 35–54s'] },
   };
+  // people met outside this list (Messages, connections, campaign pages): their own profile opens from a link too (QA B-081)
+  const near = (n, d) => [`Based in ${n}, close to your café`, d, 'ID-checked, with 5-star reviews from local brands'];
+  Object.assign(P, {
+    amyr: { name: 'Amy R.', img: 'ds-amy.jpg', loc: 'Didsbury · 5 miles', type: ['Creator', 'b-purple'], match: 90, reach: '11.3k', eng: '5.4%', views: '1.7k', collabs: 8, rate: 'From £60 per post', bio: 'Home baker and lifestyle creator who loves a good pastry.', socials: [['instagram', 'ig', '11.3k']], why: near('Didsbury', 'Your Autumn Bakes Takeover together went down well') },
+    marcuso: { name: 'Marcus O.', img: 'hm-b-m2.jpg', loc: 'Stockport · 7 miles', type: ['Everyday', 'b-blue'], match: 87, reach: '6.1k', eng: '6.6%', views: '1.2k', collabs: 5, rate: 'From £50 per post', bio: 'Shows off the best independent spots in Greater Manchester.', socials: [['instagram', 'ig', '4.0k'], ['facebook', 'fb', '2.1k']], why: near('Stockport', 'Posts about independent food spots every week') },
+    tomg: { name: 'Tom G.', img: 'br-m3.jpg', loc: 'Salford · 3 miles', type: ['Creator', 'b-purple'], match: 86, reach: '12.8k', eng: '4.2%', views: '2.1k', collabs: 7, rate: 'From £70 per post', bio: 'Fitness coach sharing training, healthy food and good coffee around Salford.', socials: [['instagram', 'ig', '8.6k'], ['tiktok', 'tt', '4.2k']], why: near('Salford', 'His followers look for healthy places to eat') },
+    matth: { name: 'Matt H.', img: 'ds-matt.jpg', loc: 'Sale · 6 miles', type: ['Creator', 'b-purple'], match: 85, reach: '22k', eng: '4.1%', views: '3.0k', collabs: 12, rate: 'From £80 per post', bio: 'Fitness and healthy eating, with easy brunch ideas for busy weeks.', socials: [['tiktok', 'tt', '14k'], ['youtube', 'yt', '8k']], why: near('Sale', 'Applied with a healthy brunch idea') },
+    maya: { name: 'Maya R.', img: 'p3.jpg', loc: 'Manchester · 3 miles', type: ['Creator', 'b-purple'], match: 92, reach: '18.6k', eng: '5.0%', views: '2.8k', collabs: 16, rate: 'From £90 per post', bio: 'Style and everyday finds from independent shops, shared in Stories and short videos.', socials: [['instagram', 'ig', '12.2k'], ['tiktok', 'tt', '6.4k']], why: near('Manchester', 'Her links bring real sales for local shops') },
+    benk: { name: 'Ben K.', img: 'p6.jpg', loc: 'Manchester · 5 miles', type: ['Creator', 'b-purple'], match: 88, reach: '9.7k', eng: '4.6%', views: '1.6k', collabs: 9, rate: 'From £60 per post', bio: 'Menswear, fits and city days out in Manchester.', socials: [['instagram', 'ig', '6.1k'], ['tiktok', 'tt', '3.6k']], why: near('Manchester', 'Strong Reels that lead to sales') }
+  });
   const IMG = '../../../img/';
   // services + additional services (Neil, 15 Dec). Sarah's additional services include any added in the creator sign-up (same browser)
   const SVC = ['Reels & TikToks', 'Stories', 'Photo posts', 'Visit & review'];
@@ -616,7 +627,10 @@
     $('[data-inv="name"]').textContent = p.name;
     $('[data-inv="btn"]').dataset.toast = 'Invite sent to ' + p.name;
   }
+  window.ppOpen = k => { if (!P[k]) return; fill(Object.assign({ key: k }, P[k])); $('#m-profile').classList.add('is-on'); };
   document.addEventListener('click', e => {
+    const pic = e.target.closest('.pp-card .pp-ph, .pp-card h3'); // the photo and the name open the profile too
+    if (pic && !e.target.closest('button, a')) { pic.closest('.pp-card').querySelector('[data-open="m-profile"]').click(); return; }
     const card = e.target.closest('[data-person]');
     if (card && e.target.closest('[data-open]')) { const k = card.dataset.person; fill(Object.assign({ key: k }, P[k] || fromCard(card))); }
     if (e.target.closest('#pp-svc-all')) {
@@ -688,7 +702,7 @@
   clear2.addEventListener('click', () => { clearAll(); more.focus(); });
   // ?person=<id> from the top search opens that profile
   const who = new URLSearchParams(location.search).get('person'), c = who && $(`.pp-card[data-person="${CSS.escape(who)}"]`);
-  if (c) setTimeout(() => $('[data-open="m-profile"]', c).click(), 300);
+  if (c) setTimeout(() => $('[data-open="m-profile"]', c).click(), 60); else if (who) setTimeout(() => window.ppOpen(who), 60);
 })();
 </script>
 </body>
