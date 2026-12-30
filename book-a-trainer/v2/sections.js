@@ -239,8 +239,10 @@
 
   /* ---------- Find. Book. Facilitate. Stay Compliant: each step changes the picture ---------- */
   function prc(h) {
-    var im = $('.prc>img', h.parentNode), B = $$('button[data-img]', h);
-    h.addEventListener('click', function (e) { var b = e.target.closest('button[data-img]'); if (!b) return; B.forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); im.src = b.dataset.img; im.alt = b.dataset.alt; im.style.objectPosition = b.dataset.pos; });
+    var im = $('.prc>img', h.parentNode), B = $$('button[data-img]', h), box = im.parentNode, mm = matchMedia('(max-width:1000px)');
+    function place() { var on = $('button.on', h) || B[0]; if (mm.matches) on.parentNode.appendChild(im); else if (im.parentNode !== box) box.appendChild(im); }
+    h.addEventListener('click', function (e) { var b = e.target.closest('button[data-img]'); if (!b) return; B.forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); im.src = b.dataset.img; im.alt = b.dataset.alt; im.style.objectPosition = b.dataset.pos; var y = b.getBoundingClientRect().top; place(); window.scrollBy({ top: b.getBoundingClientRect().top - y, behavior: 'instant' }); });
+    place(); if (mm.addEventListener) mm.addEventListener('change', place);
     window.addEventListener('load', function () { B.forEach(function (b) { new Image().src = b.dataset.img; }); });
   }
 
