@@ -52,7 +52,7 @@
     var l = G.UP.map(function (s) {
       var n = 0; if (sj.indexOf(s.subj) > -1) n += 10;
       if (/care home|adult care|home care|resident/.test(t) && s.sec === 'Adult care') n += 3; if (/school|college|teacher|pupil/.test(t) && s.sec === 'Education') n += 3; if (/nurser|early years/.test(t) && s.sec === 'Early years') n += 3; if (/children.s home|foster|looked after/.test(t) && s.sec === 'Children’s homes') n += 3; if (/office|workplace/.test(t) && s.sec === 'Health & safety') n += 3;
-      if (t.indexOf(s.town.toLowerCase()) > -1) n += 4; if (/virtual|online|remote/.test(t) && s.fmt === 'Virtual') n += 2; if (/venue|in person|face to face/.test(t) && s.fmt === 'At venue') n += 2;
+      if (t.indexOf(s.town.toLowerCase()) > -1) n += 4; if (/virtual|online|remote/.test(t) && s.fmt !== 'At venue') n += 2; if (/venue|in person|face to face/.test(t) && s.fmt === 'At venue') n += 2;
       return [n, s];
     });
     var top = l.filter(function (x) { return sj.length ? x[0] >= 10 : x[0] > 2; }).sort(function (a, b) { return b[0] - a[0] || a[1].d - b[1].d; }).map(function (x) { return x[1]; });
@@ -82,7 +82,7 @@
     var q = V[role];
     dlg('Everything for ' + q.n, '<div class="dlg-p"><img src="' + IMG + q.img + '.jpg" alt="" style="object-position:' + q.pos + '"><div><h3>' + q.h + '</h3><p>' + q.p + '</p></div></div><div class="dlg-b">' + tiles(q.t) + '<p class="dlg-o"><span>' + q.o + '</span></p>' + mail(role, q.b) + '<p class="dlg-l"><a href="' + ROOT + q.l + '">See everything for ' + q.n + '</a>' + (role === 'org' ? '<button type="button" data-request>Request a trainer</button>' : role === 'learner' ? '<a href="' + ROOT + 'find-training/">Find training</a>' : '') + '</p></div>');
   }
-  var row = function (s) { return '<li><img src="' + s.img + '" alt="" width="84" height="84"><span><b><a href="' + ROOT + 'session/?id=' + s.id + '">' + esc(s.t) + '</a></b><small>' + esc(s.date) + ' · ' + esc(s.fmt === 'Virtual' ? 'Virtual' : s.town) + ' · ' + G.hrsTxt(s.hrs) + '</small><small>' + G.cr(s.c) + ' (' + G.gbp(s.c * 20) + ') a place · ' + s.left + ' left</small></span><button type="button" class="b-btn sm" data-add="' + s.id + '" aria-label="Book a place on ' + esc(s.t) + '">Book</button></li>'; };
+  var row = function (s) { return '<li><img src="' + s.img + '" alt="" width="84" height="84"><span><b><a href="' + ROOT + 'session/?id=' + s.id + '">' + esc(s.t) + '</a></b><small>' + esc(s.date) + ' · ' + esc(s.fmt !== 'At venue' ? s.fmt : s.town) + ' · ' + G.hrsTxt(s.hrs) + '</small><small>' + G.cr(s.c) + ' (' + G.gbp(s.c * 20) + ') a place · ' + (s.fmt === 'Online' ? 'self-paced' : s.left + ' left') + '</small></span><button type="button" class="b-btn sm" data-add="' + s.id + '" aria-label="Book a place on ' + esc(s.t) + '">Book</button></li>'; };
   function rows(h, items) {
     var p = 0, n = 3, max = Math.ceil(items.length / n);
     function d() { h.innerHTML = '<ul class="dlg-s">' + items.slice(p * n, p * n + n).map(row).join('') + '</ul>' + (max > 1 ? '<div class="dlg-n"><button type="button" data-go="-1"' + (p ? '' : ' disabled') + '>Prev</button><span>Page ' + (p + 1) + ' of ' + max + '</span><button type="button" data-go="1"' + (p < max - 1 ? '' : ' disabled') + '>Next</button></div>' : ''); }
@@ -186,7 +186,7 @@
     opts('vs', G.VSEC); opts('subj', all('subj')); opts('town', all('town')); opts('lang', ['English'].concat(all('lang')));
     var P = G.pager(h, 'example trainers', 9, function (part) { return part.map(function (i) { return tcard(i); }).join(''); });
     function draw(keep) {
-      var q = x.q.value.trim().toLowerCase(), l = [];
+      G.noTown(f); var q = x.q.value.trim().toLowerCase(), l = [];
       G.TR.forEach(function (t, i) {
         if (x.vs.value && t.vs.indexOf(x.vs.value) < 0) return; if (x.subj.value && t.subj.indexOf(x.subj.value) < 0) return; if (x.town.value && t.town !== x.town.value) return;
         if (x.lang.value && x.lang.value !== 'English' && t.lang.indexOf(x.lang.value) < 0) return; if (x.fav.checked && G.savedT().indexOf(i) < 0) return;
@@ -206,10 +206,10 @@
   /* ---------- View Outcomes: the full view of a session, without leaving the page ---------- */
   function outcomes(id) {
     var s = G.S[id], T = G.TR[s.tr], up = s.status === 'up';
-    dlg('Outcomes for ' + s.t, '<div class="dlg-p"><img src="' + s.big + '" alt=""><div><p class="dlg-k">' + esc(s.sec) + '</p><h3>' + esc(s.t) + '</h3><ul class="dlg-d"><li>' + IC.cal + esc(s.date) + ', ' + G.timeTxt(s) + '</li><li>' + (s.fmt === 'Virtual' ? IC.screen + 'Virtual, live online' : IC.pin + 'At venue, ' + esc(s.town)) + '</li><li>' + IC.clock + G.hrsTxt(s.hrs) + '</li></ul></div></div><div class="dlg-b"><div class="ouc"><div><h4>Learning outcomes</h4><ol class="lo">' + G.outc(s).map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ol></div><div><h4>What it covers</h4><ul class="as-k">' + G.covers(s).map(function (o) { return '<li>' + IC.check + esc(o) + '</li>'; }).join('') + '</ul></div></div>'
+    dlg('Outcomes for ' + s.t, '<div class="dlg-p"><img src="' + s.big + '" alt=""><div><p class="dlg-k">' + esc(s.sec) + '</p><h3>' + esc(s.t) + '</h3><ul class="dlg-d"><li>' + IC.cal + esc(s.date) + ', ' + G.timeTxt(s) + '</li><li>' + (s.fmt !== 'At venue' ? IC.screen + (s.fmt === 'Online' ? 'Online, self-paced' : 'Virtual, live online') : IC.pin + 'At venue, ' + esc(s.town)) + '</li><li>' + IC.clock + G.hrsTxt(s.hrs) + '</li></ul></div></div><div class="dlg-b"><div class="ouc"><div><h4>Learning outcomes</h4><ol class="lo">' + G.outc(s).map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ol></div><div><h4>What it covers</h4><ul class="as-k">' + G.covers(s).map(function (o) { return '<li>' + IC.check + esc(o) + '</li>'; }).join('') + '</ul></div></div>'
       + '<h4 class="sp">Course information</h4><dl class="dl"><div><dt>Level</dt><dd>' + (s.c >= 4 ? 'Level 3' : 'Level 2') + '</dd></div><div><dt>Format</dt><dd>' + G.book[s.book] + '</dd></div><div><dt>Blended learning</dt><dd>' + s.blend + '</dd></div><div><dt>Certificate</dt><dd>Issued at sign-off</dd></div><div><dt>Accessibility</dt><dd>' + esc(s.acc.join(', ')) + '</dd></div><div><dt>Languages</dt><dd>' + esc(s.lang.join(', ')) + '</dd></div></dl>'
       + '<h4 class="sp">Course breakdown</h4><ol class="tt">' + G.breakdown(s) + '</ol><h4 class="sp">Your trainer</h4><a class="tp" href="' + ROOT + 'trainer/?id=' + s.tr + '"><img src="' + IMG + T.img + '-m.jpg" alt="" width="700" height="1050"><span><b>' + T.n + '</b><small>' + esc(T.head) + ' · ' + T.yrs + ' years’ experience</small><em>View full profile</em></span></a>'
-      + '<div class="ouf"><p><b>' + G.cr(s.c) + '</b><small>' + G.gbp(s.c * 20) + ' a place' + (up ? ' · ' + s.left + ' left' : '') + '</small></p><a class="b-btn ghost" href="' + ROOT + 'session/?id=' + id + '">Open the session page</a>' + (up ? '<button type="button" class="b-btn" data-add="' + id + '">Book</button>' : '') + '</div></div>');
+      + '<div class="ouf"><p><b>' + G.cr(s.c) + '</b><small>' + G.gbp(s.c * 20) + ' a place' + (up ? ' · ' + (s.fmt === 'Online' ? 'self-paced' : s.left + ' left') : '') + '</small></p><a class="b-btn ghost" href="' + ROOT + 'session/?id=' + id + '">Open the session page</a>' + (up ? '<button type="button" class="b-btn" data-add="' + id + '">Book</button>' : '') + '</div></div>');
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-outc]'); if (b) outcomes(+b.dataset.outc); });
 
