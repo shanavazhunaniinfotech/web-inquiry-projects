@@ -61,9 +61,9 @@ const lift = () => { const b = $('.a-bk'), r = b && b.getBoundingClientRect(), h
 addEventListener('scroll', lift, { passive: true, capture: true }); addEventListener('resize', lift);
 A.shell = pg => {
   requestAnimationFrame(lift);
-  const sh = $('#shell'); if (!sh.firstChild) sh.innerHTML = '<div id="top"></div><div class="a-g"><div id="side"></div><main id="main"></main></div><div id="sw"></div>';
+  const sh = $('#shell'); if (!sh.firstChild) sh.innerHTML = '<div id="top"></div><div class="a-g"><div id="side"></div><main id="main"></main></div><div id="ft"></div><div id="sw"></div>';
   const full = !A.role || pg.bare; document.body.classList.toggle('a-full', !!full); document.body.classList.toggle('a-nav', !!A.ss.menu && !full);
-  A.within('s', () => { A.fill($('#top'), full ? (pg.top ? pg.top() : A.authTop ? A.authTop() : '') : top()); A.fill($('#side'), full ? '' : side()); A.fill($('#sw'), switcher()); });
+  A.within('s', () => { A.fill($('#top'), full ? (pg.top ? pg.top() : A.authTop ? A.authTop() : '') : top()); A.fill($('#ft'), full && !pg.top && A.authFoot ? A.authFoot() : ''); A.fill($('#side'), full ? '' : side()); A.fill($('#sw'), switcher()); });
   const on = $('#side .on'), n = $('#side .as'); if (on && n && !n._s) { n._s = 1; if (on.offsetTop + 60 > n.clientHeight) n.scrollTop = on.offsetTop - 160; }
 };
 
