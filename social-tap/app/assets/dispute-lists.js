@@ -16,12 +16,7 @@
   // message count for a collaboration (both sides must reach 2)
   function count(key) {
     if (key === 'demo') { var c = get('st-collab-msgs', { brand: 0, creator: 0 }); return Math.min(2, c.brand, c.creator); }
-    var KNOWN = { 'Weekend Brunch Buzz|James R.': 2, 'Discover Our New Menu|Lily P.': 2, 'Discover Our New Menu|Aisha K.': 1, 'Weekend Brunch Buzz|Matt T.': 2 };
-    if (KNOWN[key] != null) return KNOWN[key];
-    // agreed in Messages: both sides have already written to each other
-    if (get('st-direct-camps', []).some(function (c) { return key === c.title + '|' + c.creator; })) return 2;
-    var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997;
-    return [2, 1, 0, 2, 2, 1][h % 6];
+    var m = window.stCollabs.msgs(key); return Math.min(2, m.brand, m.creator); // one count for the lists and the page (QA B-076)
   }
   function openDispute(key) {
     if (key === 'demo') { var d = get('st-collab-dispute', null); return d ? d : null; }

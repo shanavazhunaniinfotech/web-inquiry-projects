@@ -1,0 +1,272 @@
+/* Social Tap: every collaboration opens its own page (QA B-076).
+   collaboration/?c=<id> shows that creator (brand side) or that brand (creator side); without ?c it is Grind & Co. × Sarah M.
+   The rows below are the same ones as in the My collaborations lists. Load BEFORE app.js.
+   window.stCollab is set when a collaboration other than the demo one is open; dispute.js and the page script read it. */
+(function () {
+  var BRAND = /\/brand\//.test(location.pathname);
+  // brand list: id, person, photo, name, verified, handle, network, followers, town, campaign, deliverables, due, fee, stage, progress
+  var B = [
+    ["sarah","sarah","ds-sarah","Sarah M.",true,"@sarahm_creates","instagram","12.4k followers","Manchester","Discover Our New Menu",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"awaiting","2 of 4 submitted"],
+    ["james","james","ds-james-r","James R.",true,"@jamesr.coffee","instagram","6.8k followers","Salford","Weekend Brunch Buzz",["1× TikTok video","1× Instagram Reel"],"22 Dec 2026",180,"awaiting","Both pieces submitted (2 of 2)"],
+    ["aisha","aisha","ds-aisha","Aisha K.",true,"@aishak.eats","instagram","4.5k followers","Manchester","Discover Our New Menu",["2× Instagram posts","1× TikTok video"],"3 Jan 2027",120,"pending","Agreement not yet signed"],
+    ["matt","matt","ds-matt","Matt T.",false,"@mattt.eats","tiktok","1.4k followers","Manchester","Weekend Brunch Buzz",["1× Instagram Reel","2× Instagram Stories"],"28 Dec 2026",90,"active","2 of 3 complete"],
+    ["chloe","chloe","ds-chloe","Chloe B.",true,"@chloeb.wellness","instagram","28.7k followers","Manchester","Summer Tasting Series",["1× TikTok video","3× Instagram posts"],"12 Jun 2026",250,"completed","All deliverables approved"],
+    ["amy","amy","ds-amy","Amy L.",true,"@amyeats.mcr","instagram","12.4k followers","Salford","Weekend Brunch Buzz",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"active","2 of 4 submitted"],
+    ["aisha-2","aisha","ds-aisha","Aisha K.",true,"@aishak_local","instagram","4.5k followers","Manchester","Discover Our New Menu",["1× Instagram Story"],"22 Dec 2026",120,"awaiting","1 of 1 submitted"],
+    ["lily","lily","hiw2-blonde","Lily P.",true,"@lilyp.blooms","instagram","4.5k followers","Chorlton","Discover Our New Menu",["2× Instagram posts","1× TikTok video"],"3 Jan 2027",120,"pending","Agreement not yet signed"],
+    ["ravi","ravi","hero-p2","Ravi S.",false,"@ravi.reviews","tiktok","1.4k followers","Didsbury","Pumpkin Spice Return",["1× Instagram Reel","2× Instagram Stories"],"28 Dec 2026",90,"active","2 of 3 complete"],
+    ["tom","tom","hb-worker","Tom H.",true,"@tomh_mcr","instagram","28.7k followers","Trafford","Oat Milk Swap",["1× TikTok video","3× Instagram posts"],"12 Jun 2026",250,"completed","All deliverables approved"],
+    ["priya","priya","hiw2-braids","Priya N.",true,"@priya.makes","instagram","12.4k followers","Manchester","Christmas Gift Cards",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"active","2 of 4 submitted"],
+    ["marcus","marcus","hiw2-sports","Marcus D.",true,"@marcus.moves","instagram","6.8k followers","Salford","New Year Detox Menu",["1× TikTok video","1× Instagram Reel"],"22 Dec 2026",180,"active","1 of 2 submitted"],
+    ["ella","ella","hb-florist","Ella W.",true,"@ellaw.home","instagram","4.5k followers","Ancoats","Dog-Friendly Café",["2× Instagram posts","1× TikTok video"],"3 Jan 2027",120,"pending","Agreement not yet signed"],
+    ["ben","ben","hb-chef","Ben C.",false,"@benc.cooks","tiktok","1.4k followers","Levenshulme","New Year Detox Menu",["1× Instagram Reel","2× Instagram Stories"],"28 Dec 2026",90,"active","2 of 3 complete"],
+    ["daniel","daniel","ds-daniel","Daniel F.",true,"@danf.student","instagram","28.7k followers","Manchester","Pumpkin Spice Return",["1× TikTok video","3× Instagram posts"],"12 Jun 2026",250,"completed","All deliverables approved"],
+    ["matt-2","matt","ds-matt","Matt T.",true,"@matt.brunches","instagram","12.4k followers","Manchester","Sunday Roast Pop-up",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"active","2 of 4 submitted"]
+  ];
+  // creator list: id, brand, logo colour, logo, campaign, status, fee, due or finished, deliverables
+  var K = [
+    ["grind","Grind & Co.","#4A2C1D","GRIND<br>&amp; CO.","Discover Our New Menu","Revisions requested",150.0,"20 Dec 2026",["1 Reel (30–60s)","3 Stories"]],
+    ["glowskin","GlowSkin","#E8A0B4","GLOW<br>SKIN","UGC Video Series","Awaiting approval",1200.0,"17 Dec 2026",["3 UGC videos","(15–30s each)"]],
+    ["gym","Local Gym","#F08A24","LOCAL<br>GYM","Open Day Campaign","In production",500.0,"22 Dec 2026",["1 Reel (30–60s)","1 TikTok (30–60s)"]],
+    ["travel","Travel Collective","#2C7DA0","TRAVEL<br>COLL.","Spring Escapes","Active",1250.0,"28 Dec 2026",["1 Feed post","3 Stories"]],
+    ["pureskin","PureSkin","#9BC7B5","PURE<br>SKIN","New Range Reveal","Completed",300.0,"4 Dec 2026",["1 Reel (30s)"]],
+    ["brightbricks","BrightBricks","#D94F3D","BRIGHT<br>BRICKS","Build & Create Series","Completed",650.0,"2 Dec 2026",["1 TikTok (30–45s)"]],
+    ["mcr-eats","Manchester Eats","#E0592A","MCR<br>EATS","Local Spots","Completed",530.0,"2 Dec 2026",["1 Reel (30s)"]],
+    ["grind-2","Grind & Co.","#4A2C1D","GRIND<br>&amp; CO.","Autumn Pumpkin Spice","Completed",180.0,"28 Nov 2026",["1 Reel (30s)"]],
+    ["bloom","Bloom Beauty","#7B5CFF","BLOOM<br>BEAUTY","Glow Serum Launch","Completed",220.0,"20 Nov 2026",["1 TikTok (30–45s)"]],
+    ["gym-2","Local Gym","#F08A24","LOCAL<br>GYM","Summer Shred","Completed",300.0,"30 Oct 2026",["1 Reel","2 Stories"]],
+    ["travel-2","Travel Collective","#2C7DA0","TRAVEL<br>COLL.","City Breaks","Completed",400.0,"18 Oct 2026",["1 Feed post"]],
+    ["glowskin-2","GlowSkin","#E8A0B4","GLOW<br>SKIN","Night Routine","Completed",350.0,"2 Oct 2026",["1 UGC video"]],
+    ["green-leaf","Green Leaf Café","#3A7D44","GREEN<br>LEAF","Vegan Brunch","Completed",120.0,"19 Sep 2026",["4 Stories"]],
+    ["brightbricks-2","BrightBricks","#D94F3D","BRIGHT<br>BRICKS","Back to School","Completed",280.0,"5 Sep 2026",["1 TikTok (60s)"]]
+  ];
+  var CAMP = { 'Discover Our New Menu': 'post12', 'Weekend Brunch Buzz': 'post2', 'Summer Tasting Series': 'post6', 'Sunday Roast Pop-up': 'post4', 'Christmas Gift Cards': 'post8', 'Oat Milk Swap': 'post2', 'Pumpkin Spice Return': 'post6', 'Dog-Friendly Café': 'feed7', 'New Year Detox Menu': 'post11' };
+  var ABOUT = { 'Grind & Co.': ['Independent coffee house · Manchester', 'post6', 'feed6'], GlowSkin: ['Skincare brand', 'feed5', 'post8'], 'Local Gym': ['Gym · Manchester', 'feed4', 'post1', 'post5'], 'Travel Collective': ['Travel company', 'goal-aware', 'post3'], PureSkin: ['Skincare brand', 'feed5'], BrightBricks: ['Toy brand', 'post4'], 'Manchester Eats': ['Food guide · Manchester', 'post2', 'post9'], 'Bloom Beauty': ['Beauty brand', 'post8', 'feed5'], 'Green Leaf Café': ['Café · Manchester', 'post11', 'post3'] };
+  var PERSON = { 'Sarah M.': 'sarah', 'James R.': 'james', 'James T.': 'jamest' };
+  B.forEach(function (r) { PERSON[r[3]] = r[1]; });
+  var read = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+
+  // messages already sent on a collaboration, by both sides (the lists and the page use the same number)
+  var KNOWN = { 'Weekend Brunch Buzz|James R.': 2, 'Discover Our New Menu|Lily P.': 2, 'Discover Our New Menu|Aisha K.': 1, 'Weekend Brunch Buzz|Matt T.': 2 };
+  function base(key) {
+    if (KNOWN[key] != null) return KNOWN[key];
+    if (read('st-direct-camps', []).some(function (c) { return key === c.title + '|' + c.creator; })) return 2;
+    var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997;
+    return [2, 1, 0, 2, 2, 1][h % 6];
+  }
+  window.stCollabs = {
+    person: function (name) { return PERSON[name] || ''; },
+    // the page of the collaboration with this creator (the list if there is none)
+    link: function (name) { var r = B.filter(function (q) { return q[3] === name && q[13] !== 'pending'; })[0]; return !r ? '../collaborations/' : '../collaboration/' + (r[0] === 'sarah' ? '' : '?c=' + r[0]); },
+    msgs: function (key) { var b = base(key); return read('st-msgs:' + key, { brand: b, creator: b }); }
+  };
+
+  var id = new URLSearchParams(location.search).get('c');
+  if (!/\/collaboration\//.test(location.pathname) || !id || id === (BRAND ? 'sarah' : 'grind')) return;
+
+  // ---- read the chosen collaboration ----
+  var D = null, dc = /^direct-/.test(id) && read('st-direct-camps', []).filter(function (c) { return 'direct-' + c.id === id; })[0];
+  var day = function (d, o) { return d.toLocaleDateString('en-GB', o || { day: 'numeric', month: 'short', year: 'numeric' }); };
+  if (dc) {
+    var x = new Date(dc.due), dd = isNaN(x) ? dc.due : day(x), who0 = BRAND ? dc.creator : 'Grind & Co.', b0 = B.filter(function (r) { return r[3] === dc.creator; })[0];
+    D = BRAND ? { who: who0, img: b0 ? b0[2] : 'ds-james-t', ok: b0 ? b0[4] : true, handle: b0 ? b0[5] : '', net: b0 ? b0[6] : '', fol: b0 ? b0[7] : '', town: b0 ? b0[8] : 'Manchester' } : { who: who0, bg: '#4A2C1D', mk: 'GRIND<br>&amp; CO.' };
+    D.camp = dc.title; D.del = [String(dc.del)]; D.due = dd; D.fee = +dc.fee || 0; D.stage = 'active'; D.sub = 0; D.okd = 0; D.label = 'Active';
+  } else if (BRAND) {
+    var r = B.filter(function (q) { return q[0] === id; })[0];
+    if (r) {
+      D = { who: r[3], img: r[2], ok: r[4], handle: r[5], net: r[6], fol: r[7], town: r[8], camp: r[9], del: r[10], due: r[11], fee: r[12], stage: r[13] };
+      var n = (r[14].match(/(\d+) of \d+/) || [0, 0])[1];
+      D.okd = /complete/.test(r[14]) ? +n : 0; D.sub = /submitted/.test(r[14]) ? +n : 0;
+      if (D.stage === 'awaiting' && window.stApprovals && stApprovals.isDone(D.who)) D.stage = 'completed';
+      D.label = { awaiting: 'Awaiting approval', pending: 'Pending agreement', active: 'In progress', completed: 'Completed' }[D.stage];
+    }
+  } else {
+    var k = K.filter(function (q) { return q[0] === id; })[0];
+    if (k) {
+      D = { who: k[1], bg: k[2], mk: k[3], camp: k[4], label: k[5], fee: k[6], due: k[7], del: k[8].filter(function (t) { return !/^\(/.test(t); }), okd: 0, sub: 0 };
+      D.stage = D.label === 'Completed' ? 'completed' : D.label === 'Awaiting approval' ? 'awaiting' : 'active';
+    }
+  }
+  if (!D) return;
+  D.first = BRAND ? D.who.split(' ')[0] : D.who; D.key = D.camp + '|' + (BRAND ? D.who : 'Sarah M.');
+  var done = D.stage === 'completed', pend = D.stage === 'pending';
+  var money = function (v) { return '£' + v.toLocaleString('en-GB'); }, money2 = function (v) { return '£' + v.toLocaleString('en-GB', { minimumFractionDigits: 2 }); };
+
+  // ---- one entry per piece of content ----
+  var P = [];
+  D.del.forEach(function (t) {
+    var m = t.match(/^(\d+)\s*[×x]?\s*(.*)$/), n = m ? +m[1] : 1, what = (m ? m[2] : t).replace(/\s*\(.*\)/, '');
+    var nm = /reel/i.test(what) ? 'Instagram Reel' : /stor/i.test(what) ? 'Instagram Story' : /tiktok/i.test(what) ? 'TikTok video' : /ugc/i.test(what) ? 'UGC video' : /post/i.test(what) ? 'Instagram post' : what;
+    for (var i = 1; i <= n; i++) P.push({ name: nm + (n > 1 ? ' ' + i : ''), tag: nm.replace('Instagram ', '').replace(/^post$/, 'Post').replace(' video', '') + (n > 1 ? ' ' + i : ''), vid: !/post/.test(nm), ic: /Reel/.test(nm) ? 'film-strip' : /Story/.test(nm) ? 'circles-three' : /post/.test(nm) ? 'image' : 'video-camera' });
+  });
+  var T = P.length;
+  if (!BRAND && D.stage === 'awaiting') D.sub = T;
+  if (done) { D.okd = T; D.sub = 0; }
+  var pool = (BRAND ? [CAMP[D.camp] || 'post6', 'feed6', 'feed8', 'post6', 'post3'] : ABOUT[D.who].slice(1)).filter(function (v, i, a) { return a.indexOf(v) === i; });
+  P.forEach(function (p, i) { p.key = 'p' + i; p.img = pool[i % pool.length]; p.st = i < D.okd ? 'approved' : i < D.okd + D.sub ? 'submitted' : !pend && i === D.okd + D.sub ? 'making' : 'todo'; });
+  var ST = { approved: ['b-green', 'Approved'], submitted: ['b-blue', 'Submitted'], making: ['b-amber', 'In production'], todo: ['', 'Not started'] };
+  var bad = function (p, x) { return '<span class="badge ' + ST[p.st][0] + (x || '') + '"' + (p.st === 'submitted' ? ' data-st="' + p.key + '"' : '') + '>' + ST[p.st][1] + '</span>'; };
+  var ready = P.filter(function (p) { return p.st === 'submitted'; }), have = P.filter(function (p) { return p.st === 'submitted' || p.st === 'approved'; });
+
+  // ---- dates, worked back from the due date ----
+  var due = new Date(D.due), at = function (n) { return isNaN(due) ? D.due : day(new Date(+due - n * 864e5)); }, sh = function (n) { return at(n).replace(/ \d{4}$/, ''); };
+  var old = done && due < new Date(2026, 11, 1), agreed = dc ? 'Agreed in Messages' : pend ? 'Not signed yet' : old || done ? at(18) : '2 Dec 2026';
+  var made = dc ? 'By ' + sh(7) : pend ? 'After you both sign' : done ? sh(17) + ' – ' + sh(10) : '3 Dec – ' + sh(10), rev = sh(10) + ' – ' + sh(3), post = sh(3) + ' – ' + sh(0);
+  var stage = done ? 9 : pend ? 1 : D.stage === 'awaiting' ? 3 : 2;
+  function steps(list) {
+    return list.map(function (s) {
+      var c = stage > s[0] ? 'done' : stage === s[0] ? 'now' : '';
+      return '<div class="tl-item ' + c + '"><span class="tl-dot"><i class="ph-bold ph-' + (c === 'done' ? 'check' : s[1]) + '"></i></span><div><b>' + s[2] + '</b><small>' + esc(s[3]) + '</small></div>' + (s[4] ? '<small class="muted">' + esc(s[4]) + '</small>' : '') + '</div>';
+    }).join('');
+  }
+  // changes the example names, photo, price and campaign wherever they stand in the page
+  function swap(map) {
+    var re = new RegExp(Object.keys(map).sort(function (a, b) { return b.length - a.length; }).map(function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g'), f = function (s) { return s.replace(re, function (m) { return map[m]; }); };
+    $$('main, .modal').forEach(function (root) {
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) if (re.test(t.nodeValue)) { re.lastIndex = 0; t.nodeValue = f(t.nodeValue); }
+      $$('[alt], [data-toast], [placeholder]', root).forEach(function (e) { ['alt', 'data-toast', 'placeholder'].forEach(function (a) { if (e.hasAttribute(a)) e.setAttribute(a, f(e.getAttribute(a))); }); });
+    });
+  }
+  function put(sel, html, root) { var e = $(sel, root); if (e) e.innerHTML = html; return e; }
+  function drop(e) { if (e) e.remove(); }
+  function toTab(a) { a.setAttribute('href', '#messages'); a.setAttribute('data-to-msgs', ''); }
+  // Message buttons open the messages of this collaboration
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-to-msgs]'); if (!a) return; e.preventDefault();
+    var t = $('.tabs [data-tab="messages"]'); if (t) { t.click(); t.scrollIntoView({ block: 'center' }); }
+  });
+  var li = function (ic, b, s, right) { return '<div class="li"><div class="li-ic"><i class="ph-duotone ph-' + ic + '"></i></div><div class="li-main"><b>' + b + '</b><small>' + esc(s) + '</small></div>' + (right || '') + '</div>'; };
+
+  if (BRAND) brandPage(); else creatorPage();
+  document.title = D.who + ' · ' + D.camp + ' | Social Tap';
+  window.stCollab = D;
+
+  function brandPage() {
+    var F = esc(D.first), W = esc(D.who), fee = money(D.fee), av = '../../../img/' + D.img + '.jpg', overview = $('[data-pane="overview"]');
+    swap({ 'Sarah M.': D.who, Sarah: D.first, 'Discover Our New Menu': D.camp, '£180': money(D.fee + 30), '£150.00': money2(D.fee), '£150': fee, 'so she can': 'so they can', '17 Dec 2026': at(3), 'all four pieces': T > 1 ? 'all ' + T + ' pieces' : 'the content', 'all 4 pieces are': T > 1 ? 'all ' + T + ' pieces are' : 'the content is' });
+    $$('img[src$="ds-sarah.jpg"]').forEach(function (i) { i.src = av; });
+    // top
+    var h = $('.co-id h1'); h.innerHTML = W + (D.ok ? ' <i class="ph-fill ph-seal-check"></i>' : '');
+    var cls = { instagram: 'ig', tiktok: 'tt', youtube: 'yt' }[D.net];
+    put('.co-id .socials', (D.handle ? '<span><i class="ph-fill ph-' + D.net + '-logo c-' + cls + '"></i>' + esc(D.handle) + ' · ' + esc(D.fol) + '</span>' : '') + '<span><i class="ph-fill ph-map-pin pk"></i>' + esc(D.town) + ', UK</span>' + (PERSON[D.who] ? '<a class="link" href="../people/?person=' + PERSON[D.who] + '">View profile <i class="ph-bold ph-arrow-right"></i></a>' : ''));
+    $('.co-link img').src = '../../../img/' + (CAMP[D.camp] || 'post6') + '.jpg';
+    var o = $('[data-overall]'); o.textContent = D.label; o.className = 'badge ' + { awaiting: 'b-amber', pending: 'b-purple', active: 'b-green', completed: 'b-blue' }[D.stage];
+    toTab($('.co-right a.btn'));
+    // overview
+    $('.co-col .card > p', overview).textContent = 'Work with ' + D.first + ' on ' + D.camp + ' to reach more local people and bring them in to Grind & Co.';
+    var fx = $$('.co-facts .co-fact span:last-child', overview).filter(function (s) { return !s.classList.contains('co-ic'); });
+    fx[0].textContent = pend ? 'Until ' + D.due : dc ? 'Until ' + D.due : (done ? at(18) : '2 Dec 2026') + ' – ' + D.due; fx[2].textContent = D.town;
+    var cards = $$('.co-col:nth-child(2) > .card', overview), cd = cards[0];
+    $$('.co-check', cd).forEach(drop);
+    cd.insertAdjacentHTML('beforeend', D.del.map(function (t) { return '<div class="co-check"><i class="ph-bold ph-check"></i>' + esc(t) + '</div>'; }).join(''));
+    var sub = cards[1], pct = Math.round(have.length / T * 100);
+    $('h2 .muted', sub).textContent = '(' + have.length + ' of ' + T + ')';
+    put('.co-sub', have.slice(0, 2).map(function (p) { return '<div><div class="thumb tall"><img src="../../../img/' + p.img + '.jpg" alt="' + esc(p.name) + '">' + (p.vid ? '<span class="play"><i class="ph-fill ph-play"></i></span>' : '') + '<span class="dur">' + esc(p.tag) + '</span></div>' + bad(p) + '</div>'; }).join(''), sub);
+    if (!have.length) $('.co-sub', sub).outerHTML = '<div class="note"><i class="ph-duotone ph-hourglass-medium"></i>' + (pend ? 'Nothing here yet. ' + F + ' starts after you both sign the agreement.' : 'Nothing here yet. We\'ll tell you when ' + F + ' sends the first piece.') + '</div>';
+    var ra = $('[data-review-acts]', sub), keys = ready.map(function (p) { return p.key; }).join(' ');
+    if (!ready.length) drop(ra); else { $('[data-approve]', ra).dataset.approve = keys; $('[data-item]', ra).dataset.item = keys; }
+    $('[data-progress-txt]').textContent = have.length + ' of ' + T + (done ? ' approved' : ' delivered') + ' (' + pct + '%)'; $('[data-progress-bar]').style.setProperty('--w', pct + '%');
+    if (pend) put('[data-funds]', '<small class="muted">Protected funds</small><div><span class="badge no-dot mt-8"><i class="ph-bold ph-shield"></i>Not funded yet</span></div><p class="small muted mt-8">You add the ' + fee + ' once you both sign the agreement.</p>');
+    if (done) put('[data-funds]', '<small class="muted">Payment</small><div><span class="badge b-blue no-dot mt-8"><i class="ph-fill ph-check-circle"></i>Paid out</span></div><p class="small muted mt-8">' + fee + ' was released to ' + F + ' after you approved the content.</p>');
+    put('.co-tl', steps([[1, 'signature', 'Agreement confirmed', agreed], [2, 'video-camera', 'Content in production', made], [3, 'eye', 'Content review', rev], [5, 'coins', 'Completion &amp; payment', (done ? '' : 'By ') + D.due]]), overview);
+    // content and approvals
+    var pn = $('[data-pending-n]'); pn.textContent = ready.length; pn.hidden = !ready.length;
+    put('[data-pane="content"] .grid', P.map(function (p) {
+      var on = p.st === 'submitted' || p.st === 'approved';
+      return '<div class="stack" style="gap:10px"><div class="thumb tall"' + (on ? '' : ' style="display:grid;place-items:center;background:' + (p.st === 'making' ? 'var(--pink-50)' : '#F6F3F6') + '"') + '>' + (on ? '<img src="../../../img/' + p.img + '.jpg" alt="">' + (p.vid ? '<span class="play"><i class="ph-fill ph-play"></i></span>' : '') + '<span class="tl badge b-ink no-dot">' + esc(p.tag) + '</span>' : '<i class="ph-duotone ph-' + (p.st === 'making' ? 'hourglass-medium' : 'circle-dashed') + '" style="font-size:40px;color:var(--' + (p.st === 'making' ? 'pink' : 'muted') + ')"></i>') + '</div>'
+        + '<div class="co-it"><b class="strong small">' + esc(p.name) + '</b>' + bad(p) + '</div><small class="muted">' + (p.st === 'approved' ? 'Approved by you' : p.st === 'submitted' ? 'Waiting for you to review' : 'Due ' + esc(at(3))) + '</small>'
+        + (p.st === 'submitted' ? '<div class="row wrap" style="gap:6px" data-acts="' + p.key + '"><button class="btn btn-xs btn-primary" data-approve="' + p.key + '">Approve</button><button class="btn btn-xs btn-ghost" data-open="m-changes" data-item="' + p.key + '">Request changes</button></div><div class="co-tools"><button class="btn btn-xs btn-soft" type="button" data-aicheck="' + p.key + '"><i class="ph-fill ph-sparkle"></i>Check with AI</button><button class="btn btn-xs btn-ghost" type="button" data-thread="' + p.key + '"><i class="ph-bold ph-chat-teardrop-text"></i>Feedback <span class="n" data-cn="' + p.key + '">1</span></button></div>' : '') + '</div>';
+    }).join(''));
+    // timeline
+    var tl = $('[data-pane="timeline"]');
+    put('.co-tl', steps([[0, 'paper-plane-tilt', dc ? 'Campaign agreed in Messages' : F + ' invited to campaign', dc ? 'You both accepted the campaign card' : 'You sent an invite from Find my people', dc ? '' : done ? sh(22) : '28 Nov'], [1, 'signature', 'Agreement confirmed', pend ? 'Waiting for both signatures' : 'Both signed · funds protected', pend || dc ? '' : agreed.replace(/ \d{4}$/, '')], [2, 'video-camera', 'Content in production', have.length && !done ? have.length + ' of ' + T + ' pieces ' + (ready.length ? 'sent' : 'approved') : D.first + ' makes the content', made], [3, 'eye', 'Content review', ready.length ? ready.length + ' of ' + T + (T > 1 ? ' pieces' : ' piece') + ' waiting for you' : 'You approve or ask for changes', rev], [4, 'share-network', 'Posting window', D.first + ' posts approved content', post], [5, 'coins', 'Completion &amp; payment', fee + (done ? ' released to ' : ' goes to ') + D.first, (done ? '' : 'By ') + sh(0)]]), tl);
+    var me = '<img class="av av-sm" src="' + av + '" alt="">';
+    put('.list', (done ? li('coins', fee + ' released', at(0)) : '') + have.slice().reverse().map(function (p) { return '<div class="li">' + me + '<div class="li-main"><b>' + esc(p.name) + (p.st === 'approved' ? ' approved' : ' submitted') + '</b><small>' + (done ? esc(at(4)) : 'This week') + '</small></div></div>'; }).join('') + (pend ? li('file-text', 'Agreement ready to sign', 'Waiting for both of you') : li('shield-check', fee + ' protected', agreed) + li('signature', 'Agreement signed by both', agreed)), tl);
+    // agreement
+    var ag = $('[data-pane="agreement"]'), ps = $$('.co-doc > p', ag);
+    $('.co-doc .muted', ag).textContent = pend ? 'Draft · not signed yet' : dc ? 'Agreed in Messages' : 'Signed ' + agreed;
+    if (pend) { var sb = $('.co-doc .badge', ag); sb.className = 'badge b-purple no-dot'; sb.textContent = 'Waiting for signatures'; }
+    put('.co-doc ul', D.del.map(function (t) { return '<li>' + esc(t) + ' for ' + esc(D.camp) + '</li>'; }).join(''), ag);
+    ps[1].textContent = 'Content submitted by ' + at(3) + '. Posted between ' + sh(3) + ' and ' + D.due + '.';
+    var sg = $$('.co-sign > div', ag);
+    if (pend) {
+      sg.forEach(function (s) { $('.sig', s).textContent = '—'; $$('small', s)[1].textContent = 'Not signed yet'; });
+      sg[0].insertAdjacentHTML('beforeend', '<button type="button" class="btn btn-primary btn-sm mt-12" data-sign><i class="ph-bold ph-signature"></i>Sign agreement</button>');
+      $('[data-sign]', ag).addEventListener('click', function () { $('.sig', sg[0]).textContent = 'Grind & Co.'; $$('small', sg[0])[1].textContent = 'Signed today'; $('.co-doc .badge', ag).textContent = 'Waiting for ' + D.first; this.remove(); if (window.stToast) stToast('Signed. ' + D.first + ' has been asked to sign too'); });
+    } else sg.forEach(function (s) { $$('small', s)[1].textContent = dc ? 'Agreed in Messages' : agreed; });
+    // messages and payments
+    var ms = $('[data-pane="messages"]'); drop($('.co-chat-head .link', ms)); if (!D.ok) drop($('.co-chat-head .ph-seal-check', ms));
+    var say = pend ? ['Hi! I\'ve read the agreement for ' + D.camp + '. Happy to go ahead once we\'ve both signed.', 'Great, we\'ll sign it this week.'] : done ? ['That\'s everything sent. Thank you, I loved working on ' + D.camp + '!', 'Thank you ' + D.first + ', it all looks great. Payment is released.'] : ready.length ? ['Hi! I\'ve sent ' + (ready.length > 1 ? ready.length + ' pieces' : 'the ' + ready[0].name) + ' for ' + D.camp + '. Let me know what you think.', 'Thanks ' + D.first + ', we\'ll review it shortly.'] : ['Hi! All going well with ' + D.camp + '. The next piece is on its way.', 'Lovely, thanks for the update ' + D.first + '.'];
+    put('.msgs', '<div class="msg">' + me + '<div class="bub">' + esc(say[0]) + '</div></div><div class="msg me"><div class="bub">' + esc(say[1]) + '</div></div>', ms);
+    drop($('.tabs [data-tab="messages"] .n'));
+    var py = $('[data-pay-card]'), big = $$('.co-big', py), bd = $('.card-head .badge', py), rel = $('[data-toast^="Payment is released"]');
+    if (done || pend) {
+      big[1].textContent = '£0'; big[2].textContent = done ? fee : '£0'; $('.bar span', py).style.setProperty('--w', done ? '100%' : '0%');
+      bd.className = 'badge no-dot' + (done ? ' b-blue' : ''); bd.textContent = done ? 'Paid out' : 'Not funded yet';
+      $('.bar + small', py).textContent = done ? 'All done. Nothing left to pay.' : 'You add the money once you both sign the agreement';
+      put('.list', done ? li('shield-check', 'Funds protected', agreed + ' · Visa ending 4242', '<span class="num">' + money2(D.fee) + '</span>') + li('coins', 'Released to ' + W, at(0), '<span class="badge b-green">Paid</span>') : li('file-text', 'Waiting for the agreement', 'No money has been taken'), py);
+      var hs = $$('[data-pane="payments"] .tl-item'); hs.forEach(function (t, i) { t.className = 'tl-item ' + (done ? 'done' : i ? '' : 'now'); });
+      if (done) drop(rel); else rel.dataset.toast = 'There is nothing to release yet. Sign the agreement first';
+    } else { $('.list small', py).textContent = (dc ? '' : agreed + ' · ') + 'Visa ending 4242'; if (D.okd) $('.bar + small', py).textContent += ' (' + D.okd + ' of ' + T + ' so far)'; }
+    D.keys = ready.map(function (p) { return p.key; }); D.total = T;
+    D.items = {}; ready.forEach(function (p) { D.items[p.key] = { name: p.name, img: p.img, thread: [{ who: D.who, t: 'Here\'s the ' + p.name + ' for ' + D.camp + '. Let me know if you\'d like anything changed.', time: 'This week' }] }; });
+  }
+
+  function creatorPage() {
+    var W = esc(D.who), fee = money(D.fee), info = ABOUT[D.who], mk = function (e) { e.style.background = D.bg; e.innerHTML = D.mk; }, ov = $('[data-pane="overview"]');
+    var lab = { completed: 'b-green', awaiting: 'b-blue', active: D.label === 'Active' ? 'b-pink' : 'b-green' }[D.stage];
+    // top
+    var h = $('.page-head h1'), w = D.camp.split(' '), last = w.pop(); h.innerHTML = esc(w.join(' ')) + ' <span class="pk">' + esc(last) + '</span>';
+    $('.page-head p').textContent = 'Your collaboration with ' + D.who + '.';
+    var by = $$('.who small', $('.cd-hero'))[0]; by.textContent = info[0];
+    $('.cd-hero .thumb img').src = '../../../img/' + info[1] + '.jpg';
+    var hb = $('.cd-hero .badge'); hb.className = 'badge ' + lab; hb.textContent = D.label;
+    var left = Math.round((due - new Date(2026, 11, 10)) / 864e5);
+    put('.cd-facts', '<div><small>Deliverables</small><b>' + D.del.map(esc).join('<br>') + '</b></div><div><small>' + (done ? 'Finished' : 'Due date') + '</small><b>' + esc(D.due) + '</b>' + (done || dc ? '' : '<br><small class="pk strong">' + left + ' days left</small>') + '</div><div><small>Payment</small><b>' + fee + '</b><br><small><i class="ph-fill ph-' + (done ? 'check-circle' : 'shield-check') + '" style="color:var(--green)"></i> ' + (done ? 'Paid' : 'Protected') + '</small></div><div><small>Progress</small><b>' + (done || D.sub ? T + ' of ' + T + (done ? ' approved' : ' sent') : '0 of ' + T + ' sent') + '</b><div class="bar thin mt-8"><span style="--w:' + (done || D.sub ? 100 : 0) + '%"></span></div></div>');
+    // overview: what happens now
+    var now = $('.card-soft', ov);
+    now.innerHTML = '<div class="card-head"><h2><i class="ph-duotone ph-' + (done ? 'check-circle' : D.sub ? 'hourglass-medium' : 'video-camera') + '"></i>' + (done ? 'Completed' : D.sub ? 'Waiting for approval' : 'Next: make your content') + '</h2></div><p>' + (done ? W + ' approved everything and your payment has been released. Nice work!' : D.sub ? 'You have sent everything. ' + W + ' will approve it or ask for changes.' : 'Upload your first piece and ' + W + ' will review it. Please send everything by ' + esc(D.due) + '.') + '</p>'
+      + '<div class="row wrap mt-16">' + (done ? '<a class="btn btn-ghost btn-sm" href="../earnings/"><i class="ph-bold ph-coins"></i>View earnings</a>' : D.sub ? '' : '<button class="btn btn-primary btn-sm" data-open="m-upload"><i class="ph-bold ph-upload-simple"></i>Upload content</button>') + '<a class="btn btn-ghost btn-sm" data-to-msgs href="#messages"><i class="ph-bold ph-chat-circle-dots"></i>Message brand</a></div>';
+    var br = now.nextElementSibling, uls = $$('ul', br), own = D.who === 'Grind & Co.';
+    $('p', br).textContent = 'Show ' + D.camp + ' from ' + D.who + ' in your own relaxed, natural style, and tell your audience what you honestly think.';
+    uls[0].innerHTML = '<li>' + esc(D.camp) + ' by ' + W + '</li><li>What you liked and who it\'s for</li><li>Tag ' + W + ' and mark the post #ad</li>';
+    uls[1].innerHTML = '<li>Natural light, real reactions</li><li>Show ' + (own ? 'the drinks being made' : 'it in real life') + '</li><li>No competing brands in shot</li>';
+    var row = { approved: ['b-green', 'Approved'], submitted: ['b-blue', 'Awaiting approval'], making: ['b-amber', 'To do next'], todo: ['', 'Not started'] };
+    $$('.card', ov).filter(function (c) { return /^Deliverables/.test(($('h2', c) || {}).textContent || ''); }).forEach(function (c) { put('.list', P.map(function (p) { return li(p.ic, esc(p.name), p.vid ? 'Video · 1080 × 1920' : 'Photo', '<span class="badge ' + row[p.st][0] + '">' + row[p.st][1] + '</span>'); }).join(''), c); });
+    // the side cards
+    var kd = $$('aside .card', ov);
+    put('.list', done ? '<div class="li"><div class="li-main"><b>Finished</b><small>Content approved and paid</small></div><span class="strong small">' + esc(sh(0)) + '</span></div>' : '<div class="li"><div class="li-main"><b>First drafts</b><small>3 days before the deadline</small></div><span class="strong small">' + esc(sh(3)) + '</span></div><div class="li"><div class="li-main"><b>All content due</b><small>Final deadline</small></div><span class="strong small pk">' + esc(sh(0)) + '</span></div>', kd[2]);
+    $('.who b', kd[1]).textContent = D.who + ' team'; $('.who small', kd[1]).textContent = 'Usually replies within a day';
+    put('.meta', '<span><i class="ph-duotone ph-storefront"></i>' + esc(info[0]) + '</span>', kd[1]);
+    // content
+    var ct = $('[data-pane="content"] .card'); $('.tabs [data-tab="content"] .n').textContent = T;
+    $('.cd-sub', ct).parentElement.innerHTML = P.map(function (p) {
+      var on = p.st === 'approved' || p.st === 'submitted';
+      return '<div class="cd-sub"><div class="thumb"' + (on ? '' : ' style="display:grid;place-items:center;background:var(--pink-50)"') + '>' + (on ? '<img src="../../../img/' + p.img + '.jpg" alt="">' + (p.vid ? '<span class="play"><i class="ph-fill ph-play"></i></span>' : '') : '<i class="ph-duotone ph-plus-circle" style="font-size:34px;color:var(--pink)"></i>') + '</div><div><h3>' + esc(p.name) + '</h3><p class="small muted">' + (on ? done ? 'Approved ' + esc(at(1)) : 'Sent to ' + W : 'Not uploaded yet') + '</p><span class="badge ' + row[p.st][0] + ' mt-8">' + row[p.st][1] + '</span></div><div class="row wrap">' + (on ? '<button class="btn btn-sm btn-ghost" data-toast="' + esc(p.name) + ' downloaded">Download</button>' : '<a class="btn btn-sm btn-soft" href="../studio/"><i class="ph-bold ph-magic-wand"></i>Make it in studio</a><button class="btn btn-sm btn-primary" data-open="m-upload">Upload</button>') + '</div></div>';
+    }).join('');
+    put('#up-d', P.map(function (p) { return '<option>' + esc(p.name) + '</option>'; }).join('')); $('.cd-drop').dataset.toast = 'Your file was added';
+    // timeline
+    put('[data-pane="timeline"] .tl-list', steps([[0, 'check', dc ? 'Campaign agreed in Messages' : 'Invitation accepted', dc ? 'You both accepted the campaign card' : 'You accepted the invitation from ' + D.who, dc ? '' : done ? at(19) : '1 Dec 2026'], [1, 'signature', 'Agreement signed', 'Both sides approved the agreement', dc ? '' : agreed], [1, 'shield-check', 'Payment protected', fee + ' held safely by Social Tap', dc ? '' : agreed], [2, 'upload-simple', 'Content uploaded', T + (T > 1 ? ' pieces' : ' piece') + ' to send', done ? at(5) : D.sub ? 'This week' : 'By ' + D.due], [3, 'eye', 'Content approved', D.who + ' checks your content', done ? at(1) : 'After you upload'], [5, 'coins', 'Payment released', 'Within 24 hours of approval', done ? at(0) : 'After approval']]));
+    // agreement
+    var ag = $('[data-pane="agreement"]');
+    var tr = $$('.cd-terms li', ag); tr[0].innerHTML = '<b>Deliverables:</b> ' + D.del.map(esc).join(' and ') + '.'; tr[1].innerHTML = '<b>Deadline:</b> all content submitted by ' + esc(D.due) + '.';
+    $$('.li-main small', ag).forEach(function (s) { s.textContent = dc ? 'Agreed in Messages' : 'Signed ' + agreed; });
+    $$('.li-main b', ag)[1].textContent = D.who;
+    // messages
+    var ms = $('[data-pane="messages"]'); drop($('.card-head .link', ms)); drop($$('a.btn', ms).pop()); drop($('.tabs [data-tab="messages"] .n'));
+    var say = done ? ['Thank you Sarah, everything is approved. It was great working with you!', 'Thank you! I really enjoyed this one.'] : D.sub ? ['Hi Sarah, thanks for sending everything. We\'re looking through it now.', 'Great, let me know if you need any changes.'] : ['Hi Sarah, we\'re looking forward to seeing your ideas for ' + D.camp + '.', 'Thanks! I\'m filming this week and will upload soon.'];
+    var b = $$('.bub', ms); b[0].textContent = say[0]; b[1].textContent = say[1];
+    // payment
+    if (done) {
+      $$('[data-pay-card]').forEach(function (c) { $$('.cd-steps > div', c).forEach(function (x) { x.className = 'on'; }); $('p.muted', c).textContent = 'Released to you on ' + D.due + '.'; });
+      var pb = $('[data-pane="payment"] .card-head .badge'); pb.className = 'badge b-green'; pb.textContent = 'Paid'; drop($('[data-pane="payment"] .note'));
+      $('h2', kd[0]).innerHTML = '<i class="ph-duotone ph-check-circle"></i>Payment'; drop($('.page-head [data-open="m-upload"]')); drop($('.card-head [data-open="m-upload"]', ct));
+    }
+    $$('.logo-mark', $('main')).forEach(mk);
+    $$('.page-head .actions a, aside a').forEach(function (a) { if (/Message brand/.test(a.textContent)) toTab(a); });
+    $$('[data-pane="agreement"] a[href="../messages/"]').forEach(toTab);
+    swap({ 'Grind & Co.': D.who, '£150.00': money2(D.fee), '£150': fee });
+  }
+})();

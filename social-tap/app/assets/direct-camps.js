@@ -35,15 +35,15 @@
   if (BRAND && /\/collaborations\//.test(path)) {
     var tb = $('.cl-tbl tbody'); if (!tb) return;
     list.slice().reverse().forEach(function (c) {
-      var tr = document.createElement('tr'); tr.dataset.cat = 'active'; tr.dataset.href = '../collaboration/'; tr.className = 'cl-direct';
-      tr.innerHTML = '<td><div class="who">' + (AV[c.creator] ? '<img class="av" src="../../../img/' + AV[c.creator] + '.jpg" alt="">' : '<span class="av av-txt">' + esc(c.creator.charAt(0)) + '</span>') + '<div><b>' + esc(c.creator) + '</b><small>Agreed in Messages</small></div></div></td>'
+      var tr = document.createElement('tr'); tr.dataset.cat = 'active'; tr.dataset.href = '../collaboration/?c=direct-' + encodeURIComponent(c.id); tr.className = 'cl-direct';
+      tr.innerHTML = '<td>' + (window.stCollabs.person(c.creator) ? '<a class="who" href="../people/?person=' + window.stCollabs.person(c.creator) + '">' : '<a class="who" href="../people/">') + (AV[c.creator] ? '<img class="av" src="../../../img/' + AV[c.creator] + '.jpg" alt="">' : '<span class="av av-txt">' + esc(c.creator.charAt(0)) + '</span>') + '<div><b>' + esc(c.creator) + '</b><small>Agreed in Messages</small></div></a></td>'
         + '<td class="cl-camp"><b>' + esc(c.title) + '</b><span class="tag">Direct campaign</span></td>'
         + '<td><div class="cl-del"><span><i class="ph-bold ph-film-strip"></i>' + esc(c.del) + '</span></div></td>'
         + '<td class="cl-due"><b>' + esc(day(c.due)) + '</b><small>' + esc(left(c.due)) + '</small></td>'
         + '<td><span class="num">£' + esc(c.fee) + '</span></td>'
         + '<td><span class="cl-prot"><i class="ph-fill ph-shield-check"></i>Protected</span></td>'
         + '<td class="cl-prog"><span class="badge b-green">Active</span><small>Waiting for content (0 of 1)</small></td>'
-        + '<td><a class="cl-go" href="../collaboration/" aria-label="Open collaboration"><i class="ph-bold ph-caret-right"></i></a></td>';
+        + '<td><a class="cl-go" href="' + tr.dataset.href + '" aria-label="Open collaboration"><i class="ph-bold ph-caret-right"></i></a></td>';
       tb.insertBefore(tr, tb.firstChild);
     });
     bump('[data-tabs="cl"] [data-tab="all"] .n', list.length); bump('[data-tabs="cl"] [data-tab="active"] .n', list.length);
@@ -52,12 +52,12 @@
   if (!BRAND && /\/collaborations\//.test(path)) {
     var mine = list.filter(function (c) { return c.creator === 'Sarah M.'; }), rows = $('#cl-rows'); if (!mine.length || !rows) return;
     mine.slice().reverse().forEach(function (c) {
-      var tr = document.createElement('tr'); tr.dataset.cat = 'active'; tr.dataset.href = '../collaboration/'; tr.className = 'cl-direct';
+      var tr = document.createElement('tr'); tr.dataset.cat = 'active'; tr.dataset.href = '../collaboration/?c=direct-' + encodeURIComponent(c.id); tr.className = 'cl-direct';
       tr.innerHTML = '<td style="padding-left:22px"><div class="who"><span class="logo-mark" style="background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b>Grind &amp; Co.</b><small>' + esc(c.title) + '</small></div></div></td>'
         + '<td><div class="cl-type"><i class="ph-bold ph-chat-circle-dots pk"></i>Direct<br>campaign</div></td>'
         + '<td><span class="badge b-pink">Active</span></td><td class="num">£' + esc(c.fee) + '</td>'
         + '<td>' + esc(day(c.due)) + '<small class="due">' + esc(left(c.due)) + '</small></td><td class="small">' + esc(c.del) + '</td>'
-        + '<td><a class="btn btn-xs btn-primary" href="../collaboration/#content">Submit content</a></td>';
+        + '<td><a class="btn btn-xs btn-primary" href="' + tr.dataset.href + '#content">Submit content</a></td>';
       rows.insertBefore(tr, rows.firstChild);
     });
     bump('[data-tabs="cl"] [data-tab="all"] .n', mine.length); bump('[data-tabs="cl"] [data-tab="active"] .n', mine.length);
