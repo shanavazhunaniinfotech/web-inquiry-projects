@@ -8,9 +8,16 @@ const SPARK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 A.BOT = BOT;
 /* o: k (state key), t (title), x (intro), ph, al (label), b (button), run(words), doc (text used when only a file is added), chips [[label, fn, icon]], busy, small, out (html under the box) */
 /* after an answer: slide down to the results. They start at [data-air], or straight after the box. Nothing moves when a pop-up or another page opened instead */
-A.aiShow = (k, n) => setTimeout(() => { const ov = document.querySelectorAll('.b-ov'), box = [...document.querySelectorAll(`[data-ak="${k}"]`)].pop(); if (!box || (n != null && ov.length > n) || (ov.length && !box.closest('.b-ov'))) return;
-  const el = document.querySelector(`[data-air="${k}"]`) || box.nextElementSibling; if (!el) return; const behavior = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
-  if (box.closest('.b-ov')) el.scrollIntoView({ behavior, block: 'nearest' }); else { const y0 = scrollY, top = Math.max(0, el.getBoundingClientRect().top + y0 - 96), at = A.path; window.scrollTo({ top, behavior }); setTimeout(() => { if (scrollY === y0 && A.path === at) window.scrollTo(0, top); }, 1000); } }, 90);
+A.aiShow = (k, n) => requestAnimationFrame(() => requestAnimationFrame(() => { const ov = document.querySelectorAll('.b-ov'), box = () => [...document.querySelectorAll(`[data-ak="${k}"]`)].pop(), b = box(); if (!b || (n != null && ov.length > n) || (ov.length && !b.closest('.b-ov'))) return;
+  const find = () => { const x = box(); return document.querySelector(`[data-air="${k}"]`) || (x && x.nextElementSibling); }, el = find(); if (!el) return; const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (b.closest('.b-ov')) { el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' }); return; }
+  /* one even glide: it starts gently, slows down at the end, and follows the results if the page grows on the way. Any scroll, tap or key from the person stops it */
+  const goal = () => { const e = find(); return e ? Math.min(document.documentElement.scrollHeight - innerHeight, Math.max(0, e.getBoundingClientRect().top + scrollY - 96)) : scrollY; };
+  const from = scrollY, at = A.path, ms = Math.min(1100, 550 + Math.abs(goal() - from) * .35), id = glide = {}, stop = () => { if (glide === id) glide = null; EV.forEach(e => removeEventListener(e, stop, true)); }; let last = 0, run = 0;
+  if (still) { window.scrollTo(0, goal()); return; } EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true }));
+  const step = t => { if (glide !== id) return; if (A.path !== at) { stop(); return; } /* a slow frame never makes a jump */ run += last ? Math.min(40, t - last) : 0; last = t; const p = Math.min(1, run / ms), q = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; window.scrollTo(0, from + (goal() - from) * q); if (p < 1) requestAnimationFrame(step); else stop(); };
+  requestAnimationFrame(step); }));
+let glide = null; const EV = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 const thenShow = (k, s, ms, f) => { const n = document.querySelectorAll('.b-ov').length; A.busyThen(s, k + '_bz', ms, () => { f(); A.aiShow(k, n); }); };
 A.aiBox = o => { const s = A.cur(), id = 'ai_' + o.k, dk = o.k + '_doc', busy = s[o.k + '_bz'];
   const go = () => { const v = (s[o.k] || '').trim() || (s[dk] ? o.doc || '' : ''); if (!v) { A.toast(o.need || 'Tell us what you need first.'); return; } s[o.k] = v; A.did && A.did('ai'); thenShow(o.k, s, 600, () => o.run(v)); };
