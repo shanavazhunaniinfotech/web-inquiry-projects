@@ -191,6 +191,7 @@
     var s = CR.pageSt[p.id] || {}, on = s.blocks || ['video', 'note', 'products', 'terms', 'disclosure'];
     return X.subnav('cr-sell') + head({ title: 'My <span class="pk">pages</span>', sub: 'Your shoppable pages. You can change your own words and choose blocks; prices, products and terms always come from the brand.' }) +
       '<div class="tabs mt-16">' + ps.map(function (x) { return '<a class="tab' + (x.id === p.id ? ' is-active' : '') + '" href="' + L('sales-pages', '?p=' + x.id) + '">' + esc(x.name) + '</a>'; }).join('') + '</div>' +
+      (D.pending(p.id).length ? '<div class="sx-banner sx-banner--warn mt-16" id="pg-price"><i class="ph-duotone ph-tag"></i><div><b>' + esc(D.BIZ[p.biz].name) + ' changed ' + (D.pending(p.id).length > 1 ? 'some prices' : 'a price') + '. Your page keeps the old price until you approve.</b> ' + D.pending(p.id).map(function (x) { return esc(x.name) + ': ' + money(x.from) + ' → ' + money(x.to); }).join(' · ') + '</div><button type="button" class="btn btn-sm btn-primary" id="pg-price-ok" data-p="' + p.id + '">Approve new price' + (D.pending(p.id).length > 1 ? 's' : '') + '</button></div>' : '') +
       '<div class="grid g-main mt-16"><section class="card"><div class="card-head"><h2><i class="ph-duotone ph-squares-four"></i>Page blocks</h2><span class="badge ' + (s.sent ? 'b-amber">Waiting for approval · ' + esc(s.ver) : s.approved ? 'b-green">Live · ' + esc(s.ver) : s.back ? 'b-red">Sent back' : p.status === 'Live' ? 'b-green">Live · ' + esc(p.ver) : 'b-amber">' + esc(p.status)) + '</span></div>' +
       (s.back ? '<p class="sx-err-t">Sent back: ' + esc(s.back) + '</p>' : '') + '<ul class="list">' + BLOCKS.map(function (b) { var lock = b[0] === 'disclosure' || b[0] === 'products'; return '<li class="li"><div class="li-main"><b>' + b[1] + '</b><small>' + b[2] + '</small></div>' + (lock ? '<span class="badge no-dot"><i class="ph-bold ph-lock-simple"></i> Required</span>' : '<label class="toggle"><input type="checkbox" data-blk="' + b[0] + '"' + (on.indexOf(b[0]) > -1 ? ' checked' : '') + ' aria-label="Show ' + esc(b[1]) + '"><span></span></label>') + '</li>'; }).join('') + '</ul>' +
       '<div class="field mt-12"><label for="pg-note">Why I love it</label><textarea class="textarea" id="pg-note" rows="3" maxlength="300">' + esc(s.note || 'I wear this on repeat. Light, easy to style and it washes well.') + '</textarea><span class="hint">Price, discount and delivery can\'t be changed here. Ask the brand.</span></div>' +
@@ -198,6 +199,12 @@
       '<section class="card card-soft"><div class="card-head"><h3><i class="ph-duotone ph-device-mobile"></i>Preview</h3></div><div class="sx-phone"><span class="badge b-ink no-dot">Ad · Paid partnership with ' + esc(C.name) + '</span><b class="mt-8">' + esc(p.name) + '</b><small class="muted">' + esc(p.url) + ' · ' + esc(s.ver || p.ver) + '</small><p class="small mt-8" id="pg-pv">' + esc(s.note || 'I wear this on repeat. Light, easy to style and it washes well.') + '</p></div>' + X.kv([['Visits', String(p.visits)], ['Orders', String(p.orders)], ['Conversion', esc(p.conv)]]) + '</section></div>';
   };
   X.AFTER['sales-pages'] = function () {
+    var ok = $('#pg-price-ok'); if (ok) ok.addEventListener('click', function () {
+      var id = ok.dataset.p, o = D.CAT.ok[id] = D.CAT.ok[id] || {}, l = D.pending(id); l.forEach(function (x) { o[x.id] = x.to; }); D.saveCat(); ok.disabled = true;
+      X.log('page', C.name + ' approved new prices on ' + D.PAGES[id].name + '.', '', C.name);
+      if (window.stLink) window.stLink.note('brand', C.name + ' approved the new price', l.map(function (x) { return x.name + ': ' + money(x.to); }).join(', ') + ' is now live on ' + D.PAGES[id].name + '.', 'app/brand/sales-landing/index.html?p=' + id);
+      X.toast('Approved. Your page shows the new price now.'); setTimeout(function () { location.reload(); }, 900);
+    });
     var b = $('#pg-send'); if (!b) return;
     var n = $('#pg-note'); n.addEventListener('input', function () { $('#pg-pv').textContent = n.value; });
     b.addEventListener('click', function () {
@@ -252,6 +259,11 @@
     'grind-gift': ['Grind & Co. gift card', 'grind', 'From £10', 'post4.jpg'], 'halo-cut': ['Cut & colour at Halo Hair Studio', 'halo', '£65.00', 'p9.jpg'],
     'halo-gift': ['Halo Hair Studio gift card', 'halo', 'From £25', 'post4.jpg']
   };
+  // a name or price the brand changed in its catalogue shows here too (QA B-085)
+  Object.entries({ handbag: 'P-01', trainers: 'P-02', jacket: 'P-03', latte: 'E-01', 'halo-cut': 'S-01' }).forEach(function (m) {
+    var e = D.CAT.edit[m[1]] || {}; if (e.name) POOL[m[0]][0] = m[0] === 'halo-cut' ? e.name.replace(/ \(.*\)$/, '') + ' at Halo Hair Studio' : e.name;
+    if (e.price != null) POOL[m[0]][2] = e.price ? money(e.price) : 'Free';
+  });
   var PICKS0 = [{ id: 'cosy', name: 'Slow weekend mornings', items: ['beans', 'latte', 'grind-gift'] }, { id: 'treat', name: 'Treat yourself', items: ['handbag', 'halo-cut', 'halo-gift'] }];
   CR.picksBy = CR.picksBy || {};
   var shopUrl = '../../../shop/sarah-picks/?c=' + ME;

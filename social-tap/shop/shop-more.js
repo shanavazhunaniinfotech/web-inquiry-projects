@@ -22,13 +22,15 @@
   S.pages['events'] = function () {
     S.shell({ who: { seller: 'grind', home: '#' } });
     const SES = [['2026-04-11', 10, 0, 12, 7], ['2026-04-18', 10, 0, 12, 11], ['2026-04-25', 10, 0, 12, 12], ['2026-04-30', 18, 30, 10, 2]];
-    const TIERS = [['std', 'Standard ticket', 35, 1, '2-hour class, coffee and pastries'], ['duo', 'Bring a friend (2 people)', 60, 2, 'Two places, save £10'], ['kit', 'Class + barista kit', 55, 1, 'Take home a milk jug and latte art pen']];
+    // name, price and words the café saved in its catalogue; the pair and kit tickets move with the standard price (QA B-085)
+    const E1 = S.catEdit('E-01'), EVN = E1.name || 'Latte art masterclass', EP = E1.price != null ? E1.price : 35, SAVE = Math.min(10, EP);
+    const TIERS = [['std', 'Standard ticket', EP, 1, '2-hour class, coffee and pastries'], ['duo', 'Bring a friend (2 people)', 2 * EP - SAVE, 2, SAVE ? 'Two places, save ' + money(SAVE) : 'Two places'], ['kit', 'Class + barista kit', EP + 20, 1, 'Take home a milk jug and latte art pen']];
     let s = 0, q = { std: 1, duo: 0, kit: 0 };
     const left = i => SES[i][3] - SES[i][4], places = () => TIERS.reduce((a, t) => a + q[t[0]] * t[3], 0), total = () => TIERS.reduce((a, t) => a + q[t[0]] * t[2], 0);
     main().innerHTML = `<div class="sh-wrap">${adFor()}<div class="sh-main-side"><div>
       <div style="border-radius:22px;overflow:hidden;aspect-ratio:16/7;margin-bottom:18px"><img src="${IMG}post12.jpg" alt="Grind & Co. coffee bar" style="width:100%;height:100%;object-fit:cover"></div>
-      <span class="sh-chip"><i class="ph-fill ph-coffee"></i>Class · 2 hours</span><h1 class="sh-h1" style="margin-top:10px">Latte art <em>masterclass</em></h1>
-      <p class="sh-p">Learn to steam milk properly and pour hearts, tulips and rosettas with our head barista. Small groups, all equipment provided. Ages 16+.</p>
+      <span class="sh-chip"><i class="ph-fill ph-coffee"></i>Class · 2 hours</span><h1 class="sh-h1" style="margin-top:10px">${esc(EVN.replace(/ ?\S+$/, ''))} <em>${esc(EVN.split(' ').pop())}</em></h1>
+      <p class="sh-p">${E1.desc ? esc(E1.desc) : 'Learn to steam milk properly and pour hearts, tulips and rosettas with our head barista. Small groups, all equipment provided. Ages 16+.'}</p>
       <section class="sh-card"><h2 class="sh-h2">1. Choose a session</h2><div class="sh-opts" id="ses"></div></section>
       <section class="sh-card" id="tiers-card"><h2 class="sh-h2">2. Tickets</h2><div id="tiers"></div></section>
       <section class="sh-card" id="who-card"><h2 class="sh-h2">3. Your details</h2>${contact('ev')}${fill('ev')}${demoCard}</section></div>
@@ -50,16 +52,16 @@
         if (!S.check($('#who-card'))) return;
         const ref = 'GC-E' + S.nextId('ev', 310), d = fromYmd(SES[s][0]), n = places();
         SES[s][4] += n;
-        S.sale({ kind: 'ticket', biz: 'grind', ref, item: 'Latte art masterclass · ' + TIERS.filter(t => q[t[0]]).map(t => t[1] + (q[t[0]] > 1 ? ' × ' + q[t[0]] : '')).join(', '), list: total(), paid: total(), value: total(), buyer: $('#ev-name').value.trim(), when: S.saleWhen(d, SES[s][1], SES[s][2]), ts: S.saleTs(d) });
+        S.sale({ kind: 'ticket', biz: 'grind', ref, item: EVN + ' · ' + TIERS.filter(t => q[t[0]]).map(t => t[1] + (q[t[0]] > 1 ? ' × ' + q[t[0]] : '')).join(', '), list: total(), paid: total(), value: total(), buyer: $('#ev-name').value.trim(), when: S.saleWhen(d, SES[s][1], SES[s][2]), ts: S.saleTs(d) });
         const evTo = $('#ev-name').value.trim(), evPaid = gbp(total());   // kept now: the form is gone when the email opens (S-028)
-        S.emailData = () => ({ to: evTo, seller: 'Grind & Co.', what: 'Latte art masterclass', when: dLong(d) + ', ' + t12(SES[s][1], SES[s][2]), qty: n + ' place' + (n > 1 ? 's' : ''), total: evPaid, ref });
+        S.emailData = () => ({ to: evTo, seller: 'Grind & Co.', what: EVN, when: dLong(d) + ', ' + t12(SES[s][1], SES[s][2]), qty: n + ' place' + (n > 1 ? 's' : ''), total: evPaid, ref });
         main().innerHTML = `<div class="sh-narrow">${done('ticket', 'You\'re going!', `${n} place${n > 1 ? 's' : ''} on ${dFull(d)}, ${t12(SES[s][1], SES[s][2])}. We've emailed your tickets.`, `<div class="sh-qr" style="margin:0 auto 10px">${qr(ref)}</div><p class="sh-small sh-muted">Show this at the door to check in · ${ref}</p><p>${emailLink('ticket')}</p>`)}</div>`;
       }
       if (e.target.closest('#wl-go')) {
         if (!S.check($('#side'))) return;
         const d = fromYmd(SES[s][0]);
         const wlTo = $('#wl-name') ? $('#wl-name').value.trim() : 'You';
-        S.emailData = () => ({ to: wlTo, seller: 'Grind & Co.', what: 'Latte art masterclass, ' + dLong(d), until: 'Mon 23 Mar, 4:05pm', link: '#' });
+        S.emailData = () => ({ to: wlTo, seller: 'Grind & Co.', what: EVN + ', ' + dLong(d), until: 'Mon 23 Mar, 4:05pm', link: '#' });
         $('#wl-out').innerHTML = `<div class="sh-note sh-note--green"><i class="ph-duotone ph-check-circle"></i><p><b>You're on the list, number 3.</b> We'll email you if a place frees up.</p></div><button type="button" class="sh-link" id="wl-demo"><i class="ph-bold ph-magic-wand"></i>Demo: a place frees up</button>`;
         $('#wl-go').disabled = true;
       }
@@ -123,10 +125,11 @@
     const tab = ['quote', 'comp', 'survey'].includes(qs.get('tab')) ? qs.get('tab') : 'quote';
     // the quote form belongs to the business whose creator link brought the customer here (Grind & Co. office catering), otherwise Halo bridal hair
     const came = S.cameFrom(['grind']), cater = qs.get('k') === 'office-catering' || !!(came && came.page && /shop\/enquire\//.test(came.page.path));
-    const QB = cater ? { biz: 'grind', mark: 'G&amp;', bg: '#2A2A34', name: 'Grind &amp; Co.', who: 'Grind &amp; Co.', title: 'Office catering quote · Grind &amp; Co.', date: 'Date you need it', n: ['Up to 10', '11–25', '26–50', 'More than 50'], nq: 'How many people?', where: ['Delivered to our office (Greater Manchester)', 'Collected from 8 Tib Street'], ph: 'Dietary needs, timings, drinks?', what: 'Office catering' }
+    const QB = cater ? { biz: 'grind', mark: 'G&amp;', bg: '#2A2A34', name: 'Grind &amp; Co.', who: 'Grind &amp; Co.', title: esc(S.catEdit('Q-01').name || 'Office catering quote') + ' · Grind &amp; Co.', date: 'Date you need it', n: ['Up to 10', '11–25', '26–50', 'More than 50'], nq: 'How many people?', where: ['Delivered to our office (Greater Manchester)', 'Collected from 8 Tib Street'], ph: 'Dietary needs, timings, drinks?', what: 'Office catering' }
       : { biz: 'halo', mark: 'H', bg: '#E31276', name: 'Halo Hair Studio', who: 'Halo', title: 'Bridal hair quote · Halo Hair Studio', date: 'Wedding date', n: ['1 (just me)', '2–3', '4–6', '7 or more'], nq: 'How many people need styling?', where: ['At the salon', 'At my venue (Greater Manchester)'], ph: 'Style ideas, timings, trial needed?', what: 'Bridal hair' };
     S.shell({ who: { sub: 'Requests and entries' }, biz: [QB.biz, 'spring', 'grind'] });
     const perms = id => `<div class="sh-field"><span>Keep in touch? <small>optional, untick any time</small></span><label class="sh-check"><input type="checkbox" id="${id}-p1"><span>Email me offers from this business</span></label><label class="sh-check"><input type="checkbox" id="${id}-p2"><span>Email me news from Social Tap</span></label></div>`;
+    const P3 = ['handbag', 'trainers', 'jacket'].map(k => S.PRODUCTS[k]);
     main().innerHTML = `<div class="sh-narrow"><h1 class="sh-h1">Ask, enter or <em>tell us</em></h1><p class="sh-p sh-muted">Three examples of what a creator's link can lead to.</p>
       ${tabs([['quote', 'Request a quote'], ['comp', 'Enter a competition'], ['survey', 'Quick survey']], tab)}
       <section data-pane="quote"${tab === 'quote' ? '' : ' hidden'}><div class="sh-card" id="q">
@@ -138,9 +141,9 @@
         <button class="btn btn--pink btn--md" data-send="q">Send request</button><span class="sh-err" data-dup="q">You've already sent a request with this email. ${QB.who} will reply to that one.</span></div></section>
       <section data-pane="comp"${tab === 'comp' ? '' : ' hidden'}><div class="sh-card" id="c">
         <div style="border-radius:16px;overflow:hidden;aspect-ratio:16/6;margin-bottom:14px"><img src="${IMG}post10.jpg" alt="" style="width:100%;height:100%;object-fit:cover"></div>
-        <h2 class="sh-h2">Win the Spring Edit wardrobe, worth £330</h2><p class="sh-p">The Willow handbag, Cloud runner trainers and Harbour jacket. Closes <b>Sun 3 May 2026 at 11:59pm UK time</b>. Winner picked at random on 6 May.</p>
+        <h2 class="sh-h2">Win the Spring Edit wardrobe, worth ${money(P3.reduce((a, p) => a + p.price, 0))}</h2><p class="sh-p">${S.catEdit('P-01').name || S.catEdit('P-02').name || S.catEdit('P-03').name ? P3.map(p => esc(p.name)).join(', ').replace(/, ([^,]*)$/, ' and $1') : 'The Willow handbag, Cloud runner trainers and Harbour jacket'}. Closes <b>Sun 3 May 2026 at 11:59pm UK time</b>. Winner picked at random on 6 May.</p>
         <ul class="sh-list sh-small" style="margin-bottom:14px"><li><i class="ph-fill ph-check-circle"></i>UK residents aged 18 or over.</li><li><i class="ph-fill ph-check-circle"></i>One entry per person. Free to enter, no purchase needed.</li><li><i class="ph-fill ph-check-circle"></i>Promoted by Spring Edit Ltd. <button type="button" class="sh-link" id="c-tc">Full terms</button></li></ul>
-        ${contact('c')}${field('Which piece would you wear first?', '<select class="sh-in" id="c-a" data-req><option value="">Choose one</option><option>Willow leather handbag</option><option>Cloud runner trainers</option><option>Harbour leather jacket</option></select>', 'Choose an answer')}
+        ${contact('c')}${field('Which piece would you wear first?', '<select class="sh-in" id="c-a" data-req><option value="">Choose one</option>' + P3.map(p => '<option>' + esc(p.name) + '</option>').join('') + '</select>', 'Choose an answer')}
         <label class="sh-check"><input type="checkbox" id="c-18" data-req><span>I'm 18 or over and live in the UK.<span class="sh-err">You must be 18+ and in the UK to enter.</span></span></label>${perms('c')}${fill('c', 'Sarah Jones', 'sarah.jones@example.com')}
         <div><button class="btn btn--pink btn--md" data-send="c">Enter competition</button></div><span class="sh-err" data-dup="c">This email has already entered. It's one entry per person, so your first entry stands.</span></div></section>
       <section data-pane="survey"${tab === 'survey' ? '' : ' hidden'}><div class="sh-card" id="v">
@@ -178,6 +181,7 @@
      ====================================================================== */
   S.pages['voucher'] = function () {
     const tab = ['claim', 'gift', 'download', 'member'].includes(qs.get('tab')) ? qs.get('tab') : 'claim', gs = qs.get('s') === 'grind' ? 'grind' : 'halo';
+    const D1 = S.catEdit('D-01'), DLN = (D1.name || 'Spring styling guide').replace(/ \(PDF\)$/, ''), DLP = D1.price != null ? D1.price : 5, M1 = S.catEdit('M-01'), MBP = M1.price != null ? M1.price : 12;
     S.shell({ who: { sub: 'Vouchers, gift cards and more' }, biz: ['grind', 'halo', 'spring'] });
     main().innerHTML = `<div class="sh-narrow">${adFor()}<h1 class="sh-h1">Vouchers, gift cards <em>and more</em></h1><p class="sh-p sh-muted">Four more things a creator's link can lead to.</p>
       ${tabs([['claim', 'Claim a voucher'], ['gift', 'Buy a gift card'], ['download', 'Digital download'], ['member', 'Membership trial']], tab)}
@@ -192,11 +196,11 @@
         ${field('Message', '<textarea class="sh-in" id="gf-msg" maxlength="200" placeholder="Happy Easter!"></textarea>', '', 'optional, up to 200 characters')}${fill('gf', 'Lily Khan', 'lily.khan@example.com')}${demoCard}
         <button class="btn btn--pink btn--md" id="gf-go">Pay £${gs === 'grind' ? 25 : 50}</button></div></section>
       <section data-pane="download"${tab === 'download' ? '' : ' hidden'}><div class="sh-card" id="dl">
-        <div class="sh-dl"><img src="${IMG}post10.jpg" alt=""><div><h2 class="sh-h2">Spring styling guide</h2><small class="sh-muted">PDF · 24 pages · no delivery needed</small><div class="sh-price"><b>£5</b></div><small class="sh-muted">Sold by Spring Edit Ltd</small></div></div>
-        <p class="sh-p">Maya's 24-page guide to building a capsule wardrobe from 12 pieces. Download straight away; we also email you the link.</p>
-        ${contact('dl')}${fill('dl', 'Sarah Jones', 'sarah.jones@example.com')}${demoCard}<button class="btn btn--pink btn--md" id="dl-go">Pay £5 and download</button></div></section>
+        <div class="sh-dl"><img src="${IMG}post10.jpg" alt=""><div><h2 class="sh-h2">${esc(DLN)}</h2><small class="sh-muted">PDF · 24 pages · no delivery needed</small><div class="sh-price"><b>${money(DLP)}</b></div><small class="sh-muted">Sold by Spring Edit Ltd</small></div></div>
+        <p class="sh-p">${S.catEdit('D-01').desc ? esc(S.catEdit('D-01').desc) : 'Maya\'s 24-page guide to building a capsule wardrobe from 12 pieces. Download straight away; we also email you the link.'}</p>
+        ${contact('dl')}${fill('dl', 'Sarah Jones', 'sarah.jones@example.com')}${demoCard}<button class="btn btn--pink btn--md" id="dl-go">${DLP ? 'Pay ' + money(DLP) + ' and download' : 'Download for free'}</button></div></section>
       <section data-pane="member"${tab === 'member' ? '' : ' hidden'}><div class="sh-card" id="mb">
-        <h2 class="sh-h2">Grind &amp; Co. Coffee Club: first month free</h2><p class="sh-p">A free drink every week and 10% off beans. Free for 1 month, then £12 a month. Cancel any time.</p>
+        <h2 class="sh-h2">Grind &amp; Co. Coffee Club: first month free</h2><p class="sh-p">A free drink every week and 10% off beans. Free for 1 month, then ${money(MBP)} a month. Cancel any time.</p>
         <ul class="sh-list sh-small" style="margin-bottom:14px"><li><i class="ph-fill ph-check-circle"></i>We'll remind you 3 days before your first payment on Mon 20 Apr 2026.</li><li><i class="ph-fill ph-check-circle"></i>Your sign-up counts once you confirm your email.</li></ul>
         ${contact('mb')}${fill('mb')}${demoCard}<button class="btn btn--pink btn--md" id="mb-go">Start my free month</button></div></section></div>`;
     bindTabs();
@@ -219,8 +223,8 @@
       }
       if (e.target.closest('#dl-go')) {
         if (!S.check($('#dl'))) return;
-        S.sale({ kind: 'order', biz: 'spring', ref: 'SE-D' + S.nextId('dl', 410), item: 'Spring styling guide (PDF download)', list: 5, paid: 5, value: 5, buyer: $('#dl-name').value.trim(), st: 'delivered' });
-        $('#dl').innerHTML = done('download-simple', 'Your guide is ready', 'Paid £5.00. Your download link works 3 times over the next 30 days, and it\'s in your email too.', '<button class="btn btn--pink btn--md" id="dl-file"><i class="ph-bold ph-file-pdf"></i>Download the guide</button><p class="sh-small sh-muted" id="dl-left" style="margin-top:10px">3 downloads left · until 19 Apr 2026</p>');
+        S.sale({ kind: 'order', biz: 'spring', ref: 'SE-D' + S.nextId('dl', 410), item: DLN + ' (PDF download)', list: DLP, paid: DLP, value: DLP, buyer: $('#dl-name').value.trim(), st: 'delivered' });
+        $('#dl').innerHTML = done('download-simple', 'Your guide is ready', (DLP ? 'Paid ' + gbp(DLP) + '. ' : '') + 'Your download link works 3 times over the next 30 days, and it\'s in your email too.', '<button class="btn btn--pink btn--md" id="dl-file"><i class="ph-bold ph-file-pdf"></i>Download the guide</button><p class="sh-small sh-muted" id="dl-left" style="margin-top:10px">3 downloads left · until 19 Apr 2026</p>');
       }
       if (e.target.closest('#dl-file')) { const l = $('#dl-left'), n = +(l.dataset.n || 3) - 1; l.dataset.n = n; l.textContent = n > 0 ? n + ' download' + (n > 1 ? 's' : '') + ' left · until 19 Apr 2026' : 'No downloads left. Message Spring Edit if you need it again.'; if (n <= 0) $('#dl-file').disabled = true; toast('Demo: the guide would download now'); }
       if (e.target.closest('#mb-go')) {
@@ -229,7 +233,7 @@
         $('#mb').innerHTML = done('envelope-simple-open', 'Check your email', `We've sent a link to ${esc($('#mb-email').value)}. Click it to start your free month.`, '<button type="button" class="sh-link" id="mb-ok"><i class="ph-bold ph-magic-wand"></i>Demo: I clicked the link</button>');
       }
       if (e.target.closest('#mb-ok')) S.sale({ kind: 'claim', biz: 'grind', ref: 'GC-M' + S.nextId('mb', 260), item: 'Coffee Club: first month free', buyer: mbName, st: 'confirmed' });
-      if (e.target.closest('#mb-ok')) $('#mb').innerHTML = done('coffee', 'Welcome to the Coffee Club', 'Your free month has started. Show your membership QR at the till for your weekly drink. First payment of £12 on Mon 20 Apr 2026, with a reminder 3 days before.', `<div class="sh-qr" style="margin:0 auto 10px">${qr('club-' + Date.now())}</div><p class="sh-small sh-muted">Cancel any time from your account.</p>`);
+      if (e.target.closest('#mb-ok')) $('#mb').innerHTML = done('coffee', 'Welcome to the Coffee Club', 'Your free month has started. Show your membership QR at the till for your weekly drink. First payment of ' + money(MBP) + ' on Mon 20 Apr 2026, with a reminder 3 days before.', `<div class="sh-qr" style="margin:0 auto 10px">${qr('club-' + Date.now())}</div><p class="sh-small sh-muted">Cancel any time from your account.</p>`);
     });
   };
 })();

@@ -64,9 +64,9 @@ window.SXD = (function () {
     { code: 'HALO-VIP', creator: 'sarah', biz: 'halo', camp: 'Halo spring slots', off: '£10 off', st: 'Awaiting approval', uses: 0, buyers: 0, first: 0, refunded: 0, disc: 0, net: 0, comm: 0, limit: '30 uses', dates: '1 Apr – 30 Apr 2026' }
   ];
   var CATALOGUE = [
-    { id: 'P-01', biz: 'spring', type: 'product', name: 'Handbag', price: 100, stock: '14 in stock', st: 'Live', src: 'Shopify', img: 'goal-sales.jpg' },
-    { id: 'P-02', biz: 'spring', type: 'product', name: 'Trainers', price: 80, stock: '22 in stock', st: 'Live', src: 'Shopify', img: 'post10.jpg' },
-    { id: 'P-03', biz: 'spring', type: 'product', name: 'Jacket', price: 150, stock: '6 in stock', st: 'Live', src: 'Shopify', img: 'goal-launch.jpg' },
+    { id: 'P-01', biz: 'spring', type: 'product', name: 'Handbag', price: 100, stock: '14 in stock', st: 'Live', src: 'Shopify', img: 'goal-sales.jpg', desc: 'A soft, structured everyday bag in full-grain leather. Fits a 13" tablet, with an inside zip pocket and an adjustable strap.' },
+    { id: 'P-02', biz: 'spring', type: 'product', name: 'Trainers', price: 80, stock: '22 in stock', st: 'Live', src: 'Shopify', img: 'post10.jpg', desc: 'Light, cushioned trainers for everyday miles. Recycled knit upper and a grippy rubber sole.' },
+    { id: 'P-03', biz: 'spring', type: 'product', name: 'Jacket', price: 150, stock: '6 in stock', st: 'Live', src: 'Shopify', img: 'goal-launch.jpg', desc: 'A relaxed biker jacket in buttery leather with a quilted lining. Black is in stock; Camel is a pre-order.' },
     { id: 'P-04', biz: 'spring', type: 'product', name: 'Ankle boots', price: 110, stock: 'Out of stock in size 5', st: 'Live', src: 'Shopify', img: 'feed3.jpg' },
     { id: 'P-05', biz: 'spring', type: 'product', name: 'Silk scarf', price: 40, stock: '30 in stock', st: 'Live', src: 'Shopify', img: 'feed7.jpg' },
     { id: 'P-06', biz: 'spring', type: 'product', name: 'Free sample: hand cream', price: 0, stock: '40 left', st: 'Live', src: 'Social Tap', img: 'feed5.jpg' },
@@ -91,5 +91,19 @@ window.SXD = (function () {
     { id: 'F-02', biz: 'halo', type: 'form', sub: 'competition', name: 'Win a balayage', price: 0, stock: 'Closes 15 Apr 2026', st: 'Live', src: 'Social Tap', img: 'hp2-blonde.jpg' },
     { id: 'Q-01', biz: 'grind', type: 'enquiry', name: 'Office catering quote', price: 0, stock: 'Min. 10 people', st: 'Live', src: 'Social Tap', img: 'post11.jpg' }
   ];
-  return { IMG: IMG, BIZ: BIZ, CREATORS: CREATORS, R: R, PAGES: PAGES, CODES: CODES, CATALOGUE: CATALOGUE, NOW: 'Fri 20 Mar 2026, 2:05pm' };
+  // Catalogue edits are kept in localStorage "st-cat", so a saved change shows on every screen and in the shop (QA B-085).
+  // edit = what changed on an item, draft = saved but not live, add = new items, ok = prices a creator approved for their page.
+  // Orders and bookings keep the price they were placed at. shop/shop.js reads the same key.
+  var CAT = {}, BASE = {};
+  try { CAT = JSON.parse(localStorage.getItem('st-cat')) || {}; } catch (e) { /* private mode */ }
+  ['edit', 'draft', 'ok'].forEach(function (k) { CAT[k] = CAT[k] || {}; }); CAT.add = CAT.add || [];
+  CATALOGUE.forEach(function (i) { BASE[i.id] = Object.assign({}, i); Object.assign(i, CAT.edit[i.id] || {}); });
+  CAT.add.forEach(function (i) { CATALOGUE.push(Object.assign({}, i)); });
+  function saveCat() { try { localStorage.setItem('st-cat', JSON.stringify(CAT)); return true; } catch (e) { return false; } }
+  function item(id) { return CATALOGUE.filter(function (i) { return i.id === id; })[0]; }
+  // a price change on a creator's landing page waits for that creator's approval (client's sales brief: "renewed approval for changes to price")
+  var PAGE_ITEMS = { 'maya-spring': ['P-01', 'P-02', 'P-03'], 'ben-picks': ['P-01', 'P-02', 'P-03'] };
+  function pagePrice(page, id) { var o = (CAT.ok[page] || {})[id]; return o != null ? o : BASE[id].price; }
+  function pending(page) { return (PAGE_ITEMS[page] || []).filter(function (id) { return pagePrice(page, id) !== item(id).price; }).map(function (id) { return { id: id, name: item(id).name, from: pagePrice(page, id), to: item(id).price }; }); }
+  return { CAT: CAT, BASE: BASE, saveCat: saveCat, item: item, PAGE_ITEMS: PAGE_ITEMS, pagePrice: pagePrice, pending: pending, IMG: IMG, BIZ: BIZ, CREATORS: CREATORS, R: R, PAGES: PAGES, CODES: CODES, CATALOGUE: CATALOGUE, NOW: 'Fri 20 Mar 2026, 2:05pm' };
 })();

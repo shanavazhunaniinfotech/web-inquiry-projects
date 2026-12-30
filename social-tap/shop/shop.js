@@ -84,6 +84,19 @@
   };
   // products a brand made in the builder ("Create a new page" in Create a campaign) live in the shared demo state
   if (window.stLink) window.stLink.pages().forEach(p => { if (p.prod && !PRODUCTS[p.id]) PRODUCTS[p.id] = { id: p.id, seller: p.biz, name: p.name, price: +p.prod.price || 0, ref: p.id.toUpperCase(), imgs: [p.img], pos: 'center', desc: p.prod.desc || 'New from ' + p.biz + '.', opt: null }; });
+  // changes the brand saved in its catalogue (localStorage "st-cat", app/assets/sales-data.js) show here too (QA B-085)
+  const CAT = (() => { try { return JSON.parse(localStorage.getItem('st-cat')) || {}; } catch (e) { return {}; } })();
+  const catEdit = id => (CAT.edit || {})[id] || {};
+  const PRICE0 = {}; Object.values(PRODUCTS).forEach(p => { PRICE0[p.id] = { price: p.price, name: p.name }; });   // orders placed before a change keep these
+  // on Maya's own page a new price waits for Maya's approval, as the client's brief asks; everywhere else it is live at once
+  const onMaya = /\/maya-spring-edit\//.test(location.pathname) || new URLSearchParams(location.search).get('via') === 'maya', mayaOk = (CAT.ok || {})['maya-spring'] || {};
+  Object.entries({ 'P-01': 'handbag', 'P-02': 'trainers', 'P-03': 'jacket', 'P-06': 'sample' }).forEach(([id, k]) => {
+    const e = catEdit(id), p = PRODUCTS[k];
+    if (e.name) p.name = e.name; if (e.desc) p.desc = e.desc;
+    if (e.price != null || mayaOk[id] != null) p.price = onMaya && k !== 'sample' ? (mayaOk[id] != null ? mayaOk[id] : p.price) : e.price != null ? e.price : p.price;
+    if (k === 'sample' && p.price > 0) p.sample = false;
+  });
+  (CAT.add || []).filter(i => i.st === 'Live' && (i.type === 'product' || i.type === 'digital')).forEach(i => { PRODUCTS[i.id] = { id: i.id, seller: i.biz, name: i.name, price: +i.price || 0, ref: i.id, imgs: [i.img], pos: 'center', desc: i.desc, opt: null }; });
   const CODES = { MAYA10: { code: 'MAYA10', pct: 10, creator: 'maya', seller: 'spring', ends: '3 May 2026', status: 'Live' } };
   // codes a brand set in Create a campaign work at checkout once the campaign is published (approval/draft codes don't)
   const CAT2SHOP = { 'P-01': 'handbag', 'P-02': 'trainers', 'P-03': 'jacket' };
@@ -318,7 +331,7 @@
 
   const SHOP = window.SHOP = {
     $, $$, R, IMG, esc, money, gbp, NOW, DAYS, DAYS_L, MON, t12, dLong, dFull, dt, addH, ymd, fromYmd, ukZone, nyTime,
-    SELLERS, CREATORS, PRODUCTS, CODES, linkCode, SRC, store, nextId, qs, toast, modal, closeModal, qr, EMAILS, emailHTML, showEmail, emailLink,
+    SELLERS, CREATORS, PRODUCTS, PRICE0, catEdit, CODES, linkCode, SRC, store, nextId, qs, toast, modal, closeModal, qr, EMAILS, emailHTML, showEmail, emailLink,
     shell, check, field, sumRows, cameFrom, sale, saleWhen, saleTs, switchTab, pages: {}, emailData: null
   };
 

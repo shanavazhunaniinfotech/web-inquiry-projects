@@ -274,7 +274,7 @@ window.SX = (function () {
       toast(DEMO.filter(function (d) { return d[0] === k; })[0][1] + (e.target.checked ? ': on' : ': off'));
       setTimeout(function () { location.reload(); }, 700);
     });
-    $('[data-demo-reset]', panel).addEventListener('click', function () { try { if (window.stLink) window.stLink.reset(); else { localStorage.removeItem(KEY); localStorage.removeItem('st-link'); } } catch (er) { /* */ } toast('Demo data reset'); setTimeout(function () { location.reload(); }, 600); });
+    $('[data-demo-reset]', panel).addEventListener('click', function () { try { if (window.stLink) window.stLink.reset(); else { localStorage.removeItem(KEY); localStorage.removeItem('st-link'); localStorage.removeItem('st-cat'); } } catch (er) { /* */ } toast('Demo data reset'); setTimeout(function () { location.reload(); }, 600); });
   }
 
   // ------------------------------------------------------------------ export (§18: every report, row count + filters before download, logged)

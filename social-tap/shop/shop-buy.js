@@ -7,10 +7,15 @@
   const main = () => $('main');
   const img = (p, i = 0) => IMG + p.imgs[i];
 
+  // the Halo service and Grind class shown on creators' pages, with any change the business saved in its catalogue
+  const se = S.catEdit('S-01'), ee = S.catEdit('E-01'), sd = /£([\d.]+) deposit/.exec(se.stock || '');
+  const SVC = { name: (se.name || 'Cut & colour').replace(/ \(.*\)$/, ''), price: se.price != null ? se.price : 65, dep: se.stock ? (sd ? +sd[1] : 0) : 15 };
+  const EVT = { name: ee.name || 'Latte art masterclass', price: ee.price != null ? ee.price : 35 };
+
   /* ---------- shared: basket lines → prices ---------- */
   // items: [{p, opt, q}]; code applies only to the seller it belongs to
   function price(items, codeStr, method) {
-    const sub = items.reduce((a, l) => a + PRODUCTS[l.p].price * l.q, 0);
+    const sub = items.reduce((a, l) => a + (l.pr != null ? l.pr : PRODUCTS[l.p].price) * l.q, 0);   // pr = the price when the order was placed
     const code = codeStr ? CODES[codeStr] : null;
     const seller = PRODUCTS[items[0].p].seller;
     const ok = code && code.seller === seller && sub > 0;
@@ -20,13 +25,15 @@
   }
   const parseItems = s => (s || '').split('|').filter(Boolean).map(x => { const [p, opt, q] = x.split('~'); return { p, opt: opt || '', q: Math.max(1, Math.floor(+q) || 1) }; }).filter(l => Object.prototype.hasOwnProperty.call(PRODUCTS, l.p));
   const itemsParam = items => items.map(l => [l.p, l.opt, l.q].join('~')).join('|');
-  const lineName = l => PRODUCTS[l.p].name + (l.opt ? ' · ' + l.opt : '') + (l.q > 1 ? ' × ' + l.q : '');
+  const lineName = l => (l.nm || PRODUCTS[l.p].name) + (l.opt ? ' · ' + l.opt : '') + (l.q > 1 ? ' × ' + l.q : '');
   const ETA = 'Wed 25 – Thu 26 Mar';
 
   /* ---------- orders ---------- */
   const DEMO_ORDER = { id: 'ST-118', at: NOW.getTime(), items: [{ p: 'handbag', opt: 'Tan', q: 1 }], code: 'MAYA10', method: 'delivery', first: 'Sarah', name: 'Sarah Jones', email: 'sarah.jones@example.com', addr: '22 Albert Road, Manchester M20 4PL', card: 'Visa ending 4242', src: S.SRC };
   const orders = () => store.get('orders', {});
-  const getOrder = id => orders()[id] || (id === 'ST-118' || !id ? DEMO_ORDER : null);
+  // an order keeps the names and prices it was placed with, whatever the catalogue says now
+  const keep = o => o && Object.assign({}, o, { items: o.items.map(l => Object.assign({}, l, { pr: l.pr != null ? l.pr : (S.PRICE0[l.p] || PRODUCTS[l.p]).price, nm: l.nm || (S.PRICE0[l.p] || PRODUCTS[l.p]).name })) });
+  const getOrder = id => keep(orders()[id] || (id === 'ST-118' || !id ? DEMO_ORDER : null));
   function saveOrder(o) { const all = orders(); all[o.id] = o; store.set('orders', all); store.set('lastOrder', o.id); }
   function orderMail(o, extra) {
     const pr = price(o.items, o.code, o.method);
@@ -73,7 +80,7 @@
         <div class="sh-card sh-card--soft" style="margin-top:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="${img(PRODUCTS.sample)}" alt="" style="width:76px;height:76px;border-radius:16px;object-fit:cover"><div style="flex:1;min-width:200px"><h3 class="sh-h3">Try before you buy: free leather care sample</h3><p class="sh-p sh-small">Nothing to pay. One per household, while stocks last.</p></div><a class="btn btn--ghost btn--sm" href="../product/index.html?p=sample&via=maya">Get a free sample</a></div>
       </section>
       <section class="sh-section"><div class="sh-section-head"><h2 class="sh-h2">Maya also recommends</h2></div>
-        <a class="sh-card sh-rec" href="../book/index.html?via=maya"><img src="${IMG}p9.jpg" alt=""><div><span class="sh-chip sh-chip--grey">Halo Hair Studio · Manchester</span><h3 class="sh-h3" style="margin-top:8px">My spring colour refresh at Halo</h3><p class="sh-p sh-small sh-muted">Cut &amp; colour, £65 with a £15 deposit. Book online, change it yourself any time.</p></div><span class="btn btn--ghost btn--sm">Book a time</span></a>
+        <a class="sh-card sh-rec" href="../book/index.html?via=maya"><img src="${IMG}p9.jpg" alt=""><div><span class="sh-chip sh-chip--grey">Halo Hair Studio · Manchester</span><h3 class="sh-h3" style="margin-top:8px">My spring colour refresh at Halo</h3><p class="sh-p sh-small sh-muted">${esc(SVC.name)}, ${money(SVC.price)}${SVC.dep ? ' with a ' + money(SVC.dep) + ' deposit' : ''}. Book online, change it yourself any time.</p></div><span class="btn btn--ghost btn--sm">Book a time</span></a>
       </section>
       <section id="terms" class="sh-section"><div class="sh-grid2">
         <div class="sh-card"><h2 class="sh-h2">Offer terms</h2><ul class="sh-list">
@@ -246,7 +253,7 @@
       paint(); if (!S.check(main())) return;
       if (!free && $('#demo-pay') && $('#demo-pay').value === 'fail') { $('#pay-err').hidden = false; $('#pay-err').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       const name = $('#c-name').value.trim();
-      const o = { id: 'ST-' + S.nextId('order', 118), at: NOW.getTime(), items, code, method, first: name.split(' ')[0], name, email: $('#c-email').value.trim(),
+      const o = { id: 'ST-' + S.nextId('order', 118), at: NOW.getTime(), items: items.map(l => Object.assign({}, l, { pr: PRODUCTS[l.p].price, nm: PRODUCTS[l.p].name })), code, method, first: name.split(' ')[0], name, email: $('#c-email').value.trim(),
         addr: method === 'collect' ? 'Collect in store' : [$('#a-1').value, $('#a-2').value, $('#a-3').value.toUpperCase()].map(s => s.trim()).join(', '), card: free ? '' : 'Visa ending 4242',
         src: via === 'maya' ? S.SRC : CREATORS[via] ? CREATORS[via].name + ' • My picks link' : 'Direct', free };
       saveOrder(o);
@@ -265,7 +272,7 @@
      ====================================================================== */
   S.pages['order'] = function () {
     if (qs.get('id') && !getOrder(qs.get('id'))) { S.shell({ who: { seller: 'spring', sub: 'Order' } }); main().innerHTML = `<div class="sh-wrap"><div class="sh-card" style="text-align:center;padding:40px 20px"><div class="sh-big-ic sh-big-ic--amber"><i class="ph-duotone ph-magnifying-glass"></i></div><h1 class="sh-h1">Order not found</h1><p class="sh-p">We can't find order ${esc(qs.get('id'))}. Check the reference in your confirmation email.</p><div class="sh-btns" style="justify-content:center;margin-top:14px"><a class="btn btn--pink" href="../help/index.html">Help with an order</a><a class="btn btn--ghost" href="../index.html">Back to the shop</a></div></div></div>`; return; }
-    const o = getOrder(qs.get('id') || store.get('lastOrder')) || DEMO_ORDER;
+    const o = getOrder(qs.get('id') || store.get('lastOrder')) || keep(DEMO_ORDER);
     const pr = price(o.items, o.code, o.method), sel = SELLERS[pr.seller], placed = new Date(o.at), deadline = addH(placed, 24);
     const F = !!o.free || pr.total === 0;
     const STATES = F ? [['paid', 'Requested · waiting for the seller'], ['accepted', 'Confirmed'], ['dispatched', 'Dispatched'], ['delivered', 'Delivered'], ['declined', 'Seller can\'t send it'], ['timeout', 'Seller didn\'t respond in time']] : [['paid', 'Paid · waiting for the seller'], ['accepted', 'Accepted'], ['dispatched', 'Dispatched'], ['delivered', 'Delivered'], ['overdue', 'Accepted but not dispatched'], ['declined', 'Declined by the seller'], ['timeout', 'Seller didn\'t respond in time'], ['refunded', 'Refund complete'], ['refundfail', 'Refund delayed']];
@@ -319,7 +326,7 @@
           <div class="sh-card"><h2 class="sh-h2">Progress</h2><ol class="sh-tl">${steps.map(s => `<li class="is-${s[0] || 'todo'}"><i class="ph-bold ph-${ic[s[0]]}"></i><b>${s[1]}</b><small>${s[2]}</small>${s[3] || ''}</li>`).join('')}</ol></div>
         </div>
         <aside class="sh-side-sticky"><div class="sh-card"><h2 class="sh-h2">Order ${o.id}</h2>
-          ${o.items.map(l => `<div class="sh-item"><img src="${img(PRODUCTS[l.p])}" alt="" style="object-position:${PRODUCTS[l.p].pos}"><div><b>${esc(PRODUCTS[l.p].name)}</b><small>${esc(l.opt)}${l.q > 1 ? ' · qty ' + l.q : ''}</small></div></div>`).join('')}
+          ${o.items.map(l => `<div class="sh-item"><img src="${img(PRODUCTS[l.p])}" alt="" style="object-position:${PRODUCTS[l.p].pos}"><div><b>${esc(l.nm || PRODUCTS[l.p].name)}</b><small>${esc(l.opt)}${l.q > 1 ? ' · qty ' + l.q : ''}</small></div></div>`).join('')}
           ${sumRows([['Subtotal', F ? 'Free' : gbp(pr.sub)], pr.disc ? ['Code ' + pr.code, '−' + gbp(pr.disc), 'is-minus'] : null, ['Delivery', pr.del ? gbp(pr.del) : 'Free'], F ? ['Total', 'Free', 'is-total'] : ['Paid', total, 'is-total']].filter(Boolean))}
           <dl class="sh-kv sh-small" style="margin-top:12px"><dt>Seller</dt><dd>${esc(sel.legal)}</dd><dt>${o.method === 'collect' ? 'Collect' : 'Deliver to'}</dt><dd>${esc(o.method === 'collect' ? sel.name + ', ' + sel.addr : o.addr)}</dd><dt>${F ? 'Payment' : 'Paid with'}</dt><dd>${esc(F ? 'Nothing to pay' : (o.card || 'Nothing to pay'))}</dd></dl>
           <div class="sh-btns" style="margin-top:16px;flex-direction:column">
@@ -345,9 +352,9 @@
     trainers: { k: 'p', p: 'trainers', opt: 'UK 6', note: 'Comfy from day one.' },
     jacket: { k: 'p', p: 'jacket', opt: 'Black', note: 'The one I reach for every day.' },
     serum: { k: 'p', p: 'serum', opt: '30 ml', note: 'Keeps my colour shiny.' },
-    latte: { k: 'l', img: 'post12.jpg', t: 'Latte art masterclass', s: 'grind', price: '£35', href: '../events/index.html?via={c}', cta: 'Book a ticket', note: 'Did this in November. So fun.' },
+    latte: { k: 'l', img: 'post12.jpg', t: EVT.name, s: 'grind', price: money(EVT.price), href: '../events/index.html?via={c}', cta: 'Book a ticket', note: 'Did this in November. So fun.' },
     'grind-gift': { k: 'l', img: 'post4.jpg', t: 'Grind & Co. gift card', s: 'grind', price: 'From £10', href: '../voucher/index.html?tab=gift&s=grind&via={c}', cta: 'Buy a gift card', note: 'The easiest present.' },
-    'halo-cut': { k: 'l', img: 'p9.jpg', t: 'Cut & colour at Halo Hair Studio', s: 'halo', price: '£65', href: '../book/index.html?via={c}', cta: 'Book a time', note: 'Ask for Priya.' },
+    'halo-cut': { k: 'l', img: 'p9.jpg', t: SVC.name + ' at Halo Hair Studio', s: 'halo', price: money(SVC.price), href: '../book/index.html?via={c}', cta: 'Book a time', note: 'Ask for Priya.' },
     'halo-gift': { k: 'l', img: 'post4.jpg', t: 'Halo Hair Studio gift card', s: 'halo', price: 'From £25', href: '../voucher/index.html?tab=gift&via={c}', cta: 'Buy a gift card', note: 'For the person who has everything.' }
   };
   S.pages['picks'] = function () {
@@ -416,7 +423,7 @@
       $('#find').hidden = true; $('#verify').hidden = false; $('#v-code').focus();
     });
     function show(id, act) {
-      const o = getOrder(id) || Object.assign({}, DEMO_ORDER, { id });
+      const o = getOrder(id) || Object.assign({}, keep(DEMO_ORDER), { id });
       const pr = price(o.items, o.code, o.method), sel = SELLERS[pr.seller];
       $('#find').hidden = true; $('#verify').hidden = true;
       $('#found').innerHTML = `<div class="sh-card"><div class="sh-section-head"><h2 class="sh-h2">Order ${o.id}</h2><span class="sh-chip sh-chip--green">Delivered Wed 25 Mar</span></div>

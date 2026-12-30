@@ -13,6 +13,19 @@
     cutcolour: { id: 'cutcolour', name: 'Cut & colour', mins: 90, price: 65, sat: 70, dep: 15, pay: 'deposit', confirm: 'auto', desc: 'Cut, all-over colour and finish. £15 deposit to book.' },
     balayage: { id: 'balayage', name: 'Balayage', mins: 180, price: 120, dep: 30, pay: 'deposit', confirm: 'manual', desc: 'Hand-painted highlights. Priya checks every request first.' }
   };
+  const SV0 = JSON.parse(JSON.stringify(SV));   // bookings made before a change keep the price they were booked at
+  // changes the salon saved in its catalogue (QA B-085)
+  Object.entries({ 'S-01': 'cutcolour', 'S-02': 'balayage', 'S-04': 'consult' }).forEach(([id, k]) => {
+    const e = S.catEdit(id), v = SV[k], f = e.f || {}, dep = /£([\d.]+) deposit/.exec(e.stock || '');
+    if (e.name) v.name = e.name.replace(/ \(.*\)$/, '');
+    if (e.price != null) { if (v.sat) v.sat = e.price + v.sat - v.price; v.price = e.price; if (v.pay === 'none' && e.price) v.pay = 'venue'; }
+    if (e.stock) { v.dep = dep ? +dep[1] : 0; v.pay = v.dep ? 'deposit' : v.price ? 'venue' : 'none'; v.desc = v.desc.replace(/ £\d+ deposit to book\./, v.dep ? ' ' + money(v.dep) + ' deposit to book.' : ''); }
+    if (v.pay === 'deposit' && v.dep > v.price) v.dep = v.price;
+    if (!v.price) { v.pay = 'none'; delete v.sat; }
+    if (f['e-dur']) v.mins = { '15 minutes': 15, '45 minutes': 45, '60 minutes': 60, '90 minutes': 90, '2.5 hours': 150 }[f['e-dur']] || v.mins;
+    if (e.desc) v.desc = esc(e.desc);
+  });
+  const svOf = b => Object.assign({}, SV0[b.sv], b.svs || {});   // the service as this customer booked it
   const ST = {
     priya: { id: 'priya', name: 'Priya', role: 'Senior stylist', img: IMG + 'p7.jpg', locs: ['deansgate'] },
     jess: { id: 'jess', name: 'Jess', role: 'Colour specialist', img: IMG + 'p16.jpg', locs: ['deansgate', 'didsbury'] },
@@ -61,16 +74,16 @@
   const toBiz = (b, was) => {
     const x = sx(), d = fromYmd(b.date), moved = was && (was.date !== b.date || was.h !== b.h || was.m !== b.m), gone = b.status === 'cancelled';
     if (!moved && !gone) return;
-    const p = moved ? { was: S.saleWhen(fromYmd(was.date), was.h, was.m), date: S.saleWhen(d, b.h, b.m), ts: S.saleTs(d), staff: ST[b.staff].name, list: priceOn(SV[b.sv], d), due: due(b), match: 'Moved by the customer with Manage my booking. Counted as one booking.' } : { st: 'cancelled', out: 'reversed', comm: 0, pay: b.refunded ? 'refunded' : b.paid ? 'paid' : 'none', match: 'Cancelled by the customer with Manage my booking.' };
+    const p = moved ? { was: S.saleWhen(fromYmd(was.date), was.h, was.m), date: S.saleWhen(d, b.h, b.m), ts: S.saleTs(d), staff: ST[b.staff].name, list: priceOn(svOf(b), d), due: due(b), match: 'Moved by the customer with Manage my booking. Counted as one booking.' } : { st: 'cancelled', out: 'reversed', comm: 0, pay: b.refunded ? 'refunded' : b.paid ? 'paid' : 'none', match: 'Cancelled by the customer with Manage my booking.' };
     x.rec = x.rec || {}; x.rec[b.ref] = Object.assign(x.rec[b.ref] || {}, p);
     try { localStorage.setItem(SXK, JSON.stringify(x)); } catch (e) { /* private mode */ }
   };
   const allBk = () => { const a = Object.assign({}, DEMO_BK, store.get('bookings', {})); Object.keys(a).forEach(k => { a[k] = fromBiz(a[k]); }); return a; };
   const getBk = ref => allBk()[ref];
   const saveBk = b => { const was = getBk(b.ref); toBiz(b, was); const a = store.get('bookings', {}); a[b.ref] = b; store.set('bookings', a); };
-  const due = b => { const sv = SV[b.sv]; return priceOn(sv, fromYmd(b.date)) - b.paid; };
+  const due = b => { const sv = svOf(b); return priceOn(sv, fromYmd(b.date)) - b.paid; };
   function bkMail(b, extra) {
-    const sv = SV[b.sv], d = fromYmd(b.date);
+    const sv = svOf(b), d = fromYmd(b.date);
     return Object.assign({ to: b.name + ' <' + b.email + '>', from: 'Halo Hair Studio via Social Tap', seller: 'Halo Hair Studio', first: b.first, ref: b.ref, service: sv.name, when: whenTxt(b), time: t12(b.h, b.m), tz: ukZone(d),
       staff: ST[b.staff].name, where: 'Halo Hair Studio, ' + LOC[b.loc].addr, paid: gbp(b.paid), due: gbp(due(b)), price: gbp(priceOn(sv, d)), cutoff: dLong(new Date(d.getTime() - 2 * 864e5)) + ', ' + t12(b.h, b.m),
       deadline: 'Sat 21 Mar, 2:05pm', link: '../manage-booking/index.html?t=' + b.token, old: b.old || '' }, extra || {});
@@ -181,7 +194,7 @@
         return;
       }
       const name = $('#b-name').value.trim();
-      const b = { ref: 'HH-' + S.nextId('bk', 2050), sv: sel.sv, loc: sel.loc, staff: s.staff, date: s.date, h: s.h, m: s.m, name, first: name.split(' ')[0], email: $('#b-email').value.trim(), tel: $('#b-tel').value.trim(), paid: sv.pay === 'deposit' ? sv.dep : 0, status: sv.confirm === 'manual' ? 'requested' : 'confirmed', via: via || '', token: Math.random().toString(36).slice(2, 7), ny: ny() };
+      const b = { ref: 'HH-' + S.nextId('bk', 2050), sv: sel.sv, svs: { name: sv.name, price: sv.price, sat: sv.sat, dep: sv.dep, mins: sv.mins, pay: sv.pay }, loc: sel.loc, staff: s.staff, date: s.date, h: s.h, m: s.m, name, first: name.split(' ')[0], email: $('#b-email').value.trim(), tel: $('#b-tel').value.trim(), paid: sv.pay === 'deposit' ? sv.dep : 0, status: sv.confirm === 'manual' ? 'requested' : 'confirmed', via: via || '', token: Math.random().toString(36).slice(2, 7), ny: ny() };
       saveBk(b);
       // connected demo: the new booking goes to Sales & Bookings (changes made later in Manage my booking keep this one record)
       const full = priceOn(sv, d);
@@ -198,7 +211,7 @@
      ====================================================================== */
   S.pages['booking-confirmed'] = function () {
     if (qs.get('ref') && !getBk(qs.get('ref'))) { S.shell({ who: { seller: 'halo', home: '../halo-hair-studio/index.html' } }); main().innerHTML = `<div class="sh-wrap"><div class="sh-card" style="text-align:center;padding:40px 20px"><div class="sh-big-ic sh-big-ic--amber"><i class="ph-duotone ph-magnifying-glass"></i></div><h1 class="sh-h1">Booking not found</h1><p class="sh-p">We can't find booking ${esc(qs.get('ref'))}. Check the reference in your confirmation email.</p><div class="sh-btns" style="justify-content:center;margin-top:14px"><a class="btn btn--pink" href="../manage-booking/index.html">Find my booking</a></div></div></div>`; return; }
-    const b = getBk(qs.get('ref')) || DEMO_BK['HH-2041'], sv = SV[b.sv], d = fromYmd(b.date), req = b.status === 'requested';
+    const b = getBk(qs.get('ref')) || DEMO_BK['HH-2041'], sv = svOf(b), d = fromYmd(b.date), req = b.status === 'requested';
     S.shell({ who: { seller: 'halo', home: '../halo-hair-studio/index.html' } });
     S.emailData = id => bkMail(b);
     const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), b.h, b.m), end = new Date(start.getTime() + sv.mins * 60e3);
@@ -249,7 +262,7 @@
         const v = $('#m-verify'); if (v) { $('#m-dc').addEventListener('click', () => $('#m-code').value = CODE); v.addEventListener('click', () => { $('#m-bad').classList.remove('is-on'); if (!S.check($('#c'))) return; if ($('#m-code').value !== CODE) { $('#m-bad').classList.add('is-on'); return; } step = 'review'; render(); }); }
         return;
       }
-      const sv = SV[b.sv], d = fromYmd(b.date), cutoff = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 2, b.h, b.m);
+      const sv = svOf(b), d = fromYmd(b.date), cutoff = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 2, b.h, b.m);
       const head = `<div class="sh-narrow"><h1 class="sh-h1">Manage my <em>booking</em></h1>${stepsBar({ review: 1, change: 2, costs: 3, done: 5, cancelled: 5 }[step])}`;
       if (step === 'review' || step === 'cancelled') {
         const cancelled = step === 'cancelled' || b.status === 'cancelled';
@@ -332,7 +345,7 @@
     }
     function cancel() {
       const late = near(), refund = late ? 0 : b.paid;
-      modal({ title: 'Cancel this booking?', sub: SV[b.sv].name + ', ' + whenTxt(b), body: `<div class="sh-card sh-card--soft" style="padding:14px">${sumRows([['Paid', gbp(b.paid)], ['Refund', gbp(refund), 'is-total']])}<p class="sh-small" style="margin:8px 0 0">${b.paid === 0 ? 'Nothing was paid, so there\'s nothing to refund.' : late ? 'Why: it\'s within 48 hours of your appointment, so under the booking terms the deposit is kept.' : 'Why: you\'re cancelling more than 48 hours before, so your deposit is refunded in full to your Visa ending 4242.'}</p></div>
+      modal({ title: 'Cancel this booking?', sub: svOf(b).name + ', ' + whenTxt(b), body: `<div class="sh-card sh-card--soft" style="padding:14px">${sumRows([['Paid', gbp(b.paid)], ['Refund', gbp(refund), 'is-total']])}<p class="sh-small" style="margin:8px 0 0">${b.paid === 0 ? 'Nothing was paid, so there\'s nothing to refund.' : late ? 'Why: it\'s within 48 hours of your appointment, so under the booking terms the deposit is kept.' : 'Why: you\'re cancelling more than 48 hours before, so your deposit is refunded in full to your Visa ending 4242.'}</p></div>
         <div style="margin-top:14px">${field('Reason', '<select class="sh-in" id="cx-why" data-req><option value="">Choose a reason</option><option>I can\'t make it any more</option><option>I booked by mistake</option><option>I found another time elsewhere</option><option>Something else</option></select>', 'Choose a reason')}</div>
         ${late ? '<p class="sh-small">Think the fee is wrong? <button type="button" class="sh-link" data-chat="I\'d like to dispute a cancellation fee for ' + b.ref + '">Ask us to review it</button></p>' : ''}${b.repeat ? '<p class="sh-small sh-muted">This cancels only this appointment. Your future ones stay booked.</p>' : ''}`,
         foot: '<button class="btn btn--ghost btn--sm" data-x>Keep my booking</button><button class="btn btn--pink btn--sm" id="cx-go">Cancel booking</button>',
