@@ -216,7 +216,7 @@ A.route = () => {
 };
 /* tabs stay on one line. When they don't fit they slide, with an arrow at each end; the open tab is always in view */
 const slide = n => { const max = n.scrollWidth - n.clientWidth, x = Math.abs(n.scrollLeft); n.classList.toggle('mr', max > 2 && x < max - 2); n.classList.toggle('ml', max > 2 && x > 2); };
-const tabsFit = () => { $$('.a-tw').forEach(t => t.classList.toggle('wd', t.scrollWidth > t.clientWidth + 1)); $$('.a-main.a-st>:last-child').forEach(e => e.style.setProperty('--st', Math.min(96, innerHeight - e.offsetHeight - 24) + 'px')); tabsRow(); };
+const tabsFit = () => { $$('.a-tw').forEach(t => t.classList.toggle('wd', t.scrollWidth > t.clientWidth + 1)); $$('.a-main.a-st>*').forEach(e => e.style.setProperty('--st', Math.min(96, innerHeight - e.offsetHeight - 24) + 'px')); tabsRow(); };
 const tabsRow = () => $$('.a-tabs').forEach(n => { if (!n._sl) { n._sl = 1; n.addEventListener('wheel', e => { if (n.scrollWidth > n.clientWidth + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.ctrlKey) { const x = n.scrollLeft; n.scrollLeft += e.deltaY; if (n.scrollLeft !== x) e.preventDefault(); } }, { passive: false }); n.addEventListener('scroll', () => slide(n), { passive: true });
   const o = n.querySelector('.on'); if (o && n.scrollWidth > n.clientWidth + 2) { const N = n.getBoundingClientRect(), O = o.getBoundingClientRect(); if (O.right > N.right - 46) n.scrollLeft += O.right - N.right + 46; else if (O.left < N.left + 46) n.scrollLeft -= N.left + 46 - O.left; } } slide(n); });
 let tq; const tabsSoon = () => { if (!tq) tq = requestAnimationFrame(() => { tq = 0; tabsFit(); }); };
