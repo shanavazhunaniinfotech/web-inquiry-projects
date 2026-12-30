@@ -26,6 +26,7 @@
     /* payment cards */
     .pay-card { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
     .pay-card + .pay-card { margin-top: 10px; }
+    .pay-card:has(> .btn) { flex-wrap: wrap; } .pay-card:has(> .btn) .li-main { flex: 999 1 130px; } .pay-card > .btn { flex: 1 0 auto; } /* no room: the button moves under the card name (QA B-083) */
     .pay-brand { width: 60px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none; background: #F6F3F6; }
     .pay-visa { font-family: var(--f-display); font-style: italic; font-weight: 900; color: #1A1F71; font-size: 17px; letter-spacing: -.02em; }
     .pay-mc { position: relative; width: 34px; height: 22px; }
@@ -70,7 +71,11 @@
     .pay-how li { list-style: none; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
     .pay-how li > span { width: 40px; height: 40px; border-radius: 12px; background: var(--pink-50); color: var(--pink); display: grid; place-items: center; font-size: 20px; }
     .pay-how b { color: var(--ink); display: block; }
-    @media (max-width: 1280px) { .pay-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 1280px) { .pay-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      /* half-width cards: the invoice buttons get their own line, so the text keeps its room (QA B-083) */
+      .list > .li.pay-inv { grid-template-columns: 42px minmax(0, 1fr) auto; }
+      .pay-inv .acts { grid-column: 1 / -1; }
+      .pay-inv .acts .btn { flex: 1; } }
     @media (max-width: 1100px) { .pay-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pay-stats > :last-child { grid-column: span 2; } }
     @media (max-width: 680px) {
       .pay-stats { gap: 12px; }
@@ -80,9 +85,6 @@
       .pay-rel .acts { grid-column: 1 / -1; justify-content: stretch; }
       .pay-rel .acts .btn { flex: 1; }
       .pay-rel .done-badge { grid-column: 1 / -1; justify-self: start; }
-      .list > .li.pay-inv { grid-template-columns: 42px minmax(0, 1fr) auto; }
-      .pay-inv .acts { grid-column: 1 / -1; }
-      .pay-inv .acts .btn { flex: 1; }
       .pay-tx-head { padding: 16px 16px 0; } .pay-tx-tools { padding: 14px 16px; }
       .pay-amounts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .pay-steps .arr { display: none; }
