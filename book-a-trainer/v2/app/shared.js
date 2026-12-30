@@ -13,7 +13,7 @@ A.dbox = d => { const x = A.dt(d); return `<span class="a-dt"><b>${x.getDate()}<
 A.provKind = s => org() || lrn() ? (s.org === (org() ? A.me() : 'o1') ? 'Internal' : 'External') : 'External';
 A.taken = s => s.b.filter(x => x.st !== 'Cancelled').length;
 A.per = s => s.type === 'Group' && s.whole ? 'for the whole session' : 'per place';
-A.priceL = s => s.type === 'Group' && !s.whole ? 'Private session' : s.org === A.me() && s.vis === 'Internal' ? 'Free for your team' : `${A.cr(s.price)} <small>${A.per(s)} · ${A.gbp(s.price * A.cprice())}</small>`;
+A.priceL = s => s.type === 'Group' && !s.whole ? 'Private session' : (s.org || s.host) === A.me() && s.vis === 'Internal' ? 'Free for your team' : `${A.cr(s.price)} <small>${A.per(s)} · ${A.gbp(s.price * A.cprice())}</small>`;
 A.goto = h => () => A.go(h);
 
 /* notes kept private to one side, with search, dates, edit and delete */
