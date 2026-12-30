@@ -157,8 +157,9 @@
   function tai(h) {
     var f = $('form', h), i = f.elements.q, up = $('input[type=file]', h), out = $('[data-out]', h), nm = $('[data-fname]', h), er = document.createElement('p'); er.className = 'b-err'; er.hidden = true; er.setAttribute('role', 'alert'); f.appendChild(er);
     function run(q, file) {
-      out.hidden = false; out.innerHTML = '<div class="f-busy"><i></i><i></i><i></i>' + (file ? 'Reading your document…' : 'Finding your trainers…') + '</div>';
+      out.hidden = false; out.innerHTML = '<div class="f-busy"><i></i><i></i><i></i>' + (file ? 'Reading your document…' : 'Finding your trainers…') + '</div>'; see(); var me = ++no;
       setTimeout(function () {
+        if (me !== no) return; // cleared or searched again meanwhile
         var t = (q + ' ' + file).toLowerCase().replace(/[._-]+/g, ' '), sj = subjects(t), ex = false;
         if (sj.length > 1 && !/child development|speech|language|sleep|play/.test(t)) sj = sj.filter(function (x) { return x !== 'Child development'; }); // “nursery” says where, not what
         if (!sj.length && file) { sj = ['Safeguarding', 'Medication', 'Moving and handling']; ex = true; }
@@ -174,8 +175,12 @@
         if (!show.length) g.remove();
       }, 600);
     }
+    // clear: empties the box, the file name and the results
+    var name0 = nm.textContent, no = 0, clr = document.createElement('button'); clr.type = 'button'; clr.className = 'aib-x'; clr.hidden = true; clr.setAttribute('aria-label', 'Clear the search'); clr.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'; i.after(clr);
+    function see() { clr.hidden = !i.value && out.hidden; }
+    clr.addEventListener('click', function () { no++; i.value = ''; nm.textContent = name0; out.hidden = true; out.innerHTML = ''; er.hidden = true; i.removeAttribute('aria-invalid'); see(); i.focus(); });
     f.addEventListener('submit', function (e) { e.preventDefault(); if (letters(i.value) < 3) { er.textContent = 'Tell us what you need in a few words, or upload a document.'; er.hidden = false; i.setAttribute('aria-invalid', 'true'); i.focus(); return; } run(i.value.trim(), ''); });
-    i.addEventListener('input', function () { er.hidden = true; i.removeAttribute('aria-invalid'); });
+    i.addEventListener('input', function () { er.hidden = true; see(); i.removeAttribute('aria-invalid'); });
     up.addEventListener('change', function () { if (!up.files[0]) return; var n = up.files[0].name; nm.textContent = n; er.hidden = true; run(i.value.trim(), n); up.value = ''; });
     h.addEventListener('click', function (e) { var b = e.target.closest('[data-tt]'); if (b) { i.value = b.textContent; er.hidden = true; run(b.textContent, ''); } });
   }
