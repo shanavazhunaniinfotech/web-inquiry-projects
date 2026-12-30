@@ -659,6 +659,10 @@
         if (k === 'saved') document.querySelectorAll('[data-saved-n]').forEach(x => put(x, v));
       });
     };
+    document.addEventListener('click', e => {   // a number box opens its tab
+      const j = e.target.closest('[data-tab-jump]'), t = j && bar.querySelector(`[data-tab="${j.dataset.tabJump}"]`);
+      if (t) { t.click(); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
     new MutationObserver(count).observe(first.parentNode, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-cat'] });
     count();
   });

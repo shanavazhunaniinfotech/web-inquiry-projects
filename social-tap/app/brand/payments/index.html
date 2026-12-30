@@ -305,20 +305,26 @@
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="../../assets/app.js"></script>
+<script src="../../assets/approvals.js"></script>
 <script>
   // Release approvals: approve -> row updates, pending stat counts down
   (function () {
     const list = document.getElementById('rel-list');
     const n = document.querySelector('[data-pending-n]'), amt = document.querySelector('[data-pending-amt]');
     const left = () => [...list.querySelectorAll('.pay-rel:not(.is-done)')];
+    const count = () => {
+      const rest = left();
+      n.textContent = rest.length;
+      amt.textContent = '£' + rest.reduce((s, r) => s + +r.dataset.amt, 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    const who = r => r.querySelector('.who b').textContent.trim();
+    list.querySelectorAll('.pay-rel').forEach(r => r.classList.toggle('is-done', stApprovals.isDone(who(r)))); count(); // also approved in the Content library
     list.addEventListener('click', e => {
       const row = e.target.closest('.pay-rel'); if (!row) return;
-      const name = row.querySelector('.who b').textContent.trim();
+      const name = who(row);
       if (e.target.closest('[data-release]')) {
         row.classList.add('is-done');
-        const rest = left();
-        n.textContent = rest.length;
-        amt.textContent = '£' + rest.reduce((s, r) => s + +r.dataset.amt, 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        stApprovals.approve(name); count();
         window.stToast(row.querySelector('.amt').textContent + ' released to ' + name);
       }
       if (e.target.closest('[data-hold]')) {

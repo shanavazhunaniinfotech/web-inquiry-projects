@@ -22,12 +22,16 @@
     }
     var now = $('.tl-item.now'); if (now && /Revisions requested/.test(now.textContent)) { $('b', now).textContent = 'Version ' + num + ' sent'; $('small', now).textContent = 'Waiting for Grind & Co. to approve'; }
   }
+  if (!BRAND && /\/overview\//.test(path)) {
+    var pn = $('[data-await-n]'), gb = $('[data-grind-st]');
+    if (pn) pn.textContent = 2;
+    if (gb) { gb.className = 'badge b-blue mt-8'; gb.textContent = 'Awaiting approval'; }
+  }
   if (!BRAND && /\/collaborations\//.test(path)) {
     $$('#cl-rows tr').forEach(function (tr) {
       if (!/Grind/.test(tr.textContent) || !/Discover Our New Menu/.test(tr.textContent)) return;
       var b = $('.badge', tr); if (b) { b.className = 'badge b-blue'; b.textContent = 'Awaiting approval'; }
-      if (tr.dataset.cat !== 'awaiting') { var tc = function (k, d) { var n = $('[data-tabs="cl"] [data-tab="' + k + '"] .n'); if (n) n.textContent = Math.max(0, (parseInt(n.textContent, 10) || 0) + d); }; tc(tr.dataset.cat, -1); tc('awaiting', 1); }
-      tr.dataset.cat = 'awaiting';
+      tr.dataset.cat = 'active awaiting'; // app.js counts the tabs again
       var a = $$('a.btn', tr).filter(function (x) { return /Submit content/.test(x.textContent); })[0]; if (a) { a.className = 'btn btn-xs btn-ghost'; a.textContent = 'View ' + v; }
     });
   }

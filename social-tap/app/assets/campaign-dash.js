@@ -87,7 +87,7 @@
     var drafts = st.orders.filter(function (o) { return /AI draft/.test(o.s); }).length, wait = st.orders.filter(function (o) { return /approval/.test(o.s); }).length;
     $('#cd-ai').innerHTML = '<div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><div class="ai-txt"><h3><span class="ai-tag">AI</span>Campaign summary</h3><p class="xs muted">Suggestions only. AI never accepts work or releases money.</p>'
       + '<ul class="small" style="margin:8px 0 0;padding-left:18px">'
-      + (wait ? '<li>' + wait + ' piece' + (wait > 1 ? 's' : '') + ' of content waiting for your approval. Aisha K.\'s TikTok is due a decision by 15 Jan.</li>' : '<li>No content is waiting for your approval.</li>')
+      + (wait ? '<li>2 pieces of content waiting for your approval, both from Aisha K. The TikTok is due a decision by 15 Jan.</li>' : '<li>No content is waiting for your approval.</li>')
       + (drafts ? '<li>' + drafts + ' work order drafted for your review (James T.): check the price and usage rights.</li>' : '')
       + '<li>Sarah M. asked about ad usage rights. It isn\'t agreed yet, so it stays out of her work order.</li>'
       + '<li>Matt H. asked if the brunch stack has a vegan option. Reply in Messages.</li></ul></div>';

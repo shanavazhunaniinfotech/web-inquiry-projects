@@ -182,9 +182,9 @@
   <!-- Library -->
   <section class="lb-filters" id="library">
     <div class="tabs" data-tabs="lib" role="tablist">
-      <button class="tab is-active" data-tab="all">All content <span class="n">124</span></button>
-      <button class="tab" data-tab="mine">My uploads <span class="n">18</span></button>
-      <button class="tab" data-tab="creator">Creator content <span class="n">72</span></button>
+      <button class="tab is-active" data-tab="all">All content <span class="n">22</span></button>
+      <button class="tab" data-tab="mine">My uploads <span class="n">8</span></button>
+      <button class="tab" data-tab="creator">Creator content <span class="n">14</span></button>
       <button class="tab" data-tab="approved">Approved <span class="n">26</span></button>
       <button class="tab" data-tab="published">Published <span class="n">52</span></button>
     </div>
@@ -323,6 +323,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="../../assets/app.js"></script>
+<script src="../../assets/approvals.js"></script>
 <script>
 (function () {
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
@@ -332,23 +333,35 @@
   // combined filtering: tab + type chip + search + selects
   let tab = 'all', type = 'all', onlyPending = false;
   // more sample items so the library has real pages ("Load more" replaced by numbered pages, QA round 1)
+  const approved = el => {   // a waiting item becomes an approved one
+    const name = el.querySelector('h3').textContent;
+    el.dataset.cat = 'creator approved'; el.dataset.st = 'approved';
+    el.querySelector('.lb-st').innerHTML = '<span class="badge b-green">Approved</span>';
+    el.querySelector('.lb-acts .btn').outerHTML = `<button class="btn btn-sm btn-ghost" data-preview><i class="ph-bold ph-eye"></i>View</button><button class="btn btn-sm btn-ghost" data-toast="Downloading ${name}"><i class="ph-bold ph-download-simple"></i>Download</button>`;
+  };
   (function addSamples() {
     const g = $('#lb-grid'), base = $$('.lb-item', g);
     const more = [['Latte Art Close-up', 'Chloe B.', 'ds-chloe.jpg', 'feed1.jpg'], ['Weekend Brunch Reel', 'Amy L.', 'ds-amy.jpg', 'feed2.jpg'], ['Barista Behind the Scenes', 'Daniel O.', 'ds-daniel.jpg', 'feed3.jpg'],
       ['Pastry Counter Carousel', 'Aisha K.', 'ds-aisha.jpg', 'feed4.jpg'], ['Morning Rush Story', 'Matt P.', 'ds-matt.jpg', 'feed5.jpg'], ['Cold Brew Launch', 'James T.', 'ds-james-t.jpg', 'feed7.jpg'],
-      ['Pumpkin Spice Teaser', 'Sarah M.', 'ds-sarah.jpg', 'feed8.jpg'], ['Loyalty Card Promo', 'James R.', 'ds-james-r.jpg', 'feed1.jpg'], ['Team Christmas Photo', 'Chloe B.', 'ds-chloe.jpg', 'feed3.jpg'],
+      ['Winter Menu Story', 'Aisha K.', 'ds-aisha.jpg', 'feed6.jpg'], ['Loyalty Card Promo', 'James R.', 'ds-james-r.jpg', 'feed1.jpg'], ['Team Christmas Photo', 'Chloe B.', 'ds-chloe.jpg', 'feed3.jpg'],
       ['Oat Milk Explainer', 'Amy L.', 'ds-amy.jpg', 'feed6.jpg'], ['New Year Menu Tease', 'Aisha K.', 'ds-aisha.jpg', 'feed2.jpg'], ['Customer Review Clip', 'Matt P.', 'ds-matt.jpg', 'feed4.jpg'],
       ['Bean Origin Story', 'Daniel O.', 'ds-daniel.jpg', 'feed5.jpg'], ['Hot Chocolate Reel', 'Sarah M.', 'ds-sarah.jpg', 'feed7.jpg']];
     more.forEach((m, i) => {
-      const c = base[i % base.length].cloneNode(true);
+      const story = m[0] === 'Winter Menu Story', c = base[story ? 2 : i % base.length].cloneNode(true);
       c.querySelector('h3').textContent = m[0];
       const t = c.querySelector('.thumb > img'); if (t) t.src = '../../../img/' + m[3];
       const who = c.querySelector('.lb-info span'), im = who && who.querySelector('img');
       if (im && !/My upload/.test(who.textContent)) { im.src = '../../../img/' + m[2]; who.lastChild.textContent = m[1]; }
+      if (story) {   // the third item in "Awaiting your approval"
+        c.dataset.cat = 'creator'; c.dataset.st = 'pending';
+        c.querySelector('.lb-st').innerHTML = base[0].querySelector('.lb-st').innerHTML; c.querySelector('.lb-acts').innerHTML = base[0].querySelector('.lb-acts').innerHTML;
+      } else if (c.dataset.st === 'pending') approved(c);
       g.appendChild(c);
     });
   })();
   const items = $$('#lb-grid .lb-item');
+  // the tab numbers count the items in the library (QA B-074)
+  function counts() { $$('[data-tabs="lib"] [data-tab]').forEach(b => { b.querySelector('.n').textContent = b.dataset.tab === 'all' ? items.length : items.filter(el => el.dataset.cat.split(' ').includes(b.dataset.tab)).length; }); }
   function apply() {
     const q = $('#lb-q').value.trim().toLowerCase(), camp = $('#lb-camp').value, who = $('#lb-who').value, st = $('#lb-st').value;
     let n = 0;
@@ -375,12 +388,17 @@
   $$('[data-view]').forEach(b => b.addEventListener('click', () => $('#lb-grid').classList.toggle('is-list', b.dataset.view === 'list')));
 
   // approve from the pending cards
-  let pend = 3;
-  $$('[data-approve]').forEach(b => b.addEventListener('click', () => {
-    const card = b.closest('.lb-pc');
+  function sign(b) {
+    const card = b.closest('.lb-pc'), name = card.querySelector('h3').textContent;
     card.classList.add('is-done');
     b.parentNode.innerHTML = '<span class="badge b-green">Approved · payment released</span>';
-    pend = Math.max(0, pend - 1); $('#pend-n').textContent = pend;
+    items.filter(el => el.dataset.st === 'pending' && el.querySelector('h3').textContent === name).forEach(approved);
+    counts(); $('#pend-n').textContent = stApprovals.left().length;
+  }
+  $$('[data-approve]').forEach(b => { if (stApprovals.isDone(b.dataset.approve)) sign(b); });
+  counts(); $('#pend-n').textContent = stApprovals.left().length;
+  $$('[data-approve]').forEach(b => b.addEventListener('click', () => {
+    stApprovals.approve(b.dataset.approve); sign(b); apply();
     window.stToast && stToast('Approved. ' + b.dataset.approve + ' has been notified');
   }));
 
@@ -407,7 +425,7 @@
     photoSet(th);
     $('#m-prev').classList.add('is-on');
   }
-  $$('[data-preview]').forEach(b => b.addEventListener('click', () => preview(b.closest('.lb-item'), '.lb-info span')));
+  $('#lb-grid').addEventListener('click', e => { const b = e.target.closest('[data-preview]'); if (b) preview(b.closest('.lb-item'), '.lb-info span'); });
   $$('.lb-pc .thumb').forEach(t => { if (!t.querySelector('.ph-images')) return; t.classList.add('is-set'); t.tabIndex = 0; t.setAttribute('role', 'button'); t.setAttribute('aria-label', 'View all photos'); const f = () => preview(t.closest('.lb-pc'), '.meta span'); t.addEventListener('click', f); t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
 })();
 </script>
