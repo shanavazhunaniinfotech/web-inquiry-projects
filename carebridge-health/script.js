@@ -77,13 +77,4 @@
     location.href = `mailto:${to}?subject=${encodeURIComponent('CareBridge Health: ' + v('#ci'))}&body=${encodeURIComponent(body)}`;
     $('#c-s').textContent = `Your email app should open now. If it doesn't, write to us at ${to}.`;
   });
-
-  /* newsletter: preview only */
-  $('#news').addEventListener('submit', e => {
-    e.preventDefault();
-    const m = $('#m'), ok = /^\S+@\S+\.\S+$/.test(m.value.trim()), note = $('#m-e');
-    note.textContent = ok ? 'This is where the sign-up would be confirmed. Nothing was sent, as this is a design preview.' : 'Please enter a full email address, like name@practice.com.';
-    note.classList.toggle('bad', !ok);
-    ok ? m.removeAttribute('aria-invalid') : (m.setAttribute('aria-invalid', 'true'), m.focus());
-  });
 })();
