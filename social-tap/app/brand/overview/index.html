@@ -42,7 +42,7 @@
     <script>
     // the one-sentence ask goes straight into Create Campaign (screen 01), already filled in
     (function () {
-      var f = document.querySelector('.ai-ask'), i = f.querySelector('input'), go = function (e) { e.preventDefault(); e.stopImmediatePropagation(); var v = i.value.trim(); location.href = '../campaign-new/' + (v ? '?q=' + encodeURIComponent(v) + '#step-1' : ''); };
+      var f = document.querySelector('.ai-ask'), i = f.querySelector('input'), go = function (e) { e.preventDefault(); e.stopImmediatePropagation(); var v = i.value.trim(); location.href = '../campaign-new/' + (v ? '?q=' + encodeURIComponent(v) + '#step-1' : '?route=ai#step-1'); };
       f.addEventListener('submit', go, true); f.querySelector('[data-ai-go]').addEventListener('click', go);
     })();
     </script>
@@ -54,29 +54,29 @@
   </section>
 
   <section class="grid g-4">
-    <a class="stat" href="../campaigns/"><div class="stat-ic"><i class="ph-duotone ph-megaphone"></i></div><div><div class="stat-label">Active campaigns</div><div class="stat-val">6</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>1</span>this month</div></div></a>
-    <a class="stat" href="../campaigns/"><div class="stat-ic purple"><i class="ph-duotone ph-users-three"></i></div><div><div class="stat-label">New applications</div><div class="stat-val">12</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>5</span>since yesterday</div></div></a>
+    <a class="stat" href="../campaigns/#live"><div class="stat-ic"><i class="ph-duotone ph-megaphone"></i></div><div><div class="stat-label">Active campaigns</div><div class="stat-val" id="ov-live">6</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>1</span>this month</div></div></a>
+    <a class="stat" href="../campaign/?c=discover-our-new-menu#people"><div class="stat-ic purple"><i class="ph-duotone ph-users-three"></i></div><div><div class="stat-label">New applications</div><div class="stat-val">12</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>5</span>since yesterday</div></div></a>
     <a class="stat" href="../library/"><div class="stat-ic amber"><i class="ph-duotone ph-checks"></i></div><div><div class="stat-label">Content to approve</div><div class="stat-val" data-appr="n">3</div><div class="stat-foot" data-appr="due">2 due this week</div></div></a>
-    <a class="stat" href="../payments/"><div class="stat-ic green"><i class="ph-duotone ph-wallet"></i></div><div><div class="stat-label">Total spend</div><div class="stat-val">£480.00</div><div class="stat-foot">this month · £1,000.00 budget</div></div></a>
+    <a class="stat" href="../payments/"><div class="stat-ic green"><i class="ph-duotone ph-wallet"></i></div><div><div class="stat-label">Spend this month</div><div class="stat-val">£480.00</div><div class="stat-foot">of your £1,000.00 monthly budget</div></div></a>
   </section>
 
   <section class="grid g-main">
     <div class="card">
       <div class="card-head"><h2><i class="ph-duotone ph-megaphone"></i>Your campaigns</h2><a class="link" href="../campaigns/">View all <i class="ph-bold ph-arrow-right"></i></a></div>
       <div class="list">
-        <a class="li" href="../campaigns/">
+        <a class="li" href="../campaign/?c=discover-our-new-menu">
           <div class="thumb" style="width:64px;aspect-ratio:1;flex:none"><img src="../../../img/post12.jpg" alt=""></div>
           <div class="li-main"><b>Discover Our New Menu</b><small>Instagram · TikTok · Ends 20 Dec</small><div class="bar thin mt-8" style="max-width:280px"><span style="--w:75%"></span></div></div>
           <div style="text-align:right"><span class="badge b-green">Live</span><small class="muted xs" style="display:block;margin-top:6px">75% complete</small></div>
         </a>
-        <a class="li" href="../campaigns/">
-          <div class="thumb" style="width:64px;aspect-ratio:1;flex:none"><img src="../../../img/post6.jpg" alt=""></div>
+        <a class="li" href="../campaign/?c=weekend-brunch-buzz">
+          <div class="thumb" style="width:64px;aspect-ratio:1;flex:none"><img src="../../../img/post2.jpg" alt=""></div>
           <div class="li-main"><b>Weekend Brunch Buzz</b><small>Instagram · Ends 28 Dec</small><div class="bar thin mt-8" style="max-width:280px"><span style="--w:60%"></span></div></div>
           <div style="text-align:right"><span class="badge b-green">Live</span><small class="muted xs" style="display:block;margin-top:6px">60% complete</small></div>
         </a>
-        <a class="li" href="../campaign-new/">
-          <div class="thumb" style="width:64px;aspect-ratio:1;flex:none"><img src="../../../img/feed6.jpg" alt=""></div>
-          <div class="li-main"><b>Coffee Lovers Content</b><small>Not launched yet</small><div class="bar thin mt-8" style="max-width:280px"><span style="--w:0%"></span></div></div>
+        <a class="li" id="ov-draft" href="../campaign-new/?c=autumn-menu-launch">
+          <div class="thumb" style="width:64px;aspect-ratio:1;flex:none"><img src="../../../img/goal-local.jpg" alt=""></div>
+          <div class="li-main"><b>Autumn Menu Launch</b><small>Not launched yet</small><div class="bar thin mt-8" style="max-width:280px"><span style="--w:0%"></span></div></div>
           <div style="text-align:right"><span class="badge">Draft</span><small class="link xs" style="display:block;margin-top:6px">Continue setup</small></div>
         </a>
       </div>
@@ -87,7 +87,7 @@
       <div class="list">
         <a class="li" href="../library/"><div class="li-ic"><i class="ph-duotone ph-image"></i></div><div class="li-main"><b data-appr="posts">3 posts to approve</b><small data-appr="names">Sarah M., James R. and Aisha K. sent content</small></div><i class="ph-bold ph-caret-right muted"></i></a>
         <a class="li" href="../messages/"><div class="li-ic"><i class="ph-duotone ph-chat-circle-dots"></i></div><div class="li-main"><b>3 unread messages</b><small>Aisha K. asked about the brief</small></div><i class="ph-bold ph-caret-right muted"></i></a>
-        <a class="li" href="../campaigns/"><div class="li-ic"><i class="ph-duotone ph-user-plus"></i></div><div class="li-main"><b>12 new applications</b><small>For Discover Our New Menu</small></div><i class="ph-bold ph-caret-right muted"></i></a>
+        <a class="li" href="../campaign/?c=discover-our-new-menu#people"><div class="li-ic"><i class="ph-duotone ph-user-plus"></i></div><div class="li-main"><b>12 new applications</b><small>For Discover Our New Menu</small></div><i class="ph-bold ph-caret-right muted"></i></a>
         <a class="li" href="../payments/"><div class="li-ic"><i class="ph-duotone ph-shield-check"></i></div><div class="li-main"><b data-appr="pays">3 payments ready to release</b><small data-appr="sum">£450.00 in total</small></div><i class="ph-bold ph-caret-right muted"></i></a>
       </div>
     </div>
@@ -140,5 +140,23 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="../../assets/app.js"></script>
 <script src="../../assets/approvals.js"></script>
+<script src="../../assets/campaign-store.js"></script>
+<script src="../../assets/st-link.js"></script>
+<script>
+// "Your campaigns" shows a draft that is really in My campaigns > Drafts, and the number box matches the Live tab (QA B-095, B-098)
+(function () {
+  var S = window.stCamp, K = window.stLink, a = document.getElementById('ov-draft'); if (!S || !a) return;
+  var seeds = Object.keys(S.seeds).map(function (k) { return S.seeds[k]; }).filter(function (s) { return S.gone().indexOf(s.id) < 0 && !S.get(s.id); });
+  var mine = S.all(), d = mine.filter(function (r) { return (r.status || 'draft') === 'draft'; })[0] || seeds.filter(function (s) { return s.status === 'draft'; })[0];
+  if (d) {
+    a.href = '../campaign-new/?c=' + encodeURIComponent(d.id);
+    a.querySelector('.li-main b').textContent = d.title || 'Untitled campaign';
+    a.querySelector('img').src = '../../../img/' + (d.img || 'goal-local.jpg');
+  } else a.remove();
+  var on = mine.filter(function (r) { return /^(live|private|paused)$/.test(r.status); }).length + seeds.filter(function (s) { return s.status === 'live'; }).length
+    + (K ? K.camps().filter(function (c) { return !c.seed && !S.get(c.id) && !S.seeds[c.id] && c.status !== 'approval'; }).length : 0);
+  document.getElementById('ov-live').textContent = on;
+})();
+</script>
 </body>
 </html>

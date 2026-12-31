@@ -27,7 +27,7 @@
   // [title, status, image, description, applications, partnerships, spend, when]
   var ROWS = [
     ['Discover Our New Menu', 'live', 'post12.jpg', 'Showcase our new seasonal menu and drive weekday visits.', 24, 5, 320, 'Ends 20 Dec'],
-    ['Weekend Brunch Buzz', 'live', 'post2.jpg', 'Promote our brunch menu to local food lovers and families.', 18, 4, 160, 'Ends 3 Jan'],
+    ['Weekend Brunch Buzz', 'live', 'post2.jpg', 'Promote our brunch menu to local food lovers and families.', 18, 4, 420, 'Ends 28 Dec'],
     ['Local Coffee Lovers', 'submitted', 'feed6.jpg', 'Partner with local creators to share authentic coffee experiences.', 0, 0, 0, 'Awaiting review'],
     ['Summer Tasting Series', 'completed', 'post6.jpg', 'A community tasting experience featuring our limited-edition drinks.', 31, 8, 720, 'Finished 12 Jun 2026'],
     ['Autumn Menu Launch', 'draft', 'goal-local.jpg', 'Create excitement for our new autumn drinks and treats.', 0, 0, 0, 'Draft'],

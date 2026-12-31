@@ -1215,16 +1215,15 @@
   ].map(a => ({ id: a[0], subj: a[1], body: a[2], aud: a[3], filt: a[4], ch: a[5], at: a[6], st: a[7], sent: a[8], del: a[9], open: a[10], click: a[11], rep: a[12] }));
   const pct = (n, d) => d ? Math.round(n / d * 100) + '%' : '—';
   P.broadcast = () => {
-    const towns = Array.from(new Set(BRANDS.map(b => b.city).concat(CREATORS.map(c => c.city)))).sort();
-    const sel = (id, l, opts) => field(l, `<select class="select" id="${id}"><option value="">Any</option>${opts.map(o => `<option>${esc(o)}</option>`).join('')}</select>`);
+    const sel = (id, l) => field(l, `<select class="select" id="${id}" aria-label="${l}"></select>`);
     const all = BC_SEED.concat(LS.get('st-adm-bc', [])).filter(b => b.st === 'Sent');
     const t = all.reduce((x, b) => ({ s: x.s + b.sent, o: x.o + b.open, c: x.c + b.click, r: x.r + b.rep }), { s: 0, o: 0, c: 0, r: 0 });
     return head('Admin · Inbox', 'Messages', 'Send one message to many brands or creators, by email, in their dashboard, or both.') + msgSwitch('broadcast')
       + `<section class="grid g-main adm-bc">
         <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-megaphone-simple"></i>New broadcast</h2></div>
           <p class="lbl">Send to</p><div class="adm-seg mt-8" id="bc-aud" role="radiogroup" aria-label="Send to">${['All', 'Brands', 'Creators'].map((a, i) => `<button type="button" role="radio" aria-checked="${!i}" class="${i ? '' : 'is-on'}" data-aud="${a}"><i class="ph-bold ph-${['users-four', 'storefront', 'user'][i]}"></i>${a === 'All' ? 'Everyone' : a}</button>`).join('')}</div>
-          <div class="grid g-3 mt-16" style="gap:12px">${sel('bc-plan', 'Plan (brands)', ['Starter', 'Growth', 'Pro'])}${sel('bc-town', 'Town', towns)}${sel('bc-cat', 'Category', [])}</div>
-          <p class="adm-bc-n" id="bc-n" aria-live="polite"></p>
+          <div class="grid g-3 mt-16" style="gap:12px">${sel('bc-plan', 'Plan (brands)')}${sel('bc-town', 'Town')}${sel('bc-cat', 'Category')}</div>
+          <div class="row wrap adm-bc-n"><p id="bc-n" aria-live="polite"></p><button type="button" class="link" id="bc-clear" hidden><i class="ph-bold ph-x"></i>Clear filters</button></div>
           ${field('Subject', '<input class="input" id="bc-s" maxlength="90" placeholder="e.g. Christmas opening hours">')}
           ${field('Message', '<textarea class="textarea" id="bc-b" maxlength="1200" placeholder="Write your message. Use {{first_name}} to greet each person by name."></textarea>', '<span id="bc-len">0</span> / 1,200 characters')}
           <div class="grid g-2 mt-8" style="gap:16px"><div><p class="lbl">Send by</p><div class="adm-checkrow mt-8"><label><input type="checkbox" id="bc-email" checked> Email</label><label><input type="checkbox" id="bc-app" checked> In-app</label></div></div>
@@ -1239,20 +1238,28 @@
   };
   P.broadcast.init = () => {
     const st = { aud: 'All' };
-    const cats = { All: Array.from(new Set(BRANDS.map(b => b.ind).concat(CREATORS.map(c => c.niche)))).sort(), Brands: Array.from(new Set(BRANDS.map(b => b.ind))).sort(), Creators: Array.from(new Set(CREATORS.map(c => c.niche))).sort() };
-    const fillCats = () => { const s = $('#bc-cat'), v = s.value; s.innerHTML = '<option value="">Any</option>' + cats[st.aud].map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join(''); };
-    const who = () => {
-      const plan = $('#bc-plan').value, town = $('#bc-town').value, cat = $('#bc-cat').value;
-      const b = st.aud === 'Creators' ? [] : BRANDS.filter(x => x.st === 'Active' && (!plan || x.plan === plan) && (!town || x.city === town) && (!cat || x.ind === cat));
-      const c = st.aud === 'Brands' || plan ? [] : CREATORS.filter(x => x.st === 'Active' && (!town || x.city === town) && (!cat || x.niche === cat));
-      return { b: b.length, c: c.length, n: b.length + c.length, filt: [plan && plan + ' plan', town, cat].filter(Boolean).join(' · ') };
+    const F = { plan: '#bc-plan', town: '#bc-town', cat: '#bc-cat' };
+    const people = BRANDS.filter(x => x.st === 'Active').map(x => ({ k: 'b', plan: x.plan, town: x.city, cat: x.ind })).concat(CREATORS.filter(x => x.st === 'Active').map(x => ({ k: 'c', plan: '', town: x.city, cat: x.niche })));
+    const val = () => ({ plan: $(F.plan).value, town: $(F.town).value, cat: $(F.cat).value });
+    const pick = (v, skip) => people.filter(p => (st.aud === 'All' || (st.aud === 'Brands') === (p.k === 'b')) && Object.keys(F).every(f => f === skip || !v[f] || p[f] === v[f]));
+    // each list shows how many people a choice reaches with the other filters on; a choice that reaches nobody can't be picked (QA A-072)
+    const fill = () => {
+      let v = val(); if (st.aud === 'Creators') v.plan = '';
+      ['cat', 'town', 'plan'].forEach(f => { if (!pick(v).length) v[f] = ''; });
+      Object.keys(F).forEach(f => {
+        const all = f === 'plan' ? ['Starter', 'Growth', 'Pro'] : Array.from(new Set(pick({}).map(p => p[f]))).sort(), hit = pick(v, f);
+        $(F[f]).innerHTML = '<option value="">Any</option>' + all.map(o => { const n = hit.filter(p => p[f] === o).length; return `<option value="${esc(o)}"${n ? '' : ' disabled'}${o === v[f] ? ' selected' : ''}>${esc(o)} (${n})</option>`; }).join('');
+      });
+      $('#bc-clear').hidden = !(v.plan || v.town || v.cat);
     };
-    const count = () => { const w = who(); $('#bc-n').innerHTML = `<i class="ph-bold ph-users"></i> Goes to <b>${w.n}</b> ${w.n === 1 ? 'person' : 'people'}: ${w.b} brand${w.b === 1 ? '' : 's'}, ${w.c} creator${w.c === 1 ? '' : 's'}. Suspended accounts are left out.`; $('#bc-plan').disabled = st.aud === 'Creators'; if (st.aud === 'Creators') $('#bc-plan').value = ''; };
-    $('#bc-aud').addEventListener('click', e => { const b = e.target.closest('[data-aud]'); if (!b) return; st.aud = b.dataset.aud; $$('#bc-aud [data-aud]').forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', String(x === b)); }); fillCats(); count(); });
-    ['#bc-plan', '#bc-town', '#bc-cat'].forEach(s => $(s).onchange = count);
-    $$('[name="bc-when"]').forEach(r => r.onchange = () => { const later = $('[name="bc-when"]:checked').value === 'later'; $('#bc-at').hidden = !later; $('#bc-go span').textContent = later ? 'Schedule broadcast' : 'Send broadcast'; });
+    const who = () => { const v = val(), l = pick(v), b = l.filter(p => p.k === 'b').length; return { b, c: l.length - b, n: l.length, filt: [v.plan && v.plan + ' plan', v.town, v.cat].filter(Boolean).join(' · ') }; };
+    const count = () => { const w = who(); $('#bc-n').innerHTML = `<i class="ph-bold ph-users"></i> Goes to <b>${w.n}</b> ${w.n === 1 ? 'person' : 'people'}: ${w.b} brand${w.b === 1 ? '' : 's'}, ${w.c} creator${w.c === 1 ? '' : 's'}. Suspended accounts are left out.`; $('#bc-plan').disabled = st.aud === 'Creators'; $('#bc-e').textContent = ''; };
+    $('#bc-aud').addEventListener('click', e => { const b = e.target.closest('[data-aud]'); if (!b) return; st.aud = b.dataset.aud; $$('#bc-aud [data-aud]').forEach(x => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-checked', String(x === b)); }); fill(); count(); });
+    Object.values(F).forEach(s => $(s).onchange = () => { fill(); count(); });
+    $('#bc-clear').onclick = () => { Object.values(F).forEach(s => { $(s).value = ''; }); fill(); count(); $(F.plan).disabled ? $(F.town).focus() : $(F.plan).focus(); };
+    $$('[name="bc-when"]').forEach(r => r.onchange = () => { const later = $('[name="bc-when"]:checked').value === 'later'; const at = $('#bc-at'); at.hidden = !later; if (later) { const iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16), d = new Date(); at.min = iso(d); if (!at.value) { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); at.value = iso(d); } } $('#bc-go span').textContent = later ? 'Schedule broadcast' : 'Send broadcast'; });
     $('#bc-ai').onclick = () => { if (!$('#bc-s').value) $('#bc-s').value = 'A quick update from Social Tap'; $('#bc-b').value = `Hi {{first_name}},\n\nWe've made a few changes to help you get more from Social Tap this month. Log in to see what's new, and reply to this message if you have any questions.\n\nThanks,\nThe Social Tap team`; };
-    fillCats(); count();
+    fill(); count();
     $('#bc-b').addEventListener('input', () => { $('#bc-len').textContent = $('#bc-b').value.length.toLocaleString('en-GB'); }); $('#bc-ai').addEventListener('click', () => setTimeout(() => $('#bc-b').dispatchEvent(new Event('input')), 0));
     // scheduled broadcasts whose time has come are sent now
     const saved = LS.get('st-adm-bc', []); let changed = 0;

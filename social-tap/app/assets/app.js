@@ -103,7 +103,7 @@
   let crName = 'Sarah M.';
   try { const k = (JSON.parse(localStorage.getItem('st-sx') || '{}').crAs) || 'sarah'; const c = CR_AS[k]; if (c) { crName = c[0]; ACCT.creator.name = c[0] + ' <i class="ph-fill ph-seal-check verified"></i>'; ACCT.creator.pic = ACCT.creator.mini = `<img src="${IMG}${c[1]}" alt="">`; } } catch (e) { /* keep Sarah */ }
   const PROMO = {
-    brand: ['Need campaign ideas?', 'Tell our AI your goal and get a ready-to-go campaign in minutes.', 'campaign-new', 'Create with AI'],
+    brand: ['Need campaign ideas?', 'Tell our AI your goal and get a ready-to-go campaign in minutes.', 'campaign-new', 'Create with AI', '?route=ai#step-1'],
     creator: ['8 new matches this week', 'Our AI found brand opportunities that fit your audience.', 'opportunities', 'View matches'],
   };
 
@@ -165,7 +165,7 @@
         <div class="side-logo"><a href="${L('overview')}" aria-label="Social Tap home"><img src="${IMG}logo.svg" alt="Social Tap"></a><button class="side-close" data-nav-close aria-label="Close menu"><i class="ph-bold ph-x"></i></button></div>
         <a class="acct" href="${L('profile')}">${a.pic}<div><b>${a.name}</b><small>${a.sub}</small></div><i class="ph-bold ph-caret-up-down muted" style="margin-left:auto"></i></a>
         <nav class="nav">${nav}</nav>
-        <div class="side-promo"><i class="ph-duotone ph-sparkle"></i><b>${p[0]}</b><p>${p[1]}</p><a class="btn btn-sm btn-ghost btn-block" href="${L(p[2])}">${p[3]} <i class="ph-bold ph-arrow-right"></i></a></div>
+        <div class="side-promo"><i class="ph-duotone ph-sparkle"></i><b>${p[0]}</b><p>${p[1]}</p><a class="btn btn-sm btn-ghost btn-block" href="${L(p[2])}${p[4] || ''}">${p[3]} <i class="ph-bold ph-arrow-right"></i></a></div>
         <a class="side-out" href="${APP}login/" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a>
       </aside>`;
     const top = `
@@ -549,7 +549,8 @@
     let gone = ''; try { gone = localStorage.getItem('st-camps-gone') || ''; } catch (e) { /* private mode */ } // campaigns the brand deleted
     if (role === 'brand') {
       add('Person', 'user', [['Sarah M.', 'sarah'], ['James R.', 'james'], ['Aisha K.', 'aisha'], ['Matt T.', 'matt'], ['Chloe B.', 'chloe'], ['Daniel F.', 'daniel'], ['Amy L.', 'amy'], ['James T.', 'jamest'], ['Lily P.', 'lily'], ['Ravi S.', 'ravi'], ['Tom H.', 'tom'], ['Priya N.', 'priya'], ['Marcus D.', 'marcus'], ['Ella W.', 'ella'], ['Ben C.', 'ben']], x => L('people') + '?person=' + x);
-      add('Campaign', 'megaphone-simple', ['Discover Our New Menu', 'Weekend Brunch Buzz', 'Local Coffee Lovers', 'Summer Tasting Series', 'Autumn Menu Launch', 'Sunday Roast Pop-up', 'Christmas Gift Cards', 'Student Loyalty Week', 'Oat Milk Swap', 'Barista Takeover', 'Pumpkin Spice Return', 'Dog-Friendly Café', 'Open Mic Night'].filter(x => !gone.includes('"' + x.toLowerCase().replace('é', 'e').replace(/[^a-z0-9]+/g, '-') + '"')), x => L('campaigns') + '?q=' + q(x));
+      add('Campaign', 'megaphone-simple', ['Discover Our New Menu', 'Weekend Brunch Buzz', 'Local Coffee Lovers', 'Summer Tasting Series', 'Autumn Menu Launch', 'Sunday Roast Pop-up', 'Christmas Gift Cards', 'Student Loyalty Week', 'Oat Milk Swap', 'Barista Takeover', 'Pumpkin Spice Return', 'Dog-Friendly Café', 'Open Mic Night', 'New Year Detox Menu'].filter(x => !gone.includes('"' + x.toLowerCase().replace('é', 'e').replace(/[^a-z0-9]+/g, '-') + '"')), x => L('campaigns') + '?q=' + q(x));
+      try { (JSON.parse(localStorage.getItem('st-camps')) || []).forEach(c => { if (c.title && !rows.some(r => r.k === 'Campaign' && r.t === c.title)) add('Campaign', 'megaphone-simple', [c.title], x => L('campaigns') + '?q=' + q(x)); }); } catch (e) { /* private mode */ }   // the brand's own campaigns and drafts
     } else if (role === 'creator') {
       add('Brand', 'storefront', ['Grind & Co.', 'FitPulse', 'Manchester Winter Market', 'PureSkin', 'EcoHome', 'Manchester Eats', 'StyleHub', 'Bean There', 'Urban Yoga', 'Northern Cinema', 'Peak Nutrition'], x => L('opportunities') + '?q=' + q(x));
       add('Opportunity', 'megaphone-simple', ['New Winter Menu', 'January Wellness Campaign', 'Visit & share the Winter Market', 'Skincare Product Review', 'Sustainable Living at Home', 'Top Brunch Spots Guide', 'Spring Fashion Collaboration', 'Plastic-Free Kitchen Swap', 'Winter Outfit Haul', 'Latte Art Weekend', 'First Class Free', 'Student Night Launch', 'Street Food Market Tour', 'Protein Bar Taste Test'], x => L('opportunities') + '?q=' + q(x));

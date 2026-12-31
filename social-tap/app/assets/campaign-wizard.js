@@ -116,6 +116,7 @@
       var sd = S.seeds[id]; R = S.blank('ai'); R.id = id; R.title = sd.title; R.text = sd.desc; R.at = 1; R.reached = 1; return;
     }
     R = S.blank('ai');
+    if (Q.get('route') === 'ai') { R.at = 1; R.reached = 1; }   // "Create with AI" opens the AI step (QA B-100)
     if (Q.get('q')) { R.text = Q.get('q'); R.route = 'ai'; R.at = 1; R.reached = 1; }
     if (Q.get('from') === 'website') { // the brief written on the home page, kept through login (QA W-111)
       var wb = ''; try { wb = sessionStorage.getItem('st-web-brief') || ''; } catch (e) { wb = ''; }
