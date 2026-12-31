@@ -42,13 +42,17 @@
   const FREE = ['2026-04-07priya140', '2026-04-10priya140', '2026-04-14priya140', '2026-04-10tom140'];   // demo times kept free
   const busy = (d, s, h, m) => { if (FREE.includes(ymd(d) + s + h + m)) return false; let x = 0; const k = ymd(d) + s + h + m; for (const c of k) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x % 100 < 38; };
   const DEMO_TAKEN = {};                 // slots taken during this visit (two buyers, one slot)
+  let moving = '';                       // the booking being changed: its own time stays free for itself
+  // a time already booked on this device is not offered again (QA S-042)
+  const booked = (d, s, from, mins) => { const all = store.get('bookings', {}), k = ymd(d); if (FREE.includes(k + s + Math.floor(from / 60) + from % 60)) return false;
+    return Object.keys(all).some(r => { const b = all[r], a = b.h * 60 + b.m; return r !== moving && b.staff === s && b.date === k && b.status !== 'cancelled' && a < from + mins && from < a + svOf(b).mins; }); };
   function slots(day, sv, loc, staff) {
     const hr = hours(day); if (!hr) return [];
     const out = [], earliest = new Date(NOW.getTime() + 2 * 3600e3);
     for (let t = hr[0] * 60; t + sv.mins <= hr[1] * 60; t += 30) {
       const h = Math.floor(t / 60), m = t % 60, at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
       const who = (staff === 'any' ? Object.keys(ST) : [staff]).filter(s => ST[s].locs.includes(loc));
-      const free = who.filter(s => !busy(day, s, h, m) && !DEMO_TAKEN[ymd(day) + s + h + m]);
+      const free = who.filter(s => !busy(day, s, h, m) && !booked(day, s, t, sv.mins) && !DEMO_TAKEN[ymd(day) + s + h + m]);
       out.push({ h, m, at, ok: at >= earliest && free.length > 0, staff: free[0] || who[0] });
     }
     return out;
@@ -203,6 +207,9 @@
       $('#go').disabled = true; $('#go').innerHTML = '<i class="ph-bold ph-spinner-gap"></i> Booking…';
       setTimeout(() => location.href = '../booking-confirmed/index.html?ref=' + b.ref, 600);
     });
+    // a time picked on the salon page comes along: ?d=2026-03-21&t=09:00 (QA S-042)
+    const qd = /^\d{4}-\d\d-\d\d$/.test(qs.get('d') || '') && qs.get('d'), qt = /^(\d\d):(\d\d)$/.exec(qs.get('t') || '');
+    if (qd && qt && sel.sv) { const sl = slots(fromYmd(qd), SV[sel.sv], sel.loc, sel.staff).find(x => x.ok && x.h === +qt[1] && x.m === +qt[2]); if (sl) { sel.slot = Object.assign({ date: qd }, sl); cal.set(sel.slot); } }
     staffHTML(); paint();
   };
 
@@ -288,7 +295,7 @@
           <div class="sh-field"><span>Who</span><select class="sh-in" id="ch-staff"><option value="${b.staff}">${ST[b.staff].name} (same as now)</option><option value="any">Anyone available</option>${Object.values(ST).filter(s => s.id !== b.staff && s.locs.includes(b.loc)).map(s => `<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
           <div id="cal"></div><span class="sh-err" id="ch-err">Choose a new day and time.</span>
           <div class="sh-btns" style="margin-top:16px"><button class="btn btn--ghost btn--md" id="ch-back">Back</button><button class="btn btn--pink btn--md" id="ch-next">See costs</button></div></div></div>`;
-        let staff = b.staff;
+        let staff = b.staff; moving = b.ref;
         cal = picker($('#cal'), { sv, loc: b.loc, staff: () => staff, ny: () => !!b.ny, start: d, onPick: s => { pick = s; $('#ch-err').classList.remove('is-on'); } });
         $('#ch-staff').addEventListener('change', e => { staff = e.target.value; pick = null; cal.reset(); });
         $('#demo-fri').addEventListener('click', () => { const s = { date: '2026-04-14', h: 14, m: 0, staff: b.staff, ok: true }; cal.set(s); pick = s; $('#ch-err').classList.remove('is-on'); });
@@ -395,8 +402,8 @@
       <div class="sh-main-side"><div>
         <section class="sh-card"><div class="sh-section-head"><h2 class="sh-h2">Services</h2><span class="sh-small sh-muted">Prices include VAT</span></div>
           <div class="sh-opts">${Object.values(SV).map(v => `<a class="sh-opt" href="../book/index.html?s=${v.id}"><span><b>${v.name}</b><small>${v.mins} min · ${v.desc}</small></span><span class="sh-opt-r">${v.price ? money(v.price) : 'Free'}<small class="sh-link">Book</small></span></a>`).join('')}</div></section>
-        <section class="sh-card"><h2 class="sh-h2">Next free times</h2><p class="sh-small sh-muted">Cut &amp; colour at Deansgate · ${tzTxt(NOW)}</p>
-          <div class="sh-slots">${next.map(([d, s]) => `<a class="sh-slot" style="display:grid;place-items:center;height:56px" href="../book/index.html?s=cutcolour">${t12(s.h, s.m)}<small>${dLong(d)}</small></a>`).join('')}</div></section>
+        <section class="sh-card"><h2 class="sh-h2">Next free times</h2><p class="sh-small sh-muted">First free time on each of the next open days · Cut &amp; colour at Deansgate · ${tzTxt(NOW)}</p>
+          <div class="sh-slots">${next.map(([d, s]) => `<a class="sh-slot" style="display:grid;place-items:center;height:56px" href="../book/index.html?s=cutcolour&d=${ymd(d)}&t=${String(s.h).padStart(2, '0')}:${String(s.m).padStart(2, '0')}" aria-label="Book ${dLong(d)}, ${t12(s.h, s.m)}">${t12(s.h, s.m)}<small>${dLong(d)}</small></a>`).join('')}</div></section>
         <section class="sh-card"><h2 class="sh-h2">Shop</h2><div class="sh-grid2">
           <a class="sh-prod" href="../voucher/index.html?tab=gift"><div class="sh-prod-img"><img src="${IMG}post4.jpg" alt=""></div><div class="sh-prod-body"><h3 class="sh-h3">Halo gift card</h3><div class="sh-price"><b>From £25</b></div></div></a>
           <a class="sh-prod" href="../product/index.html?p=serum"><div class="sh-prod-img"><img src="${IMG}post8.jpg" alt=""></div><div class="sh-prod-body"><h3 class="sh-h3">Halo repair serum, 30 ml</h3><div class="sh-price"><b>£18</b></div></div></a></div></section>

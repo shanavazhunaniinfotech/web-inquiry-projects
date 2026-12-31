@@ -279,7 +279,7 @@
         </div>
         <p><b>Hot Pink pill</b> = the main action (one per section). Outline or ghost = secondary. Labels are short verbs: "Join Free", "Find My People", "Start My Campaign".</p>
       </div>
-      <div class="bg-grid-2" style="margin-top:18px">
+      <div class="bg-grid-2 bg-ui2" style="margin-top:18px">
         <div class="bg-card">
           <h4>Chips, tags &amp; labels</h4>
           <div class="bg-row"><span class="chip">Café in Leeds</span><span class="pill is-active" style="display:inline-block">Local voices</span><span class="example-chip">Example data</span><span class="float-tag" style="position:static;transform:rotate(-3deg) skewX(-8deg)"><i class="ph-duotone ph-users-three"></i>Real People</span></div>
@@ -332,7 +332,7 @@
       <div class="bg-h"><span>10</span><h2 class="display-sm">The brand <em>in use</em></h2></div>
       <p class="bg-intro">Example social posts and profile assets built from the guidelines.</p>
       <div class="bg-apply">
-        <div class="post post--a"><img src="../img/hero-person.jpg" alt="" /><div class="post-stack"><span>EARN</span><span>REWARDS</span></div><p>No big following needed.</p><img class="post-logo" src="../img/logo-light.svg" alt="" /></div>
+        <div class="post post--a"><img src="../img/hero-person.jpg" alt="" /><div class="post-stack"><span>EARN</span><span>REWARDS</span></div><p>No big following needed.</p><img class="post-logo" src="../img/logo.svg" alt="" /></div>
         <div class="post post--b"><div class="post-q">"I found 14 local regulars in a week."</div><small>Example quote · Café owner, Leeds</small><img class="post-logo" src="../img/logo.svg" alt="" /></div>
         <div class="post post--c"><span class="post-tag">FOR BRANDS</span><h4 class="display">Real people.<br /><em>Real reach.</em></h4><img class="post-logo" src="../img/logo-light.svg" alt="" /></div>
         <div class="post post--d"><div class="avatar"><img src="../img/logo.svg" alt="" /></div><small>Profile picture</small></div>
@@ -351,7 +351,7 @@
   // highlight the current section; on tablet and phone the active number slides to the centre of the bar
   const nav = document.querySelector('.bg-nav'), links = [...nav.querySelectorAll('a')], secs = [...document.querySelectorAll('.bg-sec')];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let now = -1, busy = false;
+  let now = -1, busy = false, aim = -1;   // aim: the section picked in the sidebar, held until the visitor scrolls
   function centre(smooth) {
     const a = links[now]; if (!a || nav.scrollWidth <= nav.clientWidth) return;
     const n = nav.getBoundingClientRect(), r = a.getBoundingClientRect();
@@ -361,12 +361,26 @@
     busy = false;
     let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .4) k = i; });
     if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) k = secs.length - 1;
+    if (aim > -1) k = aim;
     if (k === now) return;
     now = k; links.forEach((l, i) => { l.classList.toggle('is-on', i === k); if (i === k) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
     centre(true);
   }
   addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
   addEventListener('resize', () => { mark(); centre(false); });
+  // pictures that load above the picked section push it down: put it back under the header (QA W-128)
+  const settle = () => { if (aim > -1) secs[aim].scrollIntoView({ behavior: 'instant', block: 'start' }); };
+  const pick = k => { aim = k; mark(); setTimeout(settle, 1300); setTimeout(settle, 2500); };
+  nav.addEventListener('click', e => {
+    const a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); const k = links.indexOf(a);
+    history.pushState(null, '', a.getAttribute('href')); pick(k);
+    secs[k].scrollIntoView({ block: 'start' });
+  });
+  addEventListener('scrollend', settle);
+  ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, () => { aim = -1; }, { passive: true }));
+  addEventListener('popstate', () => { aim = -1; });
+  addEventListener('load', () => { const k = secs.findIndex(s => '#' + s.id === location.hash); if (k > -1) { pick(k); settle(); } });
   mark();
 </script>
 </body>
