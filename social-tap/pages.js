@@ -268,6 +268,11 @@
         trackBar.hidden = false; render();
         sec.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       }));
+      // W-158: "Browse all courses" goes back to the full list, with search and filters cleared
+      $$('[data-all-courses]').forEach(a => a.addEventListener('click', e => {
+        e.preventDefault(); q.value = ''; onlySaved = false; savedBtn.classList.remove('is-on'); savedBtn.setAttribute('aria-pressed', false);
+        setAud(aud, true);
+      }));
       addEventListener('resize', placePill); addEventListener('load', placePill);
       if (document.fonts) document.fonts.ready.then(placePill);
       fillCats(); placePill();
