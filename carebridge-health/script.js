@@ -32,9 +32,16 @@
     l.firstChild.setAttribute('aria-label', l.firstChild.value);
     box.append(l); n++;
   }
-  $$('[data-pick]').forEach(a => a.addEventListener('click', () => { $('#topic').value = a.dataset.pick; }));
 
-  const form = $('#form'), done = $('#done');
+  const form = $('#form'), done = $('#done'), dlg = $('#book');
+  const edit = () => { done.hidden = true; form.hidden = false; $('.sub').hidden = false; };
+  /* every booking link opens the same window, with its topic already chosen */
+  $$('a[href="#book"]').forEach(a => {
+    a.setAttribute('aria-haspopup', 'dialog');
+    a.addEventListener('click', e => { e.preventDefault(); setMenu(false); edit(); $('#topic').value = a.dataset.pick || 'Not sure yet'; dlg.showModal(); dlg.scrollTop = 0; $('#topic').focus({ preventScroll: true }); });
+  });
+  $('.x').onclick = () => dlg.close();
+  dlg.addEventListener('mousedown', e => { if (e.target === dlg) dlg.close(); });
   const say = (id, msg) => { $(`#${id}-e`).textContent = msg; const el = $('#' + id); if (el) msg ? el.setAttribute('aria-invalid', 'true') : el.removeAttribute('aria-invalid'); return !msg; };
   const rule = {
     n: () => say('n', $('#n').value.trim() ? '' : 'Please enter your name.'),
@@ -50,7 +57,7 @@
     Object.keys(rule).forEach(k => rule[k]() || bad.push($('#' + k)));
     if (bad.length) return bad[0].focus();
     $('#sum').textContent = `${$('[name=d]:checked').value} at ${time.value}. Topic: ${$('#topic').value}.`;
-    form.hidden = true; done.hidden = false; $('h3', done).focus({ preventScroll: true }); $('.card').scrollIntoView({ block: 'center' });
+    form.hidden = $('.sub').hidden = true; done.hidden = false; dlg.scrollTop = 0; $('h3', done).focus({ preventScroll: true });
   });
-  $('#again').onclick = () => { done.hidden = true; form.hidden = false; $('#topic').focus(); };
+  $('#again').onclick = () => { edit(); $('#topic').focus(); };
 })();
