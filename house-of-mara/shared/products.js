@@ -25,11 +25,22 @@
     return { id: a[0], name: a[1], price: a[2], cat: a[3], mat: a[4], occ: a[5].split(','), tint: a[6], text: a[7], with: a[8].split(','),
       img: '../img/p/' + a[0] + '-1.webp', img2: '../img/p/' + a[0] + '-2.webp', cut: cut.indexOf(a[0]) > -1 ? '../img/c/' + a[0] + '.webp' : null };
   });
-  function set(id, name, price, img, mat, text, items) {
-    list.push({ id: id, name: name, price: price, cat: 'gifts', mat: mat, occ: [], tint: 'stone', text: text, with: ['candle', 'beads', 'mustard'].filter(function (x) { return items.indexOf(x) < 0; }), items: items, img: '../img/s/' + img + '.webp', img2: '../img/s/' + img + '.webp', cut: null });
+  /* PLACEHOLDER ratings, review counts and badges: replace with real review data before launch */
+  var extra = {
+    striped: [4.9, 48, 'Best seller'], zigzag: [4.8, 31, 'New'], lidded: [4.9, 22, 'Set of 3'], bowls: [4.8, 40, 'Set of 3'], stoneware: [4.7, 19, 'New'], burl: [5.0, 12, 'One of a kind'],
+    vases: [4.8, 27, 'Best seller'], chalk: [4.7, 16, 'Set of 3'], diamond: [4.6, 21, 'Best seller'], mustard: [4.9, 35, 'Best seller'], edge: [4.7, 11, 'New'], tote: [4.9, 44, 'Best seller'],
+    palm: [4.8, 29, 'Set of 2'], beads: [4.7, 52, 'Under $50'], candle: [4.9, 63, 'Under $50'], shea: [4.8, 58, 'Under $50'], 'plate-lg': [4.9, 18, 'New'], 'plate-sm': [4.8, 14, 'Gift pick']
+  };
+  list.forEach(function (p) { var e = extra[p.id]; p.rate = e[0]; p.count = e[1]; p.badge = e[2]; });
+  /* Bundles: `value` is the total when the pieces are bought separately */
+  function set(id, name, price, value, items, mat, text, occ) {
+    var one = list.filter(function (p) { return p.id === items[0]; })[0];
+    list.push({ id: id, name: name, price: price, value: value, cat: 'gifts', mat: mat, occ: occ, tint: one.tint, text: text, rate: 4.9, count: 6 + id.length + price % 17, badge: 'Save $' + (value - price),
+      with: ['candle', 'beads', 'mustard', 'shea'].filter(function (x) { return items.indexOf(x) < 0; }), items: items, img: one.img, img2: '../img/p/' + items[1] + '-1.webp', cut: null });
   }
-  set('set-sunday', 'The Slow Sunday', 82, 'gift-2', 'Candle and body butter', 'For someone who needs to put their feet up.', ['candle', 'shea']);
-  set('set-keys', 'The New Keys', 137, 'gift-1', 'Storage basket and candle', 'A first gift for a first home.', ['striped', 'candle']);
-  set('set-table', 'The Long Lunch', 187, 'gift-3', 'Timber bowls and ochre cushion', 'For the friend who always hosts.', ['bowls', 'mustard']);
+  set('set-sunday', 'The Slow Sunday', 74, 82, ['candle', 'shea'], 'Candle and body butter', 'For someone who needs to put their feet up.', ['birthday', 'thanks', 'because']);
+  set('set-keys', 'The New Keys', 123, 137, ['striped', 'candle'], 'Storage basket and candle', 'A first gift for a first home.', ['house']);
+  set('set-market', 'The Market Day', 95, 106, ['palm', 'shea'], 'Two palm bags and body butter', 'For the early riser with a list.', ['thanks', 'birthday']);
+  set('set-table', 'The Long Lunch', 228, 253, ['bowls', 'vases'], 'Timber bowls and vase trio', 'For the friend who always hosts.', ['wedding', 'house']);
   window.MARA_PRODUCTS = list;
 })();
