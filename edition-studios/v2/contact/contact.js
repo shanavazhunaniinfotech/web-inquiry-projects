@@ -18,39 +18,45 @@ const notes = new URLSearchParams(location.search).get('notes') === '1', ready =
   $('#ways').append(row); $('.ways').hidden = false;
 });
 
-/* ---- Saved projects are clipped to the letter ---- */
+/* ---- Saved projects are shown with the enquiry ---- */
 const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
 changed.push(() => {
   $('#prints').innerHTML = saved.map(id => `<button type="button" data-view="${id}" aria-label="View ${byId[id].name}"><img src="${pic(byId[id].photos[0][0])}" alt=""></button>`).join('');
   const bits = [...saved.map(id => byId[id].name), ...[...care].map(c => c.toLowerCase())];
-  $('#with').textContent = bits.length ? `With this letter: ${list(bits)}.` : ''; $('#pick').textContent = bits.length ? 'Change' : 'Add projects you like';
+  $('#with').textContent = bits.length ? `We will send this too: ${list(bits)}.` : ''; $('#pick').textContent = bits.length ? 'Change' : 'Add projects you like';
 });
 render();
 
-/* ---- The letter ---- */
+/* ---- Enquiry ---- */
 const form = $('#form'), done = $('#done'), val = id => $('#' + id).value.trim();
-const RULES = { city: v => v ? '' : 'Please add your city or area.', contact: v => /^\S+@\S+\.\S{2,}$/.test(v) || (/^[\d\s()+.-]+$/.test(v) && v.replace(/\D/g, '').length >= 7) ? '' : 'Please add an email or phone number, so we can reply.', name: v => v ? '' : 'Please add your name.' };
+const RULES = { name: v => v ? '' : 'Please add your name.', contact: v => /^\S+@\S+\.\S{2,}$/.test(v) || (/^[\d\s()+.-]+$/.test(v) && v.replace(/\D/g, '').length >= 7) ? '' : 'Please add an email or phone number, so we can reply.', city: v => v ? '' : 'Please add your city or area.' };
 const check = id => { const el = $('#' + id), m = RULES[id](val(id)); $('#e-' + id).textContent = m; el.setAttribute('aria-invalid', !!m); el.setAttribute('aria-describedby', 'e-' + id); return !m; };
 Object.keys(RULES).forEach(id => $('#' + id).addEventListener('input', () => { if ($('#e-' + id).textContent) check(id); }));
-// Links can choose the project type, for example contact/?type=bar
-const asked = new URLSearchParams(location.search).get('type'); if ($$('#type option').some(o => o.value === asked)) $('#type').value = asked;
+// The photo and title follow the kind of project. Links can choose it too, for example contact/?type=bar
+const kind = () => $('input[name=type]:checked').value, pics = $$('.pics img');
+function follow() {
+  const next = pics.find(p => p.dataset.kind === kind()); $('#hK').textContent = kind(); if (next.classList.contains('on')) return;
+  pics.forEach(p => { p.classList.toggle('was', p.classList.contains('on')); p.classList.remove('on'); }); next.loading = 'eager'; void next.offsetWidth; next.classList.add('on');
+}
+$$('input[name=type]').forEach(r => r.addEventListener('change', follow));
+const asked = $$('input[name=type]').find(r => r.value === new URLSearchParams(location.search).get('type')); if (asked) asked.checked = true; follow();
 const top = () => { const y = form.parentNode.getBoundingClientRect().top; if (y < 80) scrollBy({ top: y - 100, behavior: 'instant' }); };
 form.onsubmit = e => {
   e.preventDefault(); const bad = Object.keys(RULES).filter(id => !check(id)); if (bad.length) return $('#' + bad[0]).focus();
-  const kind = val('type'); $('#sT').textContent = `A ${kind} in ${val('city')}`; $('#sN').textContent = `From ${val('name')}`;
-  $('#dH').textContent = `Thank you, ${val('name').split(' ')[0]}.`; $('#dP').textContent = `A ${kind} in ${val('city')} sounds like a good place to start. We will reply to ${val('contact')}.`;
+  const what = kind(); $('#sT').textContent = `A ${what} in ${val('city')}`; $('#sN').textContent = `From ${val('name')}`;
+  $('#dH').textContent = `Thank you, ${val('name').split(' ')[0]}.`; $('#dP').textContent = `A ${what} in ${val('city')} sounds like a good place to start. We will reply to ${val('contact')}.`;
   form.hidden = true; done.hidden = false; top(); done.focus({ preventScroll: true });
 };
-$('#again').onclick = () => { done.hidden = true; form.hidden = false; top(); $('#city').focus({ preventScroll: true }); };
+$('#again').onclick = () => { done.hidden = true; form.hidden = false; top(); $('#name').focus({ preventScroll: true }); };
 
 /* ---- Layout notes for the client: add ?notes=1 to the link ---- */
 if (notes) {
   const N = {
-    1: ['The letter', 'A normal form feels like work. A letter with a few gaps feels personal and is quick to finish. Projects people saved are clipped to it, so you know their taste.'],
-    2: ['After they write', 'People like to know what happens next. Please check that these three steps are right for you.'],
+    1: ['Enquiry', 'One of your rooms on one side, a short form on the other. When people choose a restaurant or a bar, the photo and the title change with it. Projects they saved are sent too.'],
+    2: ['After they write', 'People like to know what happens next. Three large cards slide over each other. Please check that these steps are right for you.'],
     3: ['Your details', 'Please send your email, phone number, Google Business link and Instagram. Visitors do not see this part until they are added.'],
     4: ['Still looking', 'Not everyone is ready to write. This keeps them on the site.']
   };
-  $$('[data-note]').forEach(x => { const n = N[x.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${n[0]}</b>${n[1]}${x.dataset.note === '1' ? ' <a href="./">See it without notes</a>' : ''}`; $('.wrap', x).prepend(d); });
+  $$('[data-note]').forEach(x => { const n = N[x.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${n[0]}</b>${n[1]}${x.dataset.note === '1' ? ' <a href="./">See it without notes</a>' : ''}`; $('.in,.wrap', x).prepend(d); });
 }
 })();
