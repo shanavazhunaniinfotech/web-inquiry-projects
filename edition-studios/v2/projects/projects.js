@@ -48,8 +48,18 @@ if (top0) {
   const sp = $('.sp'), spi = $('.sp img');
   const paint = () => { const H = innerHeight, r = sp.getBoundingClientRect(); if (!calm && r.bottom > 0 && r.top < H) spi.style.transform = `translateY(${-clamp((H - r.top) / (H + r.height)) * 15}%)`; };
   follow(paint, paint);
-  // these two sections open when they come into view
-  if (!calm) [$('.duo'), $('.deal')].forEach(x => { x.classList.add('wait'); new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); x.classList.remove('wait'); } }, { threshold: .15 }).observe(x); });
+  const duo = $('.duo'); if (!calm) { duo.classList.add('wait'); new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); duo.classList.remove('wait'); } }, { threshold: .15 }).observe(duo); }
+
+  // Last section: the photos move slowly by themselves. On phones, and with less motion, you swipe
+  const band = $('#band'), hold = $('#hold');
+  if (!calm) {
+    const twin = $('ul', band).cloneNode(true); twin.setAttribute('aria-hidden', 'true'); $$('button', twin).forEach(b => { b.tabIndex = -1; }); band.append(twin);
+    const mode = () => { const run = !small.matches && !band.dataset.still; twin.hidden = !run; hold.hidden = !run; band.classList.toggle('run', run); if (run) band.scrollLeft = 0; };
+    small.addEventListener('change', mode); mode();
+    hold.onclick = () => { const on = band.classList.toggle('held'); hold.classList.toggle('on', on); $('span', hold).textContent = on ? 'Play' : 'Pause'; };
+    // with the keyboard the line stands still, so the focus is always in view
+    band.addEventListener('focusin', e => { if (!e.target.matches(':focus-visible')) return; if (!band.dataset.still) { band.dataset.still = '1'; mode(); } e.target.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' }); });
+  }
 }
 
 /* ---- Single project page: the photo wall with its line and arrows ---- */
@@ -105,7 +115,7 @@ if (new URLSearchParams(location.search).get('notes') === '1') {
     3: ['Restaurants', 'Two tall photos beside the text, like the sketch section on the home page.'],
     4: ['Bars', 'One large photo and one small photo, with the same shadow as the gallery.'],
     5: ['Resorts', 'A full width photo with the name on it, like the studio section on the home page.'],
-    6: ['Next step', 'Visitors pick the cards they like, and the cards go with their enquiry. This is the best moment to ask for it.']
+    6: ['Next step', 'Your projects pass by slowly. Visitors press the photos they like, and these go with their enquiry.']
   } : {
     1: ['Project details', 'Name, type and location sit beside the first photo, so people understand the project in a few seconds.'],
     2: ['Photos', 'The same gallery wall as the home page. Scroll or use the arrows to walk along the photos. Every photo opens full screen.'],
