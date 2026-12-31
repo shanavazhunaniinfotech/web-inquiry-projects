@@ -55,6 +55,22 @@
   });
   $('#again').onclick = () => { edit(); ($('[name=p]:checked') || $('[name=p]')).focus(); };
 
+  /* talk to us: writes an email draft in the visitor's own email app */
+  const talk = $('#talk'), need = {
+    cn: () => say('cn', $('#cn').value.trim() ? '' : 'Please enter your name.'),
+    ce: () => say('ce', mail($('#ce').value) ? '' : 'Please enter a full email address, like name@example.com.')
+  };
+  Object.keys(need).forEach(k => $('#' + k).addEventListener('input', () => $(`#${k}-e`).textContent && need[k]()));
+  talk.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = Object.keys(need).filter(k => !need[k]());
+    if (bad.length) return $('#' + bad[0]).focus();
+    const to = $('.mail').textContent, v = id => $(id).value.trim();
+    const body = `Name: ${v('#cn')}\nEmail: ${v('#ce')}\nInterested in: ${v('#ci')}${v('#cm') ? '\n\n' + v('#cm') : ''}`;
+    location.href = `mailto:${to}?subject=${encodeURIComponent('Fertility Pathways: ' + v('#ci'))}&body=${encodeURIComponent(body)}`;
+    $('#c-s').textContent = `Your email app should open now. If it doesn’t, write to us at ${to}.`;
+  });
+
   /* newsletter: preview only */
   $('#news').addEventListener('submit', e => {
     e.preventDefault();
