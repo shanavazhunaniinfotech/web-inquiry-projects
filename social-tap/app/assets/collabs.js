@@ -68,6 +68,8 @@
   }
   window.stCollabs = {
     today: new Date(2026, 11, 10), // the day the demo is on
+    all: function () { return B.map(obj); }, get: function (id) { return B.filter(function (r) { return r[0] === id; }).map(obj)[0] || null; }, img: function (title) { return (CAMP[title] || 'post6') + '.jpg'; },
+    url: function (title) { return '../campaign/?c=' + title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-'); }, // the campaign's own page (QA B-136)
     who: function (name) { return B.filter(function (r) { return r[3] === name; }).map(obj)[0] || null; },
     camp: function (title) { return B.map(obj).filter(function (o) { return o.camp === title; }); },
     person: function (name) { return PERSON[name] || ''; },
@@ -164,7 +166,7 @@
     var h = $('.co-id h1'); h.innerHTML = W + (D.ok ? ' <i class="ph-fill ph-seal-check"></i>' : '');
     var cls = { instagram: 'ig', tiktok: 'tt', youtube: 'yt' }[D.net];
     put('.co-id .socials', (D.handle ? '<span><i class="ph-fill ph-' + D.net + '-logo c-' + cls + '"></i>' + esc(D.handle) + ' · ' + esc(D.fol) + '</span>' : '') + '<span><i class="ph-fill ph-map-pin pk"></i>' + esc(D.town) + ', UK</span>' + (PERSON[D.who] ? '<a class="link" href="../people/?person=' + PERSON[D.who] + '">View profile <i class="ph-bold ph-arrow-right"></i></a>' : ''));
-    $('.co-link img').src = '../../../img/' + (CAMP[D.camp] || 'post6') + '.jpg';
+    $('.co-link img').src = '../../../img/' + (CAMP[D.camp] || 'post6') + '.jpg'; if (BRAND && r) $('.co-link').href = window.stCollabs.url(D.camp);
     var o = $('[data-overall]'); o.textContent = D.label; o.className = 'badge ' + { awaiting: 'b-amber', pending: 'b-purple', active: 'b-green', completed: 'b-blue' }[D.stage];
     toTab($('.co-right a.btn'));
     // overview

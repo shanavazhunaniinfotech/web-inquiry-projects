@@ -26,16 +26,16 @@
     var d = openDispute(key);
     if (d) return { html: '<i class="ph-bold ph-scales"></i>Dispute ' + esc(d.id) + (d.st === 'Resolved' ? ' resolved' : ' open'), dis: false, open: true };
     var n = count(key);
-    return n < 2 ? { html: '<i class="ph-bold ph-lock-simple"></i>Message them first (' + n + '/2)', dis: true } : { html: '<i class="ph-bold ph-scales"></i>Raise dispute', dis: false };
+    return n < 2 ? { html: '<i class="ph-bold ph-lock-simple"></i><span>Raise dispute<small>Message them first (' + n + '/2)</small></span>', dis: true } : { html: '<i class="ph-bold ph-scales"></i>Raise dispute', dis: false };
   }
+  function lock(b, on, who) { if (on) { b.setAttribute('aria-disabled', 'true'); b.title = 'You can raise a dispute once you and ' + who + ' have each sent 2 messages about this campaign.'; } else { b.removeAttribute('aria-disabled'); b.removeAttribute('title'); } }
   function btn(key, meta) {
     var l = label(key), b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn btn-xs btn-ghost dl-btn'; b.innerHTML = l.html; b.disabled = l.dis;
+    b.type = 'button'; b.className = 'btn btn-xs btn-ghost dl-btn'; b.innerHTML = l.html; lock(b, l.dis, meta.with);
     b.dataset.key = key; b.dataset.with = meta.with; b.dataset.camp = meta.camp;
-    if (l.dis) b.title = 'You can raise a dispute once you and ' + meta.with + ' have each sent at least 2 messages about this campaign.';
     return b;
   }
-  function refresh() { $$('.dl-btn').forEach(function (b) { if (b.dataset.pick) return; var l = label(b.dataset.key); b.innerHTML = l.html; b.disabled = l.dis; }); }
+  function refresh() { $$('.dl-btn').forEach(function (b) { if (b.dataset.pick) return; var l = label(b.dataset.key); b.innerHTML = l.html; lock(b, l.dis, b.dataset.with); }); }
 
   // ---- raise modal (for collaborations other than the demo one) ----
   function raise(key, who, camp) {
@@ -64,6 +64,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.dl-btn'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
+    if (b.getAttribute('aria-disabled') === 'true') { toast(b.title); return; }
     if (b.dataset.pick) return pick(b.dataset.camp, b.disabled);
     raise(b.dataset.key, b.dataset.with, b.dataset.camp);
   }, true);
@@ -71,7 +72,7 @@
 
   // ---- brand Campaigns: which collaboration? ----
     // the same pairs as the brand Collaborations list (one source), plus campaigns agreed in Messages
-    var COLLABS = [['Sarah M.', 'Discover Our New Menu'], ['James R.', 'Weekend Brunch Buzz'], ['Aisha K.', 'Discover Our New Menu'], ['Matt T.', 'Weekend Brunch Buzz'], ['Chloe B.', 'Summer Tasting Series'], ['Amy L.', 'Weekend Brunch Buzz'], ['James T.', 'Christmas Gift Cards'], ['Lily P.', 'Discover Our New Menu'], ['Ravi S.', 'Pumpkin Spice Return'], ['Tom H.', 'Oat Milk Swap'], ['Priya N.', 'Christmas Gift Cards'], ['Marcus D.', 'New Year Detox Menu'], ['Ella W.', 'Dog-Friendly Caf\u00e9'], ['Ben C.', 'New Year Detox Menu'], ['Daniel F.', 'Pumpkin Spice Return'], ['Matt T.', 'Sunday Roast Pop-up']];
+    var COLLABS = window.stCollabs && window.stCollabs.all ? window.stCollabs.all().map(function (o) { return [o.who, o.camp]; }) : [];
     get('st-direct-camps', []).forEach(function (c) { COLLABS.push([c.creator, c.title]); });
     var WHO = {}; COLLABS.forEach(function (p) { (WHO[p[1]] = WHO[p[1]] || []).push(p[0]); });
   // one key per collaboration on both sides: campaign + creator (the creator side is always Sarah M. in this demo)
@@ -81,7 +82,7 @@
     var old = $('#m-dlp'); if (old) old.remove();
     var m = document.createElement('div'); m.className = 'modal'; m.id = 'm-dlp'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'dlp-h');
     m.innerHTML = '<div class="modal-box"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button><h2 id="dlp-h" style="font-size:22px;font-weight:900">Which collaboration is it about?</h2><p class="muted mt-8">' + esc(camp) + (ppl.length > 1 ? ' has ' + ppl.length + ' creators. Pick the one the problem is with.' : '') + '</p>'
-      + (ppl.length ? '<div class="dl-pick mt-16">' + ppl.map(function (p) { var k = keyOf(camp, p), l = label(k); return '<div><b>' + esc(p) + '</b><small>' + (l.dis ? 'You can raise a dispute after you\'ve each sent 2 messages.' : l.open ? 'Already with Social Tap.' : 'You\'ve both messaged about this campaign.') + '</small><button type="button" class="btn btn-sm ' + (l.dis ? 'btn-ghost' : 'btn-primary') + ' dl-btn" data-key="' + esc(k) + '" data-with="' + esc(p) + '" data-camp="' + esc(camp) + '"' + (l.dis ? ' disabled' : '') + '>' + l.html + '</button></div>'; }).join('') + '</div>'
+      + (ppl.length ? '<div class="dl-pick mt-16">' + ppl.map(function (p) { var k = keyOf(camp, p), l = label(k); return '<div><b>' + esc(p) + '</b><small>' + (l.dis ? 'You can raise a dispute after you\'ve each sent 2 messages.' : l.open ? 'Already with Social Tap.' : 'You\'ve both messaged about this campaign.') + '</small><button type="button" class="btn btn-sm ' + (l.dis ? 'btn-ghost' : 'btn-primary') + ' dl-btn" data-key="' + esc(k) + '" data-with="' + esc(p) + '" data-camp="' + esc(camp) + '"' + (l.dis ? ' aria-disabled="true" title="You can raise a dispute once you and ' + esc(p) + ' have each sent 2 messages about this campaign."' : '') + '>' + l.html + '</button></div>'; }).join('') + '</div>'
         : '<p class="mt-16">No creators are working on this campaign yet, so there\'s nothing to dispute.</p>')
       + '<div class="row-between mt-16"><a class="btn btn-ghost" href="../messages/"><i class="ph-bold ph-chat-circle-dots"></i>Go to Messages</a><button class="btn btn-ghost" data-close>Close</button></div></div>';
     document.body.appendChild(m); m.classList.add('is-on');

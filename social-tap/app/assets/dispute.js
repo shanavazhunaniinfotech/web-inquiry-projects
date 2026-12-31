@@ -47,10 +47,10 @@
 
   function paintBtn() {
     var d = D();
-    if (d) { btn.disabled = false; btn.innerHTML = '<i class="ph-bold ph-scales"></i>Dispute ' + d.id + (d.st === 'Resolved' ? ': resolved' : ': open'); btn.removeAttribute('title'); return; }
+    if (d) { btn.removeAttribute('aria-disabled'); btn.innerHTML = '<i class="ph-bold ph-scales"></i>Dispute ' + d.id + (d.st === 'Resolved' ? ': resolved' : ': open'); btn.removeAttribute('title'); return; }
     var k = n();
-    btn.disabled = k < 2;
-    btn.innerHTML = k < 2 ? '<i class="ph-bold ph-lock-simple"></i>Message them first (' + k + '/2)' : '<i class="ph-bold ph-scales"></i>Raise dispute';
+    if (k < 2) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled');
+    btn.innerHTML = k < 2 ? '<i class="ph-bold ph-lock-simple"></i><span>Raise dispute<small>Message them first (' + k + '/2)</small></span>' : '<i class="ph-bold ph-scales"></i>Raise dispute';
     if (k < 2) btn.title = 'You can raise a dispute once you and ' + THEM + ' have each sent at least 2 messages here. Most problems get sorted that way.'; else btn.removeAttribute('title');
   }
 
@@ -87,7 +87,7 @@
   btn.addEventListener('click', function () {
     var d = D();
     if (d) { var p = $('#st-dpanel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    if (n() < 2) return;
+    if (n() < 2) { toast(btn.title); return; }
     modal('m-dispute', 'Raise a dispute',
       '<p class="muted mt-8">Social Tap steps in and decides fairly. While it\'s open, you and ' + THEM + ' can\'t message each other on this campaign: you both talk to us instead. The ' + money(FEE) + ' stays on hold until it\'s sorted.</p>'
       + '<div class="field mt-16"><label for="dsp-r">What\'s wrong?</label><select id="dsp-r" class="select"><option value="">Choose one</option>' + (BRAND ? ['Content doesn\'t match the brief', 'Content is late', 'Creator stopped replying', 'Something else'] : ['Brand won\'t approve finished content', 'Brand asked for extra work', 'Payment held for too long', 'Something else']).map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></div>'

@@ -120,8 +120,9 @@
     // every Sales & Bookings screen lights up its menu item (data-sx-nav on <body> overrides)
     const sxNav = document.body.dataset.sxNav;
     if (sxNav) sub[page] = sxNav;
+    const msLeft = n => n[0] === 'messages' && !adm ? Math.max(0, n[3] - msRead(role).length) : n[3];
     const nav = NAV[role].map(n => n === '-' ? '<div class="nav-sep"></div>' : n[0] === '@' ? `<div class="nav-group">${n[1]}</div>` :
-      `<a href="${L(n[0])}" data-nav="${n[0]}" class="${n[0] === page || (sub[page] === n[0] && (adm || sxNav || page === 'collaboration' || page === 'campaign-new' || page === 'campaign' || page === 'campaign-results')) ? 'is-active' : ''}"><i class="ph-duotone ph-${n[2]}"></i>${n[1]}${n[3] !== undefined ? `<span class="count">${n[3]}</span>` : ''}</a>`).join('');
+      `<a href="${L(n[0])}" data-nav="${n[0]}" class="${n[0] === page || (sub[page] === n[0] && (adm || sxNav || page === 'collaboration' || page === 'campaign-new' || page === 'campaign' || page === 'campaign-results')) ? 'is-active' : ''}"><i class="ph-duotone ph-${n[2]}"></i>${n[1]}${n[3] !== undefined ? `<span class="count"${msLeft(n) ? '' : ' hidden'}>${msLeft(n)}</span>` : ''}</a>`).join('');
     if (adm) {
       const a = ACCT.admin;
       const side = `
@@ -324,7 +325,7 @@
       if (o) { e.preventDefault(); const m = document.getElementById(o.dataset.open); if (m) m.classList.add('is-on'); }
       if (e.target.closest('[data-close]') || e.target.classList.contains('modal')) { const m = e.target.closest('.modal'); if (m) m.classList.remove('is-on'); }
       const conv = e.target.closest('.conv');
-      if (conv) { $$('.conv', conv.parentNode).forEach(x => x.classList.toggle('is-on', x === conv)); const u = $('.unread', conv); if (u) u.remove(); const ch = conv.closest('.chat'); if (ch) ch.classList.remove('show-list'); }
+      if (conv) { $$('.conv', conv.parentNode).forEach(x => x.classList.toggle('is-on', x === conv)); readConv(conv); const ch = conv.closest('.chat'); if (ch) ch.classList.remove('show-list'); }
       if (e.target.closest('[data-chat-back]')) { const ch = e.target.closest('.chat'); if (ch) ch.classList.add('show-list'); }
       const send = e.target.closest('[data-send]');
       if (send) {
@@ -625,6 +626,47 @@
     if (box) new MutationObserver(paint).observe(box, { childList: true, characterData: true, subtree: true });
     setTimeout(paint, 0); addEventListener('pageshow', paint);
   });
+  function msRead(who) { try { return JSON.parse(localStorage.getItem('st-ms-read-' + who)) || []; } catch (e) { return []; } }
+  // ---------- opened chats count as read: the row, the Unread tab, the menu number and Overview agree (QA B-130)
+  const mRole = /\/creator\//.test(location.pathname) ? 'creator' : 'brand', cid = c => c.dataset.id || c.dataset.k || c.dataset.name;
+  function readConv(c) {
+    if (!/\bunread\b/.test(c.dataset.cat || '')) return;
+    const l = msRead(mRole); if (!l.includes(cid(c))) l.push(cid(c));
+    try { localStorage.setItem('st-ms-read-' + mRole, JSON.stringify(l)); } catch (e) { /* private mode */ }
+    showRead();
+  }
+  function showRead() {
+    const l = msRead(mRole), left = Math.max(0, 3 - l.length);
+    document.querySelectorAll('.conv').forEach(c => { if (l.includes(cid(c))) { c.dataset.cat = c.dataset.cat.replace(/\bunread\s*/, '').trim(); const u = c.querySelector('.unread'); if (u) u.remove(); } });
+    const t = document.querySelector('[data-tabs="conv"] [data-tab="unread"], .chat [data-tab="unread"]');
+    if (t) { const n = t.querySelector('.n'); if (n) { n.textContent = left; n.hidden = !left; } else t.textContent = left ? `Unread (${left})` : 'Unread'; if (t.classList.contains('is-active')) t.click(); }
+    document.querySelectorAll('[data-nav="messages"] .count').forEach(x => { x.textContent = left; x.hidden = !left; });
+    document.querySelectorAll('[data-unread]').forEach(x => { x.textContent = left ? left + ' unread message' + (left > 1 ? 's' : '') : 'No unread messages'; });
+  }
+  // a message you send shows in the list at once (QA B-131)
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.chat [data-send]'); if (!b) return;
+    const inp = b.closest('.chat').querySelector('.composer input'), text = inp ? inp.value.trim() : ''; if (!text) return;
+    setTimeout(() => {
+      const c = b.closest('.chat').querySelector('.conv.is-on'); if (!c || inp.value.trim()) return;   // still there: the message was stopped by the check
+      const p = [...c.querySelectorAll('.li-main small')].pop(), tm = c.querySelector('time');
+      if (p) p.textContent = 'You: ' + text; if (tm) tm.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      (c.sent = c.sent || []).push([text, tm ? tm.textContent : '']); const none = document.querySelector('.ms-empty'); if (none) none.remove();
+    }, 0);
+  }, true);
+  document.addEventListener('click', e => {   // and it's still there when you come back to the chat
+    const c = e.target.closest('.chat .conv'); if (!c || !c.sent) return;
+    setTimeout(() => {
+      const box = c.closest('.chat').querySelector('.msgs'); if (box.querySelector('[data-sent]')) return;
+      c.sent.forEach(x => { const m = document.createElement('div'), b = document.createElement('div'), t = document.createElement('time'); m.className = 'msg me'; m.dataset.sent = '1'; b.className = 'bub'; b.textContent = x[0]; t.textContent = x[1] + ' ✓'; b.appendChild(t); m.appendChild(b); box.appendChild(m); });
+      box.scrollTop = 1e6;
+    }, 40);
+  });
+  {
+    const go = () => { showRead(); const c = document.querySelector('.chat .conv.is-on'), th = document.querySelector('.chat .chat-thread'); if (c && th && th.offsetParent && document.querySelector('.chat .chat-list') && document.querySelector('.chat .chat-list').offsetParent) readConv(c); };   // on wide screens the first chat is already open
+    if (document.readyState === 'complete') go(); else addEventListener('load', go);
+  }
+
   // ---------- list filters and sort (QA B-008, B-009). Pages say how: stList(list, { test: row => bool, sort: () => compare or null })
   window.stList = (sel, o) => {
     const list = $(sel), order = new Map(); if (!list) return { apply() {}, count: () => 0 };
