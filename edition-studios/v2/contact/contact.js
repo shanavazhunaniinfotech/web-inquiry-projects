@@ -49,11 +49,20 @@ form.onsubmit = e => {
 };
 $('#again').onclick = () => { done.hidden = true; form.hidden = false; top(); $('#name').focus({ preventScroll: true }); };
 
+/* ---- After you write: the line grows with the scroll and switches on each step it reaches ---- */
+const path = $('#path'), steps = $$('li', path); let tick = 0;
+function walk() {
+  tick = 0; const r = path.getBoundingClientRect(), h = innerHeight, tall = innerWidth <= 900;
+  const go = Math.min(1, Math.max(0, tall ? (h * .7 - r.top) / r.height : (h * .8 - r.top) / (h * .5)));
+  path.style.setProperty('--go', go.toFixed(3)); steps.forEach(s => s.classList.toggle('on', go > 0 && go >= (tall ? s.offsetTop / r.height : s.offsetLeft / r.width)));
+}
+if (window.ES.calm) steps.forEach(s => s.classList.add('on')); else { addEventListener('scroll', () => { tick = tick || requestAnimationFrame(walk); }, { passive: true }); addEventListener('resize', walk); walk(); }
+
 /* ---- Layout notes for the client: add ?notes=1 to the link ---- */
 if (notes) {
   const N = {
     1: ['Enquiry', 'One of your rooms on one side, a short form on the other. When people choose a restaurant or a bar, the photo and the title change with it. Projects they saved are sent too.'],
-    2: ['After they write', 'People like to know what happens next. Three large cards slide over each other. Please check that these steps are right for you.'],
+    2: ['After they write', 'People like to know what happens next. All three steps are on one screen, and the line runs from step to step as they scroll. Please check that these steps are right for you.'],
     3: ['Your details', 'Please send your email, phone number, Google Business link and Instagram. Visitors do not see this part until they are added.'],
     4: ['Still looking', 'Not everyone is ready to write. This keeps them on the site.']
   };
