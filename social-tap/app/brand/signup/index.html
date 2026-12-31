@@ -371,6 +371,16 @@
     @media (max-width: 680px) { .bs-sec { flex-wrap: wrap; row-gap: 4px; } .bs-sec small { flex: 0 1 auto; } }
     /* QA 29 Dec, J-015: the list fills the box on tablet, so there is no empty space */
     @media (min-width: 681px) and (max-width: 1100px) { .bs-scan .bs-find { grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px 16px; } }
+    /* W-161 to W-163 */
+    .bs-facts .li-main { overflow-wrap: break-word; }
+    @media (max-width: 680px) { .bs-facts .li { gap: 10px; } .bs-facts .li > span:first-child { width: 72px; } }
+    @media (min-width: 681px) { .bs-loc { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
+    .bs-tags .chip { max-width: 100%; }
+    .bs-range input { min-width: 0; }
+    #bs-places input { flex: 1 1 270px; min-width: 0; }
+    .bs-sell-grid .opt { padding-right: 46px; }
+    #bs-matches { padding-right: 0; }
+    @media (max-width: 680px) { #bs-matches { scrollbar-width: none; } #bs-matches::-webkit-scrollbar { display: none; } }
   </style>
 </head>
 <body class="flow-page">
@@ -387,7 +397,7 @@
 
 <div class="flow" data-flow="Step" data-step-offset="1">
   <nav class="steps" aria-label="Sign-up steps">
-    <div class="steps-title"><b>Set up your brand</b><small>Seven quick steps. AI does the heavy lifting.</small></div>
+    <div class="steps-title"><b>Set up your brand</b><small>8 short steps. AI does the heavy lifting.</small></div>
     <a class="done" href="#step-2" data-goto="0" aria-label="Step 1, create your account: done"><span class="n">1</span><span class="t">Account</span></a>
     <a href="#step-2" data-goto="1"><span class="n">2</span><span class="t">Create your brand profile</span></a>
     <a href="#step-3" data-goto="2"><span class="n">3</span><span class="t">Review your profile</span></a>
@@ -463,7 +473,7 @@
           <div class="list bs-facts">
             <div class="li"><span>Industry</span><div class="li-main"><i class="ph-duotone ph-coffee"></i>Food &amp; Drink</div><button class="link" style="border:0;background:none" data-toast="Industry: pick from the list">Edit</button></div>
             <div class="li"><span>Location</span><div class="li-main"><i class="ph-duotone ph-map-pin"></i>Manchester, UK</div><button class="link" style="border:0;background:none" data-toast="Location updated">Edit</button></div>
-            <div class="li"><span>Website</span><div class="li-main"><i class="ph-duotone ph-link"></i>www.grindandco.co.uk</div><button class="link" style="border:0;background:none" data-goto="1">Edit</button></div>
+            <div class="li"><span>Website</span><div class="li-main"><i class="ph-duotone ph-link"></i><span>www.grindandco<wbr>.co.uk</span></div><button class="link" style="border:0;background:none" data-goto="1">Edit</button></div>
             <div class="li"><span>Socials</span><div class="li-main socials bs-socrow" title="Connected socials in colour"><i class="ph-fill ph-instagram-logo c-ig" title="Instagram"></i><i class="ph-fill ph-tiktok-logo c-tt" title="TikTok"></i><i class="ph-fill ph-facebook-logo off" title="Facebook: not added"></i><i class="ph-fill ph-youtube-logo off" title="YouTube: not added"></i><i class="ph-fill ph-linkedin-logo off" title="LinkedIn: not added"></i><i class="ph-fill ph-x-logo off" title="X: not added"></i><i class="ph-fill ph-pinterest-logo off" title="Pinterest: not added"></i><i class="ph-fill ph-snapchat-logo off" title="Snapchat: not added"></i><i class="ph-fill ph-threads-logo off" title="Threads: not added"></i></div><button class="link" style="border:0;background:none" data-goto="1">Edit</button></div>
           </div>
         </div>
@@ -1346,6 +1356,7 @@ function looksJunk(w) {
     var SOC = { ig: 'instagram-logo c-ig', tt: 'tiktok-logo c-tt', yt: 'youtube-logo c-yt', fb: 'facebook-logo c-fb', pin: 'pinterest-logo c-pin' };
     function fit() {
       var rows = $$('.bs-match', list); if (!list.offsetParent || rows.length <= 5) return;
+      list.style.marginRight = -(list.offsetWidth - list.clientWidth) + 'px';   // the scroll bar sits in the card's edge, so both sides line up (W-159)
       list.style.maxHeight = (rows[4].getBoundingClientRect().bottom - list.getBoundingClientRect().top + list.scrollTop + 2) + 'px';
     }
     list.addEventListener('scroll', function () { more.classList.toggle('gone', list.scrollTop + list.clientHeight >= list.scrollHeight - 8); });
