@@ -2,19 +2,24 @@
 const { $, $$, calm } = window.ES;
 document.documentElement.classList.add('js');
 
-/* ---- About: split into words, then darken them as the reader moves down ---- */
-$$('.words p').forEach(p => { p.innerHTML = p.textContent.split(' ').map(w => `<i>${w}</i>`).join(' '); });
-const words = $$('.words i'), plate = $('.plate img'); let tick = 0;
+/* ---- Photos move a little slower than the page ---- */
+const plate = $('.plate img'), pan = $('.pan'); let tick = 0;
 function move() {
-  tick = 0; const h = innerHeight;
-  words.forEach(w => w.classList.toggle('on', calm || w.getBoundingClientRect().top + w.offsetLeft * .06 < h * .72));
-  if (!calm) plate.style.setProperty('--y', Math.min(1, scrollY / h).toFixed(3));
+  tick = 0; const h = innerHeight, r = pan.getBoundingClientRect(), part = n => Math.min(1, Math.max(0, n)).toFixed(3);
+  plate.style.setProperty('--y', part(scrollY / h)); $('img', pan).style.setProperty('--y', part((h - r.top) / (h + r.height)));
 }
-addEventListener('scroll', () => { tick = tick || requestAnimationFrame(move); }, { passive: true }); addEventListener('resize', move); move();
+if (!calm) { addEventListener('scroll', () => { tick = tick || requestAnimationFrame(move); }, { passive: true }); addEventListener('resize', move); move(); }
 
-/* ---- Three words: open one photo at a time ---- */
-const vals = $$('.v');
-vals.forEach(v => { $('button', v).onclick = () => { vals.forEach(o => { o.classList.toggle('on', o === v); $('button', o).setAttribute('aria-expanded', o === v); }); if (innerWidth <= 900) v.parentNode.scrollTo({ left: v.offsetLeft - 20, behavior: calm ? 'instant' : 'smooth' }); }; });
+/* ---- Three words: point at a word or press it to change the photo. On phones all three are open ---- */
+const vals = $$('.v'), small = matchMedia('(max-width:900px)');
+const label = () => vals.forEach(v => $('button', v).setAttribute('aria-expanded', small.matches || v.classList.contains('on')));
+function choose(v) {
+  if (v.classList.contains('on')) return;
+  vals.forEach(o => { o.classList.toggle('was', o.classList.contains('on')); o.classList.remove('on'); });
+  void v.offsetWidth; v.classList.add('on'); label();
+}
+vals.forEach(v => { const b = $('button', v); b.onclick = () => choose(v); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') choose(v); }); });
+small.addEventListener('change', label); label();
 
 /* ---- Sample table: drag with mouse or finger, or use the arrow keys ---- */
 const board = $('#board'), tidy = $('#tidy'); let front = 1;
@@ -44,14 +49,14 @@ new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { $('.wall').class
 if (new URLSearchParams(location.search).get('notes') === '1') {
   const N = {
     1: ['Opening', 'Two pages of an open magazine, like Kinfolk: calm grey on one side, one of your photos on the other.'],
-    2: ['About', 'The words turn from grey to black as people read. The text is based on the About page of your old site.'],
-    3: ['Three words', 'Your old site says simple, powerful and timeless. Each word opens one of your own rooms.'],
+    2: ['About', 'One large line says how you work, then a wide photo and two short texts. The text is based on the About page of your old site.'],
+    3: ['Three words', 'Your old site says simple, powerful and timeless. Point at a word and the large photo changes to one of your own rooms.'],
     4: ['Sample table', 'You choose real materials with your clients, so visitors can try it here. Every sample is cut from your own photos.'],
     5: ['The person', 'People choose a designer they feel they know. Please send one portrait and one sentence. Visitors do not see this part until it is ready.'],
     6: ['Framed cities', 'Two frames show where you have worked. The third one is empty and waits for the visitor. Please check that the cities are correct.']
   };
   $('.who').hidden = false;
   $$('[data-note]').forEach(x => { const n = N[x.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${n[0]}</b>${n[1]}${x.dataset.note === '1' ? ' <a href="./">See it without notes</a>' : ''}`; $('.wrap', x).prepend(d); });
-  move();
+  if (!calm) move();
 }
 })();
