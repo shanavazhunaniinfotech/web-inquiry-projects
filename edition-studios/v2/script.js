@@ -111,6 +111,11 @@ if (new URLSearchParams(location.search).get('notes') === '1') {
   $$('[data-note]').forEach(x => { const n = N[x.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${n[0]}</b>${n[1]}${x.dataset.note === '1' ? ' <a href="./">See it without notes</a>' : ''}`; $('.intro0,.ghd,.wrap', x).prepend(d); });
 }
 window.ES.render(); size();
-// Links from other pages (like #enquire) land in the right place once the gallery has its full height
-if (location.hash) addEventListener('load', () => { size(); const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); });
+// Links from other pages (like #enquire): hold the right place until the page has settled or the visitor moves
+if (location.hash) {
+  const goal = document.getElementById(location.hash.slice(1)), stop = new AbortController(), once = { signal: stop.signal, passive: true };
+  const land = () => { if (goal && !stop.signal.aborted && Math.abs(goal.getBoundingClientRect().top - bar) > 1) goal.scrollIntoView({ behavior: 'instant' }); };
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => stop.abort(), once));
+  addEventListener('load', () => { size(); land(); const hold = setInterval(land, 60); setTimeout(() => { clearInterval(hold); stop.abort(); }, 1500); });
+}
 })();
