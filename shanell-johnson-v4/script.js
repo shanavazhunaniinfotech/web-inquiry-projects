@@ -12,21 +12,46 @@
   document.addEventListener('click', e => { if (!top.contains(e.target)) setMenu(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); mb.focus(); } });
 
-  /* featured programs: moves only when the visitor asks */
-  const people = $$('.who img'), texts = $$('.slides > div'), segs = $$('.seg i'), bloom = $('.bloom');
-  let at = 0, turn = 0;
-  $$('[data-go]').forEach(b => b.addEventListener('click', () => {
-    const d = +b.dataset.go;
-    at = (at + d + people.length) % people.length; turn += d * 72;
-    people.forEach((p, i) => p.classList.toggle('on', i === at));
+  /* programs dropdown */
+  const dd = $('.dd'), db = $('button', dd), wide = matchMedia('(min-width: 1081px) and (hover: hover)');
+  const setDd = o => { dd.classList.toggle('open', o); db.setAttribute('aria-expanded', o); };
+  db.addEventListener('click', () => setDd(!dd.classList.contains('open')));
+  dd.addEventListener('pointerenter', () => wide.matches && setDd(true));
+  dd.addEventListener('pointerleave', () => wide.matches && setDd(false));
+  dd.addEventListener('focusout', e => { if (e.relatedTarget && !dd.contains(e.relatedTarget)) setDd(false); });
+  dd.addEventListener('keydown', e => { if (e.key === 'Escape' && dd.classList.contains('open')) { e.stopPropagation(); setDd(false); db.focus(); } });
+  document.addEventListener('click', e => { if (!dd.contains(e.target) || e.target.closest('#dd a')) setDd(false); });
+
+  /* featured programs: photo, glass flower and title trade places on every slide */
+  const hero = $('.hero'), stage = $('.stage'), title = $('.ti'), play = $('.play');
+  const photos = $$('.ph img'), blooms = $$('.fl img'), texts = $$('.ti > div'), segs = $$('.seg i');
+  let at = 0, seen = true;
+  const show = n => {
+    at = (n + photos.length) % photos.length;
+    stage.dataset.at = 'abcd'[at];
+    photos.forEach((p, i) => { p.classList.toggle('on', i === at); if (i === at) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true'); });
+    blooms.forEach((b, i) => b.classList.toggle('on', i === at % blooms.length));
     texts.forEach((t, i) => { t.hidden = i !== at; t.classList.toggle('on', i === at); });
-    segs.forEach((s, i) => s.classList.toggle('on', i === at));
-    bloom.style.setProperty('--turn', `${turn}deg`);
-  }));
-  if (matchMedia('(hover: hover) and (min-width: 1081px)').matches) $('.hero').addEventListener('pointermove', e => {
-    if (calm.matches) return;
-    bloom.style.setProperty('--mx', `${(e.clientX / innerWidth - .5) * -26}px`);
-    bloom.style.setProperty('--my', `${(e.clientY / innerHeight - .5) * -18}px`);
+    segs.forEach((s, i) => { s.classList.toggle('was', i < at); s.classList.toggle('on', i === at); });
+  };
+  const auto = on => {
+    hero.classList.toggle('auto', on); play.classList.toggle('off', !on);
+    play.setAttribute('aria-label', on ? 'Pause slides' : 'Play slides');
+    title.setAttribute('aria-live', on ? 'off' : 'polite');
+  };
+  const hold = () => hero.classList.toggle('hold', !seen || document.hidden || hero.matches(':hover') || !!$(':focus-visible', hero));
+  $('.seg').addEventListener('animationend', () => show(at + 1));
+  $$('[data-go]').forEach(b => b.addEventListener('click', () => { auto(false); show(at + +b.dataset.go); }));
+  play.addEventListener('click', () => auto(!hero.classList.contains('auto')));
+  ['pointerenter', 'pointerleave', 'focusin', 'focusout'].forEach(t => hero.addEventListener(t, () => setTimeout(hold)));
+  document.addEventListener('visibilitychange', hold);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; hold(); }, { threshold: .3 }).observe(hero);
+  show(0); auto(!calm.matches);
+  calm.addEventListener('change', () => auto(!calm.matches));
+  hero.addEventListener('pointermove', e => {
+    if (calm.matches || !wide.matches) return;
+    stage.style.setProperty('--mx', `${(e.clientX / innerWidth - .5) * 24}px`);
+    stage.style.setProperty('--my', `${(e.clientY / innerHeight - .5) * 18}px`);
   });
 
   /* reveals */
@@ -52,7 +77,7 @@
 
   /* care team rail */
   const rail = $('#rail'), tb = $$('[data-t]');
-  const ends = () => { tb[0].disabled = rail.scrollLeft < 8; tb[1].disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8; };
+  const ends = () => { $('.prog').style.setProperty('--sx', `${rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth) * 150}%`); tb[0].disabled = rail.scrollLeft < 8; tb[1].disabled = rail.scrollLeft > rail.scrollWidth - rail.clientWidth - 8; };
   tb.forEach(b => b.addEventListener('click', () => rail.scrollBy({ left: b.dataset.t * 334 * 2, behavior: calm.matches ? 'auto' : 'smooth' })));
   rail.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends();
 
