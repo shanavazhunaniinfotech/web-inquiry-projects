@@ -23,27 +23,33 @@ function follow(size, paint) {
   addEventListener('resize', size); addEventListener('load', land); document.fonts && document.fonts.ready.then(land); size();
 }
 
-/* ---- Projects page: the same movement as the home page ---- */
+/* ---- Projects page ---- */
 const top0 = $('#open0');
 if (top0) {
-  const photo = $('img', top0), copy = $('.intro0', top0), pj = $$('.pj'), tabs = $$('#tabs button'), sp = $('.sp'), spi = $('.sp img');
-  const homes = wall($('#homes'), pj, (x, dist, at, W) => tabs.forEach((t, i) => { const a = i ? at[i] - W * .35 : 0, b = i < pj.length - 1 ? at[i + 1] - W * .35 : dist; t.style.setProperty('--p', clamp((x - a) / (b - a))); t.classList.toggle('on', x >= a && x < b || (i === pj.length - 1 && x >= b)); }));
-  const paint = () => {
-    const y = scrollY, h = top0.offsetHeight, H = innerHeight; document.body.classList.toggle('solid', y > h - $('.top').offsetHeight * 2);
-    if (!calm && y < h) { photo.style.transform = `scale(${1 + y / h * .22})`; copy.style.opacity = 1 - clamp(y / h / .6); }
-    homes.paint(); const r = sp.getBoundingClientRect(); if (!calm && r.bottom > 0 && r.top < H) spi.style.transform = `translateY(${-clamp((H - r.top) / (H + r.height)) * 15}%)`;
-  };
-  tabs.forEach((t, i) => { t.onclick = () => homes.go(i); });
-  // phones: the project name sits above its own row of photos
-  pj.forEach(p => { const c = $('.cap', p).cloneNode(true); c.className = 'capm'; const d = document.createElement('div'); d.append($('h3', c), $('p', c)); c.prepend(d); p.before(c); });
-  follow(() => { homes.size(); paint(); }, paint);
-  const duo = $('.duo'); if (!calm) { duo.classList.add('wait'); new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); duo.classList.remove('wait'); } }, { threshold: .15 }).observe(duo); }
-  // the last project you save goes in the frame
-  changed.push(() => {
-    const last = byId[saved[saved.length - 1]], ph = last && (last.photos.find(p => p[3] > p[2]) || last.photos[0]), src = pic(ph ? ph[0] : 'corson-1', ''), c = $('#cImg');
-    if (!c.src.endsWith(src.split('/').pop())) { c.src = src; c.classList.remove('sw'); void c.offsetWidth; c.classList.add('sw'); }
-    $('#cSee').textContent = saved.length ? `Inspired by ${saved.map(i => byId[i].name).join(', ')}` : 'Save a project and it goes in this frame';
+  // Opening: point at a name to see its photo. Until then the photos change once by themselves
+  const rows = $$('.toc0 li'), shots = $$('.bp img'); let now0 = 0, timer = 0;
+  const pick0 = i => { now0 = i; [rows, shots].forEach(a => a.forEach((e, k) => e.classList.toggle('on', k === i))); };
+  const stop = () => clearInterval(timer);
+  rows.forEach((r, i) => { r.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { stop(); pick0(i); } }); r.addEventListener('focusin', () => { stop(); pick0(i); }); });
+  if (!calm) timer = setInterval(() => { pick0((now0 + 1) % rows.length); if (!now0) stop(); }, 2800);
+
+  // Homes: the place of the mouse on the photo decides which room you see. On phones you swipe
+  const small = matchMedia('(max-width:900px)');
+  $$('.flip').forEach(f => {
+    const strip = $('.fs', f), im = $$('img', f), bar = document.createElement('i'); let at = 0; bar.className = 'bar0'; f.append(bar); f.style.setProperty('--n', im.length);
+    const show = i => { at = Math.min(im.length - 1, Math.max(0, i)); f.style.setProperty('--at', at); im.forEach((e, k) => e.classList.toggle('on', k === at)); };
+    show(0); f.classList.add('js');
+    f.addEventListener('pointermove', e => { if (small.matches || e.pointerType !== 'mouse') return; const r = f.getBoundingClientRect(), i = Math.floor((e.clientX - r.left) / r.width * im.length); if (i !== at) show(i); });
+    f.addEventListener('pointerleave', () => { if (!small.matches) show(0); });
+    strip.addEventListener('scroll', () => { if (small.matches) show(Math.round(strip.scrollLeft / strip.clientWidth)); }, { passive: true });
+    small.addEventListener('change', () => { strip.scrollLeft = 0; show(0); });
   });
+
+  const sp = $('.sp'), spi = $('.sp img');
+  const paint = () => { const H = innerHeight, r = sp.getBoundingClientRect(); if (!calm && r.bottom > 0 && r.top < H) spi.style.transform = `translateY(${-clamp((H - r.top) / (H + r.height)) * 15}%)`; };
+  follow(paint, paint);
+  // these two sections open when they come into view
+  if (!calm) [$('.duo'), $('.deal')].forEach(x => { x.classList.add('wait'); new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); x.classList.remove('wait'); } }, { threshold: .15 }).observe(x); });
 }
 
 /* ---- Single project page: the photo wall with its line and arrows ---- */
@@ -59,9 +65,9 @@ if (pd) {
 if (!calm) {
   document.documentElement.classList.add('anim');
   if (pd) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' }); $$('.col .ph, .skt, .sketches .cmp, .sketches figure, .ns, .nx').forEach(e => { e.classList.add('rv'); io.observe(e); }); }
-  $$('.pj a, .duo a, .bars a, .resorts a, .nx').forEach(a => a.addEventListener('click', () => {
+  $$('.flip, .hm h3 a, .hm .lk[href$="/"], .duo a, .bars a, .resorts a, .nx').forEach(a => a.addEventListener('click', () => {
     $$('.shot .ph').forEach(p => { p.style.viewTransitionName = 'none'; });
-    const photo = a.matches('.ph,.sp') ? a : $('.ph,.sp', a.closest('.pj,.duo,.bars,.resorts') || a); if (photo) photo.style.viewTransitionName = 'shot';
+    const photo = a.matches('.ph,.sp,.flip') ? a : $('.ph,.sp,.flip', a.closest('.hm,.duo,.bars,.resorts') || a); if (photo) photo.style.viewTransitionName = 'shot';
   }));
 }
 
@@ -85,7 +91,7 @@ if ($('#nT')) {
   const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`, T = $('#nT').textContent, C = $('#nP').textContent;
   changed.push(() => {
     $('#nT').textContent = saved.length ? 'Shall we start yours?' : T;
-    $('#nP').textContent = saved.length ? `You saved ${list(saved.map(i => byId[i].name))}. Tell us about your space and we'll see what you like before we speak.` : C;
+    $('#nP').textContent = saved.length ? `You saved ${list(saved.map(i => byId[i].name))}. Tell us about your space and we will see what you like before we speak.` : C;
   });
   render();
 }
@@ -94,12 +100,12 @@ if ($('#nT')) {
 if (new URLSearchParams(location.search).get('notes') === '1') {
   document.body.classList.add('notes');
   const N = top0 ? {
-    1: ['Opening', 'One large photo with the page name in the centre, like the home page. The four categories are one click away.'],
-    2: ['Homes', 'The same walk along the wall as on the home page. Private Residence No. 03 is Hyde Park Square from your current website.'],
+    1: ['Opening', 'A contents page, like in a magazine. Point at a project and its photo opens. The four categories are one click away.'],
+    2: ['Homes', 'Three layouts for three homes. Move across a photo to see more rooms, or swipe on a phone.'],
     3: ['Restaurants', 'Two tall photos beside the text, like the sketch section on the home page.'],
     4: ['Bars', 'One large photo and one small photo, with the same shadow as the gallery.'],
     5: ['Resorts', 'A full width photo with the name on it, like the studio section on the home page.'],
-    6: ['Next step', 'The last project people save goes in the frame. This is the best moment to ask for the enquiry.']
+    6: ['Next step', 'Visitors pick the cards they like, and the cards go with their enquiry. This is the best moment to ask for it.']
   } : {
     1: ['Project details', 'Name, type and location sit beside the first photo, so people understand the project in a few seconds.'],
     2: ['Photos', 'The same gallery wall as the home page. Scroll or use the arrows to walk along the photos. Every photo opens full screen.'],
@@ -107,6 +113,6 @@ if (new URLSearchParams(location.search).get('notes') === '1') {
     5: ['Sketch', 'Your own drawing next to the finished piece. If you send drawings for the other projects, they can look like this too.'],
     4: ['Next step', 'The question matches the project they just saw, and the form already knows the type. The next project is just beside it, so nobody reaches a dead end.']
   };
-  $$('[data-note]').forEach(x => { const n = N[x.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${n[0]}</b>${n[1]}${x.dataset.note === '1' ? ' <a href="./">See it without notes</a>' : ''}`; ($('.intro0,.ghd,.pt,.skt,.ns,.bt,.kt,.wrap,.st', x)).prepend(d); });
+  $$('[data-note]').forEach(x => { const n = N[x.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${n[0]}</b>${n[1]}${x.dataset.note === '1' ? ' <a href="./">See it without notes</a>' : ''}`; ($('.n0', x) || $('.intro0,.ghd,.pt,.skt,.ns,.bt,.kt,.wrap,.st', x)).prepend(d); });
 }
 })();
