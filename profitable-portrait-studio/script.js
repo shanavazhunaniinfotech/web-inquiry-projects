@@ -12,25 +12,25 @@
   /* ---------------- data ---------------- */
   var STAGES = [
     { n: 'Lead Generation', q: 'Are the right people finding your studio?', why: 'A steady flow of well-matched inquiries from partners, events and your own clients.',
-      lessons: [['Charitable Organizations: Basics', 'done'], ['Display Marketing Partnerships', 'done'], ['3rd Party Gifting Resources', 'done']], metric: ['New inquiries / month', '14'], light: 'green' },
+      lessons: [['SK402 Charitable Organizations - Basics', 'done'], ['SK404 Display Marketing Partnerships', 'done'], ['SK406 3rd Party Gifting Resources', 'done']], metric: ['New inquiries / month', '14'], light: 'green' },
     { n: 'Lead Follow-up', q: 'Does every inquiry receive timely, personal guidance?', why: 'Every person who reaches out hears from a real person quickly, and nobody slips through.',
-      lessons: [['Email and SMS Follow-up Marketing', 'done'], ['SK400 Marketing Resource Items', 'done']], metric: ['Reply time', '45 min'], light: 'green' },
-    { n: 'Discovery Call & Booking', q: 'Do your calls turn the right people into booked consultations?', why: 'The phone is where interest becomes a commitment. A structured call books more of the people who already want you.',
+      lessons: [['SK997 Email and SMS Follow-up Marketing', 'done'], ['SK400 Marketing Resource Items', 'done']], metric: ['Reply time', '45 min'], light: 'green' },
+    { n: 'Discovery Call', q: 'Do your calls turn the right people into booked consultations?', why: 'The phone is where interest becomes a commitment. A structured call books more of the people who already want you.',
       lessons: [['SK600 Telephone Basic Script Structure', 'now'], ['SK650 Telephone Presentations', '18 min'], ['Handling Objections', '22 min']], metric: ['Booking rate', '50% → 60%'] },
     { n: 'Planning Consultation', q: 'Is every portrait designed before the camera comes out?', why: 'Plan the wall, the products and the feeling with your client first, so the session and the sale follow the plan.',
-      lessons: [['SK950 Customer Journey Presentations', '26 min'], ['Designing the wall before the session', '15 min']], metric: ['Sessions with a wall plan', 'Coming up'] },
+      lessons: [['SK950 Customer Journey Presentations', '26 min'], ['Learning unit: Planning Consultation System', 'Unit']], metric: ['Sessions with a wall plan', 'Coming up'] },
     { n: 'Portrait Session', q: 'Does the session deliver technical excellence and an exceptional emotional experience?', why: 'Prepared, on time, and memorable: the kind of session clients tell their friends about.',
-      lessons: [['Session flow & client experience', '20 min']], metric: ['Prepared, on-time sessions', 'Coming up'] },
-    { n: 'Pre-Sale Momentum', q: 'Does excitement build between the session and ordering?', why: 'The days after a session are where anticipation grows, or fades. Keep it growing.',
+      lessons: [['SK350 Portrait Skills Presentations', '20 min']], metric: ['Prepared, on-time sessions', 'Coming up'] },
+    { n: 'Pre-Sale Momentum', q: 'Does excitement build between the session and View & Order?', why: 'The days after a session are where anticipation grows, or fades. Keep it growing.',
       lessons: [['SK550 Pre-Sale Presentations', '24 min']], metric: ['Pre-sale touches per client', 'Coming up'] },
-    { n: 'Ordering Appointment', q: 'Does the reveal guide an emotional, confident purchase decision?', why: 'The reveal is the payoff: the right images, beautifully shown, with every decision-maker in the room.',
+    { n: 'View & Order', q: 'Does the reveal guide an emotional, confident purchase decision?', why: 'The reveal is the payoff: the right images, beautifully shown, with every decision-maker in the room.',
       lessons: [['SK500 Sales System', '30 min'], ['Going For The Close', '16 min']], metric: ['Average sale', '$1,940'] },
-    { n: 'Production & Quality', q: 'Is every purchased product produced accurately and predictably?', why: 'Orders that arrive exactly right, on the date you promised.',
-      lessons: [['Order workflow & quality checks', '14 min']], metric: ['Remakes & corrections', 'Coming up'] },
-    { n: 'Delivery & Installation', q: 'Does delivery feel like a celebration?', why: 'The moment the artwork goes on the wall is the moment the next referral is born.',
-      lessons: [['Delivery as a celebration', '12 min']], metric: ['On-time deliveries', 'Coming up'] },
-    { n: 'Relationship Growth', q: 'Do clients come back, and send their friends?', why: 'Birthdays, anniversaries and milestones turn one session into a lifetime client.',
-      lessons: [['Referrals, reviews & anniversaries', '18 min']], metric: ['Repeat & referral sales', 'Coming up'] }
+    { n: 'Production and Quality', q: 'Is every purchased product produced accurately and predictably?', why: 'Orders that arrive exactly right, on the date you promised.',
+      lessons: [['SK300 Portrait Systems Resources', '14 min']], metric: ['Remakes & corrections', 'Coming up'] },
+    { n: 'Delivery and Installation', q: 'Does delivery feel like a celebration?', why: 'The moment the artwork goes on the wall is the moment the next referral is born.',
+      lessons: [['Learning unit: Delivery, Installation & Client Care', 'Unit']], metric: ['On-time deliveries', 'Coming up'] },
+    { n: 'Follow-up & Growth', q: 'Do clients come back, and send their friends?', why: 'Birthdays, anniversaries and milestones turn one session into a lifetime client.',
+      lessons: [['Learning unit: Referrals', 'Unit']], metric: ['Repeat & referral sales', 'Coming up'] }
   ];
   var CURRENT = 2; // stage index (0-based) → Stage 3
 
@@ -190,7 +190,7 @@
 
     var list = $('#stopList');
     list.innerHTML = STAGES.map(function (s, i) {
-      var st = stageStatus(i), sub = st === 'done' ? 'Verified by David' : st === 'now' ? 'You are here' : 'Coming up';
+      var st = stageStatus(i), sub = st === 'done' ? (i ? 'Verified by David' : 'Verified by David · ⭐ The group is here') : st === 'now' ? '💗 Your focus · You are here' : 'Coming up';
       return '<li class="' + st + '" data-i="' + i + '"><span class="n">' + (st === 'done' ? '✓' : i + 1) + '</span><div><strong>' + s.n.replace('&', '&amp;') + '</strong><small>' + sub + '</small></div></li>';
     }).join('');
     list.addEventListener('click', function (e) { var li = e.target.closest('li'); if (li) selectStage(+li.getAttribute('data-i'), true); });
@@ -202,8 +202,8 @@
     $$('.stop').forEach(function (s) { s.classList.toggle('sel', +s.getAttribute('data-i') === i); });
     $$('#stopList li').forEach(function (s) { s.classList.toggle('sel', +s.getAttribute('data-i') === i); });
     var s = STAGES[i], st = stageStatus(i);
-    var statusHtml = st === 'done' ? '<span class="sd__status sd__status--done"><i class="tl tl--green"></i>World class · verified</span>'
-      : st === 'now' ? '<span class="sd__status sd__status--now"><i class="tl tl--amber"></i>Your focus now</span>'
+    var statusHtml = st === 'done' ? '<span class="sd__status sd__status--done"><i class="tl tl--green"></i>World class · verified' + (i ? '' : ' · ⭐ The group is here') + '</span>'
+      : st === 'now' ? '<span class="sd__status sd__status--now"><i class="tl tl--amber"></i>💗 Your focus now</span>'
       : '<span class="sd__status sd__status--todo">Unlocks after Stage ' + i + '</span>';
     var moves = ['Learn it', 'Use it', 'Measure it', 'Verified'];
     var mState = moves.map(function (_, k) {
