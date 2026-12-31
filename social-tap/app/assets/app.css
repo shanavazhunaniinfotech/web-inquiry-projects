@@ -367,7 +367,7 @@ body:has(.modal.is-on) { overflow: hidden; padding-right: var(--sbw, 0px); }   /
 .modal-box > :is(.row, .row-between):last-child:has(> .btn) { position: sticky; bottom: -28px; z-index: 3; margin-inline: -28px; margin-bottom: -28px; padding: 14px 28px 28px; background: #fff; border-radius: 0 0 24px 24px; box-shadow: 0 -12px 12px -8px #fff; }
 .modal-box { background: #fff; border-radius: 24px; padding: 28px; width: min(560px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; box-shadow: var(--shadow-lg); transform: translateY(16px); transition: transform .3s; }
 .modal.is-on .modal-box { transform: none; }
-.modal-x { float: right; border: 0; background: var(--pink-50); width: 36px; height: 36px; border-radius: 10px; font-size: 18px; }
+.modal-x { float: right; margin-left: 14px; border: 0; background: var(--pink-50); width: 36px; height: 36px; border-radius: 10px; font-size: 18px; }
 
 /* ---------- Auth and step-flow screens (no sidebar) ---------- */
 .flow-top { display: flex; align-items: center; gap: 18px; padding: 16px 28px; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; flex-wrap: wrap; }
@@ -385,7 +385,7 @@ body:has(.modal.is-on) { overflow: hidden; padding-right: var(--sbw, 0px); }   /
 .steps a.is-on .n { background: var(--pink); border-color: var(--pink); color: #fff; }
 .step-pane { display: none; }
 .step-pane.is-on { display: block; animation: rise .45s ease both; }
-.step-head { margin-bottom: 22px; }
+.step-head { margin-bottom: 22px; } .step-head .label-tag { margin-bottom: 12px; }   /* QA B-297 */
 .step-head h1 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 900; font-style: italic; text-transform: uppercase; font-stretch: 112%; }
 .step-head p { color: var(--muted); margin-top: 6px; font-size: 16px; }
 .step-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
@@ -415,8 +415,8 @@ body:has(.modal.is-on) { overflow: hidden; padding-right: var(--sbw, 0px); }   /
 }
 @media (max-width: 1100px) {
   .app { grid-template-columns: minmax(0, 1fr); }
-  .side { position: fixed; left: 0; top: 0; bottom: 0; width: min(300px, 86vw); transform: translateX(-105%); transition: transform .3s ease; box-shadow: var(--shadow-lg); }
-  body.nav-open .side { transform: none; }
+  .side { position: fixed; left: 0; top: 0; bottom: 0; width: min(300px, 86vw); transform: translateX(-105%); transition: transform .3s ease; }
+  body.nav-open .side { transform: none; box-shadow: var(--shadow-lg); }   /* no shadow at the screen edge while the menu is closed (QA B-294) */
   body.nav-open .scrim { opacity: 1; pointer-events: auto; }
   .side-close, .burger { display: grid; place-items: center; }
   .top-logo { display: block; }

@@ -89,12 +89,14 @@ window.SX = (function () {
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
     return modal;
   }
+  // an order number never breaks over two lines (QA B-296)
+  function keep(t) { return String(t).replace(/\b[A-Z]{1,4}-[A-Z]?\d+\b/g, '<span style="white-space:nowrap">$&</span>'); }
   function open(o) {
     closeAll();
     var m = ensureModal(); back = document.activeElement;
     m.querySelector('.modal-box').className = 'modal-box' + (o.wide ? ' sx-wide' : '');
     m.setAttribute('aria-labelledby', 'sx-mh');
-    $('.sx-mbody', m).innerHTML = (o.tag ? '<span class="label-tag pink">' + esc(o.tag) + '</span>' : '') + '<h2 class="sx-mh" id="sx-mh">' + o.title + '</h2>' + (o.body || '') + (o.foot ? '<div class="sx-mfoot">' + o.foot + '</div>' : '');
+    $('.sx-mbody', m).innerHTML = (o.tag ? '<span class="label-tag pink">' + esc(o.tag) + '</span>' : '') + '<h2 class="sx-mh" id="sx-mh">' + keep(o.title) + '</h2>' + (o.body || '') + (o.foot ? '<div class="sx-mfoot">' + o.foot + '</div>' : '');
     m.classList.add('is-on');
     setTimeout(function () { var f = $('.sx-mbody input, .sx-mbody select, .sx-mbody textarea, .sx-mbody button, .modal-x', m); if (f) f.focus(); }, 40);
     if (o.on) o.on($('.sx-mbody', m));
@@ -240,7 +242,7 @@ window.SX = (function () {
   function head(o) {
     return (o.sec ? subnav(o.sec) : '') + banners() +
       '<div class="page-head sx-head"><div>' + (o.crumbs ? '<div class="crumbs">' + o.crumbs + '</div>' : '<span class="eyebrow">' + esc(o.eyebrow || 'Sales & Bookings') + '</span>') +
-      '<h1 class="mt-8">' + o.title + '</h1>' + (o.sub ? '<p>' + o.sub + '</p>' : '') + '</div><div class="actions">' + (o.noBiz || ROLE !== 'brand' ? '' : bizSwitch()) + (o.actions || '') + '</div></div>';
+      '<h1 class="mt-8">' + keep(o.title) + '</h1>' + (o.sub ? '<p>' + o.sub + '</p>' : '') + '</div><div class="actions">' + (o.noBiz || ROLE !== 'brand' ? '' : bizSwitch()) + (o.actions || '') + '</div></div>';
   }
   function banners() {
     var out = ''; if (ROLE === 'creator') return out;

@@ -27,8 +27,9 @@
   function landing(s, live) {
     const items = (s.items || []).slice(0, 4);
     const mark = s.logo ? `<img src="${esc(s.logo)}" alt="${esc(s.name)} logo">` : '<i class="ph-fill ph-flower-lotus" aria-hidden="true"></i>';
+    const kind = it => `<span class="sbk-kind">${it.t === 'service' ? 'Service' : 'Product'}</span>`;
     const card = (it, i) => {
-      const img = it.img ? `<span class="sbk-pimg"><img src="${esc(IMG(it.img))}" alt=""></span>` : `<span class="sbk-pimg sbk-pimg--none"><i class="ph-duotone ${it.t === 'service' ? 'ph-calendar-check' : 'ph-shopping-bag'}" aria-hidden="true"></i></span>`;
+      const img = it.img ? `<span class="sbk-pimg"><img src="${esc(IMG(it.img))}" alt="">${kind(it)}</span>` : `<span class="sbk-pimg sbk-pimg--none">${kind(it)}<i class="ph-duotone ${it.t === 'service' ? 'ph-calendar-check' : 'ph-shopping-bag'}" aria-hidden="true"></i></span>`;
       if (it.t === 'service') {
         const times = String(it.times || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 3);
         const pick = live && live.slot && live.slot[i] != null ? live.slot[i] : Math.min(1, times.length - 1);
@@ -68,8 +69,67 @@
         const box = t.closest('.sbk-browser'); box.outerHTML = landing(s, live); return;
       }
       const it = s.items[+t.dataset.i] || {};
-      toast(t.dataset.act === 'book' ? `Demo: the customer picks ${esc(it.name)} at that time and books. You see it in Bookings.` : `Demo: the customer checks out ${it.name}${s.code ? ' with ' + s.code : ''}. You see the sale and which post made it.`);
+checkout(s, it, t.dataset.act === 'book' ? (t.textContent.match(/\d{1,2}[:.]\d{2}/) || [''])[0] : '', t);
     };
+  }
+
+  /* ---------- the checkout a customer sees: details, promo code, total, then a confirmation (QA W-146). Demo only: nothing is charged or sent ---------- */
+  function checkout(s, it, time, back) {
+    const svc = it.t === 'service', price = +it.price || 0, code = String(s.code || '').trim().toUpperCase(), d = +s.disc || 0;
+    const box = document.createElement('div'); box.className = 'sbk-modal sbk-co is-on'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'sbk-co-h');
+    let q = 1, on = !svc && !!code && d > 0, typed = on ? code : '', note = '', bad = false;
+    const nested = document.documentElement.classList.contains('sbk-lock'), who = { name: '', email: '' };
+    const two = n => '£' + n.toFixed(2);
+    const sum = () => { const sub = Math.round(price * q * 100) / 100, off = on ? Math.round(sub * d) / 100 : 0; return { sub, off, total: sub - off }; };
+    const pic = it.img ? `<span class="sbk-pimg"><img src="${esc(IMG(it.img))}" alt=""></span>` : `<span class="sbk-pimg sbk-pimg--none"><i class="ph-duotone ${svc ? 'ph-calendar-check' : 'ph-shopping-bag'}" aria-hidden="true"></i></span>`;
+    const draw = focus => {
+      const t = sum();
+      box.innerHTML = `<form class="sbk-cobox" novalidate><div class="sbk-cohead"><div><h2 id="sbk-co-h">${svc ? 'Book your appointment' : 'Checkout'}</h2><p>${esc(s.name || 'Your brand')}</p></div><button type="button" class="icon-btn" data-c="x" aria-label="Close checkout"><i class="ph-bold ph-x"></i></button></div>` +
+        `<div class="sbk-coitem">${pic}<div><b>${esc(it.name || (svc ? 'Your service' : 'Your product'))}</b><small>${svc ? [it.mins ? esc(it.mins) + ' mins' : '', time ? 'Tomorrow, ' + esc(time) : ''].filter(Boolean).join(' · ') : two(price) + ' each'}</small></div>` +
+        (svc ? '' : `<span class="sbk-qty"><button type="button" data-c="less" aria-label="One less"${q < 2 ? ' disabled' : ''}><i class="ph-bold ph-minus"></i></button><span aria-live="polite">${q}</span><button type="button" data-c="more" aria-label="One more"${q > 8 ? ' disabled' : ''}><i class="ph-bold ph-plus"></i></button></span>`) + '</div>' +
+        `<div class="sbk-two"><label>Full name<input class="sbk-in" name="name" autocomplete="off" maxlength="60" value="${esc(who.name)}"></label><label>Email<input class="sbk-in" name="email" type="email" autocomplete="off" maxlength="80" value="${esc(who.email)}"></label></div>` +
+        `<div class="sbk-promo"><label>Promo code<input class="sbk-in" name="promo" autocomplete="off" maxlength="14" value="${esc(typed)}"${on ? ' readonly' : ''}${bad ? ' aria-invalid="true"' : ''} aria-describedby="sbk-co-m"></label><button type="button" class="btn btn--ghost btn--sm" data-c="promo">${on ? 'Remove' : 'Apply'}</button></div>` +
+        `<p class="sbk-comsg ${on ? 'is-ok' : 'is-bad'}" id="sbk-co-m" role="status"${on || note ? '' : ' hidden'}>${on ? esc(code) + ' applied: ' + d + '% off' : esc(note)}</p>` +
+        `<dl class="sbk-cosum"><div><dt>Subtotal</dt><dd>${two(t.sub)}</dd></div>${t.off ? `<div><dt>Discount</dt><dd>−${two(t.off)}</dd></div>` : ''}${svc ? '' : '<div><dt>Delivery</dt><dd>Free</dd></div>'}<div class="is-total"><dt>Total</dt><dd>${two(t.total)}</dd></div></dl>` +
+        `<p class="sbk-copay"><i class="ph-duotone ph-shield-check" aria-hidden="true"></i><span>This is a demo. No card is needed and nothing is charged.</span></p>` +
+        `<button type="submit" class="btn btn--pink btn--md btn--block">${svc ? 'Book now' : 'Buy now'} · ${two(t.total)}</button></form>`;
+      const f = focus && box.querySelector(focus); if (f) f.focus();
+    };
+    const close = () => { box.remove(); if (!nested) document.documentElement.classList.remove('sbk-lock'); document.removeEventListener('keydown', key, true); if (back && back.isConnected) back.focus(); };
+    const key = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); close(); }
+      if (e.key === 'Tab') { e.stopPropagation(); const f = [...box.querySelectorAll('button:not(:disabled),input,a[href]')], a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+    };
+    const promo = () => {
+      if (on) { on = false; typed = ''; note = ''; bad = false; return draw('[name="promo"]'); }
+      typed = box.querySelector('[name="promo"]').value.trim().toUpperCase(); on = !!code && d > 0 && typed === code; bad = !on;
+      note = on ? '' : !typed ? 'Type a code first.' : "That code doesn't work here." + (code && d ? ' In this demo, try ' + code + '.' : ''); draw(on ? '[data-c="promo"]' : '[name="promo"]');
+    };
+    box.addEventListener('input', e => { if (e.target.name in who) who[e.target.name] = e.target.value; if (e.target.name === 'promo') typed = e.target.value; const er = e.target.parentNode.querySelector('.sbk-coerr'); if (er) { er.remove(); e.target.removeAttribute('aria-invalid'); } });
+    box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.name === 'promo') { e.preventDefault(); if (!on) promo(); } });
+    box.addEventListener('click', e => {
+      if (e.target === box) return close();
+      const c = e.target.closest('[data-c]'); if (!c) return;
+      if (c.dataset.c === 'x') close();
+      if (c.dataset.c === 'less' && q > 1) { q--; draw(q > 1 ? '[data-c="less"]' : '[data-c="more"]'); }
+      if (c.dataset.c === 'more' && q < 9) { q++; draw(q < 9 ? '[data-c="more"]' : '[data-c="less"]'); }
+      if (c.dataset.c === 'promo') promo();
+    });
+    box.addEventListener('submit', e => {
+      e.preventDefault(); let first;
+      [['name', who.name.trim().length > 1, 'Enter your name'], ['email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(who.email.trim()), 'Enter an email like sarah@example.com']].forEach(([n, good, m]) => {
+        const el = box.querySelector(`[name="${n}"]`), old = el.parentNode.querySelector('.sbk-coerr'); if (old) old.remove(); el.toggleAttribute('aria-invalid', false);
+        if (!good) { el.setAttribute('aria-invalid', 'true'); el.insertAdjacentHTML('afterend', `<span class="sbk-coerr" role="alert">${m}</span>`); first = first || el; }
+      });
+      if (first) return first.focus();
+      const t = sum();
+      box.innerHTML = `<div class="sbk-cobox"><div class="sbk-codone"><i class="ph-duotone ph-check-circle" aria-hidden="true"></i></div><div class="sbk-cohead" style="justify-content:center;text-align:center"><div><h2 id="sbk-co-h">${svc ? "You're booked" : 'Order confirmed'}</h2><p>Thank you, ${esc(who.name.trim().split(' ')[0])}. This is where your customer sees that it worked.</p></div></div>` +
+        `<dl class="sbk-cosum"><div><dt>${svc ? 'Service' : 'Product'}</dt><dd>${esc(it.name)}${svc ? '' : ' × ' + q}</dd></div>${svc && time ? `<div><dt>When</dt><dd>Tomorrow, ${esc(time)}</dd></div>` : ''}${t.off ? `<div><dt>Code</dt><dd>${esc(code)}</dd></div>` : ''}<div class="is-total"><dt>Total</dt><dd>${two(t.total)}</dd></div></dl>` +
+        `<p class="sbk-copay"><i class="ph-duotone ph-chart-line-up" aria-hidden="true"></i><span>The brand sees this ${svc ? 'booking' : 'sale'} and which post it came from. Demo only: nothing was charged.</span></p>` +
+        `<div class="sbk-cobtns"><button type="button" class="btn btn--pink btn--md btn--block" data-c="x">Done</button>${svc ? `<a class="btn btn--ghost btn--md btn--block" href="${BASE}shop/manage-booking/index.html">Manage booking</a>` : ''}</div></div>`;
+      box.querySelector('[data-c="x"]').focus();
+    });
+    document.body.appendChild(box); document.documentElement.classList.add('sbk-lock'); document.addEventListener('keydown', key, true); draw('[name="name"]');
   }
 
   /* ---------- the builder ---------- */
