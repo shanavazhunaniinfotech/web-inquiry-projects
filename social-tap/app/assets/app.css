@@ -787,7 +787,7 @@ header img[src$="/logo.svg"], header img[src$="/logo-light.svg"], aside img[src$
 
 /* ---------- QA 26 Dec, round 3 ---------- */
 /* B-006: top search results */
-.has-ts { position: relative; }
+.has-ts:not(.top) { position: relative; }   /* the header keeps its sticky place (QA A-082) */
 .ts-menu { right: auto; top: calc(50% + 28px); max-height: 420px; overflow: auto; }
 .ts-menu[hidden] { display: none; }
 .top-menu.ts-menu a > i { color: var(--pink); font-size: 16px; flex: none; }
@@ -1055,7 +1055,8 @@ th:is([aria-sort="ascending"], [aria-sort="descending"]) > .th-sort > i { opacit
 .tbl td > .sx-sub { min-width: 150px; }
 [data-page="course-requests"] .tbl td b { display: inline-block; min-width: 180px; }
 .li-main > small, .li-main > b { overflow-wrap: anywhere; }   /* long links and emails wrap instead of running under the buttons (QA B-083) */
-.dots.is-soon { opacity: .4; cursor: not-allowed; }   /* calling is not available yet (QA B-139) */
+.is-soon.is-soon { opacity: .4; cursor: not-allowed; box-shadow: none; transform: none; }   /* not available yet: looks switched off everywhere (QA B-139, A-081) */
+.toggle input:disabled { cursor: not-allowed; } .toggle input:disabled + span { opacity: .4; }   /* a switch that can't be changed looks locked (QA A-081) */
 
 /* ---------- QA round 73 ---------- */
 /* B-187: header and page share the same right edge, also on wide screens */

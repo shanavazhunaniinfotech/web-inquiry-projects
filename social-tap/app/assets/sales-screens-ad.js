@@ -7,10 +7,11 @@
   var ST = X.ST; ST.ad = ST.ad || {}; var AD = ST.ad;
   ['holds', 'fixes', 'cases', 'appr', 'rules', 'alog', 'replays'].forEach(function (k) { AD[k] = AD[k] || (k === 'rules' ? {} : []); });
   var ADM = window.ST_ADM || { as: 'super', name: 'Super admin', pages: [] };
+  var AME = ADM.me || { s: 'Hannah C.', role: 'super' };   // the signed-in admin (QA A-083)
   var page = document.body.dataset.page, canMoney = ADM.as === 'super' || ADM.as === 'finance';
   var stat = function (ic, cls, l, v, f, h) { return '<' + (h ? 'a href="' + h + '"' : 'div') + ' class="stat"><div class="stat-ic ' + cls + '"><i class="ph-duotone ph-' + ic + '"></i></div><div><div class="stat-label">' + l + '</div><div class="stat-val">' + v + '</div>' + (f ? '<div class="stat-foot">' + f + '</div>' : '') + '</div></' + (h ? 'a' : 'div') + '>'; };
   var head = function (sec, o) { o.noBiz = true; o.eyebrow = 'Admin · Sales & Bookings'; return (sec ? X.subnav(sec) : '') + X.head(o); };
-  var alog = function (t) { AD.alog.unshift({ t: t, by: ADM.name === 'Super admin' ? 'Hannah C.' : ADM.name, at: X.stamp() }); X.save(); };
+  var alog = function (t) { AD.alog.unshift({ t: t, by: ADM.as === AME.role ? AME.s : ADM.name, at: X.stamp() }); X.save(); };
   var reload = function (ms) { setTimeout(function () { location.reload(); }, ms || 500); };
   var bizN = function (k) { return D.BIZ[k] ? D.BIZ[k].name : k; };
   // connected demo (ST1): orders and bookings customers made through a creator's tracking link (live) come first, newest first
@@ -169,7 +170,7 @@
       var id = b.dataset.sc, m = X.open({ tag: 'Support', title: 'Resolve ' + id, body: '<div class="field"><label for="sc-n">Reply to the customer</label><textarea class="textarea" id="sc-n" rows="3"></textarea><span class="field-err" id="sc-e" hidden></span></div>', foot: '<button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="button" class="btn btn-primary" id="sc-go">Send and close</button>' });
       $('#sc-go', m).addEventListener('click', function () {
         var txt = $('#sc-n', m).value.trim(); if (txt.length < 10) { var e = $('#sc-e', m); e.hidden = false; e.textContent = 'Write a reply (at least 10 characters).'; return; }
-        var c = CASES.filter(function (x) { return x[0] === id; })[0], me = 'Hannah C. (Social Tap)';
+        var c = CASES.filter(function (x) { return x[0] === id; })[0], me = AME.s + ' (Social Tap)';
         if (c[6]) { // live chat case: the reply lands in the same chat thread (admin Messages → Live chats, and the buyer's chat window)
           var chats = LSJ.get('st-adm-chats', []), ch = chats.filter(function (x) { return x.id === c[6]; })[0];
           if (!ch) { ch = chatSeed(c); chats.unshift(ch); }
@@ -262,7 +263,7 @@
       $('#em-ok', b).addEventListener('click', function () {
         var o = read(), x = $('#em-x', b), bad = !o.name ? ['em-n', 'Give the template a name.'] : !o.subj ? ['em-s', 'Write a subject.'] : o.body.replace(/^hi \{\{first name\}\},?$/i, '').length < 5 ? ['em-b', 'Write the message.'] : emails().some(function (e) { return e.name.toLowerCase() === o.name.toLowerCase() && (!t || e.id !== t.id); }) ? ['em-n', 'There is already an email with this name.'] : null;
         if (bad) { x.hidden = false; x.textContent = bad[1]; $('#' + bad[0], b).focus(); return; }
-        if (!t) { o.id = 'own-' + Date.now(); o.by = ADM.name === 'Super admin' ? 'Hannah C.' : ADM.name; T.add.push(o); }
+        if (!t) { o.id = 'own-' + Date.now(); o.by = ADM.as === AME.role ? AME.s : ADM.name; T.add.push(o); }
         else if (t.own) Object.assign(T.add.filter(function (e) { return e.id === t.id; })[0], o);
         else if (o.name !== t.name || o.subj !== c.subj || o.body !== c.body.trim() || draft) T.edit[t.id] = o;
         alog((t ? 'Changed' : 'Added') + ' the email "' + o.name + '"'); X.closeAll(); paint(); X.toast(t ? 'Template saved' : 'Template added');

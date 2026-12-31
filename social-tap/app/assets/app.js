@@ -98,6 +98,9 @@
     admin: { name: 'Hannah C.', sub: 'Super admin', pic: '<span class="adm-ini" style="width:42px;height:42px">HC</span>', mini: '<span class="adm-ini" style="width:32px;height:32px;font-size:12px">HC</span>' },
     creator: { name: 'Sarah M. <i class="ph-fill ph-seal-check verified"></i>', sub: 'Creator account', pic: `<img src="${IMG}ds-sarah.jpg" alt="">`, mini: `<img src="${IMG}ds-sarah.jpg" alt="">` },
   };
+  // the admin shell shows whoever is signed in to the admin portal (QA A-083)
+  const AME = (window.ST_ADM && window.ST_ADM.me) || { id: 't1', s: 'Hannah C.', ini: 'HC', roleName: 'Super admin' };
+  ACCT.admin.name = String(AME.s).replace(/[<>&"]/g, ''); ACCT.admin.sub = AME.roleName; ['pic', 'mini'].forEach(k => { ACCT.admin[k] = ACCT.admin[k].replace('>HC<', '>' + String(AME.ini).replace(/[<>&"]/g, '') + '<'); });
   // Demo: the creator shell follows the creator chosen in the demo ("Viewing as")
   const CR_AS = { sarah: ['Sarah M.', 'ds-sarah.jpg'], maya: ['Maya R.', 'p3.jpg'], ben: ['Ben K.', 'p6.jpg'], aisha: ['Aisha K.', 'ds-aisha.jpg'] };
   let crName = 'Sarah M.';
@@ -128,7 +131,7 @@
       const side = `
       <aside class="side" id="side" aria-label="Main menu">
         <div class="side-logo"><a href="${L('overview')}" aria-label="Social Tap admin home"><img src="${IMG}logo.svg" alt="Social Tap"></a><button class="side-close" data-nav-close aria-label="Close menu"><i class="ph-bold ph-x"></i></button></div>
-        <a class="acct" href="${L('member')}?id=t1">${a.pic}<div><b>${a.name}</b><small data-adm-me-role>${a.sub}</small></div><span class="badge b-ink no-dot" style="margin-left:auto;height:22px;font-size:11px">ADMIN</span></a>
+        <a class="acct" href="${L('member')}?id=${AME.id}">${a.pic}<div><b>${a.name}</b><small data-adm-me-role>${a.sub}</small></div><span class="badge b-ink no-dot" style="margin-left:auto;height:22px;font-size:11px">ADMIN</span></a>
         <div class="role-switch rs-side" role="group" aria-label="View as"><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'brand')}"><i class="ph-bold ph-storefront"></i><span>Brand</span></a><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'creator')}"><i class="ph-bold ph-user"></i><span>Creator</span></a><a href="${L(page)}" class="is-on" aria-current="page"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a></div>
         <nav class="nav">${nav}</nav>
         <a class="side-out" href="${L('login')}" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a>
@@ -144,8 +147,8 @@
           <div class="role-switch adm-rs" role="group" aria-label="View as"><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'brand')}" aria-label="Brand"><i class="ph-bold ph-storefront"></i><span>Brand</span></a><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'creator')}" aria-label="Creator"><i class="ph-bold ph-user"></i><span>Creator</span></a><a href="${L(page)}" class="is-on" aria-label="Admin" aria-current="page"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a></div>
           <label class="adm-viewas" title="Preview the portal as another role"><i class="ph-bold ph-eye"></i><span>Viewing as</span><select id="adm-viewas" aria-label="Viewing as"></select></label>
           <a class="icon-btn" href="${L('alerts')}" aria-label="Alerts"><i class="ph-bold ph-bell"></i><span class="dot"></span></a>
-          <div class="top-me-wrap"><button type="button" class="top-me" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${a.mini}<span>Hannah C.</span><i class="ph-bold ph-caret-down"></i></button>
-            <div class="top-menu" role="menu" hidden><a role="menuitem" href="${L('member')}?id=t1"><i class="ph-bold ph-user"></i>My profile</a><a role="menuitem" href="${L('login')}" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a></div></div>
+          <div class="top-me-wrap"><button type="button" class="top-me" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${a.mini}<span>${a.name}</span><i class="ph-bold ph-caret-down"></i></button>
+            <div class="top-menu" role="menu" hidden><a role="menuitem" href="${L('member')}?id=${AME.id}"><i class="ph-bold ph-user"></i>My profile</a><a role="menuitem" href="${L('login')}" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a></div></div>
         </div>
       </header>`;
       const app = document.createElement('div');
@@ -156,7 +159,7 @@
       app.appendChild($('.scrim', app));
       acctMenu(app);
       // log out: back to the login page, where the 6-digit code is asked again
-      app.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { try { localStorage.removeItem('st-adm-as'); localStorage.setItem('st-adm-out', '1'); sessionStorage.clear(); } catch (err) { /* private mode */ } } });
+      app.addEventListener('click', e => { if (e.target.closest('[data-logout]')) { try { localStorage.removeItem('st-adm-as'); localStorage.removeItem('st-adm-me'); localStorage.setItem('st-adm-out', '1'); sessionStorage.clear(); } catch (err) { /* private mode */ } } });
       return;
     }
     const a = ACCT[role], p = PROMO[role];

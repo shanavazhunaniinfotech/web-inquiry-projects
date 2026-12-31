@@ -74,7 +74,16 @@
     { id: 't9', n: 'Ella Wright', s: 'Ella W.', ini: 'EW', c: 'pu', role: 'verification', email: 'ella@socialtap.co.uk', last: 'Invited 14 Dec', st: 'Invited' },
   ];
   TEAM.push(...LS.get('st-adm-team', []));
-  const ME = 't1';
+  // the signed-in admin: the email typed on the log in page decides whose name, email and profile show on every page (QA A-083)
+  const newMember = e => { const w = e.split('@')[0].replace(/[^a-z]+/gi, ' ').trim().split(' ').filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1).toLowerCase()); if (!w.length) w.push('Admin');
+    return { id: 't-me', n: w.join(' '), s: w[0] + (w[1] ? ' ' + w[1][0] + '.' : ''), ini: (w[1] ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(), c: 'gr', role: 'super', email: e, last: 'Online now', st: 'Active' }; };
+  const byEmail = e => TEAM.find(t => t.email.toLowerCase() === e);
+  const SIGNED = String(LS.get('st-adm-me', '') || '').toLowerCase();
+  if (SIGNED && !byEmail(SIGNED)) TEAM.unshift(newMember(SIGNED));
+  const MINE = (SIGNED && byEmail(SIGNED)) || TEAM[0], ME = MINE.id, MY_ROLE = MINE.role, BY = MINE.s + ' (Social Tap)', FIRST = MINE.n.split(' ')[0];
+  if (ME !== 't1') TEAM.find(t => t.id === 't1').last = '5 min ago';
+  MINE.last = 'Online now'; MINE.st = 'Active';
+  Object.assign(window.ST_ADM, { me: { id: ME, s: MINE.s, ini: MINE.ini, roleName: ROLES[MY_ROLE].n, role: MY_ROLE } });
   const tm = id => TEAM.find(t => t.id === id);
   const ini = (t, cls = 'sm') => t ? `<span class="adm-ini ${cls} ${t.c}" title="${esc(t.n)}">${t.ini}</span>` : '';
   const who = id => { const t = tm(id); return t ? `<span class="who">${ini(t)}<span>${esc(t.s)}</span></span>` : '<span class="muted">Unassigned</span>'; };
@@ -446,7 +455,7 @@
       + (o.filters || []).map((f, i) => `<select class="select" data-fi="${i}" aria-label="${f.l}"><option value="">${f.l}: all</option>${(f.opts || uniq(f.k)).map(v => Array.isArray(v) ? `<option value="${esc(v[0])}">${esc(v[1])}</option>` : `<option>${esc(v)}</option>`).join('')}</select>`).join('')
       + `<button type="button" class="adm-clear" data-clear hidden><i class="ph-bold ph-x"></i>Clear filters</button>${o.extra || ''}`
       + (o.exp === false ? '' : `<button type="button" class="btn btn-ghost" data-export><i class="ph-bold ph-download-simple"></i>Export</button>`) + '</div>';
-    h += `<div class="card adm-list-card"><div class="tbl-wrap"><table class="tbl" ${o.minw ? `style="min-width:${o.minw}px"` : ''}><thead><tr>${o.cols.map(c => `<th class="${c.cls || ''}">${c.h}</th>`).join('')}</tr></thead><tbody data-paginate="${o.per || 10}" data-noun="${o.noun}" data-pg-noempty data-pg-search="#${o.id}-q"></tbody></table></div><div class="adm-empty" hidden><i class="ph-duotone ph-magnifying-glass"></i>Nothing matches. Try clearing the filters.</div></div>`;
+    h += `<div class="card adm-list-card"><div class="tbl-wrap"><table class="tbl" ${o.minw ? `style="min-width:${o.minw}px"` : ''}><thead><tr>${o.cols.map(c => `<th class="${c.cls || ''}">${c.h}</th>`).join('')}</tr></thead><tbody data-paginate="${o.per || 10}" data-noun="${o.noun}" data-pg-noempty data-pg-search="#${o.id}-q"></tbody></table></div><div class="adm-empty" hidden><i class="ph-duotone ph-magnifying-glass"></i>${o.rows.length ? 'Nothing matches. Try clearing the filters.' : 'Nothing here yet.'}</div></div>`;
     el.innerHTML = h;
     const tb = $('tbody', el), empty = $('.adm-empty', el);
     const rowHtml = r => o.cols.map(c => `<td class="${c.cls || ''}">${c.f(r)}</td>`).join('');
@@ -533,7 +542,7 @@
     const tk = oT.slice().sort((a, b) => (b.late - a.late) || (a.pri === 'High' ? -1 : 1)).slice(0, 5).map(t => `<a class="li" href="../tickets/?open=${t.id}"><div class="li-ic"><i class="ph-duotone ph-lifebuoy"></i></div><div class="li-main"><b>${esc(t.t)}</b><small>${t.id} · ${esc(fromName(t.from))} · ${t.pri}</small></div>${t.late ? '<span class="badge b-red">Overdue</span>' : badge(t.st)}</a>`).join('');
     const ms = MAILS.filter(m => m.folder === 'inbox' && m.state !== 'done').slice(0, 5).map(m => `<a class="li" href="../messages/?open=${m.id}"><div class="li-ic"><i class="ph-duotone ph-envelope-simple"></i></div><div class="li-main"><b>${esc(m.subj)}</b><small>${esc(m.from)}</small></div><span class="badge ${m.state === 'new' ? 'b-pink' : m.state === 'needs' ? 'b-amber' : 'b-blue'}">${m.state === 'new' ? 'New' : m.state === 'needs' ? 'Reply needed' : 'Pending reply'}</span></a>`).join('');
     const lc = CHATS.filter(c => c.status === 'New' || (c.priority && chatOpen(c))).sort((a, b) => !!b.priority - !!a.priority).slice(0, 5).map(c => `<a class="li" href="../messages/?view=chats&open=${c.id}"><div class="li-ic"><i class="ph-duotone ph-chats-circle"></i></div><div class="li-main"><b>${esc(c.name)} · ${esc(c.topic)}</b><small>Live chat · ${esc(c.who)} · ${esc(c.date)} ${esc(c.started)}</small></div>${c.priority ? '<span class="badge b-red">Priority</span>' : '<span class="badge b-pink">New</span>'}</a>`).join('') || '<p class="small muted">No live chats waiting.</p>';
-    return head('Admin portal', `Good ${g}, <span class="pk">Hannah</span>`, `Here's what needs the team today, ${date}.`,
+    return head('Admin portal', `Good ${g}, <span class="pk">${esc(FIRST)}</span>`, `Here's what needs the team today, ${date}.`,
       (canGo('../reports/') ? `<a class="btn btn-ghost" href="../reports/"><i class="ph-bold ph-chart-bar"></i>Reports</a>` : '') + (canGo('../messages/') ? `<a class="btn btn-primary" href="../messages/?view=broadcast"><i class="ph-bold ph-megaphone-simple"></i>New broadcast</a>` : ''))
       + `<section class="grid g-4 adm-ov-stats">
         ${stat('../messages/?view=chats', 'chats-circle', 'green', 'Live chats', CHATS.filter(chatOpen).length, CHATS.filter(c => c.priority && chatOpen(c)).length + ' priority · open now')}
@@ -626,9 +635,9 @@
       R.onclick = e => {
         const b = e.target.closest('[data-r]'); if (!b) return;
         if (b.dataset.r === 'back') { IN.classList.remove('reading'); R.innerHTML = empty; $$('.adm-mail', L).forEach(el => el.classList.remove('is-on')); return; }
-        if (b.dataset.r === 'ai') { $('#' + id + '-r').value = `Hi ${to.split(' ')[0]},\n\nThanks for your message. I've looked into it and will come back to you by the end of today.\n\nHannah\nSocial Tap`; return; }
+        if (b.dataset.r === 'ai') { $('#' + id + '-r').value = `Hi ${to.split(' ')[0]},\n\nThanks for your message. I've looked into it and will come back to you by the end of today.\n\n${FIRST}\nSocial Tap`; return; }
         const v = $('#' + id + '-r').value.trim(); if (!v) { toast('Write a reply first'); return; }
-        m.thread = m.thread.concat([['Hannah C. (Social Tap)', 'me', v, 'Now']]); m.state = 'pending'; m.time = 'Now';
+        m.thread = m.thread.concat([[BY, 'me', v, 'Now']]); m.state = 'pending'; m.time = 'Now';
         $(`.adm-mail[data-id="${m.id}"]`, L).innerHTML = row(m); read(m); toast('Reply sent to ' + to); log('Replied to message', to + ' · ' + m.subj, 'Messages');
       };
     }
@@ -659,7 +668,7 @@
       </section>
       <div class="tabs" data-tabs="bp" role="tablist">${tabs.map((t, i) => `<button class="tab${i ? '' : ' is-active'}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
       <div data-pane-of="bp" data-pane="details"><div class="grid g-main">
-        <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-identification-card"></i>Business details</h2><button class="btn btn-sm btn-ghost" data-perm="accounts" data-toast="Editing is open to Super admin and Support">Edit</button></div>
+        <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-identification-card"></i>Business details</h2><button class="btn btn-sm btn-ghost is-soon" data-perm="accounts" aria-disabled="true" title="Editing business details is coming soon" data-toast="Editing business details is coming soon">Edit</button></div>
           <dl class="adm-kv is-pairs"><div><dt>Trading name</dt><dd>${esc(b.n)}</dd></div><div><dt>Main contact</dt><dd>${esc(b.contact)} (Owner)</dd></div><div><dt>Email</dt><dd>${esc(b.contact.split(' ')[0].toLowerCase())}@${b.n.toLowerCase().replace(/[^a-z]/g, '')}.co.uk</dd></div><div><dt>Phone</dt><dd>0161 496 0${(+b.id.slice(1) * 37) % 900 + 100}</dd></div><div><dt>Address</dt><dd>${12 + +b.id.slice(1)} High Street, ${esc(b.city)}</dd></div><div><dt>Website</dt><dd>www.${b.n.toLowerCase().replace(/[^a-z]/g, '')}.co.uk</dd></div><div><dt>Industry</dt><dd>${esc(b.ind)}</dd></div><div><dt>Plan</dt><dd>${b.plan} · renews 1 Jan</dd></div><div><dt>Two-step</dt><dd>On (email code)</dd></div></dl></div>
         <div class="card card-soft"><div class="card-head"><h2><i class="ph-duotone ph-sparkle"></i>AI brand profile</h2></div><p class="small">An independent ${esc(b.ind.toLowerCase())} business in ${esc(b.city)} that wants local people to try it and talk about it.</p>
           <p class="lbl mt-16">Values</p><div class="chips mt-8"><span class="chip">Local</span><span class="chip">Friendly</span><span class="chip">Quality</span></div>
@@ -867,7 +876,7 @@
   }
   function compose(to) {
     modal({ title: 'New message', body: field('To', `<input class="input" id="cm-to" value="${esc(to || '')}" placeholder="Brand or creator">`) + field('Subject', '<input class="input" id="cm-s" placeholder="Subject">') + field('Message', '<textarea class="textarea" id="cm-b" placeholder="Write your message"></textarea>') + '<p class="adm-err" id="cm-e"></p>',
-      foot: [{ l: 'Cancel' }, { l: 'Send', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => { const to2 = $('#cm-to', m).value.trim(), s = $('#cm-s', m).value.trim(), b = $('#cm-b', m).value.trim(); if (!to2 || !s || !b) { $('#cm-e', m).textContent = 'Fill in who it\'s to, a subject and the message.'; return false; } const sent = LS.get('st-adm-sent', []); sent.unshift({ id: 's' + Date.now(), from: 'To: ' + to2, kind: 'Sent', subj: s, body: b, time: 'Now', state: 'done', star: false, folder: 'sent', thread: [['Hannah C. (Social Tap)', 'me', b, 'Now']] }); LS.set('st-adm-sent', sent); log('Sent message', to2 + ' · ' + s, 'Messages'); toast('Message sent to ' + to2); if (window.__inboxAdd) window.__inboxAdd(sent[0]); } }] });
+      foot: [{ l: 'Cancel' }, { l: 'Send', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => { const to2 = $('#cm-to', m).value.trim(), s = $('#cm-s', m).value.trim(), b = $('#cm-b', m).value.trim(); if (!to2 || !s || !b) { $('#cm-e', m).textContent = 'Fill in who it\'s to, a subject and the message.'; return false; } const sent = LS.get('st-adm-sent', []); sent.unshift({ id: 's' + Date.now(), from: 'To: ' + to2, kind: 'Sent', subj: s, body: b, time: 'Now', state: 'done', star: false, folder: 'sent', thread: [[BY, 'me', b, 'Now']] }); LS.set('st-adm-sent', sent); log('Sent message', to2 + ' · ' + s, 'Messages'); toast('Message sent to ' + to2); if (window.__inboxAdd) window.__inboxAdd(sent[0]); } }] });
   }
 
   /* ---------- Verification ---------- */
@@ -1024,10 +1033,10 @@
             const p = props.find(x => x.id === (ok || no).dataset[ok ? 'propOk' : 'propNo']);
             const close = () => { const x = $('[data-close]', m); if (x) x.click(); };
             if (ok) { p.st = 'Accepted'; resolve(p.amt, `${p.from}'s proposal accepted: ` + split(p.amt).replace(/<[^>]+>/g, '')); close(); }
-            else { p.st = 'Rejected'; d.thread = th.concat([['Hannah C. (Social Tap) → both sides', 'me', `We've looked at the proposal from ${p.from === 'Brand' ? b.n : c.n} (${money(p.amt)} to ${c.n}) and can't accept it as it stands. Either of you can send a new proposal.`, now()]]); save('dispute', d, { props, thread: d.thread, st: 'Pending reply' }); syncCD(d); a.refresh(d); toast('Proposal rejected. Both sides have been told'); log('Rejected dispute proposal', d.id + ' · ' + p.from + ' ' + money(p.amt), 'Disputes'); close(); setTimeout(() => openD(d, a), 80); }
+            else { p.st = 'Rejected'; d.thread = th.concat([[BY + ' → both sides', 'me', `We've looked at the proposal from ${p.from === 'Brand' ? b.n : c.n} (${money(p.amt)} to ${c.n}) and can't accept it as it stands. Either of you can send a new proposal.`, now()]]); save('dispute', d, { props, thread: d.thread, st: 'Pending reply' }); syncCD(d); a.refresh(d); toast('Proposal rejected. Both sides have been told'); log('Rejected dispute proposal', d.id + ' · ' + p.from + ' ' + money(p.amt), 'Disputes'); close(); setTimeout(() => openD(d, a), 80); }
           });
         },
-        foot: [{ l: 'Close' }, { l: 'Send message', i: 'paper-plane-tilt', perm: 'disputes', fn: m => { const r = $('#dp-r', m).value.trim(); if (!r) { $('#dp-e', m).textContent = 'Write a message first.'; return false; } const to = $('#dp-to .is-on', m).dataset.to, toN = to === 'both' ? 'both sides' : to === 'brand' ? b.n : c.n; d.thread = th.concat([['Hannah C. (Social Tap) → ' + toN, 'me', r, now()]]); save('dispute', d, { st: d.st === 'Resolved' ? 'Resolved' : 'Pending reply', thread: d.thread, as: d.as || ME }); syncCD(d); a.refresh(d); toast('Message sent to ' + toN); log('Messaged in dispute', d.id + ' → ' + toN, 'Disputes'); } },
+        foot: [{ l: 'Close' }, { l: 'Send message', i: 'paper-plane-tilt', perm: 'disputes', fn: m => { const r = $('#dp-r', m).value.trim(); if (!r) { $('#dp-e', m).textContent = 'Write a message first.'; return false; } const to = $('#dp-to .is-on', m).dataset.to, toN = to === 'both' ? 'both sides' : to === 'brand' ? b.n : c.n; d.thread = th.concat([[BY + ' → ' + toN, 'me', r, now()]]); save('dispute', d, { st: d.st === 'Resolved' ? 'Resolved' : 'Pending reply', thread: d.thread, as: d.as || ME }); syncCD(d); a.refresh(d); toast('Message sent to ' + toN); log('Messaged in dispute', d.id + ' → ' + toN, 'Disputes'); } },
           { l: 'Resolve dispute', c: 'btn-primary', i: 'check', perm: 'disputes', fn: m => {
             const o = $('#dp-out .opt.is-on', m); if (!o) { $('#dp-e', m).textContent = 'Choose how to resolve it.'; return false; }
             let toC = { creator: d.amt, brand: 0, split: d.amt / 2 }[o.dataset.o];
@@ -1130,9 +1139,9 @@
         after: m => {
           $('#tk-as', m).onchange = e => { save('ticket', t, { as: e.target.value }); a.refresh(t); toast(e.target.value ? 'Assigned to ' + tm(e.target.value).n : 'Unassigned'); log('Assigned ticket', t.id + ' → ' + (e.target.value ? tm(e.target.value).n : 'Unassigned'), 'Support'); };
           $('#tk-st', m).onchange = e => { save('ticket', t, { st: e.target.value }); a.refresh(t); toast(t.id + ' is now ' + e.target.value); if (e.target.value === 'Resolved') log('Resolved ticket', t.id, 'Support'); };
-          $('#tk-ai', m).onclick = () => { $('#tk-r', m).value = `Hi ${fromName(t.from).split(' ')[0]}, thanks for getting in touch. ${t.type === 'Payments' ? 'I\'ve checked your payout and it will retry tonight once your bank details are updated in Settings → Payments.' : t.type === 'Technical' ? 'Could you try logging out and in again, then reconnecting? If it still fails, send me a screenshot of the error.' : 'I\'m looking into this now and will update you by the end of today.'}\n\nHannah, Social Tap`; };
+          $('#tk-ai', m).onclick = () => { $('#tk-r', m).value = `Hi ${fromName(t.from).split(' ')[0]}, thanks for getting in touch. ${t.type === 'Payments' ? 'I\'ve checked your payout and it will retry tonight once your bank details are updated in Settings → Payments.' : t.type === 'Technical' ? 'Could you try logging out and in again, then reconnecting? If it still fails, send me a screenshot of the error.' : 'I\'m looking into this now and will update you by the end of today.'}\n\n${FIRST}, Social Tap`; };
         },
-        foot: [{ l: 'Close' }, { l: 'Send reply', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => { const r = $('#tk-r', m).value.trim(); if (!r) { $('#tk-e', m).textContent = 'Write a reply first, or use AI draft.'; return false; } t.thread = t.thread.concat([['Hannah C. (Social Tap)', 'me', r, now()]]); const ch = $('#tk-st', m).value; save('ticket', t, { thread: t.thread, st: ch === 'Resolved' || ch === 'Waiting' ? ch : 'Waiting', as: t.as || ME, late: false }); a.refresh(t); toast('Reply sent to ' + fromName(t.from)); log('Replied to ticket', t.id + ' · ' + fromName(t.from), 'Support'); } }] });
+        foot: [{ l: 'Close' }, { l: 'Send reply', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => { const r = $('#tk-r', m).value.trim(); if (!r) { $('#tk-e', m).textContent = 'Write a reply first, or use AI draft.'; return false; } t.thread = t.thread.concat([[BY, 'me', r, now()]]); const ch = $('#tk-st', m).value; save('ticket', t, { thread: t.thread, st: ch === 'Resolved' || ch === 'Waiting' ? ch : 'Waiting', as: t.as || ME, late: false }); a.refresh(t); toast('Reply sent to ' + fromName(t.from)); log('Replied to ticket', t.id + ' · ' + fromName(t.from), 'Support'); } }] });
     }
   };
 
@@ -1204,7 +1213,7 @@
         },
         foot: [{ l: 'Close' }, { l: 'Send reply', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => {
           const r = $('#lc-r', m).value.trim(); if (!r) { $('#lc-e', m).textContent = 'Write a reply first, or use AI draft.'; return false; }
-          const msgs = c.msgs.concat([{ id: 'tm' + Date.now(), from: 'team', by: 'Hannah C. (Social Tap)', text: r, at: now().split(', ').pop() }]);
+          const msgs = c.msgs.concat([{ id: 'tm' + Date.now(), from: 'team', by: BY, text: r, at: now().split(', ').pop() }]);
           save('chat', c, { msgs, status: 'Waiting', assignee: c.assignee || ME }); sync(c); a.refresh(c);
           toast(c.live ? 'Reply sent. It shows in their chat now' : 'Reply sent to ' + c.name); log('Replied to live chat', c.id + ' · ' + c.name, 'Support');
         } }] });
@@ -1369,8 +1378,8 @@
         if (r === 'archive') { upd(m, { folder: m.folder === 'archived' ? 'inbox' : 'archived' }); toast(m.folder === 'archived' ? 'Archived' : 'Moved to inbox'); R.innerHTML = '<div class="adm-empty" style="margin:auto"><i class="ph-duotone ph-envelope-open"></i>Choose a message to read it.</div>'; IN.classList.remove('reading'); return; }
         if (r === 'unread') { upd(m, { state: 'new' }); toast('Marked as unread'); return; }
         if (r === 'star') { upd(m, { star: !m.star }); read(m); return; }
-        if (r === 'ai') { $('#mb-r').value = `Hi ${m.from.replace(/^To: /, '').split(/[ ·]/)[0]},\n\nThanks for your message. I've looked into it and will have an answer for you by the end of today.\n\nHannah\nSocial Tap`; return; }
-        if (r === 'send') { const v = $('#mb-r').value.trim(); if (!v) { toast('Write a reply first'); return; } m.thread = m.thread.concat([['Hannah C. (Social Tap)', 'me', v, 'Now']]); upd(m, { thread: m.thread, state: 'pending' }); log('Replied to message', m.from + ' · ' + m.subj, 'Messages'); toast('Reply sent. Marked "Pending reply"'); read(m); }
+        if (r === 'ai') { $('#mb-r').value = `Hi ${m.from.replace(/^To: /, '').split(/[ ·]/)[0]},\n\nThanks for your message. I've looked into it and will have an answer for you by the end of today.\n\n${FIRST}\nSocial Tap`; return; }
+        if (r === 'send') { const v = $('#mb-r').value.trim(); if (!v) { toast('Write a reply first'); return; } m.thread = m.thread.concat([[BY, 'me', v, 'Now']]); upd(m, { thread: m.thread, state: 'pending' }); log('Replied to message', m.from + ' · ' + m.subj, 'Messages'); toast('Reply sent. Marked "Pending reply"'); read(m); }
       };
     }
     L2.addEventListener('click', e => {
@@ -1468,7 +1477,7 @@
 
   /* ---------- Team member profile ---------- */
   P.member = () => {
-    const t = tm(Q.get('id')) || TEAM[0];
+    const t = tm(Q.get('id')) || MINE;
     body.dataset.tid = t.id;
     return `<div class="crumbs"><a href="../team/"><i class="ph-bold ph-arrow-left"></i>Team &amp; roles</a><span>/ ${esc(t.n)}</span></div>
       <section class="card"><div class="adm-hero">${ini(t, 'lg')}<div><h1>${esc(t.n)}</h1><div class="meta"><span><i class="ph-bold ph-envelope-simple"></i>${esc(t.email)}</span><span><i class="ph-bold ph-clock"></i>${esc(t.last)}</span><span><i class="ph-bold ph-shield-check"></i>Two-step ${t.st === 'Invited' ? 'not set up yet' : 'on (authenticator app)'}</span></div>
@@ -1629,7 +1638,28 @@
     if (v.split(/[\s&/-]+/).some(w => w.length > 3 && (!/[aeiouy]/i.test(w) || /[bcdfghjklmnpqrstvwxz]{5,}/i.test(w)))) return 'It doesn\'t look like a real word. Check the spelling.';
     return '';
   };
+  // the menu marks the section on screen, or the one just picked, and stays in view (same way as the brand guide, QA A-082)
+  const secMenu = nav => {
+    const links = $$('a[href^="#"]', nav), secs = links.map(a => document.getElementById(a.getAttribute('href').slice(1)));
+    let now = -1, aim = -1, busy = false;
+    const mark = () => {
+      busy = false; let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .4) k = i; });
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) k = secs.length - 1;
+      if (aim > -1) k = aim;
+      if (k === now) return;
+      now = k; links.forEach((l, i) => { l.classList.toggle('is-on', i === k); if (i === k) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
+      if (nav.scrollWidth > nav.clientWidth) { const n = nav.getBoundingClientRect(), r = links[k].getBoundingClientRect(); nav.scrollTo({ left: nav.scrollLeft + r.left + r.width / 2 - n.left - n.width / 2, behavior: 'smooth' }); }
+    };
+    const pick = (k, smooth) => { aim = k; mark(); secs[k].scrollIntoView({ block: 'start', behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); };
+    addEventListener('scroll', () => { if (!busy) { busy = true; requestAnimationFrame(mark); } }, { passive: true });
+    addEventListener('resize', mark);
+    nav.addEventListener('click', e => { const a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); pick(links.indexOf(a), true); });
+    ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(n => addEventListener(n, () => { aim = -1; }, { passive: true }));
+    addEventListener('load', () => { const k = secs.findIndex(s => '#' + s.id === location.hash); if (k > -1) pick(k); });
+    mark();
+  };
   P.settings.init = () => {
+    secMenu($('.adm-set-nav'));
     const cat = (id, title, items, noun, extra) => {
       const rows = items.map((n, i) => ({ id: id + i, n: Array.isArray(n) ? n[0] : n, x: Array.isArray(n) ? n[1] : ((i * 7) % 23) + 2 }));
       const a = mount(id, { noun, title, rows, per: 10, search: 'Search ' + noun + '…', filters: [id === 'cat-ban' ? { l: 'Why', k: 'x' } : { l: 'Used by', k: r => r.x >= 10 ? '10 or more accounts' : 'Under 10 accounts', opts: ['10 or more accounts', 'Under 10 accounts'] }],
@@ -1645,7 +1675,7 @@
           btn.disabled = false; btn.innerHTML = '<i class="ph-bold ph-plus"></i>Add';
           const why = catCheck(v, a.rows);
           if (why) { err.innerHTML = '<i class="ph-bold ph-sparkle"></i> Not added. ' + esc(why); log('AI check refused ' + (id === 'cat-ban' ? 'banned industry' : 'category'), v + ' · ' + why, 'Settings'); return; }
-          a.add({ id: id + Date.now(), n: v, ai: true, x: id === 'cat-ban' ? 'Added by Hannah C.' : 0 }); inp.value = '';
+          a.add({ id: id + Date.now(), n: v, ai: true, x: id === 'cat-ban' ? 'Added by ' + MINE.s : 0 }); inp.value = '';
           toast(`"${v}" added. Checked by AI`); log('Added ' + (id === 'cat-ban' ? 'banned industry' : 'category') + ' (AI checked)', v, 'Settings');
         }, 700);
       });
@@ -1690,7 +1720,7 @@
     };
     $('#al-back').onclick = () => { $('#al-2').hidden = true; $('#al-1').hidden = false; };
     $('#al-fill').onclick = () => { '482917'.split('').forEach((d, i) => $$('.otp input')[i].value = d); $('#al-y').textContent = ''; };
-    $('#al-g').onsubmit = e => { e.preventDefault(); const c = $$('.otp input').map(i => i.value).join(''); if (!/^\d{6}$/.test(c)) { $('#al-y').textContent = 'Enter all 6 digits.'; return; } LS.set('st-adm-as', 'super'); try { localStorage.removeItem('st-adm-out'); } catch (er) { /* private mode */ } location.href = '../overview/'; };
+    $('#al-g').onsubmit = e => { e.preventDefault(); const c = $$('.otp input').map(i => i.value).join(''); if (!/^\d{6}$/.test(c)) { $('#al-y').textContent = 'Enter all 6 digits.'; return; } const em = $('#al-e').value.trim().toLowerCase(), who2 = byEmail(em); LS.set('st-adm-me', em); LS.set('st-adm-as', who2 ? who2.role : 'super'); try { localStorage.removeItem('st-adm-out'); } catch (er) { /* private mode */ } location.href = '../overview/'; };
   };
 
   /* ================= Render ================= */
@@ -1703,7 +1733,7 @@
       <section class="card mt-16 st-nf"><i class="ph-duotone ph-magnifying-glass"></i><h2>We can't find “${esc(RID.slice(0, 40))}”</h2><p>The link may be old or mistyped. Check the ID, or pick one from the list.</p><a class="btn btn-primary" href="../${REC[1]}/">Back to ${REC[2]}</a></section>`;
   } else if (MAIN && P[PAGE]) {
     if (allowed) { MAIN.innerHTML = P[PAGE](); if (P[PAGE].init) P[PAGE].init(); }
-    else MAIN.innerHTML = `<div class="card adm-noaccess"><i class="ph-duotone ph-lock-key"></i><h2>The ${ROLES[AS].n} role can't open this page</h2><p>You're previewing the portal as ${ROLES[AS].n}. Switch "Viewing as" back to Super admin to see it.</p><button class="btn btn-primary" data-viewas="super">Back to Super admin</button></div>`;
+    else MAIN.innerHTML = `<div class="card adm-noaccess"><i class="ph-duotone ph-lock-key"></i><h2>The ${ROLES[AS].n} role can't open this page</h2><p>${AS === MY_ROLE ? 'Ask a Super admin if you need it.' : `You're previewing the portal as ${ROLES[AS].n}. Switch "Viewing as" back to ${ROLES[MY_ROLE].n} to see it.`}</p>${AS === MY_ROLE ? '<a class="btn btn-primary" href="../overview/">Back to the overview</a>' : `<button class="btn btn-primary" data-viewas="${MY_ROLE}">Back to ${ROLES[MY_ROLE].n}</button>`}</div>`;
   }
 
   // after app.js has built the shell
@@ -1718,9 +1748,9 @@
       const navCounts = () => { const cnt = { alerts: ALERTS.filter(a => a.st === 'Open').length, tickets: TICKETS.filter(openT).length, 'course-requests': CREQS.filter(r => r.st === 'New').length, messages: MAILS.filter(m => m.folder === 'inbox' && m.state === 'new').length, verification: VERIF.filter(verifOpen).length, disputes: DISPUTES.filter(dispOpen).length };
       Object.entries(cnt).forEach(([k9, v]) => { const c = $(`.nav a[data-nav="${k9}"] .count`); if (c) { c.textContent = v; c.classList.toggle('is-zero', !v); } }); };
       navCounts(); window.__stNav = navCounts;
-      if (AS !== 'super') {
+      if (AS !== MY_ROLE) {
         const b = document.createElement('div'); b.className = 'adm-preview';
-        b.innerHTML = `<i class="ph-duotone ph-eye"></i><span>Viewing as <b>${ROLES[AS].n}</b>: ${ROLES[AS].d} Buttons they can't use are hidden.</span><button class="btn btn-sm btn-primary" data-viewas="super">Back to Super admin</button>`;
+        b.innerHTML = `<i class="ph-duotone ph-eye"></i><span>Viewing as <b>${ROLES[AS].n}</b>: ${ROLES[AS].d} Buttons they can't use are hidden.</span><button class="btn btn-sm btn-primary" data-viewas="${MY_ROLE}">Back to ${ROLES[MY_ROLE].n}</button>`;
         MAIN.insertBefore(b, MAIN.firstChild);
         const me = $('[data-adm-me-role]'); if (me) me.textContent = 'Previewing ' + ROLES[AS].n;
       }
