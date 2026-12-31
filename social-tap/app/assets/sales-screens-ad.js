@@ -26,7 +26,7 @@
 
   // ---------------------------------------------------------------- A1 · overview
   X.R['admin:sales'] = function () {
-    var rs = allR(), sales = rs.filter(function (r) { return r.ts >= 20260219 && r.ts <= 20260320 && X.isSale(r); }), paid = sales.reduce(function (a, r) { return a + r.paid; }, 0), fees = sales.reduce(function (a, r) { return a + X.fee(r); }, 0);
+    var rs = allR(), sales = rs.filter(function (r) { return X.last30(r) && X.isSale(r); }), paid = sales.reduce(function (a, r) { return a + r.paid; }, 0), fees = sales.reduce(function (a, r) { return a + X.fee(r); }, 0);
     var open = rs.filter(function (r) { return r.st === 'awaiting' || r.st === 'request' || r.st === 'new'; }).length, refunds = rs.filter(function (r) { return /refund/.test(r.pay); }).length;
     var by = {}; sales.forEach(function (r) { by[r.biz] = (by[r.biz] || 0) + r.paid - (r.refund || 0); });
     return head('ad-ops', { title: 'Sales <span class="pk">overview</span>', sub: 'All businesses on Social Tap, last 30 days. Clock: ' + esc(D.NOW) + '.' }) + liveCard() +

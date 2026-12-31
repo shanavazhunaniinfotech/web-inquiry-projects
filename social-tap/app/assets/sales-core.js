@@ -60,6 +60,19 @@ window.SX = (function () {
     if (r.kind === 'appointment') return r.st === 'attended';
     return false;
   }
+  // the day it was paid: a ticket is bought before the day of the class (QA B-165). r.ts stays the day it takes place
+  function paidOn(r) { return r.pd || r.ts; }
+  function last30(r) { var d = paidOn(r); return d >= 20260219 && d <= 20260320; }
+  // one count for every customer screen (QA B-167): an order counts once the customer paid for it, deposits too; declined, timed-out and cancelled ones never count
+  function bought(r) { return r.paid > 0 && ['none', 'at-venue', 'failed'].indexOf(r.pay) < 0 && ['declined', 'timed-out', 'cancelled'].indexOf(r.st) < 0; }
+  function given(r) { return r.pay === 'refunded' || r.pay === 'refund-requested' ? r.paid : r.refund || 0; }   // money back to the customer
+  function custRows(id, test) { return all().filter(function (r) { return r.cust === id && (!test || test(r)); }); }
+  function custTotals(id, test) {
+    var t = { n: 0, net: 0, ref: 0, past: D.PAST[id] || [] };
+    t.past.forEach(function (x) { if (x[4] > 0) t.n++; t.net += x[4] - x[5]; t.ref += x[5]; });
+    custRows(id, test).forEach(function (r) { var g = given(r); if (['none', 'at-venue', 'failed'].indexOf(r.pay) > -1) return; if (bought(r)) t.n++; t.net += r.paid - g; t.ref += g; });
+    return t;
+  }
   var fee = function (r) { return Math.round(((r.paid - (r.refund || 0)) * 0.05) * 100) / 100; };
 
   // ------------------------------------------------------------------ one pop-out at a time
@@ -197,7 +210,7 @@ window.SX = (function () {
   function mine(r) { return r.creator === me(); }
   function mask(id) { return String(id).replace(/^([A-Z]+-\d)\d+$/, '$1••'); }
   function L(p, q) { return '../' + p + '/' + (q || ''); }
-  var KF = { paid: ['Paid orders and bookings, last 30 days', function (r) { return r.ts >= 20260219 && r.ts <= 20260320 && isSale(r); }], waiting: ['Waiting on sellers', function (r) { return r.st === 'awaiting' || r.st === 'request' || r.st === 'new'; }] };
+  var KF = { paid: ['Paid orders and bookings, last 30 days', function (r) { return last30(r) && isSale(r); }], waiting: ['Waiting on sellers', function (r) { return r.st === 'awaiting' || r.st === 'request' || r.st === 'new'; }] };
   function kf() { return KF[Q.get('f')] || null; }
   function kfBar(f, n, base) { return f ? '<div class="sx-banner sx-banner--info mt-12" id="sx-kf"><i class="ph-duotone ph-funnel"></i><div><b>' + f[0] + ': ' + n + '.</b> Filtered from the dashboard card. <a class="link" href="' + base + '">Show all</a></div></div>' : ''; }
   function subnav(sec) {
@@ -241,10 +254,18 @@ window.SX = (function () {
     if ((key === 'sales-customers' || key === 'sales-customer') && role === 'desk') return ['Customers', 'Front desk can see today\'s bookings but not customer histories or contact details.'];
     return null;
   }
+  // tracking links opened in this browser count as visits too, so clicks and visits always match (QA B-170)
+  (function () {
+    var k = []; try { k = (JSON.parse(localStorage.getItem('st-link')) || {}).clicks || []; } catch (e) { /* private mode */ }
+    [['maya-spring', 'spring-edit'], ['ben-picks', 'spring-edit'], ['sarah-halo', 'halo-spring-slots']].forEach(function (x) {
+      var p = D.PAGES[x[0]], n = k.filter(function (c) { return c.camp === x[1] && c.creator === p.creator; }).length;
+      if (n) { p.visits += n; p.conv = (p.orders / p.visits * 100).toFixed(1) + '%'; }
+    });
+  })();
   function demoBar() {
     var b = document.createElement('div'); b.className = 'sx-demo';
     b.innerHTML = '<button type="button" class="sx-demo-btn" id="sx-demo-btn" aria-expanded="false" aria-controls="sx-demo-panel"><i class="ph-bold ph-flask"></i><span>Demo controls</span></button>' +
-      '<div class="sx-demo-panel" id="sx-demo-panel" hidden><div class="sx-demo-h"><b>Demo controls</b><button type="button" class="sx-demo-x" aria-label="Close demo controls"><i class="ph-bold ph-x"></i></button></div><p class="small muted">Prototype only. These show what happens when something goes wrong behind the scenes. Clock: ' + esc(D.NOW) + '.</p>' +
+      '<div class="sx-demo-panel" id="sx-demo-panel" hidden><div class="sx-demo-h"><b>Demo controls</b><button type="button" class="sx-demo-x" aria-label="Close demo controls"><i class="ph-bold ph-x"></i></button></div><p class="small muted">For the demo only. This panel is removed before launch. These switches show what happens when something goes wrong behind the scenes. Clock: ' + esc(D.NOW) + '.</p>' +
       DEMO.map(function (d) { return '<label class="sx-demo-row"><span><b>' + d[1] + '</b><small>' + d[2] + '</small></span><span class="toggle"><input type="checkbox" data-demo="' + d[0] + '"' + (ST.demo[d[0]] ? ' checked' : '') + ' aria-label="' + esc(d[1]) + '"><span></span></span></label>'; }).join('') +
       (ROLE === 'brand' ? '<label class="sx-demo-row"><span><b>Viewing as</b><small>See what each team role can open.</small></span><select class="select sx-sel-sm" id="sx-role" aria-label="Viewing as">' + ROLES.map(function (r) { return '<option value="' + r[0] + '"' + ((ST.role || 'owner') === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></label>' : '') +
       (ROLE === 'creator' ? '<label class="sx-demo-row"><span><b>Logged in as</b><small>Each creator sees only their own sales.</small></span><select class="select sx-sel-sm" id="sx-cras" aria-label="Logged in as">' + ['sarah', 'maya', 'ben', 'aisha'].map(function (k) { return '<option value="' + k + '"' + (me() === k ? ' selected' : '') + '>' + D.CREATORS[k].name + '</option>'; }).join('') + '</select></label>' : '') +
@@ -379,6 +400,6 @@ window.SX = (function () {
     var pg = document.body.dataset.page; if (AFTER[pg]) document.addEventListener('DOMContentLoaded', function () { AFTER[pg](); });
   }
   return { D: D, $: $, $$: $$, esc: esc, money: money, toast: toast, Q: Q, IMG: IMG, ST: ST, save: save, rec: rec, all: all, set: set, log: log, stamp: stamp, biz: biz, inBiz: inBiz,
-    KIND: KIND, STL: STL, PAYL: PAYL, OUTL: OUTL, badge: badge, stB: stB, payB: payB, outB: outB, who: who, bizMark: bizMark, isSale: isSale, fee: fee, canMoney: canMoney, ROLE: ROLE, me: me, mine: mine, mask: mask, MAILS: MAILS, showMail: showMail, SECTIONS: SECTIONS,
+    KIND: KIND, STL: STL, PAYL: PAYL, OUTL: OUTL, badge: badge, stB: stB, payB: payB, outB: outB, who: who, bizMark: bizMark, isSale: isSale, fee: fee, paidOn: paidOn, last30: last30, bought: bought, given: given, custTotals: custTotals, canMoney: canMoney, ROLE: ROLE, me: me, mine: mine, mask: mask, MAILS: MAILS, showMail: showMail, SECTIONS: SECTIONS,
     open: open, close: close, closeAll: closeAll, mailLink: mailLink, mail: mail, mailText: toText, mailFields: fields, mailBox: mailBox, mailTry: function (o, r) { return ['', fill(o.subj, r), toHtml(o.body, r)]; }, mailDefault: function (k, r) { var m = MAILS[k](r); return { subj: toText(esc(m[1]), r), body: toText(m[2], r) }; }, TPL: TPL, qr: qr, L: L, kf: kf, kfBar: kfBar, head: head, subnav: subnav, empty: empty, kv: kv, exportDialog: exportDialog, csv: csv, R: R, AFTER: AFTER, run: run };
 })();

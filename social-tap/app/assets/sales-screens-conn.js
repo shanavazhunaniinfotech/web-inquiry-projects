@@ -78,7 +78,7 @@
   }
   function person(c, x, p) {
     var st = x.st === 'accepted' ? ['Accepted', 'b-green'] : x.st === 'declined' ? ['Declined', 'b-red'] : ['Invited', 'b-amber'];
-    var who = D.CREATORS[x.id] ? X.who(x.id, D.CREATORS[x.id].handle) : '<b>' + esc(x.name) + '</b>';
+    var fc = K.FACES[x.id], who = D.CREATORS[x.id] ? X.who(x.id, D.CREATORS[x.id].handle) : fc ? '<div class="who"><img class="av av-sm" src="' + IMG + fc[1] + '" alt=""><div><b>' + esc(fc[0]) + '</b><small>' + esc(fc[2]) + '</small></div></div>' : '<b>' + esc(x.name) + '</b>';
     if (x.st !== 'accepted') return '<li class="cx-row"><div class="cx-who">' + who + '</div><span class="badge ' + st[1] + '">' + st[0] + '</span><p class="small muted cx-note">' + (x.st === 'declined' ? 'They said no to this campaign.' : 'Their tracking link appears here once they accept.') + '</p></li>';
     var u = K.trackUrl(c.id, x.id), lb = K.trackLabel(c.id, x.id), n = K.clicks(c.id, x.id);
     return '<li class="cx-row"><div class="cx-who">' + who + '</div><span class="badge ' + st[1] + '">' + st[0] + '</span>' +

@@ -57,22 +57,22 @@
   const SELLERS = {
     spring: { id: 'spring', name: 'Spring Edit', legal: 'Spring Edit Ltd', mark: 'SE', bg: '#0E0E12', where: 'Fashion · Manchester', addr: '14 King Street, Manchester M2 4LQ', page: 'maya-spring-edit', email: 'orders@springedit.co.uk' },
     halo: { id: 'halo', name: 'Halo Hair Studio', legal: 'Halo Hair Studio Ltd', mark: 'H', bg: '#E31276', where: 'Hair salon · Manchester', addr: '41 Deansgate, Manchester M3 2AY', page: 'halo-hair-studio', email: 'hello@halohair.co.uk' },
-    grind: { id: 'grind', name: 'Grind & Co.', legal: 'Grind & Co. Coffee Ltd', mark: 'G&', bg: '#2A2A34', where: 'Coffee house · Manchester', addr: '8 Tib Street, Manchester M4 1SH', page: 'events', email: 'hello@grindandco.co.uk' }
+    grind: { id: 'grind', name: 'Grind & Co.', legal: 'Grind & Co. Coffee Ltd', mark: 'G&', bg: '#2A2A34', where: 'Coffee house · Manchester', addr: '14 Tib Street, Manchester M4 1SH', page: 'events', email: 'hello@grindandco.co.uk' }
   };
   const CREATORS = {
     maya: { id: 'maya', name: 'Maya R.', full: 'Maya Rose', img: IMG + 'p3.jpg', handle: '@maya.rose.style', code: 'MAYA10' },
-    sarah: { id: 'sarah', name: 'Sarah M.', full: 'Sarah M.', img: IMG + 'ds-sarah.jpg', handle: '@sarahm.local' },
+    sarah: { id: 'sarah', name: 'Sarah M.', full: 'Sarah M.', img: IMG + 'ds-sarah.jpg', handle: '@sarahm_creates' },
     ben: { id: 'ben', name: 'Ben K.', full: 'Ben K.', img: IMG + 'p6.jpg', handle: '@benkfits' },
-    aisha: { id: 'aisha', name: 'Aisha K.', full: 'Aisha K.', img: IMG + 'hp2-main.jpg', handle: '@aisha.k' }
+    aisha: { id: 'aisha', name: 'Aisha K.', full: 'Aisha K.', img: IMG + 'ds-aisha.jpg', handle: '@aishak_local' }
   };
   const PRODUCTS = {
-    handbag: { id: 'handbag', seller: 'spring', name: 'Willow leather handbag', price: 100, ref: 'SE-WLH-01', imgs: ['goal-sales.jpg', 'post10.jpg'], pos: 'center 30%',
+    handbag: { id: 'handbag', seller: 'spring', name: 'Willow leather handbag', price: 100, ref: 'SE-WLH-01', imgs: ['goal-sales.jpg', 'pr-spring.webp'], pos: 'center 30%',
       desc: 'A soft, structured everyday bag in full-grain leather. Fits a 13" tablet, with an inside zip pocket and an adjustable strap.',
       opt: { label: 'Colour', list: [['Tan', 3], ['Black', 0], ['Stone', 7]] } },
-    trainers: { id: 'trainers', seller: 'spring', name: 'Cloud runner trainers', price: 80, ref: 'SE-CRT-04', imgs: ['post5.jpg', 'feed4.jpg'], pos: 'center 70%',
+    trainers: { id: 'trainers', seller: 'spring', name: 'Cloud runner trainers', price: 80, ref: 'SE-CRT-04', imgs: ['pr-trainers.webp', 'post5.jpg'], pos: 'center',
       desc: 'Light, cushioned trainers for everyday miles. Recycled knit upper and a grippy rubber sole.',
       opt: { label: 'Size', list: [['UK 4', 4], ['UK 5', 9], ['UK 6', 12], ['UK 7', 6], ['UK 8', 2], ['UK 9', 5], ['UK 10', 3], ['UK 11', 0]] } },
-    jacket: { id: 'jacket', seller: 'spring', name: 'Harbour leather jacket', price: 150, ref: 'SE-HLJ-02', imgs: ['p12.jpg', 'post10.jpg'], pos: 'center 25%',
+    jacket: { id: 'jacket', seller: 'spring', name: 'Harbour leather jacket', price: 150, ref: 'SE-HLJ-02', imgs: ['pr-jacket.webp', 'post10.jpg'], pos: 'center',
       desc: 'A relaxed biker jacket in buttery leather with a quilted lining. Black is in stock; Camel is a pre-order.',
       opt: { label: 'Colour', list: [['Black', 5], ['Camel', -1]] }, pre: { opt: 'Camel', ships: '17 Apr 2026' } },
     sample: { id: 'sample', seller: 'spring', name: 'Leather care sample', price: 0, ref: 'SE-SMP-01', imgs: ['feed5.jpg'], pos: 'center',

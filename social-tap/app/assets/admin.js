@@ -753,7 +753,7 @@
 
   /* ---------- Creator profile ---------- */
   const socialsOf = c => {
-    if (c.id === 'c1') return [['Instagram', 'instagram-logo', 'c-ig', '@sarah.eats.mcr', 12480, '4.9%', 'AI'], ['TikTok', 'tiktok-logo', 'c-tt', '@sarahm_mcr', 8920, '6.1%', 'AI'], ['YouTube', 'youtube-logo', 'c-yt', 'Sarah M. Eats', 2140, '3.2k views', 'AI'], ['Snapchat', 'snapchat-logo', 'c-snap', 'sarahm.mcr', 1200, '—', 'Self']];
+    if (c.id === 'c1') return [['Instagram', 'instagram-logo', 'c-ig', '@sarahm_creates', 12480, '4.9%', 'AI'], ['TikTok', 'tiktok-logo', 'c-tt', '@sarahm_mcr', 8920, '6.1%', 'AI'], ['YouTube', 'youtube-logo', 'c-yt', 'Sarah M. Eats', 2140, '3.2k views', 'AI'], ['Snapchat', 'snapchat-logo', 'c-snap', 'sarahm.mcr', 1200, '—', 'Self']];
     const f = Math.round(c.fol * 1000), self = c.ver === 'Self-reported' || c.ver === 'Info requested';
     return [['Instagram', 'instagram-logo', 'c-ig', '@' + c.n.toLowerCase().replace(/[^a-z]/g, '') + '.mcr', Math.round(f * .55), (3 + c.score % 4) + '.' + c.score % 9 + '%', 'AI'], ['TikTok', 'tiktok-logo', 'c-tt', '@' + c.n.toLowerCase().replace(/[^a-z]/g, ''), Math.round(f * .35), (4 + c.score % 3) + '.' + c.score % 7 + '%', c.ver === 'Unverified' ? 'Pending' : 'AI'], [self ? 'Snapchat' : 'YouTube', self ? 'snapchat-logo' : 'youtube-logo', self ? 'c-snap' : 'c-yt', c.n, Math.round(f * .1), '—', self ? 'Self' : 'AI']];
   };

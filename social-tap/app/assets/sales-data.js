@@ -11,8 +11,8 @@ window.SXD = (function () {
   var CREATORS = {
     maya: { id: 'maya', name: 'Maya R.', img: IMG + 'p3.jpg', handle: '@maya.rose.style', code: 'MAYA10' },
     ben: { id: 'ben', name: 'Ben K.', img: IMG + 'p6.jpg', handle: '@benkfits', code: 'BEN10' },
-    sarah: { id: 'sarah', name: 'Sarah M.', img: IMG + 'ds-sarah.jpg', handle: '@sarahm.eats', code: 'SARAH10' },
-    aisha: { id: 'aisha', name: 'Aisha K.', img: IMG + 'hp2-main.jpg', handle: '@aisha.k', code: 'AISHA15' }
+    sarah: { id: 'sarah', name: 'Sarah M.', img: IMG + 'ds-sarah.jpg', handle: '@sarahm_creates', code: 'SARAH10' },
+    aisha: { id: 'aisha', name: 'Aisha K.', img: IMG + 'ds-aisha.jpg', handle: '@aishak_local', code: 'AISHA15' }
   };
   // Orders, appointments, reservations, tickets, enquiries and claims (B23 "one list").
   // kind: order | appointment | reservation | ticket | enquiry | claim
@@ -39,14 +39,23 @@ window.SXD = (function () {
     { id: 'HB-2045', biz: 'halo', kind: 'appointment', buyer: 'Rachel K.', cust: 'CU-2201', item: 'Colour refresh (60 min)', list: 55, paid: 15, comm: 0, creator: 'sarah', code: 'SARAH10', page: 'sarah-halo', ch: 'Instagram story', camp: 'Halo spring slots', st: 'cancelled', pay: 'refunded', out: 'reversed', date: 'Thu 19 Mar 2026, 1:00pm', ts: 20260319, staff: 'Ria', loc: 'Halo · Ancoats', isNew: false, match: 'Cancelled more than 48 hours before. £15 deposit refunded in full; commission reversed.' },
     { id: 'GR-311', biz: 'grind', kind: 'reservation', buyer: 'Kate S.', cust: 'CU-3301', item: 'Table for 4 · brunch', list: 0, paid: 0, comm: 0, creator: 'aisha', code: '', page: 'aisha-grind', ch: 'Instagram story', camp: 'Weekend brunch', st: 'confirmed', pay: 'at-venue', out: 'n/a', date: 'Sat 21 Mar 2026, 11:00am', ts: 20260321, loc: 'Grind · Northern Quarter', isNew: true, match: 'Pay at the venue. Any agreed commission is collected separately.' },
     { id: 'GR-312', biz: 'grind', kind: 'reservation', buyer: 'Ollie B.', cust: 'CU-3304', item: 'Table for 2 · brunch', list: 0, paid: 0, comm: 0, creator: 'aisha', code: '', page: 'aisha-grind', ch: 'Instagram story', camp: 'Weekend brunch', st: 'attended', pay: 'at-venue', out: 'n/a', date: 'Sun 15 Mar 2026, 10:30am', ts: 20260315, loc: 'Grind · Northern Quarter', isNew: false, match: 'Arrival marked by front desk.' },
-    { id: 'TK-501', biz: 'grind', kind: 'ticket', buyer: 'Mark F.', cust: 'CU-3310', item: 'Barista class · Sat 28 Mar', list: 35, paid: 35, comm: 0, creator: '', code: '', page: '', ch: 'Grind website (no creator)', camp: '', st: 'confirmed', pay: 'paid', out: 'pending', date: 'Sat 28 Mar 2026, 9:00am', ts: 20260328, isNew: true, match: 'Bought on the Grind website. No creator involved.' },
-    { id: 'TK-502', biz: 'grind', kind: 'ticket', buyer: 'Zoe C.', cust: 'CU-3312', item: 'Barista class · Sat 28 Mar', list: 35, paid: 31.5, comm: 3.15, creator: 'sarah', code: 'SARAH10', page: '', ch: 'Code only', camp: 'Barista class', st: 'confirmed', pay: 'paid', out: 'pending', date: 'Sat 28 Mar 2026, 9:00am', ts: 20260328, isNew: true, match: 'Ticket paid with a 10% code. The reward pays after the class takes place.' },
+    { id: 'TK-501', biz: 'grind', kind: 'ticket', buyer: 'Mark F.', cust: 'CU-3310', item: 'Barista class · Sat 28 Mar', list: 35, paid: 35, comm: 0, creator: '', code: '', page: '', ch: 'Grind website (no creator)', camp: '', st: 'confirmed', pay: 'paid', out: 'pending', date: 'Sat 28 Mar 2026, 9:00am', ts: 20260328, pd: 20260317, isNew: true, match: 'Bought on the Grind website. No creator involved.' },
+    { id: 'TK-502', biz: 'grind', kind: 'ticket', buyer: 'Zoe C.', cust: 'CU-3312', item: 'Barista class · Sat 28 Mar', list: 35, paid: 31.5, comm: 3.15, creator: 'sarah', code: 'SARAH10', page: '', ch: 'Code only', camp: 'Barista class', st: 'confirmed', pay: 'paid', out: 'pending', date: 'Sat 28 Mar 2026, 9:00am', ts: 20260328, pd: 20260318, isNew: true, match: 'Ticket paid with a 10% code. The reward pays after the class takes place.' },
     { id: 'EQ-71', biz: 'grind', kind: 'enquiry', buyer: 'Northside Studio', cust: 'CU-3320', item: 'Office catering quote · 30 people', list: 0, paid: 0, comm: 12, creator: 'aisha', code: '', page: 'aisha-grind', ch: 'LinkedIn post', camp: 'Office catering', st: 'new', pay: 'none', out: 'n/a', date: '19 Mar 2026', ts: 20260319, deadline: 'Tue 24 Mar', isNew: true, match: 'Pay per accepted enquiry (£12). Review by 24 Mar.' },
     { id: 'EQ-72', biz: 'grind', kind: 'enquiry', buyer: 'Pixel & Co.', cust: 'CU-3321', item: 'Team breakfast quote · 12 people', list: 0, paid: 0, comm: 12, creator: 'aisha', code: '', page: 'aisha-grind', ch: 'Instagram story', camp: 'Office catering', st: 'qualified', pay: 'none', out: 'pending', date: '11 Mar 2026', ts: 20260311, isNew: true, match: 'Accepted as qualified on 12 Mar.' },
     { id: 'EQ-73', biz: 'grind', kind: 'enquiry', buyer: 'J. Patel', cust: 'CU-3322', item: 'Catering quote · 4 people', list: 0, paid: 0, comm: 0, creator: 'aisha', code: '', page: 'aisha-grind', ch: 'Instagram story', camp: 'Office catering', st: 'rejected', pay: 'none', out: 'n/a', date: '9 Mar 2026', ts: 20260309, reason: 'Below the minimum of 10 people agreed in the terms', isNew: true, match: 'Rejected with a reason. The creator can dispute it.' },
     { id: 'VC-880', biz: 'grind', kind: 'claim', buyer: 'Walk-in customer', cust: '', item: 'Free pastry with any coffee', list: 3.2, paid: 4.1, comm: 0.5, creator: 'aisha', code: 'AISHA15', page: '', ch: 'In-store QR', camp: 'Weekend brunch', st: 'redeemed', pay: 'at-venue', out: 'awaiting-brand', date: '18 Mar 2026', ts: 20260318, isNew: true, match: 'Redeemed at the till. Scans are counted separately from verified purchases.' },
     { id: 'VC-881', biz: 'grind', kind: 'claim', buyer: 'Walk-in customer', cust: '', item: 'Free pastry with any coffee', list: 3.2, paid: 3.6, comm: 0.5, creator: 'aisha', code: 'AISHA15', page: '', ch: 'In-store QR', camp: 'Weekend brunch', st: 'redeemed', pay: 'at-venue', out: 'awaiting-brand', date: '19 Mar 2026', ts: 20260319, isNew: false, match: 'Redeemed at the till.' }
   ];
+  // what returning customers bought or booked before the last 30 days (QA B-168): order, date, what, list, paid, returned, campaign, status
+  var PAST = {
+    'CU-1042': [['ST-044', '12 Nov 2025', 'Wool scarf', 30, 30, 0, '', 'Delivered'], ['ST-078', '2 Feb 2026', 'Leather belt', 35, 35, 35, '', 'Returned · refunded']],
+    'CU-1065': [['ST-058', '24 Jan 2026', 'Canvas tote', 25, 25, 0, '', 'Delivered']],
+    'CU-1088': [['ST-066', '30 Jan 2026', 'Silk scarf', 40, 40, 0, '', 'Delivered']],
+    'CU-2190': [['HB-1918', '15 Jan 2026', 'Blow-dry (45 min)', 30, 30, 0, '', 'Attended']],
+    'CU-2201': [['HB-1932', '22 Jan 2026', 'Cut & finish (60 min)', 45, 45, 0, '', 'Attended']],
+    'CU-3304': [['TK-455', '18 Jan 2026', 'Barista class', 35, 35, 0, '', 'Attended']]
+  };
   var PAGES = {
     'maya-spring': { id: 'maya-spring', name: 'Maya\'s Spring Edit page', creator: 'maya', biz: 'spring', url: 'socialtap.co.uk/maya/spring-edit', ver: 'v3', status: 'Live', visits: 200, baskets: 32, checkouts: 12, orders: 2, conv: '1.0%' },
     'ben-picks': { id: 'ben-picks', name: 'Ben\'s spring picks', creator: 'ben', biz: 'spring', url: 'socialtap.co.uk/ben/spring-picks', ver: 'v2', status: 'Live', visits: 340, baskets: 41, checkouts: 15, orders: 3, conv: '0.9%' },
@@ -65,10 +74,17 @@ window.SXD = (function () {
   ];
   var CATALOGUE = [
     { id: 'P-01', biz: 'spring', type: 'product', name: 'Handbag', price: 100, stock: '14 in stock', st: 'Live', src: 'Shopify', img: 'goal-sales.jpg', desc: 'A soft, structured everyday bag in full-grain leather. Fits a 13" tablet, with an inside zip pocket and an adjustable strap.' },
-    { id: 'P-02', biz: 'spring', type: 'product', name: 'Trainers', price: 80, stock: '22 in stock', st: 'Live', src: 'Shopify', img: 'post10.jpg', desc: 'Light, cushioned trainers for everyday miles. Recycled knit upper and a grippy rubber sole.' },
-    { id: 'P-03', biz: 'spring', type: 'product', name: 'Jacket', price: 150, stock: '6 in stock', st: 'Live', src: 'Shopify', img: 'goal-launch.jpg', desc: 'A relaxed biker jacket in buttery leather with a quilted lining. Black is in stock; Camel is a pre-order.' },
-    { id: 'P-04', biz: 'spring', type: 'product', name: 'Ankle boots', price: 110, stock: 'Out of stock in size 5', st: 'Live', src: 'Shopify', img: 'feed3.jpg' },
-    { id: 'P-05', biz: 'spring', type: 'product', name: 'Silk scarf', price: 40, stock: '30 in stock', st: 'Live', src: 'Shopify', img: 'feed7.jpg' },
+    { id: 'P-02', biz: 'spring', type: 'product', name: 'Trainers', price: 80, stock: '22 in stock', st: 'Live', src: 'Shopify', img: 'pr-trainers.webp', desc: 'Light, cushioned trainers for everyday miles. Recycled knit upper and a grippy rubber sole.' },
+    { id: 'P-03', biz: 'spring', type: 'product', name: 'Jacket', price: 150, stock: '6 in stock', st: 'Live', src: 'Shopify', img: 'pr-jacket.webp', desc: 'A relaxed biker jacket in buttery leather with a quilted lining. Black is in stock; Camel is a pre-order.' },
+    { id: 'P-04', biz: 'spring', type: 'product', name: 'Ankle boots', price: 110, stock: 'Out of stock in size 5', st: 'Live', src: 'Shopify', img: 'pr-boots.webp' },
+    { id: 'P-05', biz: 'spring', type: 'product', name: 'Silk scarf', price: 40, stock: '30 in stock', st: 'Live', src: 'Shopify', img: 'pr-scarf.webp' },
+    // everything customers ordered is in the catalogue too (QA B-174)
+    { id: 'P-08', biz: 'spring', type: 'product', name: 'Linen shirt', price: 60, stock: '18 in stock', st: 'Live', src: 'Shopify', img: 'pr-shirt.webp' },
+    { id: 'P-09', biz: 'spring', type: 'product', name: 'Denim jacket', price: 95, stock: '9 in stock', st: 'Live', src: 'Shopify', img: 'pr-denim.webp' },
+    { id: 'P-10', biz: 'spring', type: 'product', name: 'Wool coat', price: 120, stock: '7 in stock', st: 'Live', src: 'Shopify', img: 'pr-coat.webp' },
+    { id: 'P-11', biz: 'spring', type: 'product', name: 'Two-piece set', price: 100, stock: '11 in stock', st: 'Live', src: 'Shopify', img: 'pr-set.webp' },
+    { id: 'P-12', biz: 'spring', type: 'product', name: 'Leather belt', price: 35, stock: '26 in stock', st: 'Live', src: 'Shopify', img: 'pr-belt.webp' },
+    { id: 'P-13', biz: 'spring', type: 'product', name: 'Canvas tote', price: 25, stock: '34 in stock', st: 'Live', src: 'Shopify', img: 'pr-tote.webp' },
     { id: 'P-06', biz: 'spring', type: 'product', name: 'Free sample: hand cream', price: 0, stock: '40 left', st: 'Live', src: 'Social Tap', img: 'feed5.jpg' },
     { id: 'S-01', biz: 'halo', type: 'service', name: 'Cut & colour (90 min)', price: 65, stock: '£15 deposit', st: 'Live', src: 'Social Tap', img: 'hp2-young.jpg' },
     { id: 'S-02', biz: 'halo', type: 'service', name: 'Balayage (2.5 hrs)', price: 140, stock: '£30 deposit', st: 'Live', src: 'Social Tap', img: 'hp2-blonde.jpg' },
@@ -80,8 +96,8 @@ window.SXD = (function () {
     { id: 'B-01', biz: 'spring', type: 'bundle', name: 'Spring Edit collection', price: 0, stock: '3 linked items', st: 'Live', src: 'Social Tap', img: 'post10.jpg' },
     { id: 'B-02', biz: 'grind', type: 'bundle', name: 'Brunch for two', price: 22, stock: '2 linked items', st: 'Live', src: 'Social Tap', img: 'post2.jpg' },
     { id: 'R-01', biz: 'grind', type: 'reservation', name: 'Weekend brunch table', price: 0, stock: 'Pay at venue', st: 'Live', src: 'Social Tap', img: 'goal-local.jpg' },
-    { id: 'P-07', biz: 'spring', type: 'product', name: 'Raincoat (preorder)', price: 120, stock: 'Ships 15 Apr 2026', st: 'Live', src: 'Shopify', img: 'goal-launch.jpg', pre: '15 Apr 2026' },
-    { id: 'D-01', biz: 'spring', type: 'digital', name: 'Spring styling guide (PDF)', price: 5, stock: 'Instant access', st: 'Live', src: 'Social Tap', img: 'feed7.jpg' },
+    { id: 'P-07', biz: 'spring', type: 'product', name: 'Raincoat (preorder)', price: 120, stock: 'Ships 15 Apr 2026', st: 'Live', src: 'Shopify', img: 'pr-raincoat.webp', pre: '15 Apr 2026' },
+    { id: 'D-01', biz: 'spring', type: 'digital', name: 'Spring styling guide (PDF)', price: 5, stock: 'Instant access', st: 'Live', src: 'Social Tap', img: 'pr-spring.webp' },
     { id: 'S-04', biz: 'halo', type: 'service', name: 'Free consultation (15 min)', price: 0, stock: 'No payment', st: 'Live', src: 'Social Tap', img: 'hp2-hijab.jpg' },
     { id: 'M-01', biz: 'grind', type: 'signup', sub: 'membership', name: 'Coffee club membership', price: 12, stock: '£12 a month', st: 'Live', src: 'Social Tap', img: 'post9.jpg' },
     { id: 'M-02', biz: 'grind', type: 'signup', sub: 'trial', name: 'Coffee club: 30-day free trial', price: 0, stock: 'Then £12 a month', st: 'Live', src: 'Social Tap', img: 'post6.jpg' },
@@ -105,5 +121,5 @@ window.SXD = (function () {
   var PAGE_ITEMS = { 'maya-spring': ['P-01', 'P-02', 'P-03'], 'ben-picks': ['P-01', 'P-02', 'P-03'] };
   function pagePrice(page, id) { var o = (CAT.ok[page] || {})[id]; return o != null ? o : BASE[id].price; }
   function pending(page) { return (PAGE_ITEMS[page] || []).filter(function (id) { return pagePrice(page, id) !== item(id).price; }).map(function (id) { return { id: id, name: item(id).name, from: pagePrice(page, id), to: item(id).price }; }); }
-  return { CAT: CAT, BASE: BASE, saveCat: saveCat, item: item, PAGE_ITEMS: PAGE_ITEMS, pagePrice: pagePrice, pending: pending, IMG: IMG, BIZ: BIZ, CREATORS: CREATORS, R: R, PAGES: PAGES, CODES: CODES, CATALOGUE: CATALOGUE, NOW: 'Fri 20 Mar 2026, 2:05pm' };
+  return { CAT: CAT, BASE: BASE, saveCat: saveCat, item: item, PAGE_ITEMS: PAGE_ITEMS, pagePrice: pagePrice, pending: pending, IMG: IMG, BIZ: BIZ, CREATORS: CREATORS, R: R, PAST: PAST, PAGES: PAGES, CODES: CODES, CATALOGUE: CATALOGUE, NOW: 'Fri 20 Mar 2026, 2:05pm' };
 })();

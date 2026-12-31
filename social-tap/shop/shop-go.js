@@ -6,7 +6,7 @@
   const L = window.stLink, q = new URLSearchParams(location.search);
   const k = (q.get('k') || '').trim(), c = (q.get('c') || '').trim().toLowerCase();
   let res = { error: 'missing' };
-  if (L && k && c && L.CREATORS[c]) res = L.arrive(k, c);
+  if (L && k && c && (L.CREATORS[c] || L.FACES[c])) res = L.arrive(k, c);
   if (res.href) { location.replace(res.href); return; }
 
   const S = window.SHOP;
