@@ -32,7 +32,7 @@
     .an-sum { display: flex; gap: 10px 28px; flex-wrap: wrap; margin-bottom: 14px; }
     .an-sum div { font-size: 12.5px; color: var(--muted); }
     .an-sum b { display: block; font-family: var(--f-display); font-size: 18px; color: var(--ink); }
-    .an-chart { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
+    .an-chart { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: start; }
     .an-y { position: relative; height: 196px; font-size: 11.5px; color: var(--muted); }
     .an-y span { position: absolute; right: 0; transform: translateY(-50%); }
     /* donut */
@@ -78,9 +78,9 @@
       <p>Understand the impact of your campaigns and collaborations.</p>
     </div>
     <div class="actions an-filters">
-      <select class="select" aria-label="Date range" data-range><option>Last 30 days</option><option>Last 7 days</option><option>Last 90 days</option><option>This year</option></select>
-      <select class="select" aria-label="Platform" data-range><option>All platforms</option><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>YouTube</option></select>
-      <select class="select" aria-label="Campaign" data-range><option>All campaigns</option><option>Discover Our New Menu</option><option>Weekend Brunch Buzz</option><option>Pumpkin Spice Return</option></select>
+      <select class="select" aria-label="Date range" id="an-per"><option>Last 30 days</option><option>Last 7 days</option><option>Last 90 days</option><option>This year</option></select>
+      <select class="select" aria-label="Platform" id="an-plat"><option>All platforms</option><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>YouTube</option></select>
+      <select class="select" aria-label="Campaign" id="an-camp"><option>All campaigns</option></select>
       <button class="btn btn-primary" data-toast="Report exported as PDF (sample data)"><i class="ph-bold ph-download-simple"></i>Export report</button>
     </div>
   </div>
@@ -95,33 +95,33 @@
     <div class="ai-act"><button class="btn btn-primary" data-open="m-recs"><i class="ph-bold ph-sparkle"></i>Ask AI for recommendations</button></div>
     <div class="an-ins">
       <div class="an-in"><i class="ph-duotone ph-trend-up"></i><div><b>Engagement is up 12% on your menu campaign</b><span>Reels and short videos are driving the best results.</span></div></div>
-      <div class="an-in"><i class="ph-duotone ph-users-three"></i><div><b>Sarah M. is your top performer</b><span>12,100 reach and 27 conversions from 2 posts.</span></div></div>
+      <div class="an-in"><i class="ph-duotone ph-users-three"></i><div><b>Sarah M. is your top performer</b><span>12,100 reach and 22 conversions from 2 posts.</span></div></div>
       <div class="an-in"><i class="ph-duotone ph-clock"></i><div><b>Post between 7am and 9am</b><span>Breakfast-time posts got 1.8× more clicks than evening ones.</span></div></div>
     </div>
   </section>
 
   <!-- KPIs -->
   <section class="grid g-6 keep-2 an-kpis">
-    <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-users-three"></i></div><div><div class="stat-label">Measured reach</div><div class="stat-val">48,200</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>18%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-eye"></i></div><div><div class="stat-label">Impressions</div><div class="stat-val">111,600</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>15%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-heart"></i></div><div><div class="stat-label">Engagements</div><div class="stat-val">6,100</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>12%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic blue"><i class="ph-duotone ph-cursor-click"></i></div><div><div class="stat-label">Link clicks</div><div class="stat-val">1,240</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>9%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic green"><i class="ph-duotone ph-target"></i></div><div><div class="stat-label">Conversions</div><div class="stat-val">78</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>8%</span>vs previous 30 days</div></div></div>
-    <a class="stat" href="../payments/"><div class="stat-ic ink"><i class="ph-duotone ph-coins"></i></div><div><div class="stat-label">Spend, last 30 days</div><div class="stat-val">£780.00</div><div class="stat-foot"><span class="an-cpc"><b>£10.00</b>per conversion</span></div></div></a>
+    <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-users-three"></i></div><div><div class="stat-label">Measured reach</div><div class="stat-val" data-k="reach">48,200</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>18%</span>vs previous 30 days</div></div></div>
+    <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-eye"></i></div><div><div class="stat-label">Impressions</div><div class="stat-val" data-k="imp">107,900</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>15%</span>vs previous 30 days</div></div></div>
+    <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-heart"></i></div><div><div class="stat-label">Engagements</div><div class="stat-val" data-k="eng">3,772</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>12%</span>vs previous 30 days</div></div></div>
+    <div class="stat"><div class="stat-ic blue"><i class="ph-duotone ph-cursor-click"></i></div><div><div class="stat-label">Link clicks</div><div class="stat-val" data-k="clk">1,240</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>9%</span>vs previous 30 days</div></div></div>
+    <div class="stat"><div class="stat-ic green"><i class="ph-duotone ph-target"></i></div><div><div class="stat-label">Conversions</div><div class="stat-val" data-k="conv">78</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>8%</span>vs previous 30 days</div></div></div>
+    <a class="stat" href="../payments/"><div class="stat-ic ink"><i class="ph-duotone ph-coins"></i></div><div><div class="stat-label">Campaign spend</div><div class="stat-val" data-k="spend">£780.00</div><div class="stat-foot"><span class="an-cpc"><b data-k="cpc">£10.00</b>per conversion</span></div></div></a>
   </section>
 
   <!-- Chart + donut -->
   <section class="grid g-main">
     <div class="card">
-      <div class="card-head"><div><h2><i class="ph-duotone ph-chart-line-up"></i>Campaign performance</h2><p>Reach over time, 9 Nov – 8 Dec 2026</p></div><a class="link" href="../campaigns/">All campaigns <i class="ph-bold ph-arrow-right"></i></a></div>
+      <div class="card-head"><div><h2><i class="ph-duotone ph-chart-line-up"></i>Campaign performance</h2><p>Reach over time, <span data-k="range">9 Nov – 8 Dec 2026</span></p></div><a class="link" href="../campaigns/">All campaigns <i class="ph-bold ph-arrow-right"></i></a></div>
       <div class="an-sum">
-        <div><b>7,000</b>peak reach (3 Dec)</div>
-        <div><b>1,600</b>average a day</div>
-        <div><b>12</b>posts published</div>
+        <div><b data-k="peak">2,411</b><span data-k="peakl">best day (3 Dec)</span></div>
+        <div><b data-k="avg">1,607</b>average a day</div>
+        <div><b data-k="posts">12</b>posts published</div>
       </div>
       <div class="an-chart">
         <div class="an-y" aria-hidden="true"><span style="top:10px">8K</span><span style="top:54px">6K</span><span style="top:98px">4K</span><span style="top:142px">2K</span><span style="top:186px">0</span></div>
-        <div class="chart" data-points="60,45,70,85,80,105,125,125,100,110,95,105,125,125,155,140,125,140,165,170,150,170,170,200,210,180,190,195,210" data-labels="9 Nov,12 Nov,15 Nov,18 Nov,21 Nov,24 Nov,27 Nov,30 Nov,3 Dec,6 Dec,8 Dec" data-peak="7,000 reach" aria-label="Reach over the last 30 days"></div>
+        <div class="chart" id="an-chart" data-points="0,0" data-labels="9 Nov,8 Dec" aria-label="Reach over time"></div>
       </div>
       <h3 class="small strong mt-16" style="font-family:var(--f-body);margin-bottom:12px">Engagement rate by content type</h3>
       <div class="hbars">
@@ -134,13 +134,8 @@
     <div class="card">
       <div class="card-head"><div><h2><i class="ph-duotone ph-chart-donut"></i>Platform breakdown</h2><p>Share of measured reach</p></div></div>
       <div class="an-donut">
-        <div class="donut" style="background:conic-gradient(#E31276 0 42%,#0E0E12 0 70%,#8B3DFF 0 86%,#FF9ED3 0)"><div class="in"><b>48.2k</b><small>total reach</small></div></div>
-        <div class="legend">
-          <div class="lg"><span class="sw" style="background:#E31276"></span><span class="nm"><i class="ph-fill ph-instagram-logo c-ig"></i>Instagram</span><span class="pc">42%</span><span class="v">20,244</span></div>
-          <div class="lg"><span class="sw" style="background:#0E0E12"></span><span class="nm"><i class="ph-fill ph-tiktok-logo c-tt"></i>TikTok</span><span class="pc">28%</span><span class="v">13,496</span></div>
-          <div class="lg"><span class="sw" style="background:#8B3DFF"></span><span class="nm"><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</span><span class="pc">16%</span><span class="v">7,712</span></div>
-          <div class="lg"><span class="sw" style="background:#FF9ED3"></span><span class="nm"><i class="ph-fill ph-youtube-logo c-yt"></i>YouTube</span><span class="pc">14%</span><span class="v">6,748</span></div>
-        </div>
+        <div class="donut" id="an-donut"><div class="in"><b data-k="reachk">48.2k</b><small>total reach</small></div></div>
+        <div class="legend" id="an-legend"></div>
       </div>
       <div class="note mt-16"><i class="ph-duotone ph-lightbulb"></i>Instagram Reels gave you the lowest cost per conversion this month.</div>
     </div>
@@ -152,11 +147,7 @@
     <div class="tbl-wrap">
       <table class="tbl an-tbl">
         <thead><tr><th>Campaign</th><th>Reach</th><th>Engagement</th><th>Conversions</th><th>Cost per conversion</th><th aria-label="Actions"></th></tr></thead>
-        <tbody>
-          <tr><td><a class="who" href="../campaigns/"><div class="thumb"><img src="../../../img/feed6.jpg" alt=""></div><div><b>Discover Our New Menu</b><span class="badge b-green mt-8">Active</span></div></a></td><td class="num">20,200</td><td class="best">8.4%</td><td>36</td><td class="best">£9.20</td><td><button class="dots" aria-label="More" data-toast="Opening campaign report"><i class="ph-bold ph-dots-three"></i></button></td></tr>
-          <tr><td><a class="who" href="../campaigns/"><div class="thumb"><img src="../../../img/post11.jpg" alt=""></div><div><b>Weekend Brunch Buzz</b><span class="badge b-green mt-8">Active</span></div></a></td><td class="num">16,000</td><td>7.9%</td><td>25</td><td>£10.20</td><td><button class="dots" aria-label="More" data-toast="Opening campaign report"><i class="ph-bold ph-dots-three"></i></button></td></tr>
-          <tr><td><a class="who" href="../campaigns/"><div class="thumb"><img src="../../../img/post6.jpg" alt=""></div><div><b>Pumpkin Spice Return</b><span class="badge b-green mt-8">Active</span></div></a></td><td class="num">12,000</td><td>6.7%</td><td>17</td><td>£11.40</td><td><button class="dots" aria-label="More" data-toast="Opening campaign report"><i class="ph-bold ph-dots-three"></i></button></td></tr>
-        </tbody>
+        <tbody id="an-camps"></tbody>
       </table>
     </div>
   </section>
@@ -167,11 +158,7 @@
     <div class="tbl-wrap">
       <table class="tbl an-tbl">
         <thead><tr><th>Creator</th><th>Top content</th><th>Reach</th><th>Engagement</th><th>Conversions</th><th aria-label="Actions"></th></tr></thead>
-        <tbody>
-          <tr><td><a class="who" href="../people/?person=sarah"><img class="av" src="../../../img/ds-sarah.jpg" alt=""><div><b>Sarah M. <i class="ph-fill ph-seal-check"></i></b><small>Food · Lifestyle</small></div></a></td><td><a class="thumb vid" href="../library/"><img src="../../../img/feed6.jpg" alt="Menu Launch Reel"><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:58</span></a></td><td class="num">12,100</td><td class="best">9.4%</td><td>27</td><td><a class="btn btn-xs btn-soft" href="../messages/">Message</a></td></tr>
-          <tr><td><a class="who" href="../people/?person=james"><img class="av" src="../../../img/ds-james-r.jpg" alt=""><div><b>James R. <i class="ph-fill ph-seal-check"></i></b><small>Food · Reviews</small></div></a></td><td><a class="thumb vid" href="../library/"><img src="../../../img/post11.jpg" alt="Brunch reel"><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:45</span></a></td><td class="num">10,800</td><td>8.1%</td><td>22</td><td><a class="btn btn-xs btn-soft" href="../messages/">Message</a></td></tr>
-          <tr><td><a class="who" href="../people/?person=aisha"><img class="av" src="../../../img/ds-aisha.jpg" alt=""><div><b>Aisha K. <i class="ph-fill ph-seal-check"></i></b><small>Food · Recipes</small></div></a></td><td><a class="thumb vid" href="../library/"><img src="../../../img/post6.jpg" alt="Coffee reel"><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:42</span></a></td><td class="num">9,000</td><td>7.8%</td><td>19</td><td><a class="btn btn-xs btn-soft" href="../messages/">Message</a></td></tr>
-        </tbody>
+        <tbody id="an-ppl"></tbody>
       </table>
     </div>
   </section>
@@ -188,7 +175,7 @@
     <h2 id="rec-title" class="mt-12" style="font-size:22px;font-weight:900">Recommendations for you</h2>
     <div class="list mt-16">
       <div class="li"><div class="li-ic"><i class="ph-duotone ph-film-strip"></i></div><div class="li-main"><b>Make more short videos</b><small>Reels cost £8.20 per conversion against £12.60 for photos.</small></div></div>
-      <div class="li"><div class="li-ic"><i class="ph-duotone ph-user-plus"></i></div><div class="li-main"><b>Rebook Sarah M. for January</b><small>Her audience converts 31% better than your average.</small></div></div>
+      <div class="li"><div class="li-ic"><i class="ph-duotone ph-user-plus"></i></div><div class="li-main"><b>Rebook Sarah M. for January</b><small>Her audience converts 12% better than your average.</small></div></div>
       <div class="li"><div class="li-ic"><i class="ph-duotone ph-tiktok-logo"></i></div><div class="li-main"><b>Test TikTok with a £300 budget</b><small>Similar coffee shops in Manchester see strong reach there.</small></div></div>
     </div>
     <div class="row wrap mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Close</button><a class="btn btn-primary" href="../campaign-new/"><i class="ph-bold ph-sparkle"></i>Create a campaign from this</a></div>
@@ -196,9 +183,63 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/collabs.js"></script>
 <script src="../../assets/app.js"></script>
 <script>
-document.querySelectorAll('[data-range]').forEach(s => s.addEventListener('change', () => stToast('Showing ' + s.value.toLowerCase() + ' (sample data)')));
+// Every number, the chart and both tables are counted from the same collaborations, so they agree with each other and with My campaigns (QA B-149 to B-152)
+(function () {
+  const $ = s => document.querySelector(s), put = (k, v) => document.querySelectorAll('[data-k="' + k + '"]').forEach(e => { e.textContent = v; });
+  const num = n => Math.round(n).toLocaleString('en-GB'), gbp = n => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const DAY = 864e5, END = Date.UTC(2026, 11, 8), day = s => { const d = new Date(s); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const say = (t, o) => new Date(t).toLocaleDateString('en-GB', Object.assign({ timeZone: 'UTC' }, o || { day: 'numeric', month: 'short' }));
+  const PER = [[30, 1], [7, 1], [90, 7], [342, 0]];                      // days back from 8 Dec, days per point (0 = months)
+  const PLAT = [['Instagram', 'instagram', 'ig', '#E31276', .42], ['TikTok', 'tiktok', 'tt', '#0E0E12', .28], ['Facebook', 'facebook', 'fb', '#8B3DFF', .16], ['YouTube', 'youtube', 'yt', '#FF9ED3', .14]];
+  const W = [60, 45, 70, 85, 80, 105, 125, 125, 100, 110, 95, 105, 125, 125, 155, 140, 125, 140, 165, 170, 150, 170, 170, 200, 210, 180, 190, 195, 205, 200], WS = W.reduce((a, b) => a + b, 0);
+  // each collaboration: its results, and the share of them that fell on each day
+  const seen = {}, ALL = stCollabs.all().filter(o => o.stage !== 'pending').map(o => {
+    const i = seen[o.camp] = o.camp in seen ? seen[o.camp] + 1 : 0, r = stCollabs.result(o, i), a = day(o.agreed), n = r.now ? 30 : o.stage === 'completed' ? Math.round((day(o.due) - a) / DAY) + 1 : 11;
+    return { o, r, from: r.now ? END - 29 * DAY : a, days: r.now ? W.map(w => w / WS) : Array(n).fill(1 / n) };
+  }).filter(x => x.r.reach);
+  const on = (x, t) => { const i = Math.round((t - x.from) / DAY); return x.days[i] || 0; };
+  const per = $('#an-per'), plat = $('#an-plat'), camp = $('#an-camp'), delta = [...document.querySelectorAll('.an-kpis .stat-foot')].slice(0, 5).map(e => [e, e.innerHTML]);
+  camp.insertAdjacentHTML('beforeend', [...new Set(ALL.map(x => x.o.camp))].map(c => `<option>${c}</option>`).join(''));
+  const add = (list, key) => { const m = new Map(); list.forEach(x => { const k = key(x), v = m.get(k) || { x, reach: 0, eng: 0, conv: 0, spend: 0 }; ['reach', 'eng', 'conv', 'spend'].forEach(f => { v[f] += x.v[f]; }); m.set(k, v); }); return [...m.values()].sort((a, b) => b.reach - a.reach); };
+  function draw() {
+    const [days, step] = PER[per.selectedIndex], start = END - (days - 1) * DAY, p = PLAT.find(q => q[0] === plat.value), share = p ? p[4] : 1;
+    const L = ALL.filter(x => camp.selectedIndex < 1 || x.o.camp === camp.value).map(x => {
+      let s = 0; for (let t = start; t <= END; t += DAY) s += on(x, t); if (s > .999) s = 1; const f = s * share, r = x.r;
+      return Object.assign({ v: { reach: Math.round(r.reach * f), eng: Math.round(r.eng * f), conv: Math.round(r.conv * f), spend: Math.round(x.o.fee * f), clk: Math.round(r.eng * f * stCollabs.CLICK), imp: Math.round(r.reach * f * stCollabs.SEEN / 100) * 100, posts: (x.o.ok + x.o.sent) * s } }, x);
+    }).filter(x => x.v.reach);
+    const T = k => L.reduce((a, x) => a + x.v[k], 0), reach = T('reach'), conv = T('conv'), spend = T('spend'), plain = !per.selectedIndex && !p && camp.selectedIndex < 1;
+    ['reach', 'imp', 'eng', 'clk', 'conv'].forEach(k => put(k, num(T(k)))); put('spend', gbp(spend)); put('cpc', conv ? gbp(spend / conv) : '—');
+    put('reachk', reach < 1000 ? num(reach) : (reach / 1000).toFixed(1) + 'k'); put('posts', num(T('posts'))); put('avg', num(reach / days));
+    delta.forEach(d => { d[0].innerHTML = plain ? d[1] : per.value.toLowerCase().replace('this year', 'since 1 January'); });
+    // chart: by day, by week or by month
+    const pts = [], lab = [];
+    if (step) for (let t = start; t <= END; t += step * DAY) { let v = 0; for (let k = 0; k < step && t + k * DAY <= END; k++) L.forEach(x => { v += x.r.reach * share * on(x, t + k * DAY); }); pts.push(v); lab.push(say(t)); }
+    else for (let m = 0; m < 12; m++) { let v = 0; for (let t = Date.UTC(2026, m, 1); t < Date.UTC(2026, m + 1, 1) && t <= END; t += DAY) L.forEach(x => { v += x.r.reach * share * on(x, t); }); pts.push(v); lab.push(say(Date.UTC(2026, m, 1), { month: 'short' })); }
+    const hi = Math.max(...pts), i = pts.indexOf(hi), raw = Math.max(hi * 1.15, 4) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), unit = [1, 2, 2.5, 5, 10].map(u => u * mag).find(u => u >= raw), k = v => v >= 1000 ? +(v / 1000).toFixed(2) + 'K' : String(+v.toFixed(1));
+    document.querySelectorAll('.an-y span').forEach((e, n) => { e.textContent = k(unit * (4 - n)); });
+    put('range', say(start) + ' – ' + say(END, { day: 'numeric', month: 'short', year: 'numeric' }));
+    put('peak', num(hi)); put('peakl', !reach ? 'best day' : 'best ' + (step === 1 ? 'day (' : step ? 'week (from ' : 'month (') + lab[i] + ')');
+    const c = $('#an-chart'), m = lab.length > 14 ? 11 : lab.length > 12 ? 7 : lab.length;   // evenly spaced, first and last day included
+    c.dataset.points = pts.map(v => Math.round(v)).join(','); c.dataset.max = unit * 4; c.dataset.labels = Array.from({ length: m }, (_, n) => lab[Math.round(n * (lab.length - 1) / (m - 1))]).join(',');
+    if (reach) c.dataset.peak = num(hi) + ' reach'; else delete c.dataset.peak;
+    if (c._draw) c._draw();
+    // platforms
+    const PL = p ? [[...p.slice(0, 4), 1]] : PLAT; let left = reach, at = 0; const cone = [];
+    $('#an-legend').innerHTML = PL.map((q, n) => { const v = n === PL.length - 1 ? left : Math.round(reach * q[4]); left -= v; cone.push(q[3] + ' ' + at + '% ' + (at += q[4] * 100) + '%'); return `<div class="lg"><span class="sw" style="background:${q[3]}"></span><span class="nm"><i class="ph-fill ph-${q[1]}-logo c-${q[2]}"></i>${q[0]}</span><span class="pc">${reach ? Math.round(q[4] * 100) : 0}%</span><span class="v">${num(v)}</span></div>`; }).join('');
+    $('#an-donut').style.background = reach ? 'conic-gradient(' + cone.join(',') + ')' : '#EEE9EE';
+    // tables
+    const none = n => `<tr><td colspan="${n}" class="muted" style="text-align:center;padding:28px 16px">No results for this choice. Try a longer date range or another campaign.</td></tr>`, rate = v => (v.eng / v.reach * 100).toFixed(1) + '%', cost = v => v.conv ? gbp(v.spend / v.conv) : '—';
+    const cs = add(L, x => x.o.camp), er = Math.max(...cs.map(v => v.eng / v.reach)), cp = Math.min(...cs.map(v => v.conv ? v.spend / v.conv : 1e9)), DONE = ['Summer Tasting Series', 'Oat Milk Swap', 'New Year Detox Menu'];
+    $('#an-camps').innerHTML = cs.map(v => { const t = v.x.o.camp, u = stCollabs.url(t), end = DONE.includes(t); return `<tr><td><a class="who" href="${u}"><div class="thumb"><img src="../../../img/${stCollabs.img(t)}" alt=""></div><div><b>${t}</b><span class="badge ${end ? 'b-blue' : 'b-green'} mt-8">${end ? 'Completed' : 'Live'}</span></div></a></td><td class="num">${num(v.reach)}</td><td${v.eng / v.reach === er ? ' class="best"' : ''}>${rate(v)}</td><td>${v.conv}</td><td${v.conv && v.spend / v.conv === cp ? ' class="best"' : ''}>${cost(v)}</td><td><a class="btn btn-xs btn-soft" href="${u.replace('/campaign/', '/campaign-results/')}">Report</a></td></tr>`; }).join('') || none(6);
+    const ps = add(L, x => x.o.who).slice(0, 3), pe = Math.max(...ps.map(v => v.eng / v.reach));
+    $('#an-ppl').innerHTML = ps.map(v => { const o = v.x.o; return `<tr><td><a class="who" href="../people/?person=${o.person}"><img class="av" src="../../../img/${o.img}" alt=""><div><b>${o.who}</b><small>${o.town} · ${o.fol}</small></div></a></td><td><a class="thumb vid" href="${o.url}" aria-label="Open ${o.who}'s content for ${o.camp}"><img src="../../../img/${stCollabs.img(o.camp)}" alt=""><span class="play"><i class="ph-fill ph-play"></i></span></a></td><td class="num">${num(v.reach)}</td><td${v.eng / v.reach === pe ? ' class="best"' : ''}>${rate(v)}</td><td>${v.conv}</td><td><a class="btn btn-xs btn-soft" href="../messages/?to=${encodeURIComponent(o.who)}">Message</a></td></tr>`; }).join('') || none(6);
+  }
+  [per, plat, camp].forEach(s => s.addEventListener('change', () => { draw(); stToast('Showing ' + [per, plat, camp].map(x => x.value).join(' · ')); }));
+  draw(); addEventListener('load', draw);
+})();
 </script>
 </body>
 </html>

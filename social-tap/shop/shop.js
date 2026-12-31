@@ -250,7 +250,7 @@
     const sub = who && who.sub ? who.sub : seller ? seller.where : cr ? cr.handle : '';
     const bar = document.createElement('div');
     bar.className = 'sh-demo';
-    bar.innerHTML = `<span>Design demo · example data · today is <strong>Fri 20 Mar 2026</strong></span>${demo}`;
+    bar.innerHTML = `<span>Design demo · example data · set on an example day, <strong>Fri 20 Mar 2026</strong></span>${demo}`;
     const head = document.createElement('header');
     head.className = 'sh-head';
     head.innerHTML = `<div class="sh-wrap sh-head-in">${who && who.home && who.home !== '#' ? `<a class="sh-seller" href="${who.home}">` : '<div class="sh-seller">'}${mark}<span><b>${esc(title)}</b><small>${esc(sub)}</small></span>${who && who.home && who.home !== '#' ? '</a>' : '</div>'}

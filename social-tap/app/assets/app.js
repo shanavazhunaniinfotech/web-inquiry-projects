@@ -433,11 +433,10 @@
   // line/area charts: <div class="chart" data-points="5,8,6,12" data-labels="1 May,8 May" data-peak="210,000 reach">
   function charts() {
     $$('.chart[data-points]').forEach(el => {
-      const pts = el.dataset.points.split(',').map(Number);
-      const labels = (el.dataset.labels || '').split(',').filter(Boolean);
       function draw() {
+        const pts = el.dataset.points.split(',').map(Number), labels = (el.dataset.labels || '').split(',').filter(Boolean); // read on every draw, so a page can change them (QA B-149)
         const W = el.clientWidth || 600, H = (el._h = el._h || el.clientHeight || 220) - (labels.length ? 24 : 0); // keep the first height: re-measuring made the chart flatter on every resize (QA B-004)
-        const lo = el.dataset.min !== undefined ? +el.dataset.min : Math.min(0, Math.min(...pts)); const hi = Math.max(...pts); const max = hi + (hi - lo) * .15, min = lo;
+        const lo = el.dataset.min !== undefined ? +el.dataset.min : Math.min(0, Math.min(...pts)); const hi = Math.max(...pts); const max = el.dataset.max ? +el.dataset.max : hi + (hi - lo) * .15, min = lo;
         const x = i => 8 + i * (W - 16) / (pts.length - 1), y = v => 10 + (H - 20) * (1 - (v - min) / (max - min));
         let d = `M${x(0)},${y(pts[0])}`;
         for (let i = 1; i < pts.length; i++) { const cx = (x(i - 1) + x(i)) / 2; d += ` C${cx},${y(pts[i - 1])} ${cx},${y(pts[i])} ${x(i)},${y(pts[i])}`; }
@@ -453,7 +452,7 @@
         if (ln && window.gsap && !reduced && !el.dataset.drawn) { const L = ln.getTotalLength(); gsap.fromTo(ln, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.4, ease: 'power2.out', delay: .3 }); }
         el.dataset.drawn = 1;
       }
-      draw();
+      el._draw = draw; draw();
       let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 150); });
     });
   }
@@ -711,7 +710,7 @@
    Messages are left out: their number counts messages, not conversations. */
 (() => {
   document.querySelectorAll('[data-tabs][data-filter]').forEach(bar => {
-    const rows = () => [...document.querySelectorAll(bar.dataset.filter)].filter(r => r.dataset.cat !== undefined), first = rows()[0];
+    const rows = () => [...document.querySelectorAll(bar.dataset.filter)].filter(r => r.dataset.cat !== undefined && r.dataset.out === undefined), first = rows()[0];   // data-out: left out by a period filter (QA B-154)
     if (!first || first.matches('.conv')) return;
     const put = (el, v) => { if (el && el.textContent !== String(v)) el.textContent = v; };
     const count = () => {
@@ -726,7 +725,7 @@
       const j = e.target.closest('[data-tab-jump]'), t = j && bar.querySelector(`[data-tab="${j.dataset.tabJump}"]`);
       if (t) { t.click(); t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     });
-    new MutationObserver(count).observe(first.parentNode, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-cat'] });
+    new MutationObserver(count).observe(first.parentNode, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-cat', 'data-out'] });
     count();
   });
 })();
@@ -806,7 +805,7 @@
 /* Invoices, statements and payment lists download as real files (QA B-091). Everything is made in the browser from the page's own demo data.
    <button data-doc="inv:INV-004829"> · inv-all · view:INV-… · brand-statement · brand-csv · my-inv · my-inv-all:Nov 2026 · my-statement · my-summary · my-csv */
 (() => {
-  const INV = [['INV-004829', 'Discover Our New Menu', '4 Dec 2026', '£150.00'], ['INV-004792', 'Weekend Brunch Buzz', '26 Nov 2026', '£90.00'], ['INV-004755', 'Coffee Lovers Content', '18 Nov 2026', '£120.00'], ['INV-004701', 'Autumn Bakes Takeover', '5 Nov 2026', '£150.00']];
+  const INV = [['INV-004829', 'Discover Our New Menu', '4 Dec 2026', 150, 'Sarah M.', 1], ['INV-004821', 'Weekend Brunch Buzz', '3 Dec 2026', 180, 'James R.', 1], ['INV-004816', 'Weekend Brunch Buzz', '2 Dec 2026', 150, 'Amy L.', 1], ['INV-004803', 'Discover Our New Menu', '30 Nov 2026', 120, 'Aisha K.', 1], ['INV-004792', 'Weekend Brunch Buzz', '26 Nov 2026', 90, 'Matt T.', 0], ['INV-004755', 'Direct booking: coffee reel', '18 Nov 2026', 120, 'Chloe B.', 0], ['INV-004701', 'Direct booking: autumn bakes', '5 Nov 2026', 150, 'Amy R.', 0], ['INV-004688', 'Direct booking: Halloween menu', '30 Oct 2026', 180, 'James T.', 0], ['INV-004685', 'Christmas Gift Cards', '29 Oct 2026', 150, 'Priya N.', 1], ['INV-004682', 'Pumpkin Spice Return', '28 Oct 2026', 90, 'Ravi S.', 1], ['INV-004679', 'Sunday Roast Pop-up', '27 Oct 2026', 150, 'Matt T.', 1], ['INV-004418', 'Summer Tasting Series', '12 Jun 2026', 250, 'Chloe B.', 0], ['INV-004417', 'Summer Tasting Series', '12 Jun 2026', 150, 'Sarah M.', 0], ['INV-004416', 'Oat Milk Swap', '12 Jun 2026', 250, 'Tom H.', 0], ['INV-004415', 'New Year Detox Menu', '12 Jun 2026', 250, 'Daniel F.', 0], ['INV-004414', 'New Year Detox Menu', '12 Jun 2026', 90, 'Ben C.', 0], ['INV-004411', 'Summer Tasting Series', '11 Jun 2026', 120, 'James T.', 0], ['INV-004407', 'Summer Tasting Series', '10 Jun 2026', 120, 'Amy L.', 0], ['INV-004406', 'New Year Detox Menu', '10 Jun 2026', 180, 'Marcus D.', 0], ['INV-004402', 'Summer Tasting Series', '8 Jun 2026', 80, 'Matt T.', 0]]; // number, campaign, date, total with VAT, person, held at the start (the same list as on Payments)
   const GRIND = ['Grind & Co.', '14 Tib Street, Northern Quarter', 'Manchester M4 1SH', 'VAT number GB 123 4567 89'], SARAH = ['Sarah M.', 'Manchester', 'Not VAT registered'];
   const num = s => parseFloat(s.replace(/[^\d.]/g, '')) || 0, gbp = n => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const CODE = { '–': 150, '—': 151, '•': 149, '’': 146, '‘': 145, '“': 147, '”': 148, '−': 45, '€': 128 };
@@ -830,10 +829,11 @@
   const foot = p => p.box(48, 786, 499, .8, LINE).t(48, 802, 'Sample document from the Social Tap demo. It is not a real invoice or statement.', 8.5, 0, GREY);
   const party = (p, x, l, a) => { p.t(x, 142, l, 9, 1, GREY); a.forEach((s, i) => p.t(x, 160 + i * 15, s, i ? 10 : 11.5, i ? 0 : 1)); };
   const invoice = v => {   // { no, date, from, to, what, amt, note }
-    const p = head('INVOICE', [v.no, v.date]); party(p, 48, 'FROM', v.from); party(p, 310, 'BILLED TO', v.to);
+    let y = 0; const p = head(v.vat ? 'VAT INVOICE' : 'INVOICE', [v.no, v.date]); party(p, 48, 'FROM', v.from); party(p, 310, 'BILLED TO', v.to);
     p.box(48, 238, 499, 26, '.98 .95 .97').t(60, 255, 'Description', 9.5, 1).r(535, 255, 'Amount', 9.5, 1);
-    p.t(60, 287, fit(v.what, 10.5, 360), 10.5).r(535, 287, v.amt, 10.5).box(48, 304, 499, .8, LINE);
-    return foot(p.t(330, 332, 'Total', 12, 1).r(535, 332, v.amt, 14, 1).r(535, 350, v.note, 9, 0, GREY).box(48, 322, 52, 20, '.88 .97 .92').t(61, 336, 'PAID', 10, 1, '.04 .48 .29'));
+    p.t(60, 287, fit(v.what, 10.5, 360), 10.5).r(535, 287, v.net || v.amt, 10.5).box(48, 304, 499, .8, LINE);
+    if (v.vat) { p.t(330, 326, 'Subtotal, before VAT', 10, 0, GREY).r(535, 326, v.net, 10).t(330, 344, 'VAT at 20%', 10, 0, GREY).r(535, 344, v.vat, 10); y = 40; }
+    return foot(p.t(330, 332 + y, 'Total', 12, 1).r(535, 332 + y, v.amt, 14, 1).r(535, 350 + y, v.note, 9, 0, GREY).box(48, 322, v.held ? 88 : 52, 20, v.held ? '.99 .91 .95' : '.88 .97 .92').t(v.held ? 58 : 61, 336, v.held ? 'HELD SAFELY' : 'PAID', 10, 1, v.held ? PINK : '.04 .48 .29'));
   };
   const table = (title, sub, who, cols, rows, end) => {   // cols: [heading, x, width, right?]
     const out = []; let i = 0;
@@ -849,7 +849,9 @@
   const cell = (r, i, q) => { const c = r.cells[i], e = q ? c.querySelector(q) : c; return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
   const csv = (h, rows, name) => save(new Blob(['\ufeff' + [h, ...rows].map(r => r.map(v => '"' + (/^[=+@-]/.test(v) && !/^[+-]£/.test(v) ? "'" : '') + v.replace(/"/g, '""') + '"').join(',')).join('\r\n')], { type: 'text/csv' }), name);
   const shown = r => !r.hidden && r.style.display !== 'none' && !r.classList.contains('pg-nomatch') && !r.classList.contains('f-off');
-  const brandInv = v => invoice({ no: v[0], date: v[2], from: ['Social Tap', 'socialtap.co.uk'], to: GRIND, what: 'Campaign: ' + v[1], amt: v[3], note: 'Including any VAT' });
+  const SELF = ['Social Tap', '1 Sample Street', 'Manchester M1 1AA', 'VAT number GB 987 6543 21'];   // sample company details until the real ones are supplied (QA B-160)
+  const held = v => { let a = []; try { a = JSON.parse(localStorage.getItem('st-approved')) || []; } catch (e) { /* private mode */ } return !!v[5] && !(a.includes(v[4]) && ['Sarah M.', 'James R.', 'Aisha K.'].includes(v[4])); };
+  const brandInv = v => { const net = Math.round(v[3] / 1.2 * 100) / 100, h = held(v); return invoice({ no: v[0], date: v[2], from: SELF, to: GRIND, what: v[1] + ' · ' + v[4], amt: gbp(v[3]), net: gbp(net), vat: gbp(v[3] - net), held: h, note: h ? 'Released when you approve the content' : 'Released to ' + v[4] }); };
   const TX = () => [...document.querySelectorAll('.pay-tx tbody tr')], ER = () => [...document.querySelectorAll('.er-rows > tr')];
   const tx = r => [cell(r, 2), cell(r, 0, 'b'), cell(r, 0, 'small'), cell(r, 1), cell(r, 3), cell(r, 4)], er = r => [cell(r, 4), cell(r, 0, 'b'), cell(r, 1), cell(r, 2), cell(r, 3)];
   const myInv = r => { const d = er(r), t = new Date(d[0]); return { no: 'SM-' + t.getFullYear() + String(t.getMonth() + 1).padStart(2, '0') + String(t.getDate()).padStart(2, '0'), date: d[0], from: SARAH, to: [d[1], 'Paid through Social Tap'], what: d[2], amt: d[3], note: 'No VAT charged' }; };

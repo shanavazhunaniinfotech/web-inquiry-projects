@@ -192,9 +192,13 @@
     </div>
     <div class="st-grp">AI tools</div>
     <div class="grid g-4">
-      <div class="card st-int"><div class="top-r"><span class="lg"><i class="ph-duotone ph-sparkle"></i></span><b class="strong">OpenAI (ChatGPT)</b></div><p>Write briefs, captions and ideas.</p><div class="foot"><span class="badge b-green" data-state>Connected</span><span class="toggle"><input type="checkbox" checked aria-label="OpenAI" data-int><span></span></span></div></div>
-      <div class="card st-int"><div class="top-r"><span class="lg" style="color:var(--blue)"><i class="ph-duotone ph-google-logo"></i></span><b class="strong">Google (Veo / Gemini)</b></div><p>Generate images and short videos.</p><div class="foot"><span class="badge b-green" data-state>Connected</span><span class="toggle"><input type="checkbox" checked aria-label="Google Veo and Gemini" data-int><span></span></span></div></div>
-      <div class="card st-int"><div class="top-r"><span class="lg" style="color:var(--purple)"><i class="ph-duotone ph-user-sound"></i></span><b class="strong">HeyGen</b></div><p>AI presenter videos for your menu and offers.</p><div class="foot"><span class="badge b-green" data-state>Connected</span><span class="toggle"><input type="checkbox" checked aria-label="HeyGen" data-int><span></span></span></div></div>
+      <div class="card st-int"><div class="top-r"><span class="lg"><i class="ph-duotone ph-sparkle"></i></span><b class="strong">OpenAI (ChatGPT)</b></div><p>Write briefs, captions and ideas.</p><div class="foot"><span class="badge b-green" data-state>Connected</span><span class="toggle"><input type="checkbox" checked aria-label="ChatGPT" data-int="ChatGPT"><span></span></span></div></div>
+      <div class="card st-int"><div class="top-r"><span class="lg" style="color:var(--blue)"><i class="ph-duotone ph-google-logo"></i></span><b class="strong">Google (Veo / Gemini)</b></div><p>Generate images and short videos.</p><div class="foot"><span class="badge b-green" data-state>Connected</span><span class="toggle"><input type="checkbox" checked aria-label="Google Veo and Gemini" data-int="Google Veo"><span></span></span></div></div>
+      <div class="card st-int"><div class="top-r"><span class="lg" style="color:var(--purple)"><i class="ph-duotone ph-user-sound"></i></span><b class="strong">HeyGen</b></div><p>AI presenter videos for your menu and offers.</p><div class="foot"><span class="badge b-green" data-state>Connected</span><span class="toggle"><input type="checkbox" checked aria-label="HeyGen" data-int="HeyGen"><span></span></span></div></div>
+      <div class="card st-int"><div class="top-r"><span class="lg" style="color:#D97757"><i class="ph-fill ph-asterisk"></i></span><b class="strong">Claude</b></div><p>Write briefs, scripts and longer copy.</p><div class="foot"><span class="badge" data-state>Not connected</span><span class="toggle"><input type="checkbox" aria-label="Claude" data-int="Claude"><span></span></span></div></div>
+      <div class="card st-int"><div class="top-r"><span class="lg" style="color:var(--ink)"><i class="ph-fill ph-sailboat"></i></span><b class="strong">Midjourney</b></div><p>Create images for your campaigns.</p><div class="foot"><span class="badge" data-state>Not connected</span><span class="toggle"><input type="checkbox" aria-label="Midjourney" data-int="Midjourney"><span></span></span></div></div>
+      <div class="card st-int"><div class="top-r"><span class="lg" style="color:var(--ink)"><i class="ph-duotone ph-film-slate"></i></span><b class="strong">Runway</b></div><p>Edit and create short videos.</p><div class="foot"><span class="badge" data-state>Not connected</span><span class="toggle"><input type="checkbox" aria-label="Runway" data-int="Runway"><span></span></span></div></div>
+      <div class="card st-int"><div class="top-r"><span class="lg" style="color:var(--ink)"><i class="ph-duotone ph-microphone"></i></span><b class="strong">ElevenLabs</b></div><p>Voiceovers for your videos.</p><div class="foot"><span class="badge" data-state>Not connected</span><span class="toggle"><input type="checkbox" aria-label="ElevenLabs" data-int="ElevenLabs"><span></span></span></div></div>
       <div class="card st-int"><div class="top-r"><span class="lg"><i class="ph-duotone ph-code"></i></span><b class="strong">API access</b></div><p>Manage your API keys and webhooks.</p><div class="foot"><span class="badge no-dot">Developers</span><button class="btn btn-xs btn-ghost" data-toast="API keys: 1 active key, created 2 Nov 2026">Manage</button></div></div>
     </div>
   </div>
@@ -421,9 +425,11 @@
       mOff.classList.remove('is-on'); show2fa(); t('Two-step verification is off');
     });
     // integrations: toggle connects/disconnects
+    const IK = 'st-ints', ikey = i => i.dataset.int || i.getAttribute('aria-label'), ints = () => { try { return JSON.parse(localStorage.getItem(IK)) || {}; } catch (e) { return {}; } };
+    const paint = i => { const s = i.closest('.st-int').querySelector('[data-state]'); s.textContent = i.checked ? 'Connected' : 'Not connected'; s.classList.toggle('b-green', i.checked); };
+    document.querySelectorAll('[data-int]').forEach(i => { const v = ints()[ikey(i)]; if (v !== undefined) { i.checked = v; paint(i); } }); // saved, and the same in Creative studio (QA B-145)
     document.querySelectorAll('[data-int]').forEach(i => i.addEventListener('change', () => {
-      const s = i.closest('.st-int').querySelector('[data-state]');
-      s.textContent = i.checked ? 'Connected' : 'Not connected'; s.classList.toggle('b-green', i.checked);
+      paint(i); const v = ints(); v[ikey(i)] = i.checked; try { localStorage.setItem(IK, JSON.stringify(v)); } catch (e) { /* private mode */ }
       t(i.getAttribute('aria-label') + (i.checked ? ' connected' : ' disconnected'));
     }));
     document.querySelectorAll('[data-say]').forEach(i => i.addEventListener('change', () => t(i.dataset.say + (i.checked ? ' on' : ' off'))));

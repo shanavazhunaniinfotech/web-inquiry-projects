@@ -359,6 +359,9 @@ a.stat:hover { transform: translateY(-2px); border-color: var(--pink); box-shado
 /* modal (data-open="id" opens <div class="modal" id="id">) */
 .modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(14,14,18,.5); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .modal.is-on { opacity: 1; pointer-events: auto; }
+body:has(.modal.is-on) { overflow: hidden; }   /* the page behind a pop-up stays still (QA A-074) */
+@media (min-width: 681px) { html:has(.modal.is-on) { scrollbar-gutter: stable; } }
+.modal-box { overscroll-behavior: contain; }
 .modal-box { background: #fff; border-radius: 24px; padding: 28px; width: min(560px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; box-shadow: var(--shadow-lg); transform: translateY(16px); transition: transform .3s; }
 .modal.is-on .modal-box { transform: none; }
 .modal-x { float: right; border: 0; background: var(--pink-50); width: 36px; height: 36px; border-radius: 10px; font-size: 18px; }

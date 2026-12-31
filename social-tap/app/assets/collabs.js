@@ -66,7 +66,15 @@
     var all = r[10].reduce(function (t, d) { return t + (parseInt(d, 10) || 1); }, 0), n = +((r[14].match(/(\d+) of \d+/) || [0, 0])[1]), done = r[13] === 'completed' || (r[13] === 'awaiting' && window.stApprovals && stApprovals.isDone(r[3]));
     return { id: r[0], person: r[1], img: r[2] + '.jpg', who: r[3], handle: r[5], fol: r[7], town: r[8], camp: r[9], del: r[10], due: r[11], fee: r[12], stage: done ? 'completed' : r[13], agreed: r[15], all: all, ok: done ? all : 0, sent: done ? 0 : n, url: '../collaboration/' + (r[0] === 'sarah' ? '' : '?c=' + r[0]) };
   }
+  // results per collaboration: reach, engagement rate %, conversions. One source for Analytics, Overview and Measure your impact (QA B-149 to B-151)
+  var RES = { sarah: [12100, 9.4, 22], 'aisha-2': [8100, 7.0, 14], james: [8200, 8.1, 12], matt: [3100, 7.4, 5], amy: [4700, 7.9, 8], ravi: [12000, 6.7, 17] };
+  function result(o, i) {
+    var k = i % 5, x = RES[o.id], reach = !(o.ok + o.sent) ? 0 : x ? x[0] : Math.round(parseFloat(o.fol) * 1000 * [0.31, 0.62, 0.55, 0.48, 1.6][k] / 100) * 100;
+    var eng = Math.round(reach * (x ? x[1] : [6.8, 5.1, 4.2, 5.6, 7.1][k]) / 100);
+    return { reach: reach, eng: eng, conv: !reach ? 0 : x ? x[2] : Math.round(o.fee * [0.09, 0.12, 0.11, 0.1, 0.12][k]), now: !!x };
+  }
   window.stCollabs = {
+    result: result, CLICK: 0.32897, SEEN: 2.24, // link clicks per engagement, impressions per person reached
     today: new Date(2026, 11, 10), // the day the demo is on
     all: function () { return B.map(obj); }, get: function (id) { return B.filter(function (r) { return r[0] === id; }).map(obj)[0] || null; }, img: function (title) { return (CAMP[title] || 'post6') + '.jpg'; },
     url: function (title) { return '../campaign/?c=' + title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-'); }, // the campaign's own page (QA B-136)

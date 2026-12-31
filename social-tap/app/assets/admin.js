@@ -669,7 +669,7 @@
       <div data-pane-of="bp" data-pane="connections" hidden><div id="bp-conn"></div></div>
       <div data-pane-of="bp" data-pane="guidelines" hidden><div class="grid g-main">
         <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-folder-simple"></i>Guideline files</h2></div><div class="list">
-          ${[['Brand guidelines 2026.pdf', '2.4 MB · uploaded 12 Dec', 'file-pdf'], ['Logo pack.zip', '8.1 MB · uploaded 2 Sep', 'file-zip'], ['Tone of voice.docx', '220 KB · uploaded 2 Sep', 'file-doc']].map(f => `<div class="li"><div class="li-ic"><i class="ph-duotone ph-${f[2]}"></i></div><div class="li-main"><b>${f[0]}</b><small>${f[1]}</small></div><button class="btn btn-xs btn-ghost" data-toast="Prototype: the file would open here">Open</button></div>`).join('')}</div></div>
+          ${[['Brand guidelines 2026.pdf', '2.4 MB · uploaded 12 Dec', 'file-pdf'], ['Logo pack.zip', '8.1 MB · uploaded 2 Sep', 'file-zip'], ['Tone of voice.docx', '220 KB · uploaded 2 Sep', 'file-doc']].map(f => `<div class="li"><div class="li-ic"><i class="ph-duotone ph-${f[2]}"></i></div><div class="li-main"><b>${f[0]}</b><small>${f[1]}</small></div><button class="btn btn-xs btn-ghost" data-gfile="${f[0]}">Open</button></div>`).join('')}</div></div>
         <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-sparkle"></i>What the AI checks</h2></div><div class="adm-checks">
           <div class="ok"><i class="ph-fill ph-check-circle"></i><div>Logo shown and not stretched</div></div><div class="ok"><i class="ph-fill ph-check-circle"></i><div>#ad or "Paid partnership" on every post</div></div>
           <div class="ok"><i class="ph-fill ph-check-circle"></i><div>Brand name spelt "${esc(b.n)}"</div></div><div class="warn"><i class="ph-fill ph-warning-circle"></i><div>Colours close to the brand palette<small>Advisory only</small></div></div></div>
@@ -849,11 +849,20 @@
       if (k2 === 'ask' || k2 === 'reject') decide(k2, c.n, txt => { save('creator', c, { ver: k2 === 'ask' ? 'Info requested' : 'Unverified' }); log(k2 === 'ask' ? 'Asked for info' : 'Rejected verification', c.n, 'Verification'); setTimeout(() => location.reload(), 900); });
     });
   };
+  // Guideline files open in a pop-up (QA A-073). Sample files: the real ones come from the brand's uploads
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-gfile]'); if (!b) return;
+    const f = b.dataset.gfile, sw = c => `<span style="flex:1 1 70px;height:56px;border-radius:12px;background:${c};border:1px solid var(--line)"></span>`, page = h => `<div style="border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff">${h}</div>`;
+    const body = /zip$/.test(f) ? `<div class="list">${[['logo-full-colour.svg', '48 KB'], ['logo-white.svg', '46 KB'], ['logo-full-colour.png', '1.9 MB'], ['logo-white.png', '1.8 MB'], ['app-icon.png', '640 KB']].map(x => `<div class="li"><div class="li-ic"><i class="ph-duotone ph-image"></i></div><div class="li-main"><b>${x[0]}</b><small>${x[1]}</small></div></div>`).join('')}</div>`
+      : /docx$/.test(f) ? page('<h3>Tone of voice</h3><p class="mt-8">Warm, local and to the point. We talk like a regular would.</p><p class="lbl mt-16">We say</p><p>"Pop in", "freshly made", "see you soon".</p><p class="lbl mt-16">We don\'t say</p><p>"Best in the world", "cheap", anything about health benefits.</p>')
+      : page(`<h3>Brand guidelines 2026</h3><p class="mt-8">Keep clear space around the logo and never stretch it.</p><p class="lbl mt-16">Colours</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">${['#4A2C1D', '#C98B5A', '#F3E7DA', '#111113'].map(sw).join('')}</div><p class="lbl mt-16">Photos</p><p>Natural light, real people, the drink or dish in focus.</p><p class="lbl mt-16">Every paid post</p><p>Shows #ad or the "Paid partnership" label.</p>`);
+    modal({ title: esc(f), sub: 'Preview of the file the brand uploaded (sample content)', body, foot: [{ l: 'Close' }] });
+  });
   // Ask for info / Reject pop-out with a required message
   function decide(kind, name, done) {
     const ask = kind === 'ask';
     modal({ title: ask ? 'Ask ' + esc(name) + ' for more info' : 'Reject ' + esc(name) + '\'s details?', sub: ask ? 'They get an email and a task on their dashboard.' : 'The self-reported numbers are removed from their profile and they are told why.',
-      body: field(ask ? 'What do you need?' : 'Reason (sent to the creator)', `<textarea class="textarea" id="dc-t">${ask ? 'Please upload a screenshot of your account insights showing followers and views from the last 30 days.' : ''}</textarea>`) + '<p class="adm-err" id="dc-e"></p>',
+      body: field(ask ? 'Your message to ' + esc(name) : 'Reason (sent to the creator)', `<textarea class="textarea" id="dc-t" rows="5" aria-label="${ask ? 'Your message' : 'Reason'}" placeholder="${ask ? 'Write what you need from them' : 'Say why'}">${ask ? 'Please upload a screenshot of your account insights showing followers and views from the last 30 days.' : ''}</textarea>`, ask ? 'Type here. You can change this example or write your own; they get exactly these words.' : '') + '<p class="adm-err" id="dc-e"></p>',
       foot: [{ l: 'Cancel' }, { l: ask ? 'Send request' : 'Reject', c: ask ? 'btn-primary' : 'btn-danger', i: ask ? 'paper-plane-tilt' : 'x', fn: m => { const t = $('#dc-t', m).value.trim(); if (t.length < 8) { $('#dc-e', m).textContent = ask ? 'Say what you need from them.' : 'Add a reason so they know why.'; return false; } done(t); toast(ask ? 'Request sent to ' + name : name + '\'s details rejected. They\'ve been told why'); } }] });
   }
   function compose(to) {
@@ -877,7 +886,7 @@
       const c = cr(v.cid);
       modal({ title: esc(v.type) + ': ' + esc(c.n), sub: `${v.id} · submitted ${v.at} · ${badge(v.st)}`, wide: true,
         body: `<div class="grid g-2" style="gap:18px"><div class="stack"><div class="who">${cav(c, 'av-lg')}<div><b>${esc(c.n)}</b><small>${esc(c.city)} · ${esc(c.niche)} · AI score ${c.score}%</small></div></div>
-          <dl class="adm-kv"><dt>Claim</dt><dd>${esc(v.claim)}</dd><dt>Profile link</dt><dd><a class="link" href="#" data-toast="Prototype: opens their profile in a new tab">${v.type.includes('social') ? 'Open profile ↗' : '—'}</a></dd><dt>AI note</dt><dd>${esc(v.note)}</dd><dt>Ticked "true and accurate"</dt><dd>${v.type === 'Self-reported social' ? 'Yes' : '—'}</dd></dl>
+          <dl class="adm-kv"><dt>Claim</dt><dd>${esc(v.claim)}</dd><dt>Profile link</dt><dd><a class="link" href="../creator/?id=${c.id}" target="_blank" rel="noopener">Open profile ↗</a></dd><dt>AI note</dt><dd>${esc(v.note)}</dd><dt>Ticked "true and accurate"</dt><dd>${v.type === 'Self-reported social' ? 'Yes' : '—'}</dd></dl>
           ${field('Assign to', `<select class="select" id="rv-as">${teamOpts(v.as, true)}</select>`)}</div>
           <div class="stack"><p class="lbl">Evidence</p><div class="grid g-2 keep-2 adm-evid" style="gap:8px"><div class="thumb tall"><img src="${IMG}feed${(+v.id.slice(-1) % 8) + 1}.jpg" alt="Screenshot from the creator"></div><div class="thumb tall"><img src="${IMG}post${(+v.id.slice(-1) % 12) + 1}.jpg" alt="Screenshot from the creator"></div></div><p class="xs muted">Screenshots the creator uploaded.</p></div></div>`,
         after: m => { $('#rv-as', m).onchange = e => { save('verif', v, { as: e.target.value }); a.refresh(v); toast('Assigned to ' + (e.target.value ? tm(e.target.value).n : 'nobody')); log('Assigned', v.id + ' → ' + (e.target.value ? tm(e.target.value).n : 'Unassigned'), 'Verification'); }; },

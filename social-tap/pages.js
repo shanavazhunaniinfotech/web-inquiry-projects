@@ -290,8 +290,10 @@
           if (!pr) { pr = document.createElement('div'); pr.className = 'course-prog'; $('.course-foot', el).before(pr); }
           pr.innerHTML = `<div class="course-prog-top"><span class="course-state${all ? ' is-done' : ''}"><i class="ph-${all ? 'fill ph-check-circle' : 'bold ph-play-circle'}"></i>${all ? 'Completed' : 'In progress'}</span><b>${pct}%</b></div><span class="course-bar"><span style="width:${pct}%"></span></span><small>${m.done} of ${m.n} lessons done</small>`;
           go.innerHTML = (all ? 'Review course' : 'Continue') + ' <i class="ph-bold ph-arrow-right"></i>';
-        } else { if (pr) pr.remove(); go.innerHTML = go._orig; }
+        } else { if (pr) pr.remove(); go.innerHTML = m ? (m.done >= m.n ? 'Review course' : 'Continue') + ' <i class="ph-bold ph-arrow-right"></i>' : go._orig; } // a started course never says "Start course" (QA B-162)
+        if (m) go.setAttribute('aria-label', (m.done >= m.n ? 'Review course: ' : 'Continue: ') + m.t);
       });
+      deck(false);
       // "Clear filters" in the empty state also turns "View my courses" off, so everything shows again (QA, 16 Dec)
       $('.lib-reset', lib).addEventListener('click', () => { if (box.checked) { box.checked = false; box.dispatchEvent(new Event('change')); } });
       box.addEventListener('change', () => { mine = box.checked; box.setAttribute('aria-checked', mine); lab.classList.toggle('is-on', mine); lib.classList.toggle('is-mine', mine); deck(mine); page = 1; render(); });

@@ -23,5 +23,20 @@ window.stApprovals = (function () {
   paint();
   addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) paint(); });
   addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
-  return { left: left, isDone: isDone, approve: function (w) { approve(w); paint(); } };
+  // approving pays the person, so it always asks first and shows the amount, as on the collaboration page (QA B-140)
+  function ask(who, what, yes) {
+    var x = ALL.filter(function (a) { return a.who === who; })[0], old = document.getElementById('m-appr'); if (old) old.remove();
+    var m = document.createElement('div'), f = who.split(' ')[0]; m.className = 'modal'; m.id = 'm-appr'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'aq-t');
+    m.innerHTML = '<div class="modal-box"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button><h2 id="aq-t" style="font-size:22px;font-weight:900">Approve and release £' + x.amt.toFixed(2) + '?</h2>'
+      + '<p class="muted mt-8" id="aq-p"></p><div class="row-between mt-16" style="padding:14px 16px;border-radius:14px;background:var(--pink-50)"><span>Payment to ' + who + '</span><b class="num" style="font-size:20px">£' + x.amt.toFixed(2) + '</b></div>'
+      + '<label class="mt-16" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="aq-ok" style="width:20px;height:20px;flex:none;accent-color:var(--pink)"><span>I agree to the <a class="pk strong" href="../../../index.html" data-toast="Terms and conditions open on the live site">terms and conditions</a>, including 12 months of usage rights and releasing payment to ' + f + '.</span></label>'
+      + '<div class="row-between mt-16"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="aq-go" disabled><i class="ph-bold ph-check"></i>Approve and release</button></div></div>';
+    m.querySelector('#aq-p').textContent = what + '. Once approved, ' + f + ' can post it and the money leaves your protected funds. This can\'t be undone.';
+    document.body.appendChild(m);
+    var ok = m.querySelector('#aq-ok'), go = m.querySelector('#aq-go');
+    ok.addEventListener('change', function () { go.disabled = !ok.checked; });
+    go.addEventListener('click', function () { if (!ok.checked) return; m.classList.remove('is-on'); yes(); });
+    m.offsetWidth; m.classList.add('is-on'); ok.focus({ preventScroll: true });
+  }
+  return { ask: ask, left: left, isDone: isDone, approve: function (w) { approve(w); paint(); } };
 })();

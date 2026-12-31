@@ -172,7 +172,7 @@
 
   <!-- AI tools -->
   <section class="card">
-    <div class="card-head"><div><h2><i class="ph-duotone ph-plugs-connected"></i>Your AI tools</h2><p>Connect your own accounts, sign in, or use built-in access to leading AI platforms.</p></div><a class="link" href="../settings/">Manage connections <i class="ph-bold ph-arrow-right"></i></a></div>
+    <div class="card-head"><div><h2><i class="ph-duotone ph-plugs-connected"></i>Your AI tools</h2><p>Connect your own accounts, sign in, or use built-in access to leading AI platforms.</p></div><a class="link" href="../settings/#int">Manage connections <i class="ph-bold ph-arrow-right"></i></a></div>
     <div class="st-tools">
       <div class="st-tool is-on"><span class="lg" style="background:#10A37F"><img src="../../../img/logos/openai.svg" alt=""></span><b>ChatGPT</b><button class="btn btn-xs on" data-connect="ChatGPT"><i class="ph-bold ph-check"></i>Connected</button></div>
       <div class="st-tool"><span class="lg" style="background:#D97757"><i class="ph-fill ph-asterisk"></i></span><b>Claude</b><button class="btn btn-xs btn-ghost" data-connect="Claude">Connect</button></div>
@@ -239,12 +239,7 @@
   <!-- Projects -->
   <section class="card" id="projects">
     <div class="card-head"><div><h2><i class="ph-duotone ph-kanban"></i>My projects</h2><p>Briefs, content and approvals in progress.</p></div><a class="link" href="../collaborations/">View all <i class="ph-bold ph-arrow-right"></i></a></div>
-    <div class="grid g-4 one st-projs">
-      <a class="st-proj" href="../collaboration/"><div class="thumb"><img src="../../../img/feed6.jpg" alt=""></div><div class="li-main"><b>New Menu Reel</b><small>Sarah M. · Due 15 Dec</small><span class="badge b-blue">In production</span></div></a>
-      <a class="st-proj" href="../library/"><div class="thumb"><img src="../../../img/post12.jpg" alt=""></div><div class="li-main"><b>Seasonal Campaign Assets</b><small>3 creators · Due 18 Dec</small><span class="badge b-amber">Awaiting approval</span></div></a>
-      <a class="st-proj" href="../campaign-new/"><div class="thumb"><img src="../../../img/post11.jpg" alt=""></div><div class="li-main"><b>Brunch Content Pack</b><small>Not started</small><span class="badge">Draft</span></div></a>
-      <a class="st-proj" href="../collaborations/"><div class="thumb"><img src="../../../img/step-engage.jpg" alt=""></div><div class="li-main"><b>UGC Customer Stories</b><small>4 creators · 2 Dec</small><span class="badge b-green">Completed</span></div></a>
-    </div>
+    <div class="grid g-4 one st-projs" id="st-projs"></div>
   </section>
 
   <!-- More -->
@@ -253,10 +248,10 @@
     <div class="st-more">
       <button type="button" data-open="m-gen"><i class="ph-duotone ph-scroll"></i><b>AI script writer</b><span>Video scripts, captions and post copy.</span></button>
       <a href="../profile/"><i class="ph-duotone ph-folder-star"></i><b>Brand assets</b><span>Logos, brand guide and templates.</span></a>
-      <a href="../campaigns/"><i class="ph-duotone ph-calendar-dots"></i><b>Content planner</b><span>Plan, schedule and manage content.</span></a>
+      <button type="button" data-open="m-plan"><i class="ph-duotone ph-calendar-dots"></i><b>Content planner</b><span>See what content is due, day by day.</span></button>
       <button type="button" data-open="m-gen"><i class="ph-duotone ph-hash"></i><b>AI captions &amp; hashtags</b><span>Engaging captions and relevant tags.</span></button>
       <a href="../analytics/"><i class="ph-duotone ph-chart-bar"></i><b>Content insights</b><span>See what content performs best.</span></a>
-      <a href="../library/"><i class="ph-duotone ph-shield-check"></i><b>Permissions &amp; usage</b><span>Set rights, approvals and usage terms.</span></a>
+      <button type="button" data-open="m-rights"><i class="ph-duotone ph-shield-check"></i><b>Permissions &amp; usage</b><span>Set rights, approvals and usage terms.</span></button>
     </div>
   </section>
 
@@ -311,15 +306,50 @@
   </div>
 </div>
 
+<!-- Content planner and Permissions (QA B-147) -->
+<div class="modal" id="m-plan" role="dialog" aria-modal="true" aria-labelledby="plan-t"><div class="modal-box">
+  <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+  <h2 id="plan-t" style="font-size:22px;font-weight:900">Content planner</h2><p class="muted small mt-8">Content your creators are making for you, by due date.</p>
+  <div id="plan-list" class="mt-16"></div>
+  <div class="row wrap mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Close</button><a class="btn btn-primary" href="../campaign-new/"><i class="ph-bold ph-plus"></i>Plan new content</a></div>
+</div></div>
+<div class="modal" id="m-rights" role="dialog" aria-modal="true" aria-labelledby="rights-t"><div class="modal-box">
+  <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+  <h2 id="rights-t" style="font-size:22px;font-weight:900">Permissions &amp; usage</h2><p class="muted small mt-8">The starting terms for new collaborations. You can change them for each one before you both sign.</p>
+  <div class="field mt-16"><label for="rt-len">How long you can use the content</label><select class="select" id="rt-len"><option>6 months</option><option selected>12 months</option><option>24 months</option></select></div>
+  <div class="list mt-16">
+    <label class="li"><div class="li-main"><b>I approve every piece before it's posted</b><small>Creators wait for your yes.</small></div><span class="toggle"><input type="checkbox" id="rt-ok" checked aria-label="I approve every piece before it's posted"><span></span></span></label>
+    <label class="li"><div class="li-main"><b>Use on my website and shop</b><small>As well as your social pages.</small></div><span class="toggle"><input type="checkbox" id="rt-web" checked aria-label="Use on my website and shop"><span></span></span></label>
+    <label class="li"><div class="li-main"><b>Use in paid ads</b><small>Creators see this before they agree a price.</small></div><span class="toggle"><input type="checkbox" id="rt-ads" aria-label="Use in paid ads"><span></span></span></label>
+  </div>
+  <div class="row wrap mt-16" style="justify-content:flex-end"><a class="btn btn-ghost" href="../library/">See rights on my content</a><button class="btn btn-primary" id="rt-save"><i class="ph-bold ph-check"></i>Save</button></div>
+</div></div>
+
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/approvals.js"></script>
+<script src="../../assets/collabs.js"></script>
 <script src="../../assets/app.js"></script>
 <script>
+// My projects and the planner show the real collaborations, the same as My collaborations (QA B-147, B-148)
+(function () {
+  const ST = { awaiting: ['b-amber', 'Awaiting approval'], active: ['b-blue', 'In production'], completed: ['b-green', 'Completed'] };
+  const open = stCollabs.all().filter(o => o.stage === 'awaiting' || o.stage === 'active').sort((a, b) => new Date(a.due) - new Date(b.due)), badge = o => `<span class="badge ${ST[o.stage][0]}">${ST[o.stage][1]}</span>`, del = o => o.del.map(d => d.replace('×', '').replace('Instagram ', '')).join(', ');
+  document.getElementById('st-projs').innerHTML = open.slice().sort((a, b) => (a.stage === 'active') - (b.stage === 'active')).slice(0, 4).map(o => `<a class="st-proj" href="${o.url}"><div class="thumb"><img src="../../../img/${stCollabs.img(o.camp)}" alt=""></div><div class="li-main"><b>${o.camp}</b><small>${o.who} · Due ${o.due.replace(' 2026', '')}</small>${badge(o)}</div></a>`).join('');
+  document.getElementById('plan-list').innerHTML = [...new Set(open.map(o => o.due))].map(d => `<p class="lbl mt-16">${new Date(d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p><div class="list">` + open.filter(o => o.due === d).map(o => `<a class="li" href="${o.url}"><img class="av" src="../../../img/${o.img}" alt=""><div class="li-main"><b>${o.who}</b><small>${o.camp} · ${del(o)}</small></div>${badge(o)}</a>`).join('') + '</div>').join('');
+  const IDS = ['rt-len', 'rt-ok', 'rt-web', 'rt-ads'].map(i => document.getElementById(i)), KEY = 'st-rights';
+  try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) IDS.forEach((e, i) => { if (i) e.checked = v[i]; else e.value = v[i]; }); } catch (e) { /* private mode */ }
+  document.getElementById('rt-save').addEventListener('click', () => { try { localStorage.setItem(KEY, JSON.stringify(IDS.map((e, i) => i ? e.checked : e.value))); } catch (e) { /* private mode */ } document.getElementById('m-rights').classList.remove('is-on'); stToast('Usage terms saved'); });
+})();
+// the same connections as Settings > Integrations (QA B-145)
+const INTS = Object.assign({ ChatGPT: true, 'Google Veo': true, HeyGen: true }, (() => { try { return JSON.parse(localStorage.getItem('st-ints')) || {}; } catch (e) { return {}; } })());
+document.querySelectorAll('[data-connect]').forEach(b => { const on = !!INTS[b.dataset.connect]; b.closest('.st-tool').classList.toggle('is-on', on); b.className = 'btn btn-xs ' + (on ? 'on' : 'btn-ghost'); b.innerHTML = on ? '<i class="ph-bold ph-check"></i>Connected' : 'Connect'; });
 document.querySelectorAll('[data-connect]').forEach(b => b.addEventListener('click', () => {
   const n = b.dataset.connect, tool = b.closest('.st-tool');
   if (tool.classList.contains('is-on')) { stToast(n + ' is connected. Manage it in Settings'); return; }
   b.textContent = 'Connecting…';
   setTimeout(() => {
     tool.classList.add('is-on'); b.className = 'btn btn-xs on'; b.innerHTML = '<i class="ph-bold ph-check"></i>Connected';
+    INTS[n] = true; try { localStorage.setItem('st-ints', JSON.stringify(INTS)); } catch (e) { /* private mode */ }
     stToast(n + ' connected');
   }, 700);
 }));
