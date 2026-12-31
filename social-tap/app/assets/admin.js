@@ -267,7 +267,7 @@
   // Course requests (Neil, 17 Dec 1:55 PM): asked on brand Training → "What do you need help with?" when no course matched.
   // Requests made in this browser (localStorage st-course-reqs) come first, then the sample ones.
   const CREQ_ST = ['New', 'Planned', 'Added', 'Notified'];
-  const CREQS = LS.get('st-course-reqs', []).map(r => ({ id: r.id, at: r.at, bid: 'b1', co: r.co, name: r.name, email: r.email, q: r.q, st: r.st || 'New', live: true })).concat([
+  const CREQS = LS.get('st-course-reqs', []).map(r => ({ id: r.id, at: r.at, bid: 'b1', co: r.co, name: r.name, email: r.email, q: r.q, st: r.st || 'New', who: r.who, live: true })).concat([
     ['CR-4126', '16 Dec 2026, 15:42', 'b8', 'marco@thepastabar.co.uk', 'How to run a tasting night with creators', 'New'],
     ['CR-4125', '16 Dec 2026, 10:05', 'b10', 'sade@halohair.co.uk', 'Before and after photos that follow the rules', 'New'],
     ['CR-4124', '15 Dec 2026, 18:20', 'b2', 'kerry@fitpulse.co.uk', 'Using TikTok ads alongside creator posts', 'New'],
@@ -415,7 +415,7 @@
   // a dispute raised from a collaboration page (brand or creator dashboard) in this browser
   const CD = LS.get('st-collab-dispute', null);
   if (CD && CD.id) DISPUTES.unshift({ id: CD.id, bid: 'b1', cid: 'c1', kid: 'k1', reason: CD.reason, amt: 150, at: 'Today', st: CD.st || 'New', as: CD.as || '', collab: true, thread: CD.thread || [], props: CD.props || [] });
-  LS.get('st-list-disputes', []).forEach(x => DISPUTES.unshift({ id: x.id, bid: 'b1', cid: (CREATORS.find(c => c.n === x.with) || CREATORS.find(c => x.with && c.n.split(' ')[0] === x.with.split(' ')[0]) || { id: 'c1' }).id, kid: (CAMPS.find(k => k.t === x.camp) || { id: 'k1' }).id, reason: x.reason, amt: 150, at: x.at, st: x.st, as: x.as || '', listd: true, thread: x.thread || [], props: x.props || [] }));
+  LS.get('st-list-disputes', []).forEach(x => DISPUTES.unshift({ id: x.id, bid: 'b1', cid: (CREATORS.find(c => c.n === x.with) || CREATORS.find(c => x.with && c.n.split(' ')[0] === x.with.split(' ')[0]) || { id: 'c1' }).id, kid: (CAMPS.find(k => k.t === x.camp) || { id: 'k1' }).id, reason: x.reason, amt: x.amt || 150, at: x.at, st: x.st, as: x.as || '', listd: true, thread: x.thread || [], props: x.props || [] }));
   const syncCD = d => { if (d.listd) { const l = LS.get('st-list-disputes', []), r = l.find(x => x.id === d.id); if (r) { Object.assign(r, { st: d.st, as: d.as, props: d.props, thread: d.thread }); LS.set('st-list-disputes', l); } return; } if (!d.collab) return; const r = LS.get('st-collab-dispute', null); if (r) LS.set('st-collab-dispute', Object.assign(r, { st: d.st, as: d.as, props: d.props, thread: d.thread }, d.toC != null ? { toC: d.toC, toB: d.toB } : {})); };
   PAYOUTS.unshift(...LS.get('st-adm-dpay', []));
 
@@ -526,7 +526,7 @@
   // they wrote last and it's on us to answer (not New, not waiting on them)
   const respT = t => openT(t) && t.st !== 'New' && t.st !== 'Waiting' && t.thread.length && t.thread[t.thread.length - 1][1] !== 'me';
   const verifOpen = v => ['New', 'Info requested', 'Resubmitted'].includes(v.st);
-  const dispOpen = d => d.st !== 'Resolved';
+  const dispOpen = d => d.st !== 'Resolved' && d.st !== 'Cancelled';
 
   const P = {};
 
@@ -1001,7 +1001,7 @@
   P.disputes = () => head('Admin · Support', 'Disputes', 'Disagreements between brands and creators. The payment is held until the dispute is resolved.') + '<div id="disputes"></div>';
   P.disputes.init = () => {
     const api = mount('disputes', { noun: 'disputes', title: 'Disputes', search: 'Search disputes, brands, creators…', per: 10, rows: DISPUTES, minw: 940,
-      boxes: [{ l: 'New disputes', i: 'sparkle', c: '', t: d => d.st === 'New' }, { l: 'Response needed', i: 'arrow-bend-up-left', c: 'amber', t: d => d.st === 'Response needed' }, { l: 'Pending replies', i: 'hourglass', c: 'blue', t: d => d.st === 'Pending reply' }, { l: 'Completed', i: 'check-circle', c: 'green', t: d => d.st === 'Resolved' }],
+      boxes: [{ l: 'New disputes', i: 'sparkle', c: '', t: d => d.st === 'New' }, { l: 'Response needed', i: 'arrow-bend-up-left', c: 'amber', t: d => d.st === 'Response needed' }, { l: 'Pending replies', i: 'hourglass', c: 'blue', t: d => d.st === 'Pending reply' }, { l: 'Completed', i: 'check-circle', c: 'green', t: d => !dispOpen(d) }],
       tabs: [{ l: 'All', t: () => true }, { l: 'Open', t: dispOpen }, { l: 'Assigned to me', t: d => d.as === ME && dispOpen(d) }],
       filters: [{ l: 'Reason', k: 'reason' }, { l: 'Assigned', k: d => d.as ? tm(d.as).n : 'Unassigned' }],
       cols: [{ h: 'ID', f: d => `<b>${d.id}</b>` }, { h: 'Brand vs creator', f: d => `<b>${esc(br(d.bid).n)}</b><span class="adm-sub">vs ${crLink(cr(d.cid))}</span>`, csv: d => br(d.bid).n + ' vs ' + cr(d.cid).n }, { h: 'Reason', f: d => esc(d.reason) }, { h: 'Amount held', f: d => money(d.amt) }, { h: 'Opened', f: d => d.at }, { h: 'Assigned', f: d => who(d.as), csv: d => d.as ? tm(d.as).n : '' }, { h: 'Status', f: d => badge(d.st) + ((d.props || []).some(p => p.st === 'Open') && dispOpen(d) ? '<span class="adm-sub">Proposal waiting</span>' : ''), csv: d => d.st }, { h: '', noexp: 1, cls: 'r', f: () => acts(xbtn('Open', 'open', 'btn-soft')) }],
@@ -1010,6 +1010,7 @@
     function openD(d, a) {
       const b = br(d.bid), c = cr(d.cid), k3 = CAMPS.find(x => x.id === d.kid), open = dispOpen(d);
       const th = d.thread.length > 1 || d.collab ? d.thread : d.thread.concat([[d.thread[0][0].includes(c.n) ? b.contact + ' (' + b.n + ')' : c.n, 'them', d.thread[0][0].includes(c.n) ? 'We followed the brief. We\'re happy to talk it through.' : 'I did what was agreed in the chat.', d.at + ', 14:10']]);
+      if (d.st === 'Cancelled') return modal({ title: `${d.id}: ${esc(d.reason)}`, sub: `${esc(b.n)} vs ${crLink(c)} · ${esc(k3 ? k3.t : '')} · ${badge(d.st)}`, wide: true, body: '<div class="note"><i class="ph-duotone ph-info"></i><span>The person who raised this dispute cancelled it. Their messages are open again and the money follows the normal steps.</span></div>' + thread(d.thread), foot: [{ l: 'Close' }] });
       const props = d.props || (d.props = []);
       const split = amt => `${money(amt)} to ${esc(c.n)}${amt < d.amt ? `, ${money(d.amt - amt)} back to ${esc(b.n)}` : ''}`;
       const propHtml = `<div><p class="lbl">Proposals made through Social Tap</p>${props.length ? `<div class="adm-props mt-8">${props.map(p => `<div class="adm-prop"><div><b>${p.from === 'Brand' ? esc(b.n) + ' proposes ' + split(p.amt) : esc(c.n) + ' asks for ' + money(p.amt) + (p.amt < d.amt ? ', ' + money(d.amt - p.amt) + ' back to ' + esc(b.n) : ' (the full amount)')}</b><small>"${esc(p.note)}" · ${esc(p.at)}</small></div>${p.st === 'Open' && open ? `<div class="row" data-perm="disputes"><button type="button" class="btn btn-xs btn-ghost" data-prop-no="${p.id}">Reject</button><button type="button" class="btn btn-xs btn-primary" data-prop-ok="${p.id}">Accept</button></div>` : badge(p.st)}</div>`).join('')}</div>` : '<p class="xs muted mt-8">None yet. Either side can propose an amount from the dispute on their collaboration page. You accept or reject it here.</p>'}</div>`;
@@ -1146,7 +1147,7 @@
   };
 
   /* ---------- Course requests (Neil, 17 Dec 1:55 PM) ---------- */
-  P['course-requests'] = () => head('Admin · Training', 'Course <span class="pk">requests</span>', 'Things brands asked the AI course helper on their Training page that no course covers yet. Plan the course, add it, then let the brand know: we promise within 7 days.') + '<div id="creqs"></div>';
+  P['course-requests'] = () => head('Admin · Training', 'Course <span class="pk">requests</span>', 'Ideas brands and creators sent from their Training page for courses we don\'t have yet. Plan the course, add it, then let them know: we promise within 7 days.') + '<div id="creqs"></div>';
   P['course-requests'].init = () => {
     const syncLive = r => { if (!r.live) return; const l = LS.get('st-course-reqs', []), x = l.find(y => y.id === r.id); if (x) { x.st = r.st; LS.set('st-course-reqs', l); } };
     const setSt = (r, st, a) => { save('creq', r, { st }); syncLive(r); a.refresh(r); };
@@ -1154,7 +1155,7 @@
       boxes: [{ l: 'New', i: 'sparkle', c: '', t: r => r.st === 'New' }, { l: 'Planned', i: 'calendar-check', c: 'blue', t: r => r.st === 'Planned' }, { l: 'Added, not told yet', i: 'books', c: 'amber', t: r => r.st === 'Added' }, { l: 'Notified', i: 'paper-plane-tilt', c: 'green', t: r => r.st === 'Notified' }],
       filters: [{ l: 'Status', k: 'st', opts: CREQ_ST }],
       cols: [{ h: 'Date', f: r => `<span style="white-space:nowrap">${esc(r.at)}</span>` },
-        { h: 'Brand', f: r => `<a class="who" href="../brand/?id=${r.bid}">${blogo(br(r.bid), 34)}<div><b>${esc(r.co)}</b><small>${esc(br(r.bid).city)}</small></div></a>`, csv: r => r.co },
+        { h: 'From', f: r => r.who === 'Creator' ? `<div class="who"><img class="av" src="../../../img/ds-sarah.jpg" alt=""><div><b>${esc(r.co)}</b><small>Creator</small></div></div>` : `<a class="who" href="../brand/?id=${r.bid}">${blogo(br(r.bid), 34)}<div><b>${esc(r.co)}</b><small>${esc(br(r.bid).city)}</small></div></a>`, csv: r => r.co },
         { h: 'Name', f: r => `<span style="white-space:nowrap">${esc(r.name)}</span>`, csv: r => r.name }, { h: 'Email', f: r => `<a class="link" href="mailto:${esc(r.email)}">${esc(r.email)}</a>`, csv: r => r.email },
         { h: 'What they asked', f: r => `<b>${esc(r.q)}</b>${r.live ? '<span class="adm-sub">Asked in this browser</span>' : ''}`, csv: r => r.q },
         { h: 'Status', f: r => `<span class="badge ${CREQ_B[r.st] || ''}">${esc(r.st)}</span>`, csv: r => r.st },

@@ -53,14 +53,28 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
 
-  // messages already sent on a collaboration, by both sides (the lists and the page use the same number)
-  var KNOWN = { 'Weekend Brunch Buzz|James R.': 2, 'Discover Our New Menu|Lily P.': 2, 'Discover Our New Menu|Aisha K.': 1, 'Weekend Brunch Buzz|Matt T.': 2 };
+  // the chats in Messages. The dispute rule counts these same messages, so the two never disagree (QA B-268, B-269)
+  var CHAT = {
+    'James R.': [["me", "Hi James, how is the brunch filming going?", "10:40 ✓✓"], ["", "Morning! Here is the first cut of the brunch Reel.", "10:52"], ["me", "Looks lovely. Could we see more of the eggs being served?", "11:01 ✓✓"], ["", "Done! The Reel and the TikTok are both ready for you to check.", "11:08"]],
+    'Aisha K.': [["me", "Hi Aisha, we loved your Christmas market videos. We have sent you a work order for the new menu.", "Mon 09:30 ✓✓"], ["", "I would love to! Is there a brief I can read before I sign?", "Mon 10:14"]],
+    'Matt T.': [["me", "Hi Matt, how is the Sunday Roast work going?", "Mon 15:02 ✓✓"], ["", "Two pieces are with you. The last two Stories are coming this weekend.", "Mon 16:40"]],
+    'Lily P.': [["", "Hi! Would flowers on the tables work for the new menu photos? I think it would look lovely.", "4 Dec 14:10"]],
+    'Ella W.': [["me", "Hi Ella, would you and your dog like to try the café?", "2 Dec 16:30 ✓✓"], ["", "Yes please! I will read the agreement this week.", "2 Dec 17:05"]],
+    'Priya N.': [["me", "Hi Priya, can you share the first gift card pieces?", "30 Nov 09:02 ✓✓"], ["", "Two are ready and uploaded. The other two will follow soon.", "30 Nov 11:45"]],
+    'Ravi S.': [["", "The pumpkin latte Reel is done. One Story left to film.", "26 Nov 12:00"]],
+    'Daniel F.': [["me", "Thanks Daniel, the detox menu posts went down really well. Payment released.", "12 Jun 17:05 ✓✓"], ["", "Payment received, thank you! Happy to do more.", "12 Jun 17:30"]]
+  };
+  var CHATCAMP = { 'James R.': 'Weekend Brunch Buzz', 'Matt T.': 'Sunday Roast Pop-up', 'Aisha K.': 'Discover Our New Menu', 'Lily P.': 'Discover Our New Menu', 'Ella W.': 'Dog-Friendly Café', 'Priya N.': 'Christmas Gift Cards', 'Ravi S.': 'Pumpkin Spice Return', 'Daniel F.': 'New Year Detox Menu' };
+  function chatOf(key) { var k = key.split('|'); return CHATCAMP[k[1]] === k[0] ? CHAT[k[1]] : null; }
+  // messages each side has sent on a collaboration
   function base(key) {
-    if (KNOWN[key] != null) return KNOWN[key];
-    if (read('st-direct-camps', []).some(function (c) { return key === c.title + '|' + c.creator; })) return 2;
-    var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997;
-    return [2, 1, 0, 2, 2, 1][h % 6];
+    if (key === 'demo') return { brand: 2, creator: 4 }; // Grind & Co. and Sarah M.
+    var c = chatOf(key); if (c) { var me = c.filter(function (m) { return m[0]; }).length; return { brand: me, creator: c.length - me }; }
+    var x = read('st-direct-camps', []).some(function (d) { return key === d.title + '|' + d.creator; }) ? 2 : 1;
+    return { brand: x, creator: x };
   }
+  function msgs(key) { var b = base(key), s = read(key === 'demo' ? 'st-collab-msgs' : 'st-msgs:' + key, {}); return { brand: Math.max(b.brand, s.brand || 0), creator: Math.max(b.creator, s.creator || 0) }; }
+  function bump(key, side) { var c = msgs(key); c[side]++; try { localStorage.setItem(key === 'demo' ? 'st-collab-msgs' : 'st-msgs:' + key, JSON.stringify(c)); } catch (e) { /* private mode */ } }
   // one row as an object, with its pieces counted: total, sent (submitted), ok (approved)
   function obj(r) {
     var all = r[10].reduce(function (t, d) { return t + (parseInt(d, 10) || 1); }, 0), n = +((r[14].match(/(\d+) of \d+/) || [0, 0])[1]), done = r[13] === 'completed' || (r[13] === 'awaiting' && window.stApprovals && stApprovals.isDone(r[3]));
@@ -83,7 +97,7 @@
     person: function (name) { return PERSON[name] || ''; },
     // the page of the collaboration with this creator (the list if there is none)
     link: function (name) { var r = B.filter(function (q) { return q[3] === name && q[13] !== 'pending'; })[0]; return !r ? '../collaborations/' : '../collaboration/' + (r[0] === 'sarah' ? '' : '?c=' + r[0]); },
-    msgs: function (key) { var b = base(key); return read('st-msgs:' + key, { brand: b, creator: b }); }
+    msgs: msgs, bump: bump, chat: function (name) { return CHAT[name] || []; }
   };
 
   var id = new URLSearchParams(location.search).get('c');
@@ -222,7 +236,8 @@
     // messages and payments
     var ms = $('[data-pane="messages"]'); drop($('.co-chat-head .link', ms)); if (!D.ok) drop($('.co-chat-head .ph-seal-check', ms));
     var say = pend ? ['Hi! I\'ve read the agreement for ' + D.camp + '. Happy to go ahead once we\'ve both signed.', 'Great, we\'ll sign it this week.'] : done ? ['That\'s everything sent. Thank you, I loved working on ' + D.camp + '!', 'Thank you ' + D.first + ', it all looks great. Payment is released.'] : ready.length ? ['Hi! I\'ve sent ' + (ready.length > 1 ? ready.length + ' pieces' : 'the ' + ready[0].name) + ' for ' + D.camp + '. Let me know what you think.', 'Thanks ' + D.first + ', we\'ll review it shortly.'] : ['Hi! All going well with ' + D.camp + '. The next piece is on its way.', 'Lovely, thanks for the update ' + D.first + '.'];
-    put('.msgs', '<div class="msg">' + me + '<div class="bub">' + esc(say[0]) + '</div></div><div class="msg me"><div class="bub">' + esc(say[1]) + '</div></div>', ms);
+    var was = chatOf(D.key); // the same chat as in Messages, where there is one
+    put('.msgs', was ? was.map(function (m) { return '<div class="msg' + (m[0] ? ' me">' : '">' + me) + '<div class="bub">' + esc(m[1]) + '<time>' + m[2] + '</time></div></div>'; }).join('') : '<div class="msg">' + me + '<div class="bub">' + esc(say[0]) + '</div></div><div class="msg me"><div class="bub">' + esc(say[1]) + '</div></div>', ms);
     drop($('.tabs [data-tab="messages"] .n'));
     var py = $('[data-pay-card]'), big = $$('.co-big', py), bd = $('.card-head .badge', py), rel = $('[data-toast^="Payment is released"]');
     if (done || pend) {

@@ -138,7 +138,7 @@
   function join(campId, cid, st) {
     fresh(); S.joined[campId] = S.joined[campId] || {}; var was = S.joined[campId][cid]; S.joined[campId][cid] = st || 'accepted'; save();
     var c = camp(campId); if (!c) return null;
-    if (c.status === 'approval') note('brand', (CREATORS[cid] || cid) + (st === 'declined' ? ' turned down ' : ' approved ') + '"' + c.title + '"', st === 'declined' ? 'Change the terms and ask again, or pick another creator.' : 'Publish it from Create a campaign. Their tracking link works as soon as it\'s live.', 'app/brand/campaign-new/index.html?sales=1#sx-6');
+    if (c.status === 'approval') note('brand', (CREATORS[cid] || cid) + (st === 'declined' ? ' turned down ' : ' approved ') + '"' + c.title + '"', st === 'declined' ? 'Change the terms and ask again, or pick another creator.' : 'Publish it from Create a campaign. Their tracking link works as soon as it\'s live.', 'app/brand/campaign-new/index.html?sales=1&camp=' + encodeURIComponent(campId) + '#sx-6');
     else note('brand', (CREATORS[cid] || cid) + (st === 'declined' ? ' declined ' : ' accepted ') + '"' + c.title + '"', st === 'declined' ? 'You can invite another creator from Find my people.' : 'Their tracking link is live in Campaign connections.', 'app/brand/sales-connections/index.html?camp=' + c.id);
     return c;
   }

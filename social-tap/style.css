@@ -489,8 +489,8 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius
 /* ---------- GOAL PLAN MODAL ---------- */
 .modal { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(14,14,18,.6); backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: all .3s; }
 .modal.is-on { opacity: 1; visibility: visible; }
-body:has(.modal.is-on) { overflow: hidden; }   /* the page behind a pop-up stays still (QA A-074) */
-@media (min-width: 681px) { html:has(.modal.is-on) { scrollbar-gutter: stable; } }
+body:has(.modal.is-on) { overflow: hidden; padding-right: var(--sbw, 0px); }   /* the page behind a pop-up stays still (QA A-074); the room the scroll bar leaves is under the dark cover, so no white line shows (QA B-281) */
+.modal-box { scrollbar-width: thin; scrollbar-color: #D8CBD5 transparent; }
 .modal-box { position: relative; width: min(760px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: #fff; border-radius: 26px; box-shadow: var(--shadow-lg); transform: translateY(20px) scale(.97); transition: transform .35s; }
 .modal.is-on .modal-box { transform: none; }
 .modal-close { position: absolute; top: 14px; right: 14px; z-index: 2; background: #fff; box-shadow: var(--shadow); }
@@ -1276,8 +1276,8 @@ body[data-mode="brand"] [data-only="person"], body[data-mode="person"] [data-onl
 @media (max-width: 680px) {
   /* hero collage: main photo + 2 small photos */
   .hero-visual { min-height: 440px; }
-  .hero-shape { inset: 60px -10px 50px 0; }
-  .hero-photo { inset: 44px 26px 30px 50px; border-radius: 28px; border-width: 6px; }
+  .hero-shape { inset: 60px 0 50px; }
+  .hero-photo { inset: 44px 38px 30px; border-radius: 28px; border-width: 6px; }
   .hero-mini { width: 34%; border-radius: 20px; border-width: 4px; }
   .hero-mini--1 { left: -4px; top: 36%; }
   .hero-mini--1, .hero-mini--3 { display: block; }
@@ -1597,11 +1597,11 @@ body[data-mode="brand"] [data-only="person"], body[data-mode="person"] [data-onl
   .hero-visual { --drop: 30px; }
   .hero-mini { border-width: 4px; border-radius: 18px; }
   .hero-mini--1, .hero-mini--2, .hero-mini--3, .hero-mini--4 { display: block; }
-  .hero-mini--1 { left: -4px; top: 24%; width: 30%; }
-  .hero-mini--2 { left: 0; width: 31%; }
-  .hero-mini--3 { right: -4px; top: 18%; width: 29%; }
-  .hero-mini--4 { right: -2px; width: 29%; bottom: calc(10px - var(--drop)); }
-  .ft-3 { top: 52%; right: -2px; }
+  .hero-mini--1 { left: 6px; top: 24%; width: 29%; }   /* nothing sticks out past the page margin on either side (W-144) */
+  .hero-mini--2 { left: 6px; width: 30%; }
+  .hero-mini--3 { right: 6px; top: 18%; width: 29%; }
+  .hero-mini--4 { right: 6px; width: 29%; bottom: calc(10px - var(--drop)); }
+  .ft-3 { top: 52%; right: 6px; }
   .ft-4 { bottom: 0; left: 30%; right: auto; }
 }
 
@@ -1949,7 +1949,7 @@ main > .section > .container { position: relative; z-index: 1; }
 @media (min-width: 1025px) and (max-width: 1240px) { .why-bar { padding-right: 144px; } }
 
 /* ---------- QA 29 Dec, W-077: popups keep the same space on every side, and the chat button is hidden while one is open ---------- */
-body:has(:is(.modal, .pv, .sbk-modal, .panel, .matching).is-on) :is(.stc-fab, .stc-panel) { display: none; }
+body:has(:is(.modal, .pv, .sbk-modal, .panel, .matching).is-on) :is(.stc .stc-fab, .stc-panel) { display: none; }
 @media (max-width: 680px) {
   .modal { padding: 16px; }
   .modal-box { height: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); border-radius: 22px; }

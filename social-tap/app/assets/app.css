@@ -244,7 +244,7 @@ a.stat:hover { transform: translateY(-2px); border-color: var(--pink); box-shado
 .opt.is-on::after { border-color: var(--pink); background: var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") no-repeat center; }
 .opt.opt-sm { padding: 14px; flex-direction: row; align-items: center; gap: 12px; }
 .opt.opt-sm > i { font-size: 22px; }
-.opt.opt-sm b { font-size: 14.5px; font-family: var(--f-body); }
+.opt.opt-sm > b { min-width: 0; } .opt.opt-sm b { font-size: 14.5px; font-family: var(--f-body); }
 .opt.no-mark::after { display: none; }
 
 /* ---------- People, avatars, thumbs ---------- */
@@ -352,7 +352,7 @@ a.stat:hover { transform: translateY(-2px); border-color: var(--pink); box-shado
 .note i { font-size: 18px; color: var(--pink); flex: none; margin-top: 1px; }
 
 /* toast (shown by any element with data-toast="...") */
-.toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 30px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 10px; opacity: 0; pointer-events: none; transition: all .3s; z-index: 100; box-shadow: var(--shadow-lg); max-width: calc(100vw - 32px); }
+.toast { width: max-content; position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 30px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 10px; opacity: 0; pointer-events: none; transition: all .3s; z-index: 100; box-shadow: var(--shadow-lg); max-width: calc(100vw - 32px); }
 .toast i { color: var(--tap-pink); font-size: 18px; }
 .toast.is-warn { background: #FFF4E0; color: #6B3E00; border: 1px solid #F2C879; } .toast.is-warn i { color: #C26A00; } /* a message that asks for something (QA B-222) */
 .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
@@ -360,9 +360,11 @@ a.stat:hover { transform: translateY(-2px); border-color: var(--pink); box-shado
 /* modal (data-open="id" opens <div class="modal" id="id">) */
 .modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(14,14,18,.5); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .modal.is-on { opacity: 1; pointer-events: auto; }
-body:has(.modal.is-on) { overflow: hidden; }   /* the page behind a pop-up stays still (QA A-074) */
-@media (min-width: 681px) { html:has(.modal.is-on) { scrollbar-gutter: stable; } }
-.modal-box { overscroll-behavior: contain; }
+body:has(.modal.is-on) { overflow: hidden; padding-right: var(--sbw, 0px); }   /* the page behind a pop-up stays still (QA A-074); the room the scroll bar leaves is under the dark cover, so no white line shows (QA B-281) */
+
+.modal-box { overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #D8CBD5 transparent; }   /* a slim bar with no track, so the corners stay round (QA B-279) */
+/* the buttons of a long pop-up stay in view (QA B-280) */
+.modal-box > :is(.row, .row-between):last-child:has(> .btn) { position: sticky; bottom: -28px; z-index: 3; margin-inline: -28px; margin-bottom: -28px; padding: 14px 28px 28px; background: #fff; border-radius: 0 0 24px 24px; box-shadow: 0 -12px 12px -8px #fff; }
 .modal-box { background: #fff; border-radius: 24px; padding: 28px; width: min(560px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; box-shadow: var(--shadow-lg); transform: translateY(16px); transition: transform .3s; }
 .modal.is-on .modal-box { transform: none; }
 .modal-x { float: right; border: 0; background: var(--pink-50); width: 36px; height: 36px; border-radius: 10px; font-size: 18px; }
@@ -537,6 +539,10 @@ button.top-me i { font-size: 12px; color: var(--muted); }
 .st-dlock { display: flex; gap: 10px; align-items: flex-start; background: #FFF8EC; border: 1px solid #F2D9A8; border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 12px; }
 .st-dlock[hidden], .st-dpanel[hidden] { display: none; }
 .st-dlock i { font-size: 20px; color: var(--amber, #D98A00); flex: none; }
+.st-dinfo { display: grid; gap: 8px; margin: 0; } .st-dinfo > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 16px; font-size: 14px; } .st-dinfo dt { color: var(--muted); } .st-dinfo dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .st-dinfo > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.st-dfile { justify-self: start; align-self: flex-start; } .st-dfiles { display: flex; flex-wrap: wrap; gap: 6px; } .st-dfiles:empty { display: none; } .st-dfiles .tag { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; } .st-dfiles .tag > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .st-dfiles .tag button { border: 0; background: none; padding: 4px; cursor: pointer; } .st-dfiles .field-err { flex-basis: 100%; margin: 0; }
+.ms-dlock { margin: 12px 16px 0; } .conv .dl-badge { margin-left: 6px; font-size: 11px; padding: 2px 7px; } .dl-badge[hidden] { display: none; } .dl-pick b .badge { margin-left: 6px; }
 .st-dpanel { margin: 16px 0; border-color: #F2D9A8; }
 .st-dprops { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .st-dprops > div { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #FAF8FA; font-size: 14px; }
@@ -748,9 +754,9 @@ button.st-bell-i { display: block; width: 100%; white-space: normal; text-align:
 @media (max-width: 760px) { .lb-att-track { grid-auto-columns: 86%; } .fb-grid { grid-template-columns: minmax(0, 1fr); } .fb-media { height: clamp(220px, 62vw, 380px); } }
 
 /* QA round 2: the chat button never covers a pop-up (stc-fab while a modal is open) */
-body:has(.modal.is-on) .stc-fab { display: none; }
+body:has(.modal.is-on) .stc .stc-fab { display: none; }   /* the one in the top bar stays, so the bar doesn't move (QA B-282) */
 .field-err { display: block; color: #C21F4A; font-size: 13px; font-weight: 600; margin-top: 6px; }
-.input[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: #C21F4A; }
+.input[aria-invalid="true"], .textarea[aria-invalid="true"], .select[aria-invalid="true"] { border-color: #C21F4A; }
 
 /* Top bar: labels never wrap (QA 3 round 1, O). The search box gives up space first; the "All screens" and name labels drop to icons when space runs out. */
 @media (min-width: 681px) { .top > * { flex-shrink: 0; } }

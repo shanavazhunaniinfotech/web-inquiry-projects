@@ -478,6 +478,29 @@
     t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), warn ? 4200 : 2400);
   }
   window.stToast = toast;
+  // width of the page's scroll bar, measured just before a pop-up can open (QA B-281)
+  const sbw = () => { if (!document.querySelector('.modal.is-on')) document.documentElement.style.setProperty('--sbw', Math.max(0, innerWidth - document.documentElement.clientWidth) + 'px'); };
+  ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, sbw, true)); addEventListener('load', sbw); addEventListener('resize', sbw);
+  // "Suggest a course": write the idea; it lands in Admin > Course requests (QA B-285)
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-idea]')) return;
+    const brand = /\/brand\//.test(location.pathname), old = document.getElementById('m-idea'); if (old) old.remove();
+    const m = document.createElement('div'); m.className = 'modal'; m.id = 'm-idea'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'idea-h');
+    m.innerHTML = `<div class="modal-box"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button><h2 id="idea-h" style="font-size:22px;font-weight:900">Suggest a course</h2><p class="muted mt-8">Tell us what you'd like to learn. Our training team reads every idea.</p>
+      <div class="field mt-16"><label for="idea-t">What should the course cover?</label><textarea class="textarea" id="idea-t" maxlength="300" rows="4" placeholder="${brand ? 'e.g. How to promote a seasonal menu with local creators' : 'e.g. How to film food in low light with a phone'}"></textarea></div>
+      <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button type="button" class="btn btn-primary" id="idea-go"><i class="ph-bold ph-paper-plane-tilt"></i>Send idea</button></div></div>`;
+    document.body.appendChild(m); sbw(); m.classList.add('is-on'); const t = m.querySelector('#idea-t'); t.focus();
+    const clear = () => { const x = m.querySelector('.field-err'); if (x) x.remove(); t.removeAttribute('aria-invalid'); t.removeAttribute('aria-describedby'); }; t.addEventListener('input', clear);
+    m.querySelector('#idea-go').addEventListener('click', () => {
+      clear(); const v = t.value.trim();
+      if (v.length < 8) { t.setAttribute('aria-invalid', 'true'); t.setAttribute('aria-describedby', 'idea-err'); t.insertAdjacentHTML('afterend', '<span class="field-err" id="idea-err" role="alert">Write a few words about the course you\'d like.</span>'); t.focus(); return; }
+      let l = []; try { l = JSON.parse(localStorage.getItem('st-course-reqs')) || []; } catch (x) { l = []; }
+      const d = new Date(), who = brand ? { co: 'Grind & Co.', name: 'Neil D.', email: 'neil@grindandco.co.uk', who: 'Brand' } : { co: 'Sarah M.', name: 'Sarah M.', email: 'sarah@example.com', who: 'Creator' };
+      l.unshift({ id: 'CR-' + String(Date.now()).slice(-5), at: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), q: v, st: 'New', ...who });
+      try { localStorage.setItem('st-course-reqs', JSON.stringify(l.slice(0, 50))); } catch (x) { /* private mode */ }
+      m.classList.remove('is-on'); toast('Thanks! Your idea has been sent to our team');
+    });
+  });
   // a file must be one of the types the box asks for (QA W-092)
   document.addEventListener('change', e => {
     const i = e.target; if (i.type !== 'file' || !i.accept) return;
@@ -730,18 +753,29 @@
     const inp = b.closest('.chat').querySelector('.composer input'), text = inp ? inp.value.trim() : ''; if (!text) return;
     setTimeout(() => {
       const c = b.closest('.chat').querySelector('.conv.is-on'); if (!c || inp.value.trim()) return;   // still there: the message was stopped by the check
-      const p = [...c.querySelectorAll('.li-main small')].pop(), tm = c.querySelector('time');
-      if (p) p.textContent = 'You: ' + text; if (tm) tm.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      (c.sent = c.sent || []).push([text, tm ? tm.textContent : '']); const none = document.querySelector('.ms-empty'); if (none) none.remove();
+      (c.sent = c.sent || []).push([text, Date.now()]); const none = document.querySelector('.ms-empty'); if (none) none.remove();
+      const all = sentAll(), nm = c.querySelector('.li-main b'); all[cid(c)] = { n: nm ? nm.textContent.trim() : '', m: c.sent };
+      try { localStorage.setItem('st-ms-sent-' + mRole, JSON.stringify(all)); } catch (e) { /* private mode */ }
+      sentRow(c); c.parentNode.prepend(c); c.parentNode.dispatchEvent(new Event('pg-refresh')); c.parentNode.scrollTop = 0;
     }, 0);
   }, true);
+  const sentAll = () => { try { return JSON.parse(localStorage.getItem('st-ms-sent-' + mRole)) || {}; } catch (e) { return {}; } };
+  const sentAt = t => { const d = new Date(t), hm = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? [hm, hm] : [d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + hm]; };
+  function sentRow(c) { const x = c.sent[c.sent.length - 1], p = [...c.querySelectorAll('.li-main small')].pop(), tm = c.querySelector('time'); if (p) p.textContent = 'You: ' + x[0]; if (tm) tm.textContent = sentAt(x[1])[0]; }
+  function sentShow(c) {
+    const box = c.closest('.chat').querySelector('.msgs'); if (!box || box.querySelector('[data-sent]')) return;
+    c.sent.forEach(x => { const m = document.createElement('div'), b = document.createElement('div'), t = document.createElement('time'); m.className = 'msg me'; m.dataset.sent = '1'; b.className = 'bub'; b.textContent = x[0]; t.textContent = sentAt(x[1])[1] + ' ✓'; b.appendChild(t); m.appendChild(b); box.appendChild(m); });
+    box.scrollTop = 1e6;
+  }
   document.addEventListener('click', e => {   // and it's still there when you come back to the chat
-    const c = e.target.closest('.chat .conv'); if (!c || !c.sent) return;
-    setTimeout(() => {
-      const box = c.closest('.chat').querySelector('.msgs'); if (box.querySelector('[data-sent]')) return;
-      c.sent.forEach(x => { const m = document.createElement('div'), b = document.createElement('div'), t = document.createElement('time'); m.className = 'msg me'; m.dataset.sent = '1'; b.className = 'bub'; b.textContent = x[0]; t.textContent = x[1] + ' ✓'; b.appendChild(t); m.appendChild(b); box.appendChild(m); });
-      box.scrollTop = 1e6;
-    }, 40);
+    const c = e.target.closest('.chat .conv'); if (c && c.sent) setTimeout(() => sentShow(c), 40);
+  });
+  addEventListener('load', () => {   // or after a refresh
+    const all = sentAll(), rows = [...document.querySelectorAll('.chat .conv')].filter(c => all[cid(c)]); if (!rows.length) return;
+    rows.forEach(c => { c.sent = all[cid(c)].m; sentRow(c); });
+    const last = c => c.sent[c.sent.length - 1][1]; rows.sort((a, b) => last(a) - last(b)).forEach(c => c.parentNode.prepend(c));
+    rows[0].parentNode.dispatchEvent(new Event('pg-refresh'));
+    const on = document.querySelector('.chat .conv.is-on'); if (on && on.sent) setTimeout(() => sentShow(on), 40);
   });
   {
     const go = () => { showRead(); const c = document.querySelector('.chat .conv.is-on'), th = document.querySelector('.chat .chat-thread'); if (c && th && th.offsetParent && document.querySelector('.chat .chat-list') && document.querySelector('.chat .chat-list').offsetParent) readConv(c); };   // on wide screens the first chat is already open
@@ -943,6 +977,35 @@
   const myInv = r => { const d = er(r), t = new Date(d[0]); return { no: 'SM-' + t.getFullYear() + String(t.getMonth() + 1).padStart(2, '0') + String(t.getDate()).padStart(2, '0'), date: d[0], from: SARAH, to: [d[1], 'Paid through Social Tap'], what: d[2], amt: d[3], note: 'No VAT charged' }; };
   const paid = () => ER().filter(r => r.dataset.cat === 'paid'), ECOL = [['Date', 60, 95], ['Brand', 158, 92], ['Collaboration', 253, 147], ['Status', 405, 82], ['Amount', 535, 46, 1]], eRow = r => { const d = er(r); return [d[0], d[1], d[2], d[4], d[3]]; };
   const sum = rows => gbp(rows.reduce((n, r) => n + num(cell(r, 2)), 0));
+  // every other Download button gives a real file too (QA S-045): the picture you see, or a sample document
+  const FILES = '../../../files/', SAMPLE = [[/backup codes/i, 'codes'], [/agreement/i, 'page', 'Agreement'], [/^report/i, 'page', 'Campaign report'], [/assets/i, 'brand-assets.zip'], [/script/i, 'campaign-script.docx'], [/caption/i, 'social-captions.txt'], [/voiceover.*menu/i, 'voiceover-menu.mp3'], [/voiceover/i, 'voiceover-gym.mp3'], [/brunch (photo set|collection)/i, 'brunch-photos.zip'], [/brief/i, 'campaign-brief.pdf'], [/\.mp4/i, 'sample-reel.mp4']];
+  const wrap = (s, z, max, b) => { const out = []; let l = ''; s.split(' ').forEach(w => { if (l && wide(l + ' ' + w, z, b) > max) { out.push(l); l = w; } else l = l ? l + ' ' + w : w; }); return l ? out.concat(l) : out; };
+  // the words in a card or pop-up, as a clean A4 document
+  const pagePdf = (box, title) => {
+    const pages = [], start = () => { const p = head(title.toUpperCase(), ['Page ' + (pages.length + 1)]); pages.push(p); y = 124; return p; }; let y, p = start();
+    box.querySelectorAll('h2, h3, p, li, .lbl, .co-sign > div, .cn-kv').forEach(e => {
+      if (e.closest('button, .modal-x') || e.querySelector('button') || (e.parentElement.closest('p, li, .co-sign > div, .cn-kv') && box.contains(e.parentElement.closest('p, li, .co-sign > div, .cn-kv')))) return;
+      const h = /^H[23]$/.test(e.tagName) || e.classList.contains('lbl'), z = e.tagName === 'H2' ? 15 : h ? 11.5 : 10.5, txt = (e.tagName === 'LI' ? '•  ' : '') + (e.matches('.cn-kv, .co-sign > div') ? [...e.children].map(x => x.textContent.trim()).join(e.matches('.cn-kv') ? ': ' : ' · ') : e.innerText).replace(/\s+/g, ' ').trim(); if (!txt) return;
+      if (h) y += 10; wrap(txt, z, 499, h).forEach(l => { if (y > 765) { foot(p); p = start(); } p.t(48, y, l, z, h ? 1 : 0); y += z * 1.5; }); y += 3;
+    });
+    foot(p); return pdf(pages);
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-toast]'), msg = b && b.dataset.toast; if (!b || b.classList.contains('is-soon') || !/downloaded|^Downloading |^Download started/i.test(msg)) return;
+    b.dataset.dl = msg; b.removeAttribute('data-toast');
+  }, true);
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-dl]'); if (!b || b.disabled) return;
+    const box = b.closest('.lb-card, .cd-sub, .modal-box, .card, .ms-file, .mg-file') || document.body, pv = b.closest('#m-prev');
+    const name = (pv ? pv.querySelector('h2').textContent : b.dataset.dl.replace(/^Downloading /, '').replace(/ downloaded.*$/i, '').replace(/ \([\d.]+ ?[KMG]B\)$/, '')).trim(), hit = SAMPLE.find(x => x[0].test(name)), img = box.querySelector('.thumb img'), nice = n => n.replace(/[^\w.]+/g, '-').replace(/^-|-$/g, '');
+    if (hit && hit[1] === 'codes') return save(new Blob(['Social Tap backup codes (sample)\r\nEach code works once. Keep them somewhere safe.\r\n\r\n' + Array.from({ length: 10 }, () => { const n = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e8).padStart(8, '0'); return n.slice(0, 4) + ' ' + n.slice(4); }).join('\r\n') + '\r\n'], { type: 'text/plain' }), 'Social-Tap-backup-codes.txt');
+    if (hit && hit[1] === 'page') return save(pagePdf(document.querySelector(hit[2] === 'Agreement' ? '.co-doc, .card:has(> .cd-terms)' : '#ci-report'), hit[2]), hit[2].replace(' ', '-') + '.pdf');
+    if (/brief/i.test(name) && /\/collaboration\//.test(location.pathname)) return save(pagePdf(box, 'Campaign brief'), 'Campaign-brief.pdf');
+    const video = !hit && box.querySelector('.play'), src = hit ? FILES + hit[1] : video ? FILES + 'sample-reel.mp4' : img ? img.src : '';
+    if (!src) return window.stToast('This file can\'t be downloaded yet', 'warn');
+    try { const r = await fetch(src); if (!r.ok) throw 0; save(await r.blob(), nice(name.replace(/\.\w{3,4}$/, '')) + src.match(/\.\w+(?=$|\?)/)[0]); }
+    catch (x) { window.stToast('That file didn\'t download. Please try again', 'warn'); }
+  });
   const DO = {
     inv: (b, id) => save(pdf([brandInv(INV.find(v => v[0] === id))]), id + '.pdf'),
     view: (b, id) => { const u = URL.createObjectURL(pdf([brandInv(INV.find(v => v[0] === id))])), w = window.open(u, '_blank'); if (!w) DO.inv(b, id); setTimeout(() => URL.revokeObjectURL(u), 60000); },

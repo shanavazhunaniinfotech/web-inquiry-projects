@@ -89,7 +89,7 @@
     '.stc-head .stc-t{flex:1;min-width:0}.stc-t small{font-size:11.5px}.stc-hb{width:32px;height:32px;flex:none;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}.stc-hb:hover{background:rgba(255,255,255,.2)}',
     '.stc-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg,#FAF7F9)}',
     '.stc-m{max-width:85%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}',
-    '.stc-m.ai,.stc-m.team{align-self:flex-start;background:#fff;border:1px solid var(--line,#ECE7EC);border-bottom-left-radius:4px}',
+    '.stc-m.bot,.stc-m.team{align-self:flex-start;background:#fff;border:1px solid var(--line,#ECE7EC);border-bottom-left-radius:4px}',
     '.stc-m.team{border-color:#bfe8d3;background:#f1fbf6}.stc-m.me{align-self:flex-end;background:var(--pink,#E31276);color:#fff;border-bottom-right-radius:4px}',
     '.stc-m .stc-who{display:block;font-size:11px;font-weight:700;color:var(--muted,#6B6B78);margin-bottom:3px}',
     '.stc-sys{align-self:center;max-width:92%;text-align:center;font-size:12.5px;color:var(--muted,#6B6B78);background:#fff;border:1px dashed var(--line,#ECE7EC);border-radius:12px;padding:8px 12px}',
@@ -114,7 +114,7 @@
     // keep clear of toasts / bottom bars: lifted by JS via --stc-lift
     '.stc-fab{bottom:calc(20px + var(--stc-lift,0px))}@media (max-width:599px){.stc-fab{bottom:calc(16px + var(--stc-lift,0px))}}',
     // QA W-100: the round button never covers a control. Hidden while any pop-up is open; on phones also on checkout, booking and log-in pages
-    'body:has(:is(.modal,.pv,.sbk-modal,.panel,.matching,.sh-modal).is-on) .stc-fab{display:none}',
+    'body:has(:is(.modal,.pv,.sbk-modal,.panel,.matching,.sh-modal).is-on) .stc .stc-fab{display:none}',
     '@media (max-width:680px){.stc.is-off .stc-fab{display:none}body .stc-room.stc-room,body.stc-room{padding-bottom:88px}}',
     '.stc.is-away .stc-fab{opacity:0;visibility:hidden;pointer-events:none}'
   ].join('');
@@ -144,7 +144,7 @@
     if (m.from === 'sys') return '<div class="stc-sys' + (m.off ? ' off' : '') + (m.urgent ? ' urgent' : '') + '">' + esc(m.text) + (m.pri ? '<span class="stc-pri">Priority</span>' : '') + '</div>';
     if (m.from === 'chips') return '<div class="stc-chips">' + m.chips.map(function (c) { return '<button type="button"' + (c === 'Talk to a person' ? ' class="person"' : '') + '>' + esc(c) + '</button>'; }).join('') + '</div>';
     var who = m.from === 'team' ? (m.by || 'Social Tap team') : m.from === 'ai' ? 'Assistant' : '';
-    return '<div class="stc-m ' + m.from + '">' + (who ? '<span class="stc-who">' + esc(who) + '</span>' : '') + esc(m.text) + '</div>';
+    return '<div class="stc-m ' + (m.from === 'ai' ? 'bot' : m.from) + '">' + (who ? '<span class="stc-who">' + esc(who) + '</span>' : '') + esc(m.text) + '</div>';
   }
   function when(c) {
     var d = new Date(c.ended || ''); if (isNaN(d)) return '';
@@ -191,7 +191,7 @@
     push({ from: 'chips', chips: TOPICS.concat('Talk to a person') });
   }
   function typing(cb) {
-    var t = document.createElement('div'); t.className = 'stc-m ai'; t.innerHTML = '<span class="stc-typing" aria-label="Assistant is typing"><span></span><span></span><span></span></span>';
+    var t = document.createElement('div'); t.className = 'stc-m bot'; t.innerHTML = '<span class="stc-typing" aria-label="Assistant is typing"><span></span><span></span><span></span></span>';
     body.appendChild(t); body.scrollTop = body.scrollHeight;
     setTimeout(function () { t.remove(); cb(); }, reduced ? 200 : 800);
   }

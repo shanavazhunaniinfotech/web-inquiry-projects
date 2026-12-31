@@ -226,7 +226,7 @@
         S.sale({ kind: 'order', biz: 'spring', ref: 'SE-D' + S.nextId('dl', 410), item: DLN + ' (PDF download)', list: DLP, paid: DLP, value: DLP, buyer: $('#dl-name').value.trim(), st: 'delivered' });
         $('#dl').innerHTML = done('download-simple', 'Your guide is ready', (DLP ? 'Paid ' + gbp(DLP) + '. ' : '') + 'Your download link works 3 times over the next 30 days, and it\'s in your email too.', '<button class="btn btn--pink btn--md" id="dl-file"><i class="ph-bold ph-file-pdf"></i>Download the guide</button><p class="sh-small sh-muted" id="dl-left" style="margin-top:10px">3 downloads left · until 19 Apr 2026</p>');
       }
-      if (e.target.closest('#dl-file')) { const l = $('#dl-left'), n = +(l.dataset.n || 3) - 1; l.dataset.n = n; l.textContent = n > 0 ? n + ' download' + (n > 1 ? 's' : '') + ' left · until 19 Apr 2026' : 'No downloads left. Message Spring Edit if you need it again.'; if (n <= 0) $('#dl-file').disabled = true; toast('Demo: the guide would download now'); }
+      if (e.target.closest('#dl-file')) { const l = $('#dl-left'), n = +(l.dataset.n || 3) - 1; l.dataset.n = n; l.textContent = n > 0 ? n + ' download' + (n > 1 ? 's' : '') + ' left · until 19 Apr 2026' : 'No downloads left. Message Spring Edit if you need it again.'; if (n <= 0) $('#dl-file').disabled = true; const a = document.createElement('a'); a.href = '../../files/spring-styling-guide.pdf'; a.download = 'Spring-styling-guide.pdf'; document.body.appendChild(a); a.click(); a.remove(); toast('Spring-styling-guide.pdf downloaded'); }
       if (e.target.closest('#mb-go')) {
         if (!S.check($('#mb'))) return;
         mbName = $('#mb-name').value.trim();

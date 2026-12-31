@@ -408,7 +408,7 @@
     // a campaign waiting on the creator is not live until the brand publishes it (it sits under Submitted)
     const a = document.createElement('article'), wait = c.status === 'approval', live = !wait && c.status !== 'scheduled';
     const acc = c.people.filter(x => x.st === 'accepted').length, tab = wait ? 'submitted' : 'live';
-    a.className = 'card cp-row cp-sales'; a.dataset.cat = tab; a.dataset.camp = c.id;
+    a.className = 'card cp-row cp-sales'; a.dataset.cat = tab; a.dataset.camp = c.id; if (wait) a.dataset.sales = acc ? 'Publish' : 'Open';
     const badge = wait ? (acc ? '<span class="badge b-purple">Approved · not published yet</span>' : '<span class="badge b-amber">Awaiting creator approval</span>') : `<span class="badge ${live ? 'b-green' : 'b-blue'}">${live ? 'Live' : 'Scheduled'}</span>`;
     a.innerHTML = `<a class="thumb" href="#"><img src="../../../img/${esc(c.img || 'post12.jpg')}" alt=""></a>
       <div class="cp-title"><h3><a href="#">${esc(c.title)}</a></h3><p>Sales campaign for ${esc(K.BIZ[c.biz] || '')} · customers ${esc((GOAL[c.goal] || 'buy').toLowerCase())}.</p>
@@ -436,7 +436,8 @@
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const BADGE = { live: ['b-green', 'Live'], private: ['b-blue', 'Private'], submitted: ['b-purple', 'Submitted'], completed: ['', 'Completed'], draft: ['', 'Draft'], paused: ['', 'Paused'] };
   const seedRow = id => [...list.querySelectorAll('.cp-row:not([data-camp])')].find(x => S.seeds[id] && x.querySelector('h3').textContent.trim() === S.seeds[id].title);
-  S.all().slice().reverse().forEach(r => {
+  const empty = r => (r.status || 'draft') === 'draft' && !S.seeds[r.id] && !r.at && !r.title && !r.text && !(r.goals || []).length && !r.links && !(r.assets || []).length;   // opened but nothing written yet (QA B-253)
+  S.all().filter(r => !empty(r)).slice().reverse().forEach(r => {
     const sr = seedRow(r.id);
     if (sr && sr.dataset.cat !== 'draft') { const f = S.find(r.id); sr.dataset.camp = r.id; sr.querySelector('h3 a').textContent = f.title; sr.querySelector('.cp-title p').textContent = f.desc; return; } // edited while running
     if (sr) sr.remove(); // a draft you continued replaces its first version
@@ -472,7 +473,8 @@
     let main = acts.querySelector('a.btn');
     if (!main) { main = document.createElement('a'); main.className = 'btn btn-sm ' + (draft ? 'btn-primary' : 'btn-ghost'); acts.prepend(main); }
     main.href = draft ? wiz : dash;
-    main.innerHTML = draft ? 'Continue setup <i class="ph-bold ph-arrow-right"></i>' : 'Manage <i class="ph-bold ph-arrow-right"></i>';
+    if (row.dataset.sales) main.href = `../campaign-new/?sales=1&camp=${encodeURIComponent(id)}#sx-6`;
+    main.innerHTML = row.dataset.sales ? row.dataset.sales + ' <i class="ph-bold ph-arrow-right"></i>' : draft ? 'Continue setup <i class="ph-bold ph-arrow-right"></i>' : 'Manage <i class="ph-bold ph-arrow-right"></i>';
     if (cat === 'completed' && !acts.querySelector('[data-results]')) main.insertAdjacentHTML('beforebegin', `<a class="btn btn-sm btn-ghost" data-results href="../campaign-results/?c=${encodeURIComponent(id)}${known ? '' : '&t=' + encodeURIComponent(name)}"><i class="ph-bold ph-chart-line-up"></i>Results</a>`);
     let dots = acts.querySelector('.dots');
     if (!dots) { dots = document.createElement('button'); dots.className = 'dots'; dots.innerHTML = '<i class="ph-bold ph-dots-three"></i>'; dots.setAttribute('data-open', 'm-more'); acts.appendChild(dots); }

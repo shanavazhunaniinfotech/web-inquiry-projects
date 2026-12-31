@@ -100,6 +100,7 @@
   function save(now) {
     clearTimeout(saveT);
     var run = function () {
+      var sx = $('#sxc'); if (sx && !sx.hidden) return;   // the sales steps keep their own record; no empty draft here (QA B-253)
       R.at = cur; R.title = (R.brief.title && R.brief.title.v) || R.title;
       S.save(R); syncCheck();
       if (Q.get('from') === 'website') try { sessionStorage.removeItem('st-web-brief'); } catch (e) { /* private mode */ }

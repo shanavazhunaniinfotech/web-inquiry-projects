@@ -293,3 +293,9 @@ document.querySelectorAll('.news-form').forEach((form, n) => {
     form.reset(); say('ok', 'ph-check-circle', 'Thank you! You\u2019re subscribed.');
   });
 });
+
+/* width of the page's scroll bar, measured just before a pop-up can open, so the page doesn't move behind it (QA B-281) */
+(function () {
+  var sbw = function () { if (!document.querySelector('.modal.is-on')) document.documentElement.style.setProperty('--sbw', Math.max(0, innerWidth - document.documentElement.clientWidth) + 'px'); };
+  ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, sbw, true); }); addEventListener('load', sbw); addEventListener('resize', sbw);
+})();

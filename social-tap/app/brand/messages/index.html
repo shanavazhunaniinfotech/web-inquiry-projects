@@ -29,7 +29,7 @@
     .ms-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
     .ms-head .who b { font-size: 16px; }
     .ms-head .who small { display: flex; align-items: center; gap: 6px; }
-    .ms-head .who small::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .ms-head .who small.is-on::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
     .ms-head .ms-tools { margin-left: auto; display: flex; gap: 4px; }
     .ms-back, .ms-start, .ms-info-btn, .ms-info-back { display: none; }
     .ms-start { align-items: center; gap: 10px; margin: 0; padding: 12px 16px; background: var(--pink-50); color: var(--ink); font-size: 14px; font-weight: 600; }
@@ -209,7 +209,7 @@
     <div class="chat-thread">
       <div class="ms-head">
         <button class="dots ms-back" data-chat-back aria-label="Back to conversations"><i class="ph-bold ph-arrow-left"></i></button>
-        <div class="who"><img class="av" id="t-img" src="../../../img/ds-sarah.jpg" alt=""><div><b id="t-name">Sarah M.</b><small id="t-status">Online now</small></div></div>
+        <div class="who"><img class="av" id="t-img" src="../../../img/ds-sarah.jpg" alt=""><div><b id="t-name">Sarah M.</b><small id="t-status" class="is-on">Online now</small></div></div>
         <div class="ms-tools">
           <button type="button" class="dots ms-hide is-soon" aria-label="Calling is coming soon" aria-disabled="true" title="Calling is coming soon" data-toast="Calling is coming soon"><i class="ph-bold ph-phone"></i></button>
           <button type="button" class="dots ms-hide is-soon" aria-label="Video calls are coming soon" aria-disabled="true" title="Video calls are coming soon" data-toast="Video calls are coming soon"><i class="ph-bold ph-video-camera"></i></button>
@@ -337,26 +337,27 @@
 <script src="../../assets/app.js"></script>
 <script src="../../assets/campaign-check.js"></script>
 <script src="../../assets/msg-campaign.js" defer></script>
+<script src="../../assets/dispute-lists.js" defer></script>
 <script>
 (function () {
   const I = '../../../img/';
   const T = {
     sarah: {"n": "Sarah M.", "img": "ds-sarah.jpg", "st": "Online now", "tags": "Food · Lifestyle · Manchester", "fol": "23.5K", "eng": "4.8%", "c": "sarah"},
-    james: {"n": "James R.", "img": "ds-james-r.jpg", "st": "Active 20 min ago", "tags": "Coffee · Fitness · Salford", "fol": "11.1K", "eng": "5.2%", "c": "james", "m": [["", "Morning! Here is the first cut of the brunch Reel.", "10:52"], ["me", "Looks lovely. Could we see more of the eggs being served?", "11:01 ✓✓"], ["", "Done! The Reel and the TikTok are both ready for you to check.", "11:08"]]},
-    aisha: {"n": "Aisha K.", "img": "ds-aisha.jpg", "st": "Online now", "tags": "Local events · Manchester", "fol": "10.1K", "eng": "6.1%", "c": "aisha", "m": [["me", "Hi Aisha, we loved your Christmas market videos. We have sent you a work order for the new menu.", "Mon 09:30 ✓✓"], ["", "I would love to! Is there a brief I can read before I sign?", "Mon 10:14"]]},
-    matt: {"n": "Matt T.", "img": "ds-matt.jpg", "st": "Active yesterday", "tags": "Food · Reviews · Manchester", "fol": "3.5K", "eng": "7.3%", "c": "matt-2", "m": [["me", "Hi Matt, how is the Sunday Roast work going?", "Mon 15:02 ✓✓"], ["", "Two pieces are with you. The last two Stories are coming this weekend.", "Mon 16:40"]]},
+    james: {"n": "James R.", "img": "ds-james-r.jpg", "st": "Active 20 min ago", "tags": "Coffee · Fitness · Salford", "fol": "11.1K", "eng": "5.2%", "c": "james"},
+    aisha: {"n": "Aisha K.", "img": "ds-aisha.jpg", "st": "Online now", "tags": "Local events · Manchester", "fol": "10.1K", "eng": "6.1%", "c": "aisha"},
+    matt: {"n": "Matt T.", "img": "ds-matt.jpg", "st": "Active yesterday", "tags": "Food · Reviews · Manchester", "fol": "3.5K", "eng": "7.3%", "c": "matt-2"},
     chloe: {"n": "Chloe B.", "img": "ds-chloe.jpg", "st": "Active 2 days ago", "tags": "Wellbeing · Lifestyle", "fol": "53.2K", "eng": "3.9%", "h": "@chloeb.wellness", "camp": "Direct message", "cimg": "feed6.jpg", "badge": ["", "New"], "price": "£75", "del": ["6 × styled photos"], "m": [["", "Hi Grind & Co.! I would love to shoot your latte art for a photo set.", "Sun 12:20"]]},
     jamest: {"n": "James T.", "img": "ds-james-t.jpg", "st": "Active 5 days ago", "tags": "Coffee · Barista tips · Stockport", "fol": "9.0K", "eng": "4.7%", "h": "@jamest.films", "camp": "Discover Our New Menu", "badge": ["b-blue", "Negotiating"], "price": "£45", "del": ["1 × TikTok how-to video"], "m": [["", "I would love to make a \"how to order\" video for the new menu. I would do it for £45, and could I film before 9am?", "5 Dec 15:20"]]},
-    lily: {"n": "Lily P.", "img": "br-m2.jpg", "st": "Active last week", "tags": "Flowers · Lifestyle · Chorlton", "fol": "7.0K", "eng": "5.5%", "c": "lily", "m": [["", "Hi! Would flowers on the tables work for the new menu photos? I think it would look lovely.", "4 Dec 14:10"]]},
-    ella: {"n": "Ella W.", "img": "hb-florist.jpg", "st": "Active last week", "tags": "Coffee · Dogs · Ancoats", "fol": "6.1K", "eng": "6.4%", "c": "ella", "m": [["me", "Hi Ella, would you and your dog like to try the café?", "2 Dec 16:30 ✓✓"], ["", "Yes please! I will read the agreement this week.", "2 Dec 17:05"]]},
-    priya: {"n": "Priya N.", "img": "hiw2-braids.jpg", "st": "Active 3 days ago", "tags": "Crafts · Gifts · Manchester", "fol": "14.0K", "eng": "5.1%", "c": "priya", "m": [["me", "Hi Priya, can you share the first gift card pieces?", "30 Nov 09:02 ✓✓"], ["", "Two are ready and uploaded. The other two will follow soon.", "30 Nov 11:45"]]},
-    ravi: {"n": "Ravi S.", "img": "hm-b-m3.jpg", "st": "Active 2 weeks ago", "tags": "Local business · Reviews · Didsbury", "fol": "6.8K", "eng": "6.2%", "c": "ravi", "m": [["", "The pumpkin latte Reel is done. One Story left to film.", "26 Nov 12:00"]]},
+    lily: {"n": "Lily P.", "img": "br-m2.jpg", "st": "Active last week", "tags": "Flowers · Lifestyle · Chorlton", "fol": "7.0K", "eng": "5.5%", "c": "lily"},
+    ella: {"n": "Ella W.", "img": "hb-florist.jpg", "st": "Active last week", "tags": "Coffee · Dogs · Ancoats", "fol": "6.1K", "eng": "6.4%", "c": "ella"},
+    priya: {"n": "Priya N.", "img": "hiw2-braids.jpg", "st": "Active 3 days ago", "tags": "Crafts · Gifts · Manchester", "fol": "14.0K", "eng": "5.1%", "c": "priya"},
+    ravi: {"n": "Ravi S.", "img": "hm-b-m3.jpg", "st": "Active 2 weeks ago", "tags": "Local business · Reviews · Didsbury", "fol": "6.8K", "eng": "6.2%", "c": "ravi"},
     amy: {"n": "Amy R.", "img": "ds-amy.jpg", "st": "Active last month", "tags": "Baking · Lifestyle · Didsbury", "fol": "11.3K", "eng": "5.4%", "h": "@amyr_bakes", "camp": "Autumn Bakes Takeover", "cimg": "post3.jpg", "badge": ["b-blue", "Completed"], "price": "£150", "done": 1, "del": ["1 × Instagram Reel", "2 × Instagram Stories"], "m": [["me", "Thanks Amy, the takeover was a hit with our regulars. Payment released.", "5 Nov 10:12 ✓✓"], ["", "Loved working on this, thanks again!", "5 Nov 10:40"]]},
-    daniel: {"n": "Daniel F.", "img": "ds-daniel.jpg", "st": "Active last week", "tags": "Food · Culture · Manchester", "fol": "14.4K", "eng": "4.4%", "c": "daniel", "m": [["me", "Thanks Daniel, the detox menu posts went down really well. Payment released.", "12 Jun 17:05 ✓✓"], ["", "Payment received, thank you! Happy to do more.", "12 Jun 17:30"]]}
+    daniel: {"n": "Daniel F.", "img": "ds-daniel.jpg", "st": "Active last week", "tags": "Food · Culture · Manchester", "fol": "14.4K", "eng": "4.4%", "c": "daniel"}
   };
   // handle, price, work and status come from the collaboration record, so the chat never says something else (QA B-133 to B-135)
   Object.values(T).forEach(d => {
-    const o = d.c && stCollabs.get(d.c); d.o = o; if (!d.cimg) d.cimg = stCollabs.img(o ? o.camp : d.camp); if (!o) return;
+    const o = d.c && stCollabs.get(d.c); d.o = o; if (!d.m) d.m = stCollabs.chat(d.n); if (!d.cimg) d.cimg = stCollabs.img(o ? o.camp : d.camp); if (!o) return;
     Object.assign(d, { h: o.handle, camp: o.camp, price: '£' + o.fee, del: o.del.map(x => x.replace('×', ' ×')), done: o.stage === 'completed', signed: o.stage !== 'pending',
       badge: { awaiting: ['b-amber', 'Awaiting approval'], active: ['b-green', 'In progress'], pending: ['b-purple', 'Pending agreement'], completed: ['b-blue', 'Completed'] }[o.stage] });
   });
@@ -367,7 +368,7 @@
     const d = T[id]; if (!d) return; cur = id;
     $('#t-img').src = $('#i-img').src = I + d.img;
     $('#t-name').textContent = $('#i-name').textContent = d.n;
-    $('#t-status').textContent = d.st;
+    $('#t-status').textContent = d.st; $('#t-status').classList.toggle('is-on', d.st === 'Online now');
     $('#t-camp').textContent = d.camp; $('#t-cimg').src = I + d.cimg;
     const lk = $('#t-linked'), real = d.camp !== 'Direct message' && !!stCollabs.camp(d.camp).length; // the linked campaign opens its own page (QA B-136)
     if (real) lk.href = stCollabs.url(d.camp); else lk.removeAttribute('href');
@@ -397,22 +398,28 @@
   $('.ms-convs').addEventListener('click', e => { const c = e.target.closest('.conv'); if (c) render(c.dataset.id); });
   render('sarah');
   // ?to=<name>: "Connect" and "Message" open that person's chat; someone new gets an empty one (QA B-107)
-  const openTo = (to, say) => {
+  const openTo = (to, say, quiet) => {
     let id = Object.keys(T).find(k => T[k].n === to);
     const X = { 'Matt H.': ['ds-matt.jpg', 'Sale'], 'Maya R.': ['p3.jpg', 'Manchester'], 'Ben K.': ['p6.jpg', 'Manchester'] }[to], p = stCollabs.who(to) || (X && { img: X[0], town: X[1], handle: '', fol: '' });
     if (!id && p) {
       id = 'p-' + to.toLowerCase().replace(/[^a-z]+/g, '');
-      T[id] = { n: to, img: p.img, st: 'Usually replies within a day', h: p.handle, tags: p.town, fol: p.fol.replace(' followers', '').toUpperCase() || '–', eng: '–', camp: 'Direct message', cimg: 'goal-local.jpg', badge: ['', 'New'], price: '–', del: ['Nothing proposed yet'], m: [] };
+      T[id] = { n: to, img: p.img, st: 'Usually replies within a day', h: p.handle, tags: p.town, fol: p.fol.replace(' followers', '').toUpperCase() || '–', eng: '–', camp: 'Direct message', cimg: 'goal-local.jpg', badge: ['', 'New'], price: '–', del: ['Nothing proposed yet'], m: [], fresh: 1 };
       const c = document.createElement('div'); c.className = 'conv'; c.dataset.cat = 'direct'; c.dataset.id = id; c.dataset.rel = '';
       c.innerHTML = `<img class="av" src="${I + p.img}" alt=""><div class="li-main"><b>${to}</b><small class="ms-camp">Direct message</small><small>Say hello to start the chat</small></div><div class="ms-right"><time>New</time></div>`;
       $('.ms-convs').prepend(c); $('.ms-convs').dispatchEvent(new Event('pg-refresh'));
     }
     const c = id && $(`.conv[data-id="${id}"]`);
-    if (c) setTimeout(() => { c.click(); if (!T[id].m || T[id].m.length || id === 'sarah') return; $('#t-msgs').innerHTML = `<span class="ms-day">New conversation</span><p class="muted small ms-empty" style="text-align:center;margin:auto">You haven't messaged ${to} yet. Say hello and tell them what you have in mind.</p>`; }, 60);
+    if (quiet) return;
+    if (c) setTimeout(() => { c.click(); if (!T[id].fresh || c.sent) return; $('#t-msgs').innerHTML = `<span class="ms-day">New conversation</span><p class="muted small ms-empty" style="text-align:center;margin:auto">You haven't messaged ${to} yet. Say hello and tell them what you have in mind.</p>`; }, 60);
     if (c && say) setTimeout(() => { const i = $('.composer input'); i.value = say; $('.composer [data-send]').click(); }, 140);
   };
+  { let kept = {}; try { kept = JSON.parse(localStorage.getItem('st-ms-sent-brand')) || {}; } catch (e) { /* private mode */ } Object.keys(kept).filter(k => /^p-/.test(k) && kept[k].n).forEach(k => openTo(kept[k].n, '', true)); }
   if (new URLSearchParams(location.search).get('to')) openTo(new URLSearchParams(location.search).get('to'));
-  $('#nm-to').innerHTML = [...new Set(stCollabs.all().map(o => o.who))].map(n => `<option>${n}</option>`).join('');
+  $('#nm-to').innerHTML = [...new Set(stCollabs.all().map(o => o.who).concat(Object.values(T).map(d => d.n)))].map(n => `<option>${n}</option>`).join('');
+  document.querySelector('[data-open="m-new"]').addEventListener('click', () => {
+    const d = T[cur], a = $('#nm-camp'); if (![...$('#nm-to').options].some(o => o.value === d.n)) $('#nm-to').add(new Option(d.n)); $('#nm-to').value = d.n;
+    a.value = [...a.options].some(o => o.value === d.camp) ? d.camp : 'Direct message (no campaign)';
+  });
   $('#nm-go').addEventListener('click', () => { const v = $('#nm-msg'); if (!v.value.trim()) { window.stToast('Write a message first'); v.focus(); return; } $('#m-new').classList.remove('is-on'); openTo($('#nm-to').value, v.value.trim()); v.value = ''; });
   // phone and tablet: one thing at a time: the list, the chat or the details (QA B-020)
   document.addEventListener('click', e => {

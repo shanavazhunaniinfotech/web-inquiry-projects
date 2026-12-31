@@ -278,7 +278,7 @@ window.SX = (function () {
   })();
   function demoBar() {
     var b = document.createElement('div'); b.className = 'sx-demo';
-    b.innerHTML = '<button type="button" class="sx-demo-btn" id="sx-demo-btn" aria-expanded="false" aria-controls="sx-demo-panel"><i class="ph-bold ph-flask"></i><span>Demo controls</span></button>' +
+    b.innerHTML = '<button type="button" class="sx-demo-btn" id="sx-demo-btn" aria-label="Demo controls" title="Demo controls" aria-expanded="false" aria-controls="sx-demo-panel"><i class="ph-bold ph-flask"></i><span>Demo controls</span></button>' +
       '<div class="sx-demo-panel" id="sx-demo-panel" hidden><div class="sx-demo-h"><b>Demo controls</b><button type="button" class="sx-demo-x" aria-label="Close demo controls"><i class="ph-bold ph-x"></i></button></div><p class="small muted">For the demo only. This panel is removed before launch. These switches show what happens when something goes wrong behind the scenes. Clock: ' + esc(D.NOW) + '.</p>' +
       DEMO.map(function (d) { return '<label class="sx-demo-row"><span><b>' + d[1] + '</b><small>' + d[2] + '</small></span><span class="toggle"><input type="checkbox" data-demo="' + d[0] + '"' + (ST.demo[d[0]] ? ' checked' : '') + ' aria-label="' + esc(d[1]) + '"><span></span></span></label>'; }).join('') +
       (ROLE === 'brand' ? '<label class="sx-demo-row"><span><b>Viewing as</b><small>See what each team role can open.</small></span><select class="select sx-sel-sm" id="sx-role" aria-label="Viewing as">' + ROLES.map(function (r) { return '<option value="' + r[0] + '"' + ((ST.role || 'owner') === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></label>' : '') +
