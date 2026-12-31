@@ -50,7 +50,7 @@
     S.shell({ who: { creator: 'maya', title: 'Spring Edit', sub: 'Paid partnership with Spring Edit', home: '#' }, biz: 'spring' });
     const LC = linkCode('spring'), CODE = LC ? LC.code : 'MAYA10', PCT = LC ? LC.pct : 10, ENDS = LC ? LC.ends : CODES.MAYA10.ends;
     const prods = (LC && LC.items.length ? LC.items : ['handbag', 'trainers', 'jacket']).map(k => PRODUCTS[k]);
-    const story = [['p3.jpg', 'center 20%', 'My go-to pieces for spring, all from Spring Edit.'], ['goal-sales.jpg', 'center 30%', 'The Willow bag goes with everything.'], ['p12.jpg', 'center 25%', 'The Harbour jacket, worn every day for a month.'], ['post5.jpg', 'center 70%', 'Cloud runners: comfy enough for the school run.']];
+    const story = [['split-person.jpg', 'center 20%', 'My go-to pieces for spring, all from Spring Edit.'], ['goal-sales.jpg', 'center 30%', 'The Willow bag goes with everything.'], ['pr-jacket.webp', 'center', 'The Harbour jacket, worn every day for a month.'], ['post5.jpg', 'center 70%', 'Cloud runners: comfy enough for the school run.']];
     main().innerHTML = `<div class="sh-wrap">
       <div class="sh-ad" role="note"><b>AD</b><span>Paid partnership. Maya R. earns commission on sales from this page. You buy from <strong>${sel.legal}</strong>, who sells, ships and handles returns.</span></div>
       <section class="sh-hero">

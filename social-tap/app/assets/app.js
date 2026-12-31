@@ -99,7 +99,7 @@
     creator: { name: 'Sarah M. <i class="ph-fill ph-seal-check verified"></i>', sub: 'Creator account', pic: `<img src="${IMG}ds-sarah.jpg" alt="">`, mini: `<img src="${IMG}ds-sarah.jpg" alt="">` },
   };
   // Demo: the creator shell follows the creator chosen in the demo ("Viewing as")
-  const CR_AS = { sarah: ['Sarah M.', 'ds-sarah.jpg'], maya: ['Maya R.', 'p3.jpg'], ben: ['Ben K.', 'p6.jpg'], aisha: ['Aisha K.', 'hp2-main.jpg'] };
+  const CR_AS = { sarah: ['Sarah M.', 'ds-sarah.jpg'], maya: ['Maya R.', 'p3.jpg'], ben: ['Ben K.', 'p6.jpg'], aisha: ['Aisha K.', 'ds-aisha.jpg'] };
   let crName = 'Sarah M.';
   try { const k = (JSON.parse(localStorage.getItem('st-sx') || '{}').crAs) || 'sarah'; const c = CR_AS[k]; if (c) { crName = c[0]; ACCT.creator.name = c[0] + ' <i class="ph-fill ph-seal-check verified"></i>'; ACCT.creator.pic = ACCT.creator.mini = `<img src="${IMG}${c[1]}" alt="">`; } } catch (e) { /* keep Sarah */ }
   const PROMO = {
@@ -129,7 +129,7 @@
       <aside class="side" id="side" aria-label="Main menu">
         <div class="side-logo"><a href="${L('overview')}" aria-label="Social Tap admin home"><img src="${IMG}logo.svg" alt="Social Tap"></a><button class="side-close" data-nav-close aria-label="Close menu"><i class="ph-bold ph-x"></i></button></div>
         <a class="acct" href="${L('member')}?id=t1">${a.pic}<div><b>${a.name}</b><small data-adm-me-role>${a.sub}</small></div><span class="badge b-ink no-dot" style="margin-left:auto;height:22px;font-size:11px">ADMIN</span></a>
-        <div class="role-switch adm-rs-side" role="group" aria-label="View as"><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'brand')}"><i class="ph-bold ph-storefront"></i><span>Brand</span></a><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'creator')}"><i class="ph-bold ph-user"></i><span>Creator</span></a><a href="${L(page)}" class="is-on" aria-current="page"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a></div>
+        <div class="role-switch rs-side" role="group" aria-label="View as"><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'brand')}"><i class="ph-bold ph-storefront"></i><span>Brand</span></a><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'creator')}"><i class="ph-bold ph-user"></i><span>Creator</span></a><a href="${L(page)}" class="is-on" aria-current="page"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a></div>
         <nav class="nav">${nav}</nav>
         <a class="side-out" href="${L('login')}" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a>
       </aside>`;
@@ -137,8 +137,9 @@
       <header class="top">
         <button class="burger" data-nav-open aria-label="Open menu"><i class="ph-bold ph-list"></i></button>
         <a class="top-logo" href="${L('overview')}" aria-label="Social Tap"><img src="${IMG}logo.svg" alt="Social Tap"></a>
-        <label class="top-search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" placeholder="Search brands, creators, tickets…" aria-label="Search"></label>
+        <label class="top-search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" placeholder="Search brands, creators, tickets…" aria-label="Search"><button type="button" class="top-sx" data-top-find-x aria-label="Close search"><i class="ph-bold ph-x"></i></button></label>
         <div class="top-right">
+          <button type="button" class="icon-btn top-find" data-top-find aria-label="Search"><i class="ph-bold ph-magnifying-glass"></i></button>
           <a class="proto-link" href="${APP}" title="All prototype screens"><i class="ph-bold ph-squares-four"></i><span>All screens</span></a>
           <div class="role-switch adm-rs" role="group" aria-label="View as"><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'brand')}" aria-label="Brand"><i class="ph-bold ph-storefront"></i><span>Brand</span></a><a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'creator')}" aria-label="Creator"><i class="ph-bold ph-user"></i><span>Creator</span></a><a href="${L(page)}" class="is-on" aria-label="Admin" aria-current="page"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a></div>
           <label class="adm-viewas" title="Preview the portal as another role"><i class="ph-bold ph-eye"></i><span>Viewing as</span><select id="adm-viewas" aria-label="Viewing as"></select></label>
@@ -161,10 +162,16 @@
     const a = ACCT[role], p = PROMO[role];
     const other = role === 'brand' ? 'creator' : 'brand';
     const target = (SWAP[role][page]) || (NAV[other].some(n => n[0] === page) ? page : /^sales/.test(page) ? 'sales' : 'overview');
+    const sw = `<div class="role-switch" role="group" aria-label="View as">
+            <a href="${role === 'brand' ? L(page) : L(target, 'brand')}" class="${role === 'brand' ? 'is-on' : ''}"><i class="ph-bold ph-storefront"></i><span>Brand</span></a>
+            <a href="${role === 'creator' ? L(page) : L(target, 'creator')}" class="${role === 'creator' ? 'is-on' : ''}"><i class="ph-bold ph-user"></i><span>Creator</span></a>
+            <a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'admin')}"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a>
+          </div>`;
     const side = `
       <aside class="side" id="side" aria-label="Main menu">
         <div class="side-logo"><a href="${L('overview')}" aria-label="Social Tap home"><img src="${IMG}logo.svg" alt="Social Tap"></a><button class="side-close" data-nav-close aria-label="Close menu"><i class="ph-bold ph-x"></i></button></div>
         <a class="acct" href="${L('profile')}">${a.pic}<div><b>${a.name}</b><small>${a.sub}</small></div><i class="ph-bold ph-caret-up-down muted" style="margin-left:auto"></i></a>
+        ${sw.replace('class="role-switch"', 'class="role-switch rs-side"')}
         <nav class="nav">${nav}</nav>
         <div class="side-promo"><i class="ph-duotone ph-sparkle"></i><b>${p[0]}</b><p>${p[1]}</p><a class="btn btn-sm btn-ghost btn-block" href="${L(p[2])}${p[4] || ''}">${p[3]} <i class="ph-bold ph-arrow-right"></i></a></div>
         <a class="side-out" href="${APP}login/" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a>
@@ -173,14 +180,11 @@
       <header class="top">
         <button class="burger" data-nav-open aria-label="Open menu"><i class="ph-bold ph-list"></i></button>
         <a class="top-logo" href="${L('overview')}" aria-label="Social Tap"><img src="${IMG}logo.svg" alt="Social Tap"></a>
-        <label class="top-search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" placeholder="${role === 'brand' ? 'Search people, campaigns, content…' : 'Search brands, opportunities, content…'}" aria-label="Search"></label>
+        <label class="top-search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" placeholder="${role === 'brand' ? 'Search people, campaigns, content…' : 'Search brands, opportunities, content…'}" aria-label="Search"><button type="button" class="top-sx" data-top-find-x aria-label="Close search"><i class="ph-bold ph-x"></i></button></label>
         <div class="top-right">
+          <button type="button" class="icon-btn top-find" data-top-find aria-label="Search"><i class="ph-bold ph-magnifying-glass"></i></button>
           <a class="proto-link" href="${APP}" title="All prototype screens"><i class="ph-bold ph-squares-four"></i><span>All screens</span></a>
-          <div class="role-switch" role="group" aria-label="View as">
-            <a href="${role === 'brand' ? L(page) : L(target, 'brand')}" class="${role === 'brand' ? 'is-on' : ''}"><i class="ph-bold ph-storefront"></i><span>Brand</span></a>
-            <a href="${role === 'creator' ? L(page) : L(target, 'creator')}" class="${role === 'creator' ? 'is-on' : ''}"><i class="ph-bold ph-user"></i><span>Creator</span></a>
-            <a href="${L(/^sales/.test(page) ? 'sales' : 'overview', 'admin')}"><i class="ph-bold ph-shield-star"></i><span>Admin</span></a>
-          </div>
+          ${sw}
           <div class="top-me-wrap st-bell-wrap"><button type="button" class="icon-btn" data-bell aria-haspopup="true" aria-expanded="false" aria-label="Notifications"><i class="ph-bold ph-bell"></i><span class="dot"></span></button><div class="top-menu st-bell" hidden></div></div>
           <div class="top-me-wrap top-acct"><button type="button" class="top-me" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${a.mini}<span>${role === 'brand' ? 'Grind &amp; Co.' : crName}</span><i class="ph-bold ph-caret-down"></i></button>
             <div class="top-menu" role="menu" hidden><a role="menuitem" href="${L('profile')}"><i class="ph-bold ph-user"></i>My profile</a><a role="menuitem" href="${L('settings')}"><i class="ph-bold ph-gear-six"></i>Settings</a><a role="menuitem" href="${APP}login/" data-logout><i class="ph-bold ph-sign-out"></i>Log out</a></div></div>
@@ -558,9 +562,77 @@
   }
 
 
+  // tablet and phone: each table row becomes a card with its column names, so nothing is hidden at the side (QA B-194 to B-200, B-202)
+  function tableCards() {
+    if (role !== 'brand' && role !== 'creator') return;
+    const go = () => $$('.content .tbl-wrap > .tbl:not(.cl-tbl):not(.sx-mini)').forEach(t => {
+      const h = $$('thead th', t).map(x => x.textContent.trim()); if (h.length < 4) return;
+      t.classList.add('is-cards');
+      $$('tbody tr', t).forEach(r => { if (r.cells.length !== h.length) return; [...r.cells].forEach((c, i) => { if (c.dataset.th !== h[i]) c.dataset.th = h[i]; }); });
+    });
+    go(); new MutationObserver(go).observe($('.main') || document.body, { childList: true, subtree: true });
+  }
+
+  // ---------- settings: checked, saved in this browser and shown again (QA B-180, B-181) ----------
+  const SK = 'st-set-' + role, saved = () => { try { return JSON.parse(localStorage.getItem(SK)) || {}; } catch (e) { return {}; } };
+  function settingsPage() {
+    const save = $('[data-save-settings]'); if (!save) return;
+    const f = $$('.content input, .content select, .content textarea').filter(x => !/password|file|radio|search/.test(x.type) && x.id !== 'tf-tg' && !x.dataset.int && (x.id || x.getAttribute('aria-label') || x.dataset.say));
+    const key = x => x.id || x.dataset.say || x.getAttribute('aria-label'), v = saved();
+    f.forEach(x => { if (v[key(x)] === undefined) return; if (x.type === 'checkbox') x.checked = v[key(x)]; else { x.value = v[key(x)]; if (x.selectedIndex === -1) x.selectedIndex = 0; } });
+    const RULE = {
+      name: [x => x.trim().length > 1, 'Enter a name.'],
+      email: [x => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x.trim()), 'Enter a full email address, like name@example.com.'],
+      phone: [x => /^[\d\s()+-]+$/.test(x) && x.replace(/\D/g, '').length > 8 && x.replace(/\D/g, '').length < 14, 'Enter a phone number with 9 to 13 digits, no letters.'],
+      web: [x => !x.trim() || /^(https?:\/\/)?[^\s.]+(\.[^\s.]+)+$/.test(x.trim()), 'Enter a website, like www.example.co.uk.'],
+      need: [x => x.trim().length > 1, 'Fill this in.'],
+    };
+    const checked = $$('[data-check]');
+    const test = x => {
+      const r = RULE[x.dataset.check], ok = r[0](x.value), box = x.closest('.field'); let e = $('.field-err', box);
+      if (ok) { if (e) e.remove(); } else if (!e) { e = document.createElement('span'); e.className = 'field-err'; e.id = x.id + '-err'; e.setAttribute('role', 'alert'); e.textContent = r[1]; box.appendChild(e); }
+      x.toggleAttribute('aria-invalid', !ok); if (ok) x.removeAttribute('aria-describedby'); else { x.setAttribute('aria-invalid', 'true'); x.setAttribute('aria-describedby', x.id + '-err'); }
+      return ok;
+    };
+    checked.forEach(x => x.addEventListener('input', () => { if (x.hasAttribute('aria-invalid')) test(x); }));
+    save.addEventListener('click', () => {
+      const bad = checked.filter(x => !test(x));
+      if (bad.length) { const p = bad[0].closest('[data-pane]'), t = p && $('[data-tabs] [data-tab="' + p.dataset.pane + '"]'); if (t) t.click(); bad[0].focus(); window.stToast(bad.length === 1 ? 'Not saved. Please check 1 field.' : 'Not saved. Please check ' + bad.length + ' fields.'); return; }
+      const o = {}; f.forEach(x => { o[key(x)] = x.type === 'checkbox' ? x.checked : x.value; });
+      try { localStorage.setItem(SK, JSON.stringify(o)); } catch (e) { /* private mode */ }
+      looks(); window.stToast('Settings saved');
+    });
+  }
+  // Display and Currency from Settings apply to every page of the account
+  let euro;
+  function looks() {
+    if (!role || role === 'admin') return;
+    const v = saved(), d = v.Display || '';
+    document.documentElement.classList.toggle('st-dark', /^Dark/.test(d) || (/^Match/.test(d) && matchMedia('(prefers-color-scheme: dark)').matches));
+    const on = role === 'brand' && /EUR/.test(v.Currency || '');
+    if (on === !!euro) return;
+    if (!on) { euro.disconnect(); euro = null; $$('.st-eur').forEach(x => x.replaceWith(x.textContent)); return; }
+    // the pounds stay in the page (sums and downloads use them); only what you see is in euros, at an example rate
+    const R = 1.15, P = /£\s?(\d[\d,]*)(\.\d+)?(k|m)?/g;
+    const conv = t => t.replace(P, (m, a, b, k) => '€' + (parseFloat(a.replace(/,/g, '') + (b || '')) * R).toLocaleString('en-GB', k ? { maximumFractionDigits: 1 } : { minimumFractionDigits: b ? 2 : 0, maximumFractionDigits: b ? 2 : 0 }) + (k || ''));
+    const walk = n => {
+      const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) l.push(w.currentNode); if (n.nodeType === 3) l.push(n);
+      l.forEach(t => { const p = t.parentElement; if (!p || !/£\s?\d/.test(t.data) || p.closest('.st-eur, svg, script, style, option, textarea, [data-gbp]')) return;
+        const s = document.createElement('span'); s.className = 'st-eur'; s.dataset.eur = conv(t.data); const i = document.createElement('span'); i.textContent = t.data; t.replaceWith(s); s.appendChild(i); });
+    };
+    walk(document.body);
+    euro = new MutationObserver(l => l.forEach(m => m.type === 'characterData' ? (m.target.parentElement && m.target.parentElement.closest('.st-eur') ? m.target.parentElement.closest('.st-eur').dataset.eur = conv(m.target.data) : walk(m.target)) : m.addedNodes.forEach(n => { if (n.isConnected && (n.nodeType === 1 || n.nodeType === 3)) walk(n); })));
+    euro.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
   // ---------- top search (QA B-006): pages, people, campaigns, content; admin: brands, creators, campaigns, tickets ----------
   function topSearch() {
     const box = $('.top-search'), inp = box && $('input', box); if (!inp) return;
+    // tablet and phone: the search opens over the header from its own button (QA B-188)
+    const bar = box.closest('.top'), find = $('[data-top-find]', bar), full = o => { bar.classList.toggle('is-search', o); if (o) inp.focus(); else { inp.value = ''; inp.dispatchEvent(new Event('input')); find.focus(); } };
+    find.addEventListener('click', () => full(true));
+    $('[data-top-find-x]', bar).addEventListener('click', e => { e.preventDefault(); full(false); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('is-search')) full(false); });
     const rows = $$('.nav a[data-nav]').map(a => ({ t: a.textContent.replace(/\d+$/, '').trim(), k: 'Page', i: 'arrow-square-out', h: a.getAttribute('href') }));
     const add = (kind, icon, list, href) => list.forEach(x => { const t = Array.isArray(x) ? x[0] : x; rows.push({ t, k: kind, i: icon, h: href(Array.isArray(x) ? x[1] : x) }); });
     const q = encodeURIComponent;
@@ -685,7 +757,10 @@
   if (/\/app\/(brand|admin)\//.test(location.pathname)) { const c = document.createElement('script'); c.src = new URL('people-links.js', SELF).href; document.body.appendChild(c); } // creators' names open their own profile
   // Live AI chat on every brand, creator and sign-in screen (GLOBAL-FEATURES.md, G1); not in the admin portal
   if (!/\/admin\//.test(location.pathname) && document.body.dataset.role !== 'admin') { const c = document.createElement('script'); c.src = new URL('../../chat.js', SELF).href; document.body.appendChild(c); }
+  settingsPage();
+  looks();
   buildShell();
+  tableCards();
   topSearch();
   wire();
   videos();

@@ -80,7 +80,7 @@
     '.stc-fab:hover{transform:translateY(-2px)}.stc-fab:focus-visible{outline:3px solid var(--ink,#0E0E12);outline-offset:3px}',
     '.stc-fab i{font-size:28px}.stc-fab .stc-dot{position:absolute;top:6px;right:6px;width:12px;height:12px;border-radius:50%;background:#12B76A;border:2px solid #fff}',
     '.stc-fab .stc-badge{position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink,#0E0E12);color:#fff;font:700 11px/20px Inter,system-ui,sans-serif}',
-    '.stc.is-open .stc-fab{display:none}',
+    '.stc.is-open .stc-fab{display:none}.top .stc-dot{width:11px;height:11px}',
     '.stc-panel{position:fixed;right:20px;bottom:20px;z-index:97;width:380px;height:560px;max-height:calc(100vh - 40px);background:#fff;border-radius:20px;box-shadow:0 30px 60px -20px rgba(14,14,18,.4),0 0 0 1px rgba(14,14,18,.06);display:flex;flex-direction:column;overflow:hidden;font-family:var(--f-body,Inter,system-ui,sans-serif);color:var(--text,#2B2B33)}',
     '.stc-panel[hidden]{display:none}',
     '.stc-head{display:flex;align-items:center;gap:7px;padding:14px 12px 14px 16px;background:var(--ink,#0E0E12);color:#fff}',
@@ -137,7 +137,7 @@
   var OFF = /\/(checkout|book|table|events|voucher|enquire|manage-booking|login|join|signup)\/(index\.html)?$/.test(location.pathname);
   root.classList.toggle('is-off', OFF); function room() { var all = document.querySelectorAll('.stc-room'), f = [].slice.call(document.querySelectorAll('footer')).filter(function (x) { return x.offsetHeight && !x.closest('.modal, .panel, .stc, main'); }).pop() || document.body; if (OFF || (all.length === 1 && all[0] === f)) return; [].forEach.call(all, function (x) { x.classList.remove('stc-room'); }); f.classList.add('stc-room'); }
   room(); addEventListener('load', room);
-  var fab = root.querySelector('.stc-fab'), panel = root.querySelector('.stc-panel'), body = root.querySelector('.stc-body'), ta = root.querySelector('textarea');
+  var fab = root.querySelector('.stc-fab'), bar = document.querySelector('.app .top .top-right'), panel = root.querySelector('.stc-panel'), body = root.querySelector('.stc-body'), ta = root.querySelector('textarea');
 
   // ---------- render ----------
   function bubble(m) {
@@ -273,6 +273,7 @@
     lastFocus = document.activeElement; setOpen(true);
     if (prefill) { ta.value = prefill; ta.setSelectionRange(prefill.length, prefill.length); }
   }
+  if (bar) { bar.insertBefore(fab, bar.querySelector('.st-bell-wrap')); fab.title = 'Chat with us'; }   // dashboards: in the header, so it never covers the page (QA B-186)
   fab.addEventListener('click', function () { openChat(); });
   root.querySelector('.stc-min').addEventListener('click', function () { setOpen(false); });
   root.querySelector('.stc-x').addEventListener('click', function () { var o = S; keep(o); view = ''; S = fresh(); S.prev = o.handed ? o.id : ''; setOpen(false); render(); });

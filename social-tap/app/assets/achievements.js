@@ -15,8 +15,8 @@
       { ic: 'users-three', n: 'Local hero', d: '50 people visited a brand from your posts', got: 31, of: 50 }
     ],
     brand: [
-      { ic: 'rocket-launch', n: 'First campaign', d: 'Launched your first campaign', got: 1, at: 'Sep 2026' },
-      { ic: 'trophy', n: 'Campaign pro', d: '10 successful campaigns', got: 4, of: 10 },
+      { ic: 'rocket-launch', n: 'First campaign', d: 'Launched your first campaign', got: 1, at: 'May 2026' },
+      { ic: 'trophy', n: 'Campaign pro', d: '10 successful campaigns', got: 3, of: 10 },
       { ic: 'users-three', n: 'Community builder', d: 'Worked with 10 different creators', got: 1, at: 'Dec 2026' },
       { ic: 'lightning', n: 'Quick replier', d: 'Replies to creators within 4 hours, 95% of the time', got: 1, at: 'Nov 2026' },
       { ic: 'check-circle', n: 'Fast approver', d: 'Approves content within 2 days on average', got: 1, at: 'Oct 2026' },
@@ -39,6 +39,6 @@
       : 'Earned by your work on Social Tap: successful campaigns, content brands use, and replying fast. Brands see them on your profile.')
       + ' Different from course badges, which you get for finishing training.</p></div><span class="ach-count"><b>' + got.length + '</b> of ' + list.length + ' earned</span></div>';
     box.classList.add('ach-wrap'); if (compact) box.classList.add('ach-compact');
-    box.innerHTML = head + '<ul class="ach-list">' + (compact ? got.concat(list.filter(function (a) { return !earned(a); }).slice(0, 2)) : list).map(item).join('') + '</ul>';
+    box.innerHTML = head + '<ul class="ach-list">' + (compact ? got.concat(list.filter(function (a) { return !earned(a); })) : list).map(item).join('') + '</ul>';
   });
 })();

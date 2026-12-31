@@ -26,6 +26,11 @@
 
   var BIZ = { spring: 'Spring Edit', halo: 'Halo Hair Studio', grind: 'Grind & Co.' };
   var CREATORS = { maya: 'Maya R.', ben: 'Ben K.', sarah: 'Sarah M.', aisha: 'Aisha K.' };
+  // people from My collaborations who are in campaigns but have no demo login of their own: name, photo, handle (QA B-171)
+  var FACES = { james: ['James R.', 'ds-james-r.jpg', '@jamesr.coffee'], amy: ['Amy L.', 'ds-amy.jpg', '@amyeats.mcr'], matt: ['Matt T.', 'ds-matt.jpg', '@mattt.eats'], priya: ['Priya N.', 'hiw2-braids.jpg', '@priya.makes'], ravi: ['Ravi S.', 'hm-b-m3.jpg', '@ravi.reviews'], ella: ['Ella W.', 'hb-florist.jpg', '@ellaw.home'], lily: ['Lily P.', 'br-m2.jpg', '@lilyp.blooms'] };
+  function nameOf(cid) { return CREATORS[cid] || (FACES[cid] || [cid])[0]; }
+  // link clicks in the example data: the same numbers as the page visits in Sales & performance (QA B-170)
+  var CLICKS0 = { 'spring-edit': { maya: 200, ben: 340 }, 'halo-spring-slots': { sarah: 410 } };
 
   // ------------------------------------------------------------------ pages the brand has built (sales pages customers land on)
   // path is relative to the social-tap folder. kind = what a customer does there.
@@ -67,8 +72,12 @@
     { id: 'office-catering', title: 'Office catering', biz: 'grind', goal: 'enquire', comm: 12, flat: true, page: 'pg-catering', creators: ['aisha'], status: 'live', img: 'post11.jpg', seed: true },
     { id: 'barista-class', title: 'Barista class', biz: 'grind', goal: 'register', comm: 10, page: 'pg-class', creators: ['sarah'], status: 'live', img: 'post6.jpg', seed: true },
     // My campaigns (main app) that are not linked to a page yet: Campaign connections lets the brand connect them
-    { id: 'discover-our-new-menu', title: 'Discover Our New Menu', biz: 'grind', goal: 'content', comm: 10, page: '', creators: ['sarah'], status: 'live', img: 'post12.jpg', seed: true },
-    { id: 'weekend-brunch-buzz', title: 'Weekend Brunch Buzz', biz: 'grind', goal: 'content', comm: 10, page: '', creators: ['aisha'], status: 'live', img: 'post2.jpg', seed: true }
+    { id: 'discover-our-new-menu', title: 'Discover Our New Menu', biz: 'grind', goal: 'content', comm: 10, page: '', creators: ['sarah', 'aisha', 'lily'], ask: ['aisha', 'lily'], status: 'live', img: 'post12.jpg', seed: true },
+    { id: 'weekend-brunch-buzz', title: 'Weekend Brunch Buzz', biz: 'grind', goal: 'content', comm: 10, page: '', creators: ['james', 'amy', 'matt'], status: 'live', img: 'post2.jpg', seed: true },
+    { id: 'sunday-roast-pop-up', title: 'Sunday Roast Pop-up', biz: 'grind', goal: 'content', comm: 10, page: '', creators: ['matt'], status: 'live', img: 'hb-chef.jpg', seed: true },
+    { id: 'christmas-gift-cards', title: 'Christmas Gift Cards', biz: 'grind', goal: 'content', comm: 10, page: '', creators: ['priya'], status: 'live', img: 'goal-launch.jpg', seed: true },
+    { id: 'pumpkin-spice-return', title: 'Pumpkin Spice Return', biz: 'grind', goal: 'content', comm: 10, page: '', creators: ['ravi'], status: 'live', img: 'post6.jpg', seed: true },
+    { id: 'dog-friendly-cafe', title: 'Dog-Friendly Café', biz: 'grind', goal: 'content', comm: 10, page: '', creators: ['ella'], ask: ['ella'], status: 'live', img: 'post3.jpg', seed: true }
   ];
   function camps(biz) {
     fresh();
@@ -79,7 +88,7 @@
       if (Object.prototype.hasOwnProperty.call(S.conn, c.id)) c.page = S.conn[c.id];
       c.win = +c.win || 7; c.slug = c.slug || c.id;
       var j = S.joined[c.id] || {};
-      c.people = (c.creators || []).map(function (cid) { return { id: cid, name: CREATORS[cid] || cid, st: j[cid] || (c.seed ? 'accepted' : 'invited') }; });
+      c.people = (c.creators || []).map(function (cid) { return { id: cid, name: nameOf(cid), st: j[cid] || (c.seed && (c.ask || []).indexOf(cid) < 0 ? 'accepted' : 'invited') }; });
     });
     return biz && biz !== 'all' ? l.filter(function (c) { return c.biz === biz; }) : l;
   }
@@ -159,8 +168,8 @@
     if (!p) return { error: 'unlinked', camp: c };
     return { camp: c, page: p, href: url(p.path) + (p.path.indexOf('?') > -1 ? '&' : '?') + 'via=' + encodeURIComponent(cid) + '&k=' + encodeURIComponent(c.id) };
   }
-  function attr() { fresh(); var a = S.attr; if (!a || Date.now() - a.at > (a.win || 7) * 864e5) return null; var c = camp(a.camp); return c ? { camp: c, creator: a.creator, name: CREATORS[a.creator] || a.creator, page: page(a.page) } : null; }
-  function clicks(campId, cid) { fresh(); return S.clicks.filter(function (k) { return (!campId || k.camp === campId) && (!cid || k.creator === cid); }).length; }
+  function attr() { fresh(); var a = S.attr; if (!a || Date.now() - a.at > (a.win || 7) * 864e5) return null; var c = camp(a.camp); return c ? { camp: c, creator: a.creator, name: nameOf(a.creator), page: page(a.page) } : null; }
+  function clicks(campId, cid) { fresh(); var n0 = 0; Object.keys(CLICKS0).forEach(function (k) { if (!campId || k === campId) Object.keys(CLICKS0[k]).forEach(function (p) { if (!cid || p === cid) n0 += CLICKS0[k][p]; }); }); return n0 + S.clicks.filter(function (k) { return (!campId || k.camp === campId) && (!cid || k.creator === cid); }).length; }
 
   // ------------------------------------------------------------------ a customer buys, books, enquires or claims
   // o = { kind, biz, item, list, paid, due, value, ref, buyer, when, ts }
@@ -217,7 +226,7 @@
     NOW: NOW, ROOT: ROOT, url: url, BIZ: BIZ, CREATORS: CREATORS,
     pages: pages, page: page, addPage: addPage,
     camps: camps, camp: camp, publish: publish, remove: remove, connect: connect, join: join, invite: invite,
-    trackPath: trackPath, trackUrl: trackUrl, trackLabel: trackLabel, arrive: arrive, attr: attr, clicks: clicks,
+    trackPath: trackPath, trackUrl: trackUrl, trackLabel: trackLabel, arrive: arrive, attr: attr, clicks: clicks, FACES: FACES, nameOf: nameOf,
     sale: sale, note: note, feed: feed, reset: reset
   };
 })();
