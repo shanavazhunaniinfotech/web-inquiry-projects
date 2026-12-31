@@ -37,7 +37,7 @@
   var NOTES = {
     cover: 'One page that lets you review every screen, or walk the full member flow from login to feedback.',
     login: 'A calm, branded front door. It sets the tone (warm, premium, personal) before the member sees a single number.',
-    home: 'This screen answers the RFP\'s four questions. The one next step is the biggest thing on the page, progress is a single ring rather than a chart, and wins are celebrated before any to-do list. Four menu items in total.',
+    home: 'This screen answers the RFP\'s four questions. The one next step is the biggest thing on the page, progress is a single ring rather than a chart, and wins are celebrated before any to-do list. Every feature is still one click away in the menu.',
     journey: 'Your real 10-stage Client Journey drawn as a road. The "dashes between the dots" become literal, the traffic lights are your green, yellow and red framework, and every stage finishes in the same four moves: learn, use, measure, verified.',
     action: 'Learn → Use it → Report, unlocked one at a time so the member never faces the whole curriculum. "Why this matters" turns the action into dollars, and "You\'re done when…" removes any guessing.',
     lms: 'Lessons stay in TalentLMS. The member jumps in with a clear banner and one button home. In the build, completion syncs back automatically, so the member never marks a lesson done twice.',
@@ -69,8 +69,19 @@
     if (items.length) gsap.fromTo(items, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .75, stagger: .06, ease: 'power3.out', clearProps: 'transform,opacity' });
   }
 
+  /* ---------------- added screens (features.js, coach.js) ---------------- */
+  window.PPS.toast = toast; window.PPS.celebrate = function () { confetti(); };
+  $('#coachNav').innerHTML = window.PPS.coachNav.map(function (x) { return '<a href="#' + x[0] + '" data-nav="' + x[0] + '" data-ic="' + x[2] + '">' + x[1] + '</a>'; }).join('');
+  $$('[data-ic]').forEach(function (a) { var k = a.getAttribute('data-ic'); a.insertAdjacentHTML('afterbegin', window.PPS.svg(k)); });
+  [['journey', 'journey'], ['results', 'numbers'], ['community', 'community']].forEach(function (x) {
+    var s = $('[data-screen="' + x[0] + '"]');
+    s.insertAdjacentHTML('afterbegin', '<div class="m-head"><div class="m-head__top"><span class="wordmark wordmark--dark wordmark--sm">The Profitable <em>Portrait</em> Studio</span><a href="#more" class="avatar avatar--me" aria-label="Menu">ME</a></div></div>' + window.PPS.subnav(x[1], x[0]));
+  });
+
   /* ---------------- router ---------------- */
-  var APP = ['home', 'journey', 'action', 'lms', 'results', 'community'];
+  var PPS = window.PPS;
+  var APP = ['home', 'journey', 'action', 'lms', 'results', 'community'].concat(PPS.order);
+  var GROUP = { results: 'numbers', lms: 'learn', action: 'action' };
   var ALL = ['cover', 'login', 'site'].concat(APP);
   var hooks = {};
 
@@ -83,12 +94,15 @@
     }
     $$('.screen').forEach(function (s) { s.classList.toggle('is-active', s.getAttribute('data-screen') === r); });
     document.body.classList.toggle('in-app', APP.indexOf(r) > -1);
-    $$('[data-nav]').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === r || (r === 'lms' && a.getAttribute('data-nav') === 'action')); });
+    var area = GROUP[r] || PPS.groups[r] || r, coach = area === 'coach';
+    document.body.classList.toggle('coach', coach);
+    $$('[data-nav]').forEach(function (a) { var n = a.getAttribute('data-nav'); a.classList.toggle('on', n === r || (!coach && n === area) || (r === 'cmember' && n === 'cmembers')); });
+    $('#me').innerHTML = coach ? '<div class="avatar avatar--dh">DH</div><div class="me__txt"><strong>David Hilton</strong><small>Coach</small></div>' : '<div class="avatar avatar--me">ME</div><div class="me__txt"><strong>Maya Ellison</strong><small>Ellison Portrait Co.</small></div>';
     $$('.proto__links a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + r); });
     var screen = $('[data-screen="' + r + '"]');
     $('#crumb').textContent = screen.getAttribute('data-title').replace('&amp;', '&');
     $('#protoScreen').textContent = screen.getAttribute('data-title').replace('&amp;', '&');
-    $('#protoNote').textContent = NOTES[r] || '';
+    $('#protoNote').textContent = NOTES[r] || PPS.notes[r] || '';
     document.title = screen.getAttribute('data-title').replace('&amp;', '&') + ' · The Profitable Portrait Studio';
     window.scrollTo(0, 0);
     enter(screen);
