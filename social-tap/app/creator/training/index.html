@@ -55,6 +55,18 @@
     .tr-lessons li.now .n { background: var(--pink); color: #fff; }
     .tr-lessons li small { margin-left: auto; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
     .tr-mhead { display: flex; gap: 14px; align-items: center; margin-top: 4px; }
+    /* the lesson view (C-277) */
+    .tr-lessons li button { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; } .tr-lessons li button:hover { color: var(--pink); }
+    .tl-list .tr-tb { border: 0; background: none; }
+    .ls-screen { position: relative; overflow: hidden; display: grid; place-items: center; height: 230px; border-radius: 18px; font-size: 76px; margin-top: 14px; }
+    .ls-screen > i { transition: transform .3s; } .ls-screen.is-playing > i { animation: lsmove 2.4s ease-in-out infinite alternate; }
+    @keyframes lsmove { to { transform: scale(1.12) rotate(-4deg); } }
+    .ls-ctl { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: rgba(14,14,18,.78); color: #fff; font-size: 12.5px; font-weight: 700; }
+    .ls-ctl button { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--pink); font-size: 18px; cursor: pointer; }
+    #ls-prev:disabled { opacity: .45; cursor: default; }
+    .ls-bar { flex: 1; height: 5px; border-radius: 5px; background: rgba(255,255,255,.35); overflow: hidden; } .ls-bar span { display: block; width: 0; height: 100%; background: var(--pink); }
+    .ls-tips { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14.5px; } .ls-tips li { display: flex; gap: 8px; } .ls-tips i { color: var(--green); font-size: 17px; margin-top: 2px; flex: none; }
+    @media (prefers-reduced-motion: reduce) { .ls-screen.is-playing > i { animation: none; } }
     @media (max-width: 1100px) { .tr-badges { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 680px) {
       .tr-cont { grid-template-columns: minmax(0, 1fr); padding: 20px; gap: 14px; }
@@ -88,15 +100,7 @@
     <div class="stat"><div class="stat-ic amber"><i class="ph-duotone ph-medal"></i></div><div><div class="stat-label">Badges earned</div><div class="stat-val">2 of 6</div><div class="stat-foot">Shown on your profile</div></div></div>
   </section>
 
-  <section class="grid g-2 tr-tracks">
-      <div class="card">
-        <div class="card-head"><div><h2><i class="ph-duotone ph-path"></i>First share track</h2><p>For new community members · 1h 10m</p></div><span class="badge b-pink no-dot">2 of 3 done</span></div>
-        <div class="tl-list"><div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-check"></i></span><div><b>Social Tap 101 for our community</b><small>20 min · Completed</small></div><button class="link" style="border:0;background:none" data-course="0">Review</button></div><div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-check"></i></span><div><b>Honest reviews and #ad rules</b><small>15 min · Completed</small></div><button class="link" style="border:0;background:none" data-course="5">Review</button></div><div class="tl-item now"><span class="tl-dot"><i class="ph-fill ph-play"></i></span><div><b>Create content brands love</b><small>35 min · In progress</small></div><button class="link" style="border:0;background:none" data-course="1">Continue</button></div></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><div><h2><i class="ph-duotone ph-path"></i>Creator track</h2><p>For people who want to make more content · 1h 40m</p></div><span class="badge b-pink no-dot">0 of 3 done</span></div>
-        <div class="tl-list"><div class="tl-item now"><span class="tl-dot"><i class="ph-fill ph-play"></i></span><div><b>Filming natural UGC videos</b><small>45 min · In progress</small></div><button class="link" style="border:0;background:none" data-course="4">Continue</button></div><div class="tl-item "><span class="tl-dot"></span><div><b>Grow your reach</b><small>30 min · Up next</small></div><button class="link" style="border:0;background:none" data-course="2">Start</button></div><div class="tl-item "><span class="tl-dot"></span><div><b>Get paid and build your profile</b><small>25 min · Up next</small></div><button class="link" style="border:0;background:none" data-course="3">Start</button></div></div>
-      </div>
+  <section class="grid g-2 tr-tracks" id="tr-tracks">
   </section>
 
   <section class="stack" style="gap:12px" id="courses">
@@ -127,7 +131,21 @@
     <p class="muted mt-8" data-m-desc></p>
     <div class="meta mt-12" data-m-meta></div>
     <ol class="tr-lessons" data-m-list></ol>
-    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Close</button><button class="btn btn-primary" data-close data-m-go><i class="ph-bold ph-play"></i>Start</button></div>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Close</button><button class="btn btn-primary" type="button" data-m-go><i class="ph-bold ph-play"></i>Start</button></div>
+  </div>
+</div>
+
+<div class="modal" id="m-lesson" role="dialog" aria-modal="true" aria-labelledby="ls-h">
+  <div class="modal-box" style="width:min(680px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <button type="button" class="op-bp-back" id="ls-back"><i class="ph-bold ph-arrow-left"></i>All lessons</button>
+    <div class="ls-screen" id="ls-screen"><i aria-hidden="true"></i><div class="ls-ctl"><button type="button" id="ls-play" aria-label="Play lesson"><i class="ph-fill ph-play"></i></button><span class="ls-bar"><span></span></span><span id="ls-time"></span></div></div>
+    <p class="small pk strong mt-16" id="ls-n"></p>
+    <h2 class="tr-modal-h mt-8" id="ls-h" tabindex="-1"></h2>
+    <p class="mt-8" id="ls-p"></p>
+    <ul class="ls-tips" id="ls-tips"></ul>
+    <p class="xs muted mt-12">Design demo: the video plays as an example. The lesson text is complete.</p>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" type="button" id="ls-prev">Previous</button><button class="btn btn-primary" type="button" id="ls-next"></button></div>
   </div>
 </div>
 
@@ -151,11 +169,85 @@
 <script>
   (function () {
     const C = [{"t": "Social Tap 101 for our community", "d": "Set up your profile, connect your socials and make your first share.", "c": "Get started", "ty": "Course", "m": 20, "l": ["How Social Tap works", "Setting up your profile", "Connecting your socials", "Making your first share"], "done": 4, "ic": "hand-waving", "bg": "var(--pink-50)", "fg": "var(--pink)"}, {"t": "Create content brands love", "d": "Simple tips for great photos, short videos and honest reviews on your phone.", "c": "Content", "ty": "Course", "m": 35, "l": ["What brands are looking for", "Great photos on your phone", "Short videos that feel real", "Writing honest reviews", "Showing the product well", "Sending your content"], "done": 3, "ic": "camera", "bg": "#FFF0E3", "fg": "#FF7A1A"}, {"t": "Grow your reach", "d": "Engage your friends, family and followers and build trust over time.", "c": "Growth", "ty": "Course", "m": 30, "l": ["Who sees your posts", "Posting at the right time", "Talking with your followers", "Working with local groups", "Keeping it consistent"], "done": 0, "ic": "trend-up", "bg": "var(--blue-50)", "fg": "var(--blue)"}, {"t": "Get paid and build your profile", "d": "Pricing your posts and earning badges that unlock better rewards.", "c": "Earn", "ty": "Course", "m": 25, "l": ["How you get paid", "Protected payments explained", "Building a profile brands trust", "Badges and better rewards"], "done": 0, "ic": "coins", "bg": "var(--green-50)", "fg": "var(--green)"}, {"t": "Filming natural UGC videos", "d": "Hooks, talking to camera and short edits.", "c": "Video", "ty": "Video", "m": 45, "l": ["Hooks in the first 2 seconds", "Talking to camera", "Lighting and sound", "Filming the product", "B-roll that helps", "Short edits", "Sending your video"], "done": 2, "ic": "video-camera", "bg": "var(--purple-50)", "fg": "var(--purple)"}, {"t": "Honest reviews and #ad rules", "d": "Stay trusted and follow UK advertising rules.", "c": "Essential", "ty": "Video", "m": 15, "l": ["Why honesty wins", "When to use #ad", "Gifts, discounts and payments"], "done": 3, "ic": "scales", "bg": "#FFF6D6", "fg": "#C98F00"}, {"t": "Your first share in 10 minutes", "d": "Pick a brand you love and post your first share today.", "c": "Get started", "ty": "Video", "m": 10, "l": ["Pick a brand you love", "Post and tag your first share"], "done": 0, "ic": "lightning", "bg": "var(--pink-50)", "fg": "var(--pink)"}, {"t": "Phone photography basics", "d": "Light, angles and simple edits for scroll-stopping photos.", "c": "Content", "ty": "Course", "m": 20, "l": ["Finding good light", "Angles and framing", "Food and product shots", "Simple edits"], "done": 1, "ic": "aperture", "bg": "#FFF0E3", "fg": "#FF7A1A"}, {"t": "Writing captions people read", "d": "Short, honest captions that sound like you.", "c": "Content", "ty": "Video", "m": 15, "l": ["Start with a hook", "Sound like you", "Calls to action that work"], "done": 1, "ic": "text-aa", "bg": "#FFF0E3", "fg": "#FF7A1A"}, {"t": "Editing short videos on your phone", "d": "Cut, add captions and music in free apps.", "c": "Video", "ty": "Video", "m": 30, "l": ["Picking your best clips", "Cutting to the beat", "Adding captions", "Music and sound", "Exporting for each app"], "done": 3, "ic": "film-strip", "bg": "var(--purple-50)", "fg": "var(--purple)"}, {"t": "Building trust with your followers", "d": "Recommend with confidence and keep your audience loyal.", "c": "Growth", "ty": "Video", "m": 20, "l": ["Only share what you like", "Answering questions", "Keeping your audience loyal"], "done": 2, "ic": "handshake", "bg": "var(--blue-50)", "fg": "var(--blue)"}, {"t": "Pricing your posts fairly", "d": "Work out a price that is fair for you and for brands.", "c": "Earn", "ty": "Video", "m": 15, "l": ["What affects your price", "Working out your rate", "Agreeing a price with brands"], "done": 0, "ic": "tag", "bg": "var(--green-50)", "fg": "var(--green)"}, {"t": "Earning badges and perks", "d": "How badges work and the rewards they unlock.", "c": "Earn", "ty": "Video", "m": 15, "l": ["How badges work", "The six badges", "Perks you can unlock"], "done": 0, "ic": "medal", "bg": "var(--green-50)", "fg": "var(--green)"}, {"t": "Staying safe online", "d": "Protect your accounts, your privacy and your payments.", "c": "Essential", "ty": "Video", "m": 15, "l": ["Securing your accounts", "Protecting your privacy", "Spotting payment scams"], "done": 0, "ic": "shield-check", "bg": "#FFF6D6", "fg": "#C98F00"}];
+    // the words of every lesson, in the order of the list above: [what it says, tips]
+    const TXT = [
+      [['Brands post campaigns. You choose the ones you like, agree what to make and share it with your own followers.', 'You never need a big following|Every campaign shows the pay or reward before you say yes|Your chat, files and payment stay in one place'],
+       ['Your profile is the first thing a brand reads. Use a clear photo, say where you are and what you love to post about.', 'One friendly sentence about you is enough|Add your town, because many campaigns are local|Pick three topics, not ten'],
+       ['Connect the accounts you use most. Brands see your real numbers and your posts are counted for you.', 'Connect one account first, add more later|We can never post without you|You can disconnect at any time in Settings'],
+       ['Pick one campaign you would tell a friend about anyway. Read the brief, make the post and send it for approval.', 'Tag the brand exactly as the brief says|Add #ad when you are paid or gifted something|Reply to the first comments']],
+      [['Brands want real people, a clear view of the product and the one message from the brief.', 'Read the brief twice|Make a note of anything you must show|Your own style is why they chose you'],
+       ['Good light matters more than a good camera. Stand near a window and wipe the lens before you start.', 'Turn the flash off|Fill the frame with the product|Take ten photos and keep the best one'],
+       ['Start with the best moment, keep each clip to two or three seconds and speak as you would to a friend.', 'Film upright|Say the main point in the first line|Leave small mistakes in, they feel honest'],
+       ['Say what you liked, who it would suit and one thing to know before buying. Honest reviews are trusted reviews.', 'Try it properly first|Never claim something you did not see|Add #ad when it is paid or gifted'],
+       ['People want to see size, texture and how it is used. Show it in your hand and in its place.', 'Hold it still for two seconds|Turn the label to the camera|Show it before and after use'],
+       ['Check your work against the brief, then send it from your Content library. The brand approves it or asks for a change.', 'Name your file clearly|Send it a day before the deadline|Changes are normal, reply quickly']],
+      [['Your posts are shown first to people who already react to you. Their reactions help it reach new people.', 'Look at Analytics to see who follows you|Notice which posts are saved and shared|Make more of those'],
+       ['Post when your followers are online. For most people that is lunch time and early evening.', 'Check your best time in Analytics|Test two times for two weeks|Keep the one that works'],
+       ['Ask real questions and answer the replies. A short chat builds more trust than a perfect photo.', 'Reply in the first hour|Use names|Thank people who share your post'],
+       ['Local pages and groups are full of people near the brand. Share something useful, not only a promotion.', 'Read the group rules first|Tag the place|Offer a tip along with the offer'],
+       ['A steady pace beats a busy week and then silence. Choose a number of posts you can keep up.', 'Two or three a week is plenty|Film several posts in one day|Plan the next one before you post']],
+      [['When you accept a campaign, the brand pays the money in first. As soon as the brand approves, the money moves to your Available balance.', 'If the brand does not reply within 7 days, it is released automatically|Withdrawals arrive in 1 to 2 days|See every payment in Earnings'],
+       ['Protected means the money is already with Social Tap while you work, so you do not have to chase anyone.', 'Do not start before the payment shows as Protected|Keep your messages on Social Tap|Open a dispute if something goes wrong'],
+       ['Brands look for a clear photo, recent work and good reviews. Keep all three fresh.', 'Put your best six posts first|Ask happy brands for a review|Update your numbers and rates'],
+       ['Course badges show you have learned something. Achievement badges show what you have done. Brands see both.', 'Finish a course to earn its badge|Deliver on time to earn more|Members with badges unlock better rewards']],
+      [['You have about two seconds. Start with movement, a question or the finished result.', 'No long hello|Show the best part first|Put the point on screen as text'],
+       ['Look into the lens, not at yourself. Imagine one friend on the other side.', 'Keep notes next to the camera|Say it in your own words|Smile before you press record'],
+       ['Face the window and film in a quiet room. People forgive a dark picture sooner than bad sound.', 'Turn off the fan and the TV|Hold the phone closer to your voice|Do a ten second test'],
+       ['Show the product early, then again at the end. Film it from the front, in your hand and in use.', 'Clean it first|Keep the label sharp|Move slowly'],
+       ['B-roll is the extra footage between the talking parts: hands, places, small details.', 'Film five short clips each time|Hold every clip for three seconds|Match the clip to your words'],
+       ['Cut every pause. Then watch it once with no sound: it should still make sense.', 'Keep it under 45 seconds|Add captions|One song, played quietly'],
+       ['Export in high quality, watch it one last time and send it for approval.', '1080 × 1920 works everywhere|Check names and prices|Keep the original clips until it is approved']],
+      [['People come back to those who tell the truth. One honest "not for me" makes every "I love this" stronger.', 'Say who it suits|Mention one downside|Only share what you would buy'],
+       ['Use #ad when you were paid, gifted or earn from sales. Put it where people see it straight away.', 'At the start of the caption, not the end|Say it in the video too|Use the paid partnership label'],
+       ['A free lunch, a discount or a commission all count. If you got something for it, say so.', 'Gifted products need #ad too|Discount codes that earn you money need #ad|Not sure? Label it']],
+      [['Choose a place you already visit or a product you already use. The words will come by themselves.', 'Look in Opportunities near you|Start with a small campaign|Read the brief to the end'],
+       ['Take one photo or a short clip, say why you like it and tag the brand. That is your first share.', 'Copy the brand name exactly|Add #ad if it is paid or gifted|Send it for approval']],
+      [['Daylight from the side is the easiest light. Move closer to a window and turn the lamps off.', 'Avoid strong midday sun|Use white paper to brighten shadows|Cloudy days are great'],
+       ['Take the photo from above, from the side and from close up. One of them always wins.', 'Turn on the grid|Keep the lines straight|Leave some empty space'],
+       ['Food looks best fresh and from a low side angle. Products need a clean, simple background.', 'Wipe the plate edge|Add one small prop|Do not use heavy filters'],
+       ['Crop, brighten and add a little contrast. Stop before it looks edited.', 'Keep colours true|Use the same edit on a set|Compare it with the original']],
+      [['The first line decides if people read on. Start with a question, a number or a strong opinion.', 'Keep it under ten words|Leave the hashtags for the end|Read it out loud'],
+       ['Write as you talk. Short words, short sentences and one idea for each post.', 'Use words you really say|Cut the first sentence|One or two emoji are enough'],
+       ['Tell people one thing to do next: save it, visit, comment or use the code.', 'Only one request|Make it easy|Say what they get']],
+      [['Watch everything once and mark only the clips that made you smile or stop.', 'Keep about a third|Choose sharp clips|Start with the strongest one'],
+       ['Cut when the music hits or when the movement changes. It feels smooth without any effects.', 'Two to three seconds for each clip|Cut on movement|Skip the fancy transitions'],
+       ['Many people watch with no sound. Captions help everyone follow you.', 'Use large, clear text|Keep it away from the edges|Check the spelling'],
+       ['Music sets the mood, your voice carries the message. Keep the music low when you speak.', 'Use sounds the app allows|Business posts need cleared music|Record the voice again if it is noisy'],
+       ['Save one clean version first, then export for each app.', '9:16 for Reels, TikTok and Shorts|4:5 for the feed|No app logo on the video']],
+      [['Your followers trust your choices. Say no to campaigns that do not suit you.', 'Would you tell your best friend?|Try it before you post|Fewer, better posts'],
+       ['Answer questions honestly, even the awkward ones. Others are reading too.', 'Say if you do not know|Ask the brand for facts|Stay kind'],
+       ['Mix promotions with everyday posts, so people still come for you.', 'One promotion for every three posts|Share small updates|Celebrate your followers']],
+      [['Price depends on the time it takes, your reach and how long the brand may use the content.', 'A Reel takes longer than a Story|Ads and longer use cost more|Travel counts as time'],
+       ['Work out your hours, choose a fair hourly rate and add your costs. That is your starting price.', 'Write down how long the last one took|Add props and travel|Look at your price every few months'],
+       ['Say your price, what is included and by when. A friendly, clear message gets the quickest answer.', 'Suggest a smaller package instead of a big discount|Agree the number of changes|Keep the agreement on Social Tap']],
+      [['You earn a course badge when you finish a course. It appears on your profile by itself.', 'Badges stay on your profile|Brands can see them|Your progress is saved'],
+       ['There are six course badges: Getting Started, Content Creator, Rising Voice, Trusted Sharer, Results Pro and Community Champion.', 'Start with Getting Started|Each one shows a different skill|See yours on the Training page'],
+       ['Badges help brands choose you and open better rewards.', 'Early access to some campaigns|A stronger profile|More trust from new brands']],
+      [['Use a different password for every account and turn on two-step sign-in.', 'Use a password manager|Never share a code|Check which devices are signed in'],
+       ['Think before you show your street, your school or your daily routine.', 'Post the location after you leave|Hide letters and number plates|Use a separate email for work'],
+       ['Real brands pay through Social Tap. Be careful if somebody asks you to pay first or to move the chat elsewhere.', 'Never pay to get work|Keep payments on Social Tap|Report anything that feels wrong']]
+    ];
+    // finished lessons are kept in this browser
+    const LK = 'st-cr-learn', kept = (() => { try { return JSON.parse(localStorage.getItem(LK)) || {}; } catch (e) { return {}; } })();
+    C.forEach(c => { const n = kept[c.t]; if (n > c.done) c.done = Math.min(n, c.l.length); });
+    let last = kept._last >= 0 && C[kept._last] ? kept._last : 1;
+    const TRACKS = [['First share track', 'For new community members · 1h 10m', [0, 5, 1]], ['Creator track', 'For people who want to make more content · 1h 40m', [4, 2, 3]]];
+    const tracks = () => { document.getElementById('tr-tracks').innerHTML = TRACKS.map(([t, d, ids]) => {
+      const fin = i => C[i].done >= C[i].l.length;
+      return `<div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-path"></i>${t}</h2><p>${d}</p></div><span class="badge b-pink no-dot">${ids.filter(fin).length} of ${ids.length} done</span></div><div class="tl-list">` + ids.map(i => { const c = C[i], f = fin(i), go = !f && c.done > 0;
+        return `<div class="tl-item ${f ? 'done' : go ? 'now' : ''}"><span class="tl-dot">${f ? '<i class="ph-bold ph-check"></i>' : go ? '<i class="ph-fill ph-play"></i>' : ''}</span><div><b>${c.t}</b><small>${c.m} min · ${f ? 'Completed' : go ? 'In progress' : 'Up next'}</small></div><button type="button" class="link tr-tb" data-course="${i}" aria-label="${f ? 'Review' : go ? 'Continue' : 'Start'}: ${c.t}">${f ? 'Review' : go ? 'Continue' : 'Start'}</button></div>`; }).join('') + '</div></div>'; }).join(''); };
+    // every number on the page comes from the same list
+    const paint = () => {
+      stLearn(document.getElementById('my-learning'), C, { current: last, img: '../../../img/hm-c-main.jpg' }); tracks();
+      window.stMyCourses = C.filter(c => c.done > 0).map(c => ({ t: c.t, done: c.done, n: c.l.length, next: c.l[Math.min(c.done, c.l.length - 1)] }));
+      try { const x = document.getElementById('tr-lib').contentDocument.querySelector('.lib-mine input'); if (x) x.dispatchEvent(new Event('change')); } catch (e) { /* still loading */ }
+    };
     // the shared course library reads this for "View my courses" (Neil, 16 Dec 4:31 PM)
-    stLearn(document.getElementById('my-learning'), C, { current: 1, img: '../../../img/hm-c-main.jpg' });
-    window.stMyCourses = C.filter(c => c.done > 0).map(c => ({ t: c.t, done: c.done, n: c.l.length, next: c.l[Math.min(c.done, c.l.length - 1)] }));
+    paint();
     const m = document.getElementById('m-course'), q = s => m.querySelector(s);
+    let open = null;
     const openCourse = c => {
+      open = c;
       const n = c.l.length, per = Math.round(c.m / n);
       q('[data-m-ic]').style.cssText = 'background:' + c.bg + ';color:' + c.fg;
       q('[data-m-ic]').innerHTML = '<i class="ph-duotone ph-' + c.ic + '"></i>';
@@ -163,13 +255,39 @@
       q('[data-m-title]').textContent = c.t;
       q('[data-m-desc]').textContent = c.d;
       q('[data-m-meta]').innerHTML = '<span><i class="ph-fill ph-' + (c.ty === 'Video' ? 'play-circle' : 'graduation-cap') + '"></i>' + c.ty + '</span><span><i class="ph-bold ph-list-numbers"></i>' + n + ' lessons</span><span><i class="ph-bold ph-clock"></i>' + c.m + ' min</span>' + (c.done ? '<span><i class="ph-bold ph-check-circle"></i>' + c.done + ' of ' + n + ' done</span>' : '');
-      q('[data-m-list]').innerHTML = c.l.map((l, i) => '<li class="' + (i < c.done ? 'done' : (i === c.done ? 'now' : '')) + '"><span class="n">' + (i < c.done ? '✓' : i + 1) + '</span>' + l + '<small>' + (i < c.done ? 'Done' : per + ' min') + '</small></li>').join('');
+      q('[data-m-list]').innerHTML = c.l.map((l, i) => '<li class="' + (i < c.done ? 'done' : (i === c.done ? 'now' : '')) + '"><span class="n">' + (i < c.done ? '✓' : i + 1) + '</span><button type="button" data-lesson="' + i + '"' + (i === c.done ? ' aria-current="step"' : '') + '>' + l + '</button><small>' + (i < c.done ? 'Done' : per + ' min') + '</small></li>').join('');
       const all = c.done >= n, go = q('[data-m-go]');
       go.innerHTML = '<i class="ph-bold ph-' + (all ? 'arrow-counter-clockwise' : 'play') + '"></i>' + (all ? 'Review course' : (c.done ? 'Continue: lesson ' + (c.done + 1) : 'Start lesson 1'));
-      go.dataset.toast = all ? 'Opening "' + c.l[0] + '"' : 'Opening lesson ' + (c.done + 1) + ': ' + c.l[c.done];
+      go.dataset.at = all ? 0 : c.done;
       m.classList.add('is-on');
     };
     document.addEventListener('click', e => { const b = e.target.closest('[data-course]'); if (b) openCourse(C[+b.dataset.course]); });
+    // ---- the lesson view: a demo player and the lesson text; finishing a lesson moves the progress everywhere (C-277) ----
+    const lm = document.getElementById('m-lesson'), el = s => document.getElementById(s); let at = 0, timer = 0, sec = 0, tot = 60;
+    const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    const bar = () => { lm.querySelector('.ls-bar span').style.width = sec / tot * 100 + '%'; el('ls-time').textContent = mmss(sec) + ' / ' + mmss(tot); };
+    const play = on => { clearInterval(timer); el('ls-screen').classList.toggle('is-playing', on); el('ls-play').setAttribute('aria-label', on ? 'Pause lesson' : 'Play lesson'); el('ls-play').innerHTML = `<i class="ph-fill ph-${on ? 'pause' : 'play'}"></i>`; if (!on) return; if (sec >= tot) sec = 0; timer = setInterval(() => { sec = Math.min(tot, sec + .25); bar(); if (sec >= tot) play(false); }, 250); };
+    const lesson = i => {
+      const c = open, n = c.l.length, x = TXT[C.indexOf(c)][i], end = i === n - 1; at = i; sec = 0; tot = Math.round(c.m / n) * 60; play(false); bar();
+      el('ls-screen').style.background = c.bg; el('ls-screen').style.color = c.fg; el('ls-screen').firstElementChild.className = 'ph-duotone ph-' + c.ic;
+      el('ls-n').textContent = c.t + ' · Lesson ' + (i + 1) + ' of ' + n + ' · ' + Math.round(c.m / n) + ' min'; el('ls-h').textContent = c.l[i]; el('ls-p').textContent = x[0];
+      el('ls-tips').innerHTML = x[1].split('|').map(s => '<li><i class="ph-bold ph-check-circle"></i>' + s + '</li>').join('');
+      el('ls-prev').disabled = !i; el('ls-next').innerHTML = (end ? 'Finish course' : 'Done, next lesson') + ' <i class="ph-bold ph-arrow-right"></i>';
+      m.classList.remove('is-on'); lm.classList.add('is-on'); lm.querySelector('.modal-box').scrollTop = 0; setTimeout(() => el('ls-h').focus({ preventScroll: true }), 30);
+    };
+    q('[data-m-go]').addEventListener('click', e => lesson(+e.currentTarget.dataset.at));
+    q('[data-m-list]').addEventListener('click', e => { const b = e.target.closest('[data-lesson]'); if (b) lesson(+b.dataset.lesson); });
+    el('ls-play').addEventListener('click', () => play(!el('ls-screen').classList.contains('is-playing')));
+    el('ls-prev').addEventListener('click', () => lesson(Math.max(0, at - 1)));
+    el('ls-back').addEventListener('click', () => { lm.classList.remove('is-on'); openCourse(open); });
+    el('ls-next').addEventListener('click', () => {
+      const c = open, n = c.l.length, was = c.done;
+      // lessons count in order: finishing one also marks the ones before it
+      if (at + 1 > c.done) { c.done = at + 1; kept[c.t] = c.done; last = kept._last = C.indexOf(c); try { localStorage.setItem(LK, JSON.stringify(kept)); } catch (e) { /* private mode */ } paint(); }
+      if (at < n - 1) return lesson(at + 1);
+      lm.classList.remove('is-on'); openCourse(c); window.stToast(c.done >= n && was < n ? 'Course finished: ' + c.t : 'That was the last lesson');
+    });
+    new MutationObserver(() => { if (lm.classList.contains('is-on')) return; play(false); }).observe(lm, { attributes: true, attributeFilter: ['class'] });
     // the course library frame opens the same pop-up (QA W-101)
     window.stOpenCourse = t => { const c = C.find(x => x.t === t); if (c) openCourse(c); return !!c; };
     // search within the course grid

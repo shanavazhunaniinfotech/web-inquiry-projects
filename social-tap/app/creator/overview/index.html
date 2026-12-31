@@ -36,16 +36,28 @@
     .co-bal > div:first-child { background: var(--ink); border-color: var(--ink); color: #fff; }
     .co-bal > div:first-child .stat-label { color: rgba(255,255,255,.7); }
     .co-bal > div:first-child .stat-val { color: #fff; }
-    .co-plat { display: grid; grid-template-columns: 110px 1fr 56px 58px; gap: 12px; align-items: center; font-size: 13.5px; }
+    .co-plat { display: grid; grid-template-columns: 110px 1fr 56px 70px; gap: 12px; align-items: center; font-size: 13.5px; }
     .co-plat > span:first-child { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
     .co-plat i { font-size: 18px; }
     .co-plat b { text-align: right; color: var(--ink); }
     @media (max-width: 680px) { .co-opp .body { padding: 18px 14px 0; } .co-opp .foot { padding: 0 14px 16px; } .co-opp .thumb .logo-mark { left: 11px; } }   /* QA A-003 */
     @media (max-width: 1100px) { .co-two { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 900px) {
-      .co-rec { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(260px, 82%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: thin; }
+      /* whole cards only: two on tablets, one on phones, with arrows and dots (QA C-234, C-235) */
+      .co-rec { --gap: 16px; gap: var(--gap); grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - var(--gap)) / 2); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+      .co-rec::-webkit-scrollbar { display: none; }
       .co-rec > * { scroll-snap-align: start; }
     }
+    @media (max-width: 680px) { .co-rec { grid-auto-columns: 100%; } }
+    .co-nav { display: none; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
+    @media (max-width: 900px) { .co-nav { display: flex; } }
+    .co-nav .pg-btn { width: 40px; padding: 0; justify-content: center; }
+    .co-dots { display: flex; } .co-dots button { width: 26px; height: 32px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+    .co-dots button::before { content: ''; width: 9px; height: 9px; border-radius: 999px; background: #DDD3DB; transition: width .2s, background .2s; }
+    .co-dots button.is-on::before { width: 20px; background: var(--pink); }
+    /* number cards: no empty space on tablets (QA C-236), all the same width on phones (QA C-237) */
+    @media (min-width: 681px) and (max-width: 1100px) { .co-nums.co-nums { grid-template-columns: repeat(6, minmax(0, 1fr)); } .co-nums > .stat { grid-column: span 2; } .co-nums > .stat:nth-child(n+4) { grid-column: span 3; } }
+    @media (max-width: 680px) { .co-nums.co-nums { grid-template-columns: minmax(0, 1fr); } .co-nums > .stat { flex-direction: row; align-items: center; } .co-nums > .stat .stat-val { margin-top: 2px; } .co-nums > .stat .stat-foot { margin-top: 4px; } }
     @media (min-width: 681px) and (max-width: 900px) { .co-three > :last-child { grid-column: 1 / -1; } }
     @media (max-width: 680px) {
       .co-bal { grid-template-columns: minmax(0, 1fr); }
@@ -57,6 +69,8 @@
     .co-inv[hidden] { display: none; }
     .co-inv > i { font-size: 30px; color: var(--pink); flex: none; }
     .co-inv > div { flex: 1 1 260px; min-width: 0; }
+    @media (min-width: 681px) { .co-inv > div { flex-basis: 200px; } .co-inv > .btn { padding: 0 16px; } }
+    @media (max-width: 680px) { .co-inv > div { flex-basis: 220px; } .co-inv > .btn { flex: 1 1 auto; justify-content: center; padding: 0 12px; font-size: 14px; } }
     .co-inv b { display: block; font-size: 16px; }
     .co-inv span { font-size: 14px; color: var(--muted); }
 </style>
@@ -94,92 +108,93 @@
     <div class="ai-act"><a class="btn btn-primary" href="../opportunities/">View matches <i class="ph-bold ph-arrow-right"></i></a></div>
   </section>
 
-  <section class="grid g-5 keep-2">
+  <section class="grid g-5 keep-2 co-nums">
     <a class="stat" href="../opportunities/"><div class="stat-ic"><i class="ph-duotone ph-megaphone-simple"></i></div><div><div class="stat-label">New opportunities</div><div class="stat-val">8</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>60%</span>vs last week</div></div></a>
     <a class="stat" href="../collaborations/"><div class="stat-ic purple"><i class="ph-duotone ph-handshake"></i></div><div><div class="stat-label">Active collaborations</div><div class="stat-val">4</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>33%</span>vs last week</div></div></a>
-    <a class="stat" href="../collaborations/"><div class="stat-ic amber"><i class="ph-duotone ph-clipboard-text"></i></div><div><div class="stat-label">Pending approvals</div><div class="stat-val" data-await-n>1</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>50%</span>vs last week</div></div></a>
-    <a class="stat" href="../earnings/"><div class="stat-ic green"><i class="ph-duotone ph-coins"></i></div><div><div class="stat-label">Earned this month</div><div class="stat-val">£1,480.00</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>21%</span>vs last month</div></div></a>
-    <a class="stat" href="../analytics/"><div class="stat-ic blue"><i class="ph-duotone ph-users-three"></i></div><div><div class="stat-label">Total measured reach</div><div class="stat-val">1.4M</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>28%</span>vs last month</div></div></a>
+    <a class="stat" href="../collaborations/#awaiting"><div class="stat-ic amber"><i class="ph-duotone ph-clipboard-text"></i></div><div><div class="stat-label">Pending approvals</div><div class="stat-val" data-await-n>1</div><div class="stat-foot" id="co-await">GlowSkin · reply due 17 Dec</div></div></a>
+    <a class="stat" href="../earnings/"><div class="stat-ic green"><i class="ph-duotone ph-coins"></i></div><div><div class="stat-label">Earned this month</div><div class="stat-val">£1,480.00</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>£1,080.00</span>more than November</div></div></a>
+    <a class="stat" href="../analytics/"><div class="stat-ic blue"><i class="ph-duotone ph-users-three"></i></div><div><div class="stat-label">Total measured reach</div><div class="stat-val">1.04M</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>24.1%</span>vs previous 30 days</div></div></a>
   </section>
 
   <section class="card">
     <div class="card-head"><div><h2><i class="ph-duotone ph-megaphone-simple"></i>Recommended opportunities</h2><p>Hand-picked for you based on your audience, content and interests.</p></div><a class="link" href="../opportunities/">View all opportunities <i class="ph-bold ph-arrow-right"></i></a></div>
     <div class="grid g-3 co-rec hscroll">
-      <article class="card co-opp">
+      <article class="card co-opp" data-t="New Winter Menu">
         <div class="thumb" style="overflow:visible"><div style="position:absolute;inset:0;overflow:hidden"><img src="../../../img/feed6.jpg" alt=""></div><span class="tl badge b-ink no-dot"><i class="ph-fill ph-fire" style="color:var(--tap-pink)"></i>Featured</span><span class="logo-mark" style="background:#4A2C1D">GRIND<br>&amp; CO.</span></div>
         <div class="body" style="padding-top:28px">
           <div class="row-between"><small class="muted strong" style="font-size:13px">Grind &amp; Co.</small><span class="badge b-pink no-dot">98% match</span></div>
           <h3>New Winter Menu</h3>
-          <p>Help us showcase our new seasonal drinks and food menu with an authentic, on-brand reel.</p>
+          <p>Help us showcase our new winter drinks and food menu with an authentic, on-brand reel.</p>
           <div class="meta"><span><i class="ph-duotone ph-video-camera"></i>Instagram Reel</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 20 Dec 2026</span></div>
           <div class="reward">£250</div>
         </div>
-        <div class="foot"><a class="btn btn-sm btn-ghost" href="../opportunities/"><i class="ph-bold ph-file-text"></i>View brief</a><button class="btn btn-sm btn-primary" data-toast="Application sent to Grind &amp; Co.">Apply <i class="ph-bold ph-arrow-right"></i></button></div>
+        <div class="foot"><a class="btn btn-sm btn-ghost" href="../opportunities/?opp=winter-menu"><i class="ph-bold ph-file-text"></i>View brief</a><a class="btn btn-sm btn-primary" data-apply href="../opportunities/?opp=winter-menu&amp;apply=1">Apply <i class="ph-bold ph-arrow-right"></i></a></div>
       </article>
-      <article class="card co-opp">
-        <div class="thumb" style="overflow:visible"><div style="position:absolute;inset:0;overflow:hidden"><img src="../../../img/post8.jpg" alt=""></div><span class="logo-mark" style="background:#E8A0B4">GLOW<br>SKIN</span></div>
+      <article class="card co-opp" data-t="Visit &amp; share the Winter Market">
+        <div class="thumb" style="overflow:visible"><div style="position:absolute;inset:0;overflow:hidden"><img src="../../../img/cr-market.webp" alt=""></div><span class="logo-mark" style="background:#7B4FD6">MCR<br>MKT</span></div>
         <div class="body" style="padding-top:28px">
-          <div class="row-between"><small class="muted strong" style="font-size:13px">GlowSkin</small><span class="badge b-pink no-dot">95% match</span></div>
-          <h3>UGC Video Series</h3>
-          <p>Create an authentic UGC-style video showing how you use and love GlowSkin in your routine.</p>
-          <div class="meta"><span><i class="ph-duotone ph-video-camera"></i>UGC video</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 6 Jan 2027</span></div>
-          <div class="reward">£1,200</div>
+          <div class="row-between"><small class="muted strong" style="font-size:13px">Manchester Winter Market</small><span class="badge b-pink no-dot">93% match</span></div>
+          <h3>Visit &amp; share the Winter Market</h3>
+          <p>Visit the market, capture 3–5 photos or a short video and share your experience.</p>
+          <div class="meta"><span><i class="ph-duotone ph-camera"></i>Visit &amp; share</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 20 Dec 2026</span></div>
+          <div class="reward">£150</div>
         </div>
-        <div class="foot"><a class="btn btn-sm btn-ghost" href="../opportunities/"><i class="ph-bold ph-file-text"></i>View brief</a><button class="btn btn-sm btn-primary" data-toast="Application sent to GlowSkin">Apply <i class="ph-bold ph-arrow-right"></i></button></div>
+        <div class="foot"><a class="btn btn-sm btn-ghost" href="../opportunities/?opp=winter-market"><i class="ph-bold ph-file-text"></i>View brief</a><a class="btn btn-sm btn-primary" data-apply href="../opportunities/?opp=winter-market&amp;apply=1">Apply <i class="ph-bold ph-arrow-right"></i></a></div>
       </article>
-      <article class="card co-opp">
-        <div class="thumb" style="overflow:visible"><div style="position:absolute;inset:0;overflow:hidden"><img src="../../../img/feed4.jpg" alt=""></div><span class="logo-mark" style="background:#F08A24">LOCAL<br>GYM</span></div>
+      <article class="card co-opp" data-t="Skincare Product Review">
+        <div class="thumb" style="overflow:visible"><div style="position:absolute;inset:0;overflow:hidden"><img src="../../../img/cr-skincare.webp" alt=""></div><span class="logo-mark" style="background:#9BC7B5">PURE<br>SKIN</span></div>
         <div class="body" style="padding-top:28px">
-          <div class="row-between"><small class="muted strong" style="font-size:13px">Local Gym</small><span class="badge b-pink no-dot">92% match</span></div>
-          <h3>Open Day Campaign</h3>
-          <p>Help us promote our upcoming open day and new member offers to your local audience.</p>
-          <div class="meta"><span><i class="ph-duotone ph-video-camera"></i>Reel or TikTok</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 3 Jan 2027</span></div>
-          <div class="reward">£500</div>
+          <div class="row-between"><small class="muted strong" style="font-size:13px">PureSkin</small><span class="badge b-pink no-dot">91% match</span></div>
+          <h3>Skincare Product Review</h3>
+          <p>Receive our skincare bundle, create honest content and share your genuine review.</p>
+          <div class="meta"><span><i class="ph-duotone ph-video-camera"></i>Content only</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 28 Dec 2026</span></div>
+          <div class="reward">£300</div>
         </div>
-        <div class="foot"><a class="btn btn-sm btn-ghost" href="../opportunities/"><i class="ph-bold ph-file-text"></i>View brief</a><button class="btn btn-sm btn-primary" data-toast="Application sent to Local Gym">Apply <i class="ph-bold ph-arrow-right"></i></button></div>
+        <div class="foot"><a class="btn btn-sm btn-ghost" href="../opportunities/?opp=skincare-review"><i class="ph-bold ph-file-text"></i>View brief</a><a class="btn btn-sm btn-primary" data-apply href="../opportunities/?opp=skincare-review&amp;apply=1">Apply <i class="ph-bold ph-arrow-right"></i></a></div>
       </article>
     </div>
+    <div class="co-nav" role="group" aria-label="More recommended opportunities"><button type="button" class="pg-btn" data-rec="-1" aria-label="Previous opportunity"><i class="ph-bold ph-caret-left"></i></button><span class="co-dots"></span><button type="button" class="pg-btn" data-rec="1" aria-label="Next opportunity"><i class="ph-bold ph-caret-right"></i></button></div>
   </section>
 
   <section class="grid g-3 co-three">
     <div class="card">
       <div class="card-head"><div><h2><i class="ph-duotone ph-handshake"></i>My collaborations</h2><p>Current and recent brand work.</p></div><a class="link" href="../collaborations/">View all <i class="ph-bold ph-arrow-right"></i></a></div>
       <div class="list">
-        <a class="li" href="../collaboration/"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="li-main"><b>Grind &amp; Co.</b><small>Discover Our New Menu · 20 Dec</small><span class="badge b-amber mt-8" data-grind-st>Revisions requested</span></div></a>
-        <a class="li" href="../collaborations/"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#E8A0B4">GLOW<br>SKIN</span><div class="li-main"><b>GlowSkin</b><small>UGC Video Series · 17 Dec</small><span class="badge b-blue mt-8">Awaiting approval</span></div></a>
-        <a class="li" href="../collaborations/"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#F08A24">LOCAL<br>GYM</span><div class="li-main"><b>Local Gym</b><small>Open Day Campaign · 22 Dec</small><span class="badge b-green mt-8">In production</span></div></a>
-        <a class="li" href="../collaborations/"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#9BC7B5">PURE<br>SKIN</span><div class="li-main"><b>PureSkin</b><small>New Range Reveal · 4 Dec</small><span class="badge mt-8">Completed</span></div></a>
+        <a class="li" href="../collaboration/?c=grind"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="li-main"><b>Grind &amp; Co.</b><small>Discover Our New Menu · 20 Dec</small><span class="badge b-amber mt-8" data-grind-st>Revisions requested</span></div></a>
+        <a class="li" href="../collaboration/?c=glowskin"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#E8A0B4">GLOW<br>SKIN</span><div class="li-main"><b>GlowSkin</b><small>UGC Video Series · 17 Dec</small><span class="badge b-blue mt-8">Awaiting approval</span></div></a>
+        <a class="li" href="../collaboration/?c=localgym"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#F08A24">LOCAL<br>GYM</span><div class="li-main"><b>Local Gym</b><small>Open Day Campaign · 22 Dec</small><span class="badge b-green mt-8" id="co-gym">In production</span></div></a>
+        <a class="li" href="../collaboration/?c=pureskin"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#9BC7B5">PURE<br>SKIN</span><div class="li-main"><b>PureSkin</b><small>New Range Reveal · 4 Dec</small><span class="badge mt-8">Completed</span></div></a>
       </div>
     </div>
 
     <div class="card">
       <div class="card-head"><div><h2><i class="ph-duotone ph-chat-circle-dots"></i>Recent messages</h2><p>Your latest brand conversations.</p></div><a class="link" href="../messages/">View all <i class="ph-bold ph-arrow-right"></i></a></div>
       <div class="list">
-        <a class="li" href="../messages/"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="li-main"><b>Grind &amp; Co.</b><small>Thanks for the draft reel, it looks great!</small></div><div style="text-align:right"><small class="muted xs">10:24</small><span class="unread" style="margin:4px 0 0 auto">1</span></div></a>
-        <a class="li" href="../messages/"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#E8A0B4">GLOW<br>SKIN</span><div class="li-main"><b>GlowSkin</b><small>Just a quick update on the timing…</small></div><small class="muted xs">09:17</small></a>
-        <a class="li" href="../messages/"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#F08A24">LOCAL<br>GYM</span><div class="li-main"><b>Local Gym</b><small>Can you confirm the location and time?</small></div><small class="muted xs">Yesterday</small></a>
+        <a class="li" href="../messages/?with=grind&amp;name=Grind%20%26%20Co."><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="li-main"><b>Grind &amp; Co.</b><small>Thanks for the draft! Could you update the opening shot…</small></div><div style="text-align:right"><small class="muted xs">10:24</small><span class="unread" id="co-unread" style="margin:4px 0 0 auto">1</span></div></a>
+        <a class="li" href="../messages/?with=glowskin&amp;name=GlowSkin"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#E8A0B4">GLOW<br>SKIN</span><div class="li-main"><b>GlowSkin</b><small>Thanks, we have your 3 videos. We'll reply by 17 Dec.</small></div><small class="muted xs">Yesterday</small></a>
+        <a class="li" href="../messages/?with=localgym&amp;name=Local%20Gym"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#F08A24">LOCAL<br>GYM</span><div class="li-main"><b>Local Gym</b><small>Hi Sarah! Just a reminder the Reel is due on 22 Dec…</small></div><small class="muted xs">Mon</small></a>
       </div>
     </div>
 
     <div class="card co-todo">
-      <div class="card-head"><div><h2><i class="ph-duotone ph-check-square"></i>To-do today</h2><p>Content, approvals and admin.</p></div><span class="small strong muted">3 left</span></div>
+      <div class="card-head"><div><h2><i class="ph-duotone ph-check-square"></i>To-do list</h2><p>Your next steps and when they are due.</p></div><span class="small strong muted" id="co-left" aria-live="polite">3 left</span></div>
       <div class="list" id="co-todo">
-        <label class="li"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--pink)"><div class="li-main"><b>Upload final reel</b><small>Grind &amp; Co. · Seasonal Menu</small></div><span class="badge b-pink no-dot">Today</span></label>
-        <label class="li"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--pink)"><div class="li-main"><b>Respond to updated brief</b><small>GlowSkin · UGC Video Series</small></div><span class="badge b-pink no-dot">Today</span></label>
-        <label class="li"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--pink)"><div class="li-main"><b>Send invoice details</b><small>Local Gym · Open Day Campaign</small></div><span class="badge b-amber no-dot">Tomorrow</span></label>
+        <label class="li"><input type="checkbox" data-td="inv" style="width:20px;height:20px;accent-color:var(--pink)"><div class="li-main"><b>Answer your invitations</b><small id="co-inv-t">StyleHub, Peak Nutrition and Northwest Escapes</small></div><span class="badge b-pink no-dot" id="co-inv-b">3 waiting</span></label>
+        <label class="li"><input type="checkbox" data-td="reel" style="width:20px;height:20px;accent-color:var(--pink)"><div class="li-main"><b>Upload the revised Reel</b><small>Grind &amp; Co. · Discover Our New Menu</small></div><span class="badge b-amber no-dot">Due 17 Dec</span></label>
+        <label class="li"><input type="checkbox" data-td="gym" style="width:20px;height:20px;accent-color:var(--pink)"><div class="li-main"><b>Make the Reel and TikTok</b><small>Local Gym · Open Day Campaign</small></div><span class="badge b-amber no-dot">Due 22 Dec</span></label>
       </div>
     </div>
   </section>
 
   <section class="grid g-2 co-two">
     <div class="card">
-      <div class="card-head"><div><h2><i class="ph-duotone ph-chart-line-up"></i>Performance snapshot</h2><p>Reach across platforms, last 30 days.</p></div><select class="select" aria-label="Metric" style="height:38px"><option>Reach</option><option>Engagement</option><option>Views</option></select></div>
-      <div class="chart" data-points="22,26,25,31,34,33,38,41,40,46,49,52,58" data-labels="10 Nov,17 Nov,24 Nov,1 Dec,8 Dec" data-peak="1.4M reach" aria-label="Reach over the last 30 days"></div>
-      <div class="stack mt-16" style="gap:12px">
-        <div class="co-plat"><span><i class="ph-fill ph-instagram-logo c-ig"></i>Instagram</span><div class="bar"><span style="--w:88%"></span></div><b>620K</b><span class="delta"><i class="ph-bold ph-arrow-up"></i>32%</span></div>
-        <div class="co-plat"><span><i class="ph-fill ph-tiktok-logo c-tt"></i>TikTok</span><div class="bar"><span style="--w:62%"></span></div><b>410K</b><span class="delta"><i class="ph-bold ph-arrow-up"></i>26%</span></div>
-        <div class="co-plat"><span><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</span><div class="bar"><span style="--w:34%"></span></div><b>210K</b><span class="delta"><i class="ph-bold ph-arrow-up"></i>18%</span></div>
-        <div class="co-plat"><span><i class="ph-fill ph-youtube-logo c-yt"></i>YouTube</span><div class="bar"><span style="--w:30%"></span></div><b>185K</b><span class="delta"><i class="ph-bold ph-arrow-up"></i>21%</span></div>
+      <div class="card-head"><div><h2><i class="ph-duotone ph-chart-line-up"></i>Performance snapshot</h2><p id="co-perf-p">Reach across platforms, last 30 days.</p></div><select class="select" id="co-metric" aria-label="Metric" style="height:38px"><option>Reach</option><option>Engagement</option><option>Views</option></select></div>
+      <div class="chart" data-points="22,26,25,31,34,33,38,41,40,46,49,52,58" data-labels="11 Nov,18 Nov,25 Nov,3 Dec,10 Dec" data-peak="1.04M reach" aria-label="Reach over the last 30 days"></div>
+      <div class="stack mt-16" id="co-plats" style="gap:12px">
+        <div class="co-plat"><span><i class="ph-fill ph-instagram-logo c-ig"></i>Instagram</span><div class="bar"><span style="--w:100%"></span></div><b>493K</b><span class="delta"><i class="ph-bold ph-arrow-up"></i>25.2%</span></div>
+        <div class="co-plat"><span><i class="ph-fill ph-tiktok-logo c-tt"></i>TikTok</span><div class="bar"><span style="--w:65%"></span></div><b>319K</b><span class="delta"><i class="ph-bold ph-arrow-up"></i>29.5%</span></div>
+        <div class="co-plat"><span><i class="ph-fill ph-facebook-logo c-fb"></i>Facebook</span><div class="bar"><span style="--w:33%"></span></div><b>165K</b><span class="delta"><i class="ph-bold ph-arrow-up"></i>14.8%</span></div>
+        <div class="co-plat"><span><i class="ph-fill ph-youtube-logo c-yt"></i>YouTube</span><div class="bar"><span style="--w:14%"></span></div><b>67K</b><span class="delta"><i class="ph-bold ph-arrow-up"></i>16.6%</span></div>
       </div>
     </div>
 
@@ -188,13 +203,13 @@
       <div class="co-bal">
         <div><div class="stat-label">Available balance</div><div class="stat-val" data-bal>£1,240.00</div><a class="btn btn-sm btn-primary btn-block mt-12" href="../earnings/">Withdraw <i class="ph-bold ph-arrow-right"></i></a></div>
         <div><div class="stat-label">Pending payout</div><div class="stat-val">£3,100.00</div><div class="stat-foot">Held safely for 4 collaborations</div></div>
-        <div><div class="stat-label">Next payout</div><div class="stat-val" style="font-size:22px">Fri 18 Dec 2026</div><div class="stat-foot">Includes <span data-bal>£1,240.00</span> approved earnings</div></div>
+        <div><div class="stat-label">Next payout</div><div class="stat-val" style="font-size:22px">Thu 17 Dec 2026</div><div class="stat-foot">Includes <span data-bal>£1,240.00</span> approved earnings</div></div>
       </div>
       <div class="list mt-16">
         <div class="li"><div class="li-ic" style="background:var(--green-50);color:var(--green)"><i class="ph-duotone ph-arrow-down-left"></i></div><div class="li-main"><b>PureSkin · New Range Reveal</b><small>Paid 4 Dec 2026</small></div><span class="num">+£300.00</span></div>
         <div class="li"><div class="li-ic" style="background:var(--green-50);color:var(--green)"><i class="ph-duotone ph-arrow-down-left"></i></div><div class="li-main"><b>BrightBricks · Build &amp; Create</b><small>Paid 2 Dec 2026</small></div><span class="num">+£650.00</span></div>
       </div>
-      <div class="note mt-16"><i class="ph-duotone ph-shield-check"></i>Every payment is held safely by Social Tap and released as soon as the brand approves your content.</div>
+      <div class="note mt-16"><i class="ph-duotone ph-shield-check"></i>Every payment is held safely by Social Tap and moves to your Available balance as soon as the brand approves. If the brand doesn't reply within 7 days, it's released automatically.</div>
     </div>
   </section>
 
@@ -205,12 +220,62 @@
 <script src="../../assets/version-sync.js"></script>
 <script src="../../assets/wallet.js"></script>
 <script>
-  document.querySelectorAll('#co-todo input').forEach(function (c) {
-    c.addEventListener('change', function () {
-      c.closest('.li').classList.toggle('is-done', c.checked);
-      if (c.checked && window.stToast) stToast('Task done. Nice work!');
+  (function () {
+    var $ = function (q, r) { return (r || document).querySelector(q); }, $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
+    function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && Array.isArray(v) === Array.isArray(d) ? v : d; } catch (e) { return d; } }
+    function paint() {
+      // the same three invitations as Opportunities and Messages ("st-cr-inv")
+      var o = read('st-cr-inv', {}), INV = { stylehub: 'StyleHub', peak: 'Peak Nutrition', nw: 'Northwest Escapes' };
+      window.coInv = Object.keys(INV).filter(function (k) { return !o[k]; }).map(function (k) { return INV[k]; });
+      $('#co-inv-t').textContent = coInv.length ? coInv.join(', ').replace(/, ([^,]*)$/, ' and $1') : 'All answered';
+      var b = $('#co-inv-b'); b.textContent = coInv.length ? coInv.length + ' waiting' : 'Done'; b.className = 'badge no-dot ' + (coInv.length ? 'b-pink' : 'b-green');
+      // a new version sent from the Library: Grind & Co. is waiting for approval too (version-sync.js)
+      var sent = /Awaiting/.test($('[data-grind-st]').textContent); 
+      // files sent from the collaboration page ("st-cr-sent"): the Open Day work is with the brand once both pieces are in
+      var gym = Object.keys((read('st-cr-sent', {}).localgym) || {}).length >= 2; if (gym) { $('#co-gym').className = 'badge b-blue mt-8'; $('#co-gym').textContent = 'Awaiting approval'; }
+      var wait = ['GlowSkin'].concat(sent ? 'Grind & Co.' : [], gym ? 'Local Gym' : []); $('[data-await-n]').textContent = wait.length; if (wait.length > 1) $('#co-await').textContent = wait.join(', ');
+      var ur = $('#co-unread'); if (ur && read('st-ms-read-creator', []).indexOf('grind') > -1) ur.remove();
+      // to-do list: ticks are kept, and the number follows them (QA C-256)
+      var done = read('st-cr-todo', []), left = 0;
+      $$('#co-todo input').forEach(function (c) {
+        var k = c.dataset.td; c.checked = done.indexOf(k) > -1 || (k === 'inv' && !coInv.length) || (k === 'reel' && sent) || (k === 'gym' && gym);
+        c.closest('.li').classList.toggle('is-done', c.checked); if (!c.checked) left++;
+      });
+      $('#co-left').textContent = left ? left + ' left' : 'All done';
+      // campaigns you applied to in Opportunities ("st-op-applied")
+      var ap = read('st-op-applied', []);
+      $$('.co-opp').forEach(function (c) { var a = $('[data-apply]', c); if (!a || ap.indexOf($('h3', c).textContent) < 0) return; a.className = 'btn btn-sm btn-ghost'; a.removeAttribute('data-apply'); a.href = a.href.replace('&apply=1', ''); a.innerHTML = 'Application sent <i class="ph-bold ph-check"></i>'; });
+    }
+    paint(); addEventListener('pageshow', function (e) { if (e.persisted) paint(); });
+    $('#co-todo').addEventListener('change', function (e) {
+      var k = e.target.dataset.td, d = read('st-cr-todo', []).filter(function (x) { return x !== k; }); if (e.target.checked) d.push(k);
+      try { localStorage.setItem('st-cr-todo', JSON.stringify(d)); } catch (x) { /* private mode */ }
+      var on = e.target.checked; paint(); if (on && window.stToast) stToast('Task done. Nice work!');
     });
-  });
+
+    // Performance snapshot: every number follows the chosen metric (QA C-255). The same numbers as Analytics, last 30 days. Order: Instagram, TikTok, Facebook, YouTube.
+    var M = {
+      Reach: { p: 'Reach across platforms, last 30 days.', pts: '22,26,25,31,34,33,38,41,40,46,49,52,58', peak: '1.04M reach', aria: 'Reach over the last 30 days', v: [[100, '493K', '25.2%'], [65, '319K', '29.5%'], [33, '165K', '14.8%'], [14, '67K', '16.6%']] },
+      Engagement: { p: 'Engagement rate across platforms, last 30 days.', pts: '4.1,4.2,4.1,4.3,4.4,4.3,4.4,4.5,4.6,4.5,4.6,4.7,4.8', min: 3.6, peak: '4.8% engagement', aria: 'Engagement rate over the last 30 days', v: [[91, '4.9%', '0.7 pp'], [100, '5.4%', '1.0 pp'], [63, '3.4%', '0.5 pp'], [80, '4.3%', '0.6 pp']] },
+      Views: { p: 'Views across platforms, last 30 days.', pts: '70,78,84,82,93,101,99,112,118,131,128,142,156', peak: '3.87M views', aria: 'Views over the last 30 days', v: [[100, '1.87M', '28.7%'], [66, '1.24M', '30.8%'], [29, '543K', '20.2%'], [11, '212K', '20.5%']] }
+    };
+    $('#co-metric').addEventListener('change', function () {
+      var m = M[this.value], ch = $('.co-two .chart'); $('#co-perf-p').textContent = m.p;
+      ch.dataset.points = m.pts; ch.dataset.peak = m.peak; ch.setAttribute('aria-label', m.aria); if (m.min) ch.dataset.min = m.min; else delete ch.dataset.min; if (ch._draw) ch._draw();
+      $$('#co-plats .co-plat').forEach(function (r, i) { $('.bar span', r).style.setProperty('--w', m.v[i][0] + '%'); $('b', r).textContent = m.v[i][1]; $('.delta', r).innerHTML = '<i class="ph-bold ph-arrow-up"></i>' + m.v[i][2]; });
+    });
+
+    // Recommended opportunities on tablets and phones: arrows and dots
+    var rec = $('.co-rec'), dots = $('.co-dots'), step = function () { return rec.children[1].offsetLeft - rec.children[0].offsetLeft; }, pages = 0;
+    function sync() {
+      var s = step(), max = rec.scrollWidth - rec.clientWidth, n = max > 4 && s ? Math.round(max / s) + 1 : 1, at = max > 4 ? Math.min(n - 1, Math.round(rec.scrollLeft / s)) : 0;
+      if (n !== pages) { pages = n; dots.innerHTML = Array.apply(null, Array(n)).map(function (_, i) { return '<button type="button" data-dot="' + i + '" aria-label="Go to position ' + (i + 1) + ' of ' + n + '"></button>'; }).join(''); }
+      $$('button', dots).forEach(function (b, i) { b.classList.toggle('is-on', i === at); if (i === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      $('[data-rec="-1"]').disabled = at === 0; $('[data-rec="1"]').disabled = at >= n - 1; rec._at = at;
+    }
+    $('.co-nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) rec.scrollTo({ left: step() * (b.dataset.dot !== undefined ? +b.dataset.dot : rec._at + +b.dataset.rec), behavior: 'smooth' }); });
+    rec.addEventListener('scroll', function () { requestAnimationFrame(sync); }, { passive: true }); addEventListener('resize', sync); sync();
+  })();
 </script>
 <script>
   // ST1 connected demo: campaign invites waiting for the creator you're viewing as (app/assets/st-link.js)
@@ -224,6 +289,7 @@
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     box.innerHTML = inv.length
       ? '<i class="ph-duotone ph-envelope-simple-open"></i><div><b>' + inv.length + ' campaign invite' + (inv.length > 1 ? 's' : '') + ' waiting</b><span>' + esc(inv.slice(0, 2).map(function (c) { return K.BIZ[c.biz] + ': "' + c.title + '"'; }).join(', ')) + (inv.length > 2 ? ' and more' : '') + '. Accept to get your tracking link.</span></div><a class="btn btn-primary" href="../opportunities/?camp=' + encodeURIComponent(inv[0].id) + '">See invites <i class="ph-bold ph-arrow-right"></i></a>'
+      : id === 'sarah' && window.coInv && coInv.length ? '<i class="ph-duotone ph-envelope-simple-open"></i><div><b>' + coInv.length + ' invitation' + (coInv.length > 1 ? 's' : '') + ' waiting</b><span>' + coInv.join(', ') + '. You also have ' + acc.length + ' campaign links to share.</span></div><a class="btn btn-ghost" href="../sales-sharing/#camp-links">My campaign links</a><a class="btn btn-primary" href="../opportunities/#invite">See invitations <i class="ph-bold ph-arrow-right"></i></a>'
       : '<i class="ph-duotone ph-link"></i><div><b>No invites waiting</b><span>You have ' + acc.length + ' campaign link' + (acc.length === 1 ? '' : 's') + ' to share.</span></div><a class="btn btn-ghost" href="../opportunities/#camp-invites">Campaign invites</a><a class="btn btn-ghost" href="../sales-sharing/#camp-links">My campaign links</a>';
     box.hidden = false;
   })();

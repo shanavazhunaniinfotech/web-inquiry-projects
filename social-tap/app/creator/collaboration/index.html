@@ -36,6 +36,14 @@
     .cd-drop { border: 2px dashed var(--pink-100); background: var(--pink-50); border-radius: 16px; padding: 26px; text-align: center; cursor: pointer; }
     .cd-drop i { font-size: 34px; color: var(--pink); }
     .cd-terms li { margin-bottom: 8px; }
+    .cd-drop:focus-within, .cd-drop.is-over { border-color: var(--pink); }
+    .cd-drop.is-bad { border-color: #C21F4A; }
+    .cd-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .cd-file { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; margin-top: 10px; }
+    .cd-file > img, .cd-file > video, .cd-file > i { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex: none; background: var(--pink-50); color: var(--pink); display: grid; place-items: center; font-size: 22px; }
+    .cd-file > div { flex: 1; min-width: 0; } .cd-file b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--ink); } .cd-file small { color: var(--muted); }
+    .cd-warn { display: flex; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--amber-50); color: #7A4B00; font-size: 13.5px; } .cd-warn i { font-size: 18px; flex: none; }
+    .mg-video { width: 220px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); } .mg-video .thumb { border-radius: 0; aspect-ratio: 4/3; }
     @media (max-width: 900px) { .cd-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 680px) {
       .cd-hero { grid-template-columns: minmax(0, 1fr); }
@@ -55,7 +63,7 @@
       <p>Your collaboration with Grind &amp; Co., Manchester.</p>
     </div>
     <div class="actions">
-      <a class="btn btn-ghost" href="../messages/"><i class="ph-bold ph-chat-circle-dots"></i>Message brand</a>
+      <a class="btn btn-ghost" href="../messages/?with=grind&amp;name=Grind%20%26%20Co."><i class="ph-bold ph-chat-circle-dots"></i>Message brand</a>
       <button class="btn btn-primary" data-open="m-upload"><i class="ph-bold ph-upload-simple"></i>Upload content</button>
     </div>
   </div>
@@ -70,9 +78,9 @@
         </div>
         <div class="cd-facts">
           <div><small>Deliverables</small><b>1× Instagram Reel<br>3× Stories</b></div>
-          <div><small>Due date</small><b>20 Dec 2026</b><br><small class="pk strong">10 days left</small></div>
+          <div data-due><small>Due date</small><b>20 Dec 2026</b><br><small class="pk strong">10 days left</small></div>
           <div><small>Payment</small><b>£150</b><br><small><i class="ph-fill ph-shield-check" style="color:var(--green)"></i> Protected</small></div>
-          <div><small>Progress</small><b>2 of 4 approved</b><div class="bar thin mt-8"><span style="--w:50%"></span></div></div>
+          <div><small>Progress</small><b>2 of 4 approved</b><br><small data-prog-n>1 to change, 1 to make</small><div class="bar thin mt-8"><span style="--w:50%"></span></div></div>
         </div>
       </div>
     </div>
@@ -90,11 +98,11 @@
   <!-- Overview -->
   <div data-pane-of="cd" data-pane="overview" class="grid g-main" style="align-items:start">
     <div class="stack" style="gap:20px">
-      <div class="card card-soft">
+      <div class="card card-soft" data-rev>
         <div class="card-head"><h2><i class="ph-duotone ph-arrows-clockwise"></i>Revisions requested</h2><small class="muted">Yesterday, 11:17</small></div>
         <p class="cd-quote">"Love the energy, Sarah! Two small changes please: open on the latte art pour instead of the shopfront, and mention the winter menu is only here until February."</p>
         <div class="who mt-12"><span class="logo-mark" style="width:34px;height:34px;font-size:8px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b style="font-size:13.5px">Neil D.</b><small>Owner, Grind &amp; Co.</small></div></div>
-        <div class="row wrap mt-16"><button class="btn btn-primary btn-sm" data-open="m-upload"><i class="ph-bold ph-upload-simple"></i>Upload revised Reel</button><a class="btn btn-ghost btn-sm" href="../messages/"><i class="ph-bold ph-chat-circle-dots"></i>Reply to Neil</a></div>
+        <div class="row wrap mt-16"><button class="btn btn-primary btn-sm" data-open="m-upload" data-up="reel"><i class="ph-bold ph-upload-simple"></i>Upload revised Reel</button><a class="btn btn-ghost btn-sm" href="../messages/?with=grind&amp;name=Grind%20%26%20Co."><i class="ph-bold ph-chat-circle-dots"></i>Reply to Neil</a></div>
       </div>
 
       <div class="card">
@@ -109,10 +117,10 @@
       <div class="card">
         <div class="card-head"><h2><i class="ph-duotone ph-list-checks"></i>Deliverables</h2></div>
         <div class="list">
-          <div class="li"><div class="li-ic"><i class="ph-fill ph-instagram-logo"></i></div><div class="li-main"><b>1× Instagram Reel</b><small>30–60 seconds · 1080 × 1920</small></div><span class="badge b-amber">Changes requested</span></div>
+          <div class="li" data-del="reel"><div class="li-ic"><i class="ph-fill ph-instagram-logo"></i></div><div class="li-main"><b>1× Instagram Reel</b><small>30–60 seconds · 1080 × 1920</small></div><span class="badge b-amber">Changes requested</span></div>
           <div class="li"><div class="li-ic"><i class="ph-duotone ph-circles-three"></i></div><div class="li-main"><b>Story 1 · The menu</b><small>15 seconds</small></div><span class="badge b-green">Approved</span></div>
           <div class="li"><div class="li-ic"><i class="ph-duotone ph-circles-three"></i></div><div class="li-main"><b>Story 2 · Behind the counter</b><small>15 seconds</small></div><span class="badge b-green">Approved</span></div>
-          <div class="li"><div class="li-ic"><i class="ph-duotone ph-circles-three"></i></div><div class="li-main"><b>Story 3 · Your visit</b><small>15 seconds</small></div><span class="badge">Not started</span></div>
+          <div class="li" data-del="s3"><div class="li-ic"><i class="ph-duotone ph-circles-three"></i></div><div class="li-main"><b>Story 3 · Your visit</b><small>15 seconds</small></div><span class="badge">Not started</span></div>
         </div>
       </div>
     </div>
@@ -130,13 +138,13 @@
         <div class="card-head"><h2><i class="ph-duotone ph-storefront"></i>Your contact</h2></div>
         <div class="who"><span class="logo-mark" style="width:44px;height:44px;font-size:10px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b>Neil D.</b><small>Owner · usually replies in 1 hour</small></div></div>
         <div class="meta mt-12"><span><i class="ph-duotone ph-map-pin"></i>14 Tib Street, Manchester</span></div>
-        <a class="btn btn-dark btn-sm btn-block mt-16" href="../messages/"><i class="ph-bold ph-chat-circle-dots"></i>Message brand</a>
+        <a class="btn btn-dark btn-sm btn-block mt-16" href="../messages/?with=grind&amp;name=Grind%20%26%20Co."><i class="ph-bold ph-chat-circle-dots"></i>Message brand</a>
       </div>
 
       <div class="card">
         <div class="card-head"><h2><i class="ph-duotone ph-calendar-dots"></i>Key dates</h2></div>
         <div class="list">
-          <div class="li"><div class="li-main"><b>Revised Reel due</b><small>3 days before deadline</small></div><span class="strong small">17 Dec</span></div>
+          <div class="li" data-kd="reel"><div class="li-main"><b>Revised Reel due</b><small>3 days before deadline</small></div><span class="strong small">17 Dec</span></div>
           <div class="li"><div class="li-main"><b>All content due</b><small>Final deadline</small></div><span class="strong small pk">20 Dec</span></div>
           <div class="li"><div class="li-main"><b>Go live</b><small>Post on your channels</small></div><span class="strong small">21 Dec</span></div>
         </div>
@@ -149,25 +157,25 @@
     <div class="card">
       <div class="card-head"><div><h2><i class="ph-duotone ph-images"></i>Content &amp; submissions</h2><p>Upload drafts, see feedback and submit for approval.</p></div><button class="btn btn-primary btn-sm" data-open="m-upload"><i class="ph-bold ph-upload-simple"></i>Upload content</button></div>
       <div>
-        <div class="cd-sub">
-          <div class="thumb"><img src="../../../img/feed6.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:28</span></div>
-          <div><h3>Instagram Reel · version 1</h3><p class="small muted">Uploaded 8 Dec 2026 · 1080 × 1920</p><span class="badge b-amber mt-8">Changes requested</span><p class="small mt-8">"Open on the latte art pour and mention it's only here until February."</p></div>
-          <div class="row wrap"><button class="btn btn-sm btn-ghost" data-toast="Playing Reel v1">Preview</button><button class="btn btn-sm btn-primary" data-open="m-upload">Upload v2</button></div>
+        <div class="cd-sub" data-sub="reel">
+          <div class="thumb" data-v1><img src="../../../img/feed6.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:28</span></div>
+          <div><h3>Instagram Reel · version 1</h3><p class="small muted">Uploaded 8 Dec 2026 · 1080 × 1920</p><span class="badge b-amber mt-8">Changes requested</span><p class="small mt-8" data-said>"Open on the latte art pour and mention it's only here until February."</p><p class="cd-warn" data-note><i class="ph-fill ph-warning"></i><span>This Reel is 0:28. The brief asks for 30 to 60 seconds, so make version 2 at least 0:30.</span></p></div>
+          <div class="row wrap"><button class="btn btn-sm btn-ghost" data-play>Preview</button><button class="btn btn-sm btn-primary" data-open="m-upload" data-up="reel">Upload v2</button></div>
         </div>
         <div class="cd-sub">
           <div class="thumb"><img src="../../../img/post12.jpg" alt=""></div>
           <div><h3>Story 1 · The menu</h3><p class="small muted">Uploaded 8 Dec 2026</p><span class="badge b-green mt-8">Approved</span></div>
-          <div class="row wrap"><button class="btn btn-sm btn-ghost" data-toast="Story 1 downloaded">Download</button></div>
+          <div class="row wrap"><a class="btn btn-sm btn-ghost" href="../../../img/post12.jpg" download="Grind and Co Story 1.jpg">Download</a></div>
         </div>
         <div class="cd-sub">
           <div class="thumb"><img src="../../../img/post6.jpg" alt=""></div>
           <div><h3>Story 2 · Behind the counter</h3><p class="small muted">Uploaded 8 Dec 2026</p><span class="badge b-green mt-8">Approved</span></div>
-          <div class="row wrap"><button class="btn btn-sm btn-ghost" data-toast="Story 2 downloaded">Download</button></div>
+          <div class="row wrap"><a class="btn btn-sm btn-ghost" href="../../../img/post6.jpg" download="Grind and Co Story 2.jpg">Download</a></div>
         </div>
-        <div class="cd-sub">
+        <div class="cd-sub" data-sub="s3">
           <div class="thumb" style="display:grid;place-items:center;background:var(--pink-50)"><i class="ph-duotone ph-plus-circle" style="font-size:34px;color:var(--pink)"></i></div>
           <div><h3>Story 3 · Your visit</h3><p class="small muted">Not uploaded yet</p><span class="badge mt-8">Not started</span></div>
-          <div class="row wrap"><a class="btn btn-sm btn-soft" href="../studio/"><i class="ph-bold ph-magic-wand"></i>Make it in studio</a><button class="btn btn-sm btn-primary" data-open="m-upload">Upload</button></div>
+          <div class="row wrap"><a class="btn btn-sm btn-soft" href="../studio/"><i class="ph-bold ph-magic-wand"></i>Make it in studio</a><button class="btn btn-sm btn-primary" data-open="m-upload" data-up="s3">Upload</button></div>
         </div>
       </div>
     </div>
@@ -181,9 +189,10 @@
       <div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-check"></i></span><div><b>Agreement signed</b><small>Both sides approved the AI-drafted agreement</small></div><small class="muted">2 Dec 2026</small></div>
       <div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-check"></i></span><div><b>Payment protected</b><small>£150 held safely by Social Tap</small></div><small class="muted">2 Dec 2026</small></div>
       <div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-check"></i></span><div><b>First drafts uploaded</b><small>Reel and 2 Stories</small></div><small class="muted">8 Dec 2026</small></div>
-      <div class="tl-item now"><span class="tl-dot"><i class="ph-bold ph-arrows-clockwise"></i></span><div><b>Revisions requested</b><small>2 changes on the Reel</small></div><small class="muted">9 Dec 2026</small></div>
-      <div class="tl-item"><span class="tl-dot"><i class="ph-bold ph-upload-simple"></i></span><div><b>Final content due</b><small>Revised Reel and Story 3</small></div><small class="muted">20 Dec 2026</small></div>
-      <div class="tl-item"><span class="tl-dot"><i class="ph-bold ph-coins"></i></span><div><b>Payment released</b><small>Within 24 hours of approval</small></div><small class="muted">After approval</small></div>
+      <div class="tl-item now" data-tl="rev"><span class="tl-dot"><i class="ph-bold ph-arrows-clockwise"></i></span><div><b>Revisions requested</b><small>2 changes on the Reel</small></div><small class="muted">9 Dec 2026</small></div>
+      <div class="tl-item" data-tl="reel-due"><span class="tl-dot"><i class="ph-bold ph-film-strip"></i></span><div><b>Revised Reel due</b><small>Version 2 with both changes</small></div><small class="muted">17 Dec 2026</small></div>
+      <div class="tl-item" data-tl="final"><span class="tl-dot"><i class="ph-bold ph-upload-simple"></i></span><div><b>All content due</b><small>Story 3 is the last piece</small></div><small class="muted">20 Dec 2026</small></div>
+      <div class="tl-item"><span class="tl-dot"><i class="ph-bold ph-coins"></i></span><div><b>Payment released</b><small>As soon as the brand approves</small></div><small class="muted">After approval</small></div>
     </div>
   </div>
 
@@ -199,7 +208,7 @@
         <li><b>Usage:</b> Grind &amp; Co. may reshare the content on its own channels for 6 months.</li>
         <li><b>Disclosure:</b> posts are marked #ad as required by UK advertising rules.</li>
       </ul>
-      <div class="row wrap mt-16"><button class="btn btn-ghost btn-sm" data-toast="Agreement PDF downloaded"><i class="ph-bold ph-download-simple"></i>Download PDF</button><a class="btn btn-ghost btn-sm" href="../messages/"><i class="ph-bold ph-chat-circle-dots"></i>Ask about a term</a></div>
+      <div class="row wrap mt-16"><button class="btn btn-ghost btn-sm" data-toast="Agreement PDF downloaded"><i class="ph-bold ph-download-simple"></i>Download PDF</button><a class="btn btn-ghost btn-sm" href="../messages/?with=grind&amp;name=Grind%20%26%20Co."><i class="ph-bold ph-chat-circle-dots"></i>Ask about a term</a></div>
     </div>
     <div class="card">
       <div class="card-head"><h2><i class="ph-duotone ph-signature"></i>Signatures</h2></div>
@@ -212,12 +221,9 @@
 
   <!-- Messages -->
   <div data-pane-of="cd" data-pane="messages" hidden class="card">
-    <div class="card-head"><h2><i class="ph-duotone ph-chat-circle-dots"></i>Latest messages</h2><a class="link" href="../messages/">Open in Messages <i class="ph-bold ph-arrow-right"></i></a></div>
-    <div class="msgs" style="border-radius:14px">
-      <div class="msg"><span class="logo-mark" style="width:34px;height:34px;font-size:8px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="bub">Love the energy, Sarah! Two small changes on the Reel, I've added them as feedback.<time>Yesterday, 11:17</time></div></div>
-      <div class="msg me"><img class="av av-sm" src="../../../img/ds-sarah.jpg" alt=""><div class="bub">Thanks Neil! I'll film the pour tomorrow morning and send v2 over.<time>Yesterday, 11:40 ✓</time></div></div>
-    </div>
-    <a class="btn btn-primary mt-16" href="../messages/"><i class="ph-bold ph-chat-circle-dots"></i>Message brand</a>
+    <div class="card-head"><h2><i class="ph-duotone ph-chat-circle-dots"></i>Latest messages</h2><a class="link" href="../messages/?with=grind&amp;name=Grind%20%26%20Co.">Open in Messages <i class="ph-bold ph-arrow-right"></i></a></div>
+    <div class="msgs" style="border-radius:14px;max-height:520px"></div>
+    <a class="btn btn-primary mt-16" href="../messages/?with=grind&amp;name=Grind%20%26%20Co."><i class="ph-bold ph-chat-circle-dots"></i>Message brand</a>
   </div>
 
   <!-- Payment -->
@@ -225,9 +231,9 @@
     <div class="card" data-pay-card>
       <div class="card-head"><h2><i class="ph-duotone ph-shield-check"></i>Payment</h2><span class="badge b-green">Protected</span></div>
       <div class="stat-val" style="font-size:40px">£150</div>
-      <p class="muted small mt-8">Released when Grind &amp; Co. approves your content. You'll usually see it in your balance within 24 hours.</p>
+      <p class="muted small mt-8">As soon as the brand approves, the money moves to your Available balance.</p>
       <div class="cd-steps"><div class="on">Agreed</div><div class="on">Funded</div><div class="now">Content</div><div>Paid</div></div>
-      <div class="note mt-16"><i class="ph-duotone ph-info"></i>If the brand doesn't respond within 7 days of your final submission, the payment is released automatically.</div>
+      <div class="note mt-16"><i class="ph-duotone ph-info"></i>If the brand doesn't reply within 7 days, it's released automatically. Withdrawals arrive in 1 to 2 days.</div>
     </div>
     <div class="card">
       <div class="card-head"><h2><i class="ph-duotone ph-bank"></i>Payout details</h2><a class="link" href="../earnings/">Earnings <i class="ph-bold ph-arrow-right"></i></a></div>
@@ -235,7 +241,7 @@
         <div class="li" data-pay-fee><div class="li-main"><b>Collaboration fee</b></div><span class="num">£150.00</span></div>
         <div class="li"><div class="li-main"><b>Social Tap fee</b><small>Paid by the brand</small></div><span class="num">£0.00</span></div>
         <div class="li" data-pay-get><div class="li-main"><b>You receive</b></div><span class="num pk">£150.00</span></div>
-        <div class="li"><div class="li-main"><b>Paid to</b><small>Bank account ending ••42</small></div><a class="link" href="../settings/">Change</a></div>
+        <div class="li"><div class="li-main"><b>Paid to</b><small>Bank account •••• 4821 (Monzo)</small></div><a class="link" href="../settings/">Change</a></div>
       </div>
     </div>
   </div>
@@ -248,12 +254,15 @@
     <span class="eyebrow">Submit content</span>
     <h2 class="mt-12" style="font-size:22px;font-weight:900">Upload for Grind &amp; Co.</h2>
     <p class="muted small mt-8">Your content goes to the brand for approval. Payment is released once it's approved.</p>
-    <div class="field mt-16"><label for="up-d">Deliverable</label><select class="select" id="up-d"><option>Instagram Reel · version 2</option><option>Story 3 · Your visit</option></select></div>
-    <div class="cd-drop mt-16" data-toast="Reel_v2.mp4 added (0:31)"><i class="ph-duotone ph-cloud-arrow-up"></i><b style="display:block;color:var(--ink)">Drop your file here or browse</b><small class="muted">MP4, MOV, JPG or PNG · up to 500 MB</small></div>
-    <div class="field mt-16"><label for="up-c">Caption and note to the brand</label><textarea class="textarea" id="up-c" placeholder="e.g. Opened on the latte art pour as requested…"></textarea></div>
+    <div class="field mt-16"><label for="up-d">Deliverable</label><select class="select" id="up-d"></select></div>
+    <div class="field mt-16"><span class="lbl">Your file</span>
+      <label class="cd-drop" id="up-drop"><input type="file" id="up-f" accept="video/mp4,video/quicktime,.mp4,.mov,image/jpeg,image/png" aria-label="Choose your file"><i class="ph-duotone ph-cloud-arrow-up"></i><b style="display:block;color:var(--ink)">Drop your file here or browse</b><small class="muted">MP4, MOV, JPG or PNG · up to 500 MB</small></label>
+      <div id="up-file"></div>
+    </div>
+    <div class="field mt-16"><label for="up-c">Caption and note to the brand (optional)</label><textarea class="textarea" id="up-c" maxlength="600" placeholder="e.g. Opened on the latte art pour as requested…"></textarea></div>
     <div class="row mt-16" style="justify-content:flex-end">
-      <button class="btn btn-ghost" data-close data-toast="Saved as draft in your content library">Save draft</button>
-      <button class="btn btn-primary" data-close data-toast="Content submitted to Grind &amp; Co. for approval"><i class="ph-bold ph-paper-plane-tilt"></i>Submit for approval</button>
+      <button type="button" class="btn btn-ghost" id="up-draft">Save draft</button>
+      <button type="button" class="btn btn-primary" id="up-go"><i class="ph-bold ph-paper-plane-tilt"></i>Submit for approval</button>
     </div>
   </div>
 </div>
@@ -264,7 +273,89 @@
 <script src="../../assets/version-sync.js"></script>
 <script src="../../assets/dispute.js"></script>
 <script>
-  if (location.hash === '#content') { var t = document.querySelector('[data-tabs="cd"] [data-tab="content"]'); if (t) t.click(); }
+(function () {
+  var C = window.stCollab, S = window.stCollabs, ID = C ? C.id || new URLSearchParams(location.search).get('c') : 'grind', WHO = C ? C.who : 'Grind & Co.';
+  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var get = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, put = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var toast = function (t, w) { if (window.stToast) stToast(t, w); }, mmss = function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
+
+  // ---------- messages: the same chat as in Messages, with what Sarah sent from either page ----------
+  var box = $('[data-pane="messages"] .msgs'), CH = C ? ID : 'grind';
+  if (!C) box.innerHTML = S.chatHtml('grind');
+  ((get('st-ms-sent-creator', {})[CH] || {}).m || []).forEach(function (x) {
+    var m = document.createElement('div'); m.className = 'msg me'; m.innerHTML = '<div class="bub"></div>'; m.firstChild.textContent = x[0];
+    var t = document.createElement('time'); t.textContent = new Date(x[1]).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' ✓'; m.firstChild.appendChild(t); box.appendChild(m);
+  });
+  // opening the tab reads the message: its number goes, here and in the menu (QA C-115)
+  var tab = $('.tabs [data-tab="messages"]'), num = $('.n', tab), RK = 'st-ms-read-creator';
+  if (num && get(RK, []).indexOf('grind') > -1) num.remove();
+  tab.addEventListener('click', function () {
+    setTimeout(function () { box.scrollTop = 1e6; }, 0);
+    var l = get(RK, []); if (C || l.indexOf('grind') > -1) return;
+    l.push('grind'); put(RK, l); var n = $('.n', tab); if (n) n.remove();
+    var left = Math.max(0, 3 - l.length); $$('[data-nav="messages"] .count').forEach(function (x) { x.textContent = left; x.hidden = !left; });
+  });
+  if (tab.classList.contains('is-active')) tab.click();
+
+  $$('[data-play]').forEach(function (b) { b.addEventListener('click', function () { $('.thumb', b.closest('.cd-sub')).click(); }); });
+
+  // ---------- upload: a file is needed, its length is checked against the brief, and the page follows (QA C-110 to C-112) ----------
+  var M = $('#m-upload'), sel = $('#up-d'), inp = $('#up-f'), drop = $('#up-drop'), out = $('#up-file'), note = $('#up-c'), F = null, DK = 'st-cr-draft';
+  var fb = get('st-fb-state', {}).grind, last = fb && fb.sent && fb.hist && fb.hist[0] ? +String(fb.hist[0][0]).replace(/\D/g, '') || 2 : 1;
+  var PIECES = C ? C.pieces || [] : [{ key: 'reel', name: 'Instagram Reel · version ' + (last + 1), video: true, range: [30, 60] }, { key: 's3', name: 'Story 3 · Your visit', range: [1, 15] }];
+  sel.innerHTML = PIECES.map(function (p) { return '<option value="' + p.key + '">' + esc(p.name) + '</option>'; }).join('');
+  var piece = function () { return PIECES.filter(function (p) { return p.key === sel.value; })[0]; };
+  function err(el, id, t) { var e = document.createElement('span'); e.className = 'field-err'; e.id = id; e.setAttribute('role', 'alert'); e.textContent = t; el.closest('.field').appendChild(e); }
+  function clear() { $$('.field-err', M).forEach(function (x) { x.remove(); }); drop.classList.remove('is-bad'); inp.removeAttribute('aria-invalid'); }
+  function lengthNote() {
+    var p = piece(); if (!F || !F.dur || !p || !p.range) return '';
+    if (F.dur >= p.range[0] && F.dur <= p.range[1]) return '';
+    return '<p class="cd-warn" role="status"><i class="ph-fill ph-warning"></i><span>This video is ' + mmss(F.dur) + '. The brief asks for ' + (p.range[0] > 1 ? p.range[0] + ' to ' + p.range[1] + ' seconds' : 'up to ' + p.range[1] + ' seconds') + '. ' + esc(WHO) + ' may ask you to change it.</span></p>';
+  }
+  function show() {
+    if (!F) { out.innerHTML = ''; return; }
+    out.innerHTML = '<div class="cd-file">' + (F.url ? (F.vid ? '<video src="' + F.url + '" muted preload="metadata"></video>' : '<img src="' + F.url + '" alt="">') : '<i class="ph-duotone ph-file"></i>') + '<div><b>' + esc(F.file) + '</b><small>' + (F.size ? (F.size < 104858 ? Math.max(1, Math.round(F.size / 1024)) + ' KB' : (F.size / 1048576).toFixed(1) + ' MB') : 'Saved draft') + (F.dur ? ' · ' + mmss(F.dur) : '') + '</small></div><button type="button" class="dots" id="up-x" aria-label="Remove file"><i class="ph-bold ph-x"></i></button></div>' + lengthNote();
+  }
+  function take(f) {
+    clear(); if (!f) return;
+    var vid = /^video\//.test(f.type) || /\.(mp4|mov)$/i.test(f.name);
+    if (!vid && !/^image\/(jpeg|png)$/.test(f.type)) { drop.classList.add('is-bad'); return err(drop, 'up-f-err', f.name + ' can\'t be used. Choose an MP4, MOV, JPG or PNG file.'); }
+    if (f.size > 500 * 1048576) { drop.classList.add('is-bad'); return err(drop, 'up-f-err', f.name + ' is over 500 MB. Choose a smaller file.'); }
+    var me = F = { file: f.name, size: f.size, vid: vid, url: URL.createObjectURL(f), dur: 0 }; show();
+    if (vid) { var v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = function () { if (F === me && isFinite(v.duration)) { F.dur = Math.max(1, Math.round(v.duration)); show(); } }; v.src = F.url; }
+  }
+  inp.addEventListener('change', function () { take(inp.files[0]); inp.value = ''; });
+  ['dragover', 'dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.toggle('is-over', n === 'dragover'); if (n === 'drop') take(e.dataTransfer.files[0]); }); });
+  out.addEventListener('click', function (e) { if (e.target.closest('#up-x')) { F = null; show(); inp.focus(); } });
+  // a saved draft comes back when the form opens for that piece
+  function load() { clear(); var d = (get(DK, {})[ID] || {})[sel.value]; F = d && d.file ? { file: d.file, dur: d.dur, vid: d.vid } : null; note.value = d ? d.note : ''; show(); }
+  sel.addEventListener('change', load);
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-open="m-upload"]'); if (!b) return; if (b.dataset.up) sel.value = b.dataset.up; else sel.selectedIndex = 0; load(); });
+  $('#up-draft').addEventListener('click', function () {
+    clear(); if (!F && !note.value.trim()) { drop.classList.add('is-bad'); return err(drop, 'up-f-err', 'Add a file or write a note to save a draft.'); }
+    var all = get(DK, {}); all[ID] = all[ID] || {}; all[ID][sel.value] = { file: F ? F.file : '', dur: F ? F.dur : 0, vid: !!(F && F.vid), note: note.value.trim() }; put(DK, all);
+    M.classList.remove('is-on'); toast('Draft saved. Open Upload content to finish it');
+  });
+  $('#up-go').addEventListener('click', function () {
+    clear(); var p = piece(), bad = !F ? 'Add the file you want to send.' : p.video && !F.vid ? 'This piece is a video. Add an MP4 or MOV file.' : '';
+    if (bad) { drop.classList.add('is-bad'); inp.setAttribute('aria-invalid', 'true'); err(drop, 'up-f-err', bad); inp.focus(); return; }
+    var hm = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), txt = note.value.trim();
+    if (!C && p.key === 'reel') { // the same record as Content library, so the brand and the library see the new version too
+      var o = get('st-fb-state', {}), g = o.grind || {}, v = 'v' + (last + 1);
+      var h = g.hist || [['v1', 'Open on the latte art pour instead of the shopfront.', 'Requested yesterday', 0], ['v1', 'Mention the winter menu is only here until February.', 'Requested yesterday', 0]];
+      h.forEach(function (x) { if (!x[3]) { x[3] = 1; x[2] += ' · addressed in ' + v; } });
+      h.unshift([v, 'New version uploaded: ' + F.file, 'Today ' + hm + ' · sent to Grind & Co. for approval', 2]);
+      var ch = (g.chat || [['Neil D. (Grind & Co.)', 'Love the energy, Sarah! Two small changes on the Reel, I\'ve added them as feedback.', 'Yesterday 11:17']]).concat([['You', txt || 'I\'ve uploaded ' + v + ' with the changes.', 'Today ' + hm]]);
+      o.grind = { hist: h, chat: ch, sent: true, dur: F.dur }; put('st-fb-state', o);
+    } else { var a = get('st-cr-sent', {}); a[ID] = a[ID] || {}; a[ID][p.key] = { file: F.file, dur: F.dur, note: txt, at: 'today' }; put('st-cr-sent', a); }
+    var d = get(DK, {}); if (d[ID]) { delete d[ID][p.key]; put(DK, d); }
+    try { sessionStorage.setItem('st-cr-say', p.name + ' sent to ' + WHO + ' for approval'); } catch (e) { /* private mode */ }
+    var u = new URL(location.href); u.searchParams.delete('dispute'); u.hash = 'content'; history.replaceState(null, '', u); location.reload();
+  });
+  var say = null; try { say = sessionStorage.getItem('st-cr-say'); sessionStorage.removeItem('st-cr-say'); } catch (e) { /* private mode */ }
+  if (say) setTimeout(function () { toast(say.replace(/&/g, '&amp;')); }, 300);
+})();
 </script>
 </body>
 </html>

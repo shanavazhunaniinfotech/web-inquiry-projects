@@ -13,17 +13,21 @@
   var USER = role === 'brand' ? { name: 'Neil D.', email: 'neil@grindandco.co.uk', who: 'Brand', org: 'Grind & Co.' }
     : role === 'creator' ? { name: 'Sarah M.', email: 'sarah.m@example.com', who: 'Creator', org: '' } : null;
 
-  var TOPICS = ['Brand help', 'Creator help', 'Payments', 'Something else'];
+  // signed-in people only see the help for their own side (QA C-229)
+  var TOPICS = role === 'creator' ? ['Creator help', 'Payments', 'Something else'] : role === 'brand' ? ['Brand help', 'Payments', 'Something else'] : ['Brand help', 'Creator help', 'Payments', 'Something else'];
   // mock AI answers: [keywords, answer]
   var ANSWERS = [
     [/^brand help$|brand|business|campaign|advertis/i, 'Brands post a campaign, we match you with local creators, and you only pay for approved work. You can start a campaign with AI from your dashboard, or invite creators directly. What would you like to do?'],
     [/^creator help$|creator|join|sign ?up|followers|community/i, 'Joining is free and you need 50+ followers. Connect your socials, finish your profile and apply for opportunities. Brands see your AI-checked profile and can invite you too.'],
-    [/^payments?$|pay|payout|money|invoice|fee|refund|earn/i, 'Creators are paid automatically 7 days after the brand approves the content. Brands pay when a campaign goes live. For content jobs, Social Tap takes a 10% fee and there\'s a 1.5% card fee. For Sales & bookings, Social Tap takes 5% of what the buyer pays, and you agree each creator\'s commission with them, often 10%. Refunds go back to the original card within 5–10 working days.'],
+    [/^payments?$|\bpaid\b|pay|payout|money|invoice|fee|refund|earn/i, 'As soon as the brand approves the content, the money moves to the creator\'s Available balance. If the brand doesn\'t reply within 7 days, it\'s released automatically. Brands pay when a campaign goes live. For content jobs, Social Tap takes a 10% fee and there\'s a 1.5% card fee. For Sales & bookings, Social Tap takes 5% of what the buyer pays, and you agree each creator\'s commission with them, often 10%. Refunds go back to the original card within 5–10 working days.'],
     [/verif|id check|18|age/i, 'We check every creator is 18+ and read their social numbers with AI. If AI can\'t read an account, the creator adds the numbers themselves and they\'re marked "Self-reported".'],
     [/training|course|learn/i, 'Our free training covers briefs, content tips and getting paid. You\'ll find it under Training on the website and in your dashboard.'],
     [/price|pricing|cost|plan/i, 'There\'s no subscription. For content jobs, Social Tap takes a 10% fee and there\'s a 1.5% card fee. For Sales & bookings, Social Tap takes 5% of what the buyer pays, and you agree each creator\'s commission with them, often 10%. See Pricing for examples.'],
     [/password|log ?in|two-step|code/i, 'You can reset your password from the log-in page with "Forgot password". Every log-in also asks for a 6-digit code sent to your email.']
   ];
+  if (role === 'creator') ANSWERS.unshift(   // Sarah's own work and money come first (QA C-228)
+    [/glow ?skin/i, 'Your 3 GlowSkin videos (£1,200.00) are with the brand. The money is held safely by Social Tap. As soon as GlowSkin approves, it moves to your Available balance. Their reply is due by 17 Dec 2026.'],
+    [/^payments?$|\bpaid\b|\bpay|payout|money|withdraw|earn|bank/i, 'As soon as the brand approves, the money moves to your Available balance. If the brand doesn\'t reply within 7 days, it\'s released automatically. Withdrawals reach your bank in 1 to 2 days. You can see every payment and its date in Earnings.']);
   // Priority trigger words: urgent and safeguarding/safety topics (PM ruling, the same on every project)
   var URGENT = /urgent|asap|emergenc|safeguard|safety|unsafe|in danger|danger|harass|bully|bullied|abuse|abusive|assault|threat|stalk|groom|exploit|blackmail|extort|self[- ]?harm|suicid|kill (my|him|her)self|hurt (me|myself|them)|scam|fraud|hacked|stolen|police|under ?1[68]|underage|minor\b|(child|children|kid|young person|pupil|student)s? (in my care|told me|is at risk|at risk)|told me something (worrying|concerning)|worried about (a|my|their) (child|kid|son|daughter)|\b(i'?m|i am|she is|he is|she's|he's|they are) 1[0-7]\b|1[0-7] ?(years? old|yo)\b|nude|explicit (photo|image|picture)/i;
 
@@ -349,5 +353,6 @@
 
   window.STLiveChat = window.STChat = { open: openChat, close: function () { setOpen(false); } };
   pullTeam(); render();
-  if (S.open) setOpen(true, true);
+  // on phones and tablets an open chat would cover the next page, so it waits behind its button (QA C-230, C-231)
+  if (S.open) { if (innerWidth <= 1100) { S.open = false; save(); } else setOpen(true, true); }
 })();

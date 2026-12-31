@@ -68,6 +68,7 @@
     if (open()) { e.preventDefault(); e.stopImmediatePropagation(); toast('Messages are locked while the dispute is open. Add information to the dispute instead.'); return; }
     var inp = $('.composer input', thread); if (!inp || !inp.value.trim()) return;
     var c = counts(); c[BRAND ? 'brand' : 'creator']++; put(MKEY, c); paintBtn();
+    if (!BRAND) { var sk = C ? C.id : 'grind', all = get('st-ms-sent-creator', {}); if (sk) { all[sk] = all[sk] || { n: THEM, m: [] }; all[sk].m.push([inp.value.trim(), Date.now()]); put('st-ms-sent-creator', all); } }
     setTimeout(function () {
       var c2 = counts(), i = c2[THEM_SIDE] % REPLIES.length; c2[THEM_SIDE]++; put(MKEY, c2);
       var m = document.createElement('div'); m.className = 'msg';
@@ -78,7 +79,9 @@
 
   // ---- modals ----
   // what's wrong shows under the field it's about, and the field turns red (QA B-272)
+  // err is one [field, message], or a list of them: the creator form shows every mistake at once (QA C-113)
   function bad(m, err) {
+    if (Array.isArray(err[0])) { err.forEach(function (x) { bad(m, x); }); $(err[0][0], m).focus(); return; }
     var f = $(err[0], m), e = document.createElement('span'); e.className = 'field-err'; e.id = f.id + '-err'; e.setAttribute('role', 'alert'); e.textContent = err[1];
     f.closest('.field').appendChild(e); f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', e.id); f.focus();
     f.addEventListener(f.tagName === 'SELECT' ? 'change' : 'input', function () { e.remove(); f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); }, { once: true });
@@ -112,12 +115,14 @@
       '<p class="muted mt-8">Social Tap steps in and decides fairly. While it\'s open, you and ' + THEM + ' can\'t message each other on this campaign: you both talk to us instead. ' + (PAID ? 'The ' + money(FEE) + ' has already been paid. Social Tap can still ask for some or all of it back.' : 'The ' + money(FEE) + ' stays on hold until it\'s sorted: nobody is paid or refunded before that.') + '</p>'
       + '<div class="field mt-16"><label for="dsp-r">What\'s wrong?</label><select id="dsp-r" class="select"><option value="">Choose one</option>' + (BRAND ? ['Content doesn\'t match the brief', 'Content is late', 'Creator stopped replying', 'Something else'] : ['Brand won\'t approve finished content', 'Brand asked for extra work', 'Payment held for too long', 'Something else']).map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></div>'
       + '<div class="field mt-12"><label for="dsp-w">What happened?</label><textarea id="dsp-w" class="textarea" placeholder="Short and factual helps us decide faster."></textarea></div>'
-      + '<div class="field mt-12"><label for="dsp-o">What would put it right?</label><select id="dsp-o" class="select"><option value="">Choose one</option><option>Pay the creator in full</option><option>Refund the brand</option><option>Split it 50 / 50</option><option>Something else</option></select></div>' + FILES,
+      + '<div class="field mt-12"><label for="dsp-o">What would put it right?</label><select id="dsp-o" class="select"><option value="">Choose one</option>' + (BRAND ? '<option>Pay the creator in full</option><option>Refund the brand</option><option>Split it 50 / 50</option>' : '<option value="Pay the creator in full">Pay me in full</option><option>Split it 50 / 50</option><option value="More time to finish the work">Give me more time to finish</option><option value="Keep to the agreed work">Keep to the work we agreed</option>') + '<option>Something else</option></select></div>' + FILES,
       function (m) {
         var r = $('#dsp-r', m).value, w = $('#dsp-w', m).value.trim(), o = $('#dsp-o', m).value;
-        if (!r) return ['#dsp-r', 'Choose what\'s wrong.'];
-        if (w.length < 10) return ['#dsp-w', 'Say what happened (at least 10 characters).'];
-        if (!o) return ['#dsp-o', 'Choose what would put it right.'];
+        var errs = [];
+        if (!r) errs.push(['#dsp-r', 'Choose what\'s wrong.']);
+        if (w.length < 10) errs.push(['#dsp-w', 'Say what happened (at least 10 characters).']);
+        if (!o) errs.push(['#dsp-o', 'Choose what would put it right.']);
+        if (errs.length) return BRAND ? errs[0] : errs;
         var no = nextNo();
         save({ id: no, reason: r, by: ME, st: 'New', at: 'Today', as: '', amt: FEE, what: w, want: o, files: m.files.slice(), props: [], thread: [[MYNAME + ' · raised it', 'them', w + ' Wants: ' + o + '.' + withFiles(m.files), 'Today, ' + now()]] });
         toast('Dispute ' + no + ' raised. Social Tap will reply within 1 working day'); paint(); setTimeout(function () { panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200); return null;
@@ -138,7 +143,7 @@
     notice.hidden = !locked;
     notice.innerHTML = '<i class="ph-duotone ph-lock-simple"></i><span><b>Messages are locked.</b> Dispute ' + (d ? d.id : '') + ' is open, so you and ' + THEM + ' can\'t message each other on this campaign until it\'s sorted. Use <b>Add information</b> on the dispute instead.</span>';
     $$('.composer input, .composer [data-send]', thread).forEach(function (x) { x.disabled = locked; });
-    $$('a[href="../messages/"]').forEach(function (a) { if (/Message (creator|brand)/.test(a.textContent)) { a.classList.toggle('is-locked', locked); a.setAttribute('aria-disabled', String(locked)); } });
+    $$('a[href^="../messages/"]').forEach(function (a) { if (/Message (creator|brand)/.test(a.textContent)) { a.classList.toggle('is-locked', locked); a.setAttribute('aria-disabled', String(locked)); } });
     panel.hidden = !d;
     if (!d) return;
     // after Social Tap resolves it, the payment card shows the agreed split instead of "Protected"

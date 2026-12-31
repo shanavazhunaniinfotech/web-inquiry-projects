@@ -36,13 +36,14 @@
     .se-notif .toggle { display: inline-block; vertical-align: middle; }
     .se-danger { border-color: #F6C9CB; }
     .se-danger h2 i { color: var(--red) !important; }
-    .btn-danger { background: var(--red); color: #fff; }
-    .btn-danger:hover { background: #C9383D; }
+    .se-help button.li { width: 100%; border-left: 0; border-right: 0; border-bottom: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+    .se-soc .acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .se-file { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 6px; } .se-file img { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
     .se-help .li-ic { background: #F5F2F5; color: var(--ink); }
     @media (max-width: 680px) {
       .se-row { flex-wrap: wrap; }
       .se-notif th, .se-notif td { padding-left: 4px; padding-right: 4px; }
-      .se-notif td small { display: none; }
+      .se-notif td:first-child { width: 46%; }
     }
   </style>
 </head>
@@ -76,13 +77,13 @@
       <section class="card">
         <div class="card-head"><h2><i class="ph-duotone ph-identification-card"></i>Personal details</h2></div>
         <form class="stack" style="gap:14px">
-          <div class="row wrap" style="gap:16px"><img class="av av-lg" src="../../../img/ds-sarah.jpg" alt=""><div class="row wrap" style="gap:8px"><button type="button" class="btn btn-sm btn-ghost" data-toast="Choose a new photo">Change photo</button><button type="button" class="btn btn-sm btn-ghost" data-toast="Photo removed">Remove</button></div></div>
+          <div class="row wrap" style="gap:16px"><img class="av av-lg" src="../../../img/ds-sarah.jpg" alt=""><div class="row wrap" style="gap:8px"><button type="button" class="btn btn-sm btn-ghost" data-photo="new">Change photo</button><button type="button" class="btn btn-sm btn-ghost" data-photo="off">Remove</button></div></div>
           <div class="grid g-2" style="gap:14px">
             <div class="field"><label for="a-first">First name</label><input class="input" id="a-first" data-check="name" value="Sarah"></div>
             <div class="field"><label for="a-last">Last name</label><input class="input" id="a-last" data-check="name" value="Mitchell"><span class="hint">Only your first name and initial are public.</span></div>
             <div class="field"><label for="a-mail">Email</label><div class="input-ic"><i class="ph-bold ph-envelope-simple"></i><input class="input" id="a-mail" data-check="email" type="email" value="sarah.m@example.com"></div></div>
             <div class="field"><label for="a-phone">Mobile</label><div class="input-ic"><i class="ph-bold ph-phone"></i><input class="input" id="a-phone" data-check="phone" type="tel" value="07700 900123"></div></div>
-            <div class="field"><label for="a-dob">Date of birth</label><input class="input" id="a-dob" value="14 Apr 1994"></div>
+            <div class="field"><label for="a-dob">Date of birth</label><input class="input" id="a-dob" type="date" value="1994-04-14" min="1926-12-10" max="2008-12-10"><span class="hint">You need to be 18 or over.</span></div>
             <div class="field"><label for="a-city">Town or city</label><input class="input" id="a-city" data-check="need" value="Manchester"></div>
           </div>
         </form>
@@ -92,13 +93,13 @@
         <div>
           <div class="se-row"><div><b>Password</b><small>Last changed 3 months ago</small></div><button class="btn btn-sm btn-ghost" data-toast="We've emailed you a link to change your password">Change</button></div>
           <div class="se-row"><div><b>Two-step verification</b><small>A code by text when you sign in on a new device</small></div><label class="toggle"><input type="checkbox" checked aria-label="Two-step verification"><span></span></label></div>
-          <div class="se-row"><div><b>Sign in with Google</b><small>sarah.m@example.com</small></div><button class="btn btn-sm btn-ghost" data-toast="Google sign-in disconnected">Disconnect</button></div>
-          <div class="se-row"><div><b>Active sessions</b><small>iPhone 15 · Manchester (this device) and 1 other</small></div><button class="btn btn-sm btn-ghost" data-toast="Signed out of other devices">Sign out others</button></div>
+          <div class="se-row"><div><b>Sign in with Google</b><small id="se-goo-s">sarah.m@example.com</small></div><button type="button" class="btn btn-sm btn-ghost" id="se-goo">Disconnect</button></div>
+          <div class="se-row"><div><b>Active sessions</b><small id="se-ses-s">iPhone 15 · Manchester (this device) and 1 other</small></div><button type="button" class="btn btn-sm btn-ghost" id="se-ses">Sign out others</button></div>
         </div>
       </section>
       <section class="card se-danger">
         <div class="card-head"><h2><i class="ph-duotone ph-warning"></i>Close your account</h2></div>
-        <div class="se-row"><div><b>Pause my profile</b><small>Hide from brands for a while. Your work and earnings stay safe.</small></div><button class="btn btn-sm btn-ghost" data-toast="Profile paused · brands can't find you">Pause</button></div>
+        <div class="se-row"><div><b>Pause my profile <span class="badge b-amber" id="se-pau-b" hidden>Paused</span></b><small id="se-pau-s">Hide from brands for a while. Your work and earnings stay safe.</small></div><button type="button" class="btn btn-sm btn-ghost" id="se-pau">Pause</button></div>
         <div class="se-row"><div><b>Delete account</b><small>Permanently removes your profile, content and messages.</small></div><button class="btn btn-sm btn-danger" data-open="m-delete">Delete account</button></div>
       </section>
     </div>
@@ -107,15 +108,15 @@
         <div class="card-head"><h2><i class="ph-duotone ph-seal-check"></i>Verification</h2></div>
         <div class="list">
           <div class="li"><div class="li-ic" style="background:var(--green-50);color:var(--green)"><i class="ph-bold ph-check"></i></div><div class="li-main"><b>Email &amp; mobile</b><small>Verified</small></div></div>
-          <div class="li"><div class="li-ic" style="background:var(--green-50);color:var(--green)"><i class="ph-bold ph-check"></i></div><div class="li-main"><b>Social accounts</b><small>4 verified</small></div></div>
-          <div class="li"><div class="li-ic"><i class="ph-duotone ph-identification-badge"></i></div><div class="li-main"><b>Photo ID</b><small>Unlocks higher-paying briefs</small></div><button class="btn btn-xs btn-primary is-soon" aria-disabled="true" title="The ID check is coming soon" data-toast="The ID check is coming soon">Verify</button></div>
+          <div class="li"><div class="li-ic" style="background:var(--green-50);color:var(--green)"><i class="ph-bold ph-check"></i></div><div class="li-main"><b>Social accounts</b><small id="se-ver-n">4 verified</small></div></div>
+          <div class="li"><div class="li-ic"><i class="ph-duotone ph-identification-badge"></i></div><div class="li-main"><b>Photo ID</b><small id="se-id-s">Optional extra check. Unlocks higher-paying briefs</small></div><button type="button" class="btn btn-xs btn-primary" id="se-id">Verify</button><span class="badge b-amber" id="se-id-b" hidden>Being checked</span></div>
         </div>
       </section>
       <section class="card se-help">
         <div class="card-head"><h2><i class="ph-duotone ph-lifebuoy"></i>Help</h2></div>
         <div class="list">
           <a class="li" href="../training/"><div class="li-ic"><i class="ph-duotone ph-graduation-cap"></i></div><div class="li-main"><b>Creator training</b><small>Guides and short courses</small></div><i class="ph-bold ph-caret-right muted"></i></a>
-          <a class="li" href="../messages/" data-chat><div class="li-ic"><i class="ph-duotone ph-chat-circle-dots"></i></div><div class="li-main"><b>Contact support</b><small>Live chat with our assistant or the team</small></div><i class="ph-bold ph-caret-right muted"></i></a>
+          <button type="button" class="li" data-chat><div class="li-ic"><i class="ph-duotone ph-chat-circle-dots"></i></div><div class="li-main"><b>Contact support</b><small>Live chat with our assistant or the team</small></div><i class="ph-bold ph-caret-right muted"></i></button>
         </div>
       </section>
     </aside>
@@ -125,19 +126,12 @@
   <div data-pane-of="se" data-pane="socials" hidden class="grid g-side">
     <section class="card">
       <div class="card-head"><div><h2><i class="ph-duotone ph-share-network"></i>Connected socials</h2><p>We read your follower counts and post results. We never post without asking you.</p></div></div>
-      <div>
-        <div class="se-soc"><i class="ph-fill ph-instagram-logo c-ig"></i><div class="li-main"><b>Instagram · @sarahm_creates</b><small>12.4K followers · synced 7 Dec 2026</small></div><span class="badge b-green">Connected</span><button class="btn btn-sm btn-ghost" data-toast="Instagram refreshed">Refresh</button></div>
-        <div class="se-soc"><i class="ph-fill ph-tiktok-logo c-tt"></i><div class="li-main"><b>TikTok · @sarahmeats</b><small>8.2K followers · synced 7 Dec 2026</small></div><span class="badge b-green">Connected</span><button class="btn btn-sm btn-ghost" data-toast="TikTok refreshed">Refresh</button></div>
-        <div class="se-soc"><i class="ph-fill ph-youtube-logo c-yt"></i><div class="li-main"><b>YouTube · Sarah M. Eats</b><small>2.1K subscribers · synced 7 Dec 2026</small></div><span class="badge b-green">Connected</span><button class="btn btn-sm btn-ghost" data-toast="YouTube refreshed">Refresh</button></div>
-        <div class="se-soc"><i class="ph-fill ph-facebook-logo c-fb"></i><div class="li-main"><b>Facebook · Sarah M.</b><small>0.8K followers · synced 7 Dec 2026</small></div><span class="badge b-green">Connected</span><button class="btn btn-sm btn-ghost" data-toast="Facebook refreshed">Refresh</button></div>
-        <div class="se-soc"><i class="ph-fill ph-linkedin-logo c-li"></i><div class="li-main"><b>LinkedIn</b><small>Not connected</small></div><button class="btn btn-sm btn-primary" data-toast="LinkedIn connected"><i class="ph-bold ph-plug"></i>Connect</button></div>
-        <div class="se-soc"><i class="ph-fill ph-pinterest-logo" style="color:#E60023"></i><div class="li-main"><b>Pinterest</b><small>Not connected</small></div><button class="btn btn-sm btn-primary" data-toast="Pinterest connected"><i class="ph-bold ph-plug"></i>Connect</button></div>
-      </div>
+      <div id="se-socs"></div>
     </section>
     <aside class="stack" style="gap:22px">
       <section class="card card-soft">
         <div class="card-head"><h2><i class="ph-duotone ph-info"></i>Why connect?</h2></div>
-        <p class="small">Connected accounts give brands verified numbers, which means more invites and higher rates. You can disconnect at any time.</p>
+        <p class="small">Connected accounts give brands verified numbers, which means more invites and higher rates. You can disconnect any account at any time.</p>
       </section>
       <section class="card">
         <div class="card-head"><h2><i class="ph-duotone ph-arrows-clockwise"></i>Sync</h2></div>
@@ -151,15 +145,12 @@
   <div data-pane-of="se" data-pane="payouts" hidden class="grid g-side">
     <div class="stack" style="gap:22px">
       <section class="card">
-        <div class="card-head"><h2><i class="ph-duotone ph-bank"></i>Payout methods</h2><button class="btn btn-sm btn-soft" data-toast="Opening secure setup…"><i class="ph-bold ph-plus"></i>Add method</button></div>
-        <div class="list">
-          <div class="li"><div class="li-ic"><i class="ph-duotone ph-bank"></i></div><div class="li-main"><b>Bank •••• 4821</b><small>Monzo · Sarah Mitchell</small></div><span class="badge b-pink no-dot">Default</span><button class="dots" aria-label="Edit" data-toast="Opening secure setup…"><i class="ph-bold ph-pencil-simple"></i></button></div>
-          <div class="li"><div class="li-ic"><i class="ph-fill ph-paypal-logo" style="color:#003087"></i></div><div class="li-main"><b>PayPal</b><small>s•••••@gmail.com</small></div><button class="btn btn-xs btn-ghost" data-toast="PayPal set as default">Make default</button></div>
-        </div>
+        <div class="card-head"><h2><i class="ph-duotone ph-bank"></i>Payout methods</h2><button class="btn btn-sm btn-soft" type="button" data-pm-add><i class="ph-bold ph-plus"></i>Add method</button></div>
+        <div data-pm-list></div>
       </section>
       <section class="card">
         <div class="card-head"><h2><i class="ph-duotone ph-calendar-check"></i>Payout schedule</h2></div>
-        <div class="field"><label for="p-sched">Send my money</label><select class="select" id="p-sched"><option>Every Friday (automatic)</option><option>As soon as it's available</option><option>Monthly, on the 1st</option><option>Only when I withdraw</option></select></div>
+        <div class="field"><label for="p-sched">Send my money</label><select class="select" id="p-sched"><option>7 days after approval (automatic)</option><option>As soon as it's available</option><option>Monthly, on the 1st</option><option>Only when I withdraw</option></select><span class="hint">You can also withdraw money yourself as soon as it's available. It arrives in 1 to 2 days.</span></div>
         <div class="field mt-12"><label for="p-min">Minimum payout</label><select class="select" id="p-min"><option>£20</option><option>£50</option><option>£100</option></select></div>
       </section>
       <section class="card">
@@ -214,8 +205,8 @@
       <section class="card">
         <div class="card-head"><h2><i class="ph-duotone ph-shield-warning"></i>Safety</h2></div>
         <div>
-          <div class="se-row"><div><b>Blocked brands</b><small>2 brands blocked</small></div><button class="btn btn-sm btn-ghost" data-toast="Showing blocked brands">Manage</button></div>
-          <div class="se-row"><div><b>Report a problem</b><small>Something not right with a brand or brief?</small></div><a class="btn btn-sm btn-ghost" href="../messages/">Report</a></div>
+          <div class="se-row"><div><b>Blocked brands</b><small id="se-blk-n">2 brands blocked</small></div><button type="button" class="btn btn-sm btn-ghost" id="se-blk">Manage</button></div>
+          <div class="se-row"><div><b>Report a problem</b><small id="se-rep-s">Something not right with a brand or brief?</small></div><button type="button" class="btn btn-sm btn-ghost" id="se-rep">Report</button></div>
           <div class="se-row"><div><b>Hide age-restricted briefs</b><small>Alcohol, gambling and similar</small></div><label class="toggle"><input type="checkbox" checked aria-label="Hide age-restricted briefs"><span></span></label></div>
         </div>
       </section>
@@ -225,7 +216,7 @@
         <div class="card-head"><h2><i class="ph-duotone ph-database"></i>Your data</h2></div>
         <div class="list">
           <div class="li"><div class="li-ic"><i class="ph-duotone ph-download-simple"></i></div><div class="li-main"><b>Download my data</b><small>Ready in about 10 minutes</small></div><button class="btn btn-xs btn-ghost" data-toast="We'll email you when your data is ready">Request</button></div>
-          <div class="li"><div class="li-ic"><i class="ph-duotone ph-cookie"></i></div><div class="li-main"><b>Cookies</b><small>Essential only</small></div><button class="btn btn-xs btn-ghost" data-toast="Cookie choices saved">Change</button></div>
+          <div class="li"><div class="li-ic"><i class="ph-duotone ph-cookie"></i></div><div class="li-main"><b>Cookies</b><small id="se-ck-s">Essential only</small></div><button type="button" class="btn btn-xs btn-ghost" id="se-ck">Change</button></div>
           <div class="li"><div class="li-ic"><i class="ph-duotone ph-robot"></i></div><div class="li-main"><b>AI training</b><small>Never use my content to train AI</small></div><label class="toggle"><input type="checkbox" checked aria-label="Opt out of AI training"><span></span></label></div>
         </div>
       </section>
@@ -237,8 +228,8 @@
     <section class="card">
       <div class="card-head"><h2><i class="ph-duotone ph-globe"></i>Region</h2></div>
       <div class="stack" style="gap:14px">
-        <div class="field"><label for="r-lang">Language</label><select class="select" id="r-lang"><option>English (UK)</option><option>Cymraeg</option></select></div>
-        <div class="field"><label for="r-cur">Currency</label><select class="select" id="r-cur"><option>£ GBP</option><option>€ EUR</option></select></div>
+        <div class="field"><label for="r-lang">Language</label><select class="select" id="r-lang"><option>English (UK)</option><option disabled>Cymraeg (coming soon)</option></select><span class="hint">Social Tap is in English for now. Welsh is coming soon.</span></div>
+        <div class="field"><span class="lbl">Currency</span><select class="select" aria-label="Currency"><option>£ GBP</option><option>€ EUR</option></select><span class="hint">Amounts show in euros at an example rate. Payouts are always sent in pounds.</span></div>
         <div class="field"><label for="r-tz">Time zone</label><select class="select" id="r-tz"><option>London (GMT)</option></select></div>
         <div class="field"><label for="r-date">Date format</label><select class="select" id="r-date"><option>20 Dec 2026</option><option>20/12/2026</option></select></div>
       </div>
@@ -248,15 +239,15 @@
       <div>
         <div class="se-row"><div><b>AI suggestions in briefs</b><small>Ideas, scripts and shot lists</small></div><label class="toggle"><input type="checkbox" checked aria-label="AI suggestions in briefs"><span></span></label></div>
         <div class="se-row"><div><b>Weekly AI insights</b><small>A short summary of what's working</small></div><label class="toggle"><input type="checkbox" checked aria-label="Weekly AI insights"><span></span></label></div>
-        <div class="se-row"><div><b>Default AI tool</b><small>Used when you click Generate</small></div><select class="select" aria-label="Default AI tool"><option>Let Social Tap choose</option><option>OpenAI</option><option>Claude</option><option>Gemini</option></select></div>
-        <div class="se-row"><div><b>Connected AI tools</b><small>5 connected</small></div><a class="btn btn-sm btn-ghost" href="../studio/">Manage</a></div>
+        <div class="se-row"><div><b>Default AI tool</b><small>Used when you click Generate</small></div><select class="select" aria-label="Default AI tool" id="se-ait"><option>Let Social Tap choose</option></select></div>
+        <div class="se-row"><div><b>Connected AI tools</b><small id="se-ain">5 connected</small></div><a class="btn btn-sm btn-ghost" href="../studio/">Manage</a></div>
       </div>
     </section>
     <section class="card span-2">
-      <div class="card-head"><div><h2><i class="ph-duotone ph-funnel"></i>Opportunities I want to see</h2><p>We'll only suggest briefs that match.</p></div></div>
-      <div class="chips">
+      <div class="card-head"><div><h2><i class="ph-duotone ph-funnel"></i>Opportunities I want to see</h2><p>We suggest briefs that match first. You can still see every open brief in <a class="link" href="../opportunities/">Opportunities</a>.</p></div></div>
+      <div class="chips" id="se-want">
         <button class="chip chip-pk is-on" data-toggle>Paid</button><button class="chip chip-pk is-on" data-toggle>Gifted products</button><button class="chip chip-pk is-on" data-toggle>Discount codes</button><button class="chip chip-pk" data-toggle>Events</button>
-        <button class="chip chip-pk is-on" data-toggle>Within 15 miles</button><button class="chip chip-pk" data-toggle>Remote / post-only</button><button class="chip chip-pk is-on" data-toggle>Food &amp; drink</button><button class="chip chip-pk is-on" data-toggle>Lifestyle</button><button class="chip chip-pk" data-toggle>Beauty</button><button class="chip chip-pk" data-toggle>Fitness</button>
+        <button class="chip chip-pk is-on" data-toggle>Within 15 miles</button><button class="chip chip-pk is-on" data-toggle>Remote / post-only</button><button class="chip chip-pk is-on" data-toggle>Food &amp; drink</button><button class="chip chip-pk is-on" data-toggle>Lifestyle</button><button class="chip chip-pk is-on" data-toggle>Beauty</button><button class="chip chip-pk" data-toggle>Fitness</button>
       </div>
     </section>
   </div>
@@ -279,7 +270,156 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="../../assets/app.js"></script>
+<script src="../../assets/ai-connect.js"></script>
 <script src="../../assets/wallet.js"></script>
+<script>
+  // before app.js puts the saved choices back: the AI tools are the ones connected in Creator studio, and old saved values still fit (QA C-292)
+  (function () {
+    var C = window.stCr, AI = window.stAI, s = C.get('st-set-creator', {}) || {}, ch = false;
+    window.seAi = function () {
+      var on = AI ? AI.list('creator') : [], sel = document.getElementById('se-ait'), was = sel.value;
+      sel.innerHTML = '<option>Let Social Tap choose</option>' + on.map(function (id) { var p = AI.byId(id); return p ? '<option>' + p.n + '</option>' : ''; }).join('');
+      sel.value = was; if (sel.selectedIndex < 0) sel.selectedIndex = 0;
+      document.getElementById('se-ain').textContent = on.length ? on.length + ' connected' : 'None connected. Social Tap AI is used';
+    };
+    window.seAi();
+    if (s['a-dob'] && !/^\d{4}-\d\d-\d\d$/.test(s['a-dob'])) { delete s['a-dob']; ch = true; }
+    if (s['r-cur'] !== undefined) { if (s.Currency === undefined) s.Currency = s['r-cur']; delete s['r-cur']; ch = true; }
+    if (C.profile().showRates !== undefined && s['Show rates'] !== undefined && s['Show rates'] !== C.profile().showRates) { s['Show rates'] = C.profile().showRates; ch = true; }   // one switch, also on My profile
+    if (ch) C.set('st-set-creator', s);
+    if (C.profile().showRates === false) document.querySelector('[aria-label="Show rates"]').checked = false;
+  })();
+</script>
+<script src="../../assets/app.js"></script>
+<script>
+  (function () {
+    var C = window.stCr, $ = function (s) { return document.querySelector(s); }, esc = C.esc, st = C.get('st-cr-acct', {}) || {};
+    var keep = function (o) { Object.keys(o).forEach(function (k) { st[k] = o[k]; }); C.set('st-cr-acct', st); paint(); };
+    var foot = function (b) { return '<div class="row wrap mt-16" style="justify-content:flex-end">' + b + '</div>'; }, CX = '<button type="button" class="btn btn-ghost" data-close>Cancel</button>';
+
+    // the tab in the address: ?tab=payouts, or ?verify=1 from My profile
+    var q = new URLSearchParams(location.search), tb = [].filter.call(document.querySelectorAll('[data-tabs="se"] [data-tab]'), function (t) { return t.dataset.tab === q.get('tab'); })[0]; if (tb) tb.click();
+
+    // ---------- account
+    document.querySelectorAll('[data-photo]').forEach(function (b) { b.addEventListener('click', function () { b.dataset.photo === 'new' ? C.changePhoto(paint) : C.removePhoto(paint); }); });
+    $('#se-goo').addEventListener('click', function () {
+      if (st.goo) C.ask({ soft: 1, ic: 'google-logo', t: 'Connect Google?', p: 'You can then sign in with sarah.m@example.com. Demo: this skips the real Google sign-in.', y: 'Connect' }, function () { keep({ goo: 0 }); C.toast('Google sign-in connected'); });
+      else C.ask({ t: 'Disconnect Google?', p: 'You will sign in with your email and password instead.', y: 'Disconnect', no: 'Keep it' }, function () { keep({ goo: 1 }); C.toast('Google sign-in disconnected'); });
+    });
+    $('#se-ses').addEventListener('click', function () { C.ask({ t: 'Sign out of other devices?', p: '1 other device will be signed out. You stay signed in here.', y: 'Sign out others' }, function () { keep({ ses: 1 }); C.toast('Signed out of 1 other device'); }); });
+    $('#se-pau').addEventListener('click', function () {
+      if (st.pau) { keep({ pau: 0 }); C.toast('Welcome back. Brands can find you again'); return; }
+      C.ask({ ic: 'pause-circle', t: 'Pause your profile?', p: 'Brands won\'t find you until you press Resume. Your current collaborations and payments carry on.', y: 'Pause my profile' }, function () { keep({ pau: 1 }); C.toast('Profile paused. Brands can\'t find you'); });
+    });
+
+    // ---------- photo ID
+    function idForm() {
+      var pic = '', m = C.modal('m-id', C.H('m-id', 'Verify your photo ID') + '<p class="muted mt-8">This is an extra check on top of your verified accounts. It opens higher-paying briefs. We never show your ID to brands.</p>'
+        + '<div class="field mt-16"><label for="id-type">Type of ID</label><select class="select" id="id-type"><option value="">Choose one</option><option>Passport</option><option>Driving licence</option><option>National identity card</option></select></div>'
+        + '<div class="field mt-16"><span class="lbl">Photo of your ID</span><div class="se-file"><img alt="Your ID photo" hidden><button type="button" class="btn btn-sm btn-ghost" id="id-pic"><i class="ph-bold ph-upload-simple"></i>Choose a photo</button></div><span class="hint">JPG, PNG or WebP. All four corners in the picture, no glare.</span></div>'
+        + '<label class="check mt-16"><input type="checkbox" id="id-ok"><span>This is my own ID and it is in date.</span></label><div class="field" id="id-okf"></div>'
+        + '<div class="note mt-16"><i class="ph-duotone ph-shield-check"></i>Demo: use any test picture, not your real ID. It is not sent or kept.</div>' + foot(CX + '<button type="button" class="btn btn-primary" data-ok><i class="ph-bold ph-paper-plane-tilt"></i>Send for checking</button>'), 520), g = function (s) { return m.querySelector(s); };
+      g('#id-pic').addEventListener('click', function () { C.pick('image/*', function (f) { C.picture(f, 160, 160, function (d) { pic = d; g('.se-file img').src = d; g('.se-file img').hidden = false; g('#id-pic').innerHTML = '<i class="ph-bold ph-arrows-clockwise"></i>Change'; C.fieldErr(g('#id-pic'), ''); }); }); });
+      g('#id-type').addEventListener('change', function () { C.fieldErr(this, ''); }); g('#id-ok').addEventListener('change', function () { C.fieldErr(g('#id-okf'), ''); });
+      g('[data-ok]').addEventListener('click', function () {
+        var a = C.fieldErr(g('#id-type'), g('#id-type').value ? '' : 'Choose the type of ID.'), b = C.fieldErr(g('#id-pic'), pic ? '' : 'Add a photo of your ID.'), c = C.fieldErr(g('#id-okf'), g('#id-ok').checked ? '' : 'Tick the box to confirm.');
+        if (!a || !b || !c) return (a ? b ? g('#id-ok') : g('#id-pic') : g('#id-type')).focus();
+        keep({ id: 'review' }); C.hide(m); C.toast('ID sent. We check it within 1 working day');
+      });
+      C.show(m);
+    }
+    $('#se-id').addEventListener('click', idForm);
+    if (q.get('verify') && !st.id) idForm();
+
+    // ---------- socials: Refresh and Disconnect, or Connect
+    function socs() {
+      $('#se-socs').innerHTML = C.socials().map(function (s) {
+        return '<div class="se-soc"><i class="ph-fill ph-' + s.ic + '"></i><div class="li-main"><b>' + s.name + (s.on ? ' · ' + s.handle : '') + '</b><small>' + (s.on ? (s.count ? s.count + ' · ' : '') + 'synced ' + esc(s.at) : 'Not connected') + '</small></div>'
+          + '<div class="acts">' + (s.on ? '<span class="badge b-green">Connected</span><button type="button" class="btn btn-sm btn-ghost" data-re="' + s.id + '">Refresh</button><button type="button" class="btn btn-sm btn-ghost" data-dis="' + s.id + '" aria-label="Disconnect ' + s.name + '">Disconnect</button>' : '<button type="button" class="btn btn-sm btn-primary" data-con="' + s.id + '" aria-label="Connect ' + s.name + '"><i class="ph-bold ph-plug"></i>Connect</button>') + '</div></div>';
+      }).join('');
+      var n = C.socials().filter(function (s) { return s.on; }).length; $('#se-ver-n').textContent = n ? n + ' verified' : 'None connected';
+    }
+    $('#se-socs').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || b.disabled) return; var id = b.dataset.re || b.dataset.dis || b.dataset.con, s = C.socials().filter(function (x) { return x.id === id; })[0];
+      if (b.dataset.re) { b.disabled = true; b.textContent = 'Refreshing…'; setTimeout(function () { C.setSocial(id, { on: true, at: C.now() }); socs(); C.toast(s.name + ' refreshed'); }, 900); }
+      else if (b.dataset.dis) C.ask({ ic: 'plugs', t: 'Disconnect ' + s.name + '?', p: 'We stop reading new numbers from ' + s.name + '. Your past results stay in Analytics.', y: 'Disconnect', no: 'Keep it' }, function () { C.setSocial(id, { on: false }); socs(); C.toast(s.name + ' disconnected'); });
+      else C.ask({ soft: 1, ic: 'plugs-connected', t: 'Connect ' + s.name + '?', p: s.name + ' asks you to sign in there. We read your followers and post results, and never post without asking. Demo: this skips the real sign-in.', y: 'Allow and connect' }, function () { C.setSocial(id, { on: true, at: C.now() }); socs(); C.toast(s.name + ' connected'); });
+    });
+
+    // ---------- blocked brands (st-cr-blocked, also written from Messages)
+    var blk = function () { var l = C.get('st-cr-blocked', null); return Array.isArray(l) ? l : [{ slug: 'cloud-nine-vapes', name: 'Cloud Nine Vapes' }, { slug: 'lucky-spin-bets', name: 'Lucky Spin Bets' }]; };
+    function blkN() { var n = blk().length; $('#se-blk-n').textContent = n ? n + (n === 1 ? ' brand' : ' brands') + ' blocked' : 'No brands blocked'; }
+    $('#se-blk').addEventListener('click', function () {
+      var page = 0, m = C.modal('m-blk', C.H('m-blk', 'Blocked brands') + '<p class="muted mt-8">Blocked brands can\'t see your profile, message you or invite you.</p><div class="list mt-16" id="blk-l"></div><div class="pager pager--compact" id="blk-p"></div>' + foot('<button type="button" class="btn btn-primary" data-close>Done</button>'), 480);
+      var draw = function () {
+        var l = blk(), pages = Math.max(1, Math.ceil(l.length / 5)); page = Math.min(page, pages - 1);
+        m.querySelector('#blk-l').innerHTML = l.length ? l.slice(page * 5, page * 5 + 5).map(function (b) { return '<div class="li"><span class="logo-mark" style="width:42px;height:42px;font-size:13px;background:#3A3540">' + esc(String(b.name).split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2)) + '</span><div class="li-main"><b>' + esc(b.name) + '</b><small>Blocked</small></div><button type="button" class="btn btn-xs btn-ghost" data-un="' + esc(b.slug) + '" aria-label="Unblock ' + esc(b.name) + '">Unblock</button></div>'; }).join('') : '<p class="muted">You haven\'t blocked any brands. You can block a brand from its chat in Messages.</p>';
+        m.querySelector('#blk-p').hidden = l.length < 6; m.querySelector('#blk-p').innerHTML = '<p class="pager-info">Page <b>' + (page + 1) + '</b> of <b>' + pages + '</b></p><nav class="pager-nav" aria-label="Pages"><button type="button" class="pg-btn" data-go="-1" aria-label="Previous page"' + (page ? '' : ' disabled') + '><i class="ph-bold ph-caret-left"></i></button><button type="button" class="pg-btn" data-go="1" aria-label="Next page"' + (page < pages - 1 ? '' : ' disabled') + '><i class="ph-bold ph-caret-right"></i></button></nav>';
+      };
+      m.addEventListener('click', function (e) { var u = e.target.closest('[data-un]'), g = e.target.closest('[data-go]'); if (g) { page += +g.dataset.go; draw(); } if (u) { var l = blk(), b = l.filter(function (x) { return x.slug === u.dataset.un; })[0]; C.set('st-cr-blocked', l.filter(function (x) { return x !== b; })); draw(); blkN(); C.toast(esc(b.name) + ' unblocked'); } });
+      draw(); C.show(m);
+    });
+
+    // ---------- report a problem
+    $('#se-rep').addEventListener('click', function () {
+      var file = '', m = C.modal('m-rep', C.H('m-rep', 'Report a problem') + '<p class="muted mt-8">Tell us what is wrong. Our safety team reads every report. The brand is not told who sent it.</p>'
+        + '<div class="field mt-16"><label for="rep-w">What is it about?</label><select class="select" id="rep-w"><option value="">Choose one</option><option>A brand</option><option>A brief or opportunity</option><option>A message</option><option>A payment</option><option>Something else</option></select></div>'
+        + '<div class="field mt-16"><label for="rep-b">Brand name (optional)</label><input class="input" id="rep-b" maxlength="60" placeholder="e.g. Local Gym"></div>'
+        + '<div class="field mt-16"><label for="rep-t">What happened?</label><textarea class="textarea" id="rep-t" rows="4" maxlength="1000" placeholder="What happened, and when"></textarea></div>'
+        + '<div class="se-file mt-12"><button type="button" class="btn btn-sm btn-ghost" id="rep-f"><i class="ph-bold ph-paperclip"></i>Add a screenshot (optional)</button><small class="muted" id="rep-fn"></small></div>'
+        + foot(CX + '<button type="button" class="btn btn-primary" data-ok><i class="ph-bold ph-paper-plane-tilt"></i>Send report</button>')), g = function (s) { return m.querySelector(s); };
+      g('#rep-f').addEventListener('click', function () { C.pick('image/*,.pdf', function (f) { file = f.name; g('#rep-fn').textContent = file; }); });
+      ['#rep-w', '#rep-t'].forEach(function (s) { g(s).addEventListener('input', function () { C.fieldErr(g(s), ''); }); });
+      g('[data-ok]').addEventListener('click', function () {
+        var a = C.fieldErr(g('#rep-w'), g('#rep-w').value ? '' : 'Choose what it is about.'), b = C.fieldErr(g('#rep-t'), g('#rep-t').value.trim().length >= 10 ? '' : 'Write at least a few words, so we can help.');
+        if (!a || !b) return g(a ? '#rep-t' : '#rep-w').focus();
+        var l = C.get('st-cr-reports', []), r = { no: 'RP-' + (2041 + l.length), about: g('#rep-w').value, brand: g('#rep-b').value.trim(), text: g('#rep-t').value.trim(), file: file, at: C.DAY }; l.push(r); C.set('st-cr-reports', l); rep();
+        g('.modal-box').innerHTML = '<div class="li-ic" style="background:var(--green-50);color:var(--green);width:52px;height:52px;font-size:26px"><i class="ph-bold ph-check"></i></div><h2 id="m-rep-t" class="mt-12" style="font-size:22px;font-weight:900">Report sent</h2><p class="muted mt-8">Your report number is <b class="strong">' + r.no + '</b>. We reply by email within 1 working day. If you feel unsafe, stop replying to the brand and use live chat.</p>' + foot('<button type="button" class="btn btn-primary" data-close>Done</button>');
+        g('[data-close]').focus();
+      });
+      C.show(m);
+    });
+    function rep() { var l = C.get('st-cr-reports', []); if (l.length) $('#se-rep-s').textContent = 'Last report ' + l[l.length - 1].no + ' sent ' + l[l.length - 1].at + ' · being looked at'; }
+
+    // ---------- cookies
+    var CK = [['e', 'Essential', 'Sign-in, security and your saved choices. Always on.'], ['a', 'Analytics', 'Shows us which pages work well.'], ['m', 'Marketing', 'Lets us show you Social Tap ads elsewhere.']];
+    $('#se-ck').addEventListener('click', function () {
+      var c = st.ck || {}, m = C.modal('m-ck', C.H('m-ck', 'Cookie choices') + '<p class="muted mt-8">Choose which cookies we can use. You can change this at any time.</p><div class="mt-16">' + CK.map(function (k, i) { return '<div class="se-row"><div><b>' + k[1] + '</b><small>' + k[2] + '</small></div><label class="toggle"><input type="checkbox" data-k="' + k[0] + '"' + (!i || c[k[0]] ? ' checked' : '') + (i ? '' : ' disabled') + ' aria-label="' + k[1] + ' cookies"><span></span></label></div>'; }).join('') + '</div>' + foot(CX + '<button type="button" class="btn btn-primary" data-ok>Save choices</button>'), 480);
+      m.querySelector('[data-ok]').addEventListener('click', function () { var o = {}; m.querySelectorAll('[data-k]').forEach(function (i) { o[i.dataset.k] = i.checked; }); keep({ ck: o }); C.hide(m); C.toast('Cookie choices saved'); });
+      C.show(m);
+    });
+
+    // ---------- the words and buttons follow what was chosen
+    function paint() {
+      $('#se-goo-s').textContent = st.goo ? 'Not connected' : 'sarah.m@example.com'; $('#se-goo').textContent = st.goo ? 'Connect' : 'Disconnect';
+      $('#se-ses-s').textContent = 'iPhone 15 · Manchester (this device)' + (st.ses ? '. No other devices' : ' and 1 other'); $('#se-ses').hidden = !!st.ses;
+      $('#se-pau-b').hidden = !st.pau; $('#se-pau').textContent = st.pau ? 'Resume' : 'Pause'; $('#se-pau-s').textContent = st.pau ? 'Brands can\'t find you. Your work and earnings carry on.' : 'Hide from brands for a while. Your work and earnings stay safe.';
+      $('#se-id').hidden = !!st.id; $('#se-id-b').hidden = !st.id; $('#se-id-s').textContent = st.id ? 'Sent. We check it within 1 working day' : 'Optional extra check. Unlocks higher-paying briefs';
+      var c = st.ck || {}; $('#se-ck-s').textContent = c.a && c.m ? 'All cookies allowed' : c.a ? 'Essential and analytics' : c.m ? 'Essential and marketing' : 'Essential only';
+      $('[data-photo="off"]').hidden = C.profile().photo === 'none';
+    }
+    paint(); socs(); blkN(); rep();
+    addEventListener('pageshow', function (e) { if (e.persisted) { window.seAi(); socs(); blkN(); } }); addEventListener('storage', function () { window.seAi(); socs(); blkN(); });
+
+    // ---------- Save: the date of birth is checked with the other fields, and the brief choices are kept too
+    var dob = $('#a-dob'), dobBad = function () { var v = dob.value; return !v ? 'Enter your date of birth.' : v > '2026-12-10' ? 'The date of birth can\'t be in the future.' : v > dob.max ? 'You need to be 18 or over.' : v < dob.min ? 'Check the year.' : ''; };
+    dob.addEventListener('input', function () { if (dob.hasAttribute('aria-invalid')) C.fieldErr(dob, dobBad()); });
+    var chips = [].slice.call(document.querySelectorAll('#se-want .chip')), want = C.get('st-cr-want', null);
+    if (Array.isArray(want)) chips.forEach(function (c) { c.classList.toggle('is-on', want.indexOf(c.textContent.trim()) > -1); });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-save-settings]')) return;
+      var m = dobBad(), all = [].slice.call(document.querySelectorAll('[data-check]')); C.fieldErr(dob, m); if (!m) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      all.forEach(function (x) { x.setAttribute('aria-invalid', 'true'); x.dispatchEvent(new Event('input', { bubbles: true })); });   // every wrong field turns red at once
+      var bad = all.concat(dob).filter(function (x) { return x.getAttribute('aria-invalid') === 'true'; });
+      $('[data-tabs="se"] [data-tab="account"]').click(); bad[0].focus(); C.toast('Not saved. Please check ' + bad.length + (bad.length === 1 ? ' field.' : ' fields.'));
+    }, true);
+    $('[data-save-settings]').addEventListener('click', function () {
+      if (document.querySelector('[data-check][aria-invalid="true"]')) return;
+      C.set('st-cr-want', chips.filter(function (c) { return c.classList.contains('is-on'); }).map(function (c) { return c.textContent.trim(); }));
+      C.saveProfile({ showRates: $('[aria-label="Show rates"]').checked }); C.paintPay();
+    });
+  })();
+</script>
 </body>
 </html>

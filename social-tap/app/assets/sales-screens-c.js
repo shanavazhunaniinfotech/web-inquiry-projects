@@ -112,7 +112,7 @@
   // ------------------------------------------------------------------ B26 · booking detail
   X.R['sales-booking'] = function () {
     var r = X.rec(X.Q.get('id') || 'HH-2041') || X.rec('HH-2041'), done = ['attended', 'no-show', 'cancelled'].indexOf(r.st) > -1;
-    var hist = [['calendar-plus', 'Booked by the customer', 'Through ' + (r.creator ? D.CREATORS[r.creator].name + '\'s page · ' + r.ch : r.ch), '12 Mar 2026, 19:05', 1], r.pay === 'none' ? ['info', 'No checkout', 'Free consultation: no payment taken', '12 Mar 2026, 19:05', 1] : ['credit-card', 'Deposit paid', money(r.paid) + ' by card', '12 Mar 2026, 19:06', r.paid > 0]];
+    var hist = [['calendar-plus', 'Booked by the customer', 'Through ' + (r.creator ? D.CREATORS[r.creator].name + '\'s page · ' + r.ch : r.ch), r.made || '12 Mar 2026, 19:05', 1], r.pay === 'none' ? ['info', 'No checkout', 'Free consultation: no payment taken', r.made || '12 Mar 2026, 19:05', 1] : ['credit-card', 'Deposit paid', money(r.paid) + ' by card', '12 Mar 2026, 19:06', r.paid > 0]];
     if (r.was) hist.push(['arrows-left-right', 'Moved by the customer', r.was + ' → ' + r.date + '. ' + money(r.paid) + ' deposit carried forward; ' + money(r.due) + ' due. The old time was released after the new time was confirmed. Still one booking.', '19 Mar 2026, 18:40', 1]);
     if (r.st === 'attended') hist.push(['check-circle', 'Attended', 'Marked by front desk. Creator reward earned.', r.date, 1]);
     if (r.st === 'no-show') hist.push(['user-minus', 'No-show', 'Recorded separately. Deposit kept; no creator reward.', r.date, 1]);

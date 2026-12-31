@@ -67,6 +67,26 @@
     .op-open { height: 22px; font-size: 11.5px; gap: 4px; }
     .op-btns { flex-wrap: wrap; } @media (min-width: 681px) and (max-width: 760px) { .op-btns { flex: 0 1 auto; } }
     .op-btns .op-conn { padding: 0 10px; }
+    /* the buttons of a card share the same edges (QA C-097); on phones the save button sits next to the main one (QA C-238) */
+    @media (min-width: 1281px) { .op-btns { display: grid; grid-template-columns: minmax(0, 1fr) 36px; } .op-btns > :is(.op-main, [data-obp]) { grid-column: 1 / -1; } .op-btns > .btn { width: 100%; justify-content: center; padding: 0 8px; } }
+    @media (max-width: 680px) {
+      .op-btns.op-btns { gap: 10px; }
+      .op-btns > .btn { justify-content: center; }
+      .op-btns > .op-main { order: 1; flex: 1 1 calc(100% - 46px); } .op-btns > [data-like] { order: 2; flex: none; }
+      .op-btns > [data-obp] { order: 3; flex: 1 1 auto; } .op-btns > .op-conn { order: 4; flex: 1 1 auto; }
+    }
+    /* a message never covers the buttons of an open pop-up (QA C-095) */
+    body:has(.modal.is-on) .toast { top: 26px; bottom: auto; }
+    .op-prefs-on { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+    .op-state .note { margin: 0; } .op-state { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px; }
+    .op-stars { color: var(--amber); display: inline-flex; gap: 2px; font-size: 14px; vertical-align: -1px; }
+    .op-rev { background: var(--bg); border-radius: 14px; padding: 12px 14px; }
+    .op-dn-note { font-size: 13px; color: var(--muted); }
+    @media (min-width: 1101px) {   /* the three boxes are the same height, with their content spread over it (QA C-096) */
+      .op-aside > .card { display: flex; flex-direction: column; }
+      .op-aside .op-donut { flex: 1; align-content: center; } .op-aside .op-why { flex: 1; justify-content: space-evenly; }
+    }
+    .op-why b { display: block; color: var(--ink); } .op-why span { color: var(--muted); font-size: 13px; }
     .op-btns .op-conn.is-sent { color: var(--green); border-color: #BFEBD3; background: var(--green-50); }
     .op-card.is-applied .op-btns .btn-primary { background: var(--green); }
     .op-closed { background: #EDEDF0; color: #55556A; }
@@ -75,6 +95,9 @@
     /* ST1 connected demo: campaign invites from brands (app/assets/st-link.js) */
     .ci-head { align-items: flex-start; }
     .ci-who { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .ci-demo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 16px; padding: 10px 14px; border: 1px dashed #CFC6CD; border-radius: 14px; font-size: 13px; color: var(--muted); }
+    .ci-demo > .badge { flex: none; }
+    .ci-tog { display: none; }
     .ci-who .select { height: 38px; font-size: 13.5px; }
     .ci-list { display: flex; flex-direction: column; gap: 12px; }
     .ci-item { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px 16px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: #fff; scroll-margin-top: 90px; transition: box-shadow .3s; }
@@ -97,6 +120,13 @@
       .ci-item { grid-template-columns: 64px minmax(0, 1fr); padding: 12px; }
       .ci-img { width: 64px; height: 64px; }
       .ci-link { flex-direction: column; align-items: flex-start; }
+      .ci-link > div { width: 100%; }
+      .ci-link .ci-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .ci-link .ci-acts > .btn { justify-content: center; padding: 0 6px; gap: 5px; font-size: 13px; } .ci-link .ci-acts > :first-child { grid-column: 1 / -1; }   /* QA C-239 */
+      .ci-item { gap: 10px 12px; } .ci-item.is-acc { align-items: center; }   /* accepted invites are short on phones, a tap opens them (QA C-240) */
+      .ci-item.is-acc .ci-main { gap: 4px; } .ci-item.is-acc .ci-main h3 { font-size: 15.5px; }
+      .ci-tog { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; min-height: 28px; padding: 0; border: 0; background: none; color: var(--pink); font: 700 13.5px var(--f-body); cursor: pointer; }
+      .ci-tog i { transition: transform .2s; } .is-open .ci-tog i { transform: rotate(180deg); }
+      .ci-item.is-acc:not(.is-open) :is(.ci-facts, .ci-link, .ci-paused), .ci-item.is-acc:not(.is-open) > :is(.ci-link, .ci-paused) { display: none; }
       .ci-who { width: 100%; } .ci-who .select { flex: 1; }
     }
 </style>
@@ -121,9 +151,9 @@
         <h2 id="ci-title"><i class="ph-duotone ph-envelope-simple-open"></i>Campaign invites</h2>
         <p>Campaigns brands have invited you to. Accept one to get your own tracking link to share.</p>
       </div>
-      <label class="ci-who"><span>Viewing as</span><select class="select" id="ci-as" aria-label="Viewing as creator"></select></label>
     </div>
     <div class="ci-list" id="ci-list"></div>
+    <div class="ci-demo"><span class="badge no-dot"><i class="ph-bold ph-flask"></i>Demo tool</span><label class="ci-who"><span>Viewing as</span><select class="select" id="ci-as" aria-label="Demo tool: viewing as creator"></select></label><span>Only for testing the demo with several people. Creators won't see this on the live site.</span></div>
   </section>
 
   <div class="op-welcome" id="op-welcome" hidden>
@@ -162,23 +192,24 @@
   </div>
 
   <section class="op-wrap">
+    <p class="op-prefs-on" id="op-prefs-on" hidden><span></span><button class="btn btn-xs btn-ghost" type="button" id="op-prefs-clear">Show all matches</button></p>
     <div class="op-list" data-paginate="8" data-noun="opportunities" data-pg-search="#op-q">
 
-      <article class="card op-card" data-cat="local invite saved">
+      <article class="card op-card" data-id="winter-menu" data-cat="local open saved">
         <div class="thumb"><img src="../../../img/feed6.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>98% match</span><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:30</span></div>
         <div class="op-body">
-          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#4A2C1D">GRIND<br>&amp; CO.</span><small class="strong">Grind &amp; Co.</small><span class="badge b-purple no-dot">Invited you</span><span class="badge no-dot op-closed">Closed</span></div>
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#4A2C1D">GRIND<br>&amp; CO.</span><small class="strong">Grind &amp; Co.</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span></div>
           <h3>New Winter Menu</h3>
           <p>Create a short, authentic video (15–45 seconds) showcasing our new winter drinks and let your audience know it's available in Manchester.</p>
-          <div class="meta"><span><i class="ph-duotone ph-map-pin"></i>Manchester (local)</span><span><i class="ph-duotone ph-video-camera"></i>1 video</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 15 Dec 2026</span></div>
+          <div class="meta"><span><i class="ph-duotone ph-map-pin"></i>Manchester (local)</span><span><i class="ph-duotone ph-video-camera"></i>1 video</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 20 Dec 2026</span></div>
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Budget</small><b>£250</b><span>+ free menu tasting</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-ghost" type="button" disabled title="Applications closed on 15 Dec 2026">Closed · ended 15 Dec</button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary op-main" type="button" data-open="m-apply" data-opp="Grind &amp; Co. · New Winter Menu">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="content applied open">
+      <article class="card op-card" data-id="wellness" data-cat="content applied open">
         <div class="thumb"><img src="../../../img/post5.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>95% match</span><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:20</span></div>
         <div class="op-body">
           <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#111">FIT<br>PULSE</span><small class="strong">FitPulse</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span><span class="badge b-green no-dot">Applied</span></div>
@@ -188,12 +219,12 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Budget</small><b>£400</b><span>+ fitness kit</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with FitPulse is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-ghost op-main" type="button" data-open="m-apply" data-opp="FitPulse · January Wellness Campaign">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="local sharing saved">
-        <div class="thumb"><img src="../../../img/goal-event.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>93% match</span></div>
+      <article class="card op-card" data-id="winter-market" data-cat="local sharing saved">
+        <div class="thumb"><img src="../../../img/cr-market.webp" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>93% match</span></div>
         <div class="op-body">
           <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#7B4FD6">MCR<br>MKT</span><small class="strong">Manchester Winter Market</small></div>
           <h3>Visit &amp; share the Winter Market</h3>
@@ -202,12 +233,12 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Budget</small><b>£150</b><span>+ entry &amp; treats</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Manchester Winter Market · Visit &amp; share">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary op-main" type="button" data-open="m-apply" data-opp="Manchester Winter Market · Visit &amp; share">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="content open">
-        <div class="thumb"><img src="../../../img/feed5.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>91% match</span><span class="play"><i class="ph-fill ph-play"></i></span></div>
+      <article class="card op-card" data-id="skincare-review" data-cat="content open">
+        <div class="thumb"><img src="../../../img/cr-skincare.webp" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>91% match</span><span class="play"><i class="ph-fill ph-play"></i></span></div>
         <div class="op-body">
           <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#9BC7B5">PURE<br>SKIN</span><small class="strong">PureSkin</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span></div>
           <h3>Skincare Product Review</h3>
@@ -216,26 +247,26 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Budget</small><b>£300</b><span>+ product bundle</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="PureSkin · Skincare Product Review">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary op-main" type="button" data-open="m-apply" data-opp="PureSkin · Skincare Product Review">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="sharing invite">
+      <article class="card op-card" data-id="sustainable-living" data-cat="sharing open">
         <div class="thumb"><img src="../../../img/post4.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>89% match</span></div>
         <div class="op-body">
-          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#5E8C3A">ECO<br>HOME</span><small class="strong">EcoHome</small><span class="badge b-purple no-dot">Invited you</span></div>
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#5E8C3A">ECO<br>HOME</span><small class="strong">EcoHome</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span></div>
           <h3>Sustainable Living at Home</h3>
           <p>Share three simple swaps for a greener home using our refillable range, in your own style.</p>
           <div class="meta"><span><i class="ph-duotone ph-globe-hemisphere-west"></i>UK (remote)</span><span><i class="ph-duotone ph-share-network"></i>Sharing &amp; promotion</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 10 Jan 2027</span></div>
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Budget</small><b>£350</b><span>+ starter kit</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="EcoHome · Sustainable Living at Home">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary op-main" type="button" data-open="m-apply" data-opp="EcoHome · Sustainable Living at Home">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="local sharing applied saved">
-        <div class="thumb"><img src="../../../img/post2.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>87% match</span></div>
+      <article class="card op-card" data-id="brunch-guide" data-cat="local sharing applied saved">
+        <div class="thumb"><img src="../../../img/cr-brunch.webp" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>87% match</span></div>
         <div class="op-body">
           <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#E0592A">MCR<br>EATS</span><small class="strong">Manchester Eats</small><span class="badge b-green no-dot">Applied</span></div>
           <h3>Top Brunch Spots Guide</h3>
@@ -244,11 +275,11 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Budget</small><b>£200</b><span>+ meals included</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with Manchester Eats is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-ghost op-main" type="button" data-open="m-apply" data-opp="Manchester Eats · Top Brunch Spots Guide">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="sharing invite">
+      <article class="card op-card" data-inv-k="stylehub" data-id="spring-fashion" data-cat="sharing invite">
         <div class="thumb"><img src="../../../img/post10.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>84% match</span></div>
         <div class="op-body">
           <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#222">STYLE<br>HUB</span><small class="strong">StyleHub</small><span class="badge b-purple no-dot">Invited you</span></div>
@@ -258,27 +289,27 @@
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Budget</small><b>£450</b><span>+ keep the outfits</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="StyleHub · Spring Fashion Collaboration">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary op-main" type="button" data-open="m-apply" data-opp="StyleHub · Spring Fashion Collaboration">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
 
-      <article class="card op-card" data-cat="local content open">
+      <article class="card op-card" data-id="plastic-free" data-cat="local content open">
         <div class="thumb"><img src="../../../img/post3.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>98% match</span><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:30</span></div>
         <div class="op-body">
-          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#2E6B4F">ECO<br>HOME</span><small class="strong">EcoHome</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span></div>
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#5E8C3A">ECO<br>HOME</span><small class="strong">EcoHome</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span></div>
           <h3>Plastic-Free Kitchen Swap</h3>
           <p>Show one plastic-free swap from our range in your own kitchen and tell your followers why you made it.</p>
           <div class="meta"><span><i class="ph-duotone ph-map-pin"></i>Manchester (local)</span><span><i class="ph-duotone ph-video-camera"></i>1 video</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 15 Jan 2027</span></div>
         </div>
         <div class="op-side">
           <div class="op-reward is-nego"><small>Budget</small><b>Negotiable</b><span>Make an offer · + plastic-free starter kit</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="EcoHome · Plastic-Free Kitchen Swap">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary op-main" type="button" data-open="m-apply" data-opp="EcoHome · Plastic-Free Kitchen Swap">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="content applied saved">
-        <div class="thumb"><img src="../../../img/post7.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>95% match</span><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:20</span></div>
+      <article class="card op-card" data-id="outfit-haul" data-cat="content applied saved">
+        <div class="thumb"><img src="../../../img/cr-outfit.webp" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>95% match</span><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:20</span></div>
         <div class="op-body">
           <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#1C1C28">STYLE<br>HUB</span><small class="strong">StyleHub</small><span class="badge b-green no-dot">Applied</span></div>
           <h3>Winter Outfit Haul</h3>
@@ -286,69 +317,69 @@
           <div class="meta"><span><i class="ph-duotone ph-globe-hemisphere-west"></i>UK (remote)</span><span><i class="ph-duotone ph-video-camera"></i>Content only</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 5 Jan 2027</span></div>
         </div>
         <div class="op-side">
-          <div class="op-reward"><small>Budget</small><b>£220</b><span>+ fitness kit</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with FitPulse is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
+          <div class="op-reward"><small>Budget</small><b>£220</b><span>+ keep the outfits</span></div>
+          <div class="op-btns"><button class="btn btn-sm btn-ghost op-main" type="button" data-open="m-apply" data-opp="StyleHub · Winter Outfit Haul">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost pk" data-like aria-label="Save"><i class="ph-fill ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="local sharing open">
-        <div class="thumb"><img src="../../../img/feed2.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>93% match</span></div>
+      <article class="card op-card" data-id="latte-art" data-cat="local sharing open">
+        <div class="thumb"><img src="../../../img/cr-latte.webp" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>93% match</span></div>
         <div class="op-body">
           <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#7A4A2A">BEAN<br>THERE</span><small class="strong">Bean There</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span></div>
           <h3>Latte Art Weekend</h3>
           <p>Drop in this weekend, film our baristas pouring latte art and share it as a story.</p>
-          <div class="meta"><span><i class="ph-duotone ph-map-pin"></i>Manchester (local)</span><span><i class="ph-duotone ph-camera"></i>Visit &amp; share</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 20 Dec 2026</span></div>
+          <div class="meta"><span><i class="ph-duotone ph-map-pin"></i>Manchester (local)</span><span><i class="ph-duotone ph-camera"></i>Visit &amp; share</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 13 Dec 2026</span></div>
         </div>
         <div class="op-side">
-          <div class="op-reward"><small>Budget</small><b>£90</b><span>+ entry &amp; treats</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Bean There · Latte Art Weekend">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-reward"><small>Budget</small><b>£90</b><span>+ free coffee and cake</span></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary op-main" type="button" data-open="m-apply" data-opp="Bean There · Latte Art Weekend">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="local">
-        <div class="thumb"><img src="../../../img/post9.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>91% match</span><span class="play"><i class="ph-fill ph-play"></i></span></div>
+      <article class="card op-card" data-id="first-class" data-cat="local">
+        <div class="thumb"><img src="../../../img/post1.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>91% match</span><span class="play"><i class="ph-fill ph-play"></i></span></div>
         <div class="op-body">
-          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#5B3E8F">URBAN<br>YOGA</span><small class="strong">Urban Yoga</small></div>
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#5B3E8F">URBAN<br>YOGA</span><small class="strong">Urban Yoga</small><span class="badge no-dot op-closed">Closed</span></div>
           <h3>First Class Free</h3>
           <p>Try a free class at our Ancoats studio and share how it felt with your followers.</p>
-          <div class="meta"><span><i class="ph-duotone ph-truck"></i>Product delivery</span><span><i class="ph-duotone ph-video-camera"></i>Content only</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 28 Dec 2026</span></div>
+          <div class="meta"><span><i class="ph-duotone ph-map-pin"></i>Manchester (local)</span><span><i class="ph-duotone ph-camera"></i>Visit &amp; share</span><span><i class="ph-duotone ph-calendar-blank"></i>Closed 8 Dec 2026</span></div>
         </div>
         <div class="op-side">
-          <div class="op-reward"><small>Budget</small><b>£120</b><span>+ product bundle</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Urban Yoga · First Class Free">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-reward"><small>Budget</small><b>£120</b><span>+ free class</span></div>
+          <div class="op-btns"><button class="btn btn-sm btn-ghost op-main" type="button" disabled title="Applications closed on 8 Dec 2026">Closed · ended 8 Dec</button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="sharing invite">
-        <div class="thumb"><img src="../../../img/feed4.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>89% match</span></div>
+      <article class="card op-card" data-id="student-night" data-cat="sharing open">
+        <div class="thumb"><img src="../../../img/goal-event.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>89% match</span></div>
         <div class="op-body">
-          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#B0267A">NTH<br>CINEMA</span><small class="strong">Northern Cinema</small><span class="badge b-purple no-dot">Invited you</span></div>
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#B0267A">NTH<br>CINEMA</span><small class="strong">Northern Cinema</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span></div>
           <h3>Student Night Launch</h3>
           <p>Share our new student-night offer: £5 tickets every Tuesday with a valid student ID.</p>
           <div class="meta"><span><i class="ph-duotone ph-globe-hemisphere-west"></i>UK (remote)</span><span><i class="ph-duotone ph-share-network"></i>Sharing &amp; promotion</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 10 Jan 2027</span></div>
         </div>
         <div class="op-side">
-          <div class="op-reward"><small>Budget</small><b>£75</b><span>+ starter kit</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Northern Cinema · Student Night Launch">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-reward"><small>Budget</small><b>£75</b><span>+ 2 cinema tickets</span></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary op-main" type="button" data-open="m-apply" data-opp="Northern Cinema · Student Night Launch">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="local content applied open">
-        <div class="thumb"><img src="../../../img/post5.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>87% match</span></div>
+      <article class="card op-card" data-id="street-food" data-cat="local content applied open">
+        <div class="thumb"><img src="../../../img/cr-streetfood.webp" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>87% match</span></div>
         <div class="op-body">
-          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#C8373C">MCR<br>EATS</span><small class="strong">Manchester Eats</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span><span class="badge b-green no-dot">Applied</span></div>
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#E0592A">MCR<br>EATS</span><small class="strong">Manchester Eats</small><span class="badge b-green no-dot op-open"><i class="ph-bold ph-broadcast"></i>Open to all</span><span class="badge b-green no-dot">Applied</span></div>
           <h3>Street Food Market Tour</h3>
           <p>Take your audience on a walking tour of five stalls at our Saturday street food market.</p>
           <div class="meta"><span><i class="ph-duotone ph-map-pin"></i>Manchester (local)</span><span><i class="ph-duotone ph-images"></i>Carousel post</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 22 Dec 2026</span></div>
         </div>
         <div class="op-side">
           <div class="op-reward"><small>Budget</small><b>£200</b><span>+ meals included</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-ghost" style="flex:1" data-toast="Application with Manchester Eats is under review">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-btns"><button class="btn btn-sm btn-ghost op-main" type="button" data-open="m-apply" data-opp="Manchester Eats · Street Food Market Tour">Application sent <i class="ph-bold ph-check"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
 
-      <article class="card op-card" data-cat="content invite">
-        <div class="thumb"><img src="../../../img/feed8.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>84% match</span></div>
+      <article class="card op-card" data-inv-k="peak" data-id="protein-bar" data-cat="content invite">
+        <div class="thumb"><img src="../../../img/cr-gym.webp" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>84% match</span></div>
         <div class="op-body">
           <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#2B5DA8">PEAK</span><small class="strong">Peak Nutrition</small><span class="badge b-purple no-dot">Invited you</span></div>
           <h3>Protein Bar Taste Test</h3>
@@ -356,41 +387,53 @@
           <div class="meta"><span><i class="ph-duotone ph-globe-hemisphere-west"></i>UK (remote)</span><span><i class="ph-duotone ph-share-network"></i>Reel + Stories</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 30 Jan 2027</span></div>
         </div>
         <div class="op-side">
-          <div class="op-reward"><small>Budget</small><b>£150</b><span>+ keep the outfits</span></div>
-          <div class="op-btns"><button class="btn btn-sm btn-primary" data-open="m-apply" data-opp="Peak Nutrition · Protein Bar Taste Test">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+          <div class="op-reward"><small>Budget</small><b>£150</b><span>+ a box of protein bars</span></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary op-main" type="button" data-open="m-apply" data-opp="Peak Nutrition · Protein Bar Taste Test">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
+        </div>
+      </article>
+
+      <article class="card op-card" data-inv-k="nw" data-id="cabin-breaks" data-cat="sharing invite">
+        <div class="thumb"><img src="../../../img/goal-aware.jpg" alt=""><span class="tl badge no-dot"><i class="ph-fill ph-star"></i>82% match</span></div>
+        <div class="op-body">
+          <div class="row" style="gap:8px"><span class="logo-mark" style="width:28px;height:28px;font-size:7px;background:#3A8FD9">NW<br>ESC</span><small class="strong">Northwest Escapes</small><span class="badge b-purple no-dot">Invited you</span></div>
+          <h3>Spring Cabin Breaks</h3>
+          <p>Stay two nights in one of our Lake District cabins and share your weekend as a Reel and Stories.</p>
+          <div class="meta"><span><i class="ph-duotone ph-map-pin"></i>Lake District</span><span><i class="ph-duotone ph-share-network"></i>Reel + Stories</span><span><i class="ph-duotone ph-calendar-blank"></i>Due 26 Mar 2027</span></div>
+        </div>
+        <div class="op-side">
+          <div class="op-reward"><small>Budget</small><b>£600</b><span>+ free weekend stay</span></div>
+          <div class="op-btns"><button class="btn btn-sm btn-primary op-main" type="button" data-open="m-apply" data-opp="Northwest Escapes · Spring Cabin Breaks">View &amp; apply <i class="ph-bold ph-arrow-right"></i></button><button class="btn btn-sm btn-ghost op-conn" type="button" data-oconn><i class="ph-bold ph-user-plus"></i>Connect</button><button class="btn btn-sm btn-ghost" data-like aria-label="Save"><i class="ph-bold ph-bookmark-simple"></i></button></div>
         </div>
       </article>
     </div>
 
     <aside class="stack op-aside" style="gap:20px">
       <div class="card op-inv">
-        <div class="card-head"><h2><i class="ph-duotone ph-envelope-simple"></i>Your invitations <span class="badge b-pink no-dot">3</span></h2><a class="link" href="../messages/#invite">View all <i class="ph-bold ph-arrow-right"></i></a></div>
-        <div class="list">
-          <div class="li"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="li-main"><b>Grind &amp; Co.</b><small>Exclusive local campaign · £250</small></div><div class="row"><button class="btn btn-xs btn-ghost" data-inv="decline" data-toast="Invitation declined">Decline</button><button class="btn btn-xs btn-primary" data-inv="accept" data-toast="Invitation accepted. Grind &amp; Co. has been notified">Accept</button></div></div>
-          <div class="li"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#5E8C3A">ECO<br>HOME</span><div class="li-main"><b>EcoHome</b><small>Sustainable living content · £350</small></div><div class="row"><button class="btn btn-xs btn-ghost" data-inv="decline" data-toast="Invitation declined">Decline</button><button class="btn btn-xs btn-primary" data-inv="accept" data-toast="Invitation accepted. EcoHome has been notified">Accept</button></div></div>
-          <div class="li"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#222">STYLE<br>HUB</span><div class="li-main"><b>StyleHub</b><small>Spring fashion collaboration · £450</small></div><div class="row"><button class="btn btn-xs btn-ghost" data-inv="decline" data-toast="Invitation declined">Decline</button><button class="btn btn-xs btn-primary" data-inv="accept" data-toast="Invitation accepted. StyleHub has been notified">Accept</button></div></div>
-        </div>
+        <div class="card-head"><h2><i class="ph-duotone ph-envelope-simple"></i>Your invitations <span class="badge b-pink no-dot" id="op-inv-n">3</span></h2><a class="link" href="../messages/#invite">View all <i class="ph-bold ph-arrow-right"></i></a></div>
+        <div class="list" id="op-inv-list"></div>
       </div>
 
       <div class="card">
         <div class="card-head"><h2><i class="ph-duotone ph-sparkle"></i>Your AI match insights</h2></div>
         <div class="op-donut">
-          <div class="donut" style="background:conic-gradient(#E31276 0 33%,#8B3DFF 0 58%,#2F6BFF 0 87%,#FF9ED3 0)"><div class="in"><b id="op-donut-n">14</b><small>matches</small></div></div>
+          <div class="donut" id="op-donut"><div class="in"><b id="op-donut-n">15</b><small>matches</small></div></div>
           <div class="legend">
-            <div class="lg"><span class="sw" style="background:#E31276"></span>Local<b>33%</b></div>
-            <div class="lg"><span class="sw" style="background:#8B3DFF"></span>Content only<b>25%</b></div>
-            <div class="lg"><span class="sw" style="background:#2F6BFF"></span>Sharing<b>29%</b></div>
-            <div class="lg"><span class="sw" style="background:#FF9ED3"></span>Invitations<b>13%</b></div>
+            <div class="lg"><span class="sw" style="background:#E31276"></span>Local<b data-dn="local"></b></div>
+            <div class="lg"><span class="sw" style="background:#8B3DFF"></span>Content only<b data-dn="content"></b></div>
+            <div class="lg"><span class="sw" style="background:#2F6BFF"></span>Sharing<b data-dn="sharing"></b></div>
+            <div class="lg"><span class="sw" style="background:#FF9ED3"></span>Invitations<b data-dn="invite"></b></div>
           </div>
         </div>
+        <p class="op-dn-note mt-16">The same numbers as the tabs above. One campaign can be in more than one group.</p>
+        <a class="btn btn-sm btn-ghost btn-block mt-16" href="../analytics/"><i class="ph-bold ph-chart-line-up"></i>See my audience</a>
       </div>
 
       <div class="card card-soft">
         <div class="card-head"><h2><i class="ph-duotone ph-target"></i>Why these match you</h2></div>
         <ul class="op-why">
-          <li><i class="ph-fill ph-check-circle"></i>Fits your audience (25–44, 62% female)</li>
-          <li><i class="ph-fill ph-check-circle"></i>Matches your interests (food, wellbeing, lifestyle)</li>
-          <li><i class="ph-fill ph-check-circle"></i>Relevant to your location (Manchester, UK)</li>
+          <li><i class="ph-fill ph-check-circle"></i><div><b>Fits your audience</b><span>56% are aged 25–44 and 56% are female</span></div></li>
+          <li><i class="ph-fill ph-check-circle"></i><div><b>Matches your interests</b><span>Food, wellbeing and lifestyle</span></div></li>
+          <li><i class="ph-fill ph-check-circle"></i><div><b>Close to you</b><span>Local work in Manchester, plus remote work in the UK</span></div></li>
         </ul>
         <button class="btn btn-sm btn-ghost btn-block mt-16" data-open="m-prefs"><i class="ph-bold ph-sliders-horizontal"></i>Fine-tune my matches</button>
       </div>
@@ -407,7 +450,8 @@
     <p class="muted small mt-8">Tell the brand why you're a great fit. Keep it short and personal.</p>
     <div class="field mt-16">
       <label for="pitch">Your pitch</label>
-      <textarea class="textarea" id="pitch" rows="5" placeholder="Hi! I'd love to work with you because…"></textarea>
+      <textarea class="textarea" id="pitch" rows="5" aria-describedby="pitch-err" placeholder="Hi! I'd love to work with you because…"></textarea>
+      <span class="field-err" id="pitch-err" role="alert" hidden></span>
       <span class="hint">Brands read pitches of 2–4 sentences the most.</span>
     </div>
     <button class="btn btn-soft btn-sm mt-12" id="ai-pitch"><i class="ph-bold ph-sparkle"></i>AI write my pitch</button>
@@ -430,18 +474,21 @@
     <h2 class="mt-12" style="font-size:22px;font-weight:900">My preferences</h2>
     <p class="muted small mt-8">We use these to find opportunities that fit you.</p>
     <div class="field mt-16"><label>Interests</label>
-      <div class="chips"><button class="chip is-on" data-toggle>Food &amp; drink</button><button class="chip is-on" data-toggle>Wellbeing</button><button class="chip is-on" data-toggle>Lifestyle</button><button class="chip" data-toggle>Fashion</button><button class="chip" data-toggle>Beauty</button><button class="chip" data-toggle>Travel</button></div>
+      <div class="chips"><button class="chip is-on" type="button" data-toggle data-pi="food">Food &amp; drink</button><button class="chip is-on" type="button" data-toggle data-pi="wellbeing">Wellbeing</button><button class="chip is-on" type="button" data-toggle data-pi="lifestyle">Lifestyle</button><button class="chip is-on" type="button" data-toggle data-pi="fashion">Fashion</button><button class="chip is-on" type="button" data-toggle data-pi="beauty">Beauty</button><button class="chip is-on" type="button" data-toggle data-pi="travel">Travel</button></div>
+      <span class="field-err" id="pi-err" role="alert" hidden>Choose at least one interest.</span>
     </div>
     <div class="field mt-16"><label>Work types</label>
-      <div class="chips"><button class="chip is-on" data-toggle>Local visits</button><button class="chip is-on" data-toggle>Content only</button><button class="chip" data-toggle>Sharing &amp; promotion</button></div>
+      <div class="chips"><button class="chip is-on" type="button" data-toggle data-pw="local">Local visits</button><button class="chip is-on" type="button" data-toggle data-pw="content">Content only</button><button class="chip is-on" type="button" data-toggle data-pw="sharing">Sharing &amp; promotion</button></div>
+      <span class="field-err" id="pw-err" role="alert" hidden>Choose at least one work type.</span>
     </div>
     <div class="grid g-2 mt-16" style="gap:14px">
-      <div class="field"><label for="loc">Location</label><select class="select" id="loc"><option>Manchester + 15 miles</option><option>Manchester + 30 miles</option><option>Anywhere in the UK</option></select></div>
-      <div class="field"><label for="min">Minimum reward</label><select class="select" id="min"><option>£100</option><option>£250</option><option>£500</option></select></div>
+      <div class="field"><label for="loc">Location</label><select class="select" id="loc"><option value="uk">Anywhere in the UK</option><option value="30">Manchester + 30 miles</option><option value="15">Manchester + 15 miles</option></select></div>
+      <div class="field"><label for="min">Minimum reward</label><select class="select" id="min"><option value="0">No minimum</option><option value="100">£100</option><option value="250">£250</option><option value="500">£500</option></select></div>
     </div>
+    <p class="hint mt-12">Campaigns with a negotiable budget always stay in the list, because you make the offer.</p>
     <div class="row mt-16" style="justify-content:flex-end">
       <button class="btn btn-ghost" data-close>Cancel</button>
-      <button class="btn btn-primary" data-close data-toast="Preferences saved. Refreshing your matches">Save preferences</button>
+      <button class="btn btn-primary" type="button" id="op-prefs-save">Save preferences</button>
     </div>
   </div>
 </div>
@@ -450,17 +497,123 @@
 <script src="../../assets/st-link.js"></script>
 <script src="../../assets/app.js"></script>
 <script>
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-opp]');
-    if (b) { document.getElementById('m-apply-title').textContent = b.dataset.opp; window.__opCard = b.closest('.op-card'); }
-    if (e.target.closest('#ai-pitch')) {
-      var t = (document.getElementById('m-apply-title').textContent.split('·')[0] || 'your brand').trim();
-      document.getElementById('pitch').value = 'Hi ' + t + '! I\'m Sarah, a Manchester food and lifestyle creator with 23.5K followers and 4.8% engagement. My audience loves honest, cosy content about local spots, so I\'d create a warm, relaxed piece that shows your product in real life. I can deliver well before the deadline.';
-      if (window.stToast) stToast('AI drafted your pitch. Edit it as you like');
+  // One place for what each campaign asks for (pop-up and AI pitch), the invitations and the match settings.
+  // who = the kind of creator, make = what to create, pitch = the AI draft, int = interests for AI match settings.
+  (function () {
+    var $ = function (q, r) { return (r || document).querySelector(q); }, $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && Array.isArray(v) === Array.isArray(d) ? v : d; } catch (e) { return d; } }
+    function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+    var LOCAL = 'We\'re looking for honest, natural content from people who know the area.';
+    var DATA = {
+      'winter-menu': { int: ['food', 'lifestyle'], who: LOCAL, make: ['1 Instagram Reel (15–45 seconds)', 'Show at least one winter drink and one dish'], pitch: 'I\'d love to film a cosy visit to try your new winter drinks and food, with close-ups of the first sip and an honest verdict. My followers are always asking for new places in Manchester.' },
+      'wellness': { int: ['wellbeing', 'lifestyle'], who: 'We\'re looking for creators who talk about wellbeing in a kind, realistic way.', make: ['1 Reel (15–45 seconds) about your wellbeing goals', 'Show one item from our fitness range in use'], pitch: 'I\'d love to share a realistic January routine using your fitness range: small goals, no pressure.' },
+      'winter-market': { int: ['food', 'lifestyle'], who: LOCAL, make: ['3–5 photos or 1 short video (15–45 seconds) from your visit', 'Show at least two different stalls'], pitch: 'I\'d love to spend an evening at the market and share the food, the lights and the stalls people shouldn\'t miss. My followers love ideas for a day out in Manchester.' },
+      'skincare-review': { int: ['beauty', 'wellbeing', 'lifestyle'], who: 'The products are sent to your home, so you can take part from anywhere in the UK. We\'re looking for creators who give honest skincare reviews.', make: ['1 video (15–45 seconds) or 3 photos', 'Show the products, how you use them and what you really think'], pitch: 'I\'d love to try your skincare bundle for two weeks as part of my morning and evening routine, then share an honest review: texture, how it feels on my skin and who I think it suits.' },
+      'sustainable-living': { int: ['lifestyle'], who: 'We\'re looking for creators anywhere in the UK who like simple, greener ideas for the home.', make: ['1 Reel or carousel post showing 3 simple swaps', '1 Story with a link to our refillable range'], pitch: 'I\'d love to show three easy swaps in my own kitchen with your refillable range, and what they save in plastic and money.' },
+      'brunch-guide': { int: ['food', 'lifestyle'], who: LOCAL, make: ['1 carousel post with 4–6 photos', 'Include one dish from each of the two cafés'], pitch: 'I\'d love to visit both cafés and share my favourite brunch dish from each in a bright carousel.' },
+      'spring-fashion': { int: ['fashion', 'lifestyle'], who: 'We\'re looking for creators anywhere in the UK with their own everyday style.', make: ['1 Reel (15–45 seconds) with three looks', '3 Stories with the pieces you picked'], pitch: 'I\'d love to style three looks from your spring drop for real days: work, a weekend in town and a dinner out, and tell people how the pieces fit.' },
+      'plastic-free': { int: ['lifestyle'], who: LOCAL, make: ['1 video (15–45 seconds) filmed in your own kitchen', 'Show the swap before and after'], pitch: 'I\'d love to film one plastic-free swap in my own kitchen, before and after, and explain why I made it and how easy it was.' },
+      'outfit-haul': { int: ['fashion', 'lifestyle'], who: 'We\'re looking for creators anywhere in the UK who enjoy try-on videos.', make: ['1 try-on video (30–60 seconds) with three winter looks', 'Say how each piece fits'], pitch: 'I\'d love to try on three winter looks and be honest about fit, warmth and what I\'d wear again.' },
+      'latte-art': { int: ['food', 'lifestyle'], who: LOCAL, make: ['3 Stories, or 1 short video (15–30 seconds)', 'Film a barista pouring latte art'], pitch: 'I\'d love to drop in this weekend, film your baristas pouring latte art up close and share it the same day with my coffee-loving followers.' },
+      'first-class': { int: ['wellbeing', 'lifestyle'], who: LOCAL, make: ['1 short video (15–45 seconds) or 3 photos after your class'], pitch: 'I\'d love to try a class and share how it felt as a beginner.' },
+      'student-night': { int: ['lifestyle'], who: 'We\'re looking for creators anywhere in the UK whose followers include students.', make: ['1 feed post or Reel about the £5 student tickets', '1 Story with the booking link'], pitch: 'I\'d love to share your £5 student night as an easy, low-cost Tuesday plan with friends, with a clear reminder to bring a student ID.' },
+      'street-food': { int: ['food', 'lifestyle'], who: LOCAL, make: ['1 carousel post with 5–8 photos', 'Show all five stalls'], pitch: 'I\'d love to walk my followers through all five stalls, with one dish to try at each.' },
+      'protein-bar': { int: ['food', 'wellbeing', 'lifestyle'], who: 'The bars are sent to your home, so you can take part from anywhere in the UK. We want your honest opinion.', make: ['1 Reel (15–45 seconds) tasting all three bars', '2 Stories with your favourite'], pitch: 'I\'d love to taste all three bars on camera, score them for flavour and texture, and tell people when I\'d eat each one.' },
+      'cabin-breaks': { int: ['travel', 'lifestyle'], far: 1, who: 'We\'re looking for creators who can travel to the Lake District for a weekend in March.', make: ['1 Reel (30–60 seconds) about your stay', '5 Stories over the weekend'], pitch: 'I\'d love to stay for a weekend in March and share the cabin, the views and a cosy breakfast, so people can picture their own spring break there.' }
+    };
+    var state = function (c) {
+      var cat = ' ' + c.dataset.cat + ' ', k = c.dataset.invK, v = k && inv()[k];
+      return $('.op-closed', c) ? 'closed' : cat.indexOf(' applied ') > -1 ? 'applied' : v || '';
+    };
+    // ---- invitations: three brands, the same answer here and in Messages (localStorage "st-cr-inv")
+    var INV = { stylehub: ['StyleHub', '#222', 'STYLE<br>HUB', 'Spring fashion collaboration · £450'], peak: ['Peak Nutrition', '#2B5DA8', 'PEAK', 'Protein bar taste test · £150'], nw: ['Northwest Escapes', '#3A8FD9', 'NW<br>ESC', 'Spring cabin breaks · £600'] };
+    function inv() { return read('st-cr-inv', {}); }
+    function setInv(k, v) { var o = inv(); o[k] = v; write('st-cr-inv', o); paint(); }
+    var asking = '';
+    function msg(slug, name) { return '../messages/?with=' + encodeURIComponent(slug) + '&name=' + encodeURIComponent(name); }
+    function paint() {
+      var o = inv(), wait = 0;
+      $('#op-inv-list').innerHTML = Object.keys(INV).map(function (k) {
+        var b = INV[k], v = o[k]; if (!v) wait++;
+        var acts = asking === k && !v ? '<p class="small" style="flex-basis:100%;margin:0"><b>Decline this invitation?</b> ' + b[0] + ' is told. You can still accept it later.</p><button type="button" class="btn btn-xs btn-danger" data-inv="sure" data-k="' + k + '">Yes, decline</button><button type="button" class="btn btn-xs btn-ghost" data-inv="keep" data-k="' + k + '">Keep it</button>'
+          : v === 'accepted' ? '<span class="badge b-green">Accepted</span><a class="btn btn-xs btn-ghost" href="' + esc(msg(k, b[0])) + '">Message</a>'
+          : v ? '<span class="badge">Declined</span><button type="button" class="btn btn-xs btn-ghost" data-inv="accept" data-k="' + k + '">Changed your mind? Accept</button>'
+          : '<button type="button" class="btn btn-xs btn-ghost" data-inv="ask" data-k="' + k + '">Decline</button><button type="button" class="btn btn-xs btn-primary" data-inv="accept" data-k="' + k + '">Accept</button>';
+        return '<div class="li"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:' + b[1] + '">' + b[2] + '</span><div class="li-main"><b>' + b[0] + '</b><small>' + b[3] + '</small></div><div class="row wrap">' + acts + '</div></div>';
+      }).join('');
+      $('#op-inv-n').textContent = wait;
+      $$('.op-card[data-inv-k]').forEach(function (c) {
+        var v = o[c.dataset.invK] || '', bd = $('.op-body .b-purple, .op-invst', c), mb = $('.op-main', c);
+        var cat = c.dataset.cat.split(' ').filter(function (x) { return x && x !== 'invite'; }); if (!v) cat.push('invite');
+        if (cat.join(' ') !== c.dataset.cat) c.dataset.cat = cat.join(' ');
+        if (bd) { bd.className = 'badge no-dot op-invst ' + (v === 'accepted' ? 'b-green' : v ? '' : 'b-purple'); bd.textContent = v === 'accepted' ? 'Invitation accepted' : v ? 'Invitation declined' : 'Invited you'; }
+        if (mb && cat.indexOf('applied') < 0) { mb.className = 'btn btn-sm op-main ' + (v ? 'btn-ghost' : 'btn-primary'); mb.innerHTML = v ? 'View campaign' : 'View &amp; apply <i class="ph-bold ph-arrow-right"></i>'; }
+      });
     }
-    var inv = e.target.closest('[data-inv]');
-    if (inv) { var li = inv.closest('.li'); li.style.opacity = '.45'; li.querySelector('.row').innerHTML = '<span class="badge ' + (inv.dataset.inv === 'accept' ? 'b-green">Accepted' : '">Declined') + '</span>'; }
-  });
+    function pitchErr(t) { var e = $('#pitch-err'), p = $('#pitch'); e.textContent = t; e.hidden = !t; if (t) p.setAttribute('aria-invalid', 'true'); else p.removeAttribute('aria-invalid'); }
+    window.stOpp = { data: DATA, read: read, write: write, inv: inv, setInv: setInv, state: state, msg: msg, pitchErr: pitchErr, refresh: function () { /* set below */ } };
+    paint();
+    addEventListener('storage', function (e) { if (e.key === 'st-cr-inv') paint(); });
+    addEventListener('pageshow', function (e) { if (e.persisted) paint(); });
+    $('#pitch').addEventListener('input', function () { pitchErr(''); });
+
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-opp]');
+      if (b) { $('#m-apply-title').textContent = b.dataset.opp; window.__opCard = b.closest('.op-card'); }
+      if (e.target.closest('#ai-pitch')) {
+        var c = window.__opCard, t = (($('.op-body .strong', c) || {}).textContent || 'there').trim(), d = DATA[c && c.dataset.id];
+        $('#pitch').value = 'Hi ' + t + '! I\'m Sarah, a Manchester food and lifestyle creator with 23.5K followers and 4.8% engagement. ' + (d ? d.pitch : 'I\'d love to work on "' + $('h3', c).textContent + '" and show it in an honest, natural way that suits my followers.') + ' I can deliver well before the deadline.';
+        pitchErr(''); if (window.stToast) stToast('AI drafted your pitch. Edit it as you like');
+      }
+      var i = e.target.closest('[data-inv]'); if (!i) return;
+      var k = i.dataset.k, n = INV[k][0], a = i.dataset.inv;
+      if (a === 'ask' || a === 'keep') { asking = a === 'ask' ? k : ''; paint(); var f = $('#op-inv-list [data-inv="' + (a === 'ask' ? 'sure' : 'ask') + '"][data-k="' + k + '"]'); if (f) f.focus({ preventScroll: true }); return; }
+      asking = ''; setInv(k, a === 'accept' ? 'accepted' : 'declined'); window.stOpp.refresh();
+      if (window.stToast) stToast(a === 'accept' ? 'Invitation accepted. ' + n + ' has been notified' : 'Invitation declined. ' + n + ' has been told');
+    });
+
+    // ---- AI match settings: saved in this browser, and the list follows them (QA C-257)
+    var KEY = 'st-cr-match', saved = read(KEY, {}), M = $('#m-prefs');
+    var on = function () { return !!saved.int; };
+    window.opPrefs = {
+      on: on, apply: function () { /* set by the list filters below */ },
+      ok: function (c) {
+        if (!on()) return true;
+        var d = DATA[c.dataset.id] || {}, pay = ($('.op-reward b', c) || {}).textContent || '', v = parseFloat(pay.replace(/[^\d.]/g, ''));
+        if (!isNaN(v) && v < +saved.min) return false;
+        if (d.far && saved.loc !== 'uk') return false;
+        if (d.int && !d.int.some(function (x) { return saved.int.indexOf(x) > -1; })) return false;
+        var w = c.dataset.cat.split(' ').filter(function (x) { return /^(local|content|sharing)$/.test(x); });
+        return !w.length || w.some(function (x) { return saved.work.indexOf(x) > -1; });
+      }
+    };
+    function chips(k) { return $$('[data-' + k + ']', M); }
+    function fill() {
+      chips('pi').forEach(function (x) { x.classList.toggle('is-on', !on() || saved.int.indexOf(x.dataset.pi) > -1); });
+      chips('pw').forEach(function (x) { x.classList.toggle('is-on', !on() || saved.work.indexOf(x.dataset.pw) > -1); });
+      $('#loc').value = saved.loc || 'uk'; $('#min').value = saved.min || '0'; $('#pi-err').hidden = $('#pw-err').hidden = true;
+    }
+    function show() {
+      var n = $$('.op-card').filter(window.opPrefs.ok).length, all = $$('.op-card').length, p = $('#op-prefs-on');
+      p.hidden = !on() || n === all;
+      $('span', p).textContent = 'Your match settings show ' + n + ' of ' + all + ' campaigns' + (+saved.min ? ' (£' + saved.min + ' or more, or negotiable)' : '') + '.';
+      if (window.opRecount) window.opRecount();
+      return n;
+    }
+    window.opPrefs.show = show;
+    fill();
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-open="m-prefs"]')) fill();
+      if (e.target.closest('#op-prefs-clear')) { saved = {}; try { localStorage.removeItem(KEY); } catch (x) { /* private mode */ } fill(); window.opPrefs.apply(); show(); if (window.stToast) stToast('Match settings cleared. Showing all campaigns'); }
+      if (!e.target.closest('#op-prefs-save')) return;
+      var val = function (k) { return chips(k).filter(function (x) { return x.classList.contains('is-on'); }).map(function (x) { return x.dataset[k]; }); };
+      var it = val('pi'), wk = val('pw'); $('#pi-err').hidden = !!it.length; $('#pw-err').hidden = !!wk.length; if (!it.length || !wk.length) return;
+      saved = { int: it, work: wk, loc: $('#loc').value, min: $('#min').value }; write(KEY, saved);
+      M.classList.remove('is-on'); window.opPrefs.apply(); var n = show();
+      if (window.stToast) stToast('Preferences saved. ' + n + (n === 1 ? ' campaign matches' : ' campaigns match'));
+    });
+  })();
 </script>
 <script>
   // Neil, 15 Dec: after activation creators land here; apply to anything, send connections, see broadcast ("Open to all") campaigns
@@ -472,12 +625,13 @@
     // broadcast campaigns launched on the brand side (same browser, prototype)
     var bc = []; try { bc = JSON.parse(localStorage.getItem('st-broadcast') || '[]'); } catch (e) { bc = []; }
     // clone a card that has a "View & apply" button (the first card may be an applied one without it)
-    var tpl = $$('.op-card', list).filter(function (c) { return $('[data-opp]', c); })[0] || $('.op-card', list);
+    var tpl = $$('.op-card', list).filter(function (c) { return $('.btn-primary[data-opp]', c); })[0] || $('.op-card', list);
     var set = function (q, a, f) { var el = $(q, a); if (el) f(el); };
     bc.slice().reverse().forEach(function (c) {
       if (c.wait) return; // still being checked by Social Tap (QA B-228)
       var a = tpl.cloneNode(true);
-      a.dataset.cat = 'open local'; a.classList.add('op-new');
+      a.dataset.cat = 'open local'; a.classList.add('op-new'); delete a.dataset.invK;
+      a.dataset.id = String(c.id || c.title || 'new').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       a.classList.remove('is-applied');
       set('.thumb img', a, function (el) { el.src = '../../../img/' + (c.img || 'post12.jpg'); });
       // the card is the brand's own, not the template brand's
@@ -494,14 +648,20 @@
       list.insertBefore(a, list.firstChild);
     });
     // live tab counts
+    // "AI matched" and the work tabs follow the match settings; invited, applied and saved campaigns always stay in their own tab
     function recount() {
-      var cards = $$('.op-card', list);
+      var cards = $$('.op-card', list), P = window.opPrefs, n = {};
       $$('[data-tabs="opp"] [data-tab]').forEach(function (t) {
-        var k = t.dataset.tab, n = k === 'all' ? cards.length : cards.filter(function (c) { return (c.dataset.cat || '').split(' ').indexOf(k) > -1; }).length;
-        var sp = $('.n', t); if (sp) sp.textContent = n;
+        var k = t.dataset.tab;
+        n[k] = cards.filter(function (c) { return (k === 'all' || (c.dataset.cat || '').split(' ').indexOf(k) > -1) && (/^(invite|applied|saved)$/.test(k) || !P || P.ok(c)); }).length;
+        var sp = $('.n', t); if (sp && sp.textContent !== String(n[k])) sp.textContent = n[k];
       });
-      var dn = $('#op-donut-n'); if (dn) dn.textContent = cards.length;
+      var dn = $('#op-donut-n'), sum = 0, at = 0, G = [['local', '#E31276'], ['content', '#8B3DFF'], ['sharing', '#2F6BFF'], ['invite', '#FF9ED3']]; if (!dn) return;
+      dn.textContent = n.all; G.forEach(function (g) { sum += n[g[0]]; $('[data-dn="' + g[0] + '"]').textContent = n[g[0]]; });
+      $('#op-donut').style.background = sum ? 'conic-gradient(' + G.map(function (g) { var a = at; at += n[g[0]] / sum * 100; return g[1] + ' ' + a.toFixed(2) + '% ' + at.toFixed(2) + '%'; }).join(',') + ')' : '#EDEDF0';
     }
+    window.opRecount = recount;
+    new MutationObserver(recount).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-cat'] });
     recount();
     if (/[?&]welcome=1/.test(location.search)) { $('#op-welcome').hidden = false; }
     $('#op-welcome-x').addEventListener('click', function () { $('#op-welcome').hidden = true; });
@@ -509,29 +669,36 @@
     list.addEventListener('click', function (e) {
       var b = e.target.closest('[data-oconn]'); if (!b || b.classList.contains('is-sent')) return;
       var brand = ($('.op-body .strong', b.closest('.op-card')) || {}).textContent || 'the brand';
-      b.classList.add('is-sent'); b.innerHTML = '<i class="ph-bold ph-check"></i>Requested'; toast('Connection request sent to ' + brand);
+      sent(brand); var cn = OP.read('st-cr-conn', []); if (cn.indexOf(brand) < 0) cn.push(brand); OP.write('st-cr-conn', cn); toast('Connection request sent to ' + brand);
     });
+    // one request per brand: every card of that brand shows it, also after a refresh
+    function sent(brand) { $$('.op-card', list).forEach(function (c) { var b = $('[data-oconn]', c); if (b && ($('.op-body .strong', c) || {}).textContent === brand) { b.classList.add('is-sent'); b.innerHTML = '<i class="ph-bold ph-check"></i>Requested'; } }); }
+    var OP = window.stOpp; OP.read('st-cr-conn', []).forEach(sent);
+    // saved campaigns stay saved
+    var sv = OP.read('st-cr-saved', {});
+    $$('.op-card', list).forEach(function (c) { var v = sv[c.dataset.id], b = $('[data-like]', c); if (v === undefined || !b) return; b.classList.toggle('pk', v); b.querySelector('i').className = (v ? 'ph-fill' : 'ph-bold') + ' ph-bookmark-simple'; c.dataset.cat = c.dataset.cat.split(' ').filter(function (x) { return x !== 'saved'; }).concat(v ? 'saved' : []).join(' '); });
+    document.addEventListener('click', function (e) { var b = e.target.closest('.op-card [data-like]'); if (b) { sv[b.closest('.op-card').dataset.id] = b.classList.contains('pk'); OP.write('st-cr-saved', sv); } });
     // QA 8:41: an application survives a reload, and looks like the seeded applied cards
     var AKEY = 'st-op-applied';
     function applied() { try { var v = JSON.parse(localStorage.getItem(AKEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
     function markApplied(c) {
       c.classList.add('is-applied'); if ((' ' + c.dataset.cat + ' ').indexOf(' applied ') < 0) c.dataset.cat = (c.dataset.cat + ' applied').trim();
       var row = $('.op-body .row', c); if (row && !$('.op-applied', row)) row.insertAdjacentHTML('beforeend', '<span class="badge b-green no-dot op-applied">Applied</span>');
-      var brand = ($('.op-body .strong', c) || {}).textContent || 'the brand';
       var pb = $('[data-opp]', c);
-      if (pb) { var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn btn-sm btn-ghost'; nb.style.flex = '1'; nb.dataset.toast = 'Application with ' + brand + ' is under review'; nb.innerHTML = 'Application sent <i class="ph-bold ph-check"></i>'; pb.replaceWith(nb); }
+      if (pb) { var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'btn btn-sm btn-ghost op-main'; nb.dataset.open = 'm-apply'; nb.dataset.opp = pb.dataset.opp; nb.innerHTML = 'Application sent <i class="ph-bold ph-check"></i>'; pb.replaceWith(nb); }
     }
     applied().forEach(function (t) { $$('.op-card', list).forEach(function (c) { if (($('h3', c) || {}).textContent === t) markApplied(c); }); });
     recount();
     // send application: the card moves to "Applied"
     $('#op-send').addEventListener('click', function () {
       var c = window.__opCard;
-      if ($('#pitch').value.trim().length < 20) { toast('Write a short pitch first, or use "AI write my pitch"'); $('#pitch').focus(); return; }
+      if ($('#pitch').value.trim().length < 20) { OP.pitchErr('Write a short pitch first (2 to 4 sentences), or use "AI write my pitch".'); $('#pitch').focus(); return; }
       $('#m-apply').classList.remove('is-on');
       if (c && !c.classList.contains('is-applied')) {
         markApplied(c);
         var ap = applied(); var t = ($('h3', c) || {}).textContent; if (ap.indexOf(t) < 0) ap.push(t);
         try { localStorage.setItem(AKEY, JSON.stringify(ap)); } catch (e) { /* private mode */ }
+        if (c.dataset.invK && !OP.inv()[c.dataset.invK]) OP.setInv(c.dataset.invK, 'accepted');   // applying answers the invitation too
         recount();
       }
       $('#pitch').value = '';
@@ -544,21 +711,32 @@
   (function () {
     var $ = function (q, r) { return (r || document).querySelector(q); }, $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-    var list = $('.op-list');
+    var list = $('.op-list'), OP = window.stOpp;
+    // rev = [creator, date, stars, words]; slug = the chat it opens in Messages
     var BRANDS = {
-      'Grind & Co.': { about: 'An independent coffee house in Manchester\'s Northern Quarter: speciality coffee, fresh bakes and a warm, local feel.', city: 'Manchester', since: 'Sep 2026', rate: '4.9', done: 4, reply: '2 hrs', ach: 'Quick replier · Fast approver', img: 'post12.jpg' },
-      'EcoHome': { about: 'A Manchester shop for refillable cleaning and kitchen products. We help people cut plastic at home with simple, affordable swaps, and we work with local creators who live that way.', city: 'Manchester', since: 'Oct 2026', rate: '4.8', done: 3, reply: '4 hrs', ach: 'Clear briefs · Quick approvals', img: 'post4.jpg' }
+      'Grind & Co.': { slug: 'grind', about: 'An independent coffee house in Manchester\'s Northern Quarter: speciality coffee, fresh bakes and a warm, local feel.', city: 'Manchester', since: 'Sep 2026', rate: '4.9', done: 4, reply: '2 hrs', ach: 'Quick replier · Fast approver', img: 'post12.jpg', rev: ['James R.', '24 Nov 2026', 5, 'Clear brief, quick approvals and paid on time.'] },
+      'EcoHome': { slug: 'ecohome', about: 'A Manchester shop for refillable cleaning and kitchen products. We help people cut plastic at home with simple, affordable swaps, and we work with local creators who live that way.', city: 'Manchester', since: 'Oct 2026', rate: '4.8', done: 3, reply: '4 hrs', ach: 'Clear briefs · Quick approvals', img: 'post4.jpg', rev: ['Ella W.', '18 Nov 2026', 5, 'Lovely products and they let me film it my own way.'] },
+      'FitPulse': { slug: 'fitpulse', about: 'Fitness clothing and home training kit for people who are just getting started.', city: 'UK (remote)', since: 'Sep 2026', rate: '4.7', done: 5, reply: '5 hrs', ach: 'Clear briefs', img: 'post5.jpg', rev: ['Matt T.', '12 Nov 2026', 5, 'Kit arrived in two days and the brief was easy to follow.'] },
+      'Manchester Winter Market': { slug: 'wintermarket', about: 'Food, craft and gift stalls in the city centre every winter, run by local traders.', city: 'Manchester', since: 'Oct 2026', rate: '4.8', done: 6, reply: '3 hrs', ach: 'Quick replier', img: 'cr-market.webp', rev: ['Amy L.', '2 Dec 2026', 5, 'Friendly team on the day and my photos were approved the same evening.'] },
+      'PureSkin': { slug: 'pureskin', about: 'Simple, gentle skincare made in small batches in the UK.', city: 'UK (remote)', since: 'Sep 2026', rate: '4.8', done: 7, reply: '4 hrs', ach: 'Fast approver', img: 'cr-skincare.webp', rev: ['Priya N.', '26 Nov 2026', 5, 'They asked for an honest review and meant it. Paid as soon as they approved.'] },
+      'Manchester Eats': { slug: 'mcr-eats', about: 'A guide to the best independent places to eat in Greater Manchester.', city: 'Manchester', since: 'Sep 2026', rate: '4.9', done: 8, reply: '2 hrs', ach: 'Quick replier · Fast approver', img: 'cr-brunch.webp', rev: ['James R.', '30 Nov 2026', 5, 'Great food, a clear plan and no last-minute changes.'] },
+      'StyleHub': { slug: 'stylehub', about: 'A Manchester fashion store with new and pre-loved pieces for every season.', city: 'Manchester', since: 'Sep 2026', rate: '4.6', done: 5, reply: '6 hrs', ach: 'Clear briefs', img: 'post10.jpg', rev: ['Chloe B.', '21 Nov 2026', 4, 'Good choice of outfits. One small change, then approved.'] },
+      'Bean There': { slug: 'beanthere', about: 'An independent coffee roaster with a small shop and a team of award-winning baristas.', city: 'Manchester', since: 'Oct 2026', rate: '4.9', done: 3, reply: '3 hrs', ach: 'Quick replier', img: 'cr-latte.webp', rev: ['Aisha K.', '15 Nov 2026', 5, 'The baristas made filming easy and the coffee was excellent.'] },
+      'Urban Yoga': { slug: 'urbanyoga', about: 'A friendly yoga studio in Ancoats with classes for every level.', city: 'Manchester', since: 'Oct 2026', rate: '4.8', done: 4, reply: '5 hrs', ach: 'Clear briefs', img: 'post1.jpg', rev: ['Lily P.', '9 Nov 2026', 5, 'A relaxed class and a very clear brief.'] },
+      'Northern Cinema': { slug: 'northerncinema', about: 'An independent cinema in Didsbury showing new films and old favourites.', city: 'Manchester', since: 'Nov 2026', rate: '4.7', done: 2, reply: '6 hrs', ach: 'First campaigns done', img: 'goal-event.jpg', rev: ['Daniel F.', '28 Nov 2026', 5, 'Free tickets, a simple post and paid on time.'] },
+      'Peak Nutrition': { slug: 'peak', about: 'Protein bars and shakes with short, simple ingredient lists.', city: 'UK (remote)', since: 'Oct 2026', rate: '4.6', done: 4, reply: '4 hrs', ach: 'Fast approver', img: 'cr-gym.webp', rev: ['Ravi S.', '19 Nov 2026', 4, 'Quick to approve. I would have liked a longer deadline.'] },
+      'Northwest Escapes': { slug: 'nw', about: 'Cabins and cottages for short breaks in the Lake District.', city: 'Lake District', since: 'Oct 2026', rate: '4.9', done: 3, reply: '5 hrs', ach: 'Clear briefs · Quick approvals', img: 'goal-aware.jpg', rev: ['Ella W.', '25 Nov 2026', 5, 'A beautiful stay, and plenty of time to film.'] }
     };
     function brandOf(card) {
       var name = ($('.op-body .strong', card) || {}).textContent || 'This brand', mark = $('.op-body .logo-mark', card);
-      var b = BRANDS[name] || { about: name + ' is a local business working with creators on Social Tap.', city: (($('.meta span', card) || {}).textContent || 'Manchester').replace(/\s*\(.*\)/, ''), since: '2026', rate: (4.5 + (name.length % 5) / 10).toFixed(1), done: 2 + name.length % 6, reply: (2 + name.length % 6) + ' hrs', ach: 'First campaign', img: ($('.thumb img', card) || {}).getAttribute ? $('.thumb img', card).getAttribute('src').split('/').pop() : 'post12.jpg' };
+      var b = BRANDS[name] || { slug: name.toLowerCase().replace(/[^a-z0-9]+/g, ''), about: name + ' is a local business working with creators on Social Tap.', city: (($('.meta span', card) || {}).textContent || 'Manchester').replace(/\s*\(.*\)/, ''), since: '2026', rate: (4.5 + (name.length % 5) / 10).toFixed(1), done: 2 + name.length % 6, reply: (2 + name.length % 6) + ' hrs', ach: 'First campaign', img: ($('.thumb img', card) || {}).getAttribute ? $('.thumb img', card).getAttribute('src').split('/').pop() : 'post12.jpg' };
       return Object.assign({ n: name, mark: mark ? mark.outerHTML : '' }, b);
     }
     // every card (broadcast ones too) gets "View brand profile"
     $$('.op-card', list).forEach(function (c) {
       var btns = $('.op-btns', c); if (!btns || $('[data-obp]', btns)) return;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm btn-ghost'; b.dataset.obp = '1'; b.innerHTML = '<i class="ph-bold ph-storefront"></i>View brand profile';
-      btns.insertBefore(b, btns.children[1] || null);
+      btns.insertBefore(b, btns.children[1] || null); btns.children[0].classList.add('op-main');
     });
     // brand profile pop-out
     var bp = document.createElement('div'); bp.className = 'modal'; bp.id = 'm-obp'; bp.setAttribute('role', 'dialog'); bp.setAttribute('aria-modal', 'true'); bp.setAttribute('aria-labelledby', 'obp-n');
@@ -581,8 +759,8 @@
         + '<p class="mt-16">' + esc(b.about) + '</p>'
         + '<div class="op-bp-stats"><div><b>' + b.rate + ' <i class="ph-fill ph-star" style="color:var(--amber);font-size:15px"></i></b><small>creator rating</small></div><div><b>' + b.done + '</b><small>campaigns done</small></div><div><b>' + esc(b.reply) + '</b><small>usual reply time</small></div></div>'
         + '<p class="lbl mt-16">Achievement badges</p><p class="small mt-8"><i class="ph-fill ph-shield-star" style="color:#D99A1E"></i> ' + esc(b.ach) + '</p>'
-        + '<p class="lbl mt-16">What creators say</p><p class="small mt-8" style="font-style:italic">"Clear brief, quick approvals and paid on time."</p>'
-        + '<div class="row wrap mt-16" style="justify-content:flex-end;gap:10px"><a class="btn btn-ghost" href="../messages/"><i class="ph-bold ph-chat-circle-dots"></i>Message</a>' + ($('[data-opp]', card) ? '<button class="btn btn-primary" type="button" ' + (fromFull ? 'data-obp-back' : 'data-obp-apply') + '>See their campaign <i class="ph-bold ph-arrow-right"></i></button>' : '<button class="btn btn-ghost" type="button" disabled>' + ($('.op-closed', card) ? 'Campaign closed' : 'Already applied') + '</button>') + '</div>';
+        + '<p class="lbl mt-16">What creators say</p>' + (b.rev ? '<div class="op-rev mt-8"><div class="row-between" style="gap:10px;flex-wrap:wrap"><b class="small strong">' + esc(b.rev[0]) + '</b><span class="small muted">' + esc(b.rev[1]) + '</span></div><span class="op-stars" role="img" aria-label="' + b.rev[2] + ' out of 5 stars">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="ph-' + (i <= b.rev[2] ? 'fill' : 'bold') + ' ph-star"></i>'; }).join('') + '</span><p class="small mt-8">"' + esc(b.rev[3]) + '"</p></div>' : '<p class="small muted mt-8">No reviews yet.</p>')
+        + '<div class="row wrap mt-16" style="justify-content:flex-end;gap:10px"><a class="btn btn-ghost" href="' + esc(OP.msg(b.slug, b.n)) + '"><i class="ph-bold ph-chat-circle-dots"></i>Message</a>' + ($('[data-opp]', card) ? '<button class="btn btn-primary" type="button" ' + (fromFull ? 'data-obp-back' : 'data-obp-apply') + '>See their campaign <i class="ph-bold ph-arrow-right"></i></button>' : '<button class="btn btn-ghost" type="button" disabled>' + ($('.op-closed', card) ? 'Campaign closed' : 'Already applied') + '</button>') + '</div>';
       bp._card = card; $('.modal-box', bp).scrollTop = 0;
       if (fromFull) { bp._scroll = box.scrollTop; swapModal($('#m-apply'), bp); } else bp.classList.add('is-on');
       $(fromFull ? '[data-obp-back]' : '.modal-x', bp).focus();
@@ -593,22 +771,40 @@
     var pitchStart = $('#m-apply .muted.small.mt-8'); if (pitchStart) { var wrap = document.createElement('div'); wrap.className = 'op-pitch'; pitchStart.parentNode.insertBefore(wrap, pitchStart); wrap.innerHTML = '<h3 style="font-size:17px;font-weight:800">Apply</h3>'; var n = wrap.nextSibling; while (n) { var nx = n.nextSibling; wrap.appendChild(n); n = nx; } }
     $('#m-apply .eyebrow').textContent = 'Campaign';
     function showFull(card) {
-      var b = brandOf(card), r = $('.op-reward', card), meta = $$('.meta span', card).map(function (s) { return s.innerHTML; }), bc = card._bc;
+      var b = brandOf(card), r = $('.op-reward', card), meta = $$('.meta span', card).map(function (s) { return s.innerHTML; }), bc = card._bc, D = OP.data[card.dataset.id] || {};
       var lines = function (t) { return String(t || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*]\s*/, '').trim(); }).filter(Boolean); };
       // a campaign a brand published here: show exactly what the brand asked for
       var make = bc && bc.deliv ? lines(bc.deliv).concat(lines(bc.posting)).concat(bc.channels ? ['Channels: ' + bc.channels] : []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('')
-        : '<li>' + (meta[1] ? meta[1].replace(/<i[^>]*><\/i>/, '') : '1 video') + ' (15–45 seconds)</li><li>Post on your main account and tag the brand</li><li>Keep it live for at least 30 days</li>';
+        : (D.make || ['1 short video (15–45 seconds) or 3 photos']).concat(['Post on your main account and tag the brand', 'Keep it live for at least 30 days']).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
       var dont = bc && bc.restrict ? lines(bc.restrict).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '';
       var badges = $$('.op-body .row .badge', card).map(function (x) { return x.outerHTML; }).join(' ');
       full.innerHTML = '<div class="op-full-hero"><img src="' + $('.thumb img', card).getAttribute('src') + '" alt="">' + ($('.thumb .tl', card) ? $('.thumb .tl', card).outerHTML.replace('tl ', '') : '') + '</div>'
         + '<div class="op-full-grid"><div><div class="op-full-brand">' + b.mark + '<b>' + esc(b.n) + '</b>' + badges + '<button class="btn btn-xs btn-ghost" type="button" data-obp-from-full><i class="ph-bold ph-storefront"></i>View brand profile</button></div>'
-        + '<h3 class="mt-16">About the campaign</h3><p class="small">' + esc($('.op-body p', card).textContent) + ' We\'re looking for honest, natural content from people who know the area. You keep creative control: show it your way.</p>'
+        + '<h3 class="mt-16">About the campaign</h3><p class="small">' + esc($('.op-body p', card).textContent) + ' ' + esc(D.who || 'We\'re looking for honest, natural content.') + ' You keep creative control: show it your way.</p>'
         + '<h3>What to create</h3><ul>' + make + '</ul>' + (bc && bc.dates ? '<h3>Dates</h3><ul>' + lines(bc.dates).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '')
         + '<h3>Do and don\'t</h3><ul><li>Do: show the product in real use and say what you honestly think</li><li>Do: use #ad, it\'s a paid partnership</li>' + (dont || '<li>Don\'t: share prices or offers the brand hasn\'t confirmed</li>') + '</ul>'
-        + '<h3>How it works</h3><ul><li>Apply with a short pitch</li><li>The brand accepts and the budget is held safely by Social Tap until your content is approved</li><li>Submit your content, the brand approves it, you\'re paid 7 days later</li></ul></div>'
+        + '<h3>How it works</h3><ul><li>Apply with a short pitch</li><li>The brand accepts and the budget is held safely by Social Tap until your content is approved</li><li>Submit your content. As soon as the brand approves, the money moves to your Available balance. If the brand doesn\'t reply within 7 days, it\'s released automatically</li></ul></div>'
         + '<aside class="op-full-side">' + (r ? r.outerHTML : '') + '<dl class="op-full-kv">' + meta.map(function (m, i) { var t = m.replace(/<i[^>]*><\/i>/, ''); return '<dt>' + (/Due|week|\d{1,2} [A-Z][a-z]{2}/.test(t) ? 'Deadline' : /apply/i.test(t) ? 'Who can apply' : /delivery|collection/i.test(t) ? 'Product' : ['Where', 'Type'][i] || 'Details') + '</dt><dd>' + t + '</dd>'; }).join('') + '<dt>Usage</dt><dd>' + (bc ? esc(bc.usage || 'Agreed with you before work starts') : 'Brand can share it for 3 months') + '</dd><dt>Applicants</dt><dd>' + (bc ? 'None yet, just published' : (8 + b.n.length % 14) + ' so far') + '</dd></dl></aside></div>';
       box.scrollTop = 0;
+      // the pitch only shows while the creator can still apply; otherwise the pop-up says where things stand
+      var st = OP.state(card), link = '<a class="btn btn-ghost" href="' + esc(OP.msg(b.slug, b.n)) + '"><i class="ph-bold ph-chat-circle-dots"></i>Message</a>';
+      $('.op-pitch', box).hidden = !!st; stBox.hidden = !st;
+      stBox.innerHTML = !st ? '' : '<div class="note"><i class="ph-duotone ph-' + { applied: 'check-circle', accepted: 'check-circle', declined: 'x-circle', closed: 'lock-simple' }[st] + '"></i>' + { applied: 'You applied to this campaign. ' + esc(b.n) + ' is looking at your pitch.', accepted: 'You accepted this invitation. ' + esc(b.n) + ' has been told and will send you the next steps in Messages.', declined: 'You declined this invitation.', closed: 'Applications closed on 8 Dec 2026.' }[st] + '</div><div class="row wrap mt-16" style="justify-content:flex-end;gap:10px"><button class="btn btn-ghost" type="button" data-close>Close</button>' + (st === 'declined' ? '<button class="btn btn-primary" type="button" data-inv="accept" data-k="' + card.dataset.invK + '">Accept instead</button>' : st === 'closed' ? '' : link) + '</div>';
+      $('.op-pitch h3', box).textContent = card.dataset.invK ? 'Accept with a short pitch' : 'Apply';
+      if (box._id !== card.dataset.id) { $('#pitch').value = ''; box._id = card.dataset.id; } OP.pitchErr('');
     }
+    var stBox = document.createElement('div'); stBox.className = 'op-state'; stBox.hidden = true; box.appendChild(stBox);
+    OP.refresh = function () { if ($('#m-apply').classList.contains('is-on') && window.__opCard) showFull(window.__opCard); };
+    // ?opp=<id> opens that campaign, &apply=1 goes to the pitch (links on Overview and other screens)
+    (function () {
+      var q = new URLSearchParams(location.search), id = q.get('opp'); if (!id) return;
+      var card = $$('.op-card', list).filter(function (c) { return c.dataset.id === id; })[0];
+      history.replaceState(null, '', location.pathname);   // a refresh shows the page, not the pop-up again
+      if (!card) { if (window.stToast) stToast('That campaign is no longer in the list', 'warn'); return; }
+      window.__opCard = card; $('#m-apply-title').textContent = (($('.op-body .strong', card) || {}).textContent || '') + ' · ' + $('h3', card).textContent;
+      showFull(card); $('#m-apply').classList.add('is-on');
+      setTimeout(function () { if (q.get('apply') === '1' && !OP.state(card)) { box.scrollTop += $('.op-pitch', box).getBoundingClientRect().top - box.getBoundingClientRect().top - 12; $('#pitch').focus({ preventScroll: true }); } else $('.modal-x', box).focus({ preventScroll: true }); }, 350);
+    })();
     document.addEventListener('click', function (e) {
       var o = e.target.closest('[data-opp]'); if (o) { var c = o.closest('.op-card'); if (c) showFull(c); }
       var p = e.target.closest('[data-obp]'); if (p) showBrand(p.closest('.op-card'));
@@ -649,7 +845,8 @@
     var ORDER = { approve: 0, invited: 0, accepted: 1, declined: 2 };
     var BADGE = { approve: ['b-amber', 'Waiting for your approval'], invited: ['b-amber', 'Invite waiting'], accepted: ['b-green', 'Accepted'], declined: ['', 'Declined'] };
     function reward(c) { return c.flat ? '£' + c.comm + ' per accepted enquiry' : c.comm ? c.comm + '% commission' : 'No commission, paid per result'; }
-    var showAll = false, MAX = 3;
+    var showAll = false, MAX = 3, open = {}; open[new URLSearchParams(location.search).get('camp')] = 1;
+    function togText(on, pg) { return (on ? 'Hide ' : 'Show ') + (pg ? 'my link' : 'details'); }
     function render() {
       var id = me();
       var cs = K.camps().filter(function (c) { return (c.people || []).some(function (p) { return p.id === id; }); })
@@ -661,9 +858,10 @@
       var more = cut ? cs.length - MAX : 0; if (cut) cs = cs.slice(0, MAX);
       list.innerHTML = cs.map(function (c) {
         var pg = c.page ? K.page(c.page) : null, b = BADGE[c.st] || ['', c.st], lab = K.trackLabel(c.id, id);
-        var h = '<article class="ci-item" id="ci-' + esc(c.id) + '" data-camp="' + esc(c.id) + '"><img class="ci-img" src="../../../img/' + esc(c.img || 'post12.jpg') + '" alt="">'
+        var h = '<article class="ci-item' + (c.st === 'accepted' ? ' is-acc' : '') + (open[c.id] ? ' is-open' : '') + '" id="ci-' + esc(c.id) + '" data-camp="' + esc(c.id) + '"><img class="ci-img" src="../../../img/' + esc(c.img || 'post12.jpg') + '" alt="">'
           + '<div class="ci-main"><div class="row wrap" style="gap:8px"><b class="small">' + esc(K.BIZ[c.biz] || '') + '</b><span class="badge ' + b[0] + '">' + b[1] + '</span>' + (c.seed ? '' : '<span class="badge b-pink no-dot">New</span>') + '</div>'
           + '<h3>' + esc(c.title) + '</h3><div class="ci-facts"><span><i class="ph-bold ph-browser"></i>' + (pg ? esc(pg.name) + ' (' + esc(pg.type) + ')' : 'No page linked yet') + '</span><span><i class="ph-bold ph-coins"></i>' + esc(reward(c)) + '</span></div>';
+        if (c.st === 'accepted') h += '<button type="button" class="ci-tog" data-ci-tog aria-expanded="' + !!open[c.id] + '"><span>' + togText(!!open[c.id], pg) + '</span><i class="ph-bold ph-caret-down"></i></button>';
         if (c.st === 'approve') h += '<p class="small muted mt-8">' + esc(K.BIZ[c.biz] || 'The brand') + ' wants you to approve these terms before the campaign goes live. Link credit window: ' + c.win + ' days.</p><div class="ci-acts"><button type="button" class="btn btn-sm btn-primary" data-ci="accepted"><i class="ph-bold ph-check"></i>Approve &amp; accept</button><button type="button" class="btn btn-sm btn-ghost" data-ci="declined">Decline</button></div>';
         if (c.st === 'invited') h += '<div class="ci-acts"><button type="button" class="btn btn-sm btn-primary" data-ci="accepted"><i class="ph-bold ph-check"></i>Accept</button><button type="button" class="btn btn-sm btn-ghost" data-ci="declined">Decline</button></div>';
         if (c.st === 'declined') h += '<div class="ci-acts"><button type="button" class="btn btn-sm btn-ghost" data-ci="accepted">Changed your mind? Accept</button></div>';
@@ -677,12 +875,14 @@
     }
     render();
     list.addEventListener('click', function (e) {
+      var tg = e.target.closest('[data-ci-tog]');
+      if (tg) { var it = tg.closest('.ci-item'), on = it.classList.toggle('is-open'); open[it.dataset.camp] = on; tg.setAttribute('aria-expanded', on); tg.querySelector('span').textContent = togText(on, it.querySelector('.ci-link')); return; }
       if (e.target.closest('[data-ci-more]')) { showAll = true; render(); return; }
       if (e.target.closest('[data-ci-keep]')) { render(); return; }
       var b = e.target.closest('[data-ci]');
       // declining asks once first, and the declined invite stays in the list (under "Declined")
       if (b && b.dataset.ci === 'declined' && !b.dataset.sure) { var c0 = K.camp(b.closest('[data-camp]').dataset.camp), bz = esc(K.BIZ[c0 && c0.biz] || 'The brand'); b.closest('.ci-acts').innerHTML = '<p class="small" style="flex-basis:100%;margin:0 0 6px"><b>Decline this invite?</b> ' + bz + ' is told, and the invite moves to Declined. You can still accept it later.</p><button type="button" class="btn btn-sm btn-danger" data-ci="declined" data-sure="1">Yes, decline</button><button type="button" class="btn btn-sm btn-ghost" data-ci-keep>Keep it</button>'; var y = document.querySelector('[data-sure]'); if (y) y.focus(); return; }
-      if (b) { var art = b.closest('[data-camp]'), cid = art.dataset.camp, st = b.dataset.ci, c = K.join(cid, me(), st); if (st === 'declined') showAll = true;
+      if (b) { var art = b.closest('[data-camp]'), cid = art.dataset.camp, st = b.dataset.ci, c = K.join(cid, me(), st); if (st === 'declined') showAll = true; else open[cid] = 1;
         render(); var a2 = document.getElementById('ci-' + cid); if (a2) { a2.classList.add('is-hi'); var f = a2.querySelector('[data-ci-copy],[data-ci]'); if (f) f.focus({ preventScroll: true }); }
         toast(st === 'declined' ? 'Invite declined. ' + (K.BIZ[c.biz] || 'The brand') + ' has been told.' : c.status === 'approval' ? 'Approved. ' + (K.BIZ[c.biz] || 'The brand') + ' has been told, and your tracking link is ready.' : 'Accepted. Your tracking link is ready to share.'); return; }
       var cp = e.target.closest('[data-ci-copy]');
@@ -697,18 +897,25 @@
   })();
 </script>
 <script>
-// Location, type, date and sort (same fix as QA B-008 / B-009). The sample dates are set around 16 Dec 2026.
+// Location, type, date and sort (same fix as QA B-008 / B-009). Today is Thu 10 Dec 2026 on every screen (QA C-084); this week ends on Sunday 13 Dec.
 (function () {
   const bar = document.getElementById('op-q').closest('.toolbar'), s = n => bar.querySelector(`select[aria-label="${n}"]`), loc = s('Location'), ty = s('Type'), da = s('Date'), so = s('Sort');
-  const NOW = +new Date('16 Dec 2026'), t = (r, q) => ((r.querySelector(q) || {}).textContent || '').trim();
-  const due = r => +new Date((t(r, '.meta').match(/Due (\d+ \w+ \d+)/) || [])[1]) || 9e14, pay = r => parseFloat(t(r, '.op-reward b').replace(/[^\d.]/g, '')) || 0;
+  const NOW = +new Date('10 Dec 2026'), t = (r, q) => ((r.querySelector(q) || {}).textContent || '').trim();
+  const due = r => +new Date((t(r, '.meta').match(/(?:Due|Closed) (\d+ \w+ \d+)/) || [])[1]) || 9e14, pay = r => parseFloat(t(r, '.op-reward b').replace(/[^\d.]/g, '')) || 0;
   const place = r => { const m = t(r, '.meta'); return loc.value === 'UK (remote)' ? /UK \(remote\)|Product delivery/.test(m) : m.includes(loc.value); };
   const kind = r => { const x = t(r, '.meta'); return ty.value === 'Content only' ? /Content only/.test(x) : ty.value === 'Visit & share' ? /Visit & share/.test(x) : /review|taste test/i.test(t(r, 'h3')); };
+  const tabs = document.querySelector('[data-tabs="opp"]'), tab = () => (tabs.querySelector('.is-active') || { dataset: {} }).dataset.tab;
+  const shown = r => opPrefs.ok(r) || (/^(invite|applied|saved)$/.test(tab()) && r.dataset.cat.split(' ').includes(tab()));
   const L = stList('.op-list', {
-    test: r => (!loc.selectedIndex || place(r)) && (!ty.selectedIndex || kind(r)) && (!da.selectedIndex || (due(r) >= NOW && due(r) <= (da.selectedIndex === 1 ? NOW + 7 * 864e5 : +new Date('31 Dec 2026')))),
+    test: r => shown(r) && (!loc.selectedIndex || place(r)) && (!ty.selectedIndex || kind(r)) && (!da.selectedIndex || (due(r) >= NOW && due(r) <= (da.selectedIndex === 1 ? +new Date('13 Dec 2026') : +new Date('31 Dec 2026')))),
     sort: () => [null, (a, b) => pay(b) - pay(a), (a, b) => (due(a) < NOW) - (due(b) < NOW) || due(a) - due(b)][so.selectedIndex],
   });
   [loc, ty, da, so].forEach(x => x.addEventListener('change', L.apply));
+  tabs.addEventListener('click', () => { if (opPrefs.on()) L.apply(); });
+  opPrefs.apply = L.apply; if (opPrefs.on()) L.apply();
+  opPrefs.show();
+  const toInv = () => { if (location.hash === '#invite') { tabs.querySelector('[data-tab="invite"]').click(); tabs.scrollIntoView({ block: 'start' }); } };
+  addEventListener('hashchange', toInv); setTimeout(toInv, 300);
 })();
 </script>
 </body>

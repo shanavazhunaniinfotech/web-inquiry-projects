@@ -12,7 +12,7 @@
   var AV = { 'Sarah M.': 'ds-sarah', 'James R.': 'ds-james-r', 'James T.': 'ds-james-t', 'Aisha K.': 'ds-aisha', 'Amy L.': 'ds-amy', 'Chloe B.': 'ds-chloe', 'Daniel F.': 'ds-daniel', 'Matt T.': 'ds-matt' };
   var IMG = ['post6', 'post9', 'post3', 'feed1'];
   function day(d) { var x = new Date(d); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
-  function left(d) { var n = Math.ceil((new Date(d) - new Date(new Date().toDateString())) / 864e5); return isNaN(n) ? '' : n <= 0 ? 'Due today' : n + (n === 1 ? ' day left' : ' days left'); }
+  function left(d) { var n = Math.ceil((new Date(d) - (BRAND ? new Date(new Date().toDateString()) : window.stCollabs.today)) / 864e5); return isNaN(n) ? '' : n <= 0 ? 'Due today' : n + (n === 1 ? ' day left' : ' days left'); }
   function bump(sel, by) { var n = $(sel); if (n) n.textContent = (parseInt(n.textContent, 10) || 0) + by; }
   // keep the newest first, one per campaign card
   list = list.filter(function (c, i) { return list.findIndex(function (y) { return y.id === c.id; }) === i; });
@@ -53,11 +53,12 @@
     var mine = list.filter(function (c) { return c.creator === 'Sarah M.'; }), rows = $('#cl-rows'); if (!mine.length || !rows) return;
     mine.slice().reverse().forEach(function (c) {
       var tr = document.createElement('tr'); tr.dataset.cat = 'active'; tr.dataset.href = '../collaboration/?c=direct-' + encodeURIComponent(c.id); tr.className = 'cl-direct';
+      var all = Object.keys(window.stCollabs.sentOf('direct-' + c.id)).length >= (parseInt(c.del, 10) || 1); if (all) tr.dataset.cat = 'active awaiting';
       tr.innerHTML = '<td style="padding-left:22px"><div class="who"><span class="logo-mark" style="background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b>Grind &amp; Co.</b><small>' + esc(c.title) + '</small></div></div></td>'
         + '<td><div class="cl-type"><i class="ph-bold ph-chat-circle-dots pk"></i>Direct<br>campaign</div></td>'
-        + '<td><span class="badge b-pink">Active</span></td><td class="num">£' + esc(c.fee) + '</td>'
+        + '<td>' + (all ? '<span class="badge b-blue">Awaiting approval</span>' : '<span class="badge b-pink">Active</span>') + '</td><td class="num">£' + esc((+c.fee || 0).toFixed(2)) + '</td>'
         + '<td>' + esc(day(c.due)) + '<small class="due">' + esc(left(c.due)) + '</small></td><td class="small">' + esc(c.del) + '</td>'
-        + '<td><a class="btn btn-xs btn-primary" href="' + tr.dataset.href + '#content">Submit content</a></td>';
+        + '<td><a class="btn btn-xs btn-' + (all ? 'ghost" href="' + tr.dataset.href + '">View details' : 'primary" href="' + tr.dataset.href + '#content">Submit content') + '</a></td>';
       rows.insertBefore(tr, rows.firstChild);
     });
     bump('[data-tabs="cl"] [data-tab="all"] .n', mine.length); bump('[data-tabs="cl"] [data-tab="active"] .n', mine.length);

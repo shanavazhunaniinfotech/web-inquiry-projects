@@ -5,11 +5,11 @@
 (function () {
   var SETS = {
     creator: [
-      { ic: 'rocket-launch', n: 'First collab', d: 'Finished your first campaign', got: 1, at: 'Mar 2026' },
-      { ic: 'trophy', n: 'Campaign pro', d: '10 successful campaigns', got: 6, of: 10 },
+      { ic: 'rocket-launch', n: 'First collab', d: 'Finished your first campaign', got: 1, at: 'Sep 2026' },
+      { ic: 'trophy', n: 'Campaign pro', d: '10 successful campaigns', got: 1, at: 'Dec 2026' },
       { ic: 'film-strip', n: 'Content used', d: 'A brand reused your content in its ads', got: 1, at: 'Oct 2026' },
       { ic: 'lightning', n: 'Quick replier', d: 'Replies to brands within 2 hours, 95% of the time', got: 1, at: 'Nov 2026' },
-      { ic: 'star', n: '5-star creator', d: 'Average rating of 4.8 or more over 5 reviews', got: 1, at: 'Sep 2026' },
+      { ic: 'star', n: '5-star creator', d: 'Average rating of 4.8 or more over 5 reviews', got: 1, at: 'Nov 2026' },
       { ic: 'handshake', n: 'Repeat partner', d: 'The same brand worked with you 3 times', got: 2, of: 3 },
       { ic: 'clock-countdown', n: 'Always on time', d: '10 deliveries before the deadline', got: 7, of: 10 },
       { ic: 'users-three', n: 'Local hero', d: '50 people visited a brand from your posts', got: 31, of: 50 }

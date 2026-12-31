@@ -21,7 +21,22 @@
     .chat-info > * { flex: none; }
     .composer { flex-wrap: wrap; }
     .composer .mg-tools { margin-right: auto; }
-    .composer input { flex: 1 1 calc(100% - 60px); order: 3; }
+    .composer textarea { flex: 1 1 calc(100% - 60px); order: 3; min-width: 0; min-height: 46px; max-height: 190px; border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; outline: 0; resize: none; font: inherit; line-height: 1.45; }
+    .composer textarea:focus { border-color: var(--pink); } .composer textarea:disabled { background: #F6F3F6; }
+    .composer { align-items: flex-end; }
+    .msg .bub { white-space: pre-line; overflow-wrap: anywhere; }
+    body[data-page="messages"] .toast { top: 88px; bottom: auto; transform: translate(-50%, -20px); } body[data-page="messages"] .toast.is-on { transform: translate(-50%, 0); } /* never over the message box (QA C-122) */
+    .mg-files { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 0; background: #fff; }
+    .mg-chip { display: flex; align-items: center; gap: 8px; max-width: 220px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; font-size: 13px; } .mg-chip img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; } .mg-chip > i { width: 40px; height: 40px; border-radius: 8px; background: var(--pink-50); color: var(--pink); flex: none; display: flex; align-items: center; justify-content: center; font-size: 20px; } .mg-chip > i::before { position: static; } .mg-chip > i::after { margin-left: -1em; } .mg-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mg-chip button { border: 0; background: none; padding: 8px; } .mg-files .field-err { flex-basis: 100%; }
+    .mg-att { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; } .mg-att figure { position: relative; margin: 0; } .mg-att img { display: block; max-width: 180px; max-height: 180px; border-radius: 10px; } .mg-att figure i { position: absolute; inset: 0; display: grid; place-items: center; font-size: 40px; color: #fff; } .mg-att span { display: inline-flex; gap: 6px; align-items: center; font-weight: 600; }
+    .mg-first, .mg-empty { margin: auto; max-width: 320px; text-align: center; color: var(--muted); } .mg-first i, .mg-empty i { font-size: 40px; color: var(--pink); }
+    .mg-empty, .mg-blocked { display: none; } .mg-blocked { align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 18px; border-top: 1px solid var(--line); background: #FBF9FB; } .mg-blocked > div { flex: 1 1 200px; } .mg-blocked small { display: block; color: var(--muted); }
+    .chat-thread.is-empty > :not(.mg-empty) { display: none !important; } .chat-thread.is-empty > .mg-empty { display: block; }
+    .chat-thread.is-blocked > :is(.composer, .mc-bar, .mg-files) { display: none !important; } .chat-thread.is-blocked > .mg-blocked { display: flex; } .chat-thread.is-blocked .mc-act { display: none; }
+    #mg-info, #m-info-in { display: flex; flex-direction: column; gap: 18px; } #m-info .modal-box > #m-info-in { padding: 4px 0 0; } #m-info .modal-box { position: relative; } #m-info .modal-x { position: absolute; right: 20px; top: 20px; float: none; } #m-info-in > .row:first-child { padding-right: 44px; }
+    .mg-signed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    .mg-soon { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .uk-date { position: relative; display: block; } .uk-date input { width: 100%; color: transparent; } .uk-date input::-webkit-datetime-edit { opacity: 0; } .uk-date > span { position: absolute; left: 15px; top: 0; bottom: 0; display: flex; align-items: center; color: var(--ink); pointer-events: none; }
     .composer [data-send] { order: 4; }
     .chat-list .pills { padding: 0 16px 12px; flex: none; flex-wrap: wrap; overflow: visible; }
     .chat-list .pills .tab { padding: 6px 12px; font-size: 13px; }
@@ -41,6 +56,7 @@
     .composer .dots { width: 38px; height: 38px; }
     .composer [data-send] { width: 46px; padding: 0; }
     .mg-menu { position: relative; }
+    .conv:focus-visible { outline: 2px solid var(--pink); outline-offset: -2px; }
     .mg-pop { position: absolute; right: 0; top: 40px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 6px; min-width: 170px; z-index: 5; display: none; }
     .mg-pop.is-on { display: block; }
     .mg-pop button { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 10px 12px; border-radius: 10px; font-size: 14px; text-align: left; }
@@ -59,13 +75,14 @@
     @media (max-width: 1280px) { .mg-details { display: inline-flex; } }
     @media (max-width: 900px) {
       .mg-back { display: grid; }
+      .chat.show-list .conv.is-on { background: none; border-left-color: transparent; } /* only the list is showing, so no chat is open (QA C-252) */
 
       .chat { height: calc(100vh - var(--top) - 120px); min-height: 560px; }
     }
     @media (max-width: 680px) {
       .page-head .actions { display: none; }
       .mg-head { padding: 10px 12px; gap: 6px; }
-      .mg-head .mg-call { display: none; }
+      .mg-head :is(.mg-call, .mg-soon) { display: none; }
       .mg-camp { margin: 10px 12px; }
       .mg-camp .badge { display: none; }
       .composer { padding: 10px; gap: 6px; }
@@ -100,18 +117,22 @@
         <button class="tab" data-tab="collab">Collaborations</button>
       </div>
       <div class="mg-convs" data-paginate="8" data-noun="conversations" data-pg-search="#mg-q" data-pg-compact>
-        <div class="conv is-on" data-cat="unread collab" data-k="grind"><span class="logo-mark" style="background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="li-main"><b>Grind &amp; Co.</b><small>That sounds great! £150 for…</small></div><div><time>10:24</time><span class="unread">1</span></div></div>
-        <div class="conv" data-cat="unread invite" data-k="peak" data-name="Peak Nutrition" data-sub="Sports nutrition brand" data-bg="#2E9E5B" data-mk="PEAK" data-msg="Hi Sarah! Can you confirm your availability for a January shoot? We'd love you to try our new protein range."><span class="logo-mark" style="background:#2E9E5B">PEAK</span><div class="li-main"><b>Peak Nutrition</b><small>Can you confirm your availability…</small></div><div><time>09:18</time><span class="unread">1</span></div></div>
-        <div class="conv" data-cat="unread invite" data-k="nw" data-name="Northwest Escapes" data-sub="Travel company · Lake District" data-bg="#3A8FD9" data-mk="NW<br>ESC" data-msg="We'd love to work with you on our spring cabin breaks. Would you be up for a weekend stay in March?"><span class="logo-mark" style="background:#3A8FD9">NW<br>ESC</span><div class="li-main"><b>Northwest Escapes</b><small>We'd love to work with you on…</small></div><div><time>Yesterday</time><span class="unread">1</span></div></div>
-        <div class="conv" data-cat="collab" data-name="Bloom Beauty" data-sub="Beauty brand" data-bg="#F06BA8" data-mk="BLOOM" data-msg="Thank you for the content! It looks lovely. We've left two small notes on the skincare video."><span class="logo-mark" style="background:#F06BA8">BLOOM</span><div class="li-main"><b>Bloom Beauty</b><small>Thank you for the content! It looks…</small></div><div><time>Yesterday</time></div></div>
-        <div class="conv" data-cat="collab" data-name="CityFit Gym" data-sub="Gym · Manchester" data-bg="#F08A24" data-mk="CITY<br>FIT" data-msg="Are you free for a quick call this week about the New Year campaign?"><span class="logo-mark" style="background:#F08A24">CITY<br>FIT</span><div class="li-main"><b>CityFit Gym</b><small>Are you free for a quick call this…</small></div><div><time>Mon</time></div></div>
-        <div class="conv" data-cat="invite" data-name="Manchester Food Fest" data-sub="Food festival · Manchester" data-bg="#7B4FD6" data-mk="FOOD<br>FEST" data-msg="Here are the event details and your free pass for the opening night. Let us know if you can make it!"><span class="logo-mark" style="background:#7B4FD6">FOOD<br>FEST</span><div class="li-main"><b>Manchester Food Fest</b><small>Here are the event details and…</small></div><div><time>Mon</time></div></div>
-        <div class="conv" data-cat="collab" data-name="EcoHome" data-sub="Sustainable living brand" data-bg="#5E8C3A" data-mk="ECO<br>HOME" data-msg="Thanks for the zero-waste Reel! Could you share the raw clips too?"><span class="logo-mark" style="background:#5E8C3A">ECO<br>HOME</span><div class="li-main"><b>EcoHome</b><small>Thanks for the zero-waste Reel!…</small></div><div><time>Fri</time></div></div>
-        <div class="conv" data-cat="invite" data-name="StyleHub" data-sub="Fashion store · Manchester" data-bg="#222" data-mk="STYLE<br>HUB" data-msg="We would love you to style our spring collection. Are you free in February?"><span class="logo-mark" style="background:#222">STYLE<br>HUB</span><div class="li-main"><b>StyleHub</b><small>We would love you to style our…</small></div><div><time>Thu</time></div></div>
-        <div class="conv" data-cat="collab" data-name="Manchester Eats" data-sub="Food guide · Manchester" data-bg="#E0592A" data-mk="MCR<br>EATS" data-msg="Your Local Spots Reel did really well. Fancy a second one in January?"><span class="logo-mark" style="background:#E0592A">MCR<br>EATS</span><div class="li-main"><b>Manchester Eats</b><small>Your Local Spots Reel did reall…</small></div><div><time>Wed</time></div></div>
-        <div class="conv" data-cat="invite" data-name="Bean There" data-sub="Independent coffee roaster" data-bg="#6B3F2A" data-mk="BEAN<br>THERE" data-msg="Hi Sarah, we are launching a new roast and would love your take on it."><span class="logo-mark" style="background:#6B3F2A">BEAN<br>THERE</span><div class="li-main"><b>Bean There</b><small>Hi Sarah, we are launching a ne…</small></div><div><time>5 Dec</time></div></div>
-        <div class="conv" data-cat="collab" data-name="Urban Yoga" data-sub="Yoga studio · Ancoats" data-bg="#1F8A8A" data-mk="URBAN<br>YOGA" data-msg="Thanks for the class video! Your payment is on its way."><span class="logo-mark" style="background:#1F8A8A">URBAN<br>YOGA</span><div class="li-main"><b>Urban Yoga</b><small>Thanks for the class video! We…</small></div><div><time>2 Dec</time></div></div>
-        <div class="conv" data-cat="invite" data-name="Northern Cinema" data-sub="Independent cinema · Didsbury" data-bg="#3D3B8E" data-mk="N<br>CINEMA" data-msg="Would you like to cover our Christmas classics week? Tickets on us."><span class="logo-mark" style="background:#3D3B8E">N<br>CINEMA</span><div class="li-main"><b>Northern Cinema</b><small>Would you like to cover our Chr…</small></div><div><time>28 Nov</time></div></div>
+        <div class="conv is-on" data-cat="unread collab" data-k="grind" data-c="grind" data-name="Grind &amp; Co." data-sub="Independent coffee house · Manchester" data-bg="#4A2C1D" data-mk="GRIND&lt;br&gt;&amp;amp; CO."><span class="logo-mark" style="background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="li-main"><b>Grind &amp; Co.</b><small>Thanks for the draft! Could you update the opening shot…</small></div><div><time>10:24</time><span class="unread">1</span></div></div>
+        <div class="conv" data-cat="unread invite" data-k="peak" data-name="Peak Nutrition" data-sub="Sports nutrition brand" data-bg="#2B5DA8" data-mk="PEAK" data-msg="Hi Sarah! We would love you to try our new protein bars and film an honest taste test. It's 1 Reel and 2 Stories for £150. Would you like to take part?"><span class="logo-mark" style="background:#2B5DA8">PEAK</span><div class="li-main"><b>Peak Nutrition</b><small>We would love you to try our new protein bars…</small></div><div><time>09:18</time><span class="unread">1</span></div></div>
+        <div class="conv" data-cat="unread invite" data-k="nw" data-name="Northwest Escapes" data-sub="Travel company · Lake District" data-bg="#3A8FD9" data-mk="NW&lt;br&gt;ESC" data-msg="We'd love to work with you on our spring cabin breaks. Would you be up for a weekend stay in March? The fee is £600."><span class="logo-mark" style="background:#3A8FD9">NW<br>ESC</span><div class="li-main"><b>Northwest Escapes</b><small>We'd love to work with you on our spring cabin breaks…</small></div><div><time>Yesterday</time><span class="unread">1</span></div></div>
+        <div class="conv" data-cat="collab" data-k="glowskin" data-c="glowskin" data-name="GlowSkin" data-sub="Skincare brand" data-bg="#E8A0B4" data-mk="GLOW&lt;br&gt;SKIN"><span class="logo-mark" style="background:#E8A0B4">GLOW<br>SKIN</span><div class="li-main"><b>GlowSkin</b><small>Thanks, we have your 3 videos. We'll reply by 17 Dec.</small></div><div><time>Yesterday</time></div></div>
+        <div class="conv" data-cat="collab" data-k="mcr-eats" data-c="mcr-eats" data-name="Manchester Eats" data-sub="Food guide · Manchester" data-bg="#E0592A" data-mk="MCR&lt;br&gt;EATS"><span class="logo-mark" style="background:#E0592A">MCR<br>EATS</span><div class="li-main"><b>Manchester Eats</b><small>Your Local Spots Reel did really well…</small></div><div><time>Tue</time></div></div>
+        <div class="conv" data-cat="collab" data-k="localgym" data-c="localgym" data-name="Local Gym" data-sub="Gym · Manchester" data-bg="#F08A24" data-mk="LOCAL&lt;br&gt;GYM"><span class="logo-mark" style="background:#F08A24">LOCAL<br>GYM</span><div class="li-main"><b>Local Gym</b><small>Hi Sarah! Just a reminder the Reel is due on 22 Dec…</small></div><div><time>Mon</time></div></div>
+        <div class="conv" data-cat="invite" data-k="stylehub" data-name="StyleHub" data-sub="Fashion store · Manchester" data-bg="#222" data-mk="STYLE&lt;br&gt;HUB" data-msg="Hi Sarah, we would love you to style our spring collection: 1 Reel with three looks and 3 Stories, for £450. Are you free in February?"><span class="logo-mark" style="background:#222">STYLE<br>HUB</span><div class="li-main"><b>StyleHub</b><small>We would love you to style our spring collection…</small></div><div><time data-at="Mon 11:15">Mon</time></div></div>
+        <div class="conv" data-cat="collab" data-k="travel" data-c="travel" data-name="Travel Collective" data-sub="Travel company" data-bg="#2C7DA0" data-mk="TRAVEL&lt;br&gt;COLL."><span class="logo-mark" style="background:#2C7DA0">TRAVEL<br>COLL.</span><div class="li-main"><b>Travel Collective</b><small>You: Thank you! I've read the brief and accepted it…</small></div><div><time>5 Dec</time></div></div>
+        <div class="conv" data-cat="" data-k="beanthere" data-name="Bean There" data-sub="Independent coffee roaster" data-bg="#6B3F2A" data-mk="BEAN&lt;br&gt;THERE" data-msg="Thanks for connecting, Sarah. Latte Art Weekend is open in Opportunities if you would like to apply."><span class="logo-mark" style="background:#6B3F2A">BEAN<br>THERE</span><div class="li-main"><b>Bean There</b><small>Thanks for connecting, Sarah. Latte Art Weekend is…</small></div><div><time data-at="5 Dec 10:30">5 Dec</time></div></div>
+        <div class="conv" data-cat="collab" data-k="pureskin" data-c="pureskin" data-name="PureSkin" data-sub="Skincare brand" data-bg="#9BC7B5" data-mk="PURE&lt;br&gt;SKIN"><span class="logo-mark" style="background:#9BC7B5">PURE<br>SKIN</span><div class="li-main"><b>PureSkin</b><small>It's approved, thank you Sarah! Your £300 has moved…</small></div><div><time>4 Dec</time></div></div>
+        <div class="conv" data-cat="" data-k="ecohome" data-name="EcoHome" data-sub="Sustainable living brand" data-bg="#5E8C3A" data-mk="ECO&lt;br&gt;HOME" data-msg="Thanks for connecting! Our open campaigns are in Opportunities. Send us your idea if one of them fits you."><span class="logo-mark" style="background:#5E8C3A">ECO<br>HOME</span><div class="li-main"><b>EcoHome</b><small>Thanks for connecting! Our open campaigns are in…</small></div><div><time data-at="3 Dec 09:40">3 Dec</time></div></div>
+        <div class="conv" data-cat="collab" data-k="brightbricks" data-c="brightbricks" data-name="BrightBricks" data-sub="Toy brand" data-bg="#D94F3D" data-mk="BRIGHT&lt;br&gt;BRICKS"><span class="logo-mark" style="background:#D94F3D">BRIGHT<br>BRICKS</span><div class="li-main"><b>BrightBricks</b><small>Approved, we love it! Your £650 has moved…</small></div><div><time>2 Dec</time></div></div>
+        <div class="conv" data-cat="" data-k="urbanyoga" data-name="Urban Yoga" data-sub="Yoga studio · Ancoats" data-bg="#1F8A8A" data-mk="URBAN&lt;br&gt;YOGA" data-msg="Hi Sarah, thanks for your question. Yes, beginners are very welcome in our free first class."><span class="logo-mark" style="background:#1F8A8A">URBAN<br>YOGA</span><div class="li-main"><b>Urban Yoga</b><small>Hi Sarah, thanks for your question. Yes, beginners…</small></div><div><time data-at="2 Dec 13:20">2 Dec</time></div></div>
+        <div class="conv" data-cat="" data-k="northerncinema" data-name="Northern Cinema" data-sub="Independent cinema · Didsbury" data-bg="#3D3B8E" data-mk="N&lt;br&gt;CINEMA" data-msg="Thanks for connecting! Our student nights are on Tuesdays. The details are in Opportunities."><span class="logo-mark" style="background:#3D3B8E">N<br>CINEMA</span><div class="li-main"><b>Northern Cinema</b><small>Thanks for connecting! Our student nights are on…</small></div><div><time data-at="28 Nov 15:00">28 Nov</time></div></div>
+        <div class="conv" data-cat="collab" data-k="bloom" data-c="bloom" data-name="Bloom Beauty" data-sub="Beauty brand" data-bg="#7B5CFF" data-mk="BLOOM&lt;br&gt;BEAUTY"><span class="logo-mark" style="background:#7B5CFF">BLOOM<br>BEAUTY</span><div class="li-main"><b>Bloom Beauty</b><small>Thank you, it looks lovely. It's approved and…</small></div><div><time>20 Nov</time></div></div>
+        <div class="conv" data-cat="" data-k="foodfest" data-name="Manchester Food Fest" data-sub="Food festival · Manchester" data-bg="#7B4FD6" data-mk="FOOD&lt;br&gt;FEST" data-msg="Thank you for coming, Sarah. We hope to see you at next year's festival too."><span class="logo-mark" style="background:#7B4FD6">FOOD<br>FEST</span><div class="li-main"><b>Manchester Food Fest</b><small>Thank you for coming, Sarah. We hope to see you…</small></div><div><time data-at="16 Nov 17:45">16 Nov</time></div></div>
       </div>
     </div>
 
@@ -121,6 +142,7 @@
         <div class="who"><span class="logo-mark" id="mg-mk" style="width:44px;height:44px;font-size:10px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b><span id="mg-name">Grind &amp; Co.</span> <i class="ph-fill ph-seal-check"></i></b><small id="mg-sub">Local café &amp; coffee brand</small></div></div>
         <button type="button" class="dots mg-call is-soon" data-toast="Calling is coming soon" title="Calling is coming soon" aria-label="Calling is coming soon" aria-disabled="true"><i class="ph-bold ph-phone"></i></button>
         <button type="button" class="dots mg-call is-soon" data-toast="Video calls are coming soon" title="Video calls are coming soon" aria-label="Video calls are coming soon" aria-disabled="true"><i class="ph-bold ph-video-camera"></i></button>
+        <small class="mg-soon">Calls: coming soon</small>
         <button class="btn btn-xs btn-ghost mg-details" data-open="m-info"><i class="ph-bold ph-info"></i>Details</button>
       </div>
       <a class="mg-camp" href="../collaboration/" id="mg-camp">
@@ -128,110 +150,33 @@
         <div class="li-main"><b>Discover Our New Menu</b><small>Instagram · 1 Reel + 3 Stories</small></div>
         <span class="badge b-pink no-dot">Collaboration</span>
       </a>
-      <div class="msgs" id="mg-msgs">
-        <div class="msg"><span class="logo-mark" style="background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="bub">Hi Sarah! We'd love to work with you on our new seasonal menu launch. Would you be able to create 1 Instagram Reel and 3 Instagram Stories next week?<time>09:42</time></div></div>
-        <div class="msg me"><img class="av av-sm" src="../../../img/ds-sarah.jpg" alt=""><div class="bub">Hi! Yes, I'd love to. Could you confirm the key messages and whether there's a budget in mind?<time>09:57 ✓✓</time></div></div>
-        <div class="msg"><span class="logo-mark" style="background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="bub">Great! The focus is on our new winter drinks and cakes, with a relaxed, authentic feel. We can offer £150 for the Reel and 3 Stories. Does that work for you?<time>10:12</time></div></div>
-        <div class="msg me"><img class="av av-sm" src="../../../img/ds-sarah.jpg" alt=""><div class="bub">That sounds great! £150 for 1 Reel and 3 Stories works for me. Please send over the brief and we can get the agreement set up. 😊<time>10:24 ✓✓</time></div></div>
-        <div class="msg"><span class="logo-mark" style="background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="mg-video"><div class="thumb" role="button" tabindex="0" style="cursor:pointer" data-toast="Playing video message (0:12)"><img src="../../../img/feed6.jpg" alt="Video message from Grind &amp; Co."><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:12</span></div></div></div>
-      </div>
+      <div class="msgs" id="mg-msgs"></div>
+      <div class="mg-files" id="mg-files" hidden></div>
       <div class="composer">
         <button class="btn btn-sm btn-soft mg-ai" id="mg-ai"><i class="ph-bold ph-sparkle"></i>AI draft reply</button>
         <div class="mg-tools">
-          <button class="dots" data-toast="Attach a file" aria-label="Attach file"><i class="ph-bold ph-paperclip"></i></button>
-          <button class="dots is-soon" aria-label="Add photo" aria-disabled="true" title="Adding a photo here is coming soon" data-toast="Adding a photo here is coming soon"><i class="ph-bold ph-image"></i></button>
-          <button class="dots is-soon" aria-label="Record video" aria-disabled="true" title="Recording a video message is coming soon" data-toast="Recording a video message is coming soon"><i class="ph-bold ph-video-camera"></i></button>
+          <button type="button" class="dots" data-pick="image/*,video/*,.pdf,.doc,.docx,.zip" aria-label="Attach a file" title="Attach a file"><i class="ph-bold ph-paperclip"></i></button>
+          <button type="button" class="dots" data-pick="image/*" aria-label="Add a photo" title="Add a photo"><i class="ph-bold ph-image"></i></button>
+          <button type="button" class="dots" data-pick="video/*" aria-label="Add a video" title="Add a video"><i class="ph-bold ph-video-camera"></i></button>
         </div>
-        <input type="text" placeholder="Type a message…" aria-label="Type a message">
+        <input type="hidden">
+        <textarea id="mg-text" rows="1" placeholder="Type a message…" aria-label="Type a message"></textarea>
         <button class="btn btn-primary" data-send aria-label="Send"><i class="ph-fill ph-paper-plane-tilt"></i></button>
       </div>
+      <div class="mg-blocked" id="mg-blocked"><div><b></b><small>You can't message each other. Unblock them to carry on.</small></div><button type="button" class="btn btn-sm btn-ghost" id="mg-unblock">Unblock</button></div>
+      <div class="mg-empty"><i class="ph-duotone ph-chat-circle-dots"></i><p>Choose a chat from the list to read it.</p></div>
+      <input type="file" id="mg-pick" multiple hidden aria-label="Choose files">
     </div>
 
-    <aside class="chat-info">
-      <div class="row" style="align-items:flex-start">
-        <div class="who" style="flex:1"><span class="logo-mark" id="mi-mk" style="width:56px;height:56px;font-size:12px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b><span id="mi-name">Grind &amp; Co.</span> <i class="ph-fill ph-seal-check"></i></b><small id="mi-sub">Café, food &amp; drink · Manchester</small></div></div>
-        <div class="mg-menu"><button class="dots" id="mg-more" aria-label="More options"><i class="ph-bold ph-dots-three"></i></button>
-          <div class="mg-pop" id="mg-pop"><button data-toast="Thanks. Our team will review this conversation"><i class="ph-bold ph-flag"></i>Report</button><button data-toast="Grind &amp; Co. has been blocked"><i class="ph-bold ph-prohibit"></i>Block</button></div>
-        </div>
-      </div>
-      <button class="btn btn-ghost btn-sm is-soon" aria-disabled="true" title="The brand profile page is coming soon" data-toast="The brand profile page is coming soon"><i class="ph-bold ph-storefront"></i>View brand profile</button>
-
-      <div class="mg-other stack" style="gap:14px" hidden>
-        <div class="note"><i class="ph-duotone ph-chat-circle-text"></i>No collaboration linked yet. Agree the deliverables, price and date in the chat, then turn it into an agreement.</div>
-        <button class="btn btn-primary btn-block" data-open="m-agree"><i class="ph-bold ph-sparkle"></i>Create agreement with AI</button>
-        <a class="btn btn-ghost btn-sm btn-block" href="../opportunities/"><i class="ph-bold ph-megaphone-simple"></i>See their opportunities</a>
-      </div>
-
-      <div class="mg-grind stack" style="gap:18px">
-      <div>
-        <div class="mg-sec">Linked campaign</div>
-        <a class="li" href="../collaboration/" style="display:flex;gap:12px;align-items:center"><div class="thumb" style="width:64px;aspect-ratio:1;flex:none"><img src="../../../img/post12.jpg" alt=""></div><div class="li-main"><b>Discover Our New Menu</b><small>Showcasing our new winter drinks and cakes.</small></div><i class="ph-bold ph-caret-right muted"></i></a>
-      </div>
-
-      <div>
-        <div class="mg-sec">Proposed deliverables</div>
-        <div class="list">
-          <div class="li" style="padding:8px 0"><i class="ph-fill ph-instagram-logo c-ig" style="font-size:24px"></i><div class="li-main"><b>1× Instagram Reel</b><small>Up to 60 seconds</small></div></div>
-          <div class="li" style="padding:8px 0"><i class="ph-fill ph-instagram-logo c-ig" style="font-size:24px"></i><div class="li-main"><b>3× Instagram Stories</b><small>Product, behind the scenes, visit</small></div></div>
-        </div>
-      </div>
-
-      <div class="mg-kv"><div><small>Proposed price</small><b>£150</b></div><div><small>Due date</small><b>20 Dec 2026</b></div></div>
-      <button class="btn btn-primary btn-block" data-open="m-agree"><i class="ph-bold ph-sparkle"></i>Create agreement with AI</button>
-      <div class="note"><i class="ph-duotone ph-info"></i>An agreement is created from the campaign details. You and the brand both review and approve it before work begins.</div>
-
-      <div>
-        <div class="mg-sec">Shared files (2)</div>
-        <div class="stack" style="gap:8px">
-          <div class="mg-file"><i class="ph-duotone ph-file-pdf"></i><span>Campaign brief.pdf <small class="muted">1.2 MB</small></span><button class="dots" data-toast="Campaign brief.pdf downloaded" aria-label="Download"><i class="ph-bold ph-download-simple"></i></button></div>
-          <div class="mg-file"><i class="ph-duotone ph-file-zip"></i><span>Brand assets.zip <small class="muted">8.4 MB</small></span><button class="dots" data-toast="Brand assets.zip downloaded" aria-label="Download"><i class="ph-bold ph-download-simple"></i></button></div>
-        </div>
-      </div>
-      </div>
-    </aside>
+    <aside class="chat-info"><div id="mg-info"></div></aside>
   </section>
 
 </main>
 
-<div class="modal" id="m-agree">
+<div class="modal" id="m-info" role="dialog" aria-modal="true" aria-label="Chat details">
   <div class="modal-box">
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
-    <span class="eyebrow">AI agreement</span>
-    <h2 class="mt-12" style="font-size:22px;font-weight:900">Discover Our New Menu</h2>
-    <p class="muted small mt-8">Drafted from your conversation with Grind &amp; Co. Check it, then send it for the brand to approve.</p>
-    <div class="list mt-16">
-      <div class="li"><div class="li-ic"><i class="ph-duotone ph-list-checks"></i></div><div class="li-main"><b>Deliverables</b><small>1 Instagram Reel (up to 60s) and 3 Instagram Stories</small></div></div>
-      <div class="li"><div class="li-ic"><i class="ph-duotone ph-calendar-blank"></i></div><div class="li-main"><b>Deadline</b><small>All content by 20 Dec 2026</small></div></div>
-      <div class="li"><div class="li-ic"><i class="ph-duotone ph-shield-check"></i></div><div class="li-main"><b>Payment</b><small>£150, protected by Social Tap and released on approval</small></div></div>
-      <div class="li"><div class="li-ic"><i class="ph-duotone ph-arrows-clockwise"></i></div><div class="li-main"><b>Revisions</b><small>Up to 2 rounds of reasonable changes</small></div></div>
-      <div class="li"><div class="li-ic"><i class="ph-duotone ph-share-network"></i></div><div class="li-main"><b>Usage</b><small>Brand may reshare on its channels for 6 months</small></div></div>
-    </div>
-    <div class="row mt-16" style="justify-content:flex-end">
-      <button class="btn btn-ghost" data-close data-toast="Draft saved">Edit later</button>
-      <button class="btn btn-primary" data-close data-toast="Agreement sent to Grind &amp; Co. for approval"><i class="ph-bold ph-paper-plane-tilt"></i>Send to brand</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal" id="m-info">
-  <div class="modal-box">
-    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
-    <div class="who"><span class="logo-mark" style="width:56px;height:56px;font-size:12px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b>Grind &amp; Co. <i class="ph-fill ph-seal-check"></i></b><small>Café, food &amp; drink · Manchester</small></div></div>
-    <div class="mg-sec mt-16">Linked campaign</div>
-    <a class="btn btn-ghost btn-sm" href="../collaboration/">Discover Our New Menu <i class="ph-bold ph-arrow-right"></i></a>
-    <div class="mg-sec mt-16">Proposed deliverables</div>
-    <p class="small">1× Instagram Reel (up to 60s) · 3× Instagram Stories</p>
-    <div class="mg-kv mt-16"><div><small>Proposed price</small><b>£150</b></div><div><small>Due date</small><b>20 Dec 2026</b></div></div>
-    <div class="mg-sec mt-16">Shared files (2)</div>
-    <div class="stack" style="gap:8px">
-      <div class="mg-file"><i class="ph-duotone ph-file-pdf"></i><span>Campaign brief.pdf</span><button class="dots" data-toast="Campaign brief.pdf downloaded" aria-label="Download"><i class="ph-bold ph-download-simple"></i></button></div>
-      <div class="mg-file"><i class="ph-duotone ph-file-zip"></i><span>Brand assets.zip</span><button class="dots" data-toast="Brand assets.zip downloaded" aria-label="Download"><i class="ph-bold ph-download-simple"></i></button></div>
-    </div>
-    <div class="row wrap mt-16">
-      <button class="btn btn-primary" data-close data-open="m-agree"><i class="ph-bold ph-sparkle"></i>Create agreement with AI</button>
-      <button class="btn btn-ghost btn-sm" data-close data-toast="Thanks. Our team will review this conversation"><i class="ph-bold ph-flag"></i>Report</button>
-      <button class="btn btn-ghost btn-sm" data-close data-toast="Grind &amp; Co. has been blocked"><i class="ph-bold ph-prohibit"></i>Block</button>
-    </div>
+    <div id="m-info-in"></div>
   </div>
 </div>
 
@@ -243,32 +188,274 @@
 <script src="../../assets/dispute-lists.js" defer></script>
 <script>
   (function () {
-    var msgs = document.getElementById('mg-msgs'), original = msgs.innerHTML;
-    var name = document.getElementById('mg-name'), sub = document.getElementById('mg-sub'), mk = document.getElementById('mg-mk'), camp = document.getElementById('mg-camp');
-    var inp = document.querySelector('.composer input');
-    function setInfo(n, sb, m, bg, g) {
-      document.getElementById('mi-name').innerHTML = n; document.getElementById('mi-sub').innerHTML = sb;
-      var k = document.getElementById('mi-mk'); k.innerHTML = m; k.style.background = bg;
-      document.querySelector('.mg-grind').hidden = !g; document.querySelector('.mg-other').hidden = g;
+    var S = window.stCollabs, $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+    var get = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, put = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var toast = function (t, w) { if (window.stToast) stToast(esc(t), w); }, plain = S.plain, money = function (n) { return '£' + Number(n).toLocaleString('en-GB'); };
+    var day = function (iso) { var d = new Date(iso + 'T12:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+    var list = $('.mg-convs'), thread = $('.chat-thread'), msgs = $('#mg-msgs'), info = $('#mg-info'), bar = $('[data-tabs="mg"]'), cur = null;
+
+    // about, town, on Social Tap since, looking for, rating, picture
+    var BR = {
+      grind: ['An independent coffee house in Manchester\'s Northern Quarter: speciality coffee, fresh bakes and a warm, local feel.', 'Manchester', 'Sep 2026', 'Food, coffee and lifestyle creators', '4.9', 'post12.jpg'],
+      glowskin: ['A skincare brand making light, simple serums and creams for sensitive skin.', 'UK (remote)', 'Sep 2026', 'Creators for natural, honest UGC videos', '4.8', 'cr-serum.webp'],
+      localgym: ['A friendly gym in Manchester with classes for every level and no long contracts.', 'Manchester', 'Sep 2026', 'Fitness and lifestyle creators near Manchester', '4.8', 'cr-gym.webp'],
+      travel: ['A travel company running small group trips and city breaks with local guides.', 'UK (remote)', 'Sep 2026', 'Travel and lifestyle creators', '4.9', 'goal-aware.jpg'],
+      pureskin: ['Simple, gentle skincare made in small batches in the UK.', 'UK (remote)', 'Sep 2026', 'Creators who give an honest review', '4.8', 'cr-skincare.webp'],
+      brightbricks: ['A toy brand that makes building sets for all ages.', 'UK (remote)', 'Sep 2026', 'Family and lifestyle creators', '4.8', 'post4.jpg'],
+      'mcr-eats': ['A guide to the best independent places to eat in Greater Manchester.', 'Manchester', 'Sep 2026', 'Food creators in Greater Manchester', '4.9', 'cr-brunch.webp'],
+      bloom: ['A beauty brand with everyday serums and make-up.', 'UK (remote)', 'Oct 2026', 'Beauty and lifestyle creators', '4.7', 'post8.jpg'],
+      stylehub: ['A Manchester fashion store with new and pre-loved pieces for every season.', 'Manchester', 'Sep 2026', 'Fashion and lifestyle creators', '4.6', 'cr-outfit.webp'],
+      peak: ['Protein bars and shakes with short, simple ingredient lists.', 'UK (remote)', 'Oct 2026', 'Food, fitness and lifestyle creators', '4.6', 'cr-gym.webp'],
+      nw: ['Cabins and cottages for short breaks in the Lake District.', 'Lake District', 'Oct 2026', 'Travel and lifestyle creators', '4.9', 'goal-aware.jpg'],
+      ecohome: ['A Manchester shop for refillable cleaning and kitchen products.', 'Manchester', 'Oct 2026', 'Local creators who like simple, low-waste living', '4.8', 'post4.jpg'],
+      beanthere: ['An independent coffee roaster with a small shop and a team of award-winning baristas.', 'Manchester', 'Oct 2026', 'Coffee and food creators', '4.9', 'cr-latte.webp'],
+      urbanyoga: ['A friendly yoga studio in Ancoats with classes for every level.', 'Manchester', 'Oct 2026', 'Wellbeing and lifestyle creators', '4.8', 'post1.jpg'],
+      northerncinema: ['An independent cinema in Didsbury showing new films and old favourites.', 'Manchester', 'Nov 2026', 'Film, student and lifestyle creators', '4.7', 'goal-event.jpg'],
+      foodfest: ['A yearly food festival with stalls, talks and tastings from local cooks.', 'Manchester', 'Oct 2026', 'Food creators near Manchester', '4.7', 'cr-streetfood.webp']
+    };
+    // invitations: the same three, and the same answers, as in Opportunities ("st-cr-inv")
+    var INV = { stylehub: ['Spring fashion collaboration', 450, 'spring-fashion', '1 Reel and 3 Stories'], peak: ['Protein bar taste test', 150, 'protein-bar', '1 Reel and 2 Stories'], nw: ['Spring cabin breaks', 600, 'cabin-breaks', '1 Reel and 5 Stories'] };
+    var inv = function (k) { return INV[k] ? get('st-cr-inv', {})[k] || 'open' : ''; };
+    function setInv(k, v) { var o = get('st-cr-inv', {}); o[k] = v; put('st-cr-inv', o); cats(); }
+
+    // ---------- conversations: blocked ones leave the list, answered invitations leave "Invitations" ----------
+    var rowOf = function (k) { return $$('.conv').filter(function (c) { return c.dataset.k === k; })[0]; };
+    var DEF = [{ slug: 'cloud-nine-vapes', name: 'Cloud Nine Vapes' }, { slug: 'lucky-spin-bets', name: 'Lucky Spin Bets' }]; // the two examples in Settings
+    var blocked = function () { return localStorage.getItem('st-cr-blocked') === null ? DEF : get('st-cr-blocked', []); };
+    var isBlocked = function (c) { return blocked().some(function (b) { return plain(b.slug) === plain(c.dataset.k) || plain(b.name) === plain(c.dataset.name); }); };
+    function cats() {
+      var n = 0;
+      $$('.conv').forEach(function (c) {
+        if (INV[c.dataset.k]) { var on = inv(c.dataset.k) === 'open', l = c.dataset.cat.split(' ').filter(function (x) { return x && x !== 'invite'; }); if (on) { l.push('invite'); if (!isBlocked(c)) n++; } if (l.join(' ') !== c.dataset.cat) c.dataset.cat = l.join(' '); }
+        c.classList.toggle('f-off', isBlocked(c));
+      });
+      $('[data-tab="invite"]', bar).textContent = n ? 'Invitations (' + n + ')' : 'Invitations';
     }
-    document.addEventListener('click', function (e) {
-      var c = e.target.closest('.conv');
-      if (c) {
-        if (c.dataset.k === 'grind') { msgs.innerHTML = original; name.innerHTML = 'Grind &amp; Co.'; sub.innerHTML = 'Local café &amp; coffee brand'; mk.innerHTML = 'GRIND<br>&amp; CO.'; mk.style.background = '#4A2C1D'; camp.hidden = false; setInfo('Grind &amp; Co.', 'Café, food &amp; drink · Manchester', 'GRIND<br>&amp; CO.', '#4A2C1D', true); }
-        else {
-          name.textContent = c.dataset.name; sub.textContent = c.dataset.sub; mk.innerHTML = c.dataset.mk; mk.style.background = c.dataset.bg; camp.hidden = true; setInfo(c.dataset.name, c.dataset.sub, c.dataset.mk, c.dataset.bg, false);
-          msgs.innerHTML = '<div class="msg"><span class="logo-mark" style="background:' + c.dataset.bg + '">' + c.dataset.mk + '</span><div class="bub">' + c.dataset.msg + '<time>' + c.querySelector('time').textContent + '</time></div></div>';
-        }
+    // a new, empty chat with a brand you haven't written to yet
+    function addRow(k, name) {
+      var c = document.createElement('div'); c.className = 'conv'; c.dataset.cat = ''; c.dataset.k = k; c.dataset.name = name; c.dataset.sub = 'Brand on Social Tap'; c.dataset.bg = '#0E0E12';
+      c.dataset.mk = name.replace(/&/g, ' ').trim().split(/\s+/).slice(0, 2).map(function (w) { return esc(w.slice(0, 6).toUpperCase()); }).join('<br>'); c.dataset.fresh = '1';
+      c.innerHTML = '<span class="logo-mark" style="background:' + c.dataset.bg + '">' + c.dataset.mk + '</span><div class="li-main"><b></b><small>New chat</small></div><div><time></time></div>'; $('b', c).textContent = name;
+      list.prepend(c); return c;
+    }
+    Object.keys(get('st-ms-sent-creator', {})).forEach(function (k) { var x = get('st-ms-sent-creator', {})[k]; if (!rowOf(k) && x.n && !$$('.conv').some(function (c) { return plain(c.dataset.name) === plain(x.n); })) addRow(k, x.n); });
+
+    // ---------- the side panel: what is agreed with this brand, or what can be done next ----------
+    var AK = 'st-cr-agree', agree = function (k) { return get(AK, {})[k]; };
+    var workOf = function (c) { return c.dataset.c && S.work().filter(function (w) { return w.id === c.dataset.c; })[0]; };
+    var logo = function (c, z, f) { return '<span class="logo-mark" style="width:' + z + 'px;height:' + z + 'px;font-size:' + f + 'px;background:' + c.dataset.bg + '">' + c.dataset.mk + '</span>'; };
+    var FILES = '<div><div class="mg-sec">Shared files (2)</div><div class="stack" style="gap:8px"><div class="mg-file"><i class="ph-duotone ph-file-pdf"></i><span>Campaign brief.pdf <small class="muted">1.2 MB</small></span><button class="dots" data-toast="Campaign brief.pdf downloaded" aria-label="Download campaign brief"><i class="ph-bold ph-download-simple"></i></button></div><div class="mg-file"><i class="ph-duotone ph-file-zip"></i><span>Brand assets.zip <small class="muted">8.4 MB</small></span><button class="dots" data-toast="Brand assets.zip downloaded" aria-label="Download brand assets"><i class="ph-bold ph-download-simple"></i></button></div></div></div>';
+    var kv = function (a, b, c, d) { return '<div class="mg-kv"><div><small>' + a + '</small><b>' + esc(b) + '</b></div><div><small>' + c + '</small><b>' + esc(d) + '</b></div></div>'; };
+    function panel(c, inModal) {
+      var k = c.dataset.k, n = esc(c.dataset.name), w = workOf(c), a = agree(k), st = inv(k), rep = get('st-cr-reports', {})[k];
+      var h = '<div class="row" style="align-items:flex-start"><div class="who" style="flex:1">' + logo(c, 56, 12) + '<div><b><span>' + n + '</span> <i class="ph-fill ph-seal-check"></i></b><small>' + esc(c.dataset.sub) + '</small></div></div>'
+        + (inModal ? '' : '<div class="mg-menu"><button type="button" class="dots" data-more aria-label="More options" aria-expanded="false"><i class="ph-bold ph-dots-three"></i></button><div class="mg-pop"><button type="button" data-report><i class="ph-bold ph-flag"></i>Report</button><button type="button" data-block><i class="ph-bold ph-prohibit"></i>' + (isBlocked(c) ? 'Unblock' : 'Block') + '</button></div></div>') + '</div>'
+        + '<button type="button" class="btn btn-ghost btn-sm" data-bprof><i class="ph-bold ph-storefront"></i>View brand profile</button>';
+      if (rep) h += '<div class="note"><i class="ph-duotone ph-flag"></i>You reported this chat: ' + esc(rep.why.charAt(0).toLowerCase() + rep.why.slice(1)) + '. Our team will reply within 1 working day.</div>';
+      if (isBlocked(c)) h += '<div class="note"><i class="ph-duotone ph-prohibit"></i>' + n + ' is blocked. They can\'t message or invite you.</div>';
+      if (isBlocked(c) && !w) { /* nothing new to agree while they are blocked */ }
+      else if (w) {
+        h += '<div><div class="mg-sec">' + (w.done ? 'Completed collaboration' : 'Your collaboration') + '</div><a class="li" href="' + w.url + '" style="display:flex;gap:12px;align-items:center"><div class="thumb" style="width:64px;aspect-ratio:1;flex:none"><img src="../../../img/' + w.img + '.jpg" alt=""></div><div class="li-main"><b>' + esc(w.camp) + '</b><small>' + esc(w.label) + '</small></div><i class="ph-bold ph-caret-right muted"></i></a></div>'
+          + '<div><div class="mg-sec">Agreed deliverables</div><div class="list">' + w.del.map(function (d) { return '<div class="li" style="padding:8px 0"><i class="ph-duotone ph-check-circle" style="font-size:24px;color:var(--green)"></i><div class="li-main"><b>' + esc(d) + '</b></div></div>'; }).join('') + '</div></div>'
+          + kv(w.done ? 'Paid' : 'Agreed price', money(w.fee), w.done ? 'Completed' : w.label === 'Awaiting approval' ? 'Brand replies by' : 'Due date', w.label === 'Awaiting approval' ? '17 Dec 2026' : w.due)
+          + (w.done ? '' : '<div class="mg-signed"><span class="badge b-green">Agreement signed</span><small class="muted">2 Dec 2026, by you and ' + n + '</small></div>')
+          + '<a class="btn btn-primary btn-block" href="' + w.url + (w.done ? '' : '#agreement') + '"><i class="ph-bold ph-file-text"></i>' + (w.done ? 'Open collaboration' : 'View agreement') + '</a>' + (k === 'grind' ? FILES : '');
+      } else if (st === 'open' || st === 'declined') {
+        var i = INV[k];
+        h += '<div><div class="mg-sec">Invitation</div><b class="strong">' + i[0] + '</b><p class="small muted mt-8">' + i[3] + '</p></div>' + kv('Offered', money(i[1]), 'Status', st === 'open' ? 'Waiting' : 'Declined')
+          + (st === 'open' ? '<div class="row" style="gap:8px"><button type="button" class="btn btn-primary" style="flex:1" data-inv-yes>Accept</button><button type="button" class="btn btn-ghost" style="flex:1" data-inv-no>Decline</button></div>' : '<button type="button" class="btn btn-ghost btn-block" data-inv-yes>Changed your mind? Accept</button>')
+          + '<a class="btn btn-ghost btn-sm btn-block" href="../opportunities/?opp=' + i[2] + '"><i class="ph-bold ph-megaphone-simple"></i>See the full brief</a>';
+      } else {
+        if (a && a.st === 'sent') h += '<div><div class="mg-sec">Your agreement</div><span class="badge b-amber">Waiting for ' + n + '</span><p class="small muted mt-8">You sent it ' + esc(a.at) + '. Work starts once they approve it.</p></div>' + kv('Price', money(a.fee), 'Due date', day(a.due)) + '<div class="row" style="gap:8px"><button type="button" class="btn btn-ghost" style="flex:1" data-agree-see>View</button><button type="button" class="btn btn-ghost" style="flex:1" data-agree-back>Withdraw</button></div>';
+        else h += '<div class="note"><i class="ph-duotone ph-chat-circle-text"></i>' + (st === 'accepted' ? 'You accepted the invitation: ' + INV[k][0] + ', ' + money(INV[k][1]) + '. Next, agree the details in writing.' : 'No collaboration yet. Agree the deliverables, price and date in the chat, then turn it into an agreement.') + '</div><button type="button" class="btn btn-primary btn-block" data-agree><i class="ph-bold ph-sparkle"></i>' + (a && a.st === 'draft' ? 'Finish your draft agreement' : 'Create agreement with AI') + '</button>';
+        h += '<a class="btn btn-ghost btn-sm btn-block" href="../opportunities/?q=' + encodeURIComponent(c.dataset.name) + '"><i class="ph-bold ph-megaphone-simple"></i>See their opportunities</a>';
       }
-      if (e.target.closest('#mg-ai')) {
-        var n = name.textContent.trim();
-        inp.value = n.indexOf('Grind') === 0 ? 'Thanks Neil! Loved the video. I can film on Tuesday morning and send the Reel draft by Thursday. Shall I go ahead and create the agreement?' : 'Hi ' + n + ', thanks for reaching out! I\'d love to hear more. Could you share the brief, timings and budget?';
-        inp.focus();
-      }
-      var pop = document.getElementById('mg-pop');
-      if (e.target.closest('#mg-more')) pop.classList.toggle('is-on');
-      else if (!e.target.closest('#mg-pop') || e.target.closest('#mg-pop button')) pop.classList.remove('is-on');
+      if (inModal) h += '<div class="row wrap"><button type="button" class="btn btn-ghost btn-sm" data-report><i class="ph-bold ph-flag"></i>Report</button><button type="button" class="btn btn-ghost btn-sm" data-block><i class="ph-bold ph-prohibit"></i>' + (isBlocked(c) ? 'Unblock' : 'Block') + '</button></div>';
+      return h;
+    }
+    function side() { if (!cur) return; info.innerHTML = panel(cur); $('#m-info-in').innerHTML = panel(cur, true); var b = isBlocked(cur); thread.classList.toggle('is-blocked', b); $('#mg-blocked b').textContent = 'You blocked ' + cur.dataset.name; }
+
+    // ---------- open a chat ----------
+    function open(c) {
+      cur = c; var w = workOf(c), n = c.dataset.name; thread.classList.remove('is-empty'); info.hidden = false;
+      $('#mg-name').textContent = n; $('#mg-sub').textContent = c.dataset.sub; var mk = $('#mg-mk'); mk.innerHTML = c.dataset.mk; mk.style.background = c.dataset.bg;
+      var camp = $('#mg-camp'); camp.hidden = !w;
+      if (w) { camp.href = w.url; $('img', camp).src = '../../../img/' + w.img + '.jpg'; $('b', camp).textContent = w.camp; $('small', camp).textContent = w.del.join(' + ') + ' · ' + money(w.fee); $('.badge', camp).textContent = w.label; }
+      msgs.innerHTML = c.dataset.c && S.hasChat(c.dataset.c) ? S.chatHtml(c.dataset.c) : c.dataset.msg ? '<div class="msg"><span class="logo-mark" style="background:' + c.dataset.bg + '">' + c.dataset.mk + '</span><div class="bub">' + esc(c.dataset.msg) + '<time>' + esc($('time', c).dataset.at || $('time', c).textContent) + '</time></div></div>' : '<div class="mg-first"><i class="ph-duotone ph-chat-circle-dots"></i><p>This is the start of your chat with <b>' + esc(n) + '</b>. Say hello and tell them why you would like to work together.</p></div>';
+      msgs.scrollTop = 1e6; inp.value = ''; F = []; chips(); side();
+    }
+    function close() { cur = null; $$('.conv.is-on').forEach(function (c) { c.classList.remove('is-on'); }); thread.classList.add('is-empty'); info.hidden = true; }
+    document.addEventListener('click', function (e) { var c = e.target.closest('.conv'); if (c) open(c); });
+    $$('.conv').forEach(function (c) { c.tabIndex = 0; c.setAttribute('role', 'button'); });
+    list.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.conv')) { e.preventDefault(); e.target.click(); } });
+    // changing the tab: a chat that isn't in the new list closes, so the two always match (QA C-130)
+    bar.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-tab]') || !cur) return;
+      if (!e.isTrusted) { if (cur.classList.contains('is-on')) cur.hidden = false; return; } // reading a chat from "Unread" keeps it in view
+      if (cur.hidden) close();
     });
+
+    // ---------- the message box grows with the text. The hidden field stays the one the shared scripts read (QA C-127) ----------
+    var inp = $('.composer input'), ta = $('#mg-text');
+    function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(190, ta.scrollHeight + 2) + 'px'; }
+    Object.defineProperty(inp, 'value', { get: function () { return ta.value; }, set: function (v) { ta.value = v; grow(); } });
+    Object.defineProperty(inp, 'disabled', { get: function () { return ta.disabled; }, set: function (v) { ta.disabled = !!v; inp.toggleAttribute('disabled', !!v); } });
+    inp.focus = function () { ta.focus(); };
+    ta.addEventListener('input', grow); addEventListener('resize', grow);
+    ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('.composer [data-send]').click(); } });
+    $('#mg-ai').addEventListener('click', function () {
+      if (!cur) return; var k = cur.dataset.k, n = cur.dataset.name, w = workOf(cur), st = inv(k);
+      inp.value = k === 'grind' ? (S.reelSent() ? 'Hi Neil, the new version of the Reel is with you. It opens on the latte art pour and says the winter menu is only here until February. Let me know what you think!' : 'Thanks Neil! I\'ll open the Reel on the latte art pour and say that the winter menu is only here until February. I\'ll also make it at least 30 seconds long, as the brief asks. You\'ll have version 2 by 17 Dec.')
+        : w && w.done ? 'Hi ' + n + ', thank you! I really enjoyed working on ' + w.camp + '. I\'d love to do another one. Do you have anything planned for the new year?'
+        : w && w.label === 'Awaiting approval' ? 'Hi ' + n + ', thanks for letting me know. Everything for ' + w.camp + ' is with you now. If you\'d like any changes, just tell me here and I\'ll get them done quickly.'
+        : w ? 'Hi ' + n + ', thanks for the reminder! Everything is on track for ' + w.camp + '. I\'ll send it all before ' + w.due.replace(/ \d{4}$/, '') + '. I\'ll message you here if I have any questions.'
+        : st === 'open' ? 'Hi ' + n + ', thank you for the invitation! The ' + INV[k][0].toLowerCase() + ' sounds great. Could you tell me the dates you have in mind and what you\'d most like people to remember?'
+        : 'Hi ' + n + ', thanks for getting in touch! I\'d love to hear more. Could you share the brief, the timings and your budget?';
+      ta.focus();
+    });
+
+    // ---------- photos, videos and files: pick, preview, send (QA C-125) ----------
+    var F = [], FK = 'st-cr-files', box = $('#mg-files'), pick = $('#mg-pick');
+    $$('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { pick.accept = b.dataset.pick; pick.value = ''; pick.click(); }); });
+    function chips(err) {
+      box.innerHTML = F.map(function (f, i) { return '<div class="mg-chip">' + (f.thumb ? '<img src="' + f.thumb + '" alt="">' : '<i class="ph-duotone ph-' + (f.kind === 'video' ? 'video-camera' : 'file') + '"></i>') + '<span>' + esc(f.name) + '</span><button type="button" data-x="' + i + '" aria-label="Remove ' + esc(f.name) + '"><i class="ph-bold ph-x"></i></button></div>'; }).join('') + (err ? '<span class="field-err" role="alert">' + esc(err) + '</span>' : '');
+      box.hidden = !box.innerHTML;
+    }
+    box.addEventListener('click', function (e) { var b = e.target.closest('[data-x]'); if (b) { F.splice(+b.dataset.x, 1); chips(); } });
+    // a small picture is kept with the chat, so it's still there after a refresh
+    function small(src, w, h, f) { var s = Math.min(1, 320 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, w * s); c.height = Math.max(1, h * s); try { c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); f.thumb = c.toDataURL('image/jpeg', .72); chips(); } catch (e) { /* the name is shown instead */ } }
+    pick.addEventListener('change', function () {
+      var err = '', home = F;
+      [].forEach.call(pick.files, function (x) {
+        if (x.size > 100 * 1048576) { err = x.name + ' is over 100 MB. Choose a smaller file.'; return; }
+        if (F.length >= 5) { err = 'You can add up to 5 files to one message.'; return; }
+        var f = { name: x.name, kind: /^image\//.test(x.type) ? 'photo' : /^video\//.test(x.type) ? 'video' : 'file', thumb: '' }, u = URL.createObjectURL(x); F.push(f);
+        if (f.kind === 'photo') { var i = new Image(); i.onload = function () { small(i, i.naturalWidth, i.naturalHeight, f); URL.revokeObjectURL(u); }; i.src = u; }
+        else if (f.kind === 'video') { var v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.onloadeddata = function () { small(v, v.videoWidth, v.videoHeight, f); URL.revokeObjectURL(u); }; v.src = u; }
+      });
+      if (home === F) chips(err); ta.focus();
+    });
+    var attach = function (fs) { return '<div class="mg-att">' + fs.map(function (f) { return f.thumb ? '<figure><img src="' + esc(f.thumb) + '" alt="' + esc(f.name) + '">' + (f.kind === 'video' ? '<i class="ph-fill ph-play-circle"></i>' : '') + '</figure>' : '<span><i class="ph-bold ph-' + (f.kind === 'video' ? 'video-camera' : 'file') + '"></i>' + esc(f.name) + '</span>'; }).join('') + '</div>'; };
+    addEventListener('click', function (e) { // before the shared scripts read the text
+      if (!e.target.closest || !e.target.closest('.composer [data-send]') || !cur) return;
+      if (!F.length) return; var fs = F, c = cur;
+      if (!inp.value.trim()) inp.value = fs.length === 1 ? 'Sent a ' + fs[0].kind + ': ' + fs[0].name : 'Sent ' + fs.length + ' files';
+      setTimeout(function () {
+        if (inp.value.trim() || !c.sent) return; // the message was stopped by a check
+        var all = get(FK, {}), at = c.sent[c.sent.length - 1][1]; all[at] = fs; if (!put(FK, all)) { all[at] = fs.map(function (f) { return { name: f.name, kind: f.kind, thumb: '' }; }); put(FK, all); }
+        var m = $$('.msg.me', msgs).pop(); if (m && !$('.mg-att', m)) $('.bub', m).insertAdjacentHTML('afterbegin', attach(fs)); F = []; chips(); msgs.scrollTop = 1e6;
+      }, 10);
+    }, true);
+    addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.composer [data-send]')) setTimeout(function () { var x = $('.mg-first', msgs); if (x && $('.msg', msgs)) x.remove(); }, 0); });
+    new MutationObserver(function () { // sent messages that come back after a refresh get their files again
+      if (!cur || !cur.sent) return; var all = get(FK, {}), x = $('.mg-first', msgs);
+      $$('[data-sent]', msgs).forEach(function (m, i) { var s = cur.sent[i], fs = s && all[s[1]]; if (fs && !$('.mg-att', m)) $('.bub', m).insertAdjacentHTML('afterbegin', attach(fs)); if (x) { x.remove(); x = null; } });
+    }).observe(msgs, { childList: true });
+
+    // ---------- pop-ups: one at a time ----------
+    function pop(id, title, body, go, label, cb, back) {
+      var old = document.getElementById(id); if (old) old.remove(); $$('.modal.is-on').forEach(function (x) { x.classList.remove('is-on'); });
+      var m = document.createElement('div'); m.className = 'modal'; m.id = id; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', id + '-h');
+      m.innerHTML = '<div class="modal-box"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button><h2 id="' + id + '-h" style="font-size:22px;font-weight:900">' + title + '</h2>' + body + '<div class="row-between mt-16"><button type="button" class="btn btn-ghost" data-back>' + (back ? back[0] : 'Cancel') + '</button>' + (label ? '<button type="button" class="btn btn-primary" data-go>' + label + '</button>' : '') + '</div></div>';
+      document.body.appendChild(m); if (cb) cb(m); m.offsetWidth; m.classList.add('is-on');
+      var off = function () { m.classList.remove('is-on'); };
+      $('[data-back]', m).addEventListener('click', function () { if (back && back[1] && back[1](m) === false) return; off(); });
+      if (label) $('[data-go]', m).addEventListener('click', function () { clear(m); if (go(m) !== false) off(); });
+      ($('select, input, textarea', m) || $('[data-back]', m)).focus({ preventScroll: true }); return m;
+    }
+    function clear(m) { $$('.field-err', m).forEach(function (x) { x.remove(); }); $$('[aria-invalid]', m).forEach(function (x) { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); }); }
+    function errs(m, l) { // every mistake at once, each under its own field
+      l.forEach(function (x) { var f = $(x[0], m), s = document.createElement('span'); s.className = 'field-err'; s.id = f.id + '-err'; s.setAttribute('role', 'alert'); s.textContent = x[1]; f.closest('.field').appendChild(s); f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', s.id); f.addEventListener(f.tagName === 'SELECT' ? 'change' : 'input', function () { s.remove(); f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); }, { once: true }); });
+      if (l.length) $(l[0][0], m).focus(); return !l.length;
+    }
+    // dates read as 20 Dec 2026 in every browser (QA C-128). The box keeps its own value and calendar
+    window.stUkDate = function (i) {
+      var w = document.createElement('span'), t = document.createElement('span'); w.className = 'uk-date'; t.setAttribute('aria-hidden', 'true'); i.before(w); w.append(i, t);
+      var p = function () { t.textContent = i.value ? day(i.value) : 'Choose a date'; }; ['input', 'change'].forEach(function (n) { i.addEventListener(n, p); }); p();
+    };
+
+    // ---------- agreement: every field can be changed, a draft is kept, and it is sent once (QA C-119 to C-121) ----------
+    var USE = ['The brand may reshare it on its channels for 6 months', 'The brand may reshare it on its channels for 12 months', 'Only on my own channels'], REV = ['1 round of changes', 'Up to 2 rounds of changes', 'Up to 3 rounds of changes'];
+    function agreeForm() {
+      var c = cur, k = c.dataset.k, i = INV[k], a = agree(k) || { title: i ? i[0] : 'Work with ' + c.dataset.name, del: i ? i[3] : '', fee: i ? i[1] : '', due: '2027-01-15', rev: REV[1], use: USE[0] };
+      var read = function (m) { return { title: $('#ag-t', m).value.trim(), del: $('#ag-d', m).value.trim(), fee: $('#ag-f', m).value.replace(/[£,\s]/g, ''), due: $('#ag-u', m).value, rev: $('#ag-r', m).value, use: $('#ag-s', m).value }; };
+      var keep = function (o) { var all = get(AK, {}); all[k] = o; put(AK, all); side(); };
+      var opt = function (l, v) { return l.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join(''); };
+      pop('m-agree', 'Your agreement', '<p class="muted small mt-8">Drafted by AI from your chat with ' + esc(c.dataset.name) + '. Check it, change anything you need, then send it for them to approve.</p>'
+        + '<div class="field mt-16"><label for="ag-t">Campaign name</label><input class="input" id="ag-t" maxlength="60" value="' + esc(a.title) + '"></div>'
+        + '<div class="field mt-12"><label for="ag-d">What you\'ll make</label><textarea class="textarea" id="ag-d" rows="2" maxlength="300" placeholder="e.g. 1 Instagram Reel and 3 Stories">' + esc(a.del) + '</textarea></div>'
+        + '<div class="grid g-2 mt-12" style="gap:12px"><div class="field"><label for="ag-f">Payment (£)</label><input class="input" id="ag-f" inputmode="numeric" value="' + esc(a.fee) + '" placeholder="e.g. 150"></div><div class="field"><label for="ag-u">All content by</label><input class="input" type="date" id="ag-u" min="2026-12-10" value="' + esc(a.due) + '"></div></div>'
+        + '<div class="field mt-12"><label for="ag-r">Changes</label><select class="select" id="ag-r">' + opt(REV, a.rev) + '</select></div><div class="field mt-12"><label for="ag-s">Usage</label><select class="select" id="ag-s">' + opt(USE, a.use) + '</select></div>'
+        + '<p class="small muted mt-12"><i class="ph-duotone ph-shield-check"></i> The payment is protected by Social Tap and released when the brand approves.</p>',
+        function (m) {
+          var o = read(m), l = [];
+          if (o.title.length < 3) l.push(['#ag-t', 'Give the campaign a name.']);
+          if (o.del.length < 5) l.push(['#ag-d', 'Say what you will make.']);
+          if (!/^\d+$/.test(o.fee) || +o.fee < 10 || +o.fee > 10000) l.push(['#ag-f', 'Enter whole pounds between £10 and £10,000.']);
+          if (!o.due || o.due < '2026-12-10') l.push(['#ag-u', 'Pick a date from today on.']);
+          if (!errs(m, l)) return false;
+          o.st = 'sent'; o.at = 'today, ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); keep(o); toast('Agreement sent to ' + c.dataset.name + ' for approval');
+        }, '<i class="ph-bold ph-paper-plane-tilt"></i>Send to brand', function (m) { stUkDate($('#ag-u', m)); }, ['Save and edit later', function (m) { var o = read(m); o.st = 'draft'; keep(o); toast('Draft saved'); }]);
+    }
+    function agreeSee() {
+      var a = agree(cur.dataset.k), r = function (i, b, t) { return '<div class="li"><div class="li-ic"><i class="ph-duotone ph-' + i + '"></i></div><div class="li-main"><b>' + b + '</b><small>' + esc(t) + '</small></div></div>'; };
+      pop('m-agree', esc(a.title), '<p class="muted small mt-8">Sent ' + esc(a.at) + '. Waiting for ' + esc(cur.dataset.name) + ' to approve.</p><div class="list mt-16">' + r('list-checks', 'What you\'ll make', a.del) + r('calendar-blank', 'All content by', day(a.due)) + r('shield-check', 'Payment', money(a.fee) + ', protected by Social Tap and released on approval') + r('arrows-clockwise', 'Changes', a.rev) + r('share-network', 'Usage', a.use) + '</div>', null, '', null, ['Close']);
+    }
+
+    // ---------- brand profile (QA C-124) ----------
+    function profile() {
+      var c = cur, b = BR[c.dataset.k] || BR[c.dataset.c] || [c.dataset.name + ' works with creators on Social Tap.', 'UK', '2026', 'Creators who fit their brand', '', 'post12.jpg'], w = S.work().filter(function (x) { return x.who === c.dataset.name; });
+      var m = pop('m-bprof', 'x', '', null, '', function (m) {
+        m.setAttribute('aria-labelledby', 'bp-h');
+        $('.modal-box', m).className = 'modal-box mc-bprof';
+        $('.modal-box', m).innerHTML = '<button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button><div class="mc-bp-cover"><img src="../../../img/' + b[5] + '" alt=""></div><div class="mc-bp-top">' + logo(c, 72, 15) + '<div><h2 id="bp-h">' + esc(c.dataset.name) + ' <i class="ph-fill ph-seal-check pk"></i></h2><p class="small muted">' + esc(b[1]) + ' · on Social Tap since ' + esc(b[2]) + '</p></div></div><p>' + esc(b[0]) + '</p>'
+          + '<div class="mc-bp-grid"><div><small>Looking for</small><b>' + esc(b[3]) + '</b></div>' + (b[4] ? '<div><small>Rated by creators</small><b>' + b[4] + ' out of 5</b></div>' : '') + '</div><p class="lbl">Your work together</p>'
+          + (w.length ? '<div class="list">' + w.map(function (x) { return '<a class="li" href="' + x.url + '"><div class="li-main"><b>' + esc(x.camp) + '</b><small>' + esc(x.label) + ' · ' + money(x.fee) + '</small></div><i class="ph-bold ph-caret-right muted"></i></a>'; }).join('') + '</div>' : '<p class="small muted mt-8">You haven\'t worked together yet.</p>')
+          + '<div class="row-between mt-16"><button type="button" class="btn btn-ghost" data-back>Close</button><a class="btn btn-primary" href="../opportunities/?q=' + encodeURIComponent(c.dataset.name) + '">See their opportunities</a></div>';
+      });
+      $('.modal-x', m).focus({ preventScroll: true });
+    }
+
+    // ---------- report and block (QA C-261 to C-263) ----------
+    function report() {
+      var c = cur, n = esc(c.dataset.name);
+      if (get('st-cr-reports', {})[c.dataset.k]) return toast('You already reported this chat. Our team will reply within 1 working day', 'warn');
+      pop('m-report', 'Report ' + n, '<p class="muted mt-8">Only the Social Tap team sees this. ' + n + ' is not told who reported them.</p><div class="field mt-16"><label for="rp-w">What\'s wrong?</label><select class="select" id="rp-w"><option value="">Choose one</option><option>Spam or a scam</option><option>Asked to pay or work outside Social Tap</option><option>Rude or abusive messages</option><option>Pretends to be another brand</option><option>Something else</option></select></div><div class="field mt-12"><label for="rp-t">What happened?</label><textarea class="textarea" id="rp-t" maxlength="600" placeholder="Tell us in a few words, so we know where to look."></textarea></div>',
+        function (m) {
+          var w = $('#rp-w', m).value, t = $('#rp-t', m).value.trim(), l = []; if (!w) l.push(['#rp-w', 'Choose what\'s wrong.']); if (t.length < 10) l.push(['#rp-t', 'Say what happened (at least 10 characters).']);
+          if (!errs(m, l)) return false;
+          var all = get('st-cr-reports', {}); all[c.dataset.k] = { name: c.dataset.name, why: w, text: t, at: '10 Dec 2026' }; put('st-cr-reports', all); side(); toast('Report sent. Our team will reply within 1 working day');
+        }, '<i class="ph-bold ph-flag"></i>Send report');
+    }
+    function unblock(c) { put('st-cr-blocked', blocked().filter(function (b) { return plain(b.slug) !== plain(c.dataset.k) && plain(b.name) !== plain(c.dataset.name); })); cats(); side(); toast(c.dataset.name + ' is unblocked. You can message each other again'); }
+    function block() {
+      var c = cur, n = esc(c.dataset.name), w = workOf(c); if (isBlocked(c)) return unblock(c);
+      pop('m-block', 'Block ' + n + '?', '<p class="muted mt-8">They won\'t be able to message or invite you, and this chat leaves your list. You can unblock them here or in Settings.</p>' + (w && !w.done ? '<div class="note mt-16"><i class="ph-duotone ph-info"></i>You are still working together on ' + esc(w.camp) + '. Blocking stops messages only: the agreement, the dates and your ' + money(w.fee) + ' stay the same.</div>' : ''),
+        function () { put('st-cr-blocked', blocked().concat([{ slug: c.dataset.c || c.dataset.k, name: c.dataset.name }])); cats(); side(); toast(c.dataset.name + ' is blocked'); }, 'Block', null, ['Keep chatting']);
+    }
+    $('#mg-unblock').addEventListener('click', function () { if (cur) unblock(cur); });
+    document.addEventListener('click', function (e) {
+      var t = e.target, h = function (s) { return t.closest('#mg-info ' + s + ', #m-info ' + s); }, more = t.closest('[data-more]'), pm = $('.mg-pop', info);
+      if (pm) { var on = !!more && !pm.classList.contains('is-on'); pm.classList.toggle('is-on', on); $('[data-more]', info).setAttribute('aria-expanded', String(on)); }
+      if (!cur) return;
+      if (h('[data-report]')) report(); else if (h('[data-block]')) { var wasM = t.closest('#m-info'); block(); if (wasM) $('#m-info').classList.remove('is-on'); }
+      else if (h('[data-bprof]')) profile(); else if (h('[data-agree]')) agreeForm(); else if (h('[data-agree-see]')) agreeSee();
+      else if (h('[data-agree-back]')) { var k = cur.dataset.k, n = cur.dataset.name; pop('m-ask', 'Withdraw your agreement?', '<p class="muted mt-8">' + esc(n) + ' can no longer approve it. Your text is kept as a draft.</p>', function () { var a = get(AK, {}); a[k].st = 'draft'; put(AK, a); side(); toast('Agreement withdrawn'); }, 'Withdraw', null, ['Keep it']); }
+      else if (h('[data-inv-yes]')) { setInv(cur.dataset.k, 'accepted'); side(); toast('Invitation accepted. ' + cur.dataset.name + ' has been told'); }
+      else if (h('[data-inv-no]')) { var c = cur; pop('m-ask', 'Decline this invitation?', '<p class="muted mt-8">' + esc(c.dataset.name) + ' is told. You can still accept it later.</p>', function () { setInv(c.dataset.k, 'declined'); side(); toast('Invitation declined'); }, 'Decline', null, ['Keep it']); }
+    });
+    addEventListener('storage', function (e) { if (/^st-cr-(inv|blocked|agree)$/.test(e.key || '')) { cats(); side(); } });
+    addEventListener('pageshow', function (e) { if (e.persisted) { cats(); side(); } });
+
+    // ---------- start: ?with=<brand>&name=<Brand> opens that chat, or a new one ----------
+    cats();
+    var q = new URLSearchParams(location.search), wt = (q.get('with') || '').trim(), nm = (q.get('name') || '').trim().slice(0, 40), first = $$('.conv').filter(function (c) { return !c.classList.contains('f-off'); })[0];
+    if (wt || nm) {
+      var id = wt && S.workId(wt), hit = $$('.conv').filter(function (c) { return c.dataset.k === wt || c.dataset.c === id; })[0] || $$('.conv').filter(function (c) { return [c.dataset.k, c.dataset.name].some(function (x) { return plain(x) === plain(wt) || (nm && plain(x) === plain(nm)); }); })[0];
+      if (!hit) { var known = S.work().filter(function (w) { return w.id === id || (nm && plain(w.who) === plain(nm)); })[0], same = known && $$('.conv').filter(function (c) { return c.dataset.name === known.who; })[0]; hit = same || addRow(plain(wt || nm), known ? known.who : nm || wt.replace(/[-_]+/g, ' ').replace(/\b[a-z]/g, function (x) { return x.toUpperCase(); }).slice(0, 40)); if (!same && known) { hit.dataset.bg = known.bg; hit.dataset.mk = known.mk; hit.dataset.c = known.id; var lm = $('.logo-mark', hit); lm.style.background = known.bg; lm.innerHTML = known.mk; } }
+      list.prepend(hit); list.dispatchEvent(new Event('pg-refresh')); hit.click();
+    } else if (first) { $$('.conv').forEach(function (c) { c.classList.toggle('is-on', c === first); }); open(first); }
   })();
 </script>
 </body>

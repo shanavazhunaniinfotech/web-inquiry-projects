@@ -66,7 +66,7 @@
     aisha: { id: 'aisha', name: 'Aisha K.', full: 'Aisha K.', img: IMG + 'ds-aisha.jpg', handle: '@aishak_local' }
   };
   const PRODUCTS = {
-    handbag: { id: 'handbag', seller: 'spring', name: 'Willow leather handbag', price: 100, ref: 'SE-WLH-01', imgs: ['goal-sales.jpg', 'pr-spring.webp'], pos: 'center 30%',
+    handbag: { id: 'handbag', seller: 'spring', name: 'Willow leather handbag', price: 100, ref: 'SE-WLH-01', imgs: ['cr-handbag.webp', 'pr-spring.webp'], pos: 'center',
       desc: 'A soft, structured everyday bag in full-grain leather. Fits a 13" tablet, with an inside zip pocket and an adjustable strap.',
       opt: { label: 'Colour', list: [['Tan', 3], ['Black', 0], ['Stone', 7]] } },
     trainers: { id: 'trainers', seller: 'spring', name: 'Cloud runner trainers', price: 80, ref: 'SE-CRT-04', imgs: ['pr-trainers.webp', 'post5.jpg'], pos: 'center',

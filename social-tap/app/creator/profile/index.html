@@ -84,6 +84,15 @@
       .pf-port { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .pf-cover .btn span { display: none; }
     }
+    .pf-port > .thumb[draggable] { cursor: grab; } .pf-port > .thumb.is-drag { opacity: .4; } .pf-port > .thumb.is-over { outline: 3px solid var(--pink); outline-offset: 2px; }
+    .pf-port .play { width: 36px; height: 36px; font-size: 16px; }
+    .pf-mv { position: absolute; left: 6px; right: 6px; top: 6px; display: flex; gap: 4px; z-index: 2; }
+    .pf-mv button { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: rgba(255,255,255,.94); color: var(--ink); display: grid; place-items: center; font-size: 13px; }
+    .pf-mv button:hover:not(:disabled) { color: var(--pink); } .pf-mv button:disabled { opacity: .45; } .pf-mv [data-rm] { margin-left: auto; }
+    .pf-first { position: absolute; left: 8px; bottom: 8px; z-index: 1; background: var(--pink); color: #fff; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 2px 7px; }
+    .pf-intro { position: relative; } .pf-intro .thumb { max-width: 420px; }
+    .pf-rate .field-err { display: block; } .pf-rate .input { min-width: 0; }
+    @media (max-width: 680px) { .pf-mv button { width: 34px; height: 34px; font-size: 15px; } }
     .pf-xadd { display: flex; gap: 8px; }
     .pf-xadd .input { flex: 1; min-width: 0; }
     #pf-x-list .chip[hidden] { display: none; }
@@ -101,7 +110,7 @@
     </div>
     <div class="actions">
       <button class="btn btn-soft" data-open="m-ai"><i class="ph-bold ph-sparkle"></i>Refresh with AI</button>
-      <button class="btn btn-primary" data-toast="Profile saved"><i class="ph-bold ph-floppy-disk"></i>Save</button>
+      <button type="button" class="btn btn-primary" id="pf-save"><i class="ph-bold ph-floppy-disk"></i>Save</button>
     </div>
   </div>
 
@@ -110,6 +119,8 @@
     <button class="tab" data-tab="public"><i class="ph-bold ph-eye"></i>Public view</button>
   </div>
 
+  <div class="note" id="pf-paused" hidden><i class="ph-duotone ph-pause-circle"></i>Your profile is paused, so brands can't find you. <a class="link" href="../settings/">Resume it in Settings</a></div>
+
   <!-- ============ EDIT ============ -->
   <!-- achievement badges, earned on campaigns (Neil, 15 Dec 8:41 PM); course badges live in Training -->
   <section data-achievements="creator" data-compact></section>
@@ -117,14 +128,14 @@
   <div data-pane-of="pf" data-pane="edit" class="stack" style="gap:22px">
 
     <section class="card card-pad-0 pf-hero">
-      <div class="pf-cover"><img src="../../../img/goal-aware.jpg" alt=""><button class="btn btn-sm btn-ghost is-soon" aria-disabled="true" title="Changing the cover is coming soon" data-toast="Changing the cover is coming soon"><i class="ph-bold ph-image"></i><span>Change cover</span></button></div>
+      <div class="pf-cover"><img src="../../../img/cr-cover.webp" alt="" data-cover><button type="button" class="btn btn-sm btn-ghost" id="pf-cov" aria-label="Change cover"><i class="ph-bold ph-image"></i><span>Change cover</span></button></div>
       <div class="pf-id">
-        <div class="pf-av"><img src="../../../img/ds-sarah.jpg" alt="Sarah M."><button class="is-soon" aria-label="Change photo" aria-disabled="true" title="Changing the photo here is coming soon" data-toast="Changing the photo here is coming soon"><i class="ph-bold ph-camera"></i></button></div>
+        <div class="pf-av"><img src="../../../img/ds-sarah.jpg" alt="Sarah M."><button type="button" id="pf-pho" aria-label="Change photo"><i class="ph-bold ph-camera"></i></button></div>
         <div class="who-txt">
-          <h2>Sarah M. <i class="ph-fill ph-seal-check" title="Verified"></i></h2>
-          <div class="meta"><span><i class="ph-bold ph-map-pin"></i>Manchester, UK</span><span><i class="ph-bold ph-fork-knife"></i>Food &amp; lifestyle</span><span><i class="ph-bold ph-star"></i>4.9 from 14 brands</span></div>
+          <h2><span data-pv="name">Sarah M.</span> <i class="ph-fill ph-seal-check" title="Email, mobile and social accounts verified"></i></h2>
+          <div class="meta"><span><i class="ph-bold ph-map-pin"></i><span data-pv="loc">Manchester, UK</span></span><span><i class="ph-bold ph-fork-knife"></i>Food &amp; lifestyle</span><span><i class="ph-bold ph-star"></i>4.9 from 8 reviews</span><span><i class="ph-bold ph-seal-check"></i>Socials verified</span></div>
         </div>
-        <div class="pf-nums"><div><b>23.5K</b><small>Followers</small></div><div><b>4.8%</b><small>Engagement</small></div><div><b>12</b><small>Collabs</small></div></div>
+        <div class="pf-nums"><div><b>23.5K</b><small>Followers</small></div><div><b>4.8%</b><small>Engagement</small></div><div><b>10</b><small>Collabs</small></div></div>
       </div>
     </section>
 
@@ -135,17 +146,17 @@
           <div class="card-head"><h2><i class="ph-duotone ph-identification-card"></i>About you</h2></div>
           <form class="stack" style="gap:14px">
             <div class="grid g-2" style="gap:14px">
-              <div class="field"><label for="p-name">Display name</label><input class="input" id="p-name" value="Sarah M."></div>
-              <div class="field"><label for="p-loc">Location</label><div class="input-ic"><i class="ph-bold ph-map-pin"></i><input class="input" id="p-loc" value="Manchester, UK"></div></div>
+              <div class="field"><label for="p-name">Display name</label><input class="input" id="p-name" maxlength="40" value="Sarah M."></div>
+              <div class="field"><label for="p-loc">Location</label><div class="input-ic"><i class="ph-bold ph-map-pin"></i><input class="input" id="p-loc" maxlength="60" value="Manchester, UK"></div></div>
             </div>
-            <div class="field"><label for="p-head">Headline</label><input class="input" id="p-head" value="Honest food finds and cosy Manchester spots"></div>
-            <div class="field"><label for="p-bio">Bio</label><textarea class="textarea" id="p-bio" rows="4">Hi, I'm Sarah! I share the best independent cafés, brunch spots and home recipes around Manchester. My followers are mostly local women aged 25–44 who love trying new places at the weekend. I keep it real: if I post it, I'd go back.</textarea><span class="hint">312 / 500 characters</span></div>
+            <div class="field"><label for="p-head">Headline</label><input class="input" id="p-head" maxlength="80" value="Honest food finds and cosy Manchester spots"></div>
+            <div class="field"><label for="p-bio">Bio</label><textarea class="textarea" id="p-bio" rows="4" maxlength="500">Hi, I'm Sarah! I share the best independent cafés, brunch spots and home recipes around Manchester. My followers are mostly local women aged 25–44 who love trying new places at the weekend. I keep it real: if I post it, I'd go back.</textarea><span class="hint" id="p-bio-n" aria-live="polite">0 / 500 characters</span></div>
           </form>
         </section>
 
         <section class="card">
-          <div class="card-head"><div><h2><i class="ph-duotone ph-heart"></i>Niches &amp; interests</h2><p>Pick up to 8. We use these to match you with brands.</p></div></div>
-          <div class="chips">
+          <div class="card-head"><div><h2><i class="ph-duotone ph-heart"></i>Niches &amp; interests</h2><p>Pick up to 8. We use these to match you with brands.</p></div><span class="muted small" id="pf-ni-n">6 of 8 picked</span></div>
+          <div class="chips" id="pf-ni">
             <button class="chip chip-pk is-on" data-toggle>Food &amp; drink</button>
             <button class="chip chip-pk is-on" data-toggle>Coffee</button>
             <button class="chip chip-pk is-on" data-toggle>Brunch</button>
@@ -159,24 +170,19 @@
             <button class="chip chip-pk" data-toggle>Family</button>
             <button class="chip chip-pk" data-toggle>Fashion</button>
           </div>
+          <span class="field-err" id="pf-ni-e" role="alert" hidden></span>
         </section>
 
         <section class="card">
           <div class="card-head"><div><h2><i class="ph-duotone ph-images"></i>Portfolio</h2><p>Your best 6 posts appear first on your profile.</p></div><a class="link" href="../library/">From library <i class="ph-bold ph-arrow-right"></i></a></div>
-          <div class="pf-port">
-            <div class="thumb tall"><img src="../../../img/post12.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur"><i class="ph-bold ph-eye"></i>285K</span></div>
-            <div class="thumb tall"><img src="../../../img/post2.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur"><i class="ph-bold ph-eye"></i>398K</span></div>
-            <div class="thumb tall"><img src="../../../img/feed6.jpg" alt=""><span class="dur"><i class="ph-bold ph-eye"></i>42K</span></div>
-            <div class="thumb tall"><img src="../../../img/post9.jpg" alt=""><span class="dur"><i class="ph-bold ph-eye"></i>31K</span></div>
-            <div class="thumb tall"><img src="../../../img/post11.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur"><i class="ph-bold ph-eye"></i>64K</span></div>
-            <div class="thumb tall"><img src="../../../img/post6.jpg" alt=""><span class="dur"><i class="ph-bold ph-eye"></i>27K</span></div>
-          </div>
-          <div class="row wrap mt-12"><button class="btn btn-sm btn-ghost is-soon" aria-disabled="true" title="Uploading here is coming soon" data-toast="Uploading here is coming soon"><i class="ph-bold ph-upload-simple"></i>Upload</button><span class="muted small">Drag to reorder. Tip: put a video first.</span></div>
+          <div class="pf-port" id="pf-port" aria-label="Your portfolio, in order"></div>
+          <div class="row wrap mt-12"><button type="button" class="btn btn-sm btn-ghost" id="pf-up"><i class="ph-bold ph-upload-simple"></i>Upload</button><span class="muted small" id="pf-port-h">Drag to reorder, or use the arrows. Tip: put a video first.</span></div>
+          <p class="sr-only" id="pf-port-s" role="status"></p>
         </section>
 
         <section class="card">
           <div class="card-head"><div><h2><i class="ph-duotone ph-hand-heart"></i>How I can help brands</h2><p>Tick everything you're happy to do.</p></div></div>
-          <div class="grid g-3 pf-help" style="gap:10px">
+          <div class="grid g-3 pf-help" id="pf-help" style="gap:10px">
             <button class="opt opt-sm is-on"><i class="ph-duotone ph-video-camera"></i><b>Reels &amp; TikToks</b></button>
             <button class="opt opt-sm is-on"><i class="ph-duotone ph-circles-three"></i><b>Stories</b></button>
             <button class="opt opt-sm is-on"><i class="ph-duotone ph-image"></i><b>Photo posts</b></button>
@@ -190,7 +196,7 @@
         </section>
 
         <section class="card" id="pf-extra">
-          <div class="card-head"><div><h2><i class="ph-duotone ph-plus-circle"></i>Additional services</h2><p>Extra things you offer. Brands see these on your profile, with View all.</p></div><button class="link" type="button" id="pf-x-all" style="border:0;background:none">View all</button></div>
+          <div class="card-head"><div><h2><i class="ph-duotone ph-plus-circle"></i>Additional services</h2><p>Extra things you offer. Brands see these on your public profile.</p></div><button class="link" type="button" id="pf-x-all" style="border:0;background:none">View all</button></div>
           <div class="chips" id="pf-x-list"></div>
           <div class="pf-xadd mt-12"><input class="input" id="pf-x-in" placeholder="Add a service, e.g. Menu photography" aria-label="Add a service"><button class="btn btn-dark" type="button" id="pf-x-go"><i class="ph-fill ph-sparkle"></i>Check &amp; add</button></div>
           <p class="small mt-8" id="pf-x-msg" hidden></p>
@@ -199,14 +205,14 @@
         <section class="card">
           <div class="card-head"><div><h2><i class="ph-duotone ph-currency-gbp"></i>Rates &amp; rewards</h2><p>Starting prices shown to brands. You can always agree something different.</p></div></div>
           <div class="pf-rates">
-            <div class="pf-rate"><small>Reel / TikTok, from</small><div class="inp"><span>£</span><input class="input" value="150" aria-label="Reel rate"></div></div>
-            <div class="pf-rate"><small>Story (set of 3), from</small><div class="inp"><span>£</span><input class="input" value="50" aria-label="Story rate"></div></div>
-            <div class="pf-rate"><small>Photo post, from</small><div class="inp"><span>£</span><input class="input" value="90" aria-label="Post rate"></div></div>
+            <div class="pf-rate"><small>Reel / TikTok, from</small><div class="inp"><span>£</span><input class="input" value="150" id="p-r-reel" inputmode="numeric" maxlength="6" aria-label="Reel rate"></div></div>
+            <div class="pf-rate"><small>Story (set of 3), from</small><div class="inp"><span>£</span><input class="input" value="50" id="p-r-story" inputmode="numeric" maxlength="6" aria-label="Story rate"></div></div>
+            <div class="pf-rate"><small>Photo post, from</small><div class="inp"><span>£</span><input class="input" value="90" id="p-r-post" inputmode="numeric" maxlength="6" aria-label="Post rate"></div></div>
           </div>
           <div class="mt-16">
-            <div class="pf-row"><div><b>Open to gifted products</b><small>Product or experience instead of, or as well as, a fee</small></div><label class="toggle"><input type="checkbox" checked aria-label="Open to gifted products"><span></span></label></div>
-            <div class="pf-row"><div><b>Open to discount codes &amp; affiliate</b><small>Earn a share of sales from your code</small></div><label class="toggle"><input type="checkbox" checked aria-label="Open to discount codes"><span></span></label></div>
-            <div class="pf-row"><div><b>Show my rates publicly</b><small>Otherwise brands see “Rates on request”</small></div><label class="toggle"><input type="checkbox" checked aria-label="Show rates publicly"><span></span></label></div>
+            <div class="pf-row"><div><b>Open to gifted products</b><small>Product or experience instead of, or as well as, a fee</small></div><label class="toggle"><input type="checkbox" checked id="p-gift" aria-label="Open to gifted products"><span></span></label></div>
+            <div class="pf-row"><div><b>Open to discount codes &amp; affiliate</b><small>Earn a share of sales from your code</small></div><label class="toggle"><input type="checkbox" checked id="p-code" aria-label="Open to discount codes"><span></span></label></div>
+            <div class="pf-row"><div><b>Show my rates publicly</b><small>Otherwise brands see “Rates on request”</small></div><label class="toggle"><input type="checkbox" checked id="p-show" aria-label="Show rates publicly"><span></span></label></div>
           </div>
         </section>
 
@@ -219,7 +225,7 @@
             <div class="field"><label for="p-lang">Languages</label><input class="input" id="p-lang" value="English"></div>
           </div>
           <div class="lbl mt-16">I won't work with</div>
-          <div class="chips mt-8">
+          <div class="chips mt-8" id="pf-wont">
             <button class="chip is-on" data-toggle>Gambling</button><button class="chip is-on" data-toggle>Alcohol-led</button><button class="chip" data-toggle>Fast fashion</button><button class="chip is-on" data-toggle>Crypto</button><button class="chip" data-toggle>Diet products</button>
           </div>
         </section>
@@ -227,15 +233,8 @@
 
       <aside class="stack" style="gap:22px">
         <section class="card">
-          <div class="pf-pct"><div class="pf-ring"><b>86%</b></div><div><h2 style="font-size:18px;font-weight:800">Profile strength</h2><p class="muted small">Complete profiles get 3× more invites.</p></div></div>
-          <ul class="pf-todo">
-            <li><i class="ph-fill ph-check-circle"></i>Photo, cover and bio</li>
-            <li><i class="ph-fill ph-check-circle"></i>4 socials connected</li>
-            <li><i class="ph-fill ph-check-circle"></i>6 portfolio posts</li>
-            <li><i class="ph-fill ph-check-circle"></i>Rates added</li>
-            <li><i class="ph-bold ph-circle-dashed"></i>Add an intro video<button class="link is-soon" style="border:0;background:none;padding:0" aria-disabled="true" title="Adding a video intro is coming soon" data-toast="Adding a video intro is coming soon">Add</button></li>
-            <li><i class="ph-bold ph-circle-dashed"></i>Verify your ID<a class="link" href="../settings/">Verify</a></li>
-          </ul>
+          <div class="pf-pct"><div class="pf-ring" id="pf-ring"><b>86%</b></div><div><h2 style="font-size:18px;font-weight:800">Profile strength</h2><p class="muted small">Complete profiles get 3× more invites.</p></div></div>
+          <ul class="pf-todo" id="pf-todo"></ul>
         </section>
 
         <section class="ai" style="flex-direction:column;align-items:flex-start;gap:12px">
@@ -245,13 +244,8 @@
         </section>
 
         <section class="card">
-          <div class="card-head"><h2><i class="ph-duotone ph-share-network"></i>Connected socials</h2><a class="link" href="../settings/">Manage</a></div>
-          <div class="stack" style="gap:14px">
-            <div class="pf-soc"><i class="ph-fill ph-instagram-logo c-ig"></i><div><b class="strong small">@sarahm_creates</b><small class="muted xs" style="display:block">12.4K followers</small></div><span class="badge b-green no-dot">Connected</span></div>
-            <div class="pf-soc"><i class="ph-fill ph-tiktok-logo c-tt"></i><div><b class="strong small">@sarahmeats</b><small class="muted xs" style="display:block">8.2K followers</small></div><span class="badge b-green no-dot">Connected</span></div>
-            <div class="pf-soc"><i class="ph-fill ph-youtube-logo c-yt"></i><div><b class="strong small">Sarah M. Eats</b><small class="muted xs" style="display:block">2.1K subscribers</small></div><span class="badge b-green no-dot">Connected</span></div>
-            <div class="pf-soc"><i class="ph-fill ph-facebook-logo c-fb"></i><div><b class="strong small">Sarah M.</b><small class="muted xs" style="display:block">0.8K followers</small></div><span class="badge b-green no-dot">Connected</span></div>
-          </div>
+          <div class="card-head"><h2><i class="ph-duotone ph-share-network"></i>Connected socials</h2><a class="link" href="../settings/?tab=socials">Manage</a></div>
+          <div class="stack" style="gap:14px" id="pf-socs"></div>
         </section>
 
         <section class="card pf-aud">
@@ -266,9 +260,10 @@
         </section>
 
         <section class="card">
-          <div class="card-head"><h2><i class="ph-duotone ph-star"></i>Reviews from brands</h2><span class="muted small">4.9 · 14</span></div>
-          <div class="pf-review"><div class="who"><span class="logo-mark" style="width:36px;height:36px;font-size:9px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b>Grind &amp; Co.</b><span class="pf-stars"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></span></div></div><p>“Sarah's Reel brought in loads of new faces. Easy to work with.”</p></div>
-          <div class="pf-review"><div class="who"><span class="logo-mark" style="width:36px;height:36px;font-size:9px;background:#F06BA8">BLOOM</span><div><b>Bloom Beauty</b><span class="pf-stars"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></span></div></div><p>“On brief, on time, and her audience really trusts her.”</p></div>
+          <div class="card-head"><h2><i class="ph-duotone ph-star"></i>Reviews from brands</h2><span class="muted small">4.9 · 8 reviews</span></div>
+          <div class="pf-review"><div class="who"><span class="logo-mark" style="width:36px;height:36px;font-size:9px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b>Grind &amp; Co.</b><span class="pf-stars"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></span></div></div><p>“Our pumpkin latte sold out twice after Sarah's Reel. Easy to work with.”</p></div>
+          <div class="pf-review"><div class="who"><span class="logo-mark" style="width:36px;height:36px;font-size:9px;background:#7B5CFF">BLOOM</span><div><b>Bloom Beauty</b><span class="pf-stars"><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i></span></div></div><p>“On brief, on time, and her audience really trusts her.”</p></div>
+          <button type="button" class="link mt-12" style="border:0;background:none;padding:0" id="pf-rev-all">View all 8 reviews <i class="ph-bold ph-arrow-right"></i></button>
         </section>
       </aside>
     </div>
@@ -277,17 +272,18 @@
   <!-- ============ PUBLIC VIEW ============ -->
   <div data-pane-of="pf" data-pane="public" hidden class="stack" style="gap:22px">
     <div class="note"><i class="ph-duotone ph-eye"></i>This is how brands see your profile. Switch to Edit profile to make changes.</div>
+    <div class="note" id="pv-un" hidden><i class="ph-duotone ph-warning-circle"></i>You have changes that are not saved yet. Brands see your last saved profile until you click Save.</div>
 
     <section class="card card-pad-0">
-      <div class="pf-cover"><img src="../../../img/goal-aware.jpg" alt=""></div>
+      <div class="pf-cover"><img src="../../../img/cr-cover.webp" alt="" data-cover></div>
       <div class="pf-id">
         <div class="pf-av"><img src="../../../img/ds-sarah.jpg" alt="Sarah M."></div>
         <div class="who-txt">
-          <h2>Sarah M. <i class="ph-fill ph-seal-check" title="Verified"></i></h2>
-          <p class="muted" style="margin-top:2px">Honest food finds and cosy Manchester spots</p>
-          <div class="socials mt-8"><span><i class="ph-fill ph-instagram-logo c-ig"></i>12.4K</span><span><i class="ph-fill ph-tiktok-logo c-tt"></i>8.2K</span><span><i class="ph-fill ph-youtube-logo c-yt"></i>2.1K</span><span><i class="ph-fill ph-facebook-logo c-fb"></i>0.8K</span></div>
+          <h2><span data-pv="name">Sarah M.</span> <i class="ph-fill ph-seal-check" title="Email, mobile and social accounts verified"></i></h2>
+          <p class="muted" style="margin-top:2px" data-pv="head">Honest food finds and cosy Manchester spots</p>
+          <div class="socials mt-8" id="pv-socs"></div>
         </div>
-        <div class="row wrap"><button class="btn btn-ghost" data-toast="Saved to your shortlist"><i class="ph-bold ph-bookmark-simple"></i>Save</button><button class="btn btn-primary" data-toast="Brands will see an Invite button here"><i class="ph-bold ph-paper-plane-tilt"></i>Invite to collaborate</button></div>
+        <div class="row wrap"><button class="btn btn-ghost" data-toast="Brands can save you to their shortlist here"><i class="ph-bold ph-bookmark-simple"></i>Save</button><button class="btn btn-primary" data-toast="Brands will see an Invite button here"><i class="ph-bold ph-paper-plane-tilt"></i>Invite to collaborate</button></div>
       </div>
     </section>
 
@@ -295,20 +291,15 @@
       <div class="stack" style="gap:22px">
         <section class="card">
           <div class="card-head"><h2><i class="ph-duotone ph-user"></i>About</h2></div>
-          <div class="meta"><span><i class="ph-bold ph-map-pin"></i>Manchester, UK</span><span><i class="ph-bold ph-star"></i>4.9 from 14 brands</span><span><i class="ph-bold ph-handshake"></i>12 collaborations</span><span><i class="ph-bold ph-lightning"></i>Replies within 2 hours</span></div>
-          <p class="mt-12">Hi, I'm Sarah! I share the best independent cafés, brunch spots and home recipes around Manchester. My followers are mostly local women aged 25–44 who love trying new places at the weekend. I keep it real: if I post it, I'd go back.</p>
-          <div class="chips mt-16"><span class="tag">Food &amp; drink</span><span class="tag">Coffee</span><span class="tag">Brunch</span><span class="tag">Lifestyle</span><span class="tag">Local Manchester</span><span class="tag">Home cooking</span></div>
+          <div class="meta"><span><i class="ph-bold ph-map-pin"></i><span data-pv="loc">Manchester, UK</span></span><span><i class="ph-bold ph-star"></i>4.9 from 8 reviews</span><span><i class="ph-bold ph-handshake"></i>10 collaborations</span><span><i class="ph-bold ph-lightning"></i>Replies within 2 hours</span></div>
+          <p class="mt-12" data-pv="bio">Hi, I'm Sarah! I share the best independent cafés, brunch spots and home recipes around Manchester. My followers are mostly local women aged 25–44 who love trying new places at the weekend. I keep it real: if I post it, I'd go back.</p>
+          <div class="chips mt-16" id="pv-ni"></div>
+          <div class="pf-intro mt-16" id="pv-intro" hidden></div>
         </section>
         <section class="card">
           <div class="card-head"><h2><i class="ph-duotone ph-images"></i>Portfolio</h2></div>
-          <div class="pf-port">
-            <div class="thumb tall"><img src="../../../img/post12.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur"><i class="ph-bold ph-eye"></i>285K</span></div>
-            <div class="thumb tall"><img src="../../../img/post2.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur"><i class="ph-bold ph-eye"></i>398K</span></div>
-            <div class="thumb tall"><img src="../../../img/feed6.jpg" alt=""><span class="dur"><i class="ph-bold ph-eye"></i>42K</span></div>
-            <div class="thumb tall"><img src="../../../img/post9.jpg" alt=""><span class="dur"><i class="ph-bold ph-eye"></i>31K</span></div>
-            <div class="thumb tall"><img src="../../../img/post11.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur"><i class="ph-bold ph-eye"></i>64K</span></div>
-            <div class="thumb tall"><img src="../../../img/post6.jpg" alt=""><span class="dur"><i class="ph-bold ph-eye"></i>27K</span></div>
-          </div>
+          <div class="pf-port" id="pv-port"></div>
+          <button type="button" class="btn btn-sm btn-ghost mt-12" id="pv-port-all" hidden></button>
         </section>
         <section class="card">
           <div class="card-head"><div><h2><i class="ph-duotone ph-squares-four"></i>Content</h2><p>Everything you've shared on your connected channels</p></div></div>
@@ -316,20 +307,15 @@
         </section>
         <section class="card">
           <div class="card-head"><h2><i class="ph-duotone ph-hand-heart"></i>How I can help</h2></div>
-          <ul class="pf-help">
-            <li><i class="ph-duotone ph-video-camera"></i>Reels &amp; TikToks that show your place or product in real life</li>
-            <li><i class="ph-duotone ph-circles-three"></i>Stories with a link or discount code</li>
-            <li><i class="ph-duotone ph-storefront"></i>Visit &amp; review your café, shop or event</li>
-            <li><i class="ph-duotone ph-cooking-pot"></i>Recipes and tutorials using your products</li>
-            <li><i class="ph-duotone ph-image"></i>Photo posts for your own feed</li>
-            <li><i class="ph-duotone ph-camera"></i>Content you can reuse in ads (by agreement)</li>
-          </ul>
+          <ul class="pf-help" id="pv-help"></ul>
+        </section>
+        <section class="card" id="pv-svc-card">
+          <div class="card-head"><h2><i class="ph-duotone ph-plus-circle"></i>Additional services</h2><button class="link" type="button" id="pv-svc-all" style="border:0;background:none" hidden></button></div>
+          <div class="chips" id="pv-svc"></div>
         </section>
         <section class="card">
-          <div class="card-head"><h2><i class="ph-duotone ph-star"></i>Reviews from brands</h2><span class="muted small"><i class="ph-fill ph-star" style="color:#F5A623"></i> 4.9 · 14 reviews</span></div>
-          <div class="pf-review"><div class="who"><span class="logo-mark" style="width:36px;height:36px;font-size:9px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b>Grind &amp; Co.</b><small>Discover Our New Menu · Dec 2026</small></div></div><p>“Sarah's Reel brought in loads of new faces. She understood exactly what we're about and was easy to work with.”</p></div>
-          <div class="pf-review"><div class="who"><span class="logo-mark" style="width:36px;height:36px;font-size:9px;background:#F06BA8">BLOOM</span><div><b>Bloom Beauty</b><small>Winter Range · Nov 2026</small></div></div><p>“On brief, on time, and her audience really trusts her. We'd book her again.”</p></div>
-          <div class="pf-review"><div class="who"><span class="logo-mark" style="width:36px;height:36px;font-size:9px;background:#E0592A">MCR<br>EATS</span><div><b>Manchester Eats</b><small>Local Spots · Nov 2026</small></div></div><p>“Great storytelling. The video is still our most-shared post this year.”</p></div>
+          <div class="card-head"><h2><i class="ph-duotone ph-star"></i>Reviews from brands</h2><span class="muted small"><i class="ph-fill ph-star" style="color:#F5A623"></i> 4.9 · 8 reviews</span></div>
+          <div id="pv-rev" data-paginate="4" data-noun="reviews"></div>
         </section>
       </div>
       <div class="stack" style="gap:22px">
@@ -348,21 +334,12 @@
         </section>
         <section class="card">
           <div class="card-head"><h2><i class="ph-duotone ph-currency-gbp"></i>Rates</h2></div>
-          <div class="pf-pricelist" style="grid-template-columns:minmax(0,1fr)">
-            <div class="row-between"><small>Reel / TikTok</small><b>from £150</b></div>
-            <div class="row-between"><small>Story (set of 3)</small><b>from £50</b></div>
-            <div class="row-between"><small>Photo post</small><b>from £90</b></div>
-          </div>
-          <div class="chips mt-12"><span class="tag"><i class="ph-bold ph-gift"></i>Open to gifted products</span><span class="tag"><i class="ph-bold ph-ticket"></i>Discount codes</span></div>
+          <div id="pv-rates"></div>
+          <div class="chips mt-12" id="pv-open"></div>
         </section>
         <section class="card">
           <div class="card-head"><h2><i class="ph-duotone ph-sliders-horizontal"></i>Good to know</h2></div>
-          <div>
-            <div class="pf-row"><small>Notice needed</small><b>1 week</b></div>
-            <div class="pf-row"><small>Travel</small><b>15 miles of Manchester</b></div>
-            <div class="pf-row"><small>Availability</small><b>Up to 4 a month</b></div>
-            <div class="pf-row"><small>Languages</small><b>English</b></div>
-          </div>
+          <div id="pv-know"></div>
         </section>
       </div>
     </div>
@@ -376,35 +353,164 @@
     <span class="label-tag pink">AI suggestion</span>
     <h2 id="m-ai-t" class="mt-12" style="font-size:22px;font-weight:900">Your refreshed profile</h2>
     <p class="muted mt-8">Based on your last 30 days: your brunch and coffee Reels did best, mostly with local women aged 25–44.</p>
-    <div class="field mt-16"><label for="ai-head">Headline</label><input class="input" id="ai-head" value="Manchester's go-to for cosy cafés and honest brunch reviews"></div>
-    <div class="field mt-12"><label for="ai-bio">Bio</label><textarea class="textarea" id="ai-bio" rows="5">I'm Sarah, a Manchester foodie with 23.5K people who trust my weekend picks. My Reels about independent cafés and brunch spots reach 280K+ views, and 72% of my audience is in the UK. I make warm, real content that gets people through your door.</textarea></div>
+    <div class="field mt-16"><label for="ai-head">Headline</label><input class="input" id="ai-head" maxlength="80" value="Manchester's go-to for cosy cafés and honest brunch reviews"></div>
+    <div class="field mt-12"><label for="ai-bio">Bio</label><textarea class="textarea" id="ai-bio" rows="5" maxlength="500">I'm Sarah, a Manchester foodie with 23.5K people who trust my weekend picks. My best Reel about local food spots reached 398K views, and 72% of my audience is in the UK. I make warm, real content that gets people through your door.</textarea></div>
     <div class="row wrap mt-16" style="justify-content:flex-end">
-      <button class="btn btn-ghost" data-toast="Writing another version…"><i class="ph-bold ph-arrows-clockwise"></i>Try again</button>
-      <button class="btn btn-primary" data-toast="New bio and headline applied" data-close><i class="ph-bold ph-check"></i>Use this</button>
+      <button class="btn btn-ghost" type="button" id="ai-again"><i class="ph-bold ph-arrows-clockwise"></i>Try again</button>
+      <button class="btn btn-primary" type="button" id="ai-use" data-close><i class="ph-bold ph-check"></i>Use this</button>
     </div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/wallet.js"></script>
+<script>
+  // the profile: Save keeps it in this browser (st-cr-profile) and Public view shows what is saved (QA C-203 to C-214, C-293, C-294)
+  window.stPf = (function () {
+    var C = window.stCr, $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); }, esc = C.esc, IMG = '../../../img/';
+    var on = function (s) { return $$(s + ' .is-on').map(function (c) { return c.textContent.trim(); }); }, val = function (s) { return $(s).value.trim(); };
+    var TXT = { name: '#p-name', loc: '#p-loc', head: '#p-head', bio: '#p-bio', reel: '#p-r-reel', story: '#p-r-story', post: '#p-r-post', notice: '#p-notice', travel: '#p-travel', cap: '#p-cap', lang: '#p-lang' }, TICK = { gift: '#p-gift', code: '#p-code', showRates: '#p-show' }, SET = { ni: '#pf-ni', help: '#pf-help', wont: '#pf-wont' };
+    function form() { var o = {}; Object.keys(TXT).forEach(function (k) { o[k] = val(TXT[k]); }); Object.keys(TICK).forEach(function (k) { o[k] = $(TICK[k]).checked; }); Object.keys(SET).forEach(function (k) { o[k] = on(SET[k]); }); return o; }
+    var DEF = form();
+    function saved() { var p = C.profile(), o = {}; Object.keys(DEF).forEach(function (k) { o[k] = p[k] === undefined ? DEF[k] : p[k]; }); return o; }
+    function fill(o) {
+      Object.keys(TXT).forEach(function (k) { $(TXT[k]).value = o[k]; }); Object.keys(TICK).forEach(function (k) { $(TICK[k]).checked = o[k]; });
+      Object.keys(SET).forEach(function (k) { $$(SET[k] + ' .chip, ' + SET[k] + ' .opt').forEach(function (c) { c.classList.toggle('is-on', o[k].indexOf(c.textContent.trim()) > -1); }); });
+    }
+    fill(saved());
+
+    // ---------- portfolio: { i: picture, v: video, d: length, n: views, t: title }
+    var PORT = [{ i: 'post2.jpg', v: 1, d: '0:30', n: '398K', t: 'Local Spots' }, { i: 'cr-skincare.webp', v: 1, d: '0:30', n: '285K', t: 'New Range Reveal' }, { i: 'post6.jpg', v: 1, d: '0:30', n: '176K', t: 'Autumn Pumpkin Spice' }, { i: 'feed6.jpg', n: '42K', t: 'Two lattes and a rainy Tuesday' }, { i: 'post9.jpg', n: '31K', t: 'Friday pizza night' }, { i: 'post11.jpg', n: '22K', t: 'Vegan Brunch' }];
+    var port = function () { var p = C.profile().port; return Array.isArray(p) ? p : PORT; }, src = function (x) { return /^data:/.test(x.i) ? x.i : IMG + x.i; }, more = false;
+    var tile = function (x, extra, attr) { return '<div class="thumb tall' + (x.v ? ' vp-on" tabindex="0" role="button" aria-label="Play video: ' + esc(x.t) : '') + '"' + (attr || '') + '><img src="' + src(x) + '" alt="' + esc(x.t) + '" draggable="false">' + (x.v ? '<span class="play"><i class="ph-fill ph-play"></i></span>' : '') + (x.n ? '<span class="dur" title="Views"><i class="ph-bold ph-eye"></i>' + x.n + '</span>' : '<span class="dur">New</span>') + (extra || '') + '</div>'; };
+    function drawPort() {
+      var l = port(), n = l.length;
+      $('#pf-port').innerHTML = l.map(function (x, i) { return tile(x, '<div class="pf-mv"><button type="button" data-mv="-1" aria-label="Move ' + esc(x.t) + ' earlier"' + (i ? '' : ' disabled') + '><i class="ph-bold ph-arrow-left"></i></button><button type="button" data-mv="1" aria-label="Move ' + esc(x.t) + ' later"' + (i < n - 1 ? '' : ' disabled') + '><i class="ph-bold ph-arrow-right"></i></button><button type="button" data-rm aria-label="Remove ' + esc(x.t) + '"><i class="ph-bold ph-x"></i></button></div>', ' draggable="true" data-i="' + i + '"'); }).join('') || '<p class="muted small" style="grid-column:1/-1">No posts yet. Upload your best photo or video.</p>';
+      $('#pv-port').innerHTML = l.slice(0, more ? n : 6).map(function (x) { return tile(x); }).join('') || '<p class="muted small" style="grid-column:1/-1">No posts yet.</p>';
+      $('#pv-port-all').hidden = n <= 6; $('#pv-port-all').textContent = more ? 'Show fewer' : 'View all ' + n + ' posts'; todo();
+    }
+    function keepPort(l, m) { if (!C.saveProfile({ port: l })) return C.toast('That file could not be saved. Remove an older upload first.', 'warn'); drawPort(); if (m) C.toast(m); return true; }
+    function move(a, b) { var l = port().slice(), x = l.splice(a, 1)[0]; l.splice(b, 0, x); keepPort(l); $('#pf-port-s').textContent = x.t + ' is now number ' + (b + 1) + ' of ' + l.length; }
+    var from = -1, box = $('#pf-port'), clr = function () { $$('#pf-port .is-over, #pf-port .is-drag').forEach(function (x) { x.classList.remove('is-over', 'is-drag'); }); };
+    box.addEventListener('dragstart', function (e) { var t = e.target.closest('[data-i]'); if (!t) return; from = +t.dataset.i; t.classList.add('is-drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(from)); });
+    box.addEventListener('dragover', function (e) { var t = e.target.closest('[data-i]'); if (from < 0 || !t) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; $$('#pf-port .is-over').forEach(function (x) { x.classList.remove('is-over'); }); if (+t.dataset.i !== from) t.classList.add('is-over'); });
+    box.addEventListener('drop', function (e) { var t = e.target.closest('[data-i]'); if (from < 0 || !t) return; e.preventDefault(); var a = from, b = +t.dataset.i; from = -1; clr(); if (a !== b) { move(a, b); C.toast('New order saved'); } });
+    box.addEventListener('dragend', function () { from = -1; clr(); });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.pf-mv button'); if (!b || b.disabled) return; var i = +b.closest('[data-i]').dataset.i;
+      if (b.dataset.mv) { var to = i + +b.dataset.mv, dir = b.dataset.mv; move(i, to); var n = box.querySelector('[data-i="' + to + '"] [data-mv="' + dir + '"]'); if (n.disabled) n = box.querySelector('[data-i="' + to + '"] [data-mv]:not(:disabled)'); if (n) n.focus(); }
+      else C.ask({ t: 'Remove this post?', p: '“' + esc(port()[i].t) + '” leaves your portfolio. It stays in your content library.', y: 'Remove', no: 'Keep it' }, function () { keepPort(port().filter(function (x, k) { return k !== i; }), 'Post removed from your portfolio'); });
+    });
+    box.addEventListener('keydown', function (e) { if (e.target.closest('.pf-mv')) e.stopPropagation(); });
+    var name = function (f) { return f.name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' ').slice(0, 60) || 'New post'; };
+    $('#pf-up').addEventListener('click', function () {
+      if (port().length >= 12) return C.toast('Your portfolio is full. Remove a post first, you can have 12.', 'warn');
+      C.pick('image/*,video/*', function (f) {
+        var add = function (o) { keepPort(port().concat(o), 'Added to your portfolio'); };
+        if (/^video\//.test(f.type)) C.video(f, 480, 600, function (d, s) { add({ i: d, v: 1, d: mmss(s), t: name(f) }); }); else C.picture(f, 480, 600, function (d) { add({ i: d, t: name(f) }); });
+      });
+    });
+    $('#pv-port-all').addEventListener('click', function () { more = !more; drawPort(); });
+    var mmss = function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
+
+    // ---------- photo, cover and intro video: saved as soon as they are chosen
+    function cover() { var c = C.profile().cover; if (c) $$('[data-cover]').forEach(function (i) { i.src = c; }); }
+    $('#pf-pho').addEventListener('click', function () { C.changePhoto(todo); });
+    $('#pf-cov').addEventListener('click', function () { C.pick('image/*', function (f) { C.picture(f, 1400, 420, function (d) { if (!C.saveProfile({ cover: d })) return C.toast('That file could not be saved. Remove an older upload first.', 'warn'); cover(); C.toast('Cover updated'); }); }); });
+    function intro() {
+      var got = null, url = '', has = C.profile().intro, m = C.modal('m-intro', C.H('m-intro', has ? 'Your intro video' : 'Add an intro video') + '<p class="muted mt-8">Say hello, what you post and who you work with. Up to 90 seconds.</p><div class="mt-16" id="in-v" style="border-radius:16px;overflow:hidden;background:var(--pink-50);display:grid;place-items:center;min-height:180px">' + (has ? '<img src="' + has.i + '" alt="" style="width:100%;max-height:300px;object-fit:cover">' : '<i class="ph-duotone ph-video-camera" style="font-size:44px;color:var(--pink)"></i>') + '</div><p class="small muted mt-8" id="in-n">' + (has ? esc(has.t) + ' · ' + has.d : 'MP4, MOV or WebM') + '</p><div class="field" id="in-e"></div><button type="button" class="btn btn-soft btn-block mt-8" id="in-p"><i class="ph-bold ph-upload-simple"></i>' + (has ? 'Choose another video' : 'Choose a video') + '</button><div class="row wrap mt-16" style="justify-content:flex-end">' + (has ? '<button type="button" class="btn btn-ghost" id="in-x" style="margin-right:auto;color:var(--red)">Remove</button>' : '') + '<button type="button" class="btn btn-ghost" data-close>Cancel</button><button type="button" class="btn btn-primary" id="in-ok"><i class="ph-bold ph-check"></i>Use this video</button></div>', 480), g = function (s) { return m.querySelector(s); };
+      g('#in-p').addEventListener('click', function () { C.pick('video/*', function (f) { C.video(f, 640, 360, function (d, s) {
+        if (s > 90) { got = null; return C.fieldErr(g('#in-e'), 'This video is ' + mmss(s) + ' long. Choose one up to 1:30.'); }
+        C.fieldErr(g('#in-e'), ''); got = { i: d, d: mmss(s), t: name(f), v: 1 }; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); g('#in-v').innerHTML = '<video controls playsinline style="width:100%;max-height:300px;display:block"></video>'; g('video').src = url; g('#in-n').textContent = f.name + ' · ' + mmss(s);
+      }); }); });
+      g('#in-ok').addEventListener('click', function () { if (!got) return has ? C.hide(m) : C.fieldErr(g('#in-e'), 'Choose a video first.'); if (!C.saveProfile({ intro: got })) return C.toast('That file could not be saved. Remove an older upload first.', 'warn'); C.hide(m); pub(); todo(); C.toast('Intro video added to your profile'); });
+      if (has) g('#in-x').addEventListener('click', function () { C.hide(m); C.ask({ t: 'Remove your intro video?', p: 'Brands won\'t see it on your profile any more.', y: 'Remove', no: 'Keep it' }, function () { C.saveProfile({ intro: null }); pub(); todo(); C.toast('Intro video removed'); }); });
+      new MutationObserver(function () { var v = g('video'); if (v && !m.classList.contains('is-on')) v.pause(); }).observe(m, { attributes: true, attributeFilter: ['class'] });
+      C.show(m);
+    }
+
+    // ---------- profile strength follows what is really there
+    function todo() {
+      var p = C.profile(), s = saved(), id = (C.get('st-cr-acct', {}) || {}).id, soc = C.socials().filter(function (x) { return x.on; }).length, L = [
+        [20, p.photo !== 'none' && s.bio.length > 19, 'Photo, cover and bio'], [22, soc > 0, soc + (soc === 1 ? ' social' : ' socials') + ' connected', '<a class="link" href="../settings/?tab=socials">Connect</a>'], [22, port().length > 5, Math.min(port().length, 99) + ' portfolio posts' + (port().length > 5 ? '' : ' (add 6)')], [22, s.reel && s.story && s.post, 'Rates added'],
+        [7, !!p.intro, p.intro ? 'Intro video · ' + p.intro.d : 'Add an intro video', '<button type="button" class="link" style="border:0;background:none;padding:0" data-intro>' + (p.intro ? 'Change' : 'Add') + '</button>', 1], [7, false, id ? 'Photo ID is being checked' : 'Verify your photo ID', id ? '' : '<a class="link" href="../settings/?verify=1">Verify</a>', 1]];
+      var n = L.reduce(function (a, x) { return a + (x[1] ? x[0] : 0); }, 0);
+      $('#pf-ring').style.setProperty('--p', n + '%'); $('#pf-ring b').textContent = n + '%';
+      $('#pf-todo').innerHTML = L.map(function (x) { return '<li><i class="' + (x[1] ? 'ph-fill ph-check-circle' : 'ph-bold ph-circle-dashed') + '"></i><span>' + x[2] + '</span>' + (x[3] && (!x[1] || x[4]) ? x[3] : '') + '</li>'; }).join('');
+    }
+    $('#pf-todo').addEventListener('click', function (e) { if (e.target.closest('[data-intro]')) intro(); });
+
+    // ---------- what brands see: always the saved profile
+    var HELP = { 'Reels & TikToks': ['video-camera', 'Reels & TikToks that show your place or product in real life'], Stories: ['circles-three', 'Stories with a link or discount code'], 'Photo posts': ['image', 'Photo posts for your own feed'], 'Visit & review': ['storefront', 'Visit & review your café, shop or event'], 'Event appearances': ['calendar-star', 'Event appearances and hosting'], 'Recipes & tutorials': ['cooking-pot', 'Recipes and tutorials using your products'], Voiceovers: ['microphone', 'Voiceovers for your own videos'], 'Content for ads': ['camera', 'Content you can reuse in ads (by agreement)'], 'Live streams': ['broadcast', 'Live streams from your place or event'] };
+    function pub() {
+      var s = saved(), p = C.profile(), gbp = function (v) { return '£' + (+v).toLocaleString('en-GB'); };
+      $$('[data-pv]').forEach(function (e) { e.textContent = s[e.dataset.pv]; });
+      $('#pv-ni').innerHTML = s.ni.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('');
+      $('#pv-help').innerHTML = s.help.map(function (x) { var h = HELP[x]; return h ? '<li><i class="ph-duotone ph-' + h[0] + '"></i>' + esc(h[1]) + '</li>' : ''; }).join('') || '<li>Ask me what I can do for your brand.</li>';
+      $('#pv-rates').innerHTML = s.showRates ? '<div class="pf-pricelist" style="grid-template-columns:minmax(0,1fr)">' + [['Reel / TikTok', s.reel], ['Story (set of 3)', s.story], ['Photo post', s.post]].map(function (r) { return '<div class="row-between"><small>' + r[0] + '</small><b>from ' + gbp(r[1]) + '</b></div>'; }).join('') + '</div>' : '<p class="strong">Rates on request</p>';
+      $('#pv-open').innerHTML = (s.gift ? '<span class="tag"><i class="ph-bold ph-gift"></i>Open to gifted products</span>' : '') + (s.code ? '<span class="tag"><i class="ph-bold ph-ticket"></i>Discount codes</span>' : '');
+      $('#pv-know').innerHTML = [['Notice needed', s.notice], ['Travel', s.travel], ['Availability', s.cap], ['Languages', s.lang]].map(function (r) { return '<div class="pf-row"><small>' + r[0] + '</small><b>' + esc(r[1]) + '</b></div>'; }).join('');
+      var so = C.socials().filter(function (x) { return x.on && x.count; });
+      $('#pv-socs').innerHTML = so.map(function (x) { return '<span title="' + x.name + '"><i class="ph-fill ph-' + x.ic + '"></i>' + x.count.split(' ')[0] + '</span>'; }).join('');
+      $('#pf-socs').innerHTML = C.socials().slice(0, 4).map(function (x) { return '<div class="pf-soc"><i class="ph-fill ph-' + x.ic + '"></i><div><b class="strong small">' + x.handle + '</b><small class="muted xs" style="display:block">' + (x.on ? x.count : 'Not connected') + '</small></div>' + (x.on ? '<span class="badge b-green no-dot">Connected</span>' : '<a class="btn btn-xs btn-ghost" href="../settings/?tab=socials">Connect</a>') + '</div>'; }).join('');
+      $('#pv-intro').hidden = !p.intro; $('#pv-intro').innerHTML = p.intro ? '<div class="lbl" style="margin-bottom:8px">Intro video</div><div class="thumb wide vp-on" tabindex="0" role="button" aria-label="Play video: Intro video"><img src="' + p.intro.i + '" alt="Intro video"><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">' + p.intro.d + '</span></div>' : '';
+      cover();
+    }
+    // reviews: one from each brand on My collaborations that left one (7 × 5 stars and 1 × 4 stars = 4.9)
+    $('#pv-rev').innerHTML = [['PureSkin', '#9BC7B5', 'PURE<br>SKIN', 'New Range Reveal · Dec 2026', 5, 'Beautifully filmed and right on brand. We are already using it on our own page.'], ['BrightBricks', '#D94F3D', 'BRIGHT<br>BRICKS', 'Build & Create Series · Dec 2026', 5, 'Fun, clear and sent two days early. Families loved it.'], ['Manchester Eats', '#E0592A', 'MCR<br>EATS', 'Local Spots · Dec 2026', 5, 'Great storytelling. The video is still our most-shared post this year.'], ['Grind & Co.', '#4A2C1D', 'GRIND<br>&amp; CO.', 'Autumn Pumpkin Spice · Nov 2026', 5, 'Our pumpkin latte sold out twice after Sarah\'s Reel. She understood exactly what we\'re about and was easy to work with.'], ['Bloom Beauty', '#7B5CFF', 'BLOOM', 'Glow Serum Launch · Nov 2026', 5, 'On brief, on time, and her audience really trusts her. We\'d book her again.'], ['Local Gym', '#F08A24', 'LOCAL<br>GYM', 'Summer Shred · Oct 2026', 4, 'Good energy and lots of questions from new members. One small re-edit was needed.'], ['Travel Collective', '#2C7DA0', 'TRAVEL<br>COLL.', 'City Breaks · Oct 2026', 5, 'Lovely photos and a caption that made people plan a trip.'], ['Green Leaf Café', '#3A7D44', 'GREEN<br>LEAF', 'Vegan Brunch · Sep 2026', 5, 'Honest and warm. We had new faces in that same weekend.']].map(function (r) { return '<div class="pf-review"><div class="who"><span class="logo-mark" style="width:36px;height:36px;font-size:' + (/BRICKS/.test(r[2]) ? 8 : 9) + 'px;background:' + r[1] + '">' + r[2] + '</span><div><b>' + esc(r[0]) + '</b><small>' + esc(r[3]) + '</small><span class="pf-stars" role="img" aria-label="' + r[4] + ' out of 5 stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<i class="ph-' + (n <= r[4] ? 'fill' : 'bold') + ' ph-star"></i>'; }).join('') + '</span></div></div><p>“' + esc(r[5]) + '”</p></div>'; }).join('');
+    $('#pf-paused').hidden = !(C.get('st-cr-acct', {}) || {}).pau;
+    pub(); drawPort();
+
+    // ---------- while editing
+    var bio = $('#p-bio'), count = function () { $('#p-bio-n').textContent = bio.value.length + ' / 500 characters'; };
+    bio.addEventListener('input', count); count();
+    var nin = function () { $('#pf-ni-n').textContent = on('#pf-ni').length + ' of 8 picked'; }, nie = function (m) { $('#pf-ni-e').textContent = m; $('#pf-ni-e').hidden = !m; };
+    // a ninth one is not switched on: the message says why
+    $('#pf-ni').addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (!c) return; if (!c.classList.contains('is-on') && on('#pf-ni').length >= 8) { e.stopPropagation(); return nie('You can pick up to 8. Take one off first.'); } nie(''); setTimeout(nin, 0); }); nin();
+    var RULE = [['#p-name', function (v) { return v.length < 2 ? 'Enter your display name.' : !/^[A-Za-zÀ-ž][A-Za-zÀ-ž .'’-]*$/.test(v) ? 'Use letters only.' : ''; }], ['#p-loc', function (v) { return v.length < 2 ? 'Enter your town or city.' : ''; }], ['#p-head', function (v) { return v.length < 5 ? 'Write a short headline.' : ''; }], ['#p-bio', function (v) { return v.length < 20 ? 'Write a few lines about you, at least 20 characters.' : ''; }]]
+      .concat(['#p-r-reel', '#p-r-story', '#p-r-post'].map(function (i) { return [i, function (v) { return !v ? 'Enter a price.' : !/^\d+$/.test(v) || +v < 1 ? 'Enter whole pounds, like 150.' : +v > 50000 ? 'Enter up to 50000.' : ''; }]; })).concat([['#p-lang', function (v) { return v.length < 2 ? 'Enter at least one language.' : ''; }]]);
+    RULE.forEach(function (r) { $(r[0]).addEventListener('input', function () { if (this.hasAttribute('aria-invalid')) C.fieldErr(this, r[1](val(r[0]))); }); });
+    var tabTo = function (k) { $('[data-tabs="pf"] [data-tab="' + k + '"]').click(); };
+    $('#pf-save').addEventListener('click', function () {
+      var bad = RULE.filter(function (r) { return !C.fieldErr($(r[0]), r[1](val(r[0]))); }).map(function (r) { return $(r[0]); });
+      if (!on('#pf-ni').length) { nie('Pick at least one.'); bad.push($('#pf-ni .chip')); } else nie('');
+      if (bad.length) { tabTo('edit'); bad[0].focus(); return C.toast('Not saved. Please check ' + bad.length + (bad.length === 1 ? ' field.' : ' fields.')); }
+      var o = form(); if (!C.saveProfile(o)) return C.toast('Not saved. This browser is out of space.', 'warn');
+      var st = C.get('st-set-creator', null); if (st) { st['Show rates'] = o.showRates; C.set('st-set-creator', st); }
+      pub(); todo(); C.shell(); dirty(); C.toast('Profile saved');
+    });
+    var dirty = function () { $('#pv-un').hidden = JSON.stringify(form()) === JSON.stringify(saved()); };
+    $('[data-tabs="pf"]').addEventListener('click', dirty);
+    $('#pf-rev-all').addEventListener('click', function () { tabTo('public'); setTimeout(function () { $('#pv-rev').closest('.card').scrollIntoView({ block: 'start' }); scrollBy(0, -90); }, 60); });
+
+    // ---------- Refresh with AI: another version each time, and "Use this" fills the form
+    var AI = [[$('#ai-head').value, $('#ai-bio').value], ['Cosy cafés, weekend brunch and honest Manchester finds', 'Hello, I\'m Sarah. I help people in Manchester find their next favourite café, brunch or weekend treat. 23.5K people follow along, and they know I only post places I would go back to.'], ['Your Manchester guide to coffee, brunch and good food', 'I\'m Sarah and I film real visits to independent cafés and kitchens around Manchester. Brands get warm, honest content, sent on time, for an audience that loves trying new places.']], at = 0;
+    $('#ai-again').addEventListener('click', function () { var b = this, h = b.innerHTML; b.disabled = true; b.textContent = 'Writing…'; setTimeout(function () { at = (at + 1) % AI.length; $('#ai-head').value = AI[at][0]; $('#ai-bio').value = AI[at][1]; b.disabled = false; b.innerHTML = h; }, 800); });
+    $('#ai-use').addEventListener('click', function () { $('#p-head').value = $('#ai-head').value; bio.value = $('#ai-bio').value; [$('#p-head'), bio].forEach(function (i) { C.fieldErr(i, ''); }); count(); tabTo('edit'); C.toast('Added to your profile. Click Save to publish it'); });
+    return {};
+  })();
+</script>
 <script src="../../assets/creator-content.js"></script>
-<script>stContent.render(document.getElementById('pf-content'), 'Sarah M.', { exclude: [].map.call(document.querySelectorAll('[data-pane="public"] .pf-port img, [data-pane="public"] .pf-cover img'), function (i) { return i.getAttribute('src').split('/').pop().replace('.jpg', ''); }) }); // never repeats the cover or a Portfolio photo</script>
+<script>stContent.render(document.getElementById('pf-content'), 'Sarah M.', { exclude: [].map.call(document.querySelectorAll('[data-pane="public"] .pf-port img, [data-pane="public"] .pf-cover img'), function (i) { return i.getAttribute('src').split('/').pop().replace('.jpg', ''); }).concat('goal-aware') }); // never repeats the cover or a Portfolio photo</script>
 <script src="../../assets/app.js"></script>
 <script src="../../assets/achievements.js"></script>
 <script>
   // Additional services (Neil, 15 Dec): shared with the sign-up through localStorage; new ones are AI-checked (prototype rules)
   (function () {
     var DEF = ['Recipe development', 'Menu photography', 'Café takeovers', 'Product demos', 'Event hosting', 'Tasting nights', 'Copywriting'];
-    var list = document.getElementById('pf-x-list'), inp = document.getElementById('pf-x-in'), msg = document.getElementById('pf-x-msg'), all = document.getElementById('pf-x-all'), open = false;
-    function load() { try { var a = JSON.parse(localStorage.getItem('st-services') || '[]'); return a.concat(DEF.filter(function (x) { return a.indexOf(x) < 0; })); } catch (e) { return DEF.slice(); } }
+    var list = document.getElementById('pf-x-list'), pub = document.getElementById('pv-svc'), pall = document.getElementById('pv-svc-all'), MANY = 8, inp = document.getElementById('pf-x-in'), msg = document.getElementById('pf-x-msg'), all = document.getElementById('pf-x-all'), open = false;
+    function load() { try { var a = JSON.parse(localStorage.getItem('st-services') || '[]'); var off = window.stCr.profile().svcOff || []; return a.concat(DEF.filter(function (x) { return a.indexOf(x) < 0 && off.indexOf(x) < 0; })); } catch (e) { return DEF.slice(); } }
     var items = load();
     function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function draw() {
-      list.innerHTML = items.map(function (x, i) { return '<span class="chip chip-pk is-on"' + (!open && i > 5 ? ' hidden' : '') + '>' + esc(x) + ' <button type="button" data-x="' + i + '" aria-label="Remove ' + esc(x) + '" style="border:0;background:none;color:inherit;padding:0 2px"><i class="ph-bold ph-x"></i></button></span>'; }).join('');
-      all.hidden = items.length <= 6; all.textContent = open ? 'Show less' : 'View all ' + items.length;
+      list.innerHTML = items.map(function (x, i) { return '<span class="chip chip-pk is-on"' + (!open && i >= MANY ? ' hidden' : '') + '>' + esc(x) + ' <button type="button" data-x="' + i + '" aria-label="Remove ' + esc(x) + '" style="border:0;background:none;color:inherit;padding:0 2px"><i class="ph-bold ph-x"></i></button></span>'; }).join('');
+      [all, pall].forEach(function (b) { b.hidden = items.length <= MANY; b.textContent = open ? 'Show less' : 'View all ' + items.length; });
+      pub.innerHTML = items.map(function (x, i) { return '<span class="tag"' + (!open && i >= MANY ? ' hidden' : '') + '>' + esc(x) + '</span>'; }).join(''); document.getElementById('pv-svc-card').hidden = !items.length;
       try { localStorage.setItem('st-services', JSON.stringify(items.filter(function (x) { return DEF.indexOf(x) < 0; }))); } catch (e) { /* private mode */ }
+      window.stCr.saveProfile({ svcOff: DEF.filter(function (x) { return items.indexOf(x) < 0; }) });   // a removed one stays removed
     }
     draw();
-    all.addEventListener('click', function () { open = !open; draw(); });
+    [all, pall].forEach(function (b) { b.addEventListener('click', function () { open = !open; draw(); }); });
     list.addEventListener('click', function (e) { var b = e.target.closest('[data-x]'); if (b) { items.splice(+b.dataset.x, 1); draw(); } });
     function looksJunk(w) {
       var KEYS = ['qwe', 'wer', 'ert', 'rty', 'tyu', 'yui', 'uio', 'iop', 'asd', 'sdf', 'dfg', 'fgh', 'ghj', 'hjk', 'jkl', 'zxc', 'xcv', 'cvb', 'vbn', 'bnm'];

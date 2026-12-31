@@ -214,7 +214,7 @@ window.SX = (function () {
     // creator (Phase 3a)
     'cr-sell': [['sales-services', 'My services'], ['sales-propose', 'Propose to a brand'], ['sales-codes', 'My codes'], ['sales-pages', 'My pages'], ['sales-sharing', 'Sharing pack'], ['sales-picks', 'My picks shop']],
     'cr-money': [['sales-performance', 'Sales & performance'], ['sales-transactions', 'Transactions'], ['sales-earnings', 'Earnings & withdrawals'], ['sales-leads', 'Leads'], ['sales-activity', 'Activity & exports']],
-    'cr-more': [['sales-gifts', 'Gifts received'], ['sales-seller', 'Sell my own products']],
+    'cr-more': [['sales-gifts', 'Gifts received'], ['sales-picks', 'My picks shop', '?from=gifts'], ['sales-seller', 'Sell my own products']],
     // admin (Phase 3b/3c)
     'ad-ops': [['sales', 'Overview'], ['sales-orders', 'All orders & bookings'], ['sales-support', 'Support cases']],
     'ad-money': [['sales-refunds', 'Refunds & finance'], ['sales-payouts', 'Payouts & holds'], ['sales-fees', 'Fees & rules']],
@@ -224,7 +224,7 @@ window.SX = (function () {
   // creator demo: which creator is logged in (Sarah M. by default; Maya R. owns MAYA10)
   function me() { return ROLE === 'creator' ? (ST.crAs || 'sarah') : null; }
   function mine(r) { return r.creator === me(); }
-  function mask(id) { return String(id).replace(/^([A-Z]+-\d)\d+$/, '$1••'); }
+  function mask(id) { return String(id).replace(/^([A-Z]+-)\d(\d+)$/, '$1•$2'); }   // the last digits stay, so every sale can be told apart (QA C-198)
   function L(p, q) { return '../' + p + '/' + (q || ''); }
   var KF = { paid: ['Paid orders and bookings, last 30 days', function (r) { return last30(r) && isSale(r); }], waiting: ['Waiting on sellers', function (r) { return r.st === 'awaiting' || r.st === 'request' || r.st === 'new'; }] };
   function kf() { return KF[Q.get('f')] || null; }
@@ -233,7 +233,7 @@ window.SX = (function () {
     if (sec === 'perf') sec = 'money';
     var page = document.body.dataset.page, list = SECTIONS[sec]; if (!list) return '';
     var on = document.body.dataset.sxTab || page;
-    return '<nav class="sx-subnav" aria-label="' + esc(sec) + ' screens">' + list.map(function (p) { return '<a href="' + L(p[0]) + '"' + (p[0] === on ? ' class="is-on" aria-current="page"' : '') + '>' + esc(p[1]) + '</a>'; }).join('') + '</nav>';
+    return '<nav class="sx-subnav" aria-label="' + esc(sec) + ' screens">' + list.map(function (p) { return '<a href="' + L(p[0], p[2]) + '"' + (p[0] === on ? ' class="is-on" aria-current="page"' : '') + '>' + esc(p[1]) + '</a>'; }).join('') + '</nav>';
   }
   function bizSwitch() {
     return '<label class="sx-biz" title="Which business you are working on"><i class="ph-bold ph-storefront"></i><select id="sx-biz" aria-label="Business"><option value="all"' + (biz() === 'all' ? ' selected' : '') + '>All 3 businesses</option>' +
@@ -286,7 +286,12 @@ window.SX = (function () {
       (ROLE === 'brand' ? '<label class="sx-demo-row"><span><b>Viewing as</b><small>See what each team role can open.</small></span><select class="select sx-sel-sm" id="sx-role" aria-label="Viewing as">' + ROLES.map(function (r) { return '<option value="' + r[0] + '"' + ((ST.role || 'owner') === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></label>' : '') +
       (ROLE === 'creator' ? '<label class="sx-demo-row"><span><b>Logged in as</b><small>Each creator sees only their own sales.</small></span><select class="select sx-sel-sm" id="sx-cras" aria-label="Logged in as">' + ['sarah', 'maya', 'ben', 'aisha'].map(function (k) { return '<option value="' + k + '"' + (me() === k ? ' selected' : '') + '>' + D.CREATORS[k].name + '</option>'; }).join('') + '</select></label>' : '') +
       '<button type="button" class="btn btn-sm btn-ghost btn-block" data-demo-reset><i class="ph-bold ph-arrow-counter-clockwise"></i>Reset demo data</button></div>';
-    var tr = $('.top-right'); if (tr) tr.insertBefore(b, tr.firstChild); else document.body.appendChild(b);
+    var tr = $('.top-right'), main = $('.content');
+    if (ROLE === 'creator' && main && main.parentNode) {   // creator: a line of its own under the top bar, so the search box keeps its size (QA C-177, C-178)
+      b.className = 'sx-demo sx-demo--strip'; b.insertAdjacentHTML('afterbegin', '<span class="sx-demo-t"><b>Demo</b>This example is set on Fri 20 Mar 2026.</span>');
+      main.parentNode.insertBefore(b, main);
+      var host = document.createElement('div'); host.className = 'sx-demo sx-demo--host'; host.appendChild($('.sx-demo-panel', b)); document.body.appendChild(host);
+    } else if (tr) tr.insertBefore(b, tr.firstChild); else document.body.appendChild(b);
     var btn = $('#sx-demo-btn'), panel = $('#sx-demo-panel');
     // the panel hangs under its button and stays inside the screen (Creator's picks A-018)
     var place = function () {

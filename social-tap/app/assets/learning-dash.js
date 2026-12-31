@@ -46,7 +46,7 @@
 
     el.innerHTML = '<div class="ld-head"><h2 class="ld-h">My learning</h2><p class="muted">Pick up where you left off.</p></div>'
       + '<div class="ld-grid">' + hero + listCard + prog + '</div>';
-    el._list = list; el._C = C; el._pg = 1; draw(el);
+    el._list = list; el._C = C; el._pg = 1; el._wired = false; draw(el);   // drawn again after every finished lesson (C-277)
     // the page's own "Continue learning" button opens the same course
     if (cur != null) document.querySelectorAll('[data-ld-continue]').forEach(function (b) { b.dataset.course = cur; });
     document.querySelectorAll('[data-ld-stat]').forEach(function (s) {

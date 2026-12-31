@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css" />
   <link rel="stylesheet" href="../../assets/app.css" />
   <style>
+    [hidden] { display: none !important; }
     .an-ins { flex-basis: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; position: relative; z-index: 1; }
     .an-ins > div { display: flex; gap: 12px; align-items: flex-start; background: rgba(255,255,255,.78); border: 1px solid rgba(227,18,118,.12); border-radius: 16px; padding: 14px 16px; min-width: 0; }
     .an-ins i { width: 38px; height: 38px; border-radius: 12px; background: var(--pink-50); color: var(--pink); display: grid; place-items: center; font-size: 20px; flex: none; }
@@ -43,7 +44,9 @@
     .an-growth-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: -4px 0 10px; }
     .an-growth-top .stat-val { font-size: 26px; }
     .an-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .an-top b { color: var(--ink); display: block; font-size: 14px; margin-top: 10px; }
+    .an-top h3 { font-size: 14px; font-weight: 700; margin-top: 10px; font-family: var(--f-body); letter-spacing: 0; } .an-top h3 a { color: var(--ink); text-decoration: none; } .an-top h3 a:hover { color: var(--pink); }
+    .an-top small { color: var(--muted); font-size: 12.5px; }
+    .an-none { color: var(--muted); font-size: 14px; padding: 8px 0; } .an-top .an-none { grid-column: 1 / -1; }
     .an-top .meta { margin-top: 4px; gap: 4px 10px; font-size: 12.5px; }
     .an-camp .li { align-items: flex-start; }
     .an-camp .meta { margin-top: 6px; }
@@ -71,7 +74,7 @@
     }
     @media (max-width: 680px) {
       .an-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-      .an-top > :last-child { display: none; }
+      .an-top > :nth-child(3) { display: none; }
       .an-plat { grid-template-columns: minmax(0, 1fr) auto; }
       .an-plat .rc { grid-column: 1; grid-row: 2; padding-left: 52px; }
       .an-plat .delta { grid-row: 1 / 3; grid-column: 2; }
@@ -83,7 +86,7 @@
     /* Creator's picks A-012: boxes beside each other end at the same line, with no empty space at the bottom */
     @media (min-width: 1101px) {
       .an-two > .card { display: flex; flex-direction: column; }
-      .an-two .an-top { flex: 1; } .an-top > a { display: flex; flex-direction: column; } .an-top .thumb { flex: 1; aspect-ratio: auto; min-height: 210px; } .an-top .thumb img { position: absolute; inset: 0; }
+      .an-two .an-top { flex: 1; } .an-top > article { display: flex; flex-direction: column; } .an-top .thumb { flex: 1; aspect-ratio: auto; min-height: 210px; } .an-top .thumb img { position: absolute; inset: 0; }
       .an-two .an-demo, .an-two .list { flex: 1; align-content: start; } .an-two > .card > .note { margin-top: 16px; }
       .an-camp .card-head { flex-wrap: nowrap; }
     }
@@ -104,9 +107,9 @@
       <p>Understand your audience, content performance and impact.</p>
     </div>
     <div class="actions">
-      <select class="select" aria-label="Date range"><option>Last 30 days</option><option>Last 7 days</option><option>Last 90 days</option><option>This year</option></select>
-      <select class="select" aria-label="Platform"><option>All platforms</option><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>YouTube</option></select>
-      <button class="btn btn-primary" data-toast="Report exported · Sarah-M-analytics-Dec-2026.pdf"><i class="ph-bold ph-download-simple"></i>Export report</button>
+      <select class="select" id="an-per" aria-label="Date range"><option value="d30">Last 30 days</option><option value="d7">Last 7 days</option><option value="d90">Last 90 days</option><option value="y">This year</option></select>
+      <select class="select" id="an-plat" aria-label="Platform"><option value="">All platforms</option><option value="ig">Instagram</option><option value="tt">TikTok</option><option value="fb">Facebook</option><option value="yt">YouTube</option></select>
+      <button class="btn btn-primary" type="button" id="an-export"><i class="ph-bold ph-download-simple"></i>Export report</button>
     </div>
   </div>
 
@@ -114,122 +117,186 @@
     <div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div>
     <div class="ai-txt">
       <h2>AI insights &amp; recommendations</h2>
-      <p>Based on your last 30 days of performance.</p>
+      <p id="an-based">Based on your last 30 days of performance.</p>
     </div>
     <div class="ai-act"><a class="btn btn-sm btn-ghost" href="../studio/"><i class="ph-bold ph-magic-wand"></i>Create a Reel</a></div>
     <div class="an-ins">
-      <div><i class="ph-bold ph-trend-up"></i><div><b>+18% engagement</b><span>Your Reels are performing best.</span></div></div>
+      <div><i class="ph-bold ph-trend-up"></i><div><b id="an-eng">+19% engagement</b><span id="an-eng-s">Your Reels are performing best.</span></div></div>
       <div><i class="ph-fill ph-play"></i><div><b>Post more video</b><span>Video drives 2.4× more reach than images.</span></div></div>
       <div><i class="ph-bold ph-calendar-check"></i><div><b>Best times to post</b><span>Tue–Thu, 6–9pm (UK) for highest engagement.</span></div></div>
     </div>
   </section>
 
-  <section class="grid g-3 keep-2 an-kpi">
-    <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-users-three"></i></div><div><div class="stat-label">Followers <i class="ph-bold ph-info" title="Combined across your connected accounts"></i></div><div class="stat-val">287,400</div><div class="stat-sub">Combined across 4 platforms</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>6.8%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-megaphone"></i></div><div><div class="stat-label">Unique reach <i class="ph-bold ph-info" title="Different people who saw your content"></i></div><div class="stat-val">1,042,900</div><div class="stat-sub">People who saw your content</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>24.1%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic blue"><i class="ph-duotone ph-eye"></i></div><div><div class="stat-label">Impressions <i class="ph-bold ph-info" title="Total times your content was shown"></i></div><div class="stat-val">3,870,200</div><div class="stat-sub">Total content views</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>27.6%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-heart"></i></div><div><div class="stat-label">Engagement rate <i class="ph-bold ph-info" title="Likes, comments, shares and saves divided by reach"></i></div><div class="stat-val">5.9%</div><div class="stat-sub">Likes, comments, shares, saves</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>1.2 pp</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic green"><i class="ph-duotone ph-chart-bar"></i></div><div><div class="stat-label">Profile growth</div><div class="stat-val">+17,320</div><div class="stat-sub">New followers</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>6.4%</span>vs previous 30 days</div></div></div>
-    <div class="stat"><div class="stat-ic ink"><i class="ph-duotone ph-handshake"></i></div><div><div class="stat-label">Completed collaborations</div><div class="stat-val">12</div><div class="stat-sub">Brand campaigns delivered</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>3</span>vs previous 30 days</div></div></div>
+  <section class="grid g-3 keep-2 an-kpi" id="an-kpi" aria-live="polite">
   </section>
 
   <section class="grid g-2 an-pg">
     <div class="card">
-      <div class="card-head"><h2><i class="ph-duotone ph-stack"></i>Platform performance</h2><span class="muted small">Last 30 days</span></div>
-      <div>
-        <div class="an-plat"><div class="pl"><i class="ph-fill ph-instagram-logo c-ig"></i><div><b>Instagram</b><small>122,300 followers</small></div></div><div class="rc"><small>Reach</small><span class="num">492,600</span></div><span class="delta"><i class="ph-bold ph-trend-up"></i>20.4%</span></div>
-        <div class="an-plat"><div class="pl"><i class="ph-fill ph-tiktok-logo c-tt"></i><div><b>TikTok</b><small>78,500 followers</small></div></div><div class="rc"><small>Reach</small><span class="num">318,900</span></div><span class="delta"><i class="ph-bold ph-trend-up"></i>28.1%</span></div>
-        <div class="an-plat"><div class="pl"><i class="ph-fill ph-facebook-logo c-fb"></i><div><b>Facebook</b><small>46,200 followers</small></div></div><div class="rc"><small>Reach</small><span class="num">164,700</span></div><span class="delta"><i class="ph-bold ph-trend-up"></i>11.9%</span></div>
-        <div class="an-plat"><div class="pl"><i class="ph-fill ph-youtube-logo c-yt"></i><div><b>YouTube</b><small>40,400 followers</small></div></div><div class="rc"><small>Reach</small><span class="num">66,700</span></div><span class="delta"><i class="ph-bold ph-trend-up"></i>9.8%</span></div>
-      </div>
+      <div class="card-head"><h2><i class="ph-duotone ph-stack"></i>Platform performance</h2><span class="muted small" data-per>Last 30 days</span></div>
+      <div id="an-plats"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2><i class="ph-duotone ph-chart-line-up"></i>Audience growth</h2><span class="muted small">9 Nov – 7 Dec 2026</span></div>
-      <div class="an-growth-top"><span class="stat-val">287,400</span><span class="delta"><i class="ph-bold ph-arrow-up"></i>17,320</span><span class="muted small">followers, up from 270,080</span></div>
-      <div class="chart" data-points="30.1,31.8,33.0,34.9,36.2,38.4,39.7,41.5,42.9,44.6,45.8,47.4" data-labels="9 Nov,16 Nov,23 Nov,30 Nov,7 Dec" data-peak="287,400 followers" aria-label="Followers growing from 270,080 to 287,400 between 9 Nov and 7 Dec"></div>
+      <div class="card-head"><h2><i class="ph-duotone ph-chart-line-up"></i>Audience growth</h2><span class="muted small" id="an-dates">11 Nov – 10 Dec 2026</span></div>
+      <div class="an-growth-top" id="an-growth"></div>
+      <div class="chart" id="an-chart" data-points="22090,23500" data-min="21000"></div>
     </div>
   </section>
 
   <section class="grid g-main an-two">
     <div class="card">
-      <div class="card-head"><h2><i class="ph-duotone ph-users"></i>Audience demographics</h2></div>
+      <div class="card-head"><h2><i class="ph-duotone ph-users"></i>Audience demographics</h2><span class="muted small" data-plat>All platforms</span></div>
       <div class="an-demo">
         <div>
           <h3>Age range <span>(audience %)</span></h3>
-          <div class="hbars">
-            <div class="hbar"><span>Under 18</span><div class="bar"><span style="--w:6%"></span></div><b>6%</b></div>
-            <div class="hbar"><span>18–24</span><div class="bar"><span style="--w:18%"></span></div><b>18%</b></div>
-            <div class="hbar"><span>25–34</span><div class="bar"><span style="--w:32%"></span></div><b>32%</b></div>
-            <div class="hbar"><span>35–44</span><div class="bar"><span style="--w:24%"></span></div><b>24%</b></div>
-            <div class="hbar"><span>45–54</span><div class="bar"><span style="--w:14%"></span></div><b>14%</b></div>
-            <div class="hbar"><span>55+</span><div class="bar"><span style="--w:6%"></span></div><b>6%</b></div>
-          </div>
+          <div class="hbars" id="an-age"></div>
         </div>
         <div>
           <h3>Gender</h3>
-          <div class="an-gender">
-            <div class="donut" style="background:conic-gradient(#E31276 0 56%,#8B3DFF 0 98%,#FF9ED3 0)"><div class="in"><i class="ph-duotone ph-users-three"></i></div></div>
-            <div class="legend">
-              <div class="lg"><span class="sw" style="background:#E31276"></span>Female<b>56%</b></div>
-              <div class="lg"><span class="sw" style="background:#8B3DFF"></span>Male<b>42%</b></div>
-              <div class="lg"><span class="sw" style="background:#FF9ED3"></span>Other / not stated<b>2%</b></div>
-            </div>
-          </div>
+          <div class="an-gender" id="an-gen"></div>
         </div>
       </div>
       <div class="note mt-16"><i class="ph-duotone ph-shield-check"></i>Under-18 data is for suitability only, to help keep content and partnerships age-appropriate.</div>
     </div>
     <div class="card">
-      <div class="card-head"><h2><i class="ph-duotone ph-map-pin"></i>Top locations</h2><span class="muted small">Audience</span></div>
-      <div class="hbars">
-        <div class="hbar"><span>United Kingdom</span><div class="bar"><span style="--w:72%"></span></div><b>72%</b></div>
-        <div class="hbar"><span>Ireland</span><div class="bar"><span style="--w:7%"></span></div><b>7%</b></div>
-        <div class="hbar"><span>United States</span><div class="bar"><span style="--w:6%"></span></div><b>6%</b></div>
-        <div class="hbar"><span>Canada</span><div class="bar"><span style="--w:4%"></span></div><b>4%</b></div>
-        <div class="hbar"><span>Other</span><div class="bar"><span style="--w:11%"></span></div><b>11%</b></div>
-      </div>
+      <div class="card-head"><h2><i class="ph-duotone ph-map-pin"></i>Top locations</h2><span class="muted small" data-plat>All platforms</span></div>
+      <div class="hbars" id="an-loc"></div>
       <h3 class="mt-16" style="font-size:14.5px;font-weight:800;padding-top:16px;border-top:1px solid var(--line)">Top UK cities</h3>
-      <div class="chips mt-12"><span class="tag"><i class="ph-fill ph-map-pin" style="color:var(--pink)"></i>Manchester 31%</span><span class="tag">London 9%</span><span class="tag">Liverpool 6%</span><span class="tag">Leeds 4%</span><span class="tag">Salford 4%</span></div>
-      <div class="note mt-16"><i class="ph-duotone ph-lightbulb"></i>Most of your audience is local, which brands in Manchester love. Mention your area in captions.</div>
+      <div class="chips mt-12" id="an-city"></div>
+      <div class="note mt-16"><i class="ph-duotone ph-lightbulb"></i><span id="an-local"></span></div>
     </div>
   </section>
 
   <section class="grid g-main an-two an-tc">
     <div class="card">
       <div class="card-head"><h2><i class="ph-duotone ph-play-circle"></i>Top performing content</h2><a class="link" href="../library/">View all content <i class="ph-bold ph-arrow-right"></i></a></div>
-      <div class="an-top">
-        <a href="../library/"><div class="thumb tall"><img src="../../../img/post12.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:28</span></div><b>Discover Our New Menu</b><div class="meta"><span><i class="ph-bold ph-play"></i>285K</span><span><i class="ph-bold ph-heart"></i>18.4K</span><span><i class="ph-bold ph-chat-circle"></i>412</span></div></a>
-        <a href="../library/"><div class="thumb tall"><img src="../../../img/post2.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:30</span></div><b>Local Brunch Spots</b><div class="meta"><span><i class="ph-bold ph-play"></i>398K</span><span><i class="ph-bold ph-heart"></i>24.6K</span><span><i class="ph-bold ph-chat-circle"></i>731</span></div></a>
-        <a href="../library/"><div class="thumb tall"><img src="../../../img/feed4.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:24</span></div><b>Gym Challenge Update</b><div class="meta"><span><i class="ph-bold ph-play"></i>176K</span><span><i class="ph-bold ph-heart"></i>9.8K</span><span><i class="ph-bold ph-chat-circle"></i>260</span></div></a>
-      </div>
+      <div class="an-top" id="an-top"></div>
     </div>
     <div class="card an-camp">
       <div class="card-head"><h2><i class="ph-duotone ph-target"></i>Campaign performance</h2><a class="link" href="../collaborations/">All <i class="ph-bold ph-arrow-right"></i></a></div>
-      <div class="list">
-        <a class="li" href="../collaboration/">
-          <span class="logo-mark" style="width:48px;height:48px;font-size:12px;background:#4A2C1D">GRIND<br>&amp; CO.</span>
-          <div class="li-main"><b>Grind &amp; Co. – Seasonal Launch</b><small>Delivered: 3 Reels + 3 Stories</small><div class="meta"><span><i class="ph-bold ph-eye"></i>482,600</span><span><i class="ph-bold ph-heart"></i>26,300</span><span><i class="ph-bold ph-chat-circle"></i>914</span></div><span class="badge b-green no-dot mt-8">+32% vs target</span></div>
-        </a>
-        <a class="li" href="../collaborations/">
-          <span class="logo-mark" style="width:48px;height:48px;font-size:12px;background:#F06BA8">BLOOM</span>
-          <div class="li-main"><b>Bloom Beauty – Winter Range</b><small>Delivered: 1 Reel + 2 Posts</small><div class="meta"><span><i class="ph-bold ph-eye"></i>317,200</span><span><i class="ph-bold ph-heart"></i>19,840</span><span><i class="ph-bold ph-chat-circle"></i>603</span></div><span class="badge b-green no-dot mt-8">+27% vs target</span></div>
-        </a>
-      </div>
-      <div class="note mt-16"><i class="ph-duotone ph-trophy"></i>Both campaigns beat their targets. Brands can see this on your profile.</div>
+      <div class="list" id="an-camp"></div>
+      <div class="note mt-16" id="an-camp-n"><i class="ph-duotone ph-trophy"></i><span></span></div>
     </div>
   </section>
 
   <section class="card card-soft">
     <div class="an-sum">
-      <div><i class="ph-duotone ph-rocket-launch"></i><div><b>Overall performance</b><p>Strong growth in reach (+24.1%) and engagement (+1.2 pp), with video content driving the highest results.</p></div></div>
+      <div><i class="ph-duotone ph-rocket-launch"></i><div><b>Overall performance</b><p id="an-sum"></p></div></div>
       <div><i class="ph-fill ph-sparkle"></i><div><b>Next steps</b><ul><li><i class="ph-bold ph-check"></i>Create 1–2 more Reels this week</li><li><i class="ph-bold ph-check"></i>Test a new content theme (e.g. behind the scenes)</li></ul></div></div>
-      <div><i class="ph-duotone ph-arrows-clockwise"></i><div><b>Data source</b><p>Connected social accounts <i class="ph-fill ph-check-circle" style="color:var(--green)"></i><br><span class="muted">Last synced 7 Dec 2026, 18:24 (UK)</span></p><button class="link mt-8" style="border:0;background:none;padding:0" data-toast="Syncing your accounts…">Sync now</button></div></div>
-      <div><i class="ph-duotone ph-info"></i><div><b>Please note</b><p class="muted">Figures are illustrative and based on sample data.</p></div></div>
+      <div><i class="ph-duotone ph-arrows-clockwise"></i><div><b>Data source</b><p>Connected social accounts <i class="ph-fill ph-check-circle" style="color:var(--green)"></i><br><span class="muted" id="an-synced">Last synced 10 Dec 2026, 08:00 (UK)</span></p><button type="button" class="link mt-8" style="border:0;background:none;padding:0" id="an-sync">Sync now</button></div></div>
+      <div><i class="ph-duotone ph-info"></i><div><b>Where the figures come from</b><p class="muted">Your connected social accounts and your completed Social Tap collaborations. They can differ a little from what each app shows.</p></div></div>
     </div>
   </section>
 
 </main>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/wallet.js"></script>
+<script>
+  // One set of figures for the whole page. Every total is the sum of the platforms, so the filters always add up (QA C-154 to C-164).
+  (function () {
+    var C = window.stCr, $ = function (s) { return document.querySelector(s); }, IMG = '../../../img/', esc = C.esc;
+    var NET = [['ig', 'Instagram', 'instagram-logo c-ig'], ['tt', 'TikTok', 'tiktok-logo c-tt'], ['fb', 'Facebook', 'facebook-logo c-fb'], ['yt', 'YouTube', 'youtube-logo c-yt']];
+    var FANS = { ig: 12400, tt: 8200, fb: 800, yt: 2100 };
+    // reach, reach before, impressions, impressions before, engagement %, engagement % before, new followers · in the order ig, tt, fb, yt
+    var PER = {
+      d7: { n: 'Last 7 days', vs: 'vs previous 7 days', ago: '7 days ago', dates: '4 – 10 Dec 2026', from: '2026-12-04', lab: '4 Dec,5 Dec,6 Dec,7 Dec,8 Dec,9 Dec,10 Dec', pts: 7,
+        ig: [148200, 131500, 562000, 492000, 5.0, 4.8, 170], tt: [97400, 84100, 371000, 318000, 5.6, 5.3, 130], fb: [41300, 38200, 158000, 146000, 3.5, 3.4, 10], yt: [16900, 15800, 61000, 57000, 4.4, 4.2, 25] },
+      d30: { n: 'Last 30 days', vs: 'vs previous 30 days', ago: '30 days ago', dates: '11 Nov – 10 Dec 2026', from: '2026-11-11', lab: '11 Nov,18 Nov,25 Nov,3 Dec,10 Dec', pts: 12,
+        ig: [492600, 393400, 1872000, 1455000, 4.9, 4.2, 700], tt: [318900, 246300, 1243000, 950000, 5.4, 4.4, 560], fb: [164700, 143500, 543200, 452100, 3.4, 2.9, 40], yt: [66700, 57200, 212000, 176000, 4.3, 3.7, 110] },
+      d90: { n: 'Last 90 days', vs: 'vs previous 90 days', ago: '90 days ago', dates: '12 Sep – 10 Dec 2026', from: '2026-09-12', lab: '12 Sep,4 Oct,26 Oct,18 Nov,10 Dec', pts: 13,
+        ig: [1214000, 1012000, 4610000, 3750000, 4.6, 4.2, 1900], tt: [741500, 588000, 2890000, 2235000, 5.1, 4.6, 1540], fb: [402300, 356000, 1327000, 1150000, 3.2, 3.0, 120], yt: [158200, 139000, 503000, 435000, 4.1, 3.8, 330] },
+      y: { n: 'This year', vs: 'since you joined in Mar 2026', ago: 'when you joined', dates: '2 Mar – 10 Dec 2026', from: '2026-01-01', lab: 'Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec', pts: 10,
+        ig: [2846000, 0, 10810000, 0, 4.4, 0, 3900], tt: [1702000, 0, 6640000, 0, 4.9, 0, 3400], fb: [961000, 0, 3170000, 0, 3.1, 0, 250], yt: [371000, 0, 1180000, 0, 3.9, 0, 700] }
+    };
+    var AUD = {   // age, gender, countries, cities · in % of the followers
+      '': [[6, 18, 32, 24, 14, 6], [56, 42, 2], [72, 7, 6, 4, 11], [31, 9, 6, 4, 4]],
+      ig: [[4, 13, 34, 28, 15, 6], [60, 39, 1], [76, 7, 4, 3, 10], [34, 7, 6, 4, 4]],
+      tt: [[10, 27, 31, 18, 10, 4], [52, 45, 3], [68, 8, 8, 5, 11], [27, 11, 6, 4, 4]],
+      fb: [[2, 5, 16, 27, 29, 21], [63, 36, 1], [84, 5, 3, 2, 6], [44, 4, 5, 3, 8]],
+      yt: [[5, 16, 30, 26, 16, 7], [48, 50, 2], [62, 6, 12, 7, 13], [22, 13, 5, 4, 3]]
+    };
+    // the 10 completed rows of My collaborations: slug, brand, colour, logo, work, delivered, network, date, picture, length, views, likes, comments, % against target
+    var WORK = [
+      ['mcr-eats', 'Manchester Eats', '#E0592A', 'MCR<br>EATS', 'Local Spots', '1 Reel', 'ig', '2026-12-02', 'post2.jpg', '0:30', 398200, 24600, 731, 32],
+      ['pureskin', 'PureSkin', '#9BC7B5', 'PURE<br>SKIN', 'New Range Reveal', '1 Reel', 'ig', '2026-12-04', 'cr-skincare.webp', '0:30', 285400, 18400, 412, 27],
+      ['grind-2', 'Grind & Co.', '#4A2C1D', 'GRIND<br>&amp; CO.', 'Autumn Pumpkin Spice', '1 Reel', 'ig', '2026-11-28', 'post6.jpg', '0:30', 176300, 9800, 260, 18],
+      ['brightbricks', 'BrightBricks', '#D94F3D', 'BRIGHT<br>BRICKS', 'Build & Create Series', '1 TikTok', 'tt', '2026-12-02', 'post4.jpg', '0:42', 142600, 8100, 218, 14],
+      ['bloom', 'Bloom Beauty', '#7B5CFF', 'BLOOM<br>BEAUTY', 'Glow Serum Launch', '1 TikTok', 'tt', '2026-11-20', 'cr-serum.webp', '0:38', 121900, 7300, 305, 11],
+      ['gym-2', 'Local Gym', '#F08A24', 'LOCAL<br>GYM', 'Summer Shred', '1 Reel + 2 Stories', 'ig', '2026-10-30', 'feed4.jpg', '0:24', 96400, 5200, 148, 8],
+      ['brightbricks-2', 'BrightBricks', '#D94F3D', 'BRIGHT<br>BRICKS', 'Back to School', '1 TikTok', 'tt', '2026-09-05', 'goal-launch.jpg', '1:00', 88100, 4900, 133, 6],
+      ['travel-2', 'Travel Collective', '#2C7DA0', 'TRAVEL<br>COLL.', 'City Breaks', '1 Feed post', 'ig', '2026-10-18', 'post3.jpg', '', 38400, 3100, 97, 4],
+      ['green-leaf', 'Green Leaf Café', '#3A7D44', 'GREEN<br>LEAF', 'Vegan Brunch', '4 Stories', 'ig', '2026-09-19', 'post11.jpg', '0:45', 22300, 1200, 64, 3],
+      ['glowskin-2', 'GlowSkin', '#E8A0B4', 'GLOW<br>SKIN', 'Night Routine', '1 UGC video', '', '2026-10-02', '', '', 0, 0, 0, 0]   // posted by the brand, so it has no views of ours
+    ];
+    var n = function (v) { return Math.round(v).toLocaleString('en-GB'); }, k = function (v) { return v >= 1000 ? (v / 1000).toFixed(v >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(v); };
+    var up = function (v, unit) { var d = v < 0; return '<span class="delta' + (d ? ' down' : '') + '"><i class="ph-bold ph-arrow-' + (d ? 'down' : 'up') + '"></i>' + Math.abs(v).toFixed(1) + (unit || '%') + '</span>'; };
+    var pct = function (a, b) { return b ? (a - b) / b * 100 : 0; }, day = function (d) { return new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+    var last = null;
+    function figures(per, plat) {
+      var p = PER[per], ids = plat ? [plat] : NET.map(function (x) { return x[0]; }), o = { fans: 0, reach: 0, reach0: 0, imp: 0, imp0: 0, e: 0, e0: 0, add: 0 };
+      ids.forEach(function (i) { var r = p[i]; o.fans += FANS[i]; o.reach += r[0]; o.reach0 += r[1]; o.imp += r[2]; o.imp0 += r[3]; o.e += r[0] * r[4]; o.e0 += r[1] * r[5]; o.add += r[6]; });
+      o.eng = +(o.e / o.reach).toFixed(1); o.eng0 = o.reach0 ? +(o.e0 / o.reach0).toFixed(1) : 0; o.engUp = o.e0 ? Math.round(pct(o.e / o.reach, o.e0 / o.reach0)) : 0;
+      return o;
+    }
+    function draw() {
+      var per = $('#an-per').value, plat = $('#an-plat').value, p = PER[per], o = figures(per, plat), net = NET.filter(function (x) { return x[0] === plat; })[0], name = net ? net[1] : 'All platforms', yr = per === 'y';
+      var mine = WORK.filter(function (w) { return !plat || w[6] === plat; }), inPer = mine.filter(function (w) { return w[7] >= p.from; });
+      var foot = function (d) { return '<div class="stat-foot">' + (yr ? p.vs.charAt(0).toUpperCase() + p.vs.slice(1) : d + p.vs) + '</div>'; };
+      var card = function (ic, cls, l, tip, v, sub, f) { return '<div class="stat"><div class="stat-ic ' + cls + '"><i class="ph-duotone ph-' + ic + '"></i></div><div><div class="stat-label">' + l + (tip ? ' <i class="ph-bold ph-info" title="' + tip + '"></i>' : '') + '</div><div class="stat-val">' + v + '</div><div class="stat-sub">' + sub + '</div>' + f + '</div></div>'; };
+      var grow = '<div class="stat-foot">' + up(pct(o.fans, o.fans - o.add)) + 'more than ' + p.ago + '</div>';
+      $('#an-kpi').innerHTML = card('users-three', '', 'Followers', 'Combined across your connected accounts', n(o.fans), net ? 'On ' + name : 'Combined across 4 platforms', grow)
+        + card('megaphone', 'purple', 'Unique reach', 'Different people who saw your content', n(o.reach), 'People who saw your content', foot(up(pct(o.reach, o.reach0))))
+        + card('eye', 'blue', 'Impressions', 'Total times your content was shown', n(o.imp), 'Total content views', foot(up(pct(o.imp, o.imp0))))
+        + card('heart', '', 'Engagement rate', 'Likes, comments, shares and saves divided by reach', o.eng.toFixed(1) + '%', 'Likes, comments, shares, saves', foot(up(o.eng - o.eng0, ' pp')))
+        + card('chart-bar', 'green', 'Profile growth', '', '+' + n(o.add), 'New followers', grow)
+        + card('handshake', 'ink', 'Completed collaborations', 'All your completed collaborations since you joined', mine.length, net ? 'Posted on ' + name : 'Brand campaigns delivered', '<div class="stat-foot"><b class="strong">' + inPer.length + '</b> ' + (yr ? 'this year' : 'in the ' + p.n.toLowerCase()) + '</div>');
+      document.querySelectorAll('[data-per]').forEach(function (e) { e.textContent = p.n; }); document.querySelectorAll('[data-plat]').forEach(function (e) { e.textContent = name; });
+      $('#an-based').textContent = 'Based on ' + (yr ? 'this year' : 'your ' + p.n.toLowerCase()) + (net ? ' on ' + name : '') + '.';
+      $('#an-eng').textContent = yr ? o.eng.toFixed(1) + '% engagement' : (o.engUp < 0 ? '' : '+') + o.engUp + '% engagement';
+      $('#an-eng-s').textContent = yr ? 'Your average since you joined.' : plat === 'fb' || plat === 'yt' ? 'Compared with the ' + p.vs.replace('vs ', '') + '.' : 'Your ' + (plat === 'tt' ? 'TikToks' : 'Reels') + ' are performing best.';
+      $('#an-plats').innerHTML = NET.filter(function (x) { return !plat || x[0] === plat; }).map(function (x) { var r = p[x[0]]; return '<div class="an-plat"><div class="pl"><i class="ph-fill ph-' + x[2] + '"></i><div><b>' + x[1] + '</b><small>' + n(FANS[x[0]]) + ' ' + (x[0] === 'yt' ? 'subscribers' : 'followers') + '</small></div></div><div class="rc"><small>Reach</small><span class="num">' + n(r[0]) + '</span></div>' + (yr ? '<span class="muted small">+' + n(r[6]) + ' new</span>' : up(pct(r[0], r[1]))) + '</div>'; }).join('');
+      // follower growth
+      var a = o.fans - o.add, ch = $('#an-chart'), pts = Array.from({ length: p.pts }, function (_, i) { var t = i / (p.pts - 1); return Math.round(a + o.add * (t + (i && i < p.pts - 1 ? Math.sin(i * 2.1) * .025 : 0))); });
+      $('#an-dates').textContent = p.dates;
+      $('#an-growth').innerHTML = '<span class="stat-val">' + n(o.fans) + '</span><span class="delta"><i class="ph-bold ph-arrow-up"></i>' + n(o.add) + '</span><span class="muted small">followers, up from ' + n(a) + '</span>';
+      ch.dataset.points = pts.join(','); ch.dataset.min = Math.max(0, a - o.add * .6); ch.dataset.labels = p.lab; ch.dataset.peak = n(o.fans) + ' followers'; ch.setAttribute('aria-label', 'Followers growing from ' + n(a) + ' to ' + n(o.fans) + ', ' + p.dates); if (ch._draw) ch._draw();
+      // who follows you: the audience today, so only the platform changes it
+      var A = AUD[plat], bar = function (l, v) { return '<div class="hbar"><span>' + l + '</span><div class="bar"><span style="--w:' + v + '%"></span></div><b>' + v + '%</b></div>'; }, G = [['Female', '#E31276'], ['Male', '#8B3DFF'], ['Other / not stated', '#FF9ED3']];
+      $('#an-age').innerHTML = ['Under 18', '18–24', '25–34', '35–44', '45–54', '55+'].map(function (l, i) { return bar(l, A[0][i]); }).join('');
+      $('#an-gen').innerHTML = '<div class="donut" style="background:conic-gradient(#E31276 0 ' + A[1][0] + '%,#8B3DFF 0 ' + (A[1][0] + A[1][1]) + '%,#FF9ED3 0)"><div class="in"><i class="ph-duotone ph-users-three"></i></div></div><div class="legend">' + G.map(function (g, i) { return '<div class="lg"><span class="sw" style="background:' + g[1] + '"></span>' + g[0] + '<b>' + A[1][i] + '%</b></div>'; }).join('') + '</div>';
+      $('#an-loc').innerHTML = ['United Kingdom', 'Ireland', 'United States', 'Canada', 'Other'].map(function (l, i) { return bar(l, A[2][i]); }).join('');
+      $('#an-city').innerHTML = ['Manchester', 'London', 'Liverpool', 'Leeds', 'Salford'].map(function (l, i) { return '<span class="tag">' + (i ? '' : '<i class="ph-fill ph-map-pin" style="color:var(--pink)"></i>') + l + ' ' + A[3][i] + '%</span>'; }).join('');
+      $('#an-local').textContent = 'Manchester is your biggest city, with ' + A[3][0] + '% of your ' + (net ? name + ' ' : '') + 'audience. Local brands love that, so mention your area in captions.';
+      // completed work in this period, most views first
+      var top = inPer.filter(function (w) { return w[10]; }).sort(function (x, y) { return y[10] - x[10]; });
+      var none = '<p class="an-none">No collaboration posts ' + (net ? 'on ' + name + ' ' : '') + 'in this period. ' + (plat === 'fb' || plat === 'yt' ? 'Your completed work is on Instagram and TikTok.' : 'Try a longer period.') + '</p>';
+      $('#an-top').innerHTML = top.length ? top.slice(0, 3).map(function (w) {
+        var v = !!w[9]; return '<article><div class="thumb tall' + (v ? ' vp-on" tabindex="0" role="button" aria-label="Play video: ' + esc(w[4]) : '') + '"><img src="' + IMG + w[8] + '" alt="' + esc(w[4]) + '">' + (v ? '<span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">' + w[9] + '</span>' : '') + '</div><h3><a href="../collaboration/?c=' + w[0] + '">' + esc(w[4]) + '</a></h3><small>' + esc(w[1]) + ' · ' + day(w[7]).slice(0, -5) + '</small><div class="meta"><span title="Views"><i class="ph-bold ph-' + (v ? 'play' : 'eye') + '"></i>' + k(w[10]) + '</span><span title="Likes"><i class="ph-bold ph-heart"></i>' + k(w[11]) + '</span><span title="Comments"><i class="ph-bold ph-chat-circle"></i>' + n(w[12]) + '</span></div></article>';
+      }).join('') : none;
+      var two = top.slice(0, 2);
+      $('#an-camp').innerHTML = two.length ? two.map(function (w) { return '<a class="li" href="../collaboration/?c=' + w[0] + '"><span class="logo-mark" style="width:48px;height:48px;font-size:' + (/BEAUTY|BRICKS/.test(w[3]) ? 9 : 11) + 'px;background:' + w[2] + '">' + w[3] + '</span><div class="li-main"><b>' + esc(w[1] + ' · ' + w[4]) + '</b><small>Delivered: ' + w[5] + '</small><div class="meta"><span title="Views"><i class="ph-bold ph-eye"></i>' + n(w[10]) + '</span><span title="Likes"><i class="ph-bold ph-heart"></i>' + n(w[11]) + '</span><span title="Comments"><i class="ph-bold ph-chat-circle"></i>' + n(w[12]) + '</span></div><span class="badge b-green no-dot mt-8">+' + w[13] + '% vs target</span></div></a>'; }).join('') : none;
+      $('#an-camp-n').hidden = !two.length; $('#an-camp-n span').textContent = (two.length > 1 ? 'Both campaigns beat their targets.' : 'This campaign beat its target.') + ' Brands can see this on your profile.';
+      $('#an-sum').textContent = yr ? 'You reached ' + n(o.reach) + ' people and gained ' + n(o.add) + ' followers since you joined, with an average engagement of ' + o.eng.toFixed(1) + '%.' : 'Growth in reach (+' + pct(o.reach, o.reach0).toFixed(1) + '%) and engagement (+' + (o.eng - o.eng0).toFixed(1) + ' pp)' + (net ? ' on ' + name : '') + ', with video content driving the highest results.';
+      last = { p: p, name: name, o: o, mine: mine, inPer: inPer, plat: plat, yr: yr, top: top };
+    }
+    draw();
+    $('#an-per').addEventListener('change', draw); $('#an-plat').addEventListener('change', draw);
+    // the report is a real file with the figures on screen
+    $('#an-export').addEventListener('click', function () {
+      var l = last, o = l.o, R = [['Social Tap analytics', 'Sarah M.'], ['Period', l.p.n + ' (' + l.p.dates + ')'], ['Platform', l.name], [], ['Followers', o.fans], ['New followers', o.add], ['Unique reach', o.reach], ['Impressions', o.imp], ['Engagement rate', o.eng.toFixed(1) + '%'], ['Completed collaborations', l.mine.length], ['Completed in this period', l.inPer.length], [], ['Platform', 'Followers', 'Reach', 'Impressions', 'Engagement', 'New followers']];
+      NET.forEach(function (x) { var r = l.p[x[0]]; if (!l.plat || l.plat === x[0]) R.push([x[1], FANS[x[0]], r[0], r[2], r[4].toFixed(1) + '%', r[6]]); });
+      R.push([], ['Brand', 'Collaboration', 'Date', 'Views', 'Likes', 'Comments']); l.top.forEach(function (w) { R.push([w[1], w[4], day(w[7]), w[10], w[11], w[12]]); });
+      var a = document.createElement('a'), name = 'Sarah-M-analytics-' + (l.p.n + (l.plat ? '-' + l.name : '')).replace(/\s+/g, '-') + '.csv';
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + R.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n')], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); C.toast(name + ' downloaded');
+    });
+    // Sync now: the time changes here and in Settings
+    var sy = $('#an-sync'), st = function () { var on = C.socials().filter(function (s) { return s.on; }); sy.hidden = !on.length; $('#an-synced').textContent = on.length ? 'Last synced ' + on.map(function (s) { return s.at; }).sort().pop() + ' (UK)' : 'No account is connected. Connect one in Settings.'; };
+    st();
+    sy.addEventListener('click', function () {
+      if (sy.disabled) return; sy.disabled = true; sy.textContent = 'Syncing…';
+      setTimeout(function () { C.socials().forEach(function (s) { if (s.on) C.setSocial(s.id, { on: true, at: C.now() }); }); st(); sy.disabled = false; sy.textContent = 'Sync now'; C.toast('Your accounts are up to date'); }, 1100);
+    });
+  })();
+</script>
 <script src="../../assets/app.js"></script>
 </body>
 </html>

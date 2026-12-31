@@ -96,6 +96,17 @@
       .st-proj > .thumb { grid-row: span 2; aspect-ratio: 1; }
       .st-proj .badge { align-self: start !important; justify-self: start; }
     }
+    /* QA 31 Dec: the campaign box looks like every other dropdown; projects open, with an options menu */
+    .sd-more select#sd-camp { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%230E0E12' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; height: 44px; padding: 0 36px 0 14px; flex: 0 1 auto; width: auto; max-width: 100%; }
+    .st-proj { position: relative; } .st-proj .sp-open { border: 0; padding: 0; width: 100%; cursor: pointer; display: block; }
+    .st-proj .sp-open:has(> i) { background: var(--purple-50); } .st-proj .sp-open > i { position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; line-height: 1; font-size: 40px; color: var(--purple); }
+    .st-proj .sp-open:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+    .sp-menu { position: absolute; z-index: 70; min-width: 170px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 6px; }
+    .sp-menu button { display: flex; width: 100%; gap: 10px; align-items: center; padding: 9px 12px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); text-align: left; cursor: pointer; }
+    .sp-menu button:is(:hover, :focus-visible) { background: var(--pink-50); outline: 0; } .sp-menu i { color: var(--pink); font-size: 16px; } .sp-menu .is-del, .sp-menu .is-del i { color: #C21F4A; }
+    #ed-text { line-height: 1.5; }
+    @media (max-width: 680px) { .sd-more select#sd-camp { width: 100%; flex: 1 1 100%; } }
+    @media (max-width: 380px) { .sd-more select#sd-camp { font-size: 12px; padding: 0 30px 0 12px; background-position: right 12px center; } }
   </style>
 </head>
 <body data-role="creator" data-page="studio">
@@ -109,7 +120,7 @@
     </div>
     <div class="actions">
       <a class="btn btn-ghost" href="../library/"><i class="ph-bold ph-images"></i>Content library</a>
-      <button class="btn btn-primary" data-open="m-new"><i class="ph-bold ph-plus"></i>New project</button>
+      <button class="btn btn-primary" type="button" data-new="video"><i class="ph-bold ph-plus"></i>New project</button>
     </div>
   </div>
 
@@ -125,15 +136,15 @@
     </form>
     <div class="st-ai-hint">
       <span>Try:</span>
-      <button class="chip" data-open="m-idea">A 30-second Instagram Reel for a coffee brand, fun and local</button>
-      <button class="chip" data-open="m-idea">3 Story frames for a brunch spot</button>
-      <button class="chip" data-open="m-idea">Captions for a skincare unboxing</button>
+      <button class="chip">A 30-second Instagram Reel for a coffee brand, fun and local</button>
+      <button class="chip">3 Story frames for a brunch spot</button>
+      <button class="chip">Captions for a skincare unboxing</button>
     </div>
     <div class="sd-more">
       <label class="btn btn-sm btn-ghost sd-file"><i class="ph-bold ph-paperclip"></i>Upload documents<input type="file" id="sd-file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png" aria-label="Upload documents for the AI to use"></label>
       <div class="sd-docs" id="sd-docs"></div>
       <label class="sr-only" for="sd-camp">Attach to a campaign</label>
-      <select class="select" id="sd-camp"><option value="grind">For: Grind &amp; Co. – Discover Our New Menu</option><option value="bloom">For: Bloom Beauty – Winter Skincare Range</option><option value="glow">For: GlowSkin – UGC Video Series</option><option value="gym">For: Local Gym – Open Day Campaign</option><option value="none">Not for a campaign (my own socials)</option></select>
+      <select class="select" id="sd-camp"><option value="grind">For: Grind &amp; Co. – Discover Our New Menu</option><option value="glowskin">For: GlowSkin – UGC Video Series</option><option value="localgym">For: Local Gym – Open Day Campaign</option><option value="travel">For: Travel Collective – Spring Escapes</option><option value="none">Not for a campaign (my own socials)</option></select>
     </div>
     <div class="sd-pick" id="sd-pick" hidden aria-live="polite"></div>
   </section>
@@ -143,18 +154,18 @@
 
   <section>
     <div class="st-tiles">
-      <button class="st-tile t-pink" data-open="m-new"><i class="ph-duotone ph-video-camera"></i><b>Create videos</b><span>Reels, Shorts, TikToks and longer videos</span><i class="ph-bold ph-arrow-up-right go"></i></button>
-      <button class="st-tile t-purple" data-open="m-new"><i class="ph-duotone ph-image"></i><b>Create images</b><span>Social posts, ads, thumbnails and more</span><i class="ph-bold ph-arrow-up-right go"></i></button>
-      <button class="st-tile t-blue" data-open="m-new"><i class="ph-duotone ph-article"></i><b>Scripts &amp; captions</b><span>AI-written scripts, post copy and hashtags</span><i class="ph-bold ph-arrow-up-right go"></i></button>
-      <button class="st-tile t-green" data-open="m-new"><i class="ph-duotone ph-squares-four"></i><b>Storyboards</b><span>Plan your content scene by scene</span><i class="ph-bold ph-arrow-up-right go"></i></button>
-      <button class="st-tile t-amber" data-open="m-new"><i class="ph-duotone ph-microphone"></i><b>Voice &amp; audio</b><span>Realistic voiceovers, intros, music and SFX</span><i class="ph-bold ph-arrow-up-right go"></i></button>
-      <button class="st-tile t-violet" data-open="m-new"><i class="ph-duotone ph-scissors"></i><b>Edit &amp; repurpose</b><span>Trim, reformat, add captions and repurpose content</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+      <button type="button" class="st-tile t-pink" data-new="video"><i class="ph-duotone ph-video-camera"></i><b>Create videos</b><span>Reels, Shorts, TikToks and longer videos</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+      <button type="button" class="st-tile t-purple" data-new="image"><i class="ph-duotone ph-image"></i><b>Create images</b><span>Social posts, ads, thumbnails and more</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+      <button type="button" class="st-tile t-blue" data-new="script"><i class="ph-duotone ph-article"></i><b>Scripts &amp; captions</b><span>AI-written scripts, post copy and hashtags</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+      <button type="button" class="st-tile t-green" data-new="board"><i class="ph-duotone ph-squares-four"></i><b>Storyboards</b><span>Plan your content scene by scene</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+      <button type="button" class="st-tile t-amber" data-new="audio"><i class="ph-duotone ph-microphone"></i><b>Voice &amp; audio</b><span>Realistic voiceovers, intros, music and SFX</span><i class="ph-bold ph-arrow-up-right go"></i></button>
+      <button type="button" class="st-tile t-violet" data-new="edit"><i class="ph-duotone ph-scissors"></i><b>Edit &amp; repurpose</b><span>Trim, reformat, add captions and repurpose content</span><i class="ph-bold ph-arrow-up-right go"></i></button>
     </div>
   </section>
 
   <section class="card">
     <div class="card-head">
-      <div><h2><i class="ph-duotone ph-target"></i>Create from a brand brief</h2><p>Turn a live opportunity into ready-to-create content with AI.</p></div>
+      <div><h2><i class="ph-duotone ph-target"></i>Create from a brand brief</h2><p>Turn a live brand brief into ready-to-create content with AI.</p></div>
       <span class="label-tag pink">Live brief</span>
     </div>
     <div class="st-brief">
@@ -163,7 +174,7 @@
         <div>
           <div class="who"><span class="logo-mark" style="width:44px;height:44px;font-size:11px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div><b>Grind &amp; Co. <i class="ph-fill ph-seal-check"></i></b><small>Discover Our New Menu</small></div></div>
           <p class="mt-12" style="font-size:14px">Create engaging social content to promote our new winter drinks and cakes.</p>
-          <div class="chips mt-12"><span class="tag">£150 + gifted menu</span><span class="tag">Manchester</span></div>
+          <div class="chips mt-12"><span class="tag">£150</span><span class="tag">Manchester</span></div>
         </div>
       </div>
       <div>
@@ -171,7 +182,7 @@
         <ul class="st-checks">
           <li><i class="ph-bold ph-check-circle"></i>Content ideas and angles</li>
           <li><i class="ph-bold ph-check-circle"></i>Script and caption suggestions</li>
-          <li><i class="ph-bold ph-check-circle"></i>Recommended formats (Reel, Story, Post)</li>
+          <li><i class="ph-bold ph-check-circle"></i>Recommended formats (Reel and Stories)</li>
           <li><i class="ph-bold ph-check-circle"></i>Visual style and shot list</li>
         </ul>
       </div>
@@ -180,43 +191,22 @@
         <ul class="st-dl">
           <li><span class="n">1×</span>Instagram Reel (up to 60s)</li>
           <li><span class="n">3×</span>Instagram Stories</li>
-          <li><span class="n">1×</span>Post (image or video)</li>
         </ul>
       </div>
       <div class="stack" style="gap:14px">
         <div><h3 style="margin-bottom:4px"><i class="ph-duotone ph-calendar-dots"></i>Deadline</h3><div class="st-date">20 Dec 2026</div><small class="muted">10 days left</small></div>
-        <a class="btn btn-primary" href="../collaboration/">Open brief <i class="ph-bold ph-arrow-right"></i></a>
+        <a class="btn btn-primary" href="../collaboration/?c=grind">Open brief <i class="ph-bold ph-arrow-right"></i></a>
       </div>
     </div>
   </section>
 
   <section class="card">
     <div class="card-head">
-      <div><h2><i class="ph-duotone ph-clock-counter-clockwise"></i>Your recent projects</h2><p>Continue working on drafts, review submissions and manage your content.</p></div>
-      <a class="link" href="../library/">View all projects <i class="ph-bold ph-arrow-right"></i></a>
+      <div><h2><i class="ph-duotone ph-clock-counter-clockwise"></i>Your recent projects</h2><p>Open a project to keep working on it, or use the three dots to rename, duplicate or delete it.</p></div>
+      <a class="link" href="../library/">Content library <i class="ph-bold ph-arrow-right"></i></a>
     </div>
-    <div class="grid g-4 st-projs">
-      <div class="st-proj">
-        <a href="../collaboration/" class="thumb wide"><img src="../../../img/post12.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:28</span></a>
-        <div class="row-between" style="align-items:flex-start"><div><b>Grind &amp; Co. – Menu Reel</b><small>Edited 2 hours ago</small></div><button class="dots" aria-label="More options" data-toast="Options: rename, duplicate, delete"><i class="ph-bold ph-dots-three"></i></button></div>
-        <span class="badge b-amber" style="align-self:flex-start">Draft</span>
-      </div>
-      <div class="st-proj">
-        <a href="../library/" class="thumb wide"><img src="../../../img/feed5.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:22</span></a>
-        <div class="row-between" style="align-items:flex-start"><div><b>Bloom Beauty – Skincare</b><small>Edited yesterday</small></div><button class="dots" aria-label="More options" data-toast="Options: rename, duplicate, delete"><i class="ph-bold ph-dots-three"></i></button></div>
-        <span class="badge b-blue" style="align-self:flex-start">In progress</span>
-      </div>
-      <div class="st-proj">
-        <a href="../library/" class="thumb wide"><img src="../../../img/post2.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:30</span></a>
-        <div class="row-between" style="align-items:flex-start"><div><b>Manchester Eats – Local Spots</b><small>Submitted 1 Dec 2026</small></div><button class="dots is-soon" aria-label="More options" aria-disabled="true" title="The options menu is coming soon" data-toast="The options menu is coming soon"><i class="ph-bold ph-dots-three"></i></button></div>
-        <span class="badge b-green" style="align-self:flex-start">Submitted</span>
-      </div>
-      <div class="st-proj">
-        <a href="../library/" class="thumb wide"><img src="../../../img/feed4.jpg" alt=""><span class="play"><i class="ph-fill ph-play"></i></span><span class="dur">0:24</span></a>
-        <div class="row-between" style="align-items:flex-start"><div><b>CityFit Gym – New Year</b><small>Edited 29 Nov 2026</small></div><button class="dots" aria-label="More options" data-toast="Options: rename, duplicate, delete"><i class="ph-bold ph-dots-three"></i></button></div>
-        <span class="badge b-amber" style="align-self:flex-start">Draft</span>
-      </div>
-    </div>
+    <div class="grid g-4 st-projs" id="sp-list" data-paginate="4" data-noun="projects" data-pg-noempty></div>
+    <p class="muted small" id="sp-none" hidden>No projects yet. Start one with "New project" or save an AI idea.</p>
   </section>
 
   <section class="card card-soft st-quick">
@@ -233,25 +223,12 @@
   <div class="modal-box" style="width:min(620px,100%)">
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
     <span class="label-tag pink">AI idea</span>
-    <h2 id="m-idea-t" class="mt-12" style="font-size:24px;font-weight:900">“Winter at the corner café”</h2>
-    <p class="muted mt-8" id="m-idea-sub">30-second Instagram Reel · fun, local, warm · made with OpenAI + Canva</p>
-    <div class="st-idea">
-      <h4>Hook (first 3 seconds)</h4>
-      <p>“POV: you found Manchester's cosiest winter menu and it's only a 5-minute walk away.”</p>
-      <h4>Shot list</h4>
-      <ol>
-        <li>Close-up: milk being poured into a spiced latte (slow motion)</li>
-        <li>Walk-in shot through the door, rain outside, warm light inside</li>
-        <li>Quick cuts of the three new cakes, one bite each</li>
-        <li>Face to camera: your honest favourite and why</li>
-        <li>End card: shop name, address and “new winter menu”</li>
-      </ol>
-      <h4>Caption</h4>
-      <p>Found my new winter hideout ☕️ The gingerbread latte is unreal. Who's coming? #ManchesterFood #WinterMenu #ShopLocal</p>
-    </div>
+    <h2 id="m-idea-t" class="mt-12" style="font-size:24px;font-weight:900"></h2>
+    <p class="muted mt-8" id="m-idea-sub"></p>
+    <div class="st-idea" id="m-idea-b"></div>
     <div class="row wrap mt-16" style="justify-content:flex-end">
-      <button class="btn btn-ghost" data-toast="Generating a new idea…"><i class="ph-bold ph-arrows-clockwise"></i>Regenerate</button>
-      <button class="btn btn-primary" data-toast="Idea saved to your projects" data-close><i class="ph-bold ph-floppy-disk"></i>Save to projects</button>
+      <button class="btn btn-ghost" type="button" id="id-again"><i class="ph-bold ph-arrows-clockwise"></i><span>Regenerate</span></button>
+      <button class="btn btn-primary" type="button" id="id-save"><i class="ph-bold ph-floppy-disk"></i>Save to projects</button>
     </div>
   </div>
 </div>
@@ -275,59 +252,64 @@
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
     <h2 id="m-new-t" style="font-size:22px;font-weight:900">Start a new project</h2>
     <p class="muted mt-8">Pick what you want to make. You can switch tools at any time.</p>
-    <div class="grid g-2 mt-16" data-single style="gap:10px">
-      <button class="opt opt-sm is-on"><i class="ph-duotone ph-video-camera"></i><b>Video</b></button>
-      <button class="opt opt-sm"><i class="ph-duotone ph-image"></i><b>Image</b></button>
-      <button class="opt opt-sm"><i class="ph-duotone ph-article"></i><b>Script or caption</b></button>
-      <button class="opt opt-sm"><i class="ph-duotone ph-squares-four"></i><b>Storyboard</b></button>
-      <button class="opt opt-sm"><i class="ph-duotone ph-microphone"></i><b>Voice or audio</b></button>
-      <button class="opt opt-sm"><i class="ph-duotone ph-scissors"></i><b>Edit existing</b></button>
+    <div class="grid g-2 mt-16" data-single style="gap:10px" id="np-type">
+      <button type="button" class="opt opt-sm is-on" data-k="video"><i class="ph-duotone ph-video-camera"></i><b>Video</b></button>
+      <button type="button" class="opt opt-sm" data-k="image"><i class="ph-duotone ph-image"></i><b>Image</b></button>
+      <button type="button" class="opt opt-sm" data-k="script"><i class="ph-duotone ph-article"></i><b>Script or caption</b></button>
+      <button type="button" class="opt opt-sm" data-k="board"><i class="ph-duotone ph-squares-four"></i><b>Storyboard</b></button>
+      <button type="button" class="opt opt-sm" data-k="audio"><i class="ph-duotone ph-microphone"></i><b>Voice or audio</b></button>
+      <button type="button" class="opt opt-sm" data-k="edit"><i class="ph-duotone ph-scissors"></i><b>Edit existing</b></button>
     </div>
-    <div class="field mt-16"><label for="np-for">Who is it for?</label>
-      <select class="select" id="np-for"><option>Grind &amp; Co. – Discover Our New Menu</option><option>Bloom Beauty – Winter Range</option><option>My own socials</option></select></div>
-    <div class="field mt-12"><label for="np-tool">AI tool</label>
-      <select class="select" id="np-tool"><option>Let Social Tap choose</option><option>OpenAI</option><option>Claude</option><option>Gemini</option><option>HeyGen</option><option>Canva</option></select></div>
+    <div class="field mt-16"><label for="np-name">Project name</label><input class="input" id="np-name" maxlength="60" placeholder="e.g. Open Day teaser" aria-describedby="np-name-e"><small class="field-err" id="np-name-e" hidden>Give your project a name</small></div>
+    <div class="field mt-12"><label for="np-brief">What is it about? <span class="muted">(optional)</span></label><textarea class="textarea" id="np-brief" rows="3" maxlength="500" placeholder="The idea, the message and anything you must show"></textarea></div>
+    <div class="field mt-12"><label for="np-for">Who is it for?</label><select class="select" id="np-for"></select></div>
+    <div class="field mt-12"><label for="np-tool">AI tool</label><select class="select" id="np-tool"></select><span class="hint">Only the tools you have connected are listed.</span></div>
     <div class="row wrap mt-16" style="justify-content:flex-end">
       <button class="btn btn-ghost" data-close>Cancel</button>
-      <button class="btn btn-primary" data-toast="Project created · Opening the editor" data-close><i class="ph-bold ph-sparkle"></i>Create project</button>
+      <button class="btn btn-primary" type="button" id="np-go"><i class="ph-bold ph-sparkle"></i>Create project</button>
     </div>
   </div>
 </div>
 
-<!-- Manage connections -->
-<div class="modal" id="m-manage" role="dialog" aria-modal="true" aria-labelledby="m-manage-t">
-  <div class="modal-box">
+<!-- Project editor -->
+<div class="modal" id="m-edit" role="dialog" aria-modal="true" aria-labelledby="m-edit-t">
+  <div class="modal-box" style="width:min(680px,100%)">
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
-    <h2 id="m-manage-t" style="font-size:22px;font-weight:900">Manage connections</h2>
-    <p class="muted mt-8">Turn AI tools on or off. Disconnecting won't delete anything you've made.</p>
-    <div class="list mt-16">
-      <div class="li"><span class="st-logo"><img src="../../../img/logos/openai.svg" alt=""></span><div class="li-main"><b>OpenAI</b><small>Scripts, captions, images</small></div><label class="toggle"><input type="checkbox" checked aria-label="OpenAI"><span></span></label></div>
-      <div class="li"><span class="st-logo" style="background:#FBEDE6;color:#D9773F"><i class="ph-bold ph-asterisk"></i></span><div class="li-main"><b>Claude</b><small>Scripts, captions, ideas</small></div><label class="toggle"><input type="checkbox" checked aria-label="Claude"><span></span></label></div>
-      <div class="li"><span class="st-logo" style="background:#EAF0FF;color:#4A7BFF"><i class="ph-fill ph-sparkle"></i></span><div class="li-main"><b>Gemini</b><small>Ideas, images, video</small></div><label class="toggle"><input type="checkbox" checked aria-label="Gemini"><span></span></label></div>
-      <div class="li"><span class="st-logo" style="background:#0E0E12;color:#fff;font-family:var(--f-display);font-weight:900">R</span><div class="li-main"><b>Runway</b><small>Video generation and editing</small></div><label class="toggle"><input type="checkbox" aria-label="Runway"><span></span></label></div>
-      <div class="li"><span class="st-logo" style="background:#F1ECFF;color:#6B4BFF"><i class="ph-fill ph-play"></i></span><div class="li-main"><b>HeyGen</b><small>Talking-head video</small></div><label class="toggle"><input type="checkbox" checked aria-label="HeyGen"><span></span></label></div>
-      <div class="li"><span class="st-logo"><i class="ph-fill ph-pause"></i></span><div class="li-main"><b>ElevenLabs</b><small>Voiceovers and audio</small></div><label class="toggle"><input type="checkbox" aria-label="ElevenLabs"><span></span></label></div>
-      <div class="li"><span class="st-logo" style="background:#E6F7FB"><img src="../../../img/logos/canva.svg" alt=""></span><div class="li-main"><b>Canva</b><small>Design and templates</small></div><label class="toggle"><input type="checkbox" checked aria-label="Canva"><span></span></label></div>
+    <span class="label-tag pink" id="ed-kind"></span>
+    <h2 id="m-edit-t" class="mt-12" style="font-size:22px;font-weight:900">Project editor</h2>
+    <p class="muted small mt-8" id="ed-when"></p>
+    <div class="field mt-16"><label for="ed-name">Project name</label><input class="input" id="ed-name" maxlength="60" aria-describedby="ed-name-e"><small class="field-err" id="ed-name-e" hidden>Give your project a name</small></div>
+    <div class="grid g-2 mt-12" style="gap:14px">
+      <div class="field"><label for="ed-for">Who is it for?</label><select class="select" id="ed-for"></select></div>
+      <div class="field"><label for="ed-tool">AI tool</label><select class="select" id="ed-tool"></select></div>
     </div>
-    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-primary" data-toast="Connections updated" data-close>Save changes</button></div>
+    <div class="field mt-12"><label for="ed-brief">Brief</label><textarea class="textarea" id="ed-brief" rows="3" maxlength="500" placeholder="The idea, the message and anything you must show"></textarea></div>
+    <div class="field mt-12"><label for="ed-text" id="ed-text-l">Script or caption</label><textarea class="textarea" id="ed-text" rows="9" placeholder="Write here, or let AI write a first draft"></textarea></div>
+    <button class="btn btn-sm btn-soft mt-12" type="button" id="ed-ai"><i class="ph-bold ph-sparkle"></i><span></span></button>
+    <div class="row wrap mt-16" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-close>Close</button>
+      <button class="btn btn-primary" type="button" id="ed-save"><i class="ph-bold ph-floppy-disk"></i>Save project</button>
+    </div>
   </div>
 </div>
 
-<!-- Add API key -->
-<div class="modal" id="m-key" role="dialog" aria-modal="true" aria-labelledby="m-key-t">
-  <div class="modal-box">
+<!-- Rename a project -->
+<div class="modal" id="m-name" role="dialog" aria-modal="true" aria-labelledby="m-name-t">
+  <div class="modal-box" style="width:min(460px,100%)">
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
-    <h2 id="m-key-t" style="font-size:22px;font-weight:900">Add an API key</h2>
-    <p class="muted mt-8">Use your own account with an AI provider. Usage is billed by that provider.</p>
-    <form class="stack mt-16" style="gap:14px">
-      <div class="field"><label for="k-prov">Provider</label><select class="select" id="k-prov"><option>OpenAI</option><option>Claude</option><option>Gemini</option><option>Runway</option><option>HeyGen</option><option>ElevenLabs</option><option>Midjourney</option><option>Google Veo</option></select></div>
-      <div class="field"><label for="k-key">API key</label><div class="input-ic"><i class="ph-bold ph-key"></i><input class="input" id="k-key" type="password" placeholder="Paste your key here" autocomplete="off"></div><span class="hint">Stored encrypted. Only used when you generate content.</span></div>
-      <label class="check"><input type="checkbox" checked> Warn me before a single job costs more than £5</label>
-    </form>
-    <div class="row wrap mt-16" style="justify-content:flex-end">
-      <button class="btn btn-ghost" data-close>Cancel</button>
-      <button class="btn btn-primary" data-toast="API key added" data-close><i class="ph-bold ph-check"></i>Add key</button>
-    </div>
+    <h2 id="m-name-t" style="font-size:22px;font-weight:900">Rename project</h2>
+    <div class="field mt-16"><label for="rn-name">Project name</label><input class="input" id="rn-name" maxlength="60" aria-describedby="rn-name-e"><small class="field-err" id="rn-name-e" hidden>Give your project a name</small></div>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" type="button" id="rn-go">Save name</button></div>
+  </div>
+</div>
+
+<!-- Delete a project -->
+<div class="modal" id="m-del" role="dialog" aria-modal="true" aria-labelledby="m-del-t">
+  <div class="modal-box" style="width:min(460px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 id="m-del-t" style="font-size:22px;font-weight:900;padding-right:44px;overflow-wrap:anywhere"></h2>
+    <p class="muted mt-8">The brief and the text go too. Content in your library stays. You can't undo this.</p>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" type="button" id="dl-go">Delete project</button></div>
   </div>
 </div>
 
@@ -335,13 +317,155 @@
 <script src="../../assets/app.js"></script>
 <script src="../../assets/ai-connect.js"></script>
 <script>
-  // Connect buttons flip to a Connected badge (the toast comes from data-toast)
-  document.querySelectorAll('.st-connect').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var s = document.createElement('span'); s.className = 'badge b-green'; s.textContent = 'Connected';
-      setTimeout(function () { b.replaceWith(s); }, 0);
+  // Projects: kept in this browser (st-cr-projects), newest first. Work that is in the library shows the library's own status (QA 31 Dec).
+  window.stProj = (function () {
+    var KEY = 'st-cr-projects', $ = function (q, r) { return (r || document).querySelector(q); }, $$ = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
+    var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var toast = function (t, w) { window.stToast(t, w); }, read = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+    var CAMP = { grind: 'Grind & Co. – Discover Our New Menu', glowskin: 'GlowSkin – UGC Video Series', localgym: 'Local Gym – Open Day Campaign', travel: 'Travel Collective – Spring Escapes', none: 'My own socials' };
+    var PIC = { grind: 'post12.jpg', glowskin: 'cr-serum.webp', localgym: 'cr-gym.webp', travel: 'post3.jpg' };
+    var KIND = { video: ['Video', 'video-camera'], image: ['Image', 'image'], script: ['Script or caption', 'article'], board: ['Storyboard', 'squares-four'], audio: ['Voice or audio', 'microphone'], edit: ['Edit existing', 'scissors'] };
+    var SEED = [
+      { id: 'p-grind', n: 'Grind & Co. – Menu Reel', k: 'video', c: 'grind', img: 'post12.jpg', dur: '0:28', when: 'Edited 2 hours ago', lib: 'grind-reel', st: 'Changes requested', brief: 'A warm, honest Reel about the new winter menu. Film in the shop and tag @grindandco.', text: 'Hook: "Your new winter hideout is a 5-minute walk away."\n1. Latte art pour, close up\n2. Walk in from the rain, warm light inside\n3. The three new cakes, one bite each\n4. Your honest favourite, to camera\nEnd: "Here until February."' },
+      { id: 'p-gym', n: 'Local Gym – Open Day Reel', k: 'video', c: 'localgym', img: 'cr-gym.webp', dur: '0:34', when: 'Edited 7 Dec 2026', lib: 'gym-reel', st: 'Draft', brief: 'Show how friendly the gym is and invite people to the open day.', text: 'Hook: "Never been to a gym? Come with me."\n1. Walk in, say hi at the desk\n2. Quick tour: weights, studio, café\n3. Try one class for 10 seconds\nEnd: "Free open day. Bring a friend."' },
+      { id: 'p-glow', n: 'GlowSkin – UGC Video Series', k: 'video', c: 'glowskin', img: 'cr-serum.webp', dur: '0:22', when: 'Sent 6 Dec 2026', lib: 'glow-1', st: 'Awaiting approval', brief: 'Three short videos using the serum in a morning routine. Natural light, no filters.', text: 'Video 1: first use, texture on the hand\nVideo 2: two drops, morning routine\nVideo 3: one week later, honest thoughts' },
+      { id: 'p-mcr', n: 'Manchester Eats – Local Spots', k: 'video', c: 'mcr', img: 'cr-streetfood.webp', dur: '0:30', when: 'Completed and paid 2 Dec 2026', lib: 'mcr-tour', st: 'Completed', brief: 'A quick tour of three street food spots in Manchester.', text: 'Hook: "Three lunches under £8 in Manchester."\n1. Bao by the canal\n2. Loaded fries at the market\n3. Something sweet to finish' },
+      { id: 'p-stories', n: 'Grind & Co. – Winter Menu Stories', k: 'image', c: 'grind', img: 'cr-latte.webp', when: 'Edited 5 Dec 2026', lib: 'grind-stories', st: 'Draft', brief: '3 Instagram Stories for the winter menu.', text: 'Story 1: "Guess what is back" with the cup\nStory 2: poll, gingerbread or spiced latte?\nStory 3: address and "here until February"' },
+      { id: 'p-taste', n: 'Brunch Taste Test', k: 'video', c: 'none', img: 'cr-brunch.webp', dur: '0:28', when: 'Edited 30 Nov 2026', lib: 'taste', st: 'Draft', brief: 'For my own socials: three brunch plates, one winner.', text: 'Hook: "Three brunches, one winner."\nRate each plate out of 10.\nEnd: "Where should I go next?"' }
+    ];
+    var L = read(KEY); if (!Array.isArray(L)) L = SEED;
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(L)); return true; } catch (e) { toast('This browser didn\'t let us save your project', 'warn'); return false; } }
+    function status(p) {
+      if (!p.lib) return p.st || 'Draft';
+      var s = read('st-lib-state') || {}, f = read('st-fb-state'), it = (s.items || {})[p.lib];
+      if (p.lib === 'grind-reel' && f && f.grind && f.grind.sent) return 'Awaiting approval';
+      return it && it.st || p.st;
+    }
+    var COL = { Draft: 'b-amber', 'Changes requested': 'b-red', 'Awaiting approval': 'b-blue', Completed: 'b-green' };
+    var grid = $('#sp-list');
+    function draw() {
+      grid.innerHTML = L.map(function (p) {
+        var s = status(p), pic = p.img, k = KIND[p.k] || KIND.video;
+        return '<div class="st-proj" data-pid="' + esc(p.id) + '"><button type="button" class="thumb wide sp-open" data-sp="open" aria-label="Open project: ' + esc(p.n) + '">' + (pic ? '<img src="../../../img/' + esc(pic) + '" alt="">' : '<i class="ph-duotone ph-' + k[1] + '"></i>') + (p.dur ? '<span class="dur">' + esc(p.dur) + '</span>' : '') + '</button>'
+          + '<div class="row-between" style="align-items:flex-start"><div style="min-width:0"><b style="overflow-wrap:anywhere">' + esc(p.n) + '</b><small>' + esc(p.when) + '</small></div><button class="dots" type="button" data-sp="menu" aria-haspopup="menu" aria-expanded="false" aria-label="More options: ' + esc(p.n) + '"><i class="ph-bold ph-dots-three"></i></button></div>'
+          + '<span class="badge ' + (COL[s] || 'b-green') + '" style="align-self:flex-start">' + esc(s) + '</span></div>';
+      }).join('');
+      $('#sp-none').hidden = !!L.length;
+      grid.dispatchEvent(new Event('pg-refresh'));
+    }
+    var get = function (id) { return L.filter(function (p) { return p.id === id; })[0]; };
+    function add(p) { p.id = p.id || 'p-' + Date.now(); p.st = p.st || 'Draft'; p.when = 'Edited just now'; if (!p.img && /video|image|board|edit/.test(p.k)) p.img = PIC[p.c] || ''; L.unshift(p); save(); draw(); return p; }
+    // pop-ups swap, never stack
+    function openM(id) { $$('.modal.is-on').forEach(function (m) { if (m.id !== id) m.classList.remove('is-on'); }); document.getElementById(id).classList.add('is-on'); }
+    function closeM(id) { document.getElementById(id).classList.remove('is-on'); }
+    function need(id) { var i = $('#' + id), miss = !i.value.trim(); $('#' + id + '-e').hidden = !miss; if (miss) { i.setAttribute('aria-invalid', 'true'); i.focus(); } else i.removeAttribute('aria-invalid'); return miss; }
+    ['np-name', 'ed-name', 'rn-name'].forEach(function (id) { $('#' + id).addEventListener('input', function () { if (this.value.trim()) { $('#' + id + '-e').hidden = true; this.removeAttribute('aria-invalid'); } }); });
+    function focusCard(id) { var c = $$('.st-proj', grid).filter(function (e) { return e.dataset.pid === id; })[0], b = c && $('.dots', c); if (b) b.focus({ preventScroll: true }); }
+
+    // ---- lists in the forms: the live collaborations, and only the AI tools that are connected ----
+    function fors(sel, v) { sel.innerHTML = (v === 'mcr' ? '<option value="mcr">Manchester Eats – Local Spots</option>' : '') + Object.keys(CAMP).map(function (k) { return '<option value="' + k + '">' + esc(CAMP[k]) + '</option>'; }).join(''); sel.value = v || 'grind'; }
+    function tools(sel, v) { var on = stAI.list('creator'); sel.innerHTML = '<option value="">' + (on.length ? 'Let Social Tap choose' : 'Social Tap AI (£' + stAI.PRICE.toFixed(2) + ' per creation)') + '</option>' + on.map(function (id) { return '<option value="' + id + '">' + esc(stAI.byId(id).n) + '</option>'; }).join(''); sel.value = v && on.indexOf(v) > -1 ? v : ''; }
+    fors($('#np-for')); tools($('#np-tool'));
+    document.addEventListener('st-ai-change', function () { tools($('#np-tool'), $('#np-tool').value); tools($('#ed-tool'), $('#ed-tool').value); edAi(); });
+
+    // ---- new project ----
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-new]'); if (!b) return;
+      $$('#np-type .opt').forEach(function (o) { o.classList.toggle('is-on', o.dataset.k === (b.dataset.new || 'video')); });
+      $('#np-name').value = ''; $('#np-brief').value = ''; $('#np-name-e').hidden = true; $('#np-name').removeAttribute('aria-invalid'); fors($('#np-for')); tools($('#np-tool'));
+      openM('m-new'); setTimeout(function () { $('#np-name').focus({ preventScroll: true }); }, 30);
     });
-  });
+    $('#np-go').addEventListener('click', function () {
+      if (need('np-name')) return;
+      var p = add({ n: $('#np-name').value.trim(), brief: $('#np-brief').value.trim(), k: $('#np-type .is-on').dataset.k, c: $('#np-for').value, tool: $('#np-tool').value, text: '' });
+      edit(p); toast('Project created');
+    });
+
+    // ---- the editor ----
+    var cur = null;
+    function edAi() { var on = stAI.list('creator'), t = $('#ed-tool').value; $('#ed-ai span').textContent = t ? 'Write a draft with ' + stAI.byId(t).n : on.length ? 'Write a draft with AI' : 'Write a draft with Social Tap AI · £' + stAI.PRICE.toFixed(2); }
+    function edit(p) {
+      cur = p.id; $('#ed-kind').textContent = (KIND[p.k] || KIND.video)[0]; $('#ed-when').textContent = p.when + ' · ' + status(p);
+      $('#ed-name').value = p.n; $('#ed-brief').value = p.brief || ''; $('#ed-text').value = p.text || ''; $('#ed-name-e').hidden = true; $('#ed-name').removeAttribute('aria-invalid');
+      $('#ed-text-l').textContent = { image: 'Text and caption', board: 'Scenes, one per line', audio: 'Voiceover script' }[p.k] || 'Script or caption';
+      fors($('#ed-for'), p.c); tools($('#ed-tool'), p.tool); edAi(); openM('m-edit'); setTimeout(function () { $('#ed-text').focus({ preventScroll: true }); $('#m-edit .modal-box').scrollTop = 0; }, 30);
+    }
+    function keep() {
+      var p = get(cur); if (!p || need('ed-name')) return null;
+      p.n = $('#ed-name').value.trim(); p.brief = $('#ed-brief').value.trim(); p.text = $('#ed-text').value; p.tool = $('#ed-tool').value;
+      if (p.c !== $('#ed-for').value) { p.c = $('#ed-for').value; if (!p.lib) p.img = /video|image|board|edit/.test(p.k) ? PIC[p.c] || '' : ''; }
+      p.when = 'Edited just now'; L = [p].concat(L.filter(function (x) { return x !== p; })); if (!save()) return null; draw(); return p;
+    }
+    $('#ed-tool').addEventListener('change', edAi);
+    $('#ed-save').addEventListener('click', function () { var p = keep(); if (p) { closeM('m-edit'); focusCard(p.id); toast('Project saved'); } });
+    function draft() { var p = get(cur), t = $('#ed-text'); t.value = stIdeas.text([p.n, $('#ed-brief').value].join(' '), p.k, $('#ed-for').value, p.turn = (p.turn || 0) + 1); }
+    $('#ed-ai').addEventListener('click', function () {
+      if (stAI.list('creator').length) { draft(); toast('Draft ready. Change anything you like, then save'); return; }
+      stProj.pay($('#ed-name').value.trim() || 'Your project', function () { openM('m-edit'); draft(); });
+    });
+
+    // ---- the three dots: open, rename, duplicate, delete ----
+    var menu = null, act = null;
+    function shut(focus) { if (!menu) return; var b = menu._b; menu.remove(); menu = null; b.setAttribute('aria-expanded', 'false'); b.closest('.st-proj').style.zIndex = ''; if (focus) b.focus({ preventScroll: true }); }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sp]'), card = e.target.closest('.st-proj'), p = card && get(card.dataset.pid), k = b && b.dataset.sp;
+      if (menu && k !== 'menu') setTimeout(shut, 0);
+      if (!b || !p) return; act = p.id;
+      if (k === 'menu') {
+        var same = menu && menu._b === b; shut(); if (same) return;
+        menu = document.createElement('div'); menu.className = 'sp-menu'; menu._b = b; menu.setAttribute('role', 'menu');
+        menu.innerHTML = [['open', 'pencil-simple', 'Open'], ['name', 'textbox', 'Rename'], ['copy', 'copy', 'Duplicate'], ['del', 'trash', 'Delete']].map(function (m) { return '<button type="button" role="menuitem" data-sp="' + m[0] + '"' + (m[0] === 'del' ? ' class="is-del"' : '') + '><i class="ph-bold ph-' + m[1] + '"></i>' + m[2] + '</button>'; }).join('');
+        var r = b.getBoundingClientRect(), c = card.getBoundingClientRect(); menu.style.top = r.bottom - c.top + 4 + 'px'; menu.style.right = c.right - r.right + 'px';
+        card.style.zIndex = 6; card.appendChild(menu); b.setAttribute('aria-expanded', 'true'); $('button', menu).focus({ preventScroll: true });
+        var low = menu.getBoundingClientRect().bottom - innerHeight + 90; if (low > 0) scrollBy({ top: low, behavior: 'smooth' });
+      }
+      if (k === 'open') edit(p);
+      if (k === 'name') { $('#rn-name').value = p.n; $('#rn-name-e').hidden = true; $('#rn-name').removeAttribute('aria-invalid'); openM('m-name'); setTimeout(function () { $('#rn-name').select(); }, 30); }
+      if (k === 'copy') { var q = JSON.parse(JSON.stringify(p)); q.id = ''; q.n = (p.n + ' (copy)').slice(0, 60); q.st = 'Draft'; delete q.lib; add(q); focusCard(L[0].id); toast('Copy made: ' + q.n); }
+      if (k === 'del') { $('#m-del-t').textContent = 'Delete "' + p.n + '"?'; openM('m-del'); setTimeout(function () { $('#dl-go').focus({ preventScroll: true }); }, 30); }
+    });
+    addEventListener('keydown', function (e) {
+      if (!menu) return; var l = $$('button', menu), i = l.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); shut(true); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); } else if (e.key === 'Tab') shut();
+    });
+    function rename() { if (need('rn-name')) return; var p = get(act); p.n = $('#rn-name').value.trim(); save(); draw(); closeM('m-name'); focusCard(p.id); toast('Project renamed'); }
+    $('#rn-go').addEventListener('click', rename); $('#rn-name').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); rename(); } });
+    $('#dl-go').addEventListener('click', function () { var p = get(act); L = L.filter(function (x) { return x !== p; }); save(); draw(); closeM('m-del'); toast('"' + p.n + '" deleted'); });
+    draw();
+    return { CAMP: CAMP, add: add, edit: edit, get: get, byLib: function (id) { return L.filter(function (p) { return p.lib === id; })[0]; }, focus: focusCard, openM: openM, pay: null };
+  })();
+
+  // Demo ideas: about what was asked for (coffee, skincare, brunch, gym, travel), in the shape that was asked for (C-146)
+  window.stIdeas = (function () {
+    var T = {
+      coffee: { re: /coffee|caf[eé]|latte|espresso|winter menu|bakery/i, camp: 'grind', t: ['Winter at the corner café', 'Five minutes of warm'], h: ['POV: you found Manchester\'s cosiest winter menu and it\'s only a 5-minute walk away.', 'Rain outside, spiced latte inside. Come with me.'], s: ['Close-up: milk poured into a spiced latte, in slow motion', 'Walk in through the door, rain outside and warm light inside', 'Quick cuts of the new cakes, one bite each', 'To camera: your honest favourite and why', 'End card: shop name, address and "new winter menu"'], f: ['The latte pour with "Guess what is back"', 'A poll: gingerbread or spiced latte?', 'The shop front with the address and "here until February"'], c: ['Found my new winter hideout ☕️ The gingerbread latte is unreal. Who\'s coming?', 'Rainy day plan: this window seat and one more cake.', 'New winter menu, same friendly faces. Tell me your order below.', 'If you need me, I\'m here until February.'], g: '#ManchesterFood #WinterMenu #ShopLocal' },
+      skin: { re: /skin|serum|cream|beauty|glow|moistur|cleanser/i, camp: 'glowskin', t: ['First drop: a skincare unboxing', 'What\'s really in the box'], h: ['My skin always gives up in December, so let\'s see what\'s in this box.', 'Unboxing my new skincare. No filter, just daylight.'], s: ['Hands open the box by a window, no music yet', 'Hold each bottle still so the name can be read', 'Texture on the back of the hand, close up', 'To camera: first impression and who it would suit', 'End card: product name and "honest review in a week"'], f: ['The closed box with "Guess what came today"', 'Texture on skin with a slider: how dewy?', 'All the products in a row with "Questions? Ask me"'], c: ['Unboxing day 🧴 Two drops, morning and night. I\'ll tell you honestly how it goes.', 'It sinks in fast and doesn\'t feel sticky. Full review in a week.', 'Dry winter skin club, this one is for you. What should I try first?', 'Opened it, loved the texture, now the real test starts.'], g: '#Skincare #Unboxing #HonestReview' },
+      brunch: { re: /brunch|breakfast|pancake|egg|food|restaurant|lunch|plate|dinner/i, camp: '', t: ['Brunch worth getting up for', 'One table, three plates'], h: ['This is your sign to cancel nothing and go for brunch.', 'Three plates, one winner. Let\'s go.'], s: ['Table from above as the plates arrive', 'One slow close-up of the best bite', 'The room: light, people, a coffee being poured', 'To camera: score out of 10', 'End card: name, area and price'], f: ['The full table from above with "Rate this brunch"', 'A close-up bite with a poll: sweet or savoury?', 'The front door with the address and opening times'], c: ['Brunch update: the bar has moved. 9 out of 10 🍳', 'Sweet or savoury? Wrong answers only.', 'Saving this one for a slow Sunday.', 'Bring a friend. You\'ll want to share.'], g: '#BrunchManchester #WeekendPlans #LocalFood' },
+      gym: { re: /gym|fitness|workout|yoga|class|open day|training plan/i, camp: 'localgym', t: ['Come with me to the open day', 'First day at the gym'], h: ['Never been to a gym? Come with me.', 'I was nervous for about four minutes. Here\'s what happened.'], s: ['Walk in and say hi at the desk', 'Quick tour: weights, studio, café', 'Try one class for ten seconds', 'To camera: what surprised you', 'End card: open day date and "bring a friend"'], f: ['Trainers on the floor with "Day one"', 'A poll: weights or a class?', 'The open day date and a link sticker'], c: ['Day one done 💪 Nobody stared, everybody helped.', 'Free open day. Bring a friend and your worst playlist.', 'You don\'t need to be fit to start. That\'s the point.', 'Trying the class I always walk past.'], g: '#LocalGym #OpenDay #StartSomewhere' },
+      travel: { re: /travel|trip|escape|holiday|city break|hotel|spring/i, camp: 'travel', t: ['48 hours somewhere new', 'A small spring escape'], h: ['Two days, one bag, zero plans. Come with me.', 'The spring break I would book again tomorrow.'], s: ['Bag closing, train or plane window', 'First street you walk down, no filter', 'One local meal and what it cost', 'To camera: the one thing not to miss', 'End card: where it was and how long it takes'], f: ['The view from the window with "Guess where"', 'A poll: city or coast?', 'Three tips on one frame'], c: ['Two days was enough to fall for this place 🌍', 'Pack light, walk a lot, eat everything.', 'Save this for your next long weekend.', 'My honest list: what was worth it and what wasn\'t.'], g: '#SpringEscapes #CityBreak #TravelTips' }
+    };
+    var BY = { grind: 'coffee', glowskin: 'skin', localgym: 'gym', travel: 'travel' };
+    function topic(t, camp) { for (var k in T) if (T[k].re.test(t)) return T[k]; return camp && T[BY[camp]] || null; }
+    function own(t) {   // anything else: built from the person's own words
+      var s = String(t).replace(/\s+/g, ' ').trim().replace(/^(please |can you |i('d| would) like (to )?|make |create |write |a |an |the |some |\d+ )+/i, '').replace(/^.{0,40}?\b(poster|captions?|reels?|videos?|scripts?|posts?|photos?|images?|voiceovers?|frames?|stor(y|ies)|tiktoks?|carousels?) (about|for|on|of) (?=\S)/i, '').slice(0, 70) || 'your idea', S = s.charAt(0).toUpperCase() + s.slice(1);
+      return { t: [S, S + ', take two'], h: ['Stop scrolling: this one is about ' + s + '.', 'Here is what nobody tells you about ' + s + '.'], s: ['Open on the most interesting detail, close up', 'Show where you are and why', 'Three quick cuts that explain the idea', 'To camera: your honest opinion', 'End card: what to do next'], f: ['One clear photo with a short question', 'A poll with two answers', 'The details and what to do next'], c: ['Honest thoughts on ' + s + '. Read to the end.', 'I tried it so you don\'t have to guess.', 'Tell me what you think below.', 'Save this one for later.'], g: '#Manchester #HonestReview' };
+    }
+    function shape(t) { return /^\W*\d*\s*(short |fun |some )*(captions?|scripts?|hashtags?|post copy)\b/i.test(t) || /\bcaptions? for\b/i.test(t) ? 'script' : /voice|audio|podcast|narrat/i.test(t) ? 'audio' : /stor(y|ies)|frame|storyboard/i.test(t) ? 'board' : /reel|video|tiktok|clip|film|ugc|short\b/i.test(t) ? 'video' : /image|photo|design|carousel|thumbnail|graphic|poster/i.test(t) ? 'image' : 'script'; }
+    // title and parts: [[heading, lines]]
+    function make(t, k, camp, turn) {
+      var x = topic(t, camp) || own(t), i = (turn || 0) % 2, c = x.c, a = c[i * 2], b = c[i * 2 + 1], cap = a + ' ' + x.g, p;
+      if (k === 'script') p = [['Caption 1', [a + ' ' + x.g]], ['Caption 2', [b + ' ' + x.g]], ['Caption 3', [x.h[i] + ' ' + x.g]]];
+      else if (k === 'audio') p = [['Opening', ['"' + x.h[i] + '"']], ['Middle', ['"' + a + '"', '"' + b + '"']], ['Close', ['"Find the link on my page."']]];
+      else if (k === 'board') p = [['Story frames', i ? x.f.slice().reverse() : x.f], ['Text on the first frame', [x.t[i]]], ['Caption', [cap]]];
+      else if (k === 'image') p = [['The picture', [x.f[i ? 1 : 0]]], ['Words on it', [x.t[i]]], ['Caption', [cap]]];
+      else p = [['Hook (first 3 seconds)', ['"' + x.h[i] + '"']], ['Shot list', i ? [x.s[1], x.s[0]].concat(x.s.slice(2)) : x.s], ['Caption', [cap]]];
+      return { title: x.t[i], parts: p, k: k, camp: x.camp };
+    }
+    var flat = function (m) { return m.parts.map(function (q) { return q[0] + '\n' + q[1].map(function (l, i) { return q[1].length > 1 ? (i + 1) + '. ' + l : l; }).join('\n'); }).join('\n\n'); };
+    // only a format and no subject ("a 30-second Reel"): then the chosen campaign is the subject
+    function vague(t) { return !String(t).toLowerCase().replace(/\b(please|can|you|i|we|need|want|would|like|to|make|create|write|give|me|a|an|the|some|new|short|fun|quick|good|for|of|my|our|with|ideas?|content|instagram|tiktok|youtube|facebook|reels?|videos?|stor(y|ies)|frames?|posts?|captions?|scripts?|hashtags?|images?|photos?|carousels?|voiceovers?|clips?|seconds?|campaign|brand)\b/g, '').replace(/[^a-z]/g, ''); }
+    return { vague: vague, make: make, shape: shape, flat: flat, text: function (t, k, camp, turn) { return flat(make(t, k === 'edit' ? 'video' : k, camp, turn)); }, topic: function (t) { return topic(t, ''); } };
+  })();
 </script>
 <script>
   // Neil, 15 Dec 8:41 PM: upload documents, pick the campaign, AI says which tool is best, Social Tap AI when nothing is connected
@@ -356,7 +480,7 @@
       { re: /story|frame|image|photo|design|post|carousel|thumbnail|graphic/i, k: 'image or design', want: ['canva', 'gemini', 'chatgpt'], why: 'Design tools give you on-brand frames you can tweak before posting.' },
       { re: /caption|script|text|hook|copy|blog|review|pitch|brief/i, k: 'writing', want: ['claude', 'chatgpt', 'gemini'], why: 'A text AI writes captions and scripts in your own tone of voice.' }
     ];
-    function typeOf(t) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i].re.test(t)) return TYPES[i]; return TYPES[3]; }
+    function typeOf(t) { if (stIdeas.shape(t) === 'script' && !/pitch|brief/i.test(t)) return TYPES[3]; for (var i = 0; i < TYPES.length; i++) if (TYPES[i].re.test(t)) return TYPES[i]; return TYPES[3]; }
     function rec(t) {
       var ty = typeOf(t), on = AI.list(ROLE), best = ty.want[0], use = null;
       for (var i = 0; i < ty.want.length; i++) if (on.indexOf(ty.want[i]) > -1) { use = ty.want[i]; break; }
@@ -368,7 +492,7 @@
     function show() {
       var t = inp.value.trim();
       if (t.length < 4) { toast('Say what you\'d like to create first, or tap one of the ideas below'); inp.focus(); return; }
-      var r = rec(t); last = r; last.t = t;
+      follow(t); var r = rec(t); last = r; last.t = t;
       var b = AI.byId(r.best), u = r.use ? AI.byId(r.use) : null, camp = $('#sd-camp').value;
       var html = '<div class="sd-pick-top">' + logo(b) + '<div><span class="label-tag pink">AI pick</span><div><b>Best for this: ' + b.n + '</b></div><small class="muted">You asked for ' + r.ty.k + (camp !== 'none' ? ' · for ' + esc(campName()) : '') + (docs.length ? ' · using ' + docs.length + ' document' + (docs.length > 1 ? 's' : '') : '') + '</small></div></div>'
         + '<p class="sd-pick-why">' + r.ty.why + '</p>';
@@ -378,11 +502,20 @@
       html += '<div class="sd-pick-alt">Also good: ' + (rec(t).ty.want.slice(1).map(function (id) { var p = AI.byId(id); return '<span class="chip" style="height:26px">' + p.n + (r.on.indexOf(id) > -1 ? ' · connected' : ' · not connected') + '</span>'; }).join(' ')) + '</div>';
       pick.innerHTML = html; pick.hidden = false;
     }
+    var camp0 = function () { var v = $('#sd-camp').value; return v === 'none' ? '' : v; }, touched = false;
+    // the campaign follows what you ask for (skincare: GlowSkin), until you pick one yourself (C-146)
+    function follow(t) { if (touched) return; var x = stIdeas.topic(t); if (x || !stIdeas.vague(t)) $('#sd-camp').value = x && x.camp || 'none'; }
     function campName() { var c = $('#sd-camp'); return c.value !== 'none' ? c.selectedOptions[0].text.replace(/^For: /, '') : ''; }
-    function make(tool, paid) {
+    var turn = 0, made = null, lastTool = null;
+    function make(tool, paid, again) {
+      lastTool = tool; turn = again ? turn + 1 : 0;
+      var k = stIdeas.shape(last.t); made = stIdeas.make(last.t, k, stIdeas.vague(last.t) ? camp0() : '', turn);
+      $('#m-idea-t').textContent = '“' + made.title + '”';
+      $('#m-idea-b').innerHTML = made.parts.map(function (q) { return '<h4>' + esc(q[0]) + '</h4>' + (q[1].length > 1 ? '<ol>' + q[1].map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol>' : '<p>' + esc(q[1][0]) + '</p>'); }).join('');
+      $('#id-again span').textContent = tool ? 'Regenerate' : 'Regenerate · £' + AI.PRICE.toFixed(2);
       var p = tool ? AI.byId(tool) : null, camp = $('#sd-camp'), c = campName();
       $('#m-idea-sub').innerHTML = esc(last.t) + ' · made with ' + (p ? 'your ' + p.n : 'Social Tap AI (£' + AI.PRICE.toFixed(2) + ' charged)') + (c ? ' · for ' + esc(c) : '') + (docs.length ? ' · from ' + docs.length + ' document' + (docs.length > 1 ? 's' : '') : '');
-      $('#m-idea').classList.add('is-on'); $('#m-idea .modal-x').focus();
+      stProj.openM('m-idea'); $('#m-idea .modal-box').scrollTop = 0; $('#m-idea .modal-x').focus({ preventScroll: true });
       if (paid) toast('£' + AI.PRICE.toFixed(2) + ' charged for this creation');
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); show(); });
@@ -392,22 +525,34 @@
     function drawDocs() { $('#sd-docs').innerHTML = docs.map(function (d, i) { return '<span class="chip"><i class="ph-duotone ph-file-text"></i>' + esc(d) + '<button type="button" data-sd-doc="' + i + '" aria-label="Remove ' + esc(d) + '"><i class="ph-bold ph-x"></i></button></span>'; }).join(''); }
     $('#sd-file').addEventListener('change', function (e) { [].forEach.call(e.target.files, function (f) { docs.push(f.name); }); e.target.value = ''; drawDocs(); toast(docs.length + (docs.length === 1 ? ' document' : ' documents') + ' ready. AI will use them'); if (!pick.hidden) show(); });
     $('#sd-docs').addEventListener('click', function (e) { var b = e.target.closest('[data-sd-doc]'); if (b) { docs.splice(+b.dataset.sdDoc, 1); drawDocs(); } });
-    $('#sd-camp').addEventListener('change', function () { if (!pick.hidden) show(); });
+    $('#sd-camp').addEventListener('change', function () { touched = true; if (!pick.hidden) show(); });
     // Social Tap AI: confirm the per-creation price first
     var cm = $('#m-stai');
     document.addEventListener('click', function (e) {
       var g = e.target.closest('[data-sd-go]'); if (g) make(g.dataset.sdGo);
-      if (e.target.closest('[data-sd-stai]')) { $('#stai-what').textContent = last.t; cm.classList.add('is-on'); $('#stai-ok').focus(); }
+      if (e.target.closest('[data-sd-stai]')) pay(last.t, function () { make(null, true); });
     });
-    $('#stai-ok').addEventListener('click', function () { cm.classList.remove('is-on'); make(null, true); });
+    var then = null;
+    function pay(what, yes) { then = yes; $('#stai-what').textContent = what; stProj.openM('m-stai'); $('#stai-ok').focus(); }
+    stProj.pay = function (what, yes) { pay(what, function () { yes(); toast('£' + AI.PRICE.toFixed(2) + ' charged for this creation'); }); };
+    $('#stai-ok').addEventListener('click', function () { cm.classList.remove('is-on'); if (then) then(); then = null; });
+    $('#id-again').addEventListener('click', function () { if (lastTool && AI.has(ROLE, lastTool)) { make(lastTool, false, true); toast('Here is another idea'); } else pay(last.t, function () { make(null, true, true); }); });
     document.addEventListener('st-ai-change', function () { if (!pick.hidden && last) show(); });
     // save to projects: attached to the chosen campaign
-    var save = $('#m-idea [data-toast="Idea saved to your projects"]');
-    if (save) { save.removeAttribute('data-toast'); save.addEventListener('click', function () { var c = $('#sd-camp'); toast(c.value !== 'none' ? 'Saved to your projects and attached to ' + campName() : 'Saved to your projects'); }); }
-    // arriving from Brand feedback ("Open in AI studio")
+    $('#id-save').addEventListener('click', function () {
+      var c = $('#sd-camp').value, p = stProj.add({ n: made.title.slice(0, 60), k: made.k, c: c, brief: last.t, text: stIdeas.flat(made), tool: lastTool || '' });
+      $('#m-idea').classList.remove('is-on'); toast(c !== 'none' ? 'Saved to your projects for ' + campName() : 'Saved to your projects');
+      $('#sp-list').scrollIntoView({ block: 'center', behavior: 'smooth' }); stProj.focus(p.id);
+    });
+    // arriving from the library: ?edit=grind puts the brand's changes in the box, ?edit=<library item> opens its project
     var ed = new URLSearchParams(location.search).get('edit');
-    var EDIT = { grind: ['grind', 'Edit my Reel: open on the latte art pour and say the winter menu is here until February'], bloom: ['bloom', 'Edit my TikTok video: show the label in the first 3 seconds, no background music'], glow: ['none', 'Edit UGC video 2: hold the bottle still so the name is readable'] };
-    if (EDIT[ed]) { $('#sd-camp').value = EDIT[ed][0]; inp.value = EDIT[ed][1]; setTimeout(show, 50); }
+    if (ed === 'grind') { touched = true; $('#sd-camp').value = 'grind'; inp.value = 'Edit my Reel: open on the latte art pour and say the winter menu is here until February'; setTimeout(show, 50); }
+    else if (ed) {
+      var pr = stProj.byLib(ed), st = {}; try { st = JSON.parse(localStorage.getItem('st-lib-state')) || {}; } catch (e) { /* private mode */ }
+      var it = (st.added || []).filter(function (x) { return x.id === ed; })[0];
+      if (!pr && it) pr = stProj.add({ n: String(it.t).slice(0, 60), k: { Image: 'image', Audio: 'audio', Document: 'script' }[it.type] || 'video', c: it.col || 'none', lib: ed, st: it.st, brief: '', text: '' });
+      if (pr) setTimeout(function () { stProj.edit(pr); }, 50);
+    }
   })();
 </script>
 </body>

@@ -1145,3 +1145,20 @@ html.st-dark :is(.card, .side, .top-menu, .modal-box, .btn, .panel) { box-shadow
 }
 @media (max-width: 680px) { .g-3.keep-2:has(> :nth-child(3):last-child .thumb) > :nth-child(3) { grid-column: 1 / -1; } .g-3.keep-2:has(> :nth-child(3):last-child .thumb) > :nth-child(3) .thumb { aspect-ratio: 16 / 10; } }
 .top.is-search input::-webkit-search-cancel-button { display: none; }
+/* C-241 to C-244: tablet tab rows, see fit() in app.js */
+@media (min-width: 1101px) {   /* the same on desktop: one tab never sits alone on a second line */
+  .content .tabs.is-tight { gap: 2px; }
+  .content .tabs.is-tight > * { padding-inline: 8px; font-size: 13px; gap: 5px; }
+  .content .tabs.is-even { display: grid; grid-template-columns: repeat(var(--tc), auto); justify-content: start; gap: 2px 8px; }
+}
+@media (min-width: 681px) and (max-width: 1100px) {
+  .content :is(.tabs, .sx-subnav).is-tight:not(.chat-list *) { gap: 4px; }
+  .content :is(.tabs, .sx-subnav).is-tight:not(.chat-list *) > * { padding-inline: 9px; font-size: 13px; gap: 5px; }
+  .content :is(.tabs, .sx-subnav).is-even:not(.chat-list *) { display: grid; grid-template-columns: repeat(var(--tc), minmax(0, 1fr)); gap: 6px; }
+  .content :is(.tabs, .sx-subnav).is-even:not(.chat-list *) > * { justify-content: center; text-align: center; margin: 0; }
+}
+@media (max-width: 560px) {   /* C-254: on phones the badges are one row you swipe, so the photo and name stay near the top */
+  .ach-compact .ach-list { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: 10px; margin: 14px -16px 0; padding: 0 16px 6px; scroll-padding-left: 16px; scrollbar-width: none; }
+  .ach-compact .ach-list::-webkit-scrollbar { display: none; }
+  .ach-compact .ach { flex: 0 0 min(250px, 76%); scroll-snap-align: start; }
+}

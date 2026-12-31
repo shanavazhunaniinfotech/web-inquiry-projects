@@ -75,7 +75,7 @@
   function form(c) {
     var old = $('#m-mc'); if (old) old.remove();
     var m = document.createElement('div'); m.className = 'modal'; m.id = 'm-mc'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'mc-h');
-    var dueDef = new Date(Date.now() + 21 * 864e5).toISOString().slice(0, 10);
+    var NOW = BRAND ? Date.now() : +window.stCollabs.today + 432e5, dueDef = new Date(NOW + 21 * 864e5).toISOString().slice(0, 10);
     m.innerHTML = '<div class="modal-box"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>'
       + '<h2 id="mc-h" style="font-size:22px;font-weight:900">' + (c ? 'Edit the campaign' : BRAND ? 'Start a campaign with ' + esc(other()) : 'Propose a campaign for ' + esc(other())) + '</h2>'
       + '<p class="muted mt-8">' + (c ? 'Your changes go back to ' + esc(other()) + ' to accept.' : BRAND ? 'Only ' + esc(other()) + ' sees it. Money is held safely by Social Tap once they accept.' : esc(other()) + ' sees it as a draft from you. They can edit it, accept it (it goes live and is paid through Social Tap) or decline it.') + '</p>'
@@ -86,12 +86,23 @@
       + '<div class="field mt-12"><label for="mc-b">Brief</label><textarea id="mc-b" class="textarea" maxlength="600" placeholder="What should the content show, and what\'s the key message?">' + esc(c ? c.brief : '') + '</textarea></div>'
       + '<p class="mc-err" role="alert"></p><div class="row-between mt-16"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-mc-save><i class="ph-bold ph-paper-plane-tilt"></i>' + (c ? 'Send changes' : 'Send to ' + esc(other())) + '</button></div></div>';
     document.body.appendChild(m); m.classList.add('is-on'); $('#mc-t', m).focus();
+    if (window.stUkDate) window.stUkDate($('#mc-due', m)); // creator page: 20 Dec 2026, not month first (QA C-128)
     $('[data-mc-save]', m).addEventListener('click', function () {
       var fv = $('#mc-f', m).value.replace(/[£,\s]/g, ''), t = $('#mc-t', m).value.trim(), f = /^\d+$/.test(fv) ? parseInt(fv, 10) : NaN, due = $('#mc-due', m).value, b = $('#mc-b', m).value.trim(), err = $('.mc-err', m);
+      if (!BRAND) { // every mistake at once, in red under its own field (QA C-129)
+        $$('.field-err', m).forEach(function (x) { x.remove(); }); $$('[aria-invalid]', m).forEach(function (x) { x.removeAttribute('aria-invalid'); }); err.textContent = '';
+        var l = [];
+        if (t.length < 3) l.push(['#mc-t', 'Give the campaign a name.']);
+        if (/^\d+\.\d*$/.test(fv)) l.push(['#mc-f', 'Enter the fee in whole pounds, e.g. 150.']); else if (!(f >= 10) || f > 10000) l.push(['#mc-f', 'Enter a fee between £10 and £10,000.']);
+        if (!due || due < new Date(NOW).toISOString().slice(0, 10)) l.push(['#mc-due', 'Pick a due date from today on.']);
+        if (b.length < 15) l.push(['#mc-b', 'Write a short brief (at least 15 characters).']);
+        l.forEach(function (x) { var el = $(x[0], m), s = document.createElement('span'); s.className = 'field-err'; s.id = el.id + '-err'; s.setAttribute('role', 'alert'); s.textContent = x[1]; el.closest('.field').appendChild(s); el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', s.id); el.addEventListener('input', function () { s.remove(); el.removeAttribute('aria-invalid'); }, { once: true }); });
+        if (l.length) { $(l[0][0], m).focus(); return; }
+      }
       if (t.length < 3) { err.textContent = 'Give the campaign a name.'; return; }
       if (/^\d+\.\d*$/.test(fv)) { err.textContent = 'Enter the fee in whole pounds, e.g. 150.'; return; }
       if (!(f >= 10) || f > 10000) { err.textContent = 'Enter a fee between £10 and £10,000.'; return; }
-      if (!due || new Date(due) < new Date(new Date().toDateString())) { err.textContent = 'Pick a due date from today on.'; return; }
+      if (BRAND && (!due || new Date(due) < new Date(new Date().toDateString()))) { err.textContent = 'Pick a due date from today on.'; return; }
       if (b.length < 15) { err.textContent = 'Write a short brief (at least 15 characters).'; return; }
       var probs = window.stCampaignCheck ? window.stCampaignCheck(t + '\n' + b) : [];
       if (probs.length) { err.innerHTML = '<b>Blocked: fix needed.</b> ' + probs.map(function (p) { return esc(p.rule) + ': "' + esc(p.quote) + '". ' + esc(p.fix); }).join(' '); return; }
@@ -125,7 +136,7 @@
     var q = e.target.closest('[data-enq]');
     if (q) {
       if (e.target.closest('[data-enq-reply]')) { var inp = $('.chat-thread .composer input'); inp.value = 'Hi Grind & Co., thanks for getting in touch! What would you like me to create, and when do you need it?'; inp.focus(); }
-      if (e.target.closest('[data-enq-prof]')) brandProfile();
+      if (e.target.closest('[data-enq-prof]')) { var own = !BRAND && $('#mg-info [data-bprof]'); if (own) own.click(); else brandProfile(); }
     }
   });
   function brandProfile() {

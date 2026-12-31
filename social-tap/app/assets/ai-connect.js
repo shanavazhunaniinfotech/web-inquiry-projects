@@ -50,11 +50,25 @@
       var l = list(role); if (l.indexOf(id) < 0) l.push(id); set(role, l); m.classList.remove('is-on'); toast(p.n + ' connected. Social Tap will use your account'); if (done) done();
     });
   }
+  // disconnecting asks first (C-271)
+  function disconnect(role, id) {
+    var p = byId(id), old = document.getElementById('m-aic'); if (old) old.remove();
+    var rest = list(role).filter(function (x) { return x !== id; });
+    var m = document.createElement('div'); m.className = 'modal'; m.id = 'm-aic'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'aic-h');
+    m.innerHTML = '<div class="modal-box" style="width:min(460px,100%)"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>'
+      + '<div class="row" style="gap:12px">' + logo(p) + '<div><h2 id="aic-h" style="font-size:20px;font-weight:900">Disconnect ' + p.n + '?</h2><p class="small muted">Social Tap stops using your ' + p.n + ' account. Nothing you have made is deleted.' + (rest.length ? '' : ' Social Tap\'s own AI is used instead.') + ' You can connect it again at any time.</p></div></div>'
+      + '<div class="row mt-16" style="justify-content:flex-end;gap:10px"><button class="btn btn-ghost" data-close>Keep connected</button><button class="btn btn-primary" data-aic-off><i class="ph-bold ph-plugs"></i>Disconnect</button></div></div>';
+    document.body.appendChild(m); void m.offsetWidth; m.classList.add('is-on'); m.querySelector('[data-aic-off]').focus();
+    m.querySelector('[data-aic-off]').addEventListener('click', function () {
+      set(role, list(role).filter(function (x) { return x !== id; })); m.classList.remove('is-on'); toast(p.n + ' disconnected');
+      var b = document.querySelector('[data-ai-connect] [data-aic="' + id + '"]'); if (b) b.focus({ preventScroll: true });
+    });
+  }
   window.stAI.connect = connect;
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-aic]'); if (!b) return;
     var box = b.closest('[data-ai-connect]'), role = box ? box.dataset.aiConnect : (document.body.dataset.role || 'creator'), id = b.dataset.aic;
-    if (has(role, id)) { set(role, list(role).filter(function (x) { return x !== id; })); toast(byId(id).n + ' disconnected'); }
+    if (has(role, id)) disconnect(role, id);
     else connect(role, id);
   });
   document.addEventListener('st-ai-change', function () { document.querySelectorAll('[data-ai-connect]').forEach(paint); });

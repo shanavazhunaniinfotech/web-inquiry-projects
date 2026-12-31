@@ -113,7 +113,7 @@
       // a message sent here counts towards the 2 messages each side needs
       var s = e.target.closest('[data-send]'); if (!s || !th.contains(s)) return;
       var inp = $('.composer input', th), who = nameNow(), camp = ($('#t-camp') || {}).textContent; if (!inp.value.trim()) return;
-      setTimeout(function () { if (inp.value.trim()) return; if (BRAND) { if (who === 'Sarah M.') window.stCollabs.bump('demo', 'brand'); else if (camp && camp !== 'Direct message') window.stCollabs.bump(camp + '|' + who, 'brand'); } else if (who === 'Grind & Co.') window.stCollabs.bump('demo', 'creator'); }, 0);
+      setTimeout(function () { if (inp.value.trim()) return; if (BRAND) { if (who === 'Sarah M.') window.stCollabs.bump('demo', 'brand'); else if (camp && camp !== 'Direct message') window.stCollabs.bump(camp + '|' + who, 'brand'); } else { var w = window.stCollabs.work().filter(function (o) { return o.who === who; })[0]; if (w) window.stCollabs.bump(w.id === 'grind' ? 'demo' : w.camp + '|Sarah M.', 'creator'); } }, 0);
     }, true);
     setTimeout(chat, 120);
   }

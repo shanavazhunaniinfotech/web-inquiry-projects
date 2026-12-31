@@ -17,14 +17,35 @@
     [hidden] { display: none !important; }
     .cl-wrap { margin: 16px -22px 0; border-radius: 0; }
     .cl-tbl tbody tr { cursor: pointer; }
-    .cl-tbl td { white-space: nowrap; }
+    .cl-tbl td { white-space: nowrap; padding-inline: 5px; }
+    .cl-tbl td.dl-cell { width: 1%; padding-right: 20px; }
+    .cl-tbl td.dl-cell > .btn.btn { display: flex; justify-content: center; margin: 0; min-width: 148px; } .cl-tbl td.dl-cell > .btn + .btn { margin-top: 6px; }
+    /* the table becomes cards as soon as it no longer fits its box, like the other tables (QA C-100, C-232, C-233, C-302) */
+    .cl-wrap { container-type: inline-size; }
+    @container (max-width: 1085px) {
+      .cl-tbl.cl-tbl { display: block; min-width: 0 !important; }
+      .cl-tbl > thead { display: none; } .cl-tbl > tbody { display: block; }
+      .cl-tbl > tbody > tr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 16px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+      .cl-tbl > tbody > tr:is([hidden], .pg-off, .pg-nomatch) { display: none; }
+      .cl-tbl.cl-tbl > tbody > tr > td { display: block; width: auto; padding: 0 !important; border: 0; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+      .cl-tbl > tbody > tr > td[data-th]::before { content: attr(data-th); display: block; margin-bottom: 3px; color: var(--muted); font-size: 12px; font-weight: 500; }
+      .cl-tbl.cl-tbl > tbody > tr > td:is(:first-child, .dl-cell) { grid-column: 1 / -1; }
+      .cl-tbl.cl-tbl > tbody > tr > td.dl-cell { display: flex; flex-wrap: wrap; gap: 8px; }
+      .cl-tbl td.dl-cell > .btn + .btn { margin: 0; }
+      .cl-tbl .badge { height: auto; min-height: 24px; white-space: normal; max-width: 100%; }
+    }
+    @container (max-width: 620px) {
+      .cl-tbl > tbody > tr { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px; }
+      .cl-tbl.cl-tbl > tbody > tr > td.dl-cell > .btn { flex: 1 1 140px; min-width: 0; white-space: normal; text-align: left; } .cl-tbl.cl-tbl > tbody > tr > td.dl-cell > .btn.is-locked, .cl-tbl.cl-tbl > tbody > tr > td.dl-cell > .btn:has(small) { flex-basis: 190px; }
+    }
+    @media (min-width: 681px) and (max-width: 1100px) { .cl-stats.cl-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); } .cl-stats > .stat { grid-column: span 2; } .cl-stats > .stat:nth-child(n+4) { grid-column: span 3; } }
     .cl-tbl td small { display: block; color: var(--muted); font-size: 12.5px; }
     .cl-tbl .due { color: var(--pink); font-weight: 600; }
     .cl-tbl .who .logo-mark { width: 44px; height: 44px; font-size: 10px; }
     .cl-tbl .who .thumb { width: 44px; height: 44px; border-radius: 50%; aspect-ratio: 1; flex: none; }
     .cl-type { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.3; }
     .cl-type i { font-size: 20px; }
-    .cl-next .li { cursor: pointer; }
+    .cl-next .li > i { font-size: 24px; flex: none; color: #C9C2C9; } .cl-next .li.is-done > i { color: var(--green); }
     .cl-next .li.is-done .li-main b { text-decoration: line-through; color: var(--muted); }
     .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .cal-head b { font-family: var(--f-display); color: var(--ink); }
@@ -36,6 +57,10 @@
     .cal span.mk { background: var(--pink-100); color: var(--pink); font-weight: 700; }
     .cal span.mk.hot { background: var(--pink); color: #fff; }
     .cal-ev { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .cal-ev p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .cal-ev div.is-past { border-left-color: var(--green); }
+    .cal span.mk.past { background: var(--green-50); color: var(--green); }
+    .cal-opts { display: grid; gap: 8px; } .cal-opts label { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; font-weight: 600; color: var(--ink); } .cal-opts label:has(:checked) { border-color: var(--pink); background: var(--pink-50); } .cal-opts input { accent-color: var(--pink); width: 18px; height: 18px; } .cal-opts i { font-size: 20px; color: var(--pink); }
     .cal-ev div { border-left: 3px solid var(--pink); padding: 2px 0 2px 10px; font-size: 13px; }
     .cal-ev b { color: var(--ink); }
     .cl-pay .li-main b { font-weight: 500; font-size: 14px; }
@@ -61,16 +86,16 @@
   <section class="ai">
     <div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div>
     <div class="ai-txt">
-      <h2><span class="ai-tag">AI assistant</span>2 collaborations need your attention today</h2>
-      <p>Grind &amp; Co. has requested revisions on your Reel, and GlowSkin is waiting for you to approve the final brief.</p>
+      <h2><span class="ai-tag">AI assistant</span><span id="cl-ai-h">1 collaboration needs your attention today</span></h2>
+      <p id="cl-ai-p">Grind &amp; Co. asked for 2 small changes to your Reel. Please send version 2 by 17 Dec.</p>
     </div>
-    <div class="ai-act"><a class="btn btn-primary" href="../collaboration/">Review now <i class="ph-bold ph-arrow-right"></i></a></div>
+    <div class="ai-act"><a class="btn btn-primary" id="cl-ai-a" href="../collaboration/">Review now <i class="ph-bold ph-arrow-right"></i></a></div>
   </section>
 
-  <section class="grid g-5 keep-2">
+  <section class="grid g-5 keep-2 cl-stats">
     <button type="button" class="stat" data-tab-jump="active" style="text-align:left;font:inherit;cursor:pointer"><div class="stat-ic"><i class="ph-duotone ph-handshake"></i></div><div><div class="stat-label">Active collaborations</div><div class="stat-val">4</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>33%</span>vs last month</div></div></button>
-    <button type="button" class="stat" data-tab-jump="awaiting" style="text-align:left;font:inherit;cursor:pointer"><div class="stat-ic amber"><i class="ph-duotone ph-hourglass-medium"></i></div><div><div class="stat-label">Awaiting approval</div><div class="stat-val">1</div><div class="stat-foot">1 needs your reply</div></div></button>
-    <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-calendar-check"></i></div><div><div class="stat-label">Due this week</div><div class="stat-val">2</div><div class="stat-foot">Next: 17 Dec</div></div></div>
+    <button type="button" class="stat" data-tab-jump="awaiting" style="text-align:left;font:inherit;cursor:pointer"><div class="stat-ic amber"><i class="ph-duotone ph-hourglass-medium"></i></div><div><div class="stat-label">Awaiting approval</div><div class="stat-val">1</div><div class="stat-foot" id="cl-aw-f">GlowSkin replies by 17 Dec</div></div></button>
+    <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-calendar-check"></i></div><div><div class="stat-label">Due in the next 7 days</div><div class="stat-val" id="cl-due-n">1</div><div class="stat-foot" id="cl-due-f">Grind &amp; Co. Reel, 17 Dec</div></div></div>
     <div class="stat"><div class="stat-ic green"><i class="ph-duotone ph-check-circle"></i></div><div><div class="stat-label">Completed this month</div><div class="stat-val">3</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>50%</span>vs last month</div></div></div>
     <a class="stat" href="../earnings/"><div class="stat-ic ink"><i class="ph-duotone ph-coins"></i></div><div><div class="stat-label">Pending earnings</div><div class="stat-val">£3,100.00</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>38%</span>vs last month</div></div></a>
   </section>
@@ -97,7 +122,7 @@
               <td><div class="cl-type"><i class="ph-fill ph-instagram-logo c-ig"></i>Reel<br>+ Stories</div></td>
               <td><span class="badge b-amber">Revisions requested</span></td>
               <td class="num">£150.00</td>
-              <td>20 Dec 2026<small class="due">Due in 10 days</small></td>
+              <td id="cl-gd">17 Dec 2026<small class="due">Revised Reel, due in 7 days</small><small>All content: 20 Dec</small></td>
               <td class="small">1 Reel (30–60s)<br>3 Stories</td>
               <td><a class="btn btn-xs btn-primary" href="../collaboration/#content">Submit content</a></td>
             </tr>
@@ -106,18 +131,18 @@
               <td><div class="cl-type"><i class="ph-duotone ph-video-camera pk"></i>UGC video<br>(3 videos)</div></td>
               <td><span class="badge b-blue">Awaiting approval</span></td>
               <td class="num">£1,200.00</td>
-              <td>17 Dec 2026<small class="due">Due in 7 days</small></td>
+              <td>17 Dec 2026<small>Brand replies by</small></td>
               <td class="small">3 UGC videos<br>(15–30s each)</td>
               <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=glowskin">View details</a></td>
             </tr>
-            <tr data-cat="active production" data-href="../collaboration/?c=gym">
+            <tr data-cat="active production" data-href="../collaboration/?c=localgym">
               <td style="padding-left:22px"><div class="who"><span class="logo-mark" style="background:#F08A24">LOCAL<br>GYM</span><div><b>Local Gym</b><small>Open Day Campaign</small></div></div></td>
               <td><div class="cl-type"><i class="ph-fill ph-instagram-logo c-ig"></i>Reel<br>+ TikTok</div></td>
               <td><span class="badge b-green">In production</span></td>
               <td class="num">£500.00</td>
               <td>22 Dec 2026<small class="due">Due in 12 days</small></td>
               <td class="small">1 Reel (30–60s)<br>1 TikTok (30–60s)</td>
-              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=gym">Open <i class="ph-bold ph-arrow-right"></i></a></td>
+              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=localgym">View details</a></td>
             </tr>
             <tr data-cat="active" data-href="../collaboration/?c=travel">
               <td style="padding-left:22px"><div class="who"><span class="logo-mark" style="background:#2C7DA0">TRAVEL<br>COLL.</span><div><b>Travel Collective</b><small>Spring Escapes</small></div></div></td>
@@ -126,7 +151,7 @@
               <td class="num">£1,250.00</td>
               <td>28 Dec 2026<small class="due">Due in 18 days</small></td>
               <td class="small">1 Feed post<br>3 Stories</td>
-              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=travel">Open <i class="ph-bold ph-arrow-right"></i></a></td>
+              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=travel">View details</a></td>
             </tr>
             <tr data-cat="completed" data-href="../collaboration/?c=pureskin">
               <td style="padding-left:22px"><div class="who"><span class="logo-mark" style="background:#9BC7B5">PURE<br>SKIN</span><div><b>PureSkin</b><small>New Range Reveal</small></div></div></td>
@@ -162,7 +187,7 @@
               <td class="num">£180.00</td>
               <td>28 Nov 2026<small class="due">Delivered</small></td>
               <td class="small">1 Reel (30s)</td>
-              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=grind-2">View <i class="ph-bold ph-arrow-right"></i></a></td>
+              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=grind-2">View details</a></td>
             </tr>
             <tr data-cat="completed" data-href="../collaboration/?c=bloom">
               <td style="padding-left:22px"><div class="who"><span class="logo-mark" style="background:#7B5CFF">BLOOM<br>BEAUTY</span><div><b>Bloom Beauty</b><small>Glow Serum Launch</small></div></div></td>
@@ -171,7 +196,7 @@
               <td class="num">£220.00</td>
               <td>20 Nov 2026<small class="due">Delivered</small></td>
               <td class="small">1 TikTok (30–45s)</td>
-              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=bloom">View <i class="ph-bold ph-arrow-right"></i></a></td>
+              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=bloom">View details</a></td>
             </tr>
             <tr data-cat="completed" data-href="../collaboration/?c=gym-2">
               <td style="padding-left:22px"><div class="who"><span class="logo-mark" style="background:#F08A24">LOCAL<br>GYM</span><div><b>Local Gym</b><small>Summer Shred</small></div></div></td>
@@ -180,7 +205,7 @@
               <td class="num">£300.00</td>
               <td>30 Oct 2026<small class="due">Delivered</small></td>
               <td class="small">1 Reel<br>2 Stories</td>
-              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=gym-2">View <i class="ph-bold ph-arrow-right"></i></a></td>
+              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=gym-2">View details</a></td>
             </tr>
             <tr data-cat="completed" data-href="../collaboration/?c=travel-2">
               <td style="padding-left:22px"><div class="who"><span class="logo-mark" style="background:#2C7DA0">TRAVEL<br>COLL.</span><div><b>Travel Collective</b><small>City Breaks</small></div></div></td>
@@ -189,7 +214,7 @@
               <td class="num">£400.00</td>
               <td>18 Oct 2026<small class="due">Delivered</small></td>
               <td class="small">1 Feed post</td>
-              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=travel-2">View <i class="ph-bold ph-arrow-right"></i></a></td>
+              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=travel-2">View details</a></td>
             </tr>
             <tr data-cat="completed" data-href="../collaboration/?c=glowskin-2">
               <td style="padding-left:22px"><div class="who"><span class="logo-mark" style="background:#E8A0B4">GLOW<br>SKIN</span><div><b>GlowSkin</b><small>Night Routine</small></div></div></td>
@@ -198,7 +223,7 @@
               <td class="num">£350.00</td>
               <td>2 Oct 2026<small class="due">Delivered</small></td>
               <td class="small">1 UGC video</td>
-              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=glowskin-2">View <i class="ph-bold ph-arrow-right"></i></a></td>
+              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=glowskin-2">View details</a></td>
             </tr>
             <tr data-cat="completed" data-href="../collaboration/?c=green-leaf">
               <td style="padding-left:22px"><div class="who"><span class="logo-mark" style="background:#3A7D44">GREEN<br>LEAF</span><div><b>Green Leaf Café</b><small>Vegan Brunch</small></div></div></td>
@@ -207,7 +232,7 @@
               <td class="num">£120.00</td>
               <td>19 Sep 2026<small class="due">Delivered</small></td>
               <td class="small">4 Stories</td>
-              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=green-leaf">View <i class="ph-bold ph-arrow-right"></i></a></td>
+              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=green-leaf">View details</a></td>
             </tr>
             <tr data-cat="completed" data-href="../collaboration/?c=brightbricks-2">
               <td style="padding-left:22px"><div class="who"><span class="logo-mark" style="background:#D94F3D">BRIGHT<br>BRICKS</span><div><b>BrightBricks</b><small>Back to School</small></div></div></td>
@@ -216,7 +241,7 @@
               <td class="num">£280.00</td>
               <td>5 Sep 2026<small class="due">Delivered</small></td>
               <td class="small">1 TikTok (60s)</td>
-              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=brightbricks-2">View <i class="ph-bold ph-arrow-right"></i></a></td>
+              <td><a class="btn btn-xs btn-ghost" href="../collaboration/?c=brightbricks-2">View details</a></td>
             </tr>
           </tbody>
         </table>
@@ -226,20 +251,14 @@
   <section class="grid g-3 cl-three">
       <div class="card cl-next">
         <div class="card-head"><h2><i class="ph-duotone ph-check-square"></i>Next actions</h2></div>
-        <div class="list" id="cl-next">
-          <label class="li"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--pink)"><div class="li-main"><b>Submit revisions · Grind &amp; Co.</b><small>Update 2 clips and re-upload</small></div><span class="badge b-pink no-dot">3 days</span></label>
-          <label class="li"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--pink)"><div class="li-main"><b>Approve brief · GlowSkin</b><small>Brand is waiting for you</small></div><span class="badge b-amber no-dot">7 days</span></label>
-          <label class="li"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--pink)"><div class="li-main"><b>Upload content · Local Gym</b><small>Reel and TikTok for Open Day</small></div><span class="badge no-dot">12 days</span></label>
-        </div>
+        <div class="list" id="cl-next"></div>
+        <p class="small muted mt-12">Each action is ticked off by itself once the brand has your files.</p>
       </div>
 
       <div class="card">
-        <div class="card-head"><h2><i class="ph-duotone ph-heartbeat"></i>Collaboration health</h2><select class="select" style="height:36px" aria-label="Period"><option>This month</option><option>Last 3 months</option></select></div>
-        <div class="hbars">
-          <div class="hbar"><span>On track</span><div class="bar green"><span style="--w:60%"></span></div><b>60%</b></div>
-          <div class="hbar"><span>Needs attention</span><div class="bar"><span style="--w:20%"></span></div><b>20%</b></div>
-          <div class="hbar"><span>Completed</span><div class="bar"><span style="--w:20%;background:var(--tap-pink)"></span></div><b>20%</b></div>
-        </div>
+        <div class="card-head"><h2><i class="ph-duotone ph-heartbeat"></i>Collaboration health</h2><select class="select" style="height:36px" aria-label="Period" id="cl-per"><option>This month</option><option>Last 3 months</option></select></div>
+        <div class="hbars" id="cl-health"></div>
+        <p class="small muted mt-12" id="cl-health-n"></p>
         <div class="note mt-16"><i class="ph-duotone ph-lightbulb"></i>You submit content 2 days early on average. Brands rate you 4.9 out of 5.</div>
         <div class="row mt-16" style="gap:24px"><div><div class="stat-label">On-time rate</div><div class="stat-val" style="font-size:24px">96%</div></div><div><div class="stat-label">Brand rating</div><div class="stat-val" style="font-size:24px">4.9 <i class="ph-fill ph-star" style="color:var(--pink);font-size:18px"></i></div></div></div>
       </div>
@@ -259,39 +278,27 @@
     <div class="card">
       <div class="card-head"><div><h2><i class="ph-duotone ph-pulse"></i>Recent activity</h2><p>Your latest collaboration updates.</p></div></div>
       <div class="tl-list">
-        <div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-coins"></i></span><div><b>Payout released · BrightBricks</b><small>£650.00 added to your earnings</small></div><small class="muted xs">Today</small></div>
-        <div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-check"></i></span><div><b>Content approved · Travel Collective</b><small>Feed post and stories approved</small></div><small class="muted xs">Yesterday</small></div>
         <div class="tl-item now"><span class="tl-dot"><i class="ph-bold ph-arrows-clockwise"></i></span><div><b>Revisions requested · Grind &amp; Co.</b><small>2 changes on your Reel</small></div><small class="muted xs">Yesterday</small></div>
-        <div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-upload-simple"></i></span><div><b>Content uploaded · Local Gym</b><small>First draft of your Reel</small></div><small class="muted xs">7 Dec</small></div>
-        <div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-file-text"></i></span><div><b>Brief accepted · GlowSkin</b><small>You agreed the deliverables</small></div><small class="muted xs">6 Dec</small></div>
+        <div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-upload-simple"></i></span><div><b>First drafts uploaded · Grind &amp; Co.</b><small>Reel and 2 Stories</small></div><small class="muted xs">8 Dec</small></div>
+        <div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-upload-simple"></i></span><div><b>Content sent · GlowSkin</b><small>All 3 UGC videos, waiting for approval</small></div><small class="muted xs">6 Dec</small></div>
+        <div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-file-text"></i></span><div><b>Brief accepted · Travel Collective</b><small>You agreed the deliverables</small></div><small class="muted xs">5 Dec</small></div>
+        <div class="tl-item done"><span class="tl-dot"><i class="ph-bold ph-coins"></i></span><div><b>Payment released · PureSkin</b><small>£300.00 moved to your Available balance</small></div><small class="muted xs">4 Dec</small></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-head"><h2><i class="ph-duotone ph-calendar-dots"></i>Deadlines</h2><button class="link" style="border:0;background:none" data-toast="Calendar synced with your phone">Sync calendar</button></div>
-      <div class="cal-head"><button class="dots is-soon" aria-label="Previous month" aria-disabled="true" title="The November calendar is coming soon" data-toast="The November calendar is coming soon"><i class="ph-bold ph-caret-left"></i></button><b>December 2026</b><button class="dots is-soon" aria-label="Next month" aria-disabled="true" title="The January calendar is coming soon" data-toast="The January calendar is coming soon"><i class="ph-bold ph-caret-right"></i></button></div>
-      <div class="cal">
-        <span class="dw">Mon</span><span class="dw">Tue</span><span class="dw">Wed</span><span class="dw">Thu</span><span class="dw">Fri</span><span class="dw">Sat</span><span class="dw">Sun</span>
-        <span class="out">30</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
-        <span>7</span><span>8</span><span>9</span><span class="today">10</span><span>11</span><span>12</span><span>13</span>
-        <span>14</span><span>15</span><span>16</span><span class="mk">17</span><span>18</span><span>19</span><span class="mk hot">20</span>
-        <span>21</span><span class="mk">22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
-        <span class="mk">28</span><span>29</span><span>30</span><span>31</span><span class="out">1</span><span class="out">2</span><span class="out">3</span>
-      </div>
-      <div class="cal-ev">
-        <div><b>17 Dec · GlowSkin</b> <span class="muted">Approve content</span></div>
-        <div><b>20 Dec · Grind &amp; Co.</b> <span class="muted">Submit revisions</span></div>
-        <div><b>22 Dec · Local Gym</b> <span class="muted">Upload Reel &amp; TikTok</span></div>
-        <div><b>28 Dec · Travel Collective</b> <span class="muted">Final content due</span></div>
-      </div>
+      <div class="card-head"><h2><i class="ph-duotone ph-calendar-dots"></i>Deadlines</h2><button type="button" class="link" style="border:0;background:none" id="cal-sync">Add to my calendar</button></div>
+      <div class="cal-head"><button type="button" class="dots" id="cal-prev" aria-label="Previous month"><i class="ph-bold ph-caret-left"></i></button><b id="cal-t" aria-live="polite"></b><button type="button" class="dots" id="cal-next" aria-label="Next month"><i class="ph-bold ph-caret-right"></i></button></div>
+      <div class="cal" id="cal-g"></div>
+      <div class="cal-ev" id="cal-e"></div>
     </div>
 
     <div class="card">
       <div class="card-head"><h2><i class="ph-duotone ph-chat-circle-dots"></i>Messages</h2><a class="link" href="../messages/">View all <i class="ph-bold ph-arrow-right"></i></a></div>
       <div class="list">
-        <a class="li" href="../messages/"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="li-main"><b>Grind &amp; Co.</b><small>Thanks for the draft! Could you update the opening shot…</small></div><div style="text-align:right"><small class="muted xs">10:24</small><span class="unread" style="margin:4px 0 0 auto">1</span></div></a>
-        <a class="li" href="../messages/"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#E8A0B4">GLOW<br>SKIN</span><div class="li-main"><b>GlowSkin</b><small>We've reviewed your content and it looks great…</small></div><small class="muted xs">Yesterday</small></a>
-        <a class="li" href="../messages/"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#F08A24">LOCAL<br>GYM</span><div class="li-main"><b>Local Gym</b><small>Hi Sarah! Just a reminder the Reel is due on 22 Dec…</small></div><small class="muted xs">Mon</small></a>
+        <a class="li" href="../messages/?with=grind&amp;name=Grind%20%26%20Co."><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#4A2C1D">GRIND<br>&amp; CO.</span><div class="li-main"><b>Grind &amp; Co.</b><small>Thanks for the draft! Could you update the opening shot…</small></div><div style="text-align:right"><small class="muted xs">10:24</small><span class="unread" id="cl-unread" style="margin:4px 0 0 auto">1</span></div></a>
+        <a class="li" href="../messages/?with=glowskin&amp;name=GlowSkin"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#E8A0B4">GLOW<br>SKIN</span><div class="li-main"><b>GlowSkin</b><small>Thanks, we have your 3 videos. We'll reply by 17 Dec.</small></div><small class="muted xs">Yesterday</small></a>
+        <a class="li" href="../messages/?with=localgym&amp;name=Local%20Gym"><span class="logo-mark" style="width:42px;height:42px;font-size:10px;background:#F08A24">LOCAL<br>GYM</span><div class="li-main"><b>Local Gym</b><small>Hi Sarah! Just a reminder the Reel is due on 22 Dec…</small></div><small class="muted xs">Mon</small></a>
       </div>
     </div>
   </section>
@@ -314,7 +321,7 @@
     rows().forEach(function (r, i) { r.dataset.ord = i; });
     function kind(r) { var c = r.querySelector('.cl-type'); if (!c) return ''; var t = c.textContent; return (c.querySelector('.ph-instagram-logo') || /Reel|Stories|Feed|Carousel/.test(t) ? ' instagram' : '') + (c.querySelector('.ph-tiktok-logo') || /TikTok/.test(t) ? ' tiktok' : '') + (/UGC/.test(t) ? ' ugc' : ''); }
     function money(r) { var n = r.querySelector('td.num'); return n ? parseFloat(n.textContent.replace(/[^\d.]/g, '')) || 0 : 0; }
-    var TODAY = Date.parse('16 Dec 2026');
+    var TODAY = Date.parse('10 Dec 2026');
     function when(r) { var d = r.children[4]; var m = d && d.textContent.match(/(\d{1,2} [A-Z][a-z]{2} \d{4})/); var t = m ? Date.parse(m[1]) : Infinity; return t < TODAY ? 1e15 - t : t; }
     function first() { var b = document.querySelector('.pager .pg-num[data-p="1"]'); if (b && !b.classList.contains('is-on')) b.click(); }
     function apply() {
@@ -328,9 +335,93 @@
     q.addEventListener('input', apply); ty.addEventListener('change', apply); so.addEventListener('change', apply);
     apply(); // the list opens in the order its Sort box says
   })();
-  document.querySelectorAll('#cl-next input').forEach(function (c) {
-    c.addEventListener('change', function () { c.closest('.li').classList.toggle('is-done', c.checked); if (c.checked && window.stToast) stToast('Marked as done'); });
-  });
+  // next actions, number boxes, health and calendar are worked out from the same list, so they always agree (QA C-101 to C-107)
+  (function () {
+    var S = window.stCollabs, W = S.work(), G = W[0], DAY = 864e5, TODAY = new Date(2026, 11, 10), $ = function (s) { return document.querySelector(s); };
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var get = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+    var of = function (id) { return W.filter(function (w) { return w.id === id; })[0]; }, day = function (s) { return new Date(s + ' 00:00'); }, sh = function (d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+    var reel = S.reelSent(), s3 = !!S.sentOf('grind').s3, left = function (d) { return Math.round((d - TODAY) / DAY); };
+    var mine = get('st-direct-camps', []).filter(function (c) { return c.creator === 'Sarah M.'; }).map(function (c) { return { id: 'direct-' + c.id, who: 'Grind & Co.', camp: c.title, due: new Date(c.due), url: '../collaboration/?c=direct-' + encodeURIComponent(c.id), sent: Object.keys(S.sentOf('direct-' + c.id)).length >= (parseInt(c.del, 10) || 1) }; });
+
+    // column names for the cards
+    var th = [].map.call(document.querySelectorAll('.cl-tbl thead th'), function (x) { return x.textContent.trim(); });
+    document.querySelectorAll('#cl-rows tr').forEach(function (tr) { [].forEach.call(tr.cells, function (c, i) { if (i && th[i]) c.dataset.th = th[i]; }); });
+    // rows of work that is all sent now wait for the brand
+    ['localgym', 'travel'].forEach(function (id) {
+      var w = of(id), tr = $('#cl-rows tr[data-href$="c=' + id + '"]'); if (!tr || w.label !== 'Awaiting approval') return;
+      tr.dataset.cat = 'active awaiting'; var b = tr.querySelector('.badge'); b.className = 'badge b-blue'; b.textContent = 'Awaiting approval'; tr.cells[4].innerHTML = '17 Dec 2026<small>Brand replies by</small>';
+    });
+    if (reel) $('#cl-gd').innerHTML = s3 ? '17 Dec 2026<small>Brand replies by</small>' : '20 Dec 2026<small class="due">Story 3, due in 10 days</small>';
+
+    // what Sarah has to do. A line is done when the files are with the brand, not by ticking a box (QA C-260)
+    var T = [[reel, 'Submit revised Reel', 'Grind & Co.', '2 changes, then upload version 2', day('17 Dec 2026'), '../collaboration/#content'], [s3, 'Upload Story 3', 'Grind & Co.', 'Your visit, up to 15 seconds', day('20 Dec 2026'), '../collaboration/#content']];
+    [['localgym', 'Reel and TikTok for the Open Day'], ['travel', '1 Feed post and 3 Stories']].forEach(function (x) { var w = of(x[0]); T.push([w.label === 'Awaiting approval', 'Upload content', w.who, w.sent && w.label !== 'Awaiting approval' ? w.sent + ' of ' + w.all + ' sent' : x[1], day(w.due), w.url + '#content']); });
+    mine.forEach(function (m) { T.push([m.sent, 'Upload content', m.who, m.camp, m.due, m.url + '#content']); });
+    T.sort(function (a, b) { return a[4] - b[4]; });
+    $('#cl-next').innerHTML = T.map(function (t) { var n = left(t[4]); return '<a class="li' + (t[0] ? ' is-done' : '') + '" href="' + t[5] + '"><i class="ph-' + (t[0] ? 'fill ph-check-circle' : 'bold ph-circle') + '"></i><div class="li-main"><b>' + t[1] + ' · ' + esc(t[2]) + '</b><small>' + (t[0] ? 'Sent to the brand' : esc(t[3])) + '</small></div><span class="badge ' + (t[0] ? 'b-green' : n <= 7 ? 'b-pink' : '') + ' no-dot">' + (t[0] ? 'Done' : n + (n === 1 ? ' day' : ' days')) + '</span></a>'; }).join('');
+    var soon = T.filter(function (t) { return !t[0] && left(t[4]) <= 7; }), next = T.filter(function (t) { return !t[0]; })[0];
+    $('#cl-due-n').textContent = soon.length; $('#cl-due-f').textContent = soon.length ? soon[0][2] + (soon[0][1] === 'Submit revised Reel' ? ' Reel' : '') + ', ' + sh(soon[0][4]) : next ? 'Next: ' + next[2] + ', ' + sh(next[4]) : 'Everything is sent';
+    var wait = W.filter(function (w) { return w.label === 'Awaiting approval'; }); $('#cl-aw-f').textContent = wait.length === 1 ? wait[0].who + ' replies by 17 Dec' : 'Replies by 17 Dec';
+    if (reel) { $('#cl-ai-h').textContent = 'Nothing needs your attention today'; $('#cl-ai-p').textContent = 'Your revised Reel is with Grind & Co. ' + (next ? 'Next up: ' + next[1].charAt(0).toLowerCase() + next[1].slice(1) + ' for ' + next[2].replace(/\.$/, '') + ', due ' + sh(next[4]) + '.' : 'Everything is sent.'); var a = $('#cl-ai-a'); a.href = next ? next[5] : '../opportunities/'; a.firstChild.textContent = next ? 'Open next task ' : 'Find more work '; }
+    if (get('st-ms-read-creator', []).indexOf('grind') > -1) $('#cl-unread').remove();
+
+    // health: every collaboration of the period, in one of three groups (QA C-107, C-258)
+    function health() {
+      var three = $('#cl-per').selectedIndex === 1, from = three ? new Date(2026, 9, 1) : new Date(2026, 11, 1), act = W.filter(function (w) { return !w.done; }).length + mine.length;
+      var done = W.filter(function (w) { return w.done && day(w.due) >= from; }).length, need = G.label === 'Revisions requested' ? 1 : 0, all = act + done;
+      $('#cl-health').innerHTML = [['On track', act - need, 'green', ''], ['Needs attention', need, '', ''], ['Completed', done, '', ';background:var(--tap-pink)']].map(function (r) { var p = Math.round(r[1] / all * 100); return '<div class="hbar"><span>' + r[0] + '</span><div class="bar ' + r[2] + '"><span style="--w:' + p + '%' + r[3] + '"></span></div><b>' + p + '%</b></div>'; }).join('');
+      $('#cl-health-n').textContent = (three ? '1 Oct to 10 Dec' : '1 to 10 Dec') + ': ' + all + ' collaborations. ' + (act - need) + ' on track, ' + need + ' needs attention, ' + done + ' completed.';
+    }
+    $('#cl-per').addEventListener('change', health); health();
+
+    // calendar: every month opens, with the dates of all the work (QA C-105)
+    var E = [];
+    W.forEach(function (w) {
+      if (w.done) return E.push([day(w.due), w.who, w.camp + ' completed', 1]);
+      if (w.id === 'grind') { if (!reel) E.push([day('17 Dec 2026'), w.who, 'Revised Reel due']); if (!s3) E.push([day('20 Dec 2026'), w.who, reel ? 'Story 3 due' : 'All content due']); E.push([day('21 Dec 2026'), w.who, 'Post goes live']); }
+      if (w.label === 'Awaiting approval') { if (w.id !== 'grind' || s3) E.push([day('17 Dec 2026'), w.who, 'Reply due from the brand']); }
+      else if (w.id !== 'grind') E.push([day(w.due), w.who, 'All content due']);
+    });
+    mine.forEach(function (m) { if (!isNaN(m.due)) E.push([new Date(m.due.getFullYear(), m.due.getMonth(), m.due.getDate()), m.who, m.camp + (m.sent ? ' sent' : ' due')]); });
+    E.sort(function (a, b) { return a[0] - b[0]; });
+    var at = new Date(2026, 11, 1), LO = new Date(2026, 8, 1), HI = new Date(2027, 11, 1);
+    function cal() {
+      var y = at.getFullYear(), m = at.getMonth(), ev = E.filter(function (e) { return e[0].getFullYear() === y && e[0].getMonth() === m; }), s = new Date(y, m, 1 - (new Date(y, m, 1).getDay() + 6) % 7), h = '';
+      ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(function (d) { h += '<span class="dw">' + d + '</span>'; });
+      for (var i = 0; i < 42; i++) {
+        var d = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i); if (i > 34 && d.getMonth() !== m && i % 7 === 0) break;
+        var l = ev.filter(function (e) { return +e[0] === +d; }), past = l.length && l.every(function (e) { return e[3]; });
+        h += '<span class="' + (d.getMonth() !== m ? 'out ' : '') + (+d === +TODAY ? 'today ' : '') + (l.length ? 'mk ' + (past ? 'past' : l.some(function (e) { return /due$/.test(e[2]); }) ? 'hot' : '') : '') + '"' + (l.length ? ' title="' + esc(l.map(function (e) { return e[1] + ': ' + e[2]; }).join(', ')) + '"' : '') + '>' + d.getDate() + '</span>';
+      }
+      $('#cal-t').textContent = at.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); $('#cal-g').innerHTML = h;
+      var up = ev.filter(function (e) { return !e[3]; }), list = up.length ? up : ev;
+      $('#cal-e').innerHTML = list.length ? list.map(function (e) { return '<div' + (e[3] ? ' class="is-past"' : '') + '><b>' + sh(e[0]) + ' · ' + esc(e[1]) + '</b> <span class="muted">' + esc(e[2]) + '</span></div>'; }).join('') : '<p>No deadlines this month.</p>';
+      $('#cal-prev').disabled = at <= LO; $('#cal-next').disabled = at >= HI;
+    }
+    $('#cal-prev').addEventListener('click', function () { at = new Date(at.getFullYear(), at.getMonth() - 1, 1); cal(); });
+    $('#cal-next').addEventListener('click', function () { at = new Date(at.getFullYear(), at.getMonth() + 1, 1); cal(); });
+    cal();
+
+    // choose a calendar, then get a real calendar file with the open deadlines (QA C-259)
+    var HOW = { google: ['Google Calendar', 'google-logo', 'In Google Calendar on a computer, open Settings, choose Import and pick the file.'], apple: ['Apple Calendar', 'apple-logo', 'Open the file on your iPhone, iPad or Mac and tap Add all.'], outlook: ['Outlook', 'microsoft-outlook-logo', 'In Outlook, choose Add calendar, then Upload from file.'] };
+    $('#cal-sync').addEventListener('click', function () {
+      var old = $('#m-cal'); if (old) old.remove();
+      var up = E.filter(function (e) { return !e[3]; }), pick = get('st-cr-cal', ''), m = document.createElement('div'); m.className = 'modal'; m.id = 'm-cal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'cal-h');
+      m.innerHTML = '<div class="modal-box"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button><h2 id="cal-h" style="font-size:22px;font-weight:900">Add to my calendar</h2><p class="muted mt-8">Choose your calendar. We make a file with your ' + up.length + ' open dates for you to add.</p><div class="field mt-16"><div class="cal-opts" role="radiogroup" aria-label="Calendar">' + Object.keys(HOW).map(function (k) { return '<label><input type="radio" name="cal-w" value="' + k + '"' + (pick === k ? ' checked' : '') + '><i class="ph-bold ph-' + HOW[k][1] + '"></i>' + HOW[k][0] + '</label>'; }).join('') + '</div></div><p class="small muted mt-12" id="cal-how">' + (HOW[pick] ? HOW[pick][2] : '') + '</p><div class="row-between mt-16"><button class="btn btn-ghost" data-close>Cancel</button><button type="button" class="btn btn-primary" id="cal-go"><i class="ph-bold ph-download-simple"></i>Download dates</button></div></div>';
+      document.body.appendChild(m); m.offsetWidth; m.classList.add('is-on'); m.querySelector('input').focus();
+      var clear = function () { var x = m.querySelector('.field-err'); if (x) x.remove(); };
+      m.addEventListener('change', function (e) { clear(); $('#cal-how').textContent = HOW[e.target.value][2]; });
+      $('#cal-go').addEventListener('click', function () {
+        clear(); var r = m.querySelector('input:checked'); if (!r) { m.querySelector('.field').insertAdjacentHTML('beforeend', '<span class="field-err" role="alert">Choose a calendar.</span>'); return; }
+        var ymd = function (d) { return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); }, txt = function (s) { return s.replace(/([,;\\])/g, '\\$1'); };
+        var ics = [].concat.apply(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Social Tap//Deadlines//EN'], up.map(function (e, i) { var n = new Date(+e[0]); n.setDate(n.getDate() + 1); return ['BEGIN:VEVENT', 'UID:st-' + ymd(e[0]) + '-' + i + '@socialtap', 'DTSTAMP:20261210T090000Z', 'DTSTART;VALUE=DATE:' + ymd(e[0]), 'DTEND;VALUE=DATE:' + ymd(n), 'SUMMARY:' + txt(e[1] + ': ' + e[2]), 'END:VEVENT']; }).concat(['END:VCALENDAR', ''])).join('\r\n');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'social-tap-deadlines.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        try { localStorage.setItem('st-cr-cal', JSON.stringify(r.value)); } catch (e) { /* private mode */ }
+        m.classList.remove('is-on'); if (window.stToast) stToast('File ready. Open it to add the dates to ' + HOW[r.value][0]);
+      });
+    });
+  })();
 </script>
 </body>
 </html>

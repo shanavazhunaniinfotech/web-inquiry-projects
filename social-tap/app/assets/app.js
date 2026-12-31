@@ -105,6 +105,13 @@
   const CR_AS = { sarah: ['Sarah M.', 'ds-sarah.jpg'], maya: ['Maya R.', 'p3.jpg'], ben: ['Ben K.', 'p6.jpg'], aisha: ['Aisha K.', 'ds-aisha.jpg'] };
   let crName = 'Sarah M.';
   try { const k = (JSON.parse(localStorage.getItem('st-sx') || '{}').crAs) || 'sarah'; const c = CR_AS[k]; if (c) { crName = c[0]; ACCT.creator.name = c[0] + ' <i class="ph-fill ph-seal-check verified"></i>'; ACCT.creator.pic = ACCT.creator.mini = `<img src="${IMG}${c[1]}" alt="">`; } } catch (e) { /* keep Sarah */ }
+  // Sarah's own saved name and photo show on every page, not only on her profile (QA C-203, C-278)
+  if (document.body.dataset.role === 'creator' && crName === 'Sarah M.') try {
+    const p = JSON.parse(localStorage.getItem('st-cr-profile') || '{}') || {}, n = String(p.name || '').replace(/[<>&"]/g, '').trim();
+    if (n) { crName = n; ACCT.creator.name = n + ' <i class="ph-fill ph-seal-check verified"></i>'; }
+    const none = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#FFE3F0"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="38" fill="#E31276">' + crName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() + '</text></svg>');
+    if (p.photo) ACCT.creator.pic = ACCT.creator.mini = `<img src="${p.photo === 'none' ? none : String(p.photo).replace(/"/g, '')}" alt="" data-me>`;
+  } catch (e) { /* private mode */ }
   const PROMO = {
     brand: ['Need campaign ideas?', 'Tell our AI your goal and get a ready-to-go campaign in minutes.', 'campaign-new', 'Create with AI', '?route=ai#step-1'],
     creator: ['8 new matches this week', 'Our AI found brand opportunities that fit your audience.', 'opportunities', 'View matches'],
@@ -199,6 +206,7 @@
     content.parentNode.insertBefore(app, content);
     $('.main', app).appendChild(content);
     app.appendChild($('.scrim', app));
+    { const sd = $('.side', app), on = $('.nav a.is-active, .nav a[aria-current]', sd); if (on) requestAnimationFrame(() => { const a = on.getBoundingClientRect(), b = sd.getBoundingClientRect(); if (a.bottom > b.bottom - 90) sd.scrollTop += a.bottom - b.bottom + 90; }); }   // the open page is always in view in the menu (QA C-219)
     bell(app);
     acctMenu(app);
   }
@@ -208,7 +216,7 @@
     const meB = $('button.top-me', app), meM = meB.nextElementSibling;
     const meSet = o => { meM.hidden = !o; meB.setAttribute('aria-expanded', String(o)); };
     meB.addEventListener('click', () => meSet(meM.hidden));
-    document.addEventListener('click', e => { if (!meB.parentNode.contains(e.target)) meSet(false); });
+    ['click', 'focusin'].forEach(ev => document.addEventListener(ev, e => { if (!meB.parentNode.contains(e.target)) meSet(false); }));   // one menu open at a time (QA C-224)
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !meM.hidden) { meSet(false); meB.focus(); } });
   }
 
@@ -217,9 +225,15 @@
   function bell(app) {
     const btn = $('[data-bell]', app), menu = $('.st-bell', app); if (!btn) return;
     const ME = role === 'brand' ? { aud: 'Brands', plan: 'Growth', town: 'Manchester', cat: 'Coffee shop' } : { aud: 'Creators', plan: '', town: 'Manchester', cat: 'Food & lifestyle' };
-    const SEED = [{ id: 'BC-118', subj: 'Christmas opening hours', body: 'Our support team is off 25–26 Dec. Live chat with the AI assistant stays on.', at: '15 Dec, 10:00', aud: 'All' }]
-      .concat(role === 'brand' ? [{ id: 'BC-117', subj: 'New: Broadcast campaigns', body: 'You can now send a campaign to every creator at once. Here\'s how it works.', at: '12 Dec, 09:30', aud: 'Brands', steps: ['Create a campaign and check your brief.', 'On the last step choose “Publish my opportunity”.', 'Every matching creator sees it and can apply. You choose who to work with.'], go: ['Create a campaign', 'brand/campaign-new/'] }]
-        : [{ id: 'BC-116', subj: 'Get paid faster', body: 'Add your bank details now so your next payout isn\'t held up.', at: '10 Dec, 12:00', aud: 'Creators' }]);
+    const SEED = [{ id: 'BC-118', subj: 'Christmas opening hours', body: 'Our support team is off 25–26 Dec. Live chat with the AI assistant stays on.', at: '10 Dec, 09:00', aud: 'All' }]
+      .concat(role === 'brand' ? [{ id: 'BC-117', subj: 'New: Broadcast campaigns', body: 'You can now send a campaign to every creator at once. Here\'s how it works.', at: '9 Dec, 09:30', aud: 'Brands', steps: ['Create a campaign and check your brief.', 'On the last step choose “Publish my opportunity”.', 'Every matching creator sees it and can apply. You choose who to work with.'], go: ['Create a campaign', 'brand/campaign-new/'] }]
+        : [{ id: 'BC-116', subj: 'Get paid faster', body: 'Check that your bank details are up to date so your next payout isn\'t held up.', at: '9 Dec, 08:00', aud: 'Creators', go: ['Open payouts', 'creator/settings/?tab=payouts'] }]);
+    // the creator's own work: what needs a reply comes first (QA C-226)
+    if (role === 'creator') SEED.splice(1, 0,
+      { id: 'cr-rev', subj: 'Grind & Co. asked for 2 changes', body: 'Send your revised Reel for Discover Our New Menu by 17 Dec.', at: 'Yesterday, 11:17', href: 'app/creator/collaboration/?c=grind' },
+      { id: 'cr-inv', subj: '3 brands invited you', body: 'StyleHub, Peak Nutrition and Northwest Escapes are waiting for your answer.', at: 'Yesterday, 09:30', href: 'app/creator/opportunities/#invite' });
+    if (role === 'creator') SEED.push(
+      { id: 'cr-pay', subj: 'BrightBricks paid you £650.00', body: 'The money for Build & Create is in your earnings.', at: '2 Dec, 14:05', href: 'app/creator/earnings/' });
     const RK = 'st-bell-read-' + role;
     const read = () => { try { return JSON.parse(localStorage.getItem(RK) || '[]'); } catch (e) { return []; } };
     const items = () => {
@@ -229,7 +243,7 @@
       // connected demo (st-link): campaign invites, sales and acceptances for this account
       let lk = []; try { lk = (JSON.parse(localStorage.getItem('st-link') || '{}').feed || []).filter(n => n.to === (role === 'brand' ? 'brand' : 'creator:' + ((JSON.parse(localStorage.getItem('st-sx') || '{}').crAs) || 'sarah'))); } catch (e) { lk = []; }
       const base = new URL('../../', document.querySelector('script[src*="assets/app.js"]').src).href;
-      return lk.map(n => Object.assign({}, n, { url: n.href ? new URL(n.href, base).href : '' })).concat(mine, SEED);
+      return lk.map(n => Object.assign({}, n, { url: n.href ? new URL(n.href, base).href : '' })).concat(mine, SEED.map(n => n.href ? Object.assign({}, n, { url: new URL(n.href, base).href }) : n));
     };
     const first = role === 'brand' ? 'Tom' : 'Sarah';
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -260,7 +274,7 @@
       else if (e.target.closest('[data-bell-more]')) { open(false); show(); }
     });
     btn.addEventListener('click', e => { e.stopPropagation(); open(menu.hidden); });
-    document.addEventListener('click', e => { if (!e.target.closest('.st-bell-wrap')) open(false); });
+    ['click', 'focusin'].forEach(ev => document.addEventListener(ev, e => { if (!menu.hidden && !e.target.closest('.st-bell-wrap')) open(false); }));
     addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); } });
     addEventListener('storage', e => { if (e.key === 'st-adm-bc') paint(); });
     paint();
@@ -642,7 +656,7 @@
     if (!role || role === 'admin') return;
     const v = saved(), d = v.Display || '';
     document.documentElement.classList.toggle('st-dark', /^Dark/.test(d) || (/^Match/.test(d) && matchMedia('(prefers-color-scheme: dark)').matches));
-    const on = role === 'brand' && /EUR/.test(v.Currency || '');
+    const on = /EUR/.test(v.Currency || '');
     if (on === !!euro) return;
     if (!on) { euro.disconnect(); euro = null; $$('.st-eur').forEach(x => x.replaceWith(x.textContent)); return; }
     // the pounds stay in the page (sums and downloads use them); only what you see is in euros, at an example rate
@@ -675,8 +689,9 @@
       add('Campaign', 'megaphone-simple', ['Discover Our New Menu', 'Weekend Brunch Buzz', 'Local Coffee Lovers', 'Summer Tasting Series', 'Autumn Menu Launch', 'Sunday Roast Pop-up', 'Christmas Gift Cards', 'Student Loyalty Week', 'Oat Milk Swap', 'Barista Takeover', 'Pumpkin Spice Return', 'Dog-Friendly Café', 'Open Mic Night', 'New Year Detox Menu'].filter(x => !gone.includes('"' + x.toLowerCase().replace('é', 'e').replace(/[^a-z0-9]+/g, '-') + '"')), x => L('campaigns') + '?q=' + q(x));
       try { (JSON.parse(localStorage.getItem('st-camps')) || []).forEach(c => { if (c.title && !rows.some(r => r.k === 'Campaign' && r.t === c.title)) add('Campaign', 'megaphone-simple', [c.title], x => L('campaigns') + '?q=' + q(x)); }); } catch (e) { /* private mode */ }   // the brand's own campaigns and drafts
     } else if (role === 'creator') {
-      add('Brand', 'storefront', ['Grind & Co.', 'FitPulse', 'Manchester Winter Market', 'PureSkin', 'EcoHome', 'Manchester Eats', 'StyleHub', 'Bean There', 'Urban Yoga', 'Northern Cinema', 'Peak Nutrition'], x => L('opportunities') + '?q=' + q(x));
-      add('Opportunity', 'megaphone-simple', ['New Winter Menu', 'January Wellness Campaign', 'Visit & share the Winter Market', 'Skincare Product Review', 'Sustainable Living at Home', 'Top Brunch Spots Guide', 'Spring Fashion Collaboration', 'Plastic-Free Kitchen Swap', 'Winter Outfit Haul', 'Latte Art Weekend', 'First Class Free', 'Student Night Launch', 'Street Food Market Tour', 'Protein Bar Taste Test'], x => L('opportunities') + '?q=' + q(x));
+      add('My collaboration', 'handshake', [['Grind & Co. · Discover Our New Menu', 'grind'], ['GlowSkin · UGC Video Series', 'glowskin'], ['Local Gym · Open Day Campaign', 'localgym'], ['Travel Collective · Spring Escapes', 'travel']], x => L('collaboration') + '?c=' + x);   // QA C-223
+      add('Brand', 'storefront', ['Grind & Co.', 'FitPulse', 'Manchester Winter Market', 'PureSkin', 'EcoHome', 'Manchester Eats', 'StyleHub', 'Bean There', 'Urban Yoga', 'Northern Cinema', 'Peak Nutrition', 'Northwest Escapes'], x => L('opportunities') + '?q=' + q(x));
+      add('Opportunity', 'megaphone-simple', ['New Winter Menu', 'January Wellness Campaign', 'Visit & share the Winter Market', 'Skincare Product Review', 'Sustainable Living at Home', 'Top Brunch Spots Guide', 'Spring Fashion Collaboration', 'Plastic-Free Kitchen Swap', 'Winter Outfit Haul', 'Latte Art Weekend', 'First Class Free', 'Student Night Launch', 'Street Food Market Tour', 'Protein Bar Taste Test', 'Spring Cabin Breaks'], x => L('opportunities') + '?q=' + q(x));
       add('Content', 'images', ['Brunch Collection', 'Winter Skincare Range', 'Top Brunch Spots', 'Voiceover · Gym Promo', 'Campaign Script', 'Plastic-Free Kitchen', 'Street Food Tour', 'Yoga Class Promo', 'Student Night Story', 'Brunch Taste Test', 'Gift Card Reel'], x => L('library') + '?q=' + q(x));
     } else (window.stAdmFind || []).forEach(x => { if (rows.some(r => r.h === L(x.page))) rows.push({ t: x.t, k: x.k, i: x.i, h: L(x.to) + x.q, s: x.s }); });
     const more = role === 'brand' ? [['campaigns', 'campaigns'], ['library', 'content']] : role === 'creator' ? [['opportunities', 'opportunities'], ['library', 'your content']] : [];
@@ -859,7 +874,17 @@
   };
   const start = r => { if (!r.dataset.moved) centre(r, r.querySelector('.is-on, .is-active, [aria-selected="true"]')); };   // until the person moves the row
   // the bar under the row: how much is in view, and where you are
+  // on tablets a row that would leave one tab alone on a second line gets smaller first, then two even lines (QA C-241 to C-244)
+  const TAB = matchMedia('(min-width: 681px)');
+  const fit = r => {
+    const k = r.matches('.tabs, .content .sx-subnav') && !r.closest('.chat-list') ? [...r.children].filter(x => x.offsetWidth) : []; const w = [r.clientWidth, k.length, r.textContent.length, !document.fonts || document.fonts.status].join(); if (r._w === w) return;
+    r._w = w; r.classList.remove('is-tight', 'is-even'); r.style.removeProperty('--tc'); if (!TAB.matches || k.length < 3) return;
+    const lines = () => new Set(k.map(x => Math.round(x.getBoundingClientRect().top))).size;
+    if (lines() > 1) r.classList.add('is-tight');
+    if (lines() > 1) { r.classList.add('is-even'); r.style.setProperty('--tc', Math.ceil(k.length / 2)); }
+  };
   const bar = r => {
+    fit(r);
     const max = r.scrollWidth - r.clientWidth, on = max > 3 && getComputedStyle(r).overflowX === 'auto';
     const was = r.classList.contains('is-slide');
     r.classList.toggle('is-slide', on); if (!on) return;
@@ -876,7 +901,7 @@
     r.addEventListener('click', e => { const t = e.target.closest('.tab, a, button'); if (t && r.contains(t)) centre(r, t, true); });
   });
   let t = 0; new MutationObserver(() => { if (!t) t = requestAnimationFrame(() => { t = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
-  const settle = () => { scan(); document.querySelectorAll(SEL).forEach(start); };
+  const settle = () => { document.querySelectorAll(SEL).forEach(r => { r._w = ''; }); scan(); document.querySelectorAll(SEL).forEach(start); };
   scan(); window.addEventListener('load', () => { settle(); if (document.fonts) document.fonts.ready.then(settle); });
 })();
 /* Date and money columns sort up and down on every table (QA A-064). One tap: lowest or oldest first; the next tap turns it round. */
