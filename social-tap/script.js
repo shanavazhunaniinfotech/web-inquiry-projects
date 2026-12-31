@@ -338,9 +338,9 @@
     $('#startCampaign').disabled = n === 0;
   }
   $('#startCampaign').addEventListener('click', function () {
-    this.innerHTML = '<i class="ph-bold ph-check-circle"></i> Campaign submitted (demo)';
-    this.disabled = true;
-    toast('Demo: this would send your campaign to the community, free, and take you to sign-up.');
+    // an account is needed to send it: keep the brief and go to Log in; it opens in the campaign builder after that (QA W-111)
+    try { sessionStorage.setItem('st-web-brief', brief.value.trim()); } catch (e) { /* private mode */ }
+    location.href = 'app/login/?campaign=1';
   });
 
   /* ---------- Goal plans: each ends by asking about the business ---------- */

@@ -1283,7 +1283,8 @@ function looksJunk(w) {
       applyCamp(); return '';
     });
     // restore what they chose before (reload / Back)
-    (function () { var c = camp(); if (c) { $('#bs-fc-name').value = c.title; $('#bs-fc-desc').value = c.desc; $('#bs-fc-per').value = c.reward.replace(/[^\d]/g, ''); setTags(c.tags || (c.del || '').split(', ')); $('#bs-fc-bc').checked = !!c.broadcast; } else fcTagsFromContent(); fcShow(); })();
+    (function () { var c = camp(); if (c) { $('#bs-fc-name').value = c.title; $('#bs-fc-desc').value = c.desc; $('#bs-fc-per').value = c.reward.replace(/[^\d]/g, ''); setTags(c.tags || (c.del || '').split(', ')); $('#bs-fc-bc').checked = !!c.broadcast; }
+      else { var wb = ''; try { wb = sessionStorage.getItem('st-web-brief') || ''; } catch (e) { wb = ''; } if (wb) $('#bs-fc-desc').value = wb.slice(0, 500); fcTagsFromContent(); } fcShow(); })();
 
     // Step 8: matches follow the campaign (or the brand profile when they skipped)
     function score(row, words) {

@@ -268,3 +268,28 @@ document.addEventListener('change', e => {
   const t = document.getElementById('toast'); if (!t) return;
   t.textContent = 'That file type doesn’t work here. Please choose another file.'; t.classList.add('is-on'); setTimeout(() => t.classList.remove('is-on'), 3200);
 }, true);
+
+/* ---------- Stay in the loop: messages under the form, on every page (QA W-112). Prototype: emails are kept in this browser only ---------- */
+document.querySelectorAll('.news-form').forEach((form, n) => {
+  const inp = form.querySelector('input'), msg = document.createElement('p'), KEY = 'st-news';
+  let mem = [];
+  const list = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return mem; } };
+  msg.className = 'news-msg'; msg.id = 'news-msg-' + n; msg.setAttribute('role', 'status'); msg.hidden = true;
+  form.after(msg); inp.setAttribute('aria-describedby', msg.id); inp.autocomplete = 'email'; inp.maxLength = 254;
+  const say = (kind, icon, text) => {
+    msg.hidden = !text; msg.className = 'news-msg is-' + kind; msg.innerHTML = text ? '<i class="ph-fill ' + icon + '" aria-hidden="true"></i><span></span>' : '';
+    if (text) msg.lastChild.textContent = text;
+    form.classList.toggle('is-err', kind === 'err');
+    if (kind === 'err') { inp.setAttribute('aria-invalid', 'true'); inp.focus(); } else inp.removeAttribute('aria-invalid');
+  };
+  inp.addEventListener('input', () => { if (!msg.hidden) say('', '', ''); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const m = inp.value.trim().toLowerCase(), all = list();
+    if (!m) return say('err', 'ph-warning-circle', 'Enter your email address.');
+    if (!/^[^@\s]+@[^@\s.]+(\.[^@\s.]+)*\.[^@\s.\d]{2,}$/.test(m) || /\.\.|^\.|\.@/.test(m)) return say('err', 'ph-warning-circle', 'Enter a valid email address, like name@example.com.');
+    if (all.includes(m)) return say('info', 'ph-info', 'Already subscribed. This email is on our list.');
+    mem = all.concat(m); try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (err) { /* private mode */ }
+    form.reset(); say('ok', 'ph-check-circle', 'Thank you! You\u2019re subscribed.');
+  });
+});

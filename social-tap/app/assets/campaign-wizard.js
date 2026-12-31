@@ -100,6 +100,7 @@
     var run = function () {
       R.at = cur; R.title = (R.brief.title && R.brief.title.v) || R.title;
       S.save(R); syncCheck();
+      if (Q.get('from') === 'website') try { sessionStorage.removeItem('st-web-brief'); } catch (e) { /* private mode */ }
       if (!/[?&]c=/.test(location.search)) history.replaceState(null, '', '?c=' + R.id + location.hash);
       var d = new Date();
       $('#cw-saved').innerHTML = '<i class="ph-bold ph-check-circle"></i>Autosaved · ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
@@ -116,7 +117,11 @@
     }
     R = S.blank('ai');
     if (Q.get('q')) { R.text = Q.get('q'); R.route = 'ai'; R.at = 1; R.reached = 1; }
-    if (Q.get('from') === 'signup') fromSignup();
+    if (Q.get('from') === 'website') { // the brief written on the home page, kept through login (QA W-111)
+      var wb = ''; try { wb = sessionStorage.getItem('st-web-brief') || ''; } catch (e) { wb = ''; }
+      if (wb) { R.text = wb; R.route = 'ai'; R.at = 1; R.reached = 1; }
+    }
+    else if (Q.get('from') === 'signup') fromSignup();
     else if (Q.get('from')) followUp(Q.get('from'));
   }
   function fromSignup() { // the brand sign-up step 7 "First campaign" hands its campaign to this flow

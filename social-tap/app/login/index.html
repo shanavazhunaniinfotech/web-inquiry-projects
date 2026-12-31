@@ -219,6 +219,7 @@
       <div id="lg-email-step">
         <h2>Log in to <span class="pk">Social Tap</span></h2>
         <p class="au-sub">Welcome back. Log in with your email and password.</p>
+        <div class="note mt-16" id="lg-camp" hidden><i class="ph-duotone ph-megaphone"></i><span><b class="strong">Log in to submit your campaign.</b> It's free, and what you wrote is saved. New here? Choose Join now below.</span></div>
         <form class="au-form" id="lg-form" novalidate>
           <div class="field">
             <label for="lg-mail">Email address</label>
@@ -283,7 +284,13 @@
     }
     // two-step is on unless the brand turned it off in Settings → Security (prototype: localStorage)
     var twoStep = function () { try { return localStorage.getItem('st-2fa') !== 'off'; } catch (e) { return true; } };
-    var dest = '../brand/overview/';
+    var BRAND = '../brand/overview/', dest;
+    // sent here by "Submit Campaign" on the website: after login the brand lands in the campaign builder with the brief filled in (QA W-111)
+    if (/[?&]campaign=1/.test(location.search)) {
+      var wb = ''; try { wb = sessionStorage.getItem('st-web-brief') || ''; } catch (e) { wb = ''; }
+      if (wb) { BRAND = '../brand/campaign-new/?from=website'; document.getElementById('lg-camp').hidden = false; }
+    }
+    dest = BRAND;
     var mailIn = document.getElementById('lg-mail'), pw = document.getElementById('lg-pw');
     // same email rule as the Join page
     function mailProblem(m) {
@@ -316,7 +323,7 @@
       fieldErr(mailIn, 'lg-mail-err', mp); fieldErr(pw, 'lg-pw-err', pp);
       if (mp) { mailIn.focus(); return; }
       if (pp) { pw.focus(); return; }
-      dest = isCreator(m) ? '../creator/overview/' : '../brand/overview/';
+      dest = isCreator(m) ? '../creator/overview/' : BRAND;
       toCode(m);
     });
     mailIn.addEventListener('input', function () { fieldErr(mailIn, 'lg-mail-err', ''); });
@@ -351,7 +358,7 @@
     });
     document.getElementById('lg-code-form').addEventListener('submit', function (e) { e.preventDefault(); verify(); });
     // the demo buttons show the code step too (with its fill button), then open that dashboard
-    document.querySelectorAll('[data-demo-to]').forEach(function (d) { d.addEventListener('click', function (e) { e.preventDefault(); dest = d.dataset.demoTo; toCode(d.dataset.demoMail || 'neil@grindandco.co.uk'); }); });
+    document.querySelectorAll('[data-demo-to]').forEach(function (d) { d.addEventListener('click', function (e) { e.preventDefault(); dest = d.dataset.demoMail ? d.dataset.demoTo : BRAND; toCode(d.dataset.demoMail || 'neil@grindandco.co.uk'); }); });
     var vb = document.querySelector('#lg-code-form .btn-primary'); if (vb) vb.addEventListener('click', function (e) { e.preventDefault(); verify(); });
     if (otp.length && !document.getElementById('lg-fill')) { var fb = document.createElement('button'); fb.type = 'button'; fb.id = 'lg-fill'; fb.className = 'link mt-8'; fb.style.cssText = 'border:0;background:none'; fb.textContent = 'Prototype: fill a code'; var hint = document.querySelector('#lg-code-form [data-demo-code]'); hint.parentNode.insertBefore(fb, hint); fb.addEventListener('click', function () { '415203'.split('').forEach(function (n, i) { otp[i].value = n; }); fieldErr(otp[0], 'lg-code-err', ''); if (vb) vb.focus(); }); }
   })();
