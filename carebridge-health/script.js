@@ -61,6 +61,23 @@
   });
   $('#again').onclick = () => { edit(); $('#topic').focus(); };
 
+  /* talk to us: writes an email draft in the visitor's own email app */
+  const need = {
+    cn: () => say('cn', $('#cn').value.trim() ? '' : 'Please enter your name.'),
+    co: () => say('co', $('#co').value.trim() ? '' : 'Please enter your practice name.'),
+    ce: () => say('ce', /^\S+@\S+\.\S+$/.test($('#ce').value.trim()) ? '' : 'Please enter a full email address, like name@practice.com.')
+  };
+  Object.keys(need).forEach(k => $('#' + k).addEventListener('input', () => $(`#${k}-e`).textContent && need[k]()));
+  $('#talk').addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = Object.keys(need).filter(k => !need[k]());
+    if (bad.length) return $('#' + bad[0]).focus();
+    const to = $('.mail').textContent, v = id => $(id).value.trim();
+    const body = `Name: ${v('#cn')}\nPractice: ${v('#co')}\nEmail: ${v('#ce')}\nInterested in: ${v('#ci')}${v('#cm') ? '\n\n' + v('#cm') : ''}`;
+    location.href = `mailto:${to}?subject=${encodeURIComponent('CareBridge Health: ' + v('#ci'))}&body=${encodeURIComponent(body)}`;
+    $('#c-s').textContent = `Your email app should open now. If it doesn't, write to us at ${to}.`;
+  });
+
   /* newsletter: preview only */
   $('#news').addEventListener('submit', e => {
     e.preventDefault();
