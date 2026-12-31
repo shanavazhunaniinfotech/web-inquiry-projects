@@ -1,5 +1,5 @@
 (() => {
-const { $, $$, care, changed, render } = window.ES;
+const { $, $$, calm, care, changed, render } = window.ES;
 document.documentElement.classList.add('js');
 
 /* ---- One room, six steps: the step in the middle of the screen decides how much of the room you see ---- */
@@ -25,6 +25,10 @@ render();
 
 /* ---- Questions: open and close smoothly, one at a time ---- */
 $$('.fq button').forEach(b => { b.onclick = () => { const on = b.getAttribute('aria-expanded') !== 'true'; $$('.fq').forEach(f => { const me = on && f.contains(b); f.classList.toggle('on', me); $('button', f).setAttribute('aria-expanded', me); }); }; });
+
+/* ---- Last section: the four photos arrive one after the other ---- */
+const go = $('.go');
+if (!calm) { go.classList.add('wait'); new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); go.classList.remove('wait'); } }, { threshold: .1 }).observe(go); }
 
 /* ---- Layout notes for the client: add ?notes=1 to the link ---- */
 if (new URLSearchParams(location.search).get('notes') === '1') {
