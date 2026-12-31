@@ -2,12 +2,19 @@
 (() => {
 const { $, $$, calm, byId, saved, changed, render } = window.ES;
 
-/* ---- Projects page: the photo follows the category you point at, and the bar shows where you are ---- */
-const frames = $$('#peek img'), bar = $$('#cats a'), cats = bar.map(a => $(a.hash));
-$$('#toc a').forEach(a => ['pointerenter', 'focus'].forEach(ev => a.addEventListener(ev, () => frames.forEach(f => f.classList.toggle('on', f.dataset.for === a.dataset.peek)))));
-if (bar.length) {
-  let tick = 0; const nav = $('#cats'), toc = $('#toc'), mark = () => { tick = 0; nav.classList.toggle('show', toc.getBoundingClientRect().bottom < 150); const line = innerHeight * .4; bar.forEach((a, i) => { const r = cats[i].getBoundingClientRect(), on = r.top <= line && r.bottom > line; a.classList.toggle('on', on); a.toggleAttribute('aria-current', on); }); };
-  addEventListener('scroll', () => { tick = tick || requestAnimationFrame(mark); }, { passive: true }); mark();
+/* ---- Projects page: choose a category. The choice is in the address (#homes), so other pages can link to it ---- */
+const cards = $('#cards');
+if (cards) {
+  const all = $$('.card', cards), bar = $$('#cats a'), line = $('#line'), LINES = { all: line.textContent, homes: 'Homes that are calm to live in and easy to keep.', restaurants: 'Dining rooms that look their best when the lights go down.', bars: 'Bars that people remember and come back to.', resorts: 'Places by the water, made for slow days and long evenings.' };
+  let now = 'all';
+  const show = c => { now = c; let n = 0; all.forEach(k => { k.hidden = c !== 'all' && k.dataset.cat !== c; n += !k.hidden; }); cards.classList.toggle('solo', n === 1); cards.classList.toggle('odd', n > 1 && n % 2 === 1); bar.forEach(a => { if (a.hash === '#' + c) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); line.textContent = LINES[c]; };
+  const pick = (move = true) => {
+    const c = LINES[location.hash.slice(1)] ? location.hash.slice(1) : 'all'; if (c === now) return;
+    if (!move || calm || !document.startViewTransition) return show(c);
+    all.forEach((k, i) => { k.style.viewTransitionName = 'card' + i; });
+    const v = document.startViewTransition(() => show(c)); [v.ready, v.updateCallbackDone].forEach(p => p.catch(() => {})); v.finished.catch(() => {}).then(() => all.forEach(k => { k.style.viewTransitionName = ''; }));
+  };
+  addEventListener('hashchange', () => pick()); pick(false);
 }
 
 /* ---- Photos open up as they arrive, and the main photo grows into its project page ---- */
@@ -15,9 +22,9 @@ if (!calm) {
   document.documentElement.classList.add('anim');
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   $$('.pic').forEach(p => p.closest('.shot') ? p.classList.add('in') : io.observe(p));
-  $$('.pr a, .after a').forEach(a => a.addEventListener('click', () => {
+  $$('.card a, .after a').forEach(a => a.addEventListener('click', () => {
     $$('.pic').forEach(p => { p.style.viewTransitionName = 'none'; });
-    const photo = $('.pic.a', a.closest('.pr') || a) || $('.pic', a); if (photo) photo.style.viewTransitionName = 'shot';
+    const photo = $('.pic', a.closest('.card') || a); if (photo) photo.style.viewTransitionName = 'shot';
   }));
 }
 
@@ -49,10 +56,10 @@ if ($('#nT')) {
 /* ---- Layout notes for the client: add ?notes=1 to the link ---- */
 if (new URLSearchParams(location.search).get('notes') === '1') {
   document.body.classList.add('notes');
-  const N = $('#toc') ? {
-    1: ['Contents', 'Your four categories in one look. The photo changes with each one, and one click takes people straight there.'],
-    2: ['Categories', 'Homes come first because they are your main work. The bar stays at the top, so people can always change category. The grey boxes show where your next projects go, so each category can have up to three. Visitors do not see the grey boxes.'],
-    3: ['Next step', 'After the last project, people know what they like. This is the best moment to ask for the enquiry, and it names the projects they saved.']
+  const N = cards ? {
+    1: ['Categories', 'Your four categories in one short line. One click shows only that category, and the number tells how many projects are inside.'],
+    2: ['Projects', 'Every project has the same size, so the page feels calm and is quick to look through. Point at a photo to see a second one. Private Residence No. 03 is Hyde Park Square. It needs your own photos.'],
+    3: ['Next step', 'People have just seen what they like. This is the best moment to ask for the enquiry, and it names the projects they saved.']
   } : {
     1: ['Project details', 'Name, type and location come first, so people understand the project in a few seconds.'],
     2: ['Photos', 'Large photos in changing sizes, like a magazine story. Every photo opens full screen.'],
@@ -60,6 +67,6 @@ if (new URLSearchParams(location.search).get('notes') === '1') {
     5: ['Sketch', 'Your own drawing next to the finished piece. If you send drawings for the other projects, they can look like this too.'],
     4: ['Next step', 'The question matches the project they just saw, and the form already knows the type. The next project is just below, so nobody reaches a dead end.']
   };
-  $$('[data-note]').forEach(x => { const n = N[x.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${n[0]}</b>${n[1]}${x.dataset.note === '1' ? ' <a href="./">See it without notes</a>' : ''}`; ($('.ch', x) || (x.classList.contains('list') ? x : $('.wrap', x))).prepend(d); });
+  $$('[data-note]').forEach(x => { const n = N[x.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${n[0]}</b>${n[1]}${x.dataset.note === '1' ? ' <a href="./">See it without notes</a>' : ''}`; $('.wrap', x).prepend(d); });
 }
 })();
