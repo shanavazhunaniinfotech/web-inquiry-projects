@@ -52,6 +52,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="../../assets/collabs.js"></script>
 <script src="../../assets/app.js"></script>
 <script src="../../assets/campaign-store.js"></script>
 <script>
@@ -72,20 +73,27 @@
   var src = function (k) { return '<span class="ci-src ' + k + '">' + SRC[k] + '</span>'; };
   var row = function (l, v, k) { return '<div class="cn-kv"><span>' + l + '</span><b>' + v + (k ? ' ' + src(k) : '') + '</b></div>'; };
   var DESC = ['Actual expenditure, committed budget, completed deliverables.', 'Available platform-reported unique audience and displays.', 'Likes, comments, shares and saves.', 'Tracked website traffic, enquiries, sales and promotional code usage.', 'Cost per measurable result; best-performing content and partnerships.', 'AI recommendations for further activity.'];
+  // People, content and spend come from the same record as My collaborations and My campaigns (QA B-121, B-122)
+  var RS = stCollabs.camp((S.seeds[id] || S.seeds['summer-tasting-series']).title).filter(function (o) { return o.stage !== 'pending'; }), sum = function (f) { return P.reduce(function (t, p) { return t + f(p); }, 0); };
+  var REACH = [0.31, 0.62, 0.55, 0.48, 1.6], RATE = [6.8, 5.1, 4.2, 5.6, 7.1], VIS = [0.09, 0.12, 0.11, 0.1, 0.12];
+  var P = RS.map(function (o, i) { var k = i % 5, f = parseFloat(o.fol) * 1000, reach = Math.round(f * REACH[k] / 100) * 100, eng = Math.round(reach * RATE[k] / 100); return { n: o.who, del: o.del.map(function (d) { return d.replace('1× ', '').replace('Instagram ', ''); }).join(' + '), reach: reach, eng: eng, vis: Math.round(o.fee * VIS[k]), cost: o.fee, all: o.all, ok: o.ok, held: o.stage === 'completed' ? 0 : o.fee, fol: f, none: !(o.ok + o.sent) }; });
+  P.forEach(function (p) { if (p.none) p.reach = p.eng = p.vis = 0; });
+  var gbp = function (v, d) { return '£' + v.toLocaleString('en-GB', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }, num = function (v) { return v.toLocaleString('en-GB'); };
+  var cost = sum(function (p) { return p.cost; }), reach = sum(function (p) { return p.reach; }), eng = sum(function (p) { return p.eng; }), vis = sum(function (p) { return p.vis; }), held = sum(function (p) { return p.held; }), all = sum(function (p) { return p.all; }), ok = sum(function (p) { return p.ok; }), fin = P.filter(function (p) { return !p.held; }).length;
+  var each = function (v, n, d) { return n ? gbp(v / n, d) : 'No data yet'; }, best = P.slice().sort(function (a, b) { return (a.vis ? a.cost / a.vis : 1e9) - (b.vis ? b.cost / b.vis : 1e9); })[0], first = P.slice().sort(function (a, b) { return b.vis - a.vis; })[0];
   var KPI = [
-    ['wallet', 'Spend and delivery', '£250', 'of £500 indicative budget', [['Work orders completed', '4 of 5', 'att'], ['Content delivered on time', '9 of 10 pieces', 'att'], ['Still held, not released', '£40', 'att']]],
-    ['eye', 'Reach and impressions', '18,400', 'people reached', [['Impressions', '41,200', 'att'], ['Combined followers', '31,500 (not reach)', ''], ['Facebook reach for Amy L.', 'Not connected', 'mis']]],
-    ['heart', 'Engagement', '2,310', 'likes, comments, saves and shares', [['Engagement rate', '5.6% of reach', 'att'], ['Saves', '412', 'att'], ['Link clicks', '286', 'att']]],
-    ['storefront', 'Business outcomes', '64', 'visits using the campaign code', [['Weekday footfall', '+12% vs previous 4 weeks', 'cor'], ['New Instagram followers', '+190', 'cor'], ['Sales on the new menu', 'Till not connected', 'mis']]],
-    ['calculator', 'Efficiency', '£3.91', 'cost per tracked visit', [['Cost per 1,000 reached', '£13.59', 'att'], ['Cost per engagement', '£0.11', 'att'], ['Return on spend', 'Needs till data', 'mis']]],
-    ['sparkle', 'Next steps', '3', 'AI recommendations', [['Best performer', 'Aisha K.\'s TikTok taste test', 'att'], ['Best format', 'Experience videos', 'att'], ['Biggest gap', 'Connect your till to measure sales', 'mis']]]
+    ['wallet', 'Spend and delivery', gbp(cost), 'agreed with ' + P.length + (P.length === 1 ? ' person' : ' people'), [['Work orders completed', fin + ' of ' + P.length, 'att'], ['Content approved', ok + ' of ' + all + ' pieces', 'att'], ['Still held, not released', gbp(held), 'att']]],
+    ['eye', 'Reach and impressions', num(reach), 'people reached', [['Impressions', num(Math.round(reach * 2.24 / 100) * 100), 'att'], ['Combined followers', num(sum(function (p) { return p.fol; })) + ' (not reach)', ''], ['Facebook reach', 'Not connected', 'mis']]],
+    ['heart', 'Engagement', num(eng), 'likes, comments, saves and shares', [['Engagement rate', reach ? (eng / reach * 100).toFixed(1) + '% of people reached' : 'No data yet', 'att'], ['Saves', num(Math.round(eng * 0.18)), 'att'], ['Link clicks', num(Math.round(eng * 0.12)), 'att']]],
+    ['storefront', 'Business outcomes', num(vis), 'visits using the campaign code', [['Weekday footfall', '+12% vs previous 4 weeks', 'cor'], ['New Instagram followers', '+190', 'cor'], ['Sales on the new menu', 'Till not connected', 'mis']]],
+    ['calculator', 'Efficiency', each(cost, vis, 2), 'cost per tracked visit', [['Cost per 1,000 reached', each(cost * 1000, reach, 2), 'att'], ['Cost per engagement', each(cost, eng, 2), 'att'], ['Return on spend', 'Needs till data', 'mis']]],
+    ['sparkle', 'Next steps', '3', 'AI recommendations', [['Best performer', first ? first.n + '\'s content' : 'No data yet', 'att'], ['Best format', 'Short video', 'att'], ['Biggest gap', 'Connect your till to measure sales', 'mis']]]
   ];
   $('#ci-kpi').innerHTML = KPI.map(function (k, i) { return '<div class="card"><h3><i class="ph-duotone ph-' + k[0] + '"></i>' + k[1] + '</h3><p class="xs muted" style="margin:2px 0 0">' + DESC[i] + '</p><div class="ci-big">' + k[2] + (i < 5 ? ' ' + src('att') : '') + '</div><p class="xs muted" style="margin:0 0 10px">' + k[3] + '</p>' + k[4].map(function (r) { return row(r[0], r[1], r[2]); }).join('') + '</div>'; }).join('');
-  var P = [['Aisha K.', 'TikTok + 3 Stories', '7,900', '6.8%', 31, 70], ['Sarah M.', 'Reel + 3 Stories', '5,200', '5.1%', 17, 60], ['Amy L.', 'Facebook post + Stories', 'Not connected', '—', 9, 40], ['James R.', '5 event Stories', '5,300', '4.2%', 7, 35], ['James T.', 'TikTok how-to', 'Not delivered yet', '—', 0, 45]];
-  $('#ci-people').innerHTML = P.map(function (p) { return '<tr><td><b>' + p[0] + '</b></td><td>' + p[1] + '</td><td>' + (/\d/.test(p[2]) ? p[2] : '<span class="ci-src mis">' + p[2] + '</span>') + '</td><td>' + p[3] + '</td><td>' + p[4] + '</td><td>£' + p[5] + '</td><td>' + (p[4] ? '£' + (p[5] / p[4]).toFixed(2) : '—') + '</td></tr>'; }).join('');
+  $('#ci-people').innerHTML = P.length ? P.map(function (p) { return '<tr><td><b>' + esc(p.n) + '</b></td><td>' + esc(p.del) + '</td><td>' + (p.reach ? num(p.reach) : '<span class="ci-src mis">Not delivered yet</span>') + '</td><td>' + (p.reach ? (p.eng / p.reach * 100).toFixed(1) + '%' : '—') + '</td><td>' + p.vis + '</td><td>£' + p.cost + '</td><td>' + (p.vis ? '£' + (p.cost / p.vis).toFixed(2) : '—') + '</td></tr>'; }).join('') : '<tr><td colspan="7" class="muted">Nobody has agreed work in this campaign yet.</td></tr>';
   $('#ci-next').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-sparkle"></i>Next steps</h3></div><ol class="small" style="padding-left:18px;margin:0;display:grid;gap:10px">'
-    + '<li><b>Do more experience videos.</b> They brought 48 of the 64 tracked visits.</li>'
-    + '<li><b>Work with Aisha K. again.</b> Lowest cost per visit (£2.26). Consider a monthly ambassador arrangement.</li>'
+    + '<li><b>Do more experience videos.</b> Short videos brought most of the ' + vis + ' tracked visits.</li>'
+    + (best && best.vis ? '<li><b>Work with ' + esc(best.n) + ' again.</b> Lowest cost per visit (£' + (best.cost / best.vis).toFixed(2) + '). Consider a monthly ambassador arrangement.</li>' : '')
     + '<li><b>Connect your till.</b> Without it we can\'t tell whether the 12% rise in footfall came from this campaign.</li></ol>'
     + '<p class="xs muted mt-12">These are suggestions based on sample data, not guarantees.</p><a class="btn btn-primary btn-block mt-12" href="../campaign-new/?from=' + encodeURIComponent(id) + '">Create follow-up campaign</a>';
   $('#ci-report').innerHTML = '<h2 id="m-report-t" style="font-size:22px;font-weight:900">Campaign report · ' + esc(title) + '</h2><p class="xs muted">Sample data</p>'

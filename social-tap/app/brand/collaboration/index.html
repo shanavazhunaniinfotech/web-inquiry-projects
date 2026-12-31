@@ -123,7 +123,7 @@
     </div>
     <div class="co-right">
       <a class="co-link" href="../campaigns/"><div class="thumb"><img src="../../../img/post12.jpg" alt=""></div><div><small>Linked campaign</small><b>Discover Our New Menu <i class="ph-bold ph-arrow-square-out muted"></i></b></div></a>
-      <span class="badge b-green" data-overall>In progress</span>
+      <span class="badge b-amber" data-overall>Awaiting approval</span>
       <a class="btn btn-primary" href="../messages/"><i class="ph-bold ph-chat-circle-dots"></i>Message creator</a>
     </div>
   </section>
@@ -465,12 +465,14 @@
     const waiting = Object.values(state).filter(s => s === 'submitted').length;
     const n = document.querySelector('[data-pending-n]'); if (n) { n.textContent = waiting; n.hidden = !waiting; }
     const approved = Object.values(state).filter(s => s === 'approved').length;
+    if (!waiting && PRE + approved < TOTAL) { const o = document.querySelector('[data-overall]'); o.className = 'badge b-green'; o.textContent = 'In progress'; } // nothing left to check (QA B-128)
     const ra = document.querySelector('[data-review-acts]');
     if (approved === KEYS.length) { document.querySelector('[data-progress-txt]').textContent = `${PRE + approved} of ${TOTAL} approved (${Math.round((PRE + approved) / TOTAL * 100)}%)`; if (ra) ra.innerHTML = '<div class="note span-2" style="border-style:solid;background:var(--green-50);border-color:#C8EFD9"><i class="ph-fill ph-check-circle" style="color:var(--green)"></i>' + (approved > 1 ? 'Both pieces approved. ' + F + ' has been told they can be posted.' : 'Approved. ' + F + ' has been told it can be posted.') + '</div>';
       // the last piece: this collaboration is completed on every page
       if (C && C.stage === 'awaiting' && PRE + approved === TOTAL) { stApprovals.approve(C.who); setTimeout(() => location.reload(), 1800); } }
     else if (!waiting && ra) ra.innerHTML = '<div class="note span-2"><i class="ph-duotone ph-chat-teardrop-text"></i>Waiting for ' + F + ' to send the changes. Your feedback is on each piece.</div>';
   }
+  if (!C && stApprovals.isDone('Sarah M.')) { const o = document.querySelector('[data-overall]'); o.className = 'badge b-blue'; o.textContent = 'Completed'; }
   function counts() { Object.keys(ITEMS).forEach(k => $$(`[data-cn="${k}"]`).forEach(n => n.textContent = ITEMS[k].thread.length)); }
 
   // ---- approve: must agree to the terms first ----

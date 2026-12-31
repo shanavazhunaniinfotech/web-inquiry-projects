@@ -34,11 +34,13 @@
   function rnd(h) { return function () { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function k(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(n); }
-  function posts(name, exclude) {
+  function num(t) { return /k/i.test(t) ? parseFloat(t) * 1000 : parseFloat(t) || 0; }
+  // o.views, o.fans, o.eng: the profile's own averages, so the posts agree with them (QA B-109)
+  function posts(name, exclude, o) {
     var ex = exclude || [], r = rnd(seed(name || 'creator')), list = POOL.filter(function (p) { return ex.indexOf(p[0]) < 0; });
     for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = list[i]; list[i] = list[j]; list[j] = t; }
     var n = Math.min(list.length, 9 + Math.floor(r() * 4));
-    return list.slice(0, n).map(function (p, i) { var v = !!VIDEO[p[1]]; return { img: p[0], type: p[1], cap: p[2], when: WHEN[i], stat: v ? k(Math.round(2000 + r() * 90000)) : k(Math.round(150 + r() * 4800)), video: v }; });
+    return list.slice(0, n).map(function (p, i) { var v = !!VIDEO[p[1]]; return { img: p[0], type: p[1], cap: p[2], when: WHEN[i], stat: o && o.views ? k(Math.round((v ? num(o.views) : num(o.fans) * parseFloat(o.eng) / 100) * (0.75 + r() * 0.5))) : v ? k(Math.round(2000 + r() * 90000)) : k(Math.round(150 + r() * 4800)), video: v }; });
   }
   function nums(pages, page) { var a = []; for (var i = 1; i <= pages; i++) if (pages <= 6 || i === 1 || i === pages || Math.abs(i - page) <= 1) a.push(i); else if (a[a.length - 1] !== '…') a.push('…'); return a; }
   function draw(el) {
@@ -57,7 +59,7 @@
   }
   function render(el, name, opts) {
     if (!el) return;
-    el.classList.add('stc'); el._stc = posts(name, (opts || {}).exclude); el._pg = 1; draw(el);
+    el.classList.add('stc'); el._stc = posts(name, (opts || {}).exclude, opts); el._pg = 1; draw(el);
     if (!el._stcBound) {
       el._stcBound = true;
       el.addEventListener('click', function (e) {

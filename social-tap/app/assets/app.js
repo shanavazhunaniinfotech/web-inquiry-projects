@@ -210,7 +210,7 @@
     const btn = $('[data-bell]', app), menu = $('.st-bell', app); if (!btn) return;
     const ME = role === 'brand' ? { aud: 'Brands', plan: 'Growth', town: 'Manchester', cat: 'Coffee shop' } : { aud: 'Creators', plan: '', town: 'Manchester', cat: 'Food & lifestyle' };
     const SEED = [{ id: 'BC-118', subj: 'Christmas opening hours', body: 'Our support team is off 25–26 Dec. Live chat with the AI assistant stays on.', at: '15 Dec, 10:00', aud: 'All' }]
-      .concat(role === 'brand' ? [{ id: 'BC-117', subj: 'New: Broadcast campaigns', body: 'You can now send a campaign to every creator at once. Here\'s how it works.', at: '12 Dec, 09:30', aud: 'Brands' }]
+      .concat(role === 'brand' ? [{ id: 'BC-117', subj: 'New: Broadcast campaigns', body: 'You can now send a campaign to every creator at once. Here\'s how it works.', at: '12 Dec, 09:30', aud: 'Brands', steps: ['Create a campaign and check your brief.', 'On the last step choose “Publish my opportunity”.', 'Every matching creator sees it and can apply. You choose who to work with.'], go: ['Create a campaign', 'brand/campaign-new/'] }]
         : [{ id: 'BC-116', subj: 'Get paid faster', body: 'Add your bank details now so your next payout isn\'t held up.', at: '10 Dec, 12:00', aud: 'Creators' }]);
     const RK = 'st-bell-read-' + role;
     const read = () => { try { return JSON.parse(localStorage.getItem(RK) || '[]'); } catch (e) { return []; } };
@@ -229,10 +229,28 @@
     const open = on => {
       btn.setAttribute('aria-expanded', String(on)); menu.hidden = !on; if (!on) return;
       const { r, l } = paint();
-      menu.innerHTML = `<div class="st-bell-h"><b>Notifications</b><small>From Social Tap</small></div>` + (l.length ? l.map(b => `<${b.url ? `a href="${esc(b.url)}"` : 'div'} class="st-bell-i${r.includes(b.id) ? '' : ' is-new'}"><b>${esc(b.subj)}</b><p>${esc(b.body).replace(/\{\{first_name\}\}/g, first).replace(/\n/g, '<br>')}</p><small>${esc(b.at)}</small></${b.url ? 'a' : 'div'}>`).join('') : '<p class="st-bell-i">You\'re all caught up.</p>');
-      try { localStorage.setItem(RK, JSON.stringify(Array.from(new Set(r.concat(l.map(b => b.id)))))); } catch (e) { /* private mode */ }
-      setTimeout(paint, 1500);
+      const n = l.filter(b => !r.includes(b.id)).length;
+      menu.innerHTML = `<div class="st-bell-h"><b>Notifications</b><button type="button" class="link" data-bell-all${n ? '' : ' disabled'}>${n ? 'Mark all as read' : 'All read'}</button></div>` + (l.length ? l.slice(0, 5).map(b => item(b, r)).join('') + `<button type="button" class="link st-bell-more" data-bell-more>View all (${l.length})</button>` : '<p class="st-bell-i">You\'re all caught up.</p>');
     };
+    const text = b => esc(b.body).replace(/\{\{first_name\}\}/g, first).replace(/\n/g, '<br>');
+    const item = (b, r) => `<${b.url ? `a href="${esc(b.url)}"` : 'button type="button"'} class="st-bell-i${r.includes(b.id) ? '' : ' is-new'}" data-bell-id="${esc(b.id)}"><b>${esc(b.subj)}</b><p>${text(b)}</p><small>${esc(b.at)}</small></${b.url ? 'a' : 'button'}>`;
+    const mark = ids => { try { localStorage.setItem(RK, JSON.stringify(Array.from(new Set(read().concat(items().map(b => b.id).filter(x => ids.map(String).includes(String(x)))))))); } catch (e) { /* private mode */ } paint(); };
+    // every notification can be opened, marked as read and seen in one list (QA B-102)
+    const show = id => {
+      let m = document.getElementById('m-bell'); const l = items(), one = l.find(b => String(b.id) === id), r = read();
+      if (!m) { m = document.createElement('div'); m.className = 'modal'; m.id = 'm-bell'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'm-bell-t'); document.body.appendChild(m); m.addEventListener('click', e => { const x = e.target.closest('[data-bell-id]'); if (x) { mark([x.dataset.bellId]); if (!x.href) show(x.dataset.bellId); } else if (e.target.closest('[data-bell-more]')) show(); }); }
+      const base = new URL('../../', document.querySelector('script[src*="assets/app.js"]').src).href + 'app/';
+      m.innerHTML = `<div class="modal-box" style="width:min(480px,100%)"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>` + (one
+        ? `<h2 id="m-bell-t" style="font-size:22px;font-weight:900;padding-right:40px">${esc(one.subj)}</h2><small class="muted">${esc(one.at)} · From Social Tap</small><p class="mt-12">${text(one)}</p>${one.steps ? '<ol class="mt-12" style="padding-left:20px;display:grid;gap:8px">' + one.steps.map(x => `<li>${esc(x)}</li>`).join('') + '</ol>' : ''}<div class="row-between wrap mt-16" style="gap:10px"><button type="button" class="btn btn-ghost" data-bell-more>All notifications</button>${one.go ? `<a class="btn btn-primary" href="${base + one.go[1]}">${esc(one.go[0])}</a>` : ''}</div>`
+        : `<h2 id="m-bell-t" style="font-size:22px;font-weight:900">All notifications</h2><div class="st-bell-list mt-12">${l.map(b => item(b, r)).join('')}</div>`) + '</div>';
+      m.classList.add('is-on'); m.querySelector('.modal-x').focus();
+    };
+    menu.addEventListener('click', e => {
+      const x = e.target.closest('[data-bell-id]');
+      if (x) { mark([x.dataset.bellId]); if (!x.href) { open(false); show(x.dataset.bellId); } }
+      else if (e.target.closest('[data-bell-all]')) { e.stopPropagation(); mark(items().map(b => b.id)); open(true); }
+      else if (e.target.closest('[data-bell-more]')) { open(false); show(); }
+    });
     btn.addEventListener('click', e => { e.stopPropagation(); open(menu.hidden); });
     document.addEventListener('click', e => { if (!e.target.closest('.st-bell-wrap')) open(false); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); } });

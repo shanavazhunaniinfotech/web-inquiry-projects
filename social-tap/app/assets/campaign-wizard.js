@@ -109,9 +109,20 @@
     if (now) run(); else saveT = setTimeout(run, 350);
   }
 
+  function editSeed(sd) { // a campaign that is already running opens with its own details, every step open (QA B-116)
+    R = S.blank('ai'); R.id = sd.id; R.title = sd.title; R.text = sd.desc; R.status = sd.status; R.editing = true; R.vis = 'publish';
+    aiFill(); R.brief.title = { v: sd.title }; R.brief.objective = { v: sd.desc };
+    R.brief.rightsDur = { v: '12 months on Grind & Co.\'s own social channels (Instagram, Facebook and TikTok). Ads need separate agreement.' }; R.brief.milestones = { v: 'Paid in full when you approve the content. The money is held safely by Social Tap from when you both accept the work order.' }; // agreed when it went live
+    if (/^Ends/.test(sd.when || '')) R.brief.dates = { v: 'Content is due before the campaign ends on ' + sd.when.replace('Ends ', '') + (/Jan/.test(sd.when) ? ' 2027.' : ' 2026.'), ok: false };
+    R.budget = sd.spend ? { mode: 'budget', total: sd.spend } : R.budget;
+    STRAT.forEach(function (p) { (R.strategy[p[0]] || {}).ok = true; });
+    R.briefOk = {}; BRIEF.forEach(function (b) { R.briefOk[b[0]] = true; b[3].forEach(function (f) { if (R.brief[f[0]]) R.brief[f[0]].ok = true; }); });
+    R.approved = true; R.claimsOk = true; R.at = 7; R.reached = 8;
+  }
   function load() {
     var id = Q.get('c');
     if (id && S.get(id)) { R = S.get(id); return; }
+    if (id && S.seeds[id] && S.seeds[id].status !== 'draft' && S.find(id)) { editSeed(S.seeds[id]); return; }
     if (id && S.seeds[id] && S.seeds[id].status === 'draft') { // a draft listed in My campaigns
       var sd = S.seeds[id]; R = S.blank('ai'); R.id = id; R.title = sd.title; R.text = sd.desc; R.at = 1; R.reached = 1; return;
     }
@@ -468,10 +479,11 @@
   };
   function checksUI() {
     var cs = checks(), allOk = cs.every(function (c) { return c[0]; }), draft = R.vis === 'save' || !R.vis;
-    $('#cw-checks').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-list-checks"></i>Before you go live</h3></div>' + cs.map(function (c) {
+    $('#cw-checks').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-list-checks"></i>' + (R.editing ? 'Before you save' : 'Before you go live') + '</h3></div>' + cs.map(function (c) {
       return '<div class="cw-check"><i class="ph-fill ph-' + (c[0] ? 'check-circle ok' : 'warning-circle no') + '"></i><div><b>' + esc(c[1]) + '</b><small>' + esc(c[2]) + '</small>' + (!c[0] && c[3] != null ? '<button type="button" class="link" data-jump="' + c[3] + '"' + (c[4] ? ' data-focus="' + c[4] + '"' : '') + '>Fix it</button>' : '') + '</div></div>';
-    }).join('') + (draft ? '' : allOk ? '' : '<p class="xs muted mt-8">Saving a draft is always possible.</p>');
+    }).join('') + (draft || R.editing ? '' : allOk ? '' : '<p class="xs muted mt-8">Saving a draft is always possible.</p>');
     var L = { publish: ['broadcast', 'Publish'], find: ['paper-plane-tilt', 'Invite'], private: ['lock-simple', 'Invite'], save: ['floppy-disk', 'Save draft'] }[R.vis || 'publish'];
+    if (R.editing) L = ['floppy-disk', 'Save changes'];
     var btn = $('#cw-launch');
     btn.innerHTML = '<i class="ph-bold ph-' + L[0] + '"></i><span>' + L[1] + '</span>';
     btn.disabled = !R.vis || (!draft && !allOk);
@@ -685,6 +697,7 @@
     var v = R.vis || 'save';
     if (v === 'save') { R.status = 'draft'; save(true); location.href = '../campaigns/?saved=' + encodeURIComponent(R.id); return; }
     var cs = checks(); if (!cs.every(function (c) { return c[0]; })) { toast('Finish the checks first.'); return; }
+    if (R.editing) { save(true); location.href = '../campaign/?c=' + encodeURIComponent(R.id) + '&edited=1'; return; }
     R.status = v === 'private' ? 'private' : 'live'; R.launched = Date.now();
     if (v === 'publish') {
       var list = []; try { list = JSON.parse(localStorage.getItem('st-broadcast') || '[]'); } catch (er) { list = []; }
@@ -703,8 +716,13 @@
 
   // ---------------------------------------------------------------- start
   load();
+  if (R.editing) {
+    document.title = 'Edit ' + R.title + ' · Social Tap'; document.body.classList.add('cw-editing');
+    $('.page-head h1').innerHTML = 'Edit <span class="pk">campaign</span>'; $('#cw-crumb').textContent = R.title;
+    var rh = $('.step-pane[data-s="8"] .step-head'); rh.querySelector('h1').innerHTML = 'Save your <span class="pk">changes</span>'; rh.querySelector('p').textContent = 'Check your brief and save. People you already work with keep what you agreed.';
+  }
   var hm = location.hash.match(/step-(\d+)/), start = hm ? +hm[1] : (persisted() || R.reached ? R.at : 0);
   if (Q.get('saved') === '0') start = 0;
   go(Math.min(start, R.reached), false);
-  if (persisted()) { var ud = new Date(R.updated || Date.now()); $('#cw-saved').innerHTML = '<i class="ph-bold ph-check-circle"></i>Autosaved · ' + ('0' + ud.getHours()).slice(-2) + ':' + ('0' + ud.getMinutes()).slice(-2); $('#cw-crumb').textContent = R.title || 'New campaign'; if (start > 0 && Q.get('c')) toast('Welcome back. We saved your progress at step ' + cur + '.'); }
+  if (persisted()) { var ud = new Date(R.updated || Date.now()); $('#cw-saved').innerHTML = '<i class="ph-bold ph-check-circle"></i>Autosaved · ' + ('0' + ud.getHours()).slice(-2) + ':' + ('0' + ud.getMinutes()).slice(-2); $('#cw-crumb').textContent = R.title || 'New campaign'; if (start > 0 && Q.get('c') && !R.editing) toast('Welcome back. We saved your progress at step ' + cur + '.'); }
 })();

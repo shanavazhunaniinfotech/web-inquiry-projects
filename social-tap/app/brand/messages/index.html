@@ -158,7 +158,7 @@
         </div>
         <div class="conv" data-cat="campaign" data-id="matt" data-rel="camp">
           <img class="av" src="../../../img/ds-matt.jpg" alt="">
-          <div class="li-main"><b>Matt T.</b><small class="ms-camp">New Menu Launch</small><small>Thanks for the brief, I'm happy to help.</small></div>
+          <div class="li-main"><b>Matt T.</b><small class="ms-camp">Discover Our New Menu</small><small>Thanks for the brief, I'm happy to help.</small></div>
           <div class="ms-right"><time>Mon</time></div>
         </div>
         <div class="conv" data-cat="direct" data-id="chloe" data-rel="">
@@ -193,7 +193,7 @@
         </div>
         <div class="conv" data-cat="campaign" data-id="tom" data-rel="camp">
           <img class="av" src="../../../img/br-m3.jpg" alt="">
-          <div class="li-main"><b>Tom G.</b><small class="ms-camp">New Menu Launch</small><small>I can post on Monday morning.</small></div>
+          <div class="li-main"><b>Tom G.</b><small class="ms-camp">Discover Our New Menu</small><small>I can post on Monday morning.</small></div>
           <div class="ms-right"><time>22 Nov</time></div>
         </div>
         <div class="conv" data-cat="direct" data-id="ravi" data-rel="">
@@ -340,7 +340,7 @@
       m: [['', 'Morning! Here is the first cut of the brunch reel.', '10:52'], ['me', 'Looks lovely. Could we see more of the eggs being served?', '11:01 ✓✓'], ['', 'No problem, I can get this edited by Friday.', '11:08']] },
     aisha: { n: 'Aisha K.', img: 'ds-aisha.jpg', st: 'Online now', h: '@aishak_local', tags: 'Local events · Manchester', fol: '6.5K', eng: '6.2%', camp: 'Direct collaboration', cimg: 'feed1.jpg', badge: ['b-amber', 'Proposal'], price: '£90', del: ['1 × TikTok video', '2 × Instagram Stories'],
       m: [['me', 'Hi Aisha, we loved your Christmas market videos. Fancy working together?', 'Mon 09:30 ✓✓'], ['', 'I would love to! Here are a few content ideas for you: a latte art challenge, a behind-the-counter tour and a menu taste test.', 'Mon 10:14']] },
-    matt: { n: 'Matt T.', img: 'ds-matt.jpg', st: 'Active yesterday', h: '@matt.t.films', tags: 'Video · Reviews · Stockport', fol: '14.2K', eng: '3.9%', camp: 'New Menu Launch', cimg: 'post6.jpg', badge: ['b-purple', 'Brief sent'], price: '£180', del: ['1 × YouTube Short', '1 × Instagram Reel'],
+    matt: { n: 'Matt T.', img: 'ds-matt.jpg', st: 'Active yesterday', h: '@matt.t.films', tags: 'Video · Reviews · Stockport', fol: '14.2K', eng: '3.9%', camp: 'Discover Our New Menu', cimg: 'post12.jpg', badge: ['b-purple', 'Brief sent'], price: '£180', del: ['1 × YouTube Short', '1 × Instagram Reel'],
       m: [['me', 'Hi Matt, the brief for our new menu launch is attached.', 'Mon 15:02 ✓✓'], ['', "Thanks for the brief, I'm happy to help. I'll send a few ideas tomorrow.", 'Mon 16:40']] },
     chloe: { n: 'Chloe B.', img: 'ds-chloe.jpg', st: 'Active 2 days ago', h: '@chloeb.creates', tags: 'Photography · Lifestyle', fol: '7.8K', eng: '5.6%', camp: 'Direct message', cimg: 'feed6.jpg', badge: ['', 'New'], price: '£75', del: ['6 × styled photos'],
       m: [['', 'Hi Grind & Co.! Would love to shoot your latte art for a photo set.', 'Sun 12:20']] },
@@ -354,12 +354,12 @@
       m: [["me", "Hi Marcus, can you share the brunch footage by Friday?", "27 Nov 09:02 ✓✓"], ["", "Footage is uploading now.", "27 Nov 11:45"]] },
     lily: { n: "Lily P.", img: 'br-m2.jpg', st: "Active last week", h: "@lilyp.blooms", tags: "Flowers · Lifestyle · Chorlton", fol: '9.2K', eng: '5.8%', camp: "Direct message", cimg: 'feed4.jpg', badge: ['b-blue', 'Proposed'], price: '£80', del: ['3 × Instagram Stories'],
       m: [["", "Hi! Would flowers on the tables work for a joint shoot? I think it would look lovely.", "25 Nov 14:10"]] },
-    tom: { n: "Tom G.", img: 'br-m3.jpg', st: "Active 4 days ago", h: "@tomg_fit", tags: "Fitness · Food · Salford", fol: '12.8K', eng: '4.2%', camp: "New Menu Launch", cimg: 'post6.jpg', badge: ['b-green', 'Active'], price: '£110', del: ['1 × Instagram Reel'],
+    tom: { n: "Tom G.", img: 'br-m3.jpg', st: "Active 4 days ago", h: "@tomg_fit", tags: "Fitness · Food · Salford", fol: '12.8K', eng: '4.2%', camp: "Discover Our New Menu", cimg: 'post12.jpg', badge: ['b-green', 'Active'], price: '£110', del: ['1 × Instagram Reel'],
       m: [["me", "Hi Tom, the new menu goes live on Monday.", "22 Nov 16:30 ✓✓"], ["", "I can post on Monday morning.", "22 Nov 17:05"]] },
     ravi: { n: "Ravi S.", img: 'hm-b-m3.jpg', st: "Active 2 weeks ago", h: "@ravis_cuts", tags: "Local business · Manchester", fol: '7.4K', eng: '6.1%', camp: "Direct message", cimg: 'feed1.jpg', badge: ['b-blue', 'Proposed'], price: '£70', del: ['1 × TikTok video'],
       m: [["", "Hi Grind & Co.! Happy to feature the café in my next video.", "18 Nov 12:00"]] },
   };
-  const $ = s => document.querySelector(s);
+  const $ = (s, r = document) => r.querySelector(s);
   let cur = 'sarah';
   const sarahMsgs = $('#t-msgs').innerHTML;
   function render(id) {
@@ -368,6 +368,9 @@
     $('#t-name').textContent = $('#i-name').textContent = d.n;
     $('#t-status').textContent = d.st;
     $('#t-camp').textContent = d.camp; $('#t-cimg').src = I + d.cimg;
+    const lk = $('#t-linked'), real = stCollabs.camp(d.camp).length; // the linked campaign opens its own page (QA B-136)
+    if (real) lk.href = '../campaign/?c=' + d.camp.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-'); else lk.removeAttribute('href');
+    $('.ph-arrow-square-out', lk).hidden = !real; lk.querySelector('small').textContent = d.camp.startsWith('Direct') ? 'Conversation' : real ? 'Linked campaign' : 'Past campaign';
     const b = $('#t-badge'); b.className = 'badge ' + d.badge[0]; b.textContent = d.badge[1];
     $('#i-handle').textContent = d.h; $('#i-tags').textContent = d.tags; $('#i-fol').textContent = d.fol; $('#i-eng').textContent = d.eng;
     $('#i-price').textContent = d.price;
@@ -378,7 +381,23 @@
     document.querySelector('.ag-price').textContent = d.price;
     $('#t-msgs').scrollTop = 1e6;
   }
-  document.querySelectorAll('.conv').forEach(c => c.addEventListener('click', () => render(c.dataset.id)));
+  $('.ms-convs').addEventListener('click', e => { const c = e.target.closest('.conv'); if (c) render(c.dataset.id); });
+  render('sarah');
+  // ?to=<name>: "Connect" and "Message" open that person's chat; someone new gets an empty one (QA B-107)
+  const to = new URLSearchParams(location.search).get('to');
+  if (to) {
+    let id = Object.keys(T).find(k => T[k].n === to);
+    const X = { 'Matt H.': ['ds-matt.jpg', 'Sale'], 'Maya R.': ['p3.jpg', 'Manchester'], 'Ben K.': ['p6.jpg', 'Manchester'] }[to], p = stCollabs.who(to) || (X && { img: X[0], town: X[1], handle: '', fol: '' });
+    if (!id && p) {
+      id = 'p-' + to.toLowerCase().replace(/[^a-z]+/g, '');
+      T[id] = { n: to, img: p.img, st: 'Usually replies within a day', h: p.handle, tags: p.town, fol: p.fol.replace(' followers', '').toUpperCase() || '–', eng: '–', camp: 'Direct message', cimg: 'goal-local.jpg', badge: ['', 'New'], price: '–', del: ['Nothing proposed yet'], m: [] };
+      const c = document.createElement('div'); c.className = 'conv'; c.dataset.cat = 'direct'; c.dataset.id = id; c.dataset.rel = '';
+      c.innerHTML = `<img class="av" src="${I + p.img}" alt=""><div class="li-main"><b>${to}</b><small class="ms-camp">Direct message</small><small>Say hello to start the chat</small></div><div class="ms-right"><time>New</time></div>`;
+      $('.ms-convs').prepend(c); $('.ms-convs').dispatchEvent(new Event('pg-refresh'));
+    }
+    const c = id && $(`.conv[data-id="${id}"]`);
+    if (c) setTimeout(() => { c.click(); if (!T[id].m || T[id].m.length || id === 'sarah') return; $('#t-msgs').innerHTML = `<span class="ms-day">New conversation</span><p class="muted small" style="text-align:center;margin:auto">You haven't messaged ${to} yet. Say hello and tell them what you have in mind.</p>`; }, 60);
+  }
   // phone and tablet: one thing at a time: the list, the chat or the details (QA B-020)
   document.addEventListener('click', e => {
     const chat = document.getElementById('chat'), b = e.target.closest('[data-ms-info]');

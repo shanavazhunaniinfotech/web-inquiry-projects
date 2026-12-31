@@ -4,24 +4,29 @@
    window.stCollab is set when a collaboration other than the demo one is open; dispute.js and the page script read it. */
 (function () {
   var BRAND = /\/brand\//.test(location.pathname);
-  // brand list: id, person, photo, name, verified, handle, network, followers, town, campaign, deliverables, due, fee, stage, progress
+  // brand list: id, person, photo, name, verified, handle, network, followers, town, campaign, deliverables, due, fee, stage, progress, agreed on, kind.
+  // This is THE record: Payments, the campaign pages, results and lists must add up to it (QA B-119 to B-127)
   var B = [
-    ["sarah","sarah","ds-sarah","Sarah M.",true,"@sarahm_creates","instagram","12.4k followers","Manchester","Discover Our New Menu",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"awaiting","2 of 4 submitted"],
-    ["james","james","ds-james-r","James R.",true,"@jamesr.coffee","instagram","6.8k followers","Salford","Weekend Brunch Buzz",["1× TikTok video","1× Instagram Reel"],"22 Dec 2026",180,"awaiting","Both pieces submitted (2 of 2)"],
-    ["aisha","aisha","ds-aisha","Aisha K.",true,"@aishak.eats","instagram","4.5k followers","Manchester","Discover Our New Menu",["2× Instagram posts","1× TikTok video"],"3 Jan 2027",120,"pending","Agreement not yet signed"],
-    ["matt","matt","ds-matt","Matt T.",false,"@mattt.eats","tiktok","1.4k followers","Manchester","Weekend Brunch Buzz",["1× Instagram Reel","2× Instagram Stories"],"28 Dec 2026",90,"active","2 of 3 complete"],
-    ["chloe","chloe","ds-chloe","Chloe B.",true,"@chloeb.wellness","instagram","28.7k followers","Manchester","Summer Tasting Series",["1× TikTok video","3× Instagram posts"],"12 Jun 2026",250,"completed","All deliverables approved"],
-    ["amy","amy","ds-amy","Amy L.",true,"@amyeats.mcr","instagram","12.4k followers","Salford","Weekend Brunch Buzz",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"active","2 of 4 submitted"],
-    ["aisha-2","aisha","ds-aisha","Aisha K.",true,"@aishak_local","instagram","4.5k followers","Manchester","Discover Our New Menu",["1× Instagram Story"],"22 Dec 2026",120,"awaiting","1 of 1 submitted"],
-    ["lily","lily","br-m2","Lily P.",true,"@lilyp.blooms","instagram","4.5k followers","Chorlton","Discover Our New Menu",["2× Instagram posts","1× TikTok video"],"3 Jan 2027",120,"pending","Agreement not yet signed"],
-    ["ravi","ravi","hm-b-m3","Ravi S.",false,"@ravi.reviews","tiktok","1.4k followers","Didsbury","Pumpkin Spice Return",["1× Instagram Reel","2× Instagram Stories"],"28 Dec 2026",90,"active","2 of 3 complete"],
-    ["tom","tom","hb-worker","Tom H.",true,"@tomh_mcr","instagram","28.7k followers","Trafford","Oat Milk Swap",["1× TikTok video","3× Instagram posts"],"12 Jun 2026",250,"completed","All deliverables approved"],
-    ["priya","priya","hiw2-braids","Priya N.",true,"@priya.makes","instagram","12.4k followers","Manchester","Christmas Gift Cards",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"active","2 of 4 submitted"],
-    ["marcus","marcus","hiw2-sports","Marcus D.",true,"@marcus.moves","instagram","6.8k followers","Salford","New Year Detox Menu",["1× TikTok video","1× Instagram Reel"],"22 Dec 2026",180,"active","1 of 2 submitted"],
-    ["ella","ella","hb-florist","Ella W.",true,"@ellaw.home","instagram","4.5k followers","Ancoats","Dog-Friendly Café",["2× Instagram posts","1× TikTok video"],"3 Jan 2027",120,"pending","Agreement not yet signed"],
-    ["ben","ben","hb-chef","Ben C.",false,"@benc.cooks","tiktok","1.4k followers","Levenshulme","New Year Detox Menu",["1× Instagram Reel","2× Instagram Stories"],"28 Dec 2026",90,"active","2 of 3 complete"],
-    ["daniel","daniel","ds-daniel","Daniel F.",true,"@danf.student","instagram","28.7k followers","Manchester","Pumpkin Spice Return",["1× TikTok video","3× Instagram posts"],"12 Jun 2026",250,"completed","All deliverables approved"],
-    ["matt-2","matt","ds-matt","Matt T.",true,"@matt.brunches","instagram","12.4k followers","Manchester","Sunday Roast Pop-up",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"active","2 of 4 submitted"]
+    ["sarah","sarah","ds-sarah","Sarah M.",true,"@sarahm_creates","instagram","12.4k followers","Manchester","Discover Our New Menu",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"awaiting","2 of 4 submitted","2 Dec 2026","Product feature"],
+    ["james","james","ds-james-r","James R.",true,"@jamesr.coffee","instagram","6.8k followers","Salford","Weekend Brunch Buzz",["1× TikTok video","1× Instagram Reel"],"22 Dec 2026",180,"awaiting","Both pieces submitted (2 of 2)","2 Dec 2026","Brand collaboration"],
+    ["aisha","aisha","ds-aisha","Aisha K.",true,"@aishak_local","instagram","4.5k followers","Manchester","Discover Our New Menu",["2× Instagram posts","1× TikTok video"],"20 Dec 2026",120,"pending","Agreement not yet signed","","Lifestyle"],
+    ["matt","matt","ds-matt","Matt T.",false,"@mattt.eats","tiktok","1.4k followers","Manchester","Weekend Brunch Buzz",["1× Instagram Reel","2× Instagram Stories"],"24 Nov 2026",90,"completed","All deliverables approved","6 Nov 2026","Experiences"],
+    ["chloe","chloe","ds-chloe","Chloe B.",true,"@chloeb.wellness","instagram","28.7k followers","Manchester","Summer Tasting Series",["1× TikTok video","3× Instagram posts"],"12 Jun 2026",250,"completed","All deliverables approved","25 May 2026","Seasonal"],
+    ["amy","amy","ds-amy","Amy L.",true,"@amyeats.mcr","instagram","9.6k followers","Salford","Weekend Brunch Buzz",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"active","2 of 4 submitted","2 Dec 2026","Product feature"],
+    ["aisha-2","aisha","ds-aisha","Aisha K.",true,"@aishak_local","instagram","4.5k followers","Manchester","Discover Our New Menu",["1× Instagram Story"],"18 Dec 2026",120,"awaiting","1 of 1 submitted","30 Nov 2026","Brand collaboration"],
+    ["lily","lily","br-m2","Lily P.",true,"@lilyp.blooms","instagram","5.2k followers","Chorlton","Discover Our New Menu",["2× Instagram posts","1× TikTok video"],"20 Dec 2026",120,"pending","Agreement not yet signed","","Lifestyle"],
+    ["ravi","ravi","hm-b-m3","Ravi S.",false,"@ravi.reviews","tiktok","4.2k followers","Didsbury","Pumpkin Spice Return",["1× Instagram Reel","2× Instagram Stories"],"20 Dec 2026",90,"active","2 of 3 submitted","28 Oct 2026","Experiences"],
+    ["tom","tom","hb-worker","Tom H.",true,"@tomh_mcr","instagram","31.5k followers","Trafford","Oat Milk Swap",["1× TikTok video","3× Instagram posts"],"12 Jun 2026",250,"completed","All deliverables approved","25 May 2026","Seasonal"],
+    ["priya","priya","hiw2-braids","Priya N.",false,"@priya.makes","instagram","7.9k followers","Manchester","Christmas Gift Cards",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"active","2 of 4 submitted","29 Oct 2026","Product feature"],
+    ["marcus","marcus","hiw2-sports","Marcus D.",true,"@marcus.moves","instagram","15.3k followers","Salford","New Year Detox Menu",["1× TikTok video","1× Instagram Reel"],"10 Jun 2026",180,"completed","All deliverables approved","23 May 2026","Brand collaboration"],
+    ["ella","ella","hb-florist","Ella W.",true,"@ellaw.home","instagram","3.7k followers","Ancoats","Dog-Friendly Café",["2× Instagram posts","1× TikTok video"],"3 Jan 2027",120,"pending","Agreement not yet signed","","Lifestyle"],
+    ["ben","ben","hb-chef","Ben C.",true,"@benc.cooks","tiktok","2.8k followers","Levenshulme","New Year Detox Menu",["1× Instagram Reel","2× Instagram Stories"],"12 Jun 2026",90,"completed","All deliverables approved","25 May 2026","Experiences"],
+    ["daniel","daniel","ds-daniel","Daniel F.",false,"@danf.student","instagram","6.3k followers","Manchester","New Year Detox Menu",["1× TikTok video","3× Instagram posts"],"12 Jun 2026",250,"completed","All deliverables approved","25 May 2026","Seasonal"],
+    ["matt-2","matt","ds-matt","Matt T.",false,"@mattt.eats","tiktok","1.4k followers","Manchester","Sunday Roast Pop-up",["1× Instagram Reel","3× Instagram Stories"],"20 Dec 2026",150,"active","2 of 4 submitted","27 Oct 2026","Product feature"],
+    ["sarah-2","sarah","ds-sarah","Sarah M.",true,"@sarahm_creates","instagram","12.4k followers","Manchester","Summer Tasting Series",["1× Instagram Reel","3× Instagram Stories"],"12 Jun 2026",150,"completed","All deliverables approved","25 May 2026","Seasonal"],
+    ["jamest","jamest","ds-james-t","James T.",true,"@jamest.films","instagram","5.1k followers","Stockport","Summer Tasting Series",["1× TikTok video","1× Instagram Reel"],"11 Jun 2026",120,"completed","All deliverables approved","24 May 2026","Seasonal"],
+    ["amy-2","amy","ds-amy","Amy L.",true,"@amyeats.mcr","instagram","9.6k followers","Salford","Summer Tasting Series",["1× TikTok video","2× Instagram Stories"],"10 Jun 2026",120,"completed","All deliverables approved","23 May 2026","Seasonal"],
+    ["matt-3","matt","ds-matt","Matt T.",false,"@mattt.eats","tiktok","1.4k followers","Manchester","Summer Tasting Series",["1× Instagram Reel","2× Instagram Stories"],"8 Jun 2026",80,"completed","All deliverables approved","21 May 2026","Seasonal"]
   ];
   // creator list: id, brand, logo colour, logo, campaign, status, fee, due or finished, deliverables
   var K = [
@@ -40,7 +45,7 @@
     ["green-leaf","Green Leaf Café","#3A7D44","GREEN<br>LEAF","Vegan Brunch","Completed",120.0,"19 Sep 2026",["4 Stories"]],
     ["brightbricks-2","BrightBricks","#D94F3D","BRIGHT<br>BRICKS","Back to School","Completed",280.0,"5 Sep 2026",["1 TikTok (60s)"]]
   ];
-  var CAMP = { 'Discover Our New Menu': 'post12', 'Weekend Brunch Buzz': 'post2', 'Summer Tasting Series': 'post6', 'Sunday Roast Pop-up': 'post4', 'Christmas Gift Cards': 'post8', 'Oat Milk Swap': 'post2', 'Pumpkin Spice Return': 'post6', 'Dog-Friendly Café': 'feed7', 'New Year Detox Menu': 'post11' };
+  var CAMP = { 'Discover Our New Menu': 'post12', 'Weekend Brunch Buzz': 'post2', 'Summer Tasting Series': 'post6', 'Sunday Roast Pop-up': 'hb-chef', 'Christmas Gift Cards': 'goal-launch', 'Oat Milk Swap': 'feed6', 'Pumpkin Spice Return': 'post6', 'Dog-Friendly Café': 'post3', 'New Year Detox Menu': 'post11' };
   var ABOUT = { 'Grind & Co.': ['Independent coffee house · Manchester', 'post6', 'feed6'], GlowSkin: ['Skincare brand', 'feed5', 'post8'], 'Local Gym': ['Gym · Manchester', 'feed4', 'post1', 'post5'], 'Travel Collective': ['Travel company', 'goal-aware', 'post3'], PureSkin: ['Skincare brand', 'feed5'], BrightBricks: ['Toy brand', 'post4'], 'Manchester Eats': ['Food guide · Manchester', 'post2', 'post9'], 'Bloom Beauty': ['Beauty brand', 'post8', 'feed5'], 'Green Leaf Café': ['Café · Manchester', 'post11', 'post3'] };
   var PERSON = { 'Sarah M.': 'sarah', 'James R.': 'james', 'James T.': 'jamest' };
   B.forEach(function (r) { PERSON[r[3]] = r[1]; });
@@ -56,7 +61,15 @@
     var h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 997;
     return [2, 1, 0, 2, 2, 1][h % 6];
   }
+  // one row as an object, with its pieces counted: total, sent (submitted), ok (approved)
+  function obj(r) {
+    var all = r[10].reduce(function (t, d) { return t + (parseInt(d, 10) || 1); }, 0), n = +((r[14].match(/(\d+) of \d+/) || [0, 0])[1]), done = r[13] === 'completed' || (r[13] === 'awaiting' && window.stApprovals && stApprovals.isDone(r[3]));
+    return { id: r[0], person: r[1], img: r[2] + '.jpg', who: r[3], handle: r[5], fol: r[7], town: r[8], camp: r[9], del: r[10], due: r[11], fee: r[12], stage: done ? 'completed' : r[13], agreed: r[15], all: all, ok: done ? all : 0, sent: done ? 0 : n, url: '../collaboration/' + (r[0] === 'sarah' ? '' : '?c=' + r[0]) };
+  }
   window.stCollabs = {
+    today: new Date(2026, 11, 10), // the day the demo is on
+    who: function (name) { return B.filter(function (r) { return r[3] === name; }).map(obj)[0] || null; },
+    camp: function (title) { return B.map(obj).filter(function (o) { return o.camp === title; }); },
     person: function (name) { return PERSON[name] || ''; },
     // the page of the collaboration with this creator (the list if there is none)
     link: function (name) { var r = B.filter(function (q) { return q[3] === name && q[13] !== 'pending'; })[0]; return !r ? '../collaborations/' : '../collaboration/' + (r[0] === 'sarah' ? '' : '?c=' + r[0]); },
@@ -112,8 +125,8 @@
 
   // ---- dates, worked back from the due date ----
   var due = new Date(D.due), at = function (n) { return isNaN(due) ? D.due : day(new Date(+due - n * 864e5)); }, sh = function (n) { return at(n).replace(/ \d{4}$/, ''); };
-  var old = done && due < new Date(2026, 11, 1), agreed = dc ? 'Agreed in Messages' : pend ? 'Not signed yet' : old || done ? at(18) : '2 Dec 2026';
-  var made = dc ? 'By ' + sh(7) : pend ? 'After you both sign' : done ? sh(17) + ' – ' + sh(10) : '3 Dec – ' + sh(10), rev = sh(10) + ' – ' + sh(3), post = sh(3) + ' – ' + sh(0);
+  var old = done && due < new Date(2026, 11, 1), agreed = dc ? 'Agreed in Messages' : pend ? 'Not signed yet' : r && r[15] ? r[15] : old || done ? at(18) : '2 Dec 2026';
+  var made = dc ? 'By ' + sh(7) : pend ? 'After you both sign' : done ? sh(17) + ' – ' + sh(10) : (r && r[15] ? r[15].replace(/ \d{4}$/, '') : '3 Dec') + ' – ' + sh(10), rev = sh(10) + ' – ' + sh(3), post = sh(3) + ' – ' + sh(0);
   var stage = done ? 9 : pend ? 1 : D.stage === 'awaiting' ? 3 : 2;
   function steps(list) {
     return list.map(function (s) {

@@ -26,20 +26,20 @@
   // campaigns that already exist in the demo (My campaigns), so their dashboards and results open with sample data
   // [title, status, image, description, applications, partnerships, spend, when]
   var ROWS = [
-    ['Discover Our New Menu', 'live', 'post12.jpg', 'Showcase our new seasonal menu and drive weekday visits.', 24, 5, 320, 'Ends 20 Dec'],
-    ['Weekend Brunch Buzz', 'live', 'post2.jpg', 'Promote our brunch menu to local food lovers and families.', 18, 4, 420, 'Ends 28 Dec'],
+    ['Discover Our New Menu', 'live', 'post12.jpg', 'Showcase our new seasonal menu and drive weekday visits.', 24, 2, 270, 'Ends 20 Dec'],
+    ['Weekend Brunch Buzz', 'live', 'post2.jpg', 'Promote our brunch menu to local food lovers and families.', 18, 3, 420, 'Ends 28 Dec'],
     ['Local Coffee Lovers', 'submitted', 'feed6.jpg', 'Partner with local creators to share authentic coffee experiences.', 0, 0, 0, 'Awaiting review'],
-    ['Summer Tasting Series', 'completed', 'post6.jpg', 'A community tasting experience featuring our limited-edition drinks.', 31, 8, 720, 'Finished 12 Jun 2026'],
+    ['Summer Tasting Series', 'completed', 'post6.jpg', 'A community tasting experience featuring our limited-edition drinks.', 31, 5, 720, 'Finished 12 Jun 2026'],
     ['Autumn Menu Launch', 'draft', 'goal-local.jpg', 'Create excitement for our new autumn drinks and treats.', 0, 0, 0, 'Draft'],
-    ['Sunday Roast Pop-up', 'live', 'post4.jpg', 'Launch a Sunday roast menu for December.', 24, 5, 320, 'Ends 20 Dec'],
-    ['Christmas Gift Cards', 'live', 'post8.jpg', 'Promote gift cards as a last-minute present.', 18, 4, 160, 'Ends 3 Jan'],
+    ['Sunday Roast Pop-up', 'live', 'hb-chef.jpg', 'Launch a Sunday roast menu for December.', 24, 1, 150, 'Ends 20 Dec'],
+    ['Christmas Gift Cards', 'live', 'goal-launch.jpg', 'Promote gift cards as a last-minute present.', 18, 1, 150, 'Ends 3 Jan'],
     ['Student Loyalty Week', 'submitted', 'feed3.jpg', 'Win students from the two nearby universities.', 0, 0, 0, 'Awaiting review'],
-    ['Oat Milk Swap', 'completed', 'post2.jpg', 'Tell people oat milk is now free of charge.', 31, 8, 720, 'Finished 12 Jun 2026'],
-    ['Barista Takeover', 'draft', 'feed5.jpg', 'A local creator makes their own drink for a day.', 0, 0, 0, 'Draft'],
-    ['Pumpkin Spice Return', 'live', 'post6.jpg', 'Bring back last year’s best seller.', 24, 5, 320, 'Ends 20 Dec'],
-    ['Dog-Friendly Café', 'live', 'feed7.jpg', 'Show off our new dog-friendly corner.', 18, 4, 160, 'Ends 3 Jan'],
-    ['Open Mic Night', 'submitted', 'post10.jpg', 'Fill the café on Thursday evenings.', 0, 0, 0, 'Awaiting review'],
-    ['New Year Detox Menu', 'completed', 'post11.jpg', 'Launch the January smoothie menu.', 31, 8, 720, 'Finished 12 Jun 2026']
+    ['Oat Milk Swap', 'completed', 'feed6.jpg', 'Tell people oat milk is now free of charge.', 31, 1, 250, 'Finished 12 Jun 2026'],
+    ['Barista Takeover', 'draft', 'hb-main.jpg', 'A local creator makes their own drink for a day.', 0, 0, 0, 'Draft'],
+    ['Pumpkin Spice Return', 'live', 'post6.jpg', 'Bring back last year’s best seller.', 24, 1, 90, 'Ends 20 Dec'],
+    ['Dog-Friendly Café', 'live', 'post3.jpg', 'Show off our new dog-friendly corner.', 18, 0, 0, 'Ends 3 Jan'],
+    ['Open Mic Night', 'submitted', 'goal-event.jpg', 'Fill the café on Thursday evenings.', 0, 0, 0, 'Awaiting review'],
+    ['New Year Detox Menu', 'completed', 'post11.jpg', 'Launch the January smoothie menu.', 31, 3, 520, 'Finished 12 Jun 2026']
   ];
   function slug(t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   var SEEDS = {};
@@ -47,7 +47,11 @@
     var id = slug(r[0]);
     SEEDS[id] = { id: id, title: r[0], status: r[1], img: r[2], desc: r[3], apps: r[4], deals: r[5], spend: r[6], when: r[7], demo: true };
   });
-  function find(id) { return get(id) || (gone().indexOf(id) < 0 && SEEDS[id]) || null; }
+  function find(id) {
+    var r = get(id), s = gone().indexOf(id) < 0 && SEEDS[id];
+    if (r && s && s.status !== 'draft') return Object.assign({}, s, { title: r.title || s.title, desc: ((r.brief || {}).objective || {}).v || s.desc, status: r.status || s.status }); // edited while running: same campaign, new words (QA B-116)
+    return r || s || null;
+  }
 
   // Delete a campaign (QA B-078). Allowed until a creator has agreed work in it: after that the agreements and payments must stay.
   var GONE = 'st-camps-gone';
@@ -55,8 +59,8 @@
   function locked(id) {
     var k = window.stLink && window.stLink.camp(id);
     if (k && k.people.some(function (p) { return p.st === 'accepted'; })) return true;
-    if (get(id)) return false;
-    return SEEDS[id] ? SEEDS[id].deals > 0 : !k;
+    if (SEEDS[id]) return SEEDS[id].deals > 0;
+    return !get(id) && !k;
   }
   function drop(id) {
     if (locked(id)) return false;
