@@ -68,6 +68,9 @@
     .list > .li.pay-inv { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto auto; gap: 14px; align-items: center; }
     .pay-inv .acts { display: flex; gap: 6px; }
     .pay-set .li-ic { background: #F6F3F6; color: var(--ink); }
+    .pay-sum { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin-bottom: 0; padding: 14px 16px; border-radius: 14px; background: var(--pink-50); font-size: 14px; } .pay-sum dt { color: var(--muted); } .pay-sum dd { margin: 0; text-align: right; color: var(--ink); font-weight: 600; } .pay-sum .tot { font-weight: 800; color: var(--ink); font-size: 16px; }
+    .pay-state { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+    .pay-rel.is-wait .acts { display: none; }
     .pay-foot { display: flex; gap: 12px; align-items: flex-start; padding: 16px 20px; border-radius: 16px; background: #fff; border: 1px dashed var(--pink-100); font-size: 14px; color: var(--text); }
     .pay-foot i { color: var(--pink); font-size: 22px; flex: none; }
     .pay-amounts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -111,12 +114,13 @@
     </div>
     <div class="actions">
       <button class="btn btn-ghost" data-doc="brand-statement"><i class="ph-bold ph-download-simple"></i>Download statement</button>
+      <button class="btn btn-ghost" data-open="m-wd"><i class="ph-bold ph-hand-coins"></i>Withdraw funds</button>
       <button class="btn btn-primary" data-open="m-funds"><i class="ph-bold ph-plus"></i>Add funds</button>
     </div>
   </div>
 
   <section class="grid g-5 pay-stats">
-    <div class="stat"><div class="stat-ic green"><i class="ph-duotone ph-wallet"></i></div><div><div class="stat-label">Available balance</div><div class="stat-val">£12,450.00</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>24%</span>vs previous 30 days</div></div></div>
+    <div class="stat"><div class="stat-ic green"><i class="ph-duotone ph-wallet"></i></div><div><div class="stat-label">Available balance</div><div class="stat-val" data-bal>£12,450.00</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>24%</span>vs previous 30 days</div></div></div>
     <div class="stat"><div class="stat-ic"><i class="ph-duotone ph-shield-check"></i></div><div><div class="stat-label">Protected funds</div><div class="stat-val" data-prot>£990.00</div><div class="stat-foot" data-prot-n>Held safely for 5 live campaigns</div></div></div>
     <a class="stat" href="#release"><div class="stat-ic amber"><i class="ph-duotone ph-hourglass-medium"></i></div><div><div class="stat-label">Pending approvals</div><div class="stat-val" data-pending-n>3</div><div class="stat-foot"><span class="pay-hi" data-pending-amt>£450.00</span>awaiting release</div></div></a>
     <div class="stat"><div class="stat-ic purple"><i class="ph-duotone ph-coins"></i></div><div><div class="stat-label">This month's spend</div><div class="stat-val">£480.00</div><div class="stat-foot"><span class="delta"><i class="ph-bold ph-arrow-up"></i>37%</span>vs £350.00 last month</div></div></div>
@@ -127,7 +131,7 @@
     <div class="ai-ic"><i class="ph-fill ph-shield-check"></i></div>
     <div class="ai-txt">
       <h2>Your money is protected until you're happy</h2>
-      <p>When you book someone, the agreed amount is held safely by Social Tap. It's only released when you approve the content. No delivery? You get your money back.</p>
+      <p>When you book someone, the agreed amount is held safely by Social Tap. It's released when you approve the content<span data-auto7>, or 7 days after delivery if you don't reply</span>. No delivery? You get your money back.</p>
     </div>
     <div class="ai-act">
       <button class="btn btn-primary" data-open="m-how"><i class="ph-bold ph-info"></i>How protection works</button>
@@ -152,24 +156,24 @@
           <div class="thumb"><img src="../../../img/post12.jpg" alt=""></div>
           <div class="amt">£150.00</div>
           <div class="acts"><button class="btn btn-sm btn-ghost" data-hold>Hold</button><button class="btn btn-sm btn-primary" data-release>Approve &amp; release</button></div>
-          <span class="badge b-green done-badge">Released today</span>
+          <span class="badge b-green done-badge">Released 10 Dec 2026</span>
         </div>
         <div class="pay-rel" data-amt="180">
           <div class="who"><img class="av" src="../../../img/ds-james-r.jpg" alt=""><div><b>James R.</b><small>Weekend Brunch Buzz · 1 TikTok, 1 Reel</small><a class="link xs" href="../collaboration/?c=james">Review content</a></div></div>
           <div class="thumb"><img src="../../../img/post2.jpg" alt=""></div>
           <div class="amt">£180.00</div>
           <div class="acts"><button class="btn btn-sm btn-ghost" data-hold>Hold</button><button class="btn btn-sm btn-primary" data-release>Approve &amp; release</button></div>
-          <span class="badge b-green done-badge">Released today</span>
+          <span class="badge b-green done-badge">Released 10 Dec 2026</span>
         </div>
         <div class="pay-rel" data-amt="120">
           <div class="who"><img class="av" src="../../../img/ds-aisha.jpg" alt=""><div><b>Aisha K. <i class="ph-fill ph-seal-check"></i></b><small>Discover Our New Menu · 1 Story</small><a class="link xs" href="../collaboration/?c=aisha-2">Review content</a></div></div>
           <div class="thumb"><img src="../../../img/feed6.jpg" alt=""></div>
           <div class="amt">£120.00</div>
           <div class="acts"><button class="btn btn-sm btn-ghost" data-hold>Hold</button><button class="btn btn-sm btn-primary" data-release>Approve &amp; release</button></div>
-          <span class="badge b-green done-badge">Released today</span>
+          <span class="badge b-green done-badge">Released 10 Dec 2026</span>
         </div>
       </div>
-      <div class="note mt-16"><i class="ph-duotone ph-clock-countdown"></i>If you don't respond within 7 days of delivery, we'll remind you twice before releasing the payment automatically.</div>
+      <div class="note mt-16" data-auto7><i class="ph-duotone ph-clock-countdown"></i>If you don't respond within 7 days of delivery, we'll remind you twice before releasing the payment automatically.</div>
     </div>
 
     <div class="card">
@@ -282,7 +286,7 @@
     </div>
   </section>
 
-  <div class="pay-foot"><i class="ph-duotone ph-shield-check"></i><p><b class="strong">Funds are only released once the agreed work is approved.</b> Payments to the people you work with are held safely by Social Tap and released after you review and approve the content for each campaign. No delivery? Your money back, under our money-back guarantee.</p></div>
+  <div class="pay-foot"><i class="ph-duotone ph-shield-check"></i><p><b class="strong">Your money is held safely until the agreed work is done.</b> Payments to the people you work with are held safely by Social Tap and released when you approve the content for each campaign<span data-auto7>, or 7 days after delivery if you don't reply</span>. No delivery? Your money back, under our money-back guarantee.</p></div>
 
 </main>
 
@@ -307,7 +311,41 @@
       <button class="opt opt-sm" type="button" disabled style="opacity:.6;cursor:not-allowed"><span class="pay-brand"><span class="pay-mc"></span></span><b>Mastercard •••• 1188</b><span class="badge b-red no-dot" style="margin-left:auto">Expired</span></button>
       <button class="opt opt-sm" type="button"><span class="pay-brand"><i class="ph-duotone ph-bank pay-bank"></i></span><b>Bank transfer</b></button>
     </div>
-    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="f-go"><i class="ph-bold ph-plus"></i>Add funds</button></div>
+    <dl class="pay-sum mt-16"><dt>Amount</dt><dd id="f-s1"></dd><dt>Card or bank fee</dt><dd>£0.00</dd><dt>VAT</dt><dd>None on a top-up</dd><dt class="tot">Total to pay</dt><dd class="tot" id="f-s2"></dd></dl>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="f-go"><i class="ph-bold ph-plus"></i><span>Add funds</span></button></div>
+  </div>
+</div>
+
+<!-- Withdraw funds (QA B-244) -->
+<div class="modal" id="m-wd" role="dialog" aria-modal="true" aria-labelledby="m-wd-h">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 class="pay-modal-h" id="m-wd-h">Withdraw funds</h2>
+    <p class="muted mt-8">Take unused money out of your balance. Protected funds stay with the campaigns they belong to.</p>
+    <dl class="pay-sum mt-16"><dt>Available balance</dt><dd data-bal>£12,450.00</dd></dl>
+    <div class="field mt-16"><label for="w-amt">Amount</label><div class="input-ic"><i class="ph-bold ph-currency-gbp"></i><input class="input" id="w-amt" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="w-err"></div><small class="field-err" id="w-err" role="alert" hidden></small></div>
+    <div class="lbl mt-16">Send it to</div>
+    <div class="stack mt-8" data-single id="w-to">
+      <button class="opt opt-sm is-on" type="button"><span class="pay-brand"><span class="pay-visa">VISA</span></span><b>Visa •••• 4242</b></button>
+      <button class="opt opt-sm" type="button"><span class="pay-brand"><i class="ph-duotone ph-bank pay-bank"></i></span><b>Business bank account</b></button>
+    </div>
+    <p class="small muted mt-12">No fee. Money arrives within 5 working days.</p>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" type="button" id="w-go"><i class="ph-bold ph-hand-coins"></i><span>Withdraw</span></button></div>
+  </div>
+</div>
+
+<!-- Hold a payment: say why, tell the creator, show what happens next (QA B-248) -->
+<div class="modal" id="m-hold" role="dialog" aria-modal="true" aria-labelledby="h-h">
+  <div class="modal-box">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 class="pay-modal-h" id="h-h">Hold this payment?</h2>
+    <p class="muted mt-8" id="h-p"></p>
+    <div class="lbl mt-16">Why are you holding it?</div>
+    <div class="chips mt-8" data-single id="h-why"><button class="chip" type="button" data-toggle>Content doesn't match the brief</button><button class="chip" type="button" data-toggle>Something is missing</button><button class="chip" type="button" data-toggle>We agreed a new date</button><button class="chip" type="button" data-toggle>Another reason</button></div>
+    <div class="field mt-16"><label for="h-note">Note to the creator (optional)</label><textarea class="textarea" id="h-note" rows="3" placeholder="e.g. We're still waiting for the third Story."></textarea><small class="field-err" id="h-err" role="alert" hidden></small></div>
+    <div class="lbl mt-16">What happens next</div>
+    <ul class="small mt-8" style="padding-left:18px;margin-bottom:0"><li>The money stays in your protected funds and the 7-day automatic release stops.</li><li id="h-tell"></li><li>The hold stays until you remove it. Then you can approve and release as normal.</li><li>If you can't agree, raise a dispute and Social Tap will help you both.</li></ul>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" type="button" id="h-go"><i class="ph-bold ph-pause"></i>Hold payment</button></div>
   </div>
 </div>
 
@@ -337,7 +375,7 @@
       <li><span><i class="ph-duotone ph-handshake"></i></span><div><b>Agree the price</b><small class="muted">You and the person agree the content and price together. No hidden fees.</small></div></li>
       <li><span><i class="ph-duotone ph-shield-check"></i></span><div><b>We hold the money safely</b><small class="muted">When you book, the agreed amount moves into protected funds. Nobody can spend it yet.</small></div></li>
       <li><span><i class="ph-duotone ph-image"></i></span><div><b>Content is delivered</b><small class="muted">You review it, ask for changes or approve it.</small></div></li>
-      <li><span><i class="ph-duotone ph-check-circle"></i></span><div><b>You approve, we release</b><small class="muted">The payment goes to the person. Not delivered? Your money comes back to you.</small></div></li>
+      <li><span><i class="ph-duotone ph-check-circle"></i></span><div><b>You approve, we release</b><small class="muted">The payment goes to the person<span data-auto7>, or 7 days after delivery if you don't reply</span>. Not delivered? Your money comes back to you.</small></div></li>
     </ol>
     <div class="row mt-16" style="justify-content:flex-end"><a class="btn btn-ghost" href="../../../pricing/index.html">Pricing &amp; guarantee</a><button class="btn btn-primary" data-close>Got it</button></div>
   </div>
@@ -351,21 +389,28 @@
   (function () {
     const list = document.getElementById('rel-list');
     const n = document.querySelector('[data-pending-n]'), amt = document.querySelector('[data-pending-amt]');
-    const left = () => [...list.querySelectorAll('.pay-rel:not(.is-done)')];
+    const left = () => [...list.querySelectorAll('.pay-rel:not(.is-done):not(.is-wait)')];
     const count = () => {
       const rest = left();
       n.textContent = rest.length;
       amt.textContent = '£' + rest.reduce((s, r) => s + +r.dataset.amt, 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     };
     const who = r => r.querySelector('.who b').textContent.trim();
-    list.querySelectorAll('.pay-rel').forEach(r => r.classList.toggle('is-done', stApprovals.isDone(who(r)))); count(); // also approved in the Content library
+    // changes asked for, or on hold: the row says so, with the date
+    function state(r) {
+      const n = who(r), c = stApprovals.changed(n), h = !c && stApprovals.held(n), old = r.querySelector('.pay-state'); if (old) old.remove();
+      r.classList.toggle('is-done', stApprovals.isDone(n)); r.classList.toggle('is-wait', !!c);
+      const b = r.querySelector('[data-hold]'); b.textContent = h ? 'Remove hold' : 'Hold'; b.classList.toggle('is-held', !!h); r.querySelector('[data-release]').disabled = !!h;
+      if (c || h) { const d = document.createElement('div'); d.className = 'pay-state'; d.innerHTML = '<span class="badge b-amber">' + (c ? 'Changes requested' : 'On hold') + '</span><span></span>'; d.lastChild.textContent = c ? c.at + '. Waiting for ' + n.split(' ')[0] + ' to send the new version.' : 'Since ' + h.at + ': ' + h.why + '. ' + n.split(' ')[0] + ' has been told.'; r.appendChild(d); }
+    }
+    list.querySelectorAll('.pay-rel').forEach(state); count(); // also approved in the Content library
     // an approved payment leaves Protected funds, and its transaction and invoice become Paid (QA B-153, B-161)
     function money() {
       const wait = [...list.querySelectorAll('.pay-rel')].map(who), done = n => wait.includes(n) && stApprovals.isDone(n);
       const paid = b => { b.className = 'badge b-green'; b.textContent = 'Paid'; };
       let held = 0; const camps = new Set();
       document.querySelectorAll('.pay-tx tr[data-tx]').forEach(r => {
-        if (done(r.dataset.tx)) { paid(r.cells[4].querySelector('.badge')); r.cells[1].innerHTML = '<span class="pay-type"><i class="ph-duotone ph-paper-plane-tilt"></i>Payment released</span>'; }
+        if (done(r.dataset.tx)) { paid(r.cells[4].querySelector('.badge')); r.cells[1].innerHTML = '<span class="pay-type"><i class="ph-duotone ph-paper-plane-tilt"></i>Payment released</span>'; if (!r.querySelector('.pay-rd')) r.cells[2].innerHTML = '10 Dec 2026<small class="muted pay-rd" style="display:block">Held since ' + r.cells[2].textContent.replace(' 2026', '') + '</small>'; }
         else { held += parseFloat(r.cells[3].textContent.replace(/[^\d.]/g, '')); camps.add(r.querySelector('.who small').textContent.split(' · ')[0]); }
       });
       document.querySelectorAll('[data-inv]').forEach(b => { if (done(b.dataset.inv)) paid(b); });
@@ -376,28 +421,57 @@
     // the period list really filters; the tab numbers follow it (QA B-154). Day of the demo: 10 Dec 2026
     const per = document.getElementById('tx-period'), rows = [...document.querySelectorAll('.pay-tx tbody tr')], FROM = [new Date(2026, 10, 10), new Date(2026, 8, 10), new Date(2026, 0, 1), new Date(0)];
     const period = () => {
-      rows.forEach(r => { const out = new Date(r.cells[2].textContent) < FROM[per.selectedIndex]; r.classList.toggle('f-off', out); r.toggleAttribute('data-out', out); }); // app.js counts the tabs
+      rows.forEach(r => { const out = new Date(r.cells[2].firstChild.textContent) < FROM[per.selectedIndex]; r.classList.toggle('f-off', out); r.toggleAttribute('data-out', out); }); // app.js counts the tabs
       rows[0].parentNode.dispatchEvent(new Event('pg-refresh'));
     };
     per.addEventListener('change', period); period();
+    let onHold = null; const $h = i => document.getElementById(i), hErr = m => { $h('h-err').textContent = m; $h('h-err').hidden = !m; };
+    $h('h-why').addEventListener('click', () => hErr(''));
+    $h('h-go').addEventListener('click', () => {
+      const w = $h('h-why').querySelector('.is-on'), note = $h('h-note').value.trim(); if (!w) { hErr('Choose a reason.'); return; }
+      if (w.textContent === 'Another reason' && !note) { hErr('Write a short note to say why.'); $h('h-note').focus(); return; }
+      const name = who(onHold); stApprovals.hold(name, { why: w.textContent, note: note }); state(onHold); $h('m-hold').classList.remove('is-on'); window.stToast('Payment on hold. ' + name + ' has been told');
+    });
+    // the text about the 7-day release follows the switch below (QA B-247)
+    const a7 = document.querySelector('.pay-set input[aria-label="Auto-release after 7 days"]'), auto = () => document.querySelectorAll('[data-auto7]').forEach(x => { x.hidden = !a7.checked; }); a7.addEventListener('change', auto); auto();
     list.addEventListener('click', e => {
       const row = e.target.closest('.pay-rel'); if (!row) return;
       const name = who(row);
       if (e.target.closest('[data-release]')) {
         stApprovals.ask(name, row.querySelector('.who small').textContent, () => {
-          row.classList.add('is-done');
-          stApprovals.approve(name); count(); money();
+          stApprovals.approve(name); state(row); count(); money();
           window.stToast(row.querySelector('.amt').textContent + ' released to ' + name);
         });
       }
       if (e.target.closest('[data-hold]')) {
-        const b = e.target.closest('[data-hold]'); const on = b.classList.toggle('is-held');
-        b.innerHTML = on ? '<i class="ph-bold ph-pause"></i>On hold' : 'Hold';
-        window.stToast(on ? 'Payment to ' + name + ' put on hold' : 'Hold removed for ' + name);
+        if (stApprovals.held(name)) { stApprovals.hold(name); state(row); window.stToast('Hold removed. You can approve and release now'); return; }
+        const f = name.split(' ')[0]; onHold = row; hErr(''); $h('h-note').value = ''; $h('h-why').querySelectorAll('.is-on').forEach(x => x.classList.remove('is-on'));
+        $h('h-p').textContent = row.querySelector('.amt').textContent + ' to ' + name + ' for ' + row.querySelector('.who small').textContent + '.'; $h('h-tell').textContent = f + ' is told now, with your reason, in Messages.'; $h('m-hold').classList.add('is-on');
       }
     });
     document.querySelectorAll('.pay-set input').forEach(i => i.addEventListener('change', () =>
       window.stToast(i.getAttribute('aria-label') + (i.checked ? ' turned on' : ' turned off'))));
+  })();
+  // money you add or take out changes the balance and shows in Transactions (demo: kept in this browser)
+  const gbp = n => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const Bal = (function () {
+    const K = 'st-topups', get = () => { try { return JSON.parse(localStorage.getItem(K)) || []; } catch (e) { return []; } }, now = () => 12450 + get().reduce((s, x) => s + x.n, 0), body = document.querySelector('.pay-tx tbody');
+    const paint = () => document.querySelectorAll('[data-bal]').forEach(e => { e.textContent = gbp(now()); });
+    const row = (x, i) => { const up = x.n > 0; body.insertAdjacentHTML('afterbegin', `<tr data-cat="topups"><td><div class="who"><span class="pay-sys is-in"><i class="ph-bold ph-arrow-${up ? 'down-left' : 'up-right'}"></i></span><div><b>${up ? 'Funds added' : 'Funds withdrawn'}</b><small>${x.to} · TX-${20850 + i}</small></div></div></td><td><span class="pay-type"><i class="ph-duotone ph-${up ? 'plus' : 'minus'}-circle"></i>${up ? 'Top-up' : 'Withdrawal'}</span></td><td>10 Dec 2026</td><td class="num${up ? ' pay-in' : ''}">${up ? '+' : '−'}${gbp(Math.abs(x.n))}</td><td><span class="badge ${up ? 'b-green' : 'b-amber'}">${up ? 'Completed' : 'On its way'}</span></td><td><button class="btn btn-xs btn-ghost" data-toast="Opening TX-${20850 + i} details">Details</button></td></tr>`); };
+    get().forEach(row); paint();
+    return { now: now, add: (n, to) => { const l = get(); l.push({ n: n, to: to }); try { localStorage.setItem(K, JSON.stringify(l)); } catch (e) { /* private mode */ } row(l[l.length - 1], l.length - 1); body.dispatchEvent(new Event('pg-refresh')); paint(); } };
+  })();
+  const amount = v => /^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(v) ? +v.replace(/,/g, '') : NaN;
+  // Withdraw funds
+  (function () {
+    const inp = document.getElementById('w-amt'), er = document.getElementById('w-err'), go = document.getElementById('w-go');
+    const say = m => { er.textContent = m; er.hidden = !m; if (m) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); }, val = () => amount(inp.value.replace(/[£\s]/g, ''));
+    inp.addEventListener('input', () => { say(''); const n = val(); go.querySelector('span').textContent = n > 0 ? 'Withdraw ' + gbp(n) : 'Withdraw'; });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+    go.addEventListener('click', () => {
+      const n = val(); say(isNaN(n) ? 'Enter an amount in pounds, like 250.00.' : !n ? 'Enter an amount above £0.00.' : n > Bal.now() ? 'You can withdraw up to ' + gbp(Bal.now()) + '.' : ''); if (!er.hidden) { inp.focus(); return; }
+      Bal.add(-n, document.querySelector('#w-to .is-on b').textContent); document.getElementById('m-wd').classList.remove('is-on'); inp.value = ''; go.querySelector('span').textContent = 'Withdraw'; window.stToast(gbp(n) + ' is on its way to you');
+    });
   })();
   // Add funds: a ready amount or your own amount, never both (QA B-082); same rules as the creator's Withdraw pop-up
   (function () {
@@ -405,15 +479,17 @@
     let last = cards.find(c => c.classList.contains('is-on'));
     const pick = c => cards.forEach(x => { x.classList.toggle('is-on', x === c); x.setAttribute('aria-pressed', x === c); });
     const say = m => { err.textContent = m; err.hidden = !m; if (m) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); };
-    pick(last);
-    box.addEventListener('click', e => { const c = e.target.closest('.opt'); if (c) { last = c; pick(c); inp.value = ''; say(''); } });
-    inp.addEventListener('input', () => { pick(inp.value.trim() ? null : last); say(''); }); // box emptied again: back to the last ready amount
+    // the total is clear before the money is taken (QA B-245)
+    const sum = () => { const n = amount((inp.value.trim() || last.textContent).replace(/[£\s]/g, '')), x = n > 0 ? gbp(n) : '–'; document.getElementById('f-s1').textContent = document.getElementById('f-s2').textContent = x; go.querySelector('span').textContent = n > 0 ? 'Add ' + x : 'Add funds'; };
+    pick(last); sum();
+    box.addEventListener('click', e => { const c = e.target.closest('.opt'); if (c) { last = c; pick(c); inp.value = ''; say(''); sum(); } });
+    inp.addEventListener('input', () => { pick(inp.value.trim() ? null : last); say(''); sum(); }); // box emptied again: back to the last ready amount
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
     go.addEventListener('click', () => {
       const own = inp.value.trim(), v = (own || last.textContent).replace(/[£\s]/g, ''), ok = /^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(v), n = ok ? +v.replace(/,/g, '') : 0;
       say(!ok ? 'Enter an amount in pounds, like 250.00.' : !n ? 'Enter an amount above £0.00.' : '');
       if (!err.hidden) { inp.focus(); return; }
-      modal.classList.remove('is-on'); inp.value = ''; pick(last);
+      Bal.add(n, modal.querySelector('.stack .is-on b').textContent); modal.classList.remove('is-on'); inp.value = ''; pick(last); sum();
       window.stToast('£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' added to your balance');
     });
   })();

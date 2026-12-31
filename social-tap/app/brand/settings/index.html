@@ -49,6 +49,12 @@
     .st-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .st-plans .opt { padding: 16px 14px; }
     .st-plans .opt small { color: var(--muted); font-size: 12.5px; }
+    .st-req { color: var(--pink); }
+    .st-plans .st-price { color: var(--pink); font-weight: 800; font-size: 14px; }
+    .st-addr { min-height: 0; height: auto; resize: none; }
+    .st-kv.is-edit { grid-template-columns: 160px 1fr; } .st-kv.is-edit form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .st-kv.is-edit form .input { flex: 1 1 180px; min-width: 0; } .st-kv.is-edit .field-err { flex-basis: 100%; margin: 0; }
+    .st-inv { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--pink-50); color: var(--pink); font-size: 20px; flex: none; }
+    .st-inv-acts { display: flex; gap: 6px; flex-wrap: wrap; }
     .st-roles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     .st-roles div { padding: 14px; border-radius: 14px; background: #FBF9FB; border: 1px solid var(--line); }
     .st-roles b { color: var(--ink); display: flex; gap: 8px; align-items: center; }
@@ -63,6 +69,7 @@
       .st-row { flex-wrap: wrap; }
       .st-row > .select { width: 100%; }
       .st-kv { grid-template-columns: 1fr auto; }
+      .st-kv.is-edit { grid-template-columns: minmax(0, 1fr); }
       .st-kv span:first-child { grid-column: 1 / -1; margin-bottom: -8px; font-size: 12.5px; }
       .st-plans { grid-template-columns: minmax(0, 1fr); }
       .st-roles { grid-template-columns: minmax(0, 1fr); }
@@ -126,7 +133,7 @@
           <div class="field"><label for="a-phone">Phone number</label><div class="st-phone"><select class="select" aria-label="Country code"><option>🇬🇧 +44</option><option>🇮🇪 +353</option></select><input class="input" id="a-phone" type="tel" data-check="phone" value="161 555 2345"></div></div>
           <div class="field"><label for="a-type">Business type</label><select class="select" id="a-type" style="height:48px"><option>Café / coffee shop</option><option>Restaurant</option><option>Retail</option><option>Health &amp; fitness</option><option>Beauty</option><option>Other</option></select></div>
           <div class="field"><label for="a-web">Website</label><div class="input-ic"><i class="ph-bold ph-globe"></i><input class="input" id="a-web" data-check="web" value="www.grindandco.co.uk"></div></div>
-          <div class="field full"><label for="a-addr">Business address</label><input class="input" id="a-addr" data-check="need" value="14 Tib Street, Northern Quarter, Manchester M4 1SH"><span class="hint">Used for local matching and your invoices. Only your town is shown publicly.</span></div>
+          <div class="field full"><label for="a-addr">Business address</label><textarea class="textarea st-addr" id="a-addr" data-check="need" rows="2">14 Tib Street, Northern Quarter, Manchester M4 1SH</textarea><span class="hint">Used for local matching and your invoices. Only your town is shown publicly.</span></div>
         </form>
       </div>
       <div class="card st-brand">
@@ -141,7 +148,7 @@
     <div class="card st-danger">
       <div class="card-head"><div><h2><i class="ph-duotone ph-warning"></i>Danger zone</h2><p>Pause or remove your account. Live campaigns and protected funds are handled first.</p></div></div>
       <div class="list">
-        <div class="li"><div class="li-main"><b>Pause account</b><small>Hide your profile and pause new applications. Your data is kept.</small></div><button class="btn btn-sm btn-ghost" data-toast="Account paused. Turn it back on any time.">Pause</button></div>
+        <div class="li"><div class="li-main"><b>Pause account <span class="badge b-amber" id="pa-badge" hidden>Paused</span></b><small id="pa-sub">Hide your profile and pause new applications. Your data is kept.</small></div><button class="btn btn-sm btn-ghost" id="pa-btn">Pause</button></div>
         <div class="li"><div class="li-main"><b>Delete account</b><small>Permanently remove Grind &amp; Co., your campaigns and content.</small></div><button class="btn btn-sm btn-red-ghost" data-open="m-delete"><i class="ph-bold ph-trash"></i>Delete account</button></div>
       </div>
     </div>
@@ -156,9 +163,9 @@
           <thead><tr><th>Member</th><th>Role</th><th>Last active</th><th>Status</th><th></th></tr></thead>
           <tbody id="team-body">
             <tr><td><div class="who"><img class="av" src="../../../img/hp-man.jpg" alt=""><div><b>Neil D. (you)</b><small>neil@grindandco.co.uk</small></div></div></td><td><span class="badge b-ink no-dot">Owner</span></td><td>Now</td><td><span class="badge b-green">Active</span></td><td></td></tr>
-            <tr><td><div class="who"><img class="av" src="../../../img/tm-nina.webp" alt=""><div><b>Nina C.</b><small>Marketing manager</small></div></div></td><td><select class="select" aria-label="Role for Nina C." data-role-for="Nina C."><option selected>Admin</option><option>Editor</option><option>Reviewer</option></select></td><td>2 hours ago</td><td><span class="badge b-green">Active</span></td><td><button class="dots" aria-label="Remove Nina C." data-toast="Remove Nina C.? Ask the owner to confirm."><i class="ph-bold ph-dots-three"></i></button></td></tr>
-            <tr><td><div class="who"><img class="av" src="../../../img/tm-omar.webp" alt=""><div><b>Omar K.</b><small>Campaign manager</small></div></div></td><td><select class="select" aria-label="Role for Omar K." data-role-for="Omar K."><option>Admin</option><option selected>Editor</option><option>Reviewer</option></select></td><td>Yesterday</td><td><span class="badge b-green">Active</span></td><td><button class="dots" aria-label="Remove Omar K." data-toast="Remove Omar K.? Ask the owner to confirm."><i class="ph-bold ph-dots-three"></i></button></td></tr>
-            <tr><td><div class="who"><img class="av" src="../../../img/tm-graham.webp" alt=""><div><b>Graham W.</b><small>Content reviewer</small></div></div></td><td><select class="select" aria-label="Role for Graham W." data-role-for="Graham W."><option>Admin</option><option>Editor</option><option selected>Reviewer</option></select></td><td>3 days ago</td><td><span class="badge b-green">Active</span></td><td><button class="dots" aria-label="Remove Graham W." data-toast="Remove Graham W.? Ask the owner to confirm."><i class="ph-bold ph-dots-three"></i></button></td></tr>
+            <tr><td><div class="who"><img class="av" src="../../../img/tm-nina.webp" alt=""><div><b>Nina C.</b><small>Marketing manager</small></div></div></td><td><select class="select" aria-label="Role for Nina C." data-role-for="Nina C."><option selected>Admin</option><option>Editor</option><option>Reviewer</option></select></td><td>2 hours ago</td><td><span class="badge b-green">Active</span></td><td><button class="dots" aria-label="Options for Nina C." data-mem="Nina C."><i class="ph-bold ph-dots-three"></i></button></td></tr>
+            <tr><td><div class="who"><img class="av" src="../../../img/tm-omar.webp" alt=""><div><b>Omar K.</b><small>Campaign manager</small></div></div></td><td><select class="select" aria-label="Role for Omar K." data-role-for="Omar K."><option>Admin</option><option selected>Editor</option><option>Reviewer</option></select></td><td>Yesterday</td><td><span class="badge b-green">Active</span></td><td><button class="dots" aria-label="Options for Omar K." data-mem="Omar K."><i class="ph-bold ph-dots-three"></i></button></td></tr>
+            <tr><td><div class="who"><img class="av" src="../../../img/tm-graham.webp" alt=""><div><b>Graham W.</b><small>Content reviewer</small></div></div></td><td><select class="select" aria-label="Role for Graham W." data-role-for="Graham W."><option>Admin</option><option>Editor</option><option selected>Reviewer</option></select></td><td>3 days ago</td><td><span class="badge b-green">Active</span></td><td><button class="dots" aria-label="Options for Graham W." data-mem="Graham W."><i class="ph-bold ph-dots-three"></i></button></td></tr>
           </tbody>
         </table>
       </div>
@@ -169,7 +176,7 @@
         <div><b><i class="ph-duotone ph-crown"></i>Owner</b><p>Everything, including billing, payouts and deleting the account.</p></div>
         <div><b><i class="ph-duotone ph-user-gear"></i>Admin</b><p>Manage campaigns, people, payments and the team.</p></div>
         <div><b><i class="ph-duotone ph-pencil-simple"></i>Editor</b><p>Create and edit campaigns and briefs. No payments.</p></div>
-        <div><b><i class="ph-duotone ph-checks"></i>Reviewer</b><p>Review and approve content. Read-only everywhere else.</p></div>
+        <div><b><i class="ph-duotone ph-checks"></i>Reviewer</b><p>Review and approve content. Approving also releases the payment to the creator. Read-only everywhere else.</p></div>
       </div>
     </div>
   </div>
@@ -209,15 +216,15 @@
       <div class="card-head"><div><h2><i class="ph-duotone ph-credit-card"></i>Plan &amp; billing</h2><p>Your plan, payments and invoices.</p></div><button class="btn btn-sm btn-ghost" data-open="m-plan">Change plan</button></div>
       <div class="st-plan">
         <span class="ic"><i class="ph-fill ph-crown-simple"></i></span>
-        <div style="flex:1;min-width:200px"><div class="row wrap" style="gap:8px"><h3 style="font-size:20px;font-weight:900">Brand account – Pro</h3><span class="badge b-green">Active</span></div><p class="small mt-8">All features, no platform fees, protected payments and the money-back guarantee.</p></div>
+        <div style="flex:1;min-width:200px"><div class="row wrap" style="gap:8px"><h3 style="font-size:20px;font-weight:900">Brand account – Pro</h3><span class="badge b-green">Active</span></div><p class="small mt-8">All features, no platform fees, protected payments and the money-back guarantee.</p><p class="small mt-8" id="pl-next" hidden></p></div>
         <div style="text-align:right"><div class="stat-val" style="font-size:26px">£0</div><small class="muted xs">No monthly subscription</small></div>
       </div>
       <div class="mt-16">
         <div class="st-kv" style="border-top:0"><span>Next statement</span><b>12 Jan 2027</b><span></span></div>
         <div class="st-kv"><span>Payment method</span><b>Visa •••• 4242</b><a class="link" href="../payments/">Update</a></div>
         <div class="st-kv"><span>Latest invoice</span><b>INV-004829 (Dec 2026)</b><button class="link" style="border:0;background:none" data-doc="inv:INV-004829">Download</button></div>
-        <div class="st-kv"><span>Billing email</span><b>accounts@grindandco.co.uk</b><button class="link" style="border:0;background:none" data-toast="Billing email can be edited in Account">Edit</button></div>
-        <div class="st-kv"><span>VAT number</span><b>GB 123 4567 89</b><span></span></div>
+        <div class="st-kv" data-bill="email"><span>Billing email</span><b>accounts@grindandco.co.uk</b><button class="link" type="button" style="border:0;background:none" aria-label="Edit billing email">Edit</button></div>
+        <div class="st-kv" data-bill="vat"><span>VAT number</span><b>GB 123 4567 89</b><button class="link" type="button" style="border:0;background:none" aria-label="Edit VAT number">Edit</button></div>
       </div>
       <div class="row wrap mt-16"><button class="btn btn-soft" data-doc="inv-all"><i class="ph-bold ph-download-simple"></i>Download invoices</button><a class="btn btn-ghost" href="../payments/"><i class="ph-bold ph-chart-bar"></i>Billing history</a></div>
     </div>
@@ -345,17 +352,17 @@
     <h2 class="st-modal-h mt-12" id="m-invite-h">Invite a team member</h2>
     <p class="muted mt-8">They'll get an email invite to join Grind &amp; Co. on Social Tap.</p>
     <div class="stack mt-16" style="gap:14px">
-      <div class="field"><label for="i-name">Name</label><input class="input" id="i-name" placeholder="e.g. Grace L."></div>
-      <div class="field"><label for="i-email">Work email</label><div class="input-ic"><i class="ph-bold ph-envelope-simple"></i><input class="input" id="i-email" type="email" placeholder="name@grindandco.co.uk"></div></div>
+      <div class="field"><label for="i-name">Name <span class="st-req">*</span></label><input class="input" id="i-name" placeholder="e.g. Grace L." aria-required="true"><small class="field-err" role="alert" hidden></small></div>
+      <div class="field"><label for="i-email">Work email <span class="st-req">*</span></label><div class="input-ic"><i class="ph-bold ph-envelope-simple"></i><input class="input" id="i-email" type="email" placeholder="name@grindandco.co.uk" aria-required="true"></div><small class="field-err" role="alert" hidden></small></div>
       <div class="lbl">Role</div>
-      <div class="grid g-3" data-single style="gap:10px">
+      <div class="grid g-3" data-single style="gap:10px" id="i-role">
         <button class="opt opt-sm" type="button"><b>Admin</b></button>
         <button class="opt opt-sm is-on" type="button"><b>Editor</b></button>
         <button class="opt opt-sm" type="button"><b>Reviewer</b></button>
       </div>
       <div class="field"><label for="i-msg">Message (optional)</label><textarea class="textarea" id="i-msg" rows="3" placeholder="Hi! Join us on Social Tap to help with our campaigns."></textarea></div>
     </div>
-    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-close data-toast="Invite sent"><i class="ph-bold ph-paper-plane-tilt"></i>Send invite</button></div>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" type="button" id="i-go"><i class="ph-bold ph-paper-plane-tilt"></i>Send invite</button></div>
   </div>
 </div>
 
@@ -366,12 +373,42 @@
     <span class="label-tag pink">Plan</span>
     <h2 class="st-modal-h mt-12" id="m-plan-h">Change plan</h2>
     <p class="muted mt-8">Free to join, no monthly subscription. You only pay the price you agree for each piece of work.</p>
-    <div class="st-plans mt-16" data-single>
-      <button class="opt" type="button"><b>Starter</b><small>One location · up to 2 live campaigns</small></button>
-      <button class="opt is-on" type="button"><b>Pro</b><small>Unlimited campaigns · team of 10 · AI studio</small></button>
-      <button class="opt" type="button"><b>Multi-site</b><small>Several locations or brands · priority support</small></button>
+    <div class="st-plans mt-16" data-single id="pl-opts">
+      <button class="opt" type="button"><b>Starter</b><span class="st-price">£0 a month</span><small>One location · up to 2 live campaigns</small></button>
+      <button class="opt is-on" type="button"><b>Pro</b><span class="st-price">£0 a month</span><small>Unlimited campaigns · team of 10 · AI studio</small></button>
+      <button class="opt" type="button"><b>Multi-site</b><span class="st-price">£0 a month</span><small>Several locations or brands · priority support</small></button>
     </div>
-    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-close data-toast="Plan updated">Confirm plan</button></div>
+    <div class="note mt-16" id="pl-note" role="status" hidden><i class="ph-duotone ph-info"></i><span></span></div>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" type="button" id="pl-go">Confirm plan</button></div>
+  </div>
+</div>
+
+<!-- Pause account (QA B-236) -->
+<div class="modal" id="m-pause" role="alertdialog" aria-modal="true" aria-labelledby="pa-h">
+  <div class="modal-box" style="width:min(460px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 id="pa-h" style="font-size:22px;font-weight:900">Pause your account?</h2>
+    <p class="muted mt-8">What stops until you turn it back on:</p>
+    <ul class="small mt-8" style="padding-left:18px;margin-bottom:0"><li>Your profile is hidden from search and AI matches.</li><li id="pa-live">Your live campaigns take no new applications.</li></ul>
+    <p class="muted mt-12">What carries on: work you have already agreed, its payments, and your messages.</p>
+    <div class="row-between mt-16" style="gap:10px"><button class="btn btn-ghost" data-close style="flex:1">Keep it on</button><button class="btn btn-primary" type="button" id="pa-go" style="flex:1"><i class="ph-bold ph-pause"></i>Pause account</button></div>
+  </div>
+</div>
+
+<!-- Team member options and remove (QA B-238) -->
+<div class="modal" id="m-mem" role="dialog" aria-modal="true" aria-labelledby="mem-h">
+  <div class="modal-box" style="width:min(400px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 id="mem-h" style="font-size:20px;font-weight:900"></h2>
+    <div class="list mt-16"><button class="li" type="button" id="mem-rm" style="border:0;background:none;text-align:left;width:100%"><div class="li-ic" style="background:var(--red-50);color:var(--red)"><i class="ph-duotone ph-user-minus"></i></div><div class="li-main"><b>Remove from team</b><small>They lose access to this account</small></div></button></div>
+  </div>
+</div>
+<div class="modal" id="m-rm" role="alertdialog" aria-modal="true" aria-labelledby="rm-h">
+  <div class="modal-box" style="width:min(420px,100%)">
+    <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
+    <h2 id="rm-h" style="font-size:22px;font-weight:900"></h2>
+    <p class="muted mt-12" id="rm-p"></p>
+    <div class="row-between mt-16" style="gap:10px"><button class="btn btn-ghost" data-close style="flex:1">Cancel</button><button class="btn btn-danger" type="button" id="rm-go" style="flex:1"><i class="ph-bold ph-trash"></i>Remove</button></div>
   </div>
 </div>
 
@@ -443,6 +480,88 @@
       const g = e.target.closest('[data-goto-tab]');
       if (g) { e.preventDefault(); document.querySelector('[data-tabs="st"] [data-tab="' + g.dataset.gotoTab + '"]').click(); scrollTo({ top: 0, behavior: 'smooth' }); }
     });
+    // live campaigns: the ones in My campaigns, minus deleted ones, plus the ones you made
+    async function liveN() {
+      const got = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } }, gone = got('st-camps-gone');
+      const slug = t => t.toLowerCase().replace('é', 'e').replace(/[^a-z0-9]+/g, '-'), c = new DOMParser().parseFromString(await (await fetch('../campaigns/')).text(), 'text/html');
+      const ids = [...c.querySelectorAll('.cp-row[data-cat="live"] h3')].map(h => slug(h.textContent.trim())).filter(x => !gone.includes(x));
+      return new Set(ids.concat(got('st-camps').filter(x => /live|private|paused/.test(x.status)).map(x => x.id))).size;
+    }
+    const D = id => document.getElementById(id), show = (id, on) => D(id).classList.toggle('is-on', on !== false);
+    const err = (inp, m) => { const e = inp.closest('.field, form').querySelector('.field-err'); e.textContent = m; e.hidden = !m; if (m) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); return !m; };
+    const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+    const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, safe = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+    // pause the account: ask first, then show Paused with a way back (QA B-236)
+    function pauseShow() {
+      const on = read('st-paused', 0); D('pa-badge').hidden = !on; D('pa-btn').textContent = on ? 'Turn back on' : 'Pause';
+      D('pa-sub').textContent = on ? 'Paused since 10 Dec 2026. Your profile is hidden and no new applications come in.' : 'Hide your profile and pause new applications. Your data is kept.';
+    }
+    pauseShow();
+    D('pa-btn').addEventListener('click', async () => {
+      if (read('st-paused', 0)) { keep('st-paused', 0); pauseShow(); t('Your account is on again'); return; }
+      show('m-pause'); try { const n = await liveN(); D('pa-live').textContent = 'Your ' + n + ' live campaign' + (n === 1 ? ' takes' : 's take') + ' no new applications.'; } catch (e) { /* keep the general words */ }
+    });
+    D('pa-go').addEventListener('click', () => { keep('st-paused', 1); pauseShow(); show('m-pause', false); t('Account paused. You can turn it back on here.'); });
+
+    // team: invite, resend, cancel and remove (QA B-237, B-238)
+    const TK = 'st-team', team = () => Object.assign({ gone: [], inv: [] }, read(TK, {})), body = D('team-body');
+    function teamShow() {
+      const v = team(); body.querySelectorAll('[data-mem]').forEach(b => { if (v.gone.includes(b.dataset.mem)) b.closest('tr').remove(); });
+      body.querySelectorAll('tr[data-inv]').forEach(r => r.remove());
+      v.inv.forEach((p, i) => body.insertAdjacentHTML('beforeend', `<tr data-inv="${i}"><td><div class="who"><span class="st-inv"><i class="ph-duotone ph-user"></i></span><div><b>${safe(p.n)}</b><small>${safe(p.e)}</small></div></div></td><td>${p.r}</td><td>Not joined yet</td><td><span class="badge b-amber">Invited</span></td><td><div class="st-inv-acts"><button class="btn btn-xs btn-ghost" type="button" data-resend="${i}">Resend</button><button class="btn btn-xs btn-ghost" type="button" data-uninv="${i}">Cancel invite</button></div></td></tr>`));
+      document.querySelector('[data-tab="team"] .n').textContent = body.rows.length;
+    }
+    teamShow();
+    const inN = D('i-name'), inE = D('i-email'); [inN, inE].forEach(i => i.addEventListener('input', () => err(i, '')));
+    D('i-go').addEventListener('click', () => {
+      const n = inN.value.trim(), e = inE.value.trim(), v = team(), a = err(inN, n.length > 1 ? '' : 'Enter a name.');
+      const b = err(inE, !MAIL.test(e) ? 'Enter a full email address, like name@example.com.' : v.inv.some(p => p.e.toLowerCase() === e.toLowerCase()) ? 'This person is already invited.' : '');
+      if (!a || !b) { (a ? inE : inN).focus(); return; }
+      v.inv.push({ n: n, e: e, r: D('i-role').querySelector('.is-on').textContent.trim() }); keep(TK, v); teamShow();
+      show('m-invite', false); inN.value = inE.value = D('i-msg').value = ''; t('Invite sent to ' + safe(e));
+    });
+    let rm = null;
+    body.addEventListener('click', e => {
+      const m = e.target.closest('[data-mem]'), rs = e.target.closest('[data-resend]'), un = e.target.closest('[data-uninv]'), v = team();
+      if (m) { rm = { n: m.dataset.mem }; D('mem-h').textContent = m.dataset.mem; show('m-mem'); }
+      if (rs) t('Invite sent again to ' + safe(v.inv[+rs.dataset.resend].e));
+      if (un) { const p = v.inv[+un.dataset.uninv]; v.inv.splice(+un.dataset.uninv, 1); keep(TK, v); teamShow(); t('Invite to ' + safe(p.n) + ' cancelled'); }
+    });
+    D('mem-rm').addEventListener('click', () => { show('m-mem', false); D('rm-h').textContent = 'Remove ' + rm.n + '?'; D('rm-p').textContent = rm.n + ' will lose access to Grind & Co. straight away. Their past work stays in your account. You can invite them again later.'; show('m-rm'); });
+    D('rm-go').addEventListener('click', () => { const v = team(); v.gone.push(rm.n); keep(TK, v); teamShow(); show('m-rm', false); t(rm.n + ' removed from the team'); });
+
+    // billing email and VAT number: edit in place (QA B-240, B-241); invoices use the saved VAT number
+    const BK = 'st-bill', RULES = { email: [x => MAIL.test(x), 'Enter a full email address, like name@example.com.'], vat: [x => /^GB\s?(\d\s?){9}$|^GB\s?(\d\s?){12}$/i.test(x), 'Enter GB and 9 or 12 numbers, like GB 123 4567 89.'] };
+    document.querySelectorAll('[data-bill]').forEach(r => {
+      const k = r.dataset.bill, b = r.querySelector('b'), btn = r.querySelector('button'), lab = r.querySelector('span').textContent; if (read(BK, {})[k]) b.textContent = read(BK, {})[k];
+      btn.addEventListener('click', () => {
+        const f = document.createElement('form'); f.noValidate = true; b.hidden = btn.hidden = true; r.classList.add('is-edit');
+        f.innerHTML = `<input class="input" aria-label="${lab}" ${k === 'email' ? 'type="email"' : ''}><button class="btn btn-sm btn-primary" type="submit">Save</button><button class="btn btn-sm btn-ghost" type="button">Cancel</button><small class="field-err" role="alert" hidden></small>`;
+        const i = f.querySelector('input'), done = () => { f.remove(); b.hidden = btn.hidden = false; r.classList.remove('is-edit'); btn.focus(); }; i.value = b.textContent; r.appendChild(f); i.focus();
+        i.addEventListener('input', () => err(i, '')); f.querySelector('[type="button"]').addEventListener('click', done);
+        f.addEventListener('submit', e => { e.preventDefault(); const v = i.value.trim(); if (!err(i, RULES[k][0](v) ? '' : RULES[k][1])) { i.focus(); return; } b.textContent = k === 'vat' ? v.toUpperCase() : v; const o = read(BK, {}); o[k] = b.textContent; keep(BK, o); done(); t(lab + ' saved'); });
+      });
+    });
+
+    // plan: a change starts with the next statement, and the page says so (QA B-242, B-243)
+    const PK = 'st-plan', START = '12 Jan 2027', opts = [...D('pl-opts').children], plan = o => o.querySelector('b').textContent;
+    function planShow() {
+      const nx = read(PK, ''); D('pl-next').hidden = !nx;
+      if (nx) D('pl-next').innerHTML = '<b class="strong">Changes to ' + nx + ' on ' + START + '.</b> You keep Pro until then. <button class="link" type="button" style="border:0;background:none;padding:0" data-plan-undo>Keep Pro</button>';
+    }
+    async function planNote() {
+      const p = plan(opts.find(o => o.classList.contains('is-on'))), now = read(PK, '') || 'Pro', n = D('pl-note'); let x = '';
+      if (p !== now) x = p === 'Pro' ? 'You stay on Pro. The planned change is cancelled.' : p + ' starts on ' + START + ', with your next statement. You keep Pro until then.';
+      if (p === 'Starter' && p !== now) { let live = 6; try { live = await liveN(); } catch (e) { /* keep the example number */ } if (live > 2) x = 'You have ' + live + ' live campaigns and Starter allows 2. They all carry on until they end, but you can\'t start a new one until fewer than 2 are live. ' + x; }
+      n.querySelector('span').textContent = x; n.hidden = !x; D('pl-go').disabled = !x;
+    }
+    planShow();
+    document.querySelector('[data-open="m-plan"]').addEventListener('click', () => { const now = read(PK, '') || 'Pro'; opts.forEach(o => o.classList.toggle('is-on', plan(o) === now)); planNote(); });
+    opts.forEach(o => o.addEventListener('click', () => setTimeout(planNote, 0)));
+    D('pl-go').addEventListener('click', () => { const p = plan(opts.find(o => o.classList.contains('is-on'))); keep(PK, p === 'Pro' ? '' : p); planShow(); show('m-plan', false); t(p === 'Pro' ? 'You stay on Pro' : p + ' starts on ' + START); });
+    D('pl-next').addEventListener('click', e => { if (e.target.closest('[data-plan-undo]')) { keep(PK, ''); planShow(); t('You stay on Pro'); } });
+
     // the delete pop-up shows the same numbers as Payments and My campaigns (QA B-182)
     document.querySelector('[data-open="m-delete"]').addEventListener('click', async () => {
       const page = async u => new DOMParser().parseFromString(await (await fetch(u)).text(), 'text/html'), A = window.stApprovals;
@@ -450,9 +569,7 @@
         const p = await page('../payments/'), wait = [...p.querySelectorAll('.pay-rel .who b')].map(b => b.textContent.trim());
         const held = [...p.querySelectorAll('.pay-tx tr[data-tx]')].filter(r => !(wait.includes(r.dataset.tx) && A && A.isDone(r.dataset.tx))).reduce((s, r) => s + parseFloat(r.cells[3].textContent.replace(/[^\d.]/g, '')), 0);
         document.querySelector('[data-del-held]').textContent = '£' + held.toFixed(2);
-        let gone = []; try { gone = JSON.parse(localStorage.getItem('st-camps-gone')) || []; } catch (e) { /* private mode */ }
-        const slug = t => t.toLowerCase().replace('é', 'e').replace(/[^a-z0-9]+/g, '-'), c = await page('../campaigns/');
-        const n = [...c.querySelectorAll('.cp-row[data-cat="live"] h3')].filter(h => !gone.includes(slug(h.textContent.trim()))).length;
+        const n = await liveN();
         document.querySelector('[data-del-live]').textContent = n + ' live campaign' + (n === 1 ? '' : 's');
       } catch (e) { /* keep the example numbers */ }
     });

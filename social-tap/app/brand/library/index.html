@@ -75,6 +75,15 @@
     .lb-drop b { display: block; color: var(--ink); font-size: 16px; margin-top: 8px; }
     .lb-drop small { color: var(--muted); font-size: 13px; }
     .lb-prev .thumb { aspect-ratio: 16/10; }
+    .lb-chg-h { font-size: 15.5px; font-weight: 800; margin: 20px 0 12px; }
+    .lb-files { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+    .lb-files li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font-size: 13.5px; }
+    .lb-files li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-weight: 600; }
+    .lb-files li i { color: var(--pink); font-size: 18px; }
+    .lb-files li button { border: 0; background: none; color: var(--muted); padding: 4px; }
+    .lb-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin-bottom: 0; padding: 14px 16px; border-radius: 14px; background: var(--pink-50); font-size: 14px; }
+    .lb-kv dt { color: var(--muted); } .lb-kv dd { margin: 0; color: var(--ink); font-weight: 600; }
+    .lb-drop.is-over { border-color: var(--pink); }
     /* QA A-051: photo sets show every photo */
     .pv-nav { position: absolute; top: 50%; width: 40px; height: 40px; margin-top: -20px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--ink); font-size: 17px; box-shadow: 0 4px 14px rgba(14,14,18,.25); cursor: pointer; z-index: 2; }
     .pv-nav:hover { color: var(--pink); } .pv-nav.is-prev { left: 12px; } .pv-nav.is-next { right: 12px; }
@@ -177,6 +186,8 @@
         </div>
       </article>
     </div>
+    <p class="muted" id="pend-none" hidden>Nothing is waiting for you. New content from creators will show here.</p>
+    <div id="chg-box" hidden><h3 class="lb-chg-h">Waiting for the creator (<span id="chg-n">0</span>)</h3><div class="lb-pend-row grid g-3" id="chg-row"></div></div>
   </section>
 
   <!-- Library -->
@@ -192,7 +203,7 @@
       <label class="search"><i class="ph-bold ph-magnifying-glass"></i><input type="search" id="lb-q" placeholder="Search by campaign, creator, type or keyword…" aria-label="Search content"></label>
       <select class="select" aria-label="Campaign" id="lb-camp"><option value="">All campaigns</option></select>
       <select class="select" aria-label="Creator" id="lb-who"><option value="">All creators</option></select>
-      <select class="select" aria-label="Status" id="lb-st"><option value="">Any status</option><option value="pending">Awaiting approval</option><option value="approved">Approved</option><option value="published">Published</option></select>
+      <select class="select" aria-label="Status" id="lb-st"><option value="">Any status</option><option value="pending">Awaiting approval</option><option value="changes">Changes requested</option><option value="approved">Approved</option><option value="published">Published</option></select>
       <div class="view-toggle" role="group" aria-label="View"><button class="is-on" data-view="grid" aria-label="Grid view"><i class="ph-bold ph-squares-four"></i></button><button data-view="list" aria-label="List view"><i class="ph-bold ph-list-bullets"></i></button></div>
     </div>
     <div class="lb-type">
@@ -278,17 +289,20 @@
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
     <h2 id="up-title" style="font-size:22px;font-weight:900">Upload content</h2>
     <p class="muted small mt-8">Add photos, videos, audio, documents or captions to your library.</p>
-    <button class="lb-drop mt-16" data-toast="Choose files from your device">
+    <input type="file" id="up-file" multiple hidden accept="image/*,video/mp4,video/quicktime,audio/mpeg,.pdf,.docx,.txt" aria-label="Files to upload">
+    <button class="lb-drop mt-16" type="button" id="up-drop">
       <i class="ph-duotone ph-cloud-arrow-up"></i>
       <b>Drag files here or <span class="pk">browse</span></b>
       <small>JPG, PNG, MP4, MOV, MP3, PDF, DOCX · up to 2 GB each</small>
     </button>
+    <ul class="lb-files" id="up-list" hidden></ul>
     <div class="grid g-2 mt-16" style="gap:14px">
       <div class="field"><label for="up-camp">Campaign</label><select class="select" id="up-camp"><option>General marketing</option><option>Discover Our New Menu</option><option>Weekend Brunch Buzz</option><option>Sunday Roast Pop-up</option><option>Christmas Gift Cards</option><option>Pumpkin Spice Return</option></select></div>
       <div class="field"><label for="up-rights">Usage rights</label><select class="select" id="up-rights"><option>Unlimited</option><option>12 months</option><option>6 months</option><option>Internal use only</option></select></div>
     </div>
-    <label class="row mt-16" style="justify-content:space-between"><span class="small"><b class="strong">Share with creators</b><br><span class="muted">Creators on this campaign can see and use these files.</span></span><span class="toggle"><input type="checkbox" checked aria-label="Share with creators"><span></span></span></label>
-    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-close data-toast="Files uploaded to your library"><i class="ph-bold ph-upload-simple"></i>Upload</button></div>
+    <label class="row mt-16" style="justify-content:space-between"><span class="small"><b class="strong">Share with creators</b><br><span class="muted" id="up-share-t">Creators on this campaign can see and use these files.</span></span><span class="toggle"><input type="checkbox" checked aria-label="Share with creators" id="up-share"><span></span></span></label>
+    <p class="small muted mt-16" id="up-hint">Choose a file first.</p>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="up-go" disabled><i class="ph-bold ph-upload-simple"></i>Upload</button></div>
   </div>
 </div>
 
@@ -297,16 +311,17 @@
   <div class="modal-box">
     <button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button>
     <h2 id="ch-title" style="font-size:22px;font-weight:900">Request changes</h2>
-    <p class="muted small mt-8">Tell the creator what to change. One round of changes is included in every collaboration.</p>
-    <div class="chips mt-16">
+    <dl class="lb-kv mt-12" id="ch-kv"></dl>
+    <p class="muted small mt-12">Choose a reason or write a note. One round of changes is included, so say everything you need in one go.</p>
+    <div class="chips mt-16" id="ch-why">
       <button class="chip" data-toggle>Show the product more</button>
       <button class="chip" data-toggle>Shorter edit</button>
       <button class="chip" data-toggle>Add our logo</button>
       <button class="chip" data-toggle>Different music</button>
       <button class="chip" data-toggle>Fix the caption</button>
     </div>
-    <div class="field mt-16"><label for="ch-msg">Your notes</label><textarea class="textarea" id="ch-msg" placeholder="e.g. Could you open with the latte art close-up?"></textarea></div>
-    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-close data-toast="Change request sent to the creator"><i class="ph-bold ph-paper-plane-tilt"></i>Send request</button></div>
+    <div class="field mt-16"><label for="ch-msg">Your notes</label><textarea class="textarea" id="ch-msg" placeholder="e.g. Could you open with the latte art close-up?"></textarea><small class="field-err" id="ch-err" role="alert" hidden></small></div>
+    <div class="row mt-16" style="justify-content:flex-end"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" id="ch-go"><i class="ph-bold ph-paper-plane-tilt"></i>Send request</button></div>
   </div>
 </div>
 
@@ -377,7 +392,7 @@
     list('#lb-who', all.map(el => (el.querySelector('.lb-info span img') || { parentNode: { textContent: '' } }).parentNode.textContent.trim()));
     $('#lb-who').insertAdjacentHTML('beforeend', '<option>My uploads</option>');
   })();
-  const items = $$('#lb-grid .lb-item');
+  let items = $$('#lb-grid .lb-item');
   // the tab numbers count the items in the library (QA B-074)
   function counts() { $$('[data-tabs="lib"] [data-tab]').forEach(b => { b.querySelector('.n').textContent = b.dataset.tab === 'all' ? items.length : items.filter(el => el.dataset.cat.split(' ').includes(b.dataset.tab)).length; }); }
   function apply() {
@@ -408,13 +423,77 @@
   // approve from the pending cards
   function sign(b) {
     const card = b.closest('.lb-pc'), name = card.querySelector('h3').textContent;
-    card.classList.add('is-done');
-    b.parentNode.innerHTML = '<span class="badge b-green">Approved</span><span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Payment released</span>';
+    card.remove(); // approved content leaves this box; it stays in the library below as Approved (QA B-235)
     items.filter(el => el.dataset.st === 'pending' && el.querySelector('h3').textContent === name).forEach(approved);
-    counts(); $('#pend-n').textContent = stApprovals.left().length;
+    counts(); waiting();
   }
-  $$('[data-approve]').forEach(b => { if (stApprovals.isDone(b.dataset.approve)) sign(b); });
-  counts(); $('#pend-n').textContent = stApprovals.left().length;
+  function waiting() {
+    const n = $$('#pending .lb-pend-row')[0].children.length, c = $('#chg-row').children.length;
+    $('#pend-n').textContent = n; $('#pend-none').hidden = n > 0; $('#chg-n').textContent = c; $('#chg-box').hidden = !c; $('#view-pending').hidden = !n;
+  }
+  // changes requested: the card says so with the date and waits for the creator (QA B-233)
+  function asked(b) {
+    const card = b.closest('.lb-pc'), who = b.dataset.approve, c = stApprovals.changed(who), name = card.querySelector('h3').textContent;
+    b.parentNode.innerHTML = '<span class="badge b-amber">Changes requested</span><small class="muted" style="align-self:center">' + c.at + '</small><a class="btn btn-sm btn-ghost" style="flex-basis:100%" href="../messages/?to=' + encodeURIComponent(who) + '">Open chat</a>';
+    $('#chg-row').appendChild(card);
+    items.filter(el => el.dataset.st === 'pending' && el.querySelector('h3').textContent === name).forEach(el => { el.dataset.st = 'changes'; el.querySelector('.lb-st').innerHTML = '<span class="badge b-amber">Changes requested</span>'; el.querySelector('.lb-acts .btn').outerHTML = '<a class="btn btn-sm btn-ghost" href="../messages/?to=' + encodeURIComponent(who) + '">Open chat</a>'; });
+    counts(); waiting();
+  }
+  $$('[data-approve]').forEach(b => { if (stApprovals.isDone(b.dataset.approve)) sign(b); else if (stApprovals.changed(b.dataset.approve)) asked(b); });
+  counts(); waiting();
+  let chFor = null; const chErr = $('#ch-err'), chMsg = $('#ch-msg');
+  const chSay = m => { chErr.textContent = m; chErr.hidden = !m; if (m) chMsg.setAttribute('aria-invalid', 'true'); else chMsg.removeAttribute('aria-invalid'); };
+  $$('.lb-pc [data-open="m-changes"]').forEach(b => b.addEventListener('click', () => {
+    const c = b.closest('.lb-pc'); chFor = b.parentNode.querySelector('[data-approve]'); chSay(''); chMsg.value = ''; $$('#ch-why .chip').forEach(x => x.classList.remove('is-on'));
+    $('#ch-kv').innerHTML = [['Creator', chFor.dataset.approve], ['Content', c.querySelector('h3').textContent], ['Campaign', c.querySelector('.meta span').textContent.trim()], ['Changes left', '1 of 1 round']].map(x => '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>').join('');
+  }));
+  chMsg.addEventListener('input', () => chSay('')); $('#ch-why').addEventListener('click', () => chSay(''));
+  $('#ch-go').addEventListener('click', () => {
+    const why = $$('#ch-why .chip.is-on').map(x => x.textContent.trim()), note = chMsg.value.trim(), who = chFor.dataset.approve;
+    if (!why.length && !note) { chSay('Choose a reason or write a note.'); chMsg.focus(); return; }
+    const kv = $$('#ch-kv dd').map(x => x.textContent);
+    stApprovals.change({ who: who, item: kv[1], camp: kv[2], txt: [why.join(' · '), note].filter(Boolean).join('\n') });
+    asked(chFor); apply(); $('#m-changes').classList.remove('is-on');
+    window.stToast('Change request sent to ' + who);
+  });
+
+  // upload: a file is needed first, and what you add shows at the top of the library (QA B-230, B-231)
+  let picked = []; const upF = $('#up-file'), drop = $('#up-drop'), share = $('#up-share'), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const size = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+  const kind = f => /^image/.test(f.type) ? 'image' : /^video/.test(f.type) ? 'video' : /^audio/.test(f.type) ? 'audio' : 'doc';
+  const ICO = { image: 'image', video: 'play-circle', audio: 'waveform', doc: 'file-text' };
+  function files() {
+    $('#up-list').innerHTML = picked.map((f, i) => `<li><i class="ph-duotone ph-${ICO[kind(f)]}"></i><span>${esc(f.name)}</span><small class="muted">${size(f.size)}</small><button type="button" data-up-x="${i}" aria-label="Remove ${esc(f.name)}"><i class="ph-bold ph-x"></i></button></li>`).join('');
+    $('#up-list').hidden = !picked.length; $('#up-go').disabled = !picked.length; $('#up-hint').hidden = picked.length > 0;
+  }
+  const addF = l => { const ok = [...l].filter(f => /^(image\/|video\/(mp4|quicktime)|audio\/mpeg)/.test(f.type) || /\.(pdf|docx|txt)$/i.test(f.name)); if (ok.length < l.length) window.stToast('That file type can\'t be added. Use a photo, MP4, MOV, MP3, PDF or DOCX.', 'warn'); picked = picked.concat(ok); files(); };
+  drop.addEventListener('click', () => upF.click());
+  upF.addEventListener('change', () => { addF(upF.files); upF.value = ''; });
+  ['dragover', 'dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.toggle('is-over', n === 'dragover'); if (n === 'drop') addF(e.dataTransfer.files); }));
+  $('#up-list').addEventListener('click', e => { const x = e.target.closest('[data-up-x]'); if (x) { picked.splice(+x.dataset.upX, 1); files(); } });
+  function rights() {
+    const own = $('#up-rights').value === 'Internal use only'; share.disabled = own; if (own) share.checked = false;
+    $('#up-share-t').textContent = own ? 'Off: internal files stay with your team.' : share.checked ? 'Creators on this campaign can see and use these files.' : 'Only your team can see these files.';
+  }
+  $('#up-rights').addEventListener('change', () => { if ($('#up-rights').value !== 'Internal use only' && share.disabled) share.checked = true; rights(); }); share.addEventListener('change', rights);
+  $('#up-go').addEventListener('click', () => {
+    if (!picked.length) return;
+    const camp = $('#up-camp').value, r = $('#up-rights').value, own = r === 'Internal use only', g = $('#lb-grid');
+    picked.slice().reverse().forEach(f => {
+      const k = kind(f), src = items.find(el => el.dataset.type === (k === 'video' ? 'image' : k) && el.dataset.cat.startsWith('mine')), c = src.cloneNode(true), q = s => c.querySelector(s), name = f.name.replace(/\.[^.]+$/, '');
+      c.dataset.cat = 'mine approved'; c.dataset.st = 'approved'; c.dataset.type = k; c.hidden = false; c.className = 'card lb-item'; q('h3').textContent = name;
+      if (k === 'image') q('.thumb img').src = URL.createObjectURL(f);
+      if (k === 'video') { const v = document.createElement('video'); v.src = URL.createObjectURL(f); v.muted = true; v.preload = 'metadata'; v.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; q('.thumb img').replaceWith(v); q('.lb-type-ic').innerHTML = '<i class="ph-bold ph-play-circle"></i>Video'; }
+      const pg = q('.pg span'); if (pg) pg.textContent = f.name.split('.').pop().toUpperCase().slice(0, 4);
+      const du = q('.dur'); if (du) du.remove();
+      q('.lb-info').innerHTML = `<span><i class="ph-duotone ph-upload-simple"></i>My upload</span><span><i class="ph-duotone ph-megaphone"></i>${esc(camp)}</span><span class="lb-hide"><i class="ph-duotone ph-${own ? 'lock-simple' : 'copyright'}"></i>${own ? r : 'Usage rights: ' + r.toLowerCase()}</span><span class="lb-hide"><i class="ph-duotone ph-file"></i>${esc(f.name.split('.').pop().toUpperCase())} · ${size(f.size)}</span>`;
+      q('.lb-st').innerHTML = '<span class="badge b-green">Approved</span>';
+      c.querySelectorAll('[data-toast]').forEach(b => { b.dataset.toast = b.dataset.toast.replace(/^(Opening|Downloading|Playing) .*/, (m, w) => w + ' ' + name); });
+      g.prepend(c); items.unshift(c);
+    });
+    const n = picked.length; picked = []; files(); counts(); $('[data-tabs="lib"] [data-tab="all"]').click(); apply();
+    $('#m-upload').classList.remove('is-on'); window.stToast(n + (n === 1 ? ' file' : ' files') + ' added to your library');
+  });
   $$('[data-approve]').forEach(b => b.addEventListener('click', () => {
     const c = b.closest('.lb-pc');
     stApprovals.ask(b.dataset.approve, c.querySelector('h3').textContent + ' for ' + c.querySelector('.meta span').textContent, () => {

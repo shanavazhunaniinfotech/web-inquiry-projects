@@ -50,6 +50,7 @@
       .cp-acts { grid-column: 1 / -1; grid-row: auto; }
       .cp-stats { grid-row: auto; }
       .cp-acts .btn { flex: 1; }
+      .cp-acts .dl-btn { flex: 1 1 100%; } /* always its own line under the buttons (QA B-210) */
       .cp-list.is-grid { grid-template-columns: minmax(0, 1fr); }
       .cp-tools .search { flex: 1 1 100%; }
       .cp-tools .select { flex: 1 1 0; min-width: 0; width: 0; } /* WebKit keeps a select at its text width unless given a width */
@@ -433,7 +434,7 @@
 (function () {
   const S = window.stCamp, list = document.querySelector('.cp-list');
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const BADGE = { live: ['b-green', 'Live'], private: ['b-blue', 'Private'], submitted: ['b-blue', 'Submitted'], completed: ['', 'Completed'], draft: ['', 'Draft'], paused: ['', 'Paused'] };
+  const BADGE = { live: ['b-green', 'Live'], private: ['b-blue', 'Private'], submitted: ['b-purple', 'Submitted'], completed: ['', 'Completed'], draft: ['', 'Draft'], paused: ['', 'Paused'] };
   const seedRow = id => [...list.querySelectorAll('.cp-row:not([data-camp])')].find(x => S.seeds[id] && x.querySelector('h3').textContent.trim() === S.seeds[id].title);
   S.all().slice().reverse().forEach(r => {
     const sr = seedRow(r.id);
@@ -445,7 +446,7 @@
     const pct = Math.round((r.reached || 0) / 8 * 100);
     a.innerHTML = `<a class="thumb" href="#"><img src="../../../img/${st === 'draft' ? 'goal-local.jpg' : 'post12.jpg'}" alt=""></a>
       <div class="cp-title"><h3><a href="#">${esc(r.title || 'Untitled campaign')}</a></h3><p>${esc(((r.strategy || {}).objective || {}).v || r.text || '')}</p>
-      <div class="meta"><span class="badge ${b[0]}">${b[1]}</span><span><i class="ph-bold ph-clock"></i>Saved ${new Date(r.updated || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></div></div>
+      <div class="meta"><span class="badge ${b[0]}">${b[1]}</span><span>${st === 'submitted' ? '<i class="ph-bold ph-hourglass-medium"></i>Awaiting review' : '<i class="ph-bold ph-clock"></i>Saved ' + new Date(r.updated || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></div></div>
       <div class="cp-stats">${st === 'draft' ? `<div class="cp-prog"><small>Setup progress</small><b>${r.at ? 'Step ' + r.at + ' of 8' : 'Not started'}</b><div class="bar thin"><span style="--w:${pct}%"></span></div></div>` : `<div><small>Applications</small><span class="num">0</span></div><div><small>Invited</small><span class="num">${(r.invited || []).length}</span></div><div><small>Agreed spend</small><span class="num">£0.00</span></div>`}</div>
       <div class="cp-acts"></div>`;
     list.prepend(a);

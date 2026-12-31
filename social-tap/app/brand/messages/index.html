@@ -44,6 +44,7 @@
     .ms-day { align-self: center; font-size: 12px; font-weight: 600; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
     .msg .bub .thumb { display: block; width: 260px; max-width: 100%; margin-top: 10px; aspect-ratio: 16/10; }
     .composer .dots { flex: none; }
+    .msgs { overflow-x: hidden; } .msg .bub { min-width: 0; overflow-wrap: anywhere; } /* up and down only (QA B-205) */
     .composer .btn { flex: none; width: 46px; padding: 0; }
     .ms-sec h3 { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
     .ms-sec h3 i { color: var(--pink); font-size: 19px; }
@@ -376,6 +377,10 @@
     $('#i-price').textContent = d.price;
     $('#i-deliv').innerHTML = d.del.map(x => `<li><i class="ph-fill ph-check-square"></i>${x}</li>`).join('');
     $('#t-msgs').innerHTML = id === 'sarah' ? sarahMsgs : (d.m.length ? '<span class="ms-day">Recent</span>' : '') + d.m.map(m => m[0] ? `<div class="msg me"><div class="bub">${m[1]}<time>${m[2]}</time></div></div>` : `<div class="msg"><img class="av av-sm" src="${I + d.img}" alt=""><div class="bub">${m[1]}<time>${m[2]}</time></div></div>`).join('');
+    // change requests and payment holds sent from other pages are in the chat too (QA B-233, B-248)
+    const got = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } }, hesc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    got('st-changes').filter(x => x.who === d.n).map(x => ['Changes requested', x.item, x.txt, x.at]).concat(got('st-holds').filter(x => x.who === d.n).map(x => ['Payment on hold', x.why, x.note, x.at]))
+      .forEach(x => { $('#t-msgs').insertAdjacentHTML('beforeend', `<div class="msg me"><div class="bub"><b>${hesc(x[0])}: ${hesc(x[1])}</b>${x[2] ? '<br>' + hesc(x[2]).replace(/\n/g, '<br>') : ''}<time>${hesc(x[3])} ✓</time></div></div>`); });
     document.querySelectorAll('.ag-name').forEach(e => e.textContent = d.n);
     document.querySelector('.ag-camp').textContent = d.camp;
     document.querySelector('.ag-price').textContent = d.price;

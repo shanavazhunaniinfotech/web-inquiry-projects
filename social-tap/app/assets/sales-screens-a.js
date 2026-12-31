@@ -260,6 +260,7 @@
       '<section class="card card-soft"><b>What the creator sees</b><p class="small mt-8">' + esc(r.id.replace(/\d{2}$/, '••')) + ' · ' + esc(r.item) + ' · ' + money(r.paid) + ' · ' + esc(r.ch) + ' · ' + money(r.comm) + ' commission. No name, contact or other purchases.</p></section></div></div>';
   };
   X.AFTER['sales-order'] = function () {
+    if (X.Q.get('decide') === '1') setTimeout(function () { var d = $('[data-decide]'); if (d) d.click(); }, 120);   // from the email's Accept / Decline buttons (A-077)
     var b = $('#sx-tl-more'); if (b) b.addEventListener('click', function () { var on = $('#sx-tl').classList.toggle('show-all'); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Show fewer' : 'Show all ' + $$('#sx-tl .tl-item').length + ' events'; });
   };
   function note(id, t, d) { var cur = X.ST.rec[id] && X.ST.rec[id].notes || []; cur.push({ t: t, d: d, at: X.stamp(), by: 'Neil D.' }); X.set(id, { notes: cur }); }

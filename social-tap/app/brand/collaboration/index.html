@@ -425,7 +425,7 @@
 (function () {
   const $ = s => document.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const toast = t => window.stToast && stToast(t);
+  const toast = (t, w) => window.stToast && stToast(t, w);
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const now = () => 'Today ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   // C = another creator's collaboration (assets/collabs.js, QA B-076); without it this is Sarah M.'s
@@ -478,7 +478,9 @@
   // ---- approve: must agree to the terms first ----
   let toApprove = '';
   const apTerms = $('#ap-terms'), apGo = $('#ap-go');
+  const WHO = C ? C.who : 'Sarah M.';
   function askApprove(ids) {
+    if (stApprovals.held(WHO)) { toast('This payment is on hold. Remove the hold in Payments first.', 'warn'); return; }
     toApprove = ids; apTerms.checked = false; apGo.disabled = true;
     $('#ap-what').textContent = ids.includes(' ') ? 'both pieces' : ITEMS[ids].name;
     $('#m-approve').classList.add('is-on');
@@ -541,9 +543,11 @@
       const ids = changeFor.split(' ').filter(k => state[k] === 'submitted');
       if (!ids.length) { $('#m-changes').classList.remove('is-on'); return; }
       const chips = $$('#m-changes .chip.is-on').map(x => x.textContent.trim()), txt = $('#chg').value.trim();
-      const msg = [chips.join(' · '), txt].filter(Boolean).join('\n') || 'Please make a few changes. Details to follow.';
+      const msg = [chips.join(' · '), txt].filter(Boolean).join('\n');
+      if (!msg) { toast('Choose a reason or write a note first.', 'warn'); $('#chg').focus(); return; }
       ids.forEach(k => addComment(k, msg, 'Changes requested'));
       set(ids.join(' '), 'changes');
+      stApprovals.change({ who: WHO, item: ids.map(k => ITEMS[k].name).join(' and '), camp: C ? C.camp : 'Discover Our New Menu', txt: msg, part: Object.values(state).includes('submitted') });
       $('#chg').value = ''; $$('#m-changes .chip.is-on').forEach(x => x.classList.remove('is-on'));
       $('#m-changes').classList.remove('is-on');
       toast('Change request sent to ' + F);
@@ -554,6 +558,9 @@
     const j = e.target.closest('[data-tab-jump]');
     if (j) { const t = document.querySelector(`#co-tabs [data-tab="${j.dataset.tabJump}"]`); if (t) { t.click(); document.getElementById('co-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
   });
+  // asked for changes in the Content library: the same here (QA B-233)
+  const was = stApprovals.changed(WHO), wk = was && KEYS.filter(k => state[k] === 'submitted');
+  if (wk && wk.length) { wk.forEach(k => ITEMS[k].thread.push({ who: 'You', t: was.txt, time: was.at, tag: 'Changes requested' })); set(wk.join(' '), 'changes'); }
   counts();
 })();
 </script>

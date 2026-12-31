@@ -207,7 +207,8 @@
       $('p', empty).innerHTML = mine && !term && !c && !onlySaved ? '<strong>No courses started yet.</strong> Turn off "View my courses" to choose one.' : onlySaved && !term && !c ? '<strong>No saved courses yet.</strong> Tap the heart on any course to save it here.' : '<strong>No courses found.</strong> Try another word or category.';
       // Previous · 1 2 3 … n · Next
       let nums = [];
-      for (let i = 1; i <= pages; i++) if (pages <= 6 || i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…');
+      if (pages > 5 && innerWidth <= 680) nums = page <= 2 ? [1, 2, 3, '…', pages] : page >= pages - 1 ? [1, '…', pages - 2, pages - 1, pages] : [1, '…', page, '…', pages];   // A-080: one line on phones
+      else for (let i = 1; i <= pages; i++) if (pages <= 6 || i === 1 || i === pages || Math.abs(i - page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…');
       pagesEl.hidden = pages < 2;
       showEl.hidden = !match.length;
       showEl.innerHTML = `Showing <b>${(page - 1) * PER + 1}–${Math.min(match.length, page * PER)}</b> of <b>${match.length}</b> courses`;

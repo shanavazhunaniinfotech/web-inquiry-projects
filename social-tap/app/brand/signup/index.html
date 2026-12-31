@@ -1276,10 +1276,11 @@ function looksJunk(w) {
       if (bc) { // same as Broadcast in the campaign builder: every creator can see it in Opportunities
         var l = []; try { l = JSON.parse(localStorage.getItem('st-broadcast') || '[]'); } catch (e) { l = []; }
         l = l.filter(function (x) { return x.title !== t; });
-        l.unshift({ title: t, desc: d, reward: '£' + per, extra: 'per person', due: new Date(Date.now() + 28 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), img: 'post12.jpg', deliv: tags.join('\n'), posting: 'You discuss exactly what is needed with the brand, then send it back for final sign-off with your proposed cost.' });
+        var rev = true; try { rev = (JSON.parse(localStorage.getItem('st-adm-settings') || '{}') || {}).bc !== false; } catch (e) { /* private mode */ }
+        l.unshift({ wait: rev, title: t, desc: d, reward: '£' + per, extra: 'per person', due: new Date(Date.now() + 28 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), img: 'post12.jpg', deliv: tags.join('\n'), posting: 'You discuss exactly what is needed with the brand, then send it back for final sign-off with your proposed cost.' });
         try { localStorage.setItem('st-broadcast', JSON.stringify(l.slice(0, 5))); } catch (e) { /* private mode */ }
       }
-      toast(bc ? '"' + t + '" created and broadcast. Every creator can now apply' : '"' + t + '" created. Now send it to your best matches');
+      toast(bc ? '"' + t + '" ' + (rev ? 'sent for review. Once we approve it, usually within 24 hours, every creator can apply' : 'created and broadcast. Every creator can now apply') : '"' + t + '" created. Now send it to your best matches');
       applyCamp(); return '';
     });
     // restore what they chose before (reload / Back)

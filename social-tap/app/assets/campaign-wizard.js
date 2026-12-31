@@ -5,7 +5,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var toast = function (m) { if (window.stToast) window.stToast(m); };
+  var toast = function (m, warn) { if (window.stToast) window.stToast(m, warn); };
   var IMG = '../../../img/';
   var Q = new URLSearchParams(location.search);
   var S = window.stCamp;
@@ -32,28 +32,30 @@
   var HELP_AI = ['experience', 'createshare'];
   var FORMATS = [
     ['experience', 'Experience and review videos', 'Authentic visit or product experience.', 'post12.jpg', '"First sip of the new menu": arrive, order, an honest first taste and what they\'d come back for.', 'Instagram Reel or TikTok', '30–60 seconds', 1],
-    ['unboxing', 'Unboxing and demonstrations', 'Show a product and how it works.', 'feed5.jpg', 'Open the takeaway gift box and show what\'s inside.', 'Instagram Reel', '30–45 seconds', 1],
+    ['unboxing', 'Unboxing and demonstrations', 'Show a product and how it works.', 'post4.jpg', 'Open the takeaway gift box and show what\'s inside.', 'Instagram Reel', '30–45 seconds', 1],
     ['lifestyle', 'Lifestyle photography', 'Natural images of the product or service.', 'feed6.jpg', 'Natural-light photos of drinks and cakes on the window bar.', 'Instagram post', '3–5 photos', 1],
-    ['promo', 'Promotional posts', 'Brand-approved graphics or short posts.', 'post8.jpg', 'Share the new menu graphic with one personal line.', 'Instagram Story or Facebook post', '1 post', 2],
-    ['personal', 'Personal recommendations', 'Honest opinions and personal experiences.', 'post2.jpg', '"Where I\'d take a friend this week, and what to order."', 'Instagram Stories', '3 frames', 3],
-    ['event', 'Event coverage', 'Content from an event or local activity.', 'post10.jpg', 'Stories from the menu launch evening.', 'Instagram Stories', '5–8 frames', 1],
-    ['howto', 'How-to videos', 'Practical tutorials and explanations.', 'post4.jpg', '"How to order the perfect flat white", filmed at the counter.', 'TikTok', '30–60 seconds', 1],
-    ['bts', 'Behind the scenes', 'Show the people and process behind a business.', 'feed7.jpg', 'Meet the baristas and see the new beans being roasted.', 'Instagram Reel', '30–60 seconds', 1]
+    ['promo', 'Promotional posts', 'Brand-approved graphics or short posts.', 'post3.jpg', 'Share the new menu graphic with one personal line.', 'Instagram Story or Facebook post', '1 post', 2],
+    ['personal', 'Personal recommendations', 'Honest opinions and personal experiences.', 'hm-c-main.jpg', '"Where I\'d take a friend this week, and what to order."', 'Instagram Stories', '3 frames', 3],
+    ['event', 'Event coverage', 'Content from an event or local activity.', 'hw-main.jpg', 'Stories from the menu launch evening.', 'Instagram Stories', '5–8 frames', 1],
+    ['howto', 'How-to videos', 'Practical tutorials and explanations.', 'post6.jpg', '"How to order the perfect flat white", filmed at the counter.', 'TikTok', '30–60 seconds', 1],
+    ['bts', 'Behind the scenes', 'Show the people and process behind a business.', 'hero-b2.jpg', 'Meet the baristas and see the new beans being roasted.', 'Instagram Reel', '30–60 seconds', 1]
   ];
   var FORMAT_AI = { experience: 'Visits plus an honest first taste is the most direct way to get people through the door.', personal: 'Stories from people locals trust feel like a friend\'s tip.', bts: 'Shows the people behind the new menu and builds warmth.' };
+  // town, distance, followers and collaborations are the same as in Find my people (QA B-226)
   var PEOPLE = [
-    { id: 'sarah', n: 'Sarah M.', img: 'ds-sarah.jpg', area: 'Ancoats, 0.8 miles away', niche: 'Local lifestyle and family days out', tags: ['Food', 'Coffee', 'Parenting', 'Friends & family'], pf: ['Instagram', 'TikTok'], exp: 'Experienced creators', fol: 12.4, rating: 4.8, collabs: 14, eng: true, port: true, avail: true },
-    { id: 'aisha', n: 'Aisha K.', img: 'ds-aisha.jpg', area: 'Northern Quarter, 0.3 miles away', niche: 'Manchester food and coffee spots', tags: ['Food', 'Coffee', 'Local events'], pf: ['Instagram', 'TikTok'], exp: 'Experienced creators', fol: 8.2, rating: 4.9, collabs: 22, eng: true, port: true, avail: true },
-    { id: 'jamest', n: 'James T.', img: 'ds-james-t.jpg', area: 'Salford, 2.1 miles away', niche: 'Barista and home coffee', tags: ['Coffee', 'Food'], pf: ['TikTok', 'Instagram'], exp: 'Everyday people', fol: 3.1, rating: 4.7, collabs: 3, eng: false, port: true, avail: true },
-    { id: 'amy', n: 'Amy L.', img: 'ds-amy.jpg', area: 'Chorlton, 4 miles away', niche: 'Mum of two, family weekends', tags: ['Parenting', 'Friends & family', 'Food'], pf: ['Facebook', 'Instagram'], exp: 'Everyday people', fol: 2.4, rating: 4.9, collabs: 6, eng: true, port: false, avail: true },
-    { id: 'chloe', n: 'Chloe B.', img: 'ds-chloe.jpg', area: 'Oxford Road, 1.5 miles away', niche: 'Student life and cheap eats', tags: ['Students', 'Food', 'Fashion'], pf: ['TikTok', 'Instagram'], exp: 'Everyday people', fol: 1.2, rating: 0, collabs: 0, eng: false, port: false, avail: true },
-    { id: 'daniel', n: 'Daniel F.', img: 'ds-daniel.jpg', area: 'Didsbury, 5.5 miles away', niche: 'Professional food photographer', tags: ['Food', 'Coffee'], pf: ['Instagram', 'YouTube'], exp: 'Professional influencers', fol: 46, rating: 4.8, collabs: 51, eng: true, port: true, avail: false },
-    { id: 'jamesr', n: 'James R.', img: 'ds-james-r.jpg', area: 'Stockport, 7 miles away', niche: 'What\'s on in Manchester', tags: ['Local events', 'Food', 'Friends & family'], pf: ['Instagram', 'Facebook'], exp: 'Experienced creators', fol: 5.6, rating: 4.6, collabs: 9, eng: true, port: true, avail: true },
-    { id: 'matt', n: 'Matt H.', img: 'ds-matt.jpg', area: 'Sale, 6 miles away', niche: 'Fitness and healthy eating', tags: ['Fitness', 'Food'], pf: ['TikTok', 'YouTube'], exp: 'Experienced creators', fol: 22, rating: 4.5, collabs: 12, eng: true, port: true, avail: true }
+    { id: 'sarah', n: 'Sarah M.', img: 'ds-sarah.jpg', area: 'Manchester, 2 miles away', niche: 'Food and lifestyle', tags: ['Food', 'Coffee', 'Friends & family'], fans: [['Instagram', 12.4], ['TikTok', 8.2], ['YouTube', 2.9]], exp: 'Experienced creators', rating: 4.8, collabs: 14, eng: true, port: true, avail: true },
+    { id: 'aisha', n: 'Aisha K.', img: 'ds-aisha.jpg', area: 'Manchester, 4 miles away', niche: 'Family-friendly food, days out and local events', tags: ['Food', 'Parenting', 'Local events', 'Friends & family'], fans: [['Instagram', 4.5], ['TikTok', 3.6], ['Facebook', 2]], exp: 'Experienced creators', rating: 4.9, collabs: 9, eng: true, port: true, avail: true },
+    { id: 'jamest', n: 'James T.', img: 'ds-james-t.jpg', area: 'Stockport, 7 miles away', niche: 'Barista and home coffee', tags: ['Coffee', 'Food'], fans: [['Instagram', 5.1], ['YouTube', 3.9]], exp: 'Everyday people', rating: 4.7, collabs: 7, eng: false, port: true, avail: true },
+    { id: 'amy', n: 'Amy L.', img: 'ds-amy.jpg', area: 'Salford, 4 miles away', niche: 'Mum of two, family weekends', tags: ['Parenting', 'Friends & family', 'Food'], fans: [['Instagram', 9.6], ['Facebook', 5.1]], exp: 'Experienced creators', rating: 4.9, collabs: 12, eng: true, port: false, avail: true },
+    { id: 'chloe', n: 'Chloe B.', img: 'ds-chloe.jpg', area: 'Manchester, 8 miles away', niche: 'Wellbeing and healthy brunches', tags: ['Food', 'Fitness'], fans: [['Instagram', 28.7], ['TikTok', 18.1], ['YouTube', 6.4]], exp: 'Professional influencers', rating: 5, collabs: 31, eng: true, port: true, avail: true },
+    { id: 'daniel', n: 'Daniel F.', img: 'ds-daniel.jpg', area: 'Manchester, 4 miles away', niche: 'Local venues, food markets and culture nights', tags: ['Local events', 'Food'], fans: [['Instagram', 6.3], ['Facebook', 4.9], ['TikTok', 3.2]], exp: 'Experienced creators', rating: 4.8, collabs: 11, eng: true, port: true, avail: false },
+    { id: 'jamesr', n: 'James R.', img: 'ds-james-r.jpg', area: 'Salford, 3 miles away', niche: 'Coffee and morning runs', tags: ['Coffee', 'Fitness', 'Food'], fans: [['Instagram', 6.8], ['YouTube', 3.1], ['Facebook', 1.2]], exp: 'Everyday people', rating: 4.6, collabs: 6, eng: true, port: true, avail: true },
+    { id: 'matt', n: 'Matt H.', img: 'ds-matt.jpg', area: 'Sale, 6 miles away', niche: 'Fitness and healthy eating', tags: ['Fitness', 'Food'], fans: [['TikTok', 14], ['YouTube', 8]], exp: 'Experienced creators', rating: 4.5, collabs: 12, eng: true, port: true, avail: true }
   ];
+  PEOPLE.forEach(function (p) { p.pf = p.fans.map(function (f) { return f[0]; }); p.fol = Math.round(p.fans.reduce(function (t, f) { return t + f[1]; }, 0) * 10) / 10; p.fanTxt = p.fans.map(function (f) { return f[0] + ' ' + (f[1] % 1 ? f[1] : f[1] + (f[1] < 10 ? '.0' : '')) + 'k'; }).join(' · '); });
   var FG = {
     reach: ['Local', 'Regional', 'National', 'International'],
-    interests: ['Food', 'Coffee', 'Fashion', 'Fitness', 'Parenting', 'Technology', 'Students', 'Local events', 'Friends & family', 'Niche communities'],
+    interests: ['Food', 'Coffee', 'Fashion', 'Fitness', 'Parenting', 'Technology', 'Students', 'Local events', 'Friends & family', 'Pets', 'Niche communities'],
     platforms: ['Facebook', 'Instagram', 'TikTok', 'YouTube', 'Other supported channels'],
     exp: ['Everyday people', 'Experienced creators', 'Professional influencers'],
     size: ['No minimum', 'Small (under 5k)', 'Medium (5k–50k)', 'Large (50k+)'],
@@ -153,23 +155,67 @@
   }
 
   // ---------------------------------------------------------------- AI drafting (prototype: canned, from Neil's example)
-  function parseBudget(t) { var m = String(t || '').match(/£\s?([\d,]+)/); return m ? +m[1].replace(/,/g, '') : 0; }
+  function parseBudget(t) { t = String(t || ''); var m = t.match(/£\s?([\d,]+(?:\.\d+)?)\s?(k\b)?/i) || t.match(/\b([\d,]+(?:\.\d+)?)()\s?(?:pounds|gbp|quid)\b/i); return m ? Math.round(+m[1].replace(/,/g, '') * (m[2] ? 1000 : 1)) : 0; }
+  var WHO = [[/\bdog/i, 'dog owners', 'Pets'], [/\bcat (owner|lover)/i, 'cat owners', 'Pets'], [/\bstudent/i, 'students', 'Students'], [/\b(parent|mum|dad)s?\b/i, 'parents', 'Parenting'], [/\bfamil/i, 'families', 'Parenting'], [/\brunners?\b/i, 'runners', 'Fitness'], [/\b(gym|fitness)/i, 'gym-goers', 'Fitness'], [/\bvegans?\b/i, 'vegans', 'Food'], [/\bvegetarians?\b/i, 'vegetarians', 'Food'], [/\b(office|remote) workers?\b/i, 'office workers', ''], [/\bprofessionals\b/i, 'professionals', ''], [/\bfreelancers?\b/i, 'freelancers', ''], [/\btourists?\b/i, 'tourists', ''], [/\bcoffee (lover|fan|drinker)/i, 'coffee lovers', 'Coffee'], [/\b(food (lover|fan)|foodie)/i, 'food lovers', 'Food'], [/\bcyclists?\b/i, 'cyclists', 'Fitness'], [/\bcouples\b/i, 'couples', ''], [/\bgamers?\b/i, 'gamers', 'Technology'], [/\b(retired|older|pensioners?|over 60)/i, 'older people', ''], [/\b(young people|teenagers|gen z)\b/i, 'young people', 'Students']];
+  var TOWNS = 'Manchester|Salford|Stockport|Bolton|Oldham|Rochdale|Bury|Wigan|Altrincham|Didsbury|Chorlton|Ancoats|Leeds|Bradford|Sheffield|York|Hull|Liverpool|Chester|Warrington|Preston|Blackpool|Lancaster|Birmingham|Coventry|Wolverhampton|Nottingham|Leicester|Derby|Stoke|London|Brighton|Bristol|Cardiff|Swansea|Oxford|Cambridge|Norwich|Southampton|Portsmouth|Plymouth|Exeter|Newcastle|Sunderland|Durham|Edinburgh|Glasgow|Aberdeen|Dundee|Belfast';
+  var MONTHS = 'January February March April May June July August September October November December'.split(' ');
+  function facts() {
+    var t = String(R.text || '').replace(/"[^"]*"/g, ' '), f = { who: '', place: '', when: '', month: '', tags: [], menu: /\bmenu\b/i.test(t) || !t.trim() }, m;
+    var hits = WHO.filter(function (w) { return w[0].test(t); }).slice(0, 2);
+    if (hits.length) { f.who = hits.map(function (w) { return w[1]; }).join(' and '); f.tags = hits.map(function (w) { return w[2]; }).filter(Boolean); }
+    else if ((m = t.match(/\b(?:more|attract|reach|target|invite|bring)\s+((?:[a-z'-]+\s){0,2}(?:owners|lovers|fans|workers|drivers|residents|locals|members|teachers|nurses|builders|artists|musicians|readers|walkers|swimmers|shoppers|women|men))\b/i))) f.who = m[1].toLowerCase().replace(/^(more|the|local)\s/, '');
+    if ((m = t.match(new RegExp('\\b(' + TOWNS + ')\\b', 'i')))) f.place = TOWNS.split('|').filter(function (x) { return x.toLowerCase() === m[1].toLowerCase(); })[0];
+    else if ((m = t.match(/\b(?:in|near|around|from|across)\s+([A-Z][a-z'-]+(?:\s[A-Z][a-z'-]+)?)/)) && MONTHS.indexOf(m[1].split(' ')[0]) < 0 && !/^(Instagram|Facebook|Tik|You|Christmas|Easter|Summer|Winter|Spring|Autumn|Grind)/.test(m[1])) f.place = m[1];
+    MONTHS.some(function (x) { if (!(x === 'May' ? /\b(in|for|during|this|next|by|until|all of) may\b/i : new RegExp('\\b' + x + '\\b', 'i')).test(t)) return false; f.month = x + (x === 'December' ? ' 2026' : ' 2027'); f.when = 'in ' + x; return true; });
+    if (!f.when) f.when = /\bchristmas\b/i.test(t) ? 'before Christmas' : /\b(during the week|weekdays?|midweek|monday to)/i.test(t) ? 'during the week' : /\bweekends?\b/i.test(t) ? 'at the weekend' : (m = t.match(/\b(summer|spring|autumn|winter)\b/i)) ? 'in ' + m[1].toLowerCase() : '';
+    f.week = f.when === 'during the week';
+    // the standard café plan fits when nothing different was asked for
+    f.own = !!(f.who || f.month || (f.place && f.place !== 'Manchester') || (f.when && !f.week) || !f.menu);
+    f.where = f.place || 'Manchester';
+    f.act = R.goals.indexOf('Promote an event') > -1 || /\bevent\b/i.test(t) ? 'come to your event at Grind & Co.' : /\b(sales|sell|buy|order online|online)\b/i.test(t) ? 'buy from Grind & Co.' : /\bfollow(ers|ing)?\b/i.test(t) ? 'follow Grind & Co.' : /\b(awareness|know about|hear about)\b/i.test(t) ? 'know about Grind & Co.' : 'visit Grind & Co.';
+    f.list = [f.place, f.who, f.month || f.when, parseBudget(t) ? money(parseBudget(t)) : ''].filter(Boolean);
+    return f;
+  }
+  var up = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+  function noMenu(t) { return facts().menu ? t : t.replace(/new menu graphic/g, 'campaign graphic').replace(/menu launch evening/g, 'event').replace(/launching a new menu/g, 'that wants more visits').replace(/the new menu|the new beans/g, function (x) { return x === 'the new beans' ? x : 'our café'; }); }
+  // the plan for what was typed; empty when the standard one fits (QA B-217)
+  function ownStrat() {
+    var f = facts(); if (!f.own) return {};
+    var who = f.who || 'local people', Who = up(who), when = f.when ? ' ' + f.when : '', menu = f.menu && !/event|follow/.test(f.act) ? ' and try the new menu' : '', w = 'From your own words: ' + (f.list.join(', ') || 'your goal') + '.';
+    return {
+      objective: [['Get more ' + who + ' in ' + f.where + ' to ' + (menu + when ? f.act : f.act.replace(/\.$/, '')) + menu + when + '.', 'Make Grind & Co. the place ' + who + ' in ' + f.where + ' choose' + when + '.', 'Bring new faces in' + when + ': ' + who + ' in ' + f.where + ' who don\'t know Grind & Co. yet.'], w],
+      audience: [[Who + ' in ' + f.where + ', with their friends and family.', Who + ' in ' + f.where + ' who like good coffee and brunch.', Who + ' who live, work or study in ' + f.where + '.'], w],
+      geo: [[f.where + ' and up to 10 miles around it.', f.where + ' only.', f.where + ' and nearby towns, about 20 miles.'], f.place ? 'You asked for people in ' + f.place + '.' : 'You didn\'t name a place, so we used your café\'s town.'],
+      duration: [f.month ? ['All of ' + f.month + ', proposed.', 'The first two weeks of ' + f.month + ', proposed.', 'From two weeks before ' + f.month + ' until the end of the month, proposed.'] : ['Four weeks' + (f.when ? ', with visits ' + f.when : '') + ', proposed.', 'Two weeks' + (f.when ? ', with visits ' + f.when : '') + ', proposed.', 'Six weeks' + (f.when ? ', with visits ' + f.when : '') + ', proposed.'], f.when ? 'You asked for ' + (f.month || f.when) + '.' : 'Long enough for several visits and posts, short enough to keep it fresh.'],
+      partnerships: [[Who + ' in ' + f.where + ' who can visit and share authentic experiences.', 'A mix of everyday ' + who + ' and two experienced creators in ' + f.where + '.', 'Local creators in ' + f.where + ' whose followers are ' + who + '.'], 'People trust a tip from someone like them.']
+    };
+  }
+  function strat(k) { var p = STRAT.filter(function (x) { return x[0] === k; })[0], o = ownStrat()[k]; return { list: o ? o[0] : p[3], why: o ? o[1] : p[4] }; }
   function aiStrategy(only) {
     STRAT.forEach(function (p) {
       var k = p[0], s = R.strategy[k] || {};
       if (only && only !== k) return;
       if (s.ok) return; // approved parts are kept
-      var n = only ? ((s.n || 0) + 1) % p[3].length : 0;
-      R.strategy[k] = { v: p[3][n], ok: false, n: n, ai: true };
+      if (s.edited && !only && (s.v || '').trim()) return; // so are your own words
+      var o = strat(k), n = only ? ((s.n || 0) + 1) % o.list.length : 0;
+      R.strategy[k] = { v: o.list[n], why: o.why, ok: false, n: n, ai: true };
     });
   }
   function aiFill() {
+    if (R.aiText !== undefined && R.aiText !== R.text) { // new words, new plan: AI parts you didn't change are written again
+      Object.keys(R.strategy).forEach(function (k) { if (R.strategy[k].ai && !R.strategy[k].edited) R.strategy[k].ok = false; });
+      Object.keys(R.brief).forEach(function (k) { if (R.brief[k].ai && !R.brief[k].edited) R.brief[k].ok = false; });
+      if ((R.brief.title || {}).ai && !R.brief.title.edited) R.title = '';
+      R.briefOk = {}; R.approved = false; if (R.peopleAi) R.people.interests = [];
+    }
+    R.aiText = R.text;
     if (!R.goals.length) R.goals = /event/i.test(R.text) ? ['Promote an event'] : ['Get more customers', 'Build brand awareness'];
     aiStrategy();
     if (!R.help.length) R.help = HELP_AI.slice();
     if (!R.posting) R.posting = 'yes';
     if (!R.formats.length) { R.formats = Object.keys(FORMAT_AI); R.formatsAi = true; }
-    if (!R.people.interests.length) { R.people.interests = ['Food', 'Coffee', 'Friends & family']; R.people.platforms = ['Instagram', 'Facebook', 'TikTok']; R.people.exp = ['Everyday people', 'Experienced creators']; }
+    if (!R.people.interests.length) { R.people.interests = ['Food', 'Coffee', 'Friends & family']; R.people.platforms = ['Instagram', 'Facebook', 'TikTok']; R.people.exp = ['Everyday people', 'Experienced creators']; R.peopleAi = true;
+      var fx = facts(); R.people.areas = fx.where; fx.tags.forEach(function (t) { if (R.people.interests.indexOf(t) < 0) R.people.interests.unshift(t); }); }
     var b = parseBudget(R.text);
     if (b) { R.budget = { mode: 'budget', total: b }; }
     aiBrief();
@@ -180,7 +226,8 @@
   function briefDraft() {
     var st = function (k) { return (R.strategy[k] && R.strategy[k].v) || ''; };
     var total = R.budget.total, mode = R.budget.mode;
-    var title = R.title || (R.goals.indexOf('Promote an event') > -1 ? 'Menu Launch Evening' : 'New Menu Weekdays');
+    var F = facts(), who = F.who || 'local people', when = F.when ? ' ' + F.when : '';
+    var title = R.title || (F.own && R.goals.indexOf('Promote an event') < 0 ? up(who) + (F.place ? ' in ' + F.place : '') + (F.month ? ', ' + F.month.split(' ')[0] : '') : '') || (R.goals.indexOf('Promote an event') > -1 ? 'Menu Launch Evening' : 'New Menu Weekdays');
     var D = {
       title: [title, 'Weekday Taste Test', 'Try the New Menu'],
       intro: ['Grind & Co. is an independent coffee shop and brunch café in Manchester\'s Northern Quarter, roasting its own beans since 2019.'],
@@ -236,6 +283,25 @@
       inspiration: 'Bright mornings at the window bar, steam from the cups, real reactions.'
     };
     Object.keys(ALT).forEach(function (k) { if (D[k] && D[k].length === 1) D[k].push(ALT[k]); });
+    if (F.own) { // the brief follows what was typed, like the strategy (QA B-217)
+      var thing = F.menu ? 'the new menu' : 'our coffee and brunch';
+      Object.assign(D, {
+        title: [title, up(who) + ' Welcome', 'See You at Grind & Co.'],
+        keymsg: [up(who) + ' are welcome at Grind & Co.' + when + '.\n' + (F.menu ? 'A brand-new menu, made in-house.' : 'All-day brunch, made in-house.') + '\nGreat coffee from beans we roast ourselves.', 'A relaxed spot for ' + who + when + '.\nPerfect for a break or a catch-up.'],
+        ideas: ['Your honest first visit' + when + ', as one of the ' + who + ' we\'d love to meet.\nWhat you ordered and why.\nWho you\'d bring next time.', 'A "what I ordered" carousel.\nA short video of your visit from door to table.'],
+        cta: ['Visit Grind & Co.' + when + ' and try ' + thing + '.', 'Pop in' + when + ' and say hello.'],
+        visit: ['Visit ' + (F.when || 'any day') + ', 8am–5pm. Show your Social Tap pass at the counter for your free drink and dish.', 'Tell the team you\'re with Social Tap and your drink and dish are on us.'],
+        dates: [(F.month ? 'Campaign runs in ' + F.month + '.' : 'Campaign runs for four weeks from launch.') + ' Content due within 7 days of your visit.', (F.month ? 'Visits in the first three weeks of ' + F.month + ', content within 7 days of each visit.' : 'Visits in weeks 1–3, content within 7 days of each visit.')],
+        metrics: ['Visits using the campaign code, link clicks and saves, and new followers.', 'Campaign code uses, saves and shares, and visits compared with last month.'],
+        captions: ['Tried ' + (F.menu ? 'the new menu' : 'brunch') + ' at @grindandco and the cinnamon bun did not disappoint #ad', 'A coffee stop worth the trip. @grindandco #ad'],
+        hashtags: ['#ad #GrindAndCo #' + F.where.replace(/[^A-Za-z]/g, '') + 'Food', '#ad #GrindAndCo #' + F.where.replace(/[^A-Za-z]/g, '')]
+      });
+      if (!F.menu) {
+        D.products = ['House-roasted coffee, all-day brunch and cakes baked in-house.', 'Our coffee and brunch, plus house-roasted beans to take home.'];
+        D.scripts = ['Hook: "I finally tried Grind & Co…"\nShow: ordering, the first taste, the window bar.\nEnd: what you\'d order again.', 'Open: walking in from the street.\nMiddle: ordering and the first bite.\nClose: "I\'d come back for…"'];
+        D.assetsTxt = D.assetsTxt.map(function (x) { return x.replace('Grind & Co. logo pack, the new menu PDF and', 'Grind & Co. logo pack and').replace('logo and menu photos from your brand profile. Ask us for the new menu PDF.', 'logo and photos from your brand profile.'); });
+      }
+    }
     return D;
   }
   function aiBrief(only) {
@@ -272,6 +338,7 @@
     var on = $('#cw-steps a.is-on'), bar = $('#cw-steps');
     if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft += on.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - on.offsetWidth) / 2;
     $('#cw-label').textContent = s === 0 ? 'Get started · Choose how to begin' : 'Step ' + s + ' of 8 · ' + STEP_LABEL[s];
+    var nx = $('#cw-next'); if (nx) nx.textContent = s < 8 ? 'Next: ' + STEP_LABEL[s + 1] : '';
     $('#cw-bar').style.setProperty('--w', (s / 8 * 100) + '%');
     history.replaceState(null, '', location.search + '#step-' + s);
     RENDER[s]();
@@ -280,7 +347,7 @@
     if (scroll !== false) scrollTo({ top: 0, behavior: 'smooth' });
     var h = $('.step-pane.is-on h1'); if (h && scroll !== false) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
-  function err(s, m) { var e = $('#cw-err-' + s); if (e) e.textContent = m || ''; if (m) toast(m); return !m; }
+  function err(s, m) { var e = $('#cw-err-' + s); if (e) e.textContent = m || ''; if (m) toast(m, 'warn'); return !m; }
   function next(s) {
     if (!VALID[s]()) return;
     R.reached = Math.max(R.reached, s + 1);
@@ -311,17 +378,18 @@
       : '<button type="button" class="btn btn-sm btn-ghost" data-' + kind + '-ai="' + k + '"' + (ok ? ' disabled title="Approved parts are kept"' : '') + '><i class="ph-bold ph-arrows-clockwise"></i>Regenerate</button>';
     return '<div class="card cw-part' + (ok ? ' is-ok' : '') + '" data-part="' + k + '"><div class="cw-part-head"><h3><i class="ph-duotone ph-' + p[2] + '"></i>' + esc(p[1]) + '</h3>' + (ok ? '<span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Approved</span>' : s.ai ? '<span class="badge b-pink no-dot">AI suggestion</span>' : '') + '</div>'
       + '<label class="sr-only" for="st-' + k + '">' + esc(p[1]) + '</label><textarea class="textarea" id="st-' + k + '" data-st="' + k + '" rows="2" placeholder="' + (manual ? 'Write your own, or ask AI for a suggestion' : '') + '">' + esc(s.v || '') + '</textarea>'
-      + (s.ai ? '<p class="cw-why"><i class="ph-bold ph-lightbulb"></i><span>Why: ' + esc(p[4]) + '</span></p>' : '')
+      + (s.ai ? '<p class="cw-why"><i class="ph-bold ph-lightbulb"></i><span>Why: ' + esc(s.why || p[4]) + '</span></p>' : '')
       + '<div class="cw-acts">' + acts + '<button type="button" class="btn btn-sm ' + (ok ? 'btn-soft' : 'btn-dark') + '" data-st-ok="' + k + '">' + (ok ? 'Edit again' : '<i class="ph-bold ph-check"></i>Approve') + '</button></div></div>';
   }
   RENDER[2] = function () {
     var manual = R.route === 'manual';
     var n = STRAT.filter(function (p) { return R.strategy[p[0]] && R.strategy[p[0]].ok; }).length;
-    $('#cw-strat-note').innerHTML = '<i class="ph-duotone ph-sparkle"></i><div>' + (manual ? '<b class="strong">Your strategy.</b> Fill in each part yourself, or ask AI to suggest one. ' : '<b class="strong">Built from your brand profile and goals.</b> Edit anything, regenerate a single part, or approve it. Approved parts are kept when you regenerate others. AI has also drafted the next steps for you to check. ') + '<b>' + n + ' of 6 approved.</b></div>';
+    $('#cw-strat-note').innerHTML = '<i class="ph-duotone ph-sparkle"></i><div>' + (manual ? '<b class="strong">Your strategy.</b> Fill in each part yourself, or ask AI to suggest one. ' : '<b class="strong">Built from your brand profile and goals.</b> Edit anything, regenerate a single part, or approve it. Approved parts are kept when you regenerate others. AI has also drafted the next steps for you to check. ') + (!manual && facts().list.length ? '<br><b>We used your words:</b> ' + esc(facts().list.join(' · ')) + '. ' : '') + '<br><b>' + n + ' of 6 approved.</b>' + (n < 6 ? ' The button below approves ' + (n ? 'the other ' + (6 - n) : 'all 6') + '.' : '') + '</div>';
+    $('[data-cw-next="2"]').innerHTML = (n === 6 ? 'Continue' : n ? 'Approve the other ' + (6 - n) + ' and continue' : 'Approve all 6 and continue') + ' <i class="ph-bold ph-arrow-right"></i>';
     $('#cw-strategy').innerHTML = STRAT.map(function (p) { return partCard(p, R.strategy[p[0]], manual, 'st'); }).join('');
   };
   RENDER[3] = function () {
-    $('#cw-help-ai').innerHTML = R.route === 'manual' ? '' : '<i class="ph-duotone ph-sparkle"></i><div><b class="strong">AI recommends:</b> Experience my business and Create and share content. For a café launching a new menu, local visits and honest experience content bring people through the door.</div>';
+    $('#cw-help-ai').innerHTML = R.route === 'manual' ? '' : '<i class="ph-duotone ph-sparkle"></i><div><b class="strong">AI recommends:</b> Experience my business and Create and share content. ' + esc(noMenu('For a café launching a new menu, local visits and honest experience content bring people through the door.')) + '</div>';
     $('#cw-help').innerHTML = HELP.map(function (h) {
       var on = R.help.indexOf(h[0]) > -1, rec = R.route !== 'manual' && HELP_AI.indexOf(h[0]) > -1;
       return '<div class="opt' + (on ? ' is-on' : '') + '" data-help="' + h[0] + '" tabindex="0" role="checkbox" aria-checked="' + on + '"><i class="ph-duotone ph-' + h[3] + '"></i><b>' + esc(h[1]) + '</b><span>' + esc(h[2]) + '</span>' + (rec ? '<em class="badge b-pink no-dot"><i class="ph-bold ph-sparkle"></i>Recommended</em>' : '') + '</div>';
@@ -351,7 +419,7 @@
     if (!R.formats.length) { $('#cw-plan').innerHTML = '<p class="muted small">Pick formats above, or choose "Not sure" and AI will recommend some.</p>'; return; }
     $('#cw-plan').innerHTML = R.formats.map(function (k) {
       var f = fmt(k); if (!f) return ''; var q = R.plan[k] || f[7];
-      return '<div class="cw-plan-row"><div><b>' + esc(f[1]) + '</b><small>' + esc(f[5]) + ' · ' + esc(f[6]) + '</small></div><div class="small">' + esc(f[4]) + (FORMAT_AI[k] && R.route !== 'manual' ? '<br><span class="muted"><i class="ph-bold ph-lightbulb"></i> ' + esc(FORMAT_AI[k]) + '</span>' : '') + '</div>'
+      return '<div class="cw-plan-row"><div><b>' + esc(f[1]) + '</b><small>' + esc(f[5]) + ' · ' + esc(f[6]) + '</small></div><div class="small">' + esc(noMenu(f[4])) + (FORMAT_AI[k] && R.route !== 'manual' ? '<br><span class="muted"><i class="ph-bold ph-lightbulb"></i> ' + esc(noMenu(FORMAT_AI[k])) + '</span>' : '') + '</div>'
         + '<div class="cn-qty" aria-label="How many per person"><button type="button" data-pq="-1" data-k="' + k + '" aria-label="Fewer">−</button><output>' + q + '</output><button type="button" data-pq="1" data-k="' + k + '" aria-label="More">+</button></div></div>';
     }).join('');
   }
@@ -389,7 +457,7 @@
   function matchRow(m, invite) {
     var p = m.p, inv = R.invited.indexOf(p.id) > -1;
     return '<div class="li cw-match"><img class="av" src="' + IMG + p.img + '" alt=""><div class="li-main"><b>' + esc(p.n) + ' <span class="badge b-green no-dot">' + m.s + '% match</span></b><small>' + esc(p.niche) + ' · ' + esc(p.exp.replace(/s$/, '').replace('people', 'person').replace(/ creator$| influencer$/, function (x) { return x; })) + '</small>'
-      + '<small>' + p.fol + 'k followers (audience size, not reach) · ' + esc(p.pf.join(', ')) + '</small>'
+      + '<small>' + p.fol + 'k followers (audience size, not reach) · ' + esc(p.fanTxt) + '</small>'
       + '<ul>' + reasons(p).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul>'
       + flags(p).map(function (f) { return '<span class="cw-flag"><i class="ph-bold ph-warning"></i>' + esc(f) + '</span>'; }).join('')
       + '<div class="row wrap" style="gap:6px"><button type="button" class="btn btn-sm btn-ghost" data-person="' + p.id + '">View profile</button>' + (invite ? '<button type="button" class="btn btn-sm ' + (inv ? 'btn-soft' : 'btn-primary') + '" data-invite="' + p.id + '" aria-pressed="' + inv + '">' + (inv ? '<i class="ph-bold ph-check"></i>Invited' : 'Invite') + '</button>' : '') + '</div></div></div>';
@@ -410,6 +478,7 @@
   function matches() {
     var list = ranked();
     $('#cw-mcount').textContent = list.length + ' people';
+    var near = PEOPLE.some(function (p) { return p.area.split(',')[0] === facts().where; }); $('#cw-mnear').textContent = near ? '' : 'No one from ' + facts().where + ' is in this list yet. These people live closest to your café. Publish your campaign so people in ' + facts().where + ' can find it.';
     $('#cw-matches').innerHTML = list.length ? list.map(function (m) { return matchRow(m, false); }).join('') : '<p class="muted small">No one matches every filter. Try removing an evidence filter.</p>';
   }
   RENDER[6] = function () {
@@ -431,30 +500,35 @@
       + '<div class="cn-kv"><span>Social Tap platform fee</span><b>£0 on your Pro plan</b></div>'
       + '<div class="cn-kv"><span>Other charges</span><b>None</b></div>'
       + '<div class="cn-kv"><span>Charged today</span><b class="pk">£0</b></div>'
-      + '<p class="xs muted mt-8">Show agreed creator costs, platform fees and any other charges before commitment.</p>';
+      + '<p class="xs muted mt-8">All prices include VAT where it applies. Your invoice shows the VAT on its own line.</p>';
   }
   RENDER[7] = function () {
     var manual = R.route === 'manual', missing = missingTerms();
     $('#cw-brief-note').innerHTML = '<i class="ph-duotone ph-' + (missing.length ? 'warning' : 'sparkle') + '"></i><div>' + (manual ? '<b class="strong">Write your brief.</b> Fill in each section, or ask AI to draft a field. ' : '<b class="strong">Drafted from your approved choices.</b> Edit anything, regenerate one field, and confirm each section. Confirmed sections are kept. ') + (missing.length ? '<b>Missing commercial terms: ' + missing.join(', ') + '.</b> Add them before you publish.' : '') + '</div>';
     var was = {}; $$('#cw-brief details').forEach(function (d) { was[d.dataset.sec] = d.open; }); // keep sections as the user left them
     $('#cw-brief').innerHTML = BRIEF.map(function (sec, i) {
-      var ok = R.briefOk && R.briefOk[sec[0]], miss = sec[3].filter(function (f) { return f[2] && !((R.brief[f[0]] || {}).v || '').trim(); }).length;
+      var ok = R.briefOk && R.briefOk[sec[0]], miss = sec[3].filter(function (f) { return f[2] && !termOk(f[0]); }).length;
       return '<details class="card cw-sec-card"' + ((sec[0] in was ? was[sec[0]] : i < 2 || miss || !ok && i === 4) ? ' open' : '') + ' data-sec="' + sec[0] + '"><summary><h3><i class="ph-duotone ph-' + sec[2] + '"></i>' + esc(sec[1]) + '</h3>' + (ok ? '<span class="badge b-green no-dot"><i class="ph-bold ph-check"></i>Confirmed</span>' : miss ? '<span class="cw-miss">' + miss + ' missing</span>' : '') + '<i class="ph-bold ph-caret-down"></i></summary><div class="cw-sec-body"><p class="xs muted" style="margin:0 0 4px">' + esc(SECDESC[sec[0]]) + '</p>'
         + sec[3].map(function (f) {
-          var v = (R.brief[f[0]] || {}).v || '', isMiss = f[2] && !v.trim();
-          return '<div class="cw-field' + (isMiss ? ' is-missing' : '') + '"><label for="bf-' + f[0] + '">' + esc(f[1]) + (isMiss ? ' <span class="cw-miss">Missing: needs your decision</span>' : '') + '</label><textarea class="textarea" id="bf-' + f[0] + '" data-bf="' + f[0] + '" rows="2">' + esc(v) + '</textarea>'
+          var v = (R.brief[f[0]] || {}).v || '', isMiss = f[2] && !termOk(f[0]);
+          return '<div class="cw-field' + (isMiss ? ' is-missing' : '') + '"><label for="bf-' + f[0] + '">' + esc(f[1]) + (isMiss ? ' <span class="cw-miss">' + (v.trim() ? 'Needs a full answer' : 'Missing: needs your decision') + '</span>' : '') + '</label><textarea class="textarea" id="bf-' + f[0] + '" data-bf="' + f[0] + '" rows="2"' + (TERMS[f[0]] ? ' placeholder="Pick one below or write your own"' : '') + '>' + esc(v) + '</textarea>'
+            + (TERMS[f[0]] && !ok ? '<div class="chips cw-opts" role="group" aria-label="' + esc(f[1]) + ' options">' + TERMS[f[0]].map(function (o) { return '<button type="button" class="chip' + (o === v ? ' is-on' : '') + '" data-bf-opt="' + f[0] + '">' + esc(o) + '</button>'; }).join('') + '</div><p class="hint cw-ask-term">' + esc(ASK[f[0]]) + '</p>' : '')
             + (ok ? '' : '<div class="row"><button type="button" class="btn btn-sm btn-ghost" data-bf-ai="' + f[0] + '"><i class="ph-bold ph-' + (v ? 'arrows-clockwise' : 'sparkle') + '"></i>' + (v ? 'Regenerate' : (isMiss ? 'Suggest terms' : 'Draft with AI')) + '</button></div>') + '</div>';
         }).join('')
         + '<div class="cw-acts"><button type="button" class="btn btn-sm ' + (ok ? 'btn-soft' : 'btn-dark') + '" data-sec-ok="' + sec[0] + '">' + (ok ? 'Edit this section' : '<i class="ph-bold ph-check"></i>Confirm section') + '</button></div></div></details>';
     }).join('');
     $('#cw-claims').checked = !!R.claimsOk;
   };
-  function missingTerms() { return BRIEF[4][3].filter(function (f) { return !((R.brief[f[0]] || {}).v || '').trim(); }).map(function (f) { return f[1].toLowerCase(); }); }
+  // "x" is not an answer: usage and payment terms need real words (QA B-224)
+  var TERMS = { rightsDur: ['12 months on our own social channels', '3 months on our own social channels', '12 months on our social channels and paid ads'], milestones: ['Paid in full when we approve the content', 'Paid for each piece as we approve it'] };
+  var ASK = { rightsDur: 'Say how long and where, e.g. "12 months on Instagram".', milestones: 'Say when you pay, e.g. "Paid in full when we approve the content".' };
+  function termOk(k) { var v = ((R.brief[k] || {}).v || '').trim(), w = (v.match(/[a-zà-ÿ]{3,}/ig) || []).length; return /^(revisions|costs)$/.test(k) && /\d|\bnone\b|\bfree\b/i.test(v) || v.length >= 8 && w >= 2; }
+  function missingTerms() { return BRIEF[4][3].filter(function (f) { return !termOk(f[0]); }).map(function (f) { return f[1].toLowerCase(); }); }
   function checks() {
     var b = function (k) { return ((R.brief[k] || {}).v || '').trim(); };
-    var req = ['title', 'keymsg', 'deliv', 'dates'].filter(function (k) { return !b(k); });
+    var req = ['title', 'keymsg', 'deliv', 'dates'].filter(function (k) { return b(k).length < 3; });
     var stratOk = STRAT.every(function (p) { return R.strategy[p[0]] && R.strategy[p[0]].ok; });
-    var miss = missingTerms(), missKey = (BRIEF[4][3].filter(function (f) { return !((R.brief[f[0]] || {}).v || '').trim(); })[0] || [])[0];
+    var miss = missingTerms(), missKey = (BRIEF[4][3].filter(function (f) { return !termOk(f[0]); })[0] || [])[0];
     var needInvite = R.vis === 'find' || R.vis === 'private';
     return [
       [true, 'Brand verified', 'Grind & Co. · ' + BRAND.approved],
@@ -487,6 +561,12 @@
     var btn = $('#cw-launch');
     btn.innerHTML = '<i class="ph-bold ph-' + L[0] + '"></i><span>' + L[1] + '</span>';
     btn.disabled = !R.vis || (!draft && !allOk);
+    var left = cs.filter(function (c) { return !c[0]; }), n = left.length + (R.vis ? 0 : 1), h1 = $('.step-pane[data-s="8"] h1'), sub = $('.step-pane[data-s="8"] .step-head p');
+    if (!R.editing) {
+      h1.innerHTML = R.vis === 'save' ? 'Save it for <span class="pk">later</span>' : n ? n + (n === 1 ? ' thing' : ' things') + ' left before you <span class="pk">publish</span>' : 'Your campaign is <span class="pk">ready</span>';
+      sub.textContent = R.vis === 'save' ? 'Your campaign is kept as a draft. You can finish it any time.' : left.length ? 'Finish the points marked in "Before you go live", then publish.' : R.vis ? 'Everything is checked. Publish it when you like.' : 'Choose how to connect with your people.';
+    }
+    var why = $('#cw-why'); why.textContent = !btn.disabled ? '' : !R.vis ? 'Choose how to connect with your people first.' : 'Still to do: ' + left.map(function (c) { return c[1].toLowerCase(); }).join(', ') + '.'; why.hidden = !btn.disabled;
     if (R.vis === 'save' || !R.vis) btn.removeAttribute('data-done'); else btn.setAttribute('data-done', '../campaigns/');
   }
   // ST2: the page this campaign sends people to (picked at the top of Create a campaign, or changed here)
@@ -514,7 +594,7 @@
   };
 
   // ---------------------------------------------------------------- validation per screen
-  var VALID = {};
+  var VALID = {}, BAD = 'Enter a budget above £0, for example £500. Not sure yet? Choose "Receive offers" or "Discuss prices directly".';
   VALID[0] = function () { return err(0, persisted() || R.routePicked ? '' : 'Choose how you\'d like to begin.'); };
   VALID[1] = function () {
     if (!R.goals.length && (R.text || '').trim().length < 12) return err(1, 'Add at least one goal, or tell us in a sentence what you\'d like to achieve.');
@@ -540,6 +620,7 @@
   VALID[5] = function () { return true; };
   VALID[6] = function () {
     if (!R.budget.mode) return err(6, 'Choose how you want to agree costs.');
+    if (R.budget.mode === 'budget' && !(+R.budget.total > 0)) { $('#cw-total').focus(); return err(6, BAD); }
     var c = R.brief.costs; if (!c || !c.ok) { var cur2 = R.brief.costs; R.brief.costs = cur2 && cur2.edited ? cur2 : { v: briefDraft().costs[0], ai: true, ok: false }; }
     return err(6, '');
   };
@@ -547,7 +628,7 @@
     if (!R.claimsOk) return err(7, 'Tick the claims check: you review every material claim before it goes out.');
     // approving confirms every section, except one that still has missing terms: that stays open to finish before publishing
     R.approved = true; R.briefOk = R.briefOk || {};
-    BRIEF.forEach(function (s) { R.briefOk[s[0]] = !s[3].some(function (f) { return f[2] && !((R.brief[f[0]] || {}).v || '').trim(); }); });
+    BRIEF.forEach(function (s) { R.briefOk[s[0]] = !s[3].some(function (f) { return f[2] && !termOk(f[0]); }); });
     return err(7, '');
   };
   function askBudget() {
@@ -627,11 +708,11 @@
     var g = t.closest('[data-goal]'); if (g) { setTimeout(function () { R.goals = $$('#cw-goals .opt.is-on').map(function (o) { o.setAttribute('aria-checked', 'true'); return o.dataset.goal; }); $$('#cw-goals .opt:not(.is-on)').forEach(function (o) { o.setAttribute('aria-checked', 'false'); }); err(1, ''); save(); }, 0); return; }
     var ra = t.closest('[data-rm-asset]'); if (ra) { R.assets.splice(+ra.dataset.rmAsset, 1); assets(); save(); return; }
     var ask = t.closest('[data-ask]'); if (ask) { var v = ask.dataset.ask; if (/£/.test(v)) R.budget = { mode: 'budget', total: +v.replace(/[£,]/g, '') }; $('#cw-ask').hidden = true; save(); next(1); return; }
-    var sa = t.closest('[data-st-ai]'); if (sa) { var k = sa.dataset.stAi; if (!R.strategy[k] || !R.strategy[k].v) { var p = STRAT.filter(function (x) { return x[0] === k; })[0]; R.strategy[k] = { v: p[3][0], ok: false, n: 0, ai: true }; } else aiStrategy(k); RENDER[2](); save(); var nf = $('#st-' + k); if (nf) nf.focus(); return; }
-    var so = t.closest('[data-st-ok]'); if (so) { var k2 = so.dataset.stOk, st = R.strategy[k2] || (R.strategy[k2] = { v: '' }); if (!st.ok && !(st.v || '').trim()) { toast('Write something first, or ask AI to suggest it.'); return; } st.ok = !st.ok; RENDER[2](); save(); var b2 = $('[data-st-ok="' + k2 + '"]'); if (b2) b2.focus(); return; }
+    var sa = t.closest('[data-st-ai]'); if (sa) { var k = sa.dataset.stAi; if (!R.strategy[k] || !R.strategy[k].v) { var p = STRAT.filter(function (x) { return x[0] === k; })[0]; R.strategy[k] = { v: strat(k).list[0], why: strat(k).why, ok: false, n: 0, ai: true }; } else aiStrategy(k); RENDER[2](); save(); var nf = $('#st-' + k); if (nf) nf.focus(); return; }
+    var so = t.closest('[data-st-ok]'); if (so) { var k2 = so.dataset.stOk, st = R.strategy[k2] || (R.strategy[k2] = { v: '' }); if (!st.ok && !(st.v || '').trim()) { toast('Write something first, or ask AI to suggest it.', 'warn'); return; } st.ok = !st.ok; RENDER[2](); save(); var b2 = $('[data-st-ok="' + k2 + '"]'); if (b2) b2.focus(); return; }
     var hp = t.closest('[data-help]'); if (hp) { setTimeout(function () { R.help = $$('#cw-help .opt.is-on').map(function (o) { return o.dataset.help; }); $$('#cw-help .opt').forEach(function (o) { o.setAttribute('aria-checked', o.classList.contains('is-on')); }); autoPosting(); $$('#cw-posting .chip').forEach(function (c) { c.classList.toggle('is-on', c.dataset.post === R.posting); }); postingWhy(); err(3, ''); save(); }, 0); return; }
     var po = t.closest('[data-post]'); if (po) { setTimeout(function () { R.posting = po.dataset.post; R.postingSet = true; save(); }, 0); return; }
-    var fx = t.closest('[data-fx]'); if (fx) { e.stopPropagation(); var fcard = fx.closest('.opt'); setTimeout(function () { var on = R.formats.indexOf(fx.dataset.fx) > -1; fcard.classList.toggle('is-on', on); fcard.setAttribute('aria-checked', on); }, 0); var f = fmt(fx.dataset.fx); $('#cw-fx').innerHTML = '<h2 id="m-format-t" style="font-size:22px;font-weight:900">' + esc(f[1]) + '</h2><p class="muted">' + esc(f[2]) + '</p><img src="' + IMG + f[3] + '" alt="Example: ' + esc(f[1]) + '" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-top:12px"><div class="cn-kv mt-12"><span>Example concept</span><b>' + esc(f[4]) + '</b></div><div class="cn-kv"><span>Channel</span><b>' + esc(f[5]) + '</b></div><div class="cn-kv"><span>Length</span><b>' + esc(f[6]) + '</b></div><div class="cn-kv"><span>Suggested quantity</span><b>' + f[7] + ' per person</b></div><div class="row-between mt-16"><button class="btn btn-ghost" data-close>Close</button><button class="btn btn-primary" data-close data-fx-add="' + f[0] + '">' + (R.formats.indexOf(f[0]) > -1 ? 'Keep in my plan' : 'Add to my plan') + '</button></div>'; openModal('m-format'); return; }
+    var fx = t.closest('[data-fx]'); if (fx) { e.stopPropagation(); var fcard = fx.closest('.opt'); setTimeout(function () { var on = R.formats.indexOf(fx.dataset.fx) > -1; fcard.classList.toggle('is-on', on); fcard.setAttribute('aria-checked', on); }, 0); var f = fmt(fx.dataset.fx); $('#cw-fx').innerHTML = '<h2 id="m-format-t" style="font-size:22px;font-weight:900">' + esc(f[1]) + '</h2><p class="muted">' + esc(f[2]) + '</p><img src="' + IMG + f[3] + '" alt="Example: ' + esc(f[1]) + '" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin-top:12px"><div class="cn-kv mt-12"><span>Example concept</span><b>' + esc(noMenu(f[4])) + '</b></div><div class="cn-kv"><span>Channel</span><b>' + esc(f[5]) + '</b></div><div class="cn-kv"><span>Length</span><b>' + esc(f[6]) + '</b></div><div class="cn-kv"><span>Suggested quantity</span><b>' + f[7] + ' per person</b></div><div class="row-between mt-16"><button class="btn btn-ghost" data-close>Close</button><button class="btn btn-primary" data-close data-fx-add="' + f[0] + '">' + (R.formats.indexOf(f[0]) > -1 ? 'Keep in my plan' : 'Add to my plan') + '</button></div>'; openModal('m-format'); return; }
     var fa = t.closest('[data-fx-add]'); if (fa) { if (R.formats.indexOf(fa.dataset.fxAdd) < 0) R.formats.push(fa.dataset.fxAdd); RENDER[4](); save(); return; }
     var fm = t.closest('[data-fmt]'); if (fm) { setTimeout(function () {
       if (fm.dataset.fmt === 'notsure') { fm.classList.remove('is-on'); Object.keys(FORMAT_AI).forEach(function (k) { if (R.formats.indexOf(k) < 0) R.formats.push(k); }); toast('AI picked 3 formats that suit your goals. Change anything you like.'); }
@@ -641,12 +722,14 @@
     var fv = t.closest('[data-fv]'); if (fv) { setTimeout(function () { var grp = fv.closest('[data-fg]').dataset.fg; if (grp === 'reach' || grp === 'size') R.people[grp] = $('[data-fg="' + grp + '"] .chip.is-on') ? $('[data-fg="' + grp + '"] .chip.is-on').dataset.fv : ''; else R.people[grp] = $$('[data-fg="' + grp + '"] .chip.is-on').map(function (c) { return c.dataset.fv; }); $$('[data-fg="' + grp + '"] .chip').forEach(function (c) { c.setAttribute('aria-pressed', c.classList.contains('is-on')); }); matches(); save(); }, 0); return; }
     var bm = t.closest('[data-bm]'); if (bm) { setTimeout(function () { R.budget.mode = bm.dataset.bm; $('#cw-total-card').hidden = R.budget.mode !== 'budget'; costs(); err(6, ''); save(); }, 0); return; }
     var bai = t.closest('[data-bf-ai]'); if (bai) { var k4 = bai.dataset.bfAi; var cur4 = R.brief[k4]; if (cur4) { cur4.edited = false; } aiBrief(k4); RENDER[7](); save(); var nf4 = $('#bf-' + k4); if (nf4) nf4.focus(); return; }
-    var sok = t.closest('[data-sec-ok]'); if (sok) { R.briefOk = R.briefOk || {}; var sk = sok.dataset.secOk; R.briefOk[sk] = !R.briefOk[sk]; if (!R.briefOk[sk]) R.approved = false; RENDER[7](); save(); var b5 = $('[data-sec-ok="' + sk + '"]'); if (b5) b5.focus(); return; }
+    var bo = t.closest('[data-bf-opt]'); if (bo) { var ta = $('#bf-' + bo.dataset.bfOpt); ta.value = bo.textContent; ta.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    var sok = t.closest('[data-sec-ok]'); if (sok) { R.briefOk = R.briefOk || {}; var sk = sok.dataset.secOk;
+      if (sk === 'commercial' && !R.briefOk[sk] && missingTerms().length) { RENDER[7](); toast('Finish first: ' + missingTerms().join(', ') + '.', 'warn'); return; } R.briefOk[sk] = !R.briefOk[sk]; if (!R.briefOk[sk]) R.approved = false; RENDER[7](); save(); var b5 = $('[data-sec-ok="' + sk + '"]'); if (b5) b5.focus(); return; }
     var vo = t.closest('#cn-who .opt'); if (vo) { setTimeout(function () { R.vis = vo.dataset.vis; RENDER[8](); save(); }, 0); return; }
     var iv = t.closest('[data-invite]'); if (iv) { var id = iv.dataset.invite, i = R.invited.indexOf(id); if (i > -1) R.invited.splice(i, 1); else R.invited.push(id);
       var on = R.invited.indexOf(id) > -1; iv.className = 'btn btn-sm ' + (on ? 'btn-soft' : 'btn-primary'); iv.setAttribute('aria-pressed', on); iv.innerHTML = on ? '<i class="ph-bold ph-check"></i>Invited' : 'Invite';
       $('#cw-inv-n').textContent = R.invited.length + ' invited'; checksUI(); save(); return; }
-    var pr = t.closest('[data-person]'); if (pr) { var pp = PEOPLE.filter(function (x) { return x.id === pr.dataset.person; })[0]; $('#cw-px').innerHTML = '<div class="row" style="gap:14px"><img src="' + IMG + pp.img + '" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><div><h2 id="m-person-t" style="font-size:22px;font-weight:900">' + esc(pp.n) + '</h2><small class="muted">' + esc(pp.niche) + '</small></div></div><div class="cn-kv mt-16"><span>Where</span><b>' + esc(pp.area) + '</b></div><div class="cn-kv"><span>Platforms</span><b>' + esc(pp.pf.join(', ')) + '</b></div><div class="cn-kv"><span>Experience</span><b>' + esc(pp.exp) + '</b></div><div class="cn-kv"><span>Followers</span><b>' + pp.fol + 'k (audience size, not reach)</b></div><div class="cn-kv"><span>Rating</span><b>' + (pp.rating ? pp.rating.toFixed(1) + ' from ' + pp.collabs + ' collaborations' : 'No ratings yet') + '</b></div><div class="cn-kv"><span>Engagement data</span><b>' + (pp.eng ? 'Verified, shared with brands' : 'Not shared yet') + '</b></div><h3 class="mt-16" style="font-size:16px;font-weight:800">Content</h3><div id="cw-pxc" class="mt-8"></div><div class="row-between mt-16"><a class="btn btn-ghost" href="../messages/">Message</a><button class="btn btn-primary" data-close>Close</button></div>'; if (window.stContent) stContent.render($('#cw-pxc'), pp.n); openModal('m-person'); return; }
+    var pr = t.closest('[data-person]'); if (pr) { var pp = PEOPLE.filter(function (x) { return x.id === pr.dataset.person; })[0]; $('#cw-px').innerHTML = '<div class="row" style="gap:14px"><img src="' + IMG + pp.img + '" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover"><div><h2 id="m-person-t" style="font-size:22px;font-weight:900">' + esc(pp.n) + '</h2><small class="muted">' + esc(pp.niche) + '</small></div></div><div class="cn-kv mt-16"><span>Where</span><b>' + esc(pp.area) + '</b></div><div class="cn-kv"><span>Platforms</span><b>' + esc(pp.fanTxt) + '</b></div><div class="cn-kv"><span>Experience</span><b>' + esc(pp.exp) + '</b></div><div class="cn-kv"><span>Followers</span><b>' + pp.fol + 'k (audience size, not reach)</b></div><div class="cn-kv"><span>Rating</span><b>' + (pp.rating ? pp.rating.toFixed(1) + ' from ' + pp.collabs + ' collaborations' : 'No ratings yet') + '</b></div><div class="cn-kv"><span>Engagement data</span><b>' + (pp.eng ? 'Verified, shared with brands' : 'Not shared yet') + '</b></div><h3 class="mt-16" style="font-size:16px;font-weight:800">Content</h3><div id="cw-pxc" class="mt-8"></div><div class="row-between mt-16"><a class="btn btn-ghost" href="../messages/">Message</a><button class="btn btn-primary" data-close>Close</button></div>'; if (window.stContent) stContent.render($('#cw-pxc'), pp.n); openModal('m-person'); return; }
     var ppc = t.closest('[data-pp]'); if (ppc) { PP = { who: ppc.dataset.pp, mine: false, theirs: false }; ppConvo(); return; }
     if (t.closest('[data-pp-back]')) { ppList(); return; }
     if (t.closest('[data-pp-ask]')) { var w = $('#cw-pp-wait'); if (w) w.textContent = 'Waiting for a reply…'; setTimeout(function () { PP.theirs = true; ppConvo(); toast('They confirmed the agreed terms.'); }, 900); return; }
@@ -667,11 +750,12 @@
     if (t.dataset.st) { var s = R.strategy[t.dataset.st] || (R.strategy[t.dataset.st] = {}); s.v = t.value; s.edited = true; if (s.ok) { s.ok = false; var card = t.closest('.cw-part'); card.classList.remove('is-ok'); } save(); return; }
     if (t.dataset.pf === 'areas') { R.people.areas = t.value; save(); return; }
     if (t.dataset.pf === 'radius') { R.people.radius = +t.value; $('#cw-rv').textContent = t.value + (t.value === '1' ? ' mile' : ' miles'); matches(); save(); return; }
-    if (t.id === 'cw-total') { R.budget.total = t.value ? +t.value : ''; costs(); save(); return; }
+    if (t.id === 'cw-total') { var bv0 = +t.value; R.budget.total = bv0 > 0 ? bv0 : ''; var bad = t.validity.badInput || t.value !== '' && !(bv0 > 0); $('#cw-err-6').textContent = bad ? BAD : ''; t.classList.toggle('is-bad', bad); t.setAttribute('aria-invalid', bad); costs(); save(); return; }
     if (t.dataset.bf) {
       // typing in a confirmed section reopens it, so it has to be confirmed again (QA B-015)
       var bs = secOf(t.dataset.bf); if (bs && R.briefOk && R.briefOk[bs]) { R.briefOk[bs] = false; R.approved = false; var bv = t.value, bp = t.selectionStart, bid = t.id; (R.brief[t.dataset.bf] || (R.brief[t.dataset.bf] = {})).v = bv; RENDER[7](); t = $('#' + bid); t.focus({ preventScroll: true }); t.setSelectionRange(bp, bp); }
-      var b = R.brief[t.dataset.bf] || (R.brief[t.dataset.bf] = {}); b.v = t.value; b.edited = true; var fld = t.closest('.cw-field'); if (fld && t.value.trim()) { fld.classList.remove('is-missing'); var m = $('.cw-miss', fld); if (m) m.remove(); } save(); return; }
+      var b = R.brief[t.dataset.bf] || (R.brief[t.dataset.bf] = {}); b.v = t.value; b.edited = true; var fld = t.closest('.cw-field'); if (fld && TERMS[t.dataset.bf]) $$('[data-bf-opt]', fld).forEach(function (c) { c.classList.toggle('is-on', c.textContent === t.value); });
+      var fo = BRIEF[4][3].some(function (x) { return x[0] === t.dataset.bf; }); if (fld && fo && !termOk(t.dataset.bf)) fld.classList.add('is-missing'); else if (fld && t.value.trim()) { fld.classList.remove('is-missing'); var m = $('.cw-miss', fld); if (m) m.remove(); } save(); return; }
   });
   // keyboard: option cards act like buttons
   document.addEventListener('keydown', function (e) {
@@ -693,25 +777,27 @@
   addEventListener('hashchange', function () { var m = location.hash.match(/step-(\d+)/); if (m && +m[1] !== cur) go(+m[1]); });
 
   // ---------------------------------------------------------------- publish (campaign-check.js runs first and can block it)
+  function needReview() { try { return (JSON.parse(localStorage.getItem('st-adm-settings') || '{}') || {}).bc !== false; } catch (e) { return true; } }
   $('#cw-launch').addEventListener('click', function () {
     var v = R.vis || 'save';
     if (v === 'save') { R.status = 'draft'; save(true); location.href = '../campaigns/?saved=' + encodeURIComponent(R.id); return; }
-    var cs = checks(); if (!cs.every(function (c) { return c[0]; })) { toast('Finish the checks first.'); return; }
+    var cs = checks(); if (!cs.every(function (c) { return c[0]; })) { toast('Finish the checks first.', 'warn'); return; }
     if (R.editing) { save(true); location.href = '../campaign/?c=' + encodeURIComponent(R.id) + '&edited=1'; return; }
-    R.status = v === 'private' ? 'private' : 'live'; R.launched = Date.now();
+    var rev = v === 'publish' && needReview(); // open campaigns are checked by Social Tap first; invited people see theirs at once (QA B-228)
+    R.status = v === 'private' ? 'private' : rev ? 'submitted' : 'live'; R.launched = Date.now();
     if (v === 'publish') {
       var list = []; try { list = JSON.parse(localStorage.getItem('st-broadcast') || '[]'); } catch (er) { list = []; }
       var title = R.title || 'New campaign';
       var bv = function (k) { return String((R.brief[k] || {}).v || '').trim(); };
       list = list.filter(function (c) { return c.title !== title; });
-      list.unshift({ title: title, desc: ((R.brief.objective || {}).v || R.text || '').slice(0, 160), reward: R.budget.mode === 'budget' && R.budget.total ? 'Budget ' + money(R.budget.total) : R.budget.mode === 'offers' ? 'Make an offer' : 'Negotiable', extra: R.budget.mode === 'budget' && R.budget.total ? 'total, split across people' : '', due: new Date(Date.now() + 28 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), img: 'post12.jpg',
+      list.unshift({ cid: R.id, wait: rev, title: title, desc: ((R.brief.objective || {}).v || R.text || '').slice(0, 160), reward: R.budget.mode === 'budget' && R.budget.total ? 'Budget ' + money(R.budget.total) : R.budget.mode === 'offers' ? 'Make an offer' : 'Negotiable', extra: R.budget.mode === 'budget' && R.budget.total ? 'total, split across people' : '', due: new Date(Date.now() + 28 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), img: 'post12.jpg',
         deliv: bv('deliv'), posting: bv('posting'), restrict: bv('restrict'), dates: bv('dates'), usage: [bv('rights'), bv('rightsDur')].filter(Boolean).join(' · '), channels: bv('channels') });
       try { localStorage.setItem('st-broadcast', JSON.stringify(list.slice(0, 5))); } catch (er) { /* private mode */ }
     }
     R.page = linkId();
     save(true);
     if (K) K.publish({ id: R.id, title: R.title || (R.brief.title && R.brief.title.v) || 'New campaign', biz: 'grind', goal: 'content', comm: 10, page: R.page || '', creators: (R.invited || []).filter(function (k) { return K.CREATORS[k]; }).concat((R.invited || []).some(function (k) { return K.CREATORS[k]; }) ? [] : ['maya']), img: 'post12.jpg', status: R.status });
-    location.href = '../campaign/?c=' + encodeURIComponent(R.id) + '&new=' + v;
+    location.href = '../campaign/?c=' + encodeURIComponent(R.id) + '&new=' + (rev ? 'review' : v);
   });
 
   // ---------------------------------------------------------------- start

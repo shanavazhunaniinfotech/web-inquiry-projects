@@ -475,6 +475,7 @@
     var tpl = $$('.op-card', list).filter(function (c) { return $('[data-opp]', c); })[0] || $('.op-card', list);
     var set = function (q, a, f) { var el = $(q, a); if (el) f(el); };
     bc.slice().reverse().forEach(function (c) {
+      if (c.wait) return; // still being checked by Social Tap (QA B-228)
       var a = tpl.cloneNode(true);
       a.dataset.cat = 'open local'; a.classList.add('op-new');
       a.classList.remove('is-applied');

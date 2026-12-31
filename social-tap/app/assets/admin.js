@@ -170,7 +170,7 @@
   // campaigns the Campaign check blocked on brand/campaign-new in this browser
   LS.get('st-camp-blocked', []).forEach((c, i) => CAMPS.unshift({ id: 'cb' + i, t: c.title, bid: 'b1', type: c.type || 'Invite', st: 'Blocked: fix needed', reward: parseInt(String(c.reward || '').replace(/\D/g, ''), 10) || 60, apps: 0, ends: '31 Jan', img: 'post12.jpg', flag: c.reasons.join(' '), fresh: true }));
   // broadcast campaigns launched from brand/campaign-new in this browser go to the review queue
-  LS.get('st-broadcast', []).forEach((c, i) => CAMPS.unshift({ id: 'bc' + i, t: c.title, bid: 'b1', type: 'Broadcast', st: 'Pending review', reward: parseInt(String(c.reward).replace(/\D/g, ''), 10) || 60, apps: 0, ends: (c.due || '').replace('Ends ', ''), img: c.img || 'post12.jpg', flag: '', fresh: true }));
+  LS.get('st-broadcast', []).forEach((c, i) => CAMPS.unshift({ id: 'bc' + (c.cid || i), cid: c.cid, t: c.title, bid: 'b1', type: 'Broadcast', st: c.wait === false ? 'Live' : 'Pending review', reward: parseInt(String(c.reward).replace(/\D/g, ''), 10) || 60, apps: 0, ends: (c.due || '').replace('Ends ', ''), img: c.img || 'post12.jpg', flag: '', fresh: true }));
 
   const CONTENT = [
     ['n1', 'Flat white pour, slow-mo', 'c1', 'b1', 'k1', 'Reel', 'post12.jpg', '15 Dec', 96, [], 'Awaiting brand'],
@@ -537,7 +537,7 @@
       (canGo('../reports/') ? `<a class="btn btn-ghost" href="../reports/"><i class="ph-bold ph-chart-bar"></i>Reports</a>` : '') + (canGo('../messages/') ? `<a class="btn btn-primary" href="../messages/?view=broadcast"><i class="ph-bold ph-megaphone-simple"></i>New broadcast</a>` : ''))
       + `<section class="grid g-4 adm-ov-stats">
         ${stat('../messages/?view=chats', 'chats-circle', 'green', 'Live chats', CHATS.filter(chatOpen).length, CHATS.filter(c => c.priority && chatOpen(c)).length + ' priority · open now')}
-        ${stat('../reports/', 'user-plus', '', 'New sign-ups this week', 48, '<span class="delta"><i class="ph-bold ph-arrow-up"></i>12%</span> 31 creators, 17 brands, all live')}
+        ${stat('../reports/', 'user-plus', '', 'New sign-ups this week', REP.wb + REP.wc, `<span class="delta"><i class="ph-bold ph-arrow-up"></i>${REP.wb + REP.wc - REP.weeks[11]}</span> on last week · ${REP.wc} creators, ${REP.wb} brands`)}
         ${stat('../tickets/', 'lifebuoy', 'blue', 'Open tickets', oT.length, oT.filter(t => t.late).length + ' overdue')}
         ${stat('../tickets/?box=response-needed', 'arrow-bend-up-left', 'purple', 'Response needed', TICKETS.filter(respT).length, 'Tickets waiting on our reply')}
         ${stat('../disputes/', 'scales', 'amber', 'Open disputes', oD.length, money(oD.reduce((s, d) => s + d.amt, 0)) + ' on hold')}
@@ -548,15 +548,15 @@
       <section class="grid g-3">${w('bell-ringing', 'Alerts', '../alerts/', al)}${w('lifebuoy', 'Tickets', '../tickets/', tk)}${w('envelope-simple', 'Messages', '../messages/', ms)}</section>
       <section class="grid g-main">${w('chats-circle', 'Live chats to answer', '../messages/?view=chats', lc)}<div class="card"><div class="card-head"><h2><i class="ph-duotone ph-robot"></i>Live chat today</h2></div><div class="list adm-mini-list"><div class="li"><div class="li-main"><b>Chats with the AI assistant</b><small>On the website and dashboards</small></div><span class="num">64</span></div><div class="li"><div class="li-main"><b>Answered by AI</b><small>No person needed</small></div><span class="num">78%</span></div><div class="li"><div class="li-main"><b>Handed to a person</b><small>${CHATS.filter(c => c.priority && chatOpen(c)).length} marked priority</small></div><span class="num">${CHATS.filter(chatOpen).length}</span></div></div></div></section>
       <section class="grid g-main">
-        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-chart-line-up"></i>Sign-ups</h2><p>Brands and creators, last 12 weeks</p></div>${canGo('../reports/') ? '<a class="link" href="../reports/">Full report <i class="ph-bold ph-arrow-right"></i></a>' : ''}</div>
-          <div class="chart" data-points="18,22,21,27,30,29,35,33,39,41,44,48" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="48 this week" aria-label="Sign-ups per week"></div></div>
+        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-chart-line-up"></i>Sign-ups</h2><p>Brands and creators, last 13 weeks</p></div>${canGo('../reports/') ? '<a class="link" href="../reports/">Full report <i class="ph-bold ph-arrow-right"></i></a>' : ''}</div>
+          <div class="chart" data-points="${REP.weeks.join(',')}" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="${REP.weeks[12]} this week" aria-label="Sign-ups per week"></div></div>
         <div class="card"><div class="card-head"><h2><i class="ph-duotone ph-pulse"></i>Platform today</h2></div>
           <div class="list adm-mini-list">
-            <div class="li"><div class="li-main"><b>Active brands</b><small>Posted or paid in the last 30 days</small></div><span class="num">${BRANDS.filter(b => b.st === 'Active').length}</span></div>
-            <div class="li"><div class="li-main"><b>Active creators</b><small>Applied or posted in the last 30 days</small></div><span class="num">${CREATORS.filter(c => c.st === 'Active').length}</span></div>
+            <div class="li"><div class="li-main"><b>Active brands</b><small>Approved and not suspended</small></div><span class="num">${BRANDS.filter(b => b.st === 'Active').length}</span></div>
+            <div class="li"><div class="li-main"><b>Active creators</b><small>Approved and not suspended</small></div><span class="num">${CREATORS.filter(c => c.st === 'Active').length}</span></div>
             <div class="li"><div class="li-main"><b>Live campaigns</b><small>${CAMPS.filter(c => c.st === 'Live' && c.type === 'Broadcast').length} broadcast, ${CAMPS.filter(c => c.st === 'Live' && c.type === 'Invite').length} invite</small></div><span class="num">${CAMPS.filter(c => c.st === 'Live').length}</span></div>
             <div class="li"><div class="li-main"><b>Brand spend this month</b><small>Payouts sent: ${money(PAYOUTS.filter(p => p.st === 'Paid').reduce((s, p) => s + p.amt, 0))}</small></div><span class="num">${money(TX.filter(t => t.st !== 'Refunded').reduce((s, t) => s + t.amt, 0))}</span></div>
-            <div class="li"><div class="li-main"><b>AI calls today</b><small>£31.40 of the £40.00 daily budget</small></div><span class="num">2,184</span></div>
+            <div class="li"><div class="li-main"><b>AI calls today</b><small>£3.70 of the £40.00 daily budget</small></div><span class="num">541</span></div>
           </div></div>
       </section>`;
   };
@@ -902,9 +902,14 @@
       { h: 'Reward', f: c => money(c.reward) }, { h: 'Applicants', f: c => c.apps }, { h: 'Ends', f: c => /\d{4}/.test(c.ends) || !/^\d{1,2} [A-Z][a-z]{2}$/.test(c.ends) ? c.ends : c.ends + (/Jan|Feb|Mar|Apr|May|Jun/.test(c.ends) ? ' 2027' : ' 2026'), csv: c => c.ends }, { h: 'Status', f: c => badge(c.st) + (c.flag ? `<span class="adm-sub" style="max-width:220px">${esc(c.flag)}</span>` : ''), csv: c => c.st },
       { h: '', noexp: 1, cls: 'r', f: c => acts((c.st === 'Blocked: fix needed' ? xbtn('Clear block', 'clear', 'btn-soft', 'moderate') : '') + (c.st === 'Pending review' || c.st === 'Flagged' ? xbtn('Approve', 'approve', 'btn-soft', 'moderate') : '') + (c.st === 'Hidden' ? xbtn('Unhide', 'unhide', 'btn-ghost', 'moderate') : c.st !== 'Ended' ? xbtn('Hide', 'hide', 'btn-ghost', 'moderate') : '') + (c.st !== 'Flagged' && c.st !== 'Ended' && c.st !== 'Blocked: fix needed' ? xbtn('Flag', 'flag', 'btn-ghost', 'moderate') : '')) }];
   }
+  // a campaign the brand sent in this browser: once approved, creators see it and the brand's page says Live (QA B-228)
+  function goLive(c) {
+    LS.set('st-broadcast', LS.get('st-broadcast', []).map(x => (c.cid ? x.cid === c.cid : x.title === c.t) ? { ...x, wait: false } : x));
+    if (c.cid) LS.set('st-camps', LS.get('st-camps', []).map(x => x.id === c.cid ? { ...x, status: 'live' } : x));
+  }
   function campAct(a, c, api) {
     const done = (st, msg, act) => { save('camp', c, { st, flag: st === 'Flagged' || st === 'Blocked: fix needed' ? c.flag : st === 'Hidden' ? (c.flag || 'Hidden by admin') : '' }); api.refresh(c); toast(msg); log(act, c.t, 'Moderation'); };
-    if (a === 'approve') done('Live', `"${c.t}" is live${c.type === 'Broadcast' ? ' and shows to every creator as Open to all' : ''}`, 'Approved campaign');
+    if (a === 'approve') { if (c.fresh) goLive(c); done('Live', `"${c.t}" is live${c.type === 'Broadcast' ? ' and shows to every creator as Open to all' : ''}`, 'Approved campaign'); }
     if (a === 'clear') modal({ title: 'Clear the block on "' + esc(c.t) + '"?', sub: 'Only clear it if the Campaign check got it wrong. The brand is told it can go ahead.',
       body: `<div class="note" style="border-color:var(--red)"><i class="ph-duotone ph-shield-warning" style="color:var(--red)"></i><span>${esc(c.flag)}</span></div>` + field('Why are you clearing it?', '<textarea class="textarea" id="cb-why" placeholder="e.g. The number is our support line, not the brand\'s"></textarea>') + '<p class="adm-err" id="cb-e"></p>',
       foot: [{ l: 'Cancel' }, { l: 'Clear block', c: 'btn-primary', i: 'check', fn: m => { const w = $('#cb-why', m).value.trim(); if (w.length < 5) { $('#cb-e', m).textContent = 'Say why, so the log explains it.'; return false; } c.flag = ''; done(c.type === 'Broadcast' ? 'Pending review' : 'Live', `Block cleared. "${c.t}" ${c.type === 'Broadcast' ? 'moves to Pending review' : 'is live'}`, 'Cleared campaign block'); log('Cleared campaign block (reason)', c.t + ' · ' + w, 'Moderation'); } }] });
@@ -1469,7 +1474,7 @@
       <section class="card"><div class="adm-hero">${ini(t, 'lg')}<div><h1>${esc(t.n)}</h1><div class="meta"><span><i class="ph-bold ph-envelope-simple"></i>${esc(t.email)}</span><span><i class="ph-bold ph-clock"></i>${esc(t.last)}</span><span><i class="ph-bold ph-shield-check"></i>Two-step ${t.st === 'Invited' ? 'not set up yet' : 'on (authenticator app)'}</span></div>
         <div class="row wrap mt-8"><span class="badge no-dot ${t.role === 'super' ? 'b-ink' : 'b-purple'}" id="mp-role">${ROLES[t.role].n}</span>${badge(t.st)}${t.id === ME ? '<span class="badge b-pink no-dot">You</span>' : ''}</div><p class="small muted mt-8">${ROLES[t.role].d}</p></div>
         <div class="actions"><button class="btn btn-ghost" data-mp="role" data-perm="admin"><i class="ph-bold ph-user-switch"></i>Change role</button><button class="btn btn-ghost" data-perm="admin" data-toast="Two-step reset. ${esc(t.s)} will set it up again at next login"><i class="ph-bold ph-key"></i>Reset two-step</button></div></div></section>
-      <div class="adm-boxes">${[['lifebuoy', 'Tickets', TICKETS.filter(x => x.as === t.id && openT(x)).length, 'blue'], ['scales', 'Disputes', DISPUTES.filter(x => x.as === t.id && dispOpen(x)).length, 'amber'], ['seal-check', 'Verifications', VERIF.filter(x => x.as === t.id && verifOpen(x)).length, 'purple'], ['bell-ringing', 'Alerts', ALERTS.filter(x => x.as === t.id && x.st === 'Open').length, '']].map((b, i) => `<button type="button" class="adm-box" data-mtab="${['tk', 'ds', 'vf', 'al'][i]}"><span class="stat-ic ${b[3]}"><i class="ph-duotone ph-${b[0]}"></i></span><div><b>${b[2]}</b><small>Open ${b[1].toLowerCase()}</small></div></button>`).join('')}</div>
+      <div class="adm-boxes">${[['lifebuoy', 'Tickets', TICKETS, openT, 'blue'], ['scales', 'Disputes', DISPUTES, dispOpen, 'amber'], ['seal-check', 'Verifications', VERIF, verifOpen, 'purple'], ['bell-ringing', 'Alerts', ALERTS, x => x.st === 'Open', '']].map((b, i) => { const all = b[2].filter(x => x.as === t.id), op = all.filter(b[3]).length; return `<button type="button" class="adm-box" data-mtab="${['tk', 'ds', 'vf', 'al'][i]}"><span class="stat-ic ${b[4]}"><i class="ph-duotone ph-${b[0]}"></i></span><div><b>${op}</b><small>Open ${b[1].toLowerCase()}</small><small class="adm-box-all">${all.length} in total${all.length > op ? `, ${all.length - op} done` : ''}</small></div></button>`; }).join('')}</div>
       <div class="tabs" data-tabs="mp" role="tablist"><button class="tab is-active" data-tab="tk">Tickets</button><button class="tab" data-tab="ds">Disputes</button><button class="tab" data-tab="vf">Verifications</button><button class="tab" data-tab="al">Alerts</button><button class="tab" data-tab="ac">Activity</button></div>
       <div data-pane-of="mp" data-pane="tk"><div id="mp-tk"></div></div><div data-pane-of="mp" data-pane="ds" hidden><div id="mp-ds"></div></div><div data-pane-of="mp" data-pane="vf" hidden><div id="mp-vf"></div></div><div data-pane-of="mp" data-pane="al" hidden><div id="mp-al"></div></div><div data-pane-of="mp" data-pane="ac" hidden><div id="mp-ac"></div></div>`;
   };
@@ -1547,26 +1552,40 @@
   };
 
   /* ---------- Reports ---------- */
-  P.reports = () => head('Admin · Insights', 'Reports', 'How Social Tap is doing. Export any table to CSV.', `<select class="select" id="rp-range" aria-label="Date range"><option value="1">Last 30 days</option><option value="3">Last 90 days</option><option value="12">Last 12 months</option></select>`)
+  // A-078: every number comes from the same records as the Brands, Creators, Campaigns and Payments pages
+  const REP = (() => {
+    const M = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], mon = d => M.indexOf(String(d).split(' ')[1]);
+    const tx = TX.filter(t => t.st !== 'Refunded').reduce((x, t) => x + t.amt, 0), po = PAYOUTS.filter(p => p.st === 'Paid').reduce((x, p) => x + p.amt, 0);   // December, as on Payments and the Overview
+    const spend = [240, 380, 520, 610, 690, 880, 1140, 2242, tx], pay = [0, 210, 380, 520, 640, 830, 1080, 1630, po], camp = [1, 1, 1, 1, 2, 1, 2, 5, 9], bc = [0, 0, 1, 0, 1, 0, 1, 2, 5];
+    const upTo = (l, i) => l.filter(x => x.st === 'Active' && mon(x.joined) <= i).length;
+    const rows = M.map((m, i) => ({ id: 'mo' + i, m: m + ' 2026', q: 'Q' + (2 + Math.floor(i / 3)), sb: BRANDS.filter(b => mon(b.joined) === i).length, sc: CREATORS.filter(c => mon(c.joined) === i).length, ab: upTo(BRANDS, i), ac: upTo(CREATORS, i), camp: camp[i], bc: bc[i], spend: spend[i], pay: pay[i] }));
+    rows.forEach(r => { r.su = r.sb + r.sc; });
+    // sign-ups per week, 13 weeks ending 15 December
+    const end = Date.UTC(2026, 11, 15), day = 864e5, FULL = ['Jan', 'Feb', 'Mar'].concat(M), at = d => { const p = String(d).split(' '); return Date.UTC(+p[2], FULL.indexOf(p[1]), +p[0]); };
+    const inWeek = (l, i) => l.filter(x => { const t = at(x.joined), e = end - (12 - i) * 7 * day; return t > e - 7 * day && t <= e; }).length;
+    const weeks = Array.from({ length: 13 }, (_, i) => inWeek(BRANDS, i) + inWeek(CREATORS, i));
+    return { rows, weeks, wb: inWeek(BRANDS, 12), wc: inWeek(CREATORS, 12) };
+  })();
+  P.reports = () => head('Admin · Insights', 'Reports', 'How Social Tap is doing. Export any table to CSV.', `<select class="select" id="rp-range" aria-label="Date range"><option value="1">This month</option><option value="3">Last 3 months</option><option value="9">Since launch (April)</option></select>`)
     + `<section class="grid g-3" id="rp-stats"></section>
       <section class="grid g-2">
-        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-user-plus"></i>Sign-ups</h2><p>Brands and creators per week</p></div></div><div class="chart" data-points="18,22,21,27,30,29,35,33,39,41,44,48" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="48"></div></div>
-        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-currency-gbp"></i>Brand spend</h2><p>£ per week</p></div></div><div class="chart" data-points="820,940,880,1100,1260,1190,1420,1380,1650,1720,1900,2240" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="£2,240.00"></div></div>
+        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-user-plus"></i>Sign-ups</h2><p>Brands and creators per week</p></div></div><div class="chart" data-points="${REP.weeks.join(',')}" data-labels="22 Sep,20 Oct,17 Nov,15 Dec" data-peak="${Math.max(...REP.weeks)}"></div></div>
+        <div class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-currency-gbp"></i>Brand spend</h2><p>£ per month</p></div></div><div class="chart" data-points="${REP.rows.map(r => r.spend).join(',')}" data-labels="Apr,Jun,Aug,Oct,Dec" data-peak="${money(REP.rows[8].spend)}"></div></div>
       </section>
       <section class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-table"></i>Month by month</h2></div></div><div id="rp-month"></div></section>
       <section class="card"><div class="card-head"><div><h2><i class="ph-duotone ph-sparkle"></i>AI usage by feature</h2><p>Calls, speed, success and cost per prompt this month</p></div><a class="link" href="../prompts/">Manage prompts <i class="ph-bold ph-arrow-right"></i></a></div><div id="rp-ai"></div></section>`;
   P.reports.init = () => {
-    const AB = BRANDS.filter(b => b.st === 'Active').length;
+    const pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
     const draw = m => {
-      const s = [['user-plus', '', 'Sign-ups', Math.round(186 * m), '<a href="../brands/">74 brands</a> · <a href="../creators/">112 creators</a>', '../creators/'], ['storefront', 'purple', 'Active brands', Math.round(AB + (m - 1) * 0.6), 'Posted or paid', '../brands/?status=Active'], ['users-three', 'blue', 'Active creators', Math.round(13 + m * 2), 'Applied or posted', '../creators/?status=Active'], ['megaphone', 'amber', 'Campaigns launched', Math.round(15 * m), Math.round(7 * m) + ' broadcast', '../campaigns/'], ['wallet', 'green', 'Brand spend', money(Math.round(6840 * m)), '+18% on last period', '../payments/#transactions'], ['coins', '', 'Creator payouts', money(Math.round(5210 * m)), 'All automatic', '../payments/#payouts']];
+      const cut = REP.rows.slice(-m), sum = k => cut.reduce((x, r) => x + r[k], 0), prev = REP.rows.slice(-2 * m, -m), p0 = prev.length === m ? prev.reduce((x, r) => x + r.spend, 0) : 0, up = p0 ? Math.round((sum('spend') / p0 - 1) * 100) : 0;
+      const s = [['user-plus', '', 'Sign-ups', sum('su'), `<a href="../brands/">${pl(sum('sb'), 'brand')}</a> · <a href="../creators/">${pl(sum('sc'), 'creator')}</a>`, '../creators/'], ['storefront', 'purple', 'Active brands', BRANDS.filter(b => b.st === 'Active').length, 'of ' + BRANDS.length + ' today', '../brands/?status=Active'], ['users-three', 'blue', 'Active creators', CREATORS.filter(c => c.st === 'Active').length, 'of ' + CREATORS.length + ' today', '../creators/?status=Active'], ['megaphone', 'amber', 'Campaigns created', sum('camp'), sum('bc') + ' broadcast · ' + (sum('camp') - sum('bc')) + ' invite', '../campaigns/'], ['wallet', 'green', 'Brand spend', money(sum('spend')), p0 ? (up >= 0 ? '+' : '') + up + '% on ' + (m === 1 ? 'last month' : 'the 3 months before') : 'Since April 2026', '../payments/#transactions'], ['coins', '', 'Creator payouts', money(sum('pay')), 'Paid out automatically', '../payments/#payouts']];
       $('#rp-stats').innerHTML = s.map(x => { const go = PAGES[AS].includes(x[5].split('/')[1]);   // QA A-066: each box opens its records, when the role can see them
         return `<div class="stat${go ? ' adm-go' : ''}"><div class="stat-ic ${x[1]}"><i class="ph-duotone ph-${x[0]}"></i></div><div><div class="stat-label">${go ? `<a class="adm-go-a" href="${x[5]}">${x[2]}</a>` : x[2]}</div><div class="stat-val">${x[3]}</div><div class="stat-foot"><span>${go ? x[4] : x[4].replace(/<[^>]+>/g, '')}</span></div></div>${go ? '<i class="ph-bold ph-arrow-right adm-go-i" aria-hidden="true"></i>' : ''}</div>`; }).join('');
     };
     draw(1);
     $('#rp-range').onchange = e => { draw(+e.target.value); toast('Showing ' + e.target.selectedOptions[0].text.toLowerCase()); };
-    const months = ['Dec 2026', 'Nov 2026', 'Oct 2026', 'Sep 2026', 'Aug 2026', 'Jul 2026', 'Jun 2026', 'May 2026', 'Apr 2026', 'Mar 2026', 'Feb 2026', 'Jan 2026'].map((m, i) => ({ id: 'mo' + i, m, su: 186 - i * 13, ab: AB - Math.floor(i * .9), q: 'Q' + (4 - Math.floor(i / 3)), ac: 16 - i, camp: 15 - i, spend: 6840 - i * 480, pay: 5210 - i * 370 }));
-    mount('rp-month', { noun: 'months', title: 'Monthly summary', search: 'Search months…', per: 10, rows: months, filters: [{ l: 'Quarter', k: 'q', opts: ['Q4', 'Q3', 'Q2', 'Q1'] }],
-      cols: [{ h: 'Month', f: r => `<b>${r.m}</b>` }, { h: 'Sign-ups', f: r => r.su }, { h: 'Active brands', f: r => Math.max(1, r.ab) }, { h: 'Active creators', f: r => Math.max(1, r.ac) }, { h: 'Campaigns', f: r => Math.max(1, r.camp) }, { h: 'Brand spend', f: r => money(r.spend) }, { h: 'Payouts', f: r => money(r.pay) }] });
+    mount('rp-month', { noun: 'months', title: 'Monthly summary', search: 'Search months…', per: 10, rows: REP.rows.slice().reverse(), filters: [{ l: 'Quarter', k: 'q', opts: ['Q4', 'Q3', 'Q2'] }],
+      cols: [{ h: 'Month', f: r => `<b>${r.m}</b>` }, { h: 'Sign-ups', f: r => r.su }, { h: 'Active brands', f: r => r.ab }, { h: 'Active creators', f: r => r.ac }, { h: 'Campaigns created', f: r => r.camp }, { h: 'Brand spend', f: r => money(r.spend) }, { h: 'Payouts', f: r => money(r.pay) }] });
     const ai = PROMPTS.map((p, i) => ({ id: 'ai' + p.id, n: p.n, feat: p.feat, calls: [420, 260, 180, 175, 1340, 610, 380, 520, 360, 140, 330, 2210, 690, 470, 0][i] || 50, ms: [2.1, 3.4, 1.8, 1.2, 2.9, 2.4, 1.9, 1.1, 1.3, .8, 2.6, 2.2, 1.5, 1.0, 1.7][i] || 1.5, ok: [99, 98, 99, 100, 97, 96, 99, 82, 98, 99, 97, 99, 99, 98, 0][i] || 95 }));
     mount('rp-ai', { noun: 'prompts', title: 'AI usage', search: 'Search features…', per: 10, rows: ai, filters: [{ l: 'Feature', k: 'feat' }],
       cols: [{ h: 'Prompt', f: r => `<b>${esc(r.n)}</b>` }, { h: 'Feature', f: r => esc(r.feat) }, { h: 'Calls', f: r => r.calls.toLocaleString('en-GB') }, { h: 'Avg. time', f: r => r.ms + 's' }, { h: 'Success', f: r => r.calls ? `<span class="${r.ok < 90 ? 'adm-flag bad' : ''}">${r.ok}%</span>` : '—', csv: r => r.ok + '%' }, { h: 'Cost', f: r => '£' + (r.calls * 0.004 * (1 + r.ms / 3)).toFixed(2) }] });

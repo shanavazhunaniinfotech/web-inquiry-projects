@@ -462,13 +462,17 @@
   }
 
   let tt;
-  window.stToast = m => toast(m);
-  function toast(msg) {
+  window.stToast = (m, w) => toast(m, w);
+  // a message that asks for something shows a warning sign, not a tick (QA B-222)
+  const WARN = /^(Write (a |your |something)|Choose (at least|photos or videos$|a file)|Pick (at least|something)|Please |Add (a link to your|your follower|at least)|Average .* must|Connect an account first|Finish the|First, |Tick |Tell us a|Upload your logo|Say (what|why)|Fill in|Enter |Type |Not saved|Blocked|That file|This browser|AI couldn|Messages .*are locked|You can add up to|Send .* a couple|There is nothing)/;
+  function toast(msg, warn) {
     let t = $('.toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     msg = String(msg).replace(/([^.])\.\.(?!\.)/g, '$1.'); // no double full stop after names like "Sarah M."
-    t.innerHTML = `<i class="ph-fill ph-check-circle"></i>${msg}`;
-    t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), 2400);
+    warn = warn === 'warn' || WARN.test(msg);
+    t.classList.toggle('is-warn', warn);
+    t.innerHTML = `<i class="ph-fill ph-${warn ? 'warning-circle' : 'check-circle'}"></i>${msg}`;
+    t.classList.add('is-on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('is-on'), warn ? 4200 : 2400);
   }
   window.stToast = toast;
   // a file must be one of the types the box asks for (QA W-092)
@@ -518,6 +522,8 @@
       const sigOf = () => items().map(el => ok(el) ? 1 : 0).join('');
       const ok = el => !el.hidden && el.style.display !== 'none' && !el.classList.contains('pg-nomatch') && !el.classList.contains('f-off');
       const nums = (n, cur) => {
+        // A-080: phones and narrow boxes show at most five places, so the pages stay on one line inside the box
+        if (n > 5 && (innerWidth <= 680 || (pg.clientWidth && pg.clientWidth < 340))) return cur <= 2 ? [1, 2, 3, '…', n] : cur >= n - 1 ? [1, '…', n - 2, n - 1, n] : [1, '…', cur, '…', n];
         if (n <= 7) return Array.from({ length: n }, (_, i) => i + 1);
         const out = [1]; const a = Math.max(2, cur - 1), b = Math.min(n - 1, cur + 1);
         if (a > 2) out.push('…'); for (let i = a; i <= b; i++) out.push(i); if (b < n - 1) out.push('…'); out.push(n); return out;
@@ -552,6 +558,7 @@
         items().forEach(el => el.classList.toggle('pg-nomatch', !!v && !el.textContent.toLowerCase().includes(v)));
         page = 1; render();
       });
+      matchMedia('(max-width: 680px)').addEventListener('change', render);
       list.addEventListener('pg-refresh', () => { page = 1; render(); });
       render();
       if (window.ResizeObserver) new ResizeObserver(() => { if (perPage() !== per) render(); }).observe(list);
@@ -761,6 +768,7 @@
   looks();
   buildShell();
   tableCards();
+  if (innerWidth <= 680) $$('[data-ph-s]').forEach(i => { i.placeholder = i.dataset.phS; }); // shorter example text on phones (QA B-213)
   topSearch();
   wire();
   videos();
@@ -881,7 +889,7 @@
    <button data-doc="inv:INV-004829"> · inv-all · view:INV-… · brand-statement · brand-csv · my-inv · my-inv-all:Nov 2026 · my-statement · my-summary · my-csv */
 (() => {
   const INV = [['INV-004829', 'Discover Our New Menu', '4 Dec 2026', 150, 'Sarah M.', 1], ['INV-004821', 'Weekend Brunch Buzz', '3 Dec 2026', 180, 'James R.', 1], ['INV-004816', 'Weekend Brunch Buzz', '2 Dec 2026', 150, 'Amy L.', 1], ['INV-004803', 'Discover Our New Menu', '30 Nov 2026', 120, 'Aisha K.', 1], ['INV-004792', 'Weekend Brunch Buzz', '26 Nov 2026', 90, 'Matt T.', 0], ['INV-004755', 'Direct booking: coffee reel', '18 Nov 2026', 120, 'Chloe B.', 0], ['INV-004701', 'Direct booking: autumn bakes', '5 Nov 2026', 150, 'Amy R.', 0], ['INV-004688', 'Direct booking: Halloween menu', '30 Oct 2026', 180, 'James T.', 0], ['INV-004685', 'Christmas Gift Cards', '29 Oct 2026', 150, 'Priya N.', 1], ['INV-004682', 'Pumpkin Spice Return', '28 Oct 2026', 90, 'Ravi S.', 1], ['INV-004679', 'Sunday Roast Pop-up', '27 Oct 2026', 150, 'Matt T.', 1], ['INV-004418', 'Summer Tasting Series', '12 Jun 2026', 250, 'Chloe B.', 0], ['INV-004417', 'Summer Tasting Series', '12 Jun 2026', 150, 'Sarah M.', 0], ['INV-004416', 'Oat Milk Swap', '12 Jun 2026', 250, 'Tom H.', 0], ['INV-004415', 'New Year Detox Menu', '12 Jun 2026', 250, 'Daniel F.', 0], ['INV-004414', 'New Year Detox Menu', '12 Jun 2026', 90, 'Ben C.', 0], ['INV-004411', 'Summer Tasting Series', '11 Jun 2026', 120, 'James T.', 0], ['INV-004407', 'Summer Tasting Series', '10 Jun 2026', 120, 'Amy L.', 0], ['INV-004406', 'New Year Detox Menu', '10 Jun 2026', 180, 'Marcus D.', 0], ['INV-004402', 'Summer Tasting Series', '8 Jun 2026', 80, 'Matt T.', 0]]; // number, campaign, date, total with VAT, person, held at the start (the same list as on Payments)
-  const GRIND = ['Grind & Co.', '14 Tib Street, Northern Quarter', 'Manchester M4 1SH', 'VAT number GB 123 4567 89'], SARAH = ['Sarah M.', 'Manchester', 'Not VAT registered'];
+  const GRIND = ['Grind & Co.', '14 Tib Street, Northern Quarter', 'Manchester M4 1SH', 'VAT number ' + ((() => { try { return (JSON.parse(localStorage.getItem('st-bill')) || {}).vat; } catch (e) { return ''; } })() || 'GB 123 4567 89')], SARAH = ['Sarah M.', 'Manchester', 'Not VAT registered'];
   const num = s => parseFloat(s.replace(/[^\d.]/g, '')) || 0, gbp = n => '£' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const CODE = { '–': 150, '—': 151, '•': 149, '’': 146, '‘': 145, '“': 147, '”': 148, '−': 45, '€': 128 };
   const enc = s => [...s].map(c => { const n = CODE[c] || c.charCodeAt(0); return n > 255 ? '?' : (n === 40 || n === 41 || n === 92 ? '\\' : '') + String.fromCharCode(n); }).join('');

@@ -27,6 +27,9 @@
     ['goal-aware', 'Photo', 'Sunday with the best people 🌅'],
     ['studio', 'YouTube', 'How I edit a Reel in 10 minutes']
   ];
+  // clothes, skincare, headphones and gigs only show for people who cover them (QA B-216)
+  var ONLY = { post10: 'style', post7: 'tech', post8: 'beauty', feed5: 'beauty', feed1: 'music', 'goal-launch': 'gifts' };
+  var TOPIC = { 'Chloe B.': 'beauty', 'Priya N.': 'gifts', 'Lily P.': 'gifts' };
   var ICON = { Reel: 'instagram-logo', Photo: 'instagram-logo', Carousel: 'instagram-logo', TikTok: 'tiktok-logo', YouTube: 'youtube-logo' };
   var VIDEO = { Reel: 1, TikTok: 1, YouTube: 1 };
   var WHEN = ['2 days ago', '5 days ago', '1 week ago', '1 week ago', '2 weeks ago', '2 weeks ago', '3 weeks ago', '1 month ago', '1 month ago', '5 weeks ago', '6 weeks ago', '2 months ago'];
@@ -37,12 +40,12 @@
   function num(t) { return /k/i.test(t) ? parseFloat(t) * 1000 : parseFloat(t) || 0; }
   // o.views, o.fans, o.eng: the profile's own averages, so the posts agree with them (QA B-109)
   function posts(name, exclude, o) {
-    var ex = exclude || [], r = rnd(seed(name || 'creator')), list = POOL.filter(function (p) { return ex.indexOf(p[0]) < 0; });
+    var ex = exclude || [], r = rnd(seed(name || 'creator')), list = POOL.filter(function (p) { return ex.indexOf(p[0]) < 0 && (!ONLY[p[0]] || ONLY[p[0]] === TOPIC[name]); });
     for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = list[i]; list[i] = list[j]; list[j] = t; }
     var n = Math.min(list.length, 9 + Math.floor(r() * 4));
     return list.slice(0, n).map(function (p, i) { var v = !!VIDEO[p[1]]; return { img: p[0], type: p[1], cap: p[2], when: WHEN[i], stat: o && o.views ? k(Math.round((v ? num(o.views) : num(o.fans) * parseFloat(o.eng) / 100) * (0.75 + r() * 0.5))) : v ? k(Math.round(2000 + r() * 90000)) : k(Math.round(150 + r() * 4800)), video: v }; });
   }
-  function nums(pages, page) { var a = []; for (var i = 1; i <= pages; i++) if (pages <= 6 || i === 1 || i === pages || Math.abs(i - page) <= 1) a.push(i); else if (a[a.length - 1] !== '…') a.push('…'); return a; }
+  function nums(pages, page) { if (pages > 5 && innerWidth <= 680) return page <= 2 ? [1, 2, 3, '…', pages] : page >= pages - 1 ? [1, '…', pages - 2, pages - 1, pages] : [1, '…', page, '…', pages]; var a = []; for (var i = 1; i <= pages; i++) if (pages <= 6 || i === 1 || i === pages || Math.abs(i - page) <= 1) a.push(i); else if (a[a.length - 1] !== '…') a.push('…'); return a; }
   function draw(el) {
     var all = el._stc, pages = Math.ceil(all.length / PER), page = Math.min(el._pg || 1, pages), from = (page - 1) * PER;
     el.innerHTML = '<div class="stc-grid">' + all.slice(from, from + PER).map(function (p) {

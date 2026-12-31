@@ -162,7 +162,21 @@ window.SX = (function () {
     if (c) return [m ? m(r)[0] : String(c.to).toLowerCase(), fill(c.subj, r), toHtml(c.body, r)];
     return m ? m(r) : null;
   }
-  function mailBox(e, who) { return '<div class="sx-mail-meta"><span>To: <b>' + esc(who) + '</b></span><span>From: Social Tap &lt;hello@socialtap.co.uk&gt;</span><span>Sent: ' + esc(stamp()) + '</span></div><div class="sx-mail-body"><img src="' + IMG + 'logo.svg" alt="Social Tap" class="sx-mail-logo">' + e[2] + '<p class="sx-mail-foot">Social Tap · You\'re getting this because of an order, booking or campaign on Social Tap.</p></div>'; }
+  /* A-077: the buttons in an email open the real page, in a new tab */
+  function mailTo(label, r, who) {
+    var app = '../../', shop = '../../../shop/', l = label.toLowerCase(), id = r && /^[A-Z]{2}-\d+$/.test(r.id || '') ? '?id=' + r.id : '', k = String(who).toLowerCase();
+    if (/withdraw|commission|earning/.test(l)) return k === 'creator' ? app + 'creator/sales-earnings/' : app + 'brand/sales/';
+    if (/book this|book a|book now/.test(l)) return shop + 'book/index.html';
+    if (/manage|my booking/.test(l)) return shop + 'manage-booking/index.html';
+    if (/accept|decline/.test(l)) return app + 'brand/sales-order/' + (id ? id + '&decide=1' : '');
+    if (/review|approve/.test(l)) return app + 'creator/sales-propose/';
+    if (/order/.test(l)) return k === 'seller' ? app + 'brand/sales-orders/' : shop + 'order/index.html' + id;
+    if (k === 'seller') return app + 'brand/' + (r && r.kind === 'order' && id ? 'sales-order/' + id : 'sales/');
+    if (k === 'creator') return app + 'creator/sales/';
+    return r && r.kind === 'appointment' ? shop + 'manage-booking/index.html' : shop + 'order/index.html' + id;
+  }
+  function mailBtns(h, r, who) { return h.replace(/<span class="btn ([^"]*)">([\s\S]*?)<\/span>/g, function (x, c, t) { return '<a class="btn ' + c + '" target="_blank" rel="noopener" href="' + esc(mailTo(t, r || {}, who)) + '">' + t + '</a>'; }); }
+  function mailBox(e, who, r, kind) { return '<div class="sx-mail-meta"><span>To: <b>' + esc(who) + '</b></span><span>From: Social Tap &lt;hello@socialtap.co.uk&gt;</span><span>Sent: ' + esc(stamp()) + '</span></div><div class="sx-mail-body"><img src="' + IMG + 'logo.svg" alt="Social Tap" class="sx-mail-logo">' + mailBtns(e[2], r, kind || e[0] || 'buyer') + '<p class="sx-mail-foot">Social Tap · You\'re getting this because of an order, booking or campaign on Social Tap.</p></div>'; }
   function mailLink(key, r) {
     if (TPL.del.indexOf(key) > -1) return '';   // a deleted email is not sent
     ST.mailCtx = ST.mailCtx || {}; var k = key + ':' + (r && r.id || ''); ST.mailCtx[k] = r; save();
@@ -171,7 +185,7 @@ window.SX = (function () {
   function showMail(k) {
     var parts = k.split(':'), r = (ST.mailCtx || {})[k] || rec(parts[1]) || {}, e = mail(parts[0], r);
     if (!e) return;
-    open({ tag: 'Email preview', title: esc(e[1]), body: mailBox(e, e[0] === 'seller' ? D.BIZ[r.biz || 'spring'].name : e[0] === 'creator' ? 'the creator' : (r.buyer || 'the customer')), foot: '<button type="button" class="btn btn-ghost" data-close>Close</button>' });
+    open({ tag: 'Email preview', title: esc(e[1]), body: mailBox(e, e[0] === 'seller' ? D.BIZ[r.biz || 'spring'].name : e[0] === 'creator' ? 'the creator' : (r.buyer || 'the customer'), r, e[0]), foot: '<button type="button" class="btn btn-ghost" data-close>Close</button>' });
   }
 
   // ------------------------------------------------------------------ QR (drawn, not downloaded)

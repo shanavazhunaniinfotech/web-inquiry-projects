@@ -8,7 +8,7 @@
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function pct(c) { return Math.round(c.done / c.l.length * 100); }
   function left(c) { var per = Math.round(c.m / c.l.length); return (c.l.length - c.done) * per; }
-  function nums(pages, page) { var a = []; for (var i = 1; i <= pages; i++) a.push(i); return a; }
+  function nums(pages, page) { if (pages > 5 && innerWidth <= 680) return page <= 2 ? [1, 2, 3, '…', pages] : page >= pages - 1 ? [1, '…', pages - 2, pages - 1, pages] : [1, '…', page, '…', pages]; var a = []; for (var i = 1; i <= pages; i++) a.push(i); return a; }
 
   function stLearn(el, C, opts) {
     opts = opts || {};
@@ -65,7 +65,7 @@
     }).join('') || '<li class="ld-empty small muted">Start a course from the library below and it shows here.</li>';
     el.querySelector('.ld-pager').innerHTML = all.length ? '<div class="ld-foot"><p class="pager-info"><b>' + (Math.min(all.length, from + PER) === from + 1 ? from + 1 : (from + 1) + '–' + Math.min(all.length, from + PER)) + '</b> of <b>' + all.length + '</b> courses</p>' + (pages > 1 ?
       '<nav class="pager-nav" aria-label="Courses in progress pages"><button type="button" class="pg-btn pg-prev" ' + (page === 1 ? 'disabled' : '') + ' aria-label="Previous page"><i class="ph-bold ph-caret-left"></i></button>' +
-      nums(pages, page).map(function (n) { return '<button type="button" class="pg-num' + (n === page ? ' is-on' : '') + '" ' + (n === page ? 'aria-current="page"' : '') + ' data-ldp="' + n + '" aria-label="Page ' + n + '">' + n + '</button>'; }).join('') +
+      nums(pages, page).map(function (n) { return n === '…' ? '<span class="pg-gap">…</span>' : '<button type="button" class="pg-num' + (n === page ? ' is-on' : '') + '" ' + (n === page ? 'aria-current="page"' : '') + ' data-ldp="' + n + '" aria-label="Page ' + n + '">' + n + '</button>'; }).join('') +
       '<button type="button" class="pg-btn pg-next" ' + (page === pages ? 'disabled' : '') + ' aria-label="Next page"><i class="ph-bold ph-caret-right"></i></button></nav>' : '') + '</div>' : '';
     if (!el._wired) {
       el._wired = true;

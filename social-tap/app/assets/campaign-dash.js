@@ -20,9 +20,9 @@
   var st; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { st = null; }
 
   // Work orders, people, dates and money come from the one collaboration record, so they match My campaigns,
-  // My collaborations and Payments (QA B-117, B-119, B-120). A campaign you just made shows the sample campaign's people.
-  var SD = S.seeds[id], SAMPLE = !SD || SD.id === 'discover-our-new-menu', ROWS = SD && !SD.deals && !stCollabs.camp(SD.title).length ? [] : stCollabs.camp((SD || S.seeds['discover-our-new-menu']).title);
-  var APPS = SD ? SD.apps : 24, OVER = !!SD && SD.status === 'completed', NOW = stCollabs.today, fd = function (d) { return d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' }).slice(0, 3); }, off = function (o, n) { return new Date(+new Date(o.due) - n * 864e5); };
+  // My collaborations and Payments (QA B-117, B-119, B-120). A campaign you just made starts empty (QA B-229).
+  var SD = S.seeds[id], SAMPLE = !!SD && SD.id === 'discover-our-new-menu', ROWS = stCollabs.camp((SD || C).title);
+  var APPS = SD ? SD.apps : 0, OVER = !!SD && SD.status === 'completed', NOW = stCollabs.today, fd = function (d) { return d.getDate() + ' ' + d.toLocaleString('en-GB', { month: 'short' }).slice(0, 3); }, off = function (o, n) { return new Date(+new Date(o.due) - n * 864e5); };
   var one = function (n) { return n.split(' ')[0]; }, list = function (o) { return o.del.map(function (x) { return x.replace('×', ''); }).join(', '); }, DEAL = ROWS.filter(function (o) { return o.stage !== 'pending'; }), PEND = ROWS.filter(function (o) { return o.stage === 'pending'; });
   var add = function (a, k) { return a.reduce(function (t, o) { return t + o[k]; }, 0); }, HELD = DEAL.filter(function (o) { return o.stage !== 'completed'; }), PAID = DEAL.filter(function (o) { return o.stage === 'completed'; });
   var NICHE = { 'Sarah M.': 'Food and lifestyle', 'Aisha K.': 'Family days out and local events', 'James R.': 'Coffee and fitness', 'Matt T.': 'Honest food reviews', 'Amy L.': 'Mum of two, family weekends', 'Lily P.': 'Flowers and lifestyle', 'Ravi S.': 'Local business reviews', 'Tom H.': 'Food and nights out', 'Priya N.': 'Crafts, gifts and markets', 'Marcus D.': 'Fitness and healthy food', 'Ella W.': 'Coffee, dogs and home', 'Ben C.': 'Cooking and recipes', 'Chloe B.': 'Wellbeing and food', 'James T.': 'Barista and home coffee', 'Daniel F.': 'Local events and culture', 'Matt H.': 'Fitness and healthy eating' };
@@ -36,6 +36,9 @@
   if (APPS) [['Tom H.', 'hb-worker.jpg', 'Shortlisted', 'Applied with two food videos. No conversation yet.'], ['Ben C.', 'hb-chef.jpg', 'Shortlisted', 'Applied with a recipe idea for your menu.'], ['Daniel F.', 'ds-daniel.jpg', 'Invited', 'You invited Daniel on 7 Dec. No answer yet.'], ['Matt H.', 'ds-matt.jpg', 'Applied', 'Applied with a healthy-brunch idea. Asked about vegan options.'], ['Ella W.', 'hb-florist.jpg', 'Applied', 'Lives nearby and can visit on weekdays.']].forEach(function (a) {
     if (!OVER && PEOPLE.length < 8 && !PEOPLE.some(function (p) { return p.n === a[0]; })) PEOPLE.push({ id: pid(a[0]), n: a[0], img: a[1], s: a[2], niche: NICHE[a[0]], sum: a[3] });
   });
+  // your own campaign: only the people you invited
+  var INV = { sarah: 'Sarah M.', aisha: 'Aisha K.', jamest: 'James T.', amy: 'Amy L.', chloe: 'Chloe B.', daniel: 'Daniel F.', james: 'James R.', matt: 'Matt H.' }, FACE = { 'Sarah M.': 'ds-sarah.jpg', 'Aisha K.': 'ds-aisha.jpg', 'James T.': 'ds-james-t.jpg', 'Amy L.': 'ds-amy.jpg', 'Chloe B.': 'ds-chloe.jpg', 'Daniel F.': 'ds-daniel.jpg', 'James R.': 'ds-james-r.jpg', 'Matt H.': 'ds-matt.jpg' };
+  if (!SD) (C.invited || []).forEach(function (k) { var n = INV[k]; if (n && !PEOPLE.some(function (p) { return p.n === n; })) PEOPLE.push({ id: pid(n), n: n, img: FACE[n], s: 'Invited', niche: NICHE[n] || '', sum: 'You invited ' + one(n) + '. No answer yet.' }); });
   var ORDERS = DEAL.concat(PEND).map(function (o, i) {
     var p = o.stage === 'pending';
     return { id: 'r' + i, who: pid(o.who), url: o.url, del: list(o), cost: o.fee, rights: 'Your own channels, 12 months', dates: p ? 'Starts when signed · due ' + fd(new Date(o.due)) : 'Agreed ' + fd(new Date(o.agreed)) + ' · due ' + fd(new Date(o.due)), rev: '1 round', s: p ? 'Sent: waiting for ' + o.who : o.stage === 'completed' ? 'Complete' : o.stage === 'awaiting' ? 'Awaiting your approval' : 'In production' };
@@ -51,10 +54,11 @@
     });
     PEND.forEach(function (o, i) { ev(new Date(2026, 11, 8 - i), '10:12', 'ph-paper-plane-tilt', 'You sent a work order to ' + o.who + ' (£' + o.fee + ')', 'You'); });
     if (SAMPLE) ev(new Date(2026, 11, 9), '18:20', 'ph-robot', 'AI drafted a work order for James T. for your review', 'AI');
-    if (SD && !/submitted|draft/.test(SD.status) || !SD) { var from = DEAL.length ? Math.min.apply(null, DEAL.map(function (o) { return +dt(o.agreed); })) : +new Date(2026, 11, 7); ev(new Date(from - 5 * 864e5), '09:00', 'ph-broadcast', 'You published the campaign', 'You'); }
+    if (!SD) { var L = new Date(C.launched || Date.now()), sub = C.status === 'submitted'; ev(new Date(L.getFullYear(), L.getMonth(), L.getDate()), ('0' + L.getHours()).slice(-2) + ':' + ('0' + L.getMinutes()).slice(-2), sub ? 'ph-paper-plane-tilt' : 'ph-broadcast', sub ? 'You sent the campaign for review' : 'You published the campaign', 'You'); }
+    if (SD && !/submitted|draft/.test(SD.status)) { var from = DEAL.length ? Math.min.apply(null, DEAL.map(function (o) { return +dt(o.agreed); })) : +new Date(2026, 11, 7); ev(new Date(from - 5 * 864e5), '09:00', 'ph-broadcast', 'You published the campaign', 'You'); }
     return E.sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[1]; });
   }
-  if (!st || st.v !== 2) st = { v: 2, status: st ? st.status : undefined, orders: [], people: [], audit: events() };
+  var VER = SD ? 2 : 3; if (!st || st.v !== VER) st = { v: VER, status: st ? st.status : undefined, orders: [], people: [], audit: events() };
   ORDERS.forEach(function (o) { var had = st.orders.filter(function (x) { return x.id === o.id; })[0]; if (!had) st.orders.push({ id: o.id, s: o.s }); else if (o.id !== 'wo4') had.s = o.s; });
   PEOPLE.forEach(function (p) { if (!st.people.some(function (x) { return x.id === p.id; })) st.people.push({ id: p.id, s: p.s }); });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode */ } }
@@ -87,8 +91,8 @@
   hero();
   if (K) { var lc = document.createElement('div'); lc.id = 'cd-linkpage'; lc.innerHTML = linkCard(); $('#cd-hero').insertAdjacentElement('afterend', lc); }
   if (Q.get('edited')) setTimeout(function () { toast('Changes saved'); }, 300);
-  var nw = Q.get('new');
-  if (nw) $('#cd-new').innerHTML = '<div class="note mb-16" style="margin-bottom:16px"><i class="ph-duotone ph-confetti"></i><div><b class="strong">' + (nw === 'publish' ? 'Your opportunity is live.' : nw === 'private' ? 'Your private campaign is ready. Only the people you invited can see it.' : 'Your invitations are on their way.') + '</b> Nobody is hired and nothing is paid until you both accept a work order. The numbers below are sample data to show how this dashboard fills up.</div></div>';
+  var nw = Q.get('new'); if (!SD && status === 'submitted') nw = 'review';
+  if (nw) $('#cd-new').innerHTML = '<div class="note mb-16" style="margin-bottom:16px"><i class="ph-duotone ph-confetti"></i><div><b class="strong">' + (nw === 'review' ? 'Your campaign is submitted. We check it within 24 hours, then every creator can see it.' : nw === 'publish' ? 'Your opportunity is live.' : nw === 'private' ? 'Your private campaign is ready. Only the people you invited can see it.' : 'Your invitations are on their way.') + '</b> Nobody is hired and nothing is paid until you both accept a work order. Applications, content and payments will show here as they come in.</div></div>';
 
   // ---------------------------------------------------------------- AI summary
   function renderAi() {
@@ -119,12 +123,12 @@
     var f = $('#cd-pf').value;
     var list = PEOPLE.filter(function (p) { return !f || pState(p.id).s === f; });
     $('#n-people').textContent = PEOPLE.length;
-    var pn = $('#cd-pnote'); if (pn) pn.textContent = PEOPLE.length ? (PEOPLE.length === 1 ? 'The person' : 'The ' + PEOPLE.length + ' people') + ' you\'ve talked to most recently, out of ' + APPS + ' applications (sample data).' : 'No one has applied yet.';
+    var pn = $('#cd-pnote'); if (pn) pn.textContent = PEOPLE.length ? (PEOPLE.length === 1 ? 'The person' : 'The ' + PEOPLE.length + ' people') + ' you\'ve talked to most recently, out of ' + APPS + ' applications (sample data).' : ''; if (pn && !SD) pn.textContent = PEOPLE.length ? 'People you have invited. Nobody has applied yet.' : '';
     $('#cd-people').innerHTML = list.length ? list.map(function (p) {
       var s = pState(p.id).s;
       return '<div class="li"><img class="av" src="' + IMG + p.img + '" alt=""><div class="li-main"><b>' + esc(p.n) + ' <span class="badge no-dot ' + PB[s] + '">' + s + '</span></b><small>' + esc(p.niche) + '</small><small class="muted"><i class="ph-bold ph-sparkle" style="color:var(--pink)"></i> ' + esc(p.sum) + '</small></div>'
         + '<div class="row wrap" style="gap:6px;justify-content:flex-end"><button type="button" class="btn btn-sm btn-ghost" data-px="' + p.id + '">View</button>' + (s === 'Applied' ? '<button type="button" class="btn btn-sm btn-dark" data-shortlist="' + p.id + '">Shortlist</button>' : '') + '<a class="btn btn-sm btn-soft" href="../messages/?to=' + encodeURIComponent(p.n) + '">Message</a></div></div>';
-    }).join('') : '<p class="muted small">No one with this status.</p>';
+    }).join('') : '<p class="muted small">' + (PEOPLE.length ? 'No one with this status.' : 'No applications yet. People who apply will show here.') + '</p>';
   }
 
   // ---------------------------------------------------------------- work orders
@@ -134,7 +138,8 @@
     $('#cd-orders').innerHTML = ORDERS.map(function (o) {
       var p = person(o.who), s = oState(o.id).s;
       return '<tr><td><button type="button" class="link" data-wo="' + o.id + '">' + esc(p.n) + '</button></td><td>' + esc(o.del) + '</td><td>£' + o.cost + '</td><td>' + esc(o.rights) + '</td><td>' + esc(o.dates) + '</td><td>' + esc(o.rev) + '</td><td><span class="badge no-dot ' + OB(s) + '">' + esc(s) + '</span></td></tr>';
-    }).join('');
+    }).join('') || '<tr><td colspan="7" class="muted">No work orders yet. They start here once you agree the work with someone.</td></tr>';
+    var nb = $('[data-wo-new]'); if (nb) nb.hidden = !SAMPLE;
   }
   function woModal(oid) {
     var o = ORDERS.filter(function (x) { return x.id === oid; })[0], p = person(o.who), s = oState(oid).s, first = p.n.split(' ')[0];
@@ -159,7 +164,7 @@
   $('#cd-lib').innerHTML = PAID.map(function (o, i) { var x = new Date(o.due); return '<figure><img src="' + IMG + PIC[i % 5] + '" alt="' + esc(o.who + ' ' + list(o)) + '"><figcaption><b>' + esc(o.who + ' · ' + list(o)) + '</b><small>Your own channels · expires ' + fd(x) + ' ' + (x.getFullYear() + 1) + '</small></figcaption></figure>'; }).join('') || '<p class="muted small">Approved content shows here with its usage rights. Nothing is approved yet.</p>';
   $('#cd-pay').innerHTML = '<div class="card-head"><h3><i class="ph-duotone ph-wallet"></i>Campaign payments</h3><span class="badge no-dot cw-illus">Illustrative</span></div>'
     + '<div class="cn-kv"><span>Committed in accepted work orders</span><b>£' + add(DEAL, 'fee') + '</b></div><div class="cn-kv"><span>Held safely, waiting for your approval</span><b>£' + add(HELD, 'fee') + '</b></div><div class="cn-kv"><span>Released after you approved</span><b>£' + add(PAID, 'fee') + '</b></div><div class="cn-kv"><span>Offered, not signed yet</span><b>£' + add(PEND, 'fee') + '</b></div><div class="cn-kv"><span>Social Tap platform fee</span><b>£0 on your Pro plan</b></div>'
-    + '<p class="xs muted mt-8">Money is only released when you approve the content. AI never releases funds.</p>';
+    + '<p class="xs muted mt-8">Money is released when you approve the content, or 7 days after delivery if you don\'t reply. AI never releases funds.</p>';
 
   // ---------------------------------------------------------------- manage
   function renderManage() {

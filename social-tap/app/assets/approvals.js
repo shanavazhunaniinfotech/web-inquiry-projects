@@ -4,7 +4,14 @@
 window.stApprovals = (function () {
   var KEY = 'st-approved', ALL = [{ who: 'Sarah M.', amt: 150, due: 20 }, { who: 'James R.', amt: 180, due: 22 }, { who: 'Aisha K.', amt: 120, due: 18 }];
   function done() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
-  function left() { var d = done(); return ALL.filter(function (x) { return d.indexOf(x.who) < 0; }); }
+  // changes the brand asked for, and payments put on hold: the same on every page (QA B-233, B-248). Day of the demo: 10 Dec 2026
+  var DAY = '10 Dec 2026';
+  function get(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } }
+  function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+  function hit(k, who) { return get(k).filter(function (x) { return x.who === who && !x.part; })[0] || null; }
+  function change(o) { o.at = DAY; put('st-changes', get('st-changes').concat(o)); paint(); }
+  function hold(who, o) { put('st-holds', get('st-holds').filter(function (x) { return x.who !== who; }).concat(o ? { who: who, why: o.why, note: o.note, at: DAY } : [])); }
+  function left() { var d = done(); return ALL.filter(function (x) { return d.indexOf(x.who) < 0 && !hit('st-changes', x.who); }); }
   function approve(who) { var d = done(); if (d.indexOf(who) < 0) { d.push(who); try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* private mode */ } } }
   function isDone(who) { return done().indexOf(who) > -1; }
   // <b data-appr="n"> and friends: small texts that follow the list
@@ -25,6 +32,7 @@ window.stApprovals = (function () {
   addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
   // approving pays the person, so it always asks first and shows the amount, as on the collaboration page (QA B-140)
   function ask(who, what, yes) {
+    if (hit('st-holds', who)) { if (window.stToast) stToast('This payment is on hold. Remove the hold in Payments first.', 'warn'); return; }
     var x = ALL.filter(function (a) { return a.who === who; })[0], old = document.getElementById('m-appr'); if (old) old.remove();
     var m = document.createElement('div'), f = who.split(' ')[0]; m.className = 'modal'; m.id = 'm-appr'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'aq-t');
     m.innerHTML = '<div class="modal-box"><button class="modal-x" data-close aria-label="Close"><i class="ph-bold ph-x"></i></button><h2 id="aq-t" style="font-size:22px;font-weight:900">Approve and release £' + x.amt.toFixed(2) + '?</h2>'
@@ -38,5 +46,5 @@ window.stApprovals = (function () {
     go.addEventListener('click', function () { if (!ok.checked) return; m.classList.remove('is-on'); yes(); });
     m.offsetWidth; m.classList.add('is-on'); ok.focus({ preventScroll: true });
   }
-  return { ask: ask, left: left, isDone: isDone, approve: function (w) { approve(w); paint(); } };
+  return { day: DAY, change: change, changed: function (w) { return isDone(w) ? null : hit('st-changes', w); }, hold: hold, held: function (w) { return isDone(w) ? null : hit('st-holds', w); }, ask: ask, left: left, isDone: isDone, approve: function (w) { approve(w); paint(); } };
 })();

@@ -240,7 +240,7 @@
     var box = $('#em-list'), q = $('#em-q');
     var find = function () { var v = q.value.trim().toLowerCase(), n = 0; $$('[data-em]').forEach(function (tr) { tr.hidden = !!v && tr.textContent.toLowerCase().indexOf(v) < 0; if (!tr.hidden) n++; }); $$('[data-em-sec]').forEach(function (s) { s.hidden = !!v && !s.querySelector('[data-em]:not([hidden])'); }); $('#em-none').hidden = n > 0; };
     var paint = function () { X.save(); box.innerHTML = emList(); $('#em-sub').textContent = emSub(); find(); };
-    var show = function (e, t, foot) { return X.open({ tag: 'Email preview', title: esc(e[1]), body: X.mailBox(e, t.r.buyer && t.to !== 'Seller' && t.to !== 'Creator' ? t.r.buyer : 'the ' + t.to.toLowerCase()), foot: foot }); };
+    var show = function (e, t, foot) { return X.open({ tag: 'Email preview', title: esc(e[1]), body: X.mailBox(e, t.r.buyer && t.to !== 'Seller' && t.to !== 'Creator' ? t.r.buyer : 'the ' + t.to.toLowerCase(), t.r, t.to), foot: foot }); };
     var opt = function (l, v) { return l.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join(''); };
     var form = function (t, draft) {   // t = the email being changed, or null for a new one; draft = text kept while previewing
       var c = draft || (t && (T.edit[t.id] || T.add.filter(function (x) { return x.id === t.id; })[0])), own = !t || t.own, r = t ? t.r : SAMPLE, was = t && !own ? X.mailDefault(t.id, r) : null;

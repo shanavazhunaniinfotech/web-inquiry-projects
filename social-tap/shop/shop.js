@@ -181,7 +181,7 @@
         <a class="em-btn" href="${d.link}">Track your request</a><p>Reference <b>${d.id}</b>. Questions? Chat with ${esc(d.seller)} from the request page.</p>` },
     'order-new': { name: 'New order: accept or decline', who: 'Seller', subject: d => `New paid order ${d.id}: accept by ${d.deadline}`,
       body: d => `<h3>You have a new paid order.</h3><p>Please accept or decline <b>${d.id}</b> by <b>${d.deadline}</b>. If you don't respond, the buyer gets a full refund automatically.</p>
-        <div class="em-box">${sumRows([['Item', d.item], ['Paid by buyer', d.total], ['Source', d.src || 'Direct']])}</div><a class="em-btn" href="#">Open order inbox</a>` },
+        <div class="em-box">${sumRows([['Item', d.item], ['Paid by buyer', d.total], ['Source', d.src || 'Direct']])}</div><a class="em-btn" href="${R}app/brand/sales-orders/">Open order inbox</a>` },
     'order-accepted': { name: 'Order accepted', who: 'Buyer', subject: d => `${d.seller} accepted order ${d.id}`,
       body: d => `<h3>Good news: your order is accepted.</h3><p>${esc(d.seller)} accepted <b>${d.id}</b> and is getting it ready. Estimated delivery: <b>${d.eta}</b>.</p><a class="em-btn" href="${d.link}">Track your order</a>` },
     'order-dispatched': { name: 'Order dispatched with tracking', who: 'Buyer', subject: d => `Order ${d.id} is on its way`,
@@ -210,13 +210,13 @@
     'ticket': { name: 'Tickets with check-in QR', who: 'Customer', subject: d => `Your tickets: ${d.what}`,
       body: d => `<h3>You're going to ${esc(d.what)}.</h3><div class="em-box">${sumRows([['When', d.when], ['Tickets', d.qty], ['Paid', d.total]])}</div><div class="sh-qr" style="margin:0 0 12px">${qr(d.ref)}</div><p>Show this code at the door. Reference <b>${d.ref}</b>.</p>` },
     'code-approved': { name: 'Code approved', who: 'Creator', subject: d => `Your code ${d.code} is approved`,
-      body: d => `<h3>${d.code} is approved.</h3><p>${esc(d.seller)} approved your code for ${d.campaign}. It goes live once the store test checkout passes.</p><a class="em-btn" href="#">Open my codes</a>` },
+      body: d => `<h3>${d.code} is approved.</h3><p>${esc(d.seller)} approved your code for ${d.campaign}. It goes live once the store test checkout passes.</p><a class="em-btn" href="${R}app/creator/sales-codes/">Open my codes</a>` },
     'page-approved': { name: 'Page approved', who: 'Creator', subject: d => `Your page "${d.page}" is approved`,
-      body: d => `<h3>Your page is approved.</h3><p>"${esc(d.page)}" is live at version ${d.v}. Your sharing pack has a link for each place you post.</p><a class="em-btn" href="#">Open sharing pack</a>` },
+      body: d => `<h3>Your page is approved.</h3><p>"${esc(d.page)}" is live at version ${d.v}. Your sharing pack has a link for each place you post.</p><a class="em-btn" href="${R}app/creator/sales-sharing/">Open sharing pack</a>` },
     'commission-available': { name: 'Creator: commission available', who: 'Creator', subject: d => `${d.amount} commission is ready to withdraw`,
-      body: d => `<h3>${d.amount} is ready to withdraw.</h3><p>${d.ref} was delivered on ${d.delivered} and the ${d.period}-day period has ended. Your commission is now available.</p><a class="em-btn" href="#">View earnings</a>` },
+      body: d => `<h3>${d.amount} is ready to withdraw.</h3><p>${d.ref} was delivered on ${d.delivered} and the ${d.period}-day period has ended. Your commission is now available.</p><a class="em-btn" href="${R}app/creator/sales-earnings/">View earnings</a>` },
     'daily-summary': { name: 'Daily summary (seller)', who: 'Seller', subject: () => 'Your Social Tap day: 4 orders, 3 bookings',
-      body: () => `<h3>Yesterday at a glance</h3><div class="em-box">${sumRows([['Paid orders', '4'], ['Waiting for you to accept', '1'], ['Bookings', '3'], ['Cancellations', '0'], ['Net sales', '£342.00']])}</div><a class="em-btn" href="#">Open Sales &amp; Bookings</a>` }
+      body: () => `<h3>Yesterday at a glance</h3><div class="em-box">${sumRows([['Paid orders', '4'], ['Waiting for you to accept', '1'], ['Bookings', '3'], ['Cancellations', '0'], ['Net sales', '£342.00']])}</div><a class="em-btn" href="${R}app/brand/sales/">Open Sales &amp; Bookings</a>` }
   };
   function emailHTML(id, d) {
     const e = EMAILS[id]; if (!e) return '';
