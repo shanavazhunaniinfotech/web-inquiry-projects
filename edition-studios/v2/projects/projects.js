@@ -27,7 +27,7 @@ function follow(size, paint) {
 const top0 = $('#open0');
 if (top0) {
   // Opening: point at a name to see its photo. Until then the photos change once by themselves
-  const rows = $$('.toc0 li'), shots = $$('.bp img'); let now0 = 0, timer = 0;
+  const rows = $$('.toc0 li'), shots = $$('.bp>*'); let now0 = 0, timer = 0;
   const pick0 = i => { now0 = i; [rows, shots].forEach(a => a.forEach((e, k) => e.classList.toggle('on', k === i))); };
   const stop = () => clearInterval(timer);
   rows.forEach((r, i) => { r.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { stop(); pick0(i); } }); r.addEventListener('focusin', () => { stop(); pick0(i); }); });
