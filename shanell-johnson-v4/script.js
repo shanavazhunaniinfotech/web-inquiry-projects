@@ -23,16 +23,16 @@
   document.addEventListener('click', e => { if (!dd.contains(e.target) || e.target.closest('#dd a')) setDd(false); });
 
   /* featured programs: photo, glass flower and title trade places on every slide */
-  const hero = $('.hero'), stage = $('.stage'), title = $('.ti'), play = $('.play');
-  const photos = $$('.ph img'), blooms = $$('.fl img'), texts = $$('.ti > div'), segs = $$('.seg i');
+  const hero = $('.hero'), title = $('.ti'), play = $('.play');
+  const photos = $$('.ph img'), blooms = $$('.fl img'), texts = $$('.ti > div'), tabs = $$('.tabs button');
   let at = 0, seen = true;
   const show = n => {
     at = (n + photos.length) % photos.length;
-    stage.dataset.at = 'abcd'[at];
+    hero.dataset.at = 'abcd'[at];
     photos.forEach((p, i) => { p.classList.toggle('on', i === at); if (i === at) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true'); });
-    blooms.forEach((b, i) => b.classList.toggle('on', i === at % blooms.length));
-    texts.forEach((t, i) => { t.hidden = i !== at; t.classList.toggle('on', i === at); });
-    segs.forEach((s, i) => { s.classList.toggle('was', i < at); s.classList.toggle('on', i === at); });
+    blooms.forEach((b, i) => b.classList.toggle('on', i === at));
+    texts.forEach((t, i) => t.classList.toggle('on', i === at));
+    tabs.forEach((t, i) => { t.firstChild.classList.toggle('on', i === at); if (i === at) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
   };
   const auto = on => {
     hero.classList.toggle('auto', on); play.classList.toggle('off', !on);
@@ -40,8 +40,9 @@
     title.setAttribute('aria-live', on ? 'off' : 'polite');
   };
   const hold = () => hero.classList.toggle('hold', !seen || document.hidden || hero.matches(':hover') || !!$(':focus-visible', hero));
-  $('.seg').addEventListener('animationend', () => show(at + 1));
+  $('.tabs').addEventListener('animationend', () => show(at + 1));
   $$('[data-go]').forEach(b => b.addEventListener('click', () => { auto(false); show(at + +b.dataset.go); }));
+  tabs.forEach((t, i) => t.addEventListener('click', () => { auto(false); show(i); }));
   play.addEventListener('click', () => auto(!hero.classList.contains('auto')));
   ['pointerenter', 'pointerleave', 'focusin', 'focusout'].forEach(t => hero.addEventListener(t, () => setTimeout(hold)));
   document.addEventListener('visibilitychange', hold);
@@ -50,8 +51,8 @@
   calm.addEventListener('change', () => auto(!calm.matches));
   hero.addEventListener('pointermove', e => {
     if (calm.matches || !wide.matches) return;
-    stage.style.setProperty('--mx', `${(e.clientX / innerWidth - .5) * 24}px`);
-    stage.style.setProperty('--my', `${(e.clientY / innerHeight - .5) * 18}px`);
+    hero.style.setProperty('--mx', `${(e.clientX / innerWidth - .5) * 24}px`);
+    hero.style.setProperty('--my', `${(e.clientY / innerHeight - .5) * 18}px`);
   });
 
   /* reveals */
@@ -74,6 +75,9 @@
     });
     $('#count').textContent = `${n} programs shown`;
   }));
+
+  /* a filtered-out card must be back before we jump to it */
+  $$('a[href^="#p-"]').forEach(a => a.addEventListener('click', () => $('[data-f=all]').click()));
 
   /* care team rail */
   const rail = $('#rail'), tb = $$('[data-t]');
