@@ -131,7 +131,7 @@ function home() {
   $$('#cart input').forEach(i => i.addEventListener('change', total));
   $('[data-start]').addEventListener('click', () => { $('[data-startnote]').textContent = 'This is a design concept, so sign-up is not connected yet.'; });
 
-  if (!motion) return;
+  if (!motion || !window.ScrollTrigger) return;
   G.registerPlugin(ScrollTrigger);
   const line = (paths, vars) => paths.forEach((q, i) => { const l = q.getTotalLength(); G.fromTo(q, { strokeDasharray: l, strokeDashoffset: l }, { strokeDashoffset: 0, ease: 'power2.inOut', duration: 1, delay: i * .08, onComplete: () => q.removeAttribute('style'), ...vars }); });
   line(a); G.from('.peek', { y: 56, duration: 1, ease: 'power3.out' });
