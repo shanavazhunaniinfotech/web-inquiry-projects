@@ -5,7 +5,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const P = window.PROJECTS, byId = Object.fromEntries(P.map(p => [p.id, p])), say = t => { $('#live').textContent = t; };
 const CARE = ['Architectural drawings and details', 'Material sampling', 'Procurement'];
 const photos = new URL('../assets/', document.currentScript.src).href, pic = (n, s = '-s') => `${photos}${n}${s}.webp`;
-const enquire = document.body.dataset.enquire || '#enquire', showAll = 'all' in document.body.dataset, mark = $('#mark');
+const enquire = document.body.dataset.enquire || '#enquire', mark = $('#mark');
 
 // Saved projects stay saved when visitors move between pages
 const saved = [], care = new Set(), KEY = 'edition-studios';
@@ -19,7 +19,7 @@ function render() {
   $$('[data-count]').forEach(b => b.textContent = saved.length); $('.ed').classList.toggle('has', saved.length > 0);
   $$('[data-save]').forEach(b => { const on = saved.includes(b.dataset.save); b.setAttribute('aria-pressed', on); $('span', b).textContent = on ? 'Saved' : 'Save'; });
   $('#saved').innerHTML = saved.length ? saved.map(id => { const p = byId[id]; return `<li><button class="im" type="button" data-view="${id}" aria-label="View ${p.name} photos"><img src="${pic(p.photos[0][0])}" alt=""></button><span class="t">${p.name}</span><button class="x" type="button" data-rm="${id}" aria-label="Remove ${p.name}"></button></li>`; }).join('') : '<li class="none">Nothing saved yet. Add the projects you like, so we understand your taste before we speak.</li>';
-  const rest = P.filter(p => !saved.includes(p.id) && (!p.more || showAll)), kinds = saved.map(i => byId[i].kind.split(',')[0]); rest.sort((a, b) => kinds.includes(b.kind.split(',')[0]) - kinds.includes(a.kind.split(',')[0]));
+  const rest = P.filter(p => !saved.includes(p.id)), kinds = saved.map(i => byId[i].kind.split(',')[0]); rest.sort((a, b) => kinds.includes(b.kind.split(',')[0]) - kinds.includes(a.kind.split(',')[0]));
   $('#more').hidden = !rest.length; $('#moreT').textContent = saved.length ? 'You may also like' : 'Start with one of these';
   $('#mg').innerHTML = rest.map(p => `<button type="button" data-add="${p.id}" aria-label="Save ${p.name}"><img src="${pic(p.photos[1][0])}" alt="" loading="lazy"><span>${p.name}<small>${p.kind}</small></span><i aria-hidden="true">+</i></button>`).join('');
   $('#dGo').textContent = saved.length ? `Send with my enquiry` : 'Start an enquiry';

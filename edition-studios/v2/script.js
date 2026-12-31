@@ -93,6 +93,9 @@ form.onsubmit = e => {
 $('#again').onclick = () => { done.hidden = true; form.hidden = false; ask(0); };
 
 ask(0, false);
+// Project pages link here with ?type=home, bar and so on, so the first question is already answered
+const asked = new URLSearchParams(location.search).get('type');
+if (TYPES[asked]) { $(`input[value=${asked}]`).checked = true; ask(1, false); }
 
 /* ---- Layout notes for the client: add ?notes=1 to the link ---- */
 if (new URLSearchParams(location.search).get('notes') === '1') {

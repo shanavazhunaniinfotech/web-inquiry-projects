@@ -1,6 +1,6 @@
-// Every project and its photos: [file name, description, width, height]. "more" projects are only on the Projects page.
+// Every project and its photos: [file name, description, width, height]
 window.PROJECTS = [
-  {"id": "corson", "name": "Corson House", "kind": "Apartment", "photos": [
+  {"id": "corson", "name": "Corson House", "kind": "Apartment", "slug": "corson-house", "type": "home", "place": "London City Island, London", "photos": [
     ["corson-3", "Living room with walnut furniture and floor to ceiling windows", 2000, 1334],
     ["corson-4", "Terrazzo bathroom with an oval mirror and wall lights", 1200, 1798],
     ["corson-8", "Dining table and walnut kitchen", 2000, 1334],
@@ -13,7 +13,7 @@ window.PROJECTS = [
     ["corson-7", "Terrazzo bath and shower", 1200, 1798],
     ["corson-10", "Bathroom with a stone basin and heated rail", 2000, 1334]
   ]},
-  {"id": "foggs", "name": "Mr Fogg's House of Botanicals", "kind": "Cocktail bar", "photos": [
+  {"id": "foggs", "name": "Mr Fogg's House of Botanicals", "kind": "Cocktail bar", "slug": "mr-foggs-house-of-botanicals", "type": "bar", "place": "Fitzrovia, London", "photos": [
     ["fogg-7", "Carved timber bar framed by palm leaves", 2000, 1334],
     ["fogg-1", "White spiral stairs behind tall palms", 1200, 1600],
     ["fogg-11", "Tables under palms in morning light", 2000, 1334],
@@ -25,38 +25,12 @@ window.PROJECTS = [
     ["fogg-3", "Checkered floor and a tall potted palm", 1200, 1600],
     ["fogg-5", "White birdcage lantern with trailing flowers", 1200, 1755]
   ]},
-  {"id": "maximes", "name": "Maxime's", "kind": "Steak and seafood restaurant", "photos": [
+  {"id": "maximes", "name": "Maxime's", "kind": "Steak and seafood restaurant", "slug": "maximes", "type": "restaurant", "place": "King West, Toronto", "photos": [
     ["max-7", "Tunnel of glowing gold arches", 2000, 1334],
     ["max-5", "Dining room with curved velvet booths", 2000, 1334],
     ["max-1", "Tables set by candlelight in front of the bar", 1200, 1799],
     ["max-4", "Dining room with tall light panels", 2000, 1334],
     ["max-8", "Booths and glasses in front of the bar", 2000, 1334],
     ["max-3", "Corner table by candlelight", 1200, 1799]
-  ]},
-  {"id": "zimmermann", "name": "Zimmermann", "kind": "Luxury retail", "more": true, "photos": [
-    ["zim-10", "Fitting lounge with arched light mirror, timber chairs and blue curtains", 2000, 1333],
-    ["zim-5", "Curved blackened steel staircase with stone treads", 1200, 1800],
-    ["zim-9", "Staircase seen from above", 2000, 1333],
-    ["zim-1", "Skylit stairwell looking into the shop", 1200, 1800],
-    ["zim-3", "Shop floor with a tree growing through a steel table", 1200, 1800],
-    ["zim-8", "Polished metal passage leading to the shop floor", 2000, 1333],
-    ["zim-6", "Clothing rails around a central stone display", 2000, 1333],
-    ["zim-4", "Green room with a tiered ceiling light", 2000, 1333],
-    ["zim-11", "Two timber armchairs in front of blue curtains", 2000, 1061],
-    ["zim-7", "Landing with a brushed metal ceiling", 1200, 1800],
-    ["zim-2", "Shop front with a white awning", 2000, 1333]
-  ]},
-  {"id": "reiss", "name": "Reiss", "kind": "Luxury retail, Nice", "more": true, "photos": [
-    ["reiss-14", "Sculptural black display table and timber columns in a pale shop", 2000, 1335],
-    ["reiss-9", "Fitting area with a leather bench", 1200, 1589],
-    ["reiss-4", "Stone cash desk and floating shelves", 2000, 1334],
-    ["reiss-11", "White and black timber columns", 1200, 1798],
-    ["reiss-2", "Shop floor with mannequins and planting", 2000, 1342],
-    ["reiss-8", "Mannequins and planting on a pale floor", 2000, 1413],
-    ["reiss-12", "Stone table by the shop window", 2000, 1331],
-    ["reiss-6", "Clothes rail built around timber columns", 2000, 1346],
-    ["reiss-1", "Timber columns with a hanging rail", 1200, 1611],
-    ["reiss-7", "Orchid on a floating shelf", 1200, 1370],
-    ["reiss-5", "Dark ceiling fins above the shop floor", 1200, 1810]
   ]}
 ];
