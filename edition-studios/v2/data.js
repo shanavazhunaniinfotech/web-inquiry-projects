@@ -1,6 +1,25 @@
 // Every project and its photos: [file name, description, width, height]
 window.PROJECTS = [
-  {"id": "corson", "name": "Corson House", "kind": "Apartment", "slug": "corson-house", "type": "home", "place": "London City Island, London", "photos": [
+  {"id": "res1", "name": "Private Residence No. 01", "kind": "Family home", "slug": "private-residence-no-01", "type": "home", "place": "London", "photos": [
+    ["res-6", "Living room with a marble fireplace and pink linen sofas", 2000, 1325],
+    ["res-3", "Marble island in front of the fireplace bar", 954, 1450],
+    ["res-5", "Kitchen with a marble arch above the range cooker", 1560, 1030],
+    ["res-4", "Panelled living room that opens to the kitchen", 1668, 1604],
+    ["res-1", "Fluted marble fireplace with an aged mirror above", 954, 1448],
+    ["res-2", "Pink linen sofa beside a small marble table", 958, 1450],
+    ["res-7", "Hall with timber walls and a long bench", 954, 1450],
+    ["res-8", "Marble bathroom with a freestanding bath", 954, 1448]
+  ]},
+  {"id": "daios", "name": "Daios Cove", "kind": "Luxury resort bar", "slug": "daios-cove", "type": "resort", "place": "Greece", "photos": [
+    ["daios-3", "Pool bar with a lit stone front and rattan stools", 2000, 1333],
+    ["daios-2", "Striped umbrellas and loungers beside the pool", 580, 685],
+    ["daios-8", "Timber bar and lounge seats at night", 2000, 1120],
+    ["daios-1", "Pool and palm trees from above", 1745, 982],
+    ["daios-4", "Timber daybed between banana plants", 1080, 720],
+    ["daios-7", "Two pools and the beach from above", 2000, 1122],
+    ["daios-6", "Palm trees reflected in the pool at sunset", 2000, 1109]
+  ]},
+  {"id": "corson", "name": "Private Residence No. 02", "kind": "Apartment", "slug": "private-residence-no-02", "type": "home", "place": "London", "photos": [
     ["corson-3", "Living room with walnut furniture and floor to ceiling windows", 2000, 1334],
     ["corson-4", "Terrazzo bathroom with an oval mirror and wall lights", 1200, 1798],
     ["corson-8", "Dining table and walnut kitchen", 2000, 1334],

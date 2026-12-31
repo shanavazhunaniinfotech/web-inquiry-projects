@@ -51,12 +51,13 @@ if (new URLSearchParams(location.search).get('notes') === '1') {
   document.body.classList.add('notes');
   const N = $('#toc') ? {
     1: ['Contents', 'Your four categories in one look. The photo changes with each one, and one click takes people straight there.'],
-    2: ['Categories', 'Homes come first because they are your main work. The bar stays at the top, so people can always change category. The grey boxes show where your next projects go, up to three in each category. Visitors do not see the grey boxes.'],
+    2: ['Categories', 'Homes come first because they are your main work. The bar stays at the top, so people can always change category. The grey boxes show where your next projects go, so each category can have up to three. Visitors do not see the grey boxes.'],
     3: ['Next step', 'After the last project, people know what they like. This is the best moment to ask for the enquiry, and it names the projects they saved.']
   } : {
     1: ['Project details', 'Name, type and location come first, so people understand the project in a few seconds.'],
     2: ['Photos', 'Large photos in changing sizes, like a magazine story. Every photo opens full screen.'],
     3: ['Sketches', 'This shows how you think, not only the result. These are samples made from the photos. Please send your own drawings.'],
+    5: ['Sketch', 'Your own drawing next to the finished piece. If you send drawings for the other projects, they can look like this too.'],
     4: ['Next step', 'The question matches the project they just saw, and the form already knows the type. The next project is just below, so nobody reaches a dead end.']
   };
   $$('[data-note]').forEach(x => { const n = N[x.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${n[0]}</b>${n[1]}${x.dataset.note === '1' ? ' <a href="./">See it without notes</a>' : ''}`; ($('.ch', x) || (x.classList.contains('list') ? x : $('.wrap', x))).prepend(d); });

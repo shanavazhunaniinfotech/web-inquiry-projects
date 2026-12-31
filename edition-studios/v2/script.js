@@ -1,7 +1,7 @@
 (() => {
-const { $, $$, calm, P, byId, saved, care, pic } = window.ES;
+const { $, $$, calm, byId, saved, care, pic } = window.ES;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => t * t * (3 - 2 * t);
-const TYPES = { home: ['A home', 'corson-1'], restaurant: ['A restaurant', 'max-1'], bar: ['A bar', 'fogg-1'], resort: ['A resort', 'fogg-11'] };
+const TYPES = { home: ['A home', 'res-3'], restaurant: ['A restaurant', 'max-1'], bar: ['A bar', 'fogg-1'], resort: ['A resort', 'daios-2'] };
 
 /* ---- Opening: the logo sits in the centre and moves into the header as you walk through the doorway ---- */
 const mark = $('#mark'), [mE, mS] = $$('svg', mark), hero = $('#hero'), room = $('.room'), walls = $('.walls'), orig = $('.orig'), cut = $('.cut'), veil = $('.veil'), copy = $('.intro0');
@@ -48,6 +48,10 @@ function swell() { if (calm) return; const r = grow.getBoundingClientRect(); if 
 let tick = 0; addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; paint(); }); }, { passive: true });
 addEventListener('resize', size); addEventListener('load', size); document.fonts && document.fonts.ready.then(size);
 
+/* ---- Key sketch: the drawing appears first, then the finished bar ---- */
+const key = $('#key');
+if (!calm) { key.classList.add('wait'); new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); key.classList.remove('wait'); } }, { threshold: .2 }).observe(key); }
+
 /* ---- Drawing and finished room ---- */
 const rng = $('#rng'), cmp = $('#cmp'), li = $$('.steps li'); let anim = 0, touched = false;
 function setX(v) { rng.value = v; cmp.style.setProperty('--x', v + '%'); li.forEach((l, i) => l.classList.toggle('on', v >= i * 100 / 6 - .01 && v > 0 || i === 0)); rng.setAttribute('aria-valuetext', `${Math.round(v)} percent finished`); }
@@ -71,7 +75,7 @@ function cover() {
 
 document.addEventListener('click', e => {
   const b = e.target.closest('button,a'); if (!b) return; const d = b.dataset;
-  if (d.tab) goTo(P.findIndex(p => p.id === d.tab));
+  if (d.tab) goTo(pj.findIndex(p => p.id === 'p-' + d.tab));
   else if (d.step) { touched = true; slide(d.step === '5' ? 100 : (+d.step + .5) * 100 / 6); }
   else if (d.type) { $(`input[value=${d.type}]`).checked = true; cover(); ask(1, false); }
 });
@@ -102,11 +106,12 @@ if (new URLSearchParams(location.search).get('notes') === '1') {
   const N = {
     1: ['Opening', 'One wide photo with your logo in the centre, like Acne Studios. As you scroll, you walk through the door and the logo moves up into the header.'],
     2: ['Intro', 'The line from your logo file, with lots of space around it. It says who you are in one breath.'],
-    3: ['Projects', 'Three projects now, so people reach the next part quickly. Your homes come first. The names below jump to any project.'],
+    3: ['Projects', 'Four projects, one from each category, so people reach the next part quickly. Homes come first. The names below jump to any project.'],
     4: ['What we design', 'From small to big with the words over the photos, like Kinfolk. Homes grow to the full screen because they are your main work.'],
     5: ['Process', 'Many people do not know what an interior architect does. Dragging the drawing into the real room shows it in one second. Your six steps are below.'],
     6: ['Studio', 'One more large photo further down the page, with the words over it. Your own studio text goes below.'],
-    7: ['Enquiry', 'Three small questions feel easier than one long form. The framed photo and wall label change with each answer, so their project already feels real. Saved projects are sent with it.']
+    7: ['Enquiry', 'Three small questions feel easier than one long form. The framed photo and wall label change with each answer, so their project already feels real. Saved projects are sent with it.'],
+    8: ['Key sketch', 'Your own drawing beside the finished bar. It shows in one look how you work: first the idea on paper, then the real room.']
   };
   $$('[data-note]').forEach(x => { const n = N[x.dataset.note], d = document.createElement('aside'); d.className = 'why'; d.innerHTML = `<b>${n[0]}</b>${n[1]}${x.dataset.note === '1' ? ' <a href="./">See it without notes</a>' : ''}`; $('.intro0,.ghd,.wrap', x).prepend(d); });
 }

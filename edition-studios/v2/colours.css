@@ -1,0 +1,26 @@
+/* Colour options for the client (see colours.js). Colours were read from the client's two PDF files. */
+[data-colour="1"]{--tone:#dccfc4;--wall:#f6f1ed;--l:#e0d5cb}
+[data-colour="2"]{--tone:#d4d6cb;--wall:#f2f3ef;--l:#d8dacf}
+
+/* Place 1: one large section on each page, with white text */
+html[data-colour] :is(.intro,.next,.sv0,.open,.pv0){background:var(--tone);color:#fff}
+html[data-colour] :is(.intro,.next,.sv0,.open,.pv0) .lead{font-weight:500}
+html[data-colour] :is(.intro,.next,.sv0,.open,.pv0) .btn{background:#fff;color:var(--k);box-shadow:inset 0 0 0 1.500px #fff}
+html[data-colour] :is(.intro,.next,.sv0,.open,.pv0) .btn:hover{background:transparent;color:#fff}
+html[data-colour] .next ol::before{background:rgba(255,255,255,.5)}html[data-colour] .next ol::after{background:#fff}
+html[data-colour] .next .dot{box-shadow:0 0 0 10px var(--tone)}html[data-colour].js .next li:not(.on) .dot{background:#fff}
+html[data-colour] .key{padding-top:75px}
+
+/* Place 2: the large logo at the bottom of every page, as in the client's PDF */
+html[data-colour] footer .lg{color:#fff;margin-bottom:125px;border-image:linear-gradient(var(--tone),var(--tone)) fill 0/0/75px 100vw}
+
+/* The box on the left */
+.cop{position:fixed;left:0;top:50%;translate:0 -50%;z-index:30;display:flex;align-items:center;color:var(--k);font-size:15px;font-weight:500}
+.cop-tab{display:grid;justify-items:center;gap:9px;padding:12px 8px;background:#fff;border-radius:0 12px 12px 0;box-shadow:0 2px 16px rgba(0,0,0,.2)}.cop-tab span{writing-mode:vertical-rl;rotate:180deg;font-size:14px;line-height:1}.cop-tab i{width:20px;height:20px;border-radius:50%;background:var(--tone,#fff);box-shadow:inset 0 0 0 1.500px var(--k)}
+.cop-list{display:grid;gap:4px;margin-left:8px;padding:10px;background:#fff;border-radius:14px;box-shadow:0 6px 30px rgba(0,0,0,.22);visibility:hidden;opacity:0;translate:-14px 0;transition:opacity .25s,translate .35s var(--ease),visibility 0s .3s}.cop-list::before{content:"";position:absolute;inset:0 auto 0 -10px;width:12px}
+.cop.on .cop-list,.cop-tab:focus-visible+.cop-list{visibility:visible;opacity:1;translate:0;transition-delay:0s}
+@media(hover:hover){.cop:hover .cop-list{visibility:visible;opacity:1;translate:0;transition-delay:0s}}
+.cop:not(.on):not(:hover) .cop-list{pointer-events:none}
+.cop-list button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 18px 0 10px;border-radius:9px;text-align:left;white-space:nowrap;transition:background .2s}.cop-list button:hover{background:#f0f0ee}.cop-list i{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}.cop-list [aria-pressed=true] i{outline:2px solid var(--k);outline-offset:2px}
+@media(max-width:1180px){.cop-tab{padding:12px 5px}}
+@media(max-width:900px){.cop{z-index:18;top:auto;bottom:18px;translate:none;align-items:flex-end}.cop-tab{padding:12px 10px 12px 8px}.cop-tab span{display:none}.cop-tab i{width:24px;height:24px}}
