@@ -30,6 +30,9 @@ if (top0) {
   const rows = $$('.toc0 li'), shots = $$('.bp>*'); let now0 = 0, timer = 0;
   const pick0 = i => { now0 = i; [rows, shots].forEach(a => a.forEach((e, k) => e.classList.toggle('on', k === i))); };
   const stop = () => clearInterval(timer);
+  // the other photos load quietly after the page, so they are ready when you point at a name
+  const ready = () => $$('.bp img').forEach(i => { i.loading = 'eager'; });
+  if (document.readyState === 'complete') ready(); else addEventListener('load', ready);
   rows.forEach((r, i) => { r.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { stop(); pick0(i); } }); r.addEventListener('focusin', () => { stop(); pick0(i); }); });
   if (!calm) timer = setInterval(() => { pick0((now0 + 1) % rows.length); if (!now0) stop(); }, 2800);
 
