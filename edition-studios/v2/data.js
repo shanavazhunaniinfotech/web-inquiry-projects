@@ -32,6 +32,17 @@ window.PROJECTS = [
     ["corson-7", "Terrazzo bath and shower", 1200, 1798],
     ["corson-10", "Bathroom with a stone basin and heated rail", 2000, 1334]
   ]},
+  {"id": "res3", "name": "Private Residence No. 03", "kind": "High end home", "slug": "private-residence-no-03", "type": "home", "place": "London", "photos": [
+    ["hyde-1", "Curved white staircase wall in a grey panelled hall", 810, 1050],
+    ["hyde-2", "Living room with tall windows and a round white armchair", 564, 789],
+    ["hyde-3", "White corner sofa beside a black oak table", 564, 789],
+    ["hyde-4", "Bedroom that opens to a stone basin and timber wardrobes", 564, 783],
+    ["hyde-5", "White panelled bedroom with a herringbone floor", 564, 870],
+    ["hyde-6", "View through tall panelled doors", 564, 729],
+    ["hyde-7", "Bath with a veined marble front", 564, 846],
+    ["hyde-8", "White spiral stairs in a panelled hall", 480, 694],
+    ["hyde-9", "Marble shelves in the bathroom", 474, 711]
+  ]},
   {"id": "foggs", "name": "Mr Fogg's House of Botanicals", "kind": "Cocktail bar", "slug": "mr-foggs-house-of-botanicals", "type": "bar", "place": "Fitzrovia, London", "photos": [
     ["fogg-7", "Carved timber bar framed by palm leaves", 2000, 1334],
     ["fogg-1", "White spiral stairs behind tall palms", 1200, 1600],
