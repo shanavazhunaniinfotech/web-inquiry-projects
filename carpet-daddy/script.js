@@ -21,26 +21,12 @@
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
-  /* ---------- Headlines split into words and letters ---------- */
-  const letters = (el, each) => {
-    const text = el.textContent;
-    el.innerHTML = text.split(' ').map(w => `<span>${[...w].map(c => `<i>${c}</i>`).join('')}</span>`).join(' ');
-    $$('i', el).forEach((i, n) => i.style.setProperty('--n', n + (each || 0)));
-  };
-  const h1 = $('.hero h1');
-  h1.setAttribute('aria-label', h1.textContent.trim());
-  $$('.line', h1).forEach((l, n) => { letters(l, n * 9); l.setAttribute('aria-hidden', 'true'); });
-  $$('[data-letters]').forEach(h => { h.setAttribute('aria-label', h.textContent); letters(h); $$('span', h).forEach(x => x.setAttribute('aria-hidden', 'true')); });
-  $$('[data-words]').forEach(h => { h.innerHTML = h.textContent.split(' ').map((w, n) => `<span><i style="--n:${n}">${w}</i></span>`).join(' '); });
   /* ---------- Smooth scroll ---------- */
-  const lenis = !calm && window.Lenis ? new Lenis({ lerp: .11, wheelMultiplier: 1.05, anchors: true }) : null;
+  const lenis = !calm && window.Lenis ? new Lenis({ lerp: .16, anchors: true }) : null;
   const scrollToY = top => lenis ? lenis.scrollTo(top) : scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
 
   /* ---------- Everything that follows the scroll ---------- */
-  const hero = $('.hero'), services = $('.services'), how = $('.how'), climb = $$('.climb li');
-  const film = $('.film'), happy = $('.happy'), final = $('.final');
-  const book = $('.book'), drift = [$('.reviews'), $('.about')];
-  const ticker = $('.ticker-in');
+  const film = $('.film');
   const story = $('.story');
   const words = [];
   [...story.childNodes].forEach(node => {
@@ -64,71 +50,19 @@
     doc.classList.toggle('scrolled', scrollY > 40);
     const vh = innerHeight;
 
-    if (scrollY < vh * 1.3) set(hero, '--go', calm ? 0 : clamp(scrollY / vh));
-
-    const [sp, sr] = through(services);
-    if (near(sr)) set(services, '--go', calm ? 1 : ease(clamp(sp / .72)));
-
-    const kr = book.getBoundingClientRect();
-    if (!calm && near(kr)) set(book, '--in', 1 - (1 - clamp((vh - kr.top) / (vh * .78))) ** 2);
-
     const [fp, fr] = through(film);
     if (near(fr)) set(film, '--g', ease(clamp(fp / .82)));
-
-    const wr = how.getBoundingClientRect();
-    if (!calm && near(wr)) {
-      set(how, '--draw', clamp((vh * .8 - wr.top) / (wr.height * .92)));
-      climb.forEach((li, n) => {
-        const k = clamp((vh * 1.05 - wr.top - wr.height * .16 - n * vh * .05) / (vh * .75));
-        set(li, '--rise', 1 - (1 - k) ** 3);
-        set(li, '--pop', ease(clamp(k * 3 - 2)));
-      });
-    }
-    if (!calm) drift.forEach(el => { const r = el.getBoundingClientRect(); if (near(r)) set(el, '--run', clamp((vh - r.top) / (vh + r.height))); });
-
-    const [hp, hr] = through(happy);
-    if (near(hr)) set(happy, '--go', calm ? 1 : clamp(hp * 1.15 + clamp(1 - hr.top / vh) * .12));
 
     const tr = story.getBoundingClientRect();
     if (near(tr)) { const k = calm ? 1 : clamp((vh * .88 - tr.top) / (vh * .42 + tr.height * .5)); words.forEach((el, n) => el.classList.toggle('lit', n < k * words.length)); }
 
-    const [lp, lr] = through(final);
-    if (near(lr)) set(final, '--go', calm ? 1 : ease(clamp(clamp(1 - lr.top / vh) * .55 + lp * .9)));
   };
   const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
   onScroll();
 
-  // One loop for the smooth scroll and for the ticker, which speeds up and turns with the page
-  if (!calm) {
-    let x = 0, pace = 1, old = scrollY, before = performance.now();
-    const loop = now => {
-      const dt = Math.min(50, now - before); before = now;
-      lenis?.raf(now);
-      const v = scrollY - old; old = scrollY;
-      pace += ((v ? Math.sign(v) * (1 + Math.min(9, Math.abs(v) * .22)) : Math.sign(pace) || 1) - pace) * .08;
-      if (scrollY < innerHeight * 2.2) {
-        const w = ticker.scrollWidth / 3;
-        x = ((x - pace * dt * .07) % w - w) % w;
-        ticker.style.transform = `translate3d(${x}px,0,0)`;
-      }
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
-  }
-
-  /* ---------- Pointer: the first photo leans, buttons pull a little ---------- */
-  if (!calm && matchMedia('(hover: hover)').matches) {
-    hero.addEventListener('pointermove', e => {
-      const r = hero.getBoundingClientRect();
-      set(hero, '--mx', (e.clientX - r.left) / r.width * 2 - 1);
-    }, { passive: true });
-    $$('.btn').forEach(b => {
-      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * .12}px ${(e.clientY - r.top - r.height / 2) * .2}px`; });
-      b.addEventListener('pointerleave', () => { b.style.translate = ''; });
-    });
-  }
+  if (lenis) requestAnimationFrame(function loop(now) { lenis.raf(now); requestAnimationFrame(loop); });
 
   /* ---------- Before and after: every photo has its own handle ---------- */
   $$('.compare').forEach(box => {
@@ -168,13 +102,6 @@
       e.preventDefault();
     });
   });
-
-  /* ---------- One-time moments when something arrives on screen ---------- */
-  const once = (el, run, amount = .2) => {
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); run(); } }, { threshold: amount });
-    io.observe(el);
-  };
-  $$('[data-words],[data-letters]').forEach(h => calm ? h.classList.add('in') : once(h, () => h.classList.add('in'), .25));
 
   /* ---------- Menu shows where you are ---------- */
   const links = $$('.nav a');
