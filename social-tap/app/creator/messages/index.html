@@ -329,6 +329,7 @@
       var err = '', home = F;
       [].forEach.call(pick.files, function (x) {
         if (x.size > 100 * 1048576) { err = x.name + ' is over 100 MB. Choose a smaller file.'; return; }
+        F.some(function (o, n) { return o.name === x.name && F.splice(n, 1); });
         if (F.length >= 5) { err = 'You can add up to 5 files to one message.'; return; }
         var f = { name: x.name, kind: /^image\//.test(x.type) ? 'photo' : /^video\//.test(x.type) ? 'video' : 'file', thumb: '' }, u = URL.createObjectURL(x); F.push(f);
         if (f.kind === 'photo') { var i = new Image(); i.onload = function () { small(i, i.naturalWidth, i.naturalHeight, f); URL.revokeObjectURL(u); }; i.src = u; }

@@ -905,7 +905,8 @@ function looksJunk(w) {
     var exN = 5, grid = $('#cs-ex-grid');
     $('#cs-ex-file').addEventListener('change', function (e) {
       [].forEach.call(e.target.files, function (f) {
-        var d = document.createElement('div');
+        [].forEach.call(grid.children, function (o) { if (o.dataset.file === f.name) { o.remove(); exN--; } });
+        var d = document.createElement('div'); d.dataset.file = f.name;
         if (/^image\//.test(f.type)) { d.className = 'thumb tall'; d.innerHTML = '<img alt="">'; d.firstChild.src = URL.createObjectURL(f); }
         else { d.className = 'cs-ex-file'; d.innerHTML = '<i class="ph-duotone ' + (/^video\//.test(f.type) ? 'ph-film-strip' : /^audio\//.test(f.type) ? 'ph-waveform' : 'ph-file-text') + '"></i>' + esc(f.name); }
         grid.insertBefore(d, grid.firstChild); exN++;

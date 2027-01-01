@@ -523,7 +523,7 @@
     document.querySelectorAll('.st-ai-hint .chip').forEach(function (c) { c.removeAttribute('data-open'); c.type = 'button'; c.addEventListener('click', function () { inp.value = c.textContent; show(); }); });
     // documents to work from
     function drawDocs() { $('#sd-docs').innerHTML = docs.map(function (d, i) { return '<span class="chip"><i class="ph-duotone ph-file-text"></i>' + esc(d) + '<button type="button" data-sd-doc="' + i + '" aria-label="Remove ' + esc(d) + '"><i class="ph-bold ph-x"></i></button></span>'; }).join(''); }
-    $('#sd-file').addEventListener('change', function (e) { [].forEach.call(e.target.files, function (f) { docs.push(f.name); }); e.target.value = ''; drawDocs(); toast(docs.length + (docs.length === 1 ? ' document' : ' documents') + ' ready. AI will use them'); if (!pick.hidden) show(); });
+    $('#sd-file').addEventListener('change', function (e) { [].forEach.call(e.target.files, function (f) { if (docs.indexOf(f.name) < 0) docs.push(f.name); }); e.target.value = ''; drawDocs(); toast(docs.length + (docs.length === 1 ? ' document' : ' documents') + ' ready. AI will use them'); if (!pick.hidden) show(); });
     $('#sd-docs').addEventListener('click', function (e) { var b = e.target.closest('[data-sd-doc]'); if (b) { docs.splice(+b.dataset.sdDoc, 1); drawDocs(); } });
     $('#sd-camp').addEventListener('change', function () { touched = true; if (!pick.hidden) show(); });
     // Social Tap AI: confirm the per-creation price first

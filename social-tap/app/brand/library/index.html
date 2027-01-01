@@ -466,7 +466,7 @@
     $('#up-list').innerHTML = picked.map((f, i) => `<li><i class="ph-duotone ph-${ICO[kind(f)]}"></i><span>${esc(f.name)}</span><small class="muted">${size(f.size)}</small><button type="button" data-up-x="${i}" aria-label="Remove ${esc(f.name)}"><i class="ph-bold ph-x"></i></button></li>`).join('');
     $('#up-list').hidden = !picked.length; $('#up-go').disabled = !picked.length; $('#up-hint').hidden = picked.length > 0;
   }
-  const addF = l => { const ok = [...l].filter(f => /^(image\/|video\/(mp4|quicktime)|audio\/mpeg)/.test(f.type) || /\.(pdf|docx|txt)$/i.test(f.name)); if (ok.length < l.length) window.stToast('That file type can\'t be added. Use a photo, MP4, MOV, MP3, PDF or DOCX.', 'warn'); picked = picked.concat(ok); files(); };
+  const addF = l => { const ok = [...l].filter(f => /^(image\/|video\/(mp4|quicktime)|audio\/mpeg)/.test(f.type) || /\.(pdf|docx|txt)$/i.test(f.name)); if (ok.length < l.length) window.stToast('That file type can\'t be added. Use a photo, MP4, MOV, MP3, PDF or DOCX.', 'warn'); picked = picked.filter(p => !ok.some(f => f.name === p.name)).concat(ok); files(); };
   drop.addEventListener('click', () => upF.click());
   upF.addEventListener('change', () => { addF(upF.files); upF.value = ''; });
   ['dragover', 'dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.toggle('is-over', n === 'dragover'); if (n === 'drop') addF(e.dataTransfer.files); }));

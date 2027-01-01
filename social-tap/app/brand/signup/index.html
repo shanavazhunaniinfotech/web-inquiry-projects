@@ -1221,10 +1221,10 @@ function looksJunk(w) {
     function addFiles(files) {
       var list = Array.prototype.slice.call(files || []).filter(function (f) { return /^(image|video)\//.test(f.type); });
       if (!list.length) { toast('Choose photos or videos'); return; }
-      var room = MAXUP - ups().length; if (room <= 0) { toast('You can add up to ' + MAXUP + ' files here. Add more later from your profile'); return; }
+      var got = ups().map(function (x) { return x.name; }), room = MAXUP - got.filter(function (n) { return !list.some(function (f) { return f.name === n; }); }).length; if (room <= 0) { toast('You can add up to ' + MAXUP + ' files here. Add more later from your profile'); return; }
       if (list.length > room) toast('Added the first ' + room + '. You can add up to ' + MAXUP + ' here');
       list.slice(0, room).forEach(function (f) {
-        var keep = function (src, dur) { var a = ups(); a.push({ kind: /^video/.test(f.type) ? 'video' : 'photo', src: src || FALLBACK, name: f.name, dur: dur || '' }); if (saveUps(a)) drawUps(); };
+        var keep = function (src, dur) { var a = ups().filter(function (x) { return x.name !== f.name; }); a.push({ kind: /^video/.test(f.type) ? 'video' : 'photo', src: src || FALLBACK, name: f.name, dur: dur || '' }); if (saveUps(a)) drawUps(); };
         if (/^video/.test(f.type)) poster(f, keep); else { var u = URL.createObjectURL(f); shrink(u, function (d) { URL.revokeObjectURL(u); keep(d); }); }
       });
     }

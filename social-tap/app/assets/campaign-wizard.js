@@ -372,7 +372,7 @@
     $('[data-cw-manual]').hidden = manual;
     $('#cw-ask').hidden = true;
   };
-  function assets() { $('#cw-assets').innerHTML = R.assets.map(function (n, i) { return '<div class="li"><div class="li-ic"><i class="ph-duotone ph-file"></i></div><div class="li-main"><b>' + esc(n) + '</b><small>Added to this campaign</small></div><button type="button" class="dots" data-rm-asset="' + i + '" aria-label="Remove ' + esc(n) + '"><i class="ph-bold ph-x"></i></button></div>'; }).join(''); }
+  function assets() { R.assets = R.assets.filter(function (n, i, a) { return a.indexOf(n) === i; }); $('#cw-assets').innerHTML = R.assets.map(function (n, i) { return '<div class="li"><div class="li-ic"><i class="ph-duotone ph-file"></i></div><div class="li-main"><b>' + esc(n) + '</b><small>Added to this campaign</small></div><button type="button" class="dots" data-rm-asset="' + i + '" aria-label="Remove ' + esc(n) + '"><i class="ph-bold ph-x"></i></button></div>'; }).join(''); }
   function partCard(p, state, manual, kind) {
     var k = p[0], s = state || {}, ok = !!s.ok;
     var acts = manual && !s.v ? '<button type="button" class="btn btn-sm btn-soft" data-' + kind + '-ai="' + k + '"><i class="ph-bold ph-sparkle"></i>Suggest with AI</button>'
@@ -740,7 +740,7 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.id === 'cw-pp-mine') { PP.mine = t.checked; ppConvo(); var c = $('#cw-pp-mine'); if (c) c.focus(); return; }
-    if (t.id === 'cw-upload') { Array.prototype.forEach.call(t.files, function (f) { R.assets.push(f.name); }); t.value = ''; assets(); save(); toast('Added to this campaign'); return; }
+    if (t.id === 'cw-upload') { var up = t.files[0]; if (!up) return; var had = R.assets.indexOf(up.name) > -1; if (!had) R.assets.push(up.name); t.value = ''; assets(); save(); toast(had ? up.name + ' replaced with the new file' : up.name + ' added to this campaign'); return; } // one file at a time, the same name replaces the earlier file (QA B-301)
     if (t.dataset.ev) { R.people.evidence = $$('[data-ev]:checked').map(function (c) { return c.dataset.ev; }); matches(); save(); return; }
     if (t.id === 'cw-claims') { R.claimsOk = t.checked; if (t.checked) err(7, ''); save(); return; }
   });
