@@ -62,11 +62,22 @@
     var add = $('.bp-add', box);
     media().forEach(function (a, n) { var b = document.createElement('button'); b.type = 'button'; b.className = 'thumb'; b.dataset.asset = a.name; b.dataset.mine = n; b.setAttribute('aria-label', 'Open ' + a.name); b.innerHTML = '<img src="' + esc(a.src) + '" alt="">'; box.insertBefore(b, add); });
   }
+  // the picture on the whole screen; a click or Esc goes back to the pop-up
+  function fullScreen(src, name) {
+    var from = document.activeElement, o = document.createElement('button'); o.type = 'button'; o.id = 'lk-full'; o.setAttribute('aria-label', 'Close full-size picture'); o.innerHTML = '<img src="' + esc(src) + '" alt="' + esc(name) + '"><span class="lk-x" aria-hidden="true"><i class="ph-bold ph-x"></i></span>';
+    var shut = function () { document.removeEventListener('keydown', key, true); o.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); };
+    var key = function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); shut(); } else if (e.key === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); } };
+    o.addEventListener('click', function (e) { e.stopPropagation(); shut(); }); document.addEventListener('keydown', key, true); document.body.appendChild(o); o.focus({ preventScroll: true });
+  }
   function openAsset(b) {
     var im = $('img', b), mine = b.dataset.mine, name = b.dataset.asset, logo = b.classList.contains('logo-mark');
-    var m = modal(name, (im ? '<img src="' + esc(im.src) + '" alt="' + esc(name) + '" style="display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:14px;margin-top:16px;background:#F5F2F5">' : '<span class="logo-mark" style="width:180px;height:180px;font-size:42px;margin:20px auto 0">' + b.innerHTML + '</span>')
+    var m = modal(name, (im ? '<button type="button" class="lk-pic" data-full aria-label="Open ' + esc(name) + ' full screen"><img src="' + esc(im.src) + '" alt="' + esc(name) + '"></button>' : '<span class="logo-mark" style="width:180px;height:180px;font-size:42px;margin:20px auto 0">' + b.innerHTML + '</span>')
       + '<p class="muted small mt-12">' + (logo ? 'Your logo. It shows on your profile, campaigns and messages.' : mine != null ? 'Added by you.' : 'From your content library.') + '</p>'
       + foot(mine != null ? '<button type="button" class="btn btn-ghost" data-del><i class="ph-bold ph-trash"></i>Remove</button>' : logo ? '<button type="button" class="btn btn-ghost" data-logo><i class="ph-bold ph-pencil-simple"></i>Edit logo</button>' : '<a class="btn btn-ghost" href="../library/"><i class="ph-bold ph-folder-open"></i>Open library</a>', im ? '<a class="btn btn-primary" download="' + esc(mine != null ? name.replace(/\.[^.]+$/, '') + '.jpg' : name + '.jpg') + '" href="' + esc(im.src) + '"><i class="ph-bold ph-download-simple"></i>Download</a>' : '<button type="button" class="btn btn-primary" data-close>Close</button>'));
+    if (im) { // the pop-up takes the shape of the picture, as large as the screen allows, with no empty sides (QA B-303)
+      var w = im.naturalWidth || 1, h = im.naturalHeight || 1; m.firstChild.style.cssText = '--r:' + (w / h).toFixed(4) + ';--w:min(calc((100dvh - 290px) * var(--r)),' + Math.round(Math.max(w * 1.4, 300)) + 'px,900px);width:min(100%,max(380px,calc(var(--w) + 56px)))';
+      on(m, '[data-full]', function () { fullScreen(im.src, name); });
+    }
     on(m, '[data-logo]', function () { hide(); change('logo'); });
     on(m, '[data-del]', function () { var a = media(); a.splice(+mine, 1); set({ media: a }); hide(); drawMedia(); toast(name + ' removed'); });
   }
