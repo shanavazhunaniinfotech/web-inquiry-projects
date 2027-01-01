@@ -638,9 +638,12 @@
       if (t._fm === 1 && (over() || [...t.tBodies[0].rows].some(r => r.offsetHeight > 112))) set(2);
     };
     const ro = new ResizeObserver(es => es.forEach(e => { const t = e.target.querySelector(':scope > .tbl'); if (t && t._fx !== e.target.clientWidth + '/' + innerWidth) { t._fx = e.target.clientWidth + '/' + innerWidth; fit(t); } }));
+    // on phones two details share a line: one that would sit alone gets its own short line
+    const LONG = role === 'admin' ? ['Alert', 'Subject', 'Email', 'What they asked', "Where it's used", 'What the AI flagged', 'Why'] : ['Why'];
+    const solo = r => { let open = null; const alone = new Set(), cs = [...r.cells].slice(1).filter(c => c.dataset.th); cs.forEach(c => { if (c.classList.contains('is-wide') || LONG.includes(c.dataset.th)) { if (open) alone.add(open); open = null; } else open = open ? null : c; }); if (open) alone.add(open); cs.forEach(c => c.classList.toggle('is-solo', alone.has(c))); };
     const go = () => $$('.content .tbl-wrap > .tbl:not(.cl-tbl):not(.sx-hours)').forEach(t => {
       const h = $$('thead th', t).map(x => x.textContent.trim());
-      $$('tbody tr', t).forEach(r => { if (r.cells.length !== h.length) return; [...r.cells].forEach((c, i) => { if (c.dataset.th !== h[i]) c.dataset.th = h[i]; const b = i && c.querySelector(':scope > .badge'); c.classList.toggle('is-wide', !!b && b.textContent.trim().length > 16); }); });   // a long label gets room for one line
+      $$('tbody tr', t).forEach(r => { if (r.cells.length !== h.length) return; [...r.cells].forEach((c, i) => { if (c.dataset.th !== h[i]) c.dataset.th = h[i]; const b = i && c.querySelector(':scope > .badge'); c.classList.toggle('is-wide', !!b && b.textContent.trim().length > 16); }); solo(r); });   // a long label gets room for one line
       if (t.tFoot) [...t.tFoot.rows].forEach(r => { let i = 0; [...r.cells].forEach((c, k) => { const l = k ? h[i] || '' : ''; i += c.colSpan; if (c.dataset.th !== l) c.dataset.th = l; }); });   // the totals row
       if (!t._ro) { t._ro = 1; ro.observe(t.parentElement); }
       fit(t);
