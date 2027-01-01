@@ -46,7 +46,6 @@ section{position:relative;padding-block:var(--pad)}
 /* script.js moves these from 0 to 1 while you scroll. Without script they stay at 1. */
 section{--go:1;--in:1}
 main{overflow-x:clip}
-.services{scroll-margin-top:calc(var(--header)*-1)}   /* this fills the screen, so its menu link lands at the top */
 
 /* Headline words slide up from behind a line, letters swing in */
 [data-words] span{display:inline-block;overflow:clip;overflow-clip-margin:.14em;vertical-align:top}
@@ -111,19 +110,18 @@ main{overflow-x:clip}
 .ticker i{flex:none;width:clamp(84px,8vw,130px);height:clamp(34px,2.6vw,44px);margin-inline:26px;border-radius:99px;overflow:hidden}
 .ticker img{width:100%;height:100%;object-fit:cover}
 
-/* Services: one large photo in the middle, four smaller ones around it */
-.services{padding:0;--side:25vw;--gap:14px;--edge:24px;--mid:calc(var(--edge) + var(--side) + var(--gap))}
-.whole{position:absolute;inset:0;clip-path:inset(var(--header) var(--mid) var(--edge) round 36px)}
-.whole img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;transform:translateY(16%)}
-.whole::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(90 37 128) 17%,rgb(90 37 128/.5) 30%,transparent 42%,transparent 62%,rgb(42 16 64/.92) 84%)}
-.whole-in{position:absolute;inset:calc(var(--header) + 32px) calc(var(--mid) + 20px) calc(var(--edge) + 34px);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;color:var(--white)}
-.whole-in h3{font-size:clamp(1.5rem,1.8vw,2rem)}.whole-in p{margin:10px auto 20px;max-width:24em;line-height:1.4}
-.tiles{position:absolute;inset:var(--header) var(--edge) var(--edge);display:grid;grid-template:1fr 1fr/var(--side) var(--side);justify-content:space-between;gap:var(--gap);pointer-events:none}
-.tile{position:relative;display:flex;align-items:end;border-radius:36px;overflow:hidden;color:var(--white);background:var(--deep);pointer-events:auto}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}.tile:hover img{transform:scale(1.09)}
-.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgb(42 16 64/.94) 20%,rgb(42 16 64/.66) 44%,transparent 62%)}
-.tile>div{position:relative;z-index:1;padding:26px}
-.tile p{margin:8px 0 16px;font-size:1.0625rem;line-height:1.35}
+/* Services: one large photo in the middle, two on each side. Photos stay clear, text sits on white panels */
+.services{padding-inline:24px}
+.services .top{width:min(1600px,100% - 48px);margin-inline:auto;margin-bottom:36px}.services .top h2{max-width:none}.services .top p{max-width:20em;font-size:1.125rem}
+.tiles{display:grid;grid-template:1fr 1fr/25vw 1fr 25vw;gap:16px;height:clamp(570px,100vh - 300px,740px)}
+.tile{position:relative;display:flex;align-items:end;padding:12px;border-radius:36px;overflow:hidden;background:#EFEDEA}
+.tile-big{grid-area:1/2/3/3;justify-content:center;padding:20px}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;transition:transform 1s var(--ease)}.tile:hover img{transform:scale(1.06)}
+.tile>div{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px;width:100%;padding:16px 16px 16px 22px;border-radius:26px;background:var(--white)}
+.tile h3{align-self:end}.tile p{align-self:start;font-size:1rem;line-height:1.35}
+.tile .btn{grid-area:1/2/3/3;--fill:var(--ink)}.tile .btn:hover{color:var(--white)}.tile .btn-sm{gap:8px;padding:8px 18px}.tile .btn-sm svg{width:14px;height:14px}
+.tile-big>div{max-width:780px;padding:24px 24px 24px 30px;column-gap:28px}.tile-big h3{font-size:clamp(1.5rem,1.8vw,2rem)}.tile-big p{max-width:25em;font-size:1.0625rem}
+@media (max-width:1440px){.tile-big>div{display:block}.tile-big .btn{width:100%;margin-top:16px}}
 
 /* Before and after: one large and two small photos, each with its own handle */
 .ba .top h2{max-width:none}.ba .top p{max-width:21em;font-size:1.125rem}
@@ -256,23 +254,15 @@ legend{padding:0;margin-bottom:22px;font:800 clamp(1.5rem,1.8vw,1.95rem)/1.1 var
 .happy .wrap{position:absolute;left:0;right:0;bottom:64px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:48px;align-items:end}
 .happy p{font-size:1.25rem;line-height:1.4;max-width:24em}
 
-/* Locations: a row of tall photos, one per city. The one you point at opens wide; a click starts a booking */
-.locs .top h2{max-width:none}.locs .top p{font-size:1.125rem}
-.cities{--wide:clamp(420px,36vw,660px);display:flex;gap:12px;height:clamp(440px,60vh,600px)}
-.cities li{flex:1 1 0;min-width:0;transition:flex-basis .6s var(--ease)}
-.cities li.open{flex-basis:var(--wide)}
-.cities a{position:relative;display:block;height:100%;border-radius:36px;overflow:hidden;background:var(--deep);color:var(--white);text-decoration:none}
-.cities img{position:absolute;left:50%;top:0;width:calc(var(--wide) + 120px);max-width:none;height:100%;object-fit:cover;transform:translateX(-50%)}
-.cities a::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgb(42 16 64/.88));transition:opacity .4s}
-.cities li.open a::after{opacity:.85}
-.city-tab,.city-open{position:absolute;z-index:1;bottom:30px;font-family:var(--head);white-space:nowrap;transition:opacity .3s}
-.city-tab{left:50%;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-size:clamp(1.5rem,1.9vw,2.1rem);font-weight:750;line-height:1;letter-spacing:-.01em}
-.city-open{left:34px;display:grid;justify-items:start;gap:18px;opacity:0}
-.city-open b{font-size:clamp(2.5rem,3.9vw,4.5rem);font-weight:750;line-height:1;letter-spacing:-.02em}
-.city-go{display:flex;align-items:center;gap:12px;min-height:58px;padding:0 28px;border-radius:99px;background:var(--yellow);color:var(--ink);font-weight:650;font-size:1.0625rem;transition:background-color .3s}
-.city-go svg{width:20px;height:20px;transition:transform .35s var(--ease)}
-.cities li.open .city-tab{opacity:0}.cities li.open .city-open{opacity:1;transition-delay:.22s}
-.cities a:hover .city-go{background:var(--white)}.cities a:hover .city-go svg{transform:translateX(5px)}
+/* Locations: a white panel beside a real map; the panel moves the map and starts a booking */
+.map{position:relative;height:clamp(620px,76vh,740px);border-radius:40px;overflow:hidden;background:#E8EDE9}
+.map iframe{position:absolute;left:150px;top:0;width:calc(100% - 150px);height:100%;border:0}   /* starts under the panel, which covers Google's own label */
+.map-card{position:absolute;inset:0 auto 0 0;display:flex;flex-direction:column;width:470px;padding:44px 40px 36px;border-radius:0 40px 40px 0;background:var(--white);box-shadow:0 0 50px rgb(26 11 36/.2)}
+.map-card h2{font-size:clamp(2.1rem,2.6vw,3rem)}.map-card>p{margin:14px 0 20px;font-size:1.1875rem}
+.cities{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cities button{min-height:54px;border:1.5px solid #DDD8D3;border-radius:16px;background:var(--white);color:var(--ink);font-weight:600;font-size:1.0625rem;transition:background-color .25s,border-color .25s}
+.cities button:hover{border-color:var(--ink)}.cities button[aria-pressed=true]{border-color:var(--yellow);background:var(--yellow)}
+.map-card .btn{margin-top:auto}.map-card p.else{margin:16px 0 0;font-size:1.0625rem;text-align:center}
 
 /* FAQs: a curious dog on the left, solid question cards on the right */
 .faqs{background:var(--mist)}

@@ -270,14 +270,17 @@
   quickCity.addEventListener('change', () => setCity(quickCity.value));
   $('[data-quick]').addEventListener('click', () => show(ready[0]() ? 1 : 0, false));
 
-  // Locations: the city you point at opens wide, a click starts a booking with that city filled in
-  const cities = $$('.cities li');
-  cities.forEach(li => {
-    const open = () => cities.forEach(o => o.classList.toggle('open', o === li));
-    li.addEventListener('pointerenter', open);
-    li.addEventListener('focusin', open);
-    li.addEventListener('click', () => setCity($('a', li).dataset.city));
-  });
+  // Locations: pick a city to move the map, then book with that city filled in
+  const cities = $$('.cities button'), map = $('.map iframe'), bookCity = $('[data-bookcity]');
+  let place = 'Phoenix';
+  cities.forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.city === place) return;
+    place = b.dataset.city;
+    cities.forEach(o => o.setAttribute('aria-pressed', o === b));
+    $('span', bookCity).textContent = `Book in ${place}`;
+    map.src = `https://www.google.com/maps?q=${place},+AZ&z=${place === 'Phoenix' ? 10 : 11}&output=embed`;
+  }));
+  bookCity.addEventListener('click', () => setCity(place));
 
   $('#year').textContent = new Date().getFullYear();
 })();
