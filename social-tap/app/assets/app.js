@@ -632,18 +632,29 @@
       if (t._fw !== innerWidth) { t._fw = innerWidth; t._fm = 0; }
       const set = m => { t._fm = m; t.classList.toggle('is-slim', m === 1); t.classList.toggle('is-cards', m === 2); };
       const over = () => w.scrollWidth - w.clientWidth > 1;
-      if (innerWidth <= (t.matches('.sx-mini') ? 680 : 1000) && n > 3) return set(2);
-      if (t._fm === 2) return set(2);                       // the same look on every page of the list
+      // as many columns as there are details, so they share the full width of the card (Admin A-079, A-083, A-086)
+      const cols = () => { if (innerWidth <= 680) return; const W = w.clientWidth - 16, M = Math.max(1, Math.floor(W / 148)), LG = /^(Alert|Subject|Email|What they asked|Where it's used|What the AI flagged)$/;
+        const rs = [...t.tBodies[0].rows].map(r => [...r.cells].slice(1).filter(c => c.dataset.th && c.dataset.th !== 'Why').map(c => role === 'admin' && LG.test(c.dataset.th) ? [2, 2] : [1, c.classList.contains('is-wide') ? 2 : 1]));
+        const sum = (l, k) => l.reduce((n, x) => n + x[k], 0), most = Math.max(1, ...rs.map(l => sum(l, 0))), roomy = W / most >= 190, k = roomy ? 0 : 1, all = Math.max(1, ...rs.map(l => sum(l, k)));
+        // the number of columns that leaves the least empty room at the end of a line
+        const gap = n => rs.reduce((g, l) => { let x = 0; l.forEach(c => { const s = Math.min(c[k], n); if (x + s > n) { g += 3 * (n - x); x = 0; } x += s; }); return g + (l.length ? n - x : 0); }, 0);
+        let best = Math.min(all, M); if (all > M) for (let n = M; n >= Math.max(2, Math.ceil(all / 3)); n--) if (gap(n) < gap(best)) best = n;
+        t.classList.toggle('is-roomy', roomy); t.style.setProperty('--cn', best); };
+      // short texts on one line, when the list still fits and gets no taller (Admin A-080, A-087)
+      const tight = () => { t.classList.remove('is-tight'); if (t._fm === 2 || getComputedStyle(t).tableLayout === 'fixed') return; const h = t.offsetHeight, m = t._fm, bad = () => over() || t.offsetHeight >= h; t.classList.add('is-tight'); if (bad() && !m) set(1); if (bad()) { t.classList.remove('is-tight'); set(m); } };
+      if (innerWidth <= (t.matches('.sx-mini') ? 680 : 1000) && n > 3) { set(2); return cols(); }
+      if (t._fm === 2) { set(2); return cols(); }                       // the same look on every page of the list
       set(t._fm); if (!t._fm && over()) set(1);
-      if (t._fm === 1 && (over() || [...t.tBodies[0].rows].some(r => r.offsetHeight > 112))) set(2);
+      if (t._fm === 1 && (over() || [...t.tBodies[0].rows].some(r => r.offsetHeight > 112))) { set(2); cols(); }
+      tight();
     };
     const ro = new ResizeObserver(es => es.forEach(e => { const t = e.target.querySelector(':scope > .tbl'); if (t && t._fx !== e.target.clientWidth + '/' + innerWidth) { t._fx = e.target.clientWidth + '/' + innerWidth; fit(t); } }));
     // on phones two details share a line: one that would sit alone gets its own short line
-    const LONG = role === 'admin' ? ['Alert', 'Subject', 'Email', 'What they asked', "Where it's used", 'What the AI flagged', 'Why'] : ['Why'];
+    const LONG = role === 'admin' ? ['Alert', 'Subject', 'Email', 'What they asked', "Where it's used", 'What the AI flagged', 'Why', 'Subject (sample)', 'Decision'] : ['Why'];
     const solo = r => { let open = null; const alone = new Set(), cs = [...r.cells].slice(1).filter(c => c.dataset.th); cs.forEach(c => { if (c.classList.contains('is-wide') || LONG.includes(c.dataset.th)) { if (open) alone.add(open); open = null; } else open = open ? null : c; }); if (open) alone.add(open); cs.forEach(c => c.classList.toggle('is-solo', alone.has(c))); };
     const go = () => $$('.content .tbl-wrap > .tbl:not(.cl-tbl):not(.sx-hours)').forEach(t => {
       const h = $$('thead th', t).map(x => x.textContent.trim());
-      $$('tbody tr', t).forEach(r => { if (r.cells.length !== h.length) return; [...r.cells].forEach((c, i) => { if (c.dataset.th !== h[i]) c.dataset.th = h[i]; const b = i && c.querySelector(':scope > .badge'); c.classList.toggle('is-wide', !!b && b.textContent.trim().length > 16); }); solo(r); });   // a long label gets room for one line
+      $$('tbody tr', t).forEach(r => { if (r.cells.length !== h.length) return; [...r.cells].forEach((c, i) => { if (c.dataset.th !== h[i]) c.dataset.th = h[i]; const b = i && c.querySelector(':scope > .badge'); c.classList.toggle('is-wide', !!b && b.textContent.trim().length > 16); c.classList.toggle('is-nw', c.textContent.trim().length < 27); }); solo(r); });   // a long label gets room for one line
       if (t.tFoot) [...t.tFoot.rows].forEach(r => { let i = 0; [...r.cells].forEach((c, k) => { const l = k ? h[i] || '' : ''; i += c.colSpan; if (c.dataset.th !== l) c.dataset.th = l; }); });   // the totals row
       if (!t._ro) { t._ro = 1; ro.observe(t.parentElement); }
       fit(t);
