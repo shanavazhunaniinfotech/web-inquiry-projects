@@ -270,8 +270,14 @@
   quickCity.addEventListener('change', () => setCity(quickCity.value));
   $('[data-quick]').addEventListener('click', () => show(ready[0]() ? 1 : 0, false));
 
-  // A city starts a booking with that city filled in
-  $$('.cities a').forEach(a => a.addEventListener('click', () => setCity(a.dataset.city)));
+  // Locations: the city you point at opens wide, a click starts a booking with that city filled in
+  const cities = $$('.cities li');
+  cities.forEach(li => {
+    const open = () => cities.forEach(o => o.classList.toggle('open', o === li));
+    li.addEventListener('pointerenter', open);
+    li.addEventListener('focusin', open);
+    li.addEventListener('click', () => setCity($('a', li).dataset.city));
+  });
 
   $('#year').textContent = new Date().getFullYear();
 })();

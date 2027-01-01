@@ -256,19 +256,23 @@ legend{padding:0;margin-bottom:22px;font:800 clamp(1.5rem,1.8vw,1.95rem)/1.1 var
 .happy .wrap{position:absolute;left:0;right:0;bottom:64px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:48px;align-items:end}
 .happy p{font-size:1.25rem;line-height:1.4;max-width:24em}
 
-/* Locations: a desert photo with solid color tiles around it; every city starts a booking */
-.valley{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(190px,26vh,250px);gap:16px}
-.valley-pic{position:relative;grid-area:1/1/3/3;display:flex;align-items:end;padding:44px;border-radius:40px;overflow:hidden;color:var(--white)}
-.valley-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 30%;transition:transform 1.2s var(--ease)}.valley-pic:hover img{transform:scale(1.04)}
-.valley-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgb(42 16 64/.66) 62%,rgb(42 16 64/.92))}
-.valley-pic>div{position:relative;z-index:1}.valley-pic p{margin:14px 0 24px;max-width:27em;line-height:1.45}
-.cities{display:contents}
-.cities li{--bg:var(--mist);--fg:var(--ink);display:grid}
-.cities li:is(:nth-child(1),:nth-child(6)){--bg:var(--yellow)}.cities li:is(:nth-child(4),:nth-child(7)){--bg:var(--pink)}.cities li:is(:nth-child(3),:nth-child(8)){--bg:var(--violet);--fg:var(--white)}
-.cities a{display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:start;padding:22px 22px 24px 28px;border-radius:40px;background:var(--bg);color:var(--fg);font:750 clamp(1.5rem,2vw,2.25rem)/1 var(--head);letter-spacing:-.015em;text-decoration:none;transition:background-color .35s,color .35s,border-radius .45s var(--ease)}
-.cities span{align-self:end;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--white);color:var(--violet);transition:transform .45s var(--ease)}
-.cities svg{width:24px;height:24px}
-.cities a:hover{background:var(--deep);color:var(--white);border-radius:40px 110px 40px 40px}.cities a:hover span{transform:rotate(-45deg)}
+/* Locations: a row of tall photos, one per city. The one you point at opens wide; a click starts a booking */
+.locs .top h2{max-width:none}.locs .top p{font-size:1.125rem}
+.cities{--wide:clamp(420px,36vw,660px);display:flex;gap:12px;height:clamp(440px,60vh,600px)}
+.cities li{flex:1 1 0;min-width:0;transition:flex-basis .6s var(--ease)}
+.cities li.open{flex-basis:var(--wide)}
+.cities a{position:relative;display:block;height:100%;border-radius:36px;overflow:hidden;background:var(--deep);color:var(--white);text-decoration:none}
+.cities img{position:absolute;left:50%;top:0;width:calc(var(--wide) + 120px);max-width:none;height:100%;object-fit:cover;transform:translateX(-50%)}
+.cities a::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgb(42 16 64/.88));transition:opacity .4s}
+.cities li.open a::after{opacity:.85}
+.city-tab,.city-open{position:absolute;z-index:1;bottom:30px;font-family:var(--head);white-space:nowrap;transition:opacity .3s}
+.city-tab{left:50%;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-size:clamp(1.5rem,1.9vw,2.1rem);font-weight:750;line-height:1;letter-spacing:-.01em}
+.city-open{left:34px;display:grid;justify-items:start;gap:18px;opacity:0}
+.city-open b{font-size:clamp(2.5rem,3.9vw,4.5rem);font-weight:750;line-height:1;letter-spacing:-.02em}
+.city-go{display:flex;align-items:center;gap:12px;min-height:58px;padding:0 28px;border-radius:99px;background:var(--yellow);color:var(--ink);font-weight:650;font-size:1.0625rem;transition:background-color .3s}
+.city-go svg{width:20px;height:20px;transition:transform .35s var(--ease)}
+.cities li.open .city-tab{opacity:0}.cities li.open .city-open{opacity:1;transition-delay:.22s}
+.cities a:hover .city-go{background:var(--white)}.cities a:hover .city-go svg{transform:translateX(5px)}
 
 /* FAQs: a curious dog on the left, solid question cards on the right */
 .faqs{background:var(--mist)}
