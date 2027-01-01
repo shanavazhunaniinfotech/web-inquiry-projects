@@ -36,6 +36,7 @@
   const scrollToY = top => lenis ? lenis.scrollTo(top) : scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
 
   /* ---------- Everything that follows the scroll ---------- */
+  const phone = matchMedia('(max-width: 600px)'), bar = $('.bar');
   const hero = $('.hero'), film = $('.film'), how = $('.how'), climb = $$('.climb li'), book = $('.book'), final = $('.final');
   const through = el => { const r = el.getBoundingClientRect(); return [clamp(-r.top / (r.height - innerHeight)), r]; };
   const near = r => r.bottom > -200 && r.top < innerHeight + 200;
@@ -56,11 +57,16 @@
     const [fp, fr] = through(film);
     if (near(fr)) set(film, '--g', ease(clamp(fp / .82)));
 
+    bar.classList.toggle('show', scrollY > vh * .7 && (kr.top > vh * .6 || kr.bottom < vh * .5));
+
     const wr = how.getBoundingClientRect();
     if (!calm && near(wr)) {
       set(how, '--draw', clamp((vh * .8 - wr.top) / (wr.height * .92)));
       climb.forEach((li, n) => {
-        const k = clamp((vh * 1.05 - wr.top - wr.height * .16 - n * vh * .05) / (vh * .75));
+        // Side by side the steps follow the section; under each other every step follows its own place
+        const k = phone.matches
+          ? clamp((vh - wr.top - li.parentElement.offsetTop - li.offsetTop) / (vh * .5))
+          : clamp((vh * 1.05 - wr.top - wr.height * .16 - n * vh * .05) / (vh * .75));
         set(li, '--rise', 1 - (1 - k) ** 3);
         set(li, '--pop', ease(clamp(k * 3 - 2)));
       });
@@ -123,7 +129,7 @@
   $$('[data-words],[data-letters]').forEach(h => calm ? h.classList.add('in') : seen.observe(h));
 
   /* ---------- Menu shows where you are ---------- */
-  const links = $$('.nav a');
+  const links = $$('.nav a[href^="#"]');
   const spy = new IntersectionObserver(list => list.forEach(e => {
     const a = links.find(l => l.hash === '#' + e.target.id);
     a.classList.toggle('here', e.isIntersecting);
@@ -246,14 +252,14 @@
   $('[data-again]').addEventListener('click', () => { form.reset(); Object.keys(counts).forEach(k => { counts[k] = 0; }); draw(); show(0); });
 
   // Service cards put their carpet straight into the booking
-  $$('[data-add]').forEach(a => a.addEventListener('click', () => {
+  $$('[data-add]').forEach(a => { const label = a.innerHTML; a.addEventListener('click', () => {
     const k = a.dataset.add;
     if (k in counts) { if (!counts[k]) counts[k] = 1; }
     else $(`[name=extra][value="${k === 'pets' ? 'Pet spots' : 'Stains'}"]`).checked = true;
     draw(); show(0, false);
     a.textContent = 'Added';
-    setTimeout(() => { a.textContent = 'Add to my booking'; }, 2400);
-  }));
+    setTimeout(() => { a.innerHTML = label; }, 2400);
+  }); });
 
   // Keep the sticky bar out of the way of the on-screen keyboard
   form.addEventListener('focusin', e => { if (e.target.matches('input:not([type=radio]):not([type=checkbox]),select')) doc.classList.add('typing'); });
@@ -281,6 +287,12 @@
     map.src = `https://www.google.com/maps?q=${place},+AZ&z=${place === 'Phoenix' ? 10 : 11}&output=embed`;
   }));
   bookCity.addEventListener('click', () => setCity(place));
+
+  // When the booking stacks, these links go straight to the form instead of the photo above it
+  const stacked = matchMedia('(max-width: 860px), (max-width: 1180px) and (orientation: portrait)');
+  const aim = () => $$('[data-add],[data-quick],[data-bookcity],.bar .btn-yellow').forEach(a => { a.hash = stacked.matches ? '#booker' : '#book'; });
+  stacked.addEventListener('change', aim);
+  aim();
 
   $('#year').textContent = new Date().getFullYear();
 })();
