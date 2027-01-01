@@ -38,8 +38,8 @@
 
   /* ---------- Everything that follows the scroll ---------- */
   const hero = $('.hero'), services = $('.services'), how = $('.how'), climb = $$('.climb li');
-  const film = $('.film'), happy = $('.happy'), final = $('.final'), flow = $('.flow');
-  const arrive = [$('.ba'), $('.book'), $('.locs')], footer = $('.footer'), drift = [$('.reviews'), $('.about')];
+  const film = $('.film'), happy = $('.happy'), final = $('.final');
+  const book = $('.book'), drift = [$('.reviews'), $('.about')];
   const ticker = $('.ticker-in');
   const story = $('.story');
   const words = [];
@@ -69,9 +69,8 @@
     const [sp, sr] = through(services);
     if (near(sr)) set(services, '--go', calm ? 1 : ease(clamp(sp / .72)));
 
-    if (!calm) arrive.forEach(el => { const r = el.getBoundingClientRect(); if (near(r)) set(el, '--in', 1 - (1 - clamp((vh - r.top) / (vh * .78))) ** 2); });
-    const ur = flow.getBoundingClientRect();
-    if (near(ur)) set(flow, '--up', calm ? 1 : ease(clamp((vh * .95 - ur.top) / (vh * .6))));
+    const kr = book.getBoundingClientRect();
+    if (!calm && near(kr)) set(book, '--in', 1 - (1 - clamp((vh - kr.top) / (vh * .78))) ** 2);
 
     const [fp, fr] = through(film);
     if (near(fr)) set(film, '--g', ease(clamp(fp / .82)));
@@ -85,8 +84,6 @@
         set(li, '--pop', ease(clamp(k * 3 - 2)));
       });
     }
-    const br = footer.getBoundingClientRect();
-    if (!calm && near(br)) set(footer, '--in', ease(clamp((vh - br.top) / (br.height * .85))));
     if (!calm) drift.forEach(el => { const r = el.getBoundingClientRect(); if (near(r)) set(el, '--run', clamp((vh - r.top) / (vh + r.height))); });
 
     const [hp, hr] = through(happy);
@@ -133,95 +130,42 @@
     });
   }
 
-  /* ---------- Before and after slider ---------- */
-  const compare = document.querySelector('.compare');
-  const grip = compare.querySelector('.grip');
-  const split = { p: 50 };
-  const paint = () => {
-    const v = Math.round(split.p);
-    compare.style.setProperty('--p', split.p + '%');
-    grip.setAttribute('aria-valuenow', v);
-    grip.setAttribute('aria-valuetext', `${v}% before, ${100 - v}% after`);
-  };
-  const setSplit = v => {
-split.p = Math.min(97, Math.max(3, v)); paint();
-  };
-  let sweepId = 0;
-  const stopSplit = () => cancelAnimationFrame(sweepId);
-  const fromX = x => { const r = compare.getBoundingClientRect(); setSplit((x - r.left) / r.width * 100); };
-  let dragging = false, from = null;
-  compare.addEventListener('pointerdown', e => {
-    if (e.button) return;
-    dragging = true; stopSplit(); compare.setPointerCapture(e.pointerId);
-    // On touch, wait for a sideways move so a vertical scroll never moves the slider
-    from = e.pointerType === 'mouse' ? null : [e.clientX, e.clientY];
-    if (!from) fromX(e.clientX);
-  });
-  compare.addEventListener('pointermove', e => {
-    if (!dragging) return;
-    if (from) {
-      const dx = Math.abs(e.clientX - from[0]);
-      if (dx < 6 || dx < Math.abs(e.clientY - from[1])) return;
-      from = null;
-    }
-    fromX(e.clientX);
-  });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => compare.addEventListener(t, () => { dragging = false; }));
-  grip.addEventListener('keydown', e => {
-    const step = { ArrowLeft: -4, ArrowDown: -4, ArrowRight: 4, ArrowUp: 4, PageDown: -15, PageUp: 15 }[e.key];
-    if (step) setSplit(split.p + step);
-    else if (e.key === 'Home') setSplit(0);
-    else if (e.key === 'End') setSplit(100);
-    else return;
-    e.preventDefault(); stopSplit();
-  });
-  // One slow wipe from dirty to half clean, as a hint that the handle moves
-  const sweep = () => {
-    stopSplit();
-    if (calm) return setSplit(50);
-    const t0 = performance.now(), ms = 1400;
-    const tick = now => {
-      const t = Math.min(1, Math.max(0, (now - t0) / ms)), k = 1 - (1 - t) ** 4;
-      setSplit(97 - 47 * k);
-      if (t < 1) sweepId = requestAnimationFrame(tick);
+  /* ---------- Before and after: every photo has its own handle ---------- */
+  $$('.compare').forEach(box => {
+    const grip = $('.grip', box);
+    let at = 50, dragging = false, from = null;
+    const put = v => {
+      at = clamp(v, 3, 97);
+      const n = Math.round(at);
+      box.style.setProperty('--p', at + '%');
+      grip.setAttribute('aria-valuenow', n);
+      grip.setAttribute('aria-valuetext', `${n}% before, ${100 - n}% after`);
     };
-    sweepId = requestAnimationFrame(tick);
-  };
-
-  const alts = {
-    carpet: ['a living room rug with brown stains', 'the same rug looking soft, grey and clean'],
-    stairs: ['red stair carpet that looks grey and stained', 'the same red stair carpet looking bright and clean'],
-    rug: ['a patterned rug that looks brown and faded', 'the same rug with its colors bright again']
-  };
-  const tabs = $$('[role=tab]'), panel = $('#ba-panel'), peeks = $$('.peek');
-  const around = () => { const at = tabs.findIndex(t => t.tabIndex === 0); return [2, 1].map(n => tabs[(at + n) % 3]); };   // the samples left and right of the big one
-  const pick = async tab => {
-    const side = tab === around()[0] ? -1 : 1, same = tab.tabIndex === 0;
-    tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
-    panel.setAttribute('aria-labelledby', tab.id);
-    const set = tab.dataset.set;
-    const imgs = ['before', 'after'].map(s => { const i = new Image(); i.src = `assets/img/${set}-${s}.webp`; return i; });
-    await Promise.all(imgs.map(i => i.decode().catch(() => {})));
-    if (tab.getAttribute('aria-selected') !== 'true') return;
-    ['before', 'after'].forEach((s, n) => {
-      const el = compare.querySelector('.c-' + s);
-      el.src = imgs[n].src;
-      el.alt = `Sample image, ${s}: ${alts[set][n]}`;
+    const fromX = x => { const r = box.getBoundingClientRect(); put((x - r.left) / r.width * 100); };
+    box.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      dragging = true; box.setPointerCapture(e.pointerId);
+      // On touch, wait for a sideways move so a vertical scroll never moves the slider
+      from = e.pointerType === 'mouse' ? null : [e.clientX, e.clientY];
+      if (!from) fromX(e.clientX);
     });
-    peeks.forEach((p, n) => { $('img', p).src = `assets/img/${around()[n].dataset.set}-after.webp`; });
-    $$('[data-bg]').forEach(b => b.classList.toggle('on', b.dataset.bg === set));
-    if (!same && !calm) { panel.classList.remove('swap'); panel.style.setProperty('--from', side); void panel.offsetWidth; panel.classList.add('swap'); }
-    sweep();
-  };
-  peeks.forEach((p, n) => p.addEventListener('click', () => pick(around()[n])));
-  tabs.forEach((t, n) => {
-    t.addEventListener('click', () => pick(t));
-    t.addEventListener('keydown', e => {
-      const to = { ArrowDown: n + 1, ArrowUp: n - 1, ArrowRight: n + 1, ArrowLeft: n - 1, Home: 0, End: tabs.length - 1 }[e.key];
-      if (to === undefined) return;
+    box.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      if (from) {
+        const dx = Math.abs(e.clientX - from[0]);
+        if (dx < 6 || dx < Math.abs(e.clientY - from[1])) return;
+        from = null;
+      }
+      fromX(e.clientX);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => box.addEventListener(t, () => { dragging = false; }));
+    grip.addEventListener('keydown', e => {
+      const step = { ArrowLeft: -4, ArrowDown: -4, ArrowRight: 4, ArrowUp: 4, PageDown: -15, PageUp: 15 }[e.key];
+      if (step) put(at + step);
+      else if (e.key === 'Home') put(0);
+      else if (e.key === 'End') put(100);
+      else return;
       e.preventDefault();
-      const next = tabs[(to + tabs.length) % tabs.length];
-      next.focus(); pick(next);
     });
   });
 
@@ -230,14 +174,7 @@ split.p = Math.min(97, Math.max(3, v)); paint();
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); run(); } }, { threshold: amount });
     io.observe(el);
   };
-  once(compare, sweep, .45);
   $$('[data-words],[data-letters]').forEach(h => calm ? h.classList.add('in') : once(h, () => h.classList.add('in'), .25));
-  if (!calm) $$('.qa').forEach((q, n) => {
-    if (q.getBoundingClientRect().top < innerHeight) return;
-    q.style.setProperty('--i', n);
-    q.classList.add('far');
-    once(q.parentElement, () => setTimeout(() => q.classList.remove('far'), n * 90), .05);
-  });
 
   /* ---------- Menu shows where you are ---------- */
   const links = $$('.nav a');
@@ -387,17 +324,8 @@ split.p = Math.min(97, Math.max(3, v)); paint();
   quickCity.addEventListener('change', () => setCity(quickCity.value));
   $('[data-quick]').addEventListener('click', () => show(ready[0]() ? 1 : 0, false));
 
-  /* ---------- Locations: the chosen city name stands in the sky ---------- */
-  const cityButtons = $$('.cities button'), big = $('.city');
-  const go = city => {
-    cityButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.city === city));
-    $$('[data-spot]').forEach(s => { s.textContent = city; });
-    big.style.setProperty('--len', city.length);
-    big.innerHTML = [...city].map((c, n) => `<i style="--n:${n}">${c}</i>`).join('');
-  };
-  cityButtons.forEach(b => b.addEventListener('click', () => go(b.dataset.city)));
-  go('Phoenix');
-  $('[data-bookcity]').addEventListener('click', () => setCity($('[data-spot]').textContent));
+  // A city starts a booking with that city filled in
+  $$('.cities a').forEach(a => a.addEventListener('click', () => setCity(a.dataset.city)));
 
   $('#year').textContent = new Date().getFullYear();
 })();
