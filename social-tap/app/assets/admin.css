@@ -377,3 +377,14 @@ tr[data-id^="D-"] td:first-child, tr[data-id^="BC-"] td:first-child { white-spac
 .adm-bc .card > .field + .grid.mt-8 { margin-top: 18px !important; }
 .adm-box small.adm-box-all { font-weight: 500; font-size: 12px; }   /* A-079 */
 .adm-box.is-on small.adm-box-all { color: var(--muted); }
+/* A-064: the number boxes keep every label on one line */
+.adm-box small { white-space: nowrap; }
+@media (max-width: 400px), (min-width: 1101px) and (max-width: 1200px) { .adm-ov-stats .stat .stat-label { font-size: 12.5px; letter-spacing: -.015em; } }
+@media (min-width: 681px) and (max-width: 1320px) { .adm-box { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px; } }
+@media (min-width: 681px) and (max-width: 900px) { .adm-boxes:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+/* A-062: row cards in Admin: one more detail per line, and room for the longer texts */
+@media (min-width: 681px) { .is-cards.is-cards > tbody > tr { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); } }
+.is-cards > tbody > tr > td:is([data-th="Alert"], [data-th="Subject"], [data-th="Email"], [data-th="What they asked"], [data-th="Where it's used"], [data-th="What the AI flagged"]):not(:first-child) { grid-column: span 2; }
+@media (max-width: 680px) { [data-page="team"] .is-cards.is-cards.is-cards > tbody > tr > td[data-th=""]:last-child { grid-row: auto; grid-column: 1 / -1; justify-self: stretch; } [data-page="team"] .is-cards.is-cards.is-cards > tbody > tr > td[data-th=""]:last-child .btn { width: 100%; } [data-page="team"] .is-cards.is-cards.is-cards.is-cards > tbody > tr > td:first-child { padding-right: 0; } }
+.content .adm-ov-stats .stat .stat-label { white-space: nowrap; }
+.is-cards > tbody > tr > td:not(:first-child) .who { gap: 8px; }

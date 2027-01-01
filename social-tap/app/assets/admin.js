@@ -438,6 +438,8 @@
     const f = MB.querySelector('.modal-box'); if (f) f.scrollTop = 0;
     return MB;
   }
+  // the chosen role is explained under the box (A-063)
+  document.addEventListener('change', e => { if (e.target.matches('#ti-r, #mr-r')) e.target.closest('.field').querySelector('.hint').textContent = ROLES[e.target.value].d; });
   const field = (lbl, html, hint) => `<div class="field"><label>${lbl}</label>${html}${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
   const thread = t => `<div class="adm-thread">${t.map(m => `<div class="msg ${m[1]}"><div><div class="who-l">${esc(m[0])}</div><div class="bub">${esc(m[2])}<time>${esc(m[3])}</time></div></div></div>`).join('')}</div>`;
 
@@ -1469,7 +1471,7 @@
       cols: [{ h: 'Member', f: t => `<a class="who" href="../member/?id=${t.id}">${ini(t, '')}<div><b>${esc(t.n)}</b><small>${esc(t.email)}</small></div></a>`, csv: t => t.n }, { h: 'Role', f: t => `<span class="badge no-dot ${t.role === 'super' ? 'b-ink' : 'b-purple'}">${ROLES[t.role].n}</span>`, csv: t => ROLES[t.role].n }, { h: 'Open items', f: t => `<span class="num">${assigned(t.id)}</span>` }, { h: 'Two-step', f: t => t.st === 'Invited' ? '<span class="badge b-amber">Set up at first login</span>' : '<span class="badge b-green">On</span>' }, { h: 'Last active', f: t => t.last }, { h: 'Status', f: t => badge(t.st), csv: t => t.st }, { h: '', noexp: 1, cls: 'r', f: t => `<a class="btn btn-xs btn-ghost" href="../member/?id=${t.id}">View profile</a>` }],
       open: t => { location.href = '../member/?id=' + t.id; } });
     $('#tm-add').onclick = () => modal({ title: 'Invite a team member', sub: 'They get an email to set a password and two-step. Two-step is required for every admin.',
-      body: `<div class="grid g-2" style="gap:14px">${field('Full name', '<input class="input" id="ti-n" placeholder="e.g. Alex Green">')}${field('Work email', '<input class="input" id="ti-e" type="email" placeholder="name@socialtap.co.uk">')}</div>` + field('Role', `<select class="select" id="ti-r">${Object.entries(ROLES).map(([k5, r]) => `<option value="${k5}" ${k5 === 'support' ? 'selected' : ''}>${r.n}: ${r.d}</option>`).join('')}</select>`) + '<p class="adm-err" id="ti-x"></p>',
+      body: `<div class="grid g-2" style="gap:14px">${field('Full name', '<input class="input" id="ti-n" placeholder="e.g. Alex Green">')}${field('Work email', '<input class="input" id="ti-e" type="email" placeholder="name@socialtap.co.uk">')}</div>` + field('Role', `<select class="select" id="ti-r">${Object.entries(ROLES).map(([k5, r]) => `<option value="${k5}" ${k5 === 'support' ? 'selected' : ''}>${r.n}</option>`).join('')}</select>`, ROLES.support.d) + '<p class="adm-err" id="ti-x"></p>',
       foot: [{ l: 'Cancel' }, { l: 'Send invite', c: 'btn-primary', i: 'paper-plane-tilt', fn: m => {
         const n = $('#ti-n', m).value.trim(), e = $('#ti-e', m).value.trim(), r = $('#ti-r', m).value;
         if (n.split(' ').length < 2) { $('#ti-x', m).textContent = 'Add their first name and surname.'; return false; }
@@ -1504,7 +1506,7 @@
     mount('mp-ac', { noun: 'actions', per: 10, rows: logs().filter(l => l.by === t.id), cols: [{ h: 'When', f: l => l.at }, { h: 'Action', f: l => `<b>${esc(l.act)}</b>` }, { h: 'On', f: l => esc(l.target) }, { h: 'Area', f: l => l.type }] });
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-mtab]'); if (b) { const tb = $(`[data-tabs="mp"] [data-tab="${b.dataset.mtab}"]`); if (tb) tb.click(); return; }
-      if (e.target.closest('[data-mp="role"]')) modal({ title: 'Change ' + esc(t.n) + '\'s role', body: field('Role', `<select class="select" id="mr-r">${Object.entries(ROLES).map(([k6, r]) => `<option value="${k6}" ${k6 === t.role ? 'selected' : ''}>${r.n}: ${r.d}</option>`).join('')}</select>`),
+      if (e.target.closest('[data-mp="role"]')) modal({ title: 'Change ' + esc(t.n) + '\'s role', body: field('Role', `<select class="select" id="mr-r">${Object.entries(ROLES).map(([k6, r]) => `<option value="${k6}" ${k6 === t.role ? 'selected' : ''}>${r.n}</option>`).join('')}</select>`, ROLES[t.role].d),
         foot: [{ l: 'Cancel' }, { l: 'Save role', c: 'btn-primary', fn: m => { const r = $('#mr-r', m).value; save('team', t, { role: r }); $('#mp-role').textContent = ROLES[r].n; toast(t.n + ' is now ' + ROLES[r].n); log('Changed role', t.n + ' → ' + ROLES[r].n, 'Team'); } }] });
     });
   };

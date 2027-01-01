@@ -625,14 +625,28 @@
     });
     go(); new MutationObserver(go).observe($('.main') || document.body, { childList: true, subtree: true });
   }
+  // tables never run off the side: cards on tablet and phone, and on wider screens tighter columns first, then cards (QA B-194, Admin A-062)
   function tableCards() {
-    if (role !== 'brand' && role !== 'creator') return;
+    const fit = t => {
+      const w = t.parentElement, n = t.tHead ? t.tHead.rows[0].cells.length : 0; if (!w.clientWidth) return;   // a closed tab is measured when it opens
+      if (t._fw !== innerWidth) { t._fw = innerWidth; t._fm = 0; }
+      const set = m => { t._fm = m; t.classList.toggle('is-slim', m === 1); t.classList.toggle('is-cards', m === 2); };
+      const over = () => w.scrollWidth - w.clientWidth > 1;
+      if (innerWidth <= 1000 && n > 3) return set(2);
+      if (t._fm === 2) return set(2);                       // the same look on every page of the list
+      set(t._fm); if (!t._fm && over()) set(1);
+      if (t._fm === 1 && (over() || [...t.tBodies[0].rows].some(r => r.offsetHeight > 112))) set(2);
+    };
+    const ro = new ResizeObserver(es => es.forEach(e => { const t = e.target.querySelector(':scope > .tbl'); if (t && t._fx !== e.target.clientWidth + '/' + innerWidth) { t._fx = e.target.clientWidth + '/' + innerWidth; fit(t); } }));
     const go = () => $$('.content .tbl-wrap > .tbl:not(.cl-tbl):not(.sx-mini)').forEach(t => {
-      const h = $$('thead th', t).map(x => x.textContent.trim()); if (h.length < 4) return;
-      t.classList.add('is-cards');
+      const h = $$('thead th', t).map(x => x.textContent.trim());
       $$('tbody tr', t).forEach(r => { if (r.cells.length !== h.length) return; [...r.cells].forEach((c, i) => { if (c.dataset.th !== h[i]) c.dataset.th = h[i]; }); });
+      if (t.tFoot) [...t.tFoot.rows].forEach(r => { let i = 0; [...r.cells].forEach((c, k) => { const l = k ? h[i] || '' : ''; i += c.colSpan; if (c.dataset.th !== l) c.dataset.th = l; }); });   // the totals row
+      if (!t._ro) { t._ro = 1; ro.observe(t.parentElement); }
+      fit(t);
     });
     go(); new MutationObserver(go).observe($('.main') || document.body, { childList: true, subtree: true });
+    if (document.fonts) document.fonts.ready.then(() => { $$('.tbl').forEach(t => { t._fm = 0; }); go(); });
   }
 
   // ---------- settings: checked, saved in this browser and shown again (QA B-180, B-181) ----------
