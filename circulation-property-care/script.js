@@ -99,7 +99,7 @@ pb.onclick=function(){if(timer)return stopPlay();pb.setAttribute('aria-pressed',
 
 /* days per week */
 var D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],days=[1,0,1,0,1,0,0];
-var WV=['not sure how often yet','once a week','twice a week','3 times a week','4 times a week','every weekday','6 days a week','every day'];
+var WV=['Not sure yet','Once a week','Twice a week','3 times a week','4 times a week','Every weekday','6 days a week','Every day'];
 $('#days').innerHTML=D.map(function(d,i){return'<button type="button" data-d="'+i+'" aria-pressed="'+!!days[i]+'">'+d+'</button>'}).join('');
 function wk(){var n=days.reduce(function(a,b){return a+b},0),t=n==7?'Every day. The building never gets ahead of us.':n==5&&!days[5]&&!days[6]?'Every weekday, ready before your team is.':n==1?'One visit a week, on '+D[days.indexOf(1)]+'.':n?n+' visits a week, on '+D.filter(function(d,i){return days[i]}).join(', ')+'.':'Pick the days that suit your building.';$('#wkT').textContent=t;return n}
 $('#days').onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=+b.dataset.d;days[i]=days[i]?0:1;b.setAttribute('aria-pressed',!!days[i]);wk()};
@@ -168,7 +168,7 @@ function paint(){
  var sug=(!scope.length?['lobby','floors','p-final']:(p?phase.concat('glass','vents','facade'):r?['glass','carpet'].concat(route,'facade'):['lobby','p-final','floors'])).filter(function(k){return!has(k)}).slice(0,3);
  $('#drUh').textContent=scope.length?(p?'Goes well with a build clean':'Often added with this'):'Good places to start';
  $('.dr-u').hidden=!sug.length;$('#drU').innerHTML=sug.map(function(k){return row(k,1)}).join('');
- $('#qfScope').innerHTML=scope.length?'<b>Scope</b><ul>'+scope.map(function(k){return'<li>'+C[k].t+'</li>'}).join('')+'</ul><button type="button" data-open-scope>Edit scope</button>':'<button type="button" data-open-scope>Add rooms or build phases</button>'}
+ $('#qfScope').innerHTML=scope.length?'<b>Your scope:</b> '+scope.map(function(k){return C[k].t}).join(', ')+'. <button type="button" data-open-scope>Edit</button>':''}
 function add(k){if(!has(k))scope.push(k);paint();var s=$('.scope-btn');s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump')}
 document.addEventListener('click',function(e){var t=e.target.closest('button,a');if(!t)return;var d=t.dataset;
  if(d.goto)bd.to(+d.goto);
@@ -184,22 +184,29 @@ $('#drQ').onclick=function(){var r=scope.some(function(k){return route.indexOf(k
 document.addEventListener('keydown',function(e){if(e.key=='Escape'){if(dr.classList.contains('on'))close();else if(nav.classList.contains('on')){menu(false);bg.focus()}else if(mega.classList.contains('on')){mg(false);svB.focus()}}
  if(e.key=='Tab'&&dr.classList.contains('on')){var f=$$('button,a',dr).filter(function(x){return x.offsetParent}),a=document.activeElement;if(e.shiftKey&&a==f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&a==f[f.length-1]){e.preventDefault();f[0].focus()}}});
 
-/* quote: a sentence that fills in a ticket */
-var qf=$('#qf'),E=qf.elements,mc=document.createElement('canvas').getContext('2d');
-function fit(el){if(el.tagName!='SELECT')return;var s=getComputedStyle(el);mc.font=s.fontWeight+' '+s.fontSize+' Archivo,Arial';var t=el.options[el.selectedIndex]?el.options[el.selectedIndex].text:'';el.style.width=Math.ceil(mc.measureText(t).width*(1+parseFloat(s.letterSpacing||0)/parseFloat(s.fontSize)*1.6)+38)+'px'}
-var old={};
-function ticket(){$$('select',qf).forEach(fit);var dt=E.date.value?new Date(E.date.value+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'To be agreed',w=E.when.value,rows=[['For',E.role.value],['Space',E.space.value+', '+E.size.value],['Service',E.service.value=='Both'?'Commercial and post-construction':E.service.value],['When',w.charAt(0).toUpperCase()+w.slice(1)],['Start',dt],['Name',E.name.value.trim()||'Not added yet'],['Reply to',E.email.value.trim()||E.phone.value.trim()||'Not added yet']];
- $('#tkL').innerHTML=rows.map(function(r){return'<div><dt>'+r[0]+'</dt><dd></dd></div>'}).join('');$$('#tkL dd').forEach(function(d,i){d.textContent=rows[i][1];if(old[i]!==undefined&&old[i]!=rows[i][1])d.className='hit';old[i]=rows[i][1]})}
-function set(n,v){E[n].value=v;ticket()}
-function service(v){if(E.service.value!=v)E.service.value=v;when();ticket()}
-function when(){var pc=E.service.value=='Post-construction cleaning',was=E.when.value,o=pc?['in all three phases','for the rough clean','for the final clean','for the touch-up','not sure which phase yet']:WV.slice(1).concat('as a one-off',WV[0]);
- E.when.innerHTML=o.map(function(x){return'<option>'+x+'</option>'}).join('');E.when.value=o.indexOf(was)>-1?was:pc?o[0]:'every weekday'}
-qf.addEventListener('input',function(e){if(e.target.name=='service')when();if(e.target.name!='notes')ticket();e.target.removeAttribute('aria-invalid');var t=$('#tk');if(t.classList.contains('sent')){t.classList.remove('sent');$('#tkS').textContent='Draft, fills in as you type'}});
-when();ticket();if(document.fonts)document.fonts.ready.then(ticket);addEventListener('resize',ticket);
-$('#qq').onsubmit=function(e){e.preventDefault();service(this.elements.s.value);set('space',this.elements.space.value);$('#quote').scrollIntoView();E.name.focus({preventScroll:true})};
-qf.onsubmit=function(e){e.preventDefault();var bad=null;[[E.name,E.name.value.trim()],[E.email,E.email.validity.valid&&E.email.value]].forEach(function(x){if(x[1])x[0].removeAttribute('aria-invalid');else{x[0].setAttribute('aria-invalid',true);bad=bad||x[0]}});
+/* quote: one question per floor */
+var qf=$('#qf'),E=qf.elements,bld=$('#bld'),QS=$$('.qs',qf),FL=$$('.fl',bld),Q=['service','space','size','when'],at=0,tap=false,adv;
+function label(n){var c=$('input[name='+n+']:checked',qf);return c?c.nextSibling.textContent:''}
+function done(i){return i<4?!!E[Q[i]].value:qf.classList.contains('sent')}
+function firstOpen(){for(var i=0;i<4;i++)if(!done(i))return i;return 4}
+function light(){FL.forEach(function(f,i){var t=i<4?label(Q[i]):E.name.value.trim();f.classList.toggle('lit',done(i));f.classList.toggle('can',i!=at&&i<=firstOpen());if(t)$('text',f).textContent=i?t:E.service.value.replace(' cleaning','')});bld.classList.toggle('lit-all',qf.classList.contains('sent'))}
+function ask(i,focus){clearTimeout(adv);qf.classList.remove('sent');at=i;QS.forEach(function(q,j){q.classList.toggle('is-on',j==i)});$('#err').textContent='';$('#qBk').hidden=!i;$('#qN').textContent=(i+1)+' of 5';$('#qNx').textContent=i==4?'Request my quote':'Continue';$('#crd').style.transform='translateY('+(660-104*(i+1)+10)+'px)';light();if(focus)$('legend',QS[i]).focus({preventScroll:true})}
+function next(){if(at<4&&!done(at)){$('#err').textContent='Pick one to carry on.';return}ask(at+1,true)}
+function set(n,v){E[n].value=v;if(n!='role')ask(firstOpen())}
+function service(v){E.service.value=v;when();ask(firstOpen())}
+function when(){var pc=E.service.value=='Post-construction cleaning',was=E.when?E.when.value:'',o=pc?['In all three phases','For the rough clean','For the final clean','For the touch-up','Not sure yet']:['Every day','6 days a week','Every weekday','4 times a week','3 times a week','Twice a week','Once a week','Just once','Not sure yet'];
+ $('#whL').textContent=pc?'Which phase?':'How often?';$('#whD').textContent=pc?'Handover date, if you have one':'Start date, if you have one';
+ $('#whO').innerHTML=o.map(function(x){return'<label><input type="radio" name="when" value="'+x+'"'+(x==was?' checked':'')+'><span>'+x+'</span></label>'}).join('')}
+qf.addEventListener('pointerdown',function(e){tap=!!e.target.closest('.op label')});qf.addEventListener('keydown',function(){tap=false});
+qf.addEventListener('click',function(e){if(e.target.type!='radio')return;if(e.target.name=='service')when();$('#err').textContent='';light();clearTimeout(adv);if(tap&&at<3)adv=setTimeout(next,still?0:650)});
+qf.addEventListener('input',function(e){e.target.removeAttribute('aria-invalid');light()});
+$('#qBk').onclick=function(){ask(at-1,true)};$('#qEd').onclick=function(){ask(0,true)};
+FL.forEach(function(f,i){f.addEventListener('click',function(){if(f.classList.contains('can'))ask(i,true)})});
+when();ask(0);
+$('#qq').onsubmit=function(e){e.preventDefault();E.space.value=this.elements.space.value;service(this.elements.s.value);$('#quote').scrollIntoView();$('legend',QS[at]).focus({preventScroll:true})};
+qf.onsubmit=function(e){e.preventDefault();if(at<4)return next();if(firstOpen()<4)return ask(firstOpen(),true);var bad=null;[[E.name,E.name.value.trim()],[E.email,E.email.validity.valid&&E.email.value]].forEach(function(x){if(x[1])x[0].removeAttribute('aria-invalid');else{x[0].setAttribute('aria-invalid',true);bad=bad||x[0]}});
  if(bad){$('#err').textContent=bad==E.name?'Please add your name.':'Please add an email address we can reply to.';bad.focus();return}
- $('#err').textContent='';$('#tk').classList.add('sent');$('#tkS').textContent='Design preview: nothing was sent. On the live site this goes straight to your inbox.';$('#tkS').setAttribute('role','status');$('#tk').scrollIntoView({block:'center'})};
+ $('#err').textContent='';qf.classList.add('sent');light();$('#qOk').focus({preventScroll:true});var r=$('#qOk').getBoundingClientRect();if(r.top<90)$('#quote').scrollIntoView()};
 
 /* reviews: placeholders until the client supplies real ones */
 var R=[['They took our second floor from drywall dust to walkthrough-ready, and came back for the touch-up when the painters did.','General contractor','Post-construction clean','site','Before the walkthrough'],['I stopped getting emails about the restrooms. That’s the best review a cleaner can get.','Property manager','Shared areas','lobby','Lobby, Monday 7 am'],['We open at eight and the place is always done. Same crew, same standard, every week.','Office manager','Weekday office clean','desks','Desks, before anyone’s in'],['The glass was the last thing on my list. They had it done before I asked.','Building owner','Interior glass detail','crew2','Glass, both sides']],ri=0,dk=$('#deck'),pos=[['0px','0px','-4deg'],['22px','-8px','3deg'],['-18px','10px','-9deg'],['34px','6px','8deg']];
