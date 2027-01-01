@@ -19,35 +19,191 @@
     if (e.key === 'Escape' && nav.classList.contains('open')) { setNav(false); burger.focus(); }
   });
 
-  /* ---------- Scroll: header, and the vacuum that cleans the words ---------- */
-  const bye = $('.bye-rug');
-  const dust = $$('.crit', bye).map(el => ({ el, at: 0 }));
-  const measure = () => dust.forEach(d => { d.at = (d.el.offsetLeft ?? 0) || (d.el.getBoundingClientRect().left + 30); });
-  let last = 0, ticking = false;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+  /* ---------- Live carpet (WebGL). The pile lies down the way it was last brushed. ---------- */
+  const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  // State: rg = direction of the pile, b = how clean it is
+  const BRUSH = `precision highp float;uniform sampler2D s;uniform vec2 size,a,b,dir;uniform float rad;
+    void main(){vec2 uv=gl_FragCoord.xy/size;vec4 o=texture2D(s,uv);
+    vec2 k=vec2(size.x/size.y,1.),q=uv*k,A=a*k,B=b*k,d=B-A;
+    float t=clamp(dot(q-A,d)/max(dot(d,d),1e-6),0.,1.),m=1.-smoothstep(rad*.84,rad,distance(q,A+d*t));
+    gl_FragColor=vec4(mix(o.rg,dir*.5+.5,m),max(o.b,m),1.);}`;
+  const SHOW = `precision highp float;uniform sampler2D s,pile;uniform vec2 size;uniform float dpr;uniform vec3 color;uniform float band;
+    float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
+    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+    float fbm(vec2 p){return n(p)*.55+n(p*2.1)*.28+n(p*4.7)*.17;}
+    void main(){vec2 px=gl_FragCoord.xy/dpr,uv=gl_FragCoord.xy/size;
+    vec2 w=vec2(fbm(px/38.),fbm(px/38.+9.))-.5;
+    vec4 st=texture2D(s,uv+w*.006);vec2 nap=st.rg*2.-1.;float clean=st.b;
+    vec2 t=px/400.+w*.03;
+    float l=texture2D(pile,t).r*.5+texture2D(pile,t+nap*.011).r*.3+texture2D(pile,t+nap*.022).r*.2;
+    float shade=1.+dot(nap,vec2(.16,.97))*band+(fbm(px/190.)-.5)*.16;
+    float light=mix(.82,1.16,smoothstep(0.,1.1,uv.x*.55+uv.y*.6));
+    vec3 c=color*(.34+1.34*l)*shade*light+vec3(1.,.86,1.)*pow(l,5.)*.2*shade;
+    float spill=smoothstep(.56,.66,fbm(px/170.+3.));
+    vec3 g=vec3(dot(color,vec3(.34,.5,.16)));
+    vec3 dirt=mix(color*.5,g*.75+vec3(.13,.09,.06),.72)*(.42+1.15*l)*(.82+.4*fbm(px/90.))*(1.-.42*spill);
+    gl_FragColor=vec4(mix(dirt,c,clean),1.);}`;
+
+  const carpet = canvas => {
+    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, failIfMajorPerformanceCaveat: true });
+    if (!gl) return null;                                   // no graphics card: the CSS carpet stays
+    const program = src => {
+      const p = gl.createProgram();
+      [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, src]].forEach(([type, code]) => {
+        const sh = gl.createShader(type); gl.shaderSource(sh, code); gl.compileShader(sh); gl.attachShader(p, sh);
+      });
+      gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
+      const at = {};
+      return { p, u: n => at[n] ??= gl.getUniformLocation(p, n), ok: gl.getProgramParameter(p, gl.LINK_STATUS) };
+    };
+    const brush = program(BRUSH), view = program(SHOW);
+    if (!brush.ok || !view.ok) return null;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const texture = (wrap, min) => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      [[gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap], [gl.TEXTURE_MIN_FILTER, min], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+      return t;
+    };
+    const rgb = canvas.dataset.color.match(/../g).map(x => parseInt(x, 16) / 255);
+    const startClean = 'dirty' in canvas.dataset ? 0 : 1;
+    let w, h, sw, sh, dpr, state, pile, asked = false, run = 0;
+
+    const draw = () => {
+      asked = false;
+      if (!pile) return;
+      gl.useProgram(view.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, pile);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, state[0].t);
+      gl.uniform1i(view.u('s'), 0); gl.uniform1i(view.u('pile'), 1);
+      gl.uniform2f(view.u('size'), w, h); gl.uniform1f(view.u('dpr'), dpr); gl.uniform3fv(view.u('color'), rgb); gl.uniform1f(view.u('band'), canvas.dataset.band || .2);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    const ask = () => { if (!asked) { asked = true; requestAnimationFrame(draw); } };
+    // Points are 0..1 from the top left. Radius is a share of the height.
+    const stroke = (x0, y0, x1, y1, dx, dy, rad) => {
+      gl.useProgram(brush.p); gl.bindFramebuffer(gl.FRAMEBUFFER, state[1].f); gl.viewport(0, 0, sw, sh);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, state[0].t); gl.uniform1i(brush.u('s'), 0);
+      gl.uniform2f(brush.u('size'), sw, sh); gl.uniform2f(brush.u('a'), x0, 1 - y0); gl.uniform2f(brush.u('b'), x1, 1 - y1);
+      gl.uniform2f(brush.u('dir'), dx, -dy); gl.uniform1f(brush.u('rad'), rad);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      state.reverse(); ask();
+    };
+    const size = () => {
+      const r = canvas.getBoundingClientRect();
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      w = canvas.width = Math.round(r.width * dpr); h = canvas.height = Math.round(r.height * dpr);
+      sh = 400; sw = Math.round(sh * w / h);
+      gl.activeTexture(gl.TEXTURE0);
+      state = [0, 1].map(() => {
+        const t = texture(gl.CLAMP_TO_EDGE, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sw, sh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        gl.clearColor(.5, .5, startClean, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+        return { t, f };
+      });
+    };
+    // Vacuum the whole carpet, line by line
+    const vacuum = ms => {
+      const lanes = Math.max(3, Math.round(w / dpr / 165)), id = ++run, t0 = performance.now();
+      const half = .5 / lanes * w / h * 1.16;
+      const at = u => { const n = Math.min(lanes - 1, Math.floor(u * lanes)), f = u * lanes - n, up = n % 2; return [n, up ? 1.25 - f * 1.5 : -.25 + f * 1.5, up ? -1 : 1]; };
+      let last = 0;
+      const go = now => {
+        if (id !== run) return;
+        const u = ms ? clamp((now - t0) / ms) : 1, a = at(last), b = at(u);
+        for (let n = a[0]; n <= b[0]; n++) {
+          const d = n % 2 ? -1 : 1, x = (n + .5) / lanes;
+          stroke(x, n === a[0] ? a[1] : .5 - d * .75, x, n === b[0] ? b[1] : .5 + d * .75, 0, d, half);
+        }
+        last = u;
+        if (u < 1) requestAnimationFrame(go);
+      };
+      go(t0);
+    };
+    const img = new Image();
+    const ready = new Promise(res => {
+      img.onload = () => {
+        size();
+        gl.activeTexture(gl.TEXTURE1); pile = texture(gl.REPEAT, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+        ask(); res();
+      };
+    });
+    img.src = 'assets/img/pile.webp';
+    let prev = null;
+    canvas.parentElement.addEventListener('pointermove', e => {
+      if (!pile || e.pointerType === 'touch') return;
+      const r = canvas.getBoundingClientRect(), p = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+      if (prev) {
+        const dx = (p[0] - prev[0]) * r.width, dy = (p[1] - prev[1]) * r.height, len = Math.hypot(dx, dy);
+        if (len < 5) return;
+        stroke(...prev, ...p, dx / len, dy / len, 62 / r.height);
+      }
+      prev = p;
+    }, { passive: true });
+    canvas.parentElement.addEventListener('pointerleave', () => { prev = null; });
+    let wide = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== wide && pile) { wide = innerWidth; size(); vacuum(0); } });
+    return { ready, vacuum };
+  };
+  const rugs = $$('canvas.pile').map(carpet);
+  rugs[1]?.ready.then(() => rugs[1].vacuum(0));           // the runner is brushed before it rolls out
+  rugs[0]?.ready.then(() => rugs[0].vacuum(calm ? 0 : 3400));
+
+  /* ---------- Everything that follows the scroll ---------- */
+  const track = $('.track'), shots = $$('.shot'), names = $$('.name'), picks = $$('.picks button');
+  const film = $('.film'), runner = $('.runner');
+  const story = $('.story');
+  story.innerHTML = story.textContent.split(' ').map(t => `<span>${t}</span>`).join(' ');
+  const words = $$('span', story);
+  let scene = -1, ticking = false;
+  const through = el => { const r = el.getBoundingClientRect(); return [clamp(-r.top / (r.height - innerHeight)), r]; };
+  const near = r => r.bottom > -100 && r.top < innerHeight + 100;
   const onScroll = () => {
     ticking = false;
-    doc.classList.toggle('scrolled', scrollY > 60);
-    const r = bye.getBoundingClientRect();
-    if (r.bottom < -200 || r.top > innerHeight + 200) return;
-    // 0 when the rug enters, 1 when it is a little above the middle of the screen
-    const from = innerHeight * .92, to = innerHeight * .5 - r.height * .5 - innerHeight * .12;
-    const p = calm ? 1.2 : Math.max(0, Math.min(1.2, (from - r.top) / (from - to) * 1.2));
-    bye.style.setProperty('--p', p.toFixed(4));
-    bye.style.setProperty('--r', Math.max(-9, Math.min(9, (p - last) * 300)).toFixed(1));
-    last = p;
-    dust.forEach(d => d.el.classList.toggle('gone', p * r.width > d.at));
+    doc.classList.toggle('scrolled', scrollY > 40);
+
+    const [tp, tr] = through(track);
+    if (near(tr)) {
+      const pos = tp * (shots.length - .35), now = Math.min(shots.length - 1, Math.floor(pos + .25));
+      shots.forEach((el, n) => {
+        if (!n) return;
+        const v = clamp((pos - n + .5) / .5);
+        el.style.setProperty('--w', v.toFixed(3));
+        el.classList.toggle('full', v === 1);
+      });
+      picks.forEach((b, n) => $('i', b).style.setProperty('--f', clamp(pos + .25 - n).toFixed(3)));
+      if (now !== scene) {
+        scene = now;
+        names.forEach((el, n) => el.classList.toggle('on', n === now));
+        picks.forEach((b, n) => n === now ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+      }
+    }
+    const [fp, fr] = through(film);
+    if (near(fr)) { const g = clamp(fp / .8); film.style.setProperty('--g', (g * g * (3 - 2 * g)).toFixed(4)); }
+    const rr = runner.getBoundingClientRect();
+    if (near(rr)) runner.style.setProperty('--r', calm ? 1 : (clamp((innerHeight * 1.02 - rr.top) / (innerHeight * .72)) ** 1.15).toFixed(4));
+    const sr = story.getBoundingClientRect();
+    if (near(sr)) { const k = calm ? 1 : clamp((innerHeight * .86 - sr.top) / (innerHeight * .5 + sr.height * .5)); words.forEach((el, n) => el.classList.toggle('lit', n < k * words.length)); }
   };
   const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
   addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', () => { measure(); queue(); });
-  measure();
+  addEventListener('resize', queue);
   onScroll();
+  picks.forEach((b, n) => b.addEventListener('click', () => {
+    const r = track.getBoundingClientRect();
+    scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * clamp((n + .1) / (shots.length - .35)), behavior: calm ? 'auto' : 'smooth' });
+  }));
 
   /* ---------- Before and after slider ---------- */
   const compare = document.querySelector('.compare');
   const grip = compare.querySelector('.grip');
   const split = { p: 50 };
-  let lean = 0;
   const paint = () => {
     const v = Math.round(split.p);
     compare.style.setProperty('--p', split.p + '%');
@@ -55,12 +211,7 @@
     grip.setAttribute('aria-valuetext', `${v}% before, ${100 - v}% after`);
   };
   const setSplit = v => {
-    const next = Math.min(97, Math.max(3, v));
-    // The vacuum leans into the move, then stands up again
-    grip.style.setProperty('--r', Math.max(-12, Math.min(12, (next - split.p) * 4)));
-    clearTimeout(lean);
-    lean = setTimeout(() => grip.style.setProperty('--r', 0), 90);
-    split.p = next; paint();
+split.p = Math.min(97, Math.max(3, v)); paint();
   };
   let sweepId = 0;
   const stopSplit = () => cancelAnimationFrame(sweepId);
@@ -135,55 +286,47 @@
     });
   });
 
-  /* ---------- Hero: swap the lanes for one picture when the last lane is done ---------- */
-  const rug = document.querySelector('.rug');
-  const passes = $$('i', rug).flatMap(i => i.getAnimations()).map(a => a.finished);
-  Promise.all(passes).then(() => rug.classList.add('done')).catch(() => {});
-
   /* ---------- One-time moments when something arrives on screen ---------- */
   const once = (el, run, amount = .2) => {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); run(); } }, { threshold: amount });
     io.observe(el);
   };
   once(compare, sweep, .45);
-  if (!calm) {
-    const van = $('.s-van');
-    van.classList.add('wait');
-    once(van, () => van.classList.remove('wait'), .35);
-    const groups = ['.head', '.film-head h2', '.how h2', '.count', '.rail li', '.promise > *', '.locs-copy > *', '.pin', '.qa', '.about h2, .about-copy, .photo', '.final .wrap > *'];
-    groups.forEach(g => $$(g).forEach((el, n) => {
-      // Wrappers that already rotate or translate get the class on their first child
-      const t = el.matches('.rail li') ? el.firstElementChild : el;
-      if (el.matches('.pin')) return;
-      t.classList.add('rise');
-      t.style.setProperty('--d', Math.min(n, 5) * .07 + 's');
-      once(t, () => {
-        t.classList.add('in');
-        setTimeout(() => t.classList.remove('rise', 'in'), 1500);
-      }, .12);
-    }));
-  }
+  once($('.final'), () => rugs[2]?.ready.then(() => rugs[2].vacuum(calm ? 0 : 2600)), .3);
+  $$('[data-lanes]').forEach(el => once(el, () => {
+    el.classList.add('in');
+    setTimeout(() => el.classList.add('full'), 1700);
+  }, .05));
+  $$('.roads path').forEach(p => p.setAttribute('pathLength', 1));
+  const map = $('.map');
+  once(map, () => map.classList.add('in'), .3);
+  if (!calm) $$('.intro > *, .head > *, .says-top, .happy > div, .locs-in > div:first-child > *, .faqs-side > *, .qa, .desk, .final .wrap > *').forEach(el => {
+    el.classList.add('rise');
+    el.style.setProperty('--d', Math.min([...el.parentElement.children].indexOf(el), 5) * .08 + 's');
+    once(el, () => { el.classList.add('in'); setTimeout(() => el.classList.remove('rise', 'in'), 1700); }, .08);
+  });
 
-  /* ---------- Characters look at the pointer ---------- */
-  const crits = $$('.crit');
-  if (!calm && matchMedia('(hover: hover)').matches) {
-    addEventListener('pointermove', e => crits.forEach(c => {
-      const r = c.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      const a = Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2);
-      $('.eyes', c).setAttribute('transform', `translate(${(Math.cos(a) * 4 - 2).toFixed(1)} ${(Math.sin(a) * 4 - 1).toFixed(1)})`);
-    }), { passive: true });
-  }
+  /* ---------- Menu shows where you are ---------- */
+  const links = $$('.nav a');
+  const spy = new IntersectionObserver(list => list.forEach(e => {
+    const a = links.find(l => l.hash === '#' + e.target.id);
+    a.classList.toggle('here', e.isIntersecting);
+  }), { rootMargin: '-45% 0px -50%' });
+  links.forEach(l => spy.observe($(l.hash)));
 
-  /* ---------- Film ---------- */
-  const screen = $('.screen'), film = $('video', screen);
+  /* ---------- Film: plays quietly in view, button starts it over with controls ---------- */
+  const screen = $('.screen'), clip = $('video', screen);
+  new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) clip.pause();
+    else if (!calm && !screen.classList.contains('on')) clip.play().catch(() => {});
+  }, { threshold: .2 }).observe(screen);
   $('.play').addEventListener('click', () => {
     screen.classList.add('on');
-    film.controls = true;
-    film.play().catch(() => {});
-    film.focus();
+    clip.controls = true; clip.currentTime = 0;
+    clip.play().catch(() => {}); clip.focus();
+    const [, r] = through(film);
+    scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * .9, behavior: calm ? 'auto' : 'smooth' });
   });
-  film.addEventListener('ended', () => { screen.classList.remove('on'); film.controls = false; film.load(); });
 
   /* ---------- FAQs: one open at a time ---------- */
   const qas = $$('.qa');
@@ -195,15 +338,20 @@
     });
   }));
 
-  /* ---------- Reviews: drag with the mouse, swipe on touch ---------- */
-  const rail = $('.rail');
-  let grab = null;
-  rail.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !e.button) { grab = [e.clientX, rail.scrollLeft]; rail.classList.add('drag'); } });
-  addEventListener('pointermove', e => { if (grab) rail.scrollLeft = grab[1] - (e.clientX - grab[0]); });
-  addEventListener('pointerup', () => { grab = null; rail.classList.remove('drag'); });
+  /* ---------- Reviews: one at a time, words rise in ---------- */
+  const says = $$('.say');
+  says.forEach(s => {
+    const q = $('blockquote', s);
+    q.innerHTML = q.textContent.split(' ').map((t, n) => `<span><i style="--i:${n}">${t}</i></span>`).join(' ');
+  });
+  let said = 0;
+  $$('[data-say]').forEach(b => b.addEventListener('click', () => {
+    said = (said + Number(b.dataset.say) + says.length) % says.length;
+    says.forEach((s, n) => { s.hidden = n !== said; s.classList.toggle('on', n === said); });
+  }));
 
   /* ---------- Booking ---------- */
-  const form = $('#booker'), ticket = $('.ticket');
+  const form = $('#booker');
   const panes = $$('fieldset.pane', form), done = $('.done', form), dots = $$('.dots li', form);
   const next = $('[data-next]', form), back = $('[data-back]', form);
   const NAMES = { rooms: ['room', 'rooms'], halls: ['hallway', 'hallways'], stairs: ['set of stairs', 'sets of stairs'], rugs: ['area rug', 'area rugs'] };
@@ -226,23 +374,28 @@
 
   const val = n => (form.elements[n].value || '').trim();
   const extras = () => $$('[name=extra]:checked', form).map(i => i.value);
-  const put = (k, v, empty) => { $(`[data-t=${k}]`).textContent = v || empty; };
+  const put = (k, v, empty) => {
+    const el = $(`[data-t=${k}]`), text = v || empty;
+    if (el.textContent === text) return;
+    el.textContent = text;
+    el.classList.remove('new'); void el.offsetWidth; el.classList.add('new');
+  };
   const draw = () => {
     Object.entries(counts).forEach(([k, n]) => {
-      const out = $(`[data-out=${k}]`);
-      out.textContent = n;
-      out.closest('.count').classList.toggle('has', n > 0);
+      $$(`[data-out=${k}]`).forEach(out => {
+        out.textContent = n;
+        out.closest('.count')?.classList.toggle('has', n > 0);
+      });
     });
     put('what', Object.entries(counts).filter(([, n]) => n).map(([k, n]) => `${n} ${NAMES[k][n > 1 ? 1 : 0]}`).join(', '), 'Nothing added yet');
     put('extra', extras().join(', '), 'None');
     put('when', [val('day'), val('time')].filter(Boolean).join(', '), 'Not chosen yet');
     put('city', val('city'), 'Not chosen yet');
   };
-  const bump = () => { ticket.classList.remove('bump'); void ticket.offsetWidth; ticket.classList.add('bump'); };
   const add = (k, by) => {
     counts[k] = Math.max(0, Math.min(20, counts[k] + by));
     $('#e-what').hidden = true;
-    draw(); bump();
+    draw();
   };
   $$('[data-inc]').forEach(b => b.addEventListener('click', () => add(b.dataset.inc, 1)));
   $$('[data-dec]').forEach(b => b.addEventListener('click', () => add(b.dataset.dec, -1)));
@@ -283,8 +436,8 @@
     if (RULES[n] && e.target.getAttribute('aria-invalid') === 'true') check(n);
     if (n === 'extra') $('#e-what').hidden = true;
     if (val('day') && val('time')) $('#e-when').hidden = true;
+    if (n === 'city') quickCity.value = val('city');
     draw();
-    if (['extra', 'day', 'time', 'city'].includes(n)) bump();
   });
   $('[data-again]').addEventListener('click', () => { form.reset(); Object.keys(counts).forEach(k => { counts[k] = 0; }); draw(); show(0); });
 
@@ -295,8 +448,7 @@
     else $(`[name=extra][value="${k === 'pets' ? 'Pet spots' : 'Stains'}"]`).checked = true;
     draw(); show(0, false);
     a.textContent = 'Added';
-    a.classList.add('added');
-    setTimeout(() => { a.textContent = 'Add to my booking'; a.classList.remove('added'); }, 2400);
+    setTimeout(() => { a.textContent = 'Add to my booking'; }, 2400);
   }));
 
   // Keep the sticky bar out of the way of the on-screen keyboard
@@ -304,22 +456,32 @@
   form.addEventListener('focusout', () => doc.classList.remove('typing'));
   draw();
 
-  /* ---------- Locations: the van drives to the chosen city ---------- */
-  const pins = $$('.pin'), mapVan = $('.m-van');
-  const go = pin => {
-    pins.forEach(p => p.setAttribute('aria-pressed', p === pin));
-    const x = pin.style.getPropertyValue('--x');
-    mapVan.classList.toggle('back', parseFloat(x) < parseFloat(mapVan.style.getPropertyValue('--x')));
-    mapVan.style.setProperty('--x', x);
-    mapVan.style.setProperty('--y', pin.style.getPropertyValue('--y'));
-    $$('[data-spot]').forEach(s => { s.textContent = pin.dataset.city; });
-  };
-  pins.forEach(p => p.addEventListener('click', () => go(p)));
-  $('[data-bookcity]').addEventListener('click', () => {
-    form.elements.city.value = $('[data-spot]').textContent;
+  // The short form in the first screen is the same booking
+  const quickCity = $('#h-city');
+  const setCity = c => {
+    form.elements.city.value = quickCity.value = c;
     if (form.elements.city.getAttribute('aria-invalid') === 'true') check('city');
     draw();
-  });
+  };
+  quickCity.addEventListener('change', () => setCity(quickCity.value));
+  $('[data-quick]').addEventListener('click', () => show(ready[0]() ? 1 : 0, false));
+
+  /* ---------- Locations: list and map work together ---------- */
+  const cityButtons = $$('.cities button'), points = $$('.pt'), way = $('.way'), glow = $('.glow');
+  const go = city => {
+    cityButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.city === city));
+    points.forEach(p => p.classList.toggle('on', p.dataset.city === city));
+    $$('[data-spot]').forEach(s => { s.textContent = city; });
+    const from = points[0].dataset, { x, y } = points.find(p => p.dataset.city === city).dataset;
+    glow.style.setProperty('--x', x + 'px'); glow.style.setProperty('--y', y + 'px');
+    const mx = (+from.x + +x) / 2 + (y - from.y) * .22, my = (+from.y + +y) / 2 - (x - from.x) * .22;
+    way.setAttribute('d', city === from.city ? '' : `M${from.x} ${from.y}Q${mx} ${my} ${x} ${y}`);
+    if (city === from.city || calm) return;
+    const len = way.getTotalLength();
+    way.animate([{ strokeDasharray: len, strokeDashoffset: len }, { strokeDasharray: len, strokeDashoffset: 0 }], { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)' });
+  };
+  [...cityButtons, ...points].forEach(el => el.addEventListener('click', () => go(el.dataset.city)));
+  $('[data-bookcity]').addEventListener('click', () => setCity($('[data-spot]').textContent));
 
   $('#year').textContent = new Date().getFullYear();
 })();
