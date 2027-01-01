@@ -252,6 +252,9 @@ a.stat:hover { transform: translateY(-2px); border-color: var(--pink); box-shado
 .av-sm { width: 34px; height: 34px; } .av-lg { width: 64px; height: 64px; } .av-xl { width: 96px; height: 96px; }
 .logo-mark { display: grid; place-items: center; border-radius: 50%; background: #4A2C1D; color: #fff; font-family: var(--f-label); font-size: 15px; line-height: .9; text-align: center; letter-spacing: .02em; flex: none; }
 .logo-mark.sq { border-radius: 12px; }
+@media (max-width: 480px) { #m-look .row.wrap { width: 100%; margin-left: 0 !important; } #m-look .row.wrap > .btn { flex: 1 1 0; } }
+.logo-mark > img[data-own-logo] { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; display: block; min-width: 0; min-height: 0; }
+.logo-mark:has(> img[data-own-logo]) { background: #fff !important; overflow: hidden; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .who b { color: var(--ink); font-size: 14.5px; display: flex; align-items: center; gap: 5px; }
 .who b .ph-seal-check { color: var(--pink); font-size: 16px; }
@@ -843,7 +846,7 @@ header img[src$="/logo.svg"], header img[src$="/logo-light.svg"], aside img[src$
   .pills { padding-bottom: 10px; }
 }
 /* B-030: codes and names in tables stay on one line */
-.tbl td:first-child > b, .tbl .who b { white-space: nowrap; }
+.tbl td:first-child > b, .tbl .who b, .tbl .who > span:last-child, .tbl .nw { white-space: nowrap; }
 /* B-033: number boxes: two on a row on phones; the last one fills the row when it is alone */
 @media (max-width: 680px) {
   .grid:has(> .stat) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -1110,7 +1113,7 @@ body.stc-room:has(.top .stc-fab) { padding-bottom: 0; }
 .st-eur::after { content: attr(data-eur); }
 html.st-dark { filter: invert(.93) hue-rotate(180deg); background: #fff; }
 html.st-dark :is(img, video, iframe, .logo-mark, .ach-wrap, .av-ini, .swatch) { filter: invert(1) hue-rotate(180deg); }
-html.st-dark .ach-wrap img { filter: none; }
+html.st-dark :is(.ach-wrap, .logo-mark) img { filter: none; }
 html.st-dark :is(.card, .side, .top-menu, .modal-box, .btn, .panel) { box-shadow: none; }
 
 /* B-194 to B-200, B-202: rows as cards on tablet and phone */

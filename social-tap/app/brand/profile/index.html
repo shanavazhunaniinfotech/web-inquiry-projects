@@ -27,7 +27,6 @@
     .bp-logo .logo-mark { width: 128px; height: 128px; font-size: 30px; border: 5px solid #fff; box-shadow: var(--shadow); }
     /* B-299: the button sits under the logo, never on top of it; on the photo a switched-off button stays solid so nothing shows through */
     .bp-logo { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .bp-hero .btn.is-soon.is-soon { opacity: 1; background: #fff; border-color: var(--line); color: #8A8792; }
     .bp-name { min-width: 0; padding-top: 82px; }
     .bp-name h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 900; font-style: italic; text-transform: uppercase; font-stretch: 112%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .bp-name h2 .ph-seal-check { color: var(--pink); font-size: 30px; }
@@ -57,8 +56,12 @@
     .bp-add i { font-size: 22px; margin: 0 auto; }
     .bp-add:hover { border-color: var(--pink); }
     .bp-sw { display: flex; gap: 10px; flex-wrap: wrap; }
-    .bp-sw span { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; color: var(--muted); align-items: center; }
-    .bp-sw span::before { content: ""; width: 48px; height: 48px; border-radius: 14px; background: var(--c); border: 1px solid rgba(0,0,0,.06); }
+    .bp-sw button { border: 0; background: none; padding: 0; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; color: var(--muted); align-items: center; }
+    .bp-sw button:not(.is-add)::before { content: ""; width: 48px; height: 48px; border-radius: 14px; background: var(--c); border: 1px solid rgba(0,0,0,.06); }
+    .bp-sw .is-add { color: var(--pink); } .bp-sw .is-add i { width: 48px; height: 48px; border-radius: 14px; border: 1.5px dashed var(--line); display: grid; place-items: center; font-size: 18px; background: #fff; }
+    .bp-sw button:hover::before, .bp-sw .is-add:hover i, .bp-font:is(button):hover { border-color: var(--pink); }
+    .bp-assets > button:not(.bp-add) { border: 0; padding: 0; cursor: pointer; } .bp-assets > button:not(.bp-add):hover { box-shadow: 0 0 0 2px var(--pink); }
+    .bp-font:is(button) { width: 100%; background: #fff; text-align: left; cursor: pointer; } .bp-font > div { flex: 1; min-width: 0; } .bp-font > i { color: var(--muted); font-size: 16px; } .bp-font.is-on { border-color: var(--pink); background: var(--pink-50); } .bp-font.is-on > i { color: var(--pink); font-size: 20px; }
     .bp-font { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
     .bp-font b { font-size: 22px; color: var(--ink); width: 34px; }
     .bp-font small { color: var(--muted); display: block; font-size: 12px; }
@@ -161,13 +164,13 @@
 
   <section class="card bp-hero">
     <div class="bp-cover">
-      <img src="../../../img/grind-cover.webp" alt="Grind &amp; Co. shopfront">
-      <button class="btn btn-sm btn-ghost is-soon" aria-disabled="true" title="Changing the cover is coming soon" data-toast="Changing the cover is coming soon"><i class="ph-bold ph-camera"></i><span>Edit cover</span></button>
+      <img data-look-cover src="../../../img/grind-cover.webp" alt="Grind &amp; Co. shopfront">
+      <button type="button" class="btn btn-sm btn-ghost" data-look="cover" aria-label="Edit cover"><i class="ph-bold ph-camera"></i><span>Edit cover</span></button>
     </div>
     <div class="bp-id">
       <div class="bp-logo">
         <span class="logo-mark">GRIND<br>&amp; CO.</span>
-        <button class="btn btn-xs btn-ghost is-soon" aria-disabled="true" title="Changing the logo here is coming soon" data-toast="Changing the logo here is coming soon"><i class="ph-bold ph-pencil-simple"></i>Edit logo</button>
+        <button type="button" class="btn btn-xs btn-ghost" data-look="logo"><i class="ph-bold ph-pencil-simple"></i>Edit logo</button>
       </div>
       <div class="bp-name">
         <h2>Grind &amp; Co. <i class="ph-fill ph-seal-check" aria-label="Verified"></i></h2>
@@ -296,7 +299,7 @@
       <div data-pane-of="bp" data-pane="public" class="stack" style="gap:16px" hidden>
         <div class="bp-banner"><i class="ph-fill ph-eye"></i>This is how people on Social Tap see your profile.</div>
         <div class="card bp-pub">
-          <div class="bp-cover"><img src="../../../img/grind-cover.webp" alt=""></div>
+          <div class="bp-cover"><img data-look-cover src="../../../img/grind-cover.webp" alt=""></div>
           <div class="bp-pub-body">
             <div class="bp-pub-id">
               <span class="logo-mark">GRIND<br>&amp; CO.</span>
@@ -402,24 +405,22 @@
     <aside class="bp-side">
       <div class="card">
         <div class="card-head"><h3><i class="ph-duotone ph-stack"></i>Brand assets</h3><a class="link" href="../library/">Manage <i class="ph-bold ph-arrow-right"></i></a></div>
-        <div class="bp-assets">
-          <span class="logo-mark sq" style="width:auto;aspect-ratio:1;font-size:15px">GRIND<br>&amp; CO.</span>
-          <div class="thumb"><img src="../../../img/feed6.jpg" alt=""></div>
-          <div class="thumb"><img src="../../../img/post2.jpg" alt=""></div>
-          <div class="thumb"><img src="../../../img/feed8.jpg" alt=""></div>
-          <div class="thumb"><img src="../../../img/post12.jpg" alt=""></div>
-          <div class="thumb"><img src="../../../img/goal-local.jpg" alt=""></div>
-          <div class="thumb"><img src="../../../img/post6.jpg" alt=""></div>
-          <button class="bp-add is-soon" aria-disabled="true" title="Adding media here is coming soon" data-toast="Adding media here is coming soon"><i class="ph-bold ph-plus"></i>Add</button>
+        <div class="bp-assets" data-look-media>
+          <button type="button" class="logo-mark sq" data-asset="Logo" aria-label="Open your logo" style="width:auto;aspect-ratio:1;font-size:15px">GRIND<br>&amp; CO.</button>
+          <button type="button" class="thumb" data-asset="Latte art" aria-label="Open Latte art"><img src="../../../img/feed6.jpg" alt=""></button>
+          <button type="button" class="thumb" data-asset="Burger and fries" aria-label="Open Burger and fries"><img src="../../../img/post2.jpg" alt=""></button>
+          <button type="button" class="thumb" data-asset="Shop sign" aria-label="Open Shop sign"><img src="../../../img/feed8.jpg" alt=""></button>
+          <button type="button" class="thumb" data-asset="Coffee bar" aria-label="Open Coffee bar"><img src="../../../img/post12.jpg" alt=""></button>
+          <button type="button" class="thumb" data-asset="Inside the shop" aria-label="Open Inside the shop"><img src="../../../img/goal-local.jpg" alt=""></button>
+          <button type="button" class="thumb" data-asset="Coffee and plants" aria-label="Open Coffee and plants"><img src="../../../img/post6.jpg" alt=""></button>
+          <button type="button" class="bp-add" data-look="add"><i class="ph-bold ph-plus"></i>Add</button>
         </div>
         <div class="bp-lbl">Brand colours</div>
-        <div class="bp-sw">
-          <span style="--c:#4A2C1D">#4A2C1D</span><span style="--c:#6DBE45">#6DBE45</span><span style="--c:#FBF1DE">#FBF1DE</span><span style="--c:#F7C6DF">#F7C6DF</span>
-        </div>
+        <div class="bp-sw" data-look-cols="codes"></div>
         <div class="bp-lbl">Fonts</div>
         <div class="stack" style="gap:8px">
-          <div class="bp-font"><b style="font-family:Inter">Aa</b><div><span class="strong small">Inter</span><small>Primary · body text</small></div></div>
-          <div class="bp-font"><b style="font-family:var(--f-display);font-style:italic">Aa</b><div><span class="strong small">Archivo</span><small>Accent · headlines</small></div></div>
+          <button type="button" class="bp-font" data-look-font="0"></button>
+          <button type="button" class="bp-font" data-look-font="1"></button>
         </div>
       </div>
 
@@ -499,6 +500,7 @@
 </script>
 <script src="../../assets/app.js"></script>
 <script src="../../assets/achievements.js"></script>
+<script src="../../assets/brand-look.js"></script>
 <script>
   (function () {
 

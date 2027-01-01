@@ -615,6 +615,16 @@
 
 
   // tablet and phone: each table row becomes a card with its column names, so nothing is hidden at the side (QA B-194 to B-200, B-202)
+  // dates, short names, codes and amounts in tables never break over two lines (QA A-061)
+  function oneLine() {
+    const IS = /^((Today|Yesterday|\d{1,2} [A-Z][a-z]{2,8})( \d{4})?((, ?| · | )\d{1,2}:\d{2})?|[A-Z][\w'-]+ [A-Z]\.|[-+]?£[\d,.]+|[A-Z]{1,4}-\d+)$/;
+    const go = () => $$('.tbl td, .tbl td :is(b, span, small, time, a)').forEach(x => {
+      if (x.classList.contains('nw')) return;
+      if (!x.firstElementChild) { if (IS.test(x.textContent.trim())) x.classList.add('nw'); return; }
+      [...x.childNodes].forEach(n => { if (n.nodeType !== 3 || !IS.test(n.data.trim())) return; const w = document.createElement('span'); w.className = 'nw'; n.replaceWith(w); w.append(n); });   // a date next to a badge
+    });
+    go(); new MutationObserver(go).observe($('.main') || document.body, { childList: true, subtree: true });
+  }
   function tableCards() {
     if (role !== 'brand' && role !== 'creator') return;
     const go = () => $$('.content .tbl-wrap > .tbl:not(.cl-tbl):not(.sx-mini)').forEach(t => {
@@ -824,7 +834,7 @@
   settingsPage();
   looks();
   buildShell();
-  tableCards();
+  oneLine(); tableCards();
   if (innerWidth <= 680) $$('[data-ph-s]').forEach(i => { i.placeholder = i.dataset.phS; }); // shorter example text on phones (QA B-213)
   topSearch();
   wire();
@@ -1049,4 +1059,19 @@
     'my-csv': () => csv(['Date', 'Brand', 'Collaboration', 'Amount', 'Status'], ER().filter(shown).map(er), 'Payments.csv'),
   };
   document.addEventListener('click', e => { const b = e.target.closest('[data-doc]'); if (!b) return; e.preventDefault(); const [k, ...a] = b.dataset.doc.split(':'); DO[k](b, a.join(':')); });
+})();
+// the brand's own logo, once changed in Brand profile or Settings, replaces the demo one on every page (QA B-302)
+(() => {
+  const src = () => { try { return (JSON.parse(localStorage.getItem('st-br-look')) || {}).logo; } catch (e) { return null; } };
+  const isG = el => el.textContent.replace(/\s+/g, '').toUpperCase() === 'GRIND&CO.'; let mo, t = 0;
+  const paint = () => {
+    const u = src();
+    document.querySelectorAll('.logo-mark').forEach(el => {
+      const im = el.querySelector('img[data-own-logo]');
+      if (!im) { if (!u || !isG(el)) return; el.dataset.own = el.innerHTML; el.innerHTML = '<img data-own-logo alt="Grind &amp; Co.">'; el.firstChild.src = u; }
+      else if (!u) el.innerHTML = el.dataset.own; else if (im.src !== u) im.src = u;
+    });
+    if (u && !mo) { mo = new MutationObserver(() => { if (!t) t = requestAnimationFrame(() => { t = 0; paint(); }); }); mo.observe(document.body, { childList: true, subtree: true }); }
+  };
+  window.stBrandLogo = paint; paint();
 })();
