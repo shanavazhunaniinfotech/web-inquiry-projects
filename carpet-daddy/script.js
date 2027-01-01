@@ -36,8 +36,8 @@
   const scrollToY = top => lenis ? lenis.scrollTo(top) : scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
 
   /* ---------- Everything that follows the scroll ---------- */
-  const phone = matchMedia('(max-width: 600px)'), bar = $('.bar');
-  const hero = $('.hero'), film = $('.film'), how = $('.how'), climb = $$('.climb li'), book = $('.book'), final = $('.final');
+  const bar = $('.bar');
+  const hero = $('.hero'), film = $('.film'), how = $('.how'), stops = $$('.stops li'), book = $('.book'), final = $('.final');
   const through = el => { const r = el.getBoundingClientRect(); return [clamp(-r.top / (r.height - innerHeight)), r]; };
   const near = r => r.bottom > -200 && r.top < innerHeight + 200;
   const ease = t => t * t * (3 - 2 * t);
@@ -61,15 +61,8 @@
 
     const wr = how.getBoundingClientRect();
     if (!calm && near(wr)) {
-      set(how, '--draw', clamp((vh * .8 - wr.top) / (wr.height * .92)));
-      climb.forEach((li, n) => {
-        // Side by side the steps follow the section; under each other every step follows its own place
-        const k = phone.matches
-          ? clamp((vh - wr.top - li.parentElement.offsetTop - li.offsetTop) / (vh * .5))
-          : clamp((vh * 1.05 - wr.top - wr.height * .16 - n * vh * .05) / (vh * .75));
-        set(li, '--rise', 1 - (1 - k) ** 3);
-        set(li, '--pop', ease(clamp(k * 3 - 2)));
-      });
+      set(how, '--draw', clamp((vh * .75 - wr.top) / (wr.height * .68)));
+      stops.forEach((li, n) => set(li, '--pop', ease(clamp((vh * .95 - li.getBoundingClientRect().top - n * vh * .07) / (vh * .3)))));
     }
 
     const [lp, lr] = through(final);
