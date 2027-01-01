@@ -31,6 +31,14 @@
   var ONLY = { post10: 'style', post7: 'tech', post8: 'beauty', feed5: 'beauty', feed1: 'music', 'goal-launch': 'gifts' };
   var TOPIC = { 'Chloe B.': 'beauty', 'Priya N.': 'gifts', 'Lily P.': 'gifts' };
   var ICON = { Reel: 'instagram-logo', Photo: 'instagram-logo', Carousel: 'instagram-logo', TikTok: 'tiktok-logo', YouTube: 'youtube-logo' };
+  // followers per platform (thousands), the same as in Find my people. Posts only come from platforms the person has (QA B-108)
+  var NETS = {
+    'Sarah M.': { ig: 12.4, tt: 8.2, yt: 2.9 }, 'James R.': { ig: 6.8, yt: 3.1, fb: 1.2 }, 'Aisha K.': { ig: 4.5, tt: 3.6, fb: 2 }, 'Matt T.': { ig: 2.1, tt: 1.4 }, 'Chloe B.': { ig: 28.7, tt: 18.1, yt: 6.4 },
+    'Daniel F.': { ig: 6.3, fb: 4.9, tt: 3.2 }, 'Amy L.': { ig: 9.6, fb: 5.1 }, 'James T.': { ig: 5.1, yt: 3.9 }, 'Lily P.': { ig: 5.2, fb: 1.8 }, 'Ravi S.': { tt: 4.2, ig: 2.6 }, 'Tom H.': { ig: 31.5, tt: 12.4 },
+    'Priya N.': { ig: 7.9, tt: 6.1 }, 'Marcus D.': { ig: 15.3, tt: 9.7, yt: 2.2 }, 'Ella W.': { ig: 3.7, fb: 2.4 }, 'Ben C.': { tt: 2.8, ig: 2.3 }, 'Amy R.': { ig: 11.3 }, 'Marcus O.': { ig: 4, fb: 2.1 },
+    'Tom G.': { ig: 8.6, tt: 4.2 }, 'Matt H.': { tt: 14, yt: 8 }, 'Maya R.': { ig: 12.2, tt: 6.4 }, 'Ben K.': { ig: 6.1, tt: 3.6 }
+  };
+  var ON = { TikTok: 'tt', YouTube: 'yt' };
   var VIDEO = { Reel: 1, TikTok: 1, YouTube: 1 };
   var WHEN = ['2 days ago', '5 days ago', '1 week ago', '1 week ago', '2 weeks ago', '2 weeks ago', '3 weeks ago', '1 month ago', '1 month ago', '5 weeks ago', '6 weeks ago', '2 months ago'];
   function seed(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -40,7 +48,7 @@
   function num(t) { return /k/i.test(t) ? parseFloat(t) * 1000 : parseFloat(t) || 0; }
   // o.views, o.fans, o.eng: the profile's own averages, so the posts agree with them (QA B-109)
   function posts(name, exclude, o) {
-    var ex = exclude || [], r = rnd(seed(name || 'creator')), list = POOL.filter(function (p) { return ex.indexOf(p[0]) < 0 && (!ONLY[p[0]] || ONLY[p[0]] === TOPIC[name]); });
+    var ex = exclude || [], r = rnd(seed(name || 'creator')), list = POOL.filter(function (p) { return ex.indexOf(p[0]) < 0 && (!ONLY[p[0]] || ONLY[p[0]] === TOPIC[name]) && (!NETS[name] || NETS[name][ON[p[1]] || 'ig']); });
     for (var i = list.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = list[i]; list[i] = list[j]; list[j] = t; }
     var n = Math.min(list.length, 9 + Math.floor(r() * 4));
     return list.slice(0, n).map(function (p, i) { var v = !!VIDEO[p[1]]; return { img: p[0], type: p[1], cap: p[2], when: WHEN[i], stat: o && o.views ? k(Math.round((v ? num(o.views) : num(o.fans) * parseFloat(o.eng) / 100) * (0.75 + r() * 0.5))) : v ? k(Math.round(2000 + r() * 90000)) : k(Math.round(150 + r() * 4800)), video: v }; });
@@ -90,5 +98,5 @@
     '.stc .stc-pager{margin-top:14px}' +
     '@media (max-width:560px){.stc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stc .pg-btn span{display:none}.stc .pg-btn{padding:0 12px}}';
   document.head.appendChild(css);
-  window.stContent = { render: render, posts: posts };
+  window.stContent = { render: render, posts: posts, nets: NETS };
 })();

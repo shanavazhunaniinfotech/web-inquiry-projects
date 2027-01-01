@@ -112,15 +112,15 @@
 
   const CREATORS = [
     ['c1', 'Sarah M.', 'ds-sarah.jpg', 'Manchester', 'Food & lifestyle', 23.5, 88, 'Self-reported', 6, 740, 'Active', '14 Nov 2026'],
-    ['c2', 'James R.', 'ds-james-r.jpg', 'Salford', 'Coffee & fitness', 10.1, 91, 'Verified', 9, 1180, 'Active', '2 Aug 2026'],
-    ['c3', 'Aisha K.', 'ds-aisha.jpg', 'Manchester', 'Local events', 6.5, 84, 'Verified', 7, 860, 'Active', '19 Sep 2026'],
-    ['c4', 'Amy L.', 'ds-amy.jpg', 'Didsbury', 'Parenting', 4.2, 72, 'Unverified', 2, 150, 'Active', '1 Dec 2026'],
-    ['c5', 'Chloe B.', 'ds-chloe.jpg', 'Chorlton', 'Beauty', 8.9, 79, 'Self-reported', 4, 420, 'Active', '5 Oct 2026'],
+    ['c2', 'James R.', 'ds-james-r.jpg', 'Salford', 'Coffee & fitness', 11.1, 91, 'Verified', 9, 1180, 'Active', '2 Aug 2026'],
+    ['c3', 'Aisha K.', 'ds-aisha.jpg', 'Manchester', 'Local events', 10.1, 84, 'Verified', 7, 860, 'Active', '19 Sep 2026'],
+    ['c4', 'Amy L.', 'ds-amy.jpg', 'Didsbury', 'Parenting', 14.7, 72, 'Unverified', 2, 150, 'Active', '1 Dec 2026'],
+    ['c5', 'Chloe B.', 'ds-chloe.jpg', 'Chorlton', 'Beauty', 53.2, 79, 'Self-reported', 4, 420, 'Active', '5 Oct 2026'],
     ['c6', 'Daniel O.', 'ds-daniel.jpg', 'Stockport', 'Gaming', 3.1, 58, 'Info requested', 1, 40, 'Under review', '10 Dec 2026'],
-    ['c7', 'James T.', 'ds-james-t.jpg', 'Leeds', 'Fitness', 12.7, 86, 'Verified', 8, 990, 'Active', '22 Jun 2026'],
-    ['c8', 'Matt H.', 'ds-matt.jpg', 'Bolton', 'Music', 2.4, 64, 'Unverified', 1, 60, 'Active', '8 Dec 2026'],
-    ['c9', 'Lily P.', '', 'Altrincham', 'Fashion', 5.6, 77, 'Verified', 5, 610, 'Active', '30 Jul 2026'],
-    ['c10', 'Ravi S.', '', 'Didsbury', 'Tech', 3.8, 69, 'Self-reported', 2, 180, 'Active', '17 Oct 2026'],
+    ['c7', 'James T.', 'ds-james-t.jpg', 'Leeds', 'Fitness', 9, 86, 'Verified', 8, 990, 'Active', '22 Jun 2026'],
+    ['c8', 'Matt H.', 'ds-matt.jpg', 'Bolton', 'Music', 22, 64, 'Unverified', 1, 60, 'Active', '8 Dec 2026'],
+    ['c9', 'Lily P.', '', 'Altrincham', 'Fashion', 7, 77, 'Verified', 5, 610, 'Active', '30 Jul 2026'],
+    ['c10', 'Ravi S.', '', 'Didsbury', 'Tech', 6.8, 69, 'Self-reported', 2, 180, 'Active', '17 Oct 2026'],
     ['c11', 'Tom W.', '', 'Sale', 'Sport', 1.9, 61, 'Unverified', 0, 0, 'Active', '12 Dec 2026'],
     ['c12', 'Priya D.', '', 'Manchester', 'Food', 7.3, 82, 'Verified', 6, 700, 'Active', '4 May 2026'],
     ['c13', 'Marcus J.', '', 'Salford', 'Fitness', 2.2, 55, 'Info requested', 0, 0, 'Under review', '11 Dec 2026'],
@@ -146,7 +146,7 @@
   const VERIF = [
     ['V-301', 'c1', 'Self-reported social', 'Snapchat · 1,200 followers', 'AI couldn\'t read Snapchat (no public stats). Creator added the numbers and ticked "true and accurate".', '15 Dec, 16:40', 'New', 't8'],
     ['V-302', 'c16', 'Age check', 'Date of birth 2008 · ID needed', 'Age entered as 18–24 but the birthday on her linked Instagram suggests 17.', '14 Dec, 18:05', 'New', 't8'],
-    ['V-303', 'c4', 'Unverified social', 'Facebook · 2,050 friends', 'Connected, but the account is private so AI can\'t read the audience.', '14 Dec, 11:20', 'New', ''],
+    ['V-303', 'c4', 'Unverified social', 'Facebook · 5,100 followers', 'Connected, but the account is private so AI can\'t read the audience.', '14 Dec, 11:20', 'New', ''],
     ['V-304', 'c6', 'Self-reported social', 'Twitch · 3,100 followers', 'Screenshot doesn\'t match the profile link. Asked for a new screenshot on 12 Dec.', '12 Dec, 09:12', 'Info requested', 't9'],
     ['V-305', 'c5', 'Self-reported social', 'Pinterest · 4,400 monthly views', 'Pinterest stats are self-reported. Link works and the profile is public.', '11 Dec, 15:30', 'Resubmitted', 't8'],
     ['V-306', 'c10', 'Self-reported social', 'LinkedIn · 1,900 followers', 'AI read 1,640 followers. Creator reported 1,900 (16% higher).', '11 Dec, 10:02', 'New', ''],
@@ -761,10 +761,14 @@
     cols: creatorCols(), open: c => { location.href = '../creator/?id=' + c.id; } });
 
   /* ---------- Creator profile ---------- */
+  // followers per platform, the same as brands see in Find my people (QA B-108)
+  const NET = { ig: ['Instagram', 'instagram-logo', 'c-ig'], tt: ['TikTok', 'tiktok-logo', 'c-tt'], yt: ['YouTube', 'youtube-logo', 'c-yt'], fb: ['Facebook', 'facebook-logo', 'c-fb'] };
+  const FANS = { c2: { ig: 6800, yt: 3100, fb: 1200 }, c3: { ig: 4500, tt: 3600, fb: 2000 }, c4: { ig: 9600, fb: 5100 }, c5: { ig: 28700, tt: 18100, yt: 6400 }, c7: { ig: 5100, yt: 3900 }, c8: { tt: 14000, yt: 8000 }, c9: { ig: 5200, fb: 1800 }, c10: { tt: 4200, ig: 2600 }, c17: { ig: 12200, tt: 6400 }, c18: { ig: 6100, tt: 3600 } };
   const socialsOf = c => {
-    if (c.id === 'c1') return [['Instagram', 'instagram-logo', 'c-ig', '@sarahm_creates', 12480, '4.9%', 'AI'], ['TikTok', 'tiktok-logo', 'c-tt', '@sarahm_mcr', 8920, '6.1%', 'AI'], ['YouTube', 'youtube-logo', 'c-yt', 'Sarah M. Eats', 2140, '3.2k views', 'AI'], ['Snapchat', 'snapchat-logo', 'c-snap', 'sarahm.mcr', 1200, '—', 'Self']];
-    const f = Math.round(c.fol * 1000), self = c.ver === 'Self-reported' || c.ver === 'Info requested';
-    return [['Instagram', 'instagram-logo', 'c-ig', '@' + c.n.toLowerCase().replace(/[^a-z]/g, '') + '.mcr', Math.round(f * .55), (3 + c.score % 4) + '.' + c.score % 9 + '%', 'AI'], ['TikTok', 'tiktok-logo', 'c-tt', '@' + c.n.toLowerCase().replace(/[^a-z]/g, ''), Math.round(f * .35), (4 + c.score % 3) + '.' + c.score % 7 + '%', c.ver === 'Unverified' ? 'Pending' : 'AI'], [self ? 'Snapchat' : 'YouTube', self ? 'snapchat-logo' : 'youtube-logo', self ? 'c-snap' : 'c-yt', c.n, Math.round(f * .1), '—', self ? 'Self' : 'AI']];
+    if (c.id === 'c1') return [['Instagram', 'instagram-logo', 'c-ig', '@sarahm_creates', 12400, '4.9%', 'AI'], ['TikTok', 'tiktok-logo', 'c-tt', '@sarahm_mcr', 8200, '6.1%', 'AI'], ['YouTube', 'youtube-logo', 'c-yt', 'Sarah M. Eats', 2900, '3.2k views', 'AI'], ['Snapchat', 'snapchat-logo', 'c-snap', 'sarahm.mcr', 1200, '—', 'Self']];
+    const f = Math.round(c.fol * 1000), self = c.ver === 'Self-reported' || c.ver === 'Info requested', fans = FANS[c.id];
+    if (fans) return Object.keys(fans).map((n, i, a) => [...NET[n], '@' + c.n.toLowerCase().replace(/[^a-z]/g, '') + (i ? '' : '.mcr'), fans[n], (3 + (c.score + i) % 4) + '.' + (c.score + i) % 9 + '%', i < a.length - 1 ? 'AI' : self ? 'Self' : c.ver === 'Unverified' ? 'Pending' : 'AI']);
+    return [['Instagram', 'instagram-logo', 'c-ig', '@' + c.n.toLowerCase().replace(/[^a-z]/g, '') + '.mcr', Math.round(f * .55), (3 + c.score % 4) + '.' + c.score % 9 + '%', 'AI'], ['TikTok', 'tiktok-logo', 'c-tt', '@' + c.n.toLowerCase().replace(/[^a-z]/g, ''), Math.round(f * .35), (4 + c.score % 3) + '.' + c.score % 7 + '%', c.ver === 'Unverified' ? 'Pending' : 'AI'], [self ? 'Snapchat' : 'YouTube', self ? 'snapchat-logo' : 'youtube-logo', self ? 'c-snap' : 'c-yt', c.n, f - Math.round(f * .55) - Math.round(f * .35), '—', self ? 'Self' : 'AI']];
   };
   P.creator = () => {
     const c = cr(Q.get('id'));
@@ -773,7 +777,7 @@
     const secs = [['About you', c.score > 60, 'Bio is 40 characters. Aim for 100+: say what you post and where.'], ['Socials', !soc.some(s => s[6] !== 'AI'), soc.filter(s => s[6] !== 'AI').map(s => s[0]).join(', ') + ' not read by AI. Check the numbers or ask for a screenshot.'], ['AI insights', true], ['Interests & communities', true], ['How you can help', c.score > 55, 'Only 1 service. Brands book creators with 3 or more.'], ['Content', c.score > 70, 'Only 2 examples. Add 3 or more.'], ['Preferences', true], ['Rewards & pricing', c.score > 50, 'No rates set.']];
     const svc = (c.id === 'c1' ? LS.get('st-services', []) : []).concat(['Recipe development', 'Café takeovers', 'Product demos', 'Event hosting', 'Tasting nights', 'Copywriting', 'Menu photography']).filter((v, i, a) => a.indexOf(v) === i);
     return `<div class="crumbs"><a href="../creators/"><i class="ph-bold ph-arrow-left"></i>Creators</a><span>/ ${esc(c.n)}</span></div>
-      <section class="card"><div class="adm-hero">${cav(c, 'av-xl')}<div><h1>${esc(c.n)}</h1><div class="meta"><span><i class="ph-bold ph-map-pin"></i>${esc(c.city)}</span><span><i class="ph-bold ph-sparkle"></i>${esc(c.niche)}</span><span><i class="ph-bold ph-users"></i>${k(c.fol)} followers</span><span><i class="ph-bold ph-calendar"></i>Joined ${c.joined}</span></div>
+      <section class="card"><div class="adm-hero">${cav(c, 'av-xl')}<div><h1>${esc(c.n)}</h1><div class="meta"><span><i class="ph-bold ph-map-pin"></i>${esc(c.city)}</span><span><i class="ph-bold ph-sparkle"></i>${esc(c.niche)}</span><span><i class="ph-bold ph-users"></i>${k(c.fol)} followers${c.id === 'c1' ? ' (+1.2k to check)' : ''}</span><span><i class="ph-bold ph-calendar"></i>Joined ${c.joined}</span></div>
         <div class="row wrap mt-8">${badge(c.st)}<span class="badge ${VB[c.ver]}">${c.ver}</span><span class="badge ${minor ? 'b-red' : 'b-green'} no-dot"><i class="ph-bold ph-${minor ? 'warning' : 'check'}"></i>${minor ? 'Age 18+ not confirmed' : 'Age 18+ confirmed'}</span></div>${c.st === 'Suspended' ? `<p class="adm-why"><i class="ph-bold ph-pause-circle"></i><span><b>Suspended:</b> ${esc(c.why || 'Posted without the #ad label after two warnings')}</span></p>` : ''}</div>
         <div class="actions"><button class="btn btn-ghost" data-cp="public"><i class="ph-bold ph-arrow-square-out"></i>View public profile</button><button class="btn btn-ghost" data-cp="msg"><i class="ph-bold ph-envelope-simple"></i>Message</button><button class="btn btn-ghost" data-cp="suspend" data-perm="accounts"><i class="ph-bold ph-${c.st === 'Suspended' ? 'play' : 'pause'}"></i>${c.st === 'Suspended' ? 'Reactivate' : 'Suspend'}</button></div></div></section>
       <div class="tabs" data-tabs="cp" role="tablist">${[['profile', 'Profile'], ['campaigns', 'Campaigns'], ['content', 'Content'], ['activity', 'Activity']].map((t, i) => `<button class="tab${i ? '' : ' is-active'}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div>
