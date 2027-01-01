@@ -37,18 +37,6 @@
 
   /* ---------- Everything that follows the scroll ---------- */
   const hero = $('.hero'), film = $('.film'), how = $('.how'), climb = $$('.climb li'), book = $('.book'), final = $('.final');
-  const story = $('.story');
-  const words = [];
-  [...story.childNodes].forEach(node => {
-    if (node.nodeType === 1) return words.push(node);
-    const bits = document.createDocumentFragment();
-    node.textContent.split(/(\s+)/).forEach(t => {
-      if (!t.trim()) return bits.append(t);
-      const w = Object.assign(document.createElement('span'), { className: 'w', textContent: t });
-      words.push(w); bits.append(w);
-    });
-    node.replaceWith(bits);
-  });
   const through = el => { const r = el.getBoundingClientRect(); return [clamp(-r.top / (r.height - innerHeight)), r]; };
   const near = r => r.bottom > -200 && r.top < innerHeight + 200;
   const ease = t => t * t * (3 - 2 * t);
@@ -77,9 +65,6 @@
         set(li, '--pop', ease(clamp(k * 3 - 2)));
       });
     }
-
-    const tr = story.getBoundingClientRect();
-    if (near(tr)) { const k = calm ? 1 : clamp((vh * .88 - tr.top) / (vh * .42 + tr.height * .5)); words.forEach((el, n) => el.classList.toggle('lit', n < k * words.length)); }
 
     const [lp, lr] = through(final);
     if (near(lr)) set(final, '--go', calm ? 1 : ease(clamp(clamp(1 - lr.top / vh) * .55 + lp * .9)));

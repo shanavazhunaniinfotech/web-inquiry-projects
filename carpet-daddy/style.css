@@ -1,4 +1,4 @@
-/* Carpet Daddy, version 11. Photo-led. The first screen, film, visit steps, booking, about text and last call move; the rest stays still. */
+/* Carpet Daddy, version 12. Photo-led. The first screen, film, visit steps, booking and last call move; the rest stays still. */
 @font-face{font-family:Gabarito;src:url(assets/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
 :root{
   --purple:#5A2580;--violet:#6E3092;--yellow:#F7A41C;--pink:#E77DB0;--mist:#F1EAF6;--ink:#1A0B24;--deep:#2A1040;--white:#fff;
@@ -256,45 +256,52 @@ legend{padding:0;margin-bottom:22px;font:800 clamp(1.5rem,1.8vw,1.95rem)/1.1 var
 .happy .wrap{position:absolute;left:0;right:0;bottom:64px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:48px;align-items:end}
 .happy p{font-size:1.25rem;line-height:1.4;max-width:24em}
 
-/* Locations: one wide photo with a white panel; every city starts a booking */
-.homes{height:clamp(380px,56vh,600px);border-radius:36px;overflow:hidden}
-.homes img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
-.areas{position:relative;display:grid;grid-template-columns:1fr 1.25fr;gap:72px;align-items:center;width:calc(100% - 120px);margin:-150px auto 0;padding:52px 56px;border-radius:36px;background:var(--white);box-shadow:0 24px 70px rgb(42 16 64/.14)}
-.areas h2{color:var(--violet);font-size:clamp(2rem,2.8vw,3.3rem)}.areas p{margin-top:18px;max-width:27em;line-height:1.5}
-.cities{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
-.cities a{display:flex;align-items:center;justify-content:space-between;min-height:62px;border-bottom:1.5px solid #DFD3E8;font-size:1.3rem;font-weight:600;text-decoration:none;transition:color .25s,border-color .25s}
-.cities svg{width:22px;height:22px;color:var(--violet);transition:transform .3s var(--ease)}
-.cities a:hover{color:var(--violet);border-color:var(--violet)}.cities a:hover svg{transform:translateX(5px)}
+/* Locations: a desert photo with solid color tiles around it; every city starts a booking */
+.valley{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(190px,26vh,250px);gap:16px}
+.valley-pic{position:relative;grid-area:1/1/3/3;display:flex;align-items:end;padding:44px;border-radius:40px;overflow:hidden;color:var(--white)}
+.valley-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 30%;transition:transform 1.2s var(--ease)}.valley-pic:hover img{transform:scale(1.04)}
+.valley-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgb(42 16 64/.66) 62%,rgb(42 16 64/.92))}
+.valley-pic>div{position:relative;z-index:1}.valley-pic p{margin:14px 0 24px;max-width:27em;line-height:1.45}
+.cities{display:contents}
+.cities li{--bg:var(--mist);--fg:var(--ink);display:grid}
+.cities li:is(:nth-child(1),:nth-child(6)){--bg:var(--yellow)}.cities li:is(:nth-child(4),:nth-child(7)){--bg:var(--pink)}.cities li:is(:nth-child(3),:nth-child(8)){--bg:var(--violet);--fg:var(--white)}
+.cities a{display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:start;padding:22px 22px 24px 28px;border-radius:40px;background:var(--bg);color:var(--fg);font:750 clamp(1.5rem,2vw,2.25rem)/1 var(--head);letter-spacing:-.015em;text-decoration:none;transition:background-color .35s,color .35s,border-radius .45s var(--ease)}
+.cities span{align-self:end;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--white);color:var(--violet);transition:transform .45s var(--ease)}
+.cities svg{width:24px;height:24px}
+.cities a:hover{background:var(--deep);color:var(--white);border-radius:40px 110px 40px 40px}.cities a:hover span{transform:rotate(-45deg)}
 
-/* FAQs: heading on the left, a plain list with thin lines on the right */
+/* FAQs: a curious dog on the left, solid question cards on the right */
 .faqs{background:var(--mist)}
-.faqs-in{display:grid;grid-template-columns:1fr 1.65fr;gap:clamp(56px,7vw,130px);align-items:start}
-.faqs-side{position:sticky;top:calc(var(--header) + 24px)}
-.faqs h2{color:var(--violet)}.faqs-side p{margin:20px 0 28px;max-width:18em;font-size:1.25rem;line-height:1.4}
-.qa{border-bottom:1.5px solid #D5C5E1}.qa:first-child{border-top:1.5px solid #D5C5E1}
-.qa h3{font-size:clamp(1.2rem,1.3vw,1.45rem);font-weight:650}
-.qa button{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;min-height:92px;padding:18px 0;border:0;background:none;text-align:left;letter-spacing:inherit;transition:color .25s}
-.qa button:hover,.qa.open button{color:var(--violet)}
-.qa svg{flex:none;width:44px;height:44px;padding:14px;border-radius:50%;background:var(--white);color:var(--violet);transition:rotate .4s var(--ease),background-color .25s,color .25s}
-.qa.open svg{rotate:135deg;background:var(--violet);color:var(--white)}
+.faqs-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(40px,4.5vw,84px);align-items:start}
+.faqs-side{position:sticky;top:calc(var(--header) + 16px);height:min(720px,100vh - var(--header) - 40px);min-height:520px}
+.faqs-side>img{width:100%;height:100%;object-fit:cover;object-position:40% 30%;border-radius:200px 40px 40px 40px}
+.ask{position:absolute;left:24px;right:24px;bottom:24px;display:flex;align-items:center;gap:18px;padding:16px 24px 16px 16px;border-radius:99px;background:var(--white);line-height:1.3;text-decoration:none}
+.ask span:first-child{flex:none;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--yellow);transition:background-color .3s,color .3s}.ask:hover span:first-child{background:var(--violet);color:var(--white)}
+.ask svg{width:26px;height:26px}.ask b{display:block;font:750 1.5rem/1.15 var(--head)}
+.faqs h2{margin-bottom:32px;color:var(--violet)}
+.acc{display:grid;gap:12px}
+.qa{border-radius:30px;background:var(--white);transition:background-color .4s,color .4s}
+.qa.open{background:var(--violet);color:var(--white)}
+.qa h3{font-size:clamp(1.2rem,1.35vw,1.5rem)}
+.qa button{display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;min-height:84px;padding:14px 18px 14px 30px;border:0;border-radius:30px;background:none;color:inherit;text-align:left;letter-spacing:inherit}
+.qa svg{flex:none;width:52px;height:52px;padding:17px;border-radius:50%;background:var(--mist);color:var(--violet);transition:rotate .4s var(--ease),background-color .3s,color .3s}
+.qa:not(.open) button:hover svg{background:var(--violet);color:var(--white)}
+.qa.open svg{rotate:135deg;background:var(--yellow);color:var(--ink)}
 .ans{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .45s var(--ease),opacity .3s,visibility .45s}
 .qa.open .ans{grid-template-rows:1fr;visibility:visible;opacity:1}
-.ans>div{min-height:0;overflow:hidden}.ans p{max-width:38em;padding:0 70px 30px 0;font-size:1.2rem;line-height:1.55}
+.ans>div{min-height:0;overflow:hidden}.ans p{max-width:38em;padding:2px 30px 30px;font-size:1.1875rem;line-height:1.5}
 
-/* About: words colour in as you read */
-.about{overflow:clip;padding-block:calc(var(--pad) + 30px)}
-.about-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:96px;align-items:center}
-.about-pics{position:relative;height:min(78vh,680px)}
-.about-pics figure{position:absolute;border-radius:36px;overflow:hidden}
-.about-pics figure:first-child{inset:0 24% 0 0}
-.about-pics figure+figure{right:0;bottom:9%;width:58%;height:40%;border:10px solid var(--white);border-radius:44px}
-.about-pics img{width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}.about-pics figure:hover img{transform:scale(1.07)}
-.story{font:750 clamp(1.7rem,2.3vw,2.7rem)/1.25 var(--head);letter-spacing:-.018em}
-.story .w{color:#D9C8E4;transition:color .35s}.story .w.lit{color:var(--violet)}
-.pill{display:inline-block;vertical-align:-.1em;width:1.9em;height:.82em;border-radius:99px;overflow:hidden;background:#D9C8E4}
-.pill img{width:100%;height:100%;object-fit:cover;border-radius:99px;transition:clip-path .9s var(--ease),transform .9s var(--ease)}.pill:hover img{transform:scale(1.15)}
-.js .pill:not(.lit) img{clip-path:inset(0 100% 0 0 round 99px)}.js .pill.lit img{clip-path:inset(0 round 99px)}
-.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}.facts li{padding:12px 24px;border-radius:99px;background:var(--mist);font-weight:650}.facts li:first-child{background:var(--yellow)}.facts li:last-child{background:var(--pink)}
+/* About: solid purple with one big photo and three facts */
+.about{background:var(--violet);color:var(--white)}
+.about-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(48px,5vw,96px);align-items:center}
+.about h2{font-size:clamp(2.5rem,3.9vw,4.5rem)}.about h2 span{display:block;color:var(--yellow)}
+.about-in p{margin:24px 0 34px;max-width:23em;font-size:1.35rem;line-height:1.45}
+.about figure{height:min(60vh,560px);border-radius:40px 260px 40px 40px;overflow:hidden}
+.about figure img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transition:transform 1s var(--ease)}.about figure:hover img{transform:scale(1.05)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px;color:var(--ink)}
+.facts li{padding:30px 32px 32px;border-radius:32px;background:var(--mist);transition:transform .4s var(--ease)}.facts li:hover{transform:translateY(-6px)}
+.facts li:first-child{background:var(--yellow)}.facts li:last-child{background:var(--pink)}
+.facts p{margin-top:8px;font-size:1.125rem;line-height:1.4}
 
 /* Final call: a yellow door slides over the photo while the section is pinned */
 .final{height:165vh;padding:0;overflow:clip;background:var(--yellow)}
