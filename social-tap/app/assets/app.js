@@ -535,8 +535,13 @@
     const k = decodeURIComponent(location.hash.slice(1));
     if (!k || k.indexOf('step-') === 0) return;
     const t = $$('[data-tabs] [data-tab]').find(x => x.dataset.tab === k);
-    if (t) t.click();
+    if (t) { t.click(); window.stToTabs(t.closest('[data-tabs]')); }
   }
+  // a link that opens one tab also shows it: when the tabs sit far down the page, start there (B-096)
+  window.stToTabs = bar => requestAnimationFrame(() => {
+    const go = () => { const y = bar.getBoundingClientRect().top; if (!bar.offsetHeight || y < innerHeight * .35) return; const head = $('.top'); scrollTo({ top: scrollY + y - (head ? head.offsetHeight : 0) - 12, behavior: 'instant' }); };
+    go(); if (document.readyState !== 'complete') addEventListener('load', go, { once: true });
+  });
 
   // pagination (Neil, 15 Dec: every list gets page numbers, prev/next and "Showing X–Y of Z")
   // <list data-paginate="9" data-noun="courses" [data-pg-search="#input"] [data-pg-compact]>

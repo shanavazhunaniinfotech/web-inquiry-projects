@@ -36,6 +36,10 @@
   if (APPS) [['Tom H.', 'hb-worker.jpg', 'Shortlisted', 'Applied with two food videos. No conversation yet.'], ['Ben C.', 'hb-chef.jpg', 'Shortlisted', 'Applied with a recipe idea for your menu.'], ['Daniel F.', 'ds-daniel.jpg', 'Invited', 'You invited Daniel on 7 Dec. No answer yet.'], ['Matt H.', 'ds-matt.jpg', 'Applied', 'Applied with a healthy-brunch idea. Asked about vegan options.'], ['Ella W.', 'hb-florist.jpg', 'Applied', 'Lives nearby and can visit on weekdays.']].forEach(function (a) {
     if (!OVER && PEOPLE.length < 8 && !PEOPLE.some(function (p) { return p.n === a[0]; })) PEOPLE.push({ id: pid(a[0]), n: a[0], img: a[1], s: a[2], niche: NICHE[a[0]], sum: a[3] });
   });
+  // B-096: the 12 new applications from Overview are all here, so the card and the list agree
+  if (SAMPLE) [['Ella W.', 'hb-florist.jpg', 'Coffee, dogs and home', 'Lives nearby and can visit on weekdays.'], ['Matt H.', 'ds-matt.jpg', 'Fitness and healthy eating', 'Applied with a healthy-brunch idea. Asked about vegan options.'], ['Nadia R.', 'ini-nadiar.svg', 'Food and city breaks', 'Would film a short Reel of the tasting menu.'], ['Owen P.', 'ini-owenp.svg', 'Coffee and design', 'Applied with three photo ideas for the new drinks.'], ['Grace L.', 'ini-gracel.svg', 'Student life and budget eats', 'Can visit any weekday after 2pm.'], ['Zoe M.', 'ini-zoem.svg', 'Baking and desserts', 'Would like to feature the new cakes.'], ['Callum J.', 'ini-callumj.svg', 'Manchester food guide', 'Runs a local food page with 6,200 followers.'], ['Hannah S.', 'ini-hannahs.svg', 'Family weekends', 'Asked if children are welcome in the photos.'], ['Imran A.', 'ini-imrana.svg', 'Halal food reviews', 'Asked which dishes on the menu are halal.'], ['Molly T.', 'ini-mollyt.svg', 'Books and cafes', 'Applied with a "quiet corner" video idea.'], ['Leo B.', 'ini-leob.svg', 'Street photography', 'Offers ten edited photos for your library.'], ['Yasmin K.', 'ini-yasmink.svg', 'Healthy recipes', 'Asked for the allergen list before the visit.'], ['Jack D.', 'ini-jackd.svg', 'Running and brunch', 'Would bring his running club on a weekday.']].forEach(function (a) {
+    if (PEOPLE.filter(function (p) { return p.s === 'Applied'; }).length < 12 && !PEOPLE.some(function (p) { return p.n === a[0]; })) PEOPLE.push({ id: pid(a[0]), n: a[0], img: a[1], s: 'Applied', niche: a[2], sum: a[3] });
+  });
   // your own campaign: only the people you invited
   var INV = { sarah: 'Sarah M.', aisha: 'Aisha K.', jamest: 'James T.', amy: 'Amy L.', chloe: 'Chloe B.', daniel: 'Daniel F.', james: 'James R.', matt: 'Matt H.' }, FACE = { 'Sarah M.': 'ds-sarah.jpg', 'Aisha K.': 'ds-aisha.jpg', 'James T.': 'ds-james-t.jpg', 'Amy L.': 'ds-amy.jpg', 'Chloe B.': 'ds-chloe.jpg', 'Daniel F.': 'ds-daniel.jpg', 'James R.': 'ds-james-r.jpg', 'Matt H.': 'ds-matt.jpg' };
   if (!SD) (C.invited || []).forEach(function (k) { var n = INV[k]; if (n && !PEOPLE.some(function (p) { return p.n === n; })) PEOPLE.push({ id: pid(n), n: n, img: FACE[n], s: 'Invited', niche: NICHE[n] || '', sum: 'You invited ' + one(n) + '. No answer yet.' }); });
@@ -123,7 +127,7 @@
     var f = $('#cd-pf').value;
     var list = PEOPLE.filter(function (p) { return !f || pState(p.id).s === f; });
     $('#n-people').textContent = PEOPLE.length;
-    var pn = $('#cd-pnote'); if (pn) pn.textContent = PEOPLE.length ? (PEOPLE.length === 1 ? 'The person' : 'The ' + PEOPLE.length + ' people') + ' you\'ve talked to most recently, out of ' + APPS + ' applications (sample data).' : ''; if (pn && !SD) pn.textContent = PEOPLE.length ? 'People you have invited. Nobody has applied yet.' : '';
+    var pn = $('#cd-pnote'); if (pn) pn.textContent = PEOPLE.length ? (PEOPLE.length === 1 ? 'The most recent person' : 'The ' + PEOPLE.length + ' most recent people') + ', out of ' + APPS + ' applications (sample data).' : ''; if (pn && !SD) pn.textContent = PEOPLE.length ? 'People you have invited. Nobody has applied yet.' : '';
     $('#cd-people').innerHTML = list.length ? list.map(function (p) {
       var s = pState(p.id).s;
       return '<div class="li"><img class="av" src="' + IMG + p.img + '" alt=""><div class="li-main"><b>' + esc(p.n) + ' <span class="badge no-dot ' + PB[s] + '">' + s + '</span></b><small>' + esc(p.niche) + '</small><small class="muted"><i class="ph-bold ph-sparkle" style="color:var(--pink)"></i> ' + esc(p.sum) + '</small></div>'
@@ -216,6 +220,7 @@
   });
   $('#cd-pf').addEventListener('change', renderPeople);
 
+  var sf = new URLSearchParams(location.search).get('status'); if (sf) $('#cd-pf').value = sf;
   renderAi(); renderAudit(); renderPeople(); renderOrders(); renderManage();
-  var h = location.hash.slice(1); if (h && $('[data-pane="' + h + '"]')) tab(h);
+  var h = location.hash.slice(1); if (h && $('[data-pane="' + h + '"]')) { tab(h); window.stToTabs($('#cd-tabs')); }
 })();
