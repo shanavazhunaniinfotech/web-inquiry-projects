@@ -21,12 +21,22 @@
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
+  /* ---------- Headlines split into words and letters ---------- */
+  const letters = h => {
+    let n = 0;
+    h.setAttribute('aria-label', h.textContent);
+    h.innerHTML = h.textContent.split(' ').map(w => `<span aria-hidden="true">${[...w].map(c => `<i style="--n:${n++}">${c}</i>`).join('')}</span>`).join(' ');
+  };
+  letters($('.hero h1'));
+  $$('[data-letters]').forEach(letters);
+  $$('[data-words]').forEach(h => { h.innerHTML = h.textContent.split(' ').map((w, n) => `<span><i style="--n:${n}">${w}</i></span>`).join(' '); });
+
   /* ---------- Smooth scroll ---------- */
   const lenis = !calm && window.Lenis ? new Lenis({ lerp: .16, anchors: true }) : null;
   const scrollToY = top => lenis ? lenis.scrollTo(top) : scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
 
   /* ---------- Everything that follows the scroll ---------- */
-  const film = $('.film');
+  const hero = $('.hero'), film = $('.film'), how = $('.how'), climb = $$('.climb li'), book = $('.book'), final = $('.final');
   const story = $('.story');
   const words = [];
   [...story.childNodes].forEach(node => {
@@ -50,12 +60,29 @@
     doc.classList.toggle('scrolled', scrollY > 40);
     const vh = innerHeight;
 
+    if (scrollY < vh * 1.3) set(hero, '--go', calm ? 0 : clamp(scrollY / vh));
+
+    const kr = book.getBoundingClientRect();
+    if (!calm && near(kr)) set(book, '--in', 1 - (1 - clamp((vh - kr.top) / (vh * .78))) ** 2);
+
     const [fp, fr] = through(film);
     if (near(fr)) set(film, '--g', ease(clamp(fp / .82)));
+
+    const wr = how.getBoundingClientRect();
+    if (!calm && near(wr)) {
+      set(how, '--draw', clamp((vh * .8 - wr.top) / (wr.height * .92)));
+      climb.forEach((li, n) => {
+        const k = clamp((vh * 1.05 - wr.top - wr.height * .16 - n * vh * .05) / (vh * .75));
+        set(li, '--rise', 1 - (1 - k) ** 3);
+        set(li, '--pop', ease(clamp(k * 3 - 2)));
+      });
+    }
 
     const tr = story.getBoundingClientRect();
     if (near(tr)) { const k = calm ? 1 : clamp((vh * .88 - tr.top) / (vh * .42 + tr.height * .5)); words.forEach((el, n) => el.classList.toggle('lit', n < k * words.length)); }
 
+    const [lp, lr] = through(final);
+    if (near(lr)) set(final, '--go', calm ? 1 : ease(clamp(clamp(1 - lr.top / vh) * .55 + lp * .9)));
   };
   const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
   addEventListener('scroll', queue, { passive: true });
@@ -63,6 +90,9 @@
   onScroll();
 
   if (lenis) requestAnimationFrame(function loop(now) { lenis.raf(now); requestAnimationFrame(loop); });
+
+  /* ---------- The first photo leans with the pointer ---------- */
+  if (!calm && matchMedia('(hover: hover)').matches) hero.addEventListener('pointermove', e => set(hero, '--mx', e.clientX / innerWidth * 2 - 1), { passive: true });
 
   /* ---------- Before and after: every photo has its own handle ---------- */
   $$('.compare').forEach(box => {
@@ -102,6 +132,10 @@
       e.preventDefault();
     });
   });
+
+  /* ---------- Headlines come in once, when they are on screen ---------- */
+  const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: .25 });
+  $$('[data-words],[data-letters]').forEach(h => calm ? h.classList.add('in') : seen.observe(h));
 
   /* ---------- Menu shows where you are ---------- */
   const links = $$('.nav a');

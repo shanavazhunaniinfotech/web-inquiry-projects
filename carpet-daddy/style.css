@@ -1,4 +1,4 @@
-/* Carpet Daddy, version 10. Photo-led and calm: only the film and the about text follow the scroll. */
+/* Carpet Daddy, version 11. Photo-led. The first screen, film, visit steps, booking, about text and last call move; the rest stays still. */
 @font-face{font-family:Gabarito;src:url(assets/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
 :root{
   --purple:#5A2580;--violet:#6E3092;--yellow:#F7A41C;--pink:#E77DB0;--mist:#F1EAF6;--ink:#1A0B24;--deep:#2A1040;--white:#fff;
@@ -43,8 +43,19 @@ section{position:relative;padding-block:var(--pad)}
 
 /* Shared: a full screen block */
 .pin{position:relative;height:100vh;min-height:660px;overflow:hidden}
+/* script.js moves these from 0 to 1 while you scroll. Without script they stay at 1. */
+section{--go:1;--in:1}
 main{overflow-x:clip}
 .services{scroll-margin-top:calc(var(--header)*-1)}   /* this fills the screen, so its menu link lands at the top */
+
+/* Headline words slide up from behind a line, letters swing in */
+[data-words] span{display:inline-block;overflow:clip;overflow-clip-margin:.14em;vertical-align:top}
+[data-words] i,[data-letters] i{display:inline-block;font-style:normal}
+.js [data-words]:not(.in) i{transform:translateY(125%) rotate(8deg)}
+.js [data-words] i{transform-origin:0 100%;transition:transform .9s calc(var(--n)*70ms) var(--ease)}
+[data-letters] span{display:inline-block;white-space:nowrap}
+.js [data-letters]:not(.in) i{opacity:0;transform:translateY(-.7em) rotate(calc((var(--n) - 9)*3deg))}
+.js [data-letters] i{transition:opacity .3s calc(var(--n)*24ms),transform .8s calc(var(--n)*24ms) cubic-bezier(.3,1.7,.5,1)}
 
 /* Header: a white pill that floats over the page */
 .header{position:fixed;inset:14px 0 auto;z-index:20;pointer-events:none}
@@ -63,13 +74,25 @@ main{overflow-x:clip}
 .header .btn-yellow{--fill:var(--ink)}.header .btn-yellow:hover{color:var(--white)}
 .burger{display:none}
 
-/* Hero: a bright room, the headline and a short booking form */
-.hero{height:max(740px,100svh);padding:0;overflow:hidden;background:linear-gradient(#ebebea,#f3f3f3 30%,#f4f4f3 68%,#e0dedb 71%,#ecebea 76%,#e6e6e6)}
-.room{position:absolute;right:-5.5vw;bottom:0;height:100%;aspect-ratio:3/2;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%);mask-image:linear-gradient(90deg,transparent,#000 24%)}
+/* Hero: the room starts dull, a bright edge sweeps across and leaves it clean */
+.hero{--go:0;height:max(740px,100svh);padding:0;overflow:hidden}
+.hero,.dull-in{background:linear-gradient(#ebebea,#f3f3f3 30%,#f4f4f3 68%,#e0dedb 71%,#ecebea 76%,#e6e6e6)}
+.room{position:absolute;right:-5.5vw;bottom:0;height:100%;aspect-ratio:3/2;transform-origin:60% 100%;transform:translateX(calc(var(--mx,0)*-10px)) scale(calc(1 + var(--go)*.14));transition:transform .35s ease-out;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%);mask-image:linear-gradient(90deg,transparent,#000 24%)}
 .room img{width:100%;height:auto;max-width:none}
 .hero h1{max-width:7em;margin-bottom:32px;color:var(--violet);font-size:clamp(3rem,4.9vw,5.75rem);line-height:1;letter-spacing:-.025em}
+@keyframes press{from{transform:translateY(.55em) scaleY(.3);opacity:0}}
+.hero h1 span,.hero h1 i{display:inline-block;font-style:normal}
+.js .hero h1 i{animation:press .8s calc(.2s + var(--n)*52ms) cubic-bezier(.3,1.5,.5,1) backwards}
+.dull{position:absolute;inset:0 -14vw;overflow:hidden;border-left:28px solid var(--yellow);box-shadow:0 0 90px 30px rgb(255 255 255/.8);visibility:hidden}
+.dull-in{position:absolute;inset:0 14vw 0 calc(14vw - 28px);filter:sepia(.55) saturate(.7) brightness(.5)}
+.js .dull{animation:sweep 1.8s .1s cubic-bezier(.6,.05,.3,1) backwards}
+.js .dull-in{animation:still 1.8s .1s cubic-bezier(.6,.05,.3,1) backwards}
+@keyframes sweep{from{visibility:visible;transform:translateX(0) skewX(-6.5deg)}to{visibility:visible;transform:translateX(122vw) skewX(-6.5deg)}}
+@keyframes still{from{transform:skewX(6.5deg) translateX(0)}to{transform:skewX(6.5deg) translateX(-122vw)}}   /* undoes the move, so the photo stays in place */
 .hero-in{position:absolute;inset:auto 0 40px;pointer-events:none}
 .quick{display:grid;gap:12px;width:346px;padding:26px;border-radius:30px;background:var(--white);box-shadow:0 26px 60px rgb(42 16 64/.24);pointer-events:auto}
+.js .quick{animation:up .9s .5s var(--ease) backwards}
+@keyframes up{from{opacity:0;transform:translateY(50px)}}
 .quick p{margin-bottom:6px;font-size:1.25rem;line-height:1.35;font-weight:600}
 .quick-cell{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;padding:4px 8px 4px 20px;border-radius:18px;background:var(--mist);font-weight:600}
 .quick select{min-width:0;width:158px;min-height:48px;border:0;background:none;font-weight:600;color:var(--violet);cursor:pointer}
@@ -141,15 +164,16 @@ main{overflow-x:clip}
 .how h2{position:relative;color:var(--violet);max-width:6em}
 .hose{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hose path{fill:none;stroke:var(--yellow);stroke-width:34;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.js .hose path{stroke-dasharray:1 2;stroke-dashoffset:calc(1 - var(--draw,1))}
 .climb{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(36px,4vw,72px);margin-top:-2vw}
-.climb li{position:relative;margin-top:calc((2 - var(--n))*4vw)}
+.climb li{position:relative;margin-top:calc((2 - var(--n))*4vw);transform:translateY(calc((1 - var(--rise,1))*(140px + var(--n)*130px)))}
 .climb figure{border-radius:200px 200px 36px 36px;overflow:hidden;aspect-ratio:.86;box-shadow:0 30px 60px rgb(42 16 64/.2)}
 .climb li:nth-child(2) figure{border-radius:36px 200px 36px 200px}.climb li:nth-child(3) figure{border-radius:36px 36px 200px 200px}
 .climb img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:transform 1s var(--ease)}.climb li:hover img{transform:scale(1.07)}
 .num{position:absolute;z-index:2;right:-.06em;top:-.42em;font:800 clamp(5rem,7.4vw,8.5rem)/1 var(--head);color:var(--pink);transition:transform .6s cubic-bezier(.3,1.7,.5,1)}
 .climb li:nth-child(2) .num{right:auto;left:-.06em;color:var(--violet)}.climb li:nth-child(3) .num{top:auto;right:auto;left:-.1em;top:-.6em;color:var(--yellow)}
 .climb li:hover .num{transform:rotate(-8deg) scale(1.08)}
-.climb .chip{position:absolute;z-index:2;right:-18px;top:calc(100%*.46);display:flex;align-items:center;gap:14px;padding:12px 24px 12px 12px;border-radius:99px;background:var(--white);box-shadow:0 16px 40px rgb(42 16 64/.26);font-size:1rem;line-height:1.25}
+.climb .chip{position:absolute;z-index:2;right:-18px;top:calc(100%*.46);display:flex;align-items:center;gap:14px;padding:12px 24px 12px 12px;border-radius:99px;background:var(--white);box-shadow:0 16px 40px rgb(42 16 64/.26);font-size:1rem;line-height:1.25;transform:scale(var(--pop,1))}
 .climb li:nth-child(2) .chip{right:auto;left:-18px}
 .chip b,.chip span span{display:block}.chip svg{width:44px;height:44px;padding:10px;border-radius:50%;background:var(--violet);fill:none;stroke:var(--white);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .climb h3{margin-top:24px}.climb h3+p{margin-top:8px;max-width:24em;font-size:1.125rem;line-height:1.4}
@@ -157,12 +181,12 @@ main{overflow-x:clip}
 /* Booking: the photo side and the form slide together and meet */
 .book{overflow:clip}
 .desk{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}
-.desk-pic{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:36px;padding:48px 44px 40px;border-radius:40px 0 0 40px;overflow:hidden;color:var(--white);background:var(--deep)}
+.desk-pic{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:36px;padding:48px 44px 40px;border-radius:40px 0 0 40px;overflow:hidden;color:var(--white);background:var(--deep);transform:translateX(calc((1 - var(--in))*-34vw)) rotate(calc((1 - var(--in))*-6deg))}
 .desk-pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
 .desk-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(74 26 112/.96) 12%,rgb(90 37 128/.68) 44%,rgb(90 37 128/.1))}
 .desk-pic>div,.ticket{position:relative;z-index:1}
 .desk-pic div p{margin-top:18px;max-width:24em;font-size:1.25rem;line-height:1.4}
-.booker{display:flex;flex-direction:column;min-height:700px;padding:48px;border-radius:0 40px 40px 0;background:var(--mist);scroll-margin-top:110px}
+.booker{display:flex;flex-direction:column;min-height:700px;padding:48px;border-radius:0 40px 40px 0;background:var(--mist);scroll-margin-top:110px;transform:translateX(calc((1 - var(--in))*34vw)) rotate(calc((1 - var(--in))*6deg))}
 
 .dots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:38px;font-weight:600}
 .dots li{position:relative;padding-top:14px;color:#6A5B74}
@@ -272,11 +296,12 @@ legend{padding:0;margin-bottom:22px;font:800 clamp(1.5rem,1.8vw,1.95rem)/1.1 var
 .js .pill:not(.lit) img{clip-path:inset(0 100% 0 0 round 99px)}.js .pill.lit img{clip-path:inset(0 round 99px)}
 .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}.facts li{padding:12px 24px;border-radius:99px;background:var(--mist);font-weight:650}.facts li:first-child{background:var(--yellow)}.facts li:last-child{background:var(--pink)}
 
-/* Final call */
-.final{padding:0;background:var(--yellow)}
-.final .pin{height:72vh;min-height:520px}
-.final-pic{position:absolute;inset:0 0 0 40%}.final-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
-.final-side{position:absolute;inset:0 54% 0 0;display:flex;flex-direction:column;justify-content:center;padding:0 48px 0 max(48px,(100vw - 1600px)/2);background:var(--yellow);border-radius:0 56px 56px 0}
+/* Final call: a yellow door slides over the photo while the section is pinned */
+.final{height:165vh;padding:0;overflow:clip;background:var(--yellow)}
+.final .pin{position:sticky;top:0}
+.final-pic{position:absolute;inset:0;transform:translateX(calc(var(--go)*22%))}.final-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.final-side{position:absolute;inset:0 54% 0 0;display:flex;flex-direction:column;justify-content:center;padding:var(--header) 48px 0 max(48px,(100vw - 1600px)/2);background:var(--yellow);border-radius:0 56px 56px 0;transform:translateX(calc((1 - var(--go))*-101%))}
+.final-side:focus-within{transform:none}
 .final h2{font-size:clamp(2.3rem,3.7vw,4.3rem)}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
 .final .btn{min-height:66px;padding-inline:32px}
