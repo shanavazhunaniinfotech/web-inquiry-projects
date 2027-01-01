@@ -37,9 +37,9 @@
   const scrollToY = top => lenis ? lenis.scrollTo(top) : scrollTo({ top, behavior: calm ? 'auto' : 'smooth' });
 
   /* ---------- Everything that follows the scroll ---------- */
-  const hero = $('.hero'), services = $('.services'), doors = $$('.door');
-  const film = $('.film'), steps = $$('.step'), happy = $('.happy'), final = $('.final'), stage3d = $('.stage3d');
-  const arrive = [$('.ba'), $('.book'), $('.locs')], drift = [$('.reviews'), $('.about')];
+  const hero = $('.hero'), services = $('.services'), how = $('.how'), climb = $$('.climb li');
+  const film = $('.film'), happy = $('.happy'), final = $('.final'), flow = $('.flow');
+  const arrive = [$('.ba'), $('.book'), $('.locs')], footer = $('.footer'), drift = [$('.reviews'), $('.about')];
   const ticker = $('.ticker-in');
   const story = $('.story');
   const words = [];
@@ -57,11 +57,7 @@
   const near = r => r.bottom > -200 && r.top < innerHeight + 200;
   const ease = t => t * t * (3 - 2 * t);
   const set = (el, k, v) => el.style.setProperty(k, v.toFixed(4));
-  const open = n => doors.forEach((d, i) => {
-    d.classList.toggle('on', i === n);
-    $('.door-side', d).setAttribute('aria-expanded', i === n);
-  });
-  let ticking = false, goal = -1;   // goal: the door a click is scrolling to
+  let ticking = false;
 
   const onScroll = () => {
     ticking = false;
@@ -71,24 +67,26 @@
     if (scrollY < vh * 1.3) set(hero, '--go', calm ? 0 : clamp(scrollY / vh));
 
     const [sp, sr] = through(services);
-    const n = Math.min(doors.length - 1, Math.floor(sp * doors.length));
-    if (n === goal) goal = -1;
-    if (near(sr) && goal < 0) open(n);
+    if (near(sr)) set(services, '--go', calm ? 1 : ease(clamp(sp / .72)));
 
     if (!calm) arrive.forEach(el => { const r = el.getBoundingClientRect(); if (near(r)) set(el, '--in', 1 - (1 - clamp((vh - r.top) / (vh * .78))) ** 2); });
-    const ur = stage3d.getBoundingClientRect();
-    if (near(ur)) set(stage3d, '--up', calm ? 1 : ease(clamp((vh * 1.05 - ur.top) / (vh * .62))));
+    const ur = flow.getBoundingClientRect();
+    if (near(ur)) set(flow, '--up', calm ? 1 : ease(clamp((vh * .95 - ur.top) / (vh * .6))));
 
     const [fp, fr] = through(film);
     if (near(fr)) set(film, '--g', ease(clamp(fp / .82)));
 
-    if (!calm) steps.forEach((li, n) => {
-      const r = li.getBoundingClientRect();
-      if (!near(r)) return;
-      set(li, '--z', clamp((vh - r.top) / (vh * .9)));
-      const after = steps[n + 1]?.getBoundingClientRect();
-      if (after) set(li, '--k', clamp(1 - (after.top - r.top - 20) / r.height));
-    });
+    const wr = how.getBoundingClientRect();
+    if (!calm && near(wr)) {
+      set(how, '--draw', clamp((vh * .8 - wr.top) / (wr.height * .92)));
+      climb.forEach((li, n) => {
+        const k = clamp((vh * 1.05 - wr.top - wr.height * .16 - n * vh * .05) / (vh * .75));
+        set(li, '--rise', 1 - (1 - k) ** 3);
+        set(li, '--pop', ease(clamp(k * 3 - 2)));
+      });
+    }
+    const br = footer.getBoundingClientRect();
+    if (!calm && near(br)) set(footer, '--in', ease(clamp((vh - br.top) / (br.height * .85))));
     if (!calm) drift.forEach(el => { const r = el.getBoundingClientRect(); if (near(r)) set(el, '--run', clamp((vh - r.top) / (vh + r.height))); });
 
     const [hp, hr] = through(happy);
@@ -122,15 +120,6 @@
     };
     requestAnimationFrame(loop);
   }
-
-  // A click on a closed door scrolls to the place where it is open
-  doors.forEach((d, n) => $('.door-side', d).addEventListener('click', () => {
-    const r = services.getBoundingClientRect();
-    scrollToY(scrollY + r.top + (r.height - innerHeight) * (n + .5) / doors.length);
-    open(goal = n);
-    setTimeout(() => { goal = -1; }, 1600);
-    $('.door-face a', d).focus({ preventScroll: true });
-  }));
 
   /* ---------- Pointer: the first photo leans, buttons pull a little ---------- */
   if (!calm && matchMedia('(hover: hover)').matches) {
@@ -204,10 +193,12 @@ split.p = Math.min(97, Math.max(3, v)); paint();
     stairs: ['red stair carpet that looks grey and stained', 'the same red stair carpet looking bright and clean'],
     rug: ['a patterned rug that looks brown and faded', 'the same rug with its colors bright again']
   };
-  const tabs = $$('[role=tab]');
+  const tabs = $$('[role=tab]'), panel = $('#ba-panel'), peeks = $$('.peek');
+  const around = () => { const at = tabs.findIndex(t => t.tabIndex === 0); return [2, 1].map(n => tabs[(at + n) % 3]); };   // the samples left and right of the big one
   const pick = async tab => {
+    const side = tab === around()[0] ? -1 : 1, same = tab.tabIndex === 0;
     tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
-    document.getElementById('ba-panel').setAttribute('aria-labelledby', tab.id);
+    panel.setAttribute('aria-labelledby', tab.id);
     const set = tab.dataset.set;
     const imgs = ['before', 'after'].map(s => { const i = new Image(); i.src = `assets/img/${set}-${s}.webp`; return i; });
     await Promise.all(imgs.map(i => i.decode().catch(() => {})));
@@ -217,8 +208,12 @@ split.p = Math.min(97, Math.max(3, v)); paint();
       el.src = imgs[n].src;
       el.alt = `Sample image, ${s}: ${alts[set][n]}`;
     });
+    peeks.forEach((p, n) => { $('img', p).src = `assets/img/${around()[n].dataset.set}-after.webp`; });
+    $$('[data-bg]').forEach(b => b.classList.toggle('on', b.dataset.bg === set));
+    if (!same && !calm) { panel.classList.remove('swap'); panel.style.setProperty('--from', side); void panel.offsetWidth; panel.classList.add('swap'); }
     sweep();
   };
+  peeks.forEach((p, n) => p.addEventListener('click', () => pick(around()[n])));
   tabs.forEach((t, n) => {
     t.addEventListener('click', () => pick(t));
     t.addEventListener('keydown', e => {
@@ -236,14 +231,12 @@ split.p = Math.min(97, Math.max(3, v)); paint();
     io.observe(el);
   };
   once(compare, sweep, .45);
-  $$('.roads path, .casing path').forEach(p => p.setAttribute('pathLength', 1));
-  const map = $('.map');
-  once(map, () => map.classList.add('in'), .3);
   $$('[data-words],[data-letters]').forEach(h => calm ? h.classList.add('in') : once(h, () => h.classList.add('in'), .25));
   if (!calm) $$('.qa').forEach((q, n) => {
     if (q.getBoundingClientRect().top < innerHeight) return;
+    q.style.setProperty('--i', n);
     q.classList.add('far');
-    once(q.parentElement, () => setTimeout(() => q.classList.remove('far'), (n % 3) * 110), .1);
+    once(q.parentElement, () => setTimeout(() => q.classList.remove('far'), n * 90), .05);
   });
 
   /* ---------- Menu shows where you are ---------- */
@@ -394,21 +387,16 @@ split.p = Math.min(97, Math.max(3, v)); paint();
   quickCity.addEventListener('change', () => setCity(quickCity.value));
   $('[data-quick]').addEventListener('click', () => show(ready[0]() ? 1 : 0, false));
 
-  /* ---------- Locations: list and map work together ---------- */
-  const cityButtons = $$('.cities button'), points = $$('.pt'), way = $('.way'), glow = $('.glow');
+  /* ---------- Locations: the chosen city name stands in the sky ---------- */
+  const cityButtons = $$('.cities button'), big = $('.city');
   const go = city => {
     cityButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.city === city));
-    points.forEach(p => p.classList.toggle('on', p.dataset.city === city));
     $$('[data-spot]').forEach(s => { s.textContent = city; });
-    const from = points[0].dataset, { x, y } = points.find(p => p.dataset.city === city).dataset;
-    glow.style.setProperty('--x', x + 'px'); glow.style.setProperty('--y', y + 'px');
-    const mx = (+from.x + +x) / 2 + (y - from.y) * .22, my = (+from.y + +y) / 2 - (x - from.x) * .22;
-    way.setAttribute('d', city === from.city ? '' : `M${from.x} ${from.y}Q${mx} ${my} ${x} ${y}`);
-    if (city === from.city || calm) return;
-    const len = way.getTotalLength();
-    way.animate([{ strokeDasharray: len, strokeDashoffset: len }, { strokeDasharray: len, strokeDashoffset: 0 }], { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)' });
+    big.style.setProperty('--len', city.length);
+    big.innerHTML = [...city].map((c, n) => `<i style="--n:${n}">${c}</i>`).join('');
   };
-  [...cityButtons, ...points].forEach(el => el.addEventListener('click', () => go(el.dataset.city)));
+  cityButtons.forEach(b => b.addEventListener('click', () => go(b.dataset.city)));
+  go('Phoenix');
   $('[data-bookcity]').addEventListener('click', () => setCity($('[data-spot]').textContent));
 
   $('#year').textContent = new Date().getFullYear();
