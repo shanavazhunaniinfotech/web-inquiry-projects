@@ -1194,3 +1194,13 @@ html.st-dark :is(.card, .side, .top-menu, .modal-box, .btn, .panel) { box-shadow
 .tbl-wrap > .tbl.is-cards.is-cards.is-cards > tfoot > tr > td { display: block; max-width: none; padding: 0; border: 0; background: none; } .tbl-wrap > .tbl.is-cards.is-cards.is-cards > tfoot > tr > td:empty { display: none; } .is-cards > tfoot > tr > td:first-child { grid-column: 1 / -1; }
 .is-cards > tfoot > tr > td[data-th]:not([data-th=""])::before { content: attr(data-th); display: block; margin-bottom: 3px; color: var(--muted); font-size: 12px; font-weight: 500; }
 @media (min-width: 1101px) and (max-width: 1480px) { [data-page="sales-statements"] .content .stat .stat-label { font-size: 12.5px; letter-spacing: -.015em; } }
+/* Admin A-065, A-066: even number boxes, no empty gap beside a third card, "View all" stays beside its title */
+@media (min-width: 681px) { .grid:has(> .stat:nth-child(4)) { grid-auto-rows: 1fr; }
+  .card-head:has(> .link:last-child):not(:has(> :nth-child(3))) { flex-wrap: nowrap; } }
+.card-head:has(> :is(h2, h3):first-child):has(> .link:last-child):not(:has(> :nth-child(3))) { flex-wrap: nowrap; }
+.card-head > :first-child { min-width: 0; } .card-head > .link { flex: none; white-space: nowrap; }
+@media (min-width: 681px) and (max-width: 1100px) {
+  .g-3:has(> :nth-child(3):last-child):is(:has(> .adm-w), :has(> .sx-ex), .sx-recon) > :nth-child(3) { grid-column: 1 / -1; }
+  .g-3:has(> .stat:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.g-main.g-main > .card:nth-child(even) .list.list > .li:has(> .num:last-child) { flex-wrap: nowrap; } .g-main.g-main > .card:nth-child(even) .list.list > .li > .li-main ~ .num { margin-left: auto; white-space: nowrap; }

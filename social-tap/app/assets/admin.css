@@ -383,8 +383,18 @@ tr[data-id^="D-"] td:first-child, tr[data-id^="BC-"] td:first-child { white-spac
 @media (min-width: 681px) and (max-width: 1320px) { .adm-box { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px; } }
 @media (min-width: 681px) and (max-width: 900px) { .adm-boxes:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
 /* A-062: row cards in Admin: one more detail per line, and room for the longer texts */
-@media (min-width: 681px) { .is-cards.is-cards > tbody > tr { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); } }
+@media (min-width: 681px) { .is-cards.is-cards > tbody > tr { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); } }
 .is-cards > tbody > tr > td:is([data-th="Alert"], [data-th="Subject"], [data-th="Email"], [data-th="What they asked"], [data-th="Where it's used"], [data-th="What the AI flagged"]):not(:first-child) { grid-column: span 2; }
 @media (max-width: 680px) { [data-page="team"] .is-cards.is-cards.is-cards > tbody > tr > td[data-th=""]:last-child { grid-row: auto; grid-column: 1 / -1; justify-self: stretch; } [data-page="team"] .is-cards.is-cards.is-cards > tbody > tr > td[data-th=""]:last-child .btn { width: 100%; } [data-page="team"] .is-cards.is-cards.is-cards.is-cards > tbody > tr > td:first-child { padding-right: 0; } }
 .content .adm-ov-stats .stat .stat-label { white-space: nowrap; }
 .is-cards > tbody > tr > td:not(:first-child) .who { gap: 8px; }
+/* A-065, A-067: the Overview number boxes: 3 in a row below 1100px, and the last row is always filled */
+@media (min-width: 681px) { .adm-ov-stats .stat .stat-foot { display: block; line-height: 1.5; } .adm-ov-stats .stat .stat-foot .delta { margin-right: 4px; } }
+@media (min-width: 681px) and (max-width: 1100px) {
+  .grid.adm-ov-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; } .adm-ov-stats > .stat.stat { grid-column: span 2; flex-direction: column; gap: 10px; padding: 16px; }
+  .adm-ov-stats > .stat.stat > .stat-ic { align-self: flex-start; } .adm-ov-stats > .stat.stat:nth-child(3n+1):last-child { grid-column: 1 / -1; }
+  .adm-ov-stats > .stat.stat:nth-child(3n+1):nth-last-child(2), .adm-ov-stats > .stat.stat:nth-child(3n+1):nth-last-child(2) + .stat.stat { grid-column: span 3; }
+}
+/* A-066: two cards in a row and Messages across, until there is room for three */
+@media (min-width: 1101px) and (max-width: 1439px) { .g-3:has(> .adm-w:nth-child(3):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g-3:has(> .adm-w:nth-child(3):last-child) > :nth-child(3) { grid-column: 1 / -1; } }
+@media (min-width: 681px) and (max-width: 1439px) { .g-3 > .adm-w:nth-child(3):last-child .list > .li.li { flex-wrap: nowrap; } .g-3 > .adm-w:nth-child(3):last-child .list > .li.li > .badge { margin-left: auto; } }
