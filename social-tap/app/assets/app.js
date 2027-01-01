@@ -554,7 +554,7 @@
       const base = +list.dataset.paginate || 9, noun = list.dataset.noun || 'items';
       // card grids: fill the last row before starting the next page, whatever the number of columns (QA B-021)
       let per = base;
-      const perPage = () => { const c = getComputedStyle(list); if (c.display !== 'grid' || !list.offsetParent) return per; const n = c.gridTemplateColumns.split(' ').length; return n > 1 ? Math.ceil(base / n) * n : base; };
+      const perPage = () => { const c = getComputedStyle(list); if (!list.offsetParent) return per; if (c.display !== 'grid') return base + (list._more || 0); const n = c.gridTemplateColumns.split(' ').length; return n > 1 ? Math.ceil(base / n) * n : base; };
       const items = () => [...list.children];
       const host = list.closest('.tbl-wrap') || list;
       const pg = document.createElement('div');
@@ -605,6 +605,7 @@
       });
       matchMedia('(max-width: 680px)').addEventListener('change', render);
       list.addEventListener('pg-refresh', () => { page = 1; render(); });
+      list.addEventListener('pg-more', render);
       render();
       if (window.ResizeObserver) new ResizeObserver(() => { if (perPage() !== per) render(); }).observe(list);
       // ?q=words from the top search
@@ -646,7 +647,7 @@
         for (const c of C) for (const w1 of m ? [1] : [0, 1]) { set(w1); t.classList.add(c); if (!over() && t.offsetHeight < h) return; t.classList.remove(c); }
         set(m);
       };
-      if (innerWidth <= (t.matches('.sx-mini') ? 680 : 1000) && n > 3) { set(2); return cols(); }
+      if (innerWidth <= (t.matches('.sx-mini, .adm-perm') ? 680 : 1000) && n > 3) { set(2); return cols(); }
       if (t._fm === 2) { set(2); return cols(); }                       // the same look on every page of the list
       set(t._fm); if (!t._fm && over()) set(1);
       if (t._fm === 1 && (over() || [...t.tBodies[0].rows].some(r => r.offsetHeight > 112))) { set(2); cols(); }
@@ -665,6 +666,48 @@
     });
     go(); new MutationObserver(go).observe($('.main') || document.body, { childList: true, subtree: true });
     if (document.fonts) document.fonts.ready.then(() => { $$('.tbl').forEach(t => { t._fm = 0; }); go(); });
+  }
+
+  // cards side by side: no big empty area at the bottom of the shorter one (Brand B-307)
+  // 1. a list with more pages shows more rows, 2. a small rest is shared between the rows, 3. otherwise the card ends after its content
+  function fillCards() {
+    const seen = e => e.offsetHeight > 0 && e.offsetWidth > 0, R = e => e.getBoundingClientRect();
+    const empty = c => {   // from the last thing you can see to the end of the card
+      const b = R(c).bottom; let m = R(c).top; const r = document.createRange(), w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { const t = w.currentNode; if (!t.data.trim() || !seen(t.parentElement)) continue; r.selectNodeContents(t); const q = r.getBoundingClientRect(); if (q.height) m = Math.max(m, Math.min(q.bottom, b)); }
+      $$('img, svg, canvas, input, select, textarea, button, .btn, i, video', c).forEach(e => { const q = R(e); if (q.height) m = Math.max(m, Math.min(q.bottom, b)); });
+      return b - m;
+    };
+    const REST = 44, rows = l => [...l.children].filter(seen);
+    const run = () => {
+      const cards = $$('.content .grid > .card');
+      cards.forEach(c => { c.classList.remove('is-hug', 'is-fill'); $$('.is-spread', c).forEach(l => { l.classList.remove('is-spread'); [...l.children].forEach(x => { x.style.minHeight = ''; }); }); });
+      if (innerWidth <= 680) { $$('[data-paginate]').forEach(l => { if (l._more) { l._more = 0; l.dispatchEvent(new Event('pg-more')); } }); return; }
+      $$('.content .grid').forEach(g => {
+        if (g.parentElement.closest('.grid > .card') || !seen(g)) return;
+        [...g.children].filter(c => c.matches('.card') && seen(c)).forEach(c => {
+          if (![...g.children].some(o => o !== c && seen(o) && Math.abs(R(o).top - R(c).top) < 4)) return;   // alone in its row
+          const l = [...c.querySelectorAll('[data-paginate]')].filter(seen).pop();
+          let e = empty(c) - REST;
+          if (l && l._mw !== innerWidth && getComputedStyle(l).display !== 'grid') {
+            l._mw = innerWidth; if (l._more) { l._more = 0; l.dispatchEvent(new Event('pg-more')); e = empty(c) - REST; }
+            const v = rows(l), h = v.length ? Math.max(...v.map(x => x.offsetHeight)) : 0, left = l.children.length - v.length;
+            const k = h ? Math.min(left, Math.floor((e + 14) / h)) : 0;
+            if (k > 0) { l._more = k; l.dispatchEvent(new Event('pg-more')); e = empty(c) - REST; }
+          }
+          if (e < 16) return;
+          const u = [...c.querySelectorAll('.list')].filter(x => seen(x) && getComputedStyle(x).display !== 'grid').pop(), v = u ? rows(u) : [];
+          const three = g.matches('.cl-three, .co-three, .er-side');
+          if (v.length > 1 && e / v.length <= (three ? 46 : 26)) { v.forEach(x => { x.style.minHeight = Math.floor(x.offsetHeight + e / v.length) + 'px'; }); u.classList.add('is-spread'); return; }
+          if (three && e < 80 && c.children.length > 2 && ![...c.children].some(x => x.matches('.btn, a, button, span'))) { c.classList.add('is-fill'); return; }
+          if (e > 20 && (three || g.matches('.g-main, .g-side, .g-2'))) c.classList.add('is-hug');
+        });
+      });
+    };
+    let t; const soon = d => { clearTimeout(t); t = setTimeout(run, d); };
+    run(); soon(400); addEventListener('load', () => soon(60)); addEventListener('resize', () => soon(120));
+    ['click', 'change', 'input'].forEach(n => document.addEventListener(n, () => soon(120)));
+    if (document.fonts) document.fonts.ready.then(() => soon(60));
   }
 
   // ---------- settings: checked, saved in this browser and shown again (QA B-180, B-181) ----------
@@ -866,7 +909,7 @@
   settingsPage();
   looks();
   buildShell();
-  oneLine(); tableCards();
+  oneLine(); tableCards(); fillCards();
   if (innerWidth <= 680) $$('[data-ph-s]').forEach(i => { i.placeholder = i.dataset.phS; }); // shorter example text on phones (QA B-213)
   topSearch();
   wire();
