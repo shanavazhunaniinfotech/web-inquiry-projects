@@ -159,18 +159,6 @@
       };
     });
     img.src = 'assets/img/pile.webp';
-    let prev = null;
-    canvas.parentElement.addEventListener('pointermove', e => {
-      if (!pile || e.pointerType === 'touch') return;
-      const r = canvas.getBoundingClientRect(), p = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
-      if (prev) {
-        const dx = (p[0] - prev[0]) * r.width, dy = (p[1] - prev[1]) * r.height, len = Math.hypot(dx, dy);
-        if (len < 5) return;
-        stroke(...prev, ...p, dx / len, dy / len, 62 / r.height);
-      }
-      prev = p;
-    }, { passive: true });
-    canvas.parentElement.addEventListener('pointerleave', () => { prev = null; });
     let wide = innerWidth;
     addEventListener('resize', () => { if (innerWidth !== wide && pile) { wide = innerWidth; size(); vacuum(0); } });
     return { ready, vacuum, roll, finish };
@@ -311,12 +299,12 @@
   }));
   cards.forEach((c, n) => c.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { $('.services .pin').scrollLeft = 0; showCard(n); } }));
 
-  /* ---------- Pointer: photos and the map lean, buttons pull a little ---------- */
+  /* ---------- Pointer: the first photos lean, buttons pull a little ---------- */
   if (!calm && matchMedia('(hover: hover)').matches) {
-    [hero, $('.locs')].forEach(el => el.addEventListener('pointermove', e => {
-      const r = el.getBoundingClientRect();
-      set(el, '--mx', (e.clientX - r.left) / r.width * 2 - 1); set(el, '--my', (e.clientY - r.top) / r.height * 2 - 1);
-    }, { passive: true }));
+    hero.addEventListener('pointermove', e => {
+      const r = hero.getBoundingClientRect();
+      set(hero, '--mx', (e.clientX - r.left) / r.width * 2 - 1); set(hero, '--my', (e.clientY - r.top) / r.height * 2 - 1);
+    }, { passive: true });
     $$('.btn, .rail-nav button').forEach(b => {
       b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * .12}px ${(e.clientY - r.top - r.height / 2) * .2}px`; });
       b.addEventListener('pointerleave', () => { b.style.translate = ''; });
