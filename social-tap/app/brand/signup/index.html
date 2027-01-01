@@ -227,8 +227,8 @@
     .bs-ctypes .opt b { font-size: 15px; padding-right: 26px; }
     .bs-cmore { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
     .bs-cmore .opt-sm b { display: block; }
-    .bs-matches { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-    .bs-matches:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; border-radius: 8px; }
+    /* W-168: no scrolling list inside the page; the matches have page numbers like every other list */
+    #bs-matches { padding-right: 0; }
     .list > .li.bs-match { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who reach" "act act"; gap: 12px 16px; }
     .bs-match .who { grid-area: who; }
     .bs-match .reach { grid-area: reach; text-align: right; }
@@ -236,8 +236,6 @@
     .bs-mact { grid-area: act; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .bs-mact [data-req] { margin-left: auto; }
     .bs-mact .btn.is-done { opacity: 1; background: var(--green-50); border-color: var(--green-50); color: #0B7A4B; }
-    .bs-more { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
-    .bs-more.gone { visibility: hidden; }
     .bs-prof { width: min(520px, 100%); }
     .bs-prof-top { display: flex; align-items: center; gap: 16px; padding-right: 40px; }
     .bs-prof-top .av { width: 84px; height: 84px; }
@@ -379,8 +377,12 @@
     .bs-range input { min-width: 0; }
     #bs-places input { flex: 1 1 270px; min-width: 0; }
     .bs-sell-grid .opt { padding-right: 46px; }
-    #bs-matches { padding-right: 0; }
-    @media (max-width: 680px) { #bs-matches { scrollbar-width: none; } #bs-matches::-webkit-scrollbar { display: none; } }
+    /* W-166: icon, text and round mark share one centre line in every card */
+    .bs-sell-grid .opt { align-content: center; min-height: 66px; }
+    .bs-sell-grid .opt:not(:has(> span)) > i { grid-row: 1; }
+    .bs-sell-grid .opt > i { align-self: center; }
+    .bs-sell-grid .opt b { line-height: 1.3; } .bs-sell-grid .opt span { line-height: 1.35; }
+    .bs-sell-grid .opt::after { top: 50%; transform: translateY(-50%); }
   </style>
 </head>
 <body class="flow-page">
@@ -720,8 +722,8 @@
       <div class="step-head"><div class="bs-done"><i class="ph-bold ph-check"></i></div><span class="label-tag pink">Step 8 · All set</span><h1 class="mt-8">You're ready <span class="pk">to connect!</span></h1><p>Your brand profile is saved and we've found people who match your goals.</p></div>
       <div class="grid g-main">
         <div class="card">
-          <div class="card-head"><div><h2><i class="ph-duotone ph-users-three"></i>Your top matches</h2><p id="bs-mt-sub">Real people near Manchester who fit your audience. Scroll to see more.</p></div><a class="link" href="../people/">Browse all <i class="ph-bold ph-arrow-right"></i></a></div>
-          <div class="list bs-matches" id="bs-matches" tabindex="0" aria-label="Your top matches (scroll for more)">
+          <div class="card-head"><div><h2><i class="ph-duotone ph-users-three"></i>Your top matches</h2><p id="bs-mt-sub">Real people near Manchester who fit your audience.</p></div><a class="link" href="../people/">Browse all <i class="ph-bold ph-arrow-right"></i></a></div>
+          <div class="list bs-matches" id="bs-matches" data-paginate="5" data-noun="matches" aria-label="Your top matches">
             <div class="li bs-match" data-p="sarah" data-name="Sarah M." data-img="ds-sarah" data-line="Local lifestyle &amp; family content" data-city="Manchester" data-rate="4.8" data-reach="12.4k" data-soc="ig tt yt" data-tags="Families,Food,Local events" data-bio="Mum of two sharing honest family days out, cafés and weekend plans around Manchester.">
               <div class="who"><img class="av av-lg" src="../../../img/ds-sarah.jpg" alt=""><div><b>Sarah M. <i class="ph-fill ph-seal-check"></i></b><small>Local lifestyle &amp; family content</small><small><i class="ph-fill ph-map-pin pk"></i> Manchester · 4.8 <i class="ph-fill ph-star"></i></small></div></div>
               <div class="reach"><div class="socials"><i class="ph-fill ph-instagram-logo c-ig"></i><i class="ph-fill ph-tiktok-logo c-tt"></i><i class="ph-fill ph-youtube-logo c-yt"></i></div><b>12.4k</b><small>total reach</small></div>
@@ -773,7 +775,6 @@
               <div class="bs-mact"><button class="btn btn-sm btn-ghost" type="button" data-view>View profile</button><button class="btn btn-sm btn-ghost bs-conn" type="button" data-conn aria-label="Send connection to Lily P."><i class="ph-bold ph-user-plus"></i><span>Send connection</span></button><button class="btn btn-sm btn-primary" type="button" data-req><i class="ph-bold ph-paper-plane-tilt"></i><span>Send Enquiry</span></button></div>
             </div>
           </div>
-          <p class="bs-more" id="bs-more"><i class="ph-bold ph-arrow-down"></i>Scroll for 5 more matches</p>
         </div>
         <aside class="card bs-opp" id="bs-opp">
           <div class="row"><div class="ai-ic"><i class="ph-fill ph-sparkle"></i></div><span class="label-tag pink">Recommended next</span></div>
@@ -1321,8 +1322,8 @@ function looksJunk(w) {
         if (!b.disabled) b.innerHTML = '<i class="ph-bold ph-paper-plane-tilt"></i><span>' + (c ? 'Send My Campaign' : 'Send Enquiry') + '</span>';
         b.setAttribute('aria-label', (c ? 'Send my campaign to ' : 'Send an enquiry to ') + r.dataset.name);
       });
-      rows.sort(function (a, b) { return b._s - a._s; }).forEach(function (r) { list.appendChild(r); });
-      $('#bs-mt-sub').innerHTML = c ? 'Matched to <b>' + esc(c.title) + '</b>. Send it to the creators you like. Scroll to see more.' : 'Real people near Manchester who suit your brand. Send an enquiry and they get your brand profile. Scroll to see more.';
+      rows.sort(function (a, b) { return b._s - a._s; }).forEach(function (r) { list.appendChild(r); }); list.dispatchEvent(new Event('pg-refresh'));
+      $('#bs-mt-sub').innerHTML = c ? 'Matched to <b>' + esc(c.title) + '</b>. Send it to the creators you like.' : 'Real people near Manchester who suit your brand. Send an enquiry and they get your brand profile.';
       var opp = $('#bs-opp');
       opp.innerHTML = c
         ? '<div class="row"><div class="ai-ic"><i class="ph-fill ph-check"></i></div><span class="label-tag pink">Your first campaign</span></div><h2>' + esc(c.title) + '</h2>'
@@ -1352,17 +1353,8 @@ function looksJunk(w) {
     $('#m-prof').querySelector('.modal-box').addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) pmod.classList.remove('is-on'); });
 
     // ================= Step 7 · top matches: 5 shown, scroll for more =================
-    var list = $('#bs-matches'), more = $('#bs-more'), pmod = $('#m-prof'), cur = null;
+    var list = $('#bs-matches'), pmod = $('#m-prof'), cur = null;
     var SOC = { ig: 'instagram-logo c-ig', tt: 'tiktok-logo c-tt', yt: 'youtube-logo c-yt', fb: 'facebook-logo c-fb', pin: 'pinterest-logo c-pin' };
-    function fit() {
-      var rows = $$('.bs-match', list); if (!list.offsetParent || rows.length <= 5) return;
-      list.style.marginRight = -(list.offsetWidth - list.clientWidth) + 'px';   // the scroll bar sits in the card's edge, so both sides line up (W-159)
-      list.style.maxHeight = (rows[4].getBoundingClientRect().bottom - list.getBoundingClientRect().top + list.scrollTop + 2) + 'px';
-    }
-    list.addEventListener('scroll', function () { more.classList.toggle('gone', list.scrollTop + list.clientHeight >= list.scrollHeight - 8); });
-    addEventListener('resize', fit);
-    document.addEventListener('click', function (e) { if (e.target.closest('[data-next],[data-prev],[data-goto]')) setTimeout(fit, 80); });
-    setTimeout(fit, 120);
     function done(b, html) { b.innerHTML = html; b.disabled = true; b.classList.add('is-done'); }
     function sentList() { try { return JSON.parse(localStorage.getItem('st-conn-sent') || '[]'); } catch (e) { return []; } }
     function request(row) {
