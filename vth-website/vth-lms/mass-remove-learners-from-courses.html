@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mass Remove Learners from Courses · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+var MR = {};
+PAGE({
+  id: 'S12', path: '/mass-remove-learners-from-courses', title: 'Mass Remove Course Allocations', roles: ['sub'],
+  pops: { mrConfirm: { code: 'S12', t: function () { return 'Remove ' + MR.n() + ' course allocation' + (MR.n() === 1 ? '' : 's') + '?'; }, tone: 'coral', ic: 'alert',
+      body: function () { return '<p class="pop__lead">The selected learners lose access to these courses straight away. Credits for courses they haven’t started go back to your bundle. Progress on courses they started is lost, but completed certificates stay.</p>' + UI.kv([['Allocations to remove', String(MR.n())], ['Credits back to your bundle', String(MR.back())]]) + '<label class="chk chk--box"><input type="checkbox" id="mrOk"> I understand this can’t be undone.</label>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Remove selected allocations', kind: 'danger', run: function () { var b = document.getElementById('mrOk'); if (!b.checked) { b.classList.add('is-bad'); b.focus(); LMSAPP.toast('Tick the box to confirm.'); return false; } MR.remove(); }, done: function () { return MR.msg; } }] } },
+  render: function (c) {
+    var D = UI.data, SECT = ['The Adult Care Training Hub', 'The Early Years Training Hub', 'The Foster Care Training Hub', 'The Education Training Hub', 'The Children\'s Home Training Hub'], CAT = ['Mandatory', 'Clinical', 'Safeguarding', 'Health and Safety', 'Specialist'];
+    MR.SECT = SECT; MR.CAT = CAT;
+    MR.L = { id: 'mrL', caption: 'Learners', rows: D.people.slice(0, 60), size: 8, select: true, ph: 'Search learners', cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Unique code', k: 'code' }, { t: 'Job role', k: 'role' }] };
+    MR.G = { id: 'mrG', caption: 'Groups', rows: [['Night staff', 0, 14], ['New starters Dec 2026', 14, 9], ['Leeds team', 10, 41], ['Senior carers', 20, 18], ['Medication trained', 25, 22], ['Kitchen staff', 40, 6], ['Bank staff', 30, 27], ['Weekend team', 44, 16]].map(function (g, i) { return { id: i, n: g[0], from: g[1], c: g[2] }; }), size: 8, select: true, ph: 'Search groups', cols: [{ t: 'Group', f: function (g) { return '<b>' + g.n + '</b>'; } }, { t: 'Learners', k: 'c', num: 1 }] };
+    MR.A = { id: 'mrA', caption: 'Course allocations', rows: [], size: 10, select: true, ph: 'Search learner or course', bulk: [{ t: 'Remove selected allocations', kind: 'danger', ic: 'trash', pop: 'mrConfirm' }],
+      cols: [{ t: 'Learner', f: function (r) { return '<b>' + r.name + '</b><br><small class="muted">' + r.code + '</small>'; } }, { t: 'Course', k: 'course' }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }, { t: 'Allocated', k: 'alloc' }, { t: 'Access', f: function (r) { return UI.badge(r.acc, r.acc === 'Has access' ? 'mint' : 'grey'); } },
+        { t: 'Action', f: function (r) { return '<button type="button" class="iconb" aria-label="Remove ' + r.course + ' from ' + r.name + '" title="Remove this allocation" data-pop="mrConfirm" data-mrone="' + r.id + '">' + LMS_IC('trash') + '</button>'; } }],
+      filters: [{ k: 'st', t: 'Status', opts: ['Not started', 'In progress', 'Completed'] }], empty: 'No course allocations match. Go back and change the filters.' };
+    var step = function (n, t, body, nav) { return '<section class="card blk mr-step" data-mrstep="' + n + '"' + (n > 1 ? ' hidden' : '') + '><div class="blk__h"><div><h2>' + t + '</h2></div></div><div class="blk__b">' + body + '<div class="mr-nav">' + nav + '</div></div></section>'; };
+    var b = function (t, attr, kind) { return '<button type="button" class="btn btn--sm btn--' + (kind || 'white') + '"' + attr + '>' + t + '</button>'; };
+    return '<style>.mr-nav{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-top:16px}.mr-nav span{display:flex;gap:12px;flex-wrap:wrap}.mr-mode{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}.mr-mode .opt{flex:1 1 260px;align-items:flex-start}.mr-two{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start}.mr-sum p{margin:0 0 6px}.mr-sum__n{font-size:1.8rem;line-height:1}#mrList{max-height:220px;overflow:auto;margin:8px 0}@media(max-width:900px){.mr-two{grid-template-columns:minmax(0,1fr)}}</style>' +
+      UI.head({ eyebrow: 'Learners', title: 'Mass Remove Course Allocations', intro: 'Take courses away from many learners at once. Credits for courses they haven’t started come back to you.' }) +
+      '<ol class="steps" aria-label="Steps"><li class="is-on" data-mrdot="1"><b>1</b>Choose learners</li><li data-mrdot="2"><b>2</b>Find their training</li><li data-mrdot="3"><b>3</b>Select course allocations to remove</li></ol><div style="height:16px"></div>' +
+      '<div class="stack">' +
+      step(1, '1. Choose learners', /* J20 S209: live's two choices with their text and the running totals box */ '<p class="muted" style="margin:0 0 10px">Choose how you want to select learners.</p><div class="mr-mode" role="radiogroup" aria-label="Choose by"><label class="opt opt--sm"><input type="radio" name="mrBy" value="l" checked><span><b>Select Learners</b><br><small class="muted">Choose one, several, or all learners individually.</small></span></label><label class="opt opt--sm"><input type="radio" name="mrBy" value="g"><span><b>Select Groups</b><br><small class="muted">Choose one or several groups and manage the learners within them.</small></span></label></div><div class="mr-two"><div>' +
+        '<div data-mrby="l">' + UI.table(MR.L) + '</div><div data-mrby="g" hidden>' + UI.table(MR.G) + '</div></div><aside class="card blk mr-sum" aria-live="polite"><p><b class="mr-sum__n" id="mrN">0</b> learners selected</p><button type="button" class="lnk" data-mrview aria-expanded="false">View selected learners →</button><ul class="list" id="mrList" hidden></ul><ul class="list"><li><span>Active learners</span><b id="mrNa">0</b></li><li><span>Not started any training</span><b id="mrNs">0</b></li><li><span>Overdue training</span><b id="mrNo">0</b></li></ul></aside></div>',
+        '<span>' + b('<span id="mrAllT">Select all ' + MR.L.rows.length + ' learners</span>', ' data-mrall="1"') + b('Clear', ' data-mrclear="1"') + '</span><span><b class="muted" id="mrCount" style="align-self:center">0 learners chosen</b>' + b('Next', ' data-mrgo="2"', 'primary') + '</span>') +
+      step(2, '2. Find their training', UI.form({ cols: 3, submit: false, fields: [{ t: 'Sector', id: 'mrS', type: 'select', opts: ['All sectors'].concat(SECT) }, { t: 'Category', id: 'mrC', type: 'select', opts: ['All categories'].concat(CAT) }, { t: 'Course', id: 'mrCo', type: 'select', opts: ['All courses'].concat(D.courses.slice(0, 20)) }, { t: 'Course status', id: 'mrSt', type: 'select', opts: ['All', 'Not started', 'In progress', 'Completed'] }, { t: 'Allocated', id: 'mrAl', type: 'select', opts: ['Any time', 'In the last 30 days', 'In the last 90 days', 'More than 90 days ago'] }] }),
+        b('Prev', ' data-mrgo="1"') + b('Show matching courses', ' data-mrgo="3"', 'primary')) +
+      step(3, '3. Select course allocations to remove', '<div id="mrAbox"></div>', b('Prev', ' data-mrgo="2"') + '<span>' + b('Next', ' data-mrnext="1"', 'primary') + '</span>') + '</div>';
+  },
+  mount: function (el, c) {
+    var D = UI.data, one = null, cur = 1;
+    var chosen = function () { var ids = {}; if (el.querySelector('[name=mrBy]:checked').value === 'l') { Object.keys(MR.L.sel).forEach(function (k) { if (MR.L.sel[k]) ids[k] = 1; }); }
+      else MR.G.rows.forEach(function (g) { if (MR.G.sel[g.id]) for (var k = 0; k < g.c; k++) ids[D.people[(g.from + k) % 60].id] = 1; }); return Object.keys(ids).map(Number); };
+    var count = function () { var n = chosen().length; el.querySelector('#mrCount').textContent = n + ' learner' + (n === 1 ? '' : 's') + ' chosen';
+      var ps = chosen().map(function (id) { return D.people.filter(function (x) { return x.id === id; })[0]; }), k = function (f) { return ps.filter(f).length; }, $ = function (s) { return el.querySelector(s); };
+      $('#mrN').textContent = n; $('#mrNa').textContent = k(function (p) { return p.status !== 'Archived'; }); $('#mrNs').textContent = k(function (p) { return p.id % 7 === 2; }); $('#mrNo').textContent = k(function (p) { return p.id % 6 === 1; });
+      $('#mrList').innerHTML = ps.length ? ps.map(function (p) { return '<li>' + UI.esc(p.name) + '</li>'; }).join('') : '<li class="muted">No learners selected yet.</li>';
+      $('#mrAllT').textContent = $('[name=mrBy]:checked').value === 'l' ? 'Select all ' + MR.L.rows.length + ' learners' : 'Select all ' + MR.G.rows.length + ' groups'; };
+    el.addEventListener('change', function (e) { if (e.target.name === 'mrBy') { [].forEach.call(el.querySelectorAll('[data-mrby]'), function (x) { x.hidden = x.dataset.mrby !== e.target.value; }); } setTimeout(count, 0); });
+    var build = function () { var ids = chosen(), s = el.querySelector('#mrS').value, ca = el.querySelector('#mrC').value, co = el.querySelector('#mrCo').value, st = el.querySelector('#mrSt').value, al = el.querySelector('#mrAl').value, rows = [];
+      ids.forEach(function (pid) { var p = D.people.filter(function (x) { return x.id === pid; })[0]; for (var k = 0; k < 4; k++) { var ix = (pid * 3 + k * 7) % 20, days = (pid * 13 + k * 41) % 200, r = { id: pid + '-' + k, name: p.name, code: p.code, course: D.courses[ix], sector: MR.SECT[ix % 5], cat: MR.CAT[ix % 5], st: ['Not started', 'In progress', 'Completed', 'Not started'][(pid + k) % 4], alloc: D.date(days, 1), days: days };
+        r.acc = r.st === 'Completed' && k % 2 ? 'Access ended' : 'Has access';
+        if ((s === 'All sectors' || r.sector === s) && (ca === 'All categories' || r.cat === ca) && (co === 'All courses' || r.course === co) && (st === 'All' || r.st === st) && (al === 'Any time' || (al === 'In the last 30 days' ? days <= 30 : al === 'In the last 90 days' ? days <= 90 : days > 90))) rows.push(r); } });
+      MR.A.rows = rows; MR.A.sel = {}; var bx = el.querySelector('#mrAbox'); if (!bx.firstChild) { bx.innerHTML = UI.table(MR.A); } UI.setQ('mrA', ''); return rows.length; };
+    var go = function (n) { if (n >= 2 && !chosen().length) { c.toast('Choose at least one learner or group first.'); return; }
+      if (n === 3) { var k = build(); c.toast(k + ' matching course allocation' + (k === 1 ? '' : 's') + '.'); }
+      cur = n; [].forEach.call(el.querySelectorAll('[data-mrstep]'), function (x) { x.hidden = +x.dataset.mrstep !== n; }); [].forEach.call(el.querySelectorAll('[data-mrdot]'), function (x) { x.classList.toggle('is-on', +x.dataset.mrdot <= n); });
+      el.querySelector('[data-mrstep="' + n + '"] h2').scrollIntoView({ block: 'center' }); };
+    MR.n = function () { return one ? 1 : Object.keys(MR.A.sel).filter(function (k) { return MR.A.sel[k]; }).length; };
+    MR.back = function () { var ids = one ? [one] : Object.keys(MR.A.sel).filter(function (k) { return MR.A.sel[k]; }); return MR.A.rows.filter(function (r) { return ids.indexOf(r.id) > -1 && r.st === 'Not started'; }).length; };
+    MR.remove = function () { var ids = one ? [one] : Object.keys(MR.A.sel).filter(function (k) { return MR.A.sel[k]; }); var bk = MR.back(); if (bk && window.LMSSHOP) LMSSHOP.move('credits', bk); /* J18 L30 */ MR.msg = ids.length + ' allocation' + (ids.length === 1 ? '' : 's') + ' removed. ' + bk + ' credit' + (bk === 1 ? '' : 's') + ' back in your bundle.' + (bk && window.LMSSHOP ? ' Your Online Bundle now has ' + LMSSHOP.bal('credits') + ' credits.' : '');
+      MR.A.rows = MR.A.rows.filter(function (r) { return ids.indexOf(r.id) < 0; }); ids.forEach(function (k) { delete MR.A.sel[k]; }); UI.setQ('mrA', MR.A.q || ''); one = null; };
+    el.addEventListener('click', function (e) { var t = e.target, vw = t.closest('[data-mrview]');
+      if (vw) { var ls = el.querySelector('#mrList'); ls.hidden = !ls.hidden; vw.setAttribute('aria-expanded', String(!ls.hidden)); vw.textContent = ls.hidden ? 'View selected learners →' : 'Hide selected learners'; return; }
+      var g = t.closest('[data-mrgo]'); if (g) { go(+g.dataset.mrgo); return; }
+      if (t.closest('[data-mrnext]')) { c.toast(MR.n() ? 'Press “Remove selected allocations” to finish.' : 'Tick the allocations you want to remove, then press “Remove selected allocations”.'); return; }
+      var o = t.closest('[data-mrone]'); if (o) { one = o.dataset.mrone; return; }
+      if (t.closest('[data-pop="mrConfirm"]')) { one = null; if (!MR.n()) { setTimeout(function () { LMSAPP.closePop('Tick at least one allocation first.'); }, 0); } return; }
+      var all = t.closest('[data-mrall]'), clr = t.closest('[data-mrclear]'); if (all || clr) { var by = el.querySelector('[name=mrBy]:checked').value === 'l' ? MR.L : MR.G; by.sel = {}; if (all) by.rows.forEach(function (r) { by.sel[r.id] = true; }); UI.setQ(by.id, by.q || ''); count(); c.toast(all ? 'All ' + (by === MR.L ? 'learners' : 'groups') + ' selected.' : 'Selection cleared.'); }
+    });
+  }
+});
+</script>
+</body>
+</html>

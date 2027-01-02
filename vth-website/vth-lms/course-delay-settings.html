@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Course Time Limit · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S43', path: '/course-delay-settings', title: 'Course Time Limit', roles: ['sub'],
+  render: function (c) {
+    var rows = UI.data.courses.slice(0, 18).map(function (t, i) { return { id: i, t: t, lim: ['No limit', '7 days', '14 days', '30 days'][i % 4], gap: ['None', '1 hour', '24 hours'][i % 3] }; });
+    /* J19 S144: live Course Delay Setting = an Off/On switch, Course Delay Time (In Minutes) with 30, Reset | Submit; the Defaults box and the per-course table are our extras (kept: Sadik 24 Dec). */
+    var delay = '<p class="muted">The course delay function allows you to set a time limit that will then not allow the learner to progress to the next unit until the allocated time has lapsed on unit 1.</p>' + UI.note('Using this timer does not guarantee that the learner completed the course, or remained focused. We always encourage organisations to carry out an assessment to gauge the retention of outcomes.', 'violet', 'help') +
+      '<form class="frm frm--2" novalidate data-cdform style="margin-top:16px"><label class="swt" style="grid-column:1/-1;justify-content:flex-start"><input type="checkbox" role="switch" id="cdOn" aria-label="Course delay"><i aria-hidden="true"></i><span id="cdOnL">Off</span></label>' +
+      '<label class="fld" for="cdTime"><span class="fld__l">Course Delay Time (In Minutes)</span><input id="cdTime" type="number" min="1" value="30" inputmode="numeric"><small class="fld__h" id="cdTimeH">Learners wait this many minutes on a unit before the next one opens.</small></label>' +
+      '<div class="frm__f"><button type="button" class="btn btn--sm btn--ghost" id="cdReset">Reset</button><button type="submit" class="btn btn--sm btn--primary">Submit</button></div></form>';
+    return UI.head({ eyebrow: 'System', title: 'Course Time Limit', intro: 'How long learners have to finish a course, and the wait between attempts.' }) + '<div class="stack">' +
+      UI.card({ t: 'Course Delay Setting', body: delay }) +
+      UI.card({ t: 'Defaults', body: UI.form({ cols: 3, submit: 'Save defaults', ok: 'Defaults saved.', fields: [{ t: 'Time to finish', type: 'select', opts: ['No limit', '7 days', '14 days', '30 days', '60 days'], val: '30 days' }, { t: 'Wait between quiz attempts', type: 'select', opts: ['None', '1 hour', '24 hours'] }, { t: 'Lock course when time runs out', type: 'switch' }] }) }) +
+      UI.table({ id: 'cds', caption: 'Per course', rows: rows, ph: 'Search courses', cols: [{ t: 'Course', f: function (r) { return '<b>' + r.t + '</b>'; } }, { t: 'Time to finish', k: 'lim' }, { t: 'Wait between attempts', k: 'gap' }], acts: [{ t: 'Edit', ic: 'cog', toast: 'Edit this course’s limits.' }] }) + '</div>';
+  },
+  mount: function (el) {
+    var t = el.querySelector('#cdTime'), on = el.querySelector('#cdOn'), L = el.querySelector('#cdOnL');
+    function bad(b) { t.classList.toggle('is-bad', b); if (b) t.setAttribute('aria-invalid', 'true'); else t.removeAttribute('aria-invalid'); }
+    on.addEventListener('change', function () { L.textContent = on.checked ? 'On' : 'Off'; });
+    el.querySelector('#cdReset').addEventListener('click', function () { on.checked = false; L.textContent = 'Off'; t.value = 30; bad(false); LMSAPP.toast('Course delay reset: Off, 30 minutes.'); });
+    el.addEventListener('submit', function (e) { var f = e.target.closest('[data-cdform]'); if (!f) return; e.preventDefault(); e.stopPropagation();
+      if (on.checked && !(+t.value >= 1)) { bad(true); t.focus(); LMSAPP.toast('Enter a time of 1 minute or more.'); return; }
+      bad(false); LMSAPP.toast(on.checked ? 'Course delay is ON: ' + t.value + ' minute' + (+t.value === 1 ? '' : 's') + ' per unit.' : 'Course delay is OFF.'); });
+  }
+});
+</script>
+</body>
+</html>

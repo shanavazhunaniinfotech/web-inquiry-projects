@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Library · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+/* J16 row 88: live /library = the account's own upload library with a 200 MB quota (live Sub shows 0/200 MB, so it starts empty). Items are kept in this browser (localStorage) so the quota stays true after a reload. */
+var LIB = (function () {
+  var KEY = 'j16Library', MAX = 200, rows = [];
+  try { rows = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { rows = []; }
+  /* Items shared with you by your Master account sit in your library too, but they don't use your 200 MB (so live's 0/200 MB stays true until you upload). */
+  var SH = [['Fire evacuation plan', 'PDF', 1.2], ['Safeguarding flowchart', 'PDF', 0.6], ['Medication policy', 'Word', 0.3], ['Infection control poster', 'Image', 2.4], ['Moving and handling guide', 'PDF', 3.1], ['Mental Capacity Act quick guide', 'PDF', 0.9], ['Whistleblowing poster', 'Image', 1.8], ['Induction checklist', 'Excel', 0.2], ['Welcome to Brightwood (video)', 'Video', 48.5], ['GDPR for care staff', 'PowerPoint', 5.6], ['Falls prevention checklist', 'Word', 0.4], ['Oral care guide', 'PDF', 1.1]];
+  var EXT = { PDF: 'PDF', Word: 'DOCX', Excel: 'XLSX', Image: 'PNG', Video: 'MP4', PowerPoint: 'PPTX' };
+  rows = rows.filter(function (r) { return r.own; }).concat(SH.map(function (x, i) { return { id: 'S' + i, t: x[0], type: x[1], ext: EXT[x[1]], mb: x[2], src: 'Shared by Brightwood Care Group', at: UI.data.date(i, 11) }; }));
+  var TYPES = { pdf: 'PDF', doc: 'Word', docx: 'Word', xls: 'Excel', xlsx: 'Excel', csv: 'Excel', ppt: 'PowerPoint', pptx: 'PowerPoint', jpg: 'Image', jpeg: 'Image', png: 'Image', gif: 'Image', mp4: 'Video', mov: 'Video', mp3: 'Audio', txt: 'Text', webp: 'Image' }, OKX = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'txt', 'mp4'];
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(rows.filter(function (r) { return r.own; }))); } catch (e) {} }
+  function used() { return Math.round(rows.filter(function (r) { return r.own; }).reduce(function (a, r) { return a + r.mb; }, 0) * 10) / 10; }
+  function quota() { var u = used(), p = Math.min(100, Math.round(u / MAX * 100));
+    return '<div class="libq"><div class="libq__t"><b data-libused>' + u + ' / ' + MAX + ' MB</b><span class="muted">' + (MAX - u).toFixed(1) + ' MB free</span></div>' + UI.progress(p, 'Library storage used') + '</div>'; }
+  /* J24 S-037: the uploaded file itself is kept in this browser (IndexedDB), so View and Download use the real file, also after a reload */
+  function db(fn) { return new Promise(function (ok, no) { var q; try { q = indexedDB.open('vthLibrary', 1); } catch (e) { return no(e); } q.onupgradeneeded = function () { q.result.createObjectStore('f'); }; q.onerror = function () { no(q.error); }; q.onsuccess = function () { var t = q.result.transaction('f', 'readwrite'), r = fn(t.objectStore('f')); t.oncomplete = function () { q.result.close(); ok(r && r.result); }; t.onerror = t.onabort = function () { q.result.close(); no(t.error); }; }; }); }
+  var mem = {};
+  var put = function (id, f) { mem[id] = f; return db(function (s) { return s.put(f, id); }).catch(function () {}); }, get = function (id) { return mem[id] ? Promise.resolve(mem[id]) : db(function (s) { return s.get(id); }).catch(function () {}); }, drop = function (id) { delete mem[id]; return db(function (s) { return s.delete(id); }).catch(function () {}); };
+  return { put: put, get: get, drop: drop, rows: rows, MAX: MAX, TYPES: TYPES, OKX: OKX, save: save, used: used, quota: quota, sel: {} };
+})();
+function libRefresh() {
+  var v = document.getElementById('view'); if (!v) return;
+  var q = v.querySelector('[data-libq]'); if (q) q.innerHTML = LIB.quota();
+  var n = v.querySelector('[data-libn]'); if (n) n.textContent = LIB.rows.length + (LIB.rows.length === 1 ? ' item' : ' items');
+  var mb = document.querySelector('[data-libmb]'); if (mb) mb.textContent = LIB.used() + '/200 MB';
+  UI.mount(v); libSelSync();
+}
+function libRow(op) { return LIB.rows.filter(function (x) { return x.id === (op && op.dataset.rid); })[0]; }
+var LIBV = null;
+/* the file as the browser can show it: pictures, PDF, video and text on screen; Word, Excel and PowerPoint need their own app */
+function libShow(r) {
+  LIBV = r; if (LIB.url) { URL.revokeObjectURL(LIB.url); LIB.url = null; }
+  var put = function (h) { var b = document.querySelector('[data-libpv]'); if (b && LIBV === r) b.innerHTML = h; }, url = function (f) { return (LIB.url = URL.createObjectURL(f)); };
+  var pdf = function (f) { put('<iframe class="libpv__d" src="' + url(f) + '" title="' + UI.esc(r.t) + '"></iframe>'); };
+  if (!r.own) { if (r.type === 'Image') return put('<img src="' + UI.data.img(3, 'adult-care') + '" alt="Sample picture for ' + UI.esc(r.t) + '">'); pdf(new Blob([libSample(r)], { type: 'application/pdf' })); return; }
+  LIB.get(r.id).then(function (f) {
+    if (!f) return put('<p class="muted">This item was added before files could be opened. Please delete it and upload the file again.</p>');
+    if (r.type === 'Image') put('<img src="' + url(f) + '" alt="' + UI.esc(r.t) + '">');
+    else if (r.type === 'Video') put('<video controls src="' + url(f) + '"></video>');
+    else if (r.type === 'PDF') pdf(new Blob([f], { type: 'application/pdf' }));
+    else if (/^(TXT|CSV)$/.test(r.ext)) f.slice(0, 200000).text().then(function (t) { put('<pre tabindex="0">' + UI.esc(t) + '</pre>'); });
+    else put('<p>' + UI.esc(r.type) + ' files open in their own app. Press <b>Download</b> to open this file.</p>');
+  });
+}
+function libSample(r) { var l = [['Type', r.type], ['Shared by', 'Brightwood Care Group'], ['Added', r.at]]; l.raw = 1; return UI.doc(r.t, l); }
+function libGet(r) {
+  if (!r.own) { UI.doc(r.t, [['Type', r.type], ['Shared by', 'Brightwood Care Group'], ['Added', r.at]]); LMSAPP.toast('Sample file downloaded.'); return; }
+  LIB.get(r.id).then(function (f) { if (!f) { LMSAPP.toast('This file is no longer stored. Please upload it again.'); return; } UI.download(r.fn || r.t + '.' + r.ext.toLowerCase(), f, f.type || 'application/octet-stream'); LMSAPP.toast('Downloaded.'); });
+}
+/* clears one row's tick in the shared table engine (it keeps its own list of ticked rows) */
+function libUntick(id) { var x = document.createElement('input'); x.type = 'checkbox'; x.dataset.trow = 'lib'; x.value = id; x.checked = false; document.body.appendChild(x); x.dispatchEvent(new Event('change', { bubbles: true })); x.remove(); }
+function libSelSync() {
+  var n = Object.keys(LIB.sel).filter(function (k) { return LIB.sel[k]; }).length, b = document.querySelector('[data-libdel]');
+  if (b) b.textContent = 'Delete selected (' + n + ')';
+}
+PAGE({
+  id: 'S49', path: '/library', title: 'Library', roles: ['sub'],
+  pops: {
+    libUp: { code: 'S49', t: 'Upload to library', ic: 'file', body: function () { return '<p class="pop__lead">Add a policy, guide, poster or video to your library. Your library holds up to 200 MB in total.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'File', type: 'file', id: 'libFile', req: 1, help: 'PDF, Word, Excel/CSV, PowerPoint, images (JPG, PNG, GIF, WEBP), text or MP4' }, { t: 'Title', id: 'libName', ph: 'e.g. Fire evacuation plan', req: 1 }, { t: 'Description', id: 'libDesc' }] }) + '<p class="pop__small is-bad" id="libErr" hidden></p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Upload to library', kind: 'primary', run: function () {
+        var nm = document.getElementById('libName'), f = document.getElementById('libFile'), err = document.getElementById('libErr'), file = f && f.files && f.files[0];
+        var name = nm.value.trim();
+        if (!file) { err.hidden = false; err.textContent = 'Choose a file to upload.'; f.focus(); return false; }
+        if (!name) { nm.classList.add('is-bad'); nm.setAttribute('aria-invalid', 'true'); err.hidden = false; err.textContent = 'Enter a title.'; nm.focus(); return false; }
+        var ext = (file.name.split('.').pop() || '').toLowerCase(), mb = Math.max(0.1, Math.round(file.size / 104857.6) / 10);
+        if (LIB.OKX.indexOf(ext) < 0) { err.hidden = false; err.textContent = 'This file type isn’t accepted. Use PDF, Word, Excel/CSV, PowerPoint, images, text or MP4.'; return false; }
+        if (LIB.used() + mb > LIB.MAX) { err.hidden = false; err.textContent = 'There isn’t enough space: this file is ' + mb + ' MB and you have ' + (LIB.MAX - LIB.used()).toFixed(1) + ' MB left. Delete something first.'; return false; }
+        var nid = 'L' + Date.now(); LIB.put(nid, file); LIB.rows.unshift({ id: nid, fn: file.name, d: document.getElementById('libDesc').value.trim(), t: name, type: LIB.TYPES[ext] || 'Other', ext: ext.toUpperCase(), mb: mb, src: 'Uploaded by you', own: 1, at: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) });
+        LIB.save(); setTimeout(libRefresh, 0); },
+        done: function () { return 'Uploaded to your library.'; } }] },
+    libDel: { code: 'S49', t: 'Delete this item?', tone: 'coral', ic: 'alert', body: function (c, op) { var r = LIB.rows.filter(function (x) { return x.id === (op && op.dataset.rid); })[0];
+        return '<p class="pop__lead">Delete <b>' + UI.esc(r ? r.t : 'this item') + '</b> from your library?</p><p>Learners and groups you shared it with will lose access straight away, and its space is freed. This can’t be undone.</p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete', kind: 'danger', done: function () { var id = LIB._del; LIB.rows.splice(0, LIB.rows.length, ...LIB.rows.filter(function (x) { return x.id !== id; })); libUntick(id); LIB.drop(id); delete LIB.sel[id]; LIB.save(); setTimeout(libRefresh, 0); return 'Item deleted.'; } }] },
+    libDelSel: { code: 'S49', t: 'Delete selected items?', tone: 'coral', ic: 'alert', body: function () { var n = Object.keys(LIB.sel).filter(function (k) { return LIB.sel[k]; }).length;
+        var sh = LIB.rows.filter(function (x) { return LIB.sel[x.id] && !x.own; }).length; n -= sh;
+        return (n ? '<p class="pop__lead">Delete ' + n + ' selected item' + (n === 1 ? '' : 's') + ' from your library?</p><p>Learners and groups you shared them with will lose access straight away. This can’t be undone.</p>' : '<p class="pop__lead">None of the selected items can be deleted here.</p>') + (sh ? UI.note(sh + ' selected item' + (sh === 1 ? ' was' : 's were') + ' shared by your Master account. Only the Master account can delete ' + (sh === 1 ? 'it' : 'them') + ', so ' + (sh === 1 ? 'it stays' : 'they stay') + '.', 'yellow', 'alert') : ''); },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete selected', kind: 'danger', done: function () { var keep = LIB.rows.filter(function (x) { return !LIB.sel[x.id] || !x.own; }), n = LIB.rows.length - keep.length; LIB.rows.forEach(function (x) { if (keep.indexOf(x) < 0) LIB.drop(x.id); }); Object.keys(LIB.sel).forEach(libUntick); LIB.rows.splice(0, LIB.rows.length, ...keep); LIB.sel = {}; LIB.save(); setTimeout(function () { [].forEach.call(document.querySelectorAll('[data-trow="lib"], [data-tall="lib"]'), function (b) { b.checked = false; }); libRefresh(); }, 0); return n + ' item' + (n === 1 ? '' : 's') + ' deleted.'; } }] },
+    libView: { code: 'S49', t: function (c, op) { var r = LIB.rows.filter(function (x) { return x.id === (op && op.dataset.rid); })[0]; return r ? r.t : 'Library item'; }, ic: 'file', wide: 1, body: function (c, op) { var r = libRow(op) || {}; setTimeout(function () { libShow(r); }, 0);
+        return '<div class="libpv" data-libpv><p class="muted">Opening…</p></div>' + (r.d ? '<p>' + UI.esc(r.d) + '</p>' : '') + UI.kv([['Type', UI.esc(r.type || '')], ['File', UI.esc(r.ext || '')], ['Size', (r.mb || 0) + ' MB'], ['Source', UI.esc(r.src || '')], ['Added', UI.esc(r.at || '')]]); },
+      acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Download', kind: 'primary', run: function () { libGet(LIBV); } }] }
+  },
+  render: function (c) {
+    return UI.head({ eyebrow: 'Library', title: 'My library', intro: 'Your own files: policies, guides, posters and videos to share with your learners. You can upload up to 200 MB. Items your Master account shares with you don’t use your space.', acts: [{ t: 'Upload to library', kind: 'primary', ic: 'plus', pop: 'libUp' }] }) +
+      '<style>.libq{display:grid;gap:8px}.libq__t{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}</style>' +
+      '<div class="stack">' + UI.card({ t: 'Storage', body: '<div data-libq>' + LIB.quota() + '</div>' }) +
+      UI.card({ t: 'All items', sub: '<span data-libn>' + LIB.rows.length + (LIB.rows.length === 1 ? ' item' : ' items') + '</span>', body: UI.table({ id: 'lib', caption: 'My library', rows: LIB.rows, size: 10, ph: 'Search your library', select: 1,
+        empty: 'Your library is empty. <button type="button" class="lnk" data-pop="libUp">Upload to library</button> to add your first file.',
+        filters: [{ k: 'type', t: 'File type', opts: ['PDF', 'Word', 'Excel', 'PowerPoint', 'Image', 'Video', 'Audio', 'Text', 'Other'] }, { k: 'src', t: 'Source', opts: ['Uploaded by you', 'Shared by Brightwood Care Group'] }],
+        tools: [{ t: 'Clear filters', attr: ' data-treset="lib"' }],
+        bulk: [{ t: 'Delete selected (0)', kind: 'danger', pop: 'libDelSel', attr: ' data-libdel' }],
+        cols: [{ t: 'Item', f: function (r) { return '<button type="button" class="lnk" style="text-align:left" data-pop="libView" data-rid="' + r.id + '"><b>' + UI.esc(r.t) + '</b></button>' + (r.d ? '<small class="muted" style="display:block">' + UI.esc(r.d) + '</small>' : ''); } }, { t: 'Type', f: function (r) { return UI.badge(r.type, 'violet') + (r.ext !== r.type ? ' <small class="muted">' + UI.esc(r.ext) + '</small>' : ''); } }, { t: 'Size', f: function (r) { return '<span style="white-space:nowrap">' + r.mb + ' MB</span>'; }, num: 1 }, { t: 'Source', k: 'src' }, { t: 'Added', k: 'at' }],
+        acts: [{ t: 'View', ic: 'eye', pop: 'libView' }, { t: 'Download', ic: 'download', attr: ' data-libget="1"' }, { t: 'Delete', ic: 'x', pop: 'libDel', when: function (r) { return r.own; } }] }) }) + '</div>';
+  },
+  mount: function (el) {
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-pop="libDel"]'); if (b) LIB._del = b.dataset.rid; }, true);
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-libget]'), r = b && libRow(b); if (r) libGet(r); });
+    document.addEventListener('change', function (e) { var t = e.target;
+      if (t.dataset && t.dataset.trow === 'lib') LIB.sel[t.value] = t.checked;
+      if (t.dataset && t.dataset.tall === 'lib') [].forEach.call(document.querySelectorAll('[data-trow="lib"]'), function (b) { LIB.sel[b.value] = t.checked; });
+      if (t.id === 'libFile' && t.files && t.files[0]) { var nm = document.getElementById('libName'); if (nm && !nm.value) nm.value = t.files[0].name.replace(/\.[^.]+$/, ''); document.getElementById('libErr').hidden = true; var dl = document.querySelector('label[for="libFile"] span'); if (dl) { if (!dl._sm) dl._sm = (dl.querySelector('small') || {}).outerHTML || ''; dl.innerHTML = '<b>' + UI.esc(t.files[0].name) + '</b>' + dl._sm; } }
+      setTimeout(libSelSync, 0); });
+    document.addEventListener('input', function (e) { if (e.target.id === 'libName') { e.target.classList.remove('is-bad'); e.target.removeAttribute('aria-invalid'); var er = document.getElementById('libErr'); if (er) er.hidden = true; } });
+    libRefresh();
+  }
+});
+</script>
+</body>
+</html>

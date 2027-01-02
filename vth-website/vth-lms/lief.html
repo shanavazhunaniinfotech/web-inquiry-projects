@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LIEF Care API · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S45 LIEF Care API', path: '/lief', title: 'LIEF Care API', roles: ['sub'],
+  /* J19 S159: live = a status (switch, off) and a note only; our connection form, sync log and side panel are replaced (SUB-LIVE-NOTES 23 Dec, text copied word for word incl. live grammar) */
+  render: function (c) {
+    return UI.head({ eyebrow: 'System', title: 'LIEF Care API', acts: [{ t: 'API documentation', href: 'public-api-document.html' }] }) +
+      UI.card({ t: 'LIEF Care API', body: '<label class="swt" style="justify-content:flex-start"><input type="checkbox" role="switch" disabled aria-describedby="apiN"><i aria-hidden="true"></i><span><b>Integration Status : DISABLED</b></span></label>' +
+        '<p style="margin:12px 0 0">If you use Lief Care and your account on lief has our integration enabled, completed courses and certificates can automatically send to Lief Care.</p>' + UI.note('<span id="apiN">Note: This can only be enabled on the Lief Care screen.</span>', 'violet', 'help') }) +
+      /* J20: our connection form, sync log and side panel are kept under live's status (Sadik 24 Dec) */ '<div style="height:16px"></div>' +
+      '<div class="row2"><div class="stack">' + UI.card({ t: 'Connection', body: UI.kv([['Status', UI.badge('DISABLED', 'grey')], ['Connected', '–'], ['Last sync', '–']]) + '<div style="height:14px"></div>' + UI.form({ cols: 2, submit: 'Save', ok: 'Saved. We’ll email you when the integration is switched on.', fields: [{ t: 'LIEF account email', type: 'email', req: 1 }, { t: 'LIEF API key', req: 1 }, { t: 'Block rota shifts for non-compliant staff', type: 'switch' }] }) }) +
+      UI.card({ t: 'Sync log', body: UI.note('No syncs while disabled. The log starts again once the integration is switched on.', 'violet', 'clock') }) + '</div>' +
+      '<aside class="card blk"><h2>What it does</h2><ul class="ticks" style="margin-top:12px"><li>Rota sees who is compliant</li><li>Expiring training flags in LIEF</li></ul></aside></div>';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Messages · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="lms-msgs.js"></script>
+<script>
+/* J24 S-032 / S-033: live Messages: six tabs with counts, a list you click to open the chat, and Compose New Message with 1-to-1, Broadcast and Group Chat. */
+var MV = { tab: 'All', on: null, type: '1-to-1' }, MT = [['1-to-1', 'Direct message to a single learner', 'user'], ['Broadcast', 'Send to multiple learners as separate messages', 'spark'], ['Group Chat', 'Create a group chat where all can reply', 'users']];
+function mvList(k) { return MG.S.chats.filter(function (c) { return k === 'Archived' ? c.arch : !c.arch && (k === 'All' || (k === 'Unread' ? c.un : c.k === k)); }); }
+function mvLast(c) { var m = c.msgs[c.msgs.length - 1]; return (m[0] === 'me' ? 'You: ' : c.k === 'Groups' ? MG.who(m[0]).first + ': ' : '') + (m[1] || m[2] || ''); }
+function mvThread() {
+  var c = MV.on && MG.by(MG.S.chats, MV.on), b = document.querySelector('[data-mvt]'); if (!b) return;
+  if (!c) { b.innerHTML = '<div class="mvt__e">' + LMS_IC('chat') + '<h2>Select A Chat To Start Messaging</h2><p class="muted">Choose a message from the list or start a new conversation</p><button type="button" class="btn btn--sm btn--primary" data-pop="msgNew">+ New Message</button></div>'; return; }
+  var sub = c.k === 'Direct Messages' ? MG.who(c.m[0]).email : (c.k === 'Groups' ? 'Group chat · ' : 'Broadcast · ') + c.m.length + (c.m.length === 1 ? ' learner' : ' learners');
+  b.innerHTML = '<header class="chat__h mvt__h">' + UI.person({ name: c.n }, sub) + '<button type="button" class="btn btn--sm btn--white" data-mva="' + c.id + '">' + (c.arch ? 'Move back' : 'Archive') + '</button></header><div class="chat__msgs" data-msgs tabindex="0" role="log" aria-label="Chat with ' + UI.esc(c.n) + '">' + (c.s ? '<p class="mvt__s">Subject: <b>' + UI.esc(c.s) + '</b></p>' : '') +
+    c.msgs.map(function (m) { var me = m[0] === 'me'; return '<p class="bub bub--' + (me ? 'me' : 'them') + '">' + (!me && c.k === 'Groups' ? '<small>' + UI.esc(MG.who(m[0]).name) + '</small>' : '') + UI.esc(m[1]) + (m[2] ? '<span class="bub__f">' + LMS_IC('file') + UI.esc(m[2]) + '</span>' : '') + '</p>'; }).join('') + '</div>' +
+    '<form class="chat__f" data-msgform novalidate><label class="sr-only" for="chatIn">Message</label><input id="chatIn" class="inp" placeholder="Write a message…" autocomplete="off"><label class="btn btn--sm btn--white" for="chatFile">' + LMS_IC('file') + 'Attach File<input type="file" id="chatFile" class="sr-only"></label><button class="btn btn--sm btn--primary">Send Message</button></form><p class="msgatt__f muted" data-msgfile hidden></p>';
+  var l = b.querySelector('[data-msgs]'); l.scrollTop = l.scrollHeight;
+}
+function mvSync() { MVT.rows = mvList(MV.tab); [].forEach.call(document.querySelectorAll('[data-mvk]'), function (b) { var on = b.dataset.mvk === MV.tab; b.setAttribute('aria-pressed', on); b.classList.toggle('is-on', on); b.querySelector('em').textContent = mvList(b.dataset.mvk).length; }); UI.redraw('chl'); }
+function mvOpen(id, go) { var c = MG.by(MG.S.chats, id); if (!c) return; MV.on = c.id; c.un = 0; MG.save(); mvSync(); mvThread(); var rb = document.querySelector('[data-mvo="' + id + '"]'), t = document.querySelector('[data-mvt]'); if (rb) rb.focus({ preventScroll: true }); if (go && t.getBoundingClientRect().top > innerHeight - 200) t.scrollIntoView({ block: 'start' }); }
+function mvArch(id) { var c = MG.by(MG.S.chats, id); if (!c) return; c.arch = c.arch ? 0 : 1; MG.save(); mvSync(); if (id === MV.on) mvThread(); /* keeps a half-typed reply in another chat */ LMSAPP.toast(c.arch ? 'Chat archived.' : 'Chat moved back to Messages.'); }
+var MVT = { id: 'chl', caption: 'Messages', rows: [], size: 8, hay: function (c) { return [c.n, c.s || ''].concat(c.msgs.map(function (m) { return m[1] + ' ' + (m[2] || ''); })).join(' '); }, ph: 'Search by keywords…', empty: 'No messages here.',
+  cols: [{ t: 'Chat', f: function (c) { return '<button type="button" class="mvr' + (c.un ? ' is-un' : '') + '" data-mvo="' + c.id + '"' + (c.id === MV.on ? ' aria-current="true"' : '') + '>' + UI.person({ name: c.n }, mvLast(c)) + (c.un ? UI.badge('New', 'yellow') : '') + '</button>'; } }, { t: 'Time', k: 'at' }],
+  acts: [{ t: 'Archive chat', ic: 'file', attr: ' data-mvr="1"', when: function (c) { return !c.arch; } }, { t: 'Move back to Messages', ic: 'swap', attr: ' data-mvr="1"', when: function (c) { return c.arch; } }] };
+PAGE({
+  id: 'S50 Chats', path: '/messages', title: 'Messages', roles: ['sub'],
+  pops: {
+    msgNew: { code: 'S50', t: 'Compose New Message', ic: 'chat', wide: 1, body: function () { MV.type = '1-to-1'; setTimeout(MG.draw, 0);
+        return '<p class="pop__lead">Send message to learners individually, as broadcast, or create a group chat</p><div class="mgc"><section><h3>Filter Learners</h3>' + MG.pick({ groups: 1, one: function () { return MV.type === '1-to-1'; }, change: MG.clear }) + '</section><section><h3 id="mgTy">Message Type</h3><div class="mgt" role="radiogroup" aria-labelledby="mgTy">' +
+          MT.map(function (t, i) { return '<label class="mgt__i"><input type="radio" name="mgType" value="' + t[0] + '"' + (i ? '' : ' checked') + '>' + LMS_IC(t[2]) + '<b>' + t[0] + '</b><small>' + t[1] + '</small></label>'; }).join('') + '</div>' +
+          '<div class="mgc__2"><label class="fld" for="mgSub"><span class="fld__l">Subject&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="mgSub" placeholder="Subject (required)" required autocomplete="off"></label>' + MG.tplPick('mgBody') + '</div>' +
+          '<label class="fld" for="mgBody"><span class="fld__l">Your Message&nbsp;<span class="req" aria-hidden="true">*</span></span><textarea id="mgBody" rows="4" placeholder="Type your message here... (Plain text only)" required></textarea></label>' +
+          '<div class="mgc__o"><label class="chk"><input type="checkbox" id="mgSave"> Save as template</label><label class="btn btn--sm btn--white" for="mgFile">' + LMS_IC('file') + 'Attach File<input type="file" id="mgFile" class="sr-only"></label><span class="muted" id="mgFn"></span></div>' +
+          '<label class="fld" for="mgTn" id="mgTnW" hidden><span class="fld__l">Template Name&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="mgTn" autocomplete="off"></label></section></div><p class="pop__small" id="mgErr" role="alert">Select at least one learner to send</p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Send Message', kind: 'primary', run: function () { MG.clear(); var $ = function (i) { return document.getElementById(i); }, m = MG.picked(), ty = MV.type, s = $('mgSub').value.trim(), b = $('mgBody').value.trim(), f = $('mgFile').files[0];
+        if (!m.length) return MG.bad('', 'Select at least one learner to send');
+        if (ty === '1-to-1' && m.length > 1) return MG.bad('', '1-to-1 goes to one learner. Choose Broadcast or Group Chat for more.');
+        if (ty === 'Group Chat' && m.length < 2) return MG.bad('', 'A group chat needs at least 2 learners.');
+        if (!s) return MG.bad('mgSub', 'Enter a subject.'); if (!b) return MG.bad('mgBody', 'Enter your message.');
+        if ($('mgSave').checked) { if (!$('mgTn').value.trim()) return MG.bad('mgTn', 'Enter a template name.'); MG.S.tpl.unshift({ id: 't' + Date.now(), n: $('mgTn').value.trim(), b: b }); }
+        var c = ty === '1-to-1' ? MG.send('Direct Messages', MG.who(m[0]).name, s, m, b, f && f.name) : MG.send(ty === 'Broadcast' ? 'Broadcasts' : 'Groups', s, s, m, b, f && f.name);
+        MV.msg = ty === '1-to-1' ? 'Message sent to ' + c.n + '.' : ty === 'Broadcast' ? 'Broadcast sent to ' + m.length + (m.length === 1 ? ' learner.' : ' learners.') : 'Group chat created with ' + m.length + ' learners.';
+        MV.tab = 'All'; setTimeout(function () { UI.setQ('chl', ''); var q = document.querySelector('[data-tq="chl"]'); if (q) q.value = ''; mvOpen(c.id, 1); }, 0); },
+        done: function () { return MV.msg; } }] },
+    msgSettings: { code: 'S50', t: 'View Settings', ic: 'cog', body: function () { return '<p class="pop__lead">How messaging works for Brightwood North.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'My Learners Can Send/Reply Message', type: 'switch', id: 'msgCanPop', val: MG.S.can, help: 'When this is NO, learners can read your messages but can’t start a chat or reply.' }, { t: 'Email me when a learner sends a message', type: 'switch', id: 'msgEm', val: MG.S.em !== false }, { t: 'Archive chats with no new messages after 90 days', type: 'switch', id: 'msgAr', val: MG.S.ar }] }); },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Save settings', kind: 'primary', done: function () { var s = document.getElementById('msgCanPop'); if (s) { MG.S.em = document.getElementById('msgEm').checked; MG.S.ar = document.getElementById('msgAr').checked; MG.can(s.checked); } return 'Message settings saved.'; } }] }
+  },
+  render: function (c) {
+    MVT.rows = mvList('All');
+    return MG.top(0, [{ t: '+ New Message', kind: 'primary', pop: 'msgNew' }, { t: 'View Settings', ic: 'cog', pop: 'msgSettings' }]) +
+      '<div class="chat mv"><aside class="chat__list card blk" aria-label="Messages"><div class="mvk" role="group" aria-label="Show">' + ['All', 'Groups', 'Broadcasts', 'Direct Messages', 'Archived', 'Unread'].map(function (k) { return '<button type="button" data-mvk="' + k + '" aria-pressed="' + (k === 'All') + '" class="mvk__b' + (k === 'All' ? ' is-on' : '') + '">' + k + ' (<em>' + mvList(k).length + '</em>)</button>'; }).join('') + '</div>' + UI.table(MVT) + '</aside>' +
+      '<section class="card chat__thread" data-mvt aria-label="Chat"></section></div>';
+  },
+  mount: function (el) {
+    mvThread();
+    el.addEventListener('click', function (e) { var k = e.target.closest('[data-mvk]'), o = e.target.closest('[data-mvo]'), r = e.target.closest('[data-mvr]'), a = e.target.closest('[data-mva]');
+      if (k) { MV.tab = k.dataset.mvk; MVT.page = 1; mvSync(); } if (o) mvOpen(o.dataset.mvo, 1); if (r) mvArch(r.dataset.rid); if (a) mvArch(a.dataset.mva); });
+    el.addEventListener('change', function (e) { if (e.target.id === 'chatFile') { var f = e.target.files[0], p = el.querySelector('[data-msgfile]'); p.hidden = !f; p.textContent = f ? 'Attached: ' + f.name : ''; } });
+    document.addEventListener('change', function (e) { var t = e.target;
+      if (t.name === 'mgType') { MV.type = t.value; MG.clear(); if (t.value === '1-to-1' && MG.picked().length > 1) MG.bad('', '1-to-1 goes to one learner. Choose one learner from the list.'); }
+      if (t.id === 'mgSave') { var w = document.getElementById('mgTnW'); w.hidden = !t.checked; if (t.checked) document.getElementById('mgTn').focus(); }
+      if (t.id === 'mgFile') document.getElementById('mgFn').textContent = t.files[0] ? t.files[0].name : ''; });
+    el.addEventListener('input', function (e) { if (e.target.id === 'chatIn') { e.target.classList.remove('is-bad'); e.target.removeAttribute('aria-invalid'); } });
+    el.addEventListener('submit', function (e) { var f = e.target.closest('[data-msgform]'); if (!f) return; e.preventDefault(); e.stopPropagation();
+      var inp = f.querySelector('#chatIn'), att = f.querySelector('#chatFile').files[0], c = MG.by(MG.S.chats, MV.on);
+      if (!inp.value.trim() && !att) { inp.classList.add('is-bad'); inp.setAttribute('aria-invalid', 'true'); inp.focus(); LMSAPP.toast('Write a message or attach a file.'); return; }
+      c.msgs.push(['me', inp.value.trim(), att ? att.name : '']); c.at = MG.now(); MG.S.chats.splice(MG.S.chats.indexOf(c), 1); MG.S.chats.unshift(c); MG.save(); mvSync(); mvThread(); document.getElementById('chatIn').focus(); LMSAPP.toast('Message sent.'); });
+  }
+});
+</script>
+</body>
+</html>

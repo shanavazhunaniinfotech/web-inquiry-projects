@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Recent Calculations · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S28 saved list', path: '/listing', title: 'Recent Calculations', roles: ['master', 'sub'], menu: '/training-requirement-calculator', parent: ['Training Requirement Calculator', '/training-requirement-calculator'],
+  pops: {
+    lstView: { code: 'S28', t: 'Saved calculation', ic: 'eye', body: function (c, op) { var r = LST.pick(op); return r ? UI.kv([['Title', r.n], ['Bundle Type', r.ty], ['Sector', r.s], ['Projected learners', String(r.st)], ['Estimated cost', r.cost], ['Saved Date', r.at]]) : ''; }, acts: function (c) { return [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Do another calculation', kind: 'primary', href: c.href('/training-requirement-calculator') }]; } },
+    lstDel: { code: 'S28', t: 'Delete this saved calculation?', tone: 'coral', ic: 'trash', body: function (c, op) { var r = LST.pick(op); return '<p class="pop__lead">' + (r ? '<b>' + r.n + '</b>. ' : '') + 'It will be removed from your saved searches. You can’t undo this.</p>'; }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete', kind: 'danger', run: function () { LST.del(); }, done: 'Saved calculation deleted.' }] }
+  },
+  /* S-065: live layout: title, tabs Calculator | Saved Searches, Recent Calculations card, columns Sr.No | Title | Bundle Type | Saved Date | Action (view, delete). Sector, Staff and Estimate are our extras and stay. */
+  render: function (c) {
+    var dm = function (s) { var d = new Date(s); return isNaN(d) ? s : ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }, saved = [], gone = [];
+    try { saved = JSON.parse(localStorage.getItem('j33Calc') || '[]'); } catch (e) {}
+    try { gone = JSON.parse(sessionStorage.getItem('lmsLstDel') || '[]'); } catch (e) {}
+    var rows = saved.map(function (r, i) { return { id: 's' + i, own: r, n: UI.esc(r.n), s: UI.esc(r.s), st: r.st, cost: r.cost, ty: r.ty || 'Credits', at: dm(r.at) }; }).concat(Array.from({ length: 9 }, function (_, i) { return { id: 'd' + i, n: ['Leeds homes 2027', 'New Bradford site', 'Night team', 'Annual plan'][i % 4], s: ['Adult Care', 'Early Years'][i % 2], st: 30 + i * 9, cost: UI.data.money(900 + i * 240), ty: ['Credits', 'Subscriptions', 'Subscriptions'][i % 3], at: dm(UI.data.date(i, 12)) }; }).filter(function (r) { return gone.indexOf(r.id) < 0; }));
+    var num = function () { rows.forEach(function (r, i) { r.sr = i + 1; }); }; num();
+    window.LST = { rows: rows, last: null, pick: function (op) { var id = op && op.dataset && op.dataset.rid; if (id) LST.last = rows.filter(function (r) { return r.id === id; })[0]; return LST.last; },
+      del: function () { var r = LST.last, k = rows.indexOf(r); if (k < 0) return; rows.splice(k, 1); num();
+        if (r.own) { saved = saved.filter(function (x) { return x !== r.own; }); try { localStorage.setItem('j33Calc', JSON.stringify(saved)); } catch (e) {} } else { gone.push(r.id); try { sessionStorage.setItem('lmsLstDel', JSON.stringify(gone)); } catch (e) {} }
+        UI.redraw('lst'); } };
+    return UI.head({ eyebrow: 'Shop', title: 'Training Requirement Calculator' }) + UI.tabs({ id: 'trcV', label: 'Calculator', active: 1, items: [{ t: 'Calculator', href: c.href('/training-requirement-calculator') }, { t: 'Saved Searches', body: UI.card({ t: 'Recent Calculations', body: UI.table({ id: 'lst', caption: 'Recent calculations', rows: rows, hay: function (r) { return [r.n, r.ty, r.s, r.at, r.st, r.cost].join(' '); }, ph: 'Search by keyword', reset: 1, empty: '<b>No Records Found.</b>', tools: [{ t: 'Search', kind: 'primary', ic: 'search', attr: ' data-lst-go' }],
+      cols: [{ t: 'Sr.No', k: 'sr' }, { t: 'Title', f: function (r) { return '<b>' + r.n + '</b>'; } }, { t: 'Bundle Type', k: 'ty' }, { t: 'Saved Date', k: 'at' }, { t: 'Sector', f: function (r) { return r.s; } }, { t: 'Staff', k: 'st', num: 1 }, { t: 'Estimate', k: 'cost', num: 1 }], acts: [{ t: 'View', ic: 'eye', pop: 'lstView' }, { t: 'Delete', ic: 'trash', pop: 'lstDel' }] }) }) }] });
+  },
+  mount: function (v) { v.addEventListener('click', function (e) { var b = e.target.closest('[data-tabs="trcV"] [data-href]'); if (b) { e.stopPropagation(); location.href = b.dataset.href; } }, true); v.addEventListener('click', function (e) { if (!e.target.closest('[data-lst-go]')) return; var q = v.querySelector('[data-tq="lst"]'); if (!q) return; q.dispatchEvent(new Event('input', { bubbles: true })); var n = v.querySelectorAll('[data-table="lst"] tbody tr:not(:has(.tbl__empty))').length; LMSAPP.toast(q.value.trim() ? (n ? 'Showing ' + n + ' calculation' + (n > 1 ? 's' : '') + ' for “' + q.value.trim() + '”.' : 'No Records Found.') : 'Type a keyword to search your calculations.'); if (!q.value.trim()) q.focus(); }); }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reports · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+PAGE({
+  id: 'I18', path: '/learner-course/report', title: 'Reports', roles: ['company', 'individual'],
+  mount: function (el) { if (LC.mount) LC.mount.apply(this, arguments); /* J19 C97 ticks */
+    /* J22 C-076: live "Show: All courses" dropdown picks one course; Show everything puts all of it back */
+    var sel = el.querySelector('#rpShow'); sel.addEventListener('change', function () { var id = sel.value; UI.xf(window.__RP, 'course', id ? function (x) { return String(x.id) === id; } : null); });
+    el.addEventListener('click', function (e) { if (!e.target.closest('[data-treset="rpT"]')) return; sel.value = ''; [].forEach.call(el.querySelectorAll('[data-rptick]'), function (x) { x.checked = true; });
+      window.__RP._x = {}; window.__RP.rows = LC.courses; UI.setQ('rpT', ''); });
+    el.addEventListener('change', function (e) { if (!e.target.matches('[data-rptick]')) return; var on = {}; [].forEach.call(el.querySelectorAll('[data-rptick]'), function (x) { on[x.dataset.rptick] = x.checked; });
+      var G = function (st) { return st === 'Completed' ? 'done' : ['Not started', 'In queue'].indexOf(st) > -1 ? 'never' : st === 'Not passed' ? 'np' : 'prog'; }; UI.xf(window.__RP, 'tick', function (x) { return on[G(x.status)]; }); }); },
+  render: function (c) {
+    var L = LC.courses, done = L.filter(function (x) { return x.status === 'Completed'; }).length, RP = window.__RP = {};
+    return UI.head({ eyebrow: 'My Training Record', title: 'My Training Report', intro: 'Your full training record: what you’ve done, your scores and when each certificate runs out.', acts: [{ t: 'Download PDF', kind: 'primary', ic: 'file', toast: 'Training report downloaded as PDF (prototype).' }, { t: 'Export to Excel', ic: 'file', toast: 'Training report exported to Excel (prototype).' }, { t: 'Export CSV', ic: 'file', toast: 'Training report exported as CSV (prototype).' }] }) +
+      /* J19 C97: live top of Reports (COMPANY-LIVE-NOTES + reports.jpg): learner box, Allocated / Completed / Overall completion / Certificates worked out from the list,
+         and the four ticks that filter the list. Our old fixed figures (86% etc.) disagreed with these, so they are replaced; our two charts now follow the list. */
+      '<div class="stack"><section class="card blk"><div class="me-emp"><span class="av" aria-hidden="true">' + c.R.name.split(' ').map(function (w) { return w[0]; }).join('') + '</span><div><h2 style="margin:0">' + UI.esc(c.R.name) + '</h2><p class="muted">' + UI.esc(c.R.email) + '</p></div><label class="rp-show"><span>Show</span><select id="rpShow"><option value="">All courses</option>' + L.slice().sort(function (a, b) { return a.t.localeCompare(b.t); }).map(function (x) { return '<option value="' + x.id + '">' + UI.esc(x.t) + '</option>'; }).join('') + '</select></label></div></section>' +
+      UI.stats([{ t: 'Allocated', v: String(L.length), tone: 'violet', ic: 'book' }, { t: 'Completed', v: String(done), tone: 'mint', ic: 'check' }, { t: 'Overall completion', v: (L.length ? Math.round(done / L.length * 100) : 0) + '%', tone: 'yellow', ic: 'chart' }, { t: 'Certificates', v: String(done), tone: 'lav', ic: 'award' }]) +
+      '<fieldset class="card blk rp-pick"><legend class="eyebrow">Which training do you want to see and export?</legend><div class="chips">' + [['Completed', 'done'], ['In progress', 'prog'], ['Never started', 'never'], ['Not passed', 'np']].map(function (x) { return '<label class="chk chk--box"><input type="checkbox" data-rptick="' + x[1] + '" checked> ' + x[0] + '</label>'; }).join('') + '</div></fieldset>' +
+      /* J17 row 24: live Show (state) filter + Show everything; Course | State | Score | When | Documents; Download, Export CSV, Export Excel (ours kept: category, CPD, added, due) */
+      UI.card({ t: 'Course record', body: UI.table(Object.assign(RP, { id: 'rpT', caption: 'Course record', rows: L, size: 10, ph: 'Search courses', reset: 1, resetT: 'Show everything', filters: [{ k: 'status', t: 'State', opts: ['Not started', 'In progress', 'Completed', 'In queue', 'Paused', 'Expired'] }, { k: 'cat', t: 'Category', opts: ['Vocational', 'Well-being', 'Life Skills'] }],
+        tools: [{ t: 'Download', ic: 'download', toast: 'Training record downloaded (prototype).' }, { t: 'Export CSV', ic: 'file', toast: 'Exported as CSV (prototype).' }, { t: 'Export Excel', ic: 'file', toast: 'Exported to Excel (prototype).' }],
+        cols: [{ t: 'Course', f: LC.cols[0].f }, { t: 'State', f: LC.cols[1].f }, { t: 'Score', f: function (x) { return x.score ? x.score + '%' : ''; }, num: 1 }, { t: 'Status Date', sort: function (x) { return Date.parse(LC.when(x)[1]) || ''; }, f: function (x) { var w = LC.when(x); return w[1] ? '<span class="lc-when"><small>' + w[0] + '</small>' + w[1] + '</span>' : '<span class="muted">Not started yet</span>'; } } /* J68 VTH-026: says what the date is */,
+          { t: 'Certificate valid until', sort: function (x) { return x.status === 'Completed' ? Date.parse(LC.cert(x).exp) : ''; }, f: function (x) { if (x.status !== 'Completed') return '<span class="muted">–</span>'; var k = LC.cert(x); return '<span class="lc-when">' + k.exp + (k.st === 'Valid' ? '' : '<small>' + k.st + '</small>') + '</span>'; } } /* J75 C-192 */,
+          { t: 'Documents', f: function (x) { return x.status === 'Completed' ? LC.docMenu(x) /* J22: live Download menu */ : '<span class="muted">Available once completed</span>'; } }, { t: 'CPD hrs', k: 'cpd', num: 1 }, { t: 'Added', k: 'added' }, { t: 'Due', k: 'due' }] })) }) +
+
+      '<div class="row2 row2--even">' + UI.card({ t: 'Completed courses by month', body: UI.bars([5, 4, 3, 2, 1, 0].map(function (n) { var d = new Date(), m = new Date(d.getFullYear(), d.getMonth() - n, 1); return { l: m.toLocaleDateString('en-GB', { month: 'short' }), v: L.filter(function (x) { var y = new Date(x.doneOn); return x.status === 'Completed' && y.getMonth() === m.getMonth() && y.getFullYear() === m.getFullYear(); }).length }; })) }) + /* J69: from the list above */
+      /* QA fast lane: the Required training bars fill to their % and show a visible label */
+      UI.card({ t: 'Required training', body: '<ul class="list rq">' + [['Safeguarding Adults', 0], ['Moving and Handling', 2], ['Infection Prevention', 1], ['Fire Safety', 3], ['Medication', 5]].map(function (r) { r = [r[0], L[r[1]].pct]; return '<li><b class="rq__t">' + r[0] + '</b><span class="rq__bar">' + UI.progress(r[1], r[0] + ': ' + r[1] + '% complete') + '</span><b class="rq__p">' + r[1] + '%</b></li>'; }).join('') + '</ul>' +
+        '<style>.rq li{flex-wrap:wrap}.rq .rq__t{flex:1 1 140px;min-width:0}.rq .rq__bar{display:block;flex:1 1 45%;min-width:120px}.rq .rq__bar .prog{display:block;width:100%;height:12px}.rq .rq__p{flex:0 0 auto;min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}</style>' }) + '</div>' + '</div>';
+  }
+});
+</script>
+</body>
+</html>

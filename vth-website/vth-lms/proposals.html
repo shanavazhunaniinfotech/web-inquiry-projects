@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Proposals · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms-shop.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S22', path: '/proposals', title: 'Proposals', roles: ['sub'], pops: { shopCourses: SHOP.POPS.shopCourses },
+  render: function (c) {
+    var D = UI.data, inCart = (window.LMSSHOP ? LMSSHOP.items() : []).map(function (x) { return x.id; });
+    /* J21 S-020: live cards = EXPIRED tag, "50 Specialist Credit Bundle - Foster Care", description, price per credit, total including VAT, Refresh Request. Our search, filters, Add to cart, Courses included and history are kept. */
+    var B = [['Specialist Bundle', 'Foster Care', 50, 20.25, 1], ['Specialist Bundle', 'Education', 10, 31.5, 1], ['Specialist Bundle', 'Leaving Care', 10, 31.5, 1], ['Specialist Bundle', 'Adult Care', 50, 25, 0], ['Premium Value Bundle', 'Early Years', 40, 47.25, 0], ['Subscription Bundle', 'Adult Care', 0, 49 * 12, 0], ['Premium Value Bundle', 'Childminders', 10, 54, 0], ['Specialist Bundle', 'Children’s Home', 15, 52, 0]];
+    var props = B.map(function (b, i) { var id = 'prop-' + i, nm = b[2] ? b[2] + ' ' + b[0].replace(' Bundle', '') + ' Credit Bundle - ' + b[1] : b[0] + ' - ' + b[1], tot = Math.round((b[2] || 1) * b[3] * 100) / 100; return { id: id, b: b[0], s: b[1], n: b[2], u: b[3], p: tot, nm: nm, old: b[4], rf: i === 0 ? 2 : 0, exp: D.date(i + 1, b[4] ? 12 : -12), added: inCart.indexOf(id) >= 0, it: { id: id, t: nm, d: 'Proposal PRO-' + (3200 + i), price: tot, k: 'credits', n: b[2] || 1 } }; });
+    var css = '<style>.pro-c .ccard{position:relative}.pro-c .ccard__f{align-items:center}.pro-c .is-old{border-color:var(--coral)}.pro-p{margin:4px 0 0}.pro-p b{font:800 1.8rem/1.1 var(--display)}</style>';
+    window.PROBTN = function (r) { return '<button type="button" class="btn btn--sm btn--white" data-prorf="' + r.id + '"' + (r.rf ? ' disabled' : '') + '>' + ['Refresh Request', 'Wait Refreshing', 'Refresh Request Sent'][r.rf] + '</button>'; };
+    var cards = UI.cards({ id: 'proC', items: props, size: 6, search: true, ph: 'Search proposals', filters: [{ k: 'b', t: 'Bundle', opts: ['Specialist Bundle', 'Premium Value Bundle', 'Subscription Bundle'] }, { k: 's', t: 'Sector', opts: ['Adult Care', 'Early Years', 'Foster Care', 'Children’s Home', 'Leaving Care', 'Education', 'Childminders'] }], cls: 'g--3 pro-c', card: function (r) {
+      return '<article class="ccard' + (r.old ? ' is-old' : '') + '"><div class="ccard__b"><span class="ccard__meta">' + (r.old ? UI.badge('EXPIRED', 'coral') : UI.badge(r.b, 'violet')) + '</span><h3>' + UI.esc(r.nm) + '</h3><p class="muted">' + (r.n ? 'Credits can be used for any courses within this sector. All courses are CPD accredited and cover all required standards and regulations.' + (r.n && r.s === 'Foster Care' ? ' Within this bundle 25 learners will have access to complete all courses once from the set mandatory list for your sector included free of charge.' : '') /* J33 VTH-042: live's words */ : 'Unlimited courses for 12 months within this sector. All courses are CPD accredited.') + '</p>' +
+        '<p class="pro-p"><b>' + D.money(r.u) + '</b> <span class="muted">/ ' + (r.n ? 'Credit' : 'Year') + '</span></p><p class="muted">(' + D.money(r.p * 1.2) + ' total including VAT)</p><p class="muted">' + (r.old ? 'Expired ' : 'Valid until ') + r.exp + '</p>' +
+        '<div class="ccard__f">' + (r.old ? '' : r.added ? '<button type="button" class="btn btn--sm btn--white" disabled>Added</button>' : '<button type="button" class="btn btn--sm btn--primary" data-proadd="' + r.id + '" data-add="' + UI.esc(JSON.stringify(r.it)) + '">Add to cart</button>') + PROBTN(r) + '<button type="button" class="btn btn--sm btn--white" data-pop="shopCourses">Courses included</button></div></div></article>'; } });
+    var rows = Array.from({ length: 14 }, function (_, i) { return { id: i, no: 'PRO-' + (3120 + i), t: ['Care Certificate for new starters', 'Annual mandatory refresh', 'Dementia pathway', 'F2F first aid programme', 'Leadership for seniors'][i % 5], v: D.money(800 + i * 310), at: D.date(i, 10), exp: D.date(i, -20), st: ['Open', 'Accepted', 'Expired', 'Open'][i % 4] }; });
+    window.__proC = props;
+    return css + UI.head({ eyebrow: 'Shop', title: 'Proposals', intro: 'Bundles our team has proposed for you, by sector.' }) + '<div class="stack">' + UI.note('Find below your personalised proposals. These are created and personalised by your dedicated consultant.', 'violet', 'help') +
+      UI.card({ t: 'Your proposals', sub: 'Bundle – sector', acts: [], body: cards }) +
+      UI.card({ t: 'Proposal history', body: UI.table({ id: 'pro', caption: 'Proposals', rows: rows, ph: 'Search proposals', cols: [{ t: 'Proposal', f: function (r) { return '<b>' + r.t + '</b><br><small class="muted">' + r.no + '</small>'; } }, { t: 'Value', k: 'v', num: 1 }, { t: 'Sent', k: 'at' }, { t: 'Valid until', k: 'exp' }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }],
+        filters: [{ k: 'st', t: 'Status', opts: ['Open', 'Accepted', 'Expired'] }], acts: [{ t: 'Courses included', ic: 'book', pop: 'shopCourses' }, { t: 'Accept', ic: 'check', pop: 'purchaseConfirm' }, { t: 'Download PDF', ic: 'file', toast: 'Proposal downloaded.' }] }) }) + '</div>';
+  },
+  mount: function (el, c) {
+    el.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-proadd]'); if (a) { var id = a.dataset.proadd; setTimeout(function () { (window.__proC || []).forEach(function (r) { if (r.id === id) r.added = true; }); UI.mount(el); }, 0); }
+      var rf = e.target.closest('[data-prorf]'); if (rf && !rf.disabled) { var r = (window.__proC || []).filter(function (x) { return x.id === rf.dataset.prorf; })[0]; r.rf = 1; UI.redraw('proC');
+        setTimeout(function () { r.rf = 2; UI.redraw('proC'); c.toast('Refresh request sent to the VTH team.'); }, 1200); }
+    });
+  }
+});
+</script>
+</body>
+</html>

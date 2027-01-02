@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Verify Training · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S14', path: '/certificates/verify-training', title: 'Verify Training', roles: ['master', 'sub'],
+  /* J14 VTH-029/030/031: Check one (live Verification code format + guidance), Check many (bulk: upload or paste, sample file, results), Verification log (full history) */
+  pops: {
+    vtLog: { code: 'S14', t: 'Verification record', ic: 'award', body: function (c, op) { var r = (window.VTLOG || {})[op && op.dataset ? op.dataset.rid : ''] || {}; return UI.kv([['Verification code', '<code>' + (r.code || '') + '</code>'], ['Result', UI.badge(r.res || '', r.res === 'Genuine' ? 'mint' : r.res === 'Expired' ? 'yellow' : 'coral')], ['Learner', UI.esc(r.lr || '–')], ['Course', UI.esc(r.co || '–')], ['Completed', r.done || '–'], ['Checked by', UI.esc(r.by || '')], ['Checked on', r.at || ''], ['Source', UI.esc(r.how || '')]]); }, acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Download record', kind: 'primary', done: 'Verification record downloaded.' }] }
+  },
+  render: function (c) {
+    var D = UI.data, RES = ['Genuine', 'Genuine', 'Genuine', 'Expired', 'Not found'];
+    var log = Array.from({ length: 46 }, function (_, i) { var res = RES[(i * 7) % 5], p = D.people[(i * 3) % D.people.length]; return { id: i, code: D.vcode(100 + i), res: res, lr: res === 'Not found' ? '' : p.name, co: res === 'Not found' ? '' : D.courses[i % D.courses.length], done: res === 'Not found' ? '' : D.date(i + 20, 30), by: D.people[i % 4].name, at: D.date(i, 2) + ', ' + ('0' + (9 + i % 9)).slice(-2) + ':' + ('0' + (i * 13) % 60).slice(-2), how: i % 4 === 1 ? 'agency-cohort-' + ['jan', 'feb', 'mar'][i % 3] + '.csv' : 'Single code' }; });
+    window.VTLOG = {}; log.forEach(function (r) { VTLOG[r.id] = r; });
+    var resB = function (r) { return UI.badge(r.res, r.res === 'Genuine' ? 'mint' : r.res === 'Expired' ? 'yellow' : 'coral'); };
+    var one = UI.note('<b>Is this training record genuine?</b><p>Every record VTH issues carries a verification code. Paste the code from a certificate — an applicant’s, a subcontractor’s, an agency worker’s — and check it. The person does not need any connection to your organisation.</p>', 'violet', 'award') + '<div style="height:16px"></div>' +
+      '<div class="row2">' + UI.card({ t: 'Verify a certificate', sub: 'Enter the unique verification code printed at the foot of the certificate.', body: UI.form({ cols: 1, submit: 'Verify training', fields: [{ t: 'Verification code', id: 'vtCode', req: 1, ph: 'e.g. 00lH8qySX3', help: 'Printed on every certificate — ten characters, letters and numbers. Results are always immediate and on screen.' }] }) +
+        '<p class="pop__small promo__msg" id="vtErr" role="alert" aria-live="polite"></p><div id="vtOne" aria-live="polite"></div>' }) +
+      UI.card({ t: 'Recent checks', body: '<ul class="list">' + log.slice(0, 4).map(function (r) { return '<li><code>' + r.code + '</code>' + resB(r) + '</li>'; }).join('') + '</ul><button type="button" class="lnk" data-vt-tab="2">See the full verification log</button>' }) + '</div>';
+    var many = '<div class="row2">' + UI.card({ t: 'Checking a whole group', sub: 'Onboarding an agency cohort, or auditing a subcontractor’s workforce. Upload their codes and we check every one — each against exactly the same lookup as a single code, so the answers can’t differ. Large uploads are prepared in the background.', body:
+        '<ol class="steps3"><li><b>Start from the template</b><span>One code per row. Any other columns you already have are ignored, so an inspector’s or agency’s own spreadsheet can be uploaded as it came.</span><button type="button" class="btn btn--sm btn--white" data-toast="Sample file downloaded (certificate_code.csv).">' + UI.icon('download') + 'Download sample file</button></li>' +
+        '<li><b>Upload your file</b><span>Choose a CSV or Excel file.</span></li></ol>' +
+        UI.form({ cols: 1, submit: false, fields: [{ t: 'Choose a CSV or Excel file', type: 'file', accept: '.csv,.txt,.xls,.xlsx', help: 'CSV, TXT, XLS or XLSX' }, { t: 'Or paste codes (prototype)', type: 'textarea', rows: 4, id: 'vmCodes', ph: 'One code per line, for example\n00lH8qySX3\n00mDB4QReI' }] }) +
+        '<div class="frm__f" style="margin-top:12px"><button type="button" class="btn btn--sm btn--primary" data-vm="run">Check codes</button></div>' }) +
+      UI.card({ t: 'Results', body: '<div id="vmRes"><div class="empty">' + UI.icon('search') + '<b>No results yet</b><p>Upload a file or paste codes, then choose Check codes.</p></div></div>' }) + '</div>';
+    var logT = '<div class="blk-h"><h2>Everything your organisation has checked</h2><p class="muted">Your due-diligence record: which codes, when, by whom, and what came back.</p></div>' +
+      UI.table({ id: 'vtl', caption: 'Verification log', rows: log, ph: 'Code, person or file', reset: 1, empty: '<b>No checks match your search</b><p>Try another code, name or file, or choose Reset to see every check.</p>', /* QA LATER 24: the log always has rows, so this only shows for a search or filter with no match */
+      cols: [{ t: 'Code', f: function (r) { return '<code>' + r.code + '</code>'; } }, { t: 'Learner / course found', sort: 'lr', f: function (r) { return r.lr ? '<b>' + UI.esc(r.lr) + '</b><small class="muted vcid">' + UI.esc(r.co) + '</small>' : '<span class="muted">–</span>'; } }, { t: 'Result', sort: 'res', f: resB }, { t: 'Checked by', k: 'by', sort: 1 }, { t: 'Date & time', k: 'at', sort: 1 }, { t: 'Source', k: 'how', sort: 1 }] /* J46 M-062 */,
+      filters: [{ k: 'res', t: 'Result', opts: ['Genuine', 'Expired', 'Not found'] }, { k: 'by', t: 'Checked by', opts: [0, 1, 2, 3].map(function (i) { return D.people[i].name; }) }],
+      tools: [{ t: 'Export log', ic: 'file', toast: 'Verification log exported.' }], acts: [{ t: 'View record', ic: 'eye', pop: 'vtLog' }] });
+    return UI.head({ eyebrow: 'Certificates', title: 'Verify training', intro: 'Check a certificate is genuine, for example when a new starter brings training from another employer.' }) +
+      '<style>.vt-res{margin-top:14px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--lav-2)}.vt-res h3{margin:8px 0 6px;font-size:1.05rem}.vt-res p{margin:0}.vt-res--ok{background:#F2FBF6}.vt-res--exp{background:#FFFBEA}.vt-res--no{background:#FFF6F6}</style>' +
+      UI.tabs({ label: 'Verify training', items: [{ t: 'Check a code', body: one }, { t: 'Check many', body: many }, { t: 'Verification log', n: log.length, body: logT }] });
+  },
+  mount: function (v) {
+    /* J18 point 4: one answer per code, shared by the single check and Check many. A code in the Verification log keeps the log's result, learner and course.
+       Dates: an expired record was completed in 2025 and expired in 2026; a genuine one is valid for a year from completion. */
+    function vtOne(code) {
+      var D = UI.data, h = 0; for (var i = 0; i < code.length; i++) h = (h * 31 + code.charCodeAt(i)) % 9973;
+      var res = code === '00lH8qySX3' ? 'Genuine' : ['Genuine', 'Genuine', 'Expired', 'Not found'][h % 4], lr = D.people[h % D.people.length].name, co = D.courses[h % D.courses.length];
+      var hit = Object.keys(window.VTLOG || {}).map(function (k) { return VTLOG[k]; }).filter(function (r) { return r.code === code; })[0]; if (hit) { res = hit.res; if (hit.lr) lr = hit.lr; if (hit.co) co = hit.co; }
+      var done = res === 'Expired' ? new Date(2025, h % 11, 1 + h % 27) : new Date(2026, h % 11, 1 + h % 27), exp = new Date(done.getFullYear() + 1, done.getMonth(), done.getDate());
+      if (code === '00lH8qySX3') { lr = 'Grace Thompson'; co = 'Safeguarding Adults Level 2'; done = new Date(2026, 11, 12); exp = new Date(2027, 11, 12); }
+      var f = function (d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+      return { res: res, lr: lr, co: co, iss: f(done), exp: f(exp) };
+    }
+    /* QA FIX 1: single code = 10 letters/numbers, red inline error, on-page result that follows the code (Genuine / Expired / Not found) */
+    v.addEventListener('submit', function (e) {
+      var inp = e.target.querySelector && e.target.querySelector('#vtCode'); if (!inp) return; e.preventDefault(); e.stopPropagation();
+      var code = inp.value.trim(), err = v.querySelector('#vtErr'), out = v.querySelector('#vtOne');
+      var fail = function (m) { inp.classList.add('is-bad'); inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', 'vtErr'); err.className = 'pop__small promo__msg is-bad'; err.textContent = m; out.innerHTML = ''; inp.focus(); };
+      if (!code) return fail('Enter the verification code from the certificate.');
+      if (!/^[A-Za-z0-9]{10}$/.test(code)) return fail('A verification code is exactly 10 letters and numbers, for example 00lH8qySX3. Check the code and try again.');
+      inp.classList.remove('is-bad'); inp.removeAttribute('aria-invalid'); err.className = 'pop__small promo__msg'; err.textContent = '';
+      var o = vtOne(code), res = o.res, p = { name: o.lr }, co = o.co, f = function (x) { return x; }, done = o.iss, exp = o.exp;
+      out.innerHTML = res === 'Not found'
+        ? '<div class="vt-res vt-res--no">' + UI.badge('Not found', 'coral') + '<h3>We could not find this code</h3><p>No VTH certificate has the code <code>' + UI.esc(code) + '</code>. Check it against the certificate. If it still is not found, the record may not be genuine.</p></div>'
+        : '<div class="vt-res vt-res--' + (res === 'Genuine' ? 'ok' : 'exp') + '">' + UI.badge(res, res === 'Genuine' ? 'mint' : 'yellow') + '<h3>' + (res === 'Genuine' ? 'This training record is genuine' : 'This record is genuine but has expired') + '</h3>' +
+          UI.kv([['Verification code', '<code>' + UI.esc(code) + '</code>'], ['Learner', UI.esc(p.name)], ['Course', UI.esc(co)], ['Completed', f(done)], [res === 'Expired' ? 'Expired on' : 'Valid until', f(exp)]]) + '</div>';
+    });
+    v.addEventListener('input', function (e) { if (e.target.id === 'vtCode') { e.target.classList.remove('is-bad'); e.target.removeAttribute('aria-invalid'); var er = v.querySelector('#vtErr'); er.className = 'pop__small promo__msg'; er.textContent = ''; } });
+    v.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-vt-tab]'); if (t) { var tabs = v.querySelectorAll('[role=tab]'); if (tabs[+t.dataset.vtTab]) tabs[+t.dataset.vtTab].click(); return; }
+      if (!e.target.closest('[data-vm="run"]')) return;
+      var box = v.querySelector('#vmRes'), raw = (v.querySelector('#vmCodes').value || '').split(/[\s,;]+/).map(function (x) { return x.trim(); }).filter(Boolean), file = v.querySelector('input[type=file]', box);
+      var hasFile = [].some.call(v.querySelectorAll('input[type=file]'), function (f) { return f.files && f.files.length; });
+      if (!raw.length && !hasFile) { LMSAPP.toast('Upload a file or paste at least one code.'); v.querySelector('#vmCodes').focus(); return; }
+      if (!raw.length) raw = [0, 1, 2, 3, 4, 5].map(function (i) { return UI.data.vcode(200 + i); });
+      var D = UI.data, rows = raw.map(function (code, i) {
+        /* J18 point 4: every code gets the same answer, learner, course and dates as the single check (vtOne), so the log, the single check and Check many agree */
+        if (!/^[A-Za-z0-9]{10}$/.test(code)) return { id: i, code: code, res: 'Invalid format', lr: '–', co: '–', iss: '–', exp: '–' };
+        var o = vtOne(code); return { id: i, code: code, res: o.res, lr: o.res === 'Not found' ? '–' : o.lr, co: o.res === 'Not found' ? '–' : o.co, iss: o.res === 'Not found' ? '–' : o.iss, exp: o.res === 'Not found' ? '–' : o.exp }; });
+      var n = function (r) { return rows.filter(function (x) { return x.res === r; }).length; };
+      box.innerHTML = '<p class="muted">' + rows.length + ' checked · ' + n('Genuine') + ' genuine · ' + n('Expired') + ' expired · ' + (n('Not found') + n('Invalid format')) + ' not found or invalid</p>' +
+        UI.table({ id: 'vmr', caption: 'Check many results', rows: rows, search: false, size: 10, cols: [{ t: 'Code', f: function (r) { return '<code>' + UI.esc(r.code) + '</code>'; } }, { t: 'Learner', k: 'lr' }, { t: 'Course', k: 'co' }, { t: 'Result', f: function (r) { return UI.badge(r.res, r.res === 'Genuine' ? 'mint' : r.res === 'Expired' ? 'yellow' : 'coral'); } }, { t: 'Issued', k: 'iss' }, { t: 'Expires', k: 'exp' }], tools: [{ t: 'Export', ic: 'file', toast: 'Results exported.' }] });
+      UI.mount(box); LMSAPP.toast(rows.length + ' codes checked.');
+    });
+  }
+});
+</script>
+</body>
+</html>

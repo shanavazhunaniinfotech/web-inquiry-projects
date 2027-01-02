@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Add Internal Course · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S19', path: '/my-course-add', title: 'Add Internal Course', roles: ['sub'],
+  render: function (c) {
+    return UI.head({ eyebrow: 'Courses', title: 'Add an internal course' }) + '<div class="stack">' +
+      /* J33 VTH-022/023: live's fields in live's order, each with its i. Only the Course Title help text is live's own (the others could not be read on live); Certificate valid for is ours. */
+      UI.card({ t: 'Course details', body: UI.form({ cols: 2, msgs: 1, submit: false, fields: [{ t: 'Course Title', id: 'mcaT', req: 1, ph: 'Enter course title', info: 'This is the title of your online course.' },
+        { t: 'Course Category', id: 'mcaC', type: 'select', opts: ['Select Category', 'Induction', 'Policies and Procedures', 'Health and Safety', 'Clinical Skills', 'Kitchen and Housekeeping'], info: 'The main group this course sits in. Learners can filter by it.' },
+        { t: 'Course Sub Category', id: 'mcaS', type: 'select', opts: ['Select'], info: 'A smaller group inside the category. Pick a category first.' },
+        { t: 'Country', id: 'mcaN', type: 'select', opts: ['Select Country', 'England', 'Northern Ireland', 'Scotland', 'Wales', 'Ireland', 'UK'], info: 'The country whose rules and guidance this course follows.' },
+        { t: 'Level', id: 'mcaL', type: 'select', opts: ['Select Level', 'Awareness', 'Level 1', 'Level 2', 'Level 3'], info: 'How advanced the course is.' },
+        { t: 'Educational Layers', id: 'mcaE', type: 'number', ph: 'Total Number Of Slides', info: 'The total number of slides in the course.' },
+        { t: 'Description', id: 'mcaD', type: 'textarea', full: 1, req: 1, rows: 4, ph: 'What will learners get from this course?', info: 'A short summary learners read before they start.' },
+        { t: 'Featured Image', id: 'mcaI', type: 'file', req: 1, must: 1, accept: '.jpeg,.jpg,.png', help: 'Only jpeg, jpg, png images allowed. Please upload an image with 1130*630 & width,height ratio 2:1.', info: 'The picture shown on the course card.' },
+        { t: 'Certificate valid for', type: 'select', opts: ['No expiry', '1 year', '2 years', '3 years'] }] }) }) +
+      UI.card({ t: 'Lessons', acts: [{ t: 'Add lesson', ic: 'plus', toast: 'Lesson added.' }], body: '<ol class="lessons">' + [['Welcome video', 'Video · 6 min'], ['Evacuation routes', 'PDF'], ['Quiz', '10 questions']].map(function (l, i) { return '<li><b>' + (i + 1) + '</b><span><strong>' + l[0] + '</strong><small class="muted">' + l[1] + '</small></span><button type="button" class="iconb" aria-label="Remove ' + l[0] + '" data-toast="Lesson removed.">' + LMS_IC('trash') + '</button></li>'; }).join('') + '</ol>' }) +
+      UI.card({ t: 'Quiz settings', body: UI.form({ cols: 3, submit: 'Save course', cancel: 'Cancel', extra: [{ t: 'Save as draft', toast: 'Draft saved.' }], ok: 'Course published. (Prototype: nothing was saved.)', fields: [{ t: 'Pass mark (%)', type: 'number', val: 80 }, { t: 'Attempts allowed', type: 'number', val: 3 }, { t: 'Shuffle questions', type: 'switch', val: 1 }] }) }) + '</div>';
+  },
+  mount: function (v, c) {
+    var SUB = { Induction: ['First week', 'Site and building', 'Our values'], 'Policies and Procedures': ['Staff policies', 'Care policies', 'Visitors'], 'Health and Safety': ['Fire', 'Lone working', 'Moving and handling'], 'Clinical Skills': ['Medication', 'Equipment'], 'Kitchen and Housekeeping': ['Food safety', 'Cleaning'] };
+    v.querySelector('#mcaC').addEventListener('change', function () { v.querySelector('#mcaS').innerHTML = ['Select'].concat(SUB[this.value] || []).map(function (x) { return '<option>' + x + '</option>'; }).join(''); });
+    var im = v.querySelector('#mcaI'), first = v.querySelector('[data-msgs]');
+    im.addEventListener('change', function () { var x = im.files[0], ok = !x || /\.(jpe?g|png)$/i.test(x.name), b = im.closest('.drop').querySelector('b'); if (!ok) { im.value = ''; UI.setErr(im, 'Only jpeg, jpg, png images allowed.'); } else if (x) UI.setErr(im, ''); b.textContent = ok && x ? x.name : 'Choose a file'; });
+    /* the Save button sits in the last card: check the course details first */
+    v.addEventListener('submit', function (e) { if (e.target !== first && !UI.formOk(first)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Share My Training · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+/* J75 C-186: several courses can go in one link */
+PAGE({
+  id: 'I19', path: '/learner-course/share-training', title: 'Share My Training', roles: ['company', 'individual'],
+  /* J22 C-078: live layout. Tabs Send to someone | Who I have shared with; "Create the link" shows the link and the email on the right. Our extras (what to share, courses, message, How sharing works, What and Views) stay. */
+  mount: function (v, c) { if (LC.mount) LC.mount.apply(this, arguments);
+    /* J68 VTH-025: the course list only shows for Selected courses */ var pickCo = function () { var s = v.querySelector('#stCo'), w = s.closest('form').querySelector('input[type=radio]:checked'); s.hidden = !w || w.value !== 'Selected courses'; }; pickCo(); v.addEventListener('change', pickCo); v.addEventListener('msel', function (e) { if (e.detail.n) v.querySelector('#stCo').classList.remove('is-bad'); }); v.addEventListener('reset', function () { setTimeout(function () { pickCo(); var m = v.querySelector('#stCo [data-msi]'); if (m) m.dispatchEvent(new Event('change', { bubbles: true })); }, 0); });
+    v.addEventListener('submit', function (e) { var w = e.target.querySelector('input[type=radio]:checked'), s = e.target.querySelector('#stCo'); if (!s) return; s.classList.remove('is-bad');
+      if (w.value === 'Selected courses' && !s.querySelector('[data-msi]:checked')) { e.preventDefault(); e.stopPropagation(); s.classList.add('is-bad'); s.querySelector('summary').focus(); c.toast('Please choose at least one course to share.'); } });
+    document.addEventListener('submit', function (e) { var f = e.target, to = f.querySelector && f.querySelector('#stTo'), em = f.querySelector && f.querySelector('#stEm'); if (!to || !em) return;
+      if (!to.value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim())) return;
+      var w = f.querySelector('input[type=radio]:checked'), days = parseInt(f.querySelector('#stDays').value, 10), d = new Date(), x = new Date(d.getTime() + days * 864e5), fmt = function (t) { return t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+      var what = w ? { 'All my certificates': 'All certificates', 'Selected courses': 'Selected courses', 'My full training report': 'Full training report' }[w.value] || w.value : 'All certificates', cs = w && w.value === 'Selected courses' ? [].map.call(f.querySelectorAll('#stCo [data-msi]:checked'), function (q) { return q.value; }) : [], msg = f.querySelector('#stMsg').value.trim(), nm = to.value.trim(), ad = em.value.trim();
+      if (cs.length) what += ' (' + cs.length + ')'; var url = LC.shareAdd({ to: nm, email: ad, what: what, days: days, courses: cs }).url; STLIST();
+      v.querySelector('#stOut').innerHTML = '<h3 class="frm__h">Your link</h3><div class="st-url"><code>' + url + '</code><button type="button" class="btn btn--sm btn--white" data-stcopy="' + url + '">' + UI.icon('link') + 'Copy link</button></div><h3 class="frm__h">The email</h3><div class="st-mail"><p><b>To:</b> ' + UI.esc(nm) + ' (' + UI.esc(ad) + ')</p><p><b>Subject:</b> ' + UI.esc(c.R.name) + ' has shared a verified training record with you</p><hr><p>Hello ' + UI.esc(nm) + ',</p><p>' + UI.esc(c.R.name) + ' has shared their verified training record with you (' + (cs.length ? UI.esc(cs.join(', ')) : what.toLowerCase()) + '). You don’t need an account or a password.</p>' + (msg ? '<p>“' + UI.esc(msg) + '”</p>' : '') + '<p>The link stops working on ' + fmt(x) + '.</p></div>';
+      setTimeout(function () { UI.redraw('stT'); f.reset(); }, 0); });
+    v.addEventListener('click', function (e) { var z = e.target.closest('[data-ststop]'); if (z) { LC.shareStop(z.dataset.rid); STLIST(); UI.redraw('stT'); c.toast('Link stopped. It no longer works.'); return; }
+      var b = e.target.closest('[data-stcopy]'); if (!b) return; var ok = function () { c.toast('Link copied.'); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(b.dataset.stcopy || LC.shares().filter(function (r) { return r.id === b.dataset.rid; })[0].url).then(ok, ok); else ok(); });
+  },
+  render: function (c) {
+    var rows = LC.shares();
+    window.STT = { rows: rows }; window.STLIST = function () { var l = LC.shares(); STT.rows = l; if (STT._all) STT._all = l; };
+    return UI.head({ eyebrow: 'My Training Record', title: 'Share My Training', intro: 'Uses the same secure link your employer’s verification uses' }) +
+      UI.tabs({ label: 'Share my training', items: [{ t: 'Send to someone', body: '<div class="stack"><section class="card blk"><div class="st-2"><div><h2>Send a verified record</h2><p class="muted">They get a secure link — no account, no password. It stops working on its own when it expires.</p>' +
+        UI.form({ cols: 1, submit: 'Create the link', ok: 'Link created. (Prototype: nothing was sent.)', fields: [
+          { t: 'Their name', id: 'stTo', req: 1, ph: 'e.g. Sam Patel' }, { t: 'Their email', id: 'stEm', type: 'email', req: 1, ph: 'hr@theirorganisation.co.uk' },
+          { t: 'Link stops working after', id: 'stDays', type: 'select', val: '30 days', opts: ['7 days', '30 days', '90 days'] },
+          { t: 'What to share', type: 'radio', opts: ['All my certificates', 'Selected courses', 'My full training report'] },
+          { t: 'Message', id: 'stMsg', type: 'textarea', ph: 'Optional note to go with the link' }] }).replace('<label class="fld" for="stMsg"', '<div class="fld st-co" id="stCo" hidden><span class="fld__l">Which courses?</span>' + UI.multi({ id: 'stCoM', t: 'Courses', ph: 'Search courses', opts: LC.done().map(function (x) { return x.t; }) }) + '</div>$&') + '</div>' +
+        '<div class="st-out" id="stOut" aria-live="polite"><div class="empty">' + UI.icon('link') + '<b>Your link and the email appear here</b><span>Fill in who it is for and create the link — you will get a link you can copy, and see exactly what lands in their inbox.</span></div></div></div></section>' +
+        UI.card({ t: 'How sharing works', tone: 'lav', body: '<ul class="ticks"><li>The person gets a read-only link; they don’t need an account.</li><li>You choose what they see and for how long.</li><li>You can stop a link at any time.</li></ul>' }) + '</div>' },
+      { t: 'Who I have shared with', body: UI.card({ t: 'Everyone you have shared with', body: UI.table(window.STT = { id: 'stT', caption: 'Everyone you have shared with', rows: rows, size: 6, ph: 'Search by name or email', filters: [{ k: 'st', t: 'Status', all: 'All statuses', opts: ['Active', 'Stopped', 'Expired'] }],
+        cols: [{ t: 'Who', f: function (r) { return '<b>' + UI.esc(r.to) + '</b><br><small class="muted">' + UI.esc(r.email) + '</small>'; } }, { t: 'Sent', k: 'sent' }, { t: 'Status', f: function (r) { return UI.badge(r.st, r.st === 'Stopped' ? 'grey' : null); } }, { t: 'Stops working', f: function (r) { return r.st === 'Stopped' ? 'Stopped ' + r.exp : r.exp; } }, { t: 'What', k: 'what' }, { t: 'Views', k: 'views', num: 1 }],
+        acts: [{ t: 'Copy link', ic: 'link', attr: ' data-stcopy', when: function (r) { return r.st === 'Active'; } }, { t: 'Stop sharing', ic: 'x', attr: ' data-ststop', when: function (r) { return r.st === 'Active'; } }] }) }) }] });
+  }
+});
+</script>
+</body>
+</html>

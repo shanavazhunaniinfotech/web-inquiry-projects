@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Transfer Sub Company Ownership · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+/* J28 M-041: the Master flow follows live: 4 steps. Step names, step 1 and its notes are live wording (QA screenshot 25 Dec); steps 2 to 4 use the fields we already had. */
+var TSO = { step: 1, route: 'new', f: { cr: true }, con: ['Hannah Davies', 'Priya Reid', 'Owen Davies', 'Chloe Green'], accs: UI.data.subs.concat(['Brightwood Fostering', 'Brightwood Nursing', 'Brightwood Early Years']).map(function (n, i) { var p = UI.data.people[100 + i]; return { id: i, n: n, code: 'BWD-' + (299139 + i * 137), who: p.name, em: p.email, un: '@' + p.name.toLowerCase().replace(/[^a-z]/g, ''), sec: ['Adult Care', 'Adult Care', 'Homecare', 'Housing', 'Children’s Home', 'Foster Care', 'Nursing', 'Early Years'][i], l: [24, 18, 31, 12, 27, 9, 0, 15][i], pend: i === 6 }; }) };
+function tsoAcc() { return TSO.accs.filter(function (a) { return a.id === TSO.acc; })[0]; }
+function tsoMail(n) { return n.toLowerCase().replace(/ /g, '.') + '@brightwood.co.uk'; }
+function tsoGo(n) { TSO.step = n; var b = document.getElementById('tsoBox'); if (!b) return; b.innerHTML = tsoView(); UI.mount(b); tsoLock(); var h = document.getElementById('tsoH'); if (h) h.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+function tsoLock() { var p = document.getElementById('tsoP'), n = document.getElementById('tsoN'), e = document.getElementById('tsoE'); if (!p) return; n.readOnly = e.readOnly = true; n.value = p.value; e.value = tsoMail(p.value); }
+function tsoView() {
+  var S = TSO, a = tsoAcc(), F = S.f, old = S.route === 'old', of = a ? UI.esc(a.n) + ' · ' + a.code : '';
+  var h = function (t, p) { return '<h2 id="tsoH" tabindex="-1">' + t + '</h2>' + (p ? '<p class="muted">' + p + '</p>' : ''); };
+  var opt = function (v, t) { return '<label class="opt"><input type="radio" name="tsoR" value="' + v + '"' + (S.route === v ? ' checked' : '') + '><span>' + t + '</span></label>'; };
+  var body = S.step === 1 ? h('Which account are you transferring?', 'As the Master Company owner you cannot transfer your own ownership — a CRM administrator does that. You can hand any sub company account you hold to a new or existing contact of your organisation.') +
+      UI.cards({ id: 'tso', cls: 'tso__l', size: 5, search: 1, ph: 'Search by account, code, sector, contact or username', items: S.accs, hay: function (x) { return [x.n, x.code, x.sec, x.who, x.em, x.un].join(' '); }, card: function (x) { return '<label class="opt tso__a' + (x.pend ? ' is-off' : '') + '"><span class="tso__i">' + LMS_IC('building') + '</span><span class="tso__t"><span><b>' + UI.esc(x.n) + '</b> ' + UI.badge(x.code, 'grey') + (x.pend ? ' ' + UI.badge('Pending', 'yellow') : '') + '</span><span><b>' + UI.esc(x.who) + '</b> · ' + UI.esc(x.em) + ' · ' + UI.esc(x.un) + '</span><small class="muted">' + x.l + ' learners</small></span><input type="radio" name="tsoA" value="' + x.id + '"' + (x.pend ? ' disabled' : '') + (TSO.acc === x.id ? ' checked' : '') + '></label>'; } }) +
+      '<p class="muted tso__n">Your own Master Company account is not listed — it can only be transferred by a CRM administrator. An account with an invitation already outstanding is marked Pending and can’t be selected again until that invitation is completed, cancelled or resolved.</p>'
+    : S.step === 2 ? h('Choose route', of) + '<fieldset class="tso__r"><legend class="sr-only">Transfer to</legend>' + opt('new', 'New contact') + opt('old', 'Existing company contact') + '</fieldset>'
+    : S.step === 3 ? h('Choose person', of) + '<div class="tso__f">' + (old ? '<div class="tso__w">' + UI.field({ t: 'Company contact', type: 'select', id: 'tsoP', opts: S.con, val: F.nm }) + '</div>' : '') + UI.field({ t: 'New owner name', id: 'tsoN', req: 1, val: F.nm }) + UI.field({ t: 'New owner email', id: 'tsoE', type: 'email', req: 1, val: F.em }) + UI.field({ t: 'Effective from', id: 'tsoD', type: 'date', val: F.dt }) + UI.field({ t: 'Move unused credits with the account', id: 'tsoC', type: 'switch', val: F.cr }) + '<div class="tso__w">' + UI.field({ t: 'Reason', id: 'tsoY', type: 'textarea', val: F.why }) + '</div></div>'
+    : h('Review & confirm') + UI.kv([['Account', of], ['Current owner', UI.esc(a.who)], ['Transfer to', old ? 'Existing company contact' : 'New contact'], ['New owner name', UI.esc(F.nm)], ['New owner email', UI.esc(F.em)], ['Effective from', F.dt ? new Date(F.dt + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'], ['Move unused credits with the account', F.cr ? 'Yes' : 'No'], ['Reason', F.why ? UI.esc(F.why) : '–']]);
+  return '<ol class="steps" aria-label="Transfer steps">' + ['Choose account', 'Choose route', 'Choose person', 'Review &amp; confirm'].map(function (t, i) { return '<li' + (i < S.step ? ' class="is-on"' : '') + (i + 1 === S.step ? ' aria-current="step"' : '') + '><b>' + (i + 1) + '</b>' + t + '</li>'; }).join('') + '</ol><div style="height:20px"></div>' +
+    UI.card({ body: '<div class="tso">' + body + '<p class="promo__msg is-bad" id="tsoM" role="alert" hidden></p><div class="frm__f">' + (S.step > 1 ? '<button type="button" class="btn btn--sm btn--ghost" data-tso="back">Back</button>' : '') + (S.step < 4 ? '<button type="button" class="btn btn--sm btn--primary" data-tso="next">Continue</button>' : '<button type="button" class="btn btn--sm btn--primary" data-pop="coConfirm">Send transfer request</button>') + '</div></div>' }) +
+    '<style>.tso h2{margin:0 0 4px;outline:0}.tso>.muted{margin:0 0 16px}.tso .tso__l{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.tso .tbar .tbar__s{flex:1 1 100%;max-width:none}.tso__t{display:grid;gap:3px;flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}.tso__i{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--lav-2);flex:none}.tso__i svg{width:22px;height:22px}.tso__a.is-off{opacity:.6;cursor:not-allowed}.tso>.tso__n{margin:14px 0 0;font-size:.88rem}.tso__r{display:grid;gap:10px;border:0;padding:0;margin:0}.tso__f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}.tso__w{grid-column:1/-1}.tso .frm__f{margin-top:18px}@media (max-width:599px){.tso__f{grid-template-columns:minmax(0,1fr)}}</style>';
+}
+PAGE({
+  id: 'M10 / S41', path: '/user-profile/change-owner/account', title: function (c) { return c.role === 'master' ? 'Transfer Sub Company Ownership' : 'Change Account Owner'; }, roles: ['master', 'sub'], menu: function (c) { return c.role === 'master' ? '/user-profile/change-owner/account' : '/user-profile'; },
+  pops: { coConfirm: { code: 'M10', t: 'Transfer ownership?', tone: 'yellow', ic: 'alert', body: '<p class="pop__lead">The new owner gets full control of this account. You’ll keep access as a manager. We’ll ask them to accept by email.</p>', acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Send transfer request', kind: 'primary', done: function () { if (document.getElementById('tsoBox')) { tsoAcc().pend = true; TSO.acc = null; TSO.route = 'new'; TSO.f = { cr: true }; setTimeout(function () { tsoGo(1); }, 0); } return 'Request sent. Ownership moves when they accept.'; } }] } },
+  render: function (c) {
+    var m = c.role === 'master', CON = ['Hannah Davies', 'Priya Reid', 'Owen Davies', 'Chloe Green'];
+    return UI.head({ eyebrow: 'System', title: m ? 'Transfer sub company ownership' : 'Change account owner', intro: m ? '' : 'Hand this account to a new manager.' }) + (m ? '<p style="margin:0 0 14px"><a class="lnk" href="' + c.href('/user-profile') + '">← Back to account details</a></p><div id="tsoBox">' + tsoView() + '</div>' :
+      '<ol class="steps"><li class="is-on"><b>1</b>Choose account</li><li><b>2</b>New owner</li><li><b>3</b>Confirm</li></ol><div style="height:20px"></div>' +
+      UI.card({ t: 'Transfer details', body: UI.form({ cols: 2, submit: 'Continue', okPop: 'coConfirm', fields: [{ t: 'Account', val: 'Brightwood North' }].concat([
+        /* J20 VTH-068: live: "a new or existing company contact" */ { html: '<fieldset class="fld fld--full"><legend>Transfer to</legend><div class="rads"><label class="opt opt--sm"><input type="radio" name="coTo" value="new" checked><span>New contact</span></label><label class="opt opt--sm"><input type="radio" name="coTo" value="old"><span>Existing company contact</span></label></div></fieldset><div class="fld--full" id="coPickW" hidden>' + UI.field({ t: 'Company contact', type: 'select', id: 'coPick', opts: CON }) + '</div>' },
+        { t: 'New owner name', id: 'coNm', req: 1 }, { t: 'New owner email', id: 'coEm', type: 'email', req: 1 }, { t: 'Effective from', type: 'date' }, { t: 'Move unused credits with the account', type: 'switch', val: 1 }, { t: 'Reason', type: 'textarea', full: 1 }]) }) }));
+  },
+  mount: function (v) {
+    if (v.querySelector('#tsoBox')) {
+      var g = function (i) { return document.getElementById(i); }, box = g('tsoBox');
+      box.addEventListener('change', function (e) { var t = e.target; if (t.name === 'tsoA') { TSO.acc = +t.value; g('tsoM').hidden = true; } if (t.name === 'tsoR') { if (TSO.route !== t.value) TSO.f.nm = TSO.f.em = ''; TSO.route = t.value; } if (t.id === 'tsoP') tsoLock(); });
+      box.addEventListener('click', function (e) { var b = e.target.closest('[data-tso]'); if (!b) return;
+        if (TSO.step === 3) TSO.f = { nm: g('tsoN').value.trim(), em: g('tsoE').value.trim(), dt: g('tsoD').value, cr: g('tsoC').checked, why: g('tsoY').value.trim() };
+        if (b.dataset.tso === 'back') return tsoGo(TSO.step - 1);
+        var m = g('tsoM'), bad = TSO.step === 1 && TSO.acc == null ? 'Choose the account you are transferring.' : TSO.step === 3 && !TSO.f.nm ? 'Enter the new owner name.' : TSO.step === 3 && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(TSO.f.em) ? 'Enter a valid email address.' : '';
+        m.hidden = !bad; m.textContent = bad; if (!bad) return tsoGo(TSO.step + 1); if (TSO.step === 3) g(TSO.f.nm ? 'tsoE' : 'tsoN').focus(); });
+      return;
+    }
+    var $ = function (s) { return v.querySelector(s); }, nm = $('#coNm'), em = $('#coEm'), fill = function () { var old = v.querySelector('[name=coTo]:checked').value === 'old'; $('#coPickW').hidden = !old; nm.readOnly = em.readOnly = old; nm.value = old ? $('#coPick').value : ''; em.value = old ? nm.value.toLowerCase().replace(/ /g, '.') + '@brightwood.co.uk' : ''; [nm, em].forEach(function (x) { x.classList.remove('is-bad'); x.removeAttribute('aria-invalid'); }); };
+    v.addEventListener('change', function (e) { if (e.target.name === 'coTo' || e.target.id === 'coPick') fill(); });
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Purchase Log · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="../version-1/prices.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms-shop.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'I11 / S26 Purchase log', path: '/shop/purchase-log/credits', title: 'Purchase Log', roles: ['sub', 'company', 'individual', 'master'], pops: SHOP.POPS, near: ['/shop'],
+  render: function (c) {
+    var T = SHOP.cur(c, 'credits');
+    return UI.head({ eyebrow: 'Shop', title: 'Purchase log', intro: 'Every bundle bought on this account.' }) + SHOP.sectionNav(c, 'Purchase Log') + SHOP.typeTabs(c, 'shop-purchase-log-credits.html', T.k) +
+      SHOP.logTable(T.k) +
+      /* QA FIX 6: learner-based logs (15 columns, e.g. Subscriptions) fit 1440 with every column kept: tighter cells, wrapped headers and status chips, # + Package Name sticky */
+      '<style>@media (min-width:821px){[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)){font-size:.72rem;width:100%}[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)) th{min-width:0;padding:8px 3px}[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)) td{padding:8px 3px}[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)) td .bdge{white-space:normal!important;text-align:center;line-height:1.2}[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)) td .lnk{min-width:0}[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)) th:first-child,[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)) td:first-child{min-width:28px}[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)) th:nth-child(2),[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)) td:nth-child(2){position:sticky;left:28px;z-index:1;background:#fff;min-width:118px;max-width:140px}[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)) .iconb{width:28px;height:28px}[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)) th{letter-spacing:0;font-size:.66rem}[data-table="plog"] .tbl--dense:has(thead th:nth-child(15)) td .bdge{display:inline-block;max-width:100%}}</style>';
+  }
+});
+</script>
+</body>
+</html>

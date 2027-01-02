@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Product Used · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S24', path: '/product-used-history', title: 'Product Used', roles: ['sub'],
+  render: function (c) {
+    var D = UI.data, BUN = ['Credits', 'Subscription', 'Premium Value'];
+    var rows = D.people.slice(0, 64).map(function (p, i) { var d = new Date(2026, 11, 18 - i * 4); return Object.assign({ course: D.courses[i % 30], b: BUN[i % 3], iso: new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), at: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), n: i % 3 === 1 ? '0' : '−1' /* J33 VTH-038: credits used show with a minus, as live and as Credit History */ }, p); });
+    return UI.head({ eyebrow: 'Shop', title: 'Product used', intro: 'Which bundle paid for each course allocation.' }) +
+      '<style>/* QA R2 LATER 27: one Reset only (it also clears the dates) */ [data-table="puh"] [data-trclear]{display:none}</style>' + UI.table({ id: 'puh', caption: 'Product used', rows: rows, ph: 'Search by keyword', reset: true, range: { k: 'iso', t: 'Date' }, cols: [{ t: 'Bundle', k: 'b' }, { t: 'Course', k: 'course' }, { t: 'Credits', k: 'n', num: 1 }, { t: 'Date', k: 'at' }, { t: 'Learner', f: function (p) { return UI.person(p); } }], filters: [{ k: 'b', t: 'Bundle', opts: BUN }], tools: [{ t: 'Search', kind: 'primary', ic: 'search', toast: 'Results updated.' }, { t: 'Export', ic: 'file', toast: 'Product used history exported as a CSV file.' }] });
+  },
+  mount: function (el) { [].forEach.call(el.querySelectorAll('.tbar__d span'), function (s) { s.textContent = s.textContent === 'From' ? 'Start date' : 'End date'; }); }
+});
+</script>
+</body>
+</html>

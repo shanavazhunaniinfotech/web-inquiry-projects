@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Add New Learner Group · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S9', path: '/add-new-company-learner-group', title: 'Add New Learner Group', roles: ['sub'],
+  render: function (c) {
+    return '<style>/* QA R2 FIX 10: the picker pager wraps inside its half-width card (no sideways scroll) */ .row2>*{min-width:0} /* J33 VTH-013: one short line: arrows and page numbers (First, Last and Go to page are left out in this narrow card) */ [data-table="anlg"] .pager{flex-wrap:nowrap;gap:4px;max-width:100%} [data-table="anlg"] .pager::before{display:none} [data-table="anlg"] .pager .pager__end,[data-table="anlg"] .pager__go{display:none} [data-table="anlg"] .pager button{min-width:34px;height:38px;padding:0 6px} [data-table="anlg"] .tfoot{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}.anlg-n{margin:0 0 12px;font-weight:700}.anlg-s{display:flex;gap:12px;align-items:flex-start;padding-top:28px}.anlg-o{grid-column:1/-1}.anlg-o summary{cursor:pointer;font-weight:700;width:fit-content}.anlg-o .frm{margin-top:14px}.fld:has(#anlgV.is-bad) .msel>summary{border-color:var(--coral)}@media (max-width:759px){.anlg-s{padding-top:0}}</style>' + UI.head({ eyebrow: 'Learners', title: 'Add New Learner Groups' }) + /* S-064: live form: Group Title*, Select Learner*, Save. Our learning path, description and learner list are kept; the list and the dropdown always show the same choice */
+      UI.card({ t: 'Create Group', body: UI.form({ cols: 3, submit: false, msgs: 1, ok: 'Group created. (Prototype: nothing was saved.)', fields: [{ t: 'Group Title', id: 'anlgT', req: 1, ph: 'Group Title' },
+        { html: '<div class="fld"><span class="fld__l">Select Learner&nbsp;<span class="req" aria-hidden="true">*</span></span>' + UI.multi({ id: 'anlgP', t: 'Learner', ph: 'Search learners', opts: UI.data.people.slice(0, 40).map(function (p) { return p.name + ' (' + p.user + ')'; }) }) + '<input type="hidden" id="anlgV" required data-em="Select Learner is required."></div>' },
+        { html: '<div class="anlg-s"><button type="submit" class="btn btn--sm btn--primary">Save</button><button type="button" class="btn btn--sm btn--white" data-pop="pageLeave">Cancel</button></div>' },
+        { html: '<details class="anlg-o"><summary>Learning path and description (optional)</summary><div class="frm frm--2">' + UI.field({ t: 'Learning path', type: 'select', opts: ['None', 'Mandatory refresher pack', 'Care Certificate', 'Leadership pack'] }) + UI.field({ t: 'Description', type: 'textarea', full: 1, ph: 'Optional' }) + '</div></details>' }] }) }) + '<div style="height:20px"></div>' +
+      UI.card({ t: 'Add learners', sub: 'Tick the learners here, or pick them in Select Learner above', body: '<p class="anlg-n" id="anlgN" role="status">0 learners selected</p>' + UI.table(window.ANLG = { id: 'anlg', noTop: 2, caption: 'Learners', size: 8, rows: UI.data.people.slice(0, 40), select: true, ph: 'Search learners', cols: [{ t: 'Learner', f: function (p) { return UI.person(p, false); } }, { t: 'Job role', k: 'role' }] }) });
+  },
+  mount: function (v) {
+    var box = v.querySelector('[data-msel="anlgP"]'), mine = box.querySelectorAll('[data-msi]'), hid = v.querySelector('#anlgV'), L = ANLG.rows, fromList = 0;
+    v.addEventListener('msel', function () { var n = 0; [].forEach.call(mine, function (x, i) { ANLG.sel[L[i].id] = x.checked; n += x.checked ? 1 : 0; }); if (!fromList) UI.redraw('anlg'); v.querySelector('#anlgN').textContent = n + ' learner' + (n === 1 ? '' : 's') + ' selected'; hid.value = n || ''; hid.dispatchEvent(new Event('input', { bubbles: true })); });
+    v.addEventListener('change', function (e) { if (!e.target.closest('[data-table="anlg"]')) return; setTimeout(function () { [].forEach.call(mine, function (x, i) { x.checked = !!ANLG.sel[L[i].id]; }); fromList = 1; mine[0].dispatchEvent(new Event('change', { bubbles: true })); fromList = 0; }, 0); });
+  }
+});
+</script>
+</body>
+</html>

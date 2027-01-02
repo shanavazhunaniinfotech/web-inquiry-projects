@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Allocate Learners to Third Party · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S42 Allocate', path: '/allocate-learner-to-third-party', title: 'Allocate Learners to Third Party', roles: ['sub'], menu: '/add-third-party-user', parent: ['Third Party Sub Account Users', '/add-third-party-user'],
+  pops: {
+    atAssign: { code: 'S42', t: 'Assign learners', ic: 'users', body: '<p class="pop__lead">Give Amy Clarke (CarePlus Staffing) access to the 6 selected learners?</p>', acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Assign', kind: 'primary', go: 'atOk' }] },
+    atOk: { code: 'S42', t: 'Learners assigned', tone: 'mint', ic: 'check', body: '<p class="pop__lead">Amy can now see these learners’ training.</p>' }
+  },
+  render: function (c) {
+    return UI.head({ eyebrow: 'System', title: 'Allocate learners to a third party' }) + '<div class="stack">' + UI.form({ cols: 3, submit: false, fields: [{ t: 'Third party user', type: 'select', opts: ['Amy Clarke · CarePlus Staffing', 'Joanne Price · Price Training Ltd', 'Lena Novak · CarePlus Staffing'] }] }) +
+      UI.table({ id: 'atp', caption: 'Learners', rows: UI.data.people.slice(0, 60), select: true, bulk: [{ t: 'Assign to third party', kind: 'primary', pop: 'atAssign' }], ph: 'Search learners', cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Job role', k: 'role' }, { t: 'Status', f: function (p) { return UI.badge(p.status); } }], acts: [{ t: 'Assign', ic: 'plus', pop: 'atAssign' }] }) + '</div>';
+  }
+});
+</script>
+</body>
+</html>

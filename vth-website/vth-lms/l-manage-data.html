@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Manage Your Data · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+PAGE({
+  id: 'I33', path: '/manage-data', title: 'Manage Your Data', roles: ['company', 'individual'],
+  near: ['/data-privacy', '/settings'],
+  mount: LC.mount,
+  render: function (c) {
+    var D = UI.data, data = [['Profile details', 'Name, email, phone, address, date of birth', 'You and your employer'], ['Training record', 'Courses, progress, scores, CPD hours', c.role === 'individual' ? 'You' : 'You. Your employer sees the courses they gave you, and courses you added yourself only if you share them'], ['Certificates', 'Every certificate you’ve earned', 'You, your employer, people you share with'], ['Documents', 'Files you or your employer uploaded', 'You and your employer'], ['Messages', 'Messages with your employer and VTH', 'You and the sender'], ['Login history', 'When and where you signed in', 'You and VTH support'], ['Payments', 'Things you bought and invoices', 'You and VTH'], ['Preferences', 'Language, notifications and cookies', 'You']].map(function (r, i) { return { id: i, t: r[0], what: r[1], who: r[2], upd: D.date(i * 5 + 1, 2) }; });
+    var reqs = ['Download my data', 'Correct my date of birth', 'Delete old messages', 'Download my data', 'Stop marketing emails', 'Correct my address'].map(function (t, i) { return { id: i, t: t, on: D.date(i * 30 + 10, 1), st: ['Processing', 'Completed', 'Completed', 'Completed', 'Completed', 'Rejected'][i] }; });
+    return UI.head({ eyebrow: 'My Data', title: 'Manage Your Data', intro: 'See what we keep about you, download it, ask us to correct it, and choose what we can use it for.', acts: [{ t: 'Download all my data', kind: 'primary', ic: 'file', toast: 'We’re preparing your data. We’ll email you a link within 24 hours. (Prototype)' }] }) +
+      '<div class="stack">' + UI.card({ t: 'Data we hold about you', body: UI.table({ id: 'mdT', caption: 'Data we hold', rows: data, size: 8, ph: 'Search your data',
+        cols: [{ t: 'Data', f: function (r) { return '<b>' + r.t + '</b><br><small class="muted">' + r.what + '</small>'; } }, { t: 'Who can see it', k: 'who' }, { t: 'Last updated', k: 'upd' }],
+        acts: [{ t: 'Download', ic: 'file', toast: 'Download requested (prototype).' }, { t: 'Ask to correct', ic: 'notes', toast: 'Correction request sent (prototype).' }, { t: 'Ask us to delete this data', ic: 'trash', toast: 'Deletion request sent. You can follow it in Your data requests. (Prototype: nothing was sent.)' }] }) }) +
+      '<div class="row2 row2--even">' + UI.card({ t: 'How we can use your data', body: UI.form({ cols: 1, submit: 'Save choices', ok: 'Your choices are saved. (Prototype)', fields: [{ t: 'Share my training with my employer', type: 'switch', val: 1, help: c.role === 'individual' ? 'You are not with an employer now. If you join one, they see the courses they give you. Turn this on to also share courses you added yourself.' : '<b>On:</b> your employer also sees the courses you added yourself.<br><b>Off:</b> they only see the courses they gave you. Those records always stay visible to them, because they need them for their own training reports.' /* J81 VTH-024: ours, same rule as My Employer */ }, { t: 'Course reminders by email', type: 'switch', val: 1 }, { t: 'News and offers from VTH', type: 'switch' }, { t: 'Help improve VTH with anonymous usage data', type: 'switch', val: 1 }] }) }) +
+      UI.card({ t: 'Your data requests', body: UI.table({ id: 'mdR', caption: 'Data requests', rows: reqs, size: 5, search: false, cols: [{ t: 'Request', k: 't' }, { t: 'Date', k: 'on' }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }], acts: [{ t: 'Delete', ic: 'trash', pop: 'confirmDelete', what: 'data request' }] }) + '<p class="pop__small">Want a full copy or to close your account? See <a class="lnk" href="' + c.href('/data-privacy') + '">My Data &amp; Requests</a> or <a class="lnk" href="' + c.href('/data-privacy/delete-account') + '">Delete My Account</a>.</p>' }) + '</div></div>';
+  }
+});
+</script>
+</body>
+</html>

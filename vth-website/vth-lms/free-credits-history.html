@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Credit History · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S23', path: '/free-credits-history', title: 'Sub Company Credit History', roles: ['sub'],
+  render: function (c) {
+    var D = UI.data, TYPES = ['Free Allocations', 'Using Credit Allocations', 'Credits earned by deleting allocations'];
+    var rows = Array.from({ length: 29 }, function (_, i) { var t = TYPES[i % 3], p = D.people[i % 20], cr = D.courses[(i * 7) % 30]; return { id: i, at: D.date(i, 4), t: t, n: t === 'Free Allocations' ? '0' : t === 'Using Credit Allocations' ? '−1' : '+1', /* J33 VTH-043: a free allocation uses 0 credits, as live */ e: t === 'Free Allocations' ? 'Free course allocated to ' + p.name + ': ' + cr : t === 'Using Credit Allocations' ? 'Credit used to allocate ' + cr + ' to ' + p.name : 'Credit returned after deleting ' + cr + ' from ' + p.name, b: ['Online Bundle', 'Mandatory Care', 'Subscription'][i % 3], by: i % 4 ? 'James Patel' : 'VTH' }; });
+    return UI.head({ eyebrow: 'Shop', title: 'Sub Company Credit History', intro: 'Credits added to or taken from this account, including free allocations from VTH.' }) +
+      UI.table({ id: 'fch', caption: 'Sub Company Credit History', rows: rows, ph: 'Search', cols: [{ t: 'Date', k: 'at' }, { t: 'Credits', k: 'n', num: 1 }, { t: 'Entry', f: function (r) { return '<b>' + r.t + '</b><br><small class="muted">' + UI.esc(r.e) + '</small>'; } }, { t: 'Bundle', k: 'b' }, { t: 'By', k: 'by' }],
+        filters: [{ k: 't', t: 'Logs', opts: TYPES }, { k: 'b', t: 'Bundle', opts: ['Online Bundle', 'Mandatory Care', 'Subscription'] }], tools: [{ t: 'Export Credits History', ic: 'file', toast: 'Credits history exported as a CSV file.' }] });
+  },
+  mount: function (el) { var o = el.querySelector('[data-tf="fch"][data-i="0"] option[value=""]'); if (o) o.textContent = 'All Logs'; }
+});
+</script>
+</body>
+</html>

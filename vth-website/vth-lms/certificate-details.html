@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Edit Certificate Details · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+var CD = { groups: [['Day staff', 64], ['Night staff', 28], ['Seniors and team leaders', 17], ['New starters', 12], ['Kitchen and domestic', 9], ['Agency cover', 6]] };
+function cdPreview() { var w = document.getElementById('cdWord'), p = document.querySelector('[data-cdword]'); if (p) p.textContent = (w && w.value.trim()) || 'Brightwood North'; }
+PAGE({
+  id: 'S44', path: '/certificate-details', title: 'Edit Certificate Details', roles: ['sub'],
+  pops: {
+    cdLogoDel: { code: 'S44', t: 'Remove the certificate logo?', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">New certificates will show the VTH logo only.</p><p>Certificates already issued keep the logo they were made with.</p>', acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Remove', kind: 'danger', done: function () { setTimeout(function () { var b = document.querySelector('[data-cdlogo]'); if (b) { b.hidden = true; } var l = document.querySelector('.cert__own'); if (l) l.hidden = true; var e = document.querySelector('[data-cdnologo]'); if (e) e.hidden = false; }, 0); return 'Logo removed. Save Changes to keep it.'; } }] }
+  },
+  render: function (c) {
+    var P = UI.data.people.slice(0, 60);
+    var logo = '<div class="fld fld--full"><span class="fld__l">Certificate logo</span><div class="cdlogo"><div data-cdlogo class="cdlogo__img"><img src="../img/mark.svg" alt="Your current certificate logo" width="56" height="56"><span><b>brightwood-north-logo.png</b><small class="muted">PNG · 48 KB</small></span><button type="button" class="btn btn--sm btn--white" data-pop="cdLogoDel">Remove</button></div><p class="muted" data-cdnologo hidden>No logo. Certificates show the VTH logo only.</p>' +
+      '<label class="drop" for="cdLogoUp">' + LMS_IC('file') + '<span><b>Upload a logo</b> or drag it here<small>PNG or JPG, at least 300 px wide</small></span><input type="file" id="cdLogoUp" class="sr-only" accept="image/*"></label></div></div>';
+    var opt = function (v, t, d, on) { return '<label class="opt cdopt"><input type="radio" name="cdTo" value="' + v + '"' + (on ? ' checked' : '') + '><span><b>' + t + '</b><small>' + d + '</small></span></label>'; };
+    var apply = '<fieldset class="fld fld--full"><legend>Apply these details to</legend><div class="cdopts">' + opt('all', 'All Learners', 'Everyone in this account, including learners added later.', 1) + opt('grp', 'Specific Group(s)', 'Choose one or more of your learner groups.') + opt('lrn', 'Specific Learner(s)', 'Choose individual learners by name.') + '</div></fieldset>' +
+      '<div class="fld fld--full" data-cdpanel="grp" hidden><label class="chk chk--box"><input type="checkbox" data-cdallg> <b>Select all groups</b></label><div class="cdgrp">' + CD.groups.map(function (g) { return '<label class="chk chk--box"><input type="checkbox" data-cdg value="' + g[0] + '"> ' + g[0] + ' <small class="muted">(' + g[1] + ' learners)</small></label>'; }).join('') + '</div></div>' +
+      '<div class="fld fld--full" data-cdpanel="lrn" hidden><label class="chk chk--box"><input type="checkbox" data-cdalll> <b>Select all learners</b></label>' + UI.table({ id: 'cdL', caption: 'Choose learners', rows: P, size: 8, select: 1, ph: 'Search learner by name', cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Job role', k: 'role' }] }) + '</div>';
+    var ins = UI.note('<b>Insurance cover — please read</b><br>Your certificates must show the name your insurer knows you by. If the wording or logo doesn’t match your registered organisation, your insurer may not accept the certificates as proof of training. VTH’s accreditation and the course details always stay on every certificate.', 'yellow', 'alert');
+    return UI.head({ eyebrow: 'System', title: 'Courses Certificate Details', intro: 'What appears on every certificate your learners get.' }) +
+      '<style>.cdlogo{display:grid;gap:12px}.cdlogo__img{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cdlogo__img span{display:grid;flex:1;min-width:0}.cdopts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.cdopt span{display:grid;gap:4px}.cdopt small{color:var(--muted,#6b6880);font-weight:400}.cdgrp{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:8px}.cert__logos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 20px;margin-bottom:16px}.cert__logos .cert__logo{margin:0;width:auto;max-width:100%}.cert__own{width:44px;height:44px;object-fit:contain}.cert__own[hidden]{display:none}</style>' +
+      '<div class="row2">' + UI.card({ t: 'Certificate settings', body: UI.form({ cols: 2, submit: 'Save Changes', cancel: 'Cancel', ok: 'Certificate details saved.', fields: [
+        { html: logo }, { t: 'Add wording for your certificates', id: 'cdWord', ph: 'e.g. Bright Horizons Childcare', val: 'Brightwood North', full: 1, help: 'Shown under the learner’s name on every certificate.' },
+        { t: 'Organisation name on certificates', val: 'Brightwood North', req: 1 }, { t: 'Signed by', val: 'James Patel' }, { t: 'Job title', val: 'Registered Manager' }, { t: 'Signature image', type: 'file' },
+        { t: 'Show our logo', type: 'switch', val: 1 }, { t: 'Show the score', type: 'switch', val: 1 }, { t: 'Show the expiry date', type: 'switch', val: 1 }, { html: apply }, { html: '<div class="fld fld--full">' + ins + '</div>' } ] }) }) +
+      UI.card({ t: 'Preview', body: '<div class="cert cert--sm"><div class="cert__logos"><img src="../img/mark.svg" alt="" class="cert__own" width="44" height="44"><img src="../img/logo.svg" alt="" class="cert__logo"></div><p class="cert__k">Certificate of completion</p><h3>Grace Thompson</h3><p class="muted" data-cdword>Brightwood North</p><h4>Safeguarding Adults Level 2</h4><p class="muted">Signed: James Patel, Registered Manager</p></div>' }) + '</div>';
+  },
+  mount: function (el) {
+    var form = el.querySelector('[data-form]');
+    el.addEventListener('input', function (e) { if (e.target.id === 'cdWord') cdPreview(); });
+    el.addEventListener('change', function (e) { var t = e.target;
+      if (t.name === 'cdTo') [].forEach.call(el.querySelectorAll('[data-cdpanel]'), function (p) { p.hidden = p.dataset.cdpanel !== t.value; });
+      if (t.matches('[data-cdallg]')) [].forEach.call(el.querySelectorAll('[data-cdg]'), function (b) { b.checked = t.checked; });
+      if (t.matches('[data-cdg]')) el.querySelector('[data-cdallg]').checked = [].every.call(el.querySelectorAll('[data-cdg]'), function (b) { return b.checked; });
+      if (t.matches('[data-cdalll]')) { var a = el.querySelector('[data-tall="cdL"]'); a.checked = t.checked; a.dispatchEvent(new Event('change', { bubbles: true })); CD.allL = t.checked; }
+      if (t.id === 'cdLogoUp' && t.files[0]) { var b = el.querySelector('[data-cdlogo]'); b.hidden = false; b.querySelector('b').textContent = t.files[0].name; b.querySelector('small').textContent = Math.max(1, Math.round(t.files[0].size / 1024)) + ' KB'; el.querySelector('[data-cdnologo]').hidden = true; var l = el.querySelector('.cert__own'); if (l) l.hidden = false; LMSAPP.toast('Logo uploaded. Save Changes to keep it.'); }
+    });
+    form.addEventListener('submit', function (e) { var to = el.querySelector('[name=cdTo]:checked').value, bad = '';
+      if (to === 'grp' && !el.querySelector('[data-cdg]:checked')) bad = 'Choose at least one learner group.';
+      if (to === 'lrn' && !CD.allL && !el.querySelector('[data-trow="cdL"]:checked')) bad = 'Choose at least one learner.';
+      if (bad) { e.preventDefault(); e.stopPropagation(); LMSAPP.toast(bad); el.querySelector('[data-cdpanel="' + to + '"]').scrollIntoView({ block: 'center' }); } });
+  }
+});
+</script>
+</body>
+</html>

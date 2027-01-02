@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sub Company Account History · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S39', path: '/mycred-history', title: 'Sub Company Online Account History', roles: ['sub'],
+  render: function (c) {
+    var MO = {}, D = UI.data, rows = Array.from({ length: 46 }, function (_, i) { var t = ['Course allocated', 'Credits received', 'Credits returned', 'Bundle bought', 'Course removed'][i % 5]; var off = i < 6 ? Math.floor(i / 2) : i - 3, dt = new Date(2026, 11, 23 - off, 9 + (i * 3) % 8, (i * 17) % 60); return { id: i, off: off, at: dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + dt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), t: t, d: t === 'Course allocated' || t === 'Course removed' ? D.courses[i % 30] + ' · ' + D.people[i].name : t === 'Bundle bought' ? 'Online Bundle 50' : 'From Brightwood Care Group', n: (t === 'Course allocated' ? '−1' : t === 'Bundle bought' ? '+50' : t === 'Credits received' ? '+10' : '+1'), bal: 42 + (i % 7) }; });
+    return UI.head({ eyebrow: 'System', title: 'Sub Company Online Account History', intro: 'Every credit in and out of Brightwood North.', acts: [{ t: 'Transfer history', href: c.href('/user-profile/transfer-history') }] }) +
+      /* J19 S127: live date tabs All | Today | Yesterday | This Week | This Month above the history (today = 23 Dec 2026, week from Monday 21 Dec) */
+      UI.ftabs({ table: MO, label: 'History period', active: 0, items: [{ t: 'All' }, { t: 'Today', f: function (r) { return r.off === 0; } }, { t: 'Yesterday', f: function (r) { return r.off === 1; } }, { t: 'This Week', f: function (r) { return r.off <= 2; } }, { t: 'This Month', f: function (r) { return r.off <= 22; } }] }) +
+      UI.xtable(Object.assign(MO, { id: 'mch', caption: 'Sub Company Online Account History', rows: rows, ph: 'Search course or learner', cols: [{ t: 'Date', k: 'at' }, { t: 'Credits', k: 'n', num: 1 }, { t: 'Entry', f: function (r) { return '<b>' + r.t + '</b><br><small class="muted">' + UI.esc(r.d) + '</small>'; } }, { t: 'Balance', k: 'bal', num: 1 }],
+        filters: [{ k: 't', t: 'Activity', opts: ['Course allocated', 'Credits received', 'Credits returned', 'Bundle bought', 'Course removed'] }], tools: [{ t: 'Export', ic: 'file', toast: 'Exported.' }] }));
+  }
+});
+</script>
+</body>
+</html>

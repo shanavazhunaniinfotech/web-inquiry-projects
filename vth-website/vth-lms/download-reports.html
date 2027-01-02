@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quick Report · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'M11', path: '/download-reports', title: 'Quick Report', roles: ['master'],
+  pops: {
+    qrOp: { code: 'M11', t: 'Preparing your report', ic: 'clock', body: '<p class="pop__lead">We’re building the report for 5 sub accounts. Big reports run in the background: you’ll find it in Background Process.</p>' + '<div class="prog qr__prog" style="margin-top:12px"><i style="width:12%"></i></div><p class="qr__st" aria-live="polite">Building… 12%</p>', acts: [{ t: 'Keep working', kind: 'ghost', close: 1 }, { t: 'Download now', kind: 'primary', go: 'qrOk' }] },
+    qrOk: { code: 'M11', t: 'Report ready', tone: 'mint', ic: 'check', body: '<p class="pop__lead">quick-report-dec-2026.xlsx has downloaded.</p>' }
+  },
+  mount: function (v, c) {
+    v.addEventListener('click', function (e) { var b = e.target.closest('[data-qrx]'); if (!b) return; var r = window.__qrA[+b.dataset.qrx], q = function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; };
+      UI.download('courses-used-' + r.code.toLowerCase() + '.csv', 'sub_account,course,courses_used\r\n' + r.cs.map(function (x) { return [r.s, x[0], x[1]].map(q).join(','); }).join('\r\n') + '\r\n'); c.toast(r.s + ' exported.'); });
+    var box = document.getElementById('popBox'), timer = null;
+    if (!box) return;
+    new MutationObserver(function () {
+      var bar = box.querySelector('.qr__prog i'); if (!bar || bar.dataset.run) return;
+      bar.dataset.run = 1; var pct = 12, st = box.querySelector('.qr__st'); clearInterval(timer);
+      timer = setInterval(function () {
+        if (!document.body.contains(bar)) { clearInterval(timer); return; }
+        pct = Math.min(100, pct + 22); bar.style.width = pct + '%'; if (st) st.textContent = pct < 100 ? 'Building… ' + pct + '%' : 'Done';
+        if (pct >= 100) { clearInterval(timer); setTimeout(function () { var open = !document.getElementById('pop').hidden && box.contains(bar); if (open) c.openPop('qrOk'); else c.toast('Your quick report is ready. Find it in Background Process.'); }, 350); }
+      }, 450);
+    }).observe(box, { childList: true, subtree: true });
+  },
+  /* J20 VTH-053: live list of sub accounts that open to show company name, email, contact person, last credits added, credits left, "Courses Used To Date", learners in account and Export */
+  accts: function (c) {
+    var D = UI.data, L = [412, 186, 297, 154, 199], U = [3120, 1402, 2210, 980, 1388];
+    var rows = D.subs.map(function (s, i) { var p = D.people[i * 7], used = U[i], left = used, cs = D.courses.slice(i, i + 10).map(function (t, k) { var n = Math.round(used * (0.12 - k * 0.008)); left -= n; return [t, n]; }); cs.push(['All other courses', left]);
+      return { id: i, s: s, code: 'BWS' + (3100 + i * 41), em: s.toLowerCase().replace(/[^a-z]+/g, '.') + '@brightwood.co.uk', who: p.name, l: L[i], used: used, cs: cs, cr: LMSSHOP.subBal(s, 'credits', [61, 42, 38, 9, 29][i]), add: [0, 1, 2].map(function (k) { return [D.date(i * 3 + k * 9, 4), [50, 25, 100, 10, 25][(i + k) % 5]]; }) }; });
+    window.__qrA = rows;
+    return UI.xcards({ id: 'qrA', items: rows, size: 4, cls: 'g--1', search: true, ph: 'Search sub account, code or contact', xf: [{ k: 's', t: 'Sub account', opts: ['All sub accounts'].concat(D.subs), f: 's' }], card: function (r) {
+      return '<details class="card blk xref qra"><summary><span><b>' + UI.esc(r.s) + '</b> (' + r.code + ')</span></summary><div class="qra__b">' +
+        UI.kv([['Company Name', UI.esc(r.s)], ['Company Email', UI.esc(r.em)], ['Contact Person Name', UI.esc(r.who)], ['Date Credit(s) Last Added', r.add[0][0]], ['Number of Last Credit(s) Added', String(r.add[0][1])], ['Credit(s) Left', String(r.cr)]]) +
+        '<div class="qra__p"><div class="qra__h"><div><h3>Courses Used To Date</h3><p class="muted">Learners In Account: <b>' + r.l + '</b> · ' + r.used.toLocaleString('en-GB') + ' courses used</p></div><button type="button" class="btn btn--sm btn--white" data-qrx="' + r.id + '" aria-label="Export ' + UI.esc(r.s) + '">' + UI.icon('download') + 'Export</button></div>' +
+        '<ul class="list">' + r.cs.map(function (x) { return '<li><span>' + UI.esc(x[0]) + '</span><b>' + x[1] + '</b></li>'; }).join('') + '</ul>' +
+        '<h3 style="margin-top:14px">Credits added</h3><ul class="list">' + r.add.map(function (x) { return '<li><span>' + x[0] + '</span><b>+' + x[1] + '</b></li>'; }).join('') + '</ul></div></div></details>'; } });
+  },
+  render: function (c) {
+    var D = UI.data, rows = D.subs.map(function (s, i) { return { id: i, s: s, l: [412, 186, 297, 154, 199][i], done: [3120, 1402, 2210, 980, 1388][i], comp: [94, 88, 91, 76, 83][i], exp: [12, 9, 15, 31, 18][i] }; });
+    return UI.head({ eyebrow: 'Tools', title: 'Quick report', intro: 'Training figures for every sub account, ready to download.' }) +
+      '<div class="stack">' + UI.stats([{ t: 'Courses Used to Date', v: '9,100', sub: 'across all sub accounts', tone: 'violet', ic: 'book' }, { t: 'Learners In Account', v: '1,248', sub: 'in 5 sub accounts', tone: 'mint', ic: 'users' }]) + UI.card({ t: 'Build a report', body: UI.form({ cols: 3, submit: 'Download report', okPop: 'qrOp', fields: [{ t: 'Sub accounts', type: 'select', opts: ['All sub accounts'].concat(D.subs) }, { t: 'From', type: 'date' }, { t: 'To', type: 'date' }, { t: 'Format', type: 'select', opts: ['Excel (.xlsx)', 'CSV', 'PDF'] }, { t: 'Include archived learners', type: 'check' }] }) }) +
+      UI.card({ t: 'Sub accounts', sub: 'Open a sub account to see its contact, credits and the courses used to date.', acts: [{ t: 'Export all sub master company', ic: 'download', pop: 'qrOp' }], body: this.accts(c) }) +
+      UI.card({ t: 'Sub account statistics', body: UI.table({ id: 'qr', caption: 'Sub account statistics', rows: rows, ph: 'Search sub accounts', /* J15 #50–51: search + live wording */ cols: [{ t: 'Sub account', f: function (r) { return '<b>' + r.s + '</b><small class="muted vcid">Learners In Account: ' + r.l + '</small>'; } }, { t: 'Learners In Account', k: 'l', num: 1 }, { t: 'Courses Used to Date', k: 'done', num: 1 }, { t: 'Compliance', f: function (r) { return r.comp + '% ' + UI.progress(r.comp); } }, { t: 'Expiring in 30 days', k: 'exp', num: 1 }], acts: [{ t: 'Download', ic: 'file', pop: 'qrOp' }] }) }) + '</div>';
+  }
+});
+</script>
+</body>
+</html>

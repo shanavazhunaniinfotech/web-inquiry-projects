@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Delete My Account · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S48 / I29', path: '/data-privacy/delete-account', title: 'Delete My Account', roles: ['sub', 'company', 'individual', 'master'],
+  pops: { dpDel: { code: 'I29', t: 'Delete your account for good?', tone: 'coral', ic: 'trash',
+    /* QA R2 B#18: the Individual learner gets the same safeguards as Edit Account (I UNDERSTAND THE CONSEQUENCES + a reason of at least 30 characters) */
+    body: function (c) { var base = '<p class="pop__lead">This can’t be undone. Your certificates will no longer be available here, so download them first.</p><label class="chk chk--box"><input type="checkbox"> I’ve downloaded my certificates</label>';
+      return c.role !== 'individual' ? base : base + UI.form({ cols: 1, submit: false, fields: [{ t: 'Enter minimum 30 characters', type: 'textarea', id: 'ddR', req: 1, help: '<span id="ddN">0 of 30 characters</span>' }, { t: 'I UNDERSTAND THE CONSEQUENCES', type: 'check', id: 'ddOk', req: 1 }] }) + '<p class="promo__msg is-bad" id="ddMsg" role="alert" hidden></p>'; },
+    acts: [{ t: 'Keep my account', kind: 'ghost', close: 1 }, { t: 'Delete my account', kind: 'danger', run: function () { var r = document.getElementById('ddR'), k = document.getElementById('ddOk'), m = document.getElementById('ddMsg'); if (!r) return;
+      var bad = r.value.trim().length < 30 ? 'Enter minimum 30 characters.' : !k.checked ? 'Tick I UNDERSTAND THE CONSEQUENCES to go on.' : '';
+      r.classList.toggle('is-bad', r.value.trim().length < 30); if (r.value.trim().length < 30) r.setAttribute('aria-invalid', 'true'); else r.removeAttribute('aria-invalid');
+      m.hidden = !bad; m.textContent = bad; if (bad) { (r.value.trim().length < 30 ? r : k).focus(); return false; } }, done: 'Request received. We’ll delete your account within 30 days.' }] } },
+  mount: function (v, c) { var F = v.querySelector('#dpdF'); if (F) F.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); var r = F.querySelector('[name=dpdWhy]:checked'), k = F.querySelector('#dpdOk');
+      F.querySelector('#dpdWhyM').hidden = !!r; F.querySelector('#dpdOkM').hidden = k.checked; if (!r || !k.checked) { (r ? k : F.querySelector('[name=dpdWhy]')).focus(); return; }
+      c.toast('Deletion requested (' + r.value + '). Your account will be deleted in 30 days unless you sign in again.'); F.reset(); });
+    document.addEventListener('input', function (e) { if (e.target.id === 'ddR') { var n = document.getElementById('ddN'); if (n) n.textContent = e.target.value.trim().length + ' of 30 characters'; } }); },
+  render: function (c) {
+    var on = '/data-privacy/delete-account';
+    /* J19 S74–S76: organisation accounts (Sub, Master) get the live 'Close your organisation’s account' form: the six reasons, the note, the 30-day tick,
+       Request account deletion | Cancel, and the What deletion means panel (wording copied from the tester's live screenshots). Learner roles wait for their live capture. */
+    var nav = (c.role === 'master' ? '<nav class="secnav" aria-label="My data">' + [['My Data & Requests', '/data-privacy'], ['Delete My Account', '/data-privacy/delete-account']].concat(c.role === 'sub' ? [['Incoming Transfers', '/data-privacy/incoming-transfers'], ['Outgoing Transfers', '/data-privacy/outgoing-transfers'], ['Departure Requests', '/data-privacy/departure-requests']] : c.learner ? [['Transfer Employer', '/data-privacy/transfer-employer']] : []).map(function (x) { return '<a href="' + c.href(x[1]) + '"' + (x[1] === on ? ' aria-current="page"' : '') + '>' + x[0] + '</a>'; }).join('') + '</nav>' : '');
+    if (true) { var L = c.learner, IND = c.role === 'individual'; /* J19 C164–C166: Company wording from COMPANY-LIVE-NOTES; Individual from INDIVIDUAL-LIVE-NOTES (5 reasons, no employer lines) */
+      var d30 = new Date(Date.now() + 30 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      var why = IND ? ['I no longer need my training records', 'Privacy or data concerns', 'I created this account by mistake', 'Cost', 'Other'] : L ? ['I’ve left this employer', 'I no longer need my training records', 'Privacy or data concerns', 'I created this account by mistake', 'Cost', 'Other'] : ['No longer using VTH for training', 'Moving to another provider', 'The organisation has closed or merged', 'Created in error / duplicate account', 'Cost', 'Other'];
+      var means = (L ? [['download', 'Export first', 'Once erased your data cannot be recovered. Ask for your data export before you confirm.'], ['file', 'Training records go', 'Course allocations, progress and quiz results are deleted with the account, and the certificates issued from them can no longer be accessed.'], ['clock', 'It is not instant', 'A 30-day window runs first, and nothing is erased until it ends.'], ['building', 'Your employer is told', (c.R.org || 'Brightwood North') + ' sees this request on their Departure Requests list from today. They cannot cancel it or act on it.']] : [['download', 'Export first', 'Run the organisation’s data export before closing. It cannot be recovered afterwards.'], ['users', 'Learners keep their logins', 'Their accounts survive, but the training records held under this organisation are removed with it.'], ['building', 'Organisation data goes', 'The profile, settings, course allocations, credits and message history are erased.'], ['clock', 'It is not instant', 'A 30-day window runs first, and nothing is erased until it ends.']]).slice(0, IND ? 3 : 4);
+      return UI.head({ eyebrow: 'Data & Privacy', title: 'Delete My Account' }) + nav + '<div class="row2 dpd">' +
+        UI.card({ t: L ? 'Before you go — tell us why' : 'Close your organisation’s account', sub: IND ? 'A reason is required before we can process a deletion. It goes to our support team — it helps us improve, and it is the only thing we ask of you.' : L ? 'A reason is required before we can process a deletion. It goes to our support team and to your employer — it helps us improve, and it is the only thing we ask of you.' : 'A reason is required before we can process the closure. It goes to our support team and helps us understand why organisations leave.', body:
+          '<form class="frm frm--1" novalidate id="dpdF"><fieldset class="fld"><legend>Reason for leaving&nbsp;<span class="req" aria-hidden="true">*</span></legend><div class="rads dpd__r">' + why.map(function (w) { return '<label class="opt opt--sm"><input type="radio" name="dpdWhy" value="' + w + '" required> ' + w + '</label>'; }).join('') + '</div><small class="fld__h promo__msg is-bad" id="dpdWhyM" hidden>Choose a reason for leaving.</small></fieldset>' +
+          '<label class="fld" for="dpdN"><span class="fld__l">Anything else you want to tell us?</span><textarea id="dpdN" rows="3" placeholder="Optional — anything that would help us improve"></textarea></label>' +
+          '<label class="chk chk--box"><input type="checkbox" id="dpdOk"> I understand my account will be permanently deleted on ' + d30 + ' — 30 days from now — unless I sign in again before then.</label><small class="fld__h promo__msg is-bad" id="dpdOkM" hidden>Tick the box to go on.</small>' +
+          '<div class="frm__f" style="justify-content:flex-start"><button type="submit" class="btn btn--sm btn--primary">Request account deletion</button><a class="btn btn--sm btn--ghost" href="' + c.href('/data-privacy') + '">Cancel</a></div></form>' }) +
+        UI.card({ t: 'What deletion means', tone: 'lav', body: '<ul class="dpd__m">' + means.map(function (m) { return '<li><span>' + LMS_IC(m[0]) + '</span><span><b>' + m[1] + '</b><br><small class="muted">' + m[2] + '</small></span></li>'; }).join('') + '</ul>' +
+          '<a class="btn btn--sm btn--white" href="' + c.href('/data-privacy') + '">' + LMS_IC('download') + 'Request my data first</a>' + (IND ? UI.note('Once the window closes this cannot be reversed, and support cannot recover the account for you.', 'violet', 'shield') : L ? UI.note('Prefer to keep your record but leave this employer? A <a class="lnk" href="' + c.href('/data-privacy/transfer-employer') + '">transfer</a> moves you to a new employer instead of erasing your record. You keep your training history, and the courses you added yourself move with you.', 'violet', 'shield') : UI.note('Raised in error? Signing back in cancels it, and VTH support can cancel it for you.', 'violet', 'shield')) }) + '</div>';
+    }
+    return UI.head({ eyebrow: 'Data & Privacy', title: 'Delete my account' }) + (c.role === 'master' ? '<nav class="secnav" aria-label="My data">' + [['My Data & Requests', '/data-privacy'], ['Delete My Account', '/data-privacy/delete-account']].concat(c.role === 'sub' ? [['Incoming Transfers', '/data-privacy/incoming-transfers'], ['Outgoing Transfers', '/data-privacy/outgoing-transfers'], ['Departure Requests', '/data-privacy/departure-requests']] : c.learner ? [['Transfer Employer', '/data-privacy/transfer-employer']] : []).map(function (x) { return '<a href="' + c.href(x[1]) + '"' + (x[1] === on ? ' aria-current="page"' : '') + '>' + x[0] + '</a>'; }).join('') + '</nav>' : '') + '<div class="row2">' +
+      UI.card({ t: 'Before you go', body: '<ul class="ticks"><li>Download your certificates: you won’t be able to get them here afterwards.</li><li>' + (c.learner ? 'Your employer will see you’ve left.' : 'Your learners move to your Master account.') + '</li><li>We keep invoices for 6 years, as the law requires.</li></ul>' + UI.form({ cols: 1, submit: 'Delete my account', okPop: 'dpDel', fields: [{ t: 'Why are you leaving?', type: 'select', opts: ['I’ve left my job', 'I don’t need it any more', 'I have another account', 'Something else'], req: 1 }, { t: 'Anything else?', type: 'textarea' }] }) }) +
+      UI.card({ t: 'Download first', body: '<button type="button" class="btn btn--sm btn--white" data-toast="Certificates zip downloaded.">Download all my certificates</button>' }) + '</div>';
+  }
+});
+</script>
+</body>
+</html>

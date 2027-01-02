@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Make a Difference · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'I32', path: '/make-a-difference', title: 'Make a Difference', near: ['/dashboard'], roles: ['master', 'sub', 'company', 'individual'],
+  /* J19 M14/C17: live content (SUB-LIVE-NOTES 23 Dec): three notes, six cards with live titles and text, Find Out More opens the live "Make A Difference" form
+     with that card's reason picked. Field labels copied from live, including its typo "Let Us More". Our impact figures and pop-up are kept underneath (Sadik 24 Dec). */
+  pops: { madDet: { code: 'I32', t: 'Free training for care leavers', ic: 'award', wide: 1, body: function () { return '<img class="pop__img" src="' + UI.data.img(1, 'leaving-care') + '" alt="">' + '<p class="pop__lead">For every 10 courses bought, we give a free course to a young person leaving care. This year that’s 4,120 courses.</p>' + UI.kv([['Your contribution', '124 free courses'], ['Young people helped', '61'], ['Partner charities', '8']]); } },
+    madForm: { code: 'M14', t: 'Make A Difference', ic: 'help', body: function (c, op) { var R = ['Deliver At Venue Sessions', 'Deliver Virtual Sessions', 'Give Us Feedback', 'Improvement Suggestion', 'Suggest A Feature', 'Suggest A Subject'], pick = (op && op.dataset && op.dataset.madr) || '', nm = (c.R && c.R.name) || '';
+      return '<form class="frm frm--2" novalidate id="madF">' +
+        '<label class="fld" for="madN"><span class="fld__l">Name&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="madN" required autocomplete="name" value="' + UI.esc(nm) + '"></label>' +
+        '<label class="fld" for="madU"><span class="fld__l">Username&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="madU" required autocomplete="username" value="' + UI.esc(nm.toLowerCase().replace(/[^a-z]+/g, '.')) + '"></label>' +
+        '<label class="fld" for="madE"><span class="fld__l">Email&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="madE" type="email" required autocomplete="email" value="' + UI.esc((c.R && c.R.email) || '') + '"></label>' +
+        '<label class="fld" for="madT"><span class="fld__l">Contact Number</span><input id="madT" type="tel" autocomplete="tel"></label>' +
+        '<label class="fld" for="madR" style="grid-column:1/-1"><span class="fld__l">Reason</span><select id="madR"><option value="">Select reason</option>' + R.map(function (x) { return '<option' + (x === pick ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
+        '<label class="fld" for="madM" style="grid-column:1/-1"><span class="fld__l">Tell us more&nbsp;<span class="req" aria-hidden="true">*</span></span><textarea id="madM" rows="4" required placeholder="Let us know more about your suggestion"></textarea></label></form>'; },
+    acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Submit', kind: 'primary', run: function () { var bad = null; ['madN', 'madU', 'madE', 'madM'].forEach(function (id) { var x = document.getElementById(id), ok = x.value.trim() && (id !== 'madE' || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.value.trim()));
+        x.classList.toggle('is-bad', !ok); if (!ok) { x.setAttribute('aria-invalid', 'true'); bad = bad || x; } else x.removeAttribute('aria-invalid'); });
+        if (bad) { bad.focus(); LMSAPP.toast(bad.id === 'madE' && bad.value.trim() ? 'Enter a valid email address.' : 'Fill in the fields marked *.'); return false; } }, done: 'Thank you. Your submission has been sent and will be acknowledged.' }] } },
+  render: function (c) {
+    var items = [['Suggest A Subject', 'We create around 300 new courses every year with renowned practitioners. Let us know any subjects you feel would benefit others.', 'education'],
+      ['Deliver Virtual Sessions', 'Nothing will ever beat at venue training. But with your input we can ensure virtual training constantly improves.', 'social-work'],
+      ['Deliver At Venue Sessions', 'Our trainers are always asking for feedback. Let us know if we can improve how we book or deliver at venue sessions.', 'adult-care'],
+      ['Suggest A Feature', 'Technology is constantly improving. If you have any suggestions around our features or features you like to see let us know.', 'early-years'],
+      ['Improvement Suggestion', 'We constantly want to improve. Let us know any suggestions on how we can improve any area of what we do.', 'foster-care'],
+      ['Give Us Feedback', 'How we engage, the content of our courses, or the system you use. Let us know your feedback.', 'childrens-home']];
+    return UI.head({ eyebrow: 'Dashboard', title: 'Make A Difference' }) + '<div class="stack">' +
+      UI.note('If you have a defect or technical query please use our ticket system via our live chat.', 'violet', 'help') + UI.note('All submissions will be acknowledged.', 'mint', 'check') + UI.note('We appreciate your input & assistance to keep making a difference.', 'yellow', 'award') +
+      UI.cards({ id: 'mad', items: items, size: 6, cls: 'g--3', search: false, card: function (x, i) { return '<article class="ccard"><img class="ccard__img" src="' + UI.data.img(i + 1, x[2]) + '" alt=""><div class="ccard__b"><h3>' + x[0] + '</h3><p class="muted">' + x[1] + '</p><div class="ccard__f"><button type="button" class="btn btn--sm btn--primary" data-pop="madForm" data-madr="' + x[0] + '" aria-label="Find Out More: ' + x[0] + '">Find Out More</button></div></div></article>'; } }) +
+      '<section class="dhero"><div><p class="eyebrow">Your impact</p><h2>Your training helps others</h2><p>Every course you take or buy funds free training for people starting out in care.</p><div class="ph__acts"><button type="button" class="btn btn--sm btn--primary" data-pop="madDet">See your impact</button></div></div><img src="' + UI.data.img(0, 'leaving-care') + '" alt="" class="dhero__img"></section>' +
+      UI.stats([{ t: 'Free courses given', v: '4,120', tone: 'violet', ic: 'award' }, { t: 'Your share', v: c.learner ? '3' : '124', tone: 'yellow', ic: 'users' }, { t: 'Partner charities', v: '8', tone: 'mint', ic: 'check' }]) + '</div>';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Third Party Sub Account Users · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S42 Add', path: '/add-third-party-user', title: 'Third Party Sub Account Users', roles: ['sub'],
+  render: function (c) {
+    var code = '<div class="fld"><label class="fld__l" for="tpCode">Learner unique code&nbsp;<span class="req" aria-hidden="true">*</span></label><div class="tpcode"><input id="tpCode" placeholder="e.g. BW52110" required><button type="button" class="btn btn--sm btn--white" data-tpgen>Auto Generated Unique Code</button></div><small class="fld__h">Type your own code or let us make one.</small></div>';
+    return UI.head({ eyebrow: 'System', title: 'Add a third party user', intro: 'Give an agency, trainer or consultant access to some of your learners.', acts: [{ t: 'Third party users', href: 'third-party-users.html' }, { t: 'Allocate learners', href: 'allocate-learner-to-third-party.html' }] }) +
+      '<style>.tpcode{display:flex;gap:12px;flex-wrap:wrap}.tpcode input{flex:1 1 180px;min-width:0}</style>' +
+      UI.card({ t: 'User details', body: UI.form({ cols: 2, submit: 'Save', cancel: 'Cancel', ok: 'Third party user saved and invited by email.', fields: [
+        { t: 'First name', req: 1, ph: 'First name' }, { t: 'Last name', req: 1, ph: 'Last name' }, { t: 'Username', req: 1, ph: 'Username' }, { t: 'Email', type: 'email', req: 1, ph: 'name@company.co.uk' },
+        { t: 'Contact number', type: 'tel', ph: 'e.g. 07700 900123' }].concat(UI.loc({ g: 'tploc', uk: 1 })).concat([ /* QA R2 FIX 18: shared Country → Region → Town (same lists as Settings) */ { html: code },
+        { t: 'Organisation', ph: 'e.g. CarePlus Staffing' }, { t: 'Role', type: 'select', opts: ['Agency', 'Trainer', 'Consultant', 'Auditor'] },
+        { t: 'Can see', type: 'radio', full: 1, opts: ['Only the learners I allocate', 'All learners'] }, { t: 'Can allocate courses', type: 'switch' }, { t: 'Can download certificates', type: 'switch', val: 1 }, { t: 'Access ends', type: 'date' }]) }) });
+  },
+  mount: function (el) {
+    el.addEventListener('click', function (e) { if (!e.target.closest('[data-tpgen]')) return; var i = document.getElementById('tpCode'); i.value = 'BW' + (52000 + Math.floor(Math.random() * 9000)); i.classList.remove('is-bad'); i.removeAttribute('aria-invalid'); LMSAPP.toast('Unique code ' + i.value + ' made.'); });
+  }
+});
+</script>
+</body>
+</html>

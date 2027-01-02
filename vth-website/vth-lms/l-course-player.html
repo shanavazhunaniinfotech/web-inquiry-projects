@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dashboard · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+(function () {
+  var esc = UI.esc;
+  function Q() { return new URLSearchParams(location.search); }
+  function cur() { return LC.find(Q().get('c') || ''); }
+  function num(k, d) { var v = parseInt(Q().get(k), 10); return isNaN(v) ? d : v; }
+
+  /* Final quiz: 10 questions. kind: one (radio), many (checkboxes), tf (true/false). a = right answer index/indexes. */
+  var QZ = [
+    { t: 'Who should you tell first if you think someone is at risk of harm?', kind: 'one', o: ['A friend at work', 'Your manager or safeguarding lead', 'The person’s family', 'No one, until you are sure'], a: [1], why: 'Tell your manager or safeguarding lead straight away. You don’t need to be sure: it’s their job to look into it.' },
+    { t: 'What should a good written record include?', kind: 'one', o: ['Your opinion of the person', 'What you saw and heard, with the date and time', 'Only what the person told you', 'A short summary from memory a week later'], a: [1], why: 'Write facts: what you saw and heard, who was there, the date and time. Write it as soon as you can.' },
+    { t: 'You can keep a disclosure secret if the person asks you to.', kind: 'tf', o: ['True', 'False'], a: [1], why: 'False. You must never promise to keep a disclosure secret. Explain kindly who you need to tell and why.' },
+    { t: 'Which of these can be signs of neglect? Select all that apply.', kind: 'many', o: ['Weight loss', 'Unwashed clothes', 'Missed medication', 'Going on holiday'], a: [0, 1, 2], why: 'Weight loss, poor hygiene and missed medication can all point to neglect.' },
+    { t: 'What does “consent” mean in care?', kind: 'one', o: ['The family agrees', 'The person agrees, freely and with the facts', 'The manager signs a form', 'The person doesn’t say no'], a: [1], why: 'Consent means the person agrees freely, understanding what they are agreeing to.' },
+    { t: 'When can you share information without consent?', kind: 'one', o: ['Never', 'When someone is at risk of serious harm', 'When the family asks', 'When you are busy'], a: [1], why: 'You can share without consent when it’s needed to protect someone from serious harm. Record why you shared it.' },
+    { t: 'Poor practice should always be reported, even by a colleague you like.', kind: 'tf', o: ['True', 'False'], a: [0], why: 'True. Whistleblowing protects the people you care for, and the law protects you when you speak up.' },
+    { t: 'Which of these are types of abuse? Select all that apply.', kind: 'many', o: ['Financial', 'Emotional', 'Discriminatory', 'Hobby'], a: [0, 1, 2], why: 'Financial, emotional and discriminatory abuse are all recognised types of abuse.' },
+    { t: 'What should you do with evidence of harm?', kind: 'one', o: ['Clean it up', 'Leave it as it is and tell your manager', 'Take it home', 'Throw it away'], a: [1], why: 'Don’t touch or move evidence. Keep the area safe and tell your manager.' },
+    { t: 'Where can you find your setting’s safeguarding policy?', kind: 'one', o: ['Policies & Procedures, or ask your manager', 'Only on the internet', 'It isn’t written down', 'In the staff kitchen'], a: [0], why: 'Your setting’s policy is in Policies & Procedures. Your manager can also give you a copy.' }
+  ];
+  var PASS = 80, TRIES = 3;
+  /* sample answers used for the results screens (index per question) */
+  var MINE = { pass: [[1], [1], [1], [0, 1, 2], [1], [1], [0], [0, 1], [1], [0]], fail: [[1], [0], [0], [0, 1], [1], [3], [0], [0, 1], [2], [0]] };
+  function right(i, ans) { var a = QZ[i].a; return ans.length === a.length && ans.every(function (v) { return a.indexOf(v) > -1; }); }
+  function score(set) { var n = 0; MINE[set].forEach(function (ans, i) { if (right(i, ans)) n++; }); return n; }
+
+  function sideList(x, pl, here) {
+    return '<nav class="cp-toc" aria-label="Course contents"><div class="cp-toc__h"><b>Course contents</b><span>' + pl.done + ' of ' + pl.total + ' done</span><button type="button" class="iconb cp-toc__x" data-cpclose aria-label="Close course contents">' + LMS_IC('x') + '</button></div>' +
+      pl.mods.map(function (m, mi) {
+        if (m.quiz) {
+          var l = m.lessons[0], lock = !pl.quizOpen, on = here.m === mi, cls = 'cp-les cp-les--quiz cp-les--' + l.st.toLowerCase().replace(' ', '-') + (on ? ' is-on' : '');
+          var inner = '<i aria-hidden="true">' + LMS_IC(l.ok ? 'check' : lock ? 'lock' : 'award') + '</i><span><b>Final quiz</b><small>' + (l.ok ? 'Passed' : lock ? 'Locked · finish the lessons first' : l.st === 'In progress' ? 'Ready to start' : 'Not started') + '</small></span>';
+          return '<div class="cp-mod cp-mod--quiz"><ol><li class="' + cls + '">' + (lock ? '<button type="button" data-pop="cpLocked">' + inner + '</button>' : '<a href="' + LC.play(x, { v: 'quiz' }) + '"' + (on ? ' aria-current="step"' : '') + '>' + inner + '</a>') + '</li></ol></div>';
+        }
+        return '<details class="cp-mod"' + (mi === here.m ? ' open' : '') + '><summary><span class="cp-mod__n">' + (m.st === 'Completed' ? LMS_IC('check') : mi + 1) + '</span><span class="cp-mod__t">' + esc(m.t) + '<small>' + m.lessons.length + ' lessons · ' + m.st + '</small></span></summary><ol>' +
+          m.lessons.map(function (l) {
+            var on = l.m === here.m && l.l === here.l;
+            var icon = l.ok ? 'check' : l.type === 'video' ? 'play' : l.type === 'reading' ? 'file' : l.type === 'scorm' ? 'spark' : 'help';
+            return '<li class="cp-les cp-les--' + l.st.toLowerCase().replace(' ', '-') + (on ? ' is-on' : '') + '">' + (l.lock ? '<button type="button" data-pop="cpLockU">' : '<a href="' + LC.play(x, { m: l.m, l: l.l }) + '"' + (on ? ' aria-current="step"' : '') + '>') +
+              '<i aria-hidden="true">' + LMS_IC(l.lock ? 'lock' : icon) + '</i><span>' + esc(l.t) + '<small>' + l.min + ' min · ' + (l.lock ? 'Locked' : l.st) + '</small></span>' + (l.lock ? '</button>' : '</a>') + '</li>';
+          }).join('') + '</ol></details>';
+      }).join('') + '</nav>';
+  }
+
+  function top(x, pl, label) {
+    return '<div class="cp-top"><a class="cp-back" href="' + LC.link(x) + '">' + LMS_IC('chev') + '<span>Back to course</span></a><div class="cp-top__t"><small>' + esc(label) + '</small><b>' + esc(x.t) + '</b></div>' +
+      '<div class="cp-top__p">' + UI.progress(pl.pct, 'Course progress') + '<span data-cppct>' + pl.pct + '% · ' + pl.done + '/' + pl.total + '</span></div>' +
+      '<div class="cp-top__a"><button type="button" class="btn btn--sm btn--white cp-toc-btn" data-cpopen aria-expanded="false">' + LMS_IC('menu') + 'Contents</button>' +
+      '<button type="button" class="iconb" data-pop="cpNotes" aria-label="My notes" title="My notes">' + LMS_IC('notes') + '</button>' +
+      '<button type="button" class="iconb" data-pop="cpHelp" aria-label="Report a problem" title="Report a problem">' + LMS_IC('help') + '</button>' +
+      '<button type="button" class="btn btn--sm btn--white" data-pop="cpExit">' + LMS_IC('logout') + 'Exit</button></div></div>';
+  }
+
+  var HERE = null; /* the lesson on screen */
+  /* lesson bodies */
+  function video(x, l) {
+    return '<div class="cp-video"><img src="' + x.img + '" alt=""><button type="button" class="cp-video__play" data-cpplay aria-label="Play video">' + LMS_IC('play') + '</button>' +
+      '<div class="cp-video__bar"><button type="button" class="iconb" aria-label="Play" data-cpplay>' + LMS_IC('play') + '</button><span class="cp-video__time" data-cptime="' + l.min + '">0:00 / ' + l.min + ':00</span>' + UI.progress(0, 'Video position') +
+      '<label class="cp-video__sp"><span class="sr-only">Playback speed</span><select><option>0.75×</option><option selected>1×</option><option>1.25×</option><option>1.5×</option><option>2×</option></select></label>' +
+      '<button type="button" class="iconb" aria-label="Subtitles on" aria-pressed="true" data-toast="Subtitles on.">CC</button><button type="button" class="iconb" aria-label="Full screen" data-toast="Full screen (prototype).">' + LMS_IC('ext') + '</button></div></div>' +
+      UI.tabs({ label: 'About this video', items: [
+        { t: 'Overview', body: '<p>In this video you will hear from a senior carer about a real situation, what they noticed and what they did next. Watch it all the way through; it counts as done when it ends.</p>' },
+        { t: 'Transcript', body: '<div class="cp-trans"><p><b>0:00</b> Hello, and welcome to this part of the course.</p><p><b>0:12</b> I want to start with a morning shift I’ll never forget…</p><p><b>1:05</b> The first thing I noticed was that Mrs Hughes hadn’t touched her breakfast for three days.</p><p><b>2:40</b> I wrote down exactly what I saw, then I spoke to my manager before the end of the shift.</p></div>' + UI.btn({ t: 'Download transcript', ic: 'file', toast: 'Transcript downloaded (prototype).' }) },
+        { t: 'Resources', n: 2, body: '<ul class="cp-res"><li>' + LMS_IC('file') + '<span>Quick guide: what to record<small>PDF · 240 KB</small></span>' + UI.btn({ t: 'Download', toast: 'Downloading (prototype).' }) + '</li><li>' + LMS_IC('link') + '<span>Your setting’s policy<small>Policies & Procedures</small></span>' + UI.btn({ t: 'Open', toast: 'Opens Policies & Procedures (prototype).' }) + '</li></ul>' }
+      ] });
+  }
+  function reading(x, l, m) {
+    return '<article class="cp-read"><p class="cp-read__lead">This page takes about ' + l.min + ' minutes to read. You can listen to it instead.</p>' +
+      '<div class="cp-read__tools">' + UI.btn({ t: 'Listen to this page', ic: 'play', toast: 'Reading the page aloud (prototype).' }) + UI.btn({ t: 'Download as PDF', ic: 'file', toast: 'Downloading the page (prototype).' }) + UI.btn({ t: 'Text size', ic: 'plus', toast: 'Text made larger.' }) + '</div>' +
+      '<h2>' + esc(m.t) + '</h2><p>Everyone who works in care has a part to play. You don’t need to be an expert or to have proof. What matters is that you notice, you write it down and you tell the right person quickly.</p>' +
+      '<img src="' + UI.data.img(x.id + 3, 'adult-care') + '" alt="A carer talking with an older man in his living room" loading="lazy">' +
+      '<h3>What the law expects</h3><p>The law says your employer must have clear policies, and that you must follow them. Your setting’s policy tells you who to contact and how.</p>' +
+      UI.note('<b>Key point.</b> If someone is in danger right now, call 999 first, then tell your manager.', 'yellow', 'alert') +
+      '<h3>In practice</h3><ul class="ticks"><li>Listen, and stay calm</li><li>Don’t ask leading questions</li><li>Write down the person’s own words</li><li>Tell your manager the same day</li></ul></article>';
+  }
+  function scorm(x, l) {
+    return '<div class="cp-scorm"><div class="cp-scorm__h"><span>' + LMS_IC('spark') + 'Interactive activity · SCORM 1.2</span><span class="cp-scorm__a">' + UI.btn({ t: 'Open full screen', ic: 'ext', toast: 'The activity opens full screen (prototype).' }) + '</span></div>' +
+      '<div class="cp-scorm__f" role="region" aria-label="Activity window"><div class="cp-scorm__scene"><p class="eyebrow">Scenario 2 of 4</p><h3>It’s 7am. Mr Ali tells you his son takes his pension every week and he has no money for food.</h3><p>What do you do first?</p>' +
+      '<div class="cp-scorm__ch">' + ['Ring his son to ask about it', 'Listen, write down his words and tell your manager today', 'Lend him some money', 'Wait to see if it happens again'].map(function (t, i) { return '<button type="button" class="cp-opt" data-cpact="' + (i === 1 ? 1 : 0) + '" data-toast="' + (i === 1 ? 'Right. Listen, record and report the same day.' : 'Not quite. Try again: listen, record and report.') + '">' + esc(t) + '</button>'; }).join('') + '</div>' +
+      '<div class="cp-scorm__foot"><span>' + UI.progress(50, 'Activity progress') + '</span><small>2 of 4 · ' + l.min + ' min</small></div></div></div>' +
+      '<p class="cp-scorm__n">' + LMS_IC('check') + 'Your place is saved when you close the activity. <button type="button" class="lnk" data-pop="cpScormHelp">Activity not loading?</button></p></div>';
+  }
+  function check() {
+    return '<div class="cp-check"><p class="muted">These questions don’t count towards your score. They help you check what you’ve learnt before moving on.</p>' +
+      [0, 2].map(function (qi, n) { return '<fieldset class="cp-q" data-cpq="' + qi + '"><legend><span class="cp-q__l"><span class="cp-q__n">' + (n + 1) + '</span><span>' + esc(QZ[qi].t) + '</span></span></legend>' + opts(qi, 'k' + qi) + '<div class="cp-q__a">' + UI.btn({ t: 'Check answer', kind: 'primary' }).replace('<button', '<button data-cpcheck') + '</div><div class="cp-fb" hidden></div></fieldset>'; }).join('') + '</div>';
+  }
+  /* J79 C-208: one result message for the quiz and for Check your understanding */
+  function fbHTML(ok, q) { return '<i class="cp-fb__i" aria-hidden="true">' + LMS_IC(ok ? 'check' : 'x') + '</i><div><b class="cp-fb__t">' + (ok ? 'Well done, that’s right' : 'Not quite right') + '</b>' + (ok ? '' : '<p>The right answer' + (q.a.length > 1 ? 's are' : ' is') + ': <b>' + esc(q.a.map(function (v) { return q.o[v]; }).join(', ')) + '</b></p>') + '<p><b>Why:</b> ' + esc(q.why) + '</p></div>'; }
+  function opts(qi, name, pick, key) {
+    var q = QZ[qi], multi = q.kind === 'many';
+    return '<div class="cp-opts">' + q.o.map(function (t, i) { var on = pick && pick.indexOf(i) > -1, cls = key ? (key.indexOf(i) > -1 ? ' is-right' : on ? ' is-wrong' : '') : ''; return '<label class="cp-opt' + cls + '"><input type="' + (multi ? 'checkbox' : 'radio') + '" name="' + name + '" value="' + i + '"' + (on ? ' checked' : '') + (key ? ' disabled' : '') + '><span>' + esc(t) + '</span></label>'; }).join('') + '</div>';
+  }
+
+  /* J74 C-171: a lesson counts as done only when it is really done: the video has played to its end, every question of a check is answered, the right step is chosen in an activity. A reading page is done when the learner marks it or moves on from it. */
+  var HOW = { video: 'Play the video to the end to complete this lesson.', check: 'Answer every question to complete this lesson.', scorm: 'Finish the activity to complete this lesson.', reading: 'Read the page, then mark it as complete or go to the next lesson.' };
+  function lessonView(c, x, pl, at) {
+    var pick = at ? pl.flat.filter(function (z) { return z.m === at.m && z.l === at.l; })[0] : num('m', -1) < 0 ? (pl.next.type === 'quiz' ? pl.flat[pl.total - 2] : pl.next) : null;
+    var m = pick ? pick.m : Math.max(0, Math.min(num('m', 0), pl.mods.length - 2)), mod = pl.mods[m];
+    var li = pick ? pick.l : Math.max(0, Math.min(num('l', 0), mod.lessons.length - 1)), l = mod.lessons[li];
+    if (l.lock && !Q().get('pv')) return frame(c, x, pl, { m: m, l: li }, 'Lesson', '<div class="cp-head"><p class="eyebrow">Module ' + (m + 1) + ' · ' + esc(mod.t) + '</p><h1>This module is locked</h1></div>' + UI.note('Finish the module before it first, then this one opens. <a class="lnk" href="' + LC.play(x) + '">Go to my next lesson</a>', 'yellow', 'lock')); /* I-102 */
+    var prev = pl.flat[l.k - 1], next = pl.flat[l.k + 1];
+    var link = function (t) { return t.type === 'quiz' ? LC.play(x, { v: 'quiz' }) : LC.play(x, { m: t.m, l: t.l }); };
+    var body = l.type === 'video' ? video(x, l) : l.type === 'reading' ? reading(x, l, mod) : l.type === 'scorm' ? scorm(x, l) : check();
+    var kind = { video: 'Video', reading: 'Reading', scorm: 'Interactive activity', check: 'Check your understanding' }[l.type];
+    var lastLesson = next && next.type === 'quiz';
+    var main = '<div class="cp-head"><p class="eyebrow">Module ' + (m + 1) + ' · ' + esc(mod.t) + ' · Lesson ' + (li + 1) + ' of ' + mod.lessons.length + '</p><h1>' + esc(l.t) + '</h1><p class="cp-head__m">' + UI.badge(kind, 'lav') + '<span>' + LMS_IC('clock') + l.min + ' min</span>' + UI.badge(l.st) + '</p></div>' + body +
+      '<div class="cp-nav">' + (prev ? UI.btn({ t: 'Previous', ic: 'chev', href: link(prev) }).replace('class="btn', 'class="cp-prev btn') : '<span></span>') +
+      '<button type="button" class="btn btn--sm btn--white" data-cpdone="' + l.k + '"' + (l.ok || l.type !== 'reading' ? ' disabled' : '') + (l.ok || l.type === 'reading' ? '' : ' title="' + HOW[l.type] + '"') + '>' + LMS_IC('check') + (l.ok ? 'Completed' : 'Mark as complete') + '</button>' +
+      (next ? '<a class="btn btn--sm btn--primary" href="' + link(next) + '" data-cpnext="' + l.k + '">' + (lastLesson ? 'Finish and go to the quiz' : 'Next lesson') + LMS_IC('chev') + '</a>' : '') + '</div>' +
+      '<p class="muted cp-nav__h">' + (l.ok ? '' : HOW[l.type] + (l.type === 'video' ? ' (Prototype: it plays in a few seconds.)' : '') + (lastLesson ? ' The final quiz opens when every lesson is done.' : '')) + '</p>';
+    HERE = { m: m, l: li, type: l.type, k: l.k };
+    return frame(c, x, pl, { m: m, l: li }, 'Lesson', main);
+  }
+
+  function attempts(x) { var h = LC.rec(x).quiz.hist; return { hist: h, fails: h.filter(function (a) { return !a.ok; }).length, passed: h.some(function (a) { return a.ok; }) }; }
+
+  function quizIntro(c, x, pl) {
+    var A = attempts(x), sample = Q().get('a'), att = sample ? num('a', 1) : A.hist.length + 1, qz = LC.rec(x).quiz, answered = Object.keys(qz.ans).length;
+    var hist = sample ? (att > 1 ? [{ n: 1, on: UI.data.date(3), pct: 40, ok: false }].concat(att > 2 ? [{ n: 2, on: UI.data.date(1), pct: 70, ok: false }] : []) : []) : A.hist.length || !pl.passed ? A.hist : LC.tries(x).map(function (t) { return { on: t.d, pct: t.s, tx: t.tm, ok: t.r === 'Passed' }; });
+    var out = !sample && A.fails >= TRIES && !pl.passed, done = pl.passed && !sample;
+    var go = done ? UI.btn({ t: 'See your certificate', kind: 'primary', ic: 'award', href: LC.play(x, { v: 'done' }) }) : out ? UI.btn({ t: 'Ask for a course reset', kind: 'primary', ic: 'swap', pop: 'lcReset' })
+      : pl.quizOpen ? UI.btn({ t: answered ? 'Continue quiz (' + answered + ' of ' + QZ.length + ' answered)' : att > 1 ? 'Start attempt ' + att : 'Start quiz', kind: 'primary', ic: 'play', href: LC.play(x, { v: 'q', q: answered ? Math.min(QZ.length, answered + 1) : 1 }) })
+      : UI.btn({ t: 'Start quiz', kind: 'primary', ic: 'lock', pop: 'cpLocked' });
+    var main = '<div class="cp-head"><p class="eyebrow">Final quiz</p><h1>Final quiz: ' + esc(x.t) + '</h1><p class="cp-head__m">' + UI.badge(done ? 'Passed' : 'Graded', done ? 'mint' : 'violet') + '<span>' + LMS_IC('clock') + 'About 15 min</span></p></div>' +
+      (done ? UI.note('You passed this quiz. It can’t be taken again. Your certificate is ready.', 'mint', 'check') : out ? UI.note('You’ve used all ' + TRIES + ' attempts. Ask for a course reset to try again.', 'coral', 'alert') : pl.quizOpen ? '' : UI.note('Finish all the lessons to unlock the quiz. You have ' + (pl.total - 1 - pl.done) + ' left. <a class="lnk" href="' + LC.play(x) + '">Go to your next lesson</a>', 'yellow', 'lock')) +
+      UI.stats([{ t: 'Questions', v: QZ.length, tone: 'violet' }, { t: 'Pass mark', v: PASS + '%', tone: 'mint' }, { t: 'Attempts', v: Math.min(done ? hist.length || 1 : att, TRIES) + ' of ' + TRIES, tone: 'yellow' }, { t: 'Time limit', v: 'None', tone: 'lav' }]) +
+      (done ? '' : UI.card({ t: 'Before you start', body: '<ul class="ticks"><li>Answer every question. You can flag a question and come back to it.</li><li>After each answer you’ll see if it was right, and why.</li><li>Pass with ' + PASS + '% or more to get your certificate.</li><li>If you don’t pass, you can retake the quiz up to ' + TRIES + ' times in all. After that, ask for a course reset.</li><li>Your answers are saved if you leave, so you can carry on later.</li></ul>' })) +
+      UI.card({ t: 'Your attempts', body: hist.length ? UI.table({ id: 'cpAtt', caption: 'Your attempts', search: false, size: 5, rows: hist.map(function (h, i) { return { n: i + 1, on: h.on, s: h.pct + '%', tm: h.tx || (h.ms ? LC.dur(h.ms) : '–'), r: h.ok ? 'Passed' : 'Failed' }; }), cols: [{ t: 'Attempt', k: 'n' }, { t: 'Date', k: 'on' }, { t: 'Score', k: 's' }, { t: 'Time taken', k: 'tm' }, { t: 'Result', f: function (r) { return UI.badge(r.r, r.r === 'Passed' ? 'mint' : 'coral'); } }], acts: done && !A.hist.length ? undefined : [{ t: 'Review answers', ic: 'notes', href: sample ? LC.play(x, { v: 'results', r: 'fail' }) : LC.play(x, { v: 'results' }) }] }) : '<p class="muted">You haven’t tried this quiz yet.</p>' }) +
+      '<div class="cp-nav"><a class="btn btn--sm btn--white" href="' + LC.play(x) + '">' + LMS_IC('chev') + 'Back to lessons</a><span></span>' + go + '</div>';
+    return frame(c, x, pl, { m: pl.mods.length - 1, l: 0 }, 'Final quiz', main);
+  }
+
+  function question(c, x, pl) {
+    var n = Math.max(1, Math.min(QZ.length, num('q', 1))), qi = n - 1, q = QZ[qi], qz = LC.rec(x).quiz, A = attempts(x);
+    var nAns = Object.keys(qz.ans).length, nFlag = Object.keys(qz.flag).length, open = (qz.open || {})[qi] /* J75 C-183: picked but not checked yet: kept, and can still be changed */, mine = open ? null : qz.ans[qi], flagged = !!qz.flag[qi];
+    var navi = '<ol class="cp-qnav" aria-label="Questions">' + QZ.map(function (_, i) { var st = (qz.ans[i] ? 'is-done' : '') + (i === qi ? ' is-on' : '') + (qz.flag[i] ? ' is-flag' : ''); return '<li><a class="' + st + '" href="' + LC.play(x, { v: 'q', q: i + 1 }) + '"' + (i === qi ? ' aria-current="step"' : '') + ' aria-label="Question ' + (i + 1) + (qz.ans[i] ? ', answered' : '') + (qz.flag[i] ? ', flagged' : '') + '">' + (i + 1) + '</a></li>'; }).join('') + '</ol><p class="cp-qkey" aria-hidden="true">' + [['is-on', 'Current'], ['is-done', 'Answered'], ['', 'Not answered'], ['is-flag', 'Flagged']].map(function (k) { return '<span><i class="' + k[0] + '"></i>' + k[1] + '</span>'; }).join('') + '</p>';
+    var fb = '';
+    if (mine) { var ok = right(qi, mine); fb = '<div class="cp-fb cp-fb--' + (ok ? 'ok' : 'no') + '">' + fbHTML(ok, q) + '</div>'; }
+    var main = '<div class="cp-head"><p class="eyebrow">Final quiz · Attempt ' + Math.min(A.hist.length + 1, TRIES) + ' of ' + TRIES + '</p><h1>Question ' + n + ' of ' + QZ.length + '</h1>' + UI.progress(Math.round(nAns / QZ.length * 100), 'Questions answered') + '</div>' + navi +
+      '<fieldset class="cp-q cp-q--big" data-cpq="' + qi + '"' + (mine ? ' data-cplock' : '') + '><legend>' + esc(q.t) + '</legend><p class="cp-q__k">' + (q.kind === 'many' ? 'Select all that apply.' : q.kind === 'tf' ? 'True or false?' : 'Choose one answer.') + '</p>' + opts(qi, 'q' + qi, qz.ans[qi], mine ? q.a : null) +
+      '<div class="cp-q__a"><button type="button" class="btn btn--sm btn--white' + (flagged ? ' is-on' : '') + '" data-cpflag="' + qi + '" aria-pressed="' + flagged + '">' + LMS_IC('alert') + (flagged ? 'Flagged' : 'Flag for review') + '</button><button type="button" class="btn btn--sm btn--primary" data-cpcheck data-cpsave' + (mine ? ' disabled' : '') + '>' + (mine ? 'Answered' : 'Check answer') + '</button></div>' + (fb || '<div class="cp-fb" hidden></div>') + '</fieldset>' +
+      '<div class="cp-nav">' + (n > 1 ? UI.btn({ t: 'Previous', ic: 'chev', href: LC.play(x, { v: 'q', q: n - 1 }) }).replace('class="btn', 'class="cp-prev btn') : UI.btn({ t: 'Quiz details', ic: 'chev', href: LC.play(x, { v: 'quiz' }) }).replace('class="btn', 'class="cp-prev btn')) +
+      '<span class="muted cp-nav__m">' + nAns + ' of ' + QZ.length + ' answered · ' + nFlag + ' flagged</span>' +
+      (n < QZ.length ? UI.btn({ t: 'Next question', kind: 'primary', href: LC.play(x, { v: 'q', q: n + 1 }) }).replace('</', LMS_IC('chev') + '</') : UI.btn({ t: 'Submit quiz', kind: 'primary', ic: 'check', pop: 'cpSubmit' })) + '</div>';
+    return frame(c, x, pl, { m: pl.mods.length - 1, l: 0 }, 'Final quiz', main);
+  }
+
+  /* v=submit: mark the attempt from the saved answers, then show its result */
+  function submit(x) {
+    var r = LC.rec(x), qz = r.quiz, ans = qz.ans, s = 0;
+    QZ.forEach(function (_, i) { if (ans[i] && right(i, ans[i])) s++; });
+    qz.hist.push({ pct: s * 10, ok: s * 10 >= PASS, on: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace('Sept', 'Sep'), ans: ans, ms: Math.max(1000, qz.ms || 0) });
+    qz.ans = {}; qz.flag = {}; qz.open = {}; qz.ms = 0; /* J74 C-173 */ LC.put(x, r);
+    setTimeout(function () { location.replace(LC.play(x, { v: 'results' })); }, 0);
+    return '<p class="muted">Marking your quiz…</p>';
+  }
+
+  function results(c, x, pl) {
+    var r = Q().get('r'), A = attempts(x), real = !r && A.hist.length, h = real ? A.hist[A.hist.length - 1] : null;
+    if (!r && !real) return frame(c, x, pl, { m: pl.mods.length - 1, l: 0 }, 'Quiz results', '<div class="cp-head"><p class="eyebrow">Final quiz</p><h1>No results yet</h1></div>' + UI.note('You haven’t submitted this quiz yet. <a class="lnk" href="' + LC.play(x, { v: 'quiz' }) + '">Go to the quiz</a>', 'violet', 'help'));
+    var set = r === 'pass' ? 'pass' : 'fail', ansOf = function (i) { return real ? (h.ans[i] || []) : MINE[set][i]; };
+    var s = 0; QZ.forEach(function (_, i) { if (right(i, ansOf(i))) s++; });
+    var pct = s * 10, ok = pct >= PASS, last = real ? !ok && A.fails >= TRIES : r === 'last', att = real ? A.hist.length : r === 'last' ? 3 : 1;
+    if (r === 'pass') pl = LC.plan(x, { passed: true });
+    var rows = QZ.map(function (q, i) { var mine = ansOf(i); return { n: i + 1, q: q.t, y: mine.length ? mine.map(function (v) { return q.o[v]; }).join(', ') : 'Not answered', c: q.a.map(function (v) { return q.o[v]; }).join(', '), ok: right(i, mine) ? 'Correct' : 'Wrong', why: q.why }; });
+    var ring = '<div class="cp-ring ' + (ok ? 'is-pass' : 'is-fail') + '" style="--p:' + pct + '"><b>' + pct + '%</b><small>' + s + ' of ' + QZ.length + '</small></div>';
+    var main = '<div class="cp-res cp-res--' + (ok ? 'pass' : 'fail') + '">' + ring + '<div><p class="eyebrow">Final quiz · Attempt ' + att + ' of ' + TRIES + '</p><h1>' + (ok ? 'Well done, you passed' : last ? 'You didn’t pass, and you’ve used all your attempts' : 'Not this time') + '</h1>' +
+      '<p>' + (ok ? 'You scored ' + pct + '%. The pass mark is ' + PASS + '%. Your certificate is ready.' : 'You scored ' + pct + '%. You need ' + PASS + '% to pass. ' + (last ? 'Ask for a course reset to start again, or ask us for help.' : 'You have ' + (TRIES - att) + ' attempts left. Look again at the topics you missed, then retake the quiz.')) + '</p>' +
+      '<p class="cp-res__m"><span>' + LMS_IC('clock') + 'Time taken ' + (!real ? '12 min' : h.ms ? LC.dur(h.ms) : 'not recorded') + '</span><span>' + LMS_IC('calendar') + (real ? h.on : UI.data.date(0)) + '</span></p>' +
+      '<div class="ph__acts">' + (ok ? UI.btn({ t: 'Get your certificate', kind: 'primary', ic: 'award', href: LC.play(x, { v: 'done' }) }) : last ? UI.btn({ t: 'Ask for a course reset', kind: 'primary', ic: 'swap', pop: 'lcReset' }) + UI.btn({ t: 'Ask for help', ic: 'help', pop: 'requestHelp' }) : UI.btn({ t: 'Retake quiz', kind: 'primary', ic: 'swap', pop: 'cpRetake' }) + UI.btn({ t: 'Go back to the lessons', ic: 'book', href: LC.play(x, { m: 3 % (pl.mods.length - 1), l: 0 }) })) + '</div></div></div>' +
+      (ok ? '' : UI.card({ t: 'Topics to look at again', body: '<ul class="cp-again">' + rows.filter(function (r) { return r.ok === 'Wrong'; }).slice(0, 4).map(function (r, i) { var mi = (r.n + i) % (pl.mods.length - 1); return '<li>' + LMS_IC('book') + '<span>' + esc(pl.mods[mi].t) + '<small>Question ' + r.n + '</small></span><a class="btn btn--sm btn--white" href="' + LC.play(x, { m: mi, l: 0 }) + '">Open lesson</a></li>'; }).join('') + '</ul>' })) +
+      UI.card({ t: 'Your answers', sub: 'See each answer, the right answer and why.', body: UI.table({ id: 'cpRev', caption: 'Your answers', size: 5, ph: 'Search questions', filters: [{ t: 'Result', k: 'ok', opts: ['Correct', 'Wrong'] }], rows: rows, cols: [{ t: '#', k: 'n' }, { t: 'Question', f: function (r) { return '<b>' + esc(r.q) + '</b><small class="muted" style="display:block">' + esc(r.why) + '</small>'; } }, { t: 'Your answer', k: 'y' }, { t: 'Right answer', k: 'c' }, { t: 'Result', f: function (r) { return UI.badge(r.ok, r.ok === 'Correct' ? 'mint' : 'coral'); } }] }) });
+    return frame(c, x, pl, { m: pl.mods.length - 1, l: 0 }, 'Quiz results', main);
+  }
+
+  function done(c, x, pl) {
+    pl = LC.plan(x, { passed: true });
+    var dn = x.status === 'Completed' && x.doneOn ? new Date(x.doneOn) : new Date(); /* J69: the day it was finished; valid for 12 months */
+    var company = c.role === 'company', no = x.certNo || ('VTH-' + (240000 + x.id * 137));
+    var cert = '<div class="cp-cert" role="img" aria-label="Certificate preview"><div class="cp-cert__in"><p class="cp-cert__k">Certificate of completion</p><p class="cp-cert__s">This is to certify that</p><p class="cp-cert__n">' + esc(c.R.name) + '</p><p class="cp-cert__s">has completed</p><p class="cp-cert__c">' + esc(x.t) + '</p>' +
+      '<div class="cp-cert__f"><span><b>' + LC.fmtD(dn) + '</b>Completed</span><span><b>' + x.cpd + ' hours</b>CPD</span><span><b>' + LC.fmtD(new Date(dn.getFullYear() + 1, dn.getMonth(), dn.getDate())) + '</b>Valid until</span><span><b>' + no + '</b>Certificate no.</span></div><p class="cp-cert__v">Vocational Training Hub · check it at vocationaltraininghub.com/verify-certificate</p></div></div>';
+    var main = '<div class="cp-done"><span class="cp-done__ic">' + LMS_IC('award') + '</span><p class="eyebrow">Course complete</p><h1>You’ve finished ' + esc(x.t) + '</h1><p>' + x.cpd + ' CPD hours have been added to your training record.' + (company ? ' ' + esc(x.by) + ' can now see your certificate.' : '') + '</p></div>' +
+      '<div class="cp-done__g">' + cert + '<div class="stack">' + UI.card({ t: 'Your certificate', body: '<div class="cc-side">' + UI.btn({ t: 'Download certificate (PDF)', kind: 'primary', ic: 'file', toast: 'Certificate downloaded (prototype).' }) + UI.btn({ t: 'Email it to me', ic: 'bell', toast: 'Certificate sent to your email (prototype).' }) + UI.btn({ t: 'Share my training', ic: 'link', href: 'l-learner-course-share-training.html' }) + UI.btn({ t: 'See all my certificates', ic: 'award', href: 'l-learner-course-access-certificate.html' }) + '</div>' }) +
+      UI.card({ t: 'Tell us what you thought', body: '<p class="muted">It takes a minute and helps us improve the course.</p><div class="cc-side">' + UI.btn({ t: 'Evaluate this course', ic: 'spark', pop: 'cpEvaluate' }) + (LMSCQ.btn(x.t) || UI.btn({ t: 'Competency Assessment', ic: 'check', pop: 'competency' })) + '</div>' }) + '</div></div>' +
+      UI.card({ t: 'What next?', sub: company ? 'Courses from your learning path' : 'Courses people take after this one', body: UI.cards({ id: 'cpNext', size: 3, items: LC.courses.filter(function (y) { return y.slug !== x.slug && y.status !== 'Completed'; }).slice(0, 6), card: LC.card }) });
+    return frame(c, x, pl, { m: pl.mods.length - 1, l: 0 }, 'Course complete', main);
+  }
+
+  function frame(c, x, pl, here, label, main) {
+    return '<div class="cp" data-cp>' + top(x, pl, label) + '<div class="cp-g">' + sideList(x, pl, here) + '<div class="cp-scrim" data-cpclose></div><div class="cp-main">' + main + '</div></div>' + reviewer(x) + '</div>';
+  }
+
+  /* reviewer card (PM ruling: collapsed, labelled, styled like the View-as bar) */
+  function reviewer(x) {
+    var go = [['Lessons', [['Video lesson', LC.play(x, { m: 0, l: 0 })], ['Reading', LC.play(x, { m: 0, l: 1 })], ['Interactive activity (SCORM)', LC.play(x, { m: 1, l: 1, pv: 1 })], ['Check your understanding', LC.play(x, { m: 0, l: 2 })]]],
+      ['Quiz', [['Quiz details', LC.play(x, { v: 'quiz' })], ['Retake details (attempt 2)', LC.play(x, { v: 'quiz', a: 2 })], ['Question (one answer)', LC.play(x, { v: 'q', q: 1 })], ['Question (true or false)', LC.play(x, { v: 'q', q: 3 })], ['Question (select all)', LC.play(x, { v: 'q', q: 4 })], ['Last question + submit', LC.play(x, { v: 'q', q: 10 })]]],
+      ['Results', [['Passed', LC.play(x, { v: 'results', r: 'pass' })], ['Failed, retake', LC.play(x, { v: 'results', r: 'fail' })], ['Failed, no attempts left', LC.play(x, { v: 'results', r: 'last' })], ['Course complete + certificate', LC.play(x, { v: 'done' })]]]];
+    var pops = [['Locked quiz', 'cpLocked'], ['Submit quiz', 'cpSubmit'], ['Retake quiz', 'cpRetake'], ['Exit player', 'cpExit'], ['My notes', 'cpNotes'], ['Report a problem', 'cpHelp'], ['Activity not loading', 'cpScormHelp'], ['Evaluate', 'cpEvaluate'], ['Session expired', 'sessionExpired'], ['Course paused', 'coursePaused']];
+    return '<details class="cc-rev cp-rev"><summary><span class="cc-rev__tag">Prototype</span>Prototype preview: player screens and messages <small>' + (go.reduce(function (n, g) { return n + g[1].length; }, 0) + pops.length) + '</small></summary><div class="cc-rev__b"><p>For reviewers only, not part of the LMS. Open any screen or message of the course player.</p>' +
+      go.map(function (g) { return '<div class="cc-sit"><h3>' + g[0] + '</h3><div class="chips">' + g[1].map(function (b) { return '<a class="chip" href="' + b[1] + '">' + esc(b[0]) + '</a>'; }).join('') + '</div></div>'; }).join('') +
+      '<div class="cc-sit"><h3>Messages</h3><div class="chips">' + pops.map(function (b) { return '<button type="button" class="chip" data-pop="' + b[1] + '">' + esc(b[0]) + '</button>'; }).join('') + '</div></div></div></details>';
+  }
+
+  var P = Object.assign(LC.pops('C12P'), {
+    cpLockU: { code: 'C12P', t: 'This module is locked', ic: 'lock', tone: 'yellow', body: '<p class="pop__lead">Finish the module before it first, then this one opens.</p>', acts: function () { return [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Go to my next lesson', kind: 'primary', href: LC.play(cur()) }]; } },
+    cpLocked: { code: 'C12P', t: 'The quiz is locked', ic: 'lock', tone: 'yellow', body: function () { var x = cur(), pl = LC.plan(x); return '<p class="pop__lead">Finish all the lessons first, then the final quiz opens. You have ' + Math.max(0, pl.total - 1 - pl.done) + ' lessons left.</p>'; }, acts: function () { return [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Go to my next lesson', kind: 'primary', href: LC.play(cur()) }]; } },
+    cpSubmit: { code: 'C12P', t: 'Submit your quiz?', ic: 'check', body: function () { var qz = LC.rec(cur()).quiz, n = Object.keys(qz.ans).length, f = Object.keys(qz.flag).length; return '<p class="pop__lead">You’ve answered ' + n + ' of ' + QZ.length + ' questions' + (f ? '. ' + f + (f > 1 ? ' questions are' : ' question is') + ' flagged for review' : '') + '.</p>' + (n < QZ.length ? UI.note((QZ.length - n) + (QZ.length - n > 1 ? ' questions aren’t' : ' question isn’t') + ' answered yet. Unanswered questions count as wrong.', 'coral', 'alert') : '') + UI.note('Once you submit, you can’t change your answers.', 'yellow', 'alert'); },
+      acts: function () { var x = cur(), qz = LC.rec(x).quiz, f = Object.keys(qz.flag)[0], gap = QZ.map(function (_, i) { return i; }).filter(function (i) { return !qz.ans[i]; })[0]; return [gap != null ? { t: 'Go to question ' + (gap + 1), kind: 'ghost', href: LC.play(x, { v: 'q', q: gap + 1 }) } : f != null ? { t: 'Review flagged question', kind: 'ghost', href: LC.play(x, { v: 'q', q: +f + 1 }) } : { t: 'Keep checking', kind: 'ghost', close: 1 }, { t: 'Submit quiz', kind: 'primary', href: LC.play(x, { v: 'submit' }) }]; } },
+    cpRetake: { code: 'C12P', t: 'Retake the quiz?', ic: 'swap', body: function () { var h = LC.rec(cur()).quiz.hist, n = h.length || 1, last = h.length ? h[h.length - 1].pct : 60; return '<p class="pop__lead">This will be attempt ' + (n + 1) + ' of ' + TRIES + '. Your best score counts. You start again from question 1 with fresh answers.</p>' + UI.kv([['Last score', last + '%'], ['Pass mark', PASS + '%'], ['Attempts left after this', String(Math.max(0, TRIES - n - 1))]]); },
+      acts: function () { var h = LC.rec(cur()).quiz.hist; return [{ t: 'Not yet', kind: 'ghost', close: 1 }, { t: 'Start attempt ' + ((h.length || 1) + 1), kind: 'primary', href: LC.play(cur(), { v: 'q', q: 1 }) }]; } },
+    cpExit: { code: 'C12P', t: 'Leave the course player?', ic: 'logout', tone: 'yellow', body: '<p class="pop__lead">Your progress is saved. Next time, you’ll start where you left off.</p>', acts: function () { return [{ t: 'Stay', kind: 'ghost', close: 1 }, { t: 'Back to course page', kind: 'primary', href: LC.link(cur()) }]; } },
+    cpNotes: { code: 'C12P', t: 'My notes', ic: 'notes', body: function () { return '<p class="pop__lead">Only you can see your notes. They’re kept with this course.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'New note', type: 'textarea', rows: 3, ph: 'Write a note about this lesson' }] }) + '<ul class="cp-notes"><li><b>Module 1 · Video</b><span>Record the person’s own words, not my summary.</span><small>' + UI.data.date(2) + '</small></li><li><b>Module 2 · Reading</b><span>Policy is in Policies & Procedures.</span><small>' + UI.data.date(1) + '</small></li></ul>'; }, acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Save note', kind: 'primary', done: 'Note saved. (Prototype: nothing was saved.)' }] },
+    cpHelp: { code: 'C12P', t: 'Report a problem', ic: 'help', body: function () { return '<p class="pop__lead">Tell us what went wrong and we’ll fix it. We include the course and lesson for you.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'What’s the problem?', type: 'select', req: 1, opts: ['The video won’t play', 'The activity won’t load', 'A question looks wrong', 'My progress didn’t save', 'Something else'] }, { t: 'Tell us more', type: 'textarea', rows: 3 }, { t: 'Screenshot (optional)', type: 'file' }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Send', kind: 'primary', done: 'Thanks, we’ve got your report. (Prototype: nothing was sent.)' }] },
+    cpScormHelp: { code: 'C12P', t: 'Activity not loading?', ic: 'spark', body: '<p class="pop__lead">Try these steps, in order:</p><ol class="cp-steps"><li>Close the activity and open it again.</li><li>Allow pop-ups for this site in your browser.</li><li>Use the latest Chrome, Edge, Safari or Firefox.</li><li>On a work computer, ask IT to allow vocationaltraininghub.com.</li></ol>', acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Still not working', kind: 'primary', go: 'cpHelp' }] },
+    cpEvaluate: { code: 'C12P', t: 'Evaluate this course', ic: 'spark', body: function () { return '<p class="pop__lead">How was the course? Your answers are anonymous.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'Overall, how would you rate it?', type: 'radio', req: 1, opts: ['Excellent', 'Good', 'OK', 'Poor'] }, { t: 'Will it help you in your role?', type: 'radio', opts: ['Yes', 'A little', 'No'] }, { t: 'Anything we could do better?', type: 'textarea', rows: 3 }] }); }, acts: [{ t: 'Skip', kind: 'ghost', close: 1 }, { t: 'Send', kind: 'primary', done: 'Thanks for your feedback. (Prototype: nothing was sent.)' }] }
+  });
+
+  PAGE({
+    id: 'C12P', path: '/en/course/{slug}/learn', roles: ['company', 'individual'], menu: '/learner-course', group: 'My Courses', parent: ['My Courses', '/learner-course'],
+    title: function () { var v = Q().get('v'); return (v === 'q' || v === 'quiz' ? 'Final quiz' : v === 'results' ? 'Quiz results' : v === 'done' ? 'Course complete' : 'Lesson') + ' · ' + cur().t; },
+    pops: P,
+    render: function (c) {
+      var x = cur(), pl = LC.plan(x), v = Q().get('v');
+      return v === 'quiz' || (pl.passed && (v === 'q' || v === 'submit' || (v === 'results' && !Q().get('r') && !LC.rec(x).quiz.hist.length))) /* J78 C-206: a passed quiz can't be opened, retaken or sent again */ ? quizIntro(c, x, pl) : v === 'q' ? question(c, x, pl) : v === 'results' ? results(c, x, pl) : v === 'done' ? done(c, x, pl) : v === 'submit' ? submit(x) : lessonView(c, x, pl);
+    },
+    mount: function (el, c) {
+      LC.mount(el);
+      var crumb = el.querySelector('.crumb ol, .crumb'); if (crumb && !el.querySelector('[data-cpcrumb]')) { var x = cur(), li = document.createElement('li'); li.setAttribute('data-cpcrumb', ''); li.innerHTML = '<a href="' + LC.link(x) + '">' + esc(x.t) + '</a>'; var last = crumb.querySelector('li:last-child'); if (last) last.parentNode.insertBefore(li, last); }
+      var cp = el.querySelector('[data-cp]'), btn = el.querySelector('[data-cpopen]');
+      function toc(open) { cp.classList.toggle('is-toc', open); if (btn) btn.setAttribute('aria-expanded', open); if (open) setTimeout(function () { var f = el.querySelector('.cp-les.is-on a') || el.querySelector('.cp-toc a'); if (f) f.focus({ preventScroll: true }); }, 60); }
+      if (btn) btn.addEventListener('click', function () { toc(!cp.classList.contains('is-toc')); });
+      [].forEach.call(el.querySelectorAll('[data-cpclose]'), function (b) { b.addEventListener('click', function () { toc(false); if (btn) btn.focus(); }); });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Escape' && cp.classList.contains('is-toc')) { toc(false); if (btn) btn.focus(); } });
+      var x = cur();
+      try { var t = sessionStorage.getItem('cpToast'); if (t) { sessionStorage.removeItem('cpToast'); setTimeout(function () { c.toast(t); }, 50); } } catch (e) {}
+      function later(t) { try { sessionStorage.setItem('cpToast', t); } catch (e) {} }
+      /* J74 C-171: shows the new progress without leaving the lesson */
+      function fresh() { var pl = LC.plan(x), t = document.createElement('div'); t.innerHTML = lessonView(c, x, pl, HERE); ['.cp-top__p', '.cp-nav', '.cp-nav__h', '.cp-head__m', '.cp-toc__h span'].forEach(function (s) { var a = el.querySelector(s), b = t.querySelector(s); if (a && b) a.innerHTML = b.innerHTML; }); [].forEach.call(el.querySelectorAll('.cp-toc .cp-mod'), function (m, i) { var n = t.querySelectorAll('.cp-toc .cp-mod')[i]; if (n) m.innerHTML = n.innerHTML; }); }
+      function isDone() { var l = LC.plan(x).flat[HERE.k]; return l && l.ok; }
+      function complete(msg) { if (isDone()) return; LC.markDone(x, HERE.k); fresh(); c.toast(msg || 'Lesson complete. Your progress is saved in this browser (prototype).'); }
+      el.addEventListener('click', function (e) {
+        var mk = e.target.closest('[data-cpdone]'), nx = e.target.closest('[data-cpnext]'), ac = e.target.closest('[data-cpact]');
+        if (ac && ac.dataset.cpact === '1') setTimeout(function () { complete('Right. Listen, record and report the same day. Activity complete.'); }, 0);
+        if (mk && !mk.disabled) { complete(); var nb = el.querySelector('[data-cpnext]'); if (nb) nb.focus(); return; }
+        if (!nx || !HERE) return;
+        if (!isDone() && HERE.type === 'reading') { LC.markDone(x, HERE.k); later('Lesson complete.'); }
+        var pl = LC.plan(x), nl = pl.flat[HERE.k + 1];
+        if (nl && nl.type === 'quiz' ? !pl.quizOpen : nl && nl.lock) { e.preventDefault(); fresh(); if (nl.type === 'quiz') { LMSAPP.openPop('cpLocked', nx); return; } var left = pl.mods[HERE.m].lessons.filter(function (q) { return !q.ok; }); c.toast(isDone() || left.length > 1 ? 'Finish this module first: ' + left.length + (left.length === 1 ? ' lesson' : ' lessons') + ' left.' : HOW[HERE.type].replace(' to complete this lesson', '') + ' Then the next module opens.'); } });
+      /* the sample video: no recording yet, so the clock runs through the lesson's minutes in about 12 seconds */
+      var vt = el.querySelector('[data-cptime]'); if (vt) (function () { var len = +vt.dataset.cptime * 60, pos = 0, tm = null, box = el.querySelector('.cp-video'), bar = box.querySelector('.prog'), fill = bar.querySelector('i') || bar.firstElementChild, sp = box.querySelector('select'), two = function (s) { return Math.floor(s / 60) + ':' + ('0' + Math.floor(s % 60)).slice(-2); };
+        function paint() { var pc = Math.round(pos / len * 100); vt.textContent = two(pos) + ' / ' + two(len); fill.style.width = pc + '%'; bar.setAttribute('aria-valuenow', pc); box.classList.toggle('is-playing', !!tm); [].forEach.call(box.querySelectorAll('[data-cpplay]'), function (b) { b.innerHTML = LMS_IC(tm ? 'pause' : 'play'); b.setAttribute('aria-label', (tm ? 'Pause' : 'Play') + (b.classList.contains('iconb') ? '' : ' video')); }); }
+        function stop() { clearInterval(tm); tm = null; }
+        box.addEventListener('click', function (e) { if (!e.target.closest('[data-cpplay]')) return; if (tm) { stop(); paint(); return; } if (pos >= len) pos = 0; var last = Date.now(); tm = setInterval(function () { if (!box.isConnected) { stop(); return; } var n = Date.now(); pos = Math.min(len, pos + Math.min(500, n - last) / 12000 * len * (parseFloat(sp.value) || 1)); last = n; if (pos >= len) { stop(); paint(); complete('Video finished. Lesson complete.'); } else paint(); }, 100); paint(); }); })();
+      /* J74 C-172: the flag changes on the spot, so an answer that was just picked stays picked */
+      var fl = el.querySelector('[data-cpflag]'); if (fl) fl.addEventListener('click', function () { var r = LC.rec(x), qi = +fl.getAttribute('data-cpflag'), on = !r.quiz.flag[qi]; if (on) r.quiz.flag[qi] = 1; else delete r.quiz.flag[qi]; LC.put(x, r); fl.classList.toggle('is-on', on); fl.setAttribute('aria-pressed', on); fl.innerHTML = LMS_IC('alert') + (on ? 'Flagged' : 'Flag for review');
+        var a = el.querySelectorAll('.cp-qnav a')[qi]; a.classList.toggle('is-flag', on); a.setAttribute('aria-label', 'Question ' + (qi + 1) + (r.quiz.ans[qi] ? ', answered' : '') + (on ? ', flagged' : '')); el.querySelector('.cp-nav__m').textContent = Object.keys(r.quiz.ans).length + ' of ' + QZ.length + ' answered · ' + Object.keys(r.quiz.flag).length + ' flagged'; c.toast(on ? 'Flagged for review.' : 'Flag removed.'); });
+      /* J75 C-183: an answer is kept the moment it is picked, so Next, Previous, the question numbers and Submit never lose it */
+      if (Q().get('v') === 'q') el.addEventListener('change', function (e) { var fs = e.target.closest('.cp-q--big'); if (!fs || fs.hasAttribute('data-cplock') || !/radio|checkbox/.test(e.target.type)) return; var r = LC.rec(x), qi = +fs.getAttribute('data-cpq'), pick = [].map.call(fs.querySelectorAll('input:checked'), function (i) { return +i.value; }); r.quiz.open = r.quiz.open || {};
+        if (pick.length) { r.quiz.ans[qi] = pick; r.quiz.open[qi] = 1; } else { delete r.quiz.ans[qi]; delete r.quiz.open[qi]; } LC.put(x, r);
+        var a = el.querySelectorAll('.cp-qnav a')[qi], n = Object.keys(r.quiz.ans).length, b = el.querySelector('.cp-head .prog'); a.classList.toggle('is-done', !!pick.length); a.setAttribute('aria-label', 'Question ' + (qi + 1) + (pick.length ? ', answered' : '') + (r.quiz.flag[qi] ? ', flagged' : '')); el.querySelector('.cp-nav__m').textContent = n + ' of ' + QZ.length + ' answered · ' + Object.keys(r.quiz.flag).length + ' flagged'; if (b) { b.setAttribute('aria-valuenow', n * 10); b.firstElementChild.style.width = n * 10 + '%'; } });
+      /* J74 C-173: the time a learner really spends on the quiz questions */
+      if (Q().get('v') === 'q') { var t0 = Date.now(), clock = function () { var r = LC.rec(x); r.quiz.ms = (r.quiz.ms || 0) + Date.now() - t0; t0 = Date.now(); LC.put(x, r); }; window.addEventListener('pagehide', clock); window.addEventListener('pageshow', function () { t0 = Date.now(); }); }
+      [].forEach.call(el.querySelectorAll('[data-cpcheck]'), function (b) {
+        b.addEventListener('click', function () {
+          var fs = b.closest('[data-cpq]'), qi = +fs.getAttribute('data-cpq'), q = QZ[qi], fb = fs.querySelector('.cp-fb');
+          var pick = [].map.call(fs.querySelectorAll('input:checked'), function (i) { return +i.value; });
+          if (!pick.length) { fb.hidden = false; fb.className = 'cp-fb cp-fb--warn'; fb.innerHTML = '<i class="cp-fb__i" aria-hidden="true">' + LMS_IC('alert') + '</i><div><b class="cp-fb__t">Choose an answer first</b></div>'; return; }
+          if (b.hasAttribute('data-cpsave')) { var r = LC.rec(x); r.quiz.ans[qi] = pick; if (r.quiz.open) delete r.quiz.open[qi]; LC.put(x, r); location.reload(); return; }
+          var ok = right(qi, pick);
+          [].forEach.call(fs.querySelectorAll('.cp-opt'), function (lab, i) { lab.classList.toggle('is-right', q.a.indexOf(i) > -1); lab.classList.toggle('is-wrong', pick.indexOf(i) > -1 && q.a.indexOf(i) < 0); lab.querySelector('input').disabled = true; });
+          fb.hidden = false; fb.className = 'cp-fb cp-fb--' + (ok ? 'ok' : 'no'); fb.innerHTML = fbHTML(ok, q);
+          b.disabled = true; b.textContent = ok ? 'Correct' : 'Answered';
+          if (HERE && HERE.type === 'check' && !el.querySelector('.cp-check [data-cpcheck]:not([disabled])')) complete('All questions answered. Lesson complete.');
+        });
+      });
+    }
+  });
+
+  /* player styles: scoped cp-*, built on the shell tokens */
+  var css = document.createElement('style');
+  css.textContent =
+    '.cp{--cpw:300px}.cp-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;margin:16px 0;border-radius:16px;background:var(--ink);color:#fff}' +
+    '.cp-back{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:600;font-size:.88rem;text-decoration:none}.cp-back svg{transform:rotate(90deg);width:16px;height:16px}.cp-back:hover span{text-decoration:underline}' +
+    '.cp-top__t{flex:1 1 220px;min-width:0}.cp-top__t small{display:block;color:#B9BCE0;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}.cp-top__t b{display:block;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.cp-top__p{display:flex;align-items:center;gap:10px;flex:0 1 240px;font-size:.82rem;color:#D9DCF7}.cp-top__p .prog{flex:1;background:rgba(255,255,255,.18)}.cp-top__p span{white-space:nowrap}' +
+    '.cp-top__a{display:flex;gap:12px;align-items:center}.cp-top .iconb{color:#fff;border-color:rgba(255,255,255,.3);background:transparent}.cp-toc-btn{display:none}' +
+    '.cp-g{display:grid;grid-template-columns:var(--cpw) minmax(0,1fr);gap:20px;align-items:start}' +
+    '.cp-toc{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;border:1px solid var(--line,#E4E6F2);border-radius:16px;background:#fff;padding:6px}' +
+    '.cp-toc__h{display:flex;align-items:center;gap:8px;padding:10px 10px 8px}.cp-toc__h b{flex:1}.cp-toc__h span{font-size:.8rem;color:var(--muted,#5B5F7E)}.cp-toc__x{display:none}' +
+    '.cp-mod{border-top:1px solid var(--line,#E4E6F2)}.cp-mod summary{display:flex;gap:10px;align-items:center;padding:10px;cursor:pointer;list-style:none}.cp-mod summary::-webkit-details-marker{display:none}' +
+    '.cp-mod__n{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lav,#EEF0FF);color:var(--ink);font-weight:700;font-size:.82rem}.cp-mod__n svg{width:15px;height:15px}' +
+    '.cp-mod__t{font-weight:700;font-size:.9rem;line-height:1.25}.cp-mod__t small{display:block;font-weight:500;color:var(--muted,#5B5F7E);font-size:.76rem}' +
+    '.cp-mod ol{list-style:none;margin:0 0 8px;padding:0}.cp-les a,.cp-les button{display:flex;gap:10px;align-items:flex-start;width:100%;padding:8px 10px 8px 14px;border:0;border-radius:10px;background:none;text-align:left;color:inherit;text-decoration:none;font:inherit;font-size:.86rem;cursor:pointer}' +
+    '.cp-les a:hover,.cp-les button:hover{background:var(--lav,#EEF0FF)}.cp-les i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid #C9CCE3;color:var(--muted,#5B5F7E)}.cp-les i svg{width:12px;height:12px}' +
+    '.cp-les small{display:block;color:var(--muted,#5B5F7E);font-size:.74rem}.cp-les--completed i{background:#1F9D6B;border-color:#1F9D6B;color:#fff}.cp-les--in-progress i{border-color:var(--violet,#5B3DF5);color:var(--violet,#5B3DF5)}' +
+    '.cp-les.is-on a{background:var(--lav,#EEF0FF);box-shadow:inset 3px 0 0 var(--violet,#5B3DF5);font-weight:700}' +
+    '.cp-main{min-width:0;display:flex;flex-direction:column;gap:18px}.cp-head h1{margin:4px 0 8px;font-size:clamp(1.4rem,2.4vw,2rem)}.cp-head__m{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.85rem;color:var(--muted,#5B5F7E)}.cp-head__m span{display:inline-flex;gap:4px;align-items:center}.cp-head__m svg{width:14px;height:14px}' +
+    '.cp-video{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}.cp-video img{width:100%;height:100%;object-fit:cover;opacity:.78}' +
+    '.cp-video__play{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:0;background:var(--yellow,#FFC83D);color:var(--ink);display:grid;place-items:center;cursor:pointer}.cp-video__play svg{width:30px;height:30px}' +
+    '.cp-video__bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:10px 12px;background:linear-gradient(transparent,rgba(7,14,79,.9));color:#fff;font-size:.8rem}.cp-video__bar .prog{flex:1;background:rgba(255,255,255,.25)}' +
+    '.cp-video__bar .iconb{color:#fff;background:rgba(7,14,79,.55);border:1.5px solid rgba(255,255,255,.7);border-radius:50%;flex:none;font-weight:800;font-size:.72rem}.cp-video__bar .iconb:hover{background:#fff;color:var(--ink)}.cp-video__bar .iconb[data-cpplay],.cp-video__bar .iconb[data-cpplay]:hover{background:var(--yellow,#FFC83D);border-color:var(--yellow,#FFC83D);color:var(--ink)}.cp-video [data-cpplay] svg{fill:currentColor}.cp-video__bar .cp-video__sp select:not([multiple]):not([size]){height:38px;min-width:78px;background-color:rgba(7,14,79,.55);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:4px 30px 4px 12px;font-weight:700;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.5%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E")!important;background-position:right 10px center!important}.cp-video__sp option{color:#000}.cp-video__time{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}' +
+    '.cp-trans p{margin:0 0 8px}.cp-trans b{display:inline-block;width:44px;color:var(--violet,#5B3DF5)}' +
+    '.cp-res,.cp-again,.cp-notes,.cp-steps{list-style:none;margin:0;padding:0}.cp-res li,.cp-again li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line,#E4E6F2)}.cp-res li>span,.cp-again li>span{flex:1}.cp-res small,.cp-again small{display:block;color:var(--muted,#5B5F7E)}' +
+    '.cp-read{background:#fff;border:1px solid var(--line,#E4E6F2);border-radius:16px;padding:clamp(16px,3vw,32px);font-size:1.02rem;line-height:1.65;max-width:780px}.cp-read img{width:100%;border-radius:12px;margin:8px 0 16px}.cp-read__lead{color:var(--muted,#5B5F7E)}.cp-read__tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}' +
+    '.cp-scorm{display:flex;flex-direction:column;gap:10px}.cp-scorm__h{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-weight:700;font-size:.88rem}.cp-scorm__h>span:first-child{display:inline-flex;gap:6px;align-items:center}' +
+    '.cp-scorm__f{border:2px solid var(--ink);border-radius:16px;background:linear-gradient(135deg,#EEF0FF,#FFF7DD);padding:clamp(14px,3vw,28px)}.cp-scorm__scene h3{margin:6px 0 4px;font-size:1.15rem}.cp-scorm__ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}' +
+    '.cp-scorm__foot{display:flex;align-items:center;gap:12px}.cp-scorm__foot span{flex:1}.cp-scorm__n{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--muted,#5B5F7E);margin:0}.cp-scorm__n svg{width:14px;height:14px}' +
+    '.cp-opt{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1.5px solid var(--line,#D9DCEC);border-radius:12px;background:#fff;cursor:pointer;text-align:left;font:inherit;font-size:.95rem}.cp-opt:hover{border-color:var(--violet,#5B3DF5)}' +
+    '.cp-opt input{width:18px;height:18px;accent-color:var(--violet,#5B3DF5);flex:none}.cp-opt.is-right{border:2px solid #1F9D6B;background:#E9F9F1;font-weight:600}.cp-opt.is-wrong{border:2px solid #D6453D;background:#FDECEA}.cp-opt:is(.is-right,.is-wrong){cursor:default}.cp-opt:is(.is-right,.is-wrong) input{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:0;border:0;border-radius:50%;opacity:1;background:#157A52 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 6 9 17l-5-5%27/%3E%3C/svg%3E") center/14px no-repeat}.cp-opt.is-wrong input{background:#C0362E url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M18 6 6 18M6 6l12 12%27/%3E%3C/svg%3E") center/14px no-repeat}.cp-opt:is(.is-right,.is-wrong)>span{flex:1;min-width:0}.cp-opt:is(.is-right,.is-wrong)::after{content:"Right answer";flex:none;padding:2px 10px;border-radius:999px;background:#157A52;color:#fff;font-size:.76rem;font-weight:700}.cp-opt.is-right:has(input:checked)::after{content:"Your answer"}.cp-opt.is-wrong::after{content:"Your answer";background:#C0362E}' +
+    '.cp-check{display:flex;flex-direction:column;gap:16px}.cp-q{border:1px solid var(--line,#E4E6F2);border-radius:16px;background:#fff;padding:16px;margin:0}.cp-q__l{display:flex;align-items:flex-start}.cp-q__l .cp-q__n{margin-right:10px}.cp-q legend{display:block;font-weight:700;font-size:1.02rem;padding:0 4px;float:left;width:100%;margin-bottom:12px}' +
+    '.cp-q--big legend{font-size:clamp(1.1rem,2vw,1.35rem)}.cp-q__k{clear:both;color:var(--muted,#5B5F7E);font-size:.86rem;margin:0 0 10px}.cp-q__n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--lav,#EEF0FF);font-size:.8rem}' +
+    '.cp-opts{clear:both;display:flex;flex-direction:column;gap:8px}.cp-q__a{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}[data-cpflag].is-on{background:var(--yellow,#FFC83D);border-color:var(--yellow,#FFC83D)}' +
+    '.cp-fb{display:flex;gap:14px;align-items:flex-start;margin-top:16px;padding:16px;border-radius:14px;border:1.5px solid;font-size:.95rem;line-height:1.5}.cp-fb[hidden]{display:none}.cp-fb__i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#fff}.cp-fb__i svg{width:20px;height:20px;stroke-width:3}.cp-fb>div{min-width:0}.cp-fb p{margin:6px 0 0;color:var(--ink)}.cp-fb__t{display:block;font-size:1.08rem;line-height:36px}.cp-fb--ok{background:#E9F9F1;border-color:#1F9D6B;color:#0E5C3E}.cp-fb--ok .cp-fb__i{background:#157A52}.cp-fb--no{background:#FDECEA;border-color:#D6453D;color:#8A231D}.cp-fb--no .cp-fb__i{background:#C0362E}.cp-fb--warn{background:#FFF4D6;border-color:#E0A100;color:#6B4A00}.cp-fb--warn .cp-fb__i{background:#8A5F00}' +
+    '.cp-qnav{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0}.cp-qnav a{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1.5px solid #8A90B8;color:inherit;text-decoration:none;font-weight:700;font-size:.85rem;background:#fff}' +
+    '.cp-qnav a:hover{border-color:var(--violet)}.cp-qnav a.is-done,.cp-qkey .is-done{background:#D3F5E5;border-color:#157A52;color:#0E5C3E}.cp-qnav a.is-on,.cp-qkey .is-on{background:var(--ink);border-color:var(--ink);color:#fff}.cp-qnav a.is-on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--violet)}.cp-qnav a.is-flag:not(.is-on),.cp-qkey .is-flag{border-color:#B27A00}.cp-qnav a.is-flag:not(.is-on):not(.is-done){background:#FFF4D6}.cp-qnav a.is-done::after,.cp-qnav a.is-flag::before{content:"";position:absolute;right:-7px;width:18px;height:18px;border-radius:50%;border:1.5px solid #fff}.cp-qnav a.is-done::after{top:-7px;background:#157A52 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 6 9 17l-5-5%27/%3E%3C/svg%3E") center/10px no-repeat}.cp-qnav a.is-flag::before{bottom:-7px;background:var(--yellow,#FFC83D) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23070E4F%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 22V4h13l-3 4 3 4H5%27/%3E%3C/svg%3E") center/11px no-repeat}.cp-qkey{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 0;font-size:.84rem;color:var(--muted,#5B5F7E)}.cp-qkey span{display:inline-flex;align-items:center;gap:6px}.cp-qkey i{width:18px;height:18px;border-radius:6px;border:1.5px solid #8A90B8;background:#fff}.cp-qkey .is-done{background:#157A52 url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 6 9 17l-5-5%27/%3E%3C/svg%3E") center/11px no-repeat}.cp-qkey .is-flag{background:var(--yellow,#FFC83D) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23070E4F%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M5 22V4h13l-3 4 3 4H5%27/%3E%3C/svg%3E") center/12px no-repeat}' +
+    '.cp-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line,#E4E6F2)}.cp-prev svg{transform:rotate(90deg)}.cp-nav .btn--primary svg:last-child{transform:rotate(-90deg)}.cp-nav__m{font-size:.85rem}' +
+    '.cp-res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;padding:clamp(16px,3vw,28px);border-radius:16px;background:#fff;border:1px solid var(--line,#E4E6F2)}.cp-res h1{margin:4px 0 8px;font-size:clamp(1.4rem,2.4vw,2rem)}.cp-res--pass{border-color:#1F9D6B}.cp-res--fail{border-color:#D6453D}' +
+    '.cp-res>div{min-width:0}.cp-res .btn{max-width:100%;white-space:normal}.cp-video.is-playing .cp-video__play{opacity:0}.cp-video.is-playing:hover .cp-video__play,.cp-video__play:focus-visible{opacity:1!important}.cp-nav__h:empty{display:none}' +
+    '.cp-res__m{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted,#5B5F7E);font-size:.86rem}.cp-res__m span{display:inline-flex;gap:4px;align-items:center}.cp-res__m svg{width:14px;height:14px}' +
+    '.cp-ring{--c:#1F9D6B;width:140px;height:140px;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,#fff 76%,transparent 77%),conic-gradient(var(--c) calc(var(--p)*1%),#E4E6F2 0)}.cp-ring.is-fail{--c:#D6453D}.cp-ring b{font-size:2rem;line-height:1}.cp-ring small{color:var(--muted,#5B5F7E)}' +
+    '.cp-done{text-align:center;padding:clamp(20px,4vw,40px);border-radius:16px;background:linear-gradient(135deg,#EEF0FF,#E9F9F1)}.cp-done h1{margin:6px 0 8px;font-size:clamp(1.5rem,2.8vw,2.2rem)}.cp-done__ic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--yellow,#FFC83D)}.cp-done__ic svg{width:30px;height:30px}' +
+    '.cp-done__g{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}' +
+    '.cp-cert{padding:10px;border-radius:14px;background:linear-gradient(135deg,var(--ink),#2B37C9)}.cp-cert__in{background:#FFFDF6;border-radius:8px;padding:clamp(16px,3vw,32px);text-align:center;border:2px solid #E8D9A8}' +
+    '.cp-cert__k{font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem;color:#8A6A12;margin:0}.cp-cert__s{color:var(--muted,#5B5F7E);margin:10px 0 2px;font-size:.88rem}.cp-cert__n{font-family:Georgia,serif;font-size:clamp(1.5rem,3vw,2.2rem);margin:0}.cp-cert__c{font-weight:800;font-size:clamp(1.05rem,2vw,1.3rem);margin:0}' +
+    '.cp-cert__f{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 10px;font-size:.74rem;color:var(--muted,#5B5F7E)}.cp-cert__f b{display:block;color:var(--ink);font-size:.86rem;overflow-wrap:anywhere}.cp-cert__v{font-size:.72rem;color:var(--muted,#5B5F7E);margin:0;overflow-wrap:anywhere}' +
+    '.cp-notes li{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line,#E4E6F2)}.cp-notes small{color:var(--muted,#5B5F7E)}.cp-steps{list-style:decimal;padding-left:20px}.cp-steps li{margin:6px 0}' +
+    '.cc-rev{margin:0 0 18px;border-radius:14px;background:var(--ink);color:#fff;font-size:.88rem}.cc-rev summary{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-weight:600}.cc-rev summary small{color:#B9BCE0;font-weight:500}.cc-rev__tag{padding:2px 8px;border-radius:999px;background:var(--yellow);color:var(--ink);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}.cc-rev__b{padding:4px 14px 14px}.cc-rev__b p{color:#D9DCF7;margin:0 0 8px}.cc-rev .cc-sit h3{color:#fff}.cc-rev .chip{background:#fff;color:var(--ink)}.cc-sit h3{color:#fff}.cc-rev .chip{background:#fff;color:var(--ink)}.cc-side{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}.cc-side .btn{justify-content:flex-start}.cc-sit{margin-bottom:12px}.cc-sit h3{font-size:.95rem;margin:0}.cp-rev{margin:20px 0 0}.cp-rev .chip{text-decoration:none}' +
+    '.cp-mod--quiz{border-top:1px solid var(--line,#E4E6F2);padding-top:4px}.cp-les--quiz b{display:block}.cp-les--passed i{background:#1F9D6B;border-color:#1F9D6B;color:#fff}.cp-nav__h{margin:-6px 0 0;font-size:.85rem;text-align:right}' +
+    '.cp-scrim{display:none}' +
+    '@media (max-width:1260px){.cp-done__g{grid-template-columns:minmax(0,1fr)}}@media (max-width:1024px){.cp{--cpw:260px}}' +
+    '@media (max-width:900px){.cp-g{grid-template-columns:minmax(0,1fr)}.cp-toc-btn{display:inline-flex}.cp-toc__x{display:inline-grid}' +
+    '.cp-toc{position:fixed;top:0;bottom:0;left:0;width:min(340px,88vw);max-height:none;z-index:60;border-radius:0 16px 16px 0;transform:translateX(-105%);transition:transform .2s;visibility:hidden}.cp.is-toc .cp-toc{transform:none;visibility:visible}' +
+    '.cp.is-toc .cp-scrim{display:block;position:fixed;inset:0;z-index:59;background:rgba(7,14,79,.45)}.cp-top__p{flex:1 1 100%;order:3}}' +
+    '@media (max-width:600px){.cp-top{gap:10px}.cp-back span{display:none}.cp-res{grid-template-columns:1fr;justify-items:center;text-align:center}.cp-res .ph__acts,.cp-res__m{justify-content:center}.cp-cert__f{grid-template-columns:repeat(2,1fr)}.cp-video__sp{display:none}.cp-nav>*{flex:1 1 auto;justify-content:center}}' +
+    '@media (prefers-reduced-motion:reduce){.cp-toc{transition:none}}';
+  document.head.appendChild(css);
+})();
+</script>
+</body>
+</html>

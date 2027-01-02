@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Learner One Page Profile · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S32', path: '/learner-one-page-profile', title: 'Learner One Page Profile', roles: ['sub'],
+  /* J35 S-048: questions can be added and removed, as live */
+  render: function (c) {
+    var Q = ['What people like and admire about me', 'What’s important to me', 'How best to support me', 'My goals for my training'];
+    try { Q = JSON.parse(sessionStorage.getItem('j35Opp')) || Q; } catch (e) {}
+    var O = window.__opp = { rows: Q.map(function (q, i) { return { id: i, q: q }; }), n: Q.length };
+    O.o = { id: 'oppT', caption: 'Profile questions', rows: O.rows, search: false, size: 10, cols: [{ t: 'Question Number', f: function (r) { return 'Question ' + (O.rows.indexOf(r) + 1); } }, { t: 'Question', f: function (r) { var n = 'Question ' + (O.rows.indexOf(r) + 1); return '<span class="fld"><label class="sr-only" for="oppQ' + r.id + '">' + n + '</label><input id="oppQ' + r.id + '" data-oppq="' + r.id + '" type="text" maxlength="150" placeholder="Enter question" value="' + UI.esc(r.q) + '" style="width:100%"' + (r.bad ? ' class="is-bad" aria-invalid="true"' : '') + '><small class="fld__h" data-opph="' + r.id + '" style="color:#B42318"' + (r.bad ? '' : ' hidden') + '>Enter a question.</small></span>'; } }], acts: [{ t: 'Remove question', ic: 'trash', attr: ' data-opprm="1"', when: function () { return O.rows.length > 1; } }] };
+    return UI.head({ eyebrow: 'System', title: 'Learner one page profile', intro: 'Set the questions your learners answer on their one page profile. Every learner in ' + UI.esc(c.R.org) + ' sees these questions.' }) + '<div class="stack">' +
+      UI.card({ t: 'Profile questions', body: '<form id="oppF" novalidate>' + UI.table(O.o) +
+        '<div class="frm__f"><button type="button" class="btn btn--sm btn--white" id="oppAdd">' + UI.icon('plus') + 'Add question</button><button type="submit" class="btn btn--sm btn--primary">Submit</button></div></form>' }) +
+      UI.card({ t: 'How learners see it', sub: 'Learners answer these on their own one page profile, under Settings.', body: '<ol class="list" id="oppPrev">' + Q.map(function (q) { return '<li><span>' + UI.esc(q) + '</span></li>'; }).join('') + '</ol>' }) + '</div>';
+  },
+  mount: function (el, c) {
+    var O = window.__opp, by = function (id) { return O.rows.filter(function (r) { return String(r.id) === String(id); })[0]; };
+    function draw(f) { O.o.rows = O.rows; if (f) O.o.page = Math.floor(O.rows.indexOf(f) / 10) + 1; UI.redraw('oppT'); if (f) { var i = el.querySelector('#oppQ' + f.id); if (i) i.focus(); } }
+    el.addEventListener('input', function (e) { var id = e.target.dataset.oppq; if (id == null) return; var r = by(id); r.q = e.target.value; if (r.bad && r.q.trim()) { r.bad = 0; e.target.classList.remove('is-bad'); e.target.removeAttribute('aria-invalid'); el.querySelector('[data-opph="' + id + '"]').hidden = true; } });
+    el.querySelector('#oppAdd').addEventListener('click', function () { var r = { id: O.n++, q: '' }; O.rows.push(r); draw(r); });
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-opprm]'); if (!b) return; O.rows.splice(O.rows.indexOf(by(b.dataset.rid)), 1); draw(); c.toast('Question removed. Press Submit to save.'); });
+    el.querySelector('#oppF').addEventListener('submit', function (e) {
+      e.preventDefault(); O.rows.forEach(function (r) { r.bad = r.q.trim() ? 0 : 1; }); var bad = O.rows.filter(function (r) { return r.bad; })[0];
+      if (bad) { draw(bad); c.toast('Please enter every question, or remove the empty ones.'); return; }
+      draw(); var vals = O.rows.map(function (r) { return r.q.trim(); }); try { sessionStorage.setItem('j35Opp', JSON.stringify(vals)); } catch (x) {} el.querySelector('#oppPrev').innerHTML = vals.map(function (q) { return '<li><span>' + UI.esc(q) + '</span></li>'; }).join('');
+      c.toast('Profile questions saved. Learners will see them on their one page profile.');
+    });
+  }
+});
+</script>
+</body>
+</html>

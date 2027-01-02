@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Magic Link History · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S36 / I22', path: '/magic-link-history', title: function (c) { return c.learner ? 'Magic Link History' : 'Magic Link Audit & History'; }, roles: ['master', 'sub', 'company', 'individual'],
+  render: function (c) {
+    var D = UI.data, rows = Array.from({ length: 24 }, function (_, i) { var p = D.people[i % 15]; return { id: i, to: c.learner ? c.R.name : p.name, em: c.learner ? c.R.email : p.email /* QA R2 B#15: the learner's own email (as on My Settings) */, at: D.date(i, 1), by: c.learner ? 'You' : 'James Patel', st: i % 4 === 0 ? 'Used' : i % 4 === 1 ? 'Expired' : 'Sent' }; });
+    /* J19 S115/C131: live summary boxes Total Links, Pending Activation, Expiring in 7 Days, Activated. Pending = Sent; Activated = Used;
+       Expiring in 7 Days = pending links sent in the last 7 days (they lapse a week after sending), so the boxes match the list. */
+    var pend = rows.filter(function (r) { return r.st === 'Sent'; }), soon = pend.filter(function (r) { return r.id < 7; }).length;
+    /* J19 (PM extra, SUB-LIVE-NOTES): for organisations live lists COURSE magic links: Course, Magic link, Date Created, Share Method, Credit, Status, Action;
+       filters Search course…, All Sectors, All Status, Reset; empty "Data not found". Share methods and the row action are ours (not readable on live). Learners keep their own list. */
+    /* J22 I-080: learners get the same live list (Search course, All Sectors, All Status, Reset); their login links stay below */
+    var top = ''; { var SE = ['Adult Care', 'Foster Care', 'Children’s Home', 'Early Years', 'Leaving Care'], ML = rows.map(function (r, i) { return { id: i, course: D.courses[(i * 3) % 30], sector: SE[i % 5], code: 'https://www.vocationaltraininghub.com/ml/' + (48213 + i * 97).toString(36).toUpperCase(), at: r.at, how: ['Email', 'Copied link', 'WhatsApp'][i % 3], cr: 1, st: r.st === 'Used' ? 'Activated' : r.st === 'Expired' ? 'Expired' : 'Pending Activation' }; });
+      top = UI.head({ eyebrow: 'System', title: 'Magic Link History' }) + UI.stats([{ t: 'Total Links', v: String(ML.length), tone: 'white', ic: 'calendar' }, { t: 'Pending Activation', v: String(pend.length), tone: 'lav', ic: 'clock' }, { t: 'Expiring in 7 Days', v: String(soon), tone: 'yellow', ic: 'alert' }, { t: 'Activated', v: String(ML.filter(function (r) { return r.st === 'Activated'; }).length), tone: 'mint', ic: 'check' }], 'stats--2') +
+        '<style>@media(min-width:761px){[data-table=mlh] th,[data-table=mlh] td{padding-left:8px;padding-right:8px}[data-table=mlh] code{font-size:.72rem}}[data-table=mlh] .bdge{white-space:nowrap}</style><div style="height:20px"></div>' +
+        UI.card({ t: 'Magic Link Audit & History', body: UI.table({ id: 'mlh', caption: 'Magic Link Audit & History', rows: ML, ph: 'Search course…', empty: 'Data not found', filters: [{ k: 'sector', t: 'All Sectors', all: 'All Sectors', opts: SE }, { k: 'st', t: 'All Status', all: 'All Status', opts: ['Pending Activation', 'Activated', 'Expired'] }], tools: [{ t: 'Reset', attr: ' data-treset="mlh"' }],
+          cols: [{ t: 'Course', f: function (r) { return '<b>' + UI.esc(r.course) + '</b><br><small class="muted">' + r.sector + '</small>'; } }, { t: 'Magic link', f: function (r) { return '<code style="word-break:break-all">' + r.code.replace('https://www.', '') + '</code>'; } }, { t: 'Date Created', k: 'at' }, { t: 'Share Method', k: 'how' }, { t: 'Credit', k: 'cr', num: 1 }, { t: 'Status', f: function (r) { return UI.badge(r.st, r.st === 'Activated' ? 'mint' : r.st === 'Expired' ? 'coral' : 'yellow'); } }],
+          acts: [{ t: 'Copy magic link', ic: 'link', toast: 'Magic link copied.', when: function (r) { return r.st !== 'Expired'; }, dis: function (r) { return r.st === 'Activated' ? 'This link has already been used, so it can’t be copied.' : ''; } }, { t: 'New link', ic: 'swap', toast: 'A new magic link was made and is ready to share. (Prototype)', when: function (r) { return r.st === 'Expired'; } }] /* J69 */ }) }); }
+    if (!c.learner) return top;
+    return top + '<div style="height:20px"></div>' +
+      UI.card({ t: 'Your login links', sub: 'One-time login links sent by email. Each link works once.', body: UI.table({ id: 'mlS', caption: 'Your login links', rows: rows, ph: 'Search email', cols: [{ t: 'Sent to', f: function (r) { return '<b>' + r.to + '</b><br><small class="muted">' + r.em + '</small>'; } }, { t: 'Sent', k: 'at' }, { t: 'Sent by', k: 'by' }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }], filters: [{ k: 'st', t: 'Status', opts: ['Sent', 'Used', 'Expired'] }], acts: [{ t: 'Send again', ic: 'link', toast: 'A new magic link was sent.' }] }) });
+  }
+});
+</script>
+</body>
+</html>

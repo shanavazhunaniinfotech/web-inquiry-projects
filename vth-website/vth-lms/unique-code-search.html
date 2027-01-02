@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Learners · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+var UCS = {};
+PAGE({
+  id: 'S2', path: '/unique-code-search', title: 'Learners', roles: ['sub'],
+  pops: {
+    ucsReq: { code: 'S2', t: 'Request to join', ic: 'users', body: function () { var p = UI.data.people[44]; return UI.person(p) + UI.kv([['Unique code', p.code], ['Wants to join', 'Brightwood North'], ['Job role', p.role], ['Sent', '16 Dec 2026']]); }, acts: [{ t: 'Decline', kind: 'ghost', done: 'Request declined.' }, { t: 'Accept learner', kind: 'primary', done: 'Learner added to Brightwood North.' }] },
+    ucsHow: { code: 'S2', t: 'Auto Archive', ic: 'help', body: '<p class="pop__lead">When Auto Archive is on, learners who haven’t logged in for 12 months are moved to Archived. They keep their certificates and training history, and you can bring them back at any time.</p>' },
+    ucsDel: { code: 'S2', t: 'Delete this invite?', tone: 'coral', ic: 'trash', body: function (c, op) { return '<p class="pop__lead">The invite link sent to <b>' + UI.esc(op && op.dataset.name || 'this email') + '</b> stops working straight away. If they already joined, they stay as your learner. You can’t undo this.</p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete invite', kind: 'danger', run: function () { UCS.del(); }, done: 'Invite deleted.' }] },
+    /* J33 VTH-002: bulk delete, as live */
+    ucsDelM: { code: 'S2', t: function () { var n = UCS.picked().length; return 'Delete ' + n + ' invite' + (n === 1 ? '' : 's') + '?'; }, tone: 'coral', ic: 'trash', body: '<p class="pop__lead">The selected invite links stop working straight away. Learners who already joined stay in your account. You can’t undo this.</p>',
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete invites', kind: 'danger', run: function () { UCS.delMany(); }, done: 'Selected invites deleted.' }] }
+  },
+  render: function (c) {
+    var D = UI.data;
+    UCS.inv = { id: 'ucsI', caption: 'Invites', ph: 'Search by Email', size: 8, select: true, bulkOn: 1, bulkUnit: 'invite(s)', bulk: [{ t: 'Delete', ic: 'trash', pop: 'ucsDelM' }, { t: 'Resend', kind: 'primary', ic: 'mail', attr: ' data-ucs-rsm="1"' }] /* J33 VTH-002 */, rows: D.people.slice(60, 78).map(function (p, i) { return { id: 'i' + i, email: p.email.replace('@brightwood.co.uk', '@gmail.com'), st: ['Pending', 'Accepted', 'Pending', 'Declined'][i % 4], when: D.date(i, 2) }; }),
+      cols: [{ t: 'Email', k: 'email' }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }, { t: 'Request Date', k: 'when' },
+        { t: 'Action', f: function (r) { return '<span class="ucs-acts"><button type="button" class="iconb" aria-label="Resend invite to ' + UI.esc(r.email) + '" title="Resend" data-toast="Invite link sent again to ' + UI.esc(r.email) + '.">' + LMS_IC('mail') + '</button><button type="button" class="iconb" aria-label="Delete invite for ' + UI.esc(r.email) + '" title="Delete" data-pop="ucsDel" data-name="' + UI.esc(r.email) + '" data-rid="' + r.id + '">' + LMS_IC('trash') + '</button></span>'; } }],
+      filters: [{ k: 'st', t: 'Status', opts: ['Pending', 'Accepted', 'Declined'] }], empty: 'No invites match your search.',
+      tools: [{ t: 'Search', ic: 'search', attr: ' data-ucs-go="ucsI"' }, { t: 'Clear', attr: ' data-ucs-clr="ucsI"' }] }; /* J19 S28: live Search and Clear buttons by the email search */
+    UCS.picked = function () { return UCS.inv.rows.filter(function (r) { return UCS.inv.sel[r.id]; }); };
+    UCS.keep = function () { try { sessionStorage.setItem('j24Inv', JSON.stringify(UCS.inv.rows)); } catch (e) {} };
+    try { var kept = JSON.parse(sessionStorage.getItem('j24Inv')); if (kept) UCS.inv.rows = kept; } catch (e) {}
+    var lrn = D.people.slice(0, 60).map(function (p, i) { return Object.assign({ act: p.status === 'Archived' || i % 9 === 4 ? 'Inactive' : 'Active', pw: 'Vth' + p.code.slice(-5) + '!' }, p); });
+    var reqs = D.people.slice(40, 52).map(function (p, i) { return Object.assign({ when: D.date(i, 2), st: i % 4 === 0 ? 'Declined' : i % 3 === 0 ? 'Accepted' : 'Pending' }, p); });
+    return UI.head({ eyebrow: 'Learners', title: 'Learners', intro: 'Your learners, their unique codes and default passwords. Invite learners by email and answer requests from learners who want to join your account.',
+        acts: [{ t: 'Add Learner', kind: 'primary', ic: 'plus', href: c.href('/student-registration/adult_learner') }, { t: 'Upload Learner Sheet', ic: 'file', href: c.href('/company-import-learners') }, { t: 'Courses Status', ic: 'chart', href: c.href('/learner-courses-status/not-started') }, { t: 'Save', ic: 'check', toast: 'Learner settings saved.' }] }) +
+      /* J35 S-054: live's three tabs (Invite Learners | Learner | Add Default Password) with Auto Archive beside them; everything we had sits inside the tabs */
+      '<style>.ucs-aa{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}.ucs-aa .swt{flex:1 1 320px}.ucs-pw{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.ucs-pw input{flex:0 1 420px;min-width:0}</style><div class="ucs-aa"><label class="swt"><span>Auto Archive<small>Learners with no log-in for 12 months are archived. Press Save to keep the change.</small></span><input type="checkbox" role="switch" id="ucsAuto"><i aria-hidden="true"></i></label><button type="button" class="btn btn--sm btn--white" data-pop="ucsHow">' + LMS_IC('help') + 'How it works</button></div>' +
+      (function () { var P = ['', '', '']; /* filled below: invite, learner, password */
+      P[2] =
+      /* J19 S33: live Default Password on/off with a password you can set and save */
+      UI.card({ t: 'Default Password', sub: 'The password new learners use for their first log-in.', body: '<form class="frm frm--3" novalidate id="ucsPwF"><label class="swt" style="grid-column:1/-1"><span id="ucsPwL">On<small>New learners get the default password below</small></span><input type="checkbox" role="switch" id="ucsPwOn" checked aria-describedby="ucsPwL"><i aria-hidden="true"></i></label>' +
+        '<div class="fld fld--full"><label class="fld__l" for="ucsPw">Default password</label><div class="ucs-pw"><input id="ucsPw" type="text" value="Brightwood2027!" autocomplete="off" aria-describedby="ucsPwH"><button type="submit" class="btn btn--sm btn--primary">Save</button></div><small class="fld__h" id="ucsPwH">At least 8 characters.</small></div></form>' });
+      P[1] = UI.card({ t: 'Learners', sub: lrn.length + ' learners in Brightwood North', body: UI.table({ id: 'ucsL', caption: 'Learners', rows: lrn, size: 10, ph: 'Unique Code/name/username/email',
+        tools: [{ t: 'Search', ic: 'search', attr: ' data-ucs-go="ucsL"' }, { t: 'Export', ic: 'file', attr: ' data-ucs-exp="1"' }], /* J19 S30 */
+        cols: [{ t: 'Name', sort: 'name', f: function (p) { return '<b>' + p.name + '</b>'; } }, { t: 'User Name', k: 'user', sort: 1 }, { t: 'Email', k: 'email', sort: 1 } /* J19 S31 */, { t: 'Unique Code', k: 'code', sort: 1 } /* J33 VTH-008 */, { t: 'Default Password', f: function (p) { return '<code>' + p.pw + '</code>'; } }, { t: 'Status', f: function (p) { return UI.badge(p.act); } }],
+        filters: [{ k: 'act', t: 'Status', opts: ['Active', 'Inactive'] }], acts: [{ t: 'Edit learner details', s: 'Edit', ic: 'edit', href: c.href('/edit-learner-details') }, { t: 'Copy login details', s: 'Copy login', ic: 'link', toast: 'Username and default password copied.' }, { t: 'Course Status', s: 'Course Status', ic: 'chart', href: function (p) { var h = c.href('/learner-setting'); return h + (h.indexOf('?') > -1 ? '&' : '?') + 'learner=' + encodeURIComponent(p.user) + '&tab=courses'; } } /* S-058 */] }) });
+      P[0] = UI.card({ t: 'Invite learners', sub: 'Send a link so a learner can join Brightwood North themselves.', body:
+        UI.note('<ul class="ucs-g"><li>Invite learners to your online account by email. When you do this the learner will add their own details. You can also resend the link below.</li><li>Alternatively, you can now provide any user with a “magic link” where they will be able to request to join your online account.</li><li>The magic link will take learners to a screen where they add all their details and request to join your account! <b>You will then need to approve the learners access.</b></li></ul><p>Approve or decline them under <a class="lnk" href="#ucsJoin">Join requests</a>.</p>', 'violet', 'info') + '<style>.ucs-g{margin:0 0 8px;padding-left:18px;display:grid;gap:6px;list-style:disc}</style><div style="height:16px"></div>' + /* J33 VTH-003: live's own wording */
+        '<form class="frm frm--3" novalidate id="ucsInvF"><label class="fld" for="ucsEm"><span class="fld__l">Email&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="ucsEm" type="email" placeholder="learner@email.co.uk" required><small class="fld__h" id="ucsEmH" hidden>Enter a valid email address, like name@example.co.uk.</small></label>' +
+        '<label class="fld" for="ucsExp"><span class="fld__l">Link expiry</span><select id="ucsExp"><option>Never</option><option>24 hours</option><option>7 days</option></select></label>' +
+        '<div class="frm__f" style="grid-column:auto;align-self:end;justify-content:flex-start"><button type="submit" class="btn btn--sm btn--primary">Send Invite Link</button><button type="button" class="btn btn--sm btn--white" id="ucsCopy">' + LMS_IC('link') + 'Copy Invite Link</button></div></form>' + /* J19 S29 */
+        '<div style="height:16px"></div>' + UI.table(UCS.inv) });
+      P[1] += UI.card({ t: 'Search by unique code', body: UI.form({ cols: 3, submit: 'Search', ok: 'One learner found: Grace Thompson (bwn-adult-learner-348284).', fields: [{ t: 'Unique code', ph: 'e.g. bwn-adult-learner-348284', req: 1 }, { t: 'Or email', type: 'email', ph: 'name@company.co.uk' }, { t: 'Date of birth', type: 'date', help: 'Helps us find the right person' }] }) });
+      P[0] += UI.card({ id: 'ucsJoin', t: 'Join requests', sub: 'Learners who asked to join Brightwood North', body: UI.table({ id: 'ucsR', caption: 'Join requests', rows: reqs, size: 8, cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Unique code', k: 'code' }, { t: 'Job role', k: 'role' }, { t: 'Sent', k: 'when' }, { t: 'Status', f: function (p) { return UI.badge(p.st); } }],
+        filters: [{ k: 'st', t: 'Status', opts: ['Pending', 'Accepted', 'Declined'] }], acts: [{ t: 'View request', ic: 'chev', pop: 'ucsReq' }] }) });
+      return UI.tabs({ id: 'ucsTb', label: 'Learners', active: { learner: 1, password: 2 }[c.q.get('tab')] || 0, items: ['Invite Learners', 'Learner', 'Add Default Password'].map(function (t, i) { return { t: t, body: '<div class="stack">' + P[i] + '</div>' }; }) }); })();
+  },
+  mount: function (el, c) {
+    var last = null;
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-pop="ucsDel"]'); if (b) last = b.dataset.rid; });
+    UCS.delMany = function () { var ids = UCS.picked().map(function (r) { return r.id; }); UCS.inv.rows = UCS.inv.rows.filter(function (r) { return ids.indexOf(r.id) < 0; }); UCS.inv.sel = {}; UCS.keep(); UI.setQ('ucsI', UCS.inv.q || ''); };
+    el.addEventListener('click', function (e) { if (!e.target.closest('[data-ucs-rsm]')) return; var n = UCS.picked().length; UCS.inv.sel = {}; UI.redraw('ucsI'); c.toast('Invite link sent again to ' + n + ' learner' + (n === 1 ? '' : 's') + '.'); });
+    el.addEventListener('click', function (e) { var a = e.target.closest('a[href="#ucsJoin"]'); if (a) { e.preventDefault(); el.querySelector('#ucsJoin').scrollIntoView({ block: 'start', behavior: 'smooth' }); } });
+    UCS.del = function () { delete UCS.inv.sel[last]; UCS.inv.rows = UCS.inv.rows.filter(function (r) { return r.id !== last; }); UCS.keep(); UI.setQ('ucsI', UCS.inv.q || ''); };
+    /* J19 S28/S30: Search applies the box, Clear empties it; Export gives a CSV of the learners shown */
+    el.addEventListener('click', function (e) { var g = e.target.closest('[data-ucs-go]'), x = e.target.closest('[data-ucs-clr]'), ex = e.target.closest('[data-ucs-exp]');
+      if (g || x) { var id = (g || x).dataset.ucsGo || x.dataset.ucsClr, q = el.querySelector('[data-tq="' + id + '"]'); if (x && q) q.value = ''; UI.setQ(id, q ? q.value : ''); return; }
+      if (ex) { var w = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }; UI.download('learners-brightwood-north.csv', 'name,username,email,unique_code,status\r\n' + lrnRows().map(function (p) { return [p.name, p.user, p.email, p.code, p.act].map(w).join(','); }).join('\r\n') + '\r\n'); c.toast('learners-brightwood-north.csv downloaded.'); } });
+    function lrnRows() { var q = (el.querySelector('[data-tq="ucsL"]') || {}).value || ''; q = q.toLowerCase(); return UI.data.people.slice(0, 60).map(function (p, i) { return Object.assign({ act: p.status === 'Archived' || i % 9 === 4 ? 'Inactive' : 'Active' }, p); }).filter(function (p) { return !q || [p.name, p.user, p.email, p.code].join(' ').toLowerCase().indexOf(q) > -1; }); }
+    el.querySelector('#ucsCopy').addEventListener('click', function () { var u = 'https://www.vocationaltraininghub.com/join/brightwood-north?invite=BWN-7Q4K2'; if (navigator.clipboard) navigator.clipboard.writeText(u).catch(function () {}); c.toast('Invite link copied: ' + u); });
+    var pwF = el.querySelector('#ucsPwF'), pwOn = el.querySelector('#ucsPwOn'), pw = el.querySelector('#ucsPw');
+    pwOn.addEventListener('change', function () { pw.disabled = !this.checked; el.querySelector('#ucsPwL').firstChild.textContent = this.checked ? 'On' : 'Off'; });
+    pwF.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); var ok = !pwOn.checked || pw.value.trim().length >= 8; pw.classList.toggle('is-bad', !ok); el.querySelector('#ucsPwH').className = 'fld__h' + (ok ? '' : ' promo__msg is-bad'); if (!ok) { pw.focus(); return; } c.toast(pwOn.checked ? 'Default password saved.' : 'Default password turned off.'); });
+    /* J24 S-026: the red message goes away as soon as the address is right; invites sent stay in the list in this tab */
+    el.querySelector('#ucsEm').addEventListener('input', function () { if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(this.value.trim())) { this.classList.remove('is-bad'); this.removeAttribute('aria-invalid'); el.querySelector('#ucsEmH').hidden = true; } });
+    el.querySelector('#ucsAuto').addEventListener('change', function () { c.toast('Auto Archive ' + (this.checked ? 'on' : 'off') + '. Press Save to keep it.'); });
+    var f = el.querySelector('#ucsInvF');
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var em = f.querySelector('#ucsEm'), h = f.querySelector('#ucsEmH'), v = em.value.trim(), ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+      em.classList.toggle('is-bad', !ok); if (ok) em.removeAttribute('aria-invalid'); else em.setAttribute('aria-invalid', 'true'); h.hidden = ok;
+      if (!ok) { em.focus(); return; }
+      var exp = f.querySelector('#ucsExp').value;
+      UCS.inv.rows.unshift({ id: 'n' + Date.now(), email: v, st: 'Pending', when: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }); UCS.keep(); UCS.inv.fv = {}; var sf = el.querySelector('[data-tf="ucsI"]'); if (sf) sf.value = '';
+      UI.setQ('ucsI', ''); var q = el.querySelector('[data-tq="ucsI"]'); if (q) q.value = '';
+      em.value = ''; c.toast('Invite link sent to ' + v + (exp === 'Never' ? ' (never expires).' : ' (expires in ' + exp + ').'));
+      var top = el.querySelector('[data-table="ucsI"] tbody tr'); if (top) top.scrollIntoView({ block: 'center' }); /* J24 S-026: show the invite that was just sent */
+    });
+  }
+});
+</script>
+</body>
+</html>

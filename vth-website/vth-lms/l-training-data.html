@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Training Data · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+PAGE({
+  id: 'I26', path: '/training-data', title: 'Training Data', roles: ['company', 'individual'],
+  pops: {
+    tdShare: { code: 'I26', t: 'Share your training data', ic: 'link', body: function (c) { var co = c.role === 'company'; return UI.form({ cols: 1, submit: false, fields: [{ t: 'Share with', type: 'radio', opts: co ? ['My employer (Brightwood North)', 'Someone else by email'] : ['Someone else by email'] }, { t: co ? 'Email (if someone else)' : 'Email', id: 'tdEm', type: 'email', ph: 'name@company.co.uk' }, { t: 'Include', id: 'tdInc', type: 'select', opts: ['All training data', 'VTH courses only', 'External training only'] }, { t: 'Link works for', id: 'tdDays', type: 'select', opts: ['7 days', '30 days', '90 days'] }] }); },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Share', kind: 'primary', run: function () { var m = document.getElementById('tdEm'), w = document.querySelector('#popBox input[type=radio]:checked'); if (/^My employer/.test(w.value) || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.value.trim())) { var ow = /^My employer/.test(w.value); LC.shareAdd({ to: ow ? 'Brightwood North' : m.value.trim(), email: ow ? 'training@brightwood.co.uk' : m.value.trim(), what: document.getElementById('tdInc').value, days: parseInt(document.getElementById('tdDays').value, 10) }); var l = LC.shares(); TDL.rows = l; if (TDL._all) TDL._all = l; UI.redraw('tdL'); var n = document.querySelector('#view [role=tab] em'); if (n) n.textContent = l.length; return; } m.classList.add('is-bad'); m.setAttribute('aria-invalid', 'true'); m.focus(); LMSAPP.toast('Please enter a valid email address.'); return false; }, done: 'Training data shared. (Prototype: nothing was sent.)' }] }
+  },
+  mount: function (v, c) { if (LC.mount) LC.mount.apply(this, arguments);
+    v.addEventListener('click', function (e) { if (!e.target.closest('[data-td-exp]')) return; var w = function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; };
+      UI.download('training-data.csv', '\ufefftraining,provider,type,date,hours,evidence\r\n' + window.__TDR.map(function (r) { return [r.t, r.src, r.type, r.date, r.hrs, r.ev].map(w).join(','); }).join('\r\n') + '\r\n'); c.toast('Training data downloaded.'); });
+    v.addEventListener('click', function (e) { if (!e.target.closest('[data-td-go]')) return; var q = v.querySelector('[data-tq="tdL"]'); if (!q) return; q.dispatchEvent(new Event('input', { bubbles: true }));
+      setTimeout(function () { var n = v.querySelectorAll('[data-table="tdL"] tbody tr:not(:has(.tbl__empty))').length; c.toast(n ? 'Showing ' + n + (n === 1 ? ' shared link.' : ' shared links.') : 'No shared links match your search.'); }, 0); }); },
+  render: function (c) {
+    var D = UI.data, ext = ['First Aid at Work', 'NVQ Level 3 Health and Social Care', 'Fire Marshal training', 'Medication Competency'];
+    var rows = LC.courses.filter(function (x) { return x.status === 'Completed'; }).map(function (x, i) { return { id: x.id, t: x.t, src: 'VTH', type: 'Online', date: x.doneOn, hrs: x.cpd, ev: 'Certificate ' + x.certNo }; })
+      .concat(ext.map(function (t, i) { return { id: 900 + i, t: t, src: ['St John Ambulance', 'Leeds City College', 'In-house', c.role === 'individual' ? 'Previous employer' : 'Brightwood North'][i], type: i === 1 ? 'Qualification' : 'Face to face', date: D.date(i * 40 + 30, 1), hrs: [18, 120, 6, 4][i], ev: 'Uploaded document' }; }));
+    window.__TDR = rows;
+    /* J17 row 34: live "Share Your Training Data" = log of shared links (Share Link, search, Select Date, status, Search / Reset). Our training list kept as the second tab. */
+    var log = LC.shares(); /* J75 C-188: the same links, dates and views as Share My Training */
+    var shared = UI.table(window.TDL = { id: 'tdL', caption: 'Shared training data', rows: log, size: 8, ph: 'Search', reset: 1, tools: [{ t: 'Search', kind: 'primary', ic: 'search', attr: ' data-td-go' }] /* QA R2 Part B gap #34: live "Search, Reset" */, range: { k: 'iso', t: 'Select Date' }, filters: [{ k: 'op', t: 'Status', opts: ['Not Opened', 'Opened', 'Stopped', 'Expired'] }],
+      cols: [{ t: 'Sr.No', k: 'n', num: 1 }, { t: 'Recipient name', f: function (r) { return '<b>' + UI.esc(r.to) + '</b>'; } }, { t: 'Recipient email', f: function (r) { return UI.esc(r.email); } }, { t: 'Date sent', k: 'sent' }, { t: 'Link expiry date', k: 'exp' }, { t: 'Status', f: function (r) { return UI.badge(r.op, r.op === 'Opened' ? 'mint' : r.op === 'Not Opened' ? 'yellow' : 'grey') + (r.views ? '<small class="muted" style="display:block">' + r.views + (r.views === 1 ? ' view' : ' views') + '</small>' : ''); } }] });
+    return UI.head({ eyebrow: 'System', title: 'Training Data', acts: [{ t: 'Export', ic: 'file', attr: ' data-td-exp' }] }) + LC.profNav(c, 'Training Data') +
+      /* J22 I-072: live banner; Export gives a real file */
+      '<section class="card blk td-ban"><span class="td-ban__i" aria-hidden="true">' + UI.icon('link') + '</span><div><h2>Share Your Training Data</h2><p>Easily share a verified record of your learning achievements with external recipients like potential employers or educational institutions. Showcase the skills and knowledge you’ve gained through Vocational Training Hub to open new opportunities.</p></div>' + UI.btn({ t: 'Share Link', kind: 'primary', ic: 'link', pop: 'tdShare' }) + '</section><div style="height:18px"></div>' +
+      UI.tabs({ label: 'Training data', items: [{ t: 'Shared links', n: log.length, body: '<div class="td-clip">' + shared + '</div><style>.td-clip{overflow-x:clip}</style>' }, { t: 'Training records', body:
+      '<div class="stack">' + UI.stats([{ t: 'Training records', v: String(rows.length), sub: 'VTH and external', tone: 'violet', ic: 'notes' }, { t: 'Total hours', v: String(rows.reduce(function (a, r) { return a + r.hrs; }, 0)), sub: 'all time', tone: 'yellow', ic: 'clock' }, { t: 'External', v: String(ext.length), sub: c.role === 'individual' ? 'added by you' : 'added by you or your employer', tone: 'lav', ic: 'building' }]) +
+      UI.table({ id: 'tdT', caption: 'Training data', rows: rows, size: 10, ph: 'Search training', filters: [{ k: 'src', t: 'Provider', opts: ['VTH', 'St John Ambulance', 'Leeds City College', 'In-house', c.role === 'individual' ? 'Previous employer' : 'Brightwood North'] }, { k: 'type', t: 'Type', opts: ['Online', 'Face to face', 'Qualification'] }],
+        cols: [{ t: 'Training', f: function (r) { return '<b>' + UI.esc(r.t) + '</b>'; } }, { t: 'Provider', k: 'src' }, { t: 'Type', k: 'type' }, { t: 'Date', k: 'date' }, { t: 'Hours', k: 'hrs', num: 1 }, { t: 'Evidence', k: 'ev' }] }) + '</div>' }] });
+  }
+});
+</script>
+</body>
+</html>

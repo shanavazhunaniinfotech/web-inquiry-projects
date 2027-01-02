@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GDPR & Privacy · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'I30', path: '/gdpr-privacy', title: 'GDPR & Privacy', roles: ['master', 'sub', 'company', 'individual'],
+  pops: { gdDel: { code: 'I30', t: function (c) { return c.role === 'master' ? 'Delete the master account?' : 'Delete your account?'; }, tone: 'coral', ic: 'trash',
+    /* J9 VTH-008: Master impact warning + type DELETE safeguard (wording assumed, PM ruling 21 Dec) */
+    body: function (c) { return c.role !== 'master' ? '<p class="pop__lead">We’ll delete your account and data within 30 days. This can’t be undone.</p>'
+      : '<p class="pop__lead">This is the master account for Brightwood Care Group.</p><div class="note note--coral">' + UI.icon('alert') + '<div><b>This affects everyone linked to it</b><p>Deleting the master account also affects every sub account and learner linked to it. Training records are still kept for 7 years, as our privacy notice explains.</p></div></div>' +
+        '<label class="fld" for="gdDelWord" style="margin-top:14px"><span>Type DELETE to confirm</span><input id="gdDelWord" autocomplete="off" data-confirm-word="DELETE" aria-describedby="gdDelHelp"></label><p class="pop__small" id="gdDelHelp">The Delete button turns on once you type DELETE in capitals.</p>'; },
+    acts: function (c) { return [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete account', kind: 'danger', done: 'Request received. We’ll email you to confirm.', disabled: c.role === 'master' }]; } } },
+  render: function (c) {
+    return UI.head({ eyebrow: 'Settings', title: 'GDPR & privacy', intro: 'How we use your data, and the choices you have.' }) + '<div class="row2">' +
+      UI.card({ t: 'Your privacy choices', body: UI.form({ cols: 1, submit: 'Save choices', ok: 'Privacy choices saved.', fields: [{ t: 'Share my training record with my employer', type: 'switch', val: 1 }, { t: 'Let other employers verify my certificates', type: 'switch', val: 1 }, { t: 'Send me news and offers', type: 'switch' }, { t: 'Analytics cookies', type: 'switch' }] }) }) +
+      '<div class="stack">' + UI.card({ t: 'Read more', body: '<ul class="list"><li><button type="button" class="lnk" data-pop="privacy">Privacy policy</button></li><li><button type="button" class="lnk" data-pop="gdpr">GDPR statement</button></li><li><button type="button" class="lnk" data-pop="terms">Terms & Conditions</button></li></ul>' }) +
+      UI.card({ t: 'Delete account', tone: 'lav', sub: 'Remove your account and data.', acts: [{ t: 'Delete account', kind: 'danger', pop: 'gdDel' }], body: '' }) + '</div></div>';
+  }
+});
+</script>
+</body>
+</html>

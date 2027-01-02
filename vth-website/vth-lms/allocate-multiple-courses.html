@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Allocate Multiple Courses · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+var AM = {};
+PAGE({
+  id: 'S17', path: '/allocate-multiple-courses', title: 'Allocate Multiple Courses', roles: ['sub'],
+  pops: {
+    amBal: { code: 'S17', t: 'Bundle balance', ic: 'bag', body: function () { return UI.table({ id: 'amB', caption: 'Bundles', search: false, size: 10, rows: AM.B.map(function (b) { return { b: b.t, n: b.bal, e: b.exp }; }), cols: [{ t: 'Bundle', k: 'b' }, { t: 'Balance', k: 'n' }, { t: 'Expires', k: 'e' }] }); } },
+    amCredit: { code: 'S17', t: 'Credit details', ic: 'bag', body: function () { var s = AM.sum(); return UI.kv([['Bundle', s.b], ['Courses chosen', String(s.c)], ['Learners chosen', String(s.l)], ['Credits needed', String(s.c * s.l)]]); } },
+    amSource: { code: 'S17', t: 'Credit source', ic: 'bag', body: function () { return UI.kv([['Bundle', AM.sum().b], ['Bought by', 'Brightwood Care Group (Master)'], ['Shared with', 'Brightwood North']]); } },
+    amIssue: { code: 'S17', t: 'Credit problem', tone: 'coral', ic: 'alert', body: function () { return UI.tabs({ pills: 1, label: 'Credit issue', items: [{ t: 'Expired', body: '<p>This subscription expired on 30 Nov 2026.</p>' }, { t: 'Suspended', body: '<p>This bundle is suspended.</p>' }, { t: 'No credits', body: '<p>No credits left in this bundle.</p>' }, { t: 'EYS', body: '<p>This course needs an Early Years bundle.</p>' }, { t: 'Too few', body: '<p>You need 24 credits and have 18.</p>' }] }); }, acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Go to the Shop', kind: 'primary', done: 'Opening the Shop…' }] },
+    amLow: { code: 'S17', t: 'Your subscription is running low', tone: 'yellow', ic: 'bag', body: '<p class="pop__lead">This uses 3 of your last 3 subscription places.</p>', acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Continue', kind: 'primary', done: 'Courses allocated.' }] },
+    amErr: { code: 'S17', t: 'Something went wrong', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">We couldn’t allocate 1 of the courses. Nothing was charged for it. Please try again or raise a ticket.</p>' },
+    amManage: { code: 'S17', t: 'Manage Learner', ic: 'users', wide: 1, body: function () { var L = AM.learners(); return L.length ? '<p class="pop__lead">' + L.length + ' learner' + (L.length === 1 ? '' : 's') + ' will get these courses. Untick anyone you want to leave out.</p>' + UI.table({ id: 'amML', caption: 'Chosen learners', size: 6, rows: L, cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Learner type', k: 'ltype' }], acts: [{ t: 'Leave out', ic: 'minus', attr: ' data-amout="1"' }] }) : '<p class="pop__lead">No learners chosen yet. Pick learners or a learner group first.</p>'; } },
+    amCourses: { code: 'S17', t: 'View Courses', ic: 'book', wide: 1, body: function () { var C = AM.courses(); return C.length ? UI.table({ id: 'amVC', caption: 'Chosen courses', size: 6, search: false, rows: C, cols: [{ t: 'Course', k: 't' }, { t: 'Category', k: 'cat' }, { t: 'Credits each', k: 'cr', num: 1 }] }) : '<p class="pop__lead">No courses chosen yet. Tick courses in the list first.</p>'; } },
+    amConfirm: { code: 'S17', t: 'Confirm allocation', ic: 'check', body: function () { var s = AM.sum(); return '<p class="pop__lead">Allocate <b>' + s.c + ' course' + (s.c === 1 ? '' : 's') + '</b> to <b>' + s.l + ' learner' + (s.l === 1 ? '' : 's') + '</b> from your <b>' + s.b + '</b>?</p>' + UI.kv([['Credits needed', String(s.c * s.l)], ['Due date', AM.due() || 'None']]); },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1, done: 'Nothing was allocated.' }, { t: 'Confirm', kind: 'primary', run: function () { /* J18 L30: the bundle's balance goes down for this session; not enough left = nothing allocated */
+        var s = AM.sum(), b = AM.bundle && AM.bundle(); if (!b || b.k === 'big') { AM.msg = (s.c * s.l) + ' course allocations made' + (b ? ' from free courses; no credits used.' : '.'); return; }
+        var need = b.u === 'credits' ? s.c * s.l : s.l, left = AM.left(b); if (need > left) { LMSAPP.toast('You need ' + need + ' ' + b.u + ' and have ' + left + ' in your ' + b.t + '. Nothing was allocated.'); return false; }
+        if (b.k === 'onl') LMSSHOP.move('credits', -need); else LMSSHOP.move('am-' + b.k, -need); AM.sync(); AM.msg = (s.c * s.l) + ' course allocations made. ' + need + ' ' + b.u + ' used; ' + AM.left(b) + ' left in your ' + b.t + '.'; },
+      done: function () { return AM.msg || 'Courses allocated.'; } }] }
+  },
+  render: function (c) {
+    var D = UI.data, CAT = ['Mandatory', 'Clinical', 'Safeguarding', 'Health and Safety', 'Specialist'];
+    AM.B = [
+      { k: 'spec', t: 'Specialist Bundle', d: 'Adult Care: 12 credits · Early Years: 4 credits · Foster Care: 0 credits', bal: '16 credits', exp: 'Never' },
+      { k: 'prem', t: 'Premium Value Bundle', d: '42 courses and 25 learners included', bal: '25 learners', exp: '30 Jun 2027' },
+      { k: 'subs', t: 'Subscription Bundle', d: '14 places left on your subscription', bal: '14 places', exp: '31 Mar 2027' },
+      { k: 'onl', t: 'Buy Online Credits', d: LMSSHOP.bal('credits').toLocaleString('en-GB') + ' online credits', bal: LMSSHOP.bal('credits').toLocaleString('en-GB') + ' credits', exp: 'Never' },
+      { k: 'big', t: 'The Big Initiative Free Courses', d: 'Free courses, no credits needed', bal: 'Free', exp: 'Never' },
+      { k: 'int', t: 'Internal Credits', d: '9 internal credits', bal: '9 credits', exp: 'Never' },
+      { k: 'multi', t: 'Multi Credits', d: '120 credits usable across sectors', bal: '120 credits', exp: 'Never' },
+      { k: 'mand', t: 'Mandatory Care Bundle', d: '18 credits (from your Mandatory bundle)', bal: '18 credits', exp: '30 Jun 2027 (yearly bundle)' }];
+    AM.Cr = { id: 'amC', noTop: 1, /* J33 VTH-026 */ caption: 'Courses', rows: D.courses.map(function (t, i) { return { id: i, t: t, cr: 1 + i % 2, cat: CAT[i % 5] }; }), size: 8, select: true, ph: 'Search courses', cols: [{ t: 'Course', k: 't' }, { t: 'Category', k: 'cat' }, { t: 'Credits each', k: 'cr', num: 1 }], empty: 'No courses match this category.' };
+    AM.allC = AM.Cr.rows.slice();
+    AM.Lr = { id: 'amL', noTop: 1, caption: 'Learners', rows: D.people.slice(0, 60).map(function (p) { return Object.assign({}, p, { ltype: p.id % 11 === 0 ? 'Parent' : p.id % 7 === 0 ? 'Young People' : 'Adult' }); }), size: 8, select: true, ph: 'Search learners', cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Learner type', k: 'ltype' }, { t: 'Job role', k: 'role' }], filters: [{ k: 'role', t: 'Job role', opts: ['Care Assistant', 'Senior Carer', 'Nurse', 'Support Worker'] }], empty: 'No learners match.' };
+    AM.allL = AM.Lr.rows.slice();
+    AM.GR = [['Night staff', 0, 14], ['New starters Dec 2026', 14, 9], ['Leeds team', 10, 41], ['Senior carers', 20, 18], ['Medication trained', 25, 22], ['Kitchen staff', 40, 6]];
+    var opt = function (b, i) { return '<label class="opt am-b"><input type="radio" name="amBundle" value="' + b.k + '"' + (i === 0 ? '' : '') + '><span><b>' + b.t + '</b><small class="muted">' + b.d + '</small></span></label>'; };
+    return '<style>.am-bs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.am-b span{display:flex;flex-direction:column;gap:2px}.am-mode{display:flex;gap:12px;flex-wrap:wrap}.am-acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}.am-f .frm__f{justify-content:flex-start;gap:12px}.sumbox .am-acts .btn{flex:1 1 auto;justify-content:center;white-space:normal;text-align:center}.sumbox .pop__small{margin-top:16px}</style>' +
+      UI.head({ eyebrow: 'Courses', title: 'Allocate multiple courses', intro: 'Give several courses to several learners in one go.', acts: [{ t: 'Bundle balance', ic: 'bag', pop: 'amBal' }] }) +
+      '<div class="stack">' + UI.card({ t: 'Pick the bundle you wish to allocate', body: '<div class="am-bs" role="radiogroup" aria-label="Bundle">' + AM.B.map(opt).join('') + '</div>' }) +
+      '<div class="row2"><div class="stack">' +
+      UI.card({ t: 'Allocate Courses To Learner', body: '<div class="am-mode" role="radiogroup" aria-label="Allocate to"><label class="opt opt--sm"><input type="radio" name="amTo" value="l" checked><span>Learner</span></label><label class="opt opt--sm"><input type="radio" name="amTo" value="g"><span>Learner Group</span></label></div><div style="height:14px"></div>' +
+        '<div class="am-f">' + UI.form({ cols: 2, submit: 'Search', fields: [{ t: 'Category', id: 'amCat', type: 'select', opts: ['All Categories'].concat(CAT) }, { t: 'Learner type', id: 'amLt', type: 'select', opts: ['All', 'Adult', 'Young People', 'Parent'] }] }) + '</div>' +
+        '<div data-amto="l"><div class="am-acts" style="margin:14px 0"><span class="fld__l" style="align-self:center">Select Learner</span><button type="button" class="btn btn--sm btn--white" data-amall="1">Select All</button></div>' + UI.table(AM.Lr) + '</div>' +
+        '<div data-amto="g" hidden><label class="fld" for="amGrp" style="margin-top:14px"><span class="fld__l">Select Learner Group</span><select id="amGrp"><option value="">Select Learner Group</option>' + AM.GR.map(function (g, i) { return '<option value="' + i + '">' + g[0] + ' (' + g[2] + ' learners)</option>'; }).join('') + '</select></label></div>' }) +
+      UI.card({ t: 'Choose courses', sub: '<span id="amBl">Select a bundle first</span>', body: UI.table(AM.Cr) }) + '</div>' +
+      '<aside class="card blk sumbox"><h2>Summary</h2>' + '<div id="amSum"></div>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'Due date', id: 'amDue', type: 'date' }, { t: 'Send learners an email', type: 'check', val: 1 }] }) +
+      '<div class="am-acts"><button type="button" class="btn btn--primary" id="amGo">Select Bundle To allocate Courses</button></div><div class="am-acts"><button type="button" class="btn btn--sm btn--white" data-pop="amManage">Manage Learner</button><button type="button" class="btn btn--sm btn--white" data-pop="amCourses">View Courses</button></div>' +
+      '<p class="pop__small"><button type="button" class="lnk" data-pop="amCredit">Credit details</button> · <button type="button" class="lnk" data-pop="amSource">Credit source</button> · <button type="button" class="lnk" data-pop="amIssue">Credit problems</button> · <button type="button" class="lnk" data-pop="amLow">Low subscription</button> · <button type="button" class="lnk" data-pop="frozen">Frozen account</button> · <button type="button" class="lnk" data-pop="amErr">Other error</button></p></aside></div></div>';
+  },
+  mount: function (el, c) {
+    var D = UI.data, sel = function (o) { return Object.keys(o.sel).filter(function (k) { return o.sel[k]; }); }, out = {};
+    var mode = function () { return el.querySelector('[name=amTo]:checked').value; };
+    var bundle = function () { var b = el.querySelector('[name=amBundle]:checked'); return b ? AM.B.filter(function (x) { return x.k === b.value; })[0] : null; };
+    AM.bundle = bundle;
+    /* J18 L30: each bundle's balance = its demo figure + this session's allocations; labels, the summary and Bundle balance follow */
+    AM.B.forEach(function (b) { var m = /^(\d[\d,]*) (\w+)/.exec(b.bal); b.n0 = m ? +m[1].replace(/,/g, '') : null; b.u = m ? m[2] : ''; b.d0 = b.d; });
+    AM.left = function (b) { return b.k === 'onl' ? LMSSHOP.bal('credits') : b.n0 == null ? Infinity : b.n0 + LMSSHOP.adj('am-' + b.k); };
+    AM.sync = function () { AM.B.forEach(function (b) { if (b.n0 == null) return; var n = AM.left(b); b.bal = n.toLocaleString('en-GB') + ' ' + b.u; b.d = b.d0.indexOf(String(b.n0)) === 0 ? n.toLocaleString('en-GB') + b.d0.slice(String(b.n0).length) : b.d0;
+      var i = el.querySelector('[name=amBundle][value="' + b.k + '"]'), sm = i && i.parentNode.querySelector('small'); if (sm) sm.textContent = b.d; }); if (typeof draw === 'function') draw(); };
+    AM.sync();
+    AM.learners = function () { var L; if (mode() === 'g') { var g = AM.GR[el.querySelector('#amGrp').value]; L = []; if (g) for (var k = 0; k < g[2]; k++) L.push(AM.allL[(g[1] + k) % 60]); } else { var ids = sel(AM.Lr); L = AM.allL.filter(function (p) { return ids.indexOf(String(p.id)) > -1; }); } return L.filter(function (p) { return !out[p.id]; }); };
+    AM.courses = function () { var ids = sel(AM.Cr); return AM.allC.filter(function (r) { return ids.indexOf(String(r.id)) > -1; }); };
+    AM.due = function () { var v = el.querySelector('#amDue').value; return v ? new Date(v).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+    AM.sum = function () { var b = bundle(); return { b: b ? b.t : 'No bundle chosen', c: AM.courses().length, l: AM.learners().length }; };
+    var draw = function () { var s = AM.sum(), b = bundle(); el.querySelector('#amSum').innerHTML = UI.kv([['Bundle', UI.esc(s.b)], ['Courses', String(s.c)], ['Learners', String(s.l)], ['Credits needed', String(s.c * s.l)]]);
+      el.querySelector('#amGo').textContent = b ? 'Allocate Courses' : 'Select Bundle To allocate Courses'; el.querySelector('#amBl').textContent = b ? b.t + ' · ' + b.bal : 'Select a bundle first'; };
+    el.addEventListener('change', function (e) { var t = e.target;
+      if (t.name === 'amTo') [].forEach.call(el.querySelectorAll('[data-amto]'), function (x) { x.hidden = x.dataset.amto !== t.value; });
+      if (t.name === 'amBundle') c.toast(bundle().t + ' selected.');
+      if (t.id === 'amGrp' && t.value) c.toast(AM.GR[t.value][0] + ' selected (' + AM.GR[t.value][2] + ' learners).');
+      setTimeout(draw, 0); });
+    el.querySelector('.am-f form').addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation();
+      var cat = el.querySelector('#amCat').value, lt = el.querySelector('#amLt').value;
+      AM.Cr.rows = AM.allC.filter(function (r) { return cat === 'All Categories' || r.cat === cat; }); UI.setQ('amC', AM.Cr.q || '');
+      AM.Lr.rows = AM.allL.filter(function (p) { return lt === 'All' || p.ltype === lt; }); UI.setQ('amL', AM.Lr.q || '');
+      c.toast(AM.Cr.rows.length + ' courses and ' + AM.Lr.rows.length + ' learners found.'); });
+    el.addEventListener('click', function (e) { var t = e.target;
+      if (t.closest('[data-amall]')) { AM.Lr.rows.forEach(function (p) { AM.Lr.sel[p.id] = true; }); UI.setQ('amL', AM.Lr.q || ''); draw(); c.toast(AM.Lr.rows.length + ' learners selected.'); return; }
+      if (t.closest('#amGo')) { var s = AM.sum(); if (!bundle()) { c.toast('Pick the bundle you wish to allocate first.'); el.querySelector('[name=amBundle]').focus(); return; } if (!s.l) { c.toast('Select at least one learner or a learner group.'); return; } if (!s.c) { c.toast('Tick at least one course.'); return; } LMSAPP.openPop('amConfirm', t.closest('#amGo')); }
+    });
+    document.addEventListener('click', function (e) { var o = e.target.closest('[data-amout]'); if (o) { out[o.dataset.rid] = 1; LMSAPP.closePop('Learner left out of this allocation.'); draw(); } });
+    draw();
+  }
+});
+</script>
+</body>
+</html>

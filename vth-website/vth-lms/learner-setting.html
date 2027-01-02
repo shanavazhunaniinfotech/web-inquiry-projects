@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Learner Setting · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+/* J19 M48: live learner name links open the Learner Setting page (/settings/<username>) with Profile | Course Status | One Page Profile | Certificates.
+   Profile fields follow the tester's live screenshot (1ubCBoMPqdx7) down to Address Line 1; the location fields follow the live profile-permission list. The other three tabs wait for the PM's live capture. */
+PAGE({
+  id: 'J19 M48', path: '/learner-setting', title: 'Learner Setting', roles: ['master', 'sub'],
+  render: function (c) {
+    var D = UI.data, u = (location.search.match(/[?&]learner=([^&]+)/) || [])[1], p = D.people.filter(function (x) { return x.user === decodeURIComponent(u || ''); })[0] || D.people[0], i = D.people.indexOf(p);
+    var prof = '<form class="frm" novalidate id="lsForm">' + UI.form({ submit: false, fields: [
+        { t: 'Username', val: p.user, dis: 1, help: 'Usernames can’t be changed.' }, { t: 'Unique Code', val: p.code },
+        { t: 'First Name', val: p.name.split(' ')[0], dis: 1, req: 1 }, { t: 'Last Name', val: p.name.split(' ').slice(1).join(' '), dis: 1, req: 1, help: '<a href="#" class="lnk" data-toast="You can now edit the learner’s name.">Edit Name</a>' },
+        { t: 'Enter Your Full Job Title', type: 'combo', val: p.role, ph: 'Search or type your job title…', opts: ['Nurse', 'Care Assistant', 'Senior Carer', 'Support Worker', 'Team Leader', 'Registered Manager'], req: 1, full: 1, help: 'Please avoid using abbreviations <b>(e.g., SSW)</b>. Enter your full job title for better results.' },
+        { t: 'Email Address To Use For All Notifications', type: 'email', val: p.email, req: 1, full: 1 }, { t: 'Use your email', type: 'check', full: 1 },
+        { t: 'Secondary Email', type: 'email', ph: 'Not set by the learner yet', dis: 1, full: 1 },
+        { t: 'New Password', type: 'password', ph: 'Enter New Password', full: 1 }, { t: 'Confirm Password', type: 'password', ph: 'Enter Confirm Password', full: 1 },
+        { t: 'Email learner and administrator copy of login details', type: 'check', full: 1 },
+        { t: 'Mobile Number', type: 'tel', ph: 'Mobile Number', req: 1, na: 1, full: 1 }, { t: 'Landline Number', type: 'tel', ph: 'Landline Number', req: 1, na: 1, full: 1 },
+        { t: 'Address Line 1', ph: 'Address Line 1', full: 1 } ].concat(UI.loc({ g: 'lsloc', uk: 1, req: 0, val: { c: 'England' } })).concat([{ t: 'Postcode', ph: 'e.g. LS6 2QT' }]) }) +
+      '<div class="frm__f" style="margin-top:12px"><button type="submit" class="btn btn--sm btn--primary">Save</button></div></form>';
+    var crs = D.courses.slice(i % 20, i % 20 + 6).map(function (t, k) { var st = ['Completed', 'In Progress', 'Not Started'][k % 3]; return { id: k, t: t, st: st, on: D.date(k + i, 4), done: st === 'Completed' ? D.date(k + i, 2) : '' }; });
+    return UI.head({ eyebrow: 'Learners', title: 'Learner Setting', intro: UI.esc(p.name) + ' · ' + UI.esc(p.user) }) + UI.tabs({ label: 'Learner setting', active: { courses: 1, onepage: 2, certificates: 3 }[c.q.get('tab')] || 0 /* S-058 */, items: [
+      { t: 'Profile', body: UI.card({ body: prof }) },
+      { t: 'Course Status', body: UI.card({ body: UI.table({ id: 'lsC', caption: 'Course status', rows: crs, ph: 'Search courses', cols: [{ t: 'Course', k: 't' }, { t: 'Date Allocated', k: 'on' }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }, { t: 'Date Completed', k: 'done' }] }) }) },
+      { t: 'One Page Profile', body: UI.card({ body: UI.form({ cols: 1, submit: false, fields: ['Question 1', 'Question 2', 'Question 3', 'Question 4'].map(function (q) { return { t: q, type: 'textarea', ph: 'Not answered by the learner yet', dis: 1 }; }) }) }) },
+      { t: 'Certificates', body: UI.card({ body: UI.table({ id: 'lsCert', caption: 'Certificates', rows: crs.filter(function (r) { return r.st === 'Completed'; }), search: false, cols: [{ t: 'Course', k: 't' }, { t: 'Completed', k: 'done' }], acts: [{ t: 'Download certificate', ic: 'download', toast: 'Certificate downloaded.' }] }) }) } ] });
+  },
+  mount: function (v, c) { v.querySelector('#lsForm').addEventListener('submit', function (e) { e.preventDefault(); var a = v.querySelectorAll('#lsForm input[type=password]'); if (a[0].value !== a[1].value) { a[1].classList.add('is-bad'); c.toast('The passwords don’t match.'); return; } a[1].classList.remove('is-bad'); c.toast('Learner details saved.'); }); }
+});
+</script>
+</body>
+</html>

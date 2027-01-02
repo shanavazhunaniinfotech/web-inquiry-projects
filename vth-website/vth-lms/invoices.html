@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Invoices · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms-shop.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'I15 / S / M Invoices', path: '/invoices', title: 'Invoices', roles: ['master', 'sub', 'company', 'individual'], pops: { invDetail: SHOP.POPS.invDetail },
+  render: function (c) {
+    /* J9 VTH-009..012: date range + Clear, Payment method + Payment date columns, distinct View (eye) / Download (arrow) icons, invoice pop-up shows the clicked row; new shop orders listed first */
+    var D = UI.data, iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }, fmt = function (d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+    var sec0 = 'Adult Care', hm = function (i) { return ('0' + (8 + (i * 5) % 11)).slice(-2) + ':' + ('0' + (i * 17 + 21) % 60).slice(-2); }; /* J33 VTH-045: date and time, as live */
+    var mine = LMSSHOP.orders().filter(function (o) { return o.role === c.role; }).map(function (o, i) {
+      var net = o.items.reduce(function (a, it) { return a + it.price * it.q; }, 0), disc = Math.round(net * (o.pct || 0)) / 100, d = new Date(), due = new Date(); due.setDate(due.getDate() + 30);
+      return { id: 'o' + o.no, no: o.no, at: o.at + (o.tm ? ', ' + o.tm : ''), sec: sec0, crd: o.items.reduce(function (a, x) { return a + (x.n || 0) * x.q; }, 0) || null, ts: iso(d), d: o.items.map(function (x) { return x.t; }).join(', '), tot: D.money((net - disc) * 1.2), due: o.st === 'Paid' ? o.at : fmt(due), dueOn: o.st === 'Paid' ? '' : fmt(due), st: o.st === 'Paid' ? 'Paid' : 'Unpaid', pay: o.pay, paidOn: o.st === 'Paid' ? o.at + (o.tm ? ', ' + o.tm : '') : '–', lines: o.items.map(function (x) { return [x.t, x.q, x.price * x.q]; }), disc: disc, net: net - disc, fresh: 1 }; });
+    var rows = mine.concat(Array.from({ length: c.learner ? 8 : 31 }, function (_, i) { var t = c.learner ? 25 + i * 15 : 200 + i * 137 % 3000, d = new Date(2026, 11, 18 - (i * 9) % 300), st = i === 0 ? 'Unpaid' : i === 3 ? 'Overdue' : 'Paid', pd = new Date(d); pd.setDate(pd.getDate() + (st === 'Paid' && i % 3 !== 1 ? 0 : 3 + i % 9)); var inv30 = st !== 'Paid' || i % 3 === 1, du = new Date(d); du.setDate(du.getDate() + 30); /* J68 VTH-020: due 30 days after issue; card and PayPal are paid on the day */
+      var pay = ['Card', 'Invoice (30 days)', 'PayPal'][i % 3], forr = ['Online Bundle', 'F2F Credits', 'Subscription', 'Mandatory Care'][i % 4];
+      return { id: i, no: 'INV-' + (20931 - i * 13), at: fmt(d) + ', ' + hm(i), sec: ['Adult Care', 'Foster Care', 'Early Years', 'Children’s Home'][i % 4], crd: forr === 'Subscription' ? null : [10, 2, 0, 25][i % 4] || null, ts: iso(d), d: forr, tot: D.money(t * 1.2), due: inv30 ? fmt(du) : '', dueOn: inv30 ? fmt(du) : '', st: st, pay: st === 'Paid' ? pay : 'Invoice (30 days)', paidOn: st === 'Paid' ? fmt(pd) + ', ' + hm(inv30 ? i + 5 : i) : '–', lines: [[forr, 1, t]], net: t }; }));
+    SHOP.regInv(rows);
+    return UI.head({ eyebrow: 'Shop', title: 'Invoices', intro: 'Download invoices and see what’s due.' }) + UI.stats([{ t: 'Unpaid', v: String(rows.filter(function (r) { return r.st === 'Unpaid'; }).length), tone: 'yellow', ic: 'file' }, { t: 'Overdue', v: String(rows.filter(function (r) { return r.st === 'Overdue'; }).length), tone: 'coral', ic: 'alert' }, { t: 'Paid this year', v: c.learner ? D.money(rows.reduce(function (a, r) { return a + (r.st === 'Paid' ? r.net * 1.2 : 0); }, 0)) : '£18,420.00', tone: 'mint', ic: 'check' }]) + '<div style="height:24px"></div>' +
+      UI.table({ id: 'inv', caption: 'Invoices', rows: rows, ph: 'Search invoice number', range: { k: 'ts', t: 'Invoice date', from: 'Start Date', to: 'End Date', go: 1 }, select: true, bulk: [{ t: 'Download selected', ic: 'download', toast: 'Selected invoices downloaded as a zip.' }, { t: 'Email selected', ic: 'mail', toast: 'Selected invoices emailed to ' + c.R.email + '.' }], /* J15 #23: live checkbox column on each invoice row */
+        /* J21 C-067: live columns and order first, then ours: what it is for sits under the number, the due date under the status */ cols: [{ t: 'Invoice Number', f: function (r) { return '<b>' + r.no + '</b>' + (r.fresh ? ' ' + UI.badge('New', 'mint') : '') + '<br><small class="muted">' + UI.esc(r.d) + '</small>'; } }, { t: 'Date Of Issue', k: 'at' }, { t: 'Amount', k: 'tot', num: 1 }, { t: 'Payment Method', k: 'pay' }, { t: 'Status', f: function (r) { return UI.badge(r.st) + (r.due ? '<br><small class="muted" style="white-space:nowrap">Due ' + r.due + '</small>' : ''); } }, { t: 'Payment Date', k: 'paidOn' }],
+        filters: [{ k: 'st', t: 'Status', opts: ['Paid', 'Unpaid', 'Overdue'] }, { k: 'pay', t: 'Payment method', opts: ['Card', 'Invoice (30 days)', 'PayPal'] }], tools: [{ t: 'Download all', ic: 'download', toast: 'Invoices downloaded as a zip.' }],
+        acts: [{ t: 'View invoice', ic: 'eye', pop: 'invDetail' }, { t: 'Download invoice', ic: 'download', toast: 'Invoice downloaded.' }] });
+  }
+});
+</script>
+</body>
+</html>

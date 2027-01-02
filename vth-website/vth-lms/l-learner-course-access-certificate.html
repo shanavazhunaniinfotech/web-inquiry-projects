@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Certificates & Documents · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+PAGE({
+  id: 'I16', path: '/learner-course/access-certificate', title: 'Certificates & Documents', roles: ['company', 'individual'],
+  mount: function (v, c) { if (LC.mount) LC.mount.apply(this, arguments);
+    /* J76 C-165: the notification opens the list on its own certificate */ var nq = c.q.get('q'), ni = v.querySelector('[data-tq="acY"]'); if (nq && ni) setTimeout(function () { ni.value = nq; ni.dispatchEvent(new Event('input', { bubbles: true })); }, 0);
+    /* J69: the count follows the search and filters */
+    var cnt = function (e) { var t = e.target.dataset; if ((t.tq || t.tf) !== 'acY') return; var q = v.querySelector('[data-tq="acY"]').value.trim().toLowerCase(), f = ['sec', 'lv', 'how'].map(function (k, i) { return [k, v.querySelector('[data-tf="acY"][data-i="' + i + '"]').value]; }), n = window.ACY.filter(function (r) { return r.t.toLowerCase().indexOf(q) > -1 && f.every(function (x) { return !x[1] || r[x[0]] === x[1]; }); }).length; v.querySelector('[data-ac-n]').textContent = 'Showing ' + n + ' of ' + window.ACY.length + ' finished courses'; };
+    v.addEventListener('input', cnt); v.addEventListener('change', cnt);
+    v.addEventListener('click', function (e) { if (!e.target.closest('[data-ac-clr]')) return; var t = v.querySelector('[data-table="acC"]'); if (!t) return;
+      var q = v.querySelector('[data-tq="acC"]'); if (q) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
+      var r = [].filter.call(t.closest('.card, section, div').querySelectorAll('button'), function (b) { return b.textContent.trim() === 'Clear filters'; })[0]; if (r) r.click();
+      [].forEach.call(t.querySelectorAll('input[type=checkbox]:checked'), function (x) { x.checked = false; x.dispatchEvent(new Event('change', { bubbles: true })); });
+      c.toast('Search, filters and selection cleared.'); }); },
+  render: function (c) {
+    var D = UI.data, certs = LC.done().map(function (x, i) { /* J69: one certificate for each passed course; issued on the pass date, valid for 12 months */
+      var ct = LC.cert(x), st = ct.st; return { sec: x.sector, lv: x.level === 'Awareness' ? 'Level 1' : x.level === 'Level 3' ? 'Level 3&4' : x.level, how: ['E-learning', 'At your venue', 'Virtual session'][i % 3], id: x.id, t: x.t, slug: x.slug, no: x.certNo, issued: ct.issued, exp: ct.exp, st: st, score: (x.score || 84) + '%' }; });
+    var docs = ['Enhanced DBS certificate', 'NVQ Level 3 Health and Social Care', 'First Aid at Work (practical)', 'Right to work: passport', 'Manual Handling practical sign-off', 'Food Hygiene certificate (external)', 'Previous employer reference', 'Care Certificate workbook'].map(function (t, i) { return { id: i, t: t, type: ['PDF', 'PDF', 'JPG', 'PDF'][i % 4], added: D.date(i * 11 + 5, 3), size: (120 + i * 87) + ' KB', by: i % 3 || c.role === 'individual' ? 'You' : 'Brightwood North' }; });
+    /* J17 rows 19–22: live summary, filters (Sector, Level, How it was delivered), Clear filters, Download record, CSV / Excel export, "Your documents", live empty states */
+    /* J22 C-071: the three dropdowns use the live options */
+    var fin = LC.courses.filter(function (x) { return x.status === 'Completed'; }).length;
+    /* J19 C84/C85: live layout (COMPANY-LIVE-NOTES + certificates-documents.jpg): banner, the record box (Download record, Send to an employer, 4 boxes, search + 3 filters)
+       and "Your documents" = the finished courses with Certificate, Learning Outcome Review and Refresher handbook. Our certificate table and uploads stay below as extras. */
+    var sum = '<section class="card blk ac-ban"><span class="ac-ban__i" aria-hidden="true">' + LMS_IC('award') + '</span><div><h2>' + (fin ? 'You have finished ' + fin + ' courses' : 'You have not finished any courses yet') + '</h2><p>Every certificate, handbook and Learning Outcome Review you have earned is here — alongside the full record an employer sees. Download it, or send it straight on.</p></div></section>';
+    var done = certs, tot = LC.courses.length;
+    window.ACY = done;
+    var row = function (r) { return '<article class="acd"><span class="acd__ok" aria-hidden="true">' + LMS_IC('check') + '</span><div class="acd__b"><b>' + UI.esc(r.t) + '</b><small class="muted">Passed ' + r.issued + ' · ' + r.score + '</small><span class="acd__c">' + UI.badge(r.lv, 'violet') + UI.badge(r.sec, 'grey') + '</span></div><div class="acd__a">' +
+      [['Certificate', 'Certificate'], ['Learning Outcome Review', 'Learning Outcome Review'], ['Refresher handbook', 'Refresher handbook']].map(function (b) { return '<button type="button" class="btn btn--sm btn--white" data-lcdoc="' + b[1] + '" data-lcs="' + r.slug + '" aria-label="' + b[0] + ': ' + UI.esc(r.t) + '">' + LMS_IC('file') + b[0] + '</button>'; }).join('') + '</div></article>'; };
+    var rec = '<section class="card blk"><p style="margin:0"><b>' + UI.esc(c.R.org || 'Individual account') + ' · ' + UI.esc(c.R.name) + '</b></p><p class="muted" style="margin:2px 0 12px">This is the record an employer sees when you share it. Ready now — nothing is prepared in the background.</p>' +
+      '<div class="ph__acts"><details class="acdr"><summary class="btn btn--sm btn--white">' + LMS_IC('download') + 'Download record</summary><div class="acdr__m">' + ['PDF', 'CSV', 'Excel (.xlsx)'].map(function (f) { return '<button type="button" data-toast="Training record downloaded as ' + f + ' (prototype).">' + f + '</button>'; }).join('') + '</div></details><a class="btn btn--sm btn--primary" href="' + c.href('/learner-course/share-training') + '">' + LMS_IC('ext') + 'Send to an employer</a></div><div style="height:12px"></div>' +
+      UI.stats([{ t: 'Courses allocated', v: String(tot), tone: 'violet', ic: 'book' }, { t: 'Finished', v: String(fin), tone: 'mint', ic: 'check' }, { t: 'Complete', v: (tot ? Math.round(fin / tot * 100) : 0) + '%', tone: 'yellow', ic: 'chart' }, { t: 'Certificates', v: String(fin), tone: 'lav', ic: 'award' }]) + '</section>';
+    var yd = UI.card({ t: 'Your documents', sub: '<span data-ac-n>Showing ' + done.length + ' of ' + fin + ' finished courses</span>', body: UI.cards({ id: 'acY', items: done, size: 8, cls: 'acd-l', search: true, ph: 'Course name', filters: [{ k: 'sec', t: 'Sector', all: 'All sectors', opts: LC.ALLSECT }, { k: 'lv', t: 'Level', all: 'Any level', opts: ['Level 1', 'Level 2', 'Level 3&4'] }, { k: 'how', t: 'How it was delivered', all: 'Any type', opts: ['E-learning', 'At your venue', 'Virtual session'] }], card: row }) });
+    return UI.head({ eyebrow: 'My Training Record', title: 'Certificates & Documents', acts: [{ t: 'Verify a certificate', ic: 'shield', href: 'l-verify-certificate.html' }, { t: 'Share my training', ic: 'link', href: c.href('/learner-course/share-training') }] }) + sum + '<div style="height:14px"></div>' + rec + '<div style="height:14px"></div>' + yd + '<div style="height:14px"></div>' +
+      UI.card({ t: 'Certificate details and uploads', sub: 'Certificate numbers, expiry dates and your own uploaded documents.', body:
+      UI.tabs({ label: 'Certificates and documents', items: [
+        { t: 'Certificates', n: certs.length, body: UI.table({ id: 'acC', caption: 'Certificates', rows: certs, size: 8, select: true, ph: 'Course name', reset: 1, resetT: 'Clear filters', empty: certs.length ? '<b>No finished courses match those filters</b>' : '<b>You have not finished any courses yet</b>', filters: [{ k: 'sec', t: 'Sector', all: 'All sectors', opts: LC.ALLSECT }, { k: 'lv', t: 'Level', all: 'Any level', opts: ['Level 1', 'Level 2', 'Level 3&4'] }, { k: 'how', t: 'How it was delivered', all: 'Any type', opts: ['E-learning', 'At your venue', 'Virtual session'] }, { k: 'st', t: 'Status', opts: ['Valid', 'Expiring soon', 'Expired'] }],
+          bulk: [{ t: 'Download selected', kind: 'primary', toast: 'Certificates downloaded as a ZIP (prototype).' }], tools: [{ t: 'Download record', ic: 'download', toast: 'Training record downloaded (prototype).' }, { t: 'Export CSV', ic: 'file', toast: 'Exported as CSV (prototype).' }, { t: 'Export Excel (.xlsx)', ic: 'file', toast: 'Exported as Excel (.xlsx) (prototype).' }, { t: 'Download all', ic: 'file', toast: 'All certificates downloaded as a ZIP (prototype).' }, { t: 'Clear all', ic: 'x', attr: ' data-ac-clr' } /* QA R2 Part B gap #20 */],
+          cols: [{ t: 'Course', f: function (r) { return '<a class="lc-t" href="' + 'l-course.html?c=' + r.slug + '">' + UI.esc(r.t) + '</a>'; } }, { t: 'Certificate no.', k: 'no' }, { t: 'Issued', k: 'issued' }, { t: 'Score', k: 'score', num: 1 }, { t: 'Valid until', k: 'exp' }, { t: 'Status', f: function (r) { return UI.badge(r.st, r.st === 'Valid' ? 'mint' : r.st === 'Expired' ? 'coral' : 'yellow'); } }],
+          acts: [{ t: 'Download PDF', ic: 'file', toast: 'Certificate downloaded (prototype).' }, { t: 'Copy verify link', ic: 'link', toast: 'Verification link copied.' }] }) },
+        { t: 'Uploaded documents', n: docs.length, body: '<div class="row2"><div>' + UI.table({ id: 'acD', caption: 'Your documents', rows: docs, size: 6, ph: 'Search documents', filters: [{ k: 'type', t: 'Type', opts: ['PDF', 'JPG'] }],
+          cols: [{ t: 'Document', f: function (r) { return '<b>' + UI.esc(r.t) + '</b>'; } }, { t: 'Type', k: 'type' }, { t: 'Size', k: 'size' }, { t: 'Added', k: 'added' }, { t: 'Added by', k: 'by' }],
+          acts: [{ t: 'Download', ic: 'file', toast: 'Document downloaded (prototype).' }, { t: 'Delete', ic: 'trash', pop: 'confirmDelete', what: 'document' }] }) + '</div>' +
+          UI.card({ t: 'Upload a document', body: UI.form({ cols: 1, submit: 'Upload', ok: 'Document uploaded. (Prototype: nothing was saved.)', fields: [{ t: 'Document name', req: 1, ph: 'e.g. DBS certificate' }, { t: 'Type', type: 'select', opts: ['Certificate', 'Qualification', 'ID / right to work', 'Reference', 'Other'] }, { t: 'File', type: 'file', help: 'PDF, JPG or PNG, up to 10 MB' }, { t: 'Let my employer see this', type: 'switch', val: 1 }] }) }) + '</div>' }] }) }) + '<style>.ac-sum h2{margin:2px 0 0;font-size:1.2rem}.ac-env{margin:0;font-size:.85rem;color:var(--muted);font-weight:600}</style>';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Departure Requests · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+var DEP = { rows: UI.data.people.slice(90, 105).map(function (p, i) { return Object.assign({ rq: 'DR-' + (20410 + i * 13), org: ['Hillside Care Ltd', 'Oak Tree Homecare', 'Rosewood Nursing', 'Bright Futures'][i % 4], at: UI.data.date(i, 5), st: ['Pending', 'Approved', 'Declined'][i % 3], why: ['Leaving for a new job', 'Moving away from the area', 'Retiring', 'Going back to study', 'Contract ended'][i % 5] }, p); }) };
+function depSet(st) { var r = DEP.cur; if (!r) return ''; r.st = st; setTimeout(function () { UI.mount(document.getElementById('view')); }, 0); return 'Request ' + r.rq + ' ' + st.toLowerCase() + '.'; }
+PAGE({
+  id: 'S48 Departure', path: '/data-privacy/departure-requests', title: 'Departure Requests', roles: ['sub'],
+  pops: {
+    depView: { code: 'S48', t: function () { return 'Departure request ' + DEP.cur.rq; }, ic: 'users',
+      body: function (c, op) { var r = DEP.cur = DEP.rows.filter(function (x) { return String(x.id) === String(op && op.dataset.rid); })[0] || DEP.cur || DEP.rows[0]; return UI.person(r) + UI.kv([['Request ID', r.rq], ['Status', UI.badge(r.st)], ['Requested', r.at], ['Reason', UI.esc(r.why)], ['Moving to', r.org]]) + UI.note('Approving removes the learner from your active learners. Their completed training stays in your reports.', 'violet'); },
+      acts: function () { return DEP.cur && DEP.cur.st === 'Pending' ? [{ t: 'Decline', kind: 'ghost', done: function () { return depSet('Declined'); } }, { t: 'Approve', kind: 'primary', done: function () { return depSet('Approved'); } }] : [{ t: 'Close', kind: 'primary', close: 1 }]; } }
+  },
+  render: function (c) {
+    var on = '/data-privacy/departure-requests';
+    return UI.head({ eyebrow: 'Data & Privacy', title: 'Departure Requests', intro: 'Learners in your organisation who have asked to close their VTH account. They have 30 days to change their mind by logging back in.' }) + (c.role === 'master' ? '<nav class="secnav" aria-label="My data">' + [['My Data & Requests', '/data-privacy'], ['Delete My Account', '/data-privacy/delete-account']].concat(c.role === 'sub' ? [['Incoming Transfers', '/data-privacy/incoming-transfers'], ['Outgoing Transfers', '/data-privacy/outgoing-transfers'], ['Departure Requests', '/data-privacy/departure-requests']] : c.learner ? [['Transfer Employer', '/data-privacy/transfer-employer']] : []).map(function (x) { return '<a href="' + c.href(x[1]) + '"' + (x[1] === on ? ' aria-current="page"' : '') + '>' + x[0] + '</a>'; }).join('') + '</nav>' : '') +
+      UI.card({ t: 'Departure Requests', cnt: DEP.rows.length + ' requests', sub: 'Your own learners only. A departure stays listed after it completes, so you keep a record of who left and when.', body: UI.table({ id: 'trn', caption: 'Departure Requests', rows: DEP.rows, ph: 'Search request ID', empty: '<b>No departure requests</b><br>When one of your learners asks to close their account, it will appear here.',
+        cols: [{ t: 'Request ID', f: function (r) { return '<b>' + r.rq + '</b>'; } }, { t: 'Status', f: function (p) { return UI.badge(p.st); } }, { t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Requested', k: 'at' }, { t: 'Reason', k: 'why' }, { t: 'Moving to', k: 'org' }],
+        filters: [{ k: 'st', t: 'Status', opts: ['Pending', 'Approved', 'Declined'] }], acts: [{ t: 'View request', ic: 'search', pop: 'depView' }] }) });
+  }
+});
+</script>
+</body>
+</html>

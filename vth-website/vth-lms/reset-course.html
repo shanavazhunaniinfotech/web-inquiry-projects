@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Custom Allocation · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+var RS = { get: function (id) { return (window.__rsRows || []).filter(function (r) { return String(r.id) === String(id); })[0]; } };
+PAGE({
+  id: 'S34', path: '/reset-course', title: 'Custom Allocation', roles: ['sub'],
+  pops: {
+    /* J35 S-049: edit and delete work on the row they were opened from */
+    rcEdit: { code: 'S34', t: 'Edit course allocation', ic: 'edit', body: function (c, op) { var r = window.__rsCur = RS.get(op && op.dataset.rid) || window.__rsRows[0]; return UI.form({ cols: 1, submit: false, fields: [{ t: 'Course', val: r.t, dis: 1 }, { t: 'Duration (months)', id: 'rcM', type: 'number', val: r.m, req: 1 }, { t: 'Due within (days)', id: 'rcD', type: 'number', val: parseInt(r.due, 10), req: 1 }] }) + '<p class="promo__msg is-bad" id="rcE" role="alert"></p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Save', kind: 'primary', run: function () { var m = document.getElementById('rcM'), d = document.getElementById('rcD'), ok = function (x, a) { var y = /^\d+$/.test(x.value) && +x.value >= 1 && +x.value <= a; x.classList.toggle('is-bad', !y); return y; }, a = ok(m, 120), b = ok(d, 365); if (!a || !b) { document.getElementById('rcE').textContent = a ? 'Enter the days as a whole number from 1 to 365.' : 'Enter the duration as a whole number of months from 1 to 120.'; (a ? d : m).focus(); return false; } window.__rsCur.m = +m.value; window.__rsCur.due = d.value + ' days'; UI.redraw('rcs'); }, done: 'Allocation saved.' }] },
+    rcDel: { code: 'S34', t: 'Delete this custom allocation?', tone: 'coral', ic: 'trash', body: function (c, op) { var r = window.__rsCur = RS.get(op && op.dataset.rid) || window.__rsRows[0]; return '<p class="pop__lead"><b>' + UI.esc(r.t) + '</b> will no longer be reallocated. Learners keep the course and certificates they already have.</p>'; }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete', kind: 'danger', run: function () { window.__rsRows.splice(window.__rsRows.indexOf(window.__rsCur), 1); UI.redraw('rcs'); }, done: 'Custom allocation deleted.' }] },
+    rcTemp: { code: 'S34', t: 'Edit temporary course', ic: 'clock', body: function () { return UI.form({ cols: 1, submit: false, fields: [{ t: 'Available from', type: 'date' }, { t: 'Available until', type: 'date' }, { t: 'Learners', type: 'select', opts: ['New starters', 'Bank staff', 'Everyone'] }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Save', kind: 'primary', done: 'Temporary course saved.' }] },
+    rcAuto: { code: 'S34', t: 'Auto re-allocate', ic: 'swap', body: function () { return '<p class="pop__lead">When a certificate expires, give the learner the course again automatically.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'Re-allocate', type: 'radio', opts: ['On the expiry date', '14 days before expiry', '30 days before expiry'] }, { t: 'Use credits from', type: 'select', opts: ['Online Bundle', 'Mandatory Care', 'Subscription'] }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Turn on', kind: 'primary', done: 'Auto re-allocation is on.' }] },
+    rcReset: { code: 'S34', t: 'Reset this course for everyone?', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">Learners with this course start it again from the beginning. Their old results stay in reports. You can’t undo this.</p>', acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Reset course', kind: 'danger', done: 'Course reset. (Prototype: nothing was changed.)' }] },
+    rcHow: { code: 'S34', t: 'How to add custom allocation', ic: 'help', body: '<ol class="list"><li><span>1. Choose the sector (Training Hub) the course belongs to.</span></li><li><span>2. Choose the category, then the course.</span></li><li><span>3. Enter the limit in months: how often the course is given to your learners again (for example 12 = every year).</span></li><li><span>4. Press ADD. The course is added to the list below with Auto Allocation Status On.</span></li><li><span>5. When a learner’s course reaches the limit, it is reallocated to them automatically and uses a credit from your bundle.</span></li></ol>', acts: [{ t: 'Got it', kind: 'primary', close: 1 }] },
+    rcLow: { code: 'S34', t: 'Low credit', tone: 'yellow', ic: 'bag', body: '<p class="pop__lead">You have 4 credits left, and the next auto re-allocation needs 11.</p>', acts: [{ t: 'Later', kind: 'ghost', close: 1 }, { t: 'Buy credits', kind: 'primary', done: 'Opening Buy Credits…' }] }
+  },
+  render: function (c) {
+    var HUBS = ['The Adult Care Training Hub', 'The Childminder Training Hub', 'The Children\'s Services Training Hub', 'The Children\'s Home Training Hub', 'The Early Years Training Hub', 'The Education Training Hub', 'The Foster Care Training Hub', 'The Leaving Care Training Hub', 'The Social Worker Training Hub', 'The Young People Training Hub'];
+    var CAT = ['Free Specialist', 'Premium Value', 'Specialist Level 2', 'Mandatory', 'Safeguarding', 'Health and Safety', 'Clinical Skills', 'Specialist'];
+    var rows = window.__rsRows = window.__rsRows || UI.data.courses.slice(0, 20).map(function (t, i) { return { id: i, t: t, hub: HUBS[i % 10], cat: CAT[i % 8], r: ['Care Assistant', 'All staff', 'Nurse', 'Senior Carer'][i % 4], due: (14 + i % 3 * 16) + ' days', m: [12, 24, 6, 36][i % 4], auto: i % 3 ? 'On' : 'Off', temp: i % 7 === 2 }; });
+    var sel = function (id, label, opts, ph, opt) { return '<div class="fld"><span class="fld__lw"><label class="fld__l" for="' + id + '">' + label + (opt ? '' : '&nbsp;<span class="req" aria-hidden="true">*</span>') + '</label>' + (id === 'rsCourse' ? UI.info('Leave this empty to use the duration for every course in the category.', 'Course') : '') + '</span><select id="' + id + '"' + (opt ? '' : ' required') + '><option value="">' + ph + '</option>' + opts.map(function (o) { return '<option>' + UI.esc(o) + '</option>'; }).join('') + '</select></div>'; };
+    var add = '<form class="frm frm--2" id="rsAdd" novalidate>' + sel('rsHub', 'Sector', HUBS, 'Select sector') + sel('rsCat', 'Category', CAT, 'Select category', 1) + sel('rsCourse', 'Course', UI.data.courses, 'Select course', 1) +
+      '<label class="fld" for="rsLim"><span class="fld__l">Duration&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="rsLim" type="number" min="1" max="120" inputmode="numeric" placeholder="Enter limit In Months" required><small class="fld__h" id="rsLimH">How often the course is reallocated, from 1 to 120 months.</small></label>' +
+      '<div class="frm__f"><button type="button" class="btn btn--sm btn--white" id="rsReset">Reset</button><button type="submit" class="btn btn--sm btn--primary">ADD</button></div></form>';
+    return UI.head({ eyebrow: 'System', title: 'Custom allocation', intro: 'Set which courses are given to your learners again, and how often.', acts: [{ t: 'How to add custom allocation', ic: 'help', pop: 'rcHow' }, { t: 'Auto re-allocate settings', kind: 'primary', ic: 'swap', pop: 'rcAuto' }, { t: 'Low credit example', pop: 'rcLow' }] }) + '<nav class="secnav" aria-label="Custom allocation"><a href="reset-course.html" aria-current="page">Custom Allocation</a><a href="auto-allocation-audit.html">Audit</a></nav>' + '<div class="stack">' +
+      '<div class="rshow">' + UI.note('<b>How To Add Custom Allocation</b><ul><li>Setting custom allocation for a course will reset the course and certificates for the learners, please ensure you have downloaded these certificates, if required, before the custom allocation time is up</li><li>If circumstances occur where the certificates have not been downloaded please contact us within 14 DAYS to retrieve these</li><li>Auto allocation – This allows you to set dates on specific online subjects to ensure that the subject re-allocates when a refresher is due.</li><li>It is your responsibility to ensure your learner’s training is always up to date.</li></ul>', 'violet', 'help') + '</div><style>.rshow ul{margin:6px 0 0;padding-left:18px;list-style:disc;display:grid;gap:6px}.rsaa .swt{gap:12px;font-weight:700}</style>' +
+      '<section class="card blk rsaa"><label class="swt"><span>Auto Allocation Status<small>Turn this on to give the courses below again automatically when their time is up.</small></span><b id="rsAaT" style="margin-left:auto">' + (window.__rsAuto ? 'ON' : 'OFF') + '</b><input type="checkbox" role="switch" id="rsAa"' + (window.__rsAuto ? ' checked' : '') + '><i aria-hidden="true"></i></label></section>' +
+      UI.card({ t: 'Add Custom Allocation', body: add }) +
+      UI.card({ t: 'Custom allocations', body: UI.table(window.__rsT = { id: 'rcs', caption: 'Course allocation rules', rows: rows, ph: 'Search courses', cols: [{ t: 'Course', f: function (r) { return '<b>' + UI.esc(r.t) + '</b>' + (r.temp ? ' ' + UI.badge('Temporary', 'yellow') : '') + '<br><small class="muted">' + UI.esc(r.hub) + ' · ' + r.cat + '</small>'; } }, { t: 'For', k: 'r' }, { t: 'Due within', k: 'due' }, { t: 'Reallocates', f: function (r) { return 'Subject(s) Will Reallocate Every ' + r.m + ' Months'; } }, { t: 'Auto Allocation Status', f: function (r) { return '<label class="swt swt--inline"><span class="sr-only">Auto Allocation Status for ' + UI.esc(r.t) + '</span><input type="checkbox" role="switch" data-rst="' + r.id + '"' + (r.auto === 'On' ? ' checked' : '') + '><i aria-hidden="true"></i></label>'; } }],
+        filters: [{ k: 'r', t: 'For', opts: ['Care Assistant', 'All staff', 'Nurse', 'Senior Carer'] }, { k: 'auto', t: 'Auto Allocation Status', opts: ['On', 'Off'] }], acts: [{ t: 'Edit', ic: 'edit', pop: 'rcEdit' }, { t: 'Edit temporary course', ic: 'clock', pop: 'rcTemp' }, { t: 'Reset course', ic: 'swap', pop: 'rcReset' }, { t: 'Delete', ic: 'trash', pop: 'rcDel' }] }) }) + '</div>';
+  },
+  mount: function (el, c) {
+    el.addEventListener('change', function (e) { var t = e.target, r;
+      if (t.id === 'rsAa') { window.__rsAuto = t.checked; el.querySelector('#rsAaT').textContent = t.checked ? 'ON' : 'OFF'; c.toast('Auto Allocation Status is ' + (t.checked ? 'on.' : 'off.')); }
+      if (t.dataset.rst && (r = RS.get(t.dataset.rst))) { r.auto = t.checked ? 'On' : 'Off'; c.toast('Auto allocation ' + (t.checked ? 'on' : 'off') + ' for ' + r.t + '.'); } });
+    var f = el.querySelector('#rsAdd'), h = el.querySelector('#rsLimH'), H0 = h.textContent;
+    el.querySelector('#rsReset').addEventListener('click', function () { f.reset(); [].forEach.call(f.querySelectorAll('.is-bad'), function (x) { x.classList.remove('is-bad'); x.removeAttribute('aria-invalid'); }); h.textContent = H0; h.style.color = ''; c.toast('Form cleared.'); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); e.stopPropagation(); var bad = [];
+      [].forEach.call(f.querySelectorAll('[required]'), function (x) { var ok = x.type === 'number' ? (+x.value >= 1 && +x.value <= 120 && /^\d+$/.test(x.value)) : !!x.value; x.classList.toggle('is-bad', !ok); if (ok) x.removeAttribute('aria-invalid'); else { x.setAttribute('aria-invalid', 'true'); bad.push(x); } });
+      var L = el.querySelector('#rsLim'); if (L.classList.contains('is-bad')) { h.textContent = L.value ? 'Enter a whole number of months from 1 to 120.' : 'Enter the duration in months.'; h.style.color = '#B42318'; } else { h.textContent = H0; h.style.color = ''; }
+      if (bad.length) { bad[0].focus(); c.toast('Please fill in the fields marked *.'); return; }
+      var v = function (id) { return el.querySelector(id).value; };
+      window.__rsRows.unshift({ id: 'n' + Date.now(), t: v('#rsCourse') || 'All courses', hub: v('#rsHub'), cat: v('#rsCat') || 'All categories', r: 'All staff', due: '30 days', m: +v('#rsLim'), auto: 'On', temp: false });
+      window.__rsT.rows = window.__rsRows; window.__rsT.page = 1; UI.mount(el); f.reset();
+      c.toast('Custom allocation added: ' + window.__rsRows[0].t + ' will reallocate every ' + window.__rsRows[0].m + ' months.');
+    }, true);
+  }
+});
+</script>
+</body>
+</html>

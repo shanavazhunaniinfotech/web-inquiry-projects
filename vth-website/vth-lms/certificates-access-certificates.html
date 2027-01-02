@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Access Certificates · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S13', path: '/certificates/access-certificates', title: 'Access Certificates', roles: ['master', 'sub'],
+  /* QA FIX 11: the certificate shown is the clicked learner's own (latest completed course) */
+  pops: { acView: { code: 'S13', t: function (c, op) { var p = (window.ACL || {})[op && op.dataset ? op.dataset.rid : '']; return p ? p.name + '’s certificate' : 'Certificate'; }, ic: 'award', wide: 1, body: function (c, op) { var p = (window.ACL || {})[op && op.dataset ? op.dataset.rid : ''] || { name: 'Grace Thompson', cert: 'Safeguarding Adults Level 2', on: '12 Dec 2026', score: 92, until: '12 Dec 2027', vc: '00lH8qySX3' };
+    return '<div class="cert"><img src="../img/logo.svg" alt="Vocational Training Hub" class="cert__logo"><p class="cert__k">Certificate of completion</p><h3>' + UI.esc(p.name) + '</h3><p>has completed</p><h4>' + UI.esc(p.cert) + '</h4><p class="muted">' + p.on + ' · Score ' + p.score + '% · ' + (p.st === 'Expired' ? 'Expired ' : 'Valid until ') + p.until + '</p><p class="cert__code">Verification code <b>' + p.vc + '</b></p></div>'; }, acts: [{ t: 'Email to learner', kind: 'ghost', toast: 'Certificate emailed.' }, { t: 'Download PDF', kind: 'primary', done: 'Certificate downloaded.' }] } },
+  render: function (c) {
+    /* J9 VTH-002/003/005/006/007: learner-level list as live: username + unique code, x of y completed, certificate access On/Off/Mixed/No individual setting, Archived Certificates tab; validity kept as its own column */
+    var D = UI.data, ACC = ['On', 'Off', 'Mixed', 'No individual setting'], GRP = ['Night staff', 'New starters Dec 2026', 'Leeds team', 'Senior carers', 'Medication trained', 'Kitchen staff', 'Bank staff'], sub = c.role === 'sub', gf = sub ? [{ k: 'grp', t: 'Learner group', all: 'All groups', opts: GRP }] : []; /* J33 VTH-017: live's Learner group filter */
+    var learner = function (p, i) { var tot = 2 + (i * 5) % 9, done = (i * 3) % (tot + 1); return Object.assign({}, p, { grp: i % 6 === 5 ? '' : GRP[(i * 3) % 7], tot: tot, done: done, acc: ACC[(i * 7) % 4], vc: D.vcode(i), st: done ? (i % 11 === 3 ? 'Expired' : i % 7 === 2 ? 'Due soon' : 'Valid') : 'None yet' }); };
+    var fmt = function (d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+    var cert = function (p, i) { var on = new Date(2026, (i * 5) % 12, 1 + (i * 7) % 27), until = new Date(on.getFullYear() + (p.st === 'Expired' ? 0 : 1), on.getMonth(), on.getDate()); if (p.st === 'Expired') on.setFullYear(2025); if (p.user === 'owendavies') { on = new Date(); until = new Date(on.getFullYear() + 1, on.getMonth(), on.getDate()); } /* J76 C-165: the learner in the notification */ return Object.assign(p, { cert: D.courses[(i * 3) % D.courses.length], on: fmt(on), until: fmt(until), score: 70 + (i * 7) % 30 }); };
+    var live = D.people.filter(function (p) { return p.status !== 'Archived'; }).slice(0, 70).map(learner).map(cert), arch = D.people.filter(function (p) { return p.status === 'Archived'; }).map(function (p, i) { return cert(Object.assign(learner(p, i + 3), { acc: 'Suspended (archived)' }), i + 3); });
+    window.ACL = {}; live.concat(arch).forEach(function (p) { ACL[p.id] = p; });
+    var eh = c.href('/learner-setting'), elh = function (p) { return eh + (eh.indexOf('?') > -1 ? '&' : '?') + 'learner=' + encodeURIComponent(p.user); }; /* QA FIX 22 */
+    var who = { t: 'Learner', f: function (p) { return '<span class="who"><span class="av av--sm" aria-hidden="true">' + p.name.split(' ').map(function (x) { return x[0]; }).join('') + '</span><span><a class="lnk" href="' + elh(p) + '"><b>' + UI.esc(p.name) + '</b></a><small>' + UI.esc(p.user) + '</small><small class="who__em">' + UI.esc(p.email) + '</small></span></span>'; } };
+    var cols = function (archived) { return [who, { t: 'Unique code', f: function (p) { return '<code class="uc">' + p.code + '</code>' + (c.role === 'master' ? '<small class="muted acct">' + UI.esc(p.sub) + '</small>' : '<small class="muted vcid">' + (p.grp || 'No group') + '</small>'); } }].concat([
+      { t: 'Courses allocated', f: function (p) { return '<span class="chipc">' + UI.icon('book') + p.done + ' of ' + p.tot + ' completed</span>'; } },
+      { t: 'Certificate access', f: function (p) { return UI.badge(p.acc, p.acc === 'On' ? 'mint' : p.acc === 'Mixed' ? 'yellow' : p.acc === 'Suspended (archived)' ? 'coral' : 'grey'); } },
+      { t: 'Validity', f: function (p) { return p.done ? UI.badge(p.st) + '<small class="muted vcid">Code ' + p.vc + '</small>' : '<span class="muted">None yet</span><small class="muted vcid">Available once complete</small>'; } }]); };
+    var acts = [{ t: 'View certificate', s: 'View', ic: 'award', pop: 'acView', when: function (p) { return p.done > 0; } }, { t: 'Download certificate', s: 'Certificate', ic: 'download', when: function (p) { return p.done > 0; } }, /* J19 M47: live also downloads the Learning Outcome Review and the Handbook */ { t: 'Download Learning Outcome Review', s: 'Outcome Review', ic: 'file', when: function (p) { return p.done > 0; } }, { t: 'Download Handbook', s: 'Handbook', ic: 'book', when: function (p) { return p.done > 0; } }, { t: 'Email certificate to learner', s: 'Email', ic: 'mail', toast: 'Certificate emailed to the learner.', when: function (p) { return p.done > 0; } /* QA R2 FIX 11: no certificate, no email */ }];
+    var ph = 'Name, username, email or verification code';
+    /* QA FIX 8: fit 1440 without sideways scroll (page-local) */
+    var css = '<style>[data-table="ac"] .tbl th,[data-table="ac"] .tbl td,[data-table="acA"] .tbl th,[data-table="acA"] .tbl td{padding-left:10px;padding-right:10px}[data-table="ac"] .who__em,[data-table="acA"] .who__em{overflow-wrap:anywhere}/* J33 VTH-020: names under the five icons, three then two, so nothing scrolls sideways */ [data-table^="ac"] .iconb--t span{font-size:.68rem}@media (min-width:760px){[data-table^="ac"] .tscroll:not(.is-cards) .tbl[class] td.tbl__acts{white-space:normal;text-align:left;width:194px;min-width:194px}[data-table^="ac"] .tscroll:not(.is-cards) .iconb--t{width:58px;min-width:58px;padding:4px 0;margin:0 0 4px!important;vertical-align:top;justify-content:flex-start}[data-table^="ac"] .tscroll:not(.is-cards) .iconb--t span{white-space:normal;text-align:center}}/* J41 M-230: one line of icons on wide screens; below that three then two, so the table still fits without scrolling (client VTH-019) */@media (min-width:1760px){[data-table^="ac"] .tscroll:not(.is-cards) .tbl[class] td.tbl__acts{white-space:nowrap;width:1%}[data-table^="ac"] .tscroll:not(.is-cards) .iconb--t{margin:0!important}}@media (min-width:760px) and (max-width:1599px){[data-table^="ac"] .tscroll:not(.is-cards) .who{min-width:0;max-width:176px}[data-table^="ac"] .tscroll:not(.is-cards) .who>*{min-width:0}[data-table^="ac"] .tscroll:not(.is-cards) .who small{white-space:normal;overflow-wrap:anywhere}}</style>';
+    return css + UI.head({ eyebrow: 'Certificates', title: 'Access certificates', intro: 'Download your learners’ certificates one by one or as a zip.', acts: [{ t: 'Download all as zip', kind: 'primary', ic: 'file', toast: 'Your zip is being prepared. We’ll email you a download link when it’s ready.' }] }) +
+      /* J14 VTH-026 / 028: background zip + email notice; organisation-allocated scope notice */
+      UI.note('<b>Downloads run in the background</b><p>We will email you a link once your file is ready, so large ZIP exports never hold up the platform. This list shows the training your organisation allocated — courses learners bought themselves are their own records and are not shown here.</p><p><a class="lnk" href="' + c.href('/en/header-download') + '">See your zips in Download Zips</a></p>', 'violet', 'file') + '<div style="height:16px"></div>' +
+      UI.tabs({ label: 'Certificate lists', items: [
+        { t: 'Certificates', n: live.length, body: UI.table({ id: 'ac', caption: 'Learners list', rows: live, select: true, bulk: [{ t: 'Download zip', kind: 'primary', toast: 'Your zip is being prepared. We’ll email you a download link when it’s ready.' }, { t: 'Email to learners', toast: 'Certificates emailed.' }], ph: ph, cols: cols(), acts: acts,
+          filters: gf.concat([{ k: 'acc', t: 'Access status', opts: ACC.concat(['Suspended (archived)']) }, { k: 'st', t: 'Validity', opts: ['Valid', 'Due soon', 'Expired', 'None yet'] }]) }) },
+        { t: 'Archived Certificates', n: arch.length, body: UI.note('<b>These learners are archived</b><p>Their certificate access is suspended while they are archived, so there is nothing to switch. You can still open and download their certificates. Reactivating a learner restores exactly the settings they had before.</p>', 'violet', 'file') + '<div style="height:14px"></div>' +
+          UI.table({ id: 'acA', caption: 'Archived learners', rows: arch, ph: ph, cols: cols(true), acts: acts, filters: gf.concat([{ k: 'acc', t: 'Access status', opts: ACC.concat(['Suspended (archived)']) } /* J20 M33: live has it on both tabs */, { k: 'st', t: 'Validity', opts: ['Valid', 'Due soon', 'Expired', 'None yet'] }]) }) }] });
+  },
+  /* QA FIX 11: Download names the clicked learner's certificate */
+  mount: function (v, c) { var lq = c.q.get('learner'), lp = lq && Object.keys(ACL).map(function (k) { return ACL[k]; }).filter(function (p) { return p.user === lq; })[0]; if (lp) { UI.setQ('ac', lp.name); var si = v.querySelector('[data-tq="ac"]'); if (si) si.value = lp.name; var ob = document.createElement('button'); ob.dataset.rid = lp.id; c.openPop('acView', ob); } /* J76 C-165 */
+    v.addEventListener('click', function (e) { var b = e.target.closest('button[aria-label^="Download "][data-rid]'); if (!b) return; var p = (window.ACL || {})[b.dataset.rid], w = b.getAttribute('aria-label').replace('Download ', ''); if (p) LMSAPP.toast(p.name + '’s ' + (w === 'certificate' ? 'certificate' : w) + ' for ' + p.cert + ' downloaded.'); }); }
+});
+</script>
+</body>
+</html>

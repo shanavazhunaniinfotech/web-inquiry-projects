@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Learner Lookup · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S30 Learner lookup', path: '/reports/learner-lookup', title: 'Learner Lookup', roles: ['master', 'sub'],
+  /* J15 #32–34: live By learner / By group, Name or email search, Age group, Learner group, Active/Archived/All, "Pick a learner", Show + Show everything, Course | State | Score | When | Documents, Download / Export CSV / Export Excel */
+  render: function (c) {
+    var D = UI.data, G = ['Night staff', 'New starters Dec 2026', 'Leeds team', 'Senior carers', 'Bank staff'];
+    var seg = function (n, t, o, on) { return '<fieldset class="fld xq"><legend class="xq__l">' + t + '</legend><div class="xseg">' + o.map(function (x) { return '<label><input type="radio" name="' + n + '" value="' + x + '"' + (x === on ? ' checked' : '') + '><span>' + x + '</span></label>'; }).join('') + '</div></fieldset>'; };
+    var grpMode = c.q.get('by') === 'group';
+    return UI.head({ eyebrow: 'Reports', title: 'Learner lookup', intro: 'One learner’s full training record.' }) + '<div class="stack">' +
+      UI.card({ t: 'Find a learner', body: '<div class="stack"><div class="frm frm--2">' + seg('llBy', 'Look up', ['By learner', 'By group'], grpMode ? 'By group' : 'By learner') + seg('llSt', 'Learner status', ['Active', 'Archived', 'All'], 'Active') + '</div>' +
+        '<div class="frm frm--3"><label class="fld" for="llQ" id="llQW"' + (grpMode ? ' hidden' : '') + '><span class="fld__l">Search</span><input type="search" id="llQ" placeholder="Name or email" autocomplete="off"><small class="fld__h">Start typing a name — results appear straight away</small></label>' +
+        UI.field({ t: 'Age group', type: 'select', id: 'llAge', opts: ['All', 'Adult', 'Young People'] }) + UI.field({ t: 'Learner group', type: 'select', id: 'llGrp', opts: ['All learner groups'].concat(G), val: c.q.get('g') || '' }) + '</div>' +
+        '<fieldset class="fld"><legend class="fld__l">Pick a learner</legend><ul class="list" id="llPick" aria-live="polite"></ul><div class="tfoot" id="llPg"></div></fieldset></div>' }) +
+      '<div id="llRec" class="stack"></div></div>';
+  },
+  mount: function (v, c) {
+    var D = UI.data, $ = function (s) { return v.querySelector(s); }, G = ['Night staff', 'New starters Dec 2026', 'Leeds team', 'Senior carers', 'Bank staff'], pg = 1;
+    var all = D.people.map(function (p, i) { return Object.assign({ age: i % 4 === 3 ? 'Young People' : 'Adult', grp: G[i % 5] }, p); });
+    var val = function (n) { return (v.querySelector('input[name=' + n + ']:checked') || {}).value; };
+    function list() { var g = val('llBy') === 'By group', q = $('#llQ').value.trim().toLowerCase(), st = val('llSt'), age = $('#llAge').value, grp = $('#llGrp').value;
+      $('#llQW').hidden = g;
+      var l = all.filter(function (p) { return (g || !q || (p.name + ' ' + p.email).toLowerCase().indexOf(q) > -1) && (st === 'All' || (st === 'Archived') === (p.status === 'Archived')) && (age === 'All' || p.age === age) && (/^All/.test(grp) || p.grp === grp); });
+      var pages = Math.max(1, Math.ceil(l.length / 6)); pg = Math.min(pg, pages);
+      $('#llPick').innerHTML = l.slice((pg - 1) * 6, pg * 6).map(function (p) { return '<li>' + UI.person(p, p.email + ' · ' + p.age + ' · ' + p.grp) + '<button type="button" class="btn btn--sm btn--white" data-llp="' + p.id + '">Pick</button></li>'; }).join('') || '<li><span class="muted">No learners match. Try another name or clear a filter.</span></li>';
+      $('#llPg').innerHTML = l.length > 6 ? '<p class="pager__info">Showing ' + ((pg - 1) * 6 + 1) + '–' + Math.min(l.length, pg * 6) + ' of ' + l.length + '</p><nav class="pager" aria-label="Pagination"><button type="button" data-llpg="' + (pg - 1) + '"' + (pg === 1 ? ' disabled' : '') + ' aria-label="Previous page">' + UI.icon('chev', 'pg-prev') + '</button><button type="button" aria-current="page" aria-label="Page ' + pg + '">' + pg + '</button><button type="button" data-llpg="' + (pg + 1) + '"' + (pg >= pages ? ' disabled' : '') + ' aria-label="Next page">' + UI.icon('chev', 'pg-next') + '</button></nav>' : ''; }
+    function rec(id) { var p = all.filter(function (x) { return x.id === +id; })[0] || all[3];
+      var hist = D.courses.slice(0, 18).map(function (t, i) { var s = (i + p.id) % 6, state = ['Completed', 'Completed', 'In progress', 'Not started', 'Expired', 'Failed'][s]; return { id: i, t: t, state: state, sc: s < 2 || s === 4 ? (70 + i * 7 % 30) + '%' : s === 5 ? (40 + i % 20) + '%' : '', when: state === 'Not started' ? 'Allocated ' + D.date(i, 40) : D.date(i, 10) }; });
+      $('#llRec').innerHTML = '<div class="row2">' + UI.card({ t: p.name, sub: p.role + ' · ' + p.sub + ' · ' + p.code + ' · ' + p.age, acts: [{ t: 'Download', ic: 'download', toast: 'Training record downloaded (PDF).' }, { t: 'Export CSV', ic: 'file', toast: 'Training record exported as CSV.' }, { t: 'Export Excel', ic: 'file', toast: 'Training record exported as Excel (.xlsx).' }], body: UI.stats([{ t: 'Completed', v: String(hist.filter(function (h) { return h.state === 'Completed'; }).length), tone: 'mint' }, { t: 'In progress', v: String(hist.filter(function (h) { return h.state === 'In progress'; }).length), tone: 'yellow' }, { t: 'Compliance', v: '92%', tone: 'violet' }]) }) +
+        UI.card({ t: 'Contact', body: UI.kv([['Email', p.email], ['Username', p.user], ['Learner group', p.grp], ['Started', '3 Mar 2024'], ['Last login', '17 Dec 2026']]) }) + '</div>' +
+        UI.card({ t: 'Training history', body: UI.xtable({ id: 'llh', caption: 'Training history', rows: hist, ph: 'Search courses', xf: [{ k: 'show', t: 'Show', opts: ['Show everything', 'Completed', 'In progress', 'Not started', 'Expired', 'Failed'], f: 'state' }],
+          cols: [{ t: 'Course', f: function (r) { return '<b>' + r.t + '</b>'; } }, { t: 'State', f: function (r) { return UI.badge(r.state); } }, { t: 'Score', k: 'sc', num: 1 }, { t: 'When', k: 'when' }, { t: 'Documents', f: function (r) { /* J21 M-007: live per-course Download menu */ return r.state === 'Completed' || r.state === 'Expired' ? '<details class="dlm"><summary class="btn btn--sm btn--white">' + UI.icon('download') + 'Download</summary><span class="dlm__p">' + ['Certificate', 'Learning Outcome Review', 'Refresher handbook'].map(function (x) { return '<button type="button" data-lldoc="' + x + '" data-llc="' + UI.esc(r.t) + '" data-llw="' + UI.esc(p.name) + '">' + UI.icon('file') + x + '</button>'; }).join('') + '</span></details>' : '<span class="muted">Available once completed</span>'; } }] }) });
+      UI.mount($('#llRec')); }
+    v.addEventListener('input', function (e) { if (e.target.id === 'llQ') { pg = 1; list(); } });
+    v.addEventListener('change', function (e) { if (/^ll(By|St)$/.test(e.target.name) || /^ll(Age|Grp)$/.test(e.target.id)) { pg = 1; list(); } });
+    v.addEventListener('click', function (e) { var dl = e.target.closest('[data-lldoc]'); if (dl) { UI.doc(dl.dataset.lldoc, [['Learner', dl.dataset.llw], ['Course', dl.dataset.llc], ['Document', dl.dataset.lldoc]]); dl.closest('details').open = false; c.toast(dl.dataset.lldoc + ' downloaded.'); return; }
+      [].forEach.call(v.querySelectorAll('.dlm[open]'), function (x) { if (!x.contains(e.target)) x.open = false; });
+      var b = e.target.closest('[data-llp]'); if (b) { rec(b.dataset.llp); c.toast('Showing ' + b.closest('li').querySelector('b').textContent + '.'); $('#llRec').scrollIntoView({ block: 'start' }); return; } var n = e.target.closest('[data-llpg]'); if (n && !n.disabled) { pg = +n.dataset.llpg; list(); } });
+    list(); rec(c.q.get('l') || 3);
+  }
+});
+</script>
+</body>
+</html>

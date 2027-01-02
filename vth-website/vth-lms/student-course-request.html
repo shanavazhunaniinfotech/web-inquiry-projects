@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Course Requests · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+var SCR = {};
+PAGE({
+  id: 'S5', path: '/student-course-request', title: 'Course Request', roles: ['sub'],
+  pops: {
+    scrApprove: { code: 'S5', t: 'Accept this request', ic: 'check', body: function (c, op) { var r = SCR.row(op); return (SCR.many ? UI.kv([['Requests selected', String(SCR.many)], ['Credits needed', String(SCR.many)]]) : UI.kv([['Learner', r.name], ['Course', r.course], ['Request Date', r.when]])) + UI.form({ cols: 1, submit: false, fields: [{ t: 'Use credits from', type: 'select', opts: ['Online Bundle · 42 credits left', 'Subscription · 3 places left', 'Internal credits · 9 left'] }] }) + '<p class="pop__small"><button type="button" class="lnk" data-pop="scrSource">Where do these credits come from?</button> · <button type="button" class="lnk" data-pop="eldIssueX">Credit problems</button></p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Accept and allocate', kind: 'primary', run: function () { SCR.set('Accepted'); }, done: function () { return SCR.msg('Accepted'); } }] },
+    scrReject: { code: 'S5', t: 'Reject this request?', tone: 'coral', ic: 'x', body: function (c, op) { var r = SCR.row(op); return '<p class="pop__lead">' + (SCR.many ? '<b>' + SCR.many + ' requests</b> will be rejected.' : '<b>' + UI.esc(r.name) + '</b> asked for <b>' + UI.esc(r.course) + '</b>.') + ' The learner gets an email saying the request was rejected. No credits are used.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'Reason (optional, sent to the learner)', type: 'textarea', ph: 'e.g. This course isn’t needed for your role.' }] }); },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Reject', kind: 'danger', run: function () { SCR.set('Rejected'); }, done: function () { return SCR.msg('Rejected'); } }] },
+    scrSource: { code: 'S5', t: 'Credit source', ic: 'bag', body: function () { return UI.kv([['Bundle', 'Online Bundle'], ['Bought by', 'Brightwood Care Group (Master)'], ['Shared with', 'Brightwood North'], ['Credits left', '42']]); } },
+    scrReset: { code: 'S5', t: 'Reset this course?', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">The learner starts again from the beginning. Their old score stays in reports. This can’t be undone.</p>', acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Reset course', kind: 'danger', done: 'Course reset.' }] },
+    eldIssueX: { code: 'S5', t: 'Credit problem', tone: 'coral', ic: 'alert', body: function () { return UI.tabs({ pills: 1, label: 'Credit issue', items: [{ t: 'Frozen account', body: '<p>This learner’s account is frozen, so courses can’t be allocated.</p>' }, { t: 'Expired', body: '<p>This subscription expired on 30 Nov 2026.</p>' }, { t: 'Suspended', body: '<p>This bundle is suspended.</p>' }, { t: 'No credits', body: '<p>This bundle has no credits left.</p>' }, { t: 'EYS', body: '<p>Early Years Specialist courses need an Early Years bundle.</p>' }, { t: 'Too few', body: '<p>You need 3 credits and have 2.</p>' }, { t: 'Bundle expired', body: '<p>The whole bundle has expired. Renew it in the Shop.</p>' }, { t: 'Other', body: '<p>Something else went wrong. Raise a ticket and we’ll fix it.</p>' }] }); } }
+  },
+  render: function (c) {
+    var D = UI.data;
+    SCR.all = D.people.slice(10, 46).map(function (p, i) { return Object.assign({ course: D.courses[(i * 5) % 30], when: D.date(i, 2), st: ['Pending', 'Pending', 'Accepted', 'Rejected', 'Pending'][i % 5], ltype: p.id % 4 === 3 ? 'Young People' : 'Adult', rtype: i % 3 === 1 ? 'Retake' : 'New Course', ctype: ['Online', 'Online', 'Face to Face', 'Internal'][i % 4] }, p); });
+    SCR.t = { id: 'scr', caption: 'Course requests', rows: SCR.all.slice(), select: true, search: false, size: 10, bulk: [{ t: 'Accept selected', kind: 'primary', ic: 'check', pop: 'scrApprove', attr: ' data-bulkact="1"' }, { t: 'Reject selected', ic: 'x', pop: 'scrReject', attr: ' data-bulkact="1"' }],
+      cols: [{ t: 'Learner Name', f: function (p) { return '<b>' + p.name + '</b><br><small class="muted">' + p.user + '</small>'; } }, { t: 'Learner Unique Code', k: 'code' }, { t: 'Type', k: 'ltype' }, { t: 'Course', k: 'course' }, { t: 'Request Date', k: 'when' }, { t: 'Request Type', k: 'rtype' }, { t: 'Status', f: function (p) { return UI.badge(p.st); } }, { t: 'Course Type', k: 'ctype' },
+        { t: 'Action', f: function (p) { return p.st === 'Pending' ? '<span class="scr-acts"><button type="button" class="btn btn--sm btn--primary" data-pop="scrApprove" data-rid="' + p.id + '">Accept</button><button type="button" class="btn btn--sm btn--white" data-pop="scrReject" data-rid="' + p.id + '">Reject</button></span>' : '<button type="button" class="iconb" aria-label="Reset course" title="Reset course" data-pop="scrReset">' + LMS_IC('swap') + '</button>'; } }], /* J33 VTH-005: Action last, as live */
+      filters: [{ k: 'st', t: 'Status', opts: ['Pending', 'Accepted', 'Rejected'] }], empty: 'No course requests match your search.' };
+    return '<style>.scr-acts{display:flex;gap:8px;flex-wrap:nowrap}.scr-acts .btn{white-space:nowrap;padding-left:12px;padding-right:12px}#view [data-table="scr"] .tbl th{white-space:normal;vertical-align:bottom}.scr-f .frm__f{justify-content:flex-start;gap:12px}#view [data-table="scr"] .tbl td,#view [data-table="scr"] .tbl th{padding-left:8px;padding-right:8px}</style>' +
+      UI.head({ eyebrow: 'Learners', title: 'Course Request', intro: 'Courses your learners have asked for. Accept a request to allocate the course, or reject it.', acts: [{ t: 'Account frozen example', ic: 'lock', pop: 'frozen' }] }) +
+      '<div class="stack">' + UI.card({ t: 'Search requests', body: '<div class="scr-f">' + UI.form({ cols: 3, submit: 'Search', extra: [{ t: 'Reset', attr: ' data-scrreset="1"' }], fields: [{ t: 'Search name or username', id: 'scrQ', ph: 'Name or username' }, { t: 'Search unique code', id: 'scrU', ph: 'e.g. adult-learner-348580' }, { t: 'Learner type', id: 'scrT', type: 'select', opts: ['All', 'Adult', 'Young People'] }] }) + '</div>' }) +
+      UI.card({ t: 'Requests', sub: '<span id="scrN">' + SCR.all.length + '</span> course requests', body: UI.table(SCR.t) }) + '</div>';
+  },
+  mount: function (el, c) {
+    var f = el.querySelector('.scr-f form'), last = null;
+    SCR.row = function (op) { var id = op && op.dataset.rid; return SCR.all.filter(function (r) { return String(r.id) === String(id); })[0] || SCR.all[0]; };
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-pop="scrApprove"],[data-pop="scrReject"]'); if (!b) return; last = b.dataset.rid || null; SCR.many = b.dataset.bulkact ? Object.keys(SCR.t.sel).filter(function (k) { return SCR.t.sel[k]; }).length : 0; });
+    SCR.set = function (st) { var ids = SCR.many ? Object.keys(SCR.t.sel).filter(function (k) { return SCR.t.sel[k]; }) : [last]; SCR.all.forEach(function (r) { if (ids.indexOf(String(r.id)) > -1) r.st = st; }); SCR.t.sel = {}; UI.setQ('scr', ''); };
+    SCR.msg = function (st) { return (SCR.many ? SCR.many + ' requests ' : 'Request ') + st.toLowerCase() + (st === 'Accepted' ? ' and the course allocated.' : '. The learner has been told.'); };
+    var apply = function () { var q = el.querySelector('#scrQ').value.trim().toLowerCase(), u = el.querySelector('#scrU').value.trim().toLowerCase(), t = el.querySelector('#scrT').value;
+      SCR.t.rows = SCR.all.filter(function (r) { return (!q || (r.name + ' ' + r.user).toLowerCase().indexOf(q) > -1) && (!u || r.code.toLowerCase().indexOf(u) > -1) && (t === 'All' || r.ltype === t); });
+      UI.setQ('scr', ''); el.querySelector('#scrN').textContent = SCR.t.rows.length; return SCR.t.rows.length; };
+    f.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); var n = apply(); c.toast(n + ' request' + (n === 1 ? '' : 's') + ' found.'); });
+    el.querySelector('[data-scrreset]').addEventListener('click', function () { f.reset(); apply(); c.toast('Search reset.'); });
+  }
+});
+</script>
+</body>
+</html>

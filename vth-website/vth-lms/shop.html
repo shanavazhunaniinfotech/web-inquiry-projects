@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Shop · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="../version-1/prices.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms-shop.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'I10 / S26 / M Shop', path: '/shop', title: 'Shop', roles: ['master', 'sub', 'company', 'individual'], pops: SHOP.POPS,
+  mount: function (v, c) {
+    /* the header Sector picker re-prices the shop too */
+    document.addEventListener('click', function (e) {
+      var h = e.target.closest('.sect__list [data-sector]'); if (!h || !v.querySelector('.shp-sect')) return;
+      var u = new URL(location.href); u.searchParams.set('sector', h.dataset.sector); setTimeout(function () { location.replace(u.toString()); }, 250);
+    }, true);
+    v.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-shop-sector]'); if (!b) return;
+      /* the header Sector picker follows the shop's choice, so both say the same sector */
+      if (b.dataset.ours) try { localStorage.setItem('lmsSector', JSON.stringify(b.dataset.shopSector)); } catch (er) {}
+      var u = new URL(location.href); u.searchParams.set('sector', b.dataset.shopSector); u.searchParams.delete('n');
+      location.replace(u.toString());
+    });
+    /* J5 round 2: Number Of Credits / Learners picks which bundles show (live: none until a number is picked) */
+    v.addEventListener('change', function (e) { var s = e.target.closest('[data-shop-n]'); if (!s) return; var u = new URL(location.href); if (s.value) u.searchParams.set('n', s.value); else u.searchParams.delete('n'); location.replace(u.toString()); });
+    /* Collaboration catalogue */
+    var cat = v.querySelector('#colCat'); if (cat) { var run = function () { COLLAB.draw(); }; v.addEventListener('change', function (e) { if (e.target.closest('#colTools select, #colSort')) run(); });
+      v.addEventListener('click', function (e) { if (e.target.closest('#colGo')) run(); if (e.target.closest('#colClear')) { [].forEach.call(v.querySelectorAll('#colTools select, #colTools input'), function (x) { x.value = ''; }); run(); c.toast('Filters cleared.'); } });
+      v.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'colQ') { e.preventDefault(); run(); } }); run(); }
+  },
+  render: function (c) {
+    var k = c.q.get('type') || 'credits';
+    var head = UI.head({ eyebrow: 'Shop', title: 'Shop', intro: c.learner ? 'Buy courses and bundles for your own training. Prices exclude VAT.' : 'Buy bundles for your team. Prices exclude VAT.', acts: [{ t: 'Not sure what to buy?', ic: 'help', pop: 'shopHelp' }, { t: 'Buy Online Bundle', ic: 'bag', href: c.href('/buy-credits') }, { t: 'View cart', kind: 'primary', ic: 'cart', pop: 'cart' }] }) + SHOP.sectionNav(c, k === 'collaboration' ? 'Collaboration' : 'Buy Bundle');
+    if (k === 'collaboration') {
+      /* J5 round 2: Collaboration is a course catalogue on live (Sector, Category, Format, Level, keyword Search / Clear, "N Courses Available", Sort). Courses = our sample courses. */
+      var SECT = SHOP.sectors().map(function (x) { return x.name; }).concat(['General', 'Well-being', 'Young People']), CATS = ['Mandatory', 'Clinical', 'Health and Safety', 'Safeguarding', 'Specialist Care', 'Communication'], FMT = ['Online', 'At your venue', 'Virtual'], LVL = ['Level 1', 'Level 2', 'Level 3&4'];
+      var all = UI.data.courses.map(function (t, i) { return { id: i, t: t, s: SECT[(i * 5) % 9 === 8 ? 24 + i % 3 : [0, 2, 3, 4, 7, 8, 11, 15, 21][(i * 5) % 9]], cat: CATS[i % CATS.length], f: FMT[(i * 7) % 3], lv: LVL[(i * 2) % 3], add: 30 - i }; });
+      var sel = function (id, lbl, o) { return '<label class="tbar__f"><span class="sr-only">' + lbl + '</span><select id="' + id + '"><option value="">' + lbl + '</option>' + o.map(function (x) { return '<option>' + UI.esc(x) + '</option>'; }).join('') + '</select></label>'; };
+      window.COLLAB = { draw: function () { var g = function (id) { var e = document.getElementById(id); return e ? e.value : ''; }, q = g('colQ').trim().toLowerCase(), so = g('colSort');
+        var l = all.filter(function (x) { return (!g('colS') || x.s === g('colS')) && (!g('colC') || x.cat === g('colC')) && (!g('colF') || x.f === g('colF')) && (!g('colL') || x.lv === g('colL')) && (!q || x.t.toLowerCase().indexOf(q) > -1); });
+        l.sort(so === 'Title Z-A' ? function (a, b) { return b.t.localeCompare(a.t); } : so === 'Newly Added' ? function (a, b) { return b.add - a.add; } : so === 'Oldest Added' ? function (a, b) { return a.add - b.add; } : function (a, b) { return a.t.localeCompare(b.t); });
+        document.getElementById('colN').textContent = l.length + (l.length === 1 ? ' Course Available' : ' Courses Available');
+        var box = document.getElementById('colCat'); box.innerHTML = l.length ? UI.cards({ id: 'collab', items: l, size: 9, cls: 'g--3', search: false, card: function (x) { return '<article class="ccard"><img class="ccard__img" src="' + UI.data.img(x.id + 2) + '" alt=""><div class="ccard__b"><span class="ccard__meta">' + UI.badge(x.f, 'violet') + '<span>' + x.lv + '</span></span><h3>' + UI.esc(x.t) + '</h3><p class="muted">' + UI.esc(x.s) + ' · ' + x.cat + '</p><div class="ccard__f"><button type="button" class="btn btn--sm btn--primary" data-pop="requestPrice" data-course="' + UI.esc(JSON.stringify({ t: x.t, f: x.f, lv: x.lv, s: x.s, cat: x.cat })) + '">Request price</button><button type="button" class="btn btn--sm btn--white" data-pop="shopCourses">Courses included</button></div></div></article>'; } }) : '<div class="empty">' + UI.icon('search') + '<b>No Records Found.</b><p>Try another sector, format or level, or clear the filters.</p></div>';
+        UI.mount(box); } };
+      return head + '<section class="card blk" aria-labelledby="colT"><h2 id="colT" class="sr-only">Collaboration courses</h2><div class="tbar" id="colTools">' + sel('colS', 'Select Sector', SECT) + sel('colC', 'Select Category', CATS) + sel('colF', 'Format', FMT) + sel('colL', 'Select Level', LVL) +
+        '<label class="tbar__s"><span class="sr-only">Search courses</span>' + UI.icon('search') + '<input type="search" id="colQ" placeholder="Search by keyword"></label><button type="button" class="btn btn--sm btn--primary" id="colGo">Search</button><button type="button" class="btn btn--sm btn--white" id="colClear">Clear</button></div>' +
+        '<div class="colbar"><p class="colbar__n" id="colN" aria-live="polite"></p>' + sel('colSort', 'Sort By', ['Title A-Z', 'Title Z-A', 'Newly Added', 'Oldest Added']).replace('<option value="">Sort By</option>', '<option value="">Sort By: Title A-Z</option>') + '</div><div id="colCat"></div></section>';
+    }
+    var T = SHOP.cur(c), S = SHOP.sectorOf(c), all = SHOP.bundles(c, T.k, S.slug), pick = SHOP.suitable(c, T.k, all), sub = SHOP.isSub(T.k); if (pick === null && c.learner) pick = all; /* J19 C66: learners see the suitable bundles straight away, as on live */
+    /* J5 round 2: type buttons, info box (live text for Credits and Subscriptions), sector chips, Number Of Credits / Learners, then Suitable Bundles (9 per page) */
+    return head + SHOP.typeTabs(c, 'shop.html', T.k) + '<div class="stack"><section class="card blk blk--lav"><div class="blk__h"><div><h2>' + T.t + (SHOP.PRICED[T.k] ? ' · <span class="shp-sname">' + UI.esc(S.name) + '</span>' : '') + '</h2><p>' + (T.info || T.sub + (SHOP.PRICED[T.k] ? '.' : '. One price for every sector.')) + '</p>' + SHOP.balLine(T.k) + '</div></div></section>' +
+      SHOP.sectorPicker(c, S.slug) + '<section class="card blk shp-suit" aria-labelledby="shpSuitT"><div class="shp-suit__h"><h2 id="shpSuitT">Suitable Bundles</h2>' + SHOP.numPick(c, T.k, all) + '</div>' +
+      (pick === null ? '<div class="empty">' + UI.icon(sub ? 'users' : 'bag') + '<b>' + (sub ? 'Please select learner limit' : 'Please select credit') + '</b><p>Choose ' + (sub ? 'how many learners' : T.k === 'f2f-credits' ? 'how many sessions' : 'how many credits') + ' you need to see the bundles that fit.</p></div>'
+        : pick.length ? UI.cards({ id: 'bund', items: pick, size: 9, cls: 'g--3', search: false, card: function (b) { return SHOP.bundleCard(b, T); } }) : '<div class="empty">' + UI.icon('phone') + '<b>No bundles at this size yet</b><p>Book a call and we’ll give you a price for ' + UI.esc(c.q.get('n')) + (sub ? ' learners' : ' credits') + ', or pick No Limit to see every bundle.</p><button type="button" class="btn btn--sm btn--primary" data-pop="bookcall">Book a call for a price</button></div>') + '</section>' +
+      (c.role === 'sub' ? UI.note('Buying for several homes? Your Master account can share one bundle with every sub account.', 'violet', 'help') : '') + '</div>';
+  }
+});
+</script>
+</body>
+</html>

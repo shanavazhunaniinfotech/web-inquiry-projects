@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Incoming Transfers · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+var INC = { rows: UI.data.people.slice(50, 65).map(function (p, i) { return Object.assign({ type: ['Individual learner', 'Company learner'][i % 2], at: UI.data.date(i, 5), exp: UI.data.date(i, 5).replace(/2026|2025/, function (y) { return y; }), brings: (4 + i * 3 % 14) + ' courses, ' + (2 + i * 5 % 11) + ' certificates', note: ['I’ve started at Brightwood North this month and would like my training to come with me.', 'Moving from my agency to a permanent role with you.', 'Please keep my Care Certificate progress.'][i % 3], from: ['Hillside Care Ltd', 'Oak Tree Homecare', 'Rosewood Nursing', 'Self-registered (no employer)'][i % 4] }, p); }) };
+INC.rows.forEach(function (r, i) { var d = new Date(2026, 11, 18 - (i * 5) % 300 + 7); r.exp = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); });
+function incRow(op) { var id = op && op.dataset.rid; return INC.rows.filter(function (r) { return String(r.id) === String(id); })[0] || INC.cur || INC.rows[0]; }
+function incDone(verb) { var r = INC.cur; if (!r) return ''; INC.rows.splice(INC.rows.indexOf(r), 1); setTimeout(function () { UI.mount(document.getElementById('view')); var n = document.querySelector('[data-incn]'); if (n) n.textContent = INC.rows.length; }, 0); return verb === 'a' ? r.name + ' has joined Brightwood North. Their training record came with them.' : 'Request from ' + r.name + ' declined.'; }
+PAGE({
+  id: 'S48 Incoming', path: '/data-privacy/incoming-transfers', title: 'Incoming Transfers', roles: ['sub'],
+  pops: {
+    incRev: { code: 'S48', t: 'Review request', ic: 'users', wide: 1, body: function (c, op) { var r = INC.cur = incRow(op); if (!r) return '<p>This request is no longer waiting.</p>';
+        return UI.person(r) + '<h3 style="margin:16px 0 8px">The request</h3>' + UI.kv([['Account type', r.type], ['Coming from', r.from], ['Requested', r.at], ['Expires', r.exp], ['Brings with them', r.brings], ['Unique code', r.code]]) + '<h3 style="margin:16px 0 8px">Their note</h3><p>' + UI.esc(r.note) + '</p>' + UI.note('If you accept, the learner joins your organisation and their courses and certificates move with them. If you do nothing, the request expires on ' + r.exp + '.', 'violet'); },
+      acts: [{ t: 'Decline', kind: 'ghost', go: 'incDec' }, { t: 'Accept', kind: 'primary', done: function () { return incDone('a'); } }] },
+    incDec: { code: 'S48', t: 'Decline this request?', tone: 'coral', ic: 'alert', body: function () { var r = INC.cur; return '<p class="pop__lead">Decline ' + UI.esc(r ? r.name : 'this learner') + '’s request to join?</p><p>They stay where they are and keep their own training record. They can send a new request later.</p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Decline request', kind: 'danger', done: function () { return incDone('d'); } }] }
+  },
+  render: function (c) {
+    var on = '/data-privacy/incoming-transfers';
+    return UI.head({ eyebrow: 'Data & Privacy', title: 'Incoming Transfers' }) + UI.note('<b>Learners asking to join you</b><br>When a learner names your organisation as their new employer, their request lands here. Accepting adds them straight away — they arrive with the courses they added themselves, and nothing a previous employer allocated.', 'violet', 'users') + '<div style="height:14px"></div>' + (c.role === 'master' ? '<nav class="secnav" aria-label="My data">' + [['My Data & Requests', '/data-privacy'], ['Delete My Account', '/data-privacy/delete-account']].concat(c.role === 'sub' ? [['Incoming Transfers', '/data-privacy/incoming-transfers'], ['Outgoing Transfers', '/data-privacy/outgoing-transfers'], ['Departure Requests', '/data-privacy/departure-requests']] : c.learner ? [['Transfer Employer', '/data-privacy/transfer-employer']] : []).map(function (x) { return '<a href="' + c.href(x[1]) + '"' + (x[1] === on ? ' aria-current="page"' : '') + '>' + x[0] + '</a>'; }).join('') + '</nav>' : '') +
+      UI.card({ t: 'Requests to join', cnt: '<span><span data-incn>' + INC.rows.length + '</span> requests</span>', sub: 'Each request expires after 7 days if you do not respond. Nothing happens to the learner until you accept.', body: UI.table({ id: 'trn', caption: 'Learners asking to join you', rows: INC.rows, ph: 'Search learner', empty: '<b>No requests to join</b><br>When a learner asks to transfer to your organisation, their request will appear here. You can also invite a learner yourself from Connected accounts.',
+        cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Account type', k: 'type' }, { t: 'Requested', k: 'at' }, { t: 'Expires', k: 'exp' }, { t: 'Brings with them', k: 'brings' }],
+        filters: [{ k: 'type', t: 'Account type', opts: ['Individual learner', 'Company learner'] }], acts: [{ t: 'Review', ic: 'search', pop: 'incRev' }] }) });
+  }
+});
+</script>
+</body>
+</html>

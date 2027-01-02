@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>User Unique Codes · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+/* J33 VTH-016: live codes look like cs-adult-learner-33487, so hyphens and long codes are fine */
+var UUC_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,48}[A-Za-z0-9])?$/, UUC_HELP = 'Letters, numbers and hyphens, up to 50 characters';
+document.addEventListener('input', function (e) { if (e.target.id === 'uucEC' && UUC_RE.test(e.target.value.trim())) { e.target.classList.remove('is-bad'); document.getElementById('uucEM').textContent = ''; } });
+PAGE({
+  id: 'S11 / M-row 4', path: '/user-unique-codes', title: 'User Unique Codes', roles: ['master', 'sub'],
+  pops: {
+    uucEdit: { code: 'S11', t: 'Edit unique code', ic: 'cog', body: function (c, op) { var r = (window.__uuc || {})[op && op.dataset.rid] || { user: 'gracethompson', code: 'bwn-adult-learner-348284', role: 'Learner' }; return UI.form({ cols: 1, submit: false, fields: [{ t: 'User role type', val: r.role, dis: 1 }, { t: 'Username', val: r.user, dis: 1 }, { t: 'Unique Code', val: r.code, req: 1, id: 'uucEC', help: UUC_HELP }] }) + '<p class="pop__small promo__msg" id="uucEM" aria-live="polite"></p>'; }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Save code', kind: 'primary', run: function () { var x = document.getElementById('uucEC'), m = document.getElementById('uucEM'), ok = UUC_RE.test(x.value.trim()); x.classList.toggle('is-bad', !ok); m.className = 'pop__small promo__msg' + (ok ? '' : ' is-bad'); m.textContent = ok ? '' : x.value.trim() ? 'Use letters, numbers and hyphens only, up to 50 characters.' : 'Enter a unique code.'; if (!ok) x.focus(); return ok; }, done: 'Code saved.' }] },
+    uucAgree: { code: 'S11', t: 'Before you upload codes', tone: 'yellow', ic: 'alert', body: function () { return '<p class="pop__lead">Uploading replaces the unique codes of every ' + (window.__uucRole || 'Learner').toLowerCase() + ' user in the file. Codes must be unique across your whole organisation.</p><label class="chk chk--box"><input type="checkbox" id="uucOk"> I understand and want to upload</label><p class="pop__small promo__msg" id="uucOkMsg" aria-live="polite"></p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Upload File', kind: 'primary', run: function () { var b = document.getElementById('uucOk'); if (b && !b.checked) { var m = document.getElementById('uucOkMsg'); m.className = 'pop__small promo__msg is-bad'; m.textContent = 'Tick the box to confirm first.'; b.focus(); return false; } }, done: 'File uploaded: 48 unique codes updated.' }] },
+    /* J19 M29: live has a delete icon on each row */
+    uucDel: { code: 'S11', t: 'Delete unique code', tone: 'coral', ic: 'trash', body: function (c, op) { var r = (window.__uuc || {})[op && op.dataset.rid] || {}; window.__uucDelId = op && op.dataset.rid; return '<p class="pop__lead">Delete the unique code <b>' + UI.esc(r.code || '') + '</b> for <b>' + UI.esc(r.name || '') + '</b>? The user stays; only the code is removed.</p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete', kind: 'danger', run: function () { var o = window.__uucO, id = window.__uucDelId; if (!o || id == null) return; (window.__uucGone = window.__uucGone || {})[id] = 1; UI.xf(o, 'gone', function (r) { return !window.__uucGone[r.id]; }); }, done: 'Unique code deleted.' }] },
+    uucAdd: { code: 'S11', t: 'Add a unique code', ic: 'plus', body: function (c) { return UI.form({ cols: 1, submit: false, fields: (c.role === 'sub' ? [{ t: 'Role', type: 'radio', opts: ['Learner', 'Third Party'] }] : []).concat([{ t: 'Learner email', type: 'email', req: 1 }, { t: 'Unique code', req: 1 }]) }); /* J16 row 92: Sub roles Learner | Third Party */ }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Add code', kind: 'primary', done: 'Code added.' }] },
+  },
+  /* J15 #7–10: live columns User role type | User type | Username | Unique Code | Action (Sub Company users and Learners), searches By Username + By Unique Code,
+     "Add User Unique Codes" (User Role, User Type, User, Enter Unique Code, Submit), "Update Unique Code in Bulk" (role for download, sample with / without user data, Upload CSV, Upload File) */
+  render: function (c) {
+    var D = UI.data, m = c.role === 'master';
+    var subs = D.subs.map(function (s, i) { var p = D.people[i * 7]; return { id: 's' + i, role: 'Sub Company', type: ['Local Authority', 'Private Organization'][i % 2] /* J20 M27: live user types */, user: s.toLowerCase().replace(/[^a-z]/g, ''), name: s, code: 'BWS' + (3100 + i * 41), sub: s, st: 'Active' }; });
+    var lrn = D.people.filter(function (p, i) { return m || i % 2; }).map(function (p, i) { return { id: p.id, role: 'Learner', type: p.id % 4 === 3 ? 'Young Learner' : 'Adult Learner', user: p.user, name: p.name, code: p.code, sub: p.sub, st: p.status }; });
+    var tp = m ? [] : ['Avery Clarke', 'Noor Hassan', 'Tom Price'].map(function (n, i) { return { id: 't' + i, role: 'Third Party', type: 'Third Party', user: n.toLowerCase().replace(/[^a-z]/g, ''), name: n, code: 'BWT' + (720 + i * 13), sub: D.subs[0], st: 'Active' }; }); /* J16 row 92: Sub roles Learner | Third Party */
+    var roles = m ? ['Sub Company', 'Learner'] : ['Learner', 'Third Party'];
+    var rows = (m ? subs : []).concat(lrn, tp); window.__uuc = {}; rows.forEach(function (r) { window.__uuc[r.id] = r; });
+    var addCard = UI.card({ id: 'uucAddC', t: 'Add User Unique Codes', body: '<form class="frm frm--1" novalidate id="uucAdd">' + UI.field({ t: 'User Role', type: 'select', id: 'uucR', opts: roles, val: 'Learner', req: 1 }) + UI.field({ t: 'User Type', type: 'select', id: 'uucT', opts: ['Adult Learner', 'Young Learner'], req: 1 }) +
+      UI.field({ t: 'User', type: 'select', id: 'uucU', opts: ['Select user'].concat(lrn.filter(function (r) { return r.type === 'Adult Learner'; }).slice(0, 30).map(function (r) { return r.name + ' (' + r.user + ')'; })), req: 1 }) +
+      '<label class="fld" for="uucC"><span class="fld__l">Enter Unique Code&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="uucC" placeholder="e.g. bwn-adult-learner-349001" required aria-describedby="uucCMsg"><small class="fld__h" id="uucCMsg">' + UUC_HELP + '</small></label><div class="frm__f"><button type="submit" class="btn btn--sm btn--primary">Submit</button></div></form>' });
+    var bulkCard = UI.card({ t: 'Update Unique Code in Bulk', tone: 'lav', /* J20 VTH-070: live's explanation, two sample blocks with OR between them, and Upload File off until a CSV is chosen */ body: '<p class="muted" style="margin:0 0 14px">* You can add a Unique Code one-by-one for users, or upload a CSV sheet to mass upload Unique Codes.</p><div class="frm frm--1">' +
+      '<div class="uucb"><h3>Download Sample File With User Data</h3><p class="muted">This will give you list of Learners/Third Party users which you filter by below given criteria along with “Unique Code” column, where you can put “Unique Code” which you want to replaced with existing.</p>' + UI.field({ t: 'User role for download', type: 'select', id: 'uucBR', opts: roles, val: 'Learner' }) + '<button type="button" class="btn btn--sm btn--white" data-uuc-dl="with" aria-label="Download Sample File With User Data">' + UI.icon('download') + 'Download</button></div>' +
+      '<p class="uucb__or"><span>OR</span></p><div class="uucb"><h3>Download Sample File Without User Data</h3><p class="muted">This will give you a sheet where you need to fill up required data of your Learners/Third Party users with “Unique Code” to replaced with existing.</p><button type="button" class="btn btn--sm btn--white" data-uuc-dl="without" aria-label="Download Sample File Without User Data">' + UI.icon('download') + 'Download</button></div>' +
+      '<div class="fld"><span class="fld__l">Upload CSV</span><label class="drop" for="uucF">' + UI.icon('file') + '<span><b id="uucFn">Select Or Drag And Drop</b><small>csv only</small></span><input type="file" id="uucF" class="sr-only" accept=".csv"></label><small class="fld__h promo__msg" id="uucFMsg" aria-live="polite"></small></div>' +
+      '<div class="frm__f"><button type="button" class="btn btn--sm btn--primary" id="uucUp" disabled>Upload File</button></div></div>' });
+    return UI.head({ eyebrow: 'Learners', title: 'User unique codes', intro: 'Each sub company user and learner has a unique code (for example a staff or payroll number) so you can find and match them.', acts: [{ t: 'Add User Unique Codes', kind: 'primary', ic: 'plus', attr: ' id="uucJump"' }] }) +
+      '<div class="stack"><div class="row2 row2--even">' + addCard + bulkCard + '</div>' +
+      UI.xtable(window.__uucO = { id: 'uuc', caption: 'User unique codes', rows: rows, search: false, xf: [{ k: 'r', t: 'User Role', opts: ['All user roles'].concat(roles), f: 'role' }, { k: 't', t: 'User Type', opts: ['All user types'].concat(m ? ['Local Authority', 'Private Organization'] : [], ['Adult Learner', 'Young Learner'], m ? [] : ['Third Party']), f: 'type' }, { k: 'n', t: 'User', opts: ['All users'].concat(rows.slice(0, 60).map(function (r) { return r.name; })), f: 'name' }, { k: 'u', t: 'By Username', type: 'text', ph: 'By Username', f: 'user' }, { k: 'c', t: 'By Unique Code', type: 'text', ph: 'By Unique Code', f: 'code' }],
+        filters: m ? [{ k: 'sub', t: 'Sub account', opts: D.subs }] : [],
+        cols: [{ t: 'User role type', k: 'role' }, { t: 'User type', k: 'type' }, { t: 'Username', f: function (r) { return '<b>' + r.user + '</b><small class="muted vcid">' + r.name + '</small>'; } }, { t: 'Unique Code', f: function (r) { return '<code class="uc">' + r.code + '</code>'; } }].concat(m ? [{ t: 'Sub account', k: 'sub' }] : []).concat([{ t: 'Status', f: function (r) { return UI.badge(r.st); } }]),
+        acts: [{ t: 'Edit code', ic: 'edit', pop: 'uucEdit' }, { t: 'Delete code', ic: 'trash', pop: 'uucDel' }], tools: [{ t: 'Search', ic: 'search', attr: ' id="uucGo"' }, { t: 'Export', ic: 'file', attr: ' data-uuc-dl="export"' }] }) + '</div>';
+  },
+  mount: function (v, c) {
+    var $ = function (s) { return v.querySelector(s); }, rows = Object.keys(window.__uuc).map(function (k) { return window.__uuc[k]; });
+    var opts = function (el, list) { el.innerHTML = list.map(function (x) { return '<option>' + UI.esc(x) + '</option>'; }).join(''); };
+    function users() { var r = $('#uucR').value, t = $('#uucT').value; opts($('#uucU'), ['Select user'].concat(rows.filter(function (x) { return x.role === r && x.type === t; }).slice(0, 30).map(function (x) { return x.name + ' (' + x.user + ')'; }))); }
+    $('#uucR').addEventListener('change', function () { opts($('#uucT'), this.value === 'Sub Company' ? ['Local Authority', 'Private Organization'] : this.value === 'Third Party' ? ['Third Party'] : ['Adult Learner', 'Young Learner']); users(); });
+    $('#uucT').addEventListener('change', users);
+    $('#uucAdd').addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); var u = $('#uucU'), k = $('#uucC'), msg = $('#uucCMsg'), ok = true;
+      [u, k].forEach(function (x) { x.classList.remove('is-bad'); x.removeAttribute('aria-invalid'); }); msg.className = 'fld__h'; msg.textContent = UUC_HELP;
+      if (/^Select/.test(u.value)) { u.classList.add('is-bad'); u.setAttribute('aria-invalid', 'true'); ok = false; }
+      if (!UUC_RE.test(k.value.trim())) { k.classList.add('is-bad'); k.setAttribute('aria-invalid', 'true'); msg.className = 'fld__h promo__msg is-bad'; msg.textContent = k.value.trim() ? 'Use letters, numbers and hyphens only, up to 50 characters.' : 'Enter a unique code.'; ok = false; }
+      else if (rows.some(function (r) { return r.code.toLowerCase() === k.value.trim().toLowerCase(); })) { k.classList.add('is-bad'); k.setAttribute('aria-invalid', 'true'); msg.className = 'fld__h promo__msg is-bad'; msg.textContent = 'This unique code is already used. Codes must be unique.'; ok = false; }
+      if (!ok) { (/^Select/.test(u.value) ? u : k).focus(); c.toast('Please fix the fields marked in red.'); return; }
+      c.toast('Unique code ' + k.value.trim() + ' added for ' + u.value.replace(/ \(.*/, '') + '.'); k.value = ''; u.selectedIndex = 0; }, true);
+    $('#uucJump').addEventListener('click', function () { $('#uucAddC').scrollIntoView({ block: 'start' }); $('#uucR').focus({ preventScroll: true }); c.toast('Fill in the form below to add a unique code.'); });
+    /* J19 M28: the sample buttons and Export give a real CSV file */
+    v.addEventListener('click', function (e) { var b = e.target.closest('[data-uuc-dl]'); if (!b) return; var k = b.dataset.uucDl, role = $('#uucBR').value, q = function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; };
+      var list = k === 'export' ? (window.__uucO._all || rows).filter(function (r) { return !(window.__uucGone || {})[r.id]; }) : rows.filter(function (r) { return r.role === role; });
+      var csv = k === 'without' ? 'username,unique_code\r\n' : k === 'export' ? 'user_role_type,user_type,username,unique_code\r\n' + list.map(function (r) { return [r.role, r.type, r.user, r.code].map(q).join(','); }).join('\r\n') + '\r\n' : 'username,unique_code\r\n' + list.map(function (r) { return [r.user, r.code].map(q).join(','); }).join('\r\n') + '\r\n';
+      var name = k === 'export' ? 'user-unique-codes.csv' : 'sample-unique-codes-' + role.toLowerCase().replace(/ /g, '-') + (k === 'with' ? '-with-user-data' : '-without-user-data') + '.csv';
+      UI.download(name, csv); c.toast(name + ' downloaded.'); });
+    $('#uucF').addEventListener('change', function () { var f = this.files[0], ok = f && /\.csv$/i.test(f.name), m = $('#uucFMsg'); $('#uucFn').textContent = f ? f.name : 'Select Or Drag And Drop'; m.className = 'fld__h promo__msg' + (f && !ok ? ' is-bad' : ''); m.textContent = f && !ok ? 'This file isn’t a CSV. Download a sample file to see the format.' : ''; $('#uucUp').disabled = !ok; });
+    /* J20 M27: the filter's User Type and User lists follow the User Role, as live */
+    var xs = function (i) { return v.querySelector('select[data-xs="uuc"][data-xi="' + i + '"]'); }, fill = function (el, first, list) { el.innerHTML = '<option value="">' + first + '</option>' + list.map(function (x) { return '<option>' + UI.esc(x) + '</option>'; }).join(''); el.dispatchEvent(new Event('change', { bubbles: true })); };
+    v.addEventListener('change', function (e) { var i = e.target === xs(0) ? 0 : e.target === xs(1) ? 1 : -1; if (i < 0 || fill.on) return; fill.on = 1; var r = xs(0).value;
+      if (!i) fill(xs(1), 'All user types', rows.filter(function (x) { return !r || x.role === r; }).map(function (x) { return x.type; }).filter(function (x, k, a) { return a.indexOf(x) === k; })); var t = xs(1).value;
+      fill(xs(2), 'All users', rows.filter(function (x) { return (!r || x.role === r) && (!t || x.type === t); }).slice(0, 60).map(function (x) { return x.name; })); fill.on = 0; });
+    $('#uucGo').addEventListener('click', function () { var n = v.querySelector('[data-table="uuc"] .pager__info'); c.toast(n ? n.textContent + ' users.' : 'No user matches your search.'); });
+    $('#uucUp').addEventListener('click', function () { var f = $('#uucF').files[0], m = $('#uucFMsg');
+      if (!f) { m.className = 'fld__h promo__msg is-bad'; m.textContent = 'Choose a CSV file first.'; $('#uucF').closest('.drop').focus && $('#uucF').focus(); return; }
+      if (!/\.csv$/i.test(f.name)) { m.className = 'fld__h promo__msg is-bad'; m.textContent = 'This file isn’t a CSV. Download a sample file to see the format.'; return; }
+      window.__uucRole = $('#uucBR').value; c.openPop('uucAgree', this); });
+  }
+});
+</script>
+</body>
+</html>

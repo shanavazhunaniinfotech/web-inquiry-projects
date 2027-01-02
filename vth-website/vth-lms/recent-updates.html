@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Recent Updates · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'I24 / S / M Recent Updates', path: '/recent-updates', title: 'Recent Updates', roles: ['master', 'sub', 'company', 'individual'],
+  pops: {
+    /* J21 M-037: live Suggestion form; our Area choice is kept */
+    ruSuggest: { code: 'I24', t: 'Suggestion', ic: 'chat', wide: 1, body: function (c) { var n = c.R.name, u = c.R.user || n.toLowerCase().replace(/[^a-z]+/g, c.learner ? '.' : ''); return UI.form({ cols: 2, submit: false, fields: [{ t: 'Name', req: 1, val: n, dis: 1 }, { t: 'Username', req: 1, val: u, dis: 1 }, { t: 'Email', type: 'email', req: 1, val: c.R.email, dis: 1 }, { t: 'Contact Number', type: 'tel', val: '0113 496 0123', dis: 1 }, { t: 'Title', id: 'rusT', req: 1, full: 1, ph: 'Title' }, { t: 'Suggestion Message', id: 'rusM', type: 'textarea', req: 1, full: 1, rows: 4, ph: 'Know more about your suggestion' }, { t: 'Area', type: 'select', full: 1, opts: ['Courses', 'Reports', 'Shop', 'Certificates', 'Something else'] }] }) + '<p class="promo__msg is-bad" id="rusE" role="alert"></p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Submit', kind: 'primary', run: function () { var b = ['rusT', 'rusM'].map(function (i) { return document.getElementById(i); }).filter(function (x) { x.classList.toggle('is-bad', !x.value.trim()); return !x.value.trim(); }); if (b.length) { document.getElementById('rusE').textContent = 'Please fill in the fields marked *.'; b[0].focus(); return false; } }, done: 'Thank you! Your suggestion is with our product team.' }] }
+  },
+  /* J15 #43–46: live search "Search by keywords", Date type [All Updated | Months & Year] + month/year pickers, Clear All, list + detail, empty state "No updates yet", "Your Voice Matters!" + "Share Your Idea" */
+  render: function (c) {
+    /* J35 S-052: live's list layout and live's own updates first; ours follow. [status, title, text, date, yyyy-mm, detail text, New Feature] */
+    var ups = window.__ru = [['Live', 'Add Default Password', 'This feature allows one password to be set for all learners added. Simply go to the learners tab in the left menu and click learners again. From here you can turn on default password and choose what you wish to set it as. Following this, all learners added to your account will have the chosen password.', '15 Aug 2025', '2025-08', '', 1],
+      ['Live', 'Mass Remove Learners From Courses', 'In the learners tab in the left menu, there is a new page called “Mass remove learners from courses”. Once on this page you can select the learner/learners that you wish to remove courses from. You can then filter down to select the specific course/s you wish to remove these learners from.', '15 Aug 2025', '2025-08', '', 1],
+      ['Live', 'Collaboration Feature', 'In the shop, there is a new tab titled “Collaboration”. In this tab you will be able to view all the courses we offer which have an associated expert. If you click on the course you wish to add to your account, you can view a picture and a short biography of the expert.', '15 Aug 2025', '2025-08', '', 1],
+      ['Live', 'Training Verification Data', 'Learners will now be able to share their training data in a new system update. Under the “System” dropdown in the left menu, learners can find a new section called “Training Data”. On this site area a learner will be able to share a link to another email address.', '15 Aug 2025', '2025-08', '', 1],
+      ['Live', 'Certificates now show your logo', 'Add your logo in Online Profile and it appears on every certificate.', '12 Jul 2025', '2025-07', '', 1], ['Live', 'Faster course allocation', 'Allocate up to 50 courses to 200 learners in one go.', '2 Jul 2025', '2025-07', '', 1], ['Live', 'New dementia pathway', '5 new courses from awareness to Level 3.', '20 Jun 2025', '2025-06', '', 1], ['Live', 'Monthly reports by email', 'Get your report on the 1st of each month.', '5 Jun 2025', '2025-06', '', 1], ['Live', 'Quick checkout', 'Buy a bundle in two clicks with a saved card.', '28 May 2025', '2025-05'],
+      ['Coming soon', 'Learner app for iPhone and Android', 'Learners can take courses offline and sync later.', 'January 2027', '2027-01', 'We’ll tell you here and by email when it’s ready to download.'], ['Coming soon', 'Rota integrations', 'Connect to more rota systems.', 'February 2027', '2027-02', 'We’ll tell you here and by email when it’s ready.'], ['Coming soon', 'Welsh language courses', 'Our mandatory set in Welsh.', 'Spring 2027', '2027-04', 'We’ll tell you here and by email when it’s ready.']];
+    /* J22 I-077: Read more opens its own page, as live (Back, title, New Feature, Live / Coming soon, date, text) */
+    var one = c.q.get('u') === null ? null : ups[c.q.get('u')];
+    if (one) { var n = +c.q.get('u'); return UI.head({ eyebrow: 'System', title: 'Recent updates' }) + '<p><a class="lnk" href="recent-updates.html">‹ Back</a></p><article class="card blk ru-one"><div class="ru-one__h"><h2>' + one[1] + '</h2>' + (one[6] ? UI.badge('New Feature', 'violet') : '') + '</div><p class="ccard__meta">' + UI.badge(one[0], one[0] === 'Live' ? 'mint' : 'yellow') + '<span>' + one[3] + '</span></p><div class="ru-one__g"><img class="ru-one__i" src="' + UI.data.img(n + 6) + '" alt=""><div class="ru-one__t"><p class="ru-one__l">' + one[2] + '</p><p>' + (one[5] || 'You don’t need to do anything: this is already switched on for your account.') + '</p><a class="btn btn--sm btn--white" href="recent-updates.html">See all updates</a></div></div></article>'; }
+    var items = ups.map(function (u, i) { return { id: i, i: i, st: u[0], t: u[1], d: u[2], at: u[3], ym: u[4] }; }).filter(function (u) { return !c.learner || !/^(Add Default Password|Mass Remove Learners|Certificates now show your logo|Faster course allocation)/.test(u.t); }); /* J69: learners don't get the news about manager tools */
+    var card = function (u) { return '<article class="rul"><div class="rul__h"><h3>' + u.t + '</h3>' + (ups[u.i][6] ? '<span class="rul__n">New Feature</span>' : '') + '</div><p class="muted">' + u.d + '</p><div class="rul__f"><span class="ccard__meta">' + UI.badge(u.st, u.st === 'Live' ? 'mint' : 'yellow') + '<span>' + LMS_IC('calendar') + u.at + '</span></span><a class="lnk" href="recent-updates.html?u=' + u.i + '" aria-label="Read more: ' + UI.esc(u.t) + '">Read More</a></div></article>'; };
+    var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    window.__ruO = {};
+    var tab = function (k) { var o = window.__ruO[k || 'all'] = { id: 'ru' + (k ? k.replace(/ /g, '') : 'All'), items: k ? items.filter(function (u) { return u.st === k; }) : items, size: 6, cls: 'g--1 rul-g', card: card }; return UI.xcards(o); };
+    var bar = '<div class="card blk"><div class="blk__b"><div class="xbar"><label class="tbar__s"><span class="sr-only">Search updates</span>' + UI.icon('search') + '<input type="search" id="ruQ" placeholder="Search by keywords"></label><label class="tbar__f"><span class="sr-only">Date type</span><select id="ruDt"><option>All Updated</option><option>Months &amp; Year</option></select></label>' +
+      '<label class="tbar__f" id="ruMw" hidden><span class="sr-only">Month</span><select id="ruM"><option value="">Month</option>' + MON.map(function (m, i) { return '<option value="' + ('0' + (i + 1)).slice(-2) + '">' + m + '</option>'; }).join('') + '</select></label>' +
+      '<label class="tbar__f" id="ruYw" hidden><span class="sr-only">Year</span><select id="ruY"><option value="">Year</option><option>2027</option><option>2026</option><option>2025</option></select></label><button type="button" class="btn btn--sm btn--white" id="ruClr" style="flex:0 0 auto">Clear All</button></div></div></div>';
+    return '<style>.rul-g{gap:0;background:#fff;border:var(--bw) solid var(--ink);border-radius:18px;padding:4px 22px}.rul{padding:18px 0;border-bottom:1px solid var(--lav-2)}.rul:last-child{border-bottom:0}.ru-emp{grid-column:1/-1;padding:36px 16px}.ru-emp .ic{width:56px;height:56px;padding:14px;border-radius:50%;background:var(--violet-l);margin-bottom:6px}.rul__h,.rul__f{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.rul h3{margin:0}.rul p{margin:8px 0 12px}.rul__n{display:inline-flex;align-items:center;gap:7px;font-size:.88rem;font-weight:600;color:var(--muted)}.rul__n::before{content:"";width:8px;height:8px;border-radius:50%;background:#15875A}</style>' + UI.head({ eyebrow: 'System', title: 'Recent updates', intro: 'What’s new on the platform, and what’s coming.' }) +
+      '<section class="card blk blk--lav ru-ban"><div class="blk__h"><svg class="ru-ban__i" viewBox="0 0 120 84" aria-hidden="true"><path d="M8 76c10-2 20-8 24-18 3-9-6-15-11-8-5 8 6 16 17 12 9-3 15-9 20-15" fill="none" stroke="#0b0b52" stroke-width="2" stroke-dasharray="5 4"/><path d="M114 6 56 34l17 9z" fill="#ffc94d"/><path d="M114 6 73 43l22 15z" fill="#fbb000"/><path d="M73 43v19l9-12z" fill="#d98e00"/><path d="M30 8v10M25 13h10M96 68v10M91 73h10" stroke="#1a2bc4" stroke-width="2" stroke-linecap="round"/></svg><div class="ru-ban__t"><h2>Your Voice Matters!</h2><p><b>Have Ideas, Feedback, Or New Feature Suggestions?</b><br>We’re listening – Submit your suggestions today and be part of the change!</p></div><div class="blk__a"><button type="button" class="btn btn--sm btn--primary" data-pop="ruSuggest">' + UI.icon('chat') + 'Share Your Idea</button></div></div></section><div style="height:14px"></div>' + bar + '<div style="height:14px"></div>' +
+      UI.tabs({ label: 'Update status', items: [{ t: 'All', n: items.length, body: tab('') }, { t: 'Live', body: tab('Live') }, { t: 'Coming soon', body: tab('Coming soon') }] });
+  },
+  mount: function (v, c) { if (!v.querySelector('#ruDt')) return;
+    var $ = function (s) { return v.querySelector(s); };
+    function apply() { var dt = $('#ruDt').value !== 'All Updated', m = $('#ruM').value, y = $('#ruY').value; $('#ruMw').hidden = $('#ruYw').hidden = !dt;
+      Object.keys(window.__ruO).forEach(function (k) { UI.xf(window.__ruO[k], 'date', dt && (m || y) ? function (u) { return (!y || u.ym.slice(0, 4) === y) && (!m || u.ym.slice(5) === m); } : null); }); empty(); }
+    function empty() { /* J73 C-156: the number on All follows the search and the month / year */ var oa = window.__ruO.all, qq = $('#ruQ').value.toLowerCase(), em = v.querySelector('[data-tabs] [role=tab] em'); if (em) em.textContent = oa.items.filter(function (u) { return !qq || JSON.stringify(u).toLowerCase().indexOf(qq) > -1; }).length;
+      [].forEach.call(v.querySelectorAll('[data-cards]'), function (g) { var e = g.querySelector('.tbl__empty'); if (e) e.outerHTML = '<div class="empty ru-emp">' + /* J73 C-155: a search sign, the old star looked like a loading spinner */ UI.icon('search') + '<b>No updates yet</b><span>Try another month or clear your search.</span></div>'; }); }
+    ['#ruDt', '#ruM', '#ruY'].forEach(function (s) { $(s).addEventListener('change', apply); });
+    $('#ruQ').addEventListener('input', function () { var q = this.value; Object.keys(window.__ruO).forEach(function (k) { UI.setQ(window.__ruO[k].id, q); }); empty(); });
+    $('#ruClr').addEventListener('click', function () { $('#ruDt').selectedIndex = 0; $('#ruM').value = ''; $('#ruY').value = ''; $('#ruQ').value = ''; Object.keys(window.__ruO).forEach(function (k) { UI.setQ(window.__ruO[k].id, ''); }); apply(); c.toast('Filters cleared.'); });
+  }
+});
+</script>
+</body>
+</html>

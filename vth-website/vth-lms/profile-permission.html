@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Disabled Learners Access to Profile · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S37', path: '/profile-permission', title: 'Disabled Learners Access to Profile', roles: ['sub'],
+  render: function (c) {
+    var F = window.__ppF = window.__ppF || [['Email', 1], ['Secondary E-Mail', 0], ['Contact Number', 1], ['Landline Number', 0], ['Location (Address, Country, Region, Town and Postcode)', 0]];
+    var all = F.every(function (x) { return x[1]; });
+    var sw = function (id, t, on, help, extra) { return '<label class="swt fld--full"><span>' + UI.esc(t) + (help ? '<small>' + help + '</small>' : '') + '</span><input type="checkbox" role="switch" id="' + id + '"' + (on ? ' checked' : '') + (extra || '') + '><i aria-hidden="true"></i></label>'; };
+    return UI.head({ eyebrow: 'System', title: 'Disabled Learners Access to Profile', intro: 'Choose which profile details your learners can’t change themselves. This applies to every learner in ' + UI.esc(c.R.org) + ', including learners added later.' }) +
+      UI.card({ t: 'Profile details', sub: 'Switched on = learners can’t edit that detail. You can still edit it for them under Edit Learner Account Details.', body:
+        '<form class="frm frm--1" id="ppF" novalidate>' + sw('ppAll', 'Disable learners from editing all profile details', all, 'Turns on every switch below.') +
+        '<div class="stack" style="gap:12px;padding-left:4px">' + F.map(function (x, i) { return sw('ppF' + i, x[0], x[1], '', ' data-ppf="' + i + '"'); }).join('') + '</div>' +
+        '<div class="frm__f"><button type="submit" class="btn btn--sm btn--primary">Save settings</button></div></form>' });
+  },
+  mount: function (el, c) {
+    var A = el.querySelector('#ppAll'), fs = function () { return el.querySelectorAll('[data-ppf]'); };
+    A.addEventListener('change', function () { [].forEach.call(fs(), function (x) { x.checked = A.checked; }); });
+    el.addEventListener('change', function (e) { if (e.target.dataset.ppf != null) A.checked = [].every.call(fs(), function (x) { return x.checked; }); });
+    el.querySelector('#ppF').addEventListener('submit', function (e) { e.preventDefault(); var on = [].filter.call(fs(), function (x) { return x.checked; });
+      [].forEach.call(fs(), function (x) { window.__ppF[+x.dataset.ppf][1] = x.checked ? 1 : 0; });
+      c.toast(on.length === 0 ? 'Saved. Learners can edit all their profile details.' : on.length === fs().length ? 'Saved. Learners can’t edit any profile details.' : 'Saved. Learners can’t edit ' + on.length + ' profile detail' + (on.length === 1 ? '' : 's') + '.'); });
+  }
+});
+</script>
+</body>
+</html>

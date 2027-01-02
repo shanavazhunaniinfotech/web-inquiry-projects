@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Courses Status · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+PAGE({
+  id: 'I25', path: '/my-courses-status', title: 'Courses Status', roles: ['company', 'individual'],
+  pops: {
+    csReset: { code: 'I25', t: 'Reset the selected courses?', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">Your progress in the selected courses will be cleared and you will start again from the beginning.</p>' + UI.note('You can reset a course <b>once for free</b>. After that, re-allocate it with a credit or your subscription. <b>This can’t be undone.</b>', 'coral', 'alert'),
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Reset courses', kind: 'danger', done: 'Courses reset. (Prototype: nothing was changed.)' }] },
+    csNoCredit: { code: 'I25', t: 'Not enough credits', tone: 'yellow', ic: 'bag', body: '<p class="pop__lead">Resetting these courses needs <b>3 credits</b> and you have <b>1</b>. Buy more credits or reset fewer courses.</p>',
+      acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Buy credits', kind: 'primary', done: 'Opening Buy Credits…' }] }
+  },
+  mount: function (v) { if (LC.mount) LC.mount.apply(this, arguments);
+    v.addEventListener('click', function (e) { var b = e.target.closest('[data-cs-open]'); if (!b) return; var x = LC.courses.filter(function (k) { return String(k.id) === String(b.dataset.rid); })[0]; if (x) location.href = LC.link(x); }); },
+  render: function (c) {
+    var tab = { 'not-completed': 1, 'not-passed': 2, completed: 3 }[c.q.get('tab')] || 0;
+    var mk = function (id, st, label) { var rows = LC.courses.filter(function (x) { return st.indexOf(x.status) > -1; });
+      return UI.table({ id: id, caption: label, rows: rows, size: 8, empty: 'No records found.', select: true, ph: 'Search courses', bulk: [{ t: 'Reset selected', kind: 'danger', pop: 'csReset' }],
+        cols: [LC.cols[0], LC.cols[1], { t: 'Added', k: 'added' }, { t: 'Due', k: 'due' }, LC.cols[2]], acts: [{ t: 'Open course', ic: 'play', attr: 'data-cs-open' } /* QA R2 Part B FIX 19: opens the course page */, { t: 'Reset', ic: 'swap', pop: 'csReset', dis: function (x) { return LC.noReset(x) ? 'There is no progress to reset yet.' : ''; } }] }); };
+    return UI.head({ eyebrow: 'System', title: c.R.name.split(' ')[0] + '’s Course Status', /* J17 row 33: live title */ intro: 'See where each of your courses stands. Select courses to reset them and start again.', acts: [{ t: 'What if I have no credits?', pop: 'csNoCredit' }] }) + LC.profNav(c, 'Course Status') + /* J22 I-074 */
+      /* J19 C143/C144: live "Courses allocated" bars and "Compliance percentage" chart over the four states, and the four live tabs.
+         Not passed = a course whose quiz was failed and not yet passed: none in our sample data, so that tab shows its empty message. */
+      (function () { var K = [['Not started', ['Not started', 'In queue']], ['In progress', ['In progress']], ['Completed', ['Completed']], ['Not passed', ['Not passed']], ['Paused', ['Paused']], ['Expired', ['Expired']]], E = LC.compl().al, B = E.length ? E : LC.courses, N = function (l) { return function (k) { return [k[0], l.filter(function (x) { return k[1].indexOf(x.status) > -1; }).length]; }; }, T = B.length || 1, Q = K.map(N(B)), done = Q[2][1]; K = K.map(N(LC.courses)); /* J69: paused and expired courses are counted on their own; the percentage follows the dashboard's rule (courses from the employer) */
+        return '<div class="row2 comp2"><section class="card blk"><div class="blk__h"><div><h2>Courses allocated</h2><p>Count</p></div></div>' + UI.bars(K.map(function (x) { return { l: x[0], v: x[1] }; })) + '</section>' +
+          '<section class="card blk"><div class="blk__h"><div><h2>Compliance percentage</h2><p><b>' + B.length + '</b> Courses' + (E.length ? ' from your employer' : '') + '</p></div></div><div class="comp2__p"><ul class="list comp2__l">' + Q.map(function (x) { return '<li><span>' + x[0] + '</span><b>' + Math.round(x[1] / T * 100) + '%</b></li>'; }).join('') + '</ul>' + UI.donut(Math.round(done / T * 100), 'completed') + '</div></section></div><div style="height:16px"></div>'; })() +
+      UI.tabs({ label: 'Course status', active: tab, items: [{ t: 'Courses Not Started', n: LC.courses.filter(function (x) { return ['Not started', 'In queue'].indexOf(x.status) > -1; }).length, body: mk('csNs', ['Not started', 'In queue'], 'Courses not started') },
+        { t: 'Courses Not Completed', n: LC.courses.filter(function (x) { return ['In progress', 'Paused', 'Expired'].indexOf(x.status) > -1; }).length, body: mk('csNc', ['In progress', 'Paused', 'Expired'], 'Courses not completed') },
+        { t: 'Courses Not Passed', n: 0, body: mk('csNp', ['Not passed'], 'Courses not passed') },
+        { t: 'Courses Completed', n: LC.courses.filter(function (x) { return x.status === 'Completed'; }).length, body: mk('csCo', ['Completed'], 'Courses completed') }] });
+  }
+});
+</script>
+</body>
+</html>

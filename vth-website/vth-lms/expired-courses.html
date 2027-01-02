@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Expired Bundles · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+var EXC = {};
+PAGE({
+  id: 'S6', path: '/expired-courses', title: 'Expired Bundles', roles: ['sub'],
+  pops: {
+    excLearners: { code: 'S6', t: 'Learners on this expired course', ic: 'users', wide: 1, body: function (c, op) { var r = EXC.row(op); return '<p class="pop__lead"><b>' + UI.esc(r.t) + '</b> · ' + r.sector + '</p>' + UI.table({ id: 'excL', caption: 'Learners', size: 5, rows: r.lr.map(function (i) { return UI.data.people[i]; }), cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Unique code', k: 'code' }, { t: 'Expired on', f: function () { return r.exp; } }] }); } },
+    excHow: { code: 'S6', t: 'How its works', ic: 'help', body: '<ol class="ticks"><li><b>Auto Mandate on:</b> when a mandatory course expires, it is allocated to the learner again automatically, using credits from your bundle.</li><li><b>Auto Mandate off:</b> expired courses wait here. Reset them yourself, one course at a time or all at once.</li><li>Resetting a course uses 1 credit per learner. Learners get an email when the course is back on their list.</li><li>If your bundle runs out of credits, nothing is allocated and we email you.</li></ol>' },
+    excReset: { code: 'S6', t: function () { return EXC.mode === 'all' ? 'Reset all expired courses?' : EXC.mode === 'sel' ? 'Reset the selected courses?' : 'Reset this course?'; }, tone: 'coral', ic: 'swap',
+      body: function (c, op) { var list = EXC.targets(op), n = list.reduce(function (a, r) { return a + r.n; }, 0); return '<p class="pop__lead">' + (list.length === 1 ? '<b>' + UI.esc(list[0].t) + '</b> is' : '<b>' + list.length + ' courses</b> are') + ' allocated again to <b>' + n + ' learners</b>. They start from the beginning, and their old scores stay in reports.</p>' + UI.kv([['Credits used', String(n)], ['Credits left after', String(Math.max(0, 788 - n))]]) + '<label class="chk chk--box"><input type="checkbox" id="excOk"> I understand this uses ' + n + ' credits and can’t be undone.</label>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Reset', kind: 'danger', run: function () { var b = document.getElementById('excOk'); if (b && !b.checked) { b.classList.add('is-bad'); b.focus(); LMSAPP.toast('Tick the box to confirm.'); return false; } EXC.done(); }, done: function () { return EXC.msg; } }] },
+    excExport: { code: 'S6', t: 'Export As', ic: 'download', body: function () { return UI.form({ cols: 1, submit: false, fields: [{ t: 'File type', type: 'radio', opts: ['CSV', 'Excel (.xlsx)', 'PDF'] }, { t: 'Rows', type: 'radio', opts: ['Rows matching my filters', 'All expired courses'] }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Export', kind: 'primary', done: 'Export started. We’ll email you when the file is ready.' }] },
+    excBuy: { code: 'S6', t: 'Quick buy this course', ic: 'bag', body: function () { return UI.kv([['Course', 'Fire Safety Awareness'], ['Learners', '14'], ['Price', '£12.00 per learner'], ['Total', '£168.00 + VAT']]) + UI.form({ cols: 1, submit: false, fields: [{ t: 'Pay with', type: 'radio', opts: ['Saved card ending 4242', 'New card', 'Pay after 30 days (invoice)'] }] }) + '<p class="pop__small"><button type="button" class="lnk" data-pop="excCard">Use your saved card</button></p>'; },
+      acts: [{ t: 'Send to my email', kind: 'ghost', go: 'excEmail' }, { t: 'Buy now', kind: 'primary', go: 'purchaseConfirm' }] },
+    excEmail: { code: 'S6', t: 'Send via email', ic: 'chat', body: function () { return UI.form({ cols: 1, submit: false, fields: [{ t: 'Email', type: 'email', val: 'james.patel@brightwood.co.uk' }, { t: 'Message', type: 'textarea', val: 'Quote for renewing Fire Safety Awareness for 14 learners.' }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Send', kind: 'primary', done: 'Quote sent.' }] },
+    excCard: { code: 'S6', t: 'Saved card', ic: 'card', body: '<p class="pop__lead">Visa ending 4242 · expires 08/28 · J Patel</p>', acts: [{ t: 'Remove card', kind: 'ghost', done: 'Card removed.' }, { t: 'Use this card', kind: 'primary', close: 1 }] }
+  },
+  render: function (c) {
+    var D = UI.data, SECT = ['The Adult Care Training Hub', 'The Childminder Training Hub', 'The Children\'s Services Training Hub', 'The Children\'s Home Training Hub', 'The Early Years Training Hub', 'The Education Training Hub', 'The Foster Care Training Hub', 'The Leaving Care Training Hub', 'The Social Worker Training Hub', 'Adult Social Worker', 'Dentists', 'Employment Support', 'Family Assessment Centre', 'General', 'General Practice', 'Housing', 'Leadership & Management', 'Nannies', 'Nursing', 'Opticians', 'Parental', 'Pharmacist', 'Special Needs', 'Well-being', 'Workplace Professionals', 'Young People', 'Children’s Social Worker']; /* PM ruling 22 Dec: same 27-sector list as Retrieve credits back / F2F */
+    EXC.SECT = SECT;
+    EXC.all = D.courses.slice(0, 22).map(function (t, i) { var n = 3 + (i * 7) % 20, lr = []; for (var k = 0; k < n; k++) lr.push((i * 5 + k * 3) % 60); return { id: i, t: t, sector: SECT[i % 9 === 0 ? 0 : i % 4], n: n, lr: lr, ltype: i % 5 === 2 ? 'Young People' : 'Adult', kind: i % 3 === 2 ? 'Subscription' : 'Premium Value', exp: D.date(i, 6), auto: i % 3 ? 'On' : 'Off' }; });
+    var learners = D.people.slice(0, 60);
+    EXC.t = { id: 'exc', caption: 'Expired courses', rows: EXC.all.filter(function (r) { return r.kind === 'Premium Value'; }), select: true, search: false, size: 10, bulk: [{ t: 'Reset Selected', kind: 'primary', ic: 'swap', pop: 'excReset', attr: ' data-excmode="sel"' }, { t: 'Renew selected', ic: 'bag', pop: 'excBuy' }],
+      cols: [{ t: 'Course', f: function (r) { return '<b>' + r.t + '</b>'; } }, { t: 'Sector', k: 'sector' }, { t: 'Allocated learner count', k: 'n', num: 1 }, { t: 'Expired on', k: 'exp' }, { t: 'Auto-renew', f: function (r) { return UI.badge(r.auto); } },
+        { t: 'Action', f: function (r) { return '<span class="exc-acts"><button type="button" class="iconb" aria-label="Reset ' + r.t + '" title="Reset" data-pop="excReset" data-excmode="one" data-rid="' + r.id + '">' + LMS_IC('swap') + '</button><button type="button" class="iconb" aria-label="See learners" title="See learners" data-pop="excLearners" data-rid="' + r.id + '">' + LMS_IC('users') + '</button><button type="button" class="iconb" aria-label="Quick buy" title="Quick buy" data-pop="excBuy">' + LMS_IC('bag') + '</button><button type="button" class="iconb" aria-label="Send via email" title="Send via email" data-pop="excEmail">' + LMS_IC('mail') + '</button></span>'; } }],
+      filters: [{ k: 'auto', t: 'Auto-renew', opts: ['On', 'Off'] }], tools: [{ t: 'Reset All', ic: 'swap', pop: 'excReset', attr: ' data-excmode="all"' }, { t: 'Export As', ic: 'download', pop: 'excExport' }], empty: 'No expired courses match your filters.' };
+    var tot = EXC.all.reduce(function (a, r) { return a + r.n; }, 0);
+    return '<style>.exck{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.exck__n{margin-left:4px;padding:0 7px;border-radius:999px;background:rgba(0,0,0,.08);font-size:.78rem}.exc-acts{display:flex;gap:6px}.exc-f{margin-bottom:16px}.exc-f .frm{grid-template-columns:repeat(4,minmax(0,1fr))}.exc-f .frm__f{grid-column:1/-1}@media (max-width:1180px){.exc-f .frm{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:599px){.exc-f .frm{grid-template-columns:minmax(0,1fr)}}.exc-f .frm__f{justify-content:flex-start;gap:12px}</style>' +
+      UI.head({ eyebrow: 'Learners', title: 'Expired Bundles', intro: 'Courses that have expired for your learners. Reset them, renew them, or turn on Auto Mandate so they are allocated again automatically.' }) +
+      '<div class="stack">' + UI.stats([{ t: 'Total Expired courses', v: '<span id="excC">' + EXC.all.length + '</span>', tone: 'coral', ic: 'clock' }, { t: 'Total Expired learners', v: '<span id="excLn">' + tot + '</span>', tone: 'yellow', ic: 'users' }]).replace(/&lt;span id=&quot;(\w+)&quot;&gt;(\d+)&lt;\/span&gt;/g, '<span id="$1">$2</span>') +
+      UI.card({ t: 'Auto allocation', sub: 'Enable/Disable auto mandate', acts: [{ t: 'How its works', ic: 'help', pop: 'excHow' }], body: '<label class="swt"><span>Auto Mandate<small>When on, expired mandatory courses are allocated to learners again automatically.</small></span><input type="checkbox" role="switch" id="excAuto"><i aria-hidden="true"></i></label>' }) +
+      /* J19 S44: live Expired Course card has two tabs, Premium Value Courses and Subscription Courses */
+      UI.card({ t: 'Expired Course', body: '<div role="tablist" aria-label="Expired course type" class="exck">' + [['Premium Value', 'Premium Value Courses', 'award'], ['Subscription', 'Subscription Courses', 'calendar']].map(function (k, i) { return '<button type="button" role="tab" class="btn btn--sm ' + (i ? 'btn--white' : 'btn--primary') + '" data-exck="' + k[0] + '" aria-selected="' + !i + '">' + LMS_IC(k[2]) + k[1] + ' <span class="exck__n">' + EXC.all.filter(function (r) { return r.kind === k[0]; }).length + '</span></button>'; }).join('') + '</div>' + /* S-060: search, sector, learner type and learners sit inside Expired Course, as on live */ '<div class="exc-f">' + UI.form({ cols: 4, submit: 'Search', extra: [{ t: 'Reset Filters', attr: ' data-excreset="1"' }], fields: [
+        { t: 'Search by keywords', id: 'excQ', ph: 'Course name' },
+        { t: 'Select Sector', id: 'excS', type: 'select', opts: ['All Sectors'].concat(SECT) },
+        { t: 'Select Learner Type', id: 'excT', type: 'select', opts: ['All', 'Adult', 'Young People'] },
+        { t: 'Select Learners', id: 'excP', type: 'select', opts: ['All Learners'].concat(learners.map(function (p) { return p.name + ' (' + p.user + ')'; })) /* QA R2 LATER 26: username tells same names apart */ }] }) + '</div>' + UI.table(EXC.t) }) + '</div>';
+  },
+  mount: function (el, c) {
+    var f = el.querySelector('.exc-f form'), last = null;
+    EXC.row = function (op) { var id = op && op.dataset.rid; return EXC.all.filter(function (r) { return String(r.id) === String(id); })[0] || EXC.all[0]; };
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-excmode]'); if (b) { EXC.mode = b.dataset.excmode; last = b.dataset.rid; } });
+    EXC.targets = function (op) { if (EXC.mode === 'all') return EXC.t.rows.length ? EXC.t.rows : EXC.all; if (EXC.mode === 'sel') return EXC.all.filter(function (r) { return EXC.t.sel[r.id]; }); return [EXC.row(op)]; };
+    EXC.done = function () { var list = EXC.targets(document.querySelector('[data-rid="' + last + '"]')), ids = list.map(function (r) { return r.id; });
+      EXC.msg = list.length + (list.length === 1 ? ' course' : ' courses') + ' reset and allocated again.';
+      EXC.all = EXC.all.filter(function (r) { return ids.indexOf(r.id) < 0; }); EXC.t.sel = {}; apply(); };
+    var apply = function () { var p = el.querySelector('#excP').value.replace(/ \(.*\)$/, ''), q = el.querySelector('#excQ').value.trim().toLowerCase(), s = el.querySelector('#excS').value, t = el.querySelector('#excT').value, pi = UI.data.people.map(function (x) { return x.name; }).indexOf(p);
+      EXC.t.rows = EXC.all.filter(function (r) { return (p === 'All Learners' || r.lr.indexOf(pi) > -1) && (!q || r.t.toLowerCase().indexOf(q) > -1) && (s === 'All Sectors' || r.sector === s) && (t === 'All' || r.ltype === t) && r.kind === (EXC.kind || 'Premium Value'); });
+      [].forEach.call(el.querySelectorAll('[data-exck]'), function (b) { b.querySelector('.exck__n').textContent = EXC.all.filter(function (r) { return r.kind === b.dataset.exck; }).length; });
+      UI.setQ('exc', ''); el.querySelector('#excC').textContent = EXC.all.length; el.querySelector('#excLn').textContent = EXC.all.reduce(function (a, r) { return a + r.n; }, 0); return EXC.t.rows.length; };
+    f.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); var n = apply(); c.toast(n + ' expired course' + (n === 1 ? '' : 's') + ' found.'); });
+    [].forEach.call(f.querySelectorAll('select'), function (s) { s.addEventListener('change', apply); });
+    el.querySelector('[data-excreset]').addEventListener('click', function () { f.reset(); apply(); c.toast('Filters reset.'); });
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-exck]'); if (!b) return; EXC.kind = b.dataset.exck; [].forEach.call(el.querySelectorAll('[data-exck]'), function (x) { var on = x === b; x.setAttribute('aria-selected', String(on)); x.classList.toggle('btn--primary', on); x.classList.toggle('btn--white', !on); }); EXC.t.sel = {}; apply(); });
+    EXC.kind = 'Premium Value';
+    el.querySelector('#excAuto').addEventListener('change', function () { c.toast('Auto Mandate ' + (this.checked ? 'enabled' : 'disabled') + '.'); });
+  }
+});
+</script>
+</body>
+</html>

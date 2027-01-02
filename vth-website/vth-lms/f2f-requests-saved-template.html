@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Saved Templates · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms-f2f.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S21', path: '/f2f-requests/saved-template', title: 'Saved Templates', roles: ['master', 'sub', 'company', 'individual'], near: ['/f2f-requests/new'],
+  mount: function (v, c) { v.addEventListener('click', function (e) { var g = e.target.closest('[data-f2go]'); if (g) { var n = v.querySelector('[data-table="' + g.dataset.f2go + '"] .pager__info'); c.toast(n ? n.textContent + '.' : 'No Records Found'); } }); },
+  /* J15 #61–62: live search keyword + date; columns Sr.No. | Title | Type of Training | created At | Action. Course, Learners and Last used kept. */
+  render: function (c) {
+    var iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    var rows = F2FREQ.TPL.map(function (r, i) { var d = new Date(2026, 11 - i, 4 + i * 3); return { id: i, sn: i + 1, n: r[0], c: r[1], l: r[2], ty: ['Face to Face', 'Virtual', 'Face to Face'][i % 3], ca: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), ts: iso(d), u: UI.data.date(i, 30) }; });
+    return UI.head({ eyebrow: 'Session Requests', title: 'Saved templates', intro: 'Reuse the details of sessions you book often.' }) + /* J19 M62 / I51 */ UI.tabs({ id: 'f2T', label: 'F2F bookings', active: 2, items: [{ t: 'Request A Virtual - At Venue Session', href: c.href('/f2f-requests/new') }, { t: 'Requested/Draft Virtual - At Venue Sessions', href: c.href('/f2f-requests/list') }, { t: 'Saved Templates', href: c.href('/f2f-requests/saved-template') }] }) + '<div style="height:14px"></div>' +
+      UI.xtable({ id: 'f2t', caption: 'Templates', rows: rows, ph: 'Search keyword', xf: [{ k: 'd', t: 'Created At', type: 'date', f: 'ts' } /* J33 VTH-028: names the column it filters */], tools: [{ t: 'Search', kind: 'primary', ic: 'search', attr: ' data-f2go="f2t"' }, { t: 'Reset', attr: ' data-treset="f2t"' }],
+        cols: [{ t: 'Sr.No.', k: 'sn', num: 1 }, { t: 'Title', f: function (r) { return '<b>' + r.n + '</b><small class="muted vcid">' + r.c + '</small>'; } }, { t: 'Type of Training', k: 'ty' }, { t: 'Created At', k: 'ca' }, { t: 'Learners', k: 'l', num: 1 }, { t: 'Last used', k: 'u' }],
+        acts: [{ t: 'Use template', ic: 'plus', href: function (r) { var h = c.href('/f2f-requests/new'); return h + (h.indexOf('?') > -1 ? '&' : '?') + 'tpl=' + r.id; } }, { t: 'Delete', ic: 'trash', pop: 'confirmDelete', what: 'saved template' }] });
+  }
+});
+</script>
+</body>
+</html>

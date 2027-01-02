@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>View All Sub Account Learners · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'M5', path: '/learners-list', title: 'View All Sub Account Learners', roles: ['master'],
+  pops: {
+    llTransfer: { code: 'M5', t: 'Transfer learners', ic: 'swap', body: function () { return '<p class="pop__lead">Move the selected learners, with their courses and certificates, to another account.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'Move to', type: 'select', opts: ['Master account'].concat(UI.data.subs) }, { t: 'Unused credits', type: 'radio', opts: ['Move with the learner', 'Keep in the old account'] }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Transfer', kind: 'primary', go: 'llOk' }] },
+    llSwitch: { code: 'M5', t: 'Switch learners', ic: 'swap', body: function () { return '<p class="pop__lead">Swap these learners between two sub accounts in one go.</p>' + UI.form({ cols: 2, submit: false, fields: [{ t: 'From', type: 'select', opts: UI.data.subs }, { t: 'To', type: 'select', opts: UI.data.subs.slice().reverse() }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Switch', kind: 'primary', go: 'llOk' }] },
+    llOk: { code: 'M5', t: 'Done', tone: 'mint', ic: 'check', body: '<p class="pop__lead">The learners have moved. They’ll see their new organisation next time they log in.</p>' }
+  },
+  render: function (c) {
+    /* J9 VTH-018/019/020: Username column, Download learners (CSV of the table columns), Transfer learners as a page action as well as a bulk action */
+    var D = UI.data, l0, M = D.people.slice(0, 24).map(function (p) { return Object.assign({}, p, { sub: 'Master account' }); }), SB = D.people.slice(24);
+    /* QA R2 FIX 19 (capture 10): live columns First name | last name | email address | username | Unique Code | Sub Master Company, two searches, Transfer Learners / Download Learners / SUBMIT */
+    l0 = function (p) { return Object.assign({}, p, { last: p.name.slice(p.first.length + 1), any: [p.name, p.user, p.code].join(' ') }); }; M = M.map(l0); SB = SB.map(l0);
+    var t = function (id, l) { return UI.xtable({ id: id, caption: 'Learners', rows: l, select: true, search: false, xf: [{ k: 'cn', t: 'Search Contact Name', type: 'text', ph: 'Search Contact Name', f: 'name' }, { k: 'any', t: 'Search by unique code/name/username', type: 'text', ph: 'Search by unique code/name/username', f: 'any' }], bulk: [{ t: 'Transfer learners', kind: 'primary', pop: 'llTransfer' }, { t: 'Switch', pop: 'llSwitch' }],
+      cols: [{ t: 'First name', k: 'first' }, { t: 'Last name', k: 'last' }, { t: 'Email address', f: function (p) { return '<span class="vcid" style="overflow-wrap:anywhere">' + UI.esc(p.email) + '</span>'; } }, { t: 'Username', f: function (p) { return '<code>' + p.user + '</code>'; } }, { t: 'Unique Code', k: 'code' }, { t: 'Sub Master Company', k: 'sub' }, { t: 'Status', f: function (p) { return UI.badge(p.status); } }],
+      filters: [{ k: 'sub', t: 'Account', opts: D.subs }, { k: 'status', t: 'Status', opts: ['Active', 'Registered', 'Archived'] }], tools: [{ t: 'Transfer Learners', ic: 'swap', pop: 'llTransfer' }, { t: 'Download Learners', ic: 'download', attr: ' data-llcsv="' + id + '"' }, { t: 'SUBMIT', kind: 'primary', attr: ' data-llsub="' + id + '"' }], acts: [{ t: 'Transfer', ic: 'swap', pop: 'llTransfer' }] }); };
+    if (!window.LLSUB) { window.LLSUB = 1; document.addEventListener('click', function (e) { var b = e.target.closest('[data-llsub]'); if (!b) return; var n = document.querySelectorAll('[data-trow="' + b.dataset.llsub + '"]:checked').length; c.toast(n ? n + ' learner' + (n === 1 ? '' : 's') + ' submitted.' : 'Tick at least one learner, then press SUBMIT.'); }); }
+    if (!window.LLCSV) { window.LLCSV = 1; document.addEventListener('click', function (e) { var b = e.target.closest('[data-llcsv]'); if (!b) return; var rows = b.dataset.llcsv === 'llM' ? M : SB, q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+      var csv = [['First name', 'Last name', 'Email', 'Username', 'Unique code', 'Account', 'Job role', 'Status']].concat(rows.map(function (p) { return [p.first, p.name.slice(p.first.length + 1), p.email, p.user, p.code, p.sub, p.role, p.status]; })).map(function (r) { return r.map(q).join(','); }).join('\r\n');
+      var a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = 'vth-learners-' + (b.dataset.llcsv === 'llM' ? 'master' : 'sub-accounts') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); c.toast('Export started: ' + rows.length + ' learners, CSV.'); }); }
+    return UI.head({ eyebrow: 'Accounts', title: 'View all sub account learners', intro: 'Every learner in your Master account and its sub accounts. Move learners between accounts here.', acts: [{ t: 'Transfer learners', kind: 'primary', ic: 'swap', pop: 'llTransfer' }] }) +
+      UI.tabs({ label: 'Account', items: [{ t: 'Master', n: M.length, body: t('llM', M) }, { t: 'Sub accounts', n: SB.length, body: t('llS', SB) }] });
+  }
+});
+</script>
+</body>
+</html>

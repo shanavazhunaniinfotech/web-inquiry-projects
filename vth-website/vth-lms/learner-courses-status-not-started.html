@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Learners Course Status · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+var LCS = {};
+PAGE({
+  id: 'S10', path: '/learner-courses-status/not-started', title: 'Learners Course Status', roles: ['sub'],
+  pops: { lcsReset: { code: 'S10', t: 'Reset this course?', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">The learner starts again from the beginning. Their old score is kept in reports. This can’t be undone.</p>', acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Reset course', kind: 'danger', done: 'Course reset.' }] },
+    lcsNoCred: { code: 'S10', t: 'No credits left', tone: 'yellow', ic: 'bag', body: '<p class="pop__lead">Re-allocating this course uses 1 credit, and your bundle has none left.</p>', acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Buy credits', kind: 'primary', done: 'Opening Buy Credits…' }] } },
+  render: function (c) {
+    var D = UI.data, TABS = [['Learner Courses Not Started', 0, 'Not started'], ['Learner Courses Not Completed', 34, 'Not completed'], ['Learner Courses Not Passed', 68, 'Not passed'], ['Learner Courses Completed', 100, 'Completed']]; /* J20 S197: live tab names */
+    /* J33 VTH-009/011: one row per learner, as live; open a row for that learner's courses. Number Of Courses = the courses in this tab. */
+    var mk = function (st, off) { return D.people.slice(off % 60, off % 60 + 30).map(function (p, i) { var n = 1 + (p.id * 3 + off) % 5, cs = []; for (var k = 0; k < n; k++) { var x = i * 3 + off + k * 7, done = st === 'Completed', np = st === 'Not passed', units = 4 + (x % 3), u = st === 'Not started' ? 0 : done || np ? units : 1 + (x % (units - 1));
+      cs.push({ id: st.replace(/ /g, '') + i + '-' + k, name: p.name, st: st, course: D.courses[x % 30], alloc: D.date((4 * x) % 280 + 14, 1), rem: (x % 3 === 1 || st === 'Not passed') ? D.date((4 * x) % 280 + 7, 1) : '', unit: u + '/' + units + ' units', comp: done ? D.date((4 * x) % 280 + 2, 1) : '' /* allocated, then reminded, then completed */, score: done ? (70 + (x * 7) % 31) + '%' : np ? (35 + (x * 7) % 30) + '%' : '' }); }
+      return Object.assign({}, p, { pid: p.id, id: st.replace(/ /g, '') + i, st: st, cs: cs, ncourses: n, ltype: p.id % 4 === 3 ? 'Young People' : 'Adult' }); }); };
+    var inner = function (r) { var dn = r.st === 'Completed', sc = dn || r.st === 'Not passed'; return UI.table({ id: 'lcx' + r.id, caption: 'Courses for ' + r.name, rows: r.cs, search: false, select: true, noTop: 2, bulkUnit: 'course(s)', bulk: [{ t: 'Send reminder', kind: 'primary', ic: 'bell', toast: 'Reminders sent.' }],
+      cols: [{ t: 'Course Name', f: function (x) { return '<b>' + UI.esc(x.course) + '</b>'; } }, { t: 'Date Allocated', k: 'alloc', sort: 1 }, { t: 'Reminder Sent Date', k: 'rem' }, { t: 'Unit Status', k: 'unit' }].concat(dn ? [{ t: 'Date Complete', k: 'comp', sort: 1 }] : [], sc ? [{ t: 'Score', k: 'score' }] : []),
+      acts: [{ t: 'Send reminder', s: 'Remind', ic: 'bell', toast: 'Reminder sent to ' + r.name + '.' }, { t: 'Reset course', s: 'Reset', ic: 'swap', pop: 'lcsReset' }, { t: 'Re-allocate', s: 'Re-allocate', ic: 'bag', pop: 'lcsNoCred' }].concat(dn ? [{ t: 'Download certificate', s: 'Certificate', ic: 'download', toast: 'Certificate downloaded.' }] : []) }); };
+    LCS.T = TABS.map(function (t, i) { var all = mk(t[2], t[1]), o = { id: 'lcs' + (i + 1), caption: t[0], rows: all.slice(), search: false, select: true, bulkUnit: 'learner(s)', bulk: [{ t: 'Send reminder', kind: 'primary', ic: 'bell', toast: 'Reminders sent.' }], empty: 'No learners match your search.', open: {}, sub: inner };
+      o.cols = [{ t: 'Learner Name', sort: 'name', f: function (p) { return '<b>' + p.name + '</b>'; } }, { t: 'Unique Code', k: 'code' }, { t: 'Number Of Courses', k: 'ncourses' }, { t: 'Courses', f: function (p) { var on = !!o.open[p.id]; return '<button type="button" class="exb" data-lcsx="' + i + '" data-rid="' + p.id + '" aria-expanded="' + on + '" aria-label="' + (on ? 'Hide' : 'Show') + ' courses for ' + UI.esc(p.name) + '">' + (on ? 'Hide' : 'Show') + ' courses' + LMS_IC('chev') + '</button>'; } }];
+      return { all: all, o: o }; });
+    var people = D.people.slice(0, 60);
+    return '<style>.lcs-f .frm__f{justify-content:flex-start;gap:12px}/* J33 VTH-010: all four tab names always show in full */.lcs-w .tabs__l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:6px}.lcs-w .tabs__l [role=tab]{white-space:normal;text-align:left;justify-content:space-between;line-height:1.25;padding:10px 12px}@media (max-width:1024px){.lcs-w .tabs__l{grid-template-columns:repeat(2,minmax(0,1fr));box-shadow:none;gap:10px}.lcs-w .tabs__l [role=tab]{border:var(--bw) solid var(--ink);border-radius:14px;background:#fff}.lcs-w .tabs__l [role=tab][aria-selected=true]{background:var(--ink);color:#fff}}@media (min-width:760px){.lcs-w [data-table^="lcs"]>.tscroll:not(.is-cards)>.tbl{table-layout:fixed}.lcs-w [data-table^="lcs"]>.tscroll>.tbl>thead .tbl__c{width:52px}.lcs-w [data-table^="lcs"]>.tscroll>.tbl>thead th:last-child{width:190px}}.lcs-w .tbl__subc>.tblw{min-width:0}</style>' +
+      UI.head({ eyebrow: 'Learners', title: 'Learners course status', intro: 'See who hasn’t started, is part way through or has finished their courses, and nudge them.', acts: [{ t: 'Remind everyone not started', kind: 'primary', ic: 'bell', toast: 'Reminders sent to 30 learners.' }] }) +
+      '<div class="stack">' + UI.card({ t: 'Find learners', body: '<div class="lcs-f">' + UI.form({ cols: 3, submit: 'Search', extra: [{ t: 'Reset', attr: ' data-lcsreset="1"' }], fields: [
+        { t: 'Select Learner', id: 'lcsP', type: 'select', opts: ['All learners'].concat(people.map(function (p) { return p.name + ' (' + p.user + ')'; })) /* QA R2 LATER 26 */ }, { t: 'Search', id: 'lcsQ', ph: 'Name, unique code or course' }, { t: 'Learner type', id: 'lcsT', type: 'select', opts: ['All', 'Adult', 'Young People'] }] }) + '</div>' }) +
+      '<div class="lcs-w">' + UI.tabs({ label: 'Course status', items: LCS.T.map(function (x, i) { return { t: TABS[i][0], n: '<span id="lcsN' + i + '">' + x.all.length + '</span>', body: UI.table(x.o) }; }) }) + '</div></div>';
+  },
+  mount: function (el, c) {
+    var f = el.querySelector('.lcs-f form');
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-lcsx]'); if (!b) return; var o = LCS.T[+b.dataset.lcsx].o, id = b.dataset.rid; o.open[id] = !o.open[id]; UI.redraw(o.id); var n = el.querySelector('[data-lcsx][data-rid="' + id + '"]'); if (n) n.focus({ preventScroll: true }); });
+    var apply = function () { var p = el.querySelector('#lcsP').value.replace(/ \(.*\)$/, ''), q = el.querySelector('#lcsQ').value.trim().toLowerCase(), t = el.querySelector('#lcsT').value, n = 0;
+      LCS.T.forEach(function (x, i) { x.o.rows = x.all.filter(function (r) { return (p === 'All learners' || r.name === p) && (!q || (r.name + ' ' + r.code + ' ' + r.cs.map(function (x) { return x.course; }).join(' ')).toLowerCase().indexOf(q) > -1) && (t === 'All' || r.ltype === t); }); UI.setQ(x.o.id, ''); el.querySelector('#lcsN' + i).textContent = x.o.rows.length; n += x.o.rows.length; }); return n; };
+    f.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); var n = apply(); c.toast(n + ' learner row' + (n === 1 ? '' : 's') + ' found across the tabs.'); });
+    el.querySelector('[data-lcsreset]').addEventListener('click', function () { f.reset(); apply(); c.toast('Search reset.'); });
+  }
+});
+</script>
+</body>
+</html>

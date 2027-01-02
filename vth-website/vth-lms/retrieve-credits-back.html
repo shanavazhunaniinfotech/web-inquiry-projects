@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Retrieve Credits · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S25', path: '/retrieve-credits-back', title: 'Retrieve Credits', roles: ['sub'],
+  pops: {
+    rcOne: { code: 'S25', t: 'Delete this course?', tone: 'yellow', ic: 'alert', body: function (c, op) { var r = window.__rcbFind && __rcbFind(op && op.dataset.rid); return r ? '<p class="pop__lead">Remove <b>' + UI.esc(r.course) + '</b> from <b>' + UI.esc(r.name) + '</b>?</p>' + UI.note(r.free === 'Paid' && r.st === 'Not Started Course' ? 'The learner hasn’t started it, so 1 credit comes back to your bundle.' : 'This course is ' + (r.free === 'Free' ? 'free' : 'already started or completed') + ', so no credit comes back. The learner loses access and their progress on it.', 'yellow', 'alert') : ''; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete course', kind: 'danger', run: function () { window.__rcbDel && __rcbDel('one'); }, done: function () { return window.__rcbMsg; } }] },
+    rcBulk: { code: 'S25', t: 'Delete the selected courses?', tone: 'yellow', ic: 'alert', body: function () { var s = window.__rcbSel ? __rcbSel() : []; var back = s.filter(function (r) { return r.free === 'Paid' && r.st === 'Not Started Course'; }).length; return '<p class="pop__lead">' + s.length + ' course allocation' + (s.length === 1 ? '' : 's') + ' will be removed from the learners.</p>' + UI.note(back + ' credit' + (back === 1 ? '' : 's') + ' come back to your bundles (paid courses not yet started). Free, started or completed courses give no credit back, and learners lose their progress on them.', 'yellow', 'alert'); },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete Selected Course', kind: 'danger', run: function () { window.__rcbDel && __rcbDel('bulk'); }, done: function () { return window.__rcbMsg; } }] }
+  },
+  render: function (c) {
+    var D = UI.data;
+    var SECT = ['The Adult Care Training Hub', 'The Childminder Training Hub', 'The Children\'s Services Training Hub', 'The Children\'s Home Training Hub', 'The Early Years Training Hub', 'The Education Training Hub', 'The Foster Care Training Hub', 'The Leaving Care Training Hub', 'The Social Worker Training Hub', 'Adult Social Worker', 'Dentists', 'Employment Support', 'Family Assessment Centre', 'General', 'General Practice', 'Housing', 'Leadership & Management', 'Nannies', 'Nursing', 'Opticians', 'Parental', 'Pharmacist', 'Special Needs', 'Well-being', 'Workplace Professionals', 'Young People', 'Children’s Social Worker'];
+    var CAT = ['Mandatory', 'Safeguarding', 'Health and Safety', 'Clinical Skills', 'Specialist'];
+    var ST = ['Not Started Course', 'Completed Course', 'Not Completed Course'];
+    var ALL = D.people.slice(10, 70).map(function (p, i) { var ci = (i * 7) % 30, d = new Date(2026, 11, 20 - i * 3); return Object.assign({}, p, { id: 'r' + i, course: D.courses[ci], cat: CAT[ci % 5], ty: i % 4 === 3 ? 'Young People' : 'Adult', sec: SECT[i % 9], free: i % 3 === 0 ? 'Free' : 'Paid', st: ST[i % 5 === 1 ? 1 : i % 5 === 3 ? 2 : 0], age: Math.round((new Date(2026, 11, 22) - d) / 864e5), at: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }); });
+    var learners = []; ALL.forEach(function (r) { if (!learners.some(function (x) { return x.user === r.user; })) learners.push(r); }); /* J33 VTH-044: name and username, as live */
+    var O = window.__rcbT = { id: 'rcb', caption: 'Course allocations', rows: ALL.slice(), size: 10, select: true, bulk: [{ t: 'Delete Selected Course', kind: 'danger', pop: 'rcBulk' }], ph: 'Search learner or course', empty: 'No course allocations match these filters.',
+      cols: [{ t: 'Learner Name', f: function (p) { return UI.person(p); } }, { t: 'Course Name', k: 'course' }, { t: 'Free/Paid', f: function (r) { return UI.badge(r.free, r.free === 'Free' ? 'mint' : 'violet'); } }, { t: 'Course Status', f: function (r) { return UI.badge(r.st.replace(' Course', ''), r.st === 'Completed Course' ? 'mint' : r.st === 'Not Started Course' ? 'yellow' : 'coral'); } }, { t: 'Allocated', k: 'at' }],
+      acts: [{ t: 'Delete course', ic: 'x', pop: 'rcOne' }] };
+    window.__rcbAll = ALL;
+    var sel = function (id, label, opts) { return '<label class="fld" for="' + id + '"><span class="fld__l">' + label + '</span><select id="' + id + '">' + opts.map(function (o) { return '<option value="' + UI.esc(o[0]) + '">' + UI.esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
+    var pair = function (a) { return a.map(function (x) { return [x, x]; }); };
+    var css = '<style>.rcb-lp{position:relative}.rcb-lp summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:49px;padding:11px 14px;border:2px solid rgb(7,14,79);border-radius:14px;background:#fff;font-size:16px;font-weight:500}.rcb-lp summary::-webkit-details-marker{display:none}.rcb-lp__b{margin-top:6px;background:#fff;border:2px solid rgb(7,14,79);border-radius:14px;max-height:260px;overflow:auto;padding:8px 12px}.rcb-lp__b label{display:flex;gap:10px;align-items:flex-start;min-height:36px;padding:8px;border-radius:8px;font-size:.92rem;line-height:1.3;cursor:pointer}.rcb-lp__b label:hover{background:var(--lav)}.rcb-lp__b label span{min-width:0;overflow-wrap:anywhere}.fld .rcb-lp__b input[type=checkbox]{width:18px;height:18px;min-width:18px;min-height:18px;padding:0;margin:0;border-width:0;font:inherit;line-height:inherit;margin-top:calc((1lh - 18px)/2)}@media (min-width:760px){.rcb-lp[open] .rcb-lp__b{position:absolute;z-index:30;left:0;top:100%;min-width:100%;width:max-content;max-width:min(360px,80vw)}}.rcb-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}</style>';
+    var picker = '<div class="fld rcb-lp-w"><span class="fld__l" id="rcbLpL">Select learner</span><details class="rcb-lp" id="rcbLp"><summary aria-labelledby="rcbLpL"><span id="rcbLpS">All learners</span>' + UI.icon('chev') + '</summary><div class="rcb-lp__b"><label><input type="checkbox" id="rcbAllL" checked><b>Select All</b></label>' + learners.map(function (n, i) { return '<label><input type="checkbox" data-rcbl value="' + UI.esc(n.user) + '" checked><span>' + UI.esc(n.name) + ' <small class="muted">(' + UI.esc(n.user) + ')</small></span></label>'; }).join('') + '</div></details></div>';
+    var form = '<div class="frm frm--3">' + picker +
+      sel('rcbCat', 'Category', [['', 'All Categories']].concat(pair(CAT))) +
+      sel('rcbCourse', 'Course', [['', 'All Courses']].concat(pair(D.courses))) +
+      sel('rcbTy', 'Learner type', [['', 'All'], ['Adult', 'Adult'], ['Young People', 'Young People']]) +
+      sel('rcbSec', 'Sector', [['', 'All Sectors']].concat(pair(SECT))) +
+      sel('rcbSt', 'Course status', [['', 'All Courses']].concat(pair(ST))) +
+      sel('rcbAge', 'Filter by days', [['', 'All'], ['30', 'Older than 30 days'], ['60', 'Older than 60 days'], ['90', 'Older than 90 days']]) +
+      '<label class="fld" for="rcbSize"><span class="fld__l">Page size</span><select id="rcbSize" data-tsize="rcb">' + [5, 10, 25, 50, 100, 200, 500, 1000].map(function (n) { return '<option' + (n === 10 ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label></div>' +
+      '<div class="rcb-acts"><button type="button" class="btn btn--sm btn--primary" id="rcbGo">Search</button><button type="button" class="btn btn--sm btn--white" id="rcbReset">Reset</button></div>';
+    return css + UI.head({ eyebrow: 'Shop', title: 'Retrieve credits', intro: 'Delete course allocations you no longer need. Paid courses that haven’t been started give their credit back to your bundle.' }) + '<div class="stack">' +
+      UI.card({ t: 'Select Courses', sub: 'Pick learners and filter their courses, then press Search.', body: form }) + UI.card({ t: 'Course allocations', body: UI.table(O) }) + '</div>';
+  },
+  mount: function (el, c) {
+    var $ = function (s) { return el.querySelector(s); }, O = window.__rcbT;
+    window.__rcbFind = function (id) { return window.__rcbAll.filter(function (r) { return r.id === id; })[0]; };
+    window.__rcbSel = function () { return window.__rcbAll.filter(function (r) { return O.sel[r.id]; }); };
+    window.__rcbDel = function (how) {
+      var gone = how === 'one' ? [window.__rcbFind((LMSAPP && document.activeElement && document.activeElement.dataset.rid) || window.__rcbRid)] : window.__rcbSel();
+      gone = gone.filter(Boolean); var back = gone.filter(function (r) { return r.free === 'Paid' && r.st === 'Not Started Course'; }).length;
+      var ids = gone.map(function (r) { return r.id; });
+      window.__rcbAll = window.__rcbAll.filter(function (r) { return ids.indexOf(r.id) < 0; }); O.sel = {};
+      if (back && window.LMSSHOP) LMSSHOP.move('credits', back); /* J18 L30: the credits really go back, for this session */
+      window.__rcbMsg = gone.length + ' course' + (gone.length === 1 ? '' : 's') + ' deleted. ' + back + ' credit' + (back === 1 ? '' : 's') + ' returned to your bundle.' + (back && window.LMSSHOP ? ' Your Online Bundle now has ' + LMSSHOP.bal('credits') + ' credits.' : '');
+      apply(true);
+    };
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-rid]'); if (b) window.__rcbRid = b.dataset.rid; });
+    function apply(quiet) {
+      var names = [].filter.call(el.querySelectorAll('[data-rcbl]'), function (x) { return x.checked; }).map(function (x) { return x.value; });
+      var f = { cat: $('#rcbCat').value, course: $('#rcbCourse').value, ty: $('#rcbTy').value, sec: $('#rcbSec').value, st: $('#rcbSt').value, age: +$('#rcbAge').value || 0 };
+      O.rows = window.__rcbAll.filter(function (r) { return names.indexOf(r.user) >= 0 && (!f.cat || r.cat === f.cat) && (!f.course || r.course === f.course) && (!f.ty || r.ty === f.ty) && (!f.sec || r.sec === f.sec) && (!f.st || r.st === f.st) && (!f.age || r.age > f.age); });
+      O.page = 1; UI.mount(el); if (!quiet) c.toast(O.rows.length + ' course allocation' + (O.rows.length === 1 ? '' : 's') + ' found.');
+    }
+    function lpSum() { var all = el.querySelectorAll('[data-rcbl]'), on = [].filter.call(all, function (x) { return x.checked; }); $('#rcbAllL').checked = on.length === all.length; $('#rcbLpS').textContent = on.length === all.length ? 'All learners' : on.length ? on.length + ' learner' + (on.length === 1 ? '' : 's') + ' selected' : 'No learners selected'; }
+    el.addEventListener('change', function (e) {
+      if (e.target.id === 'rcbAllL') { [].forEach.call(el.querySelectorAll('[data-rcbl]'), function (x) { x.checked = e.target.checked; }); lpSum(); }
+      if (e.target.matches('[data-rcbl]')) lpSum();
+      if (e.target.id === 'rcbCat') { var cat = e.target.value, cs = window.__rcbAll.filter(function (r) { return !cat || r.cat === cat; }).map(function (r) { return r.course; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort();
+        $('#rcbCourse').innerHTML = '<option value="">All Courses</option>' + cs.map(function (x) { return '<option>' + UI.esc(x) + '</option>'; }).join(''); }
+    });
+    document.addEventListener('click', function (e) { var d = $('#rcbLp'); if (d && d.open && !d.contains(e.target)) d.open = false; });
+    el.addEventListener('keydown', function (e) { var d = $('#rcbLp'); if (e.key === 'Escape' && d && d.open) { d.open = false; d.querySelector('summary').focus(); } });
+    $('#rcbGo').addEventListener('click', function () { apply(); });
+    $('#rcbReset').addEventListener('click', function () { [].forEach.call(el.querySelectorAll('.frm select:not([data-tsize])'), function (s) { s.value = ''; }); [].forEach.call(el.querySelectorAll('[data-rcbl], #rcbAllL'), function (x) { x.checked = true; }); lpSum(); apply(true); c.toast('Filters reset.'); });
+  }
+});
+</script>
+</body>
+</html>

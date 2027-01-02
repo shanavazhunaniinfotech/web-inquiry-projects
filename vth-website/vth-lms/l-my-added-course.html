@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Directly Purchased Courses · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+PAGE({
+  id: 'I5', path: '/my-added-course', title: 'Directly Purchased Courses', roles: ['company', 'individual'],
+  pops: Object.assign(LC.pops('I5'), {
+    dpOrder: { code: 'I5', t: 'Order details', ic: 'file', body: function (c, op) { var s = LC.of(op).slug, r = (window.DPR || []).filter(function (x) { return x.slug === s; })[0]; return UI.kv([['Order', r.order], ['Bought', r.bought], ['Course', UI.esc(r.t)], ['Paid', r.paid + ' inc. VAT · Visa ending 4421'], [r.status === 'Expired' ? 'Access ended' : 'Access until', r.expOn]]); }, acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Download invoice', kind: 'primary', done: 'Invoice downloaded (prototype).' }] }
+  }),
+  mount: LC.mount,
+  render: function (c) {
+    var D = UI.data, rows = LC.courses.filter(function (x) { return x.alloc === 'Directly purchased'; }).map(function (x, i) { /* J69: only courses the learner bought, with the same record as My Courses */ return Object.assign({}, x, { order: 'VTH-ORD-' + (58214 + i * 31), bought: x.added, amt: LMS_COURSE_PRICE(x.t) * 1.2, paid: D.money(LMS_COURSE_PRICE(x.t) * 1.2) /* one course price (QA R2 Part B FIX 2) */, age: LC.ago(x), n: x.days }); }); window.DPR = rows; var year = rows.filter(function (x) { return x.status !== 'Expired'; });
+    /* J17 rows 11–14: "N Courses Added", N days / Today, live sort, live columns and states (ours kept: order, bought, paid, progress) */
+    var LIVE = function (x) { var b = function (t, a, k) { return '<' + (a.indexOf('href') === 0 ? 'a ' : 'button type="button" ') + 'class="btn btn--sm btn--' + (k || 'white') + '" ' + a + '>' + t + '</' + (a.indexOf('href') === 0 ? 'a' : 'button') + '>'; }, h = 'href="' + LC.link(x) + '"', out = '';
+      var go = x.status === 'In progress'; if (x.review && go) out += UI.badge('IN REVIEW', 'yellow') + b('Continue Course', h, 'primary');
+      else if (x.resub && go) out += b('Continue Course', h, 'primary') + (LMSCQ.btn(x.t) || b('RE SUBMIT', 'href="' + LC.link(x) + '#competency"'));
+      else if (x.status === 'Completed') out += UI.badge('Completed', 'mint') + b('Download Certificate', 'data-toast="Certificate ' + x.certNo + ' downloaded (prototype)."') + b('Download Handbook', 'data-toast="Course handbook downloaded (prototype)."');
+      else if (x.status === 'In queue') out += b('In Queue', 'data-toast="This course starts when you finish the one before it."');
+      else if (x.status === 'Paused') out += b('Paused', 'data-pop="coursePaused"');
+      else if (x.status === 'Expired') out += b('Course Expire', 'data-pop="lcReqExpired"');
+      else out += b(x.status === 'Not started' ? 'Start Course' : 'Continue Course', h, 'primary');
+      var ico = function (p, i, t) { return '<button type="button" class="iconb" aria-label="' + t + ': ' + UI.esc(x.t) + '" title="' + t + '" data-pop="' + p + '">' + LMS_IC(i) + '</button>'; };
+      return '<span class="lc-acts">' + out + (x.status !== 'Not started' ? b('View Activity', 'data-pop="lcQuiz"') : '') + ico('lcDesc', 'notes', 'Course description') + ico('lcReset', 'swap', 'Reset course').replace(' data-pop="lcReset"', LC.resetAttr(x)) + '</span>'; };
+    var SORT = [{ t: 'Title A-Z', f: function (a, b) { return a.t.localeCompare(b.t); } }, { t: 'Title Z-A', f: function (a, b) { return b.t.localeCompare(a.t); } }, { t: 'Newly Added', f: function (a, b) { return a.n - b.n; } }, { t: 'Oldest Added', f: function (a, b) { return b.n - a.n; } }];
+    return UI.head({ eyebrow: 'My Courses', title: 'Directly Purchased Courses', intro: 'Courses you bought yourself in the Shop. You keep access for 12 months from the day you buy.', acts: [{ t: 'Buy a course', kind: 'primary', ic: 'cart', href: c.href('/en/course-cat/all') }] }) +
+      '<div class="stack">' + UI.stats([{ t: 'Bought', v: String(rows.length), sub: 'courses', tone: 'violet', ic: 'cart' }, { t: 'Completed', v: String(rows.filter(function (x) { return x.status === 'Completed'; }).length), sub: 'certificates earned', tone: 'mint', ic: 'award' }, { t: 'Spent', v: UI.data.money(year.reduce(function (a, x) { return a + x.amt; }, 0)), sub: 'in the last 12 months, inc. VAT', tone: 'yellow', ic: 'card' }]) +
+      '<p class="dp-n"><b>' + rows.length + ' Courses Added</b></p>' +
+      /* J19 I31/I32: live tabs Added Courses / Results / Stats / Quiz Activity, and the live Sector filter */
+      UI.tabs({ label: 'Directly Purchased sections', items: [{ t: 'Added Courses', n: rows.length, body: UI.table({ id: 'dpT', caption: 'Directly purchased courses', rows: rows, size: 8, ph: 'Search courses or order numbers', sorts: SORT, filters: [{ k: 'sector', t: 'Sector', opts: LC.ALLSECT }, { k: 'status', t: 'Status', opts: ['Not started', 'In progress', 'Completed', 'In queue', 'Paused', 'Expired'] }],
+        cols: [{ t: 'Name', f: function (x) { return '<span class="lc-row"><img src="' + x.img + '" alt="" loading="lazy"><span><a class="lc-t" href="' + LC.link(x) + '">' + UI.esc(x.t) + '</a><small class="muted">' + UI.esc(x.cat) + ' · ' + x.age + '</small><span class="lc-tags dp-m">' /* J81 VTH-013: as on live's cards */ + UI.badge(x.level, 'violet') + UI.badge(x.country, 'grey') + UI.badge('CPD Minutes: ' + Math.round(x.cpd * 60), 'mint') + '</span></span></span>'; } }, LC.score, /* J21  I-045: fewer, wider columns; nothing removed (course link and days sit under Name; bought and paid under Order) */ LC.time, { t: 'Status', f: function (x) { return LC.stBadge(x) + (x.status === 'Expired' || x.status === 'In queue' ? '' : '<span class="lc-prog dp-p">' + UI.progress(x.pct, 'Progress') + '<b>' + x.pct + '%</b></span>'); } },
+          { t: 'Order', f: function (x) { return '<span class="dp-o"><button type="button" class="lnk" data-pop="dpOrder">' + x.order + '</button><small>Bought ' + x.bought + '</small><small>Paid ' + x.paid + '</small><small>' + (x.status === 'Expired' ? 'Access ended ' : 'Access until ') + x.expOn + '</small></span>'; } }, { t: 'Action', f: LIVE }] }) }, { t: 'Results', n: rows.filter(function (x) { return x.status === 'Completed'; }).length, body: LC.results(rows, 'dpR') }, { t: 'Stats', body: '<div class="stack">' + LC.statsBlock(rows) + '</div>' }, { t: 'Quiz Activity', body: LC.quizList(rows, 'dpQ') }] }) + '</div><style>.dp-m{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.dp-n{margin:0}.dp-o small{display:block;white-space:nowrap}.dp-p{margin-top:8px}[data-table="dpT"] .tbl th,[data-table="dpT"] .tbl td{padding-left:10px;padding-right:10px}[data-table="dpT"] .lc-acts{min-width:180px}</style>';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Master Account History · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'M9 / S39', path: '/user-profile/transfer-history', title: 'Master Account History', roles: ['master', 'sub'], menu: '/user-profile/transfer-history',
+  render: function (c) {
+    var D = UI.data, rows = Array.from({ length: 33 }, function (_, i) { return { id: i, at: D.date(i, 3), what: ['Credits transferred', 'Learners transferred', 'Ownership changed', 'Credits taken back'][i % 4], from: i % 2 ? 'Master account' : D.subs[i % 5], to: i % 2 ? D.subs[i % 5] : 'Master account', n: i % 4 === 2 ? '–' : String(2 + i * 3 % 40), by: D.people[i % 6].name }; });
+    return UI.head({ eyebrow: 'System', title: c.role === 'master' ? 'Master account history' : 'Transfer history', intro: 'Every transfer of credits, learners and ownership.' }) +
+      UI.table({ id: 'th', caption: 'Transfer history', rows: rows, ph: 'Search', cols: [{ t: 'Date', k: 'at' }, { t: 'What', f: function (r) { return '<b>' + r.what + '</b>'; } }, { t: 'From', k: 'from' }, { t: 'To', k: 'to' }, { t: 'Amount', k: 'n', num: 1 }, { t: 'By', k: 'by' }],
+        filters: [{ k: 'what', t: 'Type', opts: ['Credits transferred', 'Learners transferred', 'Ownership changed', 'Credits taken back'] }], tools: [{ t: 'Export', ic: 'file', toast: 'Exported.' }] });
+  }
+});
+</script>
+</body>
+</html>

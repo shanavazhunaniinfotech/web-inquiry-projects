@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Certificate Generator · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+/* J33 VTH-018: live's legal text, word for word. The client's legal team still has to sign it off. */
+var CG_LEGAL = '<p>Any certificates generated through this platform are created solely at the user\'s discretion and responsibility.</p><p>Vocational Training Hub and its associated sector websites do not issue, endorse, accredit, verify or accept responsibility for any training, assessment, qualification or competency represented by user-generated certificates.</p><p>The generation of a certificate does not constitute evidence that training has been delivered, completed or assessed by Vocational Training Hub or any of its associated sector websites.</p><p>The user is solely responsible for ensuring that all information included on a certificate is accurate, truthful and supported by appropriate training and assessment records, and that its creation and use comply with applicable laws and regulatory requirements.</p><p>Nothing in this disclaimer excludes or limits any liability that cannot lawfully be excluded under applicable law.</p>';
+PAGE({
+  id: 'S16', path: '/certificates/generator', title: 'Certificate Generator', roles: ['sub'],
+  pops: {
+    cgLegal: { code: 'S16', t: 'Certificate Generation – Legal Disclaimer', wide: 1, ic: 'shield', body: '<div class="cg-lt">' + CG_LEGAL + '</div>', acts: [{ t: 'Close', kind: 'primary', close: 1 }] },
+    cgFmt: { code: 'S16', t: 'How to fill in your CSV file', ic: 'file', body: function () { return '<p class="pop__lead">One learner per row. The first row holds the column names.</p>' + UI.kv([['learner_name', 'Required · full name as it should appear'], ['course_title', 'Required · training title, e.g. Fire Marshal (in-house)'], ['trainer', 'Trainer name'], ['completion_date', 'Required · DD/MM/YYYY']]); }, acts: [{ t: 'Download a sample CSV', kind: 'ghost', run: function () { UI.download('certificate-generator-sample.csv', 'learner_name,course_title,trainer,completion_date\r\nGrace Thompson,Fire Marshal (in-house),Sarah Collins,12/12/2026\r\n'); }, done: 'Sample CSV downloaded: certificate-generator-sample.csv' }, { t: 'Close', kind: 'primary', close: 1 }] }
+  },
+  render: function (c) {
+    /* J21 S-003/004/005: live heading, 4 boxes and 4 steps (logo and wording, CSV template, upload, agree and generate). Our sample-file button, file check and "How to fill in the file" are kept. */
+    var DEF = 'It is your responsibility to make sure that you are always up-to-date with the core subject. It is recommended that you redo the training every three years.';
+    var css = '<style>.cg-steps{display:grid;gap:20px}.cg-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.cg-4 .card{padding:18px}.cg-4 svg{width:26px;height:26px;color:var(--violet);margin-bottom:8px}.cg-4 h2{font-size:1.05rem;margin:0 0 4px}.cg-4 p{margin:0;color:var(--muted);font-size:.9rem}@media (max-width:1024px){.cg-4{grid-template-columns:1fr 1fr}}@media (max-width:599px){.cg-4{gap:12px}.cg-4 .card{padding:14px;min-width:0;overflow-wrap:break-word}}' +
+      '.cg-up{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.cg-up .btn{min-height:40px}.cg-file{font-weight:600}.cg-logo{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:18px}.cg-logo__p{display:grid;place-items:center;width:96px;height:72px;border:1.5px dashed var(--lav-2);border-radius:12px;overflow:hidden;color:var(--muted);font-size:.78rem}.cg-logo__p img{max-width:100%;max-height:100%;object-fit:contain}.cg-sum{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 12px}.cg-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}.cg-err{color:#B42318;font-size:.875rem;margin:6px 0 0}.cg-lt p+p,.cg-legal p+p{margin-top:10px}.cg-legal h3{margin:0 0 8px;font-size:1rem}.cg-legal{max-height:230px;overflow:auto;padding:14px 16px;margin-bottom:14px;border:1.5px solid var(--lav-2);border-radius:14px;background:var(--lav)}</style>';
+    var box = function (i, t, d) { return '<section class="card">' + LMS_IC(i) + '<h2>' + t + '</h2><p>' + d + '</p></section>'; };
+    var four = '<div class="cg-4">' + box('award', 'Add your own logo', 'Tailor your certificate based on your company details.') + box('file', 'Download CSV', 'Use the CSV provided to add your learners’ training information.') + box('ext', 'Upload', 'Simply upload the sheet & generate your certificates.') + box('download', 'Download', 'When ready download, save or share.') + '</div>';
+    var step1 = UI.card({ t: 'Step 1: Add your logo and wording', body:
+      '<div class="cg-logo"><span class="cg-logo__p" id="cgLogoP">No logo yet</span><div><div class="cg-up"><label class="btn btn--sm btn--primary" for="cgLogo">Browse</label><input type="file" id="cgLogo" accept="image/png,image/jpeg" class="sr-only"><span class="cg-file muted" id="cgLogoN">No file chosen</span></div><small class="fld__h">JPG or PNG, up to 2MB. A square or wide logo works best.</small><p class="cg-err" id="cgLogoErr" role="alert" hidden></p></div></div>' +
+      '<label class="fld fld--full" for="cgText"><span class="fld__l">Text at the bottom of the certificate</span><textarea id="cgText" rows="3" maxlength="300" data-def="' + UI.esc(DEF) + '">' + UI.esc(DEF) + '</textarea><small class="fld__h"><span id="cgCount">' + DEF.length + '</span>/300</small></label>' +
+      '<div class="cg-acts"><button type="button" class="btn btn--sm btn--white" id="cgReset">Reset to default</button></div>' });
+    var step2 = UI.card({ t: 'Step 2: Download the CSV template', sub: 'Add one learner per row: learner name, training title, trainer name and date completed. Up to 200 learners per file.', body:
+      '<div class="cg-up"><button type="button" class="btn btn--sm btn--primary" id="cgTpl">' + LMS_IC('download') + 'Download CSV template</button><button type="button" class="lnk" data-pop="cgFmt">How to fill in the file</button></div>' });
+    var step3 = UI.card({ t: 'Step 3: Upload your completed CSV', body:
+      '<div class="cg-up"><label class="btn btn--sm btn--primary" for="cgFile">Browse</label><input type="file" id="cgFile" accept=".csv,text/csv" class="sr-only"><span class="cg-file muted" id="cgName">Choose a CSV file</span><button type="button" class="btn btn--sm btn--white" id="cgSample">Use our sample file</button></div>' +
+      '<p class="cg-err" id="cgFileErr" role="alert" hidden>Please choose a .csv file.</p>' +
+      '<div id="cgRes" hidden><div class="cg-sum" id="cgSum"></div><div id="cgTblBox"></div></div>' });
+    var step4 = UI.card({ t: 'Step 4: Agree and generate', body:
+      '<div class="cg-legal" tabindex="0" role="region" aria-label="Certificate Generation Legal Disclaimer"><h3>Certificate Generation – Legal Disclaimer</h3>' + CG_LEGAL + '</div>' +
+      '<label class="chk chk--box"><input type="checkbox" id="cgAgree"> I have read and agree to the Certificate Generation Legal Disclaimer.</label><p class="cg-err" id="cgAgreeErr" role="alert" hidden>Please tick to agree to the disclaimer before you generate.</p>' +
+      '<div class="cg-acts"><button type="button" class="btn btn--sm btn--primary" id="cgGo">Generate certificates</button><button type="button" class="btn btn--sm btn--white" id="cgAgain" hidden>Generate another set</button><span class="muted" id="cgHint">Upload your completed CSV in step 3.</span></div>' });
+    return css + UI.head({ eyebrow: 'Certificates', title: 'Certificate generator', intro: 'Generate certificates for your internal training.' }) + '<div class="cg-steps">' + four + step1 + step2 + step3 + step4 + '</div>';
+  },
+  mount: function (el, c) {
+    var $ = function (s) { return el.querySelector(s); }, D = UI.data, T = $('#cgText'), loaded = 0, good = 0;
+    function count() { $('#cgCount').textContent = T.value.length; }
+    T.addEventListener('input', count);
+    $('#cgTpl').addEventListener('click', function () { UI.download('certificate-generator-template.csv', 'learner_name,course_title,trainer,completion_date\r\n'); c.toast('CSV template downloaded.'); });
+    $('#cgLogo').addEventListener('change', function () { var f = this.files[0], er = $('#cgLogoErr'); if (!f) return; er.hidden = true;
+      if (!/^image\/(png|jpeg)$/.test(f.type) || f.size > 2097152) { er.textContent = f.size > 2097152 ? 'That image is over 2MB. Please choose a smaller one.' : 'Please choose a JPG or PNG image.'; er.hidden = false; this.value = ''; return; }
+      $('#cgLogoN').textContent = f.name; $('#cgLogoN').classList.remove('muted'); var r = new FileReader(); r.onload = function () { $('#cgLogoP').innerHTML = '<img src="' + r.result + '" alt="Your logo">'; }; r.readAsDataURL(f); c.toast('Logo added to your certificates.'); });
+    $('#cgReset').addEventListener('click', function () { T.value = T.dataset.def; count(); c.toast('Bottom text reset to the default wording.'); });
+    function show(name) {
+      var bad = [{ r: 4, n: '', w: 'learner_name is empty' }, { r: 9, n: D.people[8].name, w: 'completion_date “31/02/2026” isn’t a real date (use DD/MM/YYYY)' }, { r: 15, n: D.people[14].name, w: 'course_title is empty' }, { r: 22, n: D.people[21].name, w: 'completion_date is empty' }];
+      var total = 24; good = total - bad.length; loaded = 1;
+      $('#cgName').textContent = name; $('#cgName').classList.remove('muted'); $('#cgFileErr').hidden = true;
+      $('#cgSum').innerHTML = UI.badge(total + ' rows read', 'violet') + UI.badge(good + ' ready', 'mint') + UI.badge(bad.length + ' need fixing', 'coral');
+      var def = { id: 'cgVal', caption: 'Rows that need fixing', rows: bad, size: 5, search: false, empty: 'Every row is ready. Nothing needs fixing.', cols: [{ t: 'Row', k: 'r', num: 1 }, { t: 'Learner name', f: function (x) { return x.n ? UI.esc(x.n) : '<span class="muted">(blank)</span>'; } }, { t: 'What needs fixing', k: 'w' }] }; $('#cgTblBox').innerHTML = UI.table(def); $('#cgRes').hidden = false; $('#cgHint').textContent = good + ' certificates ready to generate.'; UI.mount(el);
+      c.toast(name + ' checked: ' + good + ' certificates ready, ' + bad.length + ' rows need fixing.');
+    }
+    $('#cgFile').addEventListener('change', function () { var f = this.files[0]; if (!f) return; if (!/\.csv$/i.test(f.name)) { $('#cgFileErr').hidden = false; $('#cgName').textContent = f.name; c.toast('That isn’t a CSV file.'); return; } show(f.name); });
+    $('#cgSample').addEventListener('click', function () { show('certificate-generator-sample.csv'); });
+    $('#cgAgree').addEventListener('change', function () { if (this.checked) { $('#cgAgreeErr').hidden = true; this.removeAttribute('aria-invalid'); } });
+    $('#cgGo').addEventListener('click', function () {
+      if (!loaded) { $('#cgFileErr').hidden = false; $('#cgFileErr').textContent = 'Please upload your CSV file first.'; c.toast('Upload your CSV file first.'); $('#cgSample').focus(); return; }
+      if (!$('#cgAgree').checked) { $('#cgAgreeErr').hidden = false; $('#cgAgree').setAttribute('aria-invalid', 'true'); $('#cgAgree').focus(); c.toast('Please agree to the disclaimer first.'); return; }
+      UI.doc('Certificate', [['Learner', D.people[0].name], ['Training', 'Fire Marshal (in-house)'], ['Issued by', c.R.org]]); c.toast(good + ' certificates generated. A sample certificate has downloaded; rows that need fixing were left out.'); $('#cgAgain').hidden = false;
+    });
+    $('#cgAgain').addEventListener('click', function () { loaded = 0; $('#cgFile').value = ''; $('#cgHint').textContent = 'Upload your completed CSV in step 3.'; $('#cgName').textContent = 'Choose a CSV file'; $('#cgName').classList.add('muted'); $('#cgRes').hidden = true; $('#cgAgree').checked = false; this.hidden = true; T.value = T.dataset.def; count(); c.toast('Ready for a new set. Upload your next CSV file.'); });
+  }
+});
+</script>
+</body>
+</html>

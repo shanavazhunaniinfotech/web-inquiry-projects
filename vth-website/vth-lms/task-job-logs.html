@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Background Process · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'M7', path: '/task-job-logs', title: 'Background Process', roles: ['master'],
+  pops: {
+    tjlView: { code: 'M7', t: 'Request details', ic: 'file', body: function (c, op) { var r = (window.__tjl || {})[op && op.dataset.rid] || {}; return UI.kv([['Title', UI.esc(r.title || '')], ['Request Type', UI.esc(r.type || '')], ['Request ID', '<code>' + (r.rid || '') + '</code>'], ['Status', UI.badge(r.st || 'Pending')], ['Remarks', UI.esc(r.rem || '')], ['Request Date', r.at || ''], ['Completed Date', r.done || '–']]); },
+      acts: function (c, op) { var r = (window.__tjl || {})[op && op.dataset.rid] || {}; return r.nofile ? [{ t: 'Close', kind: 'primary', close: 1 }] : r.st === 'Completed' ? [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Download result', kind: 'primary', run: function () { TJLDL(r.id); }, done: 'Result file downloaded.' }] : r.st === 'Failed' ? [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Run again', kind: 'primary', done: 'Request queued again. It shows as Pending.' }] : [{ t: 'Close', kind: 'primary', close: 1 }]; } }
+  },
+  /* J15 #39–42: live filters Sub company [Please select | Self | subs], Learner, Request Type (13 live values, live spelling), Status [Pending | Completed | Failed], Search; columns Title | Request Type | Request ID | Status | Remarks | Request Date | Completed Date | Action */
+  render: function (c) {
+    var D = UI.data, types = ['Course Allocation', 'Data Export', 'Mass Learner Upload', 'Learner Certificate Report', 'Learner Lor Report', 'Learner Archieved Lor Report', 'Learner Archieved Certificate Report', 'Learner Report', 'Archieved Learner Report', 'Download Course CSV', 'Download Course Pdf', 'Certificate Verification', 'Send Historical Data to Lief Care'];
+    var rows = Array.from({ length: 41 }, function (_, i) { var st = i < 3 ? 'Pending' : i % 9 === 4 ? 'Failed' : 'Completed', p = D.people[i % 12], sub = i % 4 === 0 ? 'Self' : D.subs[i % 5];
+      return { id: i, title: types[i % 13] + (i % 3 ? ' · ' + p.name : ' · ' + sub), type: types[i % 13], rid: 'REQ-' + (73810 - i * 17), st: st, rem: st === 'Completed' && i % 5 === 3 ? '0 records processed' : st === 'Failed' ? 'File had 3 rows with a missing email' : st === 'Pending' ? 'Waiting in the queue' : (5 + i * 11 % 300) + ' records processed', at: D.date(i, 1) + ', ' + (8 + i % 9) + ':' + (10 + i * 7 % 49), done: st === 'Completed' ? D.date(i, 1) + ', ' + (9 + i % 9) + ':' + (12 + i * 7 % 47) : '–', sub: sub, lrn: p.name, nofile: st === 'Completed' && i % 5 === 3 }; }); /* J20 VTH-075: live shows "No Record Exists" when a finished request has no file */
+    window.__tjl = {}; rows.forEach(function (r) { window.__tjl[r.id] = r; });
+    return UI.head({ eyebrow: 'System', title: 'Background process', intro: 'Big jobs run in the background. Check their progress and download results here.' }) +
+      UI.xtable({ id: 'tjl', caption: 'Background jobs', rows: rows, ph: 'Search', xf: [{ k: 'sub', t: 'Sub company', opts: ['Please select', 'Self'].concat(D.subs), f: 'sub' }, { k: 'lrn', t: 'Learner', opts: ['All'].concat(D.people.slice(0, 12).map(function (p) { return p.name; })), f: 'lrn' }],
+        filters: [{ k: 'type', t: 'Request Type', opts: types }, { k: 'st', t: 'Status', opts: ['Pending', 'Completed', 'Failed'] }], tools: [{ t: 'Search', ic: 'search', attr: ' id="tjlGo"' }, { t: 'Clear filters', attr: ' data-treset="tjl"' }],
+        cols: [{ t: 'Title', f: function (r) { return '<b>' + r.title + '</b>'; } }, { t: 'Request Type', k: 'type' }, { t: 'Request ID', f: function (r) { return '<code>' + r.rid + '</code>'; } }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }, { t: 'Remarks', k: 'rem' }, { t: 'Request Date', k: 'at' }, { t: 'Completed Date', k: 'done' }],
+        actNote: function (r) { return r.nofile ? '<small class="muted">No Record Exists</small>' : ''; },
+        acts: [{ t: 'View details', ic: 'eye', pop: 'tjlView' }, { t: 'Download result', ic: 'download', attr: ' data-tjldl="1"', when: function (r) { return r.st === 'Completed' && !r.nofile; } }, { t: 'Run again', ic: 'swap', toast: 'Request queued again. It shows as Pending.', when: function (r) { return r.st === 'Failed'; } }] });
+  },
+  mount: function (v, c) { window.TJLDL = function (id) { var r = window.__tjl[id]; if (!r) return; UI.download(r.rid.toLowerCase() + '.csv', 'title,request_type,request_id,status,remarks,request_date,completed_date\r\n' + [r.title, r.type, r.rid, r.st, r.rem, r.at, r.done].map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(',') + '\r\n'); };
+    v.addEventListener('click', function (e) { var b = e.target.closest('[data-tjldl]'); if (!b) return; TJLDL(b.dataset.rid); c.toast('Result file downloaded.'); });
+    v.querySelector('#tjlGo').addEventListener('click', function () { var n = v.querySelector('[data-table="tjl"] .pager__info'); c.toast(n ? n.textContent.replace('Showing', 'Found: showing') + '.' : 'No requests match these filters.'); }); }
+});
+</script>
+</body>
+</html>

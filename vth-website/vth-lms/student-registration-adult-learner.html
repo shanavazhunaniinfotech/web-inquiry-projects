@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Add Learner · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms-dial.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S3', path: '/student-registration/adult_learner', title: 'Add Learner', roles: ['sub'],
+  pops: {
+    arCreditExp: { code: 'S3', t: 'Your subscription has expired', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">The subscription you chose expired on 30 Nov 2026. You can still add the learner, but you’ll need a bundle to allocate courses.</p>', acts: [{ t: 'Add without courses', kind: 'ghost', go: 'arAdded' }, { t: 'Buy a bundle', kind: 'primary', done: 'Opening the Shop…' }] },
+    arLowSub: { code: 'S3', t: 'Your subscription is running low', tone: 'yellow', ic: 'bag', body: '<p class="pop__lead">You have 3 subscription places left. Adding this learner uses 1.</p>', acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Continue', kind: 'primary', go: 'arAdded' }] },
+    arAdded: { code: 'S3', t: 'Learner added', tone: 'mint', ic: 'check', body: function () {
+      var fn = document.getElementById('arFn'), ln = document.getElementById('arLn'), n = ((fn && fn.value) || '').trim(), l = ((ln && ln.value) || '').trim();
+      var who = n ? (n + (l ? ' ' + l : '')).replace(/[<>&"]/g, '') : 'the learner';
+      return '<p class="pop__lead">We’ve emailed ' + who + ' their login details. Their courses will show on their dashboard straight away.</p>'; }, acts: [{ t: 'Add another', kind: 'ghost', close: 1 }, { t: 'Done', kind: 'primary', close: 1 }] }
+  },
+  mount: function (v) { v.addEventListener('click', function (e) { var t = e.target.closest('[role=tab]'); if (!t) return; var x = v.querySelector('#arCard h2'); if (x) x.textContent = t.textContent.trim() + ' details'; var ty = v.querySelector('#arType'); if (ty) ty.value = /young/i.test(t.textContent) ? 'Young People Learners' : 'Adult Learners'; }); 
+    var REG = { England: ['North East', 'North West', 'Yorkshire and the Humber', 'East Midlands', 'West Midlands', 'East of England', 'London', 'South East', 'South West'], 'Northern Ireland': ['Antrim', 'Armagh', 'Down', 'Fermanagh', 'Londonderry', 'Tyrone'], Scotland: ['Highlands and Islands', 'North East Scotland', 'Central Scotland', 'Glasgow', 'Lothian', 'South Scotland'], Wales: ['North Wales', 'Mid Wales', 'South West Wales', 'South East Wales'], Ireland: ['Leinster', 'Munster', 'Connacht', 'Ulster'], UK: ['England', 'Northern Ireland', 'Scotland', 'Wales'] },
+      TOWN = { 'Yorkshire and the Humber': ['Leeds', 'Sheffield', 'Bradford', 'York', 'Hull'], London: ['Camden', 'Croydon', 'Hackney', 'Islington'], 'North West': ['Manchester', 'Liverpool', 'Preston', 'Bolton'], Glasgow: ['Glasgow'], Lothian: ['Edinburgh', 'Livingston'], 'South East Wales': ['Cardiff', 'Newport'], Leinster: ['Dublin', 'Kilkenny'] },
+      fill = function (sel, list) { sel.innerHTML = '<option value="">Please select</option>' + list.map(function (x) { return '<option>' + x + '</option>'; }).join(''); };
+    v.addEventListener('change', function (e) { var co = v.querySelector('#arCo'), re = v.querySelector('#arRe'), to = v.querySelector('#arTo');
+      if (e.target === co) { fill(re, REG[co.value] || []); fill(to, []); } if (e.target === re) fill(to, TOWN[re.value] || (re.value ? [re.value + ' (main town)'] : [])); }); },
+  render: function (c) {
+    return UI.head({ eyebrow: 'Learners', title: 'Add a learner', intro: 'Register a new learner and, if you like, give them courses straight away.', acts: [{ t: 'Import many learners', href: c.href('/company-import-learners') }] }) +
+      /* J18 sweep FAIL: the Learner type tabs now say who each is for (live young-person fields not captured, so no fields are added) */
+      UI.tabs({ pills: 1, label: 'Learner type', items: [{ t: 'Adult learner', body: '<p class="muted" data-lt="Adult learner">For learners aged 18 and over.</p>' }, { t: 'Young person', body: '<p class="muted" data-lt="Young person">For learners under 18. They see the Young People courses on their dashboard.</p>' }] }) +
+      /* J19 S35: live Add Learner fields, in live order (SUB-LIVE-NOTES, text only: no picture of the live form). Our own extras kept after them: Job role, Start date, Allocate from, welcome email, profile switch.
+         Live Learner Type options are Adult Learners / Young People Learners; the tabs above pick it too. Region and town lists are sample data (live lists not captured). */
+      UI.note('<b>IMPORTANT</b> - Learners can not share accounts. Any accounts set up for more than 1 learner will be deleted. The training is legally void if not completed by just 1 learner.', 'coral', 'alert') + '<div style="height:12px"></div>' +
+      '<div class="row2">' + UI.card({ id: 'arCard', t: 'Adult learner details', body: UI.form({ cols: 2, msgs: 1, submit: 'REGISTER' /* S-056: live's button text */, cancel: 'Cancel', okPop: 'arAdded', fields: [
+        { t: 'Username', req: 1, ph: 'e.g. grace.thompson' }, { t: 'Email Address', type: 'email', req: 1, ph: 'name@company.co.uk', help: 'We send their login details here' }, { t: 'Use your email', type: 'check', help: 'For learners without their own email address: their login details come to you.' },
+        { t: 'Secondary Email Address', type: 'email', ph: 'Optional' }, { t: 'Send me learner’s login details', type: 'check', full: 1 },
+        { t: 'First Name', id: 'arFn', req: 1, ph: 'e.g. Grace' }, { t: 'Last Name', id: 'arLn', req: 1, ph: 'e.g. Thompson' },
+        { t: 'Learner Type', id: 'arType', type: 'select', req: 1, opts: ['Adult Learners', 'Young People Learners'] }, { t: 'Learners Unique Code', req: 1, val: 'bwn-adult-learner-352650', dis: 1, help: 'Auto generated unique code' },
+        { t: 'Date Of Birth', id: 'arDob', type: 'date', na: 'Not Available' }, { t: 'Learner Mobile Number', id: 'arMob', type: 'dial', req: 1, ph: '07700 900123', na: 'Not Available' },
+        { html: '<p class="muted fld--full" style="margin:4px 0 0">Where possible please choose the country, region and city for your learner. We will use this information to notify your learner of any open sessions or special resources in there area.</p>' },
+        { t: 'Country', id: 'arCo', type: 'select', req: 1, opts: ['', 'England', 'Northern Ireland', 'Scotland', 'Wales', 'Ireland', 'UK'] }, { t: 'Region', id: 'arRe', type: 'select', req: 1, opts: [''] },
+        { t: 'Town', id: 'arTo', type: 'select', req: 1, opts: [''], na: 'Not Available' }, { t: 'Sector Type', type: 'select', opts: ['', 'Adult Care', 'Early Years', 'Foster Care', 'Education', 'Children’s Home', 'Social Work', 'Leaving Care', 'Childminders', 'Children Services'] },
+        { t: 'Learning Path', type: 'select', opts: ['', 'Care Certificate', 'Mandatory refresher pack', 'Leadership for seniors', 'Dementia pathway', 'Medication pathway', 'Night staff essentials', 'Kitchen and food hygiene', 'End of life care'] },
+        { t: 'Group', type: 'select', opts: ['None', 'Night staff', 'New starters Dec 2026', 'Leeds team'] },
+        { t: 'Add Premium Value Training', type: 'select', opts: ['', 'Safeguarding Adults Level 2', 'Moving and Handling', 'Medication Awareness', 'Infection Prevention and Control', 'Dementia Awareness'], help: 'Uses 1 place from your Premium Value bundle (32 left).' },
+        { t: 'Add Free Specialist', type: 'select', opts: ['', 'Free Specialist Leaving Care', 'Free Specialist Foster Care', 'Free Specialist Children’s Home', 'Free Specialist Children Services', 'Specialist Level 2 Childminders'] },
+        { t: 'Job role', type: 'select', opts: ['Care Assistant', 'Senior Carer', 'Team Leader', 'Nurse', 'Support Worker', 'Deputy Manager', 'Registered Manager'] }, { t: 'Start date', type: 'date' },
+        { t: 'Allocate from', type: 'select', full: 1, opts: ['Don’t allocate courses yet', 'Online Bundle · 42 credits left', 'Subscription · 3 places left', 'Mandatory Care Bundle · expired'] },
+        { t: 'Send a welcome email', type: 'check', val: 1 }, { t: 'Learner can edit their own profile', type: 'switch', val: 1 } ] }) + '<p class="muted" style="margin:14px 0 0">Our system will send a notification to your learner. On occasions this notification will go into an individual spam folder. We strongly suggest you also communicate with your learners directly regarding any training you have allocated.</p>' }) +
+      '<div class="stack">' + UI.note('Adding a learner is free. Courses use credits from the bundle you choose.', 'violet', 'help') + UI.card({ t: 'Try the warnings', sub: 'These appear when a bundle can’t be used', body: '<div class="chips"><button type="button" class="chip" data-pop="arCreditExp">Subscription expired</button><button type="button" class="chip" data-pop="arLowSub">Low subscription credit</button></div>' }) + '</div></div>';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reports Overview · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S30 / M Reports overview', path: '/reports', title: 'Reports Overview', roles: ['master', 'sub'],
+  pops: {
+    rpAnswer: { code: 'S30', t: 'Your answer', ic: 'chat', wide: 1, body: function () { var q = window.__rpq || 'Who is overdue on Safeguarding?'; return '<p class="pop__small">You asked: <b>' + UI.esc(q) + '</b></p>' + UI.table({ id: 'rpAns', caption: 'Answer', size: 5, search: false, rows: UI.data.people.slice(0, 9).map(function (p, i) { return Object.assign({ c: UI.data.courses[i % 6], due: UI.data.date(i, 5) }, p); }), cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Course', k: 'c' }, { t: 'Due', k: 'due' }] }) + '<p class="pop__small">Answers use your live training data. Open the full report to filter or export it.</p>'; },
+      acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Export CSV', kind: 'primary', done: 'Answer exported as CSV.' }] },
+    rpFail: { code: 'S30', t: 'What happened?', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">This report could not be built.</p><p class="pop__small">The date range had more than 50,000 rows. Choose a shorter date range or fewer sub accounts, then request it again.</p>', acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Try again', kind: 'primary', done: 'Report requested again. Find it in Background processes.' }] }
+  },
+  /* J15 #24–27: live Reports overview = Pick a report / Ask a question / Find a learner / Background processes. Our stats, charts and Expiring soon are kept below. */
+  render: function (c) {
+    var m = c.role === 'master', D = UI.data;
+    var exp = D.people.slice(0, 30).map(function (p, i) { return Object.assign({ course: D.courses[i % 30], d: D.date(i, -2) }, p); });
+    var picks = [['Organisation report', 'Our people and our courses: who has done what, with filters.', '/reports/organisation', 'users'], ['Learner lookup', 'One learner’s or one group’s full training record.', '/reports/learner-lookup', 'user'], ['Course lists', 'VTH and internal courses, with CPD minutes. Download a brochure.', '/reports/course-lists', 'book'], ['My requests', 'Reports you’ve asked for and their status.', '/reports/requests', 'clock']].concat(m ? [['Quick Report', 'Figures for every sub account in one file.', '/download-reports', 'file'], ['Background Process', 'Every big job, its status and result.', '/task-job-logs', 'swap']] : []);
+    var pick = UI.card({ t: 'Pick a report to view or export', body: UI.grid('g--3', picks.map(function (p) { return '<a class="card blk" href="' + c.href(p[2]) + '" style="display:flex;gap:12px;align-items:flex-start;padding:16px"><span class="stat__ic">' + UI.icon(p[3]) + '</span><span><b>' + p[0] + '</b><br><small class="muted">' + p[1] + '</small></span></a>'; })) });
+    var ask = UI.card({ t: 'Ask a question', sub: 'Type a question about your training in plain English.', body: '<form class="xbar" id="rpAsk" novalidate><label class="tbar__s" style="max-width:none"><span class="sr-only">Your question</span>' + UI.icon('chat') + '<input type="search" id="rpQ" placeholder="e.g. Who is overdue on Safeguarding?" aria-describedby="rpQMsg"></label><button type="submit" class="btn btn--sm btn--primary" style="flex:0 0 auto">Ask</button></form><p class="pop__small promo__msg" id="rpQMsg" aria-live="polite"></p><div class="chips">' + ['Who is overdue on Safeguarding?', 'Which courses expire this month?', 'Who has never started a course?', 'How many learners passed Fire Safety?'].map(function (q) { return '<button type="button" class="chip" data-rpq="' + q + '">' + q + '</button>'; }).join('') + '</div>' });
+    var find = UI.card({ t: 'Find a learner', body: '<div class="stack"><div class="xbar"><div class="xseg" role="radiogroup" aria-label="Find by"><label><input type="radio" name="rpBy" value="l" checked><span>By learner</span></label><label><input type="radio" name="rpBy" value="g"><span>By learner group</span></label></div><div class="xseg" role="radiogroup" aria-label="Age group"><label><input type="radio" name="rpAge" value="Adult" checked><span>Adult</span></label><label><input type="radio" name="rpAge" value="Young People"><span>Young People</span></label></div></div>' +
+      '<label class="fld" for="rpFind"><span class="fld__l" id="rpFindL">Name or email</span><input type="search" id="rpFind" placeholder="Name or email" autocomplete="off"><small class="fld__h">Start typing a name — results appear straight away</small></label><ul class="list" id="rpRes" aria-live="polite"></ul></div>' });
+    var bg = UI.card({ t: 'Background processes', sub: 'Reports being built for you. Larger ones are usually ready in around 3 hours.', acts: [{ t: 'See all', href: c.href('/reports/requests') }], body: UI.table({ id: 'rpBg', caption: 'Background processes', size: 5, search: false, rows: Array.from({ length: 9 }, function (_, i) { return { id: i, r: ['Organisation report · Our people', 'Learner lookup · Grace Thompson', 'Course lists · VTH courses', 'Quick Report · all sub accounts', 'Organisation report · Our courses'][i % 5], at: D.date(i, 1) + ', ' + (9 + i % 8) + ':' + (10 + i * 7 % 49), p: '/reports/' + ['organisation-people', 'learner-grace-thompson', 'course-list-vth', 'quick-report', 'organisation-courses'][i % 5] + '-' + (2612 - i) + '.' + ['xlsx', 'pdf', 'csv'][i % 3], st: i === 0 ? 'Processing' : i === 3 ? 'Failed' : 'Completed' }; }),
+      cols: [{ t: 'Report', f: function (r) { return '<b>' + r.r + '</b>'; } }, { t: 'Submitted', k: 'at' }, { t: 'Path', f: function (r) { return '<code class="vcid">' + r.p + '</code>'; } }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }],
+      acts: [{ t: 'Download', ic: 'download', toast: 'Report downloaded.', when: function (r) { return r.st === 'Completed'; } }, { t: 'What happened?', ic: 'alert', pop: 'rpFail', when: function (r) { return r.st === 'Failed'; } }] }) });
+    return UI.head({ eyebrow: 'Reports', title: 'Reports overview', intro: m ? 'Training compliance across Brightwood Care Group.' : 'Training compliance for Brightwood North.', acts: [{ t: 'Download report', kind: 'primary', ic: 'file', toast: 'Report downloaded (PDF).' }] }) +
+      '<div class="stack">' + pick + '<div class="row2 row2--even">' + ask + find + '</div>' + bg +
+      UI.form({ cols: 3, submit: false, fields: [{ t: 'Period', type: 'select', opts: ['Last 12 months', 'This year', 'Last quarter', 'Last month'] }, { t: 'Sector', type: 'select', opts: ['All sectors', 'Adult Care', 'Early Years'] }].concat(m ? [{ t: 'Account', type: 'select', opts: ['All accounts'].concat(D.subs) }] : [{ t: 'Learner group', type: 'select', opts: ['All learners', 'Night staff', 'Leeds team'] }]) }) +
+      UI.stats([{ t: 'Overall compliance', v: m ? '89%' : LMS_SUB_COMP(D).pct + '%' /* J19 S14: same figure as the Sub dashboard */, sub: '+3% on last quarter', tone: 'mint', ic: 'award' }, { t: 'Courses completed', v: m ? '9,100' : '1,402', sub: 'last 12 months', tone: 'violet', ic: 'check' }, { t: 'Overdue', v: m ? '214' : '37', sub: 'courses past their due date', tone: 'coral', ic: 'alert' }, { t: 'Expiring in 30 days', v: m ? '85' : '9', tone: 'yellow', ic: 'clock' }]) +
+      '<div class="row2 row2--even">' + UI.card({ t: 'Completions by month', body: UI.bars([{ l: 'Jul', v: 640 }, { l: 'Aug', v: 512 }, { l: 'Sep', v: 905 }, { l: 'Oct', v: 822 }, { l: 'Nov', v: 990 }, { l: 'Dec', v: 470 }]) }) +
+      UI.card({ t: m ? 'Compliance by account' : 'Compliance by course', body: '<ul class="list">' + (m ? D.subs.map(function (s, i) { return [s, i === 0 ? LMS_SUB_COMP(D).pct : [94, 88, 91, 76, 83][i]]; }) : D.courses.slice(0, 5).map(function (s, i) { return [s, [97, 92, 85, 81, 74][i]]; })).map(function (r) { return '<li><span>' + r[0] + '</span><span style="width:40%">' + r[1] + '% ' + UI.progress(r[1]) + '</span></li>'; }).join('') + '</ul>' }) + '</div>' +
+      UI.card({ t: 'Expiring soon', sub: 'Certificates that expire in the next 30 days', body: UI.table({ id: 'rexp', caption: 'Expiring soon', rows: exp, size: 6, ph: 'Search', cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Course', k: 'course' }, { t: 'Expires', k: 'd' }], acts: [{ t: 'Send reminder', ic: 'bell', toast: 'Reminder sent.' }, { t: 'Re-allocate', ic: 'bag', toast: 'Opening Allocate Multiple Courses…' }] }) }) + '</div>';
+  },
+  mount: function (v, c) {
+    var D = UI.data, $ = function (s) { return v.querySelector(s); }, groups = ['Night staff', 'New starters Dec 2026', 'Leeds team', 'Senior carers', 'Bank staff', 'Young people · Leaving care'];
+    function ask(q) { var m = $('#rpQMsg'); if (!q.trim()) { m.className = 'pop__small promo__msg is-bad'; m.textContent = 'Type a question first.'; $('#rpQ').setAttribute('aria-invalid', 'true'); $('#rpQ').focus(); return; } m.textContent = ''; $('#rpQ').removeAttribute('aria-invalid'); window.__rpq = q; c.openPop('rpAnswer'); }
+    $('#rpAsk').addEventListener('submit', function (e) { e.preventDefault(); ask($('#rpQ').value); });
+    v.addEventListener('click', function (e) { var b = e.target.closest('[data-rpq]'); if (b) { $('#rpQ').value = b.dataset.rpq; ask(b.dataset.rpq); } });
+    function find() { var q = $('#rpFind').value.trim().toLowerCase(), g = (v.querySelector('input[name=rpBy]:checked') || {}).value === 'g', yp = (v.querySelector('input[name=rpAge]:checked') || {}).value === 'Young People', out = $('#rpRes');
+      $('#rpFindL').textContent = g ? 'Learner group name' : 'Name or email'; $('#rpFind').placeholder = g ? 'Learner group name' : 'Name or email';
+      if (!q) { out.innerHTML = ''; return; }
+      var hits = g ? groups.filter(function (x) { return x.toLowerCase().indexOf(q) > -1; }).map(function (x) { return '<li><span><b>' + x + '</b><br><small class="muted">' + (5 + x.length) + ' learners</small></span><a class="btn btn--sm btn--white" href="' + c.href('/reports/learner-lookup') + '?by=group&amp;g=' + encodeURIComponent(x) + '">View</a></li>'; })
+        : D.people.filter(function (p, i) { return (yp ? i % 4 === 3 : i % 4 !== 3) && (p.name + ' ' + p.email).toLowerCase().indexOf(q) > -1; }).slice(0, 6).map(function (p) { return '<li>' + UI.person(p) + '<a class="btn btn--sm btn--white" href="' + c.href('/reports/learner-lookup') + '?l=' + p.id + '">View record</a></li>'; });
+      out.innerHTML = hits.join('') || '<li><span class="muted">No ' + (g ? 'learner groups' : 'learners') + ' match “' + UI.esc(q) + '”.</span></li>'; }
+    $('#rpFind').addEventListener('input', find); v.addEventListener('change', function (e) { if (e.target.name === 'rpBy' || e.target.name === 'rpAge') find(); });
+  }
+});
+</script>
+</body>
+</html>

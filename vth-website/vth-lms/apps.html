@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Key APIs · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+var APPS = { rows: [['Rota sync', '81.2.69.142'], ['HR system (Breathe)', '81.2.69.160, 81.2.69.161'], ['Payroll export', ''], ['Power BI reports', '20.50.2.4']].map(function (a, i) { return { id: 'A' + i, n: a[0], ip: a[1], key: 'vth_live_' + ['3f9a', '7c21', 'b804', '19de'][i], at: UI.data.date(i, 40) }; }) };
+function appsKey() { var h = '0123456789abcdef', s = ''; for (var i = 0; i < 4; i++) s += h[Math.floor(Math.random() * 16)]; return s; }
+function appsRow(op) { return APPS.rows.filter(function (r) { return r.id === (op && op.dataset.rid); })[0] || APPS.cur || APPS.rows[0]; }
+function appsIps(v) { var bad = v.split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x && !/^(\d{1,3}\.){3}\d{1,3}$/.test(x); }); return bad; }
+PAGE({
+  id: 'S45 Key APIs', path: '/apps', title: 'Key APIs', roles: ['sub'],
+  pops: {
+    appsNew: { code: 'S45', t: 'Your new keys', tone: 'mint', ic: 'check', body: function () { var r = APPS.cur || APPS.rows[0]; if (!r.sec) r.sec = 'sk_' + appsKey() + appsKey() + appsKey() + appsKey(); return '<p class="pop__lead">Copy the secret key now. For your safety we only show it once.</p>' + UI.kv([['App Name', UI.esc(r.n)], ['API Key', '<code>' + r.key + '</code>'], ['Secret Key', '<code>' + r.sec + '</code>'], ['Allowed IPs', UI.esc(r.ip || 'Any')]]); },
+      acts: [{ t: 'Copy keys', kind: 'ghost', toast: 'API key and secret key copied.' }, { t: 'Done', kind: 'primary', close: 1 }] },
+    appsEdit: { code: 'S45', t: 'Update app', ic: 'cog', body: function (c, op) { var r = APPS.cur = appsRow(op); return UI.form({ cols: 1, submit: false, fields: [{ t: 'App Name', id: 'apEN', val: r.n, req: 1 }, { t: 'Allowed IPs', id: 'apEI', val: r.ip, ph: 'Enter IP', help: 'Separate more than one IP with a comma. Leave empty to allow any IP.' }] }); },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Update', kind: 'primary', run: function () { var n = document.getElementById('apEN'), ip = document.getElementById('apEI');
+        if (!n.value.trim()) { n.classList.add('is-bad'); n.setAttribute('aria-invalid', 'true'); n.focus(); LMSAPP.toast('Enter the app name.'); return false; }
+        if (appsIps(ip.value).length) { ip.classList.add('is-bad'); ip.setAttribute('aria-invalid', 'true'); ip.focus(); LMSAPP.toast('“' + appsIps(ip.value)[0] + '” isn’t a valid IP address.'); return false; }
+        APPS.cur.n = n.value.trim(); APPS.cur.ip = ip.value.trim(); setTimeout(function () { UI.mount(document.getElementById('view')); }, 0); }, done: 'App updated.' }] },
+    appsRegen: { code: 'S45', t: 'Make a new secret key?', tone: 'coral', ic: 'alert', body: function (c, op) { var r = APPS.cur = appsRow(op); return '<p class="pop__lead">Make a new secret key for ' + UI.esc(r.n) + '?</p><p>The old secret key stops working straight away. ' + UI.esc(r.n) + ' can’t reach your data until you give it the new key.</p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Make new key', kind: 'danger', run: function () { APPS.cur.sec = 'sk_' + appsKey() + appsKey() + appsKey() + appsKey(); }, go: 'appsNew' }] },
+    appsDel: { code: 'S45', t: 'Delete this app?', tone: 'coral', ic: 'alert', body: function (c, op) { var r = APPS.cur = appsRow(op); return '<p class="pop__lead">Delete ' + UI.esc(r.n) + ' and its keys?</p><p>Anything using these keys stops working straight away. This can’t be undone.</p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete app', kind: 'danger', done: function () { var r = APPS.cur; APPS.rows.splice(APPS.rows.indexOf(r), 1); setTimeout(function () { UI.mount(document.getElementById('view')); }, 0); return r.n + ' deleted.'; } }] }
+  },
+  render: function (c) {
+    /* J19 S150: live layout (SUB-LIVE-NOTES): welcome text, App Name + Create, the app list (App Id, Secret Key masked), and a separate Allowed IPs whitelist
+       with its own text, Enter IP and "No whitelisted IP.". Our Connection, Sync log and What it does panels follow it (kept: Sadik 24 Dec). */
+    var gen = '<form class="frm frm--2" novalidate data-appsform><label class="fld" for="apN"><span class="fld__l">App Name&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="apN" placeholder="App Name" required></label><div class="frm__f" style="grid-column:auto;align-self:end;justify-content:flex-start"><button type="submit" class="btn btn--sm btn--primary">Create</button></div></form>';
+    var list = UI.table({ id: 'apps', caption: 'Your apps', rows: APPS.rows, size: 5, ph: 'Search apps', empty: 'No apps yet. Create one above.', cols: [{ t: 'App Name', f: function (r) { return '<b>' + UI.esc(r.n) + '</b>'; } }, { t: 'App Id', f: function (r) { return '<code>' + r.key + '</code>'; } }, { t: 'Secret Key', f: function () { return '<code>••••••••••••</code>'; } }, { t: 'Created', k: 'at' }],
+      acts: [{ t: 'Update', ic: 'cog', pop: 'appsEdit' }, { t: 'Make a new secret key', ic: 'spark', pop: 'appsRegen' }, { t: 'Delete', ic: 'x', pop: 'appsDel' }] });
+    APPS.ips = APPS.ips || [];
+    var ipl = function () { return APPS.ips.length ? '<ul class="list">' + APPS.ips.map(function (x, k) { return '<li><code>' + UI.esc(x) + '</code><button type="button" class="iconb" data-ipdel="' + k + '" aria-label="Remove ' + UI.esc(x) + '" title="Remove">' + LMS_IC('trash') + '</button></li>'; }).join('') + '</ul>' : '<p class="muted">No whitelisted IP.</p>'; }; APPS.ipl = ipl;
+    return UI.head({ eyebrow: 'System', title: 'Key APIs', acts: [{ t: 'API documentation', href: 'public-api-document.html' }] }) +
+      '<div class="stack">' + UI.card({ t: 'API Key & Secret Key Generation', sub: 'Welcome to the API Key & Secret Key Generation portal. Here, you can create and manage your API credentials to access our system’s API. By generating an API Key and Secret Key, you’ll be able to seamlessly integrate our data services into your application or portal. To begin, enter the desired name for your application and click ‘Create’. Ensure that you store these credentials securely, as they will be required to authenticate your API requests. For more details on how to use these keys, refer to our comprehensive <a class="lnk" href="public-api-document.html">API Documentation</a>.', body: gen }) + UI.card({ t: 'Your apps', body: list }) +
+      UI.card({ t: 'Allowed IPs', sub: 'Secure your API access by whitelisting IP addresses, ensuring only trusted sources can send requests using your credentials.', body: '<form class="frm frm--2" novalidate data-ipform><label class="fld" for="apIP"><span class="fld__l">IP address</span><input id="apIP" placeholder="Enter IP" inputmode="decimal"></label><div class="frm__f" style="grid-column:auto;align-self:end;justify-content:flex-start"><button type="submit" class="btn btn--sm btn--primary">Add IP</button></div></form><div data-iplist style="margin-top:12px">' + ipl() + '</div>' }) +
+      '<div class="row2"><div class="stack">' + UI.card({ t: 'Connection', body: UI.kv([['Status', UI.badge('Active')], ['Connected', '2 Feb 2026'], ['Last sync', '18 Dec 2026, 06:00']]) + '<div style="height:14px"></div>' + UI.form({ cols: 2, submit: 'Save', ok: 'Settings saved.', fields: [{ t: 'Read learners', type: 'switch', val: 1 }, { t: 'Read certificates', type: 'switch', val: 1 }] }) }) +
+      UI.card({ t: 'Sync log', body: UI.table({ id: 'apil', caption: 'Sync log', search: false, size: 6, rows: Array.from({ length: 14 }, function (_, i) { return { id: i, at: UI.data.date(i, 0) + ', 06:00', n: 10 + i * 7 % 90, st: i === 3 ? 'Failed' : 'Completed' }; }), cols: [{ t: 'When', k: 'at' }, { t: 'Records', k: 'n', num: 1 }, { t: 'Result', f: function (r) { return UI.badge(r.st); } }] }) }) + '</div>' +
+      '<aside class="card blk"><h2>What it does</h2><ul class="ticks" style="margin-top:12px"><li>Send training records to your HR system</li><li>Create learners automatically</li><li>Pull certificates into your rota software</li></ul></aside></div></div>';
+  },
+  mount: function (el) {
+    el.addEventListener('submit', function (e) { var f = e.target.closest('[data-ipform]'); if (!f) return; e.preventDefault(); e.stopPropagation(); var ip = f.querySelector('#apIP'), v = ip.value.trim();
+      if (!v || appsIps(v).length) { ip.classList.add('is-bad'); ip.setAttribute('aria-invalid', 'true'); ip.focus(); LMSAPP.toast(v ? '“' + v + '” isn’t a valid IP address.' : 'Enter an IP address.'); return; }
+      ip.classList.remove('is-bad'); ip.removeAttribute('aria-invalid'); APPS.ips.push(v); ip.value = ''; el.querySelector('[data-iplist]').innerHTML = APPS.ipl(); LMSAPP.toast(v + ' whitelisted.'); });
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-ipdel]'); if (!b) return; var v = APPS.ips.splice(+b.dataset.ipdel, 1)[0]; el.querySelector('[data-iplist]').innerHTML = APPS.ipl(); LMSAPP.toast(v + ' removed.'); });
+    el.addEventListener('submit', function (e) { var f = e.target.closest('[data-appsform]'); if (!f) return; e.preventDefault(); e.stopPropagation();
+      var n = f.querySelector('#apN'), ip = { value: '', classList: { remove: function () {} }, removeAttribute: function () {} }; [n].forEach(function (x) { x.classList.remove('is-bad'); x.removeAttribute('aria-invalid'); });
+      if (!n.value.trim()) { n.classList.add('is-bad'); n.setAttribute('aria-invalid', 'true'); n.focus(); LMSAPP.toast('Enter the app name.'); return; }
+      if (appsIps(ip.value).length) { ip.classList.add('is-bad'); ip.setAttribute('aria-invalid', 'true'); ip.focus(); LMSAPP.toast('“' + appsIps(ip.value)[0] + '” isn’t a valid IP address.'); return; }
+      APPS.cur = { id: 'A' + Date.now(), n: n.value.trim(), ip: ip.value.trim(), key: 'vth_live_' + appsKey(), sec: 'sk_' + appsKey() + appsKey() + appsKey() + appsKey(), at: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) };
+      APPS.rows.unshift(APPS.cur); n.value = ''; ip.value = ''; UI.mount(el); LMSAPP.openPop('appsNew'); });
+  }
+});
+</script>
+</body>
+</html>

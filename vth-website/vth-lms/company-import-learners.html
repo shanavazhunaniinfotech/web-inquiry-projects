@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Import Learners · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S4', path: '/company-import-learners', title: 'Import Learners', roles: ['sub'],
+  render: function (c) {
+    var D = UI.data, prev = D.people.slice(60, 78).map(function (p, i) { return Object.assign({ row: i + 2, ok: i === 4 ? 'Email missing' : i === 11 ? 'Already registered' : 'Ready' }, p); });
+    return UI.head({ eyebrow: 'Learners', title: 'Import learners', intro: 'Add many learners at once from a spreadsheet.', acts: [{ t: 'Download sample file (.xlsx)', ic: 'file', toast: 'Sample file downloaded.' }, { t: 'Download sample file (.csv)', ic: 'file', toast: 'Sample file downloaded.' }] }) +
+      '<div class="stack"><ol class="steps"><li class="is-on"><b>1</b>Upload</li><li><b>2</b>Check</li><li><b>3</b>Import</li></ol>' +
+      UI.card({ t: 'Upload your file', body: UI.form({ cols: 2, submit: 'Check file', ok: 'File checked: 16 ready, 2 need a fix.', fields: [{ t: 'Spreadsheet', type: 'file', req: 1, full: 1, help: 'Excel or CSV, up to 2,000 rows' }, { t: 'Add learners to group', type: 'select', opts: ['None', 'Night staff', 'New starters Dec 2026'] }, { t: 'Allocate from', type: 'select', opts: ['Don’t allocate yet', 'Online Bundle · 42 credits left', 'Subscription · 3 places left'] }, { t: 'Send welcome emails', type: 'check', val: 1 }] }) }) +
+      UI.card({ t: 'Check before you import', sub: 'Preview of learners_dec.xlsx', acts: [{ t: 'Import 16 learners', kind: 'primary', toast: '16 learners imported. (Prototype: nothing was changed.)' }], body: UI.table({ id: 'impP', caption: 'Import preview', rows: prev, size: 8, cols: [{ t: 'Row', k: 'row', num: 1 }, { t: 'Name', k: 'name' }, { t: 'Email', k: 'email' }, { t: 'Job role', k: 'role' }, { t: 'Check', f: function (p) { return UI.badge(p.ok, p.ok === 'Ready' ? 'mint' : 'coral'); } }], filters: [{ k: 'ok', t: 'Check', opts: ['Ready', 'Email missing', 'Already registered'] }] }) }) + '</div>';
+  }
+});
+</script>
+</body>
+</html>

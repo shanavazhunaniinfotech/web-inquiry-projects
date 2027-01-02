@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Manage Purchased Bundles · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="../version-1/prices.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms-shop.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'I12 / S26 Manage', path: '/shop/manage-bundles/subscriptions', title: 'Manage Purchased Bundles', roles: ['master', 'sub', 'company', 'individual'], pops: Object.assign({}, SHOP.POPS, {
+    msaSaved: { code: 'S26', t: 'Saved for later', tone: 'mint', ic: 'check', body: '<p class="pop__lead">Your learner and course choices are saved. Come back to this page to carry on where you left off.</p>' },
+    msaDone: { code: 'S26', t: 'Courses allocated', tone: 'mint', ic: 'check', body: function () { var s = window.__msa || {}; return '<p class="pop__lead">' + (s.l || 0) + ' learner' + (s.l === 1 ? '' : 's') + ' now have ' + (s.c || 0) + ' course' + (s.c === 1 ? '' : 's') + ' from <b>' + UI.esc(s.pkg || '') + '</b>.</p>' + (s.add ? '<p class="pop__small">' + s.add + ' additional learner place' + (s.add === 1 ? '' : 's') + ' added to your order. (Prototype: nothing was charged.)</p>' : '') + '<p class="pop__small">Learners get an email with a link to their courses.</p>'; } }
+  }), near: ['/shop'],
+  /* J15 #57: live's add-learners / allocate flow for subscription packages (package cards, Additional Learners, learner + course pickers, Order Summary, promo, Skip & Continue / Continue / Confirm / Save & Exit). The bundle table above is kept. */
+  render: function (c) {
+    var T = SHOP.cur(c, 'subscriptions'), D = UI.data, org = !c.learner;
+    var pk = [['Online Subscription · Adult Care', 25, 18, '31 Mar 2027'], ['Online Subscription · Foster Care', 10, 4, '30 Jun 2027'], ['Mandatory Subscription · Children’s Home', 50, 41, '31 Dec 2027']];
+    var cats = ['Mandatory', 'Specialist', 'First Aid', 'Office Staff'];
+    var flow = !org ? '' : '<section class="card blk" id="msa" aria-labelledby="msaH"><div class="blk__h"><div><h2 id="msaH">Add learners and allocate courses</h2><p>Choose a package, add learners and pick their courses.</p></div></div><div class="blk__b stack">' +
+      '<ol class="steps" id="msaSteps"><li class="is-on" aria-current="step"><b>1</b>Package</li><li><b>2</b>Additional Learners</li><li><b>3</b>Learners</li><li><b>4</b>Courses</li><li><b>5</b>Order Summary</li></ol>' +
+      '<div data-step="1"><div class="pkgs" role="radiogroup" aria-label="Package">' + pk.map(function (p, i) { return '<label class="pkg"><input type="radio" name="msaPkg" value="' + i + '"' + (i ? '' : ' checked') + '><span><b>' + p[0] + '</b><small>' + p[2] + ' of ' + p[1] + ' learner places used</small><small>Renews ' + p[3] + '</small></span></label>'; }).join('') + '</div></div>' +
+      '<div data-step="2" hidden><h3>Additional Learners</h3><p class="muted">Your package has <b id="msaFree">7</b> learner places left. Add more places if you need them, or skip this step.</p>' + UI.form({ cols: 2, submit: false, fields: [{ t: 'Additional Learners', type: 'number', val: '0', id: 'msaAdd', help: '£30.00 + VAT per learner place for the rest of this subscription' }] }) + '</div>' +
+      '<div data-step="3" hidden><div class="frm frm--2"><fieldset class="fld"><legend>Learner type</legend><div class="xseg"><label><input type="radio" name="msaLt" value="Adult" checked><span>Adult</span></label><label><input type="radio" name="msaLt" value="Young People"><span>Young People</span></label></div></fieldset><div class="fld"><span class="fld__l">Select Learner</span><div id="msaLw">' + UI.multi({ id: 'msaL', t: 'Select Learner', ph: 'Search learners', opts: D.people.filter(function (p, i) { return i % 4 !== 3; }).slice(0, 24).map(function (p) { return p.name; }) }) + '</div></div></div>' +
+        '<div class="note note--violet" aria-live="polite"><div><b>Selected Learner:</b> <span id="msaLn">You have selected 0 learners</span></div></div></div>' +
+      '<div data-step="4" hidden><div class="frm frm--2">' + UI.field({ t: 'Category', type: 'select', id: 'msaCat', opts: ['Select Category'].concat(cats) }) + UI.field({ t: 'Sub Category', type: 'select', id: 'msaSub', opts: ['Select Sub Category'] }) +
+        '<div class="fld"><span class="fld__l">Select Course</span><div id="msaCw">' + UI.multi({ id: 'msaC', t: 'Select Course', ph: 'Search courses', opts: D.courses.slice(0, 12) }) + '</div></div>' + UI.field({ t: 'Unique code', id: 'msaCode', ph: 'Optional: learner or company unique code' }) + '</div>' +
+        '<div class="note note--violet" aria-live="polite"><div><b>Selected Online Courses:</b> <span id="msaCn">You have select 0 out of 12 courses</span></div></div></div>' +
+      '<div data-step="5" hidden><h3>Order Summary</h3><dl class="sum" id="msaSum"></dl><div class="fld" style="margin-top:14px"><label class="fld__l" for="msaPromo">Promo code</label><div class="ph__acts"><input id="msaPromo" placeholder="Enter promo code" aria-describedby="msaPromoMsg" style="flex:1 1 180px;min-width:0;min-height:44px;border:var(--bw) solid var(--ink);border-radius:999px;padding:8px 16px"><button type="button" class="btn btn--sm btn--white" id="msaApply">Apply</button><button type="button" class="btn btn--sm btn--white" id="msaRemove" hidden>Remove</button></div><p class="pop__small promo__msg" id="msaPromoMsg" aria-live="polite"></p></div></div>' +
+      '<div class="frm__f" style="justify-content:space-between"><button type="button" class="btn btn--sm btn--white" id="msaSave">Save &amp; Exit</button><div class="ph__acts"><button type="button" class="btn btn--sm btn--white" id="msaBack" hidden>Back</button><button type="button" class="btn btn--sm btn--white" id="msaSkip" hidden>Skip &amp; Continue</button><button type="button" class="btn btn--sm btn--primary" id="msaNext">Continue</button></div></div></div></section>';
+    return UI.head({ eyebrow: 'Shop', title: 'Manage purchased bundles', intro: 'See what’s left in each bundle, top up and switch auto-renew on or off.' }) + SHOP.sectionNav(c, 'Manage Purchased Bundles') + SHOP.typeTabs(c, 'shop-manage-bundles-subscriptions.html', T.k, SHOP.MANAGE) +
+      '<div style="margin-bottom:16px">' + SHOP.balLine(T.k) + '</div>' + SHOP.manageTable(T.k) + (flow ? '<div style="height:24px"></div>' + flow : '');
+  },
+  mount: function (v, c) {
+    var $ = function (s) { return v.querySelector(s); }; if (!$('#msa')) return;
+    var cats = { 'Mandatory': ['Health and Safety', 'Safeguarding', 'Infection Control'], 'Specialist': ['Mental Health', 'Dementia', 'Learning Disability'], 'First Aid': ['Adult First Aid', 'Paediatric First Aid'], 'Office Staff': ['GDPR and Data', 'Customer Service'] };
+    var pk = [['Online Subscription · Adult Care', 25, 18], ['Online Subscription · Foster Care', 10, 4], ['Mandatory Subscription · Children’s Home', 50, 41]];
+    var st = 1, promo = 0, L = [], C = [], D = UI.data;
+    var pkg = function () { var r = v.querySelector('input[name=msaPkg]:checked'); return pk[r ? +r.value : 0]; };
+    var add = function () { return Math.max(0, parseInt($('#msaAdd').value, 10) || 0); };
+    function sum() { var a = add(), net = a * 30, d = Math.round(net * promo) / 100;
+      $('#msaSum').innerHTML = '<div><dt>Package</dt><dd>' + UI.esc(pkg()[0]) + '</dd></div><div><dt>Learners selected</dt><dd>' + L.length + '</dd></div><div><dt>Online courses selected</dt><dd>' + C.length + '</dd></div><div><dt>Additional Learners</dt><dd>' + a + ' × £30.00</dd></div>' + (promo ? '<div><dt>Promo (' + promo + '%)</dt><dd>−' + D.money(d) + '</dd></div>' : '') + '<div><dt>VAT 20%</dt><dd>' + D.money((net - d) * 0.2) + '</dd></div><div><dt><b>Total</b></dt><dd><b>' + D.money((net - d) * 1.2) + '</b></dd></div>'; }
+    function go(n) { st = n; [].forEach.call(v.querySelectorAll('#msa [data-step]'), function (s) { s.hidden = +s.dataset.step !== n; });
+      [].forEach.call(v.querySelectorAll('#msaSteps li'), function (li, i) { li.classList.toggle('is-on', i < n); if (i === n - 1) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+      $('#msaBack').hidden = n === 1; $('#msaSkip').hidden = n !== 2; $('#msaNext').textContent = n === 5 ? 'Confirm' : 'Continue'; if (n === 2) $('#msaFree').textContent = pkg()[1] - pkg()[2]; if (n === 5) sum(); }
+    function fillCourses() { var cat = $('#msaCat').value, sub = $('#msaSub').value, k = Object.keys(cats).indexOf(cat), sk = (cats[cat] || []).indexOf(sub);
+      var list = D.courses.filter(function (x, i) { return k < 0 || i % 4 === k; }).filter(function (x, i) { return sk < 0 || i % 2 === sk % 2; }).slice(0, 12);
+      $('#msaCw').innerHTML = UI.multi({ id: 'msaC', t: 'Select Course', ph: 'Search courses', opts: list }); C = []; $('#msaCn').textContent = 'You have select 0 out of ' + list.length + ' courses'; }
+    function fillLearners() { var yp = (v.querySelector('input[name=msaLt]:checked') || {}).value === 'Young People'; $('#msaLw').innerHTML = UI.multi({ id: 'msaL', t: 'Select Learner', ph: 'Search learners', opts: D.people.filter(function (p, i) { return yp ? i % 4 === 3 : i % 4 !== 3; }).slice(0, 24).map(function (p) { return p.name; }) }); L = []; $('#msaLn').textContent = 'You have selected 0 learners'; }
+    v.addEventListener('msel', function (e) { if (e.detail.id === 'msaL') { L = e.detail.values; $('#msaLn').textContent = 'You have selected ' + L.length + ' learner' + (L.length === 1 ? '' : 's'); }
+      if (e.detail.id === 'msaC') { C = e.detail.values; $('#msaCn').textContent = 'You have select ' + C.length + ' out of ' + v.querySelectorAll('#msaCw [data-msi]').length + ' courses'; } });
+    v.addEventListener('change', function (e) { if (e.target.name === 'msaLt') fillLearners(); if (e.target.id === 'msaCat') { var s = cats[e.target.value] || []; $('#msaSub').innerHTML = ['Select Sub Category'].concat(s).map(function (x) { return '<option>' + UI.esc(x) + '</option>'; }).join(''); fillCourses(); } if (e.target.id === 'msaSub') fillCourses(); });
+    $('#msaNext').addEventListener('click', function () {
+      if (st === 3 && !L.length) { c.toast('Please select at least one learner.'); return; }
+      if (st === 3 && L.length > (pkg()[1] - pkg()[2]) + add()) { c.toast('You’ve chosen more learners than places. Add places in Additional Learners.'); go(2); return; }
+      if (st === 4 && !C.length) { c.toast('Please select at least one course.'); return; }
+      if (st < 5) { go(st + 1); return; }
+      window.__msa = { l: L.length, c: C.length, pkg: pkg()[0], add: add() }; c.openPop('msaDone'); $('#msaAdd').value = '0'; fillLearners(); fillCourses(); go(1); });
+    $('#msaSkip').addEventListener('click', function () { $('#msaAdd').value = '0'; go(3); });
+    $('#msaBack').addEventListener('click', function () { go(Math.max(1, st - 1)); });
+    $('#msaSave').addEventListener('click', function () { c.openPop('msaSaved'); });
+    $('#msaApply').addEventListener('click', function () { var code = $('#msaPromo').value.trim().toUpperCase(), m = $('#msaPromoMsg'), P = { CARE10: 10, VTH15: 15 };
+      if (!P[code]) { m.className = 'pop__small promo__msg is-bad'; m.textContent = code ? 'This promo code is invalid or has expired. Please check the code and try again.' : 'Enter a promo code first.'; $('#msaPromo').setAttribute('aria-invalid', 'true'); $('#msaPromo').focus(); return; }
+      promo = P[code]; m.className = 'pop__small promo__msg'; m.textContent = 'Promo code ' + code + ' applied: ' + promo + '% off.'; $('#msaPromo').removeAttribute('aria-invalid'); $('#msaApply').hidden = true; $('#msaRemove').hidden = false; $('#msaRemove').focus(); sum(); });
+    $('#msaRemove').addEventListener('click', function () { promo = 0; $('#msaPromo').value = ''; $('#msaPromoMsg').textContent = 'Promo code removed.'; $('#msaApply').hidden = false; $('#msaRemove').hidden = true; sum(); $('#msaApply').focus(); });
+    /* the bundle table's "Allocate" row action now opens this flow (was a toast) */
+    if (!v._msa) { v._msa = 1; v.addEventListener('click', function (e) { var b = e.target.closest('[data-table="mng"] button[title="Allocate"]'); if (!b || !document.getElementById('msa')) return; e.stopPropagation(); e.preventDefault(); document.getElementById('msa').scrollIntoView({ block: 'start' }); var r = document.querySelector('input[name=msaPkg]'); c.toast('Allocate: choose a package below, then follow the steps.'); if (r) r.focus({ preventScroll: true }); }, true); }
+  }
+});
+</script>
+</body>
+</html>

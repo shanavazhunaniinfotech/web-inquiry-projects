@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Overall Activity · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+PAGE({
+  id: 'S47 / I17 / M Activity', path: '/activity', title: 'Overall Activity', roles: ['master', 'sub', 'company', 'individual'],
+  mountSub: function (el, c) {
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-actfav]'), A = window.ACTFAV; if (!b || !A) return; var id = b.dataset.rid, i = A.fav.findIndex(function (r) { return String(r.id) === id; });
+      if (b.dataset.actfav === 'add') { if (i >= 0) { c.toast('Already in your Favorites.'); return; } A.fav.unshift(A.rows.filter(function (r) { return String(r.id) === id; })[0]); c.toast('Added to Favorites.'); }
+      else { if (i >= 0) A.fav.splice(i, 1); c.toast('Removed from Favorites.'); }
+      UI.setQ('actFav', ''); var t = el.querySelectorAll('[role=tab] em')[2]; if (t) t.textContent = A.fav.length; });
+  },
+  renderSub: function (c, head, body, rows) {
+    var D = UI.data, acts = c.learner ? ['Logged in', 'Started a course', 'Finished a course', 'Downloaded a certificate', 'Changed profile'] : ['Logged in', 'Allocated a course', 'Added a learner', 'Bought a bundle', 'Downloaded a report', 'Archived a learner'];
+    /* J16 row 93 (Sub only): live tabs Overall Activity » Mentions » Favorites */
+    {
+      var who = function (r) { return '<b>' + r.a + '</b>'; };
+      var men = Array.from({ length: 14 }, function (_, i) { return { id: 'm' + i, at: D.date(i, 2) + ', ' + (9 + i % 8) + ':' + (10 + i * 7 % 49), who: D.people[(i * 5) % 40].name, a: ['Mentioned you in a message', 'Mentioned you in a course note', 'Mentioned you in a group chat'][i % 3], d: '“@James Patel ' + ['can you check my certificate?', 'I’ve finished ' + D.courses[i % 30] + '.', 'please allocate the refresher.'][i % 3] + '”' }; });
+      var fav = rows.filter(function (r, i) { return i % 6 === 1; }); window.ACTFAV = { fav: fav, rows: rows };
+      var cols = [{ t: 'Who', k: 'who' }, { t: 'What', f: who }, { t: 'Details', k: 'd' }, { t: 'When', k: 'at' }];
+      return head +
+        UI.tabs({ label: 'Activity', items: [
+          { t: 'Overall Activity', n: rows.length, body: body },
+          { t: '» Mentions', n: men.length, body: UI.table({ id: 'actMen', caption: 'Mentions', rows: men, ph: 'Search mentions', cols: cols, empty: 'Nobody has mentioned you yet.', acts: [{ t: 'Open', ic: 'chat', href: c.href('/messages') }] }) },
+          { t: '» Favorites', n: fav.length, body: UI.table({ id: 'actFav', caption: 'Favorites', rows: fav, ph: 'Search favorites', cols: [{ t: 'Date & Time', k: 'at' }, { t: 'Activity Type', f: who }, { t: 'Description', k: 'd' }, { t: 'Who', k: 'who' }], empty: 'No favorites yet. Use the heart on any activity to add it here.', acts: [{ t: 'Remove from Favorites', ic: 'x', attr: ' data-actfav="rm"' }] }) }
+        ] });
+    }
+  },
+  /* J15 #52–55: live "Search Activity By:" Start date, End date, Activity Type, Sub Company, Learner, Course; Search; "Export Overall Activity"; columns Date & Time | Activity Type | Description | Learner Status. Who and IP address kept. */
+  render: function (c) {
+    var D = UI.data, m = c.role === 'master', LIVE = ['Allocate Course To Learner', 'Allocate Course To Multiple Learners', 'Allocated Multiple Courses To Learners', 'Company Account Deleted By Admin', 'Course Completed', 'Course Deleted From Account', 'Course Reset', 'Course Started', 'Direct Course Added By Learner', 'Got A Badge', 'Got A Certificate', 'Learner Deleted By Company', 'Learner Deleted From Course', 'LOR Questions Updated (All Submissions)', 'LOR Questions Updated (Future Submissions Only)', 'New Credit(S) Added By Admin', 'New Credit(S) Added By Admin CRM', 'Quiz Completed', 'Quiz Retake', 'Quiz Started', 'Quiz Submitted', 'Subscribed For Course', 'Transfer Credit(S) By Admin', 'Transfer Credit(S) To Sub Master By Admin', 'Transfer Credit(S) To Sub Master By Admin CRM', 'Unit 1 Completed', 'Unit 1 Started', 'Unit 1A Completed', 'Unit 1A Started', 'Unit 1B Completed', 'Unit 1B Started', 'Unit 2 Completed', 'Unit 3 Completed'], /* J20 VTH-059: live's Activity Type list, in live's order; our own six types follow it */
+      acts = c.learner ? LIVE.filter(function (x) { return !/Admin|Company|Allocate|LOR|Learner Deleted/.test(x); }).concat(['Logged in', 'Downloaded a certificate', 'Changed profile']) : LIVE.concat(['Logged in', 'Added a learner', 'Bought a bundle', 'Downloaded a report', 'Archived a learner']);
+    var iso = function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    var rows = Array.from({ length: c.learner ? 57 : acts.length * 3 }, function (_, i) { var d = new Date(2026, 11, 18 - Math.floor(i / (c.learner ? 3 : 6))), p = D.people[i % 9], a = acts[i * 11 % acts.length], crs = /Course|Quiz|Unit|Certificate|certificate|LOR/.test(a) ? D.courses[i % 30] : '';
+      return { id: i, ts: iso(d), at: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + (17 - (i % (c.learner ? 3 : 6))) + ':' + (10 + i * 7 % 49), who: c.learner ? c.R.name : p.name, lrn: p.name, sub: i % 5 === 0 ? 'Self' : p.sub, a: a, crs: crs, d: c.learner ? a + (crs ? ': ' + crs : '') : p.name + ' · ' + (c.learner ? a.toLowerCase() : a) + (crs ? ': ' + crs : ''), ls: p.status === 'Archived' ? 'Archived' : i % 11 === 5 ? 'Disabled' : 'Active', ip: '81.2.69.' + (142 + i % 9) }; });
+    /* J69: a learner's log is written from their own courses, so it always agrees with the course status */
+    if (c.learner) { var ev = [], put = function (d, a, t) { d = new Date(d); if (!isNaN(d)) ev.push([d, a, t || '']); };
+      LC.courses.forEach(function (x) { if (/^(Self allocated|Directly purchased)/.test(x.alloc)) put(x.addT, 'Direct Course Added By Learner', x.t); if (x.startedOn) { put(x.startedOn, 'Course Started', x.t); put(x.startedOn, 'Unit 1 Started', x.t); } if (x.status === 'Completed') { put(x.doneOn, 'Quiz Started', x.t); put(x.doneOn, 'Quiz Completed', x.t); put(x.doneOn, 'Course Completed', x.t); put(x.doneOn, 'Got A Certificate', x.t); } });
+      for (var q = 0; q < 12; q++) put(Date.now() - q * 2 * 864e5, q === 5 ? 'Changed profile' : q === 8 ? 'Downloaded a certificate' : 'Logged in');
+      var ld = '', nth = 0, tm = function (d, i) { nth = d === ld ? nth + 1 : 0; ld = d; var m = 17 * 60 + 40 - i * 13 % 60 - nth * 61; return ('0' + Math.floor(Math.max(m, 420 - nth) / 60)).slice(-2) + ':' + ('0' + Math.max(m, 420 - nth) % 60).slice(-2); }; /* newest first inside a day too */
+      rows = ev.map(function (e, i) { return [e, i]; }).sort(function (a, b) { return Math.floor(b[0][0] / 864e5) - Math.floor(a[0][0] / 864e5) || b[1] - a[1]; }).map(function (z, i) { var e = z[0]; return { id: i, ts: iso(e[0]), at: LC.fmtD(e[0]) + ', ' + tm(iso(e[0]), i), who: c.R.name, lrn: c.R.name, sub: 'Self', a: e[1], crs: e[2], d: e[1] + (e[2] ? ': ' + e[2] : ''), ls: 'Active', ip: '81.2.69.142' /* C-204: sample data, one connection per person */ }; }); }
+    window.ACTROWS = rows;
+    var xf = [{ k: 's', t: 'Start date', type: 'date', f: function (r, v) { return r.ts >= v; } }, { k: 'e', t: 'End date', type: 'date', f: function (r, v) { return r.ts <= v; } }, { k: 'a', t: 'Activity Type', opts: ['All Activity Type'].concat(acts), f: 'a' }]
+      .concat(m ? [{ k: 'sub', t: 'Sub Company', opts: ['All Sub Company', 'Self'].concat(D.subs), f: 'sub' }] : []).concat(c.learner ? [] : [{ k: 'l', t: 'Learner', opts: ['All Learner'].concat(D.people.slice(0, 9).map(function (p) { return p.name; })), f: 'lrn' }]).concat([{ k: 'c', t: 'Course', opts: ['All Course'].concat(c.learner ? rows.map(function (r) { return r.crs; }).filter(function (t, i, l) { return t && l.indexOf(t) === i; }).sort(function (a, b) { return a.localeCompare(b); }) /* J75 C-191 */ : D.courses.slice(0, 30)), f: 'crs' }]);
+    /* J19: Individual uses live's older layout (INDIVIDUAL-LIVE-NOTES): Activity Type, Learner, Course, Start Date, End Date; Export Overall Activity; Learner Status column; "No Records Found". C91: Company heading and line from COMPANY-LIVE-NOTES. */
+    var IND = c.role === 'individual'; if (IND) xf = [xf[2], { k: 'l', t: 'Learner', opts: ['Select Learner', c.R.name], f: function (r, v) { return v === c.R.name; } }, xf[xf.length - 1], xf[0], xf[1]];
+    var head = UI.head({ eyebrow: c.learner ? 'My Account' : 'Tools', title: c.learner ? 'Activity' : 'Overall activity', intro: c.learner ? 'Everything that has happened on your account. Allocations, re-allocations, starts and completions, newest first.' : 'Everything done on this account, by whom and when.', acts: [{ t: c.learner && !IND ? 'Export activity' : 'Export Overall Activity', ic: 'download', toast: c.learner ? 'Activity exported (Excel).' : 'Overall activity exported (Excel).' }] }); /* QA R2 Part B gap #23: learner wording */
+    var body = '<p class="xq__l" style="margin:0 0 10px">Search Activity By:</p>' +
+      UI.xtable({ id: 'act', caption: 'Activity', rows: rows, ph: 'Search activity', empty: IND ? 'No Records Found' : c.learner ? '<b>Nothing has happened yet</b>' : undefined, /* J17 row 23 */ xf: xf, acts: c.role === 'sub' ? [{ t: 'Add to Favorites', ic: 'heart', attr: ' data-actfav="add"' }] : undefined, tools: [{ t: 'Search', ic: 'search', attr: ' id="actGo"' }, { t: 'Clear', attr: ' data-treset="act"' }],
+        cols: [{ t: 'Date & Time', k: 'at' }, { t: 'Activity Type', f: function (r) { return '<b' + (c.learner ? ' style="white-space:nowrap;letter-spacing:-.02em;font-size:.86em"' : '') + '>' + r.a + '</b>'; } }, { t: 'Description', k: 'd' }].concat(IND ? [{ t: 'Learner Status', f: function (r) { return UI.badge(r.ls || 'Active'); } }] : c.learner ? [] : [{ t: 'Learner Status', f: function (r) { return UI.badge(r.ls, r.ls === 'Disabled' ? 'grey' : null); } }, { t: 'Who', k: 'who' }]).concat([{ t: 'IP address', k: 'ip' }]) });
+    /* QA R2 FIX 14: Sub gets the same J15 page (Search Activity By, filters, columns) inside J16's Overall Activity » Mentions » Favorites tabs */
+    return c.role === 'sub' ? this.renderSub(c, head, body, rows) : head + body;
+  },
+  mount: function (v, c) { if (c.role === 'sub') this.mountSub(v, c);
+    /* J21 M-025: End date can't be before Start date. M-023: Learner lists only people with this Activity Type in this Sub Company */
+    var ctl = function (t) { return v.querySelector('[data-xs="act"][aria-label="' + t + '"]'); }, sd = ctl('Start date') || ctl('Start Date'), ed = ctl('End date') || ctl('End Date');
+    var lim = function () { if (!sd || !ed) return; ed.min = sd.value; sd.max = ed.value; if (sd.value && ed.value && ed.value < sd.value) { ed.value = sd.value; ed.dispatchEvent(new Event('change', { bubbles: true })); c.toast('The End date can’t be before the Start date.'); } };
+    if (sd) { sd.addEventListener('change', lim); ed.addEventListener('change', lim); }
+    var sels = [].slice.call(v.querySelectorAll('select[data-xs="act"]')), by = function (first) { return sels.filter(function (s) { return s.options[0].textContent === first; })[0]; }, aS = by('All Activity Type'), sS = by('All Sub Company'), lS = by('All Learner');
+    if (lS && aS) { var deps = function () { var cur = lS.value, seen = {}; window.ACTROWS.forEach(function (r) { if ((!aS.value || r.a === aS.value) && (!sS || !sS.value || r.sub === sS.value)) seen[r.lrn] = 1; });
+      var l = Object.keys(seen).sort(); lS.innerHTML = '<option value="">All Learner</option>' + l.map(function (n) { return '<option value="' + UI.esc(n) + '">' + UI.esc(n) + '</option>'; }).join(''); if (cur && seen[cur]) lS.value = cur; else if (cur) { lS.value = ''; lS.dispatchEvent(new Event('change', { bubbles: true })); } };
+      [aS, sS].forEach(function (s) { if (s) s.addEventListener('change', deps); });
+      v.addEventListener('click', function (e) { if (e.target.closest('[data-treset="act"]')) setTimeout(function () { sd.max = ''; ed.min = ''; deps(); }, 0); }); }
+    v.querySelector('#actGo').addEventListener('click', function () { var s = v.querySelector('[data-xs="act"][data-xi="0"]').value, e = v.querySelector('[data-xs="act"][data-xi="1"]').value;
+    if (s && e && s > e) { c.toast('The End date must be after the Start date.'); return; } var n = v.querySelector('[data-table="act"] .pager__info'); c.toast(n ? n.textContent + ' activities.' : 'No activity matches your search.'); }); }
+});
+</script>
+</body>
+</html>

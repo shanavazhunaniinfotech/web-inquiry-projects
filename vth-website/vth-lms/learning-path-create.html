@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Create Learning Path · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S46 Create', path: '/learning-path/create', title: 'Create Learning Path', roles: ['sub'], menu: '/learning-path', parent: ['Learning Paths', '/learning-path'],
+  /* J35 S-046: live form (how-to box, Bundle Title, Bundle Description, Sector / Categories / Courses + ADD, preview table, completion order, Completion Time). Our extras are kept: job role, release, new starters, pick several courses. */
+  render: function (c) {
+    var D = UI.data, SEC = (window.VTH_SECTORS || []).map(function (s) { return s.name; }), CAT = ['Free Specialist', 'Premium Value', 'Specialist Level 2', 'Mandatory', 'Safeguarding', 'Health and Safety', 'Clinical Skills'];
+    var LP = window.__lp = { all: D.courses.map(function (t, i) { return { t: t, c: CAT[i % CAT.length] }; }), rows: [], sec: ((window.VTH_SECTORS || []).filter(function (s) { return s.slug === c.sector; })[0] || {}).name || SEC[0] };
+    LP.row = function (x, s) { return { id: 'c' + (LP.n = (LP.n || 0) + 1), t: x.t, c: x.c, s: s || LP.sec, p: x.c === 'Free Specialist' ? 'Free' : 'Paid', d: '' }; };
+    var ed = c.q.get('edit'), kept = [], was = null; try { kept = JSON.parse(sessionStorage.getItem('j35Lp')) || []; } catch (e) {}
+    if (ed) { was = kept.filter(function (k) { return k.n === ed; })[0] || { n: ed, d: '', rows: LP.all.slice(0, { 'Care Certificate': 15, 'Mandatory refresher pack': 9, 'Leadership for seniors': 6, 'Dementia pathway': 5, 'Medication pathway': 4, 'Night staff essentials': 7, 'Kitchen and food hygiene': 3, 'End of life care': 5 }[ed] || 0) }; LP.rows = was.rows.map(function (x) { var r = LP.row(x, x.s); r.d = x.d || ''; return r; }); }
+    was = LP.was = was || {};
+    var sel = function (id, l, opts) { return '<label class="fld" for="' + id + '"><span class="sr-only">' + l + '</span><select id="' + id + '"><option value="">' + l + '</option>' + opts.map(function (o) { return '<option>' + UI.esc(o) + '</option>'; }).join('') + '</select></label>'; };
+    LP.table = function () { var own = LP.own; return UI.table(LP.o = { id: 'lpSel', caption: 'Courses in this learning path', rows: LP.rows, search: false, size: 10, empty: 'No Courses selected',
+      cols: [{ t: 'Order', f: function (r) { var i = LP.rows.indexOf(r), n = UI.esc(r.t); return '<span class="lpo"><span class="lpo__g" draggable="true" data-lpg="' + r.id + '" title="Drag to change the order" aria-hidden="true">⠿</span><b>' + (i + 1) + '</b><button type="button" class="iconb lpo__u" data-lpm="-1" data-id="' + r.id + '" aria-label="Move ' + n + ' up" title="Move up"' + (i ? '' : ' disabled') + '>' + UI.icon('chev') + '</button><button type="button" class="iconb" data-lpm="1" data-id="' + r.id + '" aria-label="Move ' + n + ' down" title="Move down"' + (i < LP.rows.length - 1 ? '' : ' disabled') + '>' + UI.icon('chev') + '</button></span>'; } }, { t: 'Sector', k: 's' }, { t: 'Category', k: 'c' }, { t: 'Course', k: 't' }, { t: 'Price', k: 'p' }]
+        .concat(own ? [{ t: 'Days to complete', f: function (r) { return '<span class="fld"><input type="number" min="1" inputmode="numeric" class="lpo__d" data-lpd="' + r.id + '" value="' + UI.esc(r.d) + '" placeholder="0" aria-label="Days to complete ' + UI.esc(r.t) + '"></span>'; } }] : []),
+      acts: [{ t: 'Remove course', ic: 'trash', attr: ' data-lprm="1"' }] }); };
+    LP.own = !!was.own;
+    return '<style>.lphow ul{margin:6px 0 0;padding-left:18px;list-style:disc;display:grid;gap:6px}.lppick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:16px;align-items:start}.lppick .btn{min-height:44px}.lpo{display:inline-flex;align-items:center;gap:6px}.lpo__g{cursor:grab;color:var(--muted);padding:4px 6px;user-select:none}.lpo__u .ic{transform:rotate(180deg)}.lpo .iconb:disabled{opacity:.35;cursor:default}.lpo__d{width:96px}[data-table="lpSel"] tr.is-over td{box-shadow:inset 0 3px 0 var(--violet)}.lpct{display:grid;grid-template-columns:160px 220px;gap:16px;margin:12px 0}.lperr{color:#B42318;font-weight:600;margin:10px 0 0}.lpgap{height:16px}[data-table="lpc"] .pager{flex-wrap:wrap;row-gap:8px}@media (max-width:760px){.lppick{grid-template-columns:minmax(0,1fr)}.lpct{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>' +
+      UI.head({ eyebrow: 'Tools', title: ed ? 'Edit learning path' : 'Create a learning path' }) +
+      '<div class="lphow">' + UI.note('<b>How To Create A Learning Path</b><ul><li>To create a learning path, first add in the courses you want to be completed.</li><li>If you want courses to be completed in a set order ensure the checkbox “Set Completion Order” is selected and drag the courses into the correct order.</li></ul>', 'violet', 'help') + '</div><div class="lpgap"></div>' +
+      '<form id="lpF" class="stack" novalidate>' +
+      UI.card({ t: ed ? 'Edit Learning Path' : 'Create New Learning Path', body: '<div class="frm frm--2">' + UI.field({ t: 'Bundle Title', id: 'lpT', ph: 'Bundle Title', req: 1, full: 1, val: was.n }) + '<p class="lperr fld--full" id="lpTE" hidden>Enter a bundle title.</p>' + UI.field({ t: 'Bundle Description', id: 'lpD', ph: 'Bundle Description', full: 1, val: was.d }) + '</div>' }) +
+      UI.card({ t: 'Select Courses', body: '<div class="lppick">' + sel('lpS', 'Select Sector', SEC) + sel('lpC', 'Select Categories', CAT) + sel('lpK', 'Select Courses', D.courses) + '<button type="button" class="btn btn--sm btn--primary" id="lpAdd">ADD</button></div><p class="lperr" id="lpAE" role="alert" hidden></p>' +
+        '<p class="muted" style="margin:16px 0 10px">Preview your added courses, all the Paid subjects will be charged using the active bundles on your account</p><div id="lpTw">' + LP.table() + '</div><p class="lperr" id="lpKE" hidden>Add at least one course.</p><div class="lpgap"></div>' +
+        '<label class="chk chk--box"><input type="checkbox" id="lpOrd"' + (was.ord ? ' checked' : '') + '> Tick this box if users have to complete courses in the order outlined above.</label>' }) +
+      UI.card({ t: 'Completion Time', sub: 'Enter below how much allocated time learners will have to complete this learning path.', body: '<div class="lpct"><label class="fld" for="lpN"><span class="sr-only">Completion time</span><input id="lpN" type="number" min="0" inputmode="numeric" placeholder="0" value="' + UI.esc(was.time || '') + '"></label><label class="fld" for="lpU"><span class="sr-only">Days, weeks or months</span><select id="lpU">' + ['Days', 'Weeks', 'Months'].map(function (u) { return '<option' + (u === was.unit ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select></label></div><p class="lperr" id="lpNE" hidden>Enter a whole number, 0 or more.</p>' +
+        '<label class="chk chk--box"><input type="checkbox" id="lpSame"' + (was.own ? '' : ' checked') + '> Untick this box if you want to set a different completion time for each course.</label>' }) +
+      UI.card({ t: 'More options', body: '<div class="frm frm--2">' + UI.field({ t: 'For job role', id: 'lpR', type: 'select', opts: ['Any', 'Care Assistant', 'Senior Carer', 'Nurse'], val: was.role }) + UI.field({ t: 'Release courses', id: 'lpRel', type: 'radio', full: 1, opts: ['All at once', 'One after another', 'One a week'], val: was.rel || 'All at once' }) + UI.field({ t: 'Give to new starters automatically', id: 'lpNew', type: 'switch', val: was.auto }) + '</div>' }) +
+      UI.card({ t: 'Add several courses at once', sub: 'Tick the courses you want, then add them to the path in one go.', body: UI.table(LP.pick = { id: 'lpc', caption: 'Courses', rows: LP.all.map(function (x, i) { return { id: i, t: x.t, c: x.c }; }), size: 8, select: true, bulkOn: 1, bulkUnit: 'course(s)', bulk: [{ t: 'Add to path', kind: 'primary', ic: 'plus', attr: ' data-lpbulk="1"' }], ph: 'Search courses', cols: [{ t: 'Course', k: 't' }, { t: 'Category', k: 'c' }] }) }) +
+      '<div class="frm__f"><button type="button" class="btn btn--sm btn--white" data-pop="pageLeave">Cancel</button><button type="submit" class="btn btn--sm btn--primary">Save path</button></div></form>';
+  },
+  mount: function (el, c) {
+    var LP = window.__lp, $ = function (s) { return el.querySelector(s); }, drag = null;
+    function draw() { LP.o.rows = LP.rows; UI.redraw('lpSel'); if (LP.rows.length) $('#lpKE').hidden = true; }
+    function at(id) { for (var i = 0; i < LP.rows.length; i++) if (LP.rows[i].id === id) return i; return -1; }
+    function has(t, s) { return LP.rows.some(function (r) { return r.t === t && r.s === s; }); }
+    function err(m) { $('#lpAE').textContent = m; $('#lpAE').hidden = !m; }
+    function show(id, on, inp) { $(id).hidden = !on; if (inp) { inp.classList.toggle('is-bad', on); if (on) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); } return on; }
+    $('#lpC').addEventListener('change', function () { var v = this.value; $('#lpK').innerHTML = '<option value="">Select Courses</option>' + LP.all.filter(function (x) { return !v || x.c === v; }).map(function (x) { return '<option>' + UI.esc(x.t) + '</option>'; }).join(''); err(''); });
+    $('#lpS').addEventListener('change', function () { err(''); }); $('#lpK').addEventListener('change', function () { err(''); });
+    $('#lpAdd').addEventListener('click', function () { var s = $('#lpS').value, k = $('#lpK').value; if (!s || !k) { err(s ? 'Select a course.' : 'Select a sector.'); $(s ? '#lpK' : '#lpS').focus(); return; }
+      if (has(k, s)) { err('This course is already in the path.'); return; } err(''); LP.rows.push(LP.row(LP.all.filter(function (x) { return x.t === k; })[0], s)); LP.o.page = Math.ceil(LP.rows.length / 10); draw(); $('#lpK').value = ''; c.toast(k + ' added.'); });
+    el.addEventListener('click', function (e) { var b;
+      if ((b = e.target.closest('[data-lpm]'))) { var i = at(b.dataset.id), j = i + +b.dataset.lpm, id = b.dataset.id, d = b.dataset.lpm; if (j < 0 || j >= LP.rows.length) return; LP.rows.splice(j, 0, LP.rows.splice(i, 1)[0]); LP.o.page = Math.floor(j / 10) + 1; draw(); var n = $('[data-lpm="' + d + '"][data-id="' + id + '"]'); if (n && n.disabled) n = $('[data-lpm="' + -d + '"][data-id="' + id + '"]'); if (n) n.focus(); return; }
+      if ((b = e.target.closest('[data-lprm]'))) { var x = LP.rows.splice(at(b.dataset.rid), 1)[0]; draw(); c.toast(x.t + ' removed.'); return; }
+      if (e.target.closest('[data-lpbulk]')) { var s = $('#lpS').value || LP.sec, add = LP.pick.rows.filter(function (r) { return LP.pick.sel[r.id] && !has(r.t, s); }); add.forEach(function (r) { LP.rows.push(LP.row(r, s)); }); LP.pick.sel = {}; UI.redraw('lpc'); draw(); c.toast(add.length ? add.length + ' course' + (add.length === 1 ? '' : 's') + ' added to the path.' : 'Those courses are already in the path.'); } });
+    /* drag a row by its handle; the arrow buttons do the same by keyboard and touch */
+    function over(t) { [].forEach.call(el.querySelectorAll('[data-table="lpSel"] tr.is-over'), function (x) { x.classList.remove('is-over'); }); if (t) t.classList.add('is-over'); }
+    el.addEventListener('dragstart', function (e) { var g = e.target.closest && e.target.closest('[data-lpg]'); if (!g) return; drag = g.dataset.lpg; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', drag); });
+    el.addEventListener('dragover', function (e) { var t = drag && e.target.closest('[data-table="lpSel"] tbody tr'); if (!t) return; e.preventDefault(); over(t); });
+    el.addEventListener('drop', function (e) { var t = drag && e.target.closest('[data-table="lpSel"] tbody tr'), g = t && t.querySelector('[data-lpg]'); if (!g) return; e.preventDefault(); var to = at(g.dataset.lpg); LP.rows.splice(to, 0, LP.rows.splice(at(drag), 1)[0]); drag = null; draw(); });
+    el.addEventListener('dragend', function () { drag = null; over(); });
+    el.addEventListener('input', function (e) { if (e.target.dataset.lpd) LP.rows[at(e.target.dataset.lpd)].d = e.target.value; if (e.target.id === 'lpT' && e.target.value.trim()) show('#lpTE', false, e.target); if (e.target.id === 'lpN') show('#lpNE', false, e.target); });
+    $('#lpSame').addEventListener('change', function () { LP.own = !this.checked; $('#lpTw').innerHTML = LP.table(); UI.mount($('#lpTw')); });
+    /* the completion order tick and our "Release courses" say the same thing, so they move together */
+    $('#lpOrd').addEventListener('change', function () { var r = el.querySelector('[name=lpRel][value="' + (this.checked ? 'One after another' : 'All at once') + '"]'); r.checked = true; });
+    [].forEach.call(el.querySelectorAll('[name=lpRel]'), function (r) { r.addEventListener('change', function () { $('#lpOrd').checked = this.value !== 'All at once'; }); });
+    $('#lpF').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('[data-tq], [data-pgo], .lpo__d')) e.preventDefault(); });
+    $('#lpF').addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); var t = $('#lpT'), n = $('#lpN'), b1 = show('#lpTE', !t.value.trim(), t), b2 = show('#lpKE', !LP.rows.length), b3 = show('#lpNE', !n.validity.valid || !/^\d*$/.test(n.value), n);
+      if (b1 || b2 || b3) { (b1 ? t : b2 ? $('#lpS') : n).focus(); return; }
+      var k = []; try { k = JSON.parse(sessionStorage.getItem('j35Lp')) || []; } catch (x) {} var old = LP.was.n, nm = t.value.trim();
+      k = k.filter(function (x) { return x.n !== nm && x.n !== old; }); k.unshift({ n: nm, was: old || '', d: $('#lpD').value.trim(), rows: LP.rows.map(function (r) { return { t: r.t, c: r.c, s: r.s, d: r.d }; }), ord: $('#lpOrd').checked, time: n.value, unit: $('#lpU').value, own: LP.own, role: $('#lpR').value, rel: el.querySelector('[name=lpRel]:checked').value, auto: $('#lpNew').checked });
+      try { sessionStorage.setItem('j35Lp', JSON.stringify(k)); } catch (x) {} c.toast('Learning path saved.'); setTimeout(function () { location.href = c.href('/learning-path'); }, 900); });
+  }
+});
+</script>
+</body>
+</html>

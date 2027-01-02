@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Learning Paths · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S46', path: '/learning-path', title: 'Learning Paths', roles: ['sub'],
+  pops: {
+    lpDet: { code: 'S46', t: function () { return (window.__lpCur || 'Care Certificate') + ' path'; }, ic: 'book', wide: 1, body: function () { var k = window.__lpKept && window.__lpKept[window.__lpCur]; if (k) return (k.d ? '<p class="pop__lead">' + UI.esc(k.d) + '</p>' : '') + '<ol class="lessons">' + k.rows.map(function (r, i) { return '<li><b>' + (i + 1) + '</b><span><strong>' + UI.esc(r.t) + '</strong><small class="muted">' + UI.esc(r.s + ' · ' + r.c) + '</small></span></li>'; }).join('') + '</ol>'; return '<ol class="lessons"><li><b>1</b><span><strong>Understand your role</strong><small class="muted">Week 1</small></span></li><li><b>2</b><span><strong>Duty of care</strong><small class="muted">Week 1</small></span></li><li><b>3</b><span><strong>Equality and diversity</strong><small class="muted">Week 2</small></span></li><li><b>4</b><span><strong>Safeguarding adults</strong><small class="muted">Week 2</small></span></li><li><b>5</b><span><strong>Moving and handling (F2F)</strong><small class="muted">Week 3</small></span></li></ol>'; }, acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Allocate learners', kind: 'primary', go: 'lpCredit' }] },
+    lpCredit: { code: 'S46', t: 'Credit details', ic: 'bag', body: function () { return UI.kv([['Courses in path', '15'], ['Learners', '6'], ['Credits needed', '90'], ['Credits left after', '12']]) + '<p class="pop__small"><button type="button" class="lnk" data-pop="lpBund">Bundles for allocating</button> · <button type="button" class="lnk" data-pop="lpErr">Other error</button></p>'; }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Allocate', kind: 'primary', done: 'Learning path allocated.' }] },
+    lpBund: { code: 'S46', t: 'Bundles for allocating', ic: 'bag', body: function () { return UI.kv([['Mandatory Care', '18 credits'], ['Online Bundle', '42 credits'], ['Subscription', '3 places']]); } },
+    /* J19 S91: delete a learning path (confirm, then it leaves the list) */
+    lpDel: { code: 'S46', t: 'Delete this learning path?', tone: 'coral', ic: 'trash', body: function (c, op) { return '<p class="pop__lead"><b>' + UI.esc(op && op.dataset.name || 'This learning path') + '</b> will be deleted. Learners keep the courses they were already given. You can’t undo this.</p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete learning path', kind: 'danger', run: function () { var o = window.__lpO, n = window.__lpDel; if (!o) return; (window.__lpGone = window.__lpGone || {})[n] = 1; try { sessionStorage.setItem('j35Lp', JSON.stringify((JSON.parse(sessionStorage.getItem('j35Lp')) || []).filter(function (k) { return k.n !== n; }))); } catch (e) {} UI.xf(o, 'gone', function (x) { return !window.__lpGone[x[0]]; }); var h = document.querySelector('[data-lpn]'); if (h) h.textContent = o.rows.length + ' learning paths'; }, done: 'Learning path deleted.' }] },
+    lpErr: { code: 'S46', t: 'Something went wrong', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">We couldn’t allocate 2 of the courses. Nothing was charged for them.</p>' }
+  },
+  mount: function (el, c) {
+    el.addEventListener('click', function (e) { var d = e.target.closest('[data-pop="lpDel"]'); if (d) window.__lpDel = d.dataset.name; d = e.target.closest('[data-pop="lpDet"]'); if (d) window.__lpCur = d.dataset.name;
+      var b = e.target.closest('[data-lpdl]'); if (!b) return; var n = b.dataset.lpdl, x = window.__lpO.items.filter(function (r) { return r[0] === n; })[0] || window.__lpO._all.filter(function (r) { return r[0] === n; })[0];
+      UI.download(n.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-learning-path.csv', 'learning_path,courses,learners,completed,in_progress,not_started\r\n"' + x[0] + '",' + x.slice(1).join(',') + '\r\n'); c.toast(n + ' downloaded.'); });
+  },
+  render: function (c) {
+    /* [name, courses, learners, completed, in progress, not started] */
+    var items = [['Care Certificate', 15, 24, 9, 10, 5], ['Mandatory refresher pack', 9, 112, 71, 28, 13], ['Leadership for seniors', 6, 14, 3, 6, 5], ['Dementia pathway', 5, 31, 18, 9, 4], ['Medication pathway', 4, 22, 12, 6, 4], ['Night staff essentials', 7, 16, 7, 5, 4], ['Kitchen and food hygiene', 3, 6, 4, 1, 1], ['End of life care', 5, 9, 2, 3, 4]];
+    /* J35 S-046: paths saved on the create page show here first; an edited one takes the place of the old one */
+    window.__lpKept = {}; var kept = []; try { kept = JSON.parse(sessionStorage.getItem('j35Lp')) || []; } catch (e) {}
+    kept.slice().reverse().forEach(function (k) { window.__lpKept[k.n] = k; var o = items.filter(function (x) { return x[0] === k.n || x[0] === k.was; })[0]; if (o) { o[0] = k.n; o[1] = k.rows.length; } else items.unshift([k.n, k.rows.length, 0, 0, 0, 0]); });
+    var tot = function (x) { return x[3] + x[4] + x[5]; }, pc = function (x) { return tot(x) ? Math.round(x[3] / tot(x) * 100) : 0; };
+    var ico = function (x) { var n = UI.esc(x[0]); return '<span class="lpi"><button type="button" class="iconb" aria-label="Download ' + n + '" title="Download" data-lpdl="' + n + '">' + LMS_IC('download') + '</button><a class="iconb" aria-label="Edit ' + n + '" title="Edit" href="' + c.href('/learning-path/create') + '?edit=' + encodeURIComponent(x[0]) + '">' + LMS_IC('edit') + '</a><button type="button" class="iconb" aria-label="Delete ' + n + '" title="Delete" data-pop="lpDel" data-name="' + n + '">' + LMS_IC('trash') + '</button></span>'; };
+    var cnt = function (n, t, tone) { return '<span class="lpc lpc--' + tone + '"><b>' + n + '</b><small>' + t + '</small></span>'; };
+    return UI.head({ eyebrow: 'Tools', title: 'Learning paths', intro: 'Courses in a set order, given to learners in one go.', acts: [{ t: 'Create new learning path', kind: 'primary', ic: 'plus', href: 'learning-path-create.html' }] }) +
+      '<style>.lph{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.lph h3{margin:0;min-width:0}.lpi{display:inline-flex;gap:2px;flex:none}.lprow{display:flex;align-items:center;gap:14px;margin-top:10px}.lprow .donut{flex:none;width:96px;margin:0}.lprow .lpcs{flex:1;grid-template-columns:1fr;margin:0}.lprow .lpc{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;padding:4px 10px}.lpcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}.lpc{display:grid;text-align:center;padding:8px 4px;border-radius:10px;background:var(--lav,#f3f0fb)}.lpc b{font-size:1.15rem}.lpc small{font-size:.72rem;line-height:1.2}.lpc--mint{background:#e3f6ee}.lpc--yellow{background:#fff4d6}.lpc--grey{background:#f0eff4}</style>' +
+      UI.card({ t: 'Existing Learning Paths', sub: '<span data-lpn>' + items.length + ' learning paths</span>', body: UI.cards(window.__lpO = { id: 'lps', items: items, size: 6, cls: 'g--3', search: true, ph: 'Search learning paths', card: function (x, i) { return '<article class="ccard"><img class="ccard__img" src="' + UI.data.img(i + 1, 'adult-care') + '" alt=""><div class="ccard__b"><div class="lph"><h3>' + UI.esc(x[0]) + '</h3>' + ico(x) + '</div><span class="ccard__meta"><span>' + x[1] + ' courses</span><span>' + x[2] + ' learners</span></span><div class="lprow">' + UI.donut(pc(x), 'Completed') + '<div class="lpcs">' + cnt(x[3] + '/' + tot(x), 'Completed', 'mint') + cnt(x[4] + '/' + tot(x), 'In Progress', 'yellow') + cnt(x[5] + '/' + tot(x), 'Not Started', 'grey') + '</div></div><div class="ccard__f"><button type="button" class="btn btn--sm btn--white" data-pop="lpDet" data-name="' + UI.esc(x[0]) + '">Open learning path</button><button type="button" class="btn btn--sm btn--primary" data-pop="lpCredit">Allocate learners</button></div></div></article>'; } }) });
+  }
+});
+</script>
+</body>
+</html>

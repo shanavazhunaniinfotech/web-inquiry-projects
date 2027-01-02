@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>View All Learners · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'M6', path: '/view-all-learners', title: 'View All Learners', roles: ['master'],
+  pops: {
+    valResp: { code: 'M6', t: 'Learner response', ic: 'chat', body: function () { return UI.person(UI.data.people[7]) + UI.kv([['Invited', '2 Dec 2026'], ['Response', 'Accepted the invitation'], ['Last login', '15 Dec 2026, 08:42']]); } },
+    valArch: { code: 'M6', t: 'Make Archive?', tone: 'yellow', ic: 'alert', body: function (c, op) { var n = op && op.closest && op.closest('tr') ? op.closest('tr').querySelector('b') : null; return '<p class="pop__lead">' + (n ? '<b>' + UI.esc(n.textContent) + '</b>. ' : '') + 'Archived learners can’t log in or take courses. Their records and certificates are kept, and you can restore them from the Archived tab.</p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Make Archive', kind: 'primary', done: 'Learner archived. (Prototype: nothing was changed.)' }] },
+    valMail: { code: 'M6', t: 'Email not verified', tone: 'yellow', ic: 'alert', body: '<p class="pop__lead">This learner hasn’t confirmed their email yet. Send the verification email again?</p>', acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Resend email', kind: 'primary', done: 'Verification email sent.' }] }
+  },
+  render: function (c) {
+    /* J15 #19–22: live searches "by name/username" + "by unique code", company [All | self | subs], learner type [Adult | Young People], Search; columns Learner Name | Courses Assigned | Make Archive */
+    var D = UI.data, all = D.people.map(function (p, i) { return Object.assign({ co: i % 6 === 0 ? 'self' : p.sub, lt: i % 4 === 3 ? 'Young People' : 'Adult', ca: (i * 7) % 14 }, p); }), by = function (s) { return all.filter(function (p) { return p.status === s || (s === 'Active' && p.status === 'Inactive'); }); };
+    var t = function (id, l, reg, arch) { return UI.xtable({ id: id, caption: 'Learners', rows: l, search: false, xf: [{ k: 'n', t: 'Search by name/username', type: 'text', ph: 'by name/username', f: function (p, v) { return (p.name + ' ' + p.user).toLowerCase().indexOf(v.toLowerCase()) > -1; } }, { k: 'c', t: 'Search by unique code', type: 'text', ph: 'by unique code', f: 'code' }, { k: 'co', t: 'Company', opts: ['All', 'self'].concat(D.subs), f: 'co' }, { k: 'lt', t: 'Learner type', opts: ['All learner types', 'Adult', 'Young People'], f: 'lt' }],
+      cols: [{ t: 'Learner Name', f: function (p) { return UI.person(p, p.user + ' · ' + p.email); } }, { t: 'Courses Assigned', k: 'ca', num: 1 }, { t: 'Unique code', k: 'code' }, { t: 'Company', f: function (p) { return p.co === 'self' ? 'Brightwood Care Group (self)' : p.co; } }, { t: 'Learner type', k: 'lt' }, { t: 'Status', f: function (p) { return UI.badge(p.status); } }],
+      tools: [{ t: 'Search', ic: 'search', attr: ' data-val-go="' + id + '"' }, { t: 'Export', ic: 'file', toast: 'Exported to Excel.' }], acts: (arch ? [] : [{ t: 'Make Archive', ic: 'pause', pop: 'valArch' }]).concat(reg ? [{ t: 'Response', ic: 'chat', pop: 'valResp' }, { t: 'Verify email', ic: 'alert', pop: 'valMail' }] : [{ t: 'Response', ic: 'chat', pop: 'valResp' }]) }); };
+    var a = by('Active'), r = by('Registered'), x = by('Archived');
+    return UI.head({ eyebrow: 'Accounts', title: 'View all learners', intro: 'Everyone across Brightwood Care Group.' }) + UI.stats([{ t: 'Active', v: String(a.length), tone: 'mint', ic: 'users' }, { t: 'Registered, not started', v: String(r.length), tone: 'yellow', ic: 'clock' }, { t: 'Archived', v: String(x.length), tone: 'lav', ic: 'pause' }]) + '<div style="height:24px"></div>' +
+      UI.tabs({ label: 'Learner status', items: [{ t: 'Active', n: a.length, body: t('valA', a) }, { t: 'Registered', n: r.length, body: t('valR', r, 1) }, { t: 'Archived', n: x.length, body: t('valX', x, 0, 1) }] });
+  },
+  mount: function (v, c) { v.addEventListener('click', function (e) { var b = e.target.closest('[data-val-go]'); if (!b) return; var n = v.querySelector('[data-table="' + b.dataset.valGo + '"] .pager__info'); c.toast(n ? n.textContent + ' learners.' : 'No learners match your search.'); }); }
+});
+</script>
+</body>
+</html>

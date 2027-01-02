@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>My Requests · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S30 My requests', path: '/reports/requests', title: 'My Requests', roles: ['master', 'sub'],
+  pops: {
+    rrqFail: { code: 'S30', t: 'What happened?', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">This report could not be built.</p><p class="pop__small">The report had more than 50,000 rows. Choose a shorter date range or fewer learners, then request it again. If it keeps failing, raise a ticket and quote the request path.</p>',
+      acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Try again', kind: 'primary', done: 'Report requested again. It will show as Processing.' }] }
+  },
+  /* J15 #36–38: live filters Request type + Status, Refresh, Clear filters; columns Report | Type | Requested by | Submitted | Path | Status; failed rows open "What happened?" */
+  render: function (c) {
+    var D = UI.data, types = ['Course Allocation', 'Data Export', 'Mass Learner Upload', 'Learner Certificate Report', 'Learner Lor Report', 'Learner Archieved Lor Report', 'Learner Archieved Certificate Report', 'Learner Report', 'Archieved Learner Report', 'Download Course CSV', 'Download Course Pdf', 'Certificate Verification', 'Send Historical Data to Lief Care']; /* J21 M-010: live's request types, live spelling */
+    var rows = Array.from({ length: 26 }, function (_, i) { var ty = types[i % 13], ext = /Csv|CSV/.test(ty) ? 'csv' : /Pdf|Certificate|Lor/.test(ty) ? 'zip' : 'xlsx'; return { id: i, t: ty + ' · ' + ['Night staff', 'Grace Thompson', 'Adult Care', 'All sub accounts', 'Dec 2026'][i % 5], ty: ty, by: i % 3 ? c.R.name : D.people[i % 9].name, at: D.date(i, 2) + ', ' + (9 + i % 8) + ':' + (10 + i * 7 % 49), p: '/reports/' + ty.toLowerCase().replace(/ /g, '-') + '-' + (4810 - i) + '.' + ext, st: i < 2 ? 'Processing' : i % 7 === 4 ? 'Failed' : 'Completed' }; });
+    return UI.head({ eyebrow: 'Reports', title: 'My requests', intro: 'Every report this organisation has asked for' }) +
+      /* J33 VTH-049: live's words */ UI.note('<p>Bulk exports, individual lookups and course lists all land here. Small requests come back on screen instantly; anything larger is prepared here and is usually ready in around 3 hours.</p><p class="rrq-c">' + ['Usually around 3 hours', 'We notify you when it lands', 'CSV or Excel'].map(function (x) { return UI.badge(x, 'violet'); }).join('') + '</p><style>.rrq-c{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}</style>', 'violet', 'clock') + '<div style="height:16px"></div>' +
+      UI.xtable({ id: 'rrq', caption: 'Report requests', rows: rows, ph: 'Search reports', cols: [{ t: 'Report', f: function (r) { return '<b>' + r.t + '</b>'; } }, { t: 'Type', k: 'ty' }, { t: 'Requested by', k: 'by' }, { t: 'Submitted', k: 'at' }, { t: 'Path', f: function (r) { return '<code class="vcid">' + r.p + '</code>'; } }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }],
+        xf: [{ k: 'ty', t: 'Request type', opts: ['Type: all'].concat(types), f: 'ty' }],
+        filters: [{ k: 'st', t: 'Status', opts: ['Processing', 'Completed', 'Failed'] }],
+        tools: [{ t: 'Clear filters', attr: ' data-treset="rrq"' }, { t: 'Refresh', ic: 'swap', attr: ' id="rrqRef"' }] /* J33 VTH-051 */,
+        acts: [{ t: 'Download', ic: 'download', attr: ' data-rrqdl="1"', when: function (r) { return r.st === 'Completed'; } }, { t: 'What happened?', ic: 'alert', pop: 'rrqFail', when: function (r) { return r.st === 'Failed'; } }, { t: 'Delete', ic: 'trash', pop: 'confirmDelete', what: 'report request' }] });
+  },
+  mount: function (v, c) { v.addEventListener('click', function (e) { var b = e.target.closest('[data-rrqdl]'); if (!b) return; var td = b.closest('tr').querySelectorAll('td'); UI.download('request-' + b.dataset.rid + '.csv', 'report,type,requested_by,submitted\r\n' + [0, 1, 2, 3].map(function (i) { return '"' + td[i].textContent.trim() + '"'; }).join(',') + '\r\n'); c.toast('Report downloaded.'); });
+    v.querySelector('#rrqRef').addEventListener('click', function () { c.toast('Refreshed: 2 reports are still processing.'); }); }
+});
+</script>
+</body>
+</html>

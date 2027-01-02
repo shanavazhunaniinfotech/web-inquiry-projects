@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Connected Accounts · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S30 Connected accounts', path: '/reports/connected-accounts', title: 'Connected Accounts', roles: ['sub'],
+  pops: {
+    rcaDisc: { code: 'S30', t: function (c, op) { var r = window.__rcaFind && __rcaFind('con', op); return 'Disconnect ' + (r ? r.name : 'this learner') + '?'; }, tone: 'coral', ic: 'alert',
+      body: function (c, op) { var r = window.__rcaFind && __rcaFind('con', op); return '<p class="pop__lead">' + UI.esc(r ? r.name : 'This learner') + ' will no longer be connected to ' + UI.esc(c.R.org) + '.</p>' + UI.note('You’ll stop seeing their training records and certificates in your reports. Their own account, courses and certificates stay with them. To connect again you’ll need to send a new request.', 'yellow', 'alert'); },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Disconnect', kind: 'danger', run: function () { __rcaDo('disc'); }, done: function () { return window.__rcaMsg; } }] },
+    rcaWithdraw: { code: 'S30', t: function (c, op) { var r = window.__rcaFind && __rcaFind('pen', op); return 'Withdraw the invitation to ' + (r ? r.name : 'this learner') + '?'; }, tone: 'yellow', ic: 'alert',
+      body: '<p class="pop__lead">The link in their email will stop working. You can send a new request later.</p>',
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Withdraw', kind: 'danger', run: function () { __rcaDo('wd'); }, done: function () { return window.__rcaMsg; } }] },
+    rcaCancel: { code: 'S30', t: function (c, op) { var r = window.__rcaFind && __rcaFind('pen', op); return 'Cancel the request from ' + (r ? r.name : 'this learner') + '?'; }, tone: 'yellow', ic: 'alert',
+      body: '<p class="pop__lead">They won’t be connected to your organisation. They can ask again later.</p>',
+      acts: [{ t: 'Keep request', kind: 'ghost', close: 1 }, { t: 'Cancel request', kind: 'danger', run: function () { __rcaDo('cancel'); }, done: function () { return window.__rcaMsg; } }] },
+    rcaAccept: { code: 'S30', t: function (c, op) { var r = window.__rcaFind && __rcaFind('pen', op); return 'Connect ' + (r ? r.name : 'this learner') + '?'; }, ic: 'users',
+      body: '<p class="pop__lead">They’ll share their training records with your organisation and show under Connected learners.</p>',
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Accept', kind: 'primary', run: function () { __rcaDo('accept'); }, done: function () { return window.__rcaMsg; } }] },
+    rcaTraining: { code: 'S30', t: 'Training', ic: 'book', wide: 1, body: function (c, op) { var r = window.__rcaFind && __rcaFind('con', op), D = UI.data;
+      return (r ? UI.person(r) : '') + UI.table({ id: 'rcaTr', caption: 'Training', size: 5, search: false, rows: D.courses.slice(0, 9).map(function (t, i) { return { id: i, t: t, d: D.date(i, 11), s: i % 4 === 3 ? 'In progress' : 'Completed' }; }), cols: [{ t: 'Course', k: 't' }, { t: 'Date', k: 'd' }, { t: 'Status', f: function (x) { return UI.badge(x.s); } }] }); },
+      acts: [{ t: 'Close', kind: 'primary', close: 1 }] }
+  },
+  render: function (c) {
+    var D = UI.data;
+    var S = window.__rca = window.__rca || { con: D.people.slice(60, 78).map(function (p, i) { return Object.assign({}, p, { id: 'c' + i, since: D.date(i, 9), tr: (3 + i * 5 % 14) + ' courses · ' + (60 + i * 7 % 40) + '% complete' }); }),
+      pen: [['Holly Price', 'holly.price@gmail.com', 'Request sent', '2 days ago'], ['Adam Ward', 'adam.ward@outlook.com', 'Request sent', '5 days ago'], ['Isla Campbell', 'isla.c@yahoo.co.uk', 'Request sent', '1 week ago'], ['Lewis Kelly', 'lewis.kelly@gmail.com', 'Asked to join you', 'Yesterday']].map(function (x, i) { return { id: 'p' + i, name: x[0], email: x[1], state: x[2], when: x[3] }; }) };
+    var CON = window.__rcaCon = { id: 'rcaC', caption: 'Connected learners', rows: S.con, size: 8, ph: 'Search learners', empty: 'No learners connected yet', cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Connected since', k: 'since' }, { t: 'Training', f: function (p) { return '<button type="button" class="lnk" data-pop="rcaTraining" data-rid="' + p.id + '">' + UI.esc(p.tr) + '</button>'; } }],
+      acts: [{ t: 'Disconnect', ic: 'x', pop: 'rcaDisc' }] };
+    var PEN = window.__rcaPen = { id: 'rcaP', caption: 'Pending requests and invites', rows: S.pen, size: 8, search: false, empty: 'Nothing pending', cols: [{ t: 'Learner', f: function (p) { return '<b>' + UI.esc(p.name) + '</b><br><small class="muted">' + UI.esc(p.email) + '</small>'; } }, { t: 'State', f: function (p) { return UI.badge(p.state, p.state === 'Asked to join you' ? 'violet' : 'yellow'); } }, { t: 'When', k: 'when' }],
+      acts: [{ t: 'Send again', ic: 'bell', toast: 'Request sent again.', when: function (p) { return p.state === 'Request sent'; } }, { t: 'Withdraw', ic: 'x', pop: 'rcaWithdraw', when: function (p) { return p.state === 'Request sent'; } }, { t: 'Accept', ic: 'check', pop: 'rcaAccept', when: function (p) { return p.state !== 'Request sent'; } }, { t: 'Cancel', ic: 'x', pop: 'rcaCancel', when: function (p) { return p.state !== 'Request sent'; } }] };
+    var invite = '<form class="frm frm--2 rca-inv" novalidate id="rcaInv"><label class="fld" for="rcaEm"><span class="fld__l">Learner’s email&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="rcaEm" type="email" placeholder="learner@email.co.uk" required><small class="fld__h" id="rcaEmH">They’ll get an email asking them to connect their VTH account to ' + UI.esc(c.R.org) + '.</small></label><div class="frm__f"><button type="submit" class="btn btn--sm btn--primary">Send request</button></div></form>';
+    return UI.head({ eyebrow: 'Reports', title: 'Connected accounts', intro: 'Learners connected to your organisation. Connected learners share their training records with you.' }) +
+      UI.tabs({ id: 'rcaTabs', label: 'Connected accounts', items: [
+        { t: 'Connected learners', n: '<span data-rca-n="con">' + S.con.length + '</span>', body: UI.card({ t: 'Learners connected to your organisation', body: UI.table(CON) }) },
+        { t: 'Requests & invites', n: '<span data-rca-n="pen">' + S.pen.length + '</span>', body: '<div class="stack">' + UI.card({ t: 'Invite a learner', body: invite }) + UI.card({ t: 'Pending', body: UI.table(PEN) }) + '</div>' } ] });
+  },
+  mount: function (el, c) {
+    var S = window.__rca, rid = null;
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-rid]'); if (b) rid = b.dataset.rid; });
+    window.__rcaFind = function (k, op) { var id = (op && op.dataset && op.dataset.rid) || rid; return S[k].filter(function (r) { return r.id === id; })[0]; };
+    function counts() { el.querySelector('[data-rca-n="con"]').textContent = S.con.length; el.querySelector('[data-rca-n="pen"]').textContent = S.pen.length; }
+    window.__rcaDo = function (what) {
+      var k = what === 'disc' ? 'con' : 'pen', r = S[k].filter(function (x) { return x.id === rid; })[0]; if (!r) return;
+      S[k] = S[k].filter(function (x) { return x !== r; }); window.__rcaCon.rows = S.con; window.__rcaPen.rows = S.pen;
+      if (what === 'accept') S.con.unshift(Object.assign({ email: r.email, name: r.name }, { id: 'c' + Date.now(), since: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), tr: '0 courses · 0% complete' }));
+      window.__rcaCon.rows = S.con;
+      window.__rcaMsg = what === 'disc' ? r.name + ' has been disconnected.' : what === 'accept' ? r.name + ' is now connected.' : what === 'cancel' ? 'Request from ' + r.name + ' cancelled.' : 'Invitation to ' + r.name + ' withdrawn.';
+      UI.mount(el); counts();
+    };
+    el.querySelector('#rcaInv').addEventListener('submit', function (e) {
+      e.preventDefault(); e.stopPropagation(); var i = el.querySelector('#rcaEm'), v = i.value.trim(), h = el.querySelector('#rcaEmH');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { i.classList.add('is-bad'); i.setAttribute('aria-invalid', 'true'); h.textContent = v ? 'Enter a valid email address, like learner@email.co.uk.' : 'Enter the learner’s email address.'; h.style.color = '#B42318'; i.focus(); return; }
+      if (S.pen.some(function (p) { return p.email.toLowerCase() === v.toLowerCase(); })) { i.classList.add('is-bad'); h.textContent = 'You’ve already sent a request to this email.'; h.style.color = '#B42318'; return; }
+      i.classList.remove('is-bad'); i.removeAttribute('aria-invalid'); h.style.color = ''; h.textContent = 'They’ll get an email asking them to connect their VTH account to ' + c.R.org + '.';
+      S.pen.unshift({ id: 'p' + Date.now(), name: v.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, function (m) { return m.toUpperCase(); }), email: v, state: 'Request sent', when: 'Just now' });
+      window.__rcaPen.rows = S.pen; i.value = ''; UI.mount(el); counts(); c.toast('Request sent to ' + v + '.');
+    }, true);
+  }
+});
+</script>
+</body>
+</html>

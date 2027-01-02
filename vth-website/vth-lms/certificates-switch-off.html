@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Switch Off Certificates · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S15', path: '/certificates/switch-off', title: 'Switch Off Certificates', roles: ['master', 'sub'],
+  /* J14 VTH-032/033/034: organisation default for learners without their own setting; learner list with Select all + bulk on/off; learner panel with their courses and per-course toggles. Course-level toggles kept. */
+  pops: {
+    soLearner: { code: 'S15', t: function (c, op) { var p = (window.SOL || {})[op && op.dataset ? op.dataset.rid : ''] || {}; return (p.name || 'Learner') + '’s certificates'; }, ic: 'award', wide: 1, body: function (c, op) {
+      var p = (window.SOL || {})[op && op.dataset ? op.dataset.rid : ''] || UI.data.people[0], D = UI.data, PR = ['Completed', 'In progress', 'Not started'];
+      /* QA FIX 3: the learner's own allocated courses; the count and completed number match their row */
+      var tot = p.tot || 4, dn = p.done || 0, off = p.id % D.courses.length;
+      var rows = Array.from({ length: tot }, function (_, i) { return D.courses[(off + i * 3) % D.courses.length]; }).map(function (t, i) { var pr = i < dn ? 'Completed' : ['In progress', 'Not started'][(i + p.id) % 2], d = new Date(2025, 10 - i, 11 - i); return { id: i, t: t, pr: pr, pct: pr === 'Completed' ? 100 : pr === 'In progress' ? 15 + (i * 23) % 70 : 0, al: d.toLocaleDateString('en-GB'), vc: D.vcode(p.id * 10 + i), done: pr === 'Completed' ? D.date(i + 5, 20) : '–', on: (i + p.id) % 5 === 2 ? 'Off' : 'On' }; });
+      return '<div class="so-lh"><span class="av" aria-hidden="true">' + (p.name || '').split(' ').map(function (x) { return x[0]; }).join('') + '</span><span><b>' + UI.esc(p.name || '') + '</b><small class="muted"><code>' + UI.esc(p.code || '') + '</code> · ' + UI.esc(p.user || '') + ' · ' + UI.esc(p.email || '') + '</small></span></div>' +
+        UI.note('Downloads run in the background to keep the platform fast. We will email you a link once your file is ready. Switching certificate access off hides the certificate from the learner — their training record is unaffected.', 'violet', 'help') + '<div style="height:12px"></div>' +
+        '<p class="so-cnt"><b>' + rows.length + ' courses allocated</b> · ' + dn + ' of ' + tot + ' completed</p>' +
+        UI.table({ id: 'sol', caption: 'Learner courses', rows: rows, size: 6, ph: 'Search courses', tools: [{ t: 'Download all (ZIP)', ic: 'file', toast: 'Your zip is being prepared. We will email you a link once your file is ready.' }],
+          filters: [{ k: 'pr', t: 'Progress', opts: PR }, { k: 'on', t: 'Certificate access', opts: ['On', 'Off'] }], sorts: [{ t: 'Course A–Z', f: function (a, b) { return a.t.localeCompare(b.t); } }, { t: 'Course Z–A', f: function (a, b) { return b.t.localeCompare(a.t); } }, { t: 'Most progress first', f: function (a, b) { return b.pct - a.pct; } }, { t: 'Least progress first', f: function (a, b) { return a.pct - b.pct; } }],
+          cols: [{ t: 'Allocated course', f: function (r) { return '<b>' + UI.esc(r.t) + '</b><small class="muted vcid">Allocated ' + r.al + (r.pr === 'Completed' ? ' · <code>' + r.vc + '</code>' : '') + '</small>'; } }, { t: 'Status', f: function (r) { return UI.badge(r.pr, r.pr === 'Completed' ? 'mint' : r.pr === 'In progress' ? 'yellow' : 'grey') + (r.pr === 'Completed' ? '<small class="muted vcid">' + r.done + '</small>' : UI.progress(r.pct, 'Progress')); } },
+            { t: 'Documents', f: function (r) { return r.pr === 'Completed' ? '<button type="button" class="iconb" aria-label="Download certificate" title="Download certificate" data-toast="Certificate downloaded.">' + UI.icon('download') + '</button><button type="button" class="iconb" aria-label="Email certificate" title="Email certificate" data-toast="Certificate emailed to the learner.">' + UI.icon('mail') + '</button>' : '<span class="muted">Available once complete</span>'; } },
+            { t: 'Certificate access', f: function (r) { return '<label class="swt swt--inline"><input type="checkbox"' + (r.on === 'On' ? ' checked' : '') + ' data-toast="Certificate for ' + UI.esc(r.t).replace(/"/g, '') + ' updated. The training record is unchanged."><i></i><span class="sr-only">Certificate on for ' + UI.esc(r.t) + '</span></label>'; } }],
+          acts: [{ t: 'Course details', ic: 'book', toast: 'Opening course details…' }, { t: 'View certificate', ic: 'award', pop: 'acView', when: function (r) { return r.pr === 'Completed'; } }] }) + '<p class="muted so-cnt">All ' + rows.length + ' courses shown</p>'; }, acts: [{ t: 'Close', kind: 'primary', close: 1 }] },
+    acView: { code: 'S13', t: 'Certificate', ic: 'award', wide: 1, body: '<div class="cert"><img src="../img/logo.svg" alt="Vocational Training Hub" class="cert__logo"><p class="cert__k">Certificate of completion</p><h3>Grace Thompson</h3><p>has completed</p><h4>Safeguarding Adults Level 2</h4><p class="muted">12 Dec 2026 · Score 92% · Valid until 12 Dec 2027</p><p class="cert__code">Verification code <b>00lH8qySX3</b></p></div>', acts: [{ t: 'Close', kind: 'primary', close: 1 }] },
+    soBulk: { code: 'S15', t: function (c, op) { return op && op.dataset.on === '1' ? 'Switch certificates on?' : 'Switch certificates off?'; }, tone: 'yellow', ic: 'alert', body: function (c, op) { var n = document.querySelectorAll('[data-table="sol0"] tbody input[type=checkbox]:checked').length; return '<p class="pop__lead">' + (op && op.dataset.on === '1' ? 'The ' + n + ' selected learners will be able to see and download their certificates.' : 'The ' + n + ' selected learners won’t be able to see or download their certificates until you switch them back on.') + ' Their training records stay as they are.</p>'; },
+      acts: function (c, op) { var on = op && op.dataset.on === '1'; return [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: on ? 'Switch on' : 'Switch off', kind: 'primary', run: function () { window.SO_APPLY && SO_APPLY(on ? 'On' : 'Off'); return true; }, done: on ? 'Certificates switched on for the selected learners.' : 'Certificates switched off for the selected learners.' }]; } }
+  },
+  render: function (c) {
+    var D = UI.data, ACC = ['On', 'Off', 'Mixed', 'No individual setting'], GRP = ['Night staff', 'New starters Dec 2026', 'Leeds team', 'Senior carers', 'Bank staff'];
+    var ppl = D.people.filter(function (p) { return p.status !== 'Archived'; }).slice(0, 60).map(function (p, i) { var tot = 2 + (i * 5) % 9; return Object.assign({}, p, { tot: tot, done: (i * 3) % (tot + 1), acc: ACC[(i * 7) % 4], grp: GRP[i % GRP.length] }); });
+    /* J19 M45: live filter also has Suspended (archived): archived learners are listed with that status */
+    ppl = ppl.concat(D.people.filter(function (p) { return p.status === 'Archived'; }).slice(0, 6).map(function (p, i) { var tot = 2 + i % 4; return Object.assign({}, p, { tot: tot, done: i % (tot + 1), acc: 'Suspended (archived)', grp: GRP[i % GRP.length] }); }));
+    window.SOL = {}; ppl.forEach(function (p) { SOL[p.id] = p; });
+    var eh = c.href('/learner-setting'), elh = function (p) { return eh + (eh.indexOf('?') > -1 ? '&' : '?') + 'learner=' + encodeURIComponent(p.user); }; /* QA FIX 22 */
+    /* QA FIX 2: Switch on/off changes the selected learners' access (data + the rows on screen) */
+    window.SO_APPLY = function (val) {
+      [].forEach.call(document.querySelectorAll('[data-trow="sol0"]:checked'), function (b) { var p = SOL[b.value]; if (p) p.acc = val; var tr = b.closest('tr'), cell = tr && tr.querySelector('td[data-l="Certificate access"]'); if (cell) cell.innerHTML = UI.badge(val, val === 'On' ? 'mint' : 'coral'); });
+    };
+    var rows = D.courses.map(function (t, i) { return { id: i, t: t, n: 10 + i * 13 % 140, on: i % 6 === 2 ? 'Off' : 'On' }; });
+    var def = UI.card({ t: 'Default certificate access for new learners', body:
+      '<p class="muted so-def">Applies to training your organisation allocates to anyone without an individual setting, including learners you added before today. Set it to On and their certificates are available as soon as they finish; set it to Off and you switch each one on yourself. Learners are not notified either way.</p>' +
+      '<label class="swt"><span id="soDefL">On<small>New learners get their allocated certificates automatically</small></span><input type="checkbox" role="switch" checked data-so-def aria-describedby="soDefL"><i aria-hidden="true"></i></label>' });
+    var learners = UI.xtable({ id: 'sol0', caption: 'Learners list', rows: ppl, select: true, bulkUnit: 'learner(s)', /* QA LATER 23: lms-ui.js hook (merge 31de71d0) */ ph: 'Name, username, email or verification code',
+      bulk: [{ html: '<span class="muted bulk__note">Certificate access applies to every allocated course</span>' }, { t: 'Switch on', kind: 'primary', pop: 'soBulk', attr: ' data-on="1"' }, { t: 'Switch off', pop: 'soBulk', attr: ' data-on="0"' }],
+      xf: [{ k: 'grp', t: 'Learner group', opts: ['All groups'].concat(GRP), f: 'grp' }], /* J21 S-002 */
+      filters: [{ k: 'acc', t: 'Access status', opts: ACC.concat(['Suspended (archived)']) }],
+      cols: [{ t: 'Learner', f: function (p) { return '<span class="who"><span class="av av--sm" aria-hidden="true">' + p.name.split(' ').map(function (x) { return x[0]; }).join('') + '</span><span><a class="lnk so-nm" href="' + elh(p) + '"><b>' + UI.esc(p.name) + '</b></a><small>' + UI.esc(p.user) + '</small><small class="who__em">' + UI.esc(p.email) + '</small></span></span>'; } },
+        { t: 'Unique code', f: function (p) { return '<code>' + p.code + '</code>'; } }, { t: 'Courses Allocated', f: function (p) { return '<span class="chipc">' + UI.icon('book') + p.done + ' of ' + p.tot + ' completed</span>'; } },
+        { t: 'Certificate access', f: function (p) { return UI.badge(p.acc, p.acc === 'On' ? 'mint' : p.acc === 'Off' ? 'coral' : 'grey'); } }],
+      actT: 'Courses', acts: [{ t: 'Open this learner’s certificates', ic: 'award', pop: 'soLearner' }] });
+    var courses = UI.note('Learners still finish the course. Their certificate is issued when you switch it back on.', 'yellow', 'help') + '<div style="height:16px"></div>' +
+      UI.table({ id: 'so', caption: 'Courses', rows: rows, ph: 'Search courses', cols: [{ t: 'Course', f: function (r) { return '<b>' + r.t + '</b>'; } }, { t: 'Learners', k: 'n', num: 1 }, { t: 'Certificates', f: function (r) { return '<label class="swt swt--inline"><input type="checkbox"' + (r.on === 'On' ? ' checked' : '') + ' data-toast="Certificates for ' + r.t.replace(/"/g, '') + ' updated."><i></i><span class="sr-only">Certificates on for ' + r.t + '</span></label>'; } }],
+        filters: [{ k: 'on', t: 'Certificates', opts: ['On', 'Off'] }] });
+    setTimeout(function () { var x = document.querySelector('[data-so-def]'); if (x) x.addEventListener('change', function () { document.getElementById('soDefL').innerHTML = (x.checked ? 'On<small>New learners get their allocated certificates automatically</small>' : 'Off<small>You switch each learner’s certificates on yourself</small>'); LMSAPP.toast('Default certificate access is now ' + (x.checked ? 'On' : 'Off') + '.'); }); }, 0);
+    return UI.head({ eyebrow: 'Certificates', title: 'Switch off certificates', intro: 'Choose who can see and download certificates: a default for everyone, each learner, each learner’s courses, or a whole course.' }) +
+      def + '<div style="height:16px"></div>' +
+      UI.tabs({ label: 'Switch off by', items: [{ t: 'Learners', n: ppl.length, body: learners }, { t: 'Courses', n: rows.length, body: courses }] });
+  }
+});
+</script>
+</body>
+</html>

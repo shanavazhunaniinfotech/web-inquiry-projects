@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Log in · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<style>
+.lg{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}.lg__in{width:min(440px,100%)}.lg__logo{display:block;margin:0 auto 22px}
+.lg .card{padding:clamp(20px,5vw,32px)}.lg h1{margin:0 0 6px;font-size:1.6rem}.lg form{display:grid;gap:16px;margin-top:18px}.lg .btn{width:100%;justify-content:center}.lg__n{margin:16px 0 0;text-align:center;font-size:.86rem;color:var(--muted)}.lg__b{display:block;margin:12px auto 0}
+</style>
+</head>
+<body>
+<!-- J74 C-180: the page Log out goes to. Prototype: what is typed here is never checked, sent or stored. -->
+<main class="lg"><div class="lg__in"><img class="lg__logo" src="../img/logo.svg" alt="Vocational Training Hub" width="180" height="48">
+<section class="card" id="lgA"><h1>Log in</h1><p class="muted" id="lgOut">You’re logged out. Log in to open your pages again.</p>
+<form id="lgF" novalidate autocomplete="off"><label class="fld" for="lgU"><span class="fld__l">Email or username</span><input id="lgU" type="text" placeholder="you@company.co.uk" autocomplete="off"></label>
+<label class="fld" for="lgP"><span class="fld__l">Password</span><input id="lgP" type="password" placeholder="••••••••" autocomplete="off"></label>
+<button type="submit" class="btn btn--primary">Log in</button></form></section>
+<section class="card" id="lgB" hidden><h1>Enter your code</h1><p class="muted">Enter the 6-digit code from your email. It expires in 10 minutes.</p>
+<form id="lgC" novalidate autocomplete="off"><div class="fld"><div class="otp" role="group" aria-label="6-digit code"></div></div><button type="submit" class="btn btn--primary">Verify and continue</button></form><button type="button" class="lnk lg__b" id="lgBack">Back</button></section>
+<p class="lg__n">Prototype: any email, password and 6-digit code will do. Please don’t use a real password. Nothing is sent or stored.</p></div></main>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, role = 'master', back = new URLSearchParams(location.search).get('back') || '';
+  try { role = JSON.parse(localStorage.getItem('lmsRole') || '"master"'); if (!localStorage.getItem('lmsOut')) $('lgOut').textContent = 'Log in to your learning platform.'; } catch (e) {}
+  if (!/^[a-z0-9-]+\.html(\?[^#]*)?$/i.test(back) || /^login\.html/i.test(back)) back = (role === 'company' || role === 'individual' ? 'l-' : '') + 'dashboard.html';
+  var otp = document.querySelector('.otp'); for (var n = 1; n < 7; n++) otp.insertAdjacentHTML('beforeend', '<input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Digit ' + n + '">');
+  var ds = [].slice.call(otp.children);
+  function err(x, t) { var b = x.closest('.fld'), m = b.querySelector('.fld__e'); if (m) m.remove(); x.classList.toggle('is-bad', !!t); if (!t) { x.removeAttribute('aria-invalid'); return; } x.setAttribute('aria-invalid', 'true'); m = document.createElement('small'); m.className = 'fld__e'; m.setAttribute('role', 'alert'); m.textContent = t; b.appendChild(m); }
+  $('lgF').addEventListener('submit', function (e) { e.preventDefault(); var u = $('lgU'), p = $('lgP'); err(u, u.value.trim() ? '' : 'Enter your email or username.'); err(p, p.value ? '' : 'Enter your password.'); var bad = document.querySelector('#lgF .is-bad'); if (bad) { bad.focus(); return; } p.value = ''; $('lgA').hidden = true; $('lgB').hidden = false; ds[0].focus(); });
+  ['lgU', 'lgP'].forEach(function (i) { $(i).addEventListener('input', function () { if (this.value.trim()) err(this, ''); }); });
+  otp.addEventListener('input', function (e) { var i = ds.indexOf(e.target), v = e.target.value.replace(/\D/g, ''); e.target.value = v.slice(-1); if (v && ds[i + 1]) ds[i + 1].focus(); if (ds.every(function (x) { return x.value; })) err(ds[0], ''); });
+  otp.addEventListener('keydown', function (e) { var i = ds.indexOf(e.target); if (e.key === 'Backspace' && !e.target.value && ds[i - 1]) ds[i - 1].focus(); });
+  otp.addEventListener('paste', function (e) { var t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (!t) return; e.preventDefault(); ds.forEach(function (x, i) { x.value = t[i] || ''; }); ds[Math.min(t.length, 5)].focus(); });
+  $('lgC').addEventListener('submit', function (e) { e.preventDefault(); var miss = ds.filter(function (x) { return !x.value; })[0]; err(ds[0], miss ? 'Enter all 6 digits.' : ''); if (miss) { miss.focus(); return; } try { localStorage.removeItem('lmsOut'); } catch (z) {} location.replace(back); });
+  $('lgBack').addEventListener('click', function () { $('lgB').hidden = true; $('lgA').hidden = false; $('lgU').focus(); });
+})();
+</script>
+</body>
+</html>

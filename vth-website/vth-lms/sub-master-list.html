@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Edit a Sub Account · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'M4', path: '/sub-master-list', title: 'Edit a Sub Account', roles: ['master'],
+  pops: {
+    /* J18 L30: Adjust credits gives credits to the sub account or takes them back; both balances change for this session */
+    smlAdjust: { code: 'M4', t: 'Adjust credits', ic: 'bag', body: function (c, op) { var r = (window.__smlRows || [])[op && op.dataset && op.dataset.rid] || (window.__smlRows || [])[3] || { s: 'Brightwood Lodge', cr: 9 }; window.__smlR = r;
+      return UI.kv([['Sub account', UI.esc(r.s)], ['Credits now', String(r.cr)]]) + UI.form({ cols: 1, submit: false, fields: [{ t: 'Bundle', id: 'smB', type: 'select', opts: ['Online Bundle · ' + LMSSHOP.bal('credits') + ' credits', 'Mandatory Care Bundle · ' + (64 + LMSSHOP.adj('mandatory-care')) + ' credits', 'F2F Credits · ' + LMSSHOP.bal('f2f-credits')] }, { t: 'Action', id: 'smA', type: 'radio', opts: ['Give credits', 'Take credits back'], val: 'Give credits' }, { t: 'How many', id: 'smN', type: 'number', val: 10, req: 1, help: 'A whole number, 1 or more.' }, { t: 'Note', type: 'textarea', ph: 'Optional, shows in account history' }] }); },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Save', kind: 'primary', go: 'smlOk', run: function () {
+        var r = window.__smlR, nEl = document.getElementById('smN'), b = document.getElementById('smB'), h = nEl.parentNode.querySelector('.fld__h'), give = !document.querySelector('#popBox input[name=smA][value="Take credits back"]:checked');
+        var k = /^Mandatory/.test(b.value) ? 'mandatory-care' : /^F2F/.test(b.value) ? 'f2f-credits' : 'credits', bn = b.value.split(' · ')[0], mine = k === 'mandatory-care' ? 64 + LMSSHOP.adj(k) : LMSSHOP.bal(k), theirs = k === 'credits' ? r.cr : LMSSHOP.subBal(r.s, k, 0);
+        var v = nEl.value.trim(), n = +v, max = give ? mine : theirs, msg = !v ? 'Enter how many credits.' : !/^\d+$/.test(v) || n < 1 ? 'Enter a whole number of 1 or more.' : n > max ? (give ? 'You only have ' + max + ' in your ' + bn + '.' : r.s + ' only has ' + max + ' ' + bn + ' credits to take back.') + ' Enter 1 to ' + max + '.' : '';
+        var fail = function (el, h, msg, keep) { el.classList.toggle('is-bad', !!msg); if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); if (h) { h.className = msg ? 'fld__h promo__msg is-bad' : 'fld__h'; h.textContent = msg || keep; } if (msg) el.focus(); return !msg; }; if (!fail(nEl, h, msg, 'A whole number, 1 or more.') || !max) return false;
+        LMSSHOP.toSub(r.s, k, give ? n : -n); r.cr = LMSSHOP.subBal(r.s, 'credits', r.cr0); var nowMine = k === 'mandatory-care' ? 64 + LMSSHOP.adj(k) : LMSSHOP.bal(k), nowTheirs = k === 'credits' ? r.cr : LMSSHOP.subBal(r.s, k, 0);
+        window.__smlMsg = (give ? n + ' credit' + (n === 1 ? '' : 's') + ' given to ' : n + ' credit' + (n === 1 ? '' : 's') + ' taken back from ') + r.s + '. ' + r.s + ' now has ' + nowTheirs + ' ' + bn + ' credits. Your ' + bn + ' now has ' + nowMine.toLocaleString('en-GB') + '.'; } }] },
+    smlOk: { code: 'M4', t: 'Credits updated', tone: 'mint', ic: 'check', body: function () { return '<p class="pop__lead">' + UI.esc(window.__smlMsg || 'Credits updated.') + '</p>'; } },
+    smlEdit: { code: 'M4', t: 'Edit sub account', ic: 'cog', wide: 1, body: function () { return UI.form({ submit: false, fields: [{ t: 'Name', val: 'Brightwood Lodge', req: 1 }, { t: 'Manager', val: 'Ben Khan' }, { t: 'Email', type: 'email', val: 'ben.khan@brightwood.co.uk' }, { t: 'Phone', type: 'tel' }, { t: 'Postcode', val: 'LS6 2QT' }, { t: 'Status', type: 'select', opts: ['Active', 'Paused'] }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Save', kind: 'primary', done: 'Sub account saved.' }] }
+  },
+  render: function (c) {
+    /* J15 #17–18: live columns (checkbox) contact name | contact number | Credits | contact email | Action, search Contact Name, SUBMIT. Our sub account, learners and status columns are kept. */
+    var D = UI.data, rows = window.__smlRows = D.subs.concat(['Brightwood Riverside', 'Brightwood Domiciliary', 'Brightwood Supported Living']).map(function (s, i) { return { id: i, s: s, mgr: D.people[i * 9].name, email: D.people[i * 9].email, tel: '07700 9' + (10000 + i * 3571 % 89999),  l: 60 + (i * 53) % 400, cr0: i < 5 ? [61, 42, 38, 9, 29][i] : (i * 17) % 70, cr: LMSSHOP.subBal(s, 'credits', i < 5 ? [61, 42, 38, 9, 29][i] : (i * 17) % 70), st: /* J18 L30: same starting credits as the Dashboard Overview */ i === 6 ? 'Paused' : 'Active' }; });
+    /* J19 M57: Edit opens the live full form (its own view, not a pop-up): Username (locked), Email, First / Last Name, Password, Confirm, Mobile, Landline, Country, Region, Town, Unique Code, submit */
+    var ed = c.q.get('edit'); if (ed !== null && rows[+ed]) { var r = rows[+ed], nm = r.mgr.split(' ');
+      return UI.head({ eyebrow: 'Accounts', title: 'Edit A Sub Account', acts: [{ t: 'Back to sub accounts', ic: 'chev', href: c.href('/sub-master-list') }] }) + UI.card({ t: UI.esc(r.s), body: UI.form({ cols: 2, submit: 'Submit', ok: 'Sub account saved.', fields: [
+        { t: 'Username', val: r.s.toLowerCase().replace(/[^a-z]/g, ''), dis: 1, req: 1, help: 'Usernames can\u2019t be changed.' }, { t: 'Email', type: 'email', val: r.email, req: 1 }, { t: 'First Name', val: nm[0], req: 1 }, { t: 'Last Name', val: nm.slice(1).join(' '), req: 1 },
+        { t: 'Password', type: 'password', help: 'Leave blank to keep the current password.' }, { t: 'Confirm Password', type: 'password' }, { t: 'Mobile Number', type: 'tel', val: r.tel }, { t: 'Landline Number', type: 'tel' }].concat(UI.loc({ g: 'smE', sel: 1, req: 0, val: { c: 'England', r: 'South West', t: 'Bristol' } })).concat([{ t: 'Unique Code', val: 'bw-subcompany-' + (417807 + r.id * 131) }]) }) });
+    }
+    return UI.head({ eyebrow: 'Accounts', title: 'Edit a sub account', intro: 'Change sub account details and move credits between accounts.', acts: [{ t: 'Add a new sub account', kind: 'primary', ic: 'plus', href: c.href('/add-new-sub-master') }] }) +
+      UI.table({ id: 'sml', caption: 'Sub accounts', rows: rows, ph: 'Search Contact Name', select: true, bulk: [{ t: 'Pause', toast: 'Selected sub accounts paused.' }, { t: 'Send magic link', toast: 'Magic links sent to the selected managers.' }],
+        cols: [{ t: 'Contact name', f: function (r) { return '<b>' + r.mgr + '</b><small class="muted vcid">' + r.s + '</small>'; } }, { t: 'Contact number', f: function (r) { return '<span style="white-space:nowrap">' + r.tel + '</span>'; } }, { t: 'Credits', sort: 'cr', f: function (r) { /* J47 M-064: credits per sector and ADJUST, as live */ var a = Math.round(r.cr * .4), b = Math.round(r.cr * .2), d = Math.round(r.cr * .1); return '<span class="smlc">' + [['All Sectors', r.cr - a - b - d], ['Foster Care', a], ['Leaving Care', b], ['Children’s Home', d]].map(function (x) { return '<span>' + x[0] + ': <b>' + x[1] + '</b></span>'; }).join('') + '<button type="button" class="lnk" data-pop="smlAdjust" data-rid="' + r.id + '">Adjust</button></span>'; } }, { t: 'Contact email', f: function (r) { return '<span class="smle">' + UI.esc(r.email).replace('@', '@<wbr>') + '</span>'; } }, { t: 'Learners', k: 'l', num: 1 }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }],
+        filters: [{ k: 'st', t: 'Status', opts: ['Active', 'Paused'] }], acts: [{ t: 'Edit', ic: 'cog', pop: 'smlEdit' }, { t: 'Adjust credits', ic: 'bag', pop: 'smlAdjust' }, { t: 'Send magic link', ic: 'link', toast: 'Magic link sent to the manager.' }] }) +
+      '<div class="frm__f"><button type="button" class="btn btn--sm btn--primary" id="smlSubmit">SUBMIT</button></div>';
+  },
+  mount: function (v, c) {
+    v.addEventListener('click', function (e) { var b = e.target.closest('[data-pop="smlEdit"]'); if (!b) return; e.preventDefault(); e.stopPropagation(); var u = c.href('/sub-master-list'); location.href = u + (u.indexOf('?') > -1 ? '&' : '?') + 'edit=' + (b.dataset.rid || 0); }, true); /* J19 M57 */ if (c.q.get('edit') !== null) return;
+    if (!window.__smlBal) { window.__smlBal = 1; document.addEventListener('lmsbal', function () { (window.__smlRows || []).forEach(function (r) { r.cr = LMSSHOP.subBal(r.s, 'credits', r.cr0); }); UI.redraw('sml'); }); } /* J18 L30 */
+    v.querySelector('#smlSubmit').addEventListener('click', function () { var n = v.querySelectorAll('[data-trow="sml"]:checked').length, b = v.querySelector('[data-bulk="sml"] [data-bn]');
+      var t = b && !b.closest('[data-bulk]').hidden ? parseInt(b.textContent, 10) : n;
+      c.toast(t ? t + ' sub account' + (t === 1 ? '' : 's') + ' submitted. (Prototype: nothing was changed.)' : 'Tick at least one sub account first.'); });
+  }
+});
+</script>
+</body>
+</html>

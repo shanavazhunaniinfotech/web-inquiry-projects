@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>My Learning Path · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+PAGE({
+  id: 'C6', path: '/my-learning-path', title: 'My Learning Path', roles: ['company'],
+  mount: function (el) { if (LC.mount) LC.mount.apply(this, arguments); el.addEventListener('click', function (e) { var b = e.target.closest('[data-mlpgo]'); if (!b) return; var t = document.getElementById('mlpT-t' + b.dataset.mlpgo); if (t) { t.click(); document.getElementById('mlpD').scrollIntoView({ behavior: 'smooth' }); t.focus({ preventScroll: true }); } });
+    if (new URLSearchParams(location.search).get('path') !== null && document.getElementById('mlpD')) setTimeout(function () { document.getElementById('mlpD').scrollIntoView({ block: 'start' }); }, 60); },
+  render: function (c) {
+    var paths = [{ t: 'Senior Carer pathway', by: 'Brightwood North', due: '31 Mar 2027', renew: 365, courses: ['Care Certificate (15 standards)', 'Safeguarding Adults Level 2', 'Moving and Handling', 'Medication Awareness', 'Mental Capacity Act and DoLS', 'Dementia Awareness', 'End of Life Care', 'Level 3 Safeguarding Lead', 'Positive Behaviour Support', 'Record Keeping'] },
+      { t: 'Wellbeing at work', by: 'Brightwood Care Group', due: '30 Jun 2027', courses: ['Managing Stress', 'Mindfulness at Work', 'Sleep and Wellbeing', 'Resilience Skills'] }];
+    var LPS = ['Completed', 'In progress', 'Not started', 'In queue', 'Paused', 'Expired'], SUM = [], inf = c.q.get('info'); /* J21 C-030: Continue learning path opens the path's own summary page, as live (/my-learning-path/info/…) */
+    var tab = paths.map(function (p, pi) {
+      var steps = p.courses.map(function (t, i) { var x = LC.courses.filter(function (y) { return y.t === t; })[0]; return Object.assign({}, x, { step: i + 1 }); });
+      var done = steps.filter(function (x) { return x.status === 'Completed'; }).length, pct = Math.round(done / steps.length * 100), next = steps.filter(function (x) { return x.status === 'In progress'; })[0] || steps.filter(function (x) { return x.status === 'Not started'; })[0]; /* J69: a course the learner can open */
+      SUM.push({ pi: pi, t: p.t, due: p.due, n: steps.length, pct: pct, d: done, ip: steps.filter(function (x) { return x.status === 'In progress'; }).length, ns: steps.filter(function (x) { return x.status === 'Not started'; }).length, more: ['In queue', 'Paused', 'Expired'].map(function (s) { return [s, steps.filter(function (x) { return x.status === s; }).length]; }).filter(function (s) { return s[1]; }) }); var S = SUM[pi];
+      var head = '<div class="lp-head"><div><h2>' + p.t + '</h2><p class="muted">Set by ' + p.by + ' · finish by ' + p.due + '</p></div><div class="lp-ring"><b>' + pct + '%</b><span>' + done + ' of ' + steps.length + ' done</span></div></div>' + UI.progress(pct, p.t) +
+        /* J81 VTH-009: live's Completion Date and Renewal */ '<dl class="lp-dt"><div><dt>Completion Date</dt><dd>' + (done === steps.length ? LC.fmtD(Math.max.apply(null, steps.map(function (x) { return +new Date(x.doneOn); }))) : 'Not completed yet') + '</dd></div><div><dt>Renewal</dt><dd>' + (p.renew ? p.renew + ' days after completion' : 'No renewal needed') + '</dd></div></dl>' +
+        '<ol class="lp-track" aria-label="Steps">' + steps.map(function (x) { var s = UI.esc(x.t) + ': ' + x.status + (x === next ? ', your next step' : ''); return '<li class="lp-s' + LPS.indexOf(x.status) + (x === next ? ' lp-now' : '') + '" title="' + s + '"><span aria-hidden="true">' + x.step + '</span><span class="sr-only">Step ' + x.step + ', ' + s + '</span></li>'; }).join('') + '</ol>' +
+        /* J81 VTH-010: the counts are also the key to the circles */ '<ul class="lp-cnt" aria-label="What the circles mean">' + [['Completed', done, 'Completed'], ['In Progress', S.ip, 'In progress'], ['Not Started', S.ns, 'Not started']].concat(S.more.map(function (m) { return [m[0], m[1], m[0]]; })).map(function (m) { return '<li class="lp-s' + LPS.indexOf(m[2]) + '"><i aria-hidden="true"></i><b>' + m[1] + '</b> ' + m[0] + '</li>'; }).join('') + (next ? '<li class="lp-now"><i aria-hidden="true"></i>Your next step</li>' : '') + '</ul>' +
+        (inf && next ? UI.note('Next step: <b>' + UI.esc(next.t) + '</b>', 'yellow', 'path') + '<p style="margin-top:12px"><a class="btn btn--primary" href="' + LC.link(next) + '">Continue: ' + UI.esc(next.t) + '</a></p>' : next ? '<p style="margin-top:12px"><a class="btn btn--primary" href="l-my-learning-path.html?info=' + pi + '">Continue learning path</a></p>' : '');
+      return { t: p.t, n: steps.length, body: '<div class="stack">' + UI.card({ body: head }) + UI.table({ id: 'lp' + pi, caption: p.t + ' steps', rows: steps, size: 6, ph: 'Search steps', filters: [{ k: 'status', t: 'Status', opts: ['Not started', 'In progress', 'Completed', 'In queue', 'Paused', 'Expired'] }],
+        cols: [{ t: 'Step', k: 'step', num: 1 }, LC.cols[0], LC.cols[1], LC.cols[2], { t: 'Due', k: 'due' }] }) + '</div>' };
+    });
+    /* J19 C37: live list of learning-path cards (COMPANY-LIVE-NOTES + my-learning-path.jpg): ring "x% Completed", Completed / In Progress / Not Started as x/total, "n Courses", continue learning path.
+       Continue opens that path's details below (our tabs, matching what live shows inside a path). */
+    var list = '<div class="g g--3 mlp">' + SUM.map(function (x) { return '<article class="card blk mlp__c"><h2>' + x.t + '</h2>' + UI.donut(x.pct, 'Completed') + '<ul class="mlp__n"><li class="is-d">Completed <b>' + x.d + '/' + x.n + '</b></li><li class="is-p">In Progress <b>' + x.ip + '/' + x.n + '</b></li><li class="is-n">Not Started <b>' + x.ns + '/' + x.n + '</b></li>' + x.more.map(function (m) { return '<li>' + m[0] + ' <b>' + m[1] + '/' + x.n + '</b></li>'; }).join('') + '</ul><p class="muted">' + LMS_IC('book') + ' ' + x.n + ' Courses</p><a class="btn btn--sm btn--primary" href="l-my-learning-path.html?info=' + x.pi + '">Continue learning path</a></article>'; }).join('') + '</div><div style="height:18px"></div>';
+    var one = inf != null && tab[+inf];
+    return (one ? UI.head({ eyebrow: 'My Learning Path', title: 'Learning Path Summary', acts: [{ t: 'Back to My Learning Path', href: 'l-my-learning-path.html' }] }) + one.body : UI.head({ eyebrow: 'My Learning Path', title: 'My Learning Path', intro: 'Welcome to your learning paths. Here you can see the learning paths that have been set up for you.' }) + list + '<div id="mlpD"></div>' + UI.tabs({ id: 'mlpT', label: 'Learning paths', active: tab[+c.q.get('path')] ? +c.q.get('path') : 0 /* J74 C-175 */, items: tab })) +
+      '<style>.stack .btn{max-width:100%;white-space:normal}.lp-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}.lp-head h2{margin:0}.lp-ring{text-align:right}.lp-ring b{display:block;font:800 1.8rem/1 var(--display)}.lp-ring span{font-size:.85rem;color:var(--muted)}' +
+      '#mlpD{scroll-margin-top:90px}.mlp__c .btn{max-width:100%;white-space:normal;text-align:center}.mlp__c h2{margin:0 0 10px;font-size:1.1rem}.mlp__n{list-style:none;padding:0;margin:12px 0;display:grid;gap:4px}.mlp__n li{display:flex;justify-content:space-between;padding:4px 10px;border-radius:8px}.mlp__n .is-d{background:#dff5ea}.mlp__n .is-p{background:#fff1d6}.mlp__n .is-n{background:#fde2dd}' +
+      '.lp-cnt{display:flex;gap:10px;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 12px}.lp-cnt li{padding:6px 12px;border-radius:12px;background:var(--lav)}.lp-cnt b{margin-right:4px}' +
+      '.lp-track{display:flex;gap:6px;margin:16px 0;padding:0;list-style:none;flex-wrap:wrap}.lp-track li>span:first-child{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:var(--bw) solid var(--ink);font-weight:700;font-size:.85rem;background:#fff}.lp-cnt li{display:flex;align-items:center;gap:6px}.lp-cnt b{margin:0!important}.lp-cnt i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:#fff}.lp-track .lp-s0>span:first-child,.lp-cnt .lp-s0 i{background:var(--mint)}.lp-track .lp-s1>span:first-child,.lp-cnt .lp-s1 i{background:var(--yellow)}.lp-track .lp-s3>span:first-child,.lp-cnt .lp-s3 i{background:var(--lav-2);border-style:dotted}.lp-track .lp-s4>span:first-child,.lp-cnt .lp-s4 i{background:#d9dbe8;border-style:dashed}.lp-track .lp-s5>span:first-child,.lp-cnt .lp-s5 i{background:#ffd5cf;border-color:#b42318}.lp-track .lp-now>span:first-child,.lp-cnt .lp-now i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--violet)}.lp-dt{display:flex;flex-wrap:wrap;gap:8px 36px;margin:14px 0 0}.lp-dt dt{font-size:.85rem;color:var(--muted)}.lp-dt dd{margin:2px 0 0;font-weight:700}</style>';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Add a New Sub Account · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'M3', path: '/add-new-sub-master', title: 'Add a New Sub Account', roles: ['master'],
+  /* J15 #11–16: live "Add Sub Online Company Account" fields: username, email, first name, last name, password, confirm password, contact number, landline, Country, Region, Town, Sector (live list), company unique code + "Auto Generated Unique Code", Transfer Credits (0 of N). Our extra fields are kept. */
+  /* J20 VTH-073: live "Transfer Credits": Master Account Current Balance per sector ("N … Credits / No expiration date"), then sector + number of credits. The sector balances always add up to the Online Bundle. */
+  sect: function () { return LMSSHOP.sect(); },
+  tiles: function () { return this.sect().map(function (x) { return '<li><b>' + x.v.toLocaleString('en-GB') + '</b><span>' + x.n + ' Credits</span><small class="muted">No expiration date</small></li>'; }).join(''); },
+  render: function (c) {
+    var bal = LMSSHOP.bal('credits'), SEC = this.sect();
+    return UI.head({ eyebrow: 'Accounts', title: 'Add a new sub account', intro: 'Create a sub account for a home, branch or service, and share credits with it.' }) +
+      '<div class="row2">' + UI.card({ t: 'Add Sub Online Company Account', body: UI.form({ cols: 2, submit: 'Create sub account', cancel: 'Cancel', ok: 'Sub account created. We’ve emailed the manager their login. (Prototype: nothing was saved.)', fields: [
+        { t: 'Sub account name', req: 1, ph: 'e.g. Brightwood Lodge' }, { t: 'Username', id: 'ansU', req: 1, ph: 'e.g. brightwoodlodge' },
+        { t: 'Email', type: 'email', req: 1 }, { t: 'First name', req: 1 }, { t: 'Last name', req: 1 },
+        { html: '<label class="fld" for="ansP"><span class="fld__l">Password&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="ansP" type="password" required autocomplete="new-password" aria-describedby="ansPMsg"><small class="fld__h" id="ansPMsg">At least 8 characters, with a capital letter and a number</small></label>' },
+        { html: '<label class="fld" for="ansP2"><span class="fld__l">Confirm password&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="ansP2" type="password" required autocomplete="new-password" aria-describedby="ansP2Msg"><small class="fld__h" id="ansP2Msg">Type the password again</small></label>' },
+        { t: 'Contact number', type: 'tel', req: 1, ph: 'e.g. 07700 900123' }, { t: 'Landline', type: 'tel', ph: 'e.g. 0113 496 0123' },
+        /* QA R2 FIX 17: live Country → Region → Town lists (same as Settings / F2F) */
+        ].concat(UI.loc({ g: 'ansloc', uk: 1, req: 0, val: { c: 'England' } }), [
+        { t: 'Postcode', req: 1 },
+        { t: 'Sector', type: 'select', opts: ['All Sector', 'The Foster Care Training Hub', 'The Leaving Care Training Hub', 'The Children\'s Home Training Hub', 'The Education Training Hub', 'The Children Services', 'The Early Years Training Hub', 'The Adult Care Training Hub'] }, { t: 'CQC / Ofsted number' },
+        { html: '<label class="fld" for="ansC"><span class="fld__l">Company unique code</span><input id="ansC" placeholder="e.g. BWL2027" aria-describedby="ansCMsg"><small class="fld__h" id="ansCMsg">Letters and numbers only, up to 12</small></label>' },
+        { html: '<label class="chk chk--box" style="align-self:end"><input type="checkbox" id="ansAuto"> Auto Generated Unique Code</label>' },
+        { html: '<h3 class="fld--full" style="grid-column:1/-1;margin-top:8px">Transfer Credits</h3><div class="fld--full"><p style="margin:0 0 8px"><b>Master Account Current Balance:</b></p><ul class="secb" id="ansBal">' + this.tiles() + '</ul></div>' },
+        { t: 'From bundle', id: 'ansB', type: 'select', opts: ['Online Bundle · ' + bal + ' credits', 'Mandatory Care Bundle · ' + (64 + LMSSHOP.adj('mandatory-care')) + ' credits', 'F2F Credits · ' + LMSSHOP.bal('f2f-credits')] },
+        { t: 'Transfer from sector', id: 'ansS', type: 'select', opts: SEC.map(function (x) { return x.n; }) },
+        { html: '<label class="fld" for="ansT"><span class="fld__l">No. Of Credits(S)</span><input id="ansT" type="number" min="0" max="' + SEC[0].v + '" value="0" aria-describedby="ansTMsg"><small class="fld__h" id="ansTMsg">0 of ' + SEC[0].v + '</small></label>' },
+        { t: 'Let this sub account buy its own bundles', type: 'switch', val: 1 } ]) }) }) +
+      '<div class="stack">' + UI.card({ t: 'Your credits', body: UI.kv([['Online Bundle', '<span data-bal="credits">' + bal + '</span> credits'], ['Mandatory Care', '<span id="ansMc">' + (64 + LMSSHOP.adj('mandatory-care')) + '</span> credits'], ['F2F Credits', '<span id="ansF2f">' + LMSSHOP.bal('f2f-credits') + '</span> sessions']]) }) + UI.note('You can move credits back at any time in Edit a Sub Account.', 'violet', 'help') + '</div></div>';
+  },
+  mount: function (v, c) {
+    var $ = function (s) { return v.querySelector(s); }, P0 = this, bal, f = $('form[data-form]'), OK0 = f.dataset.ok;
+    var from = function () { return $('#ansB').selectedIndex; }, KEY = ['credits', 'mandatory-care', 'f2f-credits'];
+    var cap = function () { var b = from(), s = $('#ansS').value; return b === 0 ? P0.sect().filter(function (x) { return x.n === s; })[0].v : b === 1 ? 64 + LMSSHOP.adj('mandatory-care') : LMSSHOP.bal('f2f-credits'); };
+    var recap = function () { bal = cap(); $('#ansS').disabled = from() !== 0; var t = $('#ansT'), n = Math.max(0, parseInt(t.value, 10) || 0); t.max = bal; if (t.validity.badInput || (t.value && !/^\d+$/.test(t.value))) err(t, $('#ansTMsg'), 'Enter a whole number, 0 or more.'); else if (n > bal) err(t, $('#ansTMsg'), 'You only have ' + bal + ' credits here.'); else ok(t, $('#ansTMsg'), n + ' of ' + bal); };
+    var err = function (el, m, msg) { el.classList.add('is-bad'); el.setAttribute('aria-invalid', 'true'); m.className = 'fld__h promo__msg is-bad'; m.textContent = msg; };
+    var ok = function (el, m, msg) { el.classList.remove('is-bad'); el.removeAttribute('aria-invalid'); m.className = 'fld__h'; m.textContent = msg; };
+    $('#ansAuto').addEventListener('change', function () { var k = $('#ansC'); if (this.checked) { k.value = 'BW' + Math.floor(10000 + Math.random() * 89999); k.readOnly = true; ok(k, $('#ansCMsg'), 'Code made for you. Untick to type your own.'); } else { k.readOnly = false; k.value = ''; ok(k, $('#ansCMsg'), 'Letters and numbers only, up to 12'); } });
+    $('#ansT').addEventListener('input', recap); $('#ansS').addEventListener('change', recap); $('#ansB').addEventListener('change', recap); recap();
+    f.addEventListener('submit', function (e) { var p = $('#ansP'), p2 = $('#ansP2'), k = $('#ansC'), t = $('#ansT'), bad = null;
+      ok(p, $('#ansPMsg'), 'At least 8 characters, with a capital letter and a number'); ok(p2, $('#ansP2Msg'), 'Type the password again');
+      if (p.value && !(p.value.length >= 8 && /[A-Z]/.test(p.value) && /\d/.test(p.value))) { err(p, $('#ansPMsg'), 'Use at least 8 characters, with a capital letter and a number.'); bad = bad || p; }
+      if (p2.value && p2.value !== p.value) { err(p2, $('#ansP2Msg'), 'The passwords don’t match.'); bad = bad || p2; }
+      if (k.value && !/^[A-Za-z0-9]{1,12}$/.test(k.value)) { err(k, $('#ansCMsg'), 'Use letters and numbers only, up to 12.'); bad = bad || k; }
+      if (t.validity.badInput || (t.value && !/^\d+$/.test(t.value))) { err(t, $('#ansTMsg'), 'Enter a whole number, 0 or more.'); bad = bad || t; }
+      if ((parseInt(t.value, 10) || 0) > bal) { err(t, $('#ansTMsg'), 'You only have ' + bal + ' credits.'); bad = bad || t; }
+      if (bad && p.value && p2.value) { e.preventDefault(); e.stopPropagation(); bad.focus(); c.toast('Please fix the fields marked in red.'); return; }
+      /* J18 L30: when the form will be accepted, the transferred credits leave the master's Online Bundle for this session */
+      f.dataset.ok = OK0; var miss = !f.checkValidity() || [].some.call(f.querySelectorAll('[required]'), function (x) { return x.type === 'checkbox' ? !x.checked : !x.value.trim(); }), n = Math.max(0, parseInt(t.value, 10) || 0);
+      if (!bad && !miss && n > 0) { var nm = (f.querySelector('input') || {}).value || 'the new sub account'; var bi = from(), sn = $('#ansS').value, bn = ['Online Bundle', 'Mandatory Care Bundle', 'F2F Credits'][bi]; LMSSHOP.toSub(nm, KEY[bi], n); if (!bi) LMSSHOP.move('sec-' + sn, -n); $('#ansBal').innerHTML = P0.tiles(); $('#ansMc').textContent = 64 + LMSSHOP.adj('mandatory-care'); $('#ansF2f').textContent = LMSSHOP.bal('f2f-credits'); t.value = 0; recap(); var now = bi === 0 ? LMSSHOP.bal('credits') : bal;
+        [].forEach.call(f.querySelectorAll('option'), function (o) { if (o.textContent.indexOf(bn + ' · ') === 0) o.textContent = bn + ' · ' + now + (bi === 2 ? '' : ' credits'); });
+        f.dataset.ok = 'Sub account created. We’ve emailed the manager their login. ' + n + ' credit' + (n === 1 ? '' : 's') + ' transferred to ' + nm + '; your ' + bn + ' now has ' + now.toLocaleString('en-GB') + '.'; } }, true);
+  }
+});
+</script>
+</body>
+</html>

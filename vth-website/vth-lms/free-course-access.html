@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Free Course Access · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S33', path: '/free-course-access', title: 'Free Course Access', roles: ['sub'],
+  render: function (c) {
+    /* J19 S109: live categories, heading, note and Restrict All | Allow All (live capture 23 Dec) */
+    var CAT = ['Free Specialist Leaving Care', 'Free Specialist Foster Care', 'Free Specialist Children’s Home', 'Free Specialist Children Services', 'Specialist Level 2 Childminders'];
+    var rows = CAT.map(function (t, i) { return { id: i, t: t, n: 4 + (i * 7) % 23, on: 'Yes' }; }); window.__fcaRows = rows;
+    return UI.head({ eyebrow: 'System', title: 'Free Course Access Setting' }) + UI.card({ t: 'Select A Specific Category And Restrict Learner Access', sub: 'Select categories, if you want to restrict learner for specific courses. Otherwise, you can switch off for all free courses.', body:
+      UI.table({ id: 'fca', caption: 'Free course categories', rows: rows, ph: 'Search categories', cols: [{ t: 'Category', f: function (r) { return '<b>' + r.t + '</b><br><small class="muted">' + r.n + ' free courses</small>'; } }, { t: 'Allowed', f: function (r) { return '<label class="swt swt--inline"><input type="checkbox" role="switch" data-fca="' + r.id + '"' + (r.on === 'Yes' ? ' checked' : '') + '><i></i><span class="sr-only">Learners allowed free courses in ' + r.t + '</span></label>'; } }], filters: [{ k: 'on', t: 'Allowed', opts: ['Yes', 'No'] }], tools: [{ t: 'Restrict All', attr: ' data-fcaall="0"' }, { t: 'Allow All', attr: ' data-fcaall="1"' }] }) });
+  },
+  mount: function (el, c) {
+    el.addEventListener('click', function (e) { var b = e.target.closest('[data-fcaall]'); if (!b) return; var on = b.dataset.fcaall === '1'; window.__fcaRows.forEach(function (r) { r.on = on ? 'Yes' : 'No'; }); [].forEach.call(el.querySelectorAll('[data-fca]'), function (x) { x.checked = on; }); c.toast(on ? 'All free course categories allowed.' : 'Learner access restricted for all free course categories.'); });
+    el.addEventListener('change', function (e) { var x = e.target; if (!x.dataset.fca) return; var row = x.closest('tr'), name = row ? row.querySelector('b').textContent : 'This category';
+      window.__fcaRows[+x.dataset.fca].on = x.checked ? 'Yes' : 'No'; c.toast(x.checked ? name + ': learners can take its free courses.' : name + ': learner access restricted.'); });
+  }
+});
+</script>
+</body>
+</html>

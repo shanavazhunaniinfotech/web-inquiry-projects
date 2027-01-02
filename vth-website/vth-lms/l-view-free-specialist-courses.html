@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Free Specialist Courses · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+function FSX(op) { var t = op && op.dataset && op.dataset.name; if (t) window.FST = t; return (window.FSI || []).filter(function (x) { return x.t === window.FST; })[0] || (window.FSI || [])[0]; }
+PAGE({
+  id: 'I31', path: '/view-free-specialist-courses', title: 'Free Specialist Courses', roles: ['company', 'individual'],
+  pops: Object.assign(LC.pops('I31'), {
+    fsContent: { code: 'I31', t: 'Course content', ic: 'book', wide: 1, body: function (c, op) { var x = FSX(op); return '<p class="pop__lead"><b>' + UI.esc(x.t) + '</b> · ' + x.level + ' · ' + x.cpd + (x.cpd === 1 ? ' CPD hour' : ' CPD hours') + '</p><ol class="lc-ol"><li>Introduction</li><li>Key law and guidance</li><li>Spotting the signs</li><li>What to do and where to get support</li><li>Final quiz</li></ol>'; }, acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Book this course', kind: 'primary', go: 'fsBook' }] }, /* J69: the pop-ups follow the course that was pressed, and two bookings a month are counted and saved */
+    fsBook: { code: 'I31', t: 'Book this free course?', ic: 'calendar', body: function (c, op) { var n = LC.freeLeft(), x = FSX(op); return '<p class="pop__lead"><b>' + UI.esc(x.t) + '</b></p><p>' + (LC.has(x.t) ? 'This course is already in My Courses.' : n ? 'It will be added to My Courses straight away. You can take <b>2 free specialist courses</b> this month and have <b>' + n + ' left</b>.' : 'You’ve used your 2 free courses this month. You can book again on 1 ' + LC.mon(1) + '.') + '</p>'; }, acts: function (c, op) { var x = FSX(op); return [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Book free course', kind: 'primary', disabled: !LC.freeLeft() || !!LC.has(x.t), run: function () { if (!LC.takeFree(x.t)) return false; UI.redraw('fsC'); LMSAPP.toast(x.t + ' is booked and added to My Courses.'); } }]; } },
+    fsBuy: { code: 'I31', t: 'Buy this course', ic: 'cart', body: '<p class="pop__lead">You’ve used your free courses this month. You can still buy it.</p><p class="price">£24.00<small> inc. VAT</small></p>', acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Buy now', kind: 'primary', go: 'lcPay' }] },
+    fsEval: { code: 'I31', t: 'Why we ask you to evaluate', ic: 'spark', body: '<p class="pop__lead">Free specialist courses are funded by our partners. After you finish, please rate the course; it keeps these courses free for everyone.</p>' },
+    fsSub: { code: 'I31', t: 'Use your sub account', tone: 'yellow', ic: 'building', body: '<p class="pop__lead">Your employer manages free courses through your <b>Brightwood North</b> sub account. Book through it so your training record stays in one place.</p>', acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Switch account', kind: 'primary', go: 'switchAccount' }] },
+    fsVideo: { code: 'I31', t: 'Course preview', ic: 'play', wide: 1, body: function () { return '<div class="cc-video"><img src="' + UI.data.img(2, 'social-work') + '" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px"></div><p class="pop__small">2 min preview · subtitles available</p>'; } }
+  }),
+  near: ['/dashboard'],
+  mount: LC.mount,
+  render: function (c) {
+    var now = LC.mon(), nx = LC.mon(1), items = window.FSI = LC.FREE.map(function (t, i) { return Object.assign({}, { id: i, t: t, slug: t.toLowerCase().replace(/[^a-z0-9]+/g, '-'), img: UI.data.img(i + 1, ['foster-care', 'social-work', 'leaving-care', 'adult-care'][i % 4]), cpd: [1, 1.5, 2][i % 3], level: i ? 'Awareness' : 'Level 2' }, { partner: ['Skills for Care', 'Epilepsy Action', 'Diabetes UK', 'BILD'][i % 4], left: [12, 4, 30, 18, 7][i % 5], month: i < 6 ? now : nx }); });
+    var card = function (x) { return '<article class="ccard"><img class="ccard__img" src="' + x.img + '" alt="" loading="lazy"><div class="ccard__b"><div class="lc-tags">' + UI.badge(x.month === now ? 'Free this month' : 'Coming in ' + nx, x.month === now ? 'mint' : 'yellow') + '<span class="lc-cat">with ' + x.partner + '</span></div><h3>' + UI.esc(x.t) + '</h3><p class="ccard__meta"><span>' + x.cpd + ' CPD hrs</span><span>' + x.level + '</span><span>' + x.left + ' places left</span></p>' +
+      '<div class="ccard__f">' + (LC.has(x.t) ? '<a class="btn btn--sm btn--primary" href="' + LC.link(x) + '">Go to course</a>' : x.month !== now ? '<button type="button" class="btn btn--sm btn--white" data-toast="We’ll remind you on 1 ' + nx + '.">Remind me</button>' : LC.freeLeft() ? '<button type="button" class="btn btn--sm btn--primary" data-pop="fsBook" data-name="' + UI.esc(x.t) + '">Book free</button>' : '<button type="button" class="btn btn--sm btn--primary" disabled>Book free</button><small class="muted">You’ve used your 2 free courses this month. Book again on 1 ' + nx + '.</small>') + '<button type="button" class="btn btn--sm btn--white" data-pop="fsContent" data-name="' + UI.esc(x.t) + '">Course content</button><button type="button" class="iconb" aria-label="Play preview" data-pop="fsVideo">' + LMS_IC('play') + '</button></div></div></article>'; };
+    return UI.head({ eyebrow: 'My Courses', title: 'This Month’s Free Specialist Courses', intro: 'Specialist courses from our partners, free for you this month. You can book up to 2.', acts: [{ t: 'Why evaluate?', pop: 'fsEval' }] }) +
+      '<div class="stack">' + UI.note('Can’t book? You may need to <button type="button" class="lnk" data-pop="lcVerify">verify your email</button>, your account may be <button type="button" class="lnk" data-pop="frozen">frozen</button>, the course may be <button type="button" class="lnk" data-pop="lcNotAuth">outside your bundle</button>, you may need to <button type="button" class="lnk" data-pop="fsSub">use your sub account</button>, or you’ve used your free places and can <button type="button" class="lnk" data-pop="fsBuy">buy it</button>.', 'violet', 'help') +
+      UI.cards({ id: 'fsC', items: items, size: 6, search: true, ph: 'Search free courses', filters: [{ k: 'month', t: 'Month', opts: [now, nx] }, { k: 'partner', t: 'Partner', opts: ['Skills for Care', 'Epilepsy Action', 'Diabetes UK', 'BILD'] }], card: card, cls: 'g--3' }) + '</div>';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Messages: Learner Groups · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="lms-msgs.js"></script>
+<script>
+/* J24 S-034: live Learner Groups: Create Group (name + learners, no template), Sr. No, Group Name, # of Learners, edit, view, delete, Reset. Message a group is our extra. */
+var MGL = { id: 'mgl', caption: 'Learner groups', rows: MG.S.groups, hay: function (r) { return r.g; }, ph: 'Search', reset: 1, resetT: 'Reset', empty: 'No learner Group Available.',
+  cols: [{ t: 'Sr. No', f: function (r) { return String(MG.S.groups.indexOf(r) + 1); } }, { t: 'Group Name', f: function (r) { return '<b>' + UI.esc(r.g) + '</b>'; } }, { t: '# of Learners', f: function (r) { return String(r.m.length); }, num: 1 }, { t: 'Last message', k: 'last' }],
+  acts: [{ t: 'Edit Group', ic: 'edit', pop: 'mgEdit' }, { t: 'View group', ic: 'eye', pop: 'mgView' }, { t: 'Message group', ic: 'chat', pop: 'mgGroup' }, { t: 'Delete group', ic: 'trash', pop: 'mgDel' }] };
+var MGO = null, mgRow = function (op) { return op && op.dataset && op.dataset.rid ? MG.by(MG.S.groups, op.dataset.rid) : null; };
+function mgForm(op) { MGO = mgRow(op); setTimeout(MG.draw, 0); return '<label class="fld" for="mgName"><span class="fld__l">Group Name&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="mgName" placeholder="Enter group name" autocomplete="off" required value="' + UI.esc(MGO ? MGO.g : '') + '"></label>' + MG.pick({ sel: MGO ? MGO.m : [], change: MG.clear }) + '<p class="pop__small is-bad" id="mgErr" role="alert" hidden></p>'; }
+function mgSave() { MG.clear(); var n = document.getElementById('mgName').value.trim(), m = MG.picked();
+  if (!n) return MG.bad('mgName', 'Enter a group name.'); if (MG.S.groups.some(function (g) { return g !== MGO && g.g.toLowerCase() === n.toLowerCase(); })) return MG.bad('mgName', 'You already have a group with this name.'); if (!m.length) return MG.bad('', 'Select at least one learner.');
+  if (MGO) { MGO.g = n; MGO.m = m; } else MG.S.groups.unshift({ id: 'g' + Date.now(), g: n, m: m, last: '' }); MG.save(); UI.redraw('mgl'); }
+PAGE({
+  id: 'S50 Groups', path: '/messages/learner-group', title: 'Messages: Learner Groups', roles: ['sub'], menu: '/messages', parent: ['Messages', '/messages'],
+  pops: {
+    mgNew: { code: 'S50', t: 'Create Group', ic: 'users', wide: 1, body: function () { return mgForm(null); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Save', kind: 'primary', run: mgSave, done: 'Group created.' }] },
+    mgEdit: { code: 'S50', t: 'Edit Group', ic: 'edit', wide: 1, body: function (c, op) { return mgForm(op); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Update', kind: 'primary', run: mgSave, done: 'Group updated.' }] },
+    mgDel: { code: 'S50', t: 'Delete this group?', tone: 'coral', ic: 'trash', body: function (c, op) { MGO = mgRow(op); return '<p class="pop__lead">Delete <b>' + UI.esc(MGO ? MGO.g : '') + '</b>? The learners keep their accounts and training. You can’t undo this.</p>'; }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete group', kind: 'danger', run: function () { MG.S.groups.splice(MG.S.groups.indexOf(MGO), 1); MG.save(); UI.redraw('mgl'); }, done: 'Group deleted.' }] },
+    mgGroup: { code: 'S50', t: 'Message a learner group', ic: 'chat', body: function (c, op) { var r = mgRow(op); return '<div class="frm"><label class="fld" for="mgPick"><span class="fld__l">Group</span><select id="mgPick">' + MG.S.groups.map(function (g) { return '<option value="' + UI.esc(g.id) + '"' + (g === r ? ' selected' : '') + '>' + UI.esc(g.g) + '</option>'; }).join('') + '</select></label>' + MG.tplPick('mgBody') + '<label class="fld" for="mgBody"><span class="fld__l">Message&nbsp;<span class="req" aria-hidden="true">*</span></span><textarea id="mgBody" rows="4" required></textarea></label></div><p class="pop__small is-bad" id="mgErr" role="alert" hidden></p>'; },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Send', kind: 'primary', run: function () { MG.clear(); var g = MG.by(MG.S.groups, document.getElementById('mgPick').value), b = document.getElementById('mgBody').value.trim(); if (!g) return MG.bad('mgPick', 'Create a group first.'); if (!b) return MG.bad('mgBody', 'Enter your message.');
+        g.last = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); MGO = g; MG.send('Groups', g.g, '', g.m.slice(), b); UI.redraw('mgl'); }, done: function () { return 'Message sent to ' + MGO.g + '. You can see it in Messages.'; } }] },
+    mgView: { code: 'S50', t: function (c, op) { var r = mgRow(op); return r ? r.g : 'Group'; }, ic: 'users', wide: 1, body: function (c, op) { var r = mgRow(op) || { m: [] }; return '<p class="pop__lead">' + r.m.length + (r.m.length === 1 ? ' learner' : ' learners') + '</p>' + UI.table({ id: 'mgV', caption: 'Group members', size: 6, ph: 'Search learners…', rows: r.m.map(MG.who), empty: 'No learners found', cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }] }); } }
+  },
+  render: function (c) { return MG.top(1, [{ t: '+ Create Group', kind: 'primary', pop: 'mgNew' }, { t: 'Message a group', ic: 'chat', pop: 'mgGroup' }]) + UI.table(MGL); }
+});
+</script>
+</body>
+</html>

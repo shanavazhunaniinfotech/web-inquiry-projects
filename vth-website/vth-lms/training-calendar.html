@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Training Calendar · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms-f2f.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S29 / C7', path: '/training-calendar', title: 'Training Calendar', roles: ['sub', 'company', 'master'], /* QA R2 B-LATER 24: company-only for learners (menu c:1), individual gets 403 */
+  pops: {
+    tcDet: { code: 'S29/C7', t: function (c, op) { var e = (window.__TC || [])[op && op.dataset.rid]; return e ? e.t : 'Training session'; }, ic: 'calendar', body: function (c, op) { var e = (window.__TC || [])[op && op.dataset.rid] || {}; if (e.mine) return UI.kv([['When', e.full + ', ' + e.tm], ['Where', UI.esc(e.w)], ['Learners', String(e.ln)]]); return UI.kv([['When', (e.full || '') + ', 9:00–16:30'], ['Where', e.w === 'Virtual' ? 'Virtual session' : e.w === 'Bradford' ? 'Bradford' : 'Brightwood Lodge, Leeds LS6 2QT'], ['Trainer', 'Joanne Price'], ['Places', '12 booked of 12'], ['Type', e.w === 'Virtual' ? 'Virtual' : 'Face-to-face']]); }, acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Add to my calendar', kind: 'primary', done: 'Added to your calendar (.ics).' }] },
+    /* J33 VTH-048: live's "Add New Training Entry": all its fields, its messages, and the entry shows on the calendar */
+    tcAdd: { code: 'S29/C7', t: 'Add New Training Entry', ic: 'plus', wide: 1, body: function () { var tm = []; for (var h = 8; h < 19; h++) ['00', '30'].forEach(function (m) { tm.push(('0' + h).slice(-2) + ':' + m); });
+      return UI.form({ cols: 2, msgs: 1, submit: false, fields: [{ t: 'Training Type', id: 'tcTy', type: 'select', req: 1, opts: ['At Your Venue', 'Virtual', 'Online'] }, { t: 'Subject', id: 'tcSu', req: 1, ph: 'Enter subject' }, { t: 'Organisation Name', id: 'tcOr', req: 1, ph: 'Enter organisation name' }, { t: 'Location', id: 'tcLo', req: 1, ph: 'Enter location' }, { t: 'Contact Number', id: 'tcCo', type: 'tel', req: 1, ph: 'Enter contact number' }, { t: 'Email', id: 'tcEm', type: 'email', req: 1, ph: 'Enter email' }, { t: 'Date Required', id: 'tcDa', type: 'date', req: 1 }, { html: '<label class="fld" for="tcTi"><span class="fld__l">Time Required&nbsp;<span class="req" aria-hidden="true">*</span></span><select id="tcTi" required><option value="">Choose Time</option>' + tm.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label>' },
+        { html: '<div class="fld fld--full"><span class="fld__l">Learner&nbsp;<span class="req" aria-hidden="true">*</span></span>' + UI.multi({ id: 'tcLe', t: 'Learner', ph: 'Search learners', opts: UI.data.people.filter(function (p) { return p.sub === 'Brightwood North' && p.status !== 'Archived'; }).map(function (p) { return p.name + ' (' + p.user + ')'; }) }) + '<input type="text" id="tcLeV" required class="sr-only" tabindex="-1" aria-hidden="true"></div>' }, { t: 'Relevant Documents', id: 'tcDo', type: 'file', full: 1, req: 1, must: 1, help: 'Select or Drag & Drop' }] }); },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Save & Continue', kind: 'primary', run: function () { return TCADD(); }, done: 'Training added to the calendar.' }] }
+  },
+  /* J22 C-069: opens on the current month, as live; the arrows change the month; weeks start on Sunday, as live */
+  render: function (c) {
+    /* J69: a learner sees the sessions from their own requests (accepted or completed) */
+    var own = c.learner && window.F2FREQ ? F2FREQ.list().filter(function (r) { return r.final; }).map(function (r) { var d = new Date(r.optIso[0] + 'T12:00'); return [d.getFullYear(), d.getMonth() + 1, d.getDate(), r.c, r.st === 'Completed' ? 'mint' : 'violet', r.ty === 'Virtual' ? 'Virtual' : r.town]; }).sort(function (a, b) { return a[0] * 400 + a[1] * 31 + a[2] - b[0] * 400 - b[1] * 31 - b[2]; }) : null;
+    var ev = window.__TC = (own || [[2026, 12, 9, 'First Aid at Work', 'violet', 'Leeds'], [2026, 12, 17, 'Moving and Handling', 'mint', 'Bradford'], [2026, 12, 29, 'Dementia webinar', 'yellow', 'Virtual'], [2027, 1, 5, 'First Aid at Work', 'violet', 'Leeds'], [2027, 1, 9, 'Dementia webinar', 'yellow', 'Virtual'], [2027, 1, 14, 'First Aid at Work', 'violet', 'Leeds'], [2027, 1, 15, 'First Aid at Work', 'violet', 'Leeds'], [2027, 1, 21, 'Moving and Handling', 'mint', 'Bradford'], [2027, 1, 27, 'Medication Competency', 'coral', 'Leeds'], [2027, 2, 10, 'Fire Safety', 'coral', 'Leeds']])
+      .map(function (x, i) { var d = new Date(x[0], x[1] - 1, x[2]); return { id: i, y: x[0], m: x[1] - 1, day: x[2], t: x[3], tone: x[4], w: x[5], d: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), full: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) }; });
+    return UI.head({ eyebrow: c.learner ? 'My Training' : 'Calendar', title: 'Training calendar', intro: c.learner ? 'Sessions you’re booked on.' : 'Upcoming sessions for your team.', acts: c.learner ? [] : [{ t: 'Add training', kind: 'primary', ic: 'plus', pop: 'tcAdd' }] }) + /* J17 row 17: no Add training for learners (live) */
+      /* QA LATER 28: full event title on desktop (wraps), tooltip everywhere */
+      '<style>@media (min-width:760px){.cal__e{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.25}}@media (max-width:759px){.cal .cal__e{height:26px}}</style>' +
+      UI.tabs({ label: 'Calendar view', active: window.innerWidth < 760 ? 1 : 0 /* J69: phones open on the list */, items: [{ t: 'Month', body: '<section class="card blk"><div class="blk__h"><h2 id="tcM" aria-live="polite"></h2><div class="blk__a"><button type="button" class="iconb" aria-label="Previous month" data-tcgo="-1">' + LMS_IC('chev', 'pg-prev') + '</button><button type="button" class="btn btn--sm btn--white" data-tcgo="0">Today</button><button type="button" class="iconb" aria-label="Next month" data-tcgo="1">' + LMS_IC('chev', 'pg-next') + '</button></div></div><div class="cal" id="tcG"></div></section>' },
+        { t: 'List', body: UI.table({ id: 'tcl', caption: 'Sessions', rows: ev, search: false, cols: [{ t: 'Date', k: 'd' }, { t: 'Session', f: function (r) { return '<b>' + UI.esc(r.t) + '</b>'; } }, { t: 'Where', k: 'w' }], acts: [{ t: 'Details', ic: 'chev', pop: 'tcDet' }] }) }] });
+  },
+  mount: function (v) {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth(), g = v.querySelector('#tcG'); if (!g) return;
+    function draw() {
+      var name = new Date(y, m, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }), h = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (x) { return '<div class="cal__h">' + x + '</div>'; }).join('');
+      for (var i = 0, n = new Date(y, m, 1).getDay(); i < n; i++) h += '<div class="cal__d cal__d--off"></div>';
+      for (var d = 1, last = new Date(y, m + 1, 0).getDate(); d <= last; d++) { var t = y === now.getFullYear() && m === now.getMonth() && d === now.getDate();
+        h += '<div class="cal__d' + (t ? ' is-today" aria-current="date' : '') + '"><span class="cal__n">' + d + '</span>' + window.__TC.filter(function (e) { return e.y === y && e.m === m && e.day === d; }).map(function (e) { return '<button type="button" class="cal__e cal__e--' + e.tone + '" data-pop="tcDet" data-rid="' + e.id + '" title="' + UI.esc(e.t) + '" aria-label="' + UI.esc(e.t) + ', ' + e.d + '">' + UI.esc(e.t) + '</button>'; }).join('') + '</div>'; }
+      v.querySelector('#tcM').textContent = name; g.innerHTML = h;
+    }
+    v.addEventListener('click', function (e) { var b = e.target.closest('[data-tcgo]'); if (!b) return; var k = +b.dataset.tcgo, x = k ? new Date(y, m + k, 1) : now; y = x.getFullYear(); m = x.getMonth(); draw(); });
+    draw();
+    /* J33 VTH-048 */
+    window.TCADD = function () { var $ = function (i) { return document.getElementById(i); }, EM = { tcSu: 'Please enter subject.', tcOr: 'Please enter organisation name.', tcLo: 'Please enter location.', tcCo: 'Please enter contact number.', tcEm: 'Please enter valid email.', tcDa: 'Please enter date required.', tcTi: 'Please choose time required.', tcDo: 'Please add a relevant document.', tcLeV: 'Please select at least one learner.' }; Object.keys(EM).forEach(function (k) { $(k).dataset.em = EM[k]; }); $('tcCo').setAttribute('data-phone', '');
+      var n = document.querySelectorAll('[data-msel="tcLe"] [data-msi]:checked').length; $('tcLeV').value = n || ''; if (!UI.formOk(document.querySelector('#popBox [data-msgs]'))) { if (document.activeElement === $('tcLeV')) document.querySelector('[data-msel="tcLe"] summary').focus(); return false; }
+      var d = new Date($('tcDa').value + 'T12:00'), ty = $('tcTy').value, e = { id: __TC.length, y: d.getFullYear(), m: d.getMonth(), day: d.getDate(), t: $('tcSu').value.trim(), tone: 'violet', w: ty === 'At Your Venue' ? $('tcLo').value.trim() : ty, tm: $('tcTi').value, ln: n, d: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), full: d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), mine: 1 };
+      __TC.push(e); y = e.y; m = e.m; draw(); UI.redraw('tcl'); };
+    document.addEventListener('msel', function (e) { if (e.detail.id === 'tcLe' && e.detail.n) UI.setErr(document.getElementById('tcLeV'), ''); });
+    document.addEventListener('change', function (e) { if (e.target.id === 'tcDo') e.target.closest('.drop').querySelector('b').textContent = e.target.files[0] ? e.target.files[0].name : 'Choose a file'; });
+  }
+});
+</script>
+</body>
+</html>

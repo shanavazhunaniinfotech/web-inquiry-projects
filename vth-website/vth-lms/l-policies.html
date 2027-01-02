@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Policies & Procedures · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+var PL = [];
+/* J81 VTH-029: Sign policy opens once the box is ticked and a name is typed */
+function PLWHY(k, n) { return k && n ? 'Ready to sign.' : 'To sign, ' + (k ? '' : 'tick the box to say you have read the policy') + (k || n ? '' : ' and ') + (n ? '' : 'type your full name') + '.'; }
+['input', 'change'].forEach(function (ev) { document.addEventListener(ev, function () { var n = document.getElementById('plNm'), w = document.getElementById('plWhy'); if (!n || !w) return; var k = document.querySelector('#popBox input[type=checkbox]').checked, v = !!n.value.trim(), t = PLWHY(k, v); document.querySelector('#popBox .pop__f .btn--primary').disabled = !(k && v); if (w.textContent !== t) w.textContent = t; }); });
+function PLR(op) { return PL.filter(function (r) { return op && op.dataset && String(r.id) === op.dataset.rid; })[0] || PL[0] || { id: 0, t: 'Safeguarding Adults Policy', v: '2.0', on: '12 Dec 2026', st: 'To sign' }; }
+PAGE({
+  id: 'C11', path: '/policies', title: 'Policies & Procedures', roles: ['company'],
+  pops: {
+    /* J23: each policy opens under its own name, version and date; signing moves it to Signed */
+    plSign: { code: 'C11', t: function (c, op) { return PLR(op).t; }, ic: 'file', wide: 1, body: function (c, op) { var r = PLR(op), sg = r.id === 0, li = function (a) { return a.map(function (x, i) { return '<h3>' + (i + 1) + '. ' + x[0] + '</h3><p>' + x[1] + '</p>'; }).join(''); };
+      return '<p class="muted">Version ' + r.v + ' · assigned ' + r.on + ' by Brightwood Care Group</p><div class="pl-doc" tabindex="0" role="region" aria-label="' + r.t + '">' + li([['Purpose', sg ? 'This policy sets out how we protect the adults we support from abuse and neglect, and what every member of staff must do if they are worried.' : 'This document sets out how we work at Brightwood Care Group for: ' + r.t + '. It applies to every member of staff.'], ['Your responsibilities', sg ? 'Report any concern to the shift lead straight away, record what you saw and heard in your own words, and never investigate on your own.' : 'Read it, follow it on every shift, and ask your manager if anything is not clear.'], ['Who to contact', (sg ? 'Safeguarding lead: ' : 'Your manager: ') + 'James Patel, 0113 496 0123. Out of hours: the on-call manager.'], ['Review', 'This policy is reviewed every year or after any serious incident.']]) + '</div>' +
+      (r.st === 'Signed' ? UI.note('You signed this policy on <b>' + r.signed + '</b>.', 'mint', 'check') : UI.form({ cols: 1, submit: false, fields: [{ t: 'I have read and understood this policy and agree to follow it', type: 'check', req: 1 }, { t: 'Type your full name to sign', id: 'plNm', req: 1, ph: c.R.name, help: 'Exactly as on your account' }] }) + '<p class="muted" id="plWhy" aria-live="polite" style="margin:12px 0 0">' + PLWHY(0, 0) + '</p>'); },
+      acts: function (c, op) { var r = PLR(op); return [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Download PDF', toast: 'Policy downloaded (prototype).' }].concat(r.st === 'Signed' ? [] : [{ t: 'Sign policy', kind: 'primary', disabled: true /* J81 VTH-029 */, run: function () { var k = document.querySelector('#popBox input[type=checkbox]'); if (!k.checked) { k.classList.add('is-bad'); k.focus(); LMSAPP.toast('Please tick the box to say you have read it.'); return false; } if (!UI.popOk()) return false; var nm = document.getElementById('plNm'), low = function (s) { return s.trim().toLowerCase().replace(/\s+/g, ' '); }; if (low(nm.value) !== low(c.R.name)) { UI.setErr(nm, 'Type your name as it is on your account: ' + c.R.name + '.'); nm.focus(); return false; } r.st = 'Signed'; r.signed = LC.fmtD(Date.now()); try { var sv = JSON.parse(localStorage.getItem('lcPol') || '{}'); sv[r.id] = r.signed; localStorage.setItem('lcPol', JSON.stringify(sv)); } catch (z) {} UI.redraw('plT'); var n = PL.filter(function (x) { return x.st !== 'Signed'; }).length, st = document.querySelectorAll('#view .stat__v, #view .stat b'); if (st[0]) st[0].textContent = n; if (st[1]) st[1].textContent = PL.length - n; }, done: 'Policy signed.' }]); } }
+  },
+  mount: LC.mount,
+  render: function (c) {
+    var D = UI.data, names = [['Safeguarding Adults Policy', 'Safeguarding'], ['Whistleblowing Policy', 'HR'], ['Lone Working Procedure', 'Health and safety'], ['Medication Policy', 'Clinical'], ['Infection Control Procedure', 'Clinical'], ['Data Protection and Confidentiality', 'Information governance'], ['Moving and Handling Procedure', 'Health and safety'], ['Equality and Diversity Policy', 'HR'], ['Social Media Policy', 'HR'], ['Fire Safety Procedure', 'Health and safety'], ['Complaints Procedure', 'Quality'], ['Duty of Candour Policy', 'Quality']];
+    var rows = names.map(function (n, i) { return { id: i, t: n[0], cat: n[1], v: (2 + i % 4) + '.' + (i % 3), on: D.date(i * 8 + 2, 3), st: i < 3 ? 'To sign' : 'Signed', signed: i < 3 ? '' : D.date(i * 5, 2) }; }); PL = rows; /* J69: signed policies are kept in this browser */ try { var sv = JSON.parse(localStorage.getItem('lcPol') || '{}'); rows.forEach(function (r) { if (sv[r.id]) { r.st = 'Signed'; r.signed = sv[r.id]; } }); } catch (z) {} var ts = rows.filter(function (r) { return r.st !== 'Signed'; }).length;
+    return UI.head({ eyebrow: 'Policies & Procedures', title: 'Policies & Procedures', intro: 'Your employer’s policies. Read each one and sign to say you understand it.' }) +
+      '<div class="stack">' + UI.stats([{ t: 'To sign', v: String(ts), sub: 'policies waiting for you', tone: 'coral', ic: 'alert' }, { t: 'Signed', v: String(rows.length - ts), sub: 'up to date', tone: 'mint', ic: 'check' }, { t: 'Last update', v: rows[0].on.replace(/ \d{4}$/, ''), sub: rows[0].t, tone: 'lav', ic: 'file' }]) +
+      /* J17 row 38: live search wording, Sort By (By Date | By Alphabetics), Policy name / Assigned on columns */
+      UI.table({ id: 'plT', caption: 'Policies', rows: rows, size: 8, ph: 'Search by Keyword', sorts: [{ t: 'By Date', f: function (a, b) { return a.id - b.id; } }, { t: 'By Alphabetics', f: function (a, b) { return a.t.localeCompare(b.t); } }], filters: [{ k: 'st', t: 'Status', opts: ['To sign', 'Signed'] }, { k: 'cat', t: 'Category', opts: ['Safeguarding', 'HR', 'Health and safety', 'Clinical', 'Information governance', 'Quality'] }],
+        cols: [{ t: 'Policy name', f: function (r) { return '<button type="button" class="lnk" data-pop="plSign" data-rid="' + r.id + '">' + r.t + '</button>'; } }, { t: 'Assigned on', k: 'on' }, { t: 'Status', f: function (r) { return UI.badge(r.st, r.st === 'Signed' ? 'mint' : 'yellow'); } }, { t: 'Category', k: 'cat' }, { t: 'Version', k: 'v' }, { t: 'Signed', k: 'signed' }], /* J23 C-086: live columns first, in live order; ours after */
+        acts: [{ t: 'Read and sign', ic: 'file', pop: 'plSign', when: function (r) { return r.st !== 'Signed'; } }, { t: 'View', ic: 'eye', pop: 'plSign', when: function (r) { return r.st === 'Signed'; } }, { t: 'Download PDF', ic: 'notes', toast: 'Policy downloaded (prototype).' }] }) + '</div>' +
+      '<style>[data-table=plT] .lnk{text-align:left}.pl-doc{max-height:260px;overflow:auto;padding:14px 16px;border:1.5px solid var(--lav-2);border-radius:14px;margin:10px 0 14px}.pl-doc h3{font-size:1rem;margin:10px 0 4px}</style>';
+  }
+});
+</script>
+</body>
+</html>

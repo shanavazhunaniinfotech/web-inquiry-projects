@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>F2F Requests · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms-f2f.js"></script>
+<script src="lms-shop.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S21 / I', path: '/f2f-requests/new', title: 'F2F Requests', roles: ['master', 'sub', 'company', 'individual'],
+  /* J14 VTH-044…050 + live field list (08-f2f-new): 3 mandatory dates with the 4 booking notes, Type of training, Sector → Course, Course Type, venue address + Venue not yet booked,
+     Country → Region → Town, PO number, course times, emergency contact, day-of-training number, additional information, finance contact (or booker details), save as template, T&C. Ours kept: delivery help, F2F credits, Book a call. */
+  render: function (c) {
+    var ED = window.F2ED = F2FREQ.get(c.q.get('edit')); if (ED && !F2FREQ.canEdit(ED)) ED = window.F2ED = null; /* J33 VTH-032 */ var TP = !ED && c.q.get('tpl') !== null ? F2FREQ.tpl(+c.q.get('tpl')) : null; if (TP) { if (!TP.name) TP.name = c.R.name; window.F2ED = TP; } /* J69 */
+    var SECT = ['Adult Care', 'Adult Social Worker', 'Childminders', 'Children Services', 'Children’s Home', 'Children’s Social Worker', 'Dentists', 'Early Years', 'Education', 'Employment Support', 'Family Assessment Centre', 'Foster Care', 'General', 'General Practice', 'Housing', 'Leadership & Management', 'Leaving Care', 'Nannies', 'Nursing', 'Opticians', 'Parental', 'Pharmacist', 'Social Worker Children', 'Special Needs', 'Well-being', 'Workplace Professionals', 'Young People'];
+    var H = function (t, sub) { return { html: '<h3 class="frm__h">' + t + (sub ? '<small class="muted">' + sub + '</small>' : '') + '</h3>' }; };
+    var N = function (html, tone) { return { html: '<div class="fld--full">' + UI.note(html, tone || 'violet', 'help') + '</div>' }; };
+    var f = UI.form({ cols: 2, submit: ED && ED.st !== 'Draft' ? 'Save changes' : 'Submit', cancel: 'Save & complete later', cancelPop: 'f2fDraft', ok: ED && ED.st !== 'Draft' ? 'Changes saved. Our team will check your updated request.' : 'Request sent. We’ll send you your date options within 2 working days.', fields: [
+      H('Your details'),
+      { t: 'Name', val: c.R.name, req: 1 }, { t: 'Company name', val: c.role === 'individual' ? 'N/A' : c.learner ? c.R.org : 'Brightwood Care Group', req: 1, help: c.role === 'individual' ? 'Not part of a company? Leave this as N/A.' : '' /* J68 VTH-019, as live */ }, { t: 'Phone number', type: 'tel', val: '0113 496 0123', req: 1 },
+      H('Training dates'),
+      N('<p>If your requested date is below 45 days we will check trainer availability before the session if confirmed. Only book a venue once we confirm the session.</p><p>If your session is being booked within 30 days, an additional charge of £200 will apply.</p>', 'yellow'),
+      { t: 'Preferred training date - option 1', type: 'date', req: 1 }, { t: 'Secondary training date - option 2', type: 'date', req: 1 }, { t: 'Third training date - option 3', type: 'date', req: 1 },
+      N('<p><b>Important-</b> We send out all bookings at 3pm each day. We will send you your date options within 2 working days. Please keep an eye out for our phone call and email.</p><p>We will try to accommodate your preferred date where possible. We suggest you do not book any rooms, food, or notify any learners until your date is confirmed.</p>'),
+      H('The course'),
+      { t: 'Type of training', type: 'select', opts: ['', 'Unsure', 'At your venue', 'Virtual'], req: 1 },
+      { t: 'Sector', type: 'select', id: 'f2Sec', opts: [''].concat(SECT), req: 1 },
+      { t: 'Course', type: 'select', id: 'f2Course', req: 1 /* J19 I50: live dropdown */, opts: [''], help: 'The list follows the sector you pick' },
+      { t: 'Course type', type: 'select', opts: ['', 'Level 2', 'Level 3/4', 'Train The Trainer'] },
+      { t: 'Number of learners', type: 'number', val: 8 },
+      { t: 'Course times', type: 'select', opts: ['', '10:00 - 14:00', '10:00 - 16:00', 'Other'], req: 1 },
+      H('Venue'),
+      { t: 'Address of venue', id: 'f2Addr', full: 1, req: 1, ph: 'Enter address', na: 'Venue not yet booked', help: 'Tick Venue not yet booked if you haven’t got a venue yet. You can still send the request; the country, region and town are still needed.' }].concat(UI.loc({ g: 'f2loc', sel: 1 })).concat([
+      { t: 'Parking', type: 'select', opts: ['On site', 'Street', 'None'] },
+      { t: 'PO number', ph: 'Enter PO number' },
+      H('Contacts'),
+      { t: 'Secondary contact person in case of emergency', req: 1, ph: 'Enter emergency contact' },
+      { t: 'Contact number for day of training', type: 'tel', req: 1, ph: 'Enter mobile or landline number', help: '<span class="fld__hi">' + UI.icon('info') + '<span>We strongly advise you to provide a mobile number in case the session is cancelled, so you can receive notification with advance notice</span></span>' /* J33 VTH-034: live's note, under the field it is about */ },
+      { t: 'Additional information', type: 'textarea', full: 1, rows: 4, ph: 'Please provide as much information as possible about the group of learners attending, including any special requirements the trainer should be aware of. If you would prefer a trainer with a particular cultural, religious, or professional background, please let us know and we will do our best to accommodate your request.' },
+      H('Finance contact'),
+      { t: 'Tick to use booker details', type: 'check', full: 1, data: ' data-f2-booker' },
+      { t: 'Finance contact name', id: 'f2FinN', req: 1 }, { t: 'Finance contact email', type: 'email', id: 'f2FinE', req: 1 }, { t: 'Finance contact number', type: 'tel', id: 'f2FinT', req: 1 },
+      H('Finish'),
+      { t: 'Save as template', type: 'check', full: 1, data: ' data-f2-tpl' }, { t: 'Template title', id: 'f2Tpl', full: 1, ph: 'e.g. Leeds first aid, quarterly' },
+      /* J19 I48: live reCAPTCHA above the terms (visual sample only: no key, no outside script, does not block the form) */
+      { html: '<div class="fld--full"><div class="rcap"><label><input type="checkbox" id="f2Rc"> I\u2019m not a robot</label><span class="rcap__l"><b>reCAPTCHA</b><small>Privacy - Terms</small></span></div></div>' },
+      { t: 'I agree to the <a href="#" class="lnk" data-pop="terms">Terms & Conditions</a>', type: 'check', full: 1, req: 1, help: 'Once a session has been delivered you are bound by our terms & conditions.' } ]) });
+    return UI.head({ eyebrow: 'Session Requests', title: 'F2F bookings', intro: 'Thank you for showing an interest in our face-to-face training. Our experts can deliver at your venue or virtually. We will beat any like-for-like price by 5%.', }) + /* J19 M62 / I51: live tabs instead of buttons */ UI.tabs({ id: 'f2T', label: 'F2F bookings', active: 0, items: [{ t: 'Request A Virtual - At Venue Session', href: c.href('/f2f-requests/new') }, { t: 'Requested/Draft Virtual - At Venue Sessions', href: c.href('/f2f-requests/list') }, { t: 'Saved Templates', href: c.href('/f2f-requests/saved-template') }] }) + '<div style="height:14px"></div>' +
+      UI.note('<b>Have multiple sessions to book?</b><p>Save 90% of your time by creating reusable <a class="lnk" href="' + c.href('/f2f-requests/saved-template') + '">Templates</a> to fill out your forms quickly.</p>', 'mint', 'file') + '<div style="height:16px"></div>' +
+      '<div class="row2">' + UI.card({ t: ED ? (ED.st === 'Draft' ? 'Finish draft ' : 'Edit request ') + ED.n + (ED.c ? ': ' + UI.esc(ED.c) : '') : 'Request a virtual or at-venue session', body: (ED ? UI.note(ED.st === 'Draft' ? 'This is a draft you started on ' + ED.d + '. Finish the details, then press <b>Submit</b> to send it.' : 'You are changing a saved request (status: <b>' + ED.st + '</b>, requested ' + ED.d + '). Change what you need, then press <b>Save changes</b>.', 'yellow', 'edit') + '<div style="height:16px"></div>' : TP ? UI.note('Filled in from your template <b>' + UI.esc(TP.tpl) + '</b>. Choose your dates, check the details, then press <b>Submit</b>.', 'mint', 'file') + '<div style="height:16px"></div>' : '') + f }) +
+      '<div class="stack">' + UI.stats([{ t: 'F2F credits', v: String(LMSSHOP.bal('f2f-credits')), tone: 'mint', ic: 'calendar' }]) + UI.note('One session uses one F2F credit, for up to 12 learners.', 'violet', 'help') + UI.card({ t: 'Need help?', body: '<button type="button" class="btn btn--sm btn--white" data-pop="bookcall">Book a call with our team</button>' }) + '</div></div>';
+  },
+  pops: { f2fDraft: { code: 'S21', t: 'Saved as a draft', tone: 'mint', ic: 'check', body: function () { F2SAVE('Draft'); return '<p class="pop__lead">Your request is saved with the details you’ve entered. Finish it any time from Requested / Draft.</p>'; }, acts: function (c) { var h = c.href('/f2f-requests/list'); return [{ t: 'Keep editing', kind: 'ghost', close: 1 }, { t: 'Go to drafts', kind: 'primary', href: h + (h.indexOf('?') > -1 ? '&' : '?') + 'tab=drafts' }]; } } },
+  mount: function (v, c) {
+    /* J74 C-167: only the chosen sector's courses; a course already chosen stays when the new sector has it too */
+    var secS = v.querySelector('#f2Sec'), crsS = v.querySelector('#f2Course'), crs = function (add) { var was = add || crsS.value, l = F2FREQ.courses(secS.value).slice(); if (add && l.indexOf(add) < 0) l.push(add); crsS.innerHTML = '<option value="">' + (secS.value ? 'Please select' : 'Choose a sector first') + '</option>' + l.map(function (t) { return '<option' + (t === was ? ' selected' : '') + '>' + UI.esc(t) + '</option>'; }).join(''); };
+    secS.addEventListener('change', function () { crs(); }); crs();
+    var at = function (lab) { var l = [].filter.call(v.querySelectorAll('.fld__l'), function (x) { return x.textContent.replace(/[*\u00a0]/g, '').trim() === lab; })[0]; return l && l.closest('.fld').querySelector('input:not([type=checkbox]),select,textarea'); }, val = function (lab) { var x = at(lab); return x ? x.value.trim() : ''; };
+    /* J74 C-169: everything typed is kept in the draft. Saving again, or opening it later, changes the same one; sending it moves it to Requested. */
+    var ID = window.F2ED && !F2ED.tpl ? F2ED.id : null, WAS = ID ? F2ED.st : '';
+    window.F2SAVE = function (st) {
+      var tt = val('Type of training'), cf = val('Course'), na = v.querySelector('[data-na="f2Addr"]'), no = na && na.checked, r = { c: cf, cf: cf, tt: tt, ty: tt === 'Virtual' ? 'Virtual' : tt === 'Unsure' ? 'Unsure' : tt ? 'Face to Face' : '', l: +val('Number of learners') || 0, w: tt === 'Virtual' ? 'Virtual' : !no && val('Address of venue') ? 'At our site' : 'Not set yet', st: st, optIso: [val('Preferred training date - option 1'), val('Secondary training date - option 2'), val('Third training date - option 3')], name: val('Name'), comp: val('Company name'), trainer: '', tel: val('Phone number'), sec: val('Sector'), ct: val('Course type'), tm: val('Course times'), po: val('PO number'), na: no ? 1 : 0, addr: no ? '' : val('Address of venue'), park: val('Parking'), country: val('Country'), region: val('Region'), town: val('Town'), day: val('Contact number for day of training'), emg: val('Secondary contact person in case of emergency'), fin: [val('Finance contact name'), val('Finance contact email'), val('Finance contact number')], info: val('Additional information'), assoc: '', final: '' };
+      if (ID && st === 'Draft' && ID[0] === 'r') ID = null; /* a request already sent stays as it was; the unfinished change is a new draft */
+      if (ID && st !== 'Draft' && ID[0] === 'd') { F2FREQ.del(ID); ID = null; }
+      if (ID && ID[0] === 'r') { var o = F2FREQ.get(ID) || {}; r.assoc = o.assoc; r.final = o.final; r.st = WAS || o.st || st; }
+      ID = F2FREQ.save(r, ID); if (st === 'Draft') WAS = ''; return ID; };
+    v.addEventListener('lmsok', function () { F2SAVE('Requested'); });
+    /* J33 VTH-032: fill the form with the request that was clicked */
+    if (window.F2ED) { var r = F2ED, put = function (lab, val) { var l = [].filter.call(v.querySelectorAll('.fld__l'), function (x) { return x.textContent.replace(/[*\u00a0]/g, '').trim() === lab; })[0], x = l && l.closest('.fld').querySelector('input:not([type=checkbox]),select,textarea'); if (!x || val == null) return; if (x.tagName === 'SELECT' && val && ![].some.call(x.options, function (o) { return o.value === val || o.text === val; })) x.add(new Option(val)); x.value = val; x.dispatchEvent(new Event('change', { bubbles: true })); };
+      [['Name', r.name], ['Company name', r.comp], ['Phone number', r.tel], ['Preferred training date - option 1', r.optIso[0]], ['Secondary training date - option 2', r.optIso[1]], ['Third training date - option 3', r.optIso[2]], ['Type of training', r.tt != null ? r.tt : r.ty === 'Virtual' ? 'Virtual' : 'At your venue'], ['Sector', r.sec], ['Course', r.cf], ['Course type', r.ct], ['Number of learners', r.l], ['Course times', r.tm], ['Address of venue', r.addr], ['Country', r.country], ['Region', r.region], ['Town', r.town], ['PO number', r.po], ['Parking', r.park],
+        ['Secondary contact person in case of emergency', r.emg], ['Contact number for day of training', r.day], ['Additional information', r.info], ['Finance contact name', r.fin[0]], ['Finance contact email', r.fin[1]], ['Finance contact number', r.fin[2]]].forEach(function (x) { put(x[0], x[1]); });
+      if (r.na != null ? r.na : !r.addr) { var na = v.querySelector('[data-na="f2Addr"]'); if (na && !na.checked) na.click(); } }
+    var tpl = v.querySelector('#f2Tpl'); if (tpl) tpl.closest('.fld').hidden = true;
+    v.addEventListener('change', function (e) {
+      if (e.target.matches('[data-f2-tpl]')) { tpl.closest('.fld').hidden = !e.target.checked; tpl.required = e.target.checked; }
+      if (e.target.matches('[data-f2-booker]')) { var on = e.target.checked, flds = v.querySelectorAll('[name], input, select'), get = function (lbl) { var l = [].filter.call(v.querySelectorAll('.fld__l'), function (x) { return x.textContent.replace('*', '').trim() === lbl; })[0]; return l ? (l.parentNode.querySelector('input') || {}).value || '' : ''; };
+        var m = { f2FinN: get('Name'), f2FinE: c.R && c.R.email || 'sarah.collins@brightwood.co.uk', f2FinT: get('Phone number') };
+        Object.keys(m).forEach(function (id) { var x = v.querySelector('#' + id); x.value = on ? m[id] : ''; x.readOnly = on; }); }
+    });
+  }
+});
+</script>
+</body>
+</html>

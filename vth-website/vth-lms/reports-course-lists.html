@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Course Lists · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S30 Course lists', path: '/reports/course-lists', title: 'Course Lists', roles: ['master', 'sub'],
+  pops: {
+    rclFmt: { code: 'S30', t: 'Download course list', ic: 'download', body: '<p class="pop__lead">Choose a format.</p><div class="xseg" role="radiogroup" aria-label="Format"><label><input type="radio" name="rclF" value="CSV" checked><span>CSV</span></label><label><input type="radio" name="rclF" value="Excel (.xlsx)"><span>Excel (.xlsx)</span></label><label><input type="radio" name="rclF" value="PDF"><span>PDF</span></label></div>',
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Download', kind: 'primary', done: function () { var f = document.querySelector('input[name=rclF]:checked'); return 'Course list downloaded as ' + (f ? f.value : 'CSV') + '.'; } }] }
+  },
+  /* J15 #35: live Course lists = course catalogue report (VTH courses / Internal courses; Sector, Level, Type of course, Sort by, search; Course | Category | Type | CPD minutes; Clear filters; Download <sector> brochure; format buttons).
+     Our earlier learner-by-course status list is kept as the third tab. */
+  render: function (c) {
+    var D = UI.data, sec = ['Adult Care', 'Foster Care', 'Children’s Home', 'Leaving Care', 'Education', 'Early Years'], lv = ['Awareness', 'Level 1', 'Level 2', 'Level 3'], ty = ['Mandatory', 'Specialist', 'Free', 'First Aid', 'CSE suite', 'Office Staff', 'De-escalation'];
+    var mk = function (n, int) { return (int ? ['Brightwood induction', 'Our medication policy', 'Night shift handover', 'Using our rota app', 'Fire drill: Brightwood Lodge', 'Our complaints process', 'Supervision skills', 'Brightwood values'] : D.courses).slice(0, n).map(function (t, i) { return { id: i, t: t, cat: int ? 'Internal' : ty[i % 7], ty: ['Online', 'Online', 'Blended', 'Face-to-face'][i % 4], sec: sec[i % 6], lv: int ? lv[1 + i % 3] : lv[i % 4], min: int ? 30 + (i * 15) % 150 : [60, 90, 120, 180, 240, 360][i % 6], ct: ['UK', 'England', 'UK', 'Scotland', 'Wales', 'England', 'Northern Ireland', 'Ireland'][i % 8] /* same level, minutes and country as the course page (l-common.js) */, ds: (int ? 'Brightwood’s own course for its staff.' : 'What you need to know about ' + t + ', with real examples from care settings.'), slug: t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, ''), fk: (int ? 'i' : 'v') + i, d: t + ' ' + (int ? 'Brightwood’s own course.' : 'CPD accredited.') }; }); };
+    var FAV = function () { try { return JSON.parse(localStorage.getItem('lmsRclFav') || '{}'); } catch (e) { return {}; } };
+    /* S-059: live shows each course as a card with its photo, sector, heart, level, country and CPD minutes. Our filters, sort, page numbers, CSV / Excel / PDF, category and type are kept. */
+    var FL = { England: '<path fill="#fff" d="M0 0h18v12H0z"/><path fill="#CE1124" d="M7.8 0h2.4v12H7.8zM0 4.8h18v2.4H0z"/>', Scotland: '<path fill="#005EB8" d="M0 0h18v12H0z"/><path stroke="#fff" stroke-width="2" d="M0 0l18 12M18 0L0 12"/>', Ireland: '<path fill="#169B62" d="M0 0h6v12H0z"/><path fill="#fff" d="M6 0h6v12H6z"/><path fill="#FF883E" d="M12 0h6v12h-6z"/>', UK: '<path fill="#012169" d="M0 0h18v12H0z"/><path stroke="#fff" stroke-width="2.4" d="M0 0l18 12M18 0L0 12"/><path stroke="#C8102E" stroke-width="1" d="M0 0l18 12M18 0L0 12"/><path fill="#fff" d="M7 0h4v12H7zM0 4h18v4H0z"/><path fill="#C8102E" d="M7.9 0h2.2v12H7.9zM0 4.9h18v2.2H0z"/>' };
+    var HOW = { Online: [['globe', 'Online']], Blended: [['globe', 'Online'], ['users', 'Face-to-face']], 'Face-to-face': [['users', 'Face-to-face']] };
+    var tbl = function (id, rows, int) {
+      var card = function (r) { var on = FAV()[r.fk], href = int ? c.role === 'sub' ? c.href('/my-course') : 'l-course.html?c=' + r.slug + '&t=' + encodeURIComponent(r.t) : 'l-course.html?c=' + r.slug;
+        return '<article class="card rclc"><div class="rclc__p"><img src="' + D.img(r.id) + '" alt="" loading="lazy"><span class="rclc__s">' + r.sec + '</span><button type="button" class="fav" data-rclfav="' + r.fk + '" aria-pressed="' + !!on + '" aria-label="Favourite: ' + UI.esc(r.t) + '" title="Favourite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></button></div>' +
+          '<div class="rclc__b"><h3><a class="lnk" href="' + href + '">' + r.t + '</a></h3><p class="rclc__c"><span>' + r.lv + '</span><span>' + (FL[r.ct] ? '<svg viewBox="0 0 18 12" aria-hidden="true">' + FL[r.ct] + '</svg>' : '') + r.ct + '</span><span class="is-y">CPD Minutes: ' + r.min + '</span></p><p class="rclc__d">' + UI.esc(r.ds) + '</p><div class="rclc__f"><span class="rclc__i">' + HOW[r.ty].map(function (h) { return '<i title="' + h[1] + '">' + UI.icon(h[0]) + '</i>'; }).join('') + '</span><small class="muted">' + r.cat + ' · ' + r.ty + '</small></div></div></article>'; };
+      return '<p class="muted" style="margin:0 0 14px">' + (int ? 'Courses your own organisation has added' : 'Courses we provide, ready to allocate') + '</p>' + UI.xcards({ id: id, items: rows, size: 8, cls: 'g--1', search: true, card: card, ph: 'Course name or description',
+        filters: [{ k: 'sec', t: 'Sector', opts: sec }, { k: 'lv', t: 'Level', opts: lv }, { k: 'cat', t: 'Type of course', opts: int ? ['Internal'] : ty }, { k: 'ct', t: 'Country', opts: ['UK', 'England', 'Scotland', 'Wales', 'Northern Ireland', 'Ireland'] }],
+        sorts: [{ t: 'Course name A–Z', f: function (a, b) { return a.t.localeCompare(b.t); } }, { t: 'Course name Z–A', f: function (a, b) { return b.t.localeCompare(a.t); } }, { t: 'CPD minutes (low to high)', f: function (a, b) { return a.min - b.min; } }, { t: 'CPD minutes (high to low)', f: function (a, b) { return b.min - a.min; } }] }).replace('<div class="g g--1"', '<div class="rclt"><button type="button" class="btn btn--sm btn--white" data-treset="' + id + '">Clear filters</button>' + ['CSV', 'Excel', 'PDF'].map(function (x) { return '<button type="button" class="btn btn--sm btn--white" data-toast="' + (int ? 'Internal' : 'VTH') + ' course list downloaded as ' + (x === 'Excel' ? 'Excel (.xlsx)' : x) + '.">' + UI.icon('file') + x + '</button>'; }).join('') + '</div><div class="g g--1"'); };
+    var rows = D.people.slice(0, 80).map(function (p, i) { return Object.assign({ course: D.courses[i % 8], st: ['Completed', 'In progress', 'Not started', 'Overdue'][i % 4], d: D.date(i, 3) }, p); });
+    var brochure = '<div class="xbar" style="margin-bottom:16px"><label class="fld" for="rclBs" style="flex:0 1 280px"><span class="fld__l">Brochure sector</span><select id="rclBs">' + sec.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></label><button type="button" class="btn btn--sm btn--primary" id="rclB" style="flex:0 0 auto;align-self:flex-end">' + UI.icon('download') + '<span>Download Adult Care brochure</span></button><button type="button" class="btn btn--sm btn--white" data-pop="rclFmt" style="flex:0 0 auto;align-self:flex-end">' + UI.icon('file') + 'Choose a format</button></div>';
+    return '<style>.rclt{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.rclc{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:20px;padding:14px}.rclc__p{position:relative;min-height:180px}.rclc__p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px;border:var(--bw) solid var(--ink)}.rclc__s{position:absolute;left:10px;top:12px;padding:5px 12px;border-radius:999px;background:var(--violet);color:#fff;font-weight:700;font-size:.8rem}.rclc__p .fav{position:absolute;right:10px;top:8px}.rclc__b{display:flex;flex-direction:column;gap:10px;min-width:0;padding:4px 0}.rclc__b h3{margin:0;font-size:1.2rem}.rclc__b p{margin:0}.rclc__c{display:flex;flex-wrap:wrap;gap:8px}.rclc__c span{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--violet-l);font-weight:700;font-size:.84rem;white-space:nowrap}.rclc__c .is-y{background:var(--yellow-l)}.rclc__c svg{width:18px;height:12px;border-radius:2px}.rclc__f{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:auto}.rclc__i{display:flex;gap:8px}.rclc__i i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--mint-l)}.rclc__i i+i{background:var(--yellow-l)}.rclc__i .ic{width:18px;height:18px}@media (max-width:599px){.rclc{grid-template-columns:minmax(0,1fr);gap:12px}}</style>' + UI.head({ eyebrow: 'Reports', title: 'Course lists', intro: 'Every course you can use, with its category, type and CPD minutes.' }) + brochure +
+      UI.tabs({ label: 'Course list', items: [{ t: 'VTH courses', n: 30, body: tbl('rclV', mk(30)) }, { t: 'Internal courses', n: 8, body: tbl('rclI', mk(8, 1), 1) },
+        { t: 'Learner progress', body: UI.table({ id: 'rcl', caption: 'Learner progress by course', rows: rows, ph: 'Search learner', cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Course', k: 'course' }].concat(c.role === 'master' ? [{ t: 'Account', k: 'sub' }] : []).concat([{ t: 'Status', f: function (p) { return UI.badge(p.st); } }, { t: 'Updated', k: 'd' }]),
+          filters: [{ k: 'course', t: 'Course', opts: D.courses.slice(0, 8) }, { k: 'st', t: 'Status', opts: ['Completed', 'In progress', 'Not started', 'Overdue'] }], tools: [{ t: 'Export', ic: 'file', toast: 'Exported.' }] }) }] });
+  },
+  mount: function (v, c) {
+    v.addEventListener('click', function (e) { var f = e.target.closest('[data-rclfav]'); if (!f) return; var m = {}; try { m = JSON.parse(localStorage.getItem('lmsRclFav') || '{}'); } catch (x) {} var on = !m[f.dataset.rclfav]; if (on) m[f.dataset.rclfav] = 1; else delete m[f.dataset.rclfav]; try { localStorage.setItem('lmsRclFav', JSON.stringify(m)); } catch (x) {} f.setAttribute('aria-pressed', on); c.toast(on ? 'Added to your favourites.' : 'Removed from your favourites.'); });
+    var s = v.querySelector('#rclBs'), b = v.querySelector('#rclB');
+    s.addEventListener('change', function () { b.querySelector('span').textContent = 'Download ' + s.value + ' brochure'; });
+    b.addEventListener('click', function () { c.toast(s.value + ' brochure downloaded (PDF).'); });
+  }
+});
+</script>
+</body>
+</html>

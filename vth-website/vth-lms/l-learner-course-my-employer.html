@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>My Employer · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+PAGE({
+  id: 'I20', path: '/learner-course/my-employer', title: 'My Employer', roles: ['company', 'individual'],
+  pops: {
+    meLeave: { code: 'I20', t: function () { return 'Leave ' + (window.ME_CUR || 'this organisation') + '?'; }, tone: 'coral', ic: 'logout', body: function () { return '<p class="pop__lead">You’ll keep your own account, certificates and training record. ' + UI.esc(window.ME_CUR || 'This organisation') + ' will no longer see your training or allocate courses to you.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'Reason', type: 'select', opts: ['I’ve left this job', 'I joined another employer', 'I no longer need it', 'Something else'] }, { t: 'Last working day', type: 'date' }] }) + UI.note('Courses your employer paid for and you haven’t started will go back to them.', 'yellow', 'alert'); },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Leave', kind: 'danger', done: 'Request sent. (Prototype: nothing was changed.)' }] },
+    /* J17 row 26: live "Join <company>?" confirm with Accept / No thanks */
+    meAccept: { code: 'I20', t: function (c, op) { if (op && op.dataset && op.dataset.rid != null) window.__meRid = op.dataset.rid; var r = (window.MEINV || {})[op && op.dataset ? op.dataset.rid : ''] || { org: 'Harbour Homecare' }; return 'Join ' + r.org + '?'; }, ic: 'building', body: function (c, op) { /* J81 VTH-019: what changes, and what is shared; same rules as What your organisation can see and Transfer Employer */ var o = UI.esc(((window.MEINV || {})[op && op.dataset ? op.dataset.rid : ''] || { org: 'Harbour Homecare' }).org), cur = window.ME_CUR;
+      return '<p class="pop__lead"><b>' + o + '</b> wants to add you as a learner. They’ll be able to give you courses and see your progress on those courses.</p>' + (cur ? UI.note('<b>This replaces your current employer.</b> You can only be with one organisation at a time. If you accept, you leave <b>' + UI.esc(cur) + '</b> and join <b>' + o + '</b>. ' + UI.esc(cur) + ' keeps the records of the courses it gave you, and nothing new is shared with it.', 'yellow', 'alert') : '') + '<ul class="ticks" style="margin:14px 0"><li>Your account, login and certificates stay yours.</li><li>Courses you bought yourself stay private unless you choose to share them below.</li></ul>' +
+        UI.form({ cols: 1, submit: false, fields: [{ t: 'Share my past training with ' + ((window.MEINV || {})[op && op.dataset ? op.dataset.rid : ''] || { org: 'them' }).org, id: 'mePast', type: 'switch', help: 'Your choice. On: they can also see certificates you already have. Off: they only see the courses they give you.' }] }); },
+      /* QA R2 Part B FIX 10: Accept / No thanks update the row, and (individual) "Where your training sits" */
+      acts: [{ t: 'No thanks', kind: 'ghost', run: function () { window.ME_SET(window.__meRid, 'Declined'); }, done: 'Invitation declined.' }, { t: 'Accept', kind: 'primary', run: function () { window.ME_SET(window.__meRid, 'Accepted', (document.getElementById('mePast') || {}).checked); }, done: 'You joined the organisation. (Prototype)' }] }
+  },
+  mount: function (v, c) { if (LC.mount) LC.mount.apply(this, arguments);
+    v.addEventListener('click', function (e) { var b = e.target.closest('[data-me-no]'); if (!b) return; window.ME_SET(b.dataset.rid, 'Declined'); c.toast('Invitation declined.'); });
+  },
+  render: function (c) {
+    var D = UI.data, co = c.role === 'company';
+    window.ME_CUR = co ? 'Brightwood North' : ''; window.ME_SET = function (rid, st, past) { var r = (window.MEINV || {})[rid]; if (!r) return; r.st = st; var b = document.querySelector('[data-table="meT"] [data-rid="' + rid + '"]'), tr = b && b.closest('tr');
+      if (tr) { var s = tr.querySelector('td[data-l="Status"]'); if (s) s.innerHTML = UI.badge(st); [].forEach.call(tr.querySelectorAll('[data-rid]'), function (x) { if (x.tagName === 'BUTTON') x.remove(); }); }
+      if (st === 'Accepted') { window.ME_CUR = r.org; var cur = document.getElementById('meCur'); if (cur) cur.innerHTML = UI.card({ t: 'Where your training sits', acts: [{ t: 'Leave this organisation', kind: 'danger', pop: 'meLeave' }], body: '<div class="me-emp"><span class="av" aria-hidden="true">' + r.org.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2) + '</span><div><h3>' + UI.esc(r.org) + '</h3><p class="muted">Joined today</p></div></div>' + UI.kv([['Joined', 'Today'], ['Invited by', UI.esc(r.by)], ['They can see', past ? 'The courses they give you, and certificates you already have' : 'The courses they give you']]) + '<p class="muted" style="margin-top:10px">You can only be with one organisation at a time.</p>' }); } };
+    var inv = ['Harbour Homecare', 'Oakfield Nursing Agency', 'Sunrise Care Ltd', 'Hollybank Care Home', 'Bright Futures Nursery', 'Northern Staffing', 'Leeds Supported Living'].map(function (o, i) { return { id: i, org: o, by: D.people[i * 5].name, on: D.date(i * 6 + 2, 3), st: i < 2 ? 'Pending' : i < 5 ? 'Declined' : 'Accepted' }; });
+    window.MEINV = {}; inv.forEach(function (r) { window.MEINV[r.id] = r; });
+    /* J19 C112: live three rows (COMPANY-LIVE-NOTES 23 Dec) */
+    var see = true /* J19: live Individual shows this box too (same text as Company) */ ? UI.card({ t: 'What your organisation can see', body: '<table class="tbl tbl--say"><caption class="sr-only">What your organisation can see</caption><tbody>' + [['Courses they gave you', 'They can see these', 'Progress, scores and certificates for anything they allocated', 'violet'], ['Courses you bought yourself', 'Private to you', 'Yours to share, or not', 'mint'], ['If you leave', 'You keep everything', 'They keep the records of what they gave you beforehand; nothing new is shared with them', 'yellow']].map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + UI.badge(r[1], r[3]) + '</td><td class="muted">' + r[2] + '</td></tr>'; }).join('') + '</tbody></table>' }) : '';
+    var current = co ? UI.card({ t: 'Where your training sits', acts: [{ t: 'Leave this organisation', kind: 'danger', pop: 'meLeave' }], body: '<div class="me-emp"><span class="av" aria-hidden="true">BN</span><div><h3>Brightwood North</h3><p class="muted">Connected since 4 Mar 2025 · they give you courses and can see your progress on them</p></div></div>' +
+        UI.kv([['Joined', '4 Mar 2025'], ['Your manager', 'James Patel'], ['Job role', 'Senior Carer'], ['Unique code', 'bwn-adult-learner-348247'], ['They can see', 'Your courses, results and certificates']]) + '<p class="muted" style="margin-top:10px">You can only be with one organisation at a time.</p>' })
+      : ''; /* J19: live Individual has no "Where your training sits" box until an employer is linked (INDIVIDUAL-LIVE-NOTES) */
+    return UI.head({ eyebrow: 'Reports', title: 'My Employer', intro: 'See who you train with, answer invitations, or leave an employer.' }) +
+      '<div class="stack"><div id="meCur">' + current + '</div>' + see + UI.card({ t: 'Invitations', body: UI.table({ id: 'meT', caption: 'Employer invitations', rows: inv, size: 5, ph: 'Search invitations', empty: '<b>No invitations right now</b>', filters: [{ k: 'st', t: 'Status', opts: ['Pending', 'Accepted', 'Declined'] }],
+        cols: [{ t: 'Organisation', f: function (r) { return '<b>' + r.org + '</b>'; } }, { t: 'Invited by', k: 'by' }, { t: 'Date', k: 'on' }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }],
+        acts: [{ t: 'Accept', ic: 'check', pop: 'meAccept', when: function (r) { return r.st === 'Pending'; } }, { t: 'No thanks', ic: 'x', attr: 'data-me-no', when: function (r) { return r.st === 'Pending'; } }] }) }) + '</div>' +
+      '<style>.me-emp{display:flex;align-items:center;gap:14px;margin-bottom:14px}.me-emp h3{margin:0}.me-emp p{margin:2px 0 0}</style>';
+  }
+});
+</script>
+</body>
+</html>

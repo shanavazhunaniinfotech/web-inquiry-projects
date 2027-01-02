@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Verify a Certificate · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+PAGE({
+  id: 'I34', path: '/verify-certificate', title: 'Verify a Certificate', roles: ['company', 'individual'], menu: '/learner-course/access-certificate', group: 'My Training Record',
+  pops: {
+    vcFound: { code: 'I34', t: 'Certificate is valid', tone: 'mint', ic: 'check', body: function (c) { var x = window.VCX || LC.done()[0], ct = LC.cert(x); return UI.kv([['Certificate no.', x.certNo], ['Learner', UI.esc(c.R.name)], ['Course', UI.esc(x.t)], ['Completed', ct.issued], ['Score', x.score + '%'], ['Valid until', ct.exp], ['Status', UI.badge(ct.st, ct.st === 'Valid' ? 'mint' : 'yellow')]]) + UI.note('This certificate was issued by Vocational Training Hub and has not been changed.', 'mint', 'shield'); },
+      acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Download a copy', kind: 'primary', done: 'Certificate PDF downloaded (prototype).' }] },
+    vcNone: { code: 'I34', t: 'We couldn’t find that certificate', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">Check the certificate number and the learner’s surname, then try again. Numbers start with <b>VTH-</b>.</p><p class="pop__small">Still stuck? Contact us and we’ll check it for you.</p>',
+      acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Contact us', kind: 'primary', go: 'requestHelp' }] },
+    vcExpired: { code: 'I34', t: 'This certificate has expired', tone: 'yellow', ic: 'clock', body: UI.kv([['Certificate no.', 'VTH-198220'], ['Course', 'Fire Safety Awareness'], ['Expired', '2 Sep 2026'], ['Status', UI.badge('Expired')]]) + '<p class="pop__small">The course was passed, but the certificate is past its 12-month validity. The learner should take a refresher.</p>' }
+  },
+  /* J69: the number and surname are looked up in the learner's own certificates (plus one expired sample, VTH-198220) */
+  mount: function (v, c) { LC.mount(v);
+    v.addEventListener('submit', function (e) { var f = e.target.closest('[data-form]'), i = f && f.querySelectorAll('input'); if (!f || !i[0].value.trim() || !i[1].value.trim()) return;
+      var no = i[0].value.trim().toUpperCase().replace(/\s+/g, ''), sn = i[1].value.trim().toLowerCase(), me = c.R.name.split(' ').pop().toLowerCase(), x = sn === me && LC.done().filter(function (y) { return y.certNo === no; })[0]; e.preventDefault(); e.stopPropagation();
+      [].forEach.call(i, function (y) { y.classList.remove('is-bad'); y.removeAttribute('aria-invalid'); }); window.VCX = x || null; var old = sn === me && no === 'VTH-198220' || x && LC.cert(x).st === 'Expired';
+      LMSAPP.openPop(old ? 'vcExpired' : x ? 'vcFound' : 'vcNone', f.querySelector('[type=submit]')); }); },
+  render: function (c) {
+    var form = UI.card({ t: 'Check a certificate', sub: 'Anyone can use this page, for example an employer or an inspector.', body: UI.form({ cols: 2, submit: 'Verify certificate', okPop: 'vcFound', fields: [
+      { t: 'Certificate number', req: 1, ph: (LC.done()[0] || {}).certNo, help: 'Printed at the bottom of the certificate' }, { t: 'Learner’s surname', req: 1, ph: c.R.name.split(' ').pop() }] }) +
+      '<p class="pop__small">See what other results look like: <button type="button" class="lnk" data-pop="vcNone">not found</button> · <button type="button" class="lnk" data-pop="vcExpired">expired</button></p>' });
+    var how = UI.card({ t: 'How it works', tone: 'lav', body: '<ol class="lc-ol"><li>Type the number from the certificate.</li><li>Add the learner’s surname so we know it’s theirs.</li><li>We show the course, date, score and whether it’s still valid.</li></ol>' + UI.note('Every VTH certificate also has a QR code that opens this check.', 'violet', 'award') });
+    return UI.head({ eyebrow: 'Certificates', title: 'Verify a Certificate', intro: 'Check that a VTH certificate is genuine and still valid.', acts: [{ t: 'My certificates', ic: 'award', href: c.href('/learner-course/access-certificate') }] }) +
+      '<div class="row2">' + form + how + '</div>';
+  }
+});
+</script>
+</body>
+</html>

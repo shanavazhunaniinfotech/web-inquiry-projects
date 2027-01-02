@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Auto-allocation Audit · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S35', path: '/auto-allocation-audit', title: 'Auto-allocation Audit', roles: ['sub'],
+  pops: {
+    aaBund: { code: 'S35', t: 'Bundles for allocating', ic: 'bag', body: function () { return UI.kv([['Online Bundle', '42 credits · used first'], ['Mandatory Care', '18 credits · used second'], ['Subscription', '3 places · used last']]) + '<p class="pop__small">Drag to change the order in Custom Allocation.</p>'; } },
+    aaErr: { code: 'S35', t: 'Allocation failed', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">No bundle had credits for this course on 12 Dec 2026, so it wasn’t allocated. Top up and run it again.</p>', acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Run again', kind: 'primary', done: 'Allocation queued.' }] }
+  },
+  render: function (c) {
+    var D = UI.data, rows = D.people.slice(0, 70).map(function (p, i) { return Object.assign({ course: D.courses[i % 30], at: D.date(i, 1), why: ['Expired certificate', 'New starter rule', 'Job role change'][i % 3], st: i % 11 === 5 ? 'Failed' : 'Allocated' }, p); });
+    return UI.head({ eyebrow: 'System', title: 'Auto-allocation audit', intro: 'Every course the system allocated for you, and why.', acts: [{ t: 'Bundles for allocating', ic: 'bag', pop: 'aaBund' }] }) +
+      '<nav class="secnav" aria-label="Custom allocation"><a href="reset-course.html">Custom Allocation</a><a href="auto-allocation-audit.html" aria-current="page">Audit</a></nav>' + /* J35 S-050: live's Audit tab of Custom Allocation */
+      UI.table({ id: 'aaa', caption: 'Auto-allocations', rows: rows, ph: 'Search learner or course', cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Course', k: 'course' }, { t: 'Reason', k: 'why' }, { t: 'Date', k: 'at' }, { t: 'Result', f: function (p) { return UI.badge(p.st); } }],
+        filters: [{ k: 'why', t: 'Reason', opts: ['Expired certificate', 'New starter rule', 'Job role change'] }, { k: 'st', t: 'Result', opts: ['Allocated', 'Failed'] }], acts: [{ t: 'Why it failed', ic: 'alert', pop: 'aaErr' }] });
+  }
+});
+</script>
+</body>
+</html>

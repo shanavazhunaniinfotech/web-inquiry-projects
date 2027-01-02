@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Add Policy · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S51 Add', path: '/policies/add', title: 'Add Policy', roles: ['master', 'sub'], menu: '/policies', parent: ['Policies & Procedures', '/policies'],
+  render: function (c) {
+    /* J21 M-033/M-034: live form (Title, Select Types, Assign To, Type Of Learner, Add File) with Back; our extra fields sit under More options */
+    var ed = c.q && c.q.get('edit'), D = UI.data, H = (ed ? 'Edit' : 'Add') + ' Policies & Procedures', GR = ['Night staff', 'New starters Dec 2026', 'Leeds team', 'Senior carers', 'Medication trained', 'Kitchen staff', 'Bank staff'];
+    var more = [{ t: 'Version', val: ed ? (c.q.get('v') || 'v1.0') : 'v1.0' }, { t: 'Who must read it', type: 'select', opts: ['All staff', 'Care staff', 'Managers', 'Nurses'] }, { t: 'Read by', type: 'date' }, { t: 'Review date', type: 'date' }, { t: 'Staff must sign to confirm', type: 'switch', val: 1 }];
+    var cur = ed ? '<div class="pa-cur" id="paCur">' + LMS_IC('file') + '<span><b>' + UI.esc(ed.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.pdf</b><small class="muted">Current document</small></span><button type="button" class="btn btn--sm btn--white" id="paDl">' + LMS_IC('download') + 'Download</button></div>' : '';
+    var F = [{ t: 'Title', id: 'paT', req: 1, val: ed || '', ph: 'Title', full: 1 }, { t: 'Select Types', id: 'paTy', type: 'radio', full: 1, opts: ['Company Policies and Procedures', 'Individual Course Policies and Procedures'] },
+      { html: '<div class="fld fld--full" id="paCrs" hidden>' + UI.field({ t: 'Course', type: 'select', id: 'paCr', opts: ['Select a course'].concat(D.courses.slice(0, 20)) }) + '</div>' },
+      { t: 'Assign To', id: 'paAs', type: 'radio', full: 1, opts: ['Learner', 'Learner Group'] },
+      { html: '<label class="fld" for="paLt" id="paLtW"><span class="fld__l">Type Of Learner</span><select id="paLt"><option>Select Learner Type</option><option>Adult</option><option>Young People</option></select></label>' },
+      { html: '<div class="fld" id="paLW"><span class="fld__l">Select learners</span>' + UI.multi({ id: 'paL', t: 'Select Learner', ph: 'Search learners', opts: D.people.slice(0, 40).map(function (p) { return p.name; }) }) + '<small class="fld__h" id="paLn">Leave empty to use “Who must read it”. Tick Select All to choose every learner.</small></div>' },
+      { html: '<div class="fld" id="paGW" hidden><span class="fld__l">Select learner groups</span>' + UI.multi({ id: 'paG', t: 'Select Learner Group', ph: 'Search groups', opts: GR }) + '</div>' },
+      { html: '<div class="fld fld--full"><span class="fld__l">Add File' + (ed ? '' : '&nbsp;<span class="req" aria-hidden="true">*</span>') + '</span>' + cur + '<label class="drop pa-drop" for="paF">' + LMS_IC('ext') + '<span><b id="paFn">Select Or Drag And Drop</b><small>Upload PDF' + (ed ? '. Leave empty to keep the current document' : '') + '</small></span><input type="file" id="paF" class="sr-only" accept="application/pdf"' + (ed ? '' : ' required') + '></label><p class="promo__msg is-bad" id="paFe" role="alert"></p></div>' },
+      { html: '<details class="card blk xref fld--full"><summary><b>More options (optional)</b></summary><div class="frm frm--2" style="margin-top:14px">' + more.map(UI.field).join('') + '</div></details>' }];
+    return '<style>.pa-cur{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border:1.5px solid var(--lav-2);border-radius:14px}.pa-cur>svg{width:24px;height:24px}.pa-cur span{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}.pa-cur small{display:block}</style>' +
+      UI.head({ eyebrow: 'Policies & Procedures', title: H, acts: [{ t: 'Back', href: c.href('/policies') }] }) + UI.card({ body: UI.form({ cols: 2, submit: 'Submit', cancel: 'Cancel', ok: ed ? 'Policy updated. Staff will see the new version.' : 'Policy published and sent to staff.', fields: F }) });
+  },
+  mount: function (v, c) { var g = function (i) { return document.getElementById(i); };
+    v.addEventListener('change', function (e) { var t = e.target;
+      if (t.name === 'paTy') g('paCrs').hidden = !/^Individual/.test(t.value);
+      if (t.name === 'paAs') { var gr = t.value === 'Learner Group'; g('paGW').hidden = !gr; g('paLW').hidden = g('paLtW').hidden = gr; }
+      if (t.id === 'paF' && t.files[0]) { var pdf = /\.pdf$/i.test(t.files[0].name); if (!pdf) t.value = ''; g('paFn').textContent = pdf ? t.files[0].name : 'Select Or Drag And Drop'; g('paFe').textContent = pdf ? '' : 'Please choose a PDF file.'; } });
+    if (g('paDl')) g('paDl').addEventListener('click', function () { UI.doc(c.q.get('edit'), [['Version', c.q.get('v') || 'v1.0']]); c.toast('Policy downloaded.'); });
+    v.addEventListener('msel', function (e) { if (e.detail.id === 'paL') document.getElementById('paLn').textContent = e.detail.n ? e.detail.n + ' learner' + (e.detail.n === 1 ? '' : 's') + ' selected. They must read this policy.' : 'Leave empty to use “Who must read it”. Tick Select All to choose every learner.'; }); }
+});
+</script>
+</body>
+</html>

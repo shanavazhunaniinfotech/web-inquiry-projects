@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Transfer Employer · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+PAGE({
+  id: 'I28', path: '/data-privacy/transfer-employer', title: 'Transfer Employer', roles: ['company', 'individual'],
+  /* J76 C-203: cancelling a request asks first */
+  pops: { teX: { code: 'I28', t: 'Cancel this transfer request?', tone: 'yellow', ic: 'alert', body: function (c, op) { var r = TER.rows.filter(function (x) { return String(x.id) === (op && op.dataset.rid); })[0]; return '<p class="pop__lead">Your request to ' + (r ? '<b>' + r.to + '</b>' : 'this employer') + ' will be cancelled and they can no longer accept it. Nothing on your account changes. You can’t undo this, but you can send a new request.</p>'; },
+    acts: function (c, op) { var id = op && op.dataset.rid; return [{ t: 'Keep request', kind: 'ghost', close: 1 }, { t: 'Cancel request', kind: 'danger', run: function () { TER.cancel(id); } }]; } } },
+  mount: function (v, c) { LC.mount(v);
+    var keep = function () { try { localStorage.setItem('lcTr' + c.role, JSON.stringify(TER.sv)); } catch (z) {} };
+    TER.cancel = function (id) { var r = TER.rows.filter(function (x) { return String(x.id) === id; })[0]; if (!r) return; r.st = 'Cancelled'; TER.sv.off = (TER.sv.off || []).concat(r.id); keep(); UI.redraw('teT'); c.toast('Request to ' + r.to + ' cancelled.'); };
+    v.addEventListener('submit', function (e) { var m = e.target.querySelector('input[type=email]'); if (!m || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.value.trim())) return; var s = { to: m.value.trim(), d: Date.now() }; TER.sv.sent = (TER.sv.sent || []).concat(s); keep(); TER.rows.unshift({ id: 99 + TER.sv.sent.length, from: c.role === 'company' ? 'Brightwood North' : 'Your individual account', to: UI.esc(s.to), on: LC.fmtD(s.d), what: 'All courses I added', st: 'Pending' }); setTimeout(function () { UI.redraw('teT'); m.value = ''; }, 0); }); },
+  render: function (c) {
+    var D = UI.data, rows = [['Harbour Homecare', 'Pending'], ['Sunrise Care Ltd', 'Expired'], ['Oakfield Nursing Agency', 'Rejected'], ['Hollybank Care Home', 'Expired'], ['Leeds Supported Living', 'Cancelled'], ['Bright Futures Nursery', 'Rejected']].map(function (r, i) { return { id: i, from: c.role === 'company' ? 'Brightwood North' : 'Your individual account' /* QA R2 B#16: an individual has no employer */, to: r[0], on: LC.fmtD(Date.now() - (i * 45 + 2) * 864e5), what: ['Courses I added and certificates', 'Certificates only', 'All courses I added'][i % 3], st: c.role === 'company' || r[1] !== 'Completed' ? r[1] : 'Rejected' }; }); /* individual: still no employer, so no completed transfers */
+    /* J69: a request is Pending for 7 days, then Expired; requests sent or cancelled here are kept in this browser */
+    if (c.role === 'company') rows.push({ id: 6, from: 'Your individual account', to: 'Brightwood North', on: '26 Feb 2025', what: 'All courses I added', st: 'Completed' });
+    var sv = {}; try { sv = JSON.parse(localStorage.getItem('lcTr' + c.role) || '{}'); } catch (z) {} (sv.sent || []).forEach(function (s, i) { rows.unshift({ id: 100 + i, from: c.role === 'company' ? 'Brightwood North' : 'Your individual account', to: UI.esc(s.to), on: LC.fmtD(s.d), what: 'All courses I added', st: Date.now() - s.d > 7 * 864e5 ? 'Expired' : 'Pending' }); }); rows.forEach(function (r) { if ((sv.off || []).indexOf(r.id) > -1) r.st = 'Cancelled'; }); window.TER = { rows: rows, sv: sv };
+    var IND = c.role === 'individual'; /* J19: Individual wording from INDIVIDUAL-LIVE-NOTES (Join an employer) */
+    return UI.head({ eyebrow: 'My Data', title: 'Transfer Employer' }) +
+      /* J19 C157: live form and "How a transfer works" (COMPANY-LIVE-NOTES 23 Dec, word for word). Our extra fields sit under More options (kept: Sadik 24 Dec); our requests list stays. */
+      '<div class="stack"><div class="row2">' + UI.card({ t: IND ? 'Join an employer' : 'Move to a new employer', sub: IND ? 'Enter your employer\u2019s email address. We will ask them to add you to their organisation.' : 'Enter your new employer’s email address. We will ask them to approve the transfer — nothing changes until they do.', body: UI.note('<b>You keep your training history</b><br>Everything you have completed stays in your account, your certificates stay yours, and your login does not change. ' + (IND ? 'Your new employer will see the training they allocate to you from now on, plus any courses you added yourself.' : 'Your new employer starts fresh: they will see the training they allocate to you from now on, plus any courses you added yourself.'), 'mint', 'check') + '<div style="height:12px"></div>' +
+        UI.form({ cols: 1, submit: 'Send transfer request', ok: 'Transfer request sent. Your new employer has 7 days to accept it.', cancel: 'Cancel', fields: (IND ? [{ t: 'Employer email', type: 'email', req: 1, ph: 'name@theircompany.co.uk', help: 'They need to have a VTH account already. If you are not sure which address to use, ask them.' }, { t: 'Anything you want to tell them?', type: 'textarea', ph: 'Optional — for example when you start, or who your manager is' } /* J21 I-065 */, { html: '<p class="muted" style="margin:0">Once they accept, your account becomes part of their organisation. Until then nothing changes and you can cancel whenever you like.</p>' }] : [
+        { t: 'New employer email', type: 'email', req: 1, ph: 'name@theircompany.co.uk', help: 'They need to have a VTH account already. If you are not sure which address to use, ask them.' },
+        { t: 'Anything you want to tell them?', type: 'textarea', ph: 'Optional — for example when you start, or who your manager is' },
+        { html: '<p class="muted" style="margin:0">Accepting replaces your current employer — you can only be with one at a time. Until they accept, nothing changes and you can cancel whenever you like.</p>' }]).concat([{ html: '<details class="card blk xref"><summary><b>More options (optional)</b></summary><div class="frm frm--1" style="margin-top:14px">' + [{ t: 'Current employer', val: c.role === 'company' ? 'Brightwood North' : 'None', type: 'text' }, { t: 'What to move', type: 'radio', opts: ['All courses I added, with certificates and documents', 'Courses I added and their certificates', 'Only the certificates for courses I added'] /* J76 C-202: same rule as the text above */ }, { t: 'Start date with new employer', type: 'date' }, { t: 'Keep a copy with my old employer', type: 'select', opts: ['No', 'Yes, for 30 days'], help: 'Your old employer always keeps the records of the courses they gave you. This extra copy is only for the courses you added yourself and their certificates. After 30 days the copy is removed and they can no longer see it. Your own records are not affected.' /* J81 VTH-025: ours */ }, { t: 'I agree the courses I added can be shared with my new employer', type: 'check' }].map(UI.field).join('') + '</div></details>' }]) }) + '<p class="muted" style="margin:10px 0 0">A request expires after 7 days if they do not respond.</p>' }) +
+      UI.card({ t: 'How a transfer works', sub: 'Four steps, and nothing happens to your account until your new employer accepts.', tone: 'lav', body: '<ol class="lc-ol">' + [['You send the request', IND ? 'It goes straight to the employer you named. Nothing on your account changes yet.' : 'It goes straight to the employer you named. Your current employer is not told and is not affected.'], ['They decide in their own account', 'They open the request in VTH and accept or decline it. We email you either way.'], ['On accept, this is what moves', IND ? 'Courses you added yourself stay with you. Your new employer sees the training they allocate from then on.' : 'Courses you added yourself move with you. Training your current employer allocated stays on their records — your new employer will not see it.'], ['Your login does not change', 'Same email address, same password. Everything you have completed is still in your account and your certificates are still yours.']].map(function (x) { return '<li><b>' + x[0] + '</b><br><span class="muted">' + x[1] + '</span></li>'; }).join('') + '</ol>' }) + '</div>' +
+      UI.card({ t: 'Your transfer requests', body: UI.table({ id: 'teT', caption: 'Transfer requests', rows: rows, size: 5, ph: 'Search requests', filters: [{ k: 'st', t: 'Status', opts: ['Pending', 'Completed', 'Rejected', 'Cancelled', 'Expired'] }],
+        cols: [{ t: 'From', k: 'from' }, { t: 'To', f: function (r) { return '<b>' + r.to + '</b>'; } }, { t: 'Requested', k: 'on' }, { t: 'What', k: 'what' }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }],
+        acts: [{ t: 'Cancel request', ic: 'x', pop: 'teX', when: function (r) { return r.st === 'Pending'; } }] }) }) + '</div>';
+  }
+});
+</script>
+</body>
+</html>

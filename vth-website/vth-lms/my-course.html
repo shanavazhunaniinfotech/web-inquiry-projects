@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Internal Courses · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S18', path: '/my-course', title: 'Internal Courses', roles: ['sub'],
+  pops: {
+    mcContent: { code: 'S18', t: 'Course content', ic: 'book', wide: 1, body: '<ol class="ticks"><li>Welcome and fire procedures at Brightwood (video, 6 min)</li><li>Evacuation routes (PDF)</li><li>Using the fire panel (video, 4 min)</li><li>Quiz: 10 questions, pass mark 80%</li></ol>' },
+    mcReq: { code: 'S18', t: 'Request a course', ic: 'plus', body: function () { return '<p class="pop__lead">Can’t find what you need? Tell us and our team will look at building it.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'Course topic', req: 1 }, { t: 'Who is it for?', type: 'select', opts: ['All staff', 'Care staff', 'Managers', 'Kitchen staff'] }, { t: 'Details', type: 'textarea' }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Send request', kind: 'primary', done: 'Request sent.' }] }
+  },
+  render: function (c) {
+    var CAT = ['Induction', 'Policies and Procedures', 'Health and Safety', 'Clinical Skills', 'Kitchen and Housekeeping'];
+    var SECS = (window.VTH_SECTORS || []).map(function (x) { return x.name; }); /* J21 S-011: live Sectors filter */
+    var rows = ['Fire procedures at Brightwood', 'Our care values', 'Using the medication app', 'Night shift handover', 'Visitor policy', 'Lone working', 'Brightwood induction day 1', 'Brightwood induction day 2', 'Complaints handling', 'Using the hoist (Room 4)', 'Kitchen opening checks', 'Garden safety'].map(function (t, i) { return { id: i, t: t, l: 3 + i * 7 % 40, made: UI.data.date(i, 20), ord: 100 - i, cat: CAT[[2, 1, 3, 1, 1, 2, 0, 0, 1, 3, 4, 2][i]], sec: SECS[[0, 0, 0, 3, 5, 0, 3, 0, 5, 0, 3, 5][i] % SECS.length], st: i % 5 === 3 ? 'Inactive' : 'Active' }; });
+    var by = function (k, d) { return function (a, b) { return (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * d; }; };
+    return UI.head({ eyebrow: 'Courses', title: 'Internal courses', intro: 'Courses your organisation has made for its own staff.', acts: [{ t: 'Add Course', kind: 'primary', ic: 'plus', href: c.href('/my-course-add') }, { t: 'Request a course', pop: 'mcReq' }] }) +
+      UI.card({ t: 'My Courses', sub: rows.length + ' Courses Available', body: UI.xtable({ id: 'mc', xf: [{ k: 'sec', t: 'Sectors', opts: ['All sectors'].concat(SECS), f: 'sec' }], caption: 'Internal courses', rows: rows, ph: 'Search keywords', cols: [{ t: 'Course', f: function (r) { return '<b>' + r.t + '</b>'; } }, { t: 'Sector', k: 'sec' }, { t: 'Category', k: 'cat' }, { t: 'Learners', k: 'l', num: 1 }, { t: 'Created', k: 'made' }, { t: 'Status', f: function (r) { return UI.badge(r.st, r.st === 'Active' ? 'mint' : 'grey'); } }],
+        filters: [{ k: 'cat', t: 'Category', opts: CAT }, { k: 'st', t: 'Status', opts: ['Active', 'Inactive'] }], sorts: [{ t: 'Title A-Z', f: by('t', 1) }, { t: 'Title Z-A', f: by('t', -1) }, { t: 'Newly Added', f: by('ord', -1) }, { t: 'Oldest Added', f: by('ord', 1) }],
+        acts: /* J33 VTH-025 */ [{ t: 'Course content', s: 'Content', ic: 'book', pop: 'mcContent' }, { t: 'Edit', s: 'Edit', ic: 'edit', href: c.href('/my-course-add') }, { t: 'Delete', s: 'Delete', ic: 'trash', pop: 'confirmDelete', what: 'internal course' }], empty: 'No courses match your search.' }) });
+  }
+});
+</script>
+</body>
+</html>

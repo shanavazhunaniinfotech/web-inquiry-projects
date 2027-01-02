@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Learner Groups · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S8', path: '/company-learner-groups', title: 'Groups', roles: ['sub'],
+  pops: { lgMembers: { code: 'S8', t: function (c, op) { var r = LG.o.rows.filter(function (x) { return String(x.id) === (op && op.dataset.rid); })[0]; return UI.esc(r ? r.n : 'Night staff') + ' · learners'; }, ic: 'users', wide: 1, body: function () { return UI.table({ id: 'lgM', caption: 'Group learners', size: 5, rows: UI.data.people.slice(5, 19), select: true, bulk: [{ t: 'Remove from group', toast: 'Removed from group.' }], cols: [{ t: 'Learner', f: function (p) { return UI.person(p); } }, { t: 'Job role', k: 'role' }] }); }, acts: [{ t: 'Add learners', kind: 'ghost', toast: 'Pick learners to add.' }, { t: 'Done', kind: 'primary', close: 1 }] },
+    /* J33 VTH-007: one confirmation for one group or for all ticked groups; the rows go from the list */
+    lgDel: { code: 'S8', t: function (c, op) { var l = LG.pick(op); return l.length > 1 ? 'Delete these ' + l.length + ' groups?' : 'Delete this group?'; }, tone: 'coral', ic: 'trash', body: function (c, op) { var l = LG.pick(op); return '<p class="pop__lead">' + l.map(function (r) { return '<b>' + UI.esc(r.n) + '</b>'; }).join(', ') + '.</p><p class="pop__small">The learners stay in your account and keep their courses. You can’t undo this.</p>'; },
+      acts: function () { var n = LG.last.length; return [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: n > 1 ? 'Delete ' + n + ' groups' : 'Delete group', kind: 'danger', run: function () { var ids = LG.last.map(function (r) { return r.id; }); LG.o.rows = LG.o.rows.filter(function (r) { return ids.indexOf(r.id) < 0; }); LG.o.sel = {}; UI.redraw('lg'); }, done: n > 1 ? n + ' groups deleted.' : 'Group deleted.' }]; } } },
+  render: function (c) {
+    var D = UI.data;
+    window.LG = { pick: function (op) { if (!op || !op.dataset) return LG.last; return LG.last = LG.o.rows.filter(function (r) { return op.dataset.lgmany ? LG.o.sel[r.id] : String(r.id) === op.dataset.rid; }); }, last: [] };
+    var g = [['Night staff', 14, 'Mandatory refresher pack'], ['New starters Dec 2026', 9, 'Care Certificate'], ['Leeds team', 41, 'None'], ['Senior carers', 18, 'Leadership pack'], ['Medication trained', 22, 'Medication Competency'], ['Kitchen staff', 6, 'Food Hygiene'], ['Bank staff', 27, 'Mandatory refresher pack'], ['Activities team', 5, 'None'], ['Weekend team', 16, 'None'], ['Dementia unit', 19, 'Dementia pack'], ['Admin', 4, 'GDPR']].map(function (x, i) { var lead = D.people[(i * 11 + 2) % 60], names = []; for (var k = 0; k < Math.min(3, x[1]); k++) names.push(D.people[(i * 5 + k * 7) % 60].name); return { id: i, n: x[0], c: x[1], path: x[2], made: D.date(i, 9), contact: lead.name, cmail: lead.email, names: names }; });
+    return '<style>#view [data-table="lg"] td{overflow-wrap:break-word}</style>' + UI.head({ eyebrow: 'Learners', title: 'Learner Group', intro: 'This feature allows you to group learners together to allocate them training' /* S-063: live title and text */, acts: [{ t: 'Add Group', kind: 'primary', ic: 'plus', href: c.href('/add-new-company-learner-group') }] }) +
+      UI.table(LG.o = { id: 'lg', caption: 'Learner groups', rows: g, ph: 'Search groups, contacts or learners', select: true, bulkOn: 1, bulkUnit: 'group(s)', bulk: [{ t: 'Delete selected', kind: 'danger', ic: 'trash', pop: 'lgDel', attr: ' data-lgmany="1"' }], empty: 'No groups match your search.',
+        cols: [{ t: 'Group Name', f: function (r) { return '<b>' + r.n + '</b>'; } }, { t: 'Contact', f: function (r) { return r.contact + '<br><small class="muted">' + r.cmail + '</small>'; } }, { t: '# Of Learners', k: 'c', num: 1 },
+          { t: 'Learners name', f: function (r) { return r.names.join(', ') + (r.c > 3 ? ' <small class="muted">+' + (r.c - 3) + ' more</small>' : ''); } }, { t: 'Learning path', k: 'path' }, { t: 'Created', k: 'made' }],
+        /* J33 VTH-012: Action last, each icon with its name */
+        acts: [{ t: 'See learners', s: 'Learners', ic: 'users', pop: 'lgMembers' }, { t: 'Edit group', s: 'Edit', ic: 'edit', href: c.href('/add-new-company-learner-group') }, { t: 'Delete group', s: 'Delete', ic: 'trash', pop: 'lgDel' }] });
+  }
+});
+</script>
+</body>
+</html>

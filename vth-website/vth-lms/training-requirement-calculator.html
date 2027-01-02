@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Training Requirement Calculator · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="../version-1/prices.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S28 / M Calculator', path: '/training-requirement-calculator', title: 'Training Requirement Calculator', roles: ['master', 'sub'],
+  pops: {
+    /* QA FIX 4: the result is driven by the 5 answers. Prices come only from the client's sector lists (version-1/prices.js); sectors without a list show "Price on request". */
+    trcRec: { code: 'S28', t: 'Recommended training', ic: 'award', wide: 1, body: function () {
+      var q = function (n) { var x = document.querySelector('.trc [name="' + n + '"]:checked'); return x ? x.value : ''; };
+      var sect = q('trcSect') || 'Adult Care', N = Math.max(1, parseInt((document.getElementById('trcN') || {}).value, 10) || 1), host = q('trcHost') === 'Yes', type = q('trcType') || 'Credits', f2f = q('trcF2f') === 'Yes';
+      var slug = sect.toLowerCase().replace(/[’']/g, '').replace(/&/g, 'and').replace(/\s+/g, '-'), list = ((window.VTH_PRICES || {})[slug] || {}).COMPANY || [];
+      var price = function (re) { var x = list.filter(function (b) { return re.test(b.t); })[0]; return x ? x.p : null; }, money = UI.data.money, half = Math.ceil(N / 2);
+      var rows = [['Safeguarding (' + sect + ')', N, 'Mandatory'], ['Health and Safety', N, 'Mandatory'], ['Fire Safety', N, 'Mandatory'], ['Infection Prevention and Control', N, 'Mandatory'], ['Equality, Diversity and Inclusion', half, 'Recommended for your sector']];
+      if (f2f) rows.push(['Moving and Handling (practical)', N, 'Virtual or at venue (F2F)'], ['First Aid at Work', Math.max(1, Math.ceil(N / 10)), 'Virtual or at venue (F2F)']);
+      var online = rows.filter(function (r) { return !/F2F/.test(r[2]); }).reduce(function (a, r) { return a + r[1]; }, 0), f2fN = rows.filter(function (r) { return /F2F/.test(r[2]); }).reduce(function (a, r) { return a + r[1]; }, 0);
+      var bundle, cost;
+      if (type === 'Credits') { bundle = 'Credits · ' + online + ' credits for ' + sect; cost = price(/^Credits$/) != null ? money(online * price(/^Credits$/)) + ' + VAT (' + money(price(/^Credits$/)) + ' per credit)' : 'Price on request'; }
+      else if (type === 'Subscriptions') { bundle = 'Subscriptions · ' + N + ' learner' + (N > 1 ? 's' : '') + ' for 12 months (' + sect + ')'; cost = price(/^Subscriptions$/) != null ? money(N * price(/^Subscriptions$/)) + ' + VAT (' + money(price(/^Subscriptions$/)) + ' per learner)' : 'Price on request'; }
+      else if (type === 'Premium Value') { bundle = 'Premium Value · ' + N + ' learner' + (N > 1 ? 's' : '') + ' (' + sect + ')'; cost = price(/Premium Value/) != null ? money(N * price(/Premium Value/)) + ' + VAT (' + money(price(/Premium Value/)) + ' per learner)' : 'Price on request'; }
+      else { bundle = 'Multi Credits · ' + online + ' credits across your sectors'; cost = 'Price on request'; }
+      var kv = [['Sector', UI.esc(sect)], ['Projected learners', String(N)], ['Suggested bundle', UI.esc(bundle)], ['Estimated cost', cost]];
+      if (f2f) kv.push(['Virtual or at venue', f2fN + ' places · 25% discount with this purchase · price on request']);
+      if (host) kv.push(['Host your own course', 'Internal credits · price on request']);
+      /* J33 VTH-040: ticked = the calculation is kept in Recent calculations; not ticked = nothing is kept */
+      var keep = (document.getElementById('trcSave') || {}).checked, sv = []; if (keep) { try { sv = JSON.parse(localStorage.getItem('j33Calc') || '[]'); var me = { n: document.getElementById('trcTitle').value.trim(), s: sect, st: N, ty: type, cost: cost.split(' + VAT')[0], at: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }; if (JSON.stringify(sv[0]) !== JSON.stringify(me)) sv.unshift(me); localStorage.setItem('j33Calc', JSON.stringify(sv.slice(0, 20))); } catch (e) {} }
+      return UI.note(keep ? 'Saved to <a class="lnk" href="' + LMSAPP.ctx().href('/listing') + '">Recent calculations</a>.' : 'Not saved. Tick “Save, Return Or Do Another Calculation” to keep it.', keep ? 'mint' : 'violet', keep ? 'check' : 'help') + '<div style="height:12px"></div>' + UI.table({ id: 'trcR', caption: 'Recommended', size: 7, search: false, rows: rows.map(function (r, i) { return { id: i, c: r[0], n: r[1], w: r[2] }; }), cols: [{ t: 'Course', k: 'c' }, { t: 'Learners', k: 'n', num: 1 }, { t: 'Why', k: 'w' }] }) + UI.kv(kv); }, acts: [{ t: 'Request more info', kind: 'ghost', go: 'trcInfo' }, { t: 'Add to cart', kind: 'primary', done: 'Added to your cart.' }] },
+    trcInfo: { code: 'S28', t: 'Request more information', ic: 'chat', body: function () { return UI.form({ cols: 1, submit: false, fields: [{ t: 'Best time to call', type: 'select', opts: ['Morning', 'Afternoon'] }, { t: 'Question', type: 'textarea' }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Send', kind: 'primary', done: 'Sent. We’ll be in touch within 1 working day.' }] }
+  },
+  /* J14 VTH-035/043: the live calculator (05-calculator): one form, title + 5 numbered questions, 24 sectors in live order, T&C, Need Further Assistance, Reset / Calculate. Our result pop-up stays. */
+  render: function (c) {
+    var SECT = ['Foster Care', 'Leaving Care', 'Children’s Home', 'Education', 'Children Services', 'Early Years', 'Social Worker Children', 'Childminders', 'Adult Care', 'Workplace Professionals', 'Adult Social Worker', 'Children’s Social Worker', 'Family Assessment Centre', 'General Practice', 'Pharmacist', 'Opticians', 'Dentists', 'Housing', 'Nursing', 'Parental', 'Leadership & Management', 'Employment Support', 'Nannies', 'Special Needs'];
+    var P = UI.data.people.filter(function (p) { return p.status !== 'Archived'; }), act = P.filter(function (p) { return p.status === 'Active'; }).length;
+    var Q = function (n, t, body, extra) { return '<fieldset class="trc-q"><legend><span class="trc-q__l"><span class="trc-q__n">' + n + '</span><span class="trc-q__t">' + t + '&nbsp;<b class="req" aria-hidden="true">*</b>' + (extra ? ' ' + extra : '') + '</span></span></legend>' + body + '</fieldset>'; };
+    var R = function (name, opts) { return '<div class="rads">' + opts.map(function (o) { return '<label class="opt opt--sm"><input type="radio" name="' + name + '" value="' + UI.esc(o) + '" required> ' + UI.esc(o) + '</label>'; }).join('') + '</div>'; };
+    /* J33 VTH-041: live's own tips only repeat the bundle name, so these short explanations are ours (same words as our Shop) */
+    var TB = [['Credits', 'Credits are designed to be used on any individual subject within a set sector. Credits can be reused if the course is not started. Credits never expire.'], ['Subscriptions', 'Subscriptions expire after 12 months and give each learner unlimited access to set bundles of subjects based on their sector.'], ['Premium Value', 'Every mandatory course for your sector, for a year.'], ['Multi Credits', 'One bundle of credits you can use across several sectors.']];
+    var tiles = '<div class="trc-sect" role="radiogroup" aria-label="Sector">' + SECT.map(function (x, i) { return '<label class="trc-tile"><input type="radio" name="trcSect" value="' + UI.esc(x) + '" required><span class="trc-tile__ic" aria-hidden="true">' + UI.icon('book') + '</span><span>' + UI.esc(x) + '</span></label>'; }).join('') + '</div>';
+    var form = '<form class="frm frm--1 trc" novalidate data-form data-okpop="trcRec">' +
+      '<label class="fld" for="trcTitle"><span class="fld__l">Title <b class="req" aria-hidden="true">*</b></span><input id="trcTitle" required placeholder="Enter title"></label>' +
+      Q(1, 'Pick sectors for online training', tiles) +
+      Q(2, 'Projected learners over the next 12 months?', '<input type="number" min="1" id="trcN" required placeholder="Enter number" aria-label="Projected learners"><small class="fld__h">You currently have ' + P.length + ' learners: ' + act + ' active, and ' + (P.length - act) + ' inactive (not logged in from last 90 days)</small>') +
+      Q(3, 'Would you like credits to host your own course?', R('trcHost', ['Yes', 'No']), ' <button type="button" class="lnk" data-pop="trcInfo">(Request more info)</button>') +
+      Q(4, 'What type of bundle do you want to buy?', '<div class="rads trc-b">' + TB.map(function (o) { return '<span class="trc-o"><label class="opt opt--sm"><input type="radio" name="trcType" value="' + o[0] + '" required> ' + o[0] + '</label>' + UI.info(o[1], o[0]) + '</span>'; }).join('') + '</div>' /* J33 VTH-041 */) +
+      Q(5, 'Would you like to book some virtual or at venue training with a 25% discount only available within this purchase?', R('trcF2f', ['Yes', 'No'])) +
+      '<label class="chk chk--box"><input type="checkbox" id="trcTc" required> I agree to the <button type="button" class="lnk" data-pop="terms">terms and conditions</button></label>' +
+      '<style>.trc-o{display:inline-flex;align-items:center;gap:4px}.trc-sv{display:flex;width:100%;margin-bottom:14px}.trc-foot .frm__a{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}</style><div class="trc-foot"><label class="chk chk--box trc-sv"><input type="checkbox" id="trcSave" checked> Save, Return Or Do Another Calculation</label><div class="frm__a"><button type="reset" class="btn btn--white" data-toast="Calculator cleared.">Reset</button><button type="submit" class="btn btn--primary">Calculate</button></div></div></form>';
+    return UI.head({ eyebrow: 'Shop', title: 'Training requirement calculator', intro: 'Answer five questions and we’ll suggest the bundle that fits your team.' }) +
+      UI.tabs({ id: 'trcV', label: 'Calculator', items: [
+        { t: 'Calculator', body: '<div class="row2">' + UI.card({ t: 'Your training needs', body: form }) +
+          '<div class="stack">' + UI.card({ t: 'Need further assistance?', body: '<p class="muted">If you’re unsure about the calculator results or want personalised help.</p><a class="btn btn--sm btn--white" href="https://support.vocationaltraininghub.com/hc/en-us/requests/new" target="_blank" rel="noopener">Raise a ticket<span class="sr-only"> (opens in a new tab)</span></a>' }) + UI.note('Based on CQC and Skills for Care guidance. Your own policies may need more.', 'violet', 'help') + '</div></div>' },
+        { t: 'Saved Searches', href: c.href('/listing') } /* S-065: live tab name; opens the list */
+      ] });
+  },
+  mount: function (v) { v.addEventListener('click', function (e) { var b = e.target.closest('[data-tabs="trcV"] [data-href]'); if (b) { e.stopPropagation(); location.href = b.dataset.href; } }, true); }
+});
+</script>
+</body>
+</html>

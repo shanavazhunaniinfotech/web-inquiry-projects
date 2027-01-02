@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Checkout · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms-shop.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+/* J21: card details are needed only when paying by card */
+document.addEventListener('change', function (e) { var r = e.target; if (!r.closest || r.type !== 'radio' || !document.getElementById('coNum') || !r.closest('form').contains(document.getElementById('coNum'))) return; var card = /^Card/.test(r.value); ['coNum', 'coExp', 'coNam', 'coCvv'].forEach(function (i) { var x = document.getElementById(i); x.required = card; UI.setErr(x, ''); x.closest('.fld').hidden = !card; }); });
+/* J74 C-158 to C-161: what was typed in Billing details, the learners added and the way to pay are kept in this tab (never the card details); every card field says what is wrong under it */
+var CO = { st: null, $: function (id) { return document.getElementById(id); }, CARD: ['coNum', 'coExp', 'coNam', 'coCvv'],
+  key: function () { return 'coForm:' + LMSAPP.ctx().role; },
+  load: function (role) { if (!CO.st) { try { CO.st = JSON.parse(sessionStorage.getItem('coForm:' + role) || 'null'); } catch (e) {} CO.st = CO.st || { f: {}, pay: 'Card', l: [] }; } return CO.st; },
+  save: function () { try { sessionStorage.setItem(CO.key(), JSON.stringify(CO.st)); } catch (e) {} },
+  err: function (x, typing) { var v = x.value.trim(), d = v.replace(/\s/g, ''), m;
+    if (x.id === 'coNum') return !d ? (typing ? '' : 'Enter your card number.') : /\D/.test(d) ? 'Use numbers only.' : d.length > 19 ? 'This card number is too long.' : d.length < 13 && !typing ? 'This card number is too short. Enter all the digits on your card.' : '';
+    if (x.id === 'coExp') { if (!d) return typing ? '' : 'Enter the expiry date.'; if (/[^\d\/]/.test(d)) return 'Use numbers only, as MM / YY.'; m = /^(\d{2})\/?(\d{0,2})$/.exec(d); if (m && (+m[1] < 1 || +m[1] > 12)) return 'The month must be between 01 and 12.'; if (!m || m[2].length < 2) return typing ? '' : 'Enter the expiry date as MM / YY.'; var n = new Date(); return 2000 + +m[2] < n.getFullYear() || (2000 + +m[2] === n.getFullYear() && +m[1] < n.getMonth() + 1) ? 'This card has expired.' : ''; }
+    if (x.id === 'coNam') return !v ? (typing ? '' : 'Enter the name shown on the card.') : /\d/.test(v) ? 'Enter the name as it is on the card, without numbers.' : '';
+    if (x.id === 'coCvv') return !d ? (typing ? '' : 'Enter the 3 or 4 digit security code.') : /\D/.test(d) ? 'Use numbers only.' : d.length < 3 && !typing ? 'The CVV is 3 or 4 digits.' : '';
+    if (!v) return x.required && !typing ? (x.id === 'coEmail' ? 'Enter your email address.' : 'Enter your name.') : '';
+    return x.type === 'email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && !typing ? 'Please enter a valid email address.' : ''; },
+  bill: function () { return ['coName', 'coEmail'].map(CO.$); },
+  check: function (xs) { var bad = xs.filter(function (x) { if (x.closest('.fld').hidden) return false; var t = CO.err(x); UI.setErr(x, t); return t; }); if (bad.length) { bad[0].focus(); LMSAPP.toast(bad.length === 1 ? CO.err(bad[0]) : 'Please check the ' + bad.length + ' fields marked in red.'); } return !bad.length; },
+  step: function (n) { [].forEach.call(document.querySelectorAll('.steps--go li'), function (li, i) { li.classList.toggle('is-on', i === n - 1); var b = li.querySelector('button'); if (i === n - 1) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); },
+  lrn: function () { var l = CO.st.l; return l.length ? '<ul class="list colrn">' + l.map(function (p, i) { return '<li><span><b>' + UI.esc(p.n) + '</b><small class="muted">' + UI.esc(p.e) + '</small></span><button type="button" class="iconb" data-colrm="' + i + '" aria-label="Remove ' + UI.esc(p.n) + '" title="Remove">' + UI.icon('trash') + '</button></li>'; }).join('') + '</ul>' : '<p class="muted">Optional: add the learners who’ll use these courses.</p>'; },
+  draw: function () { CO.$('coLrn').innerHTML = CO.lrn(); CO.save(); document.dispatchEvent(new CustomEvent('lmsshop')); } };
+document.addEventListener('input', function (e) { var x = e.target; if (!x.id || !/^co(Num|Exp|Nam|Cvv|Name|Org|Email|Phone|Addr|Post|Vat)$/.test(x.id)) return;
+  if (CO.CARD.indexOf(x.id) < 0) { CO.st.f[x.id] = x.value; CO.save(); }
+  else if (x.selectionStart === x.value.length && !/[^\d\s\/]/.test(x.value)) { var d = x.value.replace(/\D/g, '');
+    if (x.id === 'coNum') x.value = d.replace(/(\d{4})(?=\d)/g, '$1 ');
+    if (x.id === 'coExp' && !/delete/.test(e.inputType || '')) x.value = d.length > 1 ? d.slice(0, 2) + ' / ' + d.slice(2, 4) : d; }
+  UI.setErr(x, CO.err(x, !document.getElementById(x.id + 'E'))); });
+document.addEventListener('focusout', function (e) { var x = e.target; if (x.id && /^co(Num|Exp|Nam|Cvv|Email)$/.test(x.id) && x.value.trim()) UI.setErr(x, CO.err(x)); });
+document.addEventListener('submit', function (e) { var f = e.target; if (!f.dataset || f.dataset.okpop !== 'coOk') return;
+  if (!CO.check(CO.bill().concat(CO.CARD.map(CO.$)))) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+PAGE({
+  id: 'I14 Checkout', path: '/shop/checkout', title: 'Checkout', roles: ['master', 'sub', 'company', 'individual'], near: ['/shop'],
+  pops: {
+    coLearner: { code: 'I14', t: 'Add a learner', ic: 'user', body: function () { return UI.form({ cols: 1, submit: false, fields: [{ t: 'Name', id: 'colN', req: 1 }, { t: 'Email', id: 'colE', type: 'email', req: 1 }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Add learner', kind: 'primary', run: function () { if (!UI.popOk()) return false; var n = CO.$('colN').value.trim(), e = CO.$('colE').value.trim(); if (CO.st.l.some(function (p) { return p.e.toLowerCase() === e.toLowerCase(); })) { CO.$('colE').classList.add('is-bad'); CO.$('colE').focus(); LMSAPP.toast('This learner is already on the order.'); return false; } CO.st.l.push({ n: n, e: e }); CO.draw(); }, done: 'Learner added to this order.' }] },
+    coAlloc: { code: 'I14', t: 'Allocate courses now?', ic: 'bag', body: function () { return '<p class="pop__lead">Give the courses in this order to learners straight after payment.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'Learners', type: 'select', opts: CO.st.l.map(function (p) { return p.n; }).concat(UI.data.people.slice(0, 8).map(function (p) { return p.name; })) }, { t: 'Allocate after payment', type: 'switch', val: 1 }] }); }, acts: [{ t: 'Not now', kind: 'ghost', close: 1 }, { t: 'Save', kind: 'primary', done: 'Saved.' }] },
+    coOk: { code: 'I14', t: 'Order placed', tone: 'mint', ic: 'check', place: 'page', body: function () { return LMSSHOP.orderHTML(); }, acts: function (c) { return [{ t: 'View purchase log', kind: 'ghost', href: c.href('/shop/purchase-log/credits') }, { t: 'Done', kind: 'primary', href: c.href('/shop') }]; } }
+  },
+  /* J74 C-161: the order keeps its learners, and placing it opens the Purchase Log with the order on top */
+  orderInfo: function () { return { learners: CO.st.l.map(function (p) { return p.n; }) }; },
+  afterOrder: function (o) { try { sessionStorage.removeItem(CO.key()); sessionStorage.setItem('lmsPlaced', o.no); } catch (e) {} var k = o.items[0].k; return LMSAPP.href(k === 'f2f-credits' ? '/shop/purchase-log/f2f-credits' : '/shop/purchase-log/credits?type=' + (k || 'credits')); },
+  mount: function (v) { if (!CO.$('coNum')) return; CO.$('coNum').maxLength = 23; CO.$('coExp').maxLength = 7; CO.$('coCvv').maxLength = 4; CO.CARD.forEach(function (i) { if (i !== 'coNam') CO.$(i).inputMode = 'numeric'; });
+    var r = v.querySelector('input[type=radio]:checked'), pay = CO.$('coNum').closest('.card'); if (!/^Card/.test(r.value)) r.dispatchEvent(new Event('change', { bubbles: true }));
+    v.addEventListener('change', function (e) { if (e.target.type === 'radio') { CO.st.pay = e.target.value; CO.save(); } });
+    v.addEventListener('focusin', function (e) { if (e.target.closest('.steps')) return; if (pay.contains(e.target)) CO.step(3); else if (e.target.closest('.stack')) CO.step(2); });
+    v.addEventListener('click', function (e) { var s = e.target.closest('[data-costep]'), x = e.target.closest('[data-colrm]'); if (x) { CO.st.l.splice(+x.dataset.colrm, 1); CO.draw(); LMSAPP.toast('Learner removed from this order.'); return; } if (!s) return;
+      if (s.dataset.costep === '3' && !CO.check(CO.bill())) return; var to = s.dataset.costep === '3' ? pay : CO.$('coName').closest('.card'); to.scrollIntoView({ behavior: 'smooth', block: 'start' }); CO.step(+s.dataset.costep); var f = s.dataset.costep === '3' ? pay.querySelector('input[type=radio]:checked') : CO.$('coName'); f.focus({ preventScroll: true }); }); },
+  render: function (c) { var F = CO.load(c.role).f, fv = function (id, d) { return F[id] != null ? F[id] : d; };
+    var items = LMSSHOP.items(), Tt = LMSSHOP.totals(items);
+    var head = UI.head({ eyebrow: 'Shop', title: 'Checkout', parent: 1 });
+    if (!items.length) return head + '<section class="card blk"><div class="empty"><b>Your cart is empty</b><p>Add a bundle from the Shop first.</p><a class="btn btn--sm btn--primary" href="' + c.href('/shop') + '">Go to the Shop</a></div></section>';
+    function summary() {
+      var T = LMSSHOP.totals(), P = LMSSHOP.promo();
+      return '<h2>Order summary</h2>' + (LMSSHOP.isBuyNow() ? '<p class="pop__small">Buying now: this item only. Your cart is unchanged.</p>' : '') + '<ul class="list">' + LMSSHOP.items().map(function (i) { return '<li><span>' + UI.esc(i.t) + (i.q > 1 ? ' × ' + i.q : '') + '</span><b>' + UI.data.money(i.price * i.q) + '</b></li>'; }).join('') + '</ul>' +
+        '<div class="promo"><label class="fld" for="coPromo"><span>Promo code</span><input id="coPromo" placeholder="e.g. CARE10" value="' + (P ? P.code : '') + '" aria-describedby="coPromoMsg"></label><button type="button" class="btn btn--sm btn--white" data-promo="coPromo">' + (P ? 'Remove' : 'Apply') + '</button></div>' +
+        '<p class="pop__small promo__msg' + (P ? ' is-ok' : '') + '" id="coPromoMsg" aria-live="polite">' + (P ? 'Code ' + P.code + ' applied: ' + P.pct + '% off.' : 'Demo codes: CARE10 (10% off), VTH15 (15% off).') + '</p>' +
+        UI.kv([['Subtotal', UI.data.money(T.sub)]].concat(T.disc ? [['Promo (' + P.code + ')', '−' + UI.data.money(T.disc)]] : []).concat([['VAT (20%)', UI.data.money(T.vat)], ['Total', '<b>' + UI.data.money(T.tot) + '</b>']])) + (CO.st.l.length ? '<p class="pop__small"><b>Learners on this order:</b> ' + CO.st.l.map(function (p) { return UI.esc(p.n); }).join(', ') + '</p>' : '');
+    }
+    document.addEventListener('lmsshop', function (e) { var a = document.getElementById('coSum'), dt = e.detail || {}; if (!a || dt.placed) return; if (!LMSSHOP.items().length) { location.reload(); return; } a.innerHTML = summary(); var sb = document.querySelector('#main .frm [type=submit]'); if (sb) sb.textContent = 'Place order · ' + UI.data.money(LMSSHOP.totals().tot); var f = a.querySelector('[data-promo]'); if (f && dt.focus) f.focus(); });
+    return head + '<ol class="steps steps--go" aria-label="Checkout steps"><li><button type="button" data-pop="cart"><b>1</b>Cart</button></li><li class="is-on"><button type="button" data-costep="2" aria-current="step"><b>2</b>Details</button></li><li><button type="button" data-costep="3"><b>3</b>Payment</button></li></ol><div style="height:20px"></div>' +
+      '<div class="row2"><div class="stack">' + UI.card({ t: 'Billing details', body: UI.form({ cols: 2, submit: false, fields: [{ t: 'Name', id: 'coName', val: fv('coName', c.R.name), req: 1 }, { t: 'Organisation', id: 'coOrg', val: fv('coOrg', c.learner ? '' : 'Brightwood Care Group') }, { t: 'Email', id: 'coEmail', type: 'email', req: 1, val: fv('coEmail', c.R.email) }, { t: 'Phone', id: 'coPhone', type: 'tel', val: fv('coPhone', '') }, { t: 'Address', id: 'coAddr', full: 1, val: fv('coAddr', '14 Park Row, Leeds') }, { t: 'Postcode', id: 'coPost', val: fv('coPost', 'LS1 5HD') }, { t: 'VAT number', id: 'coVat', ph: 'Optional', val: fv('coVat', '') }] }) }) +
+      UI.card({ t: 'Learners on this order', acts: [{ t: 'Add learner', ic: 'plus', pop: 'coLearner' }, { t: 'Allocate courses', pop: 'coAlloc' }], body: '<div id="coLrn" aria-live="polite">' + CO.lrn() + '</div>' }) +
+      UI.card({ t: 'Payment', body: UI.form({ cols: 2, submit: 'Place order · ' + UI.data.money(Tt.tot), okPop: 'coOk', fields: [{ t: 'Pay with', type: 'radio', full: 1, opts: ['Card', 'PayPal', 'Invoice (pay within 30 days)'], val: CO.st.pay }, { t: 'Card number', req: 1, id: 'coNum', ph: '1234 1234 1234 1234' }, { t: 'Expiry', req: 1, id: 'coExp', ph: 'MM / YY' }, { t: 'Name On Card', req: 1, id: 'coNam', ph: 'Card holder name' }, { t: 'CVV', req: 1, id: 'coCvv', ph: '123' }, { t: 'Save this card for future payment.', type: 'check', full: 1 }, { t: 'I agree to the <a href="#" class="lnk" data-pop="buyTerms">Terms & Conditions</a>', type: 'check', req: 1, full: 1 }] }) + '<p class="pop__small"><button type="button" class="lnk" data-pop="buyTerms">Terms & Conditions</button> · Please only press “Place order” once and wait for the transaction to complete.</p>' }) + '</div>' +
+      '<aside class="card blk sumbox" id="coSum">' + summary() + '</aside></div>';
+  }
+});
+</script>
+</body>
+</html>

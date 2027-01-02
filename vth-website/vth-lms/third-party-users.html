@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Third Party Users · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+PAGE({
+  id: 'S42 List', path: '/third-party-users', title: 'Third Party Users', roles: ['sub'], menu: '/add-third-party-user', parent: ['Third Party Sub Account Users', '/add-third-party-user'],
+  render: function (c) {
+    var rows = [['Amy Clarke', 'CarePlus Staffing', 'Agency', 14], ['Joanne Price', 'Price Training Ltd', 'Trainer', 32], ['Mark Hill', 'Hill Consulting', 'Consultant', 0], ['Lena Novak', 'CarePlus Staffing', 'Agency', 9], ['Tom Reed', 'QA Audit Co', 'Auditor', 120], ['Ravi Shah', 'Bright Futures', 'Trainer', 18]].map(function (r, i) { return { id: i, n: r[0], o: r[1], r: r[2], l: r[3], st: i === 2 ? 'Invited' : 'Active' }; });
+    return UI.head({ eyebrow: 'System', title: 'Third party users', acts: [{ t: 'Add user', kind: 'primary', ic: 'plus', href: 'add-third-party-user.html' }] }) +
+      UI.table({ id: 'tpu', caption: 'Third party users', rows: rows, ph: 'Search', cols: [{ t: 'Name', f: function (r) { return '<b>' + r.n + '</b>'; } }, { t: 'Organisation', k: 'o' }, { t: 'Role', k: 'r' }, { t: 'Learners', k: 'l', num: 1 }, { t: 'Status', f: function (r) { return UI.badge(r.st); } }], acts: [{ t: 'Allocate learners', ic: 'users', href: 'allocate-learner-to-third-party.html' }, { t: 'Remove', ic: 'trash', pop: 'confirmDelete', what: 'third party user' }] });
+  }
+});
+</script>
+</body>
+</html>

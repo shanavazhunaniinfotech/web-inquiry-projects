@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Policies & Procedures · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+/* learners a policy was sent to: signed off (so seen), seen only, or not seen. The table's "Read and signed" % comes from the same rows. */
+function POLL(r) { if (r.lr) return r.lr; var D = UI.data, h = r.id.charCodeAt(1) * 3 + (r.id.charCodeAt(0) === 105 ? 7 : 0), n = 14 + h % 12;
+  return (r.lr = Array.from({ length: n }, function (_, i) { var p = D.people[(h * 5 + i * 3) % 120], k = (i * 7 + h) % 10, st = k < 6 + h % 3 ? 2 : k < 9 ? 1 : 0; return { id: i, name: p.name, user: p.user, code: p.code, seen: st ? D.date(i % 9, 3) : 'No', sign: st === 2 ? D.date(i % 9, 2) : 'No', st: st }; })); }
+function POLPC(r) { var l = POLL(r); return Math.round(l.filter(function (x) { return x.st === 2; }).length / l.length * 100); }
+/* J21 point 35: live pie = slices in the order Seen, Signed Off, Not seen; hovering one lifts it, dims the others and shows its label */
+function POLPIE(L, n) { var at = 0, pt = function (d) { var r = (d - 90) * Math.PI / 180; return (60 + 50 * Math.cos(r)).toFixed(2) + ' ' + (60 + 50 * Math.sin(r)).toFixed(2); };
+  return '<div class="polc__pie"><svg viewBox="0 0 120 120" role="group" aria-label="Compliance Percentage">' + L.filter(function (x) { return x[1]; }).map(function (x) { var s = at, e = at += x[1] / n * 360, t = (x[1] / n * 100).toFixed(2) + '%';
+    return '<path tabindex="0" role="img" aria-label="' + x[0] + ', Compliance: ' + t + '" data-pie="' + x[0] + '|' + t + '" style="fill:var(--' + x[2] + ')" d="' + (x[1] === n ? 'M60 10A50 50 0 1 1 59.99 10Z' : 'M60 60L' + pt(s) + 'A50 50 0 ' + (e - s > 180 ? 1 : 0) + ' 1 ' + pt(e) + 'Z') + '"/>'; }).join('') + '</svg><div class="polc__tip" aria-hidden="true" hidden></div></div>'; }
+['mouseover', 'mousemove', 'focusin', 'click', 'mouseout', 'focusout'].forEach(function (ev) { document.addEventListener(ev, function (e) { var s = e.target.closest && e.target.closest('[data-pie]'); if (!s) return; var box = s.closest('.polc__pie'), tip = box.querySelector('.polc__tip');
+  if (/out$/.test(ev)) { tip.hidden = true; return; }
+  var d = s.getAttribute('data-pie').split('|'), r = box.getBoundingClientRect(), k = s.getBoundingClientRect(), m = ev !== 'focusin'; tip.innerHTML = d[0] + '<b>Compliance: ' + d[1] + '</b>'; tip.hidden = false;
+  tip.style.left = (m ? e.clientX : k.left + k.width / 2) - r.left + 'px'; tip.style.top = (m ? e.clientY : k.top + k.height / 2) - r.top - 12 + 'px'; }); });
+function POLB(c, op) { var M = window.POLBY || {}, r = M[op && op.dataset.rid] || M[Object.keys(M)[0]]; if (!r) return ''; var l = POLL(r), n = l.length, cnt = function (s) { return l.filter(function (x) { return x.st === s; }).length; }, sg = cnt(2), se = cnt(1), no = cnt(0), p = function (x) { return Math.round(x / n * 1000) / 10; };
+  var lh = c.href('/edit-learner-details'); window.POLCUR = r;
+  return UI.note('This policy must be signed off before completing the course.', 'violet', 'help') + '<div style="height:14px"></div><div class="polc"><section><h3>Policy Details</h3>' + UI.kv([['Policy name', UI.esc(r.t)], ['Policy type', UI.esc(r.ty)], ['Applied to', r.ap ? UI.esc(r.ap) : 'Assigned learners and groups'], ['Created by', UI.esc(r.by)], ['Created on', r.on]]) +
+    '<div class="polc__f">' + LMS_IC('file') + '<span>' + UI.esc(r.t.toLowerCase().replace(/[^a-z0-9]+/g, '-')) + '.pdf</span><button type="button" class="btn btn--sm btn--white" data-poldl="' + r.id + '">' + LMS_IC('download') + 'Download Pdf</button></div></section>' +
+    '<section><h3>Compliance Percentage</h3><div class="polc__p">' + POLPIE([['Seen', se, 'yellow'], ['Signed Off', sg, 'mint'], ['Not seen', no, 'coral']], n) + '<ul class="polc__l">' + [['Seen', se, 'yellow'], ['Signed Off', sg, 'mint'], ['Not seen', no, 'coral']].map(function (x) { return '<li><i style="background:var(--' + x[2] + ')"></i>' + x[0] + ' <b>' + p(x[1]) + '%</b> <small class="muted">' + x[1] + ' of ' + n + '</small></li>'; }).join('') + '</ul></div></section></div>' +
+    UI.table({ id: 'pcV', caption: 'Learners', size: 6, rows: l.map(function (x, i) { return Object.assign({ no: i + 1 }, x); }), ph: 'Search learner, username or code', empty: 'No Records Found', tools: [{ t: 'Export as csv', ic: 'download', attr: ' data-polcsv="1"' }],
+      cols: [{ t: 'Sr No', k: 'no', num: 1 }, { t: 'Learner', f: function (x) { return '<a class="lnk" href="' + lh + (lh.indexOf('?') > -1 ? '&' : '?') + 'learner=' + encodeURIComponent(x.user) + '"><b>' + UI.esc(x.name) + '</b></a>'; } }, { t: 'Username', k: 'user' }, { t: 'Unique Code', f: function (x) { return '<code>' + x.code + '</code>'; } }, { t: 'Seen', f: function (x) { return x.seen === 'No' ? UI.badge('No', 'coral') : x.seen; } }, { t: 'Signed Off', f: function (x) { return x.sign === 'No' ? UI.badge('No', 'coral') : x.sign; } }] }); }
+function POLDL(id) { var r = (window.POLBY || {})[id]; if (r) UI.doc(r.t, [['Policy type', r.ty], ['Applied to', r.ap || 'Assigned learners and groups'], ['Created by', r.by], ['Created on', r.on], ['Version', r.v]]); }
+PAGE({
+  id: 'S51 / M Policies', path: '/policies', title: 'Policies & Procedures', roles: ['master', 'sub'],
+  pops: {
+    /* J20 VTH-056/057/058: live Policy Compliance = policy details, the Seen / Signed Off / Not seen pie and the learner table with search and Export as csv. View opens the same thing. */
+    polComp: { code: 'S51', t: 'Policy Compliance', ic: 'check', wide: 1, body: function (c, op) { return POLB(c, op); }, acts: [{ t: 'Remind those who haven’t', kind: 'primary', done: 'Reminders sent.' }] },
+    polCourse: { code: 'S51', t: 'Linked course', ic: 'book', body: '<p class="pop__lead">Learners take <b>Safeguarding Adults Level 2</b> after reading this policy.</p>' },
+    polView: { code: 'S51', t: 'Policy Compliance' /* J21 M-030 */, ic: 'file', wide: 1, body: function (c, op) { return POLB(c, op); }, acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Download', kind: 'primary', run: function () { POLDL(window.POLCUR && POLCUR.id); }, done: 'Policy downloaded.' }] },
+    polDel: { code: 'S51', t: 'Delete this policy?', tone: 'coral', ic: 'trash', body: function (c, op) { var tr = op && op.closest('tr'); window.POLPEND = op && op.dataset.rid; return '<p class="pop__lead"><b>' + UI.esc(tr ? tr.querySelector('b').textContent : 'This policy') + '</b> will be removed for every learner and group it is assigned to. Read and signed records are kept.</p>'; }, acts: [{ t: 'Keep policy', kind: 'ghost', close: 1 }, { t: 'Delete policy', kind: 'danger', done: 'Policy deleted.', run: function () { if (window.POLDEL && window.POLPEND) POLDEL(window.POLPEND); } }] }
+  },
+  render: function (c) {
+    /* J9 VTH-014..017: three category tabs, Learner group / Policy type / Sort by / Reset, Policy type / Applied to / Created by / Created on, Edit + Delete on company policies (per-row, assumed) */
+    var D = UI.data, GR = ['Night staff', 'New starters Dec 2026', 'Leeds team', 'Senior carers', 'Medication trained', 'Kitchen staff', 'Bank staff'];
+    var iso = function (i, b) { var d = new Date(2026, 11, 18 - (i * b) % 300); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+    var comp = ['Safeguarding adults', 'Medication', 'Infection prevention', 'Moving and handling', 'Complaints', 'Whistleblowing', 'Data protection', 'Lone working', 'Fire safety', 'Equality and diversity', 'Health and safety', 'Mental capacity'].map(function (t, i) {
+      return { id: 'c' + i, t: t, ty: 'Company', ap: '', by: 'Brightwood Care Group Administration', on: D.date(i, 23), ts: iso(i, 23), v: 'v' + (1 + i % 4) + '.' + i % 3, at: D.date(i, 40), rd: 60 + i * 7 % 40, grp: GR[i % GR.length], ed: i !== 7, dl: 1 }; });
+    var ind = [['Safeguarding Adults Level 2 sign-off', 'Safeguarding Adults Level 2'], ['Infection control practice', 'Infection Prevention and Control'], ['Safe moving and handling', 'Moving and Handling'], ['Medication competency', 'Medication Awareness'], ['Fire safety on shift', 'Fire Safety Awareness']].map(function (x, i) {
+      return { id: 'i' + i, t: x[0], ty: 'Individual Course', ap: x[1], by: ['Sarah Collins', 'James Patel', 'Priya Reid'][i % 3], on: D.date(i + 3, 31), ts: iso(i + 3, 31), v: 'v1.' + i % 2, at: D.date(i + 2, 40), rd: 55 + i * 9 % 40, grp: GR[(i + 2) % GR.length], ed: 0, dl: 0 }; });
+    var all = comp.concat(ind).sort(function (a, b) { return a.ts < b.ts ? 1 : -1; }), lists = { A: all, C: comp, I: ind };
+    window.POLDEL = function (id) { Object.keys(lists).forEach(function (k) { var L = lists[k]; for (var n = L.length - 1; n >= 0; n--) if (L[n].id === id) L.splice(n, 1); }); UI.mount(document); [].forEach.call(document.querySelectorAll('#main [data-tabs] [role=tab] em'), function (em, i) { em.textContent = [lists.A, lists.C, lists.I][i].length; }); };
+    window.POLBY = {}; all.forEach(function (r) { r.rd = POLPC(r); POLBY[r.id] = r; delete r.lr; }); /* J20: figure from the same learners the pop-up lists */
+    var sorts = [{ t: 'Newest', f: function (a, b) { return a.ts < b.ts ? 1 : -1; } }, { t: 'Oldest', f: function (a, b) { return a.ts > b.ts ? 1 : -1; } }, { t: 'Name A–Z', f: function (a, b) { return a.t.localeCompare(b.t); } }, { t: 'Name Z–A', f: function (a, b) { return b.t.localeCompare(a.t); } }];
+    var cols = [{ t: 'Policy name', f: function (r) { return '<b>' + UI.esc(r.t) + '</b><small class="muted vcid">' + r.v + ' · updated ' + r.at + '</small>'; } }, { t: 'Policy type', k: 'ty' }, { t: 'Applied to', f: function (r) { return r.ap ? '<span><b>Course:</b> ' + UI.esc(r.ap) + '</span>' : 'Assigned learners and groups' /* J67 VTH-080: same as the Compliance pop-up */; } }, { t: 'Created by', k: 'by' }, { t: 'Created on', k: 'on' }, { t: 'Read and signed', f: function (r) { return r.rd + '% ' + UI.progress(r.rd); } }];
+    var acts = [{ t: 'View policy', ic: 'eye', pop: 'polView' }, { t: 'Compliance', ic: 'check', pop: 'polComp' }, { t: 'View course', ic: 'book', pop: 'polCourse', when: function (r) { return !!r.ap; } }, { t: 'Download', ic: 'download', attr: ' data-poldl="1"' },
+      { t: 'Edit policy', ic: 'edit', attr: ' data-poledit="1"', when: function (r) { return r.ed; } }, { t: 'Delete policy', ic: 'trash', pop: 'polDel', when: function (r) { return r.dl; } }];
+    if (!window.POLEDIT_BOUND) { window.POLEDIT_BOUND = 1; document.addEventListener('click', function (e) { var b = e.target.closest('[data-poldl]'); if (!b) return; POLDL(b.dataset.rid || b.dataset.poldl); LMSAPP.toast('Policy downloaded.'); }); document.addEventListener('click', function (e) { if (!e.target.closest('[data-polcsv]') || !window.POLCUR) return; var q = function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }; UI.download('policy-compliance.csv', 'sr_no,learner,username,unique_code,seen,signed_off\r\n' + POLL(POLCUR).map(function (x, i) { return [i + 1, x.name, x.user, x.code, x.seen, x.sign].map(q).join(','); }).join('\r\n') + '\r\n'); LMSAPP.toast('policy-compliance.csv downloaded.'); });
+      document.addEventListener('click', function (e) { var b = e.target.closest('[data-poledit]'); if (!b) return; var u = c.href('/policies/add'); var tr = b.closest('tr'), ver = (tr.querySelector('.vcid') || {}).textContent || ''; location.href = u + (u.indexOf('?') < 0 ? '?' : '&') + 'edit=' + encodeURIComponent(tr.querySelector('b').textContent) + '&v=' + encodeURIComponent(ver.split(' ·')[0]); }); }
+    var tbl = function (k, withType) { return UI.table({ id: 'pol' + k, caption: 'Policies', rows: lists[k], ph: 'Search by keyword', cols: cols, acts: acts, sorts: sorts, reset: true, filters: [{ k: 'grp', t: 'Learner group', opts: GR }].concat(withType ? [{ k: 'ty', t: 'Policy type', opts: ['Company', 'Individual Course'] }] : []) }); };
+    return UI.head({ eyebrow: 'Policies & Procedures', title: 'Policies & procedures', intro: 'Share policies with staff and see who has read and signed them.', acts: [{ t: 'Add policy', kind: 'primary', ic: 'plus', href: 'policies-add.html' }] }) +
+      UI.note('<b>Note</b><ul class="poln"><li>All company policies and procedures are accessible to assigned learners or learner groups.</li><li>Individual policies can only be viewed by learners allocated to the specific course that the policy was generated for. This policy must be signed off before completing the course.</li></ul>', 'violet', 'help') + '<div style="height:16px"></div>' +
+      UI.tabs({ label: 'Policy categories', items: [{ t: 'All Policies and Procedures', n: all.length, body: tbl('A', 1) }, { t: 'Company Policies and Procedures', n: comp.length, body: tbl('C') }, { t: 'Individual Course Policies and Procedures', n: ind.length, body: tbl('I') }] });
+  }
+});
+</script>
+</body>
+</html>

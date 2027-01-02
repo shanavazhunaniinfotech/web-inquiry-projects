@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Monthly Reports · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="../version-1/prices.js"></script>
+<script src="lms-shop.js"></script>
+<script src="l-common.js"></script>
+<script>
+/* J69: a learner's months come from their own courses: finished in the month, and employer courses done out of those allocated by then */
+function MRL(m) { var s = new Date('1 ' + m), e = new Date(s.getFullYear(), s.getMonth() + 1, 1), dn = function (x) { return x.status === 'Completed' && new Date(x.doneOn) < e; }, al = LC.compl().al.filter(function (x) { return x.addT < e; }), ok = al.filter(dn).length; return { done: LC.courses.filter(function (x) { return dn(x) && new Date(x.doneOn) >= s; }).length, comp: al.length ? Math.round(ok / al.length * 100) : 0 }; }
+function MRO() { return LC.courses.filter(function (x) { return ['Completed', 'Expired'].indexOf(x.status) < 0 && x.days > 30; }).sort(function (a, b) { return a.addT - b.addT; }); }
+var MRP = {}; function MRV(op) { return MRP.o.rows.concat(MRP.base).filter(function (r) { return op && String(r.id) === op.dataset.mrv; })[0] || MRP.base[0]; }
+PAGE({
+  mount: function (v) { var s = v.querySelector('#mrSec'); if (s) s.addEventListener('change', function () { LMSAPP.toast('Showing ' + s.value + '.'); }); },
+  pops: { /* J33 VTH-024: live's drill-down: learner filter, Search and Export on the Active / Not Active list */
+    mrAcc: { code: 'S20', t: function (c, op) { return op && op.dataset.acc || 'Active'; }, ic: 'users', wide: 1, body: function (c, op) { var a = op && op.dataset.acc || 'Active', n = op ? +op.dataset.n : 0, D = UI.data, one = op && op.dataset.who, all = one ? D.people.filter(function (p) { return p.name + ' (' + p.user + ')' === one; }).slice(0, 1) : a === 'Active' ? D.people.slice(0, n) : D.people.slice(-n || 120);
+        window.MRA = { a: a, o: { id: 'mra', caption: a + ' learners', size: 8, noTop: 2, ph: 'Search name or email', rows: all.map(function (p, i) { return { id: i, n: p.name, u: p.name + ' (' + p.user + ')', e: p.email, d: a === 'Active' ? D.date(i % 8, 1) : D.date(i + 32, 3) }; }), hay: function (r) { return r.n + ' ' + r.u + ' ' + r.e; },
+          cols: [{ t: 'Learner Name', k: 'n' }, { t: 'Learner Email', k: 'e' }, { t: 'Date', k: 'd', sort: 1 }], empty: 'No record found.' } }; MRA.o.filters = [{ k: 'u', t: 'Learner', all: 'Select Learner', opts: MRA.o.rows.map(function (r) { return r.u; }) }]; MRA.o.tools = [{ t: 'Search', kind: 'primary', ic: 'search', attr: ' data-mra="go"' }, { t: 'Export', ic: 'file', attr: ' data-mra="csv"' }];
+        return UI.table(MRA.o); }, acts: [{ t: 'Close', kind: 'primary', close: 1 }] },
+    mrView: { code: 'S20', t: function (c, op) { return 'Monthly Report - ' + MRV(op).m + '.pdf'; }, ic: 'file', wide: 1, body: function (c, op) { var r = MRV(op); return '<div class="docview" role="img" aria-label="Preview of the ' + r.m + ' report"><div class="docview__page"><b>' + r.m + ' Monthly Training Report</b><i></i><i class="s"></i><i></i><i class="s"></i></div></div>' + UI.kv([['Report for', UI.esc(c.learner ? c.R.name : c.R.org || c.R.name)], ['Period', r.m], ['Courses completed', String(r.done)], ['Compliance', r.comp + '%']].concat(r.scope ? [['Filtered by', UI.esc(r.scope)]] : [])); },
+      acts: function (c, op) { return [{ t: 'Download', kind: 'ghost', disabled: MRV(op).st !== 'Ready', done: 'Monthly Report - ' + MRV(op).m + '.pdf downloaded.' }, { t: 'Close', kind: 'primary', close: 1 }]; } }, /* J68 VTH-010 */
+    mrOut: { code: 'S20', t: function (c, op) { return (op && op.dataset && op.dataset.mrc) || 'Course outcomes'; }, ic: 'award', body: '<p class="pop__lead">By the end of this course you will be able to:</p><ul class="ticks"><li>Explain the key ideas and the law that applies</li><li>Recognise the signs to look out for in your setting</li><li>Know what to do and who to tell</li><li>Record and report clearly</li></ul>', acts: [{ t: 'Close', kind: 'primary', close: 1 }] } },
+  id: 'S20', path: '/monthly-reports', title: 'Monthly Reports', roles: ['master', 'sub', 'company', 'individual'],
+  render: function (c) {
+    var D = UI.data, months = ['December 2026', 'November 2026', 'October 2026', 'September 2026', 'August 2026', 'July 2026', 'June 2026', 'May 2026', 'April 2026', 'March 2026', 'February 2026', 'January 2026', 'December 2025', 'November 2025'];
+    var SECT = ['The Adult Care Training Hub', 'The Early Years Training Hub', 'The Foster Care Training Hub', 'The Education Training Hub', 'The Children\'s Home Training Hub', 'The Social Worker Training Hub', 'The Leaving Care Training Hub', 'The Childminder Training Hub', 'The Children\'s Services Training Hub'];
+    MRP.base = months.map(function (m, i) { return { id: i, m: m, done: c.learner ? MRL(m).done : 80 + i * 13 % 90, comp: c.learner ? MRL(m).comp : 85 + i % 10, st: new Date('1 ' + m) >= new Date(new Date().getFullYear(), new Date().getMonth(), 1) ? 'In progress' : 'Ready', scope: '' }; });
+    MRP.o = { id: 'mrp', items: MRP.base.slice(), size: 6, search: !!c.learner, ph: 'Search', cls: 'g--3', card: function (r) { return '<article class="ccard"><div class="ccard__b"><span class="ccard__meta">' + UI.badge(r.st) + '</span><h3>' + r.m + '</h3>' + (r.scope ? '<p class="muted" style="margin:0 0 8px">' + UI.esc(r.scope) + '</p>' : '') + UI.kv([['Courses completed', String(r.done)], ['Compliance', r.comp + '%']]) + '<div class="ccard__f"><button type="button" class="btn btn--sm btn--white"' + (r.st === 'Ready' ? ' data-toast="Monthly Report - ' + r.m + '.pdf downloaded."' : ' disabled') + '>Download PDF</button><button type="button" class="btn btn--sm btn--white" data-pop="mrView" data-mrv="' + r.id + '" aria-label="View the ' + r.m + ' report">View</button></div>' + (r.st === 'Ready' ? '' : '<small class="muted">This month isn’t finished. You can download the report when its status is Ready.</small>') + '</div></article>'; } };
+    var org = !c.learner, LSEC = (window.VTH_SECTORS || []).map(function (x) { return x.name; }), fields = (org ? [{ t: 'Sector', id: 'mrpS', type: 'select', opts: ['All sectors'].concat(SECT) }, { t: 'Learner', id: 'mrpL', type: 'select', opts: ['All learners'].concat(D.people.slice(0, 60).map(function (p) { return p.name + ' (' + p.user + ')'; })) /* QA R2 LATER 26 */ }] : [{ t: 'Sector', id: 'mrpS', type: 'select', opts: ['All sectors'].concat(LSEC) }]).concat([{ t: 'Month', id: 'mrpM', type: 'select', opts: ['All months'].concat(months) }]);
+    return '<style>.mr2c{display:flex;align-items:center;gap:12px}.mr2c img{width:64px;height:44px;object-fit:cover;border-radius:10px;flex:none}.mr2e{max-width:420px;margin:0 0 16px auto}.mrp-f .frm__f{justify-content:flex-start;gap:12px}</style>' + UI.head({ eyebrow: 'Courses', title: 'Monthly reports', intro: c.learner ? 'Your training, month by month.' : 'A training summary for each month, ready to share with inspectors.' }) +
+      /* J19 C53/C54 (+ I38/I39, Sub/Master same layout): live report on top (SUB/COMPANY-LIVE-NOTES 23 Dec): month, email switch, sector, Search, RESET; graph boxes
+         (organisations add Learners Access Data); Courses Over 30 Days Not Completed; 6 Weekly Free Courses. Figures are sample data that change with month and sector. Our month cards follow as Past reports. */
+      '<div class="stack">' + UI.card({ t: 'Monthly Report', body: '<div class="mr2e"><label class="swt"><span>Receive monthly reports by email<small>' + (org ? 'We email this month’s report to you on the 1st of each month.' : 'We email you this report at the start of each month.') + '</small></span><input type="checkbox" role="switch" id="mrpEm" checked><i aria-hidden="true"></i></label></div><form class="frm frm--3 mr2f" novalidate data-mr2><label class="fld" for="mr2M"><span class="fld__l">Month</span><input type="month" id="mr2M" value="2026-12" min="2025-11" max="2026-12"></label>' +
+        '<label class="fld" for="mr2S"><span class="fld__l">Sector</span><select id="mr2S"><option value="">Please Select Sector</option>' + (org ? SECT : LSEC.length ? LSEC : SECT).map(function (x) { return '<option>' + UI.esc(x) + '</option>'; }).join('') + '</select></label>' +
+        /* J21 S-013: live also has the learner here */ (org ? '<label class="fld" for="mr2L"><span class="fld__l">Learner</span><select id="mr2L"><option value="">Please Select Learner</option>' + D.people.slice(0, 60).map(function (p) { return '<option>' + UI.esc(p.name + ' (' + p.user + ')') + '</option>'; }).join('') + '</select></label>' : '') +
+        '<div class="frm__f" style="justify-content:flex-start;align-self:end"><button type="submit" class="btn btn--sm btn--primary">Search</button><button type="button" class="btn btn--sm btn--white" data-mr2reset>RESET</button></div></form><div data-mr2out></div>' }) +
+      UI.card({ t: 'Courses Over 30 Days Not Completed', body: UI.table({ id: 'mr2O', caption: 'Courses Over 30 Days Not Completed', search: false, size: 5, empty: 'No record found.', rows: !org ? MRO().map(function (x) { return { id: x.id, t: x.t, img: x.img, who: '', at: x.added, x: x }; }) : [0, 1, 2, 3, 4, 5, 6].map(function (i) { return { id: i, t: D.courses[(i * 7 + 3) % 30], who: org ? D.people[(i * 9 + 4) % 60].name : '', at: D.date(i * 6 + 34, 2) }; }),
+        cols: [{ t: 'Course Name', f: function (r) { return '<span class="mr2c"><img src="' + (r.img || D.img(r.id + 1)) + '" alt=""><span>' + (r.x ? '<a class="lc-t" href="' + LC.link(r.x) + '">' + UI.esc(r.t) + '</a>' : '<b>' + UI.esc(r.t) + '</b>') + (r.who ? '<br><small class="muted">' + UI.esc(r.who) + '</small>' : '') + '</span></span>'; } }, { t: 'Date Allocated', k: 'at' }].concat(org ? [{ t: 'Action', f: function () { return '<button type="button" class="btn btn--sm btn--white" data-toast="Reminder sent.">SEND REMINDER</button>'; } }] : [{ t: 'Action', f: function (r) { return LC.goBtn(r.x); } }] /* J81 VTH-015 */) }) + '<p class="muted" style="margin:10px 0 0">' + (org ? '7 out of 7' : MRO().length + ' out of ' + MRO().length) + ' courses</p>' }) +
+      UI.card({ t: '6 Weekly Free Courses', body: '<div class="g g--3">' + [0, 1, 2, 3, 4, 5].map(function (i) { var t = D.courses[(i * 5 + 2) % 30]; return '<article class="ccard"><img class="ccard__img" src="' + D.img(i + 2) + '" alt=""><div class="ccard__b"><h3>' + UI.esc(t) + '</h3><p class="ccard__meta">' + UI.badge(LC.courses[(i * 5 + 2) % 30].level.toUpperCase(), 'violet') + UI.badge('COUNTRY: UK', 'grey') + '</p><p class="muted" style="margin:6px 0">AT YOUR VENUE: PRICE ON REQUEST · CPD MINUTES: ' + (60 + i * 30) + '</p><div class="ccard__f"><button type="button" class="btn btn--sm btn--white" data-pop="mrOut" data-mrc="' + UI.esc(t) + '">VIEW COURSE OUTCOMES</button></div></div></article>'; }).join('') + '</div>' }) +
+      UI.card({ t: 'Find a report', body: '<div class="mrp-f">' + UI.form({ cols: 3, submit: 'Search', extra: [{ t: 'Reset', attr: ' data-mrpreset="1"' }], fields: fields }) + '</div>' }) +
+      UI.card({ t: 'Past reports', body: UI.cards(MRP.o) }) + '</div>';
+  },
+  mount: function (el, c) {
+    /* J19 C53: live graph boxes, redrawn on Search / RESET */
+    var g = el.querySelector('[data-mr2out]'), F = el.querySelector('[data-mr2]'), org = !c.learner;
+    var draw = function () { var m = el.querySelector('#mr2M').value || '2026-12', sec = el.querySelector('#mr2S').selectedIndex, LS = el.querySelector('#mr2L'), one = LS ? LS.selectedIndex : 0, mi = (+m.slice(0, 4) - 2025) * 12 + +m.slice(5) - 11, k = function (a, b) { return Math.max(0, Math.round((a + (mi * 7 + sec * 3 + one * 5 + b) % 9) * (org && !one ? 6 : 1) * (sec ? 0.5 : 1))); };
+      var box = function (t, l) { var tot = l.reduce(function (a, x) { return a + x.v; }, 0); return '<section class="card blk"><h3 style="margin:0 0 10px">' + t + '</h3>' + (tot ? UI.bars(l) : '<p class="muted">Not enough data to show the graph</p>') + '</section>'; };
+      var AC = function (l, n) { return { l: l, v: n, a: n ? ' data-pop="mrAcc" data-acc="' + l + '" data-n="' + n + '" data-who="' + UI.esc(one ? LS.value : '') + '" aria-label="' + l + ': ' + n + ' learners. Show the list"' : '' }; };
+      var A3 = function (a) { return [{ l: 'Allocated', v: k(a, 0) + k(a, 2) }, { l: 'Part Completed', v: k(a - 2, 1) }, { l: 'Completed', v: k(a - 1, 3) }]; };
+      /* J69: a learner's boxes are counted from their own courses, up to the end of the month */
+      if (!org) { var end = new Date(+m.slice(0, 4), +m.slice(5), 1), sn = el.querySelector('#mr2S').value, L3 = function (cat) { var l = LC.courses.filter(function (x) { return x.cat === cat && x.addT < end && (!sn || x.sector === sn); }), dn = l.filter(function (x) { return x.status === 'Completed' && new Date(x.doneOn) < end; }).length; return [{ l: 'Allocated', v: l.length }, { l: 'Part Completed', v: l.filter(function (x) { return x.startedOn && new Date(x.startedOn) < end && !(x.status === 'Completed' && new Date(x.doneOn) < end) && x.status !== 'Expired'; }).length }, { l: 'Completed', v: dn }]; }; }
+      g.innerHTML = '<div class="g g--2 mr2g" style="margin-top:14px">' + (org ? box('Learners Access Data', one ? [AC('Not Active', one % 5 ? 0 : 1), AC('Active', one % 5 ? 1 : 0)] : [AC('Not Active', k(1, 4)), AC('Active', k(9, 5) * 2)]) + '' : '') + box('Vocational Courses', org ? A3(4) : L3('Vocational')) + box('Well-Being Courses', org ? A3(2) : L3('Well-being')) + box('Young People Courses', !org ? L3('Life Skills') : mi % 3 === 1 ? [{ l: 'Allocated', v: 0 }] : A3(1)) +
+        box('Product Used', [{ l: 'Credits', v: k(3, 6) }, { l: 'Subscriptions', v: k(1, 7) }, { l: 'F2F Credits', v: k(0, 8) }]) + '</div>'; };
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-mra]'); if (!b) return; var q = document.querySelector('#popBox [data-tq="mra"]').value.toLowerCase(), u = document.querySelector('#popBox [data-tf="mra"]').value, l = MRA.o.rows.filter(function (r) { return (!q || MRA.o.hay(r).toLowerCase().indexOf(q) > -1) && (!u || r.u === u); });
+      if (b.dataset.mra === 'go') { c.toast(l.length + ' learner' + (l.length === 1 ? '' : 's') + ' found.'); return; }
+      var nm = MRA.a.toLowerCase().replace(' ', '-') + '-learners.csv'; UI.download(nm, 'learner_name,learner_email,date\r\n' + l.map(function (r) { return [r.n, r.e, r.d].map(function (x) { return '"' + x + '"'; }).join(','); }).join('\r\n') + '\r\n'); c.toast(nm + ' downloaded.'); });
+    F.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); draw(); c.toast('Report updated.'); });
+    el.querySelector('[data-mr2reset]').addEventListener('click', function () { F.reset(); el.querySelector('#mr2M').value = '2026-12'; draw(); c.toast('Report reset.'); });
+    draw();
+    var f = el.querySelector('.mrp-f form'), v = function (id) { var x = el.querySelector('#' + id); return x ? x.value : ''; };
+    var apply = function () { var s = v('mrpS'), l = v('mrpL').replace(/ \(.*\)$/, ''), m = v('mrpM'), sc = [s && s !== 'All sectors' ? s : '', l && l !== 'All learners' ? l : ''].filter(Boolean).join(' · '), k = sc ? 0.4 : 1;
+      MRP.o.rows = MRP.base.filter(function (r) { return !m || m === 'All months' || r.m === m; }).map(function (r) { return Object.assign({}, r, { scope: sc, done: Math.max(1, Math.round(r.done * (l && l !== 'All learners' ? 0.04 : k))) }); });
+      UI.setQ('mrp', ''); return MRP.o.rows.length; };
+    f.addEventListener('submit', function (e) { e.preventDefault(); e.stopPropagation(); var n = apply(); c.toast(n + ' report' + (n === 1 ? '' : 's') + ' found.'); });
+    el.querySelector('[data-mrpreset]').addEventListener('click', function () { f.reset(); apply(); c.toast('Search reset.'); });
+    var em = el.querySelector('#mrpEm'), EK = 'lmsMrEmail:' + c.role; /* J75 C-187: the choice is kept */ try { if (em && localStorage.getItem(EK) === '0') em.checked = false; } catch (z) {} if (em) em.addEventListener('change', function () { try { localStorage.setItem(EK, this.checked ? '1' : '0'); } catch (z) {} c.toast('Monthly report email ' + (this.checked ? 'turned on' : 'turned off') + '.'); });
+  }
+});
+</script>
+</body>
+</html>

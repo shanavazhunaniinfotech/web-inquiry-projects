@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Messages: Templates · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script src="lms-msgs.js"></script>
+<script>
+/* J24: live Saved Template: Create, edit and delete work; templates can be used in New Message. */
+var MTO = null;
+function mtForm(op) { MTO = op && op.dataset && op.dataset.rid ? MG.by(MG.S.tpl, op.dataset.rid) : null; return '<div class="frm"><label class="fld" for="mtN"><span class="fld__l">Template Name&nbsp;<span class="req" aria-hidden="true">*</span></span><input id="mtN" autocomplete="off" required value="' + UI.esc(MTO ? MTO.n : '') + '"></label><label class="fld" for="mtB"><span class="fld__l">Template Content&nbsp;<span class="req" aria-hidden="true">*</span></span><textarea id="mtB" rows="5" required>' + UI.esc(MTO ? MTO.b : '') + '</textarea><small class="fld__h">Use {first_name} and {course} to fill in details</small></label></div><p class="pop__small is-bad" id="mgErr" role="alert" hidden></p>'; }
+function mtSave() { MG.clear(); var n = document.getElementById('mtN').value.trim(), b = document.getElementById('mtB').value.trim(); if (!n) return MG.bad('mtN', 'Enter a template name.'); if (!b) return MG.bad('mtB', 'Enter the template content.');
+  if (MTO) { MTO.n = n; MTO.b = b; } else MG.S.tpl.unshift({ id: 't' + Date.now(), n: n, b: b }); MG.save(); UI.redraw('mtl'); }
+PAGE({
+  id: 'S50 Templates', path: '/messages/templates', title: 'Messages: Templates', roles: ['sub'], menu: '/messages', parent: ['Messages', '/messages'],
+  pops: {
+    mtNew: { code: 'S50', t: 'Create Message Template', ic: 'plus', body: function () { return mtForm(null); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Save', kind: 'primary', run: mtSave, done: 'Template saved.' }] },
+    mtEdit: { code: 'S50', t: 'Update Message Template', ic: 'edit', body: function (c, op) { return mtForm(op); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Update', kind: 'primary', run: mtSave, done: 'Template updated.' }] },
+    mtDel: { code: 'S50', t: 'Delete this template?', tone: 'coral', ic: 'trash', body: function (c, op) { mtForm(op); return '<p class="pop__lead">Delete <b>' + UI.esc(MTO ? MTO.n : '') + '</b>? You can’t undo this.</p>'; }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete template', kind: 'danger', run: function () { MG.S.tpl.splice(MG.S.tpl.indexOf(MTO), 1); MG.save(); UI.redraw('mtl'); }, done: 'Template deleted.' }] }
+  },
+  render: function (c) { return MG.top(2, [{ t: '+ Create Template', kind: 'primary', pop: 'mtNew' }]) + UI.table({ id: 'mtl', caption: 'Templates', rows: MG.S.tpl, hay: function (r) { return r.n + ' ' + r.b; }, ph: 'Search', reset: 1, empty: 'No Records Found', cols: [{ t: 'Sr.no', f: function (r) { return String(MG.S.tpl.indexOf(r) + 1); } }, { t: 'Title', f: function (r) { return '<b>' + UI.esc(r.n) + '</b>'; } }, { t: 'Message', k: 'b' }], acts: [{ t: 'Edit', ic: 'edit', pop: 'mtEdit' }, { t: 'Delete', ic: 'trash', pop: 'mtDel' }] }); }
+});
+</script>
+</body>
+</html>

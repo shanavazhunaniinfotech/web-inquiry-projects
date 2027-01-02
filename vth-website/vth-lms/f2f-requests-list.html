@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Requested / Draft · VTH Learning Platform (prototype)</title>
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lms.css">
+<script>window.PAGE = window.PAGE || function (d) { window.__PAGE = d; }; /* J18: remember a shared script that failed to load, so lms.js reloads the page once */ addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__lmsScriptFail = t.getAttribute('src') || 'script'; }, true); addEventListener('load', function () { if (window.__lmsScriptFail && !window.LMSAPP) { try { var k = 'lmsRetry:' + location.pathname; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); location.reload(); } } catch (e) {} } });</script>
+<script src="../data.js"></script>
+<script src="lms-data.js"></script>
+<script src="lms-pops.js"></script>
+<script src="lms-ui.js"></script>
+<script src="lms-f2f.js"></script>
+<script src="lms.js" defer></script>
+</head>
+<body>
+<script>
+function F2EDIT(c, r) { var h = c.href('/f2f-requests/new'); return h + (h.indexOf('?') > -1 ? '&' : '?') + 'edit=' + r.id; }
+/* J33 VTH-035: Accepted = green, Completed = dark with a tick, so they differ by more than colour */
+function F2BADGE(s) { return s === 'Completed' ? '<span class="bdge bdge--done">' + UI.icon('check') + 'Completed</span>' : UI.badge(s, { 'Change Request': 'coral', 'In Review': 'yellow', 'Accepted': 'mint' }[s]); }
+var F2T = {}; /* J74: the two tables, so a deleted request leaves its list and the count */
+PAGE({
+  id: 'S21', path: '/f2f-requests/list', title: 'Requested / Draft', roles: ['master', 'sub', 'company', 'individual'], near: ['/f2f-requests/new'],
+  pops: { f2fDel: { code: 'S21', tone: 'coral', ic: 'trash', t: 'Delete this request?', body: function (c, op) { var r = F2FREQ.get(op && op.dataset.rid) || {}; return '<p class="pop__lead">' + (r.c ? '<b>' + UI.esc(r.c) + '</b>. ' : '') + 'It will be removed for good. You can’t undo this.</p>'; },
+      acts: function (c, op) { var id = op && op.dataset.rid; return [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Delete request', kind: 'danger', run: function () { F2FREQ.del(id); [['f2r', 0], ['f2d', 1]].forEach(function (k) { var o = F2T[k[0]]; if (!o) return; o.rows = o._all = F2FREQ.list(k[1]); UI.redraw(k[0]); var n = document.querySelector('#f2S-t' + k[1] + ' em'); if (n) n.textContent = o.rows.length; }); }, done: 'Request deleted.' }]; } }, f2fMsg: { code: 'S21', t: 'Messages about this request', ic: 'chat', body: function (c, op) { var r = F2FREQ.get(op && op.dataset.rid) || {}; return '<p class="pop__lead"><b>' + UI.esc(r.c || '') + '</b></p><p class="muted">No messages yet. Write to our team about this request.</p>' + UI.form({ cols: 1, submit: false, fields: [{ t: 'Message', type: 'textarea', req: 1 }] }); }, acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Send message', kind: 'primary', run: function () { var t = document.querySelector('#popBox textarea'); if (!t.value.trim()) { t.classList.add('is-bad'); t.focus(); return false; } }, done: 'Message sent to our team.' }] },
+    /* J33 VTH-037: every live field, in sections; live's Details and Comments tabs. VTH-036: no Edit or Cancel once a session is completed. */
+    f2fDet: { code: 'S21', t: 'F2F request details', ic: 'calendar', wide: 1, body: function (c, op) { var r = F2FREQ.get(op && op.dataset.rid) || F2FREQ.get('r0'), e = function (x) { return x ? UI.esc(x) : '<span class="muted">N/A</span>'; }, s = function (t, l) { return '<h3 class="f2h">' + t + '</h3>' + UI.kv(l); };
+      return '<style>.f2h{margin:20px 0 10px;padding-top:14px;border-top:1px solid var(--lav-2);font-size:1rem}.f2h:first-of-type{margin-top:0;padding-top:0;border:0}</style>' + UI.tabs({ id: 'f2dt', label: 'Request details', items: [{ t: 'Details', body:
+        s('Request', [['Sr.No.', String(r.n)], ['Status', F2BADGE(r.st)], ['Request Date', r.d], ['Learners', String(r.l)], ['Trainer', r.trainer || 'To be confirmed']]) +
+        s('Training dates', [['Training Date Requested - Option 1', e(r.opt[0])], ['Training Date Requested - Option 2', e(r.opt[1])], ['Training Date Requested - Option 3', e(r.opt[2])], ['Final Requested Date', e(r.final)], ['Course Times', e(r.tm)]]) +
+        s('The course', [['Type Of Training', e(r.ty)], ['Subject', e(r.c)], ['Course', e(r.cf)], ['Course Type', e(r.ct)], ['Sector', e(r.sec)], ['Associated Learner', e(r.assoc)]]) +
+        s('Venue', [['Address Of Venue', e(r.addr)], ['Region', e(r.region)], ['Town', e(r.town)], ['PO Number', e(r.po)]]) +
+        s('Contacts', [['Name', e(r.name)], ['Company Name', e(r.comp)], ['Phone Number', e(r.tel)], ['Contact Number For Day Of Training', e(r.day)], ['Emergency Contact Number', e(r.emg)]]) +
+        s('Finance contact', [['Finance Contact Name', e(r.fin[0])], ['Finance Contact Email', e(r.fin[1])], ['Finance Contact Number', e(r.fin[2])]]) +
+        s('More', [['Additional Information', e(r.info)]]) }, { t: 'Comments', body: '<p class="muted">No comments yet.</p>' + (/Completed|Declined/.test(r.st) ? '' : '<button type="button" class="btn btn--sm btn--white" data-pop="f2fMsg" data-rid="' + r.id + '">Write a message</button>') }] }); },
+      acts: function (c, op) { var r = F2FREQ.get(op && op.dataset.rid) || F2FREQ.get('r0'), a = [{ t: 'Close', kind: 'ghost', close: 1 }]; if (!/Completed|Declined/.test(r.st)) a.push({ t: 'Cancel request', kind: 'ghost', done: 'Request cancelled.' }); if (F2FREQ.canEdit(r)) a.push({ t: 'Edit', href: F2EDIT(c, r) }); return a; } } },
+  mount: function (v, c) { var oq = c.q.get('open'); if (oq && F2FREQ.get(oq)) { var ob = document.createElement('button'); ob.dataset.rid = oq; c.openPop('f2fDet', ob); } /* J76 C-165 */ v.addEventListener('click', function (e) { var g = e.target.closest('[data-f2go]'); if (g) { var n = v.querySelector('[data-table="' + g.dataset.f2go + '"] .pager__info'); c.toast(n ? n.textContent + '.' : 'No Records Found'); } }); },
+  /* J15 #58–60: live search keyword, "Select date", Status [Completed | Requested | Accepted | Declined | Change Request | In Review | Draft]; columns Sr.No. | Subject | Type of Training | Request Date | Status | Action. Learners and Where kept. */
+  render: function (c) {
+    var ST = ['Completed', 'Requested', 'Accepted', 'Declined', 'Change Request', 'In Review', 'Draft'];
+    var t = function (id, dr) { return UI.xtable(F2T[id] = { id: id, caption: dr ? 'Drafts' : 'Requests', rows: F2FREQ.list(dr), ph: 'Search keyword', xf: [{ k: 'd', t: 'Select date', type: 'date', f: 'ts' }],
+      filters: dr ? null : [{ k: 'st', t: 'Status', opts: ST }], tools: [{ t: 'Search', kind: 'primary', ic: 'search', attr: ' data-f2go="' + id + '"' }, { t: 'Reset', attr: ' data-treset="' + id + '"' }], /* J21 C-053 */
+      cols: [{ t: 'Sr.No.', k: 'n', num: 1 }, { t: 'Subject', f: function (r) { return '<b>' + (UI.esc(r.c) || 'No course chosen yet') + '</b>'; } }, { t: 'Type of Training', f: function (r) { return r.ty || 'Not set yet'; } }, { t: 'Request Date', k: 'd' }, { t: 'Learners', k: 'l', num: 1 }, { t: 'Where', k: 'w' }, { t: 'Status', f: function (r) { return F2BADGE(r.st); } }],
+      /* J33 VTH-029: always Message, Details, Edit, Delete in the same places; the Edit place stays empty when a request can't be changed. VTH-031: Accepted can be edited, as live. */
+      acts: [{ t: 'Message', s: 'Message', ic: 'chat', pop: 'f2fMsg' }, { t: 'Details', s: 'Details', ic: 'eye', pop: 'f2fDet' }, { t: 'Edit', s: 'Edit', ic: 'edit', hold: 1, href: function (r) { return F2EDIT(c, r); }, when: F2FREQ.canEdit }, { t: 'Delete', s: 'Delete', ic: 'trash', pop: 'f2fDel' }] }); };
+    return UI.head({ eyebrow: 'Session Requests', title: 'Requested and draft sessions', acts: [{ t: 'New request', kind: 'primary', ic: 'plus', href: c.href('/f2f-requests/new') }] }) + UI.tabs({ id: 'f2T', label: 'F2F bookings', active: 1, items: [{ t: 'Request A Virtual - At Venue Session', href: c.href('/f2f-requests/new') }, { t: 'Requested/Draft Virtual - At Venue Sessions', href: c.href('/f2f-requests/list') }, { t: 'Saved Templates', href: c.href('/f2f-requests/saved-template') }] }) + '<div style="height:14px"></div>' +
+      UI.tabs({ id: 'f2S', label: 'Request status', active: c.q.get('tab') === 'drafts' ? 1 : 0, items: [{ t: 'Requested', n: F2FREQ.list().length, body: t('f2r') }, { t: 'Drafts', n: F2FREQ.list(1).length, body: t('f2d', 1) }] });
+  }
+});
+</script>
+</body>
+</html>
