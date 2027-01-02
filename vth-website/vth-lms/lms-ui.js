@@ -641,3 +641,27 @@ UI.zip = function (F) { var E = new TextEncoder(), T = [], out = [], cd = [], of
   }
   document.addEventListener('pointerdown', room, true); document.addEventListener('focusin', room); document.addEventListener('keydown', room, true);
 })();
+
+/* J82 C-217: Town, Region and job title use the portal's own list in place of the browser's, which looks different on every device. Anything can still be typed. */
+(function () {
+  'use strict';
+  var box, inp, cur = -1, quiet = 0, esc = UI.esc;
+  function opts() { var l = document.getElementById(inp.dataset.cb); return l ? [].map.call(l.options, function (o) { return o.value; }) : []; }
+  function shut() { if (!box) return; box.remove(); box = null; cur = -1; if (inp) { inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); } }
+  function place() { var r = inp.getBoundingClientRect(), dn = innerHeight - r.bottom - 12, up = r.top - 12, top = dn < 180 && up > dn; box.style.left = r.left + 'px'; box.style.width = r.width + 'px'; box.style.maxHeight = Math.min(264, Math.max(96, top ? up : dn)) + 'px'; box.style.top = top ? 'auto' : r.bottom + 6 + 'px'; box.style.bottom = top ? innerHeight - r.top + 6 + 'px' : 'auto'; }
+  function show(all) { var q = inp.value.trim().toLowerCase(), l = opts(), m = all || !q ? l : l.filter(function (o) { return o.toLowerCase().indexOf(q) > -1; }); if (!l.length) { shut(); return; }
+    if (!box) { box = document.createElement('div'); box.className = 'cbx'; box.id = 'cbxL'; box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', 'Suggestions'); document.body.appendChild(box); box.addEventListener('mousedown', function (e) { e.preventDefault(); }); box.addEventListener('click', function (e) { var o = e.target.closest('[role=option]'); if (o) pick(o.dataset.v); }); }
+    cur = -1; box.innerHTML = m.length ? m.map(function (o, i) { return '<div role="option" id="cbxO' + i + '" data-v="' + esc(o) + '" aria-selected="' + (o === inp.value) + '">' + esc(o) + '</div>'; }).join('') : '<p>No match in the list. You can keep what you typed.</p>';
+    inp.setAttribute('aria-expanded', 'true'); inp.setAttribute('aria-controls', 'cbxL'); place(); var s = box.querySelector('[aria-selected=true]'); if (s) box.scrollTop = s.offsetTop - 60; }
+  function pick(v) { quiet = 1; inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); quiet = 0; shut(); }
+  function move(s) { var o = box.querySelectorAll('[role=option]'); if (!o.length) return; if (o[cur]) o[cur].classList.remove('is-on'); cur = (cur + s + o.length) % o.length; o[cur].classList.add('is-on'); o[cur].scrollIntoView({ block: 'nearest' }); inp.setAttribute('aria-activedescendant', o[cur].id); }
+  document.addEventListener('focusin', function (e) { var t = e.target; if (inp && t !== inp) shut(); if (!t.matches || !t.matches('input[list], input[data-cb]')) return; inp = t; if (t.hasAttribute('list')) { t.dataset.cb = t.getAttribute('list'); t.removeAttribute('list'); t.setAttribute('role', 'combobox'); t.setAttribute('aria-autocomplete', 'list'); t.setAttribute('aria-expanded', 'false'); t.setAttribute('autocomplete', 'off'); } }, true);
+  document.addEventListener('focusout', function (e) { if (e.target === inp) shut(); });
+  document.addEventListener('click', function (e) { var t = e.target; if (t.matches && t.matches('input[data-cb]') && t === document.activeElement) { if (box) shut(); else show(1); } });
+  document.addEventListener('input', function (e) { if (!quiet && e.target === inp && inp.dataset.cb) show(); });
+  document.addEventListener('keydown', function (e) { if (e.target !== inp || !inp.dataset.cb) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!box) show(1); if (box) move(e.key === 'ArrowDown' ? 1 : -1); }
+    else if (box && e.key === 'Enter' && cur > -1) { e.preventDefault(); pick(box.querySelectorAll('[role=option]')[cur].dataset.v); }
+    else if (box && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); } }, true);
+  addEventListener('scroll', function (e) { if (box && e.target !== box) place(); }, true); addEventListener('resize', function () { if (box) place(); });
+})();

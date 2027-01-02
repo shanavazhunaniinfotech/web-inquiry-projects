@@ -149,7 +149,7 @@
   /* ---------- shell markup ---------- */
   function shell() {
     return '<a class="skip" href="#main">Skip to content</a>' +
-      '<div class="rv" role="region" aria-label="Prototype controls"><span class="rv__tag">Prototype</span><label for="rvRole" class="rv__lbl">View as</label><select id="rvRole">' + L.ORDER.map(function (k) { return '<option value="' + k + '">' + L.ROLES[k].label + '</option>'; }).join('') + '</select><a href="sitemap.html" class="rv__a">All pages</a><a href="popups.html" class="rv__a">Pop-ups</a><a href="errors.html" class="rv__a">Error pages</a></div>' +
+      '<div class="rv" role="region" aria-label="Prototype controls"><span class="rv__tag">Prototype</span><label for="rvRole" class="rv__lbl">View as</label><select id="rvRole">' + L.ORDER.map(function (k) { return '<option value="' + k + '">' + L.ROLES[k].label + '</option>'; }).join('') + '</select><a href="sitemap.html" class="rv__a">All pages</a><a href="popups.html" class="rv__a">Pop-ups</a><a href="errors.html" class="rv__a">Error<span class="rv__x"> pages</span></a></div>' +
       '<header class="tb"><button id="burger" class="tb__ib tb__burger" type="button" aria-controls="sb" aria-expanded="false" aria-label="Open menu">' + ic('menu') + '</button>' +
       '<a class="tb__logo" href="' + href('/dashboard') + '" aria-label="VTH Learning Platform, dashboard"><img src="../img/logo.svg" alt="" width="150" height="40"></a>' +
       sect('top') +
@@ -238,6 +238,7 @@
     var b = btn.getBoundingClientRect(), w = p.offsetWidth, vw = d.documentElement.clientWidth;
     if (btn.closest('.sb')) { p.style.top = Math.max(8, b.top - p.offsetHeight - 10) + 'px'; p.style.left = Math.max(8, Math.min(vw - w - 8, b.left)) + 'px'; }
     else { p.style.top = (b.bottom + 10) + 'px'; p.style.left = Math.max(8, Math.min(vw - w - 8, b.right - w)) + 'px'; }
+    p.style.maxHeight = Math.max(200, window.innerHeight - parseFloat(p.style.top) - 14) + 'px'; /* J82 C-223: always ends inside the screen */
     btn.setAttribute('aria-expanded', 'true'); openPanel = { k: k, btn: btn };
     var first = p.querySelector('button, a'); if (first) first.focus({ preventScroll: true });
   }
@@ -305,7 +306,7 @@
     box.innerHTML = '<div class="pop__h"><span class="pop__ic">' + ic((typeof P.ic === 'function' ? P.ic() : P.ic) || 'file') + '</span><h2 id="popT">' + esc(typeof P.t === 'function' ? P.t(ctx(), popStack.opener) : P.t) + '</h2>' + (P.code && SHOW_CODES ? '<span class="pop__code" title="Inventory reference">' + esc(P.code) + '</span>' : '') + '<button type="button" class="pop__x" data-close aria-label="Close">' + ic('x') + '</button></div>' +
       '<div class="pop__body">' + body + '</div>' +
       (acts.length ? '<div class="pop__f">' + acts.map(function (a, i) {
-        return a.href ? '<a class="btn btn--sm btn--primary" href="' + a.href + '">' + a.t + '</a>'
+        return a.href ? '<a class="btn btn--sm btn--primary" href="' + (typeof a.href === 'function' ? a.href() : a.href) + '">' + a.t + '</a>'
           : '<button type="button" class="btn btn--sm ' + ({ primary: 'btn--primary', ghost: 'btn--white', danger: 'btn--danger' }[a.kind] || 'btn--white') + '" data-a="' + i + '"' + (a.disabled ? ' disabled' : '') + '>' + a.t + '</button>';
       }).join('') + '</div>' : '');
     box._acts = acts;
@@ -400,17 +401,30 @@
     if (back) $('#burger').focus({ preventScroll: true });
   }
 
+  /* J82 C-212: one file preview for the whole portal (pictures and PDF), on top of a page or a pop-up */
+  function canPv(f) { return /^image\/(png|jpe?g|gif|webp|svg)/.test(f.type) || f.type === 'application/pdf' || /\.pdf$/i.test(f.name); }
+  function preview(f, name) { var u = URL.createObjectURL(f), im = /^image\//.test(f.type), g = d.createElement('dialog'), back = d.activeElement; g.className = 'fpv'; g.setAttribute('aria-label', 'Preview: ' + name);
+    g.innerHTML = '<div class="fpv__h"><b>' + esc(name) + '</b><a class="btn btn--sm btn--white" href="' + u + '" target="_blank" rel="noopener">Open in a new tab</a><button type="button" class="pop__x" aria-label="Close preview">' + ic('x') + '</button></div><div class="fpv__b">' + (im ? '<img src="' + u + '" alt="Preview of ' + esc(name) + '">' : '<iframe src="' + u + '" title="Preview of ' + esc(name) + '"></iframe>') + '</div>';
+    d.body.appendChild(g); g.addEventListener('click', function (e) { if (e.target === g || e.target.closest('.pop__x')) g.close(); }); g.addEventListener('keydown', function (e) { if (e.key === 'Escape') e.stopPropagation(); });
+    g.addEventListener('close', function () { g.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); if (back && back.focus) back.focus({ preventScroll: true }); }); g.showModal(); g.querySelector('.pop__x').focus(); }
+
   /* ---------- events ---------- */
   function wire() {
     /* J81 VTH-026: a chosen file shows its name, size and (for a picture) a small preview, and can be removed; wrong types and files over 10 MB are refused */
-    d.addEventListener('change', function (e) { var i = e.target; if (!i.matches || !i.matches('[data-upf]')) return; var b = i.closest('.fld').querySelector('.upf'), f = i.files && i.files[0], bad = '';
+    d.addEventListener('change', function (e) { var i = e.target; if (!i.matches || !i.matches('[data-upf]')) return; var b = upb(i), f = i.files && i.files[0], bad = '';
       var im = b.querySelector('img'); if (im) URL.revokeObjectURL(im.src);
       if (f && i.accept && !i.accept.split(',').some(function (a) { a = a.trim().toLowerCase(); return a[0] === '.' ? f.name.toLowerCase().slice(-a.length) === a : a.slice(-2) === '/*' ? f.type.indexOf(a.slice(0, -1)) === 0 : f.type === a; })) bad = 'You can’t attach this type of file. ' + ((i.closest('.drop').querySelector('small') || {}).textContent || '') + '.';
       else if (f && f.size > 10485760) bad = 'This file is over 10 MB. Choose a smaller one.';
       if (bad) { i.value = ''; f = null; }
       b.hidden = !f && !bad; b.className = 'upf' + (bad ? ' upf--bad' : '');
-      b.innerHTML = bad ? '<span>' + esc(bad) + '</span>' : f ? (/^image\//.test(f.type) ? '<img alt="" src="' + URL.createObjectURL(f) + '">' : ic('file')) + '<span><b>' + esc(f.name) + '</b><small>' + (f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB') + '</small></span><button type="button" class="btn btn--sm btn--white" data-upx aria-label="Remove ' + esc(f.name) + '">Remove</button>' : ''; });
-    d.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('[data-upx]'); if (!x) return; var i = x.closest('.fld').querySelector('[data-upf]'); i.value = ''; i.dispatchEvent(new Event('change', { bubbles: true })); i.focus({ preventScroll: true }); });
+      b.innerHTML = bad ? '<span>' + esc(bad) + '</span>' : f ? (/^image\//.test(f.type) ? '<img alt="" src="' + URL.createObjectURL(f) + '">' : ic('file')) + '<span><b>' + esc(f.name) + '</b><small>' + (f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB') + (canPv(f) ? '' : ' · preview isn’t available for this type of file') + '</small></span>' + (canPv(f) ? '<button type="button" class="btn btn--sm btn--white" data-upv aria-label="Preview ' + esc(f.name) + '">Preview</button>' : '') + '<button type="button" class="btn btn--sm btn--white" data-upx aria-label="Remove ' + esc(f.name) + '">Remove</button>' : ''; });
+    /* J82 C-212: every other upload button gets the same Preview for pictures and PDF */
+    d.addEventListener('change', function (e) { var i = e.target; if (!i.matches || !i.matches('input[type=file]:not([data-upf])')) return; var at = i.closest('.drop,.cg-up,.ph__acts,.chat__f') || i, fs = [].filter.call(i.files || [], canPv), b = at.nextElementSibling;
+      if (!b || !b.classList.contains('upf')) { if (!fs.length) return; b = d.createElement('div'); b.className = 'upf upf--many'; b.setAttribute('aria-live', 'polite'); at.insertAdjacentElement('afterend', b); }
+      b.__i = { files: fs }; b.hidden = !fs.length; b.innerHTML = fs.map(function (f, k) { return '<span><b>' + esc(f.name) + '</b></span><button type="button" class="btn btn--sm btn--white" data-upv="' + k + '" aria-label="Preview ' + esc(f.name) + '">Preview</button>'; }).join(''); });
+    function upb(i) { var b = i.closest('.drop').nextElementSibling; if (!b || !b.classList.contains('upf')) { b = d.createElement('div'); b.className = 'upf'; b.setAttribute('aria-live', 'polite'); i.closest('.drop').insertAdjacentElement('afterend', b); } b.__i = i; return b; }
+    d.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('[data-upv]'); if (x) { var f = x.closest('.upf').__i.files[+x.dataset.upv || 0]; if (f) preview(f, f.name); } });
+    d.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('[data-upx]'); if (!x) return; var i = x.closest('.upf').__i; i.value = ''; i.dispatchEvent(new Event('change', { bubbles: true })); i.focus({ preventScroll: true }); });
     /* J21 M-032 / M-034: files can be dropped on every upload box */
     ['dragover', 'dragleave', 'drop'].forEach(function (n) { d.addEventListener(n, function (e) { var b = e.target.closest && e.target.closest('.drop'), i = b && b.querySelector('input[type=file]'); if (!i) return; e.preventDefault(); b.classList.toggle('is-over', n === 'dragover');
       if (n === 'drop' && e.dataTransfer && e.dataTransfer.files.length) { i.files = e.dataTransfer.files; i.dispatchEvent(new Event('change', { bubbles: true })); } }); });
@@ -510,7 +524,7 @@
   /* ---------- boot ---------- */
   d.body.insertAdjacentHTML('afterbegin', shell());
   window.LMS_IC = ic;
-  window.LMSAPP = { logout: function () { store.set('lmsOut', 1); location.href = 'login.html'; }, toast: toast, openPop: openPop, closePop: closePop, ctx: ctx, href: href };
+  window.LMSAPP = { logout: function () { store.set('lmsOut', 1); location.href = 'login.html'; }, toast: toast, openPop: openPop, closePop: closePop, preview: preview, canPv: canPv, ctx: ctx, href: href };
   loadNotes(); renderTop(); wire(); render();
   /* J74 C-161: the order that was just placed on Checkout */
   try { var pn = sessionStorage.getItem('lmsPlaced'); if (pn) { sessionStorage.removeItem('lmsPlaced'); S.justPlaced = shop.orders().filter(function (o) { return o.no === pn; })[0]; if (S.justPlaced) openPop('orderDone'); } } catch (e) {}

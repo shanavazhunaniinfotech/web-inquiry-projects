@@ -28,7 +28,7 @@ PAGE({
     csReset: { code: 'I25', t: 'Reset the selected courses?', tone: 'coral', ic: 'alert', body: '<p class="pop__lead">Your progress in the selected courses will be cleared and you will start again from the beginning.</p>' + UI.note('You can reset a course <b>once for free</b>. After that, re-allocate it with a credit or your subscription. <b>This can’t be undone.</b>', 'coral', 'alert'),
       acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Reset courses', kind: 'danger', done: 'Courses reset. (Prototype: nothing was changed.)' }] },
     csNoCredit: { code: 'I25', t: 'Not enough credits', tone: 'yellow', ic: 'bag', body: '<p class="pop__lead">Resetting these courses needs <b>3 credits</b> and you have <b>1</b>. Buy more credits or reset fewer courses.</p>',
-      acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Buy credits', kind: 'primary', done: 'Opening Buy Credits…' }] }
+      acts: [{ t: 'Close', kind: 'ghost', close: 1 }, { t: 'Buy credits', kind: 'primary', href: 'buy-credits.html' }] }
   },
   mount: function (v) { if (LC.mount) LC.mount.apply(this, arguments);
     v.addEventListener('click', function (e) { var b = e.target.closest('[data-cs-open]'); if (!b) return; var x = LC.courses.filter(function (k) { return String(k.id) === String(b.dataset.rid); })[0]; if (x) location.href = LC.link(x); }); },

@@ -62,7 +62,7 @@ window.LMS_POPS = (function () {
       acts: [{ t: 'Log in again', kind: 'primary', go: 'login' }] },
     purchaseBundle: { code: 'G3', t: 'You haven’t bought a bundle yet', tone: 'yellow', ic: 'bag',
       body: '<p class="pop__lead">To allocate this course you need a bundle with credits. Bundles start at 10 credits, and credits never expire.</p>',
-      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Buy now', kind: 'primary', done: 'Opening the Shop…' }] },
+      acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Buy now', kind: 'primary', href: 'shop.html' }] },
     getInTouch: { code: 'G4', t: 'Can’t find your sector?', tone: 'violet', ic: 'chat',
       body: '<p class="pop__lead">Tell us where you work and we’ll set up the right courses for you.</p>' + f('gtN', 'Your name', 'text', 'Full name') + f('gtE', 'Work email', 'email', 'you@company.co.uk') + f('gtS', 'Your sector or setting', 'text', 'e.g. Supported living') + f('gtM', 'Anything else?', 'textarea', 'Optional'),
       acts: [{ t: 'Cancel', kind: 'ghost', close: 1 }, { t: 'Send', kind: 'primary', go: 'getInTouchOk' }] },

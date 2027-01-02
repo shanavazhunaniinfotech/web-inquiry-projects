@@ -30,7 +30,7 @@
   var LIKE = 'lmsLike';
   function liked() { try { return JSON.parse(localStorage.getItem(LIKE) || '{}'); } catch (e) { return {}; } }
   var no = function (t) { return [{ t: 'Close', kind: 'ghost', close: 1 }].concat(t || []); };
-  var shop = { t: 'Go to the Shop', kind: 'primary', done: 'Opening the Shop…' };
+  var shop = { t: 'Go to the Shop', kind: 'primary', href: 'shop.html' };
   var issue = function (t, p, extra) { return { code: 'C12', t: t, tone: 'coral', ic: 'alert', body: '<p class="pop__lead">' + p + '</p>' + (extra || ''), acts: no([{ t: 'Request help', go: 'requestHelp' }, shop]) }; };
   var limit = function (t, p) { return { code: 'C12', t: t, tone: 'yellow', ic: 'lock', body: '<p class="pop__lead">' + p + '</p>' + UI.kv([['Free courses used this month', '2 of 2'], ['Resets on', '1 Jan 2027']]), acts: no([{ t: 'Buy this course', kind: 'primary', go: 'ccPay' }]) }; };
   var P = Object.assign(LC.pops('C12'), {
@@ -49,7 +49,7 @@
     ccExpCredit: issue('Your subscription has expired', 'Your yearly subscription expired on 30 Nov 2026. Renew it or use credits: credits never expire.'),
     ccSuspCredit: issue('Your credits are on hold', 'Your bundle is suspended, so its credits can’t be used. Please contact your account manager.'),
     ccOther: issue('Something went wrong with your credits', 'We couldn’t use your credits for this course. Please raise a ticket and we’ll sort it out.'),
-    ccSubExp: { code: 'C12', t: 'Your subscription has ended', tone: 'yellow', ic: 'calendar', body: '<p class="pop__lead">Your subscription ended on <b>30 Nov 2026</b>. Renew it to keep taking courses without credits.</p>', acts: no([{ t: 'Renew subscription', kind: 'primary', done: 'Opening Subscriptions…' }]) },
+    ccSubExp: { code: 'C12', t: 'Your subscription has ended', tone: 'yellow', ic: 'calendar', body: '<p class="pop__lead">Your subscription ended on <b>30 Nov 2026</b>. Renew it to keep taking courses without credits.</p>', acts: no([{ t: 'Renew subscription', kind: 'primary', href: 'shop.html?type=subscriptions' }]) },
     ccSubSusp: { code: 'C12', t: 'Your subscription is suspended', tone: 'coral', ic: 'pause', body: '<p class="pop__lead">Your subscription is on hold, usually because of a missed payment. Your learning is saved.</p>', acts: no([{ t: 'Request help', kind: 'primary', go: 'requestHelp' }]) },
     ccBundleExp: { code: 'C12', t: 'This bundle has expired', tone: 'coral', ic: 'clock', body: '<p class="pop__lead">The bundle this course came from expired on <b>30 Nov 2026</b>, so the course is locked.</p>', acts: no([{ t: 'Request the course', go: 'lcReqExpired' }, shop]) },
     ccBuy: { code: 'C12', t: 'Buy this course', ic: 'cart', body: function () { var x = cur(); return '<div class="cc-buy"><img src="' + x.img + '" alt=""><div><b>' + esc(x.t) + '</b><p class="muted">' + x.cpd + ' CPD hours · certificate included</p><p class="price">' + D.money(x.price * 1.2) + '<small> inc. VAT</small></p></div></div>'; },
